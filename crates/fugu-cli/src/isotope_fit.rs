@@ -26,6 +26,7 @@ struct Prediction {
 
 #[derive(Serialize)]
 struct Output {
+    method: [fugu::Method; 1],
     fit: IsotopeFit,
     predictions: Vec<Prediction>,
     masses_u: BTreeMap<u32, f64>,
@@ -79,7 +80,13 @@ pub(super) fn run(rows_path: &Path, holdout: &[String]) -> Result<()> {
             Prediction { id: row.id.clone(), mhz, sigma_mhz, reason }
         })
         .collect();
-    let output = Output { fit, predictions, masses_u: masses, r2_prior_fm2: prior };
+    let output = Output {
+        method: [fugu::Method::IsotopeFit],
+        fit,
+        predictions,
+        masses_u: masses,
+        r2_prior_fm2: prior,
+    };
     println!("{}", serde_json::to_string_pretty(&output)?);
     Ok(())
 }

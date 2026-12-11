@@ -5,7 +5,6 @@
 use colmat::{Mat, Scale};
 use serde::{Deserialize, Serialize};
 
-use crate::alkali::AlkaliAtom;
 use crate::angular::{angular_e1_me, angular_sin2_theta_me, ck_j, lande_gj, wigner3j};
 use crate::constants::{
     l_letter, omega_au_to_wavelength_nm, A0_M, B_AU_GAUSS, C_AU, C_SI, EPS0_SI, E_AU_V_PER_CM,
@@ -13,6 +12,7 @@ use crate::constants::{
     POL_AU_TO_MHZ_PER_VCM2, POL_AU_TO_SI, TIME_AU_S,
 };
 use crate::numerov::{bound_free_radial_dipole_sq, radial_e1_rydberg_znet, radial_e2_rydberg_znet};
+use crate::{alkali::AlkaliAtom, Method};
 
 /// Single point on a non-perturbative DC Stark map.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -26,6 +26,10 @@ pub struct StarkPoint {
 /// Complete DC Stark calculation result for a Rydberg state.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StarkResult {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub field_methods: std::collections::BTreeMap<String, Vec<Method>>,
     pub species: String,
     pub state: String,
     pub mj: f64,
@@ -48,6 +52,10 @@ pub struct ZeemanPoint {
 /// Complete magnetic-field scan including exact linear Zeeman and diamagnetic `r^2 sin^2(theta)` coupling.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ZeemanResult {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub field_methods: std::collections::BTreeMap<String, Vec<Method>>,
     pub species: String,
     pub state: String,
     pub mj: f64,
@@ -60,6 +68,10 @@ pub struct ZeemanResult {
 /// One dominant radiative or blackbody-radiation transition channel.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DecayChannel {
+    #[serde(skip)]
+    pub energy_methods: Vec<Method>,
+    #[serde(skip)]
+    pub matrix_method: Option<Method>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub e1_source: Option<crate::divalent::E1Source>,
     pub final_state: String,
@@ -76,6 +88,8 @@ pub struct DecayChannel {
 /// additionally includes direct bound-free BBR photoionization (`rate_bbr_pi_s_inv`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LifetimeResult {
+    #[serde(skip)]
+    pub initial_energy_methods: Vec<Method>,
     pub species: String,
     pub state: String,
     pub temperature_k: f64,
@@ -98,6 +112,31 @@ pub struct LifetimeResult {
     pub top_channels: Vec<DecayChannel>,
 }
 
+impl LifetimeResult {
+    /// Collect the dependencies for the selected rate budget, with all energies first.
+    pub fn rate_methods(
+        &self,
+        radiative: bool,
+        blackbody: bool,
+        photoionization: bool,
+    ) -> Vec<Method> {
+        let mut methods = self.initial_energy_methods.clone();
+        let mut matrix_methods = Vec::new();
+        for channel in &self.top_channels {
+            let spontaneous = channel.kind.starts_with("spontaneous");
+            if (spontaneous && radiative) || (!spontaneous && blackbody) {
+                Method::extend(&mut methods, channel.energy_methods.iter().copied());
+                Method::extend(&mut matrix_methods, channel.matrix_method);
+            }
+        }
+        if photoionization && self.rate_bbr_pi_s_inv > 0.0 {
+            Method::extend(&mut matrix_methods, [Method::BoundFreeNumerov]);
+        }
+        Method::extend(&mut methods, matrix_methods);
+        methods
+    }
+}
+
 /// Reject a zero radiative rate when there should be a decay budget for the requested state.
 pub fn require_modeled_decay(rate_radiative_s_inv: f64, is_ground: bool) -> anyhow::Result<()> {
     anyhow::ensure!(
@@ -118,6 +157,10 @@ pub struct DielectricEstimate {
 /// Laser-cooling parameters for one optical transition (e.g. alkali D2 or D1).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CoolingTransition {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
+    #[serde(default)]
+    pub field_methods: std::collections::BTreeMap<String, Vec<Method>>,
     pub label: String,
     pub lower_state: String,
     pub upper_state: String,
@@ -136,6 +179,8 @@ pub struct CoolingTransition {
 /// Complete laser-cooling and MOT summary for an alkali isotope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CoolingResult {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
     pub species: String,
     pub mass_amu: f64,
     pub nuclear_spin_i: f64,
@@ -163,6 +208,8 @@ pub struct BreitRabiPoint {
 /// Exact Breit-Rabi hyperfine Zeeman scan for an alkali `nS1/2` ground manifold.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BreitRabiResult {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
     pub species: String,
     pub ground_state: String,
     pub nuclear_spin_i: f64,
@@ -173,6 +220,10 @@ pub struct BreitRabiResult {
 /// Single-photon E1 (optical or microwave) or E2 transition and drive calculation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SinglePhotonDriveResult {
+    #[serde(skip)]
+    pub energy_methods: Vec<Method>,
+    #[serde(skip)]
+    pub matrix_methods: Vec<Method>,
     pub species: String,
     pub state1: String,
     pub state2: String,
@@ -222,6 +273,8 @@ pub fn compute_stark_map(
     let n_hi = n0 + dn;
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new(); // (n, l, j, e_au, nu)
     let mut target_idx = 0usize;
+    let mut energy_methods = Vec::new();
+    let mut level_methods = Vec::new();
 
     let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
@@ -230,7 +283,10 @@ pub fn compute_stark_map(
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
                 if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
-                    let e_au = atom.energy_au(n, l, j);
+                    let level = atom.level(n, l, j);
+                    let e_au = level.energy_au;
+                    Method::extend(&mut energy_methods, level.methods.iter().copied());
+                    level_methods.push(level.methods);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
                         target_idx = basis.len();
@@ -263,8 +319,9 @@ pub fn compute_stark_map(
     }
 
     // Perturbative weak-field DC polarizability from the same Stark matrix
+    let mut alpha_methods = level_methods[target_idx].clone();
     let mut alpha_au = 0.0;
-    for k in 0..dim {
+    for (k, level_methods) in level_methods.iter().enumerate() {
         if k == target_idx {
             continue;
         }
@@ -272,6 +329,7 @@ pub fn compute_stark_map(
         if d.abs() > 1.0e-12 {
             let de = basis[k].3 - e0;
             if de.abs() > 1.0e-12 {
+                Method::extend(&mut alpha_methods, level_methods.iter().copied());
                 alpha_au += 2.0 * d * d / de;
             }
         }
@@ -313,7 +371,17 @@ pub fn compute_stark_map(
     }
 
     let j2 = (2.0 * j0).round() as i32;
+    Method::extend(&mut alpha_methods, [Method::CoulombRadial, Method::StarkPerturbation]);
     StarkResult {
+        methods: Method::combine(
+            &energy_methods,
+            &[Method::CoulombRadial, Method::FieldDiagonalisation],
+        ),
+        field_methods: [
+            ("alpha_dc_mhz_per_vcm2".into(), alpha_methods.clone()),
+            ("alpha_dc_au".into(), alpha_methods),
+        ]
+        .into(),
         species: atom.data.species.clone(),
         state: format!("{}{}{}/2", n0, l_letter(l0), j2),
         mj,
@@ -343,6 +411,7 @@ pub fn compute_zeeman_map(
     let l_max = (l0 + 4).min(8);
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
     let mut target_idx = 0usize;
+    let mut energy_methods = Vec::new();
 
     let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
@@ -354,7 +423,9 @@ pub fn compute_zeeman_map(
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
                 if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
-                    let e_au = atom.energy_au(n, l, j);
+                    let level = atom.level(n, l, j);
+                    let e_au = level.energy_au;
+                    Method::extend(&mut energy_methods, level.methods);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
                         target_idx = basis.len();
@@ -427,6 +498,11 @@ pub fn compute_zeeman_map(
 
     let j2 = (2.0 * j0).round() as i32;
     ZeemanResult {
+        methods: Method::combine(
+            &energy_methods,
+            &[Method::CoulombRadial, Method::FieldDiagonalisation],
+        ),
+        field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
         species: atom.data.species.clone(),
         state: format!("{}{}{}/2", n0, l_letter(l0), j2),
         mj,
@@ -561,7 +637,8 @@ pub fn compute_lifetime(
     j0: f64,
     temperature_k: f64,
 ) -> LifetimeResult {
-    let e0 = atom.energy_au(n0, l0, j0);
+    let lv0 = atom.level(n0, l0, j0);
+    let e0 = lv0.energy_au;
     let pref_a = 4.0 / (3.0 * C_AU.powi(3) * (2.0 * j0 + 1.0) * TIME_AU_S);
 
     let mut rate_rad = 0.0;
@@ -585,12 +662,13 @@ pub fn compute_lifetime(
                 continue;
             }
             for np in n_min..=n_max {
-                let ep = atom.energy_au(np, lp, jp);
+                let lvp = atom.level(np, lp, jp);
+                let ep = lvp.energy_au;
                 let omega = (e0 - ep).abs();
                 if omega < 1.0e-10 {
                     continue;
                 }
-                let d_red = atom.reduced_e1(n0, l0, j0, np, lp, jp);
+                let (d_red, method) = atom.reduced_e1_with_method(n0, l0, j0, np, lp, jp);
                 let a_rate = pref_a * omega.powi(3) * d_red * d_red;
 
                 let lbl = format!("{}{}{}/2", np, l_letter(lp), (2.0 * jp).round() as i32);
@@ -598,6 +676,8 @@ pub fn compute_lifetime(
                     rate_rad += a_rate;
                     if a_rate > 0.0 {
                         channels.push(DecayChannel {
+                            energy_methods: Method::combine(&lv0.methods, &lvp.methods),
+                            matrix_method: Some(method),
                             e1_source: None,
                             final_state: lbl.clone(),
                             frequency_ghz: omega * HA_TO_GHZ,
@@ -614,6 +694,8 @@ pub fn compute_lifetime(
                         rate_bbr += bbr_r;
                         if bbr_r > 0.0 {
                             channels.push(DecayChannel {
+                                energy_methods: Method::combine(&lv0.methods, &lvp.methods),
+                                matrix_method: Some(method),
                                 e1_source: None,
                                 final_state: lbl,
                                 frequency_ghz: omega * HA_TO_GHZ,
@@ -658,15 +740,19 @@ pub fn compute_lifetime(
                     if np == n0 && lp == l0 && (jp - j0).abs() < 1.0e-9 {
                         continue;
                     }
-                    let ep = atom.energy_au(np, lp, jp);
+                    let lvp = atom.level(np, lp, jp);
+                    let ep = lvp.energy_au;
                     if ep >= e0 - 1.0e-10 {
                         continue;
                     }
                     let a_e2 = atom.einstein_a_e2(n0, l0, j0, np, lp, jp);
+                    let (_, method) = atom.reduced_e2_with_method(n0, l0, j0, np, lp, jp);
                     if a_e2 > 0.0 && a_e2.is_finite() {
                         rate_rad += a_e2;
                         let lbl = format!("{}{}{}/2", np, l_letter(lp), (2.0 * jp).round() as i32);
                         channels.push(DecayChannel {
+                            energy_methods: Method::combine(&lv0.methods, &lvp.methods),
+                            matrix_method: Some(method),
                             e1_source: None,
                             final_state: lbl,
                             frequency_ghz: (e0 - ep) * HA_TO_GHZ,
@@ -681,7 +767,8 @@ pub fn compute_lifetime(
         // A_M1 = omega^3 / (3 * c^5 * (2*j0 + 1) * TIME_AU_S) * (g_s - 1)^2 * l*(l+1)/(2l+1)
         if l0 >= 1 && (j0 - (l0 as f64 + 0.5)).abs() < 1.0e-6 {
             let jp = l0 as f64 - 0.5;
-            let ep = atom.energy_au(n0, l0, jp);
+            let lvp = atom.level(n0, l0, jp);
+            let ep = lvp.energy_au;
             if ep < e0 - 1.0e-10 {
                 let omega = e0 - ep;
                 let gs_minus_1 = 2.00231930436256 - 1.0;
@@ -690,9 +777,12 @@ pub fn compute_lifetime(
                 let a_m1 =
                     omega.powi(3) * s_m1 / (3.0 * C_AU.powi(5) * (2.0 * j0 + 1.0) * TIME_AU_S);
                 if a_m1 > 0.0 && a_m1.is_finite() {
+                    let method = Method::AngularAlgebra;
                     rate_rad += a_m1;
                     let lbl = format!("{}{}{}/2", n0, l_letter(l0), (2.0 * jp).round() as i32);
                     channels.push(DecayChannel {
+                        energy_methods: Method::combine(&lv0.methods, &lvp.methods),
+                        matrix_method: Some(method),
                         e1_source: None,
                         final_state: lbl,
                         frequency_ghz: omega * HA_TO_GHZ,
@@ -717,6 +807,7 @@ pub fn compute_lifetime(
 
     let j2 = (2.0 * j0).round() as i32;
     LifetimeResult {
+        initial_energy_methods: lv0.methods,
         species: atom.data.species.clone(),
         state: format!("{}{}{}/2", n0, l_letter(l0), j2),
         temperature_k,
@@ -731,6 +822,15 @@ pub fn compute_lifetime(
     }
 }
 
+/// Radial integrals using effective quantum numbers also depend on the level energies.
+pub(crate) fn radial_methods(energies: &[Method], radial: Method) -> Vec<Method> {
+    if matches!(radial, Method::CoulombRadial | Method::MatchedRadial) {
+        Method::combine(energies, &[radial])
+    } else {
+        vec![radial]
+    }
+}
+
 /// Compute single-photon `E1` (optical or microwave) or `E2` transition properties and optional
 /// single-photon Rabi frequency `Omega / (2 pi)` for an oscillating electric field `e_field_v_m` (V/m).
 pub fn compute_single_photon_drive(
@@ -742,8 +842,10 @@ pub fn compute_single_photon_drive(
 ) -> SinglePhotonDriveResult {
     let (n1, l1, j1) = s1;
     let (n2, l2, j2) = s2;
-    let e1 = atom.energy_au(n1, l1, j1);
-    let e2 = atom.energy_au(n2, l2, j2);
+    let lv1 = atom.level(n1, l1, j1);
+    let lv2 = atom.level(n2, l2, j2);
+    let (e1, e2) = (lv1.energy_au, lv2.energy_au);
+    let energy_methods = Method::combine(&lv1.methods, &lv2.methods);
     let omega_au = (e2 - e1).abs();
     let freq_ghz = omega_au * HA_TO_GHZ;
     let wl_nm = omega_au_to_wavelength_nm(omega_au);
@@ -752,15 +854,15 @@ pub fn compute_single_photon_drive(
     let is_e2 = multipole.eq_ignore_ascii_case("e2");
     let k_rank = if is_e2 { 2usize } else { 1usize };
 
-    let (reduced_me_au, reduced_me_unit, einstein_a_s_inv) = if is_e2 {
-        let q = atom.reduced_e2(n1, l1, j1, n2, l2, j2);
+    let (reduced_me_au, reduced_me_unit, einstein_a_s_inv, matrix_method) = if is_e2 {
+        let (q, method) = atom.reduced_e2_with_method(n1, l1, j1, n2, l2, j2);
         let a = atom.einstein_a_e2(n1, l1, j1, n2, l2, j2);
-        (q, "e a0^2".to_string(), a)
+        (q, "e a0^2".to_string(), a, method)
     } else {
-        let d = atom.reduced_e1(n1, l1, j1, n2, l2, j2);
+        let (d, method) = atom.reduced_e1_with_method(n1, l1, j1, n2, l2, j2);
         let pref_a = 4.0 / (3.0 * C_AU.powi(3) * (2.0 * j_upper + 1.0) * TIME_AU_S);
         let a = pref_a * omega_au.powi(3) * d * d;
-        (d, "e a0".to_string(), a)
+        (d, "e a0".to_string(), a, method)
     };
 
     // Maximum Zeeman-resolved coupling |<j1 m1 | T^(k)_q | j2 m2>| across allowed (m1, m2, q).
@@ -811,7 +913,10 @@ pub fn compute_single_photon_drive(
 
     let fmt_s =
         |n: usize, l: usize, j: f64| format!("{}{}{}/2", n, l_letter(l), (2.0 * j).round() as i32);
+    let matrix_methods = radial_methods(&energy_methods, matrix_method);
     SinglePhotonDriveResult {
+        energy_methods,
+        matrix_methods,
         species: atom.data.species.clone(),
         state1: fmt_s(n1, l1, j1),
         state2: fmt_s(n2, l2, j2),
@@ -929,6 +1034,21 @@ pub fn single_atom_dressed_energy_au(
     e0 + eig_vals[best_col]
 }
 
+pub(crate) fn cooling_field_methods(
+    energy: &[Method],
+    matrix: Vec<Method>,
+) -> std::collections::BTreeMap<String, Vec<Method>> {
+    let recoil = Method::combine(energy, &[Method::StoredCatalog]);
+    [
+        ("frequency_thz".into(), energy.to_vec()),
+        ("wavelength_vac_nm".into(), energy.to_vec()),
+        ("reduced_e1_ea0".into(), matrix),
+        ("v_recoil_mm_s".into(), recoil.clone()),
+        ("t_recoil_uk".into(), recoil),
+    ]
+    .into()
+}
+
 /// Compute laser-cooling and MOT parameters (`lambda`, `Gamma/2pi`, `I_sat`, `v_rec`,
 /// `T_D`, `T_r`, `a_max`) for an alkali atom's `D2` (`nS1/2 -> nP3/2`) and `D1` (`nS1/2 -> nP1/2`) lines.
 pub fn compute_cooling_properties(atom: &AlkaliAtom) -> CoolingResult {
@@ -936,7 +1056,8 @@ pub fn compute_cooling_properties(atom: &AlkaliAtom) -> CoolingResult {
     const KB_SI: f64 = 1.380_649e-23;
     let n_s = atom.data.n_base(0);
     let n_p = atom.data.n_base(1);
-    let e_s = atom.energy_au(n_s, 0, 0.5);
+    let ground = atom.level(n_s, 0, 0.5);
+    let e_s = ground.energy_au;
     let mass_kg = atom.data.mass_amu.value * AMU_KG;
     let hbar_si = H_SI / (2.0 * std::f64::consts::PI);
 
@@ -944,12 +1065,14 @@ pub fn compute_cooling_properties(atom: &AlkaliAtom) -> CoolingResult {
     for (label, jp, upper_tag) in
         [("D2", 1.5_f64, format!("{}P3/2", n_p)), ("D1", 0.5_f64, format!("{}P1/2", n_p))]
     {
-        let e_p = atom.energy_au(n_p, 1, jp);
+        let excited = atom.level(n_p, 1, jp);
+        let e_p = excited.energy_au;
         let omega_au = (e_p - e_s).abs();
         let wavelength_vac_nm = omega_au_to_wavelength_nm(omega_au);
         let lambda_m = wavelength_vac_nm * 1.0e-9;
         let frequency_thz = (C_SI / lambda_m) * 1.0e-12;
-        let d_red = atom.reduced_e1(n_s, 0, 0.5, n_p, 1, jp).abs();
+        let (d_red, method) = atom.reduced_e1_with_method(n_s, 0, 0.5, n_p, 1, jp);
+        let d_red = d_red.abs();
 
         // Exact Einstein A = (4 omega^3 / (3 c^3)) * |<J'||d||J>|^2 / (2 J' + 1)
         let gamma_au =
@@ -969,7 +1092,11 @@ pub fn compute_cooling_properties(atom: &AlkaliAtom) -> CoolingResult {
         let t_recoil_uk = (mass_kg * v_recoil_m_s * v_recoil_m_s / KB_SI) * 1.0e6;
         let a_max_km_s2 = (v_recoil_m_s * gamma_s_inv / 2.0) * 1.0e-3;
 
+        let energy = Method::combine(&ground.methods, &excited.methods);
+        let matrix = radial_methods(&energy, method);
         transitions.push(CoolingTransition {
+            methods: Method::combine(&energy, &matrix),
+            field_methods: cooling_field_methods(&energy, matrix),
             label: label.to_string(),
             lower_state: format!("{}S1/2", n_s),
             upper_state: upper_tag,
@@ -995,6 +1122,7 @@ pub fn compute_cooling_properties(atom: &AlkaliAtom) -> CoolingResult {
     };
 
     CoolingResult {
+        methods: vec![Method::StoredCatalog],
         species: atom.data.species.clone(),
         mass_amu: atom.data.mass_amu.value,
         nuclear_spin_i: i_nuc,
@@ -1068,6 +1196,7 @@ pub fn compute_breit_rabi(
     }
 
     Ok(BreitRabiResult {
+        methods: vec![Method::StoredCatalog, Method::BreitRabi],
         species: atom.data.species.clone(),
         ground_state: format!("{}S1/2", n_s),
         nuclear_spin_i: i_nuc,

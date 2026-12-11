@@ -18,6 +18,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::f64::consts::PI;
 
+use crate::Method;
 use anyhow::{bail, ensure, Context, Result};
 use colmat::{Mat, Par, Scale};
 use serde::{Deserialize, Serialize};
@@ -105,6 +106,8 @@ pub struct FjOpenChannel {
 /// One resolved hyperfine `FJ` MQDT bound state for an odd divalent isotope (`171Yb`, `87Sr`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HyperfineMqdtLevel {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
     pub species: String,
     pub l: usize,
     pub f: f64,
@@ -429,6 +432,7 @@ impl FanoMqdtSpec {
         }
 
         Some(HyperfineMqdtLevel {
+            methods: vec![Method::HyperfineMqdt],
             species: species.to_string(),
             l: dom_l,
             f: self.f,
@@ -1862,6 +1866,8 @@ impl HyperfineMqdtAtom {
                         rate_rad += a_rate;
                         if a_rate > 0.0 {
                             channels.push(crate::fields::DecayChannel {
+                                energy_methods: vec![Method::HyperfineMqdt],
+                                matrix_method: Some(Method::CoulombRadial),
                                 e1_source: None,
                                 final_state: lv_p.display_label(),
                                 frequency_ghz: omega * HA_TO_GHZ,
@@ -1878,6 +1884,8 @@ impl HyperfineMqdtAtom {
                             rate_bbr += bbr_r;
                             if bbr_r > 0.0 {
                                 channels.push(crate::fields::DecayChannel {
+                                    energy_methods: vec![Method::HyperfineMqdt],
+                                    matrix_method: Some(Method::CoulombRadial),
                                     e1_source: None,
                                     final_state: lv_p.display_label(),
                                     frequency_ghz: omega * HA_TO_GHZ,
@@ -1905,6 +1913,7 @@ impl HyperfineMqdtAtom {
         let tau_tot_us = if rate_tot > 0.0 { 1.0e6 / rate_tot } else { f64::INFINITY };
 
         Ok(crate::fields::LifetimeResult {
+            initial_energy_methods: lv0.methods.clone(),
             species: self.data.species.clone(),
             state: lv0.display_label(),
             temperature_k,
@@ -2081,7 +2090,19 @@ impl HyperfineMqdtAtom {
             });
         }
 
+        let alpha_methods =
+            vec![Method::HyperfineMqdt, Method::CoulombRadial, Method::StarkPerturbation];
         Ok(StarkResult {
+            methods: vec![
+                Method::HyperfineMqdt,
+                Method::CoulombRadial,
+                Method::FieldDiagonalisation,
+            ],
+            field_methods: [
+                ("alpha_dc_mhz_per_vcm2".into(), alpha_methods.clone()),
+                ("alpha_dc_au".into(), alpha_methods),
+            ]
+            .into(),
             species: self.data.species.clone(),
             state: target.display_label(),
             mj: mf,
@@ -2145,6 +2166,8 @@ impl HyperfineMqdtAtom {
         }
 
         Ok(ZeemanResult {
+            methods: vec![Method::HyperfineMqdt, Method::CoulombRadial],
+            field_methods: [("lande_gj".into(), target.methods.clone())].into(),
             species: self.data.species.clone(),
             state: target.display_label(),
             mj: mf,
@@ -2227,7 +2250,13 @@ impl HyperfineMqdtAtom {
                 } else {
                     0.0
                 };
+                let energies = target.methods.clone();
                 candidates.push(ForsterCandidate {
+                    methods: Method::combine(
+                        &energies,
+                        &[Method::CoulombRadial, Method::PerturbativePair],
+                    ),
+                    field_methods: crate::pair::forster_field_methods(energies),
                     state_a: la.display_label(),
                     state_b: lb.display_label(),
                     m_a: best_ma,
@@ -3367,6 +3396,12 @@ impl HyperfineMqdtAtom {
         let c6_ghz_um6 = c6_au * C6_AU_TO_GHZ_UM6;
         let c8_ghz_um8 = c8_au * C8_AU_TO_GHZ_UM8;
         let omega_ghz = (cfg.omega_mhz * 1.0e-3).max(1.0e-9);
+        let mut c6_methods = vec![Method::HyperfineMqdt];
+        if has_e || has_b {
+            Method::extend(&mut c6_methods, [Method::FieldDiagonalisation]);
+        }
+        Method::extend(&mut c6_methods, [Method::CoulombRadial, Method::PerturbativePair]);
+        let diagonalisation_methods = Method::combine(&c6_methods, &[Method::PairDiagonalisation]);
         let r_b = (c6_ghz_um6.abs() / omega_ghz).powf(1.0 / 6.0);
         let le_roy_radius_um = 2.0
             * (cfg.target_a.r2_expectation_a02().max(0.0).sqrt()
@@ -3461,6 +3496,8 @@ impl HyperfineMqdtAtom {
                 spec_states.truncate(24);
 
                 let pt = PairCurvePoint {
+                    methods: diagonalisation_methods.clone(),
+                    field_methods: crate::pair::pair_curve_field_methods(&c6_methods),
                     r_um,
                     energy_shift_mhz: shift_mhz,
                     perturbative_c6_mhz: pert_c6_mhz,
@@ -3535,6 +3572,8 @@ impl HyperfineMqdtAtom {
         let shift_a_mhz = (e0_a - bare_levels[bare_a_idx].energy_au()) * HA_TO_MHZ;
         let shift_b_mhz = (e0_b - bare_levels[bare_b_idx].energy_au()) * HA_TO_MHZ;
         Ok(PairInteractionResult {
+            methods: diagonalisation_methods,
+            field_methods: crate::pair::pair_field_methods(&c6_methods),
             species: self.data.species.clone(),
             state: cfg.target_a.display_label(),
             mj: cfg.mf_a,

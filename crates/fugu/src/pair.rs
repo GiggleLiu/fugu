@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::f64::consts::PI;
 
+use crate::Method;
 use colmat::{Mat, Scale};
 use serde::{Deserialize, Serialize};
 
@@ -31,6 +32,10 @@ pub struct ForsterChannel {
 /// One candidate channel returned by the `fugu forster` resonance scanner.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ForsterCandidate {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub field_methods: BTreeMap<String, Vec<Method>>,
     pub state_a: String,
     pub state_b: String,
     pub m_a: f64,
@@ -85,6 +90,10 @@ pub struct PairSpectrumPoint {
 /// One distance point on a non-perturbative pair potential curve `V(R, theta)`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PairCurvePoint {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub field_methods: BTreeMap<String, Vec<Method>>,
     pub r_um: f64,
     pub energy_shift_mhz: f64,
     pub perturbative_c6_mhz: f64,
@@ -106,6 +115,10 @@ pub struct PairCurvePoint {
 /// Complete two-atom interaction calculation for a homonuclear or heteronuclear pair.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PairInteractionResult {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub field_methods: BTreeMap<String, Vec<Method>>,
     pub species: String,
     pub state: String,
     pub mj: f64,
@@ -170,6 +183,39 @@ pub struct PairInteractionResult {
     /// Relative second-order discarded-space basis-truncation estimate `|delta C6_Q| / |C6|`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub truncation_est_rel: Option<f64>,
+}
+
+pub(crate) fn pair_field_methods(perturbative: &[Method]) -> BTreeMap<String, Vec<Method>> {
+    [
+        "c5_ghz_um5",
+        "c6_au",
+        "c6_ghz_um6",
+        "c8_ghz_um8",
+        "blockade_radius_um",
+        "forster_cancellation_factor",
+        "truncation_est_c6_ghz_um6",
+        "truncation_est_rel",
+    ]
+    .into_iter()
+    .map(|field| (field.into(), perturbative.to_vec()))
+    .collect()
+}
+
+pub(crate) fn pair_curve_field_methods(perturbative: &[Method]) -> BTreeMap<String, Vec<Method>> {
+    ["perturbative_c6_mhz", "perturbative_total_mhz"]
+        .into_iter()
+        .map(|field| (field.into(), perturbative.to_vec()))
+        .collect()
+}
+
+pub(crate) fn forster_field_methods(energy: Vec<Method>) -> BTreeMap<String, Vec<Method>> {
+    let field = Method::combine(&energy, &[Method::CoulombRadial, Method::FieldDiagonalisation]);
+    [
+        ("defect_zero_field_mhz".into(), energy),
+        ("e_res_v_cm".into(), field.clone()),
+        ("e_res_mv_cm".into(), field),
+    ]
+    .into()
 }
 
 /// Configuration for a generalized two-atom alkali interaction calculation.
@@ -447,10 +493,10 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     let z_net1 = cfg.atom1.data.z_net_f();
     let z_net2 = cfg.atom2.data.z_net_f();
 
-    let e0a_zero = cfg.atom1.energy_au(n0a, l0a, j0a);
-    let e0b_zero = cfg.atom2.energy_au(n0b, l0b, j0b);
-    let nu0a = cfg.atom1.level(n0a, l0a, j0a).nu;
-    let nu0b = cfg.atom2.level(n0b, l0b, j0b).nu;
+    let lv0a = cfg.atom1.level(n0a, l0a, j0a);
+    let lv0b = cfg.atom2.level(n0b, l0b, j0b);
+    let (e0a_zero, e0b_zero) = (lv0a.energy_au, lv0b.energy_au);
+    let (nu0a, nu0b) = (lv0a.nu, lv0b.nu);
 
     // Ground-state S+S dispersion: use exact continuum-complete FE-DVR + imaginary-frequency RPA
     // Casimir-Polder quadrature instead of bound-only Rydberg Numerov summation.
@@ -475,6 +521,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
             let r_um = cfg.r_min_um + frac * (cfg.r_max_um - cfg.r_min_um);
             let e_mhz = c6_ghz_um6 * 1000.0 / r_um.powi(6);
             curve.push(PairCurvePoint {
+                methods: vec![Method::CasimirPolder],
+                field_methods: Default::default(),
                 r_um,
                 energy_shift_mhz: e_mhz,
                 perturbative_c6_mhz: e_mhz,
@@ -494,6 +542,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
             ));
         }
         return PairInteractionResult {
+            methods: vec![Method::CasimirPolder],
+            field_methods: pair_field_methods(&[Method::CasimirPolder]),
             species: cfg.atom1.data.species.clone(),
             state: fmt_state(n0a, l0a, j0a),
             mj: mj0a,
@@ -549,6 +599,7 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     let cands2_e1 =
         collect_e1_candidates(cfg.atom2, n0b, l0b, j0b, nu0b, cfg.dn_cut, &mut rad_cache_b);
 
+    let mut c6_methods = Method::combine(&lv0a.methods, &lv0b.methods);
     // 1. Dipole-dipole C6 and top Forster channels
     let mut c6_au = 0.0;
     let mut c6_abs_sum_au = 0.0;
@@ -559,9 +610,9 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         for &(n2, l2, j2, nu2, r2) in &cands2_e1 {
             let mut ch_v2 = 0.0;
             let mut ch_c6_au = 0.0;
-            let mut rep_defect_au = (cfg.atom1.energy_au(n1, l1, j1)
-                + cfg.atom2.energy_au(n2, l2, j2))
-                - (e0a_zero + e0b_zero);
+            let lv1 = cfg.atom1.level(n1, l1, j1);
+            let lv2 = cfg.atom2.level(n2, l2, j2);
+            let mut rep_defect_au = (lv1.energy_au + lv2.energy_au) - (e0a_zero + e0b_zero);
             let mut best_v2_m = 0.0;
 
             for q1 in -1i32..=1 {
@@ -631,6 +682,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
             }
 
             if ch_v2 > 1.0e-20 {
+                Method::extend(&mut c6_methods, lv1.methods);
+                Method::extend(&mut c6_methods, lv2.methods);
                 c6_au += ch_c6_au;
                 c6_abs_sum_au += ch_c6_au.abs();
                 channel_scores.push((
@@ -646,6 +699,13 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
             }
         }
     }
+
+    if cfg.e_field_v_cm.abs() >= 1.0e-12 || cfg.b_field_gauss.abs() >= 1.0e-12 {
+        Method::extend(&mut c6_methods, [Method::FieldDiagonalisation]);
+    }
+    Method::extend(&mut c6_methods, [Method::CoulombRadial, Method::PerturbativePair]);
+    let mut diagonalisation_methods = c6_methods.clone();
+    Method::extend(&mut diagonalisation_methods, [Method::PairDiagonalisation]);
 
     // 2. Higher multipoles: dipole-quadrupole C8 (order >= 4), plus quadrupole-quadrupole (2,2)
     //    and dipole-octupole (1,3)/(3,1) at R^-5 (order >= 5).
@@ -1257,6 +1317,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
         spaghetti_spectrum.push(PairSpectrumPoint { r_um, states: spec_states });
 
         curve.push(PairCurvePoint {
+            methods: diagonalisation_methods.clone(),
+            field_methods: pair_curve_field_methods(&c6_methods),
             r_um,
             energy_shift_mhz: e_shift_mhz,
             perturbative_c6_mhz: pert_c6_mhz,
@@ -1278,6 +1340,8 @@ pub fn compute_pair_interaction_ext(cfg: &PairConfig<'_>) -> PairInteractionResu
     }
 
     PairInteractionResult {
+        methods: diagonalisation_methods,
+        field_methods: pair_field_methods(&c6_methods),
         species: cfg.atom1.data.species.clone(),
         state: fmt_state(n0a, l0a, j0a),
         mj: mj0a,
@@ -1367,10 +1431,11 @@ pub fn scan_forster_resonances(
     let (n0b, l0b, j0b, mj0b) = state2;
     let theta_rad = theta_deg * PI / 180.0;
 
-    let e0a = atom1.energy_au(n0a, l0a, j0a);
-    let e0b = atom2.energy_au(n0b, l0b, j0b);
-    let nu0a = atom1.level(n0a, l0a, j0a).nu;
-    let nu0b = atom2.level(n0b, l0b, j0b).nu;
+    let lv0a = atom1.level(n0a, l0a, j0a);
+    let lv0b = atom2.level(n0b, l0b, j0b);
+    let (e0a, e0b) = (lv0a.energy_au, lv0b.energy_au);
+    let (nu0a, nu0b) = (lv0a.nu, lv0b.nu);
+    let target_methods = Method::combine(&lv0a.methods, &lv0b.methods);
 
     let mut rad_cache1 =
         RydbergRadialCache::new(atom1.data.alpha_d_core_au.value, atom1.data.z_net_f());
@@ -1602,7 +1667,12 @@ pub fn scan_forster_resonances(
             None
         };
 
+        let mut energies = target_methods.clone();
+        Method::extend(&mut energies, atom1.level(rc.n1, rc.l1, rc.j1).methods);
+        Method::extend(&mut energies, atom2.level(rc.n2, rc.l2, rc.j2).methods);
         candidates.push(ForsterCandidate {
+            methods: Method::combine(&energies, &[Method::CoulombRadial, Method::PerturbativePair]),
+            field_methods: forster_field_methods(energies),
             state_a: fmt_state(rc.n1, rc.l1, rc.j1),
             state_b: fmt_state(rc.n2, rc.l2, rc.j2),
             m_a: rc.m1,

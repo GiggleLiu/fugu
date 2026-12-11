@@ -13,6 +13,9 @@
       "reference": 1420405751.768,
       "s_ref": 0.001,
       "calc": 1420316500.3451426,
+      "method": [
+        "dcb_hyperfine"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 89251.4,
@@ -30,6 +33,9 @@
       "reference": 177556838.87,
       "s_ref": 0.85,
       "calc": 177520968.1682323,
+      "method": [
+        "dcb_hyperfine"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 35870.7,
@@ -47,6 +53,9 @@
       "reference": 177556860.0,
       "s_ref": 50.0,
       "calc": 177520968.1682323,
+      "method": [
+        "dcb_hyperfine"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 35891.8,
@@ -64,6 +73,9 @@
       "reference": 177556860.0,
       "s_ref": 15.0,
       "calc": 177520968.1682323,
+      "method": [
+        "dcb_hyperfine"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 35891.8,
@@ -81,6 +93,9 @@
       "reference": 177556834.3,
       "s_ref": 6.7,
       "calc": 177520968.1682323,
+      "method": [
+        "dcb_hyperfine"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 35866.1,
@@ -98,6 +113,9 @@
       "reference": 177556785.0,
       "s_ref": 29.0,
       "calc": 177520968.1682323,
+      "method": [
+        "dcb_hyperfine"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 35816.8,
@@ -115,6 +133,9 @@
       "reference": 2466061413187.018,
       "s_ref": 0.011,
       "calc": 2466038423667.9233,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 338.925,
       "pull": -67830.8,
       "absolute_miss": 22989500.0,
@@ -132,6 +153,9 @@
       "reference": 2466061413187.035,
       "s_ref": 0.01,
       "calc": 2466038423667.9233,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 338.925,
       "pull": -67830.8,
       "absolute_miss": 22989500.0,
@@ -149,6 +173,9 @@
       "reference": 2466061413187035.0,
       "s_ref": 10.0,
       "calc": 2466038423667923.5,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 338925.0,
       "pull": -67830.8,
       "absolute_miss": 22989500000.0,
@@ -166,6 +193,9 @@
       "reference": 2922743278671.5,
       "s_ref": 2.6,
       "calc": 2922712205828.65,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 330.829,
       "pull": -93921.4,
       "absolute_miss": 31072800.0,
@@ -183,6 +213,9 @@
       "reference": 2922743278671.5,
       "s_ref": 2.6,
       "calc": 2922712205828.65,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 330.829,
       "pull": -93921.4,
       "absolute_miss": 31072800.0,
@@ -200,6 +233,9 @@
       "reference": 2922743278671.6,
       "s_ref": 2.8,
       "calc": 2922712205828.65,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 330.829,
       "pull": -93920.9,
       "absolute_miss": 31072800.0,
@@ -217,6 +253,9 @@
       "reference": 2922743278671.0,
       "s_ref": 4.9,
       "calc": 2922712205828.65,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 330.829,
       "pull": -93914.0,
       "absolute_miss": 31072800.0,
@@ -234,6 +273,9 @@
       "reference": 2922743278665.79,
       "s_ref": 0.72,
       "calc": 2922712205828.65,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 330.829,
       "pull": -93924.1,
       "absolute_miss": 31072800.0,
@@ -251,6 +293,12 @@
       "reference": 2922742936716.72,
       "s_ref": 0.72,
       "calc": 2922711863872.156,
+      "method": [
+        "hydrogen_analytic",
+        "stored_catalog",
+        "angular_algebra",
+        "dcb_hyperfine"
+      ],
       "s_calc": 330.829,
       "pull": -93924.1,
       "absolute_miss": 31072800.0,
@@ -268,6 +316,9 @@
       "reference": 1057829.8,
       "s_ref": 3.2,
       "calc": 0.0,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 116.25,
       "pull": -9096.15,
       "absolute_miss": 1057830.0,
@@ -285,6 +336,9 @@
       "reference": 1057845.0,
       "s_ref": 9.0,
       "calc": 0.0,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 116.25,
       "pull": -9072.58,
       "absolute_miss": 1057840.0,
@@ -302,6 +356,9 @@
       "reference": 1057862.0,
       "s_ref": 20.0,
       "calc": 0.0,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 116.25,
       "pull": -8968.12,
       "absolute_miss": 1057860.0,
@@ -319,6 +376,9 @@
       "reference": 799191710472.7,
       "s_ref": 9.4,
       "calc": 799179118781.2715,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 82.233,
       "pull": -152131.0,
       "absolute_miss": 12591700.0,
@@ -336,6 +396,9 @@
       "reference": 799191727403.7,
       "s_ref": 7.0,
       "calc": 799179118781.2715,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 82.233,
       "pull": -152776.0,
       "absolute_miss": 12608600.0,
@@ -353,6 +416,9 @@
       "reference": 9911200.0,
       "s_ref": 12.0,
       "calc": 0.0,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 116.25,
       "pull": -84806.9,
       "absolute_miss": 9911200.0,
@@ -370,6 +436,9 @@
       "reference": 770649504450.0,
       "s_ref": 8.3,
       "calc": 770637007396.2262,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 82.3617,
       "pull": -150969.0,
       "absolute_miss": 12497100.0,
@@ -387,6 +456,9 @@
       "reference": 770649561570.9,
       "s_ref": 2.0,
       "calc": 770637007396.2262,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 82.3617,
       "pull": -152382.0,
       "absolute_miss": 12554200.0,
@@ -404,6 +476,9 @@
       "reference": 770649561570.9,
       "s_ref": 2.0,
       "calc": 770637007396.2262,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 82.3617,
       "pull": -152382.0,
       "absolute_miss": 12554200.0,
@@ -421,6 +496,9 @@
       "reference": 770649561584.2,
       "s_ref": 6.4,
       "calc": 770637007396.2262,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 82.3617,
       "pull": -151969.0,
       "absolute_miss": 12554200.0,
@@ -438,6 +516,9 @@
       "reference": 770649350012.0,
       "s_ref": 8.6,
       "calc": 770637007396.2262,
+      "method": [
+        "hydrogen_analytic"
+      ],
       "s_calc": 82.3617,
       "pull": -149048.0,
       "absolute_miss": 12342600.0,
@@ -455,6 +536,11 @@
       "reference": 909.8717,
       "s_ref": 0.0032,
       "calc": 147.94572512619197,
+      "method": [
+        "hydrogen_analytic",
+        "dcb_hyperfine",
+        "angular_algebra"
+      ],
       "s_calc": 0.11625,
       "pull": -6551.71,
       "absolute_miss": 761.926,
@@ -472,6 +558,7 @@
       "reference": 616520152555.1,
       "s_ref": 3.0,
       "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
       "absolute_miss": null,
@@ -489,6 +576,7 @@
       "reference": 616521519990.8,
       "s_ref": 3.0,
       "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
       "absolute_miss": null,
@@ -506,6 +594,7 @@
       "reference": 670994334.606,
       "s_ref": 0.015,
       "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
       "absolute_miss": null,

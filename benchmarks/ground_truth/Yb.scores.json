@@ -13,6 +13,13 @@
       "reference": 1932.0,
       "s_ref": 35.0,
       "calc": 0.000761537916449157,
+      "method": [
+        "stored_catalog",
+        "two_electron_mqdt",
+        "ritz_quantum_defect",
+        "coulomb_radial",
+        "perturbative_pair"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 1932.0,
@@ -30,6 +37,9 @@
       "reference": 1.035,
       "s_ref": 0.005,
       "calc": 1.0,
+      "method": [
+        "angular_algebra"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.035,
@@ -47,6 +57,9 @@
       "reference": 1.035,
       "s_ref": 0.005,
       "calc": 1.0,
+      "method": [
+        "angular_algebra"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.035,
@@ -64,6 +77,9 @@
       "reference": 1.49282,
       "s_ref": 0.000031,
       "calc": 1.50115965218128,
+      "method": [
+        "angular_algebra"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00833965,
@@ -81,6 +97,9 @@
       "reference": 2.01,
       "s_ref": 0.01,
       "calc": 2.00231930436256,
+      "method": [
+        "angular_algebra"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0076807,
@@ -98,6 +117,10 @@
       "reference": 6700.0,
       "s_ref": 500.0,
       "calc": 2683.5921165720392,
+      "method": [
+        "stored_catalog",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 4016.41,
@@ -116,6 +139,11 @@
       "reference": 380.0,
       "s_ref": 30.0,
       "calc": 314.90019126687986,
+      "method": [
+        "stored_catalog",
+        "two_electron_mqdt",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 65.0998,
@@ -134,6 +162,11 @@
       "reference": 332.0,
       "s_ref": 11.0,
       "calc": 314.90019126687986,
+      "method": [
+        "stored_catalog",
+        "two_electron_mqdt",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 17.0998,
@@ -152,6 +185,11 @@
       "reference": 460.0,
       "s_ref": 30.0,
       "calc": 279.35155223973794,
+      "method": [
+        "stored_catalog",
+        "two_electron_mqdt",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 180.648,
@@ -170,6 +208,9 @@
       "reference": 5.464,
       "s_ref": 0.011,
       "calc": 5.462686440607267,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00131356,
@@ -188,6 +229,9 @@
       "reference": 872.6,
       "s_ref": 1.9,
       "calc": 859.0490878870535,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 13.5509,
@@ -206,6 +250,10 @@
       "reference": 45.8,
       "s_ref": 1.0,
       "calc": 36.29980101041487,
+      "method": [
+        "stored_catalog",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 9.5002,
@@ -224,6 +272,11 @@
       "reference": 15.9,
       "s_ref": 1.9,
       "calc": 21.030963739341832,
+      "method": [
+        "stored_catalog",
+        "two_electron_mqdt",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 5.13096,
@@ -242,6 +295,11 @@
       "reference": 13.8,
       "s_ref": 1.7,
       "calc": 21.030963739341832,
+      "method": [
+        "stored_catalog",
+        "two_electron_mqdt",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 7.23096,
@@ -260,6 +318,11 @@
       "reference": 12.5,
       "s_ref": 1.5,
       "calc": 21.030963739341832,
+      "method": [
+        "stored_catalog",
+        "two_electron_mqdt",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 8.53096,
@@ -278,6 +341,9 @@
       "reference": 4.13,
       "s_ref": 0.1,
       "calc": 4.148,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.018,
@@ -296,6 +362,9 @@
       "reference": 0.553,
       "s_ref": 0.013,
       "calc": 0.544,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.009,
@@ -314,6 +383,9 @@
       "reference": 0.549,
       "s_ref": 0.004,
       "calc": 0.544,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.005,
@@ -332,6 +404,10 @@
       "reference": 2.2,
       "s_ref": 0.1,
       "calc": 2.2302293195209426,
+      "method": [
+        "stored_catalog",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0302293,
@@ -350,6 +426,10 @@
       "reference": 0.22,
       "s_ref": 0.02,
       "calc": 0.0,
+      "method": [
+        "stored_catalog",
+        "coulomb_radial"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.22,
@@ -368,6 +448,9 @@
       "reference": 1781785.36,
       "s_ref": 0.71,
       "calc": 1781794.0425014517,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 3.21307,
       "pull": 2.6386,
       "absolute_miss": 8.6825,
@@ -385,6 +468,9 @@
       "reference": 1358484476.2,
       "s_ref": 2.2,
       "calc": 1358474737.959768,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 6048.89,
       "pull": -1.60992,
       "absolute_miss": 9738.24,
@@ -402,6 +488,9 @@
       "reference": 3453805.27,
       "s_ref": 0.83,
       "calc": 3453815.5538485628,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 6.65009,
       "pull": 1.53452,
       "absolute_miss": 10.2838,
@@ -419,6 +508,9 @@
       "reference": -5680383.0,
       "s_ref": 25.0,
       "calc": -5681085.067429692,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 491.057,
       "pull": -1.42786,
       "absolute_miss": 702.067,
@@ -436,6 +528,9 @@
       "reference": 1886.57,
       "s_ref": 1.0,
       "calc": 1891.703949040816,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 1.3902,
       "pull": 2.99793,
       "absolute_miss": 5.13395,
@@ -453,6 +548,9 @@
       "reference": 1887.4,
       "s_ref": 0.05,
       "calc": 1891.703949040816,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 1.3902,
       "pull": 3.09393,
       "absolute_miss": 4.30395,
@@ -470,6 +568,9 @@
       "reference": 1870.2,
       "s_ref": 5.2,
       "calc": 1891.703949040816,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 1.3902,
       "pull": 3.99507,
       "absolute_miss": 21.5039,
@@ -487,6 +588,9 @@
       "reference": 1888.8,
       "s_ref": 0.11,
       "calc": 1891.703949040816,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 1.3902,
       "pull": 2.08237,
       "absolute_miss": 2.90395,
@@ -504,6 +608,9 @@
       "reference": 4609.96,
       "s_ref": 0.08,
       "calc": 4611.028309649884,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.668443,
       "pull": 1.58688,
       "absolute_miss": 1.06831,
@@ -521,6 +628,9 @@
       "reference": 4611.9,
       "s_ref": 4.4,
       "calc": 4611.028309649884,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.668443,
       "pull": -0.195864,
       "absolute_miss": 0.87169,
@@ -538,6 +648,9 @@
       "reference": 2100.0,
       "s_ref": 8.0,
       "calc": 2116.1212871774273,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 2.61316,
       "pull": 1.91556,
       "absolute_miss": 16.1213,
@@ -555,6 +668,10 @@
       "reference": 518297652280285.8,
       "s_ref": 3.7,
       "calc": 518297652280286.56,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209000.0,
       "pull": 5.89582e-9,
       "absolute_miss": 0.75,
@@ -573,6 +690,9 @@
       "reference": 1672021.51,
       "s_ref": 0.3,
       "calc": 1672016.7915772225,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 3.53909,
       "pull": -1.32846,
       "absolute_miss": 4.71842,
@@ -590,6 +710,9 @@
       "reference": 2268486592.6,
       "s_ref": 1.9,
       "calc": 2268490346.2334003,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 4949.75,
       "pull": 0.758347,
       "absolute_miss": 3753.63,
@@ -607,6 +730,9 @@
       "reference": -3926431.0,
       "s_ref": 26.0,
       "calc": -3926578.600239825,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 180.628,
       "pull": -0.808813,
       "absolute_miss": 147.6,
@@ -624,6 +750,9 @@
       "reference": 2542.0,
       "s_ref": 12.0,
       "calc": 2548.305527396399,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 25.7479,
       "pull": 0.221971,
       "absolute_miss": 6.30553,
@@ -641,6 +770,9 @@
       "reference": 2531.0,
       "s_ref": 5.0,
       "calc": 2523.350751554979,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 63.3732,
       "pull": -0.120328,
       "absolute_miss": 7.64925,
@@ -658,6 +790,9 @@
       "reference": 1192.48,
       "s_ref": 0.9,
       "calc": 1190.5434217294976,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.320625,
       "pull": -2.02697,
       "absolute_miss": 1.93658,
@@ -675,6 +810,9 @@
       "reference": 1192.393,
       "s_ref": 0.055,
       "calc": 1190.5434217294976,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.320625,
       "pull": -5.68562,
       "absolute_miss": 1.84958,
@@ -692,6 +830,9 @@
       "reference": 1172.5,
       "s_ref": 5.7,
       "calc": 1190.5434217294976,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.320625,
       "pull": 3.16052,
       "absolute_miss": 18.0434,
@@ -709,6 +850,9 @@
       "reference": 1195.0,
       "s_ref": 10.8,
       "calc": 1190.5434217294976,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.320625,
       "pull": -0.412464,
       "absolute_miss": 4.45658,
@@ -726,6 +870,9 @@
       "reference": 1190.36,
       "s_ref": 0.49,
       "calc": 1190.5434217294976,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.320625,
       "pull": 0.313232,
       "absolute_miss": 0.183422,
@@ -743,6 +890,9 @@
       "reference": 1175.7,
       "s_ref": 8.1,
       "calc": 1190.5434217294976,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.320625,
       "pull": 1.83109,
       "absolute_miss": 14.8434,
@@ -760,6 +910,9 @@
       "reference": 3241.342,
       "s_ref": 0.043,
       "calc": 3241.35412214712,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.317593,
       "pull": 0.0378237,
       "absolute_miss": 0.0121221,
@@ -777,6 +930,9 @@
       "reference": 3241.177,
       "s_ref": 0.06,
       "calc": 3241.35412214712,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.317593,
       "pull": 0.548008,
       "absolute_miss": 0.177122,
@@ -794,6 +950,9 @@
       "reference": 3241.5,
       "s_ref": 2.8,
       "calc": 3241.35412214712,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.317593,
       "pull": -0.0517673,
       "absolute_miss": 0.145878,
@@ -811,6 +970,9 @@
       "reference": 1321.2,
       "s_ref": 0.1,
       "calc": 1320.0254555053416,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 4.60798,
       "pull": -0.254834,
       "absolute_miss": 1.17454,
@@ -828,6 +990,10 @@
       "reference": 518296293795809.6,
       "s_ref": 3.0,
       "calc": 518296293795810.5,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209000.0,
       "pull": 6.87845e-9,
       "absolute_miss": 0.875,
@@ -846,6 +1012,9 @@
       "reference": 1811281646.7,
       "s_ref": 2.3,
       "calc": 1811732907.6225555,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 209622.0,
       "pull": 2.15274,
       "absolute_miss": 451261.0,
@@ -863,6 +1032,9 @@
       "reference": 1811281645.8,
       "s_ref": 0.9,
       "calc": 1811732907.6225555,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 209622.0,
       "pull": 2.15275,
       "absolute_miss": 451262.0,
@@ -880,6 +1052,9 @@
       "reference": -3406789.0,
       "s_ref": 30.0,
       "calc": -3406125.414518149,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 137.499,
       "pull": 4.71517,
       "absolute_miss": 663.585,
@@ -897,6 +1072,12 @@
       "reference": 5.0,
       "s_ref": 3.0,
       "calc": 1.3693339475893593,
+      "method": [
+        "hyperfine_mqdt",
+        "field_diagonalisation",
+        "coulomb_radial",
+        "perturbative_pair"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 3.63067,
@@ -914,6 +1095,9 @@
       "reference": 1.034,
       "s_ref": 0.007,
       "calc": 1.0,
+      "method": [
+        "angular_algebra"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.034,
@@ -931,6 +1115,9 @@
       "reference": 0.761,
       "s_ref": 0.02,
       "calc": 0.7455955726093787,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0154044,
@@ -948,6 +1135,9 @@
       "reference": 1.222,
       "s_ref": 0.02,
       "calc": 1.2250560590346722,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00305606,
@@ -965,6 +1155,9 @@
       "reference": 0.808,
       "s_ref": 0.02,
       "calc": 0.7714986272564213,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0365014,
@@ -982,6 +1175,9 @@
       "reference": 1.249,
       "s_ref": 0.02,
       "calc": 1.223059434846669,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0259406,
@@ -999,6 +1195,9 @@
       "reference": 0.784,
       "s_ref": 0.02,
       "calc": 0.7837157111865016,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.000284289,
@@ -1016,6 +1215,9 @@
       "reference": 1.25,
       "s_ref": 0.02,
       "calc": 1.2219613592983776,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0280386,
@@ -1033,6 +1235,9 @@
       "reference": 1.242,
       "s_ref": 0.02,
       "calc": 1.2215442290989753,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0204558,
@@ -1050,6 +1255,9 @@
       "reference": 1.24,
       "s_ref": 0.02,
       "calc": 1.2212823175907688,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0187177,
@@ -1067,6 +1275,9 @@
       "reference": 1.237,
       "s_ref": 0.02,
       "calc": 1.2211493162290306,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0158507,
@@ -1084,6 +1295,9 @@
       "reference": 1.249,
       "s_ref": 0.02,
       "calc": 1.221124673815969,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0278753,
@@ -1101,6 +1315,9 @@
       "reference": 1.262,
       "s_ref": 0.02,
       "calc": 1.2210375604241763,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0409624,
@@ -1118,6 +1335,9 @@
       "reference": 1.136,
       "s_ref": 0.02,
       "calc": 1.1026789087378557,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0333211,
@@ -1135,6 +1355,9 @@
       "reference": 1.187,
       "s_ref": 0.02,
       "calc": 1.2530546551357855,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0660547,
@@ -1152,6 +1375,9 @@
       "reference": 1.254,
       "s_ref": 0.02,
       "calc": 1.2468217287651342,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00717827,
@@ -1169,6 +1395,9 @@
       "reference": 0.96,
       "s_ref": 0.02,
       "calc": 0.9594211706855128,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.000578829,
@@ -1186,6 +1415,9 @@
       "reference": 1.031,
       "s_ref": 0.02,
       "calc": 0.9540672376961966,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0769328,
@@ -1203,6 +1435,9 @@
       "reference": 0.973,
       "s_ref": 0.02,
       "calc": 0.9508160921437064,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0221839,
@@ -1220,6 +1455,9 @@
       "reference": 0.974,
       "s_ref": 0.02,
       "calc": 0.9486595425934946,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0253405,
@@ -1237,6 +1475,9 @@
       "reference": 0.948,
       "s_ref": 0.02,
       "calc": 0.9471303110209072,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.000869689,
@@ -1254,6 +1495,9 @@
       "reference": 0.962,
       "s_ref": 0.02,
       "calc": 0.9459813731365924,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0160186,
@@ -1271,6 +1515,9 @@
       "reference": 0.968,
       "s_ref": 0.02,
       "calc": 0.9450652437679222,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0229348,
@@ -1288,6 +1535,9 @@
       "reference": 0.953,
       "s_ref": 0.02,
       "calc": 0.9442769833526924,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00872302,
@@ -1305,6 +1555,9 @@
       "reference": 0.969,
       "s_ref": 0.02,
       "calc": 0.9435093404639966,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0254907,
@@ -1322,6 +1575,9 @@
       "reference": 1.121,
       "s_ref": 0.02,
       "calc": 1.1100485119633274,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0109515,
@@ -1339,6 +1595,9 @@
       "reference": 1.132,
       "s_ref": 0.02,
       "calc": 1.1166201655298351,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0153798,
@@ -1356,6 +1615,9 @@
       "reference": 0.965,
       "s_ref": 0.02,
       "calc": 0.9469148294526164,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0180852,
@@ -1373,6 +1635,9 @@
       "reference": 0.844,
       "s_ref": 0.006,
       "calc": 0.8689606380047772,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0249606,
@@ -1390,6 +1655,9 @@
       "reference": 0.864,
       "s_ref": 0.009,
       "calc": 0.8714361551268052,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00743616,
@@ -1407,6 +1675,9 @@
       "reference": 1.295,
       "s_ref": 0.01,
       "calc": 1.265233632974016,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0297664,
@@ -1424,6 +1695,9 @@
       "reference": 1.013,
       "s_ref": 0.004,
       "calc": 1.0237554950472485,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0107555,
@@ -1441,6 +1715,9 @@
       "reference": 0.886,
       "s_ref": 0.007,
       "calc": 0.9097985506082924,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0237986,
@@ -1458,6 +1735,9 @@
       "reference": 1.032,
       "s_ref": 0.004,
       "calc": 1.0349779978129403,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.002978,
@@ -1475,6 +1755,9 @@
       "reference": 0.94,
       "s_ref": 0.006,
       "calc": 0.9425263107151286,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00252631,
@@ -1492,6 +1775,9 @@
       "reference": 1.172,
       "s_ref": 0.002,
       "calc": 1.1896026243823723,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0176026,
@@ -1509,6 +1795,9 @@
       "reference": 1.028,
       "s_ref": 0.003,
       "calc": 1.043113972000694,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.015114,
@@ -1526,6 +1815,9 @@
       "reference": 1.136,
       "s_ref": 0.003,
       "calc": 1.146679014035555,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.010679,
@@ -1543,6 +1835,9 @@
       "reference": 1.037,
       "s_ref": 0.003,
       "calc": 1.049153664308318,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0121537,
@@ -1560,6 +1855,9 @@
       "reference": 1.014,
       "s_ref": 0.004,
       "calc": 1.0221775419330248,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00817754,
@@ -1577,6 +1875,9 @@
       "reference": 1.098,
       "s_ref": 0.004,
       "calc": 1.0983954955372277,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.000395496,
@@ -1594,6 +1895,9 @@
       "reference": 1.046,
       "s_ref": 0.005,
       "calc": 1.0547519655973665,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00875197,
@@ -1611,6 +1915,9 @@
       "reference": 1.418,
       "s_ref": 0.02,
       "calc": 1.404310155551039,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0136898,
@@ -1628,6 +1935,9 @@
       "reference": 2.033,
       "s_ref": 0.02,
       "calc": 1.9708711840571729,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0621288,
@@ -1645,6 +1955,9 @@
       "reference": 1.414,
       "s_ref": 0.02,
       "calc": 1.401917535219111,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0120825,
@@ -1662,6 +1975,9 @@
       "reference": 2.064,
       "s_ref": 0.02,
       "calc": 2.013586125514794,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0504139,
@@ -1679,6 +1995,9 @@
       "reference": 2.088,
       "s_ref": 0.02,
       "calc": 2.0328100607549686,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0551899,
@@ -1696,6 +2015,9 @@
       "reference": 1.395,
       "s_ref": 0.02,
       "calc": 1.3960915505750169,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00109155,
@@ -1713,6 +2035,9 @@
       "reference": -0.167,
       "s_ref": 0.02,
       "calc": -0.16499016417415008,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00200984,
@@ -1730,6 +2055,9 @@
       "reference": 2.112,
       "s_ref": 0.02,
       "calc": 2.0566546674840738,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0553453,
@@ -1747,6 +2075,9 @@
       "reference": 2.1,
       "s_ref": 0.02,
       "calc": 2.1193300065427376,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.01933,
@@ -1764,6 +2095,9 @@
       "reference": 1.387,
       "s_ref": 0.02,
       "calc": 1.3894494002505362,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0024494,
@@ -1781,6 +2115,9 @@
       "reference": -0.326,
       "s_ref": 0.02,
       "calc": -0.32480050790228476,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00119949,
@@ -1798,6 +2135,9 @@
       "reference": 2.217,
       "s_ref": 0.02,
       "calc": 2.244458648982661,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0274586,
@@ -1815,6 +2155,9 @@
       "reference": 1.396,
       "s_ref": 0.02,
       "calc": 1.374266093844764,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0217339,
@@ -1832,6 +2175,9 @@
       "reference": 2.203,
       "s_ref": 0.02,
       "calc": 2.232092257195489,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0290923,
@@ -1849,6 +2195,9 @@
       "reference": 1.353,
       "s_ref": 0.02,
       "calc": 1.3523547920955672,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.000645208,
@@ -1866,6 +2215,9 @@
       "reference": 0.107,
       "s_ref": 0.02,
       "calc": 0.10345543513510363,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00354456,
@@ -1883,6 +2235,9 @@
       "reference": 1.865,
       "s_ref": 0.02,
       "calc": 1.8548300891267897,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0101699,
@@ -1900,6 +2255,9 @@
       "reference": 1.047,
       "s_ref": 0.02,
       "calc": 1.036279346027411,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0107207,
@@ -1917,6 +2275,9 @@
       "reference": 0.967,
       "s_ref": 0.02,
       "calc": 0.953367001037816,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.013633,
@@ -1934,6 +2295,9 @@
       "reference": 1.393,
       "s_ref": 0.02,
       "calc": 1.380611928982307,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0123881,
@@ -1951,6 +2315,9 @@
       "reference": 1.196,
       "s_ref": 0.02,
       "calc": 1.195412771338502,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.000587229,
@@ -1968,6 +2335,9 @@
       "reference": 0.974,
       "s_ref": 0.02,
       "calc": 0.951092979497668,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.022907,
@@ -1985,6 +2355,9 @@
       "reference": 1.252,
       "s_ref": 0.02,
       "calc": 1.2498593890872862,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00214061,
@@ -2002,6 +2375,9 @@
       "reference": 1.219,
       "s_ref": 0.02,
       "calc": 1.2030938104036566,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0159062,
@@ -2019,6 +2395,9 @@
       "reference": 1.165,
       "s_ref": 0.02,
       "calc": 1.1689558057112013,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00395581,
@@ -2036,6 +2415,9 @@
       "reference": 1.021,
       "s_ref": 0.02,
       "calc": 0.996222729590276,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0247773,
@@ -2053,6 +2435,9 @@
       "reference": 1.122,
       "s_ref": 0.02,
       "calc": 1.1079820315931843,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.014018,
@@ -2070,6 +2455,9 @@
       "reference": 1.129,
       "s_ref": 0.02,
       "calc": 1.10456566895688,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0244343,
@@ -2087,6 +2475,9 @@
       "reference": 1.353,
       "s_ref": 0.02,
       "calc": 1.339194964625667,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.013805,
@@ -2104,6 +2495,9 @@
       "reference": 1.361,
       "s_ref": 0.02,
       "calc": 1.3396773779974072,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0213226,
@@ -2121,6 +2515,9 @@
       "reference": 1.05,
       "s_ref": 0.02,
       "calc": 1.0256136397078943,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0243864,
@@ -2138,6 +2535,9 @@
       "reference": 1.057,
       "s_ref": 0.02,
       "calc": 1.0317607329524008,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0252393,
@@ -2155,6 +2555,9 @@
       "reference": 0.66,
       "s_ref": 0.03,
       "calc": 0.6868647315743049,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0268647,
@@ -2172,6 +2575,9 @@
       "reference": 0.79,
       "s_ref": 0.05,
       "calc": 0.7399837091853383,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0500163,
@@ -2189,6 +2595,9 @@
       "reference": 2.7,
       "s_ref": 0.16,
       "calc": 2.6334272133325123,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0665728,
@@ -2206,6 +2615,9 @@
       "reference": 2.44,
       "s_ref": 0.13,
       "calc": 2.41555018349764,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0244498,
@@ -2223,6 +2635,9 @@
       "reference": 0.54,
       "s_ref": 0.03,
       "calc": 0.5338494855526665,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00615051,
@@ -2240,6 +2655,9 @@
       "reference": 2.07,
       "s_ref": 0.11,
       "calc": 2.0522453465137613,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0177547,
@@ -2257,6 +2675,9 @@
       "reference": 1.95,
       "s_ref": 0.11,
       "calc": 1.905172156195358,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0448278,
@@ -2274,6 +2695,9 @@
       "reference": 1.46,
       "s_ref": 0.08,
       "calc": 1.4222725390677298,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0377275,
@@ -2291,6 +2715,9 @@
       "reference": 0.75,
       "s_ref": 0.04,
       "calc": 0.7494824965839417,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.000517503,
@@ -2308,6 +2735,9 @@
       "reference": 0.54,
       "s_ref": 0.04,
       "calc": 0.6405906488090551,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.100591,
@@ -2325,6 +2755,9 @@
       "reference": 0.66,
       "s_ref": 0.04,
       "calc": 0.6243171723870369,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0356828,
@@ -2342,6 +2775,9 @@
       "reference": 0.65,
       "s_ref": 0.04,
       "calc": 0.638535794941989,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0114642,
@@ -2359,6 +2795,9 @@
       "reference": 1.97,
       "s_ref": 0.11,
       "calc": 1.987724094686289,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0177241,
@@ -2376,6 +2815,9 @@
       "reference": 1.9,
       "s_ref": 0.1,
       "calc": 1.8578582149450025,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0421418,
@@ -2393,6 +2835,9 @@
       "reference": 1.17,
       "s_ref": 0.06,
       "calc": 1.165022073087426,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00497793,
@@ -2410,6 +2855,9 @@
       "reference": 50443.0676,
       "s_ref": 0.0012,
       "calc": 50443.0676,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": 0.0012,
       "pull": 0.0,
       "absolute_miss": 0.0,
@@ -2427,6 +2875,9 @@
       "reference": 2038.9,
       "s_ref": 1.2,
       "calc": 2032.7079827642729,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 70.0171,
       "pull": -0.0884228,
       "absolute_miss": 6.19202,
@@ -2444,6 +2895,9 @@
       "reference": 2019.0,
       "s_ref": 6.0,
       "calc": 2025.2955638114536,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 76.7984,
       "pull": 0.0817261,
       "absolute_miss": 6.29556,
@@ -2461,6 +2915,9 @@
       "reference": 2781.369,
       "s_ref": 0.066,
       "calc": 2780.149181149656,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.334243,
       "pull": -3.58036,
       "absolute_miss": 1.21982,
@@ -2478,6 +2935,9 @@
       "reference": 2780.55,
       "s_ref": 0.056,
       "calc": 2780.149181149656,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.334243,
       "pull": -1.1827,
       "absolute_miss": 0.400819,
@@ -2495,6 +2955,9 @@
       "reference": 1057.34,
       "s_ref": 0.15,
       "calc": 1057.9933221100089,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 14.0132,
       "pull": 0.0466193,
       "absolute_miss": 0.653322,
@@ -2512,6 +2975,9 @@
       "reference": 50433.85882,
       "s_ref": 0.0001,
       "calc": 50433.85879504071,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": -0.149689,
       "absolute_miss": 0.0000249593,
@@ -2529,6 +2995,9 @@
       "reference": 50435.63293,
       "s_ref": 0.0001,
       "calc": 50435.63294656608,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": 0.099352,
       "absolute_miss": 0.0000165661,
@@ -2546,6 +3015,9 @@
       "reference": 50322.88083,
       "s_ref": 0.0001,
       "calc": 50322.88056845822,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133434,
       "pull": -1.5685,
       "absolute_miss": 0.000261542,
@@ -2563,6 +3035,9 @@
       "reference": 50344.17913,
       "s_ref": 0.0001,
       "calc": 50344.179171869175,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133493,
       "pull": 0.251022,
       "absolute_miss": 0.0000418692,
@@ -2580,6 +3055,9 @@
       "reference": 50364.28631,
       "s_ref": 0.0001,
       "calc": 50364.28638323686,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133466,
       "pull": 0.439141,
       "absolute_miss": 0.0000732369,
@@ -2597,6 +3075,9 @@
       "reference": 50381.84748,
       "s_ref": 0.0001,
       "calc": 50381.847553692984,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133451,
       "pull": 0.441909,
       "absolute_miss": 0.000073693,
@@ -2614,6 +3095,9 @@
       "reference": 50395.66177,
       "s_ref": 0.0001,
       "calc": 50395.66171832686,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": -0.3099,
       "absolute_miss": 0.0000516731,
@@ -2631,6 +3115,9 @@
       "reference": 50405.511,
       "s_ref": 0.0001,
       "calc": 50405.510954471065,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133426,
       "pull": -0.273052,
       "absolute_miss": 0.0000455289,
@@ -2648,6 +3135,9 @@
       "reference": 50412.56736,
       "s_ref": 0.0001,
       "calc": 50412.56709847441,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133426,
       "pull": -1.56845,
       "absolute_miss": 0.000261526,
@@ -2665,6 +3155,9 @@
       "reference": 50417.47086,
       "s_ref": 0.0001,
       "calc": 50417.47084251668,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133431,
       "pull": -0.104851,
       "absolute_miss": 0.0000174833,
@@ -2682,6 +3175,9 @@
       "reference": 50421.1803,
       "s_ref": 0.0001,
       "calc": 50421.18028811392,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133426,
       "pull": -0.0712848,
       "absolute_miss": 0.0000118861,
@@ -2699,6 +3195,9 @@
       "reference": 50423.92226,
       "s_ref": 0.0001,
       "calc": 50423.92224831523,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133426,
       "pull": -0.0700774,
       "absolute_miss": 0.0000116848,
@@ -2716,6 +3215,9 @@
       "reference": 50427.77031,
       "s_ref": 0.0001,
       "calc": 50427.770404162206,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133428,
       "pull": 0.564716,
       "absolute_miss": 0.0000941622,
@@ -2733,6 +3235,9 @@
       "reference": 50431.13086,
       "s_ref": 0.0001,
       "calc": 50431.130913547466,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": 0.32114,
       "absolute_miss": 0.0000535475,
@@ -2750,6 +3255,9 @@
       "reference": 50432.89446,
       "s_ref": 0.0001,
       "calc": 50432.8944612464,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133426,
       "pull": 0.00747503,
       "absolute_miss": 1.24639e-6,
@@ -2767,6 +3275,9 @@
       "reference": 50434.09079,
       "s_ref": 0.0001,
       "calc": 50434.09066871051,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133426,
       "pull": -0.727413,
       "absolute_miss": 0.000121289,
@@ -2784,6 +3295,9 @@
       "reference": 50435.23953,
       "s_ref": 0.0001,
       "calc": 50435.239402087005,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133426,
       "pull": -0.767136,
       "absolute_miss": 0.000127913,
@@ -2801,6 +3315,9 @@
       "reference": 50323.07299,
       "s_ref": 0.0001,
       "calc": 50323.07318374719,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133454,
       "pull": 1.16181,
       "absolute_miss": 0.000193747,
@@ -2818,6 +3335,9 @@
       "reference": 50363.82004,
       "s_ref": 0.0001,
       "calc": 50363.819968329626,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133439,
       "pull": -0.429804,
       "absolute_miss": 0.0000716704,
@@ -2835,6 +3355,9 @@
       "reference": 50386.81874,
       "s_ref": 0.0001,
       "calc": 50386.818757857,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133433,
       "pull": 0.107091,
       "absolute_miss": 0.000017857,
@@ -2852,6 +3375,9 @@
       "reference": 50401.0592,
       "s_ref": 0.0001,
       "calc": 50401.05926739599,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133431,
       "pull": 0.404187,
       "absolute_miss": 0.000067396,
@@ -2869,6 +3395,9 @@
       "reference": 50409.77238,
       "s_ref": 0.0001,
       "calc": 50409.772478545405,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133431,
       "pull": 0.590995,
       "absolute_miss": 0.0000985454,
@@ -2886,6 +3415,9 @@
       "reference": 50416.65971,
       "s_ref": 0.0001,
       "calc": 50416.659856378865,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133429,
       "pull": 0.877869,
       "absolute_miss": 0.000146379,
@@ -2903,6 +3435,9 @@
       "reference": 50421.61968,
       "s_ref": 0.0001,
       "calc": 50421.61971191635,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133428,
       "pull": 0.191411,
       "absolute_miss": 0.0000319163,
@@ -2920,6 +3455,9 @@
       "reference": 50425.33547,
       "s_ref": 0.0001,
       "calc": 50425.33562219369,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": 0.91275,
       "absolute_miss": 0.000152194,
@@ -2937,6 +3475,9 @@
       "reference": 50428.12889,
       "s_ref": 0.0001,
       "calc": 50428.12891504077,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": 0.150177,
       "absolute_miss": 0.0000250408,
@@ -2954,6 +3495,9 @@
       "reference": 50430.33106,
       "s_ref": 0.0001,
       "calc": 50430.33110801948,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": 0.287988,
       "absolute_miss": 0.0000480195,
@@ -2971,6 +3515,9 @@
       "reference": 50431.62162,
       "s_ref": 0.0001,
       "calc": 50431.62165412998,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": 0.204688,
       "absolute_miss": 0.00003413,
@@ -2988,6 +3535,9 @@
       "reference": 50433.66034,
       "s_ref": 0.0001,
       "calc": 50433.66029512773,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": -0.269113,
       "absolute_miss": 0.0000448723,
@@ -3005,6 +3555,9 @@
       "reference": 50434.59068,
       "s_ref": 0.0001,
       "calc": 50434.590508717265,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.00013343,
       "pull": -1.02722,
       "absolute_miss": 0.000171283,
@@ -3022,6 +3575,9 @@
       "reference": 50435.61285,
       "s_ref": 0.0001,
       "calc": 50435.61277316455,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133427,
       "pull": -0.460806,
       "absolute_miss": 0.0000768355,
@@ -3039,6 +3595,9 @@
       "reference": 50289.539,
       "s_ref": 0.0001,
       "calc": 50289.54019775061,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133891,
       "pull": 7.1673,
       "absolute_miss": 0.00119775,
@@ -3056,6 +3615,9 @@
       "reference": 50339.3837,
       "s_ref": 0.0001,
       "calc": 50339.38375585729,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133431,
       "pull": 0.334987,
       "absolute_miss": 0.0000558573,
@@ -3073,6 +3635,9 @@
       "reference": 50369.06963,
       "s_ref": 0.0001,
       "calc": 50369.069506973145,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133432,
       "pull": -0.73781,
       "absolute_miss": 0.000123027,
@@ -3090,6 +3655,9 @@
       "reference": 50385.75762,
       "s_ref": 0.0001,
       "calc": 50385.75768025402,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133512,
       "pull": 0.361215,
       "absolute_miss": 0.000060254,
@@ -3107,6 +3675,9 @@
       "reference": 50398.17166,
       "s_ref": 0.0001,
       "calc": 50398.17169245452,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133434,
       "pull": 0.194633,
       "absolute_miss": 0.0000324545,
@@ -3124,6 +3695,9 @@
       "reference": 50412.41294,
       "s_ref": 0.0001,
       "calc": 50412.412986323005,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133453,
       "pull": 0.277778,
       "absolute_miss": 0.000046323,
@@ -3141,6 +3715,9 @@
       "reference": 50417.29909,
       "s_ref": 0.0001,
       "calc": 50417.2991720021,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133434,
       "pull": 0.491776,
       "absolute_miss": 0.0000820021,
@@ -3158,6 +3735,9 @@
       "reference": 50421.24415,
       "s_ref": 0.0001,
       "calc": 50421.24409912189,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133438,
       "pull": -0.305116,
       "absolute_miss": 0.0000508781,
@@ -3175,6 +3755,9 @@
       "reference": 50424.53034,
       "s_ref": 0.0001,
       "calc": 50424.53030745047,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133428,
       "pull": -0.195208,
       "absolute_miss": 0.0000325495,
@@ -3192,6 +3775,9 @@
       "reference": 50427.17417,
       "s_ref": 0.0001,
       "calc": 50427.174062653256,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133438,
       "pull": -0.643757,
       "absolute_miss": 0.000107347,
@@ -3209,6 +3795,9 @@
       "reference": 50429.12551,
       "s_ref": 0.0001,
       "calc": 50429.12546493515,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133428,
       "pull": -0.270267,
       "absolute_miss": 0.0000450649,
@@ -3226,6 +3815,9 @@
       "reference": 50430.79146,
       "s_ref": 0.0001,
       "calc": 50430.79137761319,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133429,
       "pull": -0.494094,
       "absolute_miss": 0.0000823868,
@@ -3243,6 +3835,9 @@
       "reference": 50432.18508,
       "s_ref": 0.0001,
       "calc": 50432.18500075878,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 0.000133433,
       "pull": -0.47522,
       "absolute_miss": 0.0000792412,
@@ -3260,6 +3855,10 @@
       "reference": 265.0,
       "s_ref": 9.5,
       "calc": 1644.178134560585,
+      "method": [
+        "stored_catalog",
+        "sum_over_states"
+      ],
       "s_calc": 5199.16,
       "pull": 0.265269,
       "absolute_miss": 1379.18,
@@ -3277,6 +3876,10 @@
       "reference": 261.06,
       "s_ref": 1.37,
       "calc": 1644.178134560585,
+      "method": [
+        "stored_catalog",
+        "sum_over_states"
+      ],
       "s_calc": 5199.16,
       "pull": 0.266027,
       "absolute_miss": 1383.12,
@@ -3294,6 +3897,12 @@
       "reference": 14.0,
       "s_ref": 1.4,
       "calc": 11.38137686859459,
+      "method": [
+        "hyperfine_mqdt",
+        "field_diagonalisation",
+        "coulomb_radial",
+        "perturbative_pair"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 2.61862,
@@ -3311,6 +3920,9 @@
       "reference": 36.2612,
       "s_ref": 0.0007,
       "calc": 36.048146721454344,
+      "method": [
+        "ci_rpa"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.213053,
@@ -3328,6 +3940,9 @@
       "reference": 145.726,
       "s_ref": 0.003,
       "calc": 144.86950582610712,
+      "method": [
+        "ci_rpa"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.856494,
@@ -3345,6 +3960,9 @@
       "reference": 2.40269,
       "s_ref": 0.00005,
       "calc": 2.38857548953849,
+      "method": [
+        "ci_rpa"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.0141145,
@@ -3362,6 +3980,9 @@
       "reference": 0.542,
       "s_ref": 0.002,
       "calc": 0.544,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.002,
@@ -3380,6 +4001,11 @@
       "reference": 18.1,
       "s_ref": 1.4,
       "calc": 16.817451591476228,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.252262,
       "pull": -0.901587,
       "absolute_miss": 1.28255,
@@ -3397,6 +4023,11 @@
       "reference": 37.1,
       "s_ref": 0.9,
       "calc": 37.13644303987459,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.557047,
       "pull": 0.0344308,
       "absolute_miss": 0.036443,
@@ -3414,6 +4045,11 @@
       "reference": 161.5,
       "s_ref": 1.1,
       "calc": 167.93470501706614,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 2.51902,
       "pull": 2.34098,
       "absolute_miss": 6.43471,
@@ -3431,6 +4067,11 @@
       "reference": -128.2,
       "s_ref": 1.1,
       "calc": -135.41558637910757,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 2.03123,
       "pull": -3.12369,
       "absolute_miss": 7.21559,
@@ -3448,6 +4089,11 @@
       "reference": 25.6,
       "s_ref": 1.4,
       "calc": -63.649202476584904,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.954738,
       "pull": -52.6682,
       "absolute_miss": 89.2492,
@@ -3465,6 +4111,11 @@
       "reference": -63.4,
       "s_ref": 1.1,
       "calc": 31.86872543659794,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.478031,
       "pull": 79.4316,
       "absolute_miss": 95.2687,
@@ -3482,6 +4133,11 @@
       "reference": -49.1,
       "s_ref": 0.9,
       "calc": -48.13497908362829,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.722025,
       "pull": 0.836364,
       "absolute_miss": 0.965021,
@@ -3499,6 +4155,11 @@
       "reference": 43.6,
       "s_ref": 1.9,
       "calc": 42.516983274480175,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.637755,
       "pull": -0.540379,
       "absolute_miss": 1.08302,
@@ -3516,6 +4177,11 @@
       "reference": -40.9,
       "s_ref": 0.9,
       "calc": -42.10778719870414,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.631617,
       "pull": -1.09847,
       "absolute_miss": 1.20779,
@@ -3533,6 +4199,11 @@
       "reference": 58.5,
       "s_ref": 1.2,
       "calc": 60.92090511485181,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.913814,
       "pull": 1.60502,
       "absolute_miss": 2.42091,
@@ -3550,6 +4221,11 @@
       "reference": -38.9,
       "s_ref": 1.0,
       "calc": -39.33670792441966,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.590051,
       "pull": -0.376115,
       "absolute_miss": 0.436708,
@@ -3567,6 +4243,11 @@
       "reference": -45.7,
       "s_ref": 1.2,
       "calc": -43.52458838381554,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.652869,
       "pull": 1.59242,
       "absolute_miss": 2.17541,
@@ -3584,6 +4265,11 @@
       "reference": -37.6,
       "s_ref": 0.8,
       "calc": -37.98651018351084,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.569798,
       "pull": -0.393524,
       "absolute_miss": 0.38651,
@@ -3601,6 +4287,11 @@
       "reference": 116.6,
       "s_ref": 1.6,
       "calc": 120.06773277081771,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.80102,
       "pull": 1.43944,
       "absolute_miss": 3.46773,
@@ -3618,6 +4309,11 @@
       "reference": -274.0,
       "s_ref": 7.0,
       "calc": -285.29159390478327,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 4.27937,
       "pull": -1.37628,
       "absolute_miss": 11.2916,
@@ -3635,6 +4331,11 @@
       "reference": 3.2,
       "s_ref": 0.9,
       "calc": 3.3324153790174686,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.0499862,
       "pull": 0.146902,
       "absolute_miss": 0.132415,
@@ -3652,6 +4353,11 @@
       "reference": 44.0,
       "s_ref": 1.6,
       "calc": 44.856745250782055,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.672851,
       "pull": 0.493596,
       "absolute_miss": 0.856745,
@@ -3669,6 +4375,11 @@
       "reference": 71.0,
       "s_ref": 0.9,
       "calc": 72.4175951016155,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.08626,
       "pull": 1.00491,
       "absolute_miss": 1.4176,
@@ -3686,6 +4397,11 @@
       "reference": 97.1,
       "s_ref": 1.7,
       "calc": 98.11989323751204,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.4718,
       "pull": 0.453569,
       "absolute_miss": 1.01989,
@@ -3703,6 +4419,11 @@
       "reference": 122.5,
       "s_ref": 1.5,
       "calc": 125.16325407230585,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.87745,
       "pull": 1.10826,
       "absolute_miss": 2.66325,
@@ -3720,6 +4441,11 @@
       "reference": 155.0,
       "s_ref": 2.0,
       "calc": 155.05277595209031,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 2.32579,
       "pull": 0.0172051,
       "absolute_miss": 0.052776,
@@ -3737,6 +4463,11 @@
       "reference": 186.8,
       "s_ref": 1.1,
       "calc": 188.8370464772813,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 2.83256,
       "pull": 0.67038,
       "absolute_miss": 2.03705,
@@ -3754,6 +4485,11 @@
       "reference": 225.8,
       "s_ref": 1.3,
       "calc": 227.4674701774186,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 3.41201,
       "pull": 0.456681,
       "absolute_miss": 1.66747,
@@ -3771,6 +4507,11 @@
       "reference": -989.6,
       "s_ref": 1.4,
       "calc": -1033.3141265024487,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 15.4997,
       "pull": -2.80888,
       "absolute_miss": 43.7141,
@@ -3788,6 +4529,11 @@
       "reference": -1142.0,
       "s_ref": 5.0,
       "calc": -1334.9163543155307,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 20.0237,
       "pull": -9.34737,
       "absolute_miss": 192.916,
@@ -3805,6 +4551,11 @@
       "reference": -1683.0,
       "s_ref": 4.0,
       "calc": -1769.2759594370066,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 26.5391,
       "pull": -3.21459,
       "absolute_miss": 86.276,
@@ -3822,6 +4573,11 @@
       "reference": -2310.0,
       "s_ref": 5.0,
       "calc": -2458.720073374796,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 36.8808,
       "pull": -3.9959,
       "absolute_miss": 148.72,
@@ -3839,6 +4595,11 @@
       "reference": -3476.0,
       "s_ref": 5.0,
       "calc": -3741.856036358384,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 56.1278,
       "pull": -4.71793,
       "absolute_miss": 265.856,
@@ -3856,6 +4617,11 @@
       "reference": -7155.0,
       "s_ref": 4.0,
       "calc": -7059.779324633095,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 105.897,
       "pull": 0.898544,
       "absolute_miss": 95.2207,
@@ -3873,6 +4639,11 @@
       "reference": 1911.0,
       "s_ref": 20.0,
       "calc": 1780.2075090851629,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 26.7031,
       "pull": -3.92034,
       "absolute_miss": 130.792,
@@ -3890,6 +4661,11 @@
       "reference": 11526.0,
       "s_ref": 28.0,
       "calc": 12059.53853202022,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 180.893,
       "pull": 2.91476,
       "absolute_miss": 533.539,
@@ -3907,6 +4683,11 @@
       "reference": 5747.0,
       "s_ref": 4.0,
       "calc": 6092.812587363306,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 91.3922,
       "pull": 3.78021,
       "absolute_miss": 345.813,
@@ -3924,6 +4705,11 @@
       "reference": 4481.0,
       "s_ref": 5.0,
       "calc": 4615.720690273608,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 69.2358,
       "pull": 1.94077,
       "absolute_miss": 134.721,
@@ -3941,6 +4727,11 @@
       "reference": -6104.0,
       "s_ref": 410.0,
       "calc": -5253.729192995055,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 78.8059,
       "pull": 2.03655,
       "absolute_miss": 850.271,
@@ -3958,6 +4749,11 @@
       "reference": 3832.0,
       "s_ref": 3.0,
       "calc": 4015.661766441552,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 60.2349,
       "pull": 3.04532,
       "absolute_miss": 183.662,
@@ -3975,6 +4771,11 @@
       "reference": -3192.0,
       "s_ref": 88.0,
       "calc": -2955.750166360147,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 44.3363,
       "pull": 2.39755,
       "absolute_miss": 236.25,
@@ -3992,6 +4793,11 @@
       "reference": 3286.0,
       "s_ref": 3.0,
       "calc": 3802.522237864828,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 57.0378,
       "pull": 9.04328,
       "absolute_miss": 516.522,
@@ -4009,6 +4815,11 @@
       "reference": -2174.0,
       "s_ref": 32.0,
       "calc": -2064.223751966176,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 30.9634,
       "pull": 2.46534,
       "absolute_miss": 109.776,
@@ -4026,6 +4837,11 @@
       "reference": 3662.0,
       "s_ref": 4.0,
       "calc": 3846.576705978727,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 57.6987,
       "pull": 3.19132,
       "absolute_miss": 184.577,
@@ -4043,6 +4859,11 @@
       "reference": -2016.0,
       "s_ref": 30.0,
       "calc": -1712.1743099197447,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 25.6826,
       "pull": 7.6934,
       "absolute_miss": 303.826,
@@ -4060,6 +4881,11 @@
       "reference": 3880.0,
       "s_ref": 3.0,
       "calc": 4103.605163043169,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 61.5541,
       "pull": 3.62836,
       "absolute_miss": 223.605,
@@ -4077,6 +4903,11 @@
       "reference": -1762.0,
       "s_ref": 26.0,
       "calc": -1705.7662056763577,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 25.5865,
       "pull": 1.54157,
       "absolute_miss": 56.2338,
@@ -4094,6 +4925,10 @@
       "reference": 751.5274711,
       "s_ref": 8e-7,
       "calc": 751.5274739631961,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 0.000127209,
       "pull": 0.0225073,
       "absolute_miss": 2.8632e-6,
@@ -4112,6 +4947,7 @@
       "reference": 751527480.0,
       "s_ref": 100.0,
       "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
       "absolute_miss": null,
@@ -4129,6 +4965,7 @@
       "reference": 751527368.68,
       "s_ref": 0.39,
       "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
       "absolute_miss": null,
@@ -4146,6 +4983,10 @@
       "reference": 518295836590863.6,
       "s_ref": 0.3,
       "calc": 518295836590863.7,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209000.0,
       "pull": 4.91318e-10,
       "absolute_miss": 0.0625,
@@ -4164,6 +5005,10 @@
       "reference": 518295836590863.44,
       "s_ref": 0.14,
       "calc": 518295836590863.7,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209000.0,
       "pull": 1.96527e-9,
       "absolute_miss": 0.25,
@@ -4182,6 +5027,7 @@
       "reference": 518295836593.2,
       "s_ref": 4.4,
       "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
       "absolute_miss": null,
@@ -4199,6 +5045,10 @@
       "reference": 518295836590865.2,
       "s_ref": 0.7,
       "calc": 518295836590863.7,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209000.0,
       "pull": -1.17916e-8,
       "absolute_miss": 1.5,
@@ -4217,6 +5067,10 @@
       "reference": 539.38842684,
       "s_ref": 1.2e-7,
       "calc": 539.3886260768459,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 0.000127209,
       "pull": 1.56621,
       "absolute_miss": 0.000199237,
@@ -4235,6 +5089,9 @@
       "reference": 106550.02,
       "s_ref": 0.1,
       "calc": 106548.9109488376,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.6572,
       "pull": -0.196012,
       "absolute_miss": 1.10905,
@@ -4252,6 +5109,9 @@
       "reference": 99434.19,
       "s_ref": 0.1,
       "calc": 99434.7171364086,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.65717,
       "pull": 0.0931656,
       "absolute_miss": 0.527136,
@@ -4269,6 +5129,9 @@
       "reference": -87145.34,
       "s_ref": 0.1,
       "calc": -87145.25038702862,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47514,
       "pull": 0.0200196,
       "absolute_miss": 0.089613,
@@ -4286,6 +5149,9 @@
       "reference": 124849.84,
       "s_ref": 0.1,
       "calc": 124849.04365020512,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47862,
       "pull": -0.177767,
       "absolute_miss": 0.79635,
@@ -4303,6 +5169,9 @@
       "reference": -82108.64,
       "s_ref": 0.1,
       "calc": -82108.32409511802,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47371,
       "pull": 0.0705959,
       "absolute_miss": 0.315905,
@@ -4320,6 +5189,9 @@
       "reference": -190437.84,
       "s_ref": 0.1,
       "calc": -190437.96948774773,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47299,
       "pull": -0.0289416,
       "absolute_miss": 0.129488,
@@ -4337,6 +5209,9 @@
       "reference": -203026.45,
       "s_ref": 0.1,
       "calc": -203026.52488689934,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47299,
       "pull": -0.0167379,
       "absolute_miss": 0.0748869,
@@ -4354,6 +5229,9 @@
       "reference": -190394.75,
       "s_ref": 0.1,
       "calc": -190394.84802740213,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47299,
       "pull": -0.02191,
       "absolute_miss": 0.0980274,
@@ -4371,6 +5249,9 @@
       "reference": -203023.95,
       "s_ref": 0.1,
       "calc": -203023.84312129565,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47299,
       "pull": 0.0238883,
       "absolute_miss": 0.106879,
@@ -4388,6 +5269,9 @@
       "reference": -190340.14,
       "s_ref": 0.1,
       "calc": -190340.3205439355,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47299,
       "pull": -0.0403531,
       "absolute_miss": 0.180544,
@@ -4405,6 +5289,9 @@
       "reference": 81086.78,
       "s_ref": 0.1,
       "calc": 81086.63803028033,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47494,
       "pull": -0.0317176,
       "absolute_miss": 0.14197,
@@ -4422,6 +5309,9 @@
       "reference": -149380.7,
       "s_ref": 0.1,
       "calc": -149380.55414887087,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47273,
       "pull": 0.0326008,
       "absolute_miss": 0.145851,
@@ -4439,6 +5329,9 @@
       "reference": -149399.95,
       "s_ref": 0.1,
       "calc": -149399.7066161558,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47273,
       "pull": 0.0544014,
       "absolute_miss": 0.243384,
@@ -4456,6 +5349,9 @@
       "reference": -149348.46,
       "s_ref": 0.1,
       "calc": -149348.34772817555,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47273,
       "pull": 0.0250951,
       "absolute_miss": 0.112272,
@@ -4473,6 +5369,9 @@
       "reference": 132816.37,
       "s_ref": 0.1,
       "calc": 132816.7359462877,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47303,
       "pull": 0.0817913,
       "absolute_miss": 0.365946,
@@ -4490,6 +5389,9 @@
       "reference": -119329.68,
       "s_ref": 0.1,
       "calc": -119329.64647413848,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47258,
       "pull": 0.007494,
       "absolute_miss": 0.0335259,
@@ -4507,6 +5409,9 @@
       "reference": -119345.14,
       "s_ref": 0.1,
       "calc": -119344.9120681452,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47258,
       "pull": 0.0509493,
       "absolute_miss": 0.227932,
@@ -4524,6 +5429,9 @@
       "reference": -119304.2,
       "s_ref": 0.1,
       "calc": -119304.35450481692,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47258,
       "pull": -0.0345363,
       "absolute_miss": 0.154505,
@@ -4541,6 +5449,9 @@
       "reference": 100603.43,
       "s_ref": 0.1,
       "calc": 100603.59094173688,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47242,
       "pull": 0.0359764,
       "absolute_miss": 0.160942,
@@ -4558,6 +5469,9 @@
       "reference": 111065.79,
       "s_ref": 0.1,
       "calc": 111065.85107556726,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47321,
       "pull": 0.0136502,
       "absolute_miss": 0.0610756,
@@ -4575,6 +5489,9 @@
       "reference": -176942.5,
       "s_ref": 0.1,
       "calc": -176942.39560456207,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47248,
       "pull": 0.0233359,
       "absolute_miss": 0.104395,
@@ -4592,6 +5509,9 @@
       "reference": -176907.14,
       "s_ref": 0.1,
       "calc": -176907.39641873678,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47248,
       "pull": -0.0573183,
       "absolute_miss": 0.256419,
@@ -4609,6 +5529,9 @@
       "reference": 136820.95,
       "s_ref": 0.1,
       "calc": 136821.8833273307,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47271,
       "pull": 0.20862,
       "absolute_miss": 0.933327,
@@ -4626,6 +5549,9 @@
       "reference": -145225.66,
       "s_ref": 0.1,
       "calc": -145225.94372551097,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.4724,
       "pull": -0.0634233,
       "absolute_miss": 0.283726,
@@ -4643,6 +5569,9 @@
       "reference": -145171.52,
       "s_ref": 0.1,
       "calc": -145171.81542908092,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.4724,
       "pull": -0.0660395,
       "absolute_miss": 0.295429,
@@ -4660,6 +5589,9 @@
       "reference": 96324.93,
       "s_ref": 0.1,
       "calc": 96325.07006721925,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47261,
       "pull": 0.0313088,
       "absolute_miss": 0.140067,
@@ -4677,6 +5609,9 @@
       "reference": 118119.86,
       "s_ref": 0.1,
       "calc": 118120.49682441464,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 4.47238,
       "pull": 0.142355,
       "absolute_miss": 0.636824,
@@ -4694,6 +5629,9 @@
       "reference": 101759.03,
       "s_ref": 0.1,
       "calc": 101738.28656017473,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.67844,
       "pull": -3.65245,
       "absolute_miss": 20.7434,
@@ -4711,6 +5649,9 @@
       "reference": 94221.66,
       "s_ref": 0.1,
       "calc": 94198.92391618987,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.67797,
       "pull": -4.00364,
       "absolute_miss": 22.7361,
@@ -4728,6 +5669,9 @@
       "reference": 62222.71,
       "s_ref": 0.1,
       "calc": 62210.862379826605,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.67057,
       "pull": -2.08899,
       "absolute_miss": 11.8476,
@@ -4745,6 +5689,9 @@
       "reference": -163250.19,
       "s_ref": 0.1,
       "calc": -163263.0106411291,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.96485,
       "pull": -2.14906,
       "absolute_miss": 12.8206,
@@ -4762,6 +5709,9 @@
       "reference": -39707.34,
       "s_ref": 0.1,
       "calc": -39716.53740280933,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.80316,
       "pull": -1.58466,
       "absolute_miss": 9.1974,
@@ -4779,6 +5729,9 @@
       "reference": -143820.2,
       "s_ref": 0.1,
       "calc": -143830.3228069122,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 6.00387,
       "pull": -1.68581,
       "absolute_miss": 10.1228,
@@ -4796,6 +5749,9 @@
       "reference": 35279.35,
       "s_ref": 0.1,
       "calc": 35271.108594477824,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.6667,
       "pull": -1.45413,
       "absolute_miss": 8.24141,
@@ -4813,6 +5769,9 @@
       "reference": 40630.85,
       "s_ref": 0.1,
       "calc": 40622.2818588795,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.66848,
       "pull": -1.51131,
       "absolute_miss": 8.56814,
@@ -4830,6 +5789,9 @@
       "reference": 111416.29,
       "s_ref": 0.1,
       "calc": 111409.34363206968,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 6.04676,
       "pull": -1.14862,
       "absolute_miss": 6.94637,
@@ -4847,6 +5809,9 @@
       "reference": 84758.71,
       "s_ref": 0.1,
       "calc": 84749.51522904968,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 6.00188,
       "pull": -1.53177,
       "absolute_miss": 9.19477,
@@ -4864,6 +5829,9 @@
       "reference": 90497.21,
       "s_ref": 0.1,
       "calc": 90491.52118485338,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 6.03763,
       "pull": -0.942097,
       "absolute_miss": 5.68882,
@@ -4881,6 +5849,9 @@
       "reference": 75510.49,
       "s_ref": 0.1,
       "calc": 75502.24170644725,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.659,
       "pull": -1.45733,
       "absolute_miss": 8.24829,
@@ -4898,6 +5869,9 @@
       "reference": 52272.09,
       "s_ref": 0.1,
       "calc": 52266.13305036976,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.79945,
       "pull": -1.02701,
       "absolute_miss": 5.95695,
@@ -4915,6 +5889,9 @@
       "reference": 30023.54,
       "s_ref": 0.1,
       "calc": 30018.89953388114,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.66166,
       "pull": -0.819502,
       "absolute_miss": 4.64047,
@@ -4932,6 +5909,9 @@
       "reference": 43202.96,
       "s_ref": 0.1,
       "calc": 43197.09967726128,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.81276,
       "pull": -1.00803,
       "absolute_miss": 5.86032,
@@ -4949,6 +5929,9 @@
       "reference": 24667.9,
       "s_ref": 0.1,
       "calc": 24664.235088613586,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.66085,
       "pull": -0.647312,
       "absolute_miss": 3.66491,
@@ -4966,6 +5949,9 @@
       "reference": 35615.51,
       "s_ref": 0.1,
       "calc": 35610.09320961996,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.8081,
       "pull": -0.932489,
       "absolute_miss": 5.41679,
@@ -4983,6 +5969,9 @@
       "reference": 84328.11,
       "s_ref": 0.1,
       "calc": 84324.64230410795,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.66051,
       "pull": -0.612516,
       "absolute_miss": 3.4677,
@@ -5000,6 +5989,9 @@
       "reference": 29441.79,
       "s_ref": 0.1,
       "calc": 29437.088897166606,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.78854,
       "pull": -0.812019,
       "absolute_miss": 4.7011,
@@ -5017,6 +6009,9 @@
       "reference": 91626.72,
       "s_ref": 0.1,
       "calc": 91622.0130109373,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.84535,
       "pull": -0.805135,
       "absolute_miss": 4.70699,
@@ -5034,6 +6029,9 @@
       "reference": 34082.43,
       "s_ref": 0.1,
       "calc": 34078.702465756905,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.73584,
       "pull": -0.649768,
       "absolute_miss": 3.72753,
@@ -5051,6 +6049,9 @@
       "reference": 75343.99,
       "s_ref": 0.1,
       "calc": 75339.4766691806,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.80032,
       "pull": -0.778001,
       "absolute_miss": 4.51333,
@@ -5068,6 +6069,9 @@
       "reference": 59024.72,
       "s_ref": 0.1,
       "calc": 59021.8080496604,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.71227,
       "pull": -0.509693,
       "absolute_miss": 2.91195,
@@ -5085,6 +6089,9 @@
       "reference": 43142.1,
       "s_ref": 0.1,
       "calc": 43139.6911484494,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.65878,
       "pull": -0.425617,
       "absolute_miss": 2.40885,
@@ -5102,6 +6109,9 @@
       "reference": 34544.86,
       "s_ref": 0.1,
       "calc": 34542.18037325558,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.70405,
       "pull": -0.469704,
       "absolute_miss": 2.67963,
@@ -5119,6 +6129,9 @@
       "reference": 44637.6,
       "s_ref": 0.1,
       "calc": 44633.62064174235,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.68927,
       "pull": -0.699341,
       "absolute_miss": 3.97936,
@@ -5136,6 +6149,9 @@
       "reference": 37287.29,
       "s_ref": 0.1,
       "calc": 37284.882243516004,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.65852,
       "pull": -0.425443,
       "absolute_miss": 2.40776,
@@ -5153,6 +6169,9 @@
       "reference": 40556.15,
       "s_ref": 0.1,
       "calc": 40551.911470617604,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.68619,
       "pull": -0.745292,
       "absolute_miss": 4.23853,
@@ -5170,6 +6189,9 @@
       "reference": 33970.77,
       "s_ref": 0.1,
       "calc": 33968.415103807354,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.65837,
       "pull": -0.416114,
       "absolute_miss": 2.3549,
@@ -5187,6 +6209,9 @@
       "reference": 55297.41,
       "s_ref": 0.1,
       "calc": 55294.13748001849,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.66356,
       "pull": -0.577731,
       "absolute_miss": 3.27252,
@@ -5204,6 +6229,9 @@
       "reference": 54778.7,
       "s_ref": 0.1,
       "calc": 54776.153727977566,
+      "method": [
+        "hyperfine_mqdt"
+      ],
       "s_calc": 5.65827,
       "pull": -0.449939,
       "absolute_miss": 2.54627,
@@ -5221,6 +6249,9 @@
       "reference": 939.78,
       "s_ref": 0.541,
       "calc": 940.474862048171,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.2698,
       "pull": 1.1494,
       "absolute_miss": 0.694862,
@@ -5238,6 +6269,9 @@
       "reference": 935.0,
       "s_ref": 3.3,
       "calc": 940.474862048171,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.2698,
       "pull": 1.65353,
       "absolute_miss": 5.47486,
@@ -5255,6 +6289,9 @@
       "reference": 943.7,
       "s_ref": 7.0,
       "calc": 940.474862048171,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.2698,
       "pull": -0.460392,
       "absolute_miss": 3.22514,
@@ -5272,6 +6309,9 @@
       "reference": 938.8,
       "s_ref": 4.2,
       "calc": 940.474862048171,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.2698,
       "pull": 0.397956,
       "absolute_miss": 1.67486,
@@ -5289,6 +6329,9 @@
       "reference": 1294454.44,
       "s_ref": 0.24,
       "calc": 1294439.0664964118,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 1.61632,
       "pull": -9.40826,
       "absolute_miss": 15.3735,
@@ -5306,6 +6349,9 @@
       "reference": 992714586.6,
       "s_ref": 2.1,
       "calc": 992724910.7313567,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 2484.19,
       "pull": 4.15594,
       "absolute_miss": 10324.1,
@@ -5323,6 +6369,9 @@
       "reference": -2296403.0,
       "s_ref": 25.0,
       "calc": -2296498.958419789,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 359.851,
       "pull": -0.26602,
       "absolute_miss": 95.9584,
@@ -5340,6 +6389,9 @@
       "reference": 2528396.5,
       "s_ref": 0.34,
       "calc": 2528402.4852252803,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 4.29911,
       "pull": 1.38787,
       "absolute_miss": 5.98523,
@@ -5357,6 +6409,9 @@
       "reference": 1112.0,
       "s_ref": 8.0,
       "calc": 1110.423948481326,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 34.948,
       "pull": -0.04396,
       "absolute_miss": 1.57605,
@@ -5374,6 +6429,9 @@
       "reference": 1100.0,
       "s_ref": 4.0,
       "calc": 1108.6100750672804,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 74.1965,
       "pull": 0.115876,
       "absolute_miss": 8.61008,
@@ -5391,6 +6449,9 @@
       "reference": 533.9,
       "s_ref": 0.7,
       "calc": 532.0619072387165,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.405546,
       "pull": -2.27208,
       "absolute_miss": 1.83809,
@@ -5408,6 +6469,9 @@
       "reference": 533.309,
       "s_ref": 0.053,
       "calc": 532.0619072387165,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.405546,
       "pull": -3.04916,
       "absolute_miss": 1.24709,
@@ -5425,6 +6489,9 @@
       "reference": 529.9,
       "s_ref": 4.0,
       "calc": 532.0619072387165,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.405546,
       "pull": 0.53772,
       "absolute_miss": 2.16191,
@@ -5442,6 +6509,9 @@
       "reference": 531.11,
       "s_ref": 0.09,
       "calc": 532.0619072387165,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.405546,
       "pull": 2.29147,
       "absolute_miss": 0.951907,
@@ -5459,6 +6529,9 @@
       "reference": 527.8,
       "s_ref": 2.8,
       "calc": 532.0619072387165,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.405546,
       "pull": 1.50639,
       "absolute_miss": 4.26191,
@@ -5476,6 +6549,9 @@
       "reference": 1955.526,
       "s_ref": 0.036,
       "calc": 1955.372237355512,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.420474,
       "pull": -0.364356,
       "absolute_miss": 0.153763,
@@ -5493,6 +6569,9 @@
       "reference": 1954.852,
       "s_ref": 0.06,
       "calc": 1955.372237355512,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.420474,
       "pull": 1.22486,
       "absolute_miss": 0.520237,
@@ -5510,6 +6589,9 @@
       "reference": 1954.8,
       "s_ref": 1.6,
       "calc": 1955.372237355512,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.420474,
       "pull": 0.345903,
       "absolute_miss": 0.572237,
@@ -5527,6 +6609,9 @@
       "reference": 579.0,
       "s_ref": 1.9,
       "calc": 575.4446829265119,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 2.27283,
       "pull": -1.20015,
       "absolute_miss": 3.55532,
@@ -5544,6 +6629,10 @@
       "reference": 518295018023803.6,
       "s_ref": 3.1,
       "calc": 518295018023805.3,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209000.0,
       "pull": 1.32656e-8,
       "absolute_miss": 1.6875,
@@ -5562,6 +6651,9 @@
       "reference": -1797802.0,
       "s_ref": 26.0,
       "calc": -1797172.571469515,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 691.228,
       "pull": 0.909951,
       "absolute_miss": 629.429,
@@ -5579,6 +6671,9 @@
       "reference": 619.4,
       "s_ref": 0.8,
       "calc": 620.314402281766,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 10.7828,
       "pull": 0.0845698,
       "absolute_miss": 0.914402,
@@ -5596,6 +6691,9 @@
       "reference": 609.0,
       "s_ref": 6.0,
       "calc": 614.9586839307453,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 10.2727,
       "pull": 0.500875,
       "absolute_miss": 5.95868,
@@ -5613,6 +6711,9 @@
       "reference": 1511.129,
       "s_ref": 0.088,
       "calc": 1511.0759181667052,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.24936,
       "pull": -0.200739,
       "absolute_miss": 0.0530818,
@@ -5630,6 +6731,9 @@
       "reference": 1510.607,
       "s_ref": 0.039,
       "calc": 1511.0759181667052,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.24936,
       "pull": 1.8579,
       "absolute_miss": 0.468918,
@@ -5647,6 +6751,9 @@
       "reference": 320.97,
       "s_ref": 0.12,
       "calc": 321.3499877014816,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.336309,
       "pull": 1.06416,
       "absolute_miss": 0.379988,
@@ -5664,6 +6771,10 @@
       "reference": 518294576845268.0,
       "s_ref": 10.0,
       "calc": 518294577235728.3,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209000.0,
       "pull": 0.00306944,
       "absolute_miss": 390460.0,
@@ -5682,6 +6793,7 @@
       "reference": 518294576850.0,
       "s_ref": 4.4,
       "calc": null,
+      "method": [],
       "s_calc": null,
       "pull": null,
       "absolute_miss": null,
@@ -5699,6 +6811,9 @@
       "reference": 291.61,
       "s_ref": 0.351,
       "calc": 290.2010669737288,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.106796,
       "pull": -3.84023,
       "absolute_miss": 1.40893,
@@ -5716,6 +6831,9 @@
       "reference": 291.2,
       "s_ref": 10.0,
       "calc": 290.2010669737288,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.106796,
       "pull": -0.0998876,
       "absolute_miss": 0.998933,
@@ -5733,6 +6851,9 @@
       "reference": -1115787.0,
       "s_ref": 25.0,
       "calc": -1115839.5318766253,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 132.267,
       "pull": -0.390254,
       "absolute_miss": 52.5319,
@@ -5750,6 +6871,9 @@
       "reference": 1233942.19,
       "s_ref": 0.31,
       "calc": 1233959.0634939156,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 1.63456,
       "pull": 10.1422,
       "absolute_miss": 16.8735,
@@ -5767,6 +6891,9 @@
       "reference": 946921774.9,
       "s_ref": 2.9,
       "calc": 946902176.3180687,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 3338.57,
       "pull": -5.87035,
       "absolute_miss": 19598.6,
@@ -5784,6 +6911,9 @@
       "reference": 0.746,
       "s_ref": 0.004,
       "calc": 0.74942017390936,
+      "method": [
+        "angular_algebra"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00342017,
@@ -5801,6 +6931,9 @@
       "reference": 0.746,
       "s_ref": 0.003,
       "calc": 0.74942017390936,
+      "method": [
+        "angular_algebra"
+      ],
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.00342017,
@@ -5818,6 +6951,9 @@
       "reference": 50443.07041,
       "s_ref": 0.00025,
       "calc": 50443.070393,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": 0.00005,
       "pull": -0.0666795,
       "absolute_miss": 0.000017,
@@ -5835,6 +6971,9 @@
       "reference": 50443.07074,
       "s_ref": 0.00004,
       "calc": 50443.070393,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": 0.00005,
       "pull": -5.41923,
       "absolute_miss": 0.000347,
@@ -5852,6 +6991,9 @@
       "reference": 954.734,
       "s_ref": 0.031,
       "calc": 954.5592876045648,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.166769,
       "pull": -1.02999,
       "absolute_miss": 0.174712,
@@ -5869,6 +7011,9 @@
       "reference": 954.832,
       "s_ref": 0.06,
       "calc": 954.5592876045648,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.166769,
       "pull": -1.53872,
       "absolute_miss": 0.272712,
@@ -5886,6 +7031,9 @@
       "reference": 954.2,
       "s_ref": 0.9,
       "calc": 954.5592876045648,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.166769,
       "pull": 0.392527,
       "absolute_miss": 0.359288,
@@ -5903,6 +7051,9 @@
       "reference": 50021.28,
       "s_ref": 0.1,
       "calc": 50021.406991195625,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00348958,
       "pull": 1.26914,
       "absolute_miss": 0.126991,
@@ -5920,6 +7071,9 @@
       "reference": 50008.89,
       "s_ref": 0.1,
       "calc": 49997.612645877605,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00329964,
       "pull": -112.712,
       "absolute_miss": 11.2774,
@@ -5937,6 +7091,9 @@
       "reference": 50015.96,
       "s_ref": 0.1,
       "calc": 50015.79833743535,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00307851,
       "pull": -1.61586,
       "absolute_miss": 0.161663,
@@ -5954,6 +7111,9 @@
       "reference": 50019.65,
       "s_ref": 0.1,
       "calc": 50019.445104012426,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00300148,
       "pull": -2.04804,
       "absolute_miss": 0.204896,
@@ -5971,6 +7131,9 @@
       "reference": 50195.86,
       "s_ref": 0.1,
       "calc": 50195.876944478514,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00303527,
       "pull": 0.169367,
       "absolute_miss": 0.0169445,
@@ -5988,6 +7151,9 @@
       "reference": 50188.69,
       "s_ref": 0.1,
       "calc": 50184.147515451106,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00314975,
       "pull": -45.4023,
       "absolute_miss": 4.54248,
@@ -6005,6 +7171,9 @@
       "reference": 50193.66,
       "s_ref": 0.1,
       "calc": 50193.64599446216,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00309406,
       "pull": -0.139988,
       "absolute_miss": 0.0140055,
@@ -6022,6 +7191,9 @@
       "reference": 50196.37,
       "s_ref": 0.1,
       "calc": 50196.47927837069,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.0030009,
       "pull": 1.09229,
       "absolute_miss": 0.109278,
@@ -6039,6 +7211,9 @@
       "reference": 50268.44,
       "s_ref": 0.1,
       "calc": 50268.35910111686,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00301566,
       "pull": -0.808621,
       "absolute_miss": 0.0808989,
@@ -6056,6 +7231,9 @@
       "reference": 50266.66,
       "s_ref": 0.1,
       "calc": 50266.5345022279,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00311657,
       "pull": -1.25437,
       "absolute_miss": 0.125498,
@@ -6073,6 +7251,9 @@
       "reference": 50276.24,
       "s_ref": 0.1,
       "calc": 50274.74670194165,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00307631,
       "pull": -14.9259,
       "absolute_miss": 1.4933,
@@ -6090,6 +7271,9 @@
       "reference": 50281.83,
       "s_ref": 0.1,
       "calc": 50281.92588377959,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 0.00300068,
       "pull": 0.958406,
       "absolute_miss": 0.0958838,
@@ -6107,6 +7291,11 @@
       "reference": 29.9,
       "s_ref": 0.8,
       "calc": -144.43810959906654,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 2.16657,
       "pull": -75.4857,
       "absolute_miss": 174.338,
@@ -6124,6 +7313,11 @@
       "reference": 4.7,
       "s_ref": 0.1,
       "calc": 1.6811042367858655,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.0252166,
       "pull": -29.2726,
       "absolute_miss": 3.0189,
@@ -6141,6 +7335,11 @@
       "reference": 83.4,
       "s_ref": 0.2,
       "calc": -104.62331648342978,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.56935,
       "pull": -118.848,
       "absolute_miss": 188.023,
@@ -6158,6 +7357,11 @@
       "reference": 3.8,
       "s_ref": 0.1,
       "calc": 2.4799372367032295,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.0371991,
       "pull": -12.3723,
       "absolute_miss": 1.32006,
@@ -6175,6 +7379,11 @@
       "reference": -751.0,
       "s_ref": 3.0,
       "calc": -96.69197627387614,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.45038,
       "pull": 196.359,
       "absolute_miss": 654.308,
@@ -6192,6 +7401,11 @@
       "reference": 6.9,
       "s_ref": 0.1,
       "calc": 3.629839175141063,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.0544476,
       "pull": -28.7204,
       "absolute_miss": 3.27016,
@@ -6209,6 +7423,11 @@
       "reference": -113.4,
       "s_ref": 0.3,
       "calc": -98.58642732603906,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.4788,
       "pull": 9.81734,
       "absolute_miss": 14.8136,
@@ -6226,6 +7445,11 @@
       "reference": 9.2,
       "s_ref": 0.3,
       "calc": 5.278548661288313,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.0791782,
       "pull": -12.6387,
       "absolute_miss": 3.92145,
@@ -6243,6 +7467,11 @@
       "reference": 22.6,
       "s_ref": 0.7,
       "calc": 24.15502814595814,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.362325,
       "pull": 1.97285,
       "absolute_miss": 1.55503,
@@ -6260,6 +7489,11 @@
       "reference": -79.2,
       "s_ref": 0.2,
       "calc": -105.74371849380228,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.58616,
       "pull": -16.6032,
       "absolute_miss": 26.5437,
@@ -6277,6 +7511,11 @@
       "reference": 11.3,
       "s_ref": 0.2,
       "calc": 7.637086874851159,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.114556,
       "pull": -15.8922,
       "absolute_miss": 3.66291,
@@ -6294,6 +7533,11 @@
       "reference": 32.3,
       "s_ref": 0.7,
       "calc": 31.47509893839091,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.472126,
       "pull": -0.976982,
       "absolute_miss": 0.824901,
@@ -6311,6 +7555,11 @@
       "reference": -69.3,
       "s_ref": 1.0,
       "calc": -116.7964923284002,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.75195,
       "pull": -23.5451,
       "absolute_miss": 47.4965,
@@ -6328,6 +7577,11 @@
       "reference": 15.5,
       "s_ref": 0.2,
       "calc": 11.009789222337028,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.165147,
       "pull": -17.3119,
       "absolute_miss": 4.49021,
@@ -6345,6 +7599,11 @@
       "reference": 42.7,
       "s_ref": 1.1,
       "calc": 41.59703863665084,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.623956,
       "pull": -0.872153,
       "absolute_miss": 1.10296,
@@ -6362,6 +7621,11 @@
       "reference": 57.1,
       "s_ref": 0.6,
       "calc": 57.03213721355034,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.855482,
       "pull": -0.0649457,
       "absolute_miss": 0.0678628,
@@ -6379,6 +7643,11 @@
       "reference": 87.1,
       "s_ref": 0.9,
       "calc": 87.17344479507254,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.3076,
       "pull": 0.0462675,
       "absolute_miss": 0.0734448,
@@ -6396,6 +7665,11 @@
       "reference": -78.5,
       "s_ref": 1.4,
       "calc": -171.20746938127436,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 2.56811,
       "pull": -31.6956,
       "absolute_miss": 92.7075,
@@ -6413,6 +7687,11 @@
       "reference": 38.9,
       "s_ref": 0.3,
       "calc": 32.875990880796046,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.49314,
       "pull": -10.4362,
       "absolute_miss": 6.02401,
@@ -6430,6 +7709,11 @@
       "reference": 231.4,
       "s_ref": 1.1,
       "calc": 241.1535600414219,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 3.6173,
       "pull": 2.57972,
       "absolute_miss": 9.75356,
@@ -6447,6 +7731,11 @@
       "reference": -85.8,
       "s_ref": 1.3,
       "calc": -197.06915766788308,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 2.95604,
       "pull": -34.4565,
       "absolute_miss": 111.269,
@@ -6464,6 +7753,11 @@
       "reference": 62.8,
       "s_ref": 0.3,
       "calc": 47.67313355819364,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.715097,
       "pull": -19.5065,
       "absolute_miss": 15.1269,
@@ -6481,6 +7775,11 @@
       "reference": -62.5,
       "s_ref": 0.5,
       "calc": -62.76631757593156,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.941495,
       "pull": -0.249823,
       "absolute_miss": 0.266318,
@@ -6498,6 +7797,11 @@
       "reference": 21.2,
       "s_ref": 0.9,
       "calc": 21.30536240988992,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.31958,
       "pull": 0.110321,
       "absolute_miss": 0.105362,
@@ -6515,6 +7819,11 @@
       "reference": 54.3,
       "s_ref": 0.7,
       "calc": 53.46792428151638,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 0.802019,
       "pull": -0.781633,
       "absolute_miss": 0.832076,
@@ -6532,6 +7841,11 @@
       "reference": 78.1,
       "s_ref": 0.8,
       "calc": 78.82972295523203,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.18245,
       "pull": 0.511137,
       "absolute_miss": 0.729723,
@@ -6549,6 +7863,11 @@
       "reference": 103.4,
       "s_ref": 0.5,
       "calc": 103.84935968506028,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.55774,
       "pull": 0.274667,
       "absolute_miss": 0.44936,
@@ -6566,6 +7885,11 @@
       "reference": 130.3,
       "s_ref": 0.9,
       "calc": 130.66153682097791,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 1.95992,
       "pull": 0.167635,
       "absolute_miss": 0.361537,
@@ -6583,6 +7907,11 @@
       "reference": 160.1,
       "s_ref": 1.0,
       "calc": 159.29423964257342,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 2.38941,
       "pull": -0.311077,
       "absolute_miss": 0.80576,
@@ -6600,6 +7929,11 @@
       "reference": 192.7,
       "s_ref": 0.5,
       "calc": 220.91437454599216,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 3.31372,
       "pull": 8.41912,
       "absolute_miss": 28.2144,
@@ -6617,6 +7951,11 @@
       "reference": 231.3,
       "s_ref": 1.1,
       "calc": 232.16608801804293,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 3.48249,
       "pull": 0.237149,
       "absolute_miss": 0.866088,
@@ -6634,6 +7973,11 @@
       "reference": 276.7,
       "s_ref": 0.8,
       "calc": 275.4007630057214,
+      "method": [
+        "two_electron_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
       "s_calc": 4.13101,
       "pull": -0.308772,
       "absolute_miss": 1.29924,
@@ -6651,6 +7995,9 @@
       "reference": 751525987.761,
       "s_ref": 0.06,
       "calc": 751526533.49,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": 127.209,
       "pull": 4.29002,
       "absolute_miss": 545.729,
@@ -6669,6 +8016,9 @@
       "reference": 751526533.49,
       "s_ref": 0.33,
       "calc": 751526533.49,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": 127.209,
       "pull": 0.0,
       "absolute_miss": 0.0,
@@ -6687,6 +8037,9 @@
       "reference": 751526650.0,
       "s_ref": 60.0,
       "calc": 751526533.49,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": 127.209,
       "pull": -0.828375,
       "absolute_miss": 116.51,
@@ -6705,6 +8058,9 @@
       "reference": 518294025309216.9,
       "s_ref": 2.3,
       "calc": 518294025309217.8,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": 127209000.0,
       "pull": 7.36977e-9,
       "absolute_miss": 0.9375,
@@ -6723,6 +8079,9 @@
       "reference": 518294025309217.8,
       "s_ref": 0.9,
       "calc": 518294025309217.8,
+      "method": [
+        "stored_catalog"
+      ],
       "s_calc": 127209000.0,
       "pull": 0.0,
       "absolute_miss": 0.0,
@@ -6741,6 +8100,9 @@
       "reference": -218431.0,
       "s_ref": 1.0,
       "calc": -245649.1949158443,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 109.8,
       "pull": -247.88,
       "absolute_miss": 27218.2,
@@ -6758,6 +8120,9 @@
       "reference": -54957.4,
       "s_ref": 0.1,
       "calc": -51090.80640187817,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.126,
       "pull": 35.76,
       "absolute_miss": 3866.59,
@@ -6775,6 +8140,9 @@
       "reference": 125083.25,
       "s_ref": 0.1,
       "calc": 125083.24636115225,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.654,
       "pull": -0.0000285056,
       "absolute_miss": 0.00363885,
@@ -6792,6 +8160,9 @@
       "reference": -164206.72,
       "s_ref": 0.1,
       "calc": -164206.6634557214,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 62.0092,
       "pull": 0.000911867,
       "absolute_miss": 0.0565443,
@@ -6809,6 +8180,10 @@
       "reference": -106543.58,
       "s_ref": 0.1,
       "calc": -106543.40990816941,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.9859,
       "pull": 0.00274404,
       "absolute_miss": 0.170092,
@@ -6826,6 +8201,9 @@
       "reference": -202698.6,
       "s_ref": 1.0,
       "calc": -222145.59045071504,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 109.609,
       "pull": -177.414,
       "absolute_miss": 19447.0,
@@ -6843,6 +8221,9 @@
       "reference": 111552.79,
       "s_ref": 0.1,
       "calc": 111552.62116943156,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.598,
       "pull": -0.00132314,
       "absolute_miss": 0.168831,
@@ -6860,6 +8241,9 @@
       "reference": 99908.78,
       "s_ref": 0.1,
       "calc": 99908.70646351128,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.553,
       "pull": -0.000576519,
       "absolute_miss": 0.0735365,
@@ -6877,6 +8261,10 @@
       "reference": -86620.74,
       "s_ref": 0.1,
       "calc": -86620.79229642806,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.9239,
       "pull": -0.000844527,
       "absolute_miss": 0.0522964,
@@ -6894,6 +8282,9 @@
       "reference": -81935.64,
       "s_ref": 0.1,
       "calc": -81935.51461087288,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.9833,
       "pull": 0.00202295,
       "absolute_miss": 0.125389,
@@ -6911,6 +8302,9 @@
       "reference": -174533.8,
       "s_ref": 1.0,
       "calc": -183176.49581883688,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 109.305,
       "pull": -79.0664,
       "absolute_miss": 8642.7,
@@ -6928,6 +8322,9 @@
       "reference": 89832.2,
       "s_ref": 0.1,
       "calc": 89832.23431735068,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.515,
       "pull": 0.000269124,
       "absolute_miss": 0.0343174,
@@ -6945,6 +8342,9 @@
       "reference": -161992.9,
       "s_ref": 1.0,
       "calc": -166990.00401755367,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 109.183,
       "pull": -45.7662,
       "absolute_miss": 4997.1,
@@ -6962,6 +8362,9 @@
       "reference": 172078.74,
       "s_ref": 0.1,
       "calc": 174906.54750141097,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.12,
       "pull": 26.1544,
       "absolute_miss": 2827.81,
@@ -6979,6 +8382,9 @@
       "reference": -110995.57,
       "s_ref": 0.1,
       "calc": -110995.72701872341,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.9067,
       "pull": -0.00253637,
       "absolute_miss": 0.157019,
@@ -6996,6 +8402,10 @@
       "reference": -71392.41,
       "s_ref": 0.1,
       "calc": -71392.49199769183,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8964,
       "pull": -0.00132475,
       "absolute_miss": 0.0819977,
@@ -7013,6 +8423,9 @@
       "reference": -150399.2,
       "s_ref": 1.0,
       "calc": -152611.622996163,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 109.077,
       "pull": -20.2822,
       "absolute_miss": 2212.42,
@@ -7030,6 +8443,9 @@
       "reference": 156685.04,
       "s_ref": 0.1,
       "calc": 159335.4182528683,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.119,
       "pull": 24.5136,
       "absolute_miss": 2650.38,
@@ -7047,6 +8463,10 @@
       "reference": -65108.14,
       "s_ref": 0.1,
       "calc": -65108.24236544762,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8879,
       "pull": -0.00165404,
       "absolute_miss": 0.102365,
@@ -7064,6 +8484,9 @@
       "reference": 143074.41,
       "s_ref": 0.1,
       "calc": 145558.95588387956,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.118,
       "pull": 22.9799,
       "absolute_miss": 2484.55,
@@ -7081,6 +8504,9 @@
       "reference": 130996.14,
       "s_ref": 0.1,
       "calc": 133325.90765051084,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.118,
       "pull": 21.5484,
       "absolute_miss": 2329.77,
@@ -7098,6 +8524,10 @@
       "reference": -208325.48,
       "s_ref": 0.1,
       "calc": -208325.40908208166,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8761,
       "pull": 0.00114613,
       "absolute_miss": 0.0709179,
@@ -7115,6 +8545,9 @@
       "reference": 120240.54,
       "s_ref": 0.1,
       "calc": 122426.06653719877,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.117,
       "pull": 20.2144,
       "absolute_miss": 2185.53,
@@ -7132,6 +8565,9 @@
       "reference": -118631.36,
       "s_ref": 0.1,
       "calc": -118631.2499605099,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.406,
       "pull": 0.000863694,
       "absolute_miss": 0.110039,
@@ -7149,6 +8585,9 @@
       "reference": 132194.9,
       "s_ref": 0.8,
       "calc": 132195.09661282887,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.8642,
       "pull": 0.00231669,
       "absolute_miss": 0.196613,
@@ -7166,6 +8605,9 @@
       "reference": -73381.29,
       "s_ref": 0.1,
       "calc": -73381.66932728485,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8499,
       "pull": -0.00613303,
       "absolute_miss": 0.379327,
@@ -7183,6 +8625,9 @@
       "reference": -108614.16,
       "s_ref": 0.1,
       "calc": -108614.04509847431,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.389,
       "pull": 0.000901975,
       "absolute_miss": 0.114902,
@@ -7200,6 +8645,9 @@
       "reference": -44469.84,
       "s_ref": 0.1,
       "calc": -44469.884397556576,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.883,
       "pull": -0.000717442,
       "absolute_miss": 0.0443976,
@@ -7217,6 +8665,9 @@
       "reference": -72974.18,
       "s_ref": 0.8,
       "calc": -72972.95630561255,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.19,
       "pull": 0.0113103,
       "absolute_miss": 1.22369,
@@ -7234,6 +8685,9 @@
       "reference": 94245.3,
       "s_ref": 0.5,
       "calc": 94246.48633828876,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.23,
       "pull": 0.0109612,
       "absolute_miss": 1.18634,
@@ -7251,6 +8705,9 @@
       "reference": -99693.21,
       "s_ref": 0.1,
       "calc": -99693.06712863666,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.374,
       "pull": 0.00112167,
       "absolute_miss": 0.142871,
@@ -7268,6 +8725,9 @@
       "reference": 138420.36,
       "s_ref": 0.8,
       "calc": 138419.28314987564,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.318,
       "pull": -0.0084578,
       "absolute_miss": 1.07685,
@@ -7285,6 +8745,10 @@
       "reference": -162327.74,
       "s_ref": 0.1,
       "calc": -162327.8015656964,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8653,
       "pull": -0.000995155,
       "absolute_miss": 0.0615657,
@@ -7302,6 +8766,10 @@
       "reference": -168201.53,
       "s_ref": 0.1,
       "calc": -168201.57624436085,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8653,
       "pull": -0.000747499,
       "absolute_miss": 0.0462444,
@@ -7319,6 +8787,10 @@
       "reference": -42680.44,
       "s_ref": 0.1,
       "calc": -42680.44517156263,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8653,
       "pull": -0.0000835938,
       "absolute_miss": 0.00517156,
@@ -7336,6 +8808,9 @@
       "reference": 112780.92,
       "s_ref": 0.8,
       "calc": 112780.96347363743,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.8555,
       "pull": 0.000512303,
       "absolute_miss": 0.0434736,
@@ -7353,6 +8828,9 @@
       "reference": -67385.66,
       "s_ref": 0.8,
       "calc": -67383.7598511377,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.183,
       "pull": 0.0175637,
       "absolute_miss": 1.90015,
@@ -7370,6 +8848,9 @@
       "reference": 94279.05,
       "s_ref": 0.1,
       "calc": 96090.20243841042,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.116,
       "pull": 16.7519,
       "absolute_miss": 1811.15,
@@ -7387,6 +8868,9 @@
       "reference": 122420.24,
       "s_ref": 0.1,
       "calc": 122420.29464384845,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 132.973,
       "pull": 0.000410941,
       "absolute_miss": 0.0546438,
@@ -7404,6 +8888,9 @@
       "reference": 127563.4,
       "s_ref": 0.8,
       "calc": 127563.77010857436,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.309,
       "pull": 0.00290711,
       "absolute_miss": 0.370109,
@@ -7421,6 +8908,9 @@
       "reference": 148111.99,
       "s_ref": 0.1,
       "calc": 148111.97716686,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8668,
       "pull": -0.000207432,
       "absolute_miss": 0.0128331,
@@ -7438,6 +8928,9 @@
       "reference": 139878.25,
       "s_ref": 0.1,
       "calc": 183260.90740177897,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.196,
       "pull": 400.964,
       "absolute_miss": 43382.7,
@@ -7455,6 +8948,9 @@
       "reference": 110051.61,
       "s_ref": 0.1,
       "calc": 110051.62809454965,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 133.029,
       "pull": 0.000136019,
       "absolute_miss": 0.0180945,
@@ -7472,6 +8968,9 @@
       "reference": -142553.73,
       "s_ref": 0.1,
       "calc": -142553.6426982868,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8719,
       "pull": 0.00141101,
       "absolute_miss": 0.0873017,
@@ -7489,6 +8988,10 @@
       "reference": 155548.62,
       "s_ref": 0.1,
       "calc": 155548.6129289244,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8607,
       "pull": -0.000114306,
       "absolute_miss": 0.00707108,
@@ -7506,6 +9009,9 @@
       "reference": 96989.66,
       "s_ref": 0.8,
       "calc": 96989.41106746122,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.8492,
       "pull": -0.00293369,
       "absolute_miss": 0.248933,
@@ -7523,6 +9029,9 @@
       "reference": 80998.1,
       "s_ref": 0.5,
       "calc": 82601.77711610218,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.116,
       "pull": 14.8328,
       "absolute_miss": 1603.68,
@@ -7540,6 +9049,9 @@
       "reference": 99037.32,
       "s_ref": 0.1,
       "calc": 99037.29576040516,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 133.006,
       "pull": -0.000182245,
       "absolute_miss": 0.0242396,
@@ -7557,6 +9069,9 @@
       "reference": 109032.84,
       "s_ref": 0.8,
       "calc": 109032.96480267191,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.294,
       "pull": 0.000980411,
       "absolute_miss": 0.124803,
@@ -7574,6 +9089,10 @@
       "reference": -133595.46,
       "s_ref": 0.1,
       "calc": -133595.30698580874,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8588,
       "pull": 0.0024736,
       "absolute_miss": 0.153014,
@@ -7591,6 +9110,10 @@
       "reference": 144724.15,
       "s_ref": 0.1,
       "calc": 144724.10832774913,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8588,
       "pull": -0.000673666,
       "absolute_miss": 0.0416723,
@@ -7608,6 +9131,9 @@
       "reference": 145705.65,
       "s_ref": 0.1,
       "calc": 145705.4210403008,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8659,
       "pull": -0.0037009,
       "absolute_miss": 0.22896,
@@ -7625,6 +9151,9 @@
       "reference": -53693.84,
       "s_ref": 0.8,
       "calc": -53692.48041641146,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.168,
       "pull": 0.0125689,
       "absolute_miss": 1.35958,
@@ -7642,6 +9171,9 @@
       "reference": 69537.7,
       "s_ref": 0.5,
       "calc": 69538.54095812539,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.2,
       "pull": 0.00777219,
       "absolute_miss": 0.840958,
@@ -7659,6 +9191,9 @@
       "reference": 89241.46,
       "s_ref": 0.1,
       "calc": 89241.52733125273,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 132.903,
       "pull": 0.000506621,
       "absolute_miss": 0.0673313,
@@ -7676,6 +9211,10 @@
       "reference": -119860.5,
       "s_ref": 0.1,
       "calc": -119860.59959925692,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8572,
       "pull": -0.00161015,
       "absolute_miss": 0.0995993,
@@ -7693,6 +9232,9 @@
       "reference": 84013.8,
       "s_ref": 0.8,
       "calc": 84013.52145785393,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.8445,
       "pull": -0.00328283,
       "absolute_miss": 0.278542,
@@ -7710,6 +9252,10 @@
       "reference": 138041.33,
       "s_ref": 0.1,
       "calc": 138041.20480735062,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8422,
       "pull": -0.00202439,
       "absolute_miss": 0.125193,
@@ -7727,6 +9273,9 @@
       "reference": 85831.61,
       "s_ref": 0.1,
       "calc": 86553.74933618878,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.114,
       "pull": 6.67943,
       "absolute_miss": 722.139,
@@ -7744,6 +9293,9 @@
       "reference": 80542.0,
       "s_ref": 0.5,
       "calc": 80541.97506939444,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 132.728,
       "pull": -0.000187832,
       "absolute_miss": 0.0249306,
@@ -7761,6 +9313,9 @@
       "reference": 93924.12,
       "s_ref": 0.8,
       "calc": 93923.79859819202,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.282,
       "pull": -0.00252507,
       "absolute_miss": 0.321402,
@@ -7778,6 +9333,10 @@
       "reference": 125910.68,
       "s_ref": 0.1,
       "calc": 125910.81888115342,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8558,
       "pull": 0.00224524,
       "absolute_miss": 0.138881,
@@ -7795,6 +9354,9 @@
       "reference": -46566.7,
       "s_ref": 0.8,
       "calc": -46564.92983061793,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.16,
       "pull": 0.0163658,
       "absolute_miss": 1.77017,
@@ -7812,6 +9374,9 @@
       "reference": 80078.09,
       "s_ref": 0.1,
       "calc": 80754.32424903903,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.114,
       "pull": 6.25483,
       "absolute_miss": 676.234,
@@ -7829,6 +9394,10 @@
       "reference": 126444.06,
       "s_ref": 0.1,
       "calc": 125720.95670363569,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2033,
       "pull": -7.92847,
       "absolute_miss": 723.103,
@@ -7846,6 +9415,9 @@
       "reference": 118486.92,
       "s_ref": 0.1,
       "calc": 118486.77582812594,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8598,
       "pull": -0.00233062,
       "absolute_miss": 0.144172,
@@ -7863,6 +9435,9 @@
       "reference": 73253.24,
       "s_ref": 0.8,
       "calc": 73252.75649811613,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.8408,
       "pull": -0.00569868,
       "absolute_miss": 0.483502,
@@ -7880,6 +9455,9 @@
       "reference": 74831.41,
       "s_ref": 0.1,
       "calc": 75461.66785552198,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.114,
       "pull": 5.82958,
       "absolute_miss": 630.258,
@@ -7897,6 +9475,9 @@
       "reference": 83958.5,
       "s_ref": 1.0,
       "calc": 88831.98414731813,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.412,
       "pull": 44.9516,
       "absolute_miss": 4873.48,
@@ -7914,6 +9495,10 @@
       "reference": 118209.09,
       "s_ref": 0.1,
       "calc": 117534.28803831105,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2033,
       "pull": -7.39888,
       "absolute_miss": 674.802,
@@ -7931,6 +9516,9 @@
       "reference": 81481.92,
       "s_ref": 0.8,
       "calc": 81481.77715250885,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.272,
       "pull": -0.00112236,
       "absolute_miss": 0.142847,
@@ -7948,6 +9536,9 @@
       "reference": -40482.28,
       "s_ref": 0.1,
       "calc": -40482.1268355596,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8563,
       "pull": 0.00247613,
       "absolute_miss": 0.153164,
@@ -7965,6 +9556,10 @@
       "reference": 110221.93,
       "s_ref": 0.1,
       "calc": 110222.04779612378,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8534,
       "pull": 0.00190444,
       "absolute_miss": 0.117796,
@@ -7982,6 +9577,9 @@
       "reference": 110933.77,
       "s_ref": 0.1,
       "calc": 110933.56805050978,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8582,
       "pull": -0.00326471,
       "absolute_miss": 0.201949,
@@ -7999,6 +9597,9 @@
       "reference": -40645.06,
       "s_ref": 0.8,
       "calc": -40644.35262816082,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.153,
       "pull": 0.00654028,
       "absolute_miss": 0.707372,
@@ -8016,6 +9617,9 @@
       "reference": 70028.11,
       "s_ref": 0.1,
       "calc": 70621.61268477756,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.114,
       "pull": 5.48962,
       "absolute_miss": 593.503,
@@ -8033,6 +9637,9 @@
       "reference": 57136.5,
       "s_ref": 0.5,
       "calc": 58336.40850924622,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.115,
       "pull": 11.0984,
       "absolute_miss": 1199.91,
@@ -8050,6 +9657,10 @@
       "reference": 110674.37,
       "s_ref": 0.1,
       "calc": 110043.40041875104,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2032,
       "pull": -6.91828,
       "absolute_miss": 630.97,
@@ -8067,6 +9678,9 @@
       "reference": 64254.32,
       "s_ref": 0.8,
       "calc": 64253.93138198776,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.8379,
       "pull": -0.00458051,
       "absolute_miss": 0.388618,
@@ -8084,6 +9698,9 @@
       "reference": 65632.47,
       "s_ref": 0.1,
       "calc": 66186.79331675876,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.114,
       "pull": 5.12723,
       "absolute_miss": 554.323,
@@ -8101,6 +9718,9 @@
       "reference": 76569.51,
       "s_ref": 0.1,
       "calc": 113034.42903322182,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.166,
       "pull": 337.118,
       "absolute_miss": 36464.9,
@@ -8118,6 +9738,10 @@
       "reference": 103766.85,
       "s_ref": 0.1,
       "calc": 103175.90606166935,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2032,
       "pull": -6.47942,
       "absolute_miss": 590.944,
@@ -8135,6 +9759,9 @@
       "reference": 93411.1,
       "s_ref": 0.5,
       "calc": 93410.9583499624,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.288,
       "pull": -0.00111282,
       "absolute_miss": 0.14165,
@@ -8152,6 +9779,9 @@
       "reference": 71143.62,
       "s_ref": 0.8,
       "calc": 71143.51729286887,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.263,
       "pull": -0.000807028,
       "absolute_miss": 0.102707,
@@ -8169,6 +9799,9 @@
       "reference": 97649.88,
       "s_ref": 0.1,
       "calc": 97649.78390738441,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8556,
       "pull": -0.0015535,
       "absolute_miss": 0.0960926,
@@ -8186,6 +9819,10 @@
       "reference": 97422.14,
       "s_ref": 0.1,
       "calc": 96868.27117755826,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2032,
       "pull": -6.07291,
       "absolute_miss": 553.869,
@@ -8203,6 +9840,10 @@
       "reference": -145576.92,
       "s_ref": 0.1,
       "calc": -145576.8567419316,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 61.8507,
       "pull": 0.00102275,
       "absolute_miss": 0.0632581,
@@ -8220,6 +9861,9 @@
       "reference": 56670.98,
       "s_ref": 0.8,
       "calc": 56670.70933434254,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.8355,
       "pull": -0.00319033,
       "absolute_miss": 0.270666,
@@ -8237,6 +9881,9 @@
       "reference": 57884.1,
       "s_ref": 0.1,
       "calc": 58371.711161119965,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.113,
       "pull": 4.51018,
       "absolute_miss": 487.611,
@@ -8254,6 +9901,10 @@
       "reference": 91584.75,
       "s_ref": 0.1,
       "calc": 91064.57764238033,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2032,
       "pull": -5.70344,
       "absolute_miss": 520.172,
@@ -8271,6 +9922,9 @@
       "reference": 62482.74,
       "s_ref": 0.8,
       "calc": 62482.58775978458,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.257,
       "pull": -0.0011963,
       "absolute_miss": 0.15224,
@@ -8288,6 +9942,9 @@
       "reference": 95241.7,
       "s_ref": 0.5,
       "calc": 96157.50329847146,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.114,
       "pull": 8.47062,
       "absolute_miss": 915.803,
@@ -8305,6 +9962,10 @@
       "reference": 86204.42,
       "s_ref": 0.1,
       "calc": 85715.47874600088,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2032,
       "pull": -5.36101,
       "absolute_miss": 488.941,
@@ -8322,6 +9983,10 @@
       "reference": 134615.34,
       "s_ref": 0.1,
       "calc": 134126.24674755044,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2032,
       "pull": -5.36267,
       "absolute_miss": 489.093,
@@ -8339,6 +10004,9 @@
       "reference": 58675.66,
       "s_ref": 0.8,
       "calc": 58675.88093759081,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.254,
       "pull": 0.00173616,
       "absolute_miss": 0.220938,
@@ -8356,6 +10024,9 @@
       "reference": 50235.96,
       "s_ref": 0.8,
       "calc": 50235.333322040446,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.8336,
       "pull": -0.00738682,
       "absolute_miss": 0.626678,
@@ -8373,6 +10044,9 @@
       "reference": 86628.3,
       "s_ref": 0.5,
       "calc": 86628.81406292926,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.16,
       "pull": 0.00475273,
       "absolute_miss": 0.514063,
@@ -8390,6 +10064,10 @@
       "reference": 126930.25,
       "s_ref": 0.1,
       "calc": 126469.79860946741,
+      "method": [
+        "ritz_quantum_defect",
+        "two_electron_mqdt"
+      ],
       "s_calc": 91.2032,
       "pull": -5.04863,
       "absolute_miss": 460.451,
@@ -8407,6 +10085,9 @@
       "reference": 90699.2,
       "s_ref": 0.5,
       "calc": 139969.7773819706,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 129.854,
       "pull": 379.426,
       "absolute_miss": 49270.6,
@@ -8424,6 +10105,9 @@
       "reference": 44739.32,
       "s_ref": 0.8,
       "calc": 44738.59006183276,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 84.832,
       "pull": -0.00860413,
       "absolute_miss": 0.729938,
@@ -8441,6 +10125,9 @@
       "reference": 77202.2,
       "s_ref": 0.5,
       "calc": 77202.75592135412,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.156,
       "pull": 0.00513996,
       "absolute_miss": 0.555921,
@@ -8458,6 +10145,9 @@
       "reference": 71593.1,
       "s_ref": 0.5,
       "calc": 72305.4522954808,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.114,
       "pull": 6.58885,
       "absolute_miss": 712.352,
@@ -8475,6 +10165,9 @@
       "reference": 92647.5,
       "s_ref": 0.5,
       "calc": 92647.51557777828,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 127.254,
       "pull": 0.000122413,
       "absolute_miss": 0.0155778,
@@ -8492,6 +10185,9 @@
       "reference": 87619.3,
       "s_ref": 0.5,
       "calc": 88182.89934566752,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.113,
       "pull": 5.21298,
       "absolute_miss": 563.599,
@@ -8509,6 +10205,9 @@
       "reference": 82870.6,
       "s_ref": 0.5,
       "calc": 111970.49935738336,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 128.38,
       "pull": 226.669,
       "absolute_miss": 29099.9,
@@ -8526,6 +10225,9 @@
       "reference": 68806.7,
       "s_ref": 0.5,
       "calc": 69259.5000697481,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.113,
       "pull": 4.18816,
       "absolute_miss": 452.8,
@@ -8543,6 +10245,9 @@
       "reference": 52712.0,
       "s_ref": 0.5,
       "calc": 53066.82333871268,
+      "method": [
+        "two_electron_mqdt"
+      ],
       "s_calc": 108.113,
       "pull": 3.28193,
       "absolute_miss": 354.823,
@@ -8560,6 +10265,9 @@
       "reference": -1063.0,
       "s_ref": 6.0,
       "calc": -1056.699998288687,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 42.2267,
       "pull": 0.147711,
       "absolute_miss": 6.3,
@@ -8577,6 +10285,9 @@
       "reference": -1059.0,
       "s_ref": 11.0,
       "calc": -1049.5004417460425,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 46.5051,
       "pull": 0.198784,
       "absolute_miss": 9.49956,
@@ -8594,6 +10305,9 @@
       "reference": -509.98,
       "s_ref": 0.75,
       "calc": -511.0560130206307,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.50913,
       "pull": -1.18702,
       "absolute_miss": 1.07601,
@@ -8611,6 +10325,9 @@
       "reference": -509.31,
       "s_ref": 0.05,
       "calc": -511.0560130206307,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.50913,
       "pull": -3.41298,
       "absolute_miss": 1.74601,
@@ -8628,6 +10345,9 @@
       "reference": -509.4,
       "s_ref": 4.0,
       "calc": -511.0560130206307,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.50913,
       "pull": -0.41069,
       "absolute_miss": 1.65601,
@@ -8645,6 +10365,9 @@
       "reference": -508.89,
       "s_ref": 0.09,
       "calc": -511.0560130206307,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.50913,
       "pull": -4.18939,
       "absolute_miss": 2.16601,
@@ -8662,6 +10385,9 @@
       "reference": -507.2,
       "s_ref": 2.5,
       "calc": -511.0560130206307,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 0.50913,
       "pull": -1.51138,
       "absolute_miss": 3.85601,
@@ -8679,6 +10405,9 @@
       "reference": -543.1,
       "s_ref": 2.9,
       "calc": -548.4154087192512,
+      "method": [
+        "isotope_fit"
+      ],
       "s_calc": 2.57641,
       "pull": -1.37025,
       "absolute_miss": 5.31541,
@@ -8696,6 +10425,10 @@
       "reference": 518293078387442.1,
       "s_ref": 3.7,
       "calc": 518293078387444.75,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209000.0,
       "pull": 2.06354e-8,
       "absolute_miss": 2.625,
@@ -8714,6 +10447,10 @@
       "reference": 539385645457.0,
       "s_ref": 87.0,
       "calc": 539385845685.27875,
+      "method": [
+        "stored_catalog",
+        "isotope_fit"
+      ],
       "s_calc": 127209.0,
       "pull": 1.57401,
       "absolute_miss": 200228.0,

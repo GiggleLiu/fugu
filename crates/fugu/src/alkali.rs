@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use crate::Method;
 use anyhow::{bail, Result};
 use colmat::{Col, Mat, Scale};
 use serde::{Deserialize, Serialize};
@@ -27,6 +28,8 @@ use crate::numerov::{
 /// Single alkali bound level result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AlkaliLevel {
+    #[serde(skip)]
+    pub methods: Vec<Method>,
     pub species: String,
     pub n: usize,
     pub l: usize,
@@ -43,6 +46,8 @@ pub struct AlkaliLevel {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AlkaliHyperfineShift {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
     pub f: f64,
     pub a_mhz: f64,
     pub shift_mhz: f64,
@@ -57,6 +62,8 @@ fn magnetic_dipole_shift(a: f64, f: f64, i: f64, j: f64) -> f64 {
 /// Dynamic polarizability result for either ground or Rydberg states.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PolarizabilityResult {
+    #[serde(skip)]
+    pub methods: Vec<Method>,
     pub species: String,
     pub state: String,
     pub wavelength_nm: f64,
@@ -81,6 +88,8 @@ pub enum TweezerBeam {
 /// Finite-waist ponderomotive dynamic polarizability and trap-depth result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TweezerPolarizabilityResult {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
     pub species: String,
     pub state: String,
     pub mj: f64,
@@ -106,6 +115,10 @@ pub struct TweezerPolarizabilityResult {
 /// Tune-out wavelength result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TuneOutResult {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
+    #[serde(default)]
+    pub field_methods: BTreeMap<String, Vec<Method>>,
     pub species: String,
     pub state: String,
     pub wavelength_nm: f64,
@@ -648,6 +661,9 @@ impl AlkaliAtom {
                 "calculated",
             )
         };
+        let a_method =
+            if kind == "calculated" { Method::DcbHyperfine } else { Method::StoredCatalog };
+        Method::extend(&mut level.methods, [a_method, Method::AngularAlgebra]);
         let shift_mhz = magnetic_dipole_shift(a_mhz, f, i, state.j);
         level.energy_au += shift_mhz / HA_TO_MHZ;
         if !level.energy_au.is_finite() || level.energy_au >= 0.0 {
@@ -657,8 +673,14 @@ impl AlkaliAtom {
         level.binding_energy_ghz = level.binding_energy_cm * CM_TO_GHZ;
         level.nu = self.data.z_net_f() * (self.data.r_mu_cm.value / level.binding_energy_cm).sqrt();
         level.quantum_defect = level.n as f64 - level.nu;
-        level.hyperfine =
-            Some(AlkaliHyperfineShift { f, a_mhz, shift_mhz, kind: kind.into(), source });
+        level.hyperfine = Some(AlkaliHyperfineShift {
+            methods: vec![a_method, Method::AngularAlgebra],
+            f,
+            a_mhz,
+            shift_mhz,
+            kind: kind.into(),
+            source,
+        });
         Ok(level)
     }
 
@@ -680,6 +702,7 @@ impl AlkaliAtom {
                     let eb_cm = -evals[idx] * h_cm;
                     let nu = z_net * (rmu / eb_cm).sqrt();
                     return AlkaliLevel {
+                        methods: vec![Method::OneElectronModelPotential],
                         species: self.data.species.clone(),
                         n,
                         l,
@@ -702,6 +725,11 @@ impl AlkaliAtom {
             if let Some(&(eb_cm, _)) = qd.low_n_anchors.get(&lbl) {
                 let nu = z_net * (rmu / eb_cm).sqrt();
                 return AlkaliLevel {
+                    methods: if is_dcb && !self.data.ionization_methods.is_empty() {
+                        self.data.ionization_methods.clone()
+                    } else {
+                        vec![Method::StoredCatalog]
+                    },
                     species: self.data.species.clone(),
                     n,
                     l,
@@ -769,6 +797,17 @@ impl AlkaliAtom {
                     self.data.n_min_for_series(&ser_key).is_some_and(|n_min| n < n_min);
                 let eb_cm = z2 * rmu / (nu * nu);
                 return AlkaliLevel {
+                    methods: vec![if is_computed_series {
+                        Method::DiracBlochQdt
+                    } else if self
+                        .data
+                        .series_meta(&ser_key)
+                        .is_some_and(|m| m.source == crate::atoms::SeriesSource::Analytic)
+                    {
+                        Method::HydrogenAnalytic
+                    } else {
+                        Method::RitzQuantumDefect
+                    }],
                     species: self.data.species.clone(),
                     n,
                     l,
@@ -851,6 +890,11 @@ impl AlkaliAtom {
         let eb_cm = -e_tot_mu * h_cm;
         let nu = z_net * (rmu / eb_cm).sqrt();
         AlkaliLevel {
+            methods: vec![if self.core.orbitals.is_empty() {
+                Method::HydrogenAnalytic
+            } else {
+                Method::OneElectronModelPotential
+            }],
             species: self.data.species.clone(),
             n,
             l,
@@ -877,6 +921,7 @@ impl AlkaliAtom {
             let eb_cm = -e_au * h_cm;
             let nu = z_net * (rmu / eb_cm).sqrt();
             return Some(AlkaliLevel {
+                methods: vec![Method::OneElectronModelPotential],
                 species: self.data.species.clone(),
                 n,
                 l,
@@ -1127,12 +1172,24 @@ impl AlkaliAtom {
     /// exact FE-DVR boundary-value matching for low-`n` <-> Rydberg transitions (zero inner cutoff),
     /// and shared-grid 4th-order Simpson `x = sqrt(r)` Numerov integrals for Rydberg-Rydberg lines.
     pub fn reduced_e1(&self, n1: usize, l1: usize, j1: f64, n2: usize, l2: usize, j2: f64) -> f64 {
+        self.reduced_e1_with_method(n1, l1, j1, n2, l2, j2).0
+    }
+
+    pub(crate) fn reduced_e1_with_method(
+        &self,
+        n1: usize,
+        l1: usize,
+        j1: f64,
+        n2: usize,
+        l2: usize,
+        j2: f64,
+    ) -> (f64, Method) {
         if l1.abs_diff(l2) != 1 || (j1 - j2).abs() > 1.0 + 1.0e-9 {
-            return 0.0;
+            return (0.0, Method::AngularAlgebra);
         }
         let c1 = ck_j(l1, j1, l2, j2, 1);
         if c1.abs() < 1.0e-12 {
-            return 0.0;
+            return (0.0, Method::AngularAlgebra);
         }
 
         // 1. Both states inside the r_max = 55 a0 FE-DVR cavity -> exact Brueckner + full nonlocal RPA
@@ -1160,7 +1217,7 @@ impl AlkaliAtom {
                     &self.core.dv_rpa_0,
                     &self.core.rpa_u_0,
                 );
-                return crate::linalg::dot(p1, d_vec.as_ref());
+                return (crate::linalg::dot(p1, d_vec.as_ref()), Method::OneElectronModelPotential);
             }
         }
 
@@ -1190,7 +1247,10 @@ impl AlkaliAtom {
                     );
                     // <1 || d || 2> = (-1)^(j1 - j2) <2 || d || 1>
                     let ph = if ((j1 - j2).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                    return ph * crate::linalg::dot(u2.as_ref(), d_vec.as_ref());
+                    return (
+                        ph * crate::linalg::dot(u2.as_ref(), d_vec.as_ref()),
+                        Method::MatchedRadial,
+                    );
                 }
             }
         } else if is_hyb2 && !is_low1 && self.h_by_lj.contains_key(&k1) {
@@ -1212,7 +1272,10 @@ impl AlkaliAtom {
                         &self.core.dv_rpa_0,
                         &self.core.rpa_u_0,
                     );
-                    return crate::linalg::dot(u1.as_ref(), d_vec.as_ref());
+                    return (
+                        crate::linalg::dot(u1.as_ref(), d_vec.as_ref()),
+                        Method::MatchedRadial,
+                    );
                 }
             }
         }
@@ -1227,7 +1290,7 @@ impl AlkaliAtom {
             self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value),
             self.data.z_net_f(),
         );
-        c1 * rad
+        (c1 * rad, Method::CoulombRadial)
     }
 
     /// Reduced electric-quadrupole (E2) matrix element `<n1 l1 j1 || r^2 C^(2) || n2 l2 j2>`
@@ -1237,9 +1300,21 @@ impl AlkaliAtom {
     /// transitions (`n <= n_base(l) + 2`) integrate on the cutoff-free FE-DVR radial grid;
     /// Rydberg transitions use `x = sqrt(r)` Numerov integration.
     pub fn reduced_e2(&self, n1: usize, l1: usize, j1: f64, n2: usize, l2: usize, j2: f64) -> f64 {
+        self.reduced_e2_with_method(n1, l1, j1, n2, l2, j2).0
+    }
+
+    pub(crate) fn reduced_e2_with_method(
+        &self,
+        n1: usize,
+        l1: usize,
+        j1: f64,
+        n2: usize,
+        l2: usize,
+        j2: f64,
+    ) -> (f64, Method) {
         let c2 = ck_j(l1, j1, l2, j2, 2);
         if c2.abs() < 1.0e-12 {
-            return 0.0;
+            return (0.0, Method::AngularAlgebra);
         }
         let k1 = (l1, kappa_for(l1, j1));
         let k2 = (l2, kappa_for(l2, j2));
@@ -1265,7 +1340,7 @@ impl AlkaliAtom {
                     &self.core.dv_rpa_q_0,
                     &self.core.rpa_q_u_0,
                 );
-                return crate::linalg::dot(p1, q_vec.as_ref());
+                return (crate::linalg::dot(p1, q_vec.as_ref()), Method::OneElectronModelPotential);
             }
         }
         let is_hyb1 = n1 <= self.data.n_base(l1) + 1 && self.low_spec.contains_key(&k1);
@@ -1290,7 +1365,10 @@ impl AlkaliAtom {
                         &self.core.rpa_q_u_0,
                     );
                     let ph = if ((j1 - j2).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                    return ph * crate::linalg::dot(u2.as_ref(), q_vec.as_ref());
+                    return (
+                        ph * crate::linalg::dot(u2.as_ref(), q_vec.as_ref()),
+                        Method::MatchedRadial,
+                    );
                 }
             }
         } else if is_hyb2 && !is_low1 && self.h_by_lj.contains_key(&k1) {
@@ -1312,7 +1390,10 @@ impl AlkaliAtom {
                         &self.core.dv_rpa_q_0,
                         &self.core.rpa_q_u_0,
                     );
-                    return crate::linalg::dot(u1.as_ref(), q_vec.as_ref());
+                    return (
+                        crate::linalg::dot(u1.as_ref(), q_vec.as_ref()),
+                        Method::MatchedRadial,
+                    );
                 }
             }
         }
@@ -1326,7 +1407,7 @@ impl AlkaliAtom {
             self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value),
             self.data.z_net_f(),
         );
-        c2 * rad
+        (c2 * rad, Method::CoulombRadial)
     }
 
     /// Spontaneous electric-quadrupole Einstein `A_E2` decay rate in `s^-1` from the upper state
@@ -1761,9 +1842,11 @@ impl AlkaliAtom {
         let n_s = self.data.n_base(0);
         let n_p = self.data.n_base(1);
         let de_hfs = self.ground_hfs_shift_au(f_opt);
-        let e_s = self.energy_au(n_s, 0, 0.5) + de_hfs;
-        let e_p1 = self.energy_au(n_p, 1, 0.5);
-        let e_p3 = self.energy_au(n_p, 1, 1.5);
+        let ground = self.level(n_s, 0, 0.5);
+        let p1 = self.level(n_p, 1, 0.5);
+        let p3 = self.level(n_p, 1, 1.5);
+        let e_s = ground.energy_au + de_hfs;
+        let (e_p1, e_p3) = (p1.energy_au, p3.energy_au);
         let w1 = (e_p1 - e_s).abs();
         let w2 = (e_p3 - e_s).abs();
         let (w_lo, w_hi) = if w1 < w2 { (w1, w2) } else { (w2, w1) };
@@ -1847,7 +1930,22 @@ impl AlkaliAtom {
         let a_core =
             if last_core != 0.0 { last_core } else { self.ground_dynamic_pol_au(w_to, de_hfs).1 };
         let f_tag = f_opt.map(|fv| format!("_F{}", fv)).unwrap_or_default();
+        let mut ground_methods = ground.methods;
+        if de_hfs != 0.0 {
+            Method::extend(&mut ground_methods, [Method::StoredCatalog, Method::AngularAlgebra]);
+        }
+        let d1_methods = Method::combine(&ground_methods, &p1.methods);
+        let d2_methods = Method::combine(&ground_methods, &p3.methods);
+        let mut methods = Method::combine(&d1_methods, &d2_methods);
+        Method::extend(&mut methods, [Method::SternheimerRpa]);
         Ok(TuneOutResult {
+            methods,
+            field_methods: [
+                ("d1_wavelength_nm".into(), d1_methods),
+                ("d2_wavelength_nm".into(), d2_methods),
+                ("alpha_core_at_tuneout_au".into(), vec![Method::ZoraRpa]),
+            ]
+            .into(),
             species: self.data.species.clone(),
             state: format!("{}S1/2{f_tag}", n_s),
             wavelength_nm: omega_au_to_wavelength_nm(w_to),
@@ -1888,12 +1986,20 @@ impl AlkaliAtom {
                 alpha_vector_au: av,
                 alpha_tensor_au: 0.0,
                 alpha_core_au: a_core,
+                methods: if de_hfs != 0.0 {
+                    vec![Method::StoredCatalog, Method::AngularAlgebra, Method::SternheimerRpa]
+                } else {
+                    vec![Method::SternheimerRpa]
+                },
                 method: "sternheimer_rpa_continuum".to_string(),
             };
         }
 
         // Excited / Rydberg state dynamic polarizability with Patenotte sum-rule subtraction
-        let e0 = self.energy_au(n, l, j);
+        let level = self.level(n, l, j);
+        let e0 = level.energy_au;
+        let mut methods = level.methods;
+        let mut dipole_methods = Vec::new();
         let a_core = self.core.alpha_d_rpa_0;
         let mut s_val = 0.0;
         let mut v_val = 0.0;
@@ -1907,12 +2013,13 @@ impl AlkaliAtom {
             let vector_phase =
                 if ((j + jp + 1.0).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
             for np in levels {
-                let ep = self.energy_au(np, lp, jp);
+                let other = self.level(np, lp, jp);
+                let ep = other.energy_au;
                 let de = ep - e0;
                 if de.abs() < 1.0e-11 {
                     continue;
                 }
-                let d = self.reduced_e1(n, l, j, np, lp, jp);
+                let (d, dipole_method) = self.reduced_e1_with_method(n, l, j, np, lp, jp);
                 let d2 = d * d;
                 if d2 < 1.0e-14 {
                     continue;
@@ -1921,6 +2028,8 @@ impl AlkaliAtom {
                 if denom.abs() < 1.0e-12 {
                     continue;
                 }
+                Method::extend(&mut methods, other.methods);
+                Method::extend(&mut dipole_methods, [dipole_method]);
                 if high_freq {
                     // Sum-rule subtracted form: 2*de/(de^2 - w^2) = -2/w^2 * [de/(1 - de^2/w^2)]
                     // Subtract leading 1/w^2 (sum_k 2 de d^2 / (3(2j+1)) = 1 -> -1/w^2 free electron)
@@ -1952,6 +2061,11 @@ impl AlkaliAtom {
         let alpha_scalar =
             if high_freq { -1.0 / (omega_au * omega_au) + s_val + a_core } else { s_val + a_core };
 
+        Method::extend(&mut methods, dipole_methods);
+        Method::extend(
+            &mut methods,
+            [if high_freq { Method::SumRuleSubtracted } else { Method::SumOverStates }],
+        );
         let _ = HA_TO_MHZ;
         PolarizabilityResult {
             species: self.data.species.clone(),
@@ -1962,6 +2076,7 @@ impl AlkaliAtom {
             alpha_vector_au: v_val,
             alpha_tensor_au: t_val,
             alpha_core_au: a_core,
+            methods,
             method: if high_freq {
                 "sum_rule_subtracted_rydberg".to_string()
             } else {
@@ -2045,6 +2160,7 @@ impl AlkaliAtom {
         };
 
         TweezerPolarizabilityResult {
+            methods: vec![Method::Ponderomotive],
             species: self.data.species.clone(),
             state: base_pol.state,
             mj,

@@ -12,7 +12,7 @@ use fugu::uncertainty::{
 };
 use fugu::{
     compute_single_photon_drive, AlkaliAtom, AtomData, DivalentAtom, E1Source, HyperfineMqdtAtom,
-    SinglePhotonDriveResult, StateSpec,
+    Method, SinglePhotonDriveResult, StateSpec,
 };
 
 use crate::{load_species, Cli};
@@ -237,7 +237,10 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
             bail!("{isotope_shift_reason}");
         }
         if cli.json {
-            println!("{}", serde_json::to_string_pretty(&out)?);
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&crate::with_methods(&out, &[Method::IsotopeFit])?)?
+            );
         } else {
             out.shift.print();
         }
@@ -286,6 +289,10 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         (drive, uncertainty, orientation, e1)
     };
     let unshifted = correction.as_ref().map(|_| drive.frequency_ghz);
+    let unshifted_methods = drive.energy_methods.clone();
+    if correction.is_some() {
+        Method::extend(&mut drive.energy_methods, [Method::IsotopeFit]);
+    }
     if let Some((correction, orientation)) = correction.as_ref().zip(orientation) {
         let frequency = (orientation * drive.frequency_ghz + correction.mhz / 1000.0).abs();
         apply_frequency(
@@ -341,7 +348,22 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
             .map(|_| E1_UNCERTAINTY_UNAVAILABLE),
     };
     if cli.json {
-        println!("{}", serde_json::to_string_pretty(&out)?);
+        let rate_methods = Method::combine(&drive.energy_methods, &drive.matrix_methods);
+        let mut json = crate::with_methods(&out, &rate_methods)?;
+        let drive_methods = if is_e2 { &rate_methods } else { &drive.matrix_methods };
+        json["field_methods"] = serde_json::json!({
+            "frequency_ghz": drive.energy_methods,
+            "wavelength_nm": drive.energy_methods,
+            "unshifted_frequency_ghz": unshifted_methods,
+            "isotope_shift_mhz": [Method::IsotopeFit],
+            "isotope_shift_sigma_mhz": [Method::IsotopeFit],
+            "reduced_e1_ea0": drive.matrix_methods,
+            "reduced_e2_ea02": drive.matrix_methods,
+            "max_m_coupling_au": drive.matrix_methods,
+            "omega_rabi_mhz": drive_methods,
+            "pi_pulse_us": drive_methods,
+        });
+        println!("{}", serde_json::to_string_pretty(&json)?);
     } else {
         print_output(&out, is_one_valence, is_e2);
     }
@@ -351,7 +373,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
 fn resolved_frequency(cli: &Cli, data: AtomData, label1: &str, label2: &str) -> Result<()> {
     let s1 = StateSpec::parse_for_atom(label1, &data)?;
     let s2 = StateSpec::parse_for_atom(label2, &data)?;
-    let (frequency, sigma) = if data.is_one_valence() {
+    let (frequency, sigma, methods) = if data.is_one_valence() {
         let atom = AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
         let lv1 = atom.level_resolved(&s1, false)?;
         let lv2 = atom.level_resolved(&s2, false)?;
@@ -360,22 +382,31 @@ fn resolved_frequency(cli: &Cli, data: AtomData, label1: &str, label2: &str) -> 
         (
             (lv1.binding_energy_ghz - lv2.binding_energy_ghz).abs(),
             u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc),
+            Method::combine(&lv1.methods, &lv2.methods),
         )
     } else {
         let hf = HyperfineMqdtAtom::new(data.clone())?;
-        let level = |state: &StateSpec| -> Result<(f64, f64)> {
+        let level = |state: &StateSpec| -> Result<(f64, f64, Vec<Method>)> {
             if state.f.is_some() {
                 let lv = hf.level_resolved(state)?;
-                Ok((lv.energy_cm, hyperfine_level_unc(&lv).binding_energy_ghz_unc))
+                Ok((lv.energy_cm, hyperfine_level_unc(&lv).binding_energy_ghz_unc, lv.methods))
             } else {
                 let atom = DivalentAtom::new(data.clone())?;
                 let lv = atom.level(state.n, state.l, state.s.round() as usize, state.j)?;
-                Ok((lv.energy_cm, divalent_level_unc(&atom.data, &lv).binding_energy_ghz_unc))
+                Ok((
+                    lv.energy_cm,
+                    divalent_level_unc(&atom.data, &lv).binding_energy_ghz_unc,
+                    lv.methods,
+                ))
             }
         };
-        let (energy1, sigma1) = level(&s1)?;
-        let (energy2, sigma2) = level(&s2)?;
-        ((energy2 - energy1).abs() * CM_TO_GHZ, sigma1.hypot(sigma2))
+        let (energy1, sigma1, method1) = level(&s1)?;
+        let (energy2, sigma2, method2) = level(&s2)?;
+        (
+            (energy2 - energy1).abs() * CM_TO_GHZ,
+            sigma1.hypot(sigma2),
+            Method::combine(&method1, &method2),
+        )
     };
     let wavelength = (frequency > 0.0).then(|| omega_au_to_wavelength_nm(frequency / HA_TO_GHZ));
     if cli.json {
@@ -386,6 +417,7 @@ fn resolved_frequency(cli: &Cli, data: AtomData, label1: &str, label2: &str) -> 
                 "state1": s1.display_label(),
                 "state2": s2.display_label(),
                 "frequency_ghz": frequency,
+                "method": methods,
                 "wavelength_nm": wavelength,
                 "uncertainty": {
                     "frequency_ghz_unc": sigma,

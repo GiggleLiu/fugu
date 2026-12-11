@@ -1,0 +1,134 @@
+{
+  "angular_algebra": {
+    "display_name": "Angular momentum algebra",
+    "description": "Evaluates selection rules, Landé factors and reduced angular matrix elements using angular momentum identities."
+  },
+  "bound_free_numerov": {
+    "display_name": "Bound-free Numerov integration",
+    "description": "Integrates the energy-normalized quantum-defect continuum to compute direct blackbody photoionization."
+  },
+  "breit_rabi": {
+    "display_name": "Breit–Rabi formula",
+    "description": "Evaluates the ground-state hyperfine Zeeman energies and field derivatives with the Breit–Rabi formula."
+  },
+  "casimir_polder": {
+    "display_name": "Casimir–Polder dispersion",
+    "description": "Integrates the product of continuum-complete imaginary-frequency polarizabilities to obtain the ground-state dispersion coefficient."
+  },
+  "ccsd_perturbative_triples": {
+    "display_name": "CCSD with perturbative triples",
+    "description": "Adds perturbative triples to four-component coupled-cluster singles and doubles results."
+  },
+  "ccsdt_1b": {
+    "display_name": "CCSDT-1b",
+    "description": "Includes leading iterative triples feedback in the coupled-cluster amplitudes."
+  },
+  "ci_rpa": {
+    "display_name": "Two-electron CI+MBPT+RPA",
+    "description": "Uses two-electron CI with a GW self-energy and TDHF–RPA to compute polarizabilities and clock magic wavelengths."
+  },
+  "coulomb_radial": {
+    "display_name": "Coulomb radial integrals",
+    "description": "Integrates Coulomb radial wavefunctions and combines them with angular matrix elements and available channel weights."
+  },
+  "dcb_ci": {
+    "display_name": "Four-component relativistic CI",
+    "description": "Computes two-valence CI in a four-component frozen-core Dirac–Fock basis with Brueckner orbitals and static RPA dressing."
+  },
+  "dcb_hyperfine": {
+    "display_name": "Four-component magnetic hyperfine response",
+    "description": "Computes the magnetic-dipole hyperfine constant using four-component Brueckner orbitals, M1 core response and the orbital residue."
+  },
+  "dirac_bloch_qdt": {
+    "display_name": "Four-component Dirac–Bloch QDT",
+    "description": "Obtains quantum defects by matching a four-component inner solution with a Bloch boundary operator to outer Coulomb functions."
+  },
+  "dirac_fock_rpa": {
+    "display_name": "Four-component Dirac–Fock + RPA",
+    "description": "Solves the four-component Dirac–Fock equations and the linearized core response in a dual-kinetic-balance basis."
+  },
+  "fe_dvr": {
+    "display_name": "Finite-element DVR",
+    "description": "Discretizes radial operators on a finite-element Gauss–Lobatto grid."
+  },
+  "field_diagonalisation": {
+    "display_name": "Single-atom field diagonalisation",
+    "description": "Diagonalises an atomic basis Hamiltonian including Stark, Zeeman or diamagnetic couplings."
+  },
+  "hydrogen_analytic": {
+    "display_name": "Analytic hydrogen",
+    "description": "Evaluates the reduced-mass hydrogenic energy formula, with analytic fine structure where included."
+  },
+  "hyperfine_mqdt": {
+    "display_name": "Multichannel hyperfine MQDT",
+    "description": "Solves the Fano determinant after an FJ frame transformation across hyperfine-split ionization thresholds."
+  },
+  "isotope_fit": {
+    "display_name": "Isotope-shift fit",
+    "description": "Predicts centroid isotope shifts from a weighted fit of mass and field shifts to retained transitions."
+  },
+  "linearised_ccsd": {
+    "display_name": "Linearised CCSD",
+    "description": "Computes all-order valence energies and electric-dipole amplitudes with linearised single and double excitations."
+  },
+  "matched_radial": {
+    "display_name": "FE-DVR–Numerov matching",
+    "description": "Matches the inner Brueckner FE-DVR solution to the outer Numerov wavefunction for low-lying to Rydberg transitions."
+  },
+  "mqdt_fit": {
+    "display_name": "MQDT parameter fit",
+    "description": "Fits pole-safe single- and multichannel quantum-defect models to the supplied levels."
+  },
+  "one_electron_model_potential": {
+    "display_name": "One-electron model potential",
+    "description": "Solves a single valence electron in the effective potential of the nucleus and ionic core."
+  },
+  "pair_diagonalisation": {
+    "display_name": "Pair diagonalisation",
+    "description": "Diagonalises the multipole-coupled two-atom Hamiltonian at each interatomic separation."
+  },
+  "perturbative_pair": {
+    "display_name": "Perturbative pair interaction",
+    "description": "Computes the asymptotic multipole interaction from direct matrix elements and second-order sums over pair channels."
+  },
+  "ponderomotive": {
+    "display_name": "Ponderomotive averaging",
+    "description": "Averages the Rydberg electron density over a finite-waist laser intensity profile and adds the ionic core response."
+  },
+  "ritz_quantum_defect": {
+    "display_name": "Ritz quantum defects",
+    "description": "Evaluates the measured Ritz series coefficients to obtain effective principal quantum numbers and binding energies."
+  },
+  "seaton_r_matrix": {
+    "display_name": "Seaton R-matrix",
+    "description": "Matches an inner FE-DVR R-matrix to outer Coulomb functions to solve bound-state energies."
+  },
+  "stark_perturbation": {
+    "display_name": "Second-order Stark response",
+    "description": "Computes the weak-field DC polarizability from the dipole-coupling sum over the field-map basis."
+  },
+  "sternheimer_rpa": {
+    "display_name": "Sternheimer + RPA",
+    "description": "Computes continuum-complete ground-state response by solving the Sternheimer equation with RPA core polarization."
+  },
+  "stored_catalog": {
+    "display_name": "Stored catalog",
+    "description": "Reads the value from the electronic or nuclear data catalog or a stored literature table."
+  },
+  "sum_over_states": {
+    "display_name": "Sum over states",
+    "description": "Sums electric-dipole strengths and energy denominators to obtain the valence polarizability."
+  },
+  "sum_rule_subtracted": {
+    "display_name": "Sum-rule-subtracted response",
+    "description": "Subtracts the high-frequency free-electron and vector sum rules from the scalar and vector Rydberg polarizabilities."
+  },
+  "two_electron_mqdt": {
+    "display_name": "Two-electron MQDT",
+    "description": "Solves the divalent quantum-defect ladders with Lu–Fano multichannel mixing where available."
+  },
+  "zora_rpa": {
+    "display_name": "ZORA Dirac–Fock + RPA",
+    "description": "Computes ionic-core response with j-subshell RPA on a scalar-relativistic ZORA Dirac–Fock basis."
+  }
+}

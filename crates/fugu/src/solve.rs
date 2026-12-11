@@ -4,6 +4,7 @@
 
 use std::collections::BTreeMap;
 
+use crate::Method;
 use anyhow::{bail, ensure, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -441,7 +442,8 @@ pub fn execute_solve_problem(problem: &SolveProblem) -> Result<SolveOutput> {
                         "binding_energy_ghz": lv.binding_energy_ghz,
                         "nu": lv.nu,
                         "quantum_defect": lv.quantum_defect,
-                        "method": lv.method,
+                        "method": lv.methods,
+                        "method_detail": lv.method,
                     }),
                     sigma: json!({
                         "binding_energy_cm_unc": sigma_cm,
@@ -482,6 +484,12 @@ pub fn execute_solve_problem(problem: &SolveProblem) -> Result<SolveOutput> {
                     species: species.clone(),
                     values: json!({
                         "multipole": tr.multipole,
+                        "method": Method::combine(&tr.energy_methods, &tr.matrix_methods),
+                        "field_methods": {
+                            "wavelength_nm": tr.energy_methods,
+                            "frequency_ghz": tr.energy_methods,
+                            "reduced_me_au": tr.matrix_methods,
+                        },
                         "wavelength_nm": tr.wavelength_nm,
                         "frequency_ghz": tr.frequency_ghz,
                         "reduced_me_au": tr.reduced_me_au,
@@ -520,7 +528,8 @@ pub fn execute_solve_problem(problem: &SolveProblem) -> Result<SolveOutput> {
                         "alpha_vector_au": pol.alpha_vector_au,
                         "alpha_tensor_au": pol.alpha_tensor_au,
                         "alpha_core_au": pol.alpha_core_au,
-                        "method": pol.method,
+                        "method": pol.methods,
+                        "method_detail": pol.method,
                     }),
                     sigma: json!({
                         "alpha_scalar_au_unc": unc.alpha_scalar_au_unc,
@@ -550,6 +559,7 @@ pub fn execute_solve_problem(problem: &SolveProblem) -> Result<SolveOutput> {
                     species: species.clone(),
                     values: json!({
                         "wavelength_nm": to.wavelength_nm,
+                        "method": to.methods,
                         "d1_wavelength_nm": to.d1_wavelength_nm,
                         "d2_wavelength_nm": to.d2_wavelength_nm,
                         "alpha_core_at_tuneout_au": to.alpha_core_at_tuneout_au,
@@ -595,6 +605,7 @@ pub fn execute_solve_problem(problem: &SolveProblem) -> Result<SolveOutput> {
                     species: species.clone(),
                     values: json!({
                         "i_s_ccsdpt_cm": i_s_cm,
+                        "method": [Method::CcsdPerturbativeTriples],
                         "fs_p_ccsdpt_cm": fs_p_cm,
                         "d1_au": out.d1.d_ccsdpt_au,
                         "d2_au": out.d2.d_ccsdpt_au,

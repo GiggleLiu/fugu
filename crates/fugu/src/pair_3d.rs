@@ -16,6 +16,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::f64::consts::PI;
 
+use crate::Method;
 use anyhow::{bail, Result};
 use colmat::{c64, Mat};
 use serde::{Deserialize, Serialize};
@@ -137,6 +138,7 @@ pub struct BareAtomLevel {
 /// Species-agnostic bare single-atom Rydberg manifold with precomputed reduced spherical tensors.
 #[derive(Debug, Clone)]
 pub struct SingleAtomManifold {
+    pub energy_methods: Vec<Method>,
     pub species: String,
     pub target_bare: usize,
     pub m_target: f64,
@@ -190,9 +192,11 @@ impl SingleAtomManifold {
         let mut rad_cache = RydbergRadialCache::new(ad, z_net);
         let mut bare = Vec::with_capacity(bare_keys.len());
         let mut target_bare = 0usize;
+        let mut energy_methods = Vec::new();
         for (idx, &(n, l, j)) in bare_keys.iter().enumerate() {
-            let e_au = atom.energy_au(n, l, j);
-            let nu = atom.level(n, l, j).nu;
+            let level = atom.level(n, l, j);
+            let (e_au, nu) = (level.energy_au, level.nu);
+            Method::extend(&mut energy_methods, level.methods);
             let r2 = rad_cache.radial_rk(nu, l, nu, l, 2).max(0.0);
             if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
                 target_bare = idx;
@@ -292,6 +296,7 @@ impl SingleAtomManifold {
         }
 
         Ok(Self {
+            energy_methods,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mj0,
@@ -477,7 +482,12 @@ impl SingleAtomManifold {
             }
         }
 
+        let mut energy_methods = lv0.methods.clone();
+        for level in &raw_levels {
+            Method::extend(&mut energy_methods, level.methods.iter().copied());
+        }
         Ok(Self {
+            energy_methods,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mj0,
@@ -854,6 +864,7 @@ impl SingleAtomManifold {
         }
 
         Ok(Self {
+            energy_methods: target.methods.clone(),
             species: atom.data.species.clone(),
             target_bare,
             m_target: mf,
@@ -2132,6 +2143,12 @@ pub fn compute_pair_3d(
     let c6_ghz_um6 = c6_au * C6_AU_TO_GHZ_UM6;
     let c8_ghz_um8 = c8_au * C8_AU_TO_GHZ_UM8;
     let omega_ghz = (cfg.omega_mhz * 1.0e-3).max(1.0e-9);
+    let mut c6_methods = Method::combine(&manifold_a.energy_methods, &manifold_b.energy_methods);
+    if cfg.geometry.e_mag_v_cm() > 1.0e-15 || cfg.geometry.b_mag_gauss() > 1.0e-15 {
+        Method::extend(&mut c6_methods, [Method::FieldDiagonalisation]);
+    }
+    Method::extend(&mut c6_methods, [Method::CoulombRadial, Method::PerturbativePair]);
+    let diagonalisation_methods = Method::combine(&c6_methods, &[Method::PairDiagonalisation]);
     let r_b = (c6_ghz_um6.abs() / omega_ghz).powf(1.0 / 6.0);
     let r2_a = manifold_a.bare[manifold_a.target_bare].r2_exp_a02.max(0.0);
     let r2_b = manifold_b.bare[manifold_b.target_bare].r2_exp_a02.max(0.0);
@@ -2236,6 +2253,8 @@ pub fn compute_pair_3d(
             spec_states.truncate(24);
 
             let pt = PairCurvePoint {
+                methods: diagonalisation_methods.clone(),
+                field_methods: crate::pair::pair_curve_field_methods(&c6_methods),
                 r_um,
                 energy_shift_mhz: shift_mhz,
                 perturbative_c6_mhz: pert_c6_mhz,
@@ -2311,6 +2330,8 @@ pub fn compute_pair_3d(
     let non_collinear = !cfg.geometry.is_collinear_fields() || cfg.geometry.phi_deg.abs() > 1.0e-12;
 
     Ok(PairInteractionResult {
+        methods: diagonalisation_methods,
+        field_methods: crate::pair::pair_field_methods(&c6_methods),
         species: manifold_a.species.clone(),
         state: manifold_a.bare[manifold_a.target_bare].label.clone(),
         mj: manifold_a.m_target,

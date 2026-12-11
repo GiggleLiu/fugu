@@ -216,6 +216,10 @@ fn default_z_net() -> u32 {
 /// Complete provenance-backed atomic record for one isotope or ion.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AtomData {
+    /// Methods that generated the ionization limit in this run.
+    /// A deserialized record supplies a stored value.
+    #[serde(skip)]
+    pub ionization_methods: Vec<crate::Method>,
     /// Atom file schema version (`1` = legacy external JSON, `2` = versioned `series_meta`).
     #[serde(default = "default_schema_version_v1")]
     pub schema_version: u32,
@@ -281,6 +285,7 @@ impl AtomData {
         };
         let suffix = if charge == 1 { "+" } else { "" };
         Ok(Self {
+            ionization_methods: vec![crate::Method::HydrogenAnalytic],
             schema_version: ATOM_SCHEMA_VERSION,
             species: format!("Z{z}{suffix}(ab-initio)"),
             atom_class: if charge == 1 { "ion".to_string() } else { "alkali".to_string() },
@@ -403,6 +408,11 @@ impl AtomData {
             if eb_cm > 0.0 && eb_cm.is_finite() {
                 low_n_anchors.insert(format!("{n0}{ch_lbl}"), (eb_cm, tag.to_string()));
                 if ch_lbl == "S1/2" {
+                    atom.ionization_methods = if use_ccsdpt {
+                        vec![crate::Method::CcsdPerturbativeTriples, crate::Method::DiracBlochQdt]
+                    } else {
+                        vec![crate::Method::DiracBlochQdt]
+                    };
                     atom.ip_cm = Quantity {
                         value: eb_cm,
                         unit: "cm^-1".to_string(),

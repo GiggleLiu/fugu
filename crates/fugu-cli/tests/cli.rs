@@ -129,6 +129,11 @@ fn divalent_e1_json_preserves_rydberg_transition() {
     for output in [&mut frozen, &mut live] {
         let fields = output.as_object_mut().unwrap();
         assert_eq!(fields.remove("e1_source").unwrap(), "coulomb");
+        assert_eq!(
+            fields.remove("method").unwrap(),
+            serde_json::json!(["two_electron_mqdt", "coulomb_radial"])
+        );
+        assert!(fields.remove("field_methods").is_some());
         assert!(fields.remove("e1_note").is_some());
         assert_eq!(fields.remove("stored_literature").unwrap(), false);
         assert_eq!(fields.remove("stored_literature_fields").unwrap(), serde_json::json!([]));
@@ -441,7 +446,7 @@ fn cli_every_subcommand_emits_valid_json() {
     assert!((ab_z["binding_energy_cm"].as_f64().unwrap() - 487.8).abs() < 0.2);
 
     let ab_z_pen = run_json(&["level", "--ab-initio-z", "37", "--mass", "86.90918", "5S1/2"]);
-    assert_eq!(ab_z_pen["method"], "ab_initio_zora_dfcp");
+    assert_eq!(ab_z_pen["method_detail"], "ab_initio_zora_dfcp");
     assert!(ab_z_pen["uncertainty"]["rel_unc"].as_f64().unwrap() >= 0.01);
 
     // M4 checks: pole-safe MQDT fitter (#8) and two-electron CI+MBPT+RPA (#7)
@@ -735,7 +740,7 @@ fn cli_dcb_json_contract_and_error_paths() {
     assert_eq!(df_li["z_net"].as_u64(), Some(1));
     assert_eq!(df_li["breit"].as_str(), Some("none"));
     assert_eq!(df_li["qed"].as_str(), Some("none"));
-    assert_eq!(df_li["method"].as_str(), Some("4c-DKB-DC+RPA"));
+    assert_eq!(df_li["method_detail"].as_str(), Some("4c-DKB-DC+RPA"));
     assert_eq!(df_li["scf_converged"].as_bool(), Some(true));
     assert_eq!(df_li["rpa_converged"].as_bool(), Some(true));
     assert!(df_li["i_s_sd_cm"].is_null());
@@ -757,7 +762,7 @@ fn cli_dcb_json_contract_and_error_paths() {
     ]);
     assert_eq!(sd_li["lccsd_converged"].as_bool(), Some(true));
     assert_eq!(
-        sd_li["method"].as_str(),
+        sd_li["method_detail"].as_str(),
         Some("4c-DKB-DCB+QED(fg2005)+RPA+LCCSD (zero lambda_l scaling)")
     );
     assert!((sd_li["i_s_sd_cm"].as_f64().unwrap() - 43487.15).abs() < 80.0);
@@ -810,7 +815,7 @@ fn cli_dcb_ccsdpt_and_bloch_contracts() {
     // 4. Global --ab-initio-dcb bridge into Rydberg level calculation on 7Li
     let lv_li =
         run_json(&["--ab-initio-z", "3", "--mass", "7.016", "--ab-initio-dcb", "level", "70S1/2"]);
-    assert_eq!(lv_li["method"].as_str(), Some("ab_initio_4c_bloch_qdt"));
+    assert_eq!(lv_li["method_detail"].as_str(), Some("ab_initio_4c_bloch_qdt"));
     let qd = lv_li["quantum_defect"].as_f64().unwrap();
     assert!((qd - 0.3995).abs() < 0.015, "7Li --ab-initio-dcb 70S1/2 qd={qd}");
 }
@@ -884,7 +889,7 @@ fn fit_mqdt_holdout_lists_every_held_out_level_even_if_unpredicted() {
 fn cli_level_ab_initio_is_not_the_calibrated_anchor() {
     let cal = run_json(&["level", "87Rb", "5P3/2"]);
     let ab = run_json(&["level", "87Rb", "5P3/2", "--ab-initio"]);
-    assert_eq!(ab["method"], "ab_initio_zora_dfcp");
+    assert_eq!(ab["method_detail"], "ab_initio_zora_dfcp");
     let diff = (ab["binding_energy_cm"].as_f64().unwrap()
         - cal["binding_energy_cm"].as_f64().unwrap())
     .abs();
@@ -984,7 +989,7 @@ fn cli_ritz_generator_round_trip_works() {
     // Round-trip generated AtomData JSON through `--atom-file` into `level`.
     let lv = run_json(&["--atom-file", out_path.to_str().unwrap(), "level", "7Li", "30S1/2"]);
     let _ = std::fs::remove_file(&out_path);
-    assert_eq!(lv["method"], "ab_initio_4c_bloch_qdt");
+    assert_eq!(lv["method_detail"], "ab_initio_4c_bloch_qdt");
     assert!((lv["quantum_defect"].as_f64().unwrap() - 0.3995).abs() < 0.01);
 
     // Verify unified `--ab-initio-mode dcb` flag produces identical 4c Bloch-QDT route:
@@ -998,7 +1003,7 @@ fn cli_ritz_generator_round_trip_works() {
         "level",
         "30S1/2",
     ]);
-    assert_eq!(lv_mode["method"], "ab_initio_4c_bloch_qdt");
+    assert_eq!(lv_mode["method_detail"], "ab_initio_4c_bloch_qdt");
     assert!((lv_mode["quantum_defect"].as_f64().unwrap() - 0.3995).abs() < 0.01);
 }
 

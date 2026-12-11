@@ -1,5 +1,6 @@
 //! Magnetic-dipole hyperfine A for a bound state outside a closed-shell core.
 
+use crate::Method;
 use serde::Serialize;
 
 use crate::atoms::{load_atom, AtomData};
@@ -29,6 +30,8 @@ pub struct NuclearInputs {
 
 #[derive(Debug, Clone, Serialize)]
 pub struct StoredHyperfine {
+    #[serde(rename = "method")]
+    pub methods: [Method; 1],
     pub a_mhz: f64,
     pub source: String,
     pub kind: &'static str,
@@ -36,6 +39,7 @@ pub struct StoredHyperfine {
 
 #[derive(Debug, Clone)]
 pub struct HyperfineAOutput {
+    pub methods: [Method; 1],
     pub species: String,
     pub state: String,
     pub a_mhz: f64,
@@ -58,7 +62,12 @@ pub(crate) fn stored_hyperfine(
     // Atom data stores the magnitude of the ground-state interval. For
     // this S1/2 state, its length is (I + 1/2)|A|.
     let a_mhz = (interval.value * 1000.0 / (spin + 0.5)).copysign(moment);
-    Some(StoredHyperfine { a_mhz, source: interval.source.clone(), kind: "stored measurement" })
+    Some(StoredHyperfine {
+        methods: [Method::StoredCatalog],
+        a_mhz,
+        source: interval.source.clone(),
+        kind: "stored measurement",
+    })
 }
 
 /// Maximum probability in the outer tenth of the cavity. An occupied tail
@@ -212,6 +221,7 @@ pub fn hyperfine_a(species: &str, state: &str) -> Result<HyperfineAOutput, Strin
     let stored_measurement =
         load_atom(&species).ok().and_then(|atom| stored_hyperfine(&atom, &state, nucleus));
     Ok(HyperfineAOutput {
+        methods: [Method::DcbHyperfine],
         species,
         state: label,
         a_mhz,

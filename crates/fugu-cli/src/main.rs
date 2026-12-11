@@ -30,9 +30,9 @@ use fugu::{
     try_run_tier1_monovalent_ccsdpt_with_rpa, validate_closed_core, AlkaliAtom, BlochQdtCbsConfig,
     BreitMode, DcbConfig, DiracFockAtom, DirectBlochCcConfig, DivalentAtom,
     DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, DivalentPairConfig,
-    E1Source, HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, MqdtFitInput, NuclearModel,
-    NuclearRadiusSensitivity, PairConfig, QedConfig, QedModel, Rpa4cSolution, SigmaInfConfig,
-    SigmaInfEngine, StateSpec, Tier1CcsdptConfig, TweezerBeam,
+    E1Source, HyperfineMqdtAtom, HyperfinePairConfig, LccsdConfig, Method, MqdtFitInput,
+    NuclearModel, NuclearRadiusSensitivity, PairConfig, QedConfig, QedModel, Rpa4cSolution,
+    SigmaInfConfig, SigmaInfEngine, StateSpec, Tier1CcsdptConfig, TweezerBeam,
 };
 
 mod datasheet;
@@ -674,6 +674,27 @@ fn cache_dir_for(cli: &Cli) -> Option<PathBuf> {
     }
 }
 
+/// Keep the numeric paths stable when attaching methods to a serialized result.
+fn with_methods(result: impl Serialize, methods: &[Method]) -> Result<serde_json::Value> {
+    let mut value = serde_json::to_value(result)?;
+    let fields = value.as_object_mut().expect("method attribution requires a result object");
+    if let Some(detail) = fields.remove("method") {
+        fields.insert("method_detail".into(), detail);
+    }
+    fields.insert("method".into(), serde_json::to_value(methods)?);
+    Ok(value)
+}
+
+fn bloch_methods(ccsdpt: bool, iterative_triples: bool) -> Vec<Method> {
+    let mut methods = vec![Method::DiracBlochQdt];
+    if iterative_triples {
+        methods.insert(0, Method::Ccsdt1b);
+    } else if ccsdpt {
+        methods.insert(0, Method::CcsdPerturbativeTriples);
+    }
+    methods
+}
+
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let cache = cache_dir_for(&cli);
@@ -683,80 +704,104 @@ fn main() -> Result<()> {
         Commands::Reference => {
             println!("{}", serde_json::to_string_pretty(&build_reference())?);
         }
-        Commands::Atom { action } => {
-            match action {
-                AtomAction::List => {
-                    let all = list_atoms()?;
-                    if cli.json {
-                        println!("{}", serde_json::to_string_pretty(&all)?);
-                    } else {
-                        println!("Built-in isotopes ({} total)", all.len());
-                        println!("──────────────────────────────────────────────────────────────────────");
+        Commands::Atom { action } => match action {
+            AtomAction::List => {
+                let all = list_atoms()?;
+                if cli.json {
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(
+                            &all.iter()
+                                .map(|atom| with_methods(atom, &[Method::StoredCatalog]))
+                                .collect::<Result<Vec<_>>>()?
+                        )?
+                    );
+                } else {
+                    println!("Built-in isotopes ({} total)", all.len());
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!(
+                        "  {:<7} {:>3}  {:<9} {:<14} {:>12}  {:>4}  {:>8}",
+                        "species", "Z", "class", "core", "Ip [cm⁻¹]", "I", "α_d"
+                    );
+                    for a in &all {
                         println!(
-                            "  {:<7} {:>3}  {:<9} {:<14} {:>12}  {:>4}  {:>8}",
-                            "species", "Z", "class", "core", "Ip [cm⁻¹]", "I", "α_d"
+                            "  {:<7} {:>3}  {:<9} {:<14} {:>12.4}  {:>4.1}  {:>8.3}",
+                            a.species,
+                            a.atomic_number(),
+                            a.atom_class,
+                            a.core,
+                            a.ip_cm.value,
+                            a.nuclear_spin_i.value,
+                            a.alpha_d_core_au.value
                         );
-                        for a in &all {
-                            println!(
-                                "  {:<7} {:>3}  {:<9} {:<14} {:>12.4}  {:>4.1}  {:>8.3}",
-                                a.species,
-                                a.atomic_number(),
-                                a.atom_class,
-                                a.core,
-                                a.ip_cm.value,
-                                a.nuclear_spin_i.value,
-                                a.alpha_d_core_au.value
-                            );
-                        }
                     }
                 }
-                AtomAction::Show { species } => {
-                    let a = load_species(&cli, Some(species))?;
-                    if cli.json {
-                        println!("{}", serde_json::to_string_pretty(&a)?);
+            }
+            AtomAction::Show { species } => {
+                let a = load_species(&cli, Some(species))?;
+                if cli.json {
+                    let mut output = with_methods(&a, &[Method::StoredCatalog])?;
+                    if !a.ionization_methods.is_empty() {
+                        output["field_methods"] = serde_json::json!({
+                            "Ip_cm": a.ionization_methods,
+                            "R_mu_cm": [Method::HydrogenAnalytic],
+                        });
+                        if a.quantum_defects.is_some() {
+                            output["field_methods"]["quantum_defects"] =
+                                serde_json::to_value(&a.ionization_methods)?;
+                            output["field_methods"]["alpha_d_core_au"] =
+                                serde_json::json!([Method::DiracFockRpa]);
+                            output["field_methods"]["alpha_q_core_au"] =
+                                serde_json::json!([Method::DiracFockRpa]);
+                        }
+                    }
+                    println!("{}", serde_json::to_string_pretty(&output)?);
+                } else {
+                    println!("Isotope {}", a.species);
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    println!("  class            {} (Z_net = {})", a.atom_class, a.z_net);
+                    println!("  Z                {} ({})", a.atomic_number(), a.z.source);
+                    println!("  core             {}", a.core);
+                    println!(
+                        "  mass             {:.9} {} ({})",
+                        a.mass_amu.value, a.mass_amu.unit, a.mass_amu.source
+                    );
+                    println!("  nuclear spin I   {:.1}", a.nuclear_spin_i.value);
+                    if let Some(ip_u) = a.ip_cm.uncertainty {
+                        println!(
+                            "  Ip               {:.6} ± {:.6} cm⁻¹ ({})",
+                            a.ip_cm.value, ip_u, a.ip_cm.source
+                        );
                     } else {
-                        println!("Isotope {}", a.species);
-                        println!("──────────────────────────────────────────────────────────────────────");
-                        println!("  class            {} (Z_net = {})", a.atom_class, a.z_net);
-                        println!("  Z                {} ({})", a.atomic_number(), a.z.source);
-                        println!("  core             {}", a.core);
                         println!(
-                            "  mass             {:.9} {} ({})",
-                            a.mass_amu.value, a.mass_amu.unit, a.mass_amu.source
+                            "  Ip               {:.6} cm⁻¹ ({})",
+                            a.ip_cm.value, a.ip_cm.source
                         );
-                        println!("  nuclear spin I   {:.1}", a.nuclear_spin_i.value);
-                        if let Some(ip_u) = a.ip_cm.uncertainty {
-                            println!(
-                                "  Ip               {:.6} ± {:.6} cm⁻¹ ({})",
-                                a.ip_cm.value, ip_u, a.ip_cm.source
-                            );
-                        } else {
-                            println!(
-                                "  Ip               {:.6} cm⁻¹ ({})",
-                                a.ip_cm.value, a.ip_cm.source
-                            );
-                        }
-                        println!("  R_μ              {:.6} cm⁻¹", a.r_mu_cm.value);
+                    }
+                    println!("  R_μ              {:.6} cm⁻¹", a.r_mu_cm.value);
+                    println!(
+                        "  α_d (core)       {:.4} a₀³ ({})",
+                        a.alpha_d_core_au.value, a.alpha_d_core_au.source
+                    );
+                    if let Some(ref hfs) = a.ground_hfs_ghz {
                         println!(
-                            "  α_d (core)       {:.4} a₀³ ({})",
-                            a.alpha_d_core_au.value, a.alpha_d_core_au.source
+                            "  ground HFS       {:.9} {} ({})",
+                            hfs.value, hfs.unit, hfs.source
                         );
-                        if let Some(ref hfs) = a.ground_hfs_ghz {
-                            println!(
-                                "  ground HFS       {:.9} {} ({})",
-                                hfs.value, hfs.unit, hfs.source
-                            );
-                        }
-                        if !a.excited_core_thresholds_cm.is_empty() {
-                            println!("\nExcited ionic-core thresholds [cm⁻¹]");
-                            for (k, v) in &a.excited_core_thresholds_cm {
-                                println!("  {:<16} {:>12.4}", k, v);
-                            }
+                    }
+                    if !a.excited_core_thresholds_cm.is_empty() {
+                        println!("\nExcited ionic-core thresholds [cm⁻¹]");
+                        for (k, v) in &a.excited_core_thresholds_cm {
+                            println!("  {:<16} {:>12.4}", k, v);
                         }
                     }
                 }
             }
-        }
+        },
         Commands::Level { species, state, ab_initio } => {
             let (data, state_str) = resolve_species_and_state(&cli, species, state.as_deref())?;
             let sp = StateSpec::parse_for_atom(&state_str, &data)?;
@@ -768,14 +813,17 @@ fn main() -> Result<()> {
                 let unc = alkali_level_unc(&atom.data, &lv);
                 if cli.json {
                     #[derive(Serialize)]
-                    struct LevelWrap {
+                    struct LevelWrap<'a> {
                         #[serde(flatten)]
-                        level: fugu::AlkaliLevel,
+                        level: &'a fugu::AlkaliLevel,
                         uncertainty: fugu::uncertainty::LevelUncertainty,
                     }
                     println!(
                         "{}",
-                        serde_json::to_string_pretty(&LevelWrap { level: lv, uncertainty: unc })?
+                        serde_json::to_string_pretty(&with_methods(
+                            LevelWrap { level: &lv, uncertainty: unc },
+                            &lv.methods
+                        )?)?
                     );
                 } else {
                     println!("Level {} {}", lv.species, sp.display_label());
@@ -936,6 +984,7 @@ fn main() -> Result<()> {
                     "species": hfs.species,
                     "state": hfs.state,
                     "a_mhz": hfs.a_mhz,
+                    "method": hfs.methods,
                     "levels_of_theory": theory,
                     "bohr_weisskopf_rel_shift": levels.bohr_weisskopf_rel_shift,
                     "rpa_converged": levels.rpa_converged,
@@ -986,8 +1035,10 @@ fn main() -> Result<()> {
                         level: &'a fugu::AlkaliLevel,
                         uncertainty: &'a fugu::uncertainty::LevelUncertainty,
                     }
-                    let rows: Vec<_> =
-                        levels.iter().map(|(lv, u)| Row { level: lv, uncertainty: u }).collect();
+                    let rows = levels
+                        .iter()
+                        .map(|(lv, u)| with_methods(Row { level: lv, uncertainty: u }, &lv.methods))
+                        .collect::<Result<Vec<_>>>()?;
                     println!("{}", serde_json::to_string_pretty(&rows)?);
                 } else {
                     println!(
@@ -1180,9 +1231,9 @@ fn main() -> Result<()> {
                     fields.extend(["rate_bbr_s_inv", "tau_bbr_us"]);
                 }
                 #[derive(Serialize)]
-                struct LifeWrap {
+                struct LifeWrap<'a> {
                     #[serde(flatten)]
-                    result: fugu::LifetimeResult,
+                    result: &'a fugu::LifetimeResult,
                     stored_literature: bool,
                     stored_literature_fields: Vec<String>,
                     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1190,10 +1241,14 @@ fn main() -> Result<()> {
                     #[serde(skip_serializing_if = "Option::is_none")]
                     uncertainty_note: Option<&'static str>,
                 }
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&LifeWrap {
-                        result: res,
+                let total = res.rate_methods(true, true, false);
+                let radiative = res.rate_methods(true, false, false);
+                let bbr = res.rate_methods(false, true, false);
+                let photoionization = res.rate_methods(false, false, true);
+                let with_pi = res.rate_methods(true, true, true);
+                let mut output = with_methods(
+                    LifeWrap {
+                        result: &res,
                         stored_literature,
                         stored_literature_fields: fields
                             .into_iter()
@@ -1202,8 +1257,26 @@ fn main() -> Result<()> {
                             .collect(),
                         uncertainty: unc,
                         uncertainty_note,
-                    })?
-                );
+                    },
+                    &total,
+                )?;
+                output["field_methods"] = serde_json::json!({
+                    "tau_radiative_us": radiative,
+                    "rate_radiative_s_inv": radiative,
+                    "tau_bbr_us": bbr,
+                    "rate_bbr_s_inv": bbr,
+                    "rate_bbr_pi_s_inv": photoionization,
+                    "tau_total_with_pi_us": with_pi,
+                });
+                for (index, channel) in res.top_channels.iter().enumerate() {
+                    output["top_channels"][index]["method"] = serde_json::to_value(
+                        Method::combine(&channel.energy_methods, channel.matrix_method.as_slice()),
+                    )?;
+                    output["top_channels"][index]["field_methods"] = serde_json::json!({
+                        "frequency_ghz": channel.energy_methods,
+                    });
+                }
+                println!("{}", serde_json::to_string_pretty(&output)?);
             } else {
                 println!(
                     "Lifetime {} {}  (T = {:.1} K)",
@@ -1392,26 +1465,26 @@ fn main() -> Result<()> {
                     alpha_vector_au: 0.0,
                     alpha_tensor_au: 0.0,
                     alpha_core_au: ci.alpha_core_0_au,
+                    methods: vec![Method::CiRpa],
                     method: "ab_initio_two_electron_ci_mbpt_rpa".to_string(),
                 };
                 let unc = ci_rpa_pol_unc(&ci, alpha_scalar, is_3p0);
                 let diel = density.map(|n_m3| clausius_mossotti(pol.alpha_scalar_au, n_m3));
                 if cli.json {
                     #[derive(Serialize)]
-                    struct DivPolWrap {
+                    struct DivPolWrap<'a> {
                         #[serde(flatten)]
-                        pol: fugu::PolarizabilityResult,
+                        pol: &'a fugu::PolarizabilityResult,
                         #[serde(skip_serializing_if = "Option::is_none")]
                         dielectric: Option<fugu::DielectricEstimate>,
                         uncertainty: fugu::uncertainty::PolarizabilityUncertainty,
                     }
                     println!(
                         "{}",
-                        serde_json::to_string_pretty(&DivPolWrap {
-                            pol,
-                            dielectric: diel,
-                            uncertainty: unc,
-                        })?
+                        serde_json::to_string_pretty(&with_methods(
+                            DivPolWrap { pol: &pol, dielectric: diel, uncertainty: unc },
+                            &pol.methods
+                        )?)?
                     );
                 } else {
                     println!(
@@ -1488,9 +1561,9 @@ fn main() -> Result<()> {
 
             if cli.json {
                 #[derive(Serialize)]
-                struct PolWrap {
+                struct PolWrap<'a> {
                     #[serde(flatten)]
-                    pol: fugu::PolarizabilityResult,
+                    pol: &'a fugu::PolarizabilityResult,
                     #[serde(skip_serializing_if = "Option::is_none")]
                     dielectric: Option<fugu::DielectricEstimate>,
                     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1501,13 +1574,16 @@ fn main() -> Result<()> {
                 }
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&PolWrap {
-                        pol,
-                        dielectric: diel,
-                        tweezer,
-                        uncertainty: unc,
-                        tweezer_uncertainty: tweezer_unc,
-                    })?
+                    serde_json::to_string_pretty(&with_methods(
+                        PolWrap {
+                            pol: &pol,
+                            dielectric: diel,
+                            tweezer,
+                            uncertainty: unc,
+                            tweezer_uncertainty: tweezer_unc,
+                        },
+                        &pol.methods
+                    )?)?
                 );
             } else {
                 let wl_desc = if *wavelength > 0.0 {
@@ -1634,6 +1710,7 @@ fn main() -> Result<()> {
                 struct CiMagicOut {
                     species: String,
                     transition: String,
+                    method: Vec<Method>,
                     magic_wavelength_nm: f64,
                     magic_wavelength_zero_shot_nm: Option<f64>,
                     magic_wavelength_calibrated_nm: Option<f64>,
@@ -1668,6 +1745,11 @@ fn main() -> Result<()> {
                 let out = CiMagicOut {
                     species: data.species.clone(),
                     transition: "1S0 - 3P0 clock".to_string(),
+                    method: if has_cal && ci.magic_wavelength_calibrated_nm.is_some() {
+                        vec![Method::StoredCatalog, Method::CiRpa]
+                    } else {
+                        vec![Method::CiRpa]
+                    },
                     magic_wavelength_nm: primary_nm,
                     magic_wavelength_zero_shot_nm: ci.magic_wavelength_zero_shot_nm,
                     magic_wavelength_calibrated_nm: ci.magic_wavelength_calibrated_nm,
@@ -1687,7 +1769,18 @@ fn main() -> Result<()> {
                     uncertainty: unc,
                 };
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&out)?);
+                    let mut output = serde_json::to_value(&out)?;
+                    output["field_methods"] = serde_json::json!({
+                        "magic_wavelength_zero_shot_nm": [Method::CiRpa],
+                        "magic_wavelength_calibrated_nm": [Method::StoredCatalog, Method::CiRpa],
+                        "alpha0_1s0_au": [Method::CiRpa],
+                        "alpha0_3p0_au": [Method::CiRpa],
+                        "alpha_core_0_au": [Method::CiRpa],
+                        "e_1p1_cm": [Method::CiRpa],
+                        "d_1s0_1p1_au": [Method::CiRpa],
+                        "e_3p0_cm": [Method::CiRpa],
+                    });
+                    println!("{}", serde_json::to_string_pretty(&output)?);
                 } else {
                     println!(
                         "Ab initio CI+RPA clock magic wavelength {} ({})",
@@ -1785,6 +1878,7 @@ fn main() -> Result<()> {
                 struct MagicOut {
                     species: String,
                     transition: String,
+                    method: Vec<Method>,
                     magic_wavelength_nm: f64,
                     source: String,
                     provenance: fugu::provenance::CalculationProvenance,
@@ -1793,6 +1887,7 @@ fn main() -> Result<()> {
                 let out = MagicOut {
                     species: atom.data.species.clone(),
                     transition: "1S0 - 3P0 clock".to_string(),
+                    method: vec![Method::StoredCatalog, Method::SumOverStates],
                     magic_wavelength_nm: wl,
                     source: src.to_string(),
                     provenance: magic_prov,
@@ -2793,6 +2888,7 @@ fn main() -> Result<()> {
             if cli.json {
                 #[derive(Serialize)]
                 struct FitWrap {
+                    method: [Method; 1],
                     #[serde(flatten)]
                     result: fugu::MqdtFitResult,
                     uncertainty: fugu::uncertainty::MqdtFitUncertainty,
@@ -2806,6 +2902,7 @@ fn main() -> Result<()> {
                 println!(
                     "{}",
                     serde_json::to_string_pretty(&FitWrap {
+                        method: [Method::MqdtFit],
                         result: res,
                         uncertainty: unc,
                         holdout,
@@ -2865,6 +2962,7 @@ fn main() -> Result<()> {
         Commands::Verify { all } => {
             #[derive(Serialize)]
             struct CheckItem {
+                method: Vec<Method>,
                 command: String,
                 name: String,
                 measured: String,
@@ -2896,6 +2994,7 @@ fn main() -> Result<()> {
             });
             let h_err = (e150 + 0.5 / (150.0 * 150.0)).abs() / (0.5 / (150.0 * 150.0));
             items.push(CheckItem {
+                method: vec![Method::FeDvr, Method::SeatonRMatrix, Method::HydrogenAnalytic],
                 command: "seaton".into(),
                 name: "exact_hydrogen_n150".into(),
                 measured: format!("{h_err:.2e}"),
@@ -2916,6 +3015,7 @@ fn main() -> Result<()> {
             }
             let (ge, te) = gd.check_commutator_gauge(&hs, &hp);
             items.push(CheckItem {
+                method: vec![Method::FeDvr],
                 command: "fedvr".into(),
                 name: "fe_dvr_commutator_trk".into(),
                 measured: format!("{:.2e}", ge.max(te)),
@@ -2928,6 +3028,7 @@ fn main() -> Result<()> {
             let rb = AlkaliAtom::new_with_cache(load_atom("87Rb")?, cache.as_deref())?;
             let a_rb = rb.core.alpha_d_rpa_0;
             items.push(CheckItem {
+                method: vec![Method::ZoraRpa],
                 command: "pol".into(),
                 name: "87Rb⁺ core RPA α_d".into(),
                 measured: format!("{a_rb:.4} a₀³"),
@@ -2935,8 +3036,10 @@ fn main() -> Result<()> {
                 tolerance: "± 0.25 a₀³".into(),
                 pass: (a_rb - 9.076).abs() < 0.25,
             });
-            let to_rb_f2 = rb.find_tune_out_nm(Some(2.0))?.wavelength_nm;
+            let tuneout = rb.find_tune_out_nm(Some(2.0))?;
+            let to_rb_f2 = tuneout.wavelength_nm;
             items.push(CheckItem {
+                method: tuneout.methods,
                 command: "tuneout".into(),
                 name: "87Rb 5S₁/₂ F=2 tune-out".into(),
                 measured: format!("{to_rb_f2:.4} nm"),
@@ -2946,6 +3049,7 @@ fn main() -> Result<()> {
             });
             let p70 = compute_pair_interaction(&rb, 70, 0, 0.5, 0.5, 0.0, 6.0, 12.0, 4, 2.0, 5);
             items.push(CheckItem {
+                method: p70.field_methods["c6_ghz_um6"].clone(),
                 command: "pair".into(),
                 name: "87Rb 70S₁/₂ C₆".into(),
                 measured: format!("{:+.1} GHz·μm⁶", p70.c6_ghz_um6),
@@ -2956,6 +3060,7 @@ fn main() -> Result<()> {
             let sr = DivalentAtom::new(load_atom("88Sr")?)?;
             let lv16 = sr.level(16, 2, 0, 2.0)?;
             items.push(CheckItem {
+                method: lv16.methods,
                 command: "level".into(),
                 name: "88Sr 16 ¹D₂ MQDT".into(),
                 measured: format!("{:.4} cm⁻¹", lv16.energy_cm),
@@ -2974,6 +3079,7 @@ fn main() -> Result<()> {
                 // Spectra: level & series
                 let lv_rb70 = rb.level(70, 0, 0.5);
                 items.push(CheckItem {
+                    method: lv_rb70.methods,
                     command: "level".into(),
                     name: "87Rb 70S₁/₂ E_bind".into(),
                     measured: format!("{:.4} cm⁻¹", lv_rb70.binding_energy_cm),
@@ -2983,6 +3089,7 @@ fn main() -> Result<()> {
                 });
                 let lv_cs15h = cs.level(15, 5, 5.5);
                 items.push(CheckItem {
+                    method: lv_cs15h.methods,
                     command: "series".into(),
                     name: "133Cs 15H₁₁/₂ zero-shot".into(),
                     measured: format!("{:.5} cm⁻¹", lv_cs15h.binding_energy_cm),
@@ -2992,6 +3099,7 @@ fn main() -> Result<()> {
                 });
                 let lv_sr16_3 = sr.level(16, 2, 1, 2.0)?;
                 items.push(CheckItem {
+                    method: lv_sr16_3.methods,
                     command: "level".into(),
                     name: "88Sr 16 ³D₂ MQDT".into(),
                     measured: format!("{:.4} cm⁻¹", lv_sr16_3.energy_cm),
@@ -3001,6 +3109,7 @@ fn main() -> Result<()> {
                 });
                 let lv_yb26 = yb.level(26, 2, 1, 2.0)?;
                 items.push(CheckItem {
+                    method: lv_yb26.methods,
                     command: "level".into(),
                     name: "174Yb 26 ³D₂ MQDT".into(),
                     measured: format!("{:.4} cm⁻¹", lv_yb26.energy_cm),
@@ -3012,6 +3121,7 @@ fn main() -> Result<()> {
                 // Transitions: reduced E1 matrix elements (Brueckner + full nonlocal RPA)
                 let d_rb_d1 = rb.reduced_e1(5, 0, 0.5, 5, 1, 0.5).abs();
                 items.push(CheckItem {
+                    method: vec![Method::OneElectronModelPotential],
                     command: "transition".into(),
                     name: "87Rb 5S₁/₂-5P₁/₂ |⟨‖d‖⟩|".into(),
                     measured: format!("{d_rb_d1:.4} e a₀"),
@@ -3021,6 +3131,7 @@ fn main() -> Result<()> {
                 });
                 let d_rb_d2 = rb.reduced_e1(5, 0, 0.5, 5, 1, 1.5).abs();
                 items.push(CheckItem {
+                    method: vec![Method::OneElectronModelPotential],
                     command: "transition".into(),
                     name: "87Rb 5S₁/₂-5P₃/₂ |⟨‖d‖⟩|".into(),
                     measured: format!("{d_rb_d2:.4} e a₀"),
@@ -3030,6 +3141,7 @@ fn main() -> Result<()> {
                 });
                 let d_rb_6p = rb.reduced_e1(5, 0, 0.5, 6, 1, 1.5).abs();
                 items.push(CheckItem {
+                    method: vec![Method::OneElectronModelPotential],
                     command: "transition".into(),
                     name: "87Rb 5S₁/₂-6P₃/₂ |⟨‖d‖⟩|".into(),
                     measured: format!("{d_rb_6p:.4} e a₀"),
@@ -3039,6 +3151,7 @@ fn main() -> Result<()> {
                 });
                 let d_k_d2 = k39.reduced_e1(4, 0, 0.5, 4, 1, 1.5).abs();
                 items.push(CheckItem {
+                    method: vec![Method::OneElectronModelPotential],
                     command: "transition".into(),
                     name: "39K 4S₁/₂-4P₃/₂ |⟨‖d‖⟩|".into(),
                     measured: format!("{d_k_d2:.4} e a₀"),
@@ -3048,6 +3161,7 @@ fn main() -> Result<()> {
                 });
                 let d_cs_d2 = cs.reduced_e1(6, 0, 0.5, 6, 1, 1.5).abs();
                 items.push(CheckItem {
+                    method: vec![Method::OneElectronModelPotential],
                     command: "transition".into(),
                     name: "133Cs 6S₁/₂-6P₃/₂ |⟨‖d‖⟩|".into(),
                     measured: format!("{d_cs_d2:.4} e a₀"),
@@ -3059,6 +3173,7 @@ fn main() -> Result<()> {
                 // Polarizabilities: core RPA, ground static, 1064 nm Rydberg tweezer
                 let a_cs = cs.core.alpha_d_rpa_0;
                 items.push(CheckItem {
+                    method: vec![Method::ZoraRpa],
                     command: "pol".into(),
                     name: "133Cs⁺ core RPA α_d".into(),
                     measured: format!("{a_cs:.3} a₀³"),
@@ -3066,8 +3181,10 @@ fn main() -> Result<()> {
                     tolerance: "± 0.35 a₀³".into(),
                     pass: (a_cs - 15.73).abs() < 0.35,
                 });
-                let pol_li = li.polarizability(2, 0, 0.5, None, 0.0).alpha_scalar_au;
+                let pol_li_result = li.polarizability(2, 0, 0.5, None, 0.0);
+                let pol_li = pol_li_result.alpha_scalar_au;
                 items.push(CheckItem {
+                    method: pol_li_result.methods,
                     command: "pol".into(),
                     name: "7Li 2S₁/₂ static α₀".into(),
                     measured: format!("{pol_li:.2} a₀³"),
@@ -3075,8 +3192,10 @@ fn main() -> Result<()> {
                     tolerance: "± 1.5 a₀³".into(),
                     pass: (pol_li - 164.2).abs() < 1.5,
                 });
-                let pol_na = na.polarizability(3, 0, 0.5, None, 0.0).alpha_scalar_au;
+                let pol_na_result = na.polarizability(3, 0, 0.5, None, 0.0);
+                let pol_na = pol_na_result.alpha_scalar_au;
                 items.push(CheckItem {
+                    method: pol_na_result.methods,
                     command: "pol".into(),
                     name: "23Na 3S₁/₂ static α₀".into(),
                     measured: format!("{pol_na:.2} a₀³"),
@@ -3084,8 +3203,10 @@ fn main() -> Result<()> {
                     tolerance: "± 1.5 a₀³".into(),
                     pass: (pol_na - 162.7).abs() < 1.5,
                 });
-                let pol_k = k39.polarizability(4, 0, 0.5, None, 0.0).alpha_scalar_au;
+                let pol_k_result = k39.polarizability(4, 0, 0.5, None, 0.0);
+                let pol_k = pol_k_result.alpha_scalar_au;
                 items.push(CheckItem {
+                    method: pol_k_result.methods,
                     command: "pol".into(),
                     name: "39K 4S₁/₂ static α₀".into(),
                     measured: format!("{pol_k:.2} a₀³"),
@@ -3093,8 +3214,10 @@ fn main() -> Result<()> {
                     tolerance: "± 2.5 a₀³".into(),
                     pass: (pol_k - 290.6).abs() < 2.5,
                 });
-                let pol_rb = rb.polarizability(5, 0, 0.5, None, 0.0).alpha_scalar_au;
+                let pol_rb_result = rb.polarizability(5, 0, 0.5, None, 0.0);
+                let pol_rb = pol_rb_result.alpha_scalar_au;
                 items.push(CheckItem {
+                    method: pol_rb_result.methods,
                     command: "pol".into(),
                     name: "87Rb 5S₁/₂ static α₀".into(),
                     measured: format!("{pol_rb:.2} a₀³"),
@@ -3102,8 +3225,10 @@ fn main() -> Result<()> {
                     tolerance: "± 2.0 a₀³".into(),
                     pass: (pol_rb - 319.8).abs() < 2.0,
                 });
-                let pol_cs = cs.polarizability(6, 0, 0.5, None, 0.0).alpha_scalar_au;
+                let pol_cs_result = cs.polarizability(6, 0, 0.5, None, 0.0);
+                let pol_cs = pol_cs_result.alpha_scalar_au;
                 items.push(CheckItem {
+                    method: pol_cs_result.methods,
                     command: "pol".into(),
                     name: "133Cs 6S₁/₂ static α₀".into(),
                     measured: format!("{pol_cs:.2} a₀³"),
@@ -3111,8 +3236,10 @@ fn main() -> Result<()> {
                     tolerance: "± 2.5 a₀³".into(),
                     pass: (pol_cs - 400.8).abs() < 2.5,
                 });
-                let pol_ryd = rb.polarizability(70, 0, 0.5, None, 1064.0).alpha_scalar_au;
+                let pol_ryd_result = rb.polarizability(70, 0, 0.5, None, 1064.0);
+                let pol_ryd = pol_ryd_result.alpha_scalar_au;
                 items.push(CheckItem {
+                    method: pol_ryd_result.methods,
                     command: "pol".into(),
                     name: "87Rb 70S₁/₂ 1064nm tweezer".into(),
                     measured: format!("{pol_ryd:.2} a₀³"),
@@ -3122,8 +3249,10 @@ fn main() -> Result<()> {
                 });
 
                 // Tune-out and clock magic wavelengths
-                let to_rb_f1 = rb.find_tune_out_nm(Some(1.0))?.wavelength_nm;
+                let to_rb_f1_result = rb.find_tune_out_nm(Some(1.0))?;
+                let to_rb_f1 = to_rb_f1_result.wavelength_nm;
                 items.push(CheckItem {
+                    method: to_rb_f1_result.methods,
                     command: "tuneout".into(),
                     name: "87Rb 5S₁/₂ F=1 tune-out".into(),
                     measured: format!("{to_rb_f1:.4} nm"),
@@ -3131,8 +3260,10 @@ fn main() -> Result<()> {
                     tolerance: "± 0.005 nm".into(),
                     pass: (to_rb_f1 - 790.01858).abs() < 0.005,
                 });
-                let to_k = k39.find_tune_out_nm(None)?.wavelength_nm;
+                let to_k_result = k39.find_tune_out_nm(None)?;
+                let to_k = to_k_result.wavelength_nm;
                 items.push(CheckItem {
+                    method: to_k_result.methods,
                     command: "tuneout".into(),
                     name: "39K 4S₁/₂ tune-out".into(),
                     measured: format!("{to_k:.4} nm"),
@@ -3142,6 +3273,7 @@ fn main() -> Result<()> {
                 });
                 let (magic_sr, _) = sr.clock_magic_wavelength_nm()?;
                 items.push(CheckItem {
+                    method: vec![Method::StoredCatalog, Method::SumOverStates],
                     command: "tuneout".into(),
                     name: "88Sr ¹S₀-³P₀ clock magic".into(),
                     measured: format!("{magic_sr:.4} nm"),
@@ -3151,6 +3283,7 @@ fn main() -> Result<()> {
                 });
                 let (magic_yb, _) = yb.clock_magic_wavelength_nm()?;
                 items.push(CheckItem {
+                    method: vec![Method::StoredCatalog, Method::SumOverStates],
                     command: "tuneout".into(),
                     name: "174Yb ¹S₀-³P₀ clock magic".into(),
                     measured: format!("{magic_yb:.4} nm"),
@@ -3163,6 +3296,7 @@ fn main() -> Result<()> {
                 let lf_rb5p = compute_lifetime(&rb, 5, 1, 1.5, 0.0);
                 let g_rb5p = lf_rb5p.rate_radiative_s_inv / (2.0 * PI * 1.0e6);
                 items.push(CheckItem {
+                    method: lf_rb5p.rate_methods(true, false, false),
                     command: "lifetime".into(),
                     name: "87Rb 5P₃/₂ linewidth Γ/2π".into(),
                     measured: format!("{g_rb5p:.3} MHz"),
@@ -3173,6 +3307,7 @@ fn main() -> Result<()> {
                 let lf_cs6p = compute_lifetime(&cs, 6, 1, 1.5, 0.0);
                 let g_cs6p = lf_cs6p.rate_radiative_s_inv / (2.0 * PI * 1.0e6);
                 items.push(CheckItem {
+                    method: lf_cs6p.rate_methods(true, false, false),
                     command: "lifetime".into(),
                     name: "133Cs 6P₃/₂ linewidth Γ/2π".into(),
                     measured: format!("{g_cs6p:.3} MHz"),
@@ -3182,6 +3317,7 @@ fn main() -> Result<()> {
                 });
                 let lf_rb50 = compute_lifetime(&rb, 50, 0, 0.5, 300.0);
                 items.push(CheckItem {
+                    method: lf_rb50.rate_methods(true, true, false),
                     command: "lifetime".into(),
                     name: "87Rb 50S₁/₂ τ (300 K)".into(),
                     measured: format!("{:.2} μs", lf_rb50.tau_total_us),
@@ -3191,6 +3327,7 @@ fn main() -> Result<()> {
                 });
                 let lf_rb70 = compute_lifetime(&rb, 70, 0, 0.5, 300.0);
                 items.push(CheckItem {
+                    method: lf_rb70.rate_methods(true, true, false),
                     command: "lifetime".into(),
                     name: "87Rb 70S₁/₂ τ (300 K)".into(),
                     measured: format!("{:.2} μs", lf_rb70.tau_total_us),
@@ -3202,6 +3339,7 @@ fn main() -> Result<()> {
                 // Stark, Zeeman, Rabi
                 let st70 = compute_stark_map(&rb, 70, 0, 0.5, 0.5, 0.0, 0.5, 5, 2, 4);
                 items.push(CheckItem {
+                    method: st70.field_methods["alpha_dc_au"].clone(),
                     command: "stark".into(),
                     name: "87Rb 70S₁/₂ DC α₀".into(),
                     measured: format!("{:.2} MHz/(V/cm)²", st70.alpha_dc_mhz_per_vcm2),
@@ -3212,6 +3350,7 @@ fn main() -> Result<()> {
                 let zm70 = compute_zeeman_map(&rb, 70, 0, 0.5, 0.5, 0.0, 100.0, 3, 1);
                 let dia100 = zm70.points.last().map(|p| p.diamagnetic_shift_mhz).unwrap_or(0.0);
                 items.push(CheckItem {
+                    method: zm70.methods,
                     command: "zeeman".into(),
                     name: "87Rb 70S₁/₂ diamag (100 G)".into(),
                     measured: format!("{dia100:.3} MHz"),
@@ -3222,6 +3361,7 @@ fn main() -> Result<()> {
                 let leg1 = compute_single_photon_drive(&rb, (5, 0, 0.5), (6, 1, 1.5), "e1", None);
                 let leg2 = compute_single_photon_drive(&rb, (6, 1, 1.5), (70, 0, 0.5), "e1", None);
                 items.push(CheckItem {
+                    method: Method::combine(&leg1.energy_methods, &leg2.energy_methods),
                     command: "transition".into(),
                     name: "87Rb 5S-6P₃/₂ / 6P₃/₂-70S λ".into(),
                     measured: format!("{:.3} / {:.2} nm", leg1.wavelength_nm, leg2.wavelength_nm),
@@ -3234,6 +3374,7 @@ fn main() -> Result<()> {
                 // Pair interactions: Beguin 2013 D-states, Ravets 2014 Forster C3, Sr 60 1S0
                 let p53 = compute_pair_interaction(&rb, 53, 2, 1.5, 1.5, 0.0, 4.0, 8.0, 3, 2.0, 5);
                 items.push(CheckItem {
+                    method: p53.field_methods["c6_ghz_um6"].clone(),
                     command: "pair".into(),
                     name: "87Rb 53D₃/₂ |C₆| (θ=0°)".into(),
                     measured: format!("{:.2} GHz·μm⁶", p53.c6_ghz_um6.abs()),
@@ -3243,6 +3384,7 @@ fn main() -> Result<()> {
                 });
                 let p62 = compute_pair_interaction(&rb, 62, 2, 1.5, 1.5, 0.0, 5.0, 10.0, 3, 2.0, 5);
                 items.push(CheckItem {
+                    method: p62.field_methods["c6_ghz_um6"].clone(),
                     command: "pair".into(),
                     name: "87Rb 62D₃/₂ |C₆| (θ=0°)".into(),
                     measured: format!("{:.1} GHz·μm⁶", p62.c6_ghz_um6.abs()),
@@ -3252,6 +3394,7 @@ fn main() -> Result<()> {
                 });
                 let p82 = compute_pair_interaction(&rb, 82, 2, 1.5, 1.5, 0.0, 8.0, 14.0, 3, 2.0, 5);
                 items.push(CheckItem {
+                    method: p82.field_methods["c6_ghz_um6"].clone(),
                     command: "pair".into(),
                     name: "87Rb 82D₃/₂ |C₆| (θ=0°)".into(),
                     measured: format!("{:.0} GHz·μm⁶", p82.c6_ghz_um6.abs()),
@@ -3268,6 +3411,7 @@ fn main() -> Result<()> {
                     0.0,
                 );
                 items.push(CheckItem {
+                    method: vec![Method::RitzQuantumDefect, Method::CoulombRadial],
                     command: "pair".into(),
                     name: "87Rb 59D₃/₂ Forster C₃".into(),
                     measured: format!("{c3_59d:.3} GHz·μm³"),
@@ -3277,6 +3421,11 @@ fn main() -> Result<()> {
                 });
                 let c6_sr60 = sr.pair_c6_1s0(60)?;
                 items.push(CheckItem {
+                    method: vec![
+                        Method::TwoElectronMqdt,
+                        Method::CoulombRadial,
+                        Method::PerturbativePair,
+                    ],
                     command: "pair".into(),
                     name: "88Sr 60 ¹S₀ attractive C₆".into(),
                     measured: format!("{c6_sr60:+.2} GHz·μm⁶"),
@@ -3289,6 +3438,7 @@ fn main() -> Result<()> {
                 let (h_e2_rad, _) = exact_hydrogen_e2_fedvr(1, 0, 0.5, 3, 2, 2.5);
                 let h_e2_exact = 81.0 * 30.0_f64.sqrt() / 256.0;
                 items.push(CheckItem {
+                    method: vec![Method::FeDvr, Method::HydrogenAnalytic],
                     command: "transition".into(),
                     name: "1H 1S-3D exact E2 ⟨r²⟩".into(),
                     measured: format!("{:.2e}", rel_err(h_e2_rad.abs(), h_e2_exact)),
@@ -3298,6 +3448,7 @@ fn main() -> Result<()> {
                 });
                 let q_rb_5s4d = rb.reduced_e2(5, 0, 0.5, 4, 2, 2.5).abs();
                 items.push(CheckItem {
+                    method: vec![Method::OneElectronModelPotential],
                     command: "transition".into(),
                     name: "87Rb 5S-4D₅/₂ |⟨‖Q‖⟩|".into(),
                     measured: format!("{q_rb_5s4d:.3} e a₀²"),
@@ -3328,6 +3479,7 @@ fn main() -> Result<()> {
                 let red_pct = 100.0
                     * (1.0 - tw_g.alpha_eff_center_au.abs() / tw_g.point_dipole_alpha_au.abs());
                 items.push(CheckItem {
+                    method: tw_g.methods.clone(),
                     command: "pol".into(),
                     name: "87Rb 70S w₀=0.8μm tweezer".into(),
                     measured: format!("-{red_pct:.1}% / {}", tw_b.trap_character),
@@ -3350,6 +3502,12 @@ fn main() -> Result<()> {
                 );
                 let e_res_mv = f59.candidates.first().and_then(|c| c.e_res_mv_cm).unwrap_or(0.0);
                 items.push(CheckItem {
+                    method: f59
+                        .candidates
+                        .first()
+                        .and_then(|c| c.field_methods.get("e_res_v_cm"))
+                        .cloned()
+                        .unwrap_or_default(),
                     command: "forster".into(),
                     name: "87Rb 59D₃/₂ Forster E_res".into(),
                     measured: format!("{e_res_mv:.2} mV/cm"),
@@ -3378,6 +3536,7 @@ fn main() -> Result<()> {
                     .map(|p| p.total_shift_mhz)
                     .unwrap_or(0.0);
                 items.push(CheckItem {
+                    method: p70_b.methods.clone(),
                     command: "pair".into(),
                     name: "87Rb 70S B=10G asymptote".into(),
                     measured: format!("{:+.3} MHz", p70_b.asymptotic_field_shift_mhz),
@@ -3401,6 +3560,7 @@ fn main() -> Result<()> {
                     dn_cut: 5,
                 });
                 items.push(CheckItem {
+                    method: p_rbcs_77.field_methods["c6_ghz_um6"].clone(),
                     command: "pair".into(),
                     name: "87Rb 77S + 133Cs 81S C₆".into(),
                     measured: format!("{:+.0} GHz·μm⁶", p_rbcs_77.c6_ghz_um6),
@@ -3412,6 +3572,7 @@ fn main() -> Result<()> {
                     - rb.level(18, 5, 4.5).binding_energy_ghz)
                     * 1.0e3;
                 items.push(CheckItem {
+                    method: vec![Method::OneElectronModelPotential],
                     command: "level".into(),
                     name: "87Rb 18G₇/₂–18H₉/₂".into(),
                     measured: format!("{rb_18gh_mhz:.2} MHz"),
@@ -3436,6 +3597,7 @@ fn main() -> Result<()> {
                 });
                 let v4_m5 = p53_m5.curve.first().map(|p| p.energy_shift_mhz).unwrap_or(0.0);
                 items.push(CheckItem {
+                    method: p53_m5.methods.clone(),
                     command: "pair".into(),
                     name: "87Rb 53D₃/₂ order-5 V(4μm)".into(),
                     measured: format!("{v4_m5:+.3} MHz (C₅={:+.3})", p53_m5.c5_ghz_um5),
@@ -3449,6 +3611,7 @@ fn main() -> Result<()> {
                 // Milestone M2 benchmarks: divalent parity (#5) and 171Yb / 87Sr FJ hyperfine MQDT (#6)
                 let lf_sr61 = sr.compute_lifetime(61, 0, 1, 1.0, 300.0)?;
                 items.push(CheckItem {
+                    method: lf_sr61.rate_methods(true, true, false),
                     command: "lifetime".into(),
                     name: "88Sr 61 ³S₁ τ (300 K)".into(),
                     measured: format!("{:.2} μs", lf_sr61.tau_total_us),
@@ -3458,6 +3621,7 @@ fn main() -> Result<()> {
                 });
                 let zm_sr16 = sr.compute_zeeman_map(16, 2, 0, 2.0, 2.0, 0.0, 50.0, 3, 1)?;
                 items.push(CheckItem {
+                    method: zm_sr16.field_methods["lande_gj"].clone(),
                     command: "zeeman".into(),
                     name: "88Sr 16 ¹D₂ perturbed g_J".into(),
                     measured: format!("{:.4}", zm_sr16.lande_gj),
@@ -3480,6 +3644,7 @@ fn main() -> Result<()> {
                 )?;
                 let far61 = p_sr61.curve.last().unwrap();
                 items.push(CheckItem {
+                    method: p_sr61.methods.clone(),
                     command: "pair".into(),
                     name: "88Sr 61 ³S₁ dipole & C₆".into(),
                     measured: format!("{d_sr_m0:.1} e a₀ / {:+.1}", p_sr61.c6_ghz_um6),
@@ -3491,6 +3656,7 @@ fn main() -> Result<()> {
                 });
                 let lv_yb30 = yb.level(30, 2, 0, 2.0)?;
                 items.push(CheckItem {
+                    method: lv_yb30.methods,
                     command: "zeeman".into(),
                     name: "174Yb 30 ¹D₂ perturbed g_J".into(),
                     measured: format!("{:.4}", lv_yb30.lande_gj),
@@ -3508,6 +3674,7 @@ fn main() -> Result<()> {
                     }
                 }
                 items.push(CheckItem {
+                    method: vec![Method::AngularAlgebra],
                     command: "hyperfine".into(),
                     name: "LS→jj→FJ UᵀU = I".into(),
                     measured: format!("{u_err:.2e}"),
@@ -3520,6 +3687,7 @@ fn main() -> Result<()> {
                 let p_yb54 = yb171
                     .compute_pair_interaction(&lv_yb54, -0.5, 90.0, 4.88, 3.5, 10.0, 3, 2.0, 4)?;
                 items.push(CheckItem {
+                    method: p_yb54.field_methods["c6_ghz_um6"].clone(),
                     command: "pair".into(),
                     name: "171Yb 54.28 F=1/2 C₆ (90°)".into(),
                     measured: format!("{:+.2} GHz·μm⁶", p_yb54.c6_ghz_um6),
@@ -3535,6 +3703,7 @@ fn main() -> Result<()> {
                     .map(|c| c.defect_zero_field_mhz.abs())
                     .unwrap_or(999.0);
                 items.push(CheckItem {
+                    method: lv_yb54_32.methods,
                     command: "forster".into(),
                     name: "171Yb 54.56 F=3/2 Forster".into(),
                     measured: format!("{d_yb54:.2} MHz"),
@@ -3553,6 +3722,7 @@ fn main() -> Result<()> {
                     0.0
                 };
                 items.push(CheckItem {
+                    method: vec![Method::HyperfineMqdt],
                     command: "series".into(),
                     name: "87Sr 5s50s F=9/2-11/2 split".into(),
                     measured: format!("{split_50_ghz:+.3} GHz"),
@@ -3566,6 +3736,7 @@ fn main() -> Result<()> {
                 let pol_h = h1.polarizability(1, 0, 0.5, None, 0.0);
                 let err_h = (pol_h.alpha_scalar_au - 4.5).abs();
                 items.push(CheckItem {
+                    method: pol_h.methods,
                     command: "pol".into(),
                     name: "1H 1S₁/₂ static α₀".into(),
                     measured: format!("{:.10} a₀³", pol_h.alpha_scalar_au),
@@ -3595,6 +3766,7 @@ fn main() -> Result<()> {
                 });
                 let err_he = rel_err(e100_he, -2.0 / (100.0 * 100.0));
                 items.push(CheckItem {
+                    method: vec![Method::FeDvr, Method::SeatonRMatrix, Method::HydrogenAnalytic],
                     command: "seaton".into(),
                     name: "He⁺ (Z_net=2) exact n=100".into(),
                     measured: format!("{err_he:.2e}"),
@@ -3605,6 +3777,7 @@ fn main() -> Result<()> {
                 let ca_p = AlkaliAtom::new_with_cache(load_atom("40Ca+")?, cache.as_deref())?;
                 let pol_ca = ca_p.polarizability(4, 0, 0.5, None, 0.0);
                 items.push(CheckItem {
+                    method: pol_ca.methods,
                     command: "pol".into(),
                     name: "40Ca⁺ 4S₁/₂ static α₀".into(),
                     measured: format!("{:.2} a₀³", pol_ca.alpha_scalar_au),
@@ -3615,6 +3788,7 @@ fn main() -> Result<()> {
                 let sr_p = AlkaliAtom::new_with_cache(load_atom("88Sr+")?, cache.as_deref())?;
                 let pol_sr = sr_p.polarizability(5, 0, 0.5, None, 0.0);
                 items.push(CheckItem {
+                    method: pol_sr.methods,
                     command: "pol".into(),
                     name: "88Sr⁺ 5S₁/₂ static α₀".into(),
                     measured: format!(
@@ -3634,6 +3808,7 @@ fn main() -> Result<()> {
                 let lv_rb_g = rb.level(15, 4, 4.5);
                 let err_z37 = rel_err(lv_z37.binding_energy_cm, lv_rb_g.binding_energy_cm);
                 items.push(CheckItem {
+                    method: Method::combine(&lv_z37.methods, &lv_rb_g.methods),
                     command: "level".into(),
                     name: "--ab-initio-z 37 15G₉/₂".into(),
                     measured: format!("{err_z37:.2e}"),
@@ -3664,6 +3839,7 @@ fn main() -> Result<()> {
                     sr_fit_errs[(0.95 * (sr_fit_errs.len() - 1) as f64).round() as usize]
                 };
                 items.push(CheckItem {
+                    method: vec![Method::TwoElectronMqdt, Method::MqdtFit],
                     command: "fit-mqdt".into(),
                     name: "88Sr ¹D₂,³D₂ pole-safe fit".into(),
                     measured: format!(
@@ -3699,6 +3875,7 @@ fn main() -> Result<()> {
                     yb_fit_errs[(0.95 * (yb_fit_errs.len() - 1) as f64).round() as usize]
                 };
                 items.push(CheckItem {
+                    method: vec![Method::TwoElectronMqdt, Method::MqdtFit],
                     command: "fit-mqdt".into(),
                     name: "174Yb ¹D₂,³D₂ pole-safe fit".into(),
                     measured: format!(
@@ -3717,6 +3894,7 @@ fn main() -> Result<()> {
                 rank_bad_in.train_levels.truncate(4);
                 let rank_bad = fit_mqdt_pole_safe(&rank_bad_in);
                 items.push(CheckItem {
+                    method: vec![Method::MqdtFit],
                     command: "fit-mqdt".into(),
                     name: "Rank-deficient SVD refusal".into(),
                     measured: format!("{} (r={:.1})", rank_bad.status, rank_bad.effective_rank),
@@ -3731,6 +3909,7 @@ fn main() -> Result<()> {
                 let he_e_err = rel_err(he_ci.ground_energy_ha, -2.903724377);
                 let he_a_err = rel_err(he_ci.alpha0_1s0_au, 1.383192);
                 items.push(CheckItem {
+                    method: vec![Method::CiRpa],
                     command: "pol".into(),
                     name: "4He exact 2e CI E₀ & α₀".into(),
                     measured: format!(
@@ -3752,6 +3931,7 @@ fn main() -> Result<()> {
                 let mg_zs = mg_ci.magic_wavelength_zero_shot_nm.unwrap_or(0.0);
                 let mg_cal = mg_ci.magic_wavelength_calibrated_nm.unwrap_or(0.0);
                 items.push(CheckItem {
+                    method: vec![Method::StoredCatalog, Method::CiRpa],
                     command: "tuneout".into(),
                     name: "24Mg ab initio CI+RPA magic".into(),
                     measured: format!("{mg_zs:.2} / {mg_cal:.2} nm"),
@@ -3771,6 +3951,7 @@ fn main() -> Result<()> {
                 let sr_zs = sr_ci.magic_wavelength_zero_shot_nm.unwrap_or(0.0);
                 let sr_cal = sr_ci.magic_wavelength_calibrated_nm.unwrap_or(0.0);
                 items.push(CheckItem {
+                    method: vec![Method::StoredCatalog, Method::CiRpa],
                     command: "tuneout".into(),
                     name: "88Sr ab initio CI+RPA magic".into(),
                     measured: format!("{sr_zs:.2} / {sr_cal:.2} nm"),
@@ -3797,6 +3978,7 @@ fn main() -> Result<()> {
                 let li_d2 = dcb_li.d2.d_ccsdpt_au.abs();
                 let li_a0 = dcb_li.alpha0_ccsdpt_au;
                 items.push(CheckItem {
+                    method: vec![Method::CcsdPerturbativeTriples],
                     command: "dcb".into(),
                     name: "7Li 4c DCB+CCSD(T) I(2S₁/₂)".into(),
                     measured: format!("{li_i_s:.2} cm⁻¹"),
@@ -3805,6 +3987,7 @@ fn main() -> Result<()> {
                     pass: dcb_li.ccsd_converged && rel_err(li_i_s, 43487.2) < 0.002,
                 });
                 items.push(CheckItem {
+                    method: vec![Method::CcsdPerturbativeTriples],
                     command: "dcb".into(),
                     name: "7Li 4c DCB+CCSD(T) |D₁|".into(),
                     measured: format!("{li_d1:.4} e a₀"),
@@ -3813,6 +3996,7 @@ fn main() -> Result<()> {
                     pass: dcb_li.ccsd_converged && rel_err(li_d1, 3.317) < 0.002,
                 });
                 items.push(CheckItem {
+                    method: vec![Method::CcsdPerturbativeTriples],
                     command: "dcb".into(),
                     name: "7Li 4c DCB+CCSD(T) |D₂|".into(),
                     measured: format!("{li_d2:.4} e a₀"),
@@ -3821,6 +4005,7 @@ fn main() -> Result<()> {
                     pass: dcb_li.ccsd_converged && rel_err(li_d2, 4.691) < 0.002,
                 });
                 items.push(CheckItem {
+                    method: vec![Method::CcsdPerturbativeTriples],
                     command: "dcb".into(),
                     name: "7Li 4c DCB+CCSD(T)+RPA α₀".into(),
                     measured: format!("{li_a0:.2} a₀³"),
@@ -3832,6 +4017,7 @@ fn main() -> Result<()> {
 
             #[derive(Serialize)]
             struct VerifiedCheckRow {
+                method: Vec<Method>,
                 command: String,
                 name: String,
                 measured: String,
@@ -3894,6 +4080,7 @@ fn main() -> Result<()> {
                 .map(|it| {
                     let ref_class = classify_verify_reference(&it.command, &it.name, &it.reference);
                     VerifiedCheckRow {
+                        method: it.method,
                         command: it.command,
                         name: it.name,
                         measured: it.measured,
@@ -4043,7 +4230,10 @@ fn main() -> Result<()> {
                 }
                 let out =
                     Output { table: &table, rates: levels.as_ref().map(|_| table.catalog_rates()) };
-                println!("{}", serde_json::to_string_pretty(&out)?);
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&with_methods(&out, &[Method::DcbCi])?)?
+                );
                 return Ok(());
             }
             if *bloch_qdt {
@@ -4075,6 +4265,7 @@ fn main() -> Result<()> {
                 if cli.json {
                     #[derive(Serialize)]
                     struct BlochQdtJson<'a> {
+                        method: Vec<Method>,
                         #[serde(flatten)]
                         table: &'a fugu::AbInitioRitzTable,
                         ccsdpt_calibrated: bool,
@@ -4085,6 +4276,7 @@ fn main() -> Result<()> {
                     println!(
                         "{}",
                         serde_json::to_string_pretty(&BlochQdtJson {
+                            method: bloch_methods(*ccsdpt || *direct_cc, *direct_cc && *ccsdt),
                             table: &tab,
                             ccsdpt_calibrated: *ccsdpt,
                             direct_cc: *direct_cc,
@@ -4228,7 +4420,11 @@ fn main() -> Result<()> {
                     wall_time_s: dt,
                 };
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&out)?);
+                    let mut methods = vec![Method::DcbCi, Method::DiracBlochQdt];
+                    if *ccsdpt {
+                        Method::extend(&mut methods, [Method::CcsdPerturbativeTriples]);
+                    }
+                    println!("{}", serde_json::to_string_pretty(&with_methods(&out, &methods)?)?);
                 } else {
                     let cal_tag = if *ccsdpt {
                         "4c Divalent Dirac-Bloch MQDT + CBS-EA-CCSD(T) targets"
@@ -4332,6 +4528,7 @@ fn main() -> Result<()> {
                 if cli.json {
                     #[derive(Serialize)]
                     struct Clock4cJson<'a> {
+                        method: Vec<Method>,
                         #[serde(flatten)]
                         result: &'a fugu::DivalentClock4cResult,
                         build_time_s: f64,
@@ -4340,6 +4537,11 @@ fn main() -> Result<()> {
                     println!(
                         "{}",
                         serde_json::to_string_pretty(&Clock4cJson {
+                            method: if clk_cfg.ci_cfg.sigma1_scale_by_kappa.is_empty() {
+                                vec![Method::DcbCi]
+                            } else {
+                                vec![Method::CcsdPerturbativeTriples, Method::DcbCi]
+                            },
                             result: &res,
                             build_time_s: build_s,
                             solve_time_s: solve_s,
@@ -4608,7 +4810,17 @@ fn main() -> Result<()> {
                     ccsdpt_time_s: cc_s,
                 };
                 if cli.json {
-                    println!("{}", serde_json::to_string_pretty(&out)?);
+                    let mut json = with_methods(&out, &[Method::CcsdPerturbativeTriples])?;
+                    json["field_methods"] = serde_json::json!({
+                        "i_s_df_cm": [Method::DiracFockRpa],
+                        "i_p1_df_cm": [Method::DiracFockRpa],
+                        "i_p3_df_cm": [Method::DiracFockRpa],
+                        "fs_df_cm": [Method::DiracFockRpa],
+                        "alpha_core_rpa_au": [Method::DiracFockRpa],
+                        "delta_alpha_vc_au": [Method::DiracFockRpa],
+                        "c6_ground_au": [Method::CcsdPerturbativeTriples, Method::CasimirPolder],
+                    });
+                    println!("{}", serde_json::to_string_pretty(&json)?);
                 } else {
                     println!(
                         "4c DKB CBS-EA-CCSD(T) Ab Initio Structure: Z={} (Z_net={}, {}, Breit={}, QED={})",
@@ -4825,7 +5037,20 @@ fn main() -> Result<()> {
             };
 
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&out)?);
+                let method =
+                    if sum_opt.is_some() { Method::LinearisedCcsd } else { Method::DiracFockRpa };
+                let mut json = with_methods(&out, &[method])?;
+                json["field_methods"] = serde_json::json!({
+                    "i_s_df_cm": [Method::DiracFockRpa],
+                    "i_p1_df_cm": [Method::DiracFockRpa],
+                    "i_p3_df_cm": [Method::DiracFockRpa],
+                    "fs_df_cm": [Method::DiracFockRpa],
+                    "d1_rpa_au": [Method::DiracFockRpa],
+                    "d2_rpa_au": [Method::DiracFockRpa],
+                    "alpha_core_rpa_au": [Method::DiracFockRpa],
+                    "delta_alpha_vc_au": [Method::DiracFockRpa],
+                });
+                println!("{}", serde_json::to_string_pretty(&json)?);
             } else {
                 println!(
                     "4c DKB Ab Initio Atomic Structure: Z={} (Z_net={}, {}, Breit={}, QED={})",
@@ -5003,7 +5228,15 @@ fn main() -> Result<()> {
                 std::fs::write(out_path, format!("{}\n", serde_json::to_string_pretty(&atom)?))?;
             }
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&atom)?);
+                let mut json = with_methods(&atom, &[Method::StoredCatalog])?;
+                let methods = bloch_methods(!method.eq_ignore_ascii_case("bloch-qdt"), false);
+                json["field_methods"] = serde_json::json!({
+                    "Ip_cm": methods,
+                    "quantum_defects": methods,
+                    "alpha_d_core_au": [Method::DiracFockRpa],
+                    "alpha_q_core_au": [Method::DiracFockRpa],
+                });
+                println!("{}", serde_json::to_string_pretty(&json)?);
             } else {
                 println!(
                     "Certified 4c Ritz Table {}  (Z={}, Z_net={}, method={}, schema v{})",

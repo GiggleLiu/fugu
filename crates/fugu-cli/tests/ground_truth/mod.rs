@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::sync::OnceLock;
 
+use fugu::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -36,6 +37,7 @@ pub struct Score {
     pub reference: f64,
     pub s_ref: Option<f64>,
     pub calc: Option<f64>,
+    pub method: Vec<Method>,
     pub s_calc: Option<f64>,
     pub pull: Option<f64>,
     pub r: Option<f64>,
@@ -175,13 +177,13 @@ fn required_key<'a>(json: &'a Value, key: &str, path: &str) -> Result<&'a Value,
 }
 
 pub fn lookup<'a>(json: &'a Value, path: &str) -> Result<Option<&'a Value>, String> {
-    lookup_observing(json, path, |_| {})
+    lookup_observing(json, path, |_, _| {})
 }
 
 fn lookup_observing<'a>(
     json: &'a Value,
     path: &str,
-    mut observe: impl FnMut(&'a Value),
+    mut observe: impl FnMut(&'a Value, Option<&str>),
 ) -> Result<Option<&'a Value>, String> {
     let mut current = json;
     let mut in_filter = false;
@@ -198,8 +200,8 @@ fn lookup_observing<'a>(
         _ => false,
     }) {
         let Some((key, filter)) = segment.split_once('[') else {
+            observe(current, Some(segment));
             current = required_key(current, segment, path)?;
-            observe(current);
             continue;
         };
         let selectors = filter
@@ -211,7 +213,8 @@ fn lookup_observing<'a>(
             })
             .collect::<Result<Vec<_>, _>>()?;
         let source = if key.is_empty() { current } else { required_key(current, key, path)? };
-        observe(source);
+        observe(current, Some(key));
+        observe(source, None);
         let array = source
             .as_array()
             .ok_or_else(|| format!("expected an array at {key:?} in path {path:?}"))?;
@@ -219,12 +222,16 @@ fn lookup_observing<'a>(
         'items: for item in array {
             for &(field, expected) in &selectors {
                 let value = required_key(item, field, path)?;
-                observe(value);
                 let matches = match value {
                     Value::String(s) => s == expected,
                     Value::Number(n) => n.to_string() == expected,
                     _ => false,
                 };
+                // Filters can read a flagged literature value; their scalars
+                // carry no method override for the matched result.
+                if value.is_number() || value.is_string() {
+                    observe(value, None);
+                }
                 if !matches {
                     continue 'items;
                 }
@@ -235,9 +242,29 @@ fn lookup_observing<'a>(
         }
         let Some(item) = matched else { return Ok(None) };
         current = item;
-        observe(current);
     }
+    observe(current, None);
     Ok(Some(current))
+}
+
+/// Read the method of the selected value, with the nearest object taking precedence.
+fn methods_at(json: &Value, path: &str) -> Result<Vec<Method>, String> {
+    let mut field = None;
+    lookup_observing(json, path, |object, key| {
+        if let Some(methods) = key
+            .and_then(|key| object.get("field_methods")?.get(key))
+            .or_else(|| object.get("method"))
+        {
+            field = Some(methods);
+        }
+    })?;
+    let field = field.ok_or_else(|| format!("missing method for value at {path:?}"))?;
+    let methods: Vec<Method> = serde_json::from_value(field.clone())
+        .map_err(|err| format!("invalid method for value at {path:?}: {err}"))?;
+    if methods.is_empty() {
+        return Err(format!("empty method list for value at {path:?}"));
+    }
+    Ok(methods)
 }
 
 enum Number {
@@ -326,6 +353,33 @@ impl<'a> Expr<'a> {
                 left.uses_stored_literature(outputs) || right.uses_stored_literature(outputs)
             }
         }
+    }
+
+    fn collect_methods(
+        &self,
+        outputs: &Outputs<'_>,
+        methods: &mut Vec<Method>,
+    ) -> Result<(), EvaluationError> {
+        match self {
+            Self::Literal(_) => {}
+            Self::Path(alias, path) => {
+                let Some(json) = outputs.get(alias) else { return Ok(()) };
+                if matches!(number_at(json, path), Ok(Number::Value(_))) {
+                    Method::extend(
+                        methods,
+                        methods_at(json, path).map_err(EvaluationError::Invalid)?,
+                    );
+                }
+            }
+            Self::Negate(expr) | Self::Abs(expr) | Self::PositiveReciprocal(expr) => {
+                expr.collect_methods(outputs, methods)?;
+            }
+            Self::Binary(_, left, right) => {
+                left.collect_methods(outputs, methods)?;
+                right.collect_methods(outputs, methods)?;
+            }
+        }
+        Ok(())
     }
 
     fn evaluate(&self, outputs: &Outputs<'_>) -> Result<f64, EvaluationError> {
@@ -508,7 +562,7 @@ fn reads_stored_literature(json: &Value, path: &str) -> bool {
         .collect();
     let mut reads_field = false;
     // An index and a filter can refer to the same JSON field.
-    let _ = lookup_observing(json, path, |value| {
+    let _ = lookup_observing(json, path, |value, _| {
         reads_field |= fields.iter().any(|&field| std::ptr::eq(field, value));
     });
     reads_field
@@ -537,6 +591,7 @@ fn legacy_answer(
     source: &LegacyMapping,
     cache: &CommandCache,
     e1: &mut E1Evidence,
+    methods: &mut Vec<Method>,
 ) -> Result<(f64, Option<f64>), EvaluationError> {
     use EvaluationError::{Invalid, NoAnswer};
     let json = |output: &Output| cache[&output.cmd].as_ref().map_err(|err| NoAnswer(err.clone()));
@@ -591,6 +646,7 @@ fn legacy_answer(
         .binary(Operator::Multiply, expr)
         .binary(Operator::Subtract, Expr::Literal(source.offset));
     e1.stored_literature = expr.uses_stored_literature(&outputs);
+    expr.collect_methods(&outputs, methods)?;
     let calc = expr.evaluate(&outputs)?;
     Ok((calc, sigma.map(|sigma| source.scale.abs() * sigma)))
 }
@@ -600,6 +656,7 @@ fn mapping_answer(
     cache: &mut CommandCache,
     run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
     e1: &mut E1Evidence,
+    methods: &mut Vec<Method>,
 ) -> Result<(f64, Option<f64>), EvaluationError> {
     let mut execute = |cmd: &[String]| {
         if let Ok(json) = cache.entry(cmd.to_vec()).or_insert_with(|| run(cmd)) {
@@ -612,7 +669,7 @@ fn mapping_answer(
             if let Some(minus) = &source.minus {
                 execute(&minus.cmd);
             }
-            legacy_answer(source, cache, e1)
+            legacy_answer(source, cache, e1, methods)
         }
         MappingSource::Expression { cmds, expr } => {
             let args: BTreeMap<_, Vec<_>> = cmds
@@ -635,6 +692,7 @@ fn mapping_answer(
                 .collect::<Result<_, _>>()?;
             let expr = parse_expression(expr).map_err(EvaluationError::NoAnswer)?;
             e1.stored_literature = expr.uses_stored_literature(&outputs);
+            expr.collect_methods(&outputs, methods)?;
             expr.evaluate(&outputs).map(|value| (value, None)).map_err(|error| match error {
                 EvaluationError::Invalid(message) | EvaluationError::NoAnswer(message) => {
                     EvaluationError::NoAnswer(message)
@@ -674,6 +732,7 @@ fn score_mapping(
         reference: reference.value,
         s_ref: reference.sigma,
         calc: None,
+        method: Vec::new(),
         s_calc: None,
         pull: None,
         r: None,
@@ -682,7 +741,7 @@ fn score_mapping(
         e1_source: None,
     };
     let mut e1 = E1Evidence::default();
-    let answer = mapping_answer(&mapping.source, cache, run, &mut e1);
+    let answer = mapping_answer(&mapping.source, cache, run, &mut e1, &mut score.method);
     if !e1.sources.is_empty() {
         score.e1_source = Some(e1.sources.into_iter().collect::<Vec<_>>().join(", "));
     }
@@ -695,6 +754,7 @@ fn score_mapping(
         Ok(answer) => answer,
         Err(EvaluationError::NoAnswer(message)) => {
             score.message.get_or_insert(message);
+            score.method.clear();
             return Ok(score);
         }
         Err(EvaluationError::Invalid(message)) => return Err(message),
@@ -818,6 +878,7 @@ pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
         reference: f64,
         s_ref: Option<f64>,
         calc: Option<f64>,
+        method: &'a [Method],
         s_calc: Option<f64>,
         pull: Option<f64>,
         absolute_miss: Option<f64>,
@@ -841,6 +902,7 @@ pub fn render_snapshot(element: &str, scores: &[Score]) -> String {
             reference: score.reference,
             s_ref: score.s_ref.map(round),
             calc: score.calc,
+            method: &score.method,
             s_calc: score.s_calc.map(round),
             pull: score.pull.map(round),
             absolute_miss: score.calc.map(|calc| round((calc - score.reference).abs())),

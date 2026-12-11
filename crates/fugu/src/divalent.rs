@@ -9,6 +9,7 @@ use std::f64::consts::PI;
 use std::path::PathBuf;
 use std::sync::{Arc, OnceLock};
 
+use crate::Method;
 use anyhow::{bail, Result};
 use colmat::{Col, Mat, Scale};
 use serde::{Deserialize, Serialize};
@@ -76,6 +77,8 @@ fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f6
 /// `LS`-projected singlet/triplet amplitudes, closed-channel admixtures, and perturbed Lande `g_J`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DivalentLevel {
+    #[serde(default, rename = "method")]
+    pub methods: Vec<Method>,
     pub n: usize,
     pub l: usize,
     pub s: usize,
@@ -95,6 +98,8 @@ pub struct DivalentLevel {
     /// Channel-weighted MQDT Lande `g_J` factor (captures singlet-triplet & perturber mixing).
     #[serde(default)]
     pub lande_gj: f64,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub field_methods: std::collections::BTreeMap<String, Vec<Method>>,
 }
 
 impl DivalentLevel {
@@ -120,6 +125,15 @@ pub enum E1Source {
 }
 
 impl E1Source {
+    /// Computation or stored source that supplied the amplitude.
+    pub const fn method(self) -> Method {
+        match self {
+            Self::Ci => Method::DcbCi,
+            Self::StoredLiterature => Method::StoredCatalog,
+            Self::Coulomb | Self::CoulombLowLevel => Method::CoulombRadial,
+        }
+    }
+
     /// Name used in command output.
     pub fn as_str(self) -> &'static str {
         match self {
@@ -247,6 +261,7 @@ impl DivalentAtom {
                     let eb_cm = s0_model.e_ref_cm - lv.energy_cm;
                     let closed: Vec<f64> = lv.channel_amps.iter().skip(1).map(|a| a * a).collect();
                     let dl = DivalentLevel {
+                        methods: vec![Method::TwoElectronMqdt],
                         n: n_est,
                         l: 0,
                         s: 0,
@@ -260,6 +275,7 @@ impl DivalentAtom {
                         ls_singlet_amp: a_s0,
                         ls_triplet_amp: 0.0,
                         lande_gj: 0.0,
+                        field_methods: Default::default(),
                     };
                     // If a perturber falls in the same integer-n bin, keep the root with larger open fraction.
                     let replace = s0_singlet
@@ -301,6 +317,7 @@ impl DivalentAtom {
                             + a_s1 * a_s1 * lande_gj_ls(1, 1.0, 1.0)
                             + (1.0 - zo2) * 1.25;
                         let dl = DivalentLevel {
+                            methods: vec![Method::TwoElectronMqdt],
                             n: n_est,
                             l: 1,
                             s: if is_singlet { 0 } else { 1 },
@@ -314,6 +331,7 @@ impl DivalentAtom {
                             ls_singlet_amp: a_s0,
                             ls_triplet_amp: a_s1,
                             lande_gj: g_j,
+                            field_methods: Default::default(),
                         };
                         if is_singlet {
                             p1_singlet.entry(n_est).or_insert(dl);
@@ -357,6 +375,7 @@ impl DivalentAtom {
                             g_j += ak * ak * gk;
                         }
                         let dl = DivalentLevel {
+                            methods: vec![Method::TwoElectronMqdt],
                             n: n_est,
                             l: 2,
                             s: if is_singlet { 0 } else { 1 },
@@ -370,6 +389,7 @@ impl DivalentAtom {
                             ls_singlet_amp: a_s0,
                             ls_triplet_amp: a_s1,
                             lande_gj: g_j,
+                            field_methods: Default::default(),
                         };
                         if is_singlet {
                             d2_singlet.insert(n_est, dl);
@@ -400,6 +420,7 @@ impl DivalentAtom {
                         + a_s1 * a_s1 * lande_gj_ls(3, 1.0, 3.0)
                         + (1.0 - zo2).max(0.0) * 1.05;
                     let dl = DivalentLevel {
+                        methods: vec![Method::TwoElectronMqdt],
                         n: n_est,
                         l: 3,
                         s: if is_singlet { 0 } else { 1 },
@@ -413,6 +434,7 @@ impl DivalentAtom {
                         ls_singlet_amp: a_s0,
                         ls_triplet_amp: a_s1,
                         lande_gj: g_j,
+                        field_methods: Default::default(),
                     };
                     if is_singlet {
                         f3_singlet.entry(n_est).or_insert(dl);
@@ -442,6 +464,7 @@ impl DivalentAtom {
                     let a_s1 = c_01 * a_92 + c_11 * a_72;
                     let is_plus = a_92.abs() >= a_72.abs();
                     let dl = DivalentLevel {
+                        methods: vec![Method::TwoElectronMqdt],
                         n: n_est,
                         l: 4,
                         s: if is_plus { 0 } else { 1 },
@@ -455,6 +478,7 @@ impl DivalentAtom {
                         ls_singlet_amp: a_s0,
                         ls_triplet_amp: a_s1,
                         lande_gj: lv.lande_gf,
+                        field_methods: Default::default(),
                     };
                     if is_plus {
                         g4_plus.entry(n_est).or_insert(dl);
@@ -514,6 +538,7 @@ impl DivalentAtom {
                         let closed: Vec<f64> =
                             lv.channel_amps.iter().skip(1).map(|a| a * a).collect();
                         return Ok(DivalentLevel {
+                            methods: vec![Method::TwoElectronMqdt],
                             n,
                             l: 0,
                             s: 0,
@@ -527,6 +552,7 @@ impl DivalentAtom {
                             ls_singlet_amp: a_s0,
                             ls_triplet_amp: 0.0,
                             lande_gj: 0.0,
+                            field_methods: Default::default(),
                         });
                     }
                 }
@@ -568,6 +594,7 @@ impl DivalentAtom {
                 let nu = (self.data.r_mu_cm.value / eb).sqrt();
                 let (a_s0, a_s1) = if s == 0 { (1.0, 0.0) } else { (0.0, 1.0) };
                 return Ok(DivalentLevel {
+                    methods: vec![Method::StoredCatalog],
                     n,
                     l,
                     s,
@@ -581,6 +608,7 @@ impl DivalentAtom {
                     ls_singlet_amp: a_s0,
                     ls_triplet_amp: a_s1,
                     lande_gj: lande_gj_ls(l, s as f64, j),
+                    field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
                 });
             }
         }
@@ -597,6 +625,7 @@ impl DivalentAtom {
                     let eb = self.data.r_mu_cm.value / (nu * nu);
                     let (a_s0, a_s1) = if s == 0 { (1.0, 0.0) } else { (0.0, 1.0) };
                     return Ok(DivalentLevel {
+                        methods: vec![Method::TwoElectronMqdt],
                         n,
                         l,
                         s,
@@ -610,6 +639,7 @@ impl DivalentAtom {
                         ls_singlet_amp: a_s0,
                         ls_triplet_amp: a_s1,
                         lande_gj: lande_gj_ls(l, s as f64, j),
+                        field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
                     });
                 }
             }
@@ -654,6 +684,11 @@ impl DivalentAtom {
             let eb = self.data.r_mu_cm.value / (nu * nu);
             let (a_s0, a_s1) = if s == 0 { (1.0, 0.0) } else { (0.0, 1.0) };
             return Ok(DivalentLevel {
+                methods: vec![if rr_spec.is_some() {
+                    Method::RitzQuantumDefect
+                } else {
+                    Method::OneElectronModelPotential
+                }],
                 n,
                 l,
                 s,
@@ -667,6 +702,7 @@ impl DivalentAtom {
                 ls_singlet_amp: a_s0,
                 ls_triplet_amp: a_s1,
                 lande_gj: lande_gj_ls(l, s as f64, j),
+                field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
             });
         }
         bail!("no MQDT channel for {} (n={n}, l={l}, s={s}, j={j})", self.data.species)
@@ -876,7 +912,8 @@ impl DivalentAtom {
             let wavelength_vac_nm = omega_au_to_wavelength_nm(omega_au);
             let lambda_m = wavelength_vac_nm * 1.0e-9;
             let frequency_thz = (C_SI / lambda_m) * 1.0e-12;
-            let d_red = self.reduced_e1(&lvg, &lve).abs();
+            let (d_red, source) = self.reduced_e1_with_source(&lvg, &lve);
+            let d_red = d_red.abs();
             if d_red <= 0.0 {
                 continue;
             }
@@ -891,7 +928,11 @@ impl DivalentAtom {
             let t_recoil_uk = (mass_kg * v_recoil_m_s * v_recoil_m_s / KB_SI) * 1.0e6;
             let a_max_km_s2 = (v_recoil_m_s * gamma_s_inv / 2.0) * 1.0e-3;
 
+            let energy = Method::combine(&lvg.methods, &lve.methods);
+            let matrix = crate::fields::radial_methods(&energy, source.method());
             transitions.push(CoolingTransition {
+                methods: Method::combine(&energy, &matrix),
+                field_methods: crate::fields::cooling_field_methods(&energy, matrix),
                 label: label.to_string(),
                 lower_state: format!("{ng}_1S0"),
                 upper_state: upper_tag,
@@ -913,6 +954,7 @@ impl DivalentAtom {
         let i_nuc = self.data.nuclear_spin_i.value;
         let cycling_transition = format!("{ng}_1S0 -> {ng}_1P1 (broad) + {ng}_3P1 (narrow MOT)");
         Ok(CoolingResult {
+            methods: vec![Method::StoredCatalog],
             species: self.data.species.clone(),
             mass_amu: self.data.mass_amu.value,
             nuclear_spin_i: i_nuc,
@@ -930,6 +972,7 @@ impl DivalentAtom {
         multipole: &str,
         e_field_v_m: Option<f64>,
     ) -> SinglePhotonDriveResult {
+        let energy_methods = Method::combine(&lv1.methods, &lv2.methods);
         let e1 = lv1.energy_au();
         let e2 = lv2.energy_au();
         let omega_au = (e2 - e1).abs();
@@ -940,19 +983,19 @@ impl DivalentAtom {
         let is_e2 = multipole.eq_ignore_ascii_case("e2");
         let k_rank = if is_e2 { 2usize } else { 1usize };
 
-        let (reduced_me_au, reduced_me_unit, einstein_a_s_inv) = if is_e2 {
+        let (reduced_me_au, reduced_me_unit, einstein_a_s_inv, matrix_method) = if is_e2 {
             let q = self.reduced_e2(lv1, lv2);
             let a = (omega_au.powi(5) / (15.0 * C_AU.powi(5) * (2.0 * j_upper + 1.0) * TIME_AU_S))
                 * q
                 * q;
-            (q, "e a0^2".to_string(), a)
+            (q, "e a0^2".to_string(), a, Method::CoulombRadial)
         } else {
-            let d = self.reduced_e1(lv1, lv2);
+            let (d, source) = self.reduced_e1_with_source(lv1, lv2);
             let a = (4.0 / (3.0 * C_AU.powi(3) * (2.0 * j_upper + 1.0) * TIME_AU_S))
                 * omega_au.powi(3)
                 * d
                 * d;
-            (d, "e a0".to_string(), a)
+            (d, "e a0".to_string(), a, source.method())
         };
 
         let j1_i = lv1.j.round() as i32;
@@ -994,7 +1037,10 @@ impl DivalentAtom {
             (None, None, None)
         };
 
+        let matrix_methods = crate::fields::radial_methods(&energy_methods, matrix_method);
         SinglePhotonDriveResult {
+            energy_methods,
+            matrix_methods,
             species: self.data.species.clone(),
             state1: lv1.display_label(),
             state2: lv2.display_label(),
@@ -1079,6 +1125,8 @@ impl DivalentAtom {
                             rate_rad += a_rate;
                             if a_rate > 0.0 {
                                 channels.push(DecayChannel {
+                                    energy_methods: Method::combine(&lv0.methods, &lvp.methods),
+                                    matrix_method: Some(source.method()),
                                     e1_source: Some(source),
                                     final_state: lbl.clone(),
                                     frequency_ghz: omega * HA_TO_GHZ,
@@ -1095,6 +1143,8 @@ impl DivalentAtom {
                                 rate_bbr += bbr_r;
                                 if bbr_r > 0.0 {
                                     channels.push(DecayChannel {
+                                        energy_methods: Method::combine(&lv0.methods, &lvp.methods),
+                                        matrix_method: Some(source.method()),
                                         e1_source: Some(source),
                                         final_state: lbl,
                                         frequency_ghz: omega * HA_TO_GHZ,
@@ -1123,6 +1173,7 @@ impl DivalentAtom {
         let tau_tot_us = if rate_tot > 0.0 { 1.0e6 / rate_tot } else { f64::INFINITY };
 
         Ok(LifetimeResult {
+            initial_energy_methods: lv0.methods.clone(),
             species: self.data.species.clone(),
             state: lv0.display_label(),
             temperature_k,
@@ -1185,17 +1236,27 @@ impl DivalentAtom {
 
         let dim = basis.len();
         let e0 = basis[target_idx].energy_au();
+        let mut dipole_methods = vec![None; dim];
+        let mut all_dipole_methods = Vec::new();
         let mut z_mat = Mat::<f64>::zeros(dim, dim);
         for i in 0..dim {
             for k in (i + 1)..dim {
                 if basis[i].l.abs_diff(basis[k].l) == 1
                     && (basis[i].j - basis[k].j).abs() <= 1.0 + 1.0e-9
                 {
-                    let d_red = self.reduced_e1(&basis[i], &basis[k]);
+                    let (d_red, source) = self.reduced_e1_with_source(&basis[i], &basis[k]);
                     if d_red.abs() > 1.0e-10 {
                         let exp_p = (basis[i].j - mj).round() as i32;
                         let sgn = if exp_p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
                         let val = sgn * wigner3j(basis[i].j, 1.0, basis[k].j, -mj, 0.0, mj) * d_red;
+                        if val != 0.0 {
+                            Method::extend(&mut all_dipole_methods, [source.method()]);
+                            if i == target_idx {
+                                dipole_methods[k] = Some(source.method());
+                            } else if k == target_idx {
+                                dipole_methods[i] = Some(source.method());
+                            }
+                        }
                         z_mat[(i, k)] = val;
                         z_mat[(k, i)] = val;
                     }
@@ -1203,14 +1264,20 @@ impl DivalentAtom {
             }
         }
 
+        let mut alpha_methods = basis[target_idx].methods.clone();
+        let mut alpha_dipoles = Vec::new();
         let mut alpha_au = 0.0;
-        for k in 0..dim {
+        for (k, dipole_method) in dipole_methods.into_iter().enumerate() {
             if k == target_idx {
                 continue;
             }
             let d = z_mat[(target_idx, k)];
             let de = basis[k].energy_au() - e0;
             if de.abs() > 1.0e-12 {
+                if d != 0.0 {
+                    Method::extend(&mut alpha_methods, basis[k].methods.iter().copied());
+                    Method::extend(&mut alpha_dipoles, dipole_method);
+                }
                 alpha_au += 2.0 * d * d / de;
             }
         }
@@ -1247,7 +1314,21 @@ impl DivalentAtom {
             });
         }
 
+        let mut methods = basis[target_idx].methods.clone();
+        for level in &basis {
+            Method::extend(&mut methods, level.methods.iter().copied());
+        }
+        Method::extend(&mut methods, all_dipole_methods);
+        Method::extend(&mut methods, [Method::FieldDiagonalisation]);
+        Method::extend(&mut alpha_methods, alpha_dipoles);
+        Method::extend(&mut alpha_methods, [Method::StarkPerturbation]);
         Ok(StarkResult {
+            methods,
+            field_methods: [
+                ("alpha_dc_mhz_per_vcm2".into(), alpha_methods.clone()),
+                ("alpha_dc_au".into(), alpha_methods),
+            ]
+            .into(),
             species: self.data.species.clone(),
             state: lv0.display_label(),
             mj,
@@ -1368,11 +1449,22 @@ impl DivalentAtom {
             });
         }
 
+        let mut methods = lv0.methods.clone();
+        for level in &basis {
+            Method::extend(&mut methods, level.methods.iter().copied());
+        }
+        Method::extend(&mut methods, [Method::CoulombRadial, Method::FieldDiagonalisation]);
         Ok(ZeemanResult {
+            methods,
             species: self.data.species.clone(),
             state: lv0.display_label(),
             mj,
             lande_gj: gj0,
+            field_methods: [(
+                "lande_gj".into(),
+                lv0.field_methods.get("lande_gj").unwrap_or(&lv0.methods).clone(),
+            )]
+            .into(),
             r2_expectation_a02: r2_exp,
             basis_size: dim,
             points,
@@ -2301,6 +2393,15 @@ impl DivalentAtom {
         let c6_ghz_um6 = c6_au * C6_AU_TO_GHZ_UM6;
         let c8_ghz_um8 = c8_au * C8_AU_TO_GHZ_UM8;
         let omega_ghz = (cfg.omega_mhz * 1.0e-3).max(1.0e-9);
+        let mut c6_methods = Method::combine(&lva0.methods, &lvb0.methods);
+        for level in &bare_levels {
+            Method::extend(&mut c6_methods, level.methods.iter().copied());
+        }
+        if has_e || has_b {
+            Method::extend(&mut c6_methods, [Method::FieldDiagonalisation]);
+        }
+        Method::extend(&mut c6_methods, [Method::CoulombRadial, Method::PerturbativePair]);
+        let diagonalisation_methods = Method::combine(&c6_methods, &[Method::PairDiagonalisation]);
         let r_b = (c6_ghz_um6.abs() / omega_ghz).powf(1.0 / 6.0);
         let r2_a = rad_get(lva0.nu, lva0.l, lva0.nu, lva0.l, 2).max(0.0);
         let r2_b = rad_get(lvb0.nu, lvb0.l, lvb0.nu, lvb0.l, 2).max(0.0);
@@ -2394,6 +2495,8 @@ impl DivalentAtom {
                 spec_states.truncate(24);
 
                 let pt = PairCurvePoint {
+                    methods: diagonalisation_methods.clone(),
+                    field_methods: crate::pair::pair_curve_field_methods(&c6_methods),
                     r_um,
                     energy_shift_mhz: shift_mhz,
                     perturbative_c6_mhz: pert_c6_mhz,
@@ -2468,6 +2571,8 @@ impl DivalentAtom {
         let shift_a_mhz = (e0_a - bare_levels[bare_a_idx].energy_au()) * HA_TO_MHZ;
         let shift_b_mhz = (e0_b - bare_levels[bare_b_idx].energy_au()) * HA_TO_MHZ;
         Ok(PairInteractionResult {
+            methods: diagonalisation_methods,
+            field_methods: crate::pair::pair_field_methods(&c6_methods),
             species: self.data.species.clone(),
             state: lva0.display_label(),
             mj: mja,
@@ -2623,7 +2728,14 @@ impl DivalentAtom {
                     continue;
                 }
                 let mult = if i == j { 1.0 } else { 2.0 };
+                let energies =
+                    Method::combine(&Method::combine(&lv0.methods, &la.methods), &lb.methods);
                 candidates.push(ForsterCandidate {
+                    methods: Method::combine(
+                        &energies,
+                        &[Method::CoulombRadial, Method::PerturbativePair],
+                    ),
+                    field_methods: crate::pair::forster_field_methods(energies),
                     state_a: la.display_label(),
                     state_b: lb.display_label(),
                     m_a: best_ma,
@@ -2998,6 +3110,7 @@ fn label_roots_from_anchors(
         out.insert(
             n,
             DivalentLevel {
+                methods: vec![Method::TwoElectronMqdt],
                 n,
                 l,
                 s,
@@ -3011,6 +3124,7 @@ fn label_roots_from_anchors(
                 ls_singlet_amp: a_s0,
                 ls_triplet_amp: a_s1,
                 lande_gj: gj,
+                field_methods: Default::default(),
             },
         );
     }
@@ -3020,6 +3134,7 @@ fn label_roots_from_anchors(
         out.insert(
             n,
             DivalentLevel {
+                methods: vec![Method::TwoElectronMqdt],
                 n,
                 l,
                 s,
@@ -3033,6 +3148,7 @@ fn label_roots_from_anchors(
                 ls_singlet_amp: a_s0,
                 ls_triplet_amp: a_s1,
                 lande_gj: gj,
+                field_methods: Default::default(),
             },
         );
     }

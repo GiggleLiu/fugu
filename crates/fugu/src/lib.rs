@@ -48,6 +48,7 @@ pub mod hyperfine_a;
 pub mod hyperfine_mqdt;
 pub mod isotope_fit;
 pub(crate) mod linalg;
+mod method;
 pub mod mqdt_fit;
 pub mod nuclear_data;
 pub mod numerov;
@@ -131,6 +132,7 @@ pub use hyperfine_mqdt::{
     core_polarization_mu_poly, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,
     HyperfineMqdtAtom, HyperfineMqdtLevel, HyperfinePairConfig,
 };
+pub use method::Method;
 pub use mqdt_fit::{
     assign_and_predict_queries, asymptotic_mu_ref, build_anchor_mqdt_fit_input,
     build_builtin_mqdt_fit_input, fit_mqdt_pole_safe, MqdtBoundRoot, MqdtFitInput, MqdtFitKind,

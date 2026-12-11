@@ -231,7 +231,13 @@ fn score_all(
         mapping,
         &ReferenceExclusions::default(),
         &mut CommandCache::new(),
-        run,
+        &mut |args| {
+            let mut output = run(args)?;
+            if let Some(fields) = output.as_object_mut() {
+                fields.entry("method").or_insert_with(|| json!(["stored_catalog"]));
+            }
+            Ok(output)
+        },
     )
 }
 
@@ -760,7 +766,7 @@ fn disputed_reference_can_neither_pass_nor_fail() {
             &mapping,
             &exclusions,
             &mut CommandCache::new(),
-            &mut |_| Ok(json!({"tau": calc, "uncertainty": {"tau_unc": 0}})),
+            &mut |_| Ok(json!({"tau": calc, "uncertainty": {"tau_unc": 0}, "method": ["stored_catalog"]})),
         )
         .unwrap();
         assert_eq!(scores[0].pull, Some(pull));
@@ -982,7 +988,7 @@ fn scorecard_uses_absolute_miss_for_zero_isotope_shifts() {
     khz[0].id = "test.khz".into();
     khz[0].unit = Some("kHz".into());
     let mut unconvertible = score_all(&reference, &mapping, &mut |_| {
-        Ok(json!({"tau": 100, "uncertainty": {"tau_unc": 0}}))
+        Ok(json!({"tau": 100, "uncertainty": {"tau_unc": 0}, "method": ["stored_catalog"]}))
     })
     .unwrap();
     unconvertible[0].id = "test.other".into();
@@ -1074,7 +1080,9 @@ fn a_partial_reference_uncertainty_cannot_judge() {
         &mapping,
         &exclusions,
         &mut CommandCache::new(),
-        &mut |_| Ok(json!({"tau": 100, "uncertainty": {"tau_unc": 0}})),
+        &mut |_| {
+            Ok(json!({"tau": 100, "uncertainty": {"tau_unc": 0}, "method": ["stored_catalog"]}))
+        },
     )
     .unwrap();
     assert_eq!(scores[0].status, Status::Info);
@@ -1094,11 +1102,64 @@ fn ground_truth_command_cache_reuses_outputs_between_elements() {
             &mut cache,
             &mut |_| {
                 calls += 1;
-                Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 0}}))
+                Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 0}, "method": ["stored_catalog"]}))
             },
         )
         .unwrap();
         assert_eq!(scores[0].status, Status::Pass);
     }
     assert_eq!(calls, 1);
+}
+
+#[test]
+fn scorer_requires_a_method_for_each_numeric_value() {
+    let (reference, mapping) = fixtures();
+    let error = ground_truth::score_all(
+        &reference,
+        &mapping,
+        &ReferenceExclusions::default(),
+        &mut CommandCache::new(),
+        &mut |_| Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 0}})),
+    )
+    .unwrap_err();
+    assert!(error.contains("test.calc") && error.contains("method"), "{error}");
+}
+
+#[test]
+fn scorer_collects_methods_from_filtered_fields_and_expression_operands() {
+    let (reference, mut mapping) = fixtures();
+    mapping["mappings"][0] = json!({
+        "id": "test.calc",
+        "row": "test.ref",
+        "class": "low_lifetime",
+        "basis": "model",
+        "judge": true,
+        "cmds": {"a": "lifetime A", "b": "level B"},
+        "expr": "a.channels[kind=E1].rate + b.energy + a.total",
+    });
+    let scores = ground_truth::score_all(
+        &reference,
+        &mapping,
+        &ReferenceExclusions::default(),
+        &mut CommandCache::new(),
+        &mut |args| match args[0].as_str() {
+            "lifetime" => Ok(json!({
+                "method": ["stored_catalog", "dcb_ci"],
+                "channels": [
+                    {"kind": "E2", "rate": 9, "method": ["angular_algebra"]},
+                    {
+                        "kind": "E1", "rate": 3, "method": ["stored_catalog", "dcb_ci"],
+                        "field_methods": {"rate": ["two_electron_mqdt", "dcb_ci"]}
+                    }
+                ],
+                "total": 5
+            })),
+            _ => Ok(json!({"method": ["isotope_fit"], "energy": 2})),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        serde_json::to_value(&scores[0].method).unwrap(),
+        json!(["two_electron_mqdt", "dcb_ci", "isotope_fit", "stored_catalog"])
+    );
 }
