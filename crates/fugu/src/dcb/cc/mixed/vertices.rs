@@ -299,6 +299,22 @@ impl<'a> Vertices<'a> {
         (ch.vv_ov[(row, col)], ch.ov_vv[(row, col)])
     }
 
+    /// Dressed excitation vertex in particle-hole electron order.
+    pub(in crate::dcb::cc) fn excite_holes(
+        &self,
+        rank: usize,
+        particle: usize,
+        hole: usize,
+        i: usize,
+        j: usize,
+    ) -> f64 {
+        let o = &self.cs.orbs;
+        let ch = &self.channels[2 * rank + (o[i].l + o[j].l) % 2];
+        let row = ch.hh_index[&Pair(i, j)];
+        let col = ch.ov_index[&Pair(hole, particle)];
+        -phase(o[particle].j + o[hole].j - rank as f64) * ch.ov_hh_tr[(row, col)]
+    }
+
     /// Precomputed bare `g(rank, (i, d), (a, b))` for occupied `i`, virtual `d`, and `a <= b` virtual.
     pub(in crate::dcb::cc) fn g_ov_vv(
         &self,

@@ -23,7 +23,6 @@ pub(in crate::dcb::cc) struct Triple {
     pub shells: [usize; 3],
     pub j2: i32,
     pub peel: Vec<Peel>,
-    pub(super) multiplicity: usize,
 }
 
 /// Exchange the spectator a with the pair (b,c) in the Racah transform
@@ -70,7 +69,7 @@ fn parent_overlap(shells: [usize; 3], js: [f64; 3], x: usize, total: f64, out: &
     sum * pair_norm(shells[0], shells[1]) / pair_norm(out.p, out.q)
 }
 
-pub(super) fn shell_triples(shells: [usize; 3], j2: [i32; 3]) -> Vec<Triple> {
+fn shell_triples(shells: [usize; 3], j2: [i32; 3]) -> Vec<Triple> {
     let [a, b, c] = j2;
     let js = j2.map(|v| f64::from(v) * 0.5);
     let mut states = Vec::new();
@@ -103,14 +102,14 @@ pub(super) fn shell_triples(shells: [usize; 3], j2: [i32; 3]) -> Vec<Triple> {
             };
             orthonormalize(candidates, rank, 3.)
         };
-        for (multiplicity, weights) in basis.into_iter().enumerate() {
+        for weights in basis {
             let peel = channels
                 .iter()
                 .zip(weights)
                 .filter(|(_, w)| *w != 0.)
                 .map(|(p, weight)| Peel { weight, ..*p })
                 .collect();
-            states.push(Triple { shells, j2: total, peel, multiplicity });
+            states.push(Triple { shells, j2: total, peel });
         }
     }
     states
@@ -118,7 +117,7 @@ pub(super) fn shell_triples(shells: [usize; 3], j2: [i32; 3]) -> Vec<Triple> {
 
 // Pivoted Gram-Schmidt in the parentage metric I = sum |p><p|/n. Selecting
 // the largest remaining norm avoids dividing by a Pauli-null candidate.
-pub(super) fn orthonormalize(mut candidates: Vec<Vec<f64>>, rank: usize, n: f64) -> Vec<Vec<f64>> {
+fn orthonormalize(mut candidates: Vec<Vec<f64>>, rank: usize, n: f64) -> Vec<Vec<f64>> {
     let norm2 = |v: &[f64]| v.iter().map(|c| c * c).sum::<f64>() / n;
     let mut basis = Vec::with_capacity(rank);
     for _ in 0..rank {
@@ -171,7 +170,7 @@ pub(in crate::dcb::cc) fn triples(cs: &CoulombSpace, indices: &[usize]) -> Vec<T
                             ..*p
                         })
                         .collect();
-                    states.push(Triple { shells, j2: t.j2, peel, multiplicity: t.multiplicity });
+                    states.push(Triple { shells, j2: t.j2, peel });
                 }
             }
         }
