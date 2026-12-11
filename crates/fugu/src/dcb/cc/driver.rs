@@ -1,12 +1,13 @@
 //! Atomic spectroscopy on a common spherical CCSD reference.
 
 use std::collections::BTreeMap;
-use std::time::Instant;
+use std::{rc::Rc, time::Instant};
 
 use anyhow::{ensure, Context, Result};
 use serde::Serialize;
 
-use super::ea::{EaElectric, EaHamiltonian, EaTensor};
+use super::ea::{EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaTensor};
+use super::sector_2p2h::Sector;
 use super::tensor::triangle;
 use super::triples::CoreTriples;
 use super::{EeElectric, EeResponse, EeSector, EeTensor};
@@ -15,12 +16,13 @@ use crate::dcb::all_order::{
     residual_converged, solve_ccsd_core, solve_ccsd_valence, CcsdCore, CoulombSpace, LccsdConfig,
 };
 use crate::dcb::breit::BreitMode;
+use crate::dcb::bspline::DiracSpinor;
 use crate::dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 use crate::dcb::fno::{build_fno_coulomb_space_with_multipoles, FnoConfig};
 use crate::dcb::hyperfine::{a_mhz, b_mhz, reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall};
 use crate::dcb::multipole::{
     einstein_a_e1_s_inv, einstein_a_e2_s_inv, einstein_a_m1_s_inv, lande_g, reduced_e2_matrix,
-    reduced_magnetic_dipole_matrix,
+    reduced_magnetic_dipole_matrix, reduced_magnetic_dipole_matrix_with_qed,
 };
 use crate::dcb::qed::QedConfig;
 use crate::Method;
@@ -152,6 +154,38 @@ pub struct CcReport {
     pub wall_time_s: f64,
 }
 
+fn core_cutoff(orbitals: &[DiracSpinor], requested: f64) -> Option<f64> {
+    if requested >= 0.0 {
+        return None;
+    }
+    let mut shells = BTreeMap::new();
+    for o in orbitals {
+        let energy = o.energy_au;
+        let (deep, shallow) = shells.entry((o.n, o.l)).or_insert((energy, energy));
+        *deep = deep.min(energy);
+        *shallow = shallow.max(energy);
+    }
+    let mut cutoff = shells
+        .values()
+        .map(|(_, shallow)| *shallow)
+        .reduce(f64::max)
+        .map_or(requested, |shallowest| requested.min(shallowest));
+
+    loop {
+        // Lowering the cutoff past one doublet can admit another with an
+        // overlapping energy range. Close those shells as well.
+        let closed = shells
+            .values()
+            .filter(|(_, shallow)| *shallow >= cutoff)
+            .map(|(deep, _)| *deep)
+            .fold(cutoff, f64::min);
+        if closed == cutoff {
+            return Some(cutoff);
+        }
+        cutoff = closed;
+    }
+}
+
 /// Solve DF and nonlinear CCSD, then evaluate atomic properties in the EA or EE sector.
 pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
     let start = Instant::now();
@@ -191,17 +225,7 @@ pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
     let df = DiracFockAtom::solve(df_cfg);
     ensure!(df.scf_converged, "DF residual {:e}", df.scf_final_dv);
 
-    // Keep at least the entire shallowest (n,l) shell, including both kappa partners.
-    let cutoff = (cfg.core_min_energy_au < 0.0).then(|| {
-        let shallowest = df.core_orbitals.iter().max_by(|a, b| a.energy_au.total_cmp(&b.energy_au));
-        shallowest.map_or(cfg.core_min_energy_au, |shell| {
-            df.core_orbitals
-                .iter()
-                .filter(|o| (o.n, o.l) == (shell.n, shell.l))
-                .map(|o| o.energy_au)
-                .fold(cfg.core_min_energy_au, f64::min)
-        })
-    });
+    let cutoff = core_cutoff(&df.core_orbitals, cfg.core_min_energy_au);
     let active_l = df
         .core_orbitals
         .iter()
@@ -287,7 +311,11 @@ struct Operators {
 impl Operators {
     fn new(df: &DiracFockAtom, cs: &CoulombSpace) -> Self {
         Self {
-            m1: reduced_magnetic_dipole_matrix(df, cs),
+            m1: if df.cfg.qed.any_enabled() {
+                reduced_magnetic_dipole_matrix_with_qed(df, cs)
+            } else {
+                reduced_magnetic_dipole_matrix(df, cs)
+            },
             e2: reduced_e2_matrix(df, cs),
             hfs_m1: reduced_m1_matrix(df, cs, UniformBall::from_nuclear_model(&df.cfg.nuclear)),
             hfs_e2: reduced_e2_hfs_matrix(
@@ -409,6 +437,12 @@ fn ea_properties(
 ) -> Result<()> {
     let base = EaHamiltonian::new(cs, cc, -1)?;
     let triples = cfg.include_triples.then(|| CoreTriples::new(base.hbar.clone())).transpose()?;
+    let scalar = (cfg.include_relaxed_moments || cfg.include_polarizability)
+        .then(|| EeSector::from_inner(Sector::build(base.hbar.clone(), 0, 0)));
+    let vertices = scalar.as_ref().map(|_| Rc::new(EaHRows::new(&base.hbar)));
+    let moment_sectors = cfg
+        .include_relaxed_moments
+        .then(|| [1, 2].map(|rank| Sector::build(base.hbar.clone(), rank, 0)));
     let mut roots = Vec::new();
     for kappa in EA_CHANNELS {
         let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
@@ -444,25 +478,39 @@ fn ea_properties(
             state.triples_shift_cm = Some(-sector.triples_with_core(&root, core)?.total * HA_TO_CM);
             state.field_methods.insert("triples_shift_cm", vec![Method::EaEomCcsdTriples]);
         }
-        let moment = |rank, matrix: &[f64]| -> Result<(f64, f64)> {
-            if !triangle(orb.j, orb.j, rank as f64) {
-                return Ok((0.0, 0.0));
-            }
-            if cfg.include_relaxed_moments {
-                let m = match rank {
-                    1 => sector.relaxed_m1(&root, matrix)?,
-                    _ => sector.relaxed_e2(&root, matrix)?,
-                };
-                Ok((m.fixed, m.relaxed))
-            } else {
-                let m =
-                    EaTensor::new(&sector, &sector, rank, matrix)?.moment(&root.left, &root.right);
-                Ok((m, m))
+        let response = |rank: usize| -> Result<_> {
+            match (&moment_sectors, &scalar, &vertices) {
+                (Some(sectors), Some(scalar), Some(vertices))
+                    if triangle(orb.j, orb.j, rank as f64) =>
+                {
+                    EaMomentResponse::new(
+                        &sector,
+                        &root,
+                        &sectors[rank - 1],
+                        &scalar.inner,
+                        vertices.clone(),
+                    )
+                    .map(Some)
+                }
+                _ => Ok(None),
             }
         };
-        let (g_fixed, g_relaxed) = moment(1, &ops.m1)?;
-        let (m1_fixed, m1) = moment(1, &ops.hfs_m1)?;
-        let (e2_fixed, e2) = moment(2, &ops.hfs_e2)?;
+        let rank_one = response(1)?;
+        let rank_two = response(2)?;
+        let moment = |rank, response: Option<&EaMomentResponse<'_, '_>>, matrix: &[f64]| {
+            if let Some(response) = response {
+                response.evaluate(matrix)
+            } else if triangle(orb.j, orb.j, rank as f64) {
+                let fixed =
+                    EaTensor::new(&sector, &sector, rank, matrix)?.moment(&root.left, &root.right);
+                Ok((fixed, fixed))
+            } else {
+                Ok((0.0, 0.0))
+            }
+        };
+        let (g_fixed, g_relaxed) = moment(1, rank_one.as_ref(), &ops.m1)?;
+        let (m1_fixed, m1) = moment(1, rank_one.as_ref(), &ops.hfs_m1)?;
+        let (e2_fixed, e2) = moment(2, rank_two.as_ref(), &ops.hfs_e2)?;
         state.g_j = Some(lande_g(orb.j, g_fixed));
         state.g_j_relaxed = cfg.include_relaxed_moments.then(|| lande_g(orb.j, g_relaxed));
         set_hyperfine(
@@ -488,7 +536,8 @@ fn ea_properties(
     roots.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
     if cfg.include_polarizability {
         if let Some((sector, root, state)) = roots.first_mut() {
-            let alpha = EaElectric::new(sector, root)?.polarizability(0.0)?;
+            let alpha =
+                EaElectric::with_scalar(sector, root, scalar, vertices)?.polarizability(0.0)?;
             state.alpha0_au = Some(alpha.total);
             if state.j < 1.0 {
                 state.alpha2_au = Some(0.0);
@@ -666,6 +715,27 @@ fn ee_properties(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn core_cutoff_keeps_deeper_spin_orbit_partners() {
+        let mut cfg = DcbConfig::coulomb_only(20, Some(43), 2);
+        cfg.n_spans = 22;
+        cfg.l_max = 1;
+        let df = DiracFockAtom::solve(cfg);
+        assert!(df.scf_converged);
+        let core_p =
+            |kappa| df.core_orbitals.iter().find(|o| o.n == 2 && o.kappa == kappa).unwrap();
+        let (p1, p3) = (core_p(1), core_p(-2));
+        let (deep, shallow) = (p1.energy_au.min(p3.energy_au), p1.energy_au.max(p3.energy_au));
+        let requested = (deep + shallow) / 2.0;
+        assert!(deep < requested && requested < shallow);
+        assert_eq!(core_cutoff(&df.core_orbitals, requested), Some(deep));
+        assert_eq!(core_cutoff(&df.core_orbitals, 0.0), None);
+
+        let overlapping = [(2, p3, -5.0), (2, p1, -6.0), (3, p3, -5.5), (3, p1, -6.5)]
+            .map(|(n, orbital, energy_au)| DiracSpinor { n, energy_au, ..orbital.clone() });
+        assert_eq!(core_cutoff(&overlapping, -5.2), Some(-6.5));
+    }
 
     fn assert_lines(report: &CcReport) {
         for multipole in ["E1", "E2", "M1"] {

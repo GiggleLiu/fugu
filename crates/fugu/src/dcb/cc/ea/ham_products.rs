@@ -19,7 +19,7 @@ use std::{collections::HashMap, rc::Rc};
 type Rows = [Vec<Row>; 2];
 
 /// The F and G rows are independent of attachment symmetry and frequency.
-pub(super) struct EaHRows {
+pub(in crate::dcb::cc) struct EaHRows {
     scalar: Rows,
     // vv-o and oo-v substitutions, respectively, with the incoming radial
     // orbital on the last axis of each vertex.
@@ -28,7 +28,7 @@ pub(super) struct EaHRows {
 }
 
 impl EaHRows {
-    pub(super) fn new(h: &RadialHBar<'_>) -> Self {
+    pub(in crate::dcb::cc) fn new(h: &RadialHBar<'_>) -> Self {
         let cs = h.cs;
         let capacity =
             |ids: &[usize]| ids.iter().map(|&p| (2. * cs.orbs[p].j + 1.) as usize).sum::<usize>();
@@ -147,6 +147,7 @@ pub(super) struct EaHProduct {
 }
 
 impl EaHProduct {
+    #[cfg(test)]
     pub(super) fn new(
         bra: &EaHamiltonian<'_>,
         core: &Sector<'_>,

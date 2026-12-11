@@ -7,10 +7,7 @@ mod radial;
 
 use angular::{Recoupler, Spin};
 use colmat::Mat;
-use std::{
-    collections::{BTreeMap, BTreeSet},
-    sync::Arc,
-};
+use std::{collections::BTreeMap, sync::Arc};
 
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Shape {
@@ -157,12 +154,66 @@ impl Tree {
 
 type Port = (usize, usize);
 type Shell = (i32, bool);
+
+// Orbital ids are shared across vertices. Keep only the occupied range of
+// words, so groups at high orbital ids cost the same as low-lying groups.
+#[derive(Clone, Default)]
+struct Domain {
+    first: usize,
+    words: Vec<u64>,
+}
+
+impl Domain {
+    fn insert(&mut self, id: usize) {
+        self.insert_word(id / 64, 1 << (id % 64));
+    }
+
+    fn insert_word(&mut self, index: usize, bits: u64) {
+        if self.words.is_empty() {
+            self.first = index;
+        } else if index < self.first {
+            let shift = self.first - index;
+            let old_len = self.words.len();
+            self.words.resize(old_len + shift, 0);
+            self.words.copy_within(..old_len, shift);
+            self.words[..shift].fill(0);
+            self.first = index;
+        }
+        let index = index - self.first;
+        if index >= self.words.len() {
+            self.words.resize(index + 1, 0);
+        }
+        self.words[index] |= bits;
+    }
+
+    fn intersection<'a>(&'a self, other: &'a Self) -> (usize, impl Iterator<Item = u64> + 'a) {
+        let first = self.first.max(other.first);
+        let a = self.words.get(first - self.first..).unwrap_or_default();
+        let b = other.words.get(first - other.first..).unwrap_or_default();
+        (first, a.iter().zip(b).map(|(a, b)| a & b))
+    }
+
+    fn intersects(&self, other: &Self) -> bool {
+        self.intersection(other).1.any(|word| word != 0)
+    }
+
+    fn union_with(&mut self, other: &Self) {
+        for (i, &word) in other.words.iter().enumerate() {
+            self.insert_word(other.first + i, word);
+        }
+    }
+
+    fn len(&self) -> usize {
+        self.words.iter().map(|word| word.count_ones() as usize).sum()
+    }
+}
+
 pub(super) struct Group<'a> {
     shape: &'a Shape,
     shells: Vec<Shell>,
     rows: Vec<&'a Row>,
     // The last slot of a substitution vertex is the incoming orbital.
-    domains: Vec<BTreeSet<usize>>,
+    domains: Vec<Domain>,
     twins: Vec<(usize, usize)>,
 }
 
@@ -178,7 +229,7 @@ pub(super) fn group(rows: &[Row]) -> Vec<Group<'_>> {
                 rows: vec![],
                 twins: Vec::new(),
                 domains: vec![
-                    BTreeSet::new();
+                    Domain::default();
                     row.ids.iter().take_while(|&&p| p != usize::MAX).count()
                 ],
             }
@@ -226,7 +277,7 @@ impl Side {
             // An incoming line and its replacement have the same j and
             // radial orbital. Domain intersection also tests parity.
             if links[start..].iter().all(|&((a, s), (b, t))| {
-                !groups[a][choices[a]].domains[s].is_disjoint(&groups[b][choices[b]].domains[t])
+                groups[a][choices[a]].domains[s].intersects(&groups[b][choices[b]].domains[t])
             }) {
                 let mut key: Vec<_> =
                     side.ports.iter().map(|&(f, s)| groups[f][choices[f]].shells[s]).collect();
@@ -266,23 +317,23 @@ impl Side {
 // joined to the same bra pair has only two distinct routings in total.
 struct IdenticalPairs {
     first: [usize; 8],
-    pairs: Vec<(usize, usize)>,
+    second: u16,
 }
 impl IdenticalPairs {
     fn new(ports: &[Port], blocks: &[&Group]) -> Self {
         let mut first = std::array::from_fn(|i| i);
-        let mut pairs = Vec::new();
+        let mut second = 0;
         for (i, &(f, s)) in ports.iter().enumerate() {
             for &(a, b) in &blocks[f].twins {
                 if a == s {
                     if let Some(j) = ports.iter().position(|&p| p == (f, b)) {
                         first[j] = i;
-                        pairs.push((i, j));
+                        second |= 1 << j;
                     }
                 }
             }
         }
-        Self { first, pairs }
+        Self { first, second }
     }
     fn multiplicity(&self, ket: &Self, map: &[usize]) -> usize {
         let mut seen = 0u16;
@@ -292,36 +343,35 @@ impl IdenticalPairs {
             }
             seen |= 1 << i;
         }
-        let mut powers = self.pairs.len();
-        for &(a, b) in &ket.pairs {
+        let mut powers = self.second.count_ones();
+        let mut second = ket.second;
+        while second != 0 {
+            let b = second.trailing_zeros() as usize;
+            let a = ket.first[b];
+            second &= second - 1;
             let (u, v) = (self.first[map[a]], self.first[map[b]]);
             if u > v {
                 return 0;
             }
-            powers += usize::from(u != v);
+            powers += u32::from(u != v);
         }
         1 << powers
     }
 }
 
-fn permutations(
-    allowed: &[u16],
-    used: u16,
-    order: &mut Vec<usize>,
-    visit: &mut impl FnMut(&[usize]),
-) {
-    if order.len() == allowed.len() {
+fn permutations(allowed: &[u16], used: u16, order: &mut [usize], visit: &mut impl FnMut(&[usize])) {
+    let depth = used.count_ones() as usize;
+    if depth == allowed.len() {
         visit(order);
         return;
     }
-    let mut candidates = allowed[order.len()] & !used;
+    let mut candidates = allowed[depth] & !used;
     while candidates != 0 {
         let i = candidates.trailing_zeros() as usize;
         let bit = 1 << i;
         candidates ^= bit;
-        order.push(i);
+        order[depth] = i;
         permutations(allowed, used | bit, order, visit);
-        order.pop();
     }
 }
 
@@ -342,10 +392,10 @@ fn evaluate(
     if groups.iter().any(|g| g.is_empty()) {
         return output.values;
     }
-    let mut shells = BTreeMap::<Shell, BTreeSet<usize>>::new();
+    let mut shells = BTreeMap::<Shell, Domain>::new();
     for g in groups.iter().flat_map(|g| g.iter()) {
         for (&s, ids) in g.shells.iter().zip(&g.domains) {
-            shells.entry(s).or_default().extend(ids);
+            shells.entry(s).or_default().union_with(ids);
         }
     }
     let capacity = shells
@@ -359,8 +409,9 @@ fn evaluate(
     debug_assert_eq!(n, right.ports.len());
     // Keep the same angular partition and summation order on every target.
     // Each worker owns its recoupling cache and output accumulator.
-    let mut batches: [Vec<_>; 4] = Default::default();
-    let mut cost = [0usize; 4];
+    const BATCHES: usize = 32;
+    let mut batches: [Vec<_>; BATCHES] = Default::default();
+    let mut cost = [0usize; BATCHES];
     for (signature, bra_choices) in &left.choices {
         let Some(ket_choices) = right.choices.get(signature) else {
             continue;
@@ -374,7 +425,7 @@ fn evaluate(
                 .product::<usize>()
         };
         for a in bra_choices {
-            let i = (0..4).min_by_key(|&i| cost[i]).unwrap();
+            let i = (0..BATCHES).min_by_key(|&i| cost[i]).unwrap();
             batches[i].push((a, ket_choices.as_slice()));
             cost[i] += ket_choices.len() * multiplicity;
         }
@@ -384,15 +435,20 @@ fn evaluate(
         .copied()
         .chain(routing.into_iter().flatten().zip(&right.ports).map(|(&i, &p)| (left.ports[i], p)))
         .collect();
+    let [rows, cols] = [output.values.nrows(), output.values.ncols()];
+    let (primary, secondary, offsets) = (output.primary, output.secondary, output.offsets);
     let accumulate = |batch: &Vec<(&Vec<usize>, &[Vec<usize>])>| {
-        let mut output = Output {
-            primary: output.primary,
-            secondary: output.secondary,
-            offsets: output.offsets,
-            values: Mat::zeros(output.values.nrows(), output.values.ncols()),
-        };
+        if batch.is_empty() {
+            return None;
+        }
+        let mut output = Output { primary, secondary, offsets, values: Mat::zeros(rows, cols) };
         let mut recoupler = Recoupler::worker();
+        let mut radial = radial::Workspace::default();
         let mut blocks = groups.iter().map(|g| &g[0]).collect::<Vec<_>>();
+        // At most five vertices with four ports each, paired by the edges.
+        let mut edges = [((0, 0), (0, 0)); 10];
+        edges[..internal.len()].copy_from_slice(&internal);
+        let edges = &mut edges[..internal.len() + n];
         for &(a, ket_choices) in batch {
             for (&f, &i) in left.factors.iter().zip(a) {
                 blocks[f] = &groups[f][i];
@@ -408,32 +464,30 @@ fn evaluate(
                 }
                 if let Some(map) = routing {
                     if fixed_edges[internal.len()..].iter().all(|&((a, s), (b, t))| {
-                        !blocks[a].domains[s].is_disjoint(&blocks[b].domains[t])
+                        blocks[a].domains[s].intersects(&blocks[b].domains[t])
                     }) {
                         let source = ket.spin(&mut recoupler, &blocks, &mut map.iter().copied());
                         let factor = recoupler.overlap(target, source);
                         if factor != 0. {
-                            radial::accumulate(&blocks, &fixed_edges, factor, &mut output);
+                            radial.accumulate(&blocks, &fixed_edges, factor, &mut output);
                         }
                     }
                     continue;
                 }
-                let allowed: Vec<u16> = right
-                    .ports
-                    .iter()
-                    .map(|&(k, t)| {
-                        left.ports.iter().enumerate().fold(0, |mask, (i, &(l, s))| {
-                            let valid = blocks[k].shells[t] == blocks[l].shells[s]
-                                && !blocks[k].domains[t].is_disjoint(&blocks[l].domains[s]);
-                            mask | (u16::from(valid) << i)
-                        })
-                    })
-                    .collect();
+                let mut allowed = [0u16; 8];
+                for (mask, &(k, t)) in allowed.iter_mut().zip(&right.ports) {
+                    for (i, &(l, s)) in left.ports.iter().enumerate() {
+                        let valid = blocks[k].shells[t] == blocks[l].shells[s]
+                            && blocks[k].domains[t].intersects(&blocks[l].domains[s]);
+                        *mask |= u16::from(valid) << i;
+                    }
+                }
+                let allowed = &allowed[..n];
                 if allowed.contains(&0) {
                     continue;
                 }
                 let ket_pairs = IdenticalPairs::new(&right.ports, &blocks);
-                permutations(&allowed, 0, &mut Vec::with_capacity(n), &mut |map| {
+                permutations(allowed, 0, &mut [0; 8][..n], &mut |map| {
                     let count = bra_pairs.multiplicity(&ket_pairs, map);
                     if count == 0 {
                         return;
@@ -443,22 +497,32 @@ fn evaluate(
                     if factor == 0. {
                         return;
                     }
-                    let mut edges = internal.clone();
-                    edges.extend(map.iter().zip(&right.ports).map(|(&i, &p)| (left.ports[i], p)));
-                    radial::accumulate(&blocks, &edges, factor, &mut output);
+                    for (edge, (&i, &p)) in
+                        edges[internal.len()..].iter_mut().zip(map.iter().zip(&right.ports))
+                    {
+                        *edge = (left.ports[i], p);
+                    }
+                    radial.accumulate(&blocks, edges, factor, &mut output);
                 });
             }
         }
-        output.values
+        Some(output.values)
     };
     #[cfg(not(target_arch = "wasm32"))]
-    let partials: Vec<_> = {
+    {
         use rayon::prelude::*;
-        batches.par_iter().map(accumulate).collect()
-    };
+        // Bound the live partial matrices without changing their summation order.
+        let bytes = rows.saturating_mul(cols).saturating_mul(size_of::<f64>());
+        let wave = ((128 << 20) / bytes.max(1)).clamp(1, BATCHES);
+        for batches in batches.chunks(wave) {
+            let partials: Vec<_> = batches.par_iter().map(accumulate).collect();
+            for part in partials.into_iter().flatten() {
+                output.values += part;
+            }
+        }
+    }
     #[cfg(target_arch = "wasm32")]
-    let partials: Vec<_> = batches.iter().map(accumulate).collect();
-    for part in partials {
+    for part in batches.iter().filter_map(accumulate) {
         output.values += part;
     }
     output.values

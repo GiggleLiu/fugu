@@ -8,7 +8,7 @@ use super::ham_products::{EaHProduct, EaHRows, LinearMap};
 use super::{EaHamiltonian, EaRankOne, EaRoot};
 use crate::constants::omega_au_to_wavelength_nm;
 use crate::dcb::bspline::l_from_kappa;
-use crate::dcb::cc::{curvature, dipole, solver, EeResponse};
+use crate::dcb::cc::{curvature, dipole, solver, EeResponse, EeSector};
 use anyhow::{bail, ensure, Result};
 use std::rc::Rc;
 
@@ -89,10 +89,19 @@ pub struct EaElectric<'s, 'a> {
 
 impl<'s, 'a> EaElectric<'s, 'a> {
     pub fn new(ground: &'s EaHamiltonian<'a>, root: &'s EaRoot) -> Result<Self> {
+        Self::with_scalar(ground, root, None, None)
+    }
+
+    pub(in crate::dcb::cc) fn with_scalar(
+        ground: &'s EaHamiltonian<'a>,
+        root: &'s EaRoot,
+        scalar: Option<EeSector<'a>>,
+        vertices: Option<Rc<EaHRows>>,
+    ) -> Result<Self> {
         ground.check_root(root)?;
         let h = &ground.hbar;
-        let core = timed!("EE response setup", EeResponse::from_hbar(h.clone())?);
-        let vertices = Rc::new(timed!("EaHRows", EaHRows::new(h)));
+        let core = timed!("EE response setup", EeResponse::from_hbar(h.clone(), scalar)?);
+        let vertices = vertices.unwrap_or_else(|| Rc::new(timed!("EaHRows", EaHRows::new(h))));
         let gradient = timed!(
             "scalar ham_products",
             EaHProduct::with_rows(ground, &core.even.inner, ground, &root.right, vertices.clone())

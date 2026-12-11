@@ -33,6 +33,9 @@ use super::{dipole, sector_2p2h::Sector, solver};
 use crate::angular::wigner3j;
 use crate::dcb::bspline::j_from_kappa;
 use anyhow::{ensure, Result};
+use std::rc::Rc;
+
+pub(super) use ham_products::EaHRows;
 
 // Coefficient for coupling the longitudinal component of a tensor to the
 // standard EA component. Arguments and output use doubled angular momenta.
@@ -72,13 +75,58 @@ fn adjoint(sector: &Sector<'_>, gradient: &[f64]) -> Result<Vec<f64>> {
     Ok(z)
 }
 
-impl EaHamiltonian<'_> {
-    fn energy_gradient(&self, root: &EaRoot, sector: &Sector<'_>) -> Vec<f64> {
+/// State-only response to a tensor symmetry, reusable for any field of that symmetry.
+pub(super) struct EaMomentResponse<'r, 'a> {
+    state: &'r EaHamiltonian<'a>,
+    root: &'r EaRoot,
+    sector: &'r Sector<'a>,
+    scalar: &'r Sector<'a>,
+    gradient: Vec<f64>,
+    z: Vec<f64>,
+}
+
+impl<'r, 'a> EaMomentResponse<'r, 'a> {
+    pub(super) fn new(
+        state: &'r EaHamiltonian<'a>,
+        root: &'r EaRoot,
+        sector: &'r Sector<'a>,
+        scalar: &'r Sector<'a>,
+        vertices: Rc<EaHRows>,
+    ) -> Result<Self> {
         // In an eigenstate the two projected terms of [Hbar, X] cancel.
         // The surviving bra lies in the 3p2h and 4p3h spaces.
-        ham_products::EaHProduct::new(self, sector, self, &root.right).gradient(&root.left)
+        let gradient = timed!(
+            format_args!("rank {} ham_products", sector.basis.k),
+            ham_products::EaHProduct::with_rows(state, sector, state, &root.right, vertices)
+                .gradient(&root.left)
+        );
+        let z = timed!("moment adjoint", adjoint(sector, &gradient)?);
+        Ok(Self { state, root, sector, scalar, gradient, z })
     }
 
+    pub(super) fn evaluate(&self, reduced: &[f64]) -> Result<(f64, f64)> {
+        let rank = self.sector.basis.k;
+        let fixed = timed!(
+            "moment fixed",
+            EaTensor::new(self.state, self.state, rank, reduced)?
+                .moment(&self.root.left, &self.root.right)
+        );
+        let dressed = dipole::dressed(self.state.hbar.cs, self.state.hbar.core, reduced);
+        let (col, _) = timed!(
+            "moment field drive",
+            dipole::vectors_with(
+                self.scalar,
+                self.sector,
+                &vec![0.; self.scalar.basis.diagonal.len()],
+                &dressed,
+            )
+        );
+        let factor = component(rank, self.state.kappa, self.state.kappa);
+        Ok((fixed, fixed + solver::dot(&self.z, &col) / factor))
+    }
+}
+
+impl EaHamiltonian<'_> {
     /// Relaxed Hellmann-Feynman moment for an even-parity rank-one field.
     pub fn relaxed_m1(&self, root: &EaRoot, reduced: &[f64]) -> Result<EaMoment> {
         self.relaxed_moment(root, 1, 0, reduced)
@@ -116,26 +164,11 @@ impl EaHamiltonian<'_> {
             return Ok(EaMoment { fixed: 0., relaxed: 0., gradient: zero.clone(), z: zero });
         }
         let sector = timed!("moment sector build", Sector::build(self.hbar.clone(), rank, parity));
-        let fixed = timed!(
-            "moment fixed",
-            EaTensor::new(self, self, rank, reduced)?.moment(&root.left, &root.right)
-        );
         let scalar = timed!("moment scalar sector build", sector.with_symmetry(0, 0)?);
-        let gradient =
-            timed!(format_args!("rank {rank} ham_products"), self.energy_gradient(root, &sector));
-        let z = timed!("moment adjoint", adjoint(&sector, &gradient)?);
-        let dressed = dipole::dressed(cs, self.hbar.core, reduced);
-        let (col, _) = timed!(
-            "moment field drive",
-            dipole::vectors_with(
-                &scalar,
-                &sector,
-                &vec![0.; scalar.basis.diagonal.len()],
-                &dressed,
-            )
-        );
-        let relaxed = fixed + solver::dot(&z, &col) / factor;
-        Ok(EaMoment { fixed, relaxed, gradient, z })
+        let vertices = Rc::new(EaHRows::new(&self.hbar));
+        let response = EaMomentResponse::new(self, root, &sector, &scalar, vertices)?;
+        let (fixed, relaxed) = response.evaluate(reduced)?;
+        Ok(EaMoment { fixed, relaxed, gradient: response.gradient, z: response.z })
     }
 }
 

@@ -69,6 +69,8 @@ pub(super) fn gradient(rows: [&[Row]; 4], bra: &Tree, ket: &Tree, len: usize) ->
             };
             order(rows[f], false, pair)
         });
+        let left = group(&particle_rows[LEFT]);
+        let right = group(&particle_rows[RIGHT]);
         for (holes, split_holes) in [([2, 6, 3], true), ([2, 3, 6], false)] {
             let hole_pair = if split_holes { Pair::Split } else { Pair::Intact };
             let interaction = order(&particle_rows[H], true, hole_pair);
@@ -80,14 +82,10 @@ pub(super) fn gradient(rows: [&[Row]; 4], bra: &Tree, ket: &Tree, len: usize) ->
             let [a, b, c, d] = particles;
             let [i, j, h] = holes;
             let routing = [a, b, i, j, c, d, h];
-            let groups = [
-                group(&particle_rows[LEFT]),
-                group(&field),
-                group(&particle_rows[RIGHT]),
-                group(&interaction),
-            ];
+            let field = group(&field);
+            let interaction = group(&interaction);
             let values = panels::vector(
-                &groups.each_ref().map(Vec::as_slice),
+                &[&left, &field, &right, &interaction],
                 bra,
                 ket,
                 Some(&routing),
