@@ -30,4 +30,4 @@ mod benchmarks;
 #[cfg(test)]
 mod oracle;
 
-pub use triples::EeTriples;
+pub use triples::{EaTriples, EeTriples};

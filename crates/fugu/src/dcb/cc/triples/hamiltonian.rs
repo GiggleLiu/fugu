@@ -19,6 +19,7 @@ pub(super) struct Hamiltonian<'a, 'b> {
     one: Vec<f64>,
     subtract: f64,
     rotations: HashMap<[i32; 6], f64>,
+    transpose: bool,
 }
 impl<'a, 'b> Hamiltonian<'a, 'b> {
     pub fn new(h: &'a RadialHBar<'b>) -> Self {
@@ -74,13 +75,27 @@ impl<'a, 'b> Hamiltonian<'a, 'b> {
                 }
             }
         }
-        Self { h, g: HashMap::new(), one, subtract, rotations: HashMap::new() }
+        Self { h, g: HashMap::new(), one, subtract, rotations: HashMap::new(), transpose: false }
+    }
+
+    pub fn project_transpose(
+        &mut self,
+        pr: &mut Products,
+        x: &Vector,
+        rows: &[Ket],
+        max_holes: usize,
+    ) -> Vector {
+        self.transpose = true;
+        let out = self.project(pr, x, rows, max_holes);
+        self.transpose = false;
+        out
     }
 
     fn pair(&mut self, ids: [usize; 4], j: i32) -> f64 {
         // The pair rows are ordered during the two-electron removal.
         // T₁ transforms the bra and ket with opposite signs, so their
         // order is retained in the Coulomb cache.
+        let ids = if self.transpose { [ids[2], ids[3], ids[0], ids[1]] } else { ids };
         *self.g.entry((ids, j)).or_insert_with(|| {
             let [p, q, r, s] = ids;
             self.h.ladders.g((j / 2) as usize, p, q, r, s)
@@ -217,6 +232,7 @@ impl<'a, 'b> Hamiltonian<'a, 'b> {
                 for (&ket, &v) in &group.ket {
                     let element = match (bra, ket) {
                         (Removed::One(p), Removed::One(q)) => {
+                            let (p, q) = if self.transpose { (q, p) } else { (p, q) };
                             self.one[p * self.h.cs.orbs.len() + q]
                         }
                         (Removed::Pair(p, q, j), Removed::Pair(r, s, _)) => {

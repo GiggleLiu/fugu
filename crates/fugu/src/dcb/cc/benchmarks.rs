@@ -826,6 +826,9 @@ fn radial_cc_convergence_point() -> Result<()> {
         Err(std::env::VarError::NotPresent) => -5.0,
         Err(error) => return Err(error.into()),
     };
+    let triples = setting("FUGU_CC_TRIPLES", 0)?;
+    let no_pol = setting("FUGU_CC_NO_POL", 0)?;
+    ensure!(triples <= 1 && no_pol <= 1, "expected 0 or 1 for triples and no-pol flags");
     let cfg = CcConfig {
         z,
         mass_number: Some(mass),
@@ -834,6 +837,8 @@ fn radial_cc_convergence_point() -> Result<()> {
         l_max: setting("FUGU_CC_L_MAX", 2)?,
         n_fno: setting("FUGU_CC_NV", 3)?,
         core_min_energy_au,
+        include_triples: triples == 1,
+        include_polarizability: no_pol == 0,
         ..Default::default()
     };
     eprintln!("CC_CONVERGENCE_START {species} {}", serde_json::to_string(&cfg)?);

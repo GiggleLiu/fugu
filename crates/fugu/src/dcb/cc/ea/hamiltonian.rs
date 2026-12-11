@@ -236,7 +236,7 @@ impl<'a> EaHamiltonian<'a> {
         y
     }
 
-    pub(super) fn check_root(&self, root: &EaRoot) -> Result<()> {
+    pub(in crate::dcb::cc) fn check_root(&self, root: &EaRoot) -> Result<()> {
         ensure!(
             root.basis_key == self.hbar.key
                 && root.kappa == self.kappa

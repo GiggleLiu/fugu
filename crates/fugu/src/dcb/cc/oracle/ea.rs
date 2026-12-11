@@ -43,7 +43,7 @@ use crate::dcb::hyperfine::{reduced_m1_matrix, NuclearMagnetizationModel};
 use crate::dcb::slater_oracle::act;
 
 /// Coefficients of [(a† b†)Jp ⊗ ĩ]J at M = 1/2 in sorted electron determinants.
-fn coupled_columns(o: &Oracle, dets: &[u32], s: &EaHamiltonian<'_>) -> Mat<f64> {
+pub(super) fn coupled_columns(o: &Oracle, dets: &[u32], s: &EaHamiltonian<'_>) -> Mat<f64> {
     coupled_columns_at(o, dets, s, 1)
 }
 

@@ -7,6 +7,7 @@ use serde::Serialize;
 
 use super::ea::{EaElectric, EaHamiltonian, EaTensor};
 use super::tensor::triangle;
+use super::triples::CoreTriples;
 use super::{EeElectric, EeResponse, EeSector, EeTensor};
 use crate::constants::{l_letter, HA_TO_CM};
 use crate::dcb::all_order::{
@@ -91,6 +92,7 @@ pub struct CcStateReport {
     /// Positive binding energy for a bound EA state, excitation energy for EE.
     pub energy_au: f64,
     pub energy_cm: f64,
+    /// Additive connected triples shift to `energy_cm`.
     pub triples_shift_cm: Option<f64>,
     pub g_j: Option<f64>,
     pub g_j_relaxed: Option<f64>,
@@ -148,7 +150,6 @@ pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
     let sector_kind = if ea { CcSectorKind::OneValenceEa } else { CcSectorKind::ClosedShellEe };
     let z_net = cfg.ion_charge + u32::from(ea);
     let occupied = validate_closed_core(cfg.z, z_net).map_err(anyhow::Error::msg)?;
-    ensure!(!ea || !cfg.include_triples, "perturbative triples require the closed-shell EE sector");
     ensure!(cfg.n_fno > 0, "FNO count must be positive");
     ensure!(cfg.n_spans >= 4, "at least four B-spline spans are required");
     ensure!(cfg.l_max >= 1, "l_max must be at least one");
@@ -393,6 +394,7 @@ fn ea_properties(
     report: &mut CcReport,
 ) -> Result<()> {
     let base = EaHamiltonian::new(cs, cc, -1)?;
+    let triples = cfg.include_triples.then(|| CoreTriples::new(base.hbar.clone())).transpose()?;
     let mut roots = Vec::new();
     for kappa in EA_CHANNELS {
         let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
@@ -423,6 +425,9 @@ fn ea_properties(
             energy_cm: binding * HA_TO_CM,
             ..Default::default()
         };
+        if let Some(core) = &triples {
+            state.triples_shift_cm = Some(-sector.triples_with_core(&root, core)?.total * HA_TO_CM);
+        }
         let moment = |rank, matrix: &[f64]| -> Result<(f64, f64)> {
             if !triangle(orb.j, orb.j, rank as f64) {
                 return Ok((0.0, 0.0));
@@ -500,6 +505,8 @@ fn ee_properties(
     report: &mut CcReport,
 ) -> Result<()> {
     let base = EeSector::new(cs, cc, 1, 1)?;
+    let triples =
+        cfg.include_triples.then(|| CoreTriples::new(base.inner.hbar.clone())).transpose()?;
     let mut ground = CcStateReport { label: "1S0".into(), g_j: Some(0.0), ..Default::default() };
     set_hyperfine(&mut ground, cfg.nuclear_moments.as_ref(), 0.0, 0.0, None);
     let response = EeResponse::from_dipole_sector(base.clone())?;
@@ -552,8 +559,9 @@ fn ee_properties(
                 g_j: Some(lande_g(j as f64, moment(&g)?)),
                 ..Default::default()
             };
-            if cfg.include_triples {
-                state.triples_shift_cm = Some(sector.triples(root)?.total * HA_TO_CM);
+            if let Some(core) = &triples {
+                state.triples_shift_cm =
+                    Some(sector.triples_with_core(root, core)?.total * HA_TO_CM);
             }
             set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), moment(&a)?, moment(&b)?, None);
             if cfg.include_polarizability {
@@ -666,11 +674,13 @@ mod tests {
                 mu_nm: 3.256427,
                 q_barn: Some(-0.04),
             }),
+            include_triples: true,
             ..Default::default()
         })?;
         eprintln!("Li CC {:.3} s", report.wall_time_s);
         assert_eq!(report.sector_kind, CcSectorKind::OneValenceEa);
         assert!(report.states.iter().all(|s| s.energy_au > 0.0));
+        assert!(report.states.iter().all(|s| s.triples_shift_cm.unwrap().abs() > 0.));
         let ground = &report.states[0];
         assert_eq!(ground.label, "2S1/2");
         assert!((ground.g_j.unwrap() - 2.0).abs() < 0.01);
@@ -691,6 +701,7 @@ mod tests {
             n_fno: 2,
             n_spans: 20,
             r_max: Some(20.0),
+            include_triples: true,
             ..Default::default()
         })?;
         eprintln!("Be CC {:.3} s", report.wall_time_s);
@@ -700,6 +711,7 @@ mod tests {
         assert!(report.ground_alpha0_eom_au.unwrap() > 0.0);
         assert!(report.ground_alpha0_ccsd_au.unwrap() > 0.0);
         for state in &report.states[1..] {
+            assert!(state.triples_shift_cm.unwrap().is_finite());
             assert!(state.energy_au > 0.0);
             assert!(state.alpha0_au.unwrap().is_finite());
             assert!(state.alpha2_au.unwrap().is_finite());

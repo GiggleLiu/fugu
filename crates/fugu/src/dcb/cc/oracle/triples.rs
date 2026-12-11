@@ -198,15 +198,13 @@ impl Ground {
         mul_vec(&self.even.h, &doubles)
     }
 
-    fn ground_triples(&self) -> GroundResponse {
+    fn ground_amplitudes(&self) -> (Vec<f64>, Vec<f64>) {
         let vt2 = self.ground_numerator();
         let t3: Vec<_> = self
             .sdt
             .iter()
             .map(|&i| if self.even.rank[i] == 3 { -vt2[i] / self.even.gap[i] } else { 0. })
             .collect();
-        let commutator = |h: &Mat<f64>, t: &Mat<f64>| matmul(h, t) - matmul(t, h);
-        let direct = commutator(&self.odd_hbar, &self.odd.cluster(&t3));
         let sd: Vec<_> =
             (0..self.sdt.len()).filter(|&k| self.even.rank[self.sdt[k]] <= 2).collect();
         let source = commutator(&self.even_hbar, &self.even.cluster(&t3));
@@ -216,13 +214,15 @@ impl Ground {
         for (&i, &x) in sd.iter().zip(relax.iter()) {
             delta_t[i] = x;
         }
-        let relax_odd = commutator(&self.odd_hbar, &self.odd.cluster(&delta_t));
+        (t3, delta_t)
+    }
+
+    fn ground_triples(&self) -> GroundResponse {
+        let (t3, delta_t) = self.ground_amplitudes();
+        let direct = commutator(&self.odd_hbar, &self.odd.cluster(&t3));
+        let relax = commutator(&self.odd_hbar, &self.odd.cluster(&delta_t));
         let relax_even = commutator(&self.even_hbar, &self.even.cluster(&delta_t));
-        GroundResponse {
-            direct,
-            relax: relax_odd,
-            energy_change: relax_even[(self.ref_row, self.ref_row)],
-        }
+        GroundResponse { direct, relax, energy_change: relax_even[(self.ref_row, self.ref_row)] }
     }
 
     fn term_a(&self, l: &[f64], r: &[f64], omega: f64) -> f64 {
@@ -235,9 +235,22 @@ impl Ground {
     }
 }
 
-/// Resolve J in the full SDT excitation space by diagonalizing the literal J₋J₊ at M=0.
-fn angular_sdt(cs: &CoulombSpace, o: &Oracle, block: &DeterminantBlock, j: usize) -> Mat<f64> {
-    let sdt: Vec<_> = (0..block.dets.len()).filter(|&i| block.rank[i] <= 3).collect();
+fn commutator(h: &Mat<f64>, t: &Mat<f64>) -> Mat<f64> {
+    matmul(h, t) - matmul(t, h)
+}
+
+/// Resolve J in the full SDT excitation space by diagonalizing the literal J₋J₊.
+fn angular_sdt(
+    cs: &CoulombSpace,
+    o: &Oracle,
+    block: &DeterminantBlock,
+    j: f64,
+    parity: u8,
+) -> Mat<f64> {
+    let electrons = block.dets[0].count_ones();
+    let attachment = electrons - o.reference.count_ones();
+    let max_holes = 3 - attachment;
+    let sdt: Vec<_> = (0..block.dets.len()).filter(|&i| block.rank[i] <= max_holes).collect();
     let dets: Vec<_> = sdt.iter().map(|&i| block.dets[i]).collect();
     let up: Vec<_> = o
         .orbitals
@@ -252,11 +265,13 @@ fn angular_sdt(cs: &CoulombSpace, o: &Oracle, block: &DeterminantBlock, j: usize
             Some((Term::One(q, p), ((from.j - m) * (from.j + m + 1.)).sqrt()))
         })
         .collect();
-    let raised = determinants(cs, o, 2, 1, 3);
+    let raised =
+        electron_determinants(cs, o, electrons, 2 + attachment as i32, Some(parity), max_holes);
     let ladder = bare_matrix(&raised, &dets, &up, 0.);
     let (jj, vectors) = symmetric_eigen(&matmul_tr_a(&ladder, &ladder));
-    let cols: Vec<_> =
-        (0..jj.len()).filter(|&i| (jj[i] - (j * (j + 1)) as f64).abs() < 1e-8).collect();
+    let m = 0.5 * attachment as f64;
+    let target = j * (j + 1.) - m * (m + 1.);
+    let cols: Vec<_> = (0..jj.len()).filter(|&i| (jj[i] - target).abs() < 1e-8).collect();
     let mut u = Mat::zeros(block.dets.len(), cols.len());
     for (row, &i) in sdt.iter().enumerate() {
         for (col, &k) in cols.iter().enumerate() {
@@ -419,7 +434,7 @@ fn compare_atom(
         let sector = base.with_symmetry(j, 1).unwrap();
         let roots = sector.solve(sector.dimension(), 1e-12).unwrap();
         assert!(!roots.is_empty(), "expected odd roots for Z={z} J={j}");
-        let u = angular_sdt(&cs, &o, &ground.odd, j);
+        let u = angular_sdt(&cs, &o, &ground.odd, j as f64, 1);
         let sdt = iterative_roots(&sdt_hbar, energy, &u);
         let rows = compare_sector(&ground, &o, &sector, &roots, &response, &sdt);
         for row in &rows {
@@ -691,4 +706,73 @@ fn magnesium_star_matches_rank_five_determinant_exponential() {
         (radial - star).abs()
     );
     close(radial, star, 1e-12, "rank-five Mg star");
+}
+
+fn compare_attachment_triples(z: u32, mass: u32, active_electrons: u32) {
+    use crate::dcb::all_order::solve_ccsd_valence;
+    use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
+    use crate::dcb::cc::ea::EaHamiltonian;
+    use crate::dcb::cc::triples::CoreTriples;
+
+    let (_, cs, cc, cfg) = super::ea::fixture(z, mass);
+    let o = Oracle::new(&cs, &cc);
+    assert_eq!(o.reference.count_ones(), active_electrons);
+    let ground = Ground::new(&cs, &o);
+    let ops: Vec<_> =
+        ground.sdt.iter().map(|&i| StringOp::new(o.reference, ground.even.dets[i])).collect();
+    let (t3, dt) = ground.ground_amplitudes();
+    let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let core = CoreTriples::new(base.hbar.clone()).unwrap();
+    for kappa in [-1, 1, -2] {
+        let sector = base.with_symmetry(kappa).unwrap();
+        let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(kappa).unwrap(), &cfg);
+        let root = sector.root(&val).unwrap();
+        let parity = (l_from_kappa(kappa) % 2) as u8;
+        let dets = electron_determinants(&cs, &o, active_electrons + 1, 1, Some(parity), u32::MAX);
+        let block = DeterminantBlock::new(&cs, &o, dets, &ops);
+        let h = block.similarity(&ground.ccsd);
+        let u = super::ea::coupled_columns(&o, &block.dets, &sector);
+        let l = mul_vec(&u, &root.left);
+        let r = mul_vec(&u, &root.right);
+        let hl = mul_vec(&h.transpose().to_owned(), &l);
+        let hr = mul_vec(&h, &r);
+        let star: f64 = (0..r.len())
+            .filter(|&i| block.rank[i] == 2)
+            .map(|i| hl[i] * hr[i] / (root.energy - block.gap[i]))
+            .sum();
+        let direct = inner(&l, &mul_vec(&commutator(&h, &block.cluster(&t3)), &r));
+        let relax = inner(&l, &mul_vec(&commutator(&h, &block.cluster(&dt)), &r));
+        let radial = sector.triples_with_core(&root, &core).unwrap();
+        let actual = [radial.star, radial.ground_direct, radial.ground_relax, radial.total];
+        let expected = [star, direct, relax, star + direct + relax];
+        let errors = std::array::from_fn::<_, 4, _>(|i| (actual[i] - expected[i]).abs());
+        eprintln!("EA TRIPLES Z={z} kappa={kappa} shifts={actual:?} residuals={errors:?}");
+        assert!(errors.iter().all(|&e| e < 1e-14), "{errors:?}");
+        assert!(star.abs() > 1e-12);
+        if active_electrons == 2 {
+            assert_eq!([direct, relax, radial.ground_direct, radial.ground_relax], [0.; 4]);
+            let u = angular_sdt(&cs, &o, &block, j_from_kappa(kappa), parity);
+            let sdt = iterative_roots(&h, ground.even_hbar[(ground.ref_row, ground.ref_row)], &u);
+            let exact = sdt
+                .iter()
+                .max_by(|a, b| inner(&a.vector, &r).abs().total_cmp(&inner(&b.vector, &r).abs()))
+                .unwrap();
+            assert!(inner(&exact.vector, &r).abs() / inner(&r, &r).sqrt() > 0.99);
+            let ccsd_error = (root.energy - exact.omega).abs();
+            let corrected_error = (root.energy + radial.total - exact.omega).abs();
+            eprintln!("EA CCSDT Z={z} kappa={kappa} CCSD={:.14e} CCSD+(T)={:.14e} CCSDT={:.14e} errors={ccsd_error:.6e}/{corrected_error:.6e}", root.energy, root.energy + radial.total, exact.omega);
+        } else {
+            assert!(direct.abs() > 1e-12 && relax.abs() > 1e-12);
+        }
+    }
+}
+
+#[test]
+fn li7_attachment_triples_match_literal_determinants() {
+    compare_attachment_triples(3, 7, 2);
+}
+
+#[test]
+fn na23_attachment_triples_match_literal_determinants() {
+    compare_attachment_triples(11, 23, 4);
 }

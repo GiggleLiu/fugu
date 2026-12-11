@@ -422,7 +422,7 @@ pub(crate) enum Commands {
         /// Electric quadrupole moment in barns
         #[arg(long, requires = "cc", allow_negative_numbers = true)]
         nuclear_q: Option<f64>,
-        /// Include perturbative triples shifts in closed-shell EE
+        /// Include perturbative connected triples shifts in CC mode (EA and EE)
         #[arg(long, requires = "cc")]
         triples: bool,
         /// Skip static polarizability calculations in CC mode

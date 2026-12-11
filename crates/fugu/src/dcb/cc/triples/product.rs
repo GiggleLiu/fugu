@@ -40,10 +40,10 @@ impl Products {
     pub fn new(side: Side) -> Self {
         Self { side, fusion: HashMap::new(), nine: HashMap::new() }
     }
-    fn orbital(&mut self, p: usize) -> usize {
+    pub fn orbital(&mut self, p: usize) -> usize {
         self.side.add(0, p)[0].0
     }
-    fn pair(&mut self, p: usize, q: usize, j: usize) -> usize {
+    pub fn pair(&mut self, p: usize, q: usize, j: usize) -> usize {
         let one = self.orbital(p);
         self.side
             .add(one, q)
@@ -103,7 +103,11 @@ impl Products {
         self.fusion.insert((a, b), result.clone());
         result
     }
-    /// One factor must be a scalar. Both hole tensors are time-reversed.
+    /// The right factor is a scalar core excitation or its deexcitation adjoint.
+    /// The hole tensor is an adjoint, so its annihilators appear in reverse
+    /// order. Crossing the right particles over the left holes contributes
+    /// (-1)^(h_left * p_right). Reversing the hole blocks contributes
+    /// (-1)^(h_left * h_right), which cancels it since p_right = h_right.
     pub fn multiply(&mut self, x: &Vector, y: &Vector, limit: usize) -> Vector {
         let mut out = Vector::new();
         for (&a, &u) in x {

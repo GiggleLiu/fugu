@@ -18,6 +18,7 @@ macro_rules! timed {
 }
 pub(super) mod hamiltonian;
 mod operator;
+pub use super::triples::EaTriples;
 pub use hamiltonian::{EaHamiltonian, EaRoot};
 pub use operator::{EaRankOne, EaTensor};
 #[cfg(test)]
