@@ -1,7 +1,7 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
         manual tutorial note docs pages wasm catalog clean compare-baselines pages-test \
-        ground-truth ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
+        validate ground-truth ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
         ground-truth-consistency check-ground-truth-consistency check-ground-truth-summary isotope-shifts
 
 DOCS_OUT := docs/build
@@ -31,10 +31,14 @@ fmt-check:
 clippy:
 	cargo clippy --workspace --all-targets -- -D warnings
 
-check: fmt-check clippy test pages-test validate-ground-truth check-ground-truth-consistency check-ground-truth-summary  ## fmt, clippy, tests, and ground-truth checks
+check: fmt-check clippy test pages-test check-ground-truth-consistency check-ground-truth-summary  ## Run correctness tests and check generated files
 	$(PYTHON) tools/build_isotope_shifts.py --check
 	$(PYTHON) tools/build_catalog_energies.py --check
 	$(PYTHON) tools/build_atoms_db.py --check
+
+validate: validate-ground-truth  ## Compare computed results with experimental and literature references
+	cargo test --release -p fugu-cli --test ground_truth
+	cargo test --release --test validation
 
 validate-ground-truth:
 	$(PYTHON) benchmarks/ground_truth/validate.py

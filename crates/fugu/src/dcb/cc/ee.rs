@@ -212,7 +212,8 @@ impl<'a> EeResponse<'a> {
         Self::from_dipole_and_scalar(odd, scalar)
     }
 
-    pub(super) fn from_dipole_sector(odd: EeSector<'a>) -> Result<Self> {
+    #[doc(hidden)]
+    pub fn from_dipole_sector(odd: EeSector<'a>) -> Result<Self> {
         Self::from_dipole_and_scalar(odd, None)
     }
 

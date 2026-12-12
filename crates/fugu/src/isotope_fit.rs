@@ -610,4 +610,5 @@ impl Problem {
 }
 
 #[cfg(test)]
+#[path = "unit_tests/isotope_fit.rs"]
 mod tests;

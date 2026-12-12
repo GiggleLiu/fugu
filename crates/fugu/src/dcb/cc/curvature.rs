@@ -8,6 +8,7 @@ mod mixed;
 mod panels;
 mod quadruples;
 #[cfg(test)]
+#[path = "../../unit_tests/dcb/cc/curvature/reference.rs"]
 mod reference;
 mod scalar;
 #[cfg(test)]

@@ -2738,17 +2738,3 @@ pub fn solve_divalent_ci_rpa_ablation(
         delta_alpha_vc_3p0_0: dvc_3p0_0,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn ci_rpa_exact_helium_ground_energy_and_polarizability() {
-        let he = solve_divalent_ci_rpa(2.0, false, None);
-        let e_err = (he.ground_energy_ha - (-2.903724377)).abs() / 2.903724377;
-        let a_err = (he.alpha0_1s0_au - 1.383192).abs() / 1.383192;
-        assert!(e_err < 1.5e-4, "He E_1S0={:.6} Ha (rel err {:.2e})", he.ground_energy_ha, e_err);
-        assert!(a_err < 1.0e-3, "He alpha0={:.6} a0^3 (rel err {:.2e})", he.alpha0_1s0_au, a_err);
-    }
-}

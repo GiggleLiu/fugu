@@ -19,6 +19,10 @@ rayon = "1"
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 
+[workspace.lints.clippy]
+# Index loops over several arrays are clearer in numerical kernels.
+needless_range_loop = "allow"
+
 [profile.release]
 lto = true
 codegen-units = 1

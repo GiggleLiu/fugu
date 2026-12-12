@@ -1,0 +1,26 @@
+{
+  "1H": {
+    "transitions.1S1/2-2P3/2.reduced_e1_ea0": {
+      "value": 4.0,
+      "unc": null,
+      "citation": "Synthetic dipole reference"
+    }
+  },
+  "fixture-He+": {
+    "pol.1S1/2.alpha_scalar_au@static": {
+      "value": 0.25,
+      "unc": 0.01,
+      "citation": "Synthetic static polarizability reference"
+    },
+    "tuneout.1S1/2_F0.wavelength_nm": {
+      "value": 31.0,
+      "unc": 0.01,
+      "citation": "Synthetic F0 tune-out reference"
+    },
+    "tuneout.1S1/2_F1.wavelength_nm": {
+      "value": 32.0,
+      "unc": 0.01,
+      "citation": "Synthetic F1 tune-out reference"
+    }
+  }
+}

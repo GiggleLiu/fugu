@@ -20,5 +20,6 @@ pub mod ritz_qdt;
 pub mod rpa4c;
 pub mod sigma_inf;
 #[cfg(test)]
+#[path = "../unit_tests/dcb/slater_oracle.rs"]
 mod slater_oracle;
 pub mod tuneout_budget;

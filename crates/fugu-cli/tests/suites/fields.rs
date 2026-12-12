@@ -1,0 +1,50 @@
+use crate::command::run_json;
+
+#[test]
+fn test_cooling_transition_rows() {
+    let output = run_json(&["cooling", "7Li"]);
+    let rows = output["transitions"].as_array().unwrap();
+    assert!(!rows.is_empty());
+    assert!(rows[0]["gamma_mhz"].is_number());
+}
+
+#[test]
+fn test_breit_rabi_scan_points() {
+    let output = run_json(&["breit-rabi", "7Li", "--b-min", "0", "--b-max", "10", "--steps", "3"]);
+    let points = output["points"].as_array().unwrap();
+    assert_eq!(points.len(), 3);
+    assert_eq!(points[0]["clock_shift_khz"], 0.0);
+    assert!(points[2]["clock_shift_khz"].is_number());
+}
+
+#[test]
+fn test_polarizability_hydrogen_static_limit() {
+    let output = run_json(&["pol", "1H", "1S1/2", "--wavelength", "0"]);
+    assert!((output["alpha_scalar_au"].as_f64().unwrap() - 4.5).abs() < 1e-8);
+    assert!(output["uncertainty"]["rel_unc"].as_f64().unwrap() <= 1.0e-8);
+    assert_eq!(output["uncertainty"]["alpha_core_au_unc"], 0.0);
+}
+
+#[test]
+fn test_tuneout_reference_provenance() {
+    let output = run_json(&["tuneout", "88Sr"]);
+    assert!(output["magic_wavelength_nm"].is_number());
+    assert_eq!(output["provenance"]["input_mode"], "published_reference");
+    assert_eq!(output["provenance"]["uses_empirical_amplitudes"], true);
+}
+
+#[test]
+fn test_stark_scan_points() {
+    let output =
+        run_json(&["stark", "7Li", "15S1/2", "--e-min", "0", "--e-max", "0.3", "--steps", "3"]);
+    assert_eq!(output["points"].as_array().unwrap().len(), 3);
+    assert!(output["uncertainty"]["max_point_shift_mhz_unc"].as_f64().unwrap() > 0.0);
+}
+
+#[test]
+fn test_zeeman_scan_points() {
+    let output =
+        run_json(&["zeeman", "7Li", "15S1/2", "--b-min", "0", "--b-max", "50", "--steps", "3"]);
+    assert_eq!(output["points"].as_array().unwrap().len(), 3);
+    assert!(output["uncertainty"]["max_linear_mhz_unc"].as_f64().unwrap() > 0.0);
+}
