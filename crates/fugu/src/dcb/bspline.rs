@@ -465,6 +465,37 @@ pub struct SemiSepKernel {
     diag: Vec<Vec<f64>>,
 }
 
+/// Scratch shared by all orbital and multipole contractions for one exchange matrix.
+pub(super) struct ExchangeWorkspace<'a> {
+    n: usize,
+    active: &'a [Vec<usize>],
+    out: &'a mut [f64],
+    moments: Vec<Vec<[f64; 4]>>,
+    forward: Vec<f64>,
+    backward: Vec<f64>,
+    local: Vec<f64>,
+}
+
+impl<'a> ExchangeWorkspace<'a> {
+    pub(super) fn new(n: usize, active: &'a [Vec<usize>], out: &'a mut [f64]) -> Self {
+        Self {
+            n,
+            active,
+            out,
+            moments: active.iter().map(|a| vec![[0.0; 4]; a.len()]).collect(),
+            forward: vec![0.0; n * active.len()],
+            backward: vec![0.0; n * active.len()],
+            local: Vec::new(),
+        }
+    }
+}
+
+fn add_scaled(dst: &mut [f64], scale: f64, src: &[f64]) {
+    for (v, &x) in dst.iter_mut().zip(src) {
+        *v += scale * x;
+    }
+}
+
 impl SemiSepKernel {
     /// Build the exact semi-separable operator for exponents `(alpha, beta)`.
     pub fn from_alpha_beta(grid: &BSplineGrid, alpha: i32, beta: i32) -> Self {
@@ -555,17 +586,28 @@ impl SemiSepKernel {
         scale: f64,
         out_rm: &mut [f64],
     ) {
-        if scale == 0.0 || n == 0 {
-            return;
+        if scale != 0.0 && n != 0 {
+            self.add(
+                &mut ExchangeWorkspace::new(n, span_active_cols, out_rm),
+                f_blocks,
+                g_blocks,
+                scale,
+            );
         }
+    }
+
+    pub(super) fn add(
+        &self,
+        work: &mut ExchangeWorkspace<'_>,
+        f_blocks: &[Vec<f64>],
+        g_blocks: &[Vec<f64>],
+        scale: f64,
+    ) {
+        let n = work.n;
+        let span_active_cols = work.active;
+        let out_rm = &mut *work.out;
         let n_spans = self.n_spans;
         let ng = self.ng;
-        let mut a_in: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
-        let mut b_out: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
-        let mut m_in: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
-        let mut m_out: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
-        let mut tmp = vec![0.0; ng];
-
         for e in 0..n_spans {
             let act = &span_active_cols[e];
             let n_act = act.len();
@@ -577,11 +619,7 @@ impl SemiSepKernel {
             let vout = &self.v_out[e];
             let dmat = &self.diag[e];
 
-            let mut ai = vec![0.0; n_act];
-            let mut bo = vec![0.0; n_act];
-            let mut mi = vec![0.0; n_act];
-            let mut mo = vec![0.0; n_act];
-
+            let moments = &mut work.moments[e];
             for loc in 0..n_act {
                 let f_sl = &fb[loc * ng..(loc + 1) * ng];
                 let g_sl = &gb[loc * ng..(loc + 1) * ng];
@@ -597,41 +635,43 @@ impl SemiSepKernel {
                     smi += gv * vin[q];
                     smo += gv * vout[q];
                 }
-                ai[loc] = sai;
-                bo[loc] = sbo;
-                mi[loc] = smi;
-                mo[loc] = smo;
+                moments[loc] = [sai, sbo, smi, smo];
             }
 
-            // Local diagonal-span contraction `out[col_f, col_g] += scale * f_loc^T * diag[e] * g_loc`
-            for (loc_g, &col_g) in act.iter().enumerate() {
-                let g_sl = &gb[loc_g * ng..(loc_g + 1) * ng];
-                for (q, dst) in tmp.iter_mut().enumerate() {
-                    let drow = &dmat[q * ng..(q + 1) * ng];
-                    let mut acc = 0.0;
-                    for (&d, &g) in drow.iter().zip(g_sl.iter()) {
-                        acc += d * g;
-                    }
-                    *dst = acc;
-                }
-                for (loc_f, &col_f) in act.iter().enumerate() {
-                    let f_sl = &fb[loc_f * ng..(loc_f + 1) * ng];
-                    let mut dot = 0.0;
-                    for (&f, &t) in f_sl.iter().zip(tmp.iter()) {
-                        dot += f * t;
-                    }
-                    out_rm[col_f * n + col_g] += scale * dot;
+            // Multiply the entire active block D G, then F^T (D G). Keep
+            // the right-hand sides contiguous for vectorized row updates.
+            if n_act == 0 {
+                continue;
+            }
+            let size = ng * n_act;
+            work.local.resize(2 * size + n_act, 0.0);
+            let (g, rest) = work.local.split_at_mut(size);
+            let (dg, row) = rest.split_at_mut(size);
+            for (j, col) in gb.chunks_exact(ng).enumerate() {
+                for (q, &x) in col.iter().enumerate() {
+                    g[q * n_act + j] = x;
                 }
             }
-
-            a_in.push(ai);
-            b_out.push(bo);
-            m_in.push(mi);
-            m_out.push(mo);
+            for (d, result) in dmat.chunks_exact(ng).zip(dg.chunks_exact_mut(n_act)) {
+                result.fill(0.0);
+                for (&coeff, values) in d.iter().zip(g.chunks_exact(n_act)) {
+                    add_scaled(result, coeff, values);
+                }
+            }
+            for (&col_f, f) in act.iter().zip(fb.chunks_exact(ng)) {
+                row.fill(0.0);
+                for (&coeff, values) in f.iter().zip(dg.chunks_exact(n_act)) {
+                    add_scaled(row, coeff, values);
+                }
+                let dst = &mut out_rm[col_f * n..(col_f + 1) * n];
+                for (&col_g, &dot) in act.iter().zip(row.iter()) {
+                    dst[col_g] += scale * dot;
+                }
+            }
         }
 
         // Exact overflow-free forward & backward span sweeps (`n_spans x n` row-major)
-        let mut s_at = vec![0.0; n_spans * n];
+        let s_at = &mut work.forward;
         for e in 0..n_spans.saturating_sub(1) {
             let step = self.step_in[e];
             let (prev_all, next_all) = s_at.split_at_mut((e + 1) * n);
@@ -641,13 +681,15 @@ impl SemiSepKernel {
                 for (dst, &src) in next_row.iter_mut().zip(prev_row.iter()) {
                     *dst = step * src;
                 }
+            } else {
+                next_row.fill(0.0);
             }
-            for (&col, &mv) in span_active_cols[e].iter().zip(m_in[e].iter()) {
-                next_row[col] += mv;
+            for (&col, m) in span_active_cols[e].iter().zip(&work.moments[e]) {
+                next_row[col] += m[2];
             }
         }
 
-        let mut t_at = vec![0.0; n_spans * n];
+        let t_at = &mut work.backward;
         for e in (1..n_spans).rev() {
             let step = self.step_out[e];
             let (prev_all, cur_all) = t_at.split_at_mut(e * n);
@@ -657,9 +699,11 @@ impl SemiSepKernel {
                 for (dst, &src) in prev_row.iter_mut().zip(cur_row.iter()) {
                     *dst = step * src;
                 }
+            } else {
+                prev_row.fill(0.0);
             }
-            for (&col, &mv) in span_active_cols[e].iter().zip(m_out[e].iter()) {
-                prev_row[col] += mv;
+            for (&col, m) in span_active_cols[e].iter().zip(&work.moments[e]) {
+                prev_row[col] += m[3];
             }
         }
 
@@ -667,11 +711,9 @@ impl SemiSepKernel {
         for e in 0..n_spans {
             let s_row = &s_at[e * n..(e + 1) * n];
             let t_row = &t_at[e * n..(e + 1) * n];
-            let ai = &a_in[e];
-            let bo = &b_out[e];
-            for (loc, &col_f) in span_active_cols[e].iter().enumerate() {
-                let sc_in = scale * ai[loc];
-                let sc_out = scale * bo[loc];
+            for (&col_f, m) in span_active_cols[e].iter().zip(&work.moments[e]) {
+                let sc_in = scale * m[0];
+                let sc_out = scale * m[1];
                 let out_row = &mut out_rm[col_f * n..(col_f + 1) * n];
                 for ((dst, &sv), &tv) in out_row.iter_mut().zip(s_row.iter()).zip(t_row.iter()) {
                     *dst += sc_in * sv + sc_out * tv;
@@ -711,25 +753,25 @@ impl BreitRetardationKernel {
         scale: f64,
         out_rm: &mut [f64],
     ) {
-        if scale == 0.0 || n == 0 {
-            return;
+        if scale != 0.0 && n != 0 {
+            self.add(
+                &mut ExchangeWorkspace::new(n, span_active_cols, out_rm),
+                f_blocks,
+                g_blocks,
+                scale,
+            );
         }
-        self.k1.contract_blocks_add(
-            n,
-            span_active_cols,
-            f_blocks,
-            g_blocks,
-            scale * self.c1,
-            out_rm,
-        );
-        self.k2.contract_blocks_add(
-            n,
-            span_active_cols,
-            f_blocks,
-            g_blocks,
-            -scale * self.c2,
-            out_rm,
-        );
+    }
+
+    pub(super) fn add(
+        &self,
+        work: &mut ExchangeWorkspace<'_>,
+        f_blocks: &[Vec<f64>],
+        g_blocks: &[Vec<f64>],
+        scale: f64,
+    ) {
+        self.k1.add(work, f_blocks, g_blocks, scale * self.c1);
+        self.k2.add(work, f_blocks, g_blocks, -scale * self.c2);
     }
 }
 

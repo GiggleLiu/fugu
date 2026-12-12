@@ -450,3 +450,16 @@ fn test_shabaev_sms_operator_oracles() {
         "7Li 2p1/2 K_SMS out of expected range: {k_sms_2p:+.5}"
     );
 }
+
+#[test]
+fn test_retardation_angular_weights_are_invariant_under_kappa_reversal() {
+    for v in [-5, -3, -2, -1, 1, 2, 3, 4] {
+        for c in [-4, -2, -1, 1, 2, 3] {
+            for ang in closed_shell_breit_angular(v, c) {
+                for t in ang.t {
+                    assert!((t - ang.t[0]).abs() < 1e-13, "v={v} c={c} {ang:?}");
+                }
+            }
+        }
+    }
+}

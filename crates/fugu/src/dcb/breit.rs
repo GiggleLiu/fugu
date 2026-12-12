@@ -14,7 +14,7 @@ use crate::angular::{ck_j, clebsch_gordan, wigner3j, wigner6j};
 use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::bspline::{
     j_from_kappa, l_bar_from_kappa, l_from_kappa, BSplineGrid, BreitRetardationKernel, DiracSpinor,
-    DkbChannelBasis, SemiSepKernel,
+    DkbChannelBasis, ExchangeWorkspace, SemiSepKernel,
 };
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::par::*;
@@ -450,7 +450,6 @@ pub fn build_closed_shell_breit_exchange_fast(
     }
     let include_ret = mode == BreitMode::FullStaticBreit;
     let ng = grid.n_gauss;
-    let n_spans = grid.n_spans;
     let act_cols = &basis.span_active_cols;
 
     let mut by_kap: std::collections::BTreeMap<i32, Vec<&DiracSpinor>> =
@@ -460,153 +459,63 @@ pub fn build_closed_shell_breit_exchange_fast(
     }
 
     let mut out_rm = vec![0.0_f64; n * n];
+    let mut work = ExchangeWorkspace::new(n, act_cols, &mut out_rm);
+    let blocks = || act_cols.iter().map(|cols| vec![0.0; cols.len() * ng]).collect::<Vec<_>>();
+    let mut pq = blocks();
+    let mut qp = blocks();
+    let mut mixed = blocks();
+    let mut current = include_ret.then(blocks);
     for (&kap_c, orbs) in &by_kap {
         let angs = closed_shell_breit_angular(basis.kappa, kap_c);
         for orb in orbs {
-            let pc = &orb.p;
-            let qc = &orb.q;
-            let dpc = &orb.dp_plus;
-            let dqc = &orb.dq_minus;
-
-            let mut m_pq: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
-            let mut m_qp: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
-            let mut m_xc_up: Vec<Vec<f64>> =
-                Vec::with_capacity(if include_ret { n_spans } else { 0 });
-            let mut m_xc_lo: Vec<Vec<f64>> =
-                Vec::with_capacity(if include_ret { n_spans } else { 0 });
-            let mut m_cv_up: Vec<Vec<f64>> =
-                Vec::with_capacity(if include_ret { n_spans } else { 0 });
-            let mut m_cv_lo: Vec<Vec<f64>> =
-                Vec::with_capacity(if include_ret { n_spans } else { 0 });
-
             for (e, act) in act_cols.iter().enumerate() {
-                let base = e * ng;
-                let n_act = act.len();
-                let mut pq_e = vec![0.0; n_act * ng];
-                let mut qp_e = vec![0.0; n_act * ng];
-                if include_ret {
-                    let mut xup_e = vec![0.0; n_act * ng];
-                    let mut xlo_e = vec![0.0; n_act * ng];
-                    let mut cup_e = vec![0.0; n_act * ng];
-                    let mut clo_e = vec![0.0; n_act * ng];
-                    for (loc, &col) in act.iter().enumerate() {
-                        let px = &basis.p_col[col][base..base + ng];
-                        let qx = &basis.q_col[col][base..base + ng];
-                        let dpx = &basis.dp_plus_col[col][base..base + ng];
-                        let dqx = &basis.dq_minus_col[col][base..base + ng];
-                        let off = loc * ng;
-                        for q in 0..ng {
-                            let iq = base + q;
-                            pq_e[off + q] = px[q] * qc[iq];
-                            qp_e[off + q] = qx[q] * pc[iq];
-                            xup_e[off + q] = -px[q] * dqc[iq] + dqx[q] * pc[iq];
-                            xlo_e[off + q] = qx[q] * dpc[iq] - dpx[q] * qc[iq];
-                            cup_e[off + q] = -pc[iq] * dqx[q] + dqc[iq] * px[q];
-                            clo_e[off + q] = qc[iq] * dpx[q] - dpc[iq] * qx[q];
-                        }
-                    }
-                    m_xc_up.push(xup_e);
-                    m_xc_lo.push(xlo_e);
-                    m_cv_up.push(cup_e);
-                    m_cv_lo.push(clo_e);
-                } else {
-                    for (loc, &col) in act.iter().enumerate() {
-                        let px = &basis.p_col[col][base..base + ng];
-                        let qx = &basis.q_col[col][base..base + ng];
-                        let off = loc * ng;
-                        for q in 0..ng {
-                            let iq = base + q;
-                            pq_e[off + q] = px[q] * qc[iq];
-                            qp_e[off + q] = qx[q] * pc[iq];
+                for (loc, &col) in act.iter().enumerate() {
+                    for q in 0..ng {
+                        let iq = e * ng + q;
+                        let i = loc * ng + q;
+                        let p = basis.p_col[col][iq];
+                        let small = basis.q_col[col][iq];
+                        pq[e][i] = p * orb.q[iq];
+                        qp[e][i] = small * orb.p[iq];
+                        if let Some(j) = &mut current {
+                            let up = basis.dq_minus_col[col][iq] * orb.p[iq] - p * orb.dq_minus[iq];
+                            let lo =
+                                small * orb.dp_plus[iq] - basis.dp_plus_col[col][iq] * orb.q[iq];
+                            j[e][i] = up + lo;
                         }
                     }
                 }
-                m_pq.push(pq_e);
-                m_qp.push(qp_e);
             }
 
             for ang in &angs {
-                let l = ang.l;
-                if ang.g[0].abs() > 1.0e-14 {
-                    coul_ss[l].contract_blocks_add(
-                        n,
-                        act_cols,
-                        &m_pq,
-                        &m_qp,
-                        ang.g[0],
-                        &mut out_rm,
-                    );
+                // Combine the two right-hand sides before applying the same linear
+                // kernel. Keep the original cutoff on each angular coefficient.
+                for (left, weights) in [(&pq, &ang.g[..2]), (&qp, &ang.g[2..])] {
+                    let a = weights[0];
+                    let b = weights[1];
+                    let (right, scale) = match (a.abs() > 1.0e-14, b.abs() > 1.0e-14) {
+                        (false, false) => continue,
+                        (true, false) => (&qp, a),
+                        (false, true) => (&pq, b),
+                        (true, true) => {
+                            for ((dst, x), y) in mixed.iter_mut().zip(&qp).zip(&pq) {
+                                for ((v, &u), &w) in dst.iter_mut().zip(x).zip(y) {
+                                    *v = a * u + b * w;
+                                }
+                            }
+                            (&mixed, 1.0)
+                        }
+                    };
+                    coul_ss[ang.l].add(&mut work, left, right, scale);
                 }
-                if ang.g[1].abs() > 1.0e-14 {
-                    coul_ss[l].contract_blocks_add(
-                        n,
-                        act_cols,
-                        &m_pq,
-                        &m_pq,
-                        ang.g[1],
-                        &mut out_rm,
-                    );
-                }
-                if ang.g[2].abs() > 1.0e-14 {
-                    coul_ss[l].contract_blocks_add(
-                        n,
-                        act_cols,
-                        &m_qp,
-                        &m_qp,
-                        ang.g[2],
-                        &mut out_rm,
-                    );
-                }
-                if ang.g[3].abs() > 1.0e-14 {
-                    coul_ss[l].contract_blocks_add(
-                        n,
-                        act_cols,
-                        &m_qp,
-                        &m_pq,
-                        ang.g[3],
-                        &mut out_rm,
-                    );
-                }
-                if include_ret {
+
+                // Flipping both kappas acts with σ·r̂ on each side of the
+                // scalar spherical harmonic. It commutes with σ·r̂ and
+                // (σ·r̂)^2 = 1, so all four retardation weights are equal.
+                // Reversing the spinors negates each radial current: J_cv = -J_xc.
+                if let Some(j) = &current {
                     if ang.t[0].abs() > 1.0e-14 {
-                        breit_ss[l].contract_blocks_add(
-                            n,
-                            act_cols,
-                            &m_xc_up,
-                            &m_cv_up,
-                            ang.t[0],
-                            &mut out_rm,
-                        );
-                    }
-                    if ang.t[1].abs() > 1.0e-14 {
-                        breit_ss[l].contract_blocks_add(
-                            n,
-                            act_cols,
-                            &m_xc_up,
-                            &m_cv_lo,
-                            ang.t[1],
-                            &mut out_rm,
-                        );
-                    }
-                    if ang.t[2].abs() > 1.0e-14 {
-                        breit_ss[l].contract_blocks_add(
-                            n,
-                            act_cols,
-                            &m_xc_lo,
-                            &m_cv_up,
-                            ang.t[2],
-                            &mut out_rm,
-                        );
-                    }
-                    if ang.t[3].abs() > 1.0e-14 {
-                        breit_ss[l].contract_blocks_add(
-                            n,
-                            act_cols,
-                            &m_xc_lo,
-                            &m_cv_lo,
-                            ang.t[3],
-                            &mut out_rm,
-                        );
+                        breit_ss[ang.l].add(&mut work, j, j, -ang.t[0]);
                     }
                 }
             }

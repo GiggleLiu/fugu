@@ -11,7 +11,7 @@ use crate::constants::core_config_for_z_net;
 use crate::dcb::breit::{build_closed_shell_breit_exchange_fast, BreitMode};
 use crate::dcb::bspline::{
     kappa_from_lj, l_bar_from_kappa, BSplineGrid, BreitRetardationKernel, DiracSpinor,
-    DkbChannelBasis, SemiSepKernel,
+    DkbChannelBasis, ExchangeWorkspace, SemiSepKernel,
 };
 use crate::dcb::nucleus::NuclearModel;
 use crate::dcb::qed::{QedConfig, QedPotentialsOnGrid};
@@ -222,9 +222,10 @@ pub fn build_coulomb_exchange_4c_fast(
         return Mat::<f64>::zeros(n, n);
     }
     let ng = grid.n_gauss;
-    let n_spans = grid.n_spans;
     let act_cols = &basis.span_active_cols;
     let mut out_rm = vec![0.0_f64; n * n];
+    let mut work = ExchangeWorkspace::new(n, act_cols, &mut out_rm);
+    let mut r_blocks: Vec<_> = act_cols.iter().map(|a| vec![0.0; a.len() * ng]).collect();
 
     for orb in core_orbitals {
         let lc = orb.l;
@@ -232,10 +233,9 @@ pub fn build_coulomb_exchange_4c_fast(
         let k_lo = basis.l.abs_diff(lc);
         let k_hi = (basis.l + lc).min(coul_ss.len() - 1);
 
-        let mut r_blocks: Vec<Vec<f64>> = Vec::with_capacity(n_spans);
         for (e, act) in act_cols.iter().enumerate() {
             let base = e * ng;
-            let mut blk = vec![0.0; act.len() * ng];
+            let blk = &mut r_blocks[e];
             for (loc, &col) in act.iter().enumerate() {
                 let pc = &basis.p_col[col][base..base + ng];
                 let qc = &basis.q_col[col][base..base + ng];
@@ -245,14 +245,13 @@ pub fn build_coulomb_exchange_4c_fast(
                     blk[off + q] = pc[q] * orb.p[iq] + qc[q] * orb.q[iq];
                 }
             }
-            r_blocks.push(blk);
         }
 
         let mut k = k_lo;
         while k <= k_hi {
             let ck = c_rel_exchange(basis.l, basis.j, lc, jc, k);
             if ck > 1.0e-15 {
-                coul_ss[k].contract_blocks_add(n, act_cols, &r_blocks, &r_blocks, -ck, &mut out_rm);
+                coul_ss[k].add(&mut work, &r_blocks, &r_blocks, -ck);
             }
             k += 2;
         }

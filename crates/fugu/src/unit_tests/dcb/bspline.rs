@@ -127,3 +127,73 @@ fn test_dkb_hermiticity_zero_spurious_states_and_exact_dirac_hydrogen() {
         e_2p3_ex
     );
 }
+
+#[test]
+fn test_exchange_blocks_match_dense_products_on_irregular_support() {
+    use crate::linalg::{matmul, matmul_tr_a};
+
+    let n = 11;
+    for grid in
+        [BSplineGrid::new_sinh(12.0, 4, 4, 6, 1e-2), BSplineGrid::new_sinh(40.0, 32, 8, 10, 1e-4)]
+    {
+        let ng = grid.n_gauss;
+        // Empty, singleton and non-contiguous spans. The final column is always inactive.
+        let active: Vec<Vec<usize>> = (0..grid.n_spans)
+            .map(|e| match e % 4 {
+                1 => vec![],
+                2 => vec![3],
+                _ => (0..n - 1).filter(|j| (3 * j + 2 * e) % 5 < 2).collect(),
+            })
+            .collect();
+        let blocks = |phase: f64| {
+            let mut dense = Mat::zeros(grid.n_quad(), n);
+            let mut spans = Vec::new();
+            for (e, cols) in active.iter().enumerate() {
+                let mut span = Vec::new();
+                for &j in cols {
+                    for q in e * ng..(e + 1) * ng {
+                        let x = (phase + 0.37 * q as f64 + 0.71 * j as f64).sin();
+                        dense[(q, j)] = x;
+                        span.push(x);
+                    }
+                }
+                spans.push(span);
+            }
+            (spans, dense)
+        };
+        let (f, left) = blocks(0.25);
+        let (g, right) = blocks(1.5);
+        let mut actual = vec![0.125; n * n];
+        let mut expected = actual.clone();
+        let mut work = ExchangeWorkspace::new(n, &active, &mut actual);
+        let mut check = |actual: &[f64], kernel: Mat<f64>, scale: f64| {
+            let product = matmul_tr_a(&left, &matmul(&kernel, &right));
+            for i in 0..n {
+                for j in 0..n {
+                    expected[i * n + j] += scale * product[(i, j)];
+                }
+            }
+            let norm = expected.iter().map(|v| v.abs()).fold(1.0, f64::max);
+            for (&a, &b) in actual.iter().zip(&expected) {
+                assert!((a - b).abs() < 1e-12 * norm, "scale={scale}: {a} vs {b}");
+            }
+        };
+        for l in 0..=3 {
+            SemiSepKernel::coulomb(&grid, l).add(&mut work, &f, &g, 1.37);
+            check(work.out, grid.weighted_coulomb_kernel(l), 1.37);
+            BreitRetardationKernel::new(&grid, l).add(&mut work, &f, &g, -0.61);
+            check(work.out, grid.weighted_breit_retardation_kernel(l), -0.61);
+        }
+        let before = actual.clone();
+        SemiSepKernel::coulomb(&grid, 1).contract_blocks_add(n, &active, &f, &g, 0.0, &mut actual);
+        BreitRetardationKernel::new(&grid, 1).contract_blocks_add(
+            n,
+            &active,
+            &f,
+            &g,
+            0.0,
+            &mut actual,
+        );
+        assert_eq!(actual, before);
+    }
+}
