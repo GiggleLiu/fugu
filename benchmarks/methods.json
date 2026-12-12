@@ -54,6 +54,11 @@
     "description": "Obtains quantum defects by matching a four-component inner solution with a Bloch boundary operator to outer Coulomb functions.",
     "role": "method"
   },
+  "dirac_fock": {
+    "display_name": "Four-component Dirac–Fock",
+    "description": "Evaluates observables from four-component Dirac–Fock orbitals.",
+    "role": "method"
+  },
   "dirac_fock_rpa": {
     "display_name": "Four-component Dirac–Fock + RPA",
     "description": "Solves the four-component Dirac–Fock equations and the linearized core response in a dual-kinetic-balance basis.",

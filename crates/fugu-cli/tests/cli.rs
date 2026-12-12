@@ -1082,19 +1082,14 @@ fn cli_pair_forster_and_tuneout_provenance_contracts() {
 fn hyperfine_reports_theory_and_the_separate_stored_measurement() {
     let result = run_json(&["hyperfine", "7Li", "2S1/2"]);
     let levels = result["levels_of_theory"].as_object().unwrap();
-    assert_eq!(levels.len(), 5);
-    for name in [
-        "a_df_mhz",
-        "a_rpa_mhz",
-        "a_brueckner_bare_mhz",
-        "a_brueckner_rpa_mhz",
-        "a_brueckner_rpa_znorm_mhz",
-    ] {
+    assert_eq!(result["method"], serde_json::json!(["ea_eom_ccsd"]));
+    assert_eq!(levels.len(), 2);
+    for name in ["a_df_mhz", "a_ccsd_mhz"] {
         assert!(levels[name].as_f64().unwrap().is_finite());
     }
-    assert_eq!(result["a_mhz"], levels["a_brueckner_rpa_znorm_mhz"]);
+    assert_eq!(result["a_mhz"], levels["a_ccsd_mhz"]);
     assert!(result["bohr_weisskopf_rel_shift"].is_number());
-    assert_eq!(result["rpa_converged"], true);
+    assert_eq!(result["ccsd_converged"], true);
     assert_eq!(result["nuclear"]["spin"], 1.5);
     assert!(result["nuclear"]["mu_n"].is_number());
     assert!(result["nuclear"]["sigma"].is_number());
@@ -1110,7 +1105,7 @@ fn hyperfine_reports_theory_and_the_separate_stored_measurement() {
     assert_eq!(stored["source"], interval.source);
     assert_ne!(result["a_mhz"], stored["a_mhz"]);
     assert_eq!(result.get("b_mhz"), Some(&Value::Null));
-    assert_eq!(result["b_reason"], "quadrupole operator not implemented");
+    assert_eq!(result["b_reason"], "J < 1 (no electric quadrupole interaction)");
     let reference = run_json(&["reference"]);
     assert!(reference["commands"].as_array().unwrap().iter().any(|cmd| cmd["name"] == "hyperfine"));
 }
@@ -1243,22 +1238,44 @@ fn hyperfine_labels_are_used_or_refused() {
 
 #[test]
 fn hyperfine_energy_requires_quadrupole_when_both_spins_allow_it() {
-    let state = "5P3/2_F3";
-    for args in [
-        vec!["level", "87Rb", state, "--json"],
-        vec!["transition", "87Rb", "5S1/2_F2", state, "--json"],
-    ] {
-        let output = run_raw(&args);
-        assert!(!output.status.success(), "{args:?}");
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        assert!(
-            stderr.contains("F-resolved energy of a J >= 1 state needs the quadrupole constant B, which fugu cannot compute yet"),
-            "{stderr}"
-        );
+    let hfs = run_json(&["hyperfine", "87Rb", "5P3/2"]);
+    let a = hfs["a_mhz"].as_f64().unwrap();
+    let b = hfs["b_mhz"].as_f64().unwrap();
+    assert!((a - 83.0).abs() < 12.0, "A = {a} MHz");
+    assert!((b - 11.9).abs() < 3.0, "B = {b} MHz");
+    assert_eq!(hfs["levels_of_theory"]["b_ccsd_mhz"], hfs["b_mhz"]);
+    assert!(hfs["levels_of_theory"]["b_df_mhz"].is_number());
+    assert!(hfs.get("b_reason").is_none());
+
+    let mut centroid = 0.0;
+    for f in 0..=3 {
+        let level = run_json(&["level", "87Rb", &format!("5P3/2_F{f}")]);
+        let shift = &level["hyperfine"];
+        assert!((shift["b_mhz"].as_f64().unwrap() - b).abs() < 1e-12);
+        centroid += (2 * f + 1) as f64 * shift["shift_mhz"].as_f64().unwrap();
     }
+    assert!(centroid.abs() < 1e-12, "weighted shift = {centroid} MHz");
+
+    let upper = run_json(&["level", "87Rb", "5P3/2_F3"]);
+    let shift = upper["hyperfine"]["shift_mhz"].as_f64().unwrap();
+    assert!((shift - (2.25 * a + 0.25 * b)).abs() < 1e-12);
+    let lower = run_json(&["level", "87Rb", "5S1/2_F2"]);
+    let transition = run_json(&["transition", "87Rb", "5S1/2_F2", "5P3/2_F3"]);
+    let expected = lower["binding_energy_ghz"].as_f64().unwrap()
+        - upper["binding_energy_ghz"].as_f64().unwrap();
+    assert!((transition["frequency_ghz"].as_f64().unwrap() - expected).abs() < 1e-9);
+
+    let missing_q = run_raw(&["level", "41K", "4P3/2_F3", "--json"]);
+    assert!(!missing_q.status.success());
+    let stderr = String::from_utf8_lossy(&missing_q.stderr);
+    assert!(stderr.contains("no evaluated nuclear quadrupole moment Q_barn"), "{stderr}");
 
     let allowed = run_json(&["level", "1H", "2P3/2_F2"]);
     assert_eq!(allowed["hyperfine"]["f"], 2.0);
+    assert_eq!(
+        allowed["hyperfine"]["method"],
+        serde_json::json!(["dirac_fock", "angular_algebra"])
+    );
 }
 
 #[test]

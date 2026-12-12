@@ -1,7 +1,7 @@
 //! Relativistic DFCP + `j`-subshell RPA + continuum Sternheimer + Seaton R-matrix alkali atom model.
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::Method;
 use anyhow::{bail, Result};
@@ -20,7 +20,7 @@ use crate::core_df::{
     load_or_solve_core_znet, solve_rel_rpa_core_full, RelativisticCoreData,
 };
 use crate::fedvr::FeDvr;
-use crate::hyperfine_a::{hyperfine_a, stored_hyperfine};
+use crate::hyperfine_a::{hyperfine_a_with_cache, stored_hyperfine};
 use crate::numerov::{
     integrate_rydberg_wf_sqrt_znet, radial_e1_rydberg_znet, radial_e2_rydberg_znet,
 };
@@ -50,6 +50,8 @@ pub struct AlkaliHyperfineShift {
     pub methods: Vec<Method>,
     pub f: f64,
     pub a_mhz: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub b_mhz: Option<f64>,
     pub shift_mhz: f64,
     pub kind: String,
     pub source: String,
@@ -57,6 +59,15 @@ pub struct AlkaliHyperfineShift {
 
 fn magnetic_dipole_shift(a: f64, f: f64, i: f64, j: f64) -> f64 {
     0.5 * a * (f * (f + 1.0) - i * (i + 1.0) - j * (j + 1.0))
+}
+
+fn electric_quadrupole_shift(b_mhz: f64, f: f64, i: f64, j: f64) -> f64 {
+    if j < 1.0 || i < 1.0 {
+        return 0.0;
+    }
+    let k = f * (f + 1.0) - i * (i + 1.0) - j * (j + 1.0);
+    b_mhz * (1.5 * k * (k + 1.0) - 2.0 * i * (i + 1.0) * j * (j + 1.0))
+        / (2.0 * i * (2.0 * i - 1.0) * 2.0 * j * (2.0 * j - 1.0))
 }
 
 /// Dynamic polarizability result for either ground or Rydberg states.
@@ -135,6 +146,7 @@ pub struct AlkaliAtom {
     pub grid: FeDvr,
     pub g_k: Vec<Mat<f64>>,
     pub core: RelativisticCoreData,
+    cache_dir: Option<PathBuf>,
     /// Calibrated smooth core-polarization cutoff radii `rho` for low `(l, j)` channels.
     rho_by_lj: BTreeMap<(usize, i32), f64>,
     /// Precomputed low-lying FE-DVR eigenspectra `(evals, evecs)` for `(l, kappa)` channels.
@@ -243,6 +255,7 @@ impl AlkaliAtom {
             grid,
             g_k,
             core,
+            cache_dir: cache_dir.map(Path::to_path_buf),
             rho_by_lj: BTreeMap::new(),
             low_spec: BTreeMap::new(),
             h_by_lj: BTreeMap::new(),
@@ -289,6 +302,7 @@ impl AlkaliAtom {
             grid,
             g_k,
             core,
+            cache_dir: None,
             rho_by_lj: BTreeMap::new(),
             low_spec: BTreeMap::new(),
             h_by_lj: BTreeMap::new(),
@@ -642,32 +656,36 @@ impl AlkaliAtom {
         })?;
         let i = nucleus.spin.value;
         state.check_hyperfine_f(i, false)?;
-        if state.j >= 1.0 && i != 0.5 {
-            bail!("F-resolved energy of a J >= 1 state needs the quadrupole constant B, which fugu cannot compute yet");
-        }
-        let (a_mhz, source, kind) = if let Some(stored) =
+        let (a_mhz, b_mhz, a_method, source, kind) = if let Some(stored) =
             stored_hyperfine(&self.data, state, nucleus)
         {
-            (stored.a_mhz, stored.source, stored.kind)
+            (stored.a_mhz, None, stored.methods[0], stored.source, stored.kind)
         } else {
             let mut fine = state.clone();
             fine.f = None;
-            let result = hyperfine_a(&self.data.species, &fine.display_label()).map_err(|reason| {
-                anyhow::anyhow!("no hyperfine constant for this state; give the state without F for the centre of gravity ({reason})")
-            })?;
-            (
-                result.a_mhz,
-                "four-component Brueckner orbital with M1 core polarization and residue".into(),
-                "calculated",
-            )
+            let result = hyperfine_a_with_cache(
+                    &self.data.species,
+                    &fine.display_label(),
+                    self.cache_dir.as_deref(),
+                )
+                .map_err(|reason| {
+                    anyhow::anyhow!("no hyperfine constant for this state; give the state without F for the centre of gravity ({reason})")
+                })?;
+            if state.j >= 1.0 && i >= 1.0 && result.b_mhz.is_none() {
+                bail!(
+                    "F-resolved energy requires the quadrupole constant B ({})",
+                    result.b_reason.as_deref().unwrap_or("unavailable")
+                );
+            }
+            let method = result.methods[0];
+            (result.a_mhz, result.b_mhz, method, method.display_name().into(), "calculated")
         };
-        let a_method =
-            if kind == "calculated" { Method::DcbHyperfine } else { Method::StoredCatalog };
         Method::extend(&mut level.methods, [a_method, Method::AngularAlgebra]);
-        let shift_mhz = magnetic_dipole_shift(a_mhz, f, i, state.j);
+        let shift_mhz = magnetic_dipole_shift(a_mhz, f, i, state.j)
+            + b_mhz.map_or(0.0, |b| electric_quadrupole_shift(b, f, i, state.j));
         level.energy_au += shift_mhz / HA_TO_MHZ;
         if !level.energy_au.is_finite() || level.energy_au >= 0.0 {
-            bail!("F={f} is unbound after the magnetic-dipole shift");
+            bail!("F={f} is unbound after the hyperfine shift");
         }
         level.binding_energy_cm = -level.energy_au * HA_TO_CM;
         level.binding_energy_ghz = level.binding_energy_cm * CM_TO_GHZ;
@@ -677,6 +695,7 @@ impl AlkaliAtom {
             methods: vec![a_method, Method::AngularAlgebra],
             f,
             a_mhz,
+            b_mhz,
             shift_mhz,
             kind: kind.into(),
             source,

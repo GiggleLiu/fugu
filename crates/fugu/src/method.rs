@@ -64,6 +64,8 @@ methods! {
     CasimirPolder => ("casimir_polder", "Casimir–Polder dispersion"),
     /// Obtains quantum defects by matching a four-component inner solution with a Bloch boundary operator to outer Coulomb functions.
     DiracBlochQdt => ("dirac_bloch_qdt", "Four-component Dirac–Bloch QDT"),
+    /// Evaluates observables from four-component Dirac–Fock orbitals.
+    DiracFock => ("dirac_fock", "Four-component Dirac–Fock"),
     /// Computes the magnetic-dipole hyperfine constant using four-component Brueckner orbitals, M1 core response and the orbital residue.
     DcbHyperfine => ("dcb_hyperfine", "Four-component magnetic hyperfine response"),
     /// Evaluates selection rules, Landé factors and reduced angular matrix elements using angular momentum identities.

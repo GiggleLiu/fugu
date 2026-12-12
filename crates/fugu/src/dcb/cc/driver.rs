@@ -1,10 +1,13 @@
 //! Atomic spectroscopy on a common spherical CCSD reference.
 
 use std::collections::BTreeMap;
+#[cfg(not(target_arch = "wasm32"))]
+use std::fs;
+use std::path::Path;
 use std::{rc::Rc, time::Instant};
 
 use anyhow::{ensure, Context, Result};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use super::ea::{EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaTensor};
 use super::sector_2p2h::Sector;
@@ -27,10 +30,10 @@ use crate::dcb::multipole::{
 use crate::dcb::qed::QedConfig;
 use crate::Method;
 
-const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
+pub(crate) const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
 const EE_SECTORS: [(usize, u8, usize); 4] = [(0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2)];
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NuclearMoments {
     /// Nuclear spin I. Use zero with zero magnetic moment for quadrupole-only input.
     pub spin_i: f64,
@@ -38,13 +41,13 @@ pub struct NuclearMoments {
     pub q_barn: Option<f64>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum CcSectorKind {
     OneValenceEa,
     ClosedShellEe,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CcConfig {
     pub z: u32,
     pub mass_number: Option<u32>,
@@ -86,12 +89,12 @@ impl Default for CcConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, Serialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct CcStateReport {
     #[serde(rename = "method")]
     pub methods: Vec<Method>,
-    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
-    pub field_methods: BTreeMap<&'static str, Vec<Method>>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub field_methods: BTreeMap<String, Vec<Method>>,
     pub label: String,
     pub j: f64,
     /// 0 for even, 1 for odd.
@@ -116,7 +119,7 @@ pub struct CcStateReport {
     pub lifetime_s: Option<f64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CcTransitionReport {
     #[serde(rename = "method")]
     pub methods: Vec<Method>,
@@ -131,11 +134,11 @@ pub struct CcTransitionReport {
     pub einstein_a_s_inv: f64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CcReport {
     #[serde(rename = "method")]
     pub methods: Vec<Method>,
-    pub field_methods: BTreeMap<&'static str, Vec<Method>>,
+    pub field_methods: BTreeMap<String, Vec<Method>>,
     pub z: u32,
     pub mass_number: Option<u32>,
     pub ion_charge: u32,
@@ -152,6 +155,43 @@ pub struct CcReport {
     pub states: Vec<CcStateReport>,
     pub transitions: Vec<CcTransitionReport>,
     pub wall_time_s: f64,
+}
+
+/// Load a report for this exact configuration, or compute and cache it.
+pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) -> Result<CcReport> {
+    // JSON encodes nonfinite numbers as null, which would alias absent inputs.
+    #[cfg(not(target_arch = "wasm32"))]
+    let cache_dir = cache_dir.filter(|_| {
+        cfg.r_max.is_none_or(f64::is_finite)
+            && cfg.core_min_energy_au.is_finite()
+            && cfg.nuclear_moments.as_ref().is_none_or(|n| {
+                n.spin_i.is_finite() && n.mu_nm.is_finite() && n.q_barn.is_none_or(f64::is_finite)
+            })
+    });
+    #[cfg(not(target_arch = "wasm32"))]
+    if let Some(dir) = cache_dir {
+        let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg))?;
+        let hash = crate::disk_cache::fnv1a(&inputs);
+        let (z, q) = (cfg.z, cfg.ion_charge);
+        let path = dir.join(format!("cc_report_v1_z{z}_q{q}_{hash:016x}.json"));
+        if let Ok(bytes) = fs::read(&path) {
+            if let Ok(report) = serde_json::from_slice(&bytes) {
+                return Ok(report);
+            }
+        }
+        let report = compute_cc_properties(cfg)?;
+        if let Ok(bytes) = serde_json::to_vec(&report) {
+            if let Ok(cached) = serde_json::from_slice(&bytes) {
+                let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
+                // Use the same floating-point representation on a hit and a miss.
+                return Ok(cached);
+            }
+        }
+        return Ok(report);
+    }
+    #[cfg(target_arch = "wasm32")]
+    let _ = cache_dir;
+    compute_cc_properties(cfg)
 }
 
 fn core_cutoff(orbitals: &[DiracSpinor], requested: f64) -> Option<f64> {
@@ -476,7 +516,7 @@ fn ea_properties(
         };
         if let Some(core) = &triples {
             state.triples_shift_cm = Some(-sector.triples_with_core(&root, core)?.total * HA_TO_CM);
-            state.field_methods.insert("triples_shift_cm", vec![Method::EaEomCcsdTriples]);
+            state.field_methods.insert("triples_shift_cm".into(), vec![Method::EaEomCcsdTriples]);
         }
         let response = |rank: usize| -> Result<_> {
             match (&moment_sectors, &scalar, &vertices) {
@@ -522,13 +562,13 @@ fn ea_properties(
         );
         if cfg.include_relaxed_moments {
             for field in ["g_j_relaxed", "hfs_a_per_gi_mhz", "hfs_b_per_q_mhz_per_barn"] {
-                state.field_methods.insert(field, vec![Method::EaCcsdResponse]);
+                state.field_methods.insert(field.into(), vec![Method::EaCcsdResponse]);
             }
             if state.hfs_a_mhz.is_some() {
-                state.field_methods.insert("hfs_a_mhz", vec![Method::EaCcsdResponse]);
+                state.field_methods.insert("hfs_a_mhz".into(), vec![Method::EaCcsdResponse]);
             }
             if state.hfs_b_mhz.is_some() {
-                state.field_methods.insert("hfs_b_mhz", vec![Method::EaCcsdResponse]);
+                state.field_methods.insert("hfs_b_mhz".into(), vec![Method::EaCcsdResponse]);
             }
         }
         roots.push((sector, root, state));
@@ -543,8 +583,10 @@ fn ea_properties(
                 state.alpha2_au = Some(0.0);
             }
             report.ground_alpha0_ccsd_au = Some(alpha.total);
-            report.field_methods.insert("ground_alpha0_ccsd_au", vec![Method::EaCcsdResponse]);
-            state.field_methods.insert("alpha0_au", vec![Method::EaCcsdResponse]);
+            report
+                .field_methods
+                .insert("ground_alpha0_ccsd_au".into(), vec![Method::EaCcsdResponse]);
+            state.field_methods.insert("alpha0_au".into(), vec![Method::EaCcsdResponse]);
         }
     }
 
@@ -599,9 +641,9 @@ fn ee_properties(
         report.ground_alpha0_ccsd_au = Some(alpha.ccsd);
         ground.alpha0_au = Some(alpha.ccsd);
         ground.alpha2_au = Some(0.0);
-        report.field_methods.insert("ground_alpha0_eom_au", vec![Method::EeEomCcsd]);
-        report.field_methods.insert("ground_alpha0_ccsd_au", vec![Method::CcsdResponse]);
-        ground.field_methods.insert("alpha0_au", vec![Method::CcsdResponse]);
+        report.field_methods.insert("ground_alpha0_eom_au".into(), vec![Method::EeEomCcsd]);
+        report.field_methods.insert("ground_alpha0_ccsd_au".into(), vec![Method::CcsdResponse]);
+        ground.field_methods.insert("alpha0_au".into(), vec![Method::CcsdResponse]);
     }
 
     let radiation = ops.radiation(cs);
@@ -649,7 +691,9 @@ fn ee_properties(
             if let Some(core) = &triples {
                 state.triples_shift_cm =
                     Some(sector.triples_with_core(root, core)?.total * HA_TO_CM);
-                state.field_methods.insert("triples_shift_cm", vec![Method::EeEomCcsdTriples]);
+                state
+                    .field_methods
+                    .insert("triples_shift_cm".into(), vec![Method::EeEomCcsdTriples]);
             }
             set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), moment(&a)?, moment(&b)?, None);
             if cfg.include_polarizability {
@@ -798,6 +842,42 @@ mod tests {
         assert_eq!(ground.hfs_b_mhz, Some(0.0));
         assert!(ground.alpha0_au.unwrap() > 0.0);
         assert_lines(&report);
+        Ok(())
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn cc_report_cache_round_trips() -> Result<()> {
+        let dir = std::env::temp_dir().join(format!("fugu-cc-report-test-{}", std::process::id()));
+        std::fs::create_dir(&dir)?;
+        let cfg = CcConfig {
+            z: 3,
+            mass_number: Some(7),
+            l_max: 1,
+            n_fno: 2,
+            n_spans: 20,
+            include_relaxed_moments: false,
+            include_polarizability: false,
+            ..Default::default()
+        };
+        let miss = compute_cc_properties_cached(&cfg, Some(&dir))?;
+        let files = std::fs::read_dir(&dir)?.collect::<std::io::Result<Vec<_>>>()?;
+        assert_eq!(files.len(), 1);
+        let file = files[0].path();
+        assert!(file.file_name().unwrap().to_str().unwrap().starts_with("cc_report_v1_z3_q0_"));
+        assert_eq!(file.extension().unwrap(), "json");
+        let bytes = std::fs::read(file)?;
+        let hit = compute_cc_properties_cached(&cfg, Some(&dir))?;
+        let invalid = CcConfig { r_max: Some(f64::NAN), ..cfg };
+        let error = compute_cc_properties_cached(&invalid, Some(&dir)).unwrap_err();
+        std::fs::remove_dir_all(dir)?;
+        assert!(error.to_string().contains("invalid cavity radius"));
+        assert_eq!(serde_json::to_vec(&miss)?, serde_json::to_vec(&hit)?);
+        assert_eq!(miss.wall_time_s.to_bits(), hit.wall_time_s.to_bits());
+        assert_eq!(
+            serde_json::to_vec(&serde_json::from_slice::<CcReport>(&bytes)?)?,
+            serde_json::to_vec(&hit)?
+        );
         Ok(())
     }
 

@@ -4,8 +4,8 @@ use serde::Serialize;
 use fugu::constants::{l_letter, HA_TO_CM};
 use fugu::{
     compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
-    compute_cc_properties, compute_dcb_ccsdpt_imag_pol_and_c6, compute_nuclear_radius_sensitivity,
-    run_tier1_monovalent_with_rpa, solve_divalent_clock_4c,
+    compute_cc_properties_cached, compute_dcb_ccsdpt_imag_pol_and_c6,
+    compute_nuclear_radius_sensitivity, run_tier1_monovalent_with_rpa, solve_divalent_clock_4c,
     try_run_tier1_monovalent_ccsdpt_with_rpa, validate_closed_core, BlochQdtCbsConfig, BreitMode,
     CcConfig, CcReport, CcSectorKind, DcbConfig, DiracFockAtom, DirectBlochCcConfig,
     DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, LccsdConfig, Method,
@@ -32,6 +32,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             nuclear_q,
             triples,
             no_pol,
+            no_relaxed,
             l_max,
             n_spans,
             n_virt,
@@ -82,11 +83,15 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                         QedConfig { model, ..Default::default() }
                     },
                     nuclear_moments,
+                    include_relaxed_moments: !*no_relaxed,
                     include_triples: *triples,
                     include_polarizability: !*no_pol,
-                    ..Default::default()
                 };
-                return print_cc_report(cli.json, &compute_cc_properties(&cfg)?);
+                let cache = crate::cache_dir_for(cli);
+                return print_cc_report(
+                    cli.json,
+                    &compute_cc_properties_cached(&cfg, cache.as_deref())?,
+                );
             }
             let legacy_r_max = r_max.unwrap_or(DcbConfig::COMMAND_R_MAX);
             let r_max = &legacy_r_max;

@@ -103,7 +103,7 @@ pub(crate) enum Commands {
         #[arg(long)]
         ab_initio: bool,
     },
-    /// Compute the magnetic-dipole hyperfine constant of a one-valence state
+    /// Compute magnetic-dipole and electric-quadrupole hyperfine constants for a one-valence state
     Hyperfine {
         /// Isotope and optional ionic charge (e.g. 87Rb or 43Ca+)
         species: String,
@@ -433,6 +433,9 @@ pub(crate) enum Commands {
         /// Skip static polarizability calculations in CC mode
         #[arg(long, requires = "cc")]
         no_pol: bool,
+        /// Use unrelaxed biorthogonal EA-EOM-CCSD moments (skip 4p3h core relaxation)
+        #[arg(long, requires = "cc")]
+        no_relaxed: bool,
         /// Maximum orbital angular momentum l_max for DKB basis and LCCSD
         #[arg(long, default_value_t = DcbConfig::COMMAND_L_MAX, default_value_if("cc", "true", "3"), default_value_if("divalent_e1", "true", "6"))]
         l_max: usize,

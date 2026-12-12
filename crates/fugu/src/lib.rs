@@ -41,6 +41,8 @@ pub mod ci_rpa;
 pub mod constants;
 pub mod core_df;
 pub mod dcb;
+#[cfg(not(target_arch = "wasm32"))]
+mod disk_cache;
 pub mod divalent;
 pub mod fedvr;
 pub mod fields;
@@ -87,8 +89,8 @@ pub use dcb::cache::{
     DCB_CACHE_SCHEMA_VERSION,
 };
 pub use dcb::cc::{
-    compute_cc_properties, CcConfig, CcReport, CcSectorKind, CcStateReport, CcTransitionReport,
-    NuclearMoments,
+    compute_cc_properties, compute_cc_properties_cached, CcConfig, CcReport, CcSectorKind,
+    CcStateReport, CcTransitionReport, NuclearMoments,
 };
 pub use dcb::ci_mbpt::{
     solve_divalent_clock_4c, solve_sector_1o_with_open_core, try_solve_divalent_clock_4c,
@@ -132,7 +134,9 @@ pub use fields::{
     CoolingTransition, DielectricEstimate, LifetimeResult, SinglePhotonDriveResult, StarkResult,
     ZeemanResult,
 };
-pub use hyperfine_a::{hyperfine_a, HyperfineAOutput, NuclearInputs, StoredHyperfine};
+pub use hyperfine_a::{
+    hyperfine_a, hyperfine_a_with_cache, HyperfineAOutput, NuclearInputs, StoredHyperfine,
+};
 pub use hyperfine_mqdt::{
     core_polarization_mu_poly, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,
     HyperfineMqdtAtom, HyperfineMqdtLevel, HyperfinePairConfig,

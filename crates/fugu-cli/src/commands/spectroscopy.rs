@@ -163,6 +163,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                             "  hyperfine A      {:.8} MHz ({}, {})",
                             hf.a_mhz, hf.kind, hf.source
                         );
+                        if let Some(b) = hf.b_mhz {
+                            println!("  hyperfine B      {b:.8} MHz");
+                        }
                         println!("  hyperfine shift  {:+.8} MHz", hf.shift_mhz);
                     }
                     println!("  method           {}", lv.method);
@@ -276,61 +279,65 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             }
         }
         Commands::Hyperfine { species, state } => {
-            let hfs = fugu::hyperfine_a(species, state).map_err(anyhow::Error::msg)?;
-            let levels = &hfs.levels_of_theory;
-            let values = [
-                ("a_df_mhz", levels.a_df_mhz, "Dirac-Fock"),
-                ("a_rpa_mhz", levels.a_rpa_mhz, "Dirac-Fock + M1 core polarization"),
-                ("a_brueckner_bare_mhz", levels.a_brueckner_bare_mhz, "Brueckner"),
-                (
-                    "a_brueckner_rpa_mhz",
-                    levels.a_brueckner_rpa_mhz,
-                    "Brueckner + M1 core polarization",
-                ),
-                (
-                    "a_brueckner_rpa_znorm_mhz",
-                    levels.a_brueckner_rpa_znorm_mhz,
-                    "Brueckner + M1 core polarization + residue",
-                ),
-            ];
-            let b_reason = "quadrupole operator not implemented";
+            let hfs = fugu::hyperfine_a_with_cache(species, state, cache.as_deref())
+                .map_err(anyhow::Error::msg)?;
+            let method = hfs.methods[0];
             if cli.json {
-                let theory: std::collections::BTreeMap<_, _> =
-                    values.into_iter().map(|(key, value, _)| (key, value)).collect();
+                let mut theory = serde_json::json!({
+                    "a_df_mhz": hfs.a_df_mhz,
+                });
+                if method == Method::EaEomCcsd {
+                    theory["a_ccsd_mhz"] = serde_json::json!(hfs.a_mhz);
+                }
+                if let Some(b) = hfs.b_mhz {
+                    theory["b_df_mhz"] = serde_json::json!(hfs.b_df_mhz);
+                    if method == Method::EaEomCcsd {
+                        theory["b_ccsd_mhz"] = serde_json::json!(b);
+                    }
+                }
                 let mut output = serde_json::json!({
                     "species": hfs.species,
                     "state": hfs.state,
                     "a_mhz": hfs.a_mhz,
+                    "b_mhz": hfs.b_mhz,
                     "method": hfs.methods,
                     "levels_of_theory": theory,
-                    "bohr_weisskopf_rel_shift": levels.bohr_weisskopf_rel_shift,
-                    "rpa_converged": levels.rpa_converged,
+                    "bohr_weisskopf_rel_shift": hfs.bohr_weisskopf_rel_shift,
+                    "ccsd_converged": hfs.ccsd_converged,
                     "nuclear": hfs.nuclear,
-                    "b_mhz": null,
-                    "b_reason": b_reason,
                 });
+                if let Some(reason) = hfs.b_reason {
+                    output["b_reason"] = serde_json::json!(reason);
+                }
                 if let Some(stored) = hfs.stored_measurement {
                     output["stored"] = serde_json::to_value(stored)?;
                 }
                 println!("{}", serde_json::to_string_pretty(&output)?);
             } else {
                 println!("Hyperfine {} {}", hfs.species, hfs.state);
-                println!("  A = {:.8} MHz", hfs.a_mhz);
-                for (_, value, description) in values {
-                    println!("  {description:<49} {value:>14.8} MHz");
+                println!("  A = {:.8} MHz ({})", hfs.a_mhz, method.display_name());
+                if let Some(b) = hfs.b_mhz {
+                    println!("  B = {b:.8} MHz ({})", method.display_name());
+                } else if let Some(reason) = hfs.b_reason {
+                    println!("  B unavailable ({reason})");
                 }
-                println!(
-                    "  Bohr-Weisskopf shift  {:+.6}%",
-                    100.0 * levels.bohr_weisskopf_rel_shift
-                );
+                if method == Method::EaEomCcsd {
+                    println!("  Dirac-Fock A = {:.8} MHz", hfs.a_df_mhz);
+                    if let Some(b) = hfs.b_df_mhz {
+                        println!("  Dirac-Fock B = {b:.8} MHz");
+                    }
+                }
+                println!("  Bohr-Weisskopf shift  {:+.6}%", 100.0 * hfs.bohr_weisskopf_rel_shift);
                 println!(
                     "  nuclear spin I = {}, μ = {} μ_N ({})",
                     hfs.nuclear.spin, hfs.nuclear.mu_n, hfs.nuclear.source
                 );
+                if let (Some(q), Some(source)) = (hfs.nuclear.q_barn, hfs.nuclear.q_source) {
+                    println!("  nuclear quadrupole moment Q = {q} b ({source})");
+                }
                 if let Some(stored) = hfs.stored_measurement {
                     println!("  stored measurement  {:.8} MHz ({})", stored.a_mhz, stored.source);
                 }
-                println!("  B unavailable ({b_reason})");
             }
         }
         Commands::Series { species, l, j, s, f, n_min, n_max } => {

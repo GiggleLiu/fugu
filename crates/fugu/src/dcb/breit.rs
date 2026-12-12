@@ -329,7 +329,7 @@ fn closed_shell_breit_angular(kap_v: i32, kap_c: i32) -> Vec<ClosedShellBreitAng
 }
 
 /// Breit interaction mode for closed-shell Fock operator construction.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum BreitMode {
     /// No Breit interaction (pure Dirac-Coulomb).
     None,
