@@ -1,0 +1,1225 @@
+diff --git a/atoms/84Sr.json b/atoms/84Sr.json
+index b755f33..539d723 100644
+--- a/atoms/84Sr.json
++++ b/atoms/84Sr.json
+@@ -659,5 +659,26 @@
+       ]
+     }
+   },
+-  "z_net": 1
++  "z_net": 1,
++  "isotope_shifts": {
++    "reference_species": "88Sr",
++    "reference_level": "5_1S0",
++    "levels_mhz": {
++      "5_3P0": {
++        "mhz": -349.656,
++        "sigma_mhz": 0.01,
++        "source": "arXiv:2507.10487v2 Table 11"
++      },
++      "5_3P1": {
++        "mhz": -351.496,
++        "sigma_mhz": 0.005,
++        "source": "arXiv:2507.10487v2 Table 7"
++      },
++      "5_1P1": {
++        "mhz": -275,
++        "sigma_mhz": 3,
++        "source": "arXiv:2507.10487v2 Table 6 (weighted mean of inconsistent data)"
++      }
++    }
++  }
+ }
+diff --git a/atoms/86Sr.json b/atoms/86Sr.json
+index 4ba8261..9225f10 100644
+--- a/atoms/86Sr.json
++++ b/atoms/86Sr.json
+@@ -659,5 +659,26 @@
+       ]
+     }
+   },
+-  "z_net": 1
++  "z_net": 1,
++  "isotope_shifts": {
++    "reference_species": "88Sr",
++    "reference_level": "5_1S0",
++    "levels_mhz": {
++      "5_3P0": {
++        "mhz": -162.939,
++        "sigma_mhz": 0.011,
++        "source": "arXiv:2507.10487v2 Table 11"
++      },
++      "5_3P1": {
++        "mhz": -163.8174,
++        "sigma_mhz": 0.0002,
++        "source": "arXiv:2507.10487v2 Table 7"
++      },
++      "5_1P1": {
++        "mhz": -126,
++        "sigma_mhz": 2,
++        "source": "arXiv:2507.10487v2 Table 6 (weighted mean of inconsistent data)"
++      }
++    }
++  }
+ }
+diff --git a/atoms/87Sr.json b/atoms/87Sr.json
+index 20d6a7f..0fee0e1 100644
+--- a/atoms/87Sr.json
++++ b/atoms/87Sr.json
+@@ -664,5 +664,37 @@
+       ]
+     }
+   },
+-  "z_net": 1
++  "z_net": 1,
++  "isotope_shifts": {
++    "reference_species": "88Sr",
++    "reference_level": "5_1S0",
++    "centre_of_gravity": true,
++    "levels_mhz": {
++      "5_3P0": {
++        "mhz": -62.188134004,
++        "sigma_mhz": 1e-08,
++        "source": "arXiv:2507.10487v2 Table 11"
++      },
++      "5_3P1": {
++        "mhz": -62.186,
++        "sigma_mhz": 0.012,
++        "source": "arXiv:2507.10487v2 Table 7"
++      },
++      "5_3P2": {
++        "mhz": -62.91,
++        "sigma_mhz": 0.04,
++        "source": "arXiv:2507.10487v2 Table 12"
++      },
++      "5_1P1": {
++        "mhz": -47,
++        "sigma_mhz": 2,
++        "source": "arXiv:2507.10487v2 Table 6 (weighted mean of inconsistent data)"
++      },
++      "6_3S1": {
++        "mhz": -54.9,
++        "sigma_mhz": 0.3,
++        "source": "arXiv:2507.10487v2 Table 11 (698 nm) + arXiv:2507.10487v2 Table 8 (679 nm)"
++      }
++    }
++  }
+ }
+diff --git a/atoms/sources/canonical_db.json b/atoms/sources/canonical_db.json
+index 01105bd..270a64f 100644
+--- a/atoms/sources/canonical_db.json
++++ b/atoms/sources/canonical_db.json
+@@ -3638,7 +3638,28 @@
+           ]
+         }
+       },
+-      "z_net": 1
++      "z_net": 1,
++      "isotope_shifts": {
++        "reference_species": "88Sr",
++        "reference_level": "5_1S0",
++        "levels_mhz": {
++          "5_3P0": {
++            "mhz": -349.656,
++            "sigma_mhz": 0.01,
++            "source": "arXiv:2507.10487v2 Table 11"
++          },
++          "5_3P1": {
++            "mhz": -351.496,
++            "sigma_mhz": 0.005,
++            "source": "arXiv:2507.10487v2 Table 7"
++          },
++          "5_1P1": {
++            "mhz": -275,
++            "sigma_mhz": 3,
++            "source": "arXiv:2507.10487v2 Table 6 (weighted mean of inconsistent data)"
++          }
++        }
++      }
+     },
+     {
+       "schema_version": 2,
+@@ -4301,7 +4322,28 @@
+           ]
+         }
+       },
+-      "z_net": 1
++      "z_net": 1,
++      "isotope_shifts": {
++        "reference_species": "88Sr",
++        "reference_level": "5_1S0",
++        "levels_mhz": {
++          "5_3P0": {
++            "mhz": -162.939,
++            "sigma_mhz": 0.011,
++            "source": "arXiv:2507.10487v2 Table 11"
++          },
++          "5_3P1": {
++            "mhz": -163.8174,
++            "sigma_mhz": 0.0002,
++            "source": "arXiv:2507.10487v2 Table 7"
++          },
++          "5_1P1": {
++            "mhz": -126,
++            "sigma_mhz": 2,
++            "source": "arXiv:2507.10487v2 Table 6 (weighted mean of inconsistent data)"
++          }
++        }
++      }
+     },
+     {
+       "schema_version": 2,
+@@ -4969,7 +5011,39 @@
+           ]
+         }
+       },
+-      "z_net": 1
++      "z_net": 1,
++      "isotope_shifts": {
++        "reference_species": "88Sr",
++        "reference_level": "5_1S0",
++        "centre_of_gravity": true,
++        "levels_mhz": {
++          "5_3P0": {
++            "mhz": -62.188134004,
++            "sigma_mhz": 1e-08,
++            "source": "arXiv:2507.10487v2 Table 11"
++          },
++          "5_3P1": {
++            "mhz": -62.186,
++            "sigma_mhz": 0.012,
++            "source": "arXiv:2507.10487v2 Table 7"
++          },
++          "5_3P2": {
++            "mhz": -62.91,
++            "sigma_mhz": 0.04,
++            "source": "arXiv:2507.10487v2 Table 12"
++          },
++          "5_1P1": {
++            "mhz": -47,
++            "sigma_mhz": 2,
++            "source": "arXiv:2507.10487v2 Table 6 (weighted mean of inconsistent data)"
++          },
++          "6_3S1": {
++            "mhz": -54.9,
++            "sigma_mhz": 0.3,
++            "source": "arXiv:2507.10487v2 Table 11 (698 nm) + arXiv:2507.10487v2 Table 8 (679 nm)"
++          }
++        }
++      }
+     },
+     {
+       "schema_version": 2,
+diff --git a/crates/fugu-cli/src/main.rs b/crates/fugu-cli/src/main.rs
+index 46c3b5d..d65710f 100644
+--- a/crates/fugu-cli/src/main.rs
++++ b/crates/fugu-cli/src/main.rs
+@@ -1179,6 +1179,11 @@ fn main() -> Result<()> {
+                 let lv1 = atom.level(s1.n, s1.l, s1.s.round() as usize, s1.j)?;
+                 let lv2 = atom.level(s2.n, s2.l, s2.s.round() as usize, s2.j)?;
+                 let drv = atom.compute_single_photon_drive(&lv1, &lv2, multipole, *e_field_v_m);
++                let (isotope_shift, isotope_shift_caveat) =
++                    match atom.transition_isotope_shift(&lv1, &lv2) {
++                        Ok(shift) => (shift, None),
++                        Err(caveat) => (None, Some(caveat)),
++                    };
+                 let unc = divalent_single_photon_drive_unc(&atom.data, &lv1, &lv2, &drv);
+                 #[derive(Serialize)]
+                 struct DivTransOut {
+@@ -1187,6 +1192,10 @@ fn main() -> Result<()> {
+                     state2: String,
+                     multipole: String,
+                     frequency_ghz: f64,
++                    #[serde(skip_serializing_if = "Option::is_none")]
++                    isotope_shift: Option<fugu::divalent::TransitionIsotopeShift>,
++                    #[serde(skip_serializing_if = "Option::is_none")]
++                    isotope_shift_caveat: Option<String>,
+                     wavelength_nm: f64,
+                     #[serde(skip_serializing_if = "Option::is_none")]
+                     reduced_e1_ea0: Option<f64>,
+@@ -1210,6 +1219,8 @@ fn main() -> Result<()> {
+                     state2: drv.state2,
+                     multipole: drv.multipole,
+                     frequency_ghz: drv.frequency_ghz,
++                    isotope_shift,
++                    isotope_shift_caveat,
+                     wavelength_nm: drv.wavelength_nm,
+                     reduced_e1_ea0: if is_e2 { None } else { Some(drv.reduced_me_au) },
+                     reduced_e2_ea02: if is_e2 { Some(drv.reduced_me_au) } else { None },
+@@ -1235,6 +1246,17 @@ fn main() -> Result<()> {
+                         "  frequency        {:.6} ± {:.4} GHz",
+                         out.frequency_ghz, out.uncertainty.frequency_ghz_unc
+                     );
++                    if let Some(shift) = &out.isotope_shift {
++                        let cog = if shift.centre_of_gravity { " (centre of gravity)" } else { "" };
++                        let digits =
++                            (1.0 - shift.sigma_mhz.log10().floor()).clamp(0.0, 15.0) as usize;
++                        println!(
++                            "  isotope shift    {:+.digits$} ± {:.digits$} MHz relative to {}{cog}",
++                            shift.shift_mhz, shift.sigma_mhz, shift.reference_species
++                        );
++                    } else if let Some(caveat) = &out.isotope_shift_caveat {
++                        println!("  isotope shift    {caveat}");
++                    }
+                     println!(
+                         "  wavelength       {:.6} ± {:.6} nm",
+                         out.wavelength_nm, out.uncertainty.wavelength_nm_unc
+diff --git a/crates/fugu-cli/tests/cli.rs b/crates/fugu-cli/tests/cli.rs
+index a028ac8..c211623 100644
+--- a/crates/fugu-cli/tests/cli.rs
++++ b/crates/fugu-cli/tests/cli.rs
+@@ -871,3 +871,44 @@ fn cli_pair_forster_and_tuneout_provenance_contracts() {
+     let lv = run_json(&["level", "87Rb", "60S1/2"]);
+     assert_eq!(lv["uncertainty"]["components"]["model_discrepancy_status"], "derived_input_only");
+ }
++
++#[test]
++fn cli_json_shift_field() {
++    let red = run_json(&["transition", "86Sr", "5_1S0", "5_3P1"]);
++    let reference = run_json(&["transition", "88Sr", "5_1S0", "5_3P1"]);
++    let shift = &red["isotope_shift"];
++    assert_eq!(shift["shift_mhz"].as_f64(), Some(-163.8174));
++    assert_eq!(shift["sigma_mhz"].as_f64(), Some(0.0002));
++    assert_eq!(shift["reference_species"], "88Sr");
++    assert!(red.get("isotope_shift_caveat").is_none());
++    assert!(reference.get("isotope_shift").is_none());
++    assert!(reference.get("isotope_shift_caveat").is_none());
++    let freq = red["frequency_ghz"].as_f64().unwrap();
++    let ref_freq = reference["frequency_ghz"].as_f64().unwrap();
++    assert!(((freq - ref_freq) + 0.1638174).abs() < 1e-7);
++    assert!((freq * red["wavelength_nm"].as_f64().unwrap() - fugu::constants::C_SI).abs() < 1e-6);
++
++    let clock = run_json(&["transition", "87Sr", "5_1S0", "5_3P0"]);
++    assert_eq!(clock["isotope_shift"]["shift_mhz"].as_f64(), Some(-62.188134004));
++    assert_eq!(clock["isotope_shift"]["centre_of_gravity"], true);
++    let out = run_raw(&["transition", "87Sr", "5_1S0", "5_3P0"]);
++    assert!(out.status.success());
++    let text = String::from_utf8(out.stdout).unwrap();
++    let line = text.lines().find(|s| s.contains("centre of gravity")).unwrap();
++    assert!(line.contains("-62.188134004") && line.contains("88Sr") && line.contains("MHz"));
++}
++
++#[test]
++fn cli_json_caveat_field() {
++    let repump = run_json(&["transition", "86Sr", "5_3P0", "6_3S1"]);
++    let reference = run_json(&["transition", "88Sr", "5_3P0", "6_3S1"]);
++    assert_eq!(
++        repump["isotope_shift_caveat"],
++        "no isotope-shift data for level 6_3S1 of 86Sr; frequency is that of 88Sr"
++    );
++    assert!(repump.get("isotope_shift").is_none());
++    assert_eq!(
++        repump["frequency_ghz"].as_f64().unwrap(),
++        reference["frequency_ghz"].as_f64().unwrap()
++    );
++}
+diff --git a/crates/fugu/src/atoms.rs b/crates/fugu/src/atoms.rs
+index 1d80f1a..fca6ddd 100644
+--- a/crates/fugu/src/atoms.rs
++++ b/crates/fugu/src/atoms.rs
+@@ -135,6 +135,24 @@ fn default_z_net() -> u32 {
+     1
+ }
+ 
++/// Measured shift of an excitation energy relative to the reference isotope, in MHz.
++#[derive(Debug, Clone, Serialize, Deserialize)]
++pub struct IsotopeLevelShift {
++    pub mhz: f64,
++    pub sigma_mhz: f64,
++    pub source: String,
++}
++
++/// Low-lying level shifts. The reference level defines zero in both isotopes.
++#[derive(Debug, Clone, Serialize, Deserialize)]
++pub struct IsotopeShiftTable {
++    pub reference_species: String,
++    pub reference_level: String,
++    #[serde(default)]
++    pub centre_of_gravity: bool,
++    pub levels_mhz: BTreeMap<String, IsotopeLevelShift>,
++}
++
+ /// Complete provenance-backed atomic record for one isotope or ion.
+ #[derive(Debug, Clone, Serialize, Deserialize)]
+ pub struct AtomData {
+@@ -169,6 +187,8 @@ pub struct AtomData {
+     pub quantum_defects: Option<QuantumDefectTable>,
+     #[serde(default)]
+     pub mqdt: Option<MqdtTable>,
++    #[serde(default, skip_serializing_if = "Option::is_none")]
++    pub isotope_shifts: Option<IsotopeShiftTable>,
+ }
+ 
+ impl AtomData {
+@@ -255,6 +275,7 @@ impl AtomData {
+             excited_core_thresholds_cm: BTreeMap::new(),
+             quantum_defects: None,
+             mqdt: None,
++            isotope_shifts: None,
+         })
+     }
+ 
+@@ -411,6 +432,31 @@ impl AtomData {
+         }
+     }
+ 
++    fn finish_loading(mut self) -> Result<Self> {
++        self.migrate_in_place();
++        if let Some(table) = &self.isotope_shifts {
++            let reference = &table.reference_level;
++            let mqdt = self.mqdt.as_ref().with_context(|| {
++                format!("isotope-shift reference level {reference} requires an MQDT level table")
++            })?;
++            if mqdt.low_n_levels_cm.get(reference) != Some(&0.0) {
++                bail!("isotope-shift reference level {reference} must exist at zero energy");
++            }
++            for (label, shift) in &table.levels_mhz {
++                if !mqdt.low_n_levels_cm.contains_key(label) {
++                    bail!("unknown isotope-shift level {label} in {}", self.species);
++                }
++                if label == reference && shift.mhz != 0.0 {
++                    bail!("isotope-shift reference level {reference} must have zero shift");
++                }
++                if shift.sigma_mhz <= 0.0 {
++                    bail!("isotope-shift sigma_mhz must be positive for level {label}");
++                }
++            }
++        }
++        Ok(self)
++    }
++
+     /// Return versioned metadata for Ritz series `series_key` (e.g. `"S1/2"`), if present.
+     pub fn series_meta(&self, series_key: &str) -> Option<&SeriesMeta> {
+         self.quantum_defects.as_ref()?.series_meta.get(series_key)
+@@ -511,10 +557,9 @@ const EMBEDDED_ATOMS: &[(&str, &str)] = &[];
+ pub fn list_atoms() -> Result<Vec<AtomData>> {
+     let mut out = Vec::with_capacity(EMBEDDED_ATOMS.len());
+     for &(name, raw) in EMBEDDED_ATOMS {
+-        let mut rec: AtomData =
++        let rec: AtomData =
+             serde_json::from_str(raw).with_context(|| format!("failed parsing embedded {name}"))?;
+-        rec.migrate_in_place();
+-        out.push(rec);
++        out.push(rec.finish_loading()?);
+     }
+     Ok(out)
+ }
+@@ -529,10 +574,9 @@ pub fn load_atom(species: &str) -> Result<AtomData> {
+     let q = species.trim();
+     for &(name, raw) in EMBEDDED_ATOMS {
+         if name.eq_ignore_ascii_case(q) {
+-            let mut rec: AtomData = serde_json::from_str(raw)
++            let rec: AtomData = serde_json::from_str(raw)
+                 .with_context(|| format!("failed parsing embedded {name}"))?;
+-            rec.migrate_in_place();
+-            return Ok(rec);
++            return rec.finish_loading();
+         }
+     }
+     let avail: Vec<&str> = EMBEDDED_ATOMS.iter().map(|&(k, _)| k).collect();
+@@ -543,8 +587,7 @@ pub fn load_atom(species: &str) -> Result<AtomData> {
+ pub fn load_atom_file(path: &Path) -> Result<AtomData> {
+     let raw = std::fs::read_to_string(path)
+         .with_context(|| format!("cannot read atom file {}", path.display()))?;
+-    let mut rec: AtomData = serde_json::from_str(&raw)
++    let rec: AtomData = serde_json::from_str(&raw)
+         .with_context(|| format!("invalid atom JSON in {}", path.display()))?;
+-    rec.migrate_in_place();
+-    Ok(rec)
++    rec.finish_loading()
+ }
+diff --git a/crates/fugu/src/dcb/dirac_fock.rs b/crates/fugu/src/dcb/dirac_fock.rs
+index 69b1904..8046017 100644
+--- a/crates/fugu/src/dcb/dirac_fock.rs
++++ b/crates/fugu/src/dcb/dirac_fock.rs
+@@ -69,6 +69,12 @@ impl DcbConfig {
+         }
+     }
+ 
++    /// Construct the standard radial grid before varying the nuclear potential.
++    pub(crate) fn radial_grid(&self) -> BSplineGrid {
++        let first_knot = (0.3 * self.nuclear.radius_scale_bohr()).clamp(1.0e-6, 1.0e-3);
++        BSplineGrid::new_sinh(self.r_max, self.n_spans, self.order_k, self.n_gauss, first_knot)
++    }
++
+     /// Pure Dirac-Coulomb configuration (Fermi nucleus, zero Breit, zero QED) for clean ablations.
+     pub fn coulomb_only(z: u32, mass_number_a: Option<u32>, z_net: u32) -> Self {
+         let mut cfg = Self::standard(z, mass_number_a, z_net);
+@@ -292,9 +298,7 @@ impl DiracFockAtom {
+     /// Solve the self-consistent four-component frozen-core Dirac-Coulomb-Breit-QED equations
+     /// and construct complete positive-energy no-pair spectra for all `l <= cfg.l_max`.
+     pub fn solve(cfg: DcbConfig) -> Self {
+-        let first_knot = (0.3 * cfg.nuclear.radius_scale_bohr()).clamp(1.0e-6, 1.0e-3);
+-        let grid =
+-            BSplineGrid::new_sinh(cfg.r_max, cfg.n_spans, cfg.order_k, cfg.n_gauss, first_knot);
++        let grid = cfg.radial_grid();
+         Self::solve_on_grid(cfg, grid)
+     }
+ 
+diff --git a/crates/fugu/src/dcb/divalent_e1.rs b/crates/fugu/src/dcb/divalent_e1.rs
+index b82497f..fe87c13 100644
+--- a/crates/fugu/src/dcb/divalent_e1.rs
++++ b/crates/fugu/src/dcb/divalent_e1.rs
+@@ -252,25 +252,6 @@ pub fn solve_low_n_e1(
+     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
+     cfg: &LowNE1Config,
+ ) -> Result<LowNE1Table, String> {
+-    if !DivalentClock4cConfig::recommended_open_core_shells(z).is_empty() {
+-        return Err(
+-            "open-core species are outside the validated domain of the low-n E1 table".into()
+-        );
+-    }
+-    if !matches!(z, 2 | 12 | 20 | 38 | 56) {
+-        return Err(format!("Z={z} is outside the validated domain of the low-n E1 table"));
+-    }
+-    if mass_number == 0
+-        || !cfg.r_max.is_finite()
+-        || cfg.r_max <= 0.0
+-        || cfg.n_spans < 4
+-        || cfg.n_orb_per_kappa == 0
+-        || cfg.n_roots_per_sector == 0
+-        || !cfg.id_tolerance_cm.is_finite()
+-        || cfg.id_tolerance_cm < 0.0
+-    {
+-        return Err("invalid isotope, basis size, root count or identification tolerance".into());
+-    }
+     let mut table = solve_table(z, mass_number, low_n_levels_cm, cfg)?;
+     if cfg.estimate_spread && low_n_levels_cm.is_some() && !table.amplitudes.is_empty() {
+         let larger = LowNE1Config {
+@@ -302,21 +283,54 @@ pub fn solve_low_n_e1(
+     Ok(table)
+ }
+ 
+-fn solve_table(
++pub(crate) fn low_n_df_config(
+     z: u32,
+     mass_number: u32,
+-    levels: Option<&BTreeMap<String, f64>>,
+     cfg: &LowNE1Config,
+-) -> Result<LowNE1Table, String> {
++) -> Result<DcbConfig, String> {
++    if !DivalentClock4cConfig::recommended_open_core_shells(z).is_empty() {
++        return Err(
++            "open-core species are outside the validated domain of the low-n E1 table".into()
++        );
++    }
++    if !matches!(z, 2 | 12 | 20 | 38 | 56) {
++        return Err(format!("Z={z} is outside the validated domain of the low-n E1 table"));
++    }
++    if mass_number == 0
++        || !cfg.r_max.is_finite()
++        || cfg.r_max <= 0.0
++        || cfg.n_spans < 4
++        || cfg.n_orb_per_kappa == 0
++        || cfg.n_roots_per_sector == 0
++        || !cfg.id_tolerance_cm.is_finite()
++        || cfg.id_tolerance_cm < 0.0
++    {
++        return Err("invalid isotope, basis size, root count or identification tolerance".into());
++    }
+     let mut df_cfg = DcbConfig::standard(z, Some(mass_number), 2);
+     df_cfg.r_max = cfg.r_max;
+     df_cfg.n_spans = cfg.n_spans;
+     df_cfg.order_k = 8;
+     df_cfg.n_gauss = 9;
+     df_cfg.l_max = cfg.l_max;
+-    let df = DiracFockAtom::solve(df_cfg);
++    Ok(df_cfg)
++}
++
++pub(crate) struct LowNCiSolution {
++    pub(crate) states: Vec<LowNState>,
++    eng: SigmaInfEngine,
++    ci: DivalentCiSpace,
++    sectors: BTreeMap<(usize, usize), CiSectorSolution>,
++}
++
++/// Identify roots on the supplied DF grid. E1 uses the same eigenvectors for its dipoles.
++pub(crate) fn solve_low_n_states(
++    df: &DiracFockAtom,
++    levels: Option<&BTreeMap<String, f64>>,
++    cfg: &LowNE1Config,
++) -> Result<LowNCiSolution, String> {
+     let eng = SigmaInfEngine::build(
+-        &df,
++        df,
+         SigmaInfConfig {
+             l_max: cfg.l_max,
+             n_virt_per_kappa: 30,
+@@ -330,7 +344,7 @@ fn solve_table(
+     );
+     let mut ci_cfg = DivalentClock4cConfig::default().ci_cfg;
+     ci_cfg.n_orb_per_kappa = cfg.n_orb_per_kappa;
+-    let ci = DivalentCiSpace::build(&df, &eng, None, ci_cfg);
++    let ci = DivalentCiSpace::build(df, &eng, None, ci_cfg);
+ 
+     let mut sectors = BTreeMap::new();
+     let mut states = Vec::new();
+@@ -366,6 +380,17 @@ fn solve_table(
+     }
+     states.sort_by(|a, b| a.e_ci_cm.total_cmp(&b.e_ci_cm));
+ 
++    Ok(LowNCiSolution { states, eng, ci, sectors })
++}
++
++fn solve_table(
++    z: u32,
++    mass_number: u32,
++    levels: Option<&BTreeMap<String, f64>>,
++    cfg: &LowNE1Config,
++) -> Result<LowNE1Table, String> {
++    let df = DiracFockAtom::solve(low_n_df_config(z, mass_number, cfg)?);
++    let LowNCiSolution { states, eng, ci, sectors } = solve_low_n_states(&df, levels, cfg)?;
+     let spinors = ci.brueckner_spinors(&df);
+     let z_norm = cfg.brueckner_z_norm.then(|| build_brueckner_z_norm(&df, &eng, &ci));
+     enum Dipole {
+diff --git a/crates/fugu/src/dcb/isotope_shift.rs b/crates/fugu/src/dcb/isotope_shift.rs
+new file mode 100644
+index 0000000..aa8c833
+--- /dev/null
++++ b/crates/fugu/src/dcb/isotope_shift.rs
+@@ -0,0 +1,96 @@
++//! Low-n divalent field shifts from the response of the CI excitation energies.
++
++use super::dirac_fock::{DcbConfig, DiracFockAtom};
++use super::divalent_e1::{low_n_df_config, solve_low_n_states, LowNE1Config};
++use super::nucleus::{NuclearModel, FM_TO_BOHR};
++use crate::constants::CM_TO_GHZ;
++use serde::{Deserialize, Serialize};
++use std::collections::BTreeMap;
++
++/// Field-shift constant of a labelled level relative to the CI ground state.
++#[derive(Debug, Clone, Serialize, Deserialize)]
++pub struct LevelFieldShift {
++    pub label: String,
++    pub f_mhz_per_fm2: f64,
++}
++
++/// Differentiate the CI excitation energies with respect to the mean-square charge
++/// radius. At both displaced radii the DF core, Sigma and CI relax on the reference
++/// isotope's radial grid, with fixed Fermi diffuseness and basis sizes.
++/// Catalog energies identify the roots. Only the CI energies enter the difference.
++pub fn compute_field_shift_constants(
++    z: u32,
++    mass_number: u32,
++    low_n_levels_cm: &BTreeMap<String, f64>,
++    cfg: &LowNE1Config,
++    delta_r_fm: f64,
++) -> Result<Vec<LevelFieldShift>, String> {
++    let df_cfg = low_n_df_config(z, mass_number, cfg)?;
++    field_shift_on_nucleus(df_cfg, low_n_levels_cm, cfg, delta_r_fm)
++}
++
++fn field_shift_on_nucleus(
++    df_cfg: DcbConfig,
++    levels: &BTreeMap<String, f64>,
++    cfg: &LowNE1Config,
++    delta_r_fm: f64,
++) -> Result<Vec<LevelFieldShift>, String> {
++    let NuclearModel::Fermi { r_rms_fm, a_bohr, .. } = df_cfg.nuclear else {
++        return Err("a point nucleus has no finite charge radius to vary".into());
++    };
++    let r_lo = r_rms_fm - delta_r_fm;
++    let r_hi = r_rms_fm + delta_r_fm;
++    if !(0.0 < r_lo && r_lo < r_rms_fm && r_rms_fm < r_hi && r_hi.is_finite()) {
++        return Err("radius step must give distinct, positive, finite rms radii".into());
++    }
++    // The standard sinh grid depends on nuclear size. Build it before displacing the nucleus.
++    let grid = df_cfg.radial_grid();
++    let solve_at = |r_fm| -> Result<_, String> {
++        let mut displaced = df_cfg.clone();
++        displaced.nuclear =
++            NuclearModel::fermi_with_diffuseness(displaced.z, r_fm, a_bohr / FM_TO_BOHR);
++        // For very small radii the Fermi constructor can reduce the requested skin thickness.
++        if !matches!(displaced.nuclear, NuclearModel::Fermi { a_bohr: a, .. }
++            if (a - a_bohr).abs() <= f64::EPSILON * a_bohr)
++        {
++            return Err(format!("radius {r_fm} fm cannot preserve the Fermi diffuseness"));
++        }
++        let df = DiracFockAtom::solve_on_grid(displaced, grid.clone());
++        if !df.scf_converged {
++            return Err(format!("DF did not converge at rms radius {r_fm} fm"));
++        }
++        Ok(solve_low_n_states(&df, Some(levels), cfg)?.states)
++    };
++
++    let lo = solve_at(r_lo)?;
++    let hi = solve_at(r_hi)?;
++    // Excitation-energy order can change between sectors. Pair by label and verify the root.
++    let lo_by_label: BTreeMap<_, _> = lo.iter().map(|s| (s.label.as_deref(), s)).collect();
++    let delta_r2 = (r_hi - r_lo) * (r_hi + r_lo);
++    hi.into_iter()
++        .map(|upper| {
++            let lower = lo_by_label[&upper.label.as_deref()];
++            let label = upper.label.expect("CI roots identified against the supplied catalog");
++            if (lower.j, lower.parity, lower.root) != (upper.j, upper.parity, upper.root) {
++                return Err(format!("CI root changed between displaced radii for {label}"));
++            }
++            let f_mhz_per_fm2 = (upper.e_ci_cm - lower.e_ci_cm) * (1000.0 * CM_TO_GHZ) / delta_r2;
++            Ok(LevelFieldShift { label, f_mhz_per_fm2 })
++        })
++        .collect()
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn point_nucleus_is_rejected() {
++        let cfg = LowNE1Config::default();
++        let mut df_cfg = low_n_df_config(38, 88, &cfg).unwrap();
++        df_cfg.nuclear = NuclearModel::Point;
++        let levels = BTreeMap::from([("5_1S0".to_owned(), 0.0)]);
++        let error = field_shift_on_nucleus(df_cfg, &levels, &cfg, 0.02).unwrap_err();
++        assert!(error.contains("point nucleus"), "{error}");
++    }
++}
+diff --git a/crates/fugu/src/dcb/mod.rs b/crates/fugu/src/dcb/mod.rs
+index d3b6ea9..1a4b622 100644
+--- a/crates/fugu/src/dcb/mod.rs
++++ b/crates/fugu/src/dcb/mod.rs
+@@ -13,6 +13,7 @@ pub mod ee_eom;
+ pub mod fno;
+ pub mod hyperfine;
+ pub mod ip_ccsd;
++pub mod isotope_shift;
+ pub mod mqdt_bloch;
+ pub mod nucleus;
+ pub mod qed;
+diff --git a/crates/fugu/src/dcb/nucleus.rs b/crates/fugu/src/dcb/nucleus.rs
+index 92cf1a7..339d8d9 100644
+--- a/crates/fugu/src/dcb/nucleus.rs
++++ b/crates/fugu/src/dcb/nucleus.rs
+@@ -51,6 +51,8 @@ pub fn default_r_rms_fm(z: u32, mass_number_a: Option<u32>) -> f64 {
+         (30, None | Some(64)) => 3.9283,
+         (37, Some(85)) => 4.2036,
+         (37, None | Some(87)) => 4.1989,
++        (38, Some(84)) => 4.2394,
++        (38, Some(86)) => 4.2307,
+         (38, Some(87)) => 4.2249,
+         (38, None | Some(88)) => 4.2240,
+         (48, None | Some(114)) => 4.6087,
+@@ -94,6 +96,8 @@ pub fn default_r_rms_unc_fm(z: u32, mass_number_a: Option<u32>) -> Option<f64> {
+         (30, None | Some(64)) => Some(0.0015),
+         (37, Some(85)) => Some(0.0024),
+         (37, None | Some(87)) => Some(0.0021),
++        (38, Some(84)) => Some(0.0024),
++        (38, Some(86)) => Some(0.0020),
+         (38, Some(87)) => Some(0.0019),
+         (38, None | Some(88)) => Some(0.0018),
+         (48, None | Some(114)) => Some(0.0023),
+diff --git a/crates/fugu/src/divalent.rs b/crates/fugu/src/divalent.rs
+index e700f2a..a126c3c 100644
+--- a/crates/fugu/src/divalent.rs
++++ b/crates/fugu/src/divalent.rs
+@@ -106,6 +106,62 @@ impl DivalentLevel {
+     }
+ }
+ 
++/// Measured isotope shift of the positive transition frequency, in MHz.
++#[derive(Debug, Clone, Serialize)]
++pub struct TransitionIsotopeShift {
++    pub reference_species: String,
++    pub shift_mhz: f64,
++    pub sigma_mhz: f64,
++    pub sources: Vec<String>,
++    pub centre_of_gravity: bool,
++}
++
++impl TransitionIsotopeShift {
++    pub(crate) fn from_levels(
++        data: &AtomData,
++        lv1: &DivalentLevel,
++        lv2: &DivalentLevel,
++    ) -> Result<Option<Self>, String> {
++        let Some(table) = &data.isotope_shifts else { return Ok(None) };
++        let (lower, upper) = if lv1.energy_cm <= lv2.energy_cm { (lv1, lv2) } else { (lv2, lv1) };
++        let lower = lower.display_label();
++        let upper = upper.display_label();
++        let lookup = |label: &str| {
++            if label == table.reference_level {
++                return Ok((0.0, 0.0, None));
++            }
++            let Some(shift) = table.levels_mhz.get(label) else {
++                let species = &data.species;
++                let both_anchors = data.mqdt.as_ref().is_some_and(|mqdt| {
++                    mqdt.low_n_levels_cm.contains_key(&lower)
++                        && mqdt.low_n_levels_cm.contains_key(&upper)
++                });
++                let frequency = if both_anchors {
++                    format!("frequency is that of {}", table.reference_species)
++                } else {
++                    format!("frequency uses the unshifted {species} model")
++                };
++                return Err(format!(
++                    "no isotope-shift data for level {label} of {species}; {frequency}"
++                ));
++            };
++            Ok((shift.mhz, shift.sigma_mhz, Some(shift.source.as_str())))
++        };
++        let (lo, sigma_lo, source_lo) = lookup(&lower)?;
++        let (hi, sigma_hi, source_hi) = lookup(&upper)?;
++        let mut sources: Vec<_> =
++            [source_lo, source_hi].into_iter().flatten().map(str::to_owned).collect();
++        sources.dedup();
++        Ok(Some(Self {
++            reference_species: table.reference_species.clone(),
++            shift_mhz: hi - lo,
++            sigma_mhz: sigma_hi.hypot(sigma_lo),
++            sources,
++            centre_of_gravity: table.centre_of_gravity,
++        }))
++    }
++}
++
+ /// Resolved ladder and MQDT evaluator for a divalent species.
+ #[derive(Debug, Clone)]
+ pub struct DivalentAtom {
+@@ -852,7 +908,7 @@ impl DivalentAtom {
+     ) -> SinglePhotonDriveResult {
+         let e1 = lv1.energy_au();
+         let e2 = lv2.energy_au();
+-        let omega_au = (e2 - e1).abs();
++        let omega_au = (e2 - e1).abs() + self.transition_offset_mhz(lv1, lv2) / HA_TO_MHZ;
+         let freq_ghz = omega_au * HA_TO_GHZ;
+         let wl_nm = omega_au_to_wavelength_nm(omega_au);
+         let j_upper = if e2 >= e1 { lv2.j } else { lv1.j };
+@@ -2785,9 +2841,24 @@ impl DivalentAtom {
+         )
+     }
+ 
+-    /// Frequency difference in GHz between two divalent levels.
++    /// Measured upper-minus-lower level shift relative to the table's reference isotope.
++    /// Returns `Ok(None)` for a record without a table, or a caveat for a missing level.
++    pub fn transition_isotope_shift(
++        &self,
++        lv1: &DivalentLevel,
++        lv2: &DivalentLevel,
++    ) -> Result<Option<TransitionIsotopeShift>, String> {
++        TransitionIsotopeShift::from_levels(&self.data, lv1, lv2)
++    }
++
++    fn transition_offset_mhz(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
++        self.transition_isotope_shift(lv1, lv2).ok().flatten().map_or(0.0, |s| s.shift_mhz)
++    }
++
++    /// Positive transition frequency in GHz, including the measured isotope shift when available.
+     pub fn transition_ghz(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
+         (lv2.energy_cm - lv1.energy_cm).abs() * CM_TO_GHZ
++            + self.transition_offset_mhz(lv1, lv2) / 1000.0
+     }
+ }
+ 
+diff --git a/crates/fugu/src/lib.rs b/crates/fugu/src/lib.rs
+index 6652bb0..c07f424 100644
+--- a/crates/fugu/src/lib.rs
++++ b/crates/fugu/src/lib.rs
+@@ -92,6 +92,7 @@ pub use dcb::ip_ccsd::{
+     solve_cbs_ip_ccsd_core_holes, solve_ip_eom_ccsd, CbsIpHoleConfig, CbsIpHoleState, IpHoleState,
+     IpPairAmplitude,
+ };
++pub use dcb::isotope_shift::{compute_field_shift_constants, LevelFieldShift};
+ pub use dcb::mqdt_bloch::{
+     AbInitioDivalentLevel, BlochMqdtEval, BlochMqdtSector, DivalentBlochMqdtWorkspace, MqdtChannel,
+ };
+diff --git a/crates/fugu/src/uncertainty.rs b/crates/fugu/src/uncertainty.rs
+index c605bfd..e9aa39c 100644
+--- a/crates/fugu/src/uncertainty.rs
++++ b/crates/fugu/src/uncertainty.rs
+@@ -16,7 +16,7 @@ use crate::alkali::{
+ use crate::atoms::{AtomData, SeriesSource};
+ use crate::ci_rpa::CiRpaResult;
+ use crate::constants::{l_letter, CM_TO_GHZ};
+-use crate::divalent::DivalentLevel;
++use crate::divalent::{DivalentLevel, TransitionIsotopeShift};
+ use crate::fields::{LifetimeResult, SinglePhotonDriveResult, StarkResult, ZeemanResult};
+ use crate::hyperfine_mqdt::HyperfineMqdtLevel;
+ use crate::mqdt_fit::MqdtFitResult;
+@@ -737,10 +737,33 @@ pub fn divalent_transition_unc(
+     lv2: &DivalentLevel,
+     freq_ghz: f64,
+     wl_nm: f64,
++) -> TransitionUncertainty {
++    divalent_transition_unc_with_basis(
++        data,
++        lv1,
++        lv2,
++        freq_ghz,
++        wl_nm,
++        "quadrature of divalent MQDT level uncertainties",
++    )
++}
++
++fn divalent_transition_unc_with_basis(
++    data: &AtomData,
++    lv1: &DivalentLevel,
++    lv2: &DivalentLevel,
++    freq_ghz: f64,
++    wl_nm: f64,
++    basis: &str,
+ ) -> TransitionUncertainty {
+     let u1 = divalent_level_unc(data, lv1);
+     let u2 = divalent_level_unc(data, lv2);
+-    let freq_unc = u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc);
++    let mut freq_unc = u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc);
++    let mut basis = basis.to_owned();
++    if let Ok(Some(shift)) = TransitionIsotopeShift::from_levels(data, lv1, lv2) {
++        freq_unc = freq_unc.hypot(shift.sigma_mhz / 1000.0);
++        basis.push_str(" + measured isotope-shift uncertainty");
++    }
+     let wl_unc =
+         if freq_ghz > 0.0 && wl_nm.is_finite() { wl_nm * (freq_unc / freq_ghz) } else { 0.0 };
+     TransitionUncertainty {
+@@ -749,7 +772,7 @@ pub fn divalent_transition_unc(
+         reduced_e1_ea0_unc: None,
+         reduced_e2_ea02_unc: None,
+         omega_rabi_mhz_unc: None,
+-        basis: "quadrature of divalent MQDT level uncertainties".to_string(),
++        basis,
+         caveat: u1.caveat.or(u2.caveat),
+     }
+ }
+@@ -1359,36 +1382,24 @@ pub fn divalent_single_photon_drive_unc(
+     lv2: &DivalentLevel,
+     res: &SinglePhotonDriveResult,
+ ) -> TransitionUncertainty {
+-    let u1 = divalent_level_unc(data, lv1);
+-    let u2 = divalent_level_unc(data, lv2);
+-    let freq_unc = u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc);
+-    let wl_unc = if res.frequency_ghz > 0.0 && res.wavelength_nm.is_finite() {
+-        res.wavelength_nm * (freq_unc / res.frequency_ghz)
+-    } else {
+-        0.0
+-    };
++    let mut unc = divalent_transition_unc_with_basis(
++        data,
++        lv1,
++        lv2,
++        res.frequency_ghz,
++        res.wavelength_nm,
++        "MQDT level quadrature",
++    );
+     let rel = 0.05;
+     if res.multipole == "E2" {
+-        TransitionUncertainty {
+-            frequency_ghz_unc: freq_unc,
+-            wavelength_nm_unc: wl_unc,
+-            reduced_e1_ea0_unc: None,
+-            reduced_e2_ea02_unc: Some(res.reduced_me_au.abs() * rel),
+-            omega_rabi_mhz_unc: res.omega_rabi_mhz.map(|w| w.abs() * rel),
+-            basis: "MQDT level quadrature + channel-weighted Numerov E2 (5%)".to_string(),
+-            caveat: u1.caveat.or(u2.caveat),
+-        }
++        unc.reduced_e2_ea02_unc = Some(res.reduced_me_au.abs() * rel);
++        unc.basis.push_str(" + channel-weighted Numerov E2 (5%)");
+     } else {
+-        TransitionUncertainty {
+-            frequency_ghz_unc: freq_unc,
+-            wavelength_nm_unc: wl_unc,
+-            reduced_e1_ea0_unc: Some(res.reduced_me_au.abs() * rel),
+-            reduced_e2_ea02_unc: None,
+-            omega_rabi_mhz_unc: res.omega_rabi_mhz.map(|w| w.abs() * rel),
+-            basis: "MQDT level quadrature + channel-weighted E1 dipole (5%)".to_string(),
+-            caveat: u1.caveat.or(u2.caveat),
+-        }
++        unc.reduced_e1_ea0_unc = Some(res.reduced_me_au.abs() * rel);
++        unc.basis.push_str(" + channel-weighted E1 dipole (5%)");
+     }
++    unc.omega_rabi_mhz_unc = res.omega_rabi_mhz.map(|w| w.abs() * rel);
++    unc
+ }
+ 
+ /// Uncertainty estimate for divalent channel-weighted radiative and BBR lifetimes.
+diff --git a/crates/fugu/tests/isotope_shifts.rs b/crates/fugu/tests/isotope_shifts.rs
+new file mode 100644
+index 0000000..896758d
+--- /dev/null
++++ b/crates/fugu/tests/isotope_shifts.rs
+@@ -0,0 +1,254 @@
++//! Measured isotope shifts and computed field-shift constants for low-lying divalent levels.
++
++use fugu::divalent::TransitionIsotopeShift;
++use fugu::{load_atom, load_atom_file, AtomData, DivalentAtom, StateSpec};
++use serde_json::{json, Value};
++use std::collections::BTreeMap;
++
++fn load_external(record: &Value, case: &str) -> anyhow::Result<AtomData> {
++    let path =
++        std::env::temp_dir().join(format!("fugu-isotope-{case}-{}.json", std::process::id()));
++    std::fs::write(&path, serde_json::to_vec(record)?)?;
++    let result = load_atom_file(&path);
++    std::fs::remove_file(path)?;
++    result
++}
++
++#[test]
++fn sr86_table_loads_with_four_levels() {
++    let atom = load_atom("86Sr").unwrap();
++    let table = atom.isotope_shifts.unwrap();
++    assert_eq!(table.reference_species, "88Sr");
++    assert_eq!(table.reference_level, "5_1S0");
++    assert!(!table.centre_of_gravity);
++    assert_eq!(table.levels_mhz.len(), 3); // plus the reference level at zero
++    assert!(table.levels_mhz.contains_key("5_3P0"));
++    assert!(table.levels_mhz["5_1P1"].source.contains("weighted mean of inconsistent data"));
++    let red = &table.levels_mhz["5_3P1"];
++    assert_eq!((red.mhz, red.sigma_mhz), (-163.8174, 0.0002));
++    assert_eq!(red.source, "arXiv:2507.10487v2 Table 7");
++    assert_eq!(
++        atom.mqdt.unwrap().low_n_levels_cm,
++        load_atom("88Sr").unwrap().mqdt.unwrap().low_n_levels_cm
++    );
++}
++
++#[test]
++fn sr87_is_centre_of_gravity_and_has_3s1() {
++    let table = load_atom("87Sr").unwrap().isotope_shifts.unwrap();
++    assert!(table.centre_of_gravity);
++    let repump = &table.levels_mhz["6_3S1"];
++    assert_eq!((repump.mhz, repump.sigma_mhz), (-54.90, 0.30));
++    let clock = &table.levels_mhz["5_3P0"];
++    assert_eq!((clock.mhz, clock.sigma_mhz), (-62.188134004, 0.000000010));
++}
++
++#[test]
++fn sr88_has_no_table() {
++    assert!(load_atom("88Sr").unwrap().isotope_shifts.is_none());
++}
++
++#[test]
++fn unknown_label_is_a_load_error() {
++    let mut record = serde_json::to_value(load_atom("86Sr").unwrap()).unwrap();
++    let levels = record["isotope_shifts"]["levels_mhz"].as_object_mut().unwrap();
++    let shift = levels.remove("5_3P1").unwrap();
++    levels.insert("9_3P1".to_owned(), shift);
++    let err = load_external(&record, "unknown").unwrap_err().to_string();
++    assert!(err.contains("9_3P1"), "{err}");
++}
++
++#[test]
++fn invalid_reference_level_or_sigma_is_a_load_error() {
++    let record = serde_json::to_value(load_atom("86Sr").unwrap()).unwrap();
++    for label in ["9_3P1", "5_3P0"] {
++        let mut invalid = record.clone();
++        invalid["isotope_shifts"]["reference_level"] = json!(label);
++        let err = load_external(&invalid, "reference").unwrap_err().to_string();
++        assert!(err.contains(label), "{err}");
++    }
++    for sigma in [0.0, -0.0002] {
++        let mut invalid = record.clone();
++        invalid["isotope_shifts"]["levels_mhz"]["5_3P1"]["sigma_mhz"] = json!(sigma);
++        let err = load_external(&invalid, "sigma").unwrap_err().to_string();
++        assert!(err.contains("5_3P1"), "{err}");
++    }
++}
++
++#[test]
++fn atom_file_without_block_still_loads() {
++    let mut record = serde_json::to_value(load_atom("88Sr").unwrap()).unwrap();
++    record.as_object_mut().unwrap().remove("isotope_shifts");
++    let atom = load_external(&record, "legacy").unwrap();
++    assert_eq!(atom.species, "88Sr");
++    assert!(atom.isotope_shifts.is_none());
++}
++
++fn transition_shift(
++    species: &str,
++    a: &str,
++    b: &str,
++) -> Result<Option<TransitionIsotopeShift>, String> {
++    let atom = DivalentAtom::new(load_atom(species).unwrap()).unwrap();
++    let level = |label| {
++        let st = StateSpec::parse(label).unwrap();
++        atom.level(st.n, st.l, st.s as usize, st.j).unwrap()
++    };
++    atom.transition_isotope_shift(&level(a), &level(b))
++}
++
++#[test]
++fn sr86_689_shift() {
++    let shift = transition_shift("86Sr", "5_1S0", "5_3P1").unwrap().unwrap();
++    assert_eq!((shift.shift_mhz, shift.sigma_mhz), (-163.8174, 0.0002));
++    assert_eq!(shift.reference_species, "88Sr");
++    assert_eq!(shift.sources, ["arXiv:2507.10487v2 Table 7"]);
++    assert!(!shift.centre_of_gravity);
++}
++
++#[test]
++fn sr86_clock_shift() {
++    for (a, b) in [("5_1S0", "5_3P0"), ("5_3P0", "5_1S0")] {
++        let shift = transition_shift("86Sr", a, b).unwrap().unwrap();
++        assert_eq!((shift.shift_mhz, shift.sigma_mhz), (-162.939, 0.011));
++    }
++}
++
++#[test]
++fn sr87_679_shift() {
++    let shift = transition_shift("87Sr", "5_3P0", "6_3S1").unwrap().unwrap();
++    assert!((shift.shift_mhz - 7.29).abs() < 0.01);
++    assert_eq!(shift.sigma_mhz, 0.30_f64.hypot(0.000000010));
++    assert!(shift.centre_of_gravity);
++    assert!(shift.sources.iter().any(|s| s.contains("Table 8")));
++    assert!(shift.sources.iter().any(|s| s.contains("Table 11")));
++}
++
++#[test]
++fn sr84_461_shift() {
++    let shift = transition_shift("84Sr", "5_1S0", "5_1P1").unwrap().unwrap();
++    assert_eq!((shift.shift_mhz, shift.sigma_mhz), (-275.0, 3.0));
++    assert!(shift.sources[0].contains("weighted mean of inconsistent data"));
++}
++
++#[test]
++fn sr88_reports_no_shift() {
++    assert!(transition_shift("88Sr", "5_1S0", "5_3P1").unwrap().is_none());
++}
++
++#[test]
++fn missing_level_is_a_caveat() {
++    let err = transition_shift("86Sr", "5_3P0", "6_3S1").unwrap_err();
++    assert_eq!(err, "no isotope-shift data for level 6_3S1 of 86Sr; frequency is that of 88Sr");
++}
++
++#[test]
++fn modelled_rydberg_line_identifies_its_frequency_model() {
++    let err = transition_shift("86Sr", "5_3P0", "30_3S1").unwrap_err();
++    assert!(err.contains("30_3S1") && err.contains("unshifted 86Sr model"), "{err}");
++}
++
++#[test]
++fn nonzero_shift_for_reference_level_is_a_load_error() {
++    let mut record = serde_json::to_value(load_atom("86Sr").unwrap()).unwrap();
++    record["isotope_shifts"]["levels_mhz"]["5_1S0"] =
++        record["isotope_shifts"]["levels_mhz"]["5_3P1"].clone();
++    let err = load_external(&record, "nonzero-ground").unwrap_err().to_string();
++    assert!(err.contains("5_1S0"), "{err}");
++}
++
++#[test]
++fn measured_shift_sigma_reaches_transition_uncertainties() {
++    use fugu::uncertainty::{
++        divalent_level_unc, divalent_single_photon_drive_unc, divalent_transition_unc,
++    };
++
++    let atom = DivalentAtom::new(load_atom("84Sr").unwrap()).unwrap();
++    let lower = atom.level(5, 0, 0, 0.0).unwrap();
++    let upper = atom.level(5, 1, 0, 1.0).unwrap();
++    let drive = atom.compute_single_photon_drive(&lower, &upper, "e1", None);
++    let sigma = |lv| divalent_level_unc(&atom.data, lv).binding_energy_ghz_unc;
++    let expected_ghz = sigma(&lower).hypot(sigma(&upper)).hypot(3.0 / 1000.0);
++    for unc in [
++        divalent_single_photon_drive_unc(&atom.data, &lower, &upper, &drive),
++        divalent_transition_unc(
++            &atom.data,
++            &lower,
++            &upper,
++            drive.frequency_ghz,
++            drive.wavelength_nm,
++        ),
++    ] {
++        assert_eq!(unc.frequency_ghz_unc, expected_ghz);
++        assert!(
++            (unc.wavelength_nm_unc - drive.wavelength_nm * expected_ghz / drive.frequency_ghz)
++                .abs()
++                < 1e-15
++        );
++        assert!(unc.basis.contains("isotope"));
++    }
++}
++
++fn sr_field_shifts() -> &'static [BTreeMap<String, f64>; 2] {
++    use std::sync::OnceLock;
++    use std::time::Instant;
++
++    // Both tests wait on the same initialization. Only one CI solve runs at a time.
++    static SHIFTS: OnceLock<[BTreeMap<String, f64>; 2]> = OnceLock::new();
++    SHIFTS.get_or_init(|| {
++        let levels = load_atom("88Sr").unwrap().mqdt.unwrap().low_n_levels_cm;
++        [0.01, 0.02].map(|delta| {
++            let start = Instant::now();
++            let shifts = fugu::compute_field_shift_constants(
++                38,
++                88,
++                &levels,
++                &fugu::LowNE1Config::default(),
++                delta,
++            )
++            .unwrap();
++            eprintln!("88Sr delta {delta:.2} fm, wall time {:.3} s", start.elapsed().as_secs_f64());
++            assert_eq!(shifts.len(), 11);
++            let values: BTreeMap<_, _> = shifts
++                .into_iter()
++                .map(|s| {
++                    eprintln!("{} {:+.9} MHz/fm^2", s.label, s.f_mhz_per_fm2);
++                    (s.label, s.f_mhz_per_fm2)
++                })
++                .collect();
++            assert!(levels.keys().eq(values.keys()));
++            values
++        })
++    })
++}
++
++#[test]
++fn field_shift_is_linear_in_delta_r() {
++    let [small, large] = sr_field_shifts();
++    assert_eq!((small["5_1S0"], large["5_1S0"]), (0.0, 0.0));
++    for (label, &f) in large {
++        if label != "5_1S0" {
++            let difference = (small[label] / f - 1.0).abs();
++            assert!(difference < 0.01, "{label}: relative difference {difference}");
++        }
++    }
++}
++
++#[test]
++fn field_shift_sign_for_s_electron_loss() {
++    for values in sr_field_shifts() {
++        let (clock, red) = (values["5_3P0"], values["5_3P1"]);
++        assert!(clock < 0.0 && red < 0.0, "clock {clock}, red {red}");
++        assert!(((red - clock) / clock).abs() < 0.02, "clock {clock}, red {red}");
++    }
++}
++
++#[test]
++fn am2013_has_sr84_and_sr86() {
++    for (a, r, sigma) in
++        [(84, 4.2394, 0.0024), (86, 4.2307, 0.0020), (87, 4.2249, 0.0019), (88, 4.2240, 0.0018)]
++    {
++        assert_eq!(fugu::default_r_rms_fm(38, Some(a)), r, "{a}Sr");
++        assert_eq!(fugu::default_r_rms_unc_fm(38, Some(a)), Some(sigma), "{a}Sr");
++    }
++}
+diff --git a/docs/manual.typ b/docs/manual.typ
+index f355fb8..5e23d3c 100644
+--- a/docs/manual.typ
++++ b/docs/manual.typ
+@@ -146,6 +146,27 @@ Three unambiguous state label formats are accepted across all commands:
+ 
+ Every physics command displays an estimated 1-sigma $plus.minus$ uncertainty inline on the terminal using standard UTF-8 physics notation together with its physical basis and any active regime caveat, while `--json` emits the same numeric error budget under pure-ASCII keys inside an additive `"uncertainty"` object with structured `"components"` (`input_unc`, `numerical_unc`, `truncation_unc`, `model_discrepancy_status`, and optional `pole_proximity`). Calibrated alkali levels propagate per-series `series_meta` uncertainties (`sigma_mu`, `threshold_unc_cm`, and optional correlation) analytically via `propagate_ritz_level_sigma`; pair interactions propagate live discarded-space $Q$-space truncation estimates (`truncation_est_c6_ghz_um6`); divalent MQDT levels flag perturber-crossing proximity (`PoleProximityStatus`); uncalibrated frozen-core regimes and four-component convergence ladders (`compute_dcb_convergence_ladder`) mark `model_discrepancy_unquantified` explicitly rather than hiding systematic gaps inside inflated error bars.
+ 
++== Isotope shifts
++
++For low-lying transitions in 84Sr, 86Sr and 87Sr, the isotope shift is
++$delta nu = nu_A - nu_"ref"$, with 88Sr as the reference. A negative shift places
++the line below the 88Sr frequency. The `isotope_shift` JSON field gives the
++upper level's measured shift minus the lower level's shift, in MHz, together
++with their uncertainties combined in quadrature and the measurement sources.
++The ground level defines zero. The 87Sr shifts refer to the centre of gravity
++of the hyperfine components, identified by `centre_of_gravity: true`.
++
++For example, `fugu transition 86Sr 5_1S0 5_3P1 --json` gives
++`shift_mhz = -163.8174` and `sigma_mhz = 0.0002` for the 689 nm line.
++The shift lowers `frequency_ghz` by 0.1638174 GHz. Use `shift_mhz` directly
++to retain the precision of the measurement.
++#link("https://arxiv.org/html/2507.10487v2")[Pucher et al., Table 7.]
++
++If either low-lying level lacks a shift, `isotope_shift_caveat` names the
++missing level and the command gives the reference frequency. For a transition
++involving a Rydberg level, the caveat identifies the isotope's unshifted
++level model.
++
+ == Global CLI flags
+ 
+ #table(
