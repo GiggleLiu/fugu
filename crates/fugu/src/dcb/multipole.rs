@@ -1,9 +1,10 @@
-//! Bare four-component electromagnetic multipoles in the length and static-field limits.
+//! Four-component electromagnetic multipoles in the length and static-field limits.
 
-use crate::angular::ck_j;
-use crate::constants::{ALPHA_FS, TIME_AU_S};
+use crate::angular::{ck_j, wigner6j};
+use crate::constants::{ALPHA_FS, G_S, TIME_AU_S};
 use crate::dcb::all_order::{ActiveOrb, CoulombSpace};
-use crate::dcb::bspline::DiracSpinor;
+use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
+use crate::dcb::ci_mbpt::phase_f;
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::dcb::hyperfine::m1_angular;
 
@@ -77,6 +78,34 @@ pub fn reduced_magnetic_dipole_matrix(df: &DiracFockAtom, cs: &CoulombSpace) -> 
     reduced_matrix(cs, |a, b| m1_angular(a.kappa, b.kappa), |a, b| magnetic_dipole_radial(df, a, b))
 }
 
+/// Reduced magnetic dipole in Bohr magnetons with the free-electron anomalous
+/// moment `(G_S - 2) β S`. Its nonrelativistic limit is `L + G_S S`.
+pub fn reduced_magnetic_dipole_with_qed(
+    df: &DiracFockAtom,
+    a: &DiracSpinor,
+    b: &DiracSpinor,
+) -> f64 {
+    reduced_magnetic_dipole(df, a, b)
+        + magnetic_dipole_anomaly(df, a.kappa, b.kappa, (&a.p, &a.q), (&b.p, &b.q))
+}
+
+/// Reduced magnetic dipole matrix with the free-electron anomalous moment in
+/// Bohr magnetons, indexed by `bra * cs.n_orb() + ket`.
+pub fn reduced_magnetic_dipole_matrix_with_qed(df: &DiracFockAtom, cs: &CoulombSpace) -> Vec<f64> {
+    let mut matrix = reduced_magnetic_dipole_matrix(df, cs);
+    let n = cs.n_orb();
+    for (p, a) in cs.orbs.iter().enumerate() {
+        for (q, b) in cs.orbs[..=p].iter().enumerate() {
+            let anomaly = magnetic_dipole_anomaly(df, a.kappa, b.kappa, (&a.p, &a.q), (&b.p, &b.q));
+            matrix[p * n + q] += anomaly;
+            if p != q {
+                matrix[q * n + p] += phase_f(a.j - b.j) * anomaly;
+            }
+        }
+    }
+    matrix
+}
+
 /// Landé factor from a diagonal reduced magnetic dipole matrix element in Bohr magnetons.
 pub fn lande_g(j: f64, reduced_m1_mu_b: f64) -> f64 {
     if j <= 0.0 {
@@ -110,6 +139,41 @@ fn magnetic_dipole_radial(df: &DiracFockAtom, (pa, qa): Radial<'_>, (pb, qb): Ra
         .map(|(i, (&r, &w))| w * r * (pa[i] * qb[i] + qa[i] * pb[i]))
         .sum::<f64>()
         / ALPHA_FS
+}
+
+fn magnetic_dipole_anomaly(
+    df: &DiracFockAtom,
+    ka: i32,
+    kb: i32,
+    (pa, qa): Radial<'_>,
+    (pb, qb): Radial<'_>,
+) -> f64 {
+    let large = spin_dipole_angular(ka, kb);
+    let small = spin_dipole_angular(-ka, -kb);
+    if large == 0.0 && small == 0.0 {
+        return 0.0;
+    }
+    // β reverses the sign of the lower-component contribution.
+    (G_S - 2.0)
+        * df.grid
+            .w
+            .iter()
+            .enumerate()
+            .map(|(i, &w)| w * (large * pa[i] * pb[i] - small * qa[i] * qb[i]))
+            .sum::<f64>()
+}
+
+// Reduced S^(1) for spin-first (1/2, l) j spinors, as in ck_j.
+fn spin_dipole_angular(ka: i32, kb: i32) -> f64 {
+    let l = l_from_kappa(ka);
+    if l != l_from_kappa(kb) {
+        return 0.0;
+    }
+    let (ja, jb) = (j_from_kappa(ka), j_from_kappa(kb));
+    let l = l as f64;
+    phase_f(0.5 + l + jb + 1.0)
+        * (1.5 * (2.0 * ja + 1.0) * (2.0 * jb + 1.0)).sqrt()
+        * wigner6j(0.5, ja, l, jb, 0.5, 1.0)
 }
 
 fn reduced_matrix(

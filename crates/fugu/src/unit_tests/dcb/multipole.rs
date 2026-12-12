@@ -37,6 +37,49 @@ fn test_hydrogenic_1s_zeeman_matches_breit() {
 }
 
 #[test]
+fn test_hydrogen_magnetic_dipole_with_qed_matches_spin_first_coupling() {
+    use crate::dcb::bspline::l_bar_from_kappa;
+
+    let df = point_atom(1);
+    let s = df.orbital(1, 0, 0.5).unwrap();
+    let p1 = df.orbital(2, 1, 0.5).unwrap();
+    let p3 = df.orbital(2, 1, 1.5).unwrap();
+    for (a, b) in [(s, s), (p1, p1), (p3, p3), (p1, p3), (p3, p1)] {
+        let reduce =
+            (-1.0_f64).powi((a.j - 0.5) as i32) / wigner3j(a.j, 1.0, b.j, -0.5, 0.0, 0.5);
+        let coupled = |l: usize, projection: fn(f64, f64) -> f64| {
+            [-0.5, 0.5]
+                .iter()
+                .map(|&ms| {
+                    let ml = 0.5 - ms;
+                    projection(ml, ms)
+                        * clebsch_gordan(0.5, ms, l as f64, ml, a.j, 0.5)
+                        * clebsch_gordan(0.5, ms, l as f64, ml, b.j, 0.5)
+                })
+                .sum::<f64>()
+                * reduce
+        };
+        let actual = reduced_magnetic_dipole_with_qed(&df, a, b);
+        let nonrel = coupled(a.l, |ml, ms| ml + G_S * ms);
+        let overlap = |x: &[f64], y: &[f64]| {
+            df.grid.w.iter().zip(x.iter().zip(y)).map(|(w, (x, y))| w * x * y).sum::<f64>()
+        };
+        let large = overlap(&a.p, &b.p);
+        assert!((actual * large.signum() - nonrel).abs() < 1e-4);
+
+        let la_small = l_bar_from_kappa(a.kappa);
+        let small = if la_small == l_bar_from_kappa(b.kappa) {
+            overlap(&a.q, &b.q) * coupled(la_small, |_, ms| ms)
+        } else {
+            0.0
+        };
+        let expected_anomaly = (G_S - 2.0) * (large * coupled(a.l, |_, ms| ms) - small);
+        let actual_anomaly = actual - reduced_magnetic_dipole(&df, a, b);
+        assert!((actual_anomaly - expected_anomaly).abs() < 1e-14);
+    }
+}
+
+#[test]
 fn test_hydrogenic_2p_electric_quadrupole_and_zeeman() {
     let df = point_atom(1);
     let p1 = df.orbital(2, 1, 0.5).unwrap();
@@ -88,6 +131,7 @@ fn test_hydrogenic_2p_electric_quadrupole_and_zeeman() {
     let e1_matrix = reduced_e1_matrix(&cs);
     let e2_matrix = reduced_e2_matrix(&df, &cs);
     let m1_matrix = reduced_magnetic_dipole_matrix(&df, &cs);
+    let m1_qed_matrix = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
     for a in &cs.orbs {
         for b in &cs.orbs {
             let entry = a.idx * cs.n_orb() + b.idx;
@@ -96,6 +140,10 @@ fn test_hydrogenic_2p_electric_quadrupole_and_zeeman() {
             assert!((e1_matrix[entry] - reduced_e1(&df, da, db)).abs() < 1e-14);
             assert!((e2_matrix[entry] - reduced_e2(&df, da, db)).abs() < 1e-14);
             assert!((m1_matrix[entry] - reduced_magnetic_dipole(&df, da, db)).abs() < 1e-14);
+            assert!(
+                (m1_qed_matrix[entry] - reduced_magnetic_dipole_with_qed(&df, da, db)).abs()
+                    < 1e-14
+            );
         }
     }
 }

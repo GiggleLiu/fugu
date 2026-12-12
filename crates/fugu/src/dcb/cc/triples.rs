@@ -1,10 +1,10 @@
 //! Connected triples in particle-pair and hole-pair angular momentum coupling.
 pub(super) mod basis;
+mod connected;
 mod ea;
-mod hamiltonian;
+mod magnetic;
 pub(super) mod moments;
-mod parentage;
-mod product;
+mod wick;
 
 use super::{basis::Basis, hbar::RadialHBar, sector_2p2h::Sector, solver, EeRoot, EeSector};
 use crate::dcb::all_order::CoulombSpace;
@@ -12,13 +12,10 @@ use crate::dcb::cc::tensor::hat;
 use anyhow::{ensure, Result};
 use basis::{triples, Triple};
 pub use ea::EaTriples;
-use hamiltonian::Hamiltonian;
 use moments::{Deexcitation, GroundMoments, LeftMoments};
-use parentage::Side;
-use product::{Ket, Products, Vector};
 #[cfg(not(target_arch = "wasm32"))]
 use rayon::prelude::*;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// Additive excitation-energy corrections in Hartree, using the literal
 /// commutators with the second-order ground triples and relaxed SD amplitudes.
@@ -34,8 +31,7 @@ pub struct EeTriples {
     pub total: f64,
 }
 
-/// State-independent scalar amplitudes in radial coordinates. Each sector
-/// registers its own parentage IDs, with the scalar amplitudes in the same order.
+/// State-independent scalar amplitudes in radial coordinates.
 pub(super) struct CoreTriples {
     key: u64,
     particles: Vec<Triple>,
@@ -45,7 +41,7 @@ pub(super) struct CoreTriples {
     t3: Vec<Vec<(usize, f64)>>,
     dt: Vec<f64>,
     t2: Vec<f64>,
-    g2: Vec<f64>,
+    contractions: OnceLock<connected::Contractions>,
 }
 
 fn parity_energy(cs: &CoulombSpace, t: &Triple) -> (usize, f64) {
@@ -116,85 +112,21 @@ impl CoreTriples {
             (even.basis, t3, dt)
         };
         let mut t2 = Vec::with_capacity(scalar.doubles.len());
-        let mut g2 = Vec::with_capacity(scalar.doubles.len());
         for d in &scalar.doubles {
             let fac = hat(d.jp as f64);
             t2.push(fac * h.ladders.t2(d.jp, d.a, d.b, d.i, d.j));
-            g2.push(fac * h.ladders.oovv(d.jp, d.i, d.j, d.a, d.b));
         }
-        Ok(Self { key: h.key, particles, particles_energies, holes, scalar, t3, dt, t2, g2 })
-    }
-
-    fn register(&self, pr: &mut Products) -> (CoreVectors, Vec<usize>) {
-        let sd = pr.sd(&self.scalar);
-        let doubles = &sd[self.scalar.singles.len()..];
-        let pid: Vec<_> = self.particles.iter().map(|p| pr.side.triple_id(p)).collect();
-        let mut t3 = Vector::new();
-        for (q, amplitudes) in self.holes.iter().zip(&self.t3) {
-            let h = pr.side.triple_id(q);
-            for &(i, v) in amplitudes {
-                t3.insert(Ket { p: pid[i], h, k: 0 }, v);
-            }
-        }
-        let t2 = doubles.iter().copied().zip(self.t2.iter().copied()).collect();
-        let g2 = doubles.iter().copied().zip(self.g2.iter().copied()).collect();
-        let dt = product::vector(&sd, &self.dt);
-        (CoreVectors { t2, g2, t3, dt }, pid)
-    }
-}
-
-struct CoreVectors {
-    t2: Vector,
-    g2: Vector,
-    t3: Vector,
-    dt: Vector,
-}
-
-impl CoreVectors {
-    fn right_moments(
-        &self,
-        pr: &mut Products,
-        ham: &mut Hamiltonian<'_, '_>,
-        r: &Vector,
-        rows: &[Ket],
-        max_holes: usize,
-    ) -> Vector {
-        // T1 is absorbed into H. Its two-body part can lower a quintuple
-        // to a triple, so the right exponential must reach five particles.
-        let dressed = pr.dress_t2(&self.t2, r, 5, 1.);
-        let action = ham.project(pr, &dressed, rows, max_holes);
-        pr.dress_t2(&self.t2, &action, 3, -1.)
-    }
-
-    fn shifts(
-        &self,
-        pr: &mut Products,
-        r: &Vector,
-        l2: &Vector,
-        moments: &[(Ket, f64, f64)],
-        right: &Vector,
-        energy: f64,
-    ) -> Result<(f64, f64, f64)> {
-        let mut star = 0.;
-        for &(ket, d, l) in moments {
-            let value = l * right.get(&ket).copied().unwrap_or_default();
-            if value != 0. {
-                ensure!(energy != d, "singular excited triples denominator");
-                star += value / (energy - d);
-            }
-        }
-        // The SD part of [Hbar,deltaT] cancels by the two eigenvector
-        // equations. Its three- and four-particle products survive.
-        let relaxed = pr.multiply(r, &self.dt, 4);
-        let mixed = moments
-            .iter()
-            .map(|(id, _, w)| w * relaxed.get(id).copied().unwrap_or_default())
-            .sum::<f64>();
-        let l4 = pr.multiply(l2, &self.g2, 4);
-        let direct = product::dot(&l4, &pr.multiply(r, &self.t3, 4));
-        let relax = mixed + product::dot(&l4, &relaxed);
-        ensure!((star + direct + relax).is_finite(), "nonfinite connected triples shift");
-        Ok((star, direct, relax))
+        Ok(Self {
+            key: h.key,
+            particles,
+            particles_energies,
+            holes,
+            scalar,
+            t3,
+            dt,
+            t2,
+            contractions: OnceLock::new(),
+        })
     }
 }
 
@@ -232,33 +164,42 @@ impl EeSector<'_> {
             return Ok(EeTriples::default());
         }
         let left = LeftMoments::new(h, b, &root.left);
+        let c = core.contractions.get_or_init(|| connected::Contractions::new(h, core));
         let k = 2 * b.k as i32;
-        let mut pr = Products::new(Side::new(h.cs));
-        let sd = pr.sd(b);
-        let (vectors, pid) = core.register(&mut pr);
-        let mut moments = Vec::new();
-        let mut rows = sd.clone();
-        for q in &core.holes {
-            let (parity, energy) = parity_energy(h.cs, q);
-            let id = pr.side.triple_id(q);
-            for (i, (p, &(pi, eps))) in
-                core.particles.iter().zip(&core.particles_energies).enumerate()
-            {
-                if pi ^ parity == usize::from(b.parity)
-                    && (p.j2 - q.j2).abs() <= k
-                    && k <= p.j2 + q.j2
-                {
-                    let ket = Ket { p: pid[i], h: id, k };
-                    rows.push(ket);
-                    moments.push((ket, eps - energy, left.value(p, q)));
-                }
+        let convert = |amplitudes: &[f64]| {
+            let mut sd = connected::Sd::new();
+            for (s, &w) in b.singles.iter().zip(amplitudes) {
+                magnetic::accumulate(
+                    &c.magnetic.orbital(s.a),
+                    &c.magnetic.orbital(s.i),
+                    k,
+                    0,
+                    w,
+                    &mut sd.single,
+                );
             }
-        }
-        let r = product::vector(&sd, &root.right);
-        let l2 = product::vector(&sd[b.singles.len()..], &root.left[b.singles.len()..]);
-        let right = vectors.right_moments(&mut pr, &mut Hamiltonian::new(h), &r, &rows, 5);
+            for (d, &w) in b.doubles.iter().zip(&amplitudes[b.singles.len()..]) {
+                magnetic::accumulate(
+                    &c.magnetic.pair(d.a, d.b, d.jp),
+                    &c.magnetic.pair(d.i, d.j, d.jh),
+                    k,
+                    0,
+                    w,
+                    &mut sd.double,
+                );
+            }
+            sd
+        };
+        let rows = connected::ee_holes(h, core, c);
+        let sector = connected::Sector {
+            rows: &rows,
+            k,
+            parity: usize::from(b.parity),
+            energy: root.omega,
+            left: &left,
+        };
         let (star, ground_direct, ground_relax) =
-            vectors.shifts(&mut pr, &r, &l2, &moments, &right, root.omega)?;
+            connected::ee_shifts(core, h, c, &convert(&root.right), &convert(&root.left), sector)?;
         Ok(EeTriples {
             star,
             ground_direct,

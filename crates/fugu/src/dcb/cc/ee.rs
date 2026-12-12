@@ -48,7 +48,7 @@ impl<'a> EeSector<'a> {
         Ok(Self::from_inner(Sector::new(cs, core, j, parity)?))
     }
 
-    fn from_inner(inner: Sector<'a>) -> Self {
+    pub(super) fn from_inner(inner: Sector<'a>) -> Self {
         let symmetry = (inner.basis.k, inner.basis.parity);
         let key = inner.hbar.key;
         Self { inner: Arc::new(inner), symmetry, key }
@@ -204,15 +204,23 @@ impl<'a> EeResponse<'a> {
         Self::from_dipole_sector(EeSector::new(cs, core, 1, 1)?)
     }
 
-    pub(super) fn from_hbar(hbar: Arc<RadialHBar<'a>>) -> Result<Self> {
-        Self::from_dipole_sector(EeSector::from_inner(Sector::build(hbar, 1, 1)))
+    pub(super) fn from_hbar(
+        hbar: Arc<RadialHBar<'a>>,
+        scalar: Option<EeSector<'a>>,
+    ) -> Result<Self> {
+        let odd = EeSector::from_inner(Sector::build(hbar, 1, 1));
+        Self::from_dipole_and_scalar(odd, scalar)
     }
 
     #[doc(hidden)]
     pub fn from_dipole_sector(odd: EeSector<'a>) -> Result<Self> {
+        Self::from_dipole_and_scalar(odd, None)
+    }
+
+    fn from_dipole_and_scalar(odd: EeSector<'a>, scalar: Option<EeSector<'a>>) -> Result<Self> {
         ensure!(odd.symmetry == (1, 1), "electric response requires J=1 and odd parity");
         let z = dipole::dressed(odd.inner.space(), odd.inner.core(), &odd.inner.space().z_e1);
-        Self::with_dressed(odd, &z)
+        Self::with_dressed(odd, &z, scalar)
     }
 
     /// Ground vertices for a reduced one-body matrix of the sector's rank and parity.
@@ -221,11 +229,18 @@ impl<'a> EeResponse<'a> {
         let cs = sector.inner.space();
         tensor::validate(cs, rank, parity, reduced)?;
         let z = dipole::dressed(cs, sector.inner.core(), reduced);
-        Self::with_dressed(sector.clone(), &z)
+        Self::with_dressed(sector.clone(), &z, None)
     }
 
-    fn with_dressed(odd: EeSector<'a>, z: &colmat::Mat<f64>) -> Result<Self> {
-        let even = odd.with_symmetry(0, 0)?;
+    fn with_dressed(
+        odd: EeSector<'a>,
+        z: &colmat::Mat<f64>,
+        scalar: Option<EeSector<'a>>,
+    ) -> Result<Self> {
+        let even = match scalar {
+            Some(even) => even,
+            None => odd.with_symmetry(0, 0)?,
+        };
         let lambda = lambda::ground(&even.inner)?;
         let (drive, deexc) = dipole::vectors_with(&even.inner, &odd.inner, &lambda, z);
         Ok(Self { odd, even, lambda, drive, deexc })

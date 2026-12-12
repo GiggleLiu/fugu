@@ -1,4 +1,25 @@
 use super::*;
+
+#[test]
+fn test_core_cutoff_keeps_deeper_spin_orbit_partners() {
+    let mut cfg = DcbConfig::coulomb_only(20, Some(43), 2);
+    cfg.n_spans = 22;
+    cfg.l_max = 1;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let core_p =
+        |kappa| df.core_orbitals.iter().find(|o| o.n == 2 && o.kappa == kappa).unwrap();
+    let (p1, p3) = (core_p(1), core_p(-2));
+    let (deep, shallow) = (p1.energy_au.min(p3.energy_au), p1.energy_au.max(p3.energy_au));
+    let requested = (deep + shallow) / 2.0;
+    assert!(deep < requested && requested < shallow);
+    assert_eq!(core_cutoff(&df.core_orbitals, requested), Some(deep));
+    assert_eq!(core_cutoff(&df.core_orbitals, 0.0), None);
+
+    let overlapping = [(2, p3, -5.0), (2, p1, -6.0), (3, p3, -5.5), (3, p1, -6.5)]
+        .map(|(n, orbital, energy_au)| DiracSpinor { n, energy_au, ..orbital.clone() });
+    assert_eq!(core_cutoff(&overlapping, -5.2), Some(-6.5));
+}
 fn assert_lines(report: &CcReport) {
     for multipole in ["E1", "E2", "M1"] {
         assert!(
