@@ -20,7 +20,6 @@ use tuneout_support::tuneout_measurements::measurements;
 use tuneout_support::{build_model, ground_options, print_row};
 
 use fugu::dcb::all_order::{PrincipalCcMethod, PrincipalCcsdVertex};
-use fugu::dcb::tuneout_budget::TuneOutOptions;
 use tuneout_support::{model_from_df, resolved_options};
 
 use fugu::dcb::all_order::{outer_core_energy_cutoff, principal_ccsd_vertex, LccsdConfig};
@@ -85,45 +84,17 @@ fn cc_rows(z: u32, df: &DiracFockAtom, cc: &PrincipalCcsdVertex) {
     let ws = Rpa4cWorkspace::new(df, 1);
     let base = ground_options(&m, m.f);
     let full = base.clone().with_ccsd_vertex(cc);
-    let static_rpa = ws.solve_real(0., None);
-    assert!(static_rpa.converged);
-    let static_d = [&model.br_p1_spec[0], &model.br_p3_spec[0]]
-        .map(|p| static_rpa.reduced_matrix_element(df, p, &model.br_s));
-    let substitute = TuneOutOptions {
-        vertex_au: std::array::from_fn(|k| cc.lines[k].full.d_sd_au - static_d[k]),
-        ..base.clone()
-    };
-    let rows = [
-        ("cc-static-replacement", substitute),
-        ("cc-base", base.clone()),
-        ("cc-SR", TuneOutOptions { norm_delta: [0.; 2], ..full.clone() }),
-        ("cc-N", TuneOutOptions { vertex_au: [0.; 2], ..full.clone() }),
-        ("cc-SR+N", full.clone()),
-        (
-            "cc-full-N-diagnostic",
-            TuneOutOptions {
-                norm_delta: cc.lines.each_ref().map(|d| d.full.norm_factor - 1.),
-                ..base.clone()
-            },
-        ),
-        (
-            "cc-resolved",
-            TuneOutOptions { excited_hfs: resolved_options(&m, m.f).excited_hfs, ..full.clone() },
-        ),
-    ];
-    for (label, opts) in rows {
+    let mut resolved = full.clone();
+    resolved.excited_hfs = resolved_options(&m, m.f).excited_hfs;
+    for (label, opts) in
+        [("cc-base", base), ("cc-SR+N", full.clone()), ("cc-resolved", resolved.clone())]
+    {
         print_row(m.species, label, &model.tune_out_budget(df, &ws, &opts).unwrap());
     }
     let ws = Rpa4cWorkspace::new_with_gaunt(df, 1);
     let combined_lines = model.principal_line_vertices(df, &ws, &full).unwrap();
     eprintln!("LINES {} cc-gaunt {combined_lines:?}", m.species);
-    for (label, opts) in [
-        ("cc-gaunt", full.clone()),
-        (
-            "cc-gaunt-resolved",
-            TuneOutOptions { excited_hfs: resolved_options(&m, m.f).excited_hfs, ..full },
-        ),
-    ] {
+    for (label, opts) in [("cc-gaunt", full), ("cc-gaunt-resolved", resolved)] {
         let row = model.tune_out_budget(df, &ws, &opts).unwrap();
         print_row(m.species, label, &row);
     }
@@ -174,36 +145,22 @@ fn basis_qed_and_residue() {
             (&model.br_p1_spec[0], model.lambda_p1),
             (&model.br_p3_spec[0], model.lambda_p3),
         ];
-        let mut estimates = [([0.; 3], baseline.wavelength_nm); 2];
-        for (index, step) in [1e-4, 5e-5].into_iter().enumerate() {
+        let [coarse_residue, fine_residue] = [1e-4, 5e-5].map(|step| {
             let residue = orbitals.map(|(orbital, scale)| {
                 engine.brueckner_residue(&df, orbital, scale, step).unwrap()
             });
             assert!(residue.iter().all(|z| z.is_finite() && *z > 0.));
             let [z_s, z_p1, z_p3] = residue;
             let amplitude_factor = [z_p1, z_p3].map(|z_p| (z_s * z_p).sqrt());
-            let mut derivative_options = options.clone();
-            derivative_options.norm_delta = amplitude_factor.map(|factor| factor - 1.);
-            let row = model.tune_out_budget(&df, &workspace, &derivative_options).unwrap();
-            assert_resolved(&row, measurement.d_cm);
-            print_row(species, "derivative-only normalization", &row);
             println!(
-                "{species} derivative step={step:.1e} Ha: Z={residue:.10?} M_factors={amplitude_factor:.10?} S={:?} ratio_factor={:.10} delta_lambda_pm={:+.9}",
-                row.even_au.map(|matrix_element| matrix_element.powi(2)),
+                "{species} derivative step={step:.1e} Ha: Z={residue:.10?} M_factors={amplitude_factor:.10?} ratio_factor={:.10}",
                 z_p3 / z_p1,
-                (row.wavelength_nm - baseline.wavelength_nm) * 1e3
             );
-            estimates[index] = (residue, row.wavelength_nm);
-        }
-
-        let [(coarse_residue, coarse_root), (fine_residue, fine_root)] = estimates;
+            residue
+        });
         for (coarse, fine) in coarse_residue.into_iter().zip(fine_residue) {
             assert!((coarse / fine - 1.).abs() < 2e-6, "{species}: residue differs by step size");
         }
-        assert!(
-            (coarse_root - fine_root).abs() < 1e-5,
-            "{species}: derivative-only root differs by step size"
-        );
     }
 }
 

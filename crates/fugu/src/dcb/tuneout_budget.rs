@@ -89,12 +89,10 @@ pub struct TuneOutOptions {
     pub omit_tail: bool,
     pub omit_core: bool,
     pub omit_valence_core: bool,
-    // Linked normalization and time-even static vertex. The convergence
-    // benchmark can isolate these terms; production uses with_ccsd_vertex.
-    #[doc(hidden)]
-    pub norm_delta: [f64; 2],
-    #[doc(hidden)]
-    pub vertex_au: [f64; 2],
+    // Additional linked normalization and time-even static vertex. Kept
+    // private so the production path cannot fit the two principal dipoles.
+    pub(super) norm_delta: [f64; 2],
+    pub(super) vertex_au: [f64; 2],
 }
 
 impl TuneOutOptions {

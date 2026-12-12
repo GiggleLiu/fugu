@@ -14,8 +14,7 @@ fn test_nuclear_radius_sensitivity_rejects_unlisted_and_point_nuclei() {
     let potassium = DiracFockAtom::solve(cfg);
     let sens = compute_nuclear_radius_sensitivity(&potassium, Some(39))
         .expect("39K must return AM2013 nuclear-radius sensitivity");
-    let radius_uncertainty = default_r_rms_unc_fm(19, Some(39)).unwrap();
-    assert!((sens.r_rms_unc_fm - radius_uncertainty).abs() < 1.0e-9);
+    assert!((sens.r_rms_unc_fm - 0.0019).abs() < 1.0e-9);
     assert!(
         sens.di_s_cm < 0.0 && sens.sigma_i_s_cm > 1.0e-5 && sens.sigma_i_s_cm < 0.1,
         "39K nuclear-radius shift dI_s = {:+.6} cm^-1",

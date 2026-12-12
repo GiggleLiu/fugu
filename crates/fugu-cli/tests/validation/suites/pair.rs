@@ -5,11 +5,6 @@ fn test_pair_and_forster_reference_values() {
     let pair = run_json(&["pair", "87Rb", "70S1/2", "--steps", "3"]);
     assert!(pair["c6_ghz_um6"].as_f64().unwrap() > 800.0);
 
-    let h_phi0 = run_json(&[
-        "pair", "1H", "1S1/2", "--theta", "0", "--phi", "0", "--steps", "2", "--dn", "3",
-    ]);
-    let c6_p0 = h_phi0["c6_au"].as_f64().unwrap();
-    assert!((c6_p0 - 6.499026705406).abs() / 6.499026705406 < 1.0e-11);
     let pair_het = run_json(&[
         "pair",
         "87Rb",

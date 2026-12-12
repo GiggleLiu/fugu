@@ -9,14 +9,14 @@ fn point_atom(z: u32) -> DiracFockAtom {
     let mut cfg = DcbConfig::coulomb_only(z, None, z);
     cfg.nuclear = NuclearModel::Point;
     cfg.l_max = 1;
-    cfg.n_spans = 64;
+    cfg.n_spans = 96;
     cfg.r_max = 70.0 / f64::from(z);
     let grid = BSplineGrid::new_sinh(
         cfg.r_max,
         cfg.n_spans,
         cfg.order_k,
         cfg.n_gauss,
-        1e-4 / f64::from(z),
+        1e-7 / f64::from(z),
     );
     DiracFockAtom::solve_on_grid(cfg, grid)
 }
