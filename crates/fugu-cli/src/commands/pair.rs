@@ -3,14 +3,41 @@ use std::path::PathBuf;
 use anyhow::{bail, ensure, Result};
 use serde::Serialize;
 
+use fugu::constants::C6_AU_TO_GHZ_UM6;
+use fugu::dcb::cc::{cc_dispersion_from_curves, compute_cc_imag_curves, CcDispersion};
 use fugu::uncertainty::{alkali_pair_unc, divalent_pair_ext_unc, forster_scan_unc};
 use fugu::{
     compute_pair_interaction_ext, load_atom, require_rydberg_pair_state, scan_forster_resonances,
-    AlkaliAtom, DivalentAtom, DivalentPairConfig, HyperfineMqdtAtom, HyperfinePairConfig,
-    PairConfig, StateSpec,
+    validate_closed_core, AlkaliAtom, AtomData, CcConfig, DivalentAtom, DivalentPairConfig,
+    HyperfineMqdtAtom, HyperfinePairConfig, Method, PairConfig, StateSpec,
 };
 
 use crate::{parse_field_state, refuse_f, resolve_species_and_state, Cli, Commands};
+
+fn closed_shell_ground_config(data: &AtomData, state: &StateSpec) -> Option<CcConfig> {
+    if state.l != 0 || state.s != 0.0 || state.j != 0.0 || state.nu_target.is_some() {
+        return None;
+    }
+    let z = data.atomic_number();
+    let charge = data.z_net.saturating_sub(1);
+    let electrons = z.checked_sub(charge)?;
+    if electrons == 0 || electrons % 2 != 0 {
+        return None;
+    }
+    let occupied = validate_closed_core(z, charge).ok()?;
+    let n = occupied.iter().map(|&(n, _, _, _)| n).max()?;
+    (state.n == n).then(|| {
+        CcConfig::for_ground_dispersion(z, Some(data.mass_amu.value.round() as u32), charge)
+    })
+}
+
+#[derive(Serialize)]
+struct DispersionPoint {
+    r_um: f64,
+    energy_shift_mhz: f64,
+    perturbative_c6_mhz: f64,
+    perturbative_total_mhz: f64,
+}
 
 pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
     match &cli.command {
@@ -181,16 +208,105 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             } else {
                 parse_field_state("pair", &state_str, &data2)?
             };
+            let field_free = geom_3d.e_mag_v_cm() < 1.0e-12
+                && geom_3d.b_mag_gauss() < 1.0e-12
+                && e_field.abs() < 1.0e-12
+                && b_field.abs() < 1.0e-12;
+            if field_free {
+                if let (Some(a), Some(b)) = (
+                    closed_shell_ground_config(&data1, &sp1),
+                    closed_shell_ground_config(&data2, &sp2_parsed),
+                ) {
+                    let curves_a = compute_cc_imag_curves(&a, cache.as_deref())?;
+                    let result = if (a.z, a.mass_number, a.ion_charge)
+                        == (b.z, b.mass_number, b.ion_charge)
+                    {
+                        cc_dispersion_from_curves(&curves_a, &curves_a)?
+                    } else {
+                        let curves_b = compute_cc_imag_curves(&b, cache.as_deref())?;
+                        cc_dispersion_from_curves(&curves_a, &curves_b)?
+                    };
+                    let c6_ghz_um6 = -result.c6_au * C6_AU_TO_GHZ_UM6;
+                    if cli.json {
+                        #[derive(Serialize)]
+                        struct GroundPair<'a> {
+                            #[serde(flatten)]
+                            dispersion: CcDispersion,
+                            species: &'a str,
+                            state: &'a str,
+                            species2: &'a str,
+                            state2: &'a str,
+                            c6_ghz_um6: f64,
+                            blockade_radius_um: f64,
+                            curve: Vec<DispersionPoint>,
+                            // The quadrature spread is only the integration error. CCSD omits
+                            // triples (Sr 5s5p 1P1 comes out ~4 % high), and no tested error
+                            // model bounds that, so the method uncertainty is not available.
+                            uncertainty_note: &'static str,
+                        }
+                        let n = (*steps).max(2);
+                        let curve = (0..n)
+                            .map(|i| {
+                                let r_um = r_min + (r_max - r_min) * (i as f64 / (n - 1) as f64);
+                                let shift = c6_ghz_um6 * 1e3 / r_um.powi(6);
+                                DispersionPoint {
+                                    r_um,
+                                    energy_shift_mhz: shift,
+                                    perturbative_c6_mhz: shift,
+                                    perturbative_total_mhz: shift,
+                                }
+                            })
+                            .collect();
+                        let mut report = crate::with_methods(
+                            GroundPair {
+                                dispersion: result,
+                                species: &data1.species,
+                                state: &state_str,
+                                species2: &data2.species,
+                                state2: state2.as_deref().unwrap_or(&state_str),
+                                c6_ghz_um6,
+                                blockade_radius_um: (c6_ghz_um6.abs()
+                                    / (omega_mhz * 1e-3).max(1e-12))
+                                .powf(1.0 / 6.0),
+                                curve,
+                                uncertainty_note: fugu::uncertainty::E1_UNCERTAINTY_UNAVAILABLE,
+                            },
+                            &[Method::Ccsd, Method::CcsdResponse, Method::CasimirPolder],
+                        )?;
+                        for atom in ["atom1", "atom2"] {
+                            report[atom]["field_methods"] = serde_json::json!({
+                                "ground_alpha0_eom_au": [Method::EeEomCcsd],
+                                "ground_alpha0_ccsd_au": [Method::CcsdResponse],
+                            });
+                        }
+                        println!("{}", serde_json::to_string_pretty(&report)?);
+                    } else {
+                        println!(
+                            "{} {} + {} {} ground-state CCSD dispersion",
+                            data1.species,
+                            state_str,
+                            data2.species,
+                            state2.as_deref().unwrap_or(&state_str)
+                        );
+                        println!("  C₆  {:.8} E_h·a₀⁶", result.c6_au);
+                        println!(
+                            "  quadrature spread  {:.3e} E_h·a₀⁶ ({} / {} / {} nodes)",
+                            result.quadrature_spread_au,
+                            result.n_quad / 2,
+                            result.n_quad,
+                            result.n_quad * 2
+                        );
+                    }
+                    return Ok(());
+                }
+            }
             let is_isotropic_ground_ss = data1.is_one_valence()
                 && data2.is_one_valence()
                 && sp1.l == 0
                 && sp1.n == data1.ground_valence_n()
                 && sp2_parsed.l == 0
                 && sp2_parsed.n == data2.ground_valence_n()
-                && geom_3d.e_mag_v_cm() < 1.0e-12
-                && geom_3d.b_mag_gauss() < 1.0e-12
-                && e_field.abs() < 1.0e-12
-                && b_field.abs() < 1.0e-12;
+                && field_free;
             let is_hetero_species = data1.species != data2.species;
             let use_pair_3d = !is_isotropic_ground_ss
                 && (is_non_collinear

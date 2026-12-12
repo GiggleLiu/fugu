@@ -9,7 +9,7 @@ pub(super) fn dot(x: &[f64], y: &[f64]) -> f64 {
 fn norm(x: &[f64]) -> f64 {
     dot(x, x).sqrt()
 }
-fn axpy(y: &mut [f64], a: f64, x: &[f64]) {
+pub(super) fn axpy(y: &mut [f64], a: f64, x: &[f64]) {
     for (yi, xi) in y.iter_mut().zip(x) {
         *yi += a * xi;
     }
@@ -202,7 +202,6 @@ pub(super) fn linear(
     tol: f64,
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<f64>> {
-    let n = b.len();
     let pre = |v: &mut [f64]| {
         for (w, d) in v.iter_mut().zip(diag) {
             if d.abs() > 1e-8 {
@@ -210,10 +209,21 @@ pub(super) fn linear(
             }
         }
     };
+    let max_diag = diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
+    linear_preconditioned(b, tol, max_diag, pre, apply)
+}
+
+pub(super) fn linear_preconditioned(
+    b: &[f64],
+    tol: f64,
+    max_diag: f64,
+    pre: impl Fn(&mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<f64>> {
+    let n = b.len();
     let mut x = vec![0.0; n];
     let mut r = b.to_vec();
     let scale = tol * norm(b).max(1.0);
-    let max_diag = diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
     let converged =
         |r: &[f64], x: &[f64]| norm(r) <= scale.max(32.0 * f64::EPSILON * max_diag * norm(x));
     let preconditioned_tol = scale / max_diag;

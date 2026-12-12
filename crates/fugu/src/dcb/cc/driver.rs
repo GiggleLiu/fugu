@@ -13,7 +13,7 @@ use super::ea::{EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaTensor};
 use super::sector_2p2h::Sector;
 use super::tensor::triangle;
 use super::triples::CoreTriples;
-use super::{EeElectric, EeResponse, EeSector, EeTensor};
+use super::{CcGroundPolarizabilities, EeElectric, EeResponse, EeSector, EeTensor};
 use crate::constants::{l_letter, HA_TO_CM};
 use crate::dcb::all_order::{
     residual_converged, solve_ccsd_core, solve_ccsd_valence, CcsdCore, CoulombSpace, LccsdConfig,
@@ -226,13 +226,24 @@ fn core_cutoff(orbitals: &[DiracSpinor], requested: f64) -> Option<f64> {
     }
 }
 
-/// Solve DF and nonlinear CCSD, then evaluate atomic properties in the EA or EE sector.
-pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
-    let start = Instant::now();
+fn cc_sector(cfg: &CcConfig) -> Result<CcSectorKind> {
     let electrons = cfg.z.checked_sub(cfg.ion_charge).context("ion charge exceeds Z")?;
     ensure!(electrons > 0, "CC properties require at least one electron");
-    let ea = electrons % 2 == 1;
-    let sector_kind = if ea { CcSectorKind::OneValenceEa } else { CcSectorKind::ClosedShellEe };
+    Ok(if electrons % 2 == 1 { CcSectorKind::OneValenceEa } else { CcSectorKind::ClosedShellEe })
+}
+
+pub(super) fn closed_shell_reference(cfg: &CcConfig) -> Result<(CoulombSpace, CcsdCore)> {
+    let kind = cc_sector(cfg)?;
+    ensure!(kind == CcSectorKind::ClosedShellEe, "dispersion requires a closed-shell CC reference");
+    let (_, cs, cc, _) = cc_reference(cfg, kind)?;
+    Ok((cs, cc))
+}
+
+fn cc_reference(
+    cfg: &CcConfig,
+    kind: CcSectorKind,
+) -> Result<(DiracFockAtom, CoulombSpace, CcsdCore, LccsdConfig)> {
+    let ea = kind == CcSectorKind::OneValenceEa;
     let z_net = cfg.ion_charge + u32::from(ea);
     let occupied = validate_closed_core(cfg.z, z_net).map_err(anyhow::Error::msg)?;
     ensure!(cfg.n_fno > 0, "FNO count must be positive");
@@ -304,6 +315,14 @@ pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
     let cc = solve_ccsd_core(&cs, &solver_cfg);
     ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
 
+    Ok((df, cs, cc, solver_cfg))
+}
+
+/// Solve DF and nonlinear CCSD, then evaluate atomic properties in the EA or EE sector.
+pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
+    let start = Instant::now();
+    let sector_kind = cc_sector(cfg)?;
+    let (df, cs, cc, solver_cfg) = cc_reference(cfg, sector_kind)?;
     let mut report = CcReport {
         methods: vec![Method::Ccsd],
         field_methods: BTreeMap::new(),
@@ -332,7 +351,7 @@ pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
         wall_time_s: 0.0,
     };
     let operators = Operators::new(&df, &cs);
-    if ea {
+    if sector_kind == CcSectorKind::OneValenceEa {
         ea_properties(cfg, &cs, &cc, &solver_cfg, &operators, &mut report)?;
     } else {
         ee_properties(cfg, &cs, &cc, &operators, &mut report)?;
@@ -636,10 +655,10 @@ fn ee_properties(
     set_hyperfine(&mut ground, cfg.nuclear_moments.as_ref(), 0.0, 0.0, None);
     let response = EeResponse::from_dipole_sector(base.clone())?;
     if cfg.include_polarizability {
-        let alpha = response.polarizabilities()?;
-        report.ground_alpha0_eom_au = Some(alpha.eom);
-        report.ground_alpha0_ccsd_au = Some(alpha.ccsd);
-        ground.alpha0_au = Some(alpha.ccsd);
+        let alpha = CcGroundPolarizabilities::from_response(&response)?;
+        report.ground_alpha0_eom_au = Some(alpha.ground_alpha0_eom_au);
+        report.ground_alpha0_ccsd_au = Some(alpha.ground_alpha0_ccsd_au);
+        ground.alpha0_au = Some(alpha.ground_alpha0_ccsd_au);
         ground.alpha2_au = Some(0.0);
         report.field_methods.insert("ground_alpha0_eom_au".into(), vec![Method::EeEomCcsd]);
         report.field_methods.insert("ground_alpha0_ccsd_au".into(), vec![Method::CcsdResponse]);

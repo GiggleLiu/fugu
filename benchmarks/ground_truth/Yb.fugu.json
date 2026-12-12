@@ -481,9 +481,8 @@
    "cmds": {
     "a": "pair 174Yb 6_1S0 --state2 6_1S0"
    },
-   "expr": "-a.c6_ghz_um6 / 1.4448136205292186e-19",
-   "judge": true,
-   "generated": true
+   "expr": "a.c6_au",
+   "judge": true
   },
   {
    "id": "yb.g_factor.6s6p_1p1.baumann1968.kroeze2025",

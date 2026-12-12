@@ -6,6 +6,18 @@ use super::{hat, sign_twice, Racah, Sector};
 use crate::dcb::cc::tensor::pair_norm;
 use crate::linalg::{frobenius_dot, matmul_tr_a, matmul_tr_b};
 use colmat::Mat;
+use std::sync::OnceLock;
+
+struct Interaction {
+    rows: Axes,
+    cols: Axes,
+    panels: Panels,
+}
+
+/// The mixed interaction panels depend on the reference and the active
+/// radial axes. Reuse their recoupling across a frequency sweep.
+#[derive(Default)]
+pub(in crate::dcb::cc) struct InteractionCache([OnceLock<Interaction>; 8]);
 
 struct Cut<'a, 'cs> {
     even: &'a Sector<'cs>,
@@ -262,7 +274,7 @@ impl Cut<'_, '_> {
         assemble(entries, w, v)
     }
 
-    fn run(&self, r: &mut Racah) -> f64 {
+    fn run(&self, r: &mut Racah, cache: Option<&OnceLock<Interaction>>) -> f64 {
         let [mut u, mut v, mut w, mut t] = std::array::from_fn(|_| Axes::new());
         let s = self.singles(r, &mut w, &mut t);
         if s.is_empty() {
@@ -270,7 +282,20 @@ impl Cut<'_, '_> {
         }
         let d = self.doubles(r, &mut u, &mut v, &s);
         let l = self.lambda(r, &u, &t);
-        let g = self.interaction(r, &w, &v);
+        let cached = cache.map(|cache| {
+            cache.get_or_init(|| Interaction {
+                rows: w.clone(),
+                cols: v.clone(),
+                panels: self.interaction(r, &w, &v),
+            })
+        });
+        let owned;
+        let g = if let Some(entry) = cached.filter(|entry| entry.rows == w && entry.cols == v) {
+            &entry.panels
+        } else {
+            owned = self.interaction(r, &w, &v);
+            &owned
+        };
         let mut total = 0.;
         for (&(a, b), d) in &d {
             let (Some(s), Some(l), Some(g)) = (s.get(&(b, a)), l.get(&(a, a)), g.get(&(b, b)))
@@ -302,6 +327,7 @@ pub(super) fn evaluate(
     x: &[f64],
     y: &[f64],
     r: &mut Racah,
+    cache: Option<&InteractionCache>,
 ) -> f64 {
     let orbs = &even.space().orbs;
     let j = orbs.iter().map(|o| (2. * o.j) as i32).collect::<Vec<_>>();
@@ -321,7 +347,7 @@ pub(super) fn evaluate(
                     sp,
                     sh,
                 }
-                .run(r);
+                .run(r, cache.map(|cache| &cache.0[usize::from(swapped) * 4 + sp * 2 + sh]));
             }
         }
     }

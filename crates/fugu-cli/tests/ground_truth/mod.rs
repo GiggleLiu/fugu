@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::sync::OnceLock;
 
+use fugu::constants::{C_SI, E_CHARGE_SI, H_SI};
 use fugu::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -295,11 +296,22 @@ fn number_at(json: &Value, path: &str) -> Result<Number, String> {
 }
 
 // CODATA 2022, https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf
-const CONSTANTS: [(&str, f64); 4] = [
-    ("c_m_s", 299_792_458.0),
-    ("h_j_s", 6.626_070_15e-34),
-    ("hartree_j", 4.359_744_722_206_0e-18),
-    ("bohr_m", 5.291_772_105_44e-11),
+const HARTREE_J: f64 = 4.359_744_722_206_0e-18;
+const BOHR_M: f64 = 5.291_772_105_44e-11;
+const BOHR_ANGSTROM: f64 = BOHR_M * 1e10;
+const BOHR_ANGSTROM_CUBED: f64 = BOHR_ANGSTROM * BOHR_ANGSTROM * BOHR_ANGSTROM;
+const DIPOLE_AU_SI: f64 = E_CHARGE_SI * BOHR_M;
+const CONSTANTS: [(&str, f64); 6] = [
+    ("c_m_s", C_SI),
+    ("h_j_s", H_SI),
+    ("hartree_j", HARTREE_J),
+    ("bohr_m", BOHR_M),
+    (
+        "c6_au_to_cm_a6",
+        HARTREE_J / (H_SI * C_SI * 100.0) * BOHR_ANGSTROM_CUBED * BOHR_ANGSTROM_CUBED,
+    ),
+    // 1 kV/cm = 10⁵ V/m and 1 kHz = 10³ Hz. The field energy is −αE²/2.
+    ("pol_au_to_khz_kvcm2", 1e7 * DIPOLE_AU_SI * DIPOLE_AU_SI / (H_SI * HARTREE_J)),
 ];
 
 type Outputs<'a> = BTreeMap<&'a str, &'a Value>;

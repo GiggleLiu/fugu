@@ -770,3 +770,63 @@ fn test_ionic_dynamic_response_matches_determinants_at_three_frequencies() {
         }
     }
 }
+
+#[test]
+fn test_imaginary_response_matches_static_and_analytic_continuation() {
+    // The compact Ca basis retains the 3p and 4s holes and gives a sizable curvature.
+    let cfg = super::CcConfig { z: 20, ..Default::default() };
+    let (cs, cc) = super::driver::closed_shell_reference(&cfg).unwrap();
+    let response = EeResponse::new(&cs, &cc).unwrap();
+    let cached = EeResponse::new(&cs, &cc).unwrap().reuse_curvature_interaction();
+    let zero = response.polarizabilities().unwrap();
+    let imag_zero = response.imaginary_polarizabilities(0.0).unwrap();
+    assert_eq!(imag_zero.eom, zero.eom);
+    assert_eq!(imag_zero.ccsd, zero.ccsd);
+    assert!((zero.eom - zero.ccsd).abs() > 1e-6, "fixture must exercise curvature");
+
+    // Interpolate in ω² at 0, h², and 4h², then evaluate at −h².
+    // Repeat with h/2 to check the O(h⁶) truncation of both continuations.
+    let errors = |h| {
+        let at_h = response.dynamic_polarizabilities(h).unwrap();
+        let at_2h = response.dynamic_polarizabilities(2.0 * h).unwrap();
+        let imag = response.imaginary_polarizabilities(h).unwrap();
+        let cached_imag = cached.imaginary_polarizabilities(h).unwrap();
+        assert_eq!(cached_imag.eom, imag.eom);
+        assert_eq!(cached_imag.ccsd, imag.ccsd);
+        let fit = |a0, a1, a2| (5.0 / 2.0) * a0 - (5.0 / 3.0) * a1 + a2 / 6.0;
+        [
+            (imag.eom - fit(zero.eom, at_h.eom, at_2h.eom)).abs(),
+            (imag.ccsd - fit(zero.ccsd, at_h.ccsd, at_2h.ccsd)).abs(),
+        ]
+    };
+    for (coarse, fine) in errors(0.003).into_iter().zip(errors(0.0015)) {
+        assert!(fine < 2e-7 && fine < coarse / 50.0, "Taylor errors {coarse:e}, {fine:e}");
+    }
+}
+
+#[test]
+fn test_imaginary_response_matches_eom_poles_and_decreases() {
+    let (_, cs, cc, _) = ea::fixture(11, 23);
+    let response = EeResponse::new(&cs, &cc).unwrap();
+    let sector = response.dipole_sector();
+    let roots = sector.solve(sector.dimension(), 1e-11).unwrap();
+    let poles: Vec<_> = roots
+        .iter()
+        .map(|root| {
+            let (left, right) = response.magnetic_transition_vertices(root).unwrap();
+            (root.omega, left * right)
+        })
+        .collect();
+    let mut previous = response.polarizabilities().unwrap();
+    for xi in [0.01_f64, 0.1, 1.0, 10.0, 100.0] {
+        let current = response.imaginary_polarizabilities(xi).unwrap();
+        let expected = poles
+            .iter()
+            .map(|&(omega, strength)| 2.0 * omega * strength / (omega * omega + xi * xi))
+            .sum();
+        close(current.eom, expected, 1e-11, "imaginary EOM pole sum");
+        assert!(current.eom > 0.0 && current.eom < previous.eom);
+        assert!(current.ccsd > 0.0 && current.ccsd < previous.ccsd);
+        previous = current;
+    }
+}

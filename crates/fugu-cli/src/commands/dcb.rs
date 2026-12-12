@@ -588,7 +588,11 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                 }
                 let t1 = std::time::Instant::now();
                 let (sum, rpa_conv, c6_ground_au) = if *c6 {
-                    let (s, curve) = compute_dcb_ccsdpt_imag_pol_and_c6(&df, &cc_cfg, 48);
+                    let (s, curve) = compute_dcb_ccsdpt_imag_pol_and_c6(
+                        &df,
+                        &cc_cfg,
+                        fugu::dcb::sigma_inf::DCB_CASIMIR_POLDER_NODES,
+                    );
                     ensure!(
                         s.ccsd_converged && curve.all_rpa_converged,
                         "4c DCB CBS-EA-CCSD(T)+C6 failed to converge (Z={}, scf={}, ccsd={}, imag_rpa={})",

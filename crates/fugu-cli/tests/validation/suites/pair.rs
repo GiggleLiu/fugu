@@ -65,3 +65,34 @@ fn test_pair_perturbative_and_diagonalized_methods() {
         "pair_diagonalisation"
     );
 }
+
+#[test]
+fn test_pair_closed_shell_ground_uses_ccsd_dispersion() {
+    let helium = run_json(&[
+        "--ab-initio-z",
+        "2",
+        "--mass",
+        "4",
+        "--no-cache",
+        "pair",
+        "1_1S0",
+        "--r-min",
+        "1",
+        "--r-max",
+        "2",
+        "--steps",
+        "2",
+    ]);
+    assert_eq!(helium["method"], serde_json::json!(["ccsd", "ccsd_response", "casimir_polder"]));
+    assert_eq!(helium["atom1"], helium["atom2"]);
+    // Two electrons: CCSD is exact, so the EOM and CCSD response coincide.
+    let eom = helium["atom1"]["ground_alpha0_eom_au"].as_f64().unwrap();
+    assert_eq!(helium["atom1"]["ground_alpha0_ccsd_au"].as_f64(), Some(eom));
+    let c6 = helium["c6_au"].as_f64().unwrap();
+    assert!((1.4..1.5).contains(&c6), "helium C6 = {c6}");
+    assert!(helium["quadrature_spread_au"].as_f64().unwrap() < 1e-6);
+    let v1 = helium["curve"][0]["energy_shift_mhz"].as_f64().unwrap();
+    let v2 = helium["curve"][1]["energy_shift_mhz"].as_f64().unwrap();
+    assert!(v1 < 0.0);
+    assert_eq!(v1, 64.0 * v2);
+}

@@ -31,7 +31,6 @@
   "mg.lifetime.3s5d_3d.kwiatkowski1980": "State '3s5d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.oscillator_strength.3s2_1s0-3s3p_1p1.morton2003": "Need to identify the fugu output and verify its oscillator_strength convention",
   "mg.polarizability.3s2_1s0-3s3p_3p1_m0.rieger1996": "Unit 'kHz (cm/kV)^2' has no verified conversion for this output",
-  "mg.polarizability.3s2_1s0.ma2015": "State '3s2 1S' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.quantum_defect.3snd_1d2.macadam2012": "Needs isotope-specific quantum defects",
   "mg.quantum_defect.3sns_1s0.macadam2012": "Needs isotope-specific quantum defects",
   "mg.transition_frequency.3s3d_3d1-3s3d_3d3.isaksen1979": "Which isotope or isotopic mixture did the source measure?",
@@ -74,6 +73,29 @@
   "mg26.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011": "The fitted isotope shifts do not connect both transition levels to ground"
  },
  "mappings": [
+  {
+   "id": "mg.polarizability.3s2_1s0.ma2015",
+   "row": "mg.polarizability.3s2_1s0.ma2015",
+   "class": "scalar_polarizability",
+   "basis": "Stationary closed-shell CCSD α(0) for the 3s² singlet ground state",
+   "cmds": {
+    "a": "pair 24Mg 3_1S0"
+   },
+   "expr": "a.atom1.ground_alpha0_ccsd_au",
+   "judge": true
+  },
+  {
+   "id": "mg.polarizability.3s2_1s0.miller1995",
+   "row": "mg.polarizability.3s2_1s0.miller1995",
+   "class": "scalar_polarizability",
+   "basis": "Stationary closed-shell CCSD α(0) for the 3s² singlet ground state",
+   "cmds": {
+    "a": "pair 24Mg 3_1S0"
+   },
+   "expr": "a.atom1.ground_alpha0_ccsd_au",
+   "judge": false,
+   "why_not_judge": "derived reference with theory input"
+  },
   {
    "id": "mg.lifetime.3s3p_3p1.furcinitti1975",
    "row": "mg.lifetime.3s3p_3p1.furcinitti1975",

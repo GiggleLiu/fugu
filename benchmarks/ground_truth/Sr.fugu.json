@@ -1656,9 +1656,8 @@
    "cmds": {
     "a": "pair 88Sr 5_1S0 --state2 5_1S0"
    },
-   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
-   "judge": true,
-   "generated": true
+   "expr": "a.c6_au * c6_au_to_cm_a6 / 1e7",
+   "judge": true
   },
   {
    "id": "sr.decay_rate.5s2_1s0-5s10p_1p1.nist2010",

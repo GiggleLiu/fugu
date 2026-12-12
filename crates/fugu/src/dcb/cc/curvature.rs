@@ -5,6 +5,7 @@
 
 use super::sector_2p2h::Sector;
 mod mixed;
+pub(super) use mixed::InteractionCache;
 mod panels;
 mod quadruples;
 #[cfg(test)]
@@ -93,6 +94,17 @@ pub(super) fn correction(
     x: &[f64],
     y: &[f64],
 ) -> Result<f64> {
+    correction_with_cache(even, odd, lambda, x, y, None)
+}
+
+pub(super) fn correction_with_cache(
+    even: &Sector<'_>,
+    odd: &Sector<'_>,
+    lambda: &[f64],
+    x: &[f64],
+    y: &[f64],
+    cache: Option<&InteractionCache>,
+) -> Result<f64> {
     let cs = even.space();
     let capacity =
         |ids: &[usize]| ids.iter().map(|&i| (2.0 * cs.orbs[i].j + 1.0) as usize).sum::<usize>();
@@ -102,7 +114,7 @@ pub(super) fn correction(
     }
     let mut racah = Racah::default();
     let mut total = scalar::evaluate(even, odd, lambda, x, y, &mut racah)
-        + mixed::evaluate(even, odd, lambda, x, y, &mut racah);
+        + mixed::evaluate(even, odd, lambda, x, y, &mut racah, cache);
     #[cfg(test)]
     if odd.basis.doubles.len() < 100 {
         let direct = reference::triples(even, odd, lambda, x, y);

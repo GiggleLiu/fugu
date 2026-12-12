@@ -197,6 +197,7 @@ pub struct EeResponse<'a> {
     pub(super) lambda: Vec<f64>,
     drive: Vec<f64>,
     deexc: Vec<f64>,
+    curvature_cache: Option<super::curvature::InteractionCache>,
 }
 
 impl<'a> EeResponse<'a> {
@@ -243,7 +244,12 @@ impl<'a> EeResponse<'a> {
         };
         let lambda = lambda::ground(&even.inner)?;
         let (drive, deexc) = dipole::vectors_with(&even.inner, &odd.inner, &lambda, z);
-        Ok(Self { odd, even, lambda, drive, deexc })
+        Ok(Self { odd, even, lambda, drive, deexc, curvature_cache: None })
+    }
+
+    pub(super) fn reuse_curvature_interaction(mut self) -> Self {
+        self.curvature_cache = Some(Default::default());
+        self
     }
 
     /// The excited sector used to construct both ground-state vertices.
@@ -316,6 +322,59 @@ impl<'a> EeResponse<'a> {
         self.responses_from_amplitudes(&plus, &minus)
     }
 
+    /// EOM pole sum and stationary CCSD response at imaginary frequency iξ (ξ in Hartree).
+    ///
+    /// For x = u + iv = (A − iξ)⁻¹D, the negative-frequency solution is x*.
+    /// The curvature contraction C is real, symmetric, and bilinear. Expanding
+    /// C(x, x*) gives C(u,u) + C(v,v) + i[C(v,u) − C(u,v)]. The mixed terms
+    /// cancel by symmetry, so α_CCSD(iξ) = 2 d·u − C(u,u) − C(v,v) is real.
+    pub fn imaginary_polarizabilities(&self, xi: f64) -> Result<EePolarizabilities> {
+        ensure!(self.odd.symmetry == (1, 1), "polarizability requires a rank-1 odd tensor");
+        ensure!(xi.is_finite() && xi >= 0.0, "imaginary frequency must be finite and nonnegative");
+        let diagonal = &self.odd.inner.basis.diagonal;
+        let n = self.drive.len();
+        let mut rhs = self.drive.clone();
+        rhs.resize(2 * n, 0.0);
+        // Invert the 2 × 2 Jacobi block for each excitation. This also
+        // preconditions the ξ-dominated tail of the quadrature.
+        let inverse: Vec<_> = diagonal
+            .iter()
+            .map(|&d| {
+                let scale = d.hypot(xi);
+                if scale <= 1e-8 {
+                    (1.0, 0.0, 1.0)
+                } else {
+                    (d / scale, xi / scale, scale)
+                }
+            })
+            .collect();
+        let max_diag = diagonal.iter().map(|d| d.hypot(xi)).fold(1.0, f64::max);
+        let x = solver::linear_preconditioned(
+            &rhs,
+            1e-14,
+            max_diag,
+            |v| {
+                let (re, im) = v.split_at_mut(n);
+                for ((r, i), &(a, b, scale)) in re.iter_mut().zip(im).zip(&inverse) {
+                    (*r, *i) = ((a * *r - b * *i) / scale, (b * *r + a * *i) / scale);
+                }
+            },
+            |x| {
+                let (re, im) = x.split_at(n);
+                let mut y = self.odd.apply(re, false);
+                let mut yi = self.odd.apply(im, false);
+                solver::axpy(&mut y, xi, im);
+                solver::axpy(&mut yi, -xi, re);
+                y.extend(yi);
+                y
+            },
+        )?;
+        let (re, im) = x.split_at(n);
+        let poles = 2.0 * solver::dot(&self.deexc, re);
+        let curvature = self.curvature(re, re)? + self.curvature(im, im)?;
+        Ok(EePolarizabilities { eom: poles, ccsd: poles - curvature })
+    }
+
     /// Closed-core response from the two positive-resolvent solutions
     /// (A ∓ ω)⁻¹ D. The attachment response reuses both solutions.
     pub(super) fn polarizability_from_amplitudes(
@@ -328,14 +387,18 @@ impl<'a> EeResponse<'a> {
 
     fn responses_from_amplitudes(&self, plus: &[f64], minus: &[f64]) -> Result<EePolarizabilities> {
         let poles = solver::dot(&self.deexc, plus) + solver::dot(&self.deexc, minus);
-        let correction = super::curvature::correction(
+        Ok(EePolarizabilities { eom: poles, ccsd: poles - self.curvature(plus, minus)? })
+    }
+
+    fn curvature(&self, plus: &[f64], minus: &[f64]) -> Result<f64> {
+        super::curvature::correction_with_cache(
             &self.even.inner,
             &self.odd.inner,
             &self.lambda,
             plus,
             minus,
-        )?;
-        Ok(EePolarizabilities { eom: poles, ccsd: poles - correction })
+            self.curvature_cache.as_ref(),
+        )
     }
 
     /// Compute the EOM pole sum and the analytic CCSD energy curvature with one linear solve.

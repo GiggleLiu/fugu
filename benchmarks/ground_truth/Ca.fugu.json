@@ -30,7 +30,6 @@
   "ca.polarizability.1s0-3p1_dalpha_avg.sterr2004": "Need a static dipole component with a verified frequency and response convention",
   "ca.polarizability.1s0-3p1_dalpha_par.zeiske1995": "Unit 'x10^-6 Hz/(V/m)^2' has no verified conversion for this output",
   "ca.polarizability.1s0-3p1_dalpha_perp.zeiske1995": "Unit 'x10^-6 Hz/(V/m)^2' has no verified conversion for this output",
-  "ca.polarizability.4s2_1s0.miller1976": "Unit 'kHz/(kV/cm)^2' has no verified conversion for this output",
   "ca.polarizability.4s4p_3p1_tensor.yanagimachi2002": "Unit 'kHz/(kV/cm)^2' has no verified conversion for this output",
   "ca.quantum_defect.4snp_3p2_d0.vaillant2012": "Needs isotope-specific quantum defects",
   "ca.quantum_defect.4snp_3p2_d2.vaillant2012": "Needs isotope-specific quantum defects",
@@ -75,6 +74,17 @@
  },
  "mappings": [
   {
+   "id": "ca.polarizability.4s2_1s0.miller1976",
+   "row": "ca.polarizability.4s2_1s0.miller1976",
+   "class": "scalar_polarizability",
+   "basis": "Stationary closed-shell CCSD α(0)/h in the frequency units of Li and van Wijngaarden Eq. (3)",
+   "cmds": {
+    "a": "pair 40Ca 4_1S0"
+   },
+   "expr": "a.atom1.ground_alpha0_ccsd_au * pol_au_to_khz_kvcm2",
+   "judge": true
+  },
+  {
    "id": "ca40.c6.1s0_1s0.allard",
    "row": "ca40.c6.1s0_1s0.allard",
    "class": "c6",
@@ -82,7 +92,7 @@
    "cmds": {
     "a": "pair 40Ca 4_1S0"
    },
-   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
+   "expr": "a.c6_au * c6_au_to_cm_a6 / 1e7",
    "judge": false,
    "why_not_judge": "no symmetric positive reference uncertainty"
   },
@@ -94,7 +104,7 @@
    "cmds": {
     "a": "pair 40Ca 4_1S0"
    },
-   "expr": "-a.c6_ghz_um6 / 2.997924580000001e-16",
+   "expr": "a.c6_au * c6_au_to_cm_a6 / 1e7",
    "judge": false,
    "why_not_judge": "no symmetric positive reference uncertainty"
   },
