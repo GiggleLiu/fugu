@@ -4,6 +4,21 @@ use fugu::{
     FieldGeometry3D, HyperfineMqdtAtom, HyperfinePairConfig, Pair3DConfig, SingleAtomManifold,
 };
 
+// The current comparison floor is 1e-12 in the reported GHz µm^k units.
+const MIN_PAIR_COEFFICIENT: f64 = 1.0e-9;
+const PAIR_REL_TOL: f64 = 1.0e-6;
+// Two independent pair codes (collinear and 3D) on the same basis; the original check was 1 % relative.
+const CROSS_CODE_REL_TOL: f64 = 1.0e-2;
+
+fn assert_pair_coefficient(name: &str, reference: f64, actual: f64, relative_tolerance: f64) {
+    let tolerance = relative_tolerance * reference.abs();
+    assert!(reference.abs() >= MIN_PAIR_COEFFICIENT, "{name} too small: {reference:e}");
+    assert!(
+        (reference - actual).abs() <= tolerance,
+        "{name}: {reference:e} vs {actual:e}, tolerance {tolerance:e}"
+    );
+}
+
 fn euler_so3(alpha: f64, beta: f64, gamma: f64) -> [[f64; 3]; 3] {
     let (sa, ca) = alpha.sin_cos();
     let (sb, cb) = beta.sin_cos();
@@ -23,8 +38,7 @@ fn mat_vec3(q: &[[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
     ]
 }
 
-#[test]
-fn test_exact_so3_rotational_invariance_3d_noncollinear_fields_and_pair() {
+fn rotated_geometries() -> (FieldGeometry3D, FieldGeometry3D, [[f64; 3]; 3]) {
     // E, B, and the internuclear axis span all three Cartesian dimensions.
     let e_vec: [f64; 3] = [1.4, -0.9, 1.1]; // V/cm
     let b_vec: [f64; 3] = [-18.0, 24.0, 32.0]; // Gauss
@@ -41,6 +55,12 @@ fn test_exact_so3_rotational_invariance_3d_noncollinear_fields_and_pair() {
     let q_rot = euler_so3(1.13, 0.77, -0.62);
     let geom1 = geom0.rotate(&q_rot);
 
+    (geom0, geom1, q_rot)
+}
+
+#[test]
+fn test_exact_so3_rotational_invariance_3d_noncollinear_fields_and_pair() {
+    let (geom0, geom1, q_rot) = rotated_geometries();
     // The 25P3/2 target has a quadrupole moment and Stark and Zeeman response.
     let li = AlkaliAtom::new(load_atom("7Li").unwrap()).unwrap();
     let m_li = SingleAtomManifold::from_alkali(&li, (25, 1, 1.5, 1.5), 1, 2, true).unwrap();
@@ -89,30 +109,11 @@ fn test_exact_so3_rotational_invariance_3d_noncollinear_fields_and_pair() {
     cfg1.geometry = geom1;
 
     let p0 = compute_pair_3d(&m_li, &m_li, &cfg0).unwrap();
-    assert!(p0.c5_ghz_um5.abs() > 1.0e-6);
-    assert!(p0.c6_ghz_um6.abs() > 1.0e-3);
-    assert!(p0.c8_ghz_um8.abs() > 1.0e-5);
     assert!(p0.curve[0].energy_shift_mhz.abs() > 1.0);
     let p1 = compute_pair_3d(&m_li, &m_li, &cfg1).unwrap();
-
-    assert!(
-        (p0.c5_ghz_um5 - p1.c5_ghz_um5).abs() < 1.0e-8,
-        "Order-5 C5 not SO(3)-invariant: {:.10} vs {:.10}",
-        p0.c5_ghz_um5,
-        p1.c5_ghz_um5
-    );
-    assert!(
-        (p0.c6_ghz_um6 - p1.c6_ghz_um6).abs() < 1.0e-6 * p0.c6_ghz_um6.abs().max(1.0),
-        "C6 not SO(3)-invariant: {:.10} vs {:.10}",
-        p0.c6_ghz_um6,
-        p1.c6_ghz_um6
-    );
-    assert!(
-        (p0.c8_ghz_um8 - p1.c8_ghz_um8).abs() < 1.0e-6 * p0.c8_ghz_um8.abs().max(1.0),
-        "C8 not SO(3)-invariant: {:.10} vs {:.10}",
-        p0.c8_ghz_um8,
-        p1.c8_ghz_um8
-    );
+    assert_pair_coefficient("SO(3) C5", p0.c5_ghz_um5, p1.c5_ghz_um5, PAIR_REL_TOL);
+    assert_pair_coefficient("SO(3) C6", p0.c6_ghz_um6, p1.c6_ghz_um6, PAIR_REL_TOL);
+    assert_pair_coefficient("SO(3) C8", p0.c8_ghz_um8, p1.c8_ghz_um8, PAIR_REL_TOL);
     for (pt0, pt1) in p0.curve.iter().zip(p1.curve.iter()) {
         assert!(
             (pt0.energy_shift_mhz - pt1.energy_shift_mhz).abs() < 1.0e-4,
@@ -122,8 +123,11 @@ fn test_exact_so3_rotational_invariance_3d_noncollinear_fields_and_pair() {
             pt1.energy_shift_mhz
         );
     }
+}
 
-    // Check rotational invariance for the hyperfine-coupled 171Yb S, F=1/2 pair as well.
+#[test]
+fn test_hyperfine_pair_so3_invariance() {
+    let (geom0, geom1, _) = rotated_geometries();
     let yb171 = HyperfineMqdtAtom::new(load_atom("171Yb").unwrap()).unwrap();
     let lv = yb171.find_level(0, 0.5, Some(11.4), 12).unwrap();
     let m_yb = SingleAtomManifold::from_hyperfine(&yb171, &lv, -0.5, 2, 1, false).unwrap();
@@ -132,15 +136,12 @@ fn test_exact_so3_rotational_invariance_3d_noncollinear_fields_and_pair() {
     let mut cfg_y1 = cfg_y0.clone();
     cfg_y1.geometry = geom1;
     let py0 = compute_pair_3d(&m_yb, &m_yb, &cfg_y0).unwrap();
-    assert!(py0.c6_ghz_um6.abs() > 1.0e-8);
     assert!(py0.curve[0].energy_shift_mhz.abs() > 1.0);
     let py1 = compute_pair_3d(&m_yb, &m_yb, &cfg_y1).unwrap();
-    assert!(
-        (py0.c6_ghz_um6 - py1.c6_ghz_um6).abs() < 1.0e-5 * py0.c6_ghz_um6.abs().max(1.0),
-        "171Yb 3D C6 not SO(3)-invariant: {:.8} vs {:.8}",
-        py0.c6_ghz_um6,
-        py1.c6_ghz_um6
-    );
+    assert_pair_coefficient("171Yb SO(3) C6", py0.c6_ghz_um6, py1.c6_ghz_um6, PAIR_REL_TOL);
+    for result in [&py0, &py1] {
+        assert_eq!((result.c5_ghz_um5, result.c8_ghz_um8), (0.0, 0.0));
+    }
     assert!(
         (py0.curve[0].energy_shift_mhz - py1.curve[0].energy_shift_mhz).abs() < 1.0e-4,
         "171Yb 3D V(R) not SO(3)-invariant: {:.8} vs {:.8}",
@@ -174,8 +175,8 @@ fn test_crossed_fields_produce_tensor_stark_shift() {
 #[test]
 fn test_divalent_pair_matches_collinear_limit() {
     let sr88 = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
-    let state = (13, 2, 0, 2.0, 2.0);
-    let m_sr = SingleAtomManifold::from_divalent(&sr88, state, 0, 3, true).unwrap();
+    let state = (16, 2, 0, 2.0, 2.0);
+    let m_sr = SingleAtomManifold::from_divalent(&sr88, state, 3, 3, true).unwrap();
     let mut dcfg = DivalentPairConfig::homonuclear(state, 35.0, 25.0, 0.3, 0.45, 2, 2.0);
     dcfg.dn = 3;
     dcfg.l_max = 3;
@@ -188,20 +189,18 @@ fn test_divalent_pair_matches_collinear_limit() {
     cfg3d.max_basis = 48;
     let p_3d = compute_pair_3d(&m_sr, &m_sr, &cfg3d).unwrap();
 
-    assert!(p_div.c5_ghz_um5.abs() > 1.0e-8);
-    assert!(p_div.c6_ghz_um6.abs() > 1.0e-7);
     assert!(p_div.curve[0].energy_shift_mhz.abs() > 1.0);
-    assert!(
-        (p_div.c5_ghz_um5 - p_3d.c5_ghz_um5).abs() < 1.0e-5,
-        "Collinear C5 mismatch: {:.6e} vs {:.6e}",
+    assert_pair_coefficient(
+        "Sr collinear C5",
         p_div.c5_ghz_um5,
-        p_3d.c5_ghz_um5
+        p_3d.c5_ghz_um5,
+        CROSS_CODE_REL_TOL,
     );
-    assert!(
-        (p_div.c6_ghz_um6 - p_3d.c6_ghz_um6).abs() / p_div.c6_ghz_um6.abs().max(1.0) < 0.01,
-        "Collinear C6 mismatch: {:.6e} vs {:.6e}",
+    assert_pair_coefficient(
+        "Sr collinear C6",
         p_div.c6_ghz_um6,
-        p_3d.c6_ghz_um6
+        p_3d.c6_ghz_um6,
+        CROSS_CODE_REL_TOL,
     );
     assert!(
         (p_div.curve[0].energy_shift_mhz - p_3d.curve[0].energy_shift_mhz).abs()
@@ -228,13 +227,15 @@ fn test_hyperfine_pair_matches_collinear_limit() {
         Pair3DConfig::new(FieldGeometry3D::collinear(0.0, 4.88, 90.0), 3, 0.15, 0.25, 2, 2.0);
     cfg_hf3d.max_basis = 48;
     let p_hf3d = compute_pair_3d(&m_yb, &m_yb, &cfg_hf3d).unwrap();
-    assert!(p_hf.c6_ghz_um6.abs() > 1.0e-8);
-    assert!(
-        (p_hf.c6_ghz_um6 - p_hf3d.c6_ghz_um6).abs() / p_hf.c6_ghz_um6.abs() < 0.01,
-        "171Yb collinear C6 mismatch: {:.6e} vs {:.6e}",
+    assert_pair_coefficient(
+        "171Yb collinear C6",
         p_hf.c6_ghz_um6,
-        p_hf3d.c6_ghz_um6
+        p_hf3d.c6_ghz_um6,
+        CROSS_CODE_REL_TOL,
     );
+    for result in [&p_hf, &p_hf3d] {
+        assert_eq!((result.c5_ghz_um5, result.c8_ghz_um8), (0.0, 0.0));
+    }
 }
 
 #[test]
@@ -338,29 +339,28 @@ fn test_heteronuclear_hyperfine_pairs_and_swap_symmetry() {
 
 #[test]
 fn test_order5_pair_matches_collinear_and_azimuthal_invariants() {
-    let li = AlkaliAtom::new(load_atom("7Li").unwrap()).unwrap();
+    let rb = AlkaliAtom::new(load_atom("87Rb").unwrap()).unwrap();
 
-    // 1. Compare order-5 `7Li 35D3/2 (mj=+3/2)` between `pair.rs` and `pair_3d.rs` at theta=0.
+    // 1. Compare order-5 `87Rb 53D3/2 (mj=+3/2)` between `pair.rs` and `pair_3d.rs` at theta=0.
     let res_col = compute_pair_interaction_ext(&PairConfig {
-        atom1: &li,
-        state1: (35, 2, 1.5, 1.5),
-        atom2: &li,
-        state2: (35, 2, 1.5, 1.5),
+        atom1: &rb,
+        state1: (53, 2, 1.5, 1.5),
+        atom2: &rb,
+        state2: (53, 2, 1.5, 1.5),
         theta_deg: 0.0,
         e_field_v_cm: 0.0,
         b_field_gauss: 0.0,
         multipole_order: 5,
-        r_min_um: 1.0,
-        r_max_um: 2.0,
+        r_min_um: 3.0,
+        r_max_um: 8.0,
         steps: 2,
         omega_mhz: 2.0,
-        dn_cut: 1,
+        dn_cut: 4,
     });
     assert!(res_col.truncation_est_c6_ghz_um6.is_some());
     assert!(res_col.truncation_est_rel.is_some_and(|r| r >= 0.0 && r.is_finite()));
 
-    // The target shell already contains the dipole and octupole channels.
-    let man = SingleAtomManifold::from_alkali(&li, (35, 2, 1.5, 1.5), 0, 5, true).unwrap();
+    let man = SingleAtomManifold::from_alkali(&rb, (53, 2, 1.5, 1.5), 4, 5, true).unwrap();
     let cfg_z = Pair3DConfig {
         geometry: FieldGeometry3D {
             e_vec_v_cm: [0.0, 0.0, 0.0],
@@ -370,49 +370,28 @@ fn test_order5_pair_matches_collinear_and_azimuthal_invariants() {
             quantization_axis: None,
         },
         multipole_order: 5,
-        r_min_um: 1.0,
-        r_max_um: 2.0,
+        r_min_um: 3.0,
+        r_max_um: 8.0,
         steps: 2,
         omega_mhz: 2.0,
-        max_basis: 48,
+        max_basis: 240,
         pair_window_ghz: 2.0,
     };
     let res_3d = compute_pair_3d(&man, &man, &cfg_z).unwrap();
     assert!(res_3d.truncation_est_c6_ghz_um6.is_some());
     assert!(res_3d.truncation_est_rel.is_some_and(|r| r >= 0.0 && r.is_finite()));
 
-    assert!(res_col.c5_ghz_um5.abs() > 1.0e-3);
-    assert!(res_col.c6_ghz_um6.abs() > 0.1);
-    assert!(res_col.c8_ghz_um8.abs() > 1.0e-2);
-    eprintln!(
-        "[order-5 7Li 35D3/2] pair.rs: C5={:.4}, C6={:.4}, C8={:.4} | pair_3d: C5={:.4}, C6={:.4}, C8={:.4} | trunc_rel={:.3e}",
+    // The old absolute C5 tolerance was 1e-3 at C5 = 0.20695935212035188.
+    let c5_relative_tolerance = 1.0e-3 / 0.20695935212035188;
+    assert_pair_coefficient(
+        "Rb order-5 C5",
         res_col.c5_ghz_um5,
-        res_col.c6_ghz_um6,
-        res_col.c8_ghz_um8,
         res_3d.c5_ghz_um5,
-        res_3d.c6_ghz_um6,
-        res_3d.c8_ghz_um8,
-        res_3d.truncation_est_rel.unwrap()
+        c5_relative_tolerance,
     );
-    assert!(
-        (res_3d.c5_ghz_um5 - res_col.c5_ghz_um5).abs() < 1.0e-3 * res_col.c5_ghz_um5.abs().max(1.0),
-        "C5 mismatch: {} vs {}",
-        res_3d.c5_ghz_um5,
-        res_col.c5_ghz_um5
-    );
-    assert!(
-        (res_3d.c6_ghz_um6 - res_col.c6_ghz_um6).abs() < 0.05 * res_col.c6_ghz_um6.abs().max(1.0),
-        "C6 mismatch: {} vs {}",
-        res_3d.c6_ghz_um6,
-        res_col.c6_ghz_um6
-    );
-    // Order-5 dipole-octupole interference C8^(dd-do) makes C8 match pair.rs in sign and magnitude:
-    assert!(
-        (res_3d.c8_ghz_um8 - res_col.c8_ghz_um8).abs() < 0.15 * res_col.c8_ghz_um8.abs().max(0.5),
-        "order-5 C8 (including dd-do cross term) mismatch: pair_3d={} vs pair.rs={}",
-        res_3d.c8_ghz_um8,
-        res_col.c8_ghz_um8
-    );
+    assert_pair_coefficient("Rb order-5 C6", res_col.c6_ghz_um6, res_3d.c6_ghz_um6, PAIR_REL_TOL);
+    // C8 includes the dipole-dipole/dipole-octupole interference term.
+    assert_pair_coefficient("Rb order-5 C8", res_col.c8_ghz_um8, res_3d.c8_ghz_um8, PAIR_REL_TOL);
 
     // 2. Exact azimuthal invariance at theta=45 deg, phi=0 vs phi=73 deg with order=5:
     let mut cfg_phi0 = cfg_z.clone();
@@ -422,7 +401,9 @@ fn test_order5_pair_matches_collinear_and_azimuthal_invariants() {
     cfg_phi73.geometry.phi_deg = 73.0;
     let r_p0 = compute_pair_3d(&man, &man, &cfg_phi0).unwrap();
     let r_p73 = compute_pair_3d(&man, &man, &cfg_phi73).unwrap();
-    assert!(r_p0.c8_ghz_um8.abs() > 1.0e-2);
+    assert_pair_coefficient("Azimuthal C5", r_p0.c5_ghz_um5, r_p73.c5_ghz_um5, PAIR_REL_TOL);
+    assert_pair_coefficient("Azimuthal C6", r_p0.c6_ghz_um6, r_p73.c6_ghz_um6, PAIR_REL_TOL);
+    assert_pair_coefficient("Azimuthal C8", r_p0.c8_ghz_um8, r_p73.c8_ghz_um8, PAIR_REL_TOL);
     assert!(r_p0.curve[0].energy_shift_mhz.abs() > 1.0);
     assert!(
         (r_p0.c8_ghz_um8 - r_p73.c8_ghz_um8).abs() < 1.0e-9,

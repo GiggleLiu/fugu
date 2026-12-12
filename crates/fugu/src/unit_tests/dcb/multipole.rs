@@ -9,14 +9,14 @@ fn point_atom(z: u32) -> DiracFockAtom {
     let mut cfg = DcbConfig::coulomb_only(z, None, z);
     cfg.nuclear = NuclearModel::Point;
     cfg.l_max = 1;
-    cfg.n_spans = 64;
+    cfg.n_spans = 96;
     cfg.r_max = 70.0 / f64::from(z);
     let grid = BSplineGrid::new_sinh(
         cfg.r_max,
         cfg.n_spans,
         cfg.order_k,
         cfg.n_gauss,
-        1e-4 / f64::from(z),
+        1e-7 / f64::from(z),
     );
     DiracFockAtom::solve_on_grid(cfg, grid)
 }
@@ -45,8 +45,7 @@ fn test_hydrogen_magnetic_dipole_with_qed_matches_spin_first_coupling() {
     let p1 = df.orbital(2, 1, 0.5).unwrap();
     let p3 = df.orbital(2, 1, 1.5).unwrap();
     for (a, b) in [(s, s), (p1, p1), (p3, p3), (p1, p3), (p3, p1)] {
-        let reduce =
-            (-1.0_f64).powi((a.j - 0.5) as i32) / wigner3j(a.j, 1.0, b.j, -0.5, 0.0, 0.5);
+        let reduce = (-1.0_f64).powi((a.j - 0.5) as i32) / wigner3j(a.j, 1.0, b.j, -0.5, 0.0, 0.5);
         let coupled = |l: usize, projection: fn(f64, f64) -> f64| {
             [-0.5, 0.5]
                 .iter()

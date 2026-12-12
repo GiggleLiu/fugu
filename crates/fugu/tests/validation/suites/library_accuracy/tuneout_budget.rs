@@ -23,12 +23,17 @@ fn species_budget(m: &Measurement) {
         assert!((pair[0] - stored).abs() < 1e-9);
     }
 
-    for (label, opts) in [
-        ("next-P", TuneOutOptions { next_p_gaps_au: next, ..base.clone() }),
-        ("no-core", TuneOutOptions { omit_core: true, ..base.clone() }),
-        ("no-vc", TuneOutOptions { omit_valence_core: true, ..base.clone() }),
-        ("no-tail", TuneOutOptions { omit_tail: true, ..base.clone() }),
-    ] {
+    let variants: [(&str, fn(&mut TuneOutOptions)); 3] = [
+        ("no-core", |opts| opts.omit_core = true),
+        ("no-vc", |opts| opts.omit_valence_core = true),
+        ("no-tail", |opts| opts.omit_tail = true),
+    ];
+    let mut next_opts = base.clone();
+    next_opts.next_p_gaps_au = next;
+    print_row(m.species, "next-P", &model.tune_out_budget(&df, &ws, &next_opts).unwrap());
+    for (label, set_option) in variants {
+        let mut opts = base.clone();
+        set_option(&mut opts);
         let row = model.tune_out_budget(&df, &ws, &opts).unwrap();
         print_row(m.species, label, &row);
     }
@@ -104,10 +109,8 @@ fn test_standard_angular_space_and_resolved_spectroscopy() {
         cfg.n_spans = 38;
         let df = DiracFockAtom::solve(cfg);
         let model = model_from_df(&m, &df, true, df.cfg.l_max);
-        let opts = TuneOutOptions {
-            next_p_gaps_au: Some(m.next_p_cm.map(|x| x / HA_TO_CM)),
-            ..resolved_options(&m, m.f)
-        };
+        let mut opts = resolved_options(&m, m.f);
+        opts.next_p_gaps_au = Some(m.next_p_cm.map(|x| x / HA_TO_CM));
         let ws = Rpa4cWorkspace::new_with_gaunt(&df, 1);
         let row = model.tune_out_budget(&df, &ws, &opts).unwrap();
         print_row(m.species, "standard-l-resolved", &row);

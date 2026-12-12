@@ -65,19 +65,20 @@ pub fn ground_options(m: &Measurement, f: Option<usize>) -> TuneOutOptions {
         let f = f as f64;
         m.ground_hfs_ghz / (i + 0.5) * (f * (f + 1.) - i * (i + 1.) - 0.75) / 2. / HA_TO_GHZ
     });
-    TuneOutOptions { ground_shift_au, ..Default::default() }
+    let mut options = TuneOutOptions::default();
+    options.ground_shift_au = ground_shift_au;
+    options
 }
 
 pub fn resolved_options(m: &Measurement, f: Option<usize>) -> TuneOutOptions {
-    TuneOutOptions {
-        excited_hfs: f.map(|f| ExcitedHyperfine {
-            nuclear_spin: m.nuclear_spin,
-            ground_f: f as f64,
-            a_au: m.d_hfs_a_ghz.map(|v| v / HA_TO_GHZ),
-            b_au: m.d_hfs_b_ghz.map(|v| v / HA_TO_GHZ),
-        }),
-        ..ground_options(m, f)
-    }
+    let mut options = ground_options(m, f);
+    options.excited_hfs = f.map(|f| ExcitedHyperfine {
+        nuclear_spin: m.nuclear_spin,
+        ground_f: f as f64,
+        a_au: m.d_hfs_a_ghz.map(|v| v / HA_TO_GHZ),
+        b_au: m.d_hfs_b_ghz.map(|v| v / HA_TO_GHZ),
+    });
+    options
 }
 
 pub fn print_row(species: &str, label: &str, row: &TuneOutRow) {

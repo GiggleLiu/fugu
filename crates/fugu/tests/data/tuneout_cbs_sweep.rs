@@ -7,7 +7,6 @@ use fugu::dcb::sigma_inf::{EnergyMatched4cInput, SigmaInfConfig};
 use fugu::dcb::tuneout_budget::cbs_ccsd_dipole::{
     BruecknerPrescription, CbsDipoleReference, ValenceSingles, VirtualBasis,
 };
-use fugu::dcb::tuneout_budget::TuneOutOptions;
 use fugu::{load_atom, DcbConfig, DiracFockAtom};
 
 pub fn run_grid(
@@ -33,10 +32,8 @@ pub fn run_grid(
         };
         let sigma = SigmaInfConfig { l_max: 5, n_brueckner_orbs: 35, ..Default::default() };
         let reference = CbsDipoleReference::new(&df, input, sigma, true)?;
-        let opts = TuneOutOptions {
-            next_p_gaps_au: Some(m.next_p_cm.map(|g| g / HA_TO_CM)),
-            ..resolved_options(&m, m.f)
-        };
+        let mut opts = resolved_options(&m, m.f);
+        opts.next_p_gaps_au = Some(m.next_p_cm.map(|g| g / HA_TO_CM));
         for &(l, n, fno) in grid {
             let name = format!("{}-L{l}-n{n}-s{spans}", if fno { "FNO" } else { "Can" });
             let cfg = LccsdConfig {

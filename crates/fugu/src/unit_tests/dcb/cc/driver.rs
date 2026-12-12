@@ -7,8 +7,7 @@ fn test_core_cutoff_keeps_deeper_spin_orbit_partners() {
     cfg.l_max = 1;
     let df = DiracFockAtom::solve(cfg);
     assert!(df.scf_converged);
-    let core_p =
-        |kappa| df.core_orbitals.iter().find(|o| o.n == 2 && o.kappa == kappa).unwrap();
+    let core_p = |kappa| df.core_orbitals.iter().find(|o| o.n == 2 && o.kappa == kappa).unwrap();
     let (p1, p3) = (core_p(1), core_p(-2));
     let (deep, shallow) = (p1.energy_au.min(p3.energy_au), p1.energy_au.max(p3.energy_au));
     let requested = (deep + shallow) / 2.0;

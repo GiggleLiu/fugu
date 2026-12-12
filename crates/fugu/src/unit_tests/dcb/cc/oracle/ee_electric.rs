@@ -5,9 +5,9 @@ use crate::dcb::all_order::{solve_ccsd_core, CoulombSpace};
 use crate::dcb::cc::EeElectric;
 use crate::linalg::{matmul, matmul_tr_a, nonsymmetric_eigenvalues_re, symmetric_eigen, LuFactor};
 use std::collections::BTreeSet;
+use std::ops::RangeInclusive;
 
-fn projection(cs: &CoulombSpace, o: &Oracle, m2: i32, parity: u8) -> Projection {
-    let dets = determinants(cs, o, m2, parity, 2);
+fn projection(cs: &CoulombSpace, o: &Oracle, dets: Vec<u32>) -> Projection {
     let (kets, bras) = Projection::dressed(o, &dets);
     let expanded: Vec<_> = kets
         .iter()
@@ -62,77 +62,88 @@ impl DeterminantResponse {
 const LEVELS: &[(usize, u8, usize, &str)] =
     &[(0, 1, 0, "³P₀"), (1, 1, 0, "³P₁"), (1, 1, 1, "¹P₁"), (2, 1, 0, "³P₂"), (0, 0, 0, "2¹S₀")];
 
-fn check_resolvent(z: u32, mass: u32, l_max: usize) {
-    let (_, cs, cfg) = atom_space(z, mass, l_max, false, 9.0);
+fn check_resolvent(z: u32, mass: u32, projections: RangeInclusive<usize>) {
+    let (_, cs, cfg) = atom_space(z, mass, 2, false, 9.0);
     let cc = solve_ccsd_core(&cs, &cfg);
     assert!(cc.is_converged());
     let o = Oracle::new(&cs, &cc);
-    let projections: Vec<_> =
-        (0..=2).map(|m| [0, 1].map(|p| projection(&cs, &o, 2 * m, p))).collect();
-    let responses: Vec<_> = projections
-        .iter()
-        .map(|[even, odd]| {
-            [
-                DeterminantResponse::new(even, odd, &cs, &o),
-                DeterminantResponse::new(odd, even, &cs, &o),
-            ]
+    let frames: Vec<_> = projections
+        .map(|m| {
+            let [even, odd] =
+                [0, 1].map(|p| projection(&cs, &o, determinants(&cs, &o, 2 * m as i32, p, 2)));
+            let responses = [
+                DeterminantResponse::new(&even, &odd, &cs, &o),
+                DeterminantResponse::new(&odd, &even, &cs, &o),
+            ];
+            (m, [even, odd], responses)
         })
         .collect();
-
-    let even = &projections[0][0];
-    let reference = even.dets.binary_search(&o.reference).unwrap();
-    let eg = even.h[(reference, reference)];
-    let ground_left = even.ground_left(o.reference, eg);
-    let mut ground_right = vec![0.0; even.dets.len()];
-    ground_right[reference] = 1.0;
     let ground = EeResponse::new(&cs, &cc).unwrap();
-    let mut max_ground: f64 = 0.0;
-    for w in [0.0, 0.027] {
-        let expected = responses[0][0].alpha(eg, w, &ground_left, &ground_right);
-        let actual = ground.dynamic_polarizabilities(w).unwrap().eom;
-        close(actual, expected, 1e-12, "ground EOM polarizability");
-        max_ground = max_ground.max((actual - expected).abs());
-    }
+    let (eg, ground_projection) = if let Some((0, [even, _], [response, _])) = frames.first() {
+        let reference = even.dets.binary_search(&o.reference).unwrap();
+        let eg = even.h[(reference, reference)];
+        let left = even.ground_left(o.reference, eg);
+        let mut right = vec![0.0; even.dets.len()];
+        right[reference] = 1.0;
+        let mut max_error: f64 = 0.0;
+        for w in [0.0, 0.027] {
+            let expected = response.alpha(eg, w, &left, &right);
+            let actual = ground.dynamic_polarizabilities(w).unwrap().eom;
+            close(actual, expected, 1e-12, "ground EOM polarizability");
+            max_error = max_error.max((actual - expected).abs());
+        }
+        eprintln!("Z={z} determinant LU ground max |Δα| = {max_error:.3e}");
+        (eg, Some((reference, left)))
+    } else {
+        // The M>0 checks only need the ground diagonal, not the full M=0 block.
+        (projection(&cs, &o, vec![o.reference]).h[(0, 0)], None)
+    };
 
     let mut max_excited: f64 = 0.0;
-    for &(j, parity, index, name) in LEVELS {
+    for &(j, parity, index, name) in LEVELS.iter().filter(|level| level.0 >= frames[0].0) {
         let sector = ground.dipole_sector().with_symmetry(j, parity).unwrap();
         let roots = sector.solve(index + 1, 1e-13).unwrap();
         let root = &roots[index];
         let electric = EeElectric::new(&sector, root).unwrap();
-        if (j, parity) == (1, 1) {
+        if (j, parity) == (1, 1) && ground_projection.is_some() {
             assert!(electric.polarizability(root.omega).is_err());
         }
-        for m in 0..=j {
+        for (m, projections, responses) in frames.iter().take_while(|(m, _, _)| *m <= j) {
             let i = usize::from(parity);
-            let initial = &projections[m][i];
+            let initial = &projections[i];
             // Convert only the external eigenvectors to electron strings.
             // The intermediate inverse has no angular decomposition.
-            let u = angular_matrix_at(&o, &sector, &initial.dets, 2 * m as i32);
+            let u = angular_matrix_at(&o, &sector, &initial.dets, 2 * *m as i32);
             let left = mul_vec(&u, &root.left);
             let mut right = mul_vec(&u, &root.right);
             if (j, parity) == (0, 0) {
-                right[reference] = -inner(&ground_left, &right);
+                let (reference, ground_left) = ground_projection.as_ref().unwrap();
+                right[*reference] = -inner(ground_left, &right);
             }
             for w in [0.0, 0.027] {
-                let expected = responses[m][i].alpha(eg + root.omega, w, &left, &right);
-                let actual = electric.substate_polarizability(w, m as i32).unwrap();
+                let expected = responses[i].alpha(eg + root.omega, w, &left, &right);
+                let actual = electric.substate_polarizability(w, *m as i32).unwrap();
                 close(actual, expected, 1e-12, &format!("Z={z} {name} M={m} ω={w}"));
                 max_excited = max_excited.max((actual - expected).abs());
             }
         }
     }
-    eprintln!("Z={z} determinant LU max |Δα|: excited {max_excited:.3e}, ground {max_ground:.3e}");
+    eprintln!("Z={z} determinant LU excited max |Δα| = {max_excited:.3e}");
 }
 
 #[test]
 fn test_be_full_determinant_resolvents() {
-    check_resolvent(4, 9, 1);
+    check_resolvent(4, 9, 0..=2);
 }
 
 #[test]
-fn test_mg_full_determinant_resolvents() {
-    check_resolvent(12, 24, 1);
+fn test_mg_full_determinant_resolvents_m0() {
+    check_resolvent(12, 24, 0..=0);
+}
+
+#[test]
+fn test_mg_full_determinant_resolvents_m1_m2() {
+    check_resolvent(12, 24, 1..=2);
 }
 
 // Finite-field FCI eigenvalue in the fixed-M determinant space. Diagonalize the
@@ -261,7 +272,7 @@ fn test_helium_excited_fci_finite_field() {
 
 #[test]
 fn test_be_clock_magic_wavelength() {
-    let (_, cs, cfg) = atom_space(4, 9, 1, false, 9.0);
+    let (_, cs, cfg) = atom_space(4, 9, 2, false, 9.0);
     let cc = solve_ccsd_core(&cs, &cfg);
     let ground = EeResponse::new(&cs, &cc).unwrap();
     let clock = ground.dipole_sector().with_symmetry(0, 1).unwrap();
