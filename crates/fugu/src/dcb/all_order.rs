@@ -29,6 +29,7 @@ mod space;
 mod triples;
 
 #[cfg(test)]
+#[path = "../unit_tests/dcb/all_order.rs"]
 pub(super) mod tests;
 
 pub use bloch_response::{

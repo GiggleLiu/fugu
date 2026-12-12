@@ -7,6 +7,7 @@
 //! de-excitation vertices and the same reduced spectator maps.
 
 #[cfg(test)]
+#[path = "../../unit_tests/dcb/cc/mixed.rs"]
 mod tests;
 mod vertices;
 

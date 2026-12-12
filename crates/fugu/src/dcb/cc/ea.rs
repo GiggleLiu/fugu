@@ -1,15 +1,15 @@
 //! Electron attachment on a spherical CCSD reference.
-// Opt-in timing for the ignored single-point benchmark. The test binary emits a
-// start record so a watchdog kill still identifies the unfinished contraction.
+// Emit the active contraction before it starts so the EA benchmark can identify
+// the last stage reached when a watchdog interrupts it.
 macro_rules! timed {
     ($name:expr, $operation:expr) => {{
-        #[cfg(test)]
+        #[cfg(any(test, feature = "benchmark-timing"))]
         let clock = std::env::var_os("FUGU_EA_TIMING").map(|_| {
             eprintln!("EA_BEGIN {}", $name);
             std::time::Instant::now()
         });
         let value = $operation;
-        #[cfg(test)]
+        #[cfg(any(test, feature = "benchmark-timing"))]
         if let Some(start) = clock {
             eprintln!("EA_END {} {:.6}", $name, start.elapsed().as_secs_f64());
         }
@@ -21,8 +21,6 @@ mod operator;
 pub use super::triples::EaTriples;
 pub use hamiltonian::{EaHamiltonian, EaRoot};
 pub use operator::{EaRankOne, EaTensor};
-#[cfg(test)]
-pub(in crate::dcb) mod benchmarks;
 mod field_products;
 mod ham_products;
 mod panels;
@@ -143,26 +141,15 @@ mod electric;
 pub use electric::{EaElectric, EaPolarizability, EaTuneOut};
 
 #[cfg(test)]
+#[path = "../../unit_tests/dcb/cc/ea/coupled.rs"]
 mod coupled;
 #[cfg(test)]
+#[path = "../../unit_tests/dcb/cc/ea/crosscheck.rs"]
 mod crosscheck;
 #[cfg(test)]
+#[path = "../../unit_tests/dcb/cc/ea/products.rs"]
 mod products;
 
-#[test]
-fn longitudinal_agrees_with_clebsch_gordan() {
-    for k in [0, 2, 4] {
-        for j in 0..=11 {
-            let m = 0.5 * f64::from(j % 2);
-            for out in (j % 2..=15).step_by(2) {
-                let actual = longitudinal(k, j, out);
-                let [kf, jf, outf] = [k, j, out].map(|v| 0.5 * f64::from(v));
-                let expected = crate::angular::clebsch_gordan(kf, 0., jf, m, outf, m);
-                assert!(
-                    (actual - expected).abs() < 2e-14,
-                    "k={k}, j={j}, out={out}: got {actual}, want {expected}"
-                );
-            }
-        }
-    }
-}
+#[cfg(test)]
+#[path = "../../unit_tests/dcb/cc/ea.rs"]
+mod tests;

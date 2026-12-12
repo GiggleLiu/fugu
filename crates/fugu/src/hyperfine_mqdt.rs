@@ -3125,4 +3125,5 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
 }
 
 #[cfg(all(test, feature = "embedded-data"))]
+#[path = "unit_tests/hyperfine_mqdt.rs"]
 mod tests;

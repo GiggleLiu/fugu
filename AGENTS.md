@@ -5,7 +5,8 @@
 ## Commands
 
 - Build release binary: `make build`
-- Format check, Clippy, all physics/benchmark/CLI tests, and site tests: `make check`
+- Formatting, Clippy, Rust correctness tests, site tests, and generated-file checks: `make check`
+- Ground-truth and literature comparisons: `make validate`
 - Fast built-in verification (6 core checks): `./target/release/fugu verify`
 - Full user-case benchmark verification (36 checks across all commands): `./target/release/fugu verify --all`
 - Rebuild live tutorial captures, SVG plots, and all three Typst PDFs: `make docs`
@@ -14,8 +15,8 @@
 
 ## Repository structure
 
-- `crates/fugu/`: Core physics library (FE-DVR, ZORA Dirac-Fock, `j`-subshell RPA, Seaton R-matrix, Numerov, Lu-Fano MQDT, external fields, pair interactions) and integration benchmarks (`tests/physics.rs`, `tests/benchmarks.rs`).
-- `crates/fugu-cli/`: Primary `fugu` CLI binary and contract tests (`tests/cli.rs`).
+- `crates/fugu/`: Core physics library (FE-DVR, ZORA Dirac-Fock, `j`-subshell RPA, Seaton R-matrix, Numerov, Lu-Fano MQDT, external fields, pair interactions).
+- `crates/fugu-cli/`: Primary `fugu` CLI binary and contract tests.
 - `atoms/`: Provenance-backed JSON database of 28 atoms and ions (alkali, alkaline-earth, Yb, and trapped ions) compiled into the binary.
 - `docs/`: Typst sources for the API manual (`manual.typ`), worked tutorial (`tutorial.typ`), and researcher technical note (`note/note.typ`).
 - `pages/`: Two-page GitHub Pages release site (`build.py`, `home.html`, `catalog.html` (renders the atomic-property data sheets), `precision.py` comparison table, `tests/`).
@@ -24,7 +25,9 @@
 
 ## Validation rules
 
-- Run `make check` before every commit. All formatting, Clippy warnings (`-D warnings`), physics tests, benchmark tests, and CLI contract tests must pass.
+- Run `make check` before every commit. Physics changes must also pass `make validate`.
+- Keep CI tests focused on correctness and under 5 seconds each in release. Put speed and convergence benchmarks in `benches/`, and experimental and literature comparisons in the opt-in validation targets.
+- Put unit tests in `src/unit_tests/` with mirrored paths. Use a single `tests/main.rs` per crate for integration tests grouped by feature in `tests/suites/`. Store shared test data in `tests/data/` and name tests `test_<subject>_<behaviour>`.
 - Do not fabricate numbers in docs or plots. Manual flags, conformance tables, tutorial outputs, and figures are generated directly from `./target/release/fugu`.
 - Do not loosen physical benchmark tolerances to mask a regression; inspect the underlying physics first.
 - Keep machine-specific paths out of committed files and Makefiles.

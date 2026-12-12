@@ -18,23 +18,12 @@ concurrency:
 
 jobs:
   check:
-    name: ${{ matrix.name }}
+    name: Correctness checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       CARGO_PROFILE_RELEASE_LTO: "thin"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Format, clippy, unit tests, and site tests
-            cmd: cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --release --lib --workspace && python3 -m unittest discover -s pages/tests -t .
-          - name: Integration and CLI tests
-            cmd: cargo test --release -p fugu --test benchmarks --test physics && cargo test --release -p fugu-cli --test cli && cargo test --release -p fugu-cli --test ground_truth
-          - name: DCB, divalent, and 3D pair integration tests
-            cmd: cargo test --release -p fugu --test dcb_ccsdpt_and_bloch --test dcb_clock_open_core --test divalent_short_range_high_l --test pair_3d_heteronuclear
-          - name: Roadmap target tests
-            cmd: cargo test --release -p fugu --test roadmap_targets
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -43,12 +32,15 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: check-thin-lto
-      - run: ${{ matrix.cmd }}
+      - run: make check
+        env:
+          FUGU_CACHE_DIR: ${{ runner.temp }}/fugu-check-cache
 
   docs:
     name: Build documentation PDFs
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       TYPST_VERSION: "0.15.1"
       TYPST_SHA256: "a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c"
@@ -86,6 +78,7 @@ jobs:
     name: Build ${{ matrix.target }}
     if: github.event_name != 'pull_request'
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -170,6 +163,7 @@ jobs:
   wasm:
     name: Build browser WASM module
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       CARGO_PROFILE_RELEASE_LTO: ${{ github.event_name == 'pull_request' && 'off' || 'true' }}
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: ${{ github.event_name == 'pull_request' && '16' || '1' }}
@@ -229,6 +223,7 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: [check, docs, binaries, wasm]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Download documentation PDFs
@@ -282,6 +277,7 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: [site]
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

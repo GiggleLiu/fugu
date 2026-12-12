@@ -8,9 +8,9 @@ use serde::Serialize;
 
 use fugu::core_df::default_cache_dir;
 use fugu::{load_atom, load_atom_file, DcbConfig, Method, StateSpec};
+use fugu_cli::datasheet;
 
 mod commands;
-mod datasheet;
 mod isotope_fit;
 mod transition;
 

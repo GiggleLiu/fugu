@@ -1,0 +1,172 @@
+use super::*;
+use std::collections::BTreeMap;
+
+const ISOTOPES: [u32; 5] = [40, 42, 43, 44, 48];
+const RADII: [f64; 5] = [12.0, 12.08, 12.16, 12.11, 12.30];
+const LEVELS: [(&str, f64, f64); 3] =
+    [("ground", 0.0, 0.0), ("p", -95_000.0, 410.0), ("d", -70_000.0, -275.0)];
+const SIGMA: f64 = 0.10;
+
+fn shift(lower: usize, upper: usize, a: usize, b: usize) -> f64 {
+    let (_, kl, fl) = LEVELS[lower];
+    let (_, ku, fu) = LEVELS[upper];
+    (ku - kl) * (f64::from(ISOTOPES[b]).recip() - f64::from(ISOTOPES[a]).recip())
+        + (fu - fl) * (RADII[b] - RADII[a])
+}
+
+fn row(lower: usize, upper: usize, a: usize, b: usize) -> ShiftRow {
+    ShiftRow {
+        id: format!("{lower}-{upper}-{a}-{b}"),
+        species: "Ca".into(),
+        lower: LEVELS[lower].0.into(),
+        upper: LEVELS[upper].0.into(),
+        iso_a: ISOTOPES[a],
+        iso_b: ISOTOPES[b],
+        mhz: shift(lower, upper, a, b),
+        sigma_mhz: SIGMA,
+    }
+}
+
+fn data() -> Vec<ShiftRow> {
+    (0..3)
+        .flat_map(|l| (l + 1..3).flat_map(move |u| (1..5).map(move |b| row(l, u, 0, b))))
+        .collect()
+}
+
+fn masses() -> BTreeMap<u32, f64> {
+    ISOTOPES.into_iter().map(|a| (a, f64::from(a))).collect()
+}
+
+fn priors() -> BTreeMap<u32, (f64, f64)> {
+    ISOTOPES.into_iter().zip(RADII.map(|r| (r, 0.015))).collect()
+}
+
+#[test]
+fn test_held_out_pair_and_affine_gauge() {
+    let mut rows = data();
+    let query = row(0, 1, 0, 4);
+    let mut reverse = row(0, 1, 4, 0);
+    reverse.mhz += 100.0;
+    rows.push(reverse.clone());
+    let holdout = [query.id];
+    let first = fit_synthetic(&rows, &masses(), &priors(), &holdout).unwrap();
+    assert!(!first.rows_used.contains(&reverse.id));
+    let second_prior = ISOTOPES
+        .into_iter()
+        .zip(RADII)
+        .map(|(a, r)| (a, (1.3 * r + 2.0 + 100.0 / f64::from(a), 1.3 * 0.015)))
+        .collect();
+    let second = fit_synthetic(&rows, &masses(), &second_prior, &holdout).unwrap();
+    let (value, sigma) = first.shift_mhz("Ca", "ground", "p", 40, 48).unwrap();
+    let (other, other_sigma) = second.shift_mhz("Ca", "ground", "p", 40, 48).unwrap();
+    assert!((value - shift(0, 1, 0, 4)).abs() < SIGMA);
+    assert!((value - other).abs() < 1e-7);
+    assert!((sigma - other_sigma).abs() < 1e-7);
+}
+
+#[test]
+fn test_disconnected_level_has_no_ground_relative_constants() {
+    let mut rows = data();
+    let mut disconnected = row(0, 1, 0, 1);
+    disconnected.id = "disconnected".into();
+    disconnected.lower = "isolated lower".into();
+    disconnected.upper = "isolated upper".into();
+    rows.push(disconnected);
+    let fit = fit_synthetic(&rows, &masses(), &priors(), &[]).unwrap();
+    assert!(!fit.levels["Ca"].contains_key("isolated upper"));
+    let err = fit.shift_mhz("Ca", "ground", "isolated upper", 40, 42).unwrap_err();
+    assert!(err.contains("connected to ground"));
+}
+
+#[test]
+fn test_one_pair_reconstructs_measurements_without_predicting_new_groups() {
+    let rows = [row(0, 1, 0, 1), row(1, 2, 0, 1)];
+    let fit = fit_synthetic(&rows, &masses(), &priors(), &[]).unwrap();
+    assert_eq!(fit.dof, 0);
+    assert!(fit.information_only);
+    assert!(fit.levels["Ca"]["p"].sigma_f_mhz_per_fm2.is_none());
+    assert!(fit.chi2 < 1e-15);
+    let (value, sigma) = fit.shift_mhz("Ca", "ground", "p", 40, 42).unwrap();
+    assert!((value - rows[0].mhz).abs() < 1e-9);
+    assert!((sigma - SIGMA).abs() < 1e-9);
+    assert!(fit.shift_mhz("Ca", "ground", "d", 40, 42).is_err());
+    let left = fit_synthetic(&rows, &masses(), &priors(), &[rows[1].id.clone()]).unwrap();
+    assert!(left.shift_mhz("Ca", "p", "d", 40, 42).is_err());
+}
+
+#[test]
+fn test_free_radius_requires_an_identifying_measurement() {
+    let mut priors = priors();
+    priors.remove(&48);
+    let rows = data();
+    let fit = fit_synthetic(&rows, &masses(), &priors, &[row(0, 1, 0, 4).id]).unwrap();
+    assert!(
+        (fit.shift_mhz("Ca", "ground", "p", 40, 48).unwrap().0 - shift(0, 1, 0, 4)).abs() < SIGMA
+    );
+    let all_48: Vec<_> =
+        rows.iter().filter(|row| row.iso_b == 48).map(|row| row.id.clone()).collect();
+    let err = fit_synthetic(&rows, &masses(), &priors, &all_48).unwrap_err();
+    assert!(err.contains("48"), "{err}");
+}
+
+#[test]
+fn test_left_out_pair_with_only_one_independent_pair_remaining_is_undetermined() {
+    let rows = [row(0, 1, 0, 1), row(0, 1, 0, 2)];
+    let fit = fit_synthetic(&rows, &masses(), &priors(), &[rows[1].id.clone()]).unwrap();
+    assert!(fit.shift_mhz("Ca", "ground", "p", 40, 43).is_err());
+}
+
+#[test]
+fn test_propagated_sigma_has_monte_carlo_coverage() {
+    let query = row(0, 1, 0, 4);
+    let holdout = [query.id];
+    let template = data();
+    let masses = masses();
+    let prior = priors();
+    let mut seed = 73_u64;
+    let mut uniform = || {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1);
+        ((seed >> 11) as f64 + 0.5) / (1_u64 << 53) as f64
+    };
+    let mut gaussian =
+        || (-2.0 * uniform().ln()).sqrt() * (std::f64::consts::TAU * uniform()).cos();
+    let mut covered = 0;
+    for _ in 0..200 {
+        let mut rows = template.clone();
+        for row in &mut rows {
+            row.mhz += row.sigma_mhz * gaussian();
+        }
+        let mut noisy_prior = prior.clone();
+        for (mean, sigma) in noisy_prior.values_mut() {
+            *mean += *sigma * gaussian();
+        }
+        let fit = fit_synthetic(&rows, &masses, &noisy_prior, &holdout).unwrap();
+        let (value, sigma) = fit.shift_mhz("Ca", "ground", "p", 40, 48).unwrap();
+        covered += usize::from((value - shift(0, 1, 0, 4)).abs() <= sigma);
+    }
+    assert!((116..=156).contains(&covered), "{covered}/200");
+}
+
+#[test]
+fn test_precise_shifts_preserve_weak_prior_directions() {
+    let mut rows = data();
+    for row in &mut rows {
+        row.sigma_mhz = SIGMA * 1e-9;
+    }
+    let prior: BTreeMap<_, _> = priors().into_iter().map(|(a, (r, s))| (a, (r, 4.0 * s))).collect();
+    let query = row(0, 1, 0, 4);
+    let fit = fit_synthetic(&rows, &masses(), &prior, &[query.id]).unwrap();
+    let (value, sigma) = fit.shift_mhz("Ca", "ground", "p", 40, 48).unwrap();
+    assert!((value - query.mhz).abs() < 1e-8);
+    assert!(sigma < 1e-8);
+    assert!(fit.sigma_lambda[&40] > 0.0);
+}
+
+fn fit_synthetic(
+    rows: &[ShiftRow],
+    masses: &BTreeMap<u32, f64>,
+    priors: &BTreeMap<u32, (f64, f64)>,
+    holdout: &[String],
+) -> Result<IsotopeFit, String> {
+    fit_with_inputs(rows, masses, priors, holdout, &BTreeMap::new())
+}

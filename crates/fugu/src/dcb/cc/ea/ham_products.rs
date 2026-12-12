@@ -276,7 +276,7 @@ impl EaHProduct {
         // Native frequency scans retain up to 32 MiB per orientation.
         // Keep the smaller working set in a wasm linear memory.
         let cache_bytes = if cfg!(target_arch = "wasm32") { 8 << 20 } else { 32 << 20 };
-        #[cfg(test)]
+        #[cfg(any(test, feature = "benchmark-timing"))]
         if std::env::var_os("FUGU_EA_TIMING").is_some() {
             eprintln!("EA_MAP {dims:?} cap_bytes={cache_bytes}");
         }

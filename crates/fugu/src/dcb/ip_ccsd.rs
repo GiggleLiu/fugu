@@ -18,6 +18,7 @@ use crate::angular::wigner6j;
 mod composite;
 pub use composite::{solve_cbs_ip_ccsd_core_holes, CbsIpHoleConfig, CbsIpHoleState};
 #[cfg(test)]
+#[path = "../unit_tests/dcb/ip_ccsd/oracle.rs"]
 mod oracle;
 
 /// Coefficient of an orthonormal two-hole–one-particle CSF.

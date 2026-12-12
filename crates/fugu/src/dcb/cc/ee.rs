@@ -208,7 +208,8 @@ impl<'a> EeResponse<'a> {
         Self::from_dipole_sector(EeSector::from_inner(Sector::build(hbar, 1, 1)))
     }
 
-    pub(super) fn from_dipole_sector(odd: EeSector<'a>) -> Result<Self> {
+    #[doc(hidden)]
+    pub fn from_dipole_sector(odd: EeSector<'a>) -> Result<Self> {
         ensure!(odd.symmetry == (1, 1), "electric response requires J=1 and odd parity");
         let z = dipole::dressed(odd.inner.space(), odd.inner.core(), &odd.inner.space().z_e1);
         Self::with_dressed(odd, &z)

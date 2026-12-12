@@ -84,7 +84,8 @@ impl PairPanel {
 /// Connected radial EA Hamiltonian for one Dirac symmetry.
 pub struct EaHamiltonian<'a> {
     pub(in crate::dcb::cc) hbar: Arc<RadialHBar<'a>>,
-    pub(crate) kappa: i32,
+    #[doc(hidden)]
+    pub kappa: i32,
     pub(crate) singles: Vec<usize>,
     pub(crate) pairs: Vec<EaPair>,
     pub(crate) diagonal: Vec<f64>,

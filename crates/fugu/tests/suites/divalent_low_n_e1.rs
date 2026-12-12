@@ -1,0 +1,227 @@
+use fugu::{solve_low_n_e1, LowNE1Config, LowNE1Table, LowNState};
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
+
+pub(super) fn helium_config() -> LowNE1Config {
+    LowNE1Config {
+        r_max: 16.0,
+        n_spans: 12,
+        l_max: 2,
+        n_orb_per_kappa: 2,
+        n_roots_per_sector: 2,
+        ..Default::default()
+    }
+}
+
+fn helium() -> &'static LowNE1Table {
+    static TABLE: OnceLock<LowNE1Table> = OnceLock::new();
+    TABLE.get_or_init(|| solve_low_n_e1(2, 4, None, &helium_config()).unwrap())
+}
+
+fn energies(table: &LowNE1Table, labels: &[(&str, usize, usize)]) -> BTreeMap<String, f64> {
+    labels
+        .iter()
+        .map(|&(label, j, parity)| {
+            let state = table.states.iter().find(|s| (s.j, s.parity) == (j, parity)).unwrap();
+            (label.to_owned(), state.e_ci_cm)
+        })
+        .collect()
+}
+
+fn check_triplet(d: [f64; 3], tolerance: f64) {
+    let ratios = d.map(|amp| (amp / d[0]).powi(2));
+    eprintln!("triplet amplitudes {d:.10?}, line strengths relative to J=0 {ratios:.10?}");
+    for (ratio, expected) in ratios.into_iter().zip([1.0, 3.0, 5.0]) {
+        assert!((ratio / expected - 1.0).abs() < tolerance, "{ratio} vs {expected}");
+    }
+}
+
+#[test]
+fn test_catalog_labels_are_identified_once() {
+    let labels = [
+        ("1_1S0", 0, 0, 0),
+        ("2_1S0", 0, 0, 1),
+        ("2_3S1", 1, 0, 0),
+        ("2_3P0", 0, 1, 0),
+        ("2_3P1", 1, 1, 0),
+        ("2_3P2", 2, 1, 0),
+    ];
+    let levels = labels
+        .map(|(label, j, parity, root)| {
+            let state = helium()
+                .states
+                .iter()
+                .find(|s| (s.j, s.parity, s.root) == (j, parity, root))
+                .unwrap();
+            (label.to_owned(), state.e_ci_cm)
+        })
+        .into_iter()
+        .collect::<BTreeMap<_, _>>();
+    let table = solve_low_n_e1(2, 4, Some(&levels), &helium_config()).unwrap();
+    let mut roots = BTreeSet::new();
+    for (label, j, parity, root) in labels {
+        let state = table.state(label).unwrap();
+        assert_eq!((state.j, state.parity, state.root), (j, parity, root));
+        assert_eq!(state.e_ref_cm, Some(levels[label]));
+        assert!(roots.insert((state.j, state.parity, state.root)), "{label}");
+    }
+    assert_eq!(table.state("2_3S1").unwrap().dominant_l, (0, 0));
+    assert_eq!(table.states.len(), levels.len());
+    for (a, sa) in table.states.iter().enumerate() {
+        for sb in &table.states[a + 1..] {
+            let (la, lb) = (sa.label.as_deref().unwrap(), sb.label.as_deref().unwrap());
+            let d = table.amplitude(la, lb);
+            let allowed = sa.parity != sb.parity && sa.j.abs_diff(sb.j) <= 1 && sa.j + sb.j > 0;
+            assert_eq!(d.is_some(), allowed, "{la} {lb}");
+            if let Some(d) = d {
+                let phase = if sa.j == sb.j { 1.0 } else { -1.0 };
+                assert_eq!(table.amplitude(lb, la), Some(phase * d));
+            }
+        }
+    }
+}
+
+#[test]
+fn test_identification_fails_loudly_on_a_wrong_energy() {
+    let cfg = LowNE1Config { n_roots_per_sector: 1, ..helium_config() };
+    let mut levels = energies(helium(), &[("2_3S1", 1, 0)]);
+    *levels.get_mut("2_3S1").unwrap() += cfg.id_tolerance_cm + 1.0;
+    let err = solve_low_n_e1(2, 4, Some(&levels), &cfg).unwrap_err();
+    assert!(err.contains("state identification failed for 2_3S1: nearest CI root"), "{err}");
+}
+
+#[test]
+fn test_dressing_and_normalisation_matter() {
+    // Retain one radial orbital per kappa and one root per sector. This Sr
+    // space retains a nonzero closed-core dressing signal for the lowest J=1 line.
+    let bare_cfg = LowNE1Config {
+        n_spans: 6,
+        n_orb_per_kappa: 1,
+        n_roots_per_sector: 1,
+        l_max: 1,
+        dress_rpa: false,
+        brueckner_z_norm: false,
+        ..helium_config()
+    };
+    let dressed_cfg = LowNE1Config { dress_rpa: true, brueckner_z_norm: true, ..bare_cfg.clone() };
+    let resonance = |config| {
+        let table = solve_low_n_e1(38, 88, None, config).unwrap();
+        let index = |j, parity, root| {
+            table.states.iter().position(|s| (s.j, s.parity, s.root) == (j, parity, root)).unwrap()
+        };
+        let (ground, odd) = (index(0, 0, 0), index(1, 1, 0));
+        table.amplitudes.iter().find(|&&(i, j, _)| (i, j) == (ground, odd)).unwrap().2
+    };
+    let bare = resonance(&bare_cfg);
+    let dressed = resonance(&dressed_cfg);
+    let change = (bare.abs() / dressed.abs() - 1.0).abs();
+    assert!(change > 0.01, "Sr bare {bare:.12}, dressed {dressed:.12}, change {change:.9}");
+}
+
+#[test]
+fn test_open_core_species_are_rejected() {
+    for (z, mass) in [(30, 64), (48, 114), (70, 174), (80, 202)] {
+        let err = solve_low_n_e1(z, mass, None, &LowNE1Config::default()).unwrap_err();
+        assert_eq!(err, "open-core species are outside the validated domain of the low-n E1 table");
+    }
+}
+
+#[test]
+fn test_he_triplet_line_strengths_follow_2j_plus_1() {
+    let cfg = helium_config();
+    let table = helium();
+    assert!(table.states.iter().all(|s| s.label.is_none() && s.e_ref_cm.is_none()));
+    for j in 0..=3 {
+        for parity in 0..=1 {
+            assert_eq!(
+                table.states.iter().filter(|s| (s.j, s.parity) == (j, parity)).count(),
+                cfg.n_roots_per_sector
+            );
+        }
+    }
+    let lowest = |j, parity| {
+        table.states.iter().position(|s| (s.j, s.parity, s.root) == (j, parity, 0)).unwrap()
+    };
+    let s = lowest(1, 0);
+    assert!(table.states[s].e_ci_cm > table.states[lowest(0, 0)].e_ci_cm);
+    let d = [0, 1, 2].map(|j| {
+        let p = lowest(j, 1);
+        let &(_, _, dipole) = table
+            .amplitudes
+            .iter()
+            .find(|&&(a, b, _)| (a, b) == (s, p) || (a, b) == (p, s))
+            .unwrap();
+        dipole
+    });
+    eprint!("He ");
+    check_triplet(d, 1e-3);
+}
+
+#[test]
+fn test_requested_spread_compares_labelled_magnitudes_in_two_bases() {
+    // Use computed He energies to identify the triplet lines in this bookkeeping test.
+    let cfg = LowNE1Config {
+        r_max: 24.0,
+        n_spans: 24,
+        l_max: 1,
+        n_roots_per_sector: 1,
+        estimate_spread: true,
+        ..LowNE1Config::default()
+    };
+    assert!(!cfg.rpa_at_transition);
+    let spectrum = solve_low_n_e1(2, 4, None, &cfg).unwrap();
+    let levels = energies(&spectrum, &[("2_3S1", 1, 0), ("2_3P0", 0, 1), ("2_3P2", 2, 1)]);
+    let first = solve_low_n_e1(2, 4, Some(&levels), &cfg).unwrap();
+    let larger = LowNE1Config {
+        r_max: 34.0,
+        n_spans: 44,
+        n_orb_per_kappa: 14,
+        estimate_spread: false,
+        ..cfg
+    };
+    let second = solve_low_n_e1(2, 4, Some(&levels), &larger).unwrap();
+    assert!(second.basis_spread_rel.is_none());
+    let largest = ["2_3P0", "2_3P2"]
+        .into_iter()
+        .map(|label| {
+            let a = first.amplitude("2_3S1", label).unwrap();
+            let b = second.amplitude("2_3S1", label).unwrap();
+            ((a.abs() - b.abs()) / b.abs()).abs()
+        })
+        .fold(0.0, f64::max);
+    assert!(largest > 0.0);
+    assert!((first.basis_spread_rel.unwrap() - largest).abs() < 1e-12);
+}
+
+#[test]
+fn test_catalog_rates_use_measured_order_and_splitting() {
+    // The two-state fixture reverses the CI ordering in the measured energies.
+    let state = |label: &str, parity, e_ci_cm, e_ref_cm| LowNState {
+        label: Some(label.to_owned()),
+        j: parity,
+        parity,
+        root: 0,
+        e_ci_cm,
+        e_ref_cm: Some(e_ref_cm),
+        dominant_l: (0, parity),
+        dominant_weight: 1.0,
+    };
+    let mut t = LowNE1Table {
+        z: 38,
+        mass_number: 88,
+        config: LowNE1Config::default(),
+        states: vec![state("5_1S0", 0, 10.0, 20.0), state("5_1P1", 1, 20.0, 10.0)],
+        amplitudes: vec![(0, 1, -1.0)],
+        basis_spread_rel: None,
+    };
+    let rates = t.catalog_rates();
+    assert_eq!(rates.len(), 1);
+    let r = &rates[0];
+    assert_eq!((r.upper, r.lower, r.omega_source), ("5_1S0", "5_1P1", "catalog"));
+    use fugu::constants::{C_AU, HA_TO_CM, TIME_AU_S};
+    let expected = 4.0 * (10.0 / (HA_TO_CM * C_AU)).powi(3) / (3.0 * TIME_AU_S);
+    assert!((r.a_s_inv / expected - 1.0).abs() < 1e-14);
+    let first_rate = r.a_s_inv;
+    t.states[0].e_ref_cm = Some(30.0);
+    assert_eq!(t.catalog_rates()[0].a_s_inv, first_rate * 8.0);
+}

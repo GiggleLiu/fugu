@@ -83,14 +83,14 @@ pub(super) fn davidson(
     let mut projected = Mat::zeros(max_subspace, max_subspace);
     let mut filled = 0;
     let mut last = f64::INFINITY;
-    #[cfg(test)]
+    #[cfg(any(test, feature = "benchmark-timing"))]
     let profile = std::env::var_os("FUGU_EE_TIMING").map(|_| (std::time::Instant::now(), 0usize));
-    #[cfg(test)]
+    #[cfg(any(test, feature = "benchmark-timing"))]
     let mut profile = profile;
     for _ in 0..200 {
         for b in &basis[images.len()..] {
             images.push(apply(b));
-            #[cfg(test)]
+            #[cfg(any(test, feature = "benchmark-timing"))]
             if let Some((start, count)) = profile.as_mut() {
                 *count += 1;
                 if *count == 1 || count.is_multiple_of(10) {

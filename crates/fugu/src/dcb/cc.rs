@@ -26,8 +26,7 @@ pub use ee::{
 };
 
 #[cfg(test)]
-mod benchmarks;
-#[cfg(test)]
+#[path = "../unit_tests/dcb/cc/oracle.rs"]
 mod oracle;
 
 pub use triples::{EaTriples, EeTriples};

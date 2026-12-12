@@ -1,0 +1,315 @@
+use super::*;
+use crate::angular::wigner3j;
+use crate::dcb::all_order::{solve_ccsd_core, solve_ccsd_valence};
+use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
+
+fn spin_orb_two_e(
+    cs: &CoulombSpace,
+    p: (usize, i32),
+    q: (usize, i32),
+    r: (usize, i32),
+    s: (usize, i32),
+) -> f64 {
+    let (op, oq, or_, os) = (&cs.orbs[p.0], &cs.orbs[q.0], &cs.orbs[r.0], &cs.orbs[s.0]);
+    let q2 = p.1 - r.1;
+    if q2 != s.1 - q.1 || q2 % 2 != 0 {
+        return 0.0;
+    }
+    let q_m = (q2 / 2) as f64;
+    let mp = 0.5 * (p.1 as f64);
+    let mq = 0.5 * (q.1 as f64);
+    let mr = 0.5 * (r.1 as f64);
+    let ms = 0.5 * (s.1 as f64);
+    let k_lo = op.l.abs_diff(or_.l).max(oq.l.abs_diff(os.l));
+    let k_hi = (op.l + or_.l).min(oq.l + os.l).min(cs.k_max);
+    let mut val = 0.0;
+    for k in k_lo..=k_hi {
+        if !(op.l + or_.l + k).is_multiple_of(2) || !(oq.l + os.l + k).is_multiple_of(2) {
+            continue;
+        }
+        let xk = cs.x_k(k, p.0, q.0, r.0, s.0);
+        if xk == 0.0 {
+            continue;
+        }
+        let w1 = wigner3j(op.j, k as f64, or_.j, -mp, q_m, mr);
+        let w2 = wigner3j(oq.j, k as f64, os.j, -mq, -q_m, ms);
+        if w1 == 0.0 || w2 == 0.0 {
+            continue;
+        }
+        let ph_exp = (op.j - mp + oq.j - mq + (k as f64) - q_m).round() as i32;
+        val += phase_int(ph_exp) * w1 * w2 * xk;
+    }
+    val
+}
+
+fn spin_orb_antisym(
+    cs: &CoulombSpace,
+    p: (usize, i32),
+    q: (usize, i32),
+    r: (usize, i32),
+    s: (usize, i32),
+) -> f64 {
+    spin_orb_two_e(cs, p, q, r, s) - spin_orb_two_e(cs, p, q, s, r)
+}
+
+/// Zero-angular-reduction spin-orbital oracle verifying EVERY matrix element of both
+/// `compute_mp2_virtual_rdm_core` and `compute_mp2_virtual_rdm_valence` (plus exact MP2
+/// correlation energies) to `< 1e-12` on both single-shell `7Li` and multi-shell `23Na`.
+#[test]
+fn test_mp2_1rdm_matches_spin_orbital_oracle_to_1e_12() {
+    for &(label, z, mass_a, l_max, n_virt) in
+        &[("7Li", 3u32, 7u32, 2usize, 3usize), ("23Na", 11, 23, 1, 2)]
+    {
+        let mut cfg = DcbConfig::standard(z, Some(mass_a), 1);
+        cfg.n_spans = 18;
+        cfg.r_max = 25.0;
+        cfg.l_max = l_max;
+        let df = DiracFockAtom::solve(cfg);
+        let lcc_cfg = LccsdConfig {
+            l_max,
+            n_virt_per_kappa: n_virt,
+            k_max: 2 * l_max,
+            kernel_rank_tol: 1.0e-12,
+            ..LccsdConfig::default()
+        };
+        let cs = CoulombSpace::build(&df, &lcc_cfg);
+
+        // Enumerate all spin-orbitals `(rad_idx, m2)`.
+        let mut core_so = Vec::new();
+        let mut virt_so = Vec::new();
+        for (idx, o) in cs.orbs.iter().enumerate() {
+            let j2 = (2.0 * o.j).round() as i32;
+            let mut m2 = -j2;
+            while m2 <= j2 {
+                if o.is_core {
+                    core_so.push((idx, m2));
+                } else {
+                    virt_so.push((idx, m2));
+                }
+                m2 += 2;
+            }
+        }
+
+        // 1. Core MP2 1-RDM & energy oracle.
+        let (d_core_fast, e_core_fast) = compute_mp2_virtual_rdm_core(&cs);
+        let mut e_core_ref = 0.0;
+        for &a in &core_so {
+            let ea = cs.orbs[a.0].energy_au;
+            for &b in &core_so {
+                let eb = cs.orbs[b.0].energy_au;
+                for &m in &virt_so {
+                    let em = cs.orbs[m.0].energy_au;
+                    for &r in &virt_so {
+                        let er = cs.orbs[r.0].energy_au;
+                        let g = spin_orb_antisym(&cs, m, r, a, b);
+                        e_core_ref += 0.25 * g * g / (ea + eb - em - er);
+                    }
+                }
+            }
+        }
+        assert!(
+            (e_core_fast - e_core_ref).abs() < 1.0e-12,
+            "[{label}] core MP2 energy mismatch: fast={e_core_fast:+.14e}, ref={e_core_ref:+.14e}"
+        );
+
+        for (&kap, ids) in &cs.virt_by_kap {
+            let mat_fast = &d_core_fast[&kap];
+            let nm = ids.len();
+            let j2 = (2.0 * j_from_kappa(kap)).round() as i32;
+            for i in 0..nm {
+                let m_idx = ids[i];
+                let em = cs.orbs[m_idx].energy_au;
+                for j in 0..nm {
+                    let mp_idx = ids[j];
+                    let emp = cs.orbs[mp_idx].energy_au;
+                    // Check rotational invariance: every m2 sublevel equals `mat_fast[(i, j)]`!
+                    let m_so = (m_idx, j2);
+                    let mp_so = (mp_idx, j2);
+                    let mut d_ref = 0.0;
+                    for &a in &core_so {
+                        let ea = cs.orbs[a.0].energy_au;
+                        for &b in &core_so {
+                            let eb = cs.orbs[b.0].energy_au;
+                            for &r in &virt_so {
+                                let er = cs.orbs[r.0].energy_au;
+                                let t1 = spin_orb_antisym(&cs, m_so, r, a, b) / (ea + eb - em - er);
+                                let t2 =
+                                    spin_orb_antisym(&cs, mp_so, r, a, b) / (ea + eb - emp - er);
+                                d_ref += 0.5 * t1 * t2;
+                            }
+                        }
+                    }
+                    assert!(
+                        (mat_fast[(i, j)] - d_ref).abs() < 1.0e-12,
+                        "[{label}] core 1-RDM mismatch kap={kap} ({i},{j}): fast={:+.14e}, ref={d_ref:+.14e}",
+                        mat_fast[(i, j)]
+                    );
+                }
+            }
+        }
+
+        // 2. Valence MP2 1-RDM & 2p1h energy oracle for both s1/2 and p3/2!
+        for &v_kap in &[-1, -2] {
+            let Some(v_idx) = cs.lowest_valence_idx(v_kap) else { continue };
+            let (d_val_fast, e_val_fast) = compute_mp2_virtual_rdm_valence(&cs, v_idx);
+            let ov = &cs.orbs[v_idx];
+            let ev = ov.energy_au;
+            let jv2 = (2.0 * ov.j).round() as i32;
+            let v_so_list: Vec<(usize, i32)> =
+                (-jv2..=jv2).step_by(2).map(|m2| (v_idx, m2)).collect();
+            let inv_2jv1 = 1.0 / (v_so_list.len() as f64);
+
+            let mut e_val_ref = 0.0;
+            for &v_so in &v_so_list {
+                for &a in &core_so {
+                    let ea = cs.orbs[a.0].energy_au;
+                    for &m in &virt_so {
+                        let em = cs.orbs[m.0].energy_au;
+                        for &r in &virt_so {
+                            let er = cs.orbs[r.0].energy_au;
+                            let g = spin_orb_antisym(&cs, m, r, v_so, a);
+                            e_val_ref += 0.5 * inv_2jv1 * g * g / (ev + ea - em - er);
+                        }
+                    }
+                }
+            }
+            assert!(
+                (e_val_fast - e_val_ref).abs() < 1.0e-12,
+                "[{label}] val(kap={v_kap}) MP2 energy mismatch: fast={e_val_fast:+.14e}, ref={e_val_ref:+.14e}"
+            );
+
+            for (&kap, ids) in &cs.virt_by_kap {
+                let mat_fast = &d_val_fast[&kap];
+                let nm = ids.len();
+                let jm2 = (2.0 * j_from_kappa(kap)).round() as i32;
+                for i in 0..nm {
+                    let m_idx = ids[i];
+                    let em = cs.orbs[m_idx].energy_au;
+                    for j in 0..nm {
+                        let mp_idx = ids[j];
+                        let emp = cs.orbs[mp_idx].energy_au;
+                        let m_so = (m_idx, jm2);
+                        let mp_so = (mp_idx, jm2);
+                        let mut d_ref = 0.0;
+                        for &v_so in &v_so_list {
+                            for &a in &core_so {
+                                let ea = cs.orbs[a.0].energy_au;
+                                for &r in &virt_so {
+                                    let er = cs.orbs[r.0].energy_au;
+                                    let s1 = spin_orb_antisym(&cs, m_so, r, v_so, a)
+                                        / (ev + ea - em - er);
+                                    let s2 = spin_orb_antisym(&cs, mp_so, r, v_so, a)
+                                        / (ev + ea - emp - er);
+                                    d_ref += inv_2jv1 * s1 * s2;
+                                }
+                            }
+                        }
+                        assert!(
+                            (mat_fast[(i, j)] - d_ref).abs() < 1.0e-12,
+                            "[{label}] val(kap={v_kap}) 1-RDM mismatch kap={kap} ({i},{j}): fast={:+.14e}, ref={d_ref:+.14e}",
+                            mat_fast[(i, j)]
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Verify that semi-canonical FNO spinors are strictly orthonormal, strictly Fock-diagonal,
+/// preserve frozen valence states identically, and reproduce exact canonical EA-CCSD energies
+/// to `< 1e-10` when no orbitals are dropped (`n_keep == n_full`).
+#[test]
+fn test_fno_basis_preserves_orthonormality_and_unitary_invariance() {
+    let mut cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+    cfg.n_spans = 16;
+    cfg.r_max = 30.0;
+    cfg.l_max = 1;
+    let df = DiracFockAtom::solve(cfg);
+
+    let states = [(-1, 0), (1, 0), (-2, 0)];
+    let n_full = 5;
+    let lcc_cfg = LccsdConfig {
+        l_max: 1,
+        n_virt_per_kappa: n_full,
+        k_max: 2,
+        kernel_rank_tol: 1.0e-12,
+        max_iters: 35,
+        tol: 1.0e-10,
+        mixing: 0.65,
+        core_min_energy_au: Some(-8.0),
+    };
+    let cs_can = CoulombSpace::build(&df, &lcc_cfg);
+
+    // Full retention (unitary transformation in secondary virtual space) must be invariant!
+    let mut fno_full_cfg = FnoConfig::for_valence_states(&states, 1, n_full, None);
+    fno_full_cfg.n_virt_full_per_kappa = n_full;
+    fno_full_cfg.kernel_rank_tol = 1.0e-12;
+    let fno_full = build_fno_coulomb_space_from_full(&df, &cs_can, &fno_full_cfg);
+
+    let nq = df.grid.n_quad();
+    for (&kap, ids) in &fno_full.cs_fno.virt_by_kap {
+        for (i, &oi) in ids.iter().enumerate() {
+            for (j, &oj) in ids.iter().enumerate() {
+                let mut ov = 0.0;
+                for iq in 0..nq {
+                    ov += df.grid.w[iq]
+                        * (fno_full.cs_fno.orbs[oi].p[iq] * fno_full.cs_fno.orbs[oj].p[iq]
+                            + fno_full.cs_fno.orbs[oi].q[iq] * fno_full.cs_fno.orbs[oj].q[iq]);
+                }
+                let expected = if i == j { 1.0 } else { 0.0 };
+                assert!(
+                    (ov - expected).abs() < 1.0e-13,
+                    "FNO orthonormality broken kap={kap} ({i},{j}): {ov}"
+                );
+            }
+        }
+    }
+
+    // Exact MP2 & EA-CCSD invariance at `n_keep == n_full`.
+    assert!(
+        (fno_full.e_mp2_core_full_au - fno_full.e_mp2_core_fno_au).abs() < 1.0e-12,
+        "MP2 core energy not invariant under full FNO rotation: full={:.12e}, fno={:.12e}",
+        fno_full.e_mp2_core_full_au,
+        fno_full.e_mp2_core_fno_au
+    );
+    let core_can = solve_ccsd_core(&cs_can, &lcc_cfg);
+    let core_fno = solve_ccsd_core(&fno_full.cs_fno, &lcc_cfg);
+    for &(kap, ord) in &states {
+        let vc = cs_can.virt_by_kap[&kap][ord];
+        let vf = fno_full.cs_fno.virt_by_kap[&kap][ord];
+        let val_can = solve_ccsd_valence(&cs_can, &core_can, vc, &lcc_cfg);
+        let val_fno = solve_ccsd_valence(&fno_full.cs_fno, &core_fno, vf, &lcc_cfg);
+        assert!(
+            (val_can.delta_e_au - val_fno.delta_e_au).abs() < 1.0e-10,
+            "EA-CCSD valence energy not invariant kap={kap}: can={:.12e}, fno={:.12e}",
+            val_can.delta_e_au,
+            val_fno.delta_e_au
+        );
+        assert!(
+            (val_can.delta_e_pt_au - val_fno.delta_e_pt_au).abs() < 1.0e-10,
+            "EA-CCSD pT energy not invariant kap={kap}: can={:.12e}, fno={:.12e}",
+            val_can.delta_e_pt_au,
+            val_fno.delta_e_pt_au
+        );
+    }
+
+    // Truncated FNO (`n_keep = 3 < 5`) should capture strictly more MP2 valence correlation
+    // than energy-ordered `n_virt = 3` on `23Na`.
+    let mut fno_trunc_cfg = FnoConfig::for_valence_states(&states, 1, 3, None);
+    fno_trunc_cfg.n_virt_full_per_kappa = n_full;
+    fno_trunc_cfg.kernel_rank_tol = 1.0e-12;
+    let fno_trunc = build_fno_coulomb_space_from_full(&df, &cs_can, &fno_trunc_cfg);
+
+    let mut lcc_trunc = lcc_cfg.clone();
+    lcc_trunc.n_virt_per_kappa = 3;
+    let cs_can_trunc = CoulombSpace::build(&df, &lcc_trunc);
+    let (_, e_s_can_trunc) =
+        compute_mp2_virtual_rdm_valence(&cs_can_trunc, cs_can_trunc.virt_by_kap[&-1][0]);
+    let e_s_fno_trunc = fno_trunc.e_mp2_val_fno_au[&(-1, 0)];
+    let e_s_full = fno_trunc.e_mp2_val_full_au[&(-1, 0)];
+    assert!(
+        (e_s_fno_trunc - e_s_full).abs() < (e_s_can_trunc - e_s_full).abs(),
+        "FNO(3) should beat energy-ordered canonical(3) toward full(5): fno={e_s_fno_trunc:.8}, can={e_s_can_trunc:.8}, full={e_s_full:.8}"
+    );
+}
