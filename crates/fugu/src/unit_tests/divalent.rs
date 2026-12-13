@@ -136,6 +136,7 @@ fn test_open_core_e1_dispatch_uses_literature() {
 }
 
 #[test]
+#[ignore = "all-species CI solve, run with make validate-physics"]
 fn test_stored_table_has_no_entry_a_table_replaces() {
     for data in list_atoms().unwrap() {
         let z = data.atomic_number();

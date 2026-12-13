@@ -22,14 +22,27 @@ fn fixtures() -> (Value, Value) {
     )
 }
 
+fn score_mappings(
+    reference: &Value,
+    mapping: &Value,
+    quantity: Option<&str>,
+    exclusions: &ReferenceExclusions,
+    cache: &mut CommandCache,
+    run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
+) -> Result<Vec<Score>, String> {
+    let filter = quantity.map(ground_truth::selection).transpose()?.unwrap_or_default();
+    ground_truth::ScorePlan::select(reference, mapping, &filter)?.score(exclusions, cache, run)
+}
+
 fn score_all(
     reference: &Value,
     mapping: &Value,
     run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
 ) -> Result<Vec<Score>, String> {
-    ground_truth::score_all(
+    score_mappings(
         reference,
         mapping,
+        None,
         &ReferenceExclusions::default(),
         &mut CommandCache::new(),
         &mut |args| {
@@ -547,9 +560,10 @@ fn test_disputed_reference_can_neither_pass_nor_fail() {
         disputed: BTreeMap::from([("test.ref".into(), "disputed with test.other".into())]),
         ..Default::default()
     };
-    let error = ground_truth::score_all(
+    let error = score_mappings(
         &reference,
         &mapping,
+        None,
         &exclusions,
         &mut CommandCache::new(),
         &mut |_| panic!("a disputed judge should be rejected before the command"),
@@ -559,9 +573,10 @@ fn test_disputed_reference_can_neither_pass_nor_fail() {
 
     mapping["mappings"][0]["judge"] = json!(false);
     for (calc, pull) in [(10, 0.0), (100, 90.0)] {
-        let scores = ground_truth::score_all(
+        let scores = score_mappings(
             &reference,
             &mapping,
+            None,
             &exclusions,
             &mut CommandCache::new(),
             &mut |_| Ok(json!({"tau": calc, "uncertainty": {"tau_unc": 0}, "method": ["stored_catalog"]})),
@@ -873,9 +888,10 @@ fn test_a_partial_reference_uncertainty_cannot_judge() {
         partial_uncertainty: BTreeMap::from([("test.ref".into(), "only statistical".into())]),
         ..Default::default()
     };
-    let scores = ground_truth::score_all(
+    let scores = score_mappings(
         &reference,
         &mapping,
+        None,
         &exclusions,
         &mut CommandCache::new(),
         &mut |_| {
@@ -893,9 +909,10 @@ fn test_ground_truth_command_cache_reuses_outputs_between_elements() {
     let mut cache = ground_truth::CommandCache::new();
     let mut calls = 0;
     for _ in 0..2 {
-        let scores = ground_truth::score_all(
+        let scores = score_mappings(
             &reference,
             &mapping,
+            None,
             &ReferenceExclusions::default(),
             &mut cache,
             &mut |_| {
@@ -912,9 +929,10 @@ fn test_ground_truth_command_cache_reuses_outputs_between_elements() {
 #[test]
 fn test_scorer_requires_a_method_for_each_numeric_value() {
     let (reference, mapping) = fixtures();
-    let error = ground_truth::score_all(
+    let error = score_mappings(
         &reference,
         &mapping,
+        None,
         &ReferenceExclusions::default(),
         &mut CommandCache::new(),
         &mut |_| Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 0}})),
@@ -935,9 +953,10 @@ fn test_scorer_collects_methods_from_filtered_fields_and_expression_operands() {
         "cmds": {"a": "lifetime A", "b": "level B"},
         "expr": "a.channels[kind=E1].rate + b.energy + a.total",
     });
-    let scores = ground_truth::score_all(
+    let scores = score_mappings(
         &reference,
         &mapping,
+        None,
         &ReferenceExclusions::default(),
         &mut CommandCache::new(),
         &mut |args| match args[0].as_str() {
@@ -960,4 +979,100 @@ fn test_scorer_collects_methods_from_filtered_fields_and_expression_operands() {
         serde_json::to_value(&scores[0].method).unwrap(),
         json!(["two_electron_mqdt", "dcb_ci", "isotope_fit", "stored_catalog"])
     );
+}
+
+#[test]
+fn test_score_mappings_filters_by_exact_quantity_without_running_other_commands() {
+    let (reference, mut mapping) = fixtures();
+    mapping["mappings"].as_array_mut().unwrap().push(json!({
+        "id": "test.derived",
+        "row": "test.derived_from_measurements",
+        "class": "low_lifetime",
+        "basis": "model",
+        "judge": true,
+        "cmd": ["derived", "other"],
+        "value": "tau",
+        "sigma": "uncertainty.tau_unc",
+        "scale": 1
+    }));
+
+    let mut calls = Vec::new();
+    let scores = score_mappings(
+        &reference,
+        &mapping,
+        Some("lifetime"),
+        &ReferenceExclusions::default(),
+        &mut CommandCache::new(),
+        &mut |args| {
+            calls.push(args.to_vec());
+            assert_eq!(args, ["lifetime", "test"]);
+            Ok(json!({"tau": 10, "uncertainty": {"tau_unc": 0}, "method": ["stored_catalog"]}))
+        },
+    )
+    .unwrap();
+    assert_eq!(calls, vec![vec!["lifetime".to_string(), "test".to_string()]]);
+    assert_eq!(scores.len(), 1);
+    assert_eq!(scores[0].id, "test.calc");
+    assert_eq!(scores[0].calc, Some(10.0));
+    assert_eq!(scores[0].status, Status::Pass);
+
+    for unmatched in ["life", "unknown_quantity"] {
+        let scores = score_mappings(
+            &reference,
+            &mapping,
+            Some(unmatched),
+            &ReferenceExclusions::default(),
+            &mut CommandCache::new(),
+            &mut |args| panic!("unexpected command {args:?} for quantity {unmatched}"),
+        )
+        .unwrap();
+        assert!(scores.is_empty(), "expected no scores for {unmatched}");
+    }
+}
+
+#[test]
+fn test_score_plan_matches_commands_across_selected_quantities() {
+    let (reference, mut mapping) = fixtures();
+    let rows = mapping["mappings"].as_array_mut().unwrap();
+    rows[0]["minus"] = json!({"cmd": ["level", "B"], "value": "energy"});
+    rows.push(json!({
+        "id": "other", "row": "test.derived_from_measurements", "class": "test",
+        "basis": "model", "judge": true, "cmds": {"base": "level B", "next": "level C"},
+        "expr": "next.energy - base.energy"
+    }));
+    let filter = ground_truth::selection("lifetime, derived_lifetime,lifetime").unwrap();
+    let plan = ground_truth::ScorePlan::select(&reference, &mapping, &filter).unwrap();
+    assert_eq!(plan.quantities().collect::<Vec<_>>(), ["lifetime", "derived_lifetime"]);
+    let mut called = Vec::new();
+    let scores = plan.score(&ReferenceExclusions::default(), &mut CommandCache::new(), &mut |args| {
+        called.push(args.to_vec());
+        Ok(json!({"tau":10, "energy":2, "uncertainty":{"tau_unc":0},"method":["stored_catalog"]}))
+    }).unwrap();
+    assert_eq!(scores.len(), 2);
+    assert_eq!(called.len(), 3);
+    assert_eq!(plan.commands(), called.into_iter().collect());
+    for names in ["", ",Sr", "Sr, ", "c6,,lifetime"] {
+        assert!(ground_truth::selection(names).is_err());
+    }
+}
+
+#[test]
+fn test_score_cache_rejects_different_build_arguments_and_damaged_entries() {
+    let root = std::path::Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("cache-contract-{}", std::process::id()));
+    let cache = GroundTruthCache::for_binary(&root, b"first");
+    let args = ["atom".to_owned(), "show".to_owned(), "88Sr".to_owned()];
+    cache.save(&args, br#"{"x":1.2345678901234567}"#).unwrap();
+    let fresh = GroundTruthCache::for_binary(&root, b"first");
+    assert_eq!(fresh.read(&args), Some(json!({"x":1.2345678901234567})));
+    assert!(GroundTruthCache::for_binary(&root, b"second").read(&args).is_none());
+    assert!(fresh.read(&["atom show".into(), "88Sr".into()]).is_none());
+    let path = std::fs::read_dir(&cache.0).unwrap().next().unwrap().unwrap().path();
+    let mut bytes = std::fs::read(&path).unwrap();
+    bytes[13] = b'9';
+    std::fs::write(&path, bytes).unwrap();
+    assert!(fresh.read(&args).is_none());
+    std::fs::write(&path, b"bad").unwrap();
+    assert!(fresh.read(&args).is_none());
+    std::fs::remove_dir_all(root).unwrap();
 }

@@ -2,6 +2,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 use std::sync::OnceLock;
 
+use fugu::constants::{C_SI, E_CHARGE_SI, H_SI};
 use fugu::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -51,7 +52,7 @@ struct ReferenceFile {
     rows: Vec<ReferenceRow>,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 struct ReferenceRow {
     id: String,
     value: f64,
@@ -295,11 +296,22 @@ fn number_at(json: &Value, path: &str) -> Result<Number, String> {
 }
 
 // CODATA 2022, https://physics.nist.gov/cuu/pdf/RevModPhys.97.025002.pdf
-const CONSTANTS: [(&str, f64); 4] = [
-    ("c_m_s", 299_792_458.0),
-    ("h_j_s", 6.626_070_15e-34),
-    ("hartree_j", 4.359_744_722_206_0e-18),
-    ("bohr_m", 5.291_772_105_44e-11),
+const HARTREE_J: f64 = 4.359_744_722_206_0e-18;
+const BOHR_M: f64 = 5.291_772_105_44e-11;
+const BOHR_ANGSTROM: f64 = BOHR_M * 1e10;
+const BOHR_ANGSTROM_CUBED: f64 = BOHR_ANGSTROM * BOHR_ANGSTROM * BOHR_ANGSTROM;
+const DIPOLE_AU_SI: f64 = E_CHARGE_SI * BOHR_M;
+const CONSTANTS: [(&str, f64); 6] = [
+    ("c_m_s", C_SI),
+    ("h_j_s", H_SI),
+    ("hartree_j", HARTREE_J),
+    ("bohr_m", BOHR_M),
+    (
+        "c6_au_to_cm_a6",
+        HARTREE_J / (H_SI * C_SI * 100.0) * BOHR_ANGSTROM_CUBED * BOHR_ANGSTROM_CUBED,
+    ),
+    // 1 kV/cm = 10⁵ V/m and 1 kHz = 10³ Hz. The field energy is −αE²/2.
+    ("pol_au_to_khz_kvcm2", 1e7 * DIPOLE_AU_SI * DIPOLE_AU_SI / (H_SI * HARTREE_J)),
 ];
 
 type Outputs<'a> = BTreeMap<&'a str, &'a Value>;
@@ -672,12 +684,8 @@ fn mapping_answer(
             legacy_answer(source, cache, e1, methods)
         }
         MappingSource::Expression { cmds, expr } => {
-            let args: BTreeMap<_, Vec<_>> = cmds
-                .iter()
-                .map(|(alias, cmd)| {
-                    (alias.as_str(), cmd.split_whitespace().map(str::to_owned).collect())
-                })
-                .collect();
+            let args: BTreeMap<_, Vec<_>> =
+                cmds.iter().map(|(alias, cmd)| (alias.as_str(), command_args(cmd))).collect();
             for cmd in args.values() {
                 execute(cmd);
             }
@@ -772,28 +780,78 @@ fn score_mapping(
     Ok(score)
 }
 
-/// Run each distinct command once. An unsuccessful command returns its first stderr line.
-pub fn score_all(
-    ground_truth: &Value,
-    mapping: &Value,
-    exclusions: &ReferenceExclusions,
-    cache: &mut CommandCache,
-    run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
-) -> Result<Vec<Score>, String> {
-    let reference = ReferenceFile::deserialize(ground_truth).map_err(|err| err.to_string())?;
-    let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
-    let rows: HashMap<_, _> = reference.rows.iter().map(|row| (row.id.as_str(), row)).collect();
-    mapping
-        .mappings
-        .iter()
-        .map(|mapping| {
-            let row = rows.get(mapping.row.as_str()).ok_or_else(|| {
-                format!("{}: unknown reference row {:?}", mapping.id, mapping.row)
-            })?;
-            score_mapping(mapping, row, exclusions, cache, run)
-                .map_err(|err| format!("{}: {err}", mapping.id))
-        })
-        .collect()
+/// A selection of reference rows and their complete command dependencies.
+pub struct ScorePlan(Vec<(Mapping, ReferenceRow)>);
+
+impl ScorePlan {
+    pub fn select(
+        reference: &Value,
+        mapping: &Value,
+        quantities: &BTreeSet<&str>,
+    ) -> Result<Self, String> {
+        let reference = ReferenceFile::deserialize(reference).map_err(|err| err.to_string())?;
+        let mapping = MappingFile::deserialize(mapping).map_err(|err| err.to_string())?;
+        let rows: HashMap<_, _> = reference.rows.iter().map(|row| (row.id.as_str(), row)).collect();
+        let mut selected = Vec::new();
+        for m in mapping.mappings {
+            let row = *rows
+                .get(m.row.as_str())
+                .ok_or_else(|| format!("{}: unknown reference row {:?}", m.id, m.row))?;
+            if quantities.is_empty() || quantities.contains(row.quantity.as_str()) {
+                selected.push((m, row.clone()));
+            }
+        }
+        Ok(Self(selected))
+    }
+
+    pub fn quantities(&self) -> impl Iterator<Item = &str> {
+        self.0.iter().map(|(_, row)| row.quantity.as_str())
+    }
+
+    pub fn commands(&self) -> BTreeSet<Vec<String>> {
+        let mut commands = BTreeSet::new();
+        for (m, _) in &self.0 {
+            match &m.source {
+                MappingSource::Legacy(source) => {
+                    commands.insert(source.output.cmd.clone());
+                    if let Some(minus) = &source.minus {
+                        commands.insert(minus.cmd.clone());
+                    }
+                }
+                MappingSource::Expression { cmds, .. } => {
+                    commands.extend(cmds.values().map(|cmd| command_args(cmd)));
+                }
+            }
+        }
+        commands
+    }
+
+    pub fn score(
+        &self,
+        exclusions: &ReferenceExclusions,
+        cache: &mut CommandCache,
+        run: &mut dyn FnMut(&[String]) -> Result<Value, String>,
+    ) -> Result<Vec<Score>, String> {
+        self.0
+            .iter()
+            .map(|(mapping, row)| {
+                score_mapping(mapping, row, exclusions, cache, run)
+                    .map_err(|err| format!("{}: {err}", mapping.id))
+            })
+            .collect()
+    }
+}
+
+pub fn selection(raw: &str) -> Result<BTreeSet<&str>, String> {
+    let values: BTreeSet<_> = raw.split(',').map(str::trim).collect();
+    if values.contains("") {
+        return Err(format!("empty name in selection {raw:?}"));
+    }
+    Ok(values)
+}
+
+fn command_args(cmd: &str) -> Vec<String> {
+    cmd.split_whitespace().map(str::to_owned).collect()
 }
 
 pub fn check_accounting(

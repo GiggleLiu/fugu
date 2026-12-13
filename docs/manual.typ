@@ -2,7 +2,6 @@
 // Build from repository root:  make manual
 #let root = sys.inputs.at("artifacts", default: "../target/manual")
 #let cli = json(root + "/cli-reference.json")
-#let bench = json(root + "/benchmarks.json")
 #let commands = cli.commands
 
 #let ink = rgb("253a34")
@@ -76,7 +75,7 @@
   ),
   "zeeman": (
     purpose: [Diagonalize the magnetic-field Hamiltonian $H_0 + mu_B g_J m_j B + frac(1, 8) B^2 r^2 sin^2 theta$ across same-parity $Delta l = 0, plus.minus 2$ alkali, even divalent, and `FJ` hyperfine manifolds, capturing perturbed Lande $g_J$ or $g_F$ factors and high-$n$ diamagnetic shifts.],
-    outputs: [Lande $g_J$ or $g_F$, expectation value $chevron.l r^2 chevron.r$, and per-field linear, diamagnetic, and total shifts in MHz.],
+    outputs: [Lande $g_J$ or $g_F$, expectation value $⟨ r^2 ⟩$, and per-field linear, diamagnetic, and total shifts in MHz.],
   ),
   "pair": (
     purpose: [Compute asymptotic van der Waals $C_6$ in GHz $mu$m#super[6], blockade radius $R_b = (frac(|C_6|, Omega))^(1/6)$, dominant Forster channels, discarded-space truncation estimates (`truncation_est_c6_ghz_um6` and `truncation_est_rel`), and non-perturbative pair potential curves $V(R, theta)$ versus separation $R$ and polar angle $theta$. Supports alkali homonuclear and heteronuclear pairs via `--species2`/`--state2`, external collinear or 3D `(E, B)` fields via `--e-field`/`--b-field` (with order-5 rank-3 octupole $V_(1,3) + V_(3,1)$ and exact $C_8^("dd-do")$ cross-terms in both collinear and 3D pair engines), unified `--forster` scanning, channel-weighted even divalent `1S0`/`3S1`/`1D2`/`3D2` pair curves, and `171Yb`/`87Sr`/`173Yb` nuclear-spin `FJ` hyperfine pair curves.],
@@ -131,7 +130,7 @@ All inputs and outputs use explicit, standard atomic-physics and laboratory unit
   [Binding energy $E_b$], [cm#super[-1], GHz, Ha], [Positive below the ionization threshold $I_p$; electronic energy $E = -E_b$ in reduced-mass Hartree $2 R_mu$.],
   [Transition frequency], [GHz, MHz], [$(Delta E) / h$ with CODATA 2018 $c = 299 thin 792 thin 458$ m/s.],
   [Vacuum wavelength $lambda$], [nm], [$10^7 / ((Delta E) / (h c))$ in vacuum; `0` means static DC field.],
-  [Dipole matrix element], [$e a_0$], [Reduced matrix element $chevron.l n_1 l_1 j_1 || d || n_2 l_2 j_2 chevron.r$ in the Edmonds/Wigner-Eckart convention.],
+  [Dipole matrix element], [$e a_0$], [Reduced matrix element $⟨ n_1 l_1 j_1 || d || n_2 l_2 j_2 ⟩$ in the Edmonds/Wigner-Eckart convention.],
   [Polarizability $alpha$], [$a_0^3$, MHz/(V/cm)#super[2]], [Atomic units $4 pi epsilon_0 a_0^3$; DC Stark shift $Delta nu = -frac(1, 2) alpha_"DC" E^2$.],
   [Electric and magnetic field], [V/cm, Gauss], [External fields aligned along quantization axis $hat(z)$.],
   [Pair coefficients $C_3$, $C_6$], [GHz $mu$m#super[3], GHz $mu$m#super[6]], [$V(R) = C_6 / R^6$ in frequency units $V / h$; positive $C_6$ denotes repulsion.],
@@ -147,6 +146,20 @@ Three unambiguous state label formats are accepted across all commands:
 - *Odd-isotope divalent `FJ` hyperfine states:* `<n_or_nu>_F<F>` or `<n_or_nu>_<L>_F<F>`, for example `54_F1/2`, `54.28_S_F1/2`, `54_F3/2`, `50_S_F9/2`.
 
 == Uncertainty estimation
+
+For the normal mass component, use electronic levels without hyperfine labels. For example,
+```sh
+fugu --json transition 88Sr 5_1S0 5_3P1 --isotope-reference 86 --normal-mass-shift-only
+```
+The signed frequency is the second electronic energy minus the first, divided by Planck's constant. Multiply this frequency in MHz by the electron mass in u to obtain `k_nms_mhz_u`. The shift in MHz equals that coefficient times the difference between the reciprocal reference mass and the reciprocal requested mass. Both masses are evaluated neutral atomic masses, including for ions. Reversing the two states reverses the shift. The JSON records the energy methods and mass sources.
+
+This diagnostic excludes the specific mass shift, field shift and empirical King fit. Its model uncertainty is unavailable. Do not add it to a prediction that already contains recoil. The default transition output remains unchanged.
+
+For a one-valence atom, the experimental `--df-isotope-shift` diagnostic computes the normal mass, specific mass and field contributions on a common Dirac–Fock reference.
+```sh
+fugu --json transition 7Li 2S1/2 2P3/2 --isotope-reference 6 --df-isotope-shift
+```
+The sign is requested isotope minus reference isotope. Both states must be the lowest valence orbitals in their respective channels, with no hyperfine labels. Both isotopes need evaluated masses and charge radii. Use `--field-shift-only` to isolate the linear radius contribution. The calculation relaxes the core but omits correlation and higher recoil terms. Step and basis spreads describe numerical sensitivity only. The model uncertainty is unknown. Keep the fitted prediction and these diagnostics separate.
 
 Where available, physics commands display an estimated 1-sigma $plus.minus$ uncertainty inline on the terminal using standard UTF-8 physics notation together with its physical basis and any active regime caveat, while `--json` emits the same numeric error budget under pure-ASCII keys inside an additive `"uncertainty"` object with structured `"components"` (`input_unc`, `numerical_unc`, `truncation_unc`, `model_discrepancy_status`, and optional `pole_proximity`). Calibrated alkali levels propagate per-series `series_meta` uncertainties (`sigma_mu`, `threshold_unc_cm`, and optional correlation) analytically via `propagate_ritz_level_sigma`; pair interactions propagate live discarded-space $Q$-space truncation estimates (`truncation_est_c6_ghz_um6`); divalent MQDT levels flag perturber-crossing proximity (`PoleProximityStatus`); uncalibrated frozen-core regimes and four-component convergence ladders (`compute_dcb_convergence_ladder`) mark `model_discrepancy_unquantified` explicitly rather than hiding systematic gaps inside inflated error bars.
 
@@ -279,6 +292,11 @@ fn main() -> anyhow::Result<()> {
 
 = Benchmarks and conformance
 
+#if sys.inputs.at("mode", default: "live") == "ci" [
+  Run `fugu verify` for the core checks or `fugu verify --all --json` for the full numerical comparison.
+  In a source checkout, `make manual` includes the results in this section.
+] else [
+#let bench = json(root + "/benchmarks.json")
 Every row below is measured live from `fugu verify --all --json` during `make manual`. Together with the integration suites in `crates/fugu/tests/benchmarks.rs` and `crates/fugu-cli/tests/cli.rs`, these checks verify every advertised CLI simulation against primary experimental measurements, high-precision many-body theory, or exact analytical limits.
 
 #let pass-badge = box(inset: (x: 3.5pt, y: 1.2pt), radius: 2pt, fill: rgb("#e4f2e7"), text(size: 7.4pt, fill: rgb("#2b7a3d"), weight: "bold", [PASS]))
@@ -302,5 +320,6 @@ Every row below is measured live from `fugu verify --all --json` during `make ma
 ]
 
 #note[
-  *Scope of conformance.* All 69 checks in `fugu verify --all` pass across three stratified reference classes (`28 experimental`, `30 theoretical`, `11 exact_identity`). One-valence calculations cover exact hydrogen `1H`, neutral alkalis, singly charged `Z_net = 2` trapped ions `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`, and zero-shot arbitrary-$Z$ `--ab-initio-z` mode (`zora`, `dcb`, `ccsdpt`), combining nonlocal Brueckner $Sigma_1$ self-energy, full nonlocal dipole and quadrupole TDHF-RPA exchange, real-frequency valence-core Pauli blocking, exact $C^1$ FE-DVR bridge-node hybrid Rydberg matching, and shared-grid 6th-order Chawla-Numerov integration. Verified observables span spectra, zero-shot high-$l$ series, reduced `E1` and `E2` matrix elements including Cooper-minimum transitions, microwave single-photon drive, dipole and quadrupole RPA ionic cores, continuum ground-state scalar and vector polarizabilities, `1064 nm` point-dipole and finite-waist Gaussian/bottle optical tweezers, sub-ppm to 1-ppm tune-out wavelengths, natural linewidths, metastable ion E2+M1 lifetimes, `300 K` BBR lifetimes, DC Stark maps, Zeeman plus diamagnetic shifts, electric-field-tuned Forster resonances (`forster` and `pair --forster`), external-field and heteronuclear `87Rb + 133Cs` pair interactions, order-5 `C5`/`C6`/`C8` collinear and 3D multipole curves with discarded-space truncation bounds, four-component ab initio `dcb` benchmarks, certified `fugu ritz` defect generation, and provenance-tracked `fugu solve` problem execution. Divalent `88Sr`, `87Sr`, `174Yb`, `173Yb`, and `171Yb` cover perturbed MQDT energy spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes (including hyperfine-resolved `FJ` lifetimes), perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, non-perturbative pair curves, pole-safe cross-validated `fugu fit-mqdt`, analytic $L S -> j j -> F J$ hyperfine mixing, and first-principles two-electron `CI+MBPT(GW)+TDHF-RPA` clock magic wavelengths and polarizabilities across `He`, `9Be`, `24Mg`, `40Ca`, `88Sr`, `138Ba`, and `174Yb`, with the frozen-`4f^14` `174Yb` core-intruder caveat documented in `fugu-note.pdf`.
+  *Scope of conformance.* The table reports each check against an experiment, a theoretical reference, or an exact identity. One-valence calculations cover exact hydrogen `1H`, neutral alkalis, singly charged `Z_net = 2` trapped ions `9Be+`, `24Mg+`, `40Ca+`, `88Sr+`, `138Ba+`, and `171Yb+`, and zero-shot arbitrary-$Z$ `--ab-initio-z` mode (`zora`, `dcb`, `ccsdpt`), combining nonlocal Brueckner $Sigma_1$ self-energy, full nonlocal dipole and quadrupole TDHF-RPA exchange, real-frequency valence-core Pauli blocking, exact $C^1$ FE-DVR bridge-node hybrid Rydberg matching, and shared-grid 6th-order Chawla-Numerov integration. Verified observables span spectra, zero-shot high-$l$ series, reduced `E1` and `E2` matrix elements including Cooper-minimum transitions, microwave single-photon drive, dipole and quadrupole RPA ionic cores, continuum ground-state scalar and vector polarizabilities, `1064 nm` point-dipole and finite-waist Gaussian/bottle optical tweezers, sub-ppm to 1-ppm tune-out wavelengths, natural linewidths, metastable ion E2+M1 lifetimes, `300 K` BBR lifetimes, DC Stark maps, Zeeman plus diamagnetic shifts, electric-field-tuned Forster resonances (`forster` and `pair --forster`), external-field and heteronuclear `87Rb + 133Cs` pair interactions, order-5 `C5`/`C6`/`C8` collinear and 3D multipole curves with discarded-space truncation bounds, four-component ab initio `dcb` benchmarks, certified `fugu ritz` defect generation, and provenance-tracked `fugu solve` problem execution. Divalent `88Sr`, `87Sr`, `174Yb`, `173Yb`, and `171Yb` cover perturbed MQDT energy spectra, channel-weighted `E1`/`E2` dipoles, `300 K` lifetimes (including hyperfine-resolved `FJ` lifetimes), perturbed Lande $g_J$ and $g_F$ Zeeman shifts, DC Stark maps, non-perturbative pair curves, pole-safe cross-validated `fugu fit-mqdt`, analytic $L S -> j j -> F J$ hyperfine mixing, and first-principles two-electron `CI+MBPT(GW)+TDHF-RPA` clock magic wavelengths and polarizabilities across `He`, `9Be`, `24Mg`, `40Ca`, `88Sr`, `138Ba`, and `174Yb`, with the frozen-`4f^14` `174Yb` core-intruder caveat documented in `fugu-note.pdf`.
+]
 ]

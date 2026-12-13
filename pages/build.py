@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble the single-page GitHub Pages release site into _site/."""
+"""Assemble the GitHub Pages release site into _site/."""
 
 from __future__ import annotations
 
@@ -21,6 +21,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+from pages.card_data import write_cards  # noqa: E402
+from pages.cards.render import web_page  # noqa: E402
 from pages.precision import fugu_value, load_rows, precision_warnings, render_precision_table  # noqa: E402
 
 DEFAULT_BASE_URL = "https://giggleliu.github.io/fugu"
@@ -270,6 +272,7 @@ def render_page(
         .replace("__CATALOG_HREF__", catalog_href)
         .replace("__NAV_HOME_CLASS__", "is-active" if active_nav == "home" else "")
         .replace("__NAV_CATALOG_CLASS__", "is-active" if active_nav == "catalog" else "")
+        .replace("__NAV_CARDS_CLASS__", "is-active" if active_nav == "cards" else "")
         .replace("__MAIN_CLASS__", main_class)
         .replace("__PAGE_LEAD__", lead_html)
         .replace("__PAGE_STYLES__", styles)
@@ -279,6 +282,32 @@ def render_page(
         .replace("__COMMIT__", html.escape(commit))
         .replace("__BUILT_DATE__", html.escape(built_date))
     )
+
+
+def build_element_cards(out: Path, template: str, version: str, commit: str, built_date: str) -> int:
+    cards = write_cards(out)
+    links = []
+    for card in sorted(cards.values(), key=lambda c: (c["header"]["Z"], c["header"]["charge"])):
+        h = card["header"]
+        species = h["species"]
+        (out / f"{species}.html").write_text(web_page(card), encoding="utf-8")
+        name = h["name"] + (" ion" if h["charge"] else "")
+        links.append(
+            f'<a href="{html.escape(species)}.html"><strong>{html.escape(species)}</strong>'
+            f'<span>{html.escape(name)}</span>'
+            f'<small>{h["value_count"]} values · {h["paper_count"]} papers</small></a>'
+        )
+    styles, content, scripts = parse_fragment(PAGES_DIR / "cards" / "index.html")
+    lead = ("Compare selected measurements with fugu calculations. Each card includes sources "
+            "and a JSON download with the full card data.")
+    index = render_page(
+        template, title=f"fugu v{version} · Element cards", description=lead, lead_html=lead,
+        asset_prefix="../", home_href="../", catalog_href="../catalog/", active_nav="cards",
+        main_class="", styles=styles, content=content.replace("__ELEMENTS__", "\n".join(links)),
+        scripts=scripts, version=version, commit=commit, built_date=built_date,
+    )
+    (out / "index.html").write_text(index, encoding="utf-8")
+    return len(cards)
 
 
 CATALOG_CSV_KINDS = ("levels", "transitions", "polarizability", "rydberg")
@@ -525,6 +554,8 @@ def main() -> int:
     (out_dir / "index.html").write_text(page, encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
+    card_count = build_element_cards(out_dir / "cards", base_tpl, version, commit, built_date)
+
     # Assemble static AMO Atomic Properties Catalog at _site/catalog/ using the same template
     cat_frag = PAGES_DIR / "catalog.html"
     if cat_frag.is_file():
@@ -587,7 +618,7 @@ def main() -> int:
 
     print(
         f"Built {out_dir}: v{version} ({commit}), "
-        f"{len(manifest_targets)} release archives, {len(docs_info)} PDFs"
+        f"{len(manifest_targets)} release archives, {len(docs_info)} PDFs, {card_count} element cards"
     )
     return 0
 

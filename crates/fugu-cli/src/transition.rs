@@ -37,6 +37,22 @@ pub(super) struct Args {
     /// Evaluate the shift fit alone, including fitted labels outside the electronic model
     #[arg(long)]
     isotope_shift_only: bool,
+    /// Diagnose only the linear Dirac–Fock field shift against --isotope-reference (no mass shift or fit)
+    #[arg(
+        long,
+        requires = "isotope_reference",
+        conflicts_with_all = ["isotope_shift_only", "e_field_v_m", "multipole"]
+    )]
+    field_shift_only: bool,
+    /// Compute signed one-valence Dirac–Fock mass and field shifts without the King fit
+    #[arg(long, requires = "isotope_reference", conflicts_with_all = ["isotope_shift_only", "field_shift_only", "normal_mass_shift_only", "e_field_v_m", "multipole"])]
+    df_isotope_shift: bool,
+    /// Report only the signed leading normal mass shift from the electronic transition frequency
+    #[arg(
+        long, requires = "isotope_reference",
+        conflicts_with_all = ["isotope_shift_only", "field_shift_only", "e_field_v_m", "multipole"]
+    )]
+    normal_mass_shift_only: bool,
 }
 
 #[derive(Serialize)]
@@ -182,6 +198,21 @@ fn prediction(
 }
 
 pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
+    if args.field_shift_only || args.normal_mass_shift_only || args.df_isotope_shift {
+        let flag = if args.field_shift_only {
+            "--field-shift-only"
+        } else if args.df_isotope_shift {
+            "--df-isotope-shift"
+        } else {
+            "--normal-mass-shift-only"
+        };
+        // Check global flags before load_species can start an ab initio calculation.
+        ensure!(
+            cli.ab_initio_z.is_none(),
+            "{flag} requires a named isotope and cannot be used with --ab-initio-z"
+        );
+        ensure!(cli.holdout.is_empty(), "{flag} cannot be used with --holdout");
+    }
     let (requested, label1, label2) = match args.state2.as_deref() {
         Some(state2) => (Some(args.species.as_str()), args.state1.as_str(), state2),
         None if cli.ab_initio_z.is_some() => (None, args.species.as_str(), args.state1.as_str()),
@@ -198,6 +229,84 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
             (data, Some(model))
         }
     };
+
+    if args.normal_mass_shift_only {
+        return print_normal_mass_shift(
+            cli,
+            data,
+            isotope_model.as_deref(),
+            label1,
+            label2,
+            args.isotope_reference.ok_or_else(|| anyhow::anyhow!("missing --isotope-reference"))?,
+        );
+    }
+
+    if args.df_isotope_shift {
+        let reference =
+            args.isotope_reference.ok_or_else(|| anyhow::anyhow!("missing --isotope-reference"))?;
+        let shift = fugu::dcb::isotope_shift::df_isotope_shift(
+            &data,
+            reference,
+            [&StateSpec::parse(label1)?, &StateSpec::parse(label2)?],
+        )?;
+        let limits = "Dirac–Coulomb mean field with relaxed core and nonrelativistic specific mass shift. No correlation, higher recoil or King fit. Method uncertainty unavailable.";
+        if cli.json {
+            let out = serde_json::json!({
+                "species": data.species, "state1": label1, "state2": label2,
+                "isotope_shift_mhz": shift.isotope_shift_mhz,
+                "components": shift, "limitations": limits, "uncertainty_status": "unavailable"
+            });
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&crate::with_methods(
+                    out,
+                    &[Method::DiracFock, Method::NormalMassShift, Method::SpecificMassShift]
+                )?)?
+            );
+        } else {
+            println!("{} {label1} → {label2}, requested minus A={reference}", data.species);
+            println!("  Normal mass    {:+.8} MHz", shift.normal.normal_mass_shift_mhz);
+            println!("  Specific mass  {:+.8} MHz", shift.specific_mass_shift_mhz);
+            println!("  Field          {:+.8} MHz", shift.field.field_shift_mhz);
+            println!("  Total          {:+.8} MHz", shift.isotope_shift_mhz);
+            println!("{limits}");
+        }
+        return Ok(());
+    }
+    if args.field_shift_only {
+        let reference =
+            args.isotope_reference.ok_or_else(|| anyhow::anyhow!("missing --isotope-reference"))?;
+        let field = fugu::dcb::isotope_shift::field_shift(
+            &data,
+            reference,
+            [&StateSpec::parse(label1)?, &StateSpec::parse(label2)?],
+        )?;
+        let limits = "Linear Dirac–Coulomb field component only (state2 − state1, requested − reference). No mass shift, correlation or King fit. Method uncertainty unavailable.";
+        if cli.json {
+            let out = serde_json::json!({
+                "species": data.species, "state1": label1, "state2": label2,
+                "field_shift": field, "limitations": limits, "uncertainty_status": "unavailable"
+            });
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&crate::with_methods(out, &[Method::DiracFock])?)?
+            );
+        } else {
+            println!("{} {label1} → {label2} relative to A={reference}", data.species);
+            println!(
+                "Dirac–Fock field shift {:+.6} MHz, Δ⟨r²⟩ {:+.6} fm²",
+                field.field_shift_mhz, field.delta_r2_fm2
+            );
+            println!(
+                "F {:+.6} MHz/fm² (step spread {:.3e}, basis spread {:.3e} MHz/fm²)",
+                field.field_factor_mhz_per_fm2,
+                field.step_spread_mhz_per_fm2,
+                field.basis_spread_mhz_per_fm2
+            );
+            println!("{limits}");
+        }
+        return Ok(());
+    }
 
     let is_hyperfine = [label1, label2].iter().any(|label| label.contains("_F"));
     if is_hyperfine {
@@ -366,6 +475,75 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         println!("{}", serde_json::to_string_pretty(&json)?);
     } else {
         print_output(&out, is_one_valence, is_e2);
+    }
+    Ok(())
+}
+
+/// Evaluate just the two electronic levels. A fitted transition can already
+/// include recoil and the reported drive frequency has lost its sign.
+fn print_normal_mass_shift(
+    cli: &Cli,
+    data: AtomData,
+    model: Option<&str>,
+    first: &str,
+    second: &str,
+    reference: u32,
+) -> Result<()> {
+    let a = StateSpec::parse(first)?;
+    let b = StateSpec::parse(second)?;
+    for state in [&a, &b] {
+        let l = state.l as f64;
+        let spin_ok =
+            if data.is_one_valence() { state.s == 0.5 } else { matches!(state.s, 0.0 | 1.0) };
+        ensure!(
+            state.f.is_none()
+                && spin_ok
+                && state.n > state.l
+                && state.j >= (l - state.s).abs()
+                && state.j <= l + state.s
+                && (state.j - (l - state.s).abs()).fract() == 0.0,
+            "expected an electronic fine-structure state for {}",
+            data.species
+        );
+        if data.is_one_valence() {
+            ensure!(state.n >= data.n_base(state.l), "state is occupied in the closed-shell core");
+        }
+    }
+    ensure!((a.n, a.l, a.s, a.j) != (b.n, b.l, b.s, b.j), "expected distinct electronic states");
+    let (delta_cm, mut methods) = if data.is_one_valence() {
+        let atom = AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
+        let one = atom.level(a.n, a.l, a.j);
+        let two = atom.level(b.n, b.l, b.j);
+        (one.binding_energy_cm - two.binding_energy_cm, Method::combine(&one.methods, &two.methods))
+    } else {
+        let atom = DivalentAtom::new(data.clone())?;
+        let one = atom.level(a.n, a.l, a.s as usize, a.j)?;
+        let two = atom.level(b.n, b.l, b.s as usize, b.j)?;
+        (two.energy_cm - one.energy_cm, Method::combine(&one.methods, &two.methods))
+    };
+    let nms = fugu::dcb::isotope_shift::normal_mass_shift(
+        &data,
+        reference,
+        delta_cm * CM_TO_GHZ * 1000.0,
+    )?;
+    Method::extend(&mut methods, [Method::NormalMassShift]);
+    let limits = "Leading normal mass component only. Specific mass shift, field shift and King fit excluded. Do not add to an isotope shift that already includes recoil.";
+    if cli.json {
+        let out = serde_json::json!({
+            "species": data.species, "state1": first, "state2": second,
+            "isotope_model": model, "normal_mass_shift": nms,
+            "limitations": limits, "uncertainty_status": "unavailable"
+        });
+        println!("{}", serde_json::to_string_pretty(&crate::with_methods(out, &methods)?)?);
+    } else {
+        println!("{}  {second} − {first}  (reference A={reference})", data.species);
+        if let Some(model) = model {
+            println!("Electronic model {model}");
+        }
+        println!("Signed frequency {:+.6} MHz", nms.frequency_mhz);
+        println!("K_NMS {:+.6} MHz u", nms.k_nms_mhz_u);
+        println!("Normal mass shift {:+.6} MHz (requested − reference)", nms.normal_mass_shift_mhz);
+        println!("{limits} Method uncertainty unavailable.");
     }
     Ok(())
 }

@@ -25,7 +25,12 @@
 
 ## Validation rules
 
-- Run `make check` before every commit. Physics changes must also pass `make validate`.
+- Run `make check` before every commit. For physics changes, validate the affected quantities and species.
+- Keep benchmark-scale solves, database scoring and live documentation captures out of routine CI/CD. Use `make validate-physics` for the physics comparisons without database scoring, `make validate` for the full gate, and `make docs` to refresh live examples. The release job uses `make docs-ci`.
+- During development, rerun only the quantities and species affected by changed code or data. Include downstream users of shared solvers. Compare affected rows against the committed `benchmarks/ground_truth/*.scores.json` snapshots and leave unrelated rows untouched.
+- Preview affected commands with `make score-plan QUANTITY=c6,polarizability ELEMENT=Sr,Mg`. Use `make score` with the same filters to execute them together. Omit `ELEMENT` for all species. Include every affected quantity explicitly. Report the executed and reused command counts. Set `FUGU_SCORE_FRESH=1` to bypass cached CLI output. See `benchmarks/ground_truth/README.md` for solver timing and cache scope.
+- For a whole species, use `FUGU_GROUND_TRUTH_ELEMENT=Sr cargo test --release -p fugu-cli --test ground_truth` with the appropriate symbol. This filter runs every mapped quantity for that species.
+- Reserve full database scoring for final physics validation, changes whose impact cannot be bounded, or an explicit request. Report the scope of targeted checks and identify any reused scores.
 - Keep CI tests focused on correctness and under 5 seconds each in release. Put speed and convergence benchmarks in `benches/`, and experimental and literature comparisons in the opt-in validation targets.
 - Put unit tests in `src/unit_tests/` with mirrored paths. Use a single `tests/main.rs` per crate for integration tests grouped by feature in `tests/suites/`. Store shared test data in `tests/data/` and name tests `test_<subject>_<behaviour>`.
 - Do not fabricate numbers in docs or plots. Manual flags, conformance tables, tutorial outputs, and figures are generated directly from `./target/release/fugu`.

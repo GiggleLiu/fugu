@@ -1,7 +1,7 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
-        manual tutorial note docs pages wasm catalog clean compare-baselines pages-test \
-        validate ground-truth ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
+        manual tutorial note docs docs-ci pages wasm catalog clean compare-baselines pages-test \
+        validate validate-physics score score-plan ground-truth ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
         ground-truth-consistency check-ground-truth-consistency check-ground-truth-summary isotope-shifts
 
 DOCS_OUT := docs/build
@@ -36,8 +36,19 @@ check: fmt-check clippy test pages-test check-ground-truth-consistency check-gro
 	$(PYTHON) tools/build_catalog_energies.py --check
 	$(PYTHON) tools/build_atoms_db.py --check
 
+score-plan: export FUGU_SCORE_PLAN=1
+score-plan: score  ## Preview matching rows and unique commands without running solvers
+
+score:  ## Score selected quantities and species (QUANTITY=c6 ELEMENT=Sr,Mg)
+	@test -n "$$QUANTITY" || { echo 'Usage: make score QUANTITY=c6 [ELEMENT=Sr]' >&2; exit 2; }
+	cargo test --release -p fugu-cli --test ground_truth -- --ignored --exact test_ground_truth_quantity --nocapture
+
 validate: validate-ground-truth  ## Compare computed results with experimental and literature references
 	cargo test --release -p fugu-cli --test ground_truth
+	$(MAKE) validate-physics
+
+validate-physics:  ## Run the all-species E1 sweep and physics comparisons without database scoring
+	cargo test --release -p fugu --lib -- --ignored --exact divalent::tests::test_stored_table_has_no_entry_a_table_replaces
 	cargo test --release --test validation
 
 validate-ground-truth:
@@ -86,7 +97,17 @@ note: tutorial  ## Build docs/build/fugu-note.pdf (technical note for researcher
 
 docs: manual tutorial note  ## Build all three Typst documentation PDFs
 
-pages: docs  ## Assemble the single-page release site and PDFs into _site/
+# Use the packaged release binary for command metadata. Keep CI inputs separate
+# from the locally generated numerical reports and live transcripts.
+docs-ci:  ## Render release PDFs without running benchmarks or simulations
+	@mkdir -p $(DOCS_OUT) target/manual-ci
+	./target/release/fugu reference > target/manual-ci/cli-reference.json
+	$(PYTHON) tools/make_tutorial.py --commands-only > target/manual-ci/commands.json
+	typst compile --root . --input mode=ci --input artifacts=../target/manual-ci docs/manual.typ $(DOCS_OUT)/fugu-manual.pdf
+	typst compile --root . --input mode=ci docs/tutorial.typ $(DOCS_OUT)/fugu-tutorial.pdf
+	typst compile --root . docs/note/note.typ $(DOCS_OUT)/fugu-note.pdf
+
+pages: docs  ## Assemble the release site and PDFs into _site/
 	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site
 
 wasm:  ## Build zero-dependency browser WebAssembly calculator module

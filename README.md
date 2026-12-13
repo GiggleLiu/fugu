@@ -55,7 +55,7 @@ Every command prints formatted tables on a terminal and machine-readable JSON wh
 
 ## Documentation
 
-Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make docs`, and `make pages` assembles the single-page release site into `_site/`:
+Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make docs`, and `make pages` assembles the release site into `_site/`:
 
 | Document | Audience and purpose | Output | Source |
 |---|---|---|---|
@@ -64,6 +64,11 @@ Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make 
 | Technical note | Algorithm derivations, key approximations, dev and sealed-holdout validation, and an honest analysis of the two-electron MQDT gap | `docs/build/fugu-note.pdf` | `docs/note/note.typ` |
 
 Building the PDFs locally requires Typst 0.13 or newer and Python 3 with `numpy` and `matplotlib`.
+
+The site build generates `_site/cards/index.html` and one HTML and JSON file per element or ion
+from the committed measurements and score snapshots. To preview the site with existing PDFs,
+run `python3 pages/build.py --docs-dir docs/build --no-fugu --out _site` with Python 3.10 or newer.
+This needs no browser or database scoring. For JSON alone, run `python3 pages/card_data.py target/cards`.
 
 ## Repository layout
 
@@ -82,11 +87,18 @@ Building the PDFs locally requires Typst 0.13 or newer and Python 3 with `numpy`
 ## Development
 
 ```bash
-make check      # cargo fmt --check, clippy -D warnings, physics benchmarks, and CLI tests
+make check      # formatting, Clippy, correctness tests and generated-file checks
+make validate-physics  # opt-in physics comparisons without the database scoring run
+make validate   # full ground-truth scoring and physics comparisons
 make docs       # regenerate live CLI captures, conformance table, SVG figures, and all three PDFs
-make pages      # build the single-page release site in _site/
+make pages      # build the release site in _site/
 make help       # list all Makefile targets
 ```
+
+The release workflow uses the packaged Linux CLI to generate command metadata.
+`make docs-ci` renders the three PDFs from that metadata, the tutorial commands
+and the checked-in figures. Run `make docs` locally for full solver transcripts,
+regenerated figures and the numerical conformance table.
 
 ## Known physical limits
 

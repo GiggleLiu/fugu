@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 import tempfile
@@ -10,7 +11,9 @@ PDF = b"%PDF-1.4\n1 0 obj << /Type /Pages /Count 1 >> endobj\n%%EOF\n"
 
 
 def build(*extra):
-    tmp = Path(tempfile.mkdtemp(prefix="fugu-site-test-"))
+    directory = tempfile.TemporaryDirectory(prefix="fugu-site-test-")
+    unittest.addModuleCleanup(directory.cleanup)
+    tmp = Path(directory.name)
     docs = tmp / "docs"
     docs.mkdir()
     for name in ("fugu-manual.pdf", "fugu-tutorial.pdf", "fugu-note.pdf"):
@@ -21,17 +24,36 @@ def build(*extra):
         cwd=ROOT, capture_output=True, text=True,
     )
     html = (out / "index.html").read_text(encoding="utf-8") if (out / "index.html").exists() else ""
-    return proc, html
+    return proc, html, out
 
 
 class HomeBuildTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.proc, cls.html = build("--no-fugu")
+        cls.proc, cls.html, cls.out = build("--no-fugu")
 
     def test_builds_without_fugu_binary(self):
         self.assertEqual(self.proc.returncode, 0, self.proc.stderr)
         self.assertIn("not built", self.html)
+
+    def test_element_cards_cover_the_catalog_and_link_to_their_data(self):
+        self.assertIn('href="cards/"', self.html)
+        self.assertIn('href="../cards/"', (self.out / "catalog/index.html").read_text())
+        cards = self.out / "cards"
+        index = (cards / "index.html").read_text()
+        species = {p.stem.lstrip("0123456789") for p in (ROOT / "atoms").glob("[0-9]*.json")}
+        self.assertEqual({p.stem for p in cards.glob("*.html")}, species | {"index"})
+        self.assertEqual({p.name for p in cards.glob("*.json")}, {f"{el}.card.json" for el in species})
+        for el in species:
+            with self.subTest(species=el):
+                self.assertIn(f'href="{el}.html"', index)
+                page = (cards / f"{el}.html").read_text()
+                self.assertIn('href="index.html"', page)
+                self.assertIn(f'href="{el}.card.json"', page)
+                data = json.loads((cards / f"{el}.card.json").read_text())
+                self.assertEqual(data["header"]["species"], el)
+                self.assertIn(data["header"]["name"], page)
+                self.assertIn(data["freeze_id"], page)
 
     def test_home_has_no_jargon_section(self):
         self.assertNotIn("Four-Component Ab Initio", self.html)
@@ -53,7 +75,7 @@ class HomeBuildTest(unittest.TestCase):
         self.assertNotIn("ppm", lead)
 
     def test_missing_snapshot_warns_not_fails(self):
-        proc, html = build("--no-fugu", "--baselines", "/nonexistent/baselines.json")
+        proc, html, _ = build("--no-fugu", "--baselines", "/nonexistent/baselines.json")
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("warning", proc.stderr.lower())
         self.assertIn('title="no baseline snapshot"', html)
@@ -61,11 +83,10 @@ class HomeBuildTest(unittest.TestCase):
 
 class SnapshotMismatchTest(unittest.TestCase):
     def test_missing_and_stale_snapshot_rows_warn(self):
-        import json
         snap = Path(tempfile.mkdtemp()) / "b.json"
         snap.write_text(json.dumps({"tools": {}, "run_date": "x", "protocol": {},
                                     "rows": {"k39_tuneout": {}, "zombie_row": {}}}))
-        proc, html = build("--no-fugu", "--baselines", str(snap))
+        proc, html, _ = build("--no-fugu", "--baselines", str(snap))
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("rb87_alpha0: not in snapshot", proc.stderr)
         self.assertIn("zombie_row: stale", proc.stderr)

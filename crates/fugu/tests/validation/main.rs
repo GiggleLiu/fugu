@@ -24,6 +24,8 @@ mod high_l_spectra;
 mod ion_lifetimes;
 #[path = "suites/ion_observables.rs"]
 mod ion_observables;
+#[path = "suites/isotope_shift.rs"]
+mod isotope_shift;
 #[path = "suites/library_accuracy.rs"]
 mod library_accuracy;
 #[path = "suites/nuclear_sensitivity.rs"]

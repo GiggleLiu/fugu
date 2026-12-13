@@ -1,0 +1,430 @@
+use super::*;
+
+#[test]
+fn test_normal_mass_shift_near_equal_and_invalid_masses() {
+    let reference = 7.0_f64;
+    let requested = reference.next_up();
+    // These distinct masses round to the same reciprocal in binary64.
+    assert_eq!(requested.recip(), reference.recip());
+    assert!(inverse_mass_difference(requested, reference).unwrap() > 0.0);
+    for bad in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(inverse_mass_difference(bad, reference).is_err());
+        assert!(inverse_mass_difference(requested, bad).is_err());
+    }
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+fn test_normal_mass_shift_signed_frequency_and_isotope_reversal() {
+    let light = crate::atoms::load_atom("6Li").unwrap();
+    let mut heavy = crate::atoms::load_atom("7Li").unwrap();
+    heavy.mass_amu.value = 7.0; // The atom file cannot override the evaluated mass.
+    let frequency = 1.0e8;
+    let result = normal_mass_shift(&heavy, 6, frequency).unwrap();
+    let m6 = &NuclearData::get(3, 6).unwrap().mass_u;
+    let m7 = &NuclearData::get(3, 7).unwrap().mass_u;
+    let expected = frequency * (M_E_AMU / m6.value - M_E_AMU / m7.value);
+    let shift = result.normal_mass_shift_mhz;
+    assert!(shift > 0.0 && (shift / expected - 1.0).abs() < 1e-14);
+    assert_eq!(result.k_nms_mhz_u, frequency * M_E_AMU);
+    assert_eq!(result.requested_mass_source, m7.source);
+    assert_eq!(result.reference_mass_source, m6.source);
+    assert_eq!(normal_mass_shift(&heavy, 6, -frequency).unwrap().normal_mass_shift_mhz, -shift);
+    assert_eq!(normal_mass_shift(&light, 7, frequency).unwrap().normal_mass_shift_mhz, -shift);
+    assert_eq!(normal_mass_shift(&heavy, 7, frequency).unwrap().normal_mass_shift_mhz, 0.0);
+    assert_eq!(normal_mass_shift(&heavy, 6, 0.0).unwrap().normal_mass_shift_mhz, 0.0);
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+fn test_normal_mass_shift_rejects_missing_isotopes_and_nonfinite_frequencies() {
+    let mut atom = crate::atoms::load_atom("88Sr").unwrap();
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(normal_mass_shift(&atom, 86, bad).is_err());
+    }
+    assert!(normal_mass_shift(&atom, 999, 1.0).is_err());
+    let mut ion = crate::atoms::load_atom("40Ca+").unwrap();
+    assert!(normal_mass_shift(&ion, 44, 1.0).is_ok());
+    ion.z_net = 1;
+    assert!(normal_mass_shift(&ion, 44, 1.0).unwrap_err().to_string().contains("core charge"));
+    atom.species = "999Sr".into();
+    assert!(normal_mass_shift(&atom, 86, 1.0).is_err());
+}
+
+#[test]
+fn test_radius_derivative_second_order_and_unresolved() {
+    let slope = |h| derivative(2., h, |x| Ok(x.powi(3))).unwrap();
+    let (fine, spread) = slope(0.25);
+    assert!((fine - 12.0 - 0.125_f64.powi(2)).abs() < 1e-13);
+    assert!((spread / slope(0.125).1 - 4.).abs() < 1e-13);
+    assert!(derivative(2., 1., |x| Ok(x.powi(3))).is_err());
+    assert!(derivative(2., 0.1, |_| Ok(f64::NAN)).is_err());
+    assert!(derivative(2., 0.1, |_| Ok(1.)).is_err());
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+fn test_field_shift_evaluated_radii_and_domain() {
+    for a in [84, 86] {
+        let r = radius(38, a).unwrap();
+        assert!(r.source.contains("Angeli"));
+        assert_ne!(r.value, super::super::nucleus::default_r_rms_fm(38, Some(a)));
+    }
+    assert!(radius(38, 999).is_err());
+    let s = StateSpec::parse("5S1/2").unwrap();
+    let p = StateSpec::parse("5P3/2").unwrap();
+    let sr = crate::atoms::load_atom("88Sr").unwrap();
+    assert!(field_shift(&sr, 86, [&s, &p]).is_err());
+    let rb = crate::atoms::load_atom("87Rb").unwrap();
+    assert!(field_shift(&rb, 85, [&s, &s]).unwrap_err().to_string().contains("distinct"));
+    let mut invalid = rb.clone();
+    invalid.z_net = 3;
+    assert!(field_shift(&invalid, 85, [&s, &p]).unwrap_err().to_string().contains("core charge"));
+    let high = StateSpec::parse("70P3/2").unwrap();
+    assert!(field_shift(&rb, 85, [&s, &high]).is_err());
+}
+
+#[test]
+fn test_field_shift_one_electron_contact_limit() {
+    // Low-Z 1s -> 2p3/2: p density vanishes at the origin in the
+    // nonrelativistic limit. The lower level thus contributes with a minus sign.
+    let mut cfg = DcbConfig::coulomb_only(3, Some(7), 3);
+    cfg.l_max = 1;
+    let s = StateSpec::parse("1S1/2").unwrap();
+    let p = StateSpec::parse("2P3/2").unwrap();
+    let (slope, _) = response(&DiracFockAtom::solve(cfg), [&s, &p], 0.25).unwrap();
+    let expected = -2. / 3. * 3_f64.powi(4) * FM_TO_BOHR.powi(2);
+    assert!((slope / expected - 1.).abs() < 0.01, "{slope:e} vs {expected:e}");
+}
+
+#[test]
+fn test_field_shift_rejects_root_swap_and_failed_core() {
+    let mut cfg = DcbConfig::coulomb_only(1, Some(1), 1);
+    cfg.l_max = 0;
+    let mut atom = DiracFockAtom::solve(cfg);
+    let s = StateSpec::parse("1S1/2").unwrap();
+    let center = atom.clone();
+    let channel = atom.spectrum.get_mut(&-1).unwrap();
+    channel[0] = channel[1].clone();
+    channel[0].n = 1;
+    assert!(energy_change(&center, &atom, &s).is_err());
+    atom.scf_converged = false;
+    assert!(energy_change(&center, &atom, &s).unwrap_err().to_string().contains("converge"));
+}
+
+#[test]
+fn test_sms_signed_exchange_against_hydrogenic_integral() {
+    use crate::angular::wigner3j;
+    use crate::dcb::breit::{reduced_nabla_matrix_element, sigma_sms_matrix};
+    let mut cfg = DcbConfig::coulomb_only(1, Some(1), 1);
+    cfg.l_max = 1;
+    let atom = DiracFockAtom::solve(cfg);
+    assert_eq!(sigma_sms_matrix(&atom, -1, 2, 1.).norm_max(), 0.0);
+    // Two-electron test space constructed from one-electron orbitals.
+    // m_a = m_b = 1/2 selects q = 0. p_z = -i grad_z.
+    let s = atom.orbital(1, 0, 0.5).unwrap();
+    let p = atom.orbital(2, 1, 1.5).unwrap();
+    let grad = |a: &DiracSpinor, b: &DiracSpinor| {
+        let phase = if a.j == 0.5 { 1. } else { -1. };
+        phase
+            * wigner3j(a.j, 1., b.j, -0.5, 0., 0.5)
+            * reduced_nabla_matrix_element(&atom.grid, a, b)
+    };
+    // Direct integration of hydrogen 1s and 2p_z gives
+    // |<2p_z|d/dz|1s>| = 32/(81 sqrt(2)), with spin-up weight 2/3.
+    let exchange = (2. / 3.) * (32_f64 / 81.).powi(2) / 2.;
+    for lambda in [-0.01, 0.0, 0.01] {
+        let direct = -lambda * grad(s, s) * grad(p, p);
+        let swapped = -lambda * grad(s, p) * grad(p, s);
+        assert_eq!(direct, 0.);
+        assert!((swapped - lambda * exchange).abs() <= 1e-3 * (lambda * exchange).abs());
+    }
+}
+
+#[test]
+fn test_rydberg_rule_matches_independent_analytic_finite_differences() {
+    let r2_ref = 17.5_f64;
+    let mu0 = 3.131_f64;
+    let e_ion = |r2: f64, lam: f64| {
+        let dr2 = r2 - r2_ref;
+        -1.5 + 1.2e-3 * dr2 + 5.0e-6 * dr2 * dr2 + 0.42 * lam + 1.0e-3 * lam * lam
+    };
+    let mu = |r2: f64, lam: f64| {
+        let dr2 = r2 - r2_ref;
+        mu0 - 2.5e-4 * dr2 + 1.0e-6 * dr2 * dr2 + 0.18 * lam - 2.0e-4 * lam * lam
+    };
+    for z_net in [1u32, 2u32] {
+        let r_ha = 0.5 * (z_net as f64).powi(2);
+        let energy_n = |n: u32, r2: f64, lam: f64| {
+            let nu = f64::from(n) - mu(r2, lam);
+            e_ion(r2, lam) - r_ha / (nu * nu)
+        };
+        let derivs = rydberg_isotope_derivatives_from_finite_field(
+            z_net,
+            r2_ref,
+            0.05,
+            1e-4,
+            |r2| {
+                Ok(RydbergFiniteFieldSample {
+                    ion_ground_energy_au: e_ion(r2, 0.0),
+                    quantum_defect: mu(r2, 0.0),
+                })
+            },
+            |lam| {
+                Ok(RydbergFiniteFieldSample {
+                    ion_ground_energy_au: e_ion(r2_ref, lam),
+                    quantum_defect: mu(r2_ref, lam),
+                })
+            },
+        )
+        .unwrap();
+        let anchor_n = 12u32;
+        let anchor_derivs = rydberg_isotope_derivatives_from_finite_field(
+            z_net,
+            r2_ref,
+            0.05,
+            1e-4,
+            |r2| {
+                RydbergFiniteFieldSample::from_series_anchor(
+                    z_net,
+                    anchor_n,
+                    e_ion(r2, 0.0),
+                    energy_n(anchor_n, r2, 0.0),
+                )
+            },
+            |lam| {
+                RydbergFiniteFieldSample::from_series_anchor(
+                    z_net,
+                    anchor_n,
+                    e_ion(r2_ref, lam),
+                    energy_n(anchor_n, r2_ref, lam),
+                )
+            },
+        )
+        .unwrap();
+        for n in [10u32, 30, 80] {
+            let factors = rydberg_isotope_factors(&derivs, n).unwrap();
+            let from_anchor = rydberg_isotope_factors(&anchor_derivs, n).unwrap();
+            let dr2 = 1e-4;
+            let dlam = 1e-5;
+            let f_fd = (energy_n(n, r2_ref + dr2, 0.0) - energy_n(n, r2_ref - dr2, 0.0))
+                / (2.0 * dr2)
+                * HA_TO_MHZ;
+            let k_fd = -M_E_AMU * (energy_n(n, r2_ref, dlam) - energy_n(n, r2_ref, -dlam))
+                / (2.0 * dlam)
+                * HA_TO_MHZ;
+            assert!((factors.field_factor_mhz_per_fm2 / f_fd - 1.0).abs() < 1e-7);
+            assert!((factors.k_sms_mhz_u / k_fd - 1.0).abs() < 1e-7);
+            assert!((from_anchor.field_factor_mhz_per_fm2 / f_fd - 1.0).abs() < 1e-6);
+            assert!((from_anchor.k_sms_mhz_u / k_fd - 1.0).abs() < 1e-6);
+        }
+    }
+}
+
+#[test]
+fn test_rydberg_rule_signs_and_large_n_asymptotics() {
+    let base = RydbergIsotopeDerivatives {
+        z_net: 1,
+        quantum_defect: 3.13,
+        d_e_ion_d_r2_au_per_fm2: 1.0e-7,
+        d_mu_d_r2_per_fm2: -4.0e-5,
+        d_e_ion_d_lambda_au: -0.25,
+        d_mu_d_lambda: 0.30,
+        r2_step_spread_au_per_fm2: 0.0,
+        mu_r2_step_spread_per_fm2: 0.0,
+        lambda_step_spread_au: 0.0,
+        mu_lambda_step_spread: 0.0,
+    };
+    let f10 = rydberg_isotope_factors(&base, 10).unwrap();
+    let f40 = rydberg_isotope_factors(&base, 40).unwrap();
+    // Negative dmu/d<r^2> raises E_n (positive defect field shift); positive dmu/dlambda lowers
+    // dE_n/dlambda, giving a positive defect contribution to K_SMS = -m_e * dE_n/dlambda.
+    assert!(f10.defect_field_factor_mhz_per_fm2 > 0.0);
+    assert!(f10.defect_k_sms_mhz_u > 0.0);
+    let flipped = RydbergIsotopeDerivatives {
+        d_mu_d_r2_per_fm2: -base.d_mu_d_r2_per_fm2,
+        d_mu_d_lambda: -base.d_mu_d_lambda,
+        ..base
+    };
+    let f10_flip = rydberg_isotope_factors(&flipped, 10).unwrap();
+    assert_eq!(f10_flip.defect_field_factor_mhz_per_fm2, -f10.defect_field_factor_mhz_per_fm2);
+    assert_eq!(f10_flip.defect_k_sms_mhz_u, -f10.defect_k_sms_mhz_u);
+    let inv_ratio = (f40.nu / f10.nu).powi(3);
+    let df_ratio =
+        f40.defect_field_factor_mhz_per_fm2 * inv_ratio / f10.defect_field_factor_mhz_per_fm2;
+    let dk_ratio = f40.defect_k_sms_mhz_u * inv_ratio / f10.defect_k_sms_mhz_u;
+    assert!((df_ratio - 1.0).abs() < 1e-14);
+    assert!((dk_ratio - 1.0).abs() < 1e-14);
+    let f500 = rydberg_isotope_factors(&base, 500).unwrap();
+    let f1000 = rydberg_isotope_factors(&base, 1000).unwrap();
+    let df500 = (f500.field_factor_mhz_per_fm2 - f500.core_field_factor_mhz_per_fm2).abs();
+    let df1000 = (f1000.field_factor_mhz_per_fm2 - f1000.core_field_factor_mhz_per_fm2).abs();
+    let dk500 = (f500.k_sms_mhz_u - f500.core_k_sms_mhz_u).abs();
+    let dk1000 = (f1000.k_sms_mhz_u - f1000.core_k_sms_mhz_u).abs();
+    assert!(df1000 < df500 && dk1000 < dk500);
+    // Subtracting nearly equal totals loses digits. Check scaling directly on
+    // the small terms, and convergence to the core separately on the totals.
+    let ratio = (f1000.nu / f500.nu).powi(3);
+    assert!(
+        (f500.defect_field_factor_mhz_per_fm2 / f1000.defect_field_factor_mhz_per_fm2 - ratio)
+            .abs()
+            < 1e-12
+    );
+    assert!((f500.defect_k_sms_mhz_u / f1000.defect_k_sms_mhz_u - ratio).abs() < 1e-12);
+    assert!(df1000 < 1e-4 * f1000.core_field_factor_mhz_per_fm2.abs());
+    assert!(dk1000 < 1e-4 * f1000.core_k_sms_mhz_u.abs());
+}
+
+#[test]
+fn test_rydberg_rule_rejects_missing_and_invalid_inputs() {
+    let valid = RydbergIsotopeDerivatives {
+        z_net: 1,
+        quantum_defect: 3.13,
+        d_e_ion_d_r2_au_per_fm2: 1.0e-7,
+        d_mu_d_r2_per_fm2: -1.0e-5,
+        d_e_ion_d_lambda_au: 0.1,
+        d_mu_d_lambda: 0.05,
+        r2_step_spread_au_per_fm2: 0.0,
+        mu_r2_step_spread_per_fm2: 0.0,
+        lambda_step_spread_au: 0.0,
+        mu_lambda_step_spread: 0.0,
+    };
+    assert!(rydberg_isotope_factors(&valid, 0).is_err());
+    assert!(rydberg_isotope_factors(&valid, 3).is_err()); // nu = 3 - 3.13 < 0
+    assert!(rydberg_isotope_factors(&RydbergIsotopeDerivatives { z_net: 0, ..valid }, 10).is_err());
+    let nan_mu = RydbergIsotopeDerivatives { quantum_defect: f64::NAN, ..valid };
+    let inf_lam = RydbergIsotopeDerivatives { d_mu_d_lambda: f64::INFINITY, ..valid };
+    assert!(rydberg_isotope_factors(&nan_mu, 10).is_err());
+    assert!(rydberg_isotope_factors(&inf_lam, 10).is_err());
+    assert!(RydbergFiniteFieldSample::from_series_anchor(0, 10, -1.0, -1.01).is_err());
+    assert!(RydbergFiniteFieldSample::from_series_anchor(1, 0, -1.0, -1.01).is_err());
+    assert!(RydbergFiniteFieldSample::from_series_anchor(1, 10, -1.0, -1.0).is_err());
+    assert!(RydbergFiniteFieldSample::from_series_anchor(1, 10, -1.0, -0.5).is_err());
+    assert!(RydbergFiniteFieldSample::from_series_anchor(1, 10, f64::NAN, -1.01).is_err());
+    let ok = |x: f64| {
+        Ok(RydbergFiniteFieldSample { ion_ground_energy_au: -10.0 + x, quantum_defect: 1.0 })
+    };
+    assert!(rydberg_isotope_derivatives_from_finite_field(0, 10.0, 0.1, 1e-3, ok, ok).is_err());
+    assert!(rydberg_isotope_derivatives_from_finite_field(1, 0.0, 0.1, 1e-3, ok, ok).is_err());
+    assert!(rydberg_isotope_derivatives_from_finite_field(1, 10.0, 10.0, 1e-3, ok, ok).is_err());
+    assert!(rydberg_isotope_derivatives_from_finite_field(1, 10.0, 0.1, 0.0, ok, ok).is_err());
+    // Mismatched unperturbed reference between field and SMS solvers.
+    let base_s =
+        |_| Ok(RydbergFiniteFieldSample { ion_ground_energy_au: -10.0, quantum_defect: 1.0 });
+    assert!(rydberg_isotope_derivatives_from_finite_field(1, 10.0, 1e-30, 0.01, base_s, base_s)
+        .is_err());
+    assert!(rydberg_isotope_factors(
+        &RydbergIsotopeDerivatives { d_e_ion_d_lambda_au: f64::MAX, ..valid },
+        10
+    )
+    .is_err());
+    let shifted =
+        |_| Ok(RydbergFiniteFieldSample { ion_ground_energy_au: -10.0, quantum_defect: 1.5 });
+    assert!(
+        rydberg_isotope_derivatives_from_finite_field(1, 10.0, 0.1, 1e-3, base_s, shifted).is_err()
+    );
+    // Unresolved step halving (cubic curvature at large step).
+    let cubic = |x: f64| {
+        Ok(RydbergFiniteFieldSample {
+            ion_ground_energy_au: (x - 10.0).powi(3),
+            quantum_defect: 1.0,
+        })
+    };
+    let flat = |_| Ok(RydbergFiniteFieldSample { ion_ground_energy_au: 0.0, quantum_defect: 1.0 });
+    assert!(rydberg_isotope_derivatives_from_finite_field(1, 10.0, 2.0, 1e-3, cubic, flat).is_err());
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+fn test_rydberg_isotope_shift_isotope_pair_and_reversibility() {
+    let rb87 = crate::atoms::load_atom("87Rb").unwrap();
+    let rb85 = crate::atoms::load_atom("85Rb").unwrap();
+    let r2_85 = radius(37, 85).unwrap().value.powi(2);
+    let r2_87 = radius(37, 87).unwrap().value.powi(2);
+    let m85 = NuclearData::get(37, 85).unwrap().mass_u.value;
+    let m87 = NuclearData::get(37, 87).unwrap().mass_u.value;
+    let derivs = RydbergIsotopeDerivatives {
+        z_net: 1,
+        quantum_defect: 3.131,
+        d_e_ion_d_r2_au_per_fm2: 1.5e-7,
+        d_mu_d_r2_per_fm2: -3.0e-5,
+        d_e_ion_d_lambda_au: 0.35,
+        d_mu_d_lambda: -0.12,
+        r2_step_spread_au_per_fm2: 0.0,
+        mu_r2_step_spread_per_fm2: 0.0,
+        lambda_step_spread_au: 0.0,
+        mu_lambda_step_spread: 0.0,
+    };
+    let n = 40u32;
+    let fwd = rydberg_isotope_shift(&rb87, 85, &derivs, n).unwrap();
+    let rev = rydberg_isotope_shift(&rb85, 87, &derivs, n).unwrap();
+    let same = rydberg_isotope_shift(&rb87, 87, &derivs, n).unwrap();
+    assert!((fwd.field_shift_mhz + rev.field_shift_mhz).abs() < 1e-12);
+    assert!((fwd.specific_mass_shift_mhz + rev.specific_mass_shift_mhz).abs() < 1e-12);
+    assert_eq!(same.field_shift_mhz, 0.0);
+    assert_eq!(same.specific_mass_shift_mhz, 0.0);
+    // Direct linear energy difference E_n(r2_87, m_e/m87) - E_n(r2_85, m_e/m85) in MHz.
+    let nu = f64::from(n) - derivs.quantum_defect;
+    let pre = -1.0 / nu.powi(3);
+    let d_e_r2 = derivs.d_e_ion_d_r2_au_per_fm2 + pre * derivs.d_mu_d_r2_per_fm2;
+    let d_e_lam = derivs.d_e_ion_d_lambda_au + pre * derivs.d_mu_d_lambda;
+    let expected_fs = d_e_r2 * (r2_87 - r2_85) * HA_TO_MHZ;
+    let expected_sms = d_e_lam * (M_E_AMU / m87 - M_E_AMU / m85) * HA_TO_MHZ;
+    assert!((fwd.field_shift_mhz - expected_fs).abs() <= 1e-12 * expected_fs.abs().max(1.0));
+    let sms_err = (fwd.specific_mass_shift_mhz - expected_sms).abs();
+    assert!(sms_err <= 1e-12 * expected_sms.abs().max(1.0));
+    // Ion z_net = 2 works with matching derivatives and rejects mismatched z_net or missing isotope.
+    let ca40 = crate::atoms::load_atom("40Ca+").unwrap();
+    assert!(rydberg_isotope_shift(&ca40, 44, &derivs, n).is_err());
+    let ion_derivs = RydbergIsotopeDerivatives { z_net: 2, ..derivs };
+    assert!(rydberg_isotope_shift(&ca40, 44, &ion_derivs, n).is_ok());
+    assert!(rydberg_isotope_shift(&ca40, 999, &ion_derivs, n).is_err());
+}
+
+fn small_df(z: u32, a: u32, z_net: u32) -> DiracFockAtom {
+    let mut cfg = DcbConfig::coulomb_only(z, Some(a), z_net);
+    cfg.r_max = 22.;
+    cfg.n_spans = 20;
+    cfg.order_k = 7;
+    cfg.n_gauss = 9;
+    cfg.l_max = 1;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    df
+}
+
+#[test]
+fn test_sms_response_one_electron_is_exactly_zero() {
+    let ion = small_df(3, 7, 3);
+    let s = StateSpec::parse("1S1/2").unwrap();
+    let p = StateSpec::parse("2P3/2").unwrap();
+    assert_eq!(sms_response(&ion, [&s, &p]).unwrap(), (0., 0.));
+}
+
+#[test]
+fn test_sms_response_closed_s_core_matches_first_order_exchange() {
+    use crate::dcb::sms::nonrel_sms_exchange_matrix;
+    // Momentum has odd parity. The occupied 1s shell and the 2s valence
+    // orbital therefore have zero response. Only the 2p exchange remains.
+    let li = small_df(3, 7, 1);
+    let s = StateSpec::parse("2S1/2").unwrap();
+    let p = StateSpec::parse("2P3/2").unwrap();
+    let expected = -nonrel_sms_exchange_matrix(&li, -2, 1, 1.)[(0, 0)] * HA_TO_MHZ * M_E_AMU;
+    let (factor, _) = sms_response(&li, [&s, &p]).unwrap();
+    assert!(expected > 0.);
+    assert!((factor / expected - 1.).abs() < 1e-6, "{factor} vs {expected}");
+}
+
+#[test]
+fn test_sms_perturbation_relaxes_closed_sp_core() {
+    let na = small_df(11, 23, 1);
+    let change = |lambda| {
+        let atom = DiracFockAtom::solve_on_grid_with_sms(na.cfg.clone(), na.grid.clone(), lambda);
+        assert!(atom.scf_converged);
+        atom.v_dir[0] - na.v_dir[0]
+    };
+    let plus = change(1e-4);
+    let minus = change(-1e-4);
+    assert!(plus * minus < 0., "{plus} vs {minus}");
+    assert!((plus / minus + 1.).abs() < 0.01);
+}

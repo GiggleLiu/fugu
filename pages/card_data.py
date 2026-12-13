@@ -272,7 +272,7 @@ def deduplicate(rows, parsed):
 def fugu_block(score):
     if not score:
         return {"value": None, "uncertainty": None, "unit": None, "flag": "not computed",
-                "class": None, "quantity": None}
+                "class": None, "quantity": None, "method": []}
     value = score.get("calc")
     flag = None
     if score["class"] == "catalog_input" or (
@@ -282,7 +282,8 @@ def fugu_block(score):
     elif value is None:
         flag = "not computed"
     return {"value": value, "uncertainty": score.get("s_calc"), "unit": score.get("unit"),
-            "flag": flag, "class": score["class"], "quantity": score["quantity"]}
+            "flag": flag, "class": score["class"], "quantity": score["quantity"],
+            "method": score.get("method") or []}
 
 
 def preferred_scores(scores):
@@ -829,16 +830,16 @@ def build_cards(database=DATABASE, nuclear_path=NUCLEAR):
     return cards
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
+def write_cards(output: Path):
     cards = build_cards()
-    args.output.mkdir(parents=True, exist_ok=True)
+    output.mkdir(parents=True, exist_ok=True)
     for element, card in cards.items():
-        (args.output / f"{element}.card.json").write_text(
+        (output / f"{element}.card.json").write_text(
             json.dumps(card, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
+    return cards
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    write_cards(parser.parse_args().output)

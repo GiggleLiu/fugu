@@ -314,6 +314,12 @@ impl DiracFockAtom {
 
     /// Solve on a caller-supplied `BSplineGrid` (useful for grid-convergence studies).
     pub fn solve_on_grid(cfg: DcbConfig, grid: BSplineGrid) -> Self {
+        Self::solve_on_grid_with_sms(cfg, grid, 0.0)
+    }
+
+    /// Signed finite-field coupling for the mass-polarization derivative.
+    /// Include exchange in both the relaxed core and final valence operator.
+    pub(super) fn solve_on_grid_with_sms(cfg: DcbConfig, grid: BSplineGrid, lambda: f64) -> Self {
         let subshells = validate_closed_core(cfg.z, cfg.z_net)
             .unwrap_or_else(|e| panic!("invalid DiracFockAtom configuration: {e}"));
         let v_nuc = cfg.nuclear.potential_on_grid(cfg.z, &grid.r);
@@ -432,6 +438,14 @@ impl DiracFockAtom {
                                 &core_orbitals,
                                 &coul_ss,
                             );
+                            if lambda != 0.0 {
+                                h += super::sms::build_closed_shell_sms_exchange(
+                                    &grid,
+                                    bas,
+                                    &core_orbitals,
+                                    lambda,
+                                );
+                            }
                             if breit_active {
                                 h += build_closed_shell_breit_exchange_fast(
                                     &grid,
@@ -607,6 +621,14 @@ impl DiracFockAtom {
                 let mut h = &h1_by_kap[&kap] + bas.build_local_potential(&grid, &v_dir);
                 if !core_orbitals.is_empty() {
                     h += build_coulomb_exchange_4c_fast(&grid, bas, &core_orbitals, &coul_ss);
+                    if lambda != 0.0 {
+                        h += super::sms::build_closed_shell_sms_exchange(
+                            &grid,
+                            bas,
+                            &core_orbitals,
+                            lambda,
+                        );
+                    }
                     if cfg.breit_in_scf && cfg.breit_mode != BreitMode::None {
                         h += build_closed_shell_breit_exchange_fast(
                             &grid,

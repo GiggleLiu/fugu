@@ -672,6 +672,79 @@ impl CoulombSpace {
         val
     }
 
+    /// Reduced multipole integral `X_k(a b; c d)` augmented with an opt-in signed rank-one
+    /// channel kept strictly separate from positive-definite `b_tensors`.
+    ///
+    /// When `signed` is `None` or has `coupling == 0.0`, returns [`Self::x_k`] unchanged.
+    #[inline]
+    pub fn x_k_with_signed(
+        &self,
+        signed: Option<&crate::dcb::sms::SignedRankOneChannel>,
+        k: usize,
+        a: usize,
+        b: usize,
+        c: usize,
+        d: usize,
+    ) -> f64 {
+        let base = self.x_k(k, a, b, c, d);
+        let Some(term) = signed else {
+            return base;
+        };
+        assert_eq!(
+            term.n_orb,
+            self.orbs.len(),
+            "SignedRankOneChannel orbital count {} != CoulombSpace orbital count {}",
+            term.n_orb,
+            self.orbs.len()
+        );
+        if k != 1 || term.is_zero() {
+            return base;
+        }
+        base + term.x_k(1, a, b, c, d)
+    }
+
+    /// Antisymmetrized reduced multipole integral `X_tilde_k(a b; c d)` augmented with an opt-in
+    /// signed rank-one channel.
+    ///
+    /// When `signed` is `None` or has `coupling == 0.0`, returns [`Self::x_tilde_k`] unchanged.
+    pub fn x_tilde_k_with_signed(
+        &self,
+        signed: Option<&crate::dcb::sms::SignedRankOneChannel>,
+        k: usize,
+        a: usize,
+        b: usize,
+        c: usize,
+        d: usize,
+    ) -> f64 {
+        let base = self.x_tilde_k(k, a, b, c, d);
+        let Some(term) = signed else {
+            return base;
+        };
+        assert_eq!(
+            term.n_orb,
+            self.orbs.len(),
+            "SignedRankOneChannel orbital count {} != CoulombSpace orbital count {}",
+            term.n_orb,
+            self.orbs.len()
+        );
+        if term.is_zero() {
+            return base;
+        }
+        let mut val = base + term.x_k(k, a, b, c, d);
+        let x1_ex = term.x_k(1, a, b, d, c);
+        if x1_ex != 0.0 {
+            let oa = &self.orbs[a];
+            let ob = &self.orbs[b];
+            let oc = &self.orbs[c];
+            let od = &self.orbs[d];
+            let w6 = wigner6j(oa.j, oc.j, k as f64, ob.j, od.j, 1.0);
+            if w6 != 0.0 {
+                val += ((2 * k + 1) as f64) * w6 * x1_ex;
+            }
+        }
+        val
+    }
+
     /// Allowed `k` range for `(p, q)` pairing (`|j_p - j_q| <= k <= j_p + j_q`, `l_p + l_q + k` even).
     #[inline]
     pub fn k_allowed(&self, k: usize, p: usize, q: usize) -> bool {

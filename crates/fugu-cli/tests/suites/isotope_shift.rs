@@ -114,3 +114,112 @@ fn test_transition_missing_isotope_derives_electronic_model() {
     assert_eq!(output["species"], "135Ba");
     assert_eq!(output["isotope_model"], "derived from 138Ba");
 }
+
+#[test]
+fn test_transition_field_shift_requires_reference_and_rejects_unrelated_options() {
+    use crate::command::assert_error;
+
+    let mut args = vec!["transition", "7Li", "2S1/2", "2P3/2", "--field-shift-only"];
+    assert_error(&args, "--isotope-reference");
+    args.extend(["--isotope-reference", "6"]);
+    for option in [
+        &["--isotope-shift-only"][..],
+        &["--e-field-v-m", "1"],
+        &["--multipole", "e1"],
+        &["--holdout", "row"],
+        &["--ab-initio-z", "3"],
+    ] {
+        assert_error(&[&args[..], option].concat(), "cannot be used with");
+    }
+    // Global flags can also precede the subcommand.
+    assert_error(&[&["--ab-initio-z", "3"][..], &args[..]].concat(), "requires a named isotope");
+}
+
+#[test]
+fn test_transition_field_shift_is_opt_in_and_separate_from_fit() {
+    let args = ["7Li", "2S1/2", "2P3/2", "--isotope-reference", "6", "--field-shift-only"];
+    let output = transition(&args);
+    assert_eq!(output["method"], json!(["dirac_fock"]));
+    assert_eq!(output["uncertainty_status"], "unavailable");
+    assert!(output.get("isotope_shift_mhz").is_none());
+    let field = &output["field_shift"];
+    assert_eq!(field["reference_a"], 6);
+    let r2 = |a| NuclearData::get(3, a).unwrap().r_rms_fm.as_ref().unwrap().value.powi(2);
+    assert!((field["delta_r2_fm2"].as_f64().unwrap() - (r2(7) - r2(6))).abs() < 1e-14);
+    assert!(field["field_factor_mhz_per_fm2"].as_f64().unwrap() < 0.);
+    let shift = field["field_shift_mhz"].as_f64().unwrap();
+    assert!(shift > 0.);
+    let expected = field["field_factor_mhz_per_fm2"].as_f64().unwrap()
+        * field["delta_r2_fm2"].as_f64().unwrap();
+    assert!((shift - expected).abs() < 1e-12 * shift);
+    crate::command::assert_error(
+        &[
+            "transition",
+            "88Sr",
+            "5_1S0",
+            "5_3P1",
+            "--field-shift-only",
+            "--isotope-reference",
+            "86",
+        ],
+        "requires one valence electron",
+    );
+}
+
+#[test]
+fn test_normal_mass_shift_only_is_signed_and_separate_from_the_king_fit() {
+    let nms = |first, second| {
+        transition(&[
+            "88Sr",
+            first,
+            second,
+            "--isotope-reference",
+            "86",
+            "--normal-mass-shift-only",
+        ])
+    };
+    let forward = nms("5_1S0", "5_3P1");
+    let reverse = nms("5_3P1", "5_1S0");
+    let methods = forward["method"].as_array().unwrap();
+    assert!(methods.contains(&json!("normal_mass_shift")));
+    assert!(methods.contains(&json!("stored_catalog")));
+    assert!(!methods.contains(&json!("isotope_fit")));
+    assert!(forward.get("isotope_shift_mhz").is_none());
+    assert_eq!(forward["uncertainty_status"], "unavailable");
+    let component = &forward["normal_mass_shift"];
+    let delta = component["normal_mass_shift_mhz"].as_f64().unwrap();
+    let mass = |a| NuclearData::get(38, a).unwrap().mass_u.value;
+    let frequency = component["frequency_mhz"].as_f64().unwrap();
+    let expected = frequency * fugu::constants::M_E_AMU * (mass(86).recip() - mass(88).recip());
+    assert!(delta > 0.0 && (delta - expected).abs() < 1e-12 * delta);
+    assert_eq!(reverse["normal_mass_shift"]["normal_mass_shift_mhz"], -delta);
+    assert_eq!(reverse["normal_mass_shift"]["frequency_mhz"], -frequency);
+}
+
+#[test]
+fn test_normal_mass_shift_rejects_incompatible_requests() {
+    use crate::command::assert_error;
+    let mut args = vec!["transition", "7Li", "2S1/2", "2P3/2", "--normal-mass-shift-only"];
+    assert_error(&args, "--isotope-reference");
+    args.extend(["--isotope-reference", "6"]);
+    for flag in ["--isotope-shift-only", "--field-shift-only"] {
+        assert_error(&[&args[..], &[flag]].concat(), "cannot be used with");
+    }
+    args[2] = "2S1/2_F2";
+    assert_error(&args, "electronic fine-structure");
+    args[2] = "2_1S0";
+    assert_error(&args, "electronic fine-structure");
+}
+
+#[test]
+fn test_df_isotope_shift_rejects_incompatible_or_unsupported_requests() {
+    use crate::command::assert_error;
+    let mut args = vec!["transition", "7Li", "2S1/2", "2P3/2", "--df-isotope-shift"];
+    assert_error(&args, "--isotope-reference");
+    args.extend(["--isotope-reference", "6"]);
+    for option in ["--normal-mass-shift-only", "--field-shift-only", "--isotope-shift-only"] {
+        assert_error(&[&args[..], &[option]].concat(), "cannot be used with");
+    }
+    args[3] = "20P3/2";
+    assert_error(&args, "lowest electronic valence orbital");
+}

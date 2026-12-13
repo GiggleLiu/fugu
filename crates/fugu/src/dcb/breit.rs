@@ -1355,6 +1355,13 @@ pub fn reduced_shabaev_recoil_d(
     acc
 }
 
+/// Nuclear mass in electron masses `M_nuc = (A * 1822.888486209 - Z).max(1822.0)` matching
+/// [`sigma_sms_matrix`].
+#[inline]
+pub fn sms_nuclear_mass_me(mass_number_amu: f64, z: u32) -> f64 {
+    (mass_number_amu * 1822.888486209 - z as f64).max(1822.0)
+}
+
 /// Exact first-order relativistic Shabaev Specific Mass Shift (SMS) exchange matrix
 /// `H^{SMS, rel}_{wv} = -(1 / (M_nuc * (2 j_v + 1))) sum_{c in core} [ p_{wc} p_{vc} - 0.5 (d_{wc} p_{vc} + p_{wc} d_{vc}) ]`
 /// on the lowest `n_br` virtual spinors in channel `kappa` of `df`.
@@ -1366,6 +1373,29 @@ pub fn sigma_sms_matrix(
     kappa: i32,
     n_br: usize,
     mass_number_amu: f64,
+) -> Mat<f64> {
+    shabaev_exchange(df, kappa, n_br, mass_number_amu, true)
+}
+
+/// Relativistic-only Shabaev recoil exchange residual
+/// `Delta H^{SMS, rel-only}_{wv} = +(1 / (2 * M_nuc * (2 j_v + 1))) sum_{c in core} (d_{wc} p_{vc} + p_{wc} d_{vc})`
+/// excluding the nonrelativistic `p_{wc} p_{vc}` SMS exchange term so finite-field nonrelativistic
+/// `dcb::sms` calculations do not double count with [`sigma_sms_matrix`].
+pub fn sigma_sms_relativistic_residual_matrix(
+    df: &DiracFockAtom,
+    kappa: i32,
+    n_br: usize,
+    mass_number_amu: f64,
+) -> Mat<f64> {
+    shabaev_exchange(df, kappa, n_br, mass_number_amu, false)
+}
+
+fn shabaev_exchange(
+    df: &DiracFockAtom,
+    kappa: i32,
+    n_br: usize,
+    mass_number_amu: f64,
+    include_nonrel: bool,
 ) -> Mat<f64> {
     let mut out = Mat::<f64>::zeros(n_br, n_br);
     if n_br == 0 || mass_number_amu <= 0.0 || df.core_orbitals.is_empty() {
@@ -1379,7 +1409,7 @@ pub fn sigma_sms_matrix(
     if n_eff == 0 {
         return out;
     }
-    let m_nuc_me = (mass_number_amu * 1822.888486209 - df.cfg.z as f64).max(1822.0);
+    let m_nuc_me = sms_nuclear_mass_me(mass_number_amu, df.cfg.z);
     let jv = j_from_kappa(kappa);
     let pref = -1.0 / (m_nuc_me * (2.0 * jv + 1.0));
     let virts = &spec[n_occ..n_occ + n_eff];
@@ -1396,8 +1426,8 @@ pub fn sigma_sms_matrix(
         }
         for i in 0..n_eff {
             for j in i..n_eff {
-                let val = pref
-                    * (p_vec[i] * p_vec[j] - 0.5 * (d_vec[i] * p_vec[j] + p_vec[i] * d_vec[j]));
+                let pp = if include_nonrel { p_vec[i] * p_vec[j] } else { 0.0 };
+                let val = pref * (pp - 0.5 * (d_vec[i] * p_vec[j] + p_vec[i] * d_vec[j]));
                 out[(i, j)] += val;
                 if j != i {
                     out[(j, i)] += val;

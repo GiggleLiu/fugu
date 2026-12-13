@@ -36,3 +36,29 @@ fn test_transition_isotope_shift_is_applied_to_reference_frequency() {
         .unwrap()
         .contains("no determined radius"));
 }
+
+#[test]
+fn test_df_isotope_shift_combines_independent_components_without_king_fit() {
+    let out =
+        transition(&["7Li", "2S1/2", "2P3/2", "--df-isotope-shift", "--isotope-reference", "6"]);
+    let components = &out["components"];
+    let normal = &components["normal"];
+    let m7 = normal["requested_mass_u"].as_f64().unwrap();
+    let m6 = normal["reference_mass_u"].as_f64().unwrap();
+    let factor = m6.recip() - m7.recip();
+    let sms = components["k_sms_mhz_u"].as_f64().unwrap() * factor;
+    let nms = normal["k_nms_mhz_u"].as_f64().unwrap() * factor;
+    let field = components["field"]["field_shift_mhz"].as_f64().unwrap();
+    let total = out["isotope_shift_mhz"].as_f64().unwrap();
+    assert!(sms > 0. && nms > 0. && field > 0.);
+    assert!((components["specific_mass_shift_mhz"].as_f64().unwrap() - sms).abs() < 1e-9);
+    assert!((total - (sms + nms + field)).abs() < 1e-9);
+    assert_eq!(out["isotope_shift_mhz"], components["isotope_shift_mhz"]);
+    assert_eq!(
+        out["method"],
+        serde_json::json!(["dirac_fock", "normal_mass_shift", "specific_mass_shift"])
+    );
+    assert_eq!(out["uncertainty_status"], "unavailable");
+    assert!(out.get("isotope_shift_sigma_mhz").is_none());
+    assert!(out.get("isotope_shift_rows").is_none());
+}

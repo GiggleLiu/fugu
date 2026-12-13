@@ -104,6 +104,11 @@
     "description": "Fits pole-safe single- and multichannel quantum-defect models to the supplied levels.",
     "role": "method"
   },
+  "normal_mass_shift": {
+    "display_name": "Normal mass shift",
+    "description": "Leading recoil component from the electronic frequency and evaluated atomic masses.",
+    "role": "method"
+  },
   "one_electron_model_potential": {
     "display_name": "One-electron model potential",
     "description": "Solves a single valence electron in the effective potential of the nucleus and ionic core.",
@@ -133,6 +138,11 @@
     "display_name": "Seaton R-matrix",
     "description": "Matches an inner FE-DVR R-matrix to outer Coulomb functions to solve bound-state energies.",
     "role": "method"
+  },
+  "specific_mass_shift": {
+    "display_name": "Specific mass shift",
+    "description": "Differentiates the signed two-electron momentum interaction with a relaxed Dirac–Fock core.",
+    "role": "step"
   },
   "stark_perturbation": {
     "display_name": "Second-order Stark response",

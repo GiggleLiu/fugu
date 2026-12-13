@@ -126,3 +126,13 @@ fn test_m1_respects_even_parity_and_reduced_hermiticity() {
     assert!(p12_p32.abs() > 0.1);
     assert!((m1_angular(-2, 1) + p12_p32).abs() < 1e-12);
 }
+
+#[test]
+fn test_a_mhz_sign_follows_nuclear_moment() {
+    let a_pos = a_mhz(1.0, 0.5, 3.5, 1.0);
+    let a_neg = a_mhz(1.0, 0.5, 3.5, -1.0);
+    assert!(a_pos > 0.0);
+    assert!(a_neg < 0.0);
+    assert_eq!(a_neg, -a_pos);
+    assert_eq!(a_mhz(1.0, 0.5, 0.0, 0.0), 0.0);
+}

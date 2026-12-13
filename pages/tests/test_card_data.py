@@ -55,6 +55,15 @@ class CardDataTests(unittest.TestCase):
         self.assertEqual(next(r for r in output if r["id"] == "c")["fugu"]["flag"],
                          "takes this value")
 
+    def test_method_comes_from_the_selected_score(self):
+        data = [row("line", "transition_frequency", ["5s2 1S0", "5s5p 3P1"])]
+        score = {"row": "line", "status": "info", "class": "transition",
+                 "quantity": "transition_frequency", "unit": "MHz"}
+        scores = [dict(score, id="line.default", calc=101, method=["model"]),
+                  dict(score, id="line.alt", calc=102, method=["alternative"])]
+        entry, = section(card(data, scores), "optical_lines_levels")["rows"]
+        self.assertEqual((entry["fugu"]["value"], entry["fugu"]["method"]), (101, ["model"]))
+
     def test_sections_and_rydberg_boundary(self):
         cases = [
             ("transition_frequency", "5s8d 3D1", "optical_lines_levels"),

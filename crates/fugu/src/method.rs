@@ -48,6 +48,10 @@ methods! {
     DcbCi => ("dcb_ci", "Four-component relativistic CI"),
     /// Predicts centroid isotope shifts from a weighted fit of mass and field shifts to retained transitions.
     IsotopeFit => ("isotope_fit", "Isotope-shift fit"),
+    /// Leading recoil component from the electronic frequency and evaluated atomic masses.
+    NormalMassShift => ("normal_mass_shift", "Normal mass shift"),
+    /// Differentiates the signed two-electron momentum interaction with a relaxed Dirac–Fock core.
+    SpecificMassShift => ("specific_mass_shift", "Specific mass shift"),
     /// Reads the value from the electronic or nuclear data catalog or a stored literature table.
     StoredCatalog => ("stored_catalog", "Stored catalog"),
     /// Integrates Coulomb radial wavefunctions and combines them with angular matrix elements and available channel weights.

@@ -88,6 +88,52 @@ reads a field in that command's `stored_literature_fields` list. The scorer stil
 and its distance from the reference. That distance uses the reference uncertainty, so a
 computed value can judge even when fugu's method has no tested error model.
 
+### Targeted development checks
+
+First preview the work, then score the same selection. The preview builds the test harness if
+needed and prints the number of selected rows and the distinct CLI invocations. It runs no
+physics calculations. The count measures calls, not wall time. A single CCSD response can
+dominate a run.
+
+```sh
+make score-plan QUANTITY=c6,polarizability ELEMENT=Sr,Mg
+make score QUANTITY=c6,polarizability ELEMENT=Sr,Mg
+make score QUANTITY=ionization_energy ELEMENT=Sr FUGU_SCORE_FRESH=1
+```
+
+Use exact reference quantity names and element file stems. Omit `ELEMENT` to include all
+mapped elements. The selection is the union of the requested quantities within those elements.
+Each requested quantity and explicit element must match at least one row in the selection.
+Include downstream quantities when changing a shared solver. For example, a pair command can
+supply a polarizability value. The preview includes subtraction operands and expression inputs.
+Invalid selections fail before the first calculation.
+
+`make score` runs each distinct command once and prints the selected scores, execution and reuse
+counts, and up to five slowest calls. It compares the selected IDs with `open_failures.json`.
+Only successful CLI output is reusable across targeted runs. The cache under the Cargo test
+temporary directory (`score-v1`) is scoped to the executable contents and exact arguments.
+Changing the executable, including embedded data, selects a different cache. Failed commands
+are retried on the next run. Missing or corrupt entries are recomputed. The scorer always
+rereads the references and mappings and calculates scores again.
+
+Set `FUGU_SCORE_FRESH=1` to bypass stored CLI output. The solver's own intermediate caches
+remain available. Full validation and snapshot generation bypass the targeted output cache
+regardless of the selection variables. Targeted checks reject `FUGU_GROUND_TRUTH_OUT` so they
+cannot overwrite full snapshots.
+
+### Profiling a ground-state pair
+
+The optional timing build prints elapsed seconds for the reference, response setup, static
+response and the combined sweep over both quadrature grids to stderr on a cache miss. Set the environment variable on
+the binary itself. Use a separate build directory when another comparison is running.
+
+```sh
+cargo build --release -p fugu-cli --features fugu/benchmark-timing --target-dir target/profile
+FUGU_EE_TIMING=1 target/profile/release/fugu --ab-initio-z 2 --mass 4 --no-cache --json pair 1_1S0 --steps 2
+```
+
+### Full snapshots
+
 Set `FUGU_GROUND_TRUTH_ELEMENT` to an element file stem to run the scoring test for a single
 element. Set `FUGU_GROUND_TRUTH_OUT` to write the generated snapshots. The test passes a shared
 cache under the Cargo target directory to each CLI invocation.

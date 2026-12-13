@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run every tutorial CLI command against target/release/fugu and capture live output + numbers."""
+import argparse
 import json
 import os
 import subprocess
@@ -9,7 +10,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BIN = ROOT / "target" / "release" / "fugu"
 OUT = ROOT / "target" / "manual" / "tutorial"
-OUT.mkdir(parents=True, exist_ok=True)
 
 COMMANDS = [
     ("atom_list", ["atom", "list"]),
@@ -66,10 +66,22 @@ def capture_one(item: tuple[str, list[str]]) -> tuple[str, object]:
     return name, parsed
 
 
-max_workers = max(1, min(4, os.cpu_count() or 2))
-with ThreadPoolExecutor(max_workers=max_workers) as pool:
-    captured = dict(pool.map(capture_one, COMMANDS))
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--commands-only", action="store_true", help="print the tutorial commands without running them")
+    if parser.parse_args().commands_only:
+        print(json.dumps({name: "fugu " + " ".join(args) for name, args in COMMANDS}))
+        return
 
-numbers = {name: captured[name] for name, _ in COMMANDS}
-(OUT / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
-print(f"Wrote {len(COMMANDS)} live tutorial captures to {OUT}")
+    OUT.mkdir(parents=True, exist_ok=True)
+    max_workers = max(1, min(4, os.cpu_count() or 2))
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        captured = dict(pool.map(capture_one, COMMANDS))
+
+    numbers = {name: captured[name] for name, _ in COMMANDS}
+    (OUT / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
+    print(f"Wrote {len(COMMANDS)} live tutorial captures to {OUT}")
+
+
+if __name__ == "__main__":
+    main()

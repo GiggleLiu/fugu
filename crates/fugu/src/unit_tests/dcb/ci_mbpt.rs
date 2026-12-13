@@ -1445,3 +1445,47 @@ fn test_divalent_ci_screening_matches_the_static_coulomb_identity() {
         "Sigma_2 must not depend on SigmaInfConfig::include_screening"
     );
 }
+
+#[test]
+fn test_compact_ci_empty_exchange_blocks_and_insufficient_clock_basis() {
+    let mut cfg = DcbConfig::coulomb_only(4, Some(9), 2);
+    cfg.set_command_basis(18.0, 16, 2);
+    let df = DiracFockAtom::solve(cfg);
+    let eng = SigmaInfEngine::build(
+        &df,
+        SigmaInfConfig {
+            l_max: 2,
+            n_virt_per_kappa: 3,
+            n_omega: 4,
+            include_screening: false,
+            include_hole_particle: false,
+            include_exchange_screening: false,
+            extrapolate_l_max: false,
+            ..Default::default()
+        },
+    );
+    let ci_cfg = DivalentCiConfig {
+        l_ci: 2,
+        n_orb_per_kappa: 2,
+        include_sigma1: false,
+        include_l_extrap_sigma1: false,
+        include_sigma2_exchange: true,
+        ..Default::default()
+    };
+    let ci = DivalentCiSpace::build(&df, &eng, None, ci_cfg.clone());
+    // A 1s core has no rank-four particle-hole excitation with l_max=2,
+    // while the d5/2 valence pair has a nonzero rank-four angular factor.
+    let ex = ci.sigma2_extra.as_ref().unwrap();
+    assert!(ex.pair_idx[4][0].is_empty());
+    let d = ci.target_orbital(-3).unwrap().id;
+    assert!(ex.s2_cp_ex_dir_j(&ci.orbs, d, d, d, d, 0).is_finite());
+    let valid = DivalentClock4cConfig { ci_cfg: ci_cfg.clone(), ..Default::default() };
+    let result = try_solve_divalent_clock_4c(&df, &eng, &valid).unwrap();
+    assert!(result.e_1s0_ha.is_finite() && result.e_3p0_cm.is_finite());
+    let clock = DivalentClock4cConfig {
+        ci_cfg: DivalentCiConfig { l_ci: 0, ..ci_cfg },
+        ..Default::default()
+    };
+    let err = try_solve_divalent_clock_4c(&df, &eng, &clock).err().unwrap();
+    assert!(err.contains("insufficient clock CI basis"), "{err}");
+}

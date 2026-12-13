@@ -9,7 +9,9 @@ from __future__ import annotations
 import html
 import json
 import math
+import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -20,7 +22,6 @@ REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent))
 from level_diagram import Level, Options, Series, Transition, render as render_levels  # noqa: E402
 
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 L_INDEX = {c: i for i, c in enumerate("SPDFGHIKLMNOQ")}
 L_LETTERS_HTML = "SPDFGHIKLMNOQ"
 esc = html.escape
@@ -45,21 +46,6 @@ QUANTITY_NAMES = {
     "c3": "C₃", "c6": "C₆", "scattering_length": "scattering length", "forster_defect": "Förster defect",
     "g_factor": "g-factor", "stark_polarizability": "Stark polarizability", "isotope_shift": "isotope shift",
     "quantum_defect": "quantum defect",
-}
-# Provisional until fugu reports its method per value (design, "Update pipeline", item 1).
-METHOD_BY_CLASS = {
-    "catalog_input": "stored catalog", "ionization_energy": "stored catalog",
-    "low_lifetime": "two-electron MQDT, CI dipoles", "radiative_lifetime": "model potential",
-    "rydberg_lifetime": "two-electron MQDT", "effective_lifetime": "model potential",
-    "decay_rate": "two-electron MQDT", "low_decay": "two-electron MQDT, CI dipoles",
-    "transition_frequency": "MQDT / model potential", "level_energy": "multichannel hyperfine MQDT",
-    "level_separation": "multichannel hyperfine MQDT", "rydberg_level": "two-electron MQDT",
-    "isotope_shift": "isotope-shift fit", "magic_wavelength": "four-component CI",
-    "clock_polarizability": "four-component CI", "scalar_polarizability": "model potential",
-    "tensor_polarizability": "model potential", "c6": "pair perturbation theory",
-    "hyperfine_constant": "four-component calculation", "hyperfine_splitting": "four-component calculation",
-    "lande_g_factor": "MQDT / model potential", "stark_polarizability": "multichannel hyperfine MQDT",
-    "branching_ratio": "model potential", "reduced_e1": "CI dipoles", "forster_defect": "MQDT",
 }
 
 
@@ -209,20 +195,10 @@ def row_label(row: dict) -> str:
 GT = REPO / "benchmarks"
 REGISTRY = json.loads((GT / "methods.json").read_text()) if (GT / "methods.json").exists() else {}
 METHOD_NAMES = {k: v["display_name"] for k, v in REGISTRY.items()}
-ROW_METHODS: dict[str, list[str]] = {}
-
-
-def load_methods(el: str) -> None:
-    """Method identifiers per row as fugu reported them, from the score snapshot."""
-    ROW_METHODS.clear()
-    f = GT / "ground_truth" / f"{el}.scores.json"
-    if f.exists():
-        for r in json.loads(f.read_text())["scores"]:
-            ROW_METHODS[r["row"]] = r.get("method") or []
 
 
 def method_of(fugu: dict) -> str:
-    ids = fugu.get("method") or ROW_METHODS.get(fugu.get("row_id"), [])
+    ids = fugu.get("method") or []
     main = [i for i in ids if REGISTRY.get(i, {}).get("role", "method") == "method"] or ids
     return ", ".join(METHOD_NAMES.get(i, i.replace("_", " ")) for i in main)
 
@@ -363,7 +339,7 @@ def render_section(sec: dict, cap: int, card: dict) -> tuple[str, int]:
             if mem and mem <= hidden_ids and len(gshow) < max(1, cap // 3):
                 gshow.append(g)
                 hidden_ids -= mem
-    methods = {fugu_cell(dict(r.get("fugu") or {}, row_id=r["id"]), r.get("uncertainty"))[1] for r in shown}
+    methods = {fugu_cell(r.get("fugu"), r.get("uncertainty"))[1] for r in shown}
     methods |= {"" for _ in gshow}
     methods.discard("")
     one = len(methods) == 1 and not gshow
@@ -380,7 +356,7 @@ def render_section(sec: dict, cap: int, card: dict) -> tuple[str, int]:
             last_q = r["quantity"]
             lines += 1
         v, s, u = rescale(r["value"], r.get("uncertainty"), r.get("unit"))
-        fg = dict(r.get("fugu") or {}, row_id=r["id"])
+        fg = dict(r.get("fugu") or {})
         if fg.get("value") is not None and r.get("unit") in FREQ:
             k = FREQ.get(fg.get("unit") or r.get("unit"), FREQ[r["unit"]]) / FREQ[u]
             fg["value"] = fg["value"] * k
@@ -561,7 +537,7 @@ def render_isotope_grid(sec, cap, card) -> tuple[str, int]:
                 cells.append('<td class="iso"><span class="na">—</span></td>')
                 continue
             r = min(rs, key=lambda x: x.get("uncertainty") or 1e99)
-            fhtml, m = fugu_cell(dict(r.get("fugu") or {}, row_id=r["id"]), r.get("uncertainty"))
+            fhtml, m = fugu_cell(r.get("fugu"), r.get("uncertainty"))
             cells.append(f'<td class="iso"><span class="num">{fmt_value(r["value"], r.get("uncertainty"))}</span>'
                          f'<sup class="ref">{r["source_number"]}</sup><span class="fv">{fhtml}</span></td>')
         lab = typeset_label(line["display_label"]) + (f' <span class="u">{unit(lu)}</span>' if u0 in FREQ else "")
@@ -585,7 +561,15 @@ def isotopes_html(h) -> str:
     return "<table class='iso-t'><tr><th></th><th>abundance</th><th>I</th></tr>" + "".join(rows) + "</table>"
 
 
-def page(card: dict, caps: dict) -> str:
+def web_page(card: dict) -> str:
+    """Use the top-ranked entries in each section, with the full data alongside."""
+    species = esc(card["header"]["species"])
+    nav = (f'<nav><a href="index.html">← Element cards</a>'
+           f'<a href="{species}.card.json" download>Download {species} JSON</a></nav>')
+    return page(card, {s["id"]: 3 for s in card["sections"]}, nav=nav)
+
+
+def page(card: dict, caps: dict, *, nav: str = "") -> str:
     h = card["header"]
     sym = h["symbol"] + ("<sup>+</sup>" * h.get("charge", 0) if h.get("charge") else "")
     name = h["name"] + (" ion" if h.get("charge") else "")
@@ -618,8 +602,9 @@ def page(card: dict, caps: dict) -> str:
         hero = f'<div class="hero nodiag">{hero_sec}</div>'
     body = "".join(html_secs[k] for k in TITLES if k in html_secs)
     css = (HERE / "cards.css").read_text()  # pages/cards/cards.css
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{esc(name)} data card</title>
-<style>{css}</style></head><body><article class="card">
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(name)} data card</title>
+<style>{css}</style></head><body>{nav}<article class="card">
 <header class="top">
   <div class="tile"><span class="z">{h['Z']}</span><span class="sym">{sym}</span><span class="w">{'' if not weight else f'{weight:.3f}'}</span></div>
   <div class="title"><h1>{esc(name)}</h1><p>{desc}</p></div>
@@ -637,13 +622,16 @@ def page(card: dict, caps: dict) -> str:
 
 
 def pages_of(html_text: str) -> int:
+    chrome = os.environ.get("CHROME") or shutil.which("google-chrome") or shutil.which("chromium")
+    if not chrome:
+        raise RuntimeError("Set CHROME to a Chrome or Chromium executable for A4 print fitting")
     with tempfile.TemporaryDirectory() as td:
         p = Path(td) / "c.html"
         p.write_text(html_text)
         pdf = Path(td) / "c.pdf"
         for attempt in range(3):  # headless Chrome occasionally hangs; retry
             try:
-                subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
+                subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                                 f"--print-to-pdf={pdf}", p.as_uri()], capture_output=True, timeout=40)
                 break
             except subprocess.TimeoutExpired:
@@ -685,7 +673,6 @@ if __name__ == "__main__":
     names = sys.argv[3:] or sorted(p.name[:-10] for p in src.glob("*.card.json"))
     for el in names:
         card = json.loads((src / f"{el}.card.json").read_text())
-        load_methods(el)
         text, caps = build(card)
         (out / f"{el}.html").write_text(text)
         print(el, caps)

@@ -487,7 +487,9 @@ impl Sigma2ExtraTables {
                 }
                 let n_ac = ac_pairs.len();
                 if n_ph == 0 || n_ac == 0 {
-                    return (k, par, p_idx, Mat::zeros(0, 0));
+                    // No exchange contribution in this block. A populated map
+                    // would point into an empty Q matrix in s2_cp_ex_dir_j.
+                    return (k, par, Vec::new(), Mat::zeros(0, 0));
                 }
 
                 let mut u_tot = Mat::<f64>::zeros(n_ph, n_ac);
@@ -3578,6 +3580,9 @@ pub fn try_solve_divalent_clock_4c(
 ) -> Result<DivalentClock4cResult, String> {
     let ip_holes = clock_ip_core_holes(df, eng, cfg)?;
     let ci = DivalentCiSpace::build(df, eng, None, cfg.ci_cfg.clone());
+    if ci.target_orbital(-1).is_none() || ci.target_orbital(1).is_none() {
+        return Err("insufficient clock CI basis: need both s1/2 and p1/2 valence orbitals".into());
+    }
     let ws = OpenCoreWorkspace::build(df, eng, &ci, &cfg.open_core_shells, ip_holes.as_ref());
     Ok(solve_clock_with_workspace(df, eng, cfg, &ci, ws.as_ref()))
 }

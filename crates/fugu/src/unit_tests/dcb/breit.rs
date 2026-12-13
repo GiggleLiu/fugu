@@ -452,6 +452,68 @@ fn test_shabaev_sms_operator_oracles() {
 }
 
 #[test]
+fn test_sms_exchange_matches_stretched_substate_and_signed_two_level_response() {
+    use crate::dcb::dirac_fock::DcbConfig;
+
+    let mut cfg = DcbConfig::coulomb_only(3, Some(7), 1);
+    cfg.l_max = 1;
+    cfg.n_spans = 24;
+    cfg.r_max = 30.0;
+    let df = DiracFockAtom::solve(cfg.clone());
+    assert!(df.scf_converged);
+    let core = &df.core_orbitals[0];
+    let valence = [&df.spectrum[&-2][0], &df.spectrum[&-2][1]];
+
+    // For p3/2, m=3/2, only 1s, m=1/2 contributes to exchange (q=+1).
+    // Direct terms vanish by parity. The stretched upper spinor is Y11 up.
+    // Both C^1_+1 overlaps are 1/sqrt(3). The 1s lower spinor has
+    // sqrt(2/3) Y11 down, giving -2/sqrt(3) for the Pauli raising term.
+    // This evaluates the magnetic substate directly, without reduced tensors.
+    let amplitudes = valence.map(|v| {
+        let mut grad = 0.0;
+        let mut recoil = 0.0;
+        for (i, &r) in df.grid.r.iter().enumerate() {
+            let w = df.grid.w[i] / 3.0_f64.sqrt();
+            grad +=
+                w * (v.p[i] * core.dp_plus[i] + v.q[i] * (core.dq_minus[i] - 3.0 * core.q[i] / r));
+            recoil += w * (3.0 * v.p[i] * core.q[i] - v.q[i] * core.p[i]) / r;
+        }
+        (grad, recoil * 3.0 / crate::constants::C_AU)
+    });
+
+    let mass_u = 7.016003;
+    let mass = mass_u * 1822.888486209 - 3.0;
+    let sms = sigma_sms_matrix(&df, -2, 2, mass_u);
+    for (i, &(gi, di)) in amplitudes.iter().enumerate() {
+        for (j, &(gj, dj)) in amplitudes.iter().enumerate() {
+            let exchange = -(gi * gj - (di * gj + gi * dj) / 2.0);
+            assert!((mass * sms[(i, j)] - exchange).abs() < 1e-12, "entry {i},{j}");
+        }
+    }
+    assert_eq!(sms[(0, 1)], sms[(1, 0)]);
+    assert_ne!(sms[(0, 1)], 0.0);
+    assert!(sms[(0, 0)] < 0.0);
+
+    // Rediagonalize the frozen two-level Hamiltonian for both signs.
+    // Its lower root has derivative <2p|H_SMS|2p> at zero coupling.
+    let lower = |sign: f64| {
+        let mut h = Scale(sign) * &sms;
+        for (i, v) in valence.iter().enumerate() {
+            h[(i, i)] += v.energy_au;
+        }
+        crate::linalg::symmetric_eigenvalues(&h)[0]
+    };
+    let (minus, plus) = (lower(-1.0), lower(1.0));
+    assert!(plus < valence[0].energy_au && valence[0].energy_au < minus);
+    assert!(((plus - minus) / (2.0 * sms[(0, 0)]) - 1.0).abs() < 1e-7);
+
+    // Same nuclear charge, one electron left. No core partner can exchange.
+    cfg.z_net = 3;
+    let bare = DiracFockAtom::solve(cfg);
+    assert_eq!(sigma_sms_matrix(&bare, -2, 2, mass_u).norm_max(), 0.0);
+}
+
+#[test]
 fn test_retardation_angular_weights_are_invariant_under_kappa_reversal() {
     for v in [-5, -3, -2, -1, 1, 2, 3, 4] {
         for c in [-4, -2, -1, 1, 2, 3] {
