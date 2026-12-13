@@ -5,6 +5,7 @@
 
 use super::sector_2p2h::Sector;
 mod mixed;
+pub(super) use mixed::InteractionCache;
 mod panels;
 mod quadruples;
 #[cfg(test)]
@@ -86,6 +87,23 @@ impl Racah {
     }
 }
 
+/// The two odd panels can carry either a bilinear response C(x,y),
+/// or the real and imaginary parts for C(x,x) + C(y,y).
+#[derive(Clone, Copy)]
+pub(super) enum Product {
+    Cross,
+    SumOfSquares,
+}
+
+impl Product {
+    fn right(self) -> [usize; 2] {
+        match self {
+            Self::Cross => [1, 0],
+            Self::SumOfSquares => [0, 1],
+        }
+    }
+}
+
 pub(super) fn correction(
     even: &Sector<'_>,
     odd: &Sector<'_>,
@@ -93,23 +111,86 @@ pub(super) fn correction(
     x: &[f64],
     y: &[f64],
 ) -> Result<f64> {
+    correction_with_cache(even, odd, lambda, [x, y], Product::Cross, None)
+}
+
+pub(super) fn correction_with_cache(
+    even: &Sector<'_>,
+    odd: &Sector<'_>,
+    lambda: &[f64],
+    [x, y]: [&[f64]; 2],
+    product: Product,
+    cache: Option<&InteractionCache>,
+) -> Result<f64> {
+    Ok(corrections(even, odd, lambda, &[[x, y]], product, cache)[0])
+}
+
+/// Process one angular cut at a time. All frequencies reuse its recoupling
+/// and fixed panels, then the cut can be released before building the next.
+struct Batch<'a> {
+    inputs: &'a [[&'a [f64]; 2]],
+    product: Product,
+    sums: Vec<f64>,
+}
+
+impl Batch<'_> {
+    fn add(&mut self, term: impl Fn([&[f64]; 2]) -> f64 + Sync) {
+        // The bilinear kernel sums both orders, B(x,y) + B(y,x).
+        // Each diagonal product contributes two identical orders.
+        let scale = match self.product {
+            Product::Cross => 1.0,
+            Product::SumOfSquares => 2.0,
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        use rayon::prelude::*;
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.inputs.len() > 1 {
+            self.sums.par_iter_mut().zip(self.inputs).for_each(|(sum, &x)| *sum += scale * term(x));
+            return;
+        }
+        for (sum, &x) in self.sums.iter_mut().zip(self.inputs) {
+            *sum += scale * term(x);
+        }
+    }
+}
+
+pub(super) fn corrections(
+    even: &Sector<'_>,
+    odd: &Sector<'_>,
+    lambda: &[f64],
+    inputs: &[[&[f64]; 2]],
+    product: Product,
+    cache: Option<&InteractionCache>,
+) -> Vec<f64> {
+    let mut batch = Batch { inputs, product, sums: vec![0.0; inputs.len()] };
     let cs = even.space();
     let capacity =
         |ids: &[usize]| ids.iter().map(|&i| (2.0 * cs.orbs[i].j + 1.0) as usize).sum::<usize>();
     let maxrank = capacity(&cs.core_indices).min(capacity(&cs.virt_indices));
     if maxrank < 3 {
-        return Ok(0.0);
+        return batch.sums;
     }
     let mut racah = Racah::default();
-    let mut total = scalar::evaluate(even, odd, lambda, x, y, &mut racah)
-        + mixed::evaluate(even, odd, lambda, x, y, &mut racah);
+    scalar::evaluate(even, odd, lambda, &mut batch, &mut racah);
+    mixed::evaluate(even, odd, lambda, &mut batch, &mut racah, cache);
     #[cfg(test)]
     if odd.basis.doubles.len() < 100 {
-        let direct = reference::triples(even, odd, lambda, x, y);
-        assert!((total - direct).abs() < 1e-13, "factorized triples {total:e}, direct {direct:e}");
+        for (&[x, y], &total) in inputs.iter().zip(&batch.sums) {
+            let direct = match product {
+                Product::Cross => reference::triples(even, odd, lambda, x, y),
+                Product::SumOfSquares => {
+                    reference::triples(even, odd, lambda, x, x)
+                        + reference::triples(even, odd, lambda, y, y)
+                }
+            };
+            assert!(
+                (total - direct).abs() < 1e-13,
+                "factorized triples {total:e}, direct {direct:e}"
+            );
+        }
     }
     if maxrank >= 4 {
-        total += quadruples::evaluate(even, odd, lambda, x, y, &mut racah);
+        quadruples::evaluate(even, odd, lambda, &mut batch, &mut racah);
     }
-    Ok(total)
+    batch.sums
 }

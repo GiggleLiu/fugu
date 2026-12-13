@@ -54,25 +54,68 @@ pub(super) fn index(axes: &mut Axes, block: Block, channel: Channel) -> usize {
     *channels.entry(channel).or_insert(next)
 }
 
+/// Geometry and weights are independent of the driving frequency.
+#[derive(Clone, Copy)]
+pub(super) enum Source {
+    Fixed([f64; 2]),
+    Response(usize, f64),
+}
+
 pub(super) struct Scatter {
     pub(super) blocks: (Block, Block),
     pub(super) row: usize,
     pub(super) col: usize,
-    pub(super) values: [f64; 2],
+    pub(super) values: Source,
 }
 
-pub(super) fn assemble(entries: Vec<Scatter>, rows: &Axes, cols: &Axes) -> Panels {
-    let mut panels = Panels::new();
+pub(super) struct Plan {
+    rows: usize,
+    cols: usize,
+    terms: Vec<(usize, usize, usize, f64)>,
+}
+impl Plan {
+    pub(super) fn fill(&self, input: [&[f64]; 2]) -> [Mat<f64>; 2] {
+        let mut out = std::array::from_fn(|_| Mat::zeros(self.rows, self.cols));
+        for &(row, col, index, weight) in &self.terms {
+            for k in 0..2 {
+                out[k][(row, col)] += weight * input[k][index];
+            }
+        }
+        out
+    }
+}
+
+pub(super) type Plans = BTreeMap<(Block, Block), Plan>;
+#[derive(Default)]
+pub(super) struct Assembly {
+    pub(super) fixed: Panels,
+    pub(super) response: Plans,
+}
+
+pub(super) fn assemble(entries: Vec<Scatter>, rows: &Axes, cols: &Axes) -> Assembly {
+    let mut result = Assembly::default();
     for entry in entries {
         let (a, b) = entry.blocks;
-        let matrices = panels
-            .entry((a, b))
-            .or_insert_with(|| std::array::from_fn(|_| Mat::zeros(rows[&a].len(), cols[&b].len())));
-        for (matrix, v) in matrices.iter_mut().zip(entry.values) {
-            matrix[(entry.row, entry.col)] += v;
+        match entry.values {
+            Source::Fixed(values) => {
+                let matrices = result.fixed.entry((a, b)).or_insert_with(|| {
+                    std::array::from_fn(|_| Mat::zeros(rows[&a].len(), cols[&b].len()))
+                });
+                for (matrix, v) in matrices.iter_mut().zip(values) {
+                    matrix[(entry.row, entry.col)] += v;
+                }
+            }
+            Source::Response(index, weight) => {
+                let plan = result.response.entry((a, b)).or_insert_with(|| Plan {
+                    rows: rows[&a].len(),
+                    cols: cols[&b].len(),
+                    terms: Vec::new(),
+                });
+                plan.terms.push((entry.row, entry.col, index, weight));
+            }
         }
     }
-    panels
+    result
 }
 
 pub(super) struct Angular<'a> {
@@ -134,5 +177,14 @@ pub(super) fn trace(x: &Mat<f64>, y: &Mat<f64>, l: &Mat<f64>, f: &Mat<f64>) -> f
         frobenius_dot(&matmul(x, f), &matmul(l, y))
     } else {
         frobenius_dot(&matmul_tr_a(x, l), &matmul_tr_b(f, y))
+    }
+}
+
+/// Scalar trace shared by the mixed and quadruple exchange terms.
+pub(super) fn exchange_trace(d: &Mat<f64>, s: &Mat<f64>, l: &Mat<f64>, g: &Mat<f64>) -> f64 {
+    if d.nrows() * s.nrows() <= d.ncols() * s.ncols() {
+        frobenius_dot(&matmul_tr_b(d, g), &matmul_tr_b(l, s))
+    } else {
+        frobenius_dot(&matmul_tr_a(l, d), &matmul_tr_a(s, g))
     }
 }

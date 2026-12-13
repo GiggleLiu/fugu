@@ -4,15 +4,23 @@
 use super::panels::*;
 use super::{hat, sign_twice, Racah, Sector};
 use crate::dcb::cc::tensor::pair_norm;
-use crate::linalg::{frobenius_dot, matmul_tr_a, matmul_tr_b};
-use colmat::Mat;
+use std::sync::OnceLock;
+
+struct Interaction {
+    rows: Axes,
+    cols: Axes,
+    panels: Panels,
+}
+
+/// The mixed interaction panels depend on the reference and the active
+/// radial axes. Reuse their recoupling across a frequency sweep.
+#[derive(Default)]
+pub(in crate::dcb::cc) struct InteractionCache([OnceLock<Interaction>; 8]);
 
 struct Cut<'a, 'cs> {
     even: &'a Sector<'cs>,
     odd: &'a Sector<'cs>,
     lambda: &'a [f64],
-    x: &'a [f64],
-    y: &'a [f64],
     angular: Angular<'a>,
     swapped: bool,
     // Does the respective real leg of the single end on Λ?
@@ -36,15 +44,11 @@ impl Cut<'_, '_> {
 
     // Project (single ⊗ singlet_d) onto the W,T axes. Keeping d on both
     // sides enforces the identity exactly, including equivalent orbitals.
-    fn singles(&self, r: &mut Racah, w: &mut Axes, t: &mut Axes) -> Panels {
+    fn singles(&self, r: &mut Racah, w: &mut Axes, t: &mut Axes) -> Plans {
         let j = self.angular.j;
         let mut entries = Vec::new();
         for (n, s) in self.odd.basis.singles.iter().enumerate() {
             let (p, h) = if self.swapped { (s.i, s.a) } else { (s.a, s.i) };
-            let v = [self.x[n], self.y[n]];
-            if v == [0., 0.] {
-                continue;
-            }
             let source = if self.swapped { sign_twice(j[p] + j[h] - 2) } else { 1. };
             for &d in self.spaces().0 {
                 for jp in ((j[p] - j[d]).abs()..=j[p] + j[d]).step_by(2) {
@@ -88,25 +92,21 @@ impl Cut<'_, '_> {
                                 blocks: (u, vblock),
                                 row: index(w, u, left),
                                 col: index(t, vblock, right),
-                                values: v.map(|x| x * factor),
+                                values: Source::Response(n, factor),
                             });
                         });
                     }
                 }
             }
         }
-        assemble(entries, w, t)
+        assemble(entries, w, t).response
     }
 
-    fn doubles(&self, r: &mut Racah, u: &mut Axes, v: &mut Axes, singles: &Panels) -> Panels {
+    fn doubles(&self, r: &mut Racah, u: &mut Axes, v: &mut Axes, singles: &Plans) -> Plans {
         let j = self.angular.j;
         let mut entries = Vec::new();
         for (m, d) in self.odd.basis.doubles.iter().enumerate() {
             let n = self.odd.basis.singles.len() + m;
-            let values = [self.x[n], self.y[n]];
-            if values == [0., 0.] {
-                continue;
-            }
             let (p, q, jp, h, k, jh) = if self.swapped {
                 (d.i, d.j, d.jh, d.a, d.b, d.jp)
             } else {
@@ -135,14 +135,14 @@ impl Cut<'_, '_> {
                                 blocks: (ab, bb),
                                 row: index(u, ab, left),
                                 col: index(v, bb, right),
-                                values: values.map(|x| x * f),
+                                values: Source::Response(n, f),
                             });
                         }
                     });
                 }
             }
         }
-        assemble(entries, u, v)
+        assemble(entries, u, v).response
     }
 
     fn scalar_entry(
@@ -166,7 +166,12 @@ impl Cut<'_, '_> {
             };
             let f = value * c.factor(a, b, r);
             if f != 0. {
-                entries.push(Scatter { blocks: (key, key), row, col, values: [f, 0.] });
+                entries.push(Scatter {
+                    blocks: (key, key),
+                    row,
+                    col,
+                    values: Source::Fixed([f, 0.]),
+                });
             }
         });
     }
@@ -206,7 +211,7 @@ impl Cut<'_, '_> {
                 }
             }
         }
-        assemble(entries, u, t)
+        assemble(entries, u, t).fixed
     }
 
     fn interaction(&self, r: &mut Racah, w: &Axes, v: &Axes) -> Panels {
@@ -259,38 +264,51 @@ impl Cut<'_, '_> {
                 }
             }
         }
-        assemble(entries, w, v)
+        assemble(entries, w, v).fixed
     }
 
-    fn run(&self, r: &mut Racah) -> f64 {
+    fn run(
+        &self,
+        r: &mut Racah,
+        cache: Option<&OnceLock<Interaction>>,
+        batch: &mut super::Batch<'_>,
+    ) {
         let [mut u, mut v, mut w, mut t] = std::array::from_fn(|_| Axes::new());
         let s = self.singles(r, &mut w, &mut t);
         if s.is_empty() {
-            return 0.;
+            return;
         }
         let d = self.doubles(r, &mut u, &mut v, &s);
         let l = self.lambda(r, &u, &t);
-        let g = self.interaction(r, &w, &v);
-        let mut total = 0.;
+        let cached = cache.map(|cache| {
+            cache.get_or_init(|| Interaction {
+                rows: w.clone(),
+                cols: v.clone(),
+                panels: self.interaction(r, &w, &v),
+            })
+        });
+        let owned;
+        let g = if let Some(entry) = cached.filter(|entry| entry.rows == w && entry.cols == v) {
+            &entry.panels
+        } else {
+            owned = self.interaction(r, &w, &v);
+            &owned
+        };
+        let sign = if (1 - self.sp + self.sh) % 2 == 1 { -1. } else { 1. };
         for (&(a, b), d) in &d {
             let (Some(s), Some(l), Some(g)) = (s.get(&(b, a)), l.get(&(a, a)), g.get(&(b, b)))
             else {
                 continue;
             };
-            let trace = |d: &Mat<f64>, s: &Mat<f64>| {
-                if d.nrows() * s.nrows() <= d.ncols() * s.ncols() {
-                    frobenius_dot(&matmul_tr_b(d, &g[0]), &matmul_tr_b(&l[0], s))
-                } else {
-                    frobenius_dot(&matmul_tr_a(&l[0], d), &matmul_tr_a(s, &g[0]))
-                }
-            };
-            let angular = sign_twice(a.0 - b.0) / (hat(a.0) * hat(b.0));
-            total += angular * (trace(&d[0], &s[1]) + trace(&d[1], &s[0]));
-        }
-        if (1 - self.sp + self.sh) % 2 == 1 {
-            -total
-        } else {
-            total
+            let angular = sign * sign_twice(a.0 - b.0) / (hat(a.0) * hat(b.0));
+            let [i, j] = batch.product.right();
+            batch.add(|input| {
+                let d = d.fill(input);
+                let s = s.fill(input);
+                angular
+                    * (exchange_trace(&d[0], &s[i], &l[0], &g[0])
+                        + exchange_trace(&d[1], &s[j], &l[0], &g[0]))
+            });
         }
     }
 }
@@ -299,31 +317,31 @@ pub(super) fn evaluate(
     even: &Sector<'_>,
     odd: &Sector<'_>,
     lambda: &[f64],
-    x: &[f64],
-    y: &[f64],
+    batch: &mut super::Batch<'_>,
     r: &mut Racah,
-) -> f64 {
+    cache: Option<&InteractionCache>,
+) {
     let orbs = &even.space().orbs;
     let j = orbs.iter().map(|o| (2. * o.j) as i32).collect::<Vec<_>>();
     let parity = orbs.iter().map(|o| (o.l % 2) as u8).collect::<Vec<_>>();
-    let mut sum = 0.;
     for swapped in [false, true] {
         for sp in 0..=1 {
             for sh in 0..=1 {
-                sum += Cut {
+                Cut {
                     even,
                     odd,
                     lambda,
-                    x,
-                    y,
                     angular: Angular { j: &j, parity: &parity },
                     swapped,
                     sp,
                     sh,
                 }
-                .run(r);
+                .run(
+                    r,
+                    cache.map(|cache| &cache.0[usize::from(swapped) * 4 + sp * 2 + sh]),
+                    batch,
+                );
             }
         }
     }
-    sum
 }

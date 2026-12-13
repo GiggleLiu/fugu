@@ -3,7 +3,7 @@
 use crate::dcb::davidson::norm;
 pub(super) use crate::dcb::davidson::{axpy, davidson, dot};
 use anyhow::{bail, ensure, Result};
-use colmat::Mat;
+use colmat::{Mat, Par};
 
 /// Solve A x = b using a restarted Arnoldi basis and Givens rotations. Check
 /// the residual of the original equation after each restart.
@@ -13,7 +13,6 @@ pub(super) fn linear(
     tol: f64,
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<f64>> {
-    let n = b.len();
     let pre = |v: &mut [f64]| {
         for (w, d) in v.iter_mut().zip(diag) {
             if d.abs() > 1e-8 {
@@ -21,10 +20,21 @@ pub(super) fn linear(
             }
         }
     };
+    let max_diag = diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
+    linear_preconditioned(b, tol, max_diag, pre, apply)
+}
+
+pub(super) fn linear_preconditioned(
+    b: &[f64],
+    tol: f64,
+    max_diag: f64,
+    pre: impl Fn(&mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<f64>> {
+    let n = b.len();
     let mut x = vec![0.0; n];
     let mut r = b.to_vec();
     let scale = tol * norm(b).max(1.0);
-    let max_diag = diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
     let converged =
         |r: &[f64], x: &[f64]| norm(r) <= scale.max(32.0 * f64::EPSILON * max_diag * norm(x));
     let preconditioned_tol = scale / max_diag;
@@ -87,3 +97,106 @@ pub(super) fn linear(
     }
     bail!("CC response failed to converge, residual {:e}", norm(&r))
 }
+
+/// One real Arnoldi factorization for (A - iξ I)x = b at many frequencies.
+/// A frequency-dependent preconditioner would destroy shift invariance.
+pub(super) struct ShiftedBasis<'a> {
+    rhs: &'a [f64],
+    beta: f64,
+    vectors: Vec<Vec<f64>>,
+    h: Mat<f64>,
+}
+
+impl<'a> ShiftedBasis<'a> {
+    pub(super) fn build(
+        rhs: &'a [f64],
+        shifts: &[f64],
+        max_vectors: usize,
+        apply: impl Fn(&[f64]) -> Vec<f64>,
+    ) -> Option<Self> {
+        let beta = norm(rhs);
+        let limit = max_vectors.min(rhs.len());
+        let lowest = shifts.iter().copied().min_by(f64::total_cmp)?;
+        if !beta.is_finite() || beta == 0.0 || limit == 0 {
+            return None;
+        }
+        let mut basis = Self {
+            rhs,
+            beta,
+            vectors: vec![rhs.iter().map(|v| v / beta).collect()],
+            h: Mat::zeros(limit + 1, limit),
+        };
+        for j in 0..limit {
+            let mut w = apply(&basis.vectors[j]);
+            for _ in 0..2 {
+                for (i, v) in basis.vectors.iter().enumerate() {
+                    let a = dot(v, &w);
+                    basis.h[(i, j)] += a;
+                    axpy(&mut w, -a, v);
+                }
+            }
+            let len = norm(&w);
+            if !len.is_finite() {
+                return None;
+            }
+            basis.h[(j + 1, j)] = len;
+            if j + 1 == limit || len <= 1e-15 {
+                break;
+            }
+            // The lowest frequency is only a stopping heuristic. Each solution
+            // must independently pass the full residual check below.
+            if (j + 1) % 8 == 0 && basis.project(lowest).is_some() {
+                break;
+            }
+            for v in &mut w {
+                *v /= len;
+            }
+            basis.vectors.push(w);
+        }
+        Some(basis)
+    }
+
+    fn project(&self, xi: f64) -> Option<colmat::Col<colmat::c64>> {
+        use colmat::{c64, linalg::solvers::Solve, Col};
+        let m = self.vectors.len();
+        let h = Mat::from_fn(m, m, |i, j| c64::new(self.h[(i, j)], if i == j { -xi } else { 0.0 }));
+        let lu = h.partial_piv_lu(Par::Seq);
+        if (0..m).any(|i| lu.U()[(i, i)].norm() == 0.0) {
+            return None;
+        }
+        let mut y = Col::zeros(m);
+        y[0] = c64::new(self.beta, 0.0);
+        lu.solve_in_place(y.as_mut().as_mat_mut(), Par::Seq);
+        // Arnoldi relation: the projected solution leaves just h[m,m-1] y[m-1].
+        let estimate = self.h[(m, m - 1)] * y[m - 1].norm();
+        (estimate <= 1e-14 * self.beta.max(1.0)).then_some(y)
+    }
+
+    pub(super) fn solve(
+        &self,
+        xi: f64,
+        diagonal: &[f64],
+        apply: impl Fn(&[f64]) -> Vec<f64>,
+    ) -> Option<Vec<f64>> {
+        let y = self.project(xi)?;
+        let mut x = vec![0.0; 2 * self.rhs.len()];
+        let (re, im) = x.split_at_mut(self.rhs.len());
+        for (i, v) in self.vectors.iter().enumerate() {
+            axpy(re, y[i].re, v);
+            axpy(im, y[i].im, v);
+        }
+        let mut r = apply(re);
+        axpy(&mut r, xi, im);
+        axpy(&mut r, -1.0, self.rhs);
+        let mut s = apply(im);
+        axpy(&mut s, -xi, re);
+        let residual = (dot(&r, &r) + dot(&s, &s)).sqrt();
+        let max_diag = diagonal.iter().map(|d| d.hypot(xi)).fold(1.0, f64::max);
+        let bound = (1e-14 * self.beta.max(1.0)).max(32.0 * f64::EPSILON * max_diag * norm(&x));
+        (residual.is_finite() && residual <= bound).then_some(x)
+    }
+}
+
+#[cfg(test)]
+#[path = "../../unit_tests/dcb/cc/solver.rs"]
+mod tests;

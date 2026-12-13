@@ -58,6 +58,22 @@ fn test_mixed_curvature_matches_unprojected_exterior_products() {
             })
             .collect::<Vec<_>>()
     };
+    use super::super::curvature as cc_curvature;
+    // The fused imaginary response must include both diagonal products
+    // without introducing either cross term, including for sparse vectors.
+    for (u, v) in [(&x[..], &y[..]), (&x[..], &vec![0.; y.len()][..])] {
+        let square = |a| cc_curvature::correction(&even.inner, &odd.inner, &l, a, a).unwrap();
+        let fused = cc_curvature::correction_with_cache(
+            &even.inner,
+            &odd.inner,
+            &l,
+            [u, v],
+            cc_curvature::Product::SumOfSquares,
+            None,
+        )
+        .unwrap();
+        close(fused, square(u) + square(v), 1e-12, "fused curvature");
+    }
     let xy = apply(&terms(&x), &apply(&terms(&y), &State::from([(o.reference, 1.)])));
     let lbra = mul_vec(&rotate_e, &l);
     for rank in [3, 4] {

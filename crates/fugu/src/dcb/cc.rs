@@ -3,6 +3,11 @@
 mod basis;
 mod curvature;
 mod dipole;
+mod dispersion;
+pub use dispersion::{
+    cc_dispersion_from_curves, compute_cc_imag_curves, CcDispersion, CcGroundPolarizabilities,
+    CcImagPolCurve, CcImagPolCurves,
+};
 pub mod driver;
 pub use driver::{
     compute_cc_properties, compute_cc_properties_cached, CcConfig, CcReport, CcSectorKind,

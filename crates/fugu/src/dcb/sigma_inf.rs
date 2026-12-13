@@ -2740,6 +2740,26 @@ pub struct DcbImagPolCurve {
     pub all_rpa_converged: bool,
 }
 
+/// Number of Casimir–Polder quadrature nodes used by the four-component driver.
+pub const DCB_CASIMIR_POLDER_NODES: usize = 48;
+const CASIMIR_POLDER_XI0_AU: f64 = 0.25;
+
+/// Map Gauss–Legendre nodes to ξ = ξ₀(1+t)/(1−t) and include dξ/dt in the weights.
+pub(crate) fn casimir_polder_grid(n: usize) -> (Vec<f64>, Vec<f64>) {
+    let (mut nodes, mut weights) = gauss_legendre_nodes_weights(n);
+    for (xi, weight) in nodes.iter_mut().zip(&mut weights) {
+        let d = 1.0 - *xi;
+        *xi = CASIMIR_POLDER_XI0_AU * (1.0 + *xi) / d;
+        *weight *= 2.0 * CASIMIR_POLDER_XI0_AU / (d * d);
+    }
+    (nodes, weights)
+}
+
+pub(crate) fn casimir_polder_integral(weights: &[f64], a: &[f64], b: &[f64]) -> f64 {
+    let integral: f64 = weights.iter().zip(a.iter().zip(b)).map(|(&w, (&a, &b))| w * a * b).sum();
+    (3.0 / PI) * integral
+}
+
 /// Evaluate homonuclear or heteronuclear ground-state van der Waals `C6(A, B)` (`E_h a0^6`)
 /// from two matched four-component imaginary-frequency polarizability curves via Casimir-Polder
 /// quadrature `C6(A, B) = (3 / pi) * sum_k w_k * J_k * alpha_A(i xi_k) * alpha_B(i xi_k)`.
@@ -2755,13 +2775,7 @@ pub fn c6_from_imag_curves_au(a: &DcbImagPolCurve, b: &DcbImagPolCurve) -> f64 {
         a.xi0_au,
         b.xi0_au
     );
-    let integral: f64 = a
-        .weights_jac
-        .iter()
-        .zip(a.alpha_imag_au.iter().zip(b.alpha_imag_au.iter()))
-        .map(|(&wj, (&aa, &ab))| wj * aa * ab)
-        .sum();
-    (3.0 / PI) * integral
+    casimir_polder_integral(&a.weights_jac, &a.alpha_imag_au, &b.alpha_imag_au)
 }
 
 /// Run the complete pure ab initio 4c focal nonlinear `CBS-EA-CCSD(T)` + all-order Brueckner +
@@ -3082,7 +3096,7 @@ pub fn compute_dcb_ccsdpt_imag_pol_and_c6(
     n_quad: usize,
 ) -> (Tier1CcsdptSummary, DcbImagPolCurve) {
     let n_quad = n_quad.max(16);
-    let xi0_au = 0.25_f64;
+    let xi0_au = CASIMIR_POLDER_XI0_AU;
     let ws = Rpa4cWorkspace::new(df, 1);
     let rpa0 = ws.solve_imag(0.0, None);
     let CcsdptBruecknerBundle { summary, br_s, br_p1_spec, br_p3_spec } =
@@ -3128,9 +3142,7 @@ pub fn compute_dcb_ccsdpt_imag_pol_and_c6(
         }
     }
 
-    let (nodes, weights) = gauss_legendre_nodes_weights(n_quad);
-    let mut xi_nodes = Vec::with_capacity(n_quad);
-    let mut weights_jac = Vec::with_capacity(n_quad);
+    let (xi_nodes, weights_jac) = casimir_polder_grid(n_quad);
     let mut alpha_imag_au = Vec::with_capacity(n_quad);
     let mut alpha_core_imag_au = Vec::with_capacity(n_quad);
     let mut all_rpa_converged = rpa0.converged;
@@ -3175,25 +3187,17 @@ pub fn compute_dcb_ccsdpt_imag_pol_and_c6(
     let alpha0_curve = eval_alpha_at_rpa(&rpa0, 0.0);
     let mut warm: Option<Rpa4cSolution> = Some(rpa0);
 
-    for (&t, &wt) in nodes.iter().zip(weights.iter()) {
-        let one_m_t = 1.0 - t;
-        let xi = xi0_au * (1.0 + t) / one_m_t;
-        let jac = 2.0 * xi0_au / (one_m_t * one_m_t);
-
+    for &xi in &xi_nodes {
         let rpa_xi = ws.solve_imag(xi, warm.as_ref());
         all_rpa_converged &= rpa_xi.converged;
         let alpha_tot = eval_alpha_at_rpa(&rpa_xi, xi);
 
-        xi_nodes.push(xi);
-        weights_jac.push(wt * jac);
         alpha_imag_au.push(alpha_tot);
         alpha_core_imag_au.push(rpa_xi.alpha_core_au);
         warm = Some(rpa_xi);
     }
 
-    let integral: f64 =
-        weights_jac.iter().zip(alpha_imag_au.iter()).map(|(&wj, &a)| wj * a * a).sum();
-    let c6_homo_au = (3.0 / PI) * integral;
+    let c6_homo_au = casimir_polder_integral(&weights_jac, &alpha_imag_au, &alpha_imag_au);
 
     let curve = DcbImagPolCurve {
         z: df.cfg.z,

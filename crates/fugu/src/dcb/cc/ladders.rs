@@ -12,6 +12,7 @@ use colmat::{Accum, Mat, MatMut, MatRef, Par};
 use rayon::prelude::*;
 use std::collections::BTreeMap;
 use std::f64::consts::FRAC_1_SQRT_2;
+use std::sync::OnceLock;
 
 fn exchange(cs: &CoulombSpace, a: usize, b: usize, j: usize) -> f64 {
     let exponent = (cs.orbs[a].j + cs.orbs[b].j) as usize - j;
@@ -388,6 +389,7 @@ pub(crate) struct Ladders<'a> {
     pos: Vec<usize>,
     channels: Vec<PairChannel<'a>>,
     fvv: BTreeMap<i32, Mat<f64>>,
+    virtual_matrices: OnceLock<Vec<Mat<f64>>>,
 }
 
 impl<'a> Ladders<'a> {
@@ -411,7 +413,7 @@ impl<'a> Ladders<'a> {
             .iter()
             .map(|(&k, v)| (k, Mat::from_fn(v.len(), v.len(), |i, j| build.f(v[i], v[j]))))
             .collect();
-        Self { cs, cc, racah, pos, channels, fvv }
+        Self { cs, cc, racah, pos, channels, fvv, virtual_matrices: OnceLock::new() }
     }
 
     fn channel(&self, j: usize, a: usize, b: usize) -> usize {
@@ -467,6 +469,44 @@ impl<'a> Ladders<'a> {
         (channel, row, pp.ids.len())
     }
 
+    /// For a frequency sweep, amortize the four-virtual contraction across
+    /// hundreds of actions. Keep the factorized path for large spaces.
+    pub(super) fn prepare_virtual_matrices(&self) {
+        const MAX_ELEMENTS: usize = 384 * 1024 * 1024 / size_of::<f64>();
+        let mut budget = MAX_ELEMENTS;
+        for channel in &self.channels {
+            let n = channel.particles.ids.len();
+            let Some(remaining) = budget.checked_sub(n.saturating_mul(n)) else { return };
+            budget = remaining;
+        }
+        self.virtual_matrices.get_or_init(|| {
+            let builder =
+                VertexBuilder { cs: self.cs, cc: self.cc, pos: &self.pos, racah: &self.racah };
+            #[cfg(not(target_arch = "wasm32"))]
+            let channels = self.channels.par_iter();
+            #[cfg(target_arch = "wasm32")]
+            let channels = self.channels.iter();
+            channels
+                .map(|channel| {
+                    let pairs = &channel.particles;
+                    let mut matrix = builder.matrix(pairs, pairs, false);
+                    for (u, &(a, b)) in pairs.ids.iter().enumerate() {
+                        for (v, &(r, s)) in pairs.ids.iter().enumerate() {
+                            let f = |r, s| {
+                                (if a == r { builder.f(b, s) } else { 0.0 })
+                                    + if b == s { builder.f(a, r) } else { 0.0 }
+                            };
+                            matrix[(u, v)] += norm(a, b)
+                                * norm(r, s)
+                                * (f(r, s) + exchange(self.cs, r, s, pairs.j) * f(s, r));
+                        }
+                    }
+                    matrix
+                })
+                .collect()
+        });
+    }
+
     /// Add the dressed particle ladder and both virtual Fock lines, with
     /// independent spectator columns shared by neutral and attachment sectors.
     pub(super) fn particle_action(
@@ -481,6 +521,14 @@ impl<'a> Ladders<'a> {
             matmul_tr_a_add(y, 1.0, &p.oovv, &matmul_tr_a(&p.t, x));
         } else {
             matmul_add(y, 1.0, &p.t, &matmul(&p.oovv, x));
+        }
+        if let Some(matrices) = self.virtual_matrices.get() {
+            if transpose {
+                matmul_tr_a_add(y, 1.0, &matrices[channel], x);
+            } else {
+                matmul_add(y, 1.0, &matrices[channel], x);
+            }
+            return;
         }
         for start in (0..x.ncols()).step_by(8) {
             self.virtual_ladder(p, x, y, start, 8.min(x.ncols() - start), transpose);
