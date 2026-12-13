@@ -80,21 +80,10 @@ fn test_dcb_li7_and_he4_ccsdpt_and_bloch_accuracy() {
 
 #[test]
 fn test_dcb_cc_c6_helium_quadrature() {
-    let helium = run_json(&[
-        "dcb",
-        "--cc",
-        "--c6",
-        "--z",
-        "2",
-        "--mass-number",
-        "4",
-        "--l-max",
-        "2",
-        "--n-virt",
-        "12",
-        "--n-spans",
-        "32",
-    ]);
+    let helium = run_json(&["dcb", "--cc", "--c6", "--z", "2", "--mass-number", "4"]);
+    assert_eq!(helium["basis"]["l_max"], 2);
+    assert_eq!(helium["basis"]["n_virt"], 12);
+    assert_eq!(helium["basis"]["n_spans"], 32);
     let c6 = helium["c6_au"].as_f64().unwrap();
     assert!((1.4..1.5).contains(&c6), "helium C6 = {c6}");
     assert!(helium["quadrature_spread_au"].as_f64().unwrap() < 1e-6);

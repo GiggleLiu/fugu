@@ -51,6 +51,12 @@ fn test_dcb_cc_c6_rejects_invalid_modes_and_budgets() {
     assert_error(&["dcb", "--z", "0", "--ccsdpt", "--c6"], "--z must be >= 1");
     assert_error(&["dcb", "--z", "3", "--cc", "--c6"], "closed-shell");
     let base = &["dcb", "--z", "2", "--cc", "--c6"][..];
+    // The default basis must clear preflight without a large calculation.
+    assert_error(
+        &[base, &["--l-max", "3", "--n-virt", "4", "--c6-timeout-ms", "1"]].concat(),
+        "time budget exceeded",
+    );
+    assert_error(&[base, &["--c6-timeout-ms", "1"]].concat(), "time budget exceeded");
     for flag in ["--triples", "--no-pol"] {
         assert_error(&[base, &[flag]].concat(), "cannot be used with");
     }

@@ -23,7 +23,8 @@ fn workspace(cfg: &CcConfig, limit: u64) -> Result<u64> {
         cfg.l_max >= 1 && cfg.n_fno >= 1 && cfg.n_spans >= 4,
         "CCSD dispersion needs l-max >= 1, n-virt >= 1 and n-spans >= 4"
     );
-    let l = cfg.l_max.max(occupied.iter().map(|o| o.1).max().unwrap_or(0)) as u64;
+    let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
+    let l = cfg.l_max.max(occupied_l) as u64;
     let channels = l.saturating_mul(2).saturating_add(1);
     let order = DcbConfig::standard(cfg.z, cfg.mass_number, cfg.ion_charge).order_k as u64;
     let points =
@@ -36,15 +37,16 @@ fn workspace(cfg: &CcConfig, limit: u64) -> Result<u64> {
     let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
     let radial = product(&[channels, points, points]);
     let factors = product(&[channels, orbitals, orbitals, points]);
+    // Each hole has j <= occupied_l + 1/2. Their pair rank ranges from
+    // at least zero to at most 2*occupied_l + 1, independent of virtuals.
+    let hole_ranks = 2 * occupied_l as u64 + 2;
     // For each hole-pair rank at most three particle ranks couple to J=1.
     // Count both real components at every node and the shifted Krylov basis.
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
     let particles = channels.saturating_mul(retained);
     let singles = holes.saturating_mul(particles);
-    let doubles = pairs(holes)
-        .saturating_mul(pairs(particles))
-        .saturating_mul(channels.saturating_add(1))
-        .saturating_mul(3);
+    let doubles =
+        pairs(holes).saturating_mul(pairs(particles)).saturating_mul(hole_ranks).saturating_mul(3);
     let response = product(&[singles.saturating_add(doubles), 2 * (16 + 24) + 256]);
     let total = radial.saturating_add(factors).saturating_add(response);
     ensure!(

@@ -466,14 +466,21 @@ pub(crate) enum Commands {
         /// Use unrelaxed biorthogonal EA-EOM-CCSD moments (skip 4p3h core relaxation)
         #[arg(long, requires = "cc")]
         no_relaxed: bool,
-        /// Maximum orbital angular momentum l_max for DKB basis and LCCSD
-        #[arg(long, default_value_t = DcbConfig::COMMAND_L_MAX, default_value_if("cc", "true", "3"), default_value_if("divalent_e1", "true", "6"))]
+        /// Maximum orbital angular momentum l_max for DKB basis and LCCSD (2 for --cc --c6)
+        #[arg(long, default_value_t = DcbConfig::COMMAND_L_MAX,
+            default_value_if("ccsdpt", "true", "4"),
+            default_value_if("c6", "true", "2"),
+            default_value_if("cc", "true", "3"),
+            default_value_if("divalent_e1", "true", "6"))]
         l_max: usize,
         /// Number of sinh B-spline knot spans
         #[arg(long, default_value_t = DcbConfig::COMMAND_N_SPANS, default_value_if("divalent_e1", "true", "36"))]
         n_spans: usize,
-        /// Number of virtual orbitals per kappa kept in the LCCSD or CC active space
-        #[arg(long, default_value_t = DcbConfig::COMMAND_N_VIRT, default_value_if("cc", "true", "4"))]
+        /// Number of virtual orbitals per kappa in the active space (12 for --cc --c6)
+        #[arg(long, default_value_t = DcbConfig::COMMAND_N_VIRT,
+            default_value_if("ccsdpt", "true", "20"),
+            default_value_if("c6", "true", "12"),
+            default_value_if("cc", "true", "4"))]
         n_virt: usize,
         /// Cavity radius in Bohr (45 by default, or 40 for EA CC and 30 for EE CC)
         #[arg(
@@ -762,3 +769,7 @@ fn main() -> Result<()> {
         Commands::Verify { .. } => commands::verify::run(&cli, cache),
     }
 }
+
+#[cfg(test)]
+#[path = "unit_tests/main.rs"]
+mod tests;
