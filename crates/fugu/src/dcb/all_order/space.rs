@@ -116,6 +116,8 @@ pub struct CoulombSpace {
     pub(super) b_vv_row: Vec<BTreeMap<(i32, i32), Mat<f64>>>,
     /// Bare reduced E1 dipole matrix `z_e1[p * n_orb + q] = <p || r C^(1) || q>`.
     pub z_e1: Vec<f64>,
+    /// Optional opt-in signed rank-one two-body channel (e.g. `lambda * p_i . p_j` SMS).
+    pub(super) signed_k1: Option<crate::dcb::sms::SignedRankOneChannel>,
 }
 
 impl CoulombSpace {
@@ -142,6 +144,17 @@ impl CoulombSpace {
                     }
                 }
             }
+        }
+        if let Some(s) = &self.signed_k1 {
+            true.hash(&mut h);
+            h.write_u64(s.coupling.to_bits());
+            for a in 0..self.orbs.len() {
+                for c in 0..self.orbs.len() {
+                    h.write_u64(s.reduced_me(a, c).to_bits());
+                }
+            }
+        } else {
+            false.hash(&mut h);
         }
         h.finish()
     }
@@ -610,6 +623,7 @@ impl CoulombSpace {
             b_vv_col,
             b_vv_row,
             z_e1,
+            signed_k1: None,
         }
     }
 
@@ -629,23 +643,75 @@ impl CoulombSpace {
         self.z_e1[p * self.orbs.len() + q]
     }
 
-    /// Exact reduced multipole Coulomb integral `X_k(a b; c d) = (-1)^k <a||C^k||c><b||C^k||d> R^k(ab;cd)`.
+    /// Attach or clear an opt-in signed rank-one two-body channel (e.g. `lambda * p_i . p_j`).
+    /// A zero-coupling channel is cleared so unperturbed (`lambda == 0`) solves execute unchanged.
+    pub fn with_signed_k1(
+        &mut self,
+        signed: Option<crate::dcb::sms::SignedRankOneChannel>,
+    ) -> anyhow::Result<()> {
+        if let Some(term) = signed {
+            anyhow::ensure!(term.coupling.is_finite(), "nonfinite signed rank-one coupling");
+            anyhow::ensure!(
+                term.n_orb == self.orbs.len(),
+                "SignedRankOneChannel orbital count {} != CoulombSpace orbital count {}",
+                term.n_orb,
+                self.orbs.len()
+            );
+            self.signed_k1 = (!term.is_zero()).then_some(term);
+        } else {
+            self.signed_k1 = None;
+        }
+        Ok(())
+    }
+
+    /// Return this canonical `CoulombSpace` augmented with `lambda * sum_{i < j} p_i . p_j`.
+    /// When `lambda == 0.0`, the space is returned unchanged with no signed channel attached.
+    pub fn with_sms(mut self, df: &DiracFockAtom, lambda: f64) -> anyhow::Result<Self> {
+        anyhow::ensure!(lambda.is_finite(), "nonfinite SMS coupling");
+        if lambda == 0.0 {
+            self.signed_k1 = None;
+            return Ok(self);
+        }
+        let op = crate::dcb::sms::NonrelSmsOperator::from_coulomb_space(df, &self, lambda)
+            .ok_or_else(|| {
+                anyhow::anyhow!("SMS requires canonical orbitals matching DiracFockAtom")
+            })?;
+        self.with_signed_k1(Some(op.channel().clone()))?;
+        Ok(self)
+    }
+
+    /// Borrow the active signed rank-one channel, if any.
+    #[inline]
+    pub fn signed_k1(&self) -> Option<&crate::dcb::sms::SignedRankOneChannel> {
+        self.signed_k1.as_ref()
+    }
+
+    /// Exact reduced multipole Coulomb integral `X_k(a b; c d) = (-1)^k <a||C^k||c><b||C^k||d> R^k(ab;cd)`
+    /// plus any attached signed rank-one channel at `k == 1`.
     #[inline]
     pub fn x_k(&self, k: usize, a: usize, b: usize, c: usize, d: usize) -> f64 {
-        if k >= self.b_tensors.len() {
-            return 0.0;
-        }
-        let n_orb = self.orbs.len();
-        let (Some(bac), Some(bbd)) =
-            (&self.b_tensors[k][a * n_orb + c], &self.b_tensors[k][b * n_orb + d])
-        else {
-            return 0.0;
+        let mut val = if k < self.b_tensors.len() {
+            let n_orb = self.orbs.len();
+            if let (Some(bac), Some(bbd)) =
+                (&self.b_tensors[k][a * n_orb + c], &self.b_tensors[k][b * n_orb + d])
+            {
+                let mut dot = 0.0;
+                for (x, y) in bac.iter().zip(bbd.iter()) {
+                    dot += x * y;
+                }
+                phase_int(k as i32) * dot
+            } else {
+                0.0
+            }
+        } else {
+            0.0
         };
-        let mut dot = 0.0;
-        for (x, y) in bac.iter().zip(bbd.iter()) {
-            dot += x * y;
+        if k == 1 {
+            if let Some(term) = &self.signed_k1 {
+                val += term.x_k(1, a, b, c, d);
+            }
         }
-        phase_int(k as i32) * dot
+        val
     }
 
     /// Exact antisymmetrized reduced multipole Coulomb integral:
@@ -656,8 +722,10 @@ impl CoulombSpace {
         let ob = &self.orbs[b];
         let oc = &self.orbs[c];
         let od = &self.orbs[d];
+        let k_lim =
+            self.b_tensors.len().saturating_sub(1).max(usize::from(self.signed_k1.is_some()));
         let k_lo = oa.l.abs_diff(od.l).max(ob.l.abs_diff(oc.l));
-        let k_hi = (oa.l + od.l).min(ob.l + oc.l).min(self.b_tensors.len().saturating_sub(1));
+        let k_hi = (oa.l + od.l).min(ob.l + oc.l).min(k_lim);
         let two_k_p1 = (2 * k + 1) as f64;
         for kp in k_lo..=k_hi {
             if !(oa.l + od.l + kp).is_multiple_of(2) || !(ob.l + oc.l + kp).is_multiple_of(2) {
@@ -870,6 +938,7 @@ pub(crate) struct T1CoulombFactors {
     pub(super) b_t1: Vec<Vec<Option<Vec<f64>>>>,
     pub(super) b_vv_col: Vec<BTreeMap<(i32, i32), Mat<f64>>>,
     pub(super) b_vv_row: Vec<BTreeMap<(i32, i32), Mat<f64>>>,
+    pub(super) signed_k1: Option<crate::dcb::sms::SignedRankOneChannel>,
 }
 
 /// Converged core similarity-transformed Hamiltonian $\bar{H} = e^{-T} H_N e^T$ intermediates

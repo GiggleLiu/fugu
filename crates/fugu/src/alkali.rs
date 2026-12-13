@@ -25,6 +25,9 @@ use crate::numerov::{
     integrate_rydberg_wf_sqrt_znet, radial_e1_rydberg_znet, radial_e2_rydberg_znet,
 };
 
+mod spectrum;
+pub use spectrum::HydrogenSpectrum;
+
 /// Single alkali bound level result.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AlkaliLevel {
@@ -42,6 +45,23 @@ pub struct AlkaliLevel {
     pub method: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub hyperfine: Option<AlkaliHyperfineShift>,
+}
+
+impl AlkaliLevel {
+    /// Unsigned transition frequency in GHz. Within one fine-structure level
+    /// the common electronic binding cancels before rounding to GHz.
+    pub fn transition_frequency_ghz(&self, other: &Self) -> f64 {
+        if self.species == other.species
+            && self.method == other.method
+            && (self.n, self.l, self.j) == (other.n, other.l, other.j)
+            && (self.hyperfine.is_some() || other.hyperfine.is_some())
+        {
+            let shift = |level: &Self| level.hyperfine.as_ref().map_or(0.0, |hf| hf.shift_mhz);
+            (shift(self) - shift(other)).abs() / 1000.0
+        } else {
+            (self.binding_energy_ghz - other.binding_energy_ghz).abs()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -169,21 +189,156 @@ fn kappa_for(l: usize, j: f64) -> i32 {
     }
 }
 
+/// Limits of the one-electron spectroscopic energy model.
+pub const POINT_DIRAC_LIMITS: &str =
+    "Reduced mass only. Further recoil, finite nuclear size and QED are omitted. Model uncertainty is unquantified.";
+
+/// Point-Coulomb Dirac binding energy (cm⁻¹) for one-electron spectroscopy.
+/// The isotope Rydberg supplies the reduced mass once. This omits further
+/// recoil, finite nuclear size, hyperfine and radiative shifts. It does not
+/// change the nonrelativistic Coulomb spectrum used for response calculations.
+pub fn point_dirac_binding_cm(data: &AtomData, state: &StateSpec) -> Result<f64> {
+    if !data.is_one_valence() || data.atomic_number() != data.z_net {
+        bail!("point-Coulomb levels require exactly one electron");
+    }
+    if state.f.is_some() {
+        bail!("point-Coulomb levels omit hyperfine structure; specify a state without F");
+    }
+    if state.n <= state.l
+        || state.s != 0.5
+        || state.j < 0.5
+        || (state.j - state.l as f64).abs() != 0.5
+    {
+        bail!("one-electron levels require n > l and j = l ± 1/2");
+    }
+    let energy = crate::dcb::bspline::exact_dirac_hydrogen_energy_au(
+        data.z_net_f(),
+        state.n,
+        kappa_for(state.l, state.j),
+    );
+    let binding = -energy * data.hartree_mu_cm();
+    if !binding.is_finite() || binding <= 0.0 {
+        bail!("invalid binding energy for the supplied charge and isotope Rydberg");
+    }
+    Ok(binding)
+}
+
+/// Reduced-mass point-Coulomb Dirac level for one-electron spectroscopy,
+/// adding the signed hyperfine shift on top of the same electronic energy when `state.f` is set.
+pub fn point_dirac_level(
+    data: &AtomData,
+    state: &StateSpec,
+    cache_dir: Option<&Path>,
+) -> Result<AlkaliLevel> {
+    HydrogenSpectrum::PointDirac.level(data, state, cache_dir)
+}
+
+fn apply_hyperfine_shift(
+    data: &AtomData,
+    cache_dir: Option<&Path>,
+    state: &StateSpec,
+    level: &mut AlkaliLevel,
+) -> Result<()> {
+    let Some(f) = state.f else { return Ok(()) };
+    let nucleus = data
+        .nuclear_record()
+        .ok_or_else(|| anyhow::anyhow!("no evaluated nuclear spin for {}", data.species))?;
+    let i = nucleus.spin.value;
+    state.check_hyperfine_f(i, false)?;
+    let (a_mhz, b_mhz, a_method, source, kind) = if let Some(stored) =
+        stored_hyperfine(data, state, nucleus)
+    {
+        (stored.a_mhz, None, stored.methods[0], stored.source, stored.kind)
+    } else {
+        let mut fine = state.clone();
+        fine.f = None;
+        let result = hyperfine_a_with_cache(&data.species, &fine.display_label(), cache_dir)
+            .map_err(|reason| {
+                anyhow::anyhow!("no hyperfine constant for this state; give the state without F for the centre of gravity ({reason})")
+            })?;
+        if state.j >= 1.0 && i >= 1.0 && result.b_mhz.is_none() {
+            bail!(
+                "F-resolved energy requires the quadrupole constant B ({})",
+                result.b_reason.as_deref().unwrap_or("unavailable")
+            );
+        }
+        let method = result.methods[0];
+        (result.a_mhz, result.b_mhz, method, method.display_name().into(), "calculated")
+    };
+    Method::extend(&mut level.methods, [a_method, Method::AngularAlgebra]);
+    let shift_mhz = magnetic_dipole_shift(a_mhz, f, i, state.j)
+        + b_mhz.map_or(0.0, |b| electric_quadrupole_shift(b, f, i, state.j));
+    level.energy_au += shift_mhz / HA_TO_MHZ;
+    if !level.energy_au.is_finite() || level.energy_au >= 0.0 {
+        bail!("F={f} is unbound after the hyperfine shift");
+    }
+    level.binding_energy_cm = -level.energy_au * HA_TO_CM;
+    level.binding_energy_ghz -= shift_mhz / 1000.0;
+    level.nu = data.z_net_f() * (data.r_mu_cm.value / level.binding_energy_cm).sqrt();
+    level.quantum_defect = level.n as f64 - level.nu;
+    level.hyperfine = Some(AlkaliHyperfineShift {
+        methods: vec![a_method, Method::AngularAlgebra],
+        f,
+        a_mhz,
+        b_mhz,
+        shift_mhz,
+        kind: kind.into(),
+        source,
+    });
+    Ok(())
+}
+
 fn polarizability_channels(
     data: &AtomData,
-    n: usize,
+    window: std::ops::RangeInclusive<usize>,
     l: usize,
     j: f64,
 ) -> impl Iterator<Item = (usize, f64, std::ops::RangeInclusive<usize>)> + '_ {
-    let n_hi = n + 14;
     [l.checked_sub(1), l.checked_add(1)].into_iter().flatten().flat_map(move |lp| {
-        // Include the full lower spectrum of each dipole-allowed partial wave.
-        let levels = data.n_base(lp)..=n_hi;
+        // Each dipole-allowed partial wave has its own lowest valence level.
+        let levels = data.n_base(lp).max(*window.start())..=*window.end();
         [lp as f64 - 0.5, lp as f64 + 0.5]
             .into_iter()
             .filter(move |&jp| jp > 0.0 && (jp - j).abs() <= 1.0 + 1.0e-9)
             .map(move |jp| (lp, jp, levels.clone()))
     })
+}
+
+fn vector_polarizability_weight(j: f64, jp: f64) -> f64 {
+    let phase = if ((j + jp + 1.0).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+    phase * (6.0 * j / ((j + 1.0) * (2.0 * j + 1.0))).sqrt() * wigner6j(1.0, 1.0, 1.0, j, j, jp)
+}
+
+// Scalar and vector parts of one E1 line. Both branches use the same
+// stretched-state convention as the ground-state Sternheimer response.
+fn dipole_response(
+    j: f64,
+    vector_weight: f64,
+    de: f64,
+    d2: f64,
+    omega: f64,
+    subtract: bool,
+) -> (f64, f64) {
+    let denom = de * de - omega * omega;
+    let scalar_weight = 2.0 / (3.0 * (2.0 * j + 1.0));
+    if subtract {
+        // The oscillator strength sum restores -1/omega² once per scalar sum.
+        // For the vector part, de²/(omega*denom) = omega/denom + 1/omega.
+        // The added term cancels in a complete sum by dipole commutation.
+        (
+            scalar_weight * (de.powi(3) * d2) / (omega * omega * denom),
+            vector_weight * (de * de * d2) / (omega * denom),
+        )
+    } else {
+        (scalar_weight * (de * d2) / denom, vector_weight * (omega * d2) / denom)
+    }
+}
+
+pub(crate) fn e2_rate(omega: f64, j_upper: f64, q_red: f64) -> f64 {
+    if omega < 1.0e-12 {
+        return 0.0;
+    }
+    (omega.powi(5) * (q_red * q_red)) / (15.0 * C_AU.powi(5) * (2.0 * j_upper + 1.0) * TIME_AU_S)
 }
 
 fn tensor_polarizability_weight(j: f64, jp: f64) -> f64 {
@@ -650,56 +805,7 @@ impl AlkaliAtom {
         } else {
             self.level(state.n, state.l, state.j)
         };
-        let Some(f) = state.f else { return Ok(level) };
-        let nucleus = self.data.nuclear_record().ok_or_else(|| {
-            anyhow::anyhow!("no evaluated nuclear spin for {}", self.data.species)
-        })?;
-        let i = nucleus.spin.value;
-        state.check_hyperfine_f(i, false)?;
-        let (a_mhz, b_mhz, a_method, source, kind) = if let Some(stored) =
-            stored_hyperfine(&self.data, state, nucleus)
-        {
-            (stored.a_mhz, None, stored.methods[0], stored.source, stored.kind)
-        } else {
-            let mut fine = state.clone();
-            fine.f = None;
-            let result = hyperfine_a_with_cache(
-                    &self.data.species,
-                    &fine.display_label(),
-                    self.cache_dir.as_deref(),
-                )
-                .map_err(|reason| {
-                    anyhow::anyhow!("no hyperfine constant for this state; give the state without F for the centre of gravity ({reason})")
-                })?;
-            if state.j >= 1.0 && i >= 1.0 && result.b_mhz.is_none() {
-                bail!(
-                    "F-resolved energy requires the quadrupole constant B ({})",
-                    result.b_reason.as_deref().unwrap_or("unavailable")
-                );
-            }
-            let method = result.methods[0];
-            (result.a_mhz, result.b_mhz, method, method.display_name().into(), "calculated")
-        };
-        Method::extend(&mut level.methods, [a_method, Method::AngularAlgebra]);
-        let shift_mhz = magnetic_dipole_shift(a_mhz, f, i, state.j)
-            + b_mhz.map_or(0.0, |b| electric_quadrupole_shift(b, f, i, state.j));
-        level.energy_au += shift_mhz / HA_TO_MHZ;
-        if !level.energy_au.is_finite() || level.energy_au >= 0.0 {
-            bail!("F={f} is unbound after the hyperfine shift");
-        }
-        level.binding_energy_cm = -level.energy_au * HA_TO_CM;
-        level.binding_energy_ghz = level.binding_energy_cm * CM_TO_GHZ;
-        level.nu = self.data.z_net_f() * (self.data.r_mu_cm.value / level.binding_energy_cm).sqrt();
-        level.quantum_defect = level.n as f64 - level.nu;
-        level.hyperfine = Some(AlkaliHyperfineShift {
-            methods: vec![a_method, Method::AngularAlgebra],
-            f,
-            a_mhz,
-            b_mhz,
-            shift_mhz,
-            kind: kind.into(),
-            source,
-        });
+        apply_hyperfine_shift(&self.data, self.cache_dir.as_deref(), state, &mut level)?;
         Ok(level)
     }
 
@@ -1448,8 +1554,7 @@ impl AlkaliAtom {
         }
         let j_upper = if e2 > e1 { j2 } else { j1 };
         let q_red = self.reduced_e2(n1, l1, j1, n2, l2, j2);
-        let s_e2 = q_red * q_red;
-        (omega.powi(5) * s_e2) / (15.0 * C_AU.powi(5) * (2.0 * j_upper + 1.0) * TIME_AU_S)
+        e2_rate(omega, j_upper, q_red)
     }
 
     /// Continuum-complete ground-state dynamic polarizability `alpha_0(omega)` in `a0^3`
@@ -2026,11 +2131,9 @@ impl AlkaliAtom {
 
         let high_freq = omega_au > 0.01; // Optical laser (e.g. 1064 nm -> omega = 0.0428 au)
 
-        for (lp, jp, levels) in polarizability_channels(&self.data, n, l, j) {
-            let w6_1 = wigner6j(1.0, 1.0, 1.0, j, j, jp);
+        for (lp, jp, levels) in polarizability_channels(&self.data, 1..=n + 14, l, j) {
+            let vector_weight = vector_polarizability_weight(j, jp);
             let tensor_weight = (j >= 1.0).then(|| tensor_polarizability_weight(j, jp));
-            let vector_phase =
-                if ((j + jp + 1.0).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
             for np in levels {
                 let other = self.level(np, lp, jp);
                 let ep = other.energy_au;
@@ -2049,28 +2152,10 @@ impl AlkaliAtom {
                 }
                 Method::extend(&mut methods, other.methods);
                 Method::extend(&mut dipole_methods, [dipole_method]);
-                if high_freq {
-                    // Sum-rule subtracted form: 2*de/(de^2 - w^2) = -2/w^2 * [de/(1 - de^2/w^2)]
-                    // Subtract leading 1/w^2 (sum_k 2 de d^2 / (3(2j+1)) = 1 -> -1/w^2 free electron)
-                    // Residual term: 2 * de^3 * d^2 / (w^2 * (de^2 - w^2))
-                    s_val += (2.0 / (3.0 * (2.0 * j + 1.0))) * (de.powi(3) * d2)
-                        / (omega_au * omega_au * denom);
-                    // Vector sum-rule subtraction: cancels O(w^-1) dipole commutator -> O(w^-3) exact scaling
-                    v_val += vector_phase
-                        * (6.0 * j / ((j + 1.0) * (2.0 * j + 1.0))).sqrt()
-                        * w6_1
-                        * (de * de * d2)
-                        / (omega_au * denom);
-                } else {
-                    s_val += (2.0 / (3.0 * (2.0 * j + 1.0))) * (de * d2) / denom;
-                    if omega_au > 0.0 {
-                        v_val += -vector_phase
-                            * (6.0 * j / ((j + 1.0) * (2.0 * j + 1.0))).sqrt()
-                            * w6_1
-                            * (omega_au * d2)
-                            / denom;
-                    }
-                }
+                let (scalar, vector) =
+                    dipole_response(j, vector_weight, de, d2, omega_au, high_freq);
+                s_val += scalar;
+                v_val += vector;
                 if let Some(weight) = tensor_weight {
                     t_val += weight * (de * d2) / denom;
                 }
@@ -2085,7 +2170,6 @@ impl AlkaliAtom {
             &mut methods,
             [if high_freq { Method::SumRuleSubtracted } else { Method::SumOverStates }],
         );
-        let _ = HA_TO_MHZ;
         PolarizabilityResult {
             species: self.data.species.clone(),
             state: lbl,
@@ -2716,57 +2800,31 @@ impl AlkaliAtom {
         dn: usize,
         use_patenotte: bool,
     ) -> (f64, f64) {
-        let omega_au = wavelength_nm_to_omega_au(wavelength_nm);
+        let omega_au =
+            if wavelength_nm > 0.0 { wavelength_nm_to_omega_au(wavelength_nm) } else { 0.0 };
+        let use_patenotte = use_patenotte && omega_au > 0.0;
         let e0 = self.energy_au(n, l, j);
         let a_core = self.core.alpha_d_rpa_0;
         let mut s_val = 0.0;
         let mut v_val = 0.0;
-        let n_lo = n.saturating_sub(dn).max(self.data.n_base(0));
-        let n_hi = n + dn;
-
-        for dl in [-1_i32, 1_i32] {
-            let lp_i = l as i32 + dl;
-            if lp_i < 0 {
-                continue;
-            }
-            let lp = lp_i as usize;
-            let js: Vec<f64> =
-                if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
-            for jp in js {
-                if (jp - j).abs() > 1.0 + 1.0e-9 {
+        let window = n.saturating_sub(dn)..=n + dn;
+        for (lp, jp, levels) in polarizability_channels(&self.data, window, l, j) {
+            let vector_weight = vector_polarizability_weight(j, jp);
+            for np in levels {
+                let de = self.energy_au(np, lp, jp) - e0;
+                if de.abs() < 1.0e-11 {
                     continue;
                 }
-                let w6_1 = wigner6j(1.0, 1.0, 1.0, j, j, jp);
-                let phase =
-                    if ((j + jp + 1.0).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                for np in n_lo.max(self.data.n_base(lp))..=n_hi {
-                    let de = self.energy_au(np, lp, jp) - e0;
-                    if de.abs() < 1.0e-11 {
-                        continue;
-                    }
-                    let d = self.reduced_e1(n, l, j, np, lp, jp);
-                    let d2 = d * d;
-                    let denom = de * de - omega_au * omega_au;
-                    if d2 < 1.0e-14 || denom.abs() < 1.0e-12 {
-                        continue;
-                    }
-                    if use_patenotte {
-                        s_val += (2.0 / (3.0 * (2.0 * j + 1.0))) * (de.powi(3) * d2)
-                            / (omega_au * omega_au * denom);
-                        v_val += phase
-                            * (6.0 * j / ((j + 1.0) * (2.0 * j + 1.0))).sqrt()
-                            * w6_1
-                            * (de * de * d2)
-                            / (omega_au * denom);
-                    } else {
-                        s_val += (2.0 / (3.0 * (2.0 * j + 1.0))) * (de * d2) / denom;
-                        v_val += -phase
-                            * (6.0 * j / ((j + 1.0) * (2.0 * j + 1.0))).sqrt()
-                            * w6_1
-                            * (omega_au * d2)
-                            / denom;
-                    }
+                let d = self.reduced_e1(n, l, j, np, lp, jp);
+                let d2 = d * d;
+                let denom = de * de - omega_au * omega_au;
+                if d2 < 1.0e-14 || denom.abs() < 1.0e-12 {
+                    continue;
                 }
+                let (scalar, vector) =
+                    dipole_response(j, vector_weight, de, d2, omega_au, use_patenotte);
+                s_val += scalar;
+                v_val += vector;
             }
         }
         let alpha_scalar = if use_patenotte {

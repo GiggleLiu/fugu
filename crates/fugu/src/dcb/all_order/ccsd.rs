@@ -172,6 +172,48 @@ pub(super) fn compute_pp_ladder_and_z_cd(
                         );
                     }
                 }
+                // Optional signed rank-one channel (k1 = 1): -coupling * u_t1(m, r) * u_t1(n, s)
+                if let Some(s1) = &t1_coul.signed_k1 {
+                    if lm.abs_diff(lr) <= 1 && 1 <= lm + lr && (lm + lr + 1).is_multiple_of(2) {
+                        let vm = &cs.virt_pos_by_kap[&km];
+                        let mut tmp_s = Mat::<f64>::zeros(ns, nm);
+                        for (im, &(_, om)) in vm.iter().enumerate() {
+                            for (is_, _) in vs.iter().enumerate() {
+                                let mut acc = 0.0;
+                                for (ir, &(_, or_)) in vr.iter().enumerate() {
+                                    acc += rho_jt[(is_, ir)] * s1.reduced_me(om, or_);
+                                }
+                                tmp_s[(is_, im)] = acc;
+                            }
+                        }
+                        for &(im_pair, kn) in kn_list {
+                            let ln = l_from_kappa(kn);
+                            if ln.abs_diff(ls) > 1
+                                || 1 > ln + ls
+                                || !(ln + ls + 1).is_multiple_of(2)
+                            {
+                                continue;
+                            }
+                            let jn = j_from_kappa(kn);
+                            let w6 = wigner6j(jm, jn, jf, js, jr, 1.0);
+                            if w6 == 0.0 {
+                                continue;
+                            }
+                            let scale = -s1.coupling * phase_f(jn + jr + jf) * w6;
+                            let vn = &cs.virt_pos_by_kap[&kn];
+                            let pp_j = &mut pp_j_blocks[im_pair];
+                            for (in_, &(_, on)) in vn.iter().enumerate() {
+                                for (im, _) in vm.iter().enumerate() {
+                                    let mut dot = 0.0;
+                                    for (is_, &(_, os)) in vs.iter().enumerate() {
+                                        dot += s1.reduced_me(on, os) * tmp_s[(is_, im)];
+                                    }
+                                    pp_j[(im, in_)] += scale * dot;
+                                }
+                            }
+                        }
+                    }
+                }
             }
 
             // Core-core Z_J(c, d) contraction using bare `cs.b_factor(k1, c, r)` and `cs.b_factor(k1, d, s)`
@@ -213,6 +255,32 @@ pub(super) fn compute_pp_ladder_and_z_cd(
                         }
                     }
                     z_cd[ic * nc + id] += phase_f(od.j + jr + jf) * w6 * dot;
+                }
+                if let Some(s1) = &cs.signed_k1 {
+                    if oc.l.abs_diff(lr) <= 1
+                        && 1 <= oc.l + lr
+                        && od.l.abs_diff(ls) <= 1
+                        && 1 <= od.l + ls
+                        && (oc.l + lr + 1).is_multiple_of(2)
+                        && (od.l + ls + 1).is_multiple_of(2)
+                    {
+                        let w6 = wigner6j(oc.j, od.j, jf, js, jr, 1.0);
+                        if w6 != 0.0 {
+                            let mut dot = 0.0;
+                            for (is_, &(_, s_orb)) in vs.iter().enumerate() {
+                                let uds = s1.reduced_me(d, s_orb);
+                                if uds == 0.0 {
+                                    continue;
+                                }
+                                let mut row_sum = 0.0;
+                                for (ir, &(_, r_orb)) in vr.iter().enumerate() {
+                                    row_sum += rho_jt[(is_, ir)] * s1.reduced_me(c, r_orb);
+                                }
+                                dot += uds * row_sum;
+                            }
+                            z_cd[ic * nc + id] += -s1.coupling * phase_f(od.j + jr + jf) * w6 * dot;
+                        }
+                    }
                 }
             }
         }
@@ -580,6 +648,36 @@ pub(super) fn build_one_body_hbar(
                     }
                 }
             }
+            if let Some(s1) = &cs.signed_k1 {
+                let inv_d1 = 1.0 / (two_jc_p1 * 3.0);
+                for ib in 0..nc {
+                    let b = cs.core_indices[ib];
+                    let jb = cs.orbs[b].j;
+                    for ir in 0..nv {
+                        let r = cs.virt_indices[ir];
+                        let ucr = s1.reduced_me(c, r);
+                        if ucr == 0.0 {
+                            continue;
+                        }
+                        let jr = cs.orbs[r].j;
+                        let mut w_s = 0.0;
+                        for is_ in 0..nv {
+                            let s = cs.virt_indices[is_];
+                            let ubs = s1.reduced_me(b, s);
+                            if ubs != 0.0 {
+                                let tt = t2_tilde.get(1, ia, ib, ir, is_);
+                                if tt != 0.0 {
+                                    w_s += phase_f(cs.orbs[s].j - 0.5) * tt * ubs;
+                                }
+                            }
+                        }
+                        if w_s != 0.0 {
+                            let pref = phase_f(oc.j + jb + jr + 1.5) * inv_d1;
+                            acc += pref * (-s1.coupling) * ucr * w_s;
+                        }
+                    }
+                }
+            }
             f_ca_bar[ic * nc + ia] = acc;
         }
     }
@@ -833,6 +931,39 @@ pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
                                     dot += bmr[alpha] * w_vec[alpha];
                                 }
                                 rhs_m[loc_m] += pref * dot;
+                            }
+                        }
+                    }
+                }
+                if let Some(s1) = &t1_coul.signed_k1 {
+                    let inv_d1 = 1.0 / (two_ja_p1 * 3.0);
+                    for ib in 0..nc {
+                        let b = cs.core_indices[ib];
+                        let jb = cs.orbs[b].j;
+                        for ir in 0..nv {
+                            let r = cs.virt_indices[ir];
+                            let jr = cs.orbs[r].j;
+                            let mut w_s = 0.0;
+                            for is_ in 0..nv {
+                                let s = cs.virt_indices[is_];
+                                let ubs = s1.reduced_me(b, s);
+                                if ubs != 0.0 {
+                                    let tt = t2_tilde.get(1, ia, ib, ir, is_);
+                                    if tt != 0.0 {
+                                        w_s += phase_f(cs.orbs[s].j - 0.5) * tt * ubs;
+                                    }
+                                }
+                            }
+                            if w_s == 0.0 {
+                                continue;
+                            }
+                            let pref =
+                                phase_f(oa.j + jb + jr + 1.5) * inv_d1 * (-s1.coupling) * w_s;
+                            for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
+                                let umr = s1.reduced_me(m, r);
+                                if umr != 0.0 {
+                                    rhs_m[loc_m] += pref * umr;
+                                }
                             }
                         }
                     }
@@ -1570,6 +1701,45 @@ pub(super) fn solve_ccsd_valence_impl(
                     g_bv[ib] += g_k[loc_b];
                 }
             }
+            if let Some(s1_t1) = &t1_coul.signed_k1 {
+                let s1_bare = cs.signed_k1.as_ref().unwrap_or(s1_t1);
+                let inv_d1 = 1.0 / (two_jv_p1 * 3.0);
+                for ib in 0..nc {
+                    let b = cs.core_indices[ib];
+                    let jb = cs.orbs[b].j;
+                    for ir in 0..nv {
+                        let r = cs.virt_indices[ir];
+                        let jr = cs.orbs[r].j;
+                        let mut w_s = 0.0;
+                        for is_ in 0..nv {
+                            let s = cs.virt_indices[is_];
+                            let ubs = s1_t1.reduced_me(b, s);
+                            if ubs != 0.0 {
+                                let st = s2_tilde.get(1, 0, ib, ir, is_);
+                                if st != 0.0 {
+                                    w_s += phase_f(cs.orbs[s].j - 0.5) * st * ubs;
+                                }
+                            }
+                        }
+                        if w_s == 0.0 {
+                            continue;
+                        }
+                        let pref = phase_f(ov.j + jb + jr + 1.5) * inv_d1 * (-s1_t1.coupling) * w_s;
+                        for &(pm, m) in vm_list {
+                            let umr = s1_t1.reduced_me(m, r);
+                            if umr != 0.0 {
+                                rhs_s1[pm] += pref * umr;
+                            }
+                        }
+                        for &(ib_c, c_orb) in &core_kap_v {
+                            let ucr = s1_bare.reduced_me(c_orb, r);
+                            if ucr != 0.0 {
+                                g_bv[ib_c] += pref * ucr;
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         delta_e_sd_out = rhs_s1[v_pos];
@@ -1642,28 +1812,42 @@ pub(super) fn solve_ccsd_valence_impl(
             })
             .collect();
 
+        let u_r_eff: Option<Vec<f64>> = t1_coul.signed_k1.as_ref().map(|s1| {
+            (0..n_orb)
+                .map(|p| active_r.iter().map(|&(r_orb, rr)| rr * s1.reduced_me(p, r_orb)).sum())
+                .collect()
+        });
+
         // Helper closure: X_k^{T1}(p, q; r_eff, s_ket)
         let x_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
-            let (Some(bpr), Some(bqs)) =
+            let mut val = if let (Some(bpr), Some(bqs)) =
                 (b_r_eff.get(k).and_then(|v| v[p].as_deref()), t1_coul.b_factor(k, q, s_ket))
-            else {
-                return 0.0;
+            {
+                let mut dot = 0.0;
+                for (x, y) in bpr.iter().zip(bqs.iter()) {
+                    dot += x * y;
+                }
+                phase_int(k as i32) * dot
+            } else {
+                0.0
             };
-            let mut dot = 0.0;
-            for (x, y) in bpr.iter().zip(bqs.iter()) {
-                dot += x * y;
+            if k == 1 {
+                if let (Some(s1), Some(ur)) = (&t1_coul.signed_k1, &u_r_eff) {
+                    val += s1.coupling * ur[p] * s1.reduced_me(q, s_ket);
+                }
             }
-            phase_int(k as i32) * dot
+            val
         };
         let x_tilde_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
             let mut val = x_k_reff(k, p, q, s_ket);
             let op = &cs.orbs[p];
             let oq = &cs.orbs[q];
             let os = &cs.orbs[s_ket];
+            let k_lim = k_coul_max.max(usize::from(t1_coul.signed_k1.is_some()));
             let k_lo = op.l.abs_diff(os.l).max(oq.l.abs_diff(ov.l));
-            let k_hi = (op.l + os.l).min(oq.l + ov.l).min(k_coul_max);
+            let k_hi = (op.l + os.l).min(oq.l + ov.l).min(k_lim);
             let two_k_p1 = (2 * k + 1) as f64;
-            for (kp, b_r_kp) in b_r_eff.iter().enumerate().take(k_hi + 1).skip(k_lo) {
+            for kp in k_lo..=k_hi {
                 if !(op.l + os.l + kp).is_multiple_of(2) || !(oq.l + ov.l + kp).is_multiple_of(2) {
                     continue;
                 }
@@ -1672,15 +1856,23 @@ pub(super) fn solve_ccsd_valence_impl(
                     continue;
                 }
                 // Exchange term: `X_{kp}^{T1}(p, q; s_ket, r_eff) = (-1)^{kp} b_t1(p, s_ket) . b_r_eff(q)`
-                if let (Some(bps), Some(bqr)) =
-                    (t1_coul.b_factor(kp, p, s_ket), b_r_kp[q].as_deref())
+                let mut x_ex = if let (Some(bps), Some(bqr)) =
+                    (t1_coul.b_factor(kp, p, s_ket), b_r_eff.get(kp).and_then(|v| v[q].as_deref()))
                 {
                     let mut dot = 0.0;
                     for (x, y) in bps.iter().zip(bqr.iter()) {
                         dot += x * y;
                     }
-                    val += two_k_p1 * w6 * phase_int(kp as i32) * dot;
+                    phase_int(kp as i32) * dot
+                } else {
+                    0.0
+                };
+                if kp == 1 {
+                    if let (Some(s1), Some(ur)) = (&t1_coul.signed_k1, &u_r_eff) {
+                        x_ex += s1.coupling * s1.reduced_me(p, s_ket) * ur[q];
+                    }
                 }
+                val += two_k_p1 * w6 * x_ex;
             }
             val
         };

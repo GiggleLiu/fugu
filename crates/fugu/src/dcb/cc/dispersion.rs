@@ -1,13 +1,221 @@
 //! Casimir–Polder dispersion of two spherical CCSD ground states.
 
+use std::fmt;
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::{Duration, Instant};
 
-use anyhow::{ensure, Result};
+use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 
 use super::{driver::closed_shell_reference, CcConfig, EeResponse};
+use crate::dcb::dirac_fock::{validate_closed_core, DcbConfig};
 use crate::dcb::sigma_inf::{casimir_polder_grid, casimir_polder_integral};
 use crate::Method;
+
+const MIB: u64 = 1024 * 1024;
+
+/// Typed resource-limit or cancellation error, distinct from numerical non-convergence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ResourceBudgetError {
+    MemoryLimitExceeded {
+        estimated_bytes: u64,
+        limit_bytes: u64,
+        limiting_dimension: &'static str,
+        detail: String,
+    },
+    TimeBudgetExceeded {
+        timeout_ms: u64,
+        stage: &'static str,
+    },
+    Cancelled {
+        stage: &'static str,
+    },
+}
+
+impl fmt::Display for ResourceBudgetError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::MemoryLimitExceeded {
+                estimated_bytes,
+                limit_bytes,
+                limiting_dimension,
+                detail,
+            } => {
+                write!(
+                    f,
+                    "resource budget exceeded: workspace estimate {} MiB exceeds {} MiB budget (limiting dimension: {limiting_dimension}; {detail})",
+                    estimated_bytes.div_ceil(MIB),
+                    limit_bytes / MIB,
+                )
+            }
+            Self::TimeBudgetExceeded { timeout_ms, stage } => {
+                write!(f, "resource budget exceeded: time budget exceeded ({timeout_ms} ms) during {stage}")
+            }
+            Self::Cancelled { stage } => {
+                write!(f, "resource budget exceeded: calculation cancelled during {stage}")
+            }
+        }
+    }
+}
+
+impl std::error::Error for ResourceBudgetError {}
+
+/// Checked preflight workspace estimate for closed-shell CCSD dispersion before allocation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CcWorkspaceEstimate {
+    pub total_bytes: u64,
+    pub radial_bytes: u64,
+    pub factor_bytes: u64,
+    pub response_bytes: u64,
+    pub limiting_dimension: &'static str,
+    pub grid_points: u64,
+    pub channels: u64,
+    pub occupied_orbitals: u64,
+    pub retained_virtuals: u64,
+}
+
+/// Request resource limits applied across setup, basis construction, and response solves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ResourceBudget {
+    pub memory_limit_bytes: u64,
+    pub wall_timeout_ms: Option<u64>,
+}
+
+impl Default for ResourceBudget {
+    fn default() -> Self {
+        Self { memory_limit_bytes: 512 * MIB, wall_timeout_ms: Some(300_000) }
+    }
+}
+
+/// Cooperative cancellation handle checked across setup and long Krylov/frequency iterations.
+#[derive(Debug, Clone, Default)]
+pub struct CancelToken {
+    cancelled: Arc<AtomicBool>,
+}
+
+impl CancelToken {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn cancel(&self) {
+        self.cancelled.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.load(Ordering::SeqCst)
+    }
+}
+
+/// Structured timing and resource telemetry for bounded calculations.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct ResourceUsageReport {
+    pub setup_time_s: f64,
+    pub solve_time_s: f64,
+    pub wall_time_s: f64,
+    pub cache_status: &'static str,
+    pub estimated_workspace_bytes: u64,
+    pub limiting_dimension: &'static str,
+    pub peak_rss_bytes: Option<u64>,
+    pub workers: usize,
+    pub observables: usize,
+}
+
+/// Read the Linux process high-water RSS in bytes (`VmHWM`), or `None` on other platforms.
+pub fn current_peak_rss_bytes() -> Option<u64> {
+    #[cfg(target_os = "linux")]
+    {
+        let status = std::fs::read_to_string("/proc/self/status").ok()?;
+        let peak = status.lines().find_map(|line| line.strip_prefix("VmHWM:"))?;
+        peak.split_whitespace().next()?.parse::<u64>().ok()?.checked_mul(1024)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        None
+    }
+}
+
+/// Estimate dominant workspace allocations for closed-shell CCSD imaginary-frequency dispersion
+/// using checked/saturating arithmetic before any large allocation occurs.
+pub fn estimate_cc_dispersion_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEstimate> {
+    let electrons = cfg.z.checked_sub(cfg.ion_charge).context("ion charge exceeds Z")?;
+    ensure!(
+        electrons > 0 && electrons.is_multiple_of(2),
+        "CCSD dispersion requires a closed-shell reference"
+    );
+    let occupied = validate_closed_core(cfg.z, cfg.ion_charge).map_err(anyhow::Error::msg)?;
+    ensure!(
+        cfg.l_max >= 1 && cfg.n_fno >= 1 && cfg.n_spans >= 4,
+        "CCSD dispersion needs l-max >= 1, n-virt >= 1 and n-spans >= 4"
+    );
+    let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
+    let l = cfg.l_max.max(occupied_l) as u64;
+    let channels = l.saturating_mul(2).saturating_add(1);
+    let order = DcbConfig::standard(cfg.z, cfg.mass_number, cfg.ion_charge).order_k as u64;
+    let grid_points =
+        (cfg.n_spans as u64).saturating_mul(order.max(l.saturating_add(3)).saturating_add(2));
+    let occupied_orbitals = occupied.len() as u64;
+    let retained = cfg.n_fno as u64;
+    // cc_reference builds at least 24 virtuals per channel before FNO reduction.
+    let orbitals = occupied_orbitals
+        .saturating_add(channels.saturating_mul(retained.saturating_add(1).max(24)));
+    let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
+    let radial_bytes = product(&[channels, grid_points, grid_points]);
+    let factor_bytes = product(&[channels, orbitals, orbitals, grid_points]);
+    let hole_ranks = 2 * occupied_l as u64 + 2;
+    let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
+    let retained_virtuals = channels.saturating_mul(retained);
+    let singles = occupied_orbitals.saturating_mul(retained_virtuals);
+    let doubles = pairs(occupied_orbitals)
+        .saturating_mul(pairs(retained_virtuals))
+        .saturating_mul(hole_ranks)
+        .saturating_mul(3);
+    let node_total = (NODE_COUNTS[0] + NODE_COUNTS[1]) as u64;
+    let response_bytes = product(&[singles.saturating_add(doubles), 2 * node_total + 256]);
+    let total_bytes = radial_bytes.saturating_add(factor_bytes).saturating_add(response_bytes);
+    let limiting_dimension = if response_bytes >= factor_bytes && response_bytes >= radial_bytes {
+        "response_2p2h_amplitudes"
+    } else if factor_bytes >= radial_bytes {
+        "orbital_coulomb_factors"
+    } else {
+        "radial_bspline_grid"
+    };
+    Ok(CcWorkspaceEstimate {
+        total_bytes,
+        radial_bytes,
+        factor_bytes,
+        response_bytes,
+        limiting_dimension,
+        grid_points,
+        channels,
+        occupied_orbitals,
+        retained_virtuals,
+    })
+}
+
+/// Check a workspace estimate against `budget`, returning a typed [`ResourceBudgetError`] if exceeded.
+pub fn check_cc_dispersion_budget(
+    cfg: &CcConfig,
+    budget: ResourceBudget,
+) -> Result<CcWorkspaceEstimate> {
+    let est = estimate_cc_dispersion_workspace(cfg)?;
+    if est.total_bytes > budget.memory_limit_bytes {
+        return Err(ResourceBudgetError::MemoryLimitExceeded {
+            estimated_bytes: est.total_bytes,
+            limit_bytes: budget.memory_limit_bytes,
+            limiting_dimension: est.limiting_dimension,
+            detail: format!(
+                "{} grid points, {} channels, {} occupied orbitals, {} retained virtuals; reduce l_max, n_fno or n_spans",
+                est.grid_points, est.channels, est.occupied_orbitals, est.retained_virtuals
+            ),
+        }
+        .into());
+    }
+    Ok(est)
+}
 
 impl CcConfig {
     /// Basis preset for ground-state dispersion.
@@ -106,6 +314,145 @@ fn decode_cache(bytes: &[u8]) -> Option<CcImagPolCurves> {
     }
     cc_dispersion_from_curves(&curves, &curves).ok()?;
     Some(curves)
+}
+
+/// Compute and optionally cache the imaginary-frequency curves of a closed-shell CC reference
+/// while enforcing a checked workspace budget, wall-clock timeout, and cooperative cancellation.
+///
+/// Separate setup and solve timings, cold/warm cache status, peak RSS, worker count, and
+/// observable count are returned in [`ResourceUsageReport`]. On budget failure or cancellation,
+/// no partial cache record is written.
+pub fn compute_cc_imag_curves_bounded(
+    cfg: &CcConfig,
+    cache_dir: Option<&Path>,
+    budget: ResourceBudget,
+    cancel: Option<&CancelToken>,
+) -> Result<(CcImagPolCurves, ResourceUsageReport)> {
+    #[cfg(not(target_arch = "wasm32"))]
+    let t0 = Instant::now();
+    let est = check_cc_dispersion_budget(cfg, budget)?;
+    let observables = NODE_COUNTS[0] + NODE_COUNTS[1] + 2; // coarse + nominal + static EOM/CCSD
+    #[cfg(not(target_arch = "wasm32"))]
+    let workers = rayon::current_num_threads();
+    #[cfg(target_arch = "wasm32")]
+    let workers = 1usize;
+
+    let check_budget = |stage: &'static str| -> Result<()> {
+        if cancel.is_some_and(CancelToken::is_cancelled) {
+            return Err(ResourceBudgetError::Cancelled { stage }.into());
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(ms) = budget.wall_timeout_ms {
+            if t0.elapsed() > Duration::from_millis(ms) {
+                return Err(
+                    ResourceBudgetError::TimeBudgetExceeded { timeout_ms: ms, stage }.into()
+                );
+            }
+        }
+        Ok(())
+    };
+    check_budget("preflight")?;
+
+    #[cfg(not(target_arch = "wasm32"))]
+    let cache_path = if let Some(dir) = cache_dir {
+        let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg, NODE_COUNTS))?;
+        let hash = crate::disk_cache::fnv1a(&inputs);
+        let path = dir.join(format!("cc_imag_pol_v2_z{}_{hash:016x}.json", cfg.z));
+        if let Ok(bytes) = std::fs::read(&path) {
+            if let Some(curves) = decode_cache(&bytes) {
+                let wall_time_s = t0.elapsed().as_secs_f64();
+                return Ok((
+                    curves,
+                    ResourceUsageReport {
+                        setup_time_s: 0.0,
+                        solve_time_s: 0.0,
+                        wall_time_s,
+                        cache_status: "warm",
+                        estimated_workspace_bytes: est.total_bytes,
+                        limiting_dimension: est.limiting_dimension,
+                        peak_rss_bytes: current_peak_rss_bytes(),
+                        workers,
+                        observables,
+                    },
+                ));
+            }
+        }
+        Some((dir, path))
+    } else {
+        None
+    };
+
+    #[cfg(not(target_arch = "wasm32"))]
+    let t_setup = Instant::now();
+    check_budget("setup")?;
+    let (cs, cc) = closed_shell_reference(cfg)?;
+    check_budget("setup")?;
+    let response = EeResponse::new(&cs, &cc)?.reuse_curvature_interaction();
+    #[cfg(not(target_arch = "wasm32"))]
+    let setup_time_s = t_setup.elapsed().as_secs_f64();
+    #[cfg(target_arch = "wasm32")]
+    let setup_time_s = 0.0;
+
+    #[cfg(not(target_arch = "wasm32"))]
+    let t_solve = Instant::now();
+    check_budget("static_response")?;
+    let ground = CcGroundPolarizabilities::from_response(&response)?;
+    let [coarse, nominal] = NODE_COUNTS.map(casimir_polder_grid);
+    let frequencies = [coarse.0.as_slice(), nominal.0.as_slice()].concat();
+    let mut alpha = response
+        .imaginary_sweep_checked(&frequencies, &|| check_budget("imaginary_sweep"))?
+        .into_iter()
+        .map(|a| a.ccsd);
+    let mut curve = |(xi_nodes, weights_jac): (Vec<f64>, Vec<f64>)| CcImagPolCurve {
+        alpha_imag_au: alpha.by_ref().take(xi_nodes.len()).collect(),
+        xi_nodes,
+        weights_jac,
+    };
+    let curves = CcImagPolCurves { ground, quadratures: [curve(coarse), curve(nominal)] };
+    cc_dispersion_from_curves(&curves, &curves)?;
+    check_budget("postflight")?;
+    #[cfg(not(target_arch = "wasm32"))]
+    let solve_time_s = t_solve.elapsed().as_secs_f64();
+    #[cfg(target_arch = "wasm32")]
+    let solve_time_s = 0.0;
+
+    #[cfg(target_arch = "wasm32")]
+    let (final_curves, cache_status) = {
+        let _ = cache_dir;
+        (curves, "disabled")
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let (final_curves, cache_status) = if let Some((dir, path)) = cache_path {
+        let mut stored = curves;
+        if let Ok(bytes) = serde_json::to_vec(&stored) {
+            if let Some(cached) = decode_cache(&bytes) {
+                let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
+                stored = cached;
+            }
+        }
+        (stored, "cold")
+    } else {
+        (curves, "disabled")
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let wall_time_s = t0.elapsed().as_secs_f64();
+    #[cfg(target_arch = "wasm32")]
+    let wall_time_s = 0.0;
+
+    Ok((
+        final_curves,
+        ResourceUsageReport {
+            setup_time_s,
+            solve_time_s,
+            wall_time_s,
+            cache_status,
+            estimated_workspace_bytes: est.total_bytes,
+            limiting_dimension: est.limiting_dimension,
+            peak_rss_bytes: current_peak_rss_bytes(),
+            workers,
+            observables,
+        },
+    ))
 }
 
 /// Experimental stationary CCSD response on two imaginary-frequency grids.

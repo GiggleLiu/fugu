@@ -1880,26 +1880,28 @@ pub fn solve_divalent_ci_rpa_cached(
 
     let res = solve_divalent_ci_rpa(z, compute_magic, low_n_levels_cm);
 
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(ref p) = cache_path {
         if let Some(parent) = p.parent() {
-            let _ = std::fs::create_dir_all(parent);
+            // Serialize including oscillator lists for fast dynamic polarizability queries
+            #[derive(Serialize)]
+            struct CacheWrap<'a> {
+                #[serde(flatten)]
+                pub inner: &'a CiRpaResult,
+                pub osc_1s0: &'a [CiOscillator],
+                pub osc_3p0: &'a [CiOscillator],
+                pub delta_alpha_vc_3p0_0: f64,
+            }
+            let wrap = CacheWrap {
+                inner: &res,
+                osc_1s0: &res.osc_1s0,
+                osc_3p0: &res.osc_3p0,
+                delta_alpha_vc_3p0_0: res.delta_alpha_vc_3p0_0,
+            };
+            if let Ok(bytes) = serde_json::to_vec(&wrap) {
+                let _ = crate::disk_cache::write_atomic(p, parent, &bytes);
+            }
         }
-        // Serialize including oscillator lists for fast dynamic polarizability queries
-        #[derive(Serialize)]
-        struct CacheWrap<'a> {
-            #[serde(flatten)]
-            pub inner: &'a CiRpaResult,
-            pub osc_1s0: &'a [CiOscillator],
-            pub osc_3p0: &'a [CiOscillator],
-            pub delta_alpha_vc_3p0_0: f64,
-        }
-        let wrap = CacheWrap {
-            inner: &res,
-            osc_1s0: &res.osc_1s0,
-            osc_3p0: &res.osc_3p0,
-            delta_alpha_vc_3p0_0: res.delta_alpha_vc_3p0_0,
-        };
-        let _ = std::fs::write(p, serde_json::to_string(&wrap)?);
     }
     Ok(res)
 }

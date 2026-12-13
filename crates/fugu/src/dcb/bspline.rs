@@ -1343,7 +1343,9 @@ pub fn exact_dirac_hydrogen_energy_au(z: f64, n: usize, kappa: i32) -> f64 {
     let nr = (n - kappa.unsigned_abs() as usize) as f64;
     let gamma = (kf * kf - za * za).sqrt();
     let ratio = za / (nr + gamma);
-    C_AU * C_AU * ((1.0 + ratio * ratio).powf(-0.5) - 1.0)
+    // Rationalize 1/sqrt(1+x) - 1 to retain the small binding energy at high n.
+    let root = (1.0 + ratio * ratio).sqrt();
+    -(C_AU * ratio).powi(2) / (root * (1.0 + root))
 }
 
 /// Convenience helper: solve one-electron Dirac equation in a local spherical nuclear potential.

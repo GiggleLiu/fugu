@@ -242,6 +242,11 @@ fn lookup_observing<'a>(
             }
         }
         let Some(item) = matched else { return Ok(None) };
+        // An unresolved series level used to be omitted. Preserve no-answer
+        // semantics for its numerical selectors without masking malformed levels.
+        if item["status"] == "unavailable" && item["reason"].is_string() && item["n"].is_u64() {
+            return Ok(None);
+        }
         current = item;
     }
     observe(current, None);

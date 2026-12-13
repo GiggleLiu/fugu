@@ -428,3 +428,260 @@ fn test_sms_perturbation_relaxes_closed_sp_core() {
     assert!(plus * minus < 0., "{plus} vs {minus}");
     assert!((plus / minus + 1.).abs() < 0.01);
 }
+
+#[test]
+fn test_ccsd_core_with_sms_matches_exact_two_electron_fci_on_helium() {
+    use crate::angular::wigner6j;
+    use crate::dcb::all_order::{solve_ccsd_core, CoulombSpace, LccsdConfig};
+    use crate::dcb::sms::NonrelSmsOperator;
+
+    let mut cfg = DcbConfig::coulomb_only(2, Some(4), 0);
+    cfg.r_max = 12.0;
+    cfg.n_spans = 18;
+    cfg.order_k = 7;
+    cfg.n_gauss = 9;
+    cfg.l_max = 1;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    assert_eq!(df.core_orbitals.len(), 1);
+
+    let lcc = LccsdConfig {
+        l_max: 1,
+        n_virt_per_kappa: 4,
+        k_max: 2,
+        kernel_rank_tol: 1.0e-13,
+        max_iters: 120,
+        tol: 1.0e-12,
+        ..LccsdConfig::default()
+    };
+    // Unperturbed bit-for-bit check
+    let cs0 = CoulombSpace::build(&df, &lcc);
+    let cc_plain = solve_ccsd_core(&cs0, &lcc);
+    assert!(cc_plain.is_converged());
+    let cs_zero = CoulombSpace::build(&df, &lcc).with_sms(&df, 0.0).unwrap();
+    let cc_zero = solve_ccsd_core(&cs_zero, &lcc);
+    assert_eq!(cc_plain.e_corr_core_au, cc_zero.e_corr_core_au);
+
+    // Exact J = 0+ two-electron FCI on the relaxed DF(lambda) active space must match CCSD
+    // to machine precision for lambda < 0, lambda == 0, and lambda > 0.
+    let mut energies = Vec::new();
+    for lambda in [-1.0e-3_f64, 0.0, 1.0e-3] {
+        let df_l = DiracFockAtom::solve_on_grid_with_sms(df.cfg.clone(), df.grid.clone(), lambda);
+        assert!(df_l.scf_converged);
+        let cs_l = CoulombSpace::build(&df_l, &lcc).with_sms(&df_l, lambda).unwrap();
+        let sms = NonrelSmsOperator::from_coulomb_space(&df_l, &cs_l, lambda).unwrap();
+        let c0 = cs_l.core_indices[0];
+        let n_orb = cs_l.orbs.len();
+
+        // Closed-shell 1s^2 total Fock potential (Coulomb + lambda * p_1 . p_2 exchange)
+        // in cs_l so h1 = F(lambda) - V_HF(lambda) is exact in this active space.
+        let v_hf_l = |p: usize, q: usize| -> f64 {
+            let op = &cs_l.orbs[p];
+            if op.kappa != cs_l.orbs[q].kappa {
+                return 0.0;
+            }
+            let two_jp1 = 2.0 * op.j + 1.0;
+            let dir = (2.0 / two_jp1).sqrt() * cs_l.x_k(0, p, c0, q, c0);
+            let k = op.l; // 1s has l = 0, so only k = l_p contributes to exchange.
+            let ph = if ((op.j + 0.5 + k as f64 + 1.0).round() as i32).rem_euclid(2) == 0 {
+                1.0
+            } else {
+                -1.0
+            };
+            let ex = ph * cs_l.x_k(k, p, c0, c0, q) / two_jp1;
+            dir - ex
+        };
+        let e_df_l = 2.0 * cs_l.orbs[c0].energy_au - v_hf_l(c0, c0);
+
+        let mut pairs = Vec::new();
+        for a in 0..n_orb {
+            for b in a..n_orb {
+                if cs_l.orbs[a].kappa == cs_l.orbs[b].kappa {
+                    pairs.push((a, b));
+                }
+            }
+        }
+        let v_tot_j0 = |a: usize, b: usize, c: usize, d: usize| -> f64 {
+            let v_dir = |ia: usize, ib: usize, ic: usize, id: usize| -> f64 {
+                let (oa, ob, oc, od) =
+                    (&cs_l.orbs[ia], &cs_l.orbs[ib], &cs_l.orbs[ic], &cs_l.orbs[id]);
+                let ph = if ((ob.j + oc.j).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                let mut sum = 0.0;
+                for k in 0..=cs_l.k_max {
+                    let w6 = wigner6j(oa.j, ob.j, 0.0, od.j, oc.j, k as f64);
+                    if w6 != 0.0 {
+                        let ph_k = if k % 2 == 0 { 1.0 } else { -1.0 };
+                        // Pure Coulomb part here; SMS added below via independent NonrelSmsOperator.
+                        let xk_coul = cs_l.x_k(k, ia, ib, ic, id) - sms.x_k(k, ia, ib, ic, id);
+                        sum += w6 * ph_k * xk_coul;
+                    }
+                }
+                ph * sum
+            };
+            let na = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+            let nc = if c == d { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+            let ex_sign = -if ((cs_l.orbs[c].j + cs_l.orbs[d].j).round() as i32).rem_euclid(2) == 0
+            {
+                1.0
+            } else {
+                -1.0
+            };
+            na * nc * (v_dir(a, b, c, d) + ex_sign * v_dir(a, b, d, c))
+                + sms.jj_antisym_matrix_element(0, a, b, c, d)
+        };
+
+        let n = pairs.len();
+        let mut h = colmat::Mat::<f64>::zeros(n, n);
+        for (i, &(a, b)) in pairs.iter().enumerate() {
+            for (j, &(c, d)) in pairs.iter().enumerate().skip(i) {
+                let mut val = v_tot_j0(a, b, c, d);
+                let h1 = |p: usize, q: usize| -> f64 {
+                    (if p == q { cs_l.orbs[p].energy_au } else { 0.0 }) - v_hf_l(p, q)
+                };
+                let na = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                let nc = if c == d { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                let s_ab = if ((cs_l.orbs[a].j + cs_l.orbs[b].j).round() as i32).rem_euclid(2) == 0
+                {
+                    -1.0
+                } else {
+                    1.0
+                };
+                let mut one = 0.0;
+                if b == d {
+                    one += h1(a, c);
+                }
+                if a == c {
+                    one += h1(b, d);
+                }
+                if a == d {
+                    one += s_ab * h1(b, c);
+                }
+                if b == c {
+                    one += s_ab * h1(a, d);
+                }
+                val += na * nc * one;
+                h[(i, j)] = val;
+                h[(j, i)] = val;
+            }
+        }
+        let e_fci = crate::linalg::symmetric_eigenvalues(&h)[0];
+
+        let e_df_helper = closed_core_df_energy_au(&df_l);
+        assert!(
+            (e_df_helper - e_df_l).abs() < 1.0e-9,
+            "closed_core_df_energy_au mismatch: {e_df_helper:.14} vs {e_df_l:.14}"
+        );
+        let cc_l = solve_ccsd_core(&cs_l, &lcc);
+        assert!(cc_l.is_converged());
+        let e_ccsd = e_df_l + cc_l.e_corr_core_au;
+        assert!(
+            (e_ccsd - e_fci).abs() < 1.0e-11,
+            "He CCSD(lambda={lambda})={e_ccsd:.14} != FCI={e_fci:.14} (diff {:.3e})",
+            (e_ccsd - e_fci).abs()
+        );
+        energies.push(e_ccsd);
+    }
+    // Check positive finite-field <p1 . p2> slope on He 1s^2 (tiny l1v4 basis matches FCI exactly).
+    let slope = (energies[2] - energies[0]) / 2.0e-3;
+    assert!(slope > 0.005 && slope < 0.25, "unexpected He <p1.p2> slope {slope}");
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
+    // 1. One-electron limit: 1H - 2H must have identically zero SMS and negative NMS.
+    let h1 = crate::atoms::load_atom("1H").unwrap();
+    let s1 = StateSpec::parse("1S1/2").unwrap();
+    let p2 = StateSpec::parse("2P3/2").unwrap();
+    let compact = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 5,
+        n_spans: 18,
+        r_max: 30.0,
+        core_min_energy_au: None,
+    };
+    let h_shift = ccsd_isotope_shift(&h1, 2, [&s1, &p2], compact).unwrap();
+    assert_eq!(h_shift.k_sms_mhz_u, 0.0);
+    assert_eq!(h_shift.specific_mass_shift_mhz, 0.0);
+    assert!(h_shift.normal.normal_mass_shift_mhz < 0.0);
+    assert!(!h_shift.rydberg_extrapolated[0] && !h_shift.rydberg_extrapolated[1]);
+    assert!(h_shift.max_valence_edge_weight <= 1.0e-4);
+
+    // 2. Correlated Rydberg dispatch on 7Li-6Li: 2S1/2 -> 30P3/2 extrapolates state2 cleanly
+    //    and matches ccsd_rydberg_isotope_derivatives on the Rydberg channel.
+    let li7 = crate::atoms::load_atom("7Li").unwrap();
+    let s2 = StateSpec::parse("2S1/2").unwrap();
+    let ryd_p = StateSpec::parse("30P3/2").unwrap();
+    let ryd_shift = ccsd_isotope_shift(&li7, 6, [&s2, &ryd_p], compact).unwrap();
+    assert!(!ryd_shift.rydberg_extrapolated[0] && ryd_shift.rydberg_extrapolated[1]);
+    assert!(ryd_shift.min_continuum_virtuals_per_kappa >= 1);
+    assert!(ryd_shift.max_valence_edge_weight <= 1.0e-4);
+    let expected_total = ryd_shift.normal.normal_mass_shift_mhz
+        + ryd_shift.specific_mass_shift_mhz
+        + ryd_shift.field_shift_mhz;
+    assert!((ryd_shift.isotope_shift_mhz - expected_total).abs() < 1e-9);
+    // Antisymmetry under state swap.
+    let rev = ccsd_isotope_shift(&li7, 6, [&ryd_p, &s2], compact).unwrap();
+    assert!((rev.isotope_shift_mhz + ryd_shift.isotope_shift_mhz).abs() < 1e-6);
+
+    // 3. Reject continuum-starved bases and wall-compressed valence anchors explicitly.
+    let starved = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 2,
+        n_spans: 18,
+        r_max: 50.0,
+        core_min_energy_au: None,
+    };
+    let starved_err = ccsd_isotope_shift(&li7, 6, [&s2, &p2], starved).unwrap_err();
+    assert!(
+        starved_err.to_string().contains("0 positive-energy continuum virtuals"),
+        "expected continuum guard error, got: {starved_err}"
+    );
+    let cramped = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 5,
+        n_spans: 18,
+        r_max: 10.0,
+        core_min_energy_au: None,
+    };
+    let cramped_err = ccsd_isotope_shift(&li7, 6, [&s2, &p2], cramped).unwrap_err();
+    assert!(
+        cramped_err.to_string().contains("compressed by the"),
+        "expected cavity localization error, got: {cramped_err}"
+    );
+
+    // 4. Direct Rydberg derivatives helper feeds rydberg_isotope_shift cleanly on nS1/2.
+    let derivs = ccsd_rydberg_isotope_derivatives(&li7, 6, 0, 0.5, compact).unwrap();
+    let lvl_shift = rydberg_isotope_shift(&li7, 6, &derivs, 30).unwrap();
+    assert!(lvl_shift.field_shift_mhz.is_finite() && lvl_shift.specific_mass_shift_mhz.is_finite());
+    assert!(derivs.d_e_ion_d_lambda_au > 0.0);
+    assert!(derivs.d_e_ion_d_r2_au_per_fm2 > 0.0);
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+#[ignore = "literature benchmark comparing correlated EA-CCSD 7Li-6Li D2 shift to experiment"]
+fn test_ccsd_isotope_shift_lithium_closes_df_correlation_gap() {
+    let li7 = crate::atoms::load_atom("7Li").unwrap();
+    let s = StateSpec::parse("2S1/2").unwrap();
+    let p = StateSpec::parse("2P3/2").unwrap();
+    let basis = CcsdIsotopeConfig::default();
+    let shift = ccsd_isotope_shift(&li7, 6, [&s, &p], basis).unwrap();
+    eprintln!(
+        "7Li-6Li 2S1/2->2P3/2 EA-CCSD (default l{}v{}, r_max={}): NMS={:+.3} SMS={:+.3} (K_SMS={:+.3} MHz*u) F_shift={:+.3} (F={:+.3} MHz/fm^2) TOTAL={:+.3} MHz (ref +10534.293 MHz, DF +9358.59 MHz)",
+        basis.l_max,
+        basis.n_virt_per_kappa,
+        basis.r_max,
+        shift.normal.normal_mass_shift_mhz,
+        shift.specific_mass_shift_mhz,
+        shift.k_sms_mhz_u,
+        shift.field_shift_mhz,
+        shift.field_factor_mhz_per_fm2,
+        shift.isotope_shift_mhz,
+    );
+    assert!(
+        (shift.isotope_shift_mhz - 10_534.293).abs() < 200.0,
+        "7Li-6Li EA-CCSD shift {} MHz unexpectedly far from +10534.293 MHz",
+        shift.isotope_shift_mhz
+    );
+}

@@ -9,6 +9,11 @@
     "description": "Integrates the energy-normalized quantum-defect continuum to compute direct blackbody photoionization.",
     "role": "step"
   },
+  "bound_state_qed": {
+    "display_name": "Bound-state QED and recoil",
+    "description": "Adds leading recoil, one-loop self-energy and vacuum polarization for light hydrogenic levels.",
+    "role": "step"
+  },
   "breit_rabi": {
     "display_name": "Breit–Rabi formula",
     "description": "Evaluates the ground-state hyperfine Zeeman energies and field derivatives with the Breit–Rabi formula.",
@@ -167,6 +172,11 @@
   "sum_rule_subtracted": {
     "display_name": "Sum-rule-subtracted response",
     "description": "Subtracts the high-frequency free-electron and vector sum rules from the scalar and vector Rydberg polarizabilities.",
+    "role": "step"
+  },
+  "supplied_continuum": {
+    "display_name": "Supplied continuum dipoles",
+    "description": "Integrates supplied energy-normalized continuum dipoles over the thermal spectrum.",
     "role": "step"
   },
   "two_electron_mqdt": {

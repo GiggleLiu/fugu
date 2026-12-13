@@ -1,6 +1,6 @@
 //! Transition properties and fitted centroid isotope shifts.
 
-use anyhow::{bail, ensure, Result};
+use anyhow::{bail, ensure, Context, Result};
 use clap::Args as ClapArgs;
 use serde::Serialize;
 
@@ -45,12 +45,30 @@ pub(super) struct Args {
     )]
     field_shift_only: bool,
     /// Compute signed one-valence Dirac–Fock mass and field shifts without the King fit
-    #[arg(long, requires = "isotope_reference", conflicts_with_all = ["isotope_shift_only", "field_shift_only", "normal_mass_shift_only", "e_field_v_m", "multipole"])]
+    #[arg(long, requires = "isotope_reference", conflicts_with_all = ["isotope_shift_only", "field_shift_only", "normal_mass_shift_only", "cc_isotope_shift", "e_field_v_m", "multipole"])]
     df_isotope_shift: bool,
+    /// Compute signed one-valence correlated EA-CCSD mass and field shifts without the King fit
+    #[arg(long, requires = "isotope_reference", conflicts_with_all = ["isotope_shift_only", "field_shift_only", "normal_mass_shift_only", "df_isotope_shift", "e_field_v_m", "multipole"])]
+    cc_isotope_shift: bool,
+    /// Maximum partial wave l_max for --cc-isotope-shift (defaults to 3)
+    #[arg(long, requires = "cc_isotope_shift")]
+    cc_l_max: Option<usize>,
+    /// Virtual orbitals per kappa for --cc-isotope-shift (defaults to 14)
+    #[arg(long, requires = "cc_isotope_shift")]
+    cc_n_virt: Option<usize>,
+    /// Radial B-spline spans for --cc-isotope-shift (defaults to 32)
+    #[arg(long, requires = "cc_isotope_shift")]
+    cc_n_spans: Option<usize>,
+    /// Add leading point-nucleus recoil and one-loop bound-state QED for light one-electron transitions
+    #[arg(
+        long,
+        conflicts_with_all = ["isotope_shift_only", "field_shift_only", "df_isotope_shift", "cc_isotope_shift", "normal_mass_shift_only", "isotope_reference"]
+    )]
+    bound_qed: bool,
     /// Report only the signed leading normal mass shift from the electronic transition frequency
     #[arg(
         long, requires = "isotope_reference",
-        conflicts_with_all = ["isotope_shift_only", "field_shift_only", "e_field_v_m", "multipole"]
+        conflicts_with_all = ["isotope_shift_only", "field_shift_only", "cc_isotope_shift", "e_field_v_m", "multipole"]
     )]
     normal_mass_shift_only: bool,
 }
@@ -144,7 +162,7 @@ struct Output<'a> {
     e1_note: Option<String>,
     stored_literature: bool,
     stored_literature_fields: Vec<&'static str>,
-    uncertainty: TransitionUncertainty,
+    uncertainty: Option<TransitionUncertainty>,
     #[serde(skip_serializing_if = "Option::is_none")]
     uncertainty_note: Option<&'static str>,
 }
@@ -198,11 +216,17 @@ fn prediction(
 }
 
 pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
-    if args.field_shift_only || args.normal_mass_shift_only || args.df_isotope_shift {
+    if args.field_shift_only
+        || args.normal_mass_shift_only
+        || args.df_isotope_shift
+        || args.cc_isotope_shift
+    {
         let flag = if args.field_shift_only {
             "--field-shift-only"
         } else if args.df_isotope_shift {
             "--df-isotope-shift"
+        } else if args.cc_isotope_shift {
+            "--cc-isotope-shift"
         } else {
             "--normal-mass-shift-only"
         };
@@ -241,6 +265,64 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         );
     }
 
+    if args.cc_isotope_shift {
+        let reference =
+            args.isotope_reference.ok_or_else(|| anyhow::anyhow!("missing --isotope-reference"))?;
+        let mut basis = fugu::dcb::isotope_shift::CcsdIsotopeConfig::default();
+        if let Some(l_max) = args.cc_l_max {
+            basis.l_max = l_max;
+        }
+        if let Some(n_virt) = args.cc_n_virt {
+            basis.n_virt_per_kappa = n_virt;
+        }
+        if let Some(n_spans) = args.cc_n_spans {
+            basis.n_spans = n_spans;
+        }
+        let shift = fugu::dcb::isotope_shift::ccsd_isotope_shift(
+            &data,
+            reference,
+            [&StateSpec::parse(label1)?, &StateSpec::parse(label2)?],
+            basis,
+        )?;
+        let limits = "Correlated Dirac–Coulomb EA-CCSD finite-field mass and field shifts with relaxed core and two-body nonrelativistic specific mass shift. Omits triples, QED/Breit recoil, and King fit. Method uncertainty unavailable.";
+        if cli.json {
+            let out = serde_json::json!({
+                "species": data.species, "state1": label1, "state2": label2,
+                "isotope_shift_mhz": shift.isotope_shift_mhz,
+                "components": shift, "limitations": limits, "uncertainty_status": "unavailable"
+            });
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&crate::with_methods(
+                    out,
+                    &[
+                        Method::DiracFock,
+                        Method::Ccsd,
+                        Method::EaEomCcsd,
+                        Method::NormalMassShift,
+                        Method::SpecificMassShift,
+                    ]
+                )?)?
+            );
+        } else {
+            println!(
+                "{} {label1} → {label2}, requested minus A={reference} (EA-CCSD)",
+                data.species
+            );
+            println!("  Normal mass    {:+.8} MHz", shift.normal.normal_mass_shift_mhz);
+            println!("  Specific mass  {:+.8} MHz", shift.specific_mass_shift_mhz);
+            println!("  Field          {:+.8} MHz", shift.field_shift_mhz);
+            println!("  Total          {:+.8} MHz", shift.isotope_shift_mhz);
+            if shift.rydberg_extrapolated.iter().any(|&r| r) {
+                println!(
+                    "  Rydberg anchor extrapolation: state1={}, state2={}",
+                    shift.rydberg_extrapolated[0], shift.rydberg_extrapolated[1]
+                );
+            }
+            println!("{limits}");
+        }
+        return Ok(());
+    }
     if args.df_isotope_shift {
         let reference =
             args.isotope_reference.ok_or_else(|| anyhow::anyhow!("missing --isotope-reference"))?;
@@ -318,7 +400,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
                 && args.e_field_v_m.is_none(),
             &[label1, label2],
         )?;
-        return resolved_frequency(cli, data, label1, label2);
+        return resolved_frequency(cli, data, label1, label2, args.bound_qed);
     }
 
     let parsed = if args.isotope_shift_only {
@@ -364,7 +446,23 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
     );
     let electronic = correction.as_ref().map_or_else(|| data.clone(), |c| c.atom.clone());
     let is_one_valence = electronic.is_one_valence();
-    let (mut drive, mut uncertainty, orientation, e1) = if is_one_valence {
+    let (mut drive, mut uncertainty, orientation, e1) = if args.bound_qed {
+        ensure!(correction.is_none(), "one-electron spectroscopy already includes reduced mass");
+        ensure!(
+            is_one_valence && electronic.atomic_number() == electronic.z_net,
+            "--bound-qed requires a light one-electron atom or ion"
+        );
+        let atom = AlkaliAtom::new_with_cache(electronic, crate::cache_dir_for(cli).as_deref())?;
+        let drive = fugu::fields::hydrogen_drive(
+            &atom,
+            &s1,
+            &s2,
+            &args.multipole,
+            args.e_field_v_m,
+            fugu::alkali::HydrogenSpectrum::BoundQed,
+        )?;
+        (drive, None, None, None)
+    } else if is_one_valence {
         let atom = AlkaliAtom::new_with_cache(electronic, crate::cache_dir_for(cli).as_deref())?;
         let lower = (s1.n, s1.l, s1.j);
         let upper = (s2.n, s2.l, s2.j);
@@ -374,7 +472,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         let orientation = correction.as_ref().map(|_| {
             (atom.energy_au(s2.n, s2.l, s2.j) - atom.energy_au(s1.n, s1.l, s1.j)).signum()
         });
-        (drive, uncertainty, orientation, None)
+        (drive, Some(uncertainty), orientation, None)
     } else {
         let atom = DivalentAtom::new(electronic)?.with_cache_dir(crate::cache_dir_for(cli));
         let lower = atom.level(s1.n, s1.l, s1.s.round() as usize, s1.j)?;
@@ -395,7 +493,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         }
         let orientation =
             correction.as_ref().map(|_| (upper.energy_au() - lower.energy_au()).signum());
-        (drive, uncertainty, orientation, e1)
+        (drive, Some(uncertainty), orientation, e1)
     };
     let unshifted = correction.as_ref().map(|_| drive.frequency_ghz);
     let unshifted_methods = drive.energy_methods.clone();
@@ -406,7 +504,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         let frequency = (orientation * drive.frequency_ghz + correction.mhz / 1000.0).abs();
         apply_frequency(
             &mut drive,
-            &mut uncertainty,
+            uncertainty.as_mut().context("isotope correction requires a level uncertainty")?,
             frequency,
             correction.sigma_mhz / 1000.0,
             is_e2,
@@ -452,9 +550,13 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         stored_literature,
         stored_literature_fields,
         uncertainty,
-        uncertainty_note: e1_source
-            .filter(|&source| source != E1Source::Coulomb)
-            .map(|_| E1_UNCERTAINTY_UNAVAILABLE),
+        uncertainty_note: if args.bound_qed {
+            Some(fugu::alkali::HydrogenSpectrum::BoundQed.limits())
+        } else {
+            e1_source
+                .filter(|&source| source != E1Source::Coulomb)
+                .map(|_| E1_UNCERTAINTY_UNAVAILABLE)
+        },
     };
     if cli.json {
         let rate_methods = Method::combine(&drive.energy_methods, &drive.matrix_methods);
@@ -548,18 +650,34 @@ fn print_normal_mass_shift(
     Ok(())
 }
 
-fn resolved_frequency(cli: &Cli, data: AtomData, label1: &str, label2: &str) -> Result<()> {
+fn resolved_frequency(
+    cli: &Cli,
+    data: AtomData,
+    label1: &str,
+    label2: &str,
+    bound_qed: bool,
+) -> Result<()> {
     let s1 = StateSpec::parse_for_atom(label1, &data)?;
     let s2 = StateSpec::parse_for_atom(label2, &data)?;
-    let (frequency, sigma, methods) = if data.is_one_valence() {
+    let (frequency, sigma, methods) = if bound_qed {
+        ensure!(
+            data.is_one_valence() && data.atomic_number() == data.z_net,
+            "--bound-qed requires a light one-electron atom or ion"
+        );
+        let model = fugu::alkali::HydrogenSpectrum::BoundQed;
+        let cache = crate::cache_dir_for(cli);
+        let lv1 = model.level(&data, &s1, cache.as_deref())?;
+        let lv2 = model.level(&data, &s2, cache.as_deref())?;
+        (lv1.transition_frequency_ghz(&lv2), None, Method::combine(&lv1.methods, &lv2.methods))
+    } else if data.is_one_valence() {
         let atom = AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
         let lv1 = atom.level_resolved(&s1, false)?;
         let lv2 = atom.level_resolved(&s2, false)?;
         let u1 = alkali_level_unc(&atom.data, &lv1);
         let u2 = alkali_level_unc(&atom.data, &lv2);
         (
-            (lv1.binding_energy_ghz - lv2.binding_energy_ghz).abs(),
-            u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc),
+            lv1.transition_frequency_ghz(&lv2),
+            Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
             Method::combine(&lv1.methods, &lv2.methods),
         )
     } else {
@@ -582,27 +700,29 @@ fn resolved_frequency(cli: &Cli, data: AtomData, label1: &str, label2: &str) -> 
         let (energy2, sigma2, method2) = level(&s2)?;
         (
             (energy2 - energy1).abs() * CM_TO_GHZ,
-            sigma1.hypot(sigma2),
+            Some(sigma1.hypot(sigma2)),
             Method::combine(&method1, &method2),
         )
     };
     let wavelength = (frequency > 0.0).then(|| omega_au_to_wavelength_nm(frequency / HA_TO_GHZ));
+    let uncertainty_note = bound_qed.then_some(fugu::alkali::HydrogenSpectrum::BoundQed.limits());
     if cli.json {
-        println!(
-            "{}",
-            serde_json::to_string_pretty(&serde_json::json!({
-                "species": data.species,
-                "state1": s1.display_label(),
-                "state2": s2.display_label(),
-                "frequency_ghz": frequency,
-                "method": methods,
-                "wavelength_nm": wavelength,
-                "uncertainty": {
-                    "frequency_ghz_unc": sigma,
-                    "wavelength_nm_unc": wavelength.map(|nm| nm * sigma / frequency),
-                },
-            }))?
-        );
+        let mut out = serde_json::json!({
+            "species": data.species,
+            "state1": s1.display_label(),
+            "state2": s2.display_label(),
+            "frequency_ghz": frequency,
+            "method": methods,
+            "wavelength_nm": wavelength,
+            "uncertainty": sigma.map(|sigma| serde_json::json!({
+                "frequency_ghz_unc": sigma,
+                "wavelength_nm_unc": wavelength.map(|nm| nm * sigma / frequency),
+            })),
+        });
+        if let Some(note) = uncertainty_note {
+            out["uncertainty_note"] = serde_json::json!(note);
+        }
+        println!("{}", serde_json::to_string_pretty(&out)?);
     } else {
         println!(
             "Hyperfine transition {}  {} ↔ {}",
@@ -610,9 +730,16 @@ fn resolved_frequency(cli: &Cli, data: AtomData, label1: &str, label2: &str) -> 
             s1.display_label(),
             s2.display_label()
         );
-        println!("  frequency        {frequency:.9} ± {sigma:.9} GHz");
+        if let Some(sigma) = sigma {
+            println!("  frequency        {frequency:.9} ± {sigma:.9} GHz");
+        } else {
+            println!("  frequency        {frequency:.9} GHz");
+        }
         if let Some(wavelength) = wavelength {
             println!("  wavelength       {wavelength:.9} nm");
+        }
+        if let Some(note) = uncertainty_note {
+            println!("  caveat           {note}");
         }
     }
     Ok(())
@@ -645,14 +772,14 @@ fn print_output(out: &Output<'_>, one_valence: bool, is_e2: bool) {
         out.isotope.species, out.state1, out.state2, out.multipole
     );
     println!("──────────────────────────────────────────────────────────────────────");
-    println!(
-        "  frequency        {:.6} ± {:.6} GHz",
-        out.frequency_ghz, out.uncertainty.frequency_ghz_unc
-    );
-    println!(
-        "  wavelength       {:.6} ± {:.6} nm",
-        out.wavelength_nm, out.uncertainty.wavelength_nm_unc
-    );
+    let unc = out.uncertainty.as_ref();
+    if let Some(u) = unc {
+        println!("  frequency        {:.6} ± {:.6} GHz", out.frequency_ghz, u.frequency_ghz_unc);
+        println!("  wavelength       {:.6} ± {:.6} nm", out.wavelength_nm, u.wavelength_nm_unc);
+    } else {
+        println!("  frequency        {:.6} GHz", out.frequency_ghz);
+        println!("  wavelength       {:.6} nm", out.wavelength_nm);
+    }
     if let Some((frequency, reference)) = out.unshifted_frequency_ghz.zip(out.frequency_reference) {
         println!("  before shift     {frequency:.6} GHz ({reference})");
     }
@@ -661,12 +788,13 @@ fn print_output(out: &Output<'_>, one_valence: bool, is_e2: bool) {
     }
     out.isotope.shift.print();
     if is_e2 {
-        println!(
-            "  reduced ⟨‖Q‖⟩    {:.6} ± {:.6} e a₀²",
-            out.reduced_e2_ea02.unwrap_or(0.0),
-            out.uncertainty.reduced_e2_ea02_unc.unwrap_or(0.0)
-        );
-    } else if let Some(uncertainty) = out.uncertainty.reduced_e1_ea0_unc {
+        let q = out.reduced_e2_ea02.unwrap_or(0.0);
+        if let Some(sigma) = unc.and_then(|u| u.reduced_e2_ea02_unc) {
+            println!("  reduced ⟨‖Q‖⟩    {q:.6} ± {sigma:.6} e a₀²");
+        } else {
+            println!("  reduced ⟨‖Q‖⟩    {q:.6} e a₀²");
+        }
+    } else if let Some(uncertainty) = unc.and_then(|u| u.reduced_e1_ea0_unc) {
         println!(
             "  reduced ⟨‖d‖⟩    {:.6} ± {:.6} e a₀",
             out.reduced_e1_ea0.unwrap_or(0.0),
@@ -692,7 +820,7 @@ fn print_output(out: &Output<'_>, one_valence: bool, is_e2: bool) {
         (out.e_field_v_m, out.intensity_mw_cm2, out.omega_rabi_mhz, out.pi_pulse_us)
     {
         println!("  drive field E₀   {:.4} V/m   (I = {:.4e} mW/cm²)", ef, int);
-        if let Some(uncertainty) = out.uncertainty.omega_rabi_mhz_unc {
+        if let Some(uncertainty) = unc.and_then(|u| u.omega_rabi_mhz_unc) {
             println!(
                 "  Rabi Ω/2π        {rabi:.6} ± {uncertainty:.6} MHz   (π-pulse = {tpi:.4} μs)"
             );
@@ -700,12 +828,14 @@ fn print_output(out: &Output<'_>, one_valence: bool, is_e2: bool) {
             println!("  Rabi Ω/2π        {rabi:.6} MHz   (π-pulse = {tpi:.4} μs)");
         }
     }
-    println!("  est. 1σ          {}", out.uncertainty.basis);
+    if let Some(u) = unc {
+        println!("  est. 1σ          {}", u.basis);
+    }
     if let Some(note) = out.uncertainty_note {
         println!("  {note}");
     }
     if !one_valence {
-        if let Some(caveat) = &out.uncertainty.caveat {
+        if let Some(caveat) = unc.and_then(|u| u.caveat.as_ref()) {
             println!("  caveat           {caveat}");
         }
     }

@@ -1,7 +1,11 @@
 //! Signed state2 − state1 isotope shifts. These calculations are independent of the King fit.
 
-use super::bspline::DiracSpinor;
+use super::all_order::{
+    residual_converged, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
+};
+use super::bspline::{kappa_from_lj, DiracSpinor};
 use super::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+use super::hyperfine::orbital_box_edge_weight;
 use super::nucleus::{NuclearModel, DEFAULT_FERMI_SKIN_FM, FM_TO_BOHR};
 use crate::constants::{HA_TO_MHZ, M_E_AMU};
 use crate::nuclear_data::{NuclearData, NuclearRecord, NuclearValue};
@@ -223,6 +227,400 @@ pub fn df_isotope_shift(
         specific_mass_shift_mhz,
         isotope_shift_mhz,
     })
+}
+
+/// Basis settings for opt-in correlated EA-CCSD isotope shifts.
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct CcsdIsotopeConfig {
+    pub l_max: usize,
+    pub n_virt_per_kappa: usize,
+    pub n_spans: usize,
+    pub r_max: f64,
+    pub core_min_energy_au: Option<f64>,
+}
+
+impl Default for CcsdIsotopeConfig {
+    fn default() -> Self {
+        Self { l_max: 3, n_virt_per_kappa: 14, n_spans: 32, r_max: 40.0, core_min_energy_au: None }
+    }
+}
+
+/// Correlated four-component EA-CCSD transition isotope shift (`state2 - state1`,
+/// requested isotope minus reference). Independent of the empirical King fit.
+#[derive(Debug, Serialize)]
+pub struct CcsdIsotopeShift {
+    pub normal: NormalMassShift,
+    pub reference_a: u32,
+    pub reference_radius_fm: f64,
+    pub radius_fm: f64,
+    pub delta_r2_fm2: f64,
+    pub field_factor_mhz_per_fm2: f64,
+    pub field_step_spread_mhz_per_fm2: f64,
+    pub field_shift_mhz: f64,
+    pub k_sms_mhz_u: f64,
+    pub sms_step_spread_mhz_u: f64,
+    pub specific_mass_shift_mhz: f64,
+    pub isotope_shift_mhz: f64,
+    pub rydberg_extrapolated: [bool; 2],
+    pub max_valence_edge_weight: f64,
+    pub min_continuum_virtuals_per_kappa: usize,
+    pub basis: CcsdIsotopeConfig,
+}
+
+/// Maximum outer-10% cavity probability allowed for valence anchors in CCSD isotope shifts.
+const MAX_CCSD_ISOTOPE_EDGE_WEIGHT: f64 = 1.0e-4;
+
+fn min_continuum_virtuals(cs: &CoulombSpace) -> usize {
+    cs.virt_by_kap
+        .values()
+        .map(|indices| indices.iter().filter(|&&idx| cs.orbs[idx].energy_au > 0.0).count())
+        .min()
+        .unwrap_or(0)
+}
+
+/// Closed-shell Dirac-Coulomb total core energy `E_DF = 1/2 sum_c (2 j_c + 1) (<c|h_1|c> + eps_c)`
+/// in Hartrees (valid for any purely two-body exchange term including `lambda * p_i . p_j`).
+pub(crate) fn closed_core_df_energy_au(atom: &DiracFockAtom) -> f64 {
+    let mut e_tot = 0.0_f64;
+    let mut h1_cache = std::collections::BTreeMap::<i32, colmat::Mat<f64>>::new();
+    for orb in &atom.core_orbitals {
+        let h1 = h1_cache.entry(orb.kappa).or_insert_with(|| {
+            let bas = &atom.bases[&orb.kappa];
+            &bas.h_free + bas.build_local_potential(&atom.grid, &atom.v_nuc)
+        });
+        let mut h1_exp = 0.0_f64;
+        for (j, &cj) in orb.coeffs.iter().enumerate() {
+            let mut row_acc = 0.0_f64;
+            for (i, &ci) in orb.coeffs.iter().enumerate() {
+                row_acc += ci * h1[(i, j)];
+            }
+            h1_exp += cj * row_acc;
+        }
+        e_tot += 0.5 * (2.0 * orb.j + 1.0) * (h1_exp + orb.energy_au);
+    }
+    e_tot
+}
+
+fn ccsd_core_and_valence(
+    atom: &DiracFockAtom,
+    anchors: &[&StateSpec],
+    lambda: f64,
+    cfg: &CcsdIsotopeConfig,
+) -> Result<(f64, Vec<f64>, usize)> {
+    if atom.core_orbitals.is_empty() {
+        return Ok((0.0, vec![0.0; anchors.len()], 0));
+    }
+    let lccsd = LccsdConfig {
+        l_max: cfg.l_max,
+        n_virt_per_kappa: cfg.n_virt_per_kappa,
+        k_max: 2 * cfg.l_max,
+        kernel_rank_tol: 1.0e-12,
+        max_iters: 120,
+        tol: 1.0e-12,
+        mixing: 0.65,
+        core_min_energy_au: cfg.core_min_energy_au,
+    };
+    let cs = CoulombSpace::build(atom, &lccsd).with_sms(atom, lambda)?;
+    let min_continuum = min_continuum_virtuals(&cs);
+    ensure!(
+        min_continuum >= 1,
+        "CCSD isotope shift basis has 0 positive-energy continuum virtuals in at least one channel (n_virt={}, r_max={} a0); increase n_virt or reduce r_max so core-valence SMS is not starved",
+        cfg.n_virt_per_kappa,
+        cfg.r_max
+    );
+    let core = solve_ccsd_core(&cs, &lccsd);
+    ensure!(
+        core.is_converged(),
+        "CCSD core did not converge during isotope shift (residual {:e})",
+        core.core.final_residual
+    );
+    let mut deltas = Vec::with_capacity(anchors.len());
+    for state in anchors {
+        let kap = kappa_from_lj(state.l, state.j);
+        let occupied = atom.core_orbitals.iter().filter(|o| o.kappa == kap).count();
+        let ord = state
+            .n
+            .checked_sub(state.l + 1 + occupied)
+            .context("requested state is occupied in the core")?;
+        let v_idx = cs.virt_by_kap.get(&kap).and_then(|list| list.get(ord)).copied().with_context(
+            || format!("orbital {} missing from CCSD virtual space", state.display_label()),
+        )?;
+        let val = solve_ccsd_valence(&cs, &core, v_idx, &lccsd);
+        ensure!(
+            residual_converged(val.final_residual, lccsd.tol),
+            "EA-CCSD valence {} did not converge (residual {:e})",
+            state.display_label(),
+            val.final_residual
+        );
+        deltas.push(val.delta_e_au);
+    }
+    Ok((core.e_corr_core_au, deltas, min_continuum))
+}
+
+fn validate_ccsd_isotope_basis(basis: &CcsdIsotopeConfig, max_l: usize) -> Result<()> {
+    ensure!(
+        basis.l_max >= max_l.max(1)
+            && basis.n_virt_per_kappa >= 2
+            && basis.n_spans >= 12
+            && basis.r_max.is_finite()
+            && basis.r_max >= 10.0,
+        "CCSD isotope shift requires l_max >= max(state l, 1), n_virt >= 2, n_spans >= 12 and r_max >= 10 a0"
+    );
+    Ok(())
+}
+
+/// First-principles correlated EA-CCSD mass and field shifts on a common finite-field
+/// Dirac–Coulomb basis. Core orbitals relax and two-body `lambda * p_i . p_j` enters
+/// both Dirac–Fock exchange and the CCSD/EA-CCSD contractions.
+///
+/// States at `n == n_base(l)` are solved directly by EA-CCSD; single-channel Rydberg
+/// states (`n > n_base(l)`) are evaluated relative to the same closed-shell ion core via
+/// [`RydbergFiniteFieldSample::from_series_anchor`] anchored at `n_base(l)`.
+pub fn ccsd_isotope_shift(
+    data: &AtomData,
+    reference_a: u32,
+    states: [&StateSpec; 2],
+    basis: CcsdIsotopeConfig,
+) -> Result<CcsdIsotopeShift> {
+    ensure!(
+        data.is_one_valence() && data.z_net > 0,
+        "CCSD isotope shift requires one valence electron"
+    );
+    let nucleus = requested_isotope(data)?;
+    let [a, b] = states;
+    ensure!(
+        a.n != b.n || a.l != b.l || a.j != b.j,
+        "CCSD isotope shift requires distinct electronic states"
+    );
+    validate_closed_core(nucleus.z, data.z_net).map_err(anyhow::Error::msg)?;
+    validate_ccsd_isotope_basis(&basis, states[0].l.max(states[1].l))?;
+    let mut anchors = Vec::with_capacity(2);
+    let mut rydberg_extrapolated = [false; 2];
+    for (idx, state) in states.iter().enumerate() {
+        let n_base = data.n_base(state.l);
+        ensure!(
+            state.s == 0.5 && state.f.is_none() && state.l <= basis.l_max && state.n >= n_base,
+            "CCSD isotope shift requires one-valence electronic states with n >= n_base(l) and l <= l_max"
+        );
+        rydberg_extrapolated[idx] = state.n > n_base;
+        anchors.push(StateSpec {
+            n: n_base,
+            l: state.l,
+            s: state.s,
+            j: state.j,
+            f: None,
+            nu_target: None,
+        });
+    }
+    let anchor_refs = [&anchors[0], &anchors[1]];
+    let r = radius(nucleus.z, nucleus.a)?;
+    let reference = radius(nucleus.z, reference_a)?;
+    let mut cfg = DcbConfig::coulomb_only(nucleus.z, Some(reference_a), data.z_net);
+    cfg.n_spans = basis.n_spans;
+    cfg.r_max = basis.r_max;
+    cfg.l_max = basis.l_max;
+    cfg.nuclear = NuclearModel::fermi_with_diffuseness(
+        nucleus.z,
+        reference.value,
+        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
+    );
+    let NuclearModel::Fermi { r_rms_fm, a_bohr, .. } = cfg.nuclear else {
+        anyhow::bail!("CCSD isotope shift requires a finite Fermi nucleus");
+    };
+    let center = DiracFockAtom::solve(cfg);
+    let mut max_valence_edge_weight = 0.0_f64;
+    for anchor in anchor_refs {
+        let orb = bound(&center, anchor)?;
+        let edge = orbital_box_edge_weight(&center, orb);
+        ensure!(
+            (0.0..=MAX_CCSD_ISOTOPE_EDGE_WEIGHT).contains(&edge),
+            "{} is compressed by the {} a0 radial box (outer-10% probability {:.3e} > {:.1e}); enlarge r_max",
+            anchor.display_label(),
+            center.cfg.r_max,
+            edge,
+            MAX_CCSD_ISOTOPE_EDGE_WEIGHT
+        );
+        max_valence_edge_weight = max_valence_edge_weight.max(edge);
+    }
+    let (_, center_corr, min_continuum_virtuals_per_kappa) =
+        ccsd_core_and_valence(&center, &anchor_refs, 0.0, &basis)?;
+    let r_ha = 0.5 * (data.z_net as f64).powi(2);
+
+    let level_energy_rel_ion = |idx: usize, anchor_e: f64| -> Result<f64> {
+        if !rydberg_extrapolated[idx] {
+            return Ok(anchor_e);
+        }
+        let sample = RydbergFiniteFieldSample::from_series_anchor(
+            data.z_net,
+            anchors[idx].n as u32,
+            0.0,
+            anchor_e,
+        )?;
+        let nu = (states[idx].n as f64) - sample.quantum_defect;
+        ensure!(nu.is_finite() && nu > 0.0, "Rydberg effective principal quantum number invalid");
+        Ok(-r_ha / (nu * nu))
+    };
+
+    let center_anchor_e = [
+        bound(&center, anchor_refs[0])?.energy_au + center_corr[0],
+        bound(&center, anchor_refs[1])?.energy_au + center_corr[1],
+    ];
+    let center_level_e = [
+        level_energy_rel_ion(0, center_anchor_e[0])?,
+        level_energy_rel_ion(1, center_anchor_e[1])?,
+    ];
+    let freq_au = center_level_e[1] - center_level_e[0];
+    let normal = normal_mass_shift(data, reference_a, freq_au * HA_TO_MHZ)?;
+
+    let perturbed_transition_delta = |atom: &DiracFockAtom, lambda: f64| -> Result<f64> {
+        let (_, corr, _) = ccsd_core_and_valence(atom, &anchor_refs, lambda, &basis)?;
+        let mut level_delta = [0.0; 2];
+        for idx in 0..2 {
+            let anchor_delta =
+                energy_change(&center, atom, anchor_refs[idx])? + (corr[idx] - center_corr[idx]);
+            level_delta[idx] = if !rydberg_extrapolated[idx] {
+                anchor_delta
+            } else {
+                level_energy_rel_ion(idx, center_anchor_e[idx] + anchor_delta)?
+                    - center_level_e[idx]
+            };
+        }
+        Ok(level_delta[1] - level_delta[0])
+    };
+
+    // Field shift via central finite difference in <r^2> at fixed Fermi diffuseness.
+    let h_r2 = 0.08 * r_rms_fm.powi(2);
+    let (field_slope, field_step_spread) = derivative(r_rms_fm.powi(2), h_r2, |r2| {
+        let mut c = center.cfg.clone();
+        c.nuclear = NuclearModel::fermi_with_diffuseness(c.z, r2.sqrt(), a_bohr / FM_TO_BOHR);
+        let atom = DiracFockAtom::solve_on_grid(c, center.grid.clone());
+        perturbed_transition_delta(&atom, 0.0)
+    })?;
+    let delta_r2_fm2 = r.value.powi(2) - reference.value.powi(2);
+    let field_factor_mhz_per_fm2 = field_slope * HA_TO_MHZ;
+    let field_step_spread_mhz_per_fm2 = field_step_spread * HA_TO_MHZ;
+    let field_shift_mhz = field_factor_mhz_per_fm2 * delta_r2_fm2;
+
+    // Specific mass shift via central finite difference in lambda * sum_{i < j} p_i . p_j.
+    let (k_sms_mhz_u, sms_step_spread_mhz_u) = if center.core_orbitals.is_empty() {
+        (0.0, 0.0)
+    } else {
+        let (slope, spread) = derivative(0.0, 1.0e-4, |lambda| {
+            let atom = DiracFockAtom::solve_on_grid_with_sms(
+                center.cfg.clone(),
+                center.grid.clone(),
+                lambda,
+            );
+            perturbed_transition_delta(&atom, lambda)
+        })?;
+        let scale = HA_TO_MHZ * M_E_AMU;
+        (-slope * scale, spread * scale)
+    };
+
+    let specific_mass_shift_mhz =
+        k_sms_mhz_u * inverse_mass_difference(normal.requested_mass_u, normal.reference_mass_u)?;
+    let isotope_shift_mhz =
+        normal.normal_mass_shift_mhz + specific_mass_shift_mhz + field_shift_mhz;
+    Ok(CcsdIsotopeShift {
+        normal,
+        reference_a,
+        reference_radius_fm: reference.value,
+        radius_fm: r.value,
+        delta_r2_fm2,
+        field_factor_mhz_per_fm2,
+        field_step_spread_mhz_per_fm2,
+        field_shift_mhz,
+        k_sms_mhz_u,
+        sms_step_spread_mhz_u,
+        specific_mass_shift_mhz,
+        isotope_shift_mhz,
+        rydberg_extrapolated,
+        max_valence_edge_weight,
+        min_continuum_virtuals_per_kappa,
+        basis,
+    })
+}
+
+/// Compute single-channel correlated CCSD/EA-CCSD Rydberg isotope derivatives (`dE_ion/dxi`,
+/// `dmu/dxi`) for channel `(l, j)` anchored at `n_base(l)`.
+pub fn ccsd_rydberg_isotope_derivatives(
+    data: &AtomData,
+    reference_a: u32,
+    l: usize,
+    j: f64,
+    basis: CcsdIsotopeConfig,
+) -> Result<RydbergIsotopeDerivatives> {
+    ensure!(
+        data.is_one_valence() && data.z_net > 0,
+        "CCSD Rydberg isotope derivatives require one valence electron"
+    );
+    let nucleus = requested_isotope(data)?;
+    validate_closed_core(nucleus.z, data.z_net).map_err(anyhow::Error::msg)?;
+    validate_ccsd_isotope_basis(&basis, l)?;
+    let anchor = StateSpec { n: data.n_base(l), l, s: 0.5, j, f: None, nu_target: None };
+    let reference = radius(nucleus.z, reference_a)?;
+    let mut cfg = DcbConfig::coulomb_only(nucleus.z, Some(reference_a), data.z_net);
+    cfg.n_spans = basis.n_spans;
+    cfg.r_max = basis.r_max;
+    cfg.l_max = basis.l_max;
+    cfg.nuclear = NuclearModel::fermi_with_diffuseness(
+        nucleus.z,
+        reference.value,
+        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
+    );
+    let NuclearModel::Fermi { r_rms_fm, a_bohr, .. } = cfg.nuclear else {
+        anyhow::bail!("CCSD Rydberg isotope derivatives require a finite Fermi nucleus");
+    };
+    let center = DiracFockAtom::solve(cfg);
+    let center_orb = bound(&center, &anchor)?;
+    let edge = orbital_box_edge_weight(&center, center_orb);
+    ensure!(
+        (0.0..=MAX_CCSD_ISOTOPE_EDGE_WEIGHT).contains(&edge),
+        "{} is compressed by the {} a0 radial box (outer-10% probability {:.3e} > {:.1e}); enlarge r_max",
+        anchor.display_label(),
+        center.cfg.r_max,
+        edge,
+        MAX_CCSD_ISOTOPE_EDGE_WEIGHT
+    );
+    let center_e_df_anchor = center_orb.energy_au;
+    let (_, center_val_deltas, _) = ccsd_core_and_valence(&center, &[&anchor], 0.0, &basis)?;
+    let center_e_val = center_e_df_anchor + center_val_deltas[0];
+    let r2_ref = r_rms_fm.powi(2);
+
+    let sample_at = |atom: &DiracFockAtom, lambda: f64| -> Result<RydbergFiniteFieldSample> {
+        let (e_corr_core, val_deltas, _) = ccsd_core_and_valence(atom, &[&anchor], lambda, &basis)?;
+        let e_ion = closed_core_df_energy_au(atom) + e_corr_core;
+        let e_val = center_e_val
+            + energy_change(&center, atom, &anchor)?
+            + (val_deltas[0] - center_val_deltas[0]);
+        RydbergFiniteFieldSample::from_series_anchor(
+            data.z_net,
+            anchor.n as u32,
+            e_ion,
+            e_ion + e_val,
+        )
+    };
+
+    rydberg_isotope_derivatives_from_finite_field(
+        data.z_net,
+        r2_ref,
+        0.08 * r2_ref,
+        1.0e-4,
+        |r2| {
+            let mut c = center.cfg.clone();
+            c.nuclear = NuclearModel::fermi_with_diffuseness(c.z, r2.sqrt(), a_bohr / FM_TO_BOHR);
+            let atom = DiracFockAtom::solve_on_grid(c, center.grid.clone());
+            sample_at(&atom, 0.0)
+        },
+        |lambda| {
+            let atom = DiracFockAtom::solve_on_grid_with_sms(
+                center.cfg.clone(),
+                center.grid.clone(),
+                lambda,
+            );
+            sample_at(&atom, lambda)
+        },
+    )
 }
 
 /// Linear field shift relative to an evaluated reference isotope. Restricted

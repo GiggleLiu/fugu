@@ -2840,8 +2840,19 @@ impl OpenCoreWorkspace {
         open_core_shells: &[(usize, usize)],
         ip_holes: Option<&BTreeMap<usize, CbsIpHoleState>>,
     ) -> Option<Self> {
+        Self::try_build(df, eng, ci, open_core_shells, ip_holes)
+            .expect("open-core workspace calculation failed")
+    }
+
+    fn try_build(
+        df: &DiracFockAtom,
+        eng: &SigmaInfEngine,
+        ci: &DivalentCiSpace,
+        open_core_shells: &[(usize, usize)],
+        ip_holes: Option<&BTreeMap<usize, CbsIpHoleState>>,
+    ) -> Result<Option<Self>, String> {
         if open_core_shells.is_empty() {
-            return None;
+            return Ok(None);
         }
         let mut open_core_cs_ids: Vec<usize> = Vec::new();
         let mut open_core_df_map: BTreeMap<usize, usize> = BTreeMap::new();
@@ -2859,12 +2870,12 @@ impl OpenCoreWorkspace {
             }
         }
         if open_core_cs_ids.is_empty() {
-            return None;
+            return Ok(None);
         }
         let core_hole_energies: BTreeMap<usize, f64> = if let Some(ip_holes) = ip_holes {
             open_core_cs_ids.iter().map(|&c| (c, ip_holes[&c].e_hole_cbs_au)).collect()
         } else if ci.cfg.include_sigma1 {
-            eng.solve_core_hole_energies(&open_core_cs_ids)
+            eng.try_solve_core_hole_energies(&open_core_cs_ids)?
         } else {
             open_core_cs_ids.iter().map(|&cid| (cid, eng.cs.orbs[cid].energy_au)).collect()
         };
@@ -2881,7 +2892,7 @@ impl OpenCoreWorkspace {
             &n_active_by_kap,
             apply_sigma2,
         );
-        Some(Self { open_core_cs_ids, open_core_df_map, core_hole_energies, ocf })
+        Ok(Some(Self { open_core_cs_ids, open_core_df_map, core_hole_energies, ocf }))
     }
 
     /// Different pair parents can share a particle with the other side's pair.
@@ -3583,7 +3594,7 @@ pub fn try_solve_divalent_clock_4c(
     if ci.target_orbital(-1).is_none() || ci.target_orbital(1).is_none() {
         return Err("insufficient clock CI basis: need both s1/2 and p1/2 valence orbitals".into());
     }
-    let ws = OpenCoreWorkspace::build(df, eng, &ci, &cfg.open_core_shells, ip_holes.as_ref());
+    let ws = OpenCoreWorkspace::try_build(df, eng, &ci, &cfg.open_core_shells, ip_holes.as_ref())?;
     Ok(solve_clock_with_workspace(df, eng, cfg, &ci, ws.as_ref()))
 }
 

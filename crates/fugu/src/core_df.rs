@@ -1796,11 +1796,13 @@ pub fn load_or_solve_core_znet(
         brueckner,
     };
 
+    #[cfg(not(target_arch = "wasm32"))]
     if let Some(ref p) = cache_path {
         if let Some(parent) = p.parent() {
-            let _ = std::fs::create_dir_all(parent);
+            if let Ok(bytes) = serde_json::to_vec(&data) {
+                let _ = crate::disk_cache::write_atomic(p, parent, &bytes);
+            }
         }
-        let _ = std::fs::write(p, serde_json::to_string(&data)?);
     }
     Ok(data)
 }

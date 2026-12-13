@@ -237,13 +237,13 @@ fn solve_with_full_holes(
         },
     );
     let small_sigma =
-        small_eng.solve_core_hole_energies(&targets.values().copied().collect::<Vec<_>>());
+        small_eng.try_solve_core_hole_energies(&targets.values().copied().collect::<Vec<_>>())?;
     drop(small_eng);
     let full_sigma;
     let full = match full_holes {
         Some(full) => full,
         None => {
-            full_sigma = eng_full.solve_core_hole_energies(core_ids);
+            full_sigma = eng_full.try_solve_core_hole_energies(core_ids)?;
             &full_sigma
         }
     };

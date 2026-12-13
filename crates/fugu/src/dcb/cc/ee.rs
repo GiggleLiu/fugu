@@ -324,28 +324,50 @@ impl<'a> EeResponse<'a> {
     }
 
     /// Share the costly real operator applications across both quadrature grids.
-    pub(super) fn imaginary_basis(&self, frequencies: &[f64]) -> Option<solver::ShiftedBasis<'_>> {
+    pub(super) fn imaginary_basis_checked(
+        &self,
+        frequencies: &[f64],
+        check_cancel: &(dyn Fn() -> Result<()> + Sync),
+    ) -> Result<Option<solver::ShiftedBasis<'_>>> {
+        check_cancel()?;
         self.odd.inner.hbar.ladders.prepare_virtual_matrices();
         // Bound the extra basis storage even for large excitation spaces.
         let limit =
             (256 * 1024 * 1024 / std::mem::size_of_val(self.drive.as_slice()).max(1)).min(256);
-        solver::ShiftedBasis::build(&self.drive, frequencies, limit, |v| self.odd.apply(v, false))
+        solver::ShiftedBasis::build_checked(
+            &self.drive,
+            frequencies,
+            limit,
+            |v| self.odd.apply(v, false),
+            check_cancel,
+        )
     }
 
     pub(super) fn imaginary_sweep(&self, frequencies: &[f64]) -> Result<Vec<EePolarizabilities>> {
-        let basis = self.imaginary_basis(frequencies);
+        self.imaginary_sweep_checked(frequencies, &|| Ok(()))
+    }
+
+    pub(super) fn imaginary_sweep_checked(
+        &self,
+        frequencies: &[f64],
+        check_cancel: &(dyn Fn() -> Result<()> + Sync),
+    ) -> Result<Vec<EePolarizabilities>> {
+        let basis = self.imaginary_basis_checked(frequencies, check_cancel)?;
         let amplitudes = frequencies
             .par_iter()
             .map(|&xi| {
+                check_cancel()?;
                 if let Some(x) = basis.as_ref().and_then(|b| {
                     b.solve(xi, &self.odd.inner.basis.diagonal, |v| self.odd.apply(v, false))
                 }) {
                     return Ok(x);
                 }
-                self.imaginary_amplitudes(xi).with_context(|| format!("CCSD response at ξ={xi} Ha"))
+                self.imaginary_amplitudes_checked(xi, check_cancel)
+                    .with_context(|| format!("CCSD response at ξ={xi} Ha"))
             })
             .collect::<Result<Vec<_>>>()?;
         drop(basis);
+        check_cancel()?;
         Ok(self.imaginary_responses(&amplitudes))
     }
 
@@ -360,6 +382,15 @@ impl<'a> EeResponse<'a> {
     }
 
     fn imaginary_amplitudes(&self, xi: f64) -> Result<Vec<f64>> {
+        self.imaginary_amplitudes_checked(xi, &|| Ok(()))
+    }
+
+    fn imaginary_amplitudes_checked(
+        &self,
+        xi: f64,
+        check_cancel: &(dyn Fn() -> Result<()> + Sync),
+    ) -> Result<Vec<f64>> {
+        check_cancel()?;
         ensure!(self.odd.symmetry == (1, 1), "polarizability requires a rank-1 odd tensor");
         ensure!(xi.is_finite() && xi >= 0.0, "imaginary frequency must be finite and nonnegative");
         let diagonal = &self.odd.inner.basis.diagonal;
@@ -380,7 +411,7 @@ impl<'a> EeResponse<'a> {
             })
             .collect();
         let max_diag = diagonal.iter().map(|d| d.hypot(xi)).fold(1.0, f64::max);
-        solver::linear_preconditioned(
+        solver::linear_preconditioned_checked(
             &rhs,
             1e-14,
             max_diag,
@@ -399,6 +430,7 @@ impl<'a> EeResponse<'a> {
                 y.extend(yi);
                 y
             },
+            check_cancel,
         )
     }
 

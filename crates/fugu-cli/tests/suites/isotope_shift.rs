@@ -217,9 +217,57 @@ fn test_df_isotope_shift_rejects_incompatible_or_unsupported_requests() {
     let mut args = vec!["transition", "7Li", "2S1/2", "2P3/2", "--df-isotope-shift"];
     assert_error(&args, "--isotope-reference");
     args.extend(["--isotope-reference", "6"]);
-    for option in ["--normal-mass-shift-only", "--field-shift-only", "--isotope-shift-only"] {
+    for option in [
+        "--normal-mass-shift-only",
+        "--field-shift-only",
+        "--isotope-shift-only",
+        "--cc-isotope-shift",
+    ] {
         assert_error(&[&args[..], &[option]].concat(), "cannot be used with");
     }
     args[3] = "20P3/2";
     assert_error(&args, "lowest electronic valence orbital");
+}
+
+#[test]
+fn test_cc_isotope_shift_opt_in_and_rydberg_dispatch() {
+    use crate::command::assert_error;
+    let mut args = vec!["transition", "7Li", "2S1/2", "2P3/2", "--cc-isotope-shift"];
+    assert_error(&args, "--isotope-reference");
+    args.extend(["--isotope-reference", "6"]);
+    for option in [
+        "--normal-mass-shift-only",
+        "--field-shift-only",
+        "--isotope-shift-only",
+        "--df-isotope-shift",
+    ] {
+        assert_error(&[&args[..], &[option]].concat(), "cannot be used with");
+    }
+    // Compact correlated run on 7Li-6Li including Rydberg endpoint extrapolation.
+    let out = transition(&[
+        "7Li",
+        "2S1/2",
+        "30P3/2",
+        "--isotope-reference",
+        "6",
+        "--cc-isotope-shift",
+        "--cc-l-max",
+        "1",
+        "--cc-n-virt",
+        "6",
+        "--cc-n-spans",
+        "18",
+    ]);
+    assert_eq!(
+        out["method"],
+        json!(["dirac_fock", "ccsd", "ea_eom_ccsd", "normal_mass_shift", "specific_mass_shift"])
+    );
+    assert_eq!(out["uncertainty_status"], "unavailable");
+    assert_eq!(out["components"]["rydberg_extrapolated"], json!([false, true]));
+    assert!(out["components"]["min_continuum_virtuals_per_kappa"].as_u64().unwrap() >= 1);
+    let total = out["isotope_shift_mhz"].as_f64().unwrap();
+    let nms = out["components"]["normal"]["normal_mass_shift_mhz"].as_f64().unwrap();
+    let sms = out["components"]["specific_mass_shift_mhz"].as_f64().unwrap();
+    let field = out["components"]["field_shift_mhz"].as_f64().unwrap();
+    assert!((total - (nms + sms + field)).abs() < 1e-9);
 }

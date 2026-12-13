@@ -2325,7 +2325,45 @@ impl T1CoulombFactors {
             })
             .unzip();
 
-        Self { n_orb, b_t1, b_vv_col, b_vv_row }
+        // Optional T1-dressed signed rank-one channel (e.g. lambda * p_i . p_j SMS)
+        let signed_k1 = cs.signed_k1.as_ref().map(|src| {
+            let mut u1 = vec![0.0; n_orb * n_orb];
+            for p in 0..n_orb {
+                for q in 0..n_orb {
+                    u1[p * n_orb + q] = src.reduced_me(p, q);
+                }
+            }
+            for &m in &cs.virt_indices {
+                let pairs = &t1_by_virt[m];
+                if pairs.is_empty() {
+                    continue;
+                }
+                for q in 0..n_orb {
+                    let mut val = u1[m * n_orb + q];
+                    for &(c, tmc) in pairs {
+                        val -= tmc * src.reduced_me(c, q);
+                    }
+                    u1[m * n_orb + q] = val;
+                }
+            }
+            let mut u2 = u1.clone();
+            for p in 0..n_orb {
+                for &a in &cs.core_indices {
+                    let pairs = &t1_by_core[a];
+                    if pairs.is_empty() {
+                        continue;
+                    }
+                    let mut val = u2[p * n_orb + a];
+                    for &(r, tra) in pairs {
+                        val += tra * u1[p * n_orb + r];
+                    }
+                    u2[p * n_orb + a] = val;
+                }
+            }
+            crate::dcb::sms::SignedRankOneChannel::new(src.coupling, n_orb, u2)
+        });
+
+        Self { n_orb, b_t1, b_vv_col, b_vv_row, signed_k1 }
     }
 
     #[inline]
@@ -2335,14 +2373,22 @@ impl T1CoulombFactors {
 
     #[inline]
     pub(crate) fn x_k(&self, k: usize, p: usize, q: usize, r: usize, s: usize) -> f64 {
-        let (Some(bpr), Some(bqs)) = (self.b_factor(k, p, r), self.b_factor(k, q, s)) else {
-            return 0.0;
-        };
-        let mut dot = 0.0;
-        for (x, y) in bpr.iter().zip(bqs.iter()) {
-            dot += x * y;
+        let mut val =
+            if let (Some(bpr), Some(bqs)) = (self.b_factor(k, p, r), self.b_factor(k, q, s)) {
+                let mut dot = 0.0;
+                for (x, y) in bpr.iter().zip(bqs.iter()) {
+                    dot += x * y;
+                }
+                phase_int(k as i32) * dot
+            } else {
+                0.0
+            };
+        if k == 1 {
+            if let Some(term) = &self.signed_k1 {
+                val += term.x_k(1, p, q, r, s);
+            }
         }
-        phase_int(k as i32) * dot
+        val
     }
 
     pub(crate) fn x_tilde_k(
@@ -2359,8 +2405,9 @@ impl T1CoulombFactors {
         let oq = &cs.orbs[q];
         let or_ = &cs.orbs[r];
         let os = &cs.orbs[s];
+        let k_lim = self.b_t1.len().saturating_sub(1).max(usize::from(self.signed_k1.is_some()));
         let k_lo = op.l.abs_diff(os.l).max(oq.l.abs_diff(or_.l));
-        let k_hi = (op.l + os.l).min(oq.l + or_.l).min(self.b_t1.len().saturating_sub(1));
+        let k_hi = (op.l + os.l).min(oq.l + or_.l).min(k_lim);
         let two_k_p1 = (2 * k + 1) as f64;
         for kp in k_lo..=k_hi {
             if !(op.l + os.l + kp).is_multiple_of(2) || !(oq.l + or_.l + kp).is_multiple_of(2) {

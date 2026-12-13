@@ -702,14 +702,14 @@ fn regular_coulomb_phase_at_x(e_au: f64, l: usize, z_net: f64, x_ref: f64, hx: f
     (u0 / w).atan2(w * du_dr - wp * u0)
 }
 
-/// Squared energy-normalized bound-free radial dipole matrix element `|<E, l' | r | nu, l0>|^2`
-/// (in `a0^2 / E_h`, where `<E' | E> = delta(E' - E)`).
+/// Signed energy-normalized bound-free radial dipole matrix element `<E, l' | r | nu, l0>`
+/// (in `a0 / E_h^(1/2)`, where `<E' | E> = delta(E' - E)`).
 ///
 /// Computes the exact Milne-WKB normalized, quantum-defect-shifted (`pi * delta_p`) continuum
 /// radial wavefunction on the identical `x = sqrt(r)` Numerov grid as the bound Rydberg state,
 /// capturing alkali Cooper minima and core polarization `alpha_d` without hydrogenic approximations.
 #[allow(clippy::too_many_arguments)]
-pub fn bound_free_radial_dipole_sq(
+pub fn bound_free_radial_dipole(
     nu: f64,
     l0: usize,
     alpha_d: f64,
@@ -804,11 +804,27 @@ pub fn bound_free_radial_dipole_sq(
     }
 
     // Radial dipole integral: int u_c(r) r u_b(r) dr = int 2 x^4 y_c(x) y_b(x) dx
-    let rad_me = simpson_integral(stop_idx, n_b - 1, hx, |i| {
+    simpson_integral(stop_idx, n_b - 1, hx, |i| {
         let x = xs_b[i];
         let x2 = x * x;
         2.0 * x2 * x2 * yc[i] * yb[i]
-    });
+    })
+}
+
+/// Squared energy-normalized bound-free radial dipole matrix element `|<E, l' | r | nu, l0>|^2`
+/// (in `a0^2 / E_h`, where `<E' | E> = delta(E' - E)`).
+#[allow(clippy::too_many_arguments)]
+pub fn bound_free_radial_dipole_sq(
+    nu: f64,
+    l0: usize,
+    alpha_d: f64,
+    r_in: f64,
+    z_net: f64,
+    e_cont_au: f64,
+    lp: usize,
+    delta_p: f64,
+) -> f64 {
+    let rad_me = bound_free_radial_dipole(nu, l0, alpha_d, r_in, z_net, e_cont_au, lp, delta_p);
     rad_me * rad_me
 }
 

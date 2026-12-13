@@ -28,6 +28,8 @@ mod nuclear_sensitivity;
 mod pair_interactions_3d;
 #[path = "suites/polarizability.rs"]
 mod polarizability;
+#[path = "suites/public_api.rs"]
+mod public_api;
 #[path = "suites/quadrupole.rs"]
 mod quadrupole;
 #[path = "suites/radial.rs"]

@@ -89,8 +89,11 @@ pub use dcb::cache::{
     DCB_CACHE_SCHEMA_VERSION,
 };
 pub use dcb::cc::{
-    compute_cc_properties, compute_cc_properties_cached, CcConfig, CcReport, CcSectorKind,
-    CcStateReport, CcTransitionReport, NuclearMoments,
+    check_cc_dispersion_budget, check_cc_properties_budget, compute_cc_imag_curves_bounded,
+    compute_cc_properties, compute_cc_properties_bounded, compute_cc_properties_cached,
+    estimate_cc_dispersion_workspace, estimate_cc_properties_workspace, CancelToken, CcConfig,
+    CcReport, CcSectorKind, CcStateReport, CcTransitionReport, CcWorkspaceEstimate, NuclearMoments,
+    ResourceBudget, ResourceBudgetError, ResourceUsageReport,
 };
 pub use dcb::ci_mbpt::{
     solve_divalent_clock_4c, solve_sector_1o_with_open_core, try_solve_divalent_clock_4c,

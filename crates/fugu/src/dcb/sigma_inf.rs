@@ -151,6 +151,82 @@ pub struct BruecknerState {
     pub iterations: usize,
 }
 
+struct HoleChannel<'a> {
+    n: usize,
+    b: &'a [f64],
+    // [screened, bare] at zero followed by each imaginary-frequency node.
+    samples: Vec<[f64; 2]>,
+}
+
+fn hole_projection(b: &[f64], bare: &Mat<f64>, screened: Option<&Mat<f64>>) -> [f64; 2] {
+    let project = |matrix: &Mat<f64>| {
+        b.iter()
+            .enumerate()
+            .map(|(j, &bj)| {
+                let col = crate::linalg::mat_col_as_slice(matrix, j);
+                bj * b.iter().zip(col).map(|(x, y)| x * y).sum::<f64>()
+            })
+            .sum()
+    };
+    let m = project(bare);
+    [screened.map_or(m, project), m]
+}
+
+fn hole_integral(
+    samples: &[[f64; 2]],
+    de: f64,
+    occupied: bool,
+    nodes: &[f64],
+    weights: &[f64],
+) -> [f64; 2] {
+    debug_assert_eq!(samples.len(), nodes.len() + 1);
+    debug_assert_eq!(weights.len(), nodes.len());
+    let sign = if de > 0. || (occupied && de == 0.) { 0.5 } else { -0.5 };
+    let [s0, b0] = samples[0];
+    let mut result = [sign * s0, sign * b0];
+    if de.abs() > 1e-15 {
+        for ((&[s, b], &omega), &weight) in samples[1..].iter().zip(nodes).zip(weights) {
+            let coeff = weight * de / (de * de + omega * omega);
+            result[0] += coeff * (s - s0);
+            result[1] += coeff * (b - b0);
+        }
+    }
+    result
+}
+
+// Solve E = E_DF + Sigma(E) on the bound branch near E_DF. Start with
+// half mixing, then use the slope from the last two residuals. Reject
+// extrapolation away from the local update or beyond a full mixing step.
+fn hole_root(df: f64, mut sigma: impl FnMut(f64) -> f64) -> Result<f64, String> {
+    let mut energy = df;
+    let mut previous = None;
+    for evaluation in 1..=8 {
+        if !energy.is_finite() || energy >= 0.0 {
+            return Err(format!("unbound core-hole trial {energy} Ha"));
+        }
+        let residual = df + sigma(energy) - energy;
+        if !residual.is_finite() {
+            return Err("nonfinite core-hole self-energy".into());
+        }
+        if residual.abs() < 1.0e-8 {
+            return Ok(energy);
+        }
+        if evaluation == 8 {
+            return Err(format!("core-hole residual {residual:e} Ha at {energy} Ha"));
+        }
+        let mut mixing = 0.5;
+        if let Some((old_energy, old_residual)) = previous {
+            let factor = (energy - old_energy) / (old_residual - residual);
+            if factor > 0.0 && factor <= 1.0 && energy + factor * residual < 0.0 {
+                mixing = factor;
+            }
+        }
+        previous = Some((energy, residual));
+        energy += mixing * residual;
+    }
+    unreachable!()
+}
+
 impl SigmaInfEngine {
     /// Access the precomputed static (`Omega = 0`) all-order RPA screened core-polarization
     /// response matrix `W_k(0) = M_k(0) (I + M_k(0))^{-1}` (`r_k x r_k`) for multipole `k`.
@@ -282,15 +358,32 @@ impl SigmaInfEngine {
     /// Uses bare-denominator all-order RPA screening (without the valence hole-particle ladder `V_hp`),
     /// because `2h-1p` core-hole intermediate states `|a^{-1} b^{-1} m>` include an opposing hole-hole
     /// repulsion `+V_{hh}(a, b)` that cancels `-2 V_{hp}`.
+    ///
+    /// Panics for an invalid index or an unresolved root. Use
+    /// [`Self::try_solve_core_hole_energies`] for a fallible calculation.
     pub fn solve_core_hole_energy(&self, core_orb_idx: usize) -> f64 {
         self.solve_core_hole_energies(&[core_orb_idx])[&core_orb_idx]
     }
 
     /// Batch version of [`Self::solve_core_hole_energy`] that builds the bare-denominator RPA
     /// polarization tables `W_k^{(no-hp)}(i Omega)` once across all requested core holes.
+    /// Panics if any requested orbital has no converged bound root.
     pub fn solve_core_hole_energies(&self, core_ids: &[usize]) -> BTreeMap<usize, f64> {
+        self.try_solve_core_hole_energies(core_ids).expect("core-hole energy calculation failed")
+    }
+
+    /// Return only bound roots whose self-energy residual is below 1e-8 Ha.
+    pub fn try_solve_core_hole_energies(
+        &self,
+        core_ids: &[usize],
+    ) -> Result<BTreeMap<usize, f64>, String> {
         if core_ids.is_empty() {
-            return BTreeMap::new();
+            return Ok(BTreeMap::new());
+        }
+        for &id in core_ids {
+            if !self.cs.core_indices.contains(&id) {
+                return Err(format!("invalid core orbital {id}"));
+            }
         }
         let n_omega = self.omega_nodes.len();
         let build_m_imag = |k: usize, omega: f64| -> Mat<f64> {
@@ -369,104 +462,72 @@ impl SigmaInfEngine {
             m_mat
         };
 
-        // Precompute bare-denominator `M_k(i Omega)` and RPA `W_k(i Omega)` for `k = 0..=k_coul_max`
-        type BareRpaTable = (Vec<Mat<f64>>, Vec<Mat<f64>>, Mat<f64>, Mat<f64>);
-        let per_k: Vec<BareRpaTable> = (0..=self.k_coul_max)
+        // Only b^T W b and b^T M b enter the diagonal hole self-energy. Stream
+        // one frequency at a time and reuse its projections at every trial energy.
+        let per_k: Vec<_> = (0..=self.k_coul_max)
             .into_par_iter()
             .map(|k| {
-                let m0 = build_m_imag(k, 0.0);
-                let w0 = if self.cfg.include_screening {
-                    screen_response_matrix(&m0)
-                } else {
-                    m0.clone()
-                };
-                let mut m_vec = Vec::with_capacity(n_omega);
-                let mut w_vec = Vec::with_capacity(n_omega);
-                for &om in &self.omega_nodes {
-                    let mq = build_m_imag(k, om);
-                    let wq = if self.cfg.include_screening {
-                        screen_response_matrix(&mq)
-                    } else {
-                        mq.clone()
-                    };
-                    m_vec.push(mq);
-                    w_vec.push(wq);
+                let mut channels: Vec<Vec<_>> = core_ids
+                    .iter()
+                    .map(|&cid| {
+                        (0..self.cs.n_orb())
+                            .filter_map(|n| {
+                                let b = self.cs.b_factor(k, cid, n)?;
+                                Some(HoleChannel { n, b, samples: Vec::with_capacity(n_omega + 1) })
+                            })
+                            .collect()
+                    })
+                    .collect();
+                if self.cs.rank(k) > 0 && channels.iter().any(|list| !list.is_empty()) {
+                    for omega in std::iter::once(0.).chain(self.omega_nodes.iter().copied()) {
+                        let bare = build_m_imag(k, omega);
+                        let screened =
+                            self.cfg.include_screening.then(|| screen_response_matrix(&bare));
+                        for channel in channels.iter_mut().flatten() {
+                            channel.samples.push(hole_projection(
+                                channel.b,
+                                &bare,
+                                screened.as_ref(),
+                            ));
+                        }
+                    }
                 }
-                (m_vec, w_vec, m0, w0)
+                channels
             })
             .collect();
 
-        let eval_direct_and_fks = |cid: usize, energy_au: f64| -> (f64, Vec<f64>) {
-            let jv = self.cs.orbs[cid].j;
+        let eval_direct_and_fks = |target: usize, energy_au: f64| -> (f64, Vec<f64>) {
+            let jv = self.cs.orbs[core_ids[target]].j;
             let inv_2jv1 = 1.0 / (2.0 * jv + 1.0);
             let mut s_dir_tot = 0.0;
             let mut fks = vec![1.0; self.k_coul_max + 1];
-            for k in 0..=self.k_coul_max {
-                let rk = self.cs.rank(k);
-                if rk == 0 {
+            for (k, channels) in per_k.iter().enumerate() {
+                if self.cs.rank(k) == 0 {
                     continue;
                 }
-                let (ref m_vec, ref w_vec, ref m0, ref w0) = per_k[k];
                 let mut num_v = 0.0;
                 let mut den_v = 0.0;
-                for n in 0..self.cs.n_orb() {
-                    let Some(bcn) = self.cs.b_factor(k, cid, n) else { continue };
-                    let on = &self.cs.orbs[n];
+                for ch in &channels[target] {
+                    let on = &self.cs.orbs[ch.n];
                     let de = energy_au - on.energy_au;
-                    let s0 = if de > 0.0 || (on.is_core && de == 0.0) { 0.5 } else { -0.5 };
-                    let mut ks = Scale(s0) * w0;
-                    let mut kb = Scale(s0) * m0;
-                    if de.abs() > 1.0e-15 {
-                        for (q, &omega) in self.omega_nodes.iter().enumerate() {
-                            let c = self.omega_weights_over_pi[q] * de / (de * de + omega * omega);
-                            for col in 0..rk {
-                                let ws_q = crate::linalg::mat_col_as_slice(&w_vec[q], col);
-                                let mb_q = crate::linalg::mat_col_as_slice(&m_vec[q], col);
-                                let w0_sl = crate::linalg::mat_col_as_slice(w0, col);
-                                let m0_sl = crate::linalg::mat_col_as_slice(m0, col);
-                                let ks_sl = crate::linalg::mat_col_as_slice_mut(&mut ks, col);
-                                let kb_sl = crate::linalg::mat_col_as_slice_mut(&mut kb, col);
-                                for row in 0..rk {
-                                    ks_sl[row] += c * (ws_q[row] - w0_sl[row]);
-                                    kb_sl[row] += c * (mb_q[row] - m0_sl[row]);
-                                }
-                            }
-                        }
+                    let [mut qs, mut qb] = hole_integral(
+                        &ch.samples,
+                        de,
+                        on.is_core,
+                        &self.omega_nodes,
+                        &self.omega_weights_over_pi,
+                    );
+                    if (!on.is_core && de > 0.) || (on.is_core && de < 0.) {
+                        let bare = build_m_real(k, -de);
+                        let screened =
+                            self.cfg.include_screening.then(|| screen_response_matrix(&bare));
+                        let [ps, pb] = hole_projection(ch.b, &bare, screened.as_ref());
+                        let sign = if on.is_core { 1. } else { -1. };
+                        qs += sign * ps;
+                        qb += sign * pb;
                     }
-                    if !on.is_core && on.energy_au < energy_au {
-                        let mb_p = build_m_real(k, on.energy_au - energy_au);
-                        let ws_p = if self.cfg.include_screening {
-                            screen_response_matrix(&mb_p)
-                        } else {
-                            mb_p.clone()
-                        };
-                        ks -= &ws_p;
-                        kb -= &mb_p;
-                    } else if on.is_core && on.energy_au > energy_au {
-                        let mb_p = build_m_real(k, on.energy_au - energy_au);
-                        let ws_p = if self.cfg.include_screening {
-                            screen_response_matrix(&mb_p)
-                        } else {
-                            mb_p.clone()
-                        };
-                        ks += &ws_p;
-                        kb += &mb_p;
-                    }
-                    let mut q_s = 0.0;
-                    let mut q_b = 0.0;
-                    for r in 0..rk {
-                        let br = bcn[r];
-                        let mut ts = 0.0;
-                        let mut tb = 0.0;
-                        for c_idx in 0..rk {
-                            ts += ks[(r, c_idx)] * bcn[c_idx];
-                            tb += kb[(r, c_idx)] * bcn[c_idx];
-                        }
-                        q_s += br * ts;
-                        q_b += br * tb;
-                    }
-                    num_v += q_s;
-                    den_v += q_b;
+                    num_v += qs;
+                    den_v += qb;
                 }
                 s_dir_tot += inv_2jv1 * num_v;
                 if self.cfg.include_screening
@@ -484,25 +545,20 @@ impl SigmaInfEngine {
         };
 
         let mut out = BTreeMap::new();
-        for &cid in core_ids {
+        for (target, &cid) in core_ids.iter().enumerate() {
             let e_df = self.cs.orbs[cid].energy_au;
-            let (_, fks) = eval_direct_and_fks(cid, e_df);
-            let mut e_cur = e_df;
-            for _ in 0..4 {
-                let (s_dir, _) = eval_direct_and_fks(cid, e_cur);
-                let s_ex =
-                    self.sigma_exchange_matrix_with_fk(&[cid], e_cur, false, &fks, 0.5, None)
-                        [(0, 0)];
-                let e_next = e_df + s_dir + s_ex;
-                if (e_next - e_cur).abs() < 1.0e-5 {
-                    e_cur = e_next;
-                    break;
-                }
-                e_cur = 0.5 * e_cur + 0.5 * e_next;
-            }
-            out.insert(cid, e_cur);
+            let (first_direct, fks) = eval_direct_and_fks(target, e_df);
+            let energy = hole_root(e_df, |e| {
+                let direct =
+                    if e == e_df { first_direct } else { eval_direct_and_fks(target, e).0 };
+                let exchange =
+                    self.sigma_exchange_matrix_with_fk(&[cid], e, false, &fks, 0.5, None);
+                direct + exchange[(0, 0)]
+            })
+            .map_err(|err| format!("core orbital {cid}: {err}"))?;
+            out.insert(cid, energy);
         }
-        out
+        Ok(out)
     }
 
     /// Guard a single-reference `CBS-EA-CCSD(T)` valence state against core-hole `2p1h` intruder

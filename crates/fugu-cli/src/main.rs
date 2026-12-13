@@ -132,6 +132,9 @@ pub(crate) enum Commands {
         /// Use pure ab initio ZORA DFCP eigenvalues for low-n alkali/ion states instead of calibrated anchors
         #[arg(long)]
         ab_initio: bool,
+        /// Add leading point-nucleus recoil and one-loop bound-state QED for light one-electron levels
+        #[arg(long)]
+        bound_qed: bool,
     },
     /// Compute magnetic-dipole and electric-quadrupole hyperfine constants for a one-valence state
     Hyperfine {

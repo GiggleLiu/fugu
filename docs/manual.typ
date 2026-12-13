@@ -35,14 +35,14 @@
   ),
   "series": (
     purpose: [Tabulate an entire Rydberg series over principal quantum numbers `n_min..=n_max`. Supports alkali $(l, j)$ ladders, even divalent $(l, s, j)$ MQDT ladders across avoided crossings, and odd-isotope `171Yb`/`87Sr` $(l, F)$ hyperfine MQDT ladders via `--f`.],
-    outputs: [Multi-row table or JSON array of `AlkaliLevel`, `DivalentLevel`, or `HyperfineMqdtLevel` records.],
+    outputs: [Multi-row table or JSON array of `AlkaliLevel`, `DivalentLevel`, or `HyperfineMqdtLevel` records. The integer-`n` divalent series returns one row per requested level. A failed solve gives `n`, `status` set to `"unavailable"`, and `reason`. Check the status before reading energies.],
   ),
   "transition": (
     purpose: [Compute the transition frequency in GHz, vacuum wavelength in nm, Einstein $A$ rate, and reduced `E1` ($e a_0$) or `E2` ($e a_0^2$) matrix element via `--multipole e1|e2` across both alkali and divalent species. Low-lying alkali transitions use Brueckner $Sigma_1$ FE-DVR wavefunctions with full nonlocal dipole or quadrupole TDHF-RPA exchange, hybrid low-$n$ to Rydberg lines use exact FE-DVR bridge-node boundary-value matching, and Rydberg-Rydberg and divalent lines use shared-grid 4th-order Simpson $x = sqrt(r)$ Numerov integrals. Passing `--e-field-v-m` adds single-photon microwave or optical Rabi frequency and $pi$-pulse duration.],
     outputs: [Frequency in GHz, vacuum wavelength in nm, reduced `E1`/`E2` matrix element, maximum Zeeman coupling, Einstein $A$, and optional single-photon Rabi budget.],
   ),
   "lifetime": (
-    purpose: [Sum spontaneous Einstein $A$ decay rates (including E2 quadrupole and fine-structure M1 channels for metastable ion $D$ states such as `40Ca+ 3D5/2`, `88Sr+ 4D5/2`, and `138Ba+ 5D5/2`) and Planck-weighted blackbody-radiation transition rates at arbitrary temperature $T$ for alkali, ion, divalent, and hyperfine-resolved odd-isotope `FJ` states such as `171Yb 54_F1/2`. By default `tau_total_us` reports the bound-bound lifetime (spontaneous + BBR bound-bound transitions), while `tau_total_with_pi_us` and `rate_bbr_pi_s_inv` separately report direct bound-free BBR photoionization.],
+    purpose: [Sum spontaneous Einstein $A$ decay rates (including E2 quadrupole and fine-structure M1 channels for metastable ion $D$ states such as `40Ca+ 3D5/2`, `88Sr+ 4D5/2`, and `138Ba+ 5D5/2`) and Planck-weighted blackbody-radiation transition rates at arbitrary temperature $T$ for alkali, ion, divalent, and hyperfine-resolved odd-isotope `FJ` states such as `171Yb 54_F1/2`. By default `tau_total_us` reports the bound-bound lifetime (spontaneous + BBR bound-bound transitions), while `tau_total_with_pi_us` and `rate_bbr_pi_s_inv` separately report direct bound-free BBR photoionization. For divalent and hyperfine MQDT states at positive temperature, JSON reports both photoionization fields as `null` and explains why in `bbr_pi_reason`. The Rust fields are `Option<f64>`. At zero kelvin the photoionization rate is zero and the inclusive lifetime equals the bound-bound lifetime.],
     outputs: [Lifetimes in microseconds, rates in s#super[-1], and ranked decay/BBR channel list.],
   ),
   "cooling": (

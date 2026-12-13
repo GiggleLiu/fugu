@@ -40,3 +40,18 @@ fn test_chawla_o6_numerov_matches_exact_hydrogen_e1_to_n150() {
         );
     }
 }
+
+#[test]
+fn test_bound_free_radial_dipole_signed_matches_squared_and_phase_flip() {
+    let signed = bound_free_radial_dipole(1.0, 0, 0.0, 1.0e-5, 1.0, 0.125, 1, 0.25);
+    let sq = bound_free_radial_dipole_sq(1.0, 0, 0.0, 1.0e-5, 1.0, 0.125, 1, 0.25);
+    assert_eq!((signed * signed).to_bits(), sq.to_bits());
+    assert!(signed.abs() > 0.1);
+
+    // Shifting continuum phase by +pi negates sin(phi_coul + pi * delta_p) identically.
+    let flipped = bound_free_radial_dipole(1.0, 0, 0.0, 1.0e-5, 1.0, 0.125, 1, 1.25);
+    assert!(
+        (flipped + signed).abs() <= 1.0e-12 * signed.abs(),
+        "expected pi phase shift to negate dipole: signed={signed:.12}, flipped={flipped:.12}"
+    );
+}

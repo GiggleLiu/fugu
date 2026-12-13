@@ -4,6 +4,8 @@
 JSON decimals are strings. Cell coordinates are one-based within each grid.
 A span has one entry, at its source row and starting column.
 """
+from __future__ import annotations
+
 import argparse
 from collections import defaultdict
 from dataclasses import dataclass
