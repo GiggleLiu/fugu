@@ -1,4 +1,4 @@
-use crate::command::{run_json, run_raw};
+use crate::command::{assert_error, run_json, run_raw};
 
 #[test]
 fn test_dcb_cc_report_and_error_contract() {
@@ -42,4 +42,66 @@ fn test_dcb_cc_report_and_error_contract() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         assert!(!stderr.is_empty() && !stderr.contains("panicked at"), "{stderr}");
     }
+}
+
+#[test]
+fn test_dcb_cc_c6_rejects_invalid_modes_and_budgets() {
+    assert_error(&["dcb", "--z", "2", "--c6"], "requires --cc or --ccsdpt");
+    // The old route must still parse. Invalid Z stops it before any solve.
+    assert_error(&["dcb", "--z", "0", "--ccsdpt", "--c6"], "--z must be >= 1");
+    assert_error(&["dcb", "--z", "3", "--cc", "--c6"], "closed-shell");
+    let base = &["dcb", "--z", "2", "--cc", "--c6"][..];
+    for flag in ["--triples", "--no-pol"] {
+        assert_error(&[base, &[flag]].concat(), "cannot be used with");
+    }
+    for (flag, value) in [("--c6-timeout-ms", "300001"), ("--c6-memory-mib", "513")] {
+        assert_error(&[base, &[flag, value]].concat(), "invalid value");
+    }
+    for flag in ["--l-max", "--n-virt", "--n-spans"] {
+        assert_error(&[base, &[flag, &usize::MAX.to_string()]].concat(), "workspace estimate");
+    }
+}
+
+#[test]
+fn test_dcb_cc_c6_budget_failure_and_recovery() {
+    let base = &[
+        "dcb",
+        "--cc",
+        "--c6",
+        "--z",
+        "2",
+        "--mass-number",
+        "4",
+        "--l-max",
+        "1",
+        "--n-virt",
+        "3",
+        "--n-spans",
+        "18",
+    ][..];
+    assert_error(&[base, &["--c6-memory-mib", "1"]].concat(), "exceeds 1 MiB budget");
+    assert_error(&[base, &["--c6-timeout-ms", "1"]].concat(), "time budget exceeded");
+    let report = run_json(base);
+    assert_eq!(report["method"], serde_json::json!(["ccsd", "ccsd_response", "casimir_polder"]));
+    assert_eq!(report["atom1"], report["atom2"]);
+    let atom = &report["atom1"];
+    // For two electrons EE-EOM and CCSD response agree in the same basis.
+    assert_eq!(atom["ground_alpha0_ccsd_au"], atom["ground_alpha0_eom_au"]);
+    assert!(atom["ground_alpha0_ccsd_au"].as_f64().unwrap() > 0.);
+    assert_eq!(report["n_quad_coarse"], 16);
+    assert_eq!(report["n_quad"], 24);
+    let fine = report["c6_au"].as_f64().unwrap();
+    let coarse = report["c6_coarse_au"].as_f64().unwrap();
+    let spread = report["quadrature_spread_au"].as_f64().unwrap();
+    assert!(fine > 0. && coarse > 0. && (spread - (fine - coarse).abs()).abs() < 1e-14);
+    assert_eq!(report["uncertainty_status"], "unavailable");
+    assert_eq!(report["model_discrepancy_status"], "model_discrepancy_unquantified");
+    let usage = &report["resources"];
+    assert_eq!(usage["cache"], "disabled");
+    assert_eq!(usage["workers"], 1);
+    assert_eq!(usage["atom_solves"], 1);
+    assert_eq!(usage["frequency_nodes"], 40);
+    assert_eq!(usage["timeout_ms"], 300_000);
+    assert_eq!(usage["workspace_limit_mib"], 512);
+    assert!(usage["estimated_workspace_bytes"].as_u64().unwrap() > 0);
 }

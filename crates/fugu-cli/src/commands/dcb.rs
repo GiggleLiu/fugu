@@ -1,3 +1,5 @@
+mod dispersion;
+
 use anyhow::{bail, ensure, Result};
 use serde::Serialize;
 
@@ -46,6 +48,8 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             frozen_core,
             ccsdpt,
             c6,
+            c6_timeout_ms,
+            c6_memory_mib,
             bloch_qdt,
             direct_cc,
             ccsdt,
@@ -53,6 +57,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             bloch_mqdt,
         } => {
             ensure!(*z >= 1, "--z must be >= 1, got {z}");
+            ensure!(!*c6 || *cc || *ccsdpt, "--c6 requires --cc or --ccsdpt");
             if *cc {
                 let model = parse_qed_model(&qed_model.to_lowercase())?;
                 let nuclear_moments =
@@ -87,6 +92,14 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     include_triples: *triples,
                     include_polarizability: !*no_pol,
                 };
+                if *c6 {
+                    return dispersion::run(
+                        cli.json,
+                        cfg,
+                        c6_timeout_ms.unwrap_or(300_000),
+                        c6_memory_mib.unwrap_or(512),
+                    );
+                }
                 let cache = crate::cache_dir_for(cli);
                 return print_cc_report(
                     cli.json,

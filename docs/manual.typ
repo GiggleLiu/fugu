@@ -163,6 +163,18 @@ The sign is requested isotope minus reference isotope. Both states must be the l
 
 Where available, physics commands display an estimated 1-sigma $plus.minus$ uncertainty inline on the terminal using standard UTF-8 physics notation together with its physical basis and any active regime caveat, while `--json` emits the same numeric error budget under pure-ASCII keys inside an additive `"uncertainty"` object with structured `"components"` (`input_unc`, `numerical_unc`, `truncation_unc`, `model_discrepancy_status`, and optional `pole_proximity`). Calibrated alkali levels propagate per-series `series_meta` uncertainties (`sigma_mu`, `threshold_unc_cm`, and optional correlation) analytically via `propagate_ritz_level_sigma`; pair interactions propagate live discarded-space $Q$-space truncation estimates (`truncation_est_c6_ghz_um6`); divalent MQDT levels flag perturber-crossing proximity (`PoleProximityStatus`); uncalibrated frozen-core regimes and four-component convergence ladders (`compute_dcb_convergence_ladder`) mark `model_discrepancy_unquantified` explicitly rather than hiding systematic gaps inside inflated error bars.
 
+== Ground-state dispersion for identical closed-shell atoms
+
+Use the experimental `dcb --cc --c6` mode for a finite-basis CCSD response calculation. For example, to compute the ground-state helium pair coefficient, run
+
+```sh
+fugu --json dcb --cc --c6 --z 2 --mass-number 4 --l-max 2 --n-virt 12 --n-spans 32
+```
+
+The two atoms share one reference and one imaginary-frequency sweep. The Casimir–Polder integral gives `c6_au` in atomic units. The absolute difference between the 16- and 24-node integrals measures quadrature sensitivity only. Basis and model uncertainties remain unknown. The separate `dcb --ccsdpt --c6` mode uses TDHF-RPA for the response.
+
+The CCSD diagnostic uses one worker and disables disk caching. Its five-minute deadline includes setup. Lower it with `--c6-timeout-ms`. Before allocating the basis, the command checks an estimate of the main arrays against 512 MiB. Lower that budget with `--c6-memory-mib`. The estimate can reject a basis that would fit and does not cap process memory. The JSON report includes elapsed time and, when Linux exposes it, peak resident memory in bytes.
+
 == Where a two-electron dipole element comes from
 
 For an E1-allowed pair, fugu uses the first source that applies. The CI

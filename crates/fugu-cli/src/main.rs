@@ -478,9 +478,15 @@ pub(crate) enum Commands {
         /// Use focal nonlinear `CBS-EA-CCSD(T)` triples (with all-order Brueckner + full-core 4c RPA dipoles, or as ab initio calibration for `--bloch-qdt`/`--bloch-mqdt`)
         #[arg(long, conflicts_with = "df_only")]
         ccsdpt: bool,
-        /// Also evaluate imaginary-frequency 4c TDHF-RPA dynamic polarizability and homonuclear ground-state Casimir-Polder `C6` (`E_h a0^6`) in `--ccsdpt` mode
-        #[arg(long, requires = "ccsdpt", conflicts_with_all = ["divalent_clock", "bloch_qdt", "bloch_mqdt"])]
+        /// Homonuclear ground C6 in atomic units. Use --cc for experimental closed-shell CCSD response, or --ccsdpt for TDHF-RPA.
+        #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_qdt", "bloch_mqdt", "no_pol", "triples", "nuclear_spin", "nuclear_q", "no_relaxed"])]
         c6: bool,
+        /// Lower the --cc --c6 wall-clock limit (default 300000 ms, including setup)
+        #[arg(long, requires_all = ["cc", "c6"], value_parser = clap::value_parser!(u64).range(1..=300000))]
+        c6_timeout_ms: Option<u64>,
+        /// Lower the --cc --c6 estimated workspace budget (default 512 MiB)
+        #[arg(long, requires_all = ["cc", "c6"], value_parser = clap::value_parser!(u64).range(1..=512))]
+        c6_memory_mib: Option<u64>,
         /// Run pure ab initio 4c Dirac-Bloch R-matrix QDT Ritz quantum-defect extractor across S1/2..G9/2
         #[arg(long, conflicts_with_all = ["divalent_clock", "bloch_mqdt", "df_only"])]
         bloch_qdt: bool,
