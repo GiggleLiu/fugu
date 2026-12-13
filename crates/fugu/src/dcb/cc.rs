@@ -5,8 +5,10 @@ mod curvature;
 mod dipole;
 mod dispersion;
 pub use dispersion::{
-    cc_dispersion_from_curves, compute_cc_imag_curves, CcDispersion, CcGroundPolarizabilities,
-    CcImagPolCurve, CcImagPolCurves,
+    cc_dispersion_from_curves, check_cc_dispersion_budget, compute_cc_imag_curves,
+    compute_cc_imag_curves_bounded, current_peak_rss_bytes, estimate_cc_dispersion_workspace,
+    CancelToken, CcDispersion, CcGroundPolarizabilities, CcImagPolCurve, CcImagPolCurves,
+    CcWorkspaceEstimate, ResourceBudget, ResourceBudgetError, ResourceUsageReport,
 };
 pub mod driver;
 pub use driver::{

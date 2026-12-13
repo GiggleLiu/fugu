@@ -18,7 +18,7 @@ use crate::dcb::dirac_fock::DcbConfig;
 use crate::provenance::CalculationProvenance;
 
 /// On-disk schema version for 4c DCB intermediate cache records.
-pub const DCB_CACHE_SCHEMA_VERSION: u32 = 1;
+pub const DCB_CACHE_SCHEMA_VERSION: u32 = 2;
 
 /// Deterministic input key identifying a 4c DCB + Brueckner + RPA intermediate state.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -33,6 +33,15 @@ pub struct DcbCacheKey {
     pub breit_mode: String,
     pub qed_model: String,
     pub nuclear_r_rms_fm: f64,
+    /// Solver method identifier (e.g. `dcb_brueckner_rpa4c`, `dcb_ccsdpt_rpa4c`).
+    #[serde(default)]
+    pub method: String,
+    /// Certified validity domain tag (e.g. `omega_au in [0, 0.25]`).
+    #[serde(default)]
+    pub valid_domain: String,
+    /// Optional content digest of an external `--atom-file` payload so edits invalidate the cache.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_atom_hash: Option<String>,
     /// Optional measured `(E_s, E_p1, E_p3)` binding energies (Ha) for energy-matched mode.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub measured_energies_au: Option<[f64; 3]>,
@@ -63,10 +72,39 @@ impl DcbCacheKey {
             n_spans: cfg.n_spans,
             l_max: cfg.l_max,
             breit_mode: format!("{:?}", cfg.breit_mode),
-            qed_model: format!("{:?}", cfg.qed.model),
+            qed_model: format!("{:?}", cfg.qed),
             nuclear_r_rms_fm: r_rms,
+            method: if measured_energies_au.is_some() {
+                "dcb_energy_matched_rpa4c".to_string()
+            } else {
+                "dcb_ab_initio_rpa4c".to_string()
+            },
+            valid_domain: "field_free_ground_real_omega".to_string(),
+            external_atom_hash: None,
             measured_energies_au,
         }
+    }
+
+    /// Attach a content hash of an external `--atom-file` payload to this cache key.
+    pub fn with_external_atom_bytes(mut self, bytes: &[u8]) -> Self {
+        let mut h: u64 = 0xcbf29ce484222325;
+        for &b in bytes {
+            h ^= u64::from(b);
+            h = h.wrapping_mul(0x100000001b3);
+        }
+        self.external_atom_hash = Some(format!("{h:016x}"));
+        self
+    }
+
+    /// Override the method identifier and certified validity domain on this cache key.
+    pub fn with_method_and_domain(
+        mut self,
+        method: impl Into<String>,
+        valid_domain: impl Into<String>,
+    ) -> Self {
+        self.method = method.into();
+        self.valid_domain = valid_domain.into();
+        self
     }
 
     /// Deterministic 64-bit FNV-1a hex digest of all physical and numerical inputs.
@@ -88,6 +126,16 @@ impl DcbCacheKey {
         feed(&mut h, self.breit_mode.as_bytes());
         feed(&mut h, self.qed_model.as_bytes());
         feed(&mut h, &self.nuclear_r_rms_fm.to_bits().to_le_bytes());
+        feed(&mut h, &[0xff]);
+        feed(&mut h, self.method.as_bytes());
+        feed(&mut h, &[0xfe]);
+        feed(&mut h, self.valid_domain.as_bytes());
+        if let Some(ext) = &self.external_atom_hash {
+            feed(&mut h, &[1]);
+            feed(&mut h, ext.as_bytes());
+        } else {
+            feed(&mut h, &[0]);
+        }
         if let Some(e) = self.measured_energies_au {
             feed(&mut h, &[1]);
             for v in e {
@@ -174,6 +222,16 @@ impl PoleSpectrumCache {
             }
         }
         Ok((alpha_val + alpha_core + delta_vc, alpha_vec, alpha_core, delta_vc))
+    }
+
+    /// Evaluate a batch of optical frequencies using the exact pole-safe sum over states.
+    /// Never interpolates across poles or outside `[0, valid_omega_max_au]`.
+    pub fn eval_real_frequency_batch(
+        &self,
+        omegas_au: &[f64],
+        de_hfs_au: f64,
+    ) -> Result<Vec<(f64, f64, f64, f64)>> {
+        omegas_au.iter().map(|&w| self.eval_real_frequency(w, de_hfs_au)).collect()
     }
 
     /// Pole-safe root finder for the D1-D2 tune-out wavelength (nm) using the cached pole spectrum.
@@ -296,14 +354,16 @@ impl DcbCacheStore {
         let hash = rec.input_hash.clone();
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(dir) = &self.dir {
-            std::fs::create_dir_all(dir)
-                .with_context(|| format!("failed to create 4c cache dir {}", dir.display()))?;
             let path = dir.join(format!("{hash}.json"));
-            let json = serde_json::to_string_pretty(&rec)?;
-            std::fs::write(&path, json)
+            let json = serde_json::to_vec_pretty(&rec)?;
+            crate::disk_cache::write_atomic(&path, dir, &json)
                 .with_context(|| format!("failed to write 4c cache file {}", path.display()))?;
         }
         self.mem.insert(hash, rec);
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "../unit_tests/dcb/cache.rs"]
+mod tests;

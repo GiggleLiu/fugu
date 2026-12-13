@@ -58,3 +58,48 @@ fn test_wasm_pair_rejects_retired_surface_fields() {
         );
     }
 }
+
+#[test]
+fn test_wasm_matches_native_shared_fixtures_and_marks_unavailable_pi_null() {
+    // 1. Shared 1H polarizability fixture matches native AlkaliAtom directly.
+    let h_data = load_atom("1H").unwrap();
+    let h_native = AlkaliAtom::new_with_cache(h_data, None).unwrap();
+    let native_pol = h_native.polarizability(1, 0, 0.5, None, 0.0);
+    let wasm_pol: Value =
+        serde_json::from_str(&eval_json(r#"{"op":"pol","species":"1H","wavelength_nm":0.0}"#))
+            .unwrap();
+    assert_eq!(wasm_pol["ok"], true);
+    let got_alpha = wasm_pol["result"]["alpha_scalar_au"].as_f64().unwrap();
+    assert!(
+        (got_alpha - native_pol.alpha_scalar_au).abs() < 1e-12,
+        "WASM vs native 1H alpha0 mismatch: {got_alpha} vs {}",
+        native_pol.alpha_scalar_au
+    );
+
+    // 2. Shared 88Sr Rydberg state matches native DivalentAtom and distinguishes
+    //    unavailable BBR PI (null at 300 K) from exact zero (0.0 at 0 K).
+    let sr_native = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    let native_lv = sr_native.level(50, 0, 0, 0.0).unwrap();
+    let wasm_warm: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"rydberg_state","species":"88Sr","n":50,"l":0,"j":0.0,"temp_k":300.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(wasm_warm["ok"], true);
+    assert_eq!(
+        wasm_warm["level"]["energy_cm"].as_f64().unwrap().to_bits(),
+        native_lv.energy_cm.to_bits()
+    );
+    assert!(wasm_warm["lifetime"]["rate_bbr_pi_s_inv"].is_null());
+    assert!(wasm_warm["lifetime"]["tau_total_with_pi_us"].is_null());
+
+    let wasm_cold: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"rydberg_state","species":"88Sr","n":50,"l":0,"j":0.0,"temp_k":0.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(wasm_cold["ok"], true);
+    assert_eq!(wasm_cold["lifetime"]["rate_bbr_pi_s_inv"], 0.0);
+    assert_eq!(
+        wasm_cold["lifetime"]["tau_total_with_pi_us"],
+        wasm_cold["lifetime"]["tau_total_us"]
+    );
+}

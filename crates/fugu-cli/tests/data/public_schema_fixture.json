@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "description": "Public JSON schema and failure/unavailability contract fixture for fugu CLI front ends.",
+  "supported_schemas": {
+    "level_alkali": {
+      "command": ["level", "1H", "3S1/2"],
+      "required_keys": [
+        "species",
+        "n",
+        "l",
+        "j",
+        "energy_au",
+        "binding_energy_cm",
+        "binding_energy_ghz",
+        "nu",
+        "quantum_defect",
+        "method",
+        "method_detail",
+        "uncertainty"
+      ]
+    },
+    "series_divalent_mixed": {
+      "command": ["series", "88Sr", "--l", "0", "--s", "0", "--j", "0", "--n-min", "4", "--n-max", "5"],
+      "unavailable_row_required_keys": ["n", "status", "reason"],
+      "unavailable_row_forbidden_keys": ["energy_cm", "binding_energy_cm", "uncertainty"],
+      "resolved_row_required_keys": ["n", "energy_cm", "binding_energy_cm", "method", "uncertainty"]
+    },
+    "lifetime_divalent_warm_vs_cold": {
+      "warm_command": ["lifetime", "88Sr", "61_3S1", "--temp", "300"],
+      "cold_command": ["lifetime", "88Sr", "61_3S1", "--temp", "0"],
+      "warm_null_keys": ["rate_bbr_pi_s_inv", "tau_total_with_pi_us"],
+      "warm_required_reason_key": "bbr_pi_reason",
+      "cold_zero_key": "rate_bbr_pi_s_inv"
+    },
+    "dcb_cc_c6_experimental": {
+      "command": ["dcb", "--cc", "--c6", "--z", "2", "--mass-number", "4", "--l-max", "1", "--n-virt", "3", "--n-spans", "18"],
+      "required_keys": [
+        "c6_au",
+        "c6_coarse_au",
+        "quadrature_spread_au",
+        "method",
+        "basis",
+        "resources",
+        "validity",
+        "model_discrepancy_status",
+        "uncertainty_status",
+        "uncertainty_note"
+      ],
+      "required_resource_keys": [
+        "setup_time_s",
+        "solve_time_s",
+        "wall_time_s",
+        "estimated_workspace_bytes",
+        "limiting_dimension",
+        "workers",
+        "cache",
+        "observables"
+      ]
+    }
+  },
+  "expected_failures": [
+    {
+      "name": "conflicting_atom_sources",
+      "args": ["--atom-file", "atoms/1H.json", "--ab-initio-z", "1", "level", "3S1/2"],
+      "error_contains": "different atom sources"
+    },
+    {
+      "name": "unsupported_closed_shell_c6_open_shell",
+      "args": ["dcb", "--z", "3", "--cc", "--c6"],
+      "error_contains": "closed-shell"
+    },
+    {
+      "name": "experimental_bound_qed_missing_bethe_log_no_fallback",
+      "args": ["level", "1H", "5S1/2", "--bound-qed"],
+      "error_contains": "Bethe logarithm"
+    },
+    {
+      "name": "experimental_df_isotope_shift_rejects_divalent_no_king_fallback",
+      "args": ["transition", "88Sr", "5_1S0", "5_3P1", "--df-isotope-shift", "--isotope-reference", "86"],
+      "error_contains": "requires one valence electron"
+    },
+    {
+      "name": "experimental_cc_isotope_shift_rejects_divalent_no_king_fallback",
+      "args": ["transition", "88Sr", "5_1S0", "5_3P1", "--cc-isotope-shift", "--isotope-reference", "86"],
+      "error_contains": "requires one valence electron"
+    },
+    {
+      "name": "resource_budget_memory_preflight_refusal",
+      "args": ["dcb", "--cc", "--c6", "--z", "2", "--l-max", "1", "--n-virt", "3", "--n-spans", "18", "--c6-memory-mib", "1"],
+      "error_contains": "limiting dimension"
+    }
+  ]
+}

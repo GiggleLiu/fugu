@@ -31,6 +31,17 @@ pub(super) fn linear_preconditioned(
     pre: impl Fn(&mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<f64>> {
+    linear_preconditioned_checked(b, tol, max_diag, pre, apply, &|| Ok(()))
+}
+
+pub(super) fn linear_preconditioned_checked(
+    b: &[f64],
+    tol: f64,
+    max_diag: f64,
+    pre: impl Fn(&mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+    check_cancel: &(dyn Fn() -> Result<()> + Sync),
+) -> Result<Vec<f64>> {
     let n = b.len();
     let mut x = vec![0.0; n];
     let mut r = b.to_vec();
@@ -39,6 +50,7 @@ pub(super) fn linear_preconditioned(
         |r: &[f64], x: &[f64]| norm(r) <= scale.max(32.0 * f64::EPSILON * max_diag * norm(x));
     let preconditioned_tol = scale / max_diag;
     for _ in 0..100 {
+        check_cancel()?;
         if converged(&r, &x) {
             return Ok(x);
         }
@@ -53,6 +65,7 @@ pub(super) fn linear_preconditioned(
         g[0] = beta;
         let mut rotations: Vec<(f64, f64)> = Vec::new();
         for j in 0..m {
+            check_cancel()?;
             let mut w = apply(&basis[j]);
             pre(&mut w);
             for _ in 0..2 {
@@ -108,17 +121,31 @@ pub(super) struct ShiftedBasis<'a> {
 }
 
 impl<'a> ShiftedBasis<'a> {
+    #[cfg(test)]
     pub(super) fn build(
         rhs: &'a [f64],
         shifts: &[f64],
         max_vectors: usize,
         apply: impl Fn(&[f64]) -> Vec<f64>,
     ) -> Option<Self> {
+        Self::build_checked(rhs, shifts, max_vectors, apply, &|| Ok(())).ok().flatten()
+    }
+
+    pub(super) fn build_checked(
+        rhs: &'a [f64],
+        shifts: &[f64],
+        max_vectors: usize,
+        apply: impl Fn(&[f64]) -> Vec<f64>,
+        check_cancel: &(dyn Fn() -> Result<()> + Sync),
+    ) -> Result<Option<Self>> {
+        check_cancel()?;
         let beta = norm(rhs);
         let limit = max_vectors.min(rhs.len());
-        let lowest = shifts.iter().copied().min_by(f64::total_cmp)?;
+        let Some(lowest) = shifts.iter().copied().min_by(f64::total_cmp) else {
+            return Ok(None);
+        };
         if !beta.is_finite() || beta == 0.0 || limit == 0 {
-            return None;
+            return Ok(None);
         }
         let mut basis = Self {
             rhs,
@@ -127,6 +154,7 @@ impl<'a> ShiftedBasis<'a> {
             h: Mat::zeros(limit + 1, limit),
         };
         for j in 0..limit {
+            check_cancel()?;
             let mut w = apply(&basis.vectors[j]);
             for _ in 0..2 {
                 for (i, v) in basis.vectors.iter().enumerate() {
@@ -137,7 +165,7 @@ impl<'a> ShiftedBasis<'a> {
             }
             let len = norm(&w);
             if !len.is_finite() {
-                return None;
+                return Ok(None);
             }
             basis.h[(j + 1, j)] = len;
             if j + 1 == limit || len <= 1e-15 {
@@ -153,7 +181,7 @@ impl<'a> ShiftedBasis<'a> {
             }
             basis.vectors.push(w);
         }
-        Some(basis)
+        Ok(Some(basis))
     }
 
     fn project(&self, xi: f64) -> Option<colmat::Col<colmat::c64>> {
