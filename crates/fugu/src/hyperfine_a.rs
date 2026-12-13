@@ -59,6 +59,8 @@ pub struct HyperfineAOutput {
     pub b_df_mhz: Option<f64>,
     pub b_reason: Option<String>,
     pub bohr_weisskopf_rel_shift: f64,
+    pub box_edge_weight: f64,
+    pub box_warning: Option<String>,
     pub ccsd_converged: bool,
     pub nuclear: NuclearInputs,
     pub stored_measurement: Option<StoredHyperfine>,
@@ -89,6 +91,8 @@ pub(crate) fn stored_hyperfine(
 /// Maximum probability in the outer tenth of the cavity. An occupied tail
 /// there is sensitive to the reflecting boundary and disqualifies the orbital.
 const MAX_EDGE_WEIGHT: f64 = 1e-3;
+/// Outer-10% threshold above which clamped DKB wall compression can exceed ~1% on hyperfine A.
+const WARN_EDGE_WEIGHT: f64 = 1e-4;
 
 fn require_localized_orbital(
     label: &str,
@@ -184,6 +188,7 @@ pub fn hyperfine_a_with_cache(
     let principal = !core.is_empty() && ordinal == 0 && EA_CHANNELS.contains(&kappa);
     let targets =
         if principal { EA_CHANNELS.map(|k| (k, 0)).to_vec() } else { vec![(kappa, ordinal)] };
+    let r_max = cfg.r_max;
     #[cfg(not(target_arch = "wasm32"))]
     let box_cfg = (cfg.r_max, cfg.n_spans, cfg.l_max);
     let solve = || solve_hyperfine_table(cfg, (kappa, ordinal), &targets, spin, mu.value, q_value);
@@ -204,7 +209,7 @@ pub fn hyperfine_a_with_cache(
         let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path =
-            dir.join(format!("hyperfine_ccsd_v1_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
+            dir.join(format!("hyperfine_ccsd_v2_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
         let cached = std::fs::read(&path)
             .ok()
             .and_then(|bytes| serde_json::from_slice::<HyperfineTable>(&bytes).ok())
@@ -244,6 +249,12 @@ pub fn hyperfine_a_with_cache(
     let species = format!("{}{suffix}", nucleus.isotope);
     let stored_measurement =
         load_atom(&species).ok().and_then(|atom| stored_hyperfine(&atom, &state, nucleus));
+    let box_warning = (constants.box_edge_weight > WARN_EDGE_WEIGHT).then(|| {
+        format!(
+            "outer-10% probability {:.3e} in the {} a0 cavity exceeds {:.1e}; clamped-wall compression can bias hyperfine A by several percent",
+            constants.box_edge_weight, r_max, WARN_EDGE_WEIGHT
+        )
+    });
     Ok(HyperfineAOutput {
         methods: [if core.is_empty() { Method::DiracFock } else { Method::EaEomCcsd }],
         species,
@@ -254,6 +265,8 @@ pub fn hyperfine_a_with_cache(
         b_df_mhz: constants.b_df_mhz,
         b_reason: b_reason.map(str::to_owned),
         bohr_weisskopf_rel_shift: constants.bohr_weisskopf_rel_shift,
+        box_edge_weight: constants.box_edge_weight,
+        box_warning,
         ccsd_converged: true,
         nuclear: NuclearInputs {
             spin,
@@ -278,6 +291,8 @@ struct HyperfineConstants {
     b_mhz: Option<f64>,
     b_df_mhz: Option<f64>,
     bohr_weisskopf_rel_shift: f64,
+    #[serde(default)]
+    box_edge_weight: f64,
 }
 
 // An unbound or nonlocal orbital in one channel need not invalidate the others.
@@ -331,12 +346,13 @@ fn solve_hyperfine_table(
     let q = q.filter(|_| spin >= 1.0);
     if df.core_orbitals.is_empty() {
         let j = bare.j;
+        let edge = orbital_box_edge_weight(&df, bare);
         let a = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu);
         let a_point = a_mhz(reduced_m1(&df, bare, bare, point), j, spin, mu);
         let b = q
             .filter(|_| j >= 1.0)
             .map(|q| b_mhz(j, q, reduced_e2_hfs(&df, bare, bare, quadrupole)));
-        return Ok(BTreeMap::from([(kappa, hyperfine_constants(a, a, a_point, b, b))]));
+        return Ok(BTreeMap::from([(kappa, hyperfine_constants(a, a, a_point, b, b, edge))]));
     }
 
     let l_max = df.cfg.l_max;
@@ -420,7 +436,8 @@ fn solve_hyperfine_table(
         } else {
             (None, None)
         };
-        hyperfine_constants(a, a_df, a_point, b, b_df).map_err(anyhow::Error::msg)
+        let edge = orbital_box_edge_weight(&df, bare);
+        hyperfine_constants(a, a_df, a_point, b, b_df, edge).map_err(anyhow::Error::msg)
     };
     Ok(targets
         .iter()
@@ -434,9 +451,15 @@ fn hyperfine_constants(
     a_point: f64,
     b: Option<f64>,
     b_df: Option<f64>,
+    box_edge_weight: f64,
 ) -> Result<HyperfineConstants, String> {
     let shift = if a_point != 0.0 { (a - a_point) / a_point } else { 0.0 };
-    if ![a, a_df, a_point, shift].into_iter().chain(b).chain(b_df).all(f64::is_finite) {
+    if ![a, a_df, a_point, shift, box_edge_weight]
+        .into_iter()
+        .chain(b)
+        .chain(b_df)
+        .all(f64::is_finite)
+    {
         return Err("nonphysical four-component hyperfine result".into());
     }
     Ok(HyperfineConstants {
@@ -445,6 +468,7 @@ fn hyperfine_constants(
         b_mhz: b,
         b_df_mhz: b_df,
         bohr_weisskopf_rel_shift: shift,
+        box_edge_weight,
     })
 }
 

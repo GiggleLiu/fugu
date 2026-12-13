@@ -353,9 +353,13 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     "method": hfs.methods,
                     "levels_of_theory": theory,
                     "bohr_weisskopf_rel_shift": hfs.bohr_weisskopf_rel_shift,
+                    "box_edge_weight": hfs.box_edge_weight,
                     "ccsd_converged": hfs.ccsd_converged,
                     "nuclear": hfs.nuclear,
                 });
+                if let Some(warning) = hfs.box_warning {
+                    output["box_warning"] = serde_json::json!(warning);
+                }
                 if let Some(reason) = hfs.b_reason {
                     output["b_reason"] = serde_json::json!(reason);
                 }

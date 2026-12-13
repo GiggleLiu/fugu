@@ -595,7 +595,7 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
     let p2 = StateSpec::parse("2P3/2").unwrap();
     let compact = CcsdIsotopeConfig {
         l_max: 1,
-        n_virt_per_kappa: 4,
+        n_virt_per_kappa: 5,
         n_spans: 18,
         r_max: 30.0,
         core_min_energy_au: None,
@@ -605,6 +605,7 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
     assert_eq!(h_shift.specific_mass_shift_mhz, 0.0);
     assert!(h_shift.normal.normal_mass_shift_mhz < 0.0);
     assert!(!h_shift.rydberg_extrapolated[0] && !h_shift.rydberg_extrapolated[1]);
+    assert!(h_shift.max_valence_edge_weight <= 1.0e-4);
 
     // 2. Correlated Rydberg dispatch on 7Li-6Li: 2S1/2 -> 30P3/2 extrapolates state2 cleanly
     //    and matches ccsd_rydberg_isotope_derivatives on the Rydberg channel.
@@ -613,6 +614,8 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
     let ryd_p = StateSpec::parse("30P3/2").unwrap();
     let ryd_shift = ccsd_isotope_shift(&li7, 6, [&s2, &ryd_p], compact).unwrap();
     assert!(!ryd_shift.rydberg_extrapolated[0] && ryd_shift.rydberg_extrapolated[1]);
+    assert!(ryd_shift.min_continuum_virtuals_per_kappa >= 1);
+    assert!(ryd_shift.max_valence_edge_weight <= 1.0e-4);
     let expected_total = ryd_shift.normal.normal_mass_shift_mhz
         + ryd_shift.specific_mass_shift_mhz
         + ryd_shift.field_shift_mhz;
@@ -621,7 +624,33 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
     let rev = ccsd_isotope_shift(&li7, 6, [&ryd_p, &s2], compact).unwrap();
     assert!((rev.isotope_shift_mhz + ryd_shift.isotope_shift_mhz).abs() < 1e-6);
 
-    // 3. Direct Rydberg derivatives helper feeds rydberg_isotope_shift cleanly on nS1/2.
+    // 3. Reject continuum-starved bases and wall-compressed valence anchors explicitly.
+    let starved = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 2,
+        n_spans: 18,
+        r_max: 50.0,
+        core_min_energy_au: None,
+    };
+    let starved_err = ccsd_isotope_shift(&li7, 6, [&s2, &p2], starved).unwrap_err();
+    assert!(
+        starved_err.to_string().contains("0 positive-energy continuum virtuals"),
+        "expected continuum guard error, got: {starved_err}"
+    );
+    let cramped = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 5,
+        n_spans: 18,
+        r_max: 10.0,
+        core_min_energy_au: None,
+    };
+    let cramped_err = ccsd_isotope_shift(&li7, 6, [&s2, &p2], cramped).unwrap_err();
+    assert!(
+        cramped_err.to_string().contains("compressed by the"),
+        "expected cavity localization error, got: {cramped_err}"
+    );
+
+    // 4. Direct Rydberg derivatives helper feeds rydberg_isotope_shift cleanly on nS1/2.
     let derivs = ccsd_rydberg_isotope_derivatives(&li7, 6, 0, 0.5, compact).unwrap();
     let lvl_shift = rydberg_isotope_shift(&li7, 6, &derivs, 30).unwrap();
     assert!(lvl_shift.field_shift_mhz.is_finite() && lvl_shift.specific_mass_shift_mhz.is_finite());

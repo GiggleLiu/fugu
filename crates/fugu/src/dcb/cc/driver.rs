@@ -4,11 +4,17 @@ use std::collections::BTreeMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::fs;
 use std::path::Path;
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Duration;
 use std::{rc::Rc, time::Instant};
 
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 
+use super::dispersion::{
+    current_peak_rss_bytes, CancelToken, CcWorkspaceEstimate, ResourceBudget, ResourceBudgetError,
+    ResourceUsageReport,
+};
 use super::ea::{EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaTensor};
 use super::sector_2p2h::Sector;
 use super::tensor::triangle;
@@ -22,7 +28,9 @@ use crate::dcb::breit::BreitMode;
 use crate::dcb::bspline::DiracSpinor;
 use crate::dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 use crate::dcb::fno::{build_fno_coulomb_space_with_multipoles, FnoConfig};
-use crate::dcb::hyperfine::{a_mhz, b_mhz, reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall};
+use crate::dcb::hyperfine::{
+    a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall,
+};
 use crate::dcb::multipole::{
     einstein_a_e1_s_inv, einstein_a_e2_s_inv, einstein_a_m1_s_inv, lande_g, reduced_e2_matrix,
     reduced_magnetic_dipole_matrix, reduced_magnetic_dipole_matrix_with_qed,
@@ -155,6 +163,125 @@ pub struct CcReport {
     pub states: Vec<CcStateReport>,
     pub transitions: Vec<CcTransitionReport>,
     pub wall_time_s: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub setup_time_s: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub solve_time_s: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peak_rss_bytes: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_valence_edge_weight: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub box_warning: Option<String>,
+}
+
+const CC_BOX_WARN_EDGE_WEIGHT: f64 = 1.0e-4;
+
+#[derive(Clone, Copy)]
+struct PropertiesLimits<'a> {
+    cancel: Option<&'a CancelToken>,
+    #[cfg(not(target_arch = "wasm32"))]
+    deadline: Option<Instant>,
+    #[cfg(not(target_arch = "wasm32"))]
+    timeout_ms: u64,
+}
+
+impl PropertiesLimits<'_> {
+    fn check(&self, stage: &'static str) -> Result<()> {
+        if self.cancel.is_some_and(CancelToken::is_cancelled) {
+            return Err(ResourceBudgetError::Cancelled { stage }.into());
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.deadline.is_some_and(|d| Instant::now() >= d) {
+            return Err(ResourceBudgetError::TimeBudgetExceeded {
+                timeout_ms: self.timeout_ms,
+                stage,
+            }
+            .into());
+        }
+        Ok(())
+    }
+}
+
+/// Checked preflight workspace estimate for `compute_cc_properties` (EA or EE) before allocation.
+pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEstimate> {
+    let kind = cc_sector(cfg)?;
+    let ea = kind == CcSectorKind::OneValenceEa;
+    let z_net = cfg.ion_charge + u32::from(ea);
+    let occupied = validate_closed_core(cfg.z, z_net).map_err(anyhow::Error::msg)?;
+    ensure!(
+        cfg.l_max >= 1 && cfg.n_fno >= 1 && cfg.n_spans >= 4,
+        "CC properties need l-max >= 1, n-virt >= 1 and n-spans >= 4"
+    );
+    let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
+    let l = cfg.l_max.max(occupied_l) as u64;
+    let channels = l.saturating_mul(2).saturating_add(1);
+    let order = DcbConfig::standard(cfg.z, cfg.mass_number, z_net).order_k as u64;
+    let grid_points =
+        (cfg.n_spans as u64).saturating_mul(order.max(l.saturating_add(3)).saturating_add(2));
+    let occupied_orbitals = occupied.len() as u64;
+    let retained = cfg.n_fno as u64;
+    let orbitals = occupied_orbitals
+        .saturating_add(channels.saturating_mul(retained.saturating_add(1).max(24)));
+    let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
+    let radial_bytes = product(&[channels, grid_points, grid_points]);
+    let factor_bytes = product(&[channels, orbitals, orbitals, grid_points]);
+    let retained_virtuals = channels.saturating_mul(retained);
+    let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
+    let hole_ranks = 2 * occupied_l as u64 + 2;
+    let doubles = pairs(occupied_orbitals)
+        .saturating_mul(pairs(retained_virtuals))
+        .saturating_mul(hole_ranks)
+        .saturating_mul(3);
+    let triples_factor: u64 = if cfg.include_triples { 8 } else { 1 };
+    let response_bytes = product(&[
+        occupied_orbitals.saturating_mul(retained_virtuals).saturating_add(doubles),
+        (if ea { 64 } else { 128 } as u64).saturating_mul(triples_factor),
+    ]);
+    let total_bytes = radial_bytes.saturating_add(factor_bytes).saturating_add(response_bytes);
+    let limiting_dimension = if response_bytes >= factor_bytes && response_bytes >= radial_bytes {
+        if cfg.include_triples {
+            "cc_triples_amplitudes"
+        } else {
+            "cc_2p2h_amplitudes"
+        }
+    } else if factor_bytes >= radial_bytes {
+        "orbital_coulomb_factors"
+    } else {
+        "radial_bspline_grid"
+    };
+    Ok(CcWorkspaceEstimate {
+        total_bytes,
+        radial_bytes,
+        factor_bytes,
+        response_bytes,
+        limiting_dimension,
+        grid_points,
+        channels,
+        occupied_orbitals,
+        retained_virtuals,
+    })
+}
+
+/// Check `compute_cc_properties` workspace requirements against `budget` before allocating.
+pub fn check_cc_properties_budget(
+    cfg: &CcConfig,
+    budget: ResourceBudget,
+) -> Result<CcWorkspaceEstimate> {
+    let est = estimate_cc_properties_workspace(cfg)?;
+    if est.total_bytes > budget.memory_limit_bytes {
+        return Err(ResourceBudgetError::MemoryLimitExceeded {
+            estimated_bytes: est.total_bytes,
+            limit_bytes: budget.memory_limit_bytes,
+            limiting_dimension: est.limiting_dimension,
+            detail: format!(
+                "{} grid points, {} channels, {} occupied orbitals, {} retained virtuals; reduce l_max, n_fno or n_spans",
+                est.grid_points, est.channels, est.occupied_orbitals, est.retained_virtuals
+            ),
+        }
+        .into());
+    }
+    Ok(est)
 }
 
 /// Load a report for this exact configuration, or compute and cache it.
@@ -320,9 +447,79 @@ fn cc_reference(
 
 /// Solve DF and nonlinear CCSD, then evaluate atomic properties in the EA or EE sector.
 pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
+    let limits = PropertiesLimits {
+        cancel: None,
+        #[cfg(not(target_arch = "wasm32"))]
+        deadline: None,
+        #[cfg(not(target_arch = "wasm32"))]
+        timeout_ms: 0,
+    };
+    Ok(compute_cc_properties_inner(cfg, limits)?.0)
+}
+
+/// Bounded version of [`compute_cc_properties`] enforcing checked workspace preflight,
+/// wall-clock timeout, cooperative cancellation, and split setup/solve resource telemetry.
+pub fn compute_cc_properties_bounded(
+    cfg: &CcConfig,
+    budget: ResourceBudget,
+    cancel: Option<&CancelToken>,
+) -> Result<(CcReport, ResourceUsageReport)> {
+    let est = check_cc_properties_budget(cfg, budget)?;
+    #[cfg(not(target_arch = "wasm32"))]
     let start = Instant::now();
+    let limits = PropertiesLimits {
+        cancel,
+        #[cfg(not(target_arch = "wasm32"))]
+        deadline: budget.wall_timeout_ms.map(|ms| start + Duration::from_millis(ms)),
+        #[cfg(not(target_arch = "wasm32"))]
+        timeout_ms: budget.wall_timeout_ms.unwrap_or(0),
+    };
+    limits.check("preflight")?;
+    let (report, setup_time_s, solve_time_s) = compute_cc_properties_inner(cfg, limits)?;
+    #[cfg(not(target_arch = "wasm32"))]
+    let workers = rayon::current_num_threads();
+    #[cfg(target_arch = "wasm32")]
+    let workers = 1usize;
+    let usage = ResourceUsageReport {
+        setup_time_s,
+        solve_time_s,
+        wall_time_s: report.wall_time_s,
+        cache_status: "uncached",
+        estimated_workspace_bytes: est.total_bytes,
+        limiting_dimension: est.limiting_dimension,
+        peak_rss_bytes: report.peak_rss_bytes,
+        workers,
+        observables: report.states.len() + report.transitions.len(),
+    };
+    Ok((report, usage))
+}
+
+fn compute_cc_properties_inner(
+    cfg: &CcConfig,
+    limits: PropertiesLimits<'_>,
+) -> Result<(CcReport, f64, f64)> {
+    let start = Instant::now();
+    limits.check("setup")?;
     let sector_kind = cc_sector(cfg)?;
     let (df, cs, cc, solver_cfg) = cc_reference(cfg, sector_kind)?;
+    let setup_time_s = start.elapsed().as_secs_f64();
+    limits.check("cc_reference")?;
+    let max_valence_edge_weight = EA_CHANNELS
+        .into_iter()
+        .filter_map(|kappa| {
+            let occ = df.n_core_by_kappa.get(&kappa).copied().unwrap_or(0);
+            df.spectrum.get(&kappa)?.get(occ)
+        })
+        .map(|orb| orbital_box_edge_weight(&df, orb))
+        .fold(None::<f64>, |acc, w| Some(acc.map_or(w, |cur| cur.max(w))));
+    let box_warning = max_valence_edge_weight
+        .filter(|&w| w > CC_BOX_WARN_EDGE_WEIGHT)
+        .map(|w| {
+            format!(
+                "outer-10% probability {:.3e} in the {} a0 cavity exceeds {:.1e}; increase --r-max for diffuse excited states",
+                w, df.cfg.r_max, CC_BOX_WARN_EDGE_WEIGHT
+            )
+        });
     let mut report = CcReport {
         methods: vec![Method::Ccsd],
         field_methods: BTreeMap::new(),
@@ -349,15 +546,24 @@ pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
         states: Vec::new(),
         transitions: Vec::new(),
         wall_time_s: 0.0,
+        setup_time_s: Some(setup_time_s),
+        solve_time_s: None,
+        peak_rss_bytes: None,
+        max_valence_edge_weight,
+        box_warning,
     };
+    let solve_start = Instant::now();
     let operators = Operators::new(&df, &cs);
     if sector_kind == CcSectorKind::OneValenceEa {
-        ea_properties(cfg, &cs, &cc, &solver_cfg, &operators, &mut report)?;
+        ea_properties(cfg, &cs, &cc, &solver_cfg, &operators, limits, &mut report)?;
     } else {
-        ee_properties(cfg, &cs, &cc, &operators, &mut report)?;
+        ee_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
     }
+    let solve_time_s = solve_start.elapsed().as_secs_f64();
+    report.solve_time_s = Some(solve_time_s);
     report.wall_time_s = start.elapsed().as_secs_f64();
-    Ok(report)
+    report.peak_rss_bytes = current_peak_rss_bytes();
+    Ok((report, setup_time_s, solve_time_s))
 }
 
 struct Operators {
@@ -492,8 +698,10 @@ fn ea_properties(
     cc: &CcsdCore,
     solver_cfg: &LccsdConfig,
     ops: &Operators,
+    limits: PropertiesLimits<'_>,
     report: &mut CcReport,
 ) -> Result<()> {
+    limits.check("ea_setup")?;
     let base = EaHamiltonian::new(cs, cc, -1)?;
     let triples = cfg.include_triples.then(|| CoreTriples::new(base.hbar.clone())).transpose()?;
     let scalar = (cfg.include_relaxed_moments || cfg.include_polarizability)
@@ -504,6 +712,7 @@ fn ea_properties(
         .then(|| [1, 2].map(|rank| Sector::build(base.hbar.clone(), rank, 0)));
     let mut roots = Vec::new();
     for kappa in EA_CHANNELS {
+        limits.check("ea_channel")?;
         let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
         let orb = &cs.orbs[i];
         let sector = base.with_symmetry(kappa)?;
@@ -641,8 +850,10 @@ fn ee_properties(
     cs: &CoulombSpace,
     cc: &CcsdCore,
     ops: &Operators,
+    limits: PropertiesLimits<'_>,
     report: &mut CcReport,
 ) -> Result<()> {
+    limits.check("ee_setup")?;
     let base = EeSector::new(cs, cc, 1, 1)?;
     let triples =
         cfg.include_triples.then(|| CoreTriples::new(base.inner.hbar.clone())).transpose()?;
@@ -668,6 +879,7 @@ fn ee_properties(
     let radiation = ops.radiation(cs);
     let mut groups = Vec::new();
     for (j, parity, count) in EE_SECTORS {
+        limits.check("ee_sector")?;
         let sector = base.with_symmetry(j, parity)?;
         let n = count.min(sector.dimension());
         if n == 0 {
@@ -708,6 +920,7 @@ fn ee_properties(
                 ..Default::default()
             };
             if let Some(core) = &triples {
+                limits.check("ee_triples")?;
                 state.triples_shift_cm =
                     Some(sector.triples_with_core(root, core)?.total * HA_TO_CM);
                 state

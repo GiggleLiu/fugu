@@ -5,7 +5,7 @@
         ground-truth-consistency check-ground-truth-consistency check-ground-truth-summary isotope-shifts
 
 DOCS_OUT := docs/build
-PYTHON ?= python3
+PYTHON ?= $(shell for py in python3.13 python3.12 python3.11 python3.10 python3; do command -v $$py >/dev/null 2>&1 && { echo $$py; break; }; done)
 
 help:  ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'

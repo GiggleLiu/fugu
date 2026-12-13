@@ -1,4 +1,6 @@
 """Rule-based parsing of the frozen atomic-state notation."""
+from __future__ import annotations
+
 from collections import Counter
 from dataclasses import dataclass, replace
 import re

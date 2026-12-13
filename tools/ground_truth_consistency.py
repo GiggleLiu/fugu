@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare frozen measurements and check Ritz closure without running fugu."""
+from __future__ import annotations
 
 import argparse
 from collections import defaultdict, deque

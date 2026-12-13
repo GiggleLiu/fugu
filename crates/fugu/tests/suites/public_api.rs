@@ -5,8 +5,10 @@ use std::collections::BTreeMap;
 use fugu::alkali::HydrogenSpectrum;
 use fugu::dcb::all_order::{solve_ccsd_core, CoulombSpace, LccsdConfig};
 use fugu::dcb::cc::{
-    cc_dispersion_from_curves, check_cc_dispersion_budget, compute_cc_imag_curves_bounded,
-    estimate_cc_dispersion_workspace, CancelToken, CcConfig, ResourceBudget, ResourceBudgetError,
+    cc_dispersion_from_curves, check_cc_dispersion_budget, check_cc_properties_budget,
+    compute_cc_imag_curves_bounded, compute_cc_properties_bounded,
+    estimate_cc_dispersion_workspace, estimate_cc_properties_workspace, CancelToken, CcConfig,
+    ResourceBudget, ResourceBudgetError,
 };
 use fugu::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
 use fugu::dcb::isotope_shift::{ccsd_isotope_shift, CcsdIsotopeConfig};
@@ -169,6 +171,41 @@ fn test_bounded_cc_dispersion_preflight_cancellation_and_recovery() {
     let disp_warm = cc_dispersion_from_curves(&warm_curves, &warm_curves).unwrap();
     assert_eq!(disp_warm.c6_au.to_bits(), disp_cold.c6_au.to_bits());
     let _ = std::fs::remove_dir_all(&dir);
+
+    // 5. Preflight bounds, cancellation, and split setup/solve telemetry on compute_cc_properties_bounded.
+    let ea_cfg = CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        ion_charge: 0,
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 16,
+        r_max: Some(30.0),
+        breit: fugu::BreitMode::None,
+        qed: fugu::QedConfig::none(),
+        include_relaxed_moments: false,
+        include_polarizability: false,
+        include_triples: false,
+        ..Default::default()
+    };
+    let props_est = estimate_cc_properties_workspace(&ea_cfg).unwrap();
+    assert!(props_est.total_bytes > 0);
+    assert!(check_cc_properties_budget(&ea_cfg, tiny_mem).is_err());
+    let cancel_props = CancelToken::new();
+    cancel_props.cancel();
+    let props_cancel_err =
+        compute_cc_properties_bounded(&ea_cfg, ResourceBudget::default(), Some(&cancel_props))
+            .unwrap_err();
+    assert!(matches!(
+        props_cancel_err.downcast_ref::<ResourceBudgetError>(),
+        Some(ResourceBudgetError::Cancelled { .. })
+    ));
+    let (props_rep, props_usage) =
+        compute_cc_properties_bounded(&ea_cfg, ResourceBudget::default(), None).unwrap();
+    assert!(props_rep.setup_time_s.unwrap() >= 0.0);
+    assert!(props_rep.solve_time_s.unwrap() >= 0.0);
+    assert!(props_rep.max_valence_edge_weight.unwrap() >= 0.0);
+    assert!(props_usage.observables >= props_rep.states.len());
 }
 
 #[test]

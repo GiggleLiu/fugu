@@ -207,24 +207,30 @@ fn dispatch(req: Request) -> Result<Value> {
                             "alpha_scalar_au": a1,
                             "alpha_3p0_au": a3,
                         },
-                        "uncertainty": {
-                            "alpha_scalar_au_unc": a1.abs() * 0.015,
-                            "rel_unc": 0.015,
-                            "basis": "Safronova 2013 / Beloy 2012 tabulated CI+all-order dipole sums (1.5%)",
-                        },
+                        "uncertainty": Value::Null,
+                        "uncertainty_status": "unavailable",
+                        "uncertainty_note": "Published clock polarizability tables omit propagated per-wavelength uncertainties; use ab initio CI+RPA or CC response for sensitivity bounds.",
                     }))
                 })
             }
         }
         Request::BreitRabi { species, b_min, b_max, steps } => with_alkali(&species, |atom| {
             let res = compute_breit_rabi(atom, b_min, b_max, steps.clamp(2, 101))?;
+            let hfs_unc = atom.data.ground_hfs_ghz.as_ref().and_then(|hfs| {
+                let sigma = hfs.uncertainty?;
+                (hfs.value > 0.0 && sigma.is_finite() && sigma >= 0.0).then(|| {
+                    json!({
+                        "clock_shift_rel_unc": sigma / hfs.value,
+                        "basis": format!("propagated catalog ground HFS uncertainty ({})", hfs.source),
+                    })
+                })
+            });
+            let status = if hfs_unc.is_some() { "propagated_input" } else { "unavailable" };
             Ok(json!({
                 "ok": true,
                 "result": res,
-                "uncertainty": {
-                    "clock_shift_rel_unc": 0.001,
-                    "basis": "exact analytic Breit-Rabi formula (< 0.1%)",
-                },
+                "uncertainty": hfs_unc,
+                "uncertainty_status": status,
             }))
         }),
         Request::RydbergState { species, n, l, j, temp_k } => {

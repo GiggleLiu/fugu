@@ -13,6 +13,16 @@ fn test_wasm_rpc_handles_alkali_and_divalent_live_queries() {
     assert_eq!(pol_sr["ok"], true);
     assert!(pol_sr["result"]["alpha_scalar_au"].is_number());
     assert_eq!(pol_sr["kind"], "divalent");
+    assert!(pol_sr["uncertainty"].is_null());
+    assert_eq!(pol_sr["uncertainty_status"], "unavailable");
+
+    let br_h: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"breit_rabi","species":"1H","b_min":0.0,"b_max":5.0,"steps":3}"#,
+    ))
+    .unwrap();
+    assert_eq!(br_h["ok"], true);
+    assert!(br_h["uncertainty"].is_null());
+    assert_eq!(br_h["uncertainty_status"], "unavailable");
 
     let ryd_yb: Value = serde_json::from_str(&eval_json(
         r#"{"op":"rydberg_state","species":"174Yb","n":50,"l":0,"j":0.0,"temp_k":300.0}"#,

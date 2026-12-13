@@ -5,6 +5,7 @@ use super::all_order::{
 };
 use super::bspline::{kappa_from_lj, DiracSpinor};
 use super::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+use super::hyperfine::orbital_box_edge_weight;
 use super::nucleus::{NuclearModel, DEFAULT_FERMI_SKIN_FM, FM_TO_BOHR};
 use crate::constants::{HA_TO_MHZ, M_E_AMU};
 use crate::nuclear_data::{NuclearData, NuclearRecord, NuclearValue};
@@ -261,7 +262,20 @@ pub struct CcsdIsotopeShift {
     pub specific_mass_shift_mhz: f64,
     pub isotope_shift_mhz: f64,
     pub rydberg_extrapolated: [bool; 2],
+    pub max_valence_edge_weight: f64,
+    pub min_continuum_virtuals_per_kappa: usize,
     pub basis: CcsdIsotopeConfig,
+}
+
+/// Maximum outer-10% cavity probability allowed for valence anchors in CCSD isotope shifts.
+const MAX_CCSD_ISOTOPE_EDGE_WEIGHT: f64 = 1.0e-4;
+
+fn min_continuum_virtuals(cs: &CoulombSpace) -> usize {
+    cs.virt_by_kap
+        .values()
+        .map(|indices| indices.iter().filter(|&&idx| cs.orbs[idx].energy_au > 0.0).count())
+        .min()
+        .unwrap_or(0)
 }
 
 /// Closed-shell Dirac-Coulomb total core energy `E_DF = 1/2 sum_c (2 j_c + 1) (<c|h_1|c> + eps_c)`
@@ -292,9 +306,9 @@ fn ccsd_core_and_valence(
     anchors: &[&StateSpec],
     lambda: f64,
     cfg: &CcsdIsotopeConfig,
-) -> Result<(f64, Vec<f64>)> {
+) -> Result<(f64, Vec<f64>, usize)> {
     if atom.core_orbitals.is_empty() {
-        return Ok((0.0, vec![0.0; anchors.len()]));
+        return Ok((0.0, vec![0.0; anchors.len()], 0));
     }
     let lccsd = LccsdConfig {
         l_max: cfg.l_max,
@@ -307,6 +321,13 @@ fn ccsd_core_and_valence(
         core_min_energy_au: cfg.core_min_energy_au,
     };
     let cs = CoulombSpace::build(atom, &lccsd).with_sms(atom, lambda)?;
+    let min_continuum = min_continuum_virtuals(&cs);
+    ensure!(
+        min_continuum >= 1,
+        "CCSD isotope shift basis has 0 positive-energy continuum virtuals in at least one channel (n_virt={}, r_max={} a0); increase n_virt or reduce r_max so core-valence SMS is not starved",
+        cfg.n_virt_per_kappa,
+        cfg.r_max
+    );
     let core = solve_ccsd_core(&cs, &lccsd);
     ensure!(
         core.is_converged(),
@@ -333,7 +354,7 @@ fn ccsd_core_and_valence(
         );
         deltas.push(val.delta_e_au);
     }
-    Ok((core.e_corr_core_au, deltas))
+    Ok((core.e_corr_core_au, deltas, min_continuum))
 }
 
 fn validate_ccsd_isotope_basis(basis: &CcsdIsotopeConfig, max_l: usize) -> Result<()> {
@@ -407,10 +428,22 @@ pub fn ccsd_isotope_shift(
         anyhow::bail!("CCSD isotope shift requires a finite Fermi nucleus");
     };
     let center = DiracFockAtom::solve(cfg);
+    let mut max_valence_edge_weight = 0.0_f64;
     for anchor in anchor_refs {
-        bound(&center, anchor)?;
+        let orb = bound(&center, anchor)?;
+        let edge = orbital_box_edge_weight(&center, orb);
+        ensure!(
+            (0.0..=MAX_CCSD_ISOTOPE_EDGE_WEIGHT).contains(&edge),
+            "{} is compressed by the {} a0 radial box (outer-10% probability {:.3e} > {:.1e}); enlarge r_max",
+            anchor.display_label(),
+            center.cfg.r_max,
+            edge,
+            MAX_CCSD_ISOTOPE_EDGE_WEIGHT
+        );
+        max_valence_edge_weight = max_valence_edge_weight.max(edge);
     }
-    let (_, center_corr) = ccsd_core_and_valence(&center, &anchor_refs, 0.0, &basis)?;
+    let (_, center_corr, min_continuum_virtuals_per_kappa) =
+        ccsd_core_and_valence(&center, &anchor_refs, 0.0, &basis)?;
     let r_ha = 0.5 * (data.z_net as f64).powi(2);
 
     let level_energy_rel_ion = |idx: usize, anchor_e: f64| -> Result<f64> {
@@ -440,7 +473,7 @@ pub fn ccsd_isotope_shift(
     let normal = normal_mass_shift(data, reference_a, freq_au * HA_TO_MHZ)?;
 
     let perturbed_transition_delta = |atom: &DiracFockAtom, lambda: f64| -> Result<f64> {
-        let (_, corr) = ccsd_core_and_valence(atom, &anchor_refs, lambda, &basis)?;
+        let (_, corr, _) = ccsd_core_and_valence(atom, &anchor_refs, lambda, &basis)?;
         let mut level_delta = [0.0; 2];
         for idx in 0..2 {
             let anchor_delta =
@@ -502,6 +535,8 @@ pub fn ccsd_isotope_shift(
         specific_mass_shift_mhz,
         isotope_shift_mhz,
         rydberg_extrapolated,
+        max_valence_edge_weight,
+        min_continuum_virtuals_per_kappa,
         basis,
     })
 }
@@ -537,13 +572,23 @@ pub fn ccsd_rydberg_isotope_derivatives(
         anyhow::bail!("CCSD Rydberg isotope derivatives require a finite Fermi nucleus");
     };
     let center = DiracFockAtom::solve(cfg);
-    let center_e_df_anchor = bound(&center, &anchor)?.energy_au;
-    let (_, center_val_deltas) = ccsd_core_and_valence(&center, &[&anchor], 0.0, &basis)?;
+    let center_orb = bound(&center, &anchor)?;
+    let edge = orbital_box_edge_weight(&center, center_orb);
+    ensure!(
+        (0.0..=MAX_CCSD_ISOTOPE_EDGE_WEIGHT).contains(&edge),
+        "{} is compressed by the {} a0 radial box (outer-10% probability {:.3e} > {:.1e}); enlarge r_max",
+        anchor.display_label(),
+        center.cfg.r_max,
+        edge,
+        MAX_CCSD_ISOTOPE_EDGE_WEIGHT
+    );
+    let center_e_df_anchor = center_orb.energy_au;
+    let (_, center_val_deltas, _) = ccsd_core_and_valence(&center, &[&anchor], 0.0, &basis)?;
     let center_e_val = center_e_df_anchor + center_val_deltas[0];
     let r2_ref = r_rms_fm.powi(2);
 
     let sample_at = |atom: &DiracFockAtom, lambda: f64| -> Result<RydbergFiniteFieldSample> {
-        let (e_corr_core, val_deltas) = ccsd_core_and_valence(atom, &[&anchor], lambda, &basis)?;
+        let (e_corr_core, val_deltas, _) = ccsd_core_and_valence(atom, &[&anchor], lambda, &basis)?;
         let e_ion = closed_core_df_energy_au(atom) + e_corr_core;
         let e_val = center_e_val
             + energy_change(&center, atom, &anchor)?

@@ -24,3 +24,22 @@ fn test_radial_box_requires_a_bound_state_and_a_localized_tail() {
         assert!(error.contains("radial box"), "{error}");
     }
 }
+
+#[test]
+fn test_hyperfine_reports_box_compression_warning_on_diffuse_hydrogen_4p() {
+    let h2p = hyperfine_a_with_cache("1H", "2P1/2", None).unwrap();
+    assert!(h2p.box_edge_weight < WARN_EDGE_WEIGHT);
+    assert!(h2p.box_warning.is_none());
+
+    let h4p = hyperfine_a_with_cache("1H", "4P1/2", None).unwrap();
+    assert!(
+        h4p.box_edge_weight > WARN_EDGE_WEIGHT,
+        "expected 1H 4P1/2 edge weight > {WARN_EDGE_WEIGHT:e}, got {:e}",
+        h4p.box_edge_weight
+    );
+    assert!(
+        h4p.box_warning.as_deref().is_some_and(|w| w.contains("clamped-wall compression")),
+        "expected clamped-wall compression warning on 1H 4P1/2, got {:?}",
+        h4p.box_warning
+    );
+}

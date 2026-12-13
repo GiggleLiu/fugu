@@ -254,7 +254,7 @@ fn test_cc_isotope_shift_opt_in_and_rydberg_dispatch() {
         "--cc-l-max",
         "1",
         "--cc-n-virt",
-        "4",
+        "6",
         "--cc-n-spans",
         "18",
     ]);
@@ -264,6 +264,7 @@ fn test_cc_isotope_shift_opt_in_and_rydberg_dispatch() {
     );
     assert_eq!(out["uncertainty_status"], "unavailable");
     assert_eq!(out["components"]["rydberg_extrapolated"], json!([false, true]));
+    assert!(out["components"]["min_continuum_virtuals_per_kappa"].as_u64().unwrap() >= 1);
     let total = out["isotope_shift_mhz"].as_f64().unwrap();
     let nms = out["components"]["normal"]["normal_mass_shift_mhz"].as_f64().unwrap();
     let sms = out["components"]["specific_mass_shift_mhz"].as_f64().unwrap();
