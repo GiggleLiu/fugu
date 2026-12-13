@@ -93,10 +93,7 @@ fn test_sr_e1_dispatch_sources() {
         let (a, b) = (level(sr(), a), level(sr(), b));
         assert_eq!(sr().e1_source(&a, &b), expected, "{a:?} {b:?}");
         if matches!(expected, E1Source::Coulomb | E1Source::CoulombLowLevel) {
-            assert_eq!(
-                sr().reduced_e1(&a, &b).to_bits(),
-                DivalentAtom::coulomb_e1(&a, &b).to_bits()
-            );
+            assert_eq!(sr().reduced_e1(&a, &b).to_bits(), sr().coulomb_e1(&a, &b).to_bits());
         }
     }
 }
@@ -328,4 +325,81 @@ fn test_p1_series_tracking_reanchors_across_an_extra_root() {
     assert_eq!(tracked.labeled[&15], 11.0);
     assert_eq!(tracked.labeled[&16], 12.4);
     assert_eq!(tracked.labeled[&17], 13.4);
+}
+
+#[test]
+fn test_divalent_ground_s2_equivalent_electron_sqrt2_factor() {
+    let atom = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    let g = level(&atom, "5_1S0");
+    let mut non_ground_same_nu = g.clone();
+    non_ground_same_nu.n = 6;
+
+    // E1: 5s^2 1S0 <-> 5s 15p 1P1 carries exact fermionic sqrt(2) vs a singly-excited 1S0 state.
+    let p15 = level(&atom, "15_1P1");
+    let d_ground = atom.coulomb_e1(&g, &p15);
+    let d_excited = atom.coulomb_e1(&non_ground_same_nu, &p15);
+    assert!(d_excited.abs() > 1.0e-6);
+    assert!((d_ground / d_excited - std::f64::consts::SQRT_2).abs() < 1.0e-12);
+
+    // E2: 5s^2 1S0 <-> 5s 15d 1D2 carries the same exact sqrt(2) factor.
+    let d15 = level(&atom, "15_1D2");
+    let q_ground = atom.reduced_e2(&g, &d15);
+    let q_excited = atom.reduced_e2(&non_ground_same_nu, &d15);
+    assert!(q_excited.abs() > 1.0e-6);
+    assert!((q_ground / q_excited - std::f64::consts::SQRT_2).abs() < 1.0e-12);
+
+    // NIST 88Sr 5s^2 1S0 <-> 5s 20p 1P1 Einstein-A rate is 2.56(15)e5 s^-1.
+    let p20 = level(&atom, "20_1P1");
+    let drive = atom.compute_single_photon_drive(&g, &p20, "e1", None);
+    assert!(
+        (drive.einstein_a_s_inv - 2.56e5).abs() / 2.56e5 < 0.05,
+        "88Sr 5s^2 1S0 - 5s20p 1P1 A = {:.4e} s^-1, expected ~2.56e5",
+        drive.einstein_a_s_inv
+    );
+}
+
+#[test]
+fn test_yb174_unified_fano_triplet_series_and_3s1_stark_resonance() {
+    let atom = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
+    if !atom.allow_embedded_tables {
+        return;
+    }
+
+    // Kuroda 2025 Table S3 (3P0) & Table S5 (3P2) microwave intervals vs Peper 2025 / Lehec 2017.
+    let d30 = level(&atom, "30_3D2");
+    let p31_0 = level(&atom, "31_3P0");
+    let p31_2 = level(&atom, "31_3P2");
+    let f_3p0_mhz = (p31_0.energy_cm - d30.energy_cm) * CM_TO_GHZ * 1.0e3;
+    let f_3p2_mhz = (p31_2.energy_cm - d30.energy_cm) * CM_TO_GHZ * 1.0e3;
+    assert!((f_3p0_mhz - (-218_431.0)).abs() < 2.0, "30_3D2-31_3P0 = {f_3p0_mhz:.2} MHz");
+    assert!((f_3p2_mhz - (-54_957.4)).abs() < 1.0, "30_3D2-31_3P2 = {f_3p2_mhz:.2} MHz");
+
+    // Peper 2025 Table S6 (3S1) & Kuroda 2025 Table S1 (3D3) high-n energies.
+    let s100 = level(&atom, "100_3S1");
+    assert!((s100.energy_cm - 50_431.054_5).abs() < 0.002, "100_3S1 = {:.5}", s100.energy_cm);
+    let d70_3 = level(&atom, "70_3D3");
+    let d70_3_mhz = d70_3.energy_cm * CM_TO_GHZ * 1.0e3;
+    assert!((d70_3_mhz - 1_511_518_236.0).abs() < 10.0, "70_3D3 = {d70_3_mhz:.2} MHz");
+
+    // 174Yb 6s31s..35s 3S1 Stark crossing with 3P0: positive at n=31,32, strong negative pole at n=33.
+    let a31 = atom.compute_stark_map(31, 0, 1, 1.0, 0.0, 0.0, 0.1, 2, 4, 3).unwrap();
+    let a32 = atom.compute_stark_map(32, 0, 1, 1.0, 0.0, 0.0, 0.1, 2, 4, 3).unwrap();
+    let a33 = atom.compute_stark_map(33, 0, 1, 1.0, 0.0, 0.0, 0.1, 2, 4, 3).unwrap();
+    let a34 = atom.compute_stark_map(34, 0, 1, 1.0, 0.0, 0.0, 0.1, 2, 4, 3).unwrap();
+    assert!(
+        (a31.alpha_dc_mhz_per_vcm2 - 29.9).abs() < 5.0,
+        "31_3S1 mj=0: {}",
+        a31.alpha_dc_mhz_per_vcm2
+    );
+    assert!(
+        (a32.alpha_dc_mhz_per_vcm2 - 83.4).abs() < 12.0,
+        "32_3S1 mj=0: {}",
+        a32.alpha_dc_mhz_per_vcm2
+    );
+    assert!(a33.alpha_dc_mhz_per_vcm2 < -500.0, "33_3S1 mj=0 pole: {}", a33.alpha_dc_mhz_per_vcm2);
+    assert!(
+        (a34.alpha_dc_mhz_per_vcm2 - (-113.4)).abs() < 15.0,
+        "34_3S1 mj=0: {}",
+        a34.alpha_dc_mhz_per_vcm2
+    );
 }

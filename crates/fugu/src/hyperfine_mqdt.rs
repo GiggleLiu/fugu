@@ -2865,9 +2865,9 @@ impl<'a> HyperfinePairConfig<'a> {
     }
 }
 
-/// Build the published Peper 2025 (Tables S1-S5) and Kuroda 2025 (Tables S1, S6-S8) Fano MQDT
-/// models for even-isotope `174Yb` (`I = 0`), covering `S`, `P`, `D`, `F` (`1,3F3`, `3F2`, `3F4`),
-/// and `jj`-coupled `G` (`+-G4`, `3G3`, `3G5`).
+/// Build the published Peper 2025 (Tables S1-S6, App. D) and Kuroda 2025 (Tables S1-S8) Fano MQDT
+/// models for even-isotope `174Yb` (`I = 0`), covering `S` (`1S0`, `3S1`), `P` (`3P0`, `1,3P1`, `3P2`),
+/// `D` (`3D1`, `1,3D2`, `3D3`), `F` (`3F2`, `1,3F3`, `3F4`), and `jj`-coupled `G` (`3G3`, `+-G4`, `3G5`).
 pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Option<FanoMqdtSpec> {
     let ip = 50_443.070_393;
     let ji = j.round() as usize;
@@ -2908,6 +2908,36 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 triplet_alpha_indices: vec![],
             })
         }
+        // Peper 2025 Table S6 / Wilson 2022: 6sns 3S1 (single channel, valid for n >= 26)
+        (0, 1, 1) => Some(FanoMqdtSpec {
+            l: 0,
+            f: 1.0,
+            i_nuc: 0.0,
+            r_mu_cm,
+            e_ref_cm: ip,
+            thresholds_cm: vec![ip],
+            u_base: Mat::<f64>::identity(1, 1),
+            open_channels: vec![FjOpenChannel { idx: 0, fc: 0.5, lr: 0, jr: 0.5 }],
+            mu_polys: vec![vec![0.438426851, 3.91762642, -10612.6828, 8017432.38, -2582622910.0]],
+            rotations: vec![],
+            singlet_alpha_indices: vec![],
+            triplet_alpha_indices: vec![0],
+        }),
+        // Kuroda 2025 Table S3 (refining Peper 2025 Table S5): 6snp 3P0 (2 channels)
+        (1, 1, 0) => Some(FanoMqdtSpec {
+            l: 1,
+            f: 0.0,
+            i_nuc: 0.0,
+            r_mu_cm,
+            e_ref_cm: ip,
+            thresholds_cm: vec![ip, 83967.7],
+            u_base: Mat::<f64>::identity(2, 2),
+            open_channels: vec![FjOpenChannel { idx: 0, fc: 0.5, lr: 1, jr: 0.5 }],
+            mu_polys: vec![vec![0.953661478, -0.287531374], vec![0.198460766]],
+            rotations: vec![(0, 1, vec![0.163343232])],
+            singlet_alpha_indices: vec![],
+            triplet_alpha_indices: vec![0],
+        }),
         // Table S3: coupled 6snp 1P1 / 3P1 (6 channels)
         (1, 0 | 1, 1) => {
             let mut u = Mat::<f64>::identity(6, 6);
@@ -2951,6 +2981,45 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             };
             Some(spec.rephase_spin_first_open_channels())
         }
+        // Kuroda 2025 Table S5 (refining Peper 2025 Table S4): 6snp 3P2 (4 channels)
+        (1, 1, 2) => Some(FanoMqdtSpec {
+            l: 1,
+            f: 2.0,
+            i_nuc: 0.0,
+            r_mu_cm,
+            e_ref_cm: ip,
+            thresholds_cm: vec![ip, 83967.7, 83967.7, 83967.7],
+            u_base: Mat::<f64>::identity(4, 4),
+            open_channels: vec![FjOpenChannel { idx: 0, fc: 0.5, lr: 1, jr: 1.5 }],
+            mu_polys: vec![
+                vec![0.925150932, -2.69197178, 66.7159709],
+                vec![0.230028034],
+                vec![0.209224174],
+                vec![0.186236574],
+            ],
+            rotations: vec![
+                (0, 1, vec![0.0706189664]),
+                (0, 2, vec![0.0231221428]),
+                (0, 3, vec![-0.0291730345]),
+            ],
+            singlet_alpha_indices: vec![],
+            triplet_alpha_indices: vec![0],
+        }),
+        // Peper 2025 App. D (Table 174_3D1_3D3): 6snd 3D1 (single channel, valid for n >= 28)
+        (2, 1, 1) => Some(FanoMqdtSpec {
+            l: 2,
+            f: 1.0,
+            i_nuc: 0.0,
+            r_mu_cm,
+            e_ref_cm: ip,
+            thresholds_cm: vec![ip],
+            u_base: Mat::<f64>::identity(1, 1),
+            open_channels: vec![FjOpenChannel { idx: 0, fc: 0.5, lr: 2, jr: 1.5 }],
+            mu_polys: vec![vec![0.75258093, 0.382628525, -483.120633]],
+            rotations: vec![],
+            singlet_alpha_indices: vec![],
+            triplet_alpha_indices: vec![0],
+        }),
         // Kuroda 2025 Table S6 (refining Peper Table S2): coupled 6snd 1D2 / 3D2 (5 channels)
         (2, 0 | 1, 2) => {
             let mut u = Mat::<f64>::identity(5, 5);
@@ -2990,6 +3059,21 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             };
             Some(spec.rephase_spin_first_open_channels())
         }
+        // Kuroda 2025 Table S1: 6snd 3D3 (single channel, valid for n >= 28)
+        (2, 1, 3) => Some(FanoMqdtSpec {
+            l: 2,
+            f: 3.0,
+            i_nuc: 0.0,
+            r_mu_cm,
+            e_ref_cm: ip,
+            thresholds_cm: vec![ip],
+            u_base: Mat::<f64>::identity(1, 1),
+            open_channels: vec![FjOpenChannel { idx: 0, fc: 0.5, lr: 2, jr: 2.5 }],
+            mu_polys: vec![vec![0.72902016, -0.705328923, 829.238844]],
+            rotations: vec![],
+            singlet_alpha_indices: vec![],
+            triplet_alpha_indices: vec![0],
+        }),
         // Kuroda 2025 Table S1: 6snf 3F2 (single channel)
         (3, 1, 2) => Some(FanoMqdtSpec {
             l: 3,
