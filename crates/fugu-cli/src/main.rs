@@ -22,14 +22,44 @@ pub(crate) enum AbInitioMode {
 }
 
 impl Cli {
-    pub(crate) fn resolved_ab_initio_mode(&self) -> AbInitioMode {
-        self.ab_initio_mode.unwrap_or(if self.ab_initio_ccsdpt {
-            AbInitioMode::Ccsdpt
-        } else if self.ab_initio_dcb {
-            AbInitioMode::Dcb
-        } else {
-            AbInitioMode::Zora
-        })
+    fn resolve_inputs(&mut self) -> Result<()> {
+        ensure!(
+            self.atom_file.is_none() || self.ab_initio_z.is_none(),
+            "--atom-file and --ab-initio-z select different atom sources"
+        );
+        if matches!(self.command, Commands::Solve { .. }) {
+            ensure!(
+                self.atom_file.is_none() && self.ab_initio_z.is_none(),
+                "solve reads species from --problem, omit --atom-file and --ab-initio-z"
+            );
+        }
+        if matches!(self.command, Commands::Dcb { .. } | Commands::Ritz { .. }) {
+            ensure!(
+                self.ab_initio_z.is_none(),
+                "use --z instead of --ab-initio-z for dcb and ritz"
+            );
+            ensure!(
+                self.atom_file.is_none()
+                    || matches!(self.command, Commands::Dcb { atom: Some(_), .. }),
+                "--atom-file requires dcb --divalent-e1 --atom for catalog matching"
+            );
+        }
+        for (selected, mode) in
+            [(self.ab_initio_dcb, AbInitioMode::Dcb), (self.ab_initio_ccsdpt, AbInitioMode::Ccsdpt)]
+        {
+            if selected {
+                ensure!(
+                    self.ab_initio_mode.is_none_or(|explicit| explicit == mode),
+                    "conflicting ab initio methods, select one of zora, dcb or ccsdpt"
+                );
+                self.ab_initio_mode = Some(mode);
+            }
+        }
+        ensure!(
+            self.ab_initio_mode.is_none() || self.ab_initio_z.is_some(),
+            "ab initio method selection requires --ab-initio-z"
+        );
+        Ok(())
     }
 }
 
@@ -637,7 +667,7 @@ pub(crate) fn load_species(cli: &Cli, species: Option<&str>) -> Result<fugu::Ato
     if let Some(z) = cli.ab_initio_z {
         let m = cli.mass.unwrap_or_else(|| default_mass_for_z(z));
         let a_est = Some(m.round().max(1.0) as u32);
-        match cli.resolved_ab_initio_mode() {
+        match cli.ab_initio_mode.unwrap_or(AbInitioMode::Zora) {
             AbInitioMode::Dcb => fugu::AtomData::ab_initio_dcb(z, a_est, m, cli.charge, false),
             AbInitioMode::Ccsdpt => fugu::AtomData::ab_initio_dcb(z, a_est, m, cli.charge, true),
             AbInitioMode::Zora => fugu::AtomData::ab_initio(z, m, cli.charge),
@@ -701,7 +731,8 @@ fn with_methods(result: impl Serialize, methods: &[Method]) -> Result<serde_json
 }
 
 fn main() -> Result<()> {
-    let cli = Cli::parse();
+    let mut cli = Cli::parse();
+    cli.resolve_inputs()?;
     let cache = cache_dir_for(&cli);
 
     match &cli.command {

@@ -55,6 +55,8 @@ Every command prints formatted tables on a terminal and machine-readable JSON wh
 
 ## Documentation
 
+See [Choosing a Fugu interface](docs/public-api.md) for the Rust, CLI and browser entry points, data sources and experimental calculations.
+
 Three Typst PDFs live in `docs/` and build cleanly into `docs/build/` via `make docs`, and `make pages` assembles the release site into `_site/`:
 
 | Document | Audience and purpose | Output | Source |

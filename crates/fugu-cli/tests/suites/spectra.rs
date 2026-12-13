@@ -151,3 +151,32 @@ fn test_transition_reports_stored_dipole_provenance() {
         ])
     );
 }
+
+#[test]
+fn test_level_rejects_conflicting_sources_and_methods() {
+    assert_error(
+        &["--atom-file", "missing.json", "--ab-initio-z", "1", "level", "3S1/2"],
+        "different atom sources",
+    );
+    assert_error(&["level", "1H", "3S1/2", "--ab-initio-dcb"], "requires --ab-initio-z");
+    assert_error(&["dcb", "--z", "0", "--ab-initio-z", "1"], "use --z instead");
+    assert_error(&["dcb", "--z", "0", "--atom-file", "unused.json"], "catalog matching");
+    for flags in [
+        &["--ab-initio-dcb", "--ab-initio-ccsdpt"][..],
+        &["--ab-initio-mode", "zora", "--ab-initio-dcb"],
+        &["--ab-initio-mode", "dcb", "--ab-initio-ccsdpt"],
+    ] {
+        assert_error(
+            &[&["--ab-initio-z", "1", "level", "3S1/2"][..], flags].concat(),
+            "conflicting ab initio methods",
+        );
+    }
+    // A bare nucleus needs no core solve. Matching aliases remain compatible.
+    for (mode, alias) in [("dcb", "--ab-initio-dcb"), ("ccsdpt", "--ab-initio-ccsdpt")] {
+        let args = ["--ab-initio-z", "1", "level", "3S1/2", "--ab-initio-mode", mode];
+        let explicit = run_json(&args);
+        let both = run_json(&[args.as_slice(), &[alias]].concat());
+        assert_eq!(explicit["binding_energy_cm"], both["binding_energy_cm"]);
+        assert_eq!(explicit["method"], both["method"]);
+    }
+}
