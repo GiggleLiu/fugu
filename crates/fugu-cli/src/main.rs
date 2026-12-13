@@ -142,6 +142,27 @@ pub(crate) enum Commands {
         species: String,
         /// Fine-structure state (e.g. 5S1/2)
         state: String,
+        /// Localized ab initio anchor state in the same (l, j) channel for explicit QDT scaling (e.g. 7S1/2)
+        #[arg(long)]
+        qdt_anchor: Option<String>,
+        /// Comma-separated explicit Ritz quantum-defect coefficients δ₀,δ₂,δ₄,... used with --qdt-anchor
+        #[arg(long, allow_hyphen_values = true)]
+        ritz_mu: Option<String>,
+        /// Ritz series denominator convention used with --ritz-mu: `iterative` (default, n-δ(n)) or `fixed` (n-δ₀)
+        #[arg(long)]
+        ritz_convention: Option<String>,
+        /// Explicit effective quantum number ν₀ of --qdt-anchor (alternative to --ritz-mu)
+        #[arg(long)]
+        anchor_nu: Option<f64>,
+        /// Explicit effective quantum number ν of <state> (alternative to --ritz-mu)
+        #[arg(long)]
+        target_nu: Option<f64>,
+        /// Explicit normalization derivative (dν/dn)₀ of --qdt-anchor (defaults to 1.0 with --anchor-nu/--target-nu)
+        #[arg(long)]
+        anchor_dnu_dn: Option<f64>,
+        /// Explicit normalization derivative dν/dn of <state> (defaults to 1.0 with --anchor-nu/--target-nu)
+        #[arg(long)]
+        target_dnu_dn: Option<f64>,
     },
     /// Tabulate a Rydberg series over principal quantum numbers n_min..=n_max
     Series {

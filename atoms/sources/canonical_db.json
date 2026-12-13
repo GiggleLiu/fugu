@@ -1927,11 +1927,11 @@
         "series_meta": {
           "D3/2": {
             "source": "measured",
-            "convention": "iterative_n_star",
+            "convention": "fixed_n_minus_delta0",
             "sigma_mu": 2e-06,
             "n_min": 9,
             "threshold_cm": 31406.4677325,
-            "citation": "Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
+            "citation": "Lorenzen & Niemax, Z. Phys. A 315, 127 (1984); Deiglmayr et al., PRA 93, 013424 (2016); Weber & Sansonetti, PRA 35, 4650 (1987); Allinson et al. (2025)",
             "threshold_unc_cm": 1.4e-06
           },
           "D5/2": {
@@ -2010,12 +2010,15 @@
           "D3/2": [
             2.4754562,
             0.00932,
-            0.0
+            -0.43498,
+            -0.76358,
+            -18.0061
           ],
           "D5/2": [
             2.4663144,
             0.01381,
-            0.0
+            -0.392,
+            -1.9
           ],
           "F5/2": [
             {

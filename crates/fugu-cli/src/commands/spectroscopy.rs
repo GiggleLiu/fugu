@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use anyhow::{bail, Result};
+use anyhow::{bail, ensure, Context, Result};
 use serde::Serialize;
 
 use fugu::constants::{l_letter, CM_TO_GHZ};
@@ -173,11 +173,23 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 return Ok(());
             }
             if data.is_one_valence() {
-                // `--ab-initio` uses the unscaled solver: the calibrated one fits its low-n
-                // eigenvalues to the measured anchors and would just echo them.
-                let atom = AlkaliAtom::new_with_options(data, cache.as_deref(), !*ab_initio)?;
-                let lv = atom.level_resolved(&sp, *ab_initio)?;
-                let unc = alkali_level_unc(&atom.data, &lv);
+                let is_hydrogenic = data.atomic_number() == data.z_net;
+                let (lv, unc, core_alpha_d) = if is_hydrogenic {
+                    let lv = fugu::alkali::HydrogenSpectrum::PointDirac.level(
+                        &data,
+                        &sp,
+                        cache.as_deref(),
+                    )?;
+                    let unc = alkali_level_unc(&data, &lv);
+                    (lv, unc, 0.0)
+                } else {
+                    // `--ab-initio` uses the unscaled solver: the calibrated one fits its low-n
+                    // eigenvalues to the measured anchors and would just echo them.
+                    let atom = AlkaliAtom::new_with_options(data, cache.as_deref(), !*ab_initio)?;
+                    let lv = atom.level_resolved(&sp, *ab_initio)?;
+                    let unc = alkali_level_unc(&atom.data, &lv);
+                    (lv, unc, atom.core.alpha_d_rpa_0)
+                };
                 if cli.json {
                     #[derive(Serialize)]
                     struct LevelWrap<'a> {
@@ -207,7 +219,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     println!("  energy (a.u.)    {:.10} Ha", lv.energy_au);
                     println!("  effective n*     {:.7}", lv.nu);
                     println!("  quantum defect   {:.7}", lv.quantum_defect);
-                    println!("  RPA core α_d     {:.4} a₀³", atom.core.alpha_d_rpa_0);
+                    println!("  RPA core α_d     {:.4} a₀³", core_alpha_d);
                     if let Some(hf) = &lv.hyperfine {
                         println!(
                             "  hyperfine A      {:.8} MHz ({}, {})",
@@ -328,10 +340,90 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 }
             }
         }
-        Commands::Hyperfine { species, state } => {
-            let hfs = fugu::hyperfine_a_with_cache(species, state, cache.as_deref())
-                .map_err(anyhow::Error::msg)?;
+        Commands::Hyperfine {
+            species,
+            state,
+            qdt_anchor,
+            ritz_mu,
+            ritz_convention,
+            anchor_nu,
+            target_nu,
+            anchor_dnu_dn,
+            target_dnu_dn,
+        } => {
+            let any_qdt_input = ritz_mu.is_some()
+                || ritz_convention.is_some()
+                || anchor_nu.is_some()
+                || target_nu.is_some()
+                || anchor_dnu_dn.is_some()
+                || target_dnu_dn.is_some();
+            let hfs = if let Some(anchor) = qdt_anchor.as_deref() {
+                let any_explicit_nu = anchor_nu.is_some()
+                    || target_nu.is_some()
+                    || anchor_dnu_dn.is_some()
+                    || target_dnu_dn.is_some();
+                let (anchor_qdt, target_qdt) = if let Some(raw_mu) = ritz_mu.as_deref() {
+                    ensure!(
+                        !any_explicit_nu,
+                        "--ritz-mu cannot be combined with --anchor-nu, --target-nu, --anchor-dnu-dn, or --target-dnu-dn"
+                    );
+                    let coefs: Vec<f64> = raw_mu
+                        .split(',')
+                        .map(|tok| {
+                            tok.trim().parse::<f64>().with_context(|| {
+                                format!("invalid Ritz coefficient {tok:?} in --ritz-mu")
+                            })
+                        })
+                        .collect::<Result<Vec<_>>>()?;
+                    let conv = match ritz_convention.as_deref().unwrap_or("iterative") {
+                        "iterative" | "iterative_n_star" => fugu::RitzConvention::IterativeNStar,
+                        "fixed" | "fixed_n_minus_delta0" => {
+                            fugu::RitzConvention::FixedNMinusDelta0
+                        }
+                        other => bail!(
+                            "unsupported --ritz-convention {other:?}; expected 'iterative' or 'fixed'"
+                        ),
+                    };
+                    let anchor_spec = StateSpec::parse(anchor)?;
+                    let target_spec = StateSpec::parse(state)?;
+                    let anchor_qdt = fugu::ritz_qdt_state(anchor_spec.n, &coefs, conv)
+                        .map_err(anyhow::Error::msg)?;
+                    let target_qdt = fugu::ritz_qdt_state(target_spec.n, &coefs, conv)
+                        .map_err(anyhow::Error::msg)?;
+                    (anchor_qdt, target_qdt)
+                } else {
+                    ensure!(ritz_convention.is_none(), "--ritz-convention requires --ritz-mu");
+                    let (Some(a_nu), Some(t_nu)) = (*anchor_nu, *target_nu) else {
+                        bail!(
+                            "--qdt-anchor requires either --ritz-mu <δ₀,δ₂,...> or both --anchor-nu and --target-nu"
+                        );
+                    };
+                    (
+                        fugu::QdtState { nu: a_nu, dnu_dn: anchor_dnu_dn.unwrap_or(1.0) },
+                        fugu::QdtState { nu: t_nu, dnu_dn: target_dnu_dn.unwrap_or(1.0) },
+                    )
+                };
+                fugu::hyperfine_a_qdt_scaled(
+                    species,
+                    state,
+                    anchor,
+                    anchor_qdt,
+                    target_qdt,
+                    Method::RitzQuantumDefect,
+                    cache.as_deref(),
+                )
+                .map_err(anyhow::Error::msg)?
+            } else {
+                ensure!(
+                    !any_qdt_input,
+                    "--ritz-mu, --ritz-convention, --anchor-nu, --target-nu, --anchor-dnu-dn, and --target-dnu-dn require --qdt-anchor"
+                );
+                fugu::hyperfine_a_with_cache(species, state, cache.as_deref())
+                    .map_err(anyhow::Error::msg)?
+            };
             let method = hfs.methods[0];
+            let method_label =
+                hfs.methods.iter().map(|m| m.display_name()).collect::<Vec<_>>().join(" + ");
             if cli.json {
                 let mut theory = serde_json::json!({
                     "a_df_mhz": hfs.a_df_mhz,
@@ -357,6 +449,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     "ccsd_converged": hfs.ccsd_converged,
                     "nuclear": hfs.nuclear,
                 });
+                if let Some(scaling) = hfs.qdt_scaling {
+                    output["qdt_scaling"] = serde_json::to_value(scaling)?;
+                }
                 if let Some(warning) = hfs.box_warning {
                     output["box_warning"] = serde_json::json!(warning);
                 }
@@ -369,11 +464,22 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 println!("{}", serde_json::to_string_pretty(&output)?);
             } else {
                 println!("Hyperfine {} {}", hfs.species, hfs.state);
-                println!("  A = {:.8} MHz ({})", hfs.a_mhz, method.display_name());
+                println!("  A = {:.8} MHz ({method_label})", hfs.a_mhz);
                 if let Some(b) = hfs.b_mhz {
-                    println!("  B = {b:.8} MHz ({})", method.display_name());
+                    println!("  B = {b:.8} MHz ({method_label})");
                 } else if let Some(reason) = hfs.b_reason {
                     println!("  B unavailable ({reason})");
+                }
+                if let Some(scaling) = hfs.qdt_scaling {
+                    println!(
+                        "  QDT scaling   anchor {} (ν₀={:.6}, dν/dn={:.6}) → ν={:.6}, dν/dn={:.6} (×{:.6e})",
+                        scaling.anchor_state,
+                        scaling.anchor_qdt.nu,
+                        scaling.anchor_qdt.dnu_dn,
+                        scaling.target_qdt.nu,
+                        scaling.target_qdt.dnu_dn,
+                        scaling.scale_factor
+                    );
                 }
                 if method == Method::EaEomCcsd {
                     println!("  Dirac-Fock A = {:.8} MHz", hfs.a_df_mhz);
@@ -398,14 +504,31 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             let data = load_species(cli, species.as_deref())?;
             if data.is_one_valence() {
                 let j_val = if *j == 0.0 { *l as f64 + 0.5 } else { *j };
-                let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                let levels: Vec<_> = (*n_min..=*n_max)
-                    .map(|n| {
-                        let lv = atom.level(n, *l, j_val);
-                        let unc = alkali_level_unc(&atom.data, &lv);
-                        (lv, unc)
-                    })
-                    .collect();
+                let species_name = data.species.clone();
+                let levels: Vec<_> = if data.atomic_number() == data.z_net {
+                    (*n_min..=*n_max)
+                        .map(|n| -> Result<_> {
+                            let sp =
+                                StateSpec { n, l: *l, s: 0.5, j: j_val, f: None, nu_target: None };
+                            let lv = fugu::alkali::HydrogenSpectrum::PointDirac.level(
+                                &data,
+                                &sp,
+                                cache.as_deref(),
+                            )?;
+                            let unc = alkali_level_unc(&data, &lv);
+                            Ok((lv, unc))
+                        })
+                        .collect::<Result<Vec<_>>>()?
+                } else {
+                    let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
+                    (*n_min..=*n_max)
+                        .map(|n| {
+                            let lv = atom.level(n, *l, j_val);
+                            let unc = alkali_level_unc(&atom.data, &lv);
+                            (lv, unc)
+                        })
+                        .collect()
+                };
                 if cli.json {
                     #[derive(Serialize)]
                     struct Row<'a> {
@@ -421,7 +544,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 } else {
                     println!(
                         "Series {} {}{}/2  (n = {}..{})",
-                        atom.data.species,
+                        species_name,
                         l_letter(*l),
                         (2.0 * j_val).round() as i32,
                         n_min,

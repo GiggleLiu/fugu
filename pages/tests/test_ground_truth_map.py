@@ -375,6 +375,36 @@ class GroundTruthMapTest(unittest.TestCase):
             rules.hyperfine_mapping({**requested, "quantity": "hyperfine_splitting"},
                                     {"223Fr": atom}, {"210Fr": nucleus})
 
+    def test_hyperfine_mapping_feeds_explicit_ritz_table_for_diffuse_alkali_states(self):
+        atom = {
+            "class": "alkali",
+            "Z": {"value": 37},
+            "nuclear_spin_I": 1.5,
+            "quantum_defects": {
+                "convention": "fixed_n_minus_delta0",
+                "series": {"S1/2": [3.1311804, 0.1784]},
+                "series_meta": {"S1/2": {"convention": "fixed_n_minus_delta0"}},
+            },
+        }
+        nuclear = {"87Rb": {"spin": {"value": "3/2"}}}
+        localized = row("loc", species="87Rb", quantity="hyperfine_constant",
+                        states=["6S1/2"], convention="A", unit="MHz")
+        diffuse = row("dif", species="87Rb", quantity="hyperfine_constant",
+                      states=["10S1/2"], convention="A", unit="MHz")
+        self.assertEqual(
+            rules.hyperfine_mapping(localized, {"87Rb": atom}, nuclear)["cmd"],
+            ["hyperfine", "87Rb", "6S1/2"],
+        )
+        self.assertEqual(
+            rules.hyperfine_mapping(diffuse, {"87Rb": atom}, nuclear)["cmd"],
+            [
+                "hyperfine", "87Rb", "10S1/2",
+                "--qdt-anchor", "6S1/2",
+                "--ritz-mu", "3.1311804,0.1784",
+                "--ritz-convention", "fixed",
+            ],
+        )
+
     def test_resolved_frequency_needs_both_endpoints_and_complete_hyperfine(self):
         reference = row("interval", species="87Rb", quantity="transition_frequency",
                         states=["5S1/2 F=2", "5P1/2 (F'=1)"], convention=None)

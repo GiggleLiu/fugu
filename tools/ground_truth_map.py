@@ -4,6 +4,7 @@
 import argparse
 from collections import defaultdict
 import json
+import math
 from pathlib import Path
 import re
 
@@ -970,6 +971,103 @@ def hyperfine_state(row, atom):
     return resolved[0]
 
 
+# Universal outer classical turning-point ceiling (a0) for direct hyperfine solves in the
+# 45 a0 radial cavity; states beyond this threshold scale from the highest localized anchor
+# in the same (l, j) channel via explicit stored QDT Ritz inputs.
+HYPERFINE_R_PLUS_LOCALIZED_MAX = 21.3
+_NOBLE_CORE_SHELLS = (
+    (2, 10, 18, 36, 54, 86),  # l = 0 (S)
+    (10, 18, 36, 54, 86),     # l = 1 (P)
+    (36, 54, 86),             # l = 2 (D)
+    (86,),                    # l = 3 (F)
+)
+
+
+def _alkali_n_base(atom, l):
+    z_datum = atom.get("Z")
+    if z_datum is None or l >= len(_NOBLE_CORE_SHELLS):
+        return None
+    z = int(z_datum["value"] if isinstance(z_datum, dict) else z_datum)
+    z_core = z - 1
+    occupied = sum(1 for threshold in _NOBLE_CORE_SHELLS[l] if z_core >= threshold)
+    return l + 1 + occupied
+
+
+def _ritz_nu(n, coefs, convention):
+    d0 = coefs[0]
+    x0 = n - d0
+    if x0 <= 0.0:
+        return None
+    if convention == "fixed":
+        mu = sum(c / (x0 ** (2 * k)) for k, c in enumerate(coefs))
+        nu = n - mu
+        return nu if nu > 0.0 else None
+    nu = x0
+    for _ in range(64):
+        if nu <= 0.0:
+            return None
+        mu = sum(c / (nu ** (2 * k)) for k, c in enumerate(coefs))
+        dmu = sum(-2 * k * c / (nu ** (2 * k + 1)) for k, c in enumerate(coefs) if k > 0)
+        f = nu + mu - n
+        if abs(f) <= 1e-14 * max(nu, 1.0):
+            return nu
+        fp = 1.0 + dmu
+        if fp <= 0.0:
+            return None
+        nxt = nu - f / fp
+        if abs(nxt - nu) <= 1e-14 * max(nu, 1.0):
+            return nxt if nxt > 0.0 else None
+        nu = nxt
+    return None
+
+
+def _outer_turning_point(nu, l):
+    disc = max(0.0, 1.0 - (l * (l + 1)) / (nu * nu))
+    return nu * nu * (1.0 + math.sqrt(disc))
+
+
+def qdt_hyperfine_args(atom, state):
+    """Explicit QDT scaling flags from the stored Ritz table when `state` exceeds cavity localization."""
+    if atom.get("class") != "alkali":
+        return []
+    match = FINE_STRUCTURE.fullmatch(state)
+    if not match:
+        return []
+    n_str, orbital, twice_j = match.groups()
+    n = int(n_str)
+    orbital = orbital.upper()
+    l = ORBITALS.index(orbital)
+    n_base = _alkali_n_base(atom, l)
+    if n_base is None or n <= n_base:
+        return []
+    qd = atom.get("quantum_defects") or {}
+    channel = f"{orbital}{twice_j}/2"
+    raw_coefs = (qd.get("series") or {}).get(channel)
+    if not raw_coefs:
+        return []
+    coefs = [float(c["value"] if isinstance(c, dict) else c) for c in raw_coefs]
+    meta = (qd.get("series_meta") or {}).get(channel) or {}
+    raw_conv = meta.get("convention") or qd.get("convention") or "iterative_n_star"
+    conv = "fixed" if raw_conv == "fixed_n_minus_delta0" else "iterative"
+    target_nu = _ritz_nu(n, coefs, conv)
+    if target_nu is None or _outer_turning_point(target_nu, l) <= HYPERFINE_R_PLUS_LOCALIZED_MAX:
+        return []
+    anchor_n = None
+    for cand_n in range(n - 1, n_base - 1, -1):
+        cand_nu = _ritz_nu(cand_n, coefs, conv)
+        if cand_nu is not None and _outer_turning_point(cand_nu, l) <= HYPERFINE_R_PLUS_LOCALIZED_MAX:
+            anchor_n = cand_n
+            break
+    if anchor_n is None:
+        return []
+    mu_csv = ",".join(f"{c:.12g}" for c in coefs)
+    return [
+        "--qdt-anchor", f"{anchor_n}{channel}",
+        "--ritz-mu", mu_csv,
+        "--ritz-convention", conv,
+    ]
+
+
 def nuclear_spin(record):
     numerator, _, denominator = str(record["spin"]["value"]).partition("/")
     return float(numerator) / float(denominator or "1")
@@ -1009,7 +1107,7 @@ def hyperfine_mapping(row, atoms, nuclear):
             raise Unreviewed("The reported A includes a finite-field diamagnetic shift")
     state = hyperfine_state(row, atom)
     factor = unit_factor("MHz", row["unit"])
-    cmd = ["hyperfine", species, state]
+    cmd = ["hyperfine", species, state, *qdt_hyperfine_args(atom, state)]
     if quantity != "hyperfine_splitting":
         entry = mapping(quantity, output(cmd, "a_mhz"), scale=1 / factor)
         printed_magnitude = re.match(r"\s*\|[^|]+\|", row.get("printed") or "")

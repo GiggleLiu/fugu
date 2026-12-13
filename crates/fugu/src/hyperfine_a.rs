@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
-use crate::atoms::{load_atom, AtomData};
+use crate::atoms::{load_atom, AtomData, RitzConvention};
 use crate::constants::StateSpec;
 use crate::dcb::all_order::{
     residual_converged, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
@@ -16,7 +16,9 @@ use crate::dcb::cc::ea::{EaHamiltonian, EaTensor};
 use crate::dcb::dirac_fock::{
     validate_closed_core, DcbConfig, DiracFockAtom, VALID_CLOSED_CORE_ELECTRONS,
 };
-use crate::dcb::fno::{build_fno_coulomb_space_with_multipoles, FnoConfig};
+use crate::dcb::fno::{
+    build_fno_coulomb_space_with_multipoles, operator_response_virtual_rdms, FnoConfig,
+};
 use crate::dcb::hyperfine::{
     a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs, reduced_e2_hfs_matrix, reduced_m1,
     reduced_m1_matrix, NuclearMagnetizationModel, UniformBall,
@@ -48,9 +50,31 @@ pub struct StoredHyperfine {
     pub kind: &'static str,
 }
 
+/// Explicit QDT effective quantum number and Seaton / Fermi–Segrè normalization
+/// derivative `dν/dn` for a Rydberg channel state.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct QdtState {
+    /// Effective principal quantum number `ν = n - μ(n)`.
+    pub nu: f64,
+    /// Density-of-states normalization derivative `dν/dn` (`1.0` for pure hydrogenic states).
+    pub dnu_dn: f64,
+}
+
+/// Explicit-input QDT scaling metadata attached to a scaled hyperfine result.
+#[derive(Debug, Clone, Serialize)]
+pub struct QdtHyperfineScaling {
+    pub anchor_state: String,
+    pub anchor_a_mhz: f64,
+    pub anchor_b_mhz: Option<f64>,
+    pub anchor_box_edge_weight: f64,
+    pub anchor_qdt: QdtState,
+    pub target_qdt: QdtState,
+    pub scale_factor: f64,
+}
+
 #[derive(Debug, Clone)]
 pub struct HyperfineAOutput {
-    pub methods: [Method; 1],
+    pub methods: Vec<Method>,
     pub species: String,
     pub state: String,
     pub a_mhz: f64,
@@ -64,6 +88,7 @@ pub struct HyperfineAOutput {
     pub ccsd_converged: bool,
     pub nuclear: NuclearInputs,
     pub stored_measurement: Option<StoredHyperfine>,
+    pub qdt_scaling: Option<QdtHyperfineScaling>,
 }
 
 pub(crate) fn stored_hyperfine(
@@ -92,7 +117,188 @@ pub(crate) fn stored_hyperfine(
 /// there is sensitive to the reflecting boundary and disqualifies the orbital.
 const MAX_EDGE_WEIGHT: f64 = 1e-3;
 /// Outer-10% threshold above which clamped DKB wall compression can exceed ~1% on hyperfine A.
-const WARN_EDGE_WEIGHT: f64 = 1e-4;
+pub(crate) const WARN_EDGE_WEIGHT: f64 = 1e-4;
+
+fn parse_fine_structure_state(state: &str) -> Result<StateSpec, String> {
+    let parsed = StateSpec::parse(state).map_err(|err| err.to_string())?;
+    if parsed.f.is_some()
+        || parsed.s != 0.5
+        || parsed.n <= parsed.l
+        || 2.0 * (parsed.j - parsed.l as f64).abs() != 1.0
+        || parsed.j < 0.0
+    {
+        return Err("hyperfine A requires a fine-structure state with J = L ± 1/2 and no F".into());
+    }
+    Ok(parsed)
+}
+
+/// Evaluate the effective quantum number `ν` and exact analytical derivative `dν/dn`
+/// from an explicitly supplied Ritz series `μ = Σ_k c_k / denom^(2k)`.
+pub fn ritz_qdt_state(
+    n: usize,
+    coefs: &[f64],
+    convention: RitzConvention,
+) -> Result<QdtState, String> {
+    if n == 0 {
+        return Err("principal quantum number n must be positive".into());
+    }
+    if coefs.is_empty() || !coefs.iter().all(|c| c.is_finite()) {
+        return Err("Ritz quantum-defect coefficients must be non-empty and finite".into());
+    }
+    let nf = n as f64;
+    let d0 = coefs[0];
+    let x0 = nf - d0;
+    if !x0.is_finite() || x0 <= 0.0 {
+        return Err(format!("invalid Ritz state: n - δ₀ = {x0:.6} must be positive for n={n}"));
+    }
+
+    let eval_mu_and_deriv = |denom: f64| -> (f64, f64) {
+        let inv2 = 1.0 / (denom * denom);
+        let mut pow = 1.0;
+        let mut mu = coefs[0];
+        let mut dmu_ddenom = 0.0;
+        for (k, &c) in coefs.iter().enumerate().skip(1) {
+            pow *= inv2;
+            mu += c * pow;
+            dmu_ddenom += -((2 * k) as f64) * c * pow / denom;
+        }
+        (mu, dmu_ddenom)
+    };
+
+    let (nu, dnu_dn) = match convention {
+        RitzConvention::FixedNMinusDelta0 => {
+            let (mu, dmu_dn) = eval_mu_and_deriv(x0);
+            (nf - mu, 1.0 - dmu_dn)
+        }
+        RitzConvention::IterativeNStar => {
+            let mut nu = x0;
+            let mut converged = false;
+            let mut dmu_dnu = 0.0;
+            for _ in 0..64 {
+                if !nu.is_finite() || nu <= 0.0 {
+                    break;
+                }
+                let (mu, deriv) = eval_mu_and_deriv(nu);
+                dmu_dnu = deriv;
+                let f = nu + mu - nf;
+                if f.abs() <= 1e-14 * nu.max(1.0) {
+                    converged = true;
+                    break;
+                }
+                let fp = 1.0 + deriv;
+                if !fp.is_finite() || fp <= 0.0 {
+                    break;
+                }
+                let next = nu - f / fp;
+                if (next - nu).abs() <= 1e-14 * nu.max(1.0) {
+                    nu = next;
+                    let (_, final_deriv) = eval_mu_and_deriv(nu);
+                    dmu_dnu = final_deriv;
+                    converged = true;
+                    break;
+                }
+                nu = next;
+            }
+            if !converged {
+                return Err(format!(
+                    "iterative Ritz equation failed to converge for n={n} (δ₀={d0})"
+                ));
+            }
+            (nu, 1.0 / (1.0 + dmu_dnu))
+        }
+    };
+
+    if !nu.is_finite() || nu <= 0.0 || !dnu_dn.is_finite() || dnu_dn <= 0.0 {
+        return Err(format!("nonphysical QDT state for n={n}: ν={nu:.6}, dν/dn={dnu_dn:.6}"));
+    }
+    Ok(QdtState { nu, dnu_dn })
+}
+
+/// Exact Seaton / Fermi–Segrè hyperfine channel-scaling factor
+/// `(ν₀ / ν)³ · (dν/dn) / (dν/dn)₀` between two states of the same `(l, j)` series.
+pub fn qdt_hyperfine_scale(anchor: QdtState, target: QdtState) -> Result<f64, String> {
+    if ![anchor.nu, anchor.dnu_dn, target.nu, target.dnu_dn]
+        .into_iter()
+        .all(|v| v.is_finite() && v > 0.0)
+    {
+        return Err(format!(
+            "QDT scaling requires positive finite ν and dν/dn (anchor={anchor:?}, target={target:?})"
+        ));
+    }
+    let scale = (anchor.nu / target.nu).powi(3) * (target.dnu_dn / anchor.dnu_dn);
+    if !scale.is_finite() || scale <= 0.0 {
+        return Err(format!("nonphysical QDT scaling factor {scale}"));
+    }
+    Ok(scale)
+}
+
+/// Compute hyperfine constants for `target_state` by solving a localized ab initio
+/// `anchor_state` in the same `(l, j)` channel and scaling with explicitly supplied
+/// QDT states `(ν, dν/dn)`.
+///
+/// This function performs no hidden catalog lookup for quantum defects: the caller
+/// must supply `anchor_qdt` and `target_qdt` (e.g. from [`ritz_qdt_state`]).
+pub fn hyperfine_a_qdt_scaled(
+    species: &str,
+    target_state: &str,
+    anchor_state: &str,
+    anchor_qdt: QdtState,
+    target_qdt: QdtState,
+    qdt_method: Method,
+    cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    let target = parse_fine_structure_state(target_state)?;
+    let anchor = parse_fine_structure_state(anchor_state)?;
+    if target.l != anchor.l || (target.j - anchor.j).abs() > 1e-9 {
+        return Err(format!(
+            "QDT hyperfine scaling requires the same (l, j) channel: target {} vs anchor {}",
+            target.display_label(),
+            anchor.display_label()
+        ));
+    }
+    let scale = qdt_hyperfine_scale(anchor_qdt, target_qdt)?;
+    let anchor_label = anchor.display_label();
+    let target_label = target.display_label();
+    let anchor_out = hyperfine_a_with_cache(species, &anchor_label, cache_dir)?;
+    if anchor_out.box_edge_weight > WARN_EDGE_WEIGHT {
+        return Err(format!(
+            "anchor {anchor_label} is not cleanly localized for QDT scaling \
+             (outer-10% probability {:.3e} > {:.1e}); choose a lower-n anchor",
+            anchor_out.box_edge_weight, WARN_EDGE_WEIGHT
+        ));
+    }
+    let mut methods = anchor_out.methods.clone();
+    Method::extend(&mut methods, [qdt_method]);
+    let stored_measurement = load_atom(&anchor_out.species).ok().and_then(|atom| {
+        let (nucleus, _) = NuclearData::for_species(species)?;
+        stored_hyperfine(&atom, &target, nucleus)
+    });
+    Ok(HyperfineAOutput {
+        methods,
+        species: anchor_out.species,
+        state: target_label,
+        a_mhz: anchor_out.a_mhz * scale,
+        a_df_mhz: anchor_out.a_df_mhz * scale,
+        b_mhz: anchor_out.b_mhz.map(|b| b * scale),
+        b_df_mhz: anchor_out.b_df_mhz.map(|b| b * scale),
+        b_reason: anchor_out.b_reason,
+        bohr_weisskopf_rel_shift: anchor_out.bohr_weisskopf_rel_shift,
+        box_edge_weight: anchor_out.box_edge_weight,
+        box_warning: None,
+        ccsd_converged: anchor_out.ccsd_converged,
+        nuclear: anchor_out.nuclear,
+        stored_measurement,
+        qdt_scaling: Some(QdtHyperfineScaling {
+            anchor_state: anchor_label,
+            anchor_a_mhz: anchor_out.a_mhz,
+            anchor_b_mhz: anchor_out.b_mhz,
+            anchor_box_edge_weight: anchor_out.box_edge_weight,
+            anchor_qdt,
+            target_qdt,
+            scale_factor: scale,
+        }),
+    })
+}
 
 fn require_localized_orbital(
     label: &str,
@@ -153,15 +359,7 @@ pub fn hyperfine_a_with_cache(
         .r_rms_fm
         .as_ref()
         .ok_or_else(|| format!("no evaluated nuclear charge radius for {species}"))?;
-    let state = StateSpec::parse(state).map_err(|err| err.to_string())?;
-    if state.f.is_some()
-        || state.s != 0.5
-        || state.n <= state.l
-        || 2.0 * (state.j - state.l as f64).abs() != 1.0
-        || state.j < 0.0
-    {
-        return Err("hyperfine A requires a fine-structure state with J = L ± 1/2 and no F".into());
-    }
+    let state = parse_fine_structure_state(state)?;
     let label = state.display_label();
     let kappa = kappa_from_lj(state.l, state.j);
     let occupied = core.iter().filter(|&&(_, _, _, k)| k == kappa).count();
@@ -209,7 +407,7 @@ pub fn hyperfine_a_with_cache(
         let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path =
-            dir.join(format!("hyperfine_ccsd_v2_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
+            dir.join(format!("hyperfine_ccsd_v3_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
         let cached = std::fs::read(&path)
             .ok()
             .and_then(|bytes| serde_json::from_slice::<HyperfineTable>(&bytes).ok())
@@ -256,7 +454,7 @@ pub fn hyperfine_a_with_cache(
         )
     });
     Ok(HyperfineAOutput {
-        methods: [if core.is_empty() { Method::DiracFock } else { Method::EaEomCcsd }],
+        methods: vec![if core.is_empty() { Method::DiracFock } else { Method::EaEomCcsd }],
         species,
         state: label,
         a_mhz: constants.a_mhz,
@@ -281,6 +479,7 @@ pub fn hyperfine_a_with_cache(
             magnetization_model,
         },
         stored_measurement,
+        qdt_scaling: None,
     })
 }
 
@@ -374,10 +573,21 @@ fn solve_hyperfine_table(
         .copied()
         .filter(|&(k, ord)| full.virt_by_kap.get(&k).is_some_and(|orbs| ord < orbs.len()))
         .collect();
+    let m1_full = reduced_m1_matrix(&df, &full, ball);
+    let base_fno = FnoConfig::for_valence_states(&targets_in_space, l_max, n_fno, None);
+    let (d_m1_core, d_m1_val) = operator_response_virtual_rdms(
+        &full,
+        &m1_full,
+        &targets_in_space,
+        &base_fno.frozen_valence_by_kappa,
+    );
     let fno = FnoConfig {
         compute_fno_mp2_diagnostics: false,
         kernel_rank_tol: solver_cfg.kernel_rank_tol,
-        ..FnoConfig::for_valence_states(&targets_in_space, l_max, n_fno, None)
+        core_weight: 0.25,
+        valence_weight: 0.50,
+        extra_virtual_rdms: vec![(0.125, d_m1_core), (0.125, d_m1_val)],
+        ..base_fno
     };
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
     drop(full);

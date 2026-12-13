@@ -262,3 +262,31 @@ fn test_bound_qed_opt_in_level_and_transition() {
     assert_error(&["level", "1H", "5S1/2", "--bound-qed"], "Bethe logarithm");
     assert_error(&["transition", "7Li", "2S1/2", "2P3/2", "--bound-qed"], "one-electron");
 }
+
+#[test]
+fn test_hydrogen_default_uses_uniform_point_dirac_fine_structure() {
+    let p1 = run_json(&["level", "1H", "2P1/2"]);
+    let p3 = run_json(&["level", "1H", "2P3/2"]);
+    assert_eq!(p1["method"], serde_json::json!(["hydrogen_analytic"]));
+    assert_eq!(p1["method_detail"], "point_dirac_reduced_mass");
+    assert!(p1["uncertainty"]["binding_energy_cm_unc"].as_f64().unwrap() > 0.0);
+    let fs_2p_ghz = (p1["binding_energy_cm"].as_f64().unwrap()
+        - p3["binding_energy_cm"].as_f64().unwrap())
+        * fugu::constants::CM_TO_GHZ;
+    assert!((10.93..10.96).contains(&fs_2p_ghz), "2P fine structure {fs_2p_ghz} GHz");
+
+    let line_2s_2p3 = run_json(&["transition", "1H", "2S1/2", "2P3/2"]);
+    assert!((line_2s_2p3["frequency_ghz"].as_f64().unwrap() - fs_2p_ghz).abs() < 1e-8);
+
+    let line_8d = run_json(&["transition", "1H", "8D3/2", "8D5/2"]);
+    let fs_8d_mhz = line_8d["frequency_ghz"].as_f64().unwrap() * 1000.0;
+    assert!((56.9..57.1).contains(&fs_8d_mhz), "8D fine structure {fs_8d_mhz} MHz");
+
+    // Hyperfine-resolved 2S1/2(F=0) -> 4P_J(F=1) transitions preserve 4P fine-structure ordering.
+    let f4p1 =
+        run_json(&["transition", "1H", "2S1/2_F0", "4P1/2_F1"])["frequency_ghz"].as_f64().unwrap();
+    let f4p3 =
+        run_json(&["transition", "1H", "2S1/2_F0", "4P3/2_F1"])["frequency_ghz"].as_f64().unwrap();
+    let split_4p_ghz = f4p3 - f4p1;
+    assert!((1.36..1.38).contains(&split_4p_ghz), "4P F=1 splitting {split_4p_ghz} GHz");
+}
