@@ -1910,6 +1910,7 @@ impl HyperfineMqdtAtom {
         let tau_tot_us = if rate_tot > 0.0 { 1.0e6 / rate_tot } else { f64::INFINITY };
 
         Ok(crate::fields::LifetimeResult {
+            pi_methods: Vec::new(),
             initial_energy_methods: lv0.methods.clone(),
             species: self.data.species.clone(),
             state: lv0.display_label(),
@@ -1919,8 +1920,8 @@ impl HyperfineMqdtAtom {
             tau_total_us: tau_tot_us,
             rate_radiative_s_inv: rate_rad,
             rate_bbr_s_inv: rate_bbr,
-            rate_bbr_pi_s_inv: 0.0,
-            tau_total_with_pi_us: tau_tot_us,
+            rate_bbr_pi_s_inv: (temperature_k == 0.0).then_some(0.0),
+            tau_total_with_pi_us: (temperature_k == 0.0).then_some(tau_tot_us),
             top_channels: channels,
         })
     }

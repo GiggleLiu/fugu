@@ -35,6 +35,14 @@ use crate::hyperfine_mqdt::{
 use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg};
 use crate::pair::{ForsterCandidate, ForsterScanResult, PairInteractionResult};
 
+pub mod decay;
+pub use decay::{
+    coherent_reduced_e1, compute_multichannel_bbr_pi_rate, compute_multichannel_lifetime,
+    BoundDecayTarget, ChannelAmplitude, ChannelDipole, ChannelKind, ContinuumCoupling,
+    ContinuumFinalChannel, DivalentChannel, DivalentChannelState, DivalentContinuumSpec,
+    SuppliedDivalentDecayInput, CHANNEL_NORM_TOL,
+};
+
 /// Einstein-A prefactor for an E1 frequency and a reduced dipole in atomic units (rate in s^-1).
 pub(crate) fn e1_rate_prefactor(j_upper: f64) -> f64 {
     4.0 / (3.0 * C_AU.powi(3) * (2.0 * j_upper + 1.0) * TIME_AU_S)
@@ -296,11 +304,11 @@ impl DivalentAtom {
                 s0_fano_model = Some(s0_model);
             }
             if let Some(p1_model) = build_yb174_fano_model(rmu, 1, 0, 1.0) {
-                let p1_roots = p1_model.solve_range(&data.species, 12.0, 78.0, 0.005);
-                let mut by_n: BTreeMap<
-                    usize,
-                    Vec<(f64, f64, f64, crate::hyperfine_mqdt::HyperfineMqdtLevel)>,
-                > = BTreeMap::new();
+                // Include a half-spacing below the nominal entrance. The first
+                // root can lie just below an integer in effective n.
+                let p1_roots = p1_model.solve_range(&data.species, 11.5, 78.0, 0.005);
+                let mut s0_candidates = Vec::new();
+                let mut s1_candidates = Vec::new();
                 for lv in p1_roots {
                     let a_s0 = project_fano_alpha(&p1_model, &lv.channel_amps, 0);
                     let a_s1 = project_fano_alpha(&p1_model, &lv.channel_amps, 1);
@@ -308,45 +316,27 @@ impl DivalentAtom {
                     if zo2 < 0.35 {
                         continue;
                     }
-                    let n_est = (lv.nu + 3.952).round() as usize;
-                    if n_est < 16 {
-                        continue;
+                    let cand = P1RootCandidate { a_s0, a_s1, zo2, lv };
+                    if a_s0.abs() >= a_s1.abs() {
+                        s0_candidates.push(cand);
+                    } else {
+                        s1_candidates.push(cand);
                     }
-                    by_n.entry(n_est).or_default().push((a_s0, a_s1, zo2, lv));
                 }
-                for (n_est, mut group) in by_n {
-                    group.sort_by(|a, b| {
-                        let ma = a.0 * a.0 - a.1 * a.1;
-                        let mb = b.0 * b.0 - b.1 * b.1;
-                        mb.total_cmp(&ma)
-                    });
-                    for (idx, (a_s0, a_s1, zo2, lv)) in group.into_iter().enumerate() {
-                        let is_singlet = if idx == 0 { a_s0.abs() >= a_s1.abs() } else { false };
-                        let g_j = a_s0 * a_s0 * lande_gj_ls(1, 0.0, 1.0)
-                            + a_s1 * a_s1 * lande_gj_ls(1, 1.0, 1.0)
-                            + (1.0 - zo2) * 1.25;
-                        let dl = DivalentLevel {
-                            methods: vec![Method::TwoElectronMqdt],
-                            n: n_est,
-                            l: 1,
-                            s: if is_singlet { 0 } else { 1 },
-                            j: 1.0,
-                            energy_cm: lv.energy_cm,
-                            binding_energy_cm: ip - lv.energy_cm,
-                            nu: lv.nu,
-                            quantum_defect: (n_est as f64) - lv.nu,
-                            open_channel_fraction: zo2,
-                            closed_channel_fractions: vec![(1.0 - zo2).max(0.0)],
-                            ls_singlet_amp: a_s0,
-                            ls_triplet_amp: a_s1,
-                            lande_gj: g_j,
-                            field_methods: Default::default(),
-                        };
-                        if is_singlet {
-                            p1_singlet.entry(n_est).or_insert(dl);
-                        } else {
-                            p1_triplet.entry(n_est).or_insert(dl);
+                for (s, candidates, target) in [
+                    (0usize, s0_candidates, &mut p1_singlet),
+                    (1usize, s1_candidates, &mut p1_triplet),
+                ] {
+                    let anchors = single_ladders
+                        .get(&(1, s, 1))
+                        .map(|lad| entry_anchors_from_ladder(lad, &candidates, |c| c.lv.nu, 5))
+                        .unwrap_or_default();
+                    let tracked = track_series_roots(candidates, |c| c.lv.nu, &anchors);
+                    for (n, cand) in tracked.labeled {
+                        if n < 16 {
+                            continue;
                         }
+                        target.insert(n, fano_p1_level_from_candidate(ip, n, s, cand));
                     }
                 }
             }
@@ -690,7 +680,20 @@ impl DivalentAtom {
         bail!("no MQDT channel for {} (n={n}, l={l}, s={s}, j={j})", self.data.species)
     }
 
-    /// Predict a full series from `n_min..=n_max`.
+    /// Predict each level in `n_min..=n_max`, preserving every requested `n` and any per-level error.
+    pub fn series_results(
+        &self,
+        l: usize,
+        s: usize,
+        j: f64,
+        n_min: usize,
+        n_max: usize,
+    ) -> Vec<(usize, Result<DivalentLevel>)> {
+        (n_min..=n_max).map(|n| (n, self.level(n, l, s, j))).collect()
+    }
+
+    /// Predict a series from `n_min..=n_max`, returning only resolved levels and skipping any `n`
+    /// where [`Self::level`] fails. Use [`Self::series_results`] to inspect per-`n` failures.
     pub fn series(
         &self,
         l: usize,
@@ -699,7 +702,10 @@ impl DivalentAtom {
         n_min: usize,
         n_max: usize,
     ) -> Vec<DivalentLevel> {
-        (n_min..=n_max).filter_map(|n| self.level(n, l, s, j).ok()).collect()
+        self.series_results(l, s, j, n_min, n_max)
+            .into_iter()
+            .filter_map(|(_, lv)| lv.ok())
+            .collect()
     }
 
     /// Reduced E1 dipole matrix element `<lv1 || d || lv2>` in `e a0`.
@@ -1144,6 +1150,7 @@ impl DivalentAtom {
         let tau_tot_us = if rate_tot > 0.0 { 1.0e6 / rate_tot } else { f64::INFINITY };
 
         Ok(LifetimeResult {
+            pi_methods: Vec::new(),
             initial_energy_methods: lv0.methods.clone(),
             species: self.data.species.clone(),
             state: lv0.display_label(),
@@ -1153,8 +1160,8 @@ impl DivalentAtom {
             tau_total_us: tau_tot_us,
             rate_radiative_s_inv: rate_rad,
             rate_bbr_s_inv: rate_bbr,
-            rate_bbr_pi_s_inv: 0.0,
-            tau_total_with_pi_us: tau_tot_us,
+            rate_bbr_pi_s_inv: (temperature_k == 0.0).then_some(0.0),
+            tau_total_with_pi_us: (temperature_k == 0.0).then_some(tau_tot_us),
             top_channels: channels,
         })
     }
@@ -2106,6 +2113,180 @@ impl DivalentAtom {
     pub fn transition_ghz(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         (lv2.energy_cm - lv1.energy_cm).abs() * CM_TO_GHZ
     }
+}
+
+// Require the same quarter-spacing margin when matching an anchor and
+// when propagating one step. Larger excursions can change the winding
+// number over two adjacent steps. Start a new segment and require an
+// independent anchor there instead of counting the intervening perturber.
+const SERIES_STEP_TOL: f64 = 0.25;
+
+#[derive(Debug)]
+struct TrackedSeries<T> {
+    labeled: BTreeMap<usize, T>,
+    #[cfg_attr(not(test), allow(dead_code))]
+    collisions: BTreeMap<usize, Vec<T>>,
+    #[cfg_attr(not(test), allow(dead_code))]
+    unlabeled: Vec<T>,
+}
+
+struct P1RootCandidate {
+    a_s0: f64,
+    a_s1: f64,
+    zo2: f64,
+    lv: crate::hyperfine_mqdt::HyperfineMqdtLevel,
+}
+
+fn fano_p1_level_from_candidate(
+    ip_cm: f64,
+    n: usize,
+    s: usize,
+    cand: P1RootCandidate,
+) -> DivalentLevel {
+    let g_j = cand.a_s0 * cand.a_s0 * lande_gj_ls(1, 0.0, 1.0)
+        + cand.a_s1 * cand.a_s1 * lande_gj_ls(1, 1.0, 1.0)
+        + (1.0 - cand.zo2) * 1.25;
+    DivalentLevel {
+        methods: vec![Method::TwoElectronMqdt],
+        n,
+        l: 1,
+        s,
+        j: 1.0,
+        energy_cm: cand.lv.energy_cm,
+        binding_energy_cm: ip_cm - cand.lv.energy_cm,
+        nu: cand.lv.nu,
+        quantum_defect: (n as f64) - cand.lv.nu,
+        open_channel_fraction: cand.zo2,
+        closed_channel_fractions: vec![(1.0 - cand.zo2).max(0.0)],
+        ls_singlet_amp: cand.a_s0,
+        ls_triplet_amp: cand.a_s1,
+        lande_gj: g_j,
+        field_methods: Default::default(),
+    }
+}
+
+/// Extract up to `max_anchors` lowest-`n` levels from an existing anchored single-series ladder
+/// that overlap the low-`nu` entry of `roots`.
+fn entry_anchors_from_ladder<T>(
+    ladder: &BTreeMap<usize, DivalentLevel>,
+    roots: &[T],
+    nu_of: impl Fn(&T) -> f64,
+    max_anchors: usize,
+) -> Vec<(usize, f64)> {
+    let Some(min_nu) =
+        roots.iter().map(nu_of).filter(|nu| nu.is_finite()).min_by(|a, b| a.total_cmp(b))
+    else {
+        return Vec::new();
+    };
+    ladder
+        .iter()
+        .filter(|(_, lv)| lv.nu.is_finite() && lv.nu >= min_nu - SERIES_STEP_TOL)
+        .take(max_anchors)
+        .map(|(&n, lv)| (n, lv.nu))
+        .collect()
+}
+
+/// Label a single Rydberg series by continuous `Delta nu` tracking anchored to genuine `(n, nu)`
+/// references. Handles reordered input, smooth quantum-defect drift across rounding boundaries,
+/// and missing roots; separates colliding labels and leaves unanchored or ambiguous segments
+/// unlabeled rather than guessing or silently overwriting.
+fn track_series_roots<T>(
+    roots: Vec<T>,
+    nu_of: impl Fn(&T) -> f64,
+    anchors: &[(usize, f64)],
+) -> TrackedSeries<T> {
+    let mut out = TrackedSeries {
+        labeled: BTreeMap::new(),
+        collisions: BTreeMap::new(),
+        unlabeled: Vec::new(),
+    };
+    let mut finite: Vec<(f64, T)> = Vec::with_capacity(roots.len());
+    for item in roots {
+        let nu = nu_of(&item);
+        if nu.is_finite() {
+            finite.push((nu, item));
+        } else {
+            out.unlabeled.push(item);
+        }
+    }
+    finite.sort_by(|a, b| a.0.total_cmp(&b.0));
+
+    let mut segments: Vec<Vec<(f64, isize, T)>> = Vec::new();
+    let mut group_start_nu = 0.0;
+    for (nu, item) in finite {
+        let step = segments.last().and_then(|seg| seg.last()).map(|&(prev_nu, prev_rel, _)| {
+            let dnu = nu - prev_nu;
+            let dn_f = dnu.round();
+            let resid = (dnu - dn_f).abs();
+            let dn = dn_f as isize;
+            let ok =
+                resid <= SERIES_STEP_TOL && (dn != 0 || (nu - group_start_nu) <= SERIES_STEP_TOL);
+            (ok, dn, prev_rel + dn)
+        });
+        match step {
+            Some((true, dn, rel_n)) => {
+                if dn != 0 {
+                    group_start_nu = nu;
+                }
+                segments.last_mut().unwrap().push((nu, rel_n, item));
+            }
+            _ => {
+                group_start_nu = nu;
+                segments.push(vec![(nu, 0, item)]);
+            }
+        }
+    }
+
+    for seg in segments {
+        let mut shift: Option<isize> = None;
+        let mut ambiguous = false;
+        for &(anchor_n, anchor_nu) in anchors {
+            if !anchor_nu.is_finite() {
+                continue;
+            }
+            let Some(&(best_nu, best_rel, _)) = seg
+                .iter()
+                .min_by(|a, b| (a.0 - anchor_nu).abs().total_cmp(&(b.0 - anchor_nu).abs()))
+            else {
+                continue;
+            };
+            if (best_nu - anchor_nu).abs() > SERIES_STEP_TOL {
+                continue;
+            }
+            let cand = anchor_n as isize - best_rel;
+            match shift {
+                None => shift = Some(cand),
+                Some(prev) if prev == cand => {}
+                Some(_) => {
+                    ambiguous = true;
+                    break;
+                }
+            }
+        }
+
+        let Some(base_n) = shift.filter(|_| !ambiguous) else {
+            out.unlabeled.extend(seg.into_iter().map(|(_, _, item)| item));
+            continue;
+        };
+
+        for (_, rel_n, item) in seg {
+            let n_signed = base_n + rel_n;
+            if n_signed <= 0 {
+                out.unlabeled.push(item);
+                continue;
+            }
+            let n = n_signed as usize;
+            if let Some(group) = out.collisions.get_mut(&n) {
+                group.push(item);
+            } else if let Some(prev) = out.labeled.remove(&n) {
+                out.collisions.insert(n, vec![prev, item]);
+            } else {
+                out.labeled.insert(n, item);
+            }
+        }
+    }
+
+    out
 }
 
 fn project_fano_alpha(

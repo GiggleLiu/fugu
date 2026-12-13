@@ -198,6 +198,27 @@ fn test_distance_requires_a_value_and_positive_reference_sigma() {
 }
 
 #[test]
+fn test_unresolved_series_entry_is_no_answer_without_hiding_resolved_rows() {
+    let (_, mut mapping) = fixtures();
+    let source = &mut mapping["mappings"][0];
+    source["cmd"] = json!(["series", "test"]);
+    source["value"] = json!("[n=4].energy_cm");
+    source["sigma"] = json!("[n=4].uncertainty.binding_energy_cm_unc");
+    let series = json!([
+        {"n": 4, "status": "unavailable", "reason": "no channel"},
+        {"n": 5, "energy_cm": 10.0, "method": ["stored_catalog"],
+         "uncertainty": {"binding_energy_cm_unc": 0.1}}
+    ]);
+    let missing = score_one(&mapping, series.clone());
+    assert_eq!(missing.status, Status::NoAnswer);
+    assert_eq!(missing.calc, None);
+    mapping["mappings"][0]["value"] = json!("[n=5].energy_cm");
+    mapping["mappings"][0]["sigma"] = json!("[n=5].uncertainty.binding_energy_cm_unc");
+    assert_eq!(score_one(&mapping, series).calc, Some(10.0));
+    assert!(lookup(&json!([{"n": 4}]), "[n=4].energy_cm").is_err());
+}
+
+#[test]
 fn test_distance_rule_passes_at_three_and_fails_above() {
     let (_, mapping) = fixtures();
     let at_limit = score_one(&mapping, json!({"tau": 13, "uncertainty": {"tau_unc": 0}}));

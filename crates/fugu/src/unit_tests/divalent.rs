@@ -45,6 +45,41 @@ fn source(atom: &DivalentAtom, a: &str, b: &str) -> E1Source {
 }
 
 #[test]
+fn test_divalent_series_results_preserves_errors_and_successes() {
+    let atom = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+
+    let missing = atom.series_results(2, 0, 1.0, 20, 21);
+    assert_eq!(missing.len(), 2);
+    for ((n, res), expected_n) in missing.iter().zip(20..=21) {
+        assert_eq!(*n, expected_n);
+        let err = res.as_ref().unwrap_err().to_string();
+        assert!(err.contains("no MQDT channel for 88Sr"), "{err}");
+    }
+    assert!(atom.series(2, 0, 1.0, 20, 21).is_empty());
+
+    let mixed = atom.series_results(0, 0, 0.0, 4, 5);
+    assert_eq!(mixed.len(), 2);
+    assert_eq!(mixed[0].0, 4);
+    assert!(mixed[0].1.as_ref().unwrap_err().to_string().contains("n=4, l=0, s=0, j=0"));
+    assert_eq!(mixed[1].0, 5);
+    assert_eq!(mixed[1].1.as_ref().unwrap().n, 5);
+    let mixed_ok = atom.series(0, 0, 0.0, 4, 5);
+    assert_eq!(mixed_ok.len(), 1);
+    assert_eq!(mixed_ok[0].n, 5);
+
+    let ok_results = atom.series_results(0, 0, 0.0, 30, 32);
+    let ok_series = atom.series(0, 0, 0.0, 30, 32);
+    assert_eq!(ok_results.len(), 3);
+    assert_eq!(ok_series.len(), 3);
+    for (((n, res), lv), expected_n) in ok_results.iter().zip(&ok_series).zip(30..=32) {
+        assert_eq!(*n, expected_n);
+        let res_lv = res.as_ref().unwrap();
+        assert_eq!(res_lv.n, lv.n);
+        assert_eq!(res_lv.energy_cm.to_bits(), lv.energy_cm.to_bits());
+    }
+}
+
+#[test]
 fn test_sr_e1_dispatch_sources() {
     for (a, b, expected) in [
         ("5_3P0", "6_3S1", E1Source::Ci),
@@ -162,4 +197,135 @@ fn test_stored_table_has_no_entry_a_table_replaces() {
             assert!(amp.abs() > 1.0e-6, "{} {excited}: {amp:e} e a0", atom.data.species);
         }
     }
+}
+
+#[test]
+fn test_p1_series_tracking_smooth_drift_across_rounding_boundary() {
+    // Quantum defect drifts smoothly from 3.70 to 4.80 (+0.05 per n), crossing both 4.0 and 4.5.
+    let expected: Vec<(usize, f64)> =
+        (20..=42).map(|n| (n, (n as f64) - (3.70 + 0.05 * ((n - 20) as f64)))).collect();
+    // Reorder input deterministically to verify order invariance.
+    let mut shuffled = Vec::with_capacity(expected.len());
+    for offset in [2, 0, 1] {
+        for item in expected.iter().skip(offset).step_by(3).rev() {
+            shuffled.push(*item);
+        }
+    }
+
+    let tracked = track_series_roots(shuffled, |&(_, nu)| nu, &[(20, 16.30)]);
+    assert!(tracked.collisions.is_empty(), "unexpected collisions: {:?}", tracked.collisions);
+    assert!(tracked.unlabeled.is_empty(), "unexpected unlabeled: {:?}", tracked.unlabeled);
+    assert_eq!(tracked.labeled.len(), expected.len());
+    for (n, nu) in expected {
+        let &(got_n, got_nu) = tracked.labeled.get(&n).unwrap_or_else(|| panic!("missing n={n}"));
+        assert_eq!(got_n, n);
+        assert!((got_nu - nu).abs() < 1.0e-12);
+    }
+}
+
+#[test]
+fn test_p1_series_tracking_handles_missing_roots_and_collisions() {
+    // Missing n=22, 25, 26; colliding pair at n=23; input intentionally out of order.
+    let roots = vec![23.08, 17.08, 19.18, 20.08, 16.08, 19.06];
+    let tracked = track_series_roots(roots, |&nu| nu, &[(20, 16.08)]);
+
+    assert!(tracked.unlabeled.is_empty(), "unexpected unlabeled: {:?}", tracked.unlabeled);
+    let labeled_ns: Vec<usize> = tracked.labeled.keys().copied().collect();
+    assert_eq!(labeled_ns, vec![20, 21, 24, 27]);
+    assert!((tracked.labeled[&20] - 16.08).abs() < 1.0e-12);
+    assert!((tracked.labeled[&21] - 17.08).abs() < 1.0e-12);
+    assert!((tracked.labeled[&24] - 20.08).abs() < 1.0e-12);
+    assert!((tracked.labeled[&27] - 23.08).abs() < 1.0e-12);
+
+    assert_eq!(tracked.collisions.len(), 1);
+    let colliding = &tracked.collisions[&23];
+    assert_eq!(colliding.len(), 2);
+    assert!((colliding[0] - 19.06).abs() < 1.0e-12);
+    assert!((colliding[1] - 19.18).abs() < 1.0e-12);
+}
+
+#[test]
+fn test_p1_series_tracking_rejects_ambiguous_steps_and_conflicting_anchors() {
+    // Ambiguous half-integer step (Delta nu = 1.50) leaves the unanchored upper segment unlabeled.
+    let split = track_series_roots(vec![16.08, 17.08, 18.58, 19.58], |&nu| nu, &[(20, 16.08)]);
+    assert_eq!(split.labeled.keys().copied().collect::<Vec<_>>(), vec![20, 21]);
+    assert!(split.collisions.is_empty());
+    assert_eq!(split.unlabeled, vec![18.58, 19.58]);
+
+    // Conflicting anchors on one contiguous segment reject the segment rather than guessing.
+    let conflict =
+        track_series_roots(vec![16.08, 17.08, 18.08], |&nu| nu, &[(20, 16.08), (22, 17.08)]);
+    assert!(conflict.labeled.is_empty());
+    assert!(conflict.collisions.is_empty());
+    assert_eq!(conflict.unlabeled.len(), 3);
+
+    // Missing or out-of-range anchors leave roots unlabeled.
+    let no_anchor = track_series_roots(vec![16.08, 17.08], |&nu| nu, &[]);
+    assert!(no_anchor.labeled.is_empty());
+    assert_eq!(no_anchor.unlabeled.len(), 2);
+    let far_anchor = track_series_roots(vec![16.08, 17.08], |&nu| nu, &[(6, 2.08)]);
+    assert!(far_anchor.labeled.is_empty());
+    assert_eq!(far_anchor.unlabeled.len(), 2);
+
+    // Non-finite nu is isolated in unlabeled without disrupting finite roots.
+    let with_nan = track_series_roots(vec![f64::NAN, 17.08, 16.08], |&nu| nu, &[(20, 16.08)]);
+    assert_eq!(with_nan.labeled.keys().copied().collect::<Vec<_>>(), vec![20, 21]);
+    assert_eq!(with_nan.unlabeled.len(), 1);
+    assert!(with_nan.unlabeled[0].is_nan());
+}
+
+#[test]
+fn test_yb174_p1_labels_match_anchored_series() {
+    let atom = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
+    if !atom.allow_embedded_tables {
+        return;
+    }
+
+    for (s, fano_map) in [(0usize, &atom.p1_singlet), (1usize, &atom.p1_triplet)] {
+        let single = &atom.single_ladders[&(1, s, 1)];
+        // Check absolute numbering against the neighboring ladder levels.
+        // A single-channel ladder cannot predict the multichannel energy
+        // shift near an avoided crossing, but it fixes the local order.
+        for n in 16..=20 {
+            let fano = &fano_map[&n];
+            let nearest = single
+                .iter()
+                .min_by(|a, b| (a.1.nu - fano.nu).abs().total_cmp(&(b.1.nu - fano.nu).abs()))
+                .unwrap();
+            assert_eq!(*nearest.0, n, "wrong P1 label at s={s} nu={}", fano.nu);
+            assert_eq!(fano.ls_singlet_amp.abs() >= fano.ls_triplet_amp.abs(), s == 0);
+        }
+
+        let mut prev: Option<DivalentLevel> = None;
+        for n in 16..=60 {
+            let lv = atom.level(n, 1, s, 1.0).unwrap();
+            assert_eq!(lv.nu, fano_map[&n].nu);
+            assert_eq!(lv.n, n);
+            if let Some(ref p) = prev {
+                assert!(
+                    lv.energy_cm > p.energy_cm && lv.nu > p.nu,
+                    "s={s} n={n} not strictly increasing: prev={p:?} cur={lv:?}"
+                );
+                if (35..=55).contains(&n) {
+                    assert!(
+                        (lv.quantum_defect - p.quantum_defect).abs() < 0.35,
+                        "s={s} n={n} discontinuous quantum defect: prev={} cur={}",
+                        p.quantum_defect,
+                        lv.quantum_defect
+                    );
+                }
+            }
+            prev = Some(lv);
+        }
+    }
+}
+
+#[test]
+fn test_p1_series_tracking_reanchors_across_an_extra_root() {
+    let roots = vec![10.0, 11.0, 11.7, 12.4, 13.4];
+    let tracked = track_series_roots(roots, |&nu| nu, &[(14, 10.0), (16, 12.4)]);
+    assert_eq!(tracked.unlabeled, [11.7]);
+    assert_eq!(tracked.labeled[&15], 11.0);
+    assert_eq!(tracked.labeled[&16], 12.4);
+    assert_eq!(tracked.labeled[&17], 13.4);
 }

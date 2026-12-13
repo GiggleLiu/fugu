@@ -86,10 +86,14 @@ pub struct DecayChannel {
 /// bound-bound lifetime (spontaneous E1/E2/M1 + BBR bound-bound transitions), while
 /// `tau_total_with_pi_us = 1e6 / (rate_radiative_s_inv + rate_bbr_s_inv + rate_bbr_pi_s_inv)`
 /// additionally includes direct bound-free BBR photoionization (`rate_bbr_pi_s_inv`).
+/// Both PI fields are `None` (JSON null) when that channel is unmodeled at finite
+/// temperature. At zero kelvin there are no thermal photons, so its rate is zero.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LifetimeResult {
     #[serde(skip)]
     pub initial_energy_methods: Vec<Method>,
+    #[serde(skip)]
+    pub pi_methods: Vec<Method>,
     pub species: String,
     pub state: String,
     pub temperature_k: f64,
@@ -103,23 +107,27 @@ pub struct LifetimeResult {
     /// Direct blackbody-radiation bound-free photoionization rate `Gamma_PI` (`s^-1`)
     /// integrated over the energy-normalized quantum-defect-shifted continuum.
     #[serde(default)]
-    pub rate_bbr_pi_s_inv: f64,
+    pub rate_bbr_pi_s_inv: Option<f64>,
     /// Total lifetime (`us`) including spontaneous decay, BBR bound-bound transitions,
     /// and direct BBR bound-free photoionization: `1e6 / (rate_radiative + rate_bbr + rate_bbr_pi)`.
     #[serde(default)]
-    pub tau_total_with_pi_us: f64,
+    pub tau_total_with_pi_us: Option<f64>,
     /// All modeled bound-bound decay and excitation channels, sorted by decreasing rate.
     pub top_channels: Vec<DecayChannel>,
 }
 
 impl LifetimeResult {
     /// Collect the dependencies for the selected rate budget, with all energies first.
+    /// An unavailable budget has no method attribution.
     pub fn rate_methods(
         &self,
         radiative: bool,
         blackbody: bool,
         photoionization: bool,
     ) -> Vec<Method> {
+        if photoionization && self.rate_bbr_pi_s_inv.is_none() {
+            return Vec::new();
+        }
         let mut methods = self.initial_energy_methods.clone();
         let mut matrix_methods = Vec::new();
         for channel in &self.top_channels {
@@ -129,8 +137,8 @@ impl LifetimeResult {
                 Method::extend(&mut matrix_methods, channel.matrix_method);
             }
         }
-        if photoionization && self.rate_bbr_pi_s_inv > 0.0 {
-            Method::extend(&mut matrix_methods, [Method::BoundFreeNumerov]);
+        if photoionization && self.rate_bbr_pi_s_inv.is_some_and(|rate| rate > 0.0) {
+            Method::extend(&mut matrix_methods, self.pi_methods.iter().copied());
         }
         Method::extend(&mut methods, matrix_methods);
         methods
@@ -513,6 +521,46 @@ pub fn compute_zeeman_map(
     }
 }
 
+/// 16-point Gauss-Legendre abscissas on `[-1, 1]` shared by continuum quadrature routines.
+pub(crate) const GL16_X: [f64; 16] = [
+    -0.989_400_934_991_649_9,
+    -0.944_575_023_073_232_6,
+    -0.865_631_202_387_831_8,
+    -0.755_404_408_355_003,
+    -0.617_876_244_402_643_8,
+    -0.458_016_777_657_227_4,
+    -0.281_603_550_779_258_9,
+    -0.095_012_509_837_637_44,
+    0.095_012_509_837_637_44,
+    0.281_603_550_779_258_9,
+    0.458_016_777_657_227_4,
+    0.617_876_244_402_643_8,
+    0.755_404_408_355_003,
+    0.865_631_202_387_831_8,
+    0.944_575_023_073_232_6,
+    0.989_400_934_991_649_9,
+];
+
+/// 16-point Gauss-Legendre weights on `[-1, 1]` shared by continuum quadrature routines.
+pub(crate) const GL16_W: [f64; 16] = [
+    0.027_152_459_411_754_095,
+    0.062_253_523_938_647_89,
+    0.095_158_511_682_492_78,
+    0.124_628_971_255_533_87,
+    0.149_595_988_816_576_73,
+    0.169_156_519_395_002_54,
+    0.182_603_415_044_923_59,
+    0.189_450_610_455_068_5,
+    0.189_450_610_455_068_5,
+    0.182_603_415_044_923_59,
+    0.169_156_519_395_002_54,
+    0.149_595_988_816_576_73,
+    0.124_628_971_255_533_87,
+    0.095_158_511_682_492_78,
+    0.062_253_523_938_647_89,
+    0.027_152_459_411_754_095,
+];
+
 /// Direct blackbody-radiation bound-free photoionization rate `Gamma_PI` (`s^-1`) at temperature `temperature_k`,
 /// evaluated by 32-point Gauss-Legendre continuum quadrature over exact Milne-WKB energy-normalized,
 /// quantum-defect-shifted (`pi * delta_{l'j'}`) continuum wavefunctions:
@@ -534,43 +582,6 @@ pub fn compute_bbr_photoionization_rate(
     if ion_au <= 0.0 || ion_au / kbt > 45.0 {
         return 0.0;
     }
-
-    const GL16_X: [f64; 16] = [
-        -0.989_400_934_991_649_9,
-        -0.944_575_023_073_232_6,
-        -0.865_631_202_387_831_8,
-        -0.755_404_408_355_003,
-        -0.617_876_244_402_643_8,
-        -0.458_016_777_657_227_4,
-        -0.281_603_550_779_258_9,
-        -0.095_012_509_837_637_44,
-        0.095_012_509_837_637_44,
-        0.281_603_550_779_258_9,
-        0.458_016_777_657_227_4,
-        0.617_876_244_402_643_8,
-        0.755_404_408_355_003,
-        0.865_631_202_387_831_8,
-        0.944_575_023_073_232_6,
-        0.989_400_934_991_649_9,
-    ];
-    const GL16_W: [f64; 16] = [
-        0.027_152_459_411_754_095,
-        0.062_253_523_938_647_89,
-        0.095_158_511_682_492_78,
-        0.124_628_971_255_533_87,
-        0.149_595_988_816_576_73,
-        0.169_156_519_395_002_54,
-        0.182_603_415_044_923_59,
-        0.189_450_610_455_068_5,
-        0.189_450_610_455_068_5,
-        0.182_603_415_044_923_59,
-        0.169_156_519_395_002_54,
-        0.149_595_988_816_576_73,
-        0.124_628_971_255_533_87,
-        0.095_158_511_682_492_78,
-        0.062_253_523_938_647_89,
-        0.027_152_459_411_754_095,
-    ];
 
     let alpha_d = atom.core.alpha_d_rpa_0;
     let z_net = atom.data.z_net_f();
@@ -807,6 +818,7 @@ pub fn compute_lifetime(
 
     let j2 = (2.0 * j0).round() as i32;
     LifetimeResult {
+        pi_methods: vec![Method::BoundFreeNumerov],
         initial_energy_methods: lv0.methods,
         species: atom.data.species.clone(),
         state: format!("{}{}{}/2", n0, l_letter(l0), j2),
@@ -816,8 +828,8 @@ pub fn compute_lifetime(
         tau_total_us: tau_tot_us,
         rate_radiative_s_inv: rate_rad,
         rate_bbr_s_inv: rate_bbr,
-        rate_bbr_pi_s_inv: rate_bbr_pi,
-        tau_total_with_pi_us: tau_tot_pi_us,
+        rate_bbr_pi_s_inv: Some(rate_bbr_pi),
+        tau_total_with_pi_us: Some(tau_tot_pi_us),
         top_channels: channels,
     }
 }
@@ -844,8 +856,70 @@ pub fn compute_single_photon_drive(
     let (n2, l2, j2) = s2;
     let lv1 = atom.level(n1, l1, j1);
     let lv2 = atom.level(n2, l2, j2);
-    let (e1, e2) = (lv1.energy_au, lv2.energy_au);
     let energy_methods = Method::combine(&lv1.methods, &lv2.methods);
+    drive_at_energies(
+        atom,
+        s1,
+        s2,
+        multipole,
+        e_field_v_m,
+        (lv1.energy_au, lv2.energy_au),
+        energy_methods,
+    )
+}
+
+/// Electronic spectroscopy of one-electron atoms and ions. The point-Dirac
+/// energies include reduced mass. Radial matrix elements retain the original
+/// nonrelativistic basis, as do continuum and response calculations.
+pub fn point_dirac_drive(
+    atom: &AlkaliAtom,
+    lower: &crate::StateSpec,
+    upper: &crate::StateSpec,
+    multipole: &str,
+    e_field_v_m: Option<f64>,
+) -> anyhow::Result<SinglePhotonDriveResult> {
+    hydrogen_drive(
+        atom,
+        lower,
+        upper,
+        multipole,
+        e_field_v_m,
+        crate::alkali::HydrogenSpectrum::PointDirac,
+    )
+}
+
+/// Drive with a common one-electron electronic model for both endpoints.
+pub fn hydrogen_drive(
+    atom: &AlkaliAtom,
+    lower: &crate::StateSpec,
+    upper: &crate::StateSpec,
+    multipole: &str,
+    e_field_v_m: Option<f64>,
+    spectrum: crate::alkali::HydrogenSpectrum,
+) -> anyhow::Result<SinglePhotonDriveResult> {
+    let energy = |state| {
+        spectrum.binding_cm(&atom.data, state).map(|binding| -binding / crate::constants::HA_TO_CM)
+    };
+    Ok(drive_at_energies(
+        atom,
+        (lower.n, lower.l, lower.j),
+        (upper.n, upper.l, upper.j),
+        multipole,
+        e_field_v_m,
+        (energy(lower)?, energy(upper)?),
+        spectrum.methods(),
+    ))
+}
+
+fn drive_at_energies(
+    atom: &AlkaliAtom,
+    (n1, l1, j1): (usize, usize, f64),
+    (n2, l2, j2): (usize, usize, f64),
+    multipole: &str,
+    e_field_v_m: Option<f64>,
+    (e1, e2): (f64, f64),
+    energy_methods: Vec<Method>,
+) -> SinglePhotonDriveResult {
     let omega_au = (e2 - e1).abs();
     let freq_ghz = omega_au * HA_TO_GHZ;
     let wl_nm = omega_au_to_wavelength_nm(omega_au);
@@ -856,7 +930,7 @@ pub fn compute_single_photon_drive(
 
     let (reduced_me_au, reduced_me_unit, einstein_a_s_inv, matrix_method) = if is_e2 {
         let (q, method) = atom.reduced_e2_with_method(n1, l1, j1, n2, l2, j2);
-        let a = atom.einstein_a_e2(n1, l1, j1, n2, l2, j2);
+        let a = crate::alkali::e2_rate(omega_au, j_upper, q);
         (q, "e a0^2".to_string(), a, method)
     } else {
         let (d, method) = atom.reduced_e1_with_method(n1, l1, j1, n2, l2, j2);

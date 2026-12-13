@@ -110,8 +110,9 @@ pub fn propagate_ritz_level_sigma(
     let s_mu = (de_dmu * sigma_mu.max(0.0)).abs();
     let s_ip = sigma_ip_cm.max(0.0);
     let rho = corr_rho.clamp(-1.0, 1.0);
-    let var = (s_mu * s_mu + s_ip * s_ip + 2.0 * rho * s_mu * s_ip).max(0.0);
-    var.sqrt()
+    // Var = (a - b)² + 2(1 + ρ)ab avoids cancellation for nearly opposite inputs.
+    let orth = (2.0 * (1.0 + rho)).sqrt() * s_mu.sqrt() * s_ip.sqrt();
+    (s_mu - s_ip).hypot(orth)
 }
 
 /// Compute stratified RMS standardized residuals, 1-sigma / 2-sigma empirical coverage, and proper
@@ -1492,3 +1493,7 @@ pub fn divalent_pair_ext_unc(res: &PairInteractionResult, is_fj: bool) -> PairUn
         }),
     }
 }
+
+#[cfg(test)]
+#[path = "unit_tests/uncertainty.rs"]
+mod tests;

@@ -93,7 +93,7 @@ fn test_polarizability_sum_includes_lower_allowed_valence_levels() {
             for l in (0..n).filter(|&l| n >= data.n_base(l)) {
                 for j2 in [(2 * l).saturating_sub(1), 2 * l + 1].into_iter().filter(|&j| j > 0) {
                     let included: BTreeSet<_> =
-                        polarizability_channels(&data, n, l, j2 as f64 / 2.0)
+                        polarizability_channels(&data, 1..=n + 14, l, j2 as f64 / 2.0)
                             .flat_map(|(lp, jp, levels)| {
                                 levels.map(move |np| (np, lp, (2.0 * jp) as usize))
                             })
@@ -201,4 +201,188 @@ fn test_sturmian_r4_matches_the_closed_form() {
         (r4_sturm - r4_exact).abs() / r4_exact < 1.0e-7,
         "Sturmian <r^-4>={r4_sturm:.12e} vs exact {r4_exact:.12e}"
     );
+}
+
+#[test]
+fn test_point_dirac_binding_degeneracy_and_fine_structure() {
+    let h = load_atom("1H").unwrap();
+    let binding = |label| point_dirac_binding_cm(&h, &StateSpec::parse(label).unwrap()).unwrap();
+    let s = binding("2S1/2");
+    let p = binding("2P1/2");
+    let upper = binding("2P3/2");
+    assert_eq!(s, p); // Equal |kappa|. A Lamb shift would lift this degeneracy.
+    assert!(upper < p);
+    // Leading fine structure in Hartrees: alpha² Z⁴ / (2 n³) times
+    // [1/(j_lower+1/2) - 1/(j_upper+1/2)]. Residual is relative O(alpha²).
+    let leading = h.hartree_mu_cm() * ALPHA_FS.powi(2) / 32.0;
+    assert!(((p - upper) / leading - 1.0).abs() < ALPHA_FS.powi(2));
+}
+
+#[test]
+fn test_point_dirac_binding_mass_charge_and_high_n() {
+    let ion = AtomData::ab_initio(2, 4.0, 1).unwrap();
+    let heavy = AtomData::ab_initio(2, 8.0, 1).unwrap();
+    let state = StateSpec::parse("1S1/2").unwrap();
+    let light = point_dirac_binding_cm(&ion, &state).unwrap();
+    let ratio = point_dirac_binding_cm(&heavy, &state).unwrap() / light;
+    assert!(ratio > 1.0);
+    assert!((ratio - heavy.r_mu_cm.value / ion.r_mu_cm.value).abs() < 1e-14);
+    let n = 1_000_000.0_f64;
+    let high = point_dirac_binding_cm(&ion, &StateSpec::parse("1000000S1/2").unwrap()).unwrap();
+    let bohr = 4.0 * ion.r_mu_cm.value / n.powi(2);
+    assert!((high / bohr - 1.0).abs() < 1e-9);
+}
+
+#[test]
+fn test_point_dirac_binding_rejects_bad_states_and_preserves_response() {
+    let h = load_atom("1H").unwrap();
+    for label in ["1P1/2", "2P5/2", "2S1/2_F1"] {
+        assert!(point_dirac_binding_cm(&h, &StateSpec::parse(label).unwrap()).is_err());
+    }
+    let state = StateSpec::parse("2P3/2").unwrap();
+    assert!(point_dirac_binding_cm(&load_atom("7Li").unwrap(), &state).is_err());
+    let atom = AlkaliAtom::new_with_cache(h, None).unwrap();
+    let bohr = atom.data.r_mu_cm.value / 4.0;
+    assert_eq!(atom.binding_energy_cm(2, 1, 1.5), bohr);
+    assert_eq!(atom.level_resolved(&state, false).unwrap().binding_energy_cm, bohr);
+    assert!(point_dirac_binding_cm(&atom.data, &state).unwrap() > bohr);
+}
+
+#[test]
+fn test_point_dirac_level_hyperfine_shift_and_validation() {
+    let h = load_atom("1H").unwrap();
+    let parse = |label| StateSpec::parse(label).unwrap();
+    let base = point_dirac_level(&h, &parse("1S1/2"), None).unwrap();
+    let f0 = point_dirac_level(&h, &parse("1S1/2_F0"), None).unwrap();
+    let f1 = point_dirac_level(&h, &parse("1S1/2_F1"), None).unwrap();
+
+    assert_eq!(base.binding_energy_cm, point_dirac_binding_cm(&h, &parse("1S1/2")).unwrap());
+    assert_eq!(base.methods, vec![Method::HydrogenAnalytic]);
+    assert_eq!(base.method, "point_dirac_reduced_mass");
+    assert!(base.hyperfine.is_none());
+
+    let hf0 = f0.hyperfine.as_ref().unwrap();
+    let hf1 = f1.hyperfine.as_ref().unwrap();
+    assert!(hf0.shift_mhz < 0.0 && hf1.shift_mhz > 0.0);
+    assert_eq!(
+        f0.methods,
+        vec![Method::HydrogenAnalytic, Method::StoredCatalog, Method::AngularAlgebra]
+    );
+    assert_eq!(
+        f1.methods,
+        vec![Method::HydrogenAnalytic, Method::StoredCatalog, Method::AngularAlgebra]
+    );
+    assert!(((f0.energy_au - base.energy_au) - hf0.shift_mhz / HA_TO_MHZ).abs() < 1e-15);
+    assert!(((f1.energy_au - base.energy_au) - hf1.shift_mhz / HA_TO_MHZ).abs() < 1e-15);
+    assert!(((f0.energy_au + 3.0 * f1.energy_au) / 4.0 - base.energy_au).abs() < 1e-15);
+
+    assert_eq!(f0.binding_energy_ghz, base.binding_energy_ghz - hf0.shift_mhz / 1000.0);
+    assert_eq!(f1.binding_energy_ghz, base.binding_energy_ghz - hf1.shift_mhz / 1000.0);
+    let split_ghz = f0.transition_frequency_ghz(&f1);
+    assert_eq!(split_ghz, f1.transition_frequency_ghz(&f0));
+    assert_eq!(base.transition_frequency_ghz(&f0), hf0.shift_mhz.abs() / 1000.0);
+    let excited = point_dirac_level(&h, &parse("2S1/2"), None).unwrap();
+    assert_eq!(
+        f0.transition_frequency_ghz(&excited),
+        (f0.binding_energy_ghz - excited.binding_energy_ghz).abs()
+    );
+    let hfs_ghz = h.ground_hfs_ghz.as_ref().unwrap().value;
+    assert!((split_ghz - (hf1.shift_mhz - hf0.shift_mhz) / 1000.0).abs() < 1e-10);
+    assert!((split_ghz - hfs_ghz).abs() < 1e-10);
+
+    for bad in ["1S1/2_F2", "2P3/2_F0", "2P3/2_F3", "1P1/2_F1"] {
+        assert!(point_dirac_level(&h, &parse(bad), None).is_err(), "{bad} should fail");
+    }
+    assert!(point_dirac_level(&load_atom("7Li").unwrap(), &parse("2S1/2_F1"), None).is_err());
+
+    let atom = AlkaliAtom::new_with_cache(h, None).unwrap();
+    let resp_f1 = atom.level_resolved(&parse("1S1/2_F1"), false).unwrap();
+    assert!(f1.binding_energy_cm - resp_f1.binding_energy_cm > 1.0);
+}
+
+#[test]
+fn test_polarizability_window_uses_each_channels_valence_floor() {
+    let channels = |species: &str, window| {
+        let data = load_atom(species).unwrap();
+        polarizability_channels(&data, window, 1, 1.5).collect::<Vec<_>>()
+    };
+    // K 4P3/2 couples to both 3D levels, even though its lowest S level is 4S.
+    assert_eq!(channels("39K", 3..=5), [(0, 0.5, 4..=5), (2, 1.5, 3..=5), (2, 2.5, 3..=5)]);
+    assert_eq!(channels("39K", 5..=7), [(0, 0.5, 5..=7), (2, 1.5, 5..=7), (2, 2.5, 5..=7)]);
+    // Na 3P3/2 has a common floor for S and D.
+    assert_eq!(channels("23Na", 2..=4), [(0, 0.5, 3..=4), (2, 1.5, 3..=4), (2, 2.5, 3..=4)]);
+}
+
+#[test]
+fn test_polarizability_vector_sign_matches_sternheimer_and_sum_rules() {
+    // A complete two-line S1/2 model. Strengths 6 and 12 make the scalar
+    // oscillator strength unity and the vector commutator exactly zero.
+    let lines = [(0.5, 0.1, 6.0, -1.0 / 3.0), (1.5, 0.2, 12.0, 1.0 / 6.0)];
+    for omega in [0.0_f64, 0.045, 0.15, 0.35] {
+        let mut expected = (0.0, 0.0);
+        let mut direct = (0.0, 0.0);
+        let mut subtracted = (0.0, 0.0);
+        for (jp, gap, d2, angular) in lines {
+            // Independent absorption and emission denominators.
+            let plus = d2 / (gap - omega);
+            let minus = d2 / (gap + omega);
+            expected.0 += (plus + minus) / 6.0;
+            expected.1 += angular * (plus - minus) / 2.0;
+            let weight = vector_polarizability_weight(0.5, jp);
+            let (s, v) = dipole_response(0.5, weight, gap, d2, omega, false);
+            direct.0 += s;
+            direct.1 += v;
+            if omega > 0.0 {
+                let (s, v) = dipole_response(0.5, weight, gap, d2, omega, true);
+                subtracted.0 += s;
+                subtracted.1 += v;
+            }
+        }
+        assert!((direct.0 - expected.0).abs() < 1e-12);
+        assert!((direct.1 - expected.1).abs() < 1e-12);
+        if omega > 0.0 {
+            assert!((subtracted.0 - omega.powi(-2) - expected.0).abs() < 1e-12);
+            assert!((subtracted.1 - expected.1).abs() < 1e-12);
+        }
+    }
+}
+
+#[test]
+fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
+    let h = load_atom("1H").unwrap();
+    let binding = |label| {
+        let state = StateSpec::parse(label).unwrap();
+        HydrogenSpectrum::BoundQed.binding_cm(&h, &state).unwrap()
+    };
+    // The electronic 2S state moves above 2P1/2. Compare the sign before
+    // taking an absolute transition frequency.
+    let split = (binding("2P1/2") - binding("2S1/2")) * CM_TO_GHZ;
+    assert!((1.05..1.07).contains(&split), "Lamb interval {split} GHz");
+    assert!(binding("2P3/2") < binding("2S1/2"));
+    let correction = |label| {
+        let dirac = point_dirac_binding_cm(&h, &StateSpec::parse(label).unwrap()).unwrap();
+        (dirac - binding(label)) * CM_TO_GHZ
+    };
+    assert!((8.0..8.3).contains(&correction("1S1/2")));
+    // A40 changes sign with kappa. The kinematic recoil term also
+    // differs because it contains the square of the Dirac binding.
+    let diff = correction("2P3/2") - correction("2P1/2");
+    let mu = h.hartree_mu_cm() / HA_TO_CM;
+    let a40 = HA_TO_GHZ * ALPHA_FS.powi(3) * mu.powi(2) / (32.0 * std::f64::consts::PI);
+    let dirac = |k| mu * crate::dcb::bspline::exact_dirac_hydrogen_energy_au(1.0, 2, k);
+    let recoil =
+        HA_TO_GHZ * (1.0 - mu) * ALPHA_FS.powi(2) * (dirac(1).powi(2) - dirac(-2).powi(2)) / 2.0;
+    assert!((diff - a40 - recoil).abs() < 1e-9, "{diff} vs {a40} + {recoil}");
+}
+
+#[test]
+fn test_bound_qed_refuses_missing_inputs_and_invalid_masses() {
+    let model = HydrogenSpectrum::BoundQed;
+    let mut h = load_atom("1H").unwrap();
+    let state = StateSpec::parse("5S1/2").unwrap();
+    assert!(model.binding_cm(&h, &state).unwrap_err().to_string().contains("Bethe logarithm"));
+    let state = StateSpec::parse("2P1/2").unwrap();
+    assert!(model.binding_cm(&load_atom("7Li").unwrap(), &state).is_err());
+    h.r_mu_cm.value = HA_TO_CM / 2.0;
+    assert!(model.binding_cm(&h, &state).is_err());
 }

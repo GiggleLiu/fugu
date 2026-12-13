@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use serde_json::Value;
 
-use crate::command::{assert_error, run_json};
+use crate::command::{assert_error, run_json, run_raw};
 
 #[test]
 fn test_atom_catalog_json() {
@@ -179,4 +179,86 @@ fn test_level_rejects_conflicting_sources_and_methods() {
         assert_eq!(explicit["binding_energy_cm"], both["binding_energy_cm"]);
         assert_eq!(explicit["method"], both["method"]);
     }
+}
+
+#[test]
+fn test_divalent_series_success_and_unavailable_rows() {
+    let ok = run_json(&[
+        "series", "88Sr", "--l", "0", "--s", "0", "--j", "0", "--n-min", "30", "--n-max", "32",
+    ]);
+    let ok_rows = ok.as_array().unwrap();
+    assert_eq!(ok_rows.len(), 3);
+    for (row, n) in ok_rows.iter().zip(30..=32) {
+        let obj = row.as_object().unwrap();
+        assert_eq!(obj["n"], n);
+        assert!(obj["method"].is_array());
+        assert!(obj["energy_cm"].is_number());
+        assert!(obj["binding_energy_cm"].is_number());
+        assert!(obj["uncertainty"]["binding_energy_cm_unc"].is_number());
+        assert!(!obj.contains_key("status"));
+        assert!(!obj.contains_key("reason"));
+    }
+
+    let missing = run_json(&[
+        "series", "88Sr", "--l", "2", "--s", "0", "--j", "1", "--n-min", "20", "--n-max", "21",
+    ]);
+    let missing_rows = missing.as_array().unwrap();
+    assert_eq!(missing_rows.len(), 2);
+    for (row, n) in missing_rows.iter().zip(20..=21) {
+        let obj = row.as_object().unwrap();
+        assert_eq!(obj["n"], n);
+        assert_eq!(obj["status"], "unavailable");
+        assert!(obj["reason"].as_str().unwrap().contains("no MQDT channel for 88Sr"));
+        assert!(!obj.contains_key("energy_cm"));
+        assert!(!obj.contains_key("binding_energy_cm"));
+        assert!(!obj.contains_key("uncertainty"));
+    }
+
+    let mixed_args =
+        ["series", "88Sr", "--l", "0", "--s", "0", "--j", "0", "--n-min", "4", "--n-max", "5"];
+    let mixed_json = run_json(&mixed_args);
+    let mixed_rows = mixed_json.as_array().unwrap();
+    assert_eq!(mixed_rows.len(), 2);
+    assert_eq!(mixed_rows[0]["n"], 4);
+    assert_eq!(mixed_rows[0]["status"], "unavailable");
+    assert!(mixed_rows[0]["reason"].as_str().unwrap().contains("n=4, l=0, s=0, j=0"));
+    assert_eq!(mixed_rows[1]["n"], 5);
+    assert!(mixed_rows[1]["energy_cm"].is_number());
+    assert!(mixed_rows[1]["method"].is_array());
+
+    let mixed_text = run_raw(&mixed_args);
+    assert!(mixed_text.status.success());
+    let stdout = String::from_utf8_lossy(&mixed_text.stdout);
+    assert!(stdout.contains("unavailable (no MQDT channel for 88Sr (n=4, l=0, s=0, j=0))"));
+
+    assert_error(
+        &["series", "88Sr", "--l", "0", "--s", "0", "--j", "0", "--n-min", "32", "--n-max", "30"],
+        "--n-min",
+    );
+}
+
+#[test]
+fn test_bound_qed_opt_in_level_and_transition() {
+    let s2 = run_json(&["level", "1H", "2S1/2", "--bound-qed"]);
+    let p2 = run_json(&["level", "1H", "2P1/2", "--bound-qed"]);
+    assert_eq!(s2["method"], serde_json::json!(["hydrogen_analytic", "bound_state_qed"]));
+    assert_eq!(s2["method_detail"], "point_dirac_bound_qed");
+    assert_eq!(s2["uncertainty"], Value::Null);
+    assert!(s2["uncertainty_note"].as_str().unwrap().contains("QED"));
+    let lamb_ghz = (p2["binding_energy_cm"].as_f64().unwrap()
+        - s2["binding_energy_cm"].as_f64().unwrap())
+        * fugu::constants::CM_TO_GHZ;
+    assert!((1.05..1.07).contains(&lamb_ghz), "2S-2P1/2 Lamb shift {lamb_ghz} GHz");
+
+    let line = run_json(&["transition", "1H", "2S1/2", "2P1/2", "--bound-qed"]);
+    assert_eq!(line["uncertainty"], Value::Null);
+    assert!((line["frequency_ghz"].as_f64().unwrap() - lamb_ghz).abs() < 1e-8);
+    assert!(line["field_methods"]["frequency_ghz"]
+        .as_array()
+        .unwrap()
+        .contains(&serde_json::json!("bound_state_qed")));
+
+    // Missing Bethe logarithm and multi-electron atoms are rejected explicitly.
+    assert_error(&["level", "1H", "5S1/2", "--bound-qed"], "Bethe logarithm");
+    assert_error(&["transition", "7Li", "2S1/2", "2P3/2", "--bound-qed"], "one-electron");
 }

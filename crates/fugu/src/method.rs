@@ -38,6 +38,8 @@ methods! {
     OneElectronModelPotential => ("one_electron_model_potential", "One-electron model potential"),
     /// Evaluates the reduced-mass hydrogenic energy formula, with analytic fine structure where included.
     HydrogenAnalytic => ("hydrogen_analytic", "Analytic hydrogen"),
+    /// Adds leading recoil, one-loop self-energy and vacuum polarization for light hydrogenic levels.
+    BoundStateQed => ("bound_state_qed", "Bound-state QED and recoil"),
     /// Evaluates the measured Ritz series coefficients to obtain effective principal quantum numbers and binding energies.
     RitzQuantumDefect => ("ritz_quantum_defect", "Ritz quantum defects"),
     /// Solves the divalent quantum-defect ladders with Lu–Fano multichannel mixing where available.
@@ -86,6 +88,8 @@ methods! {
     StarkPerturbation => ("stark_perturbation", "Second-order Stark response"),
     /// Integrates the energy-normalized quantum-defect continuum to compute direct blackbody photoionization.
     BoundFreeNumerov => ("bound_free_numerov", "Bound-free Numerov integration"),
+    /// Integrates supplied energy-normalized continuum dipoles over the thermal spectrum.
+    SuppliedContinuum => ("supplied_continuum", "Supplied continuum dipoles"),
     /// Evaluates the ground-state hyperfine Zeeman energies and field derivatives with the Breit–Rabi formula.
     BreitRabi => ("breit_rabi", "Breit–Rabi formula"),
     /// Averages the Rydberg electron density over a finite-waist laser intensity profile and adds the ionic core response.

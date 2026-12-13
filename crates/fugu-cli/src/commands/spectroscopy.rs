@@ -119,9 +119,59 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 }
             }
         },
-        Commands::Level { species, state, ab_initio } => {
+        Commands::Level { species, state, ab_initio, bound_qed } => {
             let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
             let sp = StateSpec::parse_for_atom(&state_str, &data)?;
+            if *bound_qed {
+                let model = fugu::alkali::HydrogenSpectrum::BoundQed;
+                if *ab_initio && sp.f.is_some() {
+                    model.binding_cm(&data, &sp)?;
+                }
+                let lv = model.level(&data, &sp, cache.as_deref())?;
+                let note = model.limits();
+                if cli.json {
+                    #[derive(Serialize)]
+                    struct HydrogenLevelWrap<'a> {
+                        #[serde(flatten)]
+                        level: &'a fugu::AlkaliLevel,
+                        uncertainty: Option<fugu::uncertainty::LevelUncertainty>,
+                        uncertainty_note: &'static str,
+                    }
+                    println!(
+                        "{}",
+                        serde_json::to_string_pretty(&with_methods(
+                            HydrogenLevelWrap {
+                                level: &lv,
+                                uncertainty: None,
+                                uncertainty_note: note,
+                            },
+                            &lv.methods
+                        )?)?
+                    );
+                } else {
+                    println!("Level {} {}", lv.species, sp.display_label());
+                    println!(
+                        "  binding energy   {:.9} cm⁻¹   ({:.9} GHz)",
+                        lv.binding_energy_cm, lv.binding_energy_ghz
+                    );
+                    println!("  energy (a.u.)    {:.12} Ha", lv.energy_au);
+                    println!("  effective n*     {:.9}", lv.nu);
+                    println!("  quantum defect   {:.9}", lv.quantum_defect);
+                    if let Some(hf) = &lv.hyperfine {
+                        println!(
+                            "  hyperfine A      {:.8} MHz ({}, {})",
+                            hf.a_mhz, hf.kind, hf.source
+                        );
+                        if let Some(b) = hf.b_mhz {
+                            println!("  hyperfine B      {b:.8} MHz");
+                        }
+                        println!("  hyperfine shift  {:+.8} MHz", hf.shift_mhz);
+                    }
+                    println!("  method           {}", lv.method);
+                    println!("  caveat           {note}");
+                }
+                return Ok(());
+            }
             if data.is_one_valence() {
                 // `--ab-initio` uses the unscaled solver: the calibrated one fits its low-n
                 // eigenvalues to the measured anchors and would just echo them.
@@ -448,24 +498,49 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     }
                 }
             } else {
+                if *n_min > *n_max {
+                    bail!("invalid range: --n-min ({n_min}) must be <= --n-max ({n_max})");
+                }
                 let atom = DivalentAtom::new(data)?;
-                let levels: Vec<_> = atom
-                    .series(*l, *s, *j, *n_min, *n_max)
+                let entries: Vec<_> = atom
+                    .series_results(*l, *s, *j, *n_min, *n_max)
                     .into_iter()
-                    .map(|lv| {
-                        let u = divalent_level_unc(&atom.data, &lv);
-                        (lv, u)
+                    .map(|(n, res)| {
+                        (
+                            n,
+                            res.map(|lv| {
+                                let u = divalent_level_unc(&atom.data, &lv);
+                                (lv, u)
+                            }),
+                        )
                     })
                     .collect();
                 if cli.json {
                     #[derive(Serialize)]
-                    struct Row<'a> {
-                        #[serde(flatten)]
-                        level: &'a fugu::DivalentLevel,
-                        uncertainty: &'a fugu::uncertainty::LevelUncertainty,
+                    #[serde(untagged)]
+                    enum Row<'a> {
+                        Resolved {
+                            #[serde(flatten)]
+                            level: &'a fugu::DivalentLevel,
+                            uncertainty: &'a fugu::uncertainty::LevelUncertainty,
+                        },
+                        Unavailable {
+                            n: usize,
+                            status: &'static str,
+                            reason: String,
+                        },
                     }
-                    let rows: Vec<_> =
-                        levels.iter().map(|(lv, u)| Row { level: lv, uncertainty: u }).collect();
+                    let rows: Vec<_> = entries
+                        .iter()
+                        .map(|(n, entry)| match entry {
+                            Ok((lv, u)) => Row::Resolved { level: lv, uncertainty: u },
+                            Err(err) => Row::Unavailable {
+                                n: *n,
+                                status: "unavailable",
+                                reason: err.to_string(),
+                            },
+                        })
+                        .collect();
                     println!("{}", serde_json::to_string_pretty(&rows)?);
                 } else {
                     println!(
@@ -484,20 +559,29 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         "  {:>4}  {:>12}  {:>9}  {:>12}  {:>10}  {:>9}  {:>8}  {:>7}",
                         "n", "E [cm⁻¹]", "± cm⁻¹", "E_bind", "n*", "defect", "|Z_o|²", "g_J"
                     );
-                    for (lv, u) in &levels {
-                        println!(
-                            "  {:>4}  {:>12.4}  {:>9.4}  {:>12.4}  {:>10.5}  {:>9.5}  {:>8.4}  {:>7.4}",
-                            lv.n,
-                            lv.energy_cm,
-                            u.binding_energy_cm_unc,
-                            lv.binding_energy_cm,
-                            lv.nu,
-                            lv.quantum_defect,
-                            lv.open_channel_fraction,
-                            lv.lande_gj
-                        );
+                    for (n, entry) in &entries {
+                        match entry {
+                            Ok((lv, u)) => {
+                                println!(
+                                    "  {:>4}  {:>12.4}  {:>9.4}  {:>12.4}  {:>10.5}  {:>9.5}  {:>8.4}  {:>7.4}",
+                                    lv.n,
+                                    lv.energy_cm,
+                                    u.binding_energy_cm_unc,
+                                    lv.binding_energy_cm,
+                                    lv.nu,
+                                    lv.quantum_defect,
+                                    lv.open_channel_fraction,
+                                    lv.lande_gj
+                                );
+                            }
+                            Err(err) => {
+                                println!("  {:>4}  unavailable ({err})", n);
+                            }
+                        }
                     }
-                    if let Some((_, u)) = levels.last() {
+                    if let Some((_, u)) =
+                        entries.iter().rev().find_map(|(_, entry)| entry.as_ref().ok())
+                    {
                         println!("  est. 1σ: {}", u.basis);
                         if let Some(ref c) = u.caveat {
                             println!("  caveat: {c}");
@@ -531,6 +615,8 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 (res, unc)
             };
             let uncertainty_note = unc.is_none().then_some(E1_UNCERTAINTY_UNAVAILABLE);
+            const PI_UNAVAILABLE: &str =
+                "Direct BBR photoionization is not modeled for divalent or hyperfine MQDT states.";
             if cli.json {
                 let mut channel_fields = Vec::new();
                 let (mut radiative, mut bbr) = (false, false);
@@ -547,7 +633,10 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let stored_literature = radiative || bbr;
                 let mut fields = Vec::new();
                 if stored_literature {
-                    fields.extend(["tau_total_us", "tau_total_with_pi_us"]);
+                    fields.push("tau_total_us");
+                    if res.tau_total_with_pi_us.is_some() {
+                        fields.push("tau_total_with_pi_us");
+                    }
                 }
                 if radiative {
                     fields.extend(["rate_radiative_s_inv", "tau_radiative_us"]);
@@ -569,8 +658,6 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let total = res.rate_methods(true, true, false);
                 let radiative = res.rate_methods(true, false, false);
                 let bbr = res.rate_methods(false, true, false);
-                let photoionization = res.rate_methods(false, false, true);
-                let with_pi = res.rate_methods(true, true, true);
                 let mut output = with_methods(
                     LifeWrap {
                         result: &res,
@@ -590,9 +677,15 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     "rate_radiative_s_inv": radiative,
                     "tau_bbr_us": bbr,
                     "rate_bbr_s_inv": bbr,
-                    "rate_bbr_pi_s_inv": photoionization,
-                    "tau_total_with_pi_us": with_pi,
                 });
+                if res.rate_bbr_pi_s_inv.is_none() {
+                    output["bbr_pi_reason"] = serde_json::json!(PI_UNAVAILABLE);
+                } else {
+                    output["field_methods"]["rate_bbr_pi_s_inv"] =
+                        serde_json::to_value(res.rate_methods(false, false, true))?;
+                    output["field_methods"]["tau_total_with_pi_us"] =
+                        serde_json::to_value(res.rate_methods(true, true, true))?;
+                }
                 for (index, channel) in res.top_channels.iter().enumerate() {
                     output["top_channels"][index]["method"] = serde_json::to_value(
                         Method::combine(&channel.energy_methods, channel.matrix_method.as_slice()),
@@ -634,11 +727,12 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         res.tau_total_us
                     );
                 }
-                if res.rate_bbr_pi_s_inv > 0.0 {
-                    println!(
-                        "  incl. BBR PI     {:.2} μs   (Γ_PI = {:.1} s⁻¹)",
-                        res.tau_total_with_pi_us, res.rate_bbr_pi_s_inv
-                    );
+                match res.rate_bbr_pi_s_inv.zip(res.tau_total_with_pi_us) {
+                    Some((rate, tau)) if rate > 0.0 => {
+                        println!("  incl. BBR PI     {tau:.2} μs   (Γ_PI = {rate:.1} s⁻¹)");
+                    }
+                    Some((rate, _)) => println!("  BBR PI rate      {rate} s⁻¹"),
+                    None => println!("  BBR PI unavailable. {PI_UNAVAILABLE}"),
                 }
                 if let Some(unc) = unc {
                     println!("  est. 1σ          {}", unc.basis);
