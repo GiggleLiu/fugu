@@ -887,7 +887,7 @@ fn divalent_hyperfine_with_cache(
         let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path = dir.join(format!(
-            "hyperfine_dea_v2_z{z}_a{}_q{charge}_j{j_tot}_p{parity}_{hash:016x}.json",
+            "hyperfine_dea_v3_z{z}_a{}_q{charge}_j{j_tot}_p{parity}_{hash:016x}.json",
             nucleus.a
         ));
         let cached = std::fs::read(&path)
@@ -1030,6 +1030,123 @@ fn coherent_2p_box_edge_weight(
     total.max(0.0)
 }
 
+/// Neutral-screened (`V^{N-1}` = `F(X^{2+}) + J_{ns}`) principal valence orbitals represented in
+/// the active FNO basis `cs`, used to verify principal radial identity via coherent 1-RDM
+/// occupations `<phi | rho^(kappa) | phi>`.
+struct ScreenedPrincipalOrbitals {
+    /// Principal `ns_{1/2}` and `(n+1)s_{1/2}` vectors in `cs.virt_by_kap[&-1]`.
+    ns: Option<Vec<f64>>,
+    n1s: Option<Vec<f64>>,
+    /// Principal `np_{1/2,3/2}` and `(n-1)d/nd_{3/2,5/2}` vectors per `kappa`.
+    outer: BTreeMap<i32, Vec<f64>>,
+}
+
+impl ScreenedPrincipalOrbitals {
+    fn build(df: &DiracFockAtom, cs: &CoulombSpace) -> Self {
+        let occ_s = df.n_core_by_kappa.get(&-1).copied().unwrap_or(0);
+        let nq = df.grid.r.len();
+        let mut wv_ns = vec![0.0_f64; nq];
+        if let Some(orb_ns) = df.spectrum.get(&-1).and_then(|v| v.get(occ_s)) {
+            let rho_ns: Vec<f64> =
+                orb_ns.p.iter().zip(&orb_ns.q).map(|(p, q)| p * p + q * q).collect();
+            let g0 = &df.g_w[0];
+            for (ip, dst) in wv_ns.iter_mut().enumerate() {
+                let mut acc = 0.0;
+                for (iq, &r) in rho_ns.iter().enumerate() {
+                    acc += g0[(ip, iq)] * r;
+                }
+                *dst = acc;
+            }
+        }
+        let solve_kap = |kap: i32| -> Option<colmat::Mat<f64>> {
+            let ids = cs.virt_by_kap.get(&kap)?;
+            let n = ids.len();
+            if n == 0 {
+                return None;
+            }
+            let mut h = colmat::Mat::zeros(n, n);
+            for i in 0..n {
+                let oi = &cs.orbs[ids[i]];
+                for j in i..n {
+                    let oj = &cs.orbs[ids[j]];
+                    let mut v_scr = 0.0;
+                    for q in 0..nq {
+                        v_scr += wv_ns[q] * (oi.p[q] * oj.p[q] + oi.q[q] * oj.q[q]);
+                    }
+                    let val = v_scr + if i == j { oi.energy_au } else { 0.0 };
+                    h[(i, j)] = val;
+                    h[(j, i)] = val;
+                }
+            }
+            let (_, evecs) = crate::linalg::symmetric_eigen(&h);
+            Some(evecs)
+        };
+        let col_vec = |m: &colmat::Mat<f64>, col: usize| -> Vec<f64> {
+            (0..m.nrows()).map(|i| m[(i, col)]).collect()
+        };
+        let (ns, n1s) = match solve_kap(-1) {
+            Some(ev) => (
+                (ev.ncols() >= 1).then(|| col_vec(&ev, 0)),
+                (ev.ncols() >= 2).then(|| col_vec(&ev, 1)),
+            ),
+            None => (None, None),
+        };
+        let mut outer = BTreeMap::new();
+        for kap in [1, -2, 2, -3] {
+            if let Some(ev) = solve_kap(kap) {
+                if ev.ncols() >= 1 {
+                    outer.insert(kap, col_vec(&ev, 0));
+                }
+            }
+        }
+        Self { ns, n1s, outer }
+    }
+
+    fn occ(rdm: &BTreeMap<i32, colmat::Mat<f64>>, kap: i32, phi: &[f64]) -> f64 {
+        let Some(rho) = rdm.get(&kap) else { return 0.0 };
+        let n = phi.len().min(rho.nrows());
+        let mut total = 0.0;
+        for i in 0..n {
+            let pi = phi[i];
+            if pi == 0.0 {
+                continue;
+            }
+            for j in 0..n {
+                total += pi * rho[(i, j)] * phi[j];
+            }
+        }
+        total
+    }
+
+    /// Return `true` iff the correlated `2p` state has dominant (> 0.5) coherent occupation in both
+    /// the inner `ns` orbital and the neutral-screened principal outer `l` manifold (`(n+1)s`,
+    /// `np`, or `(n-1)d/nd`), preventing higher radial excitations from being substituted.
+    fn matches_principal(
+        &self,
+        cs: &CoulombSpace,
+        pairs: &[crate::dcb::cc::dea::DeaPair],
+        j_tot: usize,
+        amps_2p: &[f64],
+        l: usize,
+    ) -> bool {
+        let rdm = coherent_2p_virtual_1rdm(cs, pairs, j_tot, amps_2p);
+        let Some(ns) = &self.ns else { return false };
+        if Self::occ(&rdm, -1, ns) <= 0.5 {
+            return false;
+        }
+        if l == 0 {
+            let Some(n1s) = &self.n1s else { return false };
+            return Self::occ(&rdm, -1, n1s) > 0.5;
+        }
+        let kappas = [l as i32, -((l as i32) + 1)];
+        let outer_occ: f64 = kappas
+            .into_iter()
+            .filter_map(|kap| self.outer.get(&kap).map(|phi| Self::occ(&rdm, kap, phi)))
+            .sum();
+        outer_occ > 0.5
+    }
+}
+
 fn expected_divalent_sector_terms(j_tot: usize, parity: u8) -> Option<&'static [(usize, usize)]> {
     match (j_tot, parity) {
         (1, 1) => Some(&[(1, 1), (1, 0)]),
@@ -1168,6 +1285,7 @@ fn solve_divalent_hyperfine_sector(
         return Err(format!("empty DEA sector (J={j_tot}, parity={parity})"));
     }
     let e_ion_upper = sector.first_ionization_threshold().map_err(|e| e.to_string())?;
+    let principal_orbs = ScreenedPrincipalOrbitals::build(&df, &cs);
     let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
     let t_g = DeaTensor::new(&sector, &sector, 1, &m1_g).map_err(|e| e.to_string())?;
 
@@ -1201,10 +1319,18 @@ fn solve_divalent_hyperfine_sector(
             if root.energy >= e_ion_upper {
                 continue;
             }
-            let (_, lw) = ns_nl_weights(&sector.pairs, root);
+            let (p2_sum, lw) = ns_nl_weights(&sector.pairs, root);
             let gj = lande_g(jf, t_g.expectation(root));
-            if let Some(term) = classify_divalent_root(j_tot, parity, gj, lw) {
-                if !matched.iter().any(|(t, _)| *t == term) {
+            if let Some(term @ (l, _)) = classify_divalent_root(j_tot, parity, gj, lw) {
+                let norm2 = p2_sum.sqrt();
+                let amps_2p: Vec<f64> = if norm2 > 0.0 {
+                    root.right[..np].iter().map(|&c| c / norm2).collect()
+                } else {
+                    continue;
+                };
+                if principal_orbs.matches_principal(&cs, &sector.pairs, j_tot, &amps_2p, l)
+                    && !matched.iter().any(|(t, _)| *t == term)
+                {
                     matched.push((term, idx));
                 }
             }

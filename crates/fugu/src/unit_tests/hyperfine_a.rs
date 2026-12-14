@@ -90,6 +90,21 @@ fn test_divalent_hyperfine_sector_9be_invariants_and_json_cache_round_trip() {
         (w_plus - w_minus).abs() > 1e-8,
         "coherent 2p edge diagnostic must reflect radial interference: plus={w_plus:e} minus={w_minus:e}"
     );
+
+    // Neutral-screened principal-orbital verification must accept `ns np` and `ns (n+1)s` while
+    // rejecting excited `ns (n+1)p` and `ns (n+2)s` states so higher series members can never
+    // be substituted for unresolved principal terms.
+    let s1 = cs.virt_by_kap[&-1][1];
+    let s2 = cs.virt_by_kap[&-1][2];
+    let principal = ScreenedPrincipalOrbitals::build(&df, &cs);
+    assert!(principal.matches_principal(&cs, &pairs, 1, &[1.0, 0.0], 1));
+    assert!(!principal.matches_principal(&cs, &pairs, 1, &[0.0, 1.0], 1));
+    let s_pairs = [
+        crate::dcb::cc::dea::DeaPair { a: s0, b: s1 },
+        crate::dcb::cc::dea::DeaPair { a: s0, b: s2 },
+    ];
+    assert!(principal.matches_principal(&cs, &s_pairs, 1, &[1.0, 0.0], 0));
+    assert!(!principal.matches_principal(&cs, &s_pairs, 1, &[0.0, 1.0], 0));
 }
 
 #[test]
