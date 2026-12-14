@@ -836,8 +836,10 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let j = j_from_kappa(kap);
         let n_full = full_ids.len();
         let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
-        let n_keep_total =
-            cfg.n_virt_keep_per_kappa.max(n_frozen + cfg.min_secondary_per_kappa).min(n_full);
+        let n_keep_total = cfg
+            .n_virt_keep_per_kappa
+            .max(n_frozen.saturating_add(cfg.min_secondary_per_kappa))
+            .min(n_full);
 
         let mut append_canonical = |ids: &[usize]| {
             for &id in ids {
