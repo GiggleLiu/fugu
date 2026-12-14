@@ -312,4 +312,15 @@ fn test_fno_basis_preserves_orthonormality_and_unitary_invariance() {
         (e_s_fno_trunc - e_s_full).abs() < (e_s_can_trunc - e_s_full).abs(),
         "FNO(3) should beat energy-ordered canonical(3) toward full(5): fno={e_s_fno_trunc:.8}, can={e_s_can_trunc:.8}, full={e_s_full:.8}"
     );
+
+    // High occupation cutoff must still honor `min_secondary_per_kappa` above `min_fno_per_kappa`.
+    let mut fno_min_sec = FnoConfig::for_valence_states(&[(-1, 1)], 1, 4, None);
+    fno_min_sec.n_virt_full_per_kappa = n_full;
+    fno_min_sec.min_fno_per_kappa = 1;
+    fno_min_sec.min_secondary_per_kappa = 3;
+    fno_min_sec.occ_threshold = Some(1.0);
+    let res = build_fno_coulomb_space_from_full(&df, &cs_can, &fno_min_sec);
+    assert_eq!(res.channels[&-1].n_frozen, 2);
+    assert_eq!(res.channels[&-1].n_kept_secondary, 3);
+    assert_eq!(res.channels[&1].n_kept_secondary, 3);
 }

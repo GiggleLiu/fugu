@@ -26,22 +26,56 @@ fn test_radial_box_requires_a_bound_state_and_a_localized_tail() {
 }
 
 #[test]
-fn test_hyperfine_reports_box_compression_warning_on_diffuse_hydrogen_4p() {
+fn test_hyperfine_scales_cavity_for_excited_hydrogen_and_warns_near_ceiling() {
     let h2p = hyperfine_a_with_cache("1H", "2P1/2", None).unwrap();
     assert!(h2p.box_edge_weight < WARN_EDGE_WEIGHT);
     assert!(h2p.box_warning.is_none());
 
+    // Automatic cavity scaling keeps 1H 4P1/2 and 8P1/2 cleanly localized and exact (<0.2%).
     let h4p = hyperfine_a_with_cache("1H", "4P1/2", None).unwrap();
     assert!(
-        h4p.box_edge_weight > WARN_EDGE_WEIGHT,
-        "expected 1H 4P1/2 edge weight > {WARN_EDGE_WEIGHT:e}, got {:e}",
+        h4p.box_edge_weight < WARN_EDGE_WEIGHT,
+        "expected scaled 1H 4P1/2 edge weight < {WARN_EDGE_WEIGHT:e}, got {:e}",
         h4p.box_edge_weight
     );
+    assert!(h4p.box_warning.is_none());
     assert!(
-        h4p.box_warning.as_deref().is_some_and(|w| w.contains("clamped-wall compression")),
-        "expected clamped-wall compression warning on 1H 4P1/2, got {:?}",
-        h4p.box_warning
+        (h4p.a_mhz - h2p.a_mhz / 8.0).abs() / (h2p.a_mhz / 8.0) < 1e-3,
+        "1H 4P1/2 A = {} vs exact {}",
+        h4p.a_mhz,
+        h2p.a_mhz / 8.0
     );
+
+    let h8p = hyperfine_a_with_cache("1H", "8P1/2", None).unwrap();
+    assert!(h8p.box_edge_weight < WARN_EDGE_WEIGHT);
+    assert!(
+        (h8p.a_mhz - h2p.a_mhz / 64.0).abs() / (h2p.a_mhz / 64.0) < 2e-3,
+        "1H 8P1/2 A = {} vs exact {}",
+        h8p.a_mhz,
+        h2p.a_mhz / 64.0
+    );
+
+    // Near the 230 a0 ceiling, 1H 9P1/2 triggers the compression warning and 10P1/2 is refused.
+    let h9p = hyperfine_a_with_cache("1H", "9P1/2", None).unwrap();
+    assert!(
+        h9p.box_edge_weight > WARN_EDGE_WEIGHT,
+        "expected 1H 9P1/2 edge weight > {WARN_EDGE_WEIGHT:e}, got {:e}",
+        h9p.box_edge_weight
+    );
+    assert!(
+        h9p.box_warning.as_deref().is_some_and(|w| w.contains("clamped-wall compression")),
+        "expected clamped-wall compression warning on 1H 9P1/2, got {:?}",
+        h9p.box_warning
+    );
+    let h10p = hyperfine_a_with_cache("1H", "10P1/2", None).unwrap_err();
+    assert!(h10p.contains("outside the radial box range"), "{h10p}");
+}
+
+#[test]
+fn test_missing_quadrupole_moment_reports_reason_on_7be_ion() {
+    let out = hyperfine_a_with_cache("7Be+", "2P3/2", None).unwrap();
+    assert!(out.b_mhz.is_none());
+    assert_eq!(out.b_reason.as_deref(), Some("no evaluated nuclear quadrupole moment Q_barn"));
 }
 
 #[test]
@@ -125,13 +159,13 @@ fn test_hyperfine_a_qdt_scaled_hydrogen_and_validation() {
     .unwrap_err();
     assert!(mismatch.contains("same (l, j) channel"), "{mismatch}");
 
-    // Unlocalized anchor (1H 4P1/2 has box_edge_weight > WARN_EDGE_WEIGHT) is rejected.
+    // Unlocalized anchor (1H 9P1/2 near the 230 a0 ceiling has box_edge_weight > WARN_EDGE_WEIGHT) is rejected.
     let diffuse = hyperfine_a_qdt_scaled(
         "1H",
-        "8P1/2",
-        "4P1/2",
-        QdtState { nu: 4.0, dnu_dn: 1.0 },
-        QdtState { nu: 8.0, dnu_dn: 1.0 },
+        "12P1/2",
+        "9P1/2",
+        QdtState { nu: 9.0, dnu_dn: 1.0 },
+        QdtState { nu: 12.0, dnu_dn: 1.0 },
         Method::HydrogenAnalytic,
         None,
     )

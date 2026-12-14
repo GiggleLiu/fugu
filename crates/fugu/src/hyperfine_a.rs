@@ -118,6 +118,38 @@ pub(crate) fn stored_hyperfine(
 const MAX_EDGE_WEIGHT: f64 = 1e-3;
 /// Outer-10% threshold above which clamped DKB wall compression can exceed ~1% on hyperfine A.
 pub(crate) const WARN_EDGE_WEIGHT: f64 = 1e-4;
+/// Upper bound on automatic cavity expansion (`r_max`, Bohr) for excited states before callers
+/// should switch to explicit QDT channel scaling (`hyperfine_a_qdt_scaled`).
+const MAX_CAVITY_R_MAX: f64 = 230.0;
+
+/// Select an ab initio radial cavity `(r_max, n_spans)` that localizes `(l, ordinal)` without
+/// clamped-wall compression or outer-span node under-resolution, leaving principal `ordinal == 0`
+/// channels on the standard `45 a0` grid.
+fn cavity_for_state(
+    l: usize,
+    ordinal: usize,
+    z_net: u32,
+    bare_core: bool,
+    principal: bool,
+) -> (f64, usize) {
+    if principal {
+        return (DcbConfig::COMMAND_R_MAX, DcbConfig::COMMAND_N_SPANS);
+    }
+    let nu_est = (l + 1 + ordinal) as f64 + if bare_core { 0.0 } else { 1.0 };
+    let r_needed = (2.0 * nu_est * nu_est + 12.0 * nu_est) / f64::from(z_net);
+    let r_rounded = (r_needed / 5.0).ceil() * 5.0;
+    let r_max = r_rounded.clamp(DcbConfig::COMMAND_R_MAX, MAX_CAVITY_R_MAX);
+    // Sinh knots widen exponentially toward `r_max`; scaling spans linearly with `r_max - 45`
+    // (~1 span per 4.5 a0, calibrated against exact 1H nP1/2 through n=8 to <0.1%) keeps both
+    // the core and outer radial nodes cleanly resolved.
+    let extra_spans = if r_max > DcbConfig::COMMAND_R_MAX {
+        ((r_max - DcbConfig::COMMAND_R_MAX) / 4.5).ceil() as usize
+    } else {
+        0
+    };
+    let n_spans = (DcbConfig::COMMAND_N_SPANS + extra_spans).min(76);
+    (r_max, n_spans)
+}
 
 fn parse_fine_structure_state(state: &str) -> Result<StateSpec, String> {
     let parsed = StateSpec::parse(state).map_err(|err| err.to_string())?;
@@ -368,9 +400,11 @@ pub fn hyperfine_a_with_cache(
         .checked_sub(state.l + 1 + occupied)
         .ok_or_else(|| format!("{label} is occupied in the closed-shell core"))?;
 
+    let principal = !core.is_empty() && ordinal == 0 && EA_CHANNELS.contains(&kappa);
+    let (r_max, n_spans) = cavity_for_state(state.l, ordinal, z_net, core.is_empty(), principal);
     let mut cfg = DcbConfig::standard(z, Some(nucleus.a), z_net);
-    cfg.r_max = DcbConfig::COMMAND_R_MAX;
-    cfg.n_spans = DcbConfig::COMMAND_N_SPANS;
+    cfg.r_max = r_max;
+    cfg.n_spans = n_spans;
     cfg.l_max = 3;
     cfg.nuclear = NuclearModel::fermi_with_diffuseness(
         z,
@@ -383,10 +417,8 @@ pub fn hyperfine_a_with_cache(
     let q = nucleus.q_barn.as_ref();
     let q_value = q.map(|q| q.value);
     let magnetization_model = UniformBall::from_nuclear_model(&cfg.nuclear);
-    let principal = !core.is_empty() && ordinal == 0 && EA_CHANNELS.contains(&kappa);
     let targets =
         if principal { EA_CHANNELS.map(|k| (k, 0)).to_vec() } else { vec![(kappa, ordinal)] };
-    let r_max = cfg.r_max;
     #[cfg(not(target_arch = "wasm32"))]
     let box_cfg = (cfg.r_max, cfg.n_spans, cfg.l_max);
     let solve = || solve_hyperfine_table(cfg, (kappa, ordinal), &targets, spin, mu.value, q_value);
@@ -407,7 +439,7 @@ pub fn hyperfine_a_with_cache(
         let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path =
-            dir.join(format!("hyperfine_ccsd_v3_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
+            dir.join(format!("hyperfine_ccsd_v4_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
         let cached = std::fs::read(&path)
             .ok()
             .and_then(|bytes| serde_json::from_slice::<HyperfineTable>(&bytes).ok())
@@ -556,11 +588,12 @@ fn solve_hyperfine_table(
 
     let l_max = df.cfg.l_max;
     let occupied_l = df.core_orbitals.iter().map(|o| o.l).max().unwrap_or(0);
-    let n_fno = 8.max(ordinal + 2);
+    let n_fno = 8usize;
+    let extra_spans = df.cfg.n_spans.saturating_sub(DcbConfig::COMMAND_N_SPANS);
     let mut solver_cfg = LccsdConfig {
         l_max,
         k_max: 2 * l_max.max(occupied_l),
-        n_virt_per_kappa: 24.max(n_fno + 1),
+        n_virt_per_kappa: (24 + extra_spans / 2).min(36).max(ordinal + 12),
         core_min_energy_au: None,
         kernel_rank_tol: 1e-12,
         max_iters: 160,
@@ -568,9 +601,16 @@ fn solve_hyperfine_table(
         ..Default::default()
     };
     let full = CoulombSpace::build(&df, &solver_cfg);
-    let targets_in_space: Vec<_> = targets
-        .iter()
-        .copied()
+    // Always freeze the lowest canonical valence orbitals across EA channels alongside the
+    // requested excited state so core-valence relaxation is never degraded for ordinal >= 1.
+    let mut fno_targets: Vec<(i32, usize)> = EA_CHANNELS.into_iter().map(|k| (k, 0)).collect();
+    for &t in targets {
+        if !fno_targets.contains(&t) {
+            fno_targets.push(t);
+        }
+    }
+    let targets_in_space: Vec<_> = fno_targets
+        .into_iter()
         .filter(|&(k, ord)| full.virt_by_kap.get(&k).is_some_and(|orbs| ord < orbs.len()))
         .collect();
     let m1_full = reduced_m1_matrix(&df, &full, ball);
@@ -584,6 +624,7 @@ fn solve_hyperfine_table(
     let fno = FnoConfig {
         compute_fno_mp2_diagnostics: false,
         kernel_rank_tol: solver_cfg.kernel_rank_tol,
+        min_secondary_per_kappa: 4,
         core_weight: 0.25,
         valence_weight: 0.50,
         extra_virtual_rdms: vec![(0.125, d_m1_core), (0.125, d_m1_val)],
