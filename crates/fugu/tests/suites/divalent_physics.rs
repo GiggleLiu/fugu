@@ -59,11 +59,14 @@ fn test_sr87_5snd_domain_bounds_and_downstream_error_propagation() {
         assert!(err.contains("4d6s perturber"), "unexpected error for {label}: {err}");
     }
 
-    // Direct solve_range on the built-in 87Sr D model must not expose spurious roots below nu = 22.
-    let d_model = sr87.build_model(2, 4.5).unwrap();
+    // Direct solve_range on the built-in 87Sr D model must not expose spurious roots below nu = 22,
+    // even if a caller mutates or appends a trailing zero coefficient to mu_polys.
+    let mut d_model = sr87.build_model(2, 4.5).unwrap();
+    assert_eq!(d_model.min_nu, Some(22.0));
+    d_model.mu_polys[0].push(0.0);
     assert!(
         d_model.solve_range("87Sr", 8.0, 9.0, 0.004).is_empty(),
-        "direct solve_range exposed spurious low-n 87Sr D roots"
+        "direct solve_range exposed spurious low-n 87Sr D roots after redundant poly edit"
     );
 
     // Downstream Stark solver must propagate the 87Sr D-series domain error rather than silently
@@ -173,6 +176,32 @@ fn test_yb173_jj_g_manifold_labels_do_not_swap_under_zero_hfs() {
 }
 
 #[test]
+fn test_sr87_p_and_f_lifetimes_include_low_n_divalent_d_channels() {
+    let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+    for label in ["30_3P1_F9/2", "30_1F3_F9/2"] {
+        let lv = sr87.level_resolved(&StateSpec::parse(label).unwrap()).unwrap();
+        let lt = sr87
+            .compute_lifetime(&lv, 300.0)
+            .unwrap_or_else(|e| panic!("87Sr {label} lifetime failed: {e}"));
+        assert!(
+            lt.tau_radiative_us > 1.0 && lt.tau_radiative_us.is_finite(),
+            "87Sr {label} unexpected tau_rad = {}",
+            lt.tau_radiative_us
+        );
+        assert!(
+            lt.tau_total_us > 0.5 && lt.tau_total_us < lt.tau_radiative_us,
+            "87Sr {label} 300K BBR should shorten lifetime: total={} vs rad={}",
+            lt.tau_total_us,
+            lt.tau_radiative_us
+        );
+        assert!(
+            lt.top_channels.iter().any(|c| c.final_state.contains("D")),
+            "87Sr {label} lifetime missing D-series decay channels"
+        );
+    }
+}
+
+#[test]
 fn test_custom_fano_mqdt_spec_struct_literal_remains_constructible() {
     let spec = FanoMqdtSpec {
         l: 2,
@@ -183,11 +212,12 @@ fn test_custom_fano_mqdt_spec_struct_literal_remains_constructible() {
         thresholds_cm: vec![50000.0],
         u_base: Mat::<f64>::identity(1, 1),
         open_channels: vec![FjOpenChannel { idx: 0, fc: 5.0, lr: 2, jr: 2.5 }],
-        // Distinct custom polynomial (not Ding 2018 Table III) must still solve below nu = 22.
+        // Explicit min_nu: None must allow custom models to solve below nu = 22.
         mu_polys: vec![vec![0.25, 0.0, -1500.0]],
         rotations: vec![],
         singlet_alpha_indices: vec![],
         triplet_alpha_indices: vec![0],
+        min_nu: None,
     };
     let levels = spec.solve_range("custom", 19.5, 20.5, 0.01);
     assert_eq!(levels.len(), 1);
