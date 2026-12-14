@@ -82,29 +82,11 @@ class Options:
     ion_label: str = "ionization limit"
 
 
-def wavelength_color(nm: float) -> str:
-    """High-contrast spectral colour for a vacuum wavelength; legible on light and dark cards."""
-    if nm < 380:
-        return "#6d28d9"
-    if nm > 780:
-        return "#9f1239" if nm < 1500 else "#7c5840"
-    stops = [
-        (380, (109, 40, 217)),
-        (430, (37, 99, 235)),
-        (470, (2, 132, 199)),
-        (505, (13, 148, 136)),
-        (545, (21, 128, 61)),
-        (580, (180, 83, 9)),
-        (615, (217, 70, 15)),
-        (660, (205, 36, 36)),
-        (715, (175, 24, 34)),
-        (780, (148, 20, 42)),
-    ]
-    for (a, ca), (b, cb) in zip(stops, stops[1:]):
-        if a <= nm <= b:
-            t = (nm - a) / (b - a)
-            return "#%02x%02x%02x" % tuple(round(ca[i] + t * (cb[i] - ca[i])) for i in range(3))
-    return "#64726d"
+def wavelength_color(nm: float, *, style: str = "solid") -> str:
+    """Restrained publication palette for transitions (solid E1 vs dashed forbidden/clock)."""
+    if style == "dashed":
+        return "var(--diag-tr-weak,#6b7874)"
+    return "var(--diag-tr,#277765)"
 
 
 def _spread(items: list[tuple[float, object]], gap: float, lo: float, hi: float) -> list[tuple[float, object]]:
@@ -224,7 +206,7 @@ def render(
         ".dash{stroke-width:1.35;stroke-dasharray:4.2 2.8}"
         f".hd{{font-weight:650;font-size:{o.font_size + 2.2:.1f}px;text-anchor:middle;fill:var(--diag-ink,{o.level_color});opacity:.82}}"
         f".cap{{font-size:{o.font_size - 1.6:.1f}px;fill:var(--diag-muted,{o.muted});opacity:.88}}"
-        f".tr-pill{{fill:var(--diag-bg,#fff);stroke-width:.85;stroke-opacity:.48}}"
+        f".tr-pill{{fill:var(--diag-bg,#fff);stroke-width:.8;stroke-opacity:.38}}"
         f".tr-lbl{{font-family:{o.mono_font};font-size:{o.font_size - 1.2:.1f}px;font-weight:650;text-anchor:middle}}"
         ".mid{text-anchor:middle}.end{text-anchor:end}"
     )
@@ -369,7 +351,7 @@ def render(
         trim_e = min(3.8, length * 0.18)
         sx1, sy1 = x1 + ux * trim_s, y1 + uy * trim_s
         sx2, sy2 = x2 - ux * trim_e, y2 - uy * trim_e
-        col = wavelength_color(tr.wavelength_nm)
+        col = wavelength_color(tr.wavelength_nm, style=tr.style)
         cls = "tr dash" if tr.style == "dashed" else "tr"
         out.append(
             f'<line x1="{sx1:.1f}" y1="{sy1:.1f}" x2="{sx2:.1f}" y2="{sy2:.1f}" stroke="{col}"'

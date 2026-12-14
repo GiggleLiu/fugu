@@ -337,6 +337,9 @@ def load_atom_catalog_meta(core_files: dict[str, str | None] | None = None) -> l
                 "species": sp,
                 "element": sp.lstrip("0123456789"),
                 "class": cls,
+                "core": atom_json.get("core"),
+                "ip_cm": (atom_json.get("Ip_cm") or {}).get("value"),
+                "ground_hfs_ghz": (atom_json.get("ground_hfs_GHz") or {}).get("value"),
                 "atomic_number": z,
                 "z_net": z_net,
                 "nuclear_spin_i": float(entry.get("nuclear_spin_I", 0.0)),
@@ -424,6 +427,7 @@ def build_element_cards(
             prev_species=prev_sp,
             next_species=next_sp,
             calculator_html=calc_content,
+            atom_meta=isos_meta,
         )
         el_calc_scripts = (
             calc_scripts_tpl.replace("__HAS_WASM__", "true" if has_wasm else "false")

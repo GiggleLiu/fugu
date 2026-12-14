@@ -94,7 +94,7 @@ class CardRenderRules(unittest.TestCase):
         self.assertIn("var(--diag-bg,", svg)
         self.assertIn("var(--diag-grid,", svg)
 
-    def test_web_fragment_has_toolbar_expand_controls_and_details_links(self):
+    def test_web_fragment_shows_all_rows_links_citations_and_drops_a4_print(self):
         card = {
             "freeze_id": "test-freeze",
             "header": {
@@ -104,18 +104,34 @@ class CardRenderRules(unittest.TestCase):
                 "isotopes": [{"A": 87, "abundance_percent": {"value": 27.83}, "spin": {"value": "3/2"}}],
             },
             "diagram": {"levels": [], "transitions": []},
-            "sources": [{"number": 1, "citation": "Steck 2025"}],
-            "sections": [{
-                "id": "hyperfine",
-                "rows": [
-                    {"id": f"r{i}", "species": "87Rb", "quantity": "hyperfine_constant", "value": float(i + 1),
-                     "uncertainty": 0.01, "unit": "MHz", "priority_rank": i, "source_number": 1,
-                     "states": [{"multiplicity": 2, "L": "S", "J": "1/2", "n": 5 + i}],
-                     "fugu": {"value": float(i + 1), "uncertainty": 0.1, "unit": "MHz", "method": []}}
-                    for i in range(5)
-                ],
-                "groups": [],
-            }],
+            "sources": [
+                {"number": 1, "citation": "Steck 2025", "identifier": "arXiv:0807.1438v1"},
+                {"number": 2, "citation": "Doe 2020", "identifier": "doi:10.1103/PhysRevA.100.052507"},
+            ],
+            "sections": [
+                {
+                    "id": "hyperfine",
+                    "rows": [
+                        {"id": f"r{i}", "species": "87Rb", "quantity": "hyperfine_constant", "value": float(i + 1),
+                         "uncertainty": 0.01, "unit": "MHz", "priority_rank": i, "source_number": 1,
+                         "convention": "magnetic dipole constant A",
+                         "states": [{"multiplicity": 2, "L": "S", "J": "1/2", "n": 5 + i}],
+                         "fugu": {"value": float(i + 1), "uncertainty": 0.1, "unit": "MHz", "method": ["hyperfine_rpa"]}}
+                        for i in range(5)
+                    ],
+                    "groups": [],
+                },
+                {
+                    "id": "trapping",
+                    "rows": [
+                        {"id": "t1", "species": "87Rb", "quantity": "tuneout_wavelength", "value": 790.032,
+                         "uncertainty": 0.001, "unit": "nm", "priority_rank": 1, "source_number": 2,
+                         "states": [{"multiplicity": 2, "L": "S", "J": "1/2", "n": 5}],
+                         "fugu": {"value": None, "uncertainty": None, "unit": None, "flag": "not computed", "method": []}},
+                    ],
+                    "groups": [],
+                },
+            ],
         }
         styles, content, scripts = R.web_fragment(
             card,
@@ -123,8 +139,12 @@ class CardRenderRules(unittest.TestCase):
             prev_species="K",
             next_species="Cs",
             calculator_html='<section id="calculator"></section>',
+            atom_meta=[{"species": "87Rb", "class": "alkali", "core": "[Kr]", "ip_cm": 33690.80, "ground_hfs_ghz": 6.83468}],
         )
-        self.assertIn("@media print", styles)
+        self.assertNotIn("@media print", styles)
+        self.assertNotIn("Print A4", content)
+        self.assertNotIn("data-expand-section", content)
+        self.assertNotIn("refs-fold", content)
         self.assertIn('href="index.html"', content)
         self.assertIn('href="K.html"', content)
         self.assertIn('href="Cs.html"', content)
@@ -133,9 +153,24 @@ class CardRenderRules(unittest.TestCase):
         self.assertIn('href="../catalog/#87Rb"', content)
         self.assertIn('href="#calculator"', content)
         self.assertIn('id="calculator"', content)
-        self.assertIn('class="hero nodiag"', content)
-        self.assertIn('data-expand-section="hyperfine"', content)
-        self.assertIn("Rb.card.json", scripts)
+        # All 5 hyperfine rows shown directly (no hidden table truncation)
+        self.assertEqual(content.count('data-row="1"'), 6)
+        # Citations link directly to numbered #ref-k items with clickable external links
+        self.assertIn('href="#ref-1"', content)
+        self.assertIn('href="#ref-2"', content)
+        self.assertIn('<li id="ref-1">', content)
+        self.assertIn('<li id="ref-2">', content)
+        self.assertIn('href="https://arxiv.org/abs/0807.1438v1"', content)
+        self.assertIn('href="https://doi.org/10.1103/PhysRevA.100.052507"', content)
+        # Trapping section has no fugu values, so it renders a clean 2-column table without an empty fugu column
+        trapping_html = content.split('id="sec-trapping"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("is-2col", trapping_html)
+        self.assertNotIn('<th class="col-fugu">', trapping_html)
+        # Calculator appears before the long experimental reference tables
+        self.assertLess(content.index('id="calculator"'), content.index('id="measured-data"'))
+        # Filter script present without lazy .card.json expand fetch
+        self.assertIn("ref-filter", scripts)
+        self.assertNotIn("Rb.card.json", scripts)
 
     def test_fmt_web_value_rounds_ultra_precise_numbers_and_keeps_exact_hover(self):
         disp, exact = R.fmt_web_value(446.78959610940, 8.0e-10)
@@ -148,7 +183,7 @@ class CardRenderRules(unittest.TestCase):
         self.assertEqual(short_disp, "5.2340(80)")
         self.assertIsNone(short_exact)
 
-    def test_web_fragment_moves_fugu_methods_to_hover_tooltips_and_omits_infinite_sections(self):
+    def test_web_fragment_moves_fugu_methods_to_hover_tooltips_and_omits_rydberg_section(self):
         card = {
             "freeze_id": "test-freeze",
             "header": {
@@ -172,35 +207,36 @@ class CardRenderRules(unittest.TestCase):
                     "groups": [],
                 },
                 {"id": "rydberg", "rows": [], "groups": [{"series_label": "nS", "count": 50, "quantity": "level_energy"}]},
-                {"id": "interactions", "rows": [{"id": "i1", "quantity": "c6", "value": 4719.0, "unit": "a.u.", "source_number": 1}], "groups": []},
             ],
         }
         _, content, _ = R.web_fragment(card, catalog_species=["87Rb"])
         self.assertNotIn('data-section="rydberg"', content)
-        self.assertNotIn('data-section="interactions"', content)
         self.assertNotIn('<span class="m">fugu (', content)
         self.assertIn("data-tip=", content)
         self.assertIn("3.417341", content)
 
-    def test_web_fragment_expands_refs_fold_on_beforeprint_and_flex_aligns_print_footer(self):
-        card = {
-            "freeze_id": "test-freeze",
-            "header": {
-                "species": "Rb", "symbol": "Rb", "name": "Rubidium", "Z": 37, "charge": 0,
-                "standard_atomic_weight": 85.468, "value_count": 1, "paper_count": 1,
-                "ground_state": {"multiplicity": 2, "L": "S", "J": "1/2", "configuration": [{"n": 5, "orbital": "s", "occupation": 1}]},
-                "isotopes": [],
-            },
-            "diagram": {"levels": [], "transitions": []},
-            "sources": [{"number": 1, "citation": "Steck 2025"}],
-            "sections": [],
-        }
-        styles, _, scripts = R.web_fragment(card, catalog_species=["87Rb"])
-        self.assertIn("beforeprint", scripts)
-        self.assertIn("afterprint", scripts)
-        print_block = styles.split("@media print", 1)[1]
-        self.assertIn("display: flex", print_block)
-        self.assertIn("flex-direction: column", print_block)
+    def test_source_link_extracts_doi_arxiv_and_url(self):
+        self.assertEqual(
+            R.source_link({"identifier": "arXiv:1103.6221v2"}),
+            ("arXiv:1103.6221v2", "https://arxiv.org/abs/1103.6221v2"),
+        )
+        self.assertEqual(
+            R.source_link({"identifier": "doi:10.1103/PhysRevA.53.604 (author copy)"}),
+            ("doi:10.1103/PhysRevA.53.604", "https://doi.org/10.1103/PhysRevA.53.604"),
+        )
+        self.assertEqual(
+            R.source_link({"identifier": "BIPM preprint: https://bipm.org/doc.pdf)"}),
+            ("source", "https://bipm.org/doc.pdf"),
+        )
+        self.assertIsNone(R.source_link({"identifier": "Local scan", "citation": "Smith 1999"}))
+
+    def test_typesetting_helpers_and_restrained_diagram_palette(self):
+        self.assertEqual(R._core_html("[Xe]4f14.6s+"), "[Xe] 4f<sup>14</sup> 6s<sup>+</sup>")
+        self.assertEqual(R._iso_col_html("87Rb / 85Rb"), "<sup>87</sup>Rb / <sup>85</sup>Rb")
+        self.assertEqual(R._fmt_abundance(0.004), "0.004%")
+        self.assertEqual(R._fmt_abundance(27.83), "27.83%")
+        self.assertEqual(LD.wavelength_color(461.0, style="solid"), "var(--diag-tr,#277765)")
+        self.assertEqual(LD.wavelength_color(698.0, style="dashed"), "var(--diag-tr-weak,#6b7874)")
 
 
 if __name__ == "__main__":
