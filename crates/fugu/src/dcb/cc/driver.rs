@@ -263,11 +263,16 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
             128u64.saturating_mul(triples_factor),
         ]),
         CcSectorKind::TwoValenceDea => {
-            let triples_3p = retained_virtuals
-                .saturating_mul(retained_virtuals.saturating_sub(1))
-                .saturating_mul(retained_virtuals.saturating_sub(2))
+            // Include repeated-radial 3p configurations, angular coupling multiplicity (~channels),
+            // and contraction plans + Davidson vectors retained across DEA_SECTORS simultaneously.
+            let triples_with_repeats = retained_virtuals
+                .saturating_add(2)
+                .saturating_mul(retained_virtuals.saturating_add(1))
+                .saturating_mul(retained_virtuals)
                 / 6;
-            product(&[occupied_orbitals.saturating_mul(triples_3p).saturating_add(doubles), 128])
+            let coupled_3p1h =
+                occupied_orbitals.saturating_mul(triples_with_repeats).saturating_mul(channels);
+            product(&[coupled_3p1h.saturating_add(doubles), 256])
         }
     };
     let total_bytes = radial_bytes.saturating_add(factor_bytes).saturating_add(response_bytes);

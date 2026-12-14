@@ -615,7 +615,8 @@ impl<'a> DeaHamiltonian<'a> {
                     acc += evecs_2p[(i, k)] * ri;
                 }
                 let denom = omega - evals_2p[k];
-                *slot = if denom.abs() > 1e-4 { acc / denom } else { acc / denom.copysign(1e-4) };
+                *slot =
+                    if denom.abs() > 1e-4 { acc / denom } else { acc / 1e-4_f64.copysign(denom) };
             }
             for (i, ri) in r[..np].iter_mut().enumerate() {
                 let mut acc = 0.0;
@@ -685,7 +686,7 @@ impl<'a> DeaHamiltonian<'a> {
                         let raw = v[np + t_idx];
                         if raw != 0.0 {
                             let d = self.diagonal[np + t_idx] - e_ref;
-                            let denom = if d.abs() < 0.1 { d.copysign(0.1) } else { d };
+                            let denom = if d.abs() < 0.1 { 0.1_f64.copysign(d) } else { d };
                             v[np + t_idx] = -raw / denom;
                         }
                     }

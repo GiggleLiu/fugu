@@ -1210,14 +1210,20 @@ fn solve_divalent_hyperfine_sector(
             let mut sp_roots: Vec<_> =
                 evaluated.into_iter().filter(|(_, lw, _)| lw[1] > 0.5).collect();
             sp_roots.sort_by(|a, b| b.0.total_cmp(&a.0));
-            if let Some((g3, _, hc3)) = sp_roots.first() {
+            if sp_roots.len() >= 2 {
+                let (g3, _, ref hc3) = sp_roots[0];
+                let (g1, _, ref hc1) = sp_roots[1];
                 if (g3 - 1.501).abs() < 0.25 {
                     push_unique(1, 1, hc3.clone());
                 }
-            }
-            if let Some((g1, _, hc1)) = sp_roots.get(1) {
                 if (g1 - 1.000).abs() < 0.25 {
                     push_unique(1, 0, hc1.clone());
+                }
+            } else if let Some((g, _, hc)) = sp_roots.into_iter().next() {
+                if (g - 1.501).abs() < 0.25 {
+                    push_unique(1, 1, hc);
+                } else if (g - 1.000).abs() < 0.25 {
+                    push_unique(1, 0, hc);
                 }
             }
         }

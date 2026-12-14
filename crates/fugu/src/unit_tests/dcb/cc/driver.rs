@@ -169,6 +169,22 @@ fn test_beryllium_dea_properties() -> Result<()> {
     )
     .unwrap_err();
     assert!(cancelled.to_string().to_lowercase().contains("cancel"), "{cancelled}");
+
+    // Preflight workspace estimate for Mg (l=3, nv=4) must conservatively bound retained DEA RSS (> 400 MiB).
+    let mg_est = estimate_cc_properties_workspace(&CcConfig {
+        z: 12,
+        mass_number: Some(24),
+        l_max: 3,
+        n_fno: 4,
+        n_spans: 16,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert!(
+        mg_est.total_bytes > 400 * 1024 * 1024,
+        "expected conservative Mg DEA workspace estimate > 400 MiB, got {} MiB",
+        mg_est.total_bytes / (1024 * 1024)
+    );
     Ok(())
 }
 
