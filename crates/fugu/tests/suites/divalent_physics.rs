@@ -181,51 +181,87 @@ fn test_yb173_jj_g_manifold_labels_do_not_swap_under_zero_hfs() {
     assert!(!yb173_d.is_empty(), "173Yb D-series below nu = 22 must remain populated");
 }
 
-#[test]
-fn test_sr87_p_and_f_lifetimes_include_low_n_divalent_d_channels() {
+fn assert_sr87_low_n_d_decay_channels(label: &str) {
     let data = load_atom("87Sr").unwrap();
-    let div = DivalentAtom::new(data.clone()).unwrap();
+    let sr87 = HyperfineMqdtAtom::new(data).unwrap();
+    let lv = sr87.level_resolved(&StateSpec::parse(label).unwrap()).unwrap();
+    let lt = sr87
+        .compute_lifetime(&lv, 300.0)
+        .unwrap_or_else(|e| panic!("87Sr {label} lifetime failed: {e}"));
+    assert!(
+        lt.tau_radiative_us > 1.0 && lt.tau_radiative_us.is_finite(),
+        "87Sr {label} unexpected tau_rad = {}",
+        lt.tau_radiative_us
+    );
+    assert!(
+        lt.tau_total_us > 0.5 && lt.tau_total_us < lt.tau_radiative_us,
+        "87Sr {label} 300K BBR should shorten lifetime: total={} vs rad={}",
+        lt.tau_total_us,
+        lt.tau_radiative_us
+    );
+    // Low-lying 4d anchors (> 700 THz) must contribute with StoredCatalog provenance and distinct labels.
+    let d4_labels: Vec<&str> = lt
+        .top_channels
+        .iter()
+        .filter(|c| {
+            c.kind == "spontaneous"
+                && c.final_state.starts_with("4_")
+                && c.final_state.contains("D")
+                && c.frequency_ghz > 700_000.0
+                && c.energy_methods.contains(&Method::StoredCatalog)
+        })
+        .map(|c| c.final_state.as_str())
+        .collect();
+    assert!(
+        !d4_labels.is_empty(),
+        "87Sr {label} lifetime missing StoredCatalog 4d radiative decay channels (> 700 THz)"
+    );
+    let unique_d4: std::collections::BTreeSet<&str> = d4_labels.iter().copied().collect();
+    assert_eq!(
+        unique_d4.len(),
+        d4_labels.len(),
+        "87Sr {label} 4d decay channel labels must be distinct, got {d4_labels:?}"
+    );
+    // 5d coupled-MQDT channels (~300-340 THz) must also contribute with TwoElectronMqdt provenance.
+    assert!(
+        lt.top_channels.iter().any(|c| {
+            c.kind == "spontaneous"
+                && c.final_state.starts_with("5_")
+                && c.final_state.contains("D")
+                && (290_000.0..=360_000.0).contains(&c.frequency_ghz)
+                && c.energy_methods.contains(&Method::TwoElectronMqdt)
+        }),
+        "87Sr {label} lifetime missing TwoElectronMqdt 5d radiative decay channels"
+    );
+}
+
+#[test]
+fn test_sr87_p_lifetime_includes_low_n_divalent_d_channels() {
+    let data = load_atom("87Sr").unwrap();
+    let div = DivalentAtom::new(data).unwrap();
     // Both 5s5d J=2 levels must resolve in the six-channel coupled D2 ladder (nu ~ 3.1-3.3).
     let d5_1d2 = div.level(5, 2, 0, 2.0).unwrap();
     let d5_3d2 = div.level(5, 2, 1, 2.0).unwrap();
     assert!(d5_1d2.nu > 2.8 && d5_1d2.nu < 3.5 && d5_3d2.nu > 2.8 && d5_3d2.nu < 3.5);
+    assert_sr87_low_n_d_decay_channels("30_3P1_F9/2");
+}
 
+#[test]
+fn test_sr87_f_lifetime_includes_low_n_divalent_d_channels() {
+    assert_sr87_low_n_d_decay_channels("30_1F3_F9/2");
+}
+
+#[test]
+fn test_sr87_lifetime_rejects_incomplete_low_n_d_manifold() {
+    let mut data = load_atom("87Sr").unwrap();
+    data.mqdt.as_mut().unwrap().single_series.remove("3D3");
     let sr87 = HyperfineMqdtAtom::new(data).unwrap();
-    for label in ["30_3P1_F9/2", "30_1F3_F9/2"] {
-        let lv = sr87.level_resolved(&StateSpec::parse(label).unwrap()).unwrap();
-        let lt = sr87
-            .compute_lifetime(&lv, 300.0)
-            .unwrap_or_else(|e| panic!("87Sr {label} lifetime failed: {e}"));
-        assert!(
-            lt.tau_radiative_us > 1.0 && lt.tau_radiative_us.is_finite(),
-            "87Sr {label} unexpected tau_rad = {}",
-            lt.tau_radiative_us
-        );
-        assert!(
-            lt.tau_total_us > 0.5 && lt.tau_total_us < lt.tau_radiative_us,
-            "87Sr {label} 300K BBR should shorten lifetime: total={} vs rad={}",
-            lt.tau_total_us,
-            lt.tau_radiative_us
-        );
-        // Low-lying 4d anchors (> 700 THz) must contribute and preserve StoredCatalog provenance.
-        assert!(
-            lt.top_channels.iter().any(|c| {
-                c.final_state.contains("D")
-                    && c.frequency_ghz > 700_000.0
-                    && c.energy_methods.contains(&Method::StoredCatalog)
-            }),
-            "87Sr {label} lifetime missing StoredCatalog 4d radiative decay channels (> 700 THz)"
-        );
-        // 5d coupled-MQDT channels (~300-340 THz) must also contribute with TwoElectronMqdt provenance.
-        assert!(
-            lt.top_channels.iter().any(|c| {
-                c.final_state.contains("D")
-                    && (290_000.0..=360_000.0).contains(&c.frequency_ghz)
-                    && c.energy_methods.contains(&Method::TwoElectronMqdt)
-            }),
-            "87Sr {label} lifetime missing TwoElectronMqdt 5d radiative decay channels"
-        );
-    }
+    let lv = sr87.level_resolved(&StateSpec::parse("30_3P1_F9/2").unwrap()).unwrap();
+    let err = sr87.compute_lifetime(&lv, 300.0).unwrap_err();
+    assert!(
+        err.to_string().contains("incomplete low-n D decay manifold"),
+        "expected incomplete low-n D manifold error, got: {err}"
+    );
 }
 
 #[test]

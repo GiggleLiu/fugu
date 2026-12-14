@@ -2050,19 +2050,21 @@ impl HyperfineMqdtAtom {
 
     /// Project low-`n` divalent `K`-matrix `5snd` bound states (`nu in [nu_lo, nu_hi)`) into the
     /// open-channel `FJ` basis for radiative/BBR decay sums where `Delta E >> A_core`. Preserves
-    /// exact closed-channel dilution (`open_channel_fraction <= 1`) and `1D2-3D2` perturber mixing.
+    /// exact closed-channel dilution (`open_channel_fraction <= 1`), `1D2-3D2` perturber mixing,
+    /// and distinct spectroscopic labels (`{n}_{2S+1}D{J}_F...`). Rejects incomplete required D
+    /// ladders rather than returning a partial decay sum.
     fn low_n_divalent_d_decay_levels(
         &self,
         div: &crate::DivalentAtom,
         fp: f64,
         nu_lo: f64,
         nu_hi: f64,
-    ) -> Vec<HyperfineMqdtLevel> {
+    ) -> Result<Vec<(HyperfineMqdtLevel, String)>> {
         let i_nuc = self.data.nuclear_spin_i.value;
         let rmu = self.data.r_mu_cm.value;
         let (fj_chans, ls_chans, u_ls) = u_ls_to_fj_matrix(2, i_nuc, fp);
         if fj_chans.is_empty() {
-            return Vec::new();
+            return Ok(Vec::new());
         }
         let open_channels: Vec<FjOpenChannel> = fj_chans
             .iter()
@@ -2074,6 +2076,13 @@ impl HyperfineMqdtAtom {
         let rel_phase = if u0_52 * u1_52 < 0.0 { 1.0 } else { -1.0 };
         let col_1d2 = ls_chans.iter().position(|&(cs, cj)| cs == 0 && (cj - 2.0).abs() < 1.0e-6);
         let col_3d2 = ls_chans.iter().position(|&(cs, cj)| cs == 1 && (cj - 2.0).abs() < 1.0e-6);
+        let f_str = if (fp - fp.round()).abs() < 1.0e-6 {
+            format!("F{}", fp.round() as i32)
+        } else {
+            format!("F{}/2", (2.0 * fp).round() as i32)
+        };
+        let n_min = div.ground_n().saturating_sub(1).max(3);
+        let n_max = (nu_hi.ceil() as usize).saturating_add(6).max(n_min);
 
         let mut out = Vec::new();
         for &(s, j) in &[(0usize, 2.0_f64), (1, 1.0), (1, 2.0), (1, 3.0)] {
@@ -2090,14 +2099,23 @@ impl HyperfineMqdtAtom {
                 };
                 Some(c)
             };
-            for n in 4..=28 {
-                let Ok(lv_d) = div.level(n, 2, s, j) else {
-                    continue;
-                };
+            for n in n_min..=n_max {
+                let lv_d = div.level(n, 2, s, j).with_context(|| {
+                    format!(
+                        "incomplete low-n D decay manifold for {} ({}_{}D{})",
+                        self.data.species,
+                        n,
+                        2 * s + 1,
+                        j.round() as i32
+                    )
+                })?;
                 if lv_d.energy_cm >= self.i_fc_hi_cm - 1.0e-7 {
-                    continue;
+                    break;
                 }
                 let nu_ref = (rmu / (self.i_fc_hi_cm - lv_d.energy_cm)).sqrt();
+                if nu_ref >= nu_hi + 1.0 {
+                    break;
+                }
                 if nu_ref < nu_lo || nu_ref >= nu_hi {
                     continue;
                 }
@@ -2130,25 +2148,30 @@ impl HyperfineMqdtAtom {
                 if !methods.contains(&Method::AngularAlgebra) {
                     methods.push(Method::AngularAlgebra);
                 }
-                out.push(HyperfineMqdtLevel {
-                    methods,
-                    species: self.data.species.clone(),
-                    l: 2,
-                    f: fp,
-                    nu: nu_ref,
-                    energy_cm: lv_d.energy_cm,
-                    binding_energy_cm: self.i_fc_hi_cm - lv_d.energy_cm,
-                    open_channel_fraction: open_frac,
-                    singlet_fraction: lv_d.ls_singlet_amp * lv_d.ls_singlet_amp,
-                    triplet_fraction: lv_d.ls_triplet_amp * lv_d.ls_triplet_amp,
-                    lande_gf: 0.0,
-                    channel_amps: amps,
-                    channel_nus,
-                    open_channels: open_channels.clone(),
-                });
+                let label =
+                    format!("{}_{}D{}_{}", lv_d.n, 2 * lv_d.s + 1, lv_d.j.round() as i32, f_str);
+                out.push((
+                    HyperfineMqdtLevel {
+                        methods,
+                        species: self.data.species.clone(),
+                        l: 2,
+                        f: fp,
+                        nu: nu_ref,
+                        energy_cm: lv_d.energy_cm,
+                        binding_energy_cm: self.i_fc_hi_cm - lv_d.energy_cm,
+                        open_channel_fraction: open_frac,
+                        singlet_fraction: lv_d.ls_singlet_amp * lv_d.ls_singlet_amp,
+                        triplet_fraction: lv_d.ls_triplet_amp * lv_d.ls_triplet_amp,
+                        lande_gf: 0.0,
+                        channel_amps: amps,
+                        channel_nus,
+                        open_channels: open_channels.clone(),
+                    },
+                    label,
+                ));
             }
         }
-        out
+        Ok(out)
     }
 
     /// Hyperfine-resolved multichannel radiative and BBR lifetime (`T >= 0 K`) for an odd-isotope
@@ -2179,9 +2202,17 @@ impl HyperfineMqdtAtom {
                 if (fp - lv0.f).abs() > 1.0 + 1.0e-9 || (fp + lv0.f) < 1.0 - 1.0e-9 {
                     continue;
                 }
-                let mut cands = Vec::new();
+                let mut cands: Vec<(HyperfineMqdtLevel, String)> = Vec::new();
                 if let Some(min_nu) = self.series_min_nu(lp) {
                     if nu_lo < min_nu {
+                        if lp != 2 {
+                            bail!(
+                                "{} l={} hyperfine MQDT decay below nu = {:.1} has no low-n divalent bridge",
+                                self.data.species,
+                                lp,
+                                min_nu
+                            );
+                        }
                         if low_n_div.is_none() {
                             low_n_div = Some(crate::DivalentAtom::new(self.data.clone())?);
                         }
@@ -2191,18 +2222,27 @@ impl HyperfineMqdtAtom {
                                 fp,
                                 0.0,
                                 nu_hi.min(min_nu),
-                            ));
+                            )?);
                         }
                     }
                     if nu_hi > min_nu {
                         if let Ok(high_cands) = self.series_nu(lp, fp, nu_lo.max(min_nu), nu_hi) {
-                            cands.extend(high_cands);
+                            cands.extend(high_cands.into_iter().map(|lv| {
+                                let lbl = lv.display_label();
+                                (lv, lbl)
+                            }));
                         }
                     }
                 } else if let Ok(all_cands) = self.series_nu(lp, fp, nu_lo, nu_hi) {
-                    cands = all_cands;
+                    cands = all_cands
+                        .into_iter()
+                        .map(|lv| {
+                            let lbl = lv.display_label();
+                            (lv, lbl)
+                        })
+                        .collect();
                 }
-                for lv_p in &cands {
+                for (lv_p, final_label) in &cands {
                     let ep = lv_p.energy_au();
                     let omega = (e0 - ep).abs();
                     if omega < 1.0e-10 {
@@ -2220,7 +2260,7 @@ impl HyperfineMqdtAtom {
                                 energy_methods: lv_p.methods.clone(),
                                 matrix_method: Some(Method::CoulombRadial),
                                 e1_source: None,
-                                final_state: lv_p.display_label(),
+                                final_state: final_label.clone(),
                                 frequency_ghz: omega * HA_TO_GHZ,
                                 rate_s_inv: a_rate,
                                 kind: "spontaneous".to_string(),
@@ -2238,7 +2278,7 @@ impl HyperfineMqdtAtom {
                                     energy_methods: lv_p.methods.clone(),
                                     matrix_method: Some(Method::CoulombRadial),
                                     e1_source: None,
-                                    final_state: lv_p.display_label(),
+                                    final_state: final_label.clone(),
                                     frequency_ghz: omega * HA_TO_GHZ,
                                     rate_s_inv: bbr_r,
                                     kind: if ep > e0 {
