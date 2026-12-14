@@ -6,7 +6,7 @@ fn test_dirac_fock_supplies_a_fraction_of_the_correlated_hyperfine_constant() {
     for (species, state) in [("87Rb", "5S1/2"), ("133Cs", "6S1/2"), ("133Cs", "6P1/2")] {
         match hyperfine_a(species, state) {
             Ok(hfs) => {
-                let ratio = hfs.a_df_mhz / hfs.a_mhz;
+                let ratio = hfs.a_df_mhz.expect("one-valence DF baseline") / hfs.a_mhz;
                 if hfs.a_mhz.signum() != hfs.nuclear.mu_n.signum() || !(0.35..0.95).contains(&ratio)
                 {
                     failures.push(format!(
@@ -55,6 +55,8 @@ fn test_divalent_hyperfine_a_and_b_match_experiment_via_dea_eom_ccsd() {
     let _ = std::fs::remove_dir_all(&cache_dir);
     let be_3p1 = fugu::hyperfine_a_with_cache("9Be", "2_3P1", Some(&cache_dir)).unwrap();
     assert_eq!(be_3p1.methods, [Method::DeaEomCcsd]);
+    assert!(be_3p1.a_df_mhz.is_none() && be_3p1.b_df_mhz.is_none());
+    assert!(be_3p1.a_2p_ci_mhz.is_some() && be_3p1.b_2p_ci_mhz.is_some());
     assert!(
         std::fs::read_dir(&cache_dir).unwrap().next().is_some(),
         "9Be 2_3P1 must populate the divalent hyperfine disk cache"

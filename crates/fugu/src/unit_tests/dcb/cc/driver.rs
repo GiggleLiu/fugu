@@ -170,7 +170,41 @@ fn test_beryllium_dea_properties() -> Result<()> {
     .unwrap_err();
     assert!(cancelled.to_string().to_lowercase().contains("cancel"), "{cancelled}");
 
-    // Preflight workspace estimate for Mg (l=3, nv=4) must conservatively bound retained DEA RSS (> 400 MiB).
+    // Electronic energies and normalized A/g_I must be strictly independent of nuclear_moments.
+    let bare = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 16,
+        r_max: Some(25.0),
+        use_dea: true,
+        ..Default::default()
+    })?;
+    let with_nuc = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 16,
+        r_max: Some(25.0),
+        use_dea: true,
+        nuclear_moments: Some(NuclearMoments {
+            spin_i: 1.5,
+            mu_nm: -1.17743,
+            q_barn: Some(0.0529),
+        }),
+        ..Default::default()
+    })?;
+    for (a, b) in bare.states.iter().zip(&with_nuc.states) {
+        assert!((a.energy_cm - b.energy_cm).abs() < 1e-12, "nuclear moments shifted energy");
+        assert!(
+            (a.hfs_a_per_gi_mhz.unwrap() - b.hfs_a_per_gi_mhz.unwrap()).abs() < 1e-12,
+            "nuclear moments shifted A/g_I"
+        );
+    }
+
+    // Preflight workspace estimates for Mg (l=3, nv=4) and Be (l=3, nv=6) must conservatively bound RSS.
     let mg_est = estimate_cc_properties_workspace(&CcConfig {
         z: 12,
         mass_number: Some(24),
@@ -181,9 +215,23 @@ fn test_beryllium_dea_properties() -> Result<()> {
         ..Default::default()
     })?;
     assert!(
-        mg_est.total_bytes > 400 * 1024 * 1024,
-        "expected conservative Mg DEA workspace estimate > 400 MiB, got {} MiB",
+        mg_est.total_bytes > 500 * 1024 * 1024,
+        "expected conservative Mg DEA workspace estimate > 500 MiB, got {} MiB",
         mg_est.total_bytes / (1024 * 1024)
+    );
+    let be_v6_est = estimate_cc_properties_workspace(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 3,
+        n_fno: 6,
+        n_spans: 10,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert!(
+        be_v6_est.total_bytes > 500 * 1024 * 1024,
+        "expected conservative Be (l=3, nv=6) DEA workspace estimate > 500 MiB, got {} MiB",
+        be_v6_est.total_bytes / (1024 * 1024)
     );
     Ok(())
 }

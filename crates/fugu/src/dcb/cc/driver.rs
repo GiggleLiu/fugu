@@ -264,7 +264,8 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         ]),
         CcSectorKind::TwoValenceDea => {
             // Include repeated-radial 3p configurations, angular coupling multiplicity (~channels),
-            // and contraction plans + Davidson vectors retained across DEA_SECTORS simultaneously.
+            // per-peel sparse contraction plans + temporary tensor workspaces (~16*v + 512 words
+            // per coupled 3p1h state) across the active DEA solve.
             let triples_with_repeats = retained_virtuals
                 .saturating_add(2)
                 .saturating_mul(retained_virtuals.saturating_add(1))
@@ -272,7 +273,8 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                 / 6;
             let coupled_3p1h =
                 occupied_orbitals.saturating_mul(triples_with_repeats).saturating_mul(channels);
-            product(&[coupled_3p1h.saturating_add(doubles), 256])
+            let words_per_state = retained_virtuals.saturating_mul(16).saturating_add(512);
+            product(&[coupled_3p1h, words_per_state]).saturating_add(product(&[doubles, 256]))
         }
     };
     let total_bytes = radial_bytes.saturating_add(factor_bytes).saturating_add(response_bytes);
@@ -519,21 +521,21 @@ fn cc_reference(
             fno.valence_weight = 0.0;
         }
         CcSectorKind::TwoValenceDea => {
+            // Use the same unified valence + core + M1-response natural-orbital prescription
+            // regardless of whether nuclear moments are supplied, keeping electronic energies,
+            // transition moments, and normalized A/g_I strictly independent of nuclear inputs.
             let d_2p = compute_valence_2p_ci_virtual_rdm(&full);
+            let ball = UniformBall::from_nuclear_model(&df.cfg.nuclear);
+            let m1_full = reduced_m1_matrix(&df, &full, ball);
+            let empty = BTreeMap::new();
+            let (d_m1_core, d_m1_val) =
+                operator_response_virtual_rdms(&full, &m1_full, &targets, &empty);
             fno.frozen_valence_by_kappa.clear();
             fno.core_weight = 0.25;
-            fno.valence_weight = 0.75;
+            fno.valence_weight = 0.50;
             fno.extra_virtual_rdms.push((4.0, d_2p));
-            if cfg.nuclear_moments.is_some() {
-                let ball = UniformBall::from_nuclear_model(&df.cfg.nuclear);
-                let m1_full = reduced_m1_matrix(&df, &full, ball);
-                let empty = BTreeMap::new();
-                let (d_m1_core, d_m1_val) =
-                    operator_response_virtual_rdms(&full, &m1_full, &targets, &empty);
-                fno.valence_weight = 0.50;
-                fno.extra_virtual_rdms.push((0.25, d_m1_core));
-                fno.extra_virtual_rdms.push((0.25, d_m1_val));
-            }
+            fno.extra_virtual_rdms.push((0.25, d_m1_core));
+            fno.extra_virtual_rdms.push((0.25, d_m1_val));
         }
     }
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
@@ -1111,7 +1113,7 @@ fn dea_properties(
 
     for (j, parity, count) in DEA_SECTORS {
         limits.check("dea_sector")?;
-        let sector = match groups.first() {
+        let mut sector = match groups.first() {
             None => DeaHamiltonian::new(cs, cc, j, parity)?,
             Some((first, _, _)) => first.with_symmetry(j, parity)?,
         };
@@ -1120,6 +1122,7 @@ fn dea_properties(
             continue;
         }
         let roots = sector.solve(n, 1e-8).with_context(|| format!("DEA J={j}, parity={parity}"))?;
+        sector.release_action_plans();
         if j == 0 && parity == 0 {
             e_ground = Some(roots[0].energy);
         }

@@ -425,31 +425,28 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             let method_label =
                 hfs.methods.iter().map(|m| m.display_name()).collect::<Vec<_>>().join(" + ");
             if cli.json {
-                let mut theory = if method == Method::DeaEomCcsd {
-                    serde_json::json!({
-                        "a_2p_ci_mhz": hfs.a_df_mhz,
-                        "a_ccsd_mhz": hfs.a_mhz,
-                    })
-                } else {
-                    let mut map = serde_json::json!({
-                        "a_df_mhz": hfs.a_df_mhz,
-                    });
-                    if method == Method::EaEomCcsd {
-                        map["a_ccsd_mhz"] = serde_json::json!(hfs.a_mhz);
-                    }
-                    map
-                };
+                let mut theory = serde_json::Map::new();
+                if let Some(a_df) = hfs.a_df_mhz {
+                    theory.insert("a_df_mhz".into(), serde_json::json!(a_df));
+                }
+                if let Some(a_ci) = hfs.a_2p_ci_mhz {
+                    theory.insert("a_2p_ci_mhz".into(), serde_json::json!(a_ci));
+                }
+                if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
+                    theory.insert("a_ccsd_mhz".into(), serde_json::json!(hfs.a_mhz));
+                }
                 if let Some(b) = hfs.b_mhz {
-                    if method == Method::DeaEomCcsd {
-                        theory["b_2p_ci_mhz"] = serde_json::json!(hfs.b_df_mhz);
-                        theory["b_ccsd_mhz"] = serde_json::json!(b);
-                    } else {
-                        theory["b_df_mhz"] = serde_json::json!(hfs.b_df_mhz);
-                        if method == Method::EaEomCcsd {
-                            theory["b_ccsd_mhz"] = serde_json::json!(b);
-                        }
+                    if let Some(b_df) = hfs.b_df_mhz {
+                        theory.insert("b_df_mhz".into(), serde_json::json!(b_df));
+                    }
+                    if let Some(b_ci) = hfs.b_2p_ci_mhz {
+                        theory.insert("b_2p_ci_mhz".into(), serde_json::json!(b_ci));
+                    }
+                    if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
+                        theory.insert("b_ccsd_mhz".into(), serde_json::json!(b));
                     }
                 }
+                let theory = serde_json::Value::Object(theory);
                 let mut output = serde_json::json!({
                     "species": hfs.species,
                     "state": hfs.state,
@@ -494,12 +491,19 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         scaling.scale_factor
                     );
                 }
-                if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
-                    let bare_label =
-                        if method == Method::DeaEomCcsd { "2p CI" } else { "Dirac-Fock" };
-                    println!("  {bare_label} A = {:.8} MHz", hfs.a_df_mhz);
-                    if let Some(b) = hfs.b_df_mhz {
-                        println!("  {bare_label} B = {b:.8} MHz");
+                if method == Method::EaEomCcsd {
+                    if let Some(a_df) = hfs.a_df_mhz {
+                        println!("  Dirac-Fock A = {a_df:.8} MHz");
+                    }
+                    if let Some(b_df) = hfs.b_df_mhz {
+                        println!("  Dirac-Fock B = {b_df:.8} MHz");
+                    }
+                } else if method == Method::DeaEomCcsd {
+                    if let Some(a_ci) = hfs.a_2p_ci_mhz {
+                        println!("  2p CI A = {a_ci:.8} MHz");
+                    }
+                    if let Some(b_ci) = hfs.b_2p_ci_mhz {
+                        println!("  2p CI B = {b_ci:.8} MHz");
                     }
                 }
                 println!("  Bohr-Weisskopf shift  {:+.6}%", 100.0 * hfs.bohr_weisskopf_rel_shift);

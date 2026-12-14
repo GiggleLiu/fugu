@@ -287,6 +287,24 @@ impl<'a> DeaHamiltonian<'a> {
         self.triples.len()
     }
 
+    /// Release contraction plans only needed by `apply` / `solve` while keeping the `2p`/`3p1h`
+    /// basis metadata and `RadialHBar` intact for subsequent `DeaTensor` transition builds.
+    pub(crate) fn release_action_plans(&mut self) {
+        self.pair_block = Mat::zeros(0, 0);
+        self.hole_fock = Mat::zeros(0, 0);
+        self.triple_hole_groups = Vec::new();
+        self.ladders = Vec::new();
+        self.fock_sub = Vec::new();
+        self.rings = Vec::new();
+        self.three_body = Vec::new();
+        self.coupling = Coupling2p3p1h {
+            exc_cols: Vec::new(),
+            dexc_cols: Vec::new(),
+            g_mr_2p: Mat::zeros(0, 0),
+            t_mr_cols: Vec::new(),
+        };
+    }
+
     /// Diagonalize the bare (undressed) two-valence CI Hamiltonian `H_0 + V_Coulomb` on
     /// `self.pairs` for an exact uncorrelated `2p` CI reference baseline.
     pub(crate) fn bare_2p_ci_eigenstates(&self) -> (Vec<f64>, Mat<f64>) {
