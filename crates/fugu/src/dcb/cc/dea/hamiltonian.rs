@@ -338,42 +338,8 @@ impl<'a> DeaHamiltonian<'a> {
     /// Diagonalize the bare (undressed) two-valence CI Hamiltonian `H_0 + V_Coulomb` on
     /// `self.pairs` for an exact uncorrelated `2p` CI reference baseline.
     pub(crate) fn bare_2p_ci_eigenstates(&self) -> (Vec<f64>, Mat<f64>) {
-        let cs = self.hbar.cs;
-        let np = self.pairs.len();
-        if np == 0 {
-            return (Vec::new(), Mat::zeros(0, 0));
-        }
-        let racah = crate::dcb::ip_ccsd::Recoupling::new(cs);
-        let direct = |ids: [usize; 4], j: usize| -> f64 {
-            let [p, q, r, s] = ids;
-            racah
-                .coefficients(cs, ids, j)
-                .iter()
-                .enumerate()
-                .filter(|(_, w)| **w != 0.0)
-                .map(|(k, w)| w * cs.x_k(k, p, q, r, s))
-                .sum()
-        };
-        let mut h = Mat::zeros(np, np);
-        for r in 0..np {
-            let pr = self.pairs[r];
-            let nr = pair_norm(pr.a, pr.b);
-            for c in r..np {
-                let pc = self.pairs[c];
-                let nc = pair_norm(pc.a, pc.b);
-                let exch = -phase(cs.orbs[pc.a].j + cs.orbs[pc.b].j - self.j_tot as f64);
-                let mut val = nr
-                    * nc
-                    * (direct([pr.a, pr.b, pc.a, pc.b], self.j_tot)
-                        + exch * direct([pr.a, pr.b, pc.b, pc.a], self.j_tot));
-                if r == c {
-                    val += cs.orbs[pr.a].energy_au + cs.orbs[pr.b].energy_au;
-                }
-                h[(r, c)] = val;
-                h[(c, r)] = val;
-            }
-        }
-        crate::linalg::symmetric_eigen(&h)
+        let racah = crate::dcb::ip_ccsd::Recoupling::new(self.hbar.cs);
+        bare_2p_ci_eigenstates_with(self.hbar.cs, &racah, &self.pairs, self.j_tot)
     }
 
     pub fn apply(&self, x: &[f64]) -> Vec<f64> {
@@ -1237,4 +1203,48 @@ fn plan_coupling_2p_3p1h(
         .collect();
 
     Coupling2p3p1h { exc_cols, dexc_cols, g_mr_2p, t_mr_cols }
+}
+
+/// Assemble and diagonalize the bare (undressed) two-valence CI Hamiltonian `H_0 + V_Coulomb`
+/// on canonical `(a <= b)` pairs at total angular momentum `j_tot`.
+pub(in crate::dcb) fn bare_2p_ci_eigenstates_with(
+    cs: &CoulombSpace,
+    racah: &crate::dcb::ip_ccsd::Recoupling,
+    pairs: &[DeaPair],
+    j_tot: usize,
+) -> (Vec<f64>, Mat<f64>) {
+    let np = pairs.len();
+    if np == 0 {
+        return (Vec::new(), Mat::zeros(0, 0));
+    }
+    let direct = |ids: [usize; 4], j: usize| -> f64 {
+        let [p, q, r, s] = ids;
+        racah
+            .coefficients(cs, ids, j)
+            .iter()
+            .enumerate()
+            .filter(|(_, w)| **w != 0.0)
+            .map(|(k, w)| w * cs.x_k(k, p, q, r, s))
+            .sum()
+    };
+    let mut h = Mat::zeros(np, np);
+    for r in 0..np {
+        let pr = pairs[r];
+        let nr = pair_norm(pr.a, pr.b);
+        for c in r..np {
+            let pc = pairs[c];
+            let nc = pair_norm(pc.a, pc.b);
+            let exch = -phase(cs.orbs[pc.a].j + cs.orbs[pc.b].j - j_tot as f64);
+            let mut val = nr
+                * nc
+                * (direct([pr.a, pr.b, pc.a, pc.b], j_tot)
+                    + exch * direct([pr.a, pr.b, pc.b, pc.a], j_tot));
+            if r == c {
+                val += cs.orbs[pr.a].energy_au + cs.orbs[pr.b].energy_au;
+            }
+            h[(r, c)] = val;
+            h[(c, r)] = val;
+        }
+    }
+    crate::linalg::symmetric_eigen(&h)
 }
