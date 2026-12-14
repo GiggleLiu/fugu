@@ -66,4 +66,85 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
         allowed["hyperfine"]["method"],
         serde_json::json!(["dirac_fock", "angular_algebra"])
     );
+    // Diffuse 1H 4P1/2_F1 scales cleanly from localized 3P1/2 without wall-compression bias.
+    let p4 = run_json(&["level", "1H", "4P1/2_F1"]);
+    assert_eq!(
+        p4["hyperfine"]["method"],
+        serde_json::json!(["dirac_fock", "hydrogen_analytic", "angular_algebra"])
+    );
+    let a4 = p4["hyperfine"]["a_mhz"].as_f64().unwrap();
+    assert!((7.39..7.42).contains(&a4), "expected uncompressed 1H 4P1/2 A ≈ 7.403 MHz, got {a4}");
+}
+
+#[test]
+fn test_hyperfine_explicit_qdt_scaling_cli_and_validation() {
+    let anchor = run_json(&["hyperfine", "7Li", "3S1/2"]);
+    let scaled = run_json(&[
+        "hyperfine",
+        "7Li",
+        "6S1/2",
+        "--qdt-anchor",
+        "3S1/2",
+        "--ritz-mu",
+        "0.3995101,0.029",
+        "--ritz-convention",
+        "iterative",
+    ]);
+    assert_eq!(scaled["method"], serde_json::json!(["ea_eom_ccsd", "ritz_quantum_defect"]));
+    let qdt = &scaled["qdt_scaling"];
+    assert_eq!(qdt["anchor_state"], "3S1/2");
+    let scale = qdt["scale_factor"].as_f64().unwrap();
+    let expected_a = anchor["a_mhz"].as_f64().unwrap() * scale;
+    assert!((scaled["a_mhz"].as_f64().unwrap() - expected_a).abs() < 1e-10);
+    assert!(scaled.get("box_warning").is_none());
+
+    // Explicit --anchor-nu / --target-nu scaling on 1H 2P1/2 -> 4P1/2 gives exact 1/8 ratio.
+    let h2p = run_json(&["hyperfine", "1H", "2P1/2"]);
+    let h4p_qdt = run_json(&[
+        "hyperfine",
+        "1H",
+        "4P1/2",
+        "--qdt-anchor",
+        "2P1/2",
+        "--anchor-nu",
+        "2.0",
+        "--target-nu",
+        "4.0",
+    ]);
+    assert!((h4p_qdt["qdt_scaling"]["scale_factor"].as_f64().unwrap() - 0.125).abs() < 1e-14);
+    assert!(
+        (h4p_qdt["a_mhz"].as_f64().unwrap() - h2p["a_mhz"].as_f64().unwrap() * 0.125).abs() < 1e-11
+    );
+
+    // Invalid flag combinations and diffuse anchors are rejected cleanly.
+    assert_error(&["hyperfine", "7Li", "6S1/2", "--ritz-mu", "0.4"], "require --qdt-anchor");
+    assert_error(&["hyperfine", "7Li", "6S1/2", "--qdt-anchor", "3S1/2"], "requires either");
+    assert_error(
+        &[
+            "hyperfine",
+            "7Li",
+            "6S1/2",
+            "--qdt-anchor",
+            "3S1/2",
+            "--ritz-mu",
+            "0.4",
+            "--anchor-nu",
+            "2.6",
+        ],
+        "cannot be combined",
+    );
+    assert_error(
+        &[
+            "hyperfine",
+            "1H",
+            "8P1/2",
+            "--qdt-anchor",
+            "4P1/2",
+            "--anchor-nu",
+            "4.0",
+            "--target-nu",
+            "8.0",
+        ],
+        "not cleanly localized",
+    );
 }

@@ -462,6 +462,20 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
             fugu::alkali::HydrogenSpectrum::BoundQed,
         )?;
         (drive, None, None, None)
+    } else if is_one_valence && electronic.atomic_number() == electronic.z_net {
+        let atom = AlkaliAtom::new_with_cache(electronic, crate::cache_dir_for(cli).as_deref())?;
+        let lower = (s1.n, s1.l, s1.j);
+        let upper = (s2.n, s2.l, s2.j);
+        let drive =
+            fugu::fields::point_dirac_drive(&atom, &s1, &s2, &args.multipole, args.e_field_v_m)?;
+        let mut uncertainty = single_photon_drive_unc(&atom, lower, upper, &drive);
+        uncertainty.caveat = Some(fugu::alkali::POINT_DIRAC_LIMITS.to_string());
+        let orientation = correction.as_ref().map(|_| {
+            (fugu::alkali::point_dirac_binding_cm(&atom.data, &s1).unwrap_or(0.0)
+                - fugu::alkali::point_dirac_binding_cm(&atom.data, &s2).unwrap_or(0.0))
+            .signum()
+        });
+        (drive, Some(uncertainty), orientation, None)
     } else if is_one_valence {
         let atom = AlkaliAtom::new_with_cache(electronic, crate::cache_dir_for(cli).as_deref())?;
         let lower = (s1.n, s1.l, s1.j);
@@ -669,6 +683,18 @@ fn resolved_frequency(
         let lv1 = model.level(&data, &s1, cache.as_deref())?;
         let lv2 = model.level(&data, &s2, cache.as_deref())?;
         (lv1.transition_frequency_ghz(&lv2), None, Method::combine(&lv1.methods, &lv2.methods))
+    } else if data.is_one_valence() && data.atomic_number() == data.z_net {
+        let model = fugu::alkali::HydrogenSpectrum::PointDirac;
+        let cache = crate::cache_dir_for(cli);
+        let lv1 = model.level(&data, &s1, cache.as_deref())?;
+        let lv2 = model.level(&data, &s2, cache.as_deref())?;
+        let u1 = alkali_level_unc(&data, &lv1);
+        let u2 = alkali_level_unc(&data, &lv2);
+        (
+            lv1.transition_frequency_ghz(&lv2),
+            Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
+            Method::combine(&lv1.methods, &lv2.methods),
+        )
     } else if data.is_one_valence() {
         let atom = AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
         let lv1 = atom.level_resolved(&s1, false)?;

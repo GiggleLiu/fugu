@@ -402,6 +402,21 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
                 },
             )
         }
+        "point_dirac_reduced_mass" => {
+            let u = (1.0e-10 * eb).max(1.0e-8);
+            (
+                u,
+                "closed-form reduced-mass point-Coulomb Dirac formula".to_string(),
+                Some(crate::alkali::POINT_DIRAC_LIMITS.to_string()),
+                UncertaintyComponents {
+                    input_unc: Some(ip_unc),
+                    numerical_unc: Some(u),
+                    truncation_unc: None,
+                    model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                    pole_proximity: None,
+                },
+            )
+        }
         "calibrated_ritz_rmu" => {
             if ser_meta.is_some_and(|m| m.source == SeriesSource::Analytic)
                 || data.atomic_number() == 1

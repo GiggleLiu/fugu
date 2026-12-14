@@ -20,7 +20,9 @@ use crate::core_df::{
     load_or_solve_core_znet, solve_rel_rpa_core_full, RelativisticCoreData,
 };
 use crate::fedvr::FeDvr;
-use crate::hyperfine_a::{hyperfine_a_with_cache, stored_hyperfine};
+use crate::hyperfine_a::{
+    hyperfine_a_qdt_scaled, hyperfine_a_with_cache, stored_hyperfine, QdtState, WARN_EDGE_WEIGHT,
+};
 use crate::numerov::{
     integrate_rydberg_wf_sqrt_znet, radial_e1_rydberg_znet, radial_e2_rydberg_znet,
 };
@@ -245,27 +247,57 @@ fn apply_hyperfine_shift(
         .ok_or_else(|| anyhow::anyhow!("no evaluated nuclear spin for {}", data.species))?;
     let i = nucleus.spin.value;
     state.check_hyperfine_f(i, false)?;
-    let (a_mhz, b_mhz, a_method, source, kind) = if let Some(stored) =
+    let (a_mhz, b_mhz, a_methods, source, kind) = if let Some(stored) =
         stored_hyperfine(data, state, nucleus)
     {
-        (stored.a_mhz, None, stored.methods[0], stored.source, stored.kind)
+        (stored.a_mhz, None, stored.methods.to_vec(), stored.source, stored.kind)
     } else {
         let mut fine = state.clone();
         fine.f = None;
-        let result = hyperfine_a_with_cache(&data.species, &fine.display_label(), cache_dir)
-            .map_err(|reason| {
-                anyhow::anyhow!("no hyperfine constant for this state; give the state without F for the centre of gravity ({reason})")
-            })?;
+        let fine_label = fine.display_label();
+        let direct = hyperfine_a_with_cache(&data.species, &fine_label, cache_dir);
+        // For bare-nucleus hydrogenic atoms (no core, exact analytic ν = n and dν/dn = 1),
+        // scale diffuse or out-of-box states from a cleanly localized anchor in the same (l, j) channel.
+        let is_hydrogenic = data.atomic_number() == data.z_net;
+        let hydrogenic_anchor_n = (state.l + 1).max(3);
+        let needs_hydrogenic_scale = is_hydrogenic
+            && state.n > hydrogenic_anchor_n
+            && match &direct {
+                Ok(res) => res.box_edge_weight > WARN_EDGE_WEIGHT,
+                Err(_) => true,
+            };
+        let result = if needs_hydrogenic_scale {
+            let mut anchor = fine.clone();
+            anchor.n = hydrogenic_anchor_n;
+            hyperfine_a_qdt_scaled(
+                &data.species,
+                &fine_label,
+                &anchor.display_label(),
+                QdtState { nu: hydrogenic_anchor_n as f64, dnu_dn: 1.0 },
+                QdtState { nu: state.n as f64, dnu_dn: 1.0 },
+                Method::HydrogenAnalytic,
+                cache_dir,
+            )
+            .or(direct)
+        } else {
+            direct
+        }
+        .map_err(|reason| {
+            anyhow::anyhow!("no hyperfine constant for this state; give the state without F for the centre of gravity ({reason})")
+        })?;
         if state.j >= 1.0 && i >= 1.0 && result.b_mhz.is_none() {
             bail!(
                 "F-resolved energy requires the quadrupole constant B ({})",
                 result.b_reason.as_deref().unwrap_or("unavailable")
             );
         }
-        let method = result.methods[0];
-        (result.a_mhz, result.b_mhz, method, method.display_name().into(), "calculated")
+        let source =
+            result.methods.iter().map(|m| m.display_name()).collect::<Vec<_>>().join(" + ");
+        (result.a_mhz, result.b_mhz, result.methods, source, "calculated")
     };
-    Method::extend(&mut level.methods, [a_method, Method::AngularAlgebra]);
+    let mut hfs_methods = a_methods;
+    Method::extend(&mut hfs_methods, [Method::AngularAlgebra]);
+    Method::extend(&mut level.methods, hfs_methods.iter().copied());
     let shift_mhz = magnetic_dipole_shift(a_mhz, f, i, state.j)
         + b_mhz.map_or(0.0, |b| electric_quadrupole_shift(b, f, i, state.j));
     level.energy_au += shift_mhz / HA_TO_MHZ;
@@ -277,7 +309,7 @@ fn apply_hyperfine_shift(
     level.nu = data.z_net_f() * (data.r_mu_cm.value / level.binding_energy_cm).sqrt();
     level.quantum_defect = level.n as f64 - level.nu;
     level.hyperfine = Some(AlkaliHyperfineShift {
-        methods: vec![a_method, Method::AngularAlgebra],
+        methods: hfs_methods,
         f,
         a_mhz,
         b_mhz,

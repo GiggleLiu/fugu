@@ -47,6 +47,9 @@ pub struct FnoConfig {
     pub core_weight: f64,
     /// Weight of the averaged valence-core MP2 1-RDM `avg_v D_val(v)`.
     pub valence_weight: f64,
+    /// Optional per-`kappa` property-response virtual 1-RDMs (e.g. first-order M1/E2 hyperfine
+    /// response) added to the FNO density matrix so short-range property virtuals are retained.
+    pub extra_virtual_rdms: Vec<(f64, BTreeMap<i32, Mat<f64>>)>,
     /// If true, normalize `D_core` and each `D_val(v)` by their total trace across all virtual
     /// channels before combining with `core_weight` and `valence_weight`. This prevents heavy
     /// multi-shell cores from starving diffuse valence polarization orbitals.
@@ -73,6 +76,7 @@ impl Default for FnoConfig {
             valence_states: Vec::new(),
             core_weight: 0.25,
             valence_weight: 0.75,
+            extra_virtual_rdms: Vec::new(),
             normalize_components: true,
             core_min_energy_au: None,
             kernel_rank_tol: 1.0e-10,
@@ -579,6 +583,107 @@ fn total_spin_orbital_trace(rdm: &BTreeMap<i32, Mat<f64>>) -> f64 {
     rdm.iter().map(|(&kap, m)| (2.0 * j_from_kappa(kap) + 1.0) * mat_trace(m)).sum()
 }
 
+/// Build per-`kappa` first-order response virtual 1-RDMs `(D_core, D_val)` for a Hermitian
+/// one-body operator `reduced[p*n + q] = ⟨p‖O‖q⟩` on the secondary virtual block `n_frozen..nv`.
+///
+/// Each channel's secondary block is normalized to unit spin-orbital trace so strong contact
+/// channels (e.g. `S1/2`) and frozen orbitals cannot starve `P`/`D` channels during FNO selection.
+pub fn operator_response_virtual_rdms(
+    cs: &CoulombSpace,
+    reduced: &[f64],
+    val_targets: &[(i32, usize)],
+    frozen_by_kap: &BTreeMap<i32, usize>,
+) -> (BTreeMap<i32, Mat<f64>>, BTreeMap<i32, Mat<f64>>) {
+    let n_orbs = cs.orbs.len();
+    let mut d_core: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
+    let mut d_val: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
+
+    for (&kap, v_ids) in &cs.virt_by_kap {
+        let nv = v_ids.len();
+        if nv == 0 {
+            continue;
+        }
+        let nf = frozen_by_kap.get(&kap).copied().unwrap_or(0).min(nv);
+        let deg = 2.0 * j_from_kappa(kap) + 1.0;
+        let mut mc = Mat::<f64>::zeros(nv, nv);
+        let mut mv = Mat::<f64>::zeros(nv, nv);
+
+        for &c in &cs.core_indices {
+            let ec = cs.orbs[c].energy_au;
+            let inv_2jc1 = 1.0 / (2.0 * cs.orbs[c].j + 1.0);
+            let mut u = vec![0.0; nv];
+            let mut norm2 = 0.0;
+            for ia in nf..nv {
+                let a = v_ids[ia];
+                let mat_el = reduced[a * n_orbs + c];
+                if mat_el != 0.0 {
+                    let val = mat_el / (ec - cs.orbs[a].energy_au);
+                    u[ia] = val;
+                    norm2 += val * val;
+                }
+            }
+            if norm2 > 0.0 {
+                for b in nf..nv {
+                    for a in nf..nv {
+                        mc[(a, b)] += inv_2jc1 * u[a] * u[b];
+                    }
+                }
+            }
+        }
+        let tr_c: f64 = (nf..nv).map(|i| mc[(i, i)]).sum();
+        if tr_c > 1.0e-30 {
+            let s = 1.0 / (tr_c * deg);
+            for b in nf..nv {
+                for a in nf..nv {
+                    mc[(a, b)] *= s;
+                }
+            }
+        }
+
+        for &(tkap, tord) in val_targets {
+            let Some(&v) = cs.virt_by_kap.get(&tkap).and_then(|ids| ids.get(tord)) else {
+                continue;
+            };
+            let ev = cs.orbs[v].energy_au;
+            let inv_2jv1 = 1.0 / (2.0 * cs.orbs[v].j + 1.0);
+            let mut u = vec![0.0; nv];
+            let mut norm2 = 0.0;
+            for ia in nf..nv {
+                let a = v_ids[ia];
+                let mat_el = reduced[a * n_orbs + v];
+                if mat_el != 0.0 {
+                    let de = ev - cs.orbs[a].energy_au;
+                    if de.abs() > 1.0e-8 {
+                        let val = mat_el / de;
+                        u[ia] = val;
+                        norm2 += val * val;
+                    }
+                }
+            }
+            if norm2 > 0.0 {
+                for b in nf..nv {
+                    for a in nf..nv {
+                        mv[(a, b)] += inv_2jv1 * u[a] * u[b];
+                    }
+                }
+            }
+        }
+        let tr_v: f64 = (nf..nv).map(|i| mv[(i, i)]).sum();
+        if tr_v > 1.0e-30 {
+            let s = 1.0 / (tr_v * deg);
+            for b in nf..nv {
+                for a in nf..nv {
+                    mv[(a, b)] *= s;
+                }
+            }
+        }
+
+        d_core.insert(kap, mc);
+        d_val.insert(kap, mv);
+    }
+    (d_core, d_val)
+}
+
 /// Build a semi-canonical relativistic Frozen Natural Orbital (FNO) [`CoulombSpace`] from a
 /// prebuilt candidate full [`CoulombSpace`] (e.g. `eng_full.cs`), avoiding a duplicate full
 /// `CoulombSpace` build.
@@ -669,6 +774,25 @@ pub fn build_fno_coulomb_space_with_multipoles(
                 base / tr
             } else {
                 base
+            }
+        })
+        .collect();
+
+    let extra_scales: Vec<f64> = cfg
+        .extra_virtual_rdms
+        .iter()
+        .map(|(w, dm)| {
+            if *w <= 0.0 {
+                return 0.0;
+            }
+            let tr = total_spin_orbital_trace(dm);
+            if tr <= 1.0e-30 {
+                return 0.0;
+            }
+            if cfg.normalize_components {
+                *w / tr
+            } else {
+                *w
             }
         })
         .collect();
@@ -772,6 +896,18 @@ pub fn build_fno_coulomb_space_with_multipoles(
                 for c in 0..n_sec {
                     for r in 0..n_sec {
                         d_sec[(r, c)] += wv * dm[(n_frozen + r, n_frozen + c)];
+                    }
+                }
+            }
+        }
+        for ((_, de), &we) in cfg.extra_virtual_rdms.iter().zip(extra_scales.iter()) {
+            if we <= 0.0 {
+                continue;
+            }
+            if let Some(dm) = de.get(&kap) {
+                for c in 0..n_sec {
+                    for r in 0..n_sec {
+                        d_sec[(r, c)] += we * dm[(n_frozen + r, n_frozen + c)];
                     }
                 }
             }

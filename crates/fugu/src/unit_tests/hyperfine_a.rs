@@ -43,3 +43,154 @@ fn test_hyperfine_reports_box_compression_warning_on_diffuse_hydrogen_4p() {
         h4p.box_warning
     );
 }
+
+#[test]
+fn test_ritz_qdt_state_derivative_matches_finite_difference() {
+    // 133Cs S1/2 (iterative_n_star) and 87Rb S1/2 (fixed_n_minus_delta0)
+    let cases = [
+        (vec![4.049_353_2, 0.2391, 0.06, 11.0, -209.0], RitzConvention::IterativeNStar, 7usize),
+        (vec![4.049_353_2, 0.2391, 0.06, 11.0, -209.0], RitzConvention::IterativeNStar, 12usize),
+        (vec![3.131_180_4, 0.1784], RitzConvention::FixedNMinusDelta0, 6usize),
+        (vec![3.131_180_4, 0.1784], RitzConvention::FixedNMinusDelta0, 12usize),
+    ];
+    let eps = 1e-5;
+    for (coefs, conv, n) in cases {
+        let state = ritz_qdt_state(n, &coefs, conv).unwrap();
+        // Continuous finite difference in n via the exact Ritz equation.
+        let nu_of = |nf: f64| -> f64 {
+            match conv {
+                RitzConvention::FixedNMinusDelta0 => {
+                    let x = nf - coefs[0];
+                    let mu: f64 =
+                        coefs.iter().enumerate().map(|(k, &c)| c / x.powi((2 * k) as i32)).sum();
+                    nf - mu
+                }
+                RitzConvention::IterativeNStar => {
+                    let mut nu = nf - coefs[0];
+                    for _ in 0..64 {
+                        let mu: f64 = coefs
+                            .iter()
+                            .enumerate()
+                            .map(|(k, &c)| c / nu.powi((2 * k) as i32))
+                            .sum();
+                        let next = nf - mu;
+                        if (next - nu).abs() < 1e-14 {
+                            return next;
+                        }
+                        nu = next;
+                    }
+                    nu
+                }
+            }
+        };
+        let fd = (nu_of(n as f64 + eps) - nu_of(n as f64 - eps)) / (2.0 * eps);
+        assert!(
+            (state.dnu_dn - fd).abs() < 1e-9,
+            "dnu/dn mismatch for {conv:?} n={n}: analytic={} vs fd={}",
+            state.dnu_dn,
+            fd
+        );
+    }
+}
+
+#[test]
+fn test_hyperfine_a_qdt_scaled_hydrogen_and_validation() {
+    let h2p = hyperfine_a_with_cache("1H", "2P1/2", None).unwrap();
+    let scaled = hyperfine_a_qdt_scaled(
+        "1H",
+        "4P1/2",
+        "2P1/2",
+        QdtState { nu: 2.0, dnu_dn: 1.0 },
+        QdtState { nu: 4.0, dnu_dn: 1.0 },
+        Method::HydrogenAnalytic,
+        None,
+    )
+    .unwrap();
+    assert_eq!(scaled.methods, vec![Method::DiracFock, Method::HydrogenAnalytic]);
+    assert!(scaled.box_warning.is_none());
+    let qdt = scaled.qdt_scaling.as_ref().unwrap();
+    assert!((qdt.scale_factor - 0.125).abs() < 1e-15);
+    assert!((scaled.a_mhz - h2p.a_mhz * 0.125).abs() < 1e-12);
+
+    // Channel mismatch is rejected.
+    let mismatch = hyperfine_a_qdt_scaled(
+        "1H",
+        "4P1/2",
+        "2S1/2",
+        QdtState { nu: 2.0, dnu_dn: 1.0 },
+        QdtState { nu: 4.0, dnu_dn: 1.0 },
+        Method::HydrogenAnalytic,
+        None,
+    )
+    .unwrap_err();
+    assert!(mismatch.contains("same (l, j) channel"), "{mismatch}");
+
+    // Unlocalized anchor (1H 4P1/2 has box_edge_weight > WARN_EDGE_WEIGHT) is rejected.
+    let diffuse = hyperfine_a_qdt_scaled(
+        "1H",
+        "8P1/2",
+        "4P1/2",
+        QdtState { nu: 4.0, dnu_dn: 1.0 },
+        QdtState { nu: 8.0, dnu_dn: 1.0 },
+        Method::HydrogenAnalytic,
+        None,
+    )
+    .unwrap_err();
+    assert!(diffuse.contains("not cleanly localized"), "{diffuse}");
+}
+
+#[test]
+fn test_alkali_df_anchor_localization_rule() {
+    // Universal turning-point localization rule used by table mappings:
+    // every state with outer classical turning point r+(ν, l) <= 21.3 a0 sits cleanly
+    // inside the 45 a0 radial cavity (outer-10% weight <= WARN_EDGE_WEIGHT).
+    const R_PLUS_LOCALIZED_MAX: f64 = 21.3;
+    for species in ["1H", "7Li", "23Na", "39K"] {
+        let atom = load_atom(species).unwrap();
+        let (nucleus, charge) = NuclearData::for_species(species).unwrap();
+        let radius = nucleus.r_rms_fm.as_ref().unwrap().value;
+        let mut cfg = DcbConfig::standard(nucleus.z, Some(nucleus.a), charge + 1);
+        cfg.r_max = DcbConfig::COMMAND_R_MAX;
+        cfg.n_spans = DcbConfig::COMMAND_N_SPANS;
+        cfg.l_max = 3;
+        cfg.nuclear = NuclearModel::fermi_with_diffuseness(
+            nucleus.z,
+            radius,
+            DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
+        );
+        let df = DiracFockAtom::solve(cfg);
+        assert!(df.scf_converged, "{species} DF did not converge");
+        let qd = atom.quantum_defects.as_ref().unwrap();
+        for (ch, l, j) in [
+            ("S1/2", 0usize, 0.5f64),
+            ("P1/2", 1, 0.5),
+            ("P3/2", 1, 1.5),
+            ("D3/2", 2, 1.5),
+            ("D5/2", 2, 2.5),
+        ] {
+            let Some(coefs) = qd.series.get(ch) else { continue };
+            let conv = atom.series_meta(ch).map_or(qd.convention, |m| m.convention);
+            let kappa = kappa_from_lj(l, j);
+            let occupied = df.core_orbitals.iter().filter(|o| o.kappa == kappa).count();
+            let n_base = l + 1 + occupied;
+            for ord in 0..3 {
+                let n = n_base + ord;
+                let Ok(qdt) = ritz_qdt_state(n, coefs, conv) else { continue };
+                let r_plus = qdt.nu
+                    * qdt.nu
+                    * (1.0 + (1.0 - (l * (l + 1)) as f64 / (qdt.nu * qdt.nu)).max(0.0).sqrt());
+                if r_plus <= R_PLUS_LOCALIZED_MAX {
+                    let orb =
+                        df.spectrum.get(&kappa).and_then(|v| v.get(occupied + ord)).unwrap_or_else(
+                            || panic!("{species} {n}{ch} missing from DF spectrum"),
+                        );
+                    let edge = orbital_box_edge_weight(&df, orb);
+                    assert!(
+                        edge <= WARN_EDGE_WEIGHT,
+                        "{species} {n}{ch} (r+={r_plus:.2}) exceeded WARN_EDGE_WEIGHT: {edge:.3e}"
+                    );
+                }
+            }
+        }
+    }
+}
