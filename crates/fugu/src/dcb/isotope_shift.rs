@@ -543,9 +543,19 @@ pub fn ccsd_isotope_shift_cached(
     let mut rydberg_extrapolated = [false; 2];
     for (idx, state) in states.iter().enumerate() {
         let n_base = data.n_base(state.l);
+        let valid_j = if state.l == 0 {
+            (state.j - 0.5).abs() <= 1e-12
+        } else {
+            (state.j - (state.l as f64 - 0.5)).abs() <= 1e-12
+                || (state.j - (state.l as f64 + 0.5)).abs() <= 1e-12
+        };
         ensure!(
-            state.s == 0.5 && state.f.is_none() && state.l <= basis.l_max && state.n >= n_base,
-            "CCSD isotope shift requires one-valence electronic states with n >= n_base(l) and l <= l_max"
+            state.s == 0.5
+                && valid_j
+                && state.f.is_none()
+                && state.l <= basis.l_max
+                && state.n >= n_base,
+            "CCSD isotope shift requires valid one-valence electronic states (j = l ± 1/2, n >= n_base(l), l <= l_max)"
         );
         rydberg_extrapolated[idx] = state.n > n_base;
         anchors.push(StateSpec {

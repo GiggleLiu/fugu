@@ -639,3 +639,23 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertFalse(entries["threshold"]["judge"])
         for key in ("d3", "d5", "other", "transition", "quoted-threshold"):
             self.assertTrue(entries[key]["judge"], key)
+
+    def test_derived_isotope_bound_qed_transition(self):
+        h1 = {"class": "alkali", "atomic_number": 1, "z_net": 1, "nuclear_spin_I": 0.5}
+        nuclear = {
+            "1H": {"A": 1, "spin": {"value": "1/2"}},
+            "2H": {"A": 2, "spin": {"value": "1"}},
+        }
+        d_row = row(
+            "h2-1s2s",
+            species="2H",
+            quantity="transition_frequency",
+            states=["1S1/2", "2S1/2"],
+            unit="kHz",
+            convention="hyperfine centroid transition frequency",
+        )
+        for fits in ({"rows": [], "fit": {"levels": {"H": {}}, "lambda": {"1": 0.0, "2": 0.0}, "information_only": True}}, None):
+            entry, info = rules.derived_isotope_transition(d_row, {"1H": h1}, nuclear, fits, {})
+            self.assertEqual(entry["cmd"], ["transition", "2H", "1S1/2", "2S1/2", "--bound-qed"])
+            self.assertIsNone(info)
+            self.assertNotIn("sigma", entry)

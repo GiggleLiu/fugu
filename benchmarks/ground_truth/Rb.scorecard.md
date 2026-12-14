@@ -1,4 +1,4 @@
-331 judged: 112 pass, 138 fail, 81 no answer. 41 shown for information. 252 not yet mapped.
+336 judged: 112 pass, 143 fail, 81 no answer. 36 shown for information. 252 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -365,19 +365,19 @@ N = 3, median r = 2.80268, within 1: 1, within 3: 2, within 10: 3.
 
 ## isotope_shift
 
-N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+N = 5, median r = 565.131, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs n/a | — | — | — | — | — | 0 |
+| isotope_shift | abs 8.65794 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.0700000 | n/a | n/a | n/a | info |  |  |
-| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.0500000 | n/a | n/a | n/a | info |  |  |
-| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | n/a | n/a | n/a | info |  |  |
-| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.0120000 | n/a | n/a | n/a | info |  |  |
-| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.0120000 | n/a | n/a | n/a | info |  |  |
+| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.070000 | 68.9281 | 8.65794 | 123.685 | fail |  |  |
+| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.050000 | 65.7460 | 12.1940 | 243.880 | fail |  |  |
+| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | 123175 | 8358.29 | 565.131 | fail |  |  |
+| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.012000 | 68.9281 | 8.65494 | 721.245 | fail |  |  |
+| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.012000 | 65.7460 | 12.3490 | 1029.08 | fail |  |  |
 
 ## lande_g_factor
 
@@ -540,7 +540,7 @@ N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 | hyperfine_constant | 272 | 197 | 0 | 71 rows | rel 0.0552398 | 0 | 0 | 23 | 32 | 53 | — |
 | hyperfine_splitting | 32 | 26 | 0 | 6 rows | rel 0.00393319 | 0 | 0 | 7 | 5 | 0 | — |
 | ionization_energy | 11 | 3 | 0 |  | rel 2.21989e-8 | 3 | 0 | 0 | 0 | 0 | — |
-| isotope_shift | 9 | 5 | 0 | 2 rows | abs n/a | — | — | — | — | — | 0 |
+| isotope_shift | 9 | 5 | 0 | 2 rows | abs 8.65794 MHz | — | — | — | — | — | 0 |
 | lifetime | 97 | 78 | 0 |  | rel 0.0368453 | 0 | 0 | 22 | 45 | 11 | — |
 | polarizability | 22 | 7 | 0 |  | rel 0.00134334 | 0 | 0 | 5 | 2 | 0 | — |
 | quantum_defect | 61 | 12 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |

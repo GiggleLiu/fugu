@@ -12,7 +12,7 @@
       "status": "pass",
       "reference": 3.84,
       "s_ref": 0.1,
-      "calc": 3.831765773458645,
+      "calc": 3.831765773459082,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -184,37 +184,49 @@
       "id": "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
       "row": "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
       "class": "isotope_shift",
-      "basis": "fitted, leave one measurement group out",
+      "basis": "ab initio correlated EA-CCSD mass and field shift",
       "quantity": "isotope_shift",
       "unit": "MHz",
-      "judge": false,
-      "status": "info",
+      "judge": true,
+      "status": "fail",
       "reference": 3084.905,
       "s_ref": 0.093,
-      "calc": null,
-      "method": [],
+      "calc": 3025.8695774136954,
+      "method": [
+        "dirac_fock",
+        "ccsd",
+        "ea_eom_ccsd",
+        "normal_mass_shift",
+        "specific_mass_shift"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 59.0354,
+      "r": 634.789
     },
     {
       "id": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
       "row": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
       "class": "isotope_shift",
-      "basis": "fitted, leave one measurement group out",
+      "basis": "ab initio correlated EA-CCSD mass and field shift",
       "quantity": "isotope_shift",
       "unit": "MHz",
-      "judge": false,
-      "status": "info",
+      "judge": true,
+      "status": "fail",
       "reference": 3087.56,
       "s_ref": 0.087,
-      "calc": null,
-      "method": [],
+      "calc": 3012.8206773643033,
+      "method": [
+        "dirac_fock",
+        "ccsd",
+        "ea_eom_ccsd",
+        "normal_mass_shift",
+        "specific_mass_shift"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 74.7393,
+      "r": 859.073
     },
     {
       "id": "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009",

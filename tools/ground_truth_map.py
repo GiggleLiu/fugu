@@ -1302,10 +1302,13 @@ def derived_isotope_transition(row, atoms, nuclear, isotope_fits, references):
     if re.search(r"\bF'*\s*=|\bmF\s*=", " ".join(row["states"])):
         raise Unreviewed("The isotope-shift fit cannot correct a resolved hyperfine component")
     fit = (isotope_fits or {}).get("fit")
-    if not fit:
+    is_hydrogen = any(
+        a.get("atomic_number") == 1 and a.get("z_net", 1) == 1 for a in candidates.values()
+    )
+    if not fit and not is_hydrogen:
         raise Unreviewed(f"No fitted centroid transition contrasts for {species}")
 
-    groups = {shift_group(item) for item in isotope_fits["rows"]}
+    groups = {shift_group(item) for item in (isotope_fits or {}).get("rows", [])}
     reference = max(candidates, key=lambda label: (
         sum(nuclear[label.removesuffix("+")]["A"] in group[-2:] for group in groups),
         nuclear[label.removesuffix("+")]["A"],
@@ -1313,7 +1316,6 @@ def derived_isotope_transition(row, atoms, nuclear, isotope_fits, references):
     mass = record["A"]
     reference_mass = nuclear[reference.removesuffix("+")]["A"]
     atom = {**candidates[reference], "nuclear_spin_I": nuclear_spin(record)}
-    levels = fit["levels"].get(element, {})
     labels = []
     for label in row["states"]:
         if atom["class"] == "ion" and (bare := re.fullmatch(r"2([SPDFGHIK]\d+/2)", label)):
@@ -1325,7 +1327,15 @@ def derived_isotope_transition(row, atoms, nuclear, isotope_fits, references):
     entry = transition_frequency({**row, "states": labels}, atom)
     if entry["cmd"][0] != "transition":
         raise Unreviewed("The signed interval needs isotope-specific level energies")
+    if "--bound-qed" in entry["cmd"][4:]:
+        entry["basis"] = "ab initio point-nucleus bound-state QED frequency"
+        return entry, None
+    if not fit:
+        raise Unreviewed(f"No fitted centroid transition contrasts for {species}")
+    if len(entry["cmd"]) != 4:
+        raise Unreviewed("Derived isotope transitions do not support extra transition flags")
     _, _, lower, upper = entry["cmd"]
+    levels = fit["levels"].get(element, {})
     if any(level not in levels for level in (lower, upper)):
         raise Unreviewed("The fitted isotope shifts do not connect both transition levels to ground")
     if any(str(a) not in fit["lambda"] for a in (mass, reference_mass)):

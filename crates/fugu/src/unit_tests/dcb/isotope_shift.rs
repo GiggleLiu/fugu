@@ -709,6 +709,12 @@ fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
     let uncached = ccsd_isotope_shift(&li7, 6, [&s2, &p1], compact).unwrap();
     assert!((sibling.isotope_shift_mhz - uncached.isotope_shift_mhz).abs() < 1e-10);
     assert!(ryd.rydberg_extrapolated == [false, true] && ryd.isotope_shift_mhz.is_finite());
+
+    // Invalid angular momentum must be rejected even when a nearby j channel is cached.
+    let bad_j = StateSpec { n: 2, l: 1, s: 0.5, j: 0.6, f: None, nu_target: None };
+    let bad_s = StateSpec { n: 2, l: 0, s: 0.5, j: 1.5, f: None, nu_target: None };
+    assert!(ccsd_isotope_shift_cached(&li7, 6, [&s2, &bad_j], compact, Some(&dir)).is_err());
+    assert!(ccsd_isotope_shift_cached(&li7, 6, [&bad_s, &p1], compact, Some(&dir)).is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
 
