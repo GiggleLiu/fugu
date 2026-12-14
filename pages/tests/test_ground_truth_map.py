@@ -641,7 +641,8 @@ class GroundTruthMapTest(unittest.TestCase):
             self.assertTrue(entries[key]["judge"], key)
 
     def test_derived_isotope_bound_qed_transition(self):
-        h1 = {"class": "alkali", "atomic_number": 1, "z_net": 1, "nuclear_spin_I": 0.5}
+        # Use the real catalog atom JSON representation (`Z`, not `atomic_number`).
+        h1 = json.loads((rules.ROOT / "atoms" / "1H.json").read_text(encoding="utf-8"))
         nuclear = {
             "1H": {"A": 1, "spin": {"value": "1/2"}},
             "2H": {"A": 2, "spin": {"value": "1"}},

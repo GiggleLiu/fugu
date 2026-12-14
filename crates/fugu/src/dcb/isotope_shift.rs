@@ -259,12 +259,14 @@ impl Default for CcsdIsotopeConfig {
 fn stable_core_cutoff(orbitals: &[DiracSpinor], requested: Option<f64>) -> Option<f64> {
     let req = requested?;
     let c = crate::dcb::cc::driver::core_cutoff(orbitals, req)?;
+    let deepest_active =
+        orbitals.iter().map(|o| o.energy_au).filter(|&e| e >= c).fold(f64::INFINITY, f64::min);
     let next_deeper =
         orbitals.iter().map(|o| o.energy_au).filter(|&e| e < c).fold(f64::NEG_INFINITY, f64::max);
-    if next_deeper.is_finite() {
-        Some(0.5 * (c + next_deeper))
-    } else {
-        None
+    match (deepest_active.is_finite(), next_deeper.is_finite()) {
+        (true, true) => Some(0.5 * (deepest_active + next_deeper)),
+        (true, false) => None,
+        (false, _) => Some(c),
     }
 }
 

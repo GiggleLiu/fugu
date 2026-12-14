@@ -374,17 +374,21 @@ def _state_nl(state):
     return int(match[1]), ORBITALS.index(match[2].upper())
 
 
-def supports_bound_qed(species, atom, state_labels):
-    """True when `fugu transition --bound-qed` covers every `(n, l)` of a light one-electron species."""
+def _is_bound_qed_species(species, atom):
+    """True when `species` is a light one-electron atom/ion covered by `fugu --bound-qed`."""
     if atom.get("class") == "divalent":
         return False
     z_datum = atom.get("Z")
     if z_datum is not None:
         z = int(z_datum["value"] if isinstance(z_datum, dict) else z_datum)
         z_net = int(atom.get("z_net", 2 if atom.get("class") == "ion" else 1))
-        if z != z_net or z > 13:
-            return False
-    elif not re.fullmatch(r"\d+H", species):
+        return z == z_net and z <= 13
+    return bool(re.fullmatch(r"\d+H", species))
+
+
+def supports_bound_qed(species, atom, state_labels):
+    """True when `fugu transition --bound-qed` covers every `(n, l)` of a light one-electron species."""
+    if not _is_bound_qed_species(species, atom):
         return False
     return all(_state_nl(label) in BOUND_QED_NL for label in state_labels)
 
@@ -1302,10 +1306,8 @@ def derived_isotope_transition(row, atoms, nuclear, isotope_fits, references):
     if re.search(r"\bF'*\s*=|\bmF\s*=", " ".join(row["states"])):
         raise Unreviewed("The isotope-shift fit cannot correct a resolved hyperfine component")
     fit = (isotope_fits or {}).get("fit")
-    is_hydrogen = any(
-        a.get("atomic_number") == 1 and a.get("z_net", 1) == 1 for a in candidates.values()
-    )
-    if not fit and not is_hydrogen:
+    can_bound_qed = any(_is_bound_qed_species(species, a) for a in candidates.values())
+    if not fit and not can_bound_qed:
         raise Unreviewed(f"No fitted centroid transition contrasts for {species}")
 
     groups = {shift_group(item) for item in (isotope_fits or {}).get("rows", [])}

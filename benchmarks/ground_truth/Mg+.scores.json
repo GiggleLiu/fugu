@@ -12,7 +12,7 @@
       "status": "pass",
       "reference": 3.84,
       "s_ref": 0.1,
-      "calc": 3.831765773459082,
+      "calc": 3.831765773458645,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -99,8 +99,8 @@
       ],
       "s_calc": 2119.85,
       "pull": -1.12469e-10,
-      "absolute_miss": 2.38419e-7,
-      "r": 1.49012e-6
+      "absolute_miss": 2.38419e-07,
+      "r": 1.49012e-06
     },
     {
       "id": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
@@ -139,8 +139,8 @@
       ],
       "s_calc": 2119.85,
       "pull": -1.12469e-10,
-      "absolute_miss": 2.38419e-7,
-      "r": 1.49012e-6
+      "absolute_miss": 2.38419e-07,
+      "r": 1.49012e-06
     },
     {
       "id": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",
@@ -287,7 +287,7 @@
         "isotope_fit"
       ],
       "s_calc": 2119.85,
-      "pull": 5.38953e-7,
+      "pull": 5.38953e-07,
       "absolute_miss": 0.0011425,
       "r": 0.00714064
     },

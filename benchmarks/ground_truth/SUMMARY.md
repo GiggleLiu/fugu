@@ -15,8 +15,8 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |decay_rate|87|72|66|18|46|2|6|4.41805|28.1%|rel 0.523676|0|0|1|18|45|—|
 |forster_defect|0|6|6|6|0|0|0|1.56586|100.0%|abs 3.13171 MHz|—|—|—|—|—|0|
 |g_factor|168|109|109|87|22|0|0|0.935884|79.8%|rel 0.01172|0|9|40|59|1|—|
-|hyperfine_constant|832|675|647|143|331|173|28|20.1018|30.2%|rel 0.0352654|0|2|126|186|160|—|
-|hyperfine_splitting|78|57|46|4|37|5|11|291.635|9.8%|rel 0.00247517|0|1|27|13|0|—|
+|hyperfine_constant|832|675|647|84|356|207|28|33.0007|19.1%|rel 0.0405717|0|0|117|166|157|—|
+|hyperfine_splitting|78|57|46|4|37|5|11|374.288|9.8%|rel 0.00260623|0|1|30|10|0|—|
 |ionization_energy|48|16|6|4|2|0|10|1.76879|66.7%|rel 1.4539e-08|5|1|0|0|0|—|
 |isotope_shift|330|249|238|130|100|8|11|2.16711|56.5%|abs 1.14853 MHz|—|—|—|—|—|0|
 |level_energy|456|291|244|101|131|12|47|4.97804|43.5%|rel 1.03966e-07|165|61|6|0|0|—|
@@ -130,7 +130,7 @@ Unmapped quantities: 10. Unmapped measured rows: 134.
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|hyperfine_splitting|6|6|6|0|6|0|0|2737.5|0.0%|rel 0.000142776|0|1|5|0|0|—|
+|hyperfine_splitting|6|6|6|0|6|0|0|3872.97|0.0%|rel 0.000202011|0|1|5|0|0|—|
 |isotope_shift|1|1|1|0|1|0|0|348132|0.0%|abs 5.22198 MHz|—|—|—|—|—|0|
 |transition_frequency|25|23|23|0|23|0|0|69.1311|0.0%|rel 4.93284e-10|18|1|4|0|0|—|
 
@@ -141,13 +141,13 @@ Unmapped quantities: 3. Unmapped measured rows: 9.
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |g_factor|4|1|1|0|1|0|0|104.56|0.0%|rel 1.25328e-05|0|1|0|0|0|—|
-|hyperfine_constant|101|90|87|75|12|0|3|0.576829|86.2%|rel 0.0110875|0|2|41|25|19|—|
-|hyperfine_splitting|7|7|6|0|6|0|1|59424.2|0.0%|rel 0.00102959|0|0|6|0|0|—|
+|hyperfine_constant|101|90|87|22|34|31|3|6.4763|39.3%|rel 0.0263317|0|0|11|24|21|—|
+|hyperfine_splitting|7|7|6|0|6|0|1|150416|0.0%|rel 0.00260621|0|0|6|0|0|—|
 |ionization_energy|3|1|0|0|0|0|1|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |isotope_shift|6|6|6|0|6|0|0|20.5478|0.0%|abs 23.0343 MHz|—|—|—|—|—|0|
 |level_energy|94|33|30|0|30|0|3|21.0831|0.0%|rel 1.08505e-09|30|0|0|0|0|—|
 |lifetime|12|6|6|5|1|0|0|1.26|83.3%|rel 0.00398107|0|0|5|1|0|—|
-|transition_frequency|45|7|2|1|1|0|5|1.9383|50.0%|rel 1.56842e-07|2|0|0|0|0|—|
+|transition_frequency|45|7|2|1|1|0|5|1.9402|50.0%|rel 1.56995e-07|2|0|0|0|0|—|
 
 Unmapped quantities: 12. Unmapped measured rows: 163.
 
@@ -155,8 +155,8 @@ Unmapped quantities: 12. Unmapped measured rows: 163.
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|hyperfine_constant|79|82|80|31|49|0|2|13.3121|38.8%|rel 0.0152685|0|0|8|53|19|—|
-|hyperfine_splitting|8|8|7|0|7|0|1|259.789|0.0%|rel 0.0151849|0|0|0|7|0|—|
+|hyperfine_constant|79|82|80|25|52|3|2|20.3559|32.5%|rel 0.0184393|0|0|29|34|14|—|
+|hyperfine_splitting|8|8|7|0|7|0|1|285.37|0.0%|rel 0.0186016|0|0|3|4|0|—|
 |isotope_shift|14|16|12|0|12|0|4|957.159|0.0%|abs 132.643 MHz|—|—|—|—|—|0|
 |polarizability|3|3|3|3|0|0|0|0.0688433|100.0%|rel 0.000568899|0|0|3|0|0|—|
 |transition_frequency|57|20|14|8|6|0|6|1.92395|57.1%|rel 3.6876e-08|8|6|0|0|0|—|

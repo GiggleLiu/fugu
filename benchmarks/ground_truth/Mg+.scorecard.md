@@ -86,3 +86,5 @@ Unmapped quantities: 5. Unmapped measured rows: 16.
 ## No answer reasons
 
 - `mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009`. Error: one isotope pair in the fit, so it can only reconstruct retained groups
+- `mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009`. Error: one isotope pair in the fit, so it can only reconstruct retained groups
+- `mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009`. Error: one isotope pair in the fit, so it can only reconstruct retained groups

@@ -718,6 +718,34 @@ fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn test_stable_core_cutoff_uses_actual_active_and_frozen_shell_midpoint() {
+    let make_orb = |n: usize, kappa: i32, energy_au: f64| DiracSpinor {
+        n,
+        kappa,
+        l: crate::dcb::bspline::l_from_kappa(kappa),
+        j: crate::dcb::bspline::j_from_kappa(kappa),
+        energy_au,
+        p: Vec::new(),
+        q: Vec::new(),
+        dp_plus: Vec::new(),
+        dq_minus: Vec::new(),
+        coeffs: Vec::new(),
+    };
+    let orbitals = vec![
+        make_orb(1, -1, -40.0), // 1s
+        make_orb(2, -1, -5.0),  // 2s
+        make_orb(2, 1, -2.0),   // 2p1/2
+        make_orb(2, -2, -1.9),  // 2p3/2
+    ];
+    // Even if the user asks for a threshold just above the frozen 2s shell (-4.999),
+    // the stabilized cutoff must sit halfway between deepest active (-2.0) and frozen (-5.0).
+    let mid = stable_core_cutoff(&orbitals, Some(-4.999)).unwrap();
+    assert!((mid - (-3.5)).abs() < 1e-12, "expected midpoint -3.5, got {mid}");
+    // When all shells are active, no cutoff is needed.
+    assert_eq!(stable_core_cutoff(&orbitals, Some(-50.0)), None);
+}
+
 #[cfg(feature = "embedded-data")]
 #[test]
 #[ignore = "literature benchmark comparing correlated EA-CCSD 7Li-6Li D2 shift to experiment"]
