@@ -3148,7 +3148,7 @@ fn solve_coupled_d2(
     ground_n: usize,
     cd: &MqdtCoupledD2Data,
 ) -> (BTreeMap<usize, DivalentLevel>, BTreeMap<usize, DivalentLevel>) {
-    let nu_min: f64 = if cd.mode == "six_channel" { 3.5 } else { 8.5 };
+    let nu_min: f64 = if cd.mode == "six_channel" { 2.8 } else { 8.5 };
     let nu_max = 80.0f64;
     let step = 0.02f64;
     let n_grid = ((nu_max - nu_min) / step).ceil() as usize;

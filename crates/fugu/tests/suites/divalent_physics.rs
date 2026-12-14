@@ -1,5 +1,5 @@
 use fugu::hyperfine_mqdt::{FanoMqdtSpec, FjOpenChannel};
-use fugu::{load_atom, DivalentAtom, HyperfineMqdtAtom, Mat, StateSpec};
+use fugu::{load_atom, DivalentAtom, HyperfineMqdtAtom, Mat, Method, StateSpec};
 
 #[test]
 fn test_divalent_high_n_asymptotic_continuation_invariants() {
@@ -183,7 +183,14 @@ fn test_yb173_jj_g_manifold_labels_do_not_swap_under_zero_hfs() {
 
 #[test]
 fn test_sr87_p_and_f_lifetimes_include_low_n_divalent_d_channels() {
-    let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+    let data = load_atom("87Sr").unwrap();
+    let div = DivalentAtom::new(data.clone()).unwrap();
+    // Both 5s5d J=2 levels must resolve in the six-channel coupled D2 ladder (nu ~ 3.1-3.3).
+    let d5_1d2 = div.level(5, 2, 0, 2.0).unwrap();
+    let d5_3d2 = div.level(5, 2, 1, 2.0).unwrap();
+    assert!(d5_1d2.nu > 2.8 && d5_1d2.nu < 3.5 && d5_3d2.nu > 2.8 && d5_3d2.nu < 3.5);
+
+    let sr87 = HyperfineMqdtAtom::new(data).unwrap();
     for label in ["30_3P1_F9/2", "30_1F3_F9/2"] {
         let lv = sr87.level_resolved(&StateSpec::parse(label).unwrap()).unwrap();
         let lt = sr87
@@ -200,18 +207,30 @@ fn test_sr87_p_and_f_lifetimes_include_low_n_divalent_d_channels() {
             lt.tau_total_us,
             lt.tau_radiative_us
         );
+        // Low-lying 4d anchors (> 700 THz) must contribute and preserve StoredCatalog provenance.
         assert!(
-            lt.top_channels
-                .iter()
-                .any(|c| c.final_state.contains("D") && c.frequency_ghz > 700_000.0),
-            "87Sr {label} lifetime missing low-lying 4d radiative decay channels (freq > 700 THz)"
+            lt.top_channels.iter().any(|c| {
+                c.final_state.contains("D")
+                    && c.frequency_ghz > 700_000.0
+                    && c.energy_methods.contains(&Method::StoredCatalog)
+            }),
+            "87Sr {label} lifetime missing StoredCatalog 4d radiative decay channels (> 700 THz)"
+        );
+        // 5d coupled-MQDT channels (~300-340 THz) must also contribute with TwoElectronMqdt provenance.
+        assert!(
+            lt.top_channels.iter().any(|c| {
+                c.final_state.contains("D")
+                    && (290_000.0..=360_000.0).contains(&c.frequency_ghz)
+                    && c.energy_methods.contains(&Method::TwoElectronMqdt)
+            }),
+            "87Sr {label} lifetime missing TwoElectronMqdt 5d radiative decay channels"
         );
     }
 }
 
 #[test]
-fn test_custom_fano_mqdt_spec_struct_literal_remains_constructible() {
-    let spec = FanoMqdtSpec {
+fn test_custom_fano_mqdt_spec_explicit_min_nu() {
+    let mut spec = FanoMqdtSpec {
         l: 2,
         f: 7.5,
         i_nuc: 4.5,
@@ -231,4 +250,7 @@ fn test_custom_fano_mqdt_spec_struct_literal_remains_constructible() {
     assert_eq!(levels.len(), 1);
     let mu_expected = 0.25 - 1500.0 / levels[0].nu.powi(4);
     assert!(((levels[0].nu + mu_expected) - 20.0).abs() < 1.0e-7, "got nu={}", levels[0].nu);
+
+    spec.min_nu = Some(22.0);
+    assert!(spec.solve_range("custom", 19.5, 20.5, 0.01).is_empty());
 }

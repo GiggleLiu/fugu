@@ -2126,8 +2126,12 @@ impl HyperfineMqdtAtom {
                     })
                     .collect();
                 let open_frac: f64 = amps.iter().map(|a| a * a).sum();
+                let mut methods = lv_d.methods.clone();
+                if !methods.contains(&Method::AngularAlgebra) {
+                    methods.push(Method::AngularAlgebra);
+                }
                 out.push(HyperfineMqdtLevel {
-                    methods: vec![Method::TwoElectronMqdt, Method::AngularAlgebra],
+                    methods,
                     species: self.data.species.clone(),
                     l: 2,
                     f: fp,
