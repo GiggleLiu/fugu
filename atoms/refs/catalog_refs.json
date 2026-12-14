@@ -58,8 +58,8 @@
   },
   "85Rb": {
     "pol.5S1/2.alpha_scalar_au@static": {
-      "value": 319.8,
-      "unc": 0.54,
+      "value": 320.1,
+      "unc": 0.6,
       "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015)"
     },
     "transitions.5S1/2-5P1/2.reduced_e1_ea0": {
@@ -85,9 +85,9 @@
       "citation": "Schmidt et al., PRA 93, 022507 (2016)"
     },
     "pol.5S1/2.alpha_scalar_au@static": {
-      "value": 319.8,
-      "unc": 0.54,
-      "citation": "Gregoire et al., PRA 92, 052513 (2015)"
+      "value": 320.1,
+      "unc": 0.6,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015)"
     },
     "transitions.5S1/2-5P1/2.reduced_e1_ea0": {
       "value": 4.233,
@@ -102,9 +102,9 @@
   },
   "133Cs": {
     "pol.6S1/2.alpha_scalar_au@static": {
-      "value": 400.986,
-      "unc": 0.54,
-      "citation": "Gregoire et al., PRA 92, 052513 (2015)"
+      "value": 401.2,
+      "unc": 0.7,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015)"
     },
     "transitions.6S1/2-6P1/2.reduced_e1_ea0": {
       "value": 4.501,
@@ -150,7 +150,7 @@
     "pol.4_1S0.alpha_scalar_au@static": {
       "value": 168.39,
       "unc": 16.9,
-      "citation": "Li and van Wijngaarden, Phys. Rev. A 53, 604 (1996)"
+      "citation": "Miller and Bederson, Phys. Rev. A 14, 1572 (1976) (via Li and van Wijngaarden, PRA 53, 604 (1996))"
     }
   },
   "87Sr": {

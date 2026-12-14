@@ -447,7 +447,7 @@ pub(crate) fn symmetric_eigen(h: &Mat<f64>) -> (Vec<f64>, Mat<f64>) {
 }
 
 /// Compute the lowest `n_roots` eigenpairs `(eigenvalues, eigenvectors)` of an already-symmetric
-/// diagonally-dominant matrix `hs` via thick-restart Block-Davidson, falling back to full dense
+/// matrix `hs` via thick-restart Block-Davidson, falling back to full dense
 /// `symmetric_eigen_presym` for small matrices or any non-converged case.
 pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>, Mat<f64>) {
     let n = hs.nrows();
@@ -455,28 +455,124 @@ pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>
     if k == 0 {
         return (Vec::new(), Mat::zeros(n, 0));
     }
-    if n <= 256 || k * 6 >= n {
+    const N_PROBES: usize = 4;
+    const PROBE_CHECK_PASSES: usize = 6;
+
+    let m_target = (k + 4).min(n);
+    let m_coord = (2 * m_target).min(m_target + 12);
+    let m_init = m_coord + N_PROBES;
+    let max_sub = (m_target * 6).max(m_init + 2 * m_target).max(64);
+    if n <= 256 || k * 6 >= n || m_init >= n || max_sub >= n {
         let (mut vals, vecs) = symmetric_eigen_presym(hs);
         vals.truncate(k);
         return (vals, vecs.subcols(0, k).to_owned());
     }
+    let m_restart = (2 * m_target).max(m_target + N_PROBES).min(max_sub - m_target).max(m_target);
 
-    let diag: Vec<f64> = (0..n).map(|i| hs[(i, i)]).collect();
-    let mut order: Vec<usize> = (0..n).collect();
-    order.sort_by(|&a, &b| diag[a].total_cmp(&diag[b]));
+    // Column-major scan to collect diagonals plus L1 (Gershgorin) and L2 off-diagonal row norms.
+    let mut diag = vec![0.0; n];
+    let mut r1 = vec![0.0; n];
+    let mut r2_sq = vec![0.0; n];
+    for col in 0..n {
+        let col_slice = mat_col_as_slice(hs, col);
+        diag[col] = col_slice[col];
+        for (row, &val) in col_slice.iter().enumerate() {
+            if row != col {
+                r1[row] += val.abs();
+                r2_sq[row] += val * val;
+            }
+        }
+    }
+    let r2: Vec<f64> = r2_sq.into_iter().map(f64::sqrt).collect();
 
-    let m_target = (k + 4).min(n);
-    let m_init = (2 * m_target).min(48).min(n);
-    let max_sub = (m_target * 6).max(64).min(n);
-    let m_restart = (2 * m_target).min(max_sub.saturating_sub(m_target).max(m_target));
+    let mut ord_diag: Vec<usize> = (0..n).collect();
+    ord_diag.sort_by(|&a, &b| diag[a].total_cmp(&diag[b]));
+    let mut ord_r2: Vec<usize> = (0..n).collect();
+    ord_r2.sort_by(|&a, &b| (diag[a] - r2[a]).total_cmp(&(diag[b] - r2[b])));
+    let mut ord_r1: Vec<usize> = (0..n).collect();
+    ord_r1.sort_by(|&a, &b| (diag[a] - r1[a]).total_cmp(&(diag[b] - r1[b])));
 
-    let mut v = Mat::<f64>::zeros(n, m_init);
-    for (col, &idx) in order.iter().take(m_init).enumerate() {
+    // Seed initial coordinate vectors from the union of lowest diagonals and lowest L2/Gershgorin
+    // bounds so both diagonally-dominant roots and strongly coupled disconnected blocks enter early.
+    let mut in_coord = vec![false; n];
+    let mut chosen: Vec<usize> = Vec::with_capacity(m_coord);
+    let mut cursors = [0usize; 3];
+    let orders = [&ord_diag, &ord_r2, &ord_r1];
+    while chosen.len() < m_coord {
+        let mut progressed = false;
+        for (slot, ord) in orders.iter().enumerate() {
+            if chosen.len() >= m_coord {
+                break;
+            }
+            while cursors[slot] < n && in_coord[ord[cursors[slot]]] {
+                cursors[slot] += 1;
+            }
+            if cursors[slot] < n {
+                let idx = ord[cursors[slot]];
+                cursors[slot] += 1;
+                in_coord[idx] = true;
+                chosen.push(idx);
+                progressed = true;
+            }
+        }
+        if !progressed {
+            break;
+        }
+    }
+
+    // Add deterministic orthonormal dense probe vectors spanning every remaining coordinate so
+    // disconnected invariant subspaces outside `chosen` still have nonzero overlap with `V`.
+    let rest: Vec<usize> = ord_diag.iter().copied().filter(|&i| !in_coord[i]).collect();
+    let d_min = diag[ord_diag[0]];
+    const GOLDEN_ANGLE: f64 = 2.399_963_229_728_653;
+    let mut probes: Vec<Vec<f64>> = Vec::with_capacity(N_PROBES);
+    for p in 0..N_PROBES {
+        let mut vec = vec![0.0; n];
+        for (r, &idx) in rest.iter().enumerate() {
+            let weight = 1.0 / (1.0 + (diag[idx] - d_min).max(0.0));
+            let phase = match p {
+                0 => 1.0,
+                1 => {
+                    if r % 2 == 0 {
+                        1.0
+                    } else {
+                        -1.0
+                    }
+                }
+                2 => ((r + 1) as f64 * GOLDEN_ANGLE).cos(),
+                _ => ((r + 1) as f64 * GOLDEN_ANGLE).sin(),
+            };
+            vec[idx] = weight * phase;
+        }
+        for _pass in 0..2 {
+            for prev in &probes {
+                let dot: f64 = prev.iter().zip(vec.iter()).map(|(&a, &b)| a * b).sum();
+                for (vi, &pi) in vec.iter_mut().zip(prev.iter()) {
+                    *vi -= dot * pi;
+                }
+            }
+        }
+        let norm = vec.iter().map(|x| x * x).sum::<f64>().sqrt();
+        if norm > 1.0e-10 {
+            for vi in &mut vec {
+                *vi /= norm;
+            }
+            probes.push(vec);
+        }
+    }
+
+    let n_cols_init = chosen.len() + probes.len();
+    let mut v = Mat::<f64>::zeros(n, n_cols_init);
+    for (col, &idx) in chosen.iter().enumerate() {
         v[(idx, col)] = 1.0;
+    }
+    for (p, probe) in probes.iter().enumerate() {
+        mat_col_as_slice_mut(&mut v, chosen.len() + p).copy_from_slice(probe);
     }
     let mut w = matmul(hs, &v);
 
-    for _iter in 0..80 {
+    let mut probe_passes = 0usize;
+    for _iter in 0..100 {
         let m = v.ncols();
         let t = matmul_tr_a(&v, &w);
         let (theta, s) = symmetric_eigen(&t);
@@ -521,7 +617,62 @@ pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>
             }
         }
 
-        if converged_k {
+        // Before accepting convergence, give the complement probe subspace a few shifted
+        // preconditioned steps toward `theta[k - 1]` so a disconnected lower-eigenvalue block
+        // cannot hide behind already-converged coordinate eigenvectors.
+        if converged_k && probe_passes < PROBE_CHECK_PASSES {
+            probe_passes += 1;
+            let shift = theta[k - 1];
+            let mut added_probes = 0usize;
+            for j in m_target..m {
+                let lam = theta[j];
+                let sj = mat_col_as_slice(&s, j);
+                let mut xj = vec![0.0; n];
+                let mut axj = vec![0.0; n];
+                for (col, &sc) in sj.iter().enumerate() {
+                    if sc == 0.0 {
+                        continue;
+                    }
+                    let vc = mat_col_as_slice(&v, col);
+                    let wc = mat_col_as_slice(&w, col);
+                    for i in 0..n {
+                        xj[i] += sc * vc[i];
+                        axj[i] += sc * wc[i];
+                    }
+                }
+                let mut r_norm2 = 0.0;
+                for i in 0..n {
+                    let ri = axj[i] - lam * xj[i];
+                    r_norm2 += ri * ri;
+                }
+                let r_norm = r_norm2.sqrt();
+                let tol = 1.0e-11 * (1.0 + lam.abs());
+                if r_norm > tol {
+                    let mut corr = vec![0.0; n];
+                    for i in 0..n {
+                        let ri = axj[i] - lam * xj[i];
+                        let diff = shift - diag[i];
+                        let denom = if diff.abs() < 1.0e-4 {
+                            if diff >= 0.0 {
+                                1.0e-4
+                            } else {
+                                -1.0e-4
+                            }
+                        } else {
+                            diff
+                        };
+                        corr[i] = ri / denom;
+                    }
+                    candidates.push(corr);
+                    added_probes += 1;
+                    if added_probes >= N_PROBES {
+                        break;
+                    }
+                }
+            }
+        }
+
+        if converged_k && (probe_passes >= PROBE_CHECK_PASSES || candidates.is_empty()) {
             return (theta[..k].to_vec(), x.subcols(0, k).to_owned());
         }
 
@@ -565,6 +716,9 @@ pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>
         }
 
         if accepted.is_empty() {
+            if converged_k {
+                return (theta[..k].to_vec(), x.subcols(0, k).to_owned());
+            }
             break;
         }
 

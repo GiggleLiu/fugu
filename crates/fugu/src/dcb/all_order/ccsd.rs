@@ -689,6 +689,168 @@ pub(super) fn build_one_body_hbar(
 /// direct scalar evaluation (below this, matrix packing overhead dominates on tiny spaces).
 const GEMM_BATCH_THRESHOLD: usize = 64;
 
+/// Maximum peak memory footprint (512 MiB) allowed for the dense `O(nv^4)` particle-particle
+/// GEMM caches (`vv_dots` and per-channel `v_pp_j`) in `CoreJChannels` and `PhExchangeTable`.
+/// Large uncontracted virtual spaces exceed this budget and fall back to the low-rank direct path.
+const MAX_GEMM_BATCH_BYTES: usize = 512 * 1024 * 1024;
+
+/// Conservative upper bound (in bytes) on the peak working memory required by the batched GEMM
+/// path (`CoreJChannels` + `PhExchangeTable`) for `cs`.
+///
+/// The estimate is thread-count independent (summing `v_pp_j` across all active `(J, parity)`
+/// channels) so the fallback decision is deterministic across machines and bounds worst-case
+/// concurrent Rayon allocations.
+pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    if nc == 0 || nv == 0 {
+        return 0;
+    }
+    let f64_bytes = std::mem::size_of::<f64>();
+    let usize_bytes = std::mem::size_of::<usize>();
+    let n_k_coul = cs.b_tensors.len();
+
+    let mut vv_dots_bytes = 0usize;
+    let mut cv_dots_bytes = 0usize;
+    let mut ex_tables_bytes = 0usize;
+    for k1 in 0..n_k_coul {
+        let rk = cs.rank(k1);
+        if rk == 0 {
+            continue;
+        }
+        let mut n_vv_k1 = 0usize;
+        for &m in &cs.virt_indices {
+            for &r in &cs.virt_indices {
+                if cs.b_factor(k1, m, r).is_some() {
+                    n_vv_k1 += 1;
+                }
+            }
+        }
+        let mut n_cv_k1 = 0usize;
+        for &c in &cs.core_indices {
+            for &r in &cs.virt_indices {
+                if cs.b_factor(k1, c, r).is_some() {
+                    n_cv_k1 += 1;
+                }
+            }
+        }
+        let mut n_cc_k1 = 0usize;
+        for &c in &cs.core_indices {
+            for &a in &cs.core_indices {
+                if cs.b_factor(k1, c, a).is_some() {
+                    n_cc_k1 += 1;
+                }
+            }
+        }
+        if n_vv_k1 > 0 {
+            let vv_mat = n_vv_k1.saturating_mul(n_vv_k1).saturating_mul(f64_bytes);
+            let vv_idx = nv.saturating_mul(nv).saturating_mul(usize_bytes);
+            let b_vv_tmp = n_vv_k1.saturating_mul(rk).saturating_mul(f64_bytes);
+            vv_dots_bytes = vv_dots_bytes
+                .saturating_add(vv_mat)
+                .saturating_add(vv_idx)
+                .saturating_add(b_vv_tmp);
+        }
+        if n_cv_k1 > 0 {
+            let cv_mat = n_cv_k1.saturating_mul(n_cv_k1).saturating_mul(f64_bytes);
+            let cv_idx = nc.saturating_mul(nv).saturating_mul(usize_bytes);
+            cv_dots_bytes = cv_dots_bytes.saturating_add(cv_mat).saturating_add(cv_idx);
+        }
+        if n_vv_k1 > 0 && n_cc_k1 > 0 {
+            let ex_mat = n_vv_k1.saturating_mul(n_cc_k1).saturating_mul(f64_bytes);
+            let ex_idx = nv
+                .saturating_mul(nv)
+                .saturating_add(nc.saturating_mul(nc))
+                .saturating_mul(usize_bytes);
+            ex_tables_bytes = ex_tables_bytes.saturating_add(ex_mat).saturating_add(ex_idx);
+        }
+    }
+
+    let orb_j_idx: Vec<usize> =
+        cs.orbs.iter().map(|o| ((2.0 * o.j).round() as usize).saturating_sub(1) / 2).collect();
+    let n_j = orb_j_idx.iter().copied().max().map(|m| m + 1).unwrap_or(0);
+    let k_coul_max = n_k_coul.saturating_sub(1);
+    let n_k_w6 = cs.k_max.max(k_coul_max).max(1) + 1;
+    let w6_per_ch = n_j
+        .saturating_mul(n_j)
+        .saturating_mul(n_j)
+        .saturating_mul(n_j)
+        .saturating_mul(n_k_w6)
+        .saturating_mul(f64_bytes);
+
+    let max_core_j = cs.core_indices.iter().map(|&c| cs.orbs[c].j).fold(0.0_f64, f64::max);
+    let j_max_cc = (2.0 * max_core_j).round() as usize;
+
+    let mut stored_channels_bytes = 0usize;
+    let mut all_vpp_bytes = 0usize;
+    for j_tot in 0..=j_max_cc {
+        let jf = j_tot as f64;
+        for par in 0..2 {
+            let mut n_cc = 0usize;
+            let mut n_ab = 0usize;
+            for ic in 0..nc {
+                let oc = &cs.orbs[cs.core_indices[ic]];
+                for id in 0..nc {
+                    let od = &cs.orbs[cs.core_indices[id]];
+                    if (oc.l + od.l) % 2 != par {
+                        continue;
+                    }
+                    if jf < (oc.j - od.j).abs() - 1.0e-9 || jf > oc.j + od.j + 1.0e-9 {
+                        continue;
+                    }
+                    n_cc += 1;
+                    if ic <= id {
+                        n_ab += 1;
+                    }
+                }
+            }
+            if n_ab == 0 {
+                continue;
+            }
+            let mut n_vv = 0usize;
+            for &m in &cs.virt_indices {
+                let om = &cs.orbs[m];
+                for &n_orb in &cs.virt_indices {
+                    let on = &cs.orbs[n_orb];
+                    if (om.l + on.l) % 2 != par {
+                        continue;
+                    }
+                    if jf < (om.j - on.j).abs() - 1.0e-9 || jf > om.j + on.j + 1.0e-9 {
+                        continue;
+                    }
+                    n_vv += 1;
+                }
+            }
+            if n_vv == 0 {
+                continue;
+            }
+            let v_cc_vv = n_cc.saturating_mul(n_vv).saturating_mul(f64_bytes);
+            stored_channels_bytes =
+                stored_channels_bytes.saturating_add(v_cc_vv).saturating_add(w6_per_ch);
+            let v_pp = n_vv.saturating_mul(n_vv).saturating_mul(f64_bytes);
+            let scratch = n_vv
+                .saturating_mul(n_cc.saturating_add(n_ab.saturating_mul(2)))
+                .saturating_add(n_cc.saturating_mul(n_ab))
+                .saturating_mul(f64_bytes);
+            all_vpp_bytes = all_vpp_bytes.saturating_add(v_pp).saturating_add(scratch);
+        }
+    }
+
+    let build_peak = stored_channels_bytes.saturating_add(cv_dots_bytes);
+    let ph_peak = stored_channels_bytes.saturating_add(ex_tables_bytes);
+    let ladder_peak =
+        stored_channels_bytes.saturating_add(vv_dots_bytes).saturating_add(all_vpp_bytes);
+    build_peak.max(ph_peak).max(ladder_peak)
+}
+
+/// Decide whether `solve_ccsd_core` should enable the batched GEMM path for `cs`.
+pub(super) fn should_use_gemm_batching(cs: &CoulombSpace) -> bool {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    nc.saturating_mul(nv) >= GEMM_BATCH_THRESHOLD
+        && estimated_gemm_batch_bytes(cs) <= MAX_GEMM_BATCH_BYTES
+}
+
 /// Precomputed multipole-`kp` exchange table `X_{kp}^{T1}(m, c; r, a)` built via a single GEMM
 /// `(-1)^{kp} B_vv[kp] B_cc[kp]^T` so `build_dressed_ph_blocks` avoids scalar dot products.
 struct PhExchangeTable {
@@ -1439,7 +1601,7 @@ pub(in crate::dcb) fn solve_ccsd_core_with_guess(
     cfg: &LccsdConfig,
     guess: Option<&CcsdCore>,
 ) -> CcsdCore {
-    let use_gemm = cs.core_indices.len() * cs.virt_indices.len() >= GEMM_BATCH_THRESHOLD;
+    let use_gemm = should_use_gemm_batching(cs);
     solve_ccsd_core_impl(cs, cfg, guess, use_gemm)
 }
 

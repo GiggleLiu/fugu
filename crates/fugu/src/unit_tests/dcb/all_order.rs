@@ -4522,3 +4522,53 @@ fn test_ccsd_core_batched_gemm_matches_direct_path() {
         }
     }
 }
+
+#[test]
+fn test_ccsd_gemm_batching_respects_memory_budget() {
+    let mut cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+    cfg.r_max = 35.0;
+    cfg.n_spans = 20;
+    cfg.order_k = 7;
+    cfg.n_gauss = 9;
+    cfg.l_max = 4;
+    let df = DiracFockAtom::solve(cfg);
+
+    // Compact FNO-sized virtual space (nc = 4, nv = 5 * 6 = 30 -> nc * nv = 120 >= 64)
+    // stays well within the 512 MiB budget and enables GEMM batching.
+    let compact_cfg = LccsdConfig {
+        l_max: 2,
+        n_virt_per_kappa: 6,
+        k_max: 4,
+        kernel_rank_tol: 1.0e-10,
+        ..Default::default()
+    };
+    let cs_compact = CoulombSpace::build(&df, &compact_cfg);
+    assert!(
+        ccsd::should_use_gemm_batching(&cs_compact),
+        "compact space (nc={}, nv={}, est={} B) should enable GEMM batching",
+        cs_compact.core_indices.len(),
+        cs_compact.virt_indices.len(),
+        ccsd::estimated_gemm_batch_bytes(&cs_compact)
+    );
+
+    // Large uncontracted virtual space (l_max = 4 -> 9 kappas * 14 = 126 virtuals)
+    // would require multi-GiB dense vv_dots / v_pp_j caches and must fall back cleanly.
+    let large_cfg = LccsdConfig {
+        l_max: 4,
+        n_virt_per_kappa: 14,
+        k_max: 8,
+        kernel_rank_tol: 1.0e-10,
+        ..Default::default()
+    };
+    let cs_large = CoulombSpace::build(&df, &large_cfg);
+    let est_large = ccsd::estimated_gemm_batch_bytes(&cs_large);
+    assert!(
+        est_large > 512 * 1024 * 1024,
+        "expected large uncontracted virtual space (nv={}) to exceed 512 MiB, got {est_large} B",
+        cs_large.virt_indices.len()
+    );
+    assert!(
+        !ccsd::should_use_gemm_batching(&cs_large),
+        "large virtual space ({est_large} B) must fall back to the direct low-rank path"
+    );
+}

@@ -138,3 +138,105 @@ fn test_symmetric_eigen_lowest_matches_full_eigen() {
         assert!((ov - 1.0).abs() < 1.0e-10, "root {r} eigenvector overlap {ov}");
     }
 }
+
+#[test]
+fn test_symmetric_eigen_lowest_handles_large_root_count_above_44() {
+    let n = 320;
+    let k = 45;
+    let mut h = Mat::<f64>::zeros(n, n);
+    for i in 0..n {
+        h[(i, i)] = (i as f64) * 0.4 - 5.0;
+        for j in (i + 1)..n {
+            let v = 0.06 / (1.0 + ((i + j) as f64) * 0.2) * ((i * 5 + j * 11) as f64).cos();
+            h[(i, j)] = v;
+            h[(j, i)] = v;
+        }
+    }
+    let (full_vals, _) = symmetric_eigen_presym(&h);
+    let (dav_vals, dav_vecs) = symmetric_eigen_lowest(&h, k);
+    assert_eq!(dav_vals.len(), k);
+    assert_eq!(dav_vecs.ncols(), k);
+    for r in 0..k {
+        assert!(
+            (dav_vals[r] - full_vals[r]).abs() < 1.0e-11,
+            "k={k} root {r} mismatch: dav={}, full={}",
+            dav_vals[r],
+            full_vals[r]
+        );
+    }
+}
+
+#[test]
+fn test_symmetric_eigen_lowest_finds_disconnected_lower_block() {
+    // Disconnected 2x2 block at diagonals 1.1 with off-diagonal 0.2 (eigenvalue 0.9) sitting
+    // above ten isolated diagonals at 1.0, plus remaining diagonals at 2.0.
+    let n = 320;
+    let mut h = Mat::<f64>::zeros(n, n);
+    for i in 0..10 {
+        h[(i, i)] = 1.0;
+    }
+    h[(10, 10)] = 1.1;
+    h[(11, 11)] = 1.1;
+    h[(10, 11)] = 0.2;
+    h[(11, 10)] = 0.2;
+    for i in 12..n {
+        h[(i, i)] = 2.0;
+    }
+    let (vals, vecs) = symmetric_eigen_lowest(&h, 1);
+    assert!(
+        (vals[0] - 0.9).abs() < 1.0e-11,
+        "expected 0.9 from disconnected 2x2 block, got {}",
+        vals[0]
+    );
+    let hv = matmul(&h, &vecs);
+    let res: f64 =
+        (0..n).map(|i| (hv[(i, 0)] - vals[0] * vecs[(i, 0)]).powi(2)).sum::<f64>().sqrt();
+    assert!(res < 1.0e-11, "eigenvector residual {res:.3e}");
+
+    // Harder adversarial case: 30 isolated diagonals at 1.0 AND 30 strongly-coupled high-energy
+    // rows at diag = 10.0 (whose loose L1 Gershgorin bounds drop below 0) crowd out the hidden
+    // disconnected 4x4 block at indices 200..204 (diag = 1.2, off = -0.08 -> eigenvalue 0.96).
+    let mut h2 = Mat::<f64>::zeros(n, n);
+    for i in 0..30 {
+        h2[(i, i)] = 1.0;
+    }
+    for i in 30..60 {
+        h2[(i, i)] = 10.0;
+        for j in (i + 1)..60 {
+            let v = 0.65 * (((i * 17 + j * 31) as f64).sin());
+            h2[(i, j)] = v;
+            h2[(j, i)] = v;
+        }
+    }
+    for i in 60..n {
+        h2[(i, i)] = 2.0 + 0.005 * (i as f64);
+    }
+    for i in 200..204 {
+        h2[(i, i)] = 1.2;
+        for j in 200..204 {
+            if i != j {
+                h2[(i, j)] = -0.08;
+            }
+        }
+    }
+    let (full2, _) = symmetric_eigen_presym(&h2);
+    let (dav2, vecs2) = symmetric_eigen_lowest(&h2, 2);
+    assert!(
+        (dav2[0] - full2[0]).abs() < 1.0e-11,
+        "hidden 4x4 block root 0 mismatch: dav={}, full={}",
+        dav2[0],
+        full2[0]
+    );
+    assert!(
+        (dav2[1] - full2[1]).abs() < 1.0e-11,
+        "hidden 4x4 block root 1 mismatch: dav={}, full={}",
+        dav2[1],
+        full2[1]
+    );
+    let hv2 = matmul(&h2, &vecs2);
+    for r in 0..2 {
+        let res2: f64 =
+            (0..n).map(|i| (hv2[(i, r)] - dav2[r] * vecs2[(i, r)]).powi(2)).sum::<f64>().sqrt();
+        assert!(res2 < 1.0e-11, "hidden block root {r} residual {res2:.3e}");
+    }
+}
