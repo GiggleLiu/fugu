@@ -245,8 +245,8 @@ impl Default for CcsdIsotopeConfig {
     fn default() -> Self {
         Self {
             l_max: 3,
-            n_virt_per_kappa: 10,
-            n_spans: 24,
+            n_virt_per_kappa: 14,
+            n_spans: 32,
             r_max: 40.0,
             core_min_energy_au: Some(-3.0),
         }
@@ -511,6 +511,12 @@ fn validate_ccsd_isotope_basis(basis: &CcsdIsotopeConfig, max_l: usize) -> Resul
             && basis.r_max >= 10.0,
         "CCSD isotope shift requires l_max >= max(state l, 1), n_virt >= 2, n_spans >= 12 and r_max >= 10 a0"
     );
+    if let Some(core_min) = basis.core_min_energy_au {
+        ensure!(
+            core_min.is_finite() && core_min < 0.0,
+            "CCSD isotope shift core_min_energy_au must be finite and negative (got {core_min})"
+        );
+    }
     Ok(())
 }
 

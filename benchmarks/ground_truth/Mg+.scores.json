@@ -191,7 +191,7 @@
       "status": "fail",
       "reference": 3084.905,
       "s_ref": 0.093,
-      "calc": 3025.8695774136954,
+      "calc": 3013.1873215879627,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -201,8 +201,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 59.0354,
-      "r": 634.789
+      "absolute_miss": 71.7177,
+      "r": 771.158
     },
     {
       "id": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
@@ -215,7 +215,7 @@
       "status": "fail",
       "reference": 3087.56,
       "s_ref": 0.087,
-      "calc": 3012.8206773643033,
+      "calc": 3000.459894063872,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -225,8 +225,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 74.7393,
-      "r": 859.073
+      "absolute_miss": 87.1001,
+      "r": 1001.15
     },
     {
       "id": "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009",

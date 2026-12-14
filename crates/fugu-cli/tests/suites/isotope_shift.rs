@@ -289,4 +289,22 @@ fn test_cc_isotope_shift_opt_in_and_rydberg_dispatch() {
         "-5.0",
     ]);
     assert_eq!(frozen["components"]["basis"]["core_min_energy_au"], json!(-5.0));
+
+    // Nonfinite or positive --cc-core-min-ha values must be rejected explicitly.
+    for bad in ["NaN", "inf", "-inf", "1.0"] {
+        assert_error(
+            &[
+                "transition",
+                "7Li",
+                "2S1/2",
+                "2P3/2",
+                "--isotope-reference",
+                "6",
+                "--cc-isotope-shift",
+                "--cc-core-min-ha",
+                bad,
+            ],
+            "--cc-core-min-ha",
+        );
+    }
 }

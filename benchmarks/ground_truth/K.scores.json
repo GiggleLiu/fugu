@@ -2288,7 +2288,7 @@
       "status": "fail",
       "reference": 235.0,
       "s_ref": 2.0,
-      "calc": 249.3078044396474,
+      "calc": 247.57602687837257,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -2298,8 +2298,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 14.3078,
-      "r": 7.1539
+      "absolute_miss": 12.576,
+      "r": 6.28801
     },
     {
       "id": "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
@@ -2312,7 +2312,7 @@
       "status": "fail",
       "reference": 207.0,
       "s_ref": 13.0,
-      "calc": 249.3078044396474,
+      "calc": 247.57602687837257,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -2322,8 +2322,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 42.3078,
-      "r": 3.25445
+      "absolute_miss": 40.576,
+      "r": 3.12123
     },
     {
       "id": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
@@ -2896,7 +2896,7 @@
       "status": "fail",
       "reference": 235.27,
       "s_ref": 0.33,
-      "calc": 261.34049785812783,
+      "calc": 257.59104844909876,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -2906,8 +2906,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 26.0705,
-      "r": 79.0015
+      "absolute_miss": 22.321,
+      "r": 67.6395
     },
     {
       "id": "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
@@ -2920,7 +2920,7 @@
       "status": "fail",
       "reference": 454.2,
       "s_ref": 0.8,
-      "calc": 478.1842952433689,
+      "calc": 474.7557786412134,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -2930,8 +2930,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 23.9843,
-      "r": 29.9804
+      "absolute_miss": 20.5558,
+      "r": 25.6947
     },
     {
       "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
@@ -2944,7 +2944,7 @@
       "status": "fail",
       "reference": 456.1,
       "s_ref": 0.8,
-      "calc": 478.1842952433689,
+      "calc": 474.7557786412134,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -2954,8 +2954,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 22.0843,
-      "r": 27.6054
+      "absolute_miss": 18.6558,
+      "r": 23.3197
     },
     {
       "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
@@ -2968,7 +2968,7 @@
       "status": "fail",
       "reference": 456.6,
       "s_ref": 1.6,
-      "calc": 478.1842952433689,
+      "calc": 474.7557786412134,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -2978,8 +2978,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 21.5843,
-      "r": 13.4902
+      "absolute_miss": 18.1558,
+      "r": 11.3474
     },
     {
       "id": "k41.transition_frequency.4s1_2-4p1_2.tiecke",

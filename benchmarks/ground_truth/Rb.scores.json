@@ -52,7 +52,7 @@
       "status": "fail",
       "reference": 77.586,
       "s_ref": 0.07,
-      "calc": 68.92806201278151,
+      "calc": 67.31005408538992,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -62,8 +62,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 8.65794,
-      "r": 123.685
+      "absolute_miss": 10.2759,
+      "r": 146.799
     },
     {
       "id": "rb.isotope_shift.5s1_2-5p3_2.banerjee2002",
@@ -76,7 +76,7 @@
       "status": "fail",
       "reference": 77.94,
       "s_ref": 0.05,
-      "calc": 65.7460075702962,
+      "calc": 64.11624438336524,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -86,8 +86,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 12.194,
-      "r": 243.88
+      "absolute_miss": 13.8238,
+      "r": 276.475
     },
     {
       "id": "rb.isotope_shift.7s1_2.barmes2013",
@@ -100,7 +100,7 @@
       "status": "fail",
       "reference": 131533.2,
       "s_ref": 14.79,
-      "calc": 123174.9145320304,
+      "calc": 121724.34655107389,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -110,8 +110,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 8358.29,
-      "r": 565.131
+      "absolute_miss": 9808.85,
+      "r": 663.208
     },
     {
       "id": "rb.lifetime.30s1_2.nascimento2006",
@@ -7122,7 +7122,7 @@
       "status": "fail",
       "reference": 77.583,
       "s_ref": 0.012,
-      "calc": 68.92806201278151,
+      "calc": 67.31005408538992,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -7132,8 +7132,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 8.65494,
-      "r": 721.245
+      "absolute_miss": 10.2729,
+      "r": 856.079
     },
     {
       "id": "rb87.isotope_shift.5s1_2-5p3_2.steck",
@@ -7146,7 +7146,7 @@
       "status": "fail",
       "reference": 78.095,
       "s_ref": 0.012,
-      "calc": 65.7460075702962,
+      "calc": 64.11624438336524,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -7156,8 +7156,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 12.349,
-      "r": 1029.08
+      "absolute_miss": 13.9788,
+      "r": 1164.9
     },
     {
       "id": "rb87.lifetime.5d3_2.sheng2008",

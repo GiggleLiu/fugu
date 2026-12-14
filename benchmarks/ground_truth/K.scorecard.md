@@ -147,20 +147,20 @@ N = 6, median r = 150416, within 1: 0, within 3: 0, within 10: 0.
 
 ## isotope_shift
 
-N = 6, median r = 20.5478, within 1: 0, within 3: 0, within 10: 2.
+N = 6, median r = 17.3336, within 1: 0, within 3: 0, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 23.0343 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 19.6058 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k40.isotope_shift.4s-5p1_2.39_40.behrle2011 | 235 MHz | 2.00000 | 249.308 | 14.3078 | 7.15390 | fail |  |  |
-| k40.isotope_shift.4s-5p1_2.39_40.iwata2010 | 207 MHz | 13.0000 | 249.308 | 42.3078 | 3.25445 | fail |  |  |
-| k41.isotope_shift.4s-4p1_2.39_41.bendali1981 | 235.27 MHz | 0.330000 | 261.340 | 26.0705 | 79.0015 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.behrle2011 | 454.2 MHz | 0.800000 | 478.184 | 23.9843 | 29.9804 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.halloran2009 | 456.1 MHz | 0.800000 | 478.184 | 22.0843 | 27.6054 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot | 456.6 MHz | 1.60000 | 478.184 | 21.5843 | 13.4902 | fail |  |  |
+| k40.isotope_shift.4s-5p1_2.39_40.behrle2011 | 235.0 MHz | 2 | 247.576 | 12.5760 | 6.28801 | fail |  |  |
+| k40.isotope_shift.4s-5p1_2.39_40.iwata2010 | 207.0 MHz | 13 | 247.576 | 40.5760 | 3.12123 | fail |  |  |
+| k41.isotope_shift.4s-4p1_2.39_41.bendali1981 | 235.27 MHz | 0.330000 | 257.591 | 22.3210 | 67.6395 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.behrle2011 | 454.2 MHz | 0.800000 | 474.756 | 20.5558 | 25.6947 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.halloran2009 | 456.1 MHz | 0.800000 | 474.756 | 18.6558 | 23.3197 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot | 456.6 MHz | 1.60000 | 474.756 | 18.1558 | 11.3474 | fail |  |  |
 
 ## lande_g_factor
 
@@ -253,7 +253,7 @@ N = 2, median r = 1.94020, within 1: 1, within 3: 1, within 10: 2.
 | hyperfine_constant | 110 | 90 | 0 | 20 rows | rel 0.0263317 | 0 | 0 | 11 | 24 | 21 | — |
 | hyperfine_splitting | 7 | 7 | 0 |  | rel 0.00260621 | 0 | 0 | 6 | 0 | 0 | — |
 | ionization_energy | 4 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| isotope_shift | 6 | 6 | 0 |  | abs 23.0343 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 6 | 6 | 0 |  | abs 19.6058 MHz | — | — | — | — | — | 0 |
 | level_energy | 94 | 33 | 0 |  | rel 1.08505e-9 | 30 | 0 | 0 | 0 | 0 | — |
 | lifetime | 16 | 6 | 0 |  | rel 0.00398107 | 0 | 0 | 5 | 1 | 0 | — |
 | transition_frequency | 46 | 7 | 0 |  | rel 1.56995e-7 | 2 | 0 | 0 | 0 | 0 | — |

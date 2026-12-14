@@ -53,10 +53,10 @@ pub(super) struct Args {
     /// Maximum partial wave l_max for --cc-isotope-shift (defaults to 3)
     #[arg(long, requires = "cc_isotope_shift")]
     cc_l_max: Option<usize>,
-    /// Virtual orbitals per kappa for --cc-isotope-shift (defaults to 10)
+    /// Virtual orbitals per kappa for --cc-isotope-shift (defaults to 14)
     #[arg(long, requires = "cc_isotope_shift")]
     cc_n_virt: Option<usize>,
-    /// Radial B-spline spans for --cc-isotope-shift (defaults to 24)
+    /// Radial B-spline spans for --cc-isotope-shift (defaults to 32)
     #[arg(long, requires = "cc_isotope_shift")]
     cc_n_spans: Option<usize>,
     /// Minimum active core orbital energy in Ha for --cc-isotope-shift (defaults to -3.0; 0.0 correlates all core shells)
@@ -282,6 +282,10 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
             basis.n_spans = n_spans;
         }
         if let Some(core_min) = args.cc_core_min_ha {
+            anyhow::ensure!(
+                core_min.is_finite() && core_min <= 0.0,
+                "--cc-core-min-ha must be finite and <= 0.0 (got {core_min})"
+            );
             basis.core_min_energy_au = (core_min < 0.0).then_some(core_min);
         }
         let cache = crate::cache_dir_for(cli);
