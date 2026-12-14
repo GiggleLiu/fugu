@@ -336,13 +336,20 @@ impl DeaTensor {
         left.iter().zip(y).map(|(l, v)| l * v).sum()
     }
 
+    /// Checked directed reduced matrix element `<L_bra || Obar || R_ket>` between two `DeaRoot`s.
+    pub fn try_matrix_element(&self, bra: &DeaRoot, ket: &DeaRoot) -> Result<f64> {
+        ensure!(bra.sector == self.bra_sector, "DEA bra sector mismatch");
+        ensure!(ket.sector == self.ket_sector, "DEA ket sector mismatch");
+        ensure!(bra.basis_key == self.basis_key, "DEA bra reference mismatch");
+        ensure!(ket.basis_key == self.basis_key, "DEA ket reference mismatch");
+        ensure!(bra.left.len() == self.n_bra_2p + self.n_bra_3p, "DEA bra dimension mismatch");
+        ensure!(ket.right.len() == self.n_ket_2p + self.n_ket_3p, "DEA ket dimension mismatch");
+        Ok(self.moment(&bra.left, &ket.right))
+    }
+
     /// Convenience directed reduced matrix element `<L_bra || Obar || R_ket>` between two `DeaRoot`s.
     pub fn matrix_element(&self, bra: &DeaRoot, ket: &DeaRoot) -> f64 {
-        assert_eq!(bra.sector, self.bra_sector, "DEA bra sector mismatch");
-        assert_eq!(ket.sector, self.ket_sector, "DEA ket sector mismatch");
-        assert_eq!(bra.basis_key, self.basis_key, "DEA bra reference mismatch");
-        assert_eq!(ket.basis_key, self.basis_key, "DEA ket reference mismatch");
-        self.moment(&bra.left, &ket.right)
+        self.try_matrix_element(bra, ket).expect("invalid DEA tensor matrix element arguments")
     }
 
     /// Diagonal reduced expectation value `<L || Obar || R>`.
@@ -443,8 +450,8 @@ impl DeaTensor {
             fwd.basis_key == rev.basis_key,
             "transition tensors belong to different references"
         );
-        let ab = fwd.matrix_element(bra, ket);
-        let ba = rev.matrix_element(ket, bra);
+        let ab = fwd.try_matrix_element(bra, ket)?;
+        let ba = rev.try_matrix_element(ket, bra)?;
         Ok((ab.abs() * ba.abs()).sqrt())
     }
 

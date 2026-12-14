@@ -379,12 +379,18 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
     assert!((solver::dot(&r1[0].left, &r1[0].right) - 1.0).abs() < 1e-12);
     assert!((solver::dot(&r1[0].left, &r1[1].right)).abs() < 1e-12);
 
-    // 4. Reject mismatched tensor ranks in `DeaTensor::transition_strength` (M1 rank 1 vs E2 rank 2).
+    // 4. Reject mismatched tensor ranks and incompatible root/sector pairings without panicking.
     let r2 = s2o.solve(1, 1e-12).unwrap();
     let m1_12 = DeaTensor::new(&s1o, &s2o, 1, &m1_red).unwrap();
+    let m1_21 = DeaTensor::new(&s2o, &s1o, 1, &m1_red).unwrap();
     let e2_21 = DeaTensor::new(&s2o, &s1o, 2, &e2_red).unwrap();
     let rank_err = DeaTensor::transition_strength(&m1_12, &e2_21, &r1[0], &r2[0]).unwrap_err();
     assert!(rank_err.to_string().contains("rank"), "{rank_err}");
+    let order_err = DeaTensor::transition_strength(&m1_12, &m1_21, &r2[0], &r1[0]).unwrap_err();
+    assert!(order_err.to_string().contains("sector mismatch"), "{order_err}");
+    let rev_err = DeaTensor::transition_strength(&m1_12, &m1_12, &r1[0], &r2[0]).unwrap_err();
+    assert!(rev_err.to_string().contains("sector mismatch"), "{rev_err}");
+    assert!(DeaTensor::transition_strength(&m1_12, &m1_21, &r1[0], &r2[0]).is_ok());
 }
 
 #[test]

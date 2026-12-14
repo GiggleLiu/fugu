@@ -35,8 +35,20 @@ fn test_divalent_hyperfine_sector_9be_invariants_and_json_cache_round_trip() {
         radius,
         DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
     );
-    let table =
-        solve_divalent_hyperfine_sector(cfg, 2, 3, 3, 1, 1, 2, nuc.spin.value, mu, q).unwrap();
+    let (table, complete) =
+        solve_divalent_hyperfine_sector(cfg.clone(), 2, 3, 3, 1, 1, 8, nuc.spin.value, mu, q)
+            .unwrap();
+    assert!(complete, "9Be J=1 odd sector must resolve completely");
+
+    // Adaptive root search must step past 2p^2 3P1 in 9Be J=1 even to resolve both 3S1 and 3D1.
+    let mut cfg_d = cfg;
+    cfg_d.r_max = 35.0;
+    cfg_d.n_spans = 24;
+    let (even_j1, even_j1_complete) =
+        solve_divalent_hyperfine_sector(cfg_d, 2, 4, 3, 1, 0, 8, nuc.spin.value, mu, q).unwrap();
+    assert!(even_j1_complete, "9Be J=1 even sector must resolve completely");
+    assert!(find_divalent_entry(&even_j1, 0, 1).is_some(), "9Be 3_3S1 must resolve");
+    assert!(find_divalent_entry(&even_j1, 2, 1).is_some(), "9Be 3_3D1 must resolve past 2p^2 3P1");
 
     // JSON disk-cache serialization must succeed and round-trip without loss.
     let bytes =

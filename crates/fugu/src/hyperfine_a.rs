@@ -821,21 +821,18 @@ fn divalent_hyperfine_with_cache(
         ));
     }
 
-    let nroots = match (j_tot, parity) {
-        (1, 1) | (1, 0) | (2, 0) => 2usize,
-        (2, 1) | (3, 0) => 1usize,
-        _ => {
-            return Err(format!(
-                "unsupported divalent hyperfine sector (J={j_tot}, parity={parity}) for {label}"
-            ));
-        }
-    };
+    if expected_divalent_sector_terms(j_tot, parity).is_none() {
+        return Err(format!(
+            "unsupported divalent hyperfine sector (J={j_tot}, parity={parity}) for {label}"
+        ));
+    }
 
     const DEA_L_MAX: usize = 3;
     const DEA_N_FNO: usize = 4;
     const DEA_R_MAX: f64 = 40.0;
     const DEA_N_SPANS: usize = 32;
     const DEA_MAX_CORE_NL: usize = 3;
+    const DEA_MAX_SECTOR_ROOTS: usize = 8;
 
     let occupied_l = core.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
     let mut cfg = DcbConfig::standard(z, Some(nucleus.a), z_net);
@@ -861,7 +858,7 @@ fn divalent_hyperfine_with_cache(
             DEA_MAX_CORE_NL,
             j_tot,
             parity,
-            nroots,
+            DEA_MAX_SECTOR_ROOTS,
             spin,
             mu.value,
             q_value,
@@ -885,12 +882,12 @@ fn divalent_hyperfine_with_cache(
             DEA_MAX_CORE_NL,
             j_tot,
             parity,
-            nroots,
+            DEA_MAX_SECTOR_ROOTS,
         );
         let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path = dir.join(format!(
-            "hyperfine_dea_v1_z{z}_a{}_q{charge}_j{j_tot}_p{parity}_{hash:016x}.json",
+            "hyperfine_dea_v2_z{z}_a{}_q{charge}_j{j_tot}_p{parity}_{hash:016x}.json",
             nucleus.a
         ));
         let cached = std::fs::read(&path)
@@ -899,23 +896,27 @@ fn divalent_hyperfine_with_cache(
         if let Some(table) = cached {
             table
         } else {
-            let table = solve()?;
-            serde_json::to_vec(&table)
-                .ok()
-                .and_then(|bytes| {
-                    let cached = serde_json::from_slice(&bytes).ok()?;
-                    let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
-                    Some(cached)
-                })
-                .unwrap_or(table)
+            let (table, complete) = solve()?;
+            if complete {
+                serde_json::to_vec(&table)
+                    .ok()
+                    .and_then(|bytes| {
+                        let cached = serde_json::from_slice(&bytes).ok()?;
+                        let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
+                        Some(cached)
+                    })
+                    .unwrap_or(table)
+            } else {
+                table
+            }
         }
     } else {
-        solve()?
+        solve()?.0
     };
     #[cfg(target_arch = "wasm32")]
     let table = {
         let _ = cache_dir;
-        solve()?
+        solve()?.0
     };
 
     let constants = find_divalent_entry(&table, parsed.l, s_int).ok_or_else(|| {
@@ -1029,6 +1030,57 @@ fn coherent_2p_box_edge_weight(
     total.max(0.0)
 }
 
+fn expected_divalent_sector_terms(j_tot: usize, parity: u8) -> Option<&'static [(usize, usize)]> {
+    match (j_tot, parity) {
+        (1, 1) => Some(&[(1, 1), (1, 0)]),
+        (2, 1) => Some(&[(1, 1)]),
+        (1, 0) => Some(&[(0, 1), (2, 1)]),
+        (2, 0) => Some(&[(2, 1), (2, 0)]),
+        (3, 0) => Some(&[(2, 1)]),
+        _ => None,
+    }
+}
+
+fn classify_divalent_root(
+    j_tot: usize,
+    parity: u8,
+    gj: f64,
+    lw: [f64; 3],
+) -> Option<(usize, usize)> {
+    match (j_tot, parity) {
+        (1, 1) if lw[1] > 0.5 => {
+            if (gj - 1.501).abs() < 0.25 {
+                Some((1, 1))
+            } else if (gj - 1.000).abs() < 0.25 {
+                Some((1, 0))
+            } else {
+                None
+            }
+        }
+        (2, 1) if lw[1] > 0.5 && (gj - 1.501).abs() < 0.25 => Some((1, 1)),
+        (1, 0) => {
+            if lw[0] > 0.5 && (gj - 2.002).abs() < 0.25 {
+                Some((0, 1))
+            } else if lw[2] > 0.5 && (gj - 0.500).abs() < 0.25 {
+                Some((2, 1))
+            } else {
+                None
+            }
+        }
+        (2, 0) if lw[2] > 0.5 => {
+            if (gj - 7.0 / 6.0).abs() < 0.08 {
+                Some((2, 1))
+            } else if (gj - 1.000).abs() < 0.08 {
+                Some((2, 0))
+            } else {
+                None
+            }
+        }
+        (3, 0) if lw[2] > 0.5 && (gj - 4.0 / 3.0).abs() < 0.25 => Some((2, 1)),
+        _ => None,
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn solve_divalent_hyperfine_sector(
     cfg: DcbConfig,
@@ -1037,11 +1089,11 @@ fn solve_divalent_hyperfine_sector(
     max_core_nl: usize,
     j_tot: usize,
     parity: u8,
-    nroots: usize,
+    max_sector_roots: usize,
     spin: f64,
     mu: f64,
     q: Option<f64>,
-) -> Result<DivalentHyperfineSectorTable, String> {
+) -> Result<(DivalentHyperfineSectorTable, bool), String> {
     let df = DiracFockAtom::solve(cfg);
     if !df.scf_converged {
         return Err(format!(
@@ -1107,21 +1159,73 @@ fn solve_divalent_hyperfine_sector(
         ));
     }
 
+    let expected = expected_divalent_sector_terms(j_tot, parity).ok_or_else(|| {
+        format!("unsupported divalent hyperfine sector (J={j_tot}, parity={parity})")
+    })?;
     let mut sector = DeaHamiltonian::new(&cs, &cc, j_tot, parity).map_err(|e| e.to_string())?;
-    let n_solve = nroots.min(sector.dimension());
-    if n_solve == 0 {
+    let max_roots = max_sector_roots.min(sector.dimension());
+    if max_roots == 0 {
         return Err(format!("empty DEA sector (J={j_tot}, parity={parity})"));
     }
-    let roots = sector.solve(n_solve, 1e-7).map_err(|e| e.to_string())?;
+    let e_ion_upper = sector.first_ionization_threshold().map_err(|e| e.to_string())?;
+    let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
+    let t_g = DeaTensor::new(&sector, &sector, 1, &m1_g).map_err(|e| e.to_string())?;
+
+    let jf = j_tot as f64;
+    let np = sector.pairs.len();
+
+    let ns_nl_weights =
+        |pairs: &[crate::dcb::cc::dea::DeaPair], root: &DeaRoot| -> (f64, [f64; 3]) {
+            let mut l_weights = [0.0_f64; 3];
+            let mut p2_sum = 0.0_f64;
+            for (p_idx, pair) in pairs.iter().enumerate() {
+                let w = root.right[p_idx] * root.right[p_idx];
+                p2_sum += w;
+                let (la, lb) = (cs.orbs[pair.a].l, cs.orbs[pair.b].l);
+                let (lo, hi) = (la.min(lb), la.max(lb));
+                if lo == 0 && hi <= 2 {
+                    l_weights[hi] += w;
+                }
+            }
+            (p2_sum, l_weights)
+        };
+
+    // Expand the Davidson search past doubly-excited intruders (e.g. 2p^2 below 2s3d in 9Be)
+    // until every expected principal term in this sector is resolved, the ionization threshold
+    // is reached, or `max_roots` is hit.
+    let mut n_solve = expected.len().min(max_roots);
+    let (roots, matched, complete) = loop {
+        let roots = sector.solve(n_solve, 1e-7).map_err(|e| e.to_string())?;
+        let mut matched: Vec<((usize, usize), usize)> = Vec::new();
+        for (idx, root) in roots.iter().enumerate() {
+            if root.energy >= e_ion_upper {
+                continue;
+            }
+            let (_, lw) = ns_nl_weights(&sector.pairs, root);
+            let gj = lande_g(jf, t_g.expectation(root));
+            if let Some(term) = classify_divalent_root(j_tot, parity, gj, lw) {
+                if !matched.iter().any(|(t, _)| *t == term) {
+                    matched.push((term, idx));
+                }
+            }
+        }
+        let all_found = expected.iter().all(|term| matched.iter().any(|(t, _)| t == term));
+        let reached_threshold = roots.last().is_some_and(|r| r.energy >= e_ion_upper);
+        let exhausted_sector = n_solve >= sector.dimension();
+        if all_found || reached_threshold || exhausted_sector || n_solve >= max_roots {
+            let complete = all_found || reached_threshold || exhausted_sector;
+            break (roots, matched, complete);
+        }
+        n_solve = (n_solve + 2).min(max_roots);
+    };
+
     sector.release_action_plans();
     let m1_ball = reduced_m1_matrix(&df, &cs, ball);
     let m1_point = reduced_m1_matrix(&df, &cs, point);
-    let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
     let e2_hfs = q.map(|qv| (qv, reduced_e2_hfs_matrix(&df, &cs, quadrupole)));
 
     let t_m1_ball = DeaTensor::new(&sector, &sector, 1, &m1_ball).map_err(|e| e.to_string())?;
     let t_m1_point = DeaTensor::new(&sector, &sector, 1, &m1_point).map_err(|e| e.to_string())?;
-    let t_g = DeaTensor::new(&sector, &sector, 1, &m1_g).map_err(|e| e.to_string())?;
     let t_e2 = e2_hfs
         .as_ref()
         .map(|(qv, mat)| {
@@ -1135,21 +1239,8 @@ fn solve_divalent_hyperfine_sector(
     let edge_overlaps = virtual_edge_overlap_matrices(&df, &cs);
     let (_, bare_ci_evecs) = sector.bare_2p_ci_eigenstates();
 
-    let jf = j_tot as f64;
-    let np = sector.pairs.len();
-
-    let eval_root = |root: &DeaRoot| -> Result<(f64, [f64; 3], HyperfineConstants), String> {
-        let mut l_weights = [0.0_f64; 3];
-        let mut p2_sum = 0.0_f64;
-        for (p_idx, pair) in sector.pairs.iter().enumerate() {
-            let w = root.right[p_idx] * root.right[p_idx];
-            p2_sum += w;
-            let (la, lb) = (cs.orbs[pair.a].l, cs.orbs[pair.b].l);
-            let (lo, hi) = (la.min(lb), la.max(lb));
-            if lo == 0 && hi <= 2 {
-                l_weights[hi] += w;
-            }
-        }
+    let eval_root = |root: &DeaRoot| -> Result<HyperfineConstants, String> {
+        let (p2_sum, _) = ns_nl_weights(&sector.pairs, root);
         let norm2 = p2_sum.sqrt();
         let amps_2p: Vec<f64> = if norm2 > 0.0 {
             root.right[..np].iter().map(|&c| c / norm2).collect()
@@ -1177,7 +1268,6 @@ fn solve_divalent_hyperfine_sector(
         } else {
             vec![0.0; np]
         };
-        let gj = lande_g(jf, t_g.expectation(root));
         let a = a_mhz(t_m1_ball.expectation(root), jf, spin, mu);
         let a_bare = a_mhz(
             bare_2p_reduced_expectation(&cs, &sector.pairs, j_tot, &bare_ci_vec, 1, &m1_ball),
@@ -1198,92 +1288,14 @@ fn solve_divalent_hyperfine_sector(
         } else {
             (None, None)
         };
-        let hc = hyperfine_constants(a, a_bare, a_point, b, b_bare, edge)?;
-        Ok((gj, l_weights, hc))
+        hyperfine_constants(a, a_bare, a_point, b, b_bare, edge)
     };
 
-    let e_ion_upper = sector.first_ionization_threshold().map_err(|e| e.to_string())?;
-    let mut evaluated = Vec::with_capacity(roots.len());
-    for root in &roots {
-        if root.energy >= e_ion_upper {
-            continue;
-        }
-        evaluated.push(eval_root(root)?);
+    let mut table = Vec::with_capacity(matched.len());
+    for ((l, s), idx) in matched {
+        table.push(DivalentSectorEntry { l, s, constants: eval_root(&roots[idx])? });
     }
-
-    let mut table = Vec::new();
-    let mut push_unique = |l: usize, s: usize, constants: HyperfineConstants| {
-        if !table.iter().any(|e: &DivalentSectorEntry| e.l == l && e.s == s) {
-            table.push(DivalentSectorEntry { l, s, constants });
-        }
-    };
-    match (j_tot, parity) {
-        (1, 1) => {
-            let mut sp_roots: Vec<_> =
-                evaluated.into_iter().filter(|(_, lw, _)| lw[1] > 0.5).collect();
-            sp_roots.sort_by(|a, b| b.0.total_cmp(&a.0));
-            if sp_roots.len() >= 2 {
-                let (g3, _, ref hc3) = sp_roots[0];
-                let (g1, _, ref hc1) = sp_roots[1];
-                if (g3 - 1.501).abs() < 0.25 {
-                    push_unique(1, 1, hc3.clone());
-                }
-                if (g1 - 1.000).abs() < 0.25 {
-                    push_unique(1, 0, hc1.clone());
-                }
-            } else if let Some((g, _, hc)) = sp_roots.into_iter().next() {
-                if (g - 1.501).abs() < 0.25 {
-                    push_unique(1, 1, hc);
-                } else if (g - 1.000).abs() < 0.25 {
-                    push_unique(1, 0, hc);
-                }
-            }
-        }
-        (2, 1) => {
-            if let Some((g, lw, hc)) = evaluated.into_iter().next() {
-                if lw[1] > 0.5 && (g - 1.501).abs() < 0.25 {
-                    push_unique(1, 1, hc);
-                }
-            }
-        }
-        (2, 0) => {
-            let mut sd_roots: Vec<_> =
-                evaluated.into_iter().filter(|(_, lw, _)| lw[2] > 0.5).collect();
-            sd_roots.sort_by(|a, b| b.0.total_cmp(&a.0));
-            if sd_roots.len() >= 2 {
-                let (g3, _, ref hc3) = sd_roots[0];
-                let (g1, _, ref hc1) = sd_roots[1];
-                if g3 > g1 + 0.05 && (g3 - 7.0 / 6.0).abs() < 0.15 && (g1 - 1.0).abs() < 0.15 {
-                    push_unique(2, 1, hc3.clone());
-                    push_unique(2, 0, hc1.clone());
-                }
-            } else if let Some((g, _, hc)) = sd_roots.into_iter().next() {
-                if (g - 7.0 / 6.0).abs() < 0.05 {
-                    push_unique(2, 1, hc);
-                } else if (g - 1.0).abs() < 0.05 {
-                    push_unique(2, 0, hc);
-                }
-            }
-        }
-        (1, 0) => {
-            for (g, lw, hc) in evaluated {
-                if lw[0] > 0.5 && (g - 2.002).abs() < 0.25 {
-                    push_unique(0, 1, hc);
-                } else if lw[2] > 0.5 && (g - 0.500).abs() < 0.25 {
-                    push_unique(2, 1, hc);
-                }
-            }
-        }
-        (3, 0) => {
-            if let Some((g, lw, hc)) = evaluated.into_iter().next() {
-                if lw[2] > 0.5 && (g - 4.0 / 3.0).abs() < 0.25 {
-                    push_unique(2, 1, hc);
-                }
-            }
-        }
-        _ => {}
-    }
-    Ok(table)
+    Ok((table, complete))
 }
 
 fn hyperfine_constants(
