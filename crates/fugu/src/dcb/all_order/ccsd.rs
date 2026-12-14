@@ -754,7 +754,11 @@ pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
         if n_cv_k1 > 0 {
             let cv_mat = n_cv_k1.saturating_mul(n_cv_k1).saturating_mul(f64_bytes);
             let cv_idx = nc.saturating_mul(nv).saturating_mul(usize_bytes);
-            cv_dots_bytes = cv_dots_bytes.saturating_add(cv_mat).saturating_add(cv_idx);
+            let b_cv_tmp = n_cv_k1.saturating_mul(rk).saturating_mul(f64_bytes);
+            cv_dots_bytes = cv_dots_bytes
+                .saturating_add(cv_mat)
+                .saturating_add(cv_idx)
+                .saturating_add(b_cv_tmp);
         }
         if n_vv_k1 > 0 && n_cc_k1 > 0 {
             let ex_mat = n_vv_k1.saturating_mul(n_cc_k1).saturating_mul(f64_bytes);
@@ -762,7 +766,12 @@ pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
                 .saturating_mul(nv)
                 .saturating_add(nc.saturating_mul(nc))
                 .saturating_mul(usize_bytes);
-            ex_tables_bytes = ex_tables_bytes.saturating_add(ex_mat).saturating_add(ex_idx);
+            let b_ex_tmp =
+                n_vv_k1.saturating_add(n_cc_k1).saturating_mul(rk).saturating_mul(f64_bytes);
+            ex_tables_bytes = ex_tables_bytes
+                .saturating_add(ex_mat)
+                .saturating_add(ex_idx)
+                .saturating_add(b_ex_tmp);
         }
     }
 

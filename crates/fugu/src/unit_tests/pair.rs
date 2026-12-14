@@ -283,8 +283,12 @@ fn test_single_atom_stark_model_matches_dressed_energy() {
     assert!((e_fast - e_oracle).abs() < 1.0e-14);
     assert!((e_fast - e0_3d).abs() < 1.0e-8);
 
-    // Invalid magnetic projection |mj| > j must not panic and reports has_target() == false.
+    // Invalid magnetic projections (|mj| > j or non-quantized mj = 0.0 for half-integer j)
+    // must not panic and must report has_target() == false.
     let invalid = SingleAtomStarkModel::new(&rb, 41, 0, 0.5, 1.5, 2, 5);
     assert!(!invalid.has_target());
     assert_eq!(invalid.energy_au(0.1), rb.energy_au(41, 0, 0.5));
+    let non_quantized = SingleAtomStarkModel::new(&rb, 41, 0, 0.5, 0.0, 2, 5);
+    assert!(!non_quantized.has_target());
+    assert_eq!(non_quantized.energy_au(0.1), rb.energy_au(41, 0, 0.5));
 }

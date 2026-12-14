@@ -290,7 +290,10 @@ pub fn compute_stark_map(
             let js: Vec<f64> =
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
-                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                let valid_mj = mj.is_finite()
+                    && mj.abs() <= j + 1.0e-9
+                    && ((j - mj) - (j - mj).round()).abs() < 1.0e-6;
+                if valid_mj && n >= atom.data.n_base(l) {
                     let level = atom.level(n, l, j);
                     let e_au = level.energy_au;
                     Method::extend(&mut energy_methods, level.methods.iter().copied());
@@ -430,7 +433,10 @@ pub fn compute_zeeman_map(
             let js: Vec<f64> =
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
-                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                let valid_mj = mj.is_finite()
+                    && mj.abs() <= j + 1.0e-9
+                    && ((j - mj) - (j - mj).round()).abs() < 1.0e-6;
+                if valid_mj && n >= atom.data.n_base(l) {
                     let level = atom.level(n, l, j);
                     let e_au = level.energy_au;
                     Method::extend(&mut energy_methods, level.methods);
@@ -1044,7 +1050,10 @@ impl SingleAtomStarkModel {
             for l in 0..=l_hi.min(n - 1) {
                 let js: &[f64] = if l == 0 { &[0.5] } else { &[l as f64 - 0.5, l as f64 + 0.5] };
                 for &j in js {
-                    if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                    let valid_mj = mj.is_finite()
+                        && mj.abs() <= j + 1.0e-9
+                        && ((j - mj) - (j - mj).round()).abs() < 1.0e-6;
+                    if valid_mj && n >= atom.data.n_base(l) {
                         let e_au = atom.energy_au(n, l, j);
                         let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                         if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
@@ -1159,7 +1168,10 @@ pub fn single_atom_dressed_energy_au(
             let js: Vec<f64> =
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
-                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                let valid_mj = mj.is_finite()
+                    && mj.abs() <= j + 1.0e-9
+                    && ((j - mj) - (j - mj).round()).abs() < 1.0e-6;
+                if valid_mj && n >= atom.data.n_base(l) {
                     let e_au = atom.energy_au(n, l, j);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
