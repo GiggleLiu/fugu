@@ -50,8 +50,19 @@ fn test_a_state_that_does_not_fit_the_radial_box_is_refused() {
 #[test]
 fn test_divalent_hyperfine_a_and_b_match_experiment_via_dea_eom_ccsd() {
     // 9Be 2s2p 3P1 & 3P2 (Blachman & Lurio 1967): A(3P1) = -139.373, A(3P2) = -124.537, B(3P2) = +1.429 MHz
-    let be_3p1 = hyperfine_a("9Be", "2_3P1").unwrap();
+    let cache_dir =
+        std::env::temp_dir().join(format!("fugu_dea_hfs_cache_val_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    let be_3p1 = fugu::hyperfine_a_with_cache("9Be", "2_3P1", Some(&cache_dir)).unwrap();
     assert_eq!(be_3p1.methods, [Method::DeaEomCcsd]);
+    assert!(
+        std::fs::read_dir(&cache_dir).unwrap().next().is_some(),
+        "9Be 2_3P1 must populate the divalent hyperfine disk cache"
+    );
+    let be_1p1 = fugu::hyperfine_a_with_cache("9Be", "2_1P1", Some(&cache_dir)).unwrap();
+    assert_eq!(be_1p1.methods, [Method::DeaEomCcsd]);
+    assert!(be_1p1.a_mhz.is_finite());
+    let _ = std::fs::remove_dir_all(&cache_dir);
     assert!(
         (be_3p1.a_mhz - (-139.373)).abs() / 139.373 < 0.08,
         "9Be 2_3P1 A = {} MHz (ref -139.373)",

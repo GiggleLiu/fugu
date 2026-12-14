@@ -151,6 +151,24 @@ fn test_beryllium_dea_properties() -> Result<()> {
     })
     .unwrap_err();
     assert!(err.to_string().contains("triples"), "{err}");
+
+    let cancel = CancelToken::new();
+    cancel.cancel();
+    let cancelled = compute_cc_properties_bounded(
+        &CcConfig {
+            z: 4,
+            mass_number: Some(9),
+            l_max: 1,
+            n_fno: 2,
+            n_spans: 14,
+            use_dea: true,
+            ..Default::default()
+        },
+        ResourceBudget::default(),
+        Some(&cancel),
+    )
+    .unwrap_err();
+    assert!(cancelled.to_string().to_lowercase().contains("cancel"), "{cancelled}");
     Ok(())
 }
 

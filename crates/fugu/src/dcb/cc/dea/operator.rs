@@ -346,7 +346,88 @@ impl DeaTensor {
     pub fn expectation(&self, root: &DeaRoot) -> f64 {
         self.matrix_element(root, root)
     }
+}
 
+/// Evaluate the exact undressed reduced one-body expectation value `<c || O^(rank) || c>` for a
+/// normalized `2p` CI amplitude vector `c` over `pairs` at total angular momentum `j_tot`.
+pub(crate) fn bare_2p_reduced_expectation(
+    cs: &CoulombSpace,
+    pairs: &[DeaPair],
+    j_tot: usize,
+    amps: &[f64],
+    rank: usize,
+    reduced: &[f64],
+) -> f64 {
+    let n = cs.orbs.len();
+    let jf = j_tot as f64;
+    let k = rank as f64;
+    if !triangle(jf, jf, k) {
+        return 0.0;
+    }
+    let mut by_spec: BTreeMap<usize, Vec<(usize, f64)>> = BTreeMap::new();
+    for (&pair, &amp) in pairs.iter().zip(amps) {
+        if amp == 0.0 {
+            continue;
+        }
+        for (active, spec, w) in pair_legs(cs, pair, jf) {
+            by_spec.entry(spec).or_default().push((active, amp * w));
+        }
+    }
+    let mut total = 0.0;
+    for (spec, list) in by_spec {
+        let js = cs.orbs[spec].j;
+        for &(a, wa) in &list {
+            let ja = cs.orbs[a].j;
+            for &(d, wd) in &list {
+                let op_ad = reduced[a * n + d];
+                if op_ad != 0.0 {
+                    total += wa * wd * lift(ja, cs.orbs[d].j, js, jf, jf, k) * op_ad;
+                }
+            }
+        }
+    }
+    total
+}
+
+/// Exact coherent one-particle density matrix per Dirac `kappa` for a `2p` state `amps`
+/// (`sum_kap Tr(rho^(kap)) = 2 * ||amps||^2`), preserving all off-diagonal radial interference.
+pub(crate) fn coherent_2p_virtual_1rdm(
+    cs: &CoulombSpace,
+    pairs: &[DeaPair],
+    j_tot: usize,
+    amps: &[f64],
+) -> BTreeMap<i32, Mat<f64>> {
+    let mut local = vec![0usize; cs.orbs.len()];
+    let mut rdm: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
+    for (&kap, ids) in &cs.virt_by_kap {
+        for (pos, &id) in ids.iter().enumerate() {
+            local[id] = pos;
+        }
+        rdm.insert(kap, Mat::zeros(ids.len(), ids.len()));
+    }
+    let jf = j_tot as f64;
+    let mut by_spec: BTreeMap<(usize, i32), Vec<(usize, f64)>> = BTreeMap::new();
+    for (&pair, &amp) in pairs.iter().zip(amps) {
+        if amp == 0.0 {
+            continue;
+        }
+        for (active, spec, w) in pair_legs(cs, pair, jf) {
+            let kap = cs.orbs[active].kappa;
+            by_spec.entry((spec, kap)).or_default().push((local[active], amp * w));
+        }
+    }
+    for ((_, kap), list) in by_spec {
+        let m = rdm.get_mut(&kap).unwrap();
+        for &(i, wi) in &list {
+            for &(j, wj) in &list {
+                m[(i, j)] += wi * wj;
+            }
+        }
+    }
+    rdm
+}
+
+impl DeaTensor {
     /// Biorthogonal reduced transition magnitude `sqrt(|<L_a || Obar || R_b> <L_b || Obar || R_a>|)`.
     pub fn transition_strength(fwd: &Self, rev: &Self, bra: &DeaRoot, ket: &DeaRoot) -> f64 {
         let ab = fwd.matrix_element(bra, ket);

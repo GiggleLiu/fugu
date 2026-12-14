@@ -11,7 +11,9 @@ use crate::dcb::all_order::{
     residual_converged, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
 };
 use crate::dcb::bspline::{kappa_from_lj, l_from_kappa, DiracSpinor};
-use crate::dcb::cc::dea::{DeaHamiltonian, DeaRoot, DeaTensor};
+use crate::dcb::cc::dea::{
+    bare_2p_reduced_expectation, coherent_2p_virtual_1rdm, DeaHamiltonian, DeaRoot, DeaTensor,
+};
 use crate::dcb::cc::driver::{outer_closed_nl_cutoff, EA_CHANNELS};
 use crate::dcb::cc::ea::{EaHamiltonian, EaTensor};
 use crate::dcb::dirac_fock::{
@@ -735,7 +737,22 @@ fn parse_divalent_state(state: &str) -> Result<StateSpec, String> {
     Ok(parsed)
 }
 
-type DivalentHyperfineSectorTable = BTreeMap<(usize, usize), HyperfineConstants>;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct DivalentSectorEntry {
+    l: usize,
+    s: usize,
+    constants: HyperfineConstants,
+}
+
+type DivalentHyperfineSectorTable = Vec<DivalentSectorEntry>;
+
+fn find_divalent_entry(
+    table: &[DivalentSectorEntry],
+    l: usize,
+    s: usize,
+) -> Option<&HyperfineConstants> {
+    table.iter().find(|entry| entry.l == l && entry.s == s).map(|entry| &entry.constants)
+}
 
 fn divalent_hyperfine_with_cache(
     species: &str,
@@ -891,7 +908,7 @@ fn divalent_hyperfine_with_cache(
         solve()?
     };
 
-    let constants = table.get(&(parsed.l, s_int)).ok_or_else(|| {
+    let constants = find_divalent_entry(&table, parsed.l, s_int).ok_or_else(|| {
         format!(
             "DEA-EOM-CCSD sector (J={j_tot}, parity={parity}) did not resolve a dominant ns n{} state for {species} {label}",
             crate::constants::l_letter(parsed.l)
@@ -948,27 +965,56 @@ fn divalent_hyperfine_with_cache(
     })
 }
 
-fn active_orbital_edge_weights(df: &DiracFockAtom, cs: &CoulombSpace) -> Vec<f64> {
+/// Per-`kappa` outer-10% radial overlap matrices `S_edge^(kappa)[i, j] = \int_{r >= 0.9 r_max} (P_i P_j + Q_i Q_j) dr`
+/// so contracting with the coherent 2p 1-RDM includes all off-diagonal radial interference terms
+/// and is strictly invariant under unitary FNO orbital rotations.
+fn virtual_edge_overlap_matrices(
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+) -> BTreeMap<i32, colmat::Mat<f64>> {
     let edge = 0.9 * df.cfg.r_max;
-    cs.orbs
-        .iter()
-        .map(|orb| {
-            let mut total = 0.0;
-            let mut outer = 0.0;
-            for (i, (&r, &w)) in df.grid.r.iter().zip(&df.grid.w).enumerate() {
-                let p = w * (orb.p[i].powi(2) + orb.q[i].powi(2));
-                total += p;
-                if r >= edge {
-                    outer += p;
+    let outer_idx: Vec<usize> =
+        df.grid.r.iter().enumerate().filter_map(|(i, &r)| (r >= edge).then_some(i)).collect();
+    let mut mats = BTreeMap::new();
+    for (&kap, ids) in &cs.virt_by_kap {
+        let n = ids.len();
+        let mut s = colmat::Mat::zeros(n, n);
+        for i in 0..n {
+            let oi = &cs.orbs[ids[i]];
+            for j in i..n {
+                let oj = &cs.orbs[ids[j]];
+                let mut acc = 0.0;
+                for &q in &outer_idx {
+                    acc += df.grid.w[q] * (oi.p[q] * oj.p[q] + oi.q[q] * oj.q[q]);
+                }
+                s[(i, j)] = acc;
+                s[(j, i)] = acc;
+            }
+        }
+        mats.insert(kap, s);
+    }
+    mats
+}
+
+fn coherent_2p_box_edge_weight(
+    cs: &CoulombSpace,
+    edge_overlaps: &BTreeMap<i32, colmat::Mat<f64>>,
+    pairs: &[crate::dcb::cc::dea::DeaPair],
+    j_tot: usize,
+    amps_2p: &[f64],
+) -> f64 {
+    let rdm = coherent_2p_virtual_1rdm(cs, pairs, j_tot, amps_2p);
+    let mut total = 0.0;
+    for (&kap, rho) in &rdm {
+        if let Some(s) = edge_overlaps.get(&kap) {
+            for i in 0..rho.nrows() {
+                for j in 0..rho.ncols() {
+                    total += rho[(i, j)] * s[(i, j)];
                 }
             }
-            if total > 0.0 {
-                outer / total
-            } else {
-                0.0
-            }
-        })
-        .collect()
+        }
+    }
+    total.max(0.0)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1068,45 +1114,73 @@ fn solve_divalent_hyperfine_sector(
         .map(|(qv, mat)| {
             Ok::<_, String>((
                 *qv,
+                mat.as_slice(),
                 DeaTensor::new(&sector, &sector, 2, mat).map_err(|e| e.to_string())?,
             ))
         })
         .transpose()?;
-    let orb_edges = active_orbital_edge_weights(&df, &cs);
+    let edge_overlaps = virtual_edge_overlap_matrices(&df, &cs);
+    let (_, bare_ci_evecs) = sector.bare_2p_ci_eigenstates();
 
     let jf = j_tot as f64;
     let np = sector.pairs.len();
 
     let eval_root = |root: &DeaRoot| -> Result<(f64, [f64; 3], HyperfineConstants), String> {
         let mut l_weights = [0.0_f64; 3];
-        let mut edge_sum = 0.0_f64;
         let mut p2_sum = 0.0_f64;
         for (p_idx, pair) in sector.pairs.iter().enumerate() {
             let w = root.right[p_idx] * root.right[p_idx];
             p2_sum += w;
-            edge_sum += w * (orb_edges[pair.a] + orb_edges[pair.b]);
             let (la, lb) = (cs.orbs[pair.a].l, cs.orbs[pair.b].l);
             let (lo, hi) = (la.min(lb), la.max(lb));
             if lo == 0 && hi <= 2 {
                 l_weights[hi] += w;
             }
         }
-        let edge = if p2_sum > 0.0 { edge_sum / p2_sum } else { 1.0 };
         let norm2 = p2_sum.sqrt();
-        let mut bare_vec = vec![0.0; sector.dimension()];
-        if norm2 > 0.0 {
-            for i in 0..np {
-                bare_vec[i] = root.right[i] / norm2;
-            }
-        }
+        let amps_2p: Vec<f64> = if norm2 > 0.0 {
+            root.right[..np].iter().map(|&c| c / norm2).collect()
+        } else {
+            vec![0.0; np]
+        };
+        let edge = if norm2 > 0.0 {
+            coherent_2p_box_edge_weight(&cs, &edge_overlaps, &sector.pairs, j_tot, &amps_2p)
+        } else {
+            1.0
+        };
+        // Match the correlated root to its corresponding eigenstate of the bare (undressed) 2p CI
+        // Hamiltonian and evaluate the matching undressed M1/E2 hyperfine operators.
+        let bare_ci_vec: Vec<f64> = if np > 0 && bare_ci_evecs.ncols() > 0 {
+            let best_k = (0..bare_ci_evecs.ncols())
+                .max_by(|&a, &b| {
+                    let oa: f64 =
+                        (0..np).map(|i| bare_ci_evecs[(i, a)] * amps_2p[i]).sum::<f64>().abs();
+                    let ob: f64 =
+                        (0..np).map(|i| bare_ci_evecs[(i, b)] * amps_2p[i]).sum::<f64>().abs();
+                    oa.total_cmp(&ob)
+                })
+                .unwrap_or(0);
+            (0..np).map(|i| bare_ci_evecs[(i, best_k)]).collect()
+        } else {
+            vec![0.0; np]
+        };
         let gj = lande_g(jf, t_g.expectation(root));
         let a = a_mhz(t_m1_ball.expectation(root), jf, spin, mu);
-        let a_bare = a_mhz(t_m1_ball.moment(&bare_vec, &bare_vec), jf, spin, mu);
+        let a_bare = a_mhz(
+            bare_2p_reduced_expectation(&cs, &sector.pairs, j_tot, &bare_ci_vec, 1, &m1_ball),
+            jf,
+            spin,
+            mu,
+        );
         let a_point = a_mhz(t_m1_point.expectation(root), jf, spin, mu);
-        let (b, b_bare) = if let Some((qv, ref te2)) = t_e2 {
+        let (b, b_bare) = if let Some((qv, e2_mat, ref te2)) = t_e2 {
             (
                 Some(b_mhz(jf, qv, te2.expectation(root))),
-                Some(b_mhz(jf, qv, te2.moment(&bare_vec, &bare_vec))),
+                Some(b_mhz(
+                    jf,
+                    qv,
+                    bare_2p_reduced_expectation(&cs, &sector.pairs, j_tot, &bare_ci_vec, 2, e2_mat),
+                )),
             )
         } else {
             (None, None)
@@ -1125,7 +1199,12 @@ fn solve_divalent_hyperfine_sector(
         evaluated.push(eval_root(root)?);
     }
 
-    let mut table = BTreeMap::new();
+    let mut table = Vec::new();
+    let mut push_unique = |l: usize, s: usize, constants: HyperfineConstants| {
+        if !table.iter().any(|e: &DivalentSectorEntry| e.l == l && e.s == s) {
+            table.push(DivalentSectorEntry { l, s, constants });
+        }
+    };
     match (j_tot, parity) {
         (1, 1) => {
             let mut sp_roots: Vec<_> =
@@ -1133,19 +1212,19 @@ fn solve_divalent_hyperfine_sector(
             sp_roots.sort_by(|a, b| b.0.total_cmp(&a.0));
             if let Some((g3, _, hc3)) = sp_roots.first() {
                 if (g3 - 1.501).abs() < 0.25 {
-                    table.insert((1, 1), hc3.clone());
+                    push_unique(1, 1, hc3.clone());
                 }
             }
             if let Some((g1, _, hc1)) = sp_roots.get(1) {
                 if (g1 - 1.000).abs() < 0.25 {
-                    table.insert((1, 0), hc1.clone());
+                    push_unique(1, 0, hc1.clone());
                 }
             }
         }
         (2, 1) => {
             if let Some((g, lw, hc)) = evaluated.into_iter().next() {
                 if lw[1] > 0.5 && (g - 1.501).abs() < 0.25 {
-                    table.insert((1, 1), hc);
+                    push_unique(1, 1, hc);
                 }
             }
         }
@@ -1157,30 +1236,30 @@ fn solve_divalent_hyperfine_sector(
                 let (g3, _, ref hc3) = sd_roots[0];
                 let (g1, _, ref hc1) = sd_roots[1];
                 if g3 > g1 + 0.05 && (g3 - 7.0 / 6.0).abs() < 0.15 && (g1 - 1.0).abs() < 0.15 {
-                    table.insert((2, 1), hc3.clone());
-                    table.insert((2, 0), hc1.clone());
+                    push_unique(2, 1, hc3.clone());
+                    push_unique(2, 0, hc1.clone());
                 }
             } else if let Some((g, _, hc)) = sd_roots.into_iter().next() {
                 if (g - 7.0 / 6.0).abs() < 0.05 {
-                    table.insert((2, 1), hc);
+                    push_unique(2, 1, hc);
                 } else if (g - 1.0).abs() < 0.05 {
-                    table.insert((2, 0), hc);
+                    push_unique(2, 0, hc);
                 }
             }
         }
         (1, 0) => {
             for (g, lw, hc) in evaluated {
                 if lw[0] > 0.5 && (g - 2.002).abs() < 0.25 {
-                    table.entry((0, 1)).or_insert(hc);
+                    push_unique(0, 1, hc);
                 } else if lw[2] > 0.5 && (g - 0.500).abs() < 0.25 {
-                    table.entry((2, 1)).or_insert(hc);
+                    push_unique(2, 1, hc);
                 }
             }
         }
         (3, 0) => {
             if let Some((g, lw, hc)) = evaluated.into_iter().next() {
                 if lw[2] > 0.5 && (g - 4.0 / 3.0).abs() < 0.25 {
-                    table.insert((2, 1), hc);
+                    push_unique(2, 1, hc);
                 }
             }
         }

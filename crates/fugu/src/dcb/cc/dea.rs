@@ -11,3 +11,4 @@ mod operator;
 
 pub use hamiltonian::{DeaHamiltonian, DeaPair, DeaRightRoot, DeaRoot, DeaTriple};
 pub use operator::DeaTensor;
+pub(crate) use operator::{bare_2p_reduced_expectation, coherent_2p_virtual_1rdm};

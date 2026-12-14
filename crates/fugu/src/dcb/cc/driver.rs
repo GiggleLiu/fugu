@@ -1160,6 +1160,7 @@ fn dea_properties(
     for (i, (a_sector, a_roots, a_states)) in groups.iter().enumerate() {
         for (b_sector, b_roots, b_states) in &groups[..=i] {
             for op in radiation.iter().filter(|r| r.allows(&a_states[0], &b_states[0])) {
+                limits.check("dea_transitions")?;
                 let same = std::ptr::eq(a_sector, b_sector);
                 if same && a_states.len() < 2 {
                     continue;
@@ -1188,6 +1189,7 @@ fn dea_properties(
         }
     }
 
+    limits.check("dea_finish")?;
     report.states.extend(groups.into_iter().flat_map(|(_, _, states)| states));
     finish_lifetimes(report);
     Ok(())
