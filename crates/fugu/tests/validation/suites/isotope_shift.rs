@@ -98,7 +98,6 @@ fn test_hydrogen_bound_qed_lamb_shift_and_deuterium_isotope_shift() {
 }
 
 #[test]
-#[ignore = "runs correlated EA-CCSD isotope shifts on K and Rb (~120 s cold)"]
 fn test_ccsd_isotope_shift_potassium_and_rubidium() {
     use fugu::dcb::isotope_shift::{ccsd_isotope_shift_cached, CcsdIsotopeConfig};
     use fugu::{load_atom, StateSpec};

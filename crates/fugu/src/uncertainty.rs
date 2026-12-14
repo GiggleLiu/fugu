@@ -524,8 +524,8 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
                 ),
                 UncertaintyComponents {
                     input_unc: None,
-                    numerical_unc: Some(u),
-                    truncation_unc: None,
+                    numerical_unc: None,
+                    truncation_unc: Some(u),
                     model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
                     pole_proximity: None,
                 },
