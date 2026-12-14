@@ -33,10 +33,10 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |reduced_e1|0|24|13|10|3|0|11|1.56254|76.9%|rel 0.00441535|0|0|10|2|1|—|
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
 |stark_polarizability|189|165|160|129|31|0|5|0.722458|80.6%|rel 0.0299026|0|0|36|100|24|—|
-|transition_frequency|938|583|374|151|219|4|209|9.18746|40.8%|rel 2.54017e-07|231|119|19|1|0|—|
-|tuneout_wavelength|14|5|4|2|2|0|1|5.919|50.0%|rel 9.6885e-07|2|2|0|0|0|—|
+|transition_frequency|938|568|374|151|219|4|194|9.18746|40.8%|rel 2.54017e-07|231|119|19|1|0|—|
+|tuneout_wavelength|14|3|2|0|2|0|1|19.1329|0.0%|rel 3.02986e-06|0|2|0|0|0|—|
 
-Unmapped quantities: 137. Unmapped measured rows: 2004.
+Unmapped quantities: 137. Unmapped measured rows: 2021.
 
 ## Ba
 
@@ -156,9 +156,8 @@ Unmapped quantities: 3. Unmapped measured rows: 9.
 |lifetime|12|8|8|7|1|0|0|2.11442|87.5%|rel 0.00471773|0|0|7|1|0|—|
 |polarizability|2|5|5|2|3|0|0|3.21395|40.0%|rel 0.00554129|0|0|4|1|0|—|
 |transition_frequency|45|7|2|1|1|0|5|1.9383|50.0%|rel 1.56842e-07|2|0|0|0|0|—|
-|tuneout_wavelength|2|2|2|2|0|0|0|0.883582|100.0%|rel 7.15242e-07|2|0|0|0|0|—|
 
-Unmapped quantities: 10. Unmapped measured rows: 132.
+Unmapped quantities: 11. Unmapped measured rows: 134.
 
 ## Li
 
@@ -225,10 +224,10 @@ Unmapped quantities: 12. Unmapped measured rows: 112.
 |quantum_defect|37|12|0|0|0|0|12|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |reduced_e1|0|2|2|1|1|0|0|2.93554|50.0%|rel 0.00156774|0|0|2|0|0|—|
 |stark_polarizability|20|6|6|5|1|0|0|1.75094|83.3%|rel 0.00185796|0|0|4|2|0|—|
-|transition_frequency|147|61|45|12|33|0|16|433.187|26.7%|rel 6.69989e-08|45|0|0|0|0|—|
+|transition_frequency|147|46|45|12|33|0|1|433.187|26.7%|rel 6.69989e-08|45|0|0|0|0|—|
 |tuneout_wavelength|3|2|1|0|1|0|1|27.6019|0.0%|rel 1.11801e-06|0|1|0|0|0|—|
 
-Unmapped quantities: 16. Unmapped measured rows: 195.
+Unmapped quantities: 16. Unmapped measured rows: 210.
 
 ## Sr
 

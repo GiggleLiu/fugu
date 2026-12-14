@@ -431,6 +431,11 @@ class GroundTruthMapTest(unittest.TestCase):
             {**reference, "states": ["5S1/2 F=2", "5P3/2 F=3"]}, atom
         )
         self.assertEqual(quad["cmd"], ["transition", "87Rb", "5S1/2_F2", "5P3/2_F3"])
+        rb_with_z = {**atom, "Z": {"value": 37}}
+        with self.assertRaisesRegex(rules.Unreviewed, "Dirac-Fock radial box"):
+            rules.transition_frequency(
+                {**reference, "states": ["5P3/2 F=3", "19S1/2 F=2"]}, rb_with_z
+            )
         entry = rules.transition_frequency(
             {**reference, "states": ["5S1/2 F=2", "5P3/2 (center of gravity)"]}, atom
         )
@@ -462,6 +467,12 @@ class GroundTruthMapTest(unittest.TestCase):
         to_entry = rules.tuneout_wavelength(tuneout, k_atom)
         self.assertEqual(to_entry["cmd"], ["tuneout", "39K"])
         self.assertEqual(to_entry["value"], "wavelength_nm")
+        with self.assertRaisesRegex(rules.Unreviewed, "isotope-shift model"):
+            rules.resolve_isotope(
+                {**tuneout, "species": "K"},
+                {"39K": k_atom},
+                {"39K": {"abundance_percent": {"value": 93.2581}}},
+            )
 
         sr_atom = {"class": "divalent", "Z": {"value": 38}, "nuclear_spin_I": 4.5}
         sr_nuc = {"87Sr": {"spin": {"value": "9/2"}, "Q_barn": {"value": "0.305"}}}

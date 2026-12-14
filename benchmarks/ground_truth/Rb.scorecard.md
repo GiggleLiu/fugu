@@ -1,10 +1,10 @@
-427 judged: 186 pass, 241 fail, 0 no answer. 60 shown for information. 214 not yet mapped.
+427 judged: 186 pass, 241 fail, 0 no answer. 45 shown for information. 229 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## catalog_input
 
-Shown for information because the catalog's series parameters were fitted to this paper's levels or this row is the source of a catalog number.
+Shown for information because this row is the source of a catalog number.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
@@ -27,21 +27,6 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | rb87.quantum_defect.nd5_2.delta2.mack2011 | -0.594 dimensionless | 0.000400000 | -0.594000 | 0.00000 | 0.00000 | info |  |  |
 | rb87.quantum_defect.ns1_2.delta0.mack2011 | 3.1311807 dimensionless | 8.00000e-7 | 3.13118 | 0.00000 | 0.00000 | info |  |  |
 | rb87.quantum_defect.ns1_2.delta2.mack2011 | 0.1787 dimensionless | 0.000200000 | 0.178700 | 0.00000 | 0.00000 | info |  |  |
-| rb87.transition_frequency.5p3_2f3-19s1_2f2.mack2011 | 612.7288381 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-20s1_2f2.mack2011 | 614.2321542 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-22s1_2f2.mack2011 | 616.5534925 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-25s1_2f2.mack2011 | 618.9150382 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-28s1_2f2.mack2011 | 620.4746999 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-30s1_2f2.mack2011 | 621.2371711 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-33s1_2f2.mack2011 | 622.1066304 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-36s1_2f2.mack2011 | 622.7490663 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-40s1_2f2.mack2011 | 623.3739846 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-44s1_2f2.mack2011 | 623.8245598 2π THz | 9.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-48s1_2f2.mack2011 | 624.1600915 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-52s1_2f2.mack2011 | 624.4166563 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-56s1_2f2.mack2011 | 624.6172212 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-60s1_2f2.mack2011 | 624.776972 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
-| rb87.transition_frequency.5p3_2f3-65s1_2f2.mack2011 | 624.934747 2π THz | 8.00000e-7 | n/a | n/a | n/a | info |  |  |
 | rb87.transition_frequency.5s1_2-5p3_2.steck | 384.2304844685 THz | 6.20000e-9 | 384.230 | 1.13687e-13 | 1.83366e-5 | info | -21171.39 | n/a |
 
 ## effective_lifetime
@@ -672,10 +657,10 @@ N = 1, median r = 27.6019, within 1: 0, within 3: 0, within 10: 0.
 | quantum_defect | 61 | 12 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | reduced_e1 | 11 | 2 | 0 |  | rel 0.00156774 | 0 | 0 | 2 | 0 | 0 | — |
 | stark_polarizability | 20 | 6 | 0 |  | rel 0.00185796 | 0 | 0 | 4 | 2 | 0 | — |
-| transition_frequency | 191 | 61 | 0 |  | rel 6.69989e-8 | 45 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | 191 | 46 | 0 |  | rel 6.69989e-8 | 45 | 0 | 0 | 0 | 0 | — |
 | tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11801e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 16. Unmapped measured rows: 195.
+Unmapped quantities: 16. Unmapped measured rows: 210.
 
 ## Skip reasons
 
@@ -690,24 +675,6 @@ Unmapped quantities: 16. Unmapped measured rows: 195.
 - `rb87.tuneout_wavelength.5s.herold2012-423`. This crossing involves the 6P lines. tuneout finds the ground-state zero between the 5P D lines
 - `rb87.tuneout_wavelength.5s1_2f1mf0.schmidt2016`. This F=1, mF=0 zero includes the tensor contribution. tuneout gives a scalar zero
 - `rb87.tuneout_wavelength.5s1_2f1mf0.schmidt2016-model`. This F=1, mF=0 zero includes the tensor contribution. tuneout gives a scalar zero
-
-## No answer reasons
-
-- `rb87.transition_frequency.5p3_2f3-19s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (19S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 230 a0 cavity (energy 0.00779 Ha, probability 3.643e-2))
-- `rb87.transition_frequency.5p3_2f3-20s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (20S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 230 a0 cavity (energy 0.02296 Ha, probability 1.259e-3))
-- `rb87.transition_frequency.5p3_2f3-22s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (22S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 230 a0 cavity (energy 0.10632 Ha, probability 7.043e-5))
-- `rb87.transition_frequency.5p3_2f3-25s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (25S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-28s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (28S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-30s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (30S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-33s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (33S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-36s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (36S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-40s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (40S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-44s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (44S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-48s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (48S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-52s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (52S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-56s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (56S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-60s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (60S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
-- `rb87.transition_frequency.5p3_2f3-65s1_2f2.mack2011`. Error: no hyperfine constant for this state; give the state without F for the centre of gravity (65S1/2 outside the radial box basis (maximum L = 3, 20 virtual orbitals per channel))
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered
 [^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.

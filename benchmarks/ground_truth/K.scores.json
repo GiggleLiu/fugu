@@ -232,48 +232,6 @@
       "r": 0.722359
     },
     {
-      "id": "k.tuneout_wavelength.4s.holmgren2012",
-      "row": "k.tuneout_wavelength.4s.holmgren2012",
-      "class": "tuneout_wavelength",
-      "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
-      "quantity": "tuneout_wavelength",
-      "unit": "nm",
-      "judge": true,
-      "status": "pass",
-      "reference": 768.9712,
-      "s_ref": 0.001063,
-      "calc": 768.9705696803943,
-      "method": [
-        "stored_catalog",
-        "sternheimer_rpa"
-      ],
-      "s_calc": 0.002,
-      "pull": -0.278294,
-      "absolute_miss": 0.00063032,
-      "r": 0.592963
-    },
-    {
-      "id": "k.tuneout_wavelength.4s.trubko2017",
-      "row": "k.tuneout_wavelength.4s.trubko2017",
-      "class": "tuneout_wavelength",
-      "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
-      "quantity": "tuneout_wavelength",
-      "unit": "nm",
-      "judge": true,
-      "status": "pass",
-      "reference": 768.9701,
-      "s_ref": 0.0004,
-      "calc": 768.9705696803943,
-      "method": [
-        "stored_catalog",
-        "sternheimer_rpa"
-      ],
-      "s_calc": 0.002,
-      "pull": 0.23028,
-      "absolute_miss": 0.00046968,
-      "r": 1.1742
-    },
-    {
       "id": "k39.hyperfine_constant.10s1_2_a.belin1975a",
       "row": "k39.hyperfine_constant.10s1_2_a.belin1975a",
       "class": "hyperfine_constant",

@@ -1,4 +1,4 @@
-use crate::command::run_json;
+use crate::command::{assert_error, run_json};
 
 #[test]
 fn test_cooling_transition_rows() {
@@ -39,6 +39,10 @@ fn test_stark_scan_points() {
         run_json(&["stark", "7Li", "15S1/2", "--e-min", "0", "--e-max", "0.3", "--steps", "3"]);
     assert_eq!(output["points"].as_array().unwrap().len(), 3);
     assert!(output["uncertainty"]["max_point_shift_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert_error(
+        &["--json", "stark", "87Rb", "70S1/2", "--mj", "0"],
+        "invalid magnetic projection",
+    );
 }
 
 #[test]
@@ -47,4 +51,8 @@ fn test_zeeman_scan_points() {
         run_json(&["zeeman", "7Li", "15S1/2", "--b-min", "0", "--b-max", "50", "--steps", "3"]);
     assert_eq!(output["points"].as_array().unwrap().len(), 3);
     assert!(output["uncertainty"]["max_linear_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert_error(
+        &["--json", "zeeman", "87Rb", "70S1/2", "--mj", "0"],
+        "invalid magnetic projection",
+    );
 }

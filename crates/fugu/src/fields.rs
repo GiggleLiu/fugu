@@ -277,16 +277,18 @@ pub fn compute_stark_map(
     dn: usize,
     l_max: usize,
 ) -> StarkResult {
-    let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
+    let l_hi = l_max.max(l0);
+    let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
+    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
     let n_hi = n0 + dn;
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new(); // (n, l, j, e_au, nu)
-    let mut target_idx = 0usize;
+    let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();
     let mut level_methods = Vec::new();
 
     let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
-        for l in 0..=l_max.min(n - 1) {
+        for l in 0..=l_hi.min(n - 1) {
             let js: Vec<f64> =
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
@@ -300,13 +302,40 @@ pub fn compute_stark_map(
                     level_methods.push(level.methods);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
-                        target_idx = basis.len();
+                        target_idx = Some(basis.len());
                     }
                     basis.push((n, l, j, e_au, nu));
                 }
             }
         }
     }
+
+    let j2 = (2.0 * j0).round() as i32;
+    let Some(target_idx) = target_idx else {
+        let n_pts = steps.max(2);
+        let points = (0..n_pts)
+            .map(|s| {
+                let t = (s as f64) / ((n_pts - 1) as f64);
+                StarkPoint {
+                    e_field_v_cm: e_min_v_cm + t * (e_max_v_cm - e_min_v_cm),
+                    energy_shift_mhz: 0.0,
+                    overlap_sq: 0.0,
+                    induced_dipole_ea0: 0.0,
+                }
+            })
+            .collect();
+        return StarkResult {
+            methods: vec![Method::CoulombRadial, Method::FieldDiagonalisation],
+            field_methods: Default::default(),
+            species: atom.data.species.clone(),
+            state: format!("{}{}{}/2", n0, l_letter(l0), j2),
+            mj,
+            basis_size: 0,
+            alpha_dc_mhz_per_vcm2: 0.0,
+            alpha_dc_au: 0.0,
+            points,
+        };
+    };
 
     let dim = basis.len();
     let e0 = basis[target_idx].3;
@@ -417,11 +446,12 @@ pub fn compute_zeeman_map(
     steps: usize,
     dn: usize,
 ) -> ZeemanResult {
-    let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
-    let n_hi = n0 + dn;
     let l_max = (l0 + 4).min(8);
+    let n_min_basis = (0..=l_max).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
+    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
+    let n_hi = n0 + dn;
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
-    let mut target_idx = 0usize;
+    let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();
 
     let z_net = atom.data.z_net_f();
@@ -442,13 +472,42 @@ pub fn compute_zeeman_map(
                     Method::extend(&mut energy_methods, level.methods);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
-                        target_idx = basis.len();
+                        target_idx = Some(basis.len());
                     }
                     basis.push((n, l, j, e_au, nu));
                 }
             }
         }
     }
+
+    let gj0 = lande_gj(l0, j0);
+    let j2 = (2.0 * j0).round() as i32;
+    let Some(target_idx) = target_idx else {
+        let n_pts = steps.max(2);
+        let points = (0..n_pts)
+            .map(|s| {
+                let t = (s as f64) / ((n_pts - 1) as f64);
+                ZeemanPoint {
+                    b_field_gauss: b_min_g + t * (b_max_g - b_min_g),
+                    linear_shift_mhz: 0.0,
+                    diamagnetic_shift_mhz: 0.0,
+                    total_shift_mhz: 0.0,
+                    overlap_sq: 0.0,
+                }
+            })
+            .collect();
+        return ZeemanResult {
+            methods: vec![Method::CoulombRadial, Method::FieldDiagonalisation],
+            field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
+            species: atom.data.species.clone(),
+            state: format!("{}{}{}/2", n0, l_letter(l0), j2),
+            mj,
+            lande_gj: gj0,
+            r2_expectation_a02: 0.0,
+            basis_size: 0,
+            points,
+        };
+    };
 
     let dim = basis.len();
     let e0 = basis[target_idx].3;

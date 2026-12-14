@@ -129,7 +129,7 @@ fn test_ground_truth_quantity() {
 }
 
 const CANARY_ROWS: &[(&str, &[&str])] = &[
-    ("K", &["k.tuneout_wavelength.4s.trubko2017", "k.polarizability.4s.gregoire2015.au"]),
+    ("K", &["k39.level_energy.14p1_2.lorenzen1983", "k.polarizability.4s.gregoire2015.au"]),
     (
         "Rb",
         &[

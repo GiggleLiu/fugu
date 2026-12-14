@@ -197,7 +197,7 @@ def resolve_isotope(row, atoms, nuclear=None):
     if row["quantity"] == "quantum_defect":
         raise Unreviewed("Needs isotope-specific quantum defects")
     unit = (row["unit"] or "").partition(",")[0]
-    if unit in ISOTOPE_SHIFT_UNITS or (unit in WAVELENGTH_UNITS and row["quantity"] != "tuneout_wavelength"):
+    if unit in ISOTOPE_SHIFT_UNITS | WAVELENGTH_UNITS:
         raise Unreviewed("needs the isotope-shift model")
 
     nuclear = nuclear or {}
@@ -454,6 +454,17 @@ def transition_frequency(row, atom):
             raise Unreviewed("The source resolves magnetic sublevels at finite field")
         if not all(resolved) and not centroid:
             raise Unreviewed("Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?")
+        if family != "divalent":
+            for state in (first, second):
+                if "_F" in state:
+                    fm = FINE_STRUCTURE.fullmatch(state.split("_F", 1)[0])
+                    if fm:
+                        n_s, l_s = int(fm[1]), ORBITALS.index(fm[2])
+                        n0 = _alkali_n_base(atom, l_s)
+                        if n0 is not None and n_s > n0 + 4:
+                            raise Unreviewed(
+                                "F-resolved Rydberg hyperfine shift exceeds the Dirac-Fock radial box"
+                            )
     elif atom["nuclear_spin_I"] and not centroid:
         if family != "divalent":
             raise Unreviewed("Does the frequency join the hyperfine centres of gravity or specific F components?")

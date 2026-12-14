@@ -1,4 +1,4 @@
-174 judged: 112 pass, 62 fail, 0 no answer. 13 shown for information. 135 not yet mapped.
+172 judged: 110 pass, 62 fail, 0 no answer. 13 shown for information. 137 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -290,19 +290,6 @@ N = 2, median r = 1.93830, within 1: 1, within 3: 1, within 10: 2.
 | k39.transition_frequency.4s-5p1_2.zhu2022 | 24701.399 cm^-1 | 0.00200000 | 24701.4 | -0.00774840 | 3.87420 | fail |  |  |
 | k39.transition_frequency.4s1_2-4p3_2.tiecke | 391.01617003 THz | 1.20000e-7 | 391.016 | 2.88651e-10 | 0.00240542 | pass | 21352.81 | 132.57 |
 
-## tuneout_wavelength
-
-N = 2, median r = 0.883582, within 1: 1, within 3: 2, within 10: 2.
-
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| tuneout_wavelength | rel 7.15242e-7 | 2 | 0 | 0 | 0 | 0 | — |
-
-| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
-| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k.tuneout_wavelength.4s.holmgren2012 | 768.9712 nm | 0.00106300 | 768.971 | -0.000630320 | 0.592963 | pass |  |  |
-| k.tuneout_wavelength.4s.trubko2017 | 768.9701 nm | 0.000400000 | 768.971 | 0.000469680 | 1.17420 | pass |  |  |
-
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
@@ -316,9 +303,8 @@ N = 2, median r = 0.883582, within 1: 1, within 3: 2, within 10: 2.
 | lifetime | 16 | 8 | 0 |  | rel 0.00471773 | 0 | 0 | 7 | 1 | 0 | — |
 | polarizability | 7 | 5 | 0 |  | rel 0.00554129 | 0 | 0 | 4 | 1 | 0 | — |
 | transition_frequency | 46 | 7 | 0 |  | rel 1.56842e-7 | 2 | 0 | 0 | 0 | 0 | — |
-| tuneout_wavelength | 2 | 2 | 0 |  | rel 7.15242e-7 | 2 | 0 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 10. Unmapped measured rows: 132.
+Unmapped quantities: 11. Unmapped measured rows: 134.
 
 ## Skip reasons
 

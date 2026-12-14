@@ -291,4 +291,8 @@ fn test_single_atom_stark_model_matches_dressed_energy() {
     let non_quantized = SingleAtomStarkModel::new(&rb, 41, 0, 0.5, 0.0, 2, 5);
     assert!(!non_quantized.has_target());
     assert_eq!(non_quantized.energy_au(0.1), rb.energy_au(41, 0, 0.5));
+    let stark_empty = crate::fields::compute_stark_map(&rb, 41, 0, 0.5, 0.0, 0.0, 0.1, 2, 2, 5);
+    assert_eq!(stark_empty.basis_size, 0);
+    let zeeman_empty = crate::fields::compute_zeeman_map(&rb, 41, 0, 0.5, 0.0, 0.0, 10.0, 2, 2);
+    assert_eq!(zeeman_empty.basis_size, 0);
 }

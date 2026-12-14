@@ -15,6 +15,8 @@
   "k.other.polarizability_ratio_k_na.holmgren2010": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "k.other.polarizability_ratio_rb_k.gregoire2015": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "k.other.polarizability_ratio_rb_k.holmgren2010": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
+  "k.tuneout_wavelength.4s.holmgren2012": "Which isotope or isotopic mixture did the source measure?",
+  "k.tuneout_wavelength.4s.trubko2017": "Which isotope or isotopic mixture did the source measure?",
   "k39.g_factor.nuclear_gi.tiecke": "State 'nucleus (g_I)' needs an unambiguous fine-structure J and no resolved F",
   "k39.ionization_energy.4s.zhu2022": "State '4S(F=1)' needs an unambiguous fine-structure J and no resolved F",
   "k39.ionization_energy.4s1_2.lorenzen1981": "Does the ionization limit start from the ground hyperfine centre of gravity?",
@@ -324,36 +326,6 @@
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
    "scale": 0.14818471147216278,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "k.tuneout_wavelength.4s.holmgren2012",
-   "row": "k.tuneout_wavelength.4s.holmgren2012",
-   "class": "tuneout_wavelength",
-   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
-   "cmd": [
-    "tuneout",
-    "39K"
-   ],
-   "value": "wavelength_nm",
-   "sigma": "uncertainty.wavelength_nm_unc",
-   "scale": 1.0,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "k.tuneout_wavelength.4s.trubko2017",
-   "row": "k.tuneout_wavelength.4s.trubko2017",
-   "class": "tuneout_wavelength",
-   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
-   "cmd": [
-    "tuneout",
-    "39K"
-   ],
-   "value": "wavelength_nm",
-   "sigma": "uncertainty.wavelength_nm_unc",
-   "scale": 1.0,
    "judge": true,
    "generated": true
   },

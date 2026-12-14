@@ -845,8 +845,48 @@ pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
         }
     }
 
+    // Concurrent `build_dressed_ph_blocks` per-k Wigner 6j tables and direct GEMM buffers.
+    let k_lim_ph = k_coul_max.max(usize::from(cs.signed_k1.is_some()));
+    let n_kp_ph = k_lim_ph + 1;
+    let w6_ph_per_k = n_j
+        .saturating_mul(n_j)
+        .saturating_mul(n_j)
+        .saturating_mul(n_j)
+        .saturating_mul(n_kp_ph)
+        .saturating_mul(f64_bytes);
+    let mut ph_work_bytes = 0usize;
+    for k in 0..=cs.k_max {
+        let kf = k as f64;
+        ph_work_bytes = ph_work_bytes.saturating_add(w6_ph_per_k);
+        if k <= k_coul_max {
+            let rk = cs.rank(k);
+            if rk > 0 {
+                for par in 0..2 {
+                    let mut na = 0usize;
+                    for &a in &cs.core_indices {
+                        let oa = &cs.orbs[a];
+                        for &m in &cs.virt_indices {
+                            let om = &cs.orbs[m];
+                            if (oa.l + om.l) % 2 != par {
+                                continue;
+                            }
+                            if kf < (om.j - oa.j).abs() - 1.0e-9 || kf > om.j + oa.j + 1.0e-9 {
+                                continue;
+                            }
+                            na += 1;
+                        }
+                    }
+                    let direct_mat = na.saturating_mul(na).saturating_mul(f64_bytes);
+                    let b_pair = na.saturating_mul(rk).saturating_mul(2).saturating_mul(f64_bytes);
+                    ph_work_bytes = ph_work_bytes.saturating_add(direct_mat).saturating_add(b_pair);
+                }
+            }
+        }
+    }
+
     let build_peak = stored_channels_bytes.saturating_add(cv_dots_bytes);
-    let ph_peak = stored_channels_bytes.saturating_add(ex_tables_bytes);
+    let ph_peak =
+        stored_channels_bytes.saturating_add(ex_tables_bytes).saturating_add(ph_work_bytes);
     let ladder_peak =
         stored_channels_bytes.saturating_add(vv_dots_bytes).saturating_add(all_vpp_bytes);
     build_peak.max(ph_peak).max(ladder_peak)

@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use anyhow::{bail, Result};
+use anyhow::{bail, ensure, Result};
 use serde::Serialize;
 
 use fugu::constants::HA_TO_CM;
@@ -17,6 +17,14 @@ use crate::{
     load_species, parse_field_state, refuse_f, resolve_species_and_state, with_methods, Cli,
     Commands,
 };
+
+fn validate_magnetic_projection(flag: &str, m: f64, j: f64) -> Result<()> {
+    ensure!(
+        m.is_finite() && m.abs() <= j + 1.0e-9 && ((j - m) - (j - m).round()).abs() < 1.0e-6,
+        "invalid magnetic projection {flag}={m} for J={j} (expected -J..=J in integer steps)"
+    );
+    Ok(())
+}
 
 pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
     match &cli.command {
@@ -499,6 +507,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             let sp = parse_field_state("stark", &state_str, &data)?;
             let res = if data.is_one_valence() {
                 let mj_v = mj.unwrap_or(sp.j);
+                validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 compute_stark_map(
                     &atom, sp.n, sp.l, sp.j, mj_v, *e_min, *e_max, *steps, *dn, *l_max,
@@ -507,9 +516,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.level_resolved(&sp)?;
                 let mf_v = mj.unwrap_or(lv.f);
+                validate_magnetic_projection("--mj", mf_v, lv.f)?;
                 hf.compute_stark_map(&lv, mf_v, *e_min, *e_max, *steps, *dn)?
             } else {
                 let mj_v = mj.unwrap_or(sp.j);
+                validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = DivalentAtom::new(data)?;
                 atom.compute_stark_map(
                     sp.n,
@@ -567,15 +578,18 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             let sp = parse_field_state("zeeman", &state_str, &data)?;
             let res = if data.is_one_valence() {
                 let mj_v = mj.unwrap_or(sp.j);
+                validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn)
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.level_resolved(&sp)?;
                 let mf_v = mj.unwrap_or(lv.f);
+                validate_magnetic_projection("--mj", mf_v, lv.f)?;
                 hf.compute_zeeman_map(&lv, mf_v, *b_min, *b_max, *steps)?
             } else {
                 let mj_v = mj.unwrap_or(sp.j);
+                validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = DivalentAtom::new(data)?;
                 atom.compute_zeeman_map(
                     sp.n,
