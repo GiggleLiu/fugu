@@ -741,32 +741,44 @@ pub fn ccsd_isotope_shift_cached(
                 tasks.push(Pert::Sms(lam));
             }
         }
-        let pert_vecs: Vec<Vec<Option<f64>>> = {
-            use crate::par::*;
-            tasks
-                .into_par_iter()
-                .map(|pert| match pert {
-                    Pert::Field(r2) => {
-                        let mut c = center.cfg.clone();
-                        c.nuclear = NuclearModel::fermi_with_diffuseness(
-                            c.z,
-                            r2.sqrt(),
-                            a_bohr / FM_TO_BOHR,
-                        );
-                        let mut atom = DiracFockAtom::solve_on_grid(c, center.grid.clone());
-                        eval_deltas(&mut atom, 0.0)
-                    }
-                    Pert::Sms(lam) => {
-                        let mut atom = DiracFockAtom::solve_on_grid_with_sms(
-                            center.cfg.clone(),
-                            center.grid.clone(),
-                            lam,
-                        );
-                        eval_deltas(&mut atom, lam)
-                    }
-                })
-                .collect::<Result<Vec<_>>>()?
+        let run_pert = |pert: &Pert| -> Result<Vec<Option<f64>>> {
+            match *pert {
+                Pert::Field(r2) => {
+                    let mut c = center.cfg.clone();
+                    c.nuclear =
+                        NuclearModel::fermi_with_diffuseness(c.z, r2.sqrt(), a_bohr / FM_TO_BOHR);
+                    let mut atom = DiracFockAtom::solve_on_grid(c, center.grid.clone());
+                    eval_deltas(&mut atom, 0.0)
+                }
+                Pert::Sms(lam) => {
+                    let mut atom = DiracFockAtom::solve_on_grid_with_sms(
+                        center.cfg.clone(),
+                        center.grid.clone(),
+                        lam,
+                    );
+                    eval_deltas(&mut atom, lam)
+                }
+            }
         };
+        // Cap simultaneous finite-field CCSD solves to bound peak doubles/DIIS memory on
+        // many-core machines; large active-core or virtual spaces run sequentially.
+        let active_core_shells = center
+            .core_orbitals
+            .iter()
+            .filter(|o| effective_basis.core_min_energy_au.is_none_or(|c| o.energy_au >= c))
+            .count();
+        let max_concurrent =
+            if active_core_shells <= 5 && basis.n_virt_per_kappa <= 16 { 2 } else { 1 };
+        let mut pert_vecs: Vec<Vec<Option<f64>>> = Vec::with_capacity(tasks.len());
+        for chunk in tasks.chunks(max_concurrent) {
+            let mut batch = if chunk.len() > 1 {
+                use crate::par::*;
+                chunk.par_iter().map(run_pert).collect::<Result<Vec<_>>>()?
+            } else {
+                chunk.iter().map(run_pert).collect::<Result<Vec<_>>>()?
+            };
+            pert_vecs.append(&mut batch);
+        }
         let field_vecs = &pert_vecs[0..4];
         let zero_sms = vec![vec![Some(0.0); spec_refs.len()]; 4];
         let sms_vecs =

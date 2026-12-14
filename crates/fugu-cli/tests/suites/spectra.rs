@@ -273,8 +273,12 @@ fn test_bound_qed_opt_in_level_and_transition() {
         "2H 1S-2S --bound-qed frequency should exceed 1H via reduced mass"
     );
     assert!(
-        d_1s2s.get("isotope_shift").is_none() || d_1s2s["isotope_shift"].is_null(),
-        "bound-QED deuterium transition must not attach a fitted King-plot isotope shift"
+        d_1s2s.get("isotope_shift_mhz").is_none(),
+        "bound-QED deuterium transition must not attach a fitted King-plot isotope shift: {d_1s2s}"
+    );
+    assert!(
+        d_1s2s["isotope_shift_reason"].as_str().is_some_and(|s| s.contains("bound-state QED")),
+        "expected bound-state QED isotope_shift_reason: {d_1s2s}"
     );
 
     // Missing Bethe logarithm and multi-electron atoms are rejected explicitly.
