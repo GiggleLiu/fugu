@@ -418,3 +418,63 @@ fn test_stark_basis_includes_both_dipole_allowed_p_manifolds() {
     p_f.dedup();
     assert_eq!(p_f, vec![0.5, 1.5]);
 }
+
+#[test]
+fn test_unique_max_weight_bijection_resolves_collisions_and_rejects_ties() {
+    // Mirrors strongly mixed 87Sr 5s60d F=11/2 where roots 1 and 2 both peak on column 3 (3D3),
+    // yet the unique maximum-weight 1-to-1 bijection assigns root 1 -> 3D3 and root 2 -> 3D1.
+    let mixed = vec![
+        vec![0.003, 0.335, 0.618, 0.044],
+        vec![0.056, 0.342, 0.062, 0.539],
+        vec![0.014, 0.312, 0.319, 0.355],
+        vec![0.927, 0.011, 0.002, 0.060],
+    ];
+    assert_eq!(unique_max_weight_bijection(&mixed), Some(vec![2, 3, 1, 0]));
+
+    // An exact tie between two permutations must return None rather than breaking arbitrarily.
+    let tied = vec![vec![0.5, 0.5], vec![0.5, 0.5]];
+    assert_eq!(unique_max_weight_bijection(&tied), None);
+}
+
+#[test]
+fn test_sr87_5snd_spin_orbit_rotation_preserves_exact_hyperfine_spectrum() {
+    // Rotating the close-coupling frame by theta_SL = +0.14 rad (Ding 2018 Eq. 7 in (S+L)J order)
+    // must keep V_HF = U_eff^T diag(E_Fc - E_cog) U_eff orthogonal and satisfying the exact
+    // minimal polynomial (V - I/2 * a)(V + (I+1)/2 * a) = 0 to machine precision.
+    let atom = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+    let model = atom.build_model(2, 5.5).unwrap();
+    assert_eq!(model.rotations.len(), 1);
+    let u = model.eval_u(atom.i_fc_hi_cm - 50.0);
+    let n = u.nrows();
+    assert_eq!(n, 4);
+    let i_nuc = 4.5_f64;
+    let cog =
+        (i_nuc * atom.i_fc_minus_cm + (i_nuc + 1.0) * atom.i_fc_plus_cm) / (2.0 * i_nuc + 1.0);
+    let a_cm = atom.a_core_ghz / CM_TO_GHZ;
+    let e_fc: Vec<f64> = model.thresholds_cm.iter().map(|&t| (t - cog) / a_cm).collect();
+    let e_fc_exact: Vec<f64> = model
+        .open_channels
+        .iter()
+        .map(|ch| if ch.fc > i_nuc { 0.5 * i_nuc } else { -0.5 * (i_nuc + 1.0) })
+        .collect();
+    for (&got, &exact) in e_fc.iter().zip(&e_fc_exact) {
+        assert!((got - exact).abs() < 1.0e-9, "threshold mismatch: got {got}, exact {exact}");
+    }
+
+    let mut v = vec![vec![0.0; n]; n];
+    for a in 0..n {
+        for b in 0..n {
+            for r in 0..n {
+                v[a][b] += u[(r, a)] * e_fc_exact[r] * u[(r, b)];
+            }
+        }
+    }
+    // Check (V - 2.25 I)(V + 2.75 I) = V^2 + 0.5 V - 6.1875 I == 0.
+    for a in 0..n {
+        for b in 0..n {
+            let v2: f64 = (0..n).map(|k| v[a][k] * v[k][b]).sum();
+            let res = v2 + 0.5 * v[a][b] - if a == b { 6.1875 } else { 0.0 };
+            assert!(res.abs() < 1.0e-13, "minimal polynomial residual ({a},{b}) = {res:.3e}");
+        }
+    }
+}

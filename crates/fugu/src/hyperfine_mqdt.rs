@@ -171,15 +171,20 @@ impl HyperfineMqdtLevel {
     }
 }
 
-/// Project the open-channel amplitudes onto LSJ states of orbital momentum L.
-fn ls_weights(
+/// Project the open-channel amplitudes onto LSJ states of orbital momentum L,
+/// optionally applying a custom frame matrix `u_override` (e.g. rotated physical `I=0` eigenstates).
+fn ls_weights_with_frame(
     l: usize,
     f: f64,
     i: f64,
     channels: &[FjOpenChannel],
     amps: &[f64],
+    u_override: Option<&Mat<f64>>,
 ) -> Vec<((usize, f64), f64)> {
-    let (fj, ls, u) = u_ls_to_fj_matrix(l, i, f);
+    let (fj, ls, u_default) = u_ls_to_fj_matrix(l, i, f);
+    let u = u_override
+        .filter(|mat| mat.nrows() == fj.len() && mat.ncols() == ls.len())
+        .unwrap_or(&u_default);
     ls.into_iter()
         .enumerate()
         .map(|(column, term)| {
@@ -194,6 +199,91 @@ fn ls_weights(
             (term, projection * projection)
         })
         .collect()
+}
+
+/// Project the open-channel amplitudes onto pure LSJ states of orbital momentum L.
+fn ls_weights(
+    l: usize,
+    f: f64,
+    i: f64,
+    channels: &[FjOpenChannel],
+    amps: &[f64],
+) -> Vec<((usize, f64), f64)> {
+    ls_weights_with_frame(l, f, i, channels, amps, None)
+}
+
+/// Find the unique maximum-weight 1-to-1 bijection mapping each row `r in 0..m` to a distinct
+/// column `perm[r] in 0..m` for small square weight matrices (`m <= 6`). Returns `None` if two
+/// assignments tie within `1e-6`.
+fn unique_max_weight_bijection(weights: &[Vec<f64>]) -> Option<Vec<usize>> {
+    let m = weights.len();
+    if m == 0 || m > 6 || weights.iter().any(|row| row.len() != m) {
+        return None;
+    }
+    let mut best_score = f64::NEG_INFINITY;
+    let mut second_score = f64::NEG_INFINITY;
+    let mut best_perm = vec![0usize; m];
+    let mut cur = vec![0usize; m];
+    let mut used = vec![false; m];
+
+    #[allow(clippy::too_many_arguments)]
+    fn dfs(
+        row: usize,
+        m: usize,
+        score: f64,
+        weights: &[Vec<f64>],
+        used: &mut [bool],
+        cur: &mut [usize],
+        best_score: &mut f64,
+        second_score: &mut f64,
+        best_perm: &mut [usize],
+    ) {
+        if row == m {
+            if score > *best_score {
+                *second_score = *best_score;
+                *best_score = score;
+                best_perm.copy_from_slice(cur);
+            } else if score > *second_score {
+                *second_score = score;
+            }
+            return;
+        }
+        for col in 0..m {
+            if !used[col] {
+                used[col] = true;
+                cur[row] = col;
+                dfs(
+                    row + 1,
+                    m,
+                    score + weights[row][col],
+                    weights,
+                    used,
+                    cur,
+                    best_score,
+                    second_score,
+                    best_perm,
+                );
+                used[col] = false;
+            }
+        }
+    }
+
+    dfs(
+        0,
+        m,
+        0.0,
+        weights,
+        &mut used,
+        &mut cur,
+        &mut best_score,
+        &mut second_score,
+        &mut best_perm,
+    );
+    if best_score.is_finite() && (m == 1 || best_score - second_score > 1.0e-6) {
+        Some(best_perm)
+    } else {
+        None
+    }
 }
 
 /// Fano `(U, mu(eps), R(theta))` multichannel MQDT specification for one `(L, F)` symmetry block.
@@ -278,11 +368,8 @@ impl FanoMqdtSpec {
         self.open_channels.iter().any(|c| c.lr == 1) && self.open_channels.iter().any(|c| c.lr == 3)
     }
 
-    fn eval_f_u_nus_mus(&self, e_cm: f64) -> (Mat<f64>, Mat<f64>, Vec<f64>, Vec<f64>) {
-        let nch = self.thresholds_cm.len();
+    fn eval_u(&self, e_cm: f64) -> Mat<f64> {
         let eps = (self.e_ref_cm - e_cm) / self.r_mu_cm;
-        let mus: Vec<f64> = self.mu_polys.iter().map(|p| eval_poly(p, eps)).collect();
-
         let mut u = self.u_base.clone();
         for (a, b, poly) in &self.rotations {
             let th = eval_poly(poly, eps);
@@ -290,6 +377,14 @@ impl FanoMqdtSpec {
                 apply_rotation(&mut u, *a, *b, th);
             }
         }
+        u
+    }
+
+    fn eval_f_u_nus_mus(&self, e_cm: f64) -> (Mat<f64>, Mat<f64>, Vec<f64>, Vec<f64>) {
+        let nch = self.thresholds_cm.len();
+        let eps = (self.e_ref_cm - e_cm) / self.r_mu_cm;
+        let mus: Vec<f64> = self.mu_polys.iter().map(|p| eval_poly(p, eps)).collect();
+        let u = self.eval_u(e_cm);
 
         let mut nus = Vec::with_capacity(nch);
         for &th in &self.thresholds_cm {
@@ -1474,24 +1569,26 @@ impl HyperfineMqdtAtom {
             bail!("no allowed FJ channels for 87Sr (L={l}, F={f})");
         }
 
-        // Asymptotic 88Sr LS quantum defects (Ding 2018 PRA 98, 042505 / Vaillant 2024 /
-        // Hummel 2024 / ARC 3.0 5snf 1,3F_J) expressed mod 1 as mu(eps) = mu0 + mu2*eps + mu4*eps^2:
+        // Asymptotic 88Sr LS quantum defects (Ding et al., PRA 98, 042505, 2018, Table III;
+        // Vaillant 2012/2024; ARC 3.0 / Sansonetti-Nave 5snf) expressed mod 1 as
+        // mu(eps) = mu0 + alpha*eps + beta*eps^2:
         let ls_mu_poly = |s: usize, j: f64| -> Vec<f64> {
             let ji = j.round() as usize;
             match (l, s, ji) {
-                // 5sns 1S0 (3.26896 + 0.138/nu^2) & 3S1 (3.37077 + 0.418/nu^2)
-                (0, 0, 0) => vec![0.26896, 0.138],
-                (0, 1, 1) => vec![0.37077, 0.418],
+                // 5sns 1S0 (Vaillant 2012 / Ding 2018 Table III: 3.26896 - 0.138/nu^2 + 0.9/nu^4)
+                // and 3S1 (Ding 2018 Table III: 3.37065 + 0.443/nu^2 - 0.553/nu^4)
+                (0, 0, 0) => vec![0.26896, -0.138, 0.9],
+                (0, 1, 1) => vec![0.37065, 0.443, -0.553],
                 // 5snp 1P1 (2.7295 - 4.67/nu^2) & 3P0,1,2 (2.8866, 2.8824, 2.8719)
                 (1, 0, 1) => vec![0.7295, -4.67],
                 (1, 1, 0) => vec![0.8866, 0.44],
                 (1, 1, 1) => vec![0.8824, 0.44],
                 (1, 1, 2) => vec![0.8719, 0.44],
-                // 5snd 1D2 (2.3807 - 39.4/nu^2), 3D1 (2.658), 3D2 (2.636), 3D3 (2.630)
-                (2, 0, 2) => vec![0.3807, -39.4],
-                (2, 1, 1) => vec![0.6580, 0.25],
-                (2, 1, 2) => vec![0.6360, 0.25],
-                (2, 1, 3) => vec![0.6300, 0.25],
+                // 5snd 1D2, 3D1, 3D2, 3D3 (Ding 2018 PRA 98, 042505 Table III)
+                (2, 0, 2) => vec![0.3807, -39.41, -1090.0],
+                (2, 1, 1) => vec![0.673, -5.4, -8166.0],
+                (2, 1, 2) => vec![0.662, -15.4, -9804.0],
+                (2, 1, 3) => vec![0.612, -41.4, -15363.0],
                 // 5snf 1F3 (0.0909 - 2.44/nu^2 + 62/nu^4) & 3F2,3,4 (ARC 3.0 / Sansonetti-Nave)
                 (3, 0, 3) => vec![0.0909, -2.44, 62.0],
                 (3, 1, 2) => vec![0.120, -2.2, 100.0],
@@ -1525,6 +1622,19 @@ impl HyperfineMqdtAtom {
             }
         }
 
+        // High-n 5snd 1D2-3D2 spin-orbit mixing (Ding et al., PRA 98, 042505, 2018, Eq. 7,
+        // |theta| = 0.14 rad). In `u_ls_to_fj_matrix`'s (S+L)J coupling order, `|3D2>` carries a
+        // `(-1)^(L+S-J) = -1` phase relative to Ding's (L+S)J convention, so `theta_SL = +0.14`.
+        let mut rotations = Vec::new();
+        if l == 2 {
+            if let (Some(i_1d2), Some(i_3d2)) = (
+                ls_chans.iter().position(|&(s, j)| s == 0 && (j - 2.0).abs() < 1.0e-6),
+                ls_chans.iter().position(|&(s, j)| s == 1 && (j - 2.0).abs() < 1.0e-6),
+            ) {
+                rotations.push((i_1d2, i_3d2, vec![0.14]));
+            }
+        }
+
         Ok(FanoMqdtSpec {
             l,
             f,
@@ -1535,7 +1645,7 @@ impl HyperfineMqdtAtom {
             u_base: u_mat,
             open_channels,
             mu_polys,
-            rotations: vec![],
+            rotations,
             singlet_alpha_indices: singlet_idx,
             triplet_alpha_indices: triplet_idx,
         })
@@ -1624,12 +1734,35 @@ impl HyperfineMqdtAtom {
         let lo = (nu - 0.5).max(8.0);
         let hi = nu + 0.5;
         let levels = if lo < hi { self.series_nu(state.l, f, lo, hi)? } else { Vec::new() };
+        let model = self.build_model(state.l, f)?;
+        let (fj_terms, ls_terms, _) = u_ls_to_fj_matrix(state.l, i, f);
+        let use_model_u = !model.rotations.is_empty()
+            && !model.has_pf_coupling()
+            && model.thresholds_cm.len() == ls_terms.len()
+            && model.open_channels.len() == fj_terms.len()
+            && model.open_channels.iter().enumerate().all(|(r, ch)| {
+                ch.idx == r
+                    && ch.lr == state.l
+                    && (ch.fc - fj_terms[r].0).abs() < 1.0e-6
+                    && (ch.jr - fj_terms[r].1).abs() < 1.0e-6
+            });
 
         let term = (state.s as usize, state.j);
         let mut candidates = Vec::new();
+        let mut weight_rows: Vec<Vec<f64>> = Vec::with_capacity(levels.len());
         let mut matching = Vec::new();
-        for level in levels {
-            let mut weights = ls_weights(level.l, f, i, &level.open_channels, &level.channel_amps);
+        for (root_idx, level) in levels.iter().enumerate() {
+            let u_eff = use_model_u.then(|| model.eval_u(level.energy_cm));
+            let raw_weights = ls_weights_with_frame(
+                level.l,
+                f,
+                i,
+                &level.open_channels,
+                &level.channel_amps,
+                u_eff.as_ref(),
+            );
+            weight_rows.push(raw_weights.iter().map(|&(_, w)| w).collect());
+            let mut weights = raw_weights;
             weights.sort_by(|a, b| b.1.total_cmp(&a.1));
             let character = weights
                 .iter()
@@ -1644,7 +1777,7 @@ impl HyperfineMqdtAtom {
                     && w > f64::EPSILON
                     && weights.get(1).is_none_or(|other| w - other.1 > f64::EPSILON)
             }) {
-                matching.push(level);
+                matching.push(root_idx);
             }
         }
         let candidates = if candidates.is_empty() { "none".into() } else { candidates.join("; ") };
@@ -1659,13 +1792,27 @@ impl HyperfineMqdtAtom {
             "FJ label {} cannot use an isolated principal-n window across the ionic thresholds; candidate roots: {candidates}",
             state.display_label()
         );
+        // When an isolated principal-n window contains one root per allowed LSJ channel,
+        // resolve strong hyperfine mixing via exact maximum-weight 1-to-1 bijection so two
+        // heavily mixed states sharing an argmax never collide or swap labels.
+        if levels.len() == ls_terms.len() {
+            if let Some(term_col) = ls_terms.iter().position(|&t| t == term) {
+                if let Some(perm) = unique_max_weight_bijection(&weight_rows) {
+                    if let Some(root_idx) = perm.iter().position(|&col| col == term_col) {
+                        if weight_rows[root_idx][term_col] >= 0.20 {
+                            return Ok(levels[root_idx].clone());
+                        }
+                    }
+                }
+            }
+        }
         ensure!(
             matching.len() == 1,
             "FJ label {} has {} matching roots near centroid nu={nu:.6}; candidate roots: {candidates}",
             state.display_label(),
             matching.len()
         );
-        Ok(matching.pop().unwrap())
+        Ok(levels[matching[0]].clone())
     }
 
     /// Resolve a specific `FJ` level closest to `nu_target` (or the dominant triplet-connected

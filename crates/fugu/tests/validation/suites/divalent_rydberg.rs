@@ -234,3 +234,27 @@ fn test_divalent_and_hyperfine_rydberg_observables() {
         );
     }
 }
+
+#[test]
+fn test_sr88_5snd_rydberg_lifetimes_match_grafstrom1983() {
+    // Grafstrom et al., Phys. Rev. A 27, 947 (1983) at 300 K (previously 5x-20x too long).
+    let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    let refs = [
+        (14usize, 0usize, 408.0_f64),
+        (16, 0, 365.0),
+        (17, 1, 319.0),
+        (18, 0, 640.0),
+        (20, 0, 866.0),
+    ];
+    for (n, s, ref_ns) in refs {
+        let lt = sr.compute_lifetime(n, 2, s, 2.0, 300.0).unwrap();
+        let got_ns = lt.tau_total_us * 1.0e3;
+        let rel = (got_ns - ref_ns).abs() / ref_ns;
+        assert!(
+            rel < 0.40,
+            "88Sr {n}_{}D2 lifetime = {got_ns:.1} ns vs Grafstrom 1983 {ref_ns:.1} ns ({:.1}%)",
+            2 * s + 1,
+            100.0 * rel
+        );
+    }
+}
