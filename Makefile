@@ -52,6 +52,7 @@ validate: validate-ground-truth  ## Compare computed results with experimental a
 validate-physics:  ## Run the all-species E1 sweep and physics comparisons without database scoring
 	cargo test --release -p fugu --lib -- --ignored --exact divalent::tests::test_stored_table_has_no_entry_a_table_replaces
 	cargo test --release --test validation
+	cargo test --release -p fugu-cli --test validation -- --ignored --exact hyperfine::test_potassium_quadrupole_b_and_excited_state_hyperfine_accuracy
 
 validate-ground-truth:
 	$(PYTHON) benchmarks/ground_truth/validate.py

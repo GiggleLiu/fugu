@@ -934,7 +934,8 @@ pub fn build_fno_coulomb_space_with_multipoles(
 
         let n_kept_sec = if let Some(tau) = cfg.occ_threshold {
             let above = order.iter().take_while(|&&(v, _)| v >= tau).count();
-            above.clamp(cfg.min_fno_per_kappa.min(max_sec_keep), max_sec_keep)
+            let min_sec = cfg.min_fno_per_kappa.max(cfg.min_secondary_per_kappa).min(max_sec_keep);
+            above.clamp(min_sec, max_sec_keep)
         } else {
             max_sec_keep
         };
