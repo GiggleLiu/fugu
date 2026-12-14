@@ -290,6 +290,15 @@ fn unique_max_weight_bijection(weights: &[Vec<f64>]) -> Option<Vec<usize>> {
 /// asymptotic open-channel model is physically valid (above the 4d6s closed-channel perturber).
 const SR87_5SND_MIN_NU: f64 = 22.0;
 
+/// Ding et al., Phys. Rev. A 98, 042505 (2018), Table III high-`n` `87Sr 5snd` quantum-defect
+/// polynomials `[mu0, mu1, mu2]` (mod 1) for `1D2, 3D1, 3D2, 3D3`.
+const SR87_DING_5SND_POLYS: [[f64; 3]; 4] = [
+    [0.3807, -39.41, -1090.0],
+    [0.673, -5.4, -8166.0],
+    [0.662, -15.4, -9804.0],
+    [0.612, -41.4, -15363.0],
+];
+
 /// Fano `(U, mu(eps), R(theta))` multichannel MQDT specification for one `(L, F)` symmetry block.
 #[derive(Debug, Clone)]
 pub struct FanoMqdtSpec {
@@ -554,7 +563,11 @@ impl FanoMqdtSpec {
     fn is_sr87_asymptotic_d(&self) -> bool {
         self.l == 2
             && (self.i_nuc - 4.5).abs() < 1.0e-6
-            && self.mu_polys.iter().any(|p| p.get(2).is_some_and(|&c2| c2 < -1000.0))
+            && !self.mu_polys.is_empty()
+            && self
+                .mu_polys
+                .iter()
+                .all(|p| SR87_DING_5SND_POLYS.iter().any(|d| p.as_slice() == d.as_slice()))
     }
 
     /// Solve all bound states with `nu_ref in [nu_min, nu_max]` (`E = E_ref - R_mu / nu_ref^2`).
@@ -1602,10 +1615,10 @@ impl HyperfineMqdtAtom {
                 (1, 1, 1) => vec![0.8824, 0.44],
                 (1, 1, 2) => vec![0.8719, 0.44],
                 // 5snd 1D2, 3D1, 3D2, 3D3 (Ding 2018 PRA 98, 042505 Table III)
-                (2, 0, 2) => vec![0.3807, -39.41, -1090.0],
-                (2, 1, 1) => vec![0.673, -5.4, -8166.0],
-                (2, 1, 2) => vec![0.662, -15.4, -9804.0],
-                (2, 1, 3) => vec![0.612, -41.4, -15363.0],
+                (2, 0, 2) => SR87_DING_5SND_POLYS[0].to_vec(),
+                (2, 1, 1) => SR87_DING_5SND_POLYS[1].to_vec(),
+                (2, 1, 2) => SR87_DING_5SND_POLYS[2].to_vec(),
+                (2, 1, 3) => SR87_DING_5SND_POLYS[3].to_vec(),
                 // 5snf 1F3 (0.0909 - 2.44/nu^2 + 62/nu^4) & 3F2,3,4 (ARC 3.0 / Sansonetti-Nave)
                 (3, 0, 3) => vec![0.0909, -2.44, 62.0],
                 (3, 1, 2) => vec![0.120, -2.2, 100.0],
@@ -2059,17 +2072,11 @@ impl HyperfineMqdtAtom {
                 continue;
             }
             let lp = lp_i as usize;
-            if self.data.atomic_number() == 38 && lp == 2 && nu_lo < SR87_5SND_MIN_NU {
-                bail!(
-                    "87Sr hyperfine lifetime from L={} requires low-n 5snd states (nu < {SR87_5SND_MIN_NU:.0}) \
-                     inside the unmodeled 4d6s perturber region",
-                    lv0.l
-                );
-            }
             for fp in self.allowed_f_for_l(lp) {
                 if (fp - lv0.f).abs() > 1.0 + 1.0e-9 || (fp + lv0.f) < 1.0 - 1.0e-9 {
                     continue;
                 }
+                self.check_series_domain(lp, nu_lo)?;
                 let Ok(cands) = self.series_nu(lp, fp, nu_lo, nu_hi) else {
                     continue;
                 };
@@ -2197,7 +2204,6 @@ impl HyperfineMqdtAtom {
         }
 
         for lp in l_list {
-            self.check_series_domain(lp, nu_lo)?;
             for fp in self.allowed_f_for_l(lp) {
                 if (fp - target.f).abs() > 1.0 + 1.0e-9 {
                     continue;
@@ -2207,6 +2213,7 @@ impl HyperfineMqdtAtom {
                         continue;
                     }
                 }
+                self.check_series_domain(lp, nu_lo)?;
                 let fp2 = (2.0 * fp).round() as i32;
                 let lvs = if self.has_coupled_odd_pf(lp, fp) {
                     if visited_yb_odd_f2.contains(&fp2) {
@@ -2561,13 +2568,13 @@ impl HyperfineMqdtAtom {
         let mut bare_levels: Vec<HyperfineMqdtLevel> = Vec::new();
         let mut visited_odd_pf_f2: Vec<i32> = Vec::new();
         for l in 0..=l_max {
-            self.check_series_domain(l, nu_lo)?;
             for f in self.allowed_f_for_l(l) {
                 if (f - cfg.target_a.f).abs() > f_reach + 1.0e-9
                     && (f - cfg.target_b.f).abs() > f_reach + 1.0e-9
                 {
                     continue;
                 }
+                self.check_series_domain(l, nu_lo)?;
                 let f2 = (2.0 * f).round() as i32;
                 let lvs = if self.has_coupled_odd_pf(l, f) {
                     if visited_odd_pf_f2.contains(&f2) {

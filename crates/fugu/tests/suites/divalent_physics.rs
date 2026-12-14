@@ -76,25 +76,46 @@ fn test_sr87_5snd_domain_bounds_and_downstream_error_propagation() {
         .expect_err("expected Stark domain error when dn=3 reaches nu < 22 D states")
         .to_string();
     assert!(stark_err.contains("4d6s perturber"), "unexpected Stark error: {stark_err}");
+    // When magnetic projection selection rules exclude the D manifold completely (F = m_F = 17/2
+    // on an 87Sr F state, where every D state has F' <= 15/2), Stark must succeed even if nu_lo < 22.
+    let f17_2 = sr87.series_nu(3, 8.5, 23.7, 24.0).unwrap().into_iter().next().unwrap();
+    let stark_stretched = sr87.compute_stark_map(&f17_2, 8.5, 0.0, 0.1, 2, 2).unwrap();
+    assert!(stark_stretched.alpha_dc_mhz_per_vcm2.is_finite());
 }
 
 #[test]
 fn test_sr87_5snd_adjacent_n_windows_are_disjoint() {
     let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
-    // Adjacent principal quantum numbers must never resolve to the same root (e.g. 108/109 3D2 F7/2).
-    let mut seen: Vec<(usize, f64)> = Vec::new();
-    for n in 105..=111 {
+    // Resolved adjacent principal quantum numbers must yield strictly distinct, ordered roots.
+    let mut prev: Option<(usize, f64)> = None;
+    for n in [97usize, 98, 105, 106] {
         let spec = StateSpec::parse(&format!("{n}_3D2_F7/2")).unwrap();
-        if let Ok(lv) = sr87.level_resolved(&spec) {
-            for &(prev_n, prev_nu) in &seen {
-                assert!(
-                    (lv.nu - prev_nu).abs() > 1.0e-4,
-                    "87Sr {n}_3D2_F7/2 collided with {prev_n}_3D2_F7/2 at nu={:.6}",
-                    lv.nu
-                );
-            }
-            seen.push((n, lv.nu));
+        let lv = sr87
+            .level_resolved(&spec)
+            .unwrap_or_else(|e| panic!("expected 87Sr {n}_3D2_F7/2 to resolve cleanly: {e}"));
+        if let Some((prev_n, prev_nu)) = prev {
+            assert!(
+                lv.nu > prev_nu + 0.5,
+                "87Sr {n}_3D2_F7/2 (nu={:.6}) did not advance past {prev_n}_3D2_F7/2 (nu={:.6})",
+                lv.nu,
+                prev_nu
+            );
         }
+        prev = Some((n, lv.nu));
+    }
+
+    // Where the 5 GHz ionic core HFS exceeds the Voronoi half-window (108/109 3D2 F7/2),
+    // both labels must explicitly reject ambiguity rather than colliding on the same root.
+    for n in [108usize, 109] {
+        let spec = StateSpec::parse(&format!("{n}_3D2_F7/2")).unwrap();
+        let err = sr87
+            .level_resolved(&spec)
+            .expect_err(&format!("expected threshold-window rejection for 87Sr {n}_3D2_F7/2"))
+            .to_string();
+        assert!(
+            err.contains("isolated principal-n window") || err.contains("matching roots"),
+            "unexpected rejection for {n}_3D2_F7/2: {err}"
+        );
     }
 }
 
@@ -154,20 +175,22 @@ fn test_yb173_jj_g_manifold_labels_do_not_swap_under_zero_hfs() {
 #[test]
 fn test_custom_fano_mqdt_spec_struct_literal_remains_constructible() {
     let spec = FanoMqdtSpec {
-        l: 0,
-        f: 0.5,
-        i_nuc: 0.5,
+        l: 2,
+        f: 7.5,
+        i_nuc: 4.5,
         r_mu_cm: 109737.0,
         e_ref_cm: 50000.0,
         thresholds_cm: vec![50000.0],
         u_base: Mat::<f64>::identity(1, 1),
-        open_channels: vec![FjOpenChannel { idx: 0, fc: 0.0, lr: 0, jr: 0.5 }],
-        mu_polys: vec![vec![0.25]],
+        open_channels: vec![FjOpenChannel { idx: 0, fc: 5.0, lr: 2, jr: 2.5 }],
+        // Distinct custom polynomial (not Ding 2018 Table III) must still solve below nu = 22.
+        mu_polys: vec![vec![0.25, 0.0, -1500.0]],
         rotations: vec![],
-        singlet_alpha_indices: vec![0],
-        triplet_alpha_indices: vec![],
+        singlet_alpha_indices: vec![],
+        triplet_alpha_indices: vec![0],
     };
     let levels = spec.solve_range("custom", 19.5, 20.5, 0.01);
     assert_eq!(levels.len(), 1);
-    assert!((levels[0].nu - 19.75).abs() < 1.0e-9, "got nu={}", levels[0].nu);
+    let mu_expected = 0.25 - 1500.0 / levels[0].nu.powi(4);
+    assert!(((levels[0].nu + mu_expected) - 20.0).abs() < 1.0e-7, "got nu={}", levels[0].nu);
 }
