@@ -404,17 +404,107 @@ fn test_stark_basis_includes_both_dipole_allowed_p_manifolds() {
     assert_eq!(levels.len(), 1);
     let target = levels.pop().unwrap();
     let dnu = 3.0;
-    let candidates = atom.collect_dipole_coupled_levels(
-        &target,
-        target.nu - dnu,
-        target.nu + dnu,
-        5,
-        0.5,
-        Some(0.5),
-    );
+    let candidates = atom
+        .collect_dipole_coupled_levels(&target, target.nu - dnu, target.nu + dnu, 5, 0.5, Some(0.5))
+        .unwrap();
     let mut p_f: Vec<_> =
         candidates.iter().filter(|(level, _)| level.l == 1).map(|(level, _)| level.f).collect();
     p_f.sort_unstable_by(f64::total_cmp);
     p_f.dedup();
     assert_eq!(p_f, vec![0.5, 1.5]);
+}
+
+#[test]
+fn test_unique_max_weight_bijection_resolves_collisions_and_rejects_ties() {
+    // Mirrors strongly mixed 87Sr 5s60d F=11/2 where roots 1 and 2 both peak on column 3 (3D3),
+    // yet the unique maximum-weight 1-to-1 bijection assigns root 1 -> 3D3 and root 2 -> 3D1.
+    let mixed = vec![
+        vec![0.003, 0.335, 0.618, 0.044],
+        vec![0.056, 0.342, 0.062, 0.539],
+        vec![0.014, 0.312, 0.319, 0.355],
+        vec![0.927, 0.011, 0.002, 0.060],
+    ];
+    assert_eq!(unique_max_weight_bijection(&mixed), Some(vec![2, 3, 1, 0]));
+
+    // An exact tie between two permutations must return None rather than breaking arbitrarily.
+    let tied = vec![vec![0.5, 0.5], vec![0.5, 0.5]];
+    assert_eq!(unique_max_weight_bijection(&tied), None);
+}
+
+#[test]
+fn test_sr87_5snd_spin_orbit_rotation_preserves_exact_hyperfine_spectrum() {
+    // Rotating the close-coupling frame by theta_SL = +0.14 rad (Ding 2018 Eq. 7 in (S+L)J order)
+    // must keep V_HF = U_eff^T diag(E_Fc - E_cog) U_eff orthogonal and satisfying the exact
+    // minimal polynomial (V - I/2 * a)(V + (I+1)/2 * a) = 0 to machine precision.
+    let atom = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+    let model = atom.build_model(2, 5.5).unwrap();
+    assert_eq!(model.rotations.len(), 1);
+    let u = model.eval_u(atom.i_fc_hi_cm - 50.0);
+    let n = u.nrows();
+    assert_eq!(n, 4);
+    let i_nuc = 4.5_f64;
+    let cog =
+        (i_nuc * atom.i_fc_minus_cm + (i_nuc + 1.0) * atom.i_fc_plus_cm) / (2.0 * i_nuc + 1.0);
+    let a_cm = atom.a_core_ghz / CM_TO_GHZ;
+    let e_fc: Vec<f64> = model.thresholds_cm.iter().map(|&t| (t - cog) / a_cm).collect();
+    let e_fc_exact: Vec<f64> = model
+        .open_channels
+        .iter()
+        .map(|ch| if ch.fc > i_nuc { 0.5 * i_nuc } else { -0.5 * (i_nuc + 1.0) })
+        .collect();
+    for (&got, &exact) in e_fc.iter().zip(&e_fc_exact) {
+        assert!((got - exact).abs() < 1.0e-9, "threshold mismatch: got {got}, exact {exact}");
+    }
+
+    let mut v = vec![vec![0.0; n]; n];
+    for a in 0..n {
+        for b in 0..n {
+            for r in 0..n {
+                v[a][b] += u[(r, a)] * e_fc_exact[r] * u[(r, b)];
+            }
+        }
+    }
+    // Check (V - 2.25 I)(V + 2.75 I) = V^2 + 0.5 V - 6.1875 I == 0.
+    for a in 0..n {
+        for b in 0..n {
+            let v2: f64 = (0..n).map(|k| v[a][k] * v[k][b]).sum();
+            let res = v2 + 0.5 * v[a][b] - if a == b { 6.1875 } else { 0.0 };
+            assert!(res.abs() < 1.0e-13, "minimal polynomial residual ({a},{b}) = {res:.3e}");
+        }
+    }
+}
+
+#[test]
+fn test_sr87_5snd_asymptotic_domain_is_monotonic_and_guards_perturber() {
+    let mut data = load_atom("87Sr").unwrap();
+    let atom = HyperfineMqdtAtom::new(data.clone()).unwrap();
+    let model = atom.build_model(2, 4.5).unwrap();
+    assert_eq!(model.mu_polys.len(), 4);
+
+    // Above SR87_5SND_MIN_NU (= 22), all four Ding (2018) Table III 5snd channels are
+    // strictly monotonic with d(nu + mu)/dnu close to 1 (no spurious O(nu^-4) roots).
+    let dnu = 0.05;
+    let n_steps = ((60.0 - SR87_5SND_MIN_NU) / dnu) as usize;
+    for (ch, poly) in model.mu_polys.iter().enumerate() {
+        for k in 0..n_steps {
+            let nu0 = SR87_5SND_MIN_NU + (k as f64) * dnu;
+            let nu1 = nu0 + dnu;
+            let mu0 = eval_poly(poly, 1.0 / (nu0 * nu0));
+            let mu1 = eval_poly(poly, 1.0 / (nu1 * nu1));
+            let slope = ((nu1 + mu1) - (nu0 + mu0)) / dnu;
+            assert!(
+                slope > 0.95 && slope < 1.05,
+                "ch {ch} non-asymptotic d(nu+mu)/dnu = {slope:.4} near nu={nu0:.2}"
+            );
+        }
+    }
+
+    // Requests inside the 4d6s perturber region (nu < 22) must return a clear domain error,
+    // including when AtomData carries no divalent mqdt table.
+    let err = atom.series_nu(2, 7.5, 8.0, 9.0).unwrap_err().to_string();
+    assert!(err.contains("4d6s perturber"), "unexpected error: {err}");
+    data.mqdt = None;
+    let bare = HyperfineMqdtAtom::new(data).unwrap();
+    let bare_err = bare.series_nu(2, 7.5, 8.0, 9.0).unwrap_err().to_string();
+    assert!(bare_err.contains("4d6s perturber"), "unexpected bare error: {bare_err}");
 }

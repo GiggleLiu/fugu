@@ -16,6 +16,8 @@ mod dirac_fock;
 mod divalent_e1_dispatch;
 #[path = "suites/divalent_low_n_e1.rs"]
 mod divalent_low_n_e1;
+#[path = "suites/divalent_physics.rs"]
+mod divalent_physics;
 #[path = "suites/fields.rs"]
 mod fields;
 #[path = "suites/hyperfine_lifetimes.rs"]

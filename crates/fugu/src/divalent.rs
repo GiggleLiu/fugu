@@ -683,6 +683,54 @@ impl DivalentAtom {
         })
     }
 
+    /// Asymptotic high-`n` continuation beyond a precomputed MQDT ladder (`n > last.n`),
+    /// preserving the last resolved quantum defect and normalized open-channel LS amplitudes.
+    fn asymptotic_continuation(&self, last: &DivalentLevel, n: usize) -> DivalentLevel {
+        let mu = last.quantum_defect;
+        let nu = ((n as f64) - mu).max(1.2);
+        let eb = self.data.r_mu_cm.value / (nu * nu);
+        let norm = last.ls_singlet_amp.hypot(last.ls_triplet_amp);
+        let (a_s0, a_s1) = if norm > 1.0e-12 {
+            (last.ls_singlet_amp / norm, last.ls_triplet_amp / norm)
+        } else if last.s == 0 {
+            (1.0, 0.0)
+        } else {
+            (0.0, 1.0)
+        };
+        let lande_gj = a_s0 * a_s0 * lande_gj_ls(last.l, 0.0, last.j)
+            + a_s1 * a_s1 * lande_gj_ls(last.l, 1.0, last.j);
+        DivalentLevel {
+            methods: vec![Method::TwoElectronMqdt],
+            n,
+            l: last.l,
+            s: last.s,
+            j: last.j,
+            energy_cm: self.data.ip_cm.value - eb,
+            binding_energy_cm: eb,
+            nu,
+            quantum_defect: mu,
+            open_channel_fraction: 1.0,
+            closed_channel_fractions: vec![],
+            closed_channel_amps: vec![],
+            ls_singlet_amp: a_s0,
+            ls_triplet_amp: a_s1,
+            lande_gj,
+            field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
+        }
+    }
+
+    fn lookup_or_continue(
+        &self,
+        map: &BTreeMap<usize, DivalentLevel>,
+        n: usize,
+    ) -> Option<DivalentLevel> {
+        if let Some(lv) = map.get(&n) {
+            return Some(lv.clone());
+        }
+        let last = map.values().last()?;
+        (n > last.n).then(|| self.asymptotic_continuation(last, n))
+    }
+
     /// Predict a divalent bound level `(n, l, s, j)` with exact channel-mixing amplitudes and Lande `g_J`.
     pub fn level(&self, n: usize, l: usize, s: usize, j: f64) -> Result<DivalentLevel> {
         // Check cached 6-channel Fano 1S0 model first (falling back to local window solve above n=86).
@@ -724,29 +772,29 @@ impl DivalentAtom {
         // Check coupled 1D2 / 3D2 first
         if l == 2 && (j - 2.0).abs() < 1.0e-6 {
             let map = if s == 0 { &self.d2_singlet } else { &self.d2_triplet };
-            if let Some(lv) = map.get(&n) {
-                return Ok(lv.clone());
+            if let Some(lv) = self.lookup_or_continue(map, n) {
+                return Ok(lv);
             }
         }
         // Check coupled 1P1 / 3P1 (Peper 2025 Table S3 for Yb)
         if l == 1 && (j - 1.0).abs() < 1.0e-6 {
             let map = if s == 0 { &self.p1_singlet } else { &self.p1_triplet };
-            if let Some(lv) = map.get(&n) {
-                return Ok(lv.clone());
+            if let Some(lv) = self.lookup_or_continue(map, n) {
+                return Ok(lv);
             }
         }
         // Check coupled 1F3 / 3F3 (Kuroda 2025 Table S7 for Yb)
         if l == 3 && (j - 3.0).abs() < 1.0e-6 {
             let map = if s == 0 { &self.f3_singlet } else { &self.f3_triplet };
-            if let Some(lv) = map.get(&n) {
-                return Ok(lv.clone());
+            if let Some(lv) = self.lookup_or_continue(map, n) {
+                return Ok(lv);
             }
         }
         // Check jj-coupled +-G4 (Kuroda 2025 Table S8 for Yb; s=0 -> +G4, s=1 -> -G4)
         if l == 4 && (j - 4.0).abs() < 1.0e-6 {
             let map = if s == 0 { &self.g4_plus } else { &self.g4_minus };
-            if let Some(lv) = map.get(&n) {
-                return Ok(lv.clone());
+            if let Some(lv) = self.lookup_or_continue(map, n) {
+                return Ok(lv);
             }
         }
         // Check NIST low-lying valence anchors (e.g. 5_1S0, 5_3P1, 5_1P1, 6_1S0, 6_3P1)
@@ -778,35 +826,8 @@ impl DivalentAtom {
         }
         let key = (l, s, j.round() as i32);
         if let Some(map) = self.single_ladders.get(&key) {
-            if let Some(lv) = map.get(&n) {
-                return Ok(lv.clone());
-            }
-            // Asymptotic high-n continuation beyond precomputed ladder
-            if let Some(last) = map.values().last() {
-                if n > last.n {
-                    let mu = last.quantum_defect;
-                    let nu = ((n as f64) - mu).max(1.2);
-                    let eb = self.data.r_mu_cm.value / (nu * nu);
-                    let (a_s0, a_s1) = if s == 0 { (1.0, 0.0) } else { (0.0, 1.0) };
-                    return Ok(DivalentLevel {
-                        methods: vec![Method::TwoElectronMqdt],
-                        n,
-                        l,
-                        s,
-                        j,
-                        energy_cm: self.data.ip_cm.value - eb,
-                        binding_energy_cm: eb,
-                        nu,
-                        quantum_defect: mu,
-                        open_channel_fraction: 1.0,
-                        closed_channel_fractions: vec![],
-                        closed_channel_amps: vec![],
-                        ls_singlet_amp: a_s0,
-                        ls_triplet_amp: a_s1,
-                        lande_gj: lande_gj_ls(l, s as f64, j),
-                        field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
-                    });
-                }
+            if let Some(lv) = self.lookup_or_continue(map, n) {
+                return Ok(lv);
             }
         }
         // High-L spectroscopic models & core-polarization fallback for l >= 3
@@ -2218,7 +2239,9 @@ impl DivalentAtom {
                         self.data.species
                     )
                 })?;
-            let h_cm = self.data.hartree_mu_cm();
+            // Atomic-unit polarizability (e^2 a0^2 / E_h) and tabulated atomic-unit transition
+            // energies use the CODATA Hartree E_h = 2 R_inf h c = HA_TO_CM, not reduced-mass 2 R_mu.
+            let h_cm = HA_TO_CM;
             let w_cm = if wavelength_nm <= 0.0 { 0.0 } else { 1.0e7 / wavelength_nm };
             let w = w_cm / h_cm;
 
@@ -3125,7 +3148,7 @@ fn solve_coupled_d2(
     ground_n: usize,
     cd: &MqdtCoupledD2Data,
 ) -> (BTreeMap<usize, DivalentLevel>, BTreeMap<usize, DivalentLevel>) {
-    let nu_min: f64 = if cd.mode == "six_channel" { 3.5 } else { 8.5 };
+    let nu_min: f64 = if cd.mode == "six_channel" { 2.8 } else { 8.5 };
     let nu_max = 80.0f64;
     let step = 0.02f64;
     let n_grid = ((nu_max - nu_min) / step).ceil() as usize;

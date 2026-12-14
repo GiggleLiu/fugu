@@ -171,15 +171,20 @@ impl HyperfineMqdtLevel {
     }
 }
 
-/// Project the open-channel amplitudes onto LSJ states of orbital momentum L.
-fn ls_weights(
+/// Project the open-channel amplitudes onto LSJ states of orbital momentum L,
+/// optionally applying a custom frame matrix `u_override` (e.g. rotated physical `I=0` eigenstates).
+fn ls_weights_with_frame(
     l: usize,
     f: f64,
     i: f64,
     channels: &[FjOpenChannel],
     amps: &[f64],
+    u_override: Option<&Mat<f64>>,
 ) -> Vec<((usize, f64), f64)> {
-    let (fj, ls, u) = u_ls_to_fj_matrix(l, i, f);
+    let (fj, ls, u_default) = u_ls_to_fj_matrix(l, i, f);
+    let u = u_override
+        .filter(|mat| mat.nrows() == fj.len() && mat.ncols() == ls.len())
+        .unwrap_or(&u_default);
     ls.into_iter()
         .enumerate()
         .map(|(column, term)| {
@@ -195,6 +200,95 @@ fn ls_weights(
         })
         .collect()
 }
+
+/// Project the open-channel amplitudes onto pure LSJ states of orbital momentum L.
+fn ls_weights(
+    l: usize,
+    f: f64,
+    i: f64,
+    channels: &[FjOpenChannel],
+    amps: &[f64],
+) -> Vec<((usize, f64), f64)> {
+    ls_weights_with_frame(l, f, i, channels, amps, None)
+}
+
+/// Find the unique maximum-weight 1-to-1 bijection mapping each row `r in 0..m` to a distinct
+/// column `perm[r] in 0..m` for small square weight matrices (`m <= 6`). Returns `None` if two
+/// assignments tie within `1e-6`.
+fn unique_max_weight_bijection(weights: &[Vec<f64>]) -> Option<Vec<usize>> {
+    let m = weights.len();
+    if m == 0 || m > 6 || weights.iter().any(|row| row.len() != m) {
+        return None;
+    }
+    let mut best_score = f64::NEG_INFINITY;
+    let mut second_score = f64::NEG_INFINITY;
+    let mut best_perm = vec![0usize; m];
+    let mut cur = vec![0usize; m];
+    let mut used = vec![false; m];
+
+    #[allow(clippy::too_many_arguments)]
+    fn dfs(
+        row: usize,
+        m: usize,
+        score: f64,
+        weights: &[Vec<f64>],
+        used: &mut [bool],
+        cur: &mut [usize],
+        best_score: &mut f64,
+        second_score: &mut f64,
+        best_perm: &mut [usize],
+    ) {
+        if row == m {
+            if score > *best_score {
+                *second_score = *best_score;
+                *best_score = score;
+                best_perm.copy_from_slice(cur);
+            } else if score > *second_score {
+                *second_score = score;
+            }
+            return;
+        }
+        for col in 0..m {
+            if !used[col] {
+                used[col] = true;
+                cur[row] = col;
+                dfs(
+                    row + 1,
+                    m,
+                    score + weights[row][col],
+                    weights,
+                    used,
+                    cur,
+                    best_score,
+                    second_score,
+                    best_perm,
+                );
+                used[col] = false;
+            }
+        }
+    }
+
+    dfs(
+        0,
+        m,
+        0.0,
+        weights,
+        &mut used,
+        &mut cur,
+        &mut best_score,
+        &mut second_score,
+        &mut best_perm,
+    );
+    if best_score.is_finite() && (m == 1 || best_score - second_score > 1.0e-6) {
+        Some(best_perm)
+    } else {
+        None
+    }
+}
+
+/// Minimum effective quantum number `nu` where the 87Sr 5snd Ding et al. (2018) Table III
+/// asymptotic open-channel model is physically valid (above the 4d6s closed-channel perturber).
+const SR87_5SND_MIN_NU: f64 = 22.0;
 
 /// Fano `(U, mu(eps), R(theta))` multichannel MQDT specification for one `(L, F)` symmetry block.
 #[derive(Debug, Clone)]
@@ -217,6 +311,8 @@ pub struct FanoMqdtSpec {
     pub singlet_alpha_indices: Vec<usize>,
     /// Which close-coupling `alpha_bar` indices correspond to `S = 1` triplet channels.
     pub triplet_alpha_indices: Vec<usize>,
+    /// Optional lower effective-quantum-number validity bound (`None` = unbounded).
+    pub min_nu: Option<f64>,
 }
 
 fn eval_poly(coeffs: &[f64], x: f64) -> f64 {
@@ -278,11 +374,8 @@ impl FanoMqdtSpec {
         self.open_channels.iter().any(|c| c.lr == 1) && self.open_channels.iter().any(|c| c.lr == 3)
     }
 
-    fn eval_f_u_nus_mus(&self, e_cm: f64) -> (Mat<f64>, Mat<f64>, Vec<f64>, Vec<f64>) {
-        let nch = self.thresholds_cm.len();
+    fn eval_u(&self, e_cm: f64) -> Mat<f64> {
         let eps = (self.e_ref_cm - e_cm) / self.r_mu_cm;
-        let mus: Vec<f64> = self.mu_polys.iter().map(|p| eval_poly(p, eps)).collect();
-
         let mut u = self.u_base.clone();
         for (a, b, poly) in &self.rotations {
             let th = eval_poly(poly, eps);
@@ -290,6 +383,14 @@ impl FanoMqdtSpec {
                 apply_rotation(&mut u, *a, *b, th);
             }
         }
+        u
+    }
+
+    fn eval_f_u_nus_mus(&self, e_cm: f64) -> (Mat<f64>, Mat<f64>, Vec<f64>, Vec<f64>) {
+        let nch = self.thresholds_cm.len();
+        let eps = (self.e_ref_cm - e_cm) / self.r_mu_cm;
+        let mus: Vec<f64> = self.mu_polys.iter().map(|p| eval_poly(p, eps)).collect();
+        let u = self.eval_u(e_cm);
 
         let mut nus = Vec::with_capacity(nch);
         for &th in &self.thresholds_cm {
@@ -462,6 +563,10 @@ impl FanoMqdtSpec {
         nu_max: f64,
         step: f64,
     ) -> Vec<HyperfineMqdtLevel> {
+        let nu_min = self.min_nu.map_or(nu_min, |m| nu_min.max(m));
+        if nu_min >= nu_max {
+            return Vec::new();
+        }
         let mut grid_nu: Vec<f64> = Vec::new();
         if self.l >= 4 {
             // Non-penetrating high-L roots cluster tightly near integer - mu_alpha for each open
@@ -740,6 +845,7 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![6],
+                    min_nu: None,
                 })
             }
             // Peper 2025 Table S6 / App. E1: 171Yb |nu, L=0, F=3/2> (single channel 3S1)
@@ -762,6 +868,7 @@ impl HyperfineMqdtAtom {
                 rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
+                min_nu: None,
             }),
             // Kuroda 2025 Table S10: 171Yb |nu, l=1, F=1/2> (8 channels)
             (1, 1) => {
@@ -813,6 +920,7 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 6],
+                    min_nu: None,
                 };
                 Ok(spec.rephase_spin_first_open_channels())
             }
@@ -882,6 +990,7 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 6, 10],
+                    min_nu: None,
                 };
                 Ok(spec.rephase_spin_first_open_channels())
             }
@@ -952,6 +1061,7 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 7, 11],
+                    min_nu: None,
                 };
                 Ok(spec.rephase_spin_first_open_channels())
             }
@@ -969,6 +1079,7 @@ impl HyperfineMqdtAtom {
                 rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
+                min_nu: None,
             }),
             // Kuroda 2025 Table S12: 171Yb |nu, L=2, F=3/2> (6 channels)
             (2, 3) => {
@@ -1013,6 +1124,7 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 5],
+                    min_nu: None,
                 };
                 Ok(spec.rephase_spin_first_open_channels())
             }
@@ -1059,6 +1171,7 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 5],
+                    min_nu: None,
                 };
                 Ok(spec.rephase_spin_first_open_channels())
             }
@@ -1076,6 +1189,7 @@ impl HyperfineMqdtAtom {
                 rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
+                min_nu: None,
             }),
             // Kuroda 2025 Table S11: 171Yb |nu, l=3, F=7/2> (8 channels)
             // Fixes published typesetting typo U_{2,2} = sqrt(2/7) -> 2/sqrt(7) = sqrt(4/7) for exact unitarity.
@@ -1128,6 +1242,7 @@ impl HyperfineMqdtAtom {
                     ],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 7],
+                    min_nu: None,
                 };
                 Ok(spec.rephase_spin_first_open_channels())
             }
@@ -1145,6 +1260,7 @@ impl HyperfineMqdtAtom {
                 rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
+                min_nu: None,
             }),
             // Kuroda 2025 Table S16: 171Yb |nu, l=4, F=5/2> (pure 6sng 3G3)
             (4, 5) => Ok(FanoMqdtSpec {
@@ -1160,6 +1276,7 @@ impl HyperfineMqdtAtom {
                 rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
+                min_nu: None,
             }),
             // Kuroda 2025 Table S17: 171Yb |nu, l=4, F=7/2> (3-channel jj -> FJ: +G4, -G4, 3G3)
             // Fixes published copy-paste typo in Tab. S17: -G4 mu_0 = 0.02547095 (matches Tab. S18,
@@ -1192,6 +1309,7 @@ impl HyperfineMqdtAtom {
                     rotations: vec![(0, 1, vec![-0.08222676])],
                     singlet_alpha_indices: vec![],
                     triplet_alpha_indices: vec![],
+                    min_nu: None,
                 })
             }
             // Kuroda 2025 Table S18: 171Yb |nu, l=4, F=9/2> (3-channel jj -> FJ: +G4, -G4, 3G5)
@@ -1223,6 +1341,7 @@ impl HyperfineMqdtAtom {
                     rotations: vec![(0, 1, vec![-0.08222676])],
                     singlet_alpha_indices: vec![],
                     triplet_alpha_indices: vec![],
+                    min_nu: None,
                 })
             }
             // Kuroda 2025 Table S1 / S18: 171Yb |nu, l=4, F=11/2> (pure 6sng 3G5)
@@ -1239,6 +1358,7 @@ impl HyperfineMqdtAtom {
                 rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
+                min_nu: None,
             }),
             // Non-penetrating high-L (L >= 5: H, I, K, ...): jj -> FJ frame transformation
             // with Yb+ core-polarization defects + hydrogenic fine structure.
@@ -1287,6 +1407,7 @@ impl HyperfineMqdtAtom {
             rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![],
+            min_nu: None,
         })
     }
 
@@ -1360,6 +1481,7 @@ impl HyperfineMqdtAtom {
                 rotations,
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![],
+                min_nu: None,
             });
         }
 
@@ -1460,6 +1582,7 @@ impl HyperfineMqdtAtom {
             rotations,
             singlet_alpha_indices: singlet_idx,
             triplet_alpha_indices: triplet_idx,
+            min_nu: None,
         })
     }
 
@@ -1474,24 +1597,26 @@ impl HyperfineMqdtAtom {
             bail!("no allowed FJ channels for 87Sr (L={l}, F={f})");
         }
 
-        // Asymptotic 88Sr LS quantum defects (Ding 2018 PRA 98, 042505 / Vaillant 2024 /
-        // Hummel 2024 / ARC 3.0 5snf 1,3F_J) expressed mod 1 as mu(eps) = mu0 + mu2*eps + mu4*eps^2:
+        // Asymptotic 88Sr LS quantum defects (Ding et al., PRA 98, 042505, 2018, Table III;
+        // Vaillant 2012/2024; ARC 3.0 / Sansonetti-Nave 5snf) expressed mod 1 as
+        // mu(eps) = mu0 + alpha*eps + beta*eps^2:
         let ls_mu_poly = |s: usize, j: f64| -> Vec<f64> {
             let ji = j.round() as usize;
             match (l, s, ji) {
-                // 5sns 1S0 (3.26896 + 0.138/nu^2) & 3S1 (3.37077 + 0.418/nu^2)
-                (0, 0, 0) => vec![0.26896, 0.138],
-                (0, 1, 1) => vec![0.37077, 0.418],
+                // 5sns 1S0 (Vaillant 2012 / Ding 2018 Table III: 3.26896 - 0.138/nu^2 + 0.9/nu^4)
+                // and 3S1 (Ding 2018 Table III: 3.37065 + 0.443/nu^2 - 0.553/nu^4)
+                (0, 0, 0) => vec![0.26896, -0.138, 0.9],
+                (0, 1, 1) => vec![0.37065, 0.443, -0.553],
                 // 5snp 1P1 (2.7295 - 4.67/nu^2) & 3P0,1,2 (2.8866, 2.8824, 2.8719)
                 (1, 0, 1) => vec![0.7295, -4.67],
                 (1, 1, 0) => vec![0.8866, 0.44],
                 (1, 1, 1) => vec![0.8824, 0.44],
                 (1, 1, 2) => vec![0.8719, 0.44],
-                // 5snd 1D2 (2.3807 - 39.4/nu^2), 3D1 (2.658), 3D2 (2.636), 3D3 (2.630)
-                (2, 0, 2) => vec![0.3807, -39.4],
-                (2, 1, 1) => vec![0.6580, 0.25],
-                (2, 1, 2) => vec![0.6360, 0.25],
-                (2, 1, 3) => vec![0.6300, 0.25],
+                // 5snd 1D2, 3D1, 3D2, 3D3 (Ding 2018 PRA 98, 042505 Table III)
+                (2, 0, 2) => vec![0.3807, -39.41, -1090.0],
+                (2, 1, 1) => vec![0.673, -5.4, -8166.0],
+                (2, 1, 2) => vec![0.662, -15.4, -9804.0],
+                (2, 1, 3) => vec![0.612, -41.4, -15363.0],
                 // 5snf 1F3 (0.0909 - 2.44/nu^2 + 62/nu^4) & 3F2,3,4 (ARC 3.0 / Sansonetti-Nave)
                 (3, 0, 3) => vec![0.0909, -2.44, 62.0],
                 (3, 1, 2) => vec![0.120, -2.2, 100.0],
@@ -1525,6 +1650,20 @@ impl HyperfineMqdtAtom {
             }
         }
 
+        // High-n 5snd 1D2-3D2 spin-orbit mixing (Ding et al., PRA 98, 042505, 2018, Eq. 7,
+        // |theta| = 0.14 rad; valid for nu >= SR87_5SND_MIN_NU above the 4d6s perturber).
+        // In `u_ls_to_fj_matrix`'s (S+L)J coupling order, `|3D2>` carries a `(-1)^(L+S-J) = -1`
+        // phase relative to Ding's (L+S)J convention, so `theta_SL = +0.14`.
+        let mut rotations = Vec::new();
+        if l == 2 {
+            if let (Some(i_1d2), Some(i_3d2)) = (
+                ls_chans.iter().position(|&(s, j)| s == 0 && (j - 2.0).abs() < 1.0e-6),
+                ls_chans.iter().position(|&(s, j)| s == 1 && (j - 2.0).abs() < 1.0e-6),
+            ) {
+                rotations.push((i_1d2, i_3d2, vec![0.14]));
+            }
+        }
+
         Ok(FanoMqdtSpec {
             l,
             f,
@@ -1535,10 +1674,30 @@ impl HyperfineMqdtAtom {
             u_base: u_mat,
             open_channels,
             mu_polys,
-            rotations: vec![],
+            rotations,
             singlet_alpha_indices: singlet_idx,
             triplet_alpha_indices: triplet_idx,
+            min_nu: (l == 2).then_some(SR87_5SND_MIN_NU),
         })
+    }
+
+    /// Minimum valid effective quantum number `nu` for series `(self, l)`, if bounded below.
+    #[inline]
+    pub(crate) fn series_min_nu(&self, l: usize) -> Option<f64> {
+        (self.data.atomic_number() == 38 && l == 2).then_some(SR87_5SND_MIN_NU)
+    }
+
+    /// Reject requests whose lower effective quantum number enters an unmodeled perturber domain.
+    pub(crate) fn check_series_domain(&self, l: usize, nu_min: f64) -> Result<()> {
+        if let Some(min_nu) = self.series_min_nu(l) {
+            if nu_min < min_nu {
+                bail!(
+                    "87Sr 5snd hyperfine MQDT uses the Ding et al. (2018) asymptotic open-channel model \
+                     (valid for nu >= {min_nu:.0}, above the 4d6s perturber); requested nu_min={nu_min:.2}"
+                );
+            }
+        }
+        Ok(())
     }
 
     /// Solve all `FJ` levels in `(l, f)` over `nu in [nu_min, nu_max]`.
@@ -1553,6 +1712,7 @@ impl HyperfineMqdtAtom {
         nu_min: f64,
         nu_max: f64,
     ) -> Result<Vec<HyperfineMqdtLevel>> {
+        self.check_series_domain(l, nu_min)?;
         let model = self.build_model(l, f)?;
         let is_pf_coupled = model.has_pf_coupling();
         let step = if is_pf_coupled {
@@ -1606,9 +1766,9 @@ impl HyperfineMqdtAtom {
         }
 
         ensure!(state.s == 0.0 || state.s == 1.0, "FJ level requires an LSJ singlet or triplet");
-        let centroid = crate::DivalentAtom::new(self.data.clone())?
-            .level(state.n, state.l, state.s as usize, state.j)
-            .with_context(|| {
+        let div = crate::DivalentAtom::new(self.data.clone())?;
+        let centroid =
+            div.level(state.n, state.l, state.s as usize, state.j).with_context(|| {
                 format!(
                     "FJ label {} has no centre-of-gravity level; candidate roots: unavailable",
                     state.display_label()
@@ -1621,15 +1781,68 @@ impl HyperfineMqdtAtom {
             state.display_label()
         );
         let nu = (self.data.r_mu_cm.value / (threshold - centroid.energy_cm)).sqrt();
-        let lo = (nu - 0.5).max(8.0);
-        let hi = nu + 0.5;
-        let levels = if lo < hi { self.series_nu(state.l, f, lo, hi)? } else { Vec::new() };
+        self.check_series_domain(state.l, nu)?;
+        // Bound the principal-n search window by the exact Voronoi midpoints to adjacent n-1
+        // and n+1 centroids so neighboring principal quantum numbers have strictly disjoint
+        // half-open intervals [lo, hi) and can never resolve to the same root.
+        let mid_lo = state
+            .n
+            .checked_sub(1)
+            .and_then(|n_prev| div.level(n_prev, state.l, state.s as usize, state.j).ok())
+            .filter(|lv| lv.energy_cm < threshold)
+            .map(|lv| {
+                let nu_prev = (self.data.r_mu_cm.value / (threshold - lv.energy_cm)).sqrt();
+                0.5 * (nu_prev + nu)
+            })
+            .unwrap_or(nu - 0.5);
+        let mid_hi = div
+            .level(state.n + 1, state.l, state.s as usize, state.j)
+            .ok()
+            .filter(|lv| lv.energy_cm < threshold)
+            .map(|lv| {
+                let nu_next = (self.data.r_mu_cm.value / (threshold - lv.energy_cm)).sqrt();
+                0.5 * (nu + nu_next)
+            })
+            .unwrap_or(nu + 0.5);
+        let domain_min = self.series_min_nu(state.l).unwrap_or(8.0);
+        let lo = (nu - 0.5).max(mid_lo).max(8.0).max(domain_min);
+        let hi = (nu + 0.5).min(mid_hi);
+        let mut levels = if lo < hi { self.series_nu(state.l, f, lo, hi)? } else { Vec::new() };
+        levels.retain(|lv| lv.nu >= lo && lv.nu < hi);
+        let model = self.build_model(state.l, f)?;
+        let (fj_terms, ls_terms, u_ls) = u_ls_to_fj_matrix(state.l, i, f);
+        let use_model_u = !model.rotations.is_empty()
+            && !model.has_pf_coupling()
+            && model.thresholds_cm.len() == ls_terms.len()
+            && model.open_channels.len() == fj_terms.len()
+            && model.u_base.nrows() == u_ls.nrows()
+            && model.u_base.ncols() == u_ls.ncols()
+            && model.open_channels.iter().enumerate().all(|(r, ch)| {
+                ch.idx == r
+                    && ch.lr == state.l
+                    && (ch.fc - fj_terms[r].0).abs() < 1.0e-6
+                    && (ch.jr - fj_terms[r].1).abs() < 1.0e-6
+            })
+            && (0..u_ls.nrows()).all(|r| {
+                (0..u_ls.ncols()).all(|c| (model.u_base[(r, c)] - u_ls[(r, c)]).abs() < 1.0e-12)
+            });
 
         let term = (state.s as usize, state.j);
         let mut candidates = Vec::new();
+        let mut weight_rows: Vec<Vec<f64>> = Vec::with_capacity(levels.len());
         let mut matching = Vec::new();
-        for level in levels {
-            let mut weights = ls_weights(level.l, f, i, &level.open_channels, &level.channel_amps);
+        for (root_idx, level) in levels.iter().enumerate() {
+            let u_eff = use_model_u.then(|| model.eval_u(level.energy_cm));
+            let raw_weights = ls_weights_with_frame(
+                level.l,
+                f,
+                i,
+                &level.open_channels,
+                &level.channel_amps,
+                u_eff.as_ref(),
+            );
+            weight_rows.push(raw_weights.iter().map(|&(_, w)| w).collect());
+            let mut weights = raw_weights;
             weights.sort_by(|a, b| b.1.total_cmp(&a.1));
             let character = weights
                 .iter()
@@ -1644,7 +1857,7 @@ impl HyperfineMqdtAtom {
                     && w > f64::EPSILON
                     && weights.get(1).is_none_or(|other| w - other.1 > f64::EPSILON)
             }) {
-                matching.push(level);
+                matching.push(root_idx);
             }
         }
         let candidates = if candidates.is_empty() { "none".into() } else { candidates.join("; ") };
@@ -1659,13 +1872,27 @@ impl HyperfineMqdtAtom {
             "FJ label {} cannot use an isolated principal-n window across the ionic thresholds; candidate roots: {candidates}",
             state.display_label()
         );
+        // When an isolated principal-n window contains one root per allowed LSJ channel,
+        // resolve strong hyperfine mixing via exact maximum-weight 1-to-1 bijection so two
+        // heavily mixed states sharing an argmax never collide or swap labels.
+        if levels.len() == ls_terms.len() {
+            if let Some(term_col) = ls_terms.iter().position(|&t| t == term) {
+                if let Some(perm) = unique_max_weight_bijection(&weight_rows) {
+                    if let Some(root_idx) = perm.iter().position(|&col| col == term_col) {
+                        if weight_rows[root_idx][term_col] >= 0.20 {
+                            return Ok(levels[root_idx].clone());
+                        }
+                    }
+                }
+            }
+        }
         ensure!(
             matching.len() == 1,
             "FJ label {} has {} matching roots near centroid nu={nu:.6}; candidate roots: {candidates}",
             state.display_label(),
             matching.len()
         );
-        Ok(matching.pop().unwrap())
+        Ok(levels[matching[0]].clone())
     }
 
     /// Resolve a specific `FJ` level closest to `nu_target` (or the dominant triplet-connected
@@ -1677,11 +1904,14 @@ impl HyperfineMqdtAtom {
         nu_target: Option<f64>,
         n_int: usize,
     ) -> Result<HyperfineMqdtLevel> {
+        let domain_min = self.series_min_nu(l).unwrap_or(8.0);
         let (lo, hi) = if let Some(nt) = nu_target {
-            ((nt - 0.5).max(8.0), nt + 0.5)
+            self.check_series_domain(l, nt)?;
+            ((nt - 0.5).max(8.0).max(domain_min), nt + 0.5)
         } else {
             let nf = n_int as f64;
-            ((nf - 0.25).max(8.0), nf + 1.1)
+            self.check_series_domain(l, nf)?;
+            ((nf - 0.25).max(8.0).max(domain_min), nf + 1.1)
         };
         let levels = self.series_nu(l, f, lo, hi)?;
         if levels.is_empty() {
@@ -1818,6 +2048,132 @@ impl HyperfineMqdtAtom {
         4.0 * omega.powi(3) * s / (3.0 * C_AU.powi(3) * (2.0 * f_upper + 1.0) * TIME_AU_S)
     }
 
+    /// Project low-`n` divalent `K`-matrix `5snd` bound states (`nu in [nu_lo, nu_hi)`) into the
+    /// open-channel `FJ` basis for radiative/BBR decay sums where `Delta E >> A_core`. Preserves
+    /// exact closed-channel dilution (`open_channel_fraction <= 1`), `1D2-3D2` perturber mixing,
+    /// and distinct spectroscopic labels (`{n}_{2S+1}D{J}_F...`). Rejects incomplete required D
+    /// ladders rather than returning a partial decay sum.
+    fn low_n_divalent_d_decay_levels(
+        &self,
+        div: &crate::DivalentAtom,
+        fp: f64,
+        nu_lo: f64,
+        nu_hi: f64,
+    ) -> Result<Vec<(HyperfineMqdtLevel, String)>> {
+        let i_nuc = self.data.nuclear_spin_i.value;
+        let rmu = self.data.r_mu_cm.value;
+        let (fj_chans, ls_chans, u_ls) = u_ls_to_fj_matrix(2, i_nuc, fp);
+        if fj_chans.is_empty() {
+            return Ok(Vec::new());
+        }
+        let open_channels: Vec<FjOpenChannel> = fj_chans
+            .iter()
+            .enumerate()
+            .map(|(idx, &(fc, jr))| FjOpenChannel { idx, fc, lr: 2, jr })
+            .collect();
+        let u0_52 = u_ls_to_jj(0.0, 0.5, 0.5, 2.0, 0.5, 2.5, 2.0, 0.0, 2.0);
+        let u1_52 = u_ls_to_jj(0.0, 0.5, 0.5, 2.0, 0.5, 2.5, 2.0, 1.0, 2.0);
+        let rel_phase = if u0_52 * u1_52 < 0.0 { 1.0 } else { -1.0 };
+        let col_1d2 = ls_chans.iter().position(|&(cs, cj)| cs == 0 && (cj - 2.0).abs() < 1.0e-6);
+        let col_3d2 = ls_chans.iter().position(|&(cs, cj)| cs == 1 && (cj - 2.0).abs() < 1.0e-6);
+        let f_str = if (fp - fp.round()).abs() < 1.0e-6 {
+            format!("F{}", fp.round() as i32)
+        } else {
+            format!("F{}/2", (2.0 * fp).round() as i32)
+        };
+        let n_min = div.ground_n().saturating_sub(1).max(3);
+        let n_max = (nu_hi.ceil() as usize).saturating_add(6).max(n_min);
+
+        let mut out = Vec::new();
+        for &(s, j) in &[(0usize, 2.0_f64), (1, 1.0), (1, 2.0), (1, 3.0)] {
+            let single_col = if (j - 2.0).abs() < 1.0e-6 {
+                if col_1d2.is_none() && col_3d2.is_none() {
+                    continue;
+                }
+                None
+            } else {
+                let Some(c) =
+                    ls_chans.iter().position(|&(cs, cj)| cs == s && (cj - j).abs() < 1.0e-6)
+                else {
+                    continue;
+                };
+                Some(c)
+            };
+            for n in n_min..=n_max {
+                let lv_d = div.level(n, 2, s, j).with_context(|| {
+                    format!(
+                        "incomplete low-n D decay manifold for {} ({}_{}D{})",
+                        self.data.species,
+                        n,
+                        2 * s + 1,
+                        j.round() as i32
+                    )
+                })?;
+                if lv_d.energy_cm >= self.i_fc_hi_cm - 1.0e-7 {
+                    break;
+                }
+                let nu_ref = (rmu / (self.i_fc_hi_cm - lv_d.energy_cm)).sqrt();
+                if nu_ref >= nu_hi + 1.0 {
+                    break;
+                }
+                if nu_ref < nu_lo || nu_ref >= nu_hi {
+                    continue;
+                }
+                let mut amps = vec![0.0; fj_chans.len()];
+                if let Some(col) = single_col {
+                    for (r, slot) in amps.iter_mut().enumerate() {
+                        *slot = lv_d.ls_triplet_amp * u_ls[(r, col)];
+                    }
+                } else {
+                    let c1 = lv_d.ls_singlet_amp;
+                    let c3 = rel_phase * lv_d.ls_triplet_amp;
+                    for (r, slot) in amps.iter_mut().enumerate() {
+                        if let Some(c) = col_1d2 {
+                            *slot += c1 * u_ls[(r, c)];
+                        }
+                        if let Some(c) = col_3d2 {
+                            *slot += c3 * u_ls[(r, c)];
+                        }
+                    }
+                }
+                let channel_nus: Vec<f64> = fj_chans
+                    .iter()
+                    .map(|&(fc, _)| {
+                        let th = if fc > i_nuc { self.i_fc_plus_cm } else { self.i_fc_minus_cm };
+                        (rmu / (th - lv_d.energy_cm).max(1.0e-9)).sqrt()
+                    })
+                    .collect();
+                let open_frac: f64 = amps.iter().map(|a| a * a).sum();
+                let mut methods = lv_d.methods.clone();
+                if !methods.contains(&Method::AngularAlgebra) {
+                    methods.push(Method::AngularAlgebra);
+                }
+                let label =
+                    format!("{}_{}D{}_{}", lv_d.n, 2 * lv_d.s + 1, lv_d.j.round() as i32, f_str);
+                out.push((
+                    HyperfineMqdtLevel {
+                        methods,
+                        species: self.data.species.clone(),
+                        l: 2,
+                        f: fp,
+                        nu: nu_ref,
+                        energy_cm: lv_d.energy_cm,
+                        binding_energy_cm: self.i_fc_hi_cm - lv_d.energy_cm,
+                        open_channel_fraction: open_frac,
+                        singlet_fraction: lv_d.ls_singlet_amp * lv_d.ls_singlet_amp,
+                        triplet_fraction: lv_d.ls_triplet_amp * lv_d.ls_triplet_amp,
+                        lande_gf: 0.0,
+                        channel_amps: amps,
+                        channel_nus,
+                        open_channels: open_channels.clone(),
+                    },
+                    label,
+                ));
+            }
+        }
+        Ok(out)
+    }
+
     /// Hyperfine-resolved multichannel radiative and BBR lifetime (`T >= 0 K`) for an odd-isotope
     /// divalent Rydberg state (`171Yb`, `173Yb`, `87Sr`), summing `FJ` E1 transition strengths
     /// over all dipole-coupled open-channel manifolds (`l' = l +- 1`, `|F' - F| <= 1`).
@@ -1834,6 +2190,7 @@ impl HyperfineMqdtAtom {
         let mut rate_rad = 0.0_f64;
         let mut rate_bbr = 0.0_f64;
         let mut channels: Vec<crate::fields::DecayChannel> = Vec::new();
+        let mut low_n_div: Option<crate::DivalentAtom> = None;
 
         for dl in [-1i32, 1i32] {
             let lp_i = lv0.l as i32 + dl;
@@ -1845,10 +2202,47 @@ impl HyperfineMqdtAtom {
                 if (fp - lv0.f).abs() > 1.0 + 1.0e-9 || (fp + lv0.f) < 1.0 - 1.0e-9 {
                     continue;
                 }
-                let Ok(cands) = self.series_nu(lp, fp, nu_lo, nu_hi) else {
-                    continue;
-                };
-                for lv_p in &cands {
+                let mut cands: Vec<(HyperfineMqdtLevel, String)> = Vec::new();
+                if let Some(min_nu) = self.series_min_nu(lp) {
+                    if nu_lo < min_nu {
+                        if lp != 2 {
+                            bail!(
+                                "{} l={} hyperfine MQDT decay below nu = {:.1} has no low-n divalent bridge",
+                                self.data.species,
+                                lp,
+                                min_nu
+                            );
+                        }
+                        if low_n_div.is_none() {
+                            low_n_div = Some(crate::DivalentAtom::new(self.data.clone())?);
+                        }
+                        if let Some(ref div) = low_n_div {
+                            cands.extend(self.low_n_divalent_d_decay_levels(
+                                div,
+                                fp,
+                                0.0,
+                                nu_hi.min(min_nu),
+                            )?);
+                        }
+                    }
+                    if nu_hi > min_nu {
+                        if let Ok(high_cands) = self.series_nu(lp, fp, nu_lo.max(min_nu), nu_hi) {
+                            cands.extend(high_cands.into_iter().map(|lv| {
+                                let lbl = lv.display_label();
+                                (lv, lbl)
+                            }));
+                        }
+                    }
+                } else if let Ok(all_cands) = self.series_nu(lp, fp, nu_lo, nu_hi) {
+                    cands = all_cands
+                        .into_iter()
+                        .map(|lv| {
+                            let lbl = lv.display_label();
+                            (lv, lbl)
+                        })
+                        .collect();
+                }
+                for (lv_p, final_label) in &cands {
                     let ep = lv_p.energy_au();
                     let omega = (e0 - ep).abs();
                     if omega < 1.0e-10 {
@@ -1863,10 +2257,10 @@ impl HyperfineMqdtAtom {
                         rate_rad += a_rate;
                         if a_rate > 0.0 {
                             channels.push(crate::fields::DecayChannel {
-                                energy_methods: vec![Method::HyperfineMqdt],
+                                energy_methods: lv_p.methods.clone(),
                                 matrix_method: Some(Method::CoulombRadial),
                                 e1_source: None,
-                                final_state: lv_p.display_label(),
+                                final_state: final_label.clone(),
                                 frequency_ghz: omega * HA_TO_GHZ,
                                 rate_s_inv: a_rate,
                                 kind: "spontaneous".to_string(),
@@ -1881,10 +2275,10 @@ impl HyperfineMqdtAtom {
                             rate_bbr += bbr_r;
                             if bbr_r > 0.0 {
                                 channels.push(crate::fields::DecayChannel {
-                                    energy_methods: vec![Method::HyperfineMqdt],
+                                    energy_methods: lv_p.methods.clone(),
                                     matrix_method: Some(Method::CoulombRadial),
                                     e1_source: None,
-                                    final_state: lv_p.display_label(),
+                                    final_state: final_label.clone(),
                                     frequency_ghz: omega * HA_TO_GHZ,
                                     rate_s_inv: bbr_r,
                                     kind: if ep > e0 {
@@ -1949,7 +2343,7 @@ impl HyperfineMqdtAtom {
         l_cap: usize,
         min_d_red: f64,
         mf_filter: Option<f64>,
-    ) -> Vec<(HyperfineMqdtLevel, f64)> {
+    ) -> Result<Vec<(HyperfineMqdtLevel, f64)>> {
         let mut out = Vec::new();
         let mut visited_yb_odd_f2: Vec<i32> = Vec::new();
         let mut l_list: Vec<usize> = Vec::new();
@@ -1981,6 +2375,7 @@ impl HyperfineMqdtAtom {
                         continue;
                     }
                 }
+                self.check_series_domain(lp, nu_lo)?;
                 let fp2 = (2.0 * fp).round() as i32;
                 let lvs = if self.has_coupled_odd_pf(lp, fp) {
                     if visited_yb_odd_f2.contains(&fp2) {
@@ -2005,7 +2400,7 @@ impl HyperfineMqdtAtom {
                 }
             }
         }
-        out
+        Ok(out)
     }
 
     /// Compute DC Stark map and static polarizability for an `FJ` hyperfine Rydberg state,
@@ -2029,7 +2424,7 @@ impl HyperfineMqdtAtom {
         let target_idx = 0usize;
 
         for (lv, _) in
-            self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 0.5, Some(mf))
+            self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 0.5, Some(mf))?
         {
             basis.push(lv);
         }
@@ -2200,7 +2595,7 @@ impl HyperfineMqdtAtom {
         let theta_rad = theta_deg.to_radians();
         let l_cap = (target.l + 2).max(5);
 
-        let p_cands = self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 1.0, None);
+        let p_cands = self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 1.0, None)?;
 
         let mut candidates: Vec<ForsterCandidate> = Vec::new();
         for (i, (la, da)) in p_cands.iter().enumerate() {
@@ -2341,6 +2736,7 @@ impl HyperfineMqdtAtom {
                 {
                     continue;
                 }
+                self.check_series_domain(l, nu_lo)?;
                 let f2 = (2.0 * f).round() as i32;
                 let lvs = if self.has_coupled_odd_pf(l, f) {
                     if visited_odd_pf_f2.contains(&f2) {
@@ -2906,6 +3302,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![],
+                min_nu: None,
             })
         }
         // Peper 2025 Table S6 / Wilson 2022: 6sns 3S1 (single channel, valid for n >= 26)
@@ -2922,6 +3319,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         // Kuroda 2025 Table S3 (refining Peper 2025 Table S5): 6snp 3P0 (2 channels)
         (1, 1, 0) => Some(FanoMqdtSpec {
@@ -2937,6 +3335,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             rotations: vec![(0, 1, vec![0.163343232])],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         // Table S3: coupled 6snp 1P1 / 3P1 (6 channels)
         (1, 0 | 1, 1) => {
@@ -2978,6 +3377,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
+                min_nu: None,
             };
             Some(spec.rephase_spin_first_open_channels())
         }
@@ -3004,6 +3404,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             ],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         // Peper 2025 App. D (Table 174_3D1_3D3): 6snd 3D1 (single channel, valid for n >= 28)
         (2, 1, 1) => Some(FanoMqdtSpec {
@@ -3019,6 +3420,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         // Kuroda 2025 Table S6 (refining Peper Table S2): coupled 6snd 1D2 / 3D2 (5 channels)
         (2, 0 | 1, 2) => {
@@ -3056,6 +3458,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
+                min_nu: None,
             };
             Some(spec.rephase_spin_first_open_channels())
         }
@@ -3073,6 +3476,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         // Kuroda 2025 Table S1: 6snf 3F2 (single channel)
         (3, 1, 2) => Some(FanoMqdtSpec {
@@ -3088,6 +3492,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         // Kuroda 2025 Table S7: coupled 6snf 1F3 / 3F3 (7 channels)
         (3, 0 | 1, 3) => {
@@ -3132,6 +3537,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
+                min_nu: None,
             };
             Some(spec.rephase_spin_first_open_channels())
         }
@@ -3149,6 +3555,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         // Kuroda 2025 Table S1: 6sng 3G3 (single channel)
         (4, 1, 3) => Some(FanoMqdtSpec {
@@ -3164,6 +3571,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         // Kuroda 2025 Table S8: jj-coupled 6sng +G4 / -G4 (2 channels)
         // Fixes published Tab. S8 row/col transposition of mu^{(0)} and mu^{(2)};
@@ -3188,6 +3596,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 rotations: vec![(0, 1, vec![-0.08222676])],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![],
+                min_nu: None,
             })
         }
         // Kuroda 2025 Table S1: 6sng 3G5 (single channel)
@@ -3204,6 +3613,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
+            min_nu: None,
         }),
         _ => None,
     }

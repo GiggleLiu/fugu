@@ -534,6 +534,7 @@ impl SingleAtomManifold {
                 if (f - target.f).abs() > f_reach + 1.0e-9 {
                     continue;
                 }
+                atom.check_series_domain(l, nu_lo)?;
                 let f2 = (2.0 * f).round() as i32;
                 let lvs = if is_yb171 && (l == 1 || l == 3) && (f2 == 3 || f2 == 5) {
                     if visited_yb_odd_f2.contains(&f2) {
