@@ -480,38 +480,36 @@ fn test_sr87_5snd_spin_orbit_rotation_preserves_exact_hyperfine_spectrum() {
 }
 
 #[test]
-fn test_sr87_5snd_low_n_mu_curve_smooth_and_asymptotically_exact() {
-    let atom = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+fn test_sr87_5snd_asymptotic_domain_is_monotonic_and_guards_perturber() {
+    let mut data = load_atom("87Sr").unwrap();
+    let atom = HyperfineMqdtAtom::new(data.clone()).unwrap();
     let model = atom.build_model(2, 4.5).unwrap();
     assert_eq!(model.mu_polys.len(), 4);
-    assert_eq!(model.low_n_mu.len(), 4);
 
-    for ch in 0..4 {
-        assert!(model.low_n_mu[ch].is_some(), "channel {ch} missing low-n K-matrix curve");
-        // Above nu = 35, eval_mu must agree with Ding 2018 Table III polynomial bit-for-bit.
-        for &nu in &[35.0_f64, 47.4, 57.4, 95.4] {
-            let eps = 1.0 / (nu * nu);
-            let got = model.eval_mu(ch, eps);
-            let poly = eval_poly(&model.mu_polys[ch], eps);
-            assert!(
-                (got - poly).abs() < 1.0e-15,
-                "ch {ch} at nu={nu}: eval_mu={got} != poly={poly}"
-            );
-        }
-        // Across the entire bound range nu in [8, 45], nu + mu(nu) must increase smoothly
-        // without runaway O(nu^-4) slopes or branch jumps.
-        let dnu = 0.05;
-        let n_steps = ((45.0 - 8.0) / dnu) as usize;
+    // Above SR87_5SND_MIN_NU (= 22), all four Ding (2018) Table III 5snd channels are
+    // strictly monotonic with d(nu + mu)/dnu close to 1 (no spurious O(nu^-4) roots).
+    let dnu = 0.05;
+    let n_steps = ((60.0 - SR87_5SND_MIN_NU) / dnu) as usize;
+    for (ch, poly) in model.mu_polys.iter().enumerate() {
         for k in 0..n_steps {
-            let nu0 = 8.0 + (k as f64) * dnu;
+            let nu0 = SR87_5SND_MIN_NU + (k as f64) * dnu;
             let nu1 = nu0 + dnu;
-            let mu0 = model.eval_mu(ch, 1.0 / (nu0 * nu0));
-            let mu1 = model.eval_mu(ch, 1.0 / (nu1 * nu1));
+            let mu0 = eval_poly(poly, 1.0 / (nu0 * nu0));
+            let mu1 = eval_poly(poly, 1.0 / (nu1 * nu1));
             let slope = ((nu1 + mu1) - (nu0 + mu0)) / dnu;
             assert!(
-                slope > 0.75 && slope < 1.55,
-                "ch {ch} non-monotonic/steep d(nu+mu)/dnu = {slope:.4} near nu={nu0:.2}"
+                slope > 0.95 && slope < 1.05,
+                "ch {ch} non-asymptotic d(nu+mu)/dnu = {slope:.4} near nu={nu0:.2}"
             );
         }
     }
+
+    // Requests inside the 4d6s perturber region (nu < 22) must return a clear domain error,
+    // including when AtomData carries no divalent mqdt table.
+    let err = atom.series_nu(2, 7.5, 8.0, 9.0).unwrap_err().to_string();
+    assert!(err.contains("4d6s perturber"), "unexpected error: {err}");
+    data.mqdt = None;
+    let bare = HyperfineMqdtAtom::new(data).unwrap();
+    let bare_err = bare.series_nu(2, 7.5, 8.0, 9.0).unwrap_err().to_string();
+    assert!(bare_err.contains("4d6s perturber"), "unexpected bare error: {bare_err}");
 }

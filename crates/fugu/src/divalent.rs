@@ -3332,56 +3332,6 @@ fn solve_coupled_d2(
     (m1, m3)
 }
 
-/// Bound-level `(nu, quantum_defect)` knots keyed by `(S, J)` for divalent `K`-matrix series.
-pub(crate) type DivalentSeriesMuKnots = Vec<((usize, usize), Vec<(f64, f64)>)>;
-
-/// Collect exact low-`n` `(nu, quantum_defect)` bound-level knots for all `L = 2` divalent
-/// `K`-matrix series (`1D2`, `3D2` via `coupled_d2`; `3D1`, `3D3` via `single_series`),
-/// together with sorted `(nu, theta_div)` open-channel `1D2-3D2` mixing-angle knots.
-pub(crate) fn divalent_d_series_mu_knots(
-    data: &AtomData,
-) -> (DivalentSeriesMuKnots, Vec<(f64, f64)>) {
-    let Some(mq) = data.mqdt.as_ref() else {
-        return (Vec::new(), Vec::new());
-    };
-    let ip = data.ip_cm.value;
-    let rmu = data.r_mu_cm.value;
-    let ground_n = data.ground_valence_n();
-    let use_eip = mq.energy_scale == "e_ip";
-    let collect = |map: &BTreeMap<usize, DivalentLevel>| -> Vec<(f64, f64)> {
-        map.values()
-            .filter(|lv| lv.nu >= 4.0 && lv.nu <= 42.0)
-            .map(|lv| (lv.nu, lv.quantum_defect))
-            .collect()
-    };
-
-    let mut out = Vec::new();
-    let mut d2_thetas = Vec::new();
-    if let Some(cd) = mq.coupled_d2.as_ref() {
-        let (m1, m3) = solve_coupled_d2(ip, rmu, ground_n, cd);
-        out.push(((0, 2), collect(&m1)));
-        out.push(((1, 2), collect(&m3)));
-        for lv in m1.values().filter(|lv| lv.nu >= 4.0 && lv.nu <= 42.0) {
-            if lv.ls_singlet_amp.abs() > 1.0e-12 {
-                d2_thetas.push((lv.nu, (lv.ls_triplet_amp / lv.ls_singlet_amp).atan()));
-            }
-        }
-        for lv in m3.values().filter(|lv| lv.nu >= 4.0 && lv.nu <= 42.0) {
-            if lv.ls_triplet_amp.abs() > 1.0e-12 {
-                d2_thetas.push((lv.nu, (-lv.ls_singlet_amp / lv.ls_triplet_amp).atan()));
-            }
-        }
-        d2_thetas.sort_by(|a, b| a.0.total_cmp(&b.0));
-    }
-    for ser in mq.single_series.values() {
-        if ser.l == 2 {
-            let m = solve_single_series(ip, rmu, ground_n, use_eip, ser);
-            out.push(((ser.s, ser.j.round() as usize), collect(&m)));
-        }
-    }
-    (out, d2_thetas)
-}
-
 #[cfg(test)]
 #[path = "unit_tests/divalent.rs"]
 mod tests;

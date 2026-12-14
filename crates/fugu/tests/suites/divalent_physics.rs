@@ -30,50 +30,37 @@ fn test_divalent_high_n_asymptotic_continuation_invariants() {
 }
 
 #[test]
-fn test_sr87_5snd_hyperfine_labels_resolve_uniquely_from_low_to_high_n() {
-    let sr87_data = load_atom("87Sr").unwrap();
-    let sr87_div = DivalentAtom::new(sr87_data.clone()).unwrap();
-    let sr87 = HyperfineMqdtAtom::new(sr87_data).unwrap();
+fn test_sr87_5snd_resolves_asymptotic_domain_and_rejects_perturber_domain() {
+    let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
 
-    // Low-n across the 4d6s perturber (including single-channel F=15/2 11_3D3 & 13_3D3),
-    // through the K-matrix -> Ding (2018) blend window [25, 35], up to high-n 5s97d/5s98d.
-    let labels = [
-        "11_1D2_F9/2",
-        "11_3D1_F7/2",
-        "11_3D2_F9/2",
-        "11_3D3_F15/2",
-        "12_3D2_F9/2",
-        "12_3D3_F15/2",
-        "13_3D3_F15/2",
-        "14_3D3_F15/2",
-        "15_1D2_F9/2",
-        "15_3D2_F9/2",
-        "20_3D3_F15/2",
-        "30_3D3_F15/2",
+    // Above the 4d6s perturber (nu >= 22, n >= 26), Ding (2018) asymptotic 5snd resolves uniquely.
+    for label in [
+        "26_1D2_F9/2",
+        "26_3D1_F7/2",
+        "26_3D2_F9/2",
+        "26_3D3_F15/2",
         "35_3D2_F9/2",
         "50_3D2_F9/2",
         "60_3D3_F11/2",
         "97_1D2_F13/2",
         "98_3D3_F13/2",
-    ];
-
-    for label in labels {
+    ] {
         let spec = StateSpec::parse(label).unwrap();
         let lv = sr87
             .level_resolved(&spec)
             .unwrap_or_else(|e| panic!("failed to resolve 87Sr {label}: {e}"));
-        let centroid = sr87_div.level(spec.n, spec.l, spec.s as usize, spec.j).unwrap();
-        assert!(lv.energy_cm.is_finite() && lv.nu > 8.0);
-        // At low n (n <= 35), hyperfine shift is small compared to Rydberg spacing so the
-        // resolved root must stay tightly anchored to the K-matrix centroid.
-        if spec.n <= 35 {
-            assert!(
-                (lv.nu - centroid.nu).abs() < 0.08,
-                "87Sr {label}: nu={:.5} drifted from K-matrix centroid {:.5}",
-                lv.nu,
-                centroid.nu
-            );
-        }
+        assert!(lv.energy_cm.is_finite() && lv.nu >= 22.0);
+    }
+
+    // Inside the 4d6s closed-channel perturber region (nu < 22), the open-channel asymptotic
+    // model must refuse loudly instead of returning spurious roots or unphysical amplitudes.
+    for label in ["11_3D3_F15/2", "13_3D3_F15/2", "16_3D2_F9/2"] {
+        let spec = StateSpec::parse(label).unwrap();
+        let err = sr87
+            .level_resolved(&spec)
+            .expect_err(&format!("expected perturber-domain rejection for 87Sr {label}"))
+            .to_string();
+        assert!(err.contains("4d6s perturber"), "unexpected error for {label}: {err}");
     }
 }
 
@@ -131,61 +118,21 @@ fn test_yb173_jj_g_manifold_labels_do_not_swap_under_zero_hfs() {
 }
 
 #[test]
-fn test_sr87_zero_hfs_low_n_d2_wavefunctions_match_coupled_k_matrix() {
-    let data = load_atom("87Sr").unwrap();
-    let div = DivalentAtom::new(data.clone()).unwrap();
-    let hfs = HyperfineMqdtAtom::with_core_hfs(data, 0.0).unwrap();
-
-    for &(n, s, label) in &[
-        (14usize, 0usize, "14_1D2_F9/2"),
-        (14, 1, "14_3D2_F9/2"),
-        (15, 0, "15_1D2_F9/2"),
-        (16, 0, "16_1D2_F9/2"),
-        (20, 0, "20_1D2_F9/2"),
-    ] {
-        let lv = hfs.level_resolved(&StateSpec::parse(label).unwrap()).unwrap();
-        let cog = div.level(n, 2, s, 2.0).unwrap();
-        let open_norm2 =
-            cog.ls_singlet_amp * cog.ls_singlet_amp + cog.ls_triplet_amp * cog.ls_triplet_amp;
-        let expected_triplet = (cog.ls_triplet_amp * cog.ls_triplet_amp) / open_norm2;
-        assert!(
-            (lv.nu - cog.nu).abs() < 1.0e-4,
-            "87Sr (A_core=0) {label}: nu={:.6} vs K-matrix {:.6}",
-            lv.nu,
-            cog.nu
-        );
-        assert!(
-            (lv.triplet_fraction - expected_triplet).abs() < 1.0e-3,
-            "87Sr (A_core=0) {label}: triplet_fraction={:.4} vs K-matrix open triplet {:.4}",
-            lv.triplet_fraction,
-            expected_triplet
-        );
-        if n == 14 && s == 0 {
-            assert!(
-                lv.triplet_fraction > 0.15,
-                "87Sr 14_1D2 must preserve strong ~17% perturber triplet admixture, got {:.4}",
-                lv.triplet_fraction
-            );
-        }
-    }
-}
-
-#[test]
-fn test_custom_fano_mqdt_spec_public_constructor() {
-    let spec = FanoMqdtSpec::new(
-        0,
-        0.5,
-        0.5,
-        109737.0,
-        50000.0,
-        vec![50000.0],
-        Mat::<f64>::identity(1, 1),
-        vec![FjOpenChannel { idx: 0, fc: 0.0, lr: 0, jr: 0.5 }],
-        vec![vec![0.25]],
-        vec![],
-        vec![0],
-        vec![],
-    );
+fn test_custom_fano_mqdt_spec_struct_literal_remains_constructible() {
+    let spec = FanoMqdtSpec {
+        l: 0,
+        f: 0.5,
+        i_nuc: 0.5,
+        r_mu_cm: 109737.0,
+        e_ref_cm: 50000.0,
+        thresholds_cm: vec![50000.0],
+        u_base: Mat::<f64>::identity(1, 1),
+        open_channels: vec![FjOpenChannel { idx: 0, fc: 0.0, lr: 0, jr: 0.5 }],
+        mu_polys: vec![vec![0.25]],
+        rotations: vec![],
+        singlet_alpha_indices: vec![0],
+        triplet_alpha_indices: vec![],
+    };
     let levels = spec.solve_range("custom", 19.5, 20.5, 0.01);
     assert_eq!(levels.len(), 1);
     assert!((levels[0].nu - 19.75).abs() < 1.0e-9, "got nu={}", levels[0].nu);
