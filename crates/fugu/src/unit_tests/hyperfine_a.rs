@@ -1,9 +1,53 @@
 use super::*;
 
 #[test]
-fn test_atoms_with_two_valence_electrons_are_refused() {
-    let error = hyperfine_a("88Sr", "5S1/2").unwrap_err();
-    assert!(error.contains("2 valence electrons"), "{error}");
+fn test_divalent_hyperfine_input_validation_and_refusals() {
+    let spin_zero = hyperfine_a("88Sr", "5_3P1").unwrap_err();
+    assert!(spin_zero.contains("nuclear spin is zero"), "{spin_zero}");
+    let bad_state = hyperfine_a("87Sr", "5S1/2").unwrap_err();
+    assert!(bad_state.contains("integer-J LSJ state"), "{bad_state}");
+    let j_zero = hyperfine_a("87Sr", "5_3P0").unwrap_err();
+    assert!(j_zero.contains("J = 0"), "{j_zero}");
+    let pauli = hyperfine_a("87Sr", "5_3S1").unwrap_err();
+    assert!(pauli.contains("Pauli-forbidden"), "{pauli}");
+    let core_occ = hyperfine_a("87Sr", "3_3D2").unwrap_err();
+    assert!(core_occ.contains("occupied in the closed-shell core"), "{core_occ}");
+    let high_ord = hyperfine_a("87Sr", "6_3P1").unwrap_err();
+    assert!(high_ord.contains("principal valence states"), "{high_ord}");
+    let high_l = hyperfine_a("87Sr", "4_3F2").unwrap_err();
+    assert!(high_l.contains("l <= 2"), "{high_l}");
+}
+
+#[test]
+fn test_divalent_hyperfine_sector_9be_small_basis_matches_signs_and_scale() {
+    let (nuc, charge) = NuclearData::for_species("9Be").unwrap();
+    let radius = nuc.r_rms_fm.as_ref().unwrap().value;
+    let mu = nuc.mu_n.as_ref().unwrap().value;
+    let q = nuc.q_barn.as_ref().map(|q| q.value);
+    let mut cfg = DcbConfig::standard(nuc.z, Some(nuc.a), charge + 2);
+    cfg.l_max = 2;
+    cfg.r_max = 25.0;
+    cfg.n_spans = 16;
+    cfg.order_k = 5;
+    cfg.n_gauss = 7;
+    cfg.nuclear = NuclearModel::fermi_with_diffuseness(
+        nuc.z,
+        radius,
+        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
+    );
+    let table =
+        solve_divalent_hyperfine_sector(cfg, 2, 3, 3, 1, 1, 2, nuc.spin.value, mu, q).unwrap();
+    let p1 = table.get(&(1, 1)).expect("9Be 2_3P1 must resolve");
+    let sing = table.get(&(1, 0)).expect("9Be 2_1P1 must resolve");
+    // Blachman & Lurio (1967): 9Be 2s2p 3P1 A = -139.373 MHz, B = -0.71 MHz.
+    assert!(
+        (p1.a_mhz - (-139.373)).abs() / 139.373 < 0.15,
+        "9Be 2_3P1 A = {} MHz (ref -139.373)",
+        p1.a_mhz
+    );
+    assert!(p1.b_mhz.is_some_and(|b| b < 0.0 && b > -2.0), "9Be 2_3P1 B = {:?}", p1.b_mhz);
+    assert!(sing.a_mhz < 0.0 && sing.a_mhz.is_finite(), "9Be 2_1P1 A = {}", sing.a_mhz);
+    assert!(p1.box_edge_weight < WARN_EDGE_WEIGHT);
 }
 
 #[test]

@@ -428,12 +428,12 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let mut theory = serde_json::json!({
                     "a_df_mhz": hfs.a_df_mhz,
                 });
-                if method == Method::EaEomCcsd {
+                if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                     theory["a_ccsd_mhz"] = serde_json::json!(hfs.a_mhz);
                 }
                 if let Some(b) = hfs.b_mhz {
                     theory["b_df_mhz"] = serde_json::json!(hfs.b_df_mhz);
-                    if method == Method::EaEomCcsd {
+                    if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                         theory["b_ccsd_mhz"] = serde_json::json!(b);
                     }
                 }
@@ -481,10 +481,12 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         scaling.scale_factor
                     );
                 }
-                if method == Method::EaEomCcsd {
-                    println!("  Dirac-Fock A = {:.8} MHz", hfs.a_df_mhz);
+                if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
+                    let bare_label =
+                        if method == Method::DeaEomCcsd { "2p CI" } else { "Dirac-Fock" };
+                    println!("  {bare_label} A = {:.8} MHz", hfs.a_df_mhz);
                     if let Some(b) = hfs.b_df_mhz {
-                        println!("  Dirac-Fock B = {b:.8} MHz");
+                        println!("  {bare_label} B = {b:.8} MHz");
                     }
                 }
                 println!("  Bohr-Weisskopf shift  {:+.6}%", 100.0 * hfs.bohr_weisskopf_rel_shift);

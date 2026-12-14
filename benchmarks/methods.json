@@ -199,6 +199,11 @@
     "description": "Computes electron-attachment roots and properties of the similarity-transformed four-component CCSD Hamiltonian.",
     "role": "method"
   },
+  "dea_eom_ccsd": {
+    "display_name": "DEA-EOM-CCSD",
+    "description": "Computes double-electron-attachment roots and properties of the similarity-transformed four-component CCSD Hamiltonian.",
+    "role": "method"
+  },
   "ee_eom_ccsd": {
     "display_name": "EE-EOM-CCSD",
     "description": "Computes excitation energies and properties of the similarity-transformed four-component CCSD Hamiltonian.",

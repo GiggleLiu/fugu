@@ -475,6 +475,9 @@ pub(crate) enum Commands {
         /// Run nonlinear CCSD atomic properties with automatic EA/EE sector selection
         #[arg(long, conflicts_with_all = ["df_only", "ccsdpt", "divalent_clock", "frozen_core", "bloch_qdt", "bloch_mqdt"])]
         cc: bool,
+        /// Use double-electron-attachment DEA-EOM-CCSD (2p + 3p1h on X^2+ core) for divalent atoms
+        #[arg(long, requires = "cc", conflicts_with_all = ["c6", "triples"])]
+        dea: bool,
         /// Nuclear spin I for the signed magnetic hyperfine constant
         #[arg(long, requires_all = ["cc", "nuclear_mu"])]
         nuclear_spin: Option<f64>,

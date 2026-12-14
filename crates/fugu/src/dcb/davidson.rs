@@ -53,7 +53,30 @@ pub(super) fn davidson(
     guesses: &[&[f64]],
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<Ritz>> {
-    solve(diagonal, count, tol, guesses, apply, Projection::General)
+    let pre = |omega: f64, r: &mut [f64]| {
+        for (v, &d) in r.iter_mut().zip(diagonal) {
+            let denom = omega - d;
+            if denom.abs() > 1e-8 {
+                *v /= denom;
+            }
+        }
+    };
+    solve(diagonal, count, tol, guesses, true, pre, apply, Projection::General)
+}
+
+/// Block Davidson with a custom shift-dependent preconditioner `pre(omega, &mut residual)`.
+/// When `extra_unit_seeds` is `false` and `guesses` already provides at least `count` vectors,
+/// skips appending low-diagonal unit vectors to avoid redundant initial matvecs.
+pub(super) fn davidson_preconditioned(
+    diagonal: &[f64],
+    count: usize,
+    tol: f64,
+    guesses: &[&[f64]],
+    extra_unit_seeds: bool,
+    pre: impl Fn(f64, &mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<Ritz>> {
+    solve(diagonal, count, tol, guesses, extra_unit_seeds, pre, apply, Projection::General)
 }
 
 enum Projection {
@@ -84,14 +107,25 @@ pub(super) fn symmetric(
     let probes: Vec<Vec<_>> =
         (0..count).map(|_| (0..diagonal.len()).map(|_| sample()).collect()).collect();
     let guesses: Vec<_> = probes.iter().map(Vec::as_slice).collect();
-    solve(diagonal, count, tol, &guesses, apply, Projection::Symmetric)
+    let pre = |omega: f64, r: &mut [f64]| {
+        for (v, &d) in r.iter_mut().zip(diagonal) {
+            let denom = omega - d;
+            if denom.abs() > 1e-8 {
+                *v /= denom;
+            }
+        }
+    };
+    solve(diagonal, count, tol, &guesses, true, pre, apply, Projection::Symmetric)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn solve(
     diagonal: &[f64],
     count: usize,
     tol: f64,
     guesses: &[&[f64]],
+    extra_unit_seeds: bool,
+    pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
     projection: Projection,
 ) -> Result<Vec<Ritz>> {
@@ -126,13 +160,18 @@ fn solve(
             }
         }
     }
-    let initial_size = (count + 3).min(n);
-    for &k in order.iter().take(initial_size) {
-        if basis.len() == max_subspace {
-            break;
-        }
-        if let Some(q) = orthogonalize(unit(k), &basis) {
-            basis.push(q);
+    if extra_unit_seeds || basis.len() < count {
+        let initial_size = if extra_unit_seeds { (count + 3).min(n) } else { count.min(n) };
+        for &k in order.iter().take(initial_size) {
+            if basis.len() == max_subspace {
+                break;
+            }
+            if !extra_unit_seeds && basis.len() >= count {
+                break;
+            }
+            if let Some(q) = orthogonalize(unit(k), &basis) {
+                basis.push(q);
+            }
         }
     }
     let mut projected = Mat::zeros(max_subspace, max_subspace);
@@ -217,12 +256,7 @@ fn solve(
             last = last.max(err);
             coefficients.push(coeff);
             if err > tol {
-                for (r, &d) in residual.iter_mut().zip(diagonal) {
-                    let denom = omega - d;
-                    if denom.abs() > 1e-8 {
-                        *r /= denom;
-                    }
-                }
+                pre(omega, &mut residual);
                 corrections.push(residual);
             }
             roots.push(Ritz { omega, vector, image });

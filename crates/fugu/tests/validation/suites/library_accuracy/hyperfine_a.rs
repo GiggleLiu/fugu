@@ -46,3 +46,68 @@ fn test_a_state_that_does_not_fit_the_radial_box_is_refused() {
         assert!(error.contains("radial box"), "{error}");
     }
 }
+
+#[test]
+fn test_divalent_hyperfine_a_and_b_match_experiment_via_dea_eom_ccsd() {
+    // 9Be 2s2p 3P1 & 3P2 (Blachman & Lurio 1967): A(3P1) = -139.373, A(3P2) = -124.537, B(3P2) = +1.429 MHz
+    let be_3p1 = hyperfine_a("9Be", "2_3P1").unwrap();
+    assert_eq!(be_3p1.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (be_3p1.a_mhz - (-139.373)).abs() / 139.373 < 0.08,
+        "9Be 2_3P1 A = {} MHz (ref -139.373)",
+        be_3p1.a_mhz
+    );
+    let be_3p2 = hyperfine_a("9Be", "2_3P2").unwrap();
+    assert_eq!(be_3p2.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (be_3p2.a_mhz - (-124.537)).abs() / 124.537 < 0.08,
+        "9Be 2_3P2 A = {} MHz (ref -124.537)",
+        be_3p2.a_mhz
+    );
+    assert!(
+        be_3p2.b_mhz.is_some_and(|b| (b - 1.429).abs() / 1.429 < 0.25),
+        "9Be 2_3P2 B = {:?} MHz (ref +1.429)",
+        be_3p2.b_mhz
+    );
+
+    // 43Ca 4s4p 3P1 (Tang 2025): A = -198.871 MHz, B = +2.672 MHz
+    let ca_3p1 = hyperfine_a("43Ca", "4_3P1").unwrap();
+    assert_eq!(ca_3p1.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (ca_3p1.a_mhz - (-198.871)).abs() / 198.871 < 0.12,
+        "43Ca 4_3P1 A = {} MHz (ref -198.871)",
+        ca_3p1.a_mhz
+    );
+    assert!(
+        ca_3p1.b_mhz.is_some_and(|b| b > 0.0 && (b - 2.672).abs() / 2.672 < 0.25),
+        "43Ca 4_3P1 B = {:?} MHz (ref +2.672)",
+        ca_3p1.b_mhz
+    );
+
+    // 87Sr 5s5p 3P1 & 3P2: A(3P1) = -260.084, B(3P1) = -35.658; A(3P2) = -212.765, B(3P2) = +67.215 MHz
+    let sr_3p1 = hyperfine_a("87Sr", "5_3P1").unwrap();
+    assert_eq!(sr_3p1.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (sr_3p1.a_mhz - (-260.084)).abs() / 260.084 < 0.12,
+        "87Sr 5_3P1 A = {} MHz (ref -260.084)",
+        sr_3p1.a_mhz
+    );
+    assert!(
+        sr_3p1.b_mhz.is_some_and(|b| b < 0.0 && (b - (-35.658)).abs() / 35.658 < 0.25),
+        "87Sr 5_3P1 B = {:?} MHz (ref -35.658)",
+        sr_3p1.b_mhz
+    );
+
+    let sr_3p2 = hyperfine_a("87Sr", "5_3P2").unwrap();
+    assert_eq!(sr_3p2.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (sr_3p2.a_mhz - (-212.765)).abs() / 212.765 < 0.12,
+        "87Sr 5_3P2 A = {} MHz (ref -212.765)",
+        sr_3p2.a_mhz
+    );
+    assert!(
+        sr_3p2.b_mhz.is_some_and(|b| b > 0.0 && (b - 67.215).abs() / 67.215 < 0.25),
+        "87Sr 5_3P2 B = {:?} MHz (ref +67.215)",
+        sr_3p2.b_mhz
+    );
+}

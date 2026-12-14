@@ -111,3 +111,39 @@ fn test_dcb_cc_c6_budget_failure_and_recovery() {
     assert_eq!(usage["workspace_limit_mib"], 512);
     assert!(usage["estimated_workspace_bytes"].as_u64().unwrap() > 0);
 }
+
+#[test]
+fn test_dcb_cc_dea_and_divalent_hyperfine_cli_contract() {
+    let report = run_json(&[
+        "dcb",
+        "--z",
+        "4",
+        "--mass-number",
+        "9",
+        "--cc",
+        "--dea",
+        "--l-max",
+        "1",
+        "--n-virt",
+        "2",
+        "--n-spans",
+        "16",
+        "--r-max",
+        "25",
+    ]);
+    assert_eq!(report["sector_kind"], "TwoValenceDea");
+    assert_eq!(report["method"], serde_json::json!(["ccsd"]));
+    let states = report["states"].as_array().unwrap();
+    assert_eq!(states[0]["label"], "1S0");
+    assert_eq!(states[0]["method"], serde_json::json!(["dea_eom_ccsd"]));
+    assert!(report["transitions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|line| line["multipole"] == "E1" && line["einstein_a_s_inv"].as_f64().unwrap() > 0.0));
+
+    // CLI divalent hyperfine input-validation contract (fast; full 9Be/43Ca/87Sr accuracy is in validation suite).
+    assert_error(&["hyperfine", "88Sr", "5_3P1"], "nuclear spin is zero");
+    assert_error(&["hyperfine", "87Sr", "5_3P0"], "J = 0");
+    assert_error(&["hyperfine", "87Sr", "5S1/2"], "integer-J LSJ state");
+}

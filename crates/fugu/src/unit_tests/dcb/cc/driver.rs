@@ -110,6 +110,51 @@ fn test_beryllium_excitation_properties() -> Result<()> {
 }
 
 #[test]
+fn test_beryllium_dea_properties() -> Result<()> {
+    let report = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 2,
+        n_fno: 3,
+        n_spans: 16,
+        r_max: Some(25.0),
+        use_dea: true,
+        nuclear_moments: Some(NuclearMoments {
+            spin_i: 1.5,
+            mu_nm: -1.17743,
+            q_barn: Some(0.0529),
+        }),
+        ..Default::default()
+    })?;
+    assert_eq!(report.sector_kind, CcSectorKind::TwoValenceDea);
+    assert_eq!(report.states[0].label, "1S0");
+    assert_eq!(report.states[0].energy_au, 0.0);
+    assert_eq!(report.states[0].methods, [Method::DeaEomCcsd]);
+    for (label, g) in [("J=1 odd #0", 1.5), ("J=1 odd #1", 1.0), ("J=2 odd #0", 1.5)] {
+        let state = report.states.iter().find(|s| s.label == label).unwrap();
+        assert!((state.g_j.unwrap() - g).abs() < 0.02, "{label} g_J={:?}", state.g_j);
+        assert!(state.hfs_a_mhz.unwrap().is_finite() && state.hfs_a_mhz.unwrap() != 0.0);
+        assert!(state.hfs_b_mhz.unwrap().is_finite() && state.hfs_b_mhz.unwrap() != 0.0);
+    }
+    assert!(report.transitions.iter().any(|t| t.multipole == "E1" && t.lower == "1S0"));
+    assert_lines(&report);
+
+    let err = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 14,
+        use_dea: true,
+        include_triples: true,
+        ..Default::default()
+    })
+    .unwrap_err();
+    assert!(err.to_string().contains("triples"), "{err}");
+    Ok(())
+}
+
+#[test]
 fn test_rejects_open_shell_carbon() {
     let error = compute_cc_properties(&CcConfig { z: 6, ..Default::default() }).unwrap_err();
     assert!(error.to_string().contains("not a supported neutral closed-shell reference"));

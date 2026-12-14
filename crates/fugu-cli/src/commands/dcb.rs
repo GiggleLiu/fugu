@@ -29,6 +29,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             qed_model,
             df_only,
             cc,
+            dea,
             nuclear_spin,
             nuclear_mu,
             nuclear_q,
@@ -91,6 +92,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     include_relaxed_moments: !*no_relaxed,
                     include_triples: *triples,
                     include_polarizability: !*no_pol,
+                    use_dea: *dea,
                 };
                 if *c6 {
                     return dispersion::run(
@@ -1228,6 +1230,7 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
     let (method, energy) = match report.sector_kind {
         CcSectorKind::OneValenceEa => ("EA-EOM-CCSD", "Binding"),
         CcSectorKind::ClosedShellEe => ("EE-EOM-CCSD", "Excitation"),
+        CcSectorKind::TwoValenceDea => ("DEA-EOM-CCSD", "Excitation"),
     };
     println!(
         "{method}  Z={}  ion charge={}  {} active electrons  {} virtual radials  {:.2} s",

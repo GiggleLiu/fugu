@@ -1070,6 +1070,140 @@ pub fn build_fno_coulomb_space_with_multipoles(
     }
 }
 
+/// Compute the state-averaged bare two-valence (`2p` CI) virtual-virtual 1-RDM per Dirac `kappa`
+/// across the lowest divalent sectors (`J=0e, 0o, 1o [x2], 2o, 2e [x2]`) in `cs`.
+///
+/// Returned blocks are per-`m_j`-sublevel (`1 / (2j + 1)`), symmetric, and positive-semidefinite,
+/// matching the convention of [`FnoConfig::extra_virtual_rdms`]. Passing this RDM alongside core
+/// and core-valence MP2 1-RDMs yields a unified semi-canonical natural-orbital basis capturing
+/// both diffuse neutral valence relaxation (`ns^2, nsnp, nsnd`) and compact core correlation.
+pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat<f64>> {
+    let mut local = vec![0usize; cs.orbs.len()];
+    let mut rdm: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
+    let mut ci_virts = Vec::new();
+    // Bound + low-lying diffuse virtuals (first 8 per kappa, up to l <= 3) fully span
+    // valence-valence 2p relaxation while keeping every 2p CI matrix tiny (< 400 x 400, < 0.1 s).
+    const MAX_CI_VIRT_PER_KAP: usize = 8;
+    for (&kap, ids) in &cs.virt_by_kap {
+        for (pos, &id) in ids.iter().enumerate() {
+            local[id] = pos;
+        }
+        if l_from_kappa(kap) <= 3 {
+            ci_virts.extend(ids.iter().take(MAX_CI_VIRT_PER_KAP).copied());
+        }
+        rdm.insert(kap, Mat::zeros(ids.len(), ids.len()));
+    }
+    let racah = crate::dcb::ip_ccsd::Recoupling::new(cs);
+    let sectors = [
+        (0usize, 0usize, 1usize),
+        (0, 1, 1),
+        (1, 1, 2),
+        (2, 1, 1),
+        (2, 0, 2),
+        (1, 0, 2),
+        (3, 0, 1),
+    ];
+
+    let direct = |ids: [usize; 4], j: usize| -> f64 {
+        let [p, q, r, s] = ids;
+        racah
+            .coefficients(cs, ids, j)
+            .iter()
+            .enumerate()
+            .filter(|(_, w)| **w != 0.0)
+            .map(|(k, w)| w * cs.x_k(k, p, q, r, s))
+            .sum()
+    };
+
+    for (j_tot, par, nroots) in sectors {
+        let jf = j_tot as f64;
+        let mut pairs = Vec::new();
+        for (ia, &a) in ci_virts.iter().enumerate() {
+            for &b in &ci_virts[ia..] {
+                let (oa, ob) = (&cs.orbs[a], &cs.orbs[b]);
+                if (oa.l + ob.l) % 2 != par
+                    || jf < (oa.j - ob.j).abs() - 1e-9
+                    || jf > oa.j + ob.j + 1e-9
+                {
+                    continue;
+                }
+                if a == b && !j_tot.is_multiple_of(2) {
+                    continue;
+                }
+                pairs.push((a, b));
+            }
+        }
+        let np = pairs.len();
+        if np == 0 {
+            continue;
+        }
+        let mut h = Mat::zeros(np, np);
+        for r in 0..np {
+            let (a, b) = pairs[r];
+            let nr = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+            for c in r..np {
+                let (d, e) = pairs[c];
+                let nc = if d == e { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                let exch = if (((cs.orbs[d].j + cs.orbs[e].j).round() as usize) - j_tot)
+                    .is_multiple_of(2)
+                {
+                    -1.0
+                } else {
+                    1.0
+                };
+                let mut val =
+                    nr * nc * (direct([a, b, d, e], j_tot) + exch * direct([a, b, e, d], j_tot));
+                if r == c {
+                    val += cs.orbs[a].energy_au + cs.orbs[b].energy_au;
+                }
+                h[(r, c)] = val;
+                h[(c, r)] = val;
+            }
+        }
+        let (_, evecs) = crate::linalg::symmetric_eigen(&h);
+        let k_roots = nroots.min(np);
+        let w_state = 1.0 / (k_roots as f64);
+        for root in 0..k_roots {
+            let mut by_spec: BTreeMap<(usize, i32), Vec<(usize, f64)>> = BTreeMap::new();
+            for (p_idx, &(a, b)) in pairs.iter().enumerate() {
+                let amp = evecs[(p_idx, root)];
+                if amp.abs() < 1e-14 {
+                    continue;
+                }
+                if a == b {
+                    let kap = cs.orbs[a].kappa;
+                    by_spec
+                        .entry((a, kap))
+                        .or_default()
+                        .push((local[a], amp * std::f64::consts::SQRT_2));
+                } else {
+                    let ka = cs.orbs[a].kappa;
+                    let kb = cs.orbs[b].kappa;
+                    let swap = if (((cs.orbs[a].j + cs.orbs[b].j).round() as usize) - j_tot)
+                        .is_multiple_of(2)
+                    {
+                        -1.0
+                    } else {
+                        1.0
+                    };
+                    by_spec.entry((b, ka)).or_default().push((local[a], amp));
+                    by_spec.entry((a, kb)).or_default().push((local[b], amp * swap));
+                }
+            }
+            for ((_, kap), list) in by_spec {
+                let scale = w_state / (2.0 * j_from_kappa(kap) + 1.0);
+                let m = rdm.get_mut(&kap).unwrap();
+                for &(i, ci) in &list {
+                    for &(j, cj) in &list {
+                        m[(i, j)] += scale * ci * cj;
+                    }
+                }
+            }
+        }
+    }
+    rdm
+}
+
 /// Build a semi-canonical relativistic Frozen Natural Orbital (FNO) [`CoulombSpace`] directly from
 /// a converged [`DiracFockAtom`].
 pub fn build_fno_coulomb_space(df: &DiracFockAtom, cfg: &FnoConfig) -> FnoBasisResult {

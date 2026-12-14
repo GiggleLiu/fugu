@@ -3,8 +3,8 @@
 //! neutral `Be` states).
 
 use super::*;
-use crate::dcb::all_order::outer_core_energy_cutoff;
 use crate::dcb::cc::dea::{DeaHamiltonian, DeaTensor};
+use crate::dcb::hyperfine::{reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall};
 use crate::dcb::multipole::{reduced_e2_matrix, reduced_magnetic_dipole_matrix};
 use crate::dcb::slater_oracle::act;
 
@@ -89,7 +89,8 @@ fn dea_columns_at(o: &Oracle, dets: &[u32], sec: &DeaHamiltonian<'_>, m2: i32) -
             }
             for peel in &t.peel {
                 let j_pq = peel.j as f64;
-                let pair_scale = if peel.p == peel.q { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                let pair_scale =
+                    if peel.p == peel.q { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
                 for &sp in &o.virtuals {
                     let op = o.orbitals[sp];
                     if op.radial != peel.p {
@@ -246,8 +247,13 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
     let e1_op = dipole(cs, &o);
     let m1_red = reduced_magnetic_dipole_matrix(df, cs);
     let e2_red = reduced_e2_matrix(df, cs);
+    let hfs_m1_red = reduced_m1_matrix(df, cs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let hfs_e2_red =
+        reduced_e2_hfs_matrix(df, cs, UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear));
     let m1_op = rank_tensor(cs, &o, 1, &m1_red);
     let e2_op = rank_tensor(cs, &o, 2, &e2_red);
+    let hfs_m1_op = rank_tensor(cs, &o, 1, &hfs_m1_red);
+    let hfs_e2_op = rank_tensor(cs, &o, 2, &hfs_e2_red);
 
     let check_tensor = |label: &str,
                         bra: &DeaHamiltonian<'_>,
@@ -266,8 +272,8 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
         let m = 0.5 * f64::from(m2);
         let jb = bra.j_tot as f64;
         let jk = ket.j_tot as f64;
-        let we = (-1.0_f64).powi((jb - m).round() as i32)
-            * wigner3j(jb, rank as f64, jk, -m, 0.0, m);
+        let we =
+            (-1.0_f64).powi((jb - m).round() as i32) * wigner3j(jb, rank as f64, jk, -m, 0.0, m);
         assert!(we.abs() > 1e-6, "choose M with nonzero 3j for {label}");
 
         let op = DeaTensor::new(bra, ket, rank, reduced).unwrap();
@@ -318,6 +324,10 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
     check_tensor("M1 1o<-2o M=1", &s1o, &s2o, 1, &m1_red, &m1_op, &po1, &po1, 2);
     check_tensor("E2 0e<-2e", &s0e, &s2e, 2, &e2_red, &e2_op, &pe0, &pe0, 0);
     check_tensor("E2 2e<-0e", &s2e, &s0e, 2, &e2_red, &e2_op, &pe0, &pe0, 0);
+    check_tensor("HFS-M1 1o<-1o M=1", &s1o, &s1o, 1, &hfs_m1_red, &hfs_m1_op, &po1, &po1, 2);
+    check_tensor("HFS-M1 2o<-2o M=1", &s2o, &s2o, 1, &hfs_m1_red, &hfs_m1_op, &po1, &po1, 2);
+    check_tensor("HFS-E2 1o<-1o M=1", &s1o, &s1o, 2, &hfs_e2_red, &hfs_e2_op, &po1, &po1, 2);
+    check_tensor("HFS-E2 2o<-2o M=1", &s2o, &s2o, 2, &hfs_e2_red, &hfs_e2_op, &po1, &po1, 2);
 
     // 3. Check biorthogonal Davidson eigensolver on `s0e` and `s1o` matches dense diagonalization!
     let r0 = s0e.solve(1, 1e-12).unwrap();

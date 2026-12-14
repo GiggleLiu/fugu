@@ -44,6 +44,9 @@ pub struct DeaTensor {
     n_bra_3p: usize,
     n_ket_2p: usize,
     n_ket_3p: usize,
+    bra_sector: (usize, u8),
+    ket_sector: (usize, u8),
+    basis_key: u64,
 }
 
 /// Ordered active-first legs of a canonical `2p` pair `|(a, b)_J>`.
@@ -95,6 +98,9 @@ impl DeaTensor {
                 n_bra_3p: nb3,
                 n_ket_2p: nk2,
                 n_ket_3p: nk3,
+                bra_sector: (bra.j_tot, bra.parity),
+                ket_sector: (ket.j_tot, ket.parity),
+                basis_key: hbar.key,
             });
         }
 
@@ -113,8 +119,7 @@ impl DeaTensor {
                         }
                         let z_ad = z[(a, d)];
                         if z_ad != 0.0 {
-                            let (ja, jd, js) =
-                                (cs.orbs[a].j, cs.orbs[d].j, cs.orbs[spec_b].j);
+                            let (ja, jd, js) = (cs.orbs[a].j, cs.orbs[d].j, cs.orbs[spec_b].j);
                             val += wb * wk * lift(ja, jd, js, jb, jk, k) * z_ad;
                         }
                     }
@@ -308,6 +313,9 @@ impl DeaTensor {
             n_bra_3p: nb3,
             n_ket_2p: nk2,
             n_ket_3p: nk3,
+            bra_sector: (bra.j_tot, bra.parity),
+            ket_sector: (ket.j_tot, ket.parity),
+            basis_key: hbar.key,
         })
     }
 
@@ -327,12 +335,16 @@ impl DeaTensor {
 
     /// Convenience directed reduced matrix element `<L_bra || Obar || R_ket>` between two `DeaRoot`s.
     pub fn matrix_element(&self, bra: &DeaRoot, ket: &DeaRoot) -> f64 {
+        assert_eq!(bra.sector, self.bra_sector, "DEA bra sector mismatch");
+        assert_eq!(ket.sector, self.ket_sector, "DEA ket sector mismatch");
+        assert_eq!(bra.basis_key, self.basis_key, "DEA bra reference mismatch");
+        assert_eq!(ket.basis_key, self.basis_key, "DEA ket reference mismatch");
         self.moment(&bra.left, &ket.right)
     }
 
     /// Diagonal reduced expectation value `<L || Obar || R>`.
     pub fn expectation(&self, root: &DeaRoot) -> f64 {
-        self.moment(&root.left, &root.right)
+        self.matrix_element(root, root)
     }
 
     /// Biorthogonal reduced transition magnitude `sqrt(|<L_a || Obar || R_b> <L_b || Obar || R_a>|)`.
@@ -359,7 +371,8 @@ impl DeaTensor {
         // `2p <-> 2p`
         if in2 > 0 && out2 > 0 {
             let xc = Mat::from_fn(in2, 1, |i, _| x2[i]);
-            let yc = if transpose { matmul_tr_a(&self.p2_p2, &xc) } else { matmul(&self.p2_p2, &xc) };
+            let yc =
+                if transpose { matmul_tr_a(&self.p2_p2, &xc) } else { matmul(&self.p2_p2, &xc) };
             for i in 0..out2 {
                 y2[i] += yc[(i, 0)];
             }
@@ -507,9 +520,7 @@ fn build_triple_blocks(
             TripleSpec::Particle { j_pq, hole, .. } => {
                 TripleGeom::Particle { j_pq, hole_kap: cs.orbs[hole].kappa }
             }
-            TripleSpec::Hole { triple } => {
-                TripleGeom::Hole { j2_p: bra.triples_basis[triple].j2 }
-            }
+            TripleSpec::Hole { triple } => TripleGeom::Hole { j2_p: bra.triples_basis[triple].j2 },
         };
         for (&ba, b_col) in b_axes {
             for (&ka, k_col) in k_axes {
@@ -531,9 +542,7 @@ fn build_triple_blocks(
                         // before active-first `lift`, then lift `J_p` with spectator hole `j_h`.
                         let swaps = phase(jp + jo - po + jp + ji - pi);
                         (
-                            swaps
-                                * lift(jo, ji, jp, po, pi, rank)
-                                * lift(po, pi, jh, jb, jk, rank),
+                            swaps * lift(jo, ji, jp, po, pi, rank) * lift(po, pi, jh, jb, jk, rank),
                             &cs.virt_by_kap,
                         )
                     }
