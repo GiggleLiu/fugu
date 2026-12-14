@@ -36,6 +36,9 @@ pub struct FnoConfig {
     pub occ_threshold: Option<f64>,
     /// Minimum secondary natural orbitals kept per `kappa` when `occ_threshold` is set.
     pub min_fno_per_kappa: usize,
+    /// Minimum secondary natural orbitals kept per `kappa` beyond `n_frozen` even when
+    /// `n_frozen` approaches or exceeds `n_virt_keep_per_kappa` (default `0`).
+    pub min_secondary_per_kappa: usize,
     /// Number of lowest canonical virtual orbitals per `kappa` frozen unmixed (typically `ord + 1`
     /// for each target valence state `(kappa, ord)`).
     pub frozen_valence_by_kappa: BTreeMap<i32, usize>,
@@ -72,6 +75,7 @@ impl Default for FnoConfig {
             n_virt_keep_per_kappa: 12,
             occ_threshold: None,
             min_fno_per_kappa: 4,
+            min_secondary_per_kappa: 0,
             frozen_valence_by_kappa: BTreeMap::new(),
             valence_states: Vec::new(),
             core_weight: 0.25,
@@ -832,7 +836,8 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let j = j_from_kappa(kap);
         let n_full = full_ids.len();
         let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
-        let n_keep_total = cfg.n_virt_keep_per_kappa.max(n_frozen).min(n_full);
+        let n_keep_total =
+            cfg.n_virt_keep_per_kappa.max(n_frozen + cfg.min_secondary_per_kappa).min(n_full);
 
         let mut append_canonical = |ids: &[usize]| {
             for &id in ids {

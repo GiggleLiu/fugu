@@ -30,12 +30,38 @@ fn test_hyperfine_missing_resolved_energy_reasons() {
     for (args, reason) in [
         (&["level", "87Rb", "20S1/2_F1", "--json"][..], "no hyperfine constant for this state"),
         (&["level", "88Sr", "50_F1", "--json"][..], "FJ shorthand requires"),
-        (
-            &["level", "41K", "4P3/2_F3", "--json"][..],
-            "no evaluated nuclear quadrupole moment Q_barn",
-        ),
     ] {
         assert_error(args, reason);
+    }
+}
+
+#[test]
+#[ignore = "requires K and Rb hyperfine EA-EOM-CCSD calculations"]
+fn test_potassium_quadrupole_b_and_excited_state_hyperfine_accuracy() {
+    // Issue #29: 39K, 40K, and 41K 4P3/2 quadrupole B match Tiecke within 10%.
+    for (species, ref_a, ref_b) in
+        [("39K", 6.093, 2.786), ("40K", -7.585, -3.445), ("41K", 3.363, 3.351)]
+    {
+        let hfs = run_json(&["hyperfine", species, "4P3/2"]);
+        let a = hfs["a_mhz"].as_f64().unwrap();
+        let b = hfs["b_mhz"].as_f64().unwrap();
+        assert!(((a - ref_a) / ref_a).abs() < 0.03, "{species} 4P3/2 A={a} vs ref {ref_a}");
+        assert!(((b - ref_b) / ref_b).abs() < 0.10, "{species} 4P3/2 B={b} vs ref {ref_b}");
+    }
+
+    // Issue #31: excited states (ordinal >= 1) and expanded-cavity states (6P, 7S) stay within ~2%.
+    for (species, state, ref_a, tol) in [
+        ("39K", "5S1/2", 55.5, 0.025),
+        ("39K", "5P1/2", 9.01, 0.025),
+        ("39K", "5P3/2", 1.969, 0.025),
+        ("39K", "6P1/2", 4.05, 0.03),
+        ("39K", "7S1/2", 10.41, 0.04),
+        ("87Rb", "6S1/2", 807.34, 0.025),
+    ] {
+        let hfs = run_json(&["hyperfine", species, state]);
+        let a = hfs["a_mhz"].as_f64().unwrap();
+        assert!(((a - ref_a) / ref_a).abs() < tol, "{species} {state} A={a} vs ref {ref_a}");
+        assert!(hfs.get("box_warning").is_none(), "unexpected box_warning on {species} {state}");
     }
 }
 

@@ -603,12 +603,12 @@
    "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
   },
   "Q_barn": {
-   "value": "+0.603",
-   "sigma": "0.006",
-   "printed": "+0.603(6)",
-   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=19&A=39",
-   "locator": "Recommended electric quadrupole moments, row 39 K, energy 0 keV, method AB",
-   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+   "value": "+0.0603",
+   "sigma": "0.0006",
+   "printed": "+0.0603(6)",
+   "source": "Pyykkö, Mol. Phys. 116, 1328 (2018), Table 1 (Year-2017 nuclear quadrupole moments, 60.3(6) mb); IAEA INDC(NDS)-0833 web table misprints this by 10x as +0.603(6) b",
+   "locator": "Table 1, row 39K (60.3(6) mb = +0.0603(6) b)",
+   "note": "Corrected 10x decimal-point error present in IAEA INDC(NDS)-0833 (+0.603(6)); confirmed against Pyykkö (2018) 60.3(6) mb and measured 39K 4P3/2 B = 2.786(71) MHz."
   },
   "r_rms_fm": {
    "value": "3.4349",
@@ -654,12 +654,12 @@
    "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
   },
   "Q_barn": {
-   "value": "-0.750",
-   "sigma": "0.008",
-   "printed": "-0.750(8)",
-   "source": "IAEA nuclear moments database serving Stone recommended table INDC(NDS)-0833, https://nds.iaea.org/nuclearmoments/isotope_measurement_results.php?Z=19&A=40",
-   "locator": "Recommended electric quadrupole moments, row 40 K, energy 0 keV, method AB",
-   "note": "Recommended Q adjusted using best electric-field-gradient calculation."
+   "value": "-0.0750",
+   "sigma": "0.0008",
+   "printed": "-0.0750(8)",
+   "source": "Pyykkö, Mol. Phys. 116, 1328 (2018), Table 1 (Year-2017 nuclear quadrupole moments, -75.0(8) mb); IAEA INDC(NDS)-0833 web table misprints this by 10x as -0.750(8) b",
+   "locator": "Table 1, row 40K (-75.0(8) mb = -0.0750(8) b)",
+   "note": "Corrected 10x decimal-point error present in IAEA INDC(NDS)-0833 (-0.750(8)); confirmed against Pyykkö (2018) -75.0(8) mb and measured 40K 4P3/2 B = -3.445(90) MHz."
   },
   "r_rms_fm": {
    "value": "3.4381",
@@ -704,8 +704,14 @@
    "locator": "Recommended magnetic dipole moments, row 41 K, energy 0 keV, method NMR",
    "note": "Table states: recommended moments are for the bare nucleus, published results corrected consistently for diamagnetism (diamagnetic correction included, with error estimate). Unit: nuclear magneton (nm)."
   },
-  "Q_barn": null,
-  "Q_barn_reason": "no ground-state row in IAEA recommended quadrupole table (INDC(NDS)-0833); IAEA relnsd/ENSDF service lists 0.734 (not the Stone 0833 table), left null",
+  "Q_barn": {
+   "value": "+0.0734",
+   "sigma": "0.0007",
+   "printed": "+0.0734(7)",
+   "source": "Pyykkö, Mol. Phys. 116, 1328 (2018), Table 1 (Year-2017 nuclear quadrupole moments, 73.4(7) mb); IAEA relnsd/ENSDF misprints this by 10x as 0.734 b",
+   "locator": "Table 1, row 41K (73.4(7) mb = +0.0734(7) b)",
+   "note": "Populated from Pyykkö (2018) Year-2017 recommended evaluation (73.4(7) mb); consistent with Q(41K)/Q(39K) = 1.2173 and measured 41K 4P3/2 B = 3.351(71) MHz."
+  },
   "r_rms_fm": {
    "value": "3.4518",
    "sigma": "0.0055",

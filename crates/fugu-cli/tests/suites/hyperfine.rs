@@ -66,14 +66,20 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
         allowed["hyperfine"]["method"],
         serde_json::json!(["dirac_fock", "angular_algebra"])
     );
-    // Diffuse 1H 4P1/2_F1 scales cleanly from localized 3P1/2 without wall-compression bias.
+    // 1H 4P1/2_F1 is solved directly in an automatically expanded cavity without wall bias.
     let p4 = run_json(&["level", "1H", "4P1/2_F1"]);
-    assert_eq!(
-        p4["hyperfine"]["method"],
-        serde_json::json!(["dirac_fock", "hydrogen_analytic", "angular_algebra"])
-    );
+    assert_eq!(p4["hyperfine"]["method"], serde_json::json!(["dirac_fock", "angular_algebra"]));
     let a4 = p4["hyperfine"]["a_mhz"].as_f64().unwrap();
     assert!((7.39..7.42).contains(&a4), "expected uncompressed 1H 4P1/2 A ≈ 7.403 MHz, got {a4}");
+
+    // Beyond the 230 a0 cavity ceiling, 1H 10P1/2_F1 scales cleanly via exact hydrogenic n^-3.
+    let p10 = run_json(&["level", "1H", "10P1/2_F1"]);
+    assert_eq!(
+        p10["hyperfine"]["method"],
+        serde_json::json!(["dirac_fock", "hydrogen_analytic", "angular_algebra"])
+    );
+    let a10 = p10["hyperfine"]["a_mhz"].as_f64().unwrap();
+    assert!((0.470..0.476).contains(&a10), "expected 1H 10P1/2 A ≈ 0.4736 MHz, got {a10}");
 }
 
 #[test]
@@ -137,13 +143,13 @@ fn test_hyperfine_explicit_qdt_scaling_cli_and_validation() {
         &[
             "hyperfine",
             "1H",
-            "8P1/2",
+            "12P1/2",
             "--qdt-anchor",
-            "4P1/2",
+            "9P1/2",
             "--anchor-nu",
-            "4.0",
+            "9.0",
             "--target-nu",
-            "8.0",
+            "12.0",
         ],
         "not cleanly localized",
     );
