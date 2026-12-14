@@ -16,6 +16,7 @@ pub use driver::{
     compute_cc_properties_cached, estimate_cc_properties_workspace, CcConfig, CcReport,
     CcSectorKind, CcStateReport, CcTransitionReport, NuclearMoments,
 };
+pub mod dea;
 pub mod ea;
 pub mod ee;
 mod hbar;
