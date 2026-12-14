@@ -11,14 +11,14 @@
       "judge": true,
       "status": "fail",
       "reference": 2.00229421,
-      "s_ref": 2.4e-7,
+      "s_ref": 2.4e-07,
       "calc": 2.00231930436256,
       "method": [
         "angular_algebra"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0000250944,
+      "absolute_miss": 2.50944e-05,
       "r": 104.56
     },
     {
@@ -462,7 +462,7 @@
       "judge": true,
       "status": "fail",
       "reference": 230.859858,
-      "s_ref": 6e-6,
+      "s_ref": 6e-06,
       "calc": 230.25818577960632,
       "method": [
         "dcb_hyperfine"
@@ -542,7 +542,7 @@
       "judge": true,
       "status": "fail",
       "reference": 230.85985,
-      "s_ref": 3e-6,
+      "s_ref": 3e-06,
       "calc": 230.25818577960632,
       "method": [
         "dcb_hyperfine"
@@ -562,7 +562,7 @@
       "judge": true,
       "status": "fail",
       "reference": 230.8598601,
-      "s_ref": 3e-7,
+      "s_ref": 3e-07,
       "calc": 230.25818577960632,
       "method": [
         "dcb_hyperfine"
@@ -1112,7 +1112,7 @@
       "judge": false,
       "status": "info",
       "reference": 461.719748,
-      "s_ref": 6e-7,
+      "s_ref": 6e-07,
       "calc": 460.51637155921264,
       "method": [
         "dcb_hyperfine"
@@ -1132,7 +1132,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.7197202,
-      "s_ref": 1.4e-6,
+      "s_ref": 1.4e-06,
       "calc": 460.51637155921264,
       "method": [
         "dcb_hyperfine"
@@ -1152,7 +1152,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.71969,
-      "s_ref": 0.00003,
+      "s_ref": 3e-05,
       "calc": 460.51637155921264,
       "method": [
         "dcb_hyperfine"
@@ -1172,7 +1172,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.7197201,
-      "s_ref": 6e-7,
+      "s_ref": 6e-07,
       "calc": 460.51637155921264,
       "method": [
         "dcb_hyperfine"
@@ -1192,7 +1192,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.719723,
-      "s_ref": 0.000038,
+      "s_ref": 3.8e-05,
       "calc": 460.51637155921264,
       "method": [
         "dcb_hyperfine"
@@ -1212,7 +1212,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.7197,
-      "s_ref": 5e-6,
+      "s_ref": 5e-06,
       "calc": 460.51637155921264,
       "method": [
         "dcb_hyperfine"
@@ -1232,7 +1232,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.7197,
-      "s_ref": 0.00002,
+      "s_ref": 2e-05,
       "calc": 460.51637155921264,
       "method": [
         "dcb_hyperfine"
@@ -1252,12 +1252,12 @@
       "judge": false,
       "status": "info",
       "reference": 35009.813971,
-      "s_ref": 2.22e-6,
+      "s_ref": 2.22e-06,
       "calc": 35009.813971,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 2.22e-6,
+      "s_calc": 2.22e-06,
       "pull": 0.0,
       "absolute_miss": 0.0,
       "r": 0.0
@@ -1272,15 +1272,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34998.4543352,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34998.45434179515,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000010069,
+      "s_calc": 1.0069e-05,
       "pull": 0.644776,
-      "absolute_miss": 6.59515e-6,
+      "absolute_miss": 6.59515e-06,
       "r": 3.66397
     },
     {
@@ -1293,15 +1293,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34998.455039,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34998.455045345574,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000010069,
+      "s_calc": 1.0069e-05,
       "pull": 0.620376,
-      "absolute_miss": 6.34557e-6,
+      "absolute_miss": 6.34557e-06,
       "r": 3.52532
     },
     {
@@ -1314,7 +1314,7 @@
       "judge": true,
       "status": "fail",
       "reference": 34743.1426469,
-      "s_ref": 1.54e-6,
+      "s_ref": 1.54e-06,
       "calc": 34743.14341472689,
       "method": [
         "stored_catalog",
@@ -1335,7 +1335,7 @@
       "judge": true,
       "status": "fail",
       "reference": 34743.2226878,
-      "s_ref": 1.6e-6,
+      "s_ref": 1.6e-06,
       "calc": 34743.223303391525,
       "method": [
         "stored_catalog",
@@ -1356,7 +1356,7 @@
       "judge": true,
       "status": "fail",
       "reference": 34767.6811325,
-      "s_ref": 1.76e-6,
+      "s_ref": 1.76e-06,
       "calc": 34767.681680257985,
       "method": [
         "stored_catalog",
@@ -1377,13 +1377,13 @@
       "judge": true,
       "status": "fail",
       "reference": 34807.4321004,
-      "s_ref": 1.67e-6,
+      "s_ref": 1.67e-06,
       "calc": 34807.432628397015,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000087486,
+      "s_calc": 8.7486e-05,
       "pull": 6.03411,
       "absolute_miss": 0.000527997,
       "r": 316.166
@@ -1398,13 +1398,13 @@
       "judge": true,
       "status": "fail",
       "reference": 34807.48503,
-      "s_ref": 1.67e-6,
+      "s_ref": 1.67e-06,
       "calc": 34807.48546628587,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000874522,
+      "s_calc": 8.74522e-05,
       "pull": 4.98794,
       "absolute_miss": 0.000436286,
       "r": 261.249
@@ -1419,13 +1419,13 @@
       "judge": true,
       "status": "fail",
       "reference": 34850.9930019,
-      "s_ref": 1.57e-6,
+      "s_ref": 1.57e-06,
       "calc": 34850.99337901859,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000612431,
+      "s_calc": 6.12431e-05,
       "pull": 6.15571,
       "absolute_miss": 0.000377119,
       "r": 240.203
@@ -1440,13 +1440,13 @@
       "judge": true,
       "status": "fail",
       "reference": 34851.0298046,
-      "s_ref": 1.54e-6,
+      "s_ref": 1.54e-06,
       "calc": 34851.030121429394,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000612224,
+      "s_calc": 6.12224e-05,
       "pull": 5.17342,
       "absolute_miss": 0.000316829,
       "r": 205.733
@@ -1461,13 +1461,13 @@
       "judge": true,
       "status": "fail",
       "reference": 34890.1758731,
-      "s_ref": 1.63e-6,
+      "s_ref": 1.63e-06,
       "calc": 34890.17612517794,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000407496,
+      "s_calc": 4.07496e-05,
       "pull": 6.18109,
       "absolute_miss": 0.000252078,
       "r": 154.649
@@ -1482,13 +1482,13 @@
       "judge": true,
       "status": "fail",
       "reference": 34890.1999393,
-      "s_ref": 1.6e-6,
+      "s_ref": 1.6e-06,
       "calc": 34890.20015329146,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000040738,
+      "s_calc": 4.0738e-05,
       "pull": 5.24882,
       "absolute_miss": 0.000213991,
       "r": 133.745
@@ -1503,13 +1503,13 @@
       "judge": true,
       "status": "fail",
       "reference": 34921.679435,
-      "s_ref": 1.82e-6,
+      "s_ref": 1.82e-06,
       "calc": 34921.6795989108,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000269056,
+      "s_calc": 2.69056e-05,
       "pull": 6.07819,
       "absolute_miss": 0.000163911,
       "r": 90.0609
@@ -1524,13 +1524,13 @@
       "judge": true,
       "status": "fail",
       "reference": 34921.6946544,
-      "s_ref": 1.57e-6,
+      "s_ref": 1.57e-06,
       "calc": 34921.69479478162,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000268996,
+      "s_calc": 2.68996e-05,
       "pull": 5.20987,
       "absolute_miss": 0.000140382,
       "r": 89.415
@@ -1545,7 +1545,7 @@
       "judge": false,
       "status": "info",
       "reference": 13042.8954964,
-      "s_ref": 3.9e-6,
+      "s_ref": 3.9e-06,
       "calc": 13042.8954964,
       "method": [
         "stored_catalog"
@@ -1565,15 +1565,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34962.7480893,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34962.748152510365,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000139663,
+      "s_calc": 1.39663e-05,
       "pull": 4.48879,
-      "absolute_miss": 0.0000632104,
+      "absolute_miss": 6.32104e-05,
       "r": 35.1169
     },
     {
@@ -1586,15 +1586,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34962.7540292,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34962.75408435504,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000013965,
+      "s_calc": 1.3965e-05,
       "pull": 3.9171,
-      "absolute_miss": 0.000055155,
+      "absolute_miss": 5.5155e-05,
       "r": 30.6417
     },
     {
@@ -1607,15 +1607,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34972.5771511,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34972.57719500534,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000121285,
+      "s_calc": 1.21285e-05,
       "pull": 3.58081,
-      "absolute_miss": 0.0000439053,
+      "absolute_miss": 4.39053e-05,
       "r": 24.3919
     },
     {
@@ -1628,15 +1628,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34972.5813316,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34972.58136965846,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000121278,
+      "s_calc": 1.21278e-05,
       "pull": 3.10411,
-      "absolute_miss": 0.0000380585,
+      "absolute_miss": 3.80585e-05,
       "r": 21.1436
     },
     {
@@ -1689,15 +1689,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34977.5126981,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34977.51273594085,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000114351,
+      "s_calc": 1.14351e-05,
       "pull": 3.26895,
-      "absolute_miss": 0.0000378409,
+      "absolute_miss": 3.78409e-05,
       "r": 21.0227
     },
     {
@@ -1710,15 +1710,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34983.2608729,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34983.26090262975,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000108217,
+      "s_calc": 1.08217e-05,
       "pull": 2.71,
-      "absolute_miss": 0.0000297298,
+      "absolute_miss": 2.97298e-05,
       "r": 16.5165
     },
     {
@@ -1731,15 +1731,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34983.2633916,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34983.263416650916,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000108215,
+      "s_calc": 1.08215e-05,
       "pull": 2.28355,
-      "absolute_miss": 0.0000250509,
+      "absolute_miss": 2.50509e-05,
       "r": 13.9172
     },
     {
@@ -1752,15 +1752,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34986.2805762,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34986.280600442726,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000105795,
+      "s_calc": 1.05795e-05,
       "pull": 2.25902,
-      "absolute_miss": 0.0000242427,
+      "absolute_miss": 2.42427e-05,
       "r": 13.4682
     },
     {
@@ -1773,15 +1773,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34986.2826765,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34986.28269809294,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000105793,
+      "s_calc": 1.05793e-05,
       "pull": 2.01213,
-      "absolute_miss": 0.0000215929,
+      "absolute_miss": 2.15929e-05,
       "r": 11.9961
     },
     {
@@ -1794,15 +1794,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34986.2826766,
-      "s_ref": 1.71e-6,
+      "s_ref": 1.71e-06,
       "calc": 34986.28269809294,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000105793,
+      "s_calc": 1.05793e-05,
       "pull": 2.00557,
-      "absolute_miss": 0.0000214929,
+      "absolute_miss": 2.14929e-05,
       "r": 12.569
     },
     {
@@ -1815,15 +1815,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34989.9285927,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34989.92860899224,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000103544,
+      "s_calc": 1.03544e-05,
       "pull": 1.55021,
-      "absolute_miss": 0.0000162922,
+      "absolute_miss": 1.62922e-05,
       "r": 9.05124
     },
     {
@@ -1836,15 +1836,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34989.9302238,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34989.93023836106,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000103543,
+      "s_calc": 1.03543e-05,
       "pull": 1.3855,
-      "absolute_miss": 0.0000145611,
+      "absolute_miss": 1.45611e-05,
       "r": 8.08948
     },
     {
@@ -1857,15 +1857,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34991.9087544,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34991.90876857865,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000102606,
+      "s_calc": 1.02606e-05,
       "pull": 1.36107,
-      "absolute_miss": 0.0000141787,
+      "absolute_miss": 1.41787e-05,
       "r": 7.87703
     },
     {
@@ -1878,15 +1878,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34991.9101456,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34991.91016075667,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000102605,
+      "s_calc": 1.02605e-05,
       "pull": 1.45496,
-      "absolute_miss": 0.0000151567,
+      "absolute_miss": 1.51567e-05,
       "r": 8.42037
     },
     {
@@ -1899,15 +1899,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34995.0750037,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34995.07501328335,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000101472,
+      "s_calc": 1.01472e-05,
       "pull": 0.929913,
-      "absolute_miss": 9.58335e-6,
+      "absolute_miss": 9.58335e-06,
       "r": 5.32408
     },
     {
@@ -1920,15 +1920,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34995.0760398,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34995.07605305287,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000101472,
+      "s_calc": 1.01472e-05,
       "pull": 1.28599,
-      "absolute_miss": 0.0000132529,
+      "absolute_miss": 1.32529e-05,
       "r": 7.36271
     },
     {
@@ -1941,15 +1941,15 @@
       "judge": true,
       "status": "fail",
       "reference": 34997.4700401,
-      "s_ref": 1.8e-6,
+      "s_ref": 1.8e-06,
       "calc": 34997.470052612516,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000100877,
+      "s_calc": 1.00877e-05,
       "pull": 1.22108,
-      "absolute_miss": 0.0000125125,
+      "absolute_miss": 1.25125e-05,
       "r": 6.9514
     },
     {
@@ -2047,12 +2047,12 @@
       "judge": false,
       "status": "info",
       "reference": 389.286058716,
-      "s_ref": 6.2e-8,
+      "s_ref": 6.2e-08,
       "calc": 389.286058716,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 3.01288e-6,
+      "s_calc": 3.01288e-06,
       "pull": 0.0,
       "absolute_miss": 0.0,
       "r": 0.0
@@ -2067,13 +2067,13 @@
       "judge": true,
       "status": "pass",
       "reference": 391.01617003,
-      "s_ref": 1.2e-7,
+      "s_ref": 1.2e-07,
       "calc": 391.01617003028866,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 3.01288e-6,
-      "pull": 0.0000957298,
+      "s_calc": 3.01288e-06,
+      "pull": 9.57298e-05,
       "absolute_miss": 2.88651e-10,
       "r": 0.00240542
     },
@@ -2281,37 +2281,49 @@
       "id": "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
       "row": "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
       "class": "isotope_shift",
-      "basis": "fitted, leave one measurement group out",
+      "basis": "ab initio correlated EA-CCSD mass and field shift",
       "quantity": "isotope_shift",
       "unit": "MHz",
       "judge": true,
-      "status": "no_answer",
+      "status": "fail",
       "reference": 235.0,
       "s_ref": 2.0,
-      "calc": null,
-      "method": [],
+      "calc": 247.57602687837257,
+      "method": [
+        "dirac_fock",
+        "ccsd",
+        "ea_eom_ccsd",
+        "normal_mass_shift",
+        "specific_mass_shift"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 12.576,
+      "r": 6.28801
     },
     {
       "id": "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
       "row": "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
       "class": "isotope_shift",
-      "basis": "fitted, leave one measurement group out",
+      "basis": "ab initio correlated EA-CCSD mass and field shift",
       "quantity": "isotope_shift",
       "unit": "MHz",
       "judge": true,
-      "status": "no_answer",
+      "status": "fail",
       "reference": 207.0,
       "s_ref": 13.0,
-      "calc": null,
-      "method": [],
+      "calc": 247.57602687837257,
+      "method": [
+        "dirac_fock",
+        "ccsd",
+        "ea_eom_ccsd",
+        "normal_mass_shift",
+        "specific_mass_shift"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 40.576,
+      "r": 3.12123
     },
     {
       "id": "k40.transition_frequency.4s1_2-4p1_2.tiecke",
@@ -2323,14 +2335,14 @@
       "judge": false,
       "status": "info",
       "reference": 389.286184353,
-      "s_ref": 7.3e-8,
+      "s_ref": 7.3e-08,
       "calc": 389.28618348360203,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 4.23971e-6,
+      "s_calc": 4.23971e-06,
       "pull": -0.205031,
-      "absolute_miss": 8.69398e-7,
+      "absolute_miss": 8.69398e-07,
       "r": 11.9096
     },
     {
@@ -2343,14 +2355,14 @@
       "judge": false,
       "status": "info",
       "reference": 391.01629605,
-      "s_ref": 8.8e-8,
+      "s_ref": 8.8e-08,
       "calc": 391.016295180602,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 4.23971e-6,
+      "s_calc": 4.23971e-06,
       "pull": -0.205017,
-      "absolute_miss": 8.69398e-7,
+      "absolute_miss": 8.69398e-07,
       "r": 9.87952
     },
     {
@@ -2599,7 +2611,7 @@
       "judge": true,
       "status": "fail",
       "reference": 127.0069352,
-      "s_ref": 6e-7,
+      "s_ref": 6e-07,
       "calc": 126.38443283512404,
       "method": [
         "dcb_hyperfine"
@@ -2877,73 +2889,97 @@
       "id": "k41.isotope_shift.4s-4p1_2.39_41.bendali1981",
       "row": "k41.isotope_shift.4s-4p1_2.39_41.bendali1981",
       "class": "isotope_shift",
-      "basis": "fitted, leave one measurement group out",
+      "basis": "ab initio correlated EA-CCSD mass and field shift",
       "quantity": "isotope_shift",
       "unit": "MHz",
       "judge": true,
-      "status": "no_answer",
+      "status": "fail",
       "reference": 235.27,
       "s_ref": 0.33,
-      "calc": null,
-      "method": [],
+      "calc": 257.59104844909876,
+      "method": [
+        "dirac_fock",
+        "ccsd",
+        "ea_eom_ccsd",
+        "normal_mass_shift",
+        "specific_mass_shift"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 22.321,
+      "r": 67.6395
     },
     {
       "id": "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
       "row": "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
       "class": "isotope_shift",
-      "basis": "fitted, leave one measurement group out",
+      "basis": "ab initio correlated EA-CCSD mass and field shift",
       "quantity": "isotope_shift",
       "unit": "MHz",
       "judge": true,
-      "status": "no_answer",
+      "status": "fail",
       "reference": 454.2,
       "s_ref": 0.8,
-      "calc": null,
-      "method": [],
+      "calc": 474.7557786412134,
+      "method": [
+        "dirac_fock",
+        "ccsd",
+        "ea_eom_ccsd",
+        "normal_mass_shift",
+        "specific_mass_shift"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 20.5558,
+      "r": 25.6947
     },
     {
       "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
       "row": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
       "class": "isotope_shift",
-      "basis": "fitted, leave one measurement group out",
+      "basis": "ab initio correlated EA-CCSD mass and field shift",
       "quantity": "isotope_shift",
       "unit": "MHz",
       "judge": true,
-      "status": "no_answer",
+      "status": "fail",
       "reference": 456.1,
       "s_ref": 0.8,
-      "calc": null,
-      "method": [],
+      "calc": 474.7557786412134,
+      "method": [
+        "dirac_fock",
+        "ccsd",
+        "ea_eom_ccsd",
+        "normal_mass_shift",
+        "specific_mass_shift"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 18.6558,
+      "r": 23.3197
     },
     {
       "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
       "row": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
       "class": "isotope_shift",
-      "basis": "fitted, leave one measurement group out",
+      "basis": "ab initio correlated EA-CCSD mass and field shift",
       "quantity": "isotope_shift",
       "unit": "MHz",
       "judge": true,
-      "status": "no_answer",
+      "status": "fail",
       "reference": 456.6,
       "s_ref": 1.6,
-      "calc": null,
-      "method": [],
+      "calc": 474.7557786412134,
+      "method": [
+        "dirac_fock",
+        "ccsd",
+        "ea_eom_ccsd",
+        "normal_mass_shift",
+        "specific_mass_shift"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 18.1558,
+      "r": 11.3474
     },
     {
       "id": "k41.transition_frequency.4s1_2-4p1_2.tiecke",
@@ -2955,15 +2991,15 @@
       "judge": false,
       "status": "info",
       "reference": 389.286294205,
-      "s_ref": 6.2e-8,
+      "s_ref": 6.2e-08,
       "calc": 389.28629398600003,
       "method": [
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 3.06118e-6,
+      "s_calc": 3.06118e-06,
       "pull": -0.0715264,
-      "absolute_miss": 2.19e-7,
+      "absolute_miss": 2.19e-07,
       "r": 3.53226
     },
     {
@@ -2976,15 +3012,15 @@
       "judge": false,
       "status": "info",
       "reference": 391.01640621,
-      "s_ref": 1.2e-7,
+      "s_ref": 1.2e-07,
       "calc": 391.01640620999996,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 0.0000296779,
-      "pull": -1.91533e-9,
+      "s_calc": 2.96779e-05,
+      "pull": -1.91533e-09,
       "absolute_miss": 5.68434e-14,
-      "r": 4.73695e-7
+      "r": 4.73695e-07
     }
   ]
 }

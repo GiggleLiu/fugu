@@ -1,4 +1,4 @@
-331 judged: 112 pass, 138 fail, 81 no answer. 41 shown for information. 252 not yet mapped.
+336 judged: 112 pass, 143 fail, 81 no answer. 36 shown for information. 252 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -365,19 +365,19 @@ N = 3, median r = 2.80268, within 1: 1, within 3: 2, within 10: 3.
 
 ## isotope_shift
 
-N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+N = 5, median r = 663.208, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs n/a | — | — | — | — | — | 0 |
+| isotope_shift | abs 10.2759 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.0700000 | n/a | n/a | n/a | info |  |  |
-| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.0500000 | n/a | n/a | n/a | info |  |  |
-| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | n/a | n/a | n/a | info |  |  |
-| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.0120000 | n/a | n/a | n/a | info |  |  |
-| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.0120000 | n/a | n/a | n/a | info |  |  |
+| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.070000 | 67.3101 | 10.2759 | 146.799 | fail |  |  |
+| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.050000 | 64.1162 | 13.8238 | 276.475 | fail |  |  |
+| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | 121724 | 9808.85 | 663.208 | fail |  |  |
+| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.012000 | 67.3101 | 10.2729 | 856.079 | fail |  |  |
+| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.012000 | 64.1162 | 13.9788 | 1164.90 | fail |  |  |
 
 ## lande_g_factor
 
@@ -540,7 +540,7 @@ N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 | hyperfine_constant | 272 | 197 | 0 | 71 rows | rel 0.0552398 | 0 | 0 | 23 | 32 | 53 | — |
 | hyperfine_splitting | 32 | 26 | 0 | 6 rows | rel 0.00393319 | 0 | 0 | 7 | 5 | 0 | — |
 | ionization_energy | 11 | 3 | 0 |  | rel 2.21989e-8 | 3 | 0 | 0 | 0 | 0 | — |
-| isotope_shift | 9 | 5 | 0 | 2 rows | abs n/a | — | — | — | — | — | 0 |
+| isotope_shift | 9 | 5 | 0 | 2 rows | abs 10.2759 MHz | — | — | — | — | — | 0 |
 | lifetime | 97 | 78 | 0 |  | rel 0.0368453 | 0 | 0 | 22 | 45 | 11 | — |
 | polarizability | 22 | 7 | 0 |  | rel 0.00134334 | 0 | 0 | 5 | 2 | 0 | — |
 | quantum_defect | 61 | 12 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
@@ -643,9 +643,6 @@ Unmapped quantities: 17. Unmapped measured rows: 294.
 
 ## No answer reasons
 
-- `rb.isotope_shift.5s1_2-5p1_2.banerjee2002`. Error: Rb level 5P1/2 is not connected to ground 5S1/2 by retained transitions
-- `rb.isotope_shift.5s1_2-5p3_2.banerjee2002`. Error: Rb level 5P3/2 is not connected to ground 5S1/2 by retained transitions
-- `rb.isotope_shift.7s1_2.barmes2013`. Error: Rb level 7S1/2 is not connected to ground 5S1/2 by retained transitions
 - `rb85.hyperfine_constant.10d3_2.allegrini-gkm93-a`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09803 Ha, probability 2.323e-2)
 - `rb85.hyperfine_constant.10s1_2.allegrini-otto02-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
 - `rb85.hyperfine_constant.10s1_2.allegrini-sw79-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
@@ -737,8 +734,6 @@ Unmapped quantities: 17. Unmapped measured rows: 294.
 - `rb87.hyperfine_splitting.22s1_2.tauschinsky2013`. Error: 22S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 35634.57337 Ha, probability 5.507e-9)
 - `rb87.hyperfine_splitting.23s1_2.tauschinsky2013`. Error: 23S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 64188.02961 Ha, probability 1.718e-9)
 - `rb87.hyperfine_splitting.24s1_2.tauschinsky2013`. Error: 24S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 109596.86673 Ha, probability 5.666e-10)
-- `rb87.isotope_shift.5s1_2-5p1_2.steck`. Error: Rb level 5P1/2 is not connected to ground 5S1/2 by retained transitions
-- `rb87.isotope_shift.5s1_2-5p3_2.steck`. Error: Rb level 5P3/2 is not connected to ground 5S1/2 by retained transitions
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered
 [^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.

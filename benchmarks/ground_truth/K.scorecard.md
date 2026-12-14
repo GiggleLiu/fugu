@@ -1,4 +1,4 @@
-138 judged: 28 pass, 73 fail, 37 no answer. 13 shown for information. 151 not yet mapped.
+138 judged: 28 pass, 79 fail, 31 no answer. 13 shown for information. 151 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -147,20 +147,20 @@ N = 6, median r = 150416, within 1: 0, within 3: 0, within 10: 0.
 
 ## isotope_shift
 
-N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+N = 6, median r = 17.3336, within 1: 0, within 3: 0, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs n/a | — | — | — | — | — | 0 |
+| isotope_shift | abs 19.6058 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k40.isotope_shift.4s-5p1_2.39_40.behrle2011 | 235 MHz | 2.00000 | n/a | n/a | n/a | no_answer |  |  |
-| k40.isotope_shift.4s-5p1_2.39_40.iwata2010 | 207 MHz | 13.0000 | n/a | n/a | n/a | no_answer |  |  |
-| k41.isotope_shift.4s-4p1_2.39_41.bendali1981 | 235.27 MHz | 0.330000 | n/a | n/a | n/a | no_answer |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.behrle2011 | 454.2 MHz | 0.800000 | n/a | n/a | n/a | no_answer |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.halloran2009 | 456.1 MHz | 0.800000 | n/a | n/a | n/a | no_answer |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot | 456.6 MHz | 1.60000 | n/a | n/a | n/a | no_answer |  |  |
+| k40.isotope_shift.4s-5p1_2.39_40.behrle2011 | 235.0 MHz | 2 | 247.576 | 12.5760 | 6.28801 | fail |  |  |
+| k40.isotope_shift.4s-5p1_2.39_40.iwata2010 | 207.0 MHz | 13 | 247.576 | 40.5760 | 3.12123 | fail |  |  |
+| k41.isotope_shift.4s-4p1_2.39_41.bendali1981 | 235.27 MHz | 0.330000 | 257.591 | 22.3210 | 67.6395 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.behrle2011 | 454.2 MHz | 0.800000 | 474.756 | 20.5558 | 25.6947 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.halloran2009 | 456.1 MHz | 0.800000 | 474.756 | 18.6558 | 23.3197 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot | 456.6 MHz | 1.60000 | 474.756 | 18.1558 | 11.3474 | fail |  |  |
 
 ## lande_g_factor
 
@@ -253,7 +253,7 @@ N = 2, median r = 1.94020, within 1: 1, within 3: 1, within 10: 2.
 | hyperfine_constant | 110 | 90 | 0 | 20 rows | rel 0.0263317 | 0 | 0 | 11 | 24 | 21 | — |
 | hyperfine_splitting | 7 | 7 | 0 |  | rel 0.00260621 | 0 | 0 | 6 | 0 | 0 | — |
 | ionization_energy | 4 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| isotope_shift | 6 | 6 | 0 |  | abs n/a | — | — | — | — | — | 0 |
+| isotope_shift | 6 | 6 | 0 |  | abs 19.6058 MHz | — | — | — | — | — | 0 |
 | level_energy | 94 | 33 | 0 |  | rel 1.08505e-9 | 30 | 0 | 0 | 0 | 0 | — |
 | lifetime | 16 | 6 | 0 |  | rel 0.00398107 | 0 | 0 | 5 | 1 | 0 | — |
 | transition_frequency | 46 | 7 | 0 |  | rel 1.56995e-7 | 2 | 0 | 0 | 0 | 0 | — |
@@ -309,8 +309,6 @@ Unmapped quantities: 12. Unmapped measured rows: 163.
 - `k39.hyperfine_constant.8s1_2_a.otto2002`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00300 Ha, probability 3.385e-2)
 - `k39.hyperfine_constant.8s1_2_a.thompson1983`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00300 Ha, probability 3.385e-2)
 - `k39.hyperfine_constant.9s1_2_a.otto2002`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03053 Ha, probability 1.071e-1)
-- `k40.isotope_shift.4s-5p1_2.39_40.behrle2011`. Error: one isotope pair in the fit, so it can only reconstruct retained groups
-- `k40.isotope_shift.4s-5p1_2.39_40.iwata2010`. Error: one isotope pair in the fit, so it can only reconstruct retained groups
 - `k41.hyperfine_constant.10s1_2_a.otto2002`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.06840 Ha, probability 5.566e-2)
 - `k41.hyperfine_constant.11s1_2_a.otto2002`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.30005 Ha, probability 4.577e-3)
 - `k41.hyperfine_constant.6d3_2_a.glodz1985b`. Error: 6D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00181 Ha, probability 2.410e-2)
@@ -321,7 +319,3 @@ Unmapped quantities: 12. Unmapped measured rows: 163.
 - `k41.hyperfine_constant.8s1_2_a.otto2002`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00300 Ha, probability 3.380e-2)
 - `k41.hyperfine_constant.8s1_2_a.thompson1983`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00300 Ha, probability 3.380e-2)
 - `k41.hyperfine_constant.9s1_2_a.otto2002`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03052 Ha, probability 1.069e-1)
-- `k41.isotope_shift.4s-4p1_2.39_41.bendali1981`. Error: K level 4P1/2 is not connected to ground 4S1/2 by retained transitions
-- `k41.isotope_shift.4s-5p1_2.39_41.behrle2011`. Error: retained rows do not determine the shift of 4S1/2 to 5P1/2 for isotopes 39 and 41
-- `k41.isotope_shift.4s-5p1_2.39_41.halloran2009`. Error: retained rows do not determine the shift of 4S1/2 to 5P1/2 for isotopes 39 and 41
-- `k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot`. Error: retained rows do not determine the shift of 4S1/2 to 5P1/2 for isotopes 39 and 41

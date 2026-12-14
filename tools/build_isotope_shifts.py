@@ -118,10 +118,14 @@ def transition_pair(row, element):
             return labels[1], labels[0]
 
     # Signed upper-state shifts on optical lines use the ground as zero.
+    # Barmes et al., PRL 111, 023007 (2013) (arXiv:1306.4368) Table I prints "85Rb-87Rb" = +131 533.2 kHz
+    # for nu_cg(87Rb, 5S-7S) - nu_cg(85Rb, 5S-7S) (first token is subtrahend, second is minuend).
+    # Scope this reversed-label convention to that verified source so other papers cannot invert silently.
     if re.match(r"upper \([^)]+\) state isotope shift labelled", lower):
+        source_id = (row.get("source") or {}).get("identifier") or ""
         labels = mass_tokens(convention, element)
-        if len(labels) == 2:
-            return labels[1], labels[0]
+        if len(labels) == 2 and re.fullmatch(r"arXiv:1306\.4368(?:v\d+)?", source_id):
+            return labels[0], labels[1]
 
     named = re.search(r"\b(deuterium|hydrogen|tritium) minus (deuterium|hydrogen|tritium)\b", lower)
     if named:

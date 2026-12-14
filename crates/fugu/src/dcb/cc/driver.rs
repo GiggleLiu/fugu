@@ -363,7 +363,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     compute_cc_properties(cfg)
 }
 
-fn core_cutoff(orbitals: &[DiracSpinor], requested: f64) -> Option<f64> {
+pub(in crate::dcb) fn core_cutoff(orbitals: &[DiracSpinor], requested: f64) -> Option<f64> {
     if requested >= 0.0 {
         return None;
     }

@@ -39,6 +39,7 @@ pub use bloch_response::{
 pub use ccsd::{
     eval_b33_core_relaxation, solve_ccsd_core, solve_ccsd_valence, solve_ccsdpt_valence,
 };
+pub(in crate::dcb) use ccsd::{solve_ccsd_core_with_guess, solve_ccsd_valence_with_guess};
 pub use lccsd::{
     outer_core_energy_cutoff, solve_lccsd_core, solve_lccsd_valence, solve_sdpt_valence,
 };

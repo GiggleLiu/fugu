@@ -462,7 +462,8 @@
       "h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997",
       "h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019",
       "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017",
-      "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017"
+      "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017",
+      "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010"
     ],
     "no_answer": []
   },
@@ -515,19 +516,18 @@
       "k39.transition_frequency.4s-5p1_2.zhu2022",
       "k40.hyperfine_constant.4p1_2_a.tiecke",
       "k40.hyperfine_constant.4s1_2_a.tiecke",
+      "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
+      "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
       "k41.hyperfine_constant.3d5_2_a.sieradzan1997",
       "k41.hyperfine_constant.4s1_2_a.tiecke",
       "k41.hyperfine_constant.6d3_2_a.glodz1985b",
-      "k41.hyperfine_constant.7s1_2_a.thompson1983"
-    ],
-    "no_answer": [
-      "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
-      "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
+      "k41.hyperfine_constant.7s1_2_a.thompson1983",
       "k41.isotope_shift.4s-4p1_2.39_41.bendali1981",
       "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
       "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
       "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot"
-    ]
+    ],
+    "no_answer": []
   },
   "Li": {
     "fail": [
@@ -592,6 +592,18 @@
       "li7.hyperfine_splitting.2p1_2.singh2010",
       "li7.hyperfine_splitting.3s1_2.bushaw2003.via_kumar2017",
       "li7.hyperfine_splitting.3s1_2.kumar2017",
+      "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p3_2.brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013",
+      "li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011",
+      "li7.isotope_shift.2s1_2-3s1_2.sanchez2009",
       "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023"
     ],
     "no_answer": []
@@ -612,7 +624,9 @@
     "fail": [
       "mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009",
       "mg24+.transition_frequency.3s1_2-3p1_2.batteiger2009",
-      "mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009"
+      "mg24+.transition_frequency.3s1_2-3p1_2.pickering.via_batteiger2009",
+      "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
+      "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009"
     ],
     "no_answer": []
   },
@@ -717,6 +731,9 @@
   "Rb": {
     "fail": [
       "rb.g_factor.5s1_2.steck-gj",
+      "rb.isotope_shift.5s1_2-5p1_2.banerjee2002",
+      "rb.isotope_shift.5s1_2-5p3_2.banerjee2002",
+      "rb.isotope_shift.7s1_2.barmes2013",
       "rb.lifetime.5p1_2.steck",
       "rb.lifetime.5p1_2.volz1996",
       "rb.lifetime.5p3_2.steck",
@@ -886,6 +903,8 @@
       "rb87.hyperfine_splitting.6p1_2f1-f2.glaser2019",
       "rb87.hyperfine_splitting.6s1_2.perezgalvan2008",
       "rb87.hyperfine_splitting.7s1_2.marian2005",
+      "rb87.isotope_shift.5s1_2-5p1_2.steck",
+      "rb87.isotope_shift.5s1_2-5p3_2.steck",
       "rb87.lifetime.5d3_2.sheng2008",
       "rb87.transition_frequency.5s1_2-5p1_2.steck",
       "rb87.transition_frequency.5s1_2f1-6p1_2f1.glaser2019",

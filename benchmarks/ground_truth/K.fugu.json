@@ -2318,7 +2318,7 @@
    "id": "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
    "row": "k40.isotope_shift.4s-5p1_2.39_40.behrle2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "40K",
@@ -2326,12 +2326,9 @@
     "5P1/2",
     "--isotope-reference",
     "39",
-    "--isotope-shift-only",
-    "--holdout",
-    "k40.isotope_shift.4s-5p1_2.39_40.behrle2011,k40.isotope_shift.4s-5p1_2.39_40.iwata2010"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2340,7 +2337,7 @@
    "id": "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
    "row": "k40.isotope_shift.4s-5p1_2.39_40.iwata2010",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "40K",
@@ -2348,12 +2345,9 @@
     "5P1/2",
     "--isotope-reference",
     "39",
-    "--isotope-shift-only",
-    "--holdout",
-    "k40.isotope_shift.4s-5p1_2.39_40.behrle2011,k40.isotope_shift.4s-5p1_2.39_40.iwata2010"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2878,7 +2872,7 @@
    "id": "k41.isotope_shift.4s-4p1_2.39_41.bendali1981",
    "row": "k41.isotope_shift.4s-4p1_2.39_41.bendali1981",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "41K",
@@ -2886,12 +2880,9 @@
     "4P1/2",
     "--isotope-reference",
     "39",
-    "--isotope-shift-only",
-    "--holdout",
-    "k41.isotope_shift.4s-4p1_2.39_41.bendali1981"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2900,7 +2891,7 @@
    "id": "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
    "row": "k41.isotope_shift.4s-5p1_2.39_41.behrle2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "41K",
@@ -2908,12 +2899,9 @@
     "5P1/2",
     "--isotope-reference",
     "39",
-    "--isotope-shift-only",
-    "--holdout",
-    "k41.isotope_shift.4s-5p1_2.39_41.behrle2011,k41.isotope_shift.4s-5p1_2.39_41.halloran2009,k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2922,7 +2910,7 @@
    "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
    "row": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "41K",
@@ -2930,12 +2918,9 @@
     "5P1/2",
     "--isotope-reference",
     "39",
-    "--isotope-shift-only",
-    "--holdout",
-    "k41.isotope_shift.4s-5p1_2.39_41.behrle2011,k41.isotope_shift.4s-5p1_2.39_41.halloran2009,k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2944,7 +2929,7 @@
    "id": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
    "row": "k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "41K",
@@ -2952,12 +2937,9 @@
     "5P1/2",
     "--isotope-reference",
     "39",
-    "--isotope-shift-only",
-    "--holdout",
-    "k41.isotope_shift.4s-5p1_2.39_41.behrle2011,k41.isotope_shift.4s-5p1_2.39_41.halloran2009,k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true

@@ -270,4 +270,43 @@ fn test_cc_isotope_shift_opt_in_and_rydberg_dispatch() {
     let sms = out["components"]["specific_mass_shift_mhz"].as_f64().unwrap();
     let field = out["components"]["field_shift_mhz"].as_f64().unwrap();
     assert!((total - (nms + sms + field)).abs() < 1e-9);
+
+    // Explicit --cc-core-min-ha flag is accepted and reflected in the basis metadata.
+    let frozen = transition(&[
+        "7Li",
+        "2S1/2",
+        "2P3/2",
+        "--isotope-reference",
+        "6",
+        "--cc-isotope-shift",
+        "--cc-l-max",
+        "1",
+        "--cc-n-virt",
+        "6",
+        "--cc-n-spans",
+        "18",
+        "--cc-core-min-ha",
+        "-5.0",
+    ]);
+    assert_eq!(frozen["components"]["basis"]["core_min_energy_au"], json!(-5.0));
+    assert_eq!(frozen["components"]["active_core_shells"], json!([[1, -1]]));
+    assert_eq!(frozen["components"]["effective_core_min_energy_au"], serde_json::Value::Null);
+
+    // Nonfinite or positive --cc-core-min-ha values must be rejected explicitly.
+    for bad in ["NaN", "inf", "-inf", "1.0"] {
+        assert_error(
+            &[
+                "transition",
+                "7Li",
+                "2S1/2",
+                "2P3/2",
+                "--isotope-reference",
+                "6",
+                "--cc-isotope-shift",
+                "--cc-core-min-ha",
+                bad,
+            ],
+            "--cc-core-min-ha",
+        );
+    }
 }

@@ -258,6 +258,29 @@ fn test_bound_qed_opt_in_level_and_transition() {
         .unwrap()
         .contains(&serde_json::json!("bound_state_qed")));
 
+    let line_2p3 = run_json(&["transition", "1H", "2S1/2", "2P3/2", "--bound-qed"]);
+    let f_2p3_ghz = line_2p3["frequency_ghz"].as_f64().unwrap();
+    assert!(f_2p3_ghz > lamb_ghz && line_2p3["uncertainty"] == Value::Null);
+    assert!(line_2p3["field_methods"]["frequency_ghz"]
+        .as_array()
+        .unwrap()
+        .contains(&serde_json::json!("bound_state_qed")));
+
+    let h_1s2s = run_json(&["transition", "1H", "1S1/2", "2S1/2", "--bound-qed"]);
+    let d_1s2s = run_json(&["transition", "2H", "1S1/2", "2S1/2", "--bound-qed"]);
+    assert!(
+        d_1s2s["frequency_ghz"].as_f64().unwrap() > h_1s2s["frequency_ghz"].as_f64().unwrap(),
+        "2H 1S-2S --bound-qed frequency should exceed 1H via reduced mass"
+    );
+    assert!(
+        d_1s2s.get("isotope_shift_mhz").is_none(),
+        "bound-QED deuterium transition must not attach a fitted King-plot isotope shift: {d_1s2s}"
+    );
+    assert!(
+        d_1s2s["isotope_shift_reason"].as_str().is_some_and(|s| s.contains("bound-state QED")),
+        "expected bound-state QED isotope_shift_reason: {d_1s2s}"
+    );
+
     // Missing Bethe logarithm and multi-electron atoms are rejected explicitly.
     assert_error(&["level", "1H", "5S1/2", "--bound-qed"], "Bethe logarithm");
     assert_error(&["transition", "7Li", "2S1/2", "2P3/2", "--bound-qed"], "one-electron");

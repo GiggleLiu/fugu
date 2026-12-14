@@ -658,6 +658,150 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
     assert!(derivs.d_e_ion_d_r2_au_per_fm2 > 0.0);
 }
 
+#[cfg(all(feature = "embedded-data", not(target_arch = "wasm32")))]
+#[test]
+fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
+    let li7 = crate::atoms::load_atom("7Li").unwrap();
+    let s2 = StateSpec::parse("2S1/2").unwrap();
+    let p3 = StateSpec::parse("2P3/2").unwrap();
+    let p1 = StateSpec::parse("2P1/2").unwrap();
+    let ryd_p = StateSpec::parse("30P3/2").unwrap();
+    let compact = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 5,
+        n_spans: 18,
+        r_max: 30.0,
+        core_min_energy_au: None,
+    };
+    let dir = std::env::temp_dir().join(format!(
+        "fugu-ccsd-isotope-cache-test-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    let cold = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], compact, Some(&dir)).unwrap();
+    let cache_files: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v3_"))
+        .collect();
+    assert_eq!(cache_files.len(), 1, "expected one species CCSD isotope cache file");
+
+    let hit = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], compact, Some(&dir)).unwrap();
+    let d_shift = (hit.isotope_shift_mhz - cold.isotope_shift_mhz).abs();
+    let d_sms = (hit.k_sms_mhz_u - cold.k_sms_mhz_u).abs();
+    let d_field = (hit.field_factor_mhz_per_fm2 - cold.field_factor_mhz_per_fm2).abs();
+    assert!(
+        d_shift <= 1e-12 * cold.isotope_shift_mhz.abs().max(1.0),
+        "cache roundtrip shift diff {d_shift:e} (cold={}, hit={}, d_sms={d_sms:e}, d_field={d_field:e})",
+        cold.isotope_shift_mhz,
+        hit.isotope_shift_mhz
+    );
+    assert!(d_sms <= 1e-12 * cold.k_sms_mhz_u.abs().max(1.0), "cache roundtrip sms diff {d_sms:e}");
+    assert!(
+        d_field <= 1e-12 * cold.field_factor_mhz_per_fm2.abs().max(1.0),
+        "cache roundtrip field diff {d_field:e}"
+    );
+
+    // Sibling fine-structure and Rydberg transitions reuse the same cached species table.
+    let sibling = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p1], compact, Some(&dir)).unwrap();
+    let ryd = ccsd_isotope_shift_cached(&li7, 6, [&s2, &ryd_p], compact, Some(&dir)).unwrap();
+    let uncached = ccsd_isotope_shift(&li7, 6, [&s2, &p1], compact).unwrap();
+    assert!((sibling.isotope_shift_mhz - uncached.isotope_shift_mhz).abs() < 1e-10);
+    assert!(ryd.rydberg_extrapolated == [false, true] && ryd.isotope_shift_mhz.is_finite());
+
+    // Invalid angular momentum must be rejected even when a nearby j channel is cached.
+    let bad_j = StateSpec { n: 2, l: 1, s: 0.5, j: 0.6, f: None, nu_target: None };
+    let bad_j_eps = StateSpec { n: 2, l: 0, s: 0.5, j: 0.5 + 1e-13, f: None, nu_target: None };
+    let bad_s = StateSpec { n: 2, l: 0, s: 0.5, j: 1.5, f: None, nu_target: None };
+    assert!(ccsd_isotope_shift_cached(&li7, 6, [&s2, &bad_j], compact, Some(&dir)).is_err());
+    assert!(ccsd_isotope_shift_cached(&li7, 6, [&bad_j_eps, &p3], compact, Some(&dir)).is_err());
+    assert!(ccsd_isotope_shift_cached(&li7, 6, [&bad_s, &p1], compact, Some(&dir)).is_err());
+    // Nonfinite or nonnegative core_min_energy_au must be rejected before cache lookup.
+    for bad_cut in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, 1.0] {
+        let bad_cfg = CcsdIsotopeConfig { core_min_energy_au: Some(bad_cut), ..compact };
+        assert!(ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], bad_cfg, Some(&dir)).is_err());
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn test_stable_core_cutoff_uses_actual_active_and_frozen_shell_midpoint() {
+    let make_orb = |n: usize, kappa: i32, energy_au: f64| DiracSpinor {
+        n,
+        kappa,
+        l: crate::dcb::bspline::l_from_kappa(kappa),
+        j: crate::dcb::bspline::j_from_kappa(kappa),
+        energy_au,
+        p: Vec::new(),
+        q: Vec::new(),
+        dp_plus: Vec::new(),
+        dq_minus: Vec::new(),
+        coeffs: Vec::new(),
+    };
+    let orbitals = vec![
+        make_orb(1, -1, -40.0), // 1s
+        make_orb(2, -1, -5.0),  // 2s
+        make_orb(2, 1, -2.0),   // 2p1/2
+        make_orb(2, -2, -1.9),  // 2p3/2
+    ];
+    // Even if the user asks for a threshold just above the frozen 2s shell (-4.999),
+    // the stabilized cutoff must sit halfway between deepest active (-2.0) and frozen (-5.0).
+    let mid = stable_core_cutoff(&orbitals, Some(-4.999)).unwrap();
+    assert!((mid - (-3.5)).abs() < 1e-12, "expected midpoint -3.5, got {mid}");
+    // When all shells are active, no cutoff is needed.
+    assert_eq!(stable_core_cutoff(&orbitals, Some(-50.0)), None);
+}
+
+#[test]
+fn test_align_spinor_sign_negates_derivatives_preserving_sms_gauge() {
+    let mut cfg = DcbConfig::coulomb_only(3, Some(7), 1);
+    cfg.n_spans = 12;
+    cfg.r_max = 20.0;
+    cfg.l_max = 1;
+    let atom = DiracFockAtom::solve(cfg);
+    let s1 = &atom.core_orbitals[0];
+    let p2 = &atom.spectrum[&1][0];
+
+    let mut flipped = p2.clone();
+    for x in &mut flipped.p {
+        *x = -*x;
+    }
+    for x in &mut flipped.q {
+        *x = -*x;
+    }
+    for x in &mut flipped.dp_plus {
+        *x = -*x;
+    }
+    for x in &mut flipped.dq_minus {
+        *x = -*x;
+    }
+    for x in &mut flipped.coeffs {
+        *x = -*x;
+    }
+
+    assert!(align_spinor_sign(&atom.grid.w, p2, &mut flipped));
+    let sms_ref = crate::dcb::sms::NonrelSmsOperator::from_spinors(
+        &atom.grid,
+        &[s1, p2],
+        &[true, false],
+        1.0e-4,
+    );
+    let sms_aligned = crate::dcb::sms::NonrelSmsOperator::from_spinors(
+        &atom.grid,
+        &[s1, &flipped],
+        &[true, false],
+        1.0e-4,
+    );
+    let me_ref = sms_ref.nabla_reduced(0, 1);
+    let me_aligned = sms_aligned.nabla_reduced(0, 1);
+    assert!(me_ref.abs() > 1e-3, "expected nonzero 1s-2p nabla element, got {me_ref}");
+    assert!(
+        (me_aligned - me_ref).abs() <= 1e-13 * me_ref.abs(),
+        "aligned spinor corrupted SMS nabla element: ref={me_ref}, aligned={me_aligned}"
+    );
+}
+
 #[cfg(feature = "embedded-data")]
 #[test]
 #[ignore = "literature benchmark comparing correlated EA-CCSD 7Li-6Li D2 shift to experiment"]

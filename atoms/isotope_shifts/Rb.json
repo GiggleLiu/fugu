@@ -41,8 +41,8 @@
       "id": "rb.isotope_shift.7s1_2.barmes2013",
       "lower": "5S1/2",
       "upper": "7S1/2",
-      "iso_a": 87,
-      "iso_b": 85,
+      "iso_a": 85,
+      "iso_b": 87,
       "mhz": 131.53320000000002,
       "sigma_mhz": 0.01479,
       "value": 131533.2,
@@ -131,7 +131,7 @@
           "sigma_f_mhz_per_fm2": 0.0
         },
         "7S1/2": {
-          "k_mhz_u": 485966.11935942597,
+          "k_mhz_u": -485966.11935942597,
           "f_mhz_per_fm2": 0.0,
           "sigma_k_mhz_u": null,
           "sigma_f_mhz_per_fm2": null

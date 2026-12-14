@@ -1786,7 +1786,7 @@
    "id": "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1794,22 +1794,18 @@
     "2P1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1817,22 +1813,18 @@
     "2P1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1840,22 +1832,18 @@
     "2P1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1863,22 +1851,18 @@
     "2P1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1886,22 +1870,18 @@
     "2P1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p3_2.brown2013",
    "row": "li7.isotope_shift.2s1_2-2p3_2.brown2013",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1909,22 +1889,18 @@
     "2P3/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p3_2.brown2013,li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
    "row": "li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1932,22 +1908,19 @@
     "2P3/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p3_2.brown2013,li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": false,
    "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013",
    "row": "li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1955,22 +1928,18 @@
     "2P3/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p3_2.brown2013,li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -1978,22 +1947,18 @@
     "2P3/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p3_2.brown2013,li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013",
    "row": "li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -2001,22 +1966,18 @@
     "2P3/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p3_2.brown2013,li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -2024,22 +1985,18 @@
     "2P3/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p3_2.brown2013,li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013",
    "row": "li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -2047,22 +2004,19 @@
     "2P3/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-2p3_2.brown2013,li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013,li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011,li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
    "judge": false,
    "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -2070,22 +2024,19 @@
     "3S1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.sanchez2009"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1000.0,
    "judge": false,
    "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -2093,22 +2044,18 @@
     "3S1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.sanchez2009"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1000.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011",
    "row": "li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -2116,22 +2063,19 @@
     "3S1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.sanchez2009"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1000.0,
    "judge": false,
    "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "li7.isotope_shift.2s1_2-3s1_2.sanchez2009",
    "row": "li7.isotope_shift.2s1_2-3s1_2.sanchez2009",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "7Li",
@@ -2139,16 +2083,12 @@
     "3S1/2",
     "--isotope-reference",
     "6",
-    "--isotope-shift-only",
-    "--holdout",
-    "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011,li7.isotope_shift.2s1_2-3s1_2.sanchez2009"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "li7.polarizability.2s1_2.jacquey2008",

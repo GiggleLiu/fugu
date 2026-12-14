@@ -59,6 +59,9 @@ pub(super) struct Args {
     /// Radial B-spline spans for --cc-isotope-shift (defaults to 32)
     #[arg(long, requires = "cc_isotope_shift")]
     cc_n_spans: Option<usize>,
+    /// Minimum active core orbital energy in Ha for --cc-isotope-shift (defaults to -3.0; always activates at least the outermost core shell; 0.0 correlates all core shells)
+    #[arg(long, requires = "cc_isotope_shift", allow_hyphen_values = true)]
+    cc_core_min_ha: Option<f64>,
     /// Add leading point-nucleus recoil and one-loop bound-state QED for light one-electron transitions
     #[arg(
         long,
@@ -278,11 +281,20 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         if let Some(n_spans) = args.cc_n_spans {
             basis.n_spans = n_spans;
         }
-        let shift = fugu::dcb::isotope_shift::ccsd_isotope_shift(
+        if let Some(core_min) = args.cc_core_min_ha {
+            anyhow::ensure!(
+                core_min.is_finite() && core_min <= 0.0,
+                "--cc-core-min-ha must be finite and <= 0.0 (got {core_min})"
+            );
+            basis.core_min_energy_au = (core_min < 0.0).then_some(core_min);
+        }
+        let cache = crate::cache_dir_for(cli);
+        let shift = fugu::dcb::isotope_shift::ccsd_isotope_shift_cached(
             &data,
             reference,
             [&StateSpec::parse(label1)?, &StateSpec::parse(label2)?],
             basis,
+            cache.as_deref(),
         )?;
         let limits = "Correlated Dirac–Coulomb EA-CCSD finite-field mass and field shifts with relaxed core and two-body nonrelativistic specific mass shift. Omits triples, QED/Breit recoil, and King fit. Method uncertainty unavailable.";
         if cli.json {
@@ -412,14 +424,24 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         |raw: &str| StateSpec::parse(raw).map_or_else(|_| raw.to_owned(), |s| s.display_label());
     let first = normal_label(label1);
     let second = normal_label(label2);
-    let result = dataset
-        .ok_or_else(|| "no isotope-shift fit for this electronic model".to_owned())
-        .and_then(|dataset| {
-            prediction(&data, dataset, (&first, &second), args.isotope_reference, &cli.holdout)
-        });
-    let (shift, correction) = match result {
-        Ok(result) => result,
-        Err(reason) => (Shift::Unavailable { isotope_shift_reason: reason }, None),
+    let (shift, correction) = if args.bound_qed {
+        (
+            Shift::Unavailable {
+                isotope_shift_reason: "bound-state QED already includes exact isotope reduced mass"
+                    .to_owned(),
+            },
+            None,
+        )
+    } else {
+        let result = dataset
+            .ok_or_else(|| "no isotope-shift fit for this electronic model".to_owned())
+            .and_then(|dataset| {
+                prediction(&data, dataset, (&first, &second), args.isotope_reference, &cli.holdout)
+            });
+        match result {
+            Ok(result) => result,
+            Err(reason) => (Shift::Unavailable { isotope_shift_reason: reason }, None),
+        }
     };
     let out =
         IsotopeOutput { species: &data.species, isotope_model: isotope_model.as_deref(), shift };
