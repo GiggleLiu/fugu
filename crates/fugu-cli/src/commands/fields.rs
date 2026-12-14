@@ -506,12 +506,25 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
             let sp = parse_field_state("stark", &state_str, &data)?;
             let res = if data.is_one_valence() {
+                let n_min = data.n_base(sp.l);
+                ensure!(
+                    sp.n >= n_min,
+                    "state {state_str} is below the lowest valence shell (n_base({}) = {n_min}) for {}",
+                    sp.l,
+                    data.species
+                );
                 let mj_v = mj.unwrap_or(sp.j);
                 validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                compute_stark_map(
+                let map = compute_stark_map(
                     &atom, sp.n, sp.l, sp.j, mj_v, *e_min, *e_max, *steps, *dn, *l_max,
-                )
+                );
+                ensure!(
+                    map.basis_size > 0,
+                    "target state {state_str} (mj={mj_v}) is outside the valid valence basis of {}",
+                    map.species
+                );
+                map
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.level_resolved(&sp)?;
@@ -577,10 +590,24 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
             let sp = parse_field_state("zeeman", &state_str, &data)?;
             let res = if data.is_one_valence() {
+                let n_min = data.n_base(sp.l);
+                ensure!(
+                    sp.n >= n_min,
+                    "state {state_str} is below the lowest valence shell (n_base({}) = {n_min}) for {}",
+                    sp.l,
+                    data.species
+                );
                 let mj_v = mj.unwrap_or(sp.j);
                 validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn)
+                let map =
+                    compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn);
+                ensure!(
+                    map.basis_size > 0,
+                    "target state {state_str} (mj={mj_v}) is outside the valid valence basis of {}",
+                    map.species
+                );
+                map
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.level_resolved(&sp)?;

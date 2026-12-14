@@ -463,10 +463,14 @@ class GroundTruthMapTest(unittest.TestCase):
         tuneout = row("to-k", species="39K", quantity="tuneout_wavelength",
                       states=["4S1/2"], unit="nm",
                       conditions="zero-field, linearly polarized",
-                      convention="ground-state centroid scalar tune-out wavelength between D1 and D2 in vacuum")
+                      convention="ground-state centroid scalar polarizability tune-out vacuum wavelength between D1 and D2")
         to_entry = rules.tuneout_wavelength(tuneout, k_atom)
         self.assertEqual(to_entry["cmd"], ["tuneout", "39K"])
         self.assertEqual(to_entry["value"], "wavelength_nm")
+        with self.assertRaisesRegex(rules.Unreviewed, "explicitly in vacuum"):
+            rules.tuneout_wavelength({**tuneout, "convention": "scalar polarizability between D1 and D2 in air"}, k_atom)
+        with self.assertRaisesRegex(rules.Unreviewed, "scalar D1–D2 zero"):
+            rules.tuneout_wavelength({**tuneout, "convention": "longest tune-out vacuum wavelength"}, k_atom)
         with self.assertRaisesRegex(rules.Unreviewed, "isotope-shift model"):
             rules.resolve_isotope(
                 {**tuneout, "species": "K"},

@@ -4754,6 +4754,14 @@
         "expected_sign": -1,
         "max_rel_err": 0.05628382511004418
       },
+      "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025": {
+        "max_rel_err": 3.486297,
+        "expected_sign": -1
+      },
+      "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025": {
+        "max_rel_err": 1.502661,
+        "expected_sign": 1
+      },
       "yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025": {
         "expected_sign": -1,
         "max_rel_err": 0.044173531227211724

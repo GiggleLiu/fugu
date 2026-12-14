@@ -5438,6 +5438,50 @@
       "r": 6.55962
     },
     {
+      "id": "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025",
+      "row": "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025",
+      "class": "stark_polarizability",
+      "basis": "fugu CLI model",
+      "quantity": "stark_polarizability",
+      "unit": "h MHz/(V/cm)^2",
+      "judge": true,
+      "status": "fail",
+      "reference": 25.6,
+      "s_ref": 1.4,
+      "calc": -63.64920247658489,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
+      "s_calc": 0.954738,
+      "pull": -52.6682,
+      "absolute_miss": 89.2492,
+      "r": 63.7494
+    },
+    {
+      "id": "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025",
+      "row": "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025",
+      "class": "stark_polarizability",
+      "basis": "fugu CLI model",
+      "quantity": "stark_polarizability",
+      "unit": "h MHz/(V/cm)^2",
+      "judge": true,
+      "status": "fail",
+      "reference": -63.4,
+      "s_ref": 1.1,
+      "calc": 31.86872543659794,
+      "method": [
+        "hyperfine_mqdt",
+        "coulomb_radial",
+        "stark_perturbation"
+      ],
+      "s_calc": 0.478031,
+      "pull": 79.4316,
+      "absolute_miss": 95.2687,
+      "r": 86.6079
+    },
+    {
       "id": "yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025",
       "row": "yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025",
       "class": "stark_polarizability",

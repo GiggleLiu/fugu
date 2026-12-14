@@ -43,6 +43,10 @@ fn test_stark_scan_points() {
         &["--json", "stark", "87Rb", "70S1/2", "--mj", "0"],
         "invalid magnetic projection",
     );
+    assert_error(
+        &["--json", "stark", "87Rb", "4S1/2", "--steps", "2"],
+        "below the lowest valence shell",
+    );
 }
 
 #[test]
@@ -54,5 +58,9 @@ fn test_zeeman_scan_points() {
     assert_error(
         &["--json", "zeeman", "87Rb", "70S1/2", "--mj", "0"],
         "invalid magnetic projection",
+    );
+    assert_error(
+        &["--json", "zeeman", "87Rb", "4S1/2", "--steps", "2"],
+        "below the lowest valence shell",
     );
 }

@@ -1,4 +1,4 @@
-468 judged: 325 pass, 138 fail, 5 no answer. 175 shown for information. 238 not yet mapped.
+470 judged: 325 pass, 140 fail, 5 no answer. 175 shown for information. 238 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -541,11 +541,11 @@ N = 2, median r = 5.65115, within 1: 1, within 3: 1, within 10: 1.
 
 ## stark_polarizability
 
-N = 154, median r = 0.705326, within 1: 91 (59.1%), within 3: 124 (80.5%), within 10: 136 (88.3%).
+N = 156, median r = 0.722458, within 1: 91 (58.3%), within 3: 124 (79.5%), within 10: 136 (87.2%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| stark_polarizability | rel 0.0321882 | 0 | 0 | 32 | 98 | 24 | — |
+| stark_polarizability | rel 0.0333626 | 0 | 0 | 32 | 98 | 26 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -599,6 +599,8 @@ N = 154, median r = 0.705326, within 1: 91 (59.1%), within 3: 124 (80.5%), withi
 | yb171.stark_polarizability.s_f1-2.nu28.5284580.peper2025 | 37.1 h MHz/(V/cm)^2 | 0.900000 | 37.1364 | 0.0364430 | 0.0404923 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025 | 161.5 h MHz/(V/cm)^2 | 1.10000 | 167.935 | 6.43471 | 5.84973 | fail | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu30.5194120.peper2025 | -128.2 h MHz/(V/cm)^2 | 1.10000 | -135.416 | -7.21559 | 6.55962 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025 | 25.6 h MHz/(V/cm)^2 | 1.40000 | -63.6492 | -89.2492 | 63.7494 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025 | -63.4 h MHz/(V/cm)^2 | 1.10000 | 31.8687 | 95.2687 | 86.6079 | fail | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025 | -49.1 h MHz/(V/cm)^2 | 0.900000 | -48.1350 | 0.965021 | 1.07225 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu32.7140304.peper2025 | 43.6 h MHz/(V/cm)^2 | 1.90000 | 42.5170 | -1.08302 | 0.570009 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025 | -40.9 h MHz/(V/cm)^2 | 0.900000 | -42.1078 | -1.20779 | 1.34199 | pass | n/a | n/a |
@@ -830,15 +832,13 @@ N = 90, median r = 1.09217, within 1: 42 (46.7%), within 3: 66 (73.3%), within 1
 | other:blockade_radius | 1 | 1 | 0 |  | rel 0.187045 | 0 | 0 | 0 | 0 | 1 | — |
 | polarizability | 7 | 3 | 0 |  | rel 0.00587552 | 0 | 0 | 3 | 0 | 0 | — |
 | reduced_e1 | 16 | 6 | 0 |  | rel 0.506870 | 0 | 0 | 0 | 1 | 1 | — |
-| stark_polarizability | 156 | 154 | 2 |  | rel 0.0321882 | 0 | 0 | 32 | 98 | 24 | — |
+| stark_polarizability | 156 | 156 | 0 |  | rel 0.0333626 | 0 | 0 | 32 | 98 | 26 | — |
 | transition_frequency | 293 | 213 | 10 |  | rel 3.62763e-6 | 20 | 69 | 1 | 0 | 0 | — |
 
-Unmapped quantities: 33. Unmapped measured rows: 470.
+Unmapped quantities: 33. Unmapped measured rows: 468.
 
 ## Skip reasons
 
-- `yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025`. Table S27 of Peper et al. 2025 swaps the printed experimental polarizabilities of nu_Fc=1 = 31.5144948 (25.6(14) vs MQDT -63.5) and nu_Fc=1 = 31.7152997 (-63.4(11) vs MQDT 31.8); kept as printed in Yb.json and skipped until a published erratum resolves the swap.
-- `yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025`. Table S27 of Peper et al. 2025 swaps the printed experimental polarizabilities of nu_Fc=1 = 31.5144948 (25.6(14) vs MQDT -63.5) and nu_Fc=1 = 31.7152997 (-63.4(11) vs MQDT 31.8); kept as printed in Yb.json and skipped until a published erratum resolves the swap.
 - `yb174.transition_frequency.6s30d_3d2-6s31p_1p1.peper2025`. The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.
 - `yb174.transition_frequency.6s31d_3d2-6s32p_1p1.peper2025`. The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.
 - `yb174.transition_frequency.6s33d_3d2-6s34p_1p1.peper2025`. The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.

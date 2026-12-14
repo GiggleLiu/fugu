@@ -61,8 +61,6 @@
   "yb176-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026": "specified Zeeman component at finite field"
  },
  "skip": {
-  "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025": "Table S27 of Peper et al. 2025 swaps the printed experimental polarizabilities of nu_Fc=1 = 31.5144948 (25.6(14) vs MQDT -63.5) and nu_Fc=1 = 31.7152997 (-63.4(11) vs MQDT 31.8); kept as printed in Yb.json and skipped until a published erratum resolves the swap.",
-  "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025": "Table S27 of Peper et al. 2025 swaps the printed experimental polarizabilities of nu_Fc=1 = 31.5144948 (25.6(14) vs MQDT -63.5) and nu_Fc=1 = 31.7152997 (-63.4(11) vs MQDT 31.8); kept as printed in Yb.json and skipped until a published erratum resolves the swap.",
   "yb174.transition_frequency.6s30d_3d2-6s31p_1p1.peper2025": "The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.",
   "yb174.transition_frequency.6s31d_3d2-6s32p_1p1.peper2025": "The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.",
   "yb174.transition_frequency.6s33d_3d2-6s34p_1p1.peper2025": "The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.",
@@ -4828,6 +4826,38 @@
     "stark",
     "171Yb",
     "30.5194120_S_F1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025",
+   "row": "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "31.5144948_S_F1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025",
+   "row": "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "31.7152997_S_F1/2"
    ],
    "value": "alpha_dc_mhz_per_vcm2",
    "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",

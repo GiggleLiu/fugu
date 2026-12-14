@@ -826,15 +826,13 @@ def tuneout_wavelength(row, atom):
     if len(row["states"]) != 1:
         raise Unreviewed("Need one ground hyperfine state for the scalar tune-out")
     meta = metadata(row)
-    if "not stated" in meta:
+    if "vacuum wavelength" not in meta or "not stated" in meta:
         raise Unreviewed("Need both a state label with F and a wavelength explicitly in vacuum")
+    if "scalar polarizability" not in meta or "between d1 and d2" not in meta:
+        raise Unreviewed("Is this the scalar D1–D2 zero with tensor, vector and applied-field shifts removed?")
     match = re.fullmatch(r"(.+?) \(?F=(\d+(?:/2)?)\)?", row["states"][0])
     scale = checked_scale(row["unit"], {"nm": UNCHANGED})
     if match:
-        if "vacuum wavelength" not in meta:
-            raise Unreviewed("Need both a state label with F and a wavelength explicitly in vacuum")
-        if "scalar polarizability" not in meta or "between d1 and d2" not in meta:
-            raise Unreviewed("Is this the scalar D1–D2 zero with tensor, vector and applied-field shifts removed?")
         state = exact_state(match[1], atom["class"])
         return mapping("tuneout_wavelength", output(["tuneout", row["species"], "--state",
                        f"{state}_F{match[2]}"], "wavelength_nm", "uncertainty.wavelength_nm_unc"), scale)
@@ -842,8 +840,6 @@ def tuneout_wavelength(row, atom):
     n0 = _alkali_n_base(atom, 0)
     if n0 is None or state != f"{n0}S1/2":
         raise Unreviewed("Need both a state label with F and a wavelength explicitly in vacuum")
-    if not any(x in meta for x in ("longest tune-out", "between d1 and d2")):
-        raise Unreviewed("Is this the scalar D1–D2 zero with tensor, vector and applied-field shifts removed?")
     return mapping("tuneout_wavelength", output(["tuneout", row["species"]], "wavelength_nm",
                    "uncertainty.wavelength_nm_unc"), scale)
 

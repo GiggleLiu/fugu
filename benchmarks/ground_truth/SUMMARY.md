@@ -32,11 +32,11 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |quantum_defect|159|37|7|7|0|0|30|0|100.0%|rel 0|7|0|0|0|0|—|
 |reduced_e1|0|24|13|10|3|0|11|1.56254|76.9%|rel 0.00441535|0|0|10|2|1|—|
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
-|stark_polarizability|189|165|160|129|31|0|5|0.722458|80.6%|rel 0.0299026|0|0|36|100|24|—|
+|stark_polarizability|189|167|162|129|33|0|5|0.738398|79.6%|rel 0.0308928|0|0|36|100|26|—|
 |transition_frequency|938|568|374|151|219|4|194|9.18746|40.8%|rel 2.54017e-07|231|119|19|1|0|—|
 |tuneout_wavelength|14|3|2|0|2|0|1|19.1329|0.0%|rel 3.02986e-06|0|2|0|0|0|—|
 
-Unmapped quantities: 137. Unmapped measured rows: 2021.
+Unmapped quantities: 137. Unmapped measured rows: 2019.
 
 ## Ba
 
@@ -282,10 +282,10 @@ Unmapped quantities: 6. Unmapped measured rows: 18.
 |other:blockade_radius|1|1|1|1|0|0|0|1.87045|100.0%|rel 0.187045|0|0|0|0|1|—|
 |polarizability|1|3|3|0|3|0|0|285.498|0.0%|rel 0.00587552|0|0|3|0|0|—|
 |reduced_e1|0|6|2|1|1|0|4|5.65115|50.0%|rel 0.50687|0|0|0|1|1|—|
-|stark_polarizability|156|154|154|124|30|0|0|0.705326|80.5%|rel 0.0321882|0|0|32|98|24|—|
+|stark_polarizability|156|156|156|124|32|0|0|0.722458|79.5%|rel 0.0333626|0|0|32|98|26|—|
 |transition_frequency|277|213|94|66|24|4|119|1.09218|73.3%|rel 3.62763e-06|20|69|1|0|0|—|
 
-Unmapped quantities: 33. Unmapped measured rows: 470.
+Unmapped quantities: 33. Unmapped measured rows: 468.
 
 ## Yb+
 
