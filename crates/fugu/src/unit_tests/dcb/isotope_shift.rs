@@ -746,6 +746,55 @@ fn test_stable_core_cutoff_uses_actual_active_and_frozen_shell_midpoint() {
     assert_eq!(stable_core_cutoff(&orbitals, Some(-50.0)), None);
 }
 
+#[test]
+fn test_align_spinor_sign_negates_derivatives_preserving_sms_gauge() {
+    let mut cfg = DcbConfig::coulomb_only(3, Some(7), 1);
+    cfg.n_spans = 12;
+    cfg.r_max = 20.0;
+    cfg.l_max = 1;
+    let atom = DiracFockAtom::solve(cfg);
+    let s1 = &atom.core_orbitals[0];
+    let p2 = &atom.spectrum[&1][0];
+
+    let mut flipped = p2.clone();
+    for x in &mut flipped.p {
+        *x = -*x;
+    }
+    for x in &mut flipped.q {
+        *x = -*x;
+    }
+    for x in &mut flipped.dp_plus {
+        *x = -*x;
+    }
+    for x in &mut flipped.dq_minus {
+        *x = -*x;
+    }
+    for x in &mut flipped.coeffs {
+        *x = -*x;
+    }
+
+    assert!(align_spinor_sign(&atom.grid.w, p2, &mut flipped));
+    let sms_ref = crate::dcb::sms::NonrelSmsOperator::from_spinors(
+        &atom.grid,
+        &[s1, p2],
+        &[true, false],
+        1.0e-4,
+    );
+    let sms_aligned = crate::dcb::sms::NonrelSmsOperator::from_spinors(
+        &atom.grid,
+        &[s1, &flipped],
+        &[true, false],
+        1.0e-4,
+    );
+    let me_ref = sms_ref.nabla_reduced(0, 1);
+    let me_aligned = sms_aligned.nabla_reduced(0, 1);
+    assert!(me_ref.abs() > 1e-3, "expected nonzero 1s-2p nabla element, got {me_ref}");
+    assert!(
+        (me_aligned - me_ref).abs() <= 1e-13 * me_ref.abs(),
+        "aligned spinor corrupted SMS nabla element: ref={me_ref}, aligned={me_aligned}"
+    );
+}
+
 #[cfg(feature = "embedded-data")]
 #[test]
 #[ignore = "literature benchmark comparing correlated EA-CCSD 7Li-6Li D2 shift to experiment"]

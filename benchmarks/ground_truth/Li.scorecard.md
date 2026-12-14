@@ -229,3 +229,8 @@ Unmapped quantities: 11. Unmapped measured rows: 82.
 - `li7.tuneout_wavelength.2s1_2_f2.scalar.copenhaver2019`. The reported scalar detuning uses a resolved D1 F'=2 reference line. tuneout treats the D1 excited hyperfine levels together
 - `li7.tuneout_wavelength.2s1_2_f2_mf0.sigma_pol.copenhaver2019`. The measured zero includes a polarization-dependent tensor shift and is a detuning from the resolved D1 F'=2 line
 
+## No answer reasons
+
+- `li7.hyperfine_constant.4p3_2.a.isler1969.via_allegrini2022`. Error: 4P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.03163 Ha, probability 1.041e-3)
+- `li7.hyperfine_constant.6s1_2.a.otto2002.via_allegrini2022`. Error: 6S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00289 Ha, probability 2.986e-2)
+- `li7.hyperfine_constant.7s1_2.a.otto2002.via_allegrini2022`. Error: 7S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.02238 Ha, probability 9.397e-2)

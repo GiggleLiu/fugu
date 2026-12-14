@@ -345,6 +345,12 @@ fn align_spinor_sign(grid_w: &[f64], reference: &DiracSpinor, target: &mut Dirac
         for x in &mut target.q {
             *x = -*x;
         }
+        for x in &mut target.dp_plus {
+            *x = -*x;
+        }
+        for x in &mut target.dq_minus {
+            *x = -*x;
+        }
         for x in &mut target.coeffs {
             *x = -*x;
         }
@@ -401,17 +407,29 @@ fn align_orbitals_to_reference(
     true
 }
 
-type CcsdWarmState = (CcsdCore, Vec<LccsdValence>);
+type CcsdWarmState = (CcsdCore, Vec<Option<LccsdValence>>);
+
+struct CcsdCoreValenceResult {
+    e_corr_core_au: f64,
+    valence_deltas_au: Vec<Option<f64>>,
+    min_continuum: usize,
+    warm_state: Option<CcsdWarmState>,
+}
 
 fn ccsd_core_and_valence(
     atom: &DiracFockAtom,
-    anchors: &[&StateSpec],
+    anchors: &[(&StateSpec, bool)],
     lambda: f64,
     cfg: &CcsdIsotopeConfig,
     guess: Option<&CcsdWarmState>,
-) -> Result<(f64, Vec<f64>, usize, Option<CcsdWarmState>)> {
+) -> Result<CcsdCoreValenceResult> {
     if atom.core_orbitals.is_empty() {
-        return Ok((0.0, vec![0.0; anchors.len()], 0, None));
+        return Ok(CcsdCoreValenceResult {
+            e_corr_core_au: 0.0,
+            valence_deltas_au: vec![Some(0.0); anchors.len()],
+            min_continuum: 0,
+            warm_state: None,
+        });
     }
     let lccsd = LccsdConfig {
         l_max: cfg.l_max,
@@ -439,29 +457,49 @@ fn ccsd_core_and_valence(
     );
     let mut deltas = Vec::with_capacity(anchors.len());
     let mut vals = Vec::with_capacity(anchors.len());
-    for (idx, state) in anchors.iter().enumerate() {
+    for (idx, &(state, required)) in anchors.iter().enumerate() {
         let kap = kappa_from_lj(state.l, state.j);
         let occupied = atom.core_orbitals.iter().filter(|o| o.kappa == kap).count();
-        let ord = state
-            .n
-            .checked_sub(state.l + 1 + occupied)
-            .context("requested state is occupied in the core")?;
-        let v_idx = cs.virt_by_kap.get(&kap).and_then(|list| list.get(ord)).copied().with_context(
-            || format!("orbital {} missing from CCSD virtual space", state.display_label()),
-        )?;
-        let val_guess = guess.and_then(|(_, v)| v.get(idx));
+        let Some(ord) = state.n.checked_sub(state.l + 1 + occupied) else {
+            if required {
+                anyhow::bail!("requested state is occupied in the core");
+            }
+            deltas.push(None);
+            vals.push(None);
+            continue;
+        };
+        let Some(v_idx) = cs.virt_by_kap.get(&kap).and_then(|list| list.get(ord)).copied() else {
+            if required {
+                anyhow::bail!("orbital {} missing from CCSD virtual space", state.display_label());
+            }
+            deltas.push(None);
+            vals.push(None);
+            continue;
+        };
+        let val_guess = guess.and_then(|(_, v)| v.get(idx).and_then(|g| g.as_ref()));
         let val = solve_ccsd_valence_with_guess(&cs, &core, v_idx, &lccsd, val_guess);
-        ensure!(
-            residual_converged(val.final_residual, lccsd.tol),
-            "EA-CCSD valence {} did not converge (residual {:e})",
-            state.display_label(),
-            val.final_residual
-        );
-        deltas.push(val.delta_e_au);
-        vals.push(val);
+        if !residual_converged(val.final_residual, lccsd.tol) {
+            if required {
+                anyhow::bail!(
+                    "EA-CCSD valence {} did not converge (residual {:e})",
+                    state.display_label(),
+                    val.final_residual
+                );
+            }
+            deltas.push(None);
+            vals.push(None);
+            continue;
+        }
+        deltas.push(Some(val.delta_e_au));
+        vals.push(Some(val));
     }
-    let e_corr = core.e_corr_core_au;
-    Ok((e_corr, deltas, min_continuum, Some((core, vals))))
+    let e_corr_core_au = core.e_corr_core_au;
+    Ok(CcsdCoreValenceResult {
+        e_corr_core_au,
+        valence_deltas_au: deltas,
+        min_continuum,
+        warm_state: Some((core, vals)),
+    })
 }
 
 fn validate_ccsd_isotope_basis(basis: &CcsdIsotopeConfig, max_l: usize) -> Result<()> {
@@ -596,17 +634,19 @@ pub fn ccsd_isotope_shift_cached(
 
         // Assemble deduplicated anchor list: always require the requested states, and when
         // populating the species disk cache include other localized principal `l <= 2` channels.
-        let mut solve_specs: Vec<(StateSpec, f64)> = Vec::new();
+        // Optional cache channels are isolated so any convergence/root failure on an optional
+        // channel simply omits it from the cache instead of failing the requested solve.
+        let mut solve_specs: Vec<(StateSpec, f64, bool)> = Vec::new();
         let mut push_checked = |spec: StateSpec, required: bool| -> Result<()> {
             let key = (spec.l, (2.0 * spec.j).round() as u32);
-            if solve_specs.iter().any(|(s, _)| (s.l, (2.0 * s.j).round() as u32) == key) {
+            if solve_specs.iter().any(|(s, _, _)| (s.l, (2.0 * s.j).round() as u32) == key) {
                 return Ok(());
             }
             match bound(&center, &spec) {
                 Ok(orb) => {
                     let edge = orbital_box_edge_weight(&center, orb);
                     if (0.0..=MAX_CCSD_ISOTOPE_EDGE_WEIGHT).contains(&edge) {
-                        solve_specs.push((spec, edge));
+                        solve_specs.push((spec, edge, required));
                         Ok(())
                     } else if required {
                         anyhow::bail!(
@@ -638,25 +678,44 @@ pub fn ccsd_isotope_shift_cached(
                 push_checked(spec, false)?;
             }
         }
-        let spec_refs: Vec<&StateSpec> = solve_specs.iter().map(|(s, _)| s).collect();
-        let (_, center_corr, min_continuum, center_warm) =
-            ccsd_core_and_valence(&center, &spec_refs, 0.0, &effective_basis, None)?;
-        let center_e: Vec<f64> = spec_refs
+        let spec_refs: Vec<(&StateSpec, bool)> =
+            solve_specs.iter().map(|(s, _, req)| (s, *req)).collect();
+        let CcsdCoreValenceResult {
+            valence_deltas_au: center_corr,
+            min_continuum,
+            warm_state: center_warm,
+            ..
+        } = ccsd_core_and_valence(&center, &spec_refs, 0.0, &effective_basis, None)?;
+        let center_e: Vec<Option<f64>> = spec_refs
             .iter()
             .zip(&center_corr)
-            .map(|(s, &c)| Ok(bound(&center, s)?.energy_au + c))
+            .map(|(&(s, req), &c)| match c {
+                Some(corr) => match bound(&center, s) {
+                    Ok(orb) => Ok(Some(orb.energy_au + corr)),
+                    Err(e) if req => Err(e),
+                    Err(_) => Ok(None),
+                },
+                None => Ok(None),
+            })
             .collect::<Result<Vec<_>>>()?;
 
-        let eval_deltas = |atom: &mut DiracFockAtom, lambda: f64| -> Result<Vec<f64>> {
+        let eval_deltas = |atom: &mut DiracFockAtom, lambda: f64| -> Result<Vec<Option<f64>>> {
             let guess = center_warm
                 .as_ref()
                 .filter(|_| align_orbitals_to_reference(&center, atom, &effective_basis));
-            let (_, corr, _, _) =
-                ccsd_core_and_valence(atom, &spec_refs, lambda, &effective_basis, guess)?;
+            let corr = ccsd_core_and_valence(atom, &spec_refs, lambda, &effective_basis, guess)?
+                .valence_deltas_au;
             spec_refs
                 .iter()
                 .enumerate()
-                .map(|(i, s)| Ok(energy_change(&center, atom, s)? + (corr[i] - center_corr[i])))
+                .map(|(i, &(s, req))| match (corr[i], center_corr[i]) {
+                    (Some(c), Some(c0)) => match energy_change(&center, atom, s) {
+                        Ok(de) => Ok(Some(de + (c - c0))),
+                        Err(e) if req => Err(e),
+                        Err(_) => Ok(None),
+                    },
+                    _ => Ok(None),
+                })
                 .collect()
         };
 
@@ -676,7 +735,7 @@ pub fn ccsd_isotope_shift_cached(
                 tasks.push(Pert::Sms(lam));
             }
         }
-        let pert_vecs: Vec<Vec<f64>> = {
+        let pert_vecs: Vec<Vec<Option<f64>>> = {
             use crate::par::*;
             tasks
                 .into_par_iter()
@@ -703,26 +762,33 @@ pub fn ccsd_isotope_shift_cached(
                 .collect::<Result<Vec<_>>>()?
         };
         let field_vecs = &pert_vecs[0..4];
-        let zero_sms = vec![vec![0.0; spec_refs.len()]; 4];
+        let zero_sms = vec![vec![Some(0.0); spec_refs.len()]; 4];
         let sms_vecs =
             if center.core_orbitals.is_empty() { &zero_sms[..] } else { &pert_vecs[4..8] };
 
         let channels = solve_specs
             .iter()
             .enumerate()
-            .map(|(i, (spec, edge))| CcsdIsotopeChannelSample {
-                l: spec.l,
-                j2: (2.0 * spec.j).round() as u32,
-                n_base: spec.n,
-                edge_weight: *edge,
-                center_e_au: center_e[i],
-                field_deltas_au: [
-                    field_vecs[0][i],
-                    field_vecs[1][i],
-                    field_vecs[2][i],
-                    field_vecs[3][i],
-                ],
-                sms_deltas_au: [sms_vecs[0][i], sms_vecs[1][i], sms_vecs[2][i], sms_vecs[3][i]],
+            .filter_map(|(i, (spec, edge, _))| {
+                Some(CcsdIsotopeChannelSample {
+                    l: spec.l,
+                    j2: (2.0 * spec.j).round() as u32,
+                    n_base: spec.n,
+                    edge_weight: *edge,
+                    center_e_au: center_e[i]?,
+                    field_deltas_au: [
+                        field_vecs[0][i]?,
+                        field_vecs[1][i]?,
+                        field_vecs[2][i]?,
+                        field_vecs[3][i]?,
+                    ],
+                    sms_deltas_au: [
+                        sms_vecs[0][i]?,
+                        sms_vecs[1][i]?,
+                        sms_vecs[2][i]?,
+                        sms_vecs[3][i]?,
+                    ],
+                })
             })
             .collect();
 
@@ -948,21 +1014,26 @@ pub fn ccsd_rydberg_isotope_derivatives(
         MAX_CCSD_ISOTOPE_EDGE_WEIGHT
     );
     let center_e_df_anchor = center_orb.energy_au;
-    let (_, center_val_deltas, _, center_warm) =
-        ccsd_core_and_valence(&center, &[&anchor], 0.0, &effective_basis, None)?;
-    let center_e_val = center_e_df_anchor + center_val_deltas[0];
+    let CcsdCoreValenceResult {
+        valence_deltas_au: center_val_deltas, warm_state: center_warm, ..
+    } = ccsd_core_and_valence(&center, &[(&anchor, true)], 0.0, &effective_basis, None)?;
+    let center_val_delta = center_val_deltas[0].context("missing required anchor delta")?;
+    let center_e_val = center_e_df_anchor + center_val_delta;
     let r2_ref = r_rms_fm.powi(2);
 
     let sample_at = |atom: &mut DiracFockAtom, lambda: f64| -> Result<RydbergFiniteFieldSample> {
         let guess = center_warm
             .as_ref()
             .filter(|_| align_orbitals_to_reference(&center, atom, &effective_basis));
-        let (e_corr_core, val_deltas, _, _) =
-            ccsd_core_and_valence(atom, &[&anchor], lambda, &effective_basis, guess)?;
+        let CcsdCoreValenceResult {
+            e_corr_core_au: e_corr_core,
+            valence_deltas_au: val_deltas,
+            ..
+        } = ccsd_core_and_valence(atom, &[(&anchor, true)], lambda, &effective_basis, guess)?;
+        let val_delta = val_deltas[0].context("missing required perturbed anchor delta")?;
         let e_ion = closed_core_df_energy_au(atom) + e_corr_core;
-        let e_val = center_e_val
-            + energy_change(&center, atom, &anchor)?
-            + (val_deltas[0] - center_val_deltas[0]);
+        let e_val =
+            center_e_val + energy_change(&center, atom, &anchor)? + (val_delta - center_val_delta);
         RydbergFiniteFieldSample::from_series_anchor(
             data.z_net,
             anchor.n as u32,

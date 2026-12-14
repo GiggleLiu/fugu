@@ -643,9 +643,6 @@ Unmapped quantities: 17. Unmapped measured rows: 294.
 
 ## No answer reasons
 
-- `rb.isotope_shift.5s1_2-5p1_2.banerjee2002`. Error: Rb level 5P1/2 is not connected to ground 5S1/2 by retained transitions
-- `rb.isotope_shift.5s1_2-5p3_2.banerjee2002`. Error: Rb level 5P3/2 is not connected to ground 5S1/2 by retained transitions
-- `rb.isotope_shift.7s1_2.barmes2013`. Error: Rb level 7S1/2 is not connected to ground 5S1/2 by retained transitions
 - `rb85.hyperfine_constant.10d3_2.allegrini-gkm93-a`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09803 Ha, probability 2.323e-2)
 - `rb85.hyperfine_constant.10s1_2.allegrini-otto02-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
 - `rb85.hyperfine_constant.10s1_2.allegrini-sw79-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
@@ -737,8 +734,6 @@ Unmapped quantities: 17. Unmapped measured rows: 294.
 - `rb87.hyperfine_splitting.22s1_2.tauschinsky2013`. Error: 22S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 35634.57337 Ha, probability 5.507e-9)
 - `rb87.hyperfine_splitting.23s1_2.tauschinsky2013`. Error: 23S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 64188.02961 Ha, probability 1.718e-9)
 - `rb87.hyperfine_splitting.24s1_2.tauschinsky2013`. Error: 24S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 109596.86673 Ha, probability 5.666e-10)
-- `rb87.isotope_shift.5s1_2-5p1_2.steck`. Error: Rb level 5P1/2 is not connected to ground 5S1/2 by retained transitions
-- `rb87.isotope_shift.5s1_2-5p3_2.steck`. Error: Rb level 5P3/2 is not connected to ground 5S1/2 by retained transitions
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered
 [^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.

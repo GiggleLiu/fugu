@@ -76,5 +76,3 @@ N = 23, median r = 69.1311, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 1
 Unmapped quantities: 3. Unmapped measured rows: 9.
 
 ## Skip reasons
-
-
