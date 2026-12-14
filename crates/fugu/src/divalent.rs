@@ -24,7 +24,12 @@ use crate::constants::{
     CM_TO_GHZ, C_AU, C_SI, EPS0_SI, E_AU_V_PER_CM, E_CHARGE_SI, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ,
     H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
 };
-use crate::dcb::divalent_e1::{solve_low_n_e1_cached, LowNE1Config, LowNE1Table};
+use crate::dcb::closed_channel_e1::{
+    solve_closed_channel_e1_cached, ClosedChannelE1Config, ClosedChannelE1Table, ClosedChannelKey,
+};
+use crate::dcb::divalent_e1::{
+    low_n_e1_supported, solve_low_n_e1_cached, LowNE1Config, LowNE1Table,
+};
 use crate::fields::{
     CoolingResult, CoolingTransition, DecayChannel, LifetimeResult, SinglePhotonDriveResult,
     StarkPoint, StarkResult, ZeemanPoint, ZeemanResult,
@@ -92,6 +97,10 @@ pub struct DivalentLevel {
     pub quantum_defect: f64,
     pub open_channel_fraction: f64,
     pub closed_channel_fractions: Vec<f64>,
+    /// Signed normalized closed-channel amplitudes `Z_c` (with `Z_c^2 == closed_channel_fractions[c]`)
+    /// preserving exact Seaton / Vaillant relative phases between coupled closed channels.
+    #[serde(default, skip_serializing)]
+    pub closed_channel_amps: Vec<f64>,
     /// Open-channel singlet (`S = 0`) amplitude in the `LS` close-coupling basis.
     #[serde(default)]
     pub ls_singlet_amp: f64,
@@ -158,6 +167,7 @@ pub struct DivalentAtom {
     pub allow_embedded_tables: bool,
     cache_dir: Option<PathBuf>,
     low_n_e1: Arc<OnceLock<Result<LowNE1Table, String>>>,
+    closed_channel_e1: Arc<OnceLock<Result<ClosedChannelE1Table, String>>>,
     single_ladders: BTreeMap<(usize, usize, i32), BTreeMap<usize, DivalentLevel>>,
     s0_fano_model: Option<crate::hyperfine_mqdt::FanoMqdtSpec>,
     s0_singlet: BTreeMap<usize, DivalentLevel>,
@@ -193,6 +203,7 @@ fn fano_s0_level_from_root(
         quantum_defect: (n as f64) - lv.nu,
         open_channel_fraction: a_s0 * a_s0,
         closed_channel_fractions: closed,
+        closed_channel_amps: lv.channel_amps.iter().skip(1).copied().collect(),
         ls_singlet_amp: a_s0,
         ls_triplet_amp: 0.0,
         lande_gj: 0.0,
@@ -200,28 +211,84 @@ fn fano_s0_level_from_root(
     }
 }
 
-/// Solve single-channel Rydberg-Ritz equation `nu = n - (mu_int + mu0 + mu2/nu^2 + mu4/nu^4)`
-/// via fixed-point iteration (exact to `< 1e-13`).
-fn solve_single_channel_rydberg_ritz(n: usize, mu_int: f64, mu_poly: &[f64]) -> (f64, f64) {
+/// Minimum principal quantum number `n` of a physical valence orbital with angular momentum `l`
+/// outside the closed-shell core of a divalent atom whose ground shell is `ground_n`.
+fn n_min_valence(ground_n: usize, l: usize) -> usize {
+    match l {
+        0 => ground_n,
+        1 => ground_n.max(2),
+        2 => ground_n.saturating_sub(1).max(3),
+        _ => l + 1,
+    }
+}
+
+/// Solve the single-channel Rydberg-Ritz equation
+/// `g(nu) = nu + mu_int + sum_{k=0}^{m-1} c_k / nu^{2k} - n = 0`
+/// on the physical branch `g'(nu) > 0`.
+///
+/// Rejects sub-valence filled core shells (`n - mu_int <= l`). When a high-order asymptotic term
+/// eliminates the root at very low `n` (e.g. `d4 / nu^4` at `n = 4`), truncates cleanly to the
+/// highest convergent order instead of diverging to an unphysical pole.
+fn solve_single_channel_rydberg_ritz(
+    n: usize,
+    l: usize,
+    mu_int: f64,
+    mu_poly: &[f64],
+) -> Option<(f64, f64)> {
     let nf = n as f64;
+    if nf - mu_int <= (l as f64) + 1.0e-9 {
+        return None;
+    }
     let mu0 = mu_poly.first().copied().unwrap_or(0.0);
-    let mut nu = (nf - mu_int - mu0).max(1.2);
-    for _ in 0..8 {
+    let nu0 = (nf - mu_int - mu0).max((l as f64) + 0.1);
+    let eval_g = |nu: f64, m: usize| -> f64 {
         let eps = 1.0 / (nu * nu);
         let mut mu_frac = 0.0;
         let mut p = 1.0;
-        for &c in mu_poly {
+        for &c in &mu_poly[..m] {
             mu_frac += c * p;
             p *= eps;
         }
-        let nu_new = (nf - mu_int - mu_frac).max(1.2);
-        if (nu_new - nu).abs() < 1.0e-13 {
-            nu = nu_new;
-            break;
+        nu + mu_int + mu_frac - nf
+    };
+    let eval_dg = |nu: f64, m: usize| -> f64 {
+        let eps = 1.0 / (nu * nu);
+        let mut dmu = 0.0;
+        let mut p = eps / nu;
+        for (k, &c) in mu_poly[..m].iter().enumerate().skip(1) {
+            dmu -= (2 * k) as f64 * c * p;
+            p *= eps;
         }
-        nu = nu_new;
+        1.0 + dmu
+    };
+    let m_max = mu_poly.len().max(1);
+    let lo = (nu0 - 0.75).max((l as f64) + 0.1).max(1.2);
+    let hi = nu0 + 0.75;
+    for m in (1..=m_max).rev() {
+        let m_eff = m.min(mu_poly.len());
+        let n_scan = 80usize;
+        let mut best_root: Option<f64> = None;
+        let mut a = lo;
+        let mut fa = eval_g(a, m_eff);
+        for step in 1..=n_scan {
+            let b = lo + (hi - lo) * (step as f64) / (n_scan as f64);
+            let fb = eval_g(b, m_eff);
+            if fa * fb <= 0.0 {
+                let r = brentq(|x| eval_g(x, m_eff), a, b, 1.0e-13);
+                if eval_dg(r, m_eff) > 0.0
+                    && best_root.is_none_or(|prev| (r - nu0).abs() < (prev - nu0).abs())
+                {
+                    best_root = Some(r);
+                }
+            }
+            a = b;
+            fa = fb;
+        }
+        if let Some(nu) = best_root {
+            return Some((nu, nf - nu));
+        }
     }
-    (nu, nf - nu)
+    Some((nu0, nf - nu0))
 }
 
 impl DivalentAtom {
@@ -242,6 +309,7 @@ impl DivalentAtom {
         if self.cache_dir != dir {
             self.cache_dir = dir;
             self.low_n_e1 = Arc::default();
+            self.closed_channel_e1 = Arc::default();
         }
         self
     }
@@ -254,16 +322,17 @@ impl DivalentAtom {
             .ok_or_else(|| anyhow::anyhow!("species {} has no MQDT table", data.species))?;
         let ip = data.ip_cm.value;
         let rmu = data.r_mu_cm.value;
+        let ground_n = data.ground_valence_n();
         let use_eip = mqdt.energy_scale == "e_ip";
 
         let mut single_ladders = BTreeMap::new();
         for ser in mqdt.single_series.values() {
-            let lad = solve_single_series(ip, rmu, use_eip, ser);
+            let lad = solve_single_series(ip, rmu, ground_n, use_eip, ser);
             single_ladders.insert((ser.l, ser.s, ser.j.round() as i32), lad);
         }
 
         let (mut d2_singlet, mut d2_triplet) = if let Some(ref cd) = mqdt.coupled_d2 {
-            solve_coupled_d2(ip, rmu, cd)
+            solve_coupled_d2(ip, rmu, ground_n, cd)
         } else {
             (BTreeMap::new(), BTreeMap::new())
         };
@@ -312,8 +381,11 @@ impl DivalentAtom {
                     let ladder = single_ladders.entry((l, s, j.round() as i32)).or_default();
                     let gj = lande_gj_ls(l, s as f64, j);
                     for n in n_min..=120 {
-                        let (nu, mu) =
-                            solve_single_channel_rydberg_ritz(n, mu_int, &model.mu_polys[0]);
+                        let Some((nu, mu)) =
+                            solve_single_channel_rydberg_ritz(n, l, mu_int, &model.mu_polys[0])
+                        else {
+                            continue;
+                        };
                         let eb = rmu / (nu * nu);
                         ladder.insert(
                             n,
@@ -329,6 +401,7 @@ impl DivalentAtom {
                                 quantum_defect: mu,
                                 open_channel_fraction: 1.0,
                                 closed_channel_fractions: vec![],
+                                closed_channel_amps: vec![],
                                 ls_singlet_amp: 0.0,
                                 ls_triplet_amp: 1.0,
                                 lande_gj: gj,
@@ -386,6 +459,12 @@ impl DivalentAtom {
                                     quantum_defect: (n as f64) - lv.nu,
                                     open_channel_fraction: zo2,
                                     closed_channel_fractions: closed,
+                                    closed_channel_amps: lv
+                                        .channel_amps
+                                        .iter()
+                                        .skip(1)
+                                        .copied()
+                                        .collect(),
                                     ls_singlet_amp: 0.0,
                                     ls_triplet_amp: a_s1,
                                     lande_gj: gj,
@@ -478,6 +557,7 @@ impl DivalentAtom {
                             quantum_defect: (n_est as f64) - lv.nu,
                             open_channel_fraction: zo2,
                             closed_channel_fractions: vec![(1.0 - zo2).max(0.0)],
+                            closed_channel_amps: vec![],
                             ls_singlet_amp: a_s0,
                             ls_triplet_amp: a_s1,
                             lande_gj: g_j,
@@ -523,6 +603,7 @@ impl DivalentAtom {
                         quantum_defect: (n_est as f64) - lv.nu,
                         open_channel_fraction: zo2,
                         closed_channel_fractions: vec![(1.0 - zo2).max(0.0)],
+                        closed_channel_amps: vec![],
                         ls_singlet_amp: a_s0,
                         ls_triplet_amp: a_s1,
                         lande_gj: g_j,
@@ -567,6 +648,7 @@ impl DivalentAtom {
                         quantum_defect: (n_est as f64) - lv.nu,
                         open_channel_fraction: zo2,
                         closed_channel_fractions: vec![],
+                        closed_channel_amps: vec![],
                         ls_singlet_amp: a_s0,
                         ls_triplet_amp: a_s1,
                         lande_gj: lv.lande_gf,
@@ -586,6 +668,7 @@ impl DivalentAtom {
             allow_embedded_tables,
             cache_dir: None,
             low_n_e1: Arc::default(),
+            closed_channel_e1: Arc::default(),
             single_ladders,
             s0_fano_model,
             s0_singlet,
@@ -685,6 +768,7 @@ impl DivalentAtom {
                     quantum_defect: (n as f64) - nu,
                     open_channel_fraction: 1.0,
                     closed_channel_fractions: vec![],
+                    closed_channel_amps: vec![],
                     ls_singlet_amp: a_s0,
                     ls_triplet_amp: a_s1,
                     lande_gj: lande_gj_ls(l, s as f64, j),
@@ -716,6 +800,7 @@ impl DivalentAtom {
                         quantum_defect: mu,
                         open_channel_fraction: 1.0,
                         closed_channel_fractions: vec![],
+                        closed_channel_amps: vec![],
                         ls_singlet_amp: a_s0,
                         ls_triplet_amp: a_s1,
                         lande_gj: lande_gj_ls(l, s as f64, j),
@@ -730,7 +815,11 @@ impl DivalentAtom {
             let series_key = format!("{}{}{}", 2 * s + 1, l_letter(l), ji);
             let rr_spec = self.data.mqdt.as_ref().and_then(|m| m.high_l_ritz.get(&series_key));
             let (nu, mu) = if let Some(spec) = rr_spec {
-                solve_single_channel_rydberg_ritz(n, spec.mu_int, &spec.poly)
+                let Some(pair) = solve_single_channel_rydberg_ritz(n, l, spec.mu_int, &spec.poly)
+                else {
+                    bail!("no MQDT channel for {} (n={n}, l={l}, s={s}, j={j})", self.data.species);
+                };
+                pair
             } else {
                 // Non-penetrating Bockasten / Freeman-Kleppner core polarization + hydrogenic FS
                 let ad = self.data.alpha_d_core_au.value;
@@ -764,6 +853,7 @@ impl DivalentAtom {
                 quantum_defect: mu,
                 open_channel_fraction: 1.0,
                 closed_channel_fractions: vec![],
+                closed_channel_amps: vec![],
                 ls_singlet_amp: a_s0,
                 ls_triplet_amp: a_s1,
                 lande_gj: lande_gj_ls(l, s as f64, j),
@@ -1246,6 +1336,14 @@ impl DivalentAtom {
                 }
             }
         }
+
+        self.add_closed_channel_decay(
+            &lv0,
+            temperature_k,
+            &mut rate_rad,
+            &mut rate_bbr,
+            &mut channels,
+        );
 
         let is_ground = n0 == self.ground_n() && l0 == 0 && s0 == 0 && j0 == 0.0;
         crate::fields::require_modeled_decay(rate_rad, is_ground)?;
@@ -2220,6 +2318,236 @@ impl DivalentAtom {
     pub fn transition_ghz(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         (lv2.energy_cm - lv1.energy_cm).abs() * CM_TO_GHZ
     }
+
+    /// Add first-principles ab initio radiative and BBR decay contributions from closed-channel
+    /// perturber admixtures present in `lv0`.
+    fn add_closed_channel_decay(
+        &self,
+        lv0: &DivalentLevel,
+        temperature_k: f64,
+        rate_rad: &mut f64,
+        rate_bbr: &mut f64,
+        channels: &mut Vec<DecayChannel>,
+    ) {
+        if lv0.closed_channel_fractions.iter().all(|&f| f <= 1.0e-5) {
+            return;
+        }
+        if !low_n_e1_supported(self.data.atomic_number()) {
+            return;
+        }
+        let Some(mqdt) = self.data.mqdt.as_ref() else {
+            return;
+        };
+        let table = self.closed_channel_e1.get_or_init(|| {
+            solve_closed_channel_e1_cached(
+                self.data.atomic_number(),
+                self.data.mass_amu.value.round() as u32,
+                self.data.ip_cm.value,
+                &self.data.excited_core_thresholds_cm,
+                &ClosedChannelE1Config::default(),
+                self.cache_dir.as_deref(),
+            )
+        });
+        let Ok(table) = table.as_ref() else {
+            return;
+        };
+
+        let ex = &self.data.excited_core_thresholds_cm;
+        let pref_a = e1_rate_prefactor(lv0.j);
+        let energy_methods = Method::combine(&lv0.methods, &[Method::DcbCi]);
+        let mut push_rate = |f_idx: usize, d_sq: f64| {
+            if d_sq <= 1.0e-14 {
+                return;
+            }
+            let f = &table.finals[f_idx];
+            let de_cm = lv0.energy_cm - f.e_cm;
+            let omega = de_cm.abs() / HA_TO_CM;
+            if omega < 1.0e-10 {
+                return;
+            }
+            let a_rate = pref_a * omega.powi(3) * d_sq;
+            let par = if f.parity == 0 { "e" } else { "o" };
+            let lbl = format!("ci_J{}{}_r{}", f.j, par, f.root);
+            if de_cm > 0.0 {
+                *rate_rad += a_rate;
+                channels.push(DecayChannel {
+                    energy_methods: energy_methods.clone(),
+                    matrix_method: Some(Method::DcbCi),
+                    e1_source: Some(E1Source::Ci),
+                    final_state: lbl.clone(),
+                    frequency_ghz: omega * HA_TO_GHZ,
+                    rate_s_inv: a_rate,
+                    kind: "spontaneous".to_string(),
+                });
+            }
+            if temperature_k > 0.0 {
+                let x = omega / (KB_AU_PER_K * temperature_k);
+                if x < 50.0 {
+                    let bbr_r = a_rate / x.exp_m1();
+                    *rate_bbr += bbr_r;
+                    if bbr_r > 0.0 {
+                        channels.push(DecayChannel {
+                            energy_methods: energy_methods.clone(),
+                            matrix_method: Some(Method::DcbCi),
+                            e1_source: Some(E1Source::Ci),
+                            final_state: lbl,
+                            frequency_ghz: omega * HA_TO_GHZ,
+                            rate_s_inv: bbr_r,
+                            kind: if de_cm < 0.0 {
+                                "bbr_absorb".to_string()
+                            } else {
+                                "bbr_stim_emit".to_string()
+                            },
+                        });
+                    }
+                }
+            }
+        };
+
+        let j_i = lv0.j.round() as usize;
+        let parity = lv0.l % 2;
+
+        // Case 1: Six-channel coupled D2 (`J=2`, even): channels 0 & 1 form a fine-structure
+        // `(d_{5/2} ns, d_{3/2} ns)` doublet combined coherently with exact signed MQDT amplitudes;
+        // remaining uncoupled closed channels (`p np 1D2`, `d^2 3P2`) are added gauge-invariantly.
+        if lv0.l == 2 && j_i == 2 {
+            if let Some(cd) = mqdt.coupled_d2.as_ref() {
+                if cd.mode == "six_channel"
+                    && cd.closed_thresholds_cm.len() == lv0.closed_channel_fractions.len()
+                    && lv0.closed_channel_amps.len() == lv0.closed_channel_fractions.len()
+                {
+                    let mut start_single = 0usize;
+                    if cd.closed_thresholds_cm.len() >= 2
+                        && classify_threshold_core(cd.closed_thresholds_cm[0], ex)
+                            == Some((2, Some(-3)))
+                        && classify_threshold_core(cd.closed_thresholds_cm[1], ex)
+                            == Some((2, Some(2)))
+                    {
+                        if let Some(ch) = table.channel(&ClosedChannelKey::CoupledDsDoubletJ2) {
+                            let (z0, z1) = (lv0.closed_channel_amps[0], lv0.closed_channel_amps[1]);
+                            for &(f_idx, d0, d1) in &ch.coupled_dipoles {
+                                let d_eff = z0 * d0 + z1 * d1;
+                                push_rate(f_idx, d_eff * d_eff);
+                            }
+                        }
+                        start_single = 2;
+                    }
+                    for c in start_single..cd.closed_thresholds_cm.len() {
+                        let w_c = lv0.closed_channel_fractions[c];
+                        if w_c <= 1.0e-8 {
+                            continue;
+                        }
+                        let key = match classify_threshold_core(cd.closed_thresholds_cm[c], ex) {
+                            Some((1, _)) => Some(ClosedChannelKey::SingleLs {
+                                j: 2,
+                                parity: 0,
+                                core_l: 1,
+                                outer_l: 1,
+                                l_tot: 2,
+                                s_tot: 0,
+                            }),
+                            Some((2, _)) => Some(ClosedChannelKey::SingleLs {
+                                j: 2,
+                                parity: 0,
+                                core_l: 2,
+                                outer_l: 2,
+                                l_tot: 1,
+                                s_tot: 1,
+                            }),
+                            _ => None,
+                        };
+                        if let Some(ch) = key.as_ref().and_then(|k| table.channel(k)) {
+                            for &(f_idx, d) in &ch.dipoles {
+                                push_rate(f_idx, w_c * d * d);
+                            }
+                        }
+                    }
+                    return;
+                }
+            }
+        }
+
+        // Case 2: Single-series MQDT perturbers matched uniformly by threshold core shell and
+        // `(J, parity, L, S)` symmetry.
+        let ser = mqdt
+            .single_series
+            .values()
+            .find(|s| s.l == lv0.l && s.s == lv0.s && (s.j - lv0.j).abs() < 1.0e-6);
+        let Some(ser) = ser else {
+            return;
+        };
+        if ser.closed_thresholds_cm.len() != lv0.closed_channel_fractions.len() {
+            return;
+        }
+        for (c, &th_cm) in ser.closed_thresholds_cm.iter().enumerate() {
+            let w_c = lv0.closed_channel_fractions[c];
+            if w_c <= 1.0e-8 {
+                continue;
+            }
+            let Some((core_l, _)) = classify_threshold_core(th_cm, ex) else {
+                continue;
+            };
+            let (outer_l, l_tot) = match (core_l, parity) {
+                (2, 1) => (1, lv0.l),
+                (2, 0) if j_i == 0 => (2, 0),
+                (2, 0) if c == 0 => (0, lv0.l),
+                (2, 0) => (2, 3),
+                (1, 0) => (1, lv0.l),
+                (1, 1) => (0, lv0.l),
+                _ => continue,
+            };
+            let key =
+                ClosedChannelKey::SingleLs { j: j_i, parity, core_l, outer_l, l_tot, s_tot: lv0.s };
+            if let Some(ch) = table.channel(&key) {
+                for &(f_idx, d) in &ch.dipoles {
+                    push_rate(f_idx, w_c * d * d);
+                }
+            }
+        }
+    }
+}
+
+/// Classify an MQDT closed-channel threshold energy `th_cm` against the species' ionic thresholds,
+/// returning `(core_l, resolved_kappa)` (`Some(kappa)` when fine-structure-resolved, `None` for a
+/// fine-structure average).
+fn classify_threshold_core(th_cm: f64, ex: &BTreeMap<String, f64>) -> Option<(usize, Option<i32>)> {
+    let mut d3 = None;
+    let mut d5 = None;
+    let mut p1 = None;
+    let mut p3 = None;
+    for (k, &v) in ex {
+        if k.ends_with("d_3/2") {
+            d3 = Some(v);
+        } else if k.ends_with("d_5/2") {
+            d5 = Some(v);
+        } else if k.ends_with("p_1/2") {
+            p1 = Some(v);
+        } else if k.ends_with("p_3/2") {
+            p3 = Some(v);
+        }
+    }
+    if let (Some(v3), Some(v5)) = (d3, d5) {
+        let split = (v5 - v3).abs();
+        let tol_fs = (0.25 * split).max(20.0);
+        if (th_cm - v5).abs() <= tol_fs {
+            return Some((2, Some(-3)));
+        }
+        if (th_cm - v3).abs() <= tol_fs {
+            return Some((2, Some(2)));
+        }
+        let d_avg = 0.5 * (v3 + v5);
+        if (th_cm - d_avg).abs() <= split + 400.0 {
+            return Some((2, None));
+        }
+    }
+    if let (Some(v1), Some(v3)) = (p1, p3) {
+        let split = (v3 - v1).abs();
+        let p_avg = 0.5 * (v1 + v3);
+        if (th_cm - p_avg).abs() <= split + 500.0 {
+            return Some((1, None));
+        }
+    }
+    None
 }
 
 // Require the same quarter-spacing margin when matching an anchor and
@@ -2265,6 +2593,7 @@ fn fano_p1_level_from_candidate(
         quantum_defect: (n as f64) - cand.lv.nu,
         open_channel_fraction: cand.zo2,
         closed_channel_fractions: vec![(1.0 - cand.zo2).max(0.0)],
+        closed_channel_amps: vec![],
         ls_singlet_amp: cand.a_s0,
         ls_triplet_amp: cand.a_s1,
         lande_gj: g_j,
@@ -2415,12 +2744,12 @@ fn eval_single_keff(
     ser: &MqdtSingleSeriesData,
     e_cm: f64,
     nu_o: f64,
-) -> (f64, f64, Vec<f64>) {
+) -> (f64, f64, Vec<f64>, Vec<f64>) {
     let esc = if use_eip { (ip - e_cm) / ip } else { -(ip - e_cm) / rmu };
     let m_c = ser.closed_thresholds_cm.len();
     let k00 = ser.k_open[0] + ser.k_open[1] * esc;
     if m_c == 0 {
-        return (k00, 1.0, vec![]);
+        return (k00, 1.0, vec![], vec![]);
     }
     let mut a_cc = Mat::<f64>::zeros(m_c, m_c);
     let mut ncs = vec![0.0; m_c];
@@ -2440,24 +2769,38 @@ fn eval_single_keff(
     let b = crate::linalg::lu_solve_vec(&a_cc, &koc).unwrap_or_else(|| Col::zeros(m_c));
     let keff = k00 - crate::linalg::dot(koc.as_ref(), b.as_ref());
     let mut c_weights = vec![0.0; m_c];
+    let mut c_signed = vec![0.0; m_c];
     let mut sum_c = 0.0;
+    let cos_o = (PI * nu_o).cos();
+    let inv_sec_o = 1.0 / (1.0 + keff * keff).sqrt();
+    let s_o = if cos_o >= 0.0 { 1.0 } else { -1.0 };
     for c in 0..m_c {
-        let w = (ncs[c] / nu_o).powi(3) * (1.0 + ts[c] * ts[c]) * b[c] * b[c] / (1.0 + keff * keff);
+        let sec_c = (1.0 + ts[c] * ts[c]).sqrt();
+        let cos_c = (PI * ncs[c]).cos();
+        let s_c = if cos_c >= 0.0 { 1.0 } else { -1.0 };
+        let mag = (ncs[c] / nu_o).powf(1.5) * sec_c * inv_sec_o;
+        let amp = -s_o * s_c * mag * b[c];
+        let w = amp * amp;
         c_weights[c] = w;
+        c_signed[c] = amp;
         sum_c += w;
     }
     let zo2 = 1.0 / (1.0 + sum_c);
+    let a_open = zo2.sqrt();
     let zc2: Vec<f64> = c_weights.into_iter().map(|w| w * zo2).collect();
-    (keff, zo2, zc2)
+    let zc_amps: Vec<f64> = c_signed.into_iter().map(|a| a * a_open).collect();
+    (keff, zo2, zc2, zc_amps)
 }
 
-/// Resolved root tuple carrying `(nu, e_cm, zo2, zc2, a_singlet, a_triplet, lande_gj)`.
-type ResolvedRoot = (f64, f64, f64, Vec<f64>, f64, f64, f64);
+/// Resolved root tuple carrying `(nu, e_cm, zo2, zc2, zc_amps, a_singlet, a_triplet, lande_gj)`.
+type ResolvedRoot = (f64, f64, f64, Vec<f64>, Vec<f64>, f64, f64, f64);
 
+#[allow(clippy::too_many_arguments)]
 fn label_roots_from_anchors(
     roots: &[ResolvedRoot],
     anchors: &[[f64; 2]],
     ip: f64,
+    ground_n: usize,
     l: usize,
     s: usize,
     j: f64,
@@ -2498,14 +2841,15 @@ fn label_roots_from_anchors(
     } else {
         offsets[offsets.len() / 2]
     };
+    let n_floor = n_min_valence(ground_n, l) as i32;
 
     for (pos, &ri) in open_indices.iter().enumerate() {
         let n_i = pos as i32 + base_offset;
-        if n_i <= l as i32 {
+        if n_i < n_floor {
             continue;
         }
         let n = n_i as usize;
-        let (nu, e_cm, zo2, ref zc2, a_s0, a_s1, gj) = roots[ri];
+        let (nu, e_cm, zo2, ref zc2, ref zc_amps, a_s0, a_s1, gj) = roots[ri];
         out.insert(
             n,
             DivalentLevel {
@@ -2520,6 +2864,7 @@ fn label_roots_from_anchors(
                 quantum_defect: (n as f64) - nu,
                 open_channel_fraction: zo2,
                 closed_channel_fractions: zc2.clone(),
+                closed_channel_amps: zc_amps.clone(),
                 ls_singlet_amp: a_s0,
                 ls_triplet_amp: a_s1,
                 lande_gj: gj,
@@ -2529,7 +2874,7 @@ fn label_roots_from_anchors(
     }
 
     for &(n, ri) in &anchor_idx {
-        let (nu, e_cm, zo2, ref zc2, a_s0, a_s1, gj) = roots[ri];
+        let (nu, e_cm, zo2, ref zc2, ref zc_amps, a_s0, a_s1, gj) = roots[ri];
         out.insert(
             n,
             DivalentLevel {
@@ -2544,6 +2889,7 @@ fn label_roots_from_anchors(
                 quantum_defect: (n as f64) - nu,
                 open_channel_fraction: zo2,
                 closed_channel_fractions: zc2.clone(),
+                closed_channel_amps: zc_amps.clone(),
                 ls_singlet_amp: a_s0,
                 ls_triplet_amp: a_s1,
                 lande_gj: gj,
@@ -2557,6 +2903,7 @@ fn label_roots_from_anchors(
 fn solve_single_series(
     ip: f64,
     rmu: f64,
+    ground_n: usize,
     use_eip: bool,
     ser: &MqdtSingleSeriesData,
 ) -> BTreeMap<usize, DivalentLevel> {
@@ -2570,7 +2917,7 @@ fn solve_single_series(
     for i in 0..=n_grid {
         let nu = nu_min + step * (i as f64);
         let e_cm = ip - rmu / (nu * nu);
-        let (keff, _, _) = eval_single_keff(ip, rmu, use_eip, ser, e_cm, nu);
+        let (keff, _, _, _) = eval_single_keff(ip, rmu, use_eip, ser, e_cm, nu);
         nus.push(nu);
         mu_raw.push(keff.atan() / PI);
     }
@@ -2589,7 +2936,7 @@ fn solve_single_series(
         if f0 * f1 <= 0.0 {
             let f_ex = |nu_v: f64| -> f64 {
                 let ev = ip - rmu / (nu_v * nu_v);
-                let (ke, _, _) = eval_single_keff(ip, rmu, use_eip, ser, ev, nu_v);
+                let (ke, _, _, _) = eval_single_keff(ip, rmu, use_eip, ser, ev, nu_v);
                 (PI * (nu_v + ke.atan() / PI)).sin()
             };
             let nu_r = brentq(f_ex, nus[i], nus[i + 1], 1.0e-12);
@@ -2600,16 +2947,16 @@ fn solve_single_series(
                 continue;
             }
             let e_r = ip - rmu / (nu_r * nu_r);
-            let (_, zo2, zc2) = eval_single_keff(ip, rmu, use_eip, ser, e_r, nu_r);
+            let (_, zo2, zc2, zc_amps) = eval_single_keff(ip, rmu, use_eip, ser, e_r, nu_r);
             let a_open = zo2.max(0.0).sqrt();
             let (a_s0, a_s1) = if ser.s == 0 { (a_open, 0.0) } else { (0.0, a_open) };
             // For J = 0 (e.g. 1S0, 3P0), Lande g_J is strictly 0.0 identically.
             let gj = if ser.j <= 0.0 { 0.0 } else { gj_pure };
-            roots.push((nu_r, e_r, zo2, zc2, a_s0, a_s1, gj));
+            roots.push((nu_r, e_r, zo2, zc2, zc_amps, a_s0, a_s1, gj));
         }
     }
 
-    label_roots_from_anchors(&roots, &ser.anchors, ip, ser.l, ser.s, ser.j)
+    label_roots_from_anchors(&roots, &ser.anchors, ip, ground_n, ser.l, ser.s, ser.j)
 }
 
 type CoupledKResult = ([[f64; 2]; 2], Vec<[f64; 2]>, Vec<f64>, Vec<f64>);
@@ -2704,14 +3051,14 @@ fn eigh_2x2(m: [[f64; 2]; 2]) -> ([f64; 2], [[f64; 2]; 2]) {
     ([l0, l1], [v0, v1])
 }
 
-/// Evaluate exact normalized channel amplitudes `(zo2, zc2, a_1d2, a_3d2, lande_gj)` at a bound
-/// root `nu_r` of the coupled `D2` MQDT system.
+/// Evaluate exact normalized channel amplitudes `(zo2, zc2, zc_amps, a_1d2, a_3d2, lande_gj)` at a
+/// bound root `nu_r` of the coupled `D2` MQDT system.
 fn coupled_d2_channel_state(
     ip: f64,
     rmu: f64,
     cd: &MqdtCoupledD2Data,
     nu_r: f64,
-) -> (f64, Vec<f64>, f64, f64, f64) {
+) -> (f64, Vec<f64>, Vec<f64>, f64, f64, f64) {
     let e_r = ip - rmu / (nu_r * nu_r);
     let (keff, b_rows, ncs, ts) = eval_k_coupled_d2(ip, rmu, cd, e_r);
     let tan_nu = (PI * nu_r).tan();
@@ -2719,18 +3066,31 @@ fn coupled_d2_channel_state(
     let (w_m, v_m) = eigh_2x2(m_mat);
     let c_o = if w_m[0].abs() <= w_m[1].abs() { v_m[0] } else { v_m[1] };
 
-    let cos_o = (PI * nu_r).cos().abs();
+    // Exact Seaton / Vaillant-2024 Eq. (117) signed closed-channel amplitudes:
+    //   Z_o = (-1)^{l_o+1} nu_o^{3/2} c_o / cos(pi nu_o),
+    //   Z_c = (-1)^{l_c+1} nu_c^{3/2} (-b_c . c_o) / cos(pi nu_c).
+    // Multiplying all channels by s_o = (-1)^{l_o+1} sgn(cos(pi nu_o)) preserves `a_o = c_o * inv_norm`
+    // bit-for-bit while keeping exact relative signs across all open and closed channels.
+    let cos_o = (PI * nu_r).cos();
+    let s_o = if cos_o >= 0.0 { -1.0 } else { 1.0 }; // l_o = 2 => (-1)^{l_o+1} = -1
+    let l_c_six = [0usize, 0, 1, 2];
     let mut c_c = Vec::with_capacity(b_rows.len());
     let mut sum_c2 = 0.0;
     for c in 0..b_rows.len() {
         let bc = b_rows[c][0] * c_o[0] + b_rows[c][1] * c_o[1];
-        let amp = (ncs[c] / nu_r).powf(1.5) * (1.0 + ts[c] * ts[c]).sqrt() * cos_o * bc;
+        let l_c = if cd.mode == "six_channel" { l_c_six[c.min(3)] } else { 0 };
+        let ph_c = if (l_c + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
+        let cos_c = (PI * ncs[c]).cos();
+        let inv_cos_c =
+            (1.0 + ts[c] * ts[c]).sqrt().copysign(if cos_c == 0.0 { 1.0 } else { cos_c });
+        let amp = s_o * ph_c * (ncs[c] / nu_r).powf(1.5) * cos_o.abs() * inv_cos_c * (-bc);
         sum_c2 += amp * amp;
         c_c.push(amp);
     }
     let inv_norm = 1.0 / (1.0 + sum_c2).sqrt();
     let a_o = [c_o[0] * inv_norm, c_o[1] * inv_norm];
-    let zc2: Vec<f64> = c_c.iter().map(|&v| (v * inv_norm).powi(2)).collect();
+    let zc_amps: Vec<f64> = c_c.iter().map(|&v| v * inv_norm).collect();
+    let zc2: Vec<f64> = zc_amps.iter().map(|&v| v * v).collect();
     let zo2 = a_o[0] * a_o[0] + a_o[1] * a_o[1];
 
     let g_1d2 = lande_gj_ls(2, 0.0, 2.0); // 1.0
@@ -2749,19 +3109,20 @@ fn coupled_d2_channel_state(
         for (c, &zc) in zc2.iter().enumerate() {
             gj += zc * g_closed[c.min(3)];
         }
-        (zo2, zc2, a_1d2, a_3d2, gj)
+        (zo2, zc2, zc_amps, a_1d2, a_3d2, gj)
     } else {
         // Two-perturber LS open basis: [1D2, 3D2]
         let a_1d2 = a_o[0];
         let a_3d2 = a_o[1];
         let gj = a_1d2 * a_1d2 * g_1d2 + a_3d2 * a_3d2 * g_3d2 + (1.0 - zo2) * 1.10;
-        (zo2, zc2, a_1d2, a_3d2, gj)
+        (zo2, zc2, zc_amps, a_1d2, a_3d2, gj)
     }
 }
 
 fn solve_coupled_d2(
     ip: f64,
     rmu: f64,
+    ground_n: usize,
     cd: &MqdtCoupledD2Data,
 ) -> (BTreeMap<usize, DivalentLevel>, BTreeMap<usize, DivalentLevel>) {
     let nu_min: f64 = if cd.mode == "six_channel" { 3.5 } else { 8.5 };
@@ -2841,8 +3202,9 @@ fn solve_coupled_d2(
                     continue;
                 }
                 let e_r = ip - rmu / (nu_r * nu_r);
-                let (zo_r, zc_r, a_1d, a_3d, gj) = coupled_d2_channel_state(ip, rmu, cd, nu_r);
-                rts.push((nu_r, e_r, zo_r, zc_r, a_1d, a_3d, gj));
+                let (zo_r, zc_r, zc_amps_r, a_1d, a_3d, gj) =
+                    coupled_d2_channel_state(ip, rmu, cd, nu_r);
+                rts.push((nu_r, e_r, zo_r, zc_r, zc_amps_r, a_1d, a_3d, gj));
             }
         }
         rts
@@ -2862,8 +3224,8 @@ fn solve_coupled_d2(
             anc_b.push(anc);
         }
     }
-    let lad_a = label_roots_from_anchors(&r_a, &anc_a, ip, 2, 0, 2.0);
-    let lad_b = label_roots_from_anchors(&r_b, &anc_b, ip, 2, 1, 2.0);
+    let lad_a = label_roots_from_anchors(&r_a, &anc_a, ip, ground_n, 2, 0, 2.0);
+    let lad_b = label_roots_from_anchors(&r_b, &anc_b, ip, ground_n, 2, 1, 2.0);
 
     let e1_tr: BTreeMap<usize, f64> =
         cd.anchors_1d2.iter().map(|a| (a[0].round() as usize, a[1])).collect();

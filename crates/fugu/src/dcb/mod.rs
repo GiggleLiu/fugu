@@ -8,6 +8,7 @@ pub mod bspline;
 pub mod cache;
 pub mod cc;
 pub mod ci_mbpt;
+pub mod closed_channel_e1;
 mod davidson;
 pub mod dirac_fock;
 pub mod divalent_e1;

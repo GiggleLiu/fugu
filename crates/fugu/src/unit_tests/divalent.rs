@@ -403,3 +403,109 @@ fn test_yb174_unified_fano_triplet_series_and_3s1_stark_resonance() {
         a34.alpha_dc_mhz_per_vcm2
     );
 }
+
+#[test]
+fn test_divalent_rejects_ghost_sub_valence_roots_and_divergent_ritz() {
+    let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    assert!(sr.level(4, 1, 0, 1.0).is_err(), "88Sr ghost 4_1P1 must not exist");
+    assert!(sr.level(3, 2, 1, 1.0).is_err(), "88Sr ghost 3_3D1 must not exist");
+
+    // Low-n 88Sr 4_3F_{2,3,4} must stay on the physical valence branch (~38.7-39.2k cm^-1),
+    // never diverging to a negative-energy pole from the asymptotic d4 / nu^4 Ritz term.
+    for j in [2.0_f64, 3.0, 4.0] {
+        let lv = sr.level(4, 3, 1, j).unwrap();
+        assert!(
+            (38_500.0..=39_500.0).contains(&lv.energy_cm) && lv.nu > 3.8,
+            "88Sr 4_3F{} unphysical: E={:.1} cm^-1 nu={:.4}",
+            j as usize,
+            lv.energy_cm,
+            lv.nu
+        );
+    }
+
+    let yb = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
+    assert!(yb.level(5, 1, 1, 1.0).is_err(), "174Yb ghost 5_3P1 must not exist");
+    assert!(yb.level(3, 2, 1, 1.0).is_err(), "174Yb ghost 3_3D1 must not exist");
+    assert!(yb.level(4, 2, 1, 1.0).is_err(), "174Yb ghost 4_3D1 must not exist");
+    assert!(yb.level(4, 3, 1, 3.0).is_err(), "174Yb filled-core 4_3F3 must not exist");
+    let f5 = yb.level(5, 3, 1, 3.0).unwrap();
+    assert!(f5.energy_cm > 40_000.0 && f5.nu > 3.5);
+}
+
+#[test]
+fn test_coupled_d2_signed_closed_channel_amplitudes_preserve_norm_and_parity() {
+    let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    for (n, s, expect_same_sign) in [
+        (14usize, 1usize, Some(true)),
+        (15, 1, Some(true)),
+        (16, 1, Some(true)),
+        (17, 1, Some(true)),
+        (18, 0, Some(false)),
+        (19, 0, Some(false)),
+        (20, 0, Some(false)),
+        (21, 0, Some(false)),
+        (22, 0, Some(false)),
+    ] {
+        let lv = sr.level(n, 2, s, 2.0).unwrap();
+        assert_eq!(lv.closed_channel_amps.len(), 4);
+        assert_eq!(lv.closed_channel_fractions.len(), 4);
+        let mut closed_sum = 0.0;
+        for (&z, &f) in lv.closed_channel_amps.iter().zip(&lv.closed_channel_fractions) {
+            assert!((z * z - f).abs() < 1.0e-12, "n={n} s={s}: z^2={} != f={}", z * z, f);
+            closed_sum += z * z;
+        }
+        assert!((lv.open_channel_fraction + closed_sum - 1.0).abs() < 1.0e-11);
+        if let Some(same_sign) = expect_same_sign {
+            let prod = lv.closed_channel_amps[0] * lv.closed_channel_amps[1];
+            assert_eq!(
+                prod > 0.0,
+                same_sign,
+                "n={n} s={s}: expected 4d6s doublet same_sign={same_sign}, got z0={}, z1={}",
+                lv.closed_channel_amps[0],
+                lv.closed_channel_amps[1]
+            );
+        }
+    }
+}
+
+#[test]
+fn test_sr_closed_channel_perturber_radiative_decay() {
+    let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+
+    // 88Sr 19_1D2 (Millen 2011: 880 +- 30 ns; Grafstrom 1983: 738 +- 37 ns; open-only: 8195 ns).
+    let l19 = sr.compute_lifetime(19, 2, 0, 2.0, 300.0).unwrap();
+    let tau19_ns = l19.tau_total_us * 1.0e3;
+    assert!(
+        (720.0..=1020.0).contains(&tau19_ns),
+        "88Sr 19_1D2 lifetime = {tau19_ns:.1} ns (expected 720..1020 ns)"
+    );
+    assert_eq!(l19.rate_bbr_pi_s_inv, None);
+    assert!(l19
+        .top_channels
+        .iter()
+        .any(|c| c.e1_source == Some(E1Source::Ci) && c.matrix_method == Some(Method::DcbCi)));
+
+    // 88Sr 16_1D2 (Grafstrom 1983: 365 +- 15 ns; open-only: 2012 ns).
+    let l16 = sr.compute_lifetime(16, 2, 0, 2.0, 300.0).unwrap();
+    let tau16_ns = l16.tau_total_us * 1.0e3;
+    assert!(
+        (250.0..=450.0).contains(&tau16_ns),
+        "88Sr 16_1D2 lifetime = {tau16_ns:.1} ns (expected 250..450 ns)"
+    );
+
+    // 88Sr 17_3D2 (Grafstrom 1983: 319 +- 15 ns; open-only: 6502 ns).
+    let l17t = sr.compute_lifetime(17, 2, 1, 2.0, 300.0).unwrap();
+    let tau17t_ns = l17t.tau_total_us * 1.0e3;
+    assert!(
+        (170.0..=380.0).contains(&tau17t_ns),
+        "88Sr 17_3D2 lifetime = {tau17t_ns:.1} ns (expected 170..380 ns)"
+    );
+
+    // 88Sr 10_1P1 (Grafstrom 1983: 92 +- 5 ns; open-only: 152.5 ns).
+    let l10p = sr.compute_lifetime(10, 1, 0, 1.0, 300.0).unwrap();
+    let tau10p_ns = l10p.tau_total_us * 1.0e3;
+    assert!(
+        (60.0..=115.0).contains(&tau10p_ns),
+        "88Sr 10_1P1 lifetime = {tau10p_ns:.1} ns (expected 60..115 ns)"
+    );
+}
