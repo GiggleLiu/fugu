@@ -304,6 +304,7 @@ impl LowNMuCurve {
         poly: &[f64],
         nu_blend_lo: f64,
         nu_blend_hi: f64,
+        align_mod1: bool,
     ) -> Option<Self> {
         if knots.len() < 2 {
             return None;
@@ -320,12 +321,14 @@ impl LowNMuCurve {
         if n < 2 {
             return None;
         }
-        // Align the integer branch of the K-matrix defects to the high-n asymptotic polynomial.
-        let x_end = xs[n - 1];
-        let mu_poly_end = eval_poly(poly, 1.0 / (x_end * x_end));
-        let offset = (mu_poly_end - ys[n - 1]).round();
-        for y in &mut ys {
-            *y += offset;
+        if align_mod1 {
+            // Align the integer branch of K-matrix defects to the high-n asymptotic polynomial.
+            let x_end = xs[n - 1];
+            let mu_poly_end = eval_poly(poly, 1.0 / (x_end * x_end));
+            let offset = (mu_poly_end - ys[n - 1]).round();
+            for y in &mut ys {
+                *y += offset;
+            }
         }
         // Fritsch-Carlson monotone piecewise cubic Hermite (PCHIP) tangents.
         let mut h = Vec::with_capacity(n - 1);
@@ -404,6 +407,8 @@ pub struct FanoMqdtSpec {
     pub(crate) low_n_mu: Vec<Option<LowNMuCurve>>,
     /// Ordered Euler rotations `(i, j, poly_in_eps)` applied as `V = prod R(theta_ij)`.
     pub rotations: Vec<(usize, usize, Vec<f64>)>,
+    /// Optional low-`n` rotation-angle curves matching `low_n_mu` across strong perturbers.
+    pub(crate) low_n_rotations: Vec<Option<LowNMuCurve>>,
     /// Which close-coupling `alpha_bar` indices correspond to `S = 0` singlet channels.
     pub singlet_alpha_indices: Vec<usize>,
     /// Which close-coupling `alpha_bar` indices correspond to `S = 1` triplet channels.
@@ -452,6 +457,40 @@ fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f6
 }
 
 impl FanoMqdtSpec {
+    /// Construct a custom polynomial Fano-MQDT specification with no low-`n` curve overrides.
+    #[allow(clippy::too_many_arguments)]
+    pub fn new(
+        l: usize,
+        f: f64,
+        i_nuc: f64,
+        r_mu_cm: f64,
+        e_ref_cm: f64,
+        thresholds_cm: Vec<f64>,
+        u_base: Mat<f64>,
+        open_channels: Vec<FjOpenChannel>,
+        mu_polys: Vec<Vec<f64>>,
+        rotations: Vec<(usize, usize, Vec<f64>)>,
+        singlet_alpha_indices: Vec<usize>,
+        triplet_alpha_indices: Vec<usize>,
+    ) -> Self {
+        Self {
+            l,
+            f,
+            i_nuc,
+            r_mu_cm,
+            e_ref_cm,
+            thresholds_cm,
+            u_base,
+            open_channels,
+            mu_polys,
+            low_n_mu: Vec::new(),
+            rotations,
+            low_n_rotations: Vec::new(),
+            singlet_alpha_indices,
+            triplet_alpha_indices,
+        }
+    }
+
     /// Import the open rows of a printed spin-first frame into the engine's orbital-first basis.
     /// Each row carries its own `l_r`, including when the model mixes different orbitals.
     fn rephase_spin_first_open_channels(mut self) -> Self {
@@ -472,8 +511,11 @@ impl FanoMqdtSpec {
     fn eval_u(&self, e_cm: f64) -> Mat<f64> {
         let eps = (self.e_ref_cm - e_cm) / self.r_mu_cm;
         let mut u = self.u_base.clone();
-        for (a, b, poly) in &self.rotations {
-            let th = eval_poly(poly, eps);
+        for (rot_idx, (a, b, poly)) in self.rotations.iter().enumerate() {
+            let th = match self.low_n_rotations.get(rot_idx).and_then(|c| c.as_ref()) {
+                Some(curve) => curve.eval_with_poly(eps, poly),
+                None => eval_poly(poly, eps),
+            };
             if th.abs() > 1.0e-15 {
                 apply_rotation(&mut u, *a, *b, th);
             }
@@ -829,6 +871,8 @@ pub struct HyperfineMqdtAtom {
     pub i_fc_plus_cm: f64,
     /// Cached `L = 2` divalent `K`-matrix `(nu, mu)` knots for `87Sr` (`1D2, 3D1, 3D2, 3D3`).
     pub(crate) sr87_d_knots: crate::divalent::DivalentSeriesMuKnots,
+    /// Cached `1D2-3D2` open-channel mixing-angle `(nu, theta_div)` knots for `87Sr`.
+    pub(crate) sr87_d2_theta_knots: Vec<(f64, f64)>,
 }
 
 impl HyperfineMqdtAtom {
@@ -874,10 +918,10 @@ impl HyperfineMqdtAtom {
         let i_fc_minus_cm = i_cog + d_minus_cm;
         let i_fc_lo_cm = i_fc_plus_cm.min(i_fc_minus_cm);
         let i_fc_hi_cm = i_fc_plus_cm.max(i_fc_minus_cm);
-        let sr87_d_knots = if data.atomic_number() == 38 {
+        let (sr87_d_knots, sr87_d2_theta_knots) = if data.atomic_number() == 38 {
             crate::divalent::divalent_d_series_mu_knots(&data)
         } else {
-            Vec::new()
+            (Vec::new(), Vec::new())
         };
         Ok(Self {
             data,
@@ -887,6 +931,7 @@ impl HyperfineMqdtAtom {
             i_fc_minus_cm,
             i_fc_plus_cm,
             sr87_d_knots,
+            sr87_d2_theta_knots,
         })
     }
 
@@ -952,6 +997,7 @@ impl HyperfineMqdtAtom {
                         (2, 4, vec![0.102911159]),
                         (0, 5, vec![0.137723736]),
                     ],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![6],
                 })
@@ -975,6 +1021,7 @@ impl HyperfineMqdtAtom {
                 ]],
                 low_n_mu: vec![],
                 rotations: vec![],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
             }),
@@ -1027,6 +1074,7 @@ impl HyperfineMqdtAtom {
                         (1, 5, vec![0.0565415641]),
                         (6, 7, vec![0.163175562]),
                     ],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 6],
                 };
@@ -1097,6 +1145,7 @@ impl HyperfineMqdtAtom {
                         // Core-quadrupole Delta l = 2 mixing: 6snp 3P2 <-> 6snf 3F2
                         (6, 10, vec![0.0184267375]),
                     ],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 6, 10],
                 };
@@ -1168,6 +1217,7 @@ impl HyperfineMqdtAtom {
                         // Core-quadrupole Delta l = 2 mixing: 6snp 3P2 (ch 8) <-> 6snf 3F2 (ch 12)
                         (7, 11, vec![0.0184267375]),
                     ],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 7, 11],
                 };
@@ -1186,6 +1236,7 @@ impl HyperfineMqdtAtom {
                 mu_polys: vec![vec![0.75334159, -1.80187083, 986.918851]],
                 low_n_mu: vec![],
                 rotations: vec![],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
             }),
@@ -1231,6 +1282,7 @@ impl HyperfineMqdtAtom {
                         (0, 4, vec![0.109380331]),
                         (1, 4, vec![0.0635544456]),
                     ],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 5],
                 };
@@ -1278,6 +1330,7 @@ impl HyperfineMqdtAtom {
                         (0, 4, vec![0.109380331]),
                         (1, 4, vec![0.0635544456]),
                     ],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 5],
                 };
@@ -1296,6 +1349,7 @@ impl HyperfineMqdtAtom {
                 mu_polys: vec![vec![0.72865616, 0.793185994, -523.858959]],
                 low_n_mu: vec![],
                 rotations: vec![],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
             }),
@@ -1349,6 +1403,7 @@ impl HyperfineMqdtAtom {
                         (1, 5, vec![-0.050215299]),
                         (1, 6, vec![0.0453892695]),
                     ],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![0],
                     triplet_alpha_indices: vec![1, 7],
                 };
@@ -1367,6 +1422,7 @@ impl HyperfineMqdtAtom {
                 mu_polys: vec![vec![0.0834066138, -1.11349283, -1539.63739]],
                 low_n_mu: vec![],
                 rotations: vec![],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
             }),
@@ -1383,6 +1439,7 @@ impl HyperfineMqdtAtom {
                 mu_polys: vec![vec![0.02611627, -0.13079392]],
                 low_n_mu: vec![],
                 rotations: vec![],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
             }),
@@ -1416,6 +1473,7 @@ impl HyperfineMqdtAtom {
                     ],
                     low_n_mu: vec![],
                     rotations: vec![(0, 1, vec![-0.08222676])],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![],
                     triplet_alpha_indices: vec![],
                 })
@@ -1448,6 +1506,7 @@ impl HyperfineMqdtAtom {
                     ],
                     low_n_mu: vec![],
                     rotations: vec![(0, 1, vec![-0.08222676])],
+                    low_n_rotations: vec![],
                     singlet_alpha_indices: vec![],
                     triplet_alpha_indices: vec![],
                 })
@@ -1465,6 +1524,7 @@ impl HyperfineMqdtAtom {
                 mu_polys: vec![vec![0.02536987, -0.2007948]],
                 low_n_mu: vec![],
                 rotations: vec![],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![0],
             }),
@@ -1514,6 +1574,7 @@ impl HyperfineMqdtAtom {
             mu_polys,
             low_n_mu: vec![],
             rotations: vec![],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![],
         })
@@ -1588,6 +1649,7 @@ impl HyperfineMqdtAtom {
                 mu_polys,
                 low_n_mu: vec![],
                 rotations,
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![],
             });
@@ -1689,6 +1751,7 @@ impl HyperfineMqdtAtom {
             mu_polys,
             low_n_mu: vec![],
             rotations,
+            low_n_rotations: vec![],
             singlet_alpha_indices: singlet_idx,
             triplet_alpha_indices: triplet_idx,
         })
@@ -1762,7 +1825,7 @@ impl HyperfineMqdtAtom {
             let ji = j.round() as usize;
             let curve = if l == 2 {
                 self.sr87_d_knots.iter().find(|&&(key, _)| key == (s, ji)).and_then(|(_, knots)| {
-                    LowNMuCurve::from_knots(knots, &poly, SR_D_BLEND_LO, SR_D_BLEND_HI)
+                    LowNMuCurve::from_knots(knots, &poly, SR_D_BLEND_LO, SR_D_BLEND_HI, true)
                 })
             } else {
                 None
@@ -1779,13 +1842,32 @@ impl HyperfineMqdtAtom {
         // High-n 5snd 1D2-3D2 spin-orbit mixing (Ding et al., PRA 98, 042505, 2018, Eq. 7,
         // |theta| = 0.14 rad). In `u_ls_to_fj_matrix`'s (S+L)J coupling order, `|3D2>` carries a
         // `(-1)^(L+S-J) = -1` phase relative to Ding's (L+S)J convention, so `theta_SL = +0.14`.
+        // Below nu = 25, carry the energy-dependent mixing angle from the coupled K-matrix
+        // (aligned in sign to `u_ls_to_jj`'s |5/2> projection) so low-n wavefunctions stay
+        // consistent with the imported K-matrix energies across the 4d6s perturber.
         let mut rotations = Vec::new();
+        let mut low_n_rotations = Vec::new();
         if l == 2 {
             if let (Some(i_1d2), Some(i_3d2)) = (
                 ls_chans.iter().position(|&(s, j)| s == 0 && (j - 2.0).abs() < 1.0e-6),
                 ls_chans.iter().position(|&(s, j)| s == 1 && (j - 2.0).abs() < 1.0e-6),
             ) {
-                rotations.push((i_1d2, i_3d2, vec![0.14]));
+                let high_n_poly = vec![0.14];
+                let u0_52 = u_ls_to_jj(0.0, 0.5, 0.5, 2.0, 0.5, 2.5, 2.0, 0.0, 2.0);
+                let u1_52 = u_ls_to_jj(0.0, 0.5, 0.5, 2.0, 0.5, 2.5, 2.0, 1.0, 2.0);
+                // `divalent.rs` couples `|5/2>` with opposite signs into 1D2 (+sqrt(3/5)) and 3D2 (-sqrt(2/5)).
+                let rel_phase = if u0_52 * u1_52 < 0.0 { 1.0 } else { -1.0 };
+                let signed_thetas: Vec<(f64, f64)> =
+                    self.sr87_d2_theta_knots.iter().map(|&(nu, th)| (nu, rel_phase * th)).collect();
+                let theta_curve = LowNMuCurve::from_knots(
+                    &signed_thetas,
+                    &high_n_poly,
+                    SR_D_BLEND_LO,
+                    SR_D_BLEND_HI,
+                    false,
+                );
+                rotations.push((i_1d2, i_3d2, high_n_poly));
+                low_n_rotations.push(theta_curve);
             }
         }
 
@@ -1801,6 +1883,7 @@ impl HyperfineMqdtAtom {
             mu_polys,
             low_n_mu,
             rotations,
+            low_n_rotations,
             singlet_alpha_indices: singlet_idx,
             triplet_alpha_indices: triplet_idx,
         })
@@ -1890,16 +1973,21 @@ impl HyperfineMqdtAtom {
         let hi = nu + 0.5;
         let levels = if lo < hi { self.series_nu(state.l, f, lo, hi)? } else { Vec::new() };
         let model = self.build_model(state.l, f)?;
-        let (fj_terms, ls_terms, _) = u_ls_to_fj_matrix(state.l, i, f);
+        let (fj_terms, ls_terms, u_ls) = u_ls_to_fj_matrix(state.l, i, f);
         let use_model_u = !model.rotations.is_empty()
             && !model.has_pf_coupling()
             && model.thresholds_cm.len() == ls_terms.len()
             && model.open_channels.len() == fj_terms.len()
+            && model.u_base.nrows() == u_ls.nrows()
+            && model.u_base.ncols() == u_ls.ncols()
             && model.open_channels.iter().enumerate().all(|(r, ch)| {
                 ch.idx == r
                     && ch.lr == state.l
                     && (ch.fc - fj_terms[r].0).abs() < 1.0e-6
                     && (ch.jr - fj_terms[r].1).abs() < 1.0e-6
+            })
+            && (0..u_ls.nrows()).all(|r| {
+                (0..u_ls.ncols()).all(|c| (model.u_base[(r, c)] - u_ls[(r, c)]).abs() < 1.0e-12)
             });
 
         let term = (state.s as usize, state.j);
@@ -3207,6 +3295,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                     (2, 4, vec![0.09864375]),
                     (0, 5, vec![0.14248210]),
                 ],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![],
             })
@@ -3224,6 +3313,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             mu_polys: vec![vec![0.438426851, 3.91762642, -10612.6828, 8017432.38, -2582622910.0]],
             low_n_mu: vec![],
             rotations: vec![],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),
@@ -3240,6 +3330,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             mu_polys: vec![vec![0.953661478, -0.287531374], vec![0.198460766]],
             low_n_mu: vec![],
             rotations: vec![(0, 1, vec![0.163343232])],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),
@@ -3282,6 +3373,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                     (1, 4, vec![0.08606276]),
                     (1, 5, vec![0.04994363]),
                 ],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
             };
@@ -3309,6 +3401,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 (0, 2, vec![0.0231221428]),
                 (0, 3, vec![-0.0291730345]),
             ],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),
@@ -3325,6 +3418,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             mu_polys: vec![vec![0.75258093, 0.382628525, -483.120633]],
             low_n_mu: vec![],
             rotations: vec![],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),
@@ -3363,6 +3457,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                     (0, 4, vec![0.10481227]),
                     (1, 4, vec![0.0721660042]),
                 ],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
             };
@@ -3381,6 +3476,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             mu_polys: vec![vec![0.72902016, -0.705328923, 829.238844]],
             low_n_mu: vec![],
             rotations: vec![],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),
@@ -3397,6 +3493,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             mu_polys: vec![vec![0.0718252326, -1.00091963, -106.291066]],
             low_n_mu: vec![],
             rotations: vec![],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),
@@ -3442,6 +3539,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                     (1, 5, vec![-0.0521244126]),
                     (1, 6, vec![0.0349516329]),
                 ],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],
             };
@@ -3460,6 +3558,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             mu_polys: vec![vec![0.0839027969, -2.91009023]],
             low_n_mu: vec![],
             rotations: vec![],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),
@@ -3476,6 +3575,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             mu_polys: vec![vec![0.0260964574, -0.14139526]],
             low_n_mu: vec![],
             rotations: vec![],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),
@@ -3501,6 +3601,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 mu_polys: vec![vec![0.0262659964, -0.148808463], vec![0.0254568575, -0.134219071]],
                 low_n_mu: vec![],
                 rotations: vec![(0, 1, vec![-0.08222676])],
+                low_n_rotations: vec![],
                 singlet_alpha_indices: vec![],
                 triplet_alpha_indices: vec![],
             })
@@ -3518,6 +3619,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             mu_polys: vec![vec![0.02529201, -0.11588052]],
             low_n_mu: vec![],
             rotations: vec![],
+            low_n_rotations: vec![],
             singlet_alpha_indices: vec![],
             triplet_alpha_indices: vec![0],
         }),

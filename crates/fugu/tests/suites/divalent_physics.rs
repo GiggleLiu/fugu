@@ -1,4 +1,5 @@
-use fugu::{load_atom, DivalentAtom, HyperfineMqdtAtom, StateSpec};
+use fugu::hyperfine_mqdt::{FanoMqdtSpec, FjOpenChannel};
+use fugu::{load_atom, DivalentAtom, HyperfineMqdtAtom, Mat, StateSpec};
 
 #[test]
 fn test_divalent_high_n_asymptotic_continuation_invariants() {
@@ -96,4 +97,96 @@ fn test_divalent_clock_magic_wavelength_zero_crossing_invariant() {
             "{species} delta-alpha did not cross zero across {wl_nm:.4} nm"
         );
     }
+}
+
+#[test]
+fn test_yb173_jj_g_manifold_labels_do_not_swap_under_zero_hfs() {
+    let data = load_atom("173Yb").unwrap();
+    let div = DivalentAtom::new(data.clone()).unwrap();
+    let hfs = HyperfineMqdtAtom::with_core_hfs(data, 0.0).unwrap();
+
+    let lv_1g4 = hfs.level_resolved(&StateSpec::parse("40_1G4_F7/2").unwrap()).unwrap();
+    let lv_3g3 = hfs.level_resolved(&StateSpec::parse("40_3G3_F7/2").unwrap()).unwrap();
+    let cog_1g4 = div.level(40, 4, 0, 4.0).unwrap();
+    let cog_3g3 = div.level(40, 4, 1, 3.0).unwrap();
+
+    assert!(
+        (lv_1g4.nu - lv_3g3.nu).abs() > 1.0e-4,
+        "173Yb 40_1G4_F7/2 and 40_3G3_F7/2 collapsed to the same root"
+    );
+    assert!(
+        (lv_1g4.nu - cog_1g4.nu).abs() < 2.0e-3,
+        "173Yb 40_1G4_F7/2 nu={:.6} drifted from G4 centroid {:.6} (3G3 is {:.6})",
+        lv_1g4.nu,
+        cog_1g4.nu,
+        cog_3g3.nu
+    );
+    assert!(
+        (lv_3g3.nu - cog_3g3.nu).abs() < 2.0e-3,
+        "173Yb 40_3G3_F7/2 nu={:.6} drifted from 3G3 centroid {:.6} (1G4 is {:.6})",
+        lv_3g3.nu,
+        cog_3g3.nu,
+        cog_1g4.nu
+    );
+}
+
+#[test]
+fn test_sr87_zero_hfs_low_n_d2_wavefunctions_match_coupled_k_matrix() {
+    let data = load_atom("87Sr").unwrap();
+    let div = DivalentAtom::new(data.clone()).unwrap();
+    let hfs = HyperfineMqdtAtom::with_core_hfs(data, 0.0).unwrap();
+
+    for &(n, s, label) in &[
+        (14usize, 0usize, "14_1D2_F9/2"),
+        (14, 1, "14_3D2_F9/2"),
+        (15, 0, "15_1D2_F9/2"),
+        (16, 0, "16_1D2_F9/2"),
+        (20, 0, "20_1D2_F9/2"),
+    ] {
+        let lv = hfs.level_resolved(&StateSpec::parse(label).unwrap()).unwrap();
+        let cog = div.level(n, 2, s, 2.0).unwrap();
+        let open_norm2 =
+            cog.ls_singlet_amp * cog.ls_singlet_amp + cog.ls_triplet_amp * cog.ls_triplet_amp;
+        let expected_triplet = (cog.ls_triplet_amp * cog.ls_triplet_amp) / open_norm2;
+        assert!(
+            (lv.nu - cog.nu).abs() < 1.0e-4,
+            "87Sr (A_core=0) {label}: nu={:.6} vs K-matrix {:.6}",
+            lv.nu,
+            cog.nu
+        );
+        assert!(
+            (lv.triplet_fraction - expected_triplet).abs() < 1.0e-3,
+            "87Sr (A_core=0) {label}: triplet_fraction={:.4} vs K-matrix open triplet {:.4}",
+            lv.triplet_fraction,
+            expected_triplet
+        );
+        if n == 14 && s == 0 {
+            assert!(
+                lv.triplet_fraction > 0.15,
+                "87Sr 14_1D2 must preserve strong ~17% perturber triplet admixture, got {:.4}",
+                lv.triplet_fraction
+            );
+        }
+    }
+}
+
+#[test]
+fn test_custom_fano_mqdt_spec_public_constructor() {
+    let spec = FanoMqdtSpec::new(
+        0,
+        0.5,
+        0.5,
+        109737.0,
+        50000.0,
+        vec![50000.0],
+        Mat::<f64>::identity(1, 1),
+        vec![FjOpenChannel { idx: 0, fc: 0.0, lr: 0, jr: 0.5 }],
+        vec![vec![0.25]],
+        vec![],
+        vec![0],
+        vec![],
+    );
+    let levels = spec.solve_range("custom", 19.5, 20.5, 0.01);
+    assert_eq!(levels.len(), 1);
+    assert!((levels[0].nu - 19.75).abs() < 1.0e-9, "got nu={}", levels[0].nu);
 }
