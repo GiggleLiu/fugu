@@ -1032,13 +1032,14 @@ impl SingleAtomStarkModel {
     ) -> Self {
         let e0 = atom.energy_au(n0, l0, j0);
         let ad = atom.data.alpha_d_core_au.value;
-        let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
-        let n_hi = n0 + dn;
         let l_hi = l_max.max(l0 + 2);
+        let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
+        let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
+        let n_hi = n0 + dn;
         let z_net = atom.data.z_net_f();
 
         let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
-        let mut target_idx = 0usize;
+        let mut target_idx: Option<usize> = None;
         for n in n_lo..=n_hi {
             for l in 0..=l_hi.min(n - 1) {
                 let js: &[f64] = if l == 0 { &[0.5] } else { &[l as f64 - 0.5, l as f64 + 0.5] };
@@ -1047,13 +1048,19 @@ impl SingleAtomStarkModel {
                         let e_au = atom.energy_au(n, l, j);
                         let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                         if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
-                            target_idx = basis.len();
+                            target_idx = Some(basis.len());
                         }
                         basis.push((n, l, j, e_au, nu));
                     }
                 }
             }
         }
+        let target_idx = target_idx.unwrap_or_else(|| {
+            panic!(
+                "SingleAtomStarkModel target state (n={n0}, l={l0}, j={j0}, mj={mj}) is not in the valid valence basis of {}",
+                atom.data.species
+            )
+        });
 
         let diag_e0: Vec<f64> = basis.iter().map(|&(_, _, _, e_au, _)| e_au - e0).collect();
         let mut dipole_couplings = Vec::new();
@@ -1131,14 +1138,15 @@ pub fn single_atom_dressed_energy_au(
     let ef_au = e_field_v_cm / E_AU_V_PER_CM;
     let bf_au = b_field_gauss / B_AU_GAUSS;
     let ad = atom.data.alpha_d_core_au.value;
-    let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
-    let n_hi = n0 + dn;
     let l_hi = l_max.max(l0 + 2);
+    let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
+    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
+    let n_hi = n0 + dn;
     let need_opposite_parity = ef_au.abs() >= 1.0e-15;
 
     let z_net = atom.data.z_net_f();
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
-    let mut target_idx = 0usize;
+    let mut target_idx: Option<usize> = None;
     for n in n_lo..=n_hi {
         for l in 0..=l_hi.min(n - 1) {
             if !need_opposite_parity && (l as i32 - l0 as i32).rem_euclid(2) != 0 {
@@ -1151,13 +1159,19 @@ pub fn single_atom_dressed_energy_au(
                     let e_au = atom.energy_au(n, l, j);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
-                        target_idx = basis.len();
+                        target_idx = Some(basis.len());
                     }
                     basis.push((n, l, j, e_au, nu));
                 }
             }
         }
     }
+    let target_idx = target_idx.unwrap_or_else(|| {
+        panic!(
+            "single_atom_dressed_energy_au target state (n={n0}, l={l0}, j={j0}, mj={mj}) is not in the valid valence basis of {}",
+            atom.data.species
+        )
+    });
 
     let dim = basis.len();
     let mut h = Mat::<f64>::zeros(dim, dim);

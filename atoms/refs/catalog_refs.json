@@ -278,27 +278,27 @@
     "transitions.5S1/2-5P3/2.einstein_a_s_inv": {
       "value": 142500000.0,
       "unc": 1500000.0,
-      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+      "citation": "Zhang et al., New J. Phys. 18, 123021 (2016)"
     },
     "transitions.4D5/2-5P3/2.einstein_a_s_inv": {
       "value": 8010000.0,
       "unc": 89000.0,
-      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+      "citation": "Zhang et al., New J. Phys. 18, 123021 (2016)"
     },
     "transitions.4D3/2-5P1/2.branching_ratio": {
       "value": 0.05502,
       "unc": 8e-05,
-      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+      "citation": "Zhang et al., New J. Phys. 18, 123021 (2016)"
     },
     "transitions.4D3/2-5P3/2.branching_ratio": {
       "value": 0.0063,
-      "unc": 0.0004,
-      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+      "unc": 0.0003,
+      "citation": "Zhang et al., New J. Phys. 18, 123021 (2016)"
     },
     "transitions.4D5/2-5P3/2.branching_ratio": {
-      "value": 0.05609,
-      "unc": 0.00021,
-      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+      "value": 0.0531,
+      "unc": 0.0002,
+      "citation": "Zhang et al., New J. Phys. 18, 123021 (2016)"
     }
   },
   "138Ba+": {

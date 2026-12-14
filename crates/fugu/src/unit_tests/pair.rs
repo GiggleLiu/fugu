@@ -205,4 +205,17 @@ fn test_single_atom_stark_model_matches_dressed_energy() {
             "Stark model mismatch at E={ef} V/cm: fast={fast:.15}, direct={direct:.15}"
         );
     }
+
+    // Valid lower-n D state with n0 < n_base(0) (40Ca+ 3D5/2 has n0=3 while n_base(0)=4):
+    // both dn = 2 and dn = 0 must include the target state and track its energy smoothly.
+    let ca_plus = AlkaliAtom::new(load_atom("40Ca+").unwrap()).unwrap();
+    let e0_3d = ca_plus.energy_au(3, 2, 2.5);
+    let m_dn0 = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 0, 4);
+    assert!((m_dn0.energy_au(100.0) - e0_3d).abs() < 1.0e-12);
+    let m_dn2 = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 2, 4);
+    let e_small_field = m_dn2.energy_au(10.0);
+    assert!(
+        (e_small_field - e0_3d).abs() < 1.0e-8,
+        "40Ca+ 3D5/2 small-field Stark energy jumped off target: e0={e0_3d:.12}, e={e_small_field:.12}"
+    );
 }
