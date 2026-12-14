@@ -22,6 +22,10 @@ fn test_pair_curve_and_invalid_options() {
         "outside the Rydberg model domain",
     );
     assert_error(&["pair", "87Rb", "70S1/2", "--surface-z-um", "5"], "unexpected argument");
+    assert_error(
+        &["--json", "pair", "85Rb", "41S1/2", "--mj", "1.5", "--e-field", "0.1"],
+        "invalid magnetic projection",
+    );
 }
 
 #[test]

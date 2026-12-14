@@ -193,29 +193,98 @@ fn test_pair_inversion_exchange_symmetry_octupole_and_forster_cancellation() {
     );
 }
 
+fn reference_stark_energy_au(
+    atom: &AlkaliAtom,
+    state: (usize, usize, f64, f64),
+    e_field_v_cm: f64,
+    dn: usize,
+    l_max: usize,
+) -> f64 {
+    let (n0, l0, j0, mj) = state;
+    let e0 = atom.energy_au(n0, l0, j0);
+    if e_field_v_cm.abs() < 1.0e-12 {
+        return e0;
+    }
+    let ef_au = e_field_v_cm / crate::constants::E_AU_V_PER_CM;
+    let ad = atom.data.alpha_d_core_au.value;
+    let l_hi = l_max.max(l0 + 2);
+    let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
+    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
+    let n_hi = n0 + dn;
+    let z_net = atom.data.z_net_f();
+
+    let mut basis = Vec::new();
+    let mut target_idx = None;
+    for n in n_lo..=n_hi {
+        for l in 0..=l_hi.min(n - 1) {
+            let js: &[f64] = if l == 0 { &[0.5] } else { &[l as f64 - 0.5, l as f64 + 0.5] };
+            for &j in js {
+                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                    let e_au = atom.energy_au(n, l, j);
+                    let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
+                    if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
+                        target_idx = Some(basis.len());
+                    }
+                    basis.push((l, j, e_au, nu));
+                }
+            }
+        }
+    }
+    let target_idx = target_idx.expect("target state present in independent reference basis");
+    let dim = basis.len();
+    let mut h = Mat::<f64>::zeros(dim, dim);
+    for (i, &(l1, j1, e_au, nu1)) in basis.iter().enumerate() {
+        h[(i, i)] = e_au - e0;
+        for (k, &(l2, j2, _, nu2)) in basis.iter().enumerate().skip(i + 1) {
+            if l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
+                let ang = crate::angular::angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
+                if ang.abs() > 1.0e-12 {
+                    let v = ef_au
+                        * ang
+                        * crate::numerov::radial_e1_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
+                    h[(i, k)] = v;
+                    h[(k, i)] = v;
+                }
+            }
+        }
+    }
+    let (vals, vecs) = crate::linalg::symmetric_eigen(&h);
+    let best = (0..dim)
+        .max_by(|&a, &b| vecs[(target_idx, a)].powi(2).total_cmp(&vecs[(target_idx, b)].powi(2)))
+        .unwrap();
+    e0 + vals[best]
+}
+
 #[test]
 fn test_single_atom_stark_model_matches_dressed_energy() {
     let rb = AlkaliAtom::new(load_atom("85Rb").unwrap()).unwrap();
     let model = SingleAtomStarkModel::new(&rb, 41, 2, 2.5, 0.5, 2, 5);
+    assert!(model.has_target());
     for &ef in &[0.0, 0.02, 0.08, 0.25] {
         let fast = model.energy_au(ef);
-        let direct = single_atom_dressed_energy_au(&rb, 41, 2, 2.5, 0.5, ef, 0.0, 2, 5);
+        let oracle = reference_stark_energy_au(&rb, (41, 2, 2.5, 0.5), ef, 2, 5);
         assert!(
-            (fast - direct).abs() < 1.0e-14,
-            "Stark model mismatch at E={ef} V/cm: fast={fast:.15}, direct={direct:.15}"
+            (fast - oracle).abs() < 1.0e-14,
+            "Stark model mismatch at E={ef} V/cm: fast={fast:.15}, oracle={oracle:.15}"
         );
     }
 
     // Valid lower-n D state with n0 < n_base(0) (40Ca+ 3D5/2 has n0=3 while n_base(0)=4):
-    // both dn = 2 and dn = 0 must include the target state and track its energy smoothly.
+    // both dn = 2 and dn = 0 must include the target state and match the independent oracle.
     let ca_plus = AlkaliAtom::new(load_atom("40Ca+").unwrap()).unwrap();
     let e0_3d = ca_plus.energy_au(3, 2, 2.5);
     let m_dn0 = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 0, 4);
+    assert!(m_dn0.has_target());
     assert!((m_dn0.energy_au(100.0) - e0_3d).abs() < 1.0e-12);
     let m_dn2 = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 2, 4);
-    let e_small_field = m_dn2.energy_au(10.0);
-    assert!(
-        (e_small_field - e0_3d).abs() < 1.0e-8,
-        "40Ca+ 3D5/2 small-field Stark energy jumped off target: e0={e0_3d:.12}, e={e_small_field:.12}"
-    );
+    assert!(m_dn2.has_target());
+    let e_fast = m_dn2.energy_au(10.0);
+    let e_oracle = reference_stark_energy_au(&ca_plus, (3, 2, 2.5, 0.5), 10.0, 2, 4);
+    assert!((e_fast - e_oracle).abs() < 1.0e-14);
+    assert!((e_fast - e0_3d).abs() < 1.0e-8);
+
+    // Invalid magnetic projection |mj| > j must not panic and reports has_target() == false.
+    let invalid = SingleAtomStarkModel::new(&rb, 41, 0, 0.5, 1.5, 2, 5);
+    assert!(!invalid.has_target());
+    assert_eq!(invalid.energy_au(0.1), rb.energy_au(41, 0, 0.5));
 }

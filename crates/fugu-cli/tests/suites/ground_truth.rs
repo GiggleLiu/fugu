@@ -1168,6 +1168,20 @@ fn test_open_failures_ratchet_checks_sign_flip_regression_and_zero_ref() {
     ];
     let err = check_open_failures(&fixed, &expected, false).unwrap_err();
     assert!(err.contains("fail gone row.nonzero"), "{err}");
+
+    // High-precision optical clock reference (e.g. 1e-16 relative error bound): the 10% ratchet
+    // must hold without being masked by an additive floor.
+    let mut clock_expected = OpenFailures::default();
+    clock_expected.fail.insert(
+        "row.clock".into(),
+        FailBound { max_rel_err: Some(6.0e-16), max_abs_err: None, expected_sign: 1 },
+    );
+    let clock_ok = vec![make_score("row.clock", 4.11e14, 4.11e14 * (1.0 + 6.4e-16), Status::Fail)];
+    assert!(check_open_failures(&clock_ok, &clock_expected, false).is_ok());
+    let clock_regressed =
+        vec![make_score("row.clock", 4.11e14, 4.11e14 * (1.0 + 1.0e-15), Status::Fail)];
+    let err = check_open_failures(&clock_regressed, &clock_expected, false).unwrap_err();
+    assert!(err.contains("fail regressed row.clock"), "{err}");
 }
 
 #[test]

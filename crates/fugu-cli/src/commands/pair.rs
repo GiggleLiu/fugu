@@ -12,6 +12,14 @@ use fugu::{
 
 use crate::{parse_field_state, refuse_f, resolve_species_and_state, Cli, Commands};
 
+fn validate_magnetic_projection(flag: &str, m: f64, j: f64) -> Result<()> {
+    ensure!(
+        m.is_finite() && m.abs() <= j + 1.0e-9 && ((j - m) - (j - m).round()).abs() < 1.0e-6,
+        "invalid magnetic projection {flag}={m} for J={j} (expected -J..=J in integer steps)"
+    );
+    Ok(())
+}
+
 pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
     match &cli.command {
         Commands::Pair {
@@ -55,6 +63,8 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                             sp2.j
                         }
                     });
+                    validate_magnetic_projection("--mj", mj1_v, sp1.j)?;
+                    validate_magnetic_projection("--mj2", mj2_v, sp2.j)?;
                     let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
                     let atom2_owned = if let Some(ref sp2_name) = species2 {
                         if sp2_name != &atom1.data.species {
@@ -364,6 +374,8 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         sp2.j
                     }
                 });
+                validate_magnetic_projection("--mj", mj1_v, sp1.j)?;
+                validate_magnetic_projection("--mj2", mj2_v, sp2.j)?;
                 let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
                 let atom2_owned = if let Some(ref sp2_name) = species2 {
                     if sp2_name != &atom1.data.species {
@@ -715,6 +727,8 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         sp2.j
                     }
                 });
+                validate_magnetic_projection("--mj", mj1_v, sp1.j)?;
+                validate_magnetic_projection("--mj2", mj2_v, sp2.j)?;
                 let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
                 let atom2_owned = if let Some(ref sp2_name) = species2 {
                     if sp2_name != &atom1.data.species {

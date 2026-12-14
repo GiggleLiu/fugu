@@ -1413,7 +1413,7 @@ pub fn check_open_failures(
             match bound.max_rel_err {
                 Some(max_rel) if max_rel.is_finite() && max_rel >= 0.0 => {
                     let rel_err = abs_err / score.reference.abs();
-                    let limit = max_rel * OPEN_FAILURE_RATCHET_FACTOR + 1.0e-12;
+                    let limit = max_rel * OPEN_FAILURE_RATCHET_FACTOR * (1.0 + 1.0e-9);
                     if rel_err > limit {
                         writeln!(
                             differences,
@@ -1434,7 +1434,7 @@ pub fn check_open_failures(
         } else {
             match bound.max_abs_err {
                 Some(max_abs) if max_abs.is_finite() && max_abs >= 0.0 => {
-                    let limit = max_abs * OPEN_FAILURE_RATCHET_FACTOR + 1.0e-12;
+                    let limit = max_abs * OPEN_FAILURE_RATCHET_FACTOR * (1.0 + 1.0e-9);
                     if abs_err > limit {
                         writeln!(
                             differences,

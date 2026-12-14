@@ -1014,7 +1014,7 @@ fn drive_at_energies(
 #[derive(Debug, Clone)]
 pub struct SingleAtomStarkModel {
     e0: f64,
-    target_idx: usize,
+    target_idx: Option<usize>,
     diag_e0: Vec<f64>,
     dipole_couplings: Vec<(usize, usize, f64)>,
 }
@@ -1055,23 +1055,19 @@ impl SingleAtomStarkModel {
                 }
             }
         }
-        let target_idx = target_idx.unwrap_or_else(|| {
-            panic!(
-                "SingleAtomStarkModel target state (n={n0}, l={l0}, j={j0}, mj={mj}) is not in the valid valence basis of {}",
-                atom.data.species
-            )
-        });
 
         let diag_e0: Vec<f64> = basis.iter().map(|&(_, _, _, e_au, _)| e_au - e0).collect();
         let mut dipole_couplings = Vec::new();
-        for (i, &(_, l1, j1, _, nu1)) in basis.iter().enumerate() {
-            for (k, &(_, l2, j2, _, nu2)) in basis.iter().enumerate().skip(i + 1) {
-                if l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
-                    let ang = angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
-                    if ang.abs() > 1.0e-12 {
-                        let d = ang * radial_e1_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
-                        if d != 0.0 {
-                            dipole_couplings.push((i, k, d));
+        if target_idx.is_some() {
+            for (i, &(_, l1, j1, _, nu1)) in basis.iter().enumerate() {
+                for (k, &(_, l2, j2, _, nu2)) in basis.iter().enumerate().skip(i + 1) {
+                    if l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
+                        let ang = angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
+                        if ang.abs() > 1.0e-12 {
+                            let d = ang * radial_e1_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
+                            if d != 0.0 {
+                                dipole_couplings.push((i, k, d));
+                            }
                         }
                     }
                 }
@@ -1081,8 +1077,16 @@ impl SingleAtomStarkModel {
         Self { e0, target_idx, diag_e0, dipole_couplings }
     }
 
+    /// Return whether the requested `(n0, l0, j0, mj)` state is present in the valence Stark basis.
+    pub fn has_target(&self) -> bool {
+        self.target_idx.is_some()
+    }
+
     /// Evaluate the exact dressed eigenenergy `E(E_z)` in atomic units.
     pub fn energy_au(&self, e_field_v_cm: f64) -> f64 {
+        let Some(target_idx) = self.target_idx else {
+            return self.e0;
+        };
         if e_field_v_cm.abs() < 1.0e-12 {
             return self.e0;
         }
@@ -1103,7 +1107,7 @@ impl SingleAtomStarkModel {
         let mut best_col = 0usize;
         let mut best_ov = -1.0f64;
         for c in 0..dim {
-            let ov = eig_vecs[(self.target_idx, c)].powi(2);
+            let ov = eig_vecs[(target_idx, c)].powi(2);
             if ov > best_ov {
                 best_ov = ov;
                 best_col = c;
@@ -1166,12 +1170,9 @@ pub fn single_atom_dressed_energy_au(
             }
         }
     }
-    let target_idx = target_idx.unwrap_or_else(|| {
-        panic!(
-            "single_atom_dressed_energy_au target state (n={n0}, l={l0}, j={j0}, mj={mj}) is not in the valid valence basis of {}",
-            atom.data.species
-        )
-    });
+    let Some(target_idx) = target_idx else {
+        return e0;
+    };
 
     let dim = basis.len();
     let mut h = Mat::<f64>::zeros(dim, dim);
