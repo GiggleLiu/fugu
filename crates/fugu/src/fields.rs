@@ -262,6 +262,24 @@ pub fn clausius_mossotti(alpha_au: f64, number_density_m3: f64) -> DielectricEst
     DielectricEstimate { number_density_m3, epsilon_r: eps_r, n_minus_1 }
 }
 
+/// Compute safe `(n_lo, n_hi, l_cap)` bounds for an alkali field basis around `n0 ± dn`.
+///
+/// Always guarantees `n_lo >= 1` (preventing `n - 1` underflow when `n0 == 0`) and caps the
+/// `n_base(l)` pre-scan at `l_hi.min(n_hi.saturating_sub(1))`, the largest accessible orbital
+/// angular momentum in the basis window.
+fn field_basis_bounds(
+    atom: &AlkaliAtom,
+    n0: usize,
+    dn: usize,
+    l_hi: usize,
+) -> (usize, usize, usize) {
+    let n_hi = n0.saturating_add(dn);
+    let l_cap = l_hi.min(n_hi.saturating_sub(1));
+    let n_min_basis = (0..=l_cap).map(|l| atom.data.n_base(l)).min().unwrap_or(1).max(1);
+    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0).max(1);
+    (n_lo, n_hi, l_cap)
+}
+
 /// Non-perturbative DC Stark map for an alkali Rydberg state `(n0, l0, j0, mj)` across
 /// electric fields `e_min..=e_max` (V/cm).
 #[allow(clippy::too_many_arguments)]
@@ -277,10 +295,7 @@ pub fn compute_stark_map(
     dn: usize,
     l_max: usize,
 ) -> StarkResult {
-    let l_hi = l_max.max(l0);
-    let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
-    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
-    let n_hi = n0 + dn;
+    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max.max(l0));
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new(); // (n, l, j, e_au, nu)
     let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();
@@ -288,7 +303,7 @@ pub fn compute_stark_map(
 
     let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
-        for l in 0..=l_hi.min(n - 1) {
+        for l in 0..=l_cap.min(n - 1) {
             let js: Vec<f64> =
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
@@ -446,17 +461,14 @@ pub fn compute_zeeman_map(
     steps: usize,
     dn: usize,
 ) -> ZeemanResult {
-    let l_max = (l0 + 4).min(8);
-    let n_min_basis = (0..=l_max).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
-    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
-    let n_hi = n0 + dn;
+    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l0.saturating_add(4).min(8));
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
     let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();
 
     let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
-        for l in 0..=l_max.min(n - 1) {
+        for l in 0..=l_cap.min(n - 1) {
             if (l as i32 - l0 as i32).rem_euclid(2) != 0 {
                 continue; // Same parity only for Zeeman + diamagnetic
             }
@@ -1097,16 +1109,13 @@ impl SingleAtomStarkModel {
     ) -> Self {
         let e0 = atom.energy_au(n0, l0, j0);
         let ad = atom.data.alpha_d_core_au.value;
-        let l_hi = l_max.max(l0 + 2);
-        let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
-        let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
-        let n_hi = n0 + dn;
+        let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max.max(l0.saturating_add(2)));
         let z_net = atom.data.z_net_f();
 
         let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
         let mut target_idx: Option<usize> = None;
         for n in n_lo..=n_hi {
-            for l in 0..=l_hi.min(n - 1) {
+            for l in 0..=l_cap.min(n - 1) {
                 let js: &[f64] = if l == 0 { &[0.5] } else { &[l as f64 - 0.5, l as f64 + 0.5] };
                 for &j in js {
                     let valid_mj = mj.is_finite()
@@ -1210,17 +1219,14 @@ pub fn single_atom_dressed_energy_au(
     let ef_au = e_field_v_cm / E_AU_V_PER_CM;
     let bf_au = b_field_gauss / B_AU_GAUSS;
     let ad = atom.data.alpha_d_core_au.value;
-    let l_hi = l_max.max(l0 + 2);
-    let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
-    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
-    let n_hi = n0 + dn;
+    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max.max(l0.saturating_add(2)));
     let need_opposite_parity = ef_au.abs() >= 1.0e-15;
 
     let z_net = atom.data.z_net_f();
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
     let mut target_idx: Option<usize> = None;
     for n in n_lo..=n_hi {
-        for l in 0..=l_hi.min(n - 1) {
+        for l in 0..=l_cap.min(n - 1) {
             if !need_opposite_parity && (l as i32 - l0 as i32).rem_euclid(2) != 0 {
                 continue;
             }

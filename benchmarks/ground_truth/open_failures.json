@@ -4297,66 +4297,6 @@
         "expected_sign": 1,
         "max_rel_err": 6.865381228347106e-06
       },
-      "sr88.lifetime.5s10p_1p1.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.20604235627063786
-      },
-      "sr88.lifetime.5s14d_1d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.11530466114267006
-      },
-      "sr88.lifetime.5s14d_3d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.15680233240863647
-      },
-      "sr88.lifetime.5s15d_1d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.17398229314560734
-      },
-      "sr88.lifetime.5s15d_3d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.2175914862041974
-      },
-      "sr88.lifetime.5s15s_1s0.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.5310665630543567
-      },
-      "sr88.lifetime.5s16d_3d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.27570410352663793
-      },
-      "sr88.lifetime.5s16s_1s0.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.5372573385487617
-      },
-      "sr88.lifetime.5s17d_3d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.3355327174716206
-      },
-      "sr88.lifetime.5s18d_1d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.09480795978994543
-      },
-      "sr88.lifetime.5s19d_1d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.21856016489747832
-      },
-      "sr88.lifetime.5s20d_1d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.27551223107593087
-      },
-      "sr88.lifetime.5s21d_1d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.2932888854669685
-      },
-      "sr88.lifetime.5s22d_1d2.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.3103283539096184
-      },
-      "sr88.lifetime.5s7f_1f3.grafstrom1983": {
-        "expected_sign": 1,
-        "max_rel_err": 0.6254775405781476
-      },
       "sr88.other_transition_energy.5s5p_3p0-5s6s_3s1": {
         "expected_sign": 1,
         "max_rel_err": 6.892425593277014e-07

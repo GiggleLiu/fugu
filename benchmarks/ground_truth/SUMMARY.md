@@ -20,7 +20,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |ionization_energy|48|16|6|4|2|0|10|1.76879|66.7%|rel 1.4539e-08|5|1|0|0|0|—|
 |isotope_shift|330|249|238|130|100|8|11|2.16711|56.5%|abs 1.14853 MHz|—|—|—|—|—|0|
 |level_energy|456|298|251|136|115|0|47|2.43439|54.2%|rel 9.59605e-08|191|55|5|0|0|—|
-|lifetime|346|216|193|136|56|1|23|1.40418|70.8%|rel 0.0362931|0|0|65|78|49|—|
+|lifetime|346|198|175|133|41|1|23|1.27596|76.4%|rel 0.024225|0|0|65|75|34|—|
 |magic_wavelength|25|5|5|0|5|0|0|713.361|0.0%|rel 0.00466555|0|1|2|0|2|—|
 |other:blockade_radius|1|1|1|1|0|0|0|1.87045|100.0%|rel 0.187045|0|0|0|0|1|—|
 |other:fine_structure_interval|16|31|28|14|14|0|3|2.82894|50.0%|abs 6.23979 MHz|—|—|—|—|—|0|
@@ -36,7 +36,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |transition_frequency|938|568|374|151|219|4|194|9.18746|40.8%|rel 2.54017e-07|231|119|19|1|0|—|
 |tuneout_wavelength|14|3|2|0|2|0|1|19.1329|0.0%|rel 3.02986e-06|0|2|0|0|0|—|
 
-Unmapped quantities: 137. Unmapped measured rows: 2019.
+Unmapped quantities: 137. Unmapped measured rows: 2037.
 
 ## Ba
 
@@ -240,7 +240,7 @@ Unmapped quantities: 16. Unmapped measured rows: 210.
 |ionization_energy|1|2|1|1|0|0|1|0.734904|100.0%|rel 2.39997e-06|0|1|0|0|0|—|
 |isotope_shift|42|40|39|14|21|4|1|5.29934|40.0%|abs 7.09074 MHz|—|—|—|—|—|0|
 |level_energy|133|99|99|91|8|0|0|1.98573|91.9%|rel 8.82063e-08|99|0|0|0|0|—|
-|lifetime|34|32|29|9|19|1|3|5.20976|32.1%|rel 0.190012|0|0|3|7|18|—|
+|lifetime|34|14|11|6|4|1|3|2.4602|60.0%|rel 0.02111|0|0|3|4|3|—|
 |magic_wavelength|7|3|3|0|3|0|0|9778.2|0.0%|rel 0.00115402|0|1|2|0|0|—|
 |other:level_separation|47|47|47|35|12|0|0|0.529888|74.5%|abs 6.75526 MHz|—|—|—|—|—|0|
 |other:magic_frequency|0|1|1|0|1|0|0|2530.27|0.0%|rel 6.86538e-06|0|1|0|0|0|—|
@@ -250,7 +250,7 @@ Unmapped quantities: 16. Unmapped measured rows: 210.
 |reduced_e1|0|5|0|0|0|0|5|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |transition_frequency|40|24|20|5|15|0|4|29.7603|25.0%|rel 0.000349449|4|3|12|1|0|—|
 
-Unmapped quantities: 58. Unmapped measured rows: 243.
+Unmapped quantities: 58. Unmapped measured rows: 261.
 
 ## Sr+
 

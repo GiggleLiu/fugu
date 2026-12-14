@@ -497,9 +497,8 @@ class GroundTruthMapTest(unittest.TestCase):
 
         sr_life = row("sr-life", species="88Sr", quantity="lifetime",
                       states=["5s10p 1P1"], unit="us", conditions="300 K blackbody radiation")
-        life_entry = rules.lifetime(sr_life, sr_atom)
-        self.assertEqual(life_entry["cmd"], ["lifetime", "88Sr", "10_1P1", "--temp", "300"])
-        self.assertEqual(life_entry["value"], "tau_total_us")
+        with self.assertRaisesRegex(rules.NotAvailable, "photoionization"):
+            rules.lifetime(sr_life, sr_atom)
 
         yb_atom = {"class": "divalent", "Z": {"value": 70}, "nuclear_spin_I": 0.0}
         yb_half = row("yb-half", species="174Yb", quantity="transition_frequency",

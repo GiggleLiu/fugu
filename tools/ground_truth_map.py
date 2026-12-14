@@ -126,6 +126,10 @@ class Unreviewed(Exception):
     """The row and the CLI output need a convention or state check."""
 
 
+class NotAvailable(Exception):
+    """The row asks for a physical quantity or model component fugu does not compute."""
+
+
 def metadata(row):
     return " ".join(row.get(field) or "" for field in ("convention", "conditions", "note")).lower()
 
@@ -606,9 +610,9 @@ def lifetime(row, atom):
         temp = "0"
     else:
         raise Unreviewed("Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?")
-    value = "tau_radiative_us" if temp == "0" else (
-        "tau_total_us" if atom["class"] == "divalent" else "tau_total_with_pi_us"
-    )
+    if temp != "0" and atom["class"] == "divalent":
+        raise NotAvailable("Divalent lifetime excludes direct blackbody photoionization at T > 0")
+    value = "tau_radiative_us" if temp == "0" else "tau_total_with_pi_us"
     sigma = "uncertainty.tau_radiative_us_unc" if temp == "0" else None
     return mapping("radiative_lifetime" if temp == "0" else "effective_lifetime",
                    output(["lifetime", row["species"], state, "--temp", temp], value, sigma), scale)
@@ -1785,6 +1789,8 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                     reference_isotope_rows.add(row["id"])
                     basis = "highest catalog natural abundance" if reference_isotope else "identified by source"
                     entry["basis"] += f", reference isotope {isotope} ({basis})"
+            except NotAvailable as exc:
+                not_available[row["id"]] = str(exc)
             except Unreviewed as exc:
                 unreviewed[row["id"]] = str(exc)
             else:

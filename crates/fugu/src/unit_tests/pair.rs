@@ -295,4 +295,18 @@ fn test_single_atom_stark_model_matches_dressed_energy() {
     assert_eq!(stark_empty.basis_size, 0);
     let zeeman_empty = crate::fields::compute_zeeman_map(&rb, 41, 0, 0.5, 0.0, 0.0, 10.0, 2, 2);
     assert_eq!(zeeman_empty.basis_size, 0);
+
+    // Zero principal quantum number must not underflow `n - 1`, and huge `l_max` must stay bounded.
+    assert_eq!(
+        crate::fields::compute_stark_map(&rb, 0, 0, 0.5, 0.5, 0.0, 0.1, 2, 0, 10).basis_size,
+        0
+    );
+    assert_eq!(
+        crate::fields::compute_zeeman_map(&rb, 0, 0, 0.5, 0.5, 0.0, 10.0, 2, 2).basis_size,
+        0
+    );
+    assert!(!SingleAtomStarkModel::new(&rb, 0, 0, 0.5, 0.5, 0, 10_000_000).has_target());
+    let huge_lmax = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 0, 10_000_000);
+    assert!(huge_lmax.has_target());
+    assert!((huge_lmax.energy_au(100.0) - e0_3d).abs() < 1.0e-12);
 }

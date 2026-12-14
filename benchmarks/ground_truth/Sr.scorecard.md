@@ -1,4 +1,4 @@
-306 judged: 181 pass, 119 fail, 6 no answer. 34 shown for information. 246 not yet mapped.
+288 judged: 178 pass, 104 fail, 6 no answer. 34 shown for information. 246 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -126,35 +126,6 @@ N = 44, median r = 4.46627, within 1: 11 (25.0%), within 3: 17 (38.6%), within 1
 | sr.decay_rate.5s5p_3p2-5s5d_3d3.nist2010 | 6.14 x10^7 s^-1 | 0.0900000 | 3.69623 | -2.44377 | 27.1530 | fail |  |  |
 | sr.decay_rate.5s5p_3p2-5s6s_3s1.nist2010 | 4.2 x10^7 s^-1 | 0.400000 | 3.82483 | -0.375170 | 0.937926 | pass |  |  |
 | sr.decay_rate.5s5p_3p2-5s7s_3s1.nist2010 | 1.55 x10^7 s^-1 | 0.120000 | 0.591202 | -0.958798 | 7.98998 | fail |  |  |
-
-## effective_lifetime
-
-N = 18, median r = 5.73064, within 1: 1 (5.6%), within 3: 3 (16.7%), within 10: 15 (83.3%).
-
-| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.218076 | 0 | 0 | 0 | 3 | 15 | — |
-
-| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
-| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr88.lifetime.5s10p_1p1.grafstrom1983 | 92 ns | 5.00000 | 73.0441 | -18.9559 | 3.79118 | fail | 1355.56[^1] | 7.14[^1] |
-| sr88.lifetime.5s13d_1d2.grafstrom1983 | 410 ns | 20.0000 | 372.271 | -37.7295 | 1.88647 | pass | 14.97[^1] | 56.61[^1] |
-| sr88.lifetime.5s14d_1d2.grafstrom1983 | 408 ns | 12.0000 | 360.956 | -47.0443 | 3.92036 | fail | 61.57[^2] | 169.52[^1] |
-| sr88.lifetime.5s14d_3d2.grafstrom1983 | 247 ns | 8.00000 | 208.270 | -38.7302 | 4.84127 | fail | -1.34[^1] | 48.78[^1] |
-| sr88.lifetime.5s15d_1d2.grafstrom1983 | 340 ns | 10.0000 | 280.846 | -59.1540 | 5.91540 | fail | 161.03[^2] | 341.21[^1] |
-| sr88.lifetime.5s15d_3d2.grafstrom1983 | 282 ns | 11.0000 | 220.639 | -61.3608 | 5.57825 | fail | 1.24[^1] | 57.98[^1] |
-| sr88.lifetime.5s15s_1s0.grafstrom1983 | 1145 ns | 57.0000 | 1753.07 | 608.071 | 10.6679 | fail | -8.39[^1] | 7.52[^1] |
-| sr88.lifetime.5s16d_1d2.grafstrom1983 | 365 ns | 15.0000 | 322.767 | -42.2334 | 2.81556 | pass | 76.99[^2] | 233.05[^1] |
-| sr88.lifetime.5s16d_3d2.grafstrom1983 | 286 ns | 9.00000 | 207.149 | -78.8514 | 8.76126 | fail | 55.00[^1] | 756.40[^1] |
-| sr88.lifetime.5s16s_1s0.grafstrom1983 | 1424 ns | 72.0000 | 2189.05 | 765.054 | 10.6258 | fail | -9.04[^1] | 7.64[^1] |
-| sr88.lifetime.5s17d_1d2.grafstrom1983 | 517 ns | 16.0000 | 506.671 | -10.3288 | 0.645549 | pass | 111.82[^2] | 295.41[^1] |
-| sr88.lifetime.5s17d_3d2.grafstrom1983 | 319 ns | 15.0000 | 211.965 | -107.035 | 7.13566 | fail | 106.52[^2] | 648.83[^1] |
-| sr88.lifetime.5s18d_1d2.grafstrom1983 | 640 ns | 16.0000 | 700.677 | 60.6771 | 3.79232 | fail | 157.58[^2] | 376.78[^1] |
-| sr88.lifetime.5s19d_1d2.grafstrom1983 | 738 ns | 37.0000 | 899.297 | 161.297 | 4.35939 | fail | 88.90[^2] | 198.16[^1] |
-| sr88.lifetime.5s20d_1d2.grafstrom1983 | 866 ns | 40.0000 | 1104.59 | 238.594 | 5.96484 | fail | 99.90[^2] | 214.07[^1] |
-| sr88.lifetime.5s21d_1d2.grafstrom1983 | 1023 ns | 51.0000 | 1323.03 | 300.035 | 5.88303 | fail | 90.35[^2] | 190.96[^1] |
-| sr88.lifetime.5s22d_1d2.grafstrom1983 | 1190 ns | 60.0000 | 1559.29 | 369.291 | 6.15485 | fail | 85.82[^2] | 181.74[^1] |
-| sr88.lifetime.5s7f_1f3.grafstrom1983 | 126 ns | 5.00000 | 47.1898 | -78.8102 | 15.7620 | fail | 105.43[^1] | 26.07[^1] |
 
 ## hyperfine_constant
 
@@ -567,7 +538,7 @@ N = 20, median r = 0.870086, within 1: 12 (60.0%), within 3: 12 (60.0%), within 
 | ionization_energy | 3 | 2 | 1 |  | rel 2.39997e-6 | 0 | 1 | 0 | 0 | 0 | — |
 | isotope_shift | 44 | 40 | 0 | 1 row | abs 7.09074 MHz | — | — | — | — | — | 0 |
 | level_energy | 233 | 99 | 0 |  | rel 8.82063e-8 | 99 | 0 | 0 | 0 | 0 | — |
-| lifetime | 41 | 32 | 4 |  | rel 0.190012 | 0 | 0 | 3 | 7 | 18 | — |
+| lifetime | 41 | 14 | 4 | 18 rows | rel 0.0211100 | 0 | 0 | 3 | 4 | 3 | — |
 | magic_wavelength | 11 | 1 | 10 |  | rel 0.00115402 | 0 | 1 | 2 | 0 | 0 | — |
 | other:level_separation | 47 | 47 | 0 |  | abs 6.75526 MHz | — | — | — | — | — | 0 |
 | other:magic_frequency | 1 | 1 | 0 |  | rel 6.86538e-6 | 0 | 1 | 0 | 0 | 0 | — |
@@ -577,7 +548,7 @@ N = 20, median r = 0.870086, within 1: 12 (60.0%), within 3: 12 (60.0%), within 
 | reduced_e1 | 5 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | transition_frequency | 89 | 24 | 2 |  | rel 0.000349449 | 4 | 3 | 12 | 1 | 0 | — |
 
-Unmapped quantities: 58. Unmapped measured rows: 243.
+Unmapped quantities: 58. Unmapped measured rows: 261.
 
 ## Skip reasons
 
@@ -654,6 +625,24 @@ Unmapped quantities: 58. Unmapped measured rows: 243.
 - `sr87.hyperfine_splitting.core_5p1_2.odahara2026`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
 - `sr87.hyperfine_splitting.core_5s1_2.odahara2026`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
 - `sr87.isotope_shift.5s5p_3p0-5s6d_3d1`. the hyperfine centroid uses a calculated second-order correction
+- `sr88.lifetime.5s10p_1p1.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s13d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s14d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s14d_3d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s15d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s15d_3d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s15s_1s0.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s16d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s16d_3d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s16s_1s0.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s17d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s17d_3d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s18d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s19d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s20d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s21d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s22d_1d2.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
+- `sr88.lifetime.5s7f_1f3.grafstrom1983`. Divalent lifetime excludes direct blackbody photoionization at T > 0
 - `tuneout_wavelength`. Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output
 - `wavelength_air`. follows from the transition-frequency row
 - `wavelength_vacuum`. follows from the transition-frequency row
@@ -671,6 +660,3 @@ Unmapped quantities: 58. Unmapped measured rows: 243.
 - `sr86.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
 - `sr87.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
 - `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. Error: no decay channel in the model for this state
-
-[^1]: the temperature matches, but direct blackbody photoionization is not covered
-[^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.
