@@ -1,9 +1,110 @@
 use super::*;
 
 #[test]
-fn test_atoms_with_two_valence_electrons_are_refused() {
-    let error = hyperfine_a("88Sr", "5S1/2").unwrap_err();
-    assert!(error.contains("2 valence electrons"), "{error}");
+fn test_divalent_hyperfine_input_validation_and_refusals() {
+    let spin_zero = hyperfine_a("88Sr", "5_3P1").unwrap_err();
+    assert!(spin_zero.contains("nuclear spin is zero"), "{spin_zero}");
+    let bad_state = hyperfine_a("87Sr", "5S1/2").unwrap_err();
+    assert!(bad_state.contains("integer-J LSJ state"), "{bad_state}");
+    let j_zero = hyperfine_a("87Sr", "5_3P0").unwrap_err();
+    assert!(j_zero.contains("J = 0"), "{j_zero}");
+    let pauli = hyperfine_a("87Sr", "5_3S1").unwrap_err();
+    assert!(pauli.contains("Pauli-forbidden"), "{pauli}");
+    let core_occ = hyperfine_a("87Sr", "3_3D2").unwrap_err();
+    assert!(core_occ.contains("occupied in the closed-shell core"), "{core_occ}");
+    let high_ord = hyperfine_a("87Sr", "6_3P1").unwrap_err();
+    assert!(high_ord.contains("principal valence states"), "{high_ord}");
+    let high_l = hyperfine_a("87Sr", "4_3F2").unwrap_err();
+    assert!(high_l.contains("l <= 2"), "{high_l}");
+}
+
+#[test]
+fn test_divalent_hyperfine_sector_9be_invariants_and_json_cache_round_trip() {
+    let (nuc, charge) = NuclearData::for_species("9Be").unwrap();
+    let radius = nuc.r_rms_fm.as_ref().unwrap().value;
+    let mu = nuc.mu_n.as_ref().unwrap().value;
+    let q = nuc.q_barn.as_ref().map(|q| q.value);
+    let mut cfg = DcbConfig::standard(nuc.z, Some(nuc.a), charge + 2);
+    cfg.l_max = 2;
+    cfg.r_max = 25.0;
+    cfg.n_spans = 16;
+    cfg.order_k = 5;
+    cfg.n_gauss = 7;
+    cfg.nuclear = NuclearModel::fermi_with_diffuseness(
+        nuc.z,
+        radius,
+        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
+    );
+    let (table, complete) =
+        solve_divalent_hyperfine_sector(cfg.clone(), 2, 3, 3, 1, 1, 8, nuc.spin.value, mu, q)
+            .unwrap();
+    assert!(complete, "9Be J=1 odd sector must resolve completely");
+
+    // Adaptive root search must step past 2p^2 3P1 in 9Be J=1 even to resolve both 3S1 and 3D1.
+    let mut cfg_d = cfg;
+    cfg_d.r_max = 35.0;
+    cfg_d.n_spans = 24;
+    let (even_j1, even_j1_complete) =
+        solve_divalent_hyperfine_sector(cfg_d, 2, 4, 3, 1, 0, 8, nuc.spin.value, mu, q).unwrap();
+    assert!(even_j1_complete, "9Be J=1 even sector must resolve completely");
+    assert!(find_divalent_entry(&even_j1, 0, 1).is_some(), "9Be 3_3S1 must resolve");
+    assert!(find_divalent_entry(&even_j1, 2, 1).is_some(), "9Be 3_3D1 must resolve past 2p^2 3P1");
+
+    // JSON disk-cache serialization must succeed and round-trip without loss.
+    let bytes =
+        serde_json::to_vec(&table).expect("divalent sector table must be JSON-serializable");
+    let decoded: DivalentHyperfineSectorTable =
+        serde_json::from_slice(&bytes).expect("divalent sector table must deserialize");
+    assert_eq!(decoded.len(), 2);
+
+    let p1 = find_divalent_entry(&decoded, 1, 1).expect("9Be 2_3P1 must resolve");
+    let sing = find_divalent_entry(&decoded, 1, 0).expect("9Be 2_1P1 must resolve");
+    // Signs follow negative mu_n on 3P1, bare 2p CI differs from correlated DEA, and cavity is localized.
+    assert!(p1.a_mhz < 0.0 && p1.a_df_mhz < 0.0 && (p1.a_mhz - p1.a_df_mhz).abs() > 1.0);
+    assert!(p1.b_mhz.is_some_and(|b| b < 0.0) && p1.b_df_mhz.is_some_and(|b| b < 0.0));
+    assert!(sing.a_mhz.is_finite() && sing.a_mhz.abs() < p1.a_mhz.abs());
+    assert!(p1.box_edge_weight >= 0.0 && p1.box_edge_weight < WARN_EDGE_WEIGHT);
+
+    // Coherent outer-10% edge overlap must include off-diagonal radial interference terms.
+    let mut cfg_box = DcbConfig::coulomb_only(4, Some(9), 2);
+    cfg_box.l_max = 1;
+    cfg_box.r_max = 14.0;
+    cfg_box.n_spans = 14;
+    cfg_box.order_k = 5;
+    cfg_box.n_gauss = 7;
+    let df = DiracFockAtom::solve(cfg_box);
+    let lcc = LccsdConfig { l_max: 1, n_virt_per_kappa: 3, k_max: 2, ..LccsdConfig::default() };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let edge_mats = virtual_edge_overlap_matrices(&df, &cs);
+    let s0 = cs.virt_by_kap[&-1][0];
+    let p0 = cs.virt_by_kap[&-2][0];
+    let p1_orb = cs.virt_by_kap[&-2][1];
+    let pairs = [
+        crate::dcb::cc::dea::DeaPair { a: s0, b: p0 },
+        crate::dcb::cc::dea::DeaPair { a: s0, b: p1_orb },
+    ];
+    let inv_sqrt2 = std::f64::consts::FRAC_1_SQRT_2;
+    let w_plus = coherent_2p_box_edge_weight(&cs, &edge_mats, &pairs, 1, &[inv_sqrt2, inv_sqrt2]);
+    let w_minus = coherent_2p_box_edge_weight(&cs, &edge_mats, &pairs, 1, &[inv_sqrt2, -inv_sqrt2]);
+    assert!(
+        (w_plus - w_minus).abs() > 1e-8,
+        "coherent 2p edge diagnostic must reflect radial interference: plus={w_plus:e} minus={w_minus:e}"
+    );
+
+    // Neutral-screened principal-orbital verification must accept `ns np` and `ns (n+1)s` while
+    // rejecting excited `ns (n+1)p` and `ns (n+2)s` states so higher series members can never
+    // be substituted for unresolved principal terms.
+    let s1 = cs.virt_by_kap[&-1][1];
+    let s2 = cs.virt_by_kap[&-1][2];
+    let principal = ScreenedPrincipalOrbitals::build(&df, &cs);
+    assert!(principal.matches_principal(&cs, &pairs, 1, &[1.0, 0.0], 1));
+    assert!(!principal.matches_principal(&cs, &pairs, 1, &[0.0, 1.0], 1));
+    let s_pairs = [
+        crate::dcb::cc::dea::DeaPair { a: s0, b: s1 },
+        crate::dcb::cc::dea::DeaPair { a: s0, b: s2 },
+    ];
+    assert!(principal.matches_principal(&cs, &s_pairs, 1, &[1.0, 0.0], 0));
+    assert!(!principal.matches_principal(&cs, &s_pairs, 1, &[0.0, 1.0], 0));
 }
 
 #[test]

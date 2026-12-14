@@ -13,6 +13,8 @@ use colmat::{Col, Mat, Par};
 
 #[path = "oracle/curvature.rs"]
 mod curvature;
+#[path = "oracle/dea.rs"]
+mod dea;
 #[path = "oracle/ea.rs"]
 mod ea;
 #[path = "oracle/ee_electric.rs"]

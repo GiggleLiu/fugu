@@ -6,7 +6,7 @@ fn test_dirac_fock_supplies_a_fraction_of_the_correlated_hyperfine_constant() {
     for (species, state) in [("87Rb", "5S1/2"), ("133Cs", "6S1/2"), ("133Cs", "6P1/2")] {
         match hyperfine_a(species, state) {
             Ok(hfs) => {
-                let ratio = hfs.a_df_mhz / hfs.a_mhz;
+                let ratio = hfs.a_df_mhz.expect("one-valence DF baseline") / hfs.a_mhz;
                 if hfs.a_mhz.signum() != hfs.nuclear.mu_n.signum() || !(0.35..0.95).contains(&ratio)
                 {
                     failures.push(format!(
@@ -45,4 +45,82 @@ fn test_a_state_that_does_not_fit_the_radial_box_is_refused() {
         let error = hyperfine_a("87Rb", state).unwrap_err();
         assert!(error.contains("radial box"), "{error}");
     }
+}
+
+#[test]
+fn test_divalent_hyperfine_a_and_b_match_experiment_via_dea_eom_ccsd() {
+    // 9Be 2s2p 3P1 & 3P2 (Blachman & Lurio 1967): A(3P1) = -139.373, A(3P2) = -124.537, B(3P2) = +1.429 MHz
+    let cache_dir =
+        std::env::temp_dir().join(format!("fugu_dea_hfs_cache_val_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    let be_3p1 = fugu::hyperfine_a_with_cache("9Be", "2_3P1", Some(&cache_dir)).unwrap();
+    assert_eq!(be_3p1.methods, [Method::DeaEomCcsd]);
+    assert!(be_3p1.a_df_mhz.is_none() && be_3p1.b_df_mhz.is_none());
+    assert!(be_3p1.a_2p_ci_mhz.is_some() && be_3p1.b_2p_ci_mhz.is_some());
+    assert!(
+        std::fs::read_dir(&cache_dir).unwrap().next().is_some(),
+        "9Be 2_3P1 must populate the divalent hyperfine disk cache"
+    );
+    let be_1p1 = fugu::hyperfine_a_with_cache("9Be", "2_1P1", Some(&cache_dir)).unwrap();
+    assert_eq!(be_1p1.methods, [Method::DeaEomCcsd]);
+    assert!(be_1p1.a_mhz.is_finite());
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    assert!(
+        (be_3p1.a_mhz - (-139.373)).abs() / 139.373 < 0.08,
+        "9Be 2_3P1 A = {} MHz (ref -139.373)",
+        be_3p1.a_mhz
+    );
+    let be_3p2 = hyperfine_a("9Be", "2_3P2").unwrap();
+    assert_eq!(be_3p2.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (be_3p2.a_mhz - (-124.537)).abs() / 124.537 < 0.08,
+        "9Be 2_3P2 A = {} MHz (ref -124.537)",
+        be_3p2.a_mhz
+    );
+    assert!(
+        be_3p2.b_mhz.is_some_and(|b| (b - 1.429).abs() / 1.429 < 0.25),
+        "9Be 2_3P2 B = {:?} MHz (ref +1.429)",
+        be_3p2.b_mhz
+    );
+
+    // 43Ca 4s4p 3P1 (Tang 2025): A = -198.871 MHz, B = +2.672 MHz
+    let ca_3p1 = hyperfine_a("43Ca", "4_3P1").unwrap();
+    assert_eq!(ca_3p1.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (ca_3p1.a_mhz - (-198.871)).abs() / 198.871 < 0.12,
+        "43Ca 4_3P1 A = {} MHz (ref -198.871)",
+        ca_3p1.a_mhz
+    );
+    assert!(
+        ca_3p1.b_mhz.is_some_and(|b| b > 0.0 && (b - 2.672).abs() / 2.672 < 0.25),
+        "43Ca 4_3P1 B = {:?} MHz (ref +2.672)",
+        ca_3p1.b_mhz
+    );
+
+    // 87Sr 5s5p 3P1 & 3P2: A(3P1) = -260.084, B(3P1) = -35.658; A(3P2) = -212.765, B(3P2) = +67.215 MHz
+    let sr_3p1 = hyperfine_a("87Sr", "5_3P1").unwrap();
+    assert_eq!(sr_3p1.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (sr_3p1.a_mhz - (-260.084)).abs() / 260.084 < 0.12,
+        "87Sr 5_3P1 A = {} MHz (ref -260.084)",
+        sr_3p1.a_mhz
+    );
+    assert!(
+        sr_3p1.b_mhz.is_some_and(|b| b < 0.0 && (b - (-35.658)).abs() / 35.658 < 0.25),
+        "87Sr 5_3P1 B = {:?} MHz (ref -35.658)",
+        sr_3p1.b_mhz
+    );
+
+    let sr_3p2 = hyperfine_a("87Sr", "5_3P2").unwrap();
+    assert_eq!(sr_3p2.methods, [Method::DeaEomCcsd]);
+    assert!(
+        (sr_3p2.a_mhz - (-212.765)).abs() / 212.765 < 0.12,
+        "87Sr 5_3P2 A = {} MHz (ref -212.765)",
+        sr_3p2.a_mhz
+    );
+    assert!(
+        sr_3p2.b_mhz.is_some_and(|b| b > 0.0 && (b - 67.215).abs() / 67.215 < 0.25),
+        "87Sr 5_3P2 B = {:?} MHz (ref +67.215)",
+        sr_3p2.b_mhz
+    );
 }

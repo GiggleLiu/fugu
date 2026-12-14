@@ -324,3 +324,42 @@ fn test_fno_basis_preserves_orthonormality_and_unitary_invariance() {
     assert_eq!(res.channels[&-1].n_kept_secondary, 3);
     assert_eq!(res.channels[&1].n_kept_secondary, 3);
 }
+
+#[test]
+fn test_valence_2p_ci_virtual_rdm_is_symmetric_psd_and_trace_normalized() {
+    let mut cfg = DcbConfig::coulomb_only(4, Some(9), 2);
+    cfg.r_max = 25.0;
+    cfg.n_spans = 14;
+    cfg.l_max = 2;
+    cfg.order_k = 5;
+    cfg.n_gauss = 7;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let lcc = LccsdConfig { l_max: 2, n_virt_per_kappa: 5, k_max: 4, ..LccsdConfig::default() };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let rdm = compute_valence_2p_ci_virtual_rdm(&cs);
+    assert!(!rdm.is_empty());
+    let mut spin_trace = 0.0;
+    for (&kap, m) in &rdm {
+        let n = m.nrows();
+        assert_eq!(n, m.ncols());
+        for i in 0..n {
+            for j in 0..n {
+                assert!(
+                    (m[(i, j)] - m[(j, i)]).abs() < 1e-13,
+                    "2p CI RDM not symmetric kap={kap} ({i},{j})"
+                );
+            }
+        }
+        let (evals, _) = crate::linalg::symmetric_eigen(m);
+        for &ev in &evals {
+            assert!(ev >= -1e-12, "2p CI RDM has negative eigenvalue {ev} at kap={kap}");
+            spin_trace += (2.0 * j_from_kappa(kap) + 1.0) * ev;
+        }
+    }
+    // Averaged over 7 sectors, each contributing 2 electrons in spin-orbital trace => 14.0.
+    assert!(
+        (spin_trace - 14.0).abs() < 1e-10,
+        "expected spin-orbital trace 14.0 across 7 two-electron sectors, got {spin_trace}"
+    );
+}

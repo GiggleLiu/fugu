@@ -110,6 +110,202 @@ fn test_beryllium_excitation_properties() -> Result<()> {
 }
 
 #[test]
+fn test_beryllium_dea_properties() -> Result<()> {
+    let report = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 2,
+        n_fno: 3,
+        n_spans: 16,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        use_dea: true,
+        nuclear_moments: Some(NuclearMoments {
+            spin_i: 1.5,
+            mu_nm: -1.17743,
+            q_barn: Some(0.0529),
+        }),
+        ..Default::default()
+    })?;
+    assert_eq!(report.sector_kind, CcSectorKind::TwoValenceDea);
+    assert_eq!(report.states[0].label, "1S0");
+    assert_eq!(report.states[0].energy_au, 0.0);
+    assert_eq!(report.states[0].methods, [Method::DeaEomCcsd]);
+    assert!(
+        report.states.iter().all(|s| s.energy_cm < 80_000.0),
+        "unbound continuum cavity state leaked into DEA report: {:?}",
+        report.states.iter().map(|s| (&s.label, s.energy_cm)).collect::<Vec<_>>()
+    );
+    for (label, g) in [("J=1 odd #0", 1.5), ("J=1 odd #1", 1.0), ("J=2 odd #0", 1.5)] {
+        let state = report.states.iter().find(|s| s.label == label).unwrap();
+        assert!((state.g_j.unwrap() - g).abs() < 0.02, "{label} g_J={:?}", state.g_j);
+        assert!(state.hfs_a_mhz.unwrap().is_finite() && state.hfs_a_mhz.unwrap() != 0.0);
+        assert!(state.hfs_b_mhz.unwrap().is_finite() && state.hfs_b_mhz.unwrap() != 0.0);
+    }
+    assert!(report.transitions.iter().any(|t| t.multipole == "E1" && t.lower == "1S0"));
+    assert_lines(&report);
+
+    let err = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 14,
+        include_polarizability: false,
+        use_dea: true,
+        include_triples: true,
+        ..Default::default()
+    })
+    .unwrap_err();
+    assert!(err.to_string().contains("triples"), "{err}");
+
+    let pol_err = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 14,
+        include_polarizability: true,
+        use_dea: true,
+        ..Default::default()
+    })
+    .unwrap_err();
+    assert!(pol_err.to_string().contains("polarizabilit"), "{pol_err}");
+
+    // An inadequate n_fno=1 basis where the lowest J=0 even root is not ns^2-dominated must not
+    // be mislabeled as "1S0".
+    let tiny = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 1,
+        n_spans: 16,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert_eq!(tiny.states[0].label, "J=0 even #0");
+
+    let cancel = CancelToken::new();
+    cancel.cancel();
+    let cancelled = compute_cc_properties_bounded(
+        &CcConfig {
+            z: 4,
+            mass_number: Some(9),
+            l_max: 1,
+            n_fno: 2,
+            n_spans: 14,
+            include_polarizability: false,
+            use_dea: true,
+            ..Default::default()
+        },
+        ResourceBudget::default(),
+        Some(&cancel),
+    )
+    .unwrap_err();
+    assert!(cancelled.to_string().to_lowercase().contains("cancel"), "{cancelled}");
+
+    // Electronic energies and normalized A/g_I must be strictly independent of nuclear_moments.
+    let bare = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 16,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    let with_nuc = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 16,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        use_dea: true,
+        nuclear_moments: Some(NuclearMoments {
+            spin_i: 1.5,
+            mu_nm: -1.17743,
+            q_barn: Some(0.0529),
+        }),
+        ..Default::default()
+    })?;
+    for (a, b) in bare.states.iter().zip(&with_nuc.states) {
+        assert!((a.energy_cm - b.energy_cm).abs() < 1e-12, "nuclear moments shifted energy");
+        assert!(
+            (a.hfs_a_per_gi_mhz.unwrap() - b.hfs_a_per_gi_mhz.unwrap()).abs() < 1e-12,
+            "nuclear moments shifted A/g_I"
+        );
+    }
+
+    // Preflight workspace estimates for Mg (l=3, nv=4) and Be (l=3, nv=6) must conservatively bound RSS.
+    let mg_est = estimate_cc_properties_workspace(&CcConfig {
+        z: 12,
+        mass_number: Some(24),
+        l_max: 3,
+        n_fno: 4,
+        n_spans: 16,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert!(
+        mg_est.total_bytes > 500 * 1024 * 1024,
+        "expected conservative Mg DEA workspace estimate > 500 MiB, got {} MiB",
+        mg_est.total_bytes / (1024 * 1024)
+    );
+    let be_v6_est = estimate_cc_properties_workspace(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 3,
+        n_fno: 6,
+        n_spans: 10,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert!(
+        be_v6_est.total_bytes > 500 * 1024 * 1024,
+        "expected conservative Be (l=3, nv=6) DEA workspace estimate > 500 MiB, got {} MiB",
+        be_v6_est.total_bytes / (1024 * 1024)
+    );
+    Ok(())
+}
+
+#[test]
+fn test_scandium_ion_dea_ground_energy_is_nonnegative() -> Result<()> {
+    // Sc+ (Z=21, ion_charge=1, [Ar] + 2 valence electrons) has a non-1S0 (3d4s) ground state:
+    // excitation energies must be anchored to the lowest bound root across all solved sectors.
+    let report = compute_cc_properties(&CcConfig {
+        z: 21,
+        mass_number: Some(45),
+        ion_charge: 1,
+        l_max: 2,
+        n_fno: 2,
+        n_spans: 14,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert_eq!(report.sector_kind, CcSectorKind::TwoValenceDea);
+    assert!(report.states.iter().all(|s| s.energy_au >= 0.0 && s.energy_cm >= 0.0));
+    let ground = report
+        .states
+        .iter()
+        .find(|s| s.energy_au == 0.0)
+        .expect("expected a zero-excitation ground state");
+    assert_eq!(ground.lifetime_s, None, "ground state must have no lower radiative decay");
+    assert!(
+        report.states.iter().all(|s| s.label != "1S0" || s.energy_au == 0.0),
+        "non-ground J=0 even state must not be labeled 1S0"
+    );
+    Ok(())
+}
+
+#[test]
 fn test_rejects_open_shell_carbon() {
     let error = compute_cc_properties(&CcConfig { z: 6, ..Default::default() }).unwrap_err();
     assert!(error.to_string().contains("not a supported neutral closed-shell reference"));

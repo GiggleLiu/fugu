@@ -11,18 +11,23 @@ use crate::dcb::all_order::{
     residual_converged, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
 };
 use crate::dcb::bspline::{kappa_from_lj, l_from_kappa, DiracSpinor};
-use crate::dcb::cc::driver::EA_CHANNELS;
+use crate::dcb::cc::dea::{
+    bare_2p_reduced_expectation, coherent_2p_virtual_1rdm, DeaHamiltonian, DeaRoot, DeaTensor,
+};
+use crate::dcb::cc::driver::{outer_closed_nl_cutoff, EA_CHANNELS};
 use crate::dcb::cc::ea::{EaHamiltonian, EaTensor};
 use crate::dcb::dirac_fock::{
     validate_closed_core, DcbConfig, DiracFockAtom, VALID_CLOSED_CORE_ELECTRONS,
 };
 use crate::dcb::fno::{
-    build_fno_coulomb_space_with_multipoles, operator_response_virtual_rdms, FnoConfig,
+    build_fno_coulomb_space_with_multipoles, compute_valence_2p_ci_virtual_rdm,
+    operator_response_virtual_rdms, FnoConfig,
 };
 use crate::dcb::hyperfine::{
     a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs, reduced_e2_hfs_matrix, reduced_m1,
     reduced_m1_matrix, NuclearMagnetizationModel, UniformBall,
 };
+use crate::dcb::multipole::{lande_g, reduced_magnetic_dipole_matrix_with_qed};
 use crate::dcb::nucleus::{NuclearModel, DEFAULT_FERMI_SKIN_FM};
 use crate::nuclear_data::{NuclearData, NuclearRecord};
 use crate::Method;
@@ -78,9 +83,15 @@ pub struct HyperfineAOutput {
     pub species: String,
     pub state: String,
     pub a_mhz: f64,
-    pub a_df_mhz: f64,
+    /// Uncorrelated Dirac-Fock baseline A (present for one-valence atoms/ions; `None` for two-valence DEA).
+    pub a_df_mhz: Option<f64>,
     pub b_mhz: Option<f64>,
+    /// Uncorrelated Dirac-Fock baseline B (present for one-valence atoms/ions with B; `None` for two-valence DEA).
     pub b_df_mhz: Option<f64>,
+    /// Bare undressed two-particle CI baseline A (present for two-valence DEA; `None` for one-valence).
+    pub a_2p_ci_mhz: Option<f64>,
+    /// Bare undressed two-particle CI baseline B (present for two-valence DEA with B; `None` for one-valence).
+    pub b_2p_ci_mhz: Option<f64>,
     pub b_reason: Option<String>,
     pub bohr_weisskopf_rel_shift: f64,
     pub box_edge_weight: f64,
@@ -310,9 +321,11 @@ pub fn hyperfine_a_qdt_scaled(
         species: anchor_out.species,
         state: target_label,
         a_mhz: anchor_out.a_mhz * scale,
-        a_df_mhz: anchor_out.a_df_mhz * scale,
+        a_df_mhz: anchor_out.a_df_mhz.map(|a| a * scale),
         b_mhz: anchor_out.b_mhz.map(|b| b * scale),
         b_df_mhz: anchor_out.b_df_mhz.map(|b| b * scale),
+        a_2p_ci_mhz: anchor_out.a_2p_ci_mhz.map(|a| a * scale),
+        b_2p_ci_mhz: anchor_out.b_2p_ci_mhz.map(|b| b * scale),
         b_reason: anchor_out.b_reason,
         bohr_weisskopf_rel_shift: anchor_out.bohr_weisskopf_rel_shift,
         box_edge_weight: anchor_out.box_edge_weight,
@@ -371,9 +384,12 @@ pub fn hyperfine_a_with_cache(
     let closed_shell =
         VALID_CLOSED_CORE_ELECTRONS.iter().rfind(|&&count| count <= electrons).unwrap();
     let valence = electrons - closed_shell;
+    if valence == 2 {
+        return divalent_hyperfine_with_cache(species, state, nucleus, charge, cache_dir);
+    }
     if valence != 1 {
         return Err(format!(
-            "hyperfine A requires one valence electron; {species} has {valence} valence electrons"
+            "hyperfine A requires one or two valence electrons; {species} has {valence} valence electrons"
         ));
     }
     let z_net = charge + 1;
@@ -490,9 +506,11 @@ pub fn hyperfine_a_with_cache(
         species,
         state: label,
         a_mhz: constants.a_mhz,
-        a_df_mhz: constants.a_df_mhz,
+        a_df_mhz: Some(constants.a_df_mhz),
         b_mhz: constants.b_mhz,
         b_df_mhz: constants.b_df_mhz,
+        a_2p_ci_mhz: None,
+        b_2p_ci_mhz: None,
         b_reason: b_reason.map(str::to_owned),
         bohr_weisskopf_rel_shift: constants.bohr_weisskopf_rel_shift,
         box_edge_weight: constants.box_edge_weight,
@@ -515,7 +533,7 @@ pub fn hyperfine_a_with_cache(
     })
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 struct HyperfineConstants {
     a_mhz: f64,
     a_df_mhz: f64,
@@ -694,6 +712,716 @@ fn solve_hyperfine_table(
         .iter()
         .map(|&(k, ord)| (k, solve_channel(k, ord).map_err(|err| err.to_string())))
         .collect())
+}
+
+fn parse_divalent_state(state: &str) -> Result<StateSpec, String> {
+    let parsed = StateSpec::parse(state).map_err(|err| err.to_string())?;
+    let integer_spin = parsed.s == 0.0 || parsed.s == 1.0;
+    let integer_j = parsed.j >= 0.0 && (parsed.j - parsed.j.round()).abs() < 1e-9;
+    if parsed.f.is_some() || !integer_spin || !integer_j || parsed.n <= parsed.l {
+        return Err(
+            "divalent hyperfine requires an integer-J LSJ state (e.g. 5_3P1, 5_3P2, 4_3D2) with no F"
+                .into(),
+        );
+    }
+    if parsed.j < 1.0 {
+        return Err(format!(
+            "hyperfine A is undefined for {} (J = 0 has no diagonal hyperfine splitting)",
+            parsed.display_label()
+        ));
+    }
+    let lf = parsed.l as f64;
+    if parsed.j < (lf - parsed.s).abs() - 1e-9 || parsed.j > lf + parsed.s + 1e-9 {
+        return Err(format!(
+            "invalid divalent LSJ term {}: J={} violates |L-S| <= J <= L+S",
+            parsed.display_label(),
+            parsed.j
+        ));
+    }
+    if parsed.l > 2 {
+        return Err(format!(
+            "divalent hyperfine currently supports low-lying S, P, and D states (l <= 2); got {}",
+            parsed.display_label()
+        ));
+    }
+    Ok(parsed)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct DivalentSectorEntry {
+    l: usize,
+    s: usize,
+    constants: HyperfineConstants,
+}
+
+type DivalentHyperfineSectorTable = Vec<DivalentSectorEntry>;
+
+fn find_divalent_entry(
+    table: &[DivalentSectorEntry],
+    l: usize,
+    s: usize,
+) -> Option<&HyperfineConstants> {
+    table.iter().find(|entry| entry.l == l && entry.s == s).map(|entry| &entry.constants)
+}
+
+fn divalent_hyperfine_with_cache(
+    species: &str,
+    state: &str,
+    nucleus: &NuclearRecord,
+    charge: u32,
+    cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    let z = nucleus.z;
+    let spin = nucleus.spin.value;
+    if spin == 0.0 {
+        return Err(format!("hyperfine A is undefined for {species}: nuclear spin is zero"));
+    }
+    let mu = nucleus
+        .mu_n
+        .as_ref()
+        .filter(|mu| mu.value != 0.0)
+        .ok_or_else(|| format!("no nonzero nuclear magnetic moment for {species}"))?;
+    let radius = nucleus
+        .r_rms_fm
+        .as_ref()
+        .ok_or_else(|| format!("no evaluated nuclear charge radius for {species}"))?;
+    let z_net = charge + 2;
+    let core = validate_closed_core(z, z_net)?;
+    if core.is_empty() {
+        return Err(format!(
+            "DEA-EOM-CCSD hyperfine requires a nonempty closed-shell X^2+ core (Z >= 4); got {species}"
+        ));
+    }
+    let parsed = parse_divalent_state(state)?;
+    let label = parsed.display_label();
+    let s_int = parsed.s.round() as usize;
+    let j_tot = parsed.j.round() as usize;
+    let parity = (parsed.l % 2) as u8;
+
+    let n_s0 = 1 + core.iter().filter(|&&(_, l, _, _)| l == 0).count();
+    let kap_l = -((parsed.l as i32) + 1);
+    let n_l0 = parsed.l + 1 + core.iter().filter(|&&(_, _, _, k)| k == kap_l).count();
+    let ord = if parsed.l == 0 {
+        if parsed.n <= n_s0 {
+            return Err(format!(
+                "{label} is Pauli-forbidden or occupied in the ground ns^2 shell (lowest 3S1 is {}_3S1)",
+                n_s0 + 1
+            ));
+        }
+        parsed.n - (n_s0 + 1)
+    } else {
+        if parsed.n < n_l0 {
+            return Err(format!("{label} is occupied in the closed-shell core"));
+        }
+        parsed.n - n_l0
+    };
+    if ord != 0 {
+        return Err(format!(
+            "divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s); {label} is higher-lying (ordinal {ord})"
+        ));
+    }
+
+    if expected_divalent_sector_terms(j_tot, parity).is_none() {
+        return Err(format!(
+            "unsupported divalent hyperfine sector (J={j_tot}, parity={parity}) for {label}"
+        ));
+    }
+
+    const DEA_L_MAX: usize = 3;
+    const DEA_N_FNO: usize = 4;
+    const DEA_R_MAX: f64 = 40.0;
+    const DEA_N_SPANS: usize = 32;
+    const DEA_MAX_CORE_NL: usize = 3;
+    const DEA_MAX_SECTOR_ROOTS: usize = 8;
+
+    let occupied_l = core.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
+    let mut cfg = DcbConfig::standard(z, Some(nucleus.a), z_net);
+    cfg.l_max = DEA_L_MAX.max(occupied_l);
+    cfg.r_max = DEA_R_MAX;
+    cfg.n_spans = DEA_N_SPANS;
+    cfg.order_k = cfg.order_k.max(cfg.l_max + 3);
+    cfg.n_gauss = cfg.order_k + 2;
+    cfg.nuclear = NuclearModel::fermi_with_diffuseness(
+        z,
+        radius.value,
+        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
+    );
+    let q = nucleus.q_barn.as_ref();
+    let q_value = q.map(|q| q.value);
+    let magnetization_model = UniformBall::from_nuclear_model(&cfg.nuclear);
+
+    let solve = || {
+        solve_divalent_hyperfine_sector(
+            cfg,
+            DEA_L_MAX,
+            DEA_N_FNO,
+            DEA_MAX_CORE_NL,
+            j_tot,
+            parity,
+            DEA_MAX_SECTOR_ROOTS,
+            spin,
+            mu.value,
+            q_value,
+        )
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let table = if let Some(dir) = cache_dir {
+        let key = (
+            env!("CARGO_PKG_VERSION"),
+            z,
+            nucleus.a,
+            charge,
+            radius.value,
+            spin,
+            mu.value,
+            q_value,
+            DEA_L_MAX,
+            DEA_N_FNO,
+            DEA_R_MAX,
+            DEA_N_SPANS,
+            DEA_MAX_CORE_NL,
+            j_tot,
+            parity,
+            DEA_MAX_SECTOR_ROOTS,
+        );
+        let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
+        let hash = crate::disk_cache::fnv1a(&inputs);
+        let path = dir.join(format!(
+            "hyperfine_dea_v3_z{z}_a{}_q{charge}_j{j_tot}_p{parity}_{hash:016x}.json",
+            nucleus.a
+        ));
+        let cached = std::fs::read(&path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<DivalentHyperfineSectorTable>(&bytes).ok());
+        if let Some(table) = cached {
+            table
+        } else {
+            let (table, complete) = solve()?;
+            if complete {
+                serde_json::to_vec(&table)
+                    .ok()
+                    .and_then(|bytes| {
+                        let cached = serde_json::from_slice(&bytes).ok()?;
+                        let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
+                        Some(cached)
+                    })
+                    .unwrap_or(table)
+            } else {
+                table
+            }
+        }
+    } else {
+        solve()?.0
+    };
+    #[cfg(target_arch = "wasm32")]
+    let table = {
+        let _ = cache_dir;
+        solve()?.0
+    };
+
+    let constants = find_divalent_entry(&table, parsed.l, s_int).ok_or_else(|| {
+        format!(
+            "DEA-EOM-CCSD sector (J={j_tot}, parity={parity}) did not resolve a dominant ns n{} state for {species} {label}",
+            crate::constants::l_letter(parsed.l)
+        )
+    })?;
+    if constants.box_edge_weight > MAX_EDGE_WEIGHT {
+        return Err(format!(
+            "{label} outside the radial box range: outer-10% probability {:.3e} exceeds {MAX_EDGE_WEIGHT} in the {DEA_R_MAX} a0 cavity",
+            constants.box_edge_weight
+        ));
+    }
+    let b_reason = if spin < 1.0 {
+        Some("I < 1 (no nuclear electric quadrupole moment)")
+    } else if q.is_none() {
+        Some("no evaluated nuclear quadrupole moment Q_barn")
+    } else {
+        None
+    };
+    let suffix = if charge == 1 { "+" } else { "" };
+    let species_name = format!("{}{suffix}", nucleus.isotope);
+    let box_warning = (constants.box_edge_weight > WARN_EDGE_WEIGHT).then(|| {
+        format!(
+            "outer-10% probability {:.3e} in the {DEA_R_MAX} a0 cavity exceeds {:.1e}; clamped-wall compression can bias hyperfine A by several percent",
+            constants.box_edge_weight, WARN_EDGE_WEIGHT
+        )
+    });
+    Ok(HyperfineAOutput {
+        methods: vec![Method::DeaEomCcsd],
+        species: species_name,
+        state: label,
+        a_mhz: constants.a_mhz,
+        a_df_mhz: None,
+        b_mhz: constants.b_mhz,
+        b_df_mhz: None,
+        a_2p_ci_mhz: Some(constants.a_df_mhz),
+        b_2p_ci_mhz: constants.b_df_mhz,
+        b_reason: b_reason.map(str::to_owned),
+        bohr_weisskopf_rel_shift: constants.bohr_weisskopf_rel_shift,
+        box_edge_weight: constants.box_edge_weight,
+        box_warning,
+        ccsd_converged: true,
+        nuclear: NuclearInputs {
+            spin,
+            spin_source: nucleus.spin.source.clone(),
+            mu_n: mu.value,
+            sigma: mu.sigma,
+            source: mu.source.clone(),
+            locator: mu.locator.clone(),
+            q_barn: q_value,
+            q_sigma: q.and_then(|q| q.sigma),
+            q_source: q.map(|q| q.source.clone()),
+            magnetization_model,
+        },
+        stored_measurement: None,
+        qdt_scaling: None,
+    })
+}
+
+/// Per-`kappa` outer-10% radial overlap matrices `S_edge^(kappa)[i, j] = \int_{r >= 0.9 r_max} (P_i P_j + Q_i Q_j) dr`
+/// so contracting with the coherent 2p 1-RDM includes all off-diagonal radial interference terms
+/// and is strictly invariant under unitary FNO orbital rotations.
+fn virtual_edge_overlap_matrices(
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+) -> BTreeMap<i32, colmat::Mat<f64>> {
+    let edge = 0.9 * df.cfg.r_max;
+    let outer_idx: Vec<usize> =
+        df.grid.r.iter().enumerate().filter_map(|(i, &r)| (r >= edge).then_some(i)).collect();
+    let mut mats = BTreeMap::new();
+    for (&kap, ids) in &cs.virt_by_kap {
+        let n = ids.len();
+        let mut s = colmat::Mat::zeros(n, n);
+        for i in 0..n {
+            let oi = &cs.orbs[ids[i]];
+            for j in i..n {
+                let oj = &cs.orbs[ids[j]];
+                let mut acc = 0.0;
+                for &q in &outer_idx {
+                    acc += df.grid.w[q] * (oi.p[q] * oj.p[q] + oi.q[q] * oj.q[q]);
+                }
+                s[(i, j)] = acc;
+                s[(j, i)] = acc;
+            }
+        }
+        mats.insert(kap, s);
+    }
+    mats
+}
+
+fn coherent_2p_box_edge_weight(
+    cs: &CoulombSpace,
+    edge_overlaps: &BTreeMap<i32, colmat::Mat<f64>>,
+    pairs: &[crate::dcb::cc::dea::DeaPair],
+    j_tot: usize,
+    amps_2p: &[f64],
+) -> f64 {
+    let rdm = coherent_2p_virtual_1rdm(cs, pairs, j_tot, amps_2p);
+    let mut total = 0.0;
+    for (&kap, rho) in &rdm {
+        if let Some(s) = edge_overlaps.get(&kap) {
+            for i in 0..rho.nrows() {
+                for j in 0..rho.ncols() {
+                    total += rho[(i, j)] * s[(i, j)];
+                }
+            }
+        }
+    }
+    total.max(0.0)
+}
+
+/// Neutral-screened (`V^{N-1}` = `F(X^{2+}) + J_{ns}`) principal valence orbitals represented in
+/// the active FNO basis `cs`, used to verify principal radial identity via coherent 1-RDM
+/// occupations `<phi | rho^(kappa) | phi>`.
+struct ScreenedPrincipalOrbitals {
+    /// Principal `ns_{1/2}` and `(n+1)s_{1/2}` vectors in `cs.virt_by_kap[&-1]`.
+    ns: Option<Vec<f64>>,
+    n1s: Option<Vec<f64>>,
+    /// Principal `np_{1/2,3/2}` and `(n-1)d/nd_{3/2,5/2}` vectors per `kappa`.
+    outer: BTreeMap<i32, Vec<f64>>,
+}
+
+impl ScreenedPrincipalOrbitals {
+    fn build(df: &DiracFockAtom, cs: &CoulombSpace) -> Self {
+        let occ_s = df.n_core_by_kappa.get(&-1).copied().unwrap_or(0);
+        let nq = df.grid.r.len();
+        let mut wv_ns = vec![0.0_f64; nq];
+        if let Some(orb_ns) = df.spectrum.get(&-1).and_then(|v| v.get(occ_s)) {
+            let rho_ns: Vec<f64> =
+                orb_ns.p.iter().zip(&orb_ns.q).map(|(p, q)| p * p + q * q).collect();
+            let g0 = &df.g_w[0];
+            for (ip, dst) in wv_ns.iter_mut().enumerate() {
+                let mut acc = 0.0;
+                for (iq, &r) in rho_ns.iter().enumerate() {
+                    acc += g0[(ip, iq)] * r;
+                }
+                *dst = acc;
+            }
+        }
+        let solve_kap = |kap: i32| -> Option<colmat::Mat<f64>> {
+            let ids = cs.virt_by_kap.get(&kap)?;
+            let n = ids.len();
+            if n == 0 {
+                return None;
+            }
+            let mut h = colmat::Mat::zeros(n, n);
+            for i in 0..n {
+                let oi = &cs.orbs[ids[i]];
+                for j in i..n {
+                    let oj = &cs.orbs[ids[j]];
+                    let mut v_scr = 0.0;
+                    for q in 0..nq {
+                        v_scr += wv_ns[q] * (oi.p[q] * oj.p[q] + oi.q[q] * oj.q[q]);
+                    }
+                    let val = v_scr + if i == j { oi.energy_au } else { 0.0 };
+                    h[(i, j)] = val;
+                    h[(j, i)] = val;
+                }
+            }
+            let (_, evecs) = crate::linalg::symmetric_eigen(&h);
+            Some(evecs)
+        };
+        let col_vec = |m: &colmat::Mat<f64>, col: usize| -> Vec<f64> {
+            (0..m.nrows()).map(|i| m[(i, col)]).collect()
+        };
+        let (ns, n1s) = match solve_kap(-1) {
+            Some(ev) => (
+                (ev.ncols() >= 1).then(|| col_vec(&ev, 0)),
+                (ev.ncols() >= 2).then(|| col_vec(&ev, 1)),
+            ),
+            None => (None, None),
+        };
+        let mut outer = BTreeMap::new();
+        for kap in [1, -2, 2, -3] {
+            if let Some(ev) = solve_kap(kap) {
+                if ev.ncols() >= 1 {
+                    outer.insert(kap, col_vec(&ev, 0));
+                }
+            }
+        }
+        Self { ns, n1s, outer }
+    }
+
+    fn occ(rdm: &BTreeMap<i32, colmat::Mat<f64>>, kap: i32, phi: &[f64]) -> f64 {
+        let Some(rho) = rdm.get(&kap) else { return 0.0 };
+        let n = phi.len().min(rho.nrows());
+        let mut total = 0.0;
+        for i in 0..n {
+            let pi = phi[i];
+            if pi == 0.0 {
+                continue;
+            }
+            for j in 0..n {
+                total += pi * rho[(i, j)] * phi[j];
+            }
+        }
+        total
+    }
+
+    /// Return `true` iff the correlated `2p` state has dominant (> 0.5) coherent occupation in both
+    /// the inner `ns` orbital and the neutral-screened principal outer `l` manifold (`(n+1)s`,
+    /// `np`, or `(n-1)d/nd`), preventing higher radial excitations from being substituted.
+    fn matches_principal(
+        &self,
+        cs: &CoulombSpace,
+        pairs: &[crate::dcb::cc::dea::DeaPair],
+        j_tot: usize,
+        amps_2p: &[f64],
+        l: usize,
+    ) -> bool {
+        let rdm = coherent_2p_virtual_1rdm(cs, pairs, j_tot, amps_2p);
+        let Some(ns) = &self.ns else { return false };
+        if Self::occ(&rdm, -1, ns) <= 0.5 {
+            return false;
+        }
+        if l == 0 {
+            let Some(n1s) = &self.n1s else { return false };
+            return Self::occ(&rdm, -1, n1s) > 0.5;
+        }
+        let kappas = [l as i32, -((l as i32) + 1)];
+        let outer_occ: f64 = kappas
+            .into_iter()
+            .filter_map(|kap| self.outer.get(&kap).map(|phi| Self::occ(&rdm, kap, phi)))
+            .sum();
+        outer_occ > 0.5
+    }
+}
+
+fn expected_divalent_sector_terms(j_tot: usize, parity: u8) -> Option<&'static [(usize, usize)]> {
+    match (j_tot, parity) {
+        (1, 1) => Some(&[(1, 1), (1, 0)]),
+        (2, 1) => Some(&[(1, 1)]),
+        (1, 0) => Some(&[(0, 1), (2, 1)]),
+        (2, 0) => Some(&[(2, 1), (2, 0)]),
+        (3, 0) => Some(&[(2, 1)]),
+        _ => None,
+    }
+}
+
+fn classify_divalent_root(
+    j_tot: usize,
+    parity: u8,
+    gj: f64,
+    lw: [f64; 3],
+) -> Option<(usize, usize)> {
+    match (j_tot, parity) {
+        (1, 1) if lw[1] > 0.5 => {
+            if (gj - 1.501).abs() < 0.25 {
+                Some((1, 1))
+            } else if (gj - 1.000).abs() < 0.25 {
+                Some((1, 0))
+            } else {
+                None
+            }
+        }
+        (2, 1) if lw[1] > 0.5 && (gj - 1.501).abs() < 0.25 => Some((1, 1)),
+        (1, 0) => {
+            if lw[0] > 0.5 && (gj - 2.002).abs() < 0.25 {
+                Some((0, 1))
+            } else if lw[2] > 0.5 && (gj - 0.500).abs() < 0.25 {
+                Some((2, 1))
+            } else {
+                None
+            }
+        }
+        (2, 0) if lw[2] > 0.5 => {
+            if (gj - 7.0 / 6.0).abs() < 0.08 {
+                Some((2, 1))
+            } else if (gj - 1.000).abs() < 0.08 {
+                Some((2, 0))
+            } else {
+                None
+            }
+        }
+        (3, 0) if lw[2] > 0.5 && (gj - 4.0 / 3.0).abs() < 0.25 => Some((2, 1)),
+        _ => None,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn solve_divalent_hyperfine_sector(
+    cfg: DcbConfig,
+    l_max: usize,
+    n_fno: usize,
+    max_core_nl: usize,
+    j_tot: usize,
+    parity: u8,
+    max_sector_roots: usize,
+    spin: f64,
+    mu: f64,
+    q: Option<f64>,
+) -> Result<(DivalentHyperfineSectorTable, bool), String> {
+    let df = DiracFockAtom::solve(cfg);
+    if !df.scf_converged {
+        return Err(format!(
+            "four-component Dirac-Fock failed to converge (residual {:.3e})",
+            df.scf_final_dv
+        ));
+    }
+    let cutoff = outer_closed_nl_cutoff(&df.core_orbitals, max_core_nl);
+    let active_l = df
+        .core_orbitals
+        .iter()
+        .filter(|o| cutoff.is_none_or(|min| o.energy_au >= min))
+        .map(|o| o.l)
+        .max()
+        .unwrap_or(0);
+    let mut solver_cfg = LccsdConfig {
+        l_max,
+        k_max: 2 * l_max.max(active_l),
+        n_virt_per_kappa: 24.max(n_fno + 2),
+        core_min_energy_au: cutoff,
+        kernel_rank_tol: 1e-11,
+        max_iters: 160,
+        tol: 1e-10,
+        ..Default::default()
+    };
+    let ball = UniformBall::from_nuclear_model(&df.cfg.nuclear);
+    let point = NuclearMagnetizationModel::Point;
+    let quadrupole = UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear);
+    let q = q.filter(|_| spin >= 1.0);
+
+    let full = CoulombSpace::build(&df, &solver_cfg);
+    let d_2p = compute_valence_2p_ci_virtual_rdm(&full);
+    let val_states: Vec<(i32, usize)> = EA_CHANNELS
+        .into_iter()
+        .filter(|k| full.lowest_valence_idx(*k).is_some())
+        .map(|k| (k, 0))
+        .collect();
+    let m1_full = reduced_m1_matrix(&df, &full, ball);
+    let empty_frz = BTreeMap::new();
+    let (d_m1_core, d_m1_val) =
+        operator_response_virtual_rdms(&full, &m1_full, &val_states, &empty_frz);
+    let fno = FnoConfig {
+        l_max,
+        n_virt_keep_per_kappa: n_fno,
+        frozen_valence_by_kappa: empty_frz,
+        valence_states: val_states,
+        core_weight: 0.25,
+        valence_weight: 0.50,
+        extra_virtual_rdms: vec![(4.0, d_2p), (0.25, d_m1_core), (0.25, d_m1_val)],
+        core_min_energy_au: cutoff,
+        kernel_rank_tol: solver_cfg.kernel_rank_tol,
+        compute_fno_mp2_diagnostics: false,
+        ..Default::default()
+    };
+    let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
+    drop(full);
+    solver_cfg.n_virt_per_kappa = n_fno;
+    let cc = solve_ccsd_core(&cs, &solver_cfg);
+    if !cc.is_converged() {
+        return Err(format!(
+            "CCSD core failed to converge (residual {:.3e})",
+            cc.core.final_residual
+        ));
+    }
+
+    let expected = expected_divalent_sector_terms(j_tot, parity).ok_or_else(|| {
+        format!("unsupported divalent hyperfine sector (J={j_tot}, parity={parity})")
+    })?;
+    let mut sector = DeaHamiltonian::new(&cs, &cc, j_tot, parity).map_err(|e| e.to_string())?;
+    let max_roots = max_sector_roots.min(sector.dimension());
+    if max_roots == 0 {
+        return Err(format!("empty DEA sector (J={j_tot}, parity={parity})"));
+    }
+    let e_ion_upper = sector.first_ionization_threshold().map_err(|e| e.to_string())?;
+    let principal_orbs = ScreenedPrincipalOrbitals::build(&df, &cs);
+    let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
+    let t_g = DeaTensor::new(&sector, &sector, 1, &m1_g).map_err(|e| e.to_string())?;
+
+    let jf = j_tot as f64;
+    let np = sector.pairs.len();
+
+    let ns_nl_weights =
+        |pairs: &[crate::dcb::cc::dea::DeaPair], root: &DeaRoot| -> (f64, [f64; 3]) {
+            let mut l_weights = [0.0_f64; 3];
+            let mut p2_sum = 0.0_f64;
+            for (p_idx, pair) in pairs.iter().enumerate() {
+                let w = root.right[p_idx] * root.right[p_idx];
+                p2_sum += w;
+                let (la, lb) = (cs.orbs[pair.a].l, cs.orbs[pair.b].l);
+                let (lo, hi) = (la.min(lb), la.max(lb));
+                if lo == 0 && hi <= 2 {
+                    l_weights[hi] += w;
+                }
+            }
+            (p2_sum, l_weights)
+        };
+
+    // Expand the Davidson search past doubly-excited intruders (e.g. 2p^2 below 2s3d in 9Be)
+    // until every expected principal term in this sector is resolved, the ionization threshold
+    // is reached, or `max_roots` is hit.
+    let mut n_solve = expected.len().min(max_roots);
+    let (roots, matched, complete) = loop {
+        let roots = sector.solve(n_solve, 1e-7).map_err(|e| e.to_string())?;
+        let mut matched: Vec<((usize, usize), usize)> = Vec::new();
+        for (idx, root) in roots.iter().enumerate() {
+            if root.energy >= e_ion_upper {
+                continue;
+            }
+            let (p2_sum, lw) = ns_nl_weights(&sector.pairs, root);
+            let gj = lande_g(jf, t_g.expectation(root));
+            if let Some(term @ (l, _)) = classify_divalent_root(j_tot, parity, gj, lw) {
+                let norm2 = p2_sum.sqrt();
+                let amps_2p: Vec<f64> = if norm2 > 0.0 {
+                    root.right[..np].iter().map(|&c| c / norm2).collect()
+                } else {
+                    continue;
+                };
+                if principal_orbs.matches_principal(&cs, &sector.pairs, j_tot, &amps_2p, l)
+                    && !matched.iter().any(|(t, _)| *t == term)
+                {
+                    matched.push((term, idx));
+                }
+            }
+        }
+        let all_found = expected.iter().all(|term| matched.iter().any(|(t, _)| t == term));
+        let reached_threshold = roots.last().is_some_and(|r| r.energy >= e_ion_upper);
+        let exhausted_sector = n_solve >= sector.dimension();
+        if all_found || reached_threshold || exhausted_sector || n_solve >= max_roots {
+            let complete = all_found || reached_threshold || exhausted_sector;
+            break (roots, matched, complete);
+        }
+        n_solve = (n_solve + 2).min(max_roots);
+    };
+
+    sector.release_action_plans();
+    let m1_ball = reduced_m1_matrix(&df, &cs, ball);
+    let m1_point = reduced_m1_matrix(&df, &cs, point);
+    let e2_hfs = q.map(|qv| (qv, reduced_e2_hfs_matrix(&df, &cs, quadrupole)));
+
+    let t_m1_ball = DeaTensor::new(&sector, &sector, 1, &m1_ball).map_err(|e| e.to_string())?;
+    let t_m1_point = DeaTensor::new(&sector, &sector, 1, &m1_point).map_err(|e| e.to_string())?;
+    let t_e2 = e2_hfs
+        .as_ref()
+        .map(|(qv, mat)| {
+            Ok::<_, String>((
+                *qv,
+                mat.as_slice(),
+                DeaTensor::new(&sector, &sector, 2, mat).map_err(|e| e.to_string())?,
+            ))
+        })
+        .transpose()?;
+    let edge_overlaps = virtual_edge_overlap_matrices(&df, &cs);
+    let (_, bare_ci_evecs) = sector.bare_2p_ci_eigenstates();
+
+    let eval_root = |root: &DeaRoot| -> Result<HyperfineConstants, String> {
+        let (p2_sum, _) = ns_nl_weights(&sector.pairs, root);
+        let norm2 = p2_sum.sqrt();
+        let amps_2p: Vec<f64> = if norm2 > 0.0 {
+            root.right[..np].iter().map(|&c| c / norm2).collect()
+        } else {
+            vec![0.0; np]
+        };
+        let edge = if norm2 > 0.0 {
+            coherent_2p_box_edge_weight(&cs, &edge_overlaps, &sector.pairs, j_tot, &amps_2p)
+        } else {
+            1.0
+        };
+        // Match the correlated root to its corresponding eigenstate of the bare (undressed) 2p CI
+        // Hamiltonian and evaluate the matching undressed M1/E2 hyperfine operators.
+        let bare_ci_vec: Vec<f64> = if np > 0 && bare_ci_evecs.ncols() > 0 {
+            let best_k = (0..bare_ci_evecs.ncols())
+                .max_by(|&a, &b| {
+                    let oa: f64 =
+                        (0..np).map(|i| bare_ci_evecs[(i, a)] * amps_2p[i]).sum::<f64>().abs();
+                    let ob: f64 =
+                        (0..np).map(|i| bare_ci_evecs[(i, b)] * amps_2p[i]).sum::<f64>().abs();
+                    oa.total_cmp(&ob)
+                })
+                .unwrap_or(0);
+            (0..np).map(|i| bare_ci_evecs[(i, best_k)]).collect()
+        } else {
+            vec![0.0; np]
+        };
+        let a = a_mhz(t_m1_ball.expectation(root), jf, spin, mu);
+        let a_bare = a_mhz(
+            bare_2p_reduced_expectation(&cs, &sector.pairs, j_tot, &bare_ci_vec, 1, &m1_ball),
+            jf,
+            spin,
+            mu,
+        );
+        let a_point = a_mhz(t_m1_point.expectation(root), jf, spin, mu);
+        let (b, b_bare) = if let Some((qv, e2_mat, ref te2)) = t_e2 {
+            (
+                Some(b_mhz(jf, qv, te2.expectation(root))),
+                Some(b_mhz(
+                    jf,
+                    qv,
+                    bare_2p_reduced_expectation(&cs, &sector.pairs, j_tot, &bare_ci_vec, 2, e2_mat),
+                )),
+            )
+        } else {
+            (None, None)
+        };
+        hyperfine_constants(a, a_bare, a_point, b, b_bare, edge)
+    };
+
+    let mut table = Vec::with_capacity(matched.len());
+    for ((l, s), idx) in matched {
+        table.push(DivalentSectorEntry { l, s, constants: eval_root(&roots[idx])? });
+    }
+    Ok((table, complete))
 }
 
 fn hyperfine_constants(

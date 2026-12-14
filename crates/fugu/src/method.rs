@@ -114,6 +114,8 @@ methods! {
     Ccsd => ("ccsd", "Nonlinear CCSD"),
     /// Computes electron-attachment roots and properties of the similarity-transformed four-component CCSD Hamiltonian.
     EaEomCcsd => ("ea_eom_ccsd", "EA-EOM-CCSD"),
+    /// Computes double-electron-attachment roots and properties of the similarity-transformed four-component CCSD Hamiltonian.
+    DeaEomCcsd => ("dea_eom_ccsd", "DEA-EOM-CCSD"),
     /// Computes excitation energies and properties of the similarity-transformed four-component CCSD Hamiltonian.
     EeEomCcsd => ("ee_eom_ccsd", "EE-EOM-CCSD"),
     /// Computes the perturbative connected triples correction to an electron-attachment root.
