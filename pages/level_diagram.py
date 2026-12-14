@@ -72,21 +72,21 @@ class Options:
     height: float = 324
     axis: bool = True
     axis_unit: str = "cm⁻¹"
-    font: str = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif'
-    mono_font: str = 'ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace'
+    font: str = 'var(--sans, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif)'
+    mono_font: str = 'var(--mono, "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace)'
     font_size: float = 9.5
     min_label_gap: float = 13.0
     fan_min_gap: float = 10.8
-    level_color: str = "#1b2421"
-    muted: str = "#64726d"
+    level_color: str = "#141c19"
+    muted: str = "#6c7a75"
     ion_label: str = "ionization limit"
 
 
 def wavelength_color(nm: float, *, style: str = "solid") -> str:
     """Restrained publication palette for transitions (solid E1 vs dashed forbidden/clock)."""
     if style == "dashed":
-        return "var(--diag-tr-weak,#6b7874)"
-    return "var(--diag-tr,#277765)"
+        return "var(--diag-tr-weak,#6c7a75)"
+    return "var(--diag-tr,#1f6f5e)"
 
 
 def _spread(items: list[tuple[float, object]], gap: float, lo: float, hi: float) -> list[tuple[float, object]]:

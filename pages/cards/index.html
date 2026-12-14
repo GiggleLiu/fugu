@@ -13,9 +13,9 @@
       background: var(--surface);
       color: var(--ink);
       font: inherit;
-      font-size: 13.5px;
+      font-size: var(--text-sm);
       padding: 7px 12px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       width: 280px;
       max-width: 100%;
       transition: border-color 140ms ease;
@@ -40,15 +40,16 @@
 
     .el-group-head h2 {
       margin: 0;
-      font-family: var(--serif);
-      font-size: 17px;
-      font-weight: 600;
+      font-family: var(--sans);
+      font-size: var(--text-lg);
+      font-weight: 650;
+      letter-spacing: -0.02em;
       color: var(--ink);
     }
 
     .el-group-count {
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: var(--text-xs);
       color: var(--ink-3);
     }
 
@@ -66,7 +67,7 @@
       padding: 11px 14px;
       background: var(--surface);
       border: 1px solid var(--rule);
-      border-radius: 11px;
+      border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
       color: var(--ink);
       text-decoration: none;
@@ -84,7 +85,7 @@
     .el-badge {
       width: 52px;
       height: 52px;
-      border-radius: 9px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--accent-border);
       background: var(--accent-soft);
       color: var(--accent);
@@ -102,12 +103,12 @@
     }
 
     .el-badge .sym {
-      font-family: var(--serif);
-      font-size: 21px;
-      font-weight: 650;
+      font-family: var(--sans);
+      font-size: 20px;
+      font-weight: 700;
       text-align: center;
       align-self: center;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
 
     .el-badge .sym sup { font-size: 0.52em; }
@@ -134,15 +135,16 @@
     }
 
     .el-name strong {
-      font-family: var(--serif);
-      font-size: 15px;
+      font-family: var(--sans);
+      font-size: var(--text-base);
       font-weight: 650;
+      letter-spacing: -0.01em;
       color: var(--ink);
       white-space: nowrap;
     }
 
     .el-term {
-      font-size: 11.5px;
+      font-size: var(--text-xs);
       color: var(--ink-3);
       white-space: nowrap;
     }
@@ -150,7 +152,7 @@
     .el-isos {
       display: block;
       font-family: var(--mono);
-      font-size: 10.6px;
+      font-size: var(--text-2xs);
       color: var(--ink-2);
       white-space: nowrap;
       overflow: hidden;
@@ -160,16 +162,16 @@
     .dir-empty {
       padding: 24px;
       border: 1px dashed var(--rule);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       text-align: center;
       color: var(--ink-3);
-      font-size: 14px;
+      font-size: var(--text-base);
     }
 
     .dir-utility {
       margin-top: 8px;
       padding: 15px 18px;
-      border-radius: 11px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--rule);
       background: var(--surface-subtle);
       display: flex;
@@ -177,7 +179,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px 18px;
-      font-size: 13.5px;
+      font-size: var(--text-sm);
       color: var(--ink-2);
     }
 
@@ -194,11 +196,11 @@
       align-items: center;
       gap: 5px;
       padding: 6px 12px;
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--rule);
       background: var(--surface);
       color: var(--accent);
-      font-size: 13px;
+      font-size: var(--text-sm);
       font-weight: 600;
       text-decoration: none;
     }

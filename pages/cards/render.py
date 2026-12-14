@@ -1309,13 +1309,13 @@ WEB_CARD_STYLES = """
       align-items: center;
       gap: 5px;
       padding: 5px 11px;
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--rule);
       background: var(--surface);
       color: var(--ink-2);
       font: inherit;
-      font-size: 12.5px;
-      font-weight: 550;
+      font-size: var(--text-sm);
+      font-weight: 500;
       text-decoration: none;
       cursor: pointer;
       transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
@@ -1329,7 +1329,7 @@ WEB_CARD_STYLES = """
     .el-hero-card {
       background: var(--surface);
       border: 1px solid var(--rule);
-      border-radius: 14px;
+      border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
       padding: 20px 24px 22px;
       margin-bottom: 16px;
@@ -1347,7 +1347,7 @@ WEB_CARD_STYLES = """
       width: 62px;
       height: 62px;
       border: 1.5px solid var(--accent);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: var(--accent-soft);
       display: grid;
       grid-template-rows: auto 1fr auto;
@@ -1356,7 +1356,7 @@ WEB_CARD_STYLES = """
       line-height: 1;
     }
     .el-hero-card .tile .z { font: 600 10px var(--mono); }
-    .el-hero-card .tile .sym { font: 650 25px/1 var(--serif); text-align: center; align-self: center; }
+    .el-hero-card .tile .sym { font: 700 var(--text-xl)/1 var(--sans); letter-spacing: -0.03em; text-align: center; align-self: center; }
     .el-hero-card .tile .sym sup { font-size: 0.52em; }
     .el-hero-card .tile .w { font: 500 9px var(--mono); text-align: right; opacity: 0.85; }
     .el-title-wrap { min-width: 0; flex: 1; }
@@ -1369,26 +1369,27 @@ WEB_CARD_STYLES = """
     }
     .el-title-wrap h1 {
       margin: 0;
-      font-family: var(--serif);
-      font-size: 25px;
-      font-weight: 650;
-      line-height: 1.1;
+      font-family: var(--sans);
+      font-size: var(--text-xl);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
       color: var(--ink);
     }
     .el-cls-pill {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       background: var(--surface-sunken);
       border: 1px solid var(--rule);
-      font-size: 11px;
+      font-size: var(--text-2xs);
       font-weight: 600;
       color: var(--ink-2);
     }
     .el-sub {
       margin: 0;
-      font-size: 13.5px;
+      font-size: var(--text-sm);
       color: var(--ink-2);
     }
     .el-hero-grid {
@@ -1413,13 +1414,13 @@ WEB_CARD_STYLES = """
     .el-facts > div {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      gap: 2px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--rule-soft);
     }
     .el-facts > div:last-child { padding-bottom: 0; border-bottom: none; }
     .el-facts dt {
-      font-size: 11px;
+      font-size: var(--text-2xs);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -1427,15 +1428,15 @@ WEB_CARD_STYLES = """
     }
     .el-facts dd {
       margin: 0;
-      font-size: 13.5px;
+      font-size: var(--text-sm);
       color: var(--ink);
     }
     .el-facts .fact-sub {
-      font-size: 12px;
+      font-size: var(--text-xs);
       color: var(--ink-3);
     }
     .el-subhead {
-      font-size: 11px;
+      font-size: var(--text-2xs);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -1444,18 +1445,18 @@ WEB_CARD_STYLES = """
     }
     .el-iso-note {
       margin: 0;
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--ink-2);
     }
     .el-isos-block .iso-t {
       width: 100%;
       border-collapse: collapse;
-      font-size: 12.2px;
+      font-size: var(--text-xs);
       font-family: var(--mono);
     }
     .el-isos-block .iso-t th,
     .el-isos-block .iso-t td {
-      padding: 3.5px 6px;
+      padding: 4px 6px;
       text-align: right;
       border-bottom: 1px solid var(--rule-soft);
     }
@@ -1463,7 +1464,7 @@ WEB_CARD_STYLES = """
     .el-isos-block .iso-t tbody tr:last-child td { border-bottom: none; }
     .el-isos-block .iso-t thead th {
       font-family: var(--sans);
-      font-size: 10.5px;
+      font-size: var(--text-2xs);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -1477,8 +1478,8 @@ WEB_CARD_STYLES = """
       padding-left: 0;
     }
     .el-isos-block .iso-t tbody th {
-      font-family: var(--serif);
-      font-size: 13px;
+      font-family: var(--sans);
+      font-size: var(--text-sm);
       font-weight: 600;
       color: var(--ink);
     }
@@ -1487,7 +1488,7 @@ WEB_CARD_STYLES = """
     .el-diag {
       margin: 0;
       padding: 10px 8px 6px;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--rule-soft);
       background: var(--surface);
       min-width: 0;
@@ -1509,8 +1510,8 @@ WEB_CARD_STYLES = """
       border: 1px solid var(--rule);
       background: var(--surface);
       color: var(--ink-2);
-      font-size: 12.2px;
-      font-weight: 550;
+      font-size: var(--text-xs);
+      font-weight: 500;
       text-decoration: none;
       transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
     }
@@ -1528,7 +1529,7 @@ WEB_CARD_STYLES = """
     }
     .jump-nav .j-cnt {
       font-family: var(--mono);
-      font-size: 10.8px;
+      font-size: var(--text-2xs);
       color: var(--ink-3);
     }
     .el-page .embed-calc {
@@ -1547,14 +1548,15 @@ WEB_CARD_STYLES = """
     }
     .data-header-title h2 {
       margin: 0;
-      font-family: var(--serif);
-      font-size: 19px;
+      font-family: var(--sans);
+      font-size: var(--text-lg);
       font-weight: 650;
+      letter-spacing: -0.02em;
       color: var(--ink);
     }
     .data-header-title p {
-      margin: 2px 0 0;
-      font-size: 12.5px;
+      margin: 3px 0 0;
+      font-size: var(--text-xs);
       color: var(--ink-3);
     }
     .data-controls {
@@ -1568,9 +1570,9 @@ WEB_CARD_STYLES = """
       background: var(--surface);
       color: var(--ink);
       font: inherit;
-      font-size: 12.8px;
+      font-size: var(--text-sm);
       padding: 6px 11px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       width: 230px;
       max-width: 100%;
       transition: border-color 140ms ease;
@@ -1581,7 +1583,7 @@ WEB_CARD_STYLES = """
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 12.5px;
+      font-size: var(--text-xs);
       color: var(--ink-2);
       cursor: pointer;
       user-select: none;
@@ -1593,7 +1595,7 @@ WEB_CARD_STYLES = """
     }
     .filter-status {
       margin: -8px 0 16px;
-      font-size: 12.5px;
+      font-size: var(--text-xs);
       color: var(--ink-3);
       font-family: var(--mono);
     }
@@ -1610,9 +1612,10 @@ WEB_CARD_STYLES = """
     }
     .sec-head h2 {
       margin: 0;
-      font-family: var(--serif);
-      font-size: 16.5px;
+      font-family: var(--sans);
+      font-size: var(--text-md);
       font-weight: 650;
+      letter-spacing: -0.015em;
       color: var(--ink);
       display: inline-flex;
       align-items: baseline;
@@ -1620,17 +1623,17 @@ WEB_CARD_STYLES = """
     }
     .sec-cnt {
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: var(--text-xs);
       font-weight: 500;
       color: var(--ink-3);
     }
     .sec-note {
-      font-size: 11.8px;
+      font-size: var(--text-xs);
       color: var(--ink-3);
     }
     .tbl-wrap {
       border: 1px solid var(--rule);
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: var(--surface);
       box-shadow: var(--shadow-card);
     }
@@ -1640,12 +1643,12 @@ WEB_CARD_STYLES = """
     .data-tbl {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.2px;
+      font-size: var(--text-sm);
     }
     .data-tbl thead th {
       background: var(--surface-subtle);
       color: var(--ink-3);
-      font-size: 11px;
+      font-size: var(--text-2xs);
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -1653,8 +1656,8 @@ WEB_CARD_STYLES = """
       padding: 8px 14px;
       border-bottom: 1px solid var(--rule);
     }
-    .data-tbl thead th:first-child { border-top-left-radius: 9px; }
-    .data-tbl thead th:last-child { border-top-right-radius: 9px; }
+    .data-tbl thead th:first-child { border-top-left-radius: calc(var(--radius-md) - 1px); }
+    .data-tbl thead th:last-child { border-top-right-radius: calc(var(--radius-md) - 1px); }
     .data-tbl .col-state { width: 47%; }
     .data-tbl .col-meas { width: 31%; }
     .data-tbl .col-fugu { width: 22%; }
@@ -1678,8 +1681,8 @@ WEB_CARD_STYLES = """
       background: var(--surface-subtle);
     }
     .data-tbl tr.qh td {
-      font-size: 10.8px;
-      font-weight: 650;
+      font-size: var(--text-2xs);
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
@@ -1690,7 +1693,7 @@ WEB_CARD_STYLES = """
     .sp-tag {
       display: inline-block;
       min-width: 3.1em;
-      font-family: var(--serif);
+      font-family: var(--sans);
       font-weight: 600;
       color: var(--ink-2);
       margin-right: 4px;
@@ -1698,37 +1701,37 @@ WEB_CARD_STYLES = """
     .row-tag {
       display: inline-block;
       margin-left: 6px;
-      padding: 0.5px 6px;
-      border-radius: 4px;
+      padding: 1px 6px;
+      border-radius: var(--radius-xs);
       background: var(--surface-sunken);
       color: var(--ink-3);
       font-family: var(--mono);
-      font-size: 10.8px;
+      font-size: var(--text-2xs);
       font-weight: 500;
       vertical-align: baseline;
     }
     .el-page .num {
       font-family: var(--mono);
-      font-size: 12.6px;
+      font-size: var(--text-xs);
       font-variant-numeric: tabular-nums;
       color: var(--ink);
       white-space: nowrap;
     }
     .el-page .u {
       color: var(--ink-3);
-      font-size: 11.6px;
+      font-size: var(--text-xs);
       white-space: nowrap;
     }
     .el-page sup.ref {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: var(--text-2xs);
       margin-left: 3px;
       line-height: 0;
     }
     .el-page sup.ref a {
       color: var(--accent);
       padding: 1px 2px;
-      border-radius: 3px;
+      border-radius: var(--radius-xs);
       text-decoration: none;
     }
     .el-page sup.ref a:hover {
@@ -1737,18 +1740,18 @@ WEB_CARD_STYLES = """
       text-decoration: underline;
     }
     .el-page .fugu { color: var(--ink-2); }
-    .el-page .na { font-size: 12px; color: var(--ink-3); opacity: 0.65; }
+    .el-page .na { font-size: var(--text-xs); color: var(--ink-3); opacity: 0.65; }
     .el-page .cal-tag {
       display: inline-block;
-      padding: 1.5px 7px;
-      border-radius: 4px;
+      padding: 1px 7px;
+      border-radius: var(--radius-xs);
       background: var(--accent-soft);
       color: var(--accent);
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: var(--text-2xs);
       font-weight: 600;
     }
-    .el-page .fq { font-size: 11.5px; color: var(--ink-3); }
+    .el-page .fq { font-size: var(--text-xs); color: var(--ink-3); }
     .iso-tbl th.iso-col,
     .iso-tbl td.iso {
       text-align: right;
@@ -1759,8 +1762,8 @@ WEB_CARD_STYLES = """
     .iso-tbl thead th.iso-col {
       text-transform: none;
       letter-spacing: 0;
-      font-family: var(--serif);
-      font-size: 12.2px;
+      font-family: var(--sans);
+      font-size: var(--text-xs);
       font-weight: 600;
       color: var(--ink-2);
     }
@@ -1770,13 +1773,13 @@ WEB_CARD_STYLES = """
     }
     .iso-tbl .fv {
       display: block;
-      font-size: 11.2px;
+      font-size: var(--text-2xs);
       color: var(--ink-3);
       margin-top: 2px;
     }
     .tbl-foot {
       margin: 7px 2px 0;
-      font-size: 12px;
+      font-size: var(--text-xs);
       color: var(--ink-3);
     }
     .el-page .has-tip {
@@ -1801,13 +1804,13 @@ WEB_CARD_STYLES = """
       width: max-content;
       max-width: 270px;
       padding: 6px 9px;
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       background: var(--term-bg);
       color: var(--term-fg);
       border: 1px solid var(--term-border);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      box-shadow: var(--shadow-tip);
       font-family: var(--sans);
-      font-size: 11.5px;
+      font-size: var(--text-xs);
       font-style: normal;
       font-weight: 450;
       line-height: 1.4;
@@ -1827,23 +1830,27 @@ WEB_CARD_STYLES = """
       border-top: 1px solid var(--rule);
       scroll-margin-top: 20px;
     }
+    .ref-section .sec-head h2 {
+      font-size: var(--text-lg);
+      letter-spacing: -0.02em;
+    }
     .ref-list {
       margin: 10px 0 0;
       padding-left: 26px;
-      font-size: 12.8px;
+      font-size: var(--text-sm);
       line-height: 1.55;
       color: var(--ink-2);
     }
     .ref-list li {
       padding: 4px 8px;
       margin-bottom: 3px;
-      border-radius: 6px;
+      border-radius: var(--radius-sm);
       scroll-margin-top: 24px;
       transition: background 220ms ease, box-shadow 220ms ease;
     }
     .ref-list li::marker {
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: var(--text-xs);
       color: var(--accent);
       font-weight: 600;
     }
@@ -1856,12 +1863,12 @@ WEB_CARD_STYLES = """
       display: inline-flex;
       align-items: center;
       margin-left: 6px;
-      padding: 0.5px 6px;
-      border-radius: 4px;
+      padding: 1px 6px;
+      border-radius: var(--radius-xs);
       border: 1px solid var(--rule);
       background: var(--surface);
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: var(--text-2xs);
       color: var(--accent);
       text-decoration: none;
       white-space: nowrap;
@@ -1874,13 +1881,13 @@ WEB_CARD_STYLES = """
     .ref-meta {
       margin: 12px 0 0;
       font-family: var(--mono);
-      font-size: 11.5px;
+      font-size: var(--text-xs);
       color: var(--ink-3);
     }
     .card-details-bar {
       margin-top: 22px;
       padding: 14px 18px;
-      border-radius: 11px;
+      border-radius: var(--radius-md);
       border: 1px solid var(--rule);
       background: var(--surface-subtle);
       display: flex;
@@ -1888,7 +1895,7 @@ WEB_CARD_STYLES = """
       align-items: center;
       justify-content: space-between;
       gap: 10px 16px;
-      font-size: 13px;
+      font-size: var(--text-sm);
       color: var(--ink-2);
     }
     .card-details-links {
@@ -1902,11 +1909,11 @@ WEB_CARD_STYLES = """
       align-items: center;
       gap: 4px;
       padding: 5px 10px;
-      border-radius: 7px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--rule);
       background: var(--surface);
       color: var(--accent);
-      font-size: 12.5px;
+      font-size: var(--text-sm);
       font-weight: 600;
       text-decoration: none;
       transition: border-color 140ms ease, background 140ms ease;

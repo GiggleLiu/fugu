@@ -235,8 +235,8 @@ class CardRenderRules(unittest.TestCase):
         self.assertEqual(R._iso_col_html("87Rb / 85Rb"), "<sup>87</sup>Rb / <sup>85</sup>Rb")
         self.assertEqual(R._fmt_abundance(0.004), "0.004%")
         self.assertEqual(R._fmt_abundance(27.83), "27.83%")
-        self.assertEqual(LD.wavelength_color(461.0, style="solid"), "var(--diag-tr,#277765)")
-        self.assertEqual(LD.wavelength_color(698.0, style="dashed"), "var(--diag-tr-weak,#6b7874)")
+        self.assertEqual(LD.wavelength_color(461.0, style="solid"), "var(--diag-tr,#1f6f5e)")
+        self.assertEqual(LD.wavelength_color(698.0, style="dashed"), "var(--diag-tr-weak,#6c7a75)")
 
 
 if __name__ == "__main__":
