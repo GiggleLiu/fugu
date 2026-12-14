@@ -240,3 +240,47 @@ fn test_symmetric_eigen_lowest_finds_disconnected_lower_block() {
         assert!(res2 < 1.0e-11, "hidden block root {r} residual {res2:.3e}");
     }
 }
+
+#[test]
+fn test_symmetric_eigen_lowest_certifies_high_multiplicity_disconnected_eigenspace() {
+    // 320-dim block-diagonal matrix with a 20x20 block (diag 2.1, off-diag 2.0 -> 19 roots at 0.1
+    // and one at 40.1), ten disconnected 2x2 blocks (diag 3.0, off-diag -4.0 -> tenfold degenerate
+    // eigenvalue -1.0 and tenfold 7.0), and remaining diagonals 3.0. All 20 coordinate seeds come
+    // from the first block (lowest diag, diag - r2, and diag - r1), while four probes can span at
+    // most four directions in the tenfold -1.0 eigenspace. For k = 6, Cholesky inertia certification
+    // detects the incomplete lowest eigenspace and falls back to exact dense diagonalization.
+    let n = 320;
+    let k = 6;
+    let mut h = Mat::<f64>::zeros(n, n);
+    for i in 0..20 {
+        for j in 0..20 {
+            h[(i, j)] = if i == j { 2.1 } else { 2.0 };
+        }
+    }
+    for blk in 0..10 {
+        let a = 20 + 2 * blk;
+        let b = a + 1;
+        h[(a, a)] = 3.0;
+        h[(b, b)] = 3.0;
+        h[(a, b)] = -4.0;
+        h[(b, a)] = -4.0;
+    }
+    for i in 40..n {
+        h[(i, i)] = 3.0;
+    }
+
+    let (vals, vecs) = symmetric_eigen_lowest(&h, k);
+    assert_eq!(vals.len(), k);
+    assert_eq!(vecs.ncols(), k);
+    for (r, &lam) in vals.iter().enumerate() {
+        assert!((lam - (-1.0)).abs() < 1.0e-11, "root {r}: expected -1.0, got {lam}");
+    }
+    let hv = matmul(&h, &vecs);
+    for r in 0..k {
+        let res: f64 =
+            (0..n).map(|i| (hv[(i, r)] - vals[r] * vecs[(i, r)]).powi(2)).sum::<f64>().sqrt();
+        assert!(res < 1.0e-11, "root {r} eigenvector residual {res:.3e}");
+    }
+    let gram = matmul_tr_a(&vecs, &vecs);
+    assert!((&gram - &Mat::<f64>::identity(k, k)).norm_l2() < 1.0e-11);
+}

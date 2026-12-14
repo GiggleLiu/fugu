@@ -1169,3 +1169,86 @@ fn test_open_failures_ratchet_checks_sign_flip_regression_and_zero_ref() {
     let err = check_open_failures(&fixed, &expected, false).unwrap_err();
     assert!(err.contains("fail gone row.nonzero"), "{err}");
 }
+
+#[test]
+fn test_ground_truth_snapshots_and_open_failures_freshness() {
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::fs;
+    use std::path::Path;
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let gt_dir = root.join("benchmarks/ground_truth");
+
+    // 1. Registered method tags from benchmarks/methods.json (deleted methods like `dcb_hyperfine`
+    //    must not remain in any committed snapshot).
+    let methods_doc: Value = serde_json::from_slice(
+        &fs::read(root.join("benchmarks/methods.json")).expect("read benchmarks/methods.json"),
+    )
+    .expect("parse benchmarks/methods.json");
+    let valid_methods: BTreeSet<String> =
+        methods_doc.as_object().expect("methods object").keys().cloned().collect();
+    assert!(!valid_methods.is_empty());
+
+    // 2. Ratcheted open_failures.json parses against OpenFailures schema and contains valid bounds.
+    let open_failures: BTreeMap<String, OpenFailures> = serde_json::from_slice(
+        &fs::read(gt_dir.join("open_failures.json")).expect("read open_failures.json"),
+    )
+    .expect("benchmarks/ground_truth/open_failures.json must match ratcheted schema");
+    assert_eq!(open_failures.len(), 18, "expected all 18 mapped ground-truth elements");
+
+    // 3. Every committed *.scores.json snapshot has valid schema, non-empty registered method tags
+    //    on every numeric calculation, and contains every tracked open_failures ID.
+    let mut snapshot_count = 0usize;
+    for entry in fs::read_dir(&gt_dir).expect("list benchmarks/ground_truth") {
+        let path = entry.expect("dir entry").path();
+        let Some(fname) = path.file_name().and_then(|s| s.to_str()) else { continue };
+        let Some(element) = fname.strip_suffix(".scores.json") else { continue };
+        snapshot_count += 1;
+
+        let doc: Value = serde_json::from_slice(&fs::read(&path).expect("read snapshot"))
+            .unwrap_or_else(|e| panic!("invalid JSON in {fname}: {e}"));
+        let rows =
+            doc["scores"].as_array().unwrap_or_else(|| panic!("{fname}: missing scores array"));
+        let mut seen_ids = BTreeSet::new();
+        for row in rows {
+            let id = row["id"].as_str().unwrap_or_else(|| panic!("{fname}: row missing id"));
+            seen_ids.insert(id.to_owned());
+            let methods = row["method"].as_array();
+            if row["calc"].as_f64().is_some() {
+                let m = methods
+                    .unwrap_or_else(|| panic!("{fname} {id}: numeric calc missing method array"));
+                assert!(!m.is_empty(), "{fname} {id}: numeric calc has empty method list");
+            }
+            if let Some(m) = methods {
+                for tag in m {
+                    let tag = tag
+                        .as_str()
+                        .unwrap_or_else(|| panic!("{fname} {id}: non-string method tag {tag}"));
+                    assert!(
+                        valid_methods.contains(tag),
+                        "{fname} {id}: stale/unregistered method tag `{tag}`"
+                    );
+                }
+            }
+        }
+        if let Some(expected) = open_failures.get(element) {
+            for (id, bound) in &expected.fail {
+                assert!(
+                    seen_ids.contains(id),
+                    "{element}: open_failures fail `{id}` absent from {fname}"
+                );
+                assert!(
+                    bound.max_rel_err.is_some() || bound.max_abs_err.is_some(),
+                    "{element} {id}: FailBound must record max_rel_err or max_abs_err"
+                );
+            }
+            for id in &expected.no_answer {
+                assert!(
+                    seen_ids.contains(id),
+                    "{element}: open_failures no_answer `{id}` absent from {fname}"
+                );
+            }
+        }
+    }
+    assert_eq!(snapshot_count, 18, "expected 18 *.scores.json snapshots");
+}

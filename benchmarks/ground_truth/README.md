@@ -417,6 +417,9 @@ The snapshot writes `calc` and `reference` as the shortest decimals that round-t
 their original binary64 values. The remaining numeric fields round to six significant
 digits after scoring. Missing values are `null`.
 
+`make ground-truth-canary` runs a 12-row live cross-species canary (`K`, `Rb`, `Sr`, `Yb`, `Ca+`, `H`)
+against the committed `<El>.scores.json` snapshots without scoring the full database.
+
 `make ground-truth-report` writes fresh outputs to `target/ground-truth-new`. After the live
 test passes, it compares the fresh snapshots with the baseline and prints a Markdown report.
 The comparison exits with status 1 if it finds a regression, including a disappeared mapping.

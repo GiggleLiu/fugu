@@ -446,9 +446,61 @@ pub(crate) fn symmetric_eigen(h: &Mat<f64>) -> (Vec<f64>, Mat<f64>) {
     symmetric_eigen_presym(&hs)
 }
 
+/// Certify via Sylvester's law of inertia (Cholesky factorization) that no eigenvalue of `hs`
+/// orthogonal to the converged `k`-dimensional orthonormal eigenspace `x` lies below
+/// `theta[k - 1] - tol_gap`.
+///
+/// Forms the lower triangle of `M = (H - mu I) + X diag((mu - theta) + pad) X^T` with
+/// `mu = theta[k - 1] - tol_gap`. On `span(X)` every eigenvalue of `M` equals `pad >= 1.0`,
+/// while on `X^perp` the eigenvalues equal `lambda - mu`. Hence `M` is symmetric positive
+/// definite (`Llt::new` succeeds) if and only if every remaining eigenvalue of `H` exceeds `mu`.
+fn certify_lowest_eigenpairs(hs: &Mat<f64>, theta: &[f64], x: &Mat<f64>) -> bool {
+    let n = hs.nrows();
+    let k = theta.len();
+    if k == 0 || k >= n {
+        return true;
+    }
+    let mu_base = theta[k - 1];
+    let tol_gap = 1.0e-11 * (1.0 + mu_base.abs());
+    let mu = mu_base - tol_gap;
+    let pad = 1.0 + mu.abs() + (mu_base - theta[0]).abs();
+
+    let mut x_scaled = Mat::<f64>::zeros(n, k);
+    for j in 0..k {
+        let s_j = (mu - theta[j]) + pad;
+        if !s_j.is_finite() || s_j <= 0.0 {
+            return false;
+        }
+        let scale = s_j.sqrt();
+        let src = mat_col_as_slice(x, j);
+        let dst = mat_col_as_slice_mut(&mut x_scaled, j);
+        for (d, &v) in dst.iter_mut().zip(src.iter()) {
+            *d = scale * v;
+        }
+    }
+
+    let mut m = hs.clone();
+    for i in 0..n {
+        m[(i, i)] -= mu;
+    }
+    triangular::matmul(
+        m.as_mut(),
+        BlockStructure::TriangularLower,
+        Accum::Add,
+        x_scaled.as_ref(),
+        BlockStructure::Rectangular,
+        x_scaled.as_ref().transpose(),
+        BlockStructure::Rectangular,
+        1.0,
+        Par::Seq,
+    );
+    Llt::new(m.as_ref(), Side::Lower, Par::Seq).is_ok()
+}
+
 /// Compute the lowest `n_roots` eigenpairs `(eigenvalues, eigenvectors)` of an already-symmetric
-/// matrix `hs` via thick-restart Block-Davidson, falling back to full dense
-/// `symmetric_eigen_presym` for small matrices or any non-converged case.
+/// matrix `hs` via thick-restart Block-Davidson with Cholesky inertia completeness certification,
+/// falling back to full dense `symmetric_eigen_presym` for small matrices, non-convergence, or
+/// any subspace whose completeness cannot be certified.
 pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>, Mat<f64>) {
     let n = hs.nrows();
     let k = n_roots.min(n);
@@ -456,7 +508,6 @@ pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>
         return (Vec::new(), Mat::zeros(n, 0));
     }
     const N_PROBES: usize = 4;
-    const PROBE_CHECK_PASSES: usize = 6;
 
     let m_target = (k + 4).min(n);
     let m_coord = (2 * m_target).min(m_target + 12);
@@ -571,8 +622,7 @@ pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>
     }
     let mut w = matmul(hs, &v);
 
-    let mut probe_passes = 0usize;
-    for _iter in 0..100 {
+    for _iter in 0..80 {
         let m = v.ncols();
         let t = matmul_tr_a(&v, &w);
         let (theta, s) = symmetric_eigen(&t);
@@ -617,63 +667,14 @@ pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>
             }
         }
 
-        // Before accepting convergence, give the complement probe subspace a few shifted
-        // preconditioned steps toward `theta[k - 1]` so a disconnected lower-eigenvalue block
-        // cannot hide behind already-converged coordinate eigenvectors.
-        if converged_k && probe_passes < PROBE_CHECK_PASSES {
-            probe_passes += 1;
-            let shift = theta[k - 1];
-            let mut added_probes = 0usize;
-            for j in m_target..m {
-                let lam = theta[j];
-                let sj = mat_col_as_slice(&s, j);
-                let mut xj = vec![0.0; n];
-                let mut axj = vec![0.0; n];
-                for (col, &sc) in sj.iter().enumerate() {
-                    if sc == 0.0 {
-                        continue;
-                    }
-                    let vc = mat_col_as_slice(&v, col);
-                    let wc = mat_col_as_slice(&w, col);
-                    for i in 0..n {
-                        xj[i] += sc * vc[i];
-                        axj[i] += sc * wc[i];
-                    }
-                }
-                let mut r_norm2 = 0.0;
-                for i in 0..n {
-                    let ri = axj[i] - lam * xj[i];
-                    r_norm2 += ri * ri;
-                }
-                let r_norm = r_norm2.sqrt();
-                let tol = 1.0e-11 * (1.0 + lam.abs());
-                if r_norm > tol {
-                    let mut corr = vec![0.0; n];
-                    for i in 0..n {
-                        let ri = axj[i] - lam * xj[i];
-                        let diff = shift - diag[i];
-                        let denom = if diff.abs() < 1.0e-4 {
-                            if diff >= 0.0 {
-                                1.0e-4
-                            } else {
-                                -1.0e-4
-                            }
-                        } else {
-                            diff
-                        };
-                        corr[i] = ri / denom;
-                    }
-                    candidates.push(corr);
-                    added_probes += 1;
-                    if added_probes >= N_PROBES {
-                        break;
-                    }
-                }
+        if converged_k {
+            let x_k = x.subcols(0, k).to_owned();
+            if certify_lowest_eigenpairs(hs, &theta[..k], &x_k) {
+                return (theta[..k].to_vec(), x_k);
             }
-        }
-
-        if converged_k && (probe_passes >= PROBE_CHECK_PASSES || candidates.is_empty()) {
-            return (theta[..k].to_vec(), x.subcols(0, k).to_owned());
+            // Completeness certification detected a missed lower eigenvalue in `X^perp`;
+            // fall back immediately to exact full dense diagonalization.
+            break;
         }
 
         // Thick restart when appending new directions would exceed `max_sub`.
@@ -716,9 +717,6 @@ pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>
         }
 
         if accepted.is_empty() {
-            if converged_k {
-                return (theta[..k].to_vec(), x.subcols(0, k).to_owned());
-            }
             break;
         }
 

@@ -1,7 +1,7 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
         manual tutorial note docs docs-ci pages serve wasm catalog freeze-catalog clean compare-baselines pages-test \
-        validate validate-physics score score-plan ground-truth ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
+        validate validate-physics score score-plan ground-truth ground-truth-canary ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
         ground-truth-consistency check-ground-truth-consistency check-ground-truth-summary isotope-shifts
 
 DOCS_OUT := docs/build
@@ -73,6 +73,9 @@ ground-truth: validate-ground-truth  ## Regenerate ground-truth scorecards, snap
 
 check-ground-truth-summary:
 	$(PYTHON) tools/ground_truth_report.py --check-summary benchmarks/ground_truth
+
+ground-truth-canary:  ## Run the live 12-row cross-species canary against committed ground-truth snapshots
+	cargo test --release -p fugu-cli --test ground_truth -- --ignored --exact test_ground_truth_canary --nocapture
 
 ground-truth-report:  ## Compare fresh ground-truth scores with the baseline
 	rm -f target/ground-truth-new/*.scorecard.md target/ground-truth-new/*.scores.json
