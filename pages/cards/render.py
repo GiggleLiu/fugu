@@ -203,8 +203,46 @@ def method_of(fugu: dict) -> str:
     return ", ".join(METHOD_NAMES.get(i, i.replace("_", " ")) for i in main)
 
 
+def fmt_web_value(v: float | None, s: float | None) -> tuple[str, str | None]:
+    """Clean card display number (no thin-space breaks; caps ultra-precise values at 7 sig figs).
+
+    Returns `(display, exact_tooltip_or_none)` where `exact_tooltip_or_none` is populated only
+    when display was rounded so hovering reveals the full exact digits and uncertainty.
+    """
+    if v is None:
+        return "", None
+    exact = fmt_value(v, s).replace("\u2009", "")
+    digit_count = sum(ch.isdigit() for ch in exact)
+    if digit_count <= 9:
+        return exact, None
+    # Ultra-high precision (e.g. 15-digit optical clock frequency): display 7 clean sig figs.
+    if v == 0:
+        return "0", exact
+    if abs(v) >= 1e7 or abs(v) < 1e-3:
+        m, e = sci_split(v)
+        disp = f"{m:.6f}".rstrip("0").rstrip(".") + f"×10{str(e).translate(SUP)}"
+    else:
+        e = math.floor(math.log10(abs(v)))
+        dec = max(0, 6 - e)
+        disp = f"{v:.{dec}f}"
+        if "." in disp:
+            disp = disp.rstrip("0").rstrip(".")
+        if v < 0 and disp.startswith("-"):
+            disp = "−" + disp[1:]
+    return disp, exact
+
+
+def tip_span(inner_html: str, tip: str, cls: str = "") -> str:
+    """Wrap inline content with an accessible hover/focus tooltip (no inline clutter)."""
+    if not tip:
+        return f'<span class="{cls}">{inner_html}</span>' if cls else inner_html
+    t = esc(tip)
+    c = f"{cls} has-tip".strip()
+    return f'<span class="{c}" data-tip="{t}" title="{t}" tabindex="0">{inner_html}</span>'
+
+
 def fugu_cell(fugu: dict | None, s_ref) -> tuple[str, str]:
-    """(html, method) for the fugu column."""
+    """(html, method) for the fugu column (A4 print / standalone)."""
     if not fugu or fugu.get("flag") == "not computed" or fugu.get("value") is None:
         return '<span class="na">not computed</span>', ""
     m = method_of(fugu)
@@ -214,6 +252,28 @@ def fugu_cell(fugu: dict | None, s_ref) -> tuple[str, str]:
     if s:
         return f'<span class="num">{fmt_value(v, s)}</span>', m
     return f'<span class="num">{fmt_to_resolution(v, s_ref)}</span><span class="dag">†</span>', m
+
+
+def fugu_web_cell(fugu: dict | None, s_ref) -> str:
+    """Compact web fugu cell with method and exact provenance moved strictly to hover tooltip."""
+    if not fugu or fugu.get("flag") == "not computed" or fugu.get("value") is None:
+        return tip_span("—", "Not computed by fugu", "na")
+    m = method_of(fugu)
+    if fugu.get("flag") == "takes this value":
+        tip = f"Calibrated from this measurement ({m})" if m else "Calibrated from this measurement"
+        return tip_span("cal.", tip, "cal-tag")
+    v, s = fugu["value"], fugu.get("uncertainty")
+    if s:
+        disp, exact = fmt_web_value(v, s)
+        parts = []
+        if exact:
+            parts.append(f"Exact: {exact}")
+        if m:
+            parts.append(f"Method: {m}")
+        return tip_span(disp, " · ".join(parts), "num")
+    disp = fmt_to_resolution(v, s_ref).replace("\u2009", "")
+    parts = [f"Method: {m}" if m else "Computed by fugu", "no uncertainty model"]
+    return tip_span(disp, " · ".join(parts), "num")
 
 
 # ---------- diagram ---------------------------------------------------------------------------
@@ -299,7 +359,7 @@ def diagram_svg(card: dict) -> str | None:
         st = (mem[0]["state"] if mem else None) or {}
         if mem and st.get("L") and st.get("multiplicity") and (st["multiplicity"], st["L"]) in cols:
             series.append(Series(int(st["multiplicity"]), L_INDEX[st["L"]], [m["energy_cm-1"] for m in mem]))
-    return render_levels(lvls, trs, lim, series, Options(width=300, height=232), card["header"]["name"])
+    return render_levels(lvls, trs, lim, series, Options(width=460, height=324), card["header"]["name"])
 
 
 def jval(j) -> float:
@@ -316,13 +376,184 @@ def e1_allowed(a: tuple, b: tuple, parity: dict) -> bool:
     return abs(ja - jb) <= 1 and not (ja == 0 and jb == 0)
 
 
+# ---------- web curation (finite vs infinite rule) -------------------------------------------
+# Infinite parameterized sets (Rydberg series, pair interactions) are left to the live calculator
+# below the card; on the card itself we show finite sets and experiment-calibrated / lowest-lying
+# landmarks cleanly with hover-only provenance.
+WEB_OMIT_SECTIONS = {"rydberg", "interactions"}
+WEB_SECTION_CAPS = {
+    "optical_lines_levels": 5,
+    "lifetimes_decays": 4,
+    "hyperfine": 3,
+    "trapping": 4,
+    "isotope_shifts": 3,
+    "zeeman_stark": 2,
+}
+
+
+def _row_shell_rank(row: dict) -> tuple[int, int]:
+    """Madelung (n + l, l) shell rank so 5s < 5p < 4d < 6s (true low-lying energy ordering)."""
+    sts = row.get("states") or []
+    ranks = []
+    for s in sts:
+        n = s.get("n")
+        L = s.get("L")
+        if isinstance(n, int):
+            li = L_INDEX.get(L, 0) if isinstance(L, str) else 0
+            ranks.append((n + li, li))
+    return max(ranks) if ranks else (99, 9)
+
+
+def _row_has_f(row: dict) -> bool:
+    return any(s.get("F") for s in (row.get("states") or []))
+
+
+def _fine_state_sig(row: dict) -> tuple:
+    if row.get("quantity") == "ionization_energy":
+        return ("ionization_energy",)
+    sts = row.get("states") or []
+    if not sts:
+        return (row["quantity"], row.get("display_label") or row["id"])
+    return (
+        row["quantity"],
+        tuple((s.get("n"), s.get("multiplicity"), s.get("L"), s.get("J")) for s in sts),
+    )
+
+
+def _select_web_rows(sid: str, rows: list[dict], cap: int) -> list[dict]:
+    """Choose the clearest lowest-lying / experiment-calibrated rows for the web element card."""
+    merged = merge_duplicates(rows)
+    if sid == "zeeman_stark":
+        merged = [r for r in merged if r.get("quantity") == "g_factor"]
+    elif sid == "trapping":
+        # Keep finite landmark wavelengths and static polarizability; dynamic alpha(lambda) lives in calculator.
+        finite = [
+            r for r in merged
+            if r.get("quantity") in ("magic_wavelength", "tuneout_wavelength", "polarizability")
+            and "wavelength" not in str(r.get("conditions") or "").lower()
+        ]
+        if finite:
+            merged = finite
+
+    if not merged:
+        return []
+
+    def rank_key(r: dict) -> tuple:
+        fg = r.get("fugu") or {}
+        is_cal = fg.get("flag") == "takes this value"
+        has_fg = fg.get("value") is not None
+        has_f = _row_has_f(r)
+        srank = _row_shell_rank(r)
+        pr = r.get("priority_rank", 1e9)
+        if sid == "optical_lines_levels":
+            is_ip = r.get("quantity") == "ionization_energy"
+            return (0 if is_cal else 1, 0 if is_ip else 1, 1 if has_f else 0, srank, 0 if has_fg else 1, pr)
+        if sid == "trapping":
+            q_ord = {"magic_wavelength": 0, "tuneout_wavelength": 1, "polarizability": 2}.get(r.get("quantity"), 3)
+            return (q_ord, 0 if has_fg else 1, srank, pr)
+        return (0 if is_cal else 1, srank, 0 if has_fg else 1, 1 if (sid != "hyperfine" and has_f) else 0, pr)
+
+    ordered = sorted(merged, key=rank_key)
+    picked: list[dict] = []
+    seen_fine: set[tuple] = set()
+    for r in ordered:
+        if sid in ("optical_lines_levels", "lifetimes_decays"):
+            sig = _fine_state_sig(r)
+            if sig in seen_fine:
+                continue
+            seen_fine.add(sig)
+        picked.append(r)
+        if len(picked) >= cap:
+            break
+    qorder = list(dict.fromkeys(r["quantity"] for r in merged))
+    return sorted(picked, key=lambda r: (qorder.index(r["quantity"]), _row_shell_rank(r), r.get("priority_rank", 1e9)))
+
+
+def render_web_section(sec: dict, cap: int, card: dict) -> tuple[str, int]:
+    """Render one uncluttered web card section with clean numbers and hover-only provenance."""
+    sid = sec["id"]
+    if sid in WEB_OMIT_SECTIONS:
+        return "", 0
+    rows = sec.get("rows") or []
+    if sid == "isotope_shifts" and sec.get("grid"):
+        return render_isotope_grid(sec, cap, card, interactive=True)
+    shown = _select_web_rows(sid, rows, cap)
+    if not shown:
+        return "", 0
+
+    total = len(rows)
+    rest = max(0, total - len(shown))
+    expand_hdr = ""
+    if rest > 0:
+        expand_hdr = (
+            f'<button type="button" class="expand-link" data-expand-section="{esc(sid)}"'
+            f' data-total="{total}">All {total} &#x25BE;</button>'
+        )
+    out = [
+        f'<section class="blk" data-section="{esc(sid)}">',
+        f'<div class="blk-head"><h2>{TITLES.get(sid, sid)}</h2>{expand_hdr}</div>',
+        '<table><colgroup><col class="c-l"><col class="c-m"><col class="c-f"></colgroup>',
+        '<tr class="ih"><th></th><th>measured</th><th>fugu</th></tr>',
+    ]
+    last_q = None
+    labels = [row_label(r) for r in shown]
+    for r in shown:
+        if r["quantity"] != last_q:
+            out.append(f'<tr class="qh"><td colspan="3">{qname(r["quantity"])}</td></tr>')
+            last_q = r["quantity"]
+        v, s, u = rescale(r["value"], r.get("uncertainty"), r.get("unit"))
+        fg = dict(r.get("fugu") or {})
+        if fg.get("value") is not None and r.get("unit") in FREQ:
+            k = FREQ.get(fg.get("unit") or r.get("unit"), FREQ[r["unit"]]) / FREQ[u]
+            fg["value"] = fg["value"] * k
+            fg["uncertainty"] = fg["uncertainty"] * k if fg.get("uncertainty") else fg.get("uncertainty")
+
+        disp_v, exact_v = fmt_web_value(v, s)
+        u_html = unit(u)
+        meas_tips = []
+        if exact_v:
+            meas_tips.append(f"Exact: {exact_v} {u or ''}".strip())
+        if r.get("alternates"):
+            meas_tips.append(f"+{len(r['alternates'])} other measurement(s) in database")
+        cond = cond_text(r)
+        if cond:
+            meas_tips.append(cond)
+        meas_num = tip_span(disp_v, " · ".join(meas_tips), "num")
+
+        fhtml = fugu_web_cell(fg, s)
+        if (
+            fg.get("value") is not None
+            and fg.get("flag") != "takes this value"
+            and fg.get("unit")
+            and fg["unit"] != r.get("unit")
+            and not (fg["unit"] in FREQ and r.get("unit") in FREQ)
+        ):
+            fhtml += f' <span class="u">{unit(fg["unit"])}</span>'
+
+        lab = row_label(r)
+        if labels.count(lab) > 1:
+            lab = f'{species_html(r.get("species"))} {lab}'
+        if cond and not exact_v:
+            lab = tip_span(lab, cond)
+        out.append(
+            f'<tr><th scope="row">{lab}</th>'
+            f'<td class="meas">{meas_num} <span class="u">{u_html}</span>'
+            f'<sup class="ref">{r["source_number"]}</sup></td>'
+            f'<td class="fugu">{fhtml}</td></tr>'
+        )
+    out.append("</table></section>")
+    return "".join(out), len(shown)
+
+
 # ---------- sections --------------------------------------------------------------------------
-def render_section(sec: dict, cap: int, card: dict) -> tuple[str, int]:
+def render_section(sec: dict, cap: int, card: dict, *, interactive: bool = False) -> tuple[str, int]:
+    if interactive:
+        return render_web_section(sec, cap, card)
     sid = sec["id"]
     rows = sec.get("rows") or []
     groups = sec.get("groups") or []
     if sid == "isotope_shifts" and sec.get("grid"):
-        return render_isotope_grid(sec, cap, card)
+        return render_isotope_grid(sec, cap, card, interactive=interactive)
     rows = merge_duplicates(rows)
     shown = sorted(rows, key=lambda r: r.get("priority_rank", 1e9))[:cap] if sid != "rydberg" else []
     shown_ids = {r["id"] for r in shown}
@@ -344,7 +575,7 @@ def render_section(sec: dict, cap: int, card: dict) -> tuple[str, int]:
     methods.discard("")
     one = len(methods) == 1 and not gshow
     head_method = f'<span class="hm">({esc(next(iter(methods)))})</span>' if one else ""
-    out = [f'<section class="blk"><h2>{TITLES.get(sid, sid)}</h2><table><colgroup><col class="c-l"><col class="c-m"><col class="c-f"></colgroup>',
+    out = [f'<section class="blk" data-section="{esc(sid)}"><h2>{TITLES.get(sid, sid)}</h2><table><colgroup><col class="c-l"><col class="c-m"><col class="c-f"></colgroup>',
            f'<tr class="ih"><th></th><th>measured</th><th>fugu{(" " + head_method) if head_method else ""}</th></tr>']
     lines = 1
     last_q = None
@@ -401,7 +632,14 @@ def render_section(sec: dict, cap: int, card: dict) -> tuple[str, int]:
     rest = len(hidden_ids) if sid != "rydberg" else max(0, len(groups) - len(gshow))
     if rest:
         what = "series" if sid == "rydberg" else "values"
-        out.append(f'<tr class="more"><td colspan="3">{rest} more {what} in the database</td></tr>')
+        total = len(groups) if sid == "rydberg" else len(rows)
+        if interactive:
+            out.append(
+                f'<tr class="more"><td colspan="3"><button type="button" class="expand-btn" '
+                f'data-expand-section="{esc(sid)}" data-total="{total}">Show all {total} {what} ({rest} more) &#x25BE;</button></td></tr>'
+            )
+        else:
+            out.append(f'<tr class="more"><td colspan="3">{rest} more {what} in the database</td></tr>')
     out.append("</table></section>")
     return "".join(out), lines
 
@@ -510,14 +748,14 @@ def merge_duplicates(rows: list[dict]) -> list[dict]:
     return sorted(out, key=lambda r: order[r["id"]])
 
 
-def render_isotope_grid(sec, cap, card) -> tuple[str, int]:
+def render_isotope_grid(sec, cap, card, *, interactive: bool = False) -> tuple[str, int]:
     grid = sec["grid"]
     rows = {r["id"]: r for r in sec.get("rows") or []}
     lines_shown = grid["lines"][:cap]
     used = [i for i in range(len(grid["isotopes"])) if any(any(c in rows for c in ln["cells"][i]) for ln in lines_shown)]
     cols_ = used[:3]
     isos = [grid["isotopes"][i] for i in cols_]
-    out = [f'<section class="blk iso-b"><h2>{TITLES["isotope_shifts"]}</h2><table>',
+    out = [f'<section class="blk iso-b" data-section="isotope_shifts"><h2>{TITLES["isotope_shifts"]}</h2><table>',
            '<tr class="ih"><th></th>' + "".join(f"<th>{esc(i)}</th>" for i in isos) + "</tr>"]
     n = 0
     for line in lines_shown:
@@ -537,51 +775,87 @@ def render_isotope_grid(sec, cap, card) -> tuple[str, int]:
                 cells.append('<td class="iso"><span class="na">—</span></td>')
                 continue
             r = min(rs, key=lambda x: x.get("uncertainty") or 1e99)
-            fhtml, m = fugu_cell(r.get("fugu"), r.get("uncertainty"))
-            cells.append(f'<td class="iso"><span class="num">{fmt_value(r["value"], r.get("uncertainty"))}</span>'
-                         f'<sup class="ref">{r["source_number"]}</sup><span class="fv">{fhtml}</span></td>')
+            if interactive:
+                disp_v, exact_v = fmt_web_value(r["value"], r.get("uncertainty"))
+                mhtml = tip_span(disp_v, f"Exact: {exact_v}" if exact_v else "", "num")
+                fhtml = fugu_web_cell(r.get("fugu"), r.get("uncertainty"))
+            else:
+                mhtml = f'<span class="num">{fmt_value(r["value"], r.get("uncertainty"))}</span>'
+                fhtml, _ = fugu_cell(r.get("fugu"), r.get("uncertainty"))
+            cells.append(f'<td class="iso">{mhtml}<sup class="ref">{r["source_number"]}</sup><span class="fv">{fhtml}</span></td>')
         lab = typeset_label(line["display_label"]) + (f' <span class="u">{unit(lu)}</span>' if u0 in FREQ else "")
         out.append(f"<tr><th scope='row'>{lab}</th>{''.join(cells)}</tr>")
         n += 1
-    out.append(f'<tr class="more"><td colspan="{len(isos)+1}">Upper line measured, lower line fugu (isotope-shift fit).'
-               + (f" {len(grid['lines']) - n} more lines in the database." if len(grid["lines"]) > n else "") + "</td></tr>")
+    more_lines = len(grid["lines"]) - n
+    expand_hdr = ""
+    if interactive and more_lines > 0:
+        expand_hdr = (
+            f'<button type="button" class="expand-link" data-expand-section="isotope_shifts"'
+            f' data-total="{len(grid["lines"])}">All {len(grid["lines"])} &#x25BE;</button>'
+        )
+    if interactive:
+        out[0] = (
+            '<section class="blk iso-b" data-section="isotope_shifts">'
+            f'<div class="blk-head"><h2>{TITLES["isotope_shifts"]}</h2>{expand_hdr}</div><table>'
+        )
+    if interactive:
+        out.append(
+            f'<tr class="more"><td colspan="{len(isos)+1}">Top: measured · bottom: fugu fit.</td></tr>'
+        )
+    else:
+        out.append(
+            f'<tr class="more"><td colspan="{len(isos)+1}">Upper line measured, lower line fugu (isotope-shift fit).'
+            + (f" {more_lines} more lines in the database." if more_lines > 0 else "") + "</td></tr>"
+        )
     out.append("</table></section>")
     return "".join(out), n + 2
 
 
 # ---------- page ------------------------------------------------------------------------------
-def isotopes_html(h) -> str:
+def isotopes_html(h, *, compact: bool = False) -> str:
+    isos = h.get("isotopes") or []
+    if not isos:
+        return ""
+    if compact and len(isos) > 4:
+        chips = []
+        for i in isos:
+            ab = (i.get("abundance_percent") or {}).get("value")
+            sp = (i.get("spin") or {}).get("value") or ""
+            ab_txt = f"{ab:.1f}%" if ab is not None else ""
+            sp_txt = f"I={sp}" if sp else ""
+            meta = " · ".join(p for p in (ab_txt, sp_txt) if p)
+            chips.append(
+                f'<span class="iso-chip"><strong><sup>{i["A"]}</sup>{esc(h["symbol"])}</strong>'
+                f'<span>{esc(meta)}</span></span>'
+            )
+        return '<div class="iso-chips" aria-label="Natural isotopes">' + "".join(chips) + "</div>"
     rows = []
-    for i in h.get("isotopes") or []:
+    for i in isos:
         ab = (i.get("abundance_percent") or {}).get("value")
         sp = (i.get("spin") or {}).get("value") or ""
         rows.append(f"<tr><th scope='row'><sup>{i['A']}</sup>{esc(h['symbol'])}</th><td>{'' if ab is None else f'{ab:.2f} %'}</td><td>{esc(str(sp))}</td></tr>")
-    if not rows:
-        return ""
     return "<table class='iso-t'><tr><th></th><th>abundance</th><th>I</th></tr>" + "".join(rows) + "</table>"
 
 
-def web_page(card: dict) -> str:
-    """Use the top-ranked entries in each section, with the full data alongside."""
-    species = esc(card["header"]["species"])
-    nav = (f'<nav><a href="index.html">← Element cards</a>'
-           f'<a href="{species}.card.json" download>Download {species} JSON</a></nav>')
-    return page(card, {s["id"]: 3 for s in card["sections"]}, nav=nav)
-
-
-def page(card: dict, caps: dict, *, nav: str = "") -> str:
+def _card_article(card: dict, caps: dict, *, interactive: bool = False) -> str:
     h = card["header"]
     sym = h["symbol"] + ("<sup>+</sup>" * h.get("charge", 0) if h.get("charge") else "")
     name = h["name"] + (" ion" if h.get("charge") else "")
     gs = h.get("ground_state") or {}
     weight = h.get("standard_atomic_weight")
-    desc = (f"Ground state {state_html(gs)}. " if gs else "") + \
-           f"{h.get('value_count', 0)} measured values from {h.get('paper_count', 0)} papers."
+    desc = (
+        (f"Ground state {state_html(gs)}" if gs else "")
+        if interactive
+        else (f"Ground state {state_html(gs)}. " if gs else "")
+        + f"{h.get('value_count', 0)} measured values from {h.get('paper_count', 0)} papers."
+    )
     diag = diagram_svg(card)
     secs = {s["id"]: s for s in card["sections"]}
     html_secs = {}
     for sid, s in secs.items():
-        html_secs[sid], _ = render_section(s, caps[sid], card)
+        rendered, _ = render_section(s, caps[sid], card, interactive=interactive)
+        if rendered:
+            html_secs[sid] = rendered
     hero_sec = html_secs.pop("optical_lines_levels", "")
     order: list[int] = []
     for m in re.finditer(r'<sup class="ref">([\d,]+)</sup>', "".join(html_secs.values()) + hero_sec):
@@ -600,25 +874,752 @@ def page(card: dict, caps: dict, *, nav: str = "") -> str:
         hero = f'<div class="hero"><figure>{diag}</figure>{hero_sec}</div>'
     else:
         hero = f'<div class="hero nodiag">{hero_sec}</div>'
-    body = "".join(html_secs[k] for k in TITLES if k in html_secs)
-    css = (HERE / "cards.css").read_text()  # pages/cards/cards.css
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(name)} data card</title>
-<style>{css}</style></head><body>{nav}<article class="card">
+    web_order = ("lifetimes_decays", "hyperfine", "trapping", "zeeman_stark", "isotope_shifts")
+    body = "".join(
+        html_secs[k] for k in (web_order if interactive else TITLES) if k in html_secs
+    )
+    iso_block = isotopes_html(h, compact=interactive)
+    legend_text = (
+        '<p class="legend"><b>Hover any value</b> for full precision, fugu method, or notes. '
+        '<b>cal.</b> marks an experimental anchor used by fugu; arbitrary states, wavelengths, '
+        'Rydberg series, and pair interactions are computed live below.</p>'
+        if interactive
+        else '<p class="legend"><b>Reading a row.</b> Measured values carry their uncertainty in the last digits and the number of their source; "+k" counts other measurements of the same quantity. '
+        'fugu values carry fugu\'s own uncertainty where fugu gives one, and the method that produced them; † marks a value without an uncertainty. '
+        '"Takes this value" means fugu uses the measurement as an input.</p>'
+    )
+    if interactive:
+        footer_html = (
+            f'<footer><details class="refs-fold">'
+            f'<summary><span>References ({len(order)})</span>'
+            f'<span class="refs-hint">Hover any value for exact digits &amp; method &middot; <b>cal.</b> = anchor</span></summary>'
+            f'<ol class="src">{sources}</ol>'
+            f'<p class="meta">{len(order)} of {n_all} papers cited &middot; Freeze {esc(str(card.get("freeze_id")))}</p>'
+            f'</details></footer>'
+        )
+    else:
+        footer_html = (
+            f'<footer>{legend_text}<ol class="src">{sources}</ol>'
+            f'<p class="meta">{len(order)} of {n_all} papers cited &middot; Database freeze {esc(str(card.get("freeze_id")))}</p>'
+            f'</footer>'
+        )
+    return f"""<article class="card">
 <header class="top">
   <div class="tile"><span class="z">{h['Z']}</span><span class="sym">{sym}</span><span class="w">{'' if not weight else f'{weight:.3f}'}</span></div>
   <div class="title"><h1>{esc(name)}</h1><p>{desc}</p></div>
-  {isotopes_html(h)}
+  {iso_block}
 </header>
 {hero}
 <div class="flow">{body}</div>
-<footer>
-  <p class="legend"><b>Reading a row.</b> Measured values carry their uncertainty in the last digits and the number of their source; "+k" counts other measurements of the same quantity.
-  fugu values carry fugu's own uncertainty where fugu gives one, and the method that produced them; † marks a value without an uncertainty.
-  "Takes this value" means fugu uses the measurement as an input.</p>
-  <ol class="src">{sources}</ol>
-  <p class="meta">{len(order)} of {n_all} papers cited on this card; the rest are in the database. Database freeze {esc(str(card.get('freeze_id')))}. fugu methods as fugu reports them for each value.</p>
-</footer></article></body></html>"""
+{footer_html}</article>"""
+
+
+def _pick_primary_isotope(card: dict, catalog_species: list[str]) -> str | None:
+    if not catalog_species:
+        return None
+    abund = {}
+    for iso in card.get("header", {}).get("isotopes") or []:
+        a = iso.get("A")
+        val = (iso.get("abundance_percent") or {}).get("value")
+        if a is not None:
+            abund[str(a)] = float(val) if val is not None else -1.0
+
+    def rank(sp: str) -> tuple[float, int]:
+        m = re.match(r"^(\d+)", sp)
+        mass = m.group(1) if m else ""
+        return (abund.get(mass, -2.0), int(mass) if mass.isdigit() else 0)
+
+    return max(catalog_species, key=rank)
+
+
+WEB_CARD_STYLES = """
+    .card-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 14px;
+    }
+    .card-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink-2);
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 550;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .card-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--ink);
+      background: var(--accent-soft);
+      text-decoration: none;
+    }
+    .card-btn.is-accent {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .card-sheet .card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      padding: 24px 26px 20px;
+      color: var(--ink);
+      --diag-ink: var(--ink);
+      --diag-muted: var(--ink-3);
+      --diag-bg: var(--surface);
+      --diag-grid: var(--rule-soft);
+      --diag-ryd: var(--ink-3);
+    }
+    :root[data-theme="dark"] .card-sheet .card .tr,
+    :root[data-theme="dark"] .card-sheet .card .tr-lbl,
+    :root[data-theme="dark"] .card-sheet .card .tr-pill {
+      filter: brightness(1.38) saturate(1.15);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .card-sheet .card .tr,
+      :root:not([data-theme="light"]) .card-sheet .card .tr-lbl,
+      :root:not([data-theme="light"]) .card-sheet .card .tr-pill {
+        filter: brightness(1.38) saturate(1.15);
+      }
+    }
+    .card-sheet .top {
+      display: grid;
+      grid-template-columns: 72px 1fr auto;
+      gap: 16px;
+      align-items: center;
+      border-bottom: 1.5px solid var(--accent-border);
+      padding-bottom: 16px;
+      margin-bottom: 0;
+    }
+    .card-sheet .tile {
+      border: 1.5px solid var(--accent);
+      border-radius: 10px;
+      background: var(--accent-soft);
+      height: 72px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 5px 6px;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .card-sheet .tile .z { font: 600 10.5px var(--mono); }
+    .card-sheet .tile .sym { font: 650 28px/1 var(--serif); text-align: center; align-self: center; }
+    .card-sheet .tile .sym sup { font-size: 0.5em; }
+    .card-sheet .tile .w { font: 500 9.5px var(--mono); text-align: right; opacity: 0.85; }
+    .card-sheet .title h1 {
+      margin: 0 0 4px;
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 650;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+    .card-sheet .title p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+    .card-sheet .iso-t {
+      width: auto;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: var(--mono);
+    }
+    .card-sheet .iso-t th,
+    .card-sheet .iso-t td { padding: 1.5px 7px; text-align: right; border: none; }
+    .card-sheet .iso-t tr:first-child th {
+      color: var(--ink-3);
+      font-weight: 500;
+      font-family: var(--sans);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--rule);
+    }
+    .card-sheet .iso-t th[scope] { text-align: left; font-family: var(--serif); font-size: 12.5px; color: var(--ink); }
+    .card-sheet .iso-chips {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, auto));
+      gap: 4px 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .card-sheet .iso-chip {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+    .card-sheet .iso-chip strong {
+      font-family: var(--serif);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .card-sheet .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+      gap: 22px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--rule);
+      align-items: start;
+    }
+    .card-sheet .hero.nodiag { grid-template-columns: 1fr; }
+    .card-sheet .hero figure {
+      margin: 0;
+      padding: 10px 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--rule-soft);
+      background: var(--surface);
+      min-width: 0;
+    }
+    .card-sheet .hero figure svg { width: 100%; height: auto; display: block; }
+    .card-sheet .flow {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 28px;
+      padding-top: 18px;
+      align-items: start;
+    }
+    .card-sheet .flow > .blk:last-child:nth-child(odd),
+    .card-sheet .flow > .blk.iso-b {
+      grid-column: 1 / -1;
+    }
+    .card-sheet .blk {
+      margin: 0;
+      padding: 0;
+      min-width: 0;
+    }
+    .card-sheet .blk-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 6px;
+      padding-bottom: 5px;
+      border-bottom: 1.5px solid var(--accent-border);
+    }
+    .card-sheet .blk h2 {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--accent);
+      margin: 0;
+    }
+    .card-sheet .expand-link {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: var(--ink-3);
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 550;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 140ms ease, background 140ms ease;
+    }
+    .card-sheet .expand-link:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .card-sheet .blk table { border-collapse: collapse; width: 100%; table-layout: fixed; font-size: 12.8px; }
+    .card-sheet .blk td,
+    .card-sheet .blk th {
+      padding: 6px 4px;
+      vertical-align: baseline;
+      border-bottom: 1px solid var(--rule-soft);
+      overflow-wrap: break-word;
+    }
+    .card-sheet .blk tbody tr:hover td,
+    .card-sheet .blk tbody tr:hover th {
+      background: var(--surface-subtle);
+    }
+    .card-sheet .blk tr.ih:hover th,
+    .card-sheet .blk tr.qh:hover td,
+    .card-sheet .blk tr.more:hover td {
+      background: transparent;
+    }
+    .card-sheet .blk th[scope] { text-align: left; font-weight: 500; color: var(--ink); padding-right: 8px; }
+    .card-sheet col.c-l { width: 41%; }
+    .card-sheet col.c-m { width: 36%; }
+    .card-sheet col.c-f { width: 23%; }
+    .card-sheet .ih th {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      text-align: left;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 4px;
+    }
+    .card-sheet .qh td {
+      font-size: 10.8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-3);
+      padding: 9px 4px 3px;
+      border-bottom: none;
+    }
+    .card-sheet .num {
+      font-family: var(--mono);
+      font-size: 12.2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .card-sheet .u { color: var(--ink-3); font-size: 11.2px; white-space: nowrap; }
+    .card-sheet sup.ref { font-family: var(--mono); font-size: 9.5px; color: var(--accent); margin-left: 2px; }
+    .card-sheet .fugu { color: var(--ink-2); }
+    .card-sheet .na { font-size: 12px; color: var(--ink-3); opacity: 0.7; }
+    .card-sheet .cal-tag {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 10.8px;
+      font-weight: 600;
+    }
+    .card-sheet .fq { font-size: 11px; color: var(--ink-3); }
+    .card-sheet .more td { font-size: 11.5px; color: var(--ink-3); border-bottom: none; padding-top: 6px; }
+    .card-sheet .iso-b table { table-layout: auto; }
+    .card-sheet .iso-b .ih th { text-align: right; padding-left: 12px; }
+    .card-sheet .iso { text-align: right; font-size: 12px; padding-left: 12px; white-space: nowrap; }
+    .card-sheet .iso .fv { display: block; font-size: 11px; color: var(--ink-3); margin-top: 1px; }
+    .card-sheet .has-tip {
+      position: relative;
+      cursor: help;
+      text-decoration: underline dotted var(--rule);
+      text-underline-offset: 3px;
+    }
+    .card-sheet .cal-tag.has-tip,
+    .card-sheet .na.has-tip { text-decoration: none; }
+    .card-sheet .has-tip:hover::after,
+    .card-sheet .has-tip:focus-visible::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 7px);
+      transform: translateX(-50%);
+      z-index: 30;
+      width: max-content;
+      max-width: 260px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--term-bg);
+      color: var(--term-fg);
+      border: 1px solid var(--term-border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-style: normal;
+      font-weight: 450;
+      line-height: 1.4;
+      white-space: normal;
+      text-align: left;
+      pointer-events: none;
+    }
+    .expanded-panel {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--rule);
+    }
+    .expanded-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+    .expanded-filter {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      width: 210px;
+      max-width: 100%;
+    }
+    .expanded-scroll {
+      max-height: 320px;
+      overflow: auto;
+      border: 1px solid var(--rule-soft);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    .expanded-scroll table { font-size: 12px; }
+    .expanded-scroll th, .expanded-scroll td { padding: 5px 8px; }
+    .expanded-scroll .m { display: block; font-size: 10.5px; color: var(--ink-3); }
+    .expanded-cites {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 11px;
+      color: var(--ink-3);
+      line-height: 1.45;
+      max-height: 110px;
+      overflow: auto;
+    }
+    .card-sheet .card footer {
+      display: block;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+      font-size: 11.8px;
+      color: var(--ink-3);
+    }
+    .card-sheet .refs-fold summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 14px;
+      cursor: pointer;
+      list-style: none;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .card-sheet .refs-fold summary::-webkit-details-marker { display: none; }
+    .card-sheet .refs-fold summary > span:first-child::after { content: " \\25be"; font-size: 10px; color: var(--ink-3); }
+    .card-sheet .refs-fold[open] summary > span:first-child::after { content: " \\25b4"; }
+    .card-sheet .refs-hint { font-weight: 400; font-size: 11.5px; color: var(--ink-3); }
+    .card-sheet .refs-hint b { color: var(--accent); font-family: var(--mono); font-weight: 600; }
+    .card-sheet .refs-fold[open] .src { margin-top: 10px; }
+    .card-sheet .src {
+      columns: 2;
+      column-gap: 24px;
+      margin: 0;
+      padding-left: 20px;
+      font-size: 11px;
+      line-height: 1.42;
+    }
+    .card-sheet .src li { break-inside: avoid; margin-bottom: 3px; }
+    .card-sheet .src li::marker { font-family: var(--mono); color: var(--accent); }
+    .card-sheet .meta { margin: 10px 0 0; font-family: var(--mono); font-size: 10.8px; color: var(--ink-3); }
+    .card-details-bar {
+      margin-top: 18px;
+      padding: 14px 18px;
+      border-radius: 11px;
+      border: 1px solid var(--rule);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .card-details-bar strong { color: var(--ink); }
+    .card-details-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .card-details-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+    .card-details-links a:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      text-decoration: none;
+    }
+    @media (max-width: 780px) {
+      .card-sheet .card { padding: 16px; }
+      .card-sheet .top { grid-template-columns: 68px 1fr; }
+      .card-sheet .iso-t, .card-sheet .iso-chips { grid-column: 1 / -1; justify-self: start; }
+      .card-sheet .hero,
+      .card-sheet .flow { grid-template-columns: 1fr; }
+      .card-sheet .src { columns: 1; }
+    }
+    @media print {
+      @page { size: A4; margin: 0; }
+      body { background: #fff !important; color: #1b2421 !important; border-top: none !important; font: 7.4pt/1.25 Charter, "Iowan Old Style", Georgia, serif !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+      body > main > header,
+      body > main > footer,
+      .card-toolbar,
+      .card-details-bar,
+      .embed-calc,
+      .expand-link,
+      .expanded-panel { display: none !important; }
+      .card-sheet .card {
+        width: 246mm; min-height: 347mm; zoom: 0.85;
+        display: flex; flex-direction: column;
+        padding: 10mm 10mm 8mm; border: none; border-radius: 0; box-shadow: none; background: #fff;
+        --diag-ink: #1d2733; --diag-muted: #66717d; --diag-bg: #fff; --diag-grid: #e6eaee; --diag-ryd: #9aa5b0;
+      }
+      .card-sheet .card .tr, .card-sheet .card .tr-lbl, .card-sheet .card .tr-pill { filter: none !important; }
+      .card-sheet .top { grid-template-columns: 22mm 1fr auto; gap: 5mm; padding-bottom: 3mm; border-bottom: 1.2pt solid #277765; }
+      .card-sheet .tile { height: 22mm; border-radius: 0; background: transparent; border: 1pt solid #277765; color: #277765; padding: 1.2mm 1.6mm; }
+      .card-sheet .tile .sym { font-size: 25pt; }
+      .card-sheet .title h1 { font-size: 21pt; }
+      .card-sheet .title p { font-size: 8pt; }
+      .card-sheet .hero { grid-template-columns: 104mm 1fr; gap: 5mm; padding: 3mm 0 2mm; }
+      .card-sheet .hero figure { padding: 0; border: none; background: transparent; }
+      .card-sheet .flow { display: block; columns: 2; column-gap: 6mm; padding-top: 2.4mm; }
+      .card-sheet .blk { break-inside: avoid; margin: 0 0 2.6mm; }
+      .card-sheet .blk-head { margin: 0 0 .8mm; padding-bottom: .5mm; border-bottom: .8pt solid #277765; }
+      .card-sheet .blk h2 { font-size: 8.6pt; }
+      .card-sheet .blk table { font-size: 7.4pt; }
+      .card-sheet .blk td, .card-sheet .blk th { padding: .32mm 0; }
+      .card-sheet .num { font-size: 7.4pt; }
+      .card-sheet .has-tip { text-decoration: none; }
+      .card-sheet .src { columns: 3; column-gap: 4mm; font-size: 5.6pt; line-height: 1.18; }
+      .card-sheet .refs-fold summary { display: none; }
+      .card-sheet .card footer { margin-top: auto; padding-top: 1.6mm; font-size: 6.2pt; }
+    }
+"""
+
+
+def _card_expand_script(species: str) -> str:
+    file_js = json.dumps(f"{species}.card.json")
+    return f"""  <script>
+    (function () {{
+      var cardFile = {file_js};
+      var cardPromise = null;
+      var esc = function (s) {{
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }};
+      function loadCard() {{
+        if (!cardPromise) {{
+          cardPromise = fetch(cardFile).then(function (r) {{
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+          }});
+        }}
+        return cardPromise;
+      }}
+      function fmtVal(v, s) {{
+        if (v == null || !isFinite(v)) return '';
+        if (s != null && isFinite(s) && s > 0) return Number(v).toPrecision(6) + ' ± ' + Number(s).toPrecision(2);
+        return Number(v).toPrecision(6);
+      }}
+      function fmtState(st) {{
+        if (!st) return '';
+        if (!st.L) return st.label || '';
+        var cfg = (st.configuration || []).map(function (o) {{
+          return o.n + o.orbital + (o.occupation > 1 ? '^' + o.occupation : '');
+        }}).join('');
+        var term = (st.multiplicity ? '^' + st.multiplicity : '') + st.L + (st.J ? '_' + st.J : '');
+        return (cfg ? cfg + ' ' : '') + term + (st.F ? ' F=' + st.F : '');
+      }}
+      function rowLabel(r) {{
+        var sts = r.states || [];
+        if (sts.length === 2) return fmtState(sts[0]) + ' - ' + fmtState(sts[1]);
+        if (sts.length === 1) return fmtState(sts[0]);
+        return r.display_label || r.id || '';
+      }}
+      function renderFullSection(sec, sourcesByNum) {{
+        var usedRefs = {{}};
+        var items = [];
+        if (sec.id === 'rydberg') {{
+          (sec.groups || []).forEach(function (g) {{
+            (g.source_numbers || []).forEach(function (n) {{ usedRefs[n] = true; }});
+            var nr = g.n_range || [];
+            var nTxt = nr.length === 2 ? ('n=' + nr[0] + '..' + nr[1]) : (nr.length === 1 ? ('n=' + nr[0]) : '');
+            var vr = g.value_range || [];
+            var fr = g.fugu_range || [];
+            var meas = g.count + ' vals' + (vr.length === 2 ? ', ' + fmtVal(vr[0]) + ' .. ' + fmtVal(vr[1]) : '') + (g.unit ? ' ' + g.unit : '');
+            var fg = g.fugu_count && fr.length === 2 ? (g.fugu_count + ' vals, ' + fmtVal(fr[0]) + ' .. ' + fmtVal(fr[1]) + (g.fugu_unit ? ' ' + g.fugu_unit : '')) : 'not computed';
+            items.push({{
+              search: ((g.series_label || '') + ' ' + (g.quantity || '') + ' ' + nTxt).toLowerCase(),
+              html: '<tr><th scope="row">' + esc(g.series_label || '') + ' <span class="fq">' + esc(nTxt) + '</span><span class="m">' + esc((g.quantity || '').replace(/_/g, ' ')) + '</span></th>'
+                  + '<td class="meas"><span class="num">' + esc(meas) + '</span></td>'
+                  + '<td class="fugu"><span class="num">' + esc(fg) + '</span></td></tr>'
+            }});
+          }});
+        }} else {{
+          (sec.rows || []).forEach(function (r) {{
+            if (r.source_number != null) usedRefs[r.source_number] = true;
+            var lab = ((r.species ? r.species + ' ' : '') + rowLabel(r)).trim();
+            var fg = r.fugu || {{}};
+            var fgTxt = fg.flag === 'takes this value' ? 'takes this value'
+              : (fg.value == null ? 'not computed' : fmtVal(fg.value, fg.uncertainty) + (fg.unit && fg.unit !== r.unit ? ' ' + fg.unit : ''));
+            var q = (r.quantity || '').split(':').pop().replace(/_/g, ' ');
+            items.push({{
+              search: (lab + ' ' + q + ' ' + (r.unit || '')).toLowerCase(),
+              html: '<tr><th scope="row">' + esc(lab) + '<span class="m">' + esc(q) + '</span></th>'
+                  + '<td class="meas"><span class="num">' + esc(fmtVal(r.value, r.uncertainty)) + '</span> <span class="u">' + esc(r.unit || '') + '</span>'
+                  + (r.source_number != null ? '<sup class="ref">[' + esc(r.source_number) + ']</sup>' : '') + '</td>'
+                  + '<td class="fugu"><span class="num">' + esc(fgTxt) + '</span></td></tr>'
+            }});
+          }});
+        }}
+        var panel = document.createElement('div');
+        panel.className = 'expanded-panel';
+        var needFilter = items.length > 15;
+        var head = '<div class="expanded-head"><span>All ' + items.length + ' entries in ' + esc(cardFile) + '</span>'
+          + (needFilter ? '<input type="search" class="expanded-filter" placeholder="Filter rows (state, isotope, quantity)...">' : '')
+          + '</div>';
+        var tbl = '<div class="expanded-scroll"><table><colgroup><col class="c-l"><col class="c-m"><col class="c-f"></colgroup>'
+          + '<thead><tr class="ih"><th>State / Series</th><th>Measured</th><th>fugu</th></tr></thead><tbody>'
+          + items.map(function (it) {{ return it.html; }}).join('') + '</tbody></table></div>';
+        var refNums = Object.keys(usedRefs).map(Number).sort(function (a, b) {{ return a - b; }});
+        var cites = refNums.length ? '<ol class="expanded-cites">' + refNums.map(function (n) {{
+          return '<li value="' + n + '">' + esc((sourcesByNum[n] || {{}}).citation || '') + '</li>';
+        }}).join('') + '</ol>' : '';
+        panel.innerHTML = head + tbl + cites;
+        if (needFilter) {{
+          var input = panel.querySelector('.expanded-filter');
+          var rows = Array.prototype.slice.call(panel.querySelectorAll('tbody tr'));
+          input.addEventListener('input', function () {{
+            var q = input.value.trim().toLowerCase();
+            rows.forEach(function (tr, idx) {{ tr.hidden = q && items[idx].search.indexOf(q) === -1; }});
+          }});
+        }}
+        return panel;
+      }}
+
+      document.querySelectorAll('[data-expand-section]').forEach(function (btn) {{
+        var sid = btn.getAttribute('data-expand-section');
+        var origText = btn.textContent;
+        var panel = null;
+        btn.addEventListener('click', function () {{
+          var blk = btn.closest('.blk');
+          if (!blk) return;
+          if (panel) {{
+            panel.hidden = !panel.hidden;
+            btn.textContent = panel.hidden ? origText : 'Hide full table \u25b4';
+            return;
+          }}
+          btn.disabled = true;
+          btn.textContent = 'Loading ' + cardFile + '...';
+          loadCard().then(function (card) {{
+            var sec = (card.sections || []).find(function (s) {{ return s.id === sid; }});
+            if (!sec) {{ btn.textContent = 'No additional rows'; return; }}
+            var byNum = {{}};
+            (card.sources || []).forEach(function (s) {{ byNum[s.number] = s; }});
+            panel = renderFullSection(sec, byNum);
+            blk.appendChild(panel);
+            btn.disabled = false;
+            btn.textContent = 'Hide full table \u25b4';
+          }}).catch(function (err) {{
+            btn.disabled = false;
+            btn.textContent = 'Failed to load (' + err.message + ')';
+          }});
+        }});
+      }});
+      var printRestores = [];
+      window.addEventListener('beforeprint', function () {{
+        printRestores = [];
+        document.querySelectorAll('.refs-fold').forEach(function (el) {{
+          if (!el.open) {{
+            el.open = true;
+            printRestores.push(el);
+          }}
+        }});
+      }});
+      window.addEventListener('afterprint', function () {{
+        printRestores.forEach(function (el) {{ el.open = false; }});
+        printRestores = [];
+      }});
+    }})();
+  </script>"""
+
+
+def web_fragment(
+    card: dict,
+    *,
+    catalog_species: list[str] = (),
+    prev_species: str | None = None,
+    next_species: str | None = None,
+    calculator_html: str = "",
+) -> tuple[str, str, str]:
+    """Return `(styles, content, scripts)` for rendering an element card inside `pages/template.html`."""
+    species = card["header"]["species"]
+    sp_esc = esc(species)
+    nav_links = ['<a class="card-btn" href="index.html">&larr; All elements</a>']
+    if prev_species:
+        nav_links.append(f'<a class="card-btn" href="{esc(prev_species)}.html">&larr; {esc(prev_species)}</a>')
+    if next_species:
+        nav_links.append(f'<a class="card-btn" href="{esc(next_species)}.html">{esc(next_species)} &rarr;</a>')
+    actions = []
+    if calculator_html:
+        actions.append('<a class="card-btn is-accent" href="#calculator">Calculator &darr;</a>')
+    actions.extend(
+        [
+            '<button type="button" class="card-btn" onclick="window.print()">Print A4</button>',
+            f'<a class="card-btn" href="{sp_esc}.card.json" download>{sp_esc} JSON</a>',
+        ]
+    )
+    toolbar = (
+        '<div class="card-toolbar">'
+        f'<div class="card-toolbar-group">{"".join(nav_links)}</div>'
+        f'<div class="card-toolbar-group">{"".join(actions)}</div>'
+        '</div>'
+    )
+    caps = {s["id"]: WEB_SECTION_CAPS.get(s["id"], 3) for s in card["sections"]}
+    article = _card_article(card, caps, interactive=True)
+
+    cat_list = list(catalog_species)
+    detail_links = [
+        f'<a href="../catalog/#{esc(sp)}">{esc(sp)} datasheet &rarr;</a>'
+        for sp in cat_list
+    ]
+    details_bar = ""
+    if detail_links:
+        details_bar = (
+            '<section class="card-details-bar" aria-label="Precomputed datasheets and CSV downloads">'
+            '<span>Precomputed datasheets &amp; CSVs</span>'
+            f'<div class="card-details-links">{"".join(detail_links)}</div>'
+            '</section>'
+        )
+    content = f'<div class="card-sheet">{toolbar}{article}{calculator_html}{details_bar}</div>'
+    return WEB_CARD_STYLES, content, _card_expand_script(species)
+
+
+def web_page(card: dict) -> str:
+    """Standalone HTML fallback for direct card preview (the site uses `web_fragment`)."""
+    species = esc(card["header"]["species"])
+    nav = (f'<nav><a href="index.html">← Element cards</a>'
+           f'<a href="{species}.card.json" download>Download {species} JSON</a></nav>')
+    return page(card, {s["id"]: 3 for s in card["sections"]}, nav=nav)
+
+
+def page(card: dict, caps: dict, *, nav: str = "") -> str:
+    h = card["header"]
+    name = h["name"] + (" ion" if h.get("charge") else "")
+    css = (HERE / "cards.css").read_text()  # pages/cards/cards.css
+    article = _card_article(card, caps, interactive=False)
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>{esc(name)} data card</title>
+<style>{css}</style></head><body>{nav}{article}</body></html>"""
 
 
 def pages_of(html_text: str) -> int:

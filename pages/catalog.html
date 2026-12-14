@@ -1,4 +1,21 @@
 <!--__STYLES__-->
+    .cat-crumb {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      margin-bottom: 14px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      font-size: 13px;
+    }
+    .cat-crumb-group { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .cat-crumb a { font-weight: 600; color: var(--accent); text-decoration: none; }
+    .cat-crumb a:hover { text-decoration: underline; }
+
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -258,6 +275,14 @@
     }
 <!--__CONTENT__-->
     <section aria-label="AMO atomic-property data sheets">
+      <nav class="cat-crumb" aria-label="Element card navigation">
+        <span class="cat-crumb-group">
+          <a id="crumb-card" href="../cards/">&larr; Back to element card</a>
+          <a href="../cards/">All elements</a>
+        </span>
+        <a id="crumb-calc" href="../cards/">Open calculator &rarr;</a>
+      </nav>
+
       <div class="toolbar">
         <div class="segmented" id="class-filters" role="group" aria-label="Filter by species class">
           <button class="tab is-active" type="button" data-cls="all">All</button>
@@ -278,7 +303,6 @@
         <button class="wtab-btn" type="button" data-tab="polarizability">Polarizability</button>
         <button class="wtab-btn" type="button" data-tab="rydberg">Rydberg series</button>
         <button class="wtab-btn" type="button" data-tab="downloads">Downloads &amp; CLI</button>
-        <button class="wtab-btn" type="button" data-tab="wasm">Live calculator</button>
       </div>
 
       <div id="content"></div>
@@ -297,6 +321,23 @@ const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").re
 function catalogError(data) {
   if (!data || data.schema !== SUPPORTED_SCHEMA || !Array.isArray(data.species)) return EMPTY_STATE;
   return null;
+}
+
+function elementCardOf(species) {
+  return String(species || "").replace(/^\d+/, "");
+}
+
+function resolveCatalogHash(hash, speciesList) {
+  if (!hash || !Array.isArray(speciesList) || speciesList.length === 0) return null;
+  let raw = String(hash).replace(/^#/, "").trim();
+  if (!raw) return null;
+  try { raw = decodeURIComponent(raw); } catch (_) {}
+  const exact = speciesList.find(s => s.species === raw);
+  if (exact) return exact.species;
+  const ci = speciesList.find(s => s.species.toLowerCase() === raw.toLowerCase());
+  if (ci) return ci.species;
+  const byEl = speciesList.find(s => elementCardOf(s.species).toLowerCase() === raw.toLowerCase());
+  return byEl ? byEl.species : null;
 }
 
 const SUPERSCRIPT = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻" };
@@ -907,163 +948,6 @@ function renderCompareView() {
   };
 }
 
-let wasmExports = null;
-let wasmLoading = null;
-const loadedCores = new Set();
-
-async function ensureWasm() {
-  if (wasmExports) return wasmExports;
-  if (!wasmLoading) {
-    wasmLoading = (async () => {
-      let mod;
-      try {
-        const resp = await fetch("fugu_wasm.wasm");
-        if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching fugu_wasm.wasm`);
-        if (WebAssembly.instantiateStreaming) {
-          try {
-            mod = await WebAssembly.instantiateStreaming(resp.clone());
-          } catch (_) {
-            mod = await WebAssembly.instantiate(await resp.arrayBuffer());
-          }
-        } else {
-          mod = await WebAssembly.instantiate(await resp.arrayBuffer());
-        }
-      } catch (err) {
-        wasmLoading = null;
-        throw err;
-      }
-      wasmExports = mod.instance.exports;
-      return wasmExports;
-    })();
-  }
-  return wasmLoading;
-}
-
-function callWasmRaw(reqObj) {
-  const w = wasmExports;
-  const enc = new TextEncoder().encode(JSON.stringify(reqObj));
-  const ptr = w.fugu_alloc(enc.length);
-  new Uint8Array(w.memory.buffer, ptr, enc.length).set(enc);
-  const outLen = w.fugu_eval(ptr, enc.length);
-  w.fugu_dealloc(ptr, enc.length);
-  const outPtr = w.fugu_result_ptr();
-  const outStr = new TextDecoder().decode(new Uint8Array(w.memory.buffer, outPtr, outLen));
-  return JSON.parse(outStr);
-}
-
-async function ensureSpeciesCoreInWasm(sm, statusEl) {
-  await ensureWasm();
-  if (!sm.core_file || loadedCores.has(sm.species)) return;
-  if (statusEl) statusEl.textContent = `Fetching precomputed relativistic core (${sm.core_file}) for ${sm.species}...`;
-  const resp = await fetch(sm.core_file);
-  if (resp.ok) {
-    const res = callWasmRaw({ op: "load_core", species: sm.species, core_json: await resp.text() });
-    if (res.ok) loadedCores.add(sm.species);
-  }
-}
-
-/** Live calculator: atom-property ops only (pol, rydberg_state, pair). */
-function renderWasmTab(sm, el) {
-  const isAlk = sm.class === "alkali" || sm.class === "ion";
-  const neutral = sm.z_net <= 1;
-  const tm = sm.tuneout_or_magic;
-  const defaultWl = tm && Number.isFinite(tm.value) && sm.class === "divalent" ? tm.value.toFixed(3) : "1064";
-  const defaultN = isAlk ? "70" : "60";
-  el.innerHTML = `<div class="card">
-    <h3>Live calculator for ${esc(sm.species)}</h3>
-    <p class="method-note">Runs fugu compiled to WebAssembly in your browser (<code>fugu_wasm.wasm</code>); nothing is sent to a server.</p>
-    <div class="form-row">
-      <div class="field">
-        <label for="wasm-op">Calculation</label>
-        <select id="wasm-op">
-          <option value="pol">Dynamic polarizability α₀(λ)</option>
-          ${neutral ? '<option value="rydberg_state">Rydberg level &amp; lifetime</option>' : ""}
-          ${neutral ? '<option value="pair">Pair potential V(R) &amp; C₆</option>' : ""}
-        </select>
-      </div>
-      <div id="wasm-inputs" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;"></div>
-      <button id="wasm-run" class="btn-primary" type="button">Run in WASM</button>
-    </div>
-    <div id="wasm-status" class="status-line">Ready. Precomputed relativistic cores load on first use.</div>
-    <div id="wasm-output"></div>
-  </div>`;
-  const opSel = el.querySelector("#wasm-op");
-  const inputsDiv = el.querySelector("#wasm-inputs");
-  const statusEl = el.querySelector("#wasm-status");
-  const outEl = el.querySelector("#wasm-output");
-  const runBtn = el.querySelector("#wasm-run");
-
-  function renderInputs() {
-    const op = opSel.value;
-    if (op === "pol") {
-      inputsDiv.innerHTML = `<div class="field"><label>Wavelength λ [nm] (0 = DC)</label><input id="in-wl" type="number" step="1" value="${defaultWl}"></div>`;
-    } else if (op === "rydberg_state") {
-      inputsDiv.innerHTML = `
-        <div class="field"><label>n</label><input id="in-n" type="number" min="15" max="120" value="${defaultN}"></div>
-        ${isAlk ? '<div class="field"><label>l (0=S, 1=P, 2=D)</label><input id="in-l" type="number" min="0" max="3" value="0"></div>' : ""}
-        <div class="field"><label>T_BBR [K]</label><input id="in-tk" type="number" value="300"></div>`;
-    } else if (op === "pair") {
-      inputsDiv.innerHTML = `
-        <div class="field"><label>n</label><input id="in-n" type="number" min="30" max="100" value="${defaultN}"></div>
-        <div class="field"><label>R_min [μm]</label><input id="in-rmin" type="number" step="0.5" value="3.5"></div>
-        <div class="field"><label>R_max [μm]</label><input id="in-rmax" type="number" step="0.5" value="11.5"></div>
-        <div class="field"><label>Ω/2π [MHz]</label><input id="in-om" type="number" step="0.5" value="2.0"></div>`;
-    }
-  }
-  opSel.onchange = renderInputs;
-  renderInputs();
-
-  runBtn.onclick = async () => {
-    runBtn.disabled = true;
-    const tStart = performance.now();
-    try {
-      statusEl.textContent = "Initializing WebAssembly module...";
-      await ensureSpeciesCoreInWasm(sm, statusEl);
-      const op = opSel.value;
-      const num = id => Number(el.querySelector(`#${id}`).value);
-      const req = { op, species: sm.species };
-      if (op === "pol") {
-        req.wavelength_nm = num("in-wl");
-      } else if (op === "rydberg_state") {
-        req.n = Math.round(num("in-n"));
-        req.l = isAlk ? Math.round(num("in-l")) : 0;
-        req.j = req.l + 0.5;
-        req.temp_k = num("in-tk");
-      } else if (op === "pair") {
-        req.n = Math.round(num("in-n")); req.l = 0; req.j = isAlk ? 0.5 : 0.0;
-        req.r_min = num("in-rmin"); req.r_max = num("in-rmax"); req.steps = 11; req.omega_mhz = num("in-om");
-      }
-      statusEl.textContent = `Running ${op} in browser WASM...`;
-      await new Promise(r => setTimeout(r, 15));
-      const res = callWasmRaw(req);
-      const dt = Math.round(performance.now() - tStart);
-      if (!res.ok) {
-        statusEl.textContent = `Error (${dt} ms): ${res.error}`;
-        outEl.innerHTML = "";
-        return;
-      }
-      statusEl.textContent = `Completed ${op} locally in ${dt} ms.`;
-      let extra = "";
-      if (op === "pair" && res.result && res.result.curve) {
-        const r = res.result, u = res.uncertainty || {};
-        extra = `<div class="grid" style="margin-bottom:14px;">
-          <div class="card"><h3>Pair summary</h3><table><tbody>
-            <tr><td>State</td><td class="num">${esc(r.state)}</td></tr>
-            <tr><td>C₆ (GHz·μm⁶)</td><td class="num">${fmtValueUnc(r.c6_ghz_um6, u.c6_ghz_um6_unc)}</td></tr>
-            <tr><td>Blockade R_b at ${fmtPlain(r.omega_mhz)} MHz (μm)</td><td class="num">${fmtValueUnc(r.blockade_radius_um, u.blockade_radius_um_unc)}</td></tr>
-          </tbody></table></div>
-          <div class="card"><h3>V(R) (MHz)</h3>${renderLinePlot(r.curve, "r_um", "energy_shift_mhz", "R (μm)", "V(R)/h (MHz)")}</div>
-        </div>`;
-      }
-      outEl.innerHTML = `${extra}<details open><summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:600;">Raw JSON output</summary><pre class="raw-json">${esc(JSON.stringify(res, null, 2))}</pre></details>`;
-    } catch (err) {
-      statusEl.textContent = `WASM failed: ${err.message}`;
-    } finally {
-      runBtn.disabled = false;
-    }
-  };
-}
-
 function applyTab(sm, sheet) {
   const el = contentEl();
   const ionNoRydberg = sheet && Array.isArray(sheet.rydberg) && sheet.rydberg.length === 0 && sm.z_net > 1;
@@ -1073,12 +957,7 @@ function applyTab(sm, sheet) {
   document.querySelectorAll(".wtab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === activeTab));
   el.querySelectorAll(".panel").forEach(p => { p.hidden = p.dataset.panel !== activeTab; });
   const legend = el.querySelector(".legend");
-  if (legend) legend.hidden = activeTab === "wasm" || activeTab === "downloads";
-  const wasmPanel = el.querySelector('[data-panel="wasm"]');
-  if (wasmPanel && activeTab === "wasm" && !wasmPanel.dataset.ready) {
-    renderWasmTab(sm, wasmPanel);
-    wasmPanel.dataset.ready = "1";
-  }
+  if (legend) legend.hidden = activeTab === "downloads";
 }
 
 async function loadSheet(sm) {
@@ -1102,7 +981,7 @@ async function renderSpeciesView(sm) {
     return;
   }
   if (token !== renderToken) return;
-  el.innerHTML = renderSpecies(sheet, catalog) + '<div class="panel" data-panel="wasm"></div>';
+  el.innerHTML = renderSpecies(sheet, catalog);
   wireCopyButtons(el);
   applyTab(sm, sheet);
 }
@@ -1143,6 +1022,18 @@ function renderAll() {
     return;
   }
   const sm = summaryOf(activeSpecies);
+  const elCard = elementCardOf(sm.species);
+  const crumbCard = document.getElementById("crumb-card");
+  if (crumbCard) {
+    crumbCard.href = `../cards/${elCard}.html`;
+    crumbCard.textContent = `\u2190 Back to ${elCard} element card`;
+  }
+  const crumbCalc = document.getElementById("crumb-calc");
+  if (crumbCalc) {
+    crumbCalc.href = `../cards/${elCard}.html#calculator`;
+    crumbCalc.textContent = `Open ${elCard} calculator \u2192`;
+  }
+  try { history.replaceState(null, "", `#${sm.species}`); } catch (_) {}
   document.getElementById("meta-strip").innerHTML = `
     <span><strong>${esc(sm.species)}</strong> (${esc(sm.class)})</span>
     <span>Z = ${esc(sm.atomic_number)}</span>
@@ -1191,6 +1082,8 @@ fetch("catalog.json")
     const err = catalogError(data);
     if (err) { showEmptyState(err); return; }
     catalog = data;
+    const hashed = resolveCatalogHash(location.hash, catalog.species);
+    if (hashed) activeSpecies = hashed;
     renderAll();
   })
   .catch(err => { showEmptyState("Failed to load catalog.json: " + err); });

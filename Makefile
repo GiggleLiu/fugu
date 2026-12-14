@@ -1,10 +1,11 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
-        manual tutorial note docs docs-ci pages wasm catalog clean compare-baselines pages-test \
+        manual tutorial note docs docs-ci pages serve wasm catalog freeze-catalog clean compare-baselines pages-test \
         validate validate-physics score score-plan ground-truth ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
         ground-truth-consistency check-ground-truth-consistency check-ground-truth-summary isotope-shifts
 
 DOCS_OUT := docs/build
+SERVE_PORT ?= 8000
 PYTHON ?= $(shell for py in python3.13 python3.12 python3.11 python3.10 python3; do command -v $$py >/dev/null 2>&1 && { echo $$py; break; }; done)
 
 help:  ## List targets
@@ -35,6 +36,7 @@ check: fmt-check clippy test pages-test check-ground-truth-consistency check-gro
 	$(PYTHON) tools/build_isotope_shifts.py --check
 	$(PYTHON) tools/build_catalog_energies.py --check
 	$(PYTHON) tools/build_atoms_db.py --check
+	$(PYTHON) tools/freeze_catalog.py --check
 
 score-plan: export FUGU_SCORE_PLAN=1
 score-plan: score  ## Preview matching rows and unique commands without running solvers
@@ -113,8 +115,16 @@ pages: docs  ## Assemble the release site and PDFs into _site/
 wasm:  ## Build zero-dependency browser WebAssembly calculator module
 	cargo build --release --target wasm32-unknown-unknown -p fugu-wasm
 
-catalog: build wasm  ## Assemble unified site and 28-species atomic-property data-sheet catalog + WASM into _site/
-	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site
+catalog: build wasm  ## Assemble unified site with live 28-species catalog-export + WASM into _site/
+	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site --live-catalog
+
+freeze-catalog: build  ## Refresh benchmarks/catalog_freeze.tar.gz (--n-step 5 compact JSONs)
+	$(PYTHON) tools/freeze_catalog.py
+
+serve:  ## Assemble a fast local preview of the site into _site/ and serve it on SERVE_PORT (default 8000)
+	$(PYTHON) pages/build.py --docs-dir $(DOCS_OUT) --out _site --no-fugu --base-url http://localhost:$(SERVE_PORT)
+	@echo "Serving http://localhost:$(SERVE_PORT) (Ctrl-C to stop)"
+	cd _site && $(PYTHON) -m http.server $(SERVE_PORT)
 
 clean:
 	cargo clean

@@ -208,6 +208,9 @@ pub(crate) enum Commands {
         /// Step in principal quantum number n for the Rydberg series tables (n = 30..=100)
         #[arg(long, default_value_t = 1)]
         n_step: usize,
+        /// Export only deduplicated one-valence relativistic core JSON files for browser WASM
+        #[arg(long)]
+        cores_only: bool,
     },
     /// Compute dynamic polarizability, finite-waist ponderomotive tweezer shift, and vapor dielectric constant
     Pol {

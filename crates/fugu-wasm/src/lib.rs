@@ -12,13 +12,16 @@ use anyhow::{bail, Result};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
+use fugu::constants::{C_SI, EPS0_SI, HA_TO_J, H_SI, KB_AU_PER_K, POL_AU_TO_SI};
 use fugu::uncertainty::{
     alkali_level_unc, alkali_pair_unc, divalent_level_unc, divalent_lifetime_unc,
-    divalent_pair_ext_unc, lifetime_unc, polarizability_unc,
+    divalent_pair_ext_unc, divalent_single_photon_drive_unc, lifetime_unc, polarizability_unc,
+    single_photon_drive_unc,
 };
 use fugu::{
-    compute_breit_rabi, compute_lifetime, compute_pair_interaction_ext, list_atoms, load_atom,
-    AlkaliAtom, DivalentAtom, DivalentPairConfig, PairConfig,
+    compute_breit_rabi, compute_lifetime, compute_pair_interaction_ext,
+    compute_single_photon_drive, list_atoms, load_atom, low_n_e1_supported, AlkaliAtom,
+    DivalentAtom, DivalentPairConfig, PairConfig, StateSpec,
 };
 
 thread_local! {
@@ -70,7 +73,29 @@ enum Request {
     },
     Pol {
         species: String,
-        wavelength_nm: f64,
+        #[serde(default)]
+        wavelength_nm: Option<f64>,
+        #[serde(default)]
+        frequency_thz: Option<f64>,
+        #[serde(default)]
+        state: Option<String>,
+        #[serde(default)]
+        intensity_w_cm2: Option<f64>,
+        #[serde(default)]
+        power_mw: Option<f64>,
+        #[serde(default)]
+        waist_um: Option<f64>,
+    },
+    Transition {
+        species: String,
+        state1: String,
+        state2: String,
+        #[serde(default)]
+        multipole: Option<String>,
+        #[serde(default)]
+        intensity_w_cm2: Option<f64>,
+        #[serde(default)]
+        e_field_v_m: Option<f64>,
     },
     BreitRabi {
         species: String,
@@ -83,6 +108,8 @@ enum Request {
         n: usize,
         #[serde(default)]
         l: usize,
+        #[serde(default)]
+        s: usize,
         #[serde(default = "default_j")]
         j: f64,
         #[serde(default = "default_temp_k")]
@@ -154,6 +181,64 @@ fn default_omega_mhz() -> f64 {
     2.0
 }
 
+fn validate_state_spec(
+    raw: &str,
+    sp: &StateSpec,
+    data: &fugu::AtomData,
+    allow_hyperfine: bool,
+) -> Result<()> {
+    if !allow_hyperfine && sp.f.is_some() {
+        bail!(
+            "hyperfine state '{raw}' is not supported in browser WASM transitions; use a fine-structure label or native `fugu transition`"
+        );
+    }
+    if sp.n == 0 || sp.n <= sp.l {
+        bail!(
+            "invalid electronic state '{raw}': principal quantum number n={} must satisfy n > l={}",
+            sp.n,
+            sp.l
+        );
+    }
+    if data.is_one_valence() {
+        if (sp.s - 0.5).abs() > 1.0e-6 {
+            bail!(
+                "invalid one-valence state '{raw}' for {}: expected doublet notation such as 5S1/2 or 5P3/2",
+                data.species
+            );
+        }
+        let n_min = data.n_base(sp.l);
+        if sp.n < n_min {
+            bail!(
+                "invalid state '{raw}' for {}: minimum n for l={} is {n_min}",
+                data.species,
+                sp.l
+            );
+        }
+        let j_lo = (sp.l as f64 - 0.5).abs();
+        let j_hi = sp.l as f64 + 0.5;
+        if (sp.j - j_lo).abs() > 1.0e-6 && (sp.j - j_hi).abs() > 1.0e-6 {
+            bail!("invalid total angular momentum J={} for l={} in '{raw}'", sp.j, sp.l);
+        }
+    } else {
+        let s_int = sp.s.round();
+        if (sp.s - s_int).abs() > 1.0e-6 || !(s_int == 0.0 || s_int == 1.0) {
+            bail!(
+                "invalid divalent state '{raw}' for {}: expected singlet/triplet notation such as 5_1S0 or 50_3S1",
+                data.species
+            );
+        }
+        let s_u = s_int as usize;
+        let j_int = sp.j.round();
+        if (sp.j - j_int).abs() > 1.0e-6
+            || j_int < sp.l.abs_diff(s_u) as f64
+            || j_int > (sp.l + s_u) as f64
+        {
+            bail!("invalid total angular momentum J={} for l={}, S={} in '{raw}'", sp.j, sp.l, s_u);
+        }
+    }
+    Ok(())
+}
+
 fn dispatch(req: Request) -> Result<Value> {
     match req {
         Request::ListAtoms => {
@@ -181,35 +266,265 @@ fn dispatch(req: Request) -> Result<Value> {
             });
             Ok(json!({ "ok": true, "species": key, "cached": true }))
         }
-        Request::Pol { species, wavelength_nm } => {
+        Request::Pol {
+            species,
+            wavelength_nm,
+            frequency_thz,
+            state,
+            intensity_w_cm2,
+            power_mw,
+            waist_um,
+        } => {
+            let wl = match (wavelength_nm, frequency_thz) {
+                (Some(w), None) => {
+                    if !w.is_finite() || w < 0.0 {
+                        bail!("wavelength_nm must be finite and >= 0");
+                    }
+                    w
+                }
+                (None, Some(f_thz)) => {
+                    if !f_thz.is_finite() || f_thz <= 0.0 {
+                        bail!("frequency_thz must be finite and > 0");
+                    }
+                    (C_SI * 1.0e-3) / f_thz
+                }
+                (Some(_), Some(_)) => {
+                    bail!("specify either wavelength_nm or frequency_thz, not both");
+                }
+                (None, None) => {
+                    bail!("specify either wavelength_nm (0 for DC) or frequency_thz");
+                }
+            };
+
+            let intensity_w_m2 = match (intensity_w_cm2, power_mw, waist_um) {
+                (Some(_), Some(_), _) | (Some(_), _, Some(_)) => {
+                    bail!("specify either intensity_w_cm2 or (power_mw, waist_um), not both");
+                }
+                (Some(i_w_cm2), None, None) => {
+                    if !i_w_cm2.is_finite() || i_w_cm2 < 0.0 {
+                        bail!("intensity_w_cm2 must be finite and >= 0");
+                    }
+                    Some(i_w_cm2 * 1.0e4)
+                }
+                (None, Some(p_mw), Some(w_um)) => {
+                    if !p_mw.is_finite() || p_mw < 0.0 || !w_um.is_finite() || w_um <= 0.0 {
+                        bail!("power_mw must be >= 0 and waist_um must be > 0");
+                    }
+                    let w_m = w_um * 1.0e-6;
+                    Some(2.0 * (p_mw * 1.0e-3) / (std::f64::consts::PI * w_m * w_m))
+                }
+                (None, Some(_), None) | (None, None, Some(_)) => {
+                    bail!("power_mw and waist_um must both be specified together");
+                }
+                (None, None, None) => None,
+            };
+
+            let light_shift_fields = |alpha_au: f64| -> (Option<f64>, Option<f64>) {
+                let Some(i_w_m2) = intensity_w_m2 else {
+                    return (None, None);
+                };
+                let alpha_si = alpha_au * POL_AU_TO_SI;
+                let u_j = -0.5 * alpha_si * i_w_m2 / (C_SI * EPS0_SI);
+                let kb_si = KB_AU_PER_K * HA_TO_J;
+                (Some((u_j / H_SI) * 1.0e-6), Some((-u_j / kb_si) * 1.0e6))
+            };
+
             let data = load_atom(&species)?;
             if data.is_one_valence() {
                 with_alkali(&species, |atom| {
-                    let n_s = atom.data.n_base(0);
-                    let res = atom.polarizability(n_s, 0, 0.5, None, wavelength_nm);
-                    let unc = polarizability_unc(n_s, &res);
-                    Ok(json!({
+                    let (n, l, j, f_opt) = if let Some(ref raw) = state {
+                        let sp = StateSpec::parse_for_atom(raw, &atom.data)?;
+                        validate_state_spec(raw, &sp, &atom.data, true)?;
+                        (sp.n, sp.l, sp.j, sp.f)
+                    } else {
+                        (atom.data.n_base(0), 0, 0.5, None)
+                    };
+                    let res = atom.polarizability(n, l, j, f_opt, wl);
+                    let unc = polarizability_unc(n, &res);
+                    let (shift_mhz, depth_uk) = light_shift_fields(res.alpha_scalar_au);
+                    let mut out = json!({
                         "ok": true,
                         "kind": "alkali",
+                        "selected_state": res.state,
+                        "selected_alpha_au": res.alpha_scalar_au,
                         "result": res,
                         "uncertainty": unc,
-                    }))
+                    });
+                    if let (Some(sm), Some(du)) = (shift_mhz, depth_uk) {
+                        out["light_shift_mhz"] = json!(sm);
+                        out["trap_depth_uk"] = json!(du);
+                    }
+                    Ok(out)
                 })
             } else {
                 with_divalent(&species, |atom| {
-                    let (a1, a3) = atom.dynamic_polarizability_clock_au(wavelength_nm)?;
-                    Ok(json!({
+                    let n0 = atom.ground_n();
+                    let (a1, a3) = atom.dynamic_polarizability_clock_au(wl).map_err(|_| {
+                        anyhow::anyhow!(
+                            "Browser WASM polarizability for {} requires native CI+RPA: run `fugu pol {} {n0}_1S0 --wavelength {:.3}` (see the Datasheet for precomputed values).",
+                            atom.data.species,
+                            atom.data.species,
+                            wl
+                        )
+                    })?;
+                    let (sel_state, sel_alpha) = if let Some(ref raw) = state {
+                        let sp = StateSpec::parse_for_atom(raw, &atom.data)?;
+                        validate_state_spec(raw, &sp, &atom.data, false)?;
+                        let s_int = sp.s.round() as usize;
+                        if sp.n == n0 && sp.l == 0 && s_int == 0 && sp.j.abs() < 1.0e-6 {
+                            (format!("{n0}_1S0"), a1)
+                        } else if sp.n == n0 && sp.l == 1 && s_int == 1 && sp.j.abs() < 1.0e-6 {
+                            (format!("{n0}_3P0"), a3)
+                        } else {
+                            bail!(
+                                "Divalent polarizability for {} supports clock states {n0}_1S0 and {n0}_3P0 (in both browser WASM and native CI+RPA); requested state '{raw}' is not supported.",
+                                atom.data.species
+                            );
+                        }
+                    } else {
+                        (format!("{n0}_1S0"), a1)
+                    };
+                    let (shift_mhz, depth_uk) = light_shift_fields(sel_alpha);
+                    let mut out = json!({
                         "ok": true,
                         "kind": "divalent",
+                        "selected_state": sel_state,
+                        "selected_alpha_au": sel_alpha,
                         "result": {
                             "species": atom.data.species,
-                            "wavelength_nm": wavelength_nm,
+                            "wavelength_nm": wl,
                             "alpha_scalar_au": a1,
                             "alpha_3p0_au": a3,
                         },
                         "uncertainty": Value::Null,
                         "uncertainty_status": "unavailable",
                         "uncertainty_note": "Published clock polarizability tables omit propagated per-wavelength uncertainties; use ab initio CI+RPA or CC response for sensitivity bounds.",
+                    });
+                    if let (Some(sm), Some(du)) = (shift_mhz, depth_uk) {
+                        out["light_shift_mhz"] = json!(sm);
+                        out["trap_depth_uk"] = json!(du);
+                    }
+                    Ok(out)
+                })
+            }
+        }
+        Request::Transition {
+            species,
+            state1,
+            state2,
+            multipole,
+            intensity_w_cm2,
+            e_field_v_m,
+        } => {
+            let e_field = match (intensity_w_cm2, e_field_v_m) {
+                (Some(_), Some(_)) => {
+                    bail!("specify either intensity_w_cm2 or e_field_v_m, not both");
+                }
+                (Some(i_w_cm2), None) => {
+                    if !i_w_cm2.is_finite() || i_w_cm2 < 0.0 {
+                        bail!("intensity_w_cm2 must be finite and >= 0");
+                    }
+                    (i_w_cm2 > 0.0).then(|| (2.0 * i_w_cm2 * 1.0e4 / (C_SI * EPS0_SI)).sqrt())
+                }
+                (None, Some(ef)) => {
+                    if !ef.is_finite() || ef < 0.0 {
+                        bail!("e_field_v_m must be finite and >= 0");
+                    }
+                    (ef > 0.0).then_some(ef)
+                }
+                (None, None) => None,
+            };
+
+            let data = load_atom(&species)?;
+            let sp1 = StateSpec::parse_for_atom(&state1, &data)?;
+            let sp2 = StateSpec::parse_for_atom(&state2, &data)?;
+            validate_state_spec(&state1, &sp1, &data, false)?;
+            validate_state_spec(&state2, &sp2, &data, false)?;
+            if sp1.n == sp2.n
+                && sp1.l == sp2.l
+                && (sp1.s - sp2.s).abs() < 1.0e-6
+                && (sp1.j - sp2.j).abs() < 1.0e-6
+            {
+                bail!("state1 and state2 must be distinct electronic states");
+            }
+
+            let dl = sp1.l.abs_diff(sp2.l);
+            let dj = (sp1.j - sp2.j).abs();
+            let e1_ok = dl == 1 && dj <= 1.0 + 1.0e-9 && !(sp1.j == 0.0 && sp2.j == 0.0);
+            let e2_ok =
+                matches!(dl, 0 | 2) && dj <= 2.0 + 1.0e-9 && (sp1.j + sp2.j) >= 2.0 - 1.0e-9;
+            let mp = match multipole.as_deref() {
+                Some(raw) if raw.eq_ignore_ascii_case("e1") => {
+                    if !e1_ok {
+                        bail!(
+                            "E1 transition forbidden between {state1} and {state2} (|Δl| = {dl}, |ΔJ| = {dj})"
+                        );
+                    }
+                    "e1"
+                }
+                Some(raw) if raw.eq_ignore_ascii_case("e2") => {
+                    if !e2_ok {
+                        bail!(
+                            "E2 transition forbidden between {state1} and {state2} (|Δl| = {dl}, |ΔJ| = {dj})"
+                        );
+                    }
+                    "e2"
+                }
+                Some(raw) => bail!("unsupported multipole '{raw}'; expected 'e1' or 'e2'"),
+                None => {
+                    if e1_ok {
+                        "e1"
+                    } else if e2_ok {
+                        "e2"
+                    } else {
+                        bail!(
+                            "no allowed E1 or E2 transition between {state1} and {state2} (|Δl| = {dl}, |ΔJ| = {dj})"
+                        );
+                    }
+                }
+            };
+
+            if data.is_one_valence() {
+                with_alkali(&species, |atom| {
+                    let s1 = (sp1.n, sp1.l, sp1.j);
+                    let s2 = (sp2.n, sp2.l, sp2.j);
+                    let res = compute_single_photon_drive(atom, s1, s2, mp, e_field);
+                    let unc = single_photon_drive_unc(atom, s1, s2, &res);
+                    let linewidth_mhz = res.einstein_a_s_inv / (2.0 * std::f64::consts::PI * 1.0e6);
+                    Ok(json!({
+                        "ok": true,
+                        "kind": "alkali",
+                        "linewidth_mhz": linewidth_mhz,
+                        "result": res,
+                        "uncertainty": unc,
+                    }))
+                })
+            } else {
+                with_divalent(&species, |atom| {
+                    let lv1 = atom.level(sp1.n, sp1.l, sp1.s.round() as usize, sp1.j)?;
+                    let lv2 = atom.level(sp2.n, sp2.l, sp2.s.round() as usize, sp2.j)?;
+                    if mp == "e1" && low_n_e1_supported(atom.data.atomic_number()) {
+                        let low_levels = atom.data.mqdt.as_ref().map(|m| &m.low_n_levels_cm);
+                        let (a, b) = (lv1.display_label(), lv2.display_label());
+                        if low_levels.is_some_and(|m| m.contains_key(&a) && m.contains_key(&b)) {
+                            bail!(
+                                "Low-lying divalent CI+RPA E1 transitions for {} require native CLI: run `fugu transition {} {} {}` (fixed low-lying lines are also shown on the Element Card and Datasheet).",
+                                atom.data.species,
+                                atom.data.species,
+                                state1,
+                                state2
+                            );
+                        }
+                    }
+                    let res = atom.compute_single_photon_drive(&lv1, &lv2, mp, e_field);
+                    let unc = divalent_single_photon_drive_unc(&atom.data, &lv1, &lv2, &res);
+                    let linewidth_mhz = res.einstein_a_s_inv / (2.0 * std::f64::consts::PI * 1.0e6);
+                    Ok(json!({
+                        "ok": true,
+                        "kind": "divalent",
+                        "linewidth_mhz": linewidth_mhz,
+                        "result": res,
+                        "uncertainty": unc,
                     }))
                 })
             }
@@ -233,10 +548,20 @@ fn dispatch(req: Request) -> Result<Value> {
                 "uncertainty_status": status,
             }))
         }),
-        Request::RydbergState { species, n, l, j, temp_k } => {
+        Request::RydbergState { species, n, l, s, j, temp_k } => {
+            if !temp_k.is_finite() || temp_k < 0.0 {
+                bail!("temp_k must be finite and >= 0");
+            }
             let data = load_atom(&species)?;
             if data.is_one_valence() {
                 with_alkali(&species, |atom| {
+                    let n_min = atom.data.n_base(l);
+                    if n <= l || n < n_min {
+                        bail!(
+                            "invalid state (n={n}, l={l}) for {}: require n > l and n >= {n_min}",
+                            atom.data.species
+                        );
+                    }
                     let lv = atom.level(n, l, j);
                     let lf = compute_lifetime(atom, n, l, j, temp_k);
                     let lv_u = alkali_level_unc(&atom.data, &lv);
@@ -252,8 +577,25 @@ fn dispatch(req: Request) -> Result<Value> {
                 })
             } else {
                 with_divalent(&species, |atom| {
-                    let lv = atom.level(n, 0, 0, 0.0)?;
-                    let lf = atom.compute_lifetime(n, 0, 1, 1.0, temp_k)?;
+                    let s_div = s.min(1);
+                    let j_div = if l == 0 && s_div == 0 { 0.0 } else { j.round() };
+                    let lv = atom.level(n, l, s_div, j_div)?;
+                    if low_n_e1_supported(atom.data.atomic_number()) {
+                        let lbl = lv.display_label();
+                        if atom
+                            .data
+                            .mqdt
+                            .as_ref()
+                            .is_some_and(|m| m.low_n_levels_cm.contains_key(&lbl))
+                        {
+                            bail!(
+                                "Low-lying divalent CI+RPA lifetime for {} {lbl} requires native CLI: run `fugu lifetime {} {lbl} --temp {temp_k}` (low-lying lifetimes are shown on the Element Card).",
+                                atom.data.species,
+                                atom.data.species
+                            );
+                        }
+                    }
+                    let lf = atom.compute_lifetime(n, l, s_div, j_div, temp_k)?;
                     let lv_u = divalent_level_unc(&atom.data, &lv);
                     let lf_u = divalent_lifetime_unc(&lf);
                     Ok(json!({
@@ -303,7 +645,8 @@ fn dispatch(req: Request) -> Result<Value> {
                 quantization_axis: None,
             };
             let sp2_name = species2.as_deref().unwrap_or(&species);
-            let is_hetero = sp2_name != species || n2.is_some() || l2.is_some();
+            let is_hetero =
+                sp2_name != species || n2.is_some() || l2.is_some() || s2.is_some() || j2.is_some();
             let is_non_collinear = !geom.is_collinear_fields();
             if is_hetero || is_non_collinear {
                 let data2 = load_atom(sp2_name)?;

@@ -127,13 +127,13 @@
     }
 
     main {
-      max-width: 820px;
+      max-width: 880px;
       margin: 0 auto;
-      padding: 52px 24px 72px;
+      padding: 40px 24px 64px;
     }
 
     main.is-wide {
-      max-width: 1120px;
+      max-width: 880px;
     }
 
     a {
@@ -170,9 +170,22 @@
     }
 
     header {
-      padding-bottom: 28px;
+      padding-bottom: 24px;
       border-bottom: 1px solid var(--rule);
-      margin-bottom: 34px;
+      margin-bottom: 28px;
+    }
+
+    header.is-compact {
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    header.is-compact .topbar {
+      margin-bottom: 0;
+    }
+
+    header.is-compact .lead {
+      display: none;
     }
 
     .topbar {
@@ -470,7 +483,7 @@ __PAGE_STYLES__
 </head>
 <body>
   <main class="__MAIN_CLASS__">
-    <header>
+    <header class="__HEADER_CLASS__">
       <div class="topbar">
         <a class="brand" href="__HOME_HREF__">
           <span class="mark-wrap">
@@ -482,8 +495,7 @@ __PAGE_STYLES__
         <div class="topbar-right">
           <nav class="site-nav" aria-label="Site navigation">
             <a href="__HOME_HREF__" class="__NAV_HOME_CLASS__">Releases &amp; Docs</a>
-            <a href="__CATALOG_HREF__" class="__NAV_CATALOG_CLASS__">AMO Atom Catalog</a>
-            <a href="__ASSET_PREFIX__cards/" class="__NAV_CARDS_CLASS__">Element cards</a>
+            <a href="__CARDS_HREF__" class="__NAV_CARDS_CLASS__">Elements</a>
           </nav>
           <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

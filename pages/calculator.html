@@ -1,0 +1,925 @@
+<!--__STYLES__-->
+    .embed-calc {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      padding: 22px 24px;
+    }
+
+    .calc-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px 16px;
+      margin-bottom: 16px;
+    }
+
+    .calc-head-copy h2 {
+      margin: 0 0 3px;
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .calc-head-copy p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-3);
+      line-height: 1.45;
+    }
+
+    .calc-iso-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-sunken);
+      border: 1px solid var(--rule);
+    }
+
+    .calc-iso-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .calc-iso-btn:hover { color: var(--ink); }
+    .calc-iso-btn.is-active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--rule-soft);
+      box-shadow: var(--shadow-pill);
+    }
+
+    .wasm-banner {
+      margin: 0 0 14px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--amber);
+      background: var(--surface-subtle);
+      font-size: 12.8px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    .fn-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--surface-sunken);
+      border: 1px solid var(--rule);
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+    .fn-tabs::-webkit-scrollbar { display: none; }
+
+    .fn-tab {
+      appearance: none;
+      flex: 1 0 auto;
+      border: 1px solid transparent;
+      background: transparent;
+      font: inherit;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 550;
+      color: var(--ink-2);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: color 140ms ease, background 140ms ease, box-shadow 140ms ease;
+    }
+
+    .fn-tab:hover:not(:disabled) { color: var(--ink); }
+    .fn-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--rule-soft);
+      box-shadow: var(--shadow-pill);
+      font-weight: 600;
+    }
+    .fn-tab:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .calc-sub {
+      margin: 0;
+      font-size: 12.8px;
+      color: var(--ink-3);
+      line-height: 1.45;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px 14px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.8px;
+      color: var(--ink-3);
+      font-weight: 550;
+      min-width: 0;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--rule);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font: inherit;
+      font-family: var(--mono);
+      font-size: 12.8px;
+      padding: 0 10px;
+      border-radius: 7px;
+      transition: border-color 140ms ease, background 140ms ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent-border);
+      background: var(--surface);
+    }
+
+    .calc-extra {
+      margin: 0 0 14px;
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--rule-soft);
+      background: var(--surface-subtle);
+    }
+
+    .calc-extra summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 550;
+      color: var(--ink-2);
+    }
+
+    .calc-extra .form-grid { margin-top: 12px; margin-bottom: 2px; }
+
+    .calc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .btn-run {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-contrast);
+      font: inherit;
+      padding: 7px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 140ms ease;
+    }
+
+    .btn-run:hover { opacity: 0.92; }
+    .btn-run:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .calc-status {
+      font-size: 12.8px;
+      color: var(--ink-2);
+    }
+
+    .calc-status.is-error { color: var(--amber); font-weight: 550; }
+
+    .calc-cli-wrap {
+      padding-top: 10px;
+      border-top: 1px solid var(--rule-soft);
+    }
+
+    .res-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+      margin-bottom: 10px;
+    }
+
+    .res-panel {
+      background: var(--surface-subtle);
+      border: 1px solid var(--rule);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+
+    .res-panel h4 {
+      margin: 0 0 8px;
+      font-family: var(--serif);
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .res-table { width: 100%; border-collapse: collapse; font-size: 12.6px; }
+    .res-table th, .res-table td {
+      text-align: left;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--rule-soft);
+      vertical-align: top;
+    }
+    .res-table tr:last-child th,
+    .res-table tr:last-child td { border-bottom: none; }
+    .res-table th { color: var(--ink-3); font-weight: 500; width: 48%; }
+    .res-table td.num { font-family: var(--mono); color: var(--ink); font-size: 12.2px; text-align: right; }
+
+    svg.plot { width: 100%; height: auto; display: block; max-width: 560px; }
+
+    .raw-json-wrap { margin-top: 8px; }
+    .raw-json-wrap summary {
+      cursor: pointer;
+      font-size: 12.2px;
+      color: var(--ink-3);
+      font-weight: 550;
+    }
+    .raw-json-wrap summary:hover { color: var(--accent); }
+
+    .raw-json {
+      margin: 8px 0 0;
+      padding: 11px 13px;
+      background: var(--term-bg);
+      color: var(--term-fg);
+      border: 1px solid var(--term-border);
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 11.8px;
+      line-height: 1.45;
+    }
+<!--__CONTENT__-->
+    <section id="calculator" class="embed-calc" aria-label="Interactive WebAssembly calculator">
+      <div class="calc-head">
+        <div class="calc-head-copy">
+          <h2>Calculator</h2>
+        </div>
+        <div id="calc-iso-pills" class="calc-iso-pills" role="group" aria-label="Isotope"></div>
+      </div>
+
+      <div id="wasm-banner" class="wasm-banner" hidden>
+        Local preview without WebAssembly binary. Run <code>make wasm</code> and rebuild to run in browser.
+      </div>
+
+      <div class="fn-tabs" id="fn-tabs" role="tablist" aria-label="Calculator function">
+        <button class="fn-tab active" type="button" role="tab" data-fn="transition">Transition</button>
+        <button class="fn-tab" type="button" role="tab" data-fn="pol">Polarizability</button>
+        <button class="fn-tab" type="button" role="tab" data-fn="rydberg_state">Rydberg</button>
+        <button class="fn-tab" type="button" role="tab" data-fn="pair">Pair V(R)</button>
+        <button class="fn-tab" type="button" role="tab" data-fn="breit_rabi">Breit-Rabi</button>
+      </div>
+
+      <div id="fn-form"></div>
+      <div class="calc-actions">
+        <button id="calc-run" class="btn-run" type="button">Compute</button>
+        <span id="calc-status" class="calc-status"></span>
+      </div>
+      <div class="calc-cli-wrap">
+        <div class="terminal">
+          <span class="prompt" aria-hidden="true">$</span>
+          <pre id="calc-cli"></pre>
+          <button class="copy-btn" id="calc-copy" type="button" aria-label="Copy fugu CLI command">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>
+            <span>Copy</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="calc-output"></div>
+    </section>
+<!--__SCRIPTS__-->
+  <script>
+// BEGIN calc-helpers
+// Pure calculator helpers; pages/tests/test_calculator.py tests this block under Node.
+const C_NM_THZ = 299792.458;
+const L_CHARS = ["S", "P", "D", "F", "G"];
+
+function elementCardOf(species) {
+  return String(species || "").replace(/^\d+/, "");
+}
+
+function resolveHashSpecies(hash, speciesList) {
+  if (!hash || !Array.isArray(speciesList) || speciesList.length === 0) return null;
+  let raw = String(hash).replace(/^#/, "").trim();
+  if (!raw) return null;
+  try { raw = decodeURIComponent(raw); } catch (_) {}
+  const exact = speciesList.find(s => s.species === raw);
+  if (exact) return exact.species;
+  const ci = speciesList.find(s => s.species.toLowerCase() === raw.toLowerCase());
+  if (ci) return ci.species;
+  const byEl = speciesList.find(s => elementCardOf(s.species).toLowerCase() === raw.toLowerCase());
+  return byEl ? byEl.species : null;
+}
+
+function buildRpcRequest(fn, f) {
+  if (fn === "transition") {
+    const req = { op: "transition", species: f.species, state1: String(f.state1 || "").trim(), state2: String(f.state2 || "").trim() };
+    if (f.multipole && f.multipole !== "auto") req.multipole = f.multipole;
+    if (Number.isFinite(f.intensity_w_cm2) && f.intensity_w_cm2 > 0) req.intensity_w_cm2 = f.intensity_w_cm2;
+    return req;
+  }
+  if (fn === "pol") {
+    const req = { op: "pol", species: f.species };
+    if (f.mode === "freq") {
+      req.frequency_thz = f.frequency_thz;
+    } else {
+      req.wavelength_nm = f.wavelength_nm;
+    }
+    if (f.state && String(f.state).trim()) req.state = String(f.state).trim();
+    if (Number.isFinite(f.power_mw)) req.power_mw = f.power_mw;
+    if (Number.isFinite(f.waist_um)) req.waist_um = f.waist_um;
+    if (Number.isFinite(f.intensity_w_cm2)) req.intensity_w_cm2 = f.intensity_w_cm2;
+    return req;
+  }
+  if (fn === "rydberg_state") {
+    const req = { op: "rydberg_state", species: f.species, n: Math.round(f.n), l: Math.round(f.l || 0), j: f.j, temp_k: f.temp_k };
+    if (Number.isFinite(f.s)) req.s = Math.round(f.s);
+    return req;
+  }
+  if (fn === "pair") {
+    const req = {
+      op: "pair",
+      species: f.species,
+      n: Math.round(f.n),
+      l: Math.round(f.l || 0),
+      s: Math.round(f.s || 0),
+      j: f.j,
+      r_min: f.r_min,
+      r_max: f.r_max,
+      steps: Math.round(f.steps || 15),
+      omega_mhz: f.omega_mhz,
+    };
+    if (f.species2 && f.species2 !== f.species) req.species2 = f.species2;
+    if (Number.isFinite(f.n2)) req.n2 = Math.round(f.n2);
+    if (Number.isFinite(f.l2)) req.l2 = Math.round(f.l2);
+    if (Number.isFinite(f.s2)) req.s2 = Math.round(f.s2);
+    if (Number.isFinite(f.j2)) req.j2 = f.j2;
+    if (Number.isFinite(f.theta_deg) && f.theta_deg !== 0) req.theta_deg = f.theta_deg;
+    if (Number.isFinite(f.e_field_v_cm) && f.e_field_v_cm !== 0) req.e_field_v_cm = f.e_field_v_cm;
+    if (Number.isFinite(f.b_field_gauss) && f.b_field_gauss !== 0) req.b_field_gauss = f.b_field_gauss;
+    return req;
+  }
+  if (fn === "breit_rabi") {
+    return {
+      op: "breit_rabi",
+      species: f.species,
+      b_min: f.b_min,
+      b_max: f.b_max,
+      steps: Math.round(f.steps || 25),
+    };
+  }
+  throw new Error("unknown calculator function: " + fn);
+}
+
+function formatStateForCli(isDivalent, n, l, s, j) {
+  const L = L_CHARS[l] || "S";
+  if (isDivalent) return `${n}_${2 * (s || 0) + 1}${L}${Math.round(j)}`;
+  return `${n}${L}${Math.round(2 * j)}/2`;
+}
+
+function buildCliCommand(fn, f) {
+  if (fn === "transition") {
+    let cmd = `fugu transition ${f.species} ${f.state1} ${f.state2}`;
+    if (f.multipole && f.multipole !== "auto") cmd += ` --multipole ${f.multipole}`;
+    return cmd;
+  }
+  if (fn === "pol") {
+    const wl = f.mode === "freq"
+      ? (Number.isFinite(f.frequency_thz) && f.frequency_thz > 0 ? Number((C_NM_THZ / f.frequency_thz).toFixed(4)) : null)
+      : (Number.isFinite(f.wavelength_nm) && f.wavelength_nm > 0 ? f.wavelength_nm : null);
+    let cmd = `fugu pol ${f.species}`;
+    if (f.state && String(f.state).trim()) cmd += ` ${String(f.state).trim()}`;
+    if (wl !== null) cmd += ` --wavelength ${wl}`;
+    return cmd;
+  }
+  if (fn === "rydberg_state") {
+    const st = formatStateForCli(Boolean(f.isDivalent), f.n, f.l || 0, f.s || 0, f.j);
+    return `fugu lifetime ${f.species} ${st} --temp ${f.temp_k}`;
+  }
+  if (fn === "pair") {
+    const isDiv1 = Boolean(f.isDivalent);
+    const l1 = Math.round(f.l || 0);
+    const s1 = Math.round(f.s || 0);
+    const st1 = formatStateForCli(isDiv1, f.n, l1, s1, f.j);
+    let cmd = `fugu pair ${f.species} ${st1}`;
+    const hasSp2 = Boolean(f.species2 && f.species2 !== f.species);
+    if (hasSp2) cmd += ` --species2 ${f.species2}`;
+    const hasCustom2 = hasSp2 || Number.isFinite(f.n2) || Number.isFinite(f.l2) || Number.isFinite(f.s2) || Number.isFinite(f.j2);
+    if (hasCustom2) {
+      const isDiv2 = hasSp2 ? Boolean(f.isDivalent2) : isDiv1;
+      const n2 = Number.isFinite(f.n2) ? Math.round(f.n2) : Math.round(f.n);
+      const l2 = Number.isFinite(f.l2) ? Math.round(f.l2) : l1;
+      const s2 = Number.isFinite(f.s2) ? Math.round(f.s2) : (isDiv2 === isDiv1 ? s1 : 0);
+      const j2 = Number.isFinite(f.j2)
+        ? f.j2
+        : (isDiv2 === isDiv1 ? f.j : (isDiv2 ? l2 + s2 : l2 + 0.5));
+      const st2 = formatStateForCli(isDiv2, n2, l2, s2, j2);
+      cmd += ` --state2 ${st2}`;
+    }
+    cmd += ` --r-min ${f.r_min} --r-max ${f.r_max} --omega ${f.omega_mhz}`;
+    if (f.theta_deg) cmd += ` --theta ${f.theta_deg}`;
+    if (f.e_field_v_cm) cmd += ` --e-field ${f.e_field_v_cm}`;
+    if (f.b_field_gauss) cmd += ` --b-field ${f.b_field_gauss}`;
+    return cmd;
+  }
+  if (fn === "breit_rabi") {
+    return `fugu breit-rabi ${f.species} --b-min ${f.b_min} --b-max ${f.b_max} --steps ${Math.round(f.steps || 25)}`;
+  }
+  return "";
+}
+
+function renderMultiLinePlot(seriesList, xLabel, yLabel) {
+  const valid = (seriesList || []).filter(s => Array.isArray(s.points) && s.points.length >= 2);
+  if (!valid.length) return "<p class=\"calc-sub\">Not enough finite points to plot.</p>";
+  const W = 520, H = 248, pad = { l: 68, r: 16, t: 16, b: 36 };
+  const allX = [], allY = [];
+  for (const s of valid) {
+    for (const p of s.points) {
+      if (Number.isFinite(p.x) && Number.isFinite(p.y)) { allX.push(p.x); allY.push(p.y); }
+    }
+  }
+  if (allX.length < 2) return "<p class=\"calc-sub\">Not enough finite points to plot.</p>";
+  const xmin = Math.min(...allX), xmax = Math.max(...allX);
+  let ymin = Math.min(...allY), ymax = Math.max(...allY);
+  if (ymin === ymax) { ymin -= 1; ymax += 1; }
+  const yspan = ymax - ymin;
+  ymin -= yspan * 0.06;
+  ymax += yspan * 0.06;
+  const sx = x => pad.l + (x - xmin) / (xmax - xmin || 1) * (W - pad.l - pad.r);
+  const sy = y => H - pad.b - (y - ymin) / (ymax - ymin || 1) * (H - pad.t - pad.b);
+  const palette = ["var(--accent)", "#d97706", "#2563eb", "#7c3aed", "#db2777", "#0d9488"];
+  const fmtTick = v => {
+    if (Math.abs(v) < 1e-12) return "0";
+    return Number(v.toPrecision(3)).toString();
+  };
+  const yTicks = [0, 1 / 3, 2 / 3, 1].map(f => ymin + f * (ymax - ymin));
+  const grid = yTicks.map(v => {
+    const yy = sy(v).toFixed(1);
+    return `<line x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}" stroke="var(--rule-soft)" stroke-width="0.8"/>`
+      + `<text x="${pad.l - 7}" y="${(sy(v) + 3.5).toFixed(1)}" text-anchor="end" font-family="var(--mono)" font-size="9.5" fill="var(--ink-3)">${fmtTick(v)}</text>`;
+  }).join("");
+  const xmid = (xmin + xmax) / 2;
+  const paths = valid.map((s, idx) => {
+    let d = "";
+    for (const p of s.points) {
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+      d += `${d === "" ? "M" : "L"}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)} `;
+    }
+    const color = s.color || palette[idx % palette.length];
+    return `<path d="${d.trim()}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/>`;
+  }).join("");
+  const y0 = ymin < 0 && ymax > 0 ? sy(0) : null;
+  return `<svg class="plot" viewBox="0 0 ${W} ${H}">
+    ${grid}
+    ${y0 !== null ? `<line x1="${pad.l}" y1="${y0.toFixed(1)}" x2="${W - pad.r}" y2="${y0.toFixed(1)}" stroke="var(--rule)" stroke-dasharray="3.5,2.5"/>` : ""}
+    <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H - pad.b}" stroke="var(--ink-3)" stroke-opacity="0.65"/>
+    <line x1="${pad.l}" y1="${H - pad.b}" x2="${W - pad.r}" y2="${H - pad.b}" stroke="var(--ink-3)" stroke-opacity="0.65"/>
+    ${paths}
+    <text x="${(pad.l + W - pad.r) / 2}" y="${H - 5}" text-anchor="middle" font-size="10.5" fill="var(--ink-3)">${xLabel}</text>
+    <text x="14" y="${(pad.t + H - pad.b) / 2}" text-anchor="middle" font-size="10.5" fill="var(--ink-3)" transform="rotate(-90 14 ${(pad.t + H - pad.b) / 2})">${yLabel}</text>
+    <text x="${pad.l}" y="${H - pad.b + 13}" text-anchor="start" font-family="var(--mono)" font-size="9.5" fill="var(--ink-3)">${fmtTick(xmin)}</text>
+    <text x="${((pad.l + W - pad.r) / 2).toFixed(1)}" y="${H - pad.b + 13}" text-anchor="middle" font-family="var(--mono)" font-size="9.5" fill="var(--ink-3)">${fmtTick(xmid)}</text>
+    <text x="${W - pad.r}" y="${H - pad.b + 13}" text-anchor="end" font-family="var(--mono)" font-size="9.5" fill="var(--ink-3)">${fmtTick(xmax)}</text>
+  </svg>`;
+}
+// END calc-helpers
+
+(function () {
+  const HAS_WASM = __HAS_WASM__;
+  const WASM_URL = __WASM_URL__;
+  const CORES_BASE = __CORES_BASE__;
+  const SPECIES_META = __SPECIES_META__;
+  const ELEMENT_SPECIES = __ELEMENT_SPECIES__;
+  const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const fmt = (v, d = 6) => Number.isFinite(v) ? Number(v.toPrecision(d)).toString() : "—";
+
+  const isoPillsEl = document.getElementById("calc-iso-pills");
+  const banner = document.getElementById("wasm-banner");
+  const fnTabs = Array.from(document.querySelectorAll(".fn-tab"));
+  const fnForm = document.getElementById("fn-form");
+  const runBtn = document.getElementById("calc-run");
+  const statusEl = document.getElementById("calc-status");
+  const cliEl = document.getElementById("calc-cli");
+  const copyBtn = document.getElementById("calc-copy");
+  const outEl = document.getElementById("calc-output");
+
+  if (!HAS_WASM) {
+    banner.hidden = false;
+    runBtn.disabled = true;
+    statusEl.textContent = "";
+  }
+
+  const localMeta = ELEMENT_SPECIES.length
+    ? SPECIES_META.filter(s => ELEMENT_SPECIES.includes(s.species))
+    : SPECIES_META;
+
+  let activeSpecies = resolveHashSpecies(location.hash, localMeta)
+    || __DEFAULT_SPECIES__
+    || (localMeta[0] && localMeta[0].species)
+    || "87Rb";
+  if (!localMeta.some(s => s.species === activeSpecies) && localMeta.length) {
+    activeSpecies = localMeta[0].species;
+  }
+  let activeFn = "transition";
+
+  const metaOf = sp => SPECIES_META.find(s => s.species === sp) || SPECIES_META[0];
+
+  function renderIsoPills() {
+    isoPillsEl.innerHTML = localMeta.map(m =>
+      `<button type="button" class="calc-iso-btn ${m.species === activeSpecies ? "is-active" : ""}" data-iso="${esc(m.species)}">${esc(m.species)}</button>`
+    ).join("");
+    isoPillsEl.querySelectorAll(".calc-iso-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeSpecies = btn.dataset.iso;
+        outEl.innerHTML = "";
+        renderIsoPills();
+        renderForm();
+      });
+    });
+  }
+
+  function statePresets(sm) {
+    const ns = sm.n_s || 5;
+    const np = sm.n_p || ns;
+    if (sm.class === "divalent") {
+      return [`${ns}_1S0`, `${np}_3P0`, `${np}_3P1`, `${np}_3P2`, `${np}_1P1`, `50_1S0`, `50_3S1`, `60_1S0`];
+    }
+    return [`${ns}S1/2`, `${np}P1/2`, `${np}P3/2`, `${ns + 1}S1/2`, `${Math.max(3, ns - 1)}D5/2`, `70S1/2`, `70P3/2`];
+  }
+
+  function defaultTransitionPair(sm) {
+    const ns = sm.n_s || 5;
+    const np = sm.n_p || ns;
+    if (sm.class === "divalent") return [`${np}_3P1`, `50_3S1`];
+    return [`${ns}S1/2`, `${np}P3/2`];
+  }
+
+  function defaultPolState(sm) {
+    const ns = sm.n_s || 5;
+    return sm.class === "divalent" ? `${ns}_1S0` : `${ns}S1/2`;
+  }
+
+  function syncTabState() {
+    const sm = metaOf(activeSpecies);
+    const neutral = sm.z_net <= 1;
+    const canBr = sm.class === "alkali" && sm.has_hfs;
+    fnTabs.forEach(btn => {
+      const fn = btn.dataset.fn;
+      const disabled = ((fn === "rydberg_state" || fn === "pair") && !neutral) || (fn === "breit_rabi" && !canBr);
+      btn.disabled = disabled;
+      btn.title = disabled
+        ? (fn === "breit_rabi" ? "Available for hyperfine alkali ground states" : "Available for neutral atoms")
+        : "";
+      btn.classList.toggle("active", fn === activeFn);
+    });
+    if (fnTabs.find(b => b.dataset.fn === activeFn && b.disabled)) {
+      activeFn = "transition";
+      fnTabs.forEach(btn => btn.classList.toggle("active", btn.dataset.fn === activeFn));
+    }
+  }
+
+  function renderForm() {
+    syncTabState();
+    const sm = metaOf(activeSpecies);
+    const isDiv = sm.class === "divalent";
+    const presets = statePresets(sm);
+    const dlOpts = presets.map(p => `<option value="${esc(p)}"></option>`).join("");
+
+    if (activeFn === "transition") {
+      const [s1, s2] = defaultTransitionPair(sm);
+      fnForm.innerHTML = `<datalist id="state-presets">${dlOpts}</datalist>
+        <div class="form-grid">
+          <div class="field"><label for="in-s1">State 1</label><input id="in-s1" list="state-presets" value="${esc(s1)}"></div>
+          <div class="field"><label for="in-s2">State 2</label><input id="in-s2" list="state-presets" value="${esc(s2)}"></div>
+          <div class="field"><label for="in-mp">Multipole</label>
+            <select id="in-mp"><option value="auto">Auto (E1 / E2)</option><option value="e1">E1</option><option value="e2">E2</option></select>
+          </div>
+          <div class="field"><label for="in-int">Intensity [W/cm²] (optional)</label><input id="in-int" type="number" step="any" min="0" placeholder="e.g. 10"></div>
+        </div>`;
+    } else if (activeFn === "pol") {
+      const polPresets = isDiv ? [`${sm.n_s || 5}_1S0`, `${sm.n_p || 5}_3P0`] : presets;
+      const polOpts = polPresets.map(p => `<option value="${esc(p)}"></option>`).join("");
+      const defWl = isDiv && sm.has_clock_pol ? "813.427" : "1064";
+      fnForm.innerHTML = `<datalist id="pol-presets">${polOpts}</datalist>
+        <div class="form-grid">
+          <div class="field"><label for="in-state">State</label><input id="in-state" list="pol-presets" value="${esc(defaultPolState(sm))}"></div>
+          <div class="field"><label for="in-mode">Laser input</label>
+            <select id="in-mode"><option value="wl">Wavelength &lambda; [nm]</option><option value="freq">Frequency &nu; [THz]</option></select>
+          </div>
+          <div class="field" id="wrap-wl"><label for="in-wl">Wavelength [nm] (0 = DC)</label><input id="in-wl" type="number" step="any" min="0" value="${defWl}"></div>
+          <div class="field" id="wrap-freq" hidden><label for="in-freq">Frequency [THz]</label><input id="in-freq" type="number" step="any" min="0.001" value="${(C_NM_THZ / Number(defWl)).toFixed(4)}"></div>
+        </div>
+        <details class="calc-extra">
+          <summary>Optional tweezer power / intensity for AC Stark shift &amp; trap depth</summary>
+          <div class="form-grid">
+            <div class="field"><label for="in-pmw">Power P [mW]</label><input id="in-pmw" type="number" step="any" min="0" placeholder="e.g. 20"></div>
+            <div class="field"><label for="in-wum">Beam waist w₀ [&mu;m]</label><input id="in-wum" type="number" step="any" min="0.01" placeholder="e.g. 1.0"></div>
+            <div class="field"><label for="in-pol-int">Or direct I [W/cm²]</label><input id="in-pol-int" type="number" step="any" min="0" placeholder="overrides P, w₀"></div>
+          </div>
+        </details>`;
+      const modeSel = fnForm.querySelector("#in-mode");
+      modeSel.addEventListener("change", () => {
+        const isFreq = modeSel.value === "freq";
+        fnForm.querySelector("#wrap-wl").hidden = isFreq;
+        fnForm.querySelector("#wrap-freq").hidden = !isFreq;
+        updateCli();
+      });
+    } else if (activeFn === "rydberg_state") {
+      const defN = isDiv ? "60" : "70";
+      fnForm.innerHTML = `<div class="form-grid">
+        <div class="field"><label for="in-n">Principal n</label><input id="in-n" type="number" min="15" max="120" value="${defN}"></div>
+        <div class="field"><label for="in-l">Orbital l</label>
+          <select id="in-l"><option value="0">0 (S)</option><option value="1">1 (P)</option><option value="2">2 (D)</option><option value="3">3 (F)</option></select>
+        </div>
+        ${isDiv ? '<div class="field"><label for="in-s">Spin S</label><select id="in-s"><option value="0">0 (Singlet)</option><option value="1">1 (Triplet)</option></select></div>' : ""}
+        <div class="field"><label for="in-j">Total J</label><input id="in-j" type="number" step="0.5" value="${isDiv ? "0" : "0.5"}"></div>
+        <div class="field"><label for="in-tk">T_BBR [K]</label><input id="in-tk" type="number" step="10" min="0" value="300"></div>
+      </div>`;
+    } else if (activeFn === "pair") {
+      const defN = isDiv ? "60" : "70";
+      const spOpts = SPECIES_META.filter(x => x.z_net <= 1).map(x => `<option value="${esc(x.species)}" ${x.species === sm.species ? "selected" : ""}>${esc(x.species)}</option>`).join("");
+      fnForm.innerHTML = `<div class="form-grid">
+        <div class="field"><label for="in-n">n₁</label><input id="in-n" type="number" min="30" max="100" value="${defN}"></div>
+        <div class="field"><label for="in-l">l₁</label><select id="in-l"><option value="0">0 (S)</option><option value="1">1 (P)</option><option value="2">2 (D)</option></select></div>
+        ${isDiv ? '<div class="field"><label for="in-s">S₁</label><select id="in-s"><option value="0">0 (Singlet)</option><option value="1">1 (Triplet)</option></select></div>' : ""}
+        <div class="field"><label for="in-j">J₁</label><input id="in-j" type="number" step="0.5" value="${isDiv ? "0" : "0.5"}"></div>
+        <div class="field"><label for="in-rmin">R_min [&mu;m]</label><input id="in-rmin" type="number" step="0.5" value="3.5"></div>
+        <div class="field"><label for="in-rmax">R_max [&mu;m]</label><input id="in-rmax" type="number" step="0.5" value="11.5"></div>
+        <div class="field"><label for="in-om">&Omega;/2&pi; [MHz]</label><input id="in-om" type="number" step="0.5" value="2.0"></div>
+      </div>
+      <details class="calc-extra">
+        <summary>Optional heteronuclear / second state &amp; external fields</summary>
+        <div class="form-grid">
+          <div class="field"><label for="in-sp2">Species 2</label><select id="in-sp2">${spOpts}</select></div>
+          <div class="field"><label for="in-n2">n₂ (blank = same)</label><input id="in-n2" type="number" min="30" max="100" placeholder="same"></div>
+          <div class="field"><label for="in-l2">l₂</label><select id="in-l2"><option value="">same</option><option value="0">0 (S)</option><option value="1">1 (P)</option><option value="2">2 (D)</option></select></div>
+          <div class="field" id="wrap-s2" ${isDiv ? "" : "hidden"}><label for="in-s2">S₂</label><select id="in-s2"><option value="">same</option><option value="0">0 (Singlet)</option><option value="1">1 (Triplet)</option></select></div>
+          <div class="field"><label for="in-j2">J₂</label><input id="in-j2" type="number" step="0.5" placeholder="same"></div>
+          <div class="field"><label for="in-th">&theta; [deg]</label><input id="in-th" type="number" step="5" value="0"></div>
+          <div class="field"><label for="in-ef">E [V/cm]</label><input id="in-ef" type="number" step="0.1" value="0"></div>
+          <div class="field"><label for="in-bf">B [G]</label><input id="in-bf" type="number" step="1" value="0"></div>
+        </div>
+      </details>`;
+      const sp2Sel = fnForm.querySelector("#in-sp2");
+      const wrapS2 = fnForm.querySelector("#wrap-s2");
+      if (sp2Sel && wrapS2) {
+        sp2Sel.addEventListener("change", () => {
+          wrapS2.hidden = metaOf(sp2Sel.value).class !== "divalent";
+          updateCli();
+        });
+      }
+    } else if (activeFn === "breit_rabi") {
+      fnForm.innerHTML = `<div class="form-grid">
+        <div class="field"><label for="in-bmin">B_min [G]</label><input id="in-bmin" type="number" step="1" min="0" value="0"></div>
+        <div class="field"><label for="in-bmax">B_max [G]</label><input id="in-bmax" type="number" step="10" min="0.1" value="200"></div>
+        <div class="field"><label for="in-steps">Steps</label><input id="in-steps" type="number" min="5" max="101" value="31"></div>
+      </div>`;
+    }
+
+    fnForm.querySelectorAll("input, select").forEach(el => el.addEventListener("input", updateCli));
+    fnForm.querySelectorAll("select").forEach(el => el.addEventListener("change", updateCli));
+    updateCli();
+  }
+
+  function readFormState() {
+    const sm = metaOf(activeSpecies);
+    const isDiv = sm.class === "divalent";
+    const val = id => { const el = fnForm.querySelector(`#${id}`); return el ? el.value : ""; };
+    const numOpt = id => { const s = val(id).trim(); if (!s) return undefined; const n = Number(s); return Number.isFinite(n) ? n : undefined; };
+    const f = { species: sm.species, isDivalent: isDiv };
+    if (activeFn === "transition") {
+      f.state1 = val("in-s1"); f.state2 = val("in-s2"); f.multipole = val("in-mp");
+      f.intensity_w_cm2 = numOpt("in-int");
+    } else if (activeFn === "pol") {
+      f.state = val("in-state"); f.mode = val("in-mode");
+      f.wavelength_nm = Number(val("in-wl") || 0);
+      f.frequency_thz = Number(val("in-freq") || 0);
+      f.power_mw = numOpt("in-pmw"); f.waist_um = numOpt("in-wum"); f.intensity_w_cm2 = numOpt("in-pol-int");
+    } else if (activeFn === "rydberg_state") {
+      f.n = Number(val("in-n") || 70); f.l = Number(val("in-l") || 0);
+      if (isDiv) f.s = Number(val("in-s") || 0);
+      f.j = Number(val("in-j") || (isDiv ? 0 : 0.5));
+      f.temp_k = Number(val("in-tk") || 300);
+    } else if (activeFn === "pair") {
+      f.n = Number(val("in-n") || 70); f.l = Number(val("in-l") || 0);
+      f.s = isDiv ? Number(val("in-s") || 0) : 0;
+      f.j = Number(val("in-j") || (isDiv ? 0 : 0.5));
+      f.r_min = Number(val("in-rmin") || 3.5); f.r_max = Number(val("in-rmax") || 11.5);
+      f.steps = 15; f.omega_mhz = Number(val("in-om") || 2.0);
+      f.species2 = val("in-sp2"); f.isDivalent2 = metaOf(f.species2 || sm.species).class === "divalent";
+      f.n2 = numOpt("in-n2"); f.l2 = numOpt("in-l2"); f.s2 = f.isDivalent2 ? numOpt("in-s2") : undefined; f.j2 = numOpt("in-j2");
+      f.theta_deg = numOpt("in-th"); f.e_field_v_cm = numOpt("in-ef"); f.b_field_gauss = numOpt("in-bf");
+    } else if (activeFn === "breit_rabi") {
+      f.b_min = Number(val("in-bmin") || 0); f.b_max = Number(val("in-bmax") || 200);
+      f.steps = Number(val("in-steps") || 31);
+    }
+    return f;
+  }
+
+  function updateCli() {
+    cliEl.textContent = buildCliCommand(activeFn, readFormState());
+  }
+
+  let wasmExports = null;
+  let wasmLoading = null;
+  const loadedCores = new Set();
+
+  async function ensureWasm() {
+    if (wasmExports) return wasmExports;
+    if (!wasmLoading) {
+      wasmLoading = (async () => {
+        const resp = await fetch(WASM_URL);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status} fetching fugu_wasm.wasm`);
+        let mod;
+        if (WebAssembly.instantiateStreaming) {
+          try { mod = await WebAssembly.instantiateStreaming(resp.clone()); }
+          catch (_) { mod = await WebAssembly.instantiate(await resp.arrayBuffer()); }
+        } else {
+          mod = await WebAssembly.instantiate(await resp.arrayBuffer());
+        }
+        wasmExports = mod.instance.exports;
+        return wasmExports;
+      })().catch(err => { wasmLoading = null; throw err; });
+    }
+    return wasmLoading;
+  }
+
+  function callWasm(req) {
+    const w = wasmExports;
+    const enc = new TextEncoder().encode(JSON.stringify(req));
+    const ptr = w.fugu_alloc(enc.length);
+    new Uint8Array(w.memory.buffer, ptr, enc.length).set(enc);
+    const outLen = w.fugu_eval(ptr, enc.length);
+    w.fugu_dealloc(ptr, enc.length);
+    const outPtr = w.fugu_result_ptr();
+    return JSON.parse(new TextDecoder().decode(new Uint8Array(w.memory.buffer, outPtr, outLen)));
+  }
+
+  async function ensureCore(species) {
+    await ensureWasm();
+    const sm = metaOf(species);
+    if (!sm || !sm.core_file || loadedCores.has(sm.species)) return;
+    statusEl.textContent = `Loading precomputed relativistic core for ${sm.species}...`;
+    const resp = await fetch(CORES_BASE + sm.core_file);
+    if (resp.ok) {
+      const r = callWasm({ op: "load_core", species: sm.species, core_json: await resp.text() });
+      if (r.ok) loadedCores.add(sm.species);
+    }
+  }
+
+  function renderOutput(fn, res) {
+    let summary = "";
+    if (fn === "transition" && res.result) {
+      const r = res.result;
+      summary = `<div class="res-grid"><div class="res-panel"><h4>${esc(r.species)} ${esc(r.state1)} &harr; ${esc(r.state2)} (${esc(r.multipole)})</h4>
+        <table class="res-table"><tbody>
+          <tr><th>Vacuum wavelength</th><td class="num">${fmt(r.wavelength_nm, 7)} nm</td></tr>
+          <tr><th>Transition frequency</th><td class="num">${fmt(r.frequency_ghz, 7)} GHz</td></tr>
+          <tr><th>Reduced matrix element</th><td class="num">${fmt(r.reduced_me_au)} ${esc(r.reduced_me_unit)}</td></tr>
+          <tr><th>Einstein A</th><td class="num">${fmt(r.einstein_a_s_inv)} s⁻¹</td></tr>
+          <tr><th>Natural linewidth &Gamma;/2&pi;</th><td class="num">${fmt(res.linewidth_mhz)} MHz</td></tr>
+          ${r.omega_rabi_mhz != null ? `<tr><th>Rabi rate &Omega;/2&pi;</th><td class="num">${fmt(r.omega_rabi_mhz)} MHz</td></tr>` : ""}
+          ${r.pi_pulse_us != null ? `<tr><th>&pi;-pulse time</th><td class="num">${fmt(r.pi_pulse_us)} &mu;s</td></tr>` : ""}
+        </tbody></table></div></div>`;
+    } else if (fn === "pol" && res.result) {
+      const r = res.result;
+      summary = `<div class="res-grid"><div class="res-panel"><h4>Polarizability · ${esc(r.species)} ${esc(res.selected_state || r.state || "")}</h4>
+        <table class="res-table"><tbody>
+          <tr><th>Wavelength</th><td class="num">${r.wavelength_nm === 0 ? "DC (static)" : fmt(r.wavelength_nm, 7) + " nm"}</td></tr>
+          <tr><th>Scalar &alpha;₀</th><td class="num">${fmt(r.alpha_scalar_au)} a₀³</td></tr>
+          ${r.alpha_3p0_au != null ? `<tr><th>Clock excited ³P₀ &alpha;</th><td class="num">${fmt(r.alpha_3p0_au)} a₀³</td></tr>` : ""}
+          ${r.alpha_vector_au != null ? `<tr><th>Vector &alpha;₁</th><td class="num">${fmt(r.alpha_vector_au)} a₀³</td></tr>` : ""}
+          ${r.alpha_tensor_au != null ? `<tr><th>Tensor &alpha;₂</th><td class="num">${fmt(r.alpha_tensor_au)} a₀³</td></tr>` : ""}
+          ${res.light_shift_mhz != null ? `<tr><th>AC Stark light shift</th><td class="num">${fmt(res.light_shift_mhz)} MHz</td></tr>` : ""}
+          ${res.trap_depth_uk != null ? `<tr><th>Trap depth</th><td class="num">${fmt(res.trap_depth_uk)} &mu;K</td></tr>` : ""}
+        </tbody></table></div></div>`;
+    } else if (fn === "rydberg_state" && res.level && res.lifetime) {
+      const lv = res.level, lf = res.lifetime;
+      summary = `<div class="res-grid"><div class="res-panel"><h4>Rydberg level &amp; lifetime</h4>
+        <table class="res-table"><tbody>
+          <tr><th>Energy</th><td class="num">${fmt(lv.energy_cm, 8)} cm⁻¹</td></tr>
+          <tr><th>Binding energy</th><td class="num">${fmt(lv.binding_energy_cm, 7)} cm⁻¹</td></tr>
+          <tr><th>Effective n* (&nu;)</th><td class="num">${fmt(lv.nu, 7)}</td></tr>
+          <tr><th>Quantum defect &delta;</th><td class="num">${fmt(lv.quantum_defect, 6)}</td></tr>
+          <tr><th>Radiative &tau; (0 K)</th><td class="num">${fmt(lf.tau_radiative_us)} &mu;s</td></tr>
+          <tr><th>Total &tau; (${fmt(lf.temp_k, 4)} K)</th><td class="num">${fmt(lf.tau_total_us)} &mu;s</td></tr>
+        </tbody></table></div></div>`;
+    } else if (fn === "pair" && res.result) {
+      const r = res.result;
+      const pts = (r.curve || []).map(p => ({ x: p.r_um, y: p.energy_shift_mhz }));
+      summary = `<div class="res-grid">
+        <div class="res-panel"><h4>Pair summary</h4><table class="res-table"><tbody>
+          <tr><th>State</th><td class="num">${esc(r.state)}</td></tr>
+          <tr><th>C₆</th><td class="num">${fmt(r.c6_ghz_um6)} GHz·&mu;m⁶</td></tr>
+          <tr><th>Blockade R_b (&Omega;/2&pi; = ${fmt(r.omega_mhz, 3)} MHz)</th><td class="num">${fmt(r.blockade_radius_um)} &mu;m</td></tr>
+        </tbody></table></div>
+        <div class="res-panel"><h4>Interaction shift V(R)</h4>${renderMultiLinePlot([{ name: "V(R)", points: pts }], "R (µm)", "V(R)/h (MHz)")}</div>
+      </div>`;
+    } else if (fn === "breit_rabi" && res.result && Array.isArray(res.result.points)) {
+      const r = res.result;
+      const bySub = new Map();
+      for (const pt of r.points) {
+        for (const lv of pt.levels || []) {
+          const key = `F=${lv.f},m=${lv.mf}`;
+          if (!bySub.has(key)) bySub.set(key, { name: key, points: [] });
+          bySub.get(key).points.push({ x: pt.b_field_gauss, y: lv.energy_ghz });
+        }
+      }
+      const last = r.points[r.points.length - 1];
+      summary = `<div class="res-grid">
+        <div class="res-panel"><h4>${esc(r.species)} ${esc(r.ground_state)} (I = ${esc(r.nuclear_spin_i)})</h4><table class="res-table"><tbody>
+          <tr><th>Zero-field HFS</th><td class="num">${fmt(r.hfs_ghz, 8)} GHz</td></tr>
+          ${last ? `<tr><th>Clock shift at ${fmt(last.b_field_gauss, 4)} G</th><td class="num">${fmt(last.clock_shift_khz)} kHz</td></tr>` : ""}
+          ${last ? `<tr><th>Clock d&nu;/dB at ${fmt(last.b_field_gauss, 4)} G</th><td class="num">${fmt(last.clock_df_db_hz_per_g)} Hz/G</td></tr>` : ""}
+        </tbody></table></div>
+        <div class="res-panel"><h4>Breit-Rabi sublevels</h4>${renderMultiLinePlot(Array.from(bySub.values()), "B (Gauss)", "Energy (GHz)")}</div>
+      </div>`;
+    }
+    outEl.innerHTML = `${summary}<details class="raw-json-wrap"><summary>Raw JSON response</summary><pre class="raw-json">${esc(JSON.stringify(res, null, 2))}</pre></details>`;
+  }
+
+  runBtn.addEventListener("click", async () => {
+    if (!HAS_WASM) return;
+    runBtn.disabled = true;
+    statusEl.classList.remove("is-error");
+    const t0 = performance.now();
+    try {
+      const form = readFormState();
+      const req = buildRpcRequest(activeFn, form);
+      statusEl.textContent = "Initializing WebAssembly...";
+      await ensureCore(req.species);
+      if (req.species2) await ensureCore(req.species2);
+      statusEl.textContent = `Running ${req.op}...`;
+      await new Promise(r => setTimeout(r, 15));
+      const res = callWasm(req);
+      const dt = Math.round(performance.now() - t0);
+      if (!res.ok) {
+        statusEl.classList.add("is-error");
+        statusEl.textContent = res.error || `Calculation failed (${dt} ms).`;
+        outEl.innerHTML = "";
+      } else {
+        statusEl.textContent = `Computed in ${dt} ms (in-browser WASM).`;
+        renderOutput(activeFn, res);
+      }
+    } catch (err) {
+      statusEl.classList.add("is-error");
+      statusEl.textContent = `WASM failed: ${err.message}`;
+    } finally {
+      runBtn.disabled = !HAS_WASM;
+    }
+  });
+
+  fnTabs.forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      activeFn = btn.dataset.fn;
+      outEl.innerHTML = "";
+      renderForm();
+    });
+  });
+
+  copyBtn.addEventListener("click", () => {
+    const text = cliEl.textContent || "";
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        const span = copyBtn.querySelector("span");
+        const prev = span.textContent;
+        span.textContent = "Copied";
+        copyBtn.classList.add("is-copied");
+        setTimeout(() => { span.textContent = prev; copyBtn.classList.remove("is-copied"); }, 1400);
+      });
+    }
+  });
+
+  renderIsoPills();
+  renderForm();
+})();
+  </script>

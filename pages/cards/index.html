@@ -1,26 +1,305 @@
 <!--__STYLES__-->
-    .elements {
+    .dir-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      margin-bottom: 24px;
+    }
+
+    .dir-search {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13.5px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      width: 280px;
+      max-width: 100%;
+      transition: border-color 140ms ease;
+    }
+
+    .dir-search:hover,
+    .dir-search:focus { border-color: var(--accent-border); }
+
+    .el-group {
+      margin-bottom: 30px;
+    }
+
+    .el-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .el-group-head h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .el-group-count {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .el-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
       gap: 12px;
     }
-    .elements a {
+
+    .el-card {
       display: grid;
-      grid-template-columns: 48px 1fr;
-      column-gap: 12px;
+      grid-template-columns: 52px 1fr;
+      gap: 13px;
       align-items: center;
-      padding: 16px;
+      padding: 11px 14px;
       background: var(--surface);
       border: 1px solid var(--rule);
-      border-radius: 10px;
+      border-radius: 11px;
       box-shadow: var(--shadow-card);
+      color: var(--ink);
+      text-decoration: none;
+      transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
     }
-    .elements a:hover { border-color: var(--accent); text-decoration: none; }
-    .elements strong { font: 600 22px var(--serif); grid-row: span 2; }
-    .elements span { font-weight: 600; color: var(--ink); }
-    .elements small { color: var(--ink-2); }
+
+    .el-card:hover {
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-1px);
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .el-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 9px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 4px 5px;
+      line-height: 1;
+    }
+
+    .el-badge .z {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    .el-badge .sym {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 650;
+      text-align: center;
+      align-self: center;
+      letter-spacing: -0.02em;
+    }
+
+    .el-badge .sym sup { font-size: 0.52em; }
+
+    .el-badge .wt {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-align: right;
+      opacity: 0.78;
+    }
+
+    .el-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .el-name {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .el-name strong {
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .el-term {
+      font-size: 11.5px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    .el-isos {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10.6px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dir-empty {
+      padding: 24px;
+      border: 1px dashed var(--rule);
+      border-radius: 10px;
+      text-align: center;
+      color: var(--ink-3);
+      font-size: 14px;
+    }
+
+    .dir-utility {
+      margin-top: 8px;
+      padding: 15px 18px;
+      border-radius: 11px;
+      border: 1px solid var(--rule);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    .dir-utility strong { color: var(--ink); }
+
+    .dir-utility-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dir-utility-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .dir-utility-links a:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      text-decoration: none;
+    }
 <!--__CONTENT__-->
-    <section aria-labelledby="cards-heading">
-      <div class="section-head"><h2 id="cards-heading">Element cards</h2></div>
-      <div class="elements">__ELEMENTS__</div>
+    <section aria-label="Atomic species directory">
+      <div class="dir-toolbar">
+        <div class="segmented" id="dir-filters" role="group" aria-label="Filter by species class">
+          <button class="tab is-active" type="button" data-cls="all">All</button>
+          <button class="tab" type="button" data-cls="alkali">Alkali</button>
+          <button class="tab" type="button" data-cls="divalent">Alkaline-earth &amp; Yb</button>
+          <button class="tab" type="button" data-cls="ion">Trapped ions</button>
+        </div>
+        <input id="element-search" class="dir-search" type="search" placeholder="Filter elements (Rb, 87Sr, Ca+)...">
+      </div>
+
+      <div class="el-group" data-group="alkali">
+        <div class="el-group-head">
+          <h2>Alkali metals &amp; Hydrogen</h2>
+          <span class="el-group-count" data-count-for="alkali"></span>
+        </div>
+        <div class="el-grid">__ALKALI_CARDS__</div>
+      </div>
+
+      <div class="el-group" data-group="divalent">
+        <div class="el-group-head">
+          <h2>Alkaline-earth &amp; Ytterbium</h2>
+          <span class="el-group-count" data-count-for="divalent"></span>
+        </div>
+        <div class="el-grid">__DIVALENT_CARDS__</div>
+      </div>
+
+      <div class="el-group" data-group="ion">
+        <div class="el-group-head">
+          <h2>Trapped ions</h2>
+          <span class="el-group-count" data-count-for="ion"></span>
+        </div>
+        <div class="el-grid">__ION_CARDS__</div>
+      </div>
+
+      <p id="dir-empty" class="dir-empty" hidden>No elements match your filter.</p>
+
+      <div class="dir-utility">
+        <span>Precomputed static tables &amp; CSV downloads</span>
+        <span class="dir-utility-links">
+          <a href="../catalog/">Full datasheets &rarr;</a>
+        </span>
+      </div>
     </section>
+<!--__SCRIPTS__-->
+  <script>
+    (function () {
+      var activeCls = 'all';
+      var query = '';
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('#dir-filters .tab'));
+      var groups = Array.prototype.slice.call(document.querySelectorAll('.el-group'));
+      var emptyEl = document.getElementById('dir-empty');
+      var searchEl = document.getElementById('element-search');
+
+      function apply() {
+        var totalShown = 0;
+        groups.forEach(function (grp) {
+          var cls = grp.getAttribute('data-group');
+          var cards = Array.prototype.slice.call(grp.querySelectorAll('.el-card'));
+          var shown = 0;
+          cards.forEach(function (card) {
+            var matchCls = activeCls === 'all' || cls === activeCls;
+            var hay = (card.getAttribute('data-search') || '').toLowerCase();
+            var matchQ = !query || hay.indexOf(query) !== -1;
+            var visible = matchCls && matchQ;
+            card.hidden = !visible;
+            if (visible) shown += 1;
+          });
+          grp.hidden = shown === 0;
+          var cnt = grp.querySelector('.el-group-count');
+          if (cnt) cnt.textContent = shown + (shown === 1 ? ' element' : ' elements');
+          totalShown += shown;
+        });
+        if (emptyEl) emptyEl.hidden = totalShown > 0;
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCls = btn.getAttribute('data-cls') || 'all';
+          buttons.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+          apply();
+        });
+      });
+
+      if (searchEl) {
+        searchEl.addEventListener('input', function (e) {
+          query = (e.target.value || '').trim().toLowerCase();
+          apply();
+        });
+      }
+
+      apply();
+    })();
+  </script>

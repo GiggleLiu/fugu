@@ -129,106 +129,90 @@
     .doc-dl:hover { color: var(--ink); text-decoration: none; }
     .doc-actions svg { width: 13px; height: 13px; display: block; }
 
-    .cap-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 16px;
-    }
-
-    .cap-card {
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: 11px;
-      padding: 16px 18px;
-      box-shadow: var(--shadow-card);
-    }
-
-    .cap-kicker {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin: 0 0 6px;
-    }
-
-    .cap-title {
-      margin: 0 0 6px;
-      font-family: var(--serif);
-      font-size: 15.5px;
-      font-weight: 650;
-      color: var(--ink);
-    }
-
-    .cap-body {
-      margin: 0;
-      font-size: 13.3px;
-      line-height: 1.55;
-      color: var(--ink-2);
-    }
-
-    .quick-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .scope-note {
-      margin: 14px 0 0;
-      padding: 12px 15px;
-      border-radius: 9px;
-      border: 1px solid var(--rule);
-      border-left: 3px solid var(--accent);
-      background: var(--surface-subtle);
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--ink-2);
-    }
-
-    .scope-note strong { color: var(--ink); }
-
-    @media (max-width: 740px) { .doc-grid, .cap-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 740px) { .doc-grid, .task-grid { grid-template-columns: 1fr; } }
     @media (max-width: 560px) {
       .install-main, .archives-bar { padding-left: 16px; padding-right: 16px; }
       .archive-row { flex-direction: column; align-items: flex-start; }
     }
     .hero-ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
     .hero-ctas a {
-      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 15px; border-radius: 8px;
       font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid var(--rule);
       color: var(--ink); background: var(--surface);
+      transition: border-color 140ms ease, background 140ms ease, opacity 140ms ease;
     }
-    .hero-ctas a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .hero-ctas a:hover { border-color: var(--accent-border); background: var(--accent-soft); text-decoration: none; }
+    .hero-ctas a.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+    .hero-ctas a.primary:hover { opacity: 0.92; background: var(--accent); }
+
+    .hero-elements {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+    .hero-elements a {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+    }
+    .hero-elements a:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .hero-elements a.hero-el-all {
+      font-family: var(--sans);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
 
     .precision-intro, .precision-foot { color: var(--ink-3); font-size: 13.5px; line-height: 1.55; }
     .precision-foot { margin-top: 10px; }
     .precision-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-card); }
-    table.precision { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 720px; }
-    table.precision th, table.precision td { padding: 9px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--rule); }
-    table.precision thead th { border-top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
-    table.precision tr.group th { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
-    table.precision tbody th { font-weight: 600; }
+    table.precision { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; min-width: 720px; }
+    table.precision th:nth-child(1) { width: 28%; }
+    table.precision th:nth-child(2), table.precision td:nth-child(2) { width: 22%; }
+    table.precision th:nth-child(3), table.precision td:nth-child(3) { width: 16%; }
+    table.precision th:nth-child(4), table.precision td:nth-child(4) { width: 15%; }
+    table.precision th:nth-child(5), table.precision td:nth-child(5) { width: 19%; }
+    table.precision th, table.precision td { padding: 10px 12px; text-align: left; vertical-align: top; border-top: 1px solid var(--rule-soft); overflow-wrap: break-word; }
+    table.precision thead th { border-top: 0; border-bottom: 1px solid var(--rule); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); background: var(--surface-subtle); white-space: nowrap; }
+    table.precision tr.group th { background: var(--surface-subtle); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); padding-top: 7px; padding-bottom: 7px; border-top: 1px solid var(--rule); }
+    table.precision tbody th { font-weight: 600; color: var(--ink); }
     table.precision .val, table.precision .dev, table.precision .cite, table.precision .note { display: block; }
-    table.precision .val { font-family: var(--mono); }
-    table.precision .dev { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
-    table.precision .cite, table.precision .note { font-size: 12px; color: var(--ink-3); font-weight: 400; }
-    table.precision td.tool.is-best { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    table.precision .val { font-family: var(--mono); font-size: 12.2px; white-space: nowrap; }
+    table.precision .dev { font-family: var(--mono); font-size: 11.4px; color: var(--ink-3); margin-top: 2px; line-height: 1.35; }
+    table.precision .cite, table.precision .note { font-size: 11.5px; color: var(--ink-3); font-weight: 400; margin-top: 2px; line-height: 1.4; }
+    table.precision td.tool.is-best { background: color-mix(in srgb, var(--accent-soft) 55%, transparent); box-shadow: inset 2.5px 0 0 var(--accent); }
     table.precision td.tool.is-best .dev { color: var(--accent); font-weight: 600; }
     table.precision td.na { color: var(--ink-3); cursor: help; }
-    table.precision .tool-note { display: block; margin-top: 3px; font-size: 11px; line-height: 1.35; color: var(--amber); }
+    table.precision .tool-note { display: block; margin-top: 3px; font-size: 10.8px; line-height: 1.35; color: var(--amber); }
     .ref-theory { display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; background: color-mix(in srgb, var(--amber) 18%, transparent); color: var(--amber); }
     .precision-how { margin-top: 8px; font-size: 13px; color: var(--ink-3); }
     .precision-how summary { cursor: pointer; font-weight: 600; color: var(--ink); }
 
     .task-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .task-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow-card); min-width: 0; }
-    .task-card h3 { margin: 0 0 8px; font-size: 16px; }
-    .task-card pre { margin: 0; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.5; }
-    .task-card .task-cmd { background: var(--term-bg, #1b1f1d); color: #e8efe9; border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; }
-    .task-card .task-out { color: var(--ink-2, var(--ink)); }
-    .task-card .task-empty { color: var(--ink-3); font-size: 12.5px; }
+    .task-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; box-shadow: var(--shadow-card); min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .task-card h3 { margin: 0; font-family: var(--serif); font-size: 15.5px; font-weight: 650; color: var(--ink); }
+    .task-card .terminal { padding: 8px 9px 8px 12px; }
+    .task-card .terminal pre { font-size: 12.2px; }
+    .task-card .task-out { margin: 0; overflow-x: auto; font-family: var(--mono); font-size: 12px; line-height: 1.48; color: var(--ink-2); padding: 10px 12px; border-radius: 7px; background: var(--surface-subtle); border: 1px solid var(--rule-soft); }
+    .task-card .task-empty { margin: 0; color: var(--ink-3); font-size: 12.5px; }
 <!--__CONTENT__-->
     __PRECISION_TABLE__
 

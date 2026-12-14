@@ -155,6 +155,15 @@ class RenderSpeciesTest(unittest.TestCase):
         self.assertEqual(run_js("String(catalogError(c))", c=fixture("catalog.json")), "null")
         self.assertIn(empty, run_js("renderSpecies(sp)", sp=fixture("old_87Rb.json")))
 
+    def test_catalog_hash_resolution_handles_ions(self):
+        species = [{"species": "40Ca"}, {"species": "40Ca+"}, {"species": "87Rb"}]
+        self.assertEqual(run_js("resolveCatalogHash('#40Ca+', sp)", sp=species), "40Ca+")
+        self.assertEqual(run_js("resolveCatalogHash('#40Ca%2B', sp)", sp=species), "40Ca+")
+        self.assertEqual(run_js("resolveCatalogHash('#Ca+', sp)", sp=species), "40Ca+")
+        self.assertEqual(run_js("resolveCatalogHash('#Rb', sp)", sp=species), "87Rb")
+        self.assertEqual(run_js("elementCardOf('40Ca+')"), "Ca+")
+        self.assertEqual(run_js("elementCardOf('87Rb')"), "Rb")
+
 
 @unittest.skipUnless(shutil.which("node"), "node not installed")
 class RenderCompareTest(unittest.TestCase):
@@ -212,8 +221,12 @@ class BuiltCatalogPageTest(unittest.TestCase):
             self.assertNotIn(s, self.html)
 
     def test_tabs(self):
-        for s in ("Levels", "Transitions", "Polarizability", "Rydberg series", "Downloads &amp; CLI", "Live calculator"):
+        for s in ("Levels", "Transitions", "Polarizability", "Rydberg series", "Downloads &amp; CLI"):
             self.assertIn(s, self.html)
+        self.assertNotIn('data-tab="wasm"', self.html)
+        self.assertIn('href="../cards/"', self.html)
+        self.assertIn('href="../cards/"', self.html)
+        self.assertIn("#calculator", self.html)
 
 
 if __name__ == "__main__":

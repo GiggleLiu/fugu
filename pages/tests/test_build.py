@@ -1,4 +1,5 @@
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -30,30 +31,66 @@ def build(*extra):
 class HomeBuildTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.proc, cls.html, cls.out = build("--no-fugu")
+        cls.proc, cls.html, cls.out = build("--no-fugu", "--wasm-file", "/nonexistent/fugu_wasm.wasm")
 
     def test_builds_without_fugu_binary(self):
         self.assertEqual(self.proc.returncode, 0, self.proc.stderr)
         self.assertIn("not built", self.html)
 
-    def test_element_cards_cover_the_catalog_and_link_to_their_data(self):
+    def test_top_nav_has_two_tabs_without_catalog_or_standalone_calculator(self):
+        nav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', self.html, re.S).group(1)
+        self.assertIn("Releases &amp; Docs", nav)
+        self.assertIn("Elements", nav)
+        self.assertNotIn("Calculator", nav)
+        self.assertNotIn("AMO Atom Catalog", nav)
+        self.assertNotIn('href="catalog/"', nav)
+        self.assertFalse((self.out / "calculator").exists())
+
+    def test_element_cards_use_unified_template_embed_calculator_and_link_to_details(self):
         self.assertIn('href="cards/"', self.html)
-        self.assertIn('href="../cards/"', (self.out / "catalog/index.html").read_text())
         cards = self.out / "cards"
-        index = (cards / "index.html").read_text()
+        index = (cards / "index.html").read_text(encoding="utf-8")
         species = {p.stem.lstrip("0123456789") for p in (ROOT / "atoms").glob("[0-9]*.json")}
         self.assertEqual({p.stem for p in cards.glob("*.html")}, species | {"index"})
         self.assertEqual({p.name for p in cards.glob("*.json")}, {f"{el}.card.json" for el in species})
+        for group_label in ("Alkali metals", "Alkaline-earth", "Trapped ions"):
+            self.assertIn(group_label, index)
         for el in species:
             with self.subTest(species=el):
                 self.assertIn(f'href="{el}.html"', index)
-                page = (cards / f"{el}.html").read_text()
+                page = (cards / f"{el}.html").read_text(encoding="utf-8")
+                self.assertIn('class="site-nav"', page)
+                self.assertIn('id="theme-toggle"', page)
                 self.assertIn('href="index.html"', page)
                 self.assertIn(f'href="{el}.card.json"', page)
-                data = json.loads((cards / f"{el}.card.json").read_text())
+                self.assertIn('href="../catalog/#', page)
+                self.assertIn('id="calculator"', page)
+                self.assertIn("const HAS_WASM = false;", page)
+                self.assertNotIn('data-section="rydberg"', page)
+                self.assertNotIn('data-section="interactions"', page)
+                data = json.loads((cards / f"{el}.card.json").read_text(encoding="utf-8"))
                 self.assertEqual(data["header"]["species"], el)
                 self.assertIn(data["header"]["name"], page)
                 self.assertIn(data["freeze_id"], page)
+        # Rb prev/next follows class-grouped order: K <-> Rb <-> Cs
+        rb = (cards / "Rb.html").read_text(encoding="utf-8")
+        self.assertIn('href="K.html"', rb)
+        self.assertIn('href="Cs.html"', rb)
+        self.assertIn('["85Rb","87Rb"]', rb)
+        # Ca+ preserves '+' in detail hash links and embeds its own isotope
+        ca_plus = (cards / "Ca+.html").read_text(encoding="utf-8")
+        self.assertIn('href="../catalog/#40Ca+"', ca_plus)
+        self.assertIn('["40Ca+"]', ca_plus)
+
+    def test_frozen_catalog_populates_even_under_no_fugu(self):
+        from pages.build import missing_catalog_csvs
+
+        cat_dir = self.out / "catalog"
+        self.assertTrue((cat_dir / "catalog.json").is_file())
+        self.assertEqual(missing_catalog_csvs(cat_dir), [])
+        cat_html = (cat_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn('href="../cards/"', cat_html)
+        self.assertIn("#calculator", cat_html)
 
     def test_home_has_no_jargon_section(self):
         self.assertNotIn("Four-Component Ab Initio", self.html)
@@ -63,12 +100,15 @@ class HomeBuildTest(unittest.TestCase):
     def test_home_has_precision_table_before_install(self):
         self.assertLess(self.html.index('id="precision-heading"'), self.html.index('id="install-heading"'))
 
-    def test_task_cards_after_install(self):
+    def test_task_cards_after_install_with_copy_buttons(self):
         self.assertLess(self.html.index('id="install-heading"'), self.html.index('id="tasks-heading"'))
+        self.assertIn('data-copy="task-cmd-0"', self.html)
 
-    def test_hero_has_ctas(self):
+    def test_hero_has_ctas_and_quick_element_pills(self):
         self.assertIn('href="#install-heading"', self.html)
-        self.assertIn('href="catalog/"', self.html)
+        self.assertIn('href="cards/"', self.html)
+        for href in ('href="cards/Rb.html"', 'href="cards/Sr.html"', 'href="cards/Yb.html"', 'href="cards/Ca+.html"'):
+            self.assertIn(href, self.html)
 
     def test_hero_has_no_hardcoded_ppm(self):
         lead = self.html.split('<p class="lead">', 1)[1].split("</p>", 1)[0]
@@ -79,6 +119,20 @@ class HomeBuildTest(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr)
         self.assertIn("warning", proc.stderr.lower())
         self.assertIn('title="no baseline snapshot"', html)
+
+
+class CalculatorWasmBuildTest(unittest.TestCase):
+    def test_embedded_calculator_sets_has_wasm_true_when_wasm_file_provided(self):
+        td = tempfile.TemporaryDirectory(prefix="fugu-wasm-dummy-")
+        self.addCleanup(td.cleanup)
+        dummy_wasm = Path(td.name) / "fugu_wasm.wasm"
+        dummy_wasm.write_bytes(b"\x00asm\x01\x00\x00\x00")
+        proc, _, out = build("--no-fugu", "--wasm-file", str(dummy_wasm))
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertTrue((out / "wasm" / "fugu_wasm.wasm").is_file())
+        rb_html = (out / "cards" / "Rb.html").read_text(encoding="utf-8")
+        self.assertIn("const HAS_WASM = true;", rb_html)
+        self.assertIn('"../wasm/fugu_wasm.wasm"', rb_html)
 
 
 class SnapshotMismatchTest(unittest.TestCase):

@@ -10,7 +10,9 @@
 - Fast built-in verification (6 core checks): `./target/release/fugu verify`
 - Full user-case benchmark verification (36 checks across all commands): `./target/release/fugu verify --all`
 - Rebuild live tutorial captures, SVG plots, and all three Typst PDFs: `make docs`
-- Assemble the two-page release site into `_site/`: `make pages`
+- Assemble the release site into `_site/` (unpacks the frozen catalog in <1 s): `make pages`
+- Refresh the frozen `--n-step 5` catalog bundle `benchmarks/catalog_freeze.tar.gz`: `make freeze-catalog`
+- Fast local site preview server (default port 8000): `make serve`
 - Regenerate the ARC/PairInteraction comparison snapshot `benchmarks/baselines.json` (needs network; isolated venv under `target/`): `make compare-baselines`
 
 ## Repository structure
@@ -19,8 +21,8 @@
 - `crates/fugu-cli/`: Primary `fugu` CLI binary and contract tests.
 - `atoms/`: Provenance-backed JSON database of 28 atoms and ions (alkali, alkaline-earth, Yb, and trapped ions) compiled into the binary.
 - `docs/`: Typst sources for the API manual (`manual.typ`), worked tutorial (`tutorial.typ`), and researcher technical note (`note/note.typ`).
-- `pages/`: Two-page GitHub Pages release site (`build.py`, `home.html`, `catalog.html` (renders the atomic-property data sheets), `precision.py` comparison table, `tests/`).
-- `benchmarks/`: `precision_rows.json` (frozen comparison rows and experimental references) and `baselines.json` (ARC/PairInteraction snapshot).
+- `pages/`: GitHub Pages release site (`build.py`, `template.html`, `home.html`, `cards/` compact element cards, `calculator.html` embedded WASM workbench below each element card, `catalog.html` precomputed datasheets linked from element cards, `catalog_csv.py`, `precision.py`, `tests/`).
+- `benchmarks/`: `precision_rows.json` (frozen comparison rows and experimental references), `baselines.json` (ARC/PairInteraction snapshot), `catalog_freeze.tar.gz` (frozen `--n-step 5` compact catalog JSONs), and `ground_truth/` (measured literature freeze and scores).
 - `tools/`: Live tutorial capture runner (`make_tutorial.py`), figure generator (`make_figures.py`), atom database generator (`build_atoms_db.py`), and ARC/PairInteraction baseline runner (`compare_baselines.py`).
 
 ## Validation rules
@@ -49,7 +51,8 @@
 
 ## Catalog (atomic-property data sheets)
 
-- `fugu catalog-export` writes one `datasheet-v1` JSON plus four CSVs per species (code in `crates/fugu-cli/src/datasheet/`); `--n-step` (default 1) sets the Rydberg-table n spacing. `pages/catalog.html` renders the JSON. Cores and CI solutions are cached in `$FUGU_CACHE_DIR` or `~/.cache/fugu`, which the Pages `site` job caches.
+- Element cards under `/cards/` are the primary atomic-property reference on the site (compact printable A4 cards showing finite sets and experiment-calibrated landmarks with hover-only metadata, plus an embedded WebAssembly calculator directly below each card for arbitrary transitions, wavelengths, Rydberg states, pair potentials, and Breit-Rabi sweeps); `/catalog/` is hidden from the two-tab top navigation (`Releases & Docs`, `Elements`) and linked below each element page for full precomputed static datasheets and CSV downloads. Shared WASM binaries and deduplicated one-valence cores live under `/wasm/`.
+- `fugu catalog-export` writes one `datasheet-v1` JSON plus four CSVs per species (code in `crates/fugu-cli/src/datasheet/`); `--n-step` (default 1) sets the Rydberg-table n spacing, and `--cores-only` exports only the deduplicated one-valence cores for WASM. `benchmarks/catalog_freeze.tar.gz` freezes the `--n-step 5` compact JSONs (refreshed via `make freeze-catalog`), and `pages/build.py` unpacks them and emits the CSVs in Python. Cores and CI solutions are cached in `$FUGU_CACHE_DIR` or `~/.cache/fugu`, which the Pages `site` job caches.
 - Method tag: `ab_initio` (no measured energies, quantum defects, MQDT fits, or calibrated Brueckner scaling as input) or `semi_empirical` (anything that uses them). A value that returns a measured input unchanged is never a primary cell.
 - Bracket rule: a reference is bracketed only when its sigma is present, fugu's sigma is present, and the reference sigma is smaller than fugu's. Cells without a fugu sigma show `σ n/a` and are never bracketed.
 - Bracket references live in `atoms/refs/catalog_refs.json` (embedded via `include_str!`) and must cite measurements or literature. Citations naming ARC or PairInteraction are rejected at load. A new reference needs a stated sigma to ever bracket.

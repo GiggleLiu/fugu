@@ -22,7 +22,8 @@ PAGES_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from pages.card_data import write_cards  # noqa: E402
-from pages.cards.render import web_page  # noqa: E402
+from pages.cards.render import _pick_primary_isotope, state_html, web_fragment  # noqa: E402
+from pages.catalog_csv import unpack_frozen_catalog  # noqa: E402
 from pages.precision import fugu_value, load_rows, precision_warnings, render_precision_table  # noqa: E402
 
 DEFAULT_BASE_URL = "https://giggleliu.github.io/fugu"
@@ -78,9 +79,17 @@ TASK_CARDS = [
 TASK_OUTPUT_LINES = 12
 
 
+COPY_ICON = (
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" '
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>'
+    '<path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>'
+)
+
+
 def render_task_cards(fugu_bin: Path | None) -> str:
     cards = []
-    for title, args in TASK_CARDS:
+    for idx, (title, args) in enumerate(TASK_CARDS):
         cmd = "fugu " + " ".join(args)
         out_html = '<p class="task-empty">Output captured at release build.</p>'
         if fugu_bin is not None:
@@ -92,9 +101,14 @@ def render_task_cards(fugu_bin: Path | None) -> str:
                 out_html = f'<pre class="task-out">{html.escape(chr(10).join(lines))}</pre>'
             except Exception as exc:  # keep the site buildable
                 print(f"warning: task card '{cmd}' failed: {exc}", file=sys.stderr)
+        cmd_id = f"task-cmd-{idx}"
         cards.append(
             f'<article class="task-card"><h3>{html.escape(title)}</h3>'
-            f'<pre class="task-cmd">$ {html.escape(cmd)}</pre>{out_html}</article>'
+            f'<div class="terminal"><span class="prompt" aria-hidden="true">$</span>'
+            f'<pre id="{cmd_id}">{html.escape(cmd)}</pre>'
+            f'<button class="copy-btn" type="button" data-copy="{cmd_id}" aria-label="Copy {html.escape(title)} command">'
+            f'{COPY_ICON}<span>Copy</span></button></div>'
+            f'{out_html}</article>'
         )
     return (
         '<section aria-labelledby="tasks-heading">\n'
@@ -254,7 +268,7 @@ def render_page(
     lead_html: str,
     asset_prefix: str,
     home_href: str,
-    catalog_href: str,
+    cards_href: str,
     active_nav: str,
     main_class: str,
     styles: str,
@@ -269,10 +283,10 @@ def render_page(
         .replace("__PAGE_DESC__", html.escape(description))
         .replace("__ASSET_PREFIX__", asset_prefix)
         .replace("__HOME_HREF__", home_href)
-        .replace("__CATALOG_HREF__", catalog_href)
+        .replace("__CARDS_HREF__", cards_href)
         .replace("__NAV_HOME_CLASS__", "is-active" if active_nav == "home" else "")
-        .replace("__NAV_CATALOG_CLASS__", "is-active" if active_nav == "catalog" else "")
         .replace("__NAV_CARDS_CLASS__", "is-active" if active_nav == "cards" else "")
+        .replace("__HEADER_CLASS__", "" if lead_html.strip() else "is-compact")
         .replace("__MAIN_CLASS__", main_class)
         .replace("__PAGE_LEAD__", lead_html)
         .replace("__PAGE_STYLES__", styles)
@@ -284,27 +298,200 @@ def render_page(
     )
 
 
-def build_element_cards(out: Path, template: str, version: str, commit: str, built_date: str) -> int:
+def load_atom_catalog_meta(core_files: dict[str, str | None] | None = None) -> list[dict]:
+    """Load species metadata from atoms/index.json and per-species atom JSONs."""
+    index = json.loads((ROOT / "atoms" / "index.json").read_text(encoding="utf-8"))
+    out: list[dict] = []
+    for entry in index.get("species", []):
+        sp = entry["species"]
+        atom_json = json.loads((ROOT / "atoms" / f"{sp}.json").read_text(encoding="utf-8"))
+        z = int(entry["Z"])
+        z_net = int(entry.get("z_net", 1))
+        cls = entry["class"]
+        # Derive lowest s/p principal quantum numbers from Z and charge.
+        n_elec = z - (z_net - 1)
+        if n_elec <= 2:
+            n_s, n_p = 1, 2
+        elif n_elec <= 10:
+            n_s, n_p = 2, 2
+        elif n_elec <= 18:
+            n_s, n_p = 3, 3
+        elif n_elec <= 36:
+            n_s, n_p = 4, 4
+        elif n_elec <= 54:
+            n_s, n_p = 5, 5
+        elif n_elec <= 86:
+            n_s, n_p = 6, 6
+        else:
+            n_s, n_p = 7, 7
+        default_core = None
+        if cls != "divalent":
+            default_core = (
+                f"cores/core_v2_z{z}_n175_r55.json"
+                if z_net <= 1
+                else f"cores/core_v2_z{z}_zn{z_net}_n175_r55.json"
+            )
+        core_file = (core_files or {}).get(sp, default_core)
+        out.append(
+            {
+                "species": sp,
+                "element": sp.lstrip("0123456789"),
+                "class": cls,
+                "atomic_number": z,
+                "z_net": z_net,
+                "nuclear_spin_i": float(entry.get("nuclear_spin_I", 0.0)),
+                "n_s": n_s,
+                "n_p": n_p,
+                "has_hfs": bool(atom_json.get("ground_hfs_GHz")),
+                "has_clock_pol": bool((atom_json.get("mqdt") or {}).get("clock_polarizability")),
+                "core_file": core_file,
+            }
+        )
+    return out
+
+
+def prepare_wasm_assets(
+    wasm_out: Path,
+    *,
+    wasm_src: Path,
+    fugu_bin: Path | None,
+    require_releases: bool,
+) -> bool:
+    """Copy shared fugu_wasm.wasm and export deduplicated one-valence cores into `_site/wasm/`."""
+    has_wasm = False
+    if wasm_src.is_file():
+        wasm_out.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(wasm_src, wasm_out / "fugu_wasm.wasm")
+        has_wasm = True
+    elif require_releases:
+        raise FileNotFoundError(f"missing compiled fugu_wasm.wasm at {wasm_src}")
+
+    if has_wasm and fugu_bin is not None and not (wasm_out / "cores").is_dir():
+        subprocess.run(
+            [str(fugu_bin), "catalog-export", "--cores-only", "--out-dir", str(wasm_out)],
+            cwd=ROOT,
+            check=True,
+        )
+    return has_wasm
+
+
+CLASS_ORDER = {"alkali": 0, "divalent": 1, "ion": 2}
+
+
+def build_element_cards(
+    out: Path,
+    template: str,
+    version: str,
+    commit: str,
+    built_date: str,
+    atom_meta: list[dict],
+    *,
+    has_wasm: bool,
+) -> int:
     cards = write_cards(out)
-    links = []
-    for card in sorted(cards.values(), key=lambda c: (c["header"]["Z"], c["header"]["charge"])):
+    by_el: dict[str, list[dict]] = {}
+    for m in atom_meta:
+        by_el.setdefault(m["element"], []).append(m)
+
+    def card_class(c: dict) -> str:
+        h = c["header"]
+        isos = by_el.get(h["species"], [])
+        return isos[0]["class"] if isos else ("ion" if h.get("charge") else "alkali")
+
+    ordered = sorted(
+        cards.values(),
+        key=lambda c: (CLASS_ORDER.get(card_class(c), 9), c["header"]["Z"], c["header"]["charge"]),
+    )
+
+    calc_styles, calc_content, calc_scripts_tpl = parse_fragment(PAGES_DIR / "calculator.html")
+    all_meta_json = json.dumps(atom_meta, separators=(",", ":"))
+
+    groups: dict[str, list[str]] = {"alkali": [], "divalent": [], "ion": []}
+    for idx, card in enumerate(ordered):
         h = card["header"]
         species = h["species"]
-        (out / f"{species}.html").write_text(web_page(card), encoding="utf-8")
+        prev_sp = ordered[idx - 1]["header"]["species"] if idx > 0 else None
+        next_sp = ordered[idx + 1]["header"]["species"] if idx + 1 < len(ordered) else None
+        isos_meta = by_el.get(species, [])
+        cat_species = [m["species"] for m in isos_meta]
+        cls = card_class(card)
         name = h["name"] + (" ion" if h["charge"] else "")
-        links.append(
-            f'<a href="{html.escape(species)}.html"><strong>{html.escape(species)}</strong>'
-            f'<span>{html.escape(name)}</span>'
-            f'<small>{h["value_count"]} values · {h["paper_count"]} papers</small></a>'
+        primary_iso = _pick_primary_isotope(card, cat_species) or (cat_species[0] if cat_species else "87Rb")
+
+        card_styles, card_content, card_scripts = web_fragment(
+            card,
+            catalog_species=cat_species,
+            prev_species=prev_sp,
+            next_species=next_sp,
+            calculator_html=calc_content,
         )
+        el_calc_scripts = (
+            calc_scripts_tpl.replace("__HAS_WASM__", "true" if has_wasm else "false")
+            .replace("__WASM_URL__", json.dumps("../wasm/fugu_wasm.wasm"))
+            .replace("__CORES_BASE__", json.dumps("../wasm/"))
+            .replace("__SPECIES_META__", all_meta_json)
+            .replace("__ELEMENT_SPECIES__", json.dumps(cat_species, separators=(",", ":")))
+            .replace("__DEFAULT_SPECIES__", json.dumps(primary_iso))
+        )
+        card_html = render_page(
+            template,
+            title=f"fugu v{version} · {name} ({species})",
+            description=f"{name} atomic reference card and live WebAssembly calculator: key optical lines, lifetimes, hyperfine structure, polarizability, Rydberg states, and pair potentials.",
+            lead_html="",
+            asset_prefix="../",
+            home_href="../",
+            cards_href="index.html",
+            active_nav="cards",
+            main_class="",
+            styles=card_styles + "\n" + calc_styles,
+            content=card_content,
+            scripts=card_scripts + "\n" + el_calc_scripts,
+            version=version,
+            commit=commit,
+            built_date=built_date,
+        )
+        (out / f"{species}.html").write_text(card_html, encoding="utf-8")
+
+        sym = html.escape(h["symbol"]) + ("<sup>+</sup>" * h.get("charge", 0) if h.get("charge") else "")
+        wt = f'{h["standard_atomic_weight"]:.2f}' if h.get("standard_atomic_weight") else ""
+        gs_html = state_html(h.get("ground_state") or {})
+        iso_text = ", ".join(cat_species) if cat_species else species
+        search_blob = " ".join([species, h["symbol"], name, *cat_species, cls])
+        tile = (
+            f'<a class="el-card" href="{html.escape(species)}.html" data-search="{html.escape(search_blob)}">'
+            f'<span class="el-badge"><span class="z">{h["Z"]}</span><span class="sym">{sym}</span>'
+            f'<span class="wt">{html.escape(wt)}</span></span>'
+            f'<span class="el-info">'
+            f'<span class="el-name"><strong>{html.escape(name)}</strong>'
+            f'<span class="el-term">{gs_html}</span></span>'
+            f'<span class="el-isos">{html.escape(iso_text)}</span>'
+            f'</span></a>'
+        )
+        groups.setdefault(cls, []).append(tile)
+
     styles, content, scripts = parse_fragment(PAGES_DIR / "cards" / "index.html")
-    lead = ("Compare selected measurements with fugu calculations. Each card includes sources "
-            "and a JSON download with the full card data.")
+    index_desc = "Compact element cards and interactive WebAssembly calculators for all 28 built-in atoms and ions."
+    index_content = (
+        content.replace("__ALKALI_CARDS__", "\n          ".join(groups["alkali"]))
+        .replace("__DIVALENT_CARDS__", "\n          ".join(groups["divalent"]))
+        .replace("__ION_CARDS__", "\n          ".join(groups["ion"]))
+    )
     index = render_page(
-        template, title=f"fugu v{version} · Element cards", description=lead, lead_html=lead,
-        asset_prefix="../", home_href="../", catalog_href="../catalog/", active_nav="cards",
-        main_class="", styles=styles, content=content.replace("__ELEMENTS__", "\n".join(links)),
-        scripts=scripts, version=version, commit=commit, built_date=built_date,
+        template,
+        title=f"fugu v{version} · Elements",
+        description=index_desc,
+        lead_html="",
+        asset_prefix="../",
+        home_href="../",
+        cards_href="./",
+        active_nav="cards",
+        main_class="",
+        styles=styles,
+        content=index_content,
+        scripts=scripts,
+        version=version,
+        commit=commit,
+        built_date=built_date,
     )
     (out / "index.html").write_text(index, encoding="utf-8")
     return len(cards)
@@ -376,6 +563,13 @@ def main() -> int:
     parser.add_argument("--out", type=Path, default=ROOT / "_site", help="Output directory")
     parser.add_argument("--baselines", type=Path, default=ROOT / "benchmarks" / "baselines.json", help="ARC/PairInteraction snapshot")
     parser.add_argument("--rows", type=Path, default=ROOT / "benchmarks" / "precision_rows.json", help="Precision comparison rows")
+    parser.add_argument(
+        "--catalog-freeze",
+        type=Path,
+        default=ROOT / "benchmarks" / "catalog_freeze.tar.gz",
+        help="Frozen compact catalog archive unpacked into _site/catalog/",
+    )
+    parser.add_argument("--live-catalog", action="store_true", help="Run live fugu catalog-export instead of unpacking the frozen catalog")
     parser.add_argument("--no-fugu", action="store_true", help="Skip running fugu (fast local preview)")
     args = parser.parse_args()
 
@@ -528,20 +722,28 @@ def main() -> int:
         .replace("__TASK_CARDS__", task_cards_html)
     )
     home_lead = (
-        "Precision atomic structure for 28 atoms and ions, in one binary: trap and magic "
-        "wavelengths, polarizabilities, linewidths, Rydberg interactions and lifetimes, benchmarked "
-        "against experiment side by side with ARC and PairInteraction."
+        "Atomic structure for 28 neutral atoms and ions, in one binary: trap and magic "
+        "wavelengths, polarizabilities, linewidths, lifetimes, and Rydberg interactions, "
+        "benchmarked against experiment."
         '<span class="hero-ctas"><a class="primary" href="#install-heading">Install</a>'
-        '<a href="catalog/">Browse the catalog</a></span>'
+        '<a href="cards/">Browse elements</a></span>'
+        '<span class="hero-elements"><span>Elements:</span>'
+        '<a href="cards/Rb.html">Rb</a>'
+        '<a href="cards/Sr.html">Sr</a>'
+        '<a href="cards/Yb.html">Yb</a>'
+        '<a href="cards/Cs.html">Cs</a>'
+        '<a href="cards/Ca+.html">Ca<sup>+</sup></a>'
+        '<a href="cards/Ba+.html">Ba<sup>+</sup></a>'
+        '<a class="hero-el-all" href="cards/">All 18 &rarr;</a></span>'
     )
     page = render_page(
         base_tpl,
         title=f"fugu v{version}",
-        description="Install fugu on macOS, Linux, or Windows, explore the 28-isotope AMO catalog and live WASM calculator, and read the manual, tutorial, and physics note PDFs.",
+        description="Install fugu on macOS, Linux, or Windows, browse compact atomic element cards with embedded WebAssembly calculators, and read the PDF manuals.",
         lead_html=home_lead,
         asset_prefix="",
         home_href="./",
-        catalog_href="catalog/",
+        cards_href="cards/",
         active_nav="home",
         main_class="",
         styles=home_styles,
@@ -554,71 +756,107 @@ def main() -> int:
     (out_dir / "index.html").write_text(page, encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    card_count = build_element_cards(out_dir / "cards", base_tpl, version, commit, built_date)
+    wasm_src = args.wasm_file or (
+        ROOT / "target" / "wasm32-unknown-unknown" / "release" / "fugu_wasm.wasm"
+    )
+    core_files: dict[str, str | None] = {}
 
-    # Assemble static AMO Atomic Properties Catalog at _site/catalog/ using the same template
-    cat_frag = PAGES_DIR / "catalog.html"
-    if cat_frag.is_file():
-        cat_out = out_dir / "catalog"
-        cat_out.mkdir(parents=True, exist_ok=True)
-        cat_styles, cat_content, cat_scripts = parse_fragment(cat_frag)
-        cat_lead = (
-            "Atomic-property data sheets for all 28 built-in atoms and ions: levels, transitions, "
-            "polarizabilities, magic and tune-out wavelengths, and Rydberg series. Every number is "
-            "fugu's own result, with its 1&sigma; uncertainty where fugu has one and an <em>ab initio</em> or "
-            "<em>semi-empirical</em> tag; a cited measurement appears in brackets only where it is "
-            "more accurate. Download each sheet as CSV or JSON with the <code>fugu</code> command "
-            "behind every row, or run the in-browser WebAssembly calculator."
-        )
-        cat_page = render_page(
-            base_tpl,
-            title=f"fugu v{version} · AMO atomic-property data sheets",
-            description="Atomic-property data sheets for 28 atoms and ions with 1-sigma uncertainties, method tags, cited references, CSV/JSON downloads, and a live WebAssembly calculator.",
-            lead_html=cat_lead,
-            asset_prefix="../",
-            home_href="../",
-            catalog_href="./",
-            active_nav="catalog",
-            main_class="is-wide",
-            styles=cat_styles,
-            content=cat_content,
-            scripts=cat_scripts,
-            version=version,
-            commit=commit,
-            built_date=built_date,
-        )
-        (cat_out / "index.html").write_text(cat_page, encoding="utf-8")
-        wasm_src = args.wasm_file or (
-            ROOT / "target" / "wasm32-unknown-unknown" / "release" / "fugu_wasm.wasm"
-        )
-        if wasm_src.is_file():
-            shutil.copy2(wasm_src, cat_out / "fugu_wasm.wasm")
-        elif args.require_releases:
-            print(
-                f"error: missing compiled fugu_wasm.wasm at {wasm_src}",
-                file=sys.stderr,
+    try:
+        # Assemble detailed precomputed catalog at _site/catalog/ (linked from element cards)
+        cat_frag = PAGES_DIR / "catalog.html"
+        if cat_frag.is_file():
+            cat_out = out_dir / "catalog"
+            cat_out.mkdir(parents=True, exist_ok=True)
+            cat_styles, cat_content, cat_scripts = parse_fragment(cat_frag)
+            cat_lead = (
+                "Full precomputed atomic-property data sheets for all 28 built-in atoms and ions: "
+                "levels, transitions, polarizabilities, magic and tune-out wavelengths, and Rydberg "
+                "series. Every number is fugu's own result with its 1&sigma; uncertainty where fugu "
+                "gives one and an <em>ab initio</em> or <em>semi-empirical</em> tag; a cited "
+                "measurement appears in brackets only where it is more accurate."
             )
-            return 1
-        try:
-            if fugu_bin is not None:
+            cat_page = render_page(
+                base_tpl,
+                title=f"fugu v{version} · Computed atomic-property data sheets",
+                description="Precomputed atomic-property data sheets for 28 atoms and ions with 1-sigma uncertainties, method tags, cited references, and CSV/JSON downloads.",
+                lead_html=cat_lead,
+                asset_prefix="../",
+                home_href="../",
+                cards_href="../cards/",
+                active_nav="cards",
+                main_class="",
+                styles=cat_styles,
+                content=cat_content,
+                scripts=cat_scripts,
+                version=version,
+                commit=commit,
+                built_date=built_date,
+            )
+            (cat_out / "index.html").write_text(cat_page, encoding="utf-8")
+
+            if args.live_catalog and fugu_bin is not None:
                 subprocess.run(
                     [str(fugu_bin), "catalog-export", "--out-dir", str(cat_out)],
                     cwd=ROOT,
                     check=True,
                 )
+            elif args.catalog_freeze.is_file():
+                unpack_frozen_catalog(args.catalog_freeze, cat_out)
+            elif fugu_bin is not None:
+                subprocess.run(
+                    [str(fugu_bin), "catalog-export", "--n-step", "5", "--out-dir", str(cat_out)],
+                    cwd=ROOT,
+                    check=True,
+                )
+
+            if (cat_out / "catalog.json").is_file():
                 missing_csv = missing_catalog_csvs(cat_out)
                 for name in missing_csv:
-                    print(f"warning: catalog-export did not write {name}", file=sys.stderr)
+                    print(f"warning: catalog data sheet missing {name}", file=sys.stderr)
                 if missing_csv and args.require_releases:
                     print("error: catalog data sheets incomplete", file=sys.stderr)
                     return 1
-        finally:
-            if tmp_dir is not None:
-                tmp_dir.cleanup()
+                cat_bundle = json.loads((cat_out / "catalog.json").read_text(encoding="utf-8"))
+                for sp in cat_bundle.get("species", []):
+                    core_files[sp["species"]] = sp.get("core_file")
+            elif args.require_releases:
+                print(
+                    f"error: missing frozen catalog archive at {args.catalog_freeze}",
+                    file=sys.stderr,
+                )
+                return 1
+
+        atom_meta = load_atom_catalog_meta(core_files)
+        try:
+            has_wasm = prepare_wasm_assets(
+                out_dir / "wasm",
+                wasm_src=wasm_src,
+                fugu_bin=fugu_bin,
+                require_releases=args.require_releases,
+            )
+        except FileNotFoundError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        old_calc = out_dir / "calculator"
+        if old_calc.is_dir():
+            shutil.rmtree(old_calc)
+        card_count = build_element_cards(
+            out_dir / "cards",
+            base_tpl,
+            version,
+            commit,
+            built_date,
+            atom_meta,
+            has_wasm=has_wasm,
+        )
+    finally:
+        if tmp_dir is not None:
+            tmp_dir.cleanup()
 
     print(
         f"Built {out_dir}: v{version} ({commit}), "
-        f"{len(manifest_targets)} release archives, {len(docs_info)} PDFs, {card_count} element cards"
+        f"{len(manifest_targets)} release archives, {len(docs_info)} PDFs, "
+        f"{card_count} element cards, wasm={'yes' if has_wasm else 'no'}"
     )
     return 0
 

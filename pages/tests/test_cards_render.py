@@ -86,6 +86,122 @@ class CardRenderRules(unittest.TestCase):
         svg = LD.render(lv, [], 95751.9)
         assert "95.8k" in svg  # limit labelled above the break
 
+    def test_diagram_uses_css_variables_with_print_fallbacks(self):
+        lv = [LD.Level("g", 0.0, 2, 0, "1/2", "5s"), LD.Level("p", 12816.5, 2, 1, "3/2", "5p"),
+              LD.Level("s", 20132.5, 2, 0, "1/2", "6s")]
+        svg = LD.render(lv, [LD.Transition("g", "p", 780.2)], 33690.8)
+        self.assertIn("var(--diag-ink,", svg)
+        self.assertIn("var(--diag-bg,", svg)
+        self.assertIn("var(--diag-grid,", svg)
+
+    def test_web_fragment_has_toolbar_expand_controls_and_details_links(self):
+        card = {
+            "freeze_id": "test-freeze",
+            "header": {
+                "species": "Rb", "symbol": "Rb", "name": "Rubidium", "Z": 37, "charge": 0,
+                "standard_atomic_weight": 85.468, "value_count": 10, "paper_count": 2,
+                "ground_state": {"multiplicity": 2, "L": "S", "J": "1/2", "configuration": [{"n": 5, "orbital": "s", "occupation": 1}]},
+                "isotopes": [{"A": 87, "abundance_percent": {"value": 27.83}, "spin": {"value": "3/2"}}],
+            },
+            "diagram": {"levels": [], "transitions": []},
+            "sources": [{"number": 1, "citation": "Steck 2025"}],
+            "sections": [{
+                "id": "hyperfine",
+                "rows": [
+                    {"id": f"r{i}", "species": "87Rb", "quantity": "hyperfine_constant", "value": float(i + 1),
+                     "uncertainty": 0.01, "unit": "MHz", "priority_rank": i, "source_number": 1,
+                     "states": [{"multiplicity": 2, "L": "S", "J": "1/2", "n": 5 + i}],
+                     "fugu": {"value": float(i + 1), "uncertainty": 0.1, "unit": "MHz", "method": []}}
+                    for i in range(5)
+                ],
+                "groups": [],
+            }],
+        }
+        styles, content, scripts = R.web_fragment(
+            card,
+            catalog_species=["85Rb", "87Rb"],
+            prev_species="K",
+            next_species="Cs",
+            calculator_html='<section id="calculator"></section>',
+        )
+        self.assertIn("@media print", styles)
+        self.assertIn('href="index.html"', content)
+        self.assertIn('href="K.html"', content)
+        self.assertIn('href="Cs.html"', content)
+        self.assertIn('href="Rb.card.json"', content)
+        self.assertIn('href="../catalog/#85Rb"', content)
+        self.assertIn('href="../catalog/#87Rb"', content)
+        self.assertIn('href="#calculator"', content)
+        self.assertIn('id="calculator"', content)
+        self.assertIn('class="hero nodiag"', content)
+        self.assertIn('data-expand-section="hyperfine"', content)
+        self.assertIn("Rb.card.json", scripts)
+
+    def test_fmt_web_value_rounds_ultra_precise_numbers_and_keeps_exact_hover(self):
+        disp, exact = R.fmt_web_value(446.78959610940, 8.0e-10)
+        self.assertEqual(disp, "446.7896")
+        self.assertIsNotNone(exact)
+        self.assertNotIn("\u2009", disp)
+        self.assertNotIn("\u2009", exact)
+        self.assertIn("(80)", exact)
+        short_disp, short_exact = R.fmt_web_value(5.2340, 0.0080)
+        self.assertEqual(short_disp, "5.2340(80)")
+        self.assertIsNone(short_exact)
+
+    def test_web_fragment_moves_fugu_methods_to_hover_tooltips_and_omits_infinite_sections(self):
+        card = {
+            "freeze_id": "test-freeze",
+            "header": {
+                "species": "Rb", "symbol": "Rb", "name": "Rubidium", "Z": 37, "charge": 0,
+                "standard_atomic_weight": 85.468, "value_count": 10, "paper_count": 2,
+                "ground_state": {"multiplicity": 2, "L": "S", "J": "1/2", "configuration": [{"n": 5, "orbital": "s", "occupation": 1}]},
+                "isotopes": [],
+            },
+            "diagram": {"levels": [], "transitions": []},
+            "sources": [{"number": 1, "citation": "Steck 2025"}],
+            "sections": [
+                {
+                    "id": "hyperfine",
+                    "rows": [{
+                        "id": "r1", "species": "87Rb", "quantity": "hyperfine_constant",
+                        "value": 3417.3413054521546, "uncertainty": 1.5e-10, "unit": "MHz",
+                        "priority_rank": 1, "source_number": 1,
+                        "states": [{"multiplicity": 2, "L": "S", "J": "1/2", "n": 5}],
+                        "fugu": {"value": 3459.29, "uncertainty": None, "unit": "MHz", "method": ["hyperfine_rpa"]},
+                    }],
+                    "groups": [],
+                },
+                {"id": "rydberg", "rows": [], "groups": [{"series_label": "nS", "count": 50, "quantity": "level_energy"}]},
+                {"id": "interactions", "rows": [{"id": "i1", "quantity": "c6", "value": 4719.0, "unit": "a.u.", "source_number": 1}], "groups": []},
+            ],
+        }
+        _, content, _ = R.web_fragment(card, catalog_species=["87Rb"])
+        self.assertNotIn('data-section="rydberg"', content)
+        self.assertNotIn('data-section="interactions"', content)
+        self.assertNotIn('<span class="m">fugu (', content)
+        self.assertIn("data-tip=", content)
+        self.assertIn("3.417341", content)
+
+    def test_web_fragment_expands_refs_fold_on_beforeprint_and_flex_aligns_print_footer(self):
+        card = {
+            "freeze_id": "test-freeze",
+            "header": {
+                "species": "Rb", "symbol": "Rb", "name": "Rubidium", "Z": 37, "charge": 0,
+                "standard_atomic_weight": 85.468, "value_count": 1, "paper_count": 1,
+                "ground_state": {"multiplicity": 2, "L": "S", "J": "1/2", "configuration": [{"n": 5, "orbital": "s", "occupation": 1}]},
+                "isotopes": [],
+            },
+            "diagram": {"levels": [], "transitions": []},
+            "sources": [{"number": 1, "citation": "Steck 2025"}],
+            "sections": [],
+        }
+        styles, _, scripts = R.web_fragment(card, catalog_species=["87Rb"])
+        self.assertIn("beforeprint", scripts)
+        self.assertIn("afterprint", scripts)
+        print_block = styles.split("@media print", 1)[1]
+        self.assertIn("display: flex", print_block)
+        self.assertIn("flex-direction: column", print_block)
+
 
 if __name__ == "__main__":
     unittest.main()

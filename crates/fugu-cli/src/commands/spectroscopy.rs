@@ -832,7 +832,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 }
             }
         }
-        Commands::CatalogExport { out_dir, species, n_step } => {
+        Commands::CatalogExport { out_dir, species, n_step, cores_only } => {
             let sp_list: Vec<String> = if species.trim().eq_ignore_ascii_case("all") {
                 list_atoms()?.into_iter().map(|a| a.species).collect()
             } else {
@@ -843,19 +843,36 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     .map(|s| s.to_string())
                     .collect()
             };
-            let (index_path, count) =
-                datasheet::export::export(out_dir, &sp_list, *n_step, cache.as_deref())?;
-            if cli.json {
-                println!(
-                    "{}",
-                    serde_json::json!({
-                        "out_dir": out_dir,
-                        "catalog_json": index_path,
-                        "species_count": count,
-                    })
-                );
+            if *cores_only {
+                let (cores_dir, count) =
+                    datasheet::export::export_cores_only(out_dir, &sp_list, cache.as_deref())?;
+                if cli.json {
+                    println!(
+                        "{}",
+                        serde_json::json!({
+                            "out_dir": out_dir,
+                            "cores_dir": cores_dir,
+                            "core_count": count,
+                        })
+                    );
+                } else {
+                    println!("Exported {} relativistic cores to {}", count, cores_dir.display());
+                }
             } else {
-                println!("Exported {} species to {}", count, index_path.display());
+                let (index_path, count) =
+                    datasheet::export::export(out_dir, &sp_list, *n_step, cache.as_deref())?;
+                if cli.json {
+                    println!(
+                        "{}",
+                        serde_json::json!({
+                            "out_dir": out_dir,
+                            "catalog_json": index_path,
+                            "species_count": count,
+                        })
+                    );
+                } else {
+                    println!("Exported {} species to {}", count, index_path.display());
+                }
             }
         }
         Commands::FitMqdt { species, series, input, cv_split, from_anchors, train_n_max } => {

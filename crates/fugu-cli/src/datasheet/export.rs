@@ -444,6 +444,35 @@ pub fn export(
     Ok((index, count))
 }
 
+/// Write only deduplicated relativistic one-valence cores under `<out_dir>/cores/` for WASM.
+pub fn export_cores_only(
+    out_dir: &Path,
+    species: &[String],
+    cache: Option<&Path>,
+) -> Result<(PathBuf, usize)> {
+    let cores_dir = out_dir.join("cores");
+    std::fs::create_dir_all(&cores_dir)?;
+    let mut seen = std::collections::BTreeSet::new();
+    let mut unique_atoms = Vec::new();
+    for name in species {
+        let data = load_atom(name).with_context(|| format!("loading {name} for core export"))?;
+        if !data.is_one_valence() {
+            continue;
+        }
+        let key = (data.atomic_number(), data.z_net.max(1));
+        if seen.insert(key) {
+            unique_atoms.push((name.clone(), data));
+        }
+    }
+    unique_atoms.par_iter().try_for_each(|(name, data)| -> Result<()> {
+        let atom = AlkaliAtom::new_with_cache(data.clone(), cache)
+            .with_context(|| format!("solving core for {name}"))?;
+        let _ = write_core(&atom, &cores_dir, name)?;
+        Ok(())
+    })?;
+    Ok((cores_dir, unique_atoms.len()))
+}
+
 #[cfg(test)]
 #[path = "../unit_tests/datasheet/export.rs"]
 mod tests;

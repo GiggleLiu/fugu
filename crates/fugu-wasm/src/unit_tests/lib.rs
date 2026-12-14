@@ -113,3 +113,184 @@ fn test_wasm_matches_native_shared_fixtures_and_marks_unavailable_pi_null() {
         wasm_cold["lifetime"]["tau_total_us"]
     );
 }
+
+#[test]
+fn test_wasm_transition_alkali_divalent_rydberg_and_low_n_ci_guard() {
+    // Fast one-valence E1 + optional laser intensity -> Rabi rate + linewidth
+    let h_e1: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"transition","species":"1H","state1":"1S1/2","state2":"2P3/2","intensity_w_cm2":10.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(h_e1["ok"], true, "got: {h_e1}");
+    assert_eq!(h_e1["result"]["multipole"], "E1");
+    assert!((h_e1["result"]["wavelength_nm"].as_f64().unwrap() - 121.567).abs() < 0.05);
+    assert!(h_e1["result"]["omega_rabi_mhz"].as_f64().unwrap() > 0.0);
+    assert!(h_e1["linewidth_mhz"].as_f64().unwrap() > 50.0);
+
+    // Auto-detect E2 when E1 is forbidden (|dl| == 2)
+    let h_e2: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"transition","species":"1H","state1":"1S1/2","state2":"3D5/2"}"#,
+    ))
+    .unwrap();
+    assert_eq!(h_e2["ok"], true, "got: {h_e2}");
+    assert_eq!(h_e2["result"]["multipole"], "E2");
+
+    // Fast divalent Rydberg transition (not both in low_n_levels_cm)
+    let sr_ryd: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"transition","species":"88Sr","state1":"5_3P1","state2":"50_3S1"}"#,
+    ))
+    .unwrap();
+    assert_eq!(sr_ryd["ok"], true, "got: {sr_ryd}");
+    assert!(sr_ryd["result"]["wavelength_nm"].as_f64().unwrap() > 300.0);
+
+    // Guard low-n divalent Mg/Ca/Sr/Ba E1 without launching uncached 4c-CI
+    let sr_low: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"transition","species":"88Sr","state1":"5_1S0","state2":"5_1P1"}"#,
+    ))
+    .unwrap();
+    assert_eq!(sr_low["ok"], false);
+    assert!(sr_low["error"].as_str().unwrap().contains("fugu transition 88Sr 5_1S0 5_1P1"));
+}
+
+#[test]
+fn test_wasm_pol_frequency_state_light_shift_and_validation() {
+    // frequency_thz matches equivalent wavelength_nm = c / nu
+    let wl = 1064.0_f64;
+    let freq_thz = 299_792.458 / wl;
+    let by_wl: Value = serde_json::from_str(&eval_json(&format!(
+        r#"{{"op":"pol","species":"1H","wavelength_nm":{wl},"power_mw":50.0,"waist_um":1.0}}"#
+    )))
+    .unwrap();
+    let by_freq_g: Value = serde_json::from_str(&eval_json(&format!(
+        r#"{{"op":"pol","species":"1H","frequency_thz":{freq_thz}}}"#
+    )))
+    .unwrap();
+    let by_freq_exc: Value = serde_json::from_str(&eval_json(&format!(
+        r#"{{"op":"pol","species":"1H","frequency_thz":{freq_thz},"state":"2P3/2"}}"#
+    )))
+    .unwrap();
+    assert_eq!(by_wl["ok"], true, "got: {by_wl}");
+    assert_eq!(by_freq_g["ok"], true, "got: {by_freq_g}");
+    assert!(
+        (by_wl["result"]["alpha_scalar_au"].as_f64().unwrap()
+            - by_freq_g["result"]["alpha_scalar_au"].as_f64().unwrap())
+        .abs()
+            < 1e-10
+    );
+    assert!(by_wl["trap_depth_uk"].as_f64().unwrap().is_finite());
+    assert!(by_wl["light_shift_mhz"].as_f64().unwrap().is_finite());
+    assert_eq!(by_freq_exc["ok"], true, "got: {by_freq_exc}");
+    assert_eq!(by_freq_exc["result"]["state"], "2P3/2");
+
+    // Divalent clock state selection + Mg CLI error
+    let sr_3p0: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pol","species":"87Sr","wavelength_nm":813.427,"state":"5_3P0","intensity_w_cm2":1000.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(sr_3p0["ok"], true, "got: {sr_3p0}");
+    assert_eq!(sr_3p0["selected_state"], "5_3P0");
+    assert_eq!(sr_3p0["selected_alpha_au"], sr_3p0["result"]["alpha_3p0_au"]);
+    assert!(sr_3p0["light_shift_mhz"].is_number());
+
+    let mg_pol: Value =
+        serde_json::from_str(&eval_json(r#"{"op":"pol","species":"24Mg","wavelength_nm":1064.0}"#))
+            .unwrap();
+    assert_eq!(mg_pol["ok"], false);
+    let mg_err = mg_pol["error"].as_str().unwrap();
+    assert!(mg_err.contains("fugu pol 24Mg 3_1S0"), "got: {mg_err}");
+    assert!(!mg_err.contains("--ab-initio-ci"), "invalid flag in: {mg_err}");
+
+    let sr_bad_state: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pol","species":"87Sr","wavelength_nm":813.427,"state":"5_1P1"}"#,
+    ))
+    .unwrap();
+    assert_eq!(sr_bad_state["ok"], false);
+    assert!(
+        !sr_bad_state["error"].as_str().unwrap().contains("fugu pol 87Sr 5_1P1"),
+        "should not suggest invalid native pol command: {}",
+        sr_bad_state["error"]
+    );
+
+    // Invalid/conflicting inputs fail cleanly
+    for bad in [
+        r#"{"op":"pol","species":"1H"}"#,
+        r#"{"op":"pol","species":"1H","wavelength_nm":1064.0,"frequency_thz":281.7}"#,
+        r#"{"op":"pol","species":"1H","frequency_thz":-10.0}"#,
+        r#"{"op":"pol","species":"1H","wavelength_nm":-5.0}"#,
+        r#"{"op":"pol","species":"1H","wavelength_nm":1064.0,"power_mw":10.0,"waist_um":0.0}"#,
+        r#"{"op":"pol","species":"87Sr","wavelength_nm":813.427,"state":"5_1P1"}"#,
+        r#"{"op":"pol","species":"1H","wavelength_nm":1064.0,"state":"0D3/2"}"#,
+        r#"{"op":"pol","species":"1H","wavelength_nm":1064.0,"state":"5_1S0"}"#,
+    ] {
+        let v: Value = serde_json::from_str(&eval_json(bad)).unwrap();
+        assert_eq!(v["ok"], false, "expected error for {bad}, got {v}");
+    }
+}
+
+#[test]
+fn test_wasm_rydberg_state_singlet_lifetime_parity_and_low_n_guard() {
+    let trip: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"rydberg_state","species":"88Sr","n":50,"l":0,"s":1,"j":1.0,"temp_k":300.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(trip["ok"], true, "got: {trip}");
+    assert_eq!(trip["level"]["s"], 1);
+    assert_eq!(trip["level"]["j"], 1.0);
+    assert_eq!(trip["lifetime"]["state"], "50_3S1");
+
+    // Singlet n_1S0 must compute n_1S0 lifetime, never silently substitute n_3S1
+    let sing: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"rydberg_state","species":"88Sr","n":50,"l":0,"s":0,"j":0.0,"temp_k":300.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(sing["ok"], true, "got: {sing}");
+    assert_eq!(sing["level"]["s"], 0);
+    assert_eq!(sing["lifetime"]["state"], "50_1S0");
+    let native = DivalentAtom::new(load_atom("88Sr").unwrap())
+        .unwrap()
+        .compute_lifetime(50, 0, 0, 0.0, 300.0)
+        .unwrap();
+    assert!(
+        (sing["lifetime"]["tau_radiative_us"].as_f64().unwrap() - native.tau_radiative_us).abs()
+            < 1e-6,
+        "singlet lifetime mismatch: wasm={} native={}",
+        sing["lifetime"]["tau_radiative_us"],
+        native.tau_radiative_us
+    );
+
+    // Low-n divalent lifetime must fail fast without launching uncached 4c-CI
+    let low_sr: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"rydberg_state","species":"88Sr","n":5,"l":1,"s":0,"j":1.0,"temp_k":300.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(low_sr["ok"], false, "expected low-n guard, got: {low_sr}");
+}
+
+#[test]
+fn test_wasm_transition_validation_and_pair_j2_asymmetry() {
+    // Reject hyperfine _F suffixes, invalid quantum numbers, model mismatch, and forbidden explicit multipoles
+    for bad in [
+        r#"{"op":"transition","species":"1H","state1":"1S1/2_F1","state2":"2P3/2"}"#,
+        r#"{"op":"transition","species":"1H","state1":"0D3/2","state2":"2P3/2"}"#,
+        r#"{"op":"transition","species":"1H","state1":"5_1S0","state2":"2P3/2"}"#,
+        r#"{"op":"transition","species":"1H","state1":"1S1/2","state2":"2S1/2","multipole":"e1"}"#,
+        r#"{"op":"transition","species":"1H","state1":"1S1/2","state2":"2P1/2","multipole":"e2"}"#,
+    ] {
+        let v: Value = serde_json::from_str(&eval_json(bad)).unwrap();
+        assert_eq!(v["ok"], false, "expected error for {bad}, got {v}");
+    }
+
+    // Homonuclear j2-only asymmetric pair must enter the asymmetric manifold (not silently drop j2)
+    let asym: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pair","species":"1H","n":30,"l":1,"j":0.5,"j2":1.5,"r_min":4.0,"r_max":6.0,"steps":2,"omega_mhz":1.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(asym["ok"], true, "got: {asym}");
+    assert_eq!(asym["kind"], "heteronuclear_3d", "expected asymmetric pair branch, got: {asym}");
+    let sym: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pair","species":"1H","n":30,"l":1,"j":0.5,"r_min":4.0,"r_max":6.0,"steps":2,"omega_mhz":1.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(sym["kind"], "alkali");
+    assert_ne!(asym["result"]["c6_ghz_um6"], sym["result"]["c6_ghz_um6"]);
+}
