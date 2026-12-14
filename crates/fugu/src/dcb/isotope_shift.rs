@@ -289,6 +289,8 @@ pub struct CcsdIsotopeShift {
     pub rydberg_extrapolated: [bool; 2],
     pub max_valence_edge_weight: f64,
     pub min_continuum_virtuals_per_kappa: usize,
+    pub active_core_shells: Vec<(usize, i32)>,
+    pub effective_core_min_energy_au: Option<f64>,
     pub basis: CcsdIsotopeConfig,
 }
 
@@ -542,6 +544,8 @@ struct CcsdIsotopeSpeciesCache {
     h_r2_fm2: f64,
     h_lambda: f64,
     min_continuum_virtuals_per_kappa: usize,
+    active_core_shells: Vec<(usize, i32)>,
+    effective_core_min_energy_au: Option<f64>,
     channels: Vec<CcsdIsotopeChannelSample>,
 }
 
@@ -762,13 +766,14 @@ pub fn ccsd_isotope_shift_cached(
         };
         // Cap simultaneous finite-field CCSD solves to bound peak doubles/DIIS memory on
         // many-core machines; large active-core or virtual spaces run sequentially.
-        let active_core_shells = center
+        let active_shells: Vec<(usize, i32)> = center
             .core_orbitals
             .iter()
             .filter(|o| effective_basis.core_min_energy_au.is_none_or(|c| o.energy_au >= c))
-            .count();
+            .map(|o| (o.n, o.kappa))
+            .collect();
         let max_concurrent =
-            if active_core_shells <= 5 && basis.n_virt_per_kappa <= 16 { 2 } else { 1 };
+            if active_shells.len() <= 5 && basis.n_virt_per_kappa <= 16 { 2 } else { 1 };
         let mut pert_vecs: Vec<Vec<Option<f64>>> = Vec::with_capacity(tasks.len());
         for chunk in tasks.chunks(max_concurrent) {
             let mut batch = if chunk.len() > 1 {
@@ -818,6 +823,8 @@ pub fn ccsd_isotope_shift_cached(
             h_r2_fm2: h_r2,
             h_lambda,
             min_continuum_virtuals_per_kappa: min_continuum,
+            active_core_shells: active_shells,
+            effective_core_min_energy_au: effective_basis.core_min_energy_au,
             channels,
         })
     };
@@ -842,7 +849,7 @@ pub fn ccsd_isotope_shift_cached(
         let inputs = serde_json::to_vec(&key)?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path = dir.join(format!(
-            "ccsd_isotope_v2_z{}_aref{reference_a}_q{}_{hash:016x}.json",
+            "ccsd_isotope_v3_z{}_aref{reference_a}_q{}_{hash:016x}.json",
             nucleus.z,
             data.z_net.saturating_sub(1),
         ));
@@ -983,6 +990,8 @@ pub fn ccsd_isotope_shift_cached(
         rydberg_extrapolated,
         max_valence_edge_weight,
         min_continuum_virtuals_per_kappa: table.min_continuum_virtuals_per_kappa,
+        active_core_shells: table.active_core_shells,
+        effective_core_min_energy_au: table.effective_core_min_energy_au,
         basis,
     })
 }

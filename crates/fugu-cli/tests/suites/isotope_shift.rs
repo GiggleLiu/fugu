@@ -289,6 +289,8 @@ fn test_cc_isotope_shift_opt_in_and_rydberg_dispatch() {
         "-5.0",
     ]);
     assert_eq!(frozen["components"]["basis"]["core_min_energy_au"], json!(-5.0));
+    assert_eq!(frozen["components"]["active_core_shells"], json!([[1, -1]]));
+    assert_eq!(frozen["components"]["effective_core_min_energy_au"], serde_json::Value::Null);
 
     // Nonfinite or positive --cc-core-min-ha values must be rejected explicitly.
     for bad in ["NaN", "inf", "-inf", "1.0"] {

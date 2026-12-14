@@ -59,7 +59,7 @@ pub(super) struct Args {
     /// Radial B-spline spans for --cc-isotope-shift (defaults to 32)
     #[arg(long, requires = "cc_isotope_shift")]
     cc_n_spans: Option<usize>,
-    /// Minimum active core orbital energy in Ha for --cc-isotope-shift (defaults to -3.0; 0.0 correlates all core shells)
+    /// Minimum active core orbital energy in Ha for --cc-isotope-shift (defaults to -3.0; always activates at least the outermost core shell; 0.0 correlates all core shells)
     #[arg(long, requires = "cc_isotope_shift", allow_hyphen_values = true)]
     cc_core_min_ha: Option<f64>,
     /// Add leading point-nucleus recoil and one-loop bound-state QED for light one-electron transitions
