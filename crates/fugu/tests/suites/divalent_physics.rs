@@ -173,6 +173,12 @@ fn test_yb173_jj_g_manifold_labels_do_not_swap_under_zero_hfs() {
         cog_3g3.nu,
         cog_1g4.nu
     );
+
+    // 173Yb D-series must NOT inherit 87Sr's nu >= 22 perturber cutoff.
+    let yb173 = HyperfineMqdtAtom::new(load_atom("173Yb").unwrap()).unwrap();
+    assert_eq!(yb173.build_model(2, 2.5).unwrap().min_nu, None);
+    let yb173_d = yb173.series_nu(2, 2.5, 18.0, 21.0).unwrap();
+    assert!(!yb173_d.is_empty(), "173Yb D-series below nu = 22 must remain populated");
 }
 
 #[test]
@@ -195,8 +201,10 @@ fn test_sr87_p_and_f_lifetimes_include_low_n_divalent_d_channels() {
             lt.tau_radiative_us
         );
         assert!(
-            lt.top_channels.iter().any(|c| c.final_state.contains("D")),
-            "87Sr {label} lifetime missing D-series decay channels"
+            lt.top_channels
+                .iter()
+                .any(|c| c.final_state.contains("D") && c.frequency_ghz > 700_000.0),
+            "87Sr {label} lifetime missing low-lying 4d radiative decay channels (freq > 700 THz)"
         );
     }
 }

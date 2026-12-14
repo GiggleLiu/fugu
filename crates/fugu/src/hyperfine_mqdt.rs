@@ -1582,7 +1582,7 @@ impl HyperfineMqdtAtom {
             rotations,
             singlet_alpha_indices: singlet_idx,
             triplet_alpha_indices: triplet_idx,
-            min_nu: (l == 2).then_some(SR87_5SND_MIN_NU),
+            min_nu: None,
         })
     }
 
@@ -2185,7 +2185,7 @@ impl HyperfineMqdtAtom {
                             cands.extend(self.low_n_divalent_d_decay_levels(
                                 div,
                                 fp,
-                                nu_lo,
+                                0.0,
                                 nu_hi.min(min_nu),
                             ));
                         }
