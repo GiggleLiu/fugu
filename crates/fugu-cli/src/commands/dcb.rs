@@ -91,7 +91,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     nuclear_moments,
                     include_relaxed_moments: !*no_relaxed,
                     include_triples: *triples,
-                    include_polarizability: !*no_pol,
+                    include_polarizability: !*no_pol && !*dea,
                     use_dea: *dea,
                 };
                 if *c6 {
@@ -1242,11 +1242,15 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
     );
     println!("Core correlation {:+.9} Ha", report.core_corr_au);
     let fmt = |x: Option<f64>| x.map_or_else(|| "—".into(), |x| format!("{x:.6e}"));
-    println!(
-        "Ground α₀ (a₀³)  EOM {}  CCSD {}",
-        fmt(report.ground_alpha0_eom_au),
-        fmt(report.ground_alpha0_ccsd_au)
-    );
+    if report.sector_kind == CcSectorKind::TwoValenceDea {
+        println!("Ground α₀ (a₀³)  unsupported in DEA-EOM-CCSD");
+    } else {
+        println!(
+            "Ground α₀ (a₀³)  EOM {}  CCSD {}",
+            fmt(report.ground_alpha0_eom_au),
+            fmt(report.ground_alpha0_ccsd_au)
+        );
+    }
     println!(
         "\n{:<17} {:>16} {:>13} {:>13} {:>13} {:>13} {:>13} {:>13}",
         "State",

@@ -83,6 +83,7 @@ pub struct CcConfig {
     pub include_triples: bool,
     /// Use double-electron-attachment (`DEA-EOM-CCSD`, `2p + 3p1h` on the `X^{2+}` core) instead of
     /// closed-shell `EE-EOM-CCSD` for even-electron two-valence systems (`Be, Mg, Ca, Sr, Ba, Yb, Ra`).
+    /// Requires `include_polarizability = false` and `include_triples = false`.
     #[serde(default)]
     pub use_dea: bool,
 }
@@ -596,6 +597,17 @@ pub fn compute_cc_properties_bounded(
     Ok((report, usage))
 }
 
+fn validate_cc_sector_options(cfg: &CcConfig, sector_kind: CcSectorKind) -> Result<()> {
+    if sector_kind == CcSectorKind::TwoValenceDea {
+        ensure!(!cfg.include_triples, "connected triples are not yet implemented for DEA-EOM-CCSD");
+        ensure!(
+            !cfg.include_polarizability,
+            "static polarizabilities are not yet implemented for DEA-EOM-CCSD (set include_polarizability = false)"
+        );
+    }
+    Ok(())
+}
+
 fn compute_cc_properties_inner(
     cfg: &CcConfig,
     limits: PropertiesLimits<'_>,
@@ -603,6 +615,7 @@ fn compute_cc_properties_inner(
     let start = Instant::now();
     limits.check("setup")?;
     let sector_kind = cc_sector(cfg)?;
+    validate_cc_sector_options(cfg, sector_kind)?;
     let (df, cs, cc, solver_cfg) = cc_reference(cfg, sector_kind)?;
     let setup_time_s = start.elapsed().as_secs_f64();
     limits.check("cc_reference")?;
@@ -664,7 +677,7 @@ fn compute_cc_properties_inner(
             ee_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
         }
         CcSectorKind::TwoValenceDea => {
-            dea_properties(cfg, &df, &cs, &cc, &operators, limits, &mut report)?;
+            dea_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
         }
     }
     let solve_time_s = solve_start.elapsed().as_secs_f64();
@@ -1098,27 +1111,19 @@ fn ee_properties(
 
 fn dea_properties(
     cfg: &CcConfig,
-    df: &DiracFockAtom,
     cs: &CoulombSpace,
     cc: &CcsdCore,
     ops: &Operators,
     limits: PropertiesLimits<'_>,
     report: &mut CcReport,
 ) -> Result<()> {
-    ensure!(!cfg.include_triples, "connected triples are not yet implemented for DEA-EOM-CCSD");
+    validate_cc_sector_options(cfg, CcSectorKind::TwoValenceDea)?;
     limits.check("dea_setup")?;
-    let e_ion_upper = df
-        .spectrum
-        .iter()
-        .filter_map(|(&kappa, orbs)| {
-            let occ = df.n_core_by_kappa.get(&kappa).copied().unwrap_or(0);
-            orbs.get(occ).map(|o| o.energy_au)
-        })
-        .fold(0.0_f64, f64::min);
     let radiation = ops.radiation(cs);
     let mut groups: Vec<(DeaHamiltonian<'_>, Vec<super::dea::DeaRoot>, Vec<CcStateReport>)> =
         Vec::new();
     let mut e_ground: Option<f64> = None;
+    let mut e_ion_upper: Option<f64> = None;
 
     for (j, parity, count) in DEA_SECTORS {
         limits.check("dea_sector")?;
@@ -1126,15 +1131,23 @@ fn dea_properties(
             None => DeaHamiltonian::new(cs, cc, j, parity)?,
             Some((first, _, _)) => first.with_symmetry(j, parity)?,
         };
+        let threshold = match e_ion_upper {
+            Some(v) => v,
+            None => {
+                let v = sector.first_ionization_threshold()?;
+                e_ion_upper = Some(v);
+                v
+            }
+        };
         let n = count.min(sector.dimension());
         if n == 0 {
             continue;
         }
         let roots = sector.solve(n, 1e-8).with_context(|| format!("DEA J={j}, parity={parity}"))?;
         sector.release_action_plans();
-        // Skip unbound finite-cavity continuum states above the M+ first ionization threshold.
+        // Skip unbound finite-cavity continuum states above the correlated EA-EOM-CCSD X+ threshold.
         let bound_roots: Vec<_> =
-            roots.into_iter().filter(|root| root.energy < e_ion_upper).collect();
+            roots.into_iter().filter(|root| root.energy < threshold).collect();
         if j == 0 && parity == 0 {
             e_ground = bound_roots.first().map(|root| root.energy);
         }
@@ -1159,7 +1172,21 @@ fn dea_properties(
             let moment = |tensor: &Option<DeaTensor>| -> f64 {
                 tensor.as_ref().map_or(0.0, |t| t.expectation(root))
             };
-            let label = if j == 0 && parity == 0 && index == 0 {
+            let is_ns2_singlet_ground = if j == 0 && parity == 0 && index == 0 {
+                let mut total_2p = 0.0_f64;
+                let mut s2_weight = 0.0_f64;
+                for (p_idx, pair) in sector.pairs.iter().enumerate() {
+                    let w = root.right[p_idx] * root.right[p_idx];
+                    total_2p += w;
+                    if cs.orbs[pair.a].l == 0 && cs.orbs[pair.b].l == 0 {
+                        s2_weight += w;
+                    }
+                }
+                total_2p > 0.0 && s2_weight / total_2p > 0.5
+            } else {
+                false
+            };
+            let label = if is_ns2_singlet_ground {
                 "1S0".to_string()
             } else {
                 format!("J={j} {parity_name} #{index}")

@@ -118,6 +118,7 @@ fn test_beryllium_dea_properties() -> Result<()> {
         n_fno: 3,
         n_spans: 16,
         r_max: Some(25.0),
+        include_polarizability: false,
         use_dea: true,
         nuclear_moments: Some(NuclearMoments {
             spin_i: 1.5,
@@ -150,12 +151,41 @@ fn test_beryllium_dea_properties() -> Result<()> {
         l_max: 1,
         n_fno: 2,
         n_spans: 14,
+        include_polarizability: false,
         use_dea: true,
         include_triples: true,
         ..Default::default()
     })
     .unwrap_err();
     assert!(err.to_string().contains("triples"), "{err}");
+
+    let pol_err = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 14,
+        include_polarizability: true,
+        use_dea: true,
+        ..Default::default()
+    })
+    .unwrap_err();
+    assert!(pol_err.to_string().contains("polarizabilit"), "{pol_err}");
+
+    // An inadequate n_fno=1 basis where the lowest J=0 even root is not ns^2-dominated must not
+    // be mislabeled as "1S0".
+    let tiny = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 1,
+        n_spans: 16,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert_eq!(tiny.states[0].label, "J=0 even #0");
 
     let cancel = CancelToken::new();
     cancel.cancel();
@@ -166,6 +196,7 @@ fn test_beryllium_dea_properties() -> Result<()> {
             l_max: 1,
             n_fno: 2,
             n_spans: 14,
+            include_polarizability: false,
             use_dea: true,
             ..Default::default()
         },
@@ -183,6 +214,7 @@ fn test_beryllium_dea_properties() -> Result<()> {
         n_fno: 2,
         n_spans: 16,
         r_max: Some(25.0),
+        include_polarizability: false,
         use_dea: true,
         ..Default::default()
     })?;
@@ -193,6 +225,7 @@ fn test_beryllium_dea_properties() -> Result<()> {
         n_fno: 2,
         n_spans: 16,
         r_max: Some(25.0),
+        include_polarizability: false,
         use_dea: true,
         nuclear_moments: Some(NuclearMoments {
             spin_i: 1.5,

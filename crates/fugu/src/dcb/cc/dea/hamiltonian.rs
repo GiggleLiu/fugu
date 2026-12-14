@@ -11,7 +11,7 @@ use crate::dcb::cc::{
     triples::basis::{triples, Triple},
 };
 use crate::linalg::{matmul, matmul_tr_a};
-use anyhow::{ensure, Result};
+use anyhow::{ensure, Context, Result};
 use colmat::Mat;
 #[cfg(not(target_arch = "wasm32"))]
 use rayon::prelude::*;
@@ -303,6 +303,36 @@ impl<'a> DeaHamiltonian<'a> {
             g_mr_2p: Mat::zeros(0, 0),
             t_mr_cols: Vec::new(),
         };
+    }
+
+    /// Correlated `EA-EOM-CCSD` first ionization threshold (`min_kappa E_EA(X+; kappa)`, clamped
+    /// at `<= 0.0`) evaluated on the exact same similarity-transformed `RadialHBar` and FNO basis.
+    pub(crate) fn first_ionization_threshold(&self) -> Result<f64> {
+        let cs = self.hbar.cs;
+        let mut channel_min: BTreeMap<i32, f64> = BTreeMap::new();
+        for &p in &cs.virt_indices {
+            let orb = &cs.orbs[p];
+            channel_min
+                .entry(orb.kappa)
+                .and_modify(|e| *e = e.min(orb.energy_au))
+                .or_insert(orb.energy_au);
+        }
+        let mut e_ion = 0.0_f64;
+        for (kappa, min_eps) in channel_min {
+            if min_eps >= 0.1 {
+                continue;
+            }
+            let ea = crate::dcb::cc::ea::EaHamiltonian::from_hbar(self.hbar.clone(), kappa)?;
+            if ea.dimension() == 0 {
+                continue;
+            }
+            let roots = crate::dcb::davidson::davidson(&ea.diagonal, 1, 1e-8, &[], |x| ea.apply(x))
+                .with_context(|| format!("EA ionization threshold kappa={kappa}"))?;
+            if let Some(root) = roots.first() {
+                e_ion = e_ion.min(root.omega);
+            }
+        }
+        Ok(e_ion)
     }
 
     /// Diagonalize the bare (undressed) two-valence CI Hamiltonian `H_0 + V_Coulomb` on

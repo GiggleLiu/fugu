@@ -1202,8 +1202,7 @@ fn solve_divalent_hyperfine_sector(
         Ok((gj, l_weights, hc))
     };
 
-    let occ_s = df.n_core_by_kappa.get(&-1).copied().unwrap_or(0);
-    let e_ion_upper = df.spectrum.get(&-1).and_then(|v| v.get(occ_s)).map_or(0.0, |o| o.energy_au);
+    let e_ion_upper = sector.first_ionization_threshold().map_err(|e| e.to_string())?;
     let mut evaluated = Vec::with_capacity(roots.len());
     for root in &roots {
         if root.energy >= e_ion_upper {

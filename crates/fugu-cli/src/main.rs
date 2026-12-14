@@ -475,7 +475,7 @@ pub(crate) enum Commands {
         /// Run nonlinear CCSD atomic properties with automatic EA/EE sector selection
         #[arg(long, conflicts_with_all = ["df_only", "ccsdpt", "divalent_clock", "frozen_core", "bloch_qdt", "bloch_mqdt"])]
         cc: bool,
-        /// Use double-electron-attachment DEA-EOM-CCSD (2p + 3p1h on X^2+ core) for divalent atoms
+        /// Use double-electron-attachment DEA-EOM-CCSD (2p + 3p1h on X^2+ core) for divalent atoms (triples and static polarizabilities are unsupported)
         #[arg(long, requires = "cc", conflicts_with_all = ["c6", "triples"])]
         dea: bool,
         /// Nuclear spin I for the signed magnetic hyperfine constant
@@ -490,7 +490,7 @@ pub(crate) enum Commands {
         /// Include perturbative connected triples shifts in CC mode (EA and EE)
         #[arg(long, requires = "cc")]
         triples: bool,
-        /// Skip static polarizability calculations in CC mode
+        /// Skip static polarizability calculations in CC mode (automatically disabled for --dea)
         #[arg(long, requires = "cc")]
         no_pol: bool,
         /// Use unrelaxed biorthogonal EA-EOM-CCSD moments (skip 4p3h core relaxation)
