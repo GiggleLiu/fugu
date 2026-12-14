@@ -275,6 +275,37 @@ fn test_beryllium_dea_properties() -> Result<()> {
 }
 
 #[test]
+fn test_scandium_ion_dea_ground_energy_is_nonnegative() -> Result<()> {
+    // Sc+ (Z=21, ion_charge=1, [Ar] + 2 valence electrons) has a non-1S0 (3d4s) ground state:
+    // excitation energies must be anchored to the lowest bound root across all solved sectors.
+    let report = compute_cc_properties(&CcConfig {
+        z: 21,
+        mass_number: Some(45),
+        ion_charge: 1,
+        l_max: 2,
+        n_fno: 2,
+        n_spans: 14,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert_eq!(report.sector_kind, CcSectorKind::TwoValenceDea);
+    assert!(report.states.iter().all(|s| s.energy_au >= 0.0 && s.energy_cm >= 0.0));
+    let ground = report
+        .states
+        .iter()
+        .find(|s| s.energy_au == 0.0)
+        .expect("expected a zero-excitation ground state");
+    assert_eq!(ground.lifetime_s, None, "ground state must have no lower radiative decay");
+    assert!(
+        report.states.iter().all(|s| s.label != "1S0" || s.energy_au == 0.0),
+        "non-ground J=0 even state must not be labeled 1S0"
+    );
+    Ok(())
+}
+
+#[test]
 fn test_rejects_open_shell_carbon() {
     let error = compute_cc_properties(&CcConfig { z: 6, ..Default::default() }).unwrap_err();
     assert!(error.to_string().contains("not a supported neutral closed-shell reference"));

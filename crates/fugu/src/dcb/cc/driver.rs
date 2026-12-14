@@ -1122,7 +1122,6 @@ fn dea_properties(
     let radiation = ops.radiation(cs);
     let mut groups: Vec<(DeaHamiltonian<'_>, Vec<super::dea::DeaRoot>, Vec<CcStateReport>)> =
         Vec::new();
-    let mut e_ground: Option<f64> = None;
     let mut e_ion_upper: Option<f64> = None;
 
     for (j, parity, count) in DEA_SECTORS {
@@ -1148,11 +1147,6 @@ fn dea_properties(
         // Skip unbound finite-cavity continuum states above the correlated EA-EOM-CCSD X+ threshold.
         let bound_roots: Vec<_> =
             roots.into_iter().filter(|root| root.energy < threshold).collect();
-        if j == 0 && parity == 0 {
-            e_ground = bound_roots.first().map(|root| root.energy);
-        }
-        let e0 = e_ground
-            .context("DEA ground state (J=0 even) not bound below first ionization threshold")?;
         if bound_roots.is_empty() {
             continue;
         }
@@ -1168,11 +1162,10 @@ fn dea_properties(
         let b = diagonal(2, &ops.hfs_e2)?;
         let mut states = Vec::new();
         for (index, root) in bound_roots.iter().enumerate() {
-            let omega = root.energy - e0;
             let moment = |tensor: &Option<DeaTensor>| -> f64 {
                 tensor.as_ref().map_or(0.0, |t| t.expectation(root))
             };
-            let is_ns2_singlet_ground = if j == 0 && parity == 0 && index == 0 {
+            let is_ns2_singlet_candidate = if j == 0 && parity == 0 && index == 0 {
                 let mut total_2p = 0.0_f64;
                 let mut s2_weight = 0.0_f64;
                 for (p_idx, pair) in sector.pairs.iter().enumerate() {
@@ -1186,7 +1179,7 @@ fn dea_properties(
             } else {
                 false
             };
-            let label = if is_ns2_singlet_ground {
+            let label = if is_ns2_singlet_candidate {
                 "1S0".to_string()
             } else {
                 format!("J={j} {parity_name} #{index}")
@@ -1197,8 +1190,8 @@ fn dea_properties(
                 j: j as f64,
                 parity,
                 root_index: index,
-                energy_au: omega,
-                energy_cm: omega * HA_TO_CM,
+                energy_au: root.energy,
+                energy_cm: root.energy * HA_TO_CM,
                 g_j: Some(if j == 0 { 0.0 } else { lande_g(j as f64, moment(&g)) }),
                 ..Default::default()
             };
@@ -1206,6 +1199,24 @@ fn dea_properties(
             states.push(state);
         }
         groups.push((sector, bound_roots, states));
+    }
+
+    // Anchor excitation energies to the true lowest bound root across all solved DEA sectors.
+    let e0 = groups
+        .iter()
+        .flat_map(|(_, roots, _)| roots.iter())
+        .map(|root| root.energy)
+        .reduce(f64::min)
+        .context("no bound DEA states found below first ionization threshold")?;
+    for (_, roots, states) in &mut groups {
+        for (root, state) in roots.iter().zip(states.iter_mut()) {
+            let omega = (root.energy - e0).max(0.0);
+            state.energy_au = omega;
+            state.energy_cm = omega * HA_TO_CM;
+            if state.label == "1S0" && omega > 1e-12 {
+                state.label = format!("J={} even #{}", state.j as usize, state.root_index);
+            }
+        }
     }
 
     for (i, (a_sector, a_roots, a_states)) in groups.iter().enumerate() {
@@ -1232,7 +1243,8 @@ fn dea_properties(
                         }
                         let (lower, upper) =
                             if a.energy_au < b.energy_au { (a, b) } else { (b, a) };
-                        let reduced = DeaTensor::transition_strength(&forward, rev, a_root, b_root);
+                        let reduced =
+                            DeaTensor::transition_strength(&forward, rev, a_root, b_root)?;
                         report.transitions.push(op.line(lower, upper, omega, reduced));
                     }
                 }

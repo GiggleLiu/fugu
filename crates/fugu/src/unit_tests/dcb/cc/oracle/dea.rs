@@ -182,6 +182,8 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
     // 1. Check EVERY entry of `DeaHamiltonian::apply` and `apply_transpose` against exact
     //    `e^{-T} (H - E_core) e^T` in determinant space across all 6 sectors!
     let e_ref = cc.e_corr_core_au;
+    let mut dense_oracle_0e: Option<Mat<f64>> = None;
+    let mut dense_oracle_1o: Option<Mat<f64>> = None;
     for (name, sec, proj, m2) in [
         ("J=0 even", &s0e, &pe0, 0),
         ("J=1 even M=1", &s1e, &pe1, 2),
@@ -191,9 +193,12 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
         ("J=2 odd M=0", &s2o, &po0, 0),
     ] {
         let u = dea_columns_at(&o, &proj.dets, sec, m2);
-        let h_oracle = matmul_tr_a(&u, &matmul(&proj.h, &u));
+        let mut h_oracle = matmul_tr_a(&u, &matmul(&proj.h, &u));
         let dim = sec.dimension();
         assert!(dim > 0, "{name} should be nonempty");
+        for i in 0..dim {
+            h_oracle[(i, i)] -= e_ref;
+        }
         let mut h_dea = Mat::zeros(dim, dim);
         let mut ht_dea = Mat::zeros(dim, dim);
         for c in 0..dim {
@@ -213,7 +218,7 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
         let mut max_tr_err = 0.0_f64;
         for r in 0..dim {
             for c in 0..dim {
-                let target = h_oracle[(r, c)] - if r == c { e_ref } else { 0.0 };
+                let target = h_oracle[(r, c)];
                 let d = (h_dea[(r, c)] - target).abs();
                 let br = usize::from(r >= np);
                 let bc = usize::from(c >= np);
@@ -240,6 +245,11 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
         );
         close(max_err, 0.0, 1e-11, &format!("DEA Hbar {name}"));
         close(max_tr_err, 0.0, 1e-12, &format!("DEA Hbar transpose {name}"));
+        if name == "J=0 even" {
+            dense_oracle_0e = Some(h_oracle);
+        } else if name == "J=1 odd M=0" {
+            dense_oracle_1o = Some(h_oracle);
+        }
     }
 
     // 2. Check `DeaTensor` for E1 (`rank=1, odd`), M1 (`rank=1, even`), and E2 (`rank=2, even`)
@@ -330,11 +340,51 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
     check_tensor("HFS-E2 2o<-2o M=1", &s2o, &s2o, 2, &hfs_e2_red, &hfs_e2_op, &po1, &po1, 2);
 
     // 3. Check biorthogonal Davidson eigensolver on `s0e` and `s1o` matches dense diagonalization!
+    let lowest_dense_eigs = |mat: &Mat<f64>, count: usize| -> Vec<f64> {
+        let eig = mat.as_ref().eigen(colmat::Par::Seq).unwrap();
+        let mut vals: Vec<f64> = (0..mat.nrows())
+            .filter_map(|k| {
+                let s = eig.S()[k];
+                (s.im.abs() < 1e-9 && s.re.is_finite()).then_some(s.re)
+            })
+            .collect();
+        vals.sort_by(f64::total_cmp);
+        assert!(vals.len() >= count, "fewer than {count} real eigenvalues in dense oracle");
+        vals.truncate(count);
+        vals
+    };
     let r0 = s0e.solve(1, 1e-12).unwrap();
     let r1 = s1o.solve(2, 1e-12).unwrap();
+    let e0_dense = lowest_dense_eigs(dense_oracle_0e.as_ref().unwrap(), 1);
+    let e1_dense = lowest_dense_eigs(dense_oracle_1o.as_ref().unwrap(), 2);
+    close(r0[0].energy, e0_dense[0], 1e-10, "DEA Davidson J=0 even #0 vs dense oracle");
+    for (k, (&e_ref_k, root)) in e1_dense.iter().zip(&r1).enumerate() {
+        close(root.energy, e_ref_k, 1e-10, &format!("DEA Davidson J=1 odd #{k} vs dense oracle"));
+        let hr = s1o.apply(&root.right);
+        let htl = s1o.apply_transpose(&root.left);
+        let r_res = hr
+            .iter()
+            .zip(&root.right)
+            .map(|(a, b)| (a - root.energy * b).abs())
+            .fold(0.0_f64, f64::max);
+        let l_res = htl
+            .iter()
+            .zip(&root.left)
+            .map(|(a, b)| (a - root.energy * b).abs())
+            .fold(0.0_f64, f64::max);
+        close(r_res, 0.0, 1e-10, &format!("DEA Davidson J=1 odd #{k} right residual"));
+        close(l_res, 0.0, 1e-10, &format!("DEA Davidson J=1 odd #{k} left residual"));
+    }
     assert!((solver::dot(&r0[0].left, &r0[0].right) - 1.0).abs() < 1e-12);
     assert!((solver::dot(&r1[0].left, &r1[0].right) - 1.0).abs() < 1e-12);
     assert!((solver::dot(&r1[0].left, &r1[1].right)).abs() < 1e-12);
+
+    // 4. Reject mismatched tensor ranks in `DeaTensor::transition_strength` (M1 rank 1 vs E2 rank 2).
+    let r2 = s2o.solve(1, 1e-12).unwrap();
+    let m1_12 = DeaTensor::new(&s1o, &s2o, 1, &m1_red).unwrap();
+    let e2_21 = DeaTensor::new(&s2o, &s1o, 2, &e2_red).unwrap();
+    let rank_err = DeaTensor::transition_strength(&m1_12, &e2_21, &r1[0], &r2[0]).unwrap_err();
+    assert!(rank_err.to_string().contains("rank"), "{rank_err}");
 }
 
 #[test]

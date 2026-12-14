@@ -46,6 +46,7 @@ pub struct DeaTensor {
     n_ket_3p: usize,
     bra_sector: (usize, u8),
     ket_sector: (usize, u8),
+    rank: usize,
     basis_key: u64,
 }
 
@@ -100,6 +101,7 @@ impl DeaTensor {
                 n_ket_3p: nk3,
                 bra_sector: (bra.j_tot, bra.parity),
                 ket_sector: (ket.j_tot, ket.parity),
+                rank,
                 basis_key: hbar.key,
             });
         }
@@ -315,6 +317,7 @@ impl DeaTensor {
             n_ket_3p: nk3,
             bra_sector: (bra.j_tot, bra.parity),
             ket_sector: (ket.j_tot, ket.parity),
+            rank,
             basis_key: hbar.key,
         })
     }
@@ -429,13 +432,20 @@ pub(crate) fn coherent_2p_virtual_1rdm(
 
 impl DeaTensor {
     /// Biorthogonal reduced transition magnitude `sqrt(|<L_a || Obar || R_b> <L_b || Obar || R_a>|)`.
-    pub fn transition_strength(fwd: &Self, rev: &Self, bra: &DeaRoot, ket: &DeaRoot) -> f64 {
+    pub fn transition_strength(
+        fwd: &Self,
+        rev: &Self,
+        bra: &DeaRoot,
+        ket: &DeaRoot,
+    ) -> Result<f64> {
+        ensure!(fwd.rank == rev.rank, "transition tensor ranks differ");
+        ensure!(
+            fwd.basis_key == rev.basis_key,
+            "transition tensors belong to different references"
+        );
         let ab = fwd.matrix_element(bra, ket);
         let ba = rev.matrix_element(ket, bra);
-        if ab * ba < 0.0 && (bra.sector.0 == ket.sector.0 && bra.sector.1 == ket.sector.1) {
-            // Same-sector anti-symmetric sign convention handled by magnitude.
-        }
-        (ab.abs() * ba.abs()).sqrt()
+        Ok((ab.abs() * ba.abs()).sqrt())
     }
 
     fn action(&self, x: &[f64], transpose: bool) -> Vec<f64> {
