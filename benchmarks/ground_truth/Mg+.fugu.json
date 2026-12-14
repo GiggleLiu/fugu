@@ -194,7 +194,7 @@
    "id": "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
    "row": "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "26Mg+",
@@ -202,22 +202,18 @@
     "3P1/2",
     "--isotope-reference",
     "24",
-    "--isotope-shift-only",
-    "--holdout",
-    "mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
    "row": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
+   "basis": "ab initio correlated EA-CCSD mass and field shift",
    "cmd": [
     "transition",
     "26Mg+",
@@ -225,16 +221,12 @@
     "3P3/2",
     "--isotope-reference",
     "24",
-    "--isotope-shift-only",
-    "--holdout",
-    "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009"
+    "--cc-isotope-shift"
    ],
    "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
    "scale": 1.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "judge": true,
+   "generated": true
   },
   {
    "id": "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009",

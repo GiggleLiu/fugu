@@ -99,10 +99,10 @@
     "transition",
     "1H",
     "1S1/2",
-    "2S1/2"
+    "2S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -116,10 +116,10 @@
     "transition",
     "1H",
     "1S1/2",
-    "2S1/2"
+    "2S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -133,10 +133,10 @@
     "transition",
     "1H",
     "1S1/2",
-    "2S1/2"
+    "2S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
    "judge": true,
    "generated": true
@@ -150,10 +150,10 @@
     "transition",
     "1H",
     "1S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -167,10 +167,10 @@
     "transition",
     "1H",
     "1S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -184,10 +184,10 @@
     "transition",
     "1H",
     "1S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -201,10 +201,10 @@
     "transition",
     "1H",
     "1S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -218,10 +218,10 @@
     "transition",
     "1H",
     "1S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -235,10 +235,10 @@
     "transition",
     "1H",
     "1S1/2_F1",
-    "3S1/2_F1"
+    "3S1/2_F1",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -252,10 +252,10 @@
     "transition",
     "1H",
     "2P1/2",
-    "2S1/2"
+    "2S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -269,10 +269,10 @@
     "transition",
     "1H",
     "2P1/2",
-    "2S1/2"
+    "2S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -286,10 +286,10 @@
     "transition",
     "1H",
     "2P1/2",
-    "2S1/2"
+    "2S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -303,10 +303,10 @@
     "transition",
     "1H",
     "2S1/2",
-    "12D3/2"
+    "12D3/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -320,10 +320,10 @@
     "transition",
     "1H",
     "2S1/2",
-    "12D5/2"
+    "12D5/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -337,10 +337,10 @@
     "transition",
     "1H",
     "2S1/2",
-    "2P3/2"
+    "2P3/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -354,10 +354,10 @@
     "transition",
     "1H",
     "2S1/2",
-    "8D3/2"
+    "8D3/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -371,10 +371,10 @@
     "transition",
     "1H",
     "2S1/2",
-    "8D5/2"
+    "8D5/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -388,10 +388,10 @@
     "transition",
     "1H",
     "2S1/2",
-    "8D5/2"
+    "8D5/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -405,10 +405,10 @@
     "transition",
     "1H",
     "2S1/2",
-    "8D5/2"
+    "8D5/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -422,10 +422,10 @@
     "transition",
     "1H",
     "2S1/2",
-    "8S1/2"
+    "8S1/2",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -439,10 +439,10 @@
     "transition",
     "1H",
     "2S1/2_F0",
-    "2P1/2_F1"
+    "2P1/2_F1",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
    "judge": true,
    "generated": true
@@ -456,10 +456,10 @@
     "transition",
     "1H",
     "2S1/2_F0",
-    "4P1/2_F1"
+    "4P1/2_F1",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -473,10 +473,10 @@
     "transition",
     "1H",
     "2S1/2_F0",
-    "4P3/2_F1"
+    "4P3/2_F1",
+    "--bound-qed"
    ],
    "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
    "judge": true,
    "generated": true
@@ -485,24 +485,14 @@
    "id": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
    "row": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
    "class": "isotope_shift",
-   "basis": "fitted, leave one measurement group out",
-   "cmd": [
-    "transition",
-    "2H",
-    "1S1/2",
-    "2S1/2",
-    "--isotope-reference",
-    "1",
-    "--isotope-shift-only",
-    "--holdout",
-    "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010"
-   ],
-   "value": "isotope_shift_mhz",
-   "sigma": "isotope_shift_sigma_mhz",
-   "scale": 1000.0,
-   "judge": false,
-   "generated": true,
-   "why_not_judge": "Only one isotope pair in the species fit"
+   "basis": "ab initio point-nucleus bound-state QED frequency difference",
+   "cmds": {
+    "a": "transition 2H 1S1/2 2S1/2 --bound-qed",
+    "b": "transition 1H 1S1/2 2S1/2 --bound-qed"
+   },
+   "expr": "(a.frequency_ghz - b.frequency_ghz) * 1000000",
+   "judge": true,
+   "generated": true
   }
  ]
 }

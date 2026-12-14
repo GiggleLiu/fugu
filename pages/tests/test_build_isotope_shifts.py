@@ -78,6 +78,15 @@ class BuildIsotopeShiftsTests(unittest.TestCase):
             transition_pair(row, "Ca+")
         self.assertEqual(error.exception.rule, "sign")
 
+    def test_upper_state_shift_label_uses_second_isotope_minus_first(self):
+        row = self.row(
+            species="Rb",
+            states=["7S1/2"],
+            convention="upper (7S) state isotope shift labelled 85Rb-87Rb",
+            source={"locator": "Table I, upper state isotope shift 85Rb-87Rb"},
+        )
+        self.assertEqual(transition_pair(row, "Rb"), (85, 87))
+
     def test_does_not_merge_distinct_electronic_configurations(self):
         row = self.row(
             species="136Ba", states=["6s2 1S0", "5d6p 3D°1"],

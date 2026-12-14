@@ -747,35 +747,52 @@ pub(super) fn build_dressed_ph_blocks(
 /// using the $T_1$-transformed low-rank Coulomb representation $\tilde{H} = e^{-T_1} H_N e^{T_1}$,
 /// returning both the converged amplitudes and the $\bar{H} = e^{-T} H_N e^T$ intermediates for EA-CCSD / `CCSDvT`.
 pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
+    solve_ccsd_core_with_guess(cs, cfg, None)
+}
+
+pub(in crate::dcb) fn solve_ccsd_core_with_guess(
+    cs: &CoulombSpace,
+    cfg: &LccsdConfig,
+    guess: Option<&CcsdCore>,
+) -> CcsdCore {
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
-    let mut t1 = vec![0.0; nc * nv];
-    let mut t2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
-
-    // Initialize t2^{(1)} = X_k(mn; ab) / (ea + eb - em - en)
-    for ia in 0..nc {
-        let a = cs.core_indices[ia];
-        let ea = cs.orbs[a].energy_au;
-        for ib in 0..nc {
-            let b = cs.core_indices[ib];
-            let eb = cs.orbs[b].energy_au;
-            for im in 0..nv {
-                let m = cs.virt_indices[im];
-                let em = cs.orbs[m].energy_au;
-                for in_ in 0..nv {
-                    let n = cs.virt_indices[in_];
-                    let en = cs.orbs[n].energy_au;
-                    let denom = ea + eb - em - en;
-                    for k in 0..=cs.k_max {
-                        let x = cs.x_k(k, m, n, a, b);
-                        if x != 0.0 {
-                            t2.set(k, ia, ib, im, in_, x / denom);
+    let (mut t1, mut t2) = match guess {
+        Some(g)
+            if g.core.t1.len() == nc * nv
+                && g.core.t2.data.len() == (cs.k_max + 1) * nc * nc * nv * nv =>
+        {
+            (g.core.t1.clone(), g.core.t2.clone())
+        }
+        _ => {
+            let mut t2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
+            // Initialize t2^{(1)} = X_k(mn; ab) / (ea + eb - em - en)
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ea = cs.orbs[a].energy_au;
+                for ib in 0..nc {
+                    let b = cs.core_indices[ib];
+                    let eb = cs.orbs[b].energy_au;
+                    for im in 0..nv {
+                        let m = cs.virt_indices[im];
+                        let em = cs.orbs[m].energy_au;
+                        for in_ in 0..nv {
+                            let n = cs.virt_indices[in_];
+                            let en = cs.orbs[n].energy_au;
+                            let denom = ea + eb - em - en;
+                            for k in 0..=cs.k_max {
+                                let x = cs.x_k(k, m, n, a, b);
+                                if x != 0.0 {
+                                    t2.set(k, ia, ib, im, in_, x / denom);
+                                }
+                            }
                         }
                     }
                 }
             }
+            (vec![0.0; nc * nv], t2)
         }
-    }
+    };
 
     // Precompute compact parity+triangle-blocked PH operators `x_tilde_ph` and `c_ph_ccvv`
     let ph_size = nc * nv;
@@ -1228,7 +1245,17 @@ pub fn solve_ccsd_valence(
     v_idx: usize,
     cfg: &LccsdConfig,
 ) -> LccsdValence {
-    solve_ccsd_valence_impl(cs, core, v_idx, cfg, false, None)
+    solve_ccsd_valence_inner(cs, core, v_idx, cfg, false, None, None)
+}
+
+pub(in crate::dcb) fn solve_ccsd_valence_with_guess(
+    cs: &CoulombSpace,
+    core: &CcsdCore,
+    v_idx: usize,
+    cfg: &LccsdConfig,
+    guess: Option<&LccsdValence>,
+) -> LccsdValence {
+    solve_ccsd_valence_inner(cs, core, v_idx, cfg, false, None, guess)
 }
 
 /// Solve the self-consistent nonlinear relativistic `CCSDvT` (`CCSDpT`) valence equations:
@@ -1242,7 +1269,7 @@ pub fn solve_ccsdpt_valence(
     v_idx: usize,
     cfg: &LccsdConfig,
 ) -> LccsdValence {
-    solve_ccsd_valence_impl(cs, core, v_idx, cfg, true, None)
+    solve_ccsd_valence_inner(cs, core, v_idx, cfg, true, None, None)
 }
 
 pub(super) fn solve_ccsd_valence_impl(
@@ -1252,6 +1279,18 @@ pub(super) fn solve_ccsd_valence_impl(
     cfg: &LccsdConfig,
     include_pt_in_s1: bool,
     frozen_triples: Option<(&LccsdValence, &[f64])>,
+) -> LccsdValence {
+    solve_ccsd_valence_inner(cs, cc_core, v_idx, cfg, include_pt_in_s1, frozen_triples, None)
+}
+
+fn solve_ccsd_valence_inner(
+    cs: &CoulombSpace,
+    cc_core: &CcsdCore,
+    v_idx: usize,
+    cfg: &LccsdConfig,
+    include_pt_in_s1: bool,
+    frozen_triples: Option<(&LccsdValence, &[f64])>,
+    initial_guess: Option<&LccsdValence>,
 ) -> LccsdValence {
     let core = &cc_core.core;
     let hbar = &cc_core.hbar;
@@ -1268,27 +1307,34 @@ pub(super) fn solve_ccsd_valence_impl(
     let ev = ov.energy_au;
     let two_jv_p1 = 2.0 * ov.j + 1.0;
 
-    let mut s1 = vec![0.0; nv];
-    let mut s2 = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
-    for ia in 0..nc {
-        let a = cs.core_indices[ia];
-        let ea = cs.orbs[a].energy_au;
-        for im in 0..nv {
-            let m = cs.virt_indices[im];
-            let em = cs.orbs[m].energy_au;
-            for in_ in 0..nv {
-                let n = cs.virt_indices[in_];
-                let en = cs.orbs[n].energy_au;
-                let denom = ev + ea - em - en;
-                for k in 0..=cs.k_max {
-                    let x = cs.x_k(k, m, n, v_idx, a);
-                    if x != 0.0 {
-                        s2.set(k, 0, ia, im, in_, x / denom);
+    let warm = frozen_triples.map(|(base, _)| base).or(initial_guess).filter(|g| {
+        g.v_pos == v_pos && g.s1.len() == nv && g.s2.data.len() == (cs.k_max + 1) * nc * nv * nv
+    });
+    let (mut s1, mut s2) = if let Some(base) = warm {
+        (base.s1.clone(), base.s2.clone())
+    } else {
+        let mut s2 = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
+        for ia in 0..nc {
+            let a = cs.core_indices[ia];
+            let ea = cs.orbs[a].energy_au;
+            for im in 0..nv {
+                let m = cs.virt_indices[im];
+                let em = cs.orbs[m].energy_au;
+                for in_ in 0..nv {
+                    let n = cs.virt_indices[in_];
+                    let en = cs.orbs[n].energy_au;
+                    let denom = ev + ea - em - en;
+                    for k in 0..=cs.k_max {
+                        let x = cs.x_k(k, m, n, v_idx, a);
+                        if x != 0.0 {
+                            s2.set(k, 0, ia, im, in_, x / denom);
+                        }
                     }
                 }
             }
         }
-    }
+        (vec![0.0; nv], s2)
+    };
 
     let x_tilde_ph = &core.x_tilde_ph;
     let v_rows_by_k: Vec<[(Vec<usize>, Vec<usize>); 2]> = (0..=cs.k_max)
@@ -1581,12 +1627,8 @@ pub(super) fn solve_ccsd_valence_impl(
         .collect();
     let total_active_s2: usize = val_active_masks.iter().map(Vec::len).sum();
 
-    if let Some((base, _)) = frozen_triples {
-        s1.clone_from(&base.s1);
-        s2.clone_from(&base.s2);
-    }
     let mut s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
-    let mut delta_e = frozen_triples.map_or(0.0, |(base, _)| base.delta_e_au);
+    let mut delta_e = warm.map_or(0.0, |base| base.delta_e_au);
     let mut delta_e_sd_out = 0.0_f64;
     let mut final_res = 1.0_f64;
     let mut iters_done = 0usize;

@@ -258,6 +258,22 @@ fn test_bound_qed_opt_in_level_and_transition() {
         .unwrap()
         .contains(&serde_json::json!("bound_state_qed")));
 
+    let line_2p3 = run_json(&["transition", "1H", "2S1/2", "2P3/2", "--bound-qed"]);
+    let f_2p3_ghz = line_2p3["frequency_ghz"].as_f64().unwrap();
+    assert!((f_2p3_ghz - 9.9112).abs() < 0.01, "1H 2S-2P3/2 --bound-qed {f_2p3_ghz} GHz");
+
+    let h_1s2s = run_json(&["transition", "1H", "1S1/2", "2S1/2", "--bound-qed"])["frequency_ghz"]
+        .as_f64()
+        .unwrap();
+    let d_1s2s = run_json(&["transition", "2H", "1S1/2", "2S1/2", "--bound-qed"])["frequency_ghz"]
+        .as_f64()
+        .unwrap();
+    let hd_shift_mhz = (d_1s2s - h_1s2s) * 1000.0;
+    assert!(
+        (hd_shift_mhz - 670_994.335).abs() < 10.0,
+        "2H-1H 1S-2S --bound-qed shift {hd_shift_mhz} MHz"
+    );
+
     // Missing Bethe logarithm and multi-electron atoms are rejected explicitly.
     assert_error(&["level", "1H", "5S1/2", "--bound-qed"], "Bethe logarithm");
     assert_error(&["transition", "7Li", "2S1/2", "2P3/2", "--bound-qed"], "one-electron");

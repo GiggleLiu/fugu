@@ -658,6 +658,60 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
     assert!(derivs.d_e_ion_d_r2_au_per_fm2 > 0.0);
 }
 
+#[cfg(all(feature = "embedded-data", not(target_arch = "wasm32")))]
+#[test]
+fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
+    let li7 = crate::atoms::load_atom("7Li").unwrap();
+    let s2 = StateSpec::parse("2S1/2").unwrap();
+    let p3 = StateSpec::parse("2P3/2").unwrap();
+    let p1 = StateSpec::parse("2P1/2").unwrap();
+    let ryd_p = StateSpec::parse("30P3/2").unwrap();
+    let compact = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 5,
+        n_spans: 18,
+        r_max: 30.0,
+        core_min_energy_au: None,
+    };
+    let dir = std::env::temp_dir().join(format!(
+        "fugu-ccsd-isotope-cache-test-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    let _ = std::fs::remove_dir_all(&dir);
+    let cold = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], compact, Some(&dir)).unwrap();
+    let cache_files: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(|e| e.ok())
+        .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v2_"))
+        .collect();
+    assert_eq!(cache_files.len(), 1, "expected one species CCSD isotope cache file");
+
+    let hit = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], compact, Some(&dir)).unwrap();
+    let d_shift = (hit.isotope_shift_mhz - cold.isotope_shift_mhz).abs();
+    let d_sms = (hit.k_sms_mhz_u - cold.k_sms_mhz_u).abs();
+    let d_field = (hit.field_factor_mhz_per_fm2 - cold.field_factor_mhz_per_fm2).abs();
+    assert!(
+        d_shift <= 1e-12 * cold.isotope_shift_mhz.abs().max(1.0),
+        "cache roundtrip shift diff {d_shift:e} (cold={}, hit={}, d_sms={d_sms:e}, d_field={d_field:e})",
+        cold.isotope_shift_mhz,
+        hit.isotope_shift_mhz
+    );
+    assert!(d_sms <= 1e-12 * cold.k_sms_mhz_u.abs().max(1.0), "cache roundtrip sms diff {d_sms:e}");
+    assert!(
+        d_field <= 1e-12 * cold.field_factor_mhz_per_fm2.abs().max(1.0),
+        "cache roundtrip field diff {d_field:e}"
+    );
+
+    // Sibling fine-structure and Rydberg transitions reuse the same cached species table.
+    let sibling = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p1], compact, Some(&dir)).unwrap();
+    let ryd = ccsd_isotope_shift_cached(&li7, 6, [&s2, &ryd_p], compact, Some(&dir)).unwrap();
+    let uncached = ccsd_isotope_shift(&li7, 6, [&s2, &p1], compact).unwrap();
+    assert!((sibling.isotope_shift_mhz - uncached.isotope_shift_mhz).abs() < 1e-10);
+    assert!(ryd.rydberg_extrapolated == [false, true] && ryd.isotope_shift_mhz.is_finite());
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 #[cfg(feature = "embedded-data")]
 #[test]
 #[ignore = "literature benchmark comparing correlated EA-CCSD 7Li-6Li D2 shift to experiment"]

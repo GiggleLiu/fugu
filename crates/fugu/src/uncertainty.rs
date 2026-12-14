@@ -509,6 +509,28 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
                 },
             )
         }
+        "ab_initio_ea_eom_ccsd" => {
+            // Correlated 4c DCB+QED EA-EOM-CCSD binding energy (default l_max = 3, n_fno = 4):
+            // 1% scale for s/p valence levels and 3% for d-shell correlation (omits l >= 4 and triples).
+            let rel = if lv.l <= 1 { 0.01 } else { 0.03 };
+            let u = (rel * eb).max(1.0);
+            (
+                u,
+                "4c DCB+QED EA-EOM-CCSD binding energy (model discrepancy unquantified; omits triples and l >= 4)"
+                    .to_string(),
+                Some(
+                    "model discrepancy unquantified for truncated-basis EA-EOM-CCSD eigenvalues (l_max=3, n_fno=4); omits connected triples and l >= 4"
+                        .to_string(),
+                ),
+                UncertaintyComponents {
+                    input_unc: None,
+                    numerical_unc: Some(u),
+                    truncation_unc: None,
+                    model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                    pole_proximity: None,
+                },
+            )
+        }
         _ => {
             // Pure ab initio ZORA DF + Brueckner Sigma_1 on penetrating states: model discrepancy unquantified.
             let u = (0.010 * eb).max(0.5);

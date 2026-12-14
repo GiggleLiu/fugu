@@ -486,8 +486,58 @@ class GroundTruthMapTest(unittest.TestCase):
     def test_hydrogen_codata_resolved_centroid_interval(self):
         ref = row("hydrogen", species="1H", states=["2S1/2", "8S1/2"], unit="kHz",
                   convention=None, source={"identifier": "arXiv:2409.03787v1", "locator": "Table XI, item A9"})
-        self.assertEqual(rules.transition_frequency(ref, {"class": "alkali", "nuclear_spin_I": 0.5})["cmd"],
-                         ["transition", "1H", "2S1/2", "8S1/2"])
+        result = rules.transition_frequency(ref, {"class": "alkali", "nuclear_spin_I": 0.5})
+        self.assertEqual(result["cmd"], ["transition", "1H", "2S1/2", "8S1/2", "--bound-qed"])
+        self.assertNotIn("sigma", result)
+        # Missing Bethe logarithm stays on PointDirac with uncertainty.
+        ref_5s = row("hydrogen-5s", species="1H", states=["2S1/2", "5S1/2"], unit="kHz",
+                     convention="hyperfine centroid frequency")
+        res_5s = rules.transition_frequency(ref_5s, {"class": "alkali", "nuclear_spin_I": 0.5})
+        self.assertEqual(res_5s["cmd"], ["transition", "1H", "2S1/2", "5S1/2"])
+        self.assertEqual(res_5s["sigma"], rules.FREQUENCY_SIGMA)
+
+    def test_ab_initio_isotope_shifts_for_underdetermined_one_valence_species(self):
+        # 3-isotope alkali (K): King-plot holdout cannot separate K and F, so use --cc-isotope-shift.
+        k_rows = [
+            row("k41-d1", species="41K", quantity="isotope_shift", unit="MHz"),
+            row("k40-5p", species="40K", quantity="isotope_shift", unit="MHz"),
+            row("k41-fs", species="41K", quantity="isotope_shift", unit="MHz"),
+        ]
+        k_fits = {
+            "rows": [
+                {"id": "k41-d1", "species": "K", "iso_a": 39, "iso_b": 41, "lower": "4S1/2", "upper": "4P1/2"},
+                {"id": "k40-5p", "species": "K", "iso_a": 39, "iso_b": 40, "lower": "4S1/2", "upper": "5P1/2"},
+                {"id": "k41-fs", "species": "K", "iso_a": 39, "iso_b": 41, "lower": "4P1/2", "upper": "4P3/2"},
+            ],
+            "fit": {"information_only": False},
+            "excluded": {},
+        }
+        k_atoms = {"39K": {"class": "alkali", "Z": {"value": 19}, "z_net": 1}}
+        k_nuclear = {f"{a}K": {"r_rms_fm": {"value": 3.4}} for a in (39, 40, 41)}
+        k_res = rules.build({"element": "K", "rows": k_rows}, {}, k_atoms, {}, nuclear=k_nuclear, isotope_fits=k_fits)
+        k_mapped = {e["row"]: e for e in k_res["mappings"]}
+        self.assertEqual(k_mapped["k41-d1"]["cmd"], ["transition", "41K", "4S1/2", "4P1/2", "--isotope-reference", "39", "--cc-isotope-shift"])
+        self.assertTrue(k_mapped["k41-d1"]["judge"])
+        self.assertNotIn("sigma", k_mapped["k41-d1"])
+        # Intra-multiplet fine-structure interval stays off --cc-isotope-shift (omits relativistic recoil).
+        self.assertIn("--isotope-shift-only", k_mapped["k41-fs"]["cmd"])
+
+        # 2-isotope hydrogen (H): use --bound-qed transition frequency difference.
+        h_rows = [row("hd-1s2s", species="2H", quantity="isotope_shift", unit="kHz")]
+        h_fits = {
+            "rows": [{"id": "hd-1s2s", "species": "H", "iso_a": 1, "iso_b": 2, "lower": "1S1/2", "upper": "2S1/2"}],
+            "fit": {"information_only": True},
+            "excluded": {},
+        }
+        h_atoms = {"1H": {"class": "alkali", "Z": {"value": 1}, "z_net": 1}}
+        h_res = rules.build({"element": "H", "rows": h_rows}, {}, h_atoms, {}, isotope_fits=h_fits)
+        h_entry, = h_res["mappings"]
+        self.assertTrue(h_entry["judge"])
+        self.assertEqual(h_entry["cmds"], {
+            "a": "transition 2H 1S1/2 2S1/2 --bound-qed",
+            "b": "transition 1H 1S1/2 2S1/2 --bound-qed",
+        })
+        self.assertEqual(h_entry["expr"], "(a.frequency_ghz - b.frequency_ghz) * 1000000")
 
     def test_barium_signed_offset_uses_printed_iodine_zero(self):
         ref = row("offset", species="138Ba", states=["6s2 1S0", "6s6p 3P1"], convention=None,

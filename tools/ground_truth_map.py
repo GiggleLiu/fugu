@@ -359,6 +359,36 @@ def ground_level_zero(row, atom):
     return None
 
 
+BOUND_QED_NL = frozenset({
+    (1, 0), (2, 0), (3, 0), (4, 0), (6, 0), (8, 0),
+    (2, 1), (4, 1),
+    (4, 2), (6, 2), (8, 2), (12, 2),
+})
+
+
+def _state_nl(state):
+    base = state.partition("_F")[0]
+    match = FINE_STRUCTURE.fullmatch(base)
+    if not match:
+        return None
+    return int(match[1]), ORBITALS.index(match[2].upper())
+
+
+def supports_bound_qed(species, atom, state_labels):
+    """True when `fugu transition --bound-qed` covers every `(n, l)` of a light one-electron species."""
+    if atom.get("class") == "divalent":
+        return False
+    z_datum = atom.get("Z")
+    if z_datum is not None:
+        z = int(z_datum["value"] if isinstance(z_datum, dict) else z_datum)
+        z_net = int(atom.get("z_net", 2 if atom.get("class") == "ion" else 1))
+        if z != z_net or z > 13:
+            return False
+    elif not re.fullmatch(r"\d+H", species):
+        return False
+    return all(_state_nl(label) in BOUND_QED_NL for label in state_labels)
+
+
 def hydrogen_codata_centroid(row):
     """CODATA Tables XI and XVII identify ordinary H intervals between hyperfine centroids."""
     source = row.get("source", {})
@@ -421,6 +451,9 @@ def transition_frequency(row, atom):
         return mapping("transition_frequency", level_output(row["species"], lhs, family),
                        HZ_PER_WAVENUMBER / scale_hz,
                        minus=level_output(row["species"], rhs, family))
+    if supports_bound_qed(row["species"], atom, (first, second)):
+        cmd = ["transition", row["species"], first, second, "--bound-qed"]
+        return mapping("transition_frequency", output(cmd, "frequency_ghz"), HZ_PER_GHZ / scale_hz)
     return mapping("transition_frequency",
                    output(["transition", row["species"], first, second], "frequency_ghz",
                           FREQUENCY_SIGMA), HZ_PER_GHZ / scale_hz)
@@ -821,8 +854,9 @@ def wavelength_vacuum(row, atom):
     frequency = transition_frequency({**row, "unit": "Hz"}, atom)
     if frequency["cmd"][0] != "transition":
         raise Unreviewed("Need a vacuum wavelength for a full ordinary transition interval")
-    return mapping("wavelength_vacuum", output(frequency["cmd"], "wavelength_nm",
-                   "uncertainty.wavelength_nm_unc"), checked_scale(row["unit"], {"nm": UNCHANGED}))
+    sigma = "uncertainty.wavelength_nm_unc" if frequency.get("sigma") is not None else None
+    return mapping("wavelength_vacuum", output(frequency["cmd"], "wavelength_nm", sigma),
+                   checked_scale(row["unit"], {"nm": UNCHANGED}))
 
 
 def transition_energy(row, atom):
@@ -1170,6 +1204,63 @@ def shift_group(row):
             *sorted((row["iso_a"], row["iso_b"])))
 
 
+def _species_catalog_atom(element, atoms):
+    return next(
+        (atom for species, atom in atoms.items() if species.lstrip("0123456789") == element),
+        None,
+    )
+
+
+def _ab_initio_isotope_shift_mapping(row, selected, atoms, nuclear):
+    """Ab initio isotope-shift mapping for 2-3 isotope one-valence species without King-plot holdout dof."""
+    element = selected["species"]
+    atom = _species_catalog_atom(element, atoms)
+    if atom is None or atom.get("class") not in {"alkali", "ion"}:
+        return None
+    lower, upper = selected["lower"], selected["upper"]
+    species_a = f"{selected['iso_a']}{element}"
+    species_b = f"{selected['iso_b']}{element}"
+    z_datum = atom.get("Z")
+    z = int(z_datum["value"] if isinstance(z_datum, dict) else z_datum) if z_datum is not None else None
+    z_net = int(atom.get("z_net", 2 if atom.get("class") == "ion" else 1))
+    if z is not None and z == z_net:
+        nl_lo, nl_hi = _state_nl(lower), _state_nl(upper)
+        if not supports_bound_qed(species_b, atom, (lower, upper)) or nl_lo is None or nl_hi is None or nl_lo[0] >= nl_hi[0]:
+            return None
+        scale = FREQUENCY_HZ["GHz"] / FREQUENCY_HZ[row["unit"]]
+        expr = "(a.frequency_ghz - b.frequency_ghz)"
+        if scale != 1:
+            expr += f" * {scale:.16g}"
+        return {
+            "class": "isotope_shift",
+            "basis": "ab initio point-nucleus bound-state QED frequency difference",
+            "cmds": {
+                "a": f"transition {species_b} {lower} {upper} --bound-qed",
+                "b": f"transition {species_a} {lower} {upper} --bound-qed",
+            },
+            "expr": expr,
+        }
+    if not (FINE_STRUCTURE.fullmatch(lower) and FINE_STRUCTURE.fullmatch(upper)):
+        return None
+    nl_lo, nl_hi = _state_nl(lower), _state_nl(upper)
+    if nl_lo is None or nl_hi is None or nl_lo == nl_hi:
+        return None
+    if nuclear and not all(
+        (nuclear.get(sp.removesuffix("+")) or {}).get("r_rms_fm")
+        for sp in (species_a, species_b)
+    ):
+        return None
+    cmd = ["transition", species_b, lower, upper,
+           "--isotope-reference", str(selected["iso_a"]), "--cc-isotope-shift"]
+    scale = FREQUENCY_HZ["MHz"] / FREQUENCY_HZ[row["unit"]]
+    return mapping(
+        "isotope_shift",
+        output(cmd, "isotope_shift_mhz"),
+        scale,
+        basis="ab initio correlated EA-CCSD mass and field shift",
+    )
+
+
 def isotope_shift_mapping(row, selected, holdout):
     species = f"{selected['iso_b']}{selected['species']}"
     cmd = ["transition", species, selected["lower"], selected["upper"],
@@ -1392,12 +1483,24 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                          for rule, entries in isotope_fits["excluded"].items() for entry in entries}
             fit = isotope_fits["fit"]
             info = "Only one isotope pair in the species fit" if fit and fit["information_only"] else None
+            species_isotopes = {
+                a for item in training.values() for a in (item["iso_a"], item["iso_b"])
+            }
+            underdetermined_species = bool(fit and fit["information_only"]) or len(species_isotopes) <= 3
             for row in rows:
                 row_id = row["id"]
                 if row_id in training:
                     selected = training[row_id]
-                    holdout = sorted(groups[shift_group(selected)])
-                    add_mapping(row, isotope_shift_mapping(row, selected, holdout), info or partial.get(row_id))
+                    ab_initio = (
+                        _ab_initio_isotope_shift_mapping(row, selected, atoms, nuclear)
+                        if underdetermined_species
+                        else None
+                    )
+                    if ab_initio is not None:
+                        add_mapping(row, ab_initio, partial.get(row_id))
+                    else:
+                        holdout = sorted(groups[shift_group(selected)])
+                        add_mapping(row, isotope_shift_mapping(row, selected, holdout), info or partial.get(row_id))
                 else:
                     rule, reason = omissions[row_id]
                     (unreviewed if rule == "sign" else not_available)[row_id] = reason

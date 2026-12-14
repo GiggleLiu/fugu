@@ -86,6 +86,35 @@ fn test_levels_have_ab_initio_primary_and_reference_bracket() {
 }
 
 #[test]
+fn test_multielectron_principal_levels_use_correlated_ea_eom_ccsd() {
+    let data = fugu::load_atom("7Li").unwrap();
+    let atom = AlkaliAtom::new_with_cache(data, None).unwrap();
+    let refs = RefTable::load(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/data/catalog_test_references.json"),
+    )
+    .unwrap();
+    let rows = one_valence_levels(&atom, &refs, None);
+    let ground = rows.iter().find(|r| r.state == "2S1/2").unwrap();
+    let e = ground.cells.iter().find(|c| c.key == "levels.2S1/2.binding_energy_cm").unwrap();
+    assert_eq!(e.method, Method::AbInitio);
+    assert!(e.unc.is_some_and(|u| u > 0.0), "EA-EOM-CCSD catalog level must carry non-null sigma");
+    assert!(e.bracket, "EA-EOM-CCSD ground level should bracket the measured anchor");
+    assert!(e.cmd.contains("fugu dcb") && e.cmd.contains("--cc"), "unexpected cmd: {}", e.cmd);
+    assert!(
+        e.json_path.starts_with("states.") && e.json_path.ends_with(".energy_cm"),
+        "unexpected json_path: {}",
+        e.json_path
+    );
+    let ref_val = e.reference.as_ref().unwrap().value;
+    assert!(
+        (e.value - ref_val).abs() < 50.0,
+        "7Li 2S1/2 EA-EOM-CCSD binding energy {} cm^-1 too far from anchor {} cm^-1",
+        e.value,
+        ref_val
+    );
+}
+
+#[test]
 fn test_anchor_source_rejects_empty_and_circular_tags() {
     let mut data = hydrogen_data();
     let qd = data.quantum_defects.as_mut().unwrap();

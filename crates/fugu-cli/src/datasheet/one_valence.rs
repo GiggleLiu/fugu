@@ -7,11 +7,14 @@ use std::collections::{BTreeSet, HashMap};
 use std::f64::consts::PI;
 use std::path::Path;
 
-use fugu::constants::l_letter;
+use fugu::constants::{l_letter, CM_TO_GHZ, HA_TO_CM};
 use fugu::uncertainty::{
     alkali_level_unc, lifetime_unc, single_photon_drive_unc, TransitionUncertainty,
 };
-use fugu::{compute_lifetime, compute_single_photon_drive, AlkaliAtom, LifetimeResult, StateSpec};
+use fugu::{
+    compute_cc_properties_cached, compute_lifetime, compute_single_photon_drive, AlkaliAtom,
+    AlkaliLevel, CcConfig, LifetimeResult, StateSpec,
+};
 
 use super::cell::{classify_method, Cell, Method};
 use super::refs::{citation_problem, RefTable};
@@ -91,10 +94,12 @@ fn anchor_source(atom: &AlkaliAtom, state: &State) -> Option<String> {
 
 /// Level rows (binding energy, T = 0 radiative lifetime) for every anchored `l <= 2` state.
 ///
-/// The binding energy primary is the pure ab initio ZORA-DFCP eigenvalue from an uncalibrated
-/// solver. The calibrated solver is not used for it because its low-n eigenvalues are fitted to
-/// the measured anchors (an input echo); `fugu level --ab-initio` uses the same unscaled solver. The calibrated value
-/// is attached as the cited bracket reference.
+/// Principal low-`n` binding energies of multi-electron one-valence species use correlated 4c
+/// `EA-EOM-CCSD` (`fugu dcb --cc --no-pol --no-relaxed`), removing the uncalibrated ZORA-DFCP
+/// bias while retaining honest model uncertainty and cited bracket references. Higher excited
+/// anchored states (`n > n_base(l)`) and bare-nucleus one-electron systems fall back to the
+/// uncalibrated `fugu level --ab-initio` solver. Calibrated values are attached only as cited
+/// bracket references and never echoed as primary cells.
 pub fn one_valence_levels(
     atom: &AlkaliAtom,
     _refs: &RefTable,
@@ -102,60 +107,142 @@ pub fn one_valence_levels(
 ) -> Vec<LevelRow> {
     let species = atom.data.species.clone();
     let unscaled = AlkaliAtom::new_with_options(atom.data.clone(), cache, false);
+
+    // Solve correlated 4c EA-EOM-CCSD once per multi-electron one-valence species (disk-cached).
+    let z = atom.data.atomic_number();
+    let ion_charge = atom.data.z_net.saturating_sub(1);
+    let (cc_cmd, cc_states): (String, HashMap<String, (usize, f64)>) = if z > atom.data.z_net {
+        let mass_a = atom
+            .data
+            .nuclear_record()
+            .map(|n| n.a)
+            .unwrap_or_else(|| atom.data.mass_amu.value.round() as u32);
+        let cc_cfg = CcConfig {
+            z,
+            mass_number: Some(mass_a),
+            ion_charge,
+            include_polarizability: false,
+            include_relaxed_moments: false,
+            ..Default::default()
+        };
+        let cmd = if ion_charge > 0 {
+            format!(
+                "fugu dcb --z {z} --mass-number {mass_a} --ion-charge {ion_charge} --cc --no-pol --no-relaxed --json"
+            )
+        } else {
+            format!("fugu dcb --z {z} --mass-number {mass_a} --cc --no-pol --no-relaxed --json")
+        };
+        let map = compute_cc_properties_cached(&cc_cfg, cache)
+            .map(|rep| {
+                rep.states
+                    .into_iter()
+                    .enumerate()
+                    .filter(|(_, s)| s.energy_cm.is_finite() && s.energy_cm > 0.0)
+                    .map(|(idx, s)| (s.label, (idx, s.energy_cm)))
+                    .collect()
+            })
+            .unwrap_or_default();
+        (cmd, map)
+    } else {
+        (String::new(), HashMap::new())
+    };
+
     let mut rows = Vec::new();
     for st in level_set(atom) {
         let mut cells = Vec::new();
         let mut omitted = Vec::new();
 
-        // Binding energy: ab initio primary, calibrated NIST/anchor value as bracket reference.
-        let ab = unscaled.as_ref().map(|u| u.level_ab_initio_dfcp(st.n, st.l, st.j));
-        match ab {
-            Ok(lv) if lv.binding_energy_cm.is_finite() && lv.binding_energy_cm > 0.0 => {
-                // `classify_method` covers `ab_initio_*`; anything else (e.g. a fallback to a
-                // calibrated branch) is not a pure ab initio value and is omitted.
-                match classify_method(&lv.method) {
-                    Some(Method::AbInitio) => {
-                        let unc = alkali_level_unc(&atom.data, &lv).binding_energy_cm_unc;
-                        let cal = atom.level(st.n, st.l, st.j);
-                        let ref_unc = alkali_level_unc(&atom.data, &cal).binding_energy_cm_unc;
-                        let reference =
-                            anchor_source(atom, &st).map(|citation| super::cell::Reference {
-                                value: cal.binding_energy_cm,
-                                unc: Some(ref_unc),
-                                citation,
-                            });
-                        cells.push(
-                            Cell {
-                                key: format!("levels.{}.binding_energy_cm", st.label),
-                                value: lv.binding_energy_cm,
-                                unc: Some(unc),
-                                unit: "cm-1".into(),
-                                method: Method::AbInitio,
-                                cmd: format!(
-                                    "fugu level {species} {} --ab-initio --json",
-                                    st.label
-                                ),
-                                json_path: "binding_energy_cm".into(),
-                                reference: None,
-                                bracket: false,
-                            }
-                            .with_reference(reference),
-                        );
-                    }
-                    _ => omitted.push((
-                        "binding_energy_cm".to_string(),
-                        format!("ab initio solver: no bound state (method {})", lv.method),
-                    )),
+        // Binding energy: correlated EA-EOM-CCSD primary for principal valence levels, otherwise
+        // uncalibrated ZORA-DFCP; calibrated NIST/anchor value attached as cited bracket reference.
+        if let Some(&(idx, eb_cm)) = cc_states.get(&st.label) {
+            let rmu = atom.data.r_mu_cm.value;
+            let nu = atom.data.z_net_f() * (rmu / eb_cm).sqrt();
+            let cc_lv = AlkaliLevel {
+                methods: vec![fugu::Method::EaEomCcsd],
+                species: species.clone(),
+                n: st.n,
+                l: st.l,
+                j: st.j,
+                energy_au: -eb_cm / HA_TO_CM,
+                binding_energy_cm: eb_cm,
+                binding_energy_ghz: eb_cm * CM_TO_GHZ,
+                nu,
+                quantum_defect: st.n as f64 - nu,
+                method: "ab_initio_ea_eom_ccsd".to_string(),
+                hyperfine: None,
+            };
+            let unc = alkali_level_unc(&atom.data, &cc_lv).binding_energy_cm_unc;
+            let cal = atom.level(st.n, st.l, st.j);
+            let ref_unc = alkali_level_unc(&atom.data, &cal).binding_energy_cm_unc;
+            let reference = anchor_source(atom, &st).map(|citation| super::cell::Reference {
+                value: cal.binding_energy_cm,
+                unc: Some(ref_unc),
+                citation,
+            });
+            cells.push(
+                Cell {
+                    key: format!("levels.{}.binding_energy_cm", st.label),
+                    value: eb_cm,
+                    unc: Some(unc),
+                    unit: "cm-1".into(),
+                    method: Method::AbInitio,
+                    cmd: cc_cmd.clone(),
+                    json_path: format!("states.{idx}.energy_cm"),
+                    reference: None,
+                    bracket: false,
                 }
+                .with_reference(reference),
+            );
+        } else {
+            let ab = unscaled.as_ref().map(|u| u.level_ab_initio_dfcp(st.n, st.l, st.j));
+            match ab {
+                Ok(lv) if lv.binding_energy_cm.is_finite() && lv.binding_energy_cm > 0.0 => {
+                    // `classify_method` covers `ab_initio_*`; anything else (e.g. a fallback to a
+                    // calibrated branch) is not a pure ab initio value and is omitted.
+                    match classify_method(&lv.method) {
+                        Some(Method::AbInitio) => {
+                            let unc = alkali_level_unc(&atom.data, &lv).binding_energy_cm_unc;
+                            let cal = atom.level(st.n, st.l, st.j);
+                            let ref_unc = alkali_level_unc(&atom.data, &cal).binding_energy_cm_unc;
+                            let reference =
+                                anchor_source(atom, &st).map(|citation| super::cell::Reference {
+                                    value: cal.binding_energy_cm,
+                                    unc: Some(ref_unc),
+                                    citation,
+                                });
+                            cells.push(
+                                Cell {
+                                    key: format!("levels.{}.binding_energy_cm", st.label),
+                                    value: lv.binding_energy_cm,
+                                    unc: Some(unc),
+                                    unit: "cm-1".into(),
+                                    method: Method::AbInitio,
+                                    cmd: format!(
+                                        "fugu level {species} {} --ab-initio --json",
+                                        st.label
+                                    ),
+                                    json_path: "binding_energy_cm".into(),
+                                    reference: None,
+                                    bracket: false,
+                                }
+                                .with_reference(reference),
+                            );
+                        }
+                        _ => omitted.push((
+                            "binding_energy_cm".to_string(),
+                            format!("ab initio solver: no bound state (method {})", lv.method),
+                        )),
+                    }
+                }
+                Ok(_) => omitted.push((
+                    "binding_energy_cm".to_string(),
+                    "ab initio solver: no bound state".to_string(),
+                )),
+                Err(e) => omitted.push((
+                    "binding_energy_cm".to_string(),
+                    format!("ab initio solver unavailable: {e}"),
+                )),
             }
-            Ok(_) => omitted.push((
-                "binding_energy_cm".to_string(),
-                "ab initio solver: no bound state".to_string(),
-            )),
-            Err(e) => omitted.push((
-                "binding_energy_cm".to_string(),
-                format!("ab initio solver unavailable: {e}"),
-            )),
         }
 
         // Radiative lifetime at T = 0 (calibrated Brueckner dipoles + calibrated energies).
