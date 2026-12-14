@@ -12,60 +12,63 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |branching_ratio|32|53|32|12|18|2|21|4.32563|40.0%|rel 0.0155293|0|1|10|18|1|—|
 |c6|6|5|3|1|0|2|2|1.21022|100.0%|rel 0.726133|0|0|0|0|1|—|
-|decay_rate|87|72|66|18|46|2|6|4.41805|28.1%|rel 0.523676|0|0|1|18|45|—|
+|decay_rate|87|72|66|31|35|0|6|3.34626|47.0%|rel 0.287876|0|0|1|26|39|—|
 |forster_defect|0|6|6|6|0|0|0|1.56586|100.0%|abs 3.13171 MHz|—|—|—|—|—|0|
 |g_factor|168|109|109|87|22|0|0|0.935884|79.8%|rel 0.01172|0|9|40|59|1|—|
-|hyperfine_constant|832|675|647|84|356|207|28|33.0007|19.1%|rel 0.0405717|0|0|117|166|157|—|
-|hyperfine_splitting|78|57|46|4|37|5|11|374.288|9.8%|rel 0.00260623|0|1|30|10|0|—|
+|hyperfine_constant|832|924|881|344|537|0|43|6.04088|39.0%|rel 0.0329475|0|2|122|467|288|—|
+|hyperfine_splitting|78|78|67|9|58|0|11|256.998|13.4%|rel 0.0123115|0|1|25|38|3|—|
 |ionization_energy|48|16|6|4|2|0|10|1.76879|66.7%|rel 1.4539e-08|5|1|0|0|0|—|
 |isotope_shift|330|249|238|130|100|8|11|2.16711|56.5%|abs 1.14853 MHz|—|—|—|—|—|0|
-|level_energy|456|291|244|101|131|12|47|4.97804|43.5%|rel 1.03966e-07|165|61|6|0|0|—|
-|lifetime|346|214|191|131|59|1|23|1.42347|68.9%|rel 0.0397193|0|0|62|74|54|—|
-|magic_wavelength|25|5|5|0|5|0|0|1009.58|0.0%|rel 0.00466555|0|1|2|0|2|—|
+|level_energy|456|298|251|136|115|0|47|2.43439|54.2%|rel 9.59605e-08|191|55|5|0|0|—|
+|lifetime|346|216|193|136|56|1|23|1.40418|70.8%|rel 0.0362931|0|0|65|78|49|—|
+|magic_wavelength|25|5|5|0|5|0|0|713.361|0.0%|rel 0.00466555|0|1|2|0|2|—|
 |other:blockade_radius|1|1|1|1|0|0|0|1.87045|100.0%|rel 0.187045|0|0|0|0|1|—|
-|other:level_separation|47|47|47|25|10|12|0|0.220108|71.4%|abs 12.3245 MHz|—|—|—|—|—|0|
-|other:magic_frequency|0|1|1|0|1|0|0|2405.61|0.0%|rel 6.52715e-06|0|1|0|0|0|—|
+|other:fine_structure_interval|16|31|28|14|14|0|3|2.82894|50.0%|abs 6.23979 MHz|—|—|—|—|—|0|
+|other:level_separation|47|47|47|35|12|0|0|0.529888|74.5%|abs 6.75526 MHz|—|—|—|—|—|0|
+|other:magic_frequency|0|1|1|0|1|0|0|2530.27|0.0%|rel 6.86538e-06|0|1|0|0|0|—|
 |other:transition_energy|0|6|6|4|2|0|0|0.703197|66.7%|rel 1.89858e-07|6|0|0|0|0|—|
 |other:wavenumber_vacuum|0|6|6|4|2|0|0|0.74761|66.7%|rel 1.84346e-07|6|0|0|0|0|—|
-|polarizability|62|25|23|16|7|0|2|1.57745|69.6%|rel 0.00583205|0|0|16|7|0|—|
-|quantum_defect|159|30|6|5|1|0|24|0|83.3%|rel 0|5|0|0|0|1|—|
+|polarizability|62|53|51|29|22|0|2|1.62003|56.9%|rel 0.00587743|0|0|29|18|4|—|
+|quantum_defect|159|37|7|7|0|0|30|0|100.0%|rel 0|7|0|0|0|0|—|
 |reduced_e1|0|24|13|10|3|0|11|1.56254|76.9%|rel 0.00441535|0|0|10|2|1|—|
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
-|stark_polarizability|189|79|74|36|38|0|5|4.64012|48.6%|rel 0.046946|0|0|13|38|23|—|
-|transition_frequency|938|526|332|120|203|9|194|24.5508|37.2%|rel 3.24471e-08|208|78|20|14|3|—|
-|tuneout_wavelength|14|3|2|0|2|0|1|19.1328|0.0%|rel 3.02986e-06|0|2|0|0|0|—|
+|stark_polarizability|189|165|160|129|31|0|5|0.722458|80.6%|rel 0.0299026|0|0|36|100|24|—|
+|transition_frequency|938|583|374|151|219|4|209|9.18746|40.8%|rel 2.54017e-07|231|119|19|1|0|—|
+|tuneout_wavelength|14|5|4|2|2|0|1|5.919|50.0%|rel 9.6885e-07|2|2|0|0|0|—|
 
-Unmapped quantities: 138. Unmapped measured rows: 2431.
+Unmapped quantities: 137. Unmapped measured rows: 2004.
 
 ## Ba
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |decay_rate|21|14|14|10|4|0|0|0.86804|71.4%|rel 0.0810909|0|0|0|10|4|—|
+|hyperfine_constant|8|4|4|2|2|0|0|22.1718|50.0%|rel 0.119262|0|0|0|2|2|—|
 |isotope_shift|47|18|18|18|0|0|0|1.18438|100.0%|abs 1.00459 MHz|—|—|—|—|—|0|
 |lifetime|6|4|4|4|0|0|0|1.17011|100.0%|rel 0.0353793|0|0|2|2|0|—|
 |polarizability|1|1|1|1|0|0|0|0.32444|100.0%|rel 0.0266331|0|0|0|1|0|—|
 |transition_frequency|2|1|1|1|0|0|0|1.89103|100.0%|rel 0.00928492|0|0|1|0|0|—|
 
-Unmapped quantities: 6. Unmapped measured rows: 114.
+Unmapped quantities: 5. Unmapped measured rows: 110.
 
 ## Ba+
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |branching_ratio|13|17|13|8|5|0|4|2.54835|61.5%|rel 0.0104843|0|1|4|7|1|—|
-|hyperfine_constant|23|15|15|1|14|0|0|3564.9|6.7%|rel 0.0303191|0|0|4|7|4|—|
+|hyperfine_constant|23|22|22|3|19|0|0|713.264|13.6%|rel 0.0279011|0|0|5|10|7|—|
+|hyperfine_splitting|3|3|3|0|3|0|0|9.13462e+06|0.0%|rel 0.0242738|0|0|0|3|0|—|
 |isotope_shift|15|10|10|8|2|0|0|0.321267|80.0%|abs 0.257575 MHz|—|—|—|—|—|0|
 |lifetime|20|4|4|4|0|0|0|1.03326|100.0%|rel 0.00878736|0|0|3|1|0|—|
 |reduced_e1|0|5|3|2|1|0|2|1.79595|66.7%|rel 0.00482262|0|0|2|1|0|—|
 
-Unmapped quantities: 12. Unmapped measured rows: 56.
+Unmapped quantities: 11. Unmapped measured rows: 46.
 
 ## Be+
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|hyperfine_constant|8|8|8|1|7|0|0|24370.6|12.5%|rel 0.00240565|0|0|7|1|0|—|
+|hyperfine_constant|8|8|8|1|7|0|0|60984.4|12.5%|rel 0.00601979|0|0|7|1|0|—|
 |isotope_shift|0|8|8|8|0|0|0|0.994709|100.0%|abs 1.06846 MHz|—|—|—|—|—|0|
 |transition_frequency|13|12|1|0|1|0|11|93.2659|0.0%|rel 1.99898e-07|1|0|0|0|0|—|
 
@@ -76,10 +79,12 @@ Unmapped quantities: 3. Unmapped measured rows: 5.
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |c6|0|2|0|0|0|0|2|n/a|n/a|rel n/a|0|0|0|0|0|—|
+|hyperfine_constant|10|8|8|0|8|0|0|75.2451|0.0%|rel 0.120749|0|0|0|2|6|—|
 |lifetime|14|11|11|4|7|0|0|4.95466|36.4%|rel 0.291451|0|0|0|4|7|—|
+|polarizability|4|1|1|1|0|0|0|0.564146|100.0%|rel 0.0565492|0|0|0|1|0|—|
 |transition_frequency|7|6|4|2|2|0|2|14.0279|50.0%|rel 2.51704e-07|4|0|0|0|0|—|
 
-Unmapped quantities: 16. Unmapped measured rows: 75.
+Unmapped quantities: 14. Unmapped measured rows: 66.
 
 ## Ca+
 
@@ -88,7 +93,8 @@ Unmapped quantities: 16. Unmapped measured rows: 75.
 |branching_ratio|8|8|8|2|6|0|0|5.24303|25.0%|rel 0.00860405|0|0|4|4|0|—|
 |decay_rate|2|3|3|0|3|0|0|12.1148|0.0%|rel 0.0534548|0|0|0|3|0|—|
 |g_factor|3|4|4|1|3|0|0|283.865|25.0%|rel 0.00011027|0|1|3|0|0|—|
-|hyperfine_constant|19|14|14|5|9|0|0|4.27243|35.7%|rel 0.0863358|0|0|2|6|6|—|
+|hyperfine_constant|19|19|19|12|7|0|0|0.980257|63.2%|rel 0.0473294|0|0|3|12|4|—|
+|hyperfine_splitting|1|1|1|0|1|0|0|2.84351e+07|0.0%|rel 0.00264463|0|0|1|0|0|—|
 |ionization_energy|0|6|0|0|0|0|6|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |isotope_shift|14|11|11|7|2|2|0|0.895982|77.8%|abs 0.0722761 MHz|—|—|—|—|—|0|
 |level_energy|31|35|35|0|35|0|0|80.5815|0.0%|rel 2.33589e-06|0|34|1|0|0|—|
@@ -97,40 +103,41 @@ Unmapped quantities: 16. Unmapped measured rows: 75.
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
 |transition_frequency|18|19|13|7|6|0|6|1.63043|53.8%|rel 4.10542e-15|12|1|0|0|0|—|
 
-Unmapped quantities: 13. Unmapped measured rows: 30.
+Unmapped quantities: 12. Unmapped measured rows: 24.
 
 ## Cs
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |g_factor|3|5|5|2|3|0|0|36.4323|40.0%|rel 7.97862e-05|0|3|2|0|0|—|
-|hyperfine_constant|148|125|119|2|41|76|6|130.891|4.7%|rel 0.162967|0|0|14|5|24|—|
-|hyperfine_splitting|3|3|3|0|3|0|0|59.6839|0.0%|rel 0.00414014|0|0|3|0|0|—|
+|hyperfine_constant|148|165|155|43|112|0|10|10.0774|27.7%|rel 0.110813|0|0|6|66|81|—|
+|hyperfine_splitting|3|3|3|0|3|0|0|231.991|0.0%|rel 0.0160927|0|0|0|3|0|—|
 |ionization_energy|23|1|0|0|0|0|1|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |lifetime|54|51|33|26|7|0|18|1.28029|78.8%|rel 0.00948361|0|0|18|14|1|—|
-|polarizability|20|10|8|6|2|0|2|1.66213|75.0%|rel 0.00518619|0|0|5|3|0|—|
-|quantum_defect|54|18|6|5|1|0|12|0|83.3%|rel 0|5|0|0|0|1|—|
+|polarizability|20|17|15|10|5|0|2|1.62003|66.7%|rel 0.0134617|0|0|7|7|1|—|
+|quantum_defect|54|25|7|7|0|0|18|0|100.0%|rel 0|7|0|0|0|0|—|
 |reduced_e1|0|2|2|2|0|0|0|0.928052|100.0%|rel 0.00071407|0|0|2|0|0|—|
 |stark_polarizability|13|5|0|0|0|0|5|n/a|n/a|rel n/a|0|0|0|0|0|—|
-|transition_frequency|177|124|122|35|87|0|2|27.7835|28.7%|rel 6.28787e-10|90|32|0|0|0|—|
+|transition_frequency|177|124|122|35|87|0|2|25.262|28.7%|rel 5.17062e-10|90|32|0|0|0|—|
 |tuneout_wavelength|3|1|1|0|1|0|0|10.6638|0.0%|rel 4.94171e-06|0|1|0|0|0|—|
 
-Unmapped quantities: 17. Unmapped measured rows: 252.
+Unmapped quantities: 17. Unmapped measured rows: 206.
 
 ## Fr
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|hyperfine_constant|106|81|81|9|64|8|0|36.7047|12.3%|rel 0.0437397|0|0|22|25|26|—|
+|hyperfine_constant|106|106|106|35|71|0|0|7.10514|33.0%|rel 0.0278103|0|0|14|83|9|—|
+|hyperfine_splitting|5|5|5|2|3|0|0|10.3367|40.0%|rel 0.0304306|0|0|1|3|1|—|
 |isotope_shift|16|16|16|10|4|2|0|1.34607|71.4%|abs 5.36877 MHz|—|—|—|—|—|0|
 
-Unmapped quantities: 10. Unmapped measured rows: 134.
+Unmapped quantities: 9. Unmapped measured rows: 104.
 
 ## H
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|hyperfine_splitting|6|6|6|0|6|0|0|3872.97|0.0%|rel 0.000202011|0|1|5|0|0|—|
+|hyperfine_splitting|6|6|6|0|6|0|0|2737.5|0.0%|rel 0.000142776|0|1|5|0|0|—|
 |isotope_shift|1|1|1|0|1|0|0|348132|0.0%|abs 5.22198 MHz|—|—|—|—|—|0|
 |transition_frequency|25|23|23|0|23|0|0|69.1311|0.0%|rel 4.93284e-10|18|1|4|0|0|—|
 
@@ -141,60 +148,67 @@ Unmapped quantities: 3. Unmapped measured rows: 9.
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |g_factor|4|1|1|0|1|0|0|104.56|0.0%|rel 1.25328e-05|0|1|0|0|0|—|
-|hyperfine_constant|101|90|87|22|34|31|3|6.4763|39.3%|rel 0.0263317|0|0|11|24|21|—|
-|hyperfine_splitting|7|7|6|0|6|0|1|150416|0.0%|rel 0.00260621|0|0|6|0|0|—|
+|hyperfine_constant|101|110|107|93|14|0|3|0.590131|86.9%|rel 0.0177673|0|2|41|39|25|—|
+|hyperfine_splitting|7|7|6|0|6|0|1|59424.2|0.0%|rel 0.00102959|0|0|6|0|0|—|
 |ionization_energy|3|1|0|0|0|0|1|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |isotope_shift|6|6|6|0|6|0|0|17.3336|0.0%|abs 19.6058 MHz|—|—|—|—|—|0|
-|level_energy|94|33|30|0|30|0|3|21.0831|0.0%|rel 1.08505e-09|30|0|0|0|0|—|
-|lifetime|12|6|6|5|1|0|0|1.26|83.3%|rel 0.00398107|0|0|5|1|0|—|
-|transition_frequency|45|7|2|1|1|0|5|1.9402|50.0%|rel 1.56995e-07|2|0|0|0|0|—|
+|level_energy|94|40|37|7|30|0|3|13.4682|18.9%|rel 1.57754e-09|37|0|0|0|0|—|
+|lifetime|12|8|8|7|1|0|0|2.11442|87.5%|rel 0.00471773|0|0|7|1|0|—|
+|polarizability|2|5|5|2|3|0|0|3.21395|40.0%|rel 0.00554129|0|0|4|1|0|—|
+|transition_frequency|45|7|2|1|1|0|5|1.9383|50.0%|rel 1.56842e-07|2|0|0|0|0|—|
+|tuneout_wavelength|2|2|2|2|0|0|0|0.883582|100.0%|rel 7.15242e-07|2|0|0|0|0|—|
 
-Unmapped quantities: 12. Unmapped measured rows: 163.
+Unmapped quantities: 10. Unmapped measured rows: 132.
 
 ## Li
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|hyperfine_constant|79|82|80|25|52|3|2|20.3559|32.5%|rel 0.0184393|0|0|29|34|14|—|
-|hyperfine_splitting|8|8|7|0|7|0|1|285.37|0.0%|rel 0.0186016|0|0|3|4|0|—|
+|hyperfine_constant|79|92|90|41|49|0|2|7.49619|45.6%|rel 0.0159486|0|0|8|56|26|—|
+|hyperfine_splitting|8|8|7|0|7|0|1|259.789|0.0%|rel 0.0151849|0|0|0|7|0|—|
 |isotope_shift|14|16|12|0|12|0|4|538.458|0.0%|abs 74.3243 MHz|—|—|—|—|—|0|
-|polarizability|3|3|3|3|0|0|0|0.0688433|100.0%|rel 0.000568899|0|0|3|0|0|—|
+|other:fine_structure_interval|11|14|11|1|10|0|3|44078|9.1%|abs 9697.16 MHz|—|—|—|—|—|0|
+|polarizability|3|7|7|4|3|0|0|0.0849728|57.1%|rel 0.0013538|0|0|4|0|3|—|
 |transition_frequency|57|20|14|8|6|0|6|1.92395|57.1%|rel 3.6876e-08|8|6|0|0|0|—|
 
-Unmapped quantities: 11. Unmapped measured rows: 82.
+Unmapped quantities: 10. Unmapped measured rows: 62.
 
 ## Mg
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|hyperfine_constant|4|4|3|3|0|0|1|0.820235|100.0%|rel 0.0152839|0|0|0|3|0|—|
 |isotope_shift|25|1|0|0|0|0|1|n/a|n/a|abs n/a|—|—|—|—|—|0|
 |lifetime|25|10|10|7|3|0|0|1.42251|70.0%|rel 0.138588|0|0|2|2|6|—|
 |transition_frequency|12|6|5|1|4|0|1|325889|20.0%|rel 2.38801e-08|3|2|0|0|0|—|
 
-Unmapped quantities: 12. Unmapped measured rows: 122.
+Unmapped quantities: 11. Unmapped measured rows: 118.
 
 ## Mg+
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+|hyperfine_splitting|1|1|1|0|1|0|0|1.42076e+08|0.0%|rel 0.0103255|0|0|0|1|0|—|
 |isotope_shift|0|3|2|0|2|0|1|886.154|0.0%|abs 79.4089 MHz|—|—|—|—|—|0|
 |lifetime|3|1|1|1|0|0|0|0.0823423|100.0%|rel 0.00214433|0|0|1|0|0|—|
 |transition_frequency|17|11|5|2|3|0|6|11.9834|40.0%|rel 6.26038e-07|4|0|1|0|0|—|
 
-Unmapped quantities: 5. Unmapped measured rows: 16.
+Unmapped quantities: 4. Unmapped measured rows: 15.
 
 ## Na
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |g_factor|4|3|3|2|1|0|0|0.696377|66.7%|rel 7.01283e-05|0|2|1|0|0|—|
-|hyperfine_constant|65|53|49|8|28|13|4|11.6111|22.2%|rel 0.0253626|0|0|4|30|2|—|
-|hyperfine_splitting|3|1|1|0|1|0|0|187.927|0.0%|rel 0.0139428|0|0|0|1|0|—|
+|hyperfine_constant|65|72|68|28|40|0|4|4.20884|41.2%|rel 0.0213288|0|0|8|54|6|—|
+|hyperfine_splitting|3|3|3|0|3|0|0|43.1745|0.0%|rel 0.00814474|0|0|2|1|0|—|
 |level_energy|45|68|68|26|42|0|0|5.02408|38.2%|rel 3.23493e-07|50|14|4|0|0|—|
 |lifetime|5|3|3|0|3|0|0|4.25858|0.0%|rel 0.00548685|0|0|3|0|0|—|
+|other:fine_structure_interval|4|17|17|13|4|0|0|0.600389|76.5%|abs 1.52723 MHz|—|—|—|—|—|0|
+|polarizability|5|5|5|2|3|0|0|3.30086|40.0%|rel 0.0150244|0|0|2|3|0|—|
 |transition_frequency|35|14|12|3|9|0|2|12.983|25.0%|rel 2.56976e-07|12|0|0|0|0|—|
 
-Unmapped quantities: 14. Unmapped measured rows: 141.
+Unmapped quantities: 12. Unmapped measured rows: 112.
 
 ## Rb
 
@@ -202,18 +216,19 @@ Unmapped quantities: 14. Unmapped measured rows: 141.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |forster_defect|0|6|6|6|0|0|0|1.56586|100.0%|abs 3.13171 MHz|—|—|—|—|—|0|
 |g_factor|3|2|2|1|1|0|0|226.279|50.0%|rel 5.34964e-06|0|2|0|0|0|—|
-|hyperfine_constant|220|197|184|11|97|76|13|252.756|10.2%|rel 0.0552398|0|0|23|32|53|—|
-|hyperfine_splitting|23|26|17|4|8|5|9|23.2611|33.3%|rel 0.00393319|0|0|7|5|0|—|
+|hyperfine_constant|220|268|246|76|170|0|22|9.58534|30.9%|rel 0.0486041|0|0|25|126|95|—|
+|hyperfine_splitting|23|32|23|6|17|0|9|11.2409|26.1%|rel 0.0147919|0|0|4|19|0|—|
 |ionization_energy|7|3|3|2|1|0|0|2.80268|66.7%|rel 2.21989e-08|3|0|0|0|0|—|
 |isotope_shift|3|5|5|0|5|0|0|663.208|0.0%|abs 10.2759 MHz|—|—|—|—|—|0|
 |lifetime|91|78|78|68|10|0|0|1.07323|87.2%|rel 0.0368453|0|0|22|45|11|—|
-|polarizability|10|7|7|6|1|0|0|0.424718|85.7%|rel 0.00134334|0|0|5|2|0|—|
+|polarizability|10|10|10|9|1|0|0|0.630065|90.0%|rel 0.0015848|0|0|8|2|0|—|
 |quantum_defect|37|12|0|0|0|0|12|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |reduced_e1|0|2|2|1|1|0|0|2.93554|50.0%|rel 0.00156774|0|0|2|0|0|—|
-|transition_frequency|147|32|31|13|18|0|1|3.33844|41.9%|rel 2.1768e-08|31|0|0|0|0|—|
-|tuneout_wavelength|3|2|1|0|1|0|1|27.6018|0.0%|rel 1.118e-06|0|1|0|0|0|—|
+|stark_polarizability|20|6|6|5|1|0|0|1.75094|83.3%|rel 0.00185796|0|0|4|2|0|—|
+|transition_frequency|147|61|45|12|33|0|16|433.187|26.7%|rel 6.69989e-08|45|0|0|0|0|—|
+|tuneout_wavelength|3|2|1|0|1|0|1|27.6019|0.0%|rel 1.11801e-06|0|1|0|0|0|—|
 
-Unmapped quantities: 17. Unmapped measured rows: 294.
+Unmapped quantities: 16. Unmapped measured rows: 195.
 
 ## Sr
 
@@ -221,21 +236,22 @@ Unmapped quantities: 17. Unmapped measured rows: 294.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |branching_ratio|0|14|0|0|0|0|14|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |c6|0|1|1|0|0|1|0|n/a|n/a|rel n/a|0|0|0|0|0|—|
-|decay_rate|53|51|45|4|39|2|6|5.20833|9.3%|rel 0.618579|0|0|0|2|41|—|
+|decay_rate|53|51|45|17|28|0|6|4.66667|37.8%|rel 0.477853|0|0|0|10|35|—|
+|hyperfine_constant|6|8|8|1|7|0|0|568.459|12.5%|rel 0.198373|0|0|0|3|5|—|
 |ionization_energy|1|2|1|1|0|0|1|0.734904|100.0%|rel 2.39997e-06|0|1|0|0|0|—|
 |isotope_shift|42|40|39|14|21|4|1|5.29934|40.0%|abs 7.09074 MHz|—|—|—|—|—|0|
-|level_energy|133|99|99|66|21|12|0|2.11036|75.9%|rel 9.00738e-08|83|4|0|0|0|—|
-|lifetime|34|32|29|5|23|1|3|35.4914|17.9%|rel 1.81951|0|0|3|3|22|—|
+|level_energy|133|99|99|91|8|0|0|1.98573|91.9%|rel 8.82063e-08|99|0|0|0|0|—|
+|lifetime|34|32|29|9|19|1|3|5.20976|32.1%|rel 0.190012|0|0|3|7|18|—|
 |magic_wavelength|7|3|3|0|3|0|0|9778.2|0.0%|rel 0.00115402|0|1|2|0|0|—|
-|other:level_separation|47|47|47|25|10|12|0|0.220108|71.4%|abs 12.3245 MHz|—|—|—|—|—|0|
-|other:magic_frequency|0|1|1|0|1|0|0|2405.61|0.0%|rel 6.52715e-06|0|1|0|0|0|—|
+|other:level_separation|47|47|47|35|12|0|0|0.529888|74.5%|abs 6.75526 MHz|—|—|—|—|—|0|
+|other:magic_frequency|0|1|1|0|1|0|0|2530.27|0.0%|rel 6.86538e-06|0|1|0|0|0|—|
 |other:transition_energy|0|6|6|4|2|0|0|0.703197|66.7%|rel 1.89858e-07|6|0|0|0|0|—|
 |other:wavenumber_vacuum|0|6|6|4|2|0|0|0.74761|66.7%|rel 1.84346e-07|6|0|0|0|0|—|
 |polarizability|7|1|1|0|1|0|0|1231.54|0.0%|rel 0.0348492|0|0|0|1|0|—|
 |reduced_e1|0|5|0|0|0|0|5|n/a|n/a|rel n/a|0|0|0|0|0|—|
-|transition_frequency|40|24|20|5|10|5|4|279.055|33.3%|rel 0.000112379|4|3|8|0|0|—|
+|transition_frequency|40|24|20|5|15|0|4|29.7603|25.0%|rel 0.000349449|4|3|12|1|0|—|
 
-Unmapped quantities: 59. Unmapped measured rows: 249.
+Unmapped quantities: 58. Unmapped measured rows: 243.
 
 ## Sr+
 
@@ -243,12 +259,13 @@ Unmapped quantities: 59. Unmapped measured rows: 249.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |branching_ratio|5|12|9|2|7|0|3|4.42968|22.2%|rel 0.0161851|0|0|2|7|0|—|
 |decay_rate|2|4|4|4|0|0|0|0.649291|100.0%|rel 0.0128937|0|0|1|3|0|—|
-|hyperfine_constant|13|8|8|0|8|0|0|63.154|0.0%|rel 0.111722|0|0|1|2|5|—|
+|hyperfine_constant|13|13|13|6|7|0|0|4.81396|46.2%|rel 0.0426196|0|0|5|7|1|—|
 |isotope_shift|28|31|31|29|2|0|0|0.403303|93.5%|abs 0.551502 MHz|—|—|—|—|—|0|
 |lifetime|11|2|2|2|0|0|0|0.698787|100.0%|rel 0.00671548|0|0|1|1|0|—|
+|polarizability|3|3|3|0|3|0|0|33.238|0.0%|rel 0.0137591|0|0|1|2|0|—|
 |transition_frequency|21|37|13|8|5|0|24|2.11864|61.5%|rel 2.52935e-15|8|5|0|0|0|—|
 
-Unmapped quantities: 7. Unmapped measured rows: 26.
+Unmapped quantities: 6. Unmapped measured rows: 18.
 
 ## Yb
 
@@ -256,27 +273,29 @@ Unmapped quantities: 7. Unmapped measured rows: 26.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |c6|2|2|2|1|0|1|0|1.21022|100.0%|rel 0.726133|0|0|0|0|1|—|
 |g_factor|149|94|94|81|13|0|0|0.893781|86.2%|rel 0.0138423|0|0|34|59|1|—|
+|hyperfine_constant|19|23|22|0|22|0|1|695.077|0.0%|rel 0.253158|0|0|0|3|19|—|
+|hyperfine_splitting|2|1|1|1|0|0|0|0.967096|100.0%|rel 0.0220511|0|0|0|1|0|—|
 |ionization_energy|3|3|2|1|1|0|1|4.3715|50.0%|rel 3.60803e-09|2|0|0|0|0|—|
 |isotope_shift|90|75|71|35|36|0|4|3.16551|49.3%|abs 0.914402 MHz|—|—|—|—|—|0|
-|level_energy|73|56|12|9|3|0|44|1.26245|75.0%|rel 2.51769e-06|2|9|1|0|0|—|
-|lifetime|33|10|8|3|5|0|2|4.97041|37.5%|rel 0.357708|0|0|0|1|7|—|
-|magic_wavelength|11|2|2|0|2|0|0|577.379|0.0%|rel 5.25127|0|0|0|0|2|—|
+|level_energy|73|56|12|12|0|0|44|0.879355|100.0%|rel 1.75082e-06|5|7|0|0|0|—|
+|lifetime|33|10|8|2|6|0|2|6.83958|25.0%|rel 0.403902|0|0|1|1|6|—|
+|magic_wavelength|11|2|2|0|2|0|0|407.91|0.0%|rel 3.70834|0|0|0|0|2|—|
 |other:blockade_radius|1|1|1|1|0|0|0|1.87045|100.0%|rel 0.187045|0|0|0|0|1|—|
 |polarizability|1|3|3|0|3|0|0|285.498|0.0%|rel 0.00587552|0|0|3|0|0|—|
 |reduced_e1|0|6|2|1|1|0|4|5.65115|50.0%|rel 0.50687|0|0|0|1|1|—|
-|stark_polarizability|156|74|74|36|38|0|0|4.64012|48.6%|rel 0.046946|0|0|13|38|23|—|
-|transition_frequency|277|185|66|34|28|4|119|2.17779|54.8%|rel 1.22841e-05|11|28|6|14|3|—|
+|stark_polarizability|156|154|154|124|30|0|0|0.705326|80.5%|rel 0.0321882|0|0|32|98|24|—|
+|transition_frequency|277|213|94|66|24|4|119|1.09218|73.3%|rel 3.62763e-06|20|69|1|0|0|—|
 
-Unmapped quantities: 35. Unmapped measured rows: 592.
+Unmapped quantities: 33. Unmapped measured rows: 470.
 
 ## Yb+
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |branching_ratio|6|2|2|0|0|2|0|n/a|n/a|rel n/a|0|0|0|0|0|—|
-|hyperfine_constant|1|2|2|0|2|0|0|53352.9|0.0%|rel 1.67662|0|0|0|0|2|—|
-|hyperfine_splitting|13|6|6|0|6|0|0|2.52083e+10|0.0%|rel 0.00247517|0|0|6|0|0|—|
+|hyperfine_constant|1|2|2|0|2|0|0|8205.14|0.0%|rel 0.256308|0|0|0|0|2|—|
+|hyperfine_splitting|13|8|8|0|8|0|0|3.7419e+10|0.0%|rel 0.00968632|0|0|6|0|2|—|
 |isotope_shift|14|8|8|1|7|0|0|3.9487|12.5%|abs 0.00123893 MHz|—|—|—|—|—|0|
 |transition_frequency|38|5|0|0|0|0|5|n/a|n/a|rel n/a|0|0|0|0|0|—|
 
-Unmapped quantities: 10. Unmapped measured rows: 71.
+Unmapped quantities: 10. Unmapped measured rows: 69.

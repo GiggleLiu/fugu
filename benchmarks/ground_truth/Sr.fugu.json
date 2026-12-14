@@ -27,30 +27,22 @@
   "other:vector_lightshift_coefficient": "No vector lattice-shift coefficient per recoil depth for the specified clock transition",
   "recoil": "kinematic value that follows from mass and frequency",
   "saturation_intensity": "follows from the lifetime row",
-  "sr87.hyperfine_constant.5s5d_3d1_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d1_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d2_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d2_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d3_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d3_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_1p1_a.kluge1974": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_3p1_a": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_3p1_b": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_3p2_a": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_3p2_b": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d1_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d1_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d2_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d2_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d3_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d3_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6s_3s1_a": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6s_3s1_b": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s8p_1p1_a": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s8p_1p1_b": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_splitting.core_5p1_2.odahara2026": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_splitting.core_5s1_2.odahara2026": "The magnetic-dipole calculation requires one valence electron",
+  "sr87.hyperfine_constant.5s5d_3d1_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d1_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d2_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d2_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d3_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d3_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d1_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d1_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d2_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d2_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d3_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d3_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s8p_1p1_a": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s8p_1p1_b": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_splitting.core_5p1_2.odahara2026": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_splitting.core_5s1_2.odahara2026": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
   "sr87.isotope_shift.5s5p_3p0-5s6d_3d1": "the hyperfine centroid uses a calculated second-order correction",
   "tuneout_wavelength": "Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output",
   "wavelength_air": "follows from the transition-frequency row",
@@ -2974,6 +2966,126 @@
    "generated": true
   },
   {
+   "id": "sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000",
+   "row": "sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_1p1_a.kluge1974",
+   "row": "sr87.hyperfine_constant.5s5p_1p1_a.kluge1974",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_3p1_a",
+   "row": "sr87.hyperfine_constant.5s5p_3p1_a",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_3P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_3p1_b",
+   "row": "sr87.hyperfine_constant.5s5p_3p1_b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_3P1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_3p2_a",
+   "row": "sr87.hyperfine_constant.5s5p_3p2_a",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_3P2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_3p2_b",
+   "row": "sr87.hyperfine_constant.5s5p_3p2_b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_3P2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s6s_3s1_a",
+   "row": "sr87.hyperfine_constant.5s6s_3s1_a",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "6_3S1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s6s_3s1_b",
+   "row": "sr87.hyperfine_constant.5s6s_3s1_b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "6_3S1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "sr87.isotope_shift.5s2_1s0-5s5p_1p1",
    "row": "sr87.isotope_shift.5s2_1s0-5s5p_1p1",
    "class": "isotope_shift",
@@ -5845,7 +5957,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5862,7 +5974,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5879,7 +5991,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5896,7 +6008,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5913,7 +6025,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5930,7 +6042,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5947,7 +6059,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5964,7 +6076,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5981,7 +6093,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -5998,7 +6110,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -6015,7 +6127,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -6032,7 +6144,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -6049,7 +6161,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -6066,7 +6178,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -6083,7 +6195,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -6100,7 +6212,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -6117,7 +6229,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true
@@ -6134,7 +6246,7 @@
     "--temp",
     "300"
    ],
-   "value": "tau_total_with_pi_us",
+   "value": "tau_total_us",
    "scale": 1000,
    "judge": true,
    "generated": true

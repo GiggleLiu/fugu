@@ -72,8 +72,6 @@ methods! {
     DiracBlochQdt => ("dirac_bloch_qdt", "Four-component Dirac–Bloch QDT"),
     /// Evaluates observables from four-component Dirac–Fock orbitals.
     DiracFock => ("dirac_fock", "Four-component Dirac–Fock"),
-    /// Computes the magnetic-dipole hyperfine constant using four-component Brueckner orbitals, M1 core response and the orbital residue.
-    DcbHyperfine => ("dcb_hyperfine", "Four-component magnetic hyperfine response"),
     /// Evaluates selection rules, Landé factors and reduced angular matrix elements using angular momentum identities.
     AngularAlgebra => ("angular_algebra", "Angular momentum algebra"),
     /// Computes continuum-complete ground-state response by solving the Sternheimer equation with RPA core polarization.

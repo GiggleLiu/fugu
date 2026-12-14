@@ -1,7 +1,81 @@
 {
+  "6Li": {
+    "pol.2S1/2.alpha_scalar_au@static": {
+      "value": 163.98,
+      "unc": 3.37,
+      "citation": "Molof et al., Phys. Rev. A 10, 1131 (1974) (natural Li; via Miffre et al., EPJD 38, 353 (2006))"
+    }
+  },
+  "7Li": {
+    "pol.2S1/2.alpha_scalar_au@static": {
+      "value": 164.19,
+      "unc": 1.08,
+      "citation": "Miffre et al., Eur. Phys. J. D 38, 353 (2006)"
+    }
+  },
+  "23Na": {
+    "pol.3S1/2.alpha_scalar_au@static": {
+      "value": 162.7,
+      "unc": 0.8,
+      "citation": "Ekstrom et al., Phys. Rev. A 51, 3883 (1995)"
+    },
+    "transitions.3S1/2-3P1/2.linewidth_mhz": {
+      "value": 9.765,
+      "unc": 0.013,
+      "citation": "Steck, Sodium D Line Data, rev. 2.3.4 (from measured lifetime)"
+    },
+    "transitions.3S1/2-3P3/2.linewidth_mhz": {
+      "value": 9.7946,
+      "unc": 0.0046,
+      "citation": "Steck, Sodium D Line Data, rev. 2.3.4 (from measured lifetime)"
+    }
+  },
+  "39K": {
+    "pol.4S1/2.alpha_scalar_au@static": {
+      "value": 290.0,
+      "unc": 0.5,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015)"
+    },
+    "tuneout.4S1/2.wavelength_nm": {
+      "value": 768.9701,
+      "unc": 0.0004,
+      "citation": "Trubko et al., Phys. Rev. A 95, 052507 (2017)"
+    }
+  },
+  "40K": {
+    "pol.4S1/2.alpha_scalar_au@static": {
+      "value": 290.0,
+      "unc": 0.5,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015) (natural K)"
+    }
+  },
+  "41K": {
+    "pol.4S1/2.alpha_scalar_au@static": {
+      "value": 290.0,
+      "unc": 0.5,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015) (natural K)"
+    }
+  },
+  "85Rb": {
+    "pol.5S1/2.alpha_scalar_au@static": {
+      "value": 319.8,
+      "unc": 0.54,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015)"
+    },
+    "transitions.5S1/2-5P1/2.reduced_e1_ea0": {
+      "value": 4.233,
+      "unc": 0.002,
+      "citation": "Leonard et al., Phys. Rev. A 92, 052501 (2015)"
+    },
+    "transitions.5S1/2-5P3/2.reduced_e1_ea0": {
+      "value": 5.978,
+      "unc": 0.004,
+      "citation": "Leonard et al., Phys. Rev. A 92, 052501 (2015)"
+    }
+  },
   "87Rb": {
     "tuneout.5S1/2_F2.wavelength_nm": {
-      "value": 790.032326,
+      "value": 790.032388,
       "unc": 3.2e-05,
       "citation": "Leonard et al., PRA 92, 052501 (2015); Erratum PRA 95, 059901 (2017)"
     },
@@ -12,53 +86,278 @@
     },
     "pol.5S1/2.alpha_scalar_au@static": {
       "value": 319.8,
-      "unc": null,
+      "unc": 0.54,
       "citation": "Gregoire et al., PRA 92, 052513 (2015)"
     },
     "transitions.5S1/2-5P1/2.reduced_e1_ea0": {
-      "value": 4.232,
-      "unc": null,
-      "citation": "Steck, Rubidium 87 D Line Data (from measured lifetime)"
+      "value": 4.233,
+      "unc": 0.002,
+      "citation": "Leonard et al., PRA 92, 052501 (2015); Steck, Rubidium 87 D Line Data"
     },
     "transitions.5S1/2-5P3/2.reduced_e1_ea0": {
       "value": 5.978,
-      "unc": null,
-      "citation": "Steck, Rubidium 87 D Line Data (from measured lifetime)"
-    }
-  },
-  "39K": {
-    "tuneout.4S1/2.wavelength_nm": {
-      "value": 768.9712,
-      "unc": 0.0015,
-      "citation": "Holmgren et al., PRA 86, 013401 (2012)"
-    }
-  },
-  "7Li": {
-    "pol.2S1/2.alpha_scalar_au@static": {
-      "value": 164.2,
-      "unc": 1.1,
-      "citation": "Miffre et al., EPJD 38, 353 (2006)"
-    }
-  },
-  "23Na": {
-    "pol.3S1/2.alpha_scalar_au@static": {
-      "value": 162.7,
-      "unc": 0.8,
-      "citation": "Ekstrom et al., PRA 51, 3883 (1995)"
+      "unc": 0.004,
+      "citation": "Leonard et al., PRA 92, 052501 (2015); Steck, Rubidium 87 D Line Data"
     }
   },
   "133Cs": {
     "pol.6S1/2.alpha_scalar_au@static": {
-      "value": 400.8,
-      "unc": null,
+      "value": 400.986,
+      "unc": 0.54,
       "citation": "Gregoire et al., PRA 92, 052513 (2015)"
+    },
+    "transitions.6S1/2-6P1/2.reduced_e1_ea0": {
+      "value": 4.501,
+      "unc": 0.0035,
+      "citation": "Patterson et al., Phys. Rev. A 91, 012506 (2015)"
+    },
+    "transitions.6S1/2-6P3/2.reduced_e1_ea0": {
+      "value": 6.3349,
+      "unc": 0.0048,
+      "citation": "Patterson et al., Phys. Rev. A 91, 012506 (2015)"
+    },
+    "tuneout.6S1/2_F3.wavelength_nm": {
+      "value": 880.2179,
+      "unc": 0.000408,
+      "citation": "Ratkata et al., Phys. Rev. A 104, 052813 (2021)"
+    }
+  },
+  "223Fr": {
+    "transitions.7S1/2-7P1/2.reduced_e1_ea0": {
+      "value": 4.277,
+      "unc": 0.008,
+      "citation": "Simsarian et al., Phys. Rev. A 57, 2448 (1998) (210Fr)"
+    },
+    "transitions.7S1/2-7P3/2.reduced_e1_ea0": {
+      "value": 5.898,
+      "unc": 0.015,
+      "citation": "Simsarian et al., Phys. Rev. A 57, 2448 (1998) (210Fr)"
+    }
+  },
+  "24Mg": {
+    "pol.3_1S0.alpha_scalar_au@static": {
+      "value": 59.0,
+      "unc": 15.0,
+      "citation": "Ma et al., Phys. Rev. A 91, 010501 (2015) (via Babb, PRA 92, 022712 (2015))"
+    },
+    "clock.1S0-3P0.magic_wavelength_nm": {
+      "value": 468.463,
+      "unc": 0.207,
+      "citation": "Kulosa et al., Phys. Rev. Lett. 115, 240801 (2015)"
+    }
+  },
+  "40Ca": {
+    "pol.4_1S0.alpha_scalar_au@static": {
+      "value": 168.39,
+      "unc": 16.9,
+      "citation": "Li and van Wijngaarden, Phys. Rev. A 53, 604 (1996)"
+    }
+  },
+  "87Sr": {
+    "clock.1S0-3P0.magic_wavelength_nm": {
+      "value": 813.427828,
+      "unc": 2.21e-06,
+      "citation": "Ushijima, Takamoto, and Katori, Phys. Rev. Lett. 121, 263202 (2018)"
     }
   },
   "88Sr": {
     "clock.1S0-3P0.magic_wavelength_nm": {
-      "value": 813.428,
-      "unc": null,
-      "citation": "Ludlow et al., Science 319, 1805 (2008)"
+      "value": 813.427373,
+      "unc": 9.6e-05,
+      "citation": "Pucher, Kristensen, and Kroeze, 88Sr Reference Data (arXiv:2507.10487v2)"
+    },
+    "transitions.5_1S0-5_1P1.reduced_e1_ea0": {
+      "value": 5.252,
+      "unc": 0.006,
+      "citation": "Pucher, Kristensen, and Kroeze, 88Sr Reference Data (arXiv:2507.10487v2)"
+    }
+  },
+  "171Yb": {
+    "clock.1S0-3P0.magic_wavelength_nm": {
+      "value": 759.355944,
+      "unc": 1.92e-05,
+      "citation": "Lemke et al., Phys. Rev. Lett. 103, 063001 (2009)"
+    },
+    "transitions.6_1S0-6_1P1.reduced_e1_ea0": {
+      "value": 4.148,
+      "unc": 0.002,
+      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (via Beloy et al., PRA 86, 051404(R) (2012))"
+    }
+  },
+  "172Yb": {
+    "transitions.6_1S0-6_1P1.reduced_e1_ea0": {
+      "value": 4.148,
+      "unc": 0.002,
+      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (via Beloy et al., PRA 86, 051404(R) (2012))"
+    }
+  },
+  "173Yb": {
+    "transitions.6_1S0-6_1P1.reduced_e1_ea0": {
+      "value": 4.148,
+      "unc": 0.002,
+      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (via Beloy et al., PRA 86, 051404(R) (2012))"
+    }
+  },
+  "174Yb": {
+    "clock.1S0-3P0.magic_wavelength_nm": {
+      "value": 759.35374,
+      "unc": 6.73e-05,
+      "citation": "Barber et al., Phys. Rev. Lett. 100, 103002 (2008)"
+    },
+    "transitions.6_1S0-6_1P1.reduced_e1_ea0": {
+      "value": 4.148,
+      "unc": 0.002,
+      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (via Beloy et al., PRA 86, 051404(R) (2012))"
+    }
+  },
+  "24Mg+": {
+    "transitions.3S1/2-3P1/2.linewidth_mhz": {
+      "value": 41.3,
+      "unc": 0.3,
+      "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)"
+    },
+    "transitions.3S1/2-3P3/2.linewidth_mhz": {
+      "value": 41.8,
+      "unc": 0.4,
+      "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)"
+    }
+  },
+  "40Ca+": {
+    "transitions.4S1/2-4P1/2.reduced_e1_ea0": {
+      "value": 2.8928,
+      "unc": 0.0043,
+      "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)"
+    },
+    "transitions.4S1/2-4P3/2.reduced_e1_ea0": {
+      "value": 4.115,
+      "unc": 0.013,
+      "citation": "Meir, Sinhal, Safronova, and Willitsch, Phys. Rev. A 101, 012509 (2020)"
+    },
+    "transitions.3D3/2-4P3/2.reduced_e1_ea0": {
+      "value": 1.097,
+      "unc": 0.005,
+      "citation": "Meir, Sinhal, Safronova, and Willitsch, Phys. Rev. A 101, 012509 (2020)"
+    },
+    "transitions.3D5/2-4P3/2.reduced_e1_ea0": {
+      "value": 3.3,
+      "unc": 0.012,
+      "citation": "Meir, Sinhal, Safronova, and Willitsch, Phys. Rev. A 101, 012509 (2020)"
+    },
+    "transitions.4S1/2-3D5/2.reduced_e2_ea02": {
+      "value": 9.737,
+      "unc": 0.043,
+      "citation": "Shao et al., Phys. Rev. A 95, 053415 (2017)"
+    },
+    "transitions.4S1/2-4P1/2.branching_ratio": {
+      "value": 0.93572,
+      "unc": 0.00025,
+      "citation": "Hettrich et al., Phys. Rev. Lett. 115, 143003 (2015)"
+    },
+    "transitions.3D3/2-4P1/2.branching_ratio": {
+      "value": 0.06435,
+      "unc": 7e-05,
+      "citation": "Ramm et al., Phys. Rev. Lett. 111, 023004 (2013)"
+    },
+    "transitions.4S1/2-4P3/2.branching_ratio": {
+      "value": 0.9347,
+      "unc": 0.0003,
+      "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)"
+    },
+    "transitions.3D3/2-4P3/2.branching_ratio": {
+      "value": 0.00661,
+      "unc": 4e-05,
+      "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)"
+    },
+    "transitions.3D5/2-4P3/2.branching_ratio": {
+      "value": 0.0587,
+      "unc": 0.0002,
+      "citation": "Gerritsma et al., Eur. Phys. J. D 50, 13 (2008)"
+    }
+  },
+  "88Sr+": {
+    "transitions.5S1/2-5P3/2.einstein_a_s_inv": {
+      "value": 142500000.0,
+      "unc": 1500000.0,
+      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+    },
+    "transitions.4D5/2-5P3/2.einstein_a_s_inv": {
+      "value": 8010000.0,
+      "unc": 89000.0,
+      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+    },
+    "transitions.4D3/2-5P1/2.branching_ratio": {
+      "value": 0.05502,
+      "unc": 8e-05,
+      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+    },
+    "transitions.4D3/2-5P3/2.branching_ratio": {
+      "value": 0.0063,
+      "unc": 0.0004,
+      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+    },
+    "transitions.4D5/2-5P3/2.branching_ratio": {
+      "value": 0.05609,
+      "unc": 0.00021,
+      "citation": "Zhang et al., New J. Phys. 18, 123029 (2016)"
+    }
+  },
+  "138Ba+": {
+    "transitions.6S1/2-6P1/2.reduced_e1_ea0": {
+      "value": 3.306,
+      "unc": 0.014,
+      "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)"
+    },
+    "transitions.5D3/2-6P1/2.reduced_e1_ea0": {
+      "value": 3.036,
+      "unc": 0.016,
+      "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)"
+    },
+    "transitions.6S1/2-6P3/2.reduced_e1_ea0": {
+      "value": 4.709,
+      "unc": 0.033,
+      "citation": "Dutta et al., Sci. Rep. 6, 29772 (2016)"
+    },
+    "transitions.5D3/2-6P3/2.reduced_e1_ea0": {
+      "value": 1.33199,
+      "unc": 0.00096,
+      "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)"
+    },
+    "transitions.5D5/2-6P3/2.reduced_e1_ea0": {
+      "value": 4.1028,
+      "unc": 0.0025,
+      "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)"
+    },
+    "transitions.6S1/2-6P1/2.branching_ratio": {
+      "value": 0.7304,
+      "unc": 0.0004,
+      "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)"
+    },
+    "transitions.5D3/2-6P1/2.branching_ratio": {
+      "value": 0.2696,
+      "unc": 0.0004,
+      "citation": "De Munshi et al., Phys. Rev. A 91, 040501(R) (2015)"
+    },
+    "transitions.6S1/2-6P3/2.branching_ratio": {
+      "value": 0.741717,
+      "unc": 7.1e-05,
+      "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)"
+    },
+    "transitions.5D3/2-6P3/2.branching_ratio": {
+      "value": 0.028031,
+      "unc": 2.3e-05,
+      "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)"
+    },
+    "transitions.5D5/2-6P3/2.branching_ratio": {
+      "value": 0.230253,
+      "unc": 6.2e-05,
+      "citation": "Zhang et al., Phys. Rev. A 101, 062515 (2020)"
+    }
+  },
+  "171Yb+": {
+    "transitions.6S1/2-5D5/2.reduced_e2_ea02": {
+      "value": 12.5,
+      "unc": 0.4,
+      "citation": "Tan et al., Phys. Rev. A 104, L010802 (2021)"
     }
   }
 }

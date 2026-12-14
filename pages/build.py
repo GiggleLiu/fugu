@@ -27,6 +27,39 @@ from pages.catalog_csv import unpack_frozen_catalog  # noqa: E402
 from pages.precision import fugu_value, load_rows, precision_warnings, render_precision_table  # noqa: E402
 
 DEFAULT_BASE_URL = "https://giggleliu.github.io/fugu"
+OBSOLETE_METHODS = frozenset({"dcb_hyperfine"})
+
+
+def load_valid_method_ids(method_rs: Path = ROOT / "crates" / "fugu" / "src" / "method.rs") -> set[str]:
+    """Parse canonical `Method` snake_case identifiers from `crates/fugu/src/method.rs`."""
+    text = method_rs.read_text(encoding="utf-8")
+    ids = set(re.findall(r'=>\s*\(\s*"([a-z0-9_]+)"\s*,', text))
+    if not ids:
+        raise ValueError(f"could not parse Method enum variants from {method_rs}")
+    return ids
+
+
+def check_ground_truth_method_freshness(
+    scores_dir: Path = ROOT / "benchmarks" / "ground_truth",
+    method_rs: Path = ROOT / "crates" / "fugu" / "src" / "method.rs",
+) -> list[str]:
+    """Verify every `*.scores.json` method tag is a live `Method` enum variant."""
+    valid = load_valid_method_ids(method_rs)
+    errors: list[str] = []
+    for path in sorted(scores_dir.glob("*.scores.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for entry in doc.get("scores", []):
+            row_id = entry.get("id", "<unknown>")
+            for tag in entry.get("method") or []:
+                if tag in OBSOLETE_METHODS:
+                    errors.append(
+                        f"{path.name}: {row_id} references obsolete method {tag!r}"
+                    )
+                elif tag not in valid:
+                    errors.append(
+                        f"{path.name}: {row_id} references unknown method {tag!r}"
+                    )
+    return errors
 
 TARGETS = [
     ("macos", "aarch64-apple-darwin", "tar.gz", "Apple Silicon (arm64)"),
@@ -575,7 +608,21 @@ def main() -> int:
     )
     parser.add_argument("--live-catalog", action="store_true", help="Run live fugu catalog-export instead of unpacking the frozen catalog")
     parser.add_argument("--no-fugu", action="store_true", help="Skip running fugu (fast local preview)")
+    parser.add_argument(
+        "--scores-dir",
+        type=Path,
+        default=ROOT / "benchmarks" / "ground_truth",
+        help="Ground-truth snapshot directory checked for obsolete method tags",
+    )
     args = parser.parse_args()
+
+    method_errors = check_ground_truth_method_freshness(args.scores_dir)
+    if method_errors:
+        for err in method_errors[:20]:
+            print(f"error: {err}", file=sys.stderr)
+        if len(method_errors) > 20:
+            print(f"error: ... and {len(method_errors) - 20} more stale method tags", file=sys.stderr)
+        return 1
 
     base_url = args.base_url.rstrip("/")
     version = read_version()

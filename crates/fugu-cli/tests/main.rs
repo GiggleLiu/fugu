@@ -1,5 +1,7 @@
 #[path = "support/command.rs"]
 pub mod command;
+#[path = "ground_truth/mod.rs"]
+pub mod ground_truth;
 
 #[path = "suites/catalog.rs"]
 mod catalog;
@@ -9,6 +11,8 @@ mod commands;
 mod dcb;
 #[path = "suites/fields.rs"]
 mod fields;
+#[path = "suites/ground_truth_canary.rs"]
+mod ground_truth_canary;
 #[path = "suites/hyperfine.rs"]
 mod hyperfine;
 #[path = "suites/isotope_shift.rs"]

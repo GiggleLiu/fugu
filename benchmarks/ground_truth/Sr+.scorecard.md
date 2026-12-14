@@ -1,4 +1,4 @@
-67 judged: 45 pass, 22 fail, 0 no answer. 27 shown for information. 22 not yet mapped.
+75 judged: 51 pass, 24 fail, 0 no answer. 27 shown for information. 19 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -55,24 +55,43 @@ N = 4, median r = 0.649291, within 1: 3, within 3: 4, within 10: 4.
 | sr88+.decay_rate.5p_2p3_2-4d_2d5_2.zhang2016 | 8.01 x10^6 s^-1 | 0.0890000 | 8.08934 | 0.0793413 | 0.891476 | pass | n/a | -2.32 |
 | sr88+.decay_rate.5p_2p3_2-5s_2s1_2.zhang2016 | 1.425 x10^8 s^-1 | 0.0150000 | 1.40909 | -0.0159101 | 1.06068 | pass | n/a | -0.22 |
 
-## hyperfine_constant
+## differential_polarizability
 
-N = 8, median r = 63.1541, within 1: 0, within 3: 0, within 10: 1.
+N = 3, median r = 33.2380, within 1: 0, within 3: 0, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.111722 | 0 | 0 | 1 | 2 | 5 | — |
+| polarizability | rel 0.0137591 | 0 | 0 | 1 | 2 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026 | -46.07 MHz | 0.0700000 | -41.1917 | 4.87828 | 69.6898 | fail |  |  |
-| sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003 | 2.1743 MHz | 0.00140000 | 10.6627 | 8.48845 | 6063.18 | fail |  |  |
-| sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026 | 2.17 MHz | 0.150000 | 10.6627 | 8.49275 | 56.6183 | fail |  |  |
-| sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026 | -177.89 MHz | 0.0600000 | -178.277 | -0.387282 | 6.45470 | fail |  |  |
-| sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990 | -36 MHz | 0.400000 | -40.3437 | -4.34375 | 10.8594 | fail |  |  |
-| sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026 | -36.1 MHz | 0.200000 | -40.3437 | -4.24375 | 21.2187 | fail |  |  |
-| sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026 | -1000.51 MHz | 0.0400000 | -1013.14 | -12.6349 | 315.873 | fail |  |  |
-| sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993 | -1000.473673 MHz | 1.10000e-5 | -1013.14 | -12.6712 | 1.15193e6 | fail |  |  |
+| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.dube2014 | -4.7938 x10^-40 J m^2/V^2 | 0.00710000 | -4.76492 | 0.0288760 | 4.06704 | fail |  |  |
+| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025 | -4.8314 x10^-40 J m^2/V^2 | 0.00200000 | -4.76492 | 0.0664760 | 33.2380 | fail |  |  |
+| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025 | -29.303 au | 0.0120000 | -28.8997 | 0.403256 | 33.6047 | fail |  |  |
+
+## hyperfine_constant
+
+N = 13, median r = 4.81396, within 1: 4 (30.8%), within 3: 6 (46.2%), within 10: 7 (53.8%).
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | rel 0.0426196 | 0 | 0 | 5 | 7 | 1 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026 | -46.07 MHz | 0.0700000 | -44.1065 | 1.96348 | 28.0498 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026 | 36.4 MHz | 1.50000 | 32.3628 | -4.03716 | 2.69144 | pass |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003 | 2.1743 MHz | 0.00140000 | 2.30438 | 0.130081 | 92.9151 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026 | 2.17 MHz | 0.150000 | 2.30438 | 0.134381 | 0.895875 | pass |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003 | 49.11 MHz | 0.0600000 | 45.3262 | -3.78379 | 63.0632 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026 | 49 MHz | 4.00000 | 45.3262 | -3.67379 | 0.918447 | pass |  |  |
+| sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026 | -177.89 MHz | 0.0600000 | -176.915 | 0.975223 | 16.2537 | fail |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990 | -36 MHz | 0.400000 | -35.8129 | 0.187142 | 0.467855 | pass |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026 | -36.1 MHz | 0.200000 | -35.8129 | 0.287142 | 1.43571 | pass |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990 | 88.5 MHz | 5.40000 | 83.5116 | -4.98838 | 0.923774 | pass |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026 | 86.4 MHz | 0.600000 | 83.5116 | -2.88838 | 4.81396 | fail |  |  |
+| sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026 | -1000.51 MHz | 0.0400000 | -1004.91 | -4.39906 | 109.977 | fail |  |  |
+| sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993 | -1000.473673 MHz | 1.10000e-5 | -1004.91 | -4.43539 | 403217 | fail |  |  |
 
 ## isotope_shift
 
@@ -181,12 +200,13 @@ N = 13, median r = 2.11864, within 1: 6 (46.2%), within 3: 8 (61.5%), within 10:
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | 13 | 12 | 0 |  | rel 0.0161851 | 0 | 0 | 2 | 7 | 0 | — |
 | decay_rate | 4 | 4 | 0 |  | rel 0.0128937 | 0 | 0 | 1 | 3 | 0 | — |
-| hyperfine_constant | 13 | 8 | 0 | 5 rows | rel 0.111722 | 0 | 0 | 1 | 2 | 5 | — |
+| hyperfine_constant | 13 | 13 | 0 |  | rel 0.0426196 | 0 | 0 | 5 | 7 | 1 | — |
 | isotope_shift | 34 | 31 | 0 | 2 rows | abs 0.551502 MHz | — | — | — | — | — | 0 |
 | lifetime | 11 | 2 | 0 |  | rel 0.00671548 | 0 | 0 | 1 | 1 | 0 | — |
+| polarizability | 3 | 3 | 0 |  | rel 0.0137591 | 0 | 0 | 1 | 2 | 0 | — |
 | transition_frequency | 40 | 37 | 0 |  | rel 2.52935e-15 | 8 | 5 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 7. Unmapped measured rows: 26.
+Unmapped quantities: 6. Unmapped measured rows: 18.
 
 ## Skip reasons
 
@@ -195,8 +215,3 @@ Unmapped quantities: 7. Unmapped measured rows: 26.
 
 - `sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014`. combines isotope-pair measurements across holdout groups
 - `sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014`. combines isotope-pair measurements across holdout groups
-- `sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026`. The electric-quadrupole operator for B is unavailable
-- `sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003`. The electric-quadrupole operator for B is unavailable
-- `sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026`. The electric-quadrupole operator for B is unavailable
-- `sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990`. The electric-quadrupole operator for B is unavailable
-- `sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026`. The electric-quadrupole operator for B is unavailable

@@ -5,8 +5,7 @@
  "not_available": {
   "mg25+.hyperfine_constant.2s1_2.a.brewer2019": "scaled or effective hyperfine constant",
   "mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019": "scaled or effective hyperfine constant",
-  "mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019": "scaled or effective hyperfine constant",
-  "mg25+.hyperfine_splitting.2s1_2.brewer2019": "This isotope has no level model for hyperfine intervals; hyperfine supplies A"
+  "mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019": "scaled or effective hyperfine constant"
  },
  "skip": {},
  "unreviewed": {
@@ -164,6 +163,18 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "mg25+.hyperfine_splitting.2s1_2.brewer2019",
+   "row": "mg25+.hyperfine_splitting.2s1_2.brewer2019",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 25Mg+ 3S1/2"
+   },
+   "expr": "abs((2.5 + 0.5) * a.a_mhz) / 1e-06",
    "judge": true,
    "generated": true
   },

@@ -375,9 +375,12 @@ and all `not_available` entries. These four entries account for all rows that ca
 with the existing exemption for quantities starting with `other:`.
 
 `open_failures.json` records the current judged `fail` and `no_answer` IDs for each element.
-The test requires both lists to match the live results. When a fix makes a row pass, remove
-its ID by hand. Also remove IDs whose scores become informational. Add an ID only with a
-reviewer's agreement.
+Each `fail` entry maps a row ID to its ratcheted error bound (`max_rel_err` for non-zero
+references or `max_abs_err` for zero references) and `expected_sign` (`-1`, `0`, or `1`).
+The test fails if the failing or `no_answer` ID sets change, if a failing row's sign flips,
+or if its error regresses by more than 10% above the recorded bound. When a fix makes a row
+pass, remove its ID by hand. Also remove IDs whose scores become informational. Add an ID
+only with a reviewer's agreement.
 
 The catalog energy build records its inputs in `atoms/sources/energy_provenance.json`.
 The mapper scores each cited input and explicitly identified quotations of

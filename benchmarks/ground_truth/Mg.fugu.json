@@ -3,10 +3,6 @@
  "element": "Mg",
  "ground_truth": "Mg.json",
  "not_available": {
-  "mg25.hyperfine_constant.3s4s_3s1_a.crawford1949": "The magnetic-dipole calculation requires one valence electron",
-  "mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978": "The magnetic-dipole calculation requires one valence electron",
-  "mg25.hyperfine_constant.3s4s_3s1_a.he2009": "The magnetic-dipole calculation requires one valence electron",
-  "mg25.hyperfine_constant.3s4s_3s1_a.novero1990": "The magnetic-dipole calculation requires one valence electron",
   "mg25.isotope_shift.3s2_1s0-3s3p_3p1_f3_2.sterr1993": "resolved hyperfine component",
   "mg25.isotope_shift.3s2_1s0-3s3p_3p1_f5_2.sterr1993": "resolved hyperfine component",
   "mg25.isotope_shift.3s2_1s0-3s3p_3p1_f7_2.sterr1993": "resolved hyperfine component"
@@ -30,7 +26,7 @@
   "mg.lifetime.3s5d_3d.aldenius2007": "State '3s5d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.lifetime.3s5d_3d.kwiatkowski1980": "State '3s5d 3D' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.oscillator_strength.3s2_1s0-3s3p_1p1.morton2003": "Need to identify the fugu output and verify its oscillator_strength convention",
-  "mg.polarizability.3s2_1s0-3s3p_3p1_m0.rieger1996": "Unit 'kHz (cm/kV)^2' has no verified conversion for this output",
+  "mg.polarizability.3s2_1s0-3s3p_3p1_m0.rieger1996": "State '3s3p 3P1 m=0' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.polarizability.3s2_1s0.ma2015": "State '3s2 1S' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "mg.quantum_defect.3snd_1d2.macadam2012": "Needs isotope-specific quantum defects",
   "mg.quantum_defect.3sns_1s0.macadam2012": "Needs isotope-specific quantum defects",
@@ -362,6 +358,67 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "mg25.hyperfine_constant.3s4s_3s1_a.crawford1949",
+   "row": "mg25.hyperfine_constant.3s4s_3s1_a.crawford1949",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "25Mg",
+    "4_3S1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978",
+   "row": "mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "25Mg",
+    "4_3S1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "mg25.hyperfine_constant.3s4s_3s1_a.he2009",
+   "row": "mg25.hyperfine_constant.3s4s_3s1_a.he2009",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "25Mg",
+    "4_3S1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the paper says each systematic is below the statistical error but prints no number"
+  },
+  {
+   "id": "mg25.hyperfine_constant.3s4s_3s1_a.novero1990",
+   "row": "mg25.hyperfine_constant.3s4s_3s1_a.novero1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "25Mg",
+    "4_3S1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
    "judge": true,
    "generated": true
   },

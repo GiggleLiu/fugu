@@ -3,49 +3,9 @@
  "element": "Cs",
  "ground_truth": "Cs.json",
  "not_available": {
-  "cs133.hyperfine_constant.10p_2p3_2.b.rydberg1972": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.5d_2d3_2.b.fredriksson1980": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.5d_2d3_2.b.yei1998": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.5d_2d5_2.b.fredriksson1980": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.5d_2d5_2.b.yei1998": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d3_2.b.chen2018": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d3_2.b.cheng2017": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d3_2.b.kortyna2006": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d3_2.b.ohtsuka2005": "The electric-quadrupole operator for B is unavailable",
   "cs133.hyperfine_constant.6d_2d3_2.c.chen2018": "The magnetic-octupole operator for C is unavailable",
-  "cs133.hyperfine_constant.6d_2d5_2.b.aao2022_rec": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d5_2.b.georgiades1994": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d5_2.b.herd2021": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d5_2.b.kortyna2006": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d5_2.b.ohtsuka2005": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6d_2d5_2.b.wang2020a": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6p_2p3_2.b.aao2022_wawee": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6p_2p3_2.b.das2005": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6p_2p3_2.b.tanner1988": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.6p_2p3_2.b.thibault1981": "The electric-quadrupole operator for B is unavailable",
   "cs133.hyperfine_constant.6p_2p3_2.c.das2005": "The magnetic-octupole operator for C is unavailable",
   "cs133.hyperfine_constant.6p_2p3_2.c.gerginov2003": "The magnetic-octupole operator for C is unavailable",
-  "cs133.hyperfine_constant.7d_2d3_2.b.aao2022_wa": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d3_2.b.jin2013": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d3_2.b.kirankumar2013": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d3_2.b.kortyna2008": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d3_2.b.lee2011": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d3_2.b.stalnaker2010": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d3_2.b.wang2021": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d5_2.b.lee2011": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d5_2.b.stalnaker2010": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d5_2.b.wang2020b": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7d_2d5_2.b.wang2021": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7p_2p3_2.b.aao2022_wa": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7p_2p3_2.b.aiv1977": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.7p_2p3_2.b.williams2018": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.8p_2p3_2.b.aao2022_rec_wa": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.8p_2p3_2.b.barbey1962": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.8p_2p3_2.b.bayram2014": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.8p_2p3_2.b.bucka1962": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.8p_2p3_2.b.faist1964": "The electric-quadrupole operator for B is unavailable",
-  "cs133.hyperfine_constant.9p_2p3_2.b.rydberg1972": "The electric-quadrupole operator for B is unavailable",
   "cs133.hyperfine_constant.ns1_2.reduced_a.sassmannshausen2013.via_shen2024": "scaled or effective hyperfine constant",
   "cs133.tuneout_wavelength.6s_2s1_2.par.ratkata2021": "This polarization-specific value precedes the tensor and applied-field corrections. tuneout gives a scalar zero",
   "cs133.tuneout_wavelength.6s_2s1_2.perp.ratkata2021": "This polarization-specific value precedes the tensor and applied-field corrections. tuneout gives a scalar zero",
@@ -97,13 +57,6 @@
   "cs133.other_matrix_element_ratio.r_7s6p.toh2019": "Need the ordered transitions, common reduced-element phase convention and an uncertainty for the ratio",
   "cs133.other_polarizability_ratio.cs_k.gregoire2015": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "cs133.other_polarizability_ratio.cs_rb.gregoire2015": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
-  "cs133.polarizability.7p_2p1_2.domelunksen_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
-  "cs133.polarizability.7p_2p1_2.toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
-  "cs133.polarizability.7p_2p3_2.domelunksen_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
-  "cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
-  "cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
-  "cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
-  "cs133.polarizability.7p_2p3_2.toh2014": "Unit 'x10^3 a0^3' has no verified conversion for this output",
   "cs133.polarizability.cs+_core.dipole_effective.allinson2025.global": "Need a static dipole component with a verified frequency and response convention",
   "cs133.polarizability.cs+_core.dipole_effective.allinson2025.l_ge_4": "Need a static dipole component with a verified frequency and response convention",
   "cs133.polarizability.cs+_core.dipole_effective.safinya1980.via_allinson2025": "Need a static dipole component with a verified frequency and response convention",
@@ -484,6 +437,27 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.10p_2p3_2.b.rydberg1972",
+   "row": "cs133.hyperfine_constant.10p_2p3_2.b.rydberg1972",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "10P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -954,6 +928,36 @@
    "generated": true
   },
   {
+   "id": "cs133.hyperfine_constant.5d_2d3_2.b.fredriksson1980",
+   "row": "cs133.hyperfine_constant.5d_2d3_2.b.fredriksson1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "5D3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.5d_2d3_2.b.yei1998",
+   "row": "cs133.hyperfine_constant.5d_2d3_2.b.yei1998",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "5D3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "cs133.hyperfine_constant.5d_2d5_2.a.fredriksson1980",
    "row": "cs133.hyperfine_constant.5d_2d5_2.a.fredriksson1980",
    "class": "hyperfine_constant",
@@ -994,6 +998,36 @@
     "5D5/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.5d_2d5_2.b.fredriksson1980",
+   "row": "cs133.hyperfine_constant.5d_2d5_2.b.fredriksson1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "5D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.5d_2d5_2.b.yei1998",
+   "row": "cs133.hyperfine_constant.5d_2d5_2.b.yei1998",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "5D5/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1099,6 +1133,92 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d3_2.b.chen2018",
+   "row": "cs133.hyperfine_constant.6d_2d3_2.b.chen2018",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d3_2.b.cheng2017",
+   "row": "cs133.hyperfine_constant.6d_2d3_2.b.cheng2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d3_2.b.kortyna2006",
+   "row": "cs133.hyperfine_constant.6d_2d3_2.b.kortyna2006",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d3_2.b.ohtsuka2005",
+   "row": "cs133.hyperfine_constant.6d_2d3_2.b.ohtsuka2005",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1225,6 +1345,132 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d5_2.b.aao2022_rec",
+   "row": "cs133.hyperfine_constant.6d_2d5_2.b.aao2022_rec",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d5_2.b.georgiades1994",
+   "row": "cs133.hyperfine_constant.6d_2d5_2.b.georgiades1994",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d5_2.b.herd2021",
+   "row": "cs133.hyperfine_constant.6d_2d5_2.b.herd2021",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d5_2.b.kortyna2006",
+   "row": "cs133.hyperfine_constant.6d_2d5_2.b.kortyna2006",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d5_2.b.ohtsuka2005",
+   "row": "cs133.hyperfine_constant.6d_2d5_2.b.ohtsuka2005",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6d_2d5_2.b.wang2020a",
+   "row": "cs133.hyperfine_constant.6d_2d5_2.b.wang2020a",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1473,6 +1719,83 @@
    "generated": true
   },
   {
+   "id": "cs133.hyperfine_constant.6p_2p3_2.b.aao2022_wawee",
+   "row": "cs133.hyperfine_constant.6p_2p3_2.b.aao2022_wawee",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6p_2p3_2.b.das2005",
+   "row": "cs133.hyperfine_constant.6p_2p3_2.b.das2005",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
+   "id": "cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003",
+   "row": "cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
+   "id": "cs133.hyperfine_constant.6p_2p3_2.b.tanner1988",
+   "row": "cs133.hyperfine_constant.6p_2p3_2.b.tanner1988",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.6p_2p3_2.b.thibault1981",
+   "row": "cs133.hyperfine_constant.6p_2p3_2.b.thibault1981",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "cs133.hyperfine_constant.7d_2d3_2.a.aao2022_wa",
    "row": "cs133.hyperfine_constant.7d_2d3_2.a.aao2022_wa",
    "class": "hyperfine_constant",
@@ -1620,6 +1943,153 @@
    "generated": true
   },
   {
+   "id": "cs133.hyperfine_constant.7d_2d3_2.b.aao2022_wa",
+   "row": "cs133.hyperfine_constant.7d_2d3_2.b.aao2022_wa",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d3_2.b.jin2013",
+   "row": "cs133.hyperfine_constant.7d_2d3_2.b.jin2013",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d3_2.b.kirankumar2013",
+   "row": "cs133.hyperfine_constant.7d_2d3_2.b.kirankumar2013",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d3_2.b.kortyna2008",
+   "row": "cs133.hyperfine_constant.7d_2d3_2.b.kortyna2008",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d3_2.b.lee2011",
+   "row": "cs133.hyperfine_constant.7d_2d3_2.b.lee2011",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d3_2.b.stalnaker2010",
+   "row": "cs133.hyperfine_constant.7d_2d3_2.b.stalnaker2010",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d3_2.b.wang2021",
+   "row": "cs133.hyperfine_constant.7d_2d3_2.b.wang2021",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D3/2",
+    "--qdt-anchor",
+    "5D3/2",
+    "--ritz-mu",
+    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "cs133.hyperfine_constant.7d_2d5_2.a.auzinsh2007",
    "row": "cs133.hyperfine_constant.7d_2d5_2.a.auzinsh2007",
    "class": "hyperfine_constant",
@@ -1720,6 +2190,90 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d5_2.b.lee2011",
+   "row": "cs133.hyperfine_constant.7d_2d5_2.b.lee2011",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d5_2.b.stalnaker2010",
+   "row": "cs133.hyperfine_constant.7d_2d5_2.b.stalnaker2010",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d5_2.b.wang2020b",
+   "row": "cs133.hyperfine_constant.7d_2d5_2.b.wang2020b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7d_2d5_2.b.wang2021",
+   "row": "cs133.hyperfine_constant.7d_2d5_2.b.wang2021",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7D5/2",
+    "--qdt-anchor",
+    "5D5/2",
+    "--ritz-mu",
+    "2.4663144,0.01381,-0.392,-1.9",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1888,6 +2442,69 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7p_2p3_2.b.aao2022_wa",
+   "row": "cs133.hyperfine_constant.7p_2p3_2.b.aao2022_wa",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7p_2p3_2.b.aiv1977",
+   "row": "cs133.hyperfine_constant.7p_2p3_2.b.aiv1977",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.7p_2p3_2.b.williams2018",
+   "row": "cs133.hyperfine_constant.7p_2p3_2.b.williams2018",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "7P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2257,6 +2874,111 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.8p_2p3_2.b.aao2022_rec_wa",
+   "row": "cs133.hyperfine_constant.8p_2p3_2.b.aao2022_rec_wa",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "8P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.8p_2p3_2.b.barbey1962",
+   "row": "cs133.hyperfine_constant.8p_2p3_2.b.barbey1962",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "8P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.8p_2p3_2.b.bayram2014",
+   "row": "cs133.hyperfine_constant.8p_2p3_2.b.bayram2014",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "8P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.8p_2p3_2.b.bucka1962",
+   "row": "cs133.hyperfine_constant.8p_2p3_2.b.bucka1962",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "8P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.8p_2p3_2.b.faist1964",
+   "row": "cs133.hyperfine_constant.8p_2p3_2.b.faist1964",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "8P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2656,6 +3378,27 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.hyperfine_constant.9p_2p3_2.b.rydberg1972",
+   "row": "cs133.hyperfine_constant.9p_2p3_2.b.rydberg1972",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "133Cs",
+    "9P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "3.5590676,0.37469,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -3834,6 +4577,115 @@
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
    "scale": 0.14818471147216278,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.polarizability.7p_2p1_2.domelunksen_toh2014",
+   "row": "cs133.polarizability.7p_2p1_2.domelunksen_toh2014",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7P1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.polarizability.7p_2p1_2.toh2014",
+   "row": "cs133.polarizability.7p_2p1_2.toh2014",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7P1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.polarizability.7p_2p3_2.domelunksen_toh2014",
+   "row": "cs133.polarizability.7p_2p3_2.domelunksen_toh2014",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7P3/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014",
+   "row": "cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014",
+   "class": "tensor_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7P3/2"
+   ],
+   "value": "alpha_tensor_au",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014",
+   "row": "cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014",
+   "class": "tensor_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7P3/2"
+   ],
+   "value": "alpha_tensor_au",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014",
+   "row": "cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014",
+   "class": "tensor_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7P3/2"
+   ],
+   "value": "alpha_tensor_au",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "cs133.polarizability.7p_2p3_2.toh2014",
+   "row": "cs133.polarizability.7p_2p3_2.toh2014",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "133Cs",
+    "7P3/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.001,
    "judge": true,
    "generated": true
   },

@@ -192,3 +192,17 @@ fn test_pair_inversion_exchange_symmetry_octupole_and_forster_cancellation() {
         axial.forster_cancellation_factor
     );
 }
+
+#[test]
+fn test_single_atom_stark_model_matches_dressed_energy() {
+    let rb = AlkaliAtom::new(load_atom("85Rb").unwrap()).unwrap();
+    let model = SingleAtomStarkModel::new(&rb, 41, 2, 2.5, 0.5, 2, 5);
+    for &ef in &[0.0, 0.02, 0.08, 0.25] {
+        let fast = model.energy_au(ef);
+        let direct = single_atom_dressed_energy_au(&rb, 41, 2, 2.5, 0.5, ef, 0.0, 2, 5);
+        assert!(
+            (fast - direct).abs() < 1.0e-14,
+            "Stark model mismatch at E={ef} V/cm: fast={fast:.15}, direct={direct:.15}"
+        );
+    }
+}

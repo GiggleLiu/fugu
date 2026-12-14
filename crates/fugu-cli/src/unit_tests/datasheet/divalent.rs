@@ -93,9 +93,11 @@ fn test_sr_magic_is_ab_initio_and_bracketed() {
     assert_eq!(c.method, Method::AbInitio);
     assert_eq!(c.value, 810.0);
     let r = c.reference.as_ref().unwrap();
-    assert!((r.value - 813.428).abs() < 1e-9);
-    assert!(r.citation.contains("Ludlow"));
+    assert!((r.value - 813.427373).abs() < 1e-9);
+    assert!(r.unc.is_some_and(|u| u > 0.0));
+    assert!(r.citation.contains("Pucher"));
     assert!(c.unc.is_some() && c.bracket == r.unc.is_some_and(|u| u < c.unc.unwrap()));
+    assert!(c.bracket);
     assert_eq!(c.cmd, "fugu tuneout 88Sr --ab-initio-ci --zero-shot --json");
 }
 

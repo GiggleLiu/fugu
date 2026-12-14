@@ -18,64 +18,15 @@ use ground_truth_io::GroundTruthCache;
 use std::time::{Duration, Instant};
 
 use ground_truth::{
-    render_scorecard, render_snapshot, selection, CommandCache, ReferenceExclusions, Score,
-    ScorePlan, Status,
+    check_open_failures, render_scorecard, render_snapshot, selection, CommandCache, OpenFailures,
+    ReferenceExclusions, ScorePlan,
 };
 use serde::Deserialize;
 use serde_json::Value;
 
-#[derive(Default, Deserialize)]
-struct OpenFailures {
-    fail: BTreeSet<String>,
-    no_answer: BTreeSet<String>,
-}
-
 #[derive(Deserialize)]
 struct KnownDisagreements {
     cannot_judge: BTreeMap<String, String>,
-}
-
-fn check_open_failures(
-    scores: &[Score],
-    expected: &OpenFailures,
-    partial: bool,
-) -> Result<(), String> {
-    let by_id: BTreeMap<_, _> = scores.iter().map(|score| (score.id.as_str(), score)).collect();
-    let mut differences = String::new();
-    for (label, status, expected) in [
-        ("fail", Status::Fail, &expected.fail),
-        ("no_answer", Status::NoAnswer, &expected.no_answer),
-    ] {
-        let expected: BTreeSet<_> = expected
-            .iter()
-            .map(String::as_str)
-            .filter(|id| !partial || by_id.contains_key(id))
-            .collect();
-        let actual: BTreeSet<_> =
-            by_id.iter().filter(|(_, score)| score.status == status).map(|(&id, _)| id).collect();
-        for (change, ids) in
-            [("new", actual.difference(&expected)), ("gone", expected.difference(&actual))]
-        {
-            for &id in ids {
-                write!(differences, "{label} {change} {id}").unwrap();
-                if let Some(score) = by_id.get(id) {
-                    let calc = score.calc.map_or_else(|| "none".into(), |calc| calc.to_string());
-                    let r = score.r.map_or_else(|| "none".into(), |r| r.to_string());
-                    write!(differences, " (ref {}, fugu {calc}, r {r})", score.reference).unwrap();
-                    if let Some(message) = &score.message {
-                        write!(differences, " {message}").unwrap();
-                    }
-                } else {
-                    write!(differences, " (mapping absent, r none)").unwrap();
-                }
-                differences.push('\n');
-            }
-        }
-    }
-    if differences.is_empty() {
-        return Ok(());
-    }
-    Err(differences)
 }
 
 /// Only targeted development runs may reuse CLI stdout. Scores and reference

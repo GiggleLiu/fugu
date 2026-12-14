@@ -3,20 +3,16 @@
  "element": "Ba",
  "ground_truth": "Ba.json",
  "not_available": {
-  "ba135.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024": "The magnetic-dipole calculation requires one valence electron",
-  "ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024": "The magnetic-dipole calculation requires one valence electron",
-  "ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978": "The magnetic-dipole calculation requires one valence electron",
-  "ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978": "The magnetic-dipole calculation requires one valence electron",
+  "ba135.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
   "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978": "resolved hyperfine component",
   "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978": "resolved hyperfine component",
   "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978": "resolved hyperfine component",
   "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978": "resolved hyperfine component",
   "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978": "resolved hyperfine component",
   "ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.nowicki1978": "resolved hyperfine component",
-  "ba137.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024": "The magnetic-dipole calculation requires one valence electron",
-  "ba137.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024": "The magnetic-dipole calculation requires one valence electron",
-  "ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978": "The magnetic-dipole calculation requires one valence electron",
-  "ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978": "The magnetic-dipole calculation requires one valence electron",
+  "ba137.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "ba137.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
   "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978": "resolved hyperfine component",
   "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978": "resolved hyperfine component",
   "ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978": "resolved hyperfine component",
@@ -483,6 +479,36 @@
    "generated": true
   },
   {
+   "id": "ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978",
+   "row": "ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "135Ba",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978",
+   "row": "ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "135Ba",
+    "6_1P1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "ba135.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
    "row": "ba135.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
    "class": "isotope_shift",
@@ -676,6 +702,36 @@
    ],
    "value": "isotope_shift_mhz",
    "sigma": "isotope_shift_sigma_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978",
+   "row": "ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978",
+   "row": "ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "137Ba",
+    "6_1P1"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true

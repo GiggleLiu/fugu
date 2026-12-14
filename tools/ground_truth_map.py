@@ -36,12 +36,22 @@ TIME_FROM_US = {
     "ms": 1 / NS_PER_US, "s": 1 / US_PER_S,
 }
 POL_FROM_AU = {
-    "a.u.": UNCHANGED, "a0^3": UNCHANGED,
+    "a.u.": UNCHANGED, "au": UNCHANGED, "a0^3": UNCHANGED,
+    "a.u. (e^2 a0^2/Eh)": UNCHANGED,
+    "x10^3 a0^3": 1e-3,
     "4 pi eps0 Angstrom^3": (A0_M / ANGSTROM_M) ** 3,
     "4 pi eps0 x Angstrom^3": (A0_M / ANGSTROM_M) ** 3,
+    "Angstrom^3 (alpha/4 pi eps0)": (A0_M / ANGSTROM_M) ** 3,
+    "x10^-24 cm^3": (A0_M / ANGSTROM_M) ** 3,
+    "x10^-30 m^3": (A0_M / ANGSTROM_M) ** 3,
     "h Hz/(V/cm)^2": POLARIZABILITY_AU_SI * CM_PER_M**2 / PLANCK_J_S,
+    "Hz/(V/cm)^2": POLARIZABILITY_AU_SI * CM_PER_M**2 / PLANCK_J_S,
     "kHz (kV/cm)^-2": POLARIZABILITY_AU_SI * (CM_PER_M * V_PER_KV)**2 / (PLANCK_J_S * HZ_PER_KHZ),
+    "kHz/(kV/cm)^2": POLARIZABILITY_AU_SI * (CM_PER_M * V_PER_KV)**2 / (PLANCK_J_S * HZ_PER_KHZ),
+    "kHz (cm/kV)^2": POLARIZABILITY_AU_SI * (CM_PER_M * V_PER_KV)**2 / (PLANCK_J_S * HZ_PER_KHZ),
+    "x10^-6 Hz/(V/m)^2": POLARIZABILITY_AU_SI / (PLANCK_J_S * 1e-6),
     "10^-39 C m^2/V": POLARIZABILITY_AU_SI / 1e-39,
+    "x10^-40 J m^2/V^2": POLARIZABILITY_AU_SI / 1e-40,
 }
 STARK_FROM_MHZ = {
     "h MHz/(V/cm)^2": UNCHANGED, "MHz/(V/cm)^2": UNCHANGED, "MHz cm^2 V^-2": UNCHANGED,
@@ -106,6 +116,7 @@ ION_TERM_N = {
     ("40Ca+", "arXiv:2602.05626v1"): {"S": 4, "D": 3},  # Sokolik, Ca+ clock
     ("88Sr+", "arXiv:2212.08687v1"): {"S": 5, "D": 4},  # Steinel, 674 nm Sr+ clock
     ("88Sr+", "arXiv:2507.02603v1"): {"S": 5, "D": 4},  # Lindvall, Sr+ clock
+    ("25Mg+", "arXiv:1903.04661v2"): {"S": 3},  # Brewer, 25Mg+ ground-state hyperfine clock
 }
 ION_GROUND = {"Be": "2S1/2", "Mg": "3S1/2", "Ca": "4S1/2",
               "Sr": "5S1/2", "Ba": "6S1/2", "Yb": "6S1/2"}
@@ -186,7 +197,7 @@ def resolve_isotope(row, atoms, nuclear=None):
     if row["quantity"] == "quantum_defect":
         raise Unreviewed("Needs isotope-specific quantum defects")
     unit = (row["unit"] or "").partition(",")[0]
-    if unit in ISOTOPE_SHIFT_UNITS | WAVELENGTH_UNITS:
+    if unit in ISOTOPE_SHIFT_UNITS or (unit in WAVELENGTH_UNITS and row["quantity"] != "tuneout_wavelength"):
         raise Unreviewed("needs the isotope-shift model")
 
     nuclear = nuclear or {}
@@ -268,8 +279,6 @@ def hyperfine_state_label(label, atom):
     steps = int(numerator) / int(denominator or "1") - abs(i - j)
     if i <= 0 or not steps.is_integer() or not 0 <= steps <= 2 * min(i, j):
         raise Unreviewed(f"F={f} is incompatible with nuclear spin {i:g} and electronic J={j:g}")
-    if atom["class"] != "divalent" and j >= 1 and i != 0.5:
-        raise Unreviewed("F-resolved energy requires the unavailable electric-quadrupole constant B")
     return f"{state}_F{f}"
 
 
@@ -354,8 +363,10 @@ def ground_level_zero(row, atom):
             return "4S1/2"
     elif row["species"] == "23Na" and "energy above 3s 2s1/2" in meta:
         return "3S1/2"  # Sansonetti, Table 2 lists fine-structure terms.
-    elif row["species"] == "39K" and "from the 4s1/2 hyperfine centre of gravity" in meta:
-        return "4S1/2"  # Peper, Table II corrects to the ground-term centroid.
+    elif row["species"] == "39K" and re.search(
+        r"(?:from|relative to) the 4s1/2 hyperfine cent(?:er|re) of gravity", meta
+    ):
+        return "4S1/2"  # Peper/Lorenzen Table II corrects to the ground-term centroid.
     return None
 
 
@@ -426,7 +437,8 @@ def transition_frequency(row, atom):
                        offset=float(offset[1]) * HZ_PER_WAVENUMBER / HZ_PER_MHZ)
     if unit == "2π THz" and "the number is the transition frequency omega/2π" in meta:
         unit = "THz"
-    if "half the frequency" in meta or "each of the two photons" in meta:
+    half_interval = "printed value is half the frequency interval between the two states" in meta
+    if not half_interval and ("half the frequency" in meta or "each of the two photons" in meta):
         raise Unreviewed("Reference records a laser or microwave photon frequency, rather than the full interval")
     if ("j = l+1/2 assumed" in meta or "fine structure beyond f not resolved" in meta) and any(
         re.search(r"[GHIK][0-9]+/2$", x) for x in (first, second)
@@ -448,19 +460,43 @@ def transition_frequency(row, atom):
         if not both_terms_have_j_zero(first, second):
             raise Unreviewed("Does the odd-isotope transition join LSJ centroids or resolved F levels?")
     scale_hz = checked_scale(unit, FREQUENCY_HZ)
+    factor = 0.5 if half_interval else 1.0
     if signed or initial_minus_final:
         lhs, rhs = (second, first) if family == "divalent" else (first, second)
         if initial_minus_final:
             lhs, rhs = rhs, lhs
         return mapping("transition_frequency", level_output(row["species"], lhs, family),
-                       HZ_PER_WAVENUMBER / scale_hz,
+                       factor * HZ_PER_WAVENUMBER / scale_hz,
                        minus=level_output(row["species"], rhs, family))
     if supports_bound_qed(row["species"], atom, (first, second)):
         cmd = ["transition", row["species"], first, second, "--bound-qed"]
-        return mapping("transition_frequency", output(cmd, "frequency_ghz"), HZ_PER_GHZ / scale_hz)
+        return mapping("transition_frequency", output(cmd, "frequency_ghz"),
+                       factor * HZ_PER_GHZ / scale_hz)
     return mapping("transition_frequency",
                    output(["transition", row["species"], first, second], "frequency_ghz",
-                          FREQUENCY_SIGMA), HZ_PER_GHZ / scale_hz)
+                          FREQUENCY_SIGMA), factor * HZ_PER_GHZ / scale_hz)
+
+
+def fine_structure_interval(row, atom):
+    """Compare a fine-structure doublet interval E(nL_{j_hi}) - E(nL_{j_lo}) on one-valence atoms."""
+    first, second = states(row, atom, 2)
+    m1, m2 = FINE_STRUCTURE.fullmatch(first), FINE_STRUCTURE.fullmatch(second)
+    if not (m1 and m2) or (m1[1], m1[2]) != (m2[1], m2[2]) or int(m1[3]) >= int(m2[3]):
+        raise Unreviewed("Need an ordered fine-structure doublet [lower J, upper J]")
+    conv = (row.get("convention") or "").lower()
+    if not re.search(r"e\([^)]*3/2\)\s*-\s*e\([^)]*1/2\)|e\([^)]*5/2\)\s*-\s*e\([^)]*3/2\)", conv):
+        raise Unreviewed("Need the full interval between hyperfine centres of gravity")
+    n = int(m1[1])
+    if atom["nuclear_spin_I"] and n < 10 and not CENTROID.search(metadata(row)):
+        raise Unreviewed("Need the full interval between hyperfine centres of gravity")
+    scale_hz = checked_scale(row["unit"], FREQUENCY_HZ)
+    # On fugu's positive binding-energy axis, E(upper) - E(lower) = B(lower) - B(upper).
+    return mapping(
+        "fine_structure_interval",
+        level_output(row["species"], first, atom["class"]),
+        HZ_PER_WAVENUMBER / scale_hz,
+        minus=level_output(row["species"], second, atom["class"]),
+    )
 
 
 def level_separation(row, atom):
@@ -553,13 +589,15 @@ def lifetime(row, atom):
     elif "300 k" in meta and ("trap" not in conditions or "extrapolated to zero trap" in conditions):
         temp = "300"
     elif (is_catalog_low or (base_unit == "ns" and int(re.match(r"\d+", state)[0]) < 10)) and (
-        not conditions or any(x in conditions for x in ("vapor cell", "mot", "atomic beam"))
+        not conditions or any(x in conditions for x in ("vapor cell", "mot", "atomic beam", "beam-gas-laser"))
         or is_catalog_low and "ultracold ensemble" in conditions
     ):
         temp = "0"
     else:
         raise Unreviewed("Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?")
-    value = "tau_radiative_us" if temp == "0" else "tau_total_with_pi_us"
+    value = "tau_radiative_us" if temp == "0" else (
+        "tau_total_us" if atom["class"] == "divalent" else "tau_total_with_pi_us"
+    )
     sigma = "uncertainty.tau_radiative_us_unc" if temp == "0" else None
     return mapping("radiative_lifetime" if temp == "0" else "effective_lifetime",
                    output(["lifetime", row["species"], state, "--temp", temp], value, sigma), scale)
@@ -630,31 +668,58 @@ def quantum_defect(row, atom):
 
 
 def polarizability(row, atom):
-    """Compare static scalar/tensor alpha in dipole atomic units or explicit SI forms.
+    """Compare static scalar/tensor alpha in dipole atomic units or explicit SI/CGS forms.
 
     1 a.u. = 4π epsilon_0 a0³. Alpha/h uses h and the electric-field unit squared.
-    For a clock differential alpha, subtract excited minus ground. CLI has no direct
+    For a differential alpha, subtract upper minus lower. CLI has no direct
     differential sigma. For the tensor component it prints no sigma either.
     """
     family = atom["class"]
     meta = metadata(row)
-    if "static" not in meta or "effective (adiabatic)" in meta:
+    is_static = (
+        "static" in meta
+        or "alpha0(2pj) - alpha0(2s)" in meta
+        or ("unit conversion of the measured" in meta and row.get("unit") in POL_FROM_AU)
+    )
+    if not is_static or any(x in meta for x in ("effective (adiabatic)", "dynamic", "1064", "467nm", "at_tuneout")):
         raise Unreviewed("Need a static dipole component with a verified frequency and response convention")
     scale = checked_scale(row["unit"], POL_FROM_AU)
     species = row["species"]
-    if "differential static polarizability" in meta and family == "divalent":
+    is_diff = any(x in meta for x in (
+        "differential static polarizability",
+        "differential static scalar polarizability",
+        "difference of static scalar polarizabilities",
+        "alpha0(2pj) - alpha0(2s)",
+    ))
+    if len(row["states"]) == 2 and is_diff:
         first, second = states(row, atom, 2)
-        if not (first.endswith("_1S0") and second.endswith("_3P0")):
-            raise Unreviewed("pol only supports the ground and clock levels for divalent atoms")
-        return mapping("clock_polarizability", output(["pol", species, second], "alpha_scalar_au"),
+        if family == "divalent":
+            if not (first.endswith("_1S0") and second.endswith("_3P0")):
+                raise Unreviewed("pol only supports the ground and clock levels for divalent atoms")
+            return mapping("clock_polarizability", output(["pol", species, second], "alpha_scalar_au"),
+                           scale, minus=output(["pol", species, first], "alpha_scalar_au"))
+        return mapping("differential_polarizability", output(["pol", species, second], "alpha_scalar_au"),
                        scale, minus=output(["pol", species, first], "alpha_scalar_au"))
-    state, = states(row, atom, 1)
+    raw_states = row["states"]
+    if family == "alkali" and len(raw_states) == 1 and raw_states[0].strip().lower() == "ground state":
+        n0 = _alkali_n_base(atom, 0)
+        if n0 is None:
+            raise Unreviewed("Need an explicit ground state label")
+        state = f"{n0}S1/2"
+    else:
+        state, = states(row, atom, 1)
     if family == "divalent" and not state.endswith(("_1S0", "_3P0")):
         raise Unreviewed("pol only supports the ground and clock levels for divalent atoms")
     if "static tensor polarizability" in meta:
         return mapping("tensor_polarizability", output(["pol", species, state], "alpha_tensor_au"),
                        scale)
-    if "static scalar" not in meta:
+    j_le_half = state.endswith(("S1/2", "P1/2", "_1S0", "_3P0"))
+    scalar_ok = (
+        "static scalar" in meta
+        or "scalar polarizability" in meta
+        or (j_le_half and "tensor" not in meta and "vector" not in meta and "difference" not in meta and "differential" not in meta)
+    )
+    if not scalar_ok:
         raise Unreviewed("Does this reference describe the scalar, tensor, or a differential response?")
     return mapping("scalar_polarizability", output(["pol", species, state], "alpha_scalar_au",
                    POL_SIGMA), scale)
@@ -668,8 +733,8 @@ def stark_polarizability(row, atom):
     """
     state, = states(row, atom, 1)
     meta = metadata(row)
-    scale = checked_scale(row["unit"], STARK_FROM_MHZ)
-    if not any(x in meta for x in ("= -(1/2) alpha0 f^2", "= -1/2 alpha e^2")):
+    unit = row["unit"]
+    if not any(x in meta for x in ("= -(1/2) alpha0 f^2", "= -1/2 alpha e^2", "k(s1/2) = -alpha0")):
         raise Unreviewed("Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?")
     projection = re.search(r"\bm_([jf]) = (?:\+-)?(\d+(?:/2)?)\b", row.get("conditions") or "", re.I)
     if projection:
@@ -682,6 +747,23 @@ def stark_polarizability(row, atom):
     cmd = ["stark", row["species"], state]
     if mj is not None:
         cmd += ["--mj", mj]
+    if unit == "h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)":
+        m_nu = re.match(r"^(\d+\.\d+)_", state)
+        if not m_nu:
+            raise Unreviewed("Expected an explicit nu_Fc=1 state for nu^7 Stark scaling")
+        nu_val = float(m_nu[1])
+        scale = 1.0e9 / (nu_val ** 7)
+        return mapping("stark_polarizability", output(cmd, "alpha_dc_mhz_per_vcm2",
+                       "uncertainty.alpha_dc_mhz_per_vcm2_unc"), scale)
+    if unit == "h mHz/(V/cm)^2 (alpha0/nu6s^7)":
+        nu7 = " * ".join(["b.nu"] * 7)
+        return {
+            "class": "stark_polarizability",
+            "basis": "model",
+            "cmds": {"a": " ".join(cmd), "b": f"level {row['species']} {state}"},
+            "expr": f"a.alpha_dc_mhz_per_vcm2 * 1e9 / ({nu7})",
+        }
+    scale = checked_scale(unit, STARK_FROM_MHZ)
     return mapping("stark_polarizability", output(cmd, "alpha_dc_mhz_per_vcm2",
                    "uncertainty.alpha_dc_mhz_per_vcm2_unc"), scale)
 
@@ -729,19 +811,30 @@ def magic_wavelength(row, atom):
 
 
 def tuneout_wavelength(row, atom):
-    """Compare the vacuum scalar ground-state zero between D1 and D2 for a stated F."""
+    """Compare the vacuum scalar ground-state zero between D1 and D2 (centroid or stated F)."""
     if len(row["states"]) != 1:
         raise Unreviewed("Need one ground hyperfine state for the scalar tune-out")
-    match = re.fullmatch(r"(.+?) \(?F=(\d+(?:/2)?)\)?", row["states"][0])
     meta = metadata(row)
-    if not match or "vacuum wavelength" not in meta or "not stated" in meta:
+    if "not stated" in meta:
         raise Unreviewed("Need both a state label with F and a wavelength explicitly in vacuum")
-    if "scalar polarizability" not in meta or "between d1 and d2" not in meta:
-        raise Unreviewed("Is this the scalar D1–D2 zero with tensor, vector and applied-field shifts removed?")
-    state = exact_state(match[1], atom["class"])
+    match = re.fullmatch(r"(.+?) \(?F=(\d+(?:/2)?)\)?", row["states"][0])
     scale = checked_scale(row["unit"], {"nm": UNCHANGED})
-    return mapping("tuneout_wavelength", output(["tuneout", row["species"], "--state",
-                   f"{state}_F{match[2]}"], "wavelength_nm", "uncertainty.wavelength_nm_unc"), scale)
+    if match:
+        if "vacuum wavelength" not in meta:
+            raise Unreviewed("Need both a state label with F and a wavelength explicitly in vacuum")
+        if "scalar polarizability" not in meta or "between d1 and d2" not in meta:
+            raise Unreviewed("Is this the scalar D1–D2 zero with tensor, vector and applied-field shifts removed?")
+        state = exact_state(match[1], atom["class"])
+        return mapping("tuneout_wavelength", output(["tuneout", row["species"], "--state",
+                       f"{state}_F{match[2]}"], "wavelength_nm", "uncertainty.wavelength_nm_unc"), scale)
+    state = exact_state(row["states"][0], atom["class"])
+    n0 = _alkali_n_base(atom, 0)
+    if n0 is None or state != f"{n0}S1/2":
+        raise Unreviewed("Need both a state label with F and a wavelength explicitly in vacuum")
+    if not any(x in meta for x in ("longest tune-out", "between d1 and d2")):
+        raise Unreviewed("Is this the scalar D1–D2 zero with tensor, vector and applied-field shifts removed?")
+    return mapping("tuneout_wavelength", output(["tuneout", row["species"]], "wavelength_nm",
+                   "uncertainty.wavelength_nm_unc"), scale)
 
 
 def decay_rate(row, atom):
@@ -887,7 +980,8 @@ COMMON = {rule.__name__: rule for rule in (
 )}
 COMMON.update({"other:transition_energy": transition_energy, "other:wavenumber_vacuum": vacuum_wavenumber})
 ONE_VALENCE_RULES = {**COMMON, "tuneout_wavelength": tuneout_wavelength, "quantum_defect": quantum_defect,
-                    "forster_defect": forster_defect, "c6": c6}
+                    "forster_defect": forster_defect, "c6": c6,
+                    "other:fine_structure_interval": fine_structure_interval}
 RULES = {
     "alkali": ONE_VALENCE_RULES,
     "ion": {**ONE_VALENCE_RULES, "reduced_e2": reduced_e2},
@@ -1111,43 +1205,133 @@ def nuclear_spin(record):
     return float(numerator) / float(denominator or "1")
 
 
+def _divalent_principal_hyperfine_state(atom, state):
+    """True when `state` is a principal two-valence state supported by `fugu hyperfine`."""
+    match = re.fullmatch(r"(\d+)_([13])([SPDFGHIK])(\d+)", state)
+    if not match:
+        return False
+    n, mult, orbital, j_str = match.groups()
+    n, s, l, j = int(n), (int(mult) - 1) // 2, ORBITALS.index(orbital), int(j_str)
+    if l > 2 or j == 0:
+        return False
+    z_datum = atom.get("Z")
+    if z_datum is None:
+        return False
+    z = int(z_datum["value"] if isinstance(z_datum, dict) else z_datum)
+    z_core = z - 2
+    if z_core < 2:
+        return False
+    n_s0 = 1 + sum(1 for t in _NOBLE_CORE_SHELLS[0] if z_core >= t)
+    if l == 0:
+        return s == 1 and j == 1 and n == n_s0 + 1
+    n_l0 = l + 1 + sum(1 for t in _NOBLE_CORE_SHELLS[l] if z_core >= t)
+    return n == n_l0 and (
+        (l == 1 and ((s == 0 and j == 1) or (s == 1 and j in (1, 2))))
+        or (l == 2 and ((s == 0 and j == 2) or (s == 1 and j in (1, 2, 3))))
+    )
+
+
+def _parse_half_int(text):
+    num, _, den = text.partition("/")
+    return float(num) / float(den or "1")
+
+
+def _casimir_coeffs(i, j, f):
+    k = f * (f + 1.0) - i * (i + 1.0) - j * (j + 1.0)
+    ca = 0.5 * k
+    if i >= 1.0 and j >= 1.0:
+        cb = (1.5 * k * (k + 1.0) - 2.0 * i * (i + 1.0) * j * (j + 1.0)) / (
+            4.0 * i * (2.0 * i - 1.0) * j * (2.0 * j - 1.0)
+        )
+    else:
+        cb = 0.0
+    return ca, cb
+
+
+def _hyperfine_interval_f_pair(row, i, j):
+    """Extract ordered (f_lo, f_hi) for a hyperfine interval in a manifold with J > 1/2."""
+    text = " ".join(row["states"]) + " " + (row.get("convention") or "")
+    fs = [_parse_half_int(m) for m in re.findall(r"\bF'*\s*=\s*(\d+(?:/2)?)", text)]
+    if len(fs) < 2:
+        pair = re.search(r"\bF'*\s*=\s*(\d+(?:/2)?)\s*(?:<->|->|-|–)\s*(\d+(?:/2)?)\b", text)
+        if pair:
+            fs = [_parse_half_int(pair[1]), _parse_half_int(pair[2])]
+    if len(fs) == 2 and fs[0] != fs[1]:
+        f_lo, f_hi = sorted(fs)
+    elif i == 0.5:
+        f_lo, f_hi = j - 0.5, j + 0.5
+    else:
+        raise Unreviewed("Need two explicit F levels for a hyperfine interval with J > 1/2")
+    for f in (f_lo, f_hi):
+        steps = f - abs(i - j)
+        if not steps.is_integer() or not 0 <= steps <= 2 * min(i, j):
+            raise Unreviewed(f"F={f:g} is incompatible with nuclear spin {i:g} and electronic J={j:g}")
+    return f_lo, f_hi
+
+
 def hyperfine_mapping(row, atoms, nuclear):
     species = row["species"]
     atom = atoms.get(species)
+    record = nuclear.get(species.removesuffix("+"))
     if atom is None:
-        record = nuclear.get(species.removesuffix("+"))
         if record is None:
             raise Unreviewed(f"Isotope {species!r} is outside the fugu catalog and has no evaluated nuclear data")
-        if row["quantity"] == "hyperfine_splitting":
-            raise Unreviewed("This isotope has no level model for hyperfine intervals; hyperfine supplies A")
         element = species.lstrip("0123456789")
         atom = next((model for isotope, model in atoms.items()
                      if isotope.lstrip("0123456789") == element), None)
         if atom is None:
             raise Unreviewed("No electronic family for this isotope in the mapping catalog")
-        if row["quantity"] == "hyperfine_constant" and hyperfine_component(row)[0] == "a":
-            if not record.get("spin") or nuclear_spin(record) == 0:
-                raise Unreviewed("The isotope has no nonzero evaluated nuclear spin")
-            if not record.get("mu_N") or float(record["mu_N"]["value"]) == 0:
+        if not record.get("spin") or nuclear_spin(record) == 0:
+            raise Unreviewed("The isotope has no nonzero evaluated nuclear spin")
+        if row["quantity"] == "hyperfine_constant":
+            comp = hyperfine_component(row)[0]
+            if comp == "a" and (not record.get("mu_N") or float(record["mu_N"]["value"]) == 0):
                 raise Unreviewed("The isotope has no nonzero evaluated nuclear magnetic moment")
-            if not record.get("r_rms_fm"):
-                raise Unreviewed("The isotope has no evaluated nuclear charge radius")
-    if atom["class"] not in {"alkali", "ion"}:
-        raise Unreviewed("The magnetic-dipole calculation requires one valence electron")
+            if comp == "b" and (nuclear_spin(record) < 1.0 or not record.get("Q_barn")):
+                raise Unreviewed("The isotope has no evaluated nuclear electric quadrupole moment Q")
+        elif not record.get("mu_N") or float(record["mu_N"]["value"]) == 0:
+            raise Unreviewed("The isotope has no nonzero evaluated nuclear magnetic moment")
+        if not record.get("r_rms_fm"):
+            raise Unreviewed("The isotope has no evaluated nuclear charge radius")
+    if atom["class"] not in {"alkali", "ion", "divalent"}:
+        raise Unreviewed("Unsupported electronic family for hyperfine calculation")
     quantity = row["quantity"]
+    component = None
     if quantity != "hyperfine_splitting":
         component, _ = hyperfine_component(row)
-        if component == "b":
-            raise Unreviewed("The electric-quadrupole operator for B is unavailable")
         if component == "c":
             raise Unreviewed("The magnetic-octupole operator for C is unavailable")
         if "includes diamagnetic shift" in (row.get("conditions") or "").lower():
             raise Unreviewed("The reported A includes a finite-field diamagnetic shift")
-    state = hyperfine_state(row, atom)
+    try:
+        state = hyperfine_state(row, atom)
+    except Unreviewed:
+        if atom["class"] == "divalent":
+            raise Unreviewed(
+                "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)"
+            ) from None
+        raise
+    if atom["class"] == "divalent":
+        if not _divalent_principal_hyperfine_state(atom, state):
+            raise Unreviewed(
+                "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)"
+            )
+        j = float(state.split("_")[1][2:])
+    else:
+        _, _, twice_j = FINE_STRUCTURE.fullmatch(state).groups()
+        j = int(twice_j) / 2.0
     factor = unit_factor("MHz", row["unit"])
     cmd = ["hyperfine", species, state, *qdt_hyperfine_args(atom, state)]
     if quantity != "hyperfine_splitting":
-        entry = mapping(quantity, output(cmd, "a_mhz"), scale=1 / factor)
+        if component == "b":
+            if j < 1.0:
+                raise Unreviewed("Electric-quadrupole constant B vanishes for J < 1")
+            if record is not None and (nuclear_spin(record) < 1.0 or not record.get("Q_barn")):
+                raise Unreviewed("Electric-quadrupole constant B requires nuclear spin I >= 1 and evaluated Q")
+            field = "b_mhz"
+        else:
+            field = "a_mhz"
+        entry = mapping(quantity, output(cmd, field), scale=1 / factor)
         printed_magnitude = re.match(r"\s*\|[^|]+\|", row.get("printed") or "")
         assigned_sign = re.search(
             r"\bsign (?:is )?(?:assigned|determined) by [^;]+ from (?:a )?scaling laws?\b",
@@ -1160,16 +1344,30 @@ def hyperfine_mapping(row, atoms, nuclear):
             if row["value"] < 0:
                 entry["scale"] = -entry["scale"]
         return entry
-    _, _, twice_j = FINE_STRUCTURE.fullmatch(state).groups()
-    if int(twice_j) != 1:
-        raise Unreviewed("Hyperfine intervals with J above 1/2 require the quadrupole operator")
-    record = nuclear.get(species.removesuffix("+"))
     if not record:
         raise Unreviewed("No evaluated nuclear spin for the interval")
     i = nuclear_spin(record)
     if i <= 0:
         raise Unreviewed("Nuclear spin zero has no hyperfine interval")
-    expr = f"({i:g} + 0.5) * a.a_mhz"
+    if j == 0.5:
+        expr = f"({i:g} + 0.5) * a.a_mhz"
+    else:
+        f_lo, f_hi = _hyperfine_interval_f_pair(row, i, j)
+        ca1, cb1 = _casimir_coeffs(i, j, f_lo)
+        ca2, cb2 = _casimir_coeffs(i, j, f_hi)
+        ca, cb = ca2 - ca1, cb2 - cb1
+        if abs(cb) > 1e-12:
+            if not record.get("Q_barn"):
+                raise Unreviewed("Hyperfine interval with J > 1/2 requires evaluated nuclear Q")
+            sign = "+" if cb >= 0 else "-"
+            expr = f"({ca:.16g} * a.a_mhz {sign} {abs(cb):.16g} * a.b_mhz)"
+        else:
+            expr = f"{ca:.16g} * a.a_mhz"
+    locator_conv = ((row.get("convention") or "") + " " + (row.get("source", {}).get("locator") or "")).lower()
+    if row["value"] > 0 and any(
+        phrase in locator_conv for phrase in ("zero-field splitting", "delta w/h", "split by")
+    ):
+        expr = f"abs({expr})"
     if factor != 1:
         expr += f" / {factor:.16g}"
     return expression_mapping(quantity, cmd, expr)

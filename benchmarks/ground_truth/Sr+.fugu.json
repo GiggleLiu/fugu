@@ -4,12 +4,7 @@
  "ground_truth": "Sr+.json",
  "not_available": {
   "sr84+.isotope_shift.4d_2d3_2-5p_2p1_2.dubost2014": "combines isotope-pair measurements across holdout groups",
-  "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014": "combines isotope-pair measurements across holdout groups",
-  "sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026": "The electric-quadrupole operator for B is unavailable",
-  "sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003": "The electric-quadrupole operator for B is unavailable",
-  "sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026": "The electric-quadrupole operator for B is unavailable",
-  "sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990": "The electric-quadrupole operator for B is unavailable",
-  "sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026": "The electric-quadrupole operator for B is unavailable"
+  "sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.dubost2014": "combines isotope-pair measurements across holdout groups"
  },
  "skip": {},
  "unreviewed": {
@@ -31,10 +26,7 @@
   "sr88+.lifetime.5p_2p3_2.pinnington1995": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "sr88+.other.frequency_ratio_sr88_yb171e3.filzinger2026": "Need to identify the fugu output and verify its other:frequency_ratio convention",
   "sr88+.other.frequency_ratio_sr88_yb171e3.steinel2023": "Need to identify the fugu output and verify its other:frequency_ratio convention",
-  "sr88+.other.quadrupole_moment_4d_2d5_2.barwood2004": "Need to identify the fugu output and verify its other:quadrupole_moment convention",
-  "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.dube2014": "Unit 'x10^-40 J m^2/V^2' has no verified conversion for this output",
-  "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025": "Unit 'x10^-40 J m^2/V^2' has no verified conversion for this output",
-  "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025": "Unit 'au' has no verified conversion for this output"
+  "sr88+.other.quadrupole_moment_4d_2d5_2.barwood2004": "Need to identify the fugu output and verify its other:quadrupole_moment convention"
  },
  "mappings": [
   {
@@ -988,6 +980,21 @@
    "generated": true
   },
   {
+   "id": "sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026",
+   "row": "sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "4D3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003",
    "row": "sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003",
    "class": "hyperfine_constant",
@@ -1013,6 +1020,36 @@
     "4D5/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003",
+   "row": "sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026",
+   "row": "sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1058,6 +1095,36 @@
     "5P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990",
+   "row": "sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026",
+   "row": "sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr+",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1449,6 +1516,75 @@
    ],
    "value": "einstein_a_s_inv",
    "scale": 1e-08,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.dube2014",
+   "row": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.dube2014",
+   "class": "differential_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "88Sr+",
+    "4D5/2"
+   ],
+   "value": "alpha_scalar_au",
+   "scale": 0.164877727436,
+   "minus": {
+    "cmd": [
+     "pol",
+     "88Sr+",
+     "5S1/2"
+    ],
+    "value": "alpha_scalar_au"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025",
+   "row": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025",
+   "class": "differential_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "88Sr+",
+    "4D5/2"
+   ],
+   "value": "alpha_scalar_au",
+   "scale": 0.164877727436,
+   "minus": {
+    "cmd": [
+     "pol",
+     "88Sr+",
+     "5S1/2"
+    ],
+    "value": "alpha_scalar_au"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025",
+   "row": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025",
+   "class": "differential_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "88Sr+",
+    "4D5/2"
+   ],
+   "value": "alpha_scalar_au",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "pol",
+     "88Sr+",
+     "5S1/2"
+    ],
+    "value": "alpha_scalar_au"
+   },
    "judge": true,
    "generated": true
   },

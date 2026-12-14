@@ -107,3 +107,34 @@ fn test_colmat_eigen_lu_cholesky_and_svd_identities() {
     }
     assert!((&matmul_tr_b(&us, &v) - &rect).norm_l2() < 1.0e-12);
 }
+
+#[test]
+fn test_symmetric_eigen_lowest_matches_full_eigen() {
+    let n = 320;
+    let k = 6;
+    let mut h = Mat::<f64>::zeros(n, n);
+    for i in 0..n {
+        // Diagonally-dominant CI-like spectrum with a close doublet near the bottom.
+        h[(i, i)] = if i == 2 { 1.02 } else { (i as f64) * 0.5 - 2.0 };
+        for j in (i + 1)..n {
+            let v = 0.08 / (1.0 + ((i + j) as f64) * 0.15) * ((i * 7 + j * 13) as f64).sin();
+            h[(i, j)] = v;
+            h[(j, i)] = v;
+        }
+    }
+    let (full_vals, full_vecs) = symmetric_eigen_presym(&h);
+    let (dav_vals, dav_vecs) = symmetric_eigen_lowest(&h, k);
+    assert_eq!(dav_vals.len(), k);
+    assert_eq!(dav_vecs.nrows(), n);
+    assert_eq!(dav_vecs.ncols(), k);
+    for r in 0..k {
+        assert!(
+            (dav_vals[r] - full_vals[r]).abs() < 1.0e-11,
+            "root {r} mismatch: dav={}, full={}",
+            dav_vals[r],
+            full_vals[r]
+        );
+        let ov: f64 = (0..n).map(|i| dav_vecs[(i, r)] * full_vecs[(i, r)]).sum::<f64>().abs();
+        assert!((ov - 1.0).abs() < 1.0e-10, "root {r} eigenvector overlap {ov}");
+    }
+}

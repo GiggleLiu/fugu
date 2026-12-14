@@ -21,6 +21,18 @@ DIRECTORY = parsing.ROOT / "benchmarks" / "ground_truth"
 THRESHOLD = 5
 NON_DISPUTES = {"sign convention", "not independent", "check artifact"}
 SETTLED_REASON = "\n\nSettled "
+# Reasons for capabilities that are now implemented in fugu; reject if they reappear
+# in *.fugu.json `not_available` or `unreviewed` blocks.
+OBSOLETE_NOT_AVAILABLE_PHRASES = (
+    "electric-quadrupole operator for b is unavailable",
+    "magnetic-dipole calculation requires one valence electron",
+    "hyperfine intervals with j above 1/2 require the quadrupole operator",
+    "f-resolved energy requires the unavailable electric-quadrupole constant b",
+    "no level model for hyperfine intervals",
+)
+# Monotonic upper bound on total unreviewed rows across benchmarks/ground_truth/*.fugu.json.
+# Lower this cap whenever more rows are mapped; never raise it to mask regressions.
+UNREVIEWED_ROW_CAP = 1658
 DIVALENT = {"Ba", "Ca", "Mg", "Sr", "Yb"}
 GROUND_N = {"H": 1, "Li": 2, "Na": 3, "K": 4, "Rb": 5, "Cs": 6, "Fr": 7,
             "Mg": 3, "Ca": 4, "Sr": 5, "Ba": 6, "Yb": 6}
@@ -1248,6 +1260,30 @@ def report(results):
     return "\n".join(lines).rstrip() + "\n"
 
 
+def check_mapping_hygiene(directory=DIRECTORY, *, unreviewed_cap=UNREVIEWED_ROW_CAP):
+    """Reject obsolete `not_available` reasons and enforce the monotonic `unreviewed` cap."""
+    errors = []
+    total_unreviewed = 0
+    for path in sorted(directory.glob("*.fugu.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for section in ("not_available", "unreviewed"):
+            for key, raw in doc.get(section, {}).items():
+                reason = raw.get("reason", "") if isinstance(raw, dict) else str(raw)
+                lower = reason.lower()
+                for phrase in OBSOLETE_NOT_AVAILABLE_PHRASES:
+                    if phrase in lower:
+                        errors.append(
+                            f"{path.name}: obsolete {section} reason on {key!r}: {reason!r}"
+                        )
+        total_unreviewed += len(doc.get("unreviewed", {}))
+    if total_unreviewed > unreviewed_cap:
+        errors.append(
+            f"Total unreviewed rows across *.fugu.json is {total_unreviewed}, "
+            f"exceeding monotonic cap {unreviewed_cap}"
+        )
+    return errors, total_unreviewed
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--regenerate", action="store_true", help="write the report and update the baseline")
@@ -1287,6 +1323,11 @@ def main():
             reviews[identity(entry)] != (entry["class"], entry["reason"]) for entry in known["flags"]
         ):
             print("Disputed rows or flag annotations are stale. Run make ground-truth-consistency.")
+            return 1
+        hygiene_errors, total_unreviewed = check_mapping_hygiene(DIRECTORY)
+        if hygiene_errors:
+            for err in hygiene_errors:
+                print(err)
             return 1
     pair_count = sum(result.pairs_flagged for result in results.values())
     ritz_count = sum(result.edges_flagged for result in results.values())

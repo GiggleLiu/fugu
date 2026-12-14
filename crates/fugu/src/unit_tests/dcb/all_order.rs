@@ -4473,3 +4473,52 @@ fn test_coulomb_space_excludes_the_frozen_1s_shell() {
         "core_min_energy_au=-10 Ha on 23Na should exclude 1s and keep (2s, 2p1/2, 2p3/2)"
     );
 }
+
+#[test]
+fn test_ccsd_core_batched_gemm_matches_direct_path() {
+    let mut cfg = DcbConfig::coulomb_only(4, Some(9), 0);
+    cfg.r_max = 12.0;
+    cfg.n_spans = 16;
+    cfg.l_max = 2;
+    let df = DiracFockAtom::solve(cfg);
+    let lcc = LccsdConfig {
+        l_max: 2,
+        n_virt_per_kappa: 2,
+        k_max: 4,
+        kernel_rank_tol: 1.0e-12,
+        max_iters: 120,
+        tol: 1.0e-12,
+        mixing: 0.6,
+        core_min_energy_au: None,
+    };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let direct = ccsd::solve_ccsd_core_impl(&cs, &lcc, None, false);
+    let batched = ccsd::solve_ccsd_core_impl(&cs, &lcc, None, true);
+    assert!(direct.is_converged() && batched.is_converged());
+    assert!(
+        (direct.e_corr_core_au - batched.e_corr_core_au).abs() < 1.0e-13,
+        "e_corr mismatch: {} vs {}",
+        direct.e_corr_core_au,
+        batched.e_corr_core_au
+    );
+    let max_diff = |a: &[f64], b: &[f64]| {
+        a.iter().zip(b.iter()).map(|(x, y)| (x - y).abs()).fold(0.0_f64, f64::max)
+    };
+    assert!(max_diff(&direct.core.t1, &batched.core.t1) < 1.0e-13);
+    assert!(max_diff(&direct.core.t2.data, &batched.core.t2.data) < 1.0e-13);
+    assert!(max_diff(&direct.hbar.f_ar, &batched.hbar.f_ar) < 1.0e-13);
+    assert!(max_diff(&direct.hbar.f_mr_bar, &batched.hbar.f_mr_bar) < 1.0e-13);
+    assert!(max_diff(&direct.hbar.f_ca_bar, &batched.hbar.f_ca_bar) < 1.0e-13);
+    for (p_a, p_b) in direct.hbar.w_ph_bar.iter().zip(batched.hbar.w_ph_bar.iter()) {
+        for (b_a, b_b) in p_a.iter().zip(p_b.iter()) {
+            for r in 0..b_a.mat.nrows() {
+                for c in 0..b_a.mat.ncols() {
+                    assert!(
+                        (b_a.mat[(r, c)] - b_b.mat[(r, c)]).abs() < 1.0e-13,
+                        "w_ph_bar mismatch at ({r},{c})"
+                    );
+                }
+            }
+        }
+    }
+}

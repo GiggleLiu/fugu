@@ -16,26 +16,8 @@
   "yb168-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026": "specified Zeeman component at finite field",
   "yb170-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026": "specified Zeeman component at finite field",
   "yb171-173.isotope_shift.6s2_1s0-6s6p_3p0.hoyt2005": "resolved hyperfine component",
-  "yb171.hyperfine_constant.4f13_5d6s2_j2.a.kawasaki2023.kawasaki2024": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.banerjee2003": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.berends1992.kleinert2016": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.chaiko1966.kleinert2016": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.deilamian1993.kleinert2016": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.grundevik1979.kleinert2016": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.kroeze2025": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_1p1.a.liening1985.kleinert2016": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_3p1.a.atkinson2019": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_3p1.a.kroeze2025": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s6p_3p2.a.kroeze2025": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_splitting.5d6s_3d1.beloy2012": "The magnetic-dipole calculation requires one valence electron",
-  "yb171.hyperfine_splitting.6s5f_3f2.barber2008": "The magnetic-dipole calculation requires one valence electron",
+  "yb171.hyperfine_constant.4f13_5d6s2_j2.a.kawasaki2023.kawasaki2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "yb171.hyperfine_splitting.6s5f_3f2.barber2008": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
   "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003": "resolved hyperfine component",
   "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016": "resolved hyperfine component",
   "yb171f12.isotope_shift.6s2_1s0-6s6p_1p1.deilamian1993.banerjee2003": "resolved hyperfine component",
@@ -54,17 +36,11 @@
   "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016": "resolved hyperfine component",
   "yb171f32.isotope_shift.6s2_1s0-6s6p_1p1.loftus2001.kleinert2016": "resolved hyperfine component",
   "yb172-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026": "specified Zeeman component at finite field",
-  "yb173.hyperfine_constant.4f13_5d6s2_j2.a.abc.kawasaki2024": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.4f13_5d6s2_j2.a.kawasaki2024": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.4f13_5d6s2_j2.b.abc.kawasaki2024": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.4f13_5d6s2_j2.b.kawasaki2024": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.4f13_5d6s2_j2.c.kawasaki2024": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.6s6p_1p1.a.banerjee2003": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.6s6p_1p1.b.banerjee2003": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.6s6p_3p1.a.atkinson2019": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019": "The magnetic-dipole calculation requires one valence electron",
-  "yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019": "The magnetic-dipole calculation requires one valence electron",
+  "yb173.hyperfine_constant.4f13_5d6s2_j2.a.abc.kawasaki2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "yb173.hyperfine_constant.4f13_5d6s2_j2.a.kawasaki2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "yb173.hyperfine_constant.4f13_5d6s2_j2.b.abc.kawasaki2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "yb173.hyperfine_constant.4f13_5d6s2_j2.b.kawasaki2024": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "yb173.hyperfine_constant.4f13_5d6s2_j2.c.kawasaki2024": "The magnetic-octupole operator for C is unavailable",
   "yb173f32.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003": "resolved hyperfine component",
   "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.banerjee2003": "resolved hyperfine component",
   "yb173f52.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016": "resolved hyperfine component",
@@ -85,6 +61,8 @@
   "yb176-174.isotope_shift.6s2_1s0-6s6p_3p2.ishiyama2026": "specified Zeeman component at finite field"
  },
  "skip": {
+  "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025": "Table S27 of Peper et al. 2025 swaps the printed experimental polarizabilities of nu_Fc=1 = 31.5144948 (25.6(14) vs MQDT -63.5) and nu_Fc=1 = 31.7152997 (-63.4(11) vs MQDT 31.8); kept as printed in Yb.json and skipped until a published erratum resolves the swap.",
+  "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025": "Table S27 of Peper et al. 2025 swaps the printed experimental polarizabilities of nu_Fc=1 = 31.5144948 (25.6(14) vs MQDT -63.5) and nu_Fc=1 = 31.7152997 (-63.4(11) vs MQDT 31.8); kept as printed in Yb.json and skipped until a published erratum resolves the swap.",
   "yb174.transition_frequency.6s30d_3d2-6s31p_1p1.peper2025": "The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.",
   "yb174.transition_frequency.6s31d_3d2-6s32p_1p1.peper2025": "The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.",
   "yb174.transition_frequency.6s33d_3d2-6s34p_1p1.peper2025": "The source labels this upper state inconsistently. Table S19 of Peper et al. 2025 gives the state it calls 6snp 1P1 an energy (50 291.495 583 cm^-1 at n = 31) that differs by 1.7 cm^-1 from the energy Table S18 of the same paper gives the same label (50 293.204 338 cm^-1). The frequency is as printed, but the row cannot be tied to one fugu state.",
@@ -230,52 +208,6 @@
   "yb171.other_stark_shift.s_f1-2.nu66.6770495.peper2025": "Need an exact CLI field grid point, resolved magnetic sublevel and its pointwise uncertainty",
   "yb171.other_stark_shift.s_f1-2.nu67.6753964.peper2025": "Need an exact CLI field grid point, resolved magnetic sublevel and its pointwise uncertainty",
   "yb171.other_zeeman.6s6p_3p0.kroeze2025": "Need the differential slope for the resolved magnetic sublevels and field regime",
-  "yb171.stark_polarizability.d_f3-2.nu29.2877938.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu31.2873408.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu31.2873408.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu33.2870187.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu33.2870187.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu35.2867706.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu35.2867706.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu39.2864065.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu39.2864065.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu40.2863344.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu40.2863344.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu41.2862680.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu41.2862680.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu42.2862067.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu42.2862067.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu43.2861499.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu43.2861499.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu44.2860971.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu44.2860971.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu45.2860479.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu45.2860479.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu46.2860020.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu47.2859589.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu47.2859589.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu48.2859185.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f3-2.nu48.2859185.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu27.2840767.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu30.2830568.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu30.2830568.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf5-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf5-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf5-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf5-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf5-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu48.2813279.mf1-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
-  "yb171.stark_polarizability.d_f5-2.nu48.2813279.mf3-2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7)' has no verified conversion for this output",
   "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2.cg.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f3_2.kawasaki2023.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb171.transition_frequency.6s2_1s0-4f13_5d6s2_j2_f5_2.kawasaki2023.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -354,80 +286,16 @@
   "yb174.quantum_defect.6sns_3s1.delta4.wilson2022": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
   "yb174.quantum_defect.6sns_3s1.delta6.wilson2022": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
   "yb174.quantum_defect.6sns_3s1.delta8.wilson2022": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
-  "yb174.stark_polarizability.6s40d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s40d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s41d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s41d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s42d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s42d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s43d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s43d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s44d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s45d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s45d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s47d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s47d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s49d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s49d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s50d_3d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s50d_3d2.mj2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s51d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s51d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s52d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s52d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s53d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s53d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s53d_3d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s53d_3d2.mj2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s56d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s56d_3d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s56d_3d2.mj2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s57d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s57d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s58d_1d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s58d_1d2.mj1.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s59d_3d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s59d_3d2.mj2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s62d_3d2.mj0.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.stark_polarizability.6s62d_3d2.mj2.kuroda2025": "Unit 'h mHz/(V/cm)^2 (alpha0/nu6s^7)' has no verified conversion for this output",
-  "yb174.transition_frequency.6s28d_1d2-6s29s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s29d_1d2-6s30s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
   "yb174.transition_frequency.6s2_1s0-4f13_5d6s2_j2.kawasaki2024": "State '4f13 5d6s2 (J = 2)' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb174.transition_frequency.6s30d_1d2-6s31s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s31d_1d2-6s32s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s32d_1d2-6s33d_1d2.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s32d_1d2-6s33s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s33d_1d2-6s34d_1d2.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s33d_1d2-6s34s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s34d_1d2-6s35d_1d2.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s34d_1d2-6s35s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s34s_1s0-6s35s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s35d_1d2-6s36d_1d2.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s35d_1d2-6s36s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
   "yb174.transition_frequency.6s35d_3f3-6s35f_3f3.kuroda2025": "State '6s35d 3F3' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.transition_frequency.6s35f_3f2-6s35f_3f2.kuroda2025": "The row lists the same state twice for a nonzero interval. Which endpoint is intended?",
-  "yb174.transition_frequency.6s35s_1s0-6s36s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s36d_1d2-6s37d_1d2.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s36d_1d2-6s37s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s36s_1s0-6s37s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s37d_1d2-6s38d_1d2.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s37d_1d2-6s38s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
   "yb174.transition_frequency.6s37d_3f3-6s37f_3f3.kuroda2025": "State '6s37d 3F3' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.transition_frequency.6s37f_3f3-6s37f_3f2.kuroda2025": "The initial state in the table conflicts with the caption. Which state is intended?",
-  "yb174.transition_frequency.6s37s_1s0-6s38s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
   "yb174.transition_frequency.6s38d_1d2-6s34g_+_g4.kuroda2025": "State '6s34g + G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.transition_frequency.6s38d_1d2-6s34g_-_g4.kuroda2025": "State '6s34g - G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb174.transition_frequency.6s38d_1d2-6s39d_1d2.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s38d_1d2-6s39s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
   "yb174.transition_frequency.6s38f_3f2-6s38f_3f2.kuroda2025": "The row lists the same state twice for a nonzero interval. Which endpoint is intended?",
-  "yb174.transition_frequency.6s38s_1s0-6s39s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s39d_1d2-6s40s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s39s_1s0-6s40s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
   "yb174.transition_frequency.6s41d_1d2-6s37g_+_g4.kuroda2025": "State '6s37g + G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.transition_frequency.6s41d_1d2-6s37g_-_g4.kuroda2025": "State '6s37g - G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
-  "yb174.transition_frequency.6s42d_1d2-6s43s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s42s_1s0-6s43s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
-  "yb174.transition_frequency.6s43d_1d2-6s44s_1s0.half.lehec2018": "Reference records a laser or microwave photon frequency, rather than the full interval",
   "yb174.transition_frequency.6s45d_1d2-6s41g_+_g4.kuroda2025": "State '6s41g + G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.transition_frequency.6s45d_1d2-6s41g_-_g4.kuroda2025": "State '6s41g - G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
   "yb174.transition_frequency.6s51d_1d2-6s46g_+_g4.kuroda2025": "State '6s46g + G4' needs a unique supported LSJ or upper-threshold (nu, L, F) label",
@@ -2812,6 +2680,274 @@
    "generated": true
   },
   {
+   "id": "yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025",
+   "row": "yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "5_3D1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025",
+   "row": "yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "5_3D2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.banerjee2003",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.banerjee2003",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.berends1992.kleinert2016",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.berends1992.kleinert2016",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.chaiko1966.kleinert2016",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.chaiko1966.kleinert2016",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.deilamian1993.kleinert2016",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.deilamian1993.kleinert2016",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.grundevik1979.kleinert2016",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.grundevik1979.kleinert2016",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.kroeze2025",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.kroeze2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_1p1.a.liening1985.kleinert2016",
+   "row": "yb171.hyperfine_constant.6s6p_1p1.a.liening1985.kleinert2016",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_3p1.a.atkinson2019",
+   "row": "yb171.hyperfine_constant.6s6p_3p1.a.atkinson2019",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_3P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_3p1.a.kroeze2025",
+   "row": "yb171.hyperfine_constant.6s6p_3p1.a.kroeze2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_3P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019",
+   "row": "yb171.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_3P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s6p_3p2.a.kroeze2025",
+   "row": "yb171.hyperfine_constant.6s6p_3p2.a.kroeze2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "6_3P2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025",
+   "row": "yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "171Yb",
+    "7_3S1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.hyperfine_splitting.5d6s_3d1.beloy2012",
+   "row": "yb171.hyperfine_splitting.5d6s_3d1.beloy2012",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 171Yb 5_3D1"
+   },
+   "expr": "abs(1.5 * a.a_mhz) / 1000",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb171.ionization_energy.6s2_1s0.kroeze2025",
    "row": "yb171.ionization_energy.6s2_1s0.kroeze2025",
    "class": "catalog_input",
@@ -3808,6 +3944,834 @@
    "generated": true
   },
   {
+   "id": "yb171.stark_polarizability.d_f3-2.nu29.2877938.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu29.2877938.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "29.2877938_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.05409951756577142,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu31.2873408.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu31.2873408.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "31.2873408_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.03407371059878353,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu31.2873408.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu31.2873408.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "31.2873408_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.03407371059878353,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu33.2870187.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu33.2870187.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "33.2870187_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.022083896347329414,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu33.2870187.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu33.2870187.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "33.2870187_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.022083896347329414,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu35.2867706.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu35.2867706.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "35.2867706_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.014679680429322519,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu35.2867706.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu35.2867706.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "35.2867706_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.014679680429322519,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu39.2864065.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu39.2864065.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "39.2864065_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.00692315185795065,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu39.2864065.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu39.2864065.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "39.2864065_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.00692315185795065,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu40.2863344.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu40.2863344.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "40.2863344_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.00580624993986822,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu40.2863344.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu40.2863344.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "40.2863344_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.00580624993986822,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu41.2862680.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu41.2862680.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "41.2862680_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.004890582714004353,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu41.2862680.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu41.2862680.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "41.2862680_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.004890582714004353,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu42.2862067.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu42.2862067.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "42.2862067_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.004136270204560213,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu42.2862067.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu42.2862067.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "42.2862067_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.004136270204560213,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu43.2861499.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu43.2861499.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "43.2861499_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0035120224749654962,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu43.2861499.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu43.2861499.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "43.2861499_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0035120224749654962,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu44.2860971.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu44.2860971.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "44.2860971_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0029931476752626317,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu44.2860971.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu44.2860971.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "44.2860971_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0029931476752626317,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu45.2860479.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu45.2860479.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "45.2860479_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0025600535448401596,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu45.2860479.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu45.2860479.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "45.2860479_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0025600535448401596,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu46.2860020.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu46.2860020.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "46.2860020_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0021971125840994318,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu47.2859589.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu47.2859589.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "47.2859589_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0018917972818458437,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu47.2859589.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu47.2859589.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "47.2859589_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0018917972818458437,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu48.2859185.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu48.2859185.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "48.2859185_D_F3/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0016340168131782201,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f3-2.nu48.2859185.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f3-2.nu48.2859185.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "48.2859185_D_F3/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0016340168131782201,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu27.2840767.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu27.2840767.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "27.2840767_D_F5/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.08884544518672365,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu30.2830568.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu30.2830568.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "30.2830568_D_F5/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0428155987836178,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu30.2830568.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu30.2830568.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "30.2830568_D_F5/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0428155987836178,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "33.2824685_D_F5/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.02210503935774909,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "33.2824685_D_F5/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.02210503935774909,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf5-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu33.2824685.mf5-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "33.2824685_D_F5/2",
+    "--mj",
+    "2.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.02210503935774909,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "36.2820774_D_F5/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.012082449308567434,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "36.2820774_D_F5/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.012082449308567434,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf5-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu36.2820774.mf5-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "36.2820774_D_F5/2",
+    "--mj",
+    "2.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.012082449308567434,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "39.2818018_D_F5/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.006928834686695482,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "39.2818018_D_F5/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.006928834686695482,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf5-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu39.2818018.mf5-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "39.2818018_D_F5/2",
+    "--mj",
+    "2.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.006928834686695482,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "42.2815999_D_F5/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.004139425912815789,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "42.2815999_D_F5/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.004139425912815789,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf5-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu42.2815999.mf5-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "42.2815999_D_F5/2",
+    "--mj",
+    "2.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.004139425912815789,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "45.2814471_D_F5/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0025618748911369377,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "45.2814471_D_F5/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0025618748911369377,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf5-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu45.2814471.mf5-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "45.2814471_D_F5/2",
+    "--mj",
+    "2.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0025618748911369377,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu48.2813279.mf1-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu48.2813279.mf1-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "48.2813279_D_F5/2",
+    "--mj",
+    "0.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0016351046623552133,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb171.stark_polarizability.d_f5-2.nu48.2813279.mf3-2.kuroda2025",
+   "row": "yb171.stark_polarizability.d_f5-2.nu48.2813279.mf3-2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "171Yb",
+    "48.2813279_D_F5/2",
+    "--mj",
+    "1.5"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 0.0016351046623552133,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025",
    "row": "yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025",
    "class": "stark_polarizability",
@@ -3864,38 +4828,6 @@
     "stark",
     "171Yb",
     "30.5194120_S_F1/2"
-   ],
-   "value": "alpha_dc_mhz_per_vcm2",
-   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
-   "scale": 1.0,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025",
-   "row": "yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025",
-   "class": "stark_polarizability",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "stark",
-    "171Yb",
-    "31.5144948_S_F1/2"
-   ],
-   "value": "alpha_dc_mhz_per_vcm2",
-   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
-   "scale": 1.0,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025",
-   "row": "yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025",
-   "class": "stark_polarizability",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "stark",
-    "171Yb",
-    "31.7152997_S_F1/2"
    ],
    "value": "alpha_dc_mhz_per_vcm2",
    "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
@@ -6581,6 +7513,96 @@
    "generated": true
   },
   {
+   "id": "yb173.hyperfine_constant.6s6p_1p1.a.banerjee2003",
+   "row": "yb173.hyperfine_constant.6s6p_1p1.a.banerjee2003",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "173Yb",
+    "6_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb173.hyperfine_constant.6s6p_1p1.b.banerjee2003",
+   "row": "yb173.hyperfine_constant.6s6p_1p1.b.banerjee2003",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "173Yb",
+    "6_1P1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb173.hyperfine_constant.6s6p_3p1.a.atkinson2019",
+   "row": "yb173.hyperfine_constant.6s6p_3p1.a.atkinson2019",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "173Yb",
+    "6_3P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019",
+   "row": "yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "173Yb",
+    "6_3P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019",
+   "row": "yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "173Yb",
+    "6_3P1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019",
+   "row": "yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "173Yb",
+    "6_3P1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb173.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
    "row": "yb173.isotope_shift.6s2_1s0-5d6s_3d1.kroeze2025",
    "class": "isotope_shift",
@@ -7613,6 +8635,32 @@
    "generated": true
   },
   {
+   "id": "yb174.stark_polarizability.6s40d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s40d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 40_1D2 --mj 0",
+    "b": "level 174Yb 40_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s40d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s40d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 40_1D2 --mj 1",
+    "b": "level 174Yb 40_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.stark_polarizability.6s40s_1s0.peper2025",
    "row": "yb174.stark_polarizability.6s40s_1s0.peper2025",
    "class": "stark_polarizability",
@@ -7665,6 +8713,32 @@
    "generated": true
   },
   {
+   "id": "yb174.stark_polarizability.6s41d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s41d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 41_1D2 --mj 0",
+    "b": "level 174Yb 41_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s41d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s41d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 41_1D2 --mj 1",
+    "b": "level 174Yb 41_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.stark_polarizability.6s41s_1s0.peper2025",
    "row": "yb174.stark_polarizability.6s41s_1s0.peper2025",
    "class": "stark_polarizability",
@@ -7677,6 +8751,32 @@
    "value": "alpha_dc_mhz_per_vcm2",
    "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
    "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s42d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s42d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 42_1D2 --mj 0",
+    "b": "level 174Yb 42_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s42d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s42d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 42_1D2 --mj 1",
+    "b": "level 174Yb 42_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
    "judge": true,
    "generated": true
   },
@@ -7697,6 +8797,32 @@
    "generated": true
   },
   {
+   "id": "yb174.stark_polarizability.6s43d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s43d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 43_1D2 --mj 0",
+    "b": "level 174Yb 43_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s43d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s43d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 43_1D2 --mj 1",
+    "b": "level 174Yb 43_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.stark_polarizability.6s43s_1s0.peper2025",
    "row": "yb174.stark_polarizability.6s43s_1s0.peper2025",
    "class": "stark_polarizability",
@@ -7713,6 +8839,19 @@
    "generated": true
   },
   {
+   "id": "yb174.stark_polarizability.6s44d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s44d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 44_1D2 --mj 1",
+    "b": "level 174Yb 44_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.stark_polarizability.6s44s_1s0.peper2025",
    "row": "yb174.stark_polarizability.6s44s_1s0.peper2025",
    "class": "stark_polarizability",
@@ -7725,6 +8864,32 @@
    "value": "alpha_dc_mhz_per_vcm2",
    "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
    "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s45d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s45d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 45_1D2 --mj 0",
+    "b": "level 174Yb 45_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s45d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s45d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 45_1D2 --mj 1",
+    "b": "level 174Yb 45_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
    "judge": true,
    "generated": true
   },
@@ -7761,6 +8926,32 @@
    "generated": true
   },
   {
+   "id": "yb174.stark_polarizability.6s47d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s47d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 47_1D2 --mj 0",
+    "b": "level 174Yb 47_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s47d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s47d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 47_1D2 --mj 1",
+    "b": "level 174Yb 47_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.stark_polarizability.6s47s_1s0.peper2025",
    "row": "yb174.stark_polarizability.6s47s_1s0.peper2025",
    "class": "stark_polarizability",
@@ -7793,6 +8984,32 @@
    "generated": true
   },
   {
+   "id": "yb174.stark_polarizability.6s49d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s49d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 49_1D2 --mj 0",
+    "b": "level 174Yb 49_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s49d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s49d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 49_1D2 --mj 1",
+    "b": "level 174Yb 49_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.stark_polarizability.6s49s_1s0.peper2025",
    "row": "yb174.stark_polarizability.6s49s_1s0.peper2025",
    "class": "stark_polarizability",
@@ -7809,6 +9026,32 @@
    "generated": true
   },
   {
+   "id": "yb174.stark_polarizability.6s50d_3d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s50d_3d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 50_3D2 --mj 0",
+    "b": "level 174Yb 50_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s50d_3d2.mj2.kuroda2025",
+   "row": "yb174.stark_polarizability.6s50d_3d2.mj2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 50_3D2 --mj 2",
+    "b": "level 174Yb 50_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.stark_polarizability.6s50s_1s0.peper2025",
    "row": "yb174.stark_polarizability.6s50s_1s0.peper2025",
    "class": "stark_polarizability",
@@ -7821,6 +9064,287 @@
    "value": "alpha_dc_mhz_per_vcm2",
    "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
    "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s51d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s51d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 51_1D2 --mj 0",
+    "b": "level 174Yb 51_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s51d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s51d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 51_1D2 --mj 1",
+    "b": "level 174Yb 51_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s52d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s52d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 52_1D2 --mj 0",
+    "b": "level 174Yb 52_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s52d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s52d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 52_1D2 --mj 1",
+    "b": "level 174Yb 52_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s53d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s53d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 53_1D2 --mj 0",
+    "b": "level 174Yb 53_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s53d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s53d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 53_1D2 --mj 1",
+    "b": "level 174Yb 53_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s53d_3d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s53d_3d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 53_3D2 --mj 0",
+    "b": "level 174Yb 53_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s53d_3d2.mj2.kuroda2025",
+   "row": "yb174.stark_polarizability.6s53d_3d2.mj2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 53_3D2 --mj 2",
+    "b": "level 174Yb 53_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s56d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s56d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 56_1D2 --mj 1",
+    "b": "level 174Yb 56_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s56d_3d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s56d_3d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 56_3D2 --mj 0",
+    "b": "level 174Yb 56_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s56d_3d2.mj2.kuroda2025",
+   "row": "yb174.stark_polarizability.6s56d_3d2.mj2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 56_3D2 --mj 2",
+    "b": "level 174Yb 56_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s57d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s57d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 57_1D2 --mj 0",
+    "b": "level 174Yb 57_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s57d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s57d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 57_1D2 --mj 1",
+    "b": "level 174Yb 57_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s58d_1d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s58d_1d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 58_1D2 --mj 0",
+    "b": "level 174Yb 58_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s58d_1d2.mj1.kuroda2025",
+   "row": "yb174.stark_polarizability.6s58d_1d2.mj1.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 58_1D2 --mj 1",
+    "b": "level 174Yb 58_1D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s59d_3d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s59d_3d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 59_3D2 --mj 0",
+    "b": "level 174Yb 59_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s59d_3d2.mj2.kuroda2025",
+   "row": "yb174.stark_polarizability.6s59d_3d2.mj2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 59_3D2 --mj 2",
+    "b": "level 174Yb 59_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s62d_3d2.mj0.kuroda2025",
+   "row": "yb174.stark_polarizability.6s62d_3d2.mj0.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 62_3D2 --mj 0",
+    "b": "level 174Yb 62_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.stark_polarizability.6s62d_3d2.mj2.kuroda2025",
+   "row": "yb174.stark_polarizability.6s62d_3d2.mj2.kuroda2025",
+   "class": "stark_polarizability",
+   "basis": "model",
+   "cmds": {
+    "a": "stark 174Yb 62_3D2 --mj 2",
+    "b": "level 174Yb 62_3D2"
+   },
+   "expr": "a.alpha_dc_mhz_per_vcm2 * 1e9 / (b.nu * b.nu * b.nu * b.nu * b.nu * b.nu * b.nu)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s28d_1d2-6s29s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s28d_1d2-6s29s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "28_1D2",
+    "29_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s29d_1d2-6s30s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s29d_1d2-6s30s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "29_1D2",
+    "30_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
    "judge": true,
    "generated": true
   },
@@ -7911,6 +9435,23 @@
    "judge": false,
    "generated": true,
    "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "yb174.transition_frequency.6s30d_1d2-6s31s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s30d_1d2-6s31s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "30_1D2",
+    "31_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
   },
   {
    "id": "yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025",
@@ -8131,6 +9672,23 @@
    "why_not_judge": "the model's parameters come from this paper"
   },
   {
+   "id": "yb174.transition_frequency.6s31d_1d2-6s32s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s31d_1d2-6s32s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "31_1D2",
+    "32_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025",
    "row": "yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025",
    "class": "transition_frequency",
@@ -8216,6 +9774,40 @@
    "judge": false,
    "generated": true,
    "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb174.transition_frequency.6s32d_1d2-6s33d_1d2.half.lehec2018",
+   "row": "yb174.transition_frequency.6s32d_1d2-6s33d_1d2.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "32_1D2",
+    "33_1D2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s32d_1d2-6s33s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s32d_1d2-6s33s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "32_1D2",
+    "33_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
   },
   {
    "id": "yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025",
@@ -8350,6 +9942,40 @@
    "why_not_judge": "the model's parameters come from this paper"
   },
   {
+   "id": "yb174.transition_frequency.6s33d_1d2-6s34d_1d2.half.lehec2018",
+   "row": "yb174.transition_frequency.6s33d_1d2-6s34d_1d2.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "33_1D2",
+    "34_1D2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s33d_1d2-6s34s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s33d_1d2-6s34s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "33_1D2",
+    "34_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s33d_3d2-6s34p_3p0.peper2025",
    "row": "yb174.transition_frequency.6s33d_3d2-6s34p_3p0.peper2025",
    "class": "transition_frequency",
@@ -8437,6 +10063,40 @@
    "why_not_judge": "the model's parameters come from this paper"
   },
   {
+   "id": "yb174.transition_frequency.6s34d_1d2-6s35d_1d2.half.lehec2018",
+   "row": "yb174.transition_frequency.6s34d_1d2-6s35d_1d2.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "34_1D2",
+    "35_1D2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s34d_1d2-6s35s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s34d_1d2-6s35s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "34_1D2",
+    "35_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s34d_3d2-6s35p_3p0.peper2025",
    "row": "yb174.transition_frequency.6s34d_3d2-6s35p_3p0.peper2025",
    "class": "transition_frequency",
@@ -8519,6 +10179,23 @@
     "value": "[n=34].energy_cm",
     "sigma": "[n=34].uncertainty.binding_energy_cm_unc"
    },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s34s_1s0-6s35s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s34s_1s0-6s35s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "34_1S0",
+    "35_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
    "judge": true,
    "generated": true
   },
@@ -8611,6 +10288,40 @@
    "why_not_judge": "the model's parameters come from this paper"
   },
   {
+   "id": "yb174.transition_frequency.6s35d_1d2-6s36d_1d2.half.lehec2018",
+   "row": "yb174.transition_frequency.6s35d_1d2-6s36d_1d2.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "35_1D2",
+    "36_1D2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s35d_1d2-6s36s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s35d_1d2-6s36s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "35_1D2",
+    "36_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s35d_3d2-6s36p_3p0.peper2025",
    "row": "yb174.transition_frequency.6s35d_3d2-6s36p_3p0.peper2025",
    "class": "transition_frequency",
@@ -8697,6 +10408,23 @@
    "generated": true
   },
   {
+   "id": "yb174.transition_frequency.6s35s_1s0-6s36s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s35s_1s0-6s36s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "35_1S0",
+    "36_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025",
    "row": "yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025",
    "class": "catalog_input",
@@ -8741,6 +10469,40 @@
    "why_not_judge": "the model's parameters come from this paper"
   },
   {
+   "id": "yb174.transition_frequency.6s36d_1d2-6s37d_1d2.half.lehec2018",
+   "row": "yb174.transition_frequency.6s36d_1d2-6s37d_1d2.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "36_1D2",
+    "37_1D2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s36d_1d2-6s37s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s36d_1d2-6s37s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "36_1D2",
+    "37_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s36d_3d2-6s38p_3p2.peper2025",
    "row": "yb174.transition_frequency.6s36d_3d2-6s38p_3p2.peper2025",
    "class": "transition_frequency",
@@ -8780,6 +10542,57 @@
     "value": "[n=36].energy_cm",
     "sigma": "[n=36].uncertainty.binding_energy_cm_unc"
    },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s36s_1s0-6s37s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s36s_1s0-6s37s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "36_1S0",
+    "37_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s37d_1d2-6s38d_1d2.half.lehec2018",
+   "row": "yb174.transition_frequency.6s37d_1d2-6s38d_1d2.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "37_1D2",
+    "38_1D2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s37d_1d2-6s38s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s37d_1d2-6s38s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "37_1D2",
+    "38_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
    "judge": true,
    "generated": true
   },
@@ -8827,6 +10640,23 @@
    "generated": true
   },
   {
+   "id": "yb174.transition_frequency.6s37s_1s0-6s38s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s37s_1s0-6s38s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "37_1S0",
+    "38_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025",
    "row": "yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025",
    "class": "catalog_input",
@@ -8869,6 +10699,40 @@
    "judge": false,
    "generated": true,
    "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb174.transition_frequency.6s38d_1d2-6s39d_1d2.half.lehec2018",
+   "row": "yb174.transition_frequency.6s38d_1d2-6s39d_1d2.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "38_1D2",
+    "39_1D2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s38d_1d2-6s39s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s38d_1d2-6s39s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "38_1D2",
+    "39_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
   },
   {
    "id": "yb174.transition_frequency.6s38d_3d2-6s40p_3p2.peper2025",
@@ -8958,6 +10822,23 @@
    "why_not_judge": "the model's parameters come from this paper"
   },
   {
+   "id": "yb174.transition_frequency.6s38s_1s0-6s39s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s38s_1s0-6s39s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "38_1S0",
+    "39_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s39d_1d2-6s40d_1d2.maeda1992",
    "row": "yb174.transition_frequency.6s39d_1d2-6s40d_1d2.maeda1992",
    "class": "transition_frequency",
@@ -8997,6 +10878,23 @@
     "value": "[n=39].energy_cm",
     "sigma": "[n=39].uncertainty.binding_energy_cm_unc"
    },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s39d_1d2-6s40s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s39d_1d2-6s40s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "39_1D2",
+    "40_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
    "judge": true,
    "generated": true
   },
@@ -9087,6 +10985,23 @@
    "judge": false,
    "generated": true,
    "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb174.transition_frequency.6s39s_1s0-6s40s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s39s_1s0-6s40s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "39_1S0",
+    "40_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
   },
   {
    "id": "yb174.transition_frequency.6s40d_1d2-6s38f_3f3.kuroda2025",
@@ -9698,6 +11613,23 @@
    "why_not_judge": "the model's parameters come from this paper"
   },
   {
+   "id": "yb174.transition_frequency.6s42d_1d2-6s43s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s42d_1d2-6s43s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "42_1D2",
+    "43_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025",
    "row": "yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025",
    "class": "catalog_input",
@@ -9784,6 +11716,23 @@
    "judge": false,
    "generated": true,
    "why_not_judge": "the model's parameters come from this paper"
+  },
+  {
+   "id": "yb174.transition_frequency.6s42s_1s0-6s43s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s42s_1s0-6s43s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "42_1S0",
+    "43_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
+   "judge": true,
+   "generated": true
   },
   {
    "id": "yb174.transition_frequency.6s43d_1d2-6s40f_3f3.kuroda2025",
@@ -9913,6 +11862,23 @@
     "value": "[n=43].energy_cm",
     "sigma": "[n=43].uncertainty.binding_energy_cm_unc"
    },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "yb174.transition_frequency.6s43d_1d2-6s44s_1s0.half.lehec2018",
+   "row": "yb174.transition_frequency.6s43d_1d2-6s44s_1s0.half.lehec2018",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "174Yb",
+    "43_1D2",
+    "44_1S0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 500.0,
    "judge": true,
    "generated": true
   },

@@ -2,32 +2,9 @@
  "schema_version": 1,
  "element": "K",
  "ground_truth": "K.json",
- "not_available": {
-  "k39.hyperfine_constant.3d3_2_b.sieradzan1997": "The electric-quadrupole operator for B is unavailable",
-  "k39.hyperfine_constant.4p3_2_b.allegrini2022_wa": "The electric-quadrupole operator for B is unavailable",
-  "k39.hyperfine_constant.4p3_2_b.das2008": "The electric-quadrupole operator for B is unavailable",
-  "k39.hyperfine_constant.4p3_2_b.tiecke": "The electric-quadrupole operator for B is unavailable",
-  "k39.hyperfine_constant.5p3_2_b.aiv1977": "The electric-quadrupole operator for B is unavailable",
-  "k39.hyperfine_constant.6d3_2_b.glodz1985a": "The electric-quadrupole operator for B is unavailable",
-  "k39.hyperfine_constant.6p3_2_b.aiv1977": "The electric-quadrupole operator for B is unavailable",
-  "k40.hyperfine_constant.3d3_2_b.sieradzan1997": "The electric-quadrupole operator for B is unavailable",
-  "k40.hyperfine_constant.3d5_2_b.sieradzan1997": "The electric-quadrupole operator for B is unavailable",
-  "k40.hyperfine_constant.4p3_2_b.bendali1981": "The electric-quadrupole operator for B is unavailable",
-  "k40.hyperfine_constant.4p3_2_b.ney1968": "The electric-quadrupole operator for B is unavailable",
-  "k40.hyperfine_constant.4p3_2_b.tiecke": "The electric-quadrupole operator for B is unavailable",
-  "k40.hyperfine_constant.5p3_2_b.aiv1977": "The electric-quadrupole operator for B is unavailable",
-  "k41.hyperfine_constant.3d3_2_b.sieradzan1997": "The electric-quadrupole operator for B is unavailable",
-  "k41.hyperfine_constant.4p3_2_b.allegrini2022_wa": "The electric-quadrupole operator for B is unavailable",
-  "k41.hyperfine_constant.4p3_2_b.ney1969": "The electric-quadrupole operator for B is unavailable",
-  "k41.hyperfine_constant.4p3_2_b.sieradzan1995": "The electric-quadrupole operator for B is unavailable",
-  "k41.hyperfine_constant.4p3_2_b.tiecke": "The electric-quadrupole operator for B is unavailable",
-  "k41.hyperfine_constant.5p3_2_b.ney1969": "The electric-quadrupole operator for B is unavailable",
-  "k41.hyperfine_constant.6d3_2_b.glodz1985b": "The electric-quadrupole operator for B is unavailable"
- },
+ "not_available": {},
  "skip": {},
  "unreviewed": {
-  "k.lifetime.4p1_2.volz1996": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
-  "k.lifetime.4p3_2.volz1996": "Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?",
   "k.lifetime.5f.glodz2008": "State '5f' needs an unambiguous fine-structure J and no resolved F",
   "k.lifetime.6f.glodz2008": "State '6f' needs an unambiguous fine-structure J and no resolved F",
   "k.lifetime.7f.glodz2008": "State '7f' needs an unambiguous fine-structure J and no resolved F",
@@ -38,21 +15,10 @@
   "k.other.polarizability_ratio_k_na.holmgren2010": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "k.other.polarizability_ratio_rb_k.gregoire2015": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "k.other.polarizability_ratio_rb_k.holmgren2010": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
-  "k.polarizability.4p1_2.gregoire2015": "Unit 'Angstrom^3 (alpha/4 pi eps0)' has no verified conversion for this output",
-  "k.polarizability.4s.gregoire2015": "Unit 'Angstrom^3 (alpha/4 pi eps0)' has no verified conversion for this output",
-  "k.polarizability.4s.gregoire2015.au": "Need a static dipole component with a verified frequency and response convention",
-  "k.polarizability.4s.holmgren2010.abs": "Unit 'x10^-24 cm^3' has no verified conversion for this output",
-  "k.polarizability.4s.holmgren2010.rec": "Unit 'x10^-24 cm^3' has no verified conversion for this output",
-  "k.tuneout_wavelength.4s.holmgren2012": "Which isotope or isotopic mixture did the source measure?",
-  "k.tuneout_wavelength.4s.trubko2017": "Which isotope or isotopic mixture did the source measure?",
   "k39.g_factor.nuclear_gi.tiecke": "State 'nucleus (g_I)' needs an unambiguous fine-structure J and no resolved F",
   "k39.ionization_energy.4s.zhu2022": "State '4S(F=1)' needs an unambiguous fine-structure J and no resolved F",
   "k39.ionization_energy.4s1_2.lorenzen1981": "Does the ionization limit start from the ground hyperfine centre of gravity?",
-  "k39.level_energy.14p1_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
-  "k39.level_energy.14p3_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
-  "k39.level_energy.18p1_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.20s1_2.chen2020": "State '20S' needs an unambiguous fine-structure J and no resolved F",
-  "k39.level_energy.21p3_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.21s1_2.chen2020": "State '21S' needs an unambiguous fine-structure J and no resolved F",
   "k39.level_energy.24s1_2.chen2020": "State '24S' needs an unambiguous fine-structure J and no resolved F",
   "k39.level_energy.26s1_2.chen2020": "State '26S' needs an unambiguous fine-structure J and no resolved F",
@@ -66,7 +32,6 @@
   "k39.level_energy.46s1_2.chen2020": "State '46S' needs an unambiguous fine-structure J and no resolved F",
   "k39.level_energy.48d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.4p1_2.banerjee2002": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
-  "k39.level_energy.4p1_2.falke2006": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.4p3_2.banerjee2002": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.4p_fs.banerjee2002": "Need the full interval between hyperfine centres of gravity",
   "k39.level_energy.50d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
@@ -108,8 +73,6 @@
   "k39.level_energy.86s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.87d3_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.level_energy.89s1_2.zhu2022": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
-  "k39.level_energy.9p1_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
-  "k39.level_energy.9p3_2.lorenzen1983": "Does this level use the ground hyperfine centroid or the ionization limit as zero, and with which sign?",
   "k39.quantum_defect.d3_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "k39.quantum_defect.d3_2.delta0.zhu2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "k39.quantum_defect.d3_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
@@ -195,6 +158,42 @@
    "generated": true
   },
   {
+   "id": "k.lifetime.4p1_2.volz1996",
+   "row": "k.lifetime.4p1_2.volz1996",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "39K",
+    "4P1/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k.lifetime.4p3_2.volz1996",
+   "row": "k.lifetime.4p3_2.volz1996",
+   "class": "radiative_lifetime",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "lifetime",
+    "39K",
+    "4P3/2",
+    "--temp",
+    "0"
+   ],
+   "value": "tau_radiative_us",
+   "sigma": "uncertainty.tau_radiative_us_unc",
+   "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k.lifetime.5p1_2.behrends1988",
    "row": "k.lifetime.5p1_2.behrends1988",
    "class": "radiative_lifetime",
@@ -245,6 +244,116 @@
    "value": "tau_radiative_us",
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k.polarizability.4p1_2.gregoire2015",
+   "row": "k.polarizability.4p1_2.gregoire2015",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "39K",
+    "4P1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k.polarizability.4s.gregoire2015",
+   "row": "k.polarizability.4s.gregoire2015",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k.polarizability.4s.gregoire2015.au",
+   "row": "k.polarizability.4s.gregoire2015.au",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k.polarizability.4s.holmgren2010.abs",
+   "row": "k.polarizability.4s.holmgren2010.abs",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k.polarizability.4s.holmgren2010.rec",
+   "row": "k.polarizability.4s.holmgren2010.rec",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k.tuneout_wavelength.4s.holmgren2012",
+   "row": "k.tuneout_wavelength.4s.holmgren2012",
+   "class": "tuneout_wavelength",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "tuneout",
+    "39K"
+   ],
+   "value": "wavelength_nm",
+   "sigma": "uncertainty.wavelength_nm_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k.tuneout_wavelength.4s.trubko2017",
+   "row": "k.tuneout_wavelength.4s.trubko2017",
+   "class": "tuneout_wavelength",
+   "basis": "fugu CLI model, reference isotope 39K (highest catalog natural abundance)",
+   "cmd": [
+    "tuneout",
+    "39K"
+   ],
+   "value": "wavelength_nm",
+   "sigma": "uncertainty.wavelength_nm_unc",
+   "scale": 1.0,
    "judge": true,
    "generated": true
   },
@@ -385,6 +494,22 @@
     "3D3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.hyperfine_constant.3d3_2_b.sieradzan1997",
+   "row": "k39.hyperfine_constant.3d3_2_b.sieradzan1997",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "39K",
+    "3D3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "abs": true,
    "judge": true,
@@ -569,6 +694,51 @@
     "4P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.hyperfine_constant.4p3_2_b.allegrini2022_wa",
+   "row": "k39.hyperfine_constant.4p3_2_b.allegrini2022_wa",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "39K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.hyperfine_constant.4p3_2_b.das2008",
+   "row": "k39.hyperfine_constant.4p3_2_b.das2008",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "39K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.hyperfine_constant.4p3_2_b.tiecke",
+   "row": "k39.hyperfine_constant.4p3_2_b.tiecke",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "39K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -812,6 +982,21 @@
    "generated": true
   },
   {
+   "id": "k39.hyperfine_constant.5p3_2_b.aiv1977",
+   "row": "k39.hyperfine_constant.5p3_2_b.aiv1977",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "39K",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k39.hyperfine_constant.5s1_2_a.gupta1973",
    "row": "k39.hyperfine_constant.5s1_2_a.gupta1973",
    "class": "hyperfine_constant",
@@ -843,6 +1028,27 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.hyperfine_constant.6d3_2_b.glodz1985a",
+   "row": "k39.hyperfine_constant.6d3_2_b.glodz1985a",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "39K",
+    "6D3/2",
+    "--qdt-anchor",
+    "3D3/2",
+    "--ritz-mu",
+    "0.27697,-1.024911,-0.709174",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -906,6 +1112,27 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.hyperfine_constant.6p3_2_b.aiv1977",
+   "row": "k39.hyperfine_constant.6p3_2_b.aiv1977",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "39K",
+    "6P3/2",
+    "--qdt-anchor",
+    "5P3/2",
+    "--ritz-mu",
+    "1.710848,0.235437,0.11551",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1357,6 +1584,106 @@
    "generated": true
   },
   {
+   "id": "k39.level_energy.14p1_2.lorenzen1983",
+   "row": "k39.level_energy.14p1_2.lorenzen1983",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "14P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.level_energy.14p3_2.lorenzen1983",
+   "row": "k39.level_energy.14p3_2.lorenzen1983",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "14P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.level_energy.18p1_2.lorenzen1983",
+   "row": "k39.level_energy.18p1_2.lorenzen1983",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "18P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.level_energy.21p3_2.lorenzen1983",
+   "row": "k39.level_energy.21p3_2.lorenzen1983",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "21P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k39.level_energy.22p1_2.peper2019",
    "row": "k39.level_energy.22p1_2.peper2019",
    "class": "level_energy",
@@ -1632,6 +1959,57 @@
    "generated": true
   },
   {
+   "id": "k39.level_energy.4p1_2.falke2006",
+   "row": "k39.level_energy.4p1_2.falke2006",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "4P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.level_energy.4p3_2.falke2006",
+   "row": "k39.level_energy.4p3_2.falke2006",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "4P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
    "id": "k39.level_energy.50p1_2.peper2019",
    "row": "k39.level_energy.50p1_2.peper2019",
    "class": "level_energy",
@@ -1730,6 +2108,58 @@
    },
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "k39.level_energy.5p1_2.johansson1972",
+   "row": "k39.level_energy.5p1_2.johansson1972",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "5P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.level_energy.5p3_2.johansson1972",
+   "row": "k39.level_energy.5p3_2.johansson1972",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "5P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "k39.level_energy.60p1_2.peper2019",
@@ -2057,6 +2487,56 @@
    "generated": true
   },
   {
+   "id": "k39.level_energy.9p1_2.lorenzen1983",
+   "row": "k39.level_energy.9p1_2.lorenzen1983",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "9P1/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k39.level_energy.9p3_2.lorenzen1983",
+   "row": "k39.level_energy.9p3_2.lorenzen1983",
+   "class": "level_energy",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "39K",
+    "4S1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "level",
+     "39K",
+     "9P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k39.lifetime.4p1_2.tiecke",
    "row": "k39.lifetime.4p1_2.tiecke",
    "class": "radiative_lifetime",
@@ -2179,6 +2659,22 @@
    "generated": true
   },
   {
+   "id": "k40.hyperfine_constant.3d3_2_b.sieradzan1997",
+   "row": "k40.hyperfine_constant.3d3_2_b.sieradzan1997",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "40K",
+    "3D3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k40.hyperfine_constant.3d5_2_a.sieradzan1997",
    "row": "k40.hyperfine_constant.3d5_2_a.sieradzan1997",
    "class": "hyperfine_constant",
@@ -2189,6 +2685,22 @@
     "3D5/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k40.hyperfine_constant.3d5_2_b.sieradzan1997",
+   "row": "k40.hyperfine_constant.3d5_2_b.sieradzan1997",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "40K",
+    "3D5/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "abs": true,
    "judge": true,
@@ -2270,6 +2782,51 @@
    "generated": true
   },
   {
+   "id": "k40.hyperfine_constant.4p3_2_b.bendali1981",
+   "row": "k40.hyperfine_constant.4p3_2_b.bendali1981",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "40K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k40.hyperfine_constant.4p3_2_b.ney1968",
+   "row": "k40.hyperfine_constant.4p3_2_b.ney1968",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "40K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k40.hyperfine_constant.4p3_2_b.tiecke",
+   "row": "k40.hyperfine_constant.4p3_2_b.tiecke",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "40K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k40.hyperfine_constant.4s1_2_a.tiecke",
    "row": "k40.hyperfine_constant.4s1_2_a.tiecke",
    "class": "hyperfine_constant",
@@ -2310,6 +2867,21 @@
     "5P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k40.hyperfine_constant.5p3_2_b.aiv1977",
+   "row": "k40.hyperfine_constant.5p3_2_b.aiv1977",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "40K",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2441,6 +3013,22 @@
     "3D3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.hyperfine_constant.3d3_2_b.sieradzan1997",
+   "row": "k41.hyperfine_constant.3d3_2_b.sieradzan1997",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "41K",
+    "3D3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "abs": true,
    "judge": true,
@@ -2583,6 +3171,66 @@
    "generated": true
   },
   {
+   "id": "k41.hyperfine_constant.4p3_2_b.allegrini2022_wa",
+   "row": "k41.hyperfine_constant.4p3_2_b.allegrini2022_wa",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "41K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.hyperfine_constant.4p3_2_b.ney1969",
+   "row": "k41.hyperfine_constant.4p3_2_b.ney1969",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "41K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.hyperfine_constant.4p3_2_b.sieradzan1995",
+   "row": "k41.hyperfine_constant.4p3_2_b.sieradzan1995",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "41K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.hyperfine_constant.4p3_2_b.tiecke",
+   "row": "k41.hyperfine_constant.4p3_2_b.tiecke",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "41K",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k41.hyperfine_constant.4s1_2_a.tiecke",
    "row": "k41.hyperfine_constant.4s1_2_a.tiecke",
    "class": "hyperfine_constant",
@@ -2643,6 +3291,21 @@
    "generated": true
   },
   {
+   "id": "k41.hyperfine_constant.5p3_2_b.ney1969",
+   "row": "k41.hyperfine_constant.5p3_2_b.ney1969",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "41K",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "k41.hyperfine_constant.5s1_2_a.gupta1973",
    "row": "k41.hyperfine_constant.5s1_2_a.gupta1973",
    "class": "hyperfine_constant",
@@ -2674,6 +3337,28 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "k41.hyperfine_constant.6d3_2_b.glodz1985b",
+   "row": "k41.hyperfine_constant.6d3_2_b.glodz1985b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "41K",
+    "6D3/2",
+    "--qdt-anchor",
+    "3D3/2",
+    "--ritz-mu",
+    "0.27697,-1.024911,-0.709174",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "abs": true,
    "judge": true,
@@ -2978,78 +3663,6 @@
    "scale": 0.001,
    "judge": false,
    "generated": true,
-   "why_not_judge": "this row is the source of a catalog number"
-  },
-  {
-   "id": "k39.level_energy.4p3_2.falke2006",
-   "row": "k39.level_energy.4p3_2.falke2006",
-   "generated": true,
-   "class": "catalog_input",
-   "basis": "this row is the source of a catalog number",
-   "cmd": [
-    "atom",
-    "show",
-    "39K"
-   ],
-   "value": "Ip_cm.value",
-   "scale": 1.0,
-   "minus": {
-    "cmd": [
-     "atom",
-     "show",
-     "39K"
-    ],
-    "value": "quantum_defects.low_n_anchors.4P3/2.0"
-   },
-   "judge": false,
-   "why_not_judge": "this row is the source of a catalog number"
-  },
-  {
-   "id": "k39.level_energy.5p1_2.johansson1972",
-   "row": "k39.level_energy.5p1_2.johansson1972",
-   "generated": true,
-   "class": "catalog_input",
-   "basis": "this row is the source of a catalog number",
-   "cmd": [
-    "atom",
-    "show",
-    "39K"
-   ],
-   "value": "Ip_cm.value",
-   "scale": 1.0,
-   "minus": {
-    "cmd": [
-     "atom",
-     "show",
-     "39K"
-    ],
-    "value": "quantum_defects.low_n_anchors.5P1/2.0"
-   },
-   "judge": false,
-   "why_not_judge": "this row is the source of a catalog number"
-  },
-  {
-   "id": "k39.level_energy.5p3_2.johansson1972",
-   "row": "k39.level_energy.5p3_2.johansson1972",
-   "generated": true,
-   "class": "catalog_input",
-   "basis": "this row is the source of a catalog number",
-   "cmd": [
-    "atom",
-    "show",
-    "39K"
-   ],
-   "value": "Ip_cm.value",
-   "scale": 1.0,
-   "minus": {
-    "cmd": [
-     "atom",
-     "show",
-     "39K"
-    ],
-    "value": "quantum_defects.low_n_anchors.5P3/2.0"
-   },
-   "judge": false,
    "why_not_judge": "this row is the source of a catalog number"
   }
  ]

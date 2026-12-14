@@ -446,6 +446,156 @@ pub(crate) fn symmetric_eigen(h: &Mat<f64>) -> (Vec<f64>, Mat<f64>) {
     symmetric_eigen_presym(&hs)
 }
 
+/// Compute the lowest `n_roots` eigenpairs `(eigenvalues, eigenvectors)` of an already-symmetric
+/// diagonally-dominant matrix `hs` via thick-restart Block-Davidson, falling back to full dense
+/// `symmetric_eigen_presym` for small matrices or any non-converged case.
+pub(crate) fn symmetric_eigen_lowest(hs: &Mat<f64>, n_roots: usize) -> (Vec<f64>, Mat<f64>) {
+    let n = hs.nrows();
+    let k = n_roots.min(n);
+    if k == 0 {
+        return (Vec::new(), Mat::zeros(n, 0));
+    }
+    if n <= 256 || k * 6 >= n {
+        let (mut vals, vecs) = symmetric_eigen_presym(hs);
+        vals.truncate(k);
+        return (vals, vecs.subcols(0, k).to_owned());
+    }
+
+    let diag: Vec<f64> = (0..n).map(|i| hs[(i, i)]).collect();
+    let mut order: Vec<usize> = (0..n).collect();
+    order.sort_by(|&a, &b| diag[a].total_cmp(&diag[b]));
+
+    let m_target = (k + 4).min(n);
+    let m_init = (2 * m_target).min(48).min(n);
+    let max_sub = (m_target * 6).max(64).min(n);
+    let m_restart = (2 * m_target).min(max_sub.saturating_sub(m_target).max(m_target));
+
+    let mut v = Mat::<f64>::zeros(n, m_init);
+    for (col, &idx) in order.iter().take(m_init).enumerate() {
+        v[(idx, col)] = 1.0;
+    }
+    let mut w = matmul(hs, &v);
+
+    for _iter in 0..80 {
+        let m = v.ncols();
+        let t = matmul_tr_a(&v, &w);
+        let (theta, s) = symmetric_eigen(&t);
+
+        let s_target = s.subcols(0, m_target).to_owned();
+        let x = matmul(&v, &s_target);
+        let ax = matmul(&w, &s_target);
+
+        let mut converged_k = true;
+        let mut candidates: Vec<Vec<f64>> = Vec::new();
+        for j in 0..m_target {
+            let lam = theta[j];
+            let xj = mat_col_as_slice(&x, j);
+            let axj = mat_col_as_slice(&ax, j);
+            let mut r_norm2 = 0.0;
+            for i in 0..n {
+                let ri = axj[i] - lam * xj[i];
+                r_norm2 += ri * ri;
+            }
+            let r_norm = r_norm2.sqrt();
+            let tol = 1.0e-11 * (1.0 + lam.abs());
+            if j < k && r_norm > tol {
+                converged_k = false;
+            }
+            if r_norm > 0.1 * tol {
+                let mut corr = vec![0.0; n];
+                for i in 0..n {
+                    let ri = axj[i] - lam * xj[i];
+                    let diff = lam - diag[i];
+                    let denom = if diff.abs() < 1.0e-4 {
+                        if diff >= 0.0 {
+                            1.0e-4
+                        } else {
+                            -1.0e-4
+                        }
+                    } else {
+                        diff
+                    };
+                    corr[i] = ri / denom;
+                }
+                candidates.push(corr);
+            }
+        }
+
+        if converged_k {
+            return (theta[..k].to_vec(), x.subcols(0, k).to_owned());
+        }
+
+        // Thick restart when appending new directions would exceed `max_sub`.
+        if m + candidates.len() > max_sub {
+            let keep = m_restart.min(m);
+            let s_keep = s.subcols(0, keep).to_owned();
+            v = matmul(&v, &s_keep);
+            w = matmul(&w, &s_keep);
+        }
+
+        // Double modified Gram-Schmidt against `v` and already-accepted new vectors.
+        let m_cur = v.ncols();
+        let mut accepted: Vec<Vec<f64>> = Vec::new();
+        for mut q in candidates {
+            for _pass in 0..2 {
+                for col in 0..m_cur {
+                    let vc = mat_col_as_slice(&v, col);
+                    let dot_v: f64 = vc.iter().zip(q.iter()).map(|(&a, &b)| a * b).sum();
+                    for (qi, &vi) in q.iter_mut().zip(vc.iter()) {
+                        *qi -= dot_v * vi;
+                    }
+                }
+                for prev in &accepted {
+                    let dot_p: f64 = prev.iter().zip(q.iter()).map(|(&a, &b)| a * b).sum();
+                    for (qi, &pi) in q.iter_mut().zip(prev.iter()) {
+                        *qi -= dot_p * pi;
+                    }
+                }
+            }
+            let norm = q.iter().map(|x| x * x).sum::<f64>().sqrt();
+            if norm > 1.0e-10 {
+                for qi in &mut q {
+                    *qi /= norm;
+                }
+                accepted.push(q);
+                if m_cur + accepted.len() >= max_sub {
+                    break;
+                }
+            }
+        }
+
+        if accepted.is_empty() {
+            break;
+        }
+
+        let n_new = accepted.len();
+        let mut v_new = Mat::<f64>::zeros(n, n_new);
+        for (c, col_vec) in accepted.iter().enumerate() {
+            mat_col_as_slice_mut(&mut v_new, c).copy_from_slice(col_vec);
+        }
+        let w_new = matmul(hs, &v_new);
+
+        let mut v_ext = Mat::<f64>::zeros(n, m_cur + n_new);
+        let mut w_ext = Mat::<f64>::zeros(n, m_cur + n_new);
+        for c in 0..m_cur {
+            mat_col_as_slice_mut(&mut v_ext, c).copy_from_slice(mat_col_as_slice(&v, c));
+            mat_col_as_slice_mut(&mut w_ext, c).copy_from_slice(mat_col_as_slice(&w, c));
+        }
+        for c in 0..n_new {
+            mat_col_as_slice_mut(&mut v_ext, m_cur + c)
+                .copy_from_slice(mat_col_as_slice(&v_new, c));
+            mat_col_as_slice_mut(&mut w_ext, m_cur + c)
+                .copy_from_slice(mat_col_as_slice(&w_new, c));
+        }
+        v = v_ext;
+        w = w_ext;
+    }
+
+    let (mut vals, vecs) = symmetric_eigen_presym(hs);
+    vals.truncate(k);
+    (vals, vecs.subcols(0, k).to_owned())
+}
+
 /// Eigenvalues-only symmetric eigendecomposition of `h` (symmetrizing `0.5 * (h + h^T)`),
 /// returning eigenvalues sorted ascending.
 pub(crate) fn symmetric_eigenvalues(h: &Mat<f64>) -> Vec<f64> {

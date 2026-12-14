@@ -2,29 +2,7 @@
  "schema_version": 1,
  "element": "Na",
  "ground_truth": "Na.json",
- "not_available": {
-  "na23.hyperfine_constant.3p3_2.allegrini-carlsson1989-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-das2006-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-gangrsky1998-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-krist1977-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-scherf1996-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-umfer1992-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-vanwijngaarden1994-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-volz1996-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-wa-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.allegrini-yei1993-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.das2008-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.3p3_2.steck-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.4p3_2.allegrini-aiv1977-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.5p3_2.allegrini-grundevik1979-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.5p3_2.allegrini-zhu1993-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.6p3_2.allegrini-grundevik1979-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.7p3_2.allegrini-jiang1982-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.8p3_2.allegrini-jiang1982-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_constant.9p3_2.allegrini-jiang1982-b": "The electric-quadrupole operator for B is unavailable",
-  "na23.hyperfine_splitting.3p3_2f1-3p3_2f2.das2008": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
-  "na23.hyperfine_splitting.3p3_2f2-3p3_2f3.das2008": "Hyperfine intervals with J above 1/2 require the quadrupole operator"
- },
+ "not_available": {},
  "skip": {},
  "unreviewed": {
   "na23.decay_rate.3p1_2.steck": "Need a free-atom total spontaneous rate or an identified partial Einstein A multipole",
@@ -73,30 +51,8 @@
   "na23.oscillator_strength.3s1_2-3p1_2.steck": "Need to identify the fugu output and verify its oscillator_strength convention",
   "na23.oscillator_strength.3s1_2-3p3_2.steck": "Need to identify the fugu output and verify its oscillator_strength convention",
   "na23.other-fine_structure_coefficient.np.fabre1980": "Need to identify the fugu output and verify its other:fine_structure_coefficient convention",
-  "na23.other-fine_structure_interval.16p1_2-16p3_2.fabre-gallagher1977": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.17p1_2-17p3_2.fabre-gallagher1977": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.18p1_2-18p3_2.fabre-gallagher1977": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.19p1_2-19p3_2.fabre-gallagher1977": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-22d-23p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-23s-23p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.24p1_2-24p3_2.fabre1980-24s-24p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-24d-25p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-25s-25p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.27p1_2-27p3_2.fabre1980-26d-27p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.28p1_2-28p3_2.fabre1980-27d-28p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.32p1_2-32p3_2.fabre1980-32s-32p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.33p1_2-33p3_2.fabre1980-33s-33p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.34p1_2-34p3_2.fabre1980-34s-34p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.35p1_2-35p3_2.fabre1980-34s-35p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-35s-36p": "Need the full interval between hyperfine centres of gravity",
-  "na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-36s-36p": "Need the full interval between hyperfine centres of gravity",
   "na23.other-polarizability_ratio.3s1_2.holmgren2010-k": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "na23.other-polarizability_ratio.3s1_2.holmgren2010-rb": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
-  "na23.polarizability.3p3_2.steck-tensor": "Unit 'Hz/(V/cm)^2' has no verified conversion for this output",
-  "na23.polarizability.3s1_2-3p1_2.steck": "Unit 'Hz/(V/cm)^2' has no verified conversion for this output",
-  "na23.polarizability.3s1_2-3p3_2.steck": "Unit 'Hz/(V/cm)^2' has no verified conversion for this output",
-  "na23.polarizability.3s1_2.holmgren2010": "Unit 'x10^-24 cm^3' has no verified conversion for this output",
-  "na23.polarizability.3s1_2.steck": "Unit 'Hz/(V/cm)^2' has no verified conversion for this output",
   "na23.quantum_defect.nd-delta0.fabre1980": "Need one specified series and Ritz coefficient",
   "na23.quantum_defect.nf-delta0.fabre1980": "Need one specified series and Ritz coefficient",
   "na23.quantum_defect.np-deltaconstant.fabre-cooke1977": "Need one specified series and Ritz coefficient",
@@ -399,6 +355,21 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-carlsson1989-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-carlsson1989-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.3p3_2.allegrini-das2006",
    "row": "na23.hyperfine_constant.3p3_2.allegrini-das2006",
    "class": "hyperfine_constant",
@@ -409,6 +380,21 @@
     "3P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-das2006-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-das2006-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -429,6 +415,21 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-gangrsky1998-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-gangrsky1998-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.3p3_2.allegrini-krist1977",
    "row": "na23.hyperfine_constant.3p3_2.allegrini-krist1977",
    "class": "hyperfine_constant",
@@ -439,6 +440,21 @@
     "3P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-krist1977-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-krist1977-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -459,6 +475,21 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-scherf1996-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-scherf1996-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.3p3_2.allegrini-umfer1992",
    "row": "na23.hyperfine_constant.3p3_2.allegrini-umfer1992",
    "class": "hyperfine_constant",
@@ -469,6 +500,21 @@
     "3P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-umfer1992-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-umfer1992-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -489,6 +535,21 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-vanwijngaarden1994-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-vanwijngaarden1994-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.3p3_2.allegrini-volz1996",
    "row": "na23.hyperfine_constant.3p3_2.allegrini-volz1996",
    "class": "hyperfine_constant",
@@ -499,6 +560,21 @@
     "3P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-volz1996-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-volz1996-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -519,6 +595,21 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-wa-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-wa-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.3p3_2.allegrini-yei1993",
    "row": "na23.hyperfine_constant.3p3_2.allegrini-yei1993",
    "class": "hyperfine_constant",
@@ -529,6 +620,21 @@
     "3P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_constant.3p3_2.allegrini-yei1993-b",
+   "row": "na23.hyperfine_constant.3p3_2.allegrini-yei1993-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -549,6 +655,21 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.3p3_2.das2008-b",
+   "row": "na23.hyperfine_constant.3p3_2.das2008-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.3p3_2.steck",
    "row": "na23.hyperfine_constant.3p3_2.steck",
    "class": "hyperfine_constant",
@@ -559,6 +680,21 @@
     "3P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_constant.3p3_2.steck-b",
+   "row": "na23.hyperfine_constant.3p3_2.steck-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -748,6 +884,21 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.4p3_2.allegrini-aiv1977-b",
+   "row": "na23.hyperfine_constant.4p3_2.allegrini-aiv1977-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.4s1_2.allegrini-arqueros1988",
    "row": "na23.hyperfine_constant.4s1_2.allegrini-arqueros1988",
    "class": "hyperfine_constant",
@@ -826,6 +977,27 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.5p3_2.allegrini-grundevik1979-b",
+   "row": "na23.hyperfine_constant.5p3_2.allegrini-grundevik1979-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "5P3/2",
+    "--qdt-anchor",
+    "4P3/2",
+    "--ritz-mu",
+    "0.854565,0.11419,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.5p3_2.allegrini-zhu1993",
    "row": "na23.hyperfine_constant.5p3_2.allegrini-zhu1993",
    "class": "hyperfine_constant",
@@ -842,6 +1014,27 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_constant.5p3_2.allegrini-zhu1993-b",
+   "row": "na23.hyperfine_constant.5p3_2.allegrini-zhu1993-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "5P3/2",
+    "--qdt-anchor",
+    "4P3/2",
+    "--ritz-mu",
+    "0.854565,0.11419,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -931,6 +1124,27 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.6p3_2.allegrini-grundevik1979-b",
+   "row": "na23.hyperfine_constant.6p3_2.allegrini-grundevik1979-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "6P3/2",
+    "--qdt-anchor",
+    "4P3/2",
+    "--ritz-mu",
+    "0.854565,0.11419,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.6s1_2.allegrini-hawkins1977",
    "row": "na23.hyperfine_constant.6s1_2.allegrini-hawkins1977",
    "class": "hyperfine_constant",
@@ -989,6 +1203,28 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_constant.7p3_2.allegrini-jiang1982-b",
+   "row": "na23.hyperfine_constant.7p3_2.allegrini-jiang1982-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "7P3/2",
+    "--qdt-anchor",
+    "4P3/2",
+    "--ritz-mu",
+    "0.854565,0.11419,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "abs": true,
    "judge": true,
@@ -1059,6 +1295,28 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.8p3_2.allegrini-jiang1982-b",
+   "row": "na23.hyperfine_constant.8p3_2.allegrini-jiang1982-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "8P3/2",
+    "--qdt-anchor",
+    "4P3/2",
+    "--ritz-mu",
+    "0.854565,0.11419,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_constant.8s1_2.allegrini-lundberg1977",
    "row": "na23.hyperfine_constant.8s1_2.allegrini-lundberg1977",
    "class": "hyperfine_constant",
@@ -1102,6 +1360,28 @@
    "generated": true
   },
   {
+   "id": "na23.hyperfine_constant.9p3_2.allegrini-jiang1982-b",
+   "row": "na23.hyperfine_constant.9p3_2.allegrini-jiang1982-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "23Na",
+    "9P3/2",
+    "--qdt-anchor",
+    "4P3/2",
+    "--ritz-mu",
+    "0.854565,0.11419,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "na23.hyperfine_splitting.3p1_2f1-3p1_2f2.das2008",
    "row": "na23.hyperfine_splitting.3p1_2f1-3p1_2f2.das2008",
    "class": "hyperfine_splitting",
@@ -1110,6 +1390,30 @@
     "a": "hyperfine 23Na 3P1/2"
    },
    "expr": "(1.5 + 0.5) * a.a_mhz",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_splitting.3p3_2f1-3p3_2f2.das2008",
+   "row": "na23.hyperfine_splitting.3p3_2f1-3p3_2f2.das2008",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 23Na 3P3/2"
+   },
+   "expr": "(2 * a.a_mhz - 1 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.hyperfine_splitting.3p3_2f2-3p3_2f3.das2008",
+   "row": "na23.hyperfine_splitting.3p3_2f2-3p3_2f3.das2008",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 23Na 3P3/2"
+   },
+   "expr": "(3 * a.a_mhz + 1 * a.b_mhz)",
    "judge": true,
    "generated": true
   },
@@ -2864,6 +3168,524 @@
    "value": "tau_radiative_us",
    "sigma": "uncertainty.tau_radiative_us_unc",
    "scale": 1000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.16p1_2-16p3_2.fabre-gallagher1977",
+   "row": "na23.other-fine_structure_interval.16p1_2-16p3_2.fabre-gallagher1977",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "16P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "16P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.17p1_2-17p3_2.fabre-gallagher1977",
+   "row": "na23.other-fine_structure_interval.17p1_2-17p3_2.fabre-gallagher1977",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "17P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "17P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.18p1_2-18p3_2.fabre-gallagher1977",
+   "row": "na23.other-fine_structure_interval.18p1_2-18p3_2.fabre-gallagher1977",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "18P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "18P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.19p1_2-19p3_2.fabre-gallagher1977",
+   "row": "na23.other-fine_structure_interval.19p1_2-19p3_2.fabre-gallagher1977",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "19P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "19P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-22d-23p",
+   "row": "na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-22d-23p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "23P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "23P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-23s-23p",
+   "row": "na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-23s-23p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "23P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "23P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.24p1_2-24p3_2.fabre1980-24s-24p",
+   "row": "na23.other-fine_structure_interval.24p1_2-24p3_2.fabre1980-24s-24p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "24P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "24P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-24d-25p",
+   "row": "na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-24d-25p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "25P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "25P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-25s-25p",
+   "row": "na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-25s-25p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "25P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "25P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.27p1_2-27p3_2.fabre1980-26d-27p",
+   "row": "na23.other-fine_structure_interval.27p1_2-27p3_2.fabre1980-26d-27p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "27P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "27P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.28p1_2-28p3_2.fabre1980-27d-28p",
+   "row": "na23.other-fine_structure_interval.28p1_2-28p3_2.fabre1980-27d-28p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "28P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "28P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.32p1_2-32p3_2.fabre1980-32s-32p",
+   "row": "na23.other-fine_structure_interval.32p1_2-32p3_2.fabre1980-32s-32p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "32P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "32P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.33p1_2-33p3_2.fabre1980-33s-33p",
+   "row": "na23.other-fine_structure_interval.33p1_2-33p3_2.fabre1980-33s-33p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "33P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "33P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.34p1_2-34p3_2.fabre1980-34s-34p",
+   "row": "na23.other-fine_structure_interval.34p1_2-34p3_2.fabre1980-34s-34p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "34P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "34P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.35p1_2-35p3_2.fabre1980-34s-35p",
+   "row": "na23.other-fine_structure_interval.35p1_2-35p3_2.fabre1980-34s-35p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "35P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "35P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-35s-36p",
+   "row": "na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-35s-36p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "36P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "36P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-36s-36p",
+   "row": "na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-36s-36p",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "23Na",
+    "36P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "23Na",
+     "36P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.polarizability.3p3_2.steck-tensor",
+   "row": "na23.polarizability.3p3_2.steck-tensor",
+   "class": "tensor_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "alpha_tensor_au",
+   "scale": 0.00024883184708812656,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.polarizability.3s1_2-3p1_2.steck",
+   "row": "na23.polarizability.3s1_2-3p1_2.steck",
+   "class": "differential_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "23Na",
+    "3P1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "scale": 0.00024883184708812656,
+   "minus": {
+    "cmd": [
+     "pol",
+     "23Na",
+     "3S1/2"
+    ],
+    "value": "alpha_scalar_au"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.polarizability.3s1_2-3p3_2.steck",
+   "row": "na23.polarizability.3s1_2-3p3_2.steck",
+   "class": "differential_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "23Na",
+    "3P3/2"
+   ],
+   "value": "alpha_scalar_au",
+   "scale": 0.00024883184708812656,
+   "minus": {
+    "cmd": [
+     "pol",
+     "23Na",
+     "3S1/2"
+    ],
+    "value": "alpha_scalar_au"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.polarizability.3s1_2.holmgren2010",
+   "row": "na23.polarizability.3s1_2.holmgren2010",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "na23.polarizability.3s1_2.steck",
+   "row": "na23.polarizability.3s1_2.steck",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "23Na",
+    "3S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.00024883184708812656,
    "judge": true,
    "generated": true
   },

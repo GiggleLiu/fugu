@@ -2,16 +2,15 @@
 
 use std::collections::BTreeMap;
 
-#[path = "../ground_truth/mod.rs"]
-mod ground_truth;
-
 #[path = "../support/ground_truth_io.rs"]
 mod ground_truth_io;
 
+use crate::ground_truth;
 use ground_truth_io::GroundTruthCache;
 
 use ground_truth::{
-    lookup, render_scorecard, render_snapshot, CommandCache, ReferenceExclusions, Score, Status,
+    check_open_failures, lookup, render_scorecard, render_snapshot, CommandCache, FailBound,
+    OpenFailures, ReferenceExclusions, Score, Status,
 };
 use serde_json::{json, Value};
 
@@ -1096,4 +1095,77 @@ fn test_score_cache_rejects_different_build_arguments_and_damaged_entries() {
     std::fs::write(&path, b"bad").unwrap();
     assert!(fresh.read(&args).is_none());
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn test_open_failures_ratchet_checks_sign_flip_regression_and_zero_ref() {
+    let make_score = |id: &str, reference: f64, calc: f64, status: Status| Score {
+        id: id.into(),
+        row: id.into(),
+        class: "hyperfine_constant".into(),
+        basis: "model".into(),
+        quantity: "hyperfine_constant".into(),
+        unit: Some("MHz".into()),
+        judge: true,
+        status,
+        reference,
+        s_ref: Some(0.01),
+        calc: Some(calc),
+        method: vec![],
+        s_calc: None,
+        pull: None,
+        r: Some((calc - reference).abs() / 0.01),
+        e1_source: None,
+        message: None,
+    };
+
+    let mut expected = OpenFailures::default();
+    expected.fail.insert(
+        "row.nonzero".into(),
+        FailBound { max_rel_err: Some(0.05), max_abs_err: None, expected_sign: -1 },
+    );
+    expected.fail.insert(
+        "row.zero".into(),
+        FailBound { max_rel_err: None, max_abs_err: Some(0.20), expected_sign: 1 },
+    );
+
+    // Within 10% margin and matching sign -> passes.
+    let ok_scores = vec![
+        make_score("row.nonzero", -100.0, -105.4, Status::Fail), // rel_err = 0.054 <= 0.055
+        make_score("row.zero", 0.0, 0.21, Status::Fail),         // abs_err = 0.21 <= 0.22
+    ];
+    assert!(check_open_failures(&ok_scores, &expected, false).is_ok());
+
+    // > 10% relative regression on non-zero reference -> fails.
+    let regressed_rel = vec![
+        make_score("row.nonzero", -100.0, -106.0, Status::Fail), // rel_err = 0.060 > 0.055
+        make_score("row.zero", 0.0, 0.20, Status::Fail),
+    ];
+    let err = check_open_failures(&regressed_rel, &expected, false).unwrap_err();
+    assert!(err.contains("fail regressed row.nonzero"), "{err}");
+
+    // > 10% absolute regression on zero reference -> fails.
+    let regressed_abs = vec![
+        make_score("row.nonzero", -100.0, -104.0, Status::Fail),
+        make_score("row.zero", 0.0, 0.25, Status::Fail), // abs_err = 0.25 > 0.22
+    ];
+    let err = check_open_failures(&regressed_abs, &expected, false).unwrap_err();
+    assert!(err.contains("fail regressed row.zero"), "{err}");
+
+    // Sign flip even with small magnitude -> fails.
+    let flipped = vec![
+        make_score("row.nonzero", -100.0, 100.0, Status::Fail),
+        make_score("row.zero", 0.0, -0.10, Status::Fail),
+    ];
+    let err = check_open_failures(&flipped, &expected, false).unwrap_err();
+    assert!(err.contains("fail sign_flip row.nonzero"), "{err}");
+    assert!(err.contains("fail sign_flip row.zero"), "{err}");
+
+    // Previously failing row that now passes -> reported as `gone` so open_failures.json is tightened.
+    let fixed = vec![
+        make_score("row.nonzero", -100.0, -100.0, Status::Pass),
+        make_score("row.zero", 0.0, 0.20, Status::Fail),
+    ];
+    let err = check_open_failures(&fixed, &expected, false).unwrap_err();
+    assert!(err.contains("fail gone row.nonzero"), "{err}");
 }

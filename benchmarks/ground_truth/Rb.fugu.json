@@ -6,83 +6,6 @@
   "other:hyperfine_scaling_coefficient": "No fitted hyperfine scaling coefficient output",
   "rb.isotope_shift.5s-6p1_2.glaser2019": "requires a measurement-only value with positive sigma",
   "rb.isotope_shift.5s-6p3_2.glaser2019": "requires a measurement-only value with positive sigma",
-  "rb85.hyperfine_constant.10d3_2.allegrini-gkm93-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.11d3_2.allegrini-gkm93-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.4d3_2.allegrini-moon09-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.4d5_2.allegrini-leemoon15-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.4d5_2.allegrini-wa-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5d3_2.allegrini-nez93-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5d5_2.allegrini-grove95-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5d5_2.allegrini-nez93-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5d5_2.allegrini-yang17-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5p3_2.allegrini-aiv77-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5p3_2.allegrini-das08-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5p3_2.allegrini-wa-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.5p3_2.steck-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.6d3_2.allegrini-vwbh86-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.6d5_2.allegrini-brandenberger15-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.6p3_2.allegrini-aiv77-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.6p3_2.allegrini-wa-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.6p3_2.glaser2019-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.7d3_2.allegrini-vws91a-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.7p3_2.allegrini-bucka61-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.8d3_2.allegrini-vwlk93-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.8p3_2.allegrini-zuputlitz68-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_constant.9d3_2.allegrini-km94-b": "The electric-quadrupole operator for B is unavailable",
-  "rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
-  "rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
-  "rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
-  "rb87.hyperfine_constant.10d3_2.allegrini-gkm91-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.10d5_2.allegrini-gkm87-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.11d3_2.allegrini-gkm91-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.11d5_2.allegrini-gkm89-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.12d3_2.allegrini-gkm91-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.12d5_2.allegrini-gkm89-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.13d5_2.allegrini-gkm89-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.4d3_2.allegrini-moon09-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.4d5_2.allegrini-wa-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5d3_2.allegrini-gabbanini99-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5d3_2.allegrini-nez93-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5d5_2.allegrini-gabbanini99-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5d5_2.allegrini-grove95-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5d5_2.allegrini-nez93-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5p3_2.allegrini-barwood91-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5p3_2.allegrini-chang17-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5p3_2.allegrini-das08-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5p3_2.allegrini-thibault81b-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5p3_2.allegrini-wa-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5p3_2.allegrini-ye96-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.5p3_2.steck-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.6d3_2.allegrini-st75-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.6p3_2.allegrini-aiv77-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.6p3_2.allegrini-wa-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.6p3_2.glaser2019-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.7d3_2.allegrini-st75-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.7p3_2.allegrini-aiv77-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.8d3_2.allegrini-bhs76b-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.8p3_2.allegrini-aiv77-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.9d3_2.allegrini-bhs76b-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.9d5_2.allegrini-gkm90-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-b": "The electric-quadrupole operator for B is unavailable",
-  "rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
-  "rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
-  "rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019": "Hyperfine intervals with J above 1/2 require the quadrupole operator",
   "rb87.other-hyperfine_constant_c.5p3_2.allegrini-gerginov09": "The magnetic-octupole operator for C is unavailable",
   "rb87.tuneout_wavelength.5s.herold2012-421": "This crossing involves the 6P lines. tuneout finds the ground-state zero between the 5P D lines",
   "rb87.tuneout_wavelength.5s.herold2012-423": "This crossing involves the 6P lines. tuneout finds the ground-state zero between the 5P D lines",
@@ -109,24 +32,17 @@
   "rb.other-polarizability_ratio.rb5s-k4s.gregoire2015-rbk": "Need the same scalar/tensor convention, isotope and wavelength for both terms",
   "rb.other.fs_splitting.17g.berl2020": "Which isotope or isotopic mixture did the source measure?",
   "rb.polarizability.5s.bonin1993": "Need a static dipole component with a verified frequency and response convention",
-  "rb.polarizability.5s2s1_2.gregoire2015": "Does this reference describe the scalar, tensor, or a differential response?",
-  "rb.polarizability.5s2s1_2.gregoire2015-au": "Does this reference describe the scalar, tensor, or a differential response?",
   "rb.polarizability.5s2s1_2.holmgren2010-quoted": "Need a static dipole component with a verified frequency and response convention",
-  "rb.polarizability.groundstate.holmgren2010": "Unit 'x10^-24 cm^3' has no verified conversion for this output",
   "rb.polarizability.groundstate.holmgren2010-rec": "Need a static dipole component with a verified frequency and response convention",
-  "rb.stark_polarizability.10s1_2.alpha0.fredriksson1977": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.10s1_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
   "rb.stark_polarizability.5s1_2-5p1_2.steck": "Need 1 explicitly identified state(s) for this output",
   "rb.stark_polarizability.5s1_2-5p3_2.steck-scalar": "Need 1 explicitly identified state(s) for this output",
-  "rb.stark_polarizability.8d3_2.alpha0.fredriksson1977": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.8d3_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.8d3_2.alpha2.fredriksson1977": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.8d3_2.alpha2.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.8d5_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.8d5_2.alpha2.fredriksson1977": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.8d5_2.alpha2.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.9s1_2.alpha0.fredriksson1977": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb.stark_polarizability.9s1_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
+  "rb.stark_polarizability.8d3_2.alpha0.fredriksson1977": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb.stark_polarizability.8d3_2.alpha0.walls2001": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb.stark_polarizability.8d3_2.alpha2.fredriksson1977": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb.stark_polarizability.8d3_2.alpha2.walls2001": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb.stark_polarizability.8d5_2.alpha0.walls2001": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb.stark_polarizability.8d5_2.alpha2.fredriksson1977": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb.stark_polarizability.8d5_2.alpha2.walls2001": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
   "rb.transition_frequency.17f5_2-17g7_2.berl2020": "Which isotope or isotopic mixture did the source measure?",
   "rb.transition_frequency.17f5_2-17h9_2.berl2020": "Which isotope or isotopic mixture did the source measure?",
   "rb.transition_frequency.17f5_2-17i11_2.berl2020": "Which isotope or isotopic mixture did the source measure?",
@@ -174,9 +90,8 @@
   "rb85.quantum_defect.np1_2.delta0.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.quantum_defect.np1_2.delta2.li2003": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb85.reduced_e1.5s1_2-5p3_2.steck": "Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention",
-  "rb85.stark_polarizability.10s1_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb85.stark_polarizability.8d5_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb85.stark_polarizability.8d5_2.alpha2.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
+  "rb85.stark_polarizability.8d5_2.alpha0.walls2001": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb85.stark_polarizability.8d5_2.alpha2.walls2001": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
   "rb85.transition_frequency.28d5_2-27g.lee2016": "State '27g' needs an unambiguous fine-structure J and no resolved F",
   "rb85.transition_frequency.29d5_2-28g.lee2016": "State '28g' needs an unambiguous fine-structure J and no resolved F",
   "rb85.transition_frequency.29d5_2-28h.lee2016": "State '28h' needs an unambiguous fine-structure J and no resolved F",
@@ -204,12 +119,6 @@
   "rb85.transition_frequency.5s1_2-7s1_2f2-f2.morzynski2013": "State '7S1/2 F=2-' needs an unambiguous fine-structure J and no resolved F",
   "rb85.transition_frequency.5s1_2-7s1_2f3-3.barmes2013": "State '7S1/2 F=3-3' needs an unambiguous fine-structure J and no resolved F",
   "rb85.transition_frequency.5s1_2-7s1_2f3-f3.morzynski2013": "State '7S1/2 F=3-' needs an unambiguous fine-structure J and no resolved F",
-  "rb85.transition_frequency.5s1_2f2-6p3_2f1.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb85.transition_frequency.5s1_2f2-6p3_2f2.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb85.transition_frequency.5s1_2f2-6p3_2f3.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb85.transition_frequency.5s1_2f3-6p3_2f2.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb85.transition_frequency.5s1_2f3-6p3_2f3.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb85.transition_frequency.5s1_2f3-6p3_2f4.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
   "rb87.c3.59d3_2x2-61p1_2+57f5_2.ravets2014.oscillation": "Need to match exchange versus ordered-pair coupling, symmetrization, and the electric and magnetic fields",
   "rb87.c3.59d3_2x2-61p1_2+57f5_2.ravets2014.spectroscopy": "Need to match exchange versus ordered-pair coupling, symmetrization, and the electric and magnetic fields",
   "rb87.c3.62d3_2-63p1_2.barredo2015": "Need to match exchange versus ordered-pair coupling, symmetrization, and the electric and magnetic fields",
@@ -264,99 +173,75 @@
   "rb87.quantum_defect.ns1_2f2.delta0_nohfs.mack2011": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "rb87.reduced_e1.5s1_2-5p1_2.steck": "Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention",
   "rb87.reduced_e1.5s1_2-5p3_2.steck": "Steck's reduced element has an extra 1/sqrt(2J+1) relative to the CLI convention",
-  "rb87.stark_polarizability.10s1_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
   "rb87.stark_polarizability.20s1_2.tauschinsky2013": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb87.stark_polarizability.8d5_2.alpha0.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb87.stark_polarizability.8d5_2.alpha2.walls2001": "Is the reference alpha the coefficient in ΔE = -alpha E²/2, including its sign?",
-  "rb87.transition_frequency.5p3_2f3-100d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-100d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-100s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-110d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-110d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-110s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-120d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-120d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-120s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-124s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-19d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-19d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-19s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-20d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-20d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-20s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-22d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-22d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-22s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-25d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-25d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-25s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-28d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-28d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-28s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-30d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-30d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-30s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-33d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-33d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-33s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-35d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-35d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-36s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-38d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-38d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-40s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-41d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-41d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-44d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-44d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-44s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-45d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-45d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-45s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-46d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-47d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-48s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-50d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-50d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-50s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-51d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-51d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-52s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-54d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-54d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-55d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-55d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-55s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-56s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-57d3_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-57d5_2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-60d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-60d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-60s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-60s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-65s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-65s1_2f2.mack2011": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-70d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-70d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-70s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-80d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-80d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-80s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-90d3_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-90d5_2.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5p3_2f3-90s.silpa2022": "F-resolved energy requires the unavailable electric-quadrupole constant B",
+  "rb87.stark_polarizability.8d5_2.alpha0.walls2001": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb87.stark_polarizability.8d5_2.alpha2.walls2001": "Does alpha denote a scalar average or the response of a specified |m| sublevel?",
+  "rb87.transition_frequency.5p3_2f3-100d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-100d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-100s.silpa2022": "State '100S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-110d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-110d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-110s.silpa2022": "State '110S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-120d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-120d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-120s.silpa2022": "State '120S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-124s.silpa2022": "State '124S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-19d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-19d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-20d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-20d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-22d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-22d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-25d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-25d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-28d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-28d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-30d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-30d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-33d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-33d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-35d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-35d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-38d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-38d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-41d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-41d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-44d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-44d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-45d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-45d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-45s.silpa2022": "State '45S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-46d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-47d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-50d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-50d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-50s.silpa2022": "State '50S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-51d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-51d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-54d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-54d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-55d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-55d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-55s.silpa2022": "State '55S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-57d3_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-57d5_2.mack2011": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-60d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-60d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-60s.silpa2022": "State '60S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-65s.silpa2022": "State '65S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-70d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-70d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-70s.silpa2022": "State '70S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-80d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-80d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-80s.silpa2022": "State '80S' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.transition_frequency.5p3_2f3-90d3_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-90d5_2.silpa2022": "Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?",
+  "rb87.transition_frequency.5p3_2f3-90s.silpa2022": "State '90S' needs an unambiguous fine-structure J and no resolved F",
   "rb87.transition_frequency.5s1_2-7s1_2f1-1.barmes2013": "State '7S1/2 F=1-1' needs an unambiguous fine-structure J and no resolved F",
   "rb87.transition_frequency.5s1_2-7s1_2f1-f1.morzynski2013": "State '7S1/2 F=1-' needs an unambiguous fine-structure J and no resolved F",
   "rb87.transition_frequency.5s1_2-7s1_2f2-2.barmes2013": "State '7S1/2 F=2-2' needs an unambiguous fine-structure J and no resolved F",
   "rb87.transition_frequency.5s1_2-7s1_2f2-f2.morzynski2013": "State '7S1/2 F=2-' needs an unambiguous fine-structure J and no resolved F",
-  "rb87.transition_frequency.5s1_2f1-6p3_2f0.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5s1_2f1-6p3_2f1.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5s1_2f1-6p3_2f2.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5s1_2f2-5p3_2f3.marian2005-1ph": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5s1_2f2-5p3_2f3.marian2005-2ph": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5s1_2f2-6p3_2f1.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5s1_2f2-6p3_2f2.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
-  "rb87.transition_frequency.5s1_2f2-6p3_2f3.glaser2019": "F-resolved energy requires the unavailable electric-quadrupole constant B",
   "rb87.transition_frequency.6p3_2-18s.goldschmidt2015": "State '18s' needs an unambiguous fine-structure J and no resolved F",
   "rb87.tuneout_wavelength.5s1_2f1.lamporesi2010": {
    "reason": "The primary paper does not identify F or establish a scalar zero with polarization effects removed"
@@ -1135,6 +1020,38 @@
    "generated": true
   },
   {
+   "id": "rb.polarizability.5s2s1_2.gregoire2015",
+   "row": "rb.polarizability.5s2s1_2.gregoire2015",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 85Rb (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "85Rb",
+    "5S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb.polarizability.5s2s1_2.gregoire2015-au",
+   "row": "rb.polarizability.5s2s1_2.gregoire2015-au",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 85Rb (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "85Rb",
+    "5S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb.polarizability.9s1_2.walls2001",
    "row": "rb.polarizability.9s1_2.walls2001",
    "class": "scalar_polarizability",
@@ -1147,6 +1064,22 @@
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
    "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb.polarizability.groundstate.holmgren2010",
+   "row": "rb.polarizability.groundstate.holmgren2010",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 85Rb (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "85Rb",
+    "5S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
    "judge": true,
    "generated": true
   },
@@ -1183,6 +1116,70 @@
    "sigma": "uncertainty.reduced_e1_ea0_unc",
    "scale": 1.0,
    "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb.stark_polarizability.10s1_2.alpha0.fredriksson1977",
+   "row": "rb.stark_polarizability.10s1_2.alpha0.fredriksson1977",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model, reference isotope 85Rb (highest catalog natural abundance)",
+   "cmd": [
+    "stark",
+    "85Rb",
+    "10S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1000000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb.stark_polarizability.10s1_2.alpha0.walls2001",
+   "row": "rb.stark_polarizability.10s1_2.alpha0.walls2001",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model, reference isotope 85Rb (highest catalog natural abundance)",
+   "cmd": [
+    "stark",
+    "85Rb",
+    "10S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1000000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb.stark_polarizability.9s1_2.alpha0.fredriksson1977",
+   "row": "rb.stark_polarizability.9s1_2.alpha0.fredriksson1977",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model, reference isotope 85Rb (highest catalog natural abundance)",
+   "cmd": [
+    "stark",
+    "85Rb",
+    "9S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1000000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb.stark_polarizability.9s1_2.alpha0.walls2001",
+   "row": "rb.stark_polarizability.9s1_2.alpha0.walls2001",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model, reference isotope 85Rb (highest catalog natural abundance)",
+   "cmd": [
+    "stark",
+    "85Rb",
+    "9S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1000000,
    "judge": true,
    "generated": true
   },
@@ -1311,6 +1308,28 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.10d3_2.allegrini-gkm93-b",
+   "row": "rb85.hyperfine_constant.10d3_2.allegrini-gkm93-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "10D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480917,-0.6029",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.10s1_2.allegrini-otto02-a",
    "row": "rb85.hyperfine_constant.10s1_2.allegrini-otto02-a",
    "class": "hyperfine_constant",
@@ -1390,6 +1409,28 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.11d3_2.allegrini-gkm93-b",
+   "row": "rb85.hyperfine_constant.11d3_2.allegrini-gkm93-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "11D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480917,-0.6029",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "abs": true,
    "judge": true,
@@ -1531,6 +1572,21 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.4d3_2.allegrini-moon09-b",
+   "row": "rb85.hyperfine_constant.4d3_2.allegrini-moon09-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "4D3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.4d5_2.allegrini-lam80-a",
    "row": "rb85.hyperfine_constant.4d5_2.allegrini-lam80-a",
    "class": "hyperfine_constant",
@@ -1561,6 +1617,21 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.4d5_2.allegrini-leemoon15-b",
+   "row": "rb85.hyperfine_constant.4d5_2.allegrini-leemoon15-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-a",
    "row": "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-a",
    "class": "hyperfine_constant",
@@ -1576,6 +1647,22 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b",
+   "row": "rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
    "id": "rb85.hyperfine_constant.4d5_2.allegrini-wa-a",
    "row": "rb85.hyperfine_constant.4d5_2.allegrini-wa-a",
    "class": "hyperfine_constant",
@@ -1586,6 +1673,21 @@
     "4D5/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.4d5_2.allegrini-wa-b",
+   "row": "rb85.hyperfine_constant.4d5_2.allegrini-wa-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1606,6 +1708,22 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b",
+   "row": "rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
    "id": "rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-a",
    "row": "rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-a",
    "class": "hyperfine_constant",
@@ -1622,6 +1740,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-b",
+   "row": "rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480917,-0.6029",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1648,6 +1787,27 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.5d3_2.allegrini-nez93-b",
+   "row": "rb85.hyperfine_constant.5d3_2.allegrini-nez93-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480917,-0.6029",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-a",
    "row": "rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-a",
    "class": "hyperfine_constant",
@@ -1664,6 +1824,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-b",
+   "row": "rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464657,-0.596",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1690,6 +1871,27 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.5d5_2.allegrini-grove95-b",
+   "row": "rb85.hyperfine_constant.5d5_2.allegrini-grove95-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464657,-0.596",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.5d5_2.allegrini-nez93-a",
    "row": "rb85.hyperfine_constant.5d5_2.allegrini-nez93-a",
    "class": "hyperfine_constant",
@@ -1711,6 +1913,27 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.5d5_2.allegrini-nez93-b",
+   "row": "rb85.hyperfine_constant.5d5_2.allegrini-nez93-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464657,-0.596",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.5d5_2.allegrini-yang17-a",
    "row": "rb85.hyperfine_constant.5d5_2.allegrini-yang17-a",
    "class": "hyperfine_constant",
@@ -1727,6 +1950,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.5d5_2.allegrini-yang17-b",
+   "row": "rb85.hyperfine_constant.5d5_2.allegrini-yang17-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464657,-0.596",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1871,6 +2115,21 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.5p3_2.allegrini-aiv77-b",
+   "row": "rb85.hyperfine_constant.5p3_2.allegrini-aiv77-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-a",
    "row": "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-a",
    "class": "hyperfine_constant",
@@ -1884,6 +2143,22 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b",
+   "row": "rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-a",
@@ -1901,6 +2176,22 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+   "row": "rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
    "id": "rb85.hyperfine_constant.5p3_2.allegrini-das08-a",
    "row": "rb85.hyperfine_constant.5p3_2.allegrini-das08-a",
    "class": "hyperfine_constant",
@@ -1914,6 +2205,22 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.5p3_2.allegrini-das08-b",
+   "row": "rb85.hyperfine_constant.5p3_2.allegrini-das08-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "rb85.hyperfine_constant.5p3_2.allegrini-rapol03-a",
@@ -1931,6 +2238,22 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b",
+   "row": "rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
    "id": "rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-a",
    "row": "rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-a",
    "class": "hyperfine_constant",
@@ -1941,6 +2264,21 @@
     "5P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-b",
+   "row": "rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1961,6 +2299,21 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.5p3_2.allegrini-wa-b",
+   "row": "rb85.hyperfine_constant.5p3_2.allegrini-wa-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.5p3_2.steck-a",
    "row": "rb85.hyperfine_constant.5p3_2.steck-a",
    "class": "hyperfine_constant",
@@ -1971,6 +2324,21 @@
     "5P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.5p3_2.steck-b",
+   "row": "rb85.hyperfine_constant.5p3_2.steck-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2109,6 +2477,28 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.6d3_2.allegrini-vwbh86-b",
+   "row": "rb85.hyperfine_constant.6d3_2.allegrini-vwbh86-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "6D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480917,-0.6029",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.6d3_2.allegrini-wa-a",
    "row": "rb85.hyperfine_constant.6d3_2.allegrini-wa-a",
    "class": "hyperfine_constant",
@@ -2146,6 +2536,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.6d5_2.allegrini-brandenberger15-b",
+   "row": "rb85.hyperfine_constant.6d5_2.allegrini-brandenberger15-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "6D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464657,-0.596",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2241,6 +2652,21 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.6p3_2.allegrini-aiv77-b",
+   "row": "rb85.hyperfine_constant.6p3_2.allegrini-aiv77-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-a",
    "row": "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-a",
    "class": "hyperfine_constant",
@@ -2251,6 +2677,21 @@
     "6P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-b",
+   "row": "rb85.hyperfine_constant.6p3_2.allegrini-glaser20-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2271,6 +2712,21 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.6p3_2.allegrini-wa-b",
+   "row": "rb85.hyperfine_constant.6p3_2.allegrini-wa-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-a",
    "row": "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-a",
    "class": "hyperfine_constant",
@@ -2286,6 +2742,22 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b",
+   "row": "rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
    "id": "rb85.hyperfine_constant.6p3_2.glaser2019-a",
    "row": "rb85.hyperfine_constant.6p3_2.glaser2019-a",
    "class": "hyperfine_constant",
@@ -2296,6 +2768,21 @@
     "6P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.6p3_2.glaser2019-b",
+   "row": "rb85.hyperfine_constant.6p3_2.glaser2019-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2425,6 +2912,28 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.7d3_2.allegrini-vws91a-b",
+   "row": "rb85.hyperfine_constant.7d3_2.allegrini-vws91a-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "7D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480917,-0.6029",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.7d3_2.allegrini-wa-a",
    "row": "rb85.hyperfine_constant.7d3_2.allegrini-wa-a",
    "class": "hyperfine_constant",
@@ -2504,6 +3013,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.7p3_2.allegrini-bucka61-b",
+   "row": "rb85.hyperfine_constant.7p3_2.allegrini-bucka61-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "7P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "2.6416737,0.295,0",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2721,6 +3251,28 @@
    "generated": true
   },
   {
+   "id": "rb85.hyperfine_constant.8d3_2.allegrini-vwlk93-b",
+   "row": "rb85.hyperfine_constant.8d3_2.allegrini-vwlk93-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "8D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480917,-0.6029",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.hyperfine_constant.8d3_2.allegrini-wa-a",
    "row": "rb85.hyperfine_constant.8d3_2.allegrini-wa-a",
    "class": "hyperfine_constant",
@@ -2779,6 +3331,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.8p3_2.allegrini-zuputlitz68-b",
+   "row": "rb85.hyperfine_constant.8p3_2.allegrini-zuputlitz68-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "8P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "2.6416737,0.295,0",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2863,6 +3436,28 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_constant.9d3_2.allegrini-km94-b",
+   "row": "rb85.hyperfine_constant.9d3_2.allegrini-km94-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "85Rb",
+    "9D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480917,-0.6029",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "abs": true,
    "judge": true,
@@ -3068,6 +3663,42 @@
     "a": "hyperfine 85Rb 6P1/2"
    },
    "expr": "(2.5 + 0.5) * a.a_mhz",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019",
+   "row": "rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 85Rb 6P3/2"
+   },
+   "expr": "(2 * a.a_mhz - 0.7999999999999999 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019",
+   "row": "rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 85Rb 6P3/2"
+   },
+   "expr": "(3 * a.a_mhz - 0.4500000000000001 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019",
+   "row": "rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 85Rb 6P3/2"
+   },
+   "expr": "(4 * a.a_mhz + 0.8 * a.b_mhz)",
    "judge": true,
    "generated": true
   },
@@ -3911,6 +4542,22 @@
    "generated": true
   },
   {
+   "id": "rb85.stark_polarizability.10s1_2.alpha0.walls2001",
+   "row": "rb85.stark_polarizability.10s1_2.alpha0.walls2001",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "85Rb",
+    "10S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1000000,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.transition_frequency.5s1_2-100f7_2.johnson2010",
    "row": "rb85.transition_frequency.5s1_2-100f7_2.johnson2010",
    "class": "transition_frequency",
@@ -4217,6 +4864,57 @@
    "generated": true
   },
   {
+   "id": "rb85.transition_frequency.5s1_2f2-6p3_2f1.glaser2019",
+   "row": "rb85.transition_frequency.5s1_2f2-6p3_2f1.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "85Rb",
+    "5S1/2_F2",
+    "6P3/2_F1"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.transition_frequency.5s1_2f2-6p3_2f2.glaser2019",
+   "row": "rb85.transition_frequency.5s1_2f2-6p3_2f2.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "85Rb",
+    "5S1/2_F2",
+    "6P3/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.transition_frequency.5s1_2f2-6p3_2f3.glaser2019",
+   "row": "rb85.transition_frequency.5s1_2f2-6p3_2f3.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "85Rb",
+    "5S1/2_F2",
+    "6P3/2_F3"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb85.transition_frequency.5s1_2f3-5p1_2f3.banerjee2002",
    "row": "rb85.transition_frequency.5s1_2f3-5p1_2f3.banerjee2002",
    "class": "transition_frequency",
@@ -4268,6 +4966,57 @@
    "generated": true
   },
   {
+   "id": "rb85.transition_frequency.5s1_2f3-6p3_2f2.glaser2019",
+   "row": "rb85.transition_frequency.5s1_2f3-6p3_2f2.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "85Rb",
+    "5S1/2_F3",
+    "6P3/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.transition_frequency.5s1_2f3-6p3_2f3.glaser2019",
+   "row": "rb85.transition_frequency.5s1_2f3-6p3_2f3.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "85Rb",
+    "5S1/2_F3",
+    "6P3/2_F3"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb85.transition_frequency.5s1_2f3-6p3_2f4.glaser2019",
+   "row": "rb85.transition_frequency.5s1_2f3-6p3_2f4.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "85Rb",
+    "5S1/2_F3",
+    "6P3/2_F4"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.10d3_2.allegrini-gkm91-a",
    "row": "rb87.hyperfine_constant.10d3_2.allegrini-gkm91-a",
    "class": "hyperfine_constant",
@@ -4284,6 +5033,28 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.10d3_2.allegrini-gkm91-b",
+   "row": "rb87.hyperfine_constant.10d3_2.allegrini-gkm91-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "10D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "abs": true,
    "judge": true,
@@ -4307,6 +5078,28 @@
    ],
    "value": "a_mhz",
    "scale": -1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.10d5_2.allegrini-gkm87-b",
+   "row": "rb87.hyperfine_constant.10d5_2.allegrini-gkm87-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "10D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
    "abs": true,
    "judge": true,
    "generated": true
@@ -4418,6 +5211,28 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.11d3_2.allegrini-gkm91-b",
+   "row": "rb87.hyperfine_constant.11d3_2.allegrini-gkm91-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "11D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.11d5_2.allegrini-gkm89-a",
    "row": "rb87.hyperfine_constant.11d5_2.allegrini-gkm89-a",
    "class": "hyperfine_constant",
@@ -4435,6 +5250,28 @@
    ],
    "value": "a_mhz",
    "scale": -1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.11d5_2.allegrini-gkm89-b",
+   "row": "rb87.hyperfine_constant.11d5_2.allegrini-gkm89-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "11D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
    "abs": true,
    "judge": true,
    "generated": true
@@ -4546,6 +5383,28 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.12d3_2.allegrini-gkm91-b",
+   "row": "rb87.hyperfine_constant.12d3_2.allegrini-gkm91-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "12D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.12d5_2.allegrini-gkm89-a",
    "row": "rb87.hyperfine_constant.12d5_2.allegrini-gkm89-a",
    "class": "hyperfine_constant",
@@ -4563,6 +5422,28 @@
    ],
    "value": "a_mhz",
    "scale": -1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.12d5_2.allegrini-gkm89-b",
+   "row": "rb87.hyperfine_constant.12d5_2.allegrini-gkm89-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "12D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
    "abs": true,
    "judge": true,
    "generated": true
@@ -4606,6 +5487,28 @@
    ],
    "value": "a_mhz",
    "scale": -1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.13d5_2.allegrini-gkm89-b",
+   "row": "rb87.hyperfine_constant.13d5_2.allegrini-gkm89-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "13D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
    "abs": true,
    "judge": true,
    "generated": true
@@ -4662,6 +5565,21 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.4d3_2.allegrini-moon09-b",
+   "row": "rb87.hyperfine_constant.4d3_2.allegrini-moon09-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "4D3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.4d5_2.allegrini-lam80-a",
    "row": "rb87.hyperfine_constant.4d5_2.allegrini-lam80-a",
    "class": "hyperfine_constant",
@@ -4692,6 +5610,22 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b",
+   "row": "rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
    "id": "rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-a",
    "row": "rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-a",
    "class": "hyperfine_constant",
@@ -4702,6 +5636,21 @@
     "4D5/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-b",
+   "row": "rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -4722,6 +5671,21 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.4d5_2.allegrini-wa-b",
+   "row": "rb87.hyperfine_constant.4d5_2.allegrini-wa-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-a",
    "row": "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-a",
    "class": "hyperfine_constant",
@@ -4735,6 +5699,22 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b",
+   "row": "rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "4D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "rb87.hyperfine_constant.5d2d3_2.safronova2011",
@@ -4800,6 +5780,27 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.5d3_2.allegrini-gabbanini99-b",
+   "row": "rb87.hyperfine_constant.5d3_2.allegrini-gabbanini99-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.5d3_2.allegrini-nez93-a",
    "row": "rb87.hyperfine_constant.5d3_2.allegrini-nez93-a",
    "class": "hyperfine_constant",
@@ -4816,6 +5817,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.5d3_2.allegrini-nez93-b",
+   "row": "rb87.hyperfine_constant.5d3_2.allegrini-nez93-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -4842,6 +5864,27 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.5d5_2.allegrini-gabbanini99-b",
+   "row": "rb87.hyperfine_constant.5d5_2.allegrini-gabbanini99-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.5d5_2.allegrini-grove95-a",
    "row": "rb87.hyperfine_constant.5d5_2.allegrini-grove95-a",
    "class": "hyperfine_constant",
@@ -4863,6 +5906,27 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.5d5_2.allegrini-grove95-b",
+   "row": "rb87.hyperfine_constant.5d5_2.allegrini-grove95-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.5d5_2.allegrini-nez93-a",
    "row": "rb87.hyperfine_constant.5d5_2.allegrini-nez93-a",
    "class": "hyperfine_constant",
@@ -4879,6 +5943,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.5d5_2.allegrini-nez93-b",
+   "row": "rb87.hyperfine_constant.5d5_2.allegrini-nez93-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5054,6 +6139,21 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+   "row": "rb87.hyperfine_constant.5p3_2.allegrini-barwood91-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.5p3_2.allegrini-chang17-a",
    "row": "rb87.hyperfine_constant.5p3_2.allegrini-chang17-a",
    "class": "hyperfine_constant",
@@ -5064,6 +6164,21 @@
     "5P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.5p3_2.allegrini-chang17-b",
+   "row": "rb87.hyperfine_constant.5p3_2.allegrini-chang17-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5084,6 +6199,21 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.5p3_2.allegrini-das08-b",
+   "row": "rb87.hyperfine_constant.5p3_2.allegrini-das08-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-a",
    "row": "rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-a",
    "class": "hyperfine_constant",
@@ -5094,6 +6224,21 @@
     "5P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-b",
+   "row": "rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5114,6 +6259,21 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.5p3_2.allegrini-thibault81b-b",
+   "row": "rb87.hyperfine_constant.5p3_2.allegrini-thibault81b-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.5p3_2.allegrini-wa-a",
    "row": "rb87.hyperfine_constant.5p3_2.allegrini-wa-a",
    "class": "hyperfine_constant",
@@ -5124,6 +6284,21 @@
     "5P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.5p3_2.allegrini-wa-b",
+   "row": "rb87.hyperfine_constant.5p3_2.allegrini-wa-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5144,6 +6319,21 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.5p3_2.allegrini-ye96-b",
+   "row": "rb87.hyperfine_constant.5p3_2.allegrini-ye96-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.5p3_2.steck-a",
    "row": "rb87.hyperfine_constant.5p3_2.steck-a",
    "class": "hyperfine_constant",
@@ -5154,6 +6344,21 @@
     "5P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.5p3_2.steck-b",
+   "row": "rb87.hyperfine_constant.5p3_2.steck-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "5P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5300,6 +6505,27 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.6d3_2.allegrini-st75-b",
+   "row": "rb87.hyperfine_constant.6d3_2.allegrini-st75-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "6D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-a",
    "row": "rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-a",
    "class": "hyperfine_constant",
@@ -5316,6 +6542,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-b",
+   "row": "rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "6D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5447,6 +6694,21 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.6p3_2.allegrini-aiv77-b",
+   "row": "rb87.hyperfine_constant.6p3_2.allegrini-aiv77-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-a",
    "row": "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-a",
    "class": "hyperfine_constant",
@@ -5457,6 +6719,21 @@
     "6P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-b",
+   "row": "rb87.hyperfine_constant.6p3_2.allegrini-glaser20-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5477,6 +6754,21 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.6p3_2.allegrini-wa-b",
+   "row": "rb87.hyperfine_constant.6p3_2.allegrini-wa-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.6p3_2.glaser2019-a",
    "row": "rb87.hyperfine_constant.6p3_2.glaser2019-a",
    "class": "hyperfine_constant",
@@ -5487,6 +6779,21 @@
     "6P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.6p3_2.glaser2019-b",
+   "row": "rb87.hyperfine_constant.6p3_2.glaser2019-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "6P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5589,6 +6896,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.7d3_2.allegrini-st75-b",
+   "row": "rb87.hyperfine_constant.7d3_2.allegrini-st75-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "7D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5717,6 +7045,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.7p3_2.allegrini-aiv77-b",
+   "row": "rb87.hyperfine_constant.7p3_2.allegrini-aiv77-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "7P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "2.6416737,0.295,0",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -5912,6 +7261,27 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.8d3_2.allegrini-bhs76b-b",
+   "row": "rb87.hyperfine_constant.8d3_2.allegrini-bhs76b-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "8D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.8d5_2.allegrini-hogervorst75-a",
    "row": "rb87.hyperfine_constant.8d5_2.allegrini-hogervorst75-a",
    "class": "hyperfine_constant",
@@ -6017,6 +7387,27 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.8p3_2.allegrini-aiv77-b",
+   "row": "rb87.hyperfine_constant.8p3_2.allegrini-aiv77-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "8P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "2.6416737,0.295,0",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.8s1_2.allegrini-otto02-a",
    "row": "rb87.hyperfine_constant.8s1_2.allegrini-otto02-a",
    "class": "hyperfine_constant",
@@ -6101,6 +7492,27 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.9d3_2.allegrini-bhs76b-b",
+   "row": "rb87.hyperfine_constant.9d3_2.allegrini-bhs76b-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "9D3/2",
+    "--qdt-anchor",
+    "4D3/2",
+    "--ritz-mu",
+    "1.3480948,-0.6054",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.9d3_2.allegrini-otto02-a",
    "row": "rb87.hyperfine_constant.9d3_2.allegrini-otto02-a",
    "class": "hyperfine_constant",
@@ -6165,6 +7577,28 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_constant.9d5_2.allegrini-gkm90-b",
+   "row": "rb87.hyperfine_constant.9d5_2.allegrini-gkm90-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "9D5/2",
+    "--qdt-anchor",
+    "4D5/2",
+    "--ritz-mu",
+    "1.3464622,-0.594",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "abs": true,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-a",
    "row": "rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-a",
    "class": "hyperfine_constant",
@@ -6181,6 +7615,27 @@
     "fixed"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-b",
+   "row": "rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Rb",
+    "9P3/2",
+    "--qdt-anchor",
+    "6P3/2",
+    "--ritz-mu",
+    "2.6416737,0.295,0",
+    "--ritz-convention",
+    "fixed"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -6382,6 +7837,42 @@
    "generated": true
   },
   {
+   "id": "rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019",
+   "row": "rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 87Rb 6P3/2"
+   },
+   "expr": "(1 * a.a_mhz - 1 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019",
+   "row": "rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 87Rb 6P3/2"
+   },
+   "expr": "(2 * a.a_mhz - 1 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019",
+   "row": "rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 87Rb 6P3/2"
+   },
+   "expr": "(3 * a.a_mhz + 1 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.hyperfine_splitting.6s1_2.perezgalvan2008",
    "row": "rb87.hyperfine_splitting.6s1_2.perezgalvan2008",
    "class": "hyperfine_splitting",
@@ -6478,6 +7969,292 @@
    "generated": true
   },
   {
+   "id": "rb87.stark_polarizability.10s1_2.alpha0.walls2001",
+   "row": "rb87.stark_polarizability.10s1_2.alpha0.walls2001",
+   "class": "stark_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "stark",
+    "87Rb",
+    "10S1/2"
+   ],
+   "value": "alpha_dc_mhz_per_vcm2",
+   "sigma": "uncertainty.alpha_dc_mhz_per_vcm2_unc",
+   "scale": 1000000,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-19s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-19s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "19S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-20s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-20s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "20S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-22s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-22s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "22S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-25s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-25s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "25S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-28s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-28s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "28S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-30s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-30s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "30S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-33s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-33s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "33S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-36s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-36s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "36S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-40s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-40s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "40S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-44s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-44s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "44S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-48s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-48s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "48S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-52s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-52s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "52S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-56s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-56s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "56S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-60s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-60s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "60S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
+   "id": "rb87.transition_frequency.5p3_2f3-65s1_2f2.mack2011",
+   "row": "rb87.transition_frequency.5p3_2f3-65s1_2f2.mack2011",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5P3/2_F3",
+    "65S1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
+  },
+  {
    "id": "rb87.transition_frequency.5s1_2-5p1_2.steck",
    "row": "rb87.transition_frequency.5s1_2-5p1_2.steck",
    "class": "transition_frequency",
@@ -6539,6 +8316,57 @@
     "87Rb",
     "5S1/2_F1",
     "6P1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.transition_frequency.5s1_2f1-6p3_2f0.glaser2019",
+   "row": "rb87.transition_frequency.5s1_2f1-6p3_2f0.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5S1/2_F1",
+    "6P3/2_F0"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.transition_frequency.5s1_2f1-6p3_2f1.glaser2019",
+   "row": "rb87.transition_frequency.5s1_2f1-6p3_2f1.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5S1/2_F1",
+    "6P3/2_F1"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.transition_frequency.5s1_2f1-6p3_2f2.glaser2019",
+   "row": "rb87.transition_frequency.5s1_2f1-6p3_2f2.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5S1/2_F1",
+    "6P3/2_F2"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -6615,6 +8443,40 @@
    "generated": true
   },
   {
+   "id": "rb87.transition_frequency.5s1_2f2-5p3_2f3.marian2005-1ph",
+   "row": "rb87.transition_frequency.5s1_2f2-5p3_2f3.marian2005-1ph",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5S1/2_F2",
+    "5P3/2_F3"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.transition_frequency.5s1_2f2-5p3_2f3.marian2005-2ph",
+   "row": "rb87.transition_frequency.5s1_2f2-5p3_2f3.marian2005-2ph",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5S1/2_F2",
+    "5P3/2_F3"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "rb87.transition_frequency.5s1_2f2-6p1_2f1.glaser2019",
    "row": "rb87.transition_frequency.5s1_2f2-6p1_2f1.glaser2019",
    "class": "transition_frequency",
@@ -6641,6 +8503,57 @@
     "87Rb",
     "5S1/2_F2",
     "6P1/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.transition_frequency.5s1_2f2-6p3_2f1.glaser2019",
+   "row": "rb87.transition_frequency.5s1_2f2-6p3_2f1.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5S1/2_F2",
+    "6P3/2_F1"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.transition_frequency.5s1_2f2-6p3_2f2.glaser2019",
+   "row": "rb87.transition_frequency.5s1_2f2-6p3_2f2.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5S1/2_F2",
+    "6P3/2_F2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 0.001,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "rb87.transition_frequency.5s1_2f2-6p3_2f3.glaser2019",
+   "row": "rb87.transition_frequency.5s1_2f2-6p3_2f3.glaser2019",
+   "class": "transition_frequency",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "transition",
+    "87Rb",
+    "5S1/2_F2",
+    "6P3/2_F3"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",

@@ -164,5 +164,33 @@ class WorkflowCacheTest(unittest.TestCase):
         self.assertIn("atoms/**", key)
 
 
+class GroundTruthMethodFreshnessTest(unittest.TestCase):
+    def test_rejects_obsolete_and_unknown_methods(self):
+        from pages import build as site_build
+
+        with tempfile.TemporaryDirectory() as tmp:
+            scores_dir = Path(tmp)
+            (scores_dir / "Rb.scores.json").write_text(json.dumps({
+                "element": "Rb",
+                "scores": [
+                    {"id": "row.obsolete", "method": ["dcb_hyperfine"]},
+                    {"id": "row.unknown", "method": ["not_a_real_method"]},
+                    {"id": "row.valid", "method": ["ea_eom_ccsd"]},
+                ],
+            }), encoding="utf-8")
+            errors = site_build.check_ground_truth_method_freshness(scores_dir)
+            self.assertEqual(len(errors), 2)
+            self.assertTrue(any("obsolete method 'dcb_hyperfine'" in e for e in errors))
+            self.assertTrue(any("unknown method 'not_a_real_method'" in e for e in errors))
+            proc, _, _ = build("--no-fugu", "--scores-dir", str(scores_dir))
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("dcb_hyperfine", proc.stderr)
+
+    def test_committed_scores_use_only_live_method_variants(self):
+        from pages import build as site_build
+
+        self.assertEqual(site_build.check_ground_truth_method_freshness(), [])
+
+
 if __name__ == "__main__":
     unittest.main()

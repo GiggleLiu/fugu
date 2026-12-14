@@ -1008,6 +1008,104 @@ fn drive_at_energies(
     }
 }
 
+/// Precomputed zero-magnetic-field single-atom Stark Hamiltonian `(H_0, D_z)` for fast
+/// repeated electric-field sweeps (e.g., Förster resonance root-finding) without rebuilding
+/// Numerov radial dipole matrix elements at every field step.
+#[derive(Debug, Clone)]
+pub struct SingleAtomStarkModel {
+    e0: f64,
+    target_idx: usize,
+    diag_e0: Vec<f64>,
+    dipole_couplings: Vec<(usize, usize, f64)>,
+}
+
+impl SingleAtomStarkModel {
+    /// Construct the single-atom Stark basis and unit-field dipole matrix for `(n0, l0, j0, mj)`.
+    pub fn new(
+        atom: &AlkaliAtom,
+        n0: usize,
+        l0: usize,
+        j0: f64,
+        mj: f64,
+        dn: usize,
+        l_max: usize,
+    ) -> Self {
+        let e0 = atom.energy_au(n0, l0, j0);
+        let ad = atom.data.alpha_d_core_au.value;
+        let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
+        let n_hi = n0 + dn;
+        let l_hi = l_max.max(l0 + 2);
+        let z_net = atom.data.z_net_f();
+
+        let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
+        let mut target_idx = 0usize;
+        for n in n_lo..=n_hi {
+            for l in 0..=l_hi.min(n - 1) {
+                let js: &[f64] = if l == 0 { &[0.5] } else { &[l as f64 - 0.5, l as f64 + 0.5] };
+                for &j in js {
+                    if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                        let e_au = atom.energy_au(n, l, j);
+                        let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
+                        if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
+                            target_idx = basis.len();
+                        }
+                        basis.push((n, l, j, e_au, nu));
+                    }
+                }
+            }
+        }
+
+        let diag_e0: Vec<f64> = basis.iter().map(|&(_, _, _, e_au, _)| e_au - e0).collect();
+        let mut dipole_couplings = Vec::new();
+        for (i, &(_, l1, j1, _, nu1)) in basis.iter().enumerate() {
+            for (k, &(_, l2, j2, _, nu2)) in basis.iter().enumerate().skip(i + 1) {
+                if l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
+                    let ang = angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
+                    if ang.abs() > 1.0e-12 {
+                        let d = ang * radial_e1_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
+                        if d != 0.0 {
+                            dipole_couplings.push((i, k, d));
+                        }
+                    }
+                }
+            }
+        }
+
+        Self { e0, target_idx, diag_e0, dipole_couplings }
+    }
+
+    /// Evaluate the exact dressed eigenenergy `E(E_z)` in atomic units.
+    pub fn energy_au(&self, e_field_v_cm: f64) -> f64 {
+        if e_field_v_cm.abs() < 1.0e-12 {
+            return self.e0;
+        }
+        let ef_au = e_field_v_cm / E_AU_V_PER_CM;
+        let dim = self.diag_e0.len();
+        let mut h = Mat::<f64>::zeros(dim, dim);
+        for (i, &diag) in self.diag_e0.iter().enumerate() {
+            h[(i, i)] = diag;
+        }
+        if ef_au.abs() >= 1.0e-15 {
+            for &(i, k, d) in &self.dipole_couplings {
+                let val = ef_au * d;
+                h[(i, k)] = val;
+                h[(k, i)] = val;
+            }
+        }
+        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
+        let mut best_col = 0usize;
+        let mut best_ov = -1.0f64;
+        for c in 0..dim {
+            let ov = eig_vecs[(self.target_idx, c)].powi(2);
+            if ov > best_ov {
+                best_ov = ov;
+                best_col = c;
+            }
+        }
+        self.e0 + eig_vals[best_col]
+    }
+}
+
 /// Compute the exact single-atom dressed eigenenergy `E(E_z, B_z)` in atomic units for state
 /// `(n0, l0, j0, mj)` in collinear electric (`e_field_v_cm`) and magnetic (`b_field_gauss`) fields.
 #[allow(clippy::too_many_arguments)]
@@ -1025,6 +1123,9 @@ pub fn single_atom_dressed_energy_au(
     let e0 = atom.energy_au(n0, l0, j0);
     if e_field_v_cm.abs() < 1.0e-12 && b_field_gauss.abs() < 1.0e-12 {
         return e0;
+    }
+    if b_field_gauss.abs() < 1.0e-12 {
+        return SingleAtomStarkModel::new(atom, n0, l0, j0, mj, dn, l_max).energy_au(e_field_v_cm);
     }
 
     let ef_au = e_field_v_cm / E_AU_V_PER_CM;

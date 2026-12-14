@@ -3,40 +3,10 @@
  "element": "Fr",
  "ground_truth": "Fr.json",
  "not_available": {
-  "fr208.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
-  "fr208.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
-  "fr208.hyperfine_constant.7p_2p3_2.b.voss2015": "The electric-quadrupole operator for B is unavailable",
   "fr208.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma",
-  "fr209.hyperfine_constant.7d_2d5_2.b.agustsson2017": "The electric-quadrupole operator for B is unavailable",
-  "fr209.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
-  "fr209.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
   "fr209.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma",
-  "fr210.hyperfine_constant.7d_2d5_2.b.grossman2000": "The electric-quadrupole operator for B is unavailable",
-  "fr210.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
-  "fr210.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
-  "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
-  "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
-  "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
-  "fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
-  "fr210.hyperfine_splitting.9s_2s1_2.gomez2008": "This isotope has no level model for hyperfine intervals; hyperfine supplies A",
   "fr210.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma",
-  "fr211.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
-  "fr211.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
-  "fr211.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma",
-  "fr212.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
-  "fr212.hyperfine_constant.7p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
-  "fr212.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
-  "fr212.hyperfine_constant.8p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
-  "fr213.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
-  "fr213.hyperfine_constant.7p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
-  "fr213.hyperfine_constant.7p_2p3_2.b.liberman1980": "The electric-quadrupole operator for B is unavailable",
-  "fr213.hyperfine_constant.8p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
-  "fr221.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable",
-  "fr221.hyperfine_constant.7p_2p3_2.b.coc1987": "The electric-quadrupole operator for B is unavailable",
-  "fr221.hyperfine_constant.7p_2p3_2.b.lu1997": "The electric-quadrupole operator for B is unavailable",
-  "fr221.hyperfine_constant.8p_2p3_2.b.degroote2015": "The electric-quadrupole operator for B is unavailable",
-  "fr221.hyperfine_constant.8p_2p3_2.b.duong1987": "The electric-quadrupole operator for B is unavailable",
-  "fr223.hyperfine_constant.7p_2p3_2.b.coc1985": "The electric-quadrupole operator for B is unavailable"
+  "fr211.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018": "requires a measurement-only value with positive sigma"
  },
  "skip": {},
  "unreviewed": {
@@ -233,6 +203,51 @@
    "generated": true
   },
   {
+   "id": "fr208.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "row": "fr208.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "row": "fr208.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr208.hyperfine_constant.7p_2p3_2.b.voss2015",
+   "row": "fr208.hyperfine_constant.7p_2p3_2.b.voss2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "208Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr208.hyperfine_constant.7s_2s1_2.a.coc1985",
    "row": "fr208.hyperfine_constant.7s_2s1_2.a.coc1985",
    "class": "hyperfine_constant",
@@ -343,6 +358,27 @@
    "generated": true
   },
   {
+   "id": "fr209.hyperfine_constant.7d_2d5_2.b.agustsson2017",
+   "row": "fr209.hyperfine_constant.7d_2d5_2.b.agustsson2017",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7D5/2",
+    "--qdt-anchor",
+    "6D5/2",
+    "--ritz-mu",
+    "3.40731,0.1242,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr209.hyperfine_constant.7p_2p1_2.a.collister2014",
    "row": "fr209.hyperfine_constant.7p_2p1_2.a.collister2014",
    "class": "hyperfine_constant",
@@ -413,6 +449,36 @@
     "7P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "row": "fr209.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr209.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "row": "fr209.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "209Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -534,6 +600,27 @@
    "generated": true
   },
   {
+   "id": "fr210.hyperfine_constant.7d_2d5_2.b.grossman2000",
+   "row": "fr210.hyperfine_constant.7d_2d5_2.b.grossman2000",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7D5/2",
+    "--qdt-anchor",
+    "6D5/2",
+    "--ritz-mu",
+    "3.40731,0.1242,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr210.hyperfine_constant.7p_2p1_2.a.coc1987",
    "row": "fr210.hyperfine_constant.7p_2p1_2.a.coc1987",
    "class": "hyperfine_constant",
@@ -604,6 +691,36 @@
     "7P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "row": "fr210.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "row": "fr210.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "210Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -692,6 +809,66 @@
    ],
    "value": "a_mhz",
    "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000",
+   "row": "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 210Fr 7D3/2 --qdt-anchor 6D3/2 --ritz-mu 3.429,0.1007,0 --ritz-convention iterative"
+   },
+   "expr": "(7.5 * a.a_mhz + 0.625 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000",
+   "row": "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 210Fr 7D5/2 --qdt-anchor 6D5/2 --ritz-mu 3.40731,0.1242,0 --ritz-convention iterative"
+   },
+   "expr": "(7.5 * a.a_mhz + 0.1022727272727273 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000",
+   "row": "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 210Fr 7D5/2 --qdt-anchor 6D5/2 --ritz-mu 3.40731,0.1242,0 --ritz-convention iterative"
+   },
+   "expr": "(8.5 * a.a_mhz + 0.425 * a.b_mhz)",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999",
+   "row": "fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 210Fr 8S1/2"
+   },
+   "expr": "(6 + 0.5) * a.a_mhz",
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr210.hyperfine_splitting.9s_2s1_2.gomez2008",
+   "row": "fr210.hyperfine_splitting.9s_2s1_2.gomez2008",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 210Fr 9S1/2 --qdt-anchor 8S1/2 --ritz-mu 5.07242,0.2782,0 --ritz-convention iterative"
+   },
+   "expr": "(6 + 0.5) * a.a_mhz",
    "judge": true,
    "generated": true
   },
@@ -795,6 +972,36 @@
     "7P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "row": "fr211.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr211.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "row": "fr211.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "211Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1036,6 +1243,51 @@
    "generated": true
   },
   {
+   "id": "fr212.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "row": "fr212.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p3_2.b.duong1987",
+   "row": "fr212.hyperfine_constant.7p_2p3_2.b.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "row": "fr212.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr212.hyperfine_constant.7s_2s1_2.a.coc1985",
    "row": "fr212.hyperfine_constant.7s_2s1_2.a.coc1985",
    "class": "hyperfine_constant",
@@ -1160,6 +1412,27 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr212.hyperfine_constant.8p_2p3_2.b.duong1987",
+   "row": "fr212.hyperfine_constant.8p_2p3_2.b.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "212Fr",
+    "8P3/2",
+    "--qdt-anchor",
+    "7P3/2",
+    "--ritz-mu",
+    "4.50697,0.4175,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1319,6 +1592,51 @@
    "generated": true
   },
   {
+   "id": "fr213.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "row": "fr213.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7p_2p3_2.b.duong1987",
+   "row": "fr213.hyperfine_constant.7p_2p3_2.b.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "row": "fr213.hyperfine_constant.7p_2p3_2.b.liberman1980",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr213.hyperfine_constant.7s_2s1_2.a.coc1985",
    "row": "fr213.hyperfine_constant.7s_2s1_2.a.coc1985",
    "class": "hyperfine_constant",
@@ -1380,6 +1698,27 @@
     "iterative"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr213.hyperfine_constant.8p_2p3_2.b.duong1987",
+   "row": "fr213.hyperfine_constant.8p_2p3_2.b.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "213Fr",
+    "8P3/2",
+    "--qdt-anchor",
+    "7P3/2",
+    "--ritz-mu",
+    "4.50697,0.4175,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1556,6 +1895,51 @@
    "generated": true
   },
   {
+   "id": "fr221.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "row": "fr221.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p3_2.b.coc1987",
+   "row": "fr221.hyperfine_constant.7p_2p3_2.b.coc1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.7p_2p3_2.b.lu1997",
+   "row": "fr221.hyperfine_constant.7p_2p3_2.b.lu1997",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr221.hyperfine_constant.7s_2s1_2.a.andreev1986",
    "row": "fr221.hyperfine_constant.7s_2s1_2.a.andreev1986",
    "class": "hyperfine_constant",
@@ -1703,6 +2087,48 @@
    "generated": true
   },
   {
+   "id": "fr221.hyperfine_constant.8p_2p3_2.b.degroote2015",
+   "row": "fr221.hyperfine_constant.8p_2p3_2.b.degroote2015",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "8P3/2",
+    "--qdt-anchor",
+    "7P3/2",
+    "--ritz-mu",
+    "4.50697,0.4175,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr221.hyperfine_constant.8p_2p3_2.b.duong1987",
+   "row": "fr221.hyperfine_constant.8p_2p3_2.b.duong1987",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "221Fr",
+    "8P3/2",
+    "--qdt-anchor",
+    "7P3/2",
+    "--ritz-mu",
+    "4.50697,0.4175,0",
+    "--ritz-convention",
+    "iterative"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "fr221.isotope_shift.7s_2s1_2-7p_2p1_2.sansonetti2007",
    "row": "fr221.isotope_shift.7s_2s1_2-7p_2p1_2.sansonetti2007",
    "class": "isotope_shift",
@@ -1779,6 +2205,21 @@
     "7P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "fr223.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "row": "fr223.hyperfine_constant.7p_2p3_2.b.coc1985",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "223Fr",
+    "7P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
