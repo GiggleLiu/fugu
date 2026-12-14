@@ -203,7 +203,8 @@ fn test_ground_truth_canary() {
     };
 
     let mut outputs = CommandCache::new();
-    let mut runner = Runner::new(true).unwrap();
+    // Always execute fresh CLI calls (never reuse persisted stdout from score-v1).
+    let mut runner = Runner::new(false).unwrap();
     let empty_filter = BTreeSet::new();
 
     for &(element, row_ids) in CANARY_ROWS {
