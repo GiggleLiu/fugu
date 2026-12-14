@@ -594,10 +594,9 @@ pub fn ccsd_isotope_shift_cached(
     for (idx, state) in states.iter().enumerate() {
         let n_base = data.n_base(state.l);
         let valid_j = if state.l == 0 {
-            (state.j - 0.5).abs() <= 1e-12
+            state.j == 0.5
         } else {
-            (state.j - (state.l as f64 - 0.5)).abs() <= 1e-12
-                || (state.j - (state.l as f64 + 0.5)).abs() <= 1e-12
+            state.j == (state.l as f64 - 0.5) || state.j == (state.l as f64 + 0.5)
         };
         ensure!(
             state.s == 0.5

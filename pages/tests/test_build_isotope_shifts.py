@@ -83,9 +83,18 @@ class BuildIsotopeShiftsTests(unittest.TestCase):
             species="Rb",
             states=["7S1/2"],
             convention="upper (7S) state isotope shift labelled 85Rb-87Rb",
-            source={"locator": "Table I, upper state isotope shift 85Rb-87Rb"},
+            source={"identifier": "arXiv:1306.4368v1", "locator": "Table I, upper state isotope shift 85Rb-87Rb"},
         )
         self.assertEqual(transition_pair(row, "Rb"), (85, 87))
+        other = self.row(
+            species="Rb",
+            states=["7S1/2"],
+            convention="upper (7S) state isotope shift labelled 85Rb-87Rb",
+            source={"identifier": "arXiv:9999.00001v1", "locator": "Table I"},
+        )
+        with self.assertRaises(FitExclusion) as error:
+            transition_pair(other, "Rb")
+        self.assertEqual(error.exception.rule, "sign")
 
     def test_does_not_merge_distinct_electronic_configurations(self):
         row = self.row(
