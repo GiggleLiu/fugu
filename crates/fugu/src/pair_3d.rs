@@ -530,6 +530,7 @@ impl SingleAtomManifold {
         let mut raw_levels: Vec<HyperfineMqdtLevel> = Vec::new();
         let mut visited_yb_odd_f2: Vec<i32> = Vec::new();
         for l in 0..=l_cap {
+            atom.check_series_domain(l, nu_lo)?;
             for f in atom.allowed_f_for_l(l) {
                 if (f - target.f).abs() > f_reach + 1.0e-9 {
                     continue;

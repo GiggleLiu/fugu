@@ -404,14 +404,9 @@ fn test_stark_basis_includes_both_dipole_allowed_p_manifolds() {
     assert_eq!(levels.len(), 1);
     let target = levels.pop().unwrap();
     let dnu = 3.0;
-    let candidates = atom.collect_dipole_coupled_levels(
-        &target,
-        target.nu - dnu,
-        target.nu + dnu,
-        5,
-        0.5,
-        Some(0.5),
-    );
+    let candidates = atom
+        .collect_dipole_coupled_levels(&target, target.nu - dnu, target.nu + dnu, 5, 0.5, Some(0.5))
+        .unwrap();
     let mut p_f: Vec<_> =
         candidates.iter().filter(|(level, _)| level.l == 1).map(|(level, _)| level.f).collect();
     p_f.sort_unstable_by(f64::total_cmp);

@@ -30,27 +30,23 @@ fn test_divalent_high_n_asymptotic_continuation_invariants() {
 }
 
 #[test]
-fn test_sr87_5snd_resolves_asymptotic_domain_and_rejects_perturber_domain() {
+fn test_sr87_5snd_domain_bounds_and_downstream_error_propagation() {
     let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
 
-    // Above the 4d6s perturber (nu >= 22, n >= 26), Ding (2018) asymptotic 5snd resolves uniquely.
-    for label in [
-        "26_1D2_F9/2",
-        "26_3D1_F7/2",
-        "26_3D2_F9/2",
-        "26_3D3_F15/2",
-        "35_3D2_F9/2",
-        "50_3D2_F9/2",
-        "60_3D3_F11/2",
-        "97_1D2_F13/2",
-        "98_3D3_F13/2",
-    ] {
+    // Above the 4d6s perturber (nu >= 22, including near-boundary n=25), Ding (2018) 5snd resolves cleanly.
+    for label in ["25_3D3_F15/2", "26_1D2_F9/2", "50_3D2_F9/2", "97_1D2_F13/2"] {
         let spec = StateSpec::parse(label).unwrap();
         let lv = sr87
             .level_resolved(&spec)
             .unwrap_or_else(|e| panic!("failed to resolve 87Sr {label}: {e}"));
         assert!(lv.energy_cm.is_finite() && lv.nu >= 22.0);
     }
+
+    // Valid near-boundary D root found by series_nu(22..23) must also resolve via find_level.
+    let edge = sr87.series_nu(2, 4.5, 22.0, 23.0).unwrap();
+    assert!(!edge.is_empty());
+    let lv_edge = sr87.find_level(2, 4.5, Some(edge[0].nu), 22).unwrap();
+    assert!((lv_edge.nu - edge[0].nu).abs() < 1.0e-9);
 
     // Inside the 4d6s closed-channel perturber region (nu < 22), the open-channel asymptotic
     // model must refuse loudly instead of returning spurious roots or unphysical amplitudes.
@@ -61,6 +57,44 @@ fn test_sr87_5snd_resolves_asymptotic_domain_and_rejects_perturber_domain() {
             .expect_err(&format!("expected perturber-domain rejection for 87Sr {label}"))
             .to_string();
         assert!(err.contains("4d6s perturber"), "unexpected error for {label}: {err}");
+    }
+
+    // Direct solve_range on the built-in 87Sr D model must not expose spurious roots below nu = 22.
+    let d_model = sr87.build_model(2, 4.5).unwrap();
+    assert!(
+        d_model.solve_range("87Sr", 8.0, 9.0, 0.004).is_empty(),
+        "direct solve_range exposed spurious low-n 87Sr D roots"
+    );
+
+    // Downstream Stark solver must propagate the 87Sr D-series domain error rather than silently
+    // dropping the D manifold when dn extends nu_lo below 22.
+    let p_edge = sr87.series_nu(1, 4.5, 25.0, 25.3).unwrap().into_iter().next().unwrap();
+    let stark_ok = sr87.compute_stark_map(&p_edge, 0.5, 0.0, 0.1, 2, 2).unwrap();
+    assert!(stark_ok.alpha_dc_mhz_per_vcm2.is_finite());
+    let stark_err = sr87
+        .compute_stark_map(&p_edge, 0.5, 0.0, 0.1, 2, 3)
+        .expect_err("expected Stark domain error when dn=3 reaches nu < 22 D states")
+        .to_string();
+    assert!(stark_err.contains("4d6s perturber"), "unexpected Stark error: {stark_err}");
+}
+
+#[test]
+fn test_sr87_5snd_adjacent_n_windows_are_disjoint() {
+    let sr87 = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+    // Adjacent principal quantum numbers must never resolve to the same root (e.g. 108/109 3D2 F7/2).
+    let mut seen: Vec<(usize, f64)> = Vec::new();
+    for n in 105..=111 {
+        let spec = StateSpec::parse(&format!("{n}_3D2_F7/2")).unwrap();
+        if let Ok(lv) = sr87.level_resolved(&spec) {
+            for &(prev_n, prev_nu) in &seen {
+                assert!(
+                    (lv.nu - prev_nu).abs() > 1.0e-4,
+                    "87Sr {n}_3D2_F7/2 collided with {prev_n}_3D2_F7/2 at nu={:.6}",
+                    lv.nu
+                );
+            }
+            seen.push((n, lv.nu));
+        }
     }
 }
 

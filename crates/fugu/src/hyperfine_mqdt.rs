@@ -549,6 +549,14 @@ impl FanoMqdtSpec {
         })
     }
 
+    /// True when this specification is the built-in 87Sr 5snd Ding et al. (2018) asymptotic model
+    /// whose O(nu^-4) terms are valid only for `nu >= SR87_5SND_MIN_NU`.
+    fn is_sr87_asymptotic_d(&self) -> bool {
+        self.l == 2
+            && (self.i_nuc - 4.5).abs() < 1.0e-6
+            && self.mu_polys.iter().any(|p| p.get(2).is_some_and(|&c2| c2 < -1000.0))
+    }
+
     /// Solve all bound states with `nu_ref in [nu_min, nu_max]` (`E = E_ref - R_mu / nu_ref^2`).
     ///
     /// Uses an adaptive cluster stencil for high-`L` (`L >= 4`) models (resolving sub-MHz
@@ -561,6 +569,11 @@ impl FanoMqdtSpec {
         nu_max: f64,
         step: f64,
     ) -> Vec<HyperfineMqdtLevel> {
+        let nu_min =
+            if self.is_sr87_asymptotic_d() { nu_min.max(SR87_5SND_MIN_NU) } else { nu_min };
+        if nu_min >= nu_max {
+            return Vec::new();
+        }
         let mut grid_nu: Vec<f64> = Vec::new();
         if self.l >= 4 {
             // Non-penetrating high-L roots cluster tightly near integer - mu_alpha for each open
@@ -1656,6 +1669,25 @@ impl HyperfineMqdtAtom {
         })
     }
 
+    /// Minimum valid effective quantum number `nu` for series `(self, l)`, if bounded below.
+    #[inline]
+    pub(crate) fn series_min_nu(&self, l: usize) -> Option<f64> {
+        (self.data.atomic_number() == 38 && l == 2).then_some(SR87_5SND_MIN_NU)
+    }
+
+    /// Reject requests whose lower effective quantum number enters an unmodeled perturber domain.
+    pub(crate) fn check_series_domain(&self, l: usize, nu_min: f64) -> Result<()> {
+        if let Some(min_nu) = self.series_min_nu(l) {
+            if nu_min < min_nu {
+                bail!(
+                    "87Sr 5snd hyperfine MQDT uses the Ding et al. (2018) asymptotic open-channel model \
+                     (valid for nu >= {min_nu:.0}, above the 4d6s perturber); requested nu_min={nu_min:.2}"
+                );
+            }
+        }
+        Ok(())
+    }
+
     /// Solve all `FJ` levels in `(l, f)` over `nu in [nu_min, nu_max]`.
     ///
     /// For `171Yb` `p-f` mixed manifolds (`F = 3/2, 5/2`), solves the unified odd-parity model
@@ -1668,12 +1700,7 @@ impl HyperfineMqdtAtom {
         nu_min: f64,
         nu_max: f64,
     ) -> Result<Vec<HyperfineMqdtLevel>> {
-        if self.data.atomic_number() == 38 && l == 2 && nu_min < SR87_5SND_MIN_NU {
-            bail!(
-                "87Sr 5snd hyperfine MQDT uses the Ding et al. (2018) asymptotic open-channel model \
-                 (valid for nu >= {SR87_5SND_MIN_NU:.0}, above the 4d6s perturber); requested nu_min={nu_min:.2}"
-            );
-        }
+        self.check_series_domain(l, nu_min)?;
         let model = self.build_model(l, f)?;
         let is_pf_coupled = model.has_pf_coupling();
         let step = if is_pf_coupled {
@@ -1727,9 +1754,9 @@ impl HyperfineMqdtAtom {
         }
 
         ensure!(state.s == 0.0 || state.s == 1.0, "FJ level requires an LSJ singlet or triplet");
-        let centroid = crate::DivalentAtom::new(self.data.clone())?
-            .level(state.n, state.l, state.s as usize, state.j)
-            .with_context(|| {
+        let div = crate::DivalentAtom::new(self.data.clone())?;
+        let centroid =
+            div.level(state.n, state.l, state.s as usize, state.j).with_context(|| {
                 format!(
                     "FJ label {} has no centre-of-gravity level; candidate roots: unavailable",
                     state.display_label()
@@ -1742,9 +1769,34 @@ impl HyperfineMqdtAtom {
             state.display_label()
         );
         let nu = (self.data.r_mu_cm.value / (threshold - centroid.energy_cm)).sqrt();
-        let lo = (nu - 0.5).max(8.0);
-        let hi = nu + 0.5;
-        let levels = if lo < hi { self.series_nu(state.l, f, lo, hi)? } else { Vec::new() };
+        self.check_series_domain(state.l, nu)?;
+        // Bound the principal-n search window by the exact Voronoi midpoints to adjacent n-1
+        // and n+1 centroids so neighboring principal quantum numbers have strictly disjoint
+        // half-open intervals [lo, hi) and can never resolve to the same root.
+        let mid_lo = state
+            .n
+            .checked_sub(1)
+            .and_then(|n_prev| div.level(n_prev, state.l, state.s as usize, state.j).ok())
+            .filter(|lv| lv.energy_cm < threshold)
+            .map(|lv| {
+                let nu_prev = (self.data.r_mu_cm.value / (threshold - lv.energy_cm)).sqrt();
+                0.5 * (nu_prev + nu)
+            })
+            .unwrap_or(nu - 0.5);
+        let mid_hi = div
+            .level(state.n + 1, state.l, state.s as usize, state.j)
+            .ok()
+            .filter(|lv| lv.energy_cm < threshold)
+            .map(|lv| {
+                let nu_next = (self.data.r_mu_cm.value / (threshold - lv.energy_cm)).sqrt();
+                0.5 * (nu + nu_next)
+            })
+            .unwrap_or(nu + 0.5);
+        let domain_min = self.series_min_nu(state.l).unwrap_or(8.0);
+        let lo = (nu - 0.5).max(mid_lo).max(8.0).max(domain_min);
+        let hi = (nu + 0.5).min(mid_hi);
+        let mut levels = if lo < hi { self.series_nu(state.l, f, lo, hi)? } else { Vec::new() };
+        levels.retain(|lv| lv.nu >= lo && lv.nu < hi);
         let model = self.build_model(state.l, f)?;
         let (fj_terms, ls_terms, u_ls) = u_ls_to_fj_matrix(state.l, i, f);
         let use_model_u = !model.rotations.is_empty()
@@ -1840,11 +1892,14 @@ impl HyperfineMqdtAtom {
         nu_target: Option<f64>,
         n_int: usize,
     ) -> Result<HyperfineMqdtLevel> {
+        let domain_min = self.series_min_nu(l).unwrap_or(8.0);
         let (lo, hi) = if let Some(nt) = nu_target {
-            ((nt - 0.5).max(8.0), nt + 0.5)
+            self.check_series_domain(l, nt)?;
+            ((nt - 0.5).max(8.0).max(domain_min), nt + 0.5)
         } else {
             let nf = n_int as f64;
-            ((nf - 0.25).max(8.0), nf + 1.1)
+            self.check_series_domain(l, nf)?;
+            ((nf - 0.25).max(8.0).max(domain_min), nf + 1.1)
         };
         let levels = self.series_nu(l, f, lo, hi)?;
         if levels.is_empty() {
@@ -2119,7 +2174,7 @@ impl HyperfineMqdtAtom {
         l_cap: usize,
         min_d_red: f64,
         mf_filter: Option<f64>,
-    ) -> Vec<(HyperfineMqdtLevel, f64)> {
+    ) -> Result<Vec<(HyperfineMqdtLevel, f64)>> {
         let mut out = Vec::new();
         let mut visited_yb_odd_f2: Vec<i32> = Vec::new();
         let mut l_list: Vec<usize> = Vec::new();
@@ -2142,6 +2197,7 @@ impl HyperfineMqdtAtom {
         }
 
         for lp in l_list {
+            self.check_series_domain(lp, nu_lo)?;
             for fp in self.allowed_f_for_l(lp) {
                 if (fp - target.f).abs() > 1.0 + 1.0e-9 {
                     continue;
@@ -2175,7 +2231,7 @@ impl HyperfineMqdtAtom {
                 }
             }
         }
-        out
+        Ok(out)
     }
 
     /// Compute DC Stark map and static polarizability for an `FJ` hyperfine Rydberg state,
@@ -2199,7 +2255,7 @@ impl HyperfineMqdtAtom {
         let target_idx = 0usize;
 
         for (lv, _) in
-            self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 0.5, Some(mf))
+            self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 0.5, Some(mf))?
         {
             basis.push(lv);
         }
@@ -2370,7 +2426,7 @@ impl HyperfineMqdtAtom {
         let theta_rad = theta_deg.to_radians();
         let l_cap = (target.l + 2).max(5);
 
-        let p_cands = self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 1.0, None);
+        let p_cands = self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 1.0, None)?;
 
         let mut candidates: Vec<ForsterCandidate> = Vec::new();
         for (i, (la, da)) in p_cands.iter().enumerate() {
@@ -2505,6 +2561,7 @@ impl HyperfineMqdtAtom {
         let mut bare_levels: Vec<HyperfineMqdtLevel> = Vec::new();
         let mut visited_odd_pf_f2: Vec<i32> = Vec::new();
         for l in 0..=l_max {
+            self.check_series_domain(l, nu_lo)?;
             for f in self.allowed_f_for_l(l) {
                 if (f - cfg.target_a.f).abs() > f_reach + 1.0e-9
                     && (f - cfg.target_b.f).abs() > f_reach + 1.0e-9
