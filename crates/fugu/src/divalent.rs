@@ -3332,6 +3332,41 @@ fn solve_coupled_d2(
     (m1, m3)
 }
 
+/// Bound-level `(nu, quantum_defect)` knots keyed by `(S, J)` for divalent `K`-matrix series.
+pub(crate) type DivalentSeriesMuKnots = Vec<((usize, usize), Vec<(f64, f64)>)>;
+
+/// Collect exact low-`n` `(nu, quantum_defect)` bound-level knots for all `L = 2` divalent
+/// `K`-matrix series (`1D2`, `3D2` via `coupled_d2`; `3D1`, `3D3` via `single_series`).
+pub(crate) fn divalent_d_series_mu_knots(data: &AtomData) -> DivalentSeriesMuKnots {
+    let Some(mq) = data.mqdt.as_ref() else {
+        return Vec::new();
+    };
+    let ip = data.ip_cm.value;
+    let rmu = data.r_mu_cm.value;
+    let ground_n = data.ground_valence_n();
+    let use_eip = mq.energy_scale == "e_ip";
+    let collect = |map: &BTreeMap<usize, DivalentLevel>| -> Vec<(f64, f64)> {
+        map.values()
+            .filter(|lv| lv.nu >= 4.0 && lv.nu <= 42.0)
+            .map(|lv| (lv.nu, lv.quantum_defect))
+            .collect()
+    };
+
+    let mut out = Vec::new();
+    if let Some(cd) = mq.coupled_d2.as_ref() {
+        let (m1, m3) = solve_coupled_d2(ip, rmu, ground_n, cd);
+        out.push(((0, 2), collect(&m1)));
+        out.push(((1, 2), collect(&m3)));
+    }
+    for ser in mq.single_series.values() {
+        if ser.l == 2 {
+            let m = solve_single_series(ip, rmu, ground_n, use_eip, ser);
+            out.push(((ser.s, ser.j.round() as usize), collect(&m)));
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 #[path = "unit_tests/divalent.rs"]
 mod tests;

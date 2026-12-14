@@ -478,3 +478,40 @@ fn test_sr87_5snd_spin_orbit_rotation_preserves_exact_hyperfine_spectrum() {
         }
     }
 }
+
+#[test]
+fn test_sr87_5snd_low_n_mu_curve_smooth_and_asymptotically_exact() {
+    let atom = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+    let model = atom.build_model(2, 4.5).unwrap();
+    assert_eq!(model.mu_polys.len(), 4);
+    assert_eq!(model.low_n_mu.len(), 4);
+
+    for ch in 0..4 {
+        assert!(model.low_n_mu[ch].is_some(), "channel {ch} missing low-n K-matrix curve");
+        // Above nu = 35, eval_mu must agree with Ding 2018 Table III polynomial bit-for-bit.
+        for &nu in &[35.0_f64, 47.4, 57.4, 95.4] {
+            let eps = 1.0 / (nu * nu);
+            let got = model.eval_mu(ch, eps);
+            let poly = eval_poly(&model.mu_polys[ch], eps);
+            assert!(
+                (got - poly).abs() < 1.0e-15,
+                "ch {ch} at nu={nu}: eval_mu={got} != poly={poly}"
+            );
+        }
+        // Across the entire bound range nu in [8, 45], nu + mu(nu) must increase smoothly
+        // without runaway O(nu^-4) slopes or branch jumps.
+        let dnu = 0.05;
+        let n_steps = ((45.0 - 8.0) / dnu) as usize;
+        for k in 0..n_steps {
+            let nu0 = 8.0 + (k as f64) * dnu;
+            let nu1 = nu0 + dnu;
+            let mu0 = model.eval_mu(ch, 1.0 / (nu0 * nu0));
+            let mu1 = model.eval_mu(ch, 1.0 / (nu1 * nu1));
+            let slope = ((nu1 + mu1) - (nu0 + mu0)) / dnu;
+            assert!(
+                slope > 0.75 && slope < 1.55,
+                "ch {ch} non-monotonic/steep d(nu+mu)/dnu = {slope:.4} near nu={nu0:.2}"
+            );
+        }
+    }
+}
