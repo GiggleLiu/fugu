@@ -1107,12 +1107,13 @@ fn solve_divalent_hyperfine_sector(
         ));
     }
 
-    let sector = DeaHamiltonian::new(&cs, &cc, j_tot, parity).map_err(|e| e.to_string())?;
+    let mut sector = DeaHamiltonian::new(&cs, &cc, j_tot, parity).map_err(|e| e.to_string())?;
     let n_solve = nroots.min(sector.dimension());
     if n_solve == 0 {
         return Err(format!("empty DEA sector (J={j_tot}, parity={parity})"));
     }
     let roots = sector.solve(n_solve, 1e-7).map_err(|e| e.to_string())?;
+    sector.release_action_plans();
     let m1_ball = reduced_m1_matrix(&df, &cs, ball);
     let m1_point = reduced_m1_matrix(&df, &cs, point);
     let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);

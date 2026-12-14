@@ -130,6 +130,11 @@ fn test_beryllium_dea_properties() -> Result<()> {
     assert_eq!(report.states[0].label, "1S0");
     assert_eq!(report.states[0].energy_au, 0.0);
     assert_eq!(report.states[0].methods, [Method::DeaEomCcsd]);
+    assert!(
+        report.states.iter().all(|s| s.energy_cm < 80_000.0),
+        "unbound continuum cavity state leaked into DEA report: {:?}",
+        report.states.iter().map(|s| (&s.label, s.energy_cm)).collect::<Vec<_>>()
+    );
     for (label, g) in [("J=1 odd #0", 1.5), ("J=1 odd #1", 1.0), ("J=2 odd #0", 1.5)] {
         let state = report.states.iter().find(|s| s.label == label).unwrap();
         assert!((state.g_j.unwrap() - g).abs() < 0.02, "{label} g_J={:?}", state.g_j);

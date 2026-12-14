@@ -664,7 +664,7 @@ fn compute_cc_properties_inner(
             ee_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
         }
         CcSectorKind::TwoValenceDea => {
-            dea_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
+            dea_properties(cfg, &df, &cs, &cc, &operators, limits, &mut report)?;
         }
     }
     let solve_time_s = solve_start.elapsed().as_secs_f64();
@@ -1098,6 +1098,7 @@ fn ee_properties(
 
 fn dea_properties(
     cfg: &CcConfig,
+    df: &DiracFockAtom,
     cs: &CoulombSpace,
     cc: &CcsdCore,
     ops: &Operators,
@@ -1106,6 +1107,14 @@ fn dea_properties(
 ) -> Result<()> {
     ensure!(!cfg.include_triples, "connected triples are not yet implemented for DEA-EOM-CCSD");
     limits.check("dea_setup")?;
+    let e_ion_upper = df
+        .spectrum
+        .iter()
+        .filter_map(|(&kappa, orbs)| {
+            let occ = df.n_core_by_kappa.get(&kappa).copied().unwrap_or(0);
+            orbs.get(occ).map(|o| o.energy_au)
+        })
+        .fold(0.0_f64, f64::min);
     let radiation = ops.radiation(cs);
     let mut groups: Vec<(DeaHamiltonian<'_>, Vec<super::dea::DeaRoot>, Vec<CcStateReport>)> =
         Vec::new();
@@ -1123,10 +1132,17 @@ fn dea_properties(
         }
         let roots = sector.solve(n, 1e-8).with_context(|| format!("DEA J={j}, parity={parity}"))?;
         sector.release_action_plans();
+        // Skip unbound finite-cavity continuum states above the M+ first ionization threshold.
+        let bound_roots: Vec<_> =
+            roots.into_iter().filter(|root| root.energy < e_ion_upper).collect();
         if j == 0 && parity == 0 {
-            e_ground = Some(roots[0].energy);
+            e_ground = bound_roots.first().map(|root| root.energy);
         }
-        let e0 = e_ground.context("DEA ground state (J=0 even) not found")?;
+        let e0 = e_ground
+            .context("DEA ground state (J=0 even) not bound below first ionization threshold")?;
+        if bound_roots.is_empty() {
+            continue;
+        }
         let parity_name = if parity == 0 { "even" } else { "odd" };
         let diagonal = |rank, matrix: &[f64]| -> Result<Option<DeaTensor>> {
             if j * 2 < rank {
@@ -1138,7 +1154,7 @@ fn dea_properties(
         let a = diagonal(1, &ops.hfs_m1)?;
         let b = diagonal(2, &ops.hfs_e2)?;
         let mut states = Vec::new();
-        for (index, root) in roots.iter().enumerate() {
+        for (index, root) in bound_roots.iter().enumerate() {
             let omega = root.energy - e0;
             let moment = |tensor: &Option<DeaTensor>| -> f64 {
                 tensor.as_ref().map_or(0.0, |t| t.expectation(root))
@@ -1162,7 +1178,7 @@ fn dea_properties(
             set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), moment(&a), moment(&b), None);
             states.push(state);
         }
-        groups.push((sector, roots, states));
+        groups.push((sector, bound_roots, states));
     }
 
     for (i, (a_sector, a_roots, a_states)) in groups.iter().enumerate() {
