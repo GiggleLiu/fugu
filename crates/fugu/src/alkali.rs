@@ -27,7 +27,7 @@ use crate::numerov::{
     integrate_rydberg_wf_sqrt_znet, radial_e1_rydberg_znet, radial_e2_rydberg_znet,
 };
 
-mod spectrum;
+pub(crate) mod spectrum;
 pub use spectrum::HydrogenSpectrum;
 
 /// Single alkali bound level result.

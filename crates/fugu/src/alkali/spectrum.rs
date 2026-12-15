@@ -632,16 +632,32 @@ pub(crate) fn bound_qed_hyperfine_a_mhz(
     state: &StateSpec,
     nucleus: &NuclearRecord,
 ) -> Result<f64> {
+    bound_qed_hyperfine_a_mhz_with_mu(
+        data.z_net_f(),
+        data.hartree_mu_cm() / HA_TO_CM,
+        state,
+        nucleus,
+    )
+}
+
+/// Analytic relativistic bound-state QED magnetic-dipole hyperfine constant `A` (MHz) for a
+/// bare-nucleus one-electron atom/ion of charge `z` and reduced mass ratio `mu = m_r / m_e`.
+pub(crate) fn bound_qed_hyperfine_a_mhz_with_mu(
+    z: f64,
+    mu: f64,
+    state: &StateSpec,
+    nucleus: &NuclearRecord,
+) -> Result<f64> {
     let i = nucleus.spin.value;
     let mu_n = nucleus
         .mu_n
         .as_ref()
         .filter(|m| m.value != 0.0)
-        .ok_or_else(|| anyhow::anyhow!("no nonzero nuclear magnetic moment for {}", data.species))?
+        .ok_or_else(|| {
+            anyhow::anyhow!("no nonzero nuclear magnetic moment for {}", nucleus.isotope)
+        })?
         .value;
-    let z = data.z_net_f();
     let za = z * ALPHA_FS;
-    let mu = data.hartree_mu_cm() / HA_TO_CM;
     let kappa_i = kappa_for(state.l, state.j);
     let kap = kappa_i as f64;
     let ak = kappa_i.unsigned_abs() as f64;
@@ -700,6 +716,20 @@ fn bound_qed_hyperfine_b_mhz(
     state: &StateSpec,
     nucleus: &NuclearRecord,
 ) -> Result<Option<f64>> {
+    bound_qed_hyperfine_b_mhz_with_mu(
+        data.z_net_f(),
+        data.hartree_mu_cm() / HA_TO_CM,
+        state,
+        nucleus,
+    )
+}
+
+pub(crate) fn bound_qed_hyperfine_b_mhz_with_mu(
+    z: f64,
+    mu: f64,
+    state: &StateSpec,
+    nucleus: &NuclearRecord,
+) -> Result<Option<f64>> {
     if state.j < 1.0 || nucleus.spin.value < 1.0 {
         return Ok(None);
     }
@@ -708,8 +738,6 @@ fn bound_qed_hyperfine_b_mhz(
         .as_ref()
         .ok_or_else(|| anyhow::anyhow!("F-resolved energy requires the quadrupole constant B (no evaluated nuclear quadrupole moment Q_barn)"))?
         .value;
-    let z = data.z_net_f();
-    let mu = data.hartree_mu_cm() / HA_TO_CM;
     let n = state.n as f64;
     let l = state.l as f64;
     let j = state.j;

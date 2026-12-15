@@ -241,7 +241,7 @@ fn test_hyperfine_a_qdt_scaled_hydrogen_and_validation() {
         None,
     )
     .unwrap();
-    assert_eq!(scaled.methods, vec![Method::DiracFock, Method::HydrogenAnalytic]);
+    assert_eq!(scaled.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
     assert!(scaled.box_warning.is_none());
     let qdt = scaled.qdt_scaling.as_ref().unwrap();
     assert!((qdt.scale_factor - 0.125).abs() < 1e-15);
@@ -275,26 +275,50 @@ fn test_hyperfine_a_qdt_scaled_hydrogen_and_validation() {
 }
 
 #[test]
+fn test_one_electron_bound_qed_hyperfine_and_fallback() {
+    let h1s = hyperfine_a_with_cache("1H", "1S1/2", None).unwrap();
+    assert_eq!(h1s.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
+    assert!((h1s.a_mhz - 1420.3953).abs() < 0.005, "1H 1S1/2 A = {} MHz", h1s.a_mhz);
+    assert!(
+        h1s.a_df_mhz.is_some_and(|df| (df - 1420.339).abs() < 0.02),
+        "1H 1S1/2 DF baseline = {:?}",
+        h1s.a_df_mhz
+    );
+    assert!(
+        h1s.bohr_weisskopf_rel_shift.abs() < 1e-4,
+        "finite-magnetization shift must not mix in QED/recoil: {}",
+        h1s.bohr_weisskopf_rel_shift
+    );
+
+    let h2s = hyperfine_a_with_cache("1H", "2S1/2", None).unwrap();
+    assert_eq!(h2s.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
+    assert!((h2s.a_mhz - 177.5556).abs() < 0.001, "1H 2S1/2 A = {} MHz", h2s.a_mhz);
+
+    // Untabulated nS (no N(5S) entry in CODATA Table X) gracefully falls back to Dirac-Fock.
+    let h5s = hyperfine_a_with_cache("1H", "5S1/2", None).unwrap();
+    assert_eq!(h5s.methods, vec![Method::DiracFock]);
+    assert!((h5s.a_mhz - 1420.34 / 125.0).abs() < 0.05, "1H 5S1/2 A = {} MHz", h5s.a_mhz);
+
+    // 2H 2P3/2 carries both analytic bound-state QED A and quadrupole B.
+    let d2p3 = hyperfine_a_with_cache("2H", "2P3/2", None).unwrap();
+    assert_eq!(d2p3.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
+    assert!(d2p3.b_mhz.is_some_and(|b| b.is_finite() && b > 0.0));
+}
+
+#[test]
 fn test_alkali_df_anchor_localization_rule() {
     // Universal turning-point localization rule used by table mappings:
-    // every state with outer classical turning point r+(ν, l) <= 21.3 a0 sits cleanly
-    // inside the 45 a0 radial cavity (outer-10% weight <= WARN_EDGE_WEIGHT).
-    const R_PLUS_LOCALIZED_MAX: f64 = 21.3;
+    // every state with outer classical turning point r+(ν, l) <= 45.0 a0 sits cleanly
+    // inside its automatically scaled radial cavity (outer-10% weight <= WARN_EDGE_WEIGHT).
+    const R_PLUS_LOCALIZED_MAX: f64 = 45.0;
     for species in ["1H", "7Li", "23Na", "39K"] {
         let atom = load_atom(species).unwrap();
         let (nucleus, charge) = NuclearData::for_species(species).unwrap();
         let radius = nucleus.r_rms_fm.as_ref().unwrap().value;
-        let mut cfg = DcbConfig::standard(nucleus.z, Some(nucleus.a), charge + 1);
-        cfg.r_max = DcbConfig::COMMAND_R_MAX;
-        cfg.n_spans = DcbConfig::COMMAND_N_SPANS;
-        cfg.l_max = 3;
-        cfg.nuclear = NuclearModel::fermi_with_diffuseness(
-            nucleus.z,
-            radius,
-            DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
-        );
-        let df = DiracFockAtom::solve(cfg);
-        assert!(df.scf_converged, "{species} DF did not converge");
+        let z_net = charge + 1;
+        let core = validate_closed_core(nucleus.z, z_net).unwrap();
+        let bare_core = core.is_empty();
+        let mut df_by_cavity: BTreeMap<(u64, usize), DiracFockAtom> = BTreeMap::new();
         let qd = atom.quantum_defects.as_ref().unwrap();
         for (ch, l, j) in [
             ("S1/2", 0usize, 0.5f64),
@@ -306,25 +330,45 @@ fn test_alkali_df_anchor_localization_rule() {
             let Some(coefs) = qd.series.get(ch) else { continue };
             let conv = atom.series_meta(ch).map_or(qd.convention, |m| m.convention);
             let kappa = kappa_from_lj(l, j);
-            let occupied = df.core_orbitals.iter().filter(|o| o.kappa == kappa).count();
+            let occupied = core.iter().filter(|&&(_, _, _, k)| k == kappa).count();
             let n_base = l + 1 + occupied;
-            for ord in 0..3 {
-                let n = n_base + ord;
-                let Ok(qdt) = ritz_qdt_state(n, coefs, conv) else { continue };
-                let r_plus = qdt.nu
-                    * qdt.nu
-                    * (1.0 + (1.0 - (l * (l + 1)) as f64 / (qdt.nu * qdt.nu)).max(0.0).sqrt());
-                if r_plus <= R_PLUS_LOCALIZED_MAX {
-                    let orb =
-                        df.spectrum.get(&kappa).and_then(|v| v.get(occupied + ord)).unwrap_or_else(
-                            || panic!("{species} {n}{ch} missing from DF spectrum"),
-                        );
-                    let edge = orbital_box_edge_weight(&df, orb);
-                    assert!(
-                        edge <= WARN_EDGE_WEIGHT,
-                        "{species} {n}{ch} (r+={r_plus:.2}) exceeded WARN_EDGE_WEIGHT: {edge:.3e}"
+            let highest_localized = (0..=3)
+                .filter_map(|ord| {
+                    let n = n_base + ord;
+                    let qdt = ritz_qdt_state(n, coefs, conv).ok()?;
+                    let r_plus = qdt.nu
+                        * qdt.nu
+                        * (1.0 + (1.0 - (l * (l + 1)) as f64 / (qdt.nu * qdt.nu)).max(0.0).sqrt());
+                    (r_plus <= R_PLUS_LOCALIZED_MAX).then_some((ord, n, r_plus))
+                })
+                .next_back();
+            if let Some((ord, n, r_plus)) = highest_localized {
+                let principal = !bare_core && ord == 0 && EA_CHANNELS.contains(&kappa);
+                let (r_max, n_spans) = cavity_for_state(l, ord, z_net, bare_core, principal);
+                let df = df_by_cavity.entry((r_max.to_bits(), n_spans)).or_insert_with(|| {
+                    let mut cfg = DcbConfig::standard(nucleus.z, Some(nucleus.a), z_net);
+                    cfg.r_max = r_max;
+                    cfg.n_spans = n_spans;
+                    cfg.l_max = 2;
+                    cfg.nuclear = NuclearModel::fermi_with_diffuseness(
+                        nucleus.z,
+                        radius,
+                        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
                     );
-                }
+                    let solved = DiracFockAtom::solve(cfg);
+                    assert!(solved.scf_converged, "{species} DF did not converge");
+                    solved
+                });
+                let orb = df
+                    .spectrum
+                    .get(&kappa)
+                    .and_then(|v| v.get(occupied + ord))
+                    .unwrap_or_else(|| panic!("{species} {n}{ch} missing from DF spectrum"));
+                let edge = orbital_box_edge_weight(df, orb);
+                assert!(
+                    edge <= WARN_EDGE_WEIGHT,
+                    "{species} {n}{ch} (r+={r_plus:.2}, r_max={r_max}) exceeded WARN_EDGE_WEIGHT: {edge:.3e}"
+                );
             }
         }
     }

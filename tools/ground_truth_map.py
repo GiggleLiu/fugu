@@ -1172,9 +1172,10 @@ def hyperfine_state(row, atom):
 
 
 # Universal outer classical turning-point ceiling (a0) for direct hyperfine solves in the
-# 45 a0 radial cavity; states beyond this threshold scale from the highest localized anchor
-# in the same (l, j) channel via explicit stored QDT Ritz inputs.
-HYPERFINE_R_PLUS_LOCALIZED_MAX = 21.3
+# automatically expanded radial cavity (r_max <= 115 a0, outer-10% edge weight < 1e-6);
+# states beyond this threshold scale from the highest localized anchor in the same (l, j)
+# channel via explicit stored QDT Ritz inputs, keeping anchors past collapsed lowest-d shells.
+HYPERFINE_R_PLUS_LOCALIZED_MAX = 45.0
 _NOBLE_CORE_SHELLS = (
     (2, 10, 18, 36, 54, 86),  # l = 0 (S)
     (10, 18, 36, 54, 86),     # l = 1 (P)

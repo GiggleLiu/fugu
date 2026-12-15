@@ -5,8 +5,11 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use crate::alkali::spectrum::{
+    bound_qed_hyperfine_a_mhz_with_mu, bound_qed_hyperfine_b_mhz_with_mu,
+};
 use crate::atoms::{load_atom, AtomData, RitzConvention};
-use crate::constants::StateSpec;
+use crate::constants::{bare_nucleus_rydberg_cm, StateSpec, R_INF_CM};
 use crate::dcb::all_order::{
     residual_converged, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
 };
@@ -433,17 +436,41 @@ pub fn hyperfine_a_with_cache(
     let q = nucleus.q_barn.as_ref();
     let q_value = q.map(|q| q.value);
     let magnetization_model = UniformBall::from_nuclear_model(&cfg.nuclear);
-    let targets =
-        if principal { EA_CHANNELS.map(|k| (k, 0)).to_vec() } else { vec![(kappa, ordinal)] };
+    let targets = if principal {
+        if state.l <= 1 {
+            vec![(-1, 0), (1, 0), (-2, 0)]
+        } else {
+            vec![(2, 0), (-3, 0)]
+        }
+    } else if !core.is_empty() && state.l >= 1 {
+        // Both fine-structure partners (j = l ± 1/2) share the exact same cavity `(r_max, n_spans)`
+        // and closed-shell CCSD core; solve them together to halve excited-state wall time.
+        vec![(state.l as i32, ordinal), (-((state.l as i32) + 1), ordinal)]
+    } else {
+        vec![(kappa, ordinal)]
+    };
     #[cfg(not(target_arch = "wasm32"))]
     let box_cfg = (cfg.r_max, cfg.n_spans, cfg.l_max);
-    let solve = || solve_hyperfine_table(cfg, (kappa, ordinal), &targets, spin, mu.value, q_value);
+    let solve = || {
+        solve_hyperfine_table(
+            cfg,
+            &state,
+            (kappa, ordinal),
+            principal,
+            &targets,
+            nucleus,
+            spin,
+            mu.value,
+            q_value,
+        )
+    };
     #[cfg(not(target_arch = "wasm32"))]
     let table = if let Some(dir) = cache_dir {
         let key = (
             env!("CARGO_PKG_VERSION"),
             z,
             nucleus.a,
+            nucleus.mass_u.value,
             charge,
             radius.value,
             spin,
@@ -455,7 +482,7 @@ pub fn hyperfine_a_with_cache(
         let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path =
-            dir.join(format!("hyperfine_ccsd_v4_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
+            dir.join(format!("hyperfine_ccsd_v5_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
         let cached = std::fs::read(&path)
             .ok()
             .and_then(|bytes| serde_json::from_slice::<HyperfineTable>(&bytes).ok())
@@ -501,8 +528,17 @@ pub fn hyperfine_a_with_cache(
             constants.box_edge_weight, r_max, WARN_EDGE_WEIGHT
         )
     });
+    let methods = if core.is_empty() {
+        if constants.used_bound_qed {
+            vec![Method::HydrogenAnalytic, Method::BoundStateQed]
+        } else {
+            vec![Method::DiracFock]
+        }
+    } else {
+        vec![Method::EaEomCcsd]
+    };
     Ok(HyperfineAOutput {
-        methods: vec![if core.is_empty() { Method::DiracFock } else { Method::EaEomCcsd }],
+        methods,
         species,
         state: label,
         a_mhz: constants.a_mhz,
@@ -542,6 +578,8 @@ struct HyperfineConstants {
     bohr_weisskopf_rel_shift: f64,
     #[serde(default)]
     box_edge_weight: f64,
+    #[serde(default)]
+    used_bound_qed: bool,
 }
 
 // An unbound or nonlocal orbital in one channel need not invalidate the others.
@@ -572,10 +610,14 @@ fn localized_df_orbital(
     Ok(bare)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn solve_hyperfine_table(
     cfg: DcbConfig,
+    state: &StateSpec,
     requested: (i32, usize),
+    principal: bool,
     targets: &[(i32, usize)],
+    nucleus: &NuclearRecord,
     spin: f64,
     mu: f64,
     q: Option<f64>,
@@ -596,12 +638,50 @@ fn solve_hyperfine_table(
     if df.core_orbitals.is_empty() {
         let j = bare.j;
         let edge = orbital_box_edge_weight(&df, bare);
-        let a = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu);
+        let a_df = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu);
         let a_point = a_mhz(reduced_m1(&df, bare, bare, point), j, spin, mu);
-        let b = q
+        let b_df = q
             .filter(|_| j >= 1.0)
             .map(|q| b_mhz(j, q, reduced_e2_hfs(&df, bare, bare, quadrupole)));
-        return Ok(BTreeMap::from([(kappa, hyperfine_constants(a, a, a_point, b, b, edge))]));
+        let mu_red = bare_nucleus_rydberg_cm(nucleus.mass_u.value, df.cfg.z) / R_INF_CM;
+        let a_qed = bound_qed_hyperfine_a_mhz_with_mu(f64::from(df.cfg.z), mu_red, state, nucleus)
+            .ok()
+            .filter(|v| v.is_finite());
+        let (a_final, b_final, used_bound_qed) = if let Some(aq) = a_qed {
+            let bq = if q.is_some() && j >= 1.0 {
+                bound_qed_hyperfine_b_mhz_with_mu(f64::from(df.cfg.z), mu_red, state, nucleus)
+                    .ok()
+                    .flatten()
+                    .filter(|v| v.is_finite())
+                    .or(b_df)
+            } else {
+                b_df
+            };
+            (aq, bq, true)
+        } else {
+            (a_df, b_df, false)
+        };
+        let shift = if a_point != 0.0 { (a_df - a_point) / a_point } else { 0.0 };
+        if ![a_final, a_df, a_point, shift, edge]
+            .into_iter()
+            .chain(b_final)
+            .chain(b_df)
+            .all(f64::is_finite)
+        {
+            return Err("nonphysical one-electron hyperfine result".into());
+        }
+        return Ok(BTreeMap::from([(
+            kappa,
+            Ok(HyperfineConstants {
+                a_mhz: a_final,
+                a_df_mhz: a_df,
+                b_mhz: b_final,
+                b_df_mhz: b_df,
+                bohr_weisskopf_rel_shift: shift,
+                box_edge_weight: edge,
+                used_bound_qed,
+            }),
+        )]));
     }
 
     let l_max = df.cfg.l_max;
@@ -611,7 +691,7 @@ fn solve_hyperfine_table(
     let mut solver_cfg = LccsdConfig {
         l_max,
         k_max: 2 * l_max.max(occupied_l),
-        n_virt_per_kappa: (24 + extra_spans / 2).min(36).max(ordinal + 12),
+        n_virt_per_kappa: (24 + extra_spans / 2).min(40).max(ordinal + 12),
         core_min_energy_au: None,
         kernel_rank_tol: 1e-12,
         max_iters: 160,
@@ -620,33 +700,55 @@ fn solve_hyperfine_table(
     };
     let full = CoulombSpace::build(&df, &solver_cfg);
     // Always freeze the lowest canonical valence orbitals across EA channels alongside the
-    // requested excited state so core-valence relaxation is never degraded for ordinal >= 1.
-    let mut fno_targets: Vec<(i32, usize)> = EA_CHANNELS.into_iter().map(|k| (k, 0)).collect();
-    for &t in targets {
-        if !fno_targets.contains(&t) {
-            fno_targets.push(t);
+    // requested excited state so core-valence relaxation is never degraded for ordinal >= 1,
+    // while focusing the valence MP2 and M1-response natural-orbital density matrices on the
+    // requested target states.
+    let mut frozen_valence_by_kappa: BTreeMap<i32, usize> = BTreeMap::new();
+    for k in EA_CHANNELS {
+        if full.virt_by_kap.get(&k).is_some_and(|orbs| !orbs.is_empty()) {
+            frozen_valence_by_kappa.insert(k, 1);
         }
     }
-    let targets_in_space: Vec<_> = fno_targets
-        .into_iter()
+    let requested_in_space: Vec<_> = targets
+        .iter()
+        .copied()
         .filter(|&(k, ord)| full.virt_by_kap.get(&k).is_some_and(|orbs| ord < orbs.len()))
         .collect();
+    for &(k, ord) in &requested_in_space {
+        let entry = frozen_valence_by_kappa.entry(k).or_insert(0);
+        if ord + 1 > *entry {
+            *entry = ord + 1;
+        }
+    }
+    let fno_valence_states: Vec<_> = if principal {
+        EA_CHANNELS
+            .into_iter()
+            .filter(|k| full.virt_by_kap.get(k).is_some_and(|orbs| !orbs.is_empty()))
+            .map(|k| (k, 0))
+            .collect()
+    } else {
+        requested_in_space
+    };
     let m1_full = reduced_m1_matrix(&df, &full, ball);
-    let base_fno = FnoConfig::for_valence_states(&targets_in_space, l_max, n_fno, None);
     let (d_m1_core, d_m1_val) = operator_response_virtual_rdms(
         &full,
         &m1_full,
-        &targets_in_space,
-        &base_fno.frozen_valence_by_kappa,
+        &fno_valence_states,
+        &frozen_valence_by_kappa,
     );
     let fno = FnoConfig {
+        l_max,
+        n_virt_keep_per_kappa: n_fno,
+        frozen_valence_by_kappa,
+        valence_states: fno_valence_states,
         compute_fno_mp2_diagnostics: false,
         kernel_rank_tol: solver_cfg.kernel_rank_tol,
         min_secondary_per_kappa: 4,
         core_weight: 0.25,
         valence_weight: 0.50,
         extra_virtual_rdms: vec![(0.125, d_m1_core), (0.125, d_m1_val)],
-        ..base_fno
+        core_min_energy_au: None,
+        ..FnoConfig::default()
     };
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
     drop(full);
@@ -1457,6 +1559,7 @@ fn hyperfine_constants(
         b_df_mhz: b_df,
         bohr_weisskopf_rel_shift: shift,
         box_edge_weight,
+        used_bound_qed: false,
     })
 }
 

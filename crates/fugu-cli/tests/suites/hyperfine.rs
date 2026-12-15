@@ -64,11 +64,14 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     assert_eq!(allowed["hyperfine"]["f"], 2.0);
     assert_eq!(
         allowed["hyperfine"]["method"],
-        serde_json::json!(["dirac_fock", "angular_algebra"])
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
     );
     // 1H 4P1/2_F1 is solved directly in an automatically expanded cavity without wall bias.
     let p4 = run_json(&["level", "1H", "4P1/2_F1"]);
-    assert_eq!(p4["hyperfine"]["method"], serde_json::json!(["dirac_fock", "angular_algebra"]));
+    assert_eq!(
+        p4["hyperfine"]["method"],
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
+    );
     let a4 = p4["hyperfine"]["a_mhz"].as_f64().unwrap();
     assert!((7.39..7.42).contains(&a4), "expected uncompressed 1H 4P1/2 A ≈ 7.403 MHz, got {a4}");
 
@@ -76,7 +79,7 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     let p10 = run_json(&["level", "1H", "10P1/2_F1"]);
     assert_eq!(
         p10["hyperfine"]["method"],
-        serde_json::json!(["dirac_fock", "hydrogen_analytic", "angular_algebra"])
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
     );
     let a10 = p10["hyperfine"]["a_mhz"].as_f64().unwrap();
     assert!((0.470..0.476).contains(&a10), "expected 1H 10P1/2 A ≈ 0.4736 MHz, got {a10}");

@@ -441,18 +441,18 @@ class GroundTruthMapTest(unittest.TestCase):
         }
         nuclear = {"87Rb": {"spin": {"value": "3/2"}}}
         localized = row("loc", species="87Rb", quantity="hyperfine_constant",
-                        states=["6S1/2"], convention="A", unit="MHz")
+                        states=["7S1/2"], convention="A", unit="MHz")
         diffuse = row("dif", species="87Rb", quantity="hyperfine_constant",
                       states=["10S1/2"], convention="A", unit="MHz")
         self.assertEqual(
             rules.hyperfine_mapping(localized, {"87Rb": atom}, nuclear)["cmd"],
-            ["hyperfine", "87Rb", "6S1/2"],
+            ["hyperfine", "87Rb", "7S1/2"],
         )
         self.assertEqual(
             rules.hyperfine_mapping(diffuse, {"87Rb": atom}, nuclear)["cmd"],
             [
                 "hyperfine", "87Rb", "10S1/2",
-                "--qdt-anchor", "6S1/2",
+                "--qdt-anchor", "7S1/2",
                 "--ritz-mu", "3.1311804,0.1784",
                 "--ritz-convention", "fixed",
             ],

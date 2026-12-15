@@ -1,4 +1,4 @@
-343 judged: 125 pass, 218 fail, 0 no answer. 56 shown for information. 164 not yet mapped.
+343 judged: 169 pass, 174 fail, 0 no answer. 56 shown for information. 164 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -55,43 +55,43 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 155, median r = 10.0774, within 1: 27 (17.4%), within 3: 43 (27.7%), within 10: 77 (49.7%).
+N = 155, median r = 1.98113, within 1: 58 (37.4%), within 3: 87 (56.1%), within 10: 112 (72.3%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.110813 | 0 | 0 | 6 | 66 | 81 | — |
+| hyperfine_constant | rel 0.0199610 | 0 | 0 | 39 | 71 | 43 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.hyperfine_constant.10d_2d3_2.a.aao2022_wa | 1.524 MHz | 0.0130000 | 1.78740 | 0.263404 | 20.2619 | fail |  |  |
-| cs133.hyperfine_constant.10d_2d3_2.a.deech1977 | 1.51 MHz | 0.0200000 | 1.78740 | 0.277404 | 13.8702 | fail |  |  |
-| cs133.hyperfine_constant.10d_2d3_2.a.otto2002 | 1.503 MHz | 0.0910000 | 1.78740 | 0.284404 | 3.12532 | fail |  |  |
-| cs133.hyperfine_constant.10d_2d3_2.a.sagle1991 | 1.54 MHz | 0.0200000 | 1.78740 | 0.247404 | 12.3702 | fail |  |  |
-| cs133.hyperfine_constant.10d_2d3_2.a.svanberg1975 | 1.52 MHz | 0.0300000 | 1.78740 | 0.267404 | 8.91347 | fail |  |  |
-| cs133.hyperfine_constant.10d_2d5_2.a.auzinsh2007 | -0.34 MHz | 0.0300000 | -0.748617 | -0.408617 | 13.6206 | fail |  |  |
-| cs133.hyperfine_constant.10p_2p1_2.a.farley1977 | 13.9 MHz | 0.200000 | 13.3249 | -0.575060 | 2.87530 | pass |  |  |
-| cs133.hyperfine_constant.10p_2p3_2.a.rydberg1972 | 2.481 MHz | 0.00900000 | 2.35034 | -0.130657 | 14.5174 | fail |  |  |
-| cs133.hyperfine_constant.10p_2p3_2.b.rydberg1972 | -0.025 MHz | 0.00800000 | -0.0221552 | 0.00284478 | 0.355598 | pass |  |  |
-| cs133.hyperfine_constant.10s_2s1_2.a.tsekeris1974 | 63.2 MHz | 0.300000 | 64.2272 | 1.02716 | 3.42385 | fail |  |  |
-| cs133.hyperfine_constant.11d_2d3_2.a.deech1977 | 1.05 MHz | 0.0400000 | 1.22931 | 0.179313 | 4.48283 | fail |  |  |
-| cs133.hyperfine_constant.11d_2d3_2.a.otto2002 | 1.11 MHz | 0.110000 | 1.22931 | 0.119313 | 1.08466 | pass |  |  |
-| cs133.hyperfine_constant.11d_2d3_2.a.quirk2022 | 1.053 MHz | 0.00690000 | 1.22931 | 0.176313 | 25.5526 | fail |  |  |
-| cs133.hyperfine_constant.11d_2d3_2.a.svanberg1974 | 1.055 MHz | 0.0150000 | 1.22931 | 0.174313 | 11.6209 | fail |  |  |
-| cs133.hyperfine_constant.11d_2d5_2.a.aao2022_wa | -0.225 MHz | 0.0410000 | -0.515082 | -0.290082 | 7.07516 | fail |  |  |
-| cs133.hyperfine_constant.11d_2d5_2.a.quirk2022 | -0.21 MHz | 0.0600000 | -0.515082 | -0.305082 | 5.08470 | fail |  |  |
-| cs133.hyperfine_constant.11d_2d5_2.a.svanberg1974 | -0.24 MHz | 0.0600000 | -0.515082 | -0.275082 | 4.58470 | fail |  |  |
-| cs133.hyperfine_constant.11p_2p3_2.a.belin1974 | 1.6 MHz | 0.0150000 | 1.52061 | -0.0793906 | 5.29271 | fail |  |  |
-| cs133.hyperfine_constant.11s_2s1_2.a.aao2022_wawee | 39.15 MHz | 0.150000 | 40.2160 | 1.06602 | 7.10679 | fail |  |  |
-| cs133.hyperfine_constant.11s_2s1_2.a.he2012 | 38.81 MHz | 0.230000 | 40.2160 | 1.40602 | 6.11312 | fail |  |  |
-| cs133.hyperfine_constant.11s_2s1_2.a.otto2002 | 39.4 MHz | 1.70000 | 40.2160 | 0.816018 | 0.480011 | pass |  |  |
-| cs133.hyperfine_constant.11s_2s1_2.a.tsekeris1974 | 39.4 MHz | 0.200000 | 40.2160 | 0.816018 | 4.08009 | fail |  |  |
-| cs133.hyperfine_constant.12d_2d3_2.a.deech1977 | 0.75 MHz | 0.0200000 | 0.881348 | 0.131348 | 6.56739 | fail |  |  |
-| cs133.hyperfine_constant.12d_2d3_2.a.svanberg1974 | 0.758 MHz | 0.0120000 | 0.881348 | 0.123348 | 10.2790 | fail |  |  |
-| cs133.hyperfine_constant.12d_2d5_2.a.svanberg1974 | -0.19 MHz | 0.0500000 | -0.369405 | -0.179405 | 3.58809 | fail |  |  |
-| cs133.hyperfine_constant.12p_2p3_2.a.belin1976a | 1.1 MHz | 0.0300000 | 1.04017 | -0.0598320 | 1.99440 | pass |  |  |
-| cs133.hyperfine_constant.12s_2s1_2.a.otto2002 | 26.4 MHz | 1.60000 | 26.8378 | 0.437793 | 0.273621 | pass |  |  |
-| cs133.hyperfine_constant.12s_2s1_2.a.quirk2022 | 26.318 MHz | 0.0150000 | 26.8378 | 0.519793 | 34.6529 | fail |  |  |
-| cs133.hyperfine_constant.12s_2s1_2.a.tsekeris1975b | 26.31 MHz | 0.100000 | 26.8378 | 0.527793 | 5.27793 | fail |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.aao2022_wa | 1.524 MHz | 0.0130000 | 1.52496 | 0.000958067 | 0.0736974 | pass |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.deech1977 | 1.51 MHz | 0.0200000 | 1.52496 | 0.0149581 | 0.747903 | pass |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.otto2002 | 1.503 MHz | 0.0910000 | 1.52496 | 0.0219581 | 0.241297 | pass |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.sagle1991 | 1.54 MHz | 0.0200000 | 1.52496 | -0.0150419 | 0.752097 | pass |  |  |
+| cs133.hyperfine_constant.10d_2d3_2.a.svanberg1975 | 1.52 MHz | 0.0300000 | 1.52496 | 0.00495807 | 0.165269 | pass |  |  |
+| cs133.hyperfine_constant.10d_2d5_2.a.auzinsh2007 | -0.34 MHz | 0.0300000 | -0.380939 | -0.0409386 | 1.36462 | pass |  |  |
+| cs133.hyperfine_constant.10p_2p1_2.a.farley1977 | 13.9 MHz | 0.200000 | 13.5345 | -0.365523 | 1.82761 | pass |  |  |
+| cs133.hyperfine_constant.10p_2p3_2.a.rydberg1972 | 2.481 MHz | 0.00900000 | 2.39956 | -0.0814388 | 9.04876 | fail |  |  |
+| cs133.hyperfine_constant.10p_2p3_2.b.rydberg1972 | -0.025 MHz | 0.00800000 | -0.0220229 | 0.00297711 | 0.372139 | pass |  |  |
+| cs133.hyperfine_constant.10s_2s1_2.a.tsekeris1974 | 63.2 MHz | 0.300000 | 63.1546 | -0.0454199 | 0.151400 | pass |  |  |
+| cs133.hyperfine_constant.11d_2d3_2.a.deech1977 | 1.05 MHz | 0.0400000 | 1.04881 | -0.00118806 | 0.0297016 | pass |  |  |
+| cs133.hyperfine_constant.11d_2d3_2.a.otto2002 | 1.11 MHz | 0.110000 | 1.04881 | -0.0611881 | 0.556255 | pass |  |  |
+| cs133.hyperfine_constant.11d_2d3_2.a.quirk2022 | 1.053 MHz | 0.00690000 | 1.04881 | -0.00418806 | 0.606966 | pass |  |  |
+| cs133.hyperfine_constant.11d_2d3_2.a.svanberg1974 | 1.055 MHz | 0.0150000 | 1.04881 | -0.00618806 | 0.412538 | pass |  |  |
+| cs133.hyperfine_constant.11d_2d5_2.a.aao2022_wa | -0.225 MHz | 0.0410000 | -0.262103 | -0.0371028 | 0.904945 | pass |  |  |
+| cs133.hyperfine_constant.11d_2d5_2.a.quirk2022 | -0.21 MHz | 0.0600000 | -0.262103 | -0.0521028 | 0.868379 | pass |  |  |
+| cs133.hyperfine_constant.11d_2d5_2.a.svanberg1974 | -0.24 MHz | 0.0600000 | -0.262103 | -0.0221028 | 0.368379 | pass |  |  |
+| cs133.hyperfine_constant.11p_2p3_2.a.belin1974 | 1.6 MHz | 0.0150000 | 1.55245 | -0.0475480 | 3.16986 | fail |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.aao2022_wawee | 39.15 MHz | 0.150000 | 39.5444 | 0.394422 | 2.62948 | pass |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.he2012 | 38.81 MHz | 0.230000 | 39.5444 | 0.734422 | 3.19314 | fail |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.otto2002 | 39.4 MHz | 1.70000 | 39.5444 | 0.144422 | 0.0849543 | pass |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.tsekeris1974 | 39.4 MHz | 0.200000 | 39.5444 | 0.144422 | 0.722111 | pass |  |  |
+| cs133.hyperfine_constant.12d_2d3_2.a.deech1977 | 0.75 MHz | 0.0200000 | 0.751939 | 0.00193879 | 0.0969396 | pass |  |  |
+| cs133.hyperfine_constant.12d_2d3_2.a.svanberg1974 | 0.758 MHz | 0.0120000 | 0.751939 | -0.00606121 | 0.505101 | pass |  |  |
+| cs133.hyperfine_constant.12d_2d5_2.a.svanberg1974 | -0.19 MHz | 0.0500000 | -0.187974 | 0.00202600 | 0.0405199 | pass |  |  |
+| cs133.hyperfine_constant.12p_2p3_2.a.belin1976a | 1.1 MHz | 0.0300000 | 1.06195 | -0.0380502 | 1.26834 | pass |  |  |
+| cs133.hyperfine_constant.12s_2s1_2.a.otto2002 | 26.4 MHz | 1.60000 | 26.3896 | -0.0103907 | 0.00649417 | pass |  |  |
+| cs133.hyperfine_constant.12s_2s1_2.a.quirk2022 | 26.318 MHz | 0.0150000 | 26.3896 | 0.0716093 | 4.77396 | fail |  |  |
+| cs133.hyperfine_constant.12s_2s1_2.a.tsekeris1975b | 26.31 MHz | 0.100000 | 26.3896 | 0.0796093 | 0.796093 | pass |  |  |
 | cs133.hyperfine_constant.5d_2d3_2.a.fredriksson1980 | 48.6 MHz | 0.200000 | 43.4090 | -5.19102 | 25.9551 | fail |  |  |
 | cs133.hyperfine_constant.5d_2d3_2.a.ryschka1981 | 48.8 MHz | 0.300000 | 43.4090 | -5.39102 | 17.9701 | fail |  |  |
 | cs133.hyperfine_constant.5d_2d3_2.a.yei1998 | 48.78 MHz | 0.0700000 | 43.4090 | -5.37102 | 76.7289 | fail |  |  |
@@ -102,27 +102,27 @@ N = 155, median r = 10.0774, within 1: 27 (17.4%), within 3: 43 (27.7%), within 
 | cs133.hyperfine_constant.5d_2d5_2.a.yei1998 | -21.24 MHz | 0.0500000 | -18.8030 | 2.43699 | 48.7399 | fail |  |  |
 | cs133.hyperfine_constant.5d_2d5_2.b.fredriksson1980 | 0 MHz | 1.00000 | -0.188793 | -0.188793 | 0.188793 | pass |  |  |
 | cs133.hyperfine_constant.5d_2d5_2.b.yei1998 | 0.2 MHz | 0.500000 | -0.188793 | -0.388793 | 0.777586 | pass |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.a.chen2018 | 16.338 MHz | 0.00300000 | 17.2554 | 0.917369 | 305.790 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.a.cheng2017 | 16.3331 MHz | 0.00800000 | 17.2554 | 0.922269 | 115.284 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.a.kortyna2006 | 16.34 MHz | 0.0300000 | 17.2554 | 0.915369 | 30.5123 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.a.ohtsuka2005 | 16.17 MHz | 0.170000 | 17.2554 | 1.08537 | 6.38452 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.a.tai1975 | 16.3 MHz | 0.150000 | 17.2554 | 0.955369 | 6.36912 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.b.chen2018 | -0.136 MHz | 0.0240000 | -0.0531410 | 0.0828590 | 3.45246 | info |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.b.cheng2017 | -0.36 MHz | 0.0100000 | -0.0531410 | 0.306859 | 30.6859 | info |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.b.kortyna2006 | -0.1 MHz | 0.200000 | -0.0531410 | 0.0468590 | 0.234295 | pass |  |  |
-| cs133.hyperfine_constant.6d_2d3_2.b.ohtsuka2005 | 0.11 MHz | 1.27000 | -0.0531410 | -0.163141 | 0.128457 | pass |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.a.aao2022_rec | -4.629 MHz | 0.0110000 | -7.21164 | -2.58264 | 234.785 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.a.georgiades1994 | -4.69 MHz | 0.0400000 | -7.21164 | -2.52164 | 63.0409 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.a.herd2021 | -4.629 MHz | 0.0140000 | -7.21164 | -2.58264 | 184.474 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.a.kortyna2006 | -4.66 MHz | 0.0400000 | -7.21164 | -2.55164 | 63.7909 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.a.ohtsuka2005 | -4.56 MHz | 0.0900000 | -7.21164 | -2.65164 | 29.4626 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.a.wang2020a | -4.59 MHz | 0.0600000 | -7.21164 | -2.62164 | 43.6940 | fail |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.b.aao2022_rec | -0.1 MHz | 0.150000 | -0.0724089 | 0.0275911 | 0.183941 | pass |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.b.georgiades1994 | 0.18 MHz | 0.730000 | -0.0724089 | -0.252409 | 0.345766 | pass |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.b.herd2021 | -0.1 MHz | 0.150000 | -0.0724089 | 0.0275911 | 0.183941 | pass |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.b.kortyna2006 | 0.9 MHz | 0.800000 | -0.0724089 | -0.972409 | 1.21551 | pass |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.b.ohtsuka2005 | -0.35 MHz | 1.83000 | -0.0724089 | 0.277591 | 0.151689 | pass |  |  |
-| cs133.hyperfine_constant.6d_2d5_2.b.wang2020a | -0.78 MHz | 0.660000 | -0.0724089 | 0.707591 | 1.07211 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.chen2018 | 16.338 MHz | 0.00300000 | 15.3634 | -0.974602 | 324.867 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.cheng2017 | 16.3331 MHz | 0.00800000 | 15.3634 | -0.969702 | 121.213 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.kortyna2006 | 16.34 MHz | 0.0300000 | 15.3634 | -0.976602 | 32.5534 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.ohtsuka2005 | 16.17 MHz | 0.170000 | 15.3634 | -0.806602 | 4.74472 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.a.tai1975 | 16.3 MHz | 0.150000 | 15.3634 | -0.936602 | 6.24401 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.b.chen2018 | -0.136 MHz | 0.0240000 | -0.0493738 | 0.0866262 | 3.60942 | info |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.b.cheng2017 | -0.36 MHz | 0.0100000 | -0.0493738 | 0.310626 | 31.0626 | info |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.b.kortyna2006 | -0.1 MHz | 0.200000 | -0.0493738 | 0.0506262 | 0.253131 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d3_2.b.ohtsuka2005 | 0.11 MHz | 1.27000 | -0.0493738 | -0.159374 | 0.125491 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.aao2022_rec | -4.629 MHz | 0.0110000 | -4.54502 | 0.0839795 | 7.63450 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.georgiades1994 | -4.69 MHz | 0.0400000 | -4.54502 | 0.144979 | 3.62449 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.herd2021 | -4.629 MHz | 0.0140000 | -4.54502 | 0.0839795 | 5.99853 | fail |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.kortyna2006 | -4.66 MHz | 0.0400000 | -4.54502 | 0.114979 | 2.87449 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.ohtsuka2005 | -4.56 MHz | 0.0900000 | -4.54502 | 0.0149795 | 0.166439 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.a.wang2020a | -4.59 MHz | 0.0600000 | -4.54502 | 0.0449795 | 0.749658 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.b.aao2022_rec | -0.1 MHz | 0.150000 | -0.0672300 | 0.0327700 | 0.218467 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.b.georgiades1994 | 0.18 MHz | 0.730000 | -0.0672300 | -0.247230 | 0.338671 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.b.herd2021 | -0.1 MHz | 0.150000 | -0.0672300 | 0.0327700 | 0.218467 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.b.kortyna2006 | 0.9 MHz | 0.800000 | -0.0672300 | -0.967230 | 1.20904 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.b.ohtsuka2005 | -0.35 MHz | 1.83000 | -0.0672300 | 0.282770 | 0.154519 | pass |  |  |
+| cs133.hyperfine_constant.6d_2d5_2.b.wang2020a | -0.78 MHz | 0.660000 | -0.0672300 | 0.712770 | 1.07995 | pass |  |  |
 | cs133.hyperfine_constant.6p_2p1_2.a.aao2022_wawee | 291.9263 MHz | 0.00250000 | 287.224 | -4.70212 | 1880.85 | fail |  |  |
 | cs133.hyperfine_constant.6p_2p1_2.a.abele1975a | 291.9 MHz | 0.120000 | 287.224 | -4.67582 | 38.9651 | fail |  |  |
 | cs133.hyperfine_constant.6p_2p1_2.a.coc1987 | 291.3 MHz | 0.700000 | 287.224 | -4.07582 | 5.82260 | fail |  |  |
@@ -144,90 +144,90 @@ N = 155, median r = 10.0774, within 1: 27 (17.4%), within 3: 43 (27.7%), within 
 | cs133.hyperfine_constant.6p_2p3_2.b.gerginov2003 | -0.4934 MHz | 0.00170000 | -0.465133 | 0.0282668 | 16.6275 | info |  |  |
 | cs133.hyperfine_constant.6p_2p3_2.b.tanner1988 | -0.53 MHz | 0.0200000 | -0.465133 | 0.0648668 | 3.24334 | fail |  |  |
 | cs133.hyperfine_constant.6p_2p3_2.b.thibault1981 | -1.35 MHz | 0.800000 | -0.465133 | 0.884867 | 1.10608 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.a.aao2022_wa | 7.38 MHz | 0.00800000 | 8.20891 | 0.828906 | 103.613 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.a.jin2013 | 7.38 MHz | 0.190000 | 8.20891 | 0.828906 | 4.36266 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.a.kirankumar2013 | 7.38 MHz | 0.0100000 | 8.20891 | 0.828906 | 82.8906 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.a.kortyna2008 | 7.36 MHz | 0.0300000 | 8.20891 | 0.848906 | 28.2969 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.a.lee2011 | 7.36 MHz | 0.0700000 | 8.20891 | 0.848906 | 12.1272 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.a.stalnaker2010 | 7.386 MHz | 0.0150000 | 8.20891 | 0.822906 | 54.8604 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.a.wang2021 | 7.39 MHz | 0.0600000 | 8.20891 | 0.818906 | 13.6484 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.b.aao2022_wa | -0.17 MHz | 0.0700000 | -0.0252808 | 0.144719 | 2.06742 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.b.jin2013 | -0.15 MHz | 0.210000 | -0.0252808 | 0.124719 | 0.593901 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.b.kirankumar2013 | -0.18 MHz | 0.100000 | -0.0252808 | 0.154719 | 1.54719 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.b.kortyna2008 | -0.1 MHz | 0.200000 | -0.0252808 | 0.0747192 | 0.373596 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.b.lee2011 | -0.88 MHz | 0.870000 | -0.0252808 | 0.854719 | 0.982436 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.b.stalnaker2010 | -0.18 MHz | 0.160000 | -0.0252808 | 0.154719 | 0.966995 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d3_2.b.wang2021 | -0.19 MHz | 0.180000 | -0.0252808 | 0.164719 | 0.915107 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.a.auzinsh2007 | -1.56 MHz | 0.0900000 | -3.43102 | -1.87102 | 20.7891 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.a.lee2011 | -1.81 MHz | 0.0500000 | -3.43102 | -1.62102 | 32.4205 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.a.stalnaker2010 | -1.717 MHz | 0.0150000 | -3.43102 | -1.71402 | 114.268 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.a.wang2020b | -1.7 MHz | 0.0300000 | -3.43102 | -1.73102 | 57.7008 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.a.wang2021 | -1.79 MHz | 0.0500000 | -3.43102 | -1.64102 | 32.8205 | fail |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.b.lee2011 | 1.01 MHz | 1.06000 | -0.0344494 | -1.04445 | 0.985330 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.b.stalnaker2010 | -0.18 MHz | 0.520000 | -0.0344494 | 0.145551 | 0.279905 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.b.wang2020b | -0.77 MHz | 0.580000 | -0.0344494 | 0.735551 | 1.26819 | pass |  |  |
-| cs133.hyperfine_constant.7d_2d5_2.b.wang2021 | 1.05 MHz | 0.290000 | -0.0344494 | -1.08445 | 3.73948 | fail |  |  |
-| cs133.hyperfine_constant.7p_2p1_2.a.aao2022_wa | 94.37 MHz | 0.0300000 | 92.2008 | -2.16919 | 72.3064 | fail |  |  |
-| cs133.hyperfine_constant.7p_2p1_2.a.feiertag1972 | 94.35 MHz | 0.0400000 | 92.2008 | -2.14919 | 53.7298 | fail |  |  |
-| cs133.hyperfine_constant.7p_2p1_2.a.gerhardt1978 | 94.2 MHz | 0.500000 | 92.2008 | -1.99919 | 3.99838 | fail |  |  |
-| cs133.hyperfine_constant.7p_2p1_2.a.williams2018 | 94.4 MHz | 0.0500000 | 92.2008 | -2.19919 | 43.9838 | fail |  |  |
-| cs133.hyperfine_constant.7p_2p3_2.a.aao2022_wa | 16.605 MHz | 0.00400000 | 16.0492 | -0.555751 | 138.938 | fail |  |  |
-| cs133.hyperfine_constant.7p_2p3_2.a.aiv1977 | 16.605 MHz | 0.00600000 | 16.0492 | -0.555751 | 92.6251 | fail |  |  |
-| cs133.hyperfine_constant.7p_2p3_2.a.deech1977 | 16.6 MHz | 0.300000 | 16.0492 | -0.550751 | 1.83584 | pass |  |  |
-| cs133.hyperfine_constant.7p_2p3_2.a.williams2018 | 16.605 MHz | 0.00600000 | 16.0492 | -0.555751 | 92.6251 | fail |  |  |
-| cs133.hyperfine_constant.7p_2p3_2.b.aao2022_wa | -0.16 MHz | 0.0300000 | -0.151286 | 0.00871377 | 0.290459 | pass |  |  |
-| cs133.hyperfine_constant.7p_2p3_2.b.aiv1977 | -0.15 MHz | 0.0300000 | -0.151286 | -0.00128623 | 0.0428743 | pass |  |  |
-| cs133.hyperfine_constant.7p_2p3_2.b.williams2018 | -0.19 MHz | 0.0500000 | -0.151286 | 0.0387138 | 0.774275 | pass |  |  |
-| cs133.hyperfine_constant.7s_2s1_2.a.aao2022_wawee | 545.856 MHz | 0.0140000 | 550.632 | 4.77589 | 341.135 | fail |  |  |
-| cs133.hyperfine_constant.7s_2s1_2.a.gilbert1983 | 545.9 MHz | 0.0900000 | 550.632 | 4.73189 | 52.5766 | fail |  |  |
-| cs133.hyperfine_constant.7s_2s1_2.a.he2020 | 545.87 MHz | 0.0100000 | 550.632 | 4.76189 | 476.189 | fail |  |  |
-| cs133.hyperfine_constant.7s_2s1_2.a.tian2019 | 545.9 MHz | 0.320000 | 550.632 | 4.73189 | 14.7872 | fail |  |  |
-| cs133.hyperfine_constant.7s_2s1_2.a.yang2016 | 545.818 MHz | 0.0160000 | 550.632 | 4.81389 | 300.868 | fail |  |  |
-| cs133.hyperfine_constant.8d_2d3_2.a.aiv1977 | 3.94 MHz | 0.0800000 | 4.51451 | 0.574511 | 7.18139 | fail |  |  |
-| cs133.hyperfine_constant.8d_2d3_2.a.deech1977 | 3.92 MHz | 0.0700000 | 4.51451 | 0.594511 | 8.49302 | fail |  |  |
-| cs133.hyperfine_constant.8d_2d3_2.a.sagle1991 | 3.95 MHz | 0.0100000 | 4.51451 | 0.564511 | 56.4511 | fail |  |  |
-| cs133.hyperfine_constant.8d_2d3_2.a.vanwijngaarden1991b | 3.92 MHz | 0.100000 | 4.51451 | 0.594511 | 5.94511 | fail |  |  |
-| cs133.hyperfine_constant.8d_2d5_2.a.aiv1977 | -0.85 MHz | 0.200000 | -1.88853 | -1.03853 | 5.19264 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p1_2.a.aao2022_wa | 42.96 MHz | 0.0900000 | 41.5318 | -1.42819 | 15.8688 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p1_2.a.cataliotti1996 | 42.9 MHz | 0.300000 | 41.5318 | -1.36819 | 4.56064 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p1_2.a.tai1973 | 42.97 MHz | 0.100000 | 41.5318 | -1.43819 | 14.3819 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.a.aao2022_rec_wa | 7.58 MHz | 0.0300000 | 7.27632 | -0.303676 | 10.1225 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.a.abele1975b | 7.644 MHz | 0.0250000 | 7.27632 | -0.367676 | 14.7070 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.a.barbey1962 | 7.55 MHz | 0.0500000 | 7.27632 | -0.273676 | 5.47352 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.a.bayram2014 | 7.42 MHz | 0.0600000 | 7.27632 | -0.143676 | 2.39460 | pass |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.a.bucka1962 | 7.626 MHz | 0.00500000 | 7.27632 | -0.349676 | 69.9352 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.a.faist1964 | 7.58 MHz | 0.0100000 | 7.27632 | -0.303676 | 30.3676 | fail |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.b.aao2022_rec_wa | -0.14 MHz | 0.0500000 | -0.0685894 | 0.0714106 | 1.42821 | pass |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.b.barbey1962 | 0.63 MHz | 0.350000 | -0.0685894 | -0.698589 | 1.99597 | pass |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.b.bayram2014 | 0.14 MHz | 0.290000 | -0.0685894 | -0.208589 | 0.719274 | pass |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.b.bucka1962 | -0.049 MHz | 0.0420000 | -0.0685894 | -0.0195894 | 0.466413 | pass |  |  |
-| cs133.hyperfine_constant.8p_2p3_2.b.faist1964 | -0.14 MHz | 0.0500000 | -0.0685894 | 0.0714106 | 1.42821 | pass |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.aao2022_wa | 219.125 MHz | 0.00300000 | 222.653 | 3.52774 | 1175.91 | fail |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.bellini1997 | 205 MHz | 15.0000 | 222.653 | 17.6527 | 1.17685 | pass |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.campani1978 | 225 MHz | 15.0000 | 222.653 | -2.34726 | 0.156484 | pass |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.fendel2007 | 219.125 MHz | 0.00400000 | 222.653 | 3.52774 | 881.934 | fail |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.fort1995a | 219 MHz | 1.00000 | 222.653 | 3.65274 | 3.65274 | fail |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.fort1995b | 220 MHz | 1.00000 | 222.653 | 2.65274 | 2.65274 | pass |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.hagel1999 | 219.12 MHz | 0.0100000 | 222.653 | 3.53274 | 353.274 | fail |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.herrmann1985 | 219.3 MHz | 0.200000 | 222.653 | 3.35274 | 16.7637 | fail |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.jin2013 | 219.137 MHz | 0.0110000 | 222.653 | 3.51574 | 319.612 | fail |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.stalnaker2010 | 219.14 MHz | 0.110000 | 222.653 | 3.51274 | 31.9340 | fail |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.wang2013 | 219.08 MHz | 0.120000 | 222.653 | 3.57274 | 29.7728 | fail |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.wu2013 | 219.124 MHz | 0.00700000 | 222.653 | 3.52874 | 504.105 | fail |  |  |
-| cs133.hyperfine_constant.9d_2d3_2.a.aao2022_wa | 2.375 MHz | 0.0100000 | 2.74141 | 0.366413 | 36.6413 | fail |  |  |
-| cs133.hyperfine_constant.9d_2d3_2.a.aiv1977 | 2.35 MHz | 0.0400000 | 2.74141 | 0.391413 | 9.78534 | fail |  |  |
-| cs133.hyperfine_constant.9d_2d3_2.a.deech1977 | 2.32 MHz | 0.0400000 | 2.74141 | 0.421413 | 10.5353 | fail |  |  |
-| cs133.hyperfine_constant.9d_2d3_2.a.sagle1991 | 2.38 MHz | 0.0100000 | 2.74141 | 0.361413 | 36.1413 | fail |  |  |
-| cs133.hyperfine_constant.9d_2d5_2.a.auzinsh2007 | -0.43 MHz | 0.0400000 | -1.14758 | -0.717584 | 17.9396 | fail |  |  |
-| cs133.hyperfine_constant.9p_2p1_2.a.tsekeris1975a | 23.19 MHz | 0.150000 | 22.2698 | -0.920213 | 6.13475 | fail |  |  |
-| cs133.hyperfine_constant.9p_2p3_2.a.rydberg1972 | 4.123 MHz | 0.00300000 | 3.91731 | -0.205695 | 68.5650 | fail |  |  |
-| cs133.hyperfine_constant.9p_2p3_2.b.rydberg1972 | -0.051 MHz | 0.0250000 | -0.0369260 | 0.0140740 | 0.562961 | pass |  |  |
-| cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s | 110.999 MHz | 0.00300000 | 112.020 | 1.02104 | 340.347 | info |  |  |
-| cs133.hyperfine_constant.9s_2s1_2.a.farley1977 | 110.1 MHz | 0.500000 | 112.020 | 1.92004 | 3.84008 | fail |  |  |
-| cs133.hyperfine_constant.9s_2s1_2.a.jin2013 | 110.15 MHz | 0.0130000 | 112.020 | 1.87004 | 143.849 | info |  |  |
-| cs133.hyperfine_constant.9s_2s1_2.a.kirankumar2012 | 109.7 MHz | 0.300000 | 112.020 | 2.32004 | 7.73347 | fail |  |  |
-| cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014 | 109.999 MHz | 0.00300000 | 112.020 | 2.02104 | 673.680 | info |  |  |
-| cs133.hyperfine_constant.9s_2s1_2.a.stalnaker2010 | 109.93 MHz | 0.0900000 | 112.020 | 2.09004 | 23.2227 | fail |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.aao2022_wa | 7.38 MHz | 0.00800000 | 7.00359 | -0.376415 | 47.0519 | fail |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.jin2013 | 7.38 MHz | 0.190000 | 7.00359 | -0.376415 | 1.98113 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.kirankumar2013 | 7.38 MHz | 0.0100000 | 7.00359 | -0.376415 | 37.6415 | fail |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.kortyna2008 | 7.36 MHz | 0.0300000 | 7.00359 | -0.356415 | 11.8805 | fail |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.lee2011 | 7.36 MHz | 0.0700000 | 7.00359 | -0.356415 | 5.09164 | fail |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.stalnaker2010 | 7.386 MHz | 0.0150000 | 7.00359 | -0.382415 | 25.4943 | fail |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.a.wang2021 | 7.39 MHz | 0.0600000 | 7.00359 | -0.386415 | 6.44025 | fail |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.b.aao2022_wa | -0.17 MHz | 0.0700000 | -0.0220140 | 0.147986 | 2.11409 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.b.jin2013 | -0.15 MHz | 0.210000 | -0.0220140 | 0.127986 | 0.609457 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.b.kirankumar2013 | -0.18 MHz | 0.100000 | -0.0220140 | 0.157986 | 1.57986 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.b.kortyna2008 | -0.1 MHz | 0.200000 | -0.0220140 | 0.0779860 | 0.389930 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.b.lee2011 | -0.88 MHz | 0.870000 | -0.0220140 | 0.857986 | 0.986191 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.b.stalnaker2010 | -0.18 MHz | 0.160000 | -0.0220140 | 0.157986 | 0.987413 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d3_2.b.wang2021 | -0.19 MHz | 0.180000 | -0.0220140 | 0.167986 | 0.933256 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.auzinsh2007 | -1.56 MHz | 0.0900000 | -1.74590 | -0.185899 | 2.06554 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.lee2011 | -1.81 MHz | 0.0500000 | -1.74590 | 0.0641010 | 1.28202 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.stalnaker2010 | -1.717 MHz | 0.0150000 | -1.74590 | -0.0288990 | 1.92660 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.wang2020b | -1.7 MHz | 0.0300000 | -1.74590 | -0.0458990 | 1.52997 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.a.wang2021 | -1.79 MHz | 0.0500000 | -1.74590 | 0.0441010 | 0.882019 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.b.lee2011 | 1.01 MHz | 1.06000 | -0.0302323 | -1.04023 | 0.981351 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.b.stalnaker2010 | -0.18 MHz | 0.520000 | -0.0302323 | 0.149768 | 0.288015 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.b.wang2020b | -0.77 MHz | 0.580000 | -0.0302323 | 0.739768 | 1.27546 | pass |  |  |
+| cs133.hyperfine_constant.7d_2d5_2.b.wang2021 | 1.05 MHz | 0.290000 | -0.0302323 | -1.08023 | 3.72494 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p1_2.a.aao2022_wa | 94.37 MHz | 0.0300000 | 93.0680 | -1.30197 | 43.3990 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p1_2.a.feiertag1972 | 94.35 MHz | 0.0400000 | 93.0680 | -1.28197 | 32.0493 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p1_2.a.gerhardt1978 | 94.2 MHz | 0.500000 | 93.0680 | -1.13197 | 2.26394 | pass |  |  |
+| cs133.hyperfine_constant.7p_2p1_2.a.williams2018 | 94.4 MHz | 0.0500000 | 93.0680 | -1.33197 | 26.6394 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.a.aao2022_wa | 16.605 MHz | 0.00400000 | 16.3039 | -0.301148 | 75.2869 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.a.aiv1977 | 16.605 MHz | 0.00600000 | 16.3039 | -0.301148 | 50.1913 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.a.deech1977 | 16.6 MHz | 0.300000 | 16.3039 | -0.296148 | 0.987158 | pass |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.a.williams2018 | 16.605 MHz | 0.00600000 | 16.3039 | -0.301148 | 50.1913 | fail |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.b.aao2022_wa | -0.16 MHz | 0.0300000 | -0.151129 | 0.00887059 | 0.295686 | pass |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.b.aiv1977 | -0.15 MHz | 0.0300000 | -0.151129 | -0.00112941 | 0.0376470 | pass |  |  |
+| cs133.hyperfine_constant.7p_2p3_2.b.williams2018 | -0.19 MHz | 0.0500000 | -0.151129 | 0.0388706 | 0.777412 | pass |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.aao2022_wawee | 545.856 MHz | 0.0140000 | 550.983 | 5.12676 | 366.197 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.gilbert1983 | 545.9 MHz | 0.0900000 | 550.983 | 5.08276 | 56.4751 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.he2020 | 545.87 MHz | 0.0100000 | 550.983 | 5.11276 | 511.276 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.tian2019 | 545.9 MHz | 0.320000 | 550.983 | 5.08276 | 15.8836 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.yang2016 | 545.818 MHz | 0.0160000 | 550.983 | 5.16476 | 322.798 | fail |  |  |
+| cs133.hyperfine_constant.8d_2d3_2.a.aiv1977 | 3.94 MHz | 0.0800000 | 3.85164 | -0.0883583 | 1.10448 | pass |  |  |
+| cs133.hyperfine_constant.8d_2d3_2.a.deech1977 | 3.92 MHz | 0.0700000 | 3.85164 | -0.0683583 | 0.976547 | pass |  |  |
+| cs133.hyperfine_constant.8d_2d3_2.a.sagle1991 | 3.95 MHz | 0.0100000 | 3.85164 | -0.0983583 | 9.83583 | fail |  |  |
+| cs133.hyperfine_constant.8d_2d3_2.a.vanwijngaarden1991b | 3.92 MHz | 0.100000 | 3.85164 | -0.0683583 | 0.683583 | pass |  |  |
+| cs133.hyperfine_constant.8d_2d5_2.a.aiv1977 | -0.85 MHz | 0.200000 | -0.960990 | -0.110990 | 0.554951 | pass |  |  |
+| cs133.hyperfine_constant.8p_2p1_2.a.aao2022_wa | 42.96 MHz | 0.0900000 | 42.1849 | -0.775097 | 8.61218 | fail |  |  |
+| cs133.hyperfine_constant.8p_2p1_2.a.cataliotti1996 | 42.9 MHz | 0.300000 | 42.1849 | -0.715097 | 2.38366 | pass |  |  |
+| cs133.hyperfine_constant.8p_2p1_2.a.tai1973 | 42.97 MHz | 0.100000 | 42.1849 | -0.785097 | 7.85097 | fail |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.aao2022_rec_wa | 7.58 MHz | 0.0300000 | 7.42870 | -0.151304 | 5.04348 | fail |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.abele1975b | 7.644 MHz | 0.0250000 | 7.42870 | -0.215304 | 8.61218 | fail |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.barbey1962 | 7.55 MHz | 0.0500000 | 7.42870 | -0.121304 | 2.42609 | pass |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.bayram2014 | 7.42 MHz | 0.0600000 | 7.42870 | 0.00869554 | 0.144926 | pass |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.bucka1962 | 7.626 MHz | 0.00500000 | 7.42870 | -0.197304 | 39.4609 | fail |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.a.faist1964 | 7.58 MHz | 0.0100000 | 7.42870 | -0.151304 | 15.1304 | fail |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.b.aao2022_rec_wa | -0.14 MHz | 0.0500000 | -0.0681797 | 0.0718203 | 1.43641 | pass |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.b.barbey1962 | 0.63 MHz | 0.350000 | -0.0681797 | -0.698180 | 1.99480 | pass |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.b.bayram2014 | 0.14 MHz | 0.290000 | -0.0681797 | -0.208180 | 0.717861 | pass |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.b.bucka1962 | -0.049 MHz | 0.0420000 | -0.0681797 | -0.0191797 | 0.456659 | pass |  |  |
+| cs133.hyperfine_constant.8p_2p3_2.b.faist1964 | -0.14 MHz | 0.0500000 | -0.0681797 | 0.0718203 | 1.43641 | pass |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.aao2022_wa | 219.125 MHz | 0.00300000 | 218.934 | -0.190502 | 63.5005 | fail |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.bellini1997 | 205 MHz | 15.0000 | 218.934 | 13.9345 | 0.928967 | pass |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.campani1978 | 225 MHz | 15.0000 | 218.934 | -6.06550 | 0.404367 | pass |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.fendel2007 | 219.125 MHz | 0.00400000 | 218.934 | -0.190502 | 47.6254 | fail |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.fort1995a | 219 MHz | 1.00000 | 218.934 | -0.0655016 | 0.0655016 | pass |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.fort1995b | 220 MHz | 1.00000 | 218.934 | -1.06550 | 1.06550 | pass |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.hagel1999 | 219.12 MHz | 0.0100000 | 218.934 | -0.185502 | 18.5502 | fail |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.herrmann1985 | 219.3 MHz | 0.200000 | 218.934 | -0.365502 | 1.82751 | pass |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.jin2013 | 219.137 MHz | 0.0110000 | 218.934 | -0.202502 | 18.4092 | fail |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.stalnaker2010 | 219.14 MHz | 0.110000 | 218.934 | -0.205502 | 1.86820 | pass |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.wang2013 | 219.08 MHz | 0.120000 | 218.934 | -0.145502 | 1.21251 | pass |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.wu2013 | 219.124 MHz | 0.00700000 | 218.934 | -0.189502 | 27.0717 | fail |  |  |
+| cs133.hyperfine_constant.9d_2d3_2.a.aao2022_wa | 2.375 MHz | 0.0100000 | 2.33889 | -0.0361107 | 3.61107 | fail |  |  |
+| cs133.hyperfine_constant.9d_2d3_2.a.aiv1977 | 2.35 MHz | 0.0400000 | 2.33889 | -0.0111107 | 0.277768 | pass |  |  |
+| cs133.hyperfine_constant.9d_2d3_2.a.deech1977 | 2.32 MHz | 0.0400000 | 2.33889 | 0.0188893 | 0.472232 | pass |  |  |
+| cs133.hyperfine_constant.9d_2d3_2.a.sagle1991 | 2.38 MHz | 0.0100000 | 2.33889 | -0.0411107 | 4.11107 | fail |  |  |
+| cs133.hyperfine_constant.9d_2d5_2.a.auzinsh2007 | -0.43 MHz | 0.0400000 | -0.583956 | -0.153956 | 3.84889 | fail |  |  |
+| cs133.hyperfine_constant.9p_2p1_2.a.tsekeris1975a | 23.19 MHz | 0.150000 | 22.6200 | -0.570016 | 3.80011 | fail |  |  |
+| cs133.hyperfine_constant.9p_2p3_2.a.rydberg1972 | 4.123 MHz | 0.00300000 | 3.99934 | -0.123664 | 41.2212 | fail |  |  |
+| cs133.hyperfine_constant.9p_2p3_2.b.rydberg1972 | -0.051 MHz | 0.0250000 | -0.0367054 | 0.0142946 | 0.571782 | pass |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.aao2022_rec9s | 110.999 MHz | 0.00300000 | 110.149 | -0.849662 | 283.221 | info |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.farley1977 | 110.1 MHz | 0.500000 | 110.149 | 0.0493378 | 0.0986756 | pass |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.jin2013 | 110.15 MHz | 0.0130000 | 110.149 | -0.000662220 | 0.0509400 | info |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.kirankumar2012 | 109.7 MHz | 0.300000 | 110.149 | 0.449338 | 1.49779 | pass |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.morgenweg2014 | 109.999 MHz | 0.00300000 | 110.149 | 0.150338 | 50.1126 | info |  |  |
+| cs133.hyperfine_constant.9s_2s1_2.a.stalnaker2010 | 109.93 MHz | 0.0900000 | 110.149 | 0.219338 | 2.43709 | pass |  |  |
 
 ## hyperfine_splitting
 
@@ -553,7 +553,7 @@ N = 1, median r = 10.6638, within 1: 0, within 3: 0, within 10: 0.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | g_factor | 6 | 5 | 0 |  | rel 7.97862e-5 | 0 | 3 | 2 | 0 | 0 | — |
-| hyperfine_constant | 169 | 165 | 0 | 4 rows | rel 0.110813 | 0 | 0 | 6 | 66 | 81 | — |
+| hyperfine_constant | 169 | 165 | 0 | 4 rows | rel 0.0199610 | 0 | 0 | 39 | 71 | 43 | — |
 | hyperfine_splitting | 3 | 3 | 0 |  | rel 0.0160927 | 0 | 0 | 0 | 3 | 0 | — |
 | ionization_energy | 24 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | lifetime | 64 | 51 | 0 |  | rel 0.00948361 | 0 | 0 | 18 | 14 | 1 | — |

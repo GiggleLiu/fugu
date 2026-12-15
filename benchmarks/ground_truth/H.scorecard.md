@@ -4,20 +4,20 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 
 ## hyperfine_splitting
 
-N = 6, median r = 2729.95, within 1: 0, within 3: 0, within 10: 0.
+N = 6, median r = 139.430, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.000142383 | 0 | 1 | 5 | 0 | 0 | — |
+| hyperfine_splitting | rel 7.30642e-6 | 0 | 6 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| h1.hyperfine_splitting.1s_1_2.ramsey1993 | 1420405751.768 Hz | 0.00100000 | 1.42034e9 | -66831.7 | 6.68317e7 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.bullis2023 | 177556838.87 Hz | 0.850000 | 1.77532e8 | -25283.3 | 29745.1 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.heberle1956 | 177556860 Hz | 50.0000 | 1.77532e8 | -25304.4 | 506.089 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.kolachevsky2004 | 177556860 Hz | 15.0000 | 1.77532e8 | -25304.4 | 1686.96 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.kolachevsky2009 | 177556834.3 Hz | 6.70000 | 1.77532e8 | -25278.7 | 3772.95 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.rothery2000 | 177556785 Hz | 29.0000 | 1.77532e8 | -25229.4 | 869.981 | fail |  |  |
+| h1.hyperfine_splitting.1s_1_2.ramsey1993 | 1420405751.768 Hz | 0.00100000 | 1.42040e9 | -10451.5 | 1.04515e7 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.bullis2023 | 177556838.87 Hz | 0.850000 | 1.77556e8 | -1288.13 | 1515.45 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.heberle1956 | 177556860 Hz | 50.0000 | 1.77556e8 | -1309.26 | 26.1853 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.kolachevsky2004 | 177556860 Hz | 15.0000 | 1.77556e8 | -1309.26 | 87.2842 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.kolachevsky2009 | 177556834.3 Hz | 6.70000 | 1.77556e8 | -1283.56 | 191.577 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.rothery2000 | 177556785 Hz | 29.0000 | 1.77556e8 | -1234.26 | 42.5608 | fail |  |  |
 
 ## isotope_shift
 
@@ -69,7 +69,7 @@ N = 23, median r = 1.41476, within 1: 7 (30.4%), within 3: 17 (73.9%), within 10
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | 7 | 6 | 0 |  | rel 0.000142383 | 0 | 1 | 5 | 0 | 0 | — |
+| hyperfine_splitting | 7 | 6 | 0 |  | rel 7.30642e-6 | 0 | 6 | 0 | 0 | 0 | — |
 | isotope_shift | 1 | 1 | 0 |  | abs 5.77538e-5 MHz | — | — | — | — | — | 0 |
 | transition_frequency | 29 | 23 | 0 |  | rel 6.87676e-12 | 20 | 3 | 0 | 0 | 0 | — |
 
