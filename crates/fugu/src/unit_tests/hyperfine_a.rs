@@ -344,6 +344,10 @@ fn test_one_electron_bound_qed_hyperfine_and_fallback() {
     assert!(h5s.df_magnetization_model.is_none());
     assert!((h5s.a_mhz - 1420.34 / 125.0).abs() < 0.05, "1H 5S1/2 A = {} MHz", h5s.a_mhz);
 
+    // Huge untabulated nS is rejected in O(1) time without summing an O(n) harmonic series.
+    let huge = hyperfine_a_with_cache("1H", "100000000000S1/2", None).unwrap_err();
+    assert!(huge.contains("outside the radial box basis"), "{huge}");
+
     // 2H 2P3/2 carries both analytic bound-state QED A and quadrupole B with point magnetic dipole.
     let d2p3 = hyperfine_a_with_cache("2H", "2P3/2", None).unwrap();
     assert_eq!(d2p3.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);

@@ -432,9 +432,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 if let Some(a_ci) = hfs.a_2p_ci_mhz {
                     theory.insert("a_2p_ci_mhz".into(), serde_json::json!(a_ci));
                 }
+                let direct_bound_qed =
+                    hfs.qdt_scaling.is_none() && hfs.methods.contains(&Method::BoundStateQed);
                 if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                     theory.insert("a_ccsd_mhz".into(), serde_json::json!(hfs.a_mhz));
-                } else if hfs.methods.contains(&Method::BoundStateQed) {
+                } else if direct_bound_qed {
                     theory.insert("a_bound_qed_mhz".into(), serde_json::json!(hfs.a_mhz));
                 }
                 if let Some(b) = hfs.b_mhz {
@@ -446,7 +448,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     }
                     if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                         theory.insert("b_ccsd_mhz".into(), serde_json::json!(b));
-                    } else if hfs.methods.contains(&Method::BoundStateQed) {
+                    } else if direct_bound_qed {
                         theory.insert("b_bound_qed_mhz".into(), serde_json::json!(b));
                     }
                 }
@@ -505,11 +507,17 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     );
                 }
                 if method == Method::EaEomCcsd || hfs.methods.contains(&Method::BoundStateQed) {
+                    let df_note = match hfs.df_box_edge_weight {
+                        Some(w) if w > 1e-4 => {
+                            format!(" (DF cavity wall-compressed, outer-10% weight {w:.2e})")
+                        }
+                        _ => String::new(),
+                    };
                     if let Some(a_df) = hfs.a_df_mhz {
-                        println!("  Dirac-Fock A = {a_df:.8} MHz");
+                        println!("  Dirac-Fock A = {a_df:.8} MHz{df_note}");
                     }
                     if let Some(b_df) = hfs.b_df_mhz {
-                        println!("  Dirac-Fock B = {b_df:.8} MHz");
+                        println!("  Dirac-Fock B = {b_df:.8} MHz{df_note}");
                     }
                 } else if method == Method::DeaEomCcsd {
                     if let Some(a_ci) = hfs.a_2p_ci_mhz {

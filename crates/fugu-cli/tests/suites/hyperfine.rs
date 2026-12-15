@@ -142,6 +142,8 @@ fn test_hyperfine_explicit_qdt_scaling_cli_and_validation() {
     assert!(
         (h4p_qdt["a_mhz"].as_f64().unwrap() - h2p["a_mhz"].as_f64().unwrap() * 0.125).abs() < 1e-11
     );
+    assert!(h4p_qdt["levels_of_theory"].get("a_bound_qed_mhz").is_none());
+    assert!(h2p["levels_of_theory"]["a_bound_qed_mhz"].is_number());
 
     // Invalid flag combinations and diffuse anchors are rejected cleanly.
     assert_error(&["hyperfine", "7Li", "6S1/2", "--ritz-mu", "0.4"], "require --qdt-anchor");

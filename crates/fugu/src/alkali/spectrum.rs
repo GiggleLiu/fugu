@@ -683,11 +683,12 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
     let dirac_rel = kap * (2.0 * kap * (gam + nr) - cap_n)
         / (j * (j + 1.0) * cap_n.powi(4) * gam * (4.0 * gam * gam - 1.0));
     if state.l == 0 {
+        // Validate tabulated Bethe-log / N(nS) availability before any O(n) harmonic sum.
+        let n_diff = n_b61(state.n, 0)? - n_b61(1, 0)?;
         let log_za = -2.0 * za.ln();
         let psig_minus_ln = psi_plus_gamma(state.n) - n.ln();
         let delta_n = 0.75 - 1.0 / n + 1.0 / (4.0 * n * n) + psig_minus_ln;
         let c21 = (281.0 / 360.0 - 8.0 / 3.0 * LN_2) + (8.0 / 3.0) * delta_n;
-        let n_diff = n_b61(state.n, 0)? - n_b61(1, 0)?;
         let c20_se =
             17.122_338_75 + n_diff + 71.0 / 48.0 - 79.0 / (72.0 * n) - 55.0 / (144.0 * n * n)
                 + 107.0 / 36.0 * psig_minus_ln
