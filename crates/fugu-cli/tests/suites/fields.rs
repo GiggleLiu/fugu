@@ -51,6 +51,10 @@ fn test_stark_scan_points() {
         &["--json", "stark", "87Rb", "70H11/2", "--l-max", "4", "--steps", "2"],
         "excludes target state",
     );
+    assert_error(
+        &["--json", "stark", "171Yb", "54_F1/2", "--l-max", "4", "--steps", "2"],
+        "--l-max is not supported",
+    );
     // Default `--l-max` expands to max(4, l + 1) so stretched high-L states couple to l + 1.
     let stretched = run_json(&[
         "stark", "87Rb", "70H11/2", "--e-min", "0", "--e-max", "0.05", "--steps", "2", "--dn", "1",

@@ -345,6 +345,11 @@ class GroundTruthMapTest(unittest.TestCase):
                 states=["5P3/2 F=2 - F=3"], convention="zero-field splitting E(F=2) - E(F=3)", unit="MHz"),
             row("large-j-printed-abs", species="87Rb", quantity="hyperfine_splitting",
                 states=["5P3/2 F=2 - F=3"], convention="E(F=2) - E(F=3)", printed="|87.0(1)| MHz", unit="MHz"),
+            row("large-j-unsigned-formula", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="unsigned |E(F=2) - E(F=3)|", unit="MHz"),
+            row("large-j-bad-mag", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=1 - F=2"], printed="|51.6(1)| MHz",
+                source={"locator": "Delta nu_3-2"}, unit="MHz"),
             row("large-j-abs", species="87Rb", quantity="hyperfine_splitting",
                 states=["5P3/2 F=2 - F=3"], convention="zero-field splitting", unit="MHz"),
             row("large-j-ambig", species="87Rb", quantity="hyperfine_splitting",
@@ -382,6 +387,7 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(by_id["large-j-delta-only"]["expr"], "(3 * a.a_mhz + 1 * a.b_mhz)")
         self.assertEqual(by_id["large-j-rev"]["expr"], "(-3 * a.a_mhz - 1 * a.b_mhz)")
         self.assertEqual(by_id["large-j-printed-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
+        self.assertEqual(by_id["large-j-unsigned-formula"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
         self.assertEqual(by_id["large-j-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
         self.assertEqual(by_id["large-j-lewty-neg"]["expr"], "(1 * a.a_mhz - 1 * a.b_mhz)")
         self.assertEqual(by_id["large-j-lewty-pos"]["expr"], "(-1 * a.a_mhz + 1 * a.b_mhz)")
@@ -397,6 +403,7 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertIn("Need two explicit F levels", reasons["large-j"])
         self.assertIn("Need two explicit F levels", reasons["large-j-suffix"])
         self.assertIn("sign or subtraction order", result["unreviewed"]["large-j-ambig"])
+        self.assertIn("disagrees with the state F levels", reasons["large-j-bad-mag"])
         self.assertIn("outside the fugu catalog", reasons["uncatalogued"])
 
     def test_hyperfine_A_uses_evaluated_isotope_outside_catalog(self):

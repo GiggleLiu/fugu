@@ -1363,16 +1363,23 @@ def _hyperfine_interval_spec(row, i, j):
         if not steps.is_integer() or not 0 <= steps <= 2 * min(i, j):
             raise Unreviewed(f"F={f:g} is incompatible with nuclear spin {i:g} and electronic J={j:g}")
 
+    if explicit:
+        f_to, f_from = _parse_half_int(explicit[1]), _parse_half_int(explicit[2])
+        if {f_from, f_to} != {f_a, f_b}:
+            raise Unreviewed("Explicit hyperfine interval formula disagrees with the state F levels")
+
     printed_mag = bool(re.match(r"\s*\|[^|]+\|", row.get("printed") or ""))
-    if printed_mag:
+    explicit_mag = (
+        printed_mag
+        or "unsigned" in conv_loc
+        or bool(re.search(r"\|[^|]*(?:e\s*\(|delta\s*(?:nu|f|e)|f'*\s*=)[^|]*\|", conv_loc))
+    )
+    if explicit_mag:
         f_lo, f_hi = sorted((f_a, f_b))
         return f_lo, f_hi, True
 
     if explicit:
-        f_to, f_from = _parse_half_int(explicit[1]), _parse_half_int(explicit[2])
-        if {f_from, f_to} == {f_a, f_b}:
-            return f_from, f_to, False
-        raise Unreviewed("Explicit hyperfine interval formula disagrees with the state F levels")
+        return f_from, f_to, False
 
     trans = re.search(r"\btransition\s+f'*\s*=\s*(\d+(?:/2)?)\s*->\s*f'*\s*=\s*(\d+(?:/2)?)\b", conv)
     if trans:
@@ -1390,7 +1397,7 @@ def _hyperfine_interval_spec(row, i, j):
 
     if any(
         phrase in conv_loc
-        for phrase in ("zero-field splitting", "delta w/h", "split by", "separation of", "unsigned")
+        for phrase in ("zero-field splitting", "delta w/h", "split by", "separation of")
     ):
         f_lo, f_hi = sorted((f_a, f_b))
         return f_lo, f_hi, True

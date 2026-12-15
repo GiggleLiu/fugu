@@ -548,6 +548,10 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 );
                 map
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+                ensure!(
+                    l_max.is_none(),
+                    "--l-max is not supported for F-resolved divalent MQDT Stark maps"
+                );
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.level_resolved(&sp)?;
                 let mf_v = mj.unwrap_or(lv.f);
