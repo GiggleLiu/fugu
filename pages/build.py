@@ -43,14 +43,23 @@ def check_ground_truth_method_freshness(
     scores_dir: Path = ROOT / "benchmarks" / "ground_truth",
     method_rs: Path = ROOT / "crates" / "fugu" / "src" / "method.rs",
 ) -> list[str]:
-    """Verify every `*.scores.json` method tag is a live `Method` enum variant."""
+    """Verify every `*.scores.json` numeric calculation has non-empty live `Method` tags."""
     valid = load_valid_method_ids(method_rs)
     errors: list[str] = []
     for path in sorted(scores_dir.glob("*.scores.json")):
         doc = json.loads(path.read_text(encoding="utf-8"))
         for entry in doc.get("scores", []):
             row_id = entry.get("id", "<unknown>")
-            for tag in entry.get("method") or []:
+            methods = entry.get("method")
+            calc = entry.get("calc")
+            has_numeric_calc = isinstance(calc, (int, float)) and not isinstance(calc, bool)
+            if has_numeric_calc and (not isinstance(methods, list) or not methods):
+                errors.append(f"{path.name}: {row_id} has numeric calc without method attribution")
+                continue
+            if methods is not None and not isinstance(methods, list):
+                errors.append(f"{path.name}: {row_id} has non-list method field")
+                continue
+            for tag in methods or []:
                 if tag in OBSOLETE_METHODS:
                     errors.append(
                         f"{path.name}: {row_id} references obsolete method {tag!r}"

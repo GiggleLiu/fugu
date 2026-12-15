@@ -173,15 +173,20 @@ class GroundTruthMethodFreshnessTest(unittest.TestCase):
             (scores_dir / "Rb.scores.json").write_text(json.dumps({
                 "element": "Rb",
                 "scores": [
-                    {"id": "row.obsolete", "method": ["dcb_hyperfine"]},
-                    {"id": "row.unknown", "method": ["not_a_real_method"]},
-                    {"id": "row.valid", "method": ["ea_eom_ccsd"]},
+                    {"id": "row.obsolete", "calc": 1.0, "method": ["dcb_hyperfine"]},
+                    {"id": "row.unknown", "calc": 1.0, "method": ["not_a_real_method"]},
+                    {"id": "row.empty_method", "calc": 1.0, "method": []},
+                    {"id": "row.missing_method", "calc": 1.0},
+                    {"id": "row.no_answer", "calc": None, "method": []},
+                    {"id": "row.valid", "calc": 1.0, "method": ["ea_eom_ccsd"]},
                 ],
             }), encoding="utf-8")
             errors = site_build.check_ground_truth_method_freshness(scores_dir)
-            self.assertEqual(len(errors), 2)
+            self.assertEqual(len(errors), 4)
             self.assertTrue(any("obsolete method 'dcb_hyperfine'" in e for e in errors))
             self.assertTrue(any("unknown method 'not_a_real_method'" in e for e in errors))
+            self.assertTrue(any("row.empty_method has numeric calc without method attribution" in e for e in errors))
+            self.assertTrue(any("row.missing_method has numeric calc without method attribution" in e for e in errors))
             proc, _, _ = build("--no-fugu", "--scores-dir", str(scores_dir))
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("dcb_hyperfine", proc.stderr)

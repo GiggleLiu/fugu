@@ -331,6 +331,10 @@ class GroundTruthMapTest(unittest.TestCase):
                 convention="A", value=-10, printed="-10(1) MHz",
                 note="sign assigned by the survey from a scaling law"),
             row("splitting", species="87Rb", quantity="hyperfine_splitting", states=["5S1/2"], unit="mHz"),
+            row("splitting-rev", species="87Rb", quantity="hyperfine_splitting",
+                states=["5S1/2"], convention="E(F=1) - E(F=2)", unit="MHz"),
+            row("splitting-unsigned-neg", species="87Rb", quantity="hyperfine_splitting",
+                states=["5S1/2"], convention="zero-field splitting", value=-6834.0, unit="MHz"),
             row("b", species="87Rb", quantity="hyperfine_constant", states=["5P3/2"], convention="B", unit="MHz"),
             row("c", species="87Rb", quantity="other:hyperfine_constant_C", states=["5P3/2"], convention="C"),
             row("large-j-f", species="87Rb", quantity="hyperfine_splitting",
@@ -380,6 +384,8 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(by_id["large-j-lewty-pos"]["expr"], "(-1 * a.a_mhz + 1 * a.b_mhz)")
         self.assertEqual(split["cmds"], {"a": "hyperfine 87Rb 5S1/2"})
         self.assertEqual(split["expr"], "(1.5 + 0.5) * a.a_mhz / 1e-09")
+        self.assertEqual(by_id["splitting-rev"]["expr"], "-(1.5 + 0.5) * a.a_mhz")
+        self.assertEqual(by_id["splitting-unsigned-neg"]["expr"], "abs((1.5 + 0.5) * a.a_mhz)")
         padded = row("padded-j", species="87Rb", quantity="hyperfine_splitting",
                      states=["5S01/2"], unit="MHz")
         self.assertEqual(rules.hyperfine_mapping(padded, atoms, nuclear)["expr"], "(1.5 + 0.5) * a.a_mhz")

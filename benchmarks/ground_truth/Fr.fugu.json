@@ -823,7 +823,7 @@
    "cmds": {
     "a": "hyperfine 210Fr 8S1/2"
    },
-   "expr": "(6 + 0.5) * a.a_mhz",
+   "expr": "abs((6 + 0.5) * a.a_mhz)",
    "judge": true,
    "generated": true
   },

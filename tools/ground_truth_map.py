@@ -1312,11 +1312,11 @@ def _casimir_coeffs(i, j, f):
 
 
 def _hyperfine_interval_spec(row, i, j):
-    """Return (f_from, f_to, unsigned) for a hyperfine interval in a manifold with J > 1/2.
+    """Return (f_from, f_to, unsigned) for a hyperfine interval in a manifold with electronic J.
 
     The returned expression evaluates |E(f_to) - E(f_from)| when unsigned is True,
-    or signed E(f_to) - E(f_from) when unsigned is False. Intervals whose sign or
-    subtraction order is not stated by the source convention stay Unreviewed.
+    or signed E(f_to) - E(f_from) when unsigned is False. For J > 1/2, intervals whose
+    sign or subtraction order is not stated by the source convention stay Unreviewed.
     """
     state_text = " ".join(row["states"])
     conv_text = row.get("convention") or ""
@@ -1336,8 +1336,8 @@ def _hyperfine_interval_spec(row, i, j):
     fs = state_fs or conv_fs
     if len(fs) == 2 and fs[0] != fs[1]:
         f_a, f_b = fs
-    elif len(fs) == 0 and i == 0.5:
-        f_a, f_b = j - 0.5, j + 0.5
+    elif len(fs) == 0 and (j == 0.5 or i == 0.5):
+        f_a, f_b = abs(i - j), i + j
     else:
         raise Unreviewed("Need two explicit F levels for a hyperfine interval with J > 1/2")
     for f in (f_a, f_b):
@@ -1386,6 +1386,10 @@ def _hyperfine_interval_spec(row, i, j):
     ):
         f_lo, f_hi = sorted((f_a, f_b))
         return f_lo, f_hi, True
+
+    if j == 0.5:
+        f_lo, f_hi = sorted((f_a, f_b))
+        return f_lo, f_hi, False
 
     raise AmbiguousConvention(
         "Hyperfine interval sign or subtraction order is not explicitly stated in source convention"
@@ -1469,14 +1473,11 @@ def hyperfine_mapping(row, atoms, nuclear):
     i = nuclear_spin(record)
     if i <= 0:
         raise Unreviewed("Nuclear spin zero has no hyperfine interval")
+    f_from, f_to, unsigned = _hyperfine_interval_spec(row, i, j)
     if j == 0.5:
-        expr = f"({i:g} + 0.5) * a.a_mhz"
-        locator_conv = ((row.get("convention") or "") + " " + (row.get("source", {}).get("locator") or "")).lower()
-        unsigned = row["value"] > 0 and any(
-            phrase in locator_conv for phrase in ("zero-field splitting", "delta w/h", "split by")
-        )
+        sign_prefix = "-" if f_to < f_from else ""
+        expr = f"{sign_prefix}({i:g} + 0.5) * a.a_mhz"
     else:
-        f_from, f_to, unsigned = _hyperfine_interval_spec(row, i, j)
         ca1, cb1 = _casimir_coeffs(i, j, f_from)
         ca2, cb2 = _casimir_coeffs(i, j, f_to)
         ca, cb = ca2 - ca1, cb2 - cb1
