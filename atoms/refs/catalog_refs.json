@@ -33,13 +33,13 @@
   "39K": {
     "pol.4S1/2.alpha_scalar_au@static": {
       "value": 290.0,
-      "unc": 0.5,
-      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015)"
+      "unc": null,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015) (natural K)"
     },
     "tuneout.4S1/2.wavelength_nm": {
       "value": 768.9701,
-      "unc": 0.0004,
-      "citation": "Trubko et al., Phys. Rev. A 95, 052507 (2017)"
+      "unc": null,
+      "citation": "Trubko et al., Phys. Rev. A 95, 052507 (2017) (natural K beam)"
     }
   },
   "40K": {
@@ -59,18 +59,18 @@
   "85Rb": {
     "pol.5S1/2.alpha_scalar_au@static": {
       "value": 320.1,
-      "unc": 0.6,
-      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015)"
+      "unc": null,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015) (natural Rb)"
     },
     "transitions.5S1/2-5P1/2.reduced_e1_ea0": {
       "value": 4.233,
-      "unc": 0.002,
-      "citation": "Leonard et al., Phys. Rev. A 92, 052501 (2015)"
+      "unc": null,
+      "citation": "Leonard et al., Phys. Rev. A 92, 052501 (2015) (Rb experimental average)"
     },
     "transitions.5S1/2-5P3/2.reduced_e1_ea0": {
       "value": 5.978,
-      "unc": 0.004,
-      "citation": "Leonard et al., Phys. Rev. A 92, 052501 (2015)"
+      "unc": null,
+      "citation": "Leonard et al., Phys. Rev. A 92, 052501 (2015) (Rb experimental average)"
     }
   },
   "87Rb": {
@@ -91,12 +91,12 @@
     },
     "transitions.5S1/2-5P1/2.reduced_e1_ea0": {
       "value": 4.233,
-      "unc": 0.002,
+      "unc": null,
       "citation": "Leonard et al., PRA 92, 052501 (2015); Steck, Rubidium 87 D Line Data"
     },
     "transitions.5S1/2-5P3/2.reduced_e1_ea0": {
       "value": 5.978,
-      "unc": 0.004,
+      "unc": null,
       "citation": "Leonard et al., PRA 92, 052501 (2015); Steck, Rubidium 87 D Line Data"
     }
   },
@@ -137,8 +137,8 @@
   "24Mg": {
     "pol.3_1S0.alpha_scalar_au@static": {
       "value": 59.0,
-      "unc": 15.0,
-      "citation": "Ma et al., Phys. Rev. A 91, 010501 (2015) (via Babb, PRA 92, 022712 (2015))"
+      "unc": null,
+      "citation": "Ma et al., Phys. Rev. A 91, 010501 (2015) (natural Mg; via Babb, PRA 92, 022712 (2015))"
     },
     "clock.1S0-3P0.magic_wavelength_nm": {
       "value": 468.463,
@@ -149,8 +149,8 @@
   "40Ca": {
     "pol.4_1S0.alpha_scalar_au@static": {
       "value": 168.39,
-      "unc": 16.9,
-      "citation": "Miller and Bederson, Phys. Rev. A 14, 1572 (1976) (via Li and van Wijngaarden, PRA 53, 604 (1996))"
+      "unc": null,
+      "citation": "Miller and Bederson, Phys. Rev. A 14, 1572 (1976) (natural Ca; via Li and van Wijngaarden, PRA 53, 604 (1996))"
     }
   },
   "87Sr": {
@@ -163,8 +163,8 @@
   "88Sr": {
     "clock.1S0-3P0.magic_wavelength_nm": {
       "value": 813.427373,
-      "unc": 9.6e-05,
-      "citation": "Pucher, Kristensen, and Kroeze, 88Sr Reference Data (arXiv:2507.10487v2)"
+      "unc": null,
+      "citation": "Pucher, Kristensen, and Kroeze, 88Sr Reference Data (arXiv:2507.10487v2; mixed Sr sources)"
     },
     "transitions.5_1S0-5_1P1.reduced_e1_ea0": {
       "value": 5.252,
@@ -213,13 +213,13 @@
   "24Mg+": {
     "transitions.3S1/2-3P1/2.linewidth_mhz": {
       "value": 41.3,
-      "unc": 0.3,
-      "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)"
+      "unc": null,
+      "citation": "Ansbacher et al. (1989) via Clos et al., Phys. Rev. Lett. 112, 113003 (2014) (Mg+)"
     },
     "transitions.3S1/2-3P3/2.linewidth_mhz": {
       "value": 41.8,
-      "unc": 0.4,
-      "citation": "Clos et al., Phys. Rev. Lett. 112, 113003 (2014)"
+      "unc": null,
+      "citation": "Ansbacher et al. (1989) via Clos et al., Phys. Rev. Lett. 112, 113003 (2014) (Mg+)"
     }
   },
   "40Ca+": {

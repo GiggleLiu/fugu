@@ -1110,7 +1110,7 @@ impl SingleAtomStarkModel {
     ) -> Self {
         let e0 = atom.energy_au(n0, l0, j0);
         let ad = atom.data.alpha_d_core_au.value;
-        let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max.max(l0.saturating_add(2)));
+        let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max);
         let z_net = atom.data.z_net_f();
 
         let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
@@ -1220,7 +1220,7 @@ pub fn single_atom_dressed_energy_au(
     let ef_au = e_field_v_cm / E_AU_V_PER_CM;
     let bf_au = b_field_gauss / B_AU_GAUSS;
     let ad = atom.data.alpha_d_core_au.value;
-    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max.max(l0.saturating_add(2)));
+    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max);
     let need_opposite_parity = ef_au.abs() >= 1.0e-15;
 
     let z_net = atom.data.z_net_f();

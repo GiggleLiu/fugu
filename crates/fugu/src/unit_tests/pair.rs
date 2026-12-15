@@ -207,7 +207,7 @@ fn reference_stark_energy_au(
     }
     let ef_au = e_field_v_cm / crate::constants::E_AU_V_PER_CM;
     let ad = atom.data.alpha_d_core_au.value;
-    let l_hi = l_max.max(l0 + 2);
+    let l_hi = l_max;
     let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
     let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
     let n_hi = n0 + dn;
@@ -316,6 +316,23 @@ fn test_single_atom_stark_model_matches_dressed_energy() {
     let p_lmax2 = crate::fields::compute_stark_map(&rb, 40, 1, 1.5, 0.5, 0.0, 0.05, 2, 1, 2);
     assert!(p_lmax1.basis_size > 0 && p_lmax1.basis_size < p_lmax2.basis_size);
     assert!((p_lmax1.alpha_dc_au - p_lmax2.alpha_dc_au).abs() > 1.0);
+    let m_p_l1 = SingleAtomStarkModel::new(&rb, 40, 1, 1.5, 0.5, 1, 1);
+    let m_p_l2 = SingleAtomStarkModel::new(&rb, 40, 1, 1.5, 0.5, 1, 2);
+    let e0_40p = rb.energy_au(40, 1, 1.5);
+    assert!(
+        ((m_p_l1.energy_au(0.05) - e0_40p) * crate::constants::HA_TO_MHZ
+            - p_lmax1.points[1].energy_shift_mhz)
+            .abs()
+            < 1.0e-9
+    );
+    assert!(
+        ((m_p_l2.energy_au(0.05) - e0_40p) * crate::constants::HA_TO_MHZ
+            - p_lmax2.points[1].energy_shift_mhz)
+            .abs()
+            < 1.0e-9
+    );
+    assert!((m_p_l1.energy_au(0.05) - m_p_l2.energy_au(0.05)).abs() > 1.0e-12);
+    assert!(!SingleAtomStarkModel::new(&rb, 70, 5, 5.5, 5.5, 1, 4).has_target());
     assert_eq!(
         crate::fields::compute_stark_map(&rb, 70, 5, 5.5, 5.5, 0.0, 0.05, 2, 1, 4).basis_size,
         0
