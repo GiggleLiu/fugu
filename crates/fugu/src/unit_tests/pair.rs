@@ -309,4 +309,19 @@ fn test_single_atom_stark_model_matches_dressed_energy() {
     let huge_lmax = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 0, 10_000_000);
     assert!(huge_lmax.has_target());
     assert!((huge_lmax.energy_au(100.0) - e0_3d).abs() < 1.0e-12);
+
+    // Stretched high-L target (70H11/2, l0=5, mj=5.5) with default l_max=4 must still include
+    // its dipole-coupled l0+1=6 (I) manifold so polarizability and Stark shift are nonzero.
+    let stretched_stark =
+        crate::fields::compute_stark_map(&rb, 70, 5, 5.5, 5.5, 0.0, 0.05, 2, 1, 4);
+    assert!(stretched_stark.basis_size >= 2);
+    assert!(
+        stretched_stark.alpha_dc_au.abs() > 1.0,
+        "expected nonzero DC polarizability for stretched 70H11/2, got {}",
+        stretched_stark.alpha_dc_au
+    );
+    assert!(
+        stretched_stark.points[1].energy_shift_mhz.abs() > 1.0e-6,
+        "expected nonzero Stark shift for stretched 70H11/2"
+    );
 }

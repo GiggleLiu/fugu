@@ -336,7 +336,9 @@ class GroundTruthMapTest(unittest.TestCase):
             row("large-j-f", species="87Rb", quantity="hyperfine_splitting",
                 states=["5P3/2 F=2 - F=3"], convention="E(F=3) - E(F=2)", unit="MHz"),
             row("large-j-rev", species="87Rb", quantity="hyperfine_splitting",
-                states=["5P3/2 F=2 - F=3"], convention="E(F=2) - E(F=3)", unit="MHz"),
+                states=["5P3/2 F=2 - F=3"], convention="zero-field splitting E(F=2) - E(F=3)", unit="MHz"),
+            row("large-j-printed-abs", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="E(F=2) - E(F=3)", printed="|87.0(1)| MHz", unit="MHz"),
             row("large-j-abs", species="87Rb", quantity="hyperfine_splitting",
                 states=["5P3/2 F=2 - F=3"], convention="zero-field splitting", unit="MHz"),
             row("large-j-ambig", species="87Rb", quantity="hyperfine_splitting",
@@ -372,6 +374,7 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(large_j_f["cmds"], {"a": "hyperfine 87Rb 5P3/2"})
         self.assertEqual(large_j_f["expr"], "(3 * a.a_mhz + 1 * a.b_mhz)")
         self.assertEqual(by_id["large-j-rev"]["expr"], "(-3 * a.a_mhz - 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-printed-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
         self.assertEqual(by_id["large-j-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
         self.assertEqual(by_id["large-j-lewty-neg"]["expr"], "(1 * a.a_mhz - 1 * a.b_mhz)")
         self.assertEqual(by_id["large-j-lewty-pos"]["expr"], "(-1 * a.a_mhz + 1 * a.b_mhz)")

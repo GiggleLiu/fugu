@@ -1320,10 +1320,7 @@ def _hyperfine_interval_spec(row, i, j):
     loc = (row.get("source", {}).get("locator") or "").lower()
     conv_loc = f"{conv} {loc}"
     printed_mag = bool(re.match(r"\s*\|[^|]+\|", row.get("printed") or ""))
-    if printed_mag or any(
-        phrase in conv_loc
-        for phrase in ("zero-field splitting", "delta w/h", "split by", "separation of", "unsigned")
-    ):
+    if printed_mag:
         f_lo, f_hi = sorted((f_a, f_b))
         return f_lo, f_hi, True
 
@@ -1353,6 +1350,13 @@ def _hyperfine_interval_spec(row, i, j):
     if "negative: inverted" in conv_loc or "positive: normal" in conv_loc:
         f_lo, f_hi = sorted((f_a, f_b))
         return f_lo, f_hi, False
+
+    if any(
+        phrase in conv_loc
+        for phrase in ("zero-field splitting", "delta w/h", "split by", "separation of", "unsigned")
+    ):
+        f_lo, f_hi = sorted((f_a, f_b))
+        return f_lo, f_hi, True
 
     raise AmbiguousConvention(
         "Hyperfine interval sign or subtraction order is not explicitly stated in source convention"

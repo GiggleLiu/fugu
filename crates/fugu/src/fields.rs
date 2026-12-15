@@ -295,7 +295,7 @@ pub fn compute_stark_map(
     dn: usize,
     l_max: usize,
 ) -> StarkResult {
-    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max.max(l0));
+    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max.max(l0.saturating_add(1)));
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new(); // (n, l, j, e_au, nu)
     let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();
@@ -461,7 +461,8 @@ pub fn compute_zeeman_map(
     steps: usize,
     dn: usize,
 ) -> ZeemanResult {
-    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l0.saturating_add(4).min(8));
+    let (n_lo, n_hi, l_cap) =
+        field_basis_bounds(atom, n0, dn, l0.saturating_add(4).min(8).max(l0.saturating_add(2)));
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
     let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();
