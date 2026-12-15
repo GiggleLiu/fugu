@@ -28,8 +28,10 @@ const ELECTRON_ANOMALY_AE: f64 = 0.5 * (G_S - 2.0);
 const PROTON_FRIAR_FM: f64 = 1.947;
 /// Effective neutron Friar radius r_nF in fm (CODATA 2022, Eq. 53).
 const NEUTRON_FRIAR_FM: f64 = 1.43;
-/// CODATA 2022 evaluated 4He (alpha-particle) rms charge radius in fm (Table XXIX).
-const HELIUM4_R_RMS_FM: f64 = 1.6785;
+/// Neutral 1H atomic mass in unified atomic mass units (AME2020).
+const PROTIUM_MASS_U: f64 = 1.007_825_031_898;
+/// Neutral 2H atomic mass in unified atomic mass units (AME2020).
+const DEUTERIUM_MASS_U: f64 = 2.014_101_777_844;
 /// Neutral 4He atomic mass in unified atomic mass units (AME2020).
 const HELIUM4_MASS_U: f64 = 4.002_603_254_13;
 
@@ -112,45 +114,44 @@ struct BoundQedNucleus {
     r_rms_fm: f64,
 }
 
-fn resolve_nuclear_record(data: &AtomData) -> Option<&'static NuclearRecord> {
+fn resolve_nuclear_record(data: &AtomData) -> Result<Option<&'static NuclearRecord>> {
     if let Some(rec) = data.nuclear_record() {
-        return Some(rec);
+        if (data.mass_amu.value - rec.mass_u.value).abs() > 1.0e-3 {
+            bail!(
+                "species {} mass {} u contradicts evaluated isotope {} mass {} u",
+                data.species,
+                data.mass_amu.value,
+                rec.isotope,
+                rec.mass_u.value
+            );
+        }
+        return Ok(Some(rec));
     }
     let a = data.mass_amu.value.round();
     if !(1.0..=300.0).contains(&a) {
-        return None;
+        return Ok(None);
     }
-    let rec = NuclearData::get(data.atomic_number(), a as u32)?;
-    ((data.mass_amu.value - rec.mass_u.value).abs() < 1.0e-3).then_some(rec)
+    Ok(NuclearData::get(data.atomic_number(), a as u32)
+        .filter(|rec| (data.mass_amu.value - rec.mass_u.value).abs() <= 1.0e-3))
 }
 
 fn resolve_bound_qed_nucleus(data: &AtomData) -> Result<BoundQedNucleus> {
     let z = data.atomic_number();
-    match z {
+    // Validate species/mass consistency when an evaluated catalog nuclear record exists.
+    let rec = resolve_nuclear_record(data)?;
+    let (a, expected_mass, spin) = match z {
         1 => {
-            let rec = resolve_nuclear_record(data).ok_or_else(|| {
-                anyhow::anyhow!(
-                    "bound-state QED requires evaluated nuclear mass, spin, and charge radius for {}",
-                    data.species
-                )
-            })?;
-            if rec.a != 1 && rec.a != 2 {
+            if (data.mass_amu.value - PROTIUM_MASS_U).abs() <= 1.0e-3 {
+                (1u32, PROTIUM_MASS_U, 0.5)
+            } else if (data.mass_amu.value - DEUTERIUM_MASS_U).abs() <= 1.0e-3 {
+                (2u32, DEUTERIUM_MASS_U, 1.0)
+            } else {
                 bail!(
-                    "CODATA 2022 nuclear-structure bound-state QED is tabulated for 1H and 2H; A={} is unsupported",
-                    rec.a
+                    "CODATA 2022 bound-state QED supports 1H (~{PROTIUM_MASS_U} u) and 2H (~{DEUTERIUM_MASS_U} u); got mass {} u for {}",
+                    data.mass_amu.value,
+                    data.species
                 );
             }
-            let r_rms_fm = rec
-                .r_rms_fm
-                .as_ref()
-                .ok_or_else(|| {
-                    anyhow::anyhow!(
-                        "bound-state QED requires an evaluated nuclear rms charge radius for {}",
-                        data.species
-                    )
-                })?
-                .value;
-            Ok(BoundQedNucleus { z: rec.z, a: rec.a, spin: rec.spin.value, r_rms_fm })
         }
         2 => {
             if (data.mass_amu.value - HELIUM4_MASS_U).abs() > 5.0e-3 {
@@ -165,12 +166,27 @@ fn resolve_bound_qed_nucleus(data: &AtomData) -> Result<BoundQedNucleus> {
                     data.nuclear_spin_i.value
                 );
             }
-            Ok(BoundQedNucleus { z: 2, a: 4, spin: 0.0, r_rms_fm: HELIUM4_R_RMS_FM })
+            (4u32, HELIUM4_MASS_U, 0.0)
         }
         _ => bail!(
             "bound-state QED remainder tables are evaluated for Z=1 (1H, 2H) and Z=2 (4He+); Z={z} is unsupported"
         ),
+    };
+    if let Some(r) = rec {
+        if r.z != z || r.a != a {
+            bail!(
+                "species {} (Z={}, A={}) contradicts mass {} u (expected ~{expected_mass} u for A={a})",
+                data.species,
+                r.z,
+                r.a,
+                data.mass_amu.value
+            );
+        }
     }
+    let r_rms_fm = rec
+        .and_then(|r| r.r_rms_fm.as_ref().map(|v| v.value))
+        .unwrap_or_else(|| crate::dcb::nucleus::default_r_rms_fm(z, Some(a)));
+    Ok(BoundQedNucleus { z, a, spin, r_rms_fm })
 }
 
 fn harmonic(n: usize) -> f64 {
@@ -702,7 +718,7 @@ fn apply_bound_qed_hyperfine_shift(
     level: &mut AlkaliLevel,
 ) -> Result<()> {
     let Some(f) = state.f else { return Ok(()) };
-    let nucleus = resolve_nuclear_record(data)
+    let nucleus = resolve_nuclear_record(data)?
         .ok_or_else(|| anyhow::anyhow!("no evaluated nuclear spin for {}", data.species))?;
     let i = nucleus.spin.value;
     state.check_hyperfine_f(i, false)?;

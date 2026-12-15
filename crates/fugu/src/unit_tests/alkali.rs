@@ -417,6 +417,10 @@ fn test_bound_qed_refuses_missing_inputs_and_invalid_masses() {
     assert!(model.binding_cm(&he4, &StateSpec::parse("3S1/2").unwrap()).is_err());
     let he3 = AtomData::ab_initio(2, 3.016_029_32, 1).unwrap();
     assert!(model.binding_cm(&he3, &state).is_err());
+    // Contradictory named isotope label and mass (1H label with deuterium mass) must be refused.
+    let mut mismatched = load_atom("1H").unwrap();
+    mismatched.mass_amu.value = 2.014_101_777_844;
+    assert!(model.binding_cm(&mismatched, &state).is_err());
     h.r_mu_cm.value = HA_TO_CM / 2.0;
     assert!(model.binding_cm(&h, &state).is_err());
 }
