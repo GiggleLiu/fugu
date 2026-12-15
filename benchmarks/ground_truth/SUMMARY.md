@@ -138,8 +138,8 @@ Unmapped quantities: 9. Unmapped measured rows: 107.
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |hyperfine_splitting|6|6|6|0|6|0|0|2729.95|0.0%|rel 0.000142383|0|1|5|0|0|—|
-|isotope_shift|1|1|1|0|1|0|0|4.47114|0.0%|abs 6.7067e-05 MHz|—|—|—|—|—|0|
-|transition_frequency|25|23|23|17|6|0|0|1.41476|73.9%|rel 6.87233e-12|20|3|0|0|0|—|
+|isotope_shift|1|1|1|0|1|0|0|3.85025|0.0%|abs 5.77538e-05 MHz|—|—|—|—|—|0|
+|transition_frequency|25|23|23|17|6|0|0|1.41476|73.9%|rel 6.87676e-12|20|3|0|0|0|—|
 
 Unmapped quantities: 3. Unmapped measured rows: 9.
 

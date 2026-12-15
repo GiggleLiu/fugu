@@ -364,15 +364,50 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
         (dirac - binding(label)) * CM_TO_GHZ
     };
     assert!((8.0..8.3).contains(&correction("1S1/2")));
-    // A40 changes sign with kappa. The kinematic recoil and higher-order CODATA 2022
-    // terms (spin recoil, two-photon B40, self-energy G_SE) add ~40 kHz on 2P3/2 - 2P1/2.
+    // A40 changes sign with kappa. Verify both the leading (A40 + kinematic recoil) interval
+    // and the exact CODATA 2022 higher-order 2P3/2 - 2P1/2 contributions (two-photon B40,
+    // finite-mass spin recoil, one-loop (Zα)² A61 + G_SE + G_VP1, and three-loop C40) to < 100 Hz.
     let diff = correction("2P3/2") - correction("2P1/2");
     let mu = h.hartree_mu_cm() / HA_TO_CM;
-    let a40 = HA_TO_GHZ * ALPHA_FS.powi(3) * mu.powi(2) / (32.0 * std::f64::consts::PI);
+    let eta = (1.0 - mu) / mu;
+    let pi = std::f64::consts::PI;
+    let ln2 = std::f64::consts::LN_2;
+    let zeta3 = 1.202_056_903_159_594_2;
+    let a40 = HA_TO_GHZ * ALPHA_FS.powi(3) * mu.powi(2) / (32.0 * pi);
     let dirac = |k| mu * crate::dcb::bspline::exact_dirac_hydrogen_energy_au(1.0, 2, k);
     let recoil =
         HA_TO_GHZ * (1.0 - mu) * ALPHA_FS.powi(2) * (dirac(1).powi(2) - dirac(-2).powi(2)) / 2.0;
-    assert!((diff - a40 - recoil).abs() < 1e-4, "{diff} vs {a40} + {recoil}");
+    let me_c2_ghz = HA_TO_GHZ * C_AU * C_AU;
+    let scale1 = (ALPHA_FS / pi) * (ALPHA_FS.powi(4) / 8.0) * mu.powi(3) * me_c2_ghz;
+    let scale2 = (ALPHA_FS / pi) * scale1;
+    let b40_diff = scale2
+        * (0.5 * pi * pi * ln2 - pi * pi / 12.0 - 197.0 / 144.0 - 0.75 * zeta3)
+        * (-0.5 / mu);
+    let spin_recoil_diff = -0.5 * ALPHA_FS.powi(4) * mu.powi(3) * eta * eta / 16.0 * me_c2_ghz;
+    let cal_l = -2.0 * ALPHA_FS.ln() - mu.ln();
+    let se_vp6_diff = scale1
+        * ALPHA_FS.powi(2)
+        * (-0.25 * cal_l + (-0.486_50 - (-0.973_50)) + (-0.014_132 - (-0.064_006)));
+    let c40_diff = (ALPHA_FS / pi)
+        * scale2
+        * (-100.0 * 0.517_479_061_673_899_4 / 3.0 + 215.0 * 1.036_927_755_143_37 / 24.0
+            - 83.0 * pi * pi * zeta3 / 72.0
+            - 139.0 * zeta3 / 18.0
+            - 25.0 * ln2.powi(4) / 18.0
+            + 25.0 * pi * pi * ln2 * ln2 / 18.0
+            + 298.0 * pi * pi * ln2 / 9.0
+            + 239.0 * pi.powi(4) / 2160.0
+            - 17_101.0 * pi * pi / 810.0
+            - 28_259.0 / 5184.0)
+        * (-0.5 / mu);
+    let expected_higher = b40_diff + spin_recoil_diff + se_vp6_diff + c40_diff;
+    let actual_higher = diff - a40 - recoil;
+    assert!(
+        (actual_higher - expected_higher).abs() < 1.0e-7,
+        "2P higher-order QED diff = {:.6} kHz vs expected {:.6} kHz",
+        actual_higher * 1.0e6,
+        expected_higher * 1.0e6
+    );
 
     // Fine-structure D doublets (including 4D3/2 and 6D3/2) remain supported with signed ordering.
     assert!(binding("4D3/2") > binding("4D5/2"));

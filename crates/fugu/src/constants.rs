@@ -79,8 +79,13 @@ pub fn reduced_rydberg_cm(mass_amu: f64, z_net: usize) -> f64 {
 /// `79.005154 eV = 2.90338583 Ha` for neutral `He` at `Z = 2`).
 pub fn bare_nucleus_rydberg_cm(mass_amu: f64, z: u32) -> f64 {
     let zf = f64::from(z);
+    let m_bare_approx = (mass_amu - zf * M_E_AMU).max(0.5);
     let binding_mass_u = match z {
-        1 => (1.0 - (1.0 - ALPHA_FS * ALPHA_FS).sqrt()) * M_E_AMU,
+        // Isotope-dependent neutral-atom 1S Dirac binding energy with reduced mass m_r / m_e.
+        1 => {
+            let mu = 1.0 / (1.0 + M_E_AMU / m_bare_approx);
+            (1.0 - (1.0 - ALPHA_FS * ALPHA_FS).sqrt()) * mu * M_E_AMU
+        }
         // Total neutral 4He electronic binding energy I_1(He) + I_2(He+) = 2.90338583 Ha (NIST ASD).
         2 => 2.903_385_83 * ALPHA_FS * ALPHA_FS * M_E_AMU,
         _ => 0.0,
