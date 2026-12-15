@@ -433,6 +433,12 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
         spectrum::bound_qed_hyperfine_a_mhz(&h, &StateSpec::parse("2S1/2").unwrap(), nuc).unwrap();
     let d21_khz = (8.0 * a2s - a1s) * 1.0e3;
     assert!((d21_khz - 49.100).abs() < 0.015, "D_21 = {d21_khz:.4} kHz vs expected 49.100 kHz");
+
+    // Non-S hyperfine includes Breit–Pauli nuclear spin-orbit recoil μ³[1 + (m_e/m_N)(g_N-1)/g_N],
+    // shifting 1H 2P1/2 by -2.88 kHz below the naive μ² orbital scaling to 59.1720 MHz.
+    let a2p1 =
+        spectrum::bound_qed_hyperfine_a_mhz(&h, &StateSpec::parse("2P1/2").unwrap(), nuc).unwrap();
+    assert!((a2p1 - 59.172_003).abs() < 5.0e-4, "1H 2P1/2 A = {a2p1:.6} MHz vs 59.172003 MHz");
 }
 
 #[test]

@@ -61,9 +61,9 @@ N = 23, median r = 1.41476, within 1: 7 (30.4%), within 3: 17 (73.9%), within 10
 | h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary | 770649561570.9 kHz | 2.00000 | 7.70650e11 | -6.44690 | 3.22345 | fail | -142186.76 | -6277084.36 |
 | h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997 | 770649561584.2 kHz | 6.40000 | 7.70650e11 | -19.7468 | 3.08544 | fail | -44435.44 | -1961590.94 |
 | h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997 | 770649350012 kHz | 8.60000 | 7.70649e11 | -9.85107 | 1.14547 | pass | -8466.82 | -1435187.19 |
-| h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019 | 909.8717 MHz | 0.00320000 | 909.872 | 0.000182875 | 0.0571486 | pass |  |  |
-| h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017 | 616520152555.1 kHz | 3.00000 | 6.16520e11 | 3.19812 | 1.06604 | pass |  |  |
-| h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017 | 616521519990.8 kHz | 3.00000 | 6.16522e11 | -0.115601 | 0.0385335 | pass |  |  |
+| h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019 | 909.8717 MHz | 0.00320000 | 909.873 | 0.000903486 | 0.282339 | pass |  |  |
+| h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017 | 616520152555.1 kHz | 3.00000 | 6.16520e11 | 3.10803 | 1.03601 | pass |  |  |
+| h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017 | 616521519990.8 kHz | 3.00000 | 6.16522e11 | 0.109619 | 0.0365397 | pass |  |  |
 
 ## Coverage
 

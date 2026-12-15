@@ -238,8 +238,8 @@ fn pi_g_rec(z: u32, n: usize, l: usize, kappa: i32) -> Result<f64> {
     })
 }
 
-// CODATA 2022 Table VII (Z=1), Jentschura et al. PRL 90, 163001 (2003) (4D3/2, 6D3/2),
-// and Yerokhin & Shabaev, JPCRD 44, 033103 (2015) (Z=2, n=1,2).
+// CODATA 2022 Table VII (Z=1), CODATA 2010 / Mohr, Taylor & Newell, RMP 84, 1527 (2012)
+// (finite-Z G_SE(α) for 4D3/2 and 6D3/2), and Yerokhin & Shabaev, JPCRD 44, 033103 (2015) (Z=2, n=1,2).
 fn g_se(z: u32, n: usize, l: usize, kappa: i32) -> Result<f64> {
     Ok(match (z, n, l, kappa) {
         (1, 1, 0, -1) => -30.290_240,
@@ -252,9 +252,9 @@ fn g_se(z: u32, n: usize, l: usize, kappa: i32) -> Result<f64> {
         (1, 2, 1, -2) => -0.486_50,
         (1, 4, 1, 1) => -1.164_0,
         (1, 4, 1, -2) => -0.609_0,
-        (1, 4, 2, 2) => 0.005_586,
+        (1, 4, 2, 2) => 0.005_80,
         (1, 4, 2, -3) => 0.031_63,
-        (1, 6, 2, 2) => 0.006_750,
+        (1, 6, 2, 2) => 0.006_97,
         (1, 6, 2, -3) => 0.034_17,
         (1, 8, 2, 2) => 0.007_940,
         (1, 8, 2, -3) => 0.034_84,
@@ -680,10 +680,16 @@ pub(crate) fn bound_qed_hyperfine_a_mhz(
         let nr_rel = 4.0 / (3.0 * n.powi(3));
         pref * mu.powi(3) * (dirac_rel + nr_rel * (qed + zemach))
     } else {
+        // Brodsky & Parsons, Phys. Rev. 163, 134 (1967), Eq. 5: orbital magnetic interaction
+        // includes nuclear spin-orbit (Thomas) recoil μ³ [1 + (m_e/m_N)(g_N - 1)/g_N],
+        // where g_N = (μ_N / I)(m_N / (Z m_p)) is the g-factor in nuclear own magnetons.
+        let eta = (1.0 - mu) / mu;
+        let g_n = (mu_n / i) * (M_E_OVER_M_P / (z * eta));
+        let orb_factor = mu.powi(3) * (1.0 + eta * (g_n - 1.0) / g_n);
+        let spin_factor = mu.powi(3) * (1.0 + ELECTRON_ANOMALY_AE);
         let spin_frac = 1.0 / (2.0 * kap);
         let orb_frac = 1.0 - spin_frac;
-        let factor = mu.powi(2) * orb_frac + mu.powi(3) * (1.0 + ELECTRON_ANOMALY_AE) * spin_frac;
-        pref * dirac_rel * factor
+        pref * dirac_rel * (orb_factor * orb_frac + spin_factor * spin_frac)
     };
     Ok(result)
 }
