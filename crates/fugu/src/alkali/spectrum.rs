@@ -28,6 +28,10 @@ const ELECTRON_ANOMALY_AE: f64 = 0.5 * (G_S - 2.0);
 const PROTON_FRIAR_FM: f64 = 1.947;
 /// Effective neutron Friar radius r_nF in fm (CODATA 2022, Eq. 53).
 const NEUTRON_FRIAR_FM: f64 = 1.43;
+/// CODATA 2022 evaluated 4He (alpha-particle) rms charge radius in fm (Table XXIX).
+const HELIUM4_R_RMS_FM: f64 = 1.6785;
+/// Neutral 4He atomic mass in unified atomic mass units (AME2020).
+const HELIUM4_MASS_U: f64 = 4.002_603_254_13;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HydrogenSpectrum {
@@ -39,7 +43,7 @@ impl HydrogenSpectrum {
     pub fn limits(self) -> &'static str {
         match self {
             Self::PointDirac => POINT_DIRAC_LIMITS,
-            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for light one-electron atoms (Zα < 0.1), with analytic relativistic QED hyperfine shifts when F is requested. Uncomputed higher-order QED and hadronic recoil/polarizability remain (~1.6 kHz on 1S). Matrix elements are unchanged. Model uncertainty is unquantified.",
+            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for evaluated hydrogen isotopes (1H, 2H) and Yerokhin–Shabaev n=1,2 tables for 4He+, with analytic relativistic QED hyperfine shifts when F is requested. Uncomputed higher-order QED and hadronic recoil/polarizability remain (~1.6 kHz on 1H 1S). Matrix elements are unchanged. Model uncertainty is unquantified.",
         }
     }
 
@@ -100,16 +104,73 @@ impl HydrogenSpectrum {
     }
 }
 
-fn resolve_nucleus(data: &AtomData) -> Option<&'static NuclearRecord> {
+#[derive(Clone, Copy, Debug)]
+struct BoundQedNucleus {
+    z: u32,
+    a: u32,
+    spin: f64,
+    r_rms_fm: f64,
+}
+
+fn resolve_nuclear_record(data: &AtomData) -> Option<&'static NuclearRecord> {
     if let Some(rec) = data.nuclear_record() {
         return Some(rec);
     }
     let a = data.mass_amu.value.round();
-    if a < 1.0 || a > 300.0 {
+    if !(1.0..=300.0).contains(&a) {
         return None;
     }
     let rec = NuclearData::get(data.atomic_number(), a as u32)?;
     ((data.mass_amu.value - rec.mass_u.value).abs() < 1.0e-3).then_some(rec)
+}
+
+fn resolve_bound_qed_nucleus(data: &AtomData) -> Result<BoundQedNucleus> {
+    let z = data.atomic_number();
+    match z {
+        1 => {
+            let rec = resolve_nuclear_record(data).ok_or_else(|| {
+                anyhow::anyhow!(
+                    "bound-state QED requires evaluated nuclear mass, spin, and charge radius for {}",
+                    data.species
+                )
+            })?;
+            if rec.a != 1 && rec.a != 2 {
+                bail!(
+                    "CODATA 2022 nuclear-structure bound-state QED is tabulated for 1H and 2H; A={} is unsupported",
+                    rec.a
+                );
+            }
+            let r_rms_fm = rec
+                .r_rms_fm
+                .as_ref()
+                .ok_or_else(|| {
+                    anyhow::anyhow!(
+                        "bound-state QED requires an evaluated nuclear rms charge radius for {}",
+                        data.species
+                    )
+                })?
+                .value;
+            Ok(BoundQedNucleus { z: rec.z, a: rec.a, spin: rec.spin.value, r_rms_fm })
+        }
+        2 => {
+            if (data.mass_amu.value - HELIUM4_MASS_U).abs() > 5.0e-3 {
+                bail!(
+                    "bound-state QED for Z=2 requires evaluated 4He nuclear parameters (mass ~{HELIUM4_MASS_U} u, got {} u)",
+                    data.mass_amu.value
+                );
+            }
+            if data.nuclear_spin_i.value.abs() > 1.0e-6 {
+                bail!(
+                    "4He+ bound-state QED requires nuclear spin I=0 (got {})",
+                    data.nuclear_spin_i.value
+                );
+            }
+            Ok(BoundQedNucleus { z: 2, a: 4, spin: 0.0, r_rms_fm: HELIUM4_R_RMS_FM })
+        }
+        _ => bail!(
+            "bound-state QED remainder tables are evaluated for Z=1 (1H, 2H) and Z=2 (4He+); Z={z} is unsupported"
+        ),
+    }
 }
 
 fn harmonic(n: usize) -> f64 {
@@ -140,59 +201,78 @@ fn bethe_log(n: usize, l: usize) -> Result<f64> {
     })
 }
 
-// CODATA 2022 Table VI (π × G_REC(α)) and exact g0 + g1/n extrapolation from n=4, 5 for n=6, 8.
-fn pi_g_rec(n: usize, l: usize, kappa: i32) -> f64 {
-    match (n, l, kappa) {
-        (1, 0, -1) => 9.720,
-        (2, 0, -1) => 14.899,
-        (3, 0, -1) => 15.242,
-        (4, 0, -1) => 15.115,
-        (5, 0, -1) => 14.941,
-        (n, 0, -1) if n > 5 => 14.245 + 3.48 / n as f64,
-        (2, 1, 1) => 1.5097,
-        (2, 1, -2) => -2.1333,
-        _ => 0.0,
-    }
-}
-
-// CODATA 2022 Table VII: G_SE(α).
-fn g_se(n: usize, l: usize, kappa: i32) -> Result<f64> {
-    Ok(match (n, l, kappa) {
-        (1, 0, -1) => -30.290_240,
-        (2, 0, -1) => -31.185_150,
-        (3, 0, -1) => -31.047_70,
-        (4, 0, -1) => -30.912_0,
-        (6, 0, -1) => -30.711,
-        (8, 0, -1) => -30.606,
-        (2, 1, 1) => -0.973_50,
-        (2, 1, -2) => -0.486_50,
-        (4, 1, 1) => -1.164_0,
-        (4, 1, -2) => -0.609_0,
-        (4, 2, -3) => 0.031_63,
-        (6, 2, -3) => 0.034_17,
-        (8, 2, 2) => 0.007_940,
-        (8, 2, -3) => 0.034_84,
-        (12, 2, 2) => 0.009_130,
-        (12, 2, -3) => 0.035_12,
-        _ => bail!("no tabulated G_SE(α) for n={n}, l={l}, kappa={kappa}"),
+// CODATA 2022 Table VI (Z=1, π × G_REC(α) plus g0 + g1/n from n=4,5 for n=6,8)
+// and Yerokhin & Shabaev, PRA 94, 012505 (2016), Table I (Z=2, π × G_REC(2α)).
+fn pi_g_rec(z: u32, n: usize, l: usize, kappa: i32) -> Result<f64> {
+    Ok(match (z, n, l, kappa) {
+        (1, 1, 0, -1) => 9.720,
+        (1, 2, 0, -1) => 14.899,
+        (1, 3, 0, -1) => 15.242,
+        (1, 4, 0, -1) => 15.115,
+        (1, 5, 0, -1) => 14.941,
+        (1, n, 0, -1) if n > 5 => 14.245 + 3.48 / n as f64,
+        (1, 2, 1, 1) => 1.5097,
+        (1, 2, 1, -2) => -2.1333,
+        (1, _, l, _) if l >= 1 => 0.0,
+        (2, 1, 0, -1) => 10.390,
+        (2, 2, 0, -1) => 15.010,
+        (2, 2, 1, 1) => 1.307_39,
+        (2, 2, 1, -2) => -1.772_02,
+        _ => bail!("no tabulated G_REC(Zα) for Z={z}, n={n}, l={l}, kappa={kappa}"),
     })
 }
 
-// CODATA 2022 Table VIII: G_VP^(1)(α). Vanishes to 6 decimals for D states.
-fn g_vp1(n: usize, l: usize, kappa: i32) -> f64 {
-    match (n, l, kappa) {
-        (1, 0, -1) => -0.618_724,
-        (2, 0, -1) => -0.808_872,
-        (3, 0, -1) => -0.814_530,
-        (4, 0, -1) => -0.806_579,
-        (6, 0, -1) => -0.791_450,
-        (8, 0, -1) => -0.781_197,
-        (2, 1, 1) => -0.064_006,
-        (2, 1, -2) => -0.014_132,
-        (4, 1, 1) => -0.080_007,
-        (4, 1, -2) => -0.017_666,
-        _ => 0.0,
-    }
+// CODATA 2022 Table VII (Z=1), Jentschura et al. PRL 90, 163001 (2003) (4D3/2, 6D3/2),
+// and Yerokhin & Shabaev, JPCRD 44, 033103 (2015) (Z=2, n=1,2).
+fn g_se(z: u32, n: usize, l: usize, kappa: i32) -> Result<f64> {
+    Ok(match (z, n, l, kappa) {
+        (1, 1, 0, -1) => -30.290_240,
+        (1, 2, 0, -1) => -31.185_150,
+        (1, 3, 0, -1) => -31.047_70,
+        (1, 4, 0, -1) => -30.912_0,
+        (1, 6, 0, -1) => -30.711,
+        (1, 8, 0, -1) => -30.606,
+        (1, 2, 1, 1) => -0.973_50,
+        (1, 2, 1, -2) => -0.486_50,
+        (1, 4, 1, 1) => -1.164_0,
+        (1, 4, 1, -2) => -0.609_0,
+        (1, 4, 2, 2) => 0.005_586,
+        (1, 4, 2, -3) => 0.031_63,
+        (1, 6, 2, 2) => 0.006_750,
+        (1, 6, 2, -3) => 0.034_17,
+        (1, 8, 2, 2) => 0.007_940,
+        (1, 8, 2, -3) => 0.034_84,
+        (1, 12, 2, 2) => 0.009_130,
+        (1, 12, 2, -3) => 0.035_12,
+        (2, 1, 0, -1) => -29.771_1,
+        (2, 2, 0, -1) => -30.645_7,
+        (2, 2, 1, 1) => -0.948_6,
+        (2, 2, 1, -2) => -0.468_8,
+        _ => bail!("no tabulated G_SE(Zα) for Z={z}, n={n}, l={l}, kappa={kappa}"),
+    })
+}
+
+// CODATA 2022 Table VIII (Z=1; vanishes to 6 decimals for D states)
+// and Yerokhin & Shabaev, JPCRD 44, 033103 (2015) (Z=2, n=1,2).
+fn g_vp1(z: u32, n: usize, l: usize, kappa: i32) -> Result<f64> {
+    Ok(match (z, n, l, kappa) {
+        (1, 1, 0, -1) => -0.618_724,
+        (1, 2, 0, -1) => -0.808_872,
+        (1, 3, 0, -1) => -0.814_530,
+        (1, 4, 0, -1) => -0.806_579,
+        (1, 6, 0, -1) => -0.791_450,
+        (1, 8, 0, -1) => -0.781_197,
+        (1, 2, 1, 1) => -0.064_006,
+        (1, 2, 1, -2) => -0.014_132,
+        (1, 4, 1, 1) => -0.080_007,
+        (1, 4, 1, -2) => -0.017_666,
+        (1, _, 2, _) => 0.0,
+        (2, 1, 0, -1) => -0.607_2,
+        (2, 2, 0, -1) => -0.795_0,
+        (2, 2, 1, 1) => -0.065_7,
+        (2, 2, 1, -2) => -0.014_1,
+        _ => bail!("no tabulated G_VP^(1)(Zα) for Z={z}, n={n}, l={l}, kappa={kappa}"),
+    })
 }
 
 // CODATA 2022 Table IX: N(nℓ) for two-photon B_61 and nuclear E_nucl^(7).
@@ -210,7 +290,8 @@ fn n_b61(n: usize, l: usize) -> Result<f64> {
     })
 }
 
-// CODATA 2022 Table X: two-photon remainder coefficient B_60(nℓ_j).
+// CODATA 2022 Table X (and Jentschura, Czarnecki & Pachucki, PRA 72, 062102 (2005)
+// fine-structure intervals for 4D3/2 and 6D3/2): two-photon coefficient B_60(nℓ_j).
 fn b60(n: usize, l: usize, kappa: i32) -> Result<f64> {
     Ok(match (n, l, kappa) {
         (1, 0, -1) => -78.7,
@@ -221,7 +302,9 @@ fn b60(n: usize, l: usize, kappa: i32) -> Result<f64> {
         (8, 0, -1) => -55.9,
         (2, 1, 1 | -2) => -1.8,
         (4, 1, 1 | -2) => -2.5,
+        (4, 2, 2) => 0.199,
         (4, 2, -3) => 0.178,
+        (6, 2, 2) => 0.230,
         (6, 2, -3) => 0.207,
         (8, 2, 2) => 0.245,
         (8, 2, -3) => 0.221,
@@ -255,8 +338,11 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
     let is_p = state.l == 1;
     let j_half = (state.j - 0.5).abs() < 1.0e-9;
 
+    let nucleus = resolve_bound_qed_nucleus(data)?;
     let log_k = bethe_log(state.n, state.l)?;
-    let g_se_val = g_se(state.n, state.l, kappa_i)?;
+    let pi_g_rec_val = pi_g_rec(nucleus.z, state.n, state.l, kappa_i)?;
+    let g_se_val = g_se(nucleus.z, state.n, state.l, kappa_i)?;
+    let g_vp1_val = g_vp1(nucleus.z, state.n, state.l, kappa_i)?;
     let b60_val = b60(state.n, state.l, kappa_i)?;
     let n_b61_val = if s || is_p { n_b61(state.n, state.l)? } else { 0.0 };
 
@@ -272,9 +358,8 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
     let za6 = za4 * za2;
     let alpha_over_pi = ALPHA_FS / PI;
 
-    let nucleus = resolve_nucleus(data);
-    let spin_nuc = nucleus.map_or(data.nuclear_spin_i.value, |r| r.spin.value);
-    let r_rms_fm = nucleus.and_then(|r| r.r_rms_fm.as_ref()).map_or(0.0, |r| r.value);
+    let spin_nuc = nucleus.spin;
+    let r_rms_fm = nucleus.r_rms_fm;
 
     // 1. Finite-mass relativistic kinetic & Darwin-Foldy / Barker-Glover spin terms
     //    (CODATA 2022 Eqs. for E_M(H) and E_M(D)).
@@ -301,8 +386,7 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
         (3.0 - l * (l + 1.0) / (n * n)) * 2.0
             / ((2.0 * l - 1.0) * (2.0 * l + 1.0) * (2.0 * l + 3.0))
     };
-    let e_recoil_high =
-        za6 / n3 * eta * (er_lead + za * pi_g_rec(state.n, state.l, kappa_i) / PI) * me_c2_au;
+    let e_recoil_high = za6 / n3 * eta * (er_lead + za * pi_g_rec_val / PI) * me_c2_au;
 
     // 4. One-photon self-energy E_SE^(2).
     let scale_1loop = alpha_over_pi * za4 / n3 * mu3 * me_c2_au;
@@ -345,8 +429,7 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
     } else {
         0.0
     };
-    let e_vp = scale_1loop
-        * (v40 + za * v50 + za2 * (v61 * cal_l + g_vp1(state.n, state.l, kappa_i) + g_vp_r));
+    let e_vp = scale_1loop * (v40 + za * v50 + za2 * (v61 * cal_l + g_vp1_val + g_vp_r));
     let e_mu_had_vp = if s {
         scale_1loop * (-4.0 / 15.0) * ME_OVER_MMU * ME_OVER_MMU * (1.0 + 0.671)
     } else {
@@ -424,19 +507,19 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
     let e_three_photon = scale_3loop * (c40 + za * c50 + za2 * (c62 * cal_l * cal_l + c61 * cal_l));
 
     // 8. Finite nuclear size and nuclear polarizability E_nucl.
-    let e_nucl = if r_rms_fm > 0.0 {
+    let e_nucl = {
         let r_bar = r_rms_fm / LBAR_C_FM;
         let r_bar2 = r_bar * r_bar;
         let r_n2 = 1.068_497 * r_bar;
         let e_nucl4 = if s { (2.0 / 3.0) * za4 / n3 * mu3 * r_bar2 * me_c2_au } else { 0.0 };
         let (e_nucl5, e_pol6) = if s {
-            match nucleus.map(|r| (r.z, r.a)) {
-                Some((1, 1)) => {
+            match (nucleus.z, nucleus.a) {
+                (1, 1) => {
                     let r_pf = PROTON_FRIAR_FM / LBAR_C_FM;
                     let e5 = -(1.0 / 3.0) * za5 / n3 * mu3 * r_pf.powi(3) * me_c2_au;
                     (e5, 0.393 * KHZ_TO_HA / n3)
                 }
-                Some((1, 2)) => {
+                (1, 2) => {
                     let r_pf = PROTON_FRIAR_FM / LBAR_C_FM;
                     let r_nf = NEUTRON_FRIAR_FM / LBAR_C_FM;
                     let e5 =
@@ -444,7 +527,8 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
                             - 21.78 * KHZ_TO_HA / n3;
                     (e5, -0.541 * KHZ_TO_HA / n3)
                 }
-                _ => (0.0, 0.0),
+                (2, 4) => (0.0, 0.0),
+                _ => unreachable!("resolve_bound_qed_nucleus validates supported (Z, A)"),
             }
         } else {
             (0.0, 0.0)
@@ -486,8 +570,6 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
             0.0
         };
         e_nucl4 + e_nucl5 + e_fns6 + e_pol6 + e_rad6 + e_nucl7
-    } else {
-        0.0
     };
 
     // 9. Radiative-recoil corrections E_RR.
@@ -606,7 +688,7 @@ fn apply_bound_qed_hyperfine_shift(
     level: &mut AlkaliLevel,
 ) -> Result<()> {
     let Some(f) = state.f else { return Ok(()) };
-    let nucleus = resolve_nucleus(data)
+    let nucleus = resolve_nuclear_record(data)
         .ok_or_else(|| anyhow::anyhow!("no evaluated nuclear spin for {}", data.species))?;
     let i = nucleus.spin.value;
     state.check_hyperfine_f(i, false)?;

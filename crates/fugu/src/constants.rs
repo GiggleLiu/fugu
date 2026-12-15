@@ -74,13 +74,17 @@ pub fn reduced_rydberg_cm(mass_amu: f64, z_net: usize) -> f64 {
 }
 
 /// Exact reduced-mass Rydberg constant `R_mu = R_inf / (1 + m_e / m_N)` in `cm^-1`
-/// for a bare-nucleus one-electron atom/ion of nuclear charge `z`, accounting for the
-/// neutral-atom ground-state electron binding energy `B_e / c^2` (`13.606 eV` for `Z = 1`).
+/// for a bare-nucleus one-electron atom/ion of nuclear charge `z`, restoring the
+/// total neutral-atom electronic binding mass defect `B_e / c^2` (`13.6057 eV` for `Z = 1`,
+/// `79.005154 eV = 2.90338583 Ha` for neutral `He` at `Z = 2`).
 pub fn bare_nucleus_rydberg_cm(mass_amu: f64, z: u32) -> f64 {
     let zf = f64::from(z);
-    let za = zf * ALPHA_FS;
-    // Exact 1S Dirac binding mass defect for Z = 1 (and leading hydrogenic scaling for Z > 1).
-    let binding_mass_u = if za < 1.0 { (1.0 - (1.0 - za * za).sqrt()) * M_E_AMU } else { 0.0 };
+    let binding_mass_u = match z {
+        1 => (1.0 - (1.0 - ALPHA_FS * ALPHA_FS).sqrt()) * M_E_AMU,
+        // Total neutral 4He electronic binding energy I_1(He) + I_2(He+) = 2.90338583 Ha (NIST ASD).
+        2 => 2.903_385_83 * ALPHA_FS * ALPHA_FS * M_E_AMU,
+        _ => 0.0,
+    };
     let m_nuc = (mass_amu - zf * M_E_AMU + binding_mass_u).max(0.5);
     R_INF_CM / (1.0 + M_E_AMU / m_nuc)
 }

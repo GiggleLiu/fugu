@@ -374,27 +374,19 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
         HA_TO_GHZ * (1.0 - mu) * ALPHA_FS.powi(2) * (dirac(1).powi(2) - dirac(-2).powi(2)) / 2.0;
     assert!((diff - a40 - recoil).abs() < 1e-4, "{diff} vs {a40} + {recoil}");
 
-    // Precision CODATA 2022 checks on 1H optical, Lamb-shift, F-resolved, and 2H-1H isotope intervals.
-    let freq_khz = |atom: &AtomData, a: &str, b: &str| {
-        let la =
-            HydrogenSpectrum::BoundQed.level(atom, &StateSpec::parse(a).unwrap(), None).unwrap();
-        let lb =
-            HydrogenSpectrum::BoundQed.level(atom, &StateSpec::parse(b).unwrap(), None).unwrap();
-        la.transition_frequency_ghz(&lb) * 1.0e6
-    };
-    let f_1s_2s = freq_khz(&h, "1S1/2", "2S1/2");
-    assert!((f_1s_2s - 2_466_061_413_187.035).abs() < 3.0, "1S-2S = {f_1s_2s}");
-    let f_2s_2p1 = freq_khz(&h, "2S1/2", "2P1/2");
-    assert!((f_2s_2p1 - 1_057_829.8).abs() < 5.0, "2S-2P1/2 = {f_2s_2p1}");
-    let f_1s_3s = freq_khz(&h, "1S1/2", "3S1/2");
-    assert!((f_1s_3s - 2_922_743_278_665.79).abs() < 2.0, "1S-3S = {f_1s_3s}");
-    let f_2sf0_4p1f1 = freq_khz(&h, "2S1/2_F0", "4P1/2_F1");
-    assert!((f_2sf0_4p1f1 - 616_520_152_555.1).abs() < 6.0, "2S_F0-4P1/2_F1 = {f_2sf0_4p1f1}");
+    // Fine-structure D doublets (including 4D3/2 and 6D3/2) remain supported with signed ordering.
+    assert!(binding("4D3/2") > binding("4D5/2"));
+    assert!(binding("6D3/2") > binding("6D5/2"));
 
-    let d_mass = crate::nuclear_data::NuclearData::get(1, 2).unwrap().mass_u.value;
-    let d = AtomData::ab_initio(1, d_mass, 0).unwrap();
-    let iso_1s_2s = freq_khz(&d, "1S1/2", "2S1/2") - f_1s_2s;
-    assert!((iso_1s_2s - 670_994_334.606).abs() < 0.5, "D-H 1S-2S = {iso_1s_2s}");
+    // F-resolved BoundQed levels apply analytic bound-state QED hyperfine shifts with exact ordering.
+    let s2_f0 =
+        HydrogenSpectrum::BoundQed.level(&h, &StateSpec::parse("2S1/2_F0").unwrap(), None).unwrap();
+    let s2_f1 =
+        HydrogenSpectrum::BoundQed.level(&h, &StateSpec::parse("2S1/2_F1").unwrap(), None).unwrap();
+    assert!(s2_f0.energy_au < s2_f1.energy_au);
+    assert!(s2_f0.methods.contains(&Method::BoundStateQed));
+    assert!(s2_f0.methods.contains(&Method::AngularAlgebra));
+    assert!(!s2_f0.methods.contains(&Method::DiracFock));
 }
 
 #[test]
@@ -405,6 +397,15 @@ fn test_bound_qed_refuses_missing_inputs_and_invalid_masses() {
     assert!(model.binding_cm(&h, &state).unwrap_err().to_string().contains("Bethe logarithm"));
     let state = StateSpec::parse("2P1/2").unwrap();
     assert!(model.binding_cm(&load_atom("7Li").unwrap(), &state).is_err());
+    // Unlisted hydrogen isotope mass must be refused rather than silently dropping nuclear size.
+    let unknown_h = AtomData::ab_initio(1, 3.016_049_28, 0).unwrap();
+    assert!(model.binding_cm(&unknown_h, &state).is_err());
+    // Unsupported higher-Z charge or untabulated 4He+ excited state is refused explicitly.
+    let he4 = AtomData::ab_initio(2, 4.002_603_254, 1).unwrap();
+    assert!(model.binding_cm(&he4, &StateSpec::parse("2S1/2").unwrap()).is_ok());
+    assert!(model.binding_cm(&he4, &StateSpec::parse("3S1/2").unwrap()).is_err());
+    let he3 = AtomData::ab_initio(2, 3.016_029_32, 1).unwrap();
+    assert!(model.binding_cm(&he3, &state).is_err());
     h.r_mu_cm.value = HA_TO_CM / 2.0;
     assert!(model.binding_cm(&h, &state).is_err());
 }

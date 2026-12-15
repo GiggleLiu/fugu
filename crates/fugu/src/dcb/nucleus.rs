@@ -38,7 +38,7 @@ pub fn default_r_rms_fm(z: u32, mass_number_a: Option<u32>) -> f64 {
     match (z, mass_number_a) {
         (1, None | Some(1)) => 0.84075,
         (1, Some(2)) => 2.12778,
-        (2, None | Some(4)) => 1.6755,
+        (2, None | Some(4)) => 1.6785,
         (3, Some(6)) => 2.5890,
         (3, None | Some(7)) => 2.4440,
         (4, None | Some(9)) => 2.5190,
@@ -82,7 +82,7 @@ pub fn default_r_rms_unc_fm(z: u32, mass_number_a: Option<u32>) -> Option<f64> {
     match (z, mass_number_a) {
         (1, None | Some(1)) => Some(0.00064),
         (1, Some(2)) => Some(0.00027),
-        (2, None | Some(4)) => Some(0.0028),
+        (2, None | Some(4)) => Some(0.0021),
         (3, Some(6)) => Some(0.0390),
         (3, None | Some(7)) => Some(0.0420),
         (4, None | Some(9)) => Some(0.0120),
