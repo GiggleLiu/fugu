@@ -640,14 +640,25 @@ pub(crate) fn bound_qed_hyperfine_a_mhz(
     )
 }
 
+/// Analytic bound-state QED magnetic-dipole hyperfine constant and finite-size Zemach metadata.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct BoundQedHyperfineA {
+    pub a_mhz: f64,
+    /// Relative finite-nuclear-size shift `(A(r_rms) - A(0)) / A(0)` from the dipole-form-factor
+    /// Zemach correction (nonzero for `l == 0` with `r_rms > 0`; `0.0` for `l >= 1`).
+    pub finite_size_rel_shift: f64,
+    /// Dipole-form-factor Zemach radius `r_Z = (35 / (8 sqrt(12))) r_rms` in Bohr when used.
+    pub r_zemach_bohr: Option<f64>,
+}
+
 /// Analytic relativistic bound-state QED magnetic-dipole hyperfine constant `A` (MHz) for a
 /// bare-nucleus one-electron atom/ion of charge `z` and reduced mass ratio `mu = m_r / m_e`.
-pub(crate) fn bound_qed_hyperfine_a_mhz_with_mu(
+pub(crate) fn bound_qed_hyperfine_a_with_mu(
     z: f64,
     mu: f64,
     state: &StateSpec,
     nucleus: &NuclearRecord,
-) -> Result<f64> {
+) -> Result<BoundQedHyperfineA> {
     let i = nucleus.spin.value;
     let mu_n = nucleus
         .mu_n
@@ -671,7 +682,7 @@ pub(crate) fn bound_qed_hyperfine_a_mhz_with_mu(
     let pref = ALPHA_FS * ALPHA_FS * z.powi(3) * M_E_OVER_M_P * (mu_n / i) * HA_TO_MHZ;
     let dirac_rel = kap * (2.0 * kap * (gam + nr) - cap_n)
         / (j * (j + 1.0) * cap_n.powi(4) * gam * (4.0 * gam * gam - 1.0));
-    let result = if state.l == 0 {
+    if state.l == 0 {
         let log_za = -2.0 * za.ln();
         let psig_minus_ln = psi_plus_gamma(state.n) - n.ln();
         let delta_n = 0.75 - 1.0 / n + 1.0 / (4.0 * n * n) + psig_minus_ln;
@@ -690,11 +701,20 @@ pub(crate) fn bound_qed_hyperfine_a_mhz_with_mu(
         // Dipole nuclear form factor Zemach radius r_Z = 35 / (8 sqrt(12)) r_rms.
         let r_rms_fm = nucleus.r_rms_fm.as_ref().map_or(0.0, |r| r.value);
         let r_z_fm = (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm;
-        let zemach = -2.0 * z * mu * (r_z_fm / A0_FM);
+        let r_z_bohr = r_z_fm / A0_FM;
+        let zemach = -2.0 * z * mu * r_z_bohr;
         // Karshenboim–Ivanov Q_QED is additive relative to the nonrelativistic Fermi
         // energy (nr_rel = 4 / (3 n^3)), avoiding a spurious a_e * (Z alpha)^2 cross term.
         let nr_rel = 4.0 / (3.0 * n.powi(3));
-        pref * mu.powi(3) * (dirac_rel + nr_rel * (qed + zemach))
+        let point_term = dirac_rel + nr_rel * qed;
+        let a_mhz = pref * mu.powi(3) * (point_term + nr_rel * zemach);
+        let finite_size_rel_shift =
+            if point_term != 0.0 { (nr_rel * zemach) / point_term } else { 0.0 };
+        Ok(BoundQedHyperfineA {
+            a_mhz,
+            finite_size_rel_shift,
+            r_zemach_bohr: (r_z_bohr > 0.0).then_some(r_z_bohr),
+        })
     } else {
         // Brodsky & Parsons, Phys. Rev. 163, 134 (1967), Eq. 5: orbital magnetic interaction
         // includes nuclear spin-orbit (Thomas) recoil μ³ [1 + (m_e/m_N)(g_N - 1)/g_N],
@@ -705,9 +725,18 @@ pub(crate) fn bound_qed_hyperfine_a_mhz_with_mu(
         let spin_factor = mu.powi(3) * (1.0 + ELECTRON_ANOMALY_AE);
         let spin_frac = 1.0 / (2.0 * kap);
         let orb_frac = 1.0 - spin_frac;
-        pref * dirac_rel * (orb_factor * orb_frac + spin_factor * spin_frac)
-    };
-    Ok(result)
+        let a_mhz = pref * dirac_rel * (orb_factor * orb_frac + spin_factor * spin_frac);
+        Ok(BoundQedHyperfineA { a_mhz, finite_size_rel_shift: 0.0, r_zemach_bohr: None })
+    }
+}
+
+pub(crate) fn bound_qed_hyperfine_a_mhz_with_mu(
+    z: f64,
+    mu: f64,
+    state: &StateSpec,
+    nucleus: &NuclearRecord,
+) -> Result<f64> {
+    bound_qed_hyperfine_a_with_mu(z, mu, state, nucleus).map(|res| res.a_mhz)
 }
 
 /// Analytic hydrogenic electric-quadrupole hyperfine constant `B` (MHz) for `J >= 1, I >= 1`.

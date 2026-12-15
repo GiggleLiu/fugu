@@ -434,6 +434,8 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 }
                 if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                     theory.insert("a_ccsd_mhz".into(), serde_json::json!(hfs.a_mhz));
+                } else if hfs.methods.contains(&Method::BoundStateQed) {
+                    theory.insert("a_bound_qed_mhz".into(), serde_json::json!(hfs.a_mhz));
                 }
                 if let Some(b) = hfs.b_mhz {
                     if let Some(b_df) = hfs.b_df_mhz {
@@ -444,7 +446,18 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     }
                     if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                         theory.insert("b_ccsd_mhz".into(), serde_json::json!(b));
+                    } else if hfs.methods.contains(&Method::BoundStateQed) {
+                        theory.insert("b_bound_qed_mhz".into(), serde_json::json!(b));
                     }
+                }
+                if let Some(df_bw) = hfs.df_bohr_weisskopf_rel_shift {
+                    theory.insert("df_bohr_weisskopf_rel_shift".into(), serde_json::json!(df_bw));
+                }
+                if let Some(df_edge) = hfs.df_box_edge_weight {
+                    theory.insert("df_box_edge_weight".into(), serde_json::json!(df_edge));
+                }
+                if let Some(df_model) = hfs.df_magnetization_model {
+                    theory.insert("df_magnetization_model".into(), serde_json::to_value(df_model)?);
                 }
                 let theory = serde_json::Value::Object(theory);
                 let mut output = serde_json::json!({
@@ -491,7 +504,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         scaling.scale_factor
                     );
                 }
-                if method == Method::EaEomCcsd {
+                if method == Method::EaEomCcsd || hfs.methods.contains(&Method::BoundStateQed) {
                     if let Some(a_df) = hfs.a_df_mhz {
                         println!("  Dirac-Fock A = {a_df:.8} MHz");
                     }
@@ -506,7 +519,13 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         println!("  2p CI B = {b_ci:.8} MHz");
                     }
                 }
-                println!("  Bohr-Weisskopf shift  {:+.6}%", 100.0 * hfs.bohr_weisskopf_rel_shift);
+                let shift_label = match hfs.nuclear.magnetization_model {
+                    fugu::HyperfineMagnetizationModel::DipoleZemach { .. } => {
+                        "Zemach finite-size shift"
+                    }
+                    _ => "Bohr-Weisskopf shift",
+                };
+                println!("  {shift_label}  {:+.6}%", 100.0 * hfs.bohr_weisskopf_rel_shift);
                 println!(
                     "  nuclear spin I = {}, μ = {} μ_N ({})",
                     hfs.nuclear.spin, hfs.nuclear.mu_n, hfs.nuclear.source

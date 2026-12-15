@@ -156,20 +156,39 @@ fn test_hyperfine_scales_cavity_for_excited_hydrogen_and_warns_near_ceiling() {
         h2p.a_mhz / 64.0
     );
 
-    // Near the 230 a0 ceiling, 1H 9P1/2 triggers the compression warning and 10P1/2 is refused.
+    // Analytic bound-state QED for 1H 9P1/2 and 10P1/2 is independent of DF radial-box limits:
+    // no clamped-wall warning is emitted, while 9P1/2 still records its DF baseline diagnostic.
     let h9p = hyperfine_a_with_cache("1H", "9P1/2", None).unwrap();
+    assert_eq!(h9p.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
+    assert_eq!(h9p.box_edge_weight, 0.0);
+    assert!(h9p.box_warning.is_none());
     assert!(
-        h9p.box_edge_weight > WARN_EDGE_WEIGHT,
-        "expected 1H 9P1/2 edge weight > {WARN_EDGE_WEIGHT:e}, got {:e}",
-        h9p.box_edge_weight
+        h9p.df_box_edge_weight.is_some_and(|w| w > WARN_EDGE_WEIGHT),
+        "expected DF baseline edge diagnostic on 1H 9P1/2 > {WARN_EDGE_WEIGHT:e}, got {:?}",
+        h9p.df_box_edge_weight
+    );
+    let h10p = hyperfine_a_with_cache("1H", "10P1/2", None).unwrap();
+    assert_eq!(h10p.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
+    assert_eq!(h10p.box_edge_weight, 0.0);
+    assert!(h10p.box_warning.is_none());
+    assert!(h10p.a_df_mhz.is_none());
+
+    // Untabulated 1H nS (n >= 5) uses the Dirac-Fock radial cavity directly: near the 230 a0
+    // ceiling, 1H 9S1/2 triggers the compression warning and 10S1/2 is refused.
+    let h9s = hyperfine_a_with_cache("1H", "9S1/2", None).unwrap();
+    assert_eq!(h9s.methods, vec![Method::DiracFock]);
+    assert!(
+        h9s.box_edge_weight > WARN_EDGE_WEIGHT,
+        "expected 1H 9S1/2 edge weight > {WARN_EDGE_WEIGHT:e}, got {:e}",
+        h9s.box_edge_weight
     );
     assert!(
-        h9p.box_warning.as_deref().is_some_and(|w| w.contains("clamped-wall compression")),
-        "expected clamped-wall compression warning on 1H 9P1/2, got {:?}",
-        h9p.box_warning
+        h9s.box_warning.as_deref().is_some_and(|w| w.contains("clamped-wall compression")),
+        "expected clamped-wall compression warning on 1H 9S1/2, got {:?}",
+        h9s.box_warning
     );
-    let h10p = hyperfine_a_with_cache("1H", "10P1/2", None).unwrap_err();
-    assert!(h10p.contains("outside the radial box range"), "{h10p}");
+    let h10s = hyperfine_a_with_cache("1H", "10S1/2", None).unwrap_err();
+    assert!(h10s.contains("outside the radial box range"), "{h10s}");
 }
 
 #[test]
@@ -260,11 +279,11 @@ fn test_hyperfine_a_qdt_scaled_hydrogen_and_validation() {
     .unwrap_err();
     assert!(mismatch.contains("same (l, j) channel"), "{mismatch}");
 
-    // Unlocalized anchor (1H 9P1/2 near the 230 a0 ceiling has box_edge_weight > WARN_EDGE_WEIGHT) is rejected.
+    // Unlocalized DF anchor (1H 9S1/2 near the 230 a0 ceiling has box_edge_weight > WARN_EDGE_WEIGHT) is rejected.
     let diffuse = hyperfine_a_qdt_scaled(
         "1H",
-        "12P1/2",
-        "9P1/2",
+        "12S1/2",
+        "9S1/2",
         QdtState { nu: 9.0, dnu_dn: 1.0 },
         QdtState { nu: 12.0, dnu_dn: 1.0 },
         Method::HydrogenAnalytic,
@@ -285,9 +304,30 @@ fn test_one_electron_bound_qed_hyperfine_and_fallback() {
         h1s.a_df_mhz
     );
     assert!(
-        h1s.bohr_weisskopf_rel_shift.abs() < 1e-4,
-        "finite-magnetization shift must not mix in QED/recoil: {}",
+        matches!(
+            h1s.nuclear.magnetization_model,
+            HyperfineMagnetizationModel::DipoleZemach { r_zemach_bohr } if r_zemach_bohr > 0.0
+        ),
+        "expected DipoleZemach model for 1H 1S1/2 bound-QED result, got {:?}",
+        h1s.nuclear.magnetization_model
+    );
+    assert!(
+        (-5e-5..-2e-5).contains(&h1s.bohr_weisskopf_rel_shift),
+        "expected 1H 1S1/2 Zemach shift ≈ -3.57e-5, got {}",
         h1s.bohr_weisskopf_rel_shift
+    );
+    assert!(
+        matches!(
+            h1s.df_magnetization_model,
+            Some(HyperfineMagnetizationModel::UniformBall { r_mag_bohr }) if r_mag_bohr > 0.0
+        ),
+        "expected DF baseline UniformBall model on 1H 1S1/2, got {:?}",
+        h1s.df_magnetization_model
+    );
+    assert!(
+        h1s.df_bohr_weisskopf_rel_shift.is_some_and(|s| s < 0.0 && s.abs() < 1e-4),
+        "unexpected DF baseline Bohr-Weisskopf shift: {:?}",
+        h1s.df_bohr_weisskopf_rel_shift
     );
 
     let h2s = hyperfine_a_with_cache("1H", "2S1/2", None).unwrap();
@@ -297,11 +337,18 @@ fn test_one_electron_bound_qed_hyperfine_and_fallback() {
     // Untabulated nS (no N(5S) entry in CODATA Table X) gracefully falls back to Dirac-Fock.
     let h5s = hyperfine_a_with_cache("1H", "5S1/2", None).unwrap();
     assert_eq!(h5s.methods, vec![Method::DiracFock]);
+    assert!(matches!(
+        h5s.nuclear.magnetization_model,
+        HyperfineMagnetizationModel::UniformBall { .. }
+    ));
+    assert!(h5s.df_magnetization_model.is_none());
     assert!((h5s.a_mhz - 1420.34 / 125.0).abs() < 0.05, "1H 5S1/2 A = {} MHz", h5s.a_mhz);
 
-    // 2H 2P3/2 carries both analytic bound-state QED A and quadrupole B.
+    // 2H 2P3/2 carries both analytic bound-state QED A and quadrupole B with point magnetic dipole.
     let d2p3 = hyperfine_a_with_cache("2H", "2P3/2", None).unwrap();
     assert_eq!(d2p3.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
+    assert_eq!(d2p3.nuclear.magnetization_model, HyperfineMagnetizationModel::Point);
+    assert_eq!(d2p3.bohr_weisskopf_rel_shift, 0.0);
     assert!(d2p3.b_mhz.is_some_and(|b| b.is_finite() && b > 0.0));
 }
 

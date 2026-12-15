@@ -75,14 +75,32 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     let a4 = p4["hyperfine"]["a_mhz"].as_f64().unwrap();
     assert!((7.39..7.42).contains(&a4), "expected uncompressed 1H 4P1/2 A ≈ 7.403 MHz, got {a4}");
 
-    // Beyond the 230 a0 cavity ceiling, 1H 10P1/2_F1 scales cleanly via exact hydrogenic n^-3.
+    // Analytic bound-state QED is independent of DF cavity limits: `hyperfine` and `level`
+    // return identical A for 1H 9P1/2 and 10P1/2 without clamped-wall compression warnings.
+    let h9p = run_json(&["hyperfine", "1H", "9P1/2"]);
+    let p9 = run_json(&["level", "1H", "9P1/2_F1"]);
+    assert!(h9p.get("box_warning").is_none());
+    assert_eq!(h9p["box_edge_weight"], 0.0);
+    assert_eq!(h9p["nuclear"]["magnetization_model"]["kind"], "point");
+    assert!(h9p["levels_of_theory"]["df_box_edge_weight"].as_f64().unwrap() > 1e-4);
+    assert_eq!(h9p["levels_of_theory"]["df_magnetization_model"]["kind"], "uniform_ball");
+    assert_eq!(p9["hyperfine"]["a_mhz"], h9p["a_mhz"]);
+
+    let h10p = run_json(&["hyperfine", "1H", "10P1/2"]);
     let p10 = run_json(&["level", "1H", "10P1/2_F1"]);
     assert_eq!(
         p10["hyperfine"]["method"],
         serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
     );
     let a10 = p10["hyperfine"]["a_mhz"].as_f64().unwrap();
-    assert!((0.470..0.476).contains(&a10), "expected 1H 10P1/2 A ≈ 0.4736 MHz, got {a10}");
+    assert!((0.470..0.476).contains(&a10), "expected 1H 10P1/2 A ≈ 0.4734 MHz, got {a10}");
+    assert_eq!(p10["hyperfine"]["a_mhz"], h10p["a_mhz"]);
+
+    // 1H 1S1/2 exposes dipole_zemach as the primary nuclear model and uniform_ball as DF baseline.
+    let h1s = run_json(&["hyperfine", "1H", "1S1/2"]);
+    assert_eq!(h1s["nuclear"]["magnetization_model"]["kind"], "dipole_zemach");
+    assert_eq!(h1s["levels_of_theory"]["df_magnetization_model"]["kind"], "uniform_ball");
+    assert!(h1s["levels_of_theory"]["df_bohr_weisskopf_rel_shift"].is_number());
 }
 
 #[test]
@@ -146,9 +164,9 @@ fn test_hyperfine_explicit_qdt_scaling_cli_and_validation() {
         &[
             "hyperfine",
             "1H",
-            "12P1/2",
+            "12S1/2",
             "--qdt-anchor",
-            "9P1/2",
+            "9S1/2",
             "--anchor-nu",
             "9.0",
             "--target-nu",
