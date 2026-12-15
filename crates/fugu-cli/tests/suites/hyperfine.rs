@@ -128,6 +128,17 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
         serde_json::json!(["hydrogen_analytic", "bound_state_qed"])
     );
     assert_ne!(tr_default["electronic_spectrum"], tr_qed["electronic_spectrum"]);
+
+    // Point-Dirac levels with bound-state QED hyperfine shifts distinguish electronic vs hyperfine caveats.
+    let s2 = run_json(&["level", "1H", "2S1/2_F1"]);
+    let caveat = s2["uncertainty"]["caveat"].as_str().unwrap();
+    assert!(caveat.contains("Electronic spectrum uses reduced mass only"), "{caveat}");
+    assert!(caveat.contains("hyperfine shift includes analytic relativistic QED"), "{caveat}");
+
+    // Diffuse scaled hydrogen transitions preserve per-endpoint anchor provenance.
+    let tr_10s = run_json(&["transition", "1H", "10S1/2_F1", "10S1/2_F0"]);
+    assert_eq!(tr_10s["hyperfine_qdt_scaling"]["state1"]["anchor_state"], "3S1/2");
+    assert_eq!(tr_10s["hyperfine_qdt_scaling"]["state2"]["anchor_state"], "3S1/2");
 }
 
 #[test]

@@ -404,10 +404,20 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
         }
         "point_dirac_reduced_mass" => {
             let u = (1.0e-10 * eb).max(1.0e-8);
+            let caveat = if lv
+                .hyperfine
+                .as_ref()
+                .is_some_and(|h| h.methods.contains(&crate::Method::BoundStateQed))
+            {
+                "Electronic spectrum uses reduced mass only (further recoil, finite nuclear size and Lamb-shift QED are omitted); hyperfine shift includes analytic relativistic QED and dipole-form-factor Zemach/recoil corrections. Model uncertainty is unquantified."
+                    .to_string()
+            } else {
+                crate::alkali::POINT_DIRAC_LIMITS.to_string()
+            };
             (
                 u,
                 "closed-form reduced-mass point-Coulomb Dirac formula".to_string(),
-                Some(crate::alkali::POINT_DIRAC_LIMITS.to_string()),
+                Some(caveat),
                 UncertaintyComponents {
                     input_unc: Some(ip_unc),
                     numerical_unc: Some(u),

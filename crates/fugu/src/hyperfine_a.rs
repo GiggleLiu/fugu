@@ -549,6 +549,7 @@ fn hyperfine_a_inner(
             cfg,
             &state,
             (kappa, ordinal),
+            charge,
             species_name,
             nucleus,
             spin,
@@ -557,6 +558,7 @@ fn hyperfine_a_inner(
             b_reason,
             stored_measurement,
             include_df_baseline,
+            cache_dir,
         );
     }
 
@@ -669,11 +671,20 @@ fn hyperfine_a_inner(
     })
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+struct OneElectronDfBaseline {
+    a_df: f64,
+    b_df: Option<f64>,
+    shift: f64,
+    edge: f64,
+}
+
 #[allow(clippy::too_many_arguments)]
 fn solve_one_electron_hyperfine(
     cfg: DcbConfig,
     state: &StateSpec,
     requested: (i32, usize),
+    charge: u32,
     species: String,
     nucleus: &NuclearRecord,
     spin: f64,
@@ -682,6 +693,7 @@ fn solve_one_electron_hyperfine(
     b_reason: Option<&'static str>,
     stored_measurement: Option<StoredHyperfine>,
     include_df_baseline: bool,
+    cache_dir: Option<&Path>,
 ) -> Result<HyperfineAOutput, String> {
     let label = state.display_label();
     let (kappa, ordinal) = requested;
@@ -696,7 +708,7 @@ fn solve_one_electron_hyperfine(
         .ok()
         .filter(|res| res.a_mhz.is_finite() && res.finite_size_rel_shift.is_finite());
 
-    let compute_df_baseline = || -> Result<(f64, Option<f64>, f64, f64), String> {
+    let compute_df_baseline = || -> Result<OneElectronDfBaseline, String> {
         if state.l > cfg.l_max || ordinal >= DcbConfig::COMMAND_N_VIRT {
             return Err(format!(
                 "{label} outside the radial box basis (maximum L = {}, {} virtual orbitals per channel)",
@@ -704,26 +716,64 @@ fn solve_one_electron_hyperfine(
                 DcbConfig::COMMAND_N_VIRT
             ));
         }
-        let df = DiracFockAtom::solve(cfg.clone());
-        if !df.scf_converged {
-            return Err(format!(
-                "four-component Dirac-Fock failed to converge (residual {:.3e})",
-                df.scf_final_dv
+        let solve_uncached = || -> Result<OneElectronDfBaseline, String> {
+            let df = DiracFockAtom::solve(cfg.clone());
+            if !df.scf_converged {
+                return Err(format!(
+                    "four-component Dirac-Fock failed to converge (residual {:.3e})",
+                    df.scf_final_dv
+                ));
+            }
+            let bare = localized_df_orbital(&df, kappa, ordinal)?;
+            let j = bare.j;
+            let edge = orbital_box_edge_weight(&df, bare);
+            let a_df = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu.value);
+            let a_point = a_mhz(reduced_m1(&df, bare, bare, point), j, spin, mu.value);
+            let b_df = q_active
+                .filter(|_| j >= 1.0)
+                .map(|qv| b_mhz(j, qv, reduced_e2_hfs(&df, bare, bare, quadrupole)));
+            let shift = if a_point != 0.0 { (a_df - a_point) / a_point } else { 0.0 };
+            if ![a_df, a_point, shift, edge].into_iter().chain(b_df).all(f64::is_finite) {
+                return Err("nonphysical one-electron Dirac-Fock hyperfine result".into());
+            }
+            Ok(OneElectronDfBaseline { a_df, b_df, shift, edge })
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(dir) = cache_dir {
+            let radius_fm = nucleus.r_rms_fm.as_ref().map(|r| r.value);
+            let key = (
+                env!("CARGO_PKG_VERSION"),
+                cfg.z,
+                nucleus.a,
+                charge,
+                radius_fm,
+                spin,
+                mu.value,
+                q_value,
+                (cfg.r_max, cfg.n_spans, cfg.l_max),
+                (kappa, ordinal),
+            );
+            let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
+            let hash = crate::disk_cache::fnv1a(&inputs);
+            let path = dir.join(format!(
+                "hyperfine_df1e_v1_z{}_a{}_q{charge}_{hash:016x}.json",
+                cfg.z, nucleus.a
             ));
+            if let Some(cached) = std::fs::read(&path)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<OneElectronDfBaseline>(&bytes).ok())
+            {
+                return Ok(cached);
+            }
+            let computed = solve_uncached()?;
+            if let Ok(bytes) = serde_json::to_vec(&computed) {
+                let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
+            }
+            return Ok(computed);
         }
-        let bare = localized_df_orbital(&df, kappa, ordinal)?;
-        let j = bare.j;
-        let edge = orbital_box_edge_weight(&df, bare);
-        let a_df = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu.value);
-        let a_point = a_mhz(reduced_m1(&df, bare, bare, point), j, spin, mu.value);
-        let b_df = q_active
-            .filter(|_| j >= 1.0)
-            .map(|qv| b_mhz(j, qv, reduced_e2_hfs(&df, bare, bare, quadrupole)));
-        let shift = if a_point != 0.0 { (a_df - a_point) / a_point } else { 0.0 };
-        if ![a_df, a_point, shift, edge].into_iter().chain(b_df).all(f64::is_finite) {
-            return Err("nonphysical one-electron Dirac-Fock hyperfine result".into());
-        }
-        Ok((a_df, b_df, shift, edge))
+        #[cfg(target_arch = "wasm32")]
+        let _ = (cache_dir, charge);
+        solve_uncached()
     };
 
     if let Some(qed) = qed_a {
@@ -745,17 +795,17 @@ fn solve_one_electron_hyperfine(
             species,
             state: label,
             a_mhz: qed.a_mhz,
-            a_df_mhz: df_base.map(|(a_df, _, _, _)| a_df),
+            a_df_mhz: df_base.map(|b| b.a_df),
             b_mhz: b_final,
-            b_df_mhz: df_base.and_then(|(_, b_df, _, _)| b_df),
+            b_df_mhz: df_base.and_then(|b| b.b_df),
             a_2p_ci_mhz: None,
             b_2p_ci_mhz: None,
             b_reason: b_reason.map(str::to_owned),
             bohr_weisskopf_rel_shift: qed.finite_size_rel_shift,
             box_edge_weight: 0.0,
             box_warning: None,
-            df_bohr_weisskopf_rel_shift: df_base.map(|(_, _, shift, _)| shift),
-            df_box_edge_weight: df_base.map(|(_, _, _, edge)| edge),
+            df_bohr_weisskopf_rel_shift: df_base.map(|b| b.shift),
+            df_box_edge_weight: df_base.map(|b| b.edge),
             df_magnetization_model: df_base.map(|_| ball.into()),
             ccsd_converged: true,
             nuclear: NuclearInputs {
@@ -775,7 +825,7 @@ fn solve_one_electron_hyperfine(
         });
     }
 
-    let (a_df, b_df, shift, edge) = compute_df_baseline()?;
+    let OneElectronDfBaseline { a_df, b_df, shift, edge } = compute_df_baseline()?;
     let box_warning = (edge > WARN_EDGE_WEIGHT).then(|| {
         format!(
             "outer-10% probability {:.3e} in the {} a0 cavity exceeds {:.1e}; clamped-wall compression can bias hyperfine A by several percent",
