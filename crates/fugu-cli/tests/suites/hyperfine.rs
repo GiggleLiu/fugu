@@ -112,6 +112,22 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     assert_eq!(s10["hyperfine"]["kind"], "scaled from anchor");
     assert_eq!(s10["hyperfine"]["qdt_scaling"]["anchor_state"], "3S1/2");
     assert!(s10["hyperfine"]["source"].as_str().unwrap().contains("3S1/2"));
+
+    // Resolved transitions distinguish hyperfine-only QED (PointDirac) from full spectral --bound-qed.
+    let tr_default = run_json(&["transition", "1H", "2S1/2_F1", "2P1/2_F1"]);
+    let tr_qed = run_json(&["transition", "1H", "2S1/2_F1", "2P1/2_F1", "--bound-qed"]);
+    assert_eq!(tr_default["electronic_spectrum"], "point_dirac_reduced_mass");
+    assert_eq!(tr_default["electronic_method"], serde_json::json!(["hydrogen_analytic"]));
+    assert_eq!(
+        tr_default["hyperfine_method"],
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
+    );
+    assert_eq!(tr_qed["electronic_spectrum"], "point_dirac_bound_qed");
+    assert_eq!(
+        tr_qed["electronic_method"],
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed"])
+    );
+    assert_ne!(tr_default["electronic_spectrum"], tr_qed["electronic_spectrum"]);
 }
 
 #[test]

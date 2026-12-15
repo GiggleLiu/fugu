@@ -695,63 +695,98 @@ fn resolved_frequency(
 ) -> Result<()> {
     let s1 = StateSpec::parse_for_atom(label1, &data)?;
     let s2 = StateSpec::parse_for_atom(label2, &data)?;
-    let (frequency, sigma, methods) = if bound_qed {
-        ensure!(
-            data.is_one_valence() && data.atomic_number() == data.z_net,
-            "--bound-qed requires a light one-electron atom or ion"
-        );
-        let model = fugu::alkali::HydrogenSpectrum::BoundQed;
-        let cache = crate::cache_dir_for(cli);
-        let lv1 = model.level(&data, &s1, cache.as_deref())?;
-        let lv2 = model.level(&data, &s2, cache.as_deref())?;
-        (lv1.transition_frequency_ghz(&lv2), None, Method::combine(&lv1.methods, &lv2.methods))
-    } else if data.is_one_valence() && data.atomic_number() == data.z_net {
-        let model = fugu::alkali::HydrogenSpectrum::PointDirac;
-        let cache = crate::cache_dir_for(cli);
-        let lv1 = model.level(&data, &s1, cache.as_deref())?;
-        let lv2 = model.level(&data, &s2, cache.as_deref())?;
-        let u1 = alkali_level_unc(&data, &lv1);
-        let u2 = alkali_level_unc(&data, &lv2);
-        (
-            lv1.transition_frequency_ghz(&lv2),
-            Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
-            Method::combine(&lv1.methods, &lv2.methods),
-        )
-    } else if data.is_one_valence() {
-        let atom = AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
-        let lv1 = atom.level_resolved(&s1, false)?;
-        let lv2 = atom.level_resolved(&s2, false)?;
-        let u1 = alkali_level_unc(&atom.data, &lv1);
-        let u2 = alkali_level_unc(&atom.data, &lv2);
-        (
-            lv1.transition_frequency_ghz(&lv2),
-            Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
-            Method::combine(&lv1.methods, &lv2.methods),
-        )
-    } else {
-        let hf = HyperfineMqdtAtom::new(data.clone())?;
-        let level = |state: &StateSpec| -> Result<(f64, f64, Vec<Method>)> {
-            if state.f.is_some() {
-                let lv = hf.level_resolved(state)?;
-                Ok((lv.energy_cm, hyperfine_level_unc(&lv).binding_energy_ghz_unc, lv.methods))
-            } else {
-                let atom = DivalentAtom::new(data.clone())?;
-                let lv = atom.level(state.n, state.l, state.s.round() as usize, state.j)?;
-                Ok((
-                    lv.energy_cm,
-                    divalent_level_unc(&atom.data, &lv).binding_energy_ghz_unc,
-                    lv.methods,
-                ))
-            }
+    let (frequency, sigma, methods, electronic_spectrum, electronic_methods, hyperfine_methods) =
+        if bound_qed {
+            ensure!(
+                data.is_one_valence() && data.atomic_number() == data.z_net,
+                "--bound-qed requires a light one-electron atom or ion"
+            );
+            let model = fugu::alkali::HydrogenSpectrum::BoundQed;
+            let cache = crate::cache_dir_for(cli);
+            let lv1 = model.level(&data, &s1, cache.as_deref())?;
+            let lv2 = model.level(&data, &s2, cache.as_deref())?;
+            let hfs_methods = Method::combine(
+                lv1.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+                lv2.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+            );
+            (
+                lv1.transition_frequency_ghz(&lv2),
+                None,
+                Method::combine(&lv1.methods, &lv2.methods),
+                Some(lv1.method.clone()),
+                Some(model.methods()),
+                (!hfs_methods.is_empty()).then_some(hfs_methods),
+            )
+        } else if data.is_one_valence() && data.atomic_number() == data.z_net {
+            let model = fugu::alkali::HydrogenSpectrum::PointDirac;
+            let cache = crate::cache_dir_for(cli);
+            let lv1 = model.level(&data, &s1, cache.as_deref())?;
+            let lv2 = model.level(&data, &s2, cache.as_deref())?;
+            let u1 = alkali_level_unc(&data, &lv1);
+            let u2 = alkali_level_unc(&data, &lv2);
+            let hfs_methods = Method::combine(
+                lv1.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+                lv2.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+            );
+            (
+                lv1.transition_frequency_ghz(&lv2),
+                Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
+                Method::combine(&lv1.methods, &lv2.methods),
+                Some(lv1.method.clone()),
+                Some(model.methods()),
+                (!hfs_methods.is_empty()).then_some(hfs_methods),
+            )
+        } else if data.is_one_valence() {
+            let atom =
+                AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
+            let lv1 = atom.level_resolved(&s1, false)?;
+            let lv2 = atom.level_resolved(&s2, false)?;
+            let u1 = alkali_level_unc(&atom.data, &lv1);
+            let u2 = alkali_level_unc(&atom.data, &lv2);
+            let hfs_methods = Method::combine(
+                lv1.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+                lv2.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+            );
+            let elec_methods = Method::combine(
+                &atom.level(s1.n, s1.l, s1.j).methods,
+                &atom.level(s2.n, s2.l, s2.j).methods,
+            );
+            let elec_spec = (lv1.method == lv2.method).then(|| lv1.method.clone());
+            (
+                lv1.transition_frequency_ghz(&lv2),
+                Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
+                Method::combine(&lv1.methods, &lv2.methods),
+                elec_spec,
+                Some(elec_methods),
+                (!hfs_methods.is_empty()).then_some(hfs_methods),
+            )
+        } else {
+            let hf = HyperfineMqdtAtom::new(data.clone())?;
+            let level = |state: &StateSpec| -> Result<(f64, f64, Vec<Method>)> {
+                if state.f.is_some() {
+                    let lv = hf.level_resolved(state)?;
+                    Ok((lv.energy_cm, hyperfine_level_unc(&lv).binding_energy_ghz_unc, lv.methods))
+                } else {
+                    let atom = DivalentAtom::new(data.clone())?;
+                    let lv = atom.level(state.n, state.l, state.s.round() as usize, state.j)?;
+                    Ok((
+                        lv.energy_cm,
+                        divalent_level_unc(&atom.data, &lv).binding_energy_ghz_unc,
+                        lv.methods,
+                    ))
+                }
+            };
+            let (energy1, sigma1, method1) = level(&s1)?;
+            let (energy2, sigma2, method2) = level(&s2)?;
+            (
+                (energy2 - energy1).abs() * CM_TO_GHZ,
+                Some(sigma1.hypot(sigma2)),
+                Method::combine(&method1, &method2),
+                None,
+                None,
+                None,
+            )
         };
-        let (energy1, sigma1, method1) = level(&s1)?;
-        let (energy2, sigma2, method2) = level(&s2)?;
-        (
-            (energy2 - energy1).abs() * CM_TO_GHZ,
-            Some(sigma1.hypot(sigma2)),
-            Method::combine(&method1, &method2),
-        )
-    };
     let wavelength = (frequency > 0.0).then(|| omega_au_to_wavelength_nm(frequency / HA_TO_GHZ));
     let uncertainty_note = bound_qed.then_some(fugu::alkali::HydrogenSpectrum::BoundQed.limits());
     if cli.json {
@@ -767,6 +802,15 @@ fn resolved_frequency(
                 "wavelength_nm_unc": wavelength.map(|nm| nm * sigma / frequency),
             })),
         });
+        if let Some(spec) = electronic_spectrum {
+            out["electronic_spectrum"] = serde_json::json!(spec);
+        }
+        if let Some(elec) = electronic_methods {
+            out["electronic_method"] = serde_json::json!(elec);
+        }
+        if let Some(hfs) = hyperfine_methods {
+            out["hyperfine_method"] = serde_json::json!(hfs);
+        }
         if let Some(note) = uncertainty_note {
             out["uncertainty_note"] = serde_json::json!(note);
         }
@@ -778,6 +822,9 @@ fn resolved_frequency(
             s1.display_label(),
             s2.display_label()
         );
+        if let Some(spec) = electronic_spectrum {
+            println!("  spectrum         {spec}");
+        }
         if let Some(sigma) = sigma {
             println!("  frequency        {frequency:.9} ± {sigma:.9} GHz");
         } else {

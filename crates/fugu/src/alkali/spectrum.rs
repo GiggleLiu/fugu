@@ -49,7 +49,7 @@ impl HydrogenSpectrum {
         }
     }
 
-    pub(crate) fn methods(self) -> Vec<Method> {
+    pub fn methods(self) -> Vec<Method> {
         match self {
             Self::PointDirac => vec![Method::HydrogenAnalytic],
             Self::BoundQed => vec![Method::HydrogenAnalytic, Method::BoundStateQed],
