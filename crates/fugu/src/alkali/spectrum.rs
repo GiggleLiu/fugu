@@ -833,6 +833,7 @@ fn apply_bound_qed_hyperfine_shift(
         shift_mhz,
         kind: kind.into(),
         source,
+        qdt_scaling: None,
     });
     Ok(())
 }

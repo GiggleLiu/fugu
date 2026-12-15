@@ -492,7 +492,13 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 println!("  A = {:.8} MHz ({method_label})", hfs.a_mhz);
                 if let Some(b) = hfs.b_mhz {
                     let b_label = if hfs.methods.contains(&Method::BoundStateQed) {
-                        Method::HydrogenAnalytic.display_name().to_owned()
+                        hfs.methods
+                            .iter()
+                            .copied()
+                            .filter(|&m| m != Method::BoundStateQed)
+                            .map(|m| m.display_name())
+                            .collect::<Vec<_>>()
+                            .join(" + ")
                     } else {
                         method_label.clone()
                     };

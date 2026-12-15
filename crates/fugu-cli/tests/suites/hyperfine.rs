@@ -106,6 +106,12 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     let d2p3 = run_json(&["hyperfine", "2H", "2P3/2"]);
     assert!(d2p3["levels_of_theory"]["b_hydrogen_analytic_mhz"].is_number());
     assert!(d2p3["levels_of_theory"].get("b_bound_qed_mhz").is_none());
+
+    // Diffuse untabulated 1H 10S1/2_F1 preserves its 3S1/2 scaling provenance on the level.
+    let s10 = run_json(&["level", "1H", "10S1/2_F1"]);
+    assert_eq!(s10["hyperfine"]["kind"], "scaled from anchor");
+    assert_eq!(s10["hyperfine"]["qdt_scaling"]["anchor_state"], "3S1/2");
+    assert!(s10["hyperfine"]["source"].as_str().unwrap().contains("3S1/2"));
 }
 
 #[test]

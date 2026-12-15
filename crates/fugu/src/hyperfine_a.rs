@@ -94,7 +94,7 @@ pub struct QdtState {
 }
 
 /// Explicit-input QDT scaling metadata attached to a scaled hyperfine result.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QdtHyperfineScaling {
     pub anchor_state: String,
     pub anchor_a_mhz: f64,
