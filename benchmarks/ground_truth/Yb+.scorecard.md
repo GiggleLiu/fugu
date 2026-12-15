@@ -1,4 +1,4 @@
-20 judged: 1 pass, 17 fail, 2 no answer. 5 shown for information. 63 not yet mapped.
+19 judged: 1 pass, 16 fail, 2 no answer. 5 shown for information. 64 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -30,15 +30,14 @@ N = 2, median r = 8205.15, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_splitting
 
-N = 8, median r = 3.74190e10, within 1: 0, within 3: 0, within 10: 0.
+N = 7, median r = 6.12311e10, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.00968632 | 0 | 0 | 6 | 0 | 2 | — |
+| hyperfine_splitting | rel 0.00968632 | 0 | 0 | 6 | 0 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014 | 857.178078 MHz | 5.00000e-6 | 750.456 | -106.723 | 2.13445e7 | fail |  |  |
 | yb171+.hyperfine_splitting.2d5_2.tan2021 | -190.104 MHz | 0.00300000 | -239.266 | -49.1616 | 16387.2 | fail |  |  |
 | yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023 | 12642812118466 mHz | 2.00000 | 1.25203e13 | -1.22462e11 | 6.12311e10 | fail |  |  |
 | yb171+.hyperfine_splitting.2s1_2.han2023 | 12642812118468.9 mHz | 0.800000 | 1.25203e13 | -1.22462e11 | 1.53078e11 | fail |  |  |
@@ -88,11 +87,11 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | 7 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | hyperfine_constant | 2 | 2 | 0 |  | rel 0.256308 | 0 | 0 | 0 | 0 | 2 | — |
-| hyperfine_splitting | 14 | 8 | 1 | 4 rows | rel 0.00968632 | 0 | 0 | 6 | 0 | 2 | — |
+| hyperfine_splitting | 14 | 7 | 1 | 4 rows | rel 0.00968632 | 0 | 0 | 6 | 0 | 1 | — |
 | isotope_shift | 14 | 8 | 0 | 6 rows | abs 0.00123893 MHz | — | — | — | — | — | 0 |
 | transition_frequency | 43 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 10. Unmapped measured rows: 69.
+Unmapped quantities: 10. Unmapped measured rows: 70.
 
 ## Skip reasons
 

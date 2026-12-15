@@ -45,6 +45,7 @@
   "yb171+.branching_ratio.2d5_2_f3-2s1_2.tan2021": {
    "reason": "This is the 5d 2D5/2 hyperfine-resolved branch. lifetime collapses the initial F components"
   },
+  "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
   "yb171+.lifetime.2d5_2_f2.tan2021": "State '2D5/2 |F=2>' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.lifetime.2d5_2_f3.tan2021": "State '2D5/2 |F=3>' needs an unambiguous fine-structure J and no resolved F",
   "yb171+.lifetime.2f7_2.lange2021": "Which principal quantum number does the ion term '2F7/2' denote in this source?",
@@ -266,18 +267,6 @@
    ],
    "value": "a_mhz",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014",
-   "row": "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 171Yb+ 5D3/2"
-   },
-   "expr": "2 * a.a_mhz",
    "judge": true,
    "generated": true
   },

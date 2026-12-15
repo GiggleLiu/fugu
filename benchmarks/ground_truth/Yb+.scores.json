@@ -164,26 +164,6 @@
       "r": 16387.2
     },
     {
-      "id": "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014",
-      "row": "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "fail",
-      "reference": 857.178078,
-      "s_ref": 5e-6,
-      "calc": 750.4555512445756,
-      "method": [
-        "ea_eom_ccsd"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 106.723,
-      "r": 21344500.0
-    },
-    {
       "id": "yb171+.hyperfine_splitting.2d5_2.tan2021",
       "row": "yb171+.hyperfine_splitting.2d5_2.tan2021",
       "class": "hyperfine_splitting",

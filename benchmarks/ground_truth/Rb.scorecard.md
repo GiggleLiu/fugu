@@ -1,4 +1,4 @@
-427 judged: 186 pass, 241 fail, 0 no answer. 45 shown for information. 229 not yet mapped.
+421 judged: 186 pass, 235 fail, 0 no answer. 45 shown for information. 235 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -385,11 +385,11 @@ N = 246, median r = 9.58534, within 1: 43 (17.5%), within 3: 76 (30.9%), within 
 
 ## hyperfine_splitting
 
-N = 23, median r = 11.2409, within 1: 4 (17.4%), within 3: 6 (26.1%), within 10: 10 (43.5%).
+N = 17, median r = 7.91274, within 1: 4 (23.5%), within 3: 6 (35.3%), within 10: 9 (52.9%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.0147919 | 0 | 0 | 4 | 19 | 0 | — |
+| hyperfine_splitting | rel 0.0137302 | 0 | 0 | 4 | 13 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -404,9 +404,6 @@ N = 23, median r = 11.2409, within 1: 4 (17.4%), within 3: 6 (26.1%), within 10:
 | rb85.hyperfine_splitting.5p1_2.rupasinghe2022 | 362.37 MHz | 0.860000 | 356.117 | -6.25322 | 7.27119 | fail |  |  |
 | rb85.hyperfine_splitting.5p1_2f2-f3.datar2017 | 361.53 MHz | 0.0780000 | 356.117 | -5.41322 | 69.4003 | fail |  |  |
 | rb85.hyperfine_splitting.6p1_2f2-f3.glaser2019 | 118.4 MHz | 0.460000 | 115.747 | -2.65252 | 5.76635 | fail |  |  |
-| rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019 | 10.048 MHz | 0.0250000 | 9.82000 | -0.228004 | 9.12017 | fail |  |  |
-| rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019 | 20.967 MHz | 0.0250000 | 20.5852 | -0.381776 | 15.2710 | fail |  |  |
-| rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019 | 39.127 MHz | 0.0250000 | 38.3767 | -0.750271 | 30.0108 | fail |  |  |
 | rb85.hyperfine_splitting.6s1_2.perezgalvan2008 | 717.54 MHz | 0.100000 | 719.558 | 2.01773 | 20.1773 | fail |  |  |
 | rb85.hyperfine_splitting.7s1_2.gomez2004 | 282.6 MHz | 1.60000 | 286.901 | 4.30099 | 2.68812 | pass |  |  |
 | rb87.hyperfine_splitting.20s1_2.tauschinsky2013 | 7782 kHz | 57.1000 | 7701.24 | -80.7576 | 1.41432 | pass |  |  |
@@ -420,9 +417,6 @@ N = 23, median r = 11.2409, within 1: 4 (17.4%), within 3: 6 (26.1%), within 10:
 | rb87.hyperfine_splitting.5p1_2f2-f1.barwood1991 | 816.66 MHz | 0.0300000 | 804.580 | -12.0799 | 402.665 | fail |  |  |
 | rb87.hyperfine_splitting.5p1_2f2-f1.neuzner2015 | 816.6 MHz | 0.200000 | 804.580 | -12.0199 | 60.0997 | info |  |  |
 | rb87.hyperfine_splitting.6p1_2f1-f2.glaser2019 | 265.15 MHz | 0.460000 | 261.510 | -3.63986 | 7.91274 | fail |  |  |
-| rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019 | 23.739 MHz | 0.0260000 | 23.4467 | -0.292264 | 11.2409 | fail |  |  |
-| rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019 | 51.654 MHz | 0.0260000 | 50.6698 | -0.984245 | 37.8556 | fail |  |  |
-| rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019 | 87.009 MHz | 0.0260000 | 85.4453 | -1.56366 | 60.1407 | fail |  |  |
 | rb87.hyperfine_splitting.6s1_2.perezgalvan2008 | 1615.32 MHz | 0.160000 | 1625.73 | 10.4072 | 65.0448 | fail |  |  |
 | rb87.hyperfine_splitting.7s1_2.marian2005 | 639404 kHz | 130.000 | 648183 | 8779.12 | 67.5317 | fail |  |  |
 
@@ -649,7 +643,7 @@ N = 1, median r = 27.6019, within 1: 0, within 3: 0, within 10: 0.
 | forster_defect | 6 | 6 | 0 |  | abs 3.13171 MHz | — | — | — | — | — | 0 |
 | g_factor | 4 | 2 | 0 |  | rel 5.34964e-6 | 0 | 2 | 0 | 0 | 0 | — |
 | hyperfine_constant | 272 | 268 | 0 |  | rel 0.0486041 | 0 | 0 | 25 | 126 | 95 | — |
-| hyperfine_splitting | 32 | 32 | 0 |  | rel 0.0147919 | 0 | 0 | 4 | 19 | 0 | — |
+| hyperfine_splitting | 32 | 26 | 0 |  | rel 0.0137302 | 0 | 0 | 4 | 13 | 0 | — |
 | ionization_energy | 11 | 3 | 0 |  | rel 2.21989e-8 | 3 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 9 | 5 | 0 | 2 rows | abs 10.2759 MHz | — | — | — | — | — | 0 |
 | lifetime | 97 | 78 | 0 |  | rel 0.0368453 | 0 | 0 | 22 | 45 | 11 | — |

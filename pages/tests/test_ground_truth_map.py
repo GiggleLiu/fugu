@@ -334,7 +334,17 @@ class GroundTruthMapTest(unittest.TestCase):
             row("b", species="87Rb", quantity="hyperfine_constant", states=["5P3/2"], convention="B", unit="MHz"),
             row("c", species="87Rb", quantity="other:hyperfine_constant_C", states=["5P3/2"], convention="C"),
             row("large-j-f", species="87Rb", quantity="hyperfine_splitting",
-                states=["5P3/2 F=2 - F=3"], unit="MHz"),
+                states=["5P3/2 F=2 - F=3"], convention="E(F=3) - E(F=2)", unit="MHz"),
+            row("large-j-rev", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="E(F=2) - E(F=3)", unit="MHz"),
+            row("large-j-abs", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="zero-field splitting", unit="MHz"),
+            row("large-j-ambig", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="F'=2 - F'=3 interval Delta_D", unit="MHz"),
+            row("large-j-lewty-neg", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2"], convention="column header -deltaW (Hz), transition F=0 -> F=1", unit="MHz"),
+            row("large-j-lewty-pos", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2"], convention="deltaW, transition F=0 -> F=1", unit="MHz"),
             row("large-j", species="87Rb", quantity="hyperfine_splitting", states=["5P3/2"]),
             row("large-j-suffix", species="87Rb", quantity="hyperfine_splitting", states=["6H11/2"]),
             row("uncatalogued", species="85Rb", quantity="hyperfine_constant", states=["5S1/2"], convention="A"),
@@ -361,6 +371,10 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(b["value"], "b_mhz")
         self.assertEqual(large_j_f["cmds"], {"a": "hyperfine 87Rb 5P3/2"})
         self.assertEqual(large_j_f["expr"], "(3 * a.a_mhz + 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-rev"]["expr"], "(-3 * a.a_mhz - 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
+        self.assertEqual(by_id["large-j-lewty-neg"]["expr"], "(1 * a.a_mhz - 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-lewty-pos"]["expr"], "(-1 * a.a_mhz + 1 * a.b_mhz)")
         self.assertEqual(split["cmds"], {"a": "hyperfine 87Rb 5S1/2"})
         self.assertEqual(split["expr"], "(1.5 + 0.5) * a.a_mhz / 1e-09")
         padded = row("padded-j", species="87Rb", quantity="hyperfine_splitting",
@@ -370,6 +384,7 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertIn("octupole", reasons["c"])
         self.assertIn("Need two explicit F levels", reasons["large-j"])
         self.assertIn("Need two explicit F levels", reasons["large-j-suffix"])
+        self.assertIn("sign or subtraction order", result["unreviewed"]["large-j-ambig"])
         self.assertIn("outside the fugu catalog", reasons["uncatalogued"])
 
     def test_hyperfine_A_uses_evaluated_isotope_outside_catalog(self):
@@ -388,6 +403,11 @@ class GroundTruthMapTest(unittest.TestCase):
         )
         self.assertEqual(splitting["cmds"], {"a": "hyperfine 210Fr 7S1/2"})
         self.assertEqual(splitting["expr"], "(6 + 0.5) * a.a_mhz")
+        no_mu = {"spin": {"value": "6"}, "Q_barn": {"value": "0.19"}, "r_rms_fm": {"value": "5.55"}}
+        b_req = row("b-nomu", species="210Fr", quantity="hyperfine_constant",
+                    states=["7p 2P3/2"], convention="B")
+        with self.assertRaisesRegex(rules.Unreviewed, "magnetic moment"):
+            rules.hyperfine_mapping(b_req, {"223Fr": atom}, {"210Fr": no_mu})
 
     def test_hyperfine_mapping_feeds_explicit_ritz_table_for_diffuse_alkali_states(self):
         atom = {

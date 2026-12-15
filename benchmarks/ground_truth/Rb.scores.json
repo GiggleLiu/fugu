@@ -4009,66 +4009,6 @@
       "r": 5.76635
     },
     {
-      "id": "rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019",
-      "row": "rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "fail",
-      "reference": 10.048,
-      "s_ref": 0.025,
-      "calc": 9.819995658854358,
-      "method": [
-        "ea_eom_ccsd"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 0.228004,
-      "r": 9.12017
-    },
-    {
-      "id": "rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019",
-      "row": "rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "fail",
-      "reference": 20.967,
-      "s_ref": 0.025,
-      "calc": 20.5852241561599,
-      "method": [
-        "ea_eom_ccsd"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 0.381776,
-      "r": 15.271
-    },
-    {
-      "id": "rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019",
-      "row": "rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "fail",
-      "reference": 39.127,
-      "s_ref": 0.025,
-      "calc": 38.376729454919484,
-      "method": [
-        "ea_eom_ccsd"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 0.750271,
-      "r": 30.0108
-    },
-    {
       "id": "rb85.hyperfine_splitting.6s1_2.perezgalvan2008",
       "row": "rb85.hyperfine_splitting.6s1_2.perezgalvan2008",
       "class": "hyperfine_splitting",
@@ -9176,66 +9116,6 @@
       "pull": null,
       "absolute_miss": 3.63986,
       "r": 7.91274
-    },
-    {
-      "id": "rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019",
-      "row": "rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "fail",
-      "reference": 23.739,
-      "s_ref": 0.026,
-      "calc": 23.446736126028394,
-      "method": [
-        "ea_eom_ccsd"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 0.292264,
-      "r": 11.2409
-    },
-    {
-      "id": "rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019",
-      "row": "rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "fail",
-      "reference": 51.654,
-      "s_ref": 0.026,
-      "calc": 50.669755465267734,
-      "method": [
-        "ea_eom_ccsd"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 0.984245,
-      "r": 37.8556
-    },
-    {
-      "id": "rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019",
-      "row": "rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "fail",
-      "reference": 87.009,
-      "s_ref": 0.026,
-      "calc": 85.44534123092896,
-      "method": [
-        "ea_eom_ccsd"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 1.56366,
-      "r": 60.1407
     },
     {
       "id": "rb87.hyperfine_splitting.6s1_2.perezgalvan2008",

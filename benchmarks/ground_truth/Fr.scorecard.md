@@ -1,4 +1,4 @@
-127 judged: 47 pass, 78 fail, 2 no answer. 0 shown for information. 115 not yet mapped.
+124 judged: 45 pass, 77 fail, 2 no answer. 0 shown for information. 118 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -121,17 +121,14 @@ N = 106, median r = 7.10514, within 1: 22 (20.8%), within 3: 35 (33.0%), within 
 
 ## hyperfine_splitting
 
-N = 5, median r = 10.3367, within 1: 0, within 3: 2, within 10: 2.
+N = 2, median r = 25.3263, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.0304306 | 0 | 0 | 1 | 3 | 1 | — |
+| hyperfine_splitting | rel 0.0152419 | 0 | 0 | 1 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000 | 167 MHz | 4.00000 | 161.918 | -5.08190 | 1.27048 | pass |  |  |
-| fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000 | -121 MHz | 4.00000 | -128.066 | -7.06558 | 1.76639 | pass |  |  |
-| fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000 | -117.5 MHz | 2.50000 | -143.342 | -25.8417 | 10.3367 | fail |  |  |
 | fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999 | 10256 MHz | 7.00000 | 10335.4 | 79.3772 | 11.3396 | fail |  |  |
 | fr210.hyperfine_splitting.9s_2s1_2.gomez2008 | 4044.65 MHz | 2.34000 | 4136.64 | 91.9922 | 39.3129 | fail |  |  |
 
@@ -167,10 +164,10 @@ N = 14, median r = 1.34607, within 1: 6 (42.9%), within 3: 10 (71.4%), within 10
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | hyperfine_constant | 106 | 106 | 0 |  | rel 0.0278103 | 0 | 0 | 14 | 83 | 9 | — |
-| hyperfine_splitting | 5 | 5 | 0 |  | rel 0.0304306 | 0 | 0 | 1 | 3 | 1 | — |
+| hyperfine_splitting | 5 | 2 | 0 |  | rel 0.0152419 | 0 | 0 | 1 | 1 | 0 | — |
 | isotope_shift | 20 | 16 | 0 | 4 rows | abs 5.36877 MHz | — | — | — | — | — | 0 |
 
-Unmapped quantities: 9. Unmapped measured rows: 104.
+Unmapped quantities: 9. Unmapped measured rows: 107.
 
 ## Skip reasons
 

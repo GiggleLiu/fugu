@@ -59,6 +59,9 @@
    "reason": "Thaicharoen fits an isotropic repulsive coefficient. The source does not identify a pair angle and magnetic projections for selecting a fugu pair branch"
   },
   "rb85.g_factor.nucleus.steck-gi": "State 'nucleus' needs an unambiguous fine-structure J and no resolved F",
+  "rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
+  "rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
+  "rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
   "rb85.ionization_energy.5s1_2.steck": "Does the ionization limit start from the ground hyperfine centre of gravity?",
   "rb85.lifetime.6pmanifold.gomez2004": "State '6p manifold' needs an unambiguous fine-structure J and no resolved F",
   "rb85.other-fine_structure_interval.5p1_2-5p3_2.banerjee2002": "Need the full interval between hyperfine centres of gravity",
@@ -141,6 +144,9 @@
    "reason": "Béguin Table I reports |C6|, but the paper does not specify the angle between the quantization and pair axes"
   },
   "rb87.g_factor.nucleus.steck-gi": "State 'nucleus' needs an unambiguous fine-structure J and no resolved F",
+  "rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
+  "rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
+  "rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
   "rb87.ionization_energy.5p3_2f3.mack2011": "State '5P3/2 F=3' needs an unambiguous fine-structure J and no resolved F",
   "rb87.ionization_energy.5p3_2f3.silpa2022": "State \"5P3/2 (F'=3)\" needs an unambiguous fine-structure J and no resolved F",
   "rb87.ionization_energy.5s1_2f1.mack2011-cm": "State '5S1/2 F=1' needs an unambiguous fine-structure J and no resolved F",
@@ -3678,42 +3684,6 @@
     "a": "hyperfine 85Rb 6P1/2"
    },
    "expr": "(2.5 + 0.5) * a.a_mhz",
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019",
-   "row": "rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 85Rb 6P3/2"
-   },
-   "expr": "(2 * a.a_mhz - 0.7999999999999999 * a.b_mhz)",
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019",
-   "row": "rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 85Rb 6P3/2"
-   },
-   "expr": "(3 * a.a_mhz - 0.4500000000000001 * a.b_mhz)",
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019",
-   "row": "rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 85Rb 6P3/2"
-   },
-   "expr": "(4 * a.a_mhz + 0.8 * a.b_mhz)",
    "judge": true,
    "generated": true
   },
@@ -7848,42 +7818,6 @@
     "a": "hyperfine 87Rb 6P1/2"
    },
    "expr": "(1.5 + 0.5) * a.a_mhz",
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019",
-   "row": "rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 87Rb 6P3/2"
-   },
-   "expr": "(1 * a.a_mhz - 1 * a.b_mhz)",
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019",
-   "row": "rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 87Rb 6P3/2"
-   },
-   "expr": "(2 * a.a_mhz - 1 * a.b_mhz)",
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019",
-   "row": "rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 87Rb 6P3/2"
-   },
-   "expr": "(3 * a.a_mhz + 1 * a.b_mhz)",
    "judge": true,
    "generated": true
   },

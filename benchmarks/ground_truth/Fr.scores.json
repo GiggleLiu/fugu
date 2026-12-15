@@ -829,69 +829,6 @@
       "r": 46.955
     },
     {
-      "id": "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000",
-      "row": "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "pass",
-      "reference": 167.0,
-      "s_ref": 4.0,
-      "calc": 161.91809638102626,
-      "method": [
-        "ea_eom_ccsd",
-        "ritz_quantum_defect"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 5.0819,
-      "r": 1.27048
-    },
-    {
-      "id": "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000",
-      "row": "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "pass",
-      "reference": -121.0,
-      "s_ref": 4.0,
-      "calc": -128.06557611207472,
-      "method": [
-        "ea_eom_ccsd",
-        "ritz_quantum_defect"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 7.06558,
-      "r": 1.76639
-    },
-    {
-      "id": "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000",
-      "row": "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000",
-      "class": "hyperfine_splitting",
-      "basis": "model",
-      "quantity": "hyperfine_splitting",
-      "unit": "MHz",
-      "judge": true,
-      "status": "fail",
-      "reference": -117.5,
-      "s_ref": 2.5,
-      "calc": -143.34172825025138,
-      "method": [
-        "ea_eom_ccsd",
-        "ritz_quantum_defect"
-      ],
-      "s_calc": null,
-      "pull": null,
-      "absolute_miss": 25.8417,
-      "r": 10.3367
-    },
-    {
       "id": "fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999",
       "row": "fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999",
       "class": "hyperfine_splitting",

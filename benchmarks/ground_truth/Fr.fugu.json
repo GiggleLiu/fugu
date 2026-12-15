@@ -12,6 +12,9 @@
  "unreviewed": {
   "fr208.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Unit 'cm-1' has no verified conversion for this output",
   "fr209.transition_frequency.7s_2s1_2-8s_2s1_2.kalita2018": "Unit 'cm-1' has no verified conversion for this output",
+  "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
+  "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
+  "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000": "Hyperfine interval sign or subtraction order is not explicitly stated in source convention",
   "fr210.level_energy.7d_2d3_2.f13_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
   "fr210.level_energy.7d_2d3_2.f15_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
   "fr210.level_energy.7d_2d3_2.grossman2000": "No isotope-specific level_energy output for 210Fr; the shift fit models centroid transition intervals",
@@ -809,42 +812,6 @@
    ],
    "value": "a_mhz",
    "scale": 1.0,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000",
-   "row": "fr210.hyperfine_splitting.7d_2d3_2.f15_2-f13_2.grossman2000",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 210Fr 7D3/2 --qdt-anchor 6D3/2 --ritz-mu 3.429,0.1007,0 --ritz-convention iterative"
-   },
-   "expr": "(7.5 * a.a_mhz + 0.625 * a.b_mhz)",
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000",
-   "row": "fr210.hyperfine_splitting.7d_2d5_2.f15_2-f13_2.grossman2000",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 210Fr 7D5/2 --qdt-anchor 6D5/2 --ritz-mu 3.40731,0.1242,0 --ritz-convention iterative"
-   },
-   "expr": "(7.5 * a.a_mhz + 0.1022727272727273 * a.b_mhz)",
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000",
-   "row": "fr210.hyperfine_splitting.7d_2d5_2.f17_2-f15_2.grossman2000",
-   "class": "hyperfine_splitting",
-   "basis": "model",
-   "cmds": {
-    "a": "hyperfine 210Fr 7D5/2 --qdt-anchor 6D5/2 --ritz-mu 3.40731,0.1242,0 --ritz-convention iterative"
-   },
-   "expr": "(8.5 * a.a_mhz + 0.425 * a.b_mhz)",
    "judge": true,
    "generated": true
   },

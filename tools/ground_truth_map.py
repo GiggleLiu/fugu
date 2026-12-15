@@ -126,6 +126,10 @@ class Unreviewed(Exception):
     """The row and the CLI output need a convention or state check."""
 
 
+class AmbiguousConvention(Unreviewed):
+    """The row requires a source-convention check rather than being unavailable."""
+
+
 class NotAvailable(Exception):
     """The row asks for a physical quantity or model component fugu does not compute."""
 
@@ -1278,25 +1282,81 @@ def _casimir_coeffs(i, j, f):
     return ca, cb
 
 
-def _hyperfine_interval_f_pair(row, i, j):
-    """Extract ordered (f_lo, f_hi) for a hyperfine interval in a manifold with J > 1/2."""
-    text = " ".join(row["states"]) + " " + (row.get("convention") or "")
-    fs = [_parse_half_int(m) for m in re.findall(r"\bF'*\s*=\s*(\d+(?:/2)?)", text)]
-    if len(fs) < 2:
-        pair = re.search(r"\bF'*\s*=\s*(\d+(?:/2)?)\s*(?:<->|->|-|–)\s*(\d+(?:/2)?)\b", text)
-        if pair:
-            fs = [_parse_half_int(pair[1]), _parse_half_int(pair[2])]
+def _hyperfine_interval_spec(row, i, j):
+    """Return (f_from, f_to, unsigned) for a hyperfine interval in a manifold with J > 1/2.
+
+    The returned expression evaluates |E(f_to) - E(f_from)| when unsigned is True,
+    or signed E(f_to) - E(f_from) when unsigned is False. Intervals whose sign or
+    subtraction order is not stated by the source convention stay Unreviewed.
+    """
+    state_text = " ".join(row["states"])
+    conv_text = row.get("convention") or ""
+
+    def extract_fs(src):
+        found = [_parse_half_int(m) for m in re.findall(r"\bF'*\s*=\s*(\d+(?:/2)?)", src)]
+        if len(found) < 2:
+            pair = re.search(r"\bF'*\s*=\s*(\d+(?:/2)?)\s*(?:<->|->|-|–)\s*(\d+(?:/2)?)\b", src)
+            if pair:
+                found = [_parse_half_int(pair[1]), _parse_half_int(pair[2])]
+        return found
+
+    state_fs = extract_fs(state_text)
+    conv_fs = extract_fs(conv_text)
+    if state_fs and conv_fs and set(state_fs) != set(conv_fs):
+        raise Unreviewed("State F levels disagree with convention F levels")
+    fs = state_fs or conv_fs
     if len(fs) == 2 and fs[0] != fs[1]:
-        f_lo, f_hi = sorted(fs)
-    elif i == 0.5:
-        f_lo, f_hi = j - 0.5, j + 0.5
+        f_a, f_b = fs
+    elif len(fs) == 0 and i == 0.5:
+        f_a, f_b = j - 0.5, j + 0.5
     else:
         raise Unreviewed("Need two explicit F levels for a hyperfine interval with J > 1/2")
-    for f in (f_lo, f_hi):
+    for f in (f_a, f_b):
         steps = f - abs(i - j)
         if not steps.is_integer() or not 0 <= steps <= 2 * min(i, j):
             raise Unreviewed(f"F={f:g} is incompatible with nuclear spin {i:g} and electronic J={j:g}")
-    return f_lo, f_hi
+
+    conv = (row.get("convention") or "").lower()
+    loc = (row.get("source", {}).get("locator") or "").lower()
+    conv_loc = f"{conv} {loc}"
+    printed_mag = bool(re.match(r"\s*\|[^|]+\|", row.get("printed") or ""))
+    if printed_mag or any(
+        phrase in conv_loc
+        for phrase in ("zero-field splitting", "delta w/h", "split by", "separation of", "unsigned")
+    ):
+        f_lo, f_hi = sorted((f_a, f_b))
+        return f_lo, f_hi, True
+
+    explicit = re.search(
+        r"\be\s*\(\s*f'*\s*=\s*(\d+(?:/2)?)\s*\)\s*[-–]\s*e\s*\(\s*f'*\s*=\s*(\d+(?:/2)?)\s*\)",
+        conv_loc,
+    ) or re.search(
+        r"\bdelta\s*(?:nu|f|e)\s*_?\s*(\d+(?:/2)?)\s*[-–]\s*(\d+(?:/2)?)\b",
+        conv_loc,
+    )
+    if explicit:
+        f_to, f_from = _parse_half_int(explicit[1]), _parse_half_int(explicit[2])
+        if {f_from, f_to} == {f_a, f_b}:
+            return f_from, f_to, False
+        raise Unreviewed("Explicit hyperfine interval formula disagrees with the state F levels")
+
+    trans = re.search(r"\btransition\s+f'*\s*=\s*(\d+(?:/2)?)\s*->\s*f'*\s*=\s*(\d+(?:/2)?)\b", conv)
+    if trans:
+        f_init, f_final = _parse_half_int(trans[1]), _parse_half_int(trans[2])
+        if {f_init, f_final} != {f_a, f_b}:
+            raise Unreviewed("Transition F labels disagree with the interval F levels")
+        if "-deltaw" in conv:
+            return f_init, f_final, False
+        if "deltaw" in conv:
+            return f_final, f_init, False
+
+    if "negative: inverted" in conv_loc or "positive: normal" in conv_loc:
+        f_lo, f_hi = sorted((f_a, f_b))
+        return f_lo, f_hi, False
+
+    raise AmbiguousConvention(
+        "Hyperfine interval sign or subtraction order is not explicitly stated in source convention"
+    )
 
 
 def hyperfine_mapping(row, atoms, nuclear):
@@ -1313,14 +1373,11 @@ def hyperfine_mapping(row, atoms, nuclear):
             raise Unreviewed("No electronic family for this isotope in the mapping catalog")
         if not record.get("spin") or nuclear_spin(record) == 0:
             raise Unreviewed("The isotope has no nonzero evaluated nuclear spin")
-        if row["quantity"] == "hyperfine_constant":
-            comp = hyperfine_component(row)[0]
-            if comp == "a" and (not record.get("mu_N") or float(record["mu_N"]["value"]) == 0):
-                raise Unreviewed("The isotope has no nonzero evaluated nuclear magnetic moment")
-            if comp == "b" and (nuclear_spin(record) < 1.0 or not record.get("Q_barn")):
-                raise Unreviewed("The isotope has no evaluated nuclear electric quadrupole moment Q")
-        elif not record.get("mu_N") or float(record["mu_N"]["value"]) == 0:
+        if not record.get("mu_N") or float(record["mu_N"]["value"]) == 0:
             raise Unreviewed("The isotope has no nonzero evaluated nuclear magnetic moment")
+        if row["quantity"] == "hyperfine_constant" and hyperfine_component(row)[0] == "b":
+            if nuclear_spin(record) < 1.0 or not record.get("Q_barn"):
+                raise Unreviewed("The isotope has no evaluated nuclear electric quadrupole moment Q")
         if not record.get("r_rms_fm"):
             raise Unreviewed("The isotope has no evaluated nuclear charge radius")
     if atom["class"] not in {"alkali", "ion", "divalent"}:
@@ -1381,10 +1438,14 @@ def hyperfine_mapping(row, atoms, nuclear):
         raise Unreviewed("Nuclear spin zero has no hyperfine interval")
     if j == 0.5:
         expr = f"({i:g} + 0.5) * a.a_mhz"
+        locator_conv = ((row.get("convention") or "") + " " + (row.get("source", {}).get("locator") or "")).lower()
+        unsigned = row["value"] > 0 and any(
+            phrase in locator_conv for phrase in ("zero-field splitting", "delta w/h", "split by")
+        )
     else:
-        f_lo, f_hi = _hyperfine_interval_f_pair(row, i, j)
-        ca1, cb1 = _casimir_coeffs(i, j, f_lo)
-        ca2, cb2 = _casimir_coeffs(i, j, f_hi)
+        f_from, f_to, unsigned = _hyperfine_interval_spec(row, i, j)
+        ca1, cb1 = _casimir_coeffs(i, j, f_from)
+        ca2, cb2 = _casimir_coeffs(i, j, f_to)
         ca, cb = ca2 - ca1, cb2 - cb1
         if abs(cb) > 1e-12:
             if not record.get("Q_barn"):
@@ -1393,10 +1454,7 @@ def hyperfine_mapping(row, atoms, nuclear):
             expr = f"({ca:.16g} * a.a_mhz {sign} {abs(cb):.16g} * a.b_mhz)"
         else:
             expr = f"{ca:.16g} * a.a_mhz"
-    locator_conv = ((row.get("convention") or "") + " " + (row.get("source", {}).get("locator") or "")).lower()
-    if row["value"] > 0 and any(
-        phrase in locator_conv for phrase in ("zero-field splitting", "delta w/h", "split by")
-    ):
+    if unsigned:
         expr = f"abs({expr})"
     if factor != 1:
         expr += f" / {factor:.16g}"
@@ -1753,6 +1811,8 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                     continue
                 try:
                     entry = hyperfine_mapping(row, atoms, nuclear)
+                except AmbiguousConvention as exc:
+                    unreviewed[row_id] = str(exc)
                 except Unreviewed as exc:
                     not_available[row_id] = str(exc)
                 else:
