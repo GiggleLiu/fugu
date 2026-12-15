@@ -33,7 +33,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |reduced_e1|0|24|13|10|3|0|11|1.56254|76.9%|rel 0.00441535|0|0|10|2|1|—|
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
 |stark_polarizability|189|167|162|129|33|0|5|0.738398|79.6%|rel 0.0308928|0|0|36|100|26|—|
-|transition_frequency|938|568|374|168|202|4|194|4.67647|45.4%|rel 2.54017e-07|233|121|15|1|0|—|
+|transition_frequency|938|568|374|168|202|4|194|4.67647|45.4%|rel 2.53277e-07|233|121|15|1|0|—|
 |tuneout_wavelength|14|3|2|0|2|0|1|19.1329|0.0%|rel 3.02986e-06|0|2|0|0|0|—|
 
 Unmapped quantities: 137. Unmapped measured rows: 2041.

@@ -43,7 +43,7 @@ impl HydrogenSpectrum {
     pub fn limits(self) -> &'static str {
         match self {
             Self::PointDirac => POINT_DIRAC_LIMITS,
-            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for evaluated hydrogen isotopes (1H, 2H) and Yerokhin–Shabaev n=1,2 tables for 4He+, with analytic relativistic QED hyperfine shifts when F is requested. Uncomputed higher-order QED and hadronic recoil/polarizability remain (~1.6 kHz on 1H 1S). Matrix elements are unchanged. Model uncertainty is unquantified.",
+            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for evaluated hydrogen isotopes (1H, 2H) and Yerokhin–Shabaev n=1,2 tables for 4He+. When F is requested, catalog ground-state 1S uses the stored experimental HFS interval when present (tagged stored_catalog) while other F levels use analytic relativistic QED hyperfine shifts. Uncomputed higher-order QED and hadronic recoil/polarizability remain (~1.6 kHz on 1H 1S). Matrix elements are unchanged. Model uncertainty is unquantified.",
         }
     }
 
@@ -608,9 +608,10 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
 /// for a bare-nucleus light one-electron atom (`Zα < 0.1`):
 /// exact Dirac point-nucleus matrix element (Shabaev 1994 / Rose 1961), reduced-mass
 /// scaling (`μ³` spin/contact, `μ²` orbital), Schwinger/QED electron anomaly `a_e`,
-/// Kroll–Pollock `α(Zα)` and Brodsky–Erickson `α(Zα)²/π` logarithmic terms on `nS`,
-/// and exponential-dipole Zemach finite-size shift from the evaluated nuclear `r_rms`.
-fn bound_qed_hyperfine_a_mhz(
+/// Kroll–Pollock `α(Zα)`, exact state-dependent `α(Zα)²/π` self-energy & vacuum-polarization
+/// terms for `nS` (Karshenboim & Ivanov 2002; Jentschura & Yerokhin, PRA 73, 062503, 2006),
+/// two-loop `α²(Zα)/π`, and exponential-dipole Zemach finite-size shift from `r_rms`.
+pub(crate) fn bound_qed_hyperfine_a_mhz(
     data: &AtomData,
     state: &StateSpec,
     nucleus: &NuclearRecord,
@@ -640,11 +641,20 @@ fn bound_qed_hyperfine_a_mhz(
         / (j * (j + 1.0) * cap_n.powi(4) * gam * (4.0 * gam * gam - 1.0));
     let factor = if state.l == 0 {
         let log_za = -2.0 * za.ln();
+        let psig_minus_ln = psi_plus_gamma(state.n) - n.ln();
+        let delta_n = 0.75 - 1.0 / n + 1.0 / (4.0 * n * n) + psig_minus_ln;
+        let c21 = (281.0 / 360.0 - 8.0 / 3.0 * LN_2) + (8.0 / 3.0) * delta_n;
+        let n_diff = n_b61(state.n, 0)? - n_b61(1, 0)?;
+        let c20_se =
+            17.122_338_75 + n_diff + 71.0 / 48.0 - 79.0 / (72.0 * n) - 55.0 / (144.0 * n * n)
+                + 107.0 / 36.0 * psig_minus_ln
+                - 8.0 / 3.0 * LN_2 * delta_n;
+        let c20_vp = 34.0 / 225.0 - 8.0 / 15.0 * LN_2 - 8.0 / 15.0 * delta_n;
         let qed = ELECTRON_ANOMALY_AE
             + ALPHA_FS * za * (LN_2 - 2.5)
             + (ALPHA_FS * za * za / PI)
-                * (-2.0 / 3.0 * log_za * log_za
-                    + (37.0 / 72.0 + 4.0 / 15.0 - 8.0 / 3.0 * LN_2) * log_za);
+                * (-2.0 / 3.0 * log_za * log_za + c21 * log_za + c20_se + c20_vp)
+            + 0.7718 * (ALPHA_FS * ALPHA_FS * za / PI);
         // Dipole nuclear form factor Zemach radius r_Z = 35 / (8 sqrt(12)) r_rms.
         let r_rms_fm = nucleus.r_rms_fm.as_ref().map_or(0.0, |r| r.value);
         let r_z_fm = (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm;

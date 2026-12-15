@@ -387,6 +387,21 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
     assert!(s2_f0.methods.contains(&Method::BoundStateQed));
     assert!(s2_f0.methods.contains(&Method::AngularAlgebra));
     assert!(!s2_f0.methods.contains(&Method::DiracFock));
+
+    // Normalized QED hyperfine difference D_21 = 8 A(2S) - A(1S) includes both Breit (+47.2 kHz)
+    // and state-dependent α(Zα)²/π logarithmic + non-logarithmic QED (+1.94 kHz), independent of
+    // stored_catalog.
+    let nuc = h.nuclear_record().unwrap();
+    let a1s =
+        spectrum::bound_qed_hyperfine_a_mhz(&h, &StateSpec::parse("1S1/2").unwrap(), nuc).unwrap();
+    let a2s =
+        spectrum::bound_qed_hyperfine_a_mhz(&h, &StateSpec::parse("2S1/2").unwrap(), nuc).unwrap();
+    let d21_khz = (8.0 * a2s - a1s) * 1.0e3;
+    let breit_only_khz = 1418.84 * (5.0 / 8.0) * ALPHA_FS * ALPHA_FS * 1.0e3;
+    assert!(
+        (d21_khz - breit_only_khz - 1.936).abs() < 0.25,
+        "D_21 = {d21_khz:.4} kHz vs Breit ({breit_only_khz:.3}) + QED (+1.936)"
+    );
 }
 
 #[test]

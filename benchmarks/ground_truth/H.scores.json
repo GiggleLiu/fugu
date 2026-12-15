@@ -300,7 +300,7 @@
       "status": "pass",
       "reference": 2922742936716.72,
       "s_ref": 0.72,
-      "calc": 2922742936716.8,
+      "calc": 2922742936716.8525,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed",
@@ -309,8 +309,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0795898,
-      "r": 0.110541
+      "absolute_miss": 0.132324,
+      "r": 0.183784
     },
     {
       "id": "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019",
@@ -554,7 +554,7 @@
       "status": "pass",
       "reference": 909.8717,
       "s_ref": 0.0032,
-      "calc": 909.8723344504832,
+      "calc": 909.8718675086276,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed",
@@ -562,8 +562,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00063445,
-      "r": 0.198266
+      "absolute_miss": 0.000167509,
+      "r": 0.0523464
     },
     {
       "id": "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017",
@@ -576,7 +576,7 @@
       "status": "pass",
       "reference": 616520152555.1,
       "s_ref": 3.0,
-      "calc": 616520152557.8492,
+      "calc": 616520152558.3162,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed",
@@ -584,8 +584,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.74927,
-      "r": 0.916423
+      "absolute_miss": 3.21619,
+      "r": 1.07206
     },
     {
       "id": "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017",
@@ -598,7 +598,7 @@
       "status": "pass",
       "reference": 616521519990.8,
       "s_ref": 3.0,
-      "calc": 616521519990.2357,
+      "calc": 616521519990.7026,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed",
@@ -606,8 +606,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.564331,
-      "r": 0.18811
+      "absolute_miss": 0.0974121,
+      "r": 0.0324707
     },
     {
       "id": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
