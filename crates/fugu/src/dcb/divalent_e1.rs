@@ -251,6 +251,36 @@ pub fn low_n_e1_supported(z: u32) -> bool {
     matches!(z, 2 | 12 | 20 | 38 | 56)
 }
 
+fn basis_spread_rel(table: &LowNE1Table, comparison: &LowNE1Table) -> Result<f64, String> {
+    let mut spread = 0.0_f64;
+    for &(i, j, d) in &table.amplitudes {
+        let a = table.states[i].label.as_deref().unwrap();
+        let b = table.states[j].label.as_deref().unwrap();
+        let other = comparison
+            .amplitude(a, b)
+            .ok_or_else(|| format!("missing comparison line {a} to {b}"))?;
+        if other.abs() != d.abs() {
+            if other == 0.0 {
+                return Err(format!(
+                    "undefined relative basis spread for zero comparison amplitude {a} to {b}"
+                ));
+            }
+            spread = spread.max((d.abs() / other.abs() - 1.0).abs());
+        }
+    }
+    Ok(spread)
+}
+
+fn comparison_config(cfg: &LowNE1Config) -> LowNE1Config {
+    LowNE1Config {
+        r_max: 34.0,
+        n_spans: 44,
+        n_orb_per_kappa: 14,
+        estimate_spread: false,
+        ..cfg.clone()
+    }
+}
+
 /// Solve the eight J = 0..3 sectors of the frozen-core (or coreless) two-electron CI.
 /// A supplied catalog selects uniquely identified roots. Without it, keep every
 /// requested root and use only CI excitation energies.
@@ -281,31 +311,9 @@ pub fn solve_low_n_e1(
     }
     let mut table = solve_table(z, mass_number, low_n_levels_cm, cfg)?;
     if cfg.estimate_spread && low_n_levels_cm.is_some() && !table.amplitudes.is_empty() {
-        let larger = LowNE1Config {
-            r_max: 34.0,
-            n_spans: 44,
-            n_orb_per_kappa: 14,
-            estimate_spread: false,
-            ..cfg.clone()
-        };
+        let larger = comparison_config(cfg);
         let comparison = solve_table(z, mass_number, low_n_levels_cm, &larger)?;
-        let mut spread = 0.0_f64;
-        for &(i, j, d) in &table.amplitudes {
-            let a = table.states[i].label.as_deref().unwrap();
-            let b = table.states[j].label.as_deref().unwrap();
-            let other = comparison
-                .amplitude(a, b)
-                .ok_or_else(|| format!("missing comparison line {a} to {b}"))?;
-            if other.abs() != d.abs() {
-                if other == 0.0 {
-                    return Err(format!(
-                        "undefined relative basis spread for zero comparison amplitude {a} to {b}"
-                    ));
-                }
-                spread = spread.max((d.abs() / other.abs() - 1.0).abs());
-            }
-        }
-        table.basis_spread_rel = Some(spread);
+        table.basis_spread_rel = Some(basis_spread_rel(&table, &comparison)?);
     }
     Ok(table)
 }
@@ -335,7 +343,21 @@ pub fn solve_low_n_e1_cached(
         }
     }
 
-    let table = solve()?;
+    let table = if cfg.estimate_spread && low_n_levels_cm.is_some() {
+        let base_cfg = LowNE1Config { estimate_spread: false, ..cfg.clone() };
+        let mut table =
+            solve_low_n_e1_cached(z, mass_number, low_n_levels_cm, &base_cfg, cache_dir)?;
+        table.config = cfg.clone();
+        if !table.amplitudes.is_empty() {
+            let larger = comparison_config(cfg);
+            let comparison =
+                solve_low_n_e1_cached(z, mass_number, low_n_levels_cm, &larger, cache_dir)?;
+            table.basis_spread_rel = Some(basis_spread_rel(&table, &comparison)?);
+        }
+        table
+    } else {
+        solve()?
+    };
     if let Ok(bytes) = serde_json::to_vec(&table) {
         if let Ok(cached) = serde_json::from_slice(&bytes) {
             let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
@@ -392,7 +414,7 @@ fn solve_table(
     let mut ground = 0.0;
     for j in 0..=3 {
         for parity in 0..=1 {
-            let mut sector = ci.solve_sector(j, parity);
+            let mut sector = ci.solve_sector_lowest(j, parity, cfg.n_roots_per_sector);
             if (j, parity) == (0, 0) {
                 ground = *sector.energies_au.first().ok_or("empty CI ground sector")?;
             }

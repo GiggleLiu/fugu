@@ -1,4 +1,4 @@
-38 judged: 34 pass, 4 fail, 0 no answer. 0 shown for information. 33 not yet mapped.
+42 judged: 36 pass, 6 fail, 0 no answer. 0 shown for information. 33 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -26,6 +26,21 @@ N = 14, median r = 0.868041, within 1: 8 (57.1%), within 3: 10 (71.4%), within 1
 | ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015 | 0.0123 10^7 s^-1 | 0.00120000 | 0.0118409 | -0.000459138 | 0.382615 | pass |  |  |
 | ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009 | 0.0032 10^8 s^-1 | 0.000300000 | 0.00292774 | -0.000272262 | 0.907539 | pass |  |  |
 | ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015 | 0.0318 10^7 s^-1 | 0.00320000 | 0.0292774 | -0.00252262 | 0.788318 | pass |  |  |
+
+## hyperfine_constant
+
+N = 4, median r = 22.1718, within 1: 0, within 3: 2, within 10: 2.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | rel 0.119262 | 0 | 0 | 0 | 2 | 2 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978 | -98.3 MHz | 0.500000 | -77.5451 | 20.7549 | 41.5099 | fail |  |  |
+| ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978 | 32.5 MHz | 0.400000 | 33.1420 | 0.641976 | 1.60494 | pass |  |  |
+| ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978 | -109.8 MHz | 0.500000 | -86.7403 | 23.0597 | 46.1194 | fail |  |  |
+| ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978 | 49.7 MHz | 0.500000 | 51.1169 | 1.41687 | 2.83375 | pass |  |  |
 
 ## isotope_shift
 
@@ -100,32 +115,29 @@ N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | decay_rate | 30 | 14 | 0 |  | rel 0.0810909 | 0 | 0 | 0 | 10 | 4 | — |
+| hyperfine_constant | 8 | 4 | 0 | 4 rows | rel 0.119262 | 0 | 0 | 0 | 2 | 2 | — |
 | isotope_shift | 47 | 18 | 0 | 11 rows | abs 1.00459 MHz | — | — | — | — | — | 0 |
 | lifetime | 6 | 4 | 0 |  | rel 0.0353793 | 0 | 0 | 2 | 2 | 0 | — |
 | polarizability | 1 | 1 | 0 |  | rel 0.0266331 | 0 | 0 | 0 | 1 | 0 | — |
 | transition_frequency | 2 | 1 | 0 |  | rel 0.00928492 | 0 | 0 | 1 | 0 | 0 | — |
 
-Unmapped quantities: 6. Unmapped measured rows: 114.
+Unmapped quantities: 5. Unmapped measured rows: 110.
 
 ## Skip reasons
 
 
 ## Why references are unavailable
 
-- `ba135.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
-- `ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
-- `ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978`. The magnetic-dipole calculation requires one valence electron
-- `ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978`. The magnetic-dipole calculation requires one valence electron
+- `ba135.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
+- `ba135.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.baird.nowicki1978`. resolved hyperfine component
 - `ba135.isotope_shift.6s2_1s0-6s6p_1p1_f5_2.nowicki1978`. resolved hyperfine component
-- `ba137.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
-- `ba137.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. The magnetic-dipole calculation requires one valence electron
-- `ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978`. The magnetic-dipole calculation requires one valence electron
-- `ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978`. The magnetic-dipole calculation requires one valence electron
+- `ba137.hyperfine_constant.5d6p_3d1_a.grundevik1983.choi2024`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
+- `ba137.hyperfine_constant.5d6p_3d1_b.grundevik1983.choi2024`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
 - `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.baird.nowicki1978`. resolved hyperfine component
 - `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f1_2.nowicki1978`. resolved hyperfine component
 - `ba137.isotope_shift.6s2_1s0-6s6p_1p1_f3_2.baird.nowicki1978`. resolved hyperfine component

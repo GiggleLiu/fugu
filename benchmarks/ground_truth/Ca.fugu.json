@@ -3,16 +3,8 @@
  "element": "Ca",
  "ground_truth": "Ca.json",
  "not_available": {
-  "ca43.hyperfine_constant.3d4s_1d2_a.tang2025": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.3d4s_1d2_b.tang2025": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.4s4p_3p1_a.tang2025": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.4s4p_3p1_b.tang2025": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.4s4p_3p2_a.tang2025": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.4s4p_3p2_b.tang2025": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004": "The magnetic-dipole calculation requires one valence electron",
-  "ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004": "The magnetic-dipole calculation requires one valence electron"
+  "ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)"
  },
  "skip": {},
  "unreviewed": {
@@ -28,10 +20,9 @@
   "ca.other_einstein_a.4s4p_3p-4s5s_3s.smith1975": "Need to identify the fugu output and verify its other:einstein_a_multiplet convention",
   "ca.other_quadratic_zeeman.1s0-3p1.measured_degenhardt2005": "Need to identify the fugu output and verify its other:quadratic_zeeman_coefficient convention",
   "ca.polarizability.1s0-3p1_dalpha_avg.sterr2004": "Need a static dipole component with a verified frequency and response convention",
-  "ca.polarizability.1s0-3p1_dalpha_par.zeiske1995": "Unit 'x10^-6 Hz/(V/m)^2' has no verified conversion for this output",
-  "ca.polarizability.1s0-3p1_dalpha_perp.zeiske1995": "Unit 'x10^-6 Hz/(V/m)^2' has no verified conversion for this output",
-  "ca.polarizability.4s2_1s0.miller1976": "Unit 'kHz/(kV/cm)^2' has no verified conversion for this output",
-  "ca.polarizability.4s4p_3p1_tensor.yanagimachi2002": "Unit 'kHz/(kV/cm)^2' has no verified conversion for this output",
+  "ca.polarizability.1s0-3p1_dalpha_par.zeiske1995": "Need 1 explicitly identified state(s) for this output",
+  "ca.polarizability.1s0-3p1_dalpha_perp.zeiske1995": "Need 1 explicitly identified state(s) for this output",
+  "ca.polarizability.4s4p_3p1_tensor.yanagimachi2002": "pol only supports the ground and clock levels for divalent atoms",
   "ca.quantum_defect.4snp_3p2_d0.vaillant2012": "Needs isotope-specific quantum defects",
   "ca.quantum_defect.4snp_3p2_d2.vaillant2012": "Needs isotope-specific quantum defects",
   "ca.quantum_defect.4snp_3p2_d4.vaillant2012": "Needs isotope-specific quantum defects",
@@ -51,7 +42,7 @@
   "ca40.other_binding_energy.x1sigmag_v39_j2.pachomow2017": "Need to identify the fugu output and verify its other:molecular_binding_energy convention",
   "ca40.other_binding_energy.x1sigmag_v40_j0.pachomow2017": "Need to identify the fugu output and verify its other:molecular_binding_energy convention",
   "ca40.other_dc_stark_shift_rate.1s0-3p1.li1996": "Need to identify the fugu output and verify its other:dc_stark_shift_rate convention",
-  "ca40.polarizability.1s0-3p1_dalpha_scal.li1996_yanagimachi": "Unit 'kHz/(kV/cm)^2' has no verified conversion for this output",
+  "ca40.polarizability.1s0-3p1_dalpha_scal.li1996_yanagimachi": "Need 1 explicitly identified state(s) for this output",
   "ca40.polarizability.4s4p_3p1_a0m2a2.li1996": "Need a static dipole component with a verified frequency and response convention",
   "ca40.quantum_defect.4sns_1s0_d0.zelener2019": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
   "ca40.quantum_defect.4sns_1s0_d1.zelener2019": "No calculated Ritz coefficients in level/series; the per-level defect is a different quantity",
@@ -243,6 +234,22 @@
    "generated": true
   },
   {
+   "id": "ca.polarizability.4s2_1s0.miller1976",
+   "row": "ca.polarizability.4s2_1s0.miller1976",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "40Ca",
+    "4_1S0"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.24883184708812656,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "ca40.lifetime.4s4p_1p1.zinner2000",
    "row": "ca40.lifetime.4s4p_1p1.zinner2000",
    "class": "radiative_lifetime",
@@ -397,6 +404,126 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43.hyperfine_constant.3d4s_1d2_a.tang2025",
+   "row": "ca43.hyperfine_constant.3d4s_1d2_a.tang2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca",
+    "3_1D2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43.hyperfine_constant.3d4s_1d2_b.tang2025",
+   "row": "ca43.hyperfine_constant.3d4s_1d2_b.tang2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca",
+    "3_1D2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998",
+   "row": "ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca",
+    "4_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998",
+   "row": "ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca",
+    "4_1P1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43.hyperfine_constant.4s4p_3p1_a.tang2025",
+   "row": "ca43.hyperfine_constant.4s4p_3p1_a.tang2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca",
+    "4_3P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43.hyperfine_constant.4s4p_3p1_b.tang2025",
+   "row": "ca43.hyperfine_constant.4s4p_3p1_b.tang2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca",
+    "4_3P1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43.hyperfine_constant.4s4p_3p2_a.tang2025",
+   "row": "ca43.hyperfine_constant.4s4p_3p2_a.tang2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca",
+    "4_3P2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43.hyperfine_constant.4s4p_3p2_b.tang2025",
+   "row": "ca43.hyperfine_constant.4s4p_3p2_b.tang2025",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca",
+    "4_3P2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
    "judge": true,
    "generated": true
   }

@@ -347,12 +347,15 @@ pub fn one_valence_transitions(atom: &AlkaliAtom, refs: &RefTable) -> Vec<Transi
             .with_reference(reference)
         };
         let mut cells = Vec::new();
-        let d = drv.reduced_me_au;
+        // Report unsigned reduced matrix element magnitudes |<a||T||b>| so catalog comparisons
+        // against experimental magnitudes (which do not fix orbital phases) are sign-consistent.
+        // Leave `json_path` empty because `fugu transition --json` prints the signed amplitude.
+        let d = drv.reduced_me_au.abs();
         let d_unc = if is_e2 { unc.reduced_e2_ea02_unc } else { unc.reduced_e1_ea0_unc };
         if is_e2 {
-            cells.push(mk("reduced_e2_ea02", d, d_unc, "e a0^2", "reduced_e2_ea02"));
+            cells.push(mk("reduced_e2_ea02", d, d_unc, "e a0^2", ""));
         } else {
-            cells.push(mk("reduced_e1_ea0", d, d_unc, "e a0", "reduced_e1_ea0"));
+            cells.push(mk("reduced_e1_ea0", d, d_unc, "e a0", ""));
         }
         // A is proportional to d^2 (frequency uncertainty is negligible next to the matrix element).
         let a = drv.einstein_a_s_inv;

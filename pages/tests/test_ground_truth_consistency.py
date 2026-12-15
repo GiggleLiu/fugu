@@ -1,7 +1,9 @@
 import json
+import tempfile
 import unittest
 from dataclasses import replace
 from decimal import Decimal
+from pathlib import Path
 
 from tools import ground_truth_consistency as audit
 
@@ -333,3 +335,20 @@ class DisputedMeasurementsTest(unittest.TestCase):
         result = audit.audit([row("a", 1), row("b", 50), row("c", 1, conditions="B = 1 G")])
         with self.assertRaisesRegex(ValueError, "c"):
             audit.known_disagreements([result], [], {"c": "No longer flagged."})
+
+    def test_mapping_hygiene_rejects_obsolete_reasons_and_unreviewed_growth(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            (tmp_dir / "Rb.fugu.json").write_text(json.dumps({
+                "not_available": {
+                    "b-row": "The electric-quadrupole operator for B is unavailable",
+                },
+                "unreviewed": {"u1": "reason 1", "u2": "reason 2"},
+            }), encoding="utf-8")
+            errors, total = audit.check_mapping_hygiene(tmp_dir, unreviewed_cap=1)
+            self.assertEqual(total, 2)
+            self.assertTrue(any("obsolete not_available reason" in err for err in errors))
+            self.assertTrue(any("exceeding monotonic cap 1" in err for err in errors))
+        repo_errors, repo_total = audit.check_mapping_hygiene()
+        self.assertEqual(repo_errors, [])
+        self.assertLessEqual(repo_total, audit.UNREVIEWED_ROW_CAP)

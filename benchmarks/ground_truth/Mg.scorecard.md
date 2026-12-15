@@ -1,4 +1,4 @@
-15 judged: 8 pass, 7 fail, 0 no answer. 2 shown for information. 59 not yet mapped.
+18 judged: 11 pass, 7 fail, 0 no answer. 3 shown for information. 59 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -15,6 +15,21 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011 | 655659923839730 Hz | 48.0000 | 6.55660e14 | 0.125000 | 0.00260417 | info | n/a | n/a |
+
+## hyperfine_constant
+
+N = 3, median r = 0.820235, within 1: 2, within 3: 3, within 10: 3.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | rel 0.0152839 | 0 | 0 | 0 | 3 | 0 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| mg25.hyperfine_constant.3s4s_3s1_a.crawford1949 | -322 MHz | 6.00000 | -317.079 | 4.92141 | 0.820235 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978 | -329 MHz | 6.00000 | -317.079 | 11.9214 | 1.98690 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.he2009 | -321.6 MHz | 1.50000 | -317.079 | 4.52141 | 3.01427 | info |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.novero1990 | -322 MHz | 6.00000 | -317.079 | 4.92141 | 0.820235 | pass |  |  |
 
 ## isotope_shift
 
@@ -38,10 +53,10 @@ N = 10, median r = 1.42251, within 1: 4 (40.0%), within 3: 7 (70.0%), within 10:
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| mg.lifetime.3s3p_3p1.furcinitti1975 | 4.5 ms | 0.500000 | 4.52012 | 0.0201165 | 0.0402329 | pass |  |  |
-| mg.lifetime.3s3p_3p1.godone1992 | 5.3 ms | 0.700000 | 4.52012 | -0.779884 | 1.11412 | pass |  |  |
-| mg.lifetime.3s3p_3p1.kwong1982 | 4.8 ms | 0.800000 | 4.52012 | -0.279884 | 0.349854 | pass |  |  |
-| mg.lifetime.3s3p_3p1.mitchell1975 | 4 ms | 0.200000 | 4.52012 | 0.520116 | 2.60058 | pass |  |  |
+| mg.lifetime.3s3p_3p1.furcinitti1975 | 4.5 ms | 0.500000 | 4.52012 | 0.0201153 | 0.0402305 | pass |  |  |
+| mg.lifetime.3s3p_3p1.godone1992 | 5.3 ms | 0.700000 | 4.52012 | -0.779885 | 1.11412 | pass |  |  |
+| mg.lifetime.3s3p_3p1.kwong1982 | 4.8 ms | 0.800000 | 4.52012 | -0.279885 | 0.349856 | pass |  |  |
+| mg.lifetime.3s3p_3p1.mitchell1975 | 4 ms | 0.200000 | 4.52012 | 0.520115 | 2.60058 | pass |  |  |
 | mg.lifetime.3s4s_3s1.aldenius2007 | 11.5 ns | 1.00000 | 9.76911 | -1.73089 | 1.73089 | pass |  |  |
 | mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | 9.76911 | -0.330892 | 0.413615 | pass |  |  |
 | mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | 9.76911 | 0.0691080 | 0.115180 | pass |  |  |
@@ -69,21 +84,18 @@ N = 5, median r = 325889, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | 4 | 4 | 0 |  | rel 0.0152839 | 0 | 0 | 0 | 3 | 0 | — |
 | isotope_shift | 25 | 1 | 0 | 3 rows | abs n/a | — | — | — | — | — | 0 |
 | lifetime | 25 | 10 | 0 |  | rel 0.138588 | 0 | 0 | 2 | 2 | 6 | — |
 | transition_frequency | 16 | 6 | 0 |  | rel 2.38801e-8 | 3 | 2 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 12. Unmapped measured rows: 122.
+Unmapped quantities: 11. Unmapped measured rows: 118.
 
 ## Skip reasons
 
 
 ## Why references are unavailable
 
-- `mg25.hyperfine_constant.3s4s_3s1_a.crawford1949`. The magnetic-dipole calculation requires one valence electron
-- `mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978`. The magnetic-dipole calculation requires one valence electron
-- `mg25.hyperfine_constant.3s4s_3s1_a.he2009`. The magnetic-dipole calculation requires one valence electron
-- `mg25.hyperfine_constant.3s4s_3s1_a.novero1990`. The magnetic-dipole calculation requires one valence electron
 - `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f3_2.sterr1993`. resolved hyperfine component
 - `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f5_2.sterr1993`. resolved hyperfine component
 - `mg25.isotope_shift.3s2_1s0-3s3p_3p1_f7_2.sterr1993`. resolved hyperfine component

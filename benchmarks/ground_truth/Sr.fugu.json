@@ -27,31 +27,41 @@
   "other:vector_lightshift_coefficient": "No vector lattice-shift coefficient per recoil depth for the specified clock transition",
   "recoil": "kinematic value that follows from mass and frequency",
   "saturation_intensity": "follows from the lifetime row",
-  "sr87.hyperfine_constant.5s5d_3d1_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d1_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d2_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d2_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d3_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5d_3d3_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_1p1_a.kluge1974": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_3p1_a": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_3p1_b": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_3p2_a": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s5p_3p2_b": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d1_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d1_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d2_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d2_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d3_a.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6d_3d3_b.stellmer2014": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6s_3s1_a": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s6s_3s1_b": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s8p_1p1_a": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_constant.5s8p_1p1_b": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_splitting.core_5p1_2.odahara2026": "The magnetic-dipole calculation requires one valence electron",
-  "sr87.hyperfine_splitting.core_5s1_2.odahara2026": "The magnetic-dipole calculation requires one valence electron",
+  "sr87.hyperfine_constant.5s5d_3d1_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d1_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d2_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d2_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d3_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s5d_3d3_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d1_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d1_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d2_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d2_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d3_a.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s6d_3d3_b.stellmer2014": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s8p_1p1_a": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_constant.5s8p_1p1_b": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_splitting.core_5p1_2.odahara2026": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
+  "sr87.hyperfine_splitting.core_5s1_2.odahara2026": "Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)",
   "sr87.isotope_shift.5s5p_3p0-5s6d_3d1": "the hyperfine centroid uses a calculated second-order correction",
+  "sr88.lifetime.5s10p_1p1.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s13d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s14d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s14d_3d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s15d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s15d_3d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s15s_1s0.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s16d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s16d_3d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s16s_1s0.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s17d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s17d_3d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s18d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s19d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s20d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s21d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s22d_1d2.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
+  "sr88.lifetime.5s7f_1f3.grafstrom1983": "Divalent lifetime excludes direct blackbody photoionization at T > 0",
   "tuneout_wavelength": "Divalent tuneout gives the 1S0-3P0 clock magic crossing. It has no single-state tune-out output",
   "wavelength_air": "follows from the transition-frequency row",
   "wavelength_vacuum": "follows from the transition-frequency row",
@@ -2974,6 +2984,126 @@
    "generated": true
   },
   {
+   "id": "sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000",
+   "row": "sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_1p1_a.kluge1974",
+   "row": "sr87.hyperfine_constant.5s5p_1p1_a.kluge1974",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_1P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_3p1_a",
+   "row": "sr87.hyperfine_constant.5s5p_3p1_a",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_3P1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_3p1_b",
+   "row": "sr87.hyperfine_constant.5s5p_3p1_b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_3P1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_3p2_a",
+   "row": "sr87.hyperfine_constant.5s5p_3p2_a",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_3P2"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s5p_3p2_b",
+   "row": "sr87.hyperfine_constant.5s5p_3p2_b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "5_3P2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s6s_3s1_a",
+   "row": "sr87.hyperfine_constant.5s6s_3s1_a",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "6_3S1"
+   ],
+   "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "sr87.hyperfine_constant.5s6s_3s1_b",
+   "row": "sr87.hyperfine_constant.5s6s_3s1_b",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "87Sr",
+    "6_3S1"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "sr87.isotope_shift.5s2_1s0-5s5p_1p1",
    "row": "sr87.isotope_shift.5s2_1s0-5s5p_1p1",
    "class": "isotope_shift",
@@ -5830,312 +5960,6 @@
    "scale": 299792458000.0,
    "reciprocal": true,
    "offset": 0,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s10p_1p1.grafstrom1983",
-   "row": "sr88.lifetime.5s10p_1p1.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "10_1P1",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s13d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s13d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "13_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s14d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s14d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "14_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s14d_3d2.grafstrom1983",
-   "row": "sr88.lifetime.5s14d_3d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "14_3D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s15d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s15d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "15_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s15d_3d2.grafstrom1983",
-   "row": "sr88.lifetime.5s15d_3d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "15_3D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s15s_1s0.grafstrom1983",
-   "row": "sr88.lifetime.5s15s_1s0.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "15_1S0",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s16d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s16d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "16_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s16d_3d2.grafstrom1983",
-   "row": "sr88.lifetime.5s16d_3d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "16_3D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s16s_1s0.grafstrom1983",
-   "row": "sr88.lifetime.5s16s_1s0.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "16_1S0",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s17d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s17d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "17_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s17d_3d2.grafstrom1983",
-   "row": "sr88.lifetime.5s17d_3d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "17_3D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s18d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s18d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "18_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s19d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s19d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "19_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s20d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s20d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "20_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s21d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s21d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "21_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s22d_1d2.grafstrom1983",
-   "row": "sr88.lifetime.5s22d_1d2.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "22_1D2",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "sr88.lifetime.5s7f_1f3.grafstrom1983",
-   "row": "sr88.lifetime.5s7f_1f3.grafstrom1983",
-   "class": "effective_lifetime",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "lifetime",
-    "88Sr",
-    "7_1F3",
-    "--temp",
-    "300"
-   ],
-   "value": "tau_total_with_pi_us",
-   "scale": 1000,
    "judge": true,
    "generated": true
   },

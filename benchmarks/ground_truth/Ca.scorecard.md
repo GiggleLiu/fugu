@@ -1,4 +1,4 @@
-15 judged: 6 pass, 9 fail, 0 no answer. 4 shown for information. 56 not yet mapped.
+24 judged: 7 pass, 17 fail, 0 no answer. 4 shown for information. 55 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -30,6 +30,25 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | ca40.transition_frequency.1s0-1p1.salumbides2011 | 709078373.01 MHz | 0.350000 | 7.09078e8 | 1.19209e-7 | 3.40598e-7 | info | -393.40 | n/a |
 | ca40.transition_frequency.1s0-3p1.wilpers2007 | 455986240494135.8 Hz | 3.40000 | 4.55986e14 | 0.0625000 | 0.0183824 | info | -6824527.37 | n/a |
 
+## hyperfine_constant
+
+N = 8, median r = 75.2451, within 1: 0, within 3: 0, within 10: 1.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| hyperfine_constant | rel 0.120749 | 0 | 0 | 0 | 2 | 6 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca43.hyperfine_constant.3d4s_1d2_a.tang2025 | -17.65 MHz | 0.00200000 | -39.3026 | -21.6526 | 10826.3 | fail |  |  |
+| ca43.hyperfine_constant.3d4s_1d2_b.tang2025 | -4.642 MHz | 0.0120000 | -4.00136 | 0.640639 | 53.3866 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998 | -15.54 MHz | 0.0300000 | -18.4531 | -2.91311 | 97.1036 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998 | -3.48 MHz | 0.130000 | -3.02995 | 0.450055 | 3.46196 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p1_a.tang2025 | -198.871 MHz | 0.00200000 | -185.007 | 13.8638 | 6931.92 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p1_b.tang2025 | 2.672 MHz | 0.0160000 | 2.37228 | -0.299724 | 18.7328 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p2_a.tang2025 | -171.959 MHz | 0.00200000 | -160.440 | 11.5188 | 5759.42 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p2_b.tang2025 | -5.275 MHz | 0.0140000 | -4.70587 | 0.569134 | 40.6525 | fail |  |  |
+
 ## radiative_lifetime
 
 N = 11, median r = 4.95466, within 1: 2 (18.2%), within 3: 4 (36.4%), within 10: 6 (54.5%).
@@ -40,8 +59,8 @@ N = 11, median r = 4.95466, within 1: 2 (18.2%), within 3: 4 (36.4%), within 10:
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 2.81081 | 1.10081 | 36.6938 | fail |  |  |
-| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 2.81081 | 0.510813 | 1.02163 | pass |  |  |
+| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 2.81081 | 1.10081 | 36.6937 | fail |  |  |
+| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 2.81081 | 0.510812 | 1.02162 | pass |  |  |
 | ca.lifetime.4s4d_3d1.jonsson1984 | 13 ns | 0.500000 | 18.3976 | 5.39757 | 10.7951 | fail |  |  |
 | ca.lifetime.4s4d_3d2.jonsson1984 | 13 ns | 0.500000 | 18.4555 | 5.45545 | 10.9109 | fail |  |  |
 | ca.lifetime.4s4d_3d3.jonsson1984 | 13 ns | 0.500000 | 18.5876 | 5.58758 | 11.1752 | fail |  |  |
@@ -51,6 +70,18 @@ N = 11, median r = 4.95466, within 1: 2 (18.2%), within 3: 4 (36.4%), within 10:
 | ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.65438 | 0.119379 | 4.26355 | fail | n/a | n/a |
 | ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 439.093 | 14.0932 | 1.40932 | pass |  |  |
 | ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 439.093 | 9.09318 | 0.909318 | pass |  |  |
+
+## scalar_polarizability
+
+N = 1, median r = 0.564146, within 1: 1, within 3: 1, within 10: 1.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| polarizability | rel 0.0565492 | 0 | 0 | 0 | 1 | 0 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| ca.polarizability.4s2_1s0.miller1976 | 41.9 kHz/(kV/cm)^2 | 4.20000 | 39.5306 | -2.36941 | 0.564146 | pass |  |  |
 
 ## transition_frequency
 
@@ -72,26 +103,20 @@ N = 4, median r = 14.0279, within 1: 2, within 3: 2, within 10: 2.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | c6 | 2 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| hyperfine_constant | 10 | 8 | 0 | 2 rows | rel 0.120749 | 0 | 0 | 0 | 2 | 6 | — |
 | lifetime | 17 | 11 | 0 |  | rel 0.291451 | 0 | 0 | 0 | 4 | 7 | — |
+| polarizability | 7 | 1 | 0 |  | rel 0.0565492 | 0 | 0 | 0 | 1 | 0 | — |
 | transition_frequency | 11 | 6 | 0 |  | rel 2.51704e-7 | 4 | 0 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 16. Unmapped measured rows: 75.
+Unmapped quantities: 14. Unmapped measured rows: 66.
 
 ## Skip reasons
 
 
 ## Why references are unavailable
 
-- `ca43.hyperfine_constant.3d4s_1d2_a.tang2025`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.3d4s_1d2_b.tang2025`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.4s4p_3p1_a.tang2025`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.4s4p_3p1_b.tang2025`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.4s4p_3p2_a.tang2025`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.4s4p_3p2_b.tang2025`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004`. The magnetic-dipole calculation requires one valence electron
-- `ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004`. The magnetic-dipole calculation requires one valence electron
+- `ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
+- `ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
 
 ## No answer reasons
 

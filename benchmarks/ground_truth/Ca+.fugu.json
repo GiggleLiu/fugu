@@ -2,14 +2,7 @@
  "schema_version": 1,
  "element": "Ca+",
  "ground_truth": "Ca+.json",
- "not_available": {
-  "ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998": "The electric-quadrupole operator for B is unavailable",
-  "ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007": "The electric-quadrupole operator for B is unavailable",
-  "ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998": "The electric-quadrupole operator for B is unavailable",
-  "ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998": "The electric-quadrupole operator for B is unavailable",
-  "ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991": "The electric-quadrupole operator for B is unavailable",
-  "ca43+.hyperfine_splitting.4s_2s1_2.arbes1992": "This isotope has no level model for hyperfine intervals; hyperfine supplies A"
- },
+ "not_available": {},
  "skip": {},
  "unreviewed": {
   "ca+.branching_ratio.4p_2p3_2-s_over_d.gallagher1967": "Need the upper and lower states and a fraction, odds or channel ratio convention",
@@ -1787,6 +1780,21 @@
    "generated": true
   },
   {
+   "id": "ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998",
+   "row": "ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca+",
+    "3D3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007",
    "row": "ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007",
    "class": "hyperfine_constant",
@@ -1812,6 +1820,36 @@
     "3D5/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007",
+   "row": "ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca+",
+    "3D5/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998",
+   "row": "ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca+",
+    "3D5/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1922,6 +1960,36 @@
    "generated": true
   },
   {
+   "id": "ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998",
+   "row": "ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca+",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991",
+   "row": "ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "43Ca+",
+    "4P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "ca43+.hyperfine_constant.4s_2s1_2_a.goble1990",
    "row": "ca43+.hyperfine_constant.4s_2s1_2_a.goble1990",
    "class": "hyperfine_constant",
@@ -1963,6 +2031,18 @@
    ],
    "value": "a_mhz",
    "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca43+.hyperfine_splitting.4s_2s1_2.arbes1992",
+   "row": "ca43+.hyperfine_splitting.4s_2s1_2.arbes1992",
+   "class": "hyperfine_splitting",
+   "basis": "model",
+   "cmds": {
+    "a": "hyperfine 43Ca+ 4S1/2"
+   },
+   "expr": "abs((3.5 + 0.5) * a.a_mhz) / 1e-06",
    "judge": true,
    "generated": true
   },

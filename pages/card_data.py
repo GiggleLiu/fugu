@@ -817,21 +817,22 @@ def build_card(element, rows, scores, nuclear, freeze, file_hash=None):
     }
 
 
-def build_cards(database=DATABASE, nuclear_path=NUCLEAR):
+def build_cards(database=DATABASE, nuclear_path=NUCLEAR, scores_dir=None):
     manifest = read_json(database / "MANIFEST.json")
     nuclear = read_json(nuclear_path)
+    score_root = Path(scores_dir) if scores_dir is not None else database
     cards = {}
     for filename, metadata in sorted(manifest["files"].items()):
         data = read_json(database / filename)
         element = data["element"]
-        scores = read_json(database / f"{element}.scores.json")["scores"]
+        scores = read_json(score_root / f"{element}.scores.json")["scores"]
         cards[element] = build_card(element, data["rows"], scores, nuclear, manifest["frozen"],
                                     metadata["sha256"])
     return cards
 
 
-def write_cards(output: Path):
-    cards = build_cards()
+def write_cards(output: Path, scores_dir: Path | None = None):
+    cards = build_cards(scores_dir=scores_dir)
     output.mkdir(parents=True, exist_ok=True)
     for element, card in cards.items():
         (output / f"{element}.card.json").write_text(

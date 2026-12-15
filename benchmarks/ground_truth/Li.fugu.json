@@ -3,16 +3,6 @@
  "element": "Li",
  "ground_truth": "Li.json",
  "not_available": {
-  "li6.hyperfine_constant.2p3_2.b.orth1974.via_allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.2p3_2.b.carlsson1989.via_allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.2p3_2.b.orth1975.via_allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.2p3_2.b.shimizu1987.via_allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.2p3_2.b.umfer1992.via_allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.2p3_2.b.wavg.allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.2p3_2.b.windholz1990.via_allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.3p3_2.b.isler1969.via_allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.3p3_2.b.nagourney1978.via_allegrini2022": "The electric-quadrupole operator for B is unavailable",
-  "li7.hyperfine_constant.3p3_2.b.wavg.allegrini2022": "The electric-quadrupole operator for B is unavailable",
   "li7.tuneout_wavelength.2s1_2_f2.scalar.copenhaver2019": "The reported scalar detuning uses a resolved D1 F'=2 reference line. tuneout treats the D1 excited hyperfine levels together",
   "li7.tuneout_wavelength.2s1_2_f2_mf0.sigma_pol.copenhaver2019": "The measured zero includes a polarization-dependent tensor shift and is a detuning from the resolved D1 F'=2 line"
  },
@@ -33,15 +23,7 @@
   "li.line_strength.2p_3d.schmitt": "Need to identify the fugu output and verify its other:line_strength convention",
   "li.line_strength.2p_3s.schmitt": "Need to identify the fugu output and verify its other:line_strength convention",
   "li.line_strength.2s_2p.schmitt": "Need to identify the fugu output and verify its other:line_strength convention",
-  "li.polarizability.2s1_2.molof1974.via_miffre2006": "Unit 'x10^-30 m^3' has no verified conversion for this output",
   "li.tensor_polarizability.2p3_2.windholz1992": "Need the isotope and tensor response convention for a supported CLI state",
-  "li6.fine_structure_interval.2p.brog1967.via_brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li6.fine_structure_interval.2p.brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li6.fine_structure_interval.2p.das2007.via_brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li6.fine_structure_interval.2p.li2020": "Need the full interval between hyperfine centres of gravity",
-  "li6.fine_structure_interval.2p.noble2006.via_brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li6.fine_structure_interval.2p.sansonetti2011.via_brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li6.fine_structure_interval.2p.walls2003.via_brown2013": "Need the full interval between hyperfine centres of gravity",
   "li6.transition_frequency.2p1_2-3s1_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li6.transition_frequency.2p1_2-4s1_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li6.transition_frequency.2p1_2-5s1_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
@@ -64,13 +46,6 @@
   "li6.transition_frequency.3s1_2-3p3_2.radziemski1995.via_nasiri2023": "Does the frequency join the hyperfine centres of gravity or specific F components?",
   "li6.two_photon_hfs_interval.2s-3s.bushaw2003.via_noertershaeuser2011": "Need to identify the fugu output and verify its other:two_photon_hyperfine_interval convention",
   "li6.two_photon_hfs_interval.2s-3s.noertershaeuser2011": "Need to identify the fugu output and verify its other:two_photon_hyperfine_interval convention",
-  "li7.fine_structure_interval.10p.oxley2010": "Need the full interval between hyperfine centres of gravity",
-  "li7.fine_structure_interval.2p.brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li7.fine_structure_interval.2p.das2007.via_brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li7.fine_structure_interval.2p.noble2006.via_brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li7.fine_structure_interval.2p.orth1975.via_brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013": "Need the full interval between hyperfine centres of gravity",
-  "li7.fine_structure_interval.2p.walls2003.via_brown2013": "Need the full interval between hyperfine centres of gravity",
   "li7.ionization_energy.bushaw2007.via_oxley2010": "Does the ionization limit start from the ground hyperfine centre of gravity?",
   "li7.level_energy.10p.ballard2001.via_oxley2010": "State '10p' needs an unambiguous fine-structure J and no resolved F",
   "li7.level_energy.10p.france1930.via_oxley2010": "State '10p' needs an unambiguous fine-structure J and no resolved F",
@@ -82,9 +57,6 @@
   "li7.level_energy.15p.oxley2010apb": "State '15p' needs an unambiguous fine-structure J and no resolved F",
   "li7.level_energy.8p.oxley2010apb": "State '8p' needs an unambiguous fine-structure J and no resolved F",
   "li7.level_energy.9p.oxley2010apb": "State '9p' needs an unambiguous fine-structure J and no resolved F",
-  "li7.polarizability_difference.2s-2p1_2.hunter1991": "Need a static dipole component with a verified frequency and response convention",
-  "li7.polarizability_difference.2s-2p1_2.windholz1992": "Need a static dipole component with a verified frequency and response convention",
-  "li7.polarizability_difference.2s-2p3_2.windholz1992": "Need a static dipole component with a verified frequency and response convention",
   "li7.quantum_defect.10p.oxley2010": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "li7.quantum_defect.11p.oxley2010apb": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "li7.quantum_defect.12p.oxley2010apb": "Does the reference name a definite fine-structure series and Ritz coefficient?",
@@ -124,6 +96,22 @@
  },
  "mappings": [
   {
+   "id": "li.polarizability.2s1_2.molof1974.via_miffre2006",
+   "row": "li.polarizability.2s1_2.molof1974.via_miffre2006",
+   "class": "scalar_polarizability",
+   "basis": "fugu CLI model, reference isotope 7Li (highest catalog natural abundance)",
+   "cmd": [
+    "pol",
+    "7Li",
+    "2S1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "sigma": "uncertainty.alpha_scalar_au_unc",
+   "scale": 0.14818471147216278,
+   "judge": true,
+   "generated": true
+  },
+  {
    "id": "li.polarizability.2s1_2.molof1974.via_mitroy2010",
    "row": "li.polarizability.2s1_2.molof1974.via_mitroy2010",
    "class": "scalar_polarizability",
@@ -138,6 +126,182 @@
    "scale": 1.0,
    "judge": true,
    "generated": true
+  },
+  {
+   "id": "li6.fine_structure_interval.2p.brog1967.via_brown2013",
+   "row": "li6.fine_structure_interval.2p.brog1967.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "6Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "6Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.fine_structure_interval.2p.brown2013",
+   "row": "li6.fine_structure_interval.2p.brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "6Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "6Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.fine_structure_interval.2p.das2007.via_brown2013",
+   "row": "li6.fine_structure_interval.2p.das2007.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "6Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "6Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.fine_structure_interval.2p.li2020",
+   "row": "li6.fine_structure_interval.2p.li2020",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "6Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "6Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.fine_structure_interval.2p.noble2006.via_brown2013",
+   "row": "li6.fine_structure_interval.2p.noble2006.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "6Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "6Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.fine_structure_interval.2p.sansonetti2011.via_brown2013",
+   "row": "li6.fine_structure_interval.2p.sansonetti2011.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "6Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "6Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.fine_structure_interval.2p.walls2003.via_brown2013",
+   "row": "li6.fine_structure_interval.2p.walls2003.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "6Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "6Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "li6.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
@@ -300,6 +464,21 @@
     "2P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li6.hyperfine_constant.2p3_2.b.orth1974.via_allegrini2022",
+   "row": "li6.hyperfine_constant.2p3_2.b.orth1974.via_allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "6Li",
+    "2P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -907,6 +1086,183 @@
    "generated": true
   },
   {
+   "id": "li7.fine_structure_interval.10p.oxley2010",
+   "row": "li7.fine_structure_interval.10p.oxley2010",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "7Li",
+    "10P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "7Li",
+     "10P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.fine_structure_interval.2p.brown2013",
+   "row": "li7.fine_structure_interval.2p.brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "7Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "7Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.fine_structure_interval.2p.das2007.via_brown2013",
+   "row": "li7.fine_structure_interval.2p.das2007.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "7Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "7Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
+   "id": "li7.fine_structure_interval.2p.noble2006.via_brown2013",
+   "row": "li7.fine_structure_interval.2p.noble2006.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "7Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "7Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.fine_structure_interval.2p.orth1975.via_brown2013",
+   "row": "li7.fine_structure_interval.2p.orth1975.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "7Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "7Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013",
+   "row": "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "7Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "7Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.fine_structure_interval.2p.walls2003.via_brown2013",
+   "row": "li7.fine_structure_interval.2p.walls2003.via_brown2013",
+   "class": "fine_structure_interval",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "level",
+    "7Li",
+    "2P1/2"
+   ],
+   "value": "binding_energy_cm",
+   "sigma": "uncertainty.binding_energy_cm_unc",
+   "scale": 29979.2458,
+   "minus": {
+    "cmd": [
+     "level",
+     "7Li",
+     "2P3/2"
+    ],
+    "value": "binding_energy_cm",
+    "sigma": "uncertainty.binding_energy_cm_unc"
+   },
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
+  },
+  {
    "id": "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
    "row": "li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022",
    "class": "hyperfine_constant",
@@ -1143,6 +1499,96 @@
     "2P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.2p3_2.b.carlsson1989.via_allegrini2022",
+   "row": "li7.hyperfine_constant.2p3_2.b.carlsson1989.via_allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "2P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.2p3_2.b.orth1975.via_allegrini2022",
+   "row": "li7.hyperfine_constant.2p3_2.b.orth1975.via_allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "2P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.2p3_2.b.shimizu1987.via_allegrini2022",
+   "row": "li7.hyperfine_constant.2p3_2.b.shimizu1987.via_allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "2P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.2p3_2.b.umfer1992.via_allegrini2022",
+   "row": "li7.hyperfine_constant.2p3_2.b.umfer1992.via_allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "2P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.2p3_2.b.wavg.allegrini2022",
+   "row": "li7.hyperfine_constant.2p3_2.b.wavg.allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "2P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.2p3_2.b.windholz1990.via_allegrini2022",
+   "row": "li7.hyperfine_constant.2p3_2.b.windholz1990.via_allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "2P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -1428,6 +1874,51 @@
     "3P3/2"
    ],
    "value": "a_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.3p3_2.b.isler1969.via_allegrini2022",
+   "row": "li7.hyperfine_constant.3p3_2.b.isler1969.via_allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.3p3_2.b.nagourney1978.via_allegrini2022",
+   "row": "li7.hyperfine_constant.3p3_2.b.nagourney1978.via_allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
+   "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.hyperfine_constant.3p3_2.b.wavg.allegrini2022",
+   "row": "li7.hyperfine_constant.3p3_2.b.wavg.allegrini2022",
+   "class": "hyperfine_constant",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "hyperfine",
+    "7Li",
+    "3P3/2"
+   ],
+   "value": "b_mhz",
    "scale": 1.0,
    "judge": true,
    "generated": true
@@ -2119,6 +2610,75 @@
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
    "scale": 1.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.polarizability_difference.2s-2p1_2.hunter1991",
+   "row": "li7.polarizability_difference.2s-2p1_2.hunter1991",
+   "class": "differential_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "7Li",
+    "2P1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "pol",
+     "7Li",
+     "2S1/2"
+    ],
+    "value": "alpha_scalar_au"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.polarizability_difference.2s-2p1_2.windholz1992",
+   "row": "li7.polarizability_difference.2s-2p1_2.windholz1992",
+   "class": "differential_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "7Li",
+    "2P1/2"
+   ],
+   "value": "alpha_scalar_au",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "pol",
+     "7Li",
+     "2S1/2"
+    ],
+    "value": "alpha_scalar_au"
+   },
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "li7.polarizability_difference.2s-2p3_2.windholz1992",
+   "row": "li7.polarizability_difference.2s-2p3_2.windholz1992",
+   "class": "differential_polarizability",
+   "basis": "fugu CLI model",
+   "cmd": [
+    "pol",
+    "7Li",
+    "2P3/2"
+   ],
+   "value": "alpha_scalar_au",
+   "scale": 1.0,
+   "minus": {
+    "cmd": [
+     "pol",
+     "7Li",
+     "2S1/2"
+    ],
+    "value": "alpha_scalar_au"
+   },
    "judge": true,
    "generated": true
   },

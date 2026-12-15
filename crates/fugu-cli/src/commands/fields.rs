@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use anyhow::{bail, Result};
+use anyhow::{bail, ensure, Result};
 use serde::Serialize;
 
 use fugu::constants::HA_TO_CM;
@@ -17,6 +17,14 @@ use crate::{
     load_species, parse_field_state, refuse_f, resolve_species_and_state, with_methods, Cli,
     Commands,
 };
+
+fn validate_magnetic_projection(flag: &str, m: f64, j: f64) -> Result<()> {
+    ensure!(
+        m.is_finite() && m.abs() <= j + 1.0e-9 && ((j - m) - (j - m).round()).abs() < 1.0e-6,
+        "invalid magnetic projection {flag}={m} for J={j} (expected -J..=J in integer steps)"
+    );
+    Ok(())
+}
 
 pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
     match &cli.command {
@@ -497,19 +505,62 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
         Commands::Stark { species, state, e_min, e_max, steps, mj, dn, l_max } => {
             let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
             let sp = parse_field_state("stark", &state_str, &data)?;
+            let resolve_l_max = || -> Result<usize> {
+                if let Some(explicit) = *l_max {
+                    ensure!(
+                        explicit >= sp.l,
+                        "--l-max={explicit} excludes target state {state_str} (l={})",
+                        sp.l
+                    );
+                    Ok(explicit)
+                } else {
+                    Ok(4usize.max(sp.l.saturating_add(1)))
+                }
+            };
             let res = if data.is_one_valence() {
+                let effective_l_max = resolve_l_max()?;
+                let n_min = data.n_base(sp.l);
+                ensure!(
+                    sp.n >= n_min,
+                    "state {state_str} is below the lowest valence shell (n_base({}) = {n_min}) for {}",
+                    sp.l,
+                    data.species
+                );
                 let mj_v = mj.unwrap_or(sp.j);
+                validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                compute_stark_map(
-                    &atom, sp.n, sp.l, sp.j, mj_v, *e_min, *e_max, *steps, *dn, *l_max,
-                )
+                let map = compute_stark_map(
+                    &atom,
+                    sp.n,
+                    sp.l,
+                    sp.j,
+                    mj_v,
+                    *e_min,
+                    *e_max,
+                    *steps,
+                    *dn,
+                    effective_l_max,
+                );
+                ensure!(
+                    map.basis_size > 0,
+                    "target state {state_str} (mj={mj_v}) is outside the valid valence basis of {}",
+                    map.species
+                );
+                map
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
+                ensure!(
+                    l_max.is_none(),
+                    "--l-max is not supported for F-resolved divalent MQDT Stark maps"
+                );
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.level_resolved(&sp)?;
                 let mf_v = mj.unwrap_or(lv.f);
+                validate_magnetic_projection("--mj", mf_v, lv.f)?;
                 hf.compute_stark_map(&lv, mf_v, *e_min, *e_max, *steps, *dn)?
             } else {
+                let effective_l_max = resolve_l_max()?;
                 let mj_v = mj.unwrap_or(sp.j);
+                validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = DivalentAtom::new(data)?;
                 atom.compute_stark_map(
                     sp.n,
@@ -521,7 +572,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     *e_max,
                     *steps,
                     *dn,
-                    *l_max,
+                    effective_l_max,
                 )?
             };
             let unc = stark_unc(&res);
@@ -566,16 +617,33 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
             let sp = parse_field_state("zeeman", &state_str, &data)?;
             let res = if data.is_one_valence() {
+                let n_min = data.n_base(sp.l);
+                ensure!(
+                    sp.n >= n_min,
+                    "state {state_str} is below the lowest valence shell (n_base({}) = {n_min}) for {}",
+                    sp.l,
+                    data.species
+                );
                 let mj_v = mj.unwrap_or(sp.j);
+                validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
-                compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn)
+                let map =
+                    compute_zeeman_map(&atom, sp.n, sp.l, sp.j, mj_v, *b_min, *b_max, *steps, *dn);
+                ensure!(
+                    map.basis_size > 0,
+                    "target state {state_str} (mj={mj_v}) is outside the valid valence basis of {}",
+                    map.species
+                );
+                map
             } else if sp.f.is_some() && data.nuclear_spin_i.value > 0.0 {
                 let hf = HyperfineMqdtAtom::new(data)?;
                 let lv = hf.level_resolved(&sp)?;
                 let mf_v = mj.unwrap_or(lv.f);
+                validate_magnetic_projection("--mj", mf_v, lv.f)?;
                 hf.compute_zeeman_map(&lv, mf_v, *b_min, *b_max, *steps)?
             } else {
                 let mj_v = mj.unwrap_or(sp.j);
+                validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = DivalentAtom::new(data)?;
                 atom.compute_zeeman_map(
                     sp.n,

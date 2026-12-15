@@ -293,9 +293,9 @@ pub(crate) enum Commands {
         /// Principal quantum number basis window ±dn
         #[arg(long, default_value_t = 2)]
         dn: usize,
-        /// Maximum orbital angular momentum included in Stark manifold
-        #[arg(long, default_value_t = 4)]
-        l_max: usize,
+        /// Maximum orbital angular momentum included in Stark manifold (defaults to max(4, l + 1))
+        #[arg(long)]
+        l_max: Option<usize>,
     },
     /// Compute linear Zeeman and diamagnetic shifts in an external magnetic field
     Zeeman {

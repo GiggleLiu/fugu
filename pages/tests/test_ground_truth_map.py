@@ -322,7 +322,7 @@ class GroundTruthMapTest(unittest.TestCase):
 
     def test_hyperfine_a_and_intervals_use_the_calculated_mhz(self):
         atoms = {"87Rb": {"class": "alkali", "nuclear_spin_I": 99}}
-        nuclear = {"87Rb": {"spin": {"value": "3/2"}}}
+        nuclear = {"87Rb": {"spin": {"value": "3/2"}, "Q_barn": {"value": "0.1335"}}}
         rows = [
             row("a", species="87Rb", quantity="hyperfine_constant", states=["5^2S1/2"], convention="A", unit="kHz"),
             row("magnitude", species="87Rb", quantity="hyperfine_constant", states=["5^2S1/2"],
@@ -331,14 +331,45 @@ class GroundTruthMapTest(unittest.TestCase):
                 convention="A", value=-10, printed="-10(1) MHz",
                 note="sign assigned by the survey from a scaling law"),
             row("splitting", species="87Rb", quantity="hyperfine_splitting", states=["5S1/2"], unit="mHz"),
-            row("b", species="87Rb", quantity="hyperfine_constant", states=["5P3/2"], convention="B"),
+            row("splitting-rev", species="87Rb", quantity="hyperfine_splitting",
+                states=["5S1/2"], convention="E(F=1) - E(F=2)", unit="MHz"),
+            row("splitting-unsigned-neg", species="87Rb", quantity="hyperfine_splitting",
+                states=["5S1/2"], convention="zero-field splitting", value=-6834.0, unit="MHz"),
+            row("b", species="87Rb", quantity="hyperfine_constant", states=["5P3/2"], convention="B", unit="MHz"),
             row("c", species="87Rb", quantity="other:hyperfine_constant_C", states=["5P3/2"], convention="C"),
+            row("large-j-f", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="E(F=3) - E(F=2)", unit="MHz"),
+            row("large-j-delta-only", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2"], convention="Delta nu_3-2", unit="MHz"),
+            row("large-j-rev", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="zero-field splitting E(F=2) - E(F=3)", unit="MHz"),
+            row("large-j-printed-abs", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="E(F=2) - E(F=3)", printed="|87.0(1)| MHz", unit="MHz"),
+            row("large-j-unsigned-formula", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="unsigned |E(F=2) - E(F=3)|", unit="MHz"),
+            row("large-j-bad-mag", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=1 - F=2"], printed="|51.6(1)| MHz",
+                source={"locator": "Delta nu_3-2"}, unit="MHz"),
+            row("large-j-abs", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="zero-field splitting", unit="MHz"),
+            row("large-j-ambig", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2 F=2 - F=3"], convention="F'=2 - F'=3 interval Delta_D", unit="MHz"),
+            row("large-j-lewty-neg", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2"], convention="column header -deltaW (Hz), transition F=0 -> F=1", unit="MHz"),
+            row("large-j-lewty-pos", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2"], convention="deltaW, transition F=0 -> F=1", unit="MHz"),
             row("large-j", species="87Rb", quantity="hyperfine_splitting", states=["5P3/2"]),
             row("large-j-suffix", species="87Rb", quantity="hyperfine_splitting", states=["6H11/2"]),
             row("uncatalogued", species="85Rb", quantity="hyperfine_constant", states=["5S1/2"], convention="A"),
         ]
         result = rules.build({"element": "Rb", "rows": rows}, {}, atoms, {}, nuclear, {"a": "only statistical"})
-        a, assigned, magnitude, split = result["mappings"]
+        by_id = {entry["id"]: entry for entry in result["mappings"]}
+        a = by_id["a"]
+        assigned = by_id["assigned-sign"]
+        b = by_id["b"]
+        large_j_f = by_id["large-j-f"]
+        magnitude = by_id["magnitude"]
+        split = by_id["splitting"]
         self.assertEqual(a["cmd"], ["hyperfine", "87Rb", "5S1/2"])
         self.assertEqual(a["value"], "a_mhz")
         self.assertEqual(a["scale"], 1000)
@@ -349,16 +380,30 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(magnitude["value"], "a_mhz")
         self.assertTrue(assigned["abs"])
         self.assertEqual(assigned["scale"], -1)
+        self.assertEqual(b["cmd"], ["hyperfine", "87Rb", "5P3/2"])
+        self.assertEqual(b["value"], "b_mhz")
+        self.assertEqual(large_j_f["cmds"], {"a": "hyperfine 87Rb 5P3/2"})
+        self.assertEqual(large_j_f["expr"], "(3 * a.a_mhz + 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-delta-only"]["expr"], "(3 * a.a_mhz + 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-rev"]["expr"], "(-3 * a.a_mhz - 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-printed-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
+        self.assertEqual(by_id["large-j-unsigned-formula"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
+        self.assertEqual(by_id["large-j-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
+        self.assertEqual(by_id["large-j-lewty-neg"]["expr"], "(1 * a.a_mhz - 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-lewty-pos"]["expr"], "(-1 * a.a_mhz + 1 * a.b_mhz)")
         self.assertEqual(split["cmds"], {"a": "hyperfine 87Rb 5S1/2"})
         self.assertEqual(split["expr"], "(1.5 + 0.5) * a.a_mhz / 1e-09")
+        self.assertEqual(by_id["splitting-rev"]["expr"], "-(1.5 + 0.5) * a.a_mhz")
+        self.assertEqual(by_id["splitting-unsigned-neg"]["expr"], "abs((1.5 + 0.5) * a.a_mhz)")
         padded = row("padded-j", species="87Rb", quantity="hyperfine_splitting",
                      states=["5S01/2"], unit="MHz")
         self.assertEqual(rules.hyperfine_mapping(padded, atoms, nuclear)["expr"], "(1.5 + 0.5) * a.a_mhz")
         reasons = result["not_available"]
-        self.assertIn("quadrupole", reasons["b"])
         self.assertIn("octupole", reasons["c"])
-        self.assertIn("quadrupole", reasons["large-j"])
-        self.assertIn("quadrupole", reasons["large-j-suffix"])
+        self.assertIn("Need two explicit F levels", reasons["large-j"])
+        self.assertIn("Need two explicit F levels", reasons["large-j-suffix"])
+        self.assertIn("sign or subtraction order", result["unreviewed"]["large-j-ambig"])
+        self.assertIn("disagrees with the state F levels", reasons["large-j-bad-mag"])
         self.assertIn("outside the fugu catalog", reasons["uncatalogued"])
 
     def test_hyperfine_A_uses_evaluated_isotope_outside_catalog(self):
@@ -371,9 +416,17 @@ class GroundTruthMapTest(unittest.TestCase):
         entry = rules.hyperfine_mapping(requested, {"223Fr": atom}, {"210Fr": nucleus})
         self.assertEqual(entry["cmd"], ["hyperfine", "210Fr", "7S1/2"])
         self.assertEqual(entry["value"], "a_mhz")
-        with self.assertRaisesRegex(rules.Unreviewed, "no level model for hyperfine intervals"):
-            rules.hyperfine_mapping({**requested, "quantity": "hyperfine_splitting"},
-                                    {"223Fr": atom}, {"210Fr": nucleus})
+        splitting = rules.hyperfine_mapping(
+            {**requested, "quantity": "hyperfine_splitting", "unit": "MHz"},
+            {"223Fr": atom}, {"210Fr": nucleus},
+        )
+        self.assertEqual(splitting["cmds"], {"a": "hyperfine 210Fr 7S1/2"})
+        self.assertEqual(splitting["expr"], "(6 + 0.5) * a.a_mhz")
+        no_mu = {"spin": {"value": "6"}, "Q_barn": {"value": "0.19"}, "r_rms_fm": {"value": "5.55"}}
+        b_req = row("b-nomu", species="210Fr", quantity="hyperfine_constant",
+                    states=["7p 2P3/2"], convention="B")
+        with self.assertRaisesRegex(rules.Unreviewed, "magnetic moment"):
+            rules.hyperfine_mapping(b_req, {"223Fr": atom}, {"210Fr": no_mu})
 
     def test_hyperfine_mapping_feeds_explicit_ritz_table_for_diffuse_alkali_states(self):
         atom = {
@@ -413,12 +466,125 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(entry["cmd"], ["transition", "87Rb", "5S1/2_F2", "5P1/2_F1"])
         with self.assertRaisesRegex(rules.Unreviewed, "other endpoint"):
             rules.transition_frequency({**reference, "states": ["5S1/2 F=2", "5P1/2"]}, atom)
-        with self.assertRaisesRegex(rules.Unreviewed, "quadrupole constant B"):
-            rules.transition_frequency({**reference, "states": ["5S1/2 F=2", "5P3/2 F=3"]}, atom)
+        quad = rules.transition_frequency(
+            {**reference, "states": ["5S1/2 F=2", "5P3/2 F=3"]}, atom
+        )
+        self.assertEqual(quad["cmd"], ["transition", "87Rb", "5S1/2_F2", "5P3/2_F3"])
+        rb_with_z = {**atom, "Z": {"value": 37}}
+        with self.assertRaisesRegex(rules.Unreviewed, "Dirac-Fock radial box"):
+            rules.transition_frequency(
+                {**reference, "states": ["5P3/2 F=3", "19S1/2 F=2"]}, rb_with_z
+            )
+        with self.assertRaisesRegex(rules.Unreviewed, "Dirac-Fock radial box"):
+            rules.transition_frequency(
+                {**reference, "states": ["5P3/2 F=3", "6G9/2 F=5"]}, rb_with_z
+            )
+        h_atom = {"class": "alkali", "Z": {"value": 1}, "nuclear_spin_I": 0.5}
+        h_trans = rules.transition_frequency(
+            row("h-1s-6s", species="1H", quantity="transition_frequency",
+                states=["1S1/2 F=1", "6S1/2 F=1"], unit="GHz"),
+            h_atom,
+        )
+        self.assertEqual(h_trans["cmd"], ["transition", "1H", "1S1/2_F1", "6S1/2_F1", "--bound-qed"])
         entry = rules.transition_frequency(
             {**reference, "states": ["5S1/2 F=2", "5P3/2 (center of gravity)"]}, atom
         )
         self.assertEqual(entry["cmd"][-1], "5P3/2")
+
+    def test_polarizability_cgs_si_units_tuneout_and_divalent_hyperfine(self):
+        k_atom = {"class": "alkali", "Z": {"value": 19}, "nuclear_spin_I": 1.5}
+        pol_cgs = row("pol-cgs", species="39K", quantity="polarizability",
+                      states=["4S1/2"], unit="x10^-24 cm^3",
+                      convention="static dipole polarizability")
+        pol_entry = rules.polarizability(pol_cgs, k_atom)
+        self.assertEqual(pol_entry["cmd"], ["pol", "39K", "4S1/2"])
+        self.assertEqual(pol_entry["value"], "alpha_scalar_au")
+        self.assertAlmostEqual(
+            pol_entry["scale"], (rules.CODATA_2022["bohr_m"] * 1e10) ** 3, places=9
+        )
+
+        pol_diff = row("pol-diff", species="7Li", quantity="polarizability",
+                       states=["2S1/2", "2P1/2"], unit="kHz/(kV/cm)^2",
+                       convention="differential static scalar polarizability alpha(2P1/2) - alpha(2S1/2)")
+        diff_entry = rules.polarizability(pol_diff, k_atom)
+        self.assertEqual(diff_entry["cmd"], ["pol", "7Li", "2P1/2"])
+        self.assertEqual(diff_entry["minus"]["cmd"], ["pol", "7Li", "2S1/2"])
+
+        tuneout = row("to-k", species="39K", quantity="tuneout_wavelength",
+                      states=["4S1/2"], unit="nm",
+                      conditions="zero-field, linearly polarized",
+                      convention="ground-state centroid scalar polarizability tune-out vacuum wavelength between D1 and D2")
+        to_entry = rules.tuneout_wavelength(tuneout, k_atom)
+        self.assertEqual(to_entry["cmd"], ["tuneout", "39K"])
+        self.assertEqual(to_entry["value"], "wavelength_nm")
+        with self.assertRaisesRegex(rules.Unreviewed, "explicitly in vacuum"):
+            rules.tuneout_wavelength({**tuneout, "convention": "scalar polarizability between D1 and D2 in air"}, k_atom)
+        with self.assertRaisesRegex(rules.Unreviewed, "scalar D1–D2 zero"):
+            rules.tuneout_wavelength({**tuneout, "convention": "longest tune-out vacuum wavelength"}, k_atom)
+        with self.assertRaisesRegex(rules.Unreviewed, "hyperfine sublevel"):
+            rules.tuneout_wavelength(
+                {**tuneout, "conditions": "F=3, zero-field"}, k_atom
+            )
+        with self.assertRaisesRegex(rules.Unreviewed, "hyperfine-centroid convention"):
+            rules.tuneout_wavelength(
+                {**tuneout, "convention": "scalar polarizability tune-out vacuum wavelength between D1 and D2"},
+                k_atom,
+            )
+        with self.assertRaisesRegex(rules.Unreviewed, "disagrees with F"):
+            rules.tuneout_wavelength(
+                {**tuneout, "states": ["4S1/2 F=2"], "conditions": "F=1, zero-field"},
+                k_atom,
+            )
+        with self.assertRaisesRegex(rules.Unreviewed, "isotope-shift model"):
+            rules.resolve_isotope(
+                {**tuneout, "species": "K"},
+                {"39K": k_atom},
+                {"39K": {"abundance_percent": {"value": 93.2581}}},
+            )
+
+        sr_atom = {"class": "divalent", "Z": {"value": 38}, "nuclear_spin_I": 4.5}
+        sr_nuc = {"87Sr": {"spin": {"value": "9/2"}, "Q_barn": {"value": "0.305"}}}
+        sr_b = row("sr-b", species="87Sr", quantity="hyperfine_constant",
+                   states=["5s5p 3P1"], convention="B", unit="MHz")
+        self.assertEqual(
+            rules.hyperfine_mapping(sr_b, {"87Sr": sr_atom}, sr_nuc)["cmd"],
+            ["hyperfine", "87Sr", "5_3P1"],
+        )
+        self.assertEqual(
+            rules.hyperfine_mapping(sr_b, {"87Sr": sr_atom}, sr_nuc)["value"],
+            "b_mhz",
+        )
+        sr_high = row("sr-hi", species="87Sr", quantity="hyperfine_constant",
+                      states=["5s5d 3D1"], convention="A", unit="MHz")
+        with self.assertRaisesRegex(rules.Unreviewed, "principal valence states"):
+            rules.hyperfine_mapping(sr_high, {"87Sr": sr_atom}, sr_nuc)
+
+        sr_life = row("sr-life", species="88Sr", quantity="lifetime",
+                      states=["5s10p 1P1"], unit="us", conditions="300 K blackbody radiation")
+        with self.assertRaisesRegex(rules.NotAvailable, "photoionization"):
+            rules.lifetime(sr_life, sr_atom)
+        sr_atoms = {"88Sr": {**sr_atom, "nuclear_spin_I": 0.0}}
+        first_build = rules.build({"element": "Sr", "rows": [sr_life]}, {}, sr_atoms, {})
+        self.assertIn("sr-life", first_build["not_available"])
+        sr_life_0k = {**sr_life, "conditions": "natural lifetime"}
+        rebuilt = rules.build({"element": "Sr", "rows": [sr_life_0k]}, first_build, sr_atoms, {})
+        self.assertNotIn("sr-life", rebuilt["not_available"])
+        self.assertEqual([m["row"] for m in rebuilt["mappings"]], ["sr-life"])
+
+        yb_atom = {"class": "divalent", "Z": {"value": 70}, "nuclear_spin_I": 0.0}
+        yb_half = row("yb-half", species="174Yb", quantity="transition_frequency",
+                      states=["6s2 1S0", "6s30s 1S0"], unit="GHz",
+                      convention="printed value is half the frequency interval between the two states")
+        half_entry = rules.transition_frequency(yb_half, yb_atom)
+        self.assertAlmostEqual(half_entry["scale"], 0.5)
+
+        yb_kuroda = row("yb-kuroda", species="174Yb", quantity="stark_polarizability",
+                        states=["6s40d 1D2"], unit="h mHz/(V/cm)^2 (alpha0/nu6s^7)",
+                        conditions="m_J = 0",
+                        convention="Delta E = -(1/2) alpha0 F^2")
+        kuroda_entry = rules.stark_polarizability(yb_kuroda, yb_atom)
+        self.assertEqual(kuroda_entry["cmds"], {"a": "stark 174Yb 40_1D2 --mj 0", "b": "level 174Yb 40_1D2"})
+        self.assertIn("b.nu", kuroda_entry["expr"])
 
     def test_principal_fj_separation_uses_the_printed_reference_and_sign(self):
         reference = row("interval", species="87Sr", quantity="other:level_separation",

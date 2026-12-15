@@ -143,6 +143,12 @@ fn test_d2_transition_reports_linewidth_and_branching_ratio() {
     let d = t.cells.iter().find(|c| c.key.ends_with("reduced_e1_ea0")).unwrap();
     assert_eq!(d.key, "transitions.1S1/2-2P3/2.reduced_e1_ea0");
     assert_eq!(d.method, Method::SemiEmpirical);
+    assert!(
+        d.value > 0.0,
+        "catalog reduced E1 cell should report unsigned magnitude, got {}",
+        d.value
+    );
+    assert_eq!(d.json_path, "");
     assert_eq!(d.reference.as_ref().unwrap().citation, "Synthetic dipole reference");
     let a = t.cells.iter().find(|c| c.key.ends_with("einstein_a_s_inv")).unwrap();
     let w = t.cells.iter().find(|c| c.key.ends_with("linewidth_mhz")).unwrap();

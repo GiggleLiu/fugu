@@ -12,7 +12,7 @@
       "status": "fail",
       "reference": 1.71,
       "s_ref": 0.03,
-      "calc": 2.8108127124954287,
+      "calc": 2.810812428105844,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -20,7 +20,7 @@
       "s_calc": null,
       "pull": null,
       "absolute_miss": 1.10081,
-      "r": 36.6938,
+      "r": 36.6937,
       "e1_source": "ci"
     },
     {
@@ -34,15 +34,15 @@
       "status": "pass",
       "reference": 2.3,
       "s_ref": 0.5,
-      "calc": 2.8108127124954287,
+      "calc": 2.810812428105844,
       "method": [
         "stored_catalog",
         "dcb_ci"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.510813,
-      "r": 1.02163,
+      "absolute_miss": 0.510812,
+      "r": 1.02162,
       "e1_source": "ci"
     },
     {
@@ -125,7 +125,7 @@
       "status": "pass",
       "reference": 4.6,
       "s_ref": 0.14,
-      "calc": 4.654379486539368,
+      "calc": 4.6543794857807255,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -147,7 +147,7 @@
       "status": "fail",
       "reference": 3.4,
       "s_ref": 0.2,
-      "calc": 4.390931824220003,
+      "calc": 4.390931808117402,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -180,6 +180,26 @@
       "absolute_miss": 81.7123,
       "r": 12.9702,
       "e1_source": "coulomb, coulomb_low_level"
+    },
+    {
+      "id": "ca.polarizability.4s2_1s0.miller1976",
+      "row": "ca.polarizability.4s2_1s0.miller1976",
+      "class": "scalar_polarizability",
+      "basis": "fugu CLI model, reference isotope 40Ca (highest catalog natural abundance)",
+      "quantity": "polarizability",
+      "unit": "kHz/(kV/cm)^2",
+      "judge": true,
+      "status": "pass",
+      "reference": 41.9,
+      "s_ref": 4.2,
+      "calc": 39.5305875491005,
+      "method": [
+        "ci_rpa"
+      ],
+      "s_calc": 0.593083,
+      "pull": -0.558604,
+      "absolute_miss": 2.36941,
+      "r": 0.564146
     },
     {
       "id": "ca40.c6.1s0_1s0.allard",
@@ -228,7 +248,7 @@
       "status": "fail",
       "reference": 4.535,
       "s_ref": 0.028,
-      "calc": 4.654379486539368,
+      "calc": 4.6543794857807255,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -250,7 +270,7 @@
       "status": "pass",
       "reference": 425.0,
       "s_ref": 10.0,
-      "calc": 439.09318242200027,
+      "calc": 439.0931808117402,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -272,7 +292,7 @@
       "status": "pass",
       "reference": 430.0,
       "s_ref": 10.0,
-      "calc": 439.09318242200027,
+      "calc": 439.0931808117402,
       "method": [
         "stored_catalog",
         "dcb_ci"
@@ -408,6 +428,166 @@
       "absolute_miss": 244.843,
       "r": 27.2048,
       "e1_source": "ci"
+    },
+    {
+      "id": "ca43.hyperfine_constant.3d4s_1d2_a.tang2025",
+      "row": "ca43.hyperfine_constant.3d4s_1d2_a.tang2025",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": -17.65,
+      "s_ref": 0.002,
+      "calc": -39.302554864500195,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 21.6526,
+      "r": 10826.3
+    },
+    {
+      "id": "ca43.hyperfine_constant.3d4s_1d2_b.tang2025",
+      "row": "ca43.hyperfine_constant.3d4s_1d2_b.tang2025",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": -4.642,
+      "s_ref": 0.012,
+      "calc": -4.001360940306676,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.640639,
+      "r": 53.3866
+    },
+    {
+      "id": "ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998",
+      "row": "ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": -15.54,
+      "s_ref": 0.03,
+      "calc": -18.45310827152243,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 2.91311,
+      "r": 97.1036
+    },
+    {
+      "id": "ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998",
+      "row": "ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": -3.48,
+      "s_ref": 0.13,
+      "calc": -3.02994549310559,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.450055,
+      "r": 3.46196
+    },
+    {
+      "id": "ca43.hyperfine_constant.4s4p_3p1_a.tang2025",
+      "row": "ca43.hyperfine_constant.4s4p_3p1_a.tang2025",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": -198.871,
+      "s_ref": 0.002,
+      "calc": -185.00716879571215,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 13.8638,
+      "r": 6931.92
+    },
+    {
+      "id": "ca43.hyperfine_constant.4s4p_3p1_b.tang2025",
+      "row": "ca43.hyperfine_constant.4s4p_3p1_b.tang2025",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": 2.672,
+      "s_ref": 0.016,
+      "calc": 2.372275931512572,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.299724,
+      "r": 18.7328
+    },
+    {
+      "id": "ca43.hyperfine_constant.4s4p_3p2_a.tang2025",
+      "row": "ca43.hyperfine_constant.4s4p_3p2_a.tang2025",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": -171.959,
+      "s_ref": 0.002,
+      "calc": -160.44015321206277,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 11.5188,
+      "r": 5759.42
+    },
+    {
+      "id": "ca43.hyperfine_constant.4s4p_3p2_b.tang2025",
+      "row": "ca43.hyperfine_constant.4s4p_3p2_b.tang2025",
+      "class": "hyperfine_constant",
+      "basis": "fugu CLI model",
+      "quantity": "hyperfine_constant",
+      "unit": "MHz",
+      "judge": true,
+      "status": "fail",
+      "reference": -5.275,
+      "s_ref": 0.014,
+      "calc": -4.705865515503772,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.569134,
+      "r": 40.6525
     }
   ]
 }

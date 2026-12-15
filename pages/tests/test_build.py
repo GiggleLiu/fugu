@@ -164,5 +164,44 @@ class WorkflowCacheTest(unittest.TestCase):
         self.assertIn("atoms/**", key)
 
 
+class GroundTruthMethodFreshnessTest(unittest.TestCase):
+    def test_rejects_obsolete_and_unknown_methods(self):
+        from pages import build as site_build
+
+        with tempfile.TemporaryDirectory() as tmp:
+            scores_dir = Path(tmp)
+            (scores_dir / "Rb.scores.json").write_text(json.dumps({
+                "element": "Rb",
+                "scores": [
+                    {"id": "row.obsolete", "calc": 1.0, "method": ["dcb_hyperfine"]},
+                    {"id": "row.unknown", "calc": 1.0, "method": ["not_a_real_method"]},
+                    {"id": "row.empty_method", "calc": 1.0, "method": []},
+                    {"id": "row.missing_method", "calc": 1.0},
+                    {"id": "row.no_answer", "calc": None, "method": []},
+                    {"id": "row.valid", "calc": 1.0, "method": ["ea_eom_ccsd"]},
+                ],
+            }), encoding="utf-8")
+            errors = site_build.check_ground_truth_method_freshness(scores_dir)
+            self.assertEqual(len(errors), 4)
+            self.assertTrue(any("obsolete method 'dcb_hyperfine'" in e for e in errors))
+            self.assertTrue(any("unknown method 'not_a_real_method'" in e for e in errors))
+            self.assertTrue(any("row.empty_method has numeric calc without method attribution" in e for e in errors))
+            self.assertTrue(any("row.missing_method has numeric calc without method attribution" in e for e in errors))
+            proc, _, _ = build("--no-fugu", "--scores-dir", str(scores_dir))
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("dcb_hyperfine", proc.stderr)
+
+    def test_committed_scores_use_only_live_method_variants(self):
+        from pages import build as site_build
+
+        self.assertEqual(site_build.check_ground_truth_method_freshness(), [])
+
+    def test_empty_scores_dir_fails_instead_of_publishing_unvalidated_committed_cards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, _, _ = build("--no-fugu", "--scores-dir", tmp)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("missing score snapshot", proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

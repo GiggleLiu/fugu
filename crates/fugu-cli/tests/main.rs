@@ -1,5 +1,7 @@
 #[path = "support/command.rs"]
 pub mod command;
+#[path = "ground_truth/mod.rs"]
+pub mod ground_truth;
 
 #[path = "suites/catalog.rs"]
 mod catalog;

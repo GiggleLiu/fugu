@@ -107,3 +107,180 @@ fn test_colmat_eigen_lu_cholesky_and_svd_identities() {
     }
     assert!((&matmul_tr_b(&us, &v) - &rect).norm_l2() < 1.0e-12);
 }
+
+#[test]
+fn test_symmetric_eigen_lowest_matches_full_eigen() {
+    let n = 320;
+    let k = 6;
+    let mut h = Mat::<f64>::zeros(n, n);
+    for i in 0..n {
+        // Diagonally-dominant CI-like spectrum with a close doublet near the bottom.
+        h[(i, i)] = if i == 2 { 1.02 } else { (i as f64) * 0.5 - 2.0 };
+        for j in (i + 1)..n {
+            let v = 0.08 / (1.0 + ((i + j) as f64) * 0.15) * ((i * 7 + j * 13) as f64).sin();
+            h[(i, j)] = v;
+            h[(j, i)] = v;
+        }
+    }
+    let (full_vals, full_vecs) = symmetric_eigen_presym(&h);
+    let (dav_vals, dav_vecs) = symmetric_eigen_lowest(&h, k);
+    assert_eq!(dav_vals.len(), k);
+    assert_eq!(dav_vecs.nrows(), n);
+    assert_eq!(dav_vecs.ncols(), k);
+    for r in 0..k {
+        assert!(
+            (dav_vals[r] - full_vals[r]).abs() < 1.0e-11,
+            "root {r} mismatch: dav={}, full={}",
+            dav_vals[r],
+            full_vals[r]
+        );
+        let ov: f64 = (0..n).map(|i| dav_vecs[(i, r)] * full_vecs[(i, r)]).sum::<f64>().abs();
+        assert!((ov - 1.0).abs() < 1.0e-10, "root {r} eigenvector overlap {ov}");
+    }
+}
+
+#[test]
+fn test_symmetric_eigen_lowest_handles_large_root_count_above_44() {
+    let n = 320;
+    let k = 45;
+    let mut h = Mat::<f64>::zeros(n, n);
+    for i in 0..n {
+        h[(i, i)] = (i as f64) * 0.4 - 5.0;
+        for j in (i + 1)..n {
+            let v = 0.06 / (1.0 + ((i + j) as f64) * 0.2) * ((i * 5 + j * 11) as f64).cos();
+            h[(i, j)] = v;
+            h[(j, i)] = v;
+        }
+    }
+    let (full_vals, _) = symmetric_eigen_presym(&h);
+    let (dav_vals, dav_vecs) = symmetric_eigen_lowest(&h, k);
+    assert_eq!(dav_vals.len(), k);
+    assert_eq!(dav_vecs.ncols(), k);
+    for r in 0..k {
+        assert!(
+            (dav_vals[r] - full_vals[r]).abs() < 1.0e-11,
+            "k={k} root {r} mismatch: dav={}, full={}",
+            dav_vals[r],
+            full_vals[r]
+        );
+    }
+}
+
+#[test]
+fn test_symmetric_eigen_lowest_finds_disconnected_lower_block() {
+    // Disconnected 2x2 block at diagonals 1.1 with off-diagonal 0.2 (eigenvalue 0.9) sitting
+    // above ten isolated diagonals at 1.0, plus remaining diagonals at 2.0.
+    let n = 320;
+    let mut h = Mat::<f64>::zeros(n, n);
+    for i in 0..10 {
+        h[(i, i)] = 1.0;
+    }
+    h[(10, 10)] = 1.1;
+    h[(11, 11)] = 1.1;
+    h[(10, 11)] = 0.2;
+    h[(11, 10)] = 0.2;
+    for i in 12..n {
+        h[(i, i)] = 2.0;
+    }
+    let (vals, vecs) = symmetric_eigen_lowest(&h, 1);
+    assert!(
+        (vals[0] - 0.9).abs() < 1.0e-11,
+        "expected 0.9 from disconnected 2x2 block, got {}",
+        vals[0]
+    );
+    let hv = matmul(&h, &vecs);
+    let res: f64 =
+        (0..n).map(|i| (hv[(i, 0)] - vals[0] * vecs[(i, 0)]).powi(2)).sum::<f64>().sqrt();
+    assert!(res < 1.0e-11, "eigenvector residual {res:.3e}");
+
+    // Harder adversarial case: 30 isolated diagonals at 1.0 AND 30 strongly-coupled high-energy
+    // rows at diag = 10.0 (whose loose L1 Gershgorin bounds drop below 0) crowd out the hidden
+    // disconnected 4x4 block at indices 200..204 (diag = 1.2, off = -0.08 -> eigenvalue 0.96).
+    let mut h2 = Mat::<f64>::zeros(n, n);
+    for i in 0..30 {
+        h2[(i, i)] = 1.0;
+    }
+    for i in 30..60 {
+        h2[(i, i)] = 10.0;
+        for j in (i + 1)..60 {
+            let v = 0.65 * (((i * 17 + j * 31) as f64).sin());
+            h2[(i, j)] = v;
+            h2[(j, i)] = v;
+        }
+    }
+    for i in 60..n {
+        h2[(i, i)] = 2.0 + 0.005 * (i as f64);
+    }
+    for i in 200..204 {
+        h2[(i, i)] = 1.2;
+        for j in 200..204 {
+            if i != j {
+                h2[(i, j)] = -0.08;
+            }
+        }
+    }
+    let (full2, _) = symmetric_eigen_presym(&h2);
+    let (dav2, vecs2) = symmetric_eigen_lowest(&h2, 2);
+    assert!(
+        (dav2[0] - full2[0]).abs() < 1.0e-11,
+        "hidden 4x4 block root 0 mismatch: dav={}, full={}",
+        dav2[0],
+        full2[0]
+    );
+    assert!(
+        (dav2[1] - full2[1]).abs() < 1.0e-11,
+        "hidden 4x4 block root 1 mismatch: dav={}, full={}",
+        dav2[1],
+        full2[1]
+    );
+    let hv2 = matmul(&h2, &vecs2);
+    for r in 0..2 {
+        let res2: f64 =
+            (0..n).map(|i| (hv2[(i, r)] - dav2[r] * vecs2[(i, r)]).powi(2)).sum::<f64>().sqrt();
+        assert!(res2 < 1.0e-11, "hidden block root {r} residual {res2:.3e}");
+    }
+}
+
+#[test]
+fn test_symmetric_eigen_lowest_certifies_high_multiplicity_disconnected_eigenspace() {
+    // 320-dim block-diagonal matrix with a 20x20 block (diag 2.1, off-diag 2.0 -> 19 roots at 0.1
+    // and one at 40.1), ten disconnected 2x2 blocks (diag 3.0, off-diag -4.0 -> tenfold degenerate
+    // eigenvalue -1.0 and tenfold 7.0), and remaining diagonals 3.0. All 20 coordinate seeds come
+    // from the first block (lowest diag, diag - r2, and diag - r1), while four probes can span at
+    // most four directions in the tenfold -1.0 eigenspace. For k = 6, Cholesky inertia certification
+    // detects the incomplete lowest eigenspace and falls back to exact dense diagonalization.
+    let n = 320;
+    let k = 6;
+    let mut h = Mat::<f64>::zeros(n, n);
+    for i in 0..20 {
+        for j in 0..20 {
+            h[(i, j)] = if i == j { 2.1 } else { 2.0 };
+        }
+    }
+    for blk in 0..10 {
+        let a = 20 + 2 * blk;
+        let b = a + 1;
+        h[(a, a)] = 3.0;
+        h[(b, b)] = 3.0;
+        h[(a, b)] = -4.0;
+        h[(b, a)] = -4.0;
+    }
+    for i in 40..n {
+        h[(i, i)] = 3.0;
+    }
+
+    let (vals, vecs) = symmetric_eigen_lowest(&h, k);
+    assert_eq!(vals.len(), k);
+    assert_eq!(vecs.ncols(), k);
+    for (r, &lam) in vals.iter().enumerate() {
+        assert!((lam - (-1.0)).abs() < 1.0e-11, "root {r}: expected -1.0, got {lam}");
+    }
+    let hv = matmul(&h, &vecs);
+    for r in 0..k {
+        let res: f64 =
+            (0..n).map(|i| (hv[(i, r)] - vals[r] * vecs[(i, r)]).powi(2)).sum::<f64>().sqrt();
+        assert!(res < 1.0e-11, "root {r} eigenvector residual {res:.3e}");
+    }
+    let gram = matmul_tr_a(&vecs, &vecs);
+    assert!((&gram - &Mat::<f64>::identity(k, k)).norm_l2() < 1.0e-11);
+}

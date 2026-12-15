@@ -18,64 +18,15 @@ use ground_truth_io::GroundTruthCache;
 use std::time::{Duration, Instant};
 
 use ground_truth::{
-    render_scorecard, render_snapshot, selection, CommandCache, ReferenceExclusions, Score,
-    ScorePlan, Status,
+    check_open_failures, render_scorecard, render_snapshot, selection, CommandCache, OpenFailures,
+    ReferenceExclusions, ScorePlan, Status,
 };
 use serde::Deserialize;
 use serde_json::Value;
 
-#[derive(Default, Deserialize)]
-struct OpenFailures {
-    fail: BTreeSet<String>,
-    no_answer: BTreeSet<String>,
-}
-
 #[derive(Deserialize)]
 struct KnownDisagreements {
     cannot_judge: BTreeMap<String, String>,
-}
-
-fn check_open_failures(
-    scores: &[Score],
-    expected: &OpenFailures,
-    partial: bool,
-) -> Result<(), String> {
-    let by_id: BTreeMap<_, _> = scores.iter().map(|score| (score.id.as_str(), score)).collect();
-    let mut differences = String::new();
-    for (label, status, expected) in [
-        ("fail", Status::Fail, &expected.fail),
-        ("no_answer", Status::NoAnswer, &expected.no_answer),
-    ] {
-        let expected: BTreeSet<_> = expected
-            .iter()
-            .map(String::as_str)
-            .filter(|id| !partial || by_id.contains_key(id))
-            .collect();
-        let actual: BTreeSet<_> =
-            by_id.iter().filter(|(_, score)| score.status == status).map(|(&id, _)| id).collect();
-        for (change, ids) in
-            [("new", actual.difference(&expected)), ("gone", expected.difference(&actual))]
-        {
-            for &id in ids {
-                write!(differences, "{label} {change} {id}").unwrap();
-                if let Some(score) = by_id.get(id) {
-                    let calc = score.calc.map_or_else(|| "none".into(), |calc| calc.to_string());
-                    let r = score.r.map_or_else(|| "none".into(), |r| r.to_string());
-                    write!(differences, " (ref {}, fugu {calc}, r {r})", score.reference).unwrap();
-                    if let Some(message) = &score.message {
-                        write!(differences, " {message}").unwrap();
-                    }
-                } else {
-                    write!(differences, " (mapping absent, r none)").unwrap();
-                }
-                differences.push('\n');
-            }
-        }
-    }
-    if differences.is_empty() {
-        return Ok(());
-    }
-    Err(differences)
 }
 
 /// Only targeted development runs may reuse CLI stdout. Scores and reference
@@ -175,6 +126,156 @@ fn test_ground_truth_quantity() {
     let quantity = env::var("QUANTITY").expect("specify a reference quantity");
     assert!(!quantity.trim().is_empty(), "specify a reference quantity");
     check_database(env::var("ELEMENT").ok(), Some(&quantity));
+}
+
+const CANARY_ROWS: &[(&str, &[&str])] = &[
+    ("K", &["k39.level_energy.14p1_2.lorenzen1983", "k.polarizability.4s.gregoire2015.au"]),
+    (
+        "Rb",
+        &[
+            "rb87.tuneout_wavelength.5s1_2f2.leonard2015",
+            "rb.stark_polarizability.10s1_2.alpha0.fredriksson1977",
+        ],
+    ),
+    ("Sr", &["sr87.level_energy.5s30s_3s1_f11_2.ding2018", "level.13_3S1"]),
+    (
+        "Yb",
+        &[
+            "yb174.stark_polarizability.6s31s_3s1.mj0.peper2025",
+            "yb174.level_energy.6s20p_1p1.aymar1984",
+        ],
+    ),
+    (
+        "Ca+",
+        &[
+            "ca40+.reduced_e1.4s_2s1_2-4p_2p1_2.hettrich2015",
+            "ca40+.reduced_e2.4s_2s1_2-3d_2d5_2.shao2017",
+        ],
+    ),
+    (
+        "H",
+        &[
+            "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011",
+            "h1.hyperfine_splitting.1s_1_2.ramsey1993",
+        ],
+    ),
+];
+
+#[derive(Deserialize)]
+struct SnapshotDoc {
+    scores: Vec<SnapshotRow>,
+}
+
+#[derive(Deserialize)]
+struct SnapshotRow {
+    id: String,
+    status: String,
+    calc: Option<f64>,
+    #[serde(default)]
+    method: Vec<String>,
+}
+
+fn status_name(status: Status) -> &'static str {
+    match status {
+        Status::Pass => "pass",
+        Status::Fail => "fail",
+        Status::NoAnswer => "no_answer",
+        Status::Info => "info",
+    }
+}
+
+/// Live 12-row ground-truth canary across K, Rb, Sr, Yb, Ca+, and H verifying that the current
+/// `fugu` binary matches the committed `benchmarks/ground_truth/*.scores.json` snapshots.
+#[test]
+#[ignore = "run with make ground-truth-canary"]
+fn test_ground_truth_canary() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../benchmarks/ground_truth");
+    let disagreements: KnownDisagreements = serde_json::from_value(
+        read_json(&dir.join("known_disagreements.json")).unwrap_or_else(|err| panic!("{err}")),
+    )
+    .expect("invalid known_disagreements.json");
+    let exclusions = ReferenceExclusions {
+        disputed: disagreements.cannot_judge,
+        partial_uncertainty: serde_json::from_value(
+            read_json(&dir.join("partial_uncertainty.json")).unwrap_or_else(|err| panic!("{err}")),
+        )
+        .expect("invalid partial_uncertainty.json"),
+    };
+
+    let mut outputs = CommandCache::new();
+    // Always execute fresh CLI calls (never reuse persisted stdout from score-v1).
+    let mut runner = Runner::new(false).unwrap();
+    let empty_filter = BTreeSet::new();
+
+    for &(element, row_ids) in CANARY_ROWS {
+        let reference = read_json(&dir.join(format!("{element}.json"))).unwrap();
+        let mut mapping = read_json(&dir.join(format!("{element}.fugu.json"))).unwrap();
+        let wanted: BTreeSet<&str> = row_ids.iter().copied().collect();
+
+        let mappings = mapping
+            .get_mut("mappings")
+            .and_then(Value::as_array_mut)
+            .unwrap_or_else(|| panic!("{element}.fugu.json missing mappings array"));
+        mappings.retain(|entry| {
+            entry.get("id").and_then(Value::as_str).is_some_and(|id| wanted.contains(id))
+        });
+        assert_eq!(
+            mappings.len(),
+            wanted.len(),
+            "{element}: missing one or more canary row IDs in {element}.fugu.json"
+        );
+
+        let snapshot: SnapshotDoc =
+            serde_json::from_value(read_json(&dir.join(format!("{element}.scores.json"))).unwrap())
+                .unwrap_or_else(|e| panic!("invalid {element}.scores.json: {e}"));
+        let snap_by_id: BTreeMap<&str, &SnapshotRow> =
+            snapshot.scores.iter().map(|r| (r.id.as_str(), r)).collect();
+
+        let plan = ScorePlan::select(&reference, &mapping, &empty_filter)
+            .unwrap_or_else(|e| panic!("{element}: ScorePlan::select failed: {e}"));
+        let scores = plan
+            .score(&exclusions, &mut outputs, &mut |args| runner.run(args))
+            .unwrap_or_else(|e| panic!("{element}: scoring failed: {e}"));
+
+        assert_eq!(scores.len(), wanted.len(), "{element}: unexpected scored row count");
+        for score in scores {
+            let live_calc = score.calc.filter(|v| v.is_finite()).unwrap_or_else(|| {
+                panic!(
+                    "{element} {}: live canary produced no finite calc ({:?})",
+                    score.id, score.message
+                )
+            });
+            let live_methods: Vec<String> =
+                score.method.iter().map(|m| m.id().to_owned()).collect();
+            let snap = snap_by_id.get(score.id.as_str()).unwrap_or_else(|| {
+                panic!("{element}: canary row {} missing from {element}.scores.json", score.id)
+            });
+            assert_eq!(
+                status_name(score.status),
+                snap.status,
+                "{element} {}: live status '{}' differs from committed snapshot '{}'",
+                score.id,
+                status_name(score.status),
+                snap.status
+            );
+            assert_eq!(
+                live_methods, snap.method,
+                "{element} {}: live methods {:?} differ from committed snapshot {:?}",
+                score.id, live_methods, snap.method
+            );
+            let snap_calc = snap
+                .calc
+                .unwrap_or_else(|| panic!("{element} {}: snapshot calc is null", score.id));
+            let denom = snap_calc.abs().max(1.0e-12);
+            let rel_diff = (live_calc - snap_calc).abs() / denom;
+            assert!(
+                rel_diff < 1.0e-4,
+                "{element} {}: live calc {live_calc} drifted from committed snapshot {snap_calc} (rel_diff {rel_diff:.2e})",
+                score.id
+            );
+        }
+    }
+    runner.report();
 }
 
 fn check_database(element_filter: Option<String>, quantity: Option<&str>) {

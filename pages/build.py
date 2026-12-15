@@ -27,6 +27,48 @@ from pages.catalog_csv import unpack_frozen_catalog  # noqa: E402
 from pages.precision import fugu_value, load_rows, precision_warnings, render_precision_table  # noqa: E402
 
 DEFAULT_BASE_URL = "https://giggleliu.github.io/fugu"
+OBSOLETE_METHODS = frozenset({"dcb_hyperfine"})
+
+
+def load_valid_method_ids(method_rs: Path = ROOT / "crates" / "fugu" / "src" / "method.rs") -> set[str]:
+    """Parse canonical `Method` snake_case identifiers from `crates/fugu/src/method.rs`."""
+    text = method_rs.read_text(encoding="utf-8")
+    ids = set(re.findall(r'=>\s*\(\s*"([a-z0-9_]+)"\s*,', text))
+    if not ids:
+        raise ValueError(f"could not parse Method enum variants from {method_rs}")
+    return ids
+
+
+def check_ground_truth_method_freshness(
+    scores_dir: Path = ROOT / "benchmarks" / "ground_truth",
+    method_rs: Path = ROOT / "crates" / "fugu" / "src" / "method.rs",
+) -> list[str]:
+    """Verify every `*.scores.json` numeric calculation has non-empty live `Method` tags."""
+    valid = load_valid_method_ids(method_rs)
+    errors: list[str] = []
+    for path in sorted(scores_dir.glob("*.scores.json")):
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for entry in doc.get("scores", []):
+            row_id = entry.get("id", "<unknown>")
+            methods = entry.get("method")
+            calc = entry.get("calc")
+            has_numeric_calc = isinstance(calc, (int, float)) and not isinstance(calc, bool)
+            if has_numeric_calc and (not isinstance(methods, list) or not methods):
+                errors.append(f"{path.name}: {row_id} has numeric calc without method attribution")
+                continue
+            if methods is not None and not isinstance(methods, list):
+                errors.append(f"{path.name}: {row_id} has non-list method field")
+                continue
+            for tag in methods or []:
+                if tag in OBSOLETE_METHODS:
+                    errors.append(
+                        f"{path.name}: {row_id} references obsolete method {tag!r}"
+                    )
+                elif tag not in valid:
+                    errors.append(
+                        f"{path.name}: {row_id} references unknown method {tag!r}"
+                    )
+    return errors
 
 TARGETS = [
     ("macos", "aarch64-apple-darwin", "tar.gz", "Apple Silicon (arm64)"),
@@ -390,8 +432,9 @@ def build_element_cards(
     atom_meta: list[dict],
     *,
     has_wasm: bool,
+    scores_dir: Path | None = None,
 ) -> int:
-    cards = write_cards(out)
+    cards = write_cards(out, scores_dir=scores_dir)
     by_el: dict[str, list[dict]] = {}
     for m in atom_meta:
         by_el.setdefault(m["element"], []).append(m)
@@ -575,7 +618,21 @@ def main() -> int:
     )
     parser.add_argument("--live-catalog", action="store_true", help="Run live fugu catalog-export instead of unpacking the frozen catalog")
     parser.add_argument("--no-fugu", action="store_true", help="Skip running fugu (fast local preview)")
+    parser.add_argument(
+        "--scores-dir",
+        type=Path,
+        default=ROOT / "benchmarks" / "ground_truth",
+        help="Ground-truth snapshot directory validated for method freshness and used to build element cards",
+    )
     args = parser.parse_args()
+
+    method_errors = check_ground_truth_method_freshness(args.scores_dir)
+    if method_errors:
+        for err in method_errors[:20]:
+            print(f"error: {err}", file=sys.stderr)
+        if len(method_errors) > 20:
+            print(f"error: ... and {len(method_errors) - 20} more stale method tags", file=sys.stderr)
+        return 1
 
     base_url = args.base_url.rstrip("/")
     version = read_version()
@@ -844,15 +901,20 @@ def main() -> int:
         old_calc = out_dir / "calculator"
         if old_calc.is_dir():
             shutil.rmtree(old_calc)
-        card_count = build_element_cards(
-            out_dir / "cards",
-            base_tpl,
-            version,
-            commit,
-            built_date,
-            atom_meta,
-            has_wasm=has_wasm,
-        )
+        try:
+            card_count = build_element_cards(
+                out_dir / "cards",
+                base_tpl,
+                version,
+                commit,
+                built_date,
+                atom_meta,
+                has_wasm=has_wasm,
+                scores_dir=args.scores_dir,
+            )
+        except FileNotFoundError as exc:
+            print(f"error: missing score snapshot in {args.scores_dir}: {exc}", file=sys.stderr)
+            return 1
     finally:
         if tmp_dir is not None:
             tmp_dir.cleanup()

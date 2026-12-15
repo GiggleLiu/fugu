@@ -708,6 +708,15 @@ fn solve_hyperfine_table(
         let edge = orbital_box_edge_weight(&df, bare);
         hyperfine_constants(a, a_df, a_point, b, b_df, edge).map_err(anyhow::Error::msg)
     };
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        use rayon::prelude::*;
+        Ok(targets
+            .par_iter()
+            .map(|&(k, ord)| (k, solve_channel(k, ord).map_err(|err| err.to_string())))
+            .collect())
+    }
+    #[cfg(target_arch = "wasm32")]
     Ok(targets
         .iter()
         .map(|&(k, ord)| (k, solve_channel(k, ord).map_err(|err| err.to_string())))

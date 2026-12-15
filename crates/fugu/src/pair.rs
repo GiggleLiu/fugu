@@ -16,7 +16,7 @@ use crate::constants::{
     l_letter, A0_UM, C3_AU_TO_GHZ_UM3, C5_AU_TO_GHZ_UM5, C6_AU_TO_GHZ_UM6, C8_AU_TO_GHZ_UM8,
     HA_TO_MHZ,
 };
-use crate::fields::single_atom_dressed_energy_au;
+use crate::fields::{single_atom_dressed_energy_au, SingleAtomStarkModel};
 use crate::numerov::{radial_e1_rydberg_znet, RydbergRadialCache};
 
 /// Dominant pair-coupling Forster channel contributing to `C6`.
@@ -1580,54 +1580,46 @@ pub fn scan_forster_resonances(
         g
     };
 
+    let mut stark_cache: HashMap<(u8, usize, usize, i32, i32, usize), SingleAtomStarkModel> =
+        HashMap::new();
+    let get_stark = |cache: &mut HashMap<
+        (u8, usize, usize, i32, i32, usize),
+        SingleAtomStarkModel,
+    >,
+                     slot: u8,
+                     atom: &AlkaliAtom,
+                     n: usize,
+                     l: usize,
+                     j: f64,
+                     m: f64| {
+        let l_max = (l + 2).max(5);
+        let key = (slot, n, l, (2.0 * j).round() as i32, (2.0 * m).round() as i32, l_max);
+        cache.entry(key).or_insert_with(|| SingleAtomStarkModel::new(atom, n, l, j, m, 2, l_max));
+        key
+    };
+    let (key_a, key_b) = if !raw.is_empty() && max_e_field_v_cm > 0.0 {
+        (
+            Some(get_stark(&mut stark_cache, 0, atom1, n0a, l0a, j0a, mj0a)),
+            Some(get_stark(&mut stark_cache, 1, atom2, n0b, l0b, j0b, mj0b)),
+        )
+    } else {
+        (None, None)
+    };
+
     let mut candidates = Vec::with_capacity(raw.len());
     for (idx, rc) in raw.into_iter().enumerate() {
         let e_res = if idx < 8 && max_e_field_v_cm > 0.0 {
+            let key_1 = get_stark(&mut stark_cache, 0, atom1, rc.n1, rc.l1, rc.j1, rc.m1);
+            let key_2 = get_stark(&mut stark_cache, 1, atom2, rc.n2, rc.l2, rc.j2, rc.m2);
+            let model_a = &stark_cache[&key_a.unwrap()];
+            let model_b = &stark_cache[&key_b.unwrap()];
+            let model_1 = &stark_cache[&key_1];
+            let model_2 = &stark_cache[&key_2];
             let eval_defect = |ef: f64| -> f64 {
-                let ea = single_atom_dressed_energy_au(
-                    atom1,
-                    n0a,
-                    l0a,
-                    j0a,
-                    mj0a,
-                    ef,
-                    0.0,
-                    2,
-                    (l0a + 2).max(5),
-                );
-                let eb = single_atom_dressed_energy_au(
-                    atom2,
-                    n0b,
-                    l0b,
-                    j0b,
-                    mj0b,
-                    ef,
-                    0.0,
-                    2,
-                    (l0b + 2).max(5),
-                );
-                let e1 = single_atom_dressed_energy_au(
-                    atom1,
-                    rc.n1,
-                    rc.l1,
-                    rc.j1,
-                    rc.m1,
-                    ef,
-                    0.0,
-                    2,
-                    (rc.l1 + 2).max(5),
-                );
-                let e2 = single_atom_dressed_energy_au(
-                    atom2,
-                    rc.n2,
-                    rc.l2,
-                    rc.j2,
-                    rc.m2,
-                    ef,
-                    0.0,
-                    2,
-                    (rc.l2 + 2).max(5),
-                );
+                let ea = model_a.energy_au(ef);
+                let eb = model_b.energy_au(ef);
+                let e1 = model_1.energy_au(ef);
+                let e2 = model_2.energy_au(ef);
                 ((e1 + e2) - (ea + eb)) * HA_TO_MHZ
             };
 

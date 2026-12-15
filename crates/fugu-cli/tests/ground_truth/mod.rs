@@ -1283,3 +1283,179 @@ pub fn render_scorecard(
     }
     report
 }
+
+/// Relative tolerance multiplier allowed on an already-failing grandfathered row before
+/// rejecting a regression (`> 10%` worse error fails `make validate`).
+pub const OPEN_FAILURE_RATCHET_FACTOR: f64 = 1.10;
+
+/// Ratcheted error ceiling and expected sign for a grandfathered failing row in
+/// `benchmarks/ground_truth/open_failures.json`.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct FailBound {
+    /// Maximum allowed relative error `|calc - reference| / |reference|` when `reference != 0`.
+    #[serde(default)]
+    pub max_rel_err: Option<f64>,
+    /// Maximum allowed absolute error `|calc - reference|` when `reference == 0`.
+    #[serde(default)]
+    pub max_abs_err: Option<f64>,
+    /// Expected sign of `calc`: `-1`, `0`, or `+1`. Nonzero values reject sign flips.
+    pub expected_sign: i8,
+}
+
+#[derive(Debug, Default, Clone, Deserialize)]
+pub struct OpenFailures {
+    #[serde(default)]
+    pub fail: BTreeMap<String, FailBound>,
+    #[serde(default)]
+    pub no_answer: BTreeSet<String>,
+}
+
+fn sign_i8(x: f64) -> i8 {
+    if x > 0.0 {
+        1
+    } else if x < 0.0 {
+        -1
+    } else {
+        0
+    }
+}
+
+/// Compare scored ground-truth rows against `open_failures.json`.
+///
+/// Rejects:
+/// - any newly failing or newly unanswered row,
+/// - any previously failing row that now passes (`gone`, prompting tightening),
+/// - any grandfathered failing row that flips sign relative to `expected_sign`,
+/// - any grandfathered failing row whose error worsens by more than 10% over its ratcheted bound.
+#[allow(dead_code)]
+pub fn check_open_failures(
+    scores: &[Score],
+    expected: &OpenFailures,
+    partial: bool,
+) -> Result<(), String> {
+    let by_id: BTreeMap<_, _> = scores.iter().map(|score| (score.id.as_str(), score)).collect();
+    let mut differences = String::new();
+
+    let expected_fail_ids: BTreeSet<&str> = expected
+        .fail
+        .keys()
+        .map(String::as_str)
+        .filter(|id| !partial || by_id.contains_key(id))
+        .collect();
+    let actual_fail_ids: BTreeSet<&str> =
+        by_id.iter().filter(|(_, score)| score.status == Status::Fail).map(|(&id, _)| id).collect();
+
+    let expected_na_ids: BTreeSet<&str> = expected
+        .no_answer
+        .iter()
+        .map(String::as_str)
+        .filter(|id| !partial || by_id.contains_key(id))
+        .collect();
+    let actual_na_ids: BTreeSet<&str> = by_id
+        .iter()
+        .filter(|(_, score)| score.status == Status::NoAnswer)
+        .map(|(&id, _)| id)
+        .collect();
+
+    for (label, expected_ids, actual_ids) in [
+        ("fail", &expected_fail_ids, &actual_fail_ids),
+        ("no_answer", &expected_na_ids, &actual_na_ids),
+    ] {
+        for (change, ids) in [
+            ("new", actual_ids.difference(expected_ids)),
+            ("gone", expected_ids.difference(actual_ids)),
+        ] {
+            for &id in ids {
+                write!(differences, "{label} {change} {id}").unwrap();
+                if let Some(score) = by_id.get(id) {
+                    let calc = score.calc.map_or_else(|| "none".into(), |calc| calc.to_string());
+                    let r = score.r.map_or_else(|| "none".into(), |r| r.to_string());
+                    write!(differences, " (ref {}, fugu {calc}, r {r})", score.reference).unwrap();
+                    if let Some(message) = &score.message {
+                        write!(differences, " {message}").unwrap();
+                    }
+                } else {
+                    write!(differences, " (mapping absent, r none)").unwrap();
+                }
+                differences.push('\n');
+            }
+        }
+    }
+
+    for &id in actual_fail_ids.intersection(&expected_fail_ids) {
+        let score = by_id[id];
+        let bound = &expected.fail[id];
+        let Some(calc) = score.calc.filter(|v| v.is_finite()) else {
+            writeln!(differences, "fail non_finite {id} (ref {}, fugu none)", score.reference)
+                .unwrap();
+            continue;
+        };
+        if !matches!(bound.expected_sign, -1..=1) {
+            writeln!(
+                differences,
+                "fail invalid_bound {id} (expected_sign must be -1, 0, or 1; got {})",
+                bound.expected_sign
+            )
+            .unwrap();
+            continue;
+        }
+        let actual_sign = sign_i8(calc);
+        if bound.expected_sign != 0 && actual_sign != bound.expected_sign {
+            writeln!(
+                differences,
+                "fail sign_flip {id} (expected sign {}, got {actual_sign}; ref {}, fugu {calc})",
+                bound.expected_sign, score.reference
+            )
+            .unwrap();
+        }
+        let abs_err = (calc - score.reference).abs();
+        if score.reference != 0.0 {
+            match bound.max_rel_err {
+                Some(max_rel) if max_rel.is_finite() && max_rel >= 0.0 => {
+                    let rel_err = abs_err / score.reference.abs();
+                    let limit = max_rel * OPEN_FAILURE_RATCHET_FACTOR * (1.0 + 1.0e-9);
+                    if rel_err > limit {
+                        writeln!(
+                            differences,
+                            "fail regressed {id} (rel_err {rel_err:.6e} > {max_rel:.6e} * {OPEN_FAILURE_RATCHET_FACTOR}; ref {}, fugu {calc})",
+                            score.reference
+                        )
+                        .unwrap();
+                    }
+                }
+                _ => {
+                    writeln!(
+                        differences,
+                        "fail invalid_bound {id} (non-zero reference requires finite non-negative max_rel_err)"
+                    )
+                    .unwrap();
+                }
+            }
+        } else {
+            match bound.max_abs_err {
+                Some(max_abs) if max_abs.is_finite() && max_abs >= 0.0 => {
+                    let limit = max_abs * OPEN_FAILURE_RATCHET_FACTOR * (1.0 + 1.0e-9);
+                    if abs_err > limit {
+                        writeln!(
+                            differences,
+                            "fail regressed {id} (abs_err {abs_err:.6e} > {max_abs:.6e} * {OPEN_FAILURE_RATCHET_FACTOR}; ref 0, fugu {calc})"
+                        )
+                        .unwrap();
+                    }
+                }
+                _ => {
+                    writeln!(
+                        differences,
+                        "fail invalid_bound {id} (zero reference requires finite non-negative max_abs_err)"
+                    )
+                    .unwrap();
+                }
+            }
+        }
+    }
+
+    if differences.is_empty() {
+        return Ok(());
+    }
+    Err(differences)
+}

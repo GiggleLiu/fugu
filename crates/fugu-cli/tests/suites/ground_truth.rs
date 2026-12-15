@@ -2,16 +2,15 @@
 
 use std::collections::BTreeMap;
 
-#[path = "../ground_truth/mod.rs"]
-mod ground_truth;
-
 #[path = "../support/ground_truth_io.rs"]
 mod ground_truth_io;
 
+use crate::ground_truth;
 use ground_truth_io::GroundTruthCache;
 
 use ground_truth::{
-    lookup, render_scorecard, render_snapshot, CommandCache, ReferenceExclusions, Score, Status,
+    check_open_failures, lookup, render_scorecard, render_snapshot, CommandCache, FailBound,
+    OpenFailures, ReferenceExclusions, Score, Status,
 };
 use serde_json::{json, Value};
 
@@ -1096,4 +1095,174 @@ fn test_score_cache_rejects_different_build_arguments_and_damaged_entries() {
     std::fs::write(&path, b"bad").unwrap();
     assert!(fresh.read(&args).is_none());
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn test_open_failures_ratchet_checks_sign_flip_regression_and_zero_ref() {
+    let make_score = |id: &str, reference: f64, calc: f64, status: Status| Score {
+        id: id.into(),
+        row: id.into(),
+        class: "hyperfine_constant".into(),
+        basis: "model".into(),
+        quantity: "hyperfine_constant".into(),
+        unit: Some("MHz".into()),
+        judge: true,
+        status,
+        reference,
+        s_ref: Some(0.01),
+        calc: Some(calc),
+        method: vec![],
+        s_calc: None,
+        pull: None,
+        r: Some((calc - reference).abs() / 0.01),
+        e1_source: None,
+        message: None,
+    };
+
+    let mut expected = OpenFailures::default();
+    expected.fail.insert(
+        "row.nonzero".into(),
+        FailBound { max_rel_err: Some(0.05), max_abs_err: None, expected_sign: -1 },
+    );
+    expected.fail.insert(
+        "row.zero".into(),
+        FailBound { max_rel_err: None, max_abs_err: Some(0.20), expected_sign: 1 },
+    );
+
+    // Within 10% margin and matching sign -> passes.
+    let ok_scores = vec![
+        make_score("row.nonzero", -100.0, -105.4, Status::Fail), // rel_err = 0.054 <= 0.055
+        make_score("row.zero", 0.0, 0.21, Status::Fail),         // abs_err = 0.21 <= 0.22
+    ];
+    assert!(check_open_failures(&ok_scores, &expected, false).is_ok());
+
+    // > 10% relative regression on non-zero reference -> fails.
+    let regressed_rel = vec![
+        make_score("row.nonzero", -100.0, -106.0, Status::Fail), // rel_err = 0.060 > 0.055
+        make_score("row.zero", 0.0, 0.20, Status::Fail),
+    ];
+    let err = check_open_failures(&regressed_rel, &expected, false).unwrap_err();
+    assert!(err.contains("fail regressed row.nonzero"), "{err}");
+
+    // > 10% absolute regression on zero reference -> fails.
+    let regressed_abs = vec![
+        make_score("row.nonzero", -100.0, -104.0, Status::Fail),
+        make_score("row.zero", 0.0, 0.25, Status::Fail), // abs_err = 0.25 > 0.22
+    ];
+    let err = check_open_failures(&regressed_abs, &expected, false).unwrap_err();
+    assert!(err.contains("fail regressed row.zero"), "{err}");
+
+    // Sign flip even with small magnitude -> fails.
+    let flipped = vec![
+        make_score("row.nonzero", -100.0, 100.0, Status::Fail),
+        make_score("row.zero", 0.0, -0.10, Status::Fail),
+    ];
+    let err = check_open_failures(&flipped, &expected, false).unwrap_err();
+    assert!(err.contains("fail sign_flip row.nonzero"), "{err}");
+    assert!(err.contains("fail sign_flip row.zero"), "{err}");
+
+    // Previously failing row that now passes -> reported as `gone` so open_failures.json is tightened.
+    let fixed = vec![
+        make_score("row.nonzero", -100.0, -100.0, Status::Pass),
+        make_score("row.zero", 0.0, 0.20, Status::Fail),
+    ];
+    let err = check_open_failures(&fixed, &expected, false).unwrap_err();
+    assert!(err.contains("fail gone row.nonzero"), "{err}");
+
+    // High-precision optical clock reference (e.g. 1e-16 relative error bound): the 10% ratchet
+    // must hold without being masked by an additive floor.
+    let mut clock_expected = OpenFailures::default();
+    clock_expected.fail.insert(
+        "row.clock".into(),
+        FailBound { max_rel_err: Some(6.0e-16), max_abs_err: None, expected_sign: 1 },
+    );
+    let clock_ok = vec![make_score("row.clock", 4.11e14, 4.11e14 * (1.0 + 6.4e-16), Status::Fail)];
+    assert!(check_open_failures(&clock_ok, &clock_expected, false).is_ok());
+    let clock_regressed =
+        vec![make_score("row.clock", 4.11e14, 4.11e14 * (1.0 + 1.0e-15), Status::Fail)];
+    let err = check_open_failures(&clock_regressed, &clock_expected, false).unwrap_err();
+    assert!(err.contains("fail regressed row.clock"), "{err}");
+}
+
+#[test]
+fn test_ground_truth_snapshots_and_open_failures_freshness() {
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::fs;
+    use std::path::Path;
+
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let gt_dir = root.join("benchmarks/ground_truth");
+
+    // 1. Registered method tags from benchmarks/methods.json (deleted methods like `dcb_hyperfine`
+    //    must not remain in any committed snapshot).
+    let methods_doc: Value = serde_json::from_slice(
+        &fs::read(root.join("benchmarks/methods.json")).expect("read benchmarks/methods.json"),
+    )
+    .expect("parse benchmarks/methods.json");
+    let valid_methods: BTreeSet<String> =
+        methods_doc.as_object().expect("methods object").keys().cloned().collect();
+    assert!(!valid_methods.is_empty());
+
+    // 2. Ratcheted open_failures.json parses against OpenFailures schema and contains valid bounds.
+    let open_failures: BTreeMap<String, OpenFailures> = serde_json::from_slice(
+        &fs::read(gt_dir.join("open_failures.json")).expect("read open_failures.json"),
+    )
+    .expect("benchmarks/ground_truth/open_failures.json must match ratcheted schema");
+    assert_eq!(open_failures.len(), 18, "expected all 18 mapped ground-truth elements");
+
+    // 3. Every committed *.scores.json snapshot has valid schema, non-empty registered method tags
+    //    on every numeric calculation, and contains every tracked open_failures ID.
+    let mut snapshot_count = 0usize;
+    for entry in fs::read_dir(&gt_dir).expect("list benchmarks/ground_truth") {
+        let path = entry.expect("dir entry").path();
+        let Some(fname) = path.file_name().and_then(|s| s.to_str()) else { continue };
+        let Some(element) = fname.strip_suffix(".scores.json") else { continue };
+        snapshot_count += 1;
+
+        let doc: Value = serde_json::from_slice(&fs::read(&path).expect("read snapshot"))
+            .unwrap_or_else(|e| panic!("invalid JSON in {fname}: {e}"));
+        let rows =
+            doc["scores"].as_array().unwrap_or_else(|| panic!("{fname}: missing scores array"));
+        let mut seen_ids = BTreeSet::new();
+        for row in rows {
+            let id = row["id"].as_str().unwrap_or_else(|| panic!("{fname}: row missing id"));
+            seen_ids.insert(id.to_owned());
+            let methods = row["method"].as_array();
+            if row["calc"].as_f64().is_some() {
+                let m = methods
+                    .unwrap_or_else(|| panic!("{fname} {id}: numeric calc missing method array"));
+                assert!(!m.is_empty(), "{fname} {id}: numeric calc has empty method list");
+            }
+            if let Some(m) = methods {
+                for tag in m {
+                    let tag = tag
+                        .as_str()
+                        .unwrap_or_else(|| panic!("{fname} {id}: non-string method tag {tag}"));
+                    assert!(
+                        valid_methods.contains(tag),
+                        "{fname} {id}: stale/unregistered method tag `{tag}`"
+                    );
+                }
+            }
+        }
+        if let Some(expected) = open_failures.get(element) {
+            for (id, bound) in &expected.fail {
+                assert!(
+                    seen_ids.contains(id),
+                    "{element}: open_failures fail `{id}` absent from {fname}"
+                );
+                assert!(
+                    bound.max_rel_err.is_some() || bound.max_abs_err.is_some(),
+                    "{element} {id}: FailBound must record max_rel_err or max_abs_err"
+                );
+            }
+            for id in &expected.no_answer {
+                assert!(
+                    seen_ids.contains(id),
+                    "{element}: open_failures no_answer `{id}` absent from {fname}"
+                );
+            }
+        }
+    }
+    assert_eq!(snapshot_count, 18, "expected 18 *.scores.json snapshots");
 }

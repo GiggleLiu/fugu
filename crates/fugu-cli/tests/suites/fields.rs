@@ -1,4 +1,4 @@
-use crate::command::run_json;
+use crate::command::{assert_error, run_json};
 
 #[test]
 fn test_cooling_transition_rows() {
@@ -39,6 +39,37 @@ fn test_stark_scan_points() {
         run_json(&["stark", "7Li", "15S1/2", "--e-min", "0", "--e-max", "0.3", "--steps", "3"]);
     assert_eq!(output["points"].as_array().unwrap().len(), 3);
     assert!(output["uncertainty"]["max_point_shift_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert_error(
+        &["--json", "stark", "87Rb", "70S1/2", "--mj", "0"],
+        "invalid magnetic projection",
+    );
+    assert_error(
+        &["--json", "stark", "87Rb", "4S1/2", "--steps", "2"],
+        "below the lowest valence shell",
+    );
+    assert_error(
+        &["--json", "stark", "87Rb", "70H11/2", "--l-max", "4", "--steps", "2"],
+        "excludes target state",
+    );
+    assert_error(
+        &["--json", "stark", "171Yb", "54_F1/2", "--l-max", "4", "--steps", "2"],
+        "--l-max is not supported",
+    );
+    // Default `--l-max` expands to max(4, l + 1) so stretched high-L states couple to l + 1.
+    let stretched = run_json(&[
+        "stark", "87Rb", "70H11/2", "--e-min", "0", "--e-max", "0.05", "--steps", "2", "--dn", "1",
+    ]);
+    assert!(stretched["alpha_dc_au"].as_f64().unwrap().abs() > 1.0);
+    // Explicit `--l-max` is preserved verbatim for basis-convergence studies.
+    let p_l1 = run_json(&[
+        "stark", "87Rb", "40P3/2", "--mj", "0.5", "--l-max", "1", "--e-min", "0", "--e-max",
+        "0.05", "--steps", "2", "--dn", "1",
+    ]);
+    let p_l2 = run_json(&[
+        "stark", "87Rb", "40P3/2", "--mj", "0.5", "--l-max", "2", "--e-min", "0", "--e-max",
+        "0.05", "--steps", "2", "--dn", "1",
+    ]);
+    assert!(p_l1["basis_size"].as_u64().unwrap() < p_l2["basis_size"].as_u64().unwrap());
 }
 
 #[test]
@@ -47,4 +78,12 @@ fn test_zeeman_scan_points() {
         run_json(&["zeeman", "7Li", "15S1/2", "--b-min", "0", "--b-max", "50", "--steps", "3"]);
     assert_eq!(output["points"].as_array().unwrap().len(), 3);
     assert!(output["uncertainty"]["max_linear_mhz_unc"].as_f64().unwrap() > 0.0);
+    assert_error(
+        &["--json", "zeeman", "87Rb", "70S1/2", "--mj", "0"],
+        "invalid magnetic projection",
+    );
+    assert_error(
+        &["--json", "zeeman", "87Rb", "4S1/2", "--steps", "2"],
+        "below the lowest valence shell",
+    );
 }

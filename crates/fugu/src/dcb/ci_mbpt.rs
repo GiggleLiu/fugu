@@ -658,6 +658,170 @@ impl Sigma2ExtraTables {
         norm_ab * norm_cd * (v1 + ex_sign * v2)
     }
 
+    /// `O(k)` un-antisymmetrized `Sigma_2^{(cp, ex)}` lookup using a precomputed sector Wigner-6j table.
+    #[inline]
+    fn s2_cp_ex_dir_j_with_w6(
+        &self,
+        orbs: &[CiValenceOrbital],
+        w6_tbl: &Wigner6jSectorTable,
+        bra: (usize, usize),
+        ket: (usize, usize),
+        j_tot: usize,
+    ) -> f64 {
+        if !self.include_ex {
+            return 0.0;
+        }
+        let (a, b) = bra;
+        let (c, d) = ket;
+        let (oa, ob, oc, od) = (&orbs[a], &orbs[b], &orbs[c], &orbs[d]);
+        let par = (oa.l + oc.l) % 2;
+        if (ob.l + od.l) % 2 != par {
+            return 0.0;
+        }
+        let k_lo = ((oa.j - oc.j).abs().max((ob.j - od.j).abs())).round() as usize;
+        let k_hi = ((oa.j + oc.j).min(ob.j + od.j).round() as usize).min(self.k_max);
+        if k_lo > k_hi {
+            return 0.0;
+        }
+        let jf = j_tot as f64;
+        let ph = phase_f(ob.j + oc.j + jf) * phase_f(ob.j - od.j);
+        let idx_ac_off = a * self.n_orb + c;
+        let idx_db_off = d * self.n_orb + b;
+        let mut sum = 0.0;
+        for k in k_lo..=k_hi {
+            let w6 = w6_tbl.get(a, b, c, d, k);
+            if w6 == 0.0 {
+                continue;
+            }
+            let pmap = &self.pair_idx[k][par];
+            if pmap.is_empty() {
+                continue;
+            }
+            let r = pmap[idx_ac_off];
+            let col = pmap[idx_db_off];
+            if r == usize::MAX || col == usize::MAX {
+                continue;
+            }
+            sum -= w6 * self.q_ex[k][par][(r, col)];
+        }
+        ph * sum
+    }
+
+    #[inline]
+    fn s2_cp_ex_anti_j_with_w6(
+        &self,
+        orbs: &[CiValenceOrbital],
+        w6_tbl: &Wigner6jSectorTable,
+        bra: (usize, usize),
+        ket: (usize, usize),
+        j_tot: usize,
+    ) -> f64 {
+        if !self.include_ex {
+            return 0.0;
+        }
+        let (a, b) = bra;
+        let (c, d) = ket;
+        let norm_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let norm_cd = if c == d { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let v1 = self.s2_cp_ex_dir_j_with_w6(orbs, w6_tbl, (a, b), (c, d), j_tot);
+        let ex_sign = -phase_f(orbs[c].j + orbs[d].j - (j_tot as f64));
+        let v2 = self.s2_cp_ex_dir_j_with_w6(orbs, w6_tbl, (a, b), (d, c), j_tot);
+        norm_ab * norm_cd * (v1 + ex_sign * v2)
+    }
+
+    /// Precompute `(a, b) -> (ic1, ic2)` hole-hole coupling amplitudes for a fixed `(j_tot, parity)`
+    /// CSF sector so `Sigma_2^{(hh)}` evaluates in `O(n_core_pairs)` per matrix element instead of
+    /// recomputing `v_val_cc_anti` for every `(i, j)` pair.
+    fn build_hh_sector_cache(
+        &self,
+        orbs: &[CiValenceOrbital],
+        csfs: &[(usize, usize)],
+        j_tot: usize,
+        parity: usize,
+    ) -> Option<Sigma2HhSectorCache> {
+        if !self.include_hh || self.core_energies.is_empty() || csfs.is_empty() {
+            return None;
+        }
+        let jf = j_tot as f64;
+        let n_core = self.core_energies.len();
+        let mut core_pairs = Vec::new();
+        let mut core_pair_e = Vec::new();
+        for ic1 in 0..n_core {
+            for ic2 in ic1..n_core {
+                if (self.core_l[ic1] + self.core_l[ic2]) % 2 != parity {
+                    continue;
+                }
+                if jf < (self.core_j[ic1] - self.core_j[ic2]).abs() - 1.0e-9
+                    || jf > self.core_j[ic1] + self.core_j[ic2] + 1.0e-9
+                {
+                    continue;
+                }
+                if ic1 == ic2 && j_tot % 2 == 1 {
+                    continue;
+                }
+                core_pairs.push((ic1, ic2));
+                core_pair_e.push(self.core_energies[ic1] + self.core_energies[ic2]);
+            }
+        }
+        if core_pairs.is_empty() {
+            return None;
+        }
+        let n_cp = core_pairs.len();
+        let v_val_cc_dir = |v1: usize, v2: usize, ic1: usize, ic2: usize| -> f64 {
+            let ov1 = &orbs[v1];
+            let ov2 = &orbs[v2];
+            let k_lo = ov1.l.abs_diff(self.core_l[ic1]).max(ov2.l.abs_diff(self.core_l[ic2]));
+            let k_hi = (ov1.l + self.core_l[ic1]).min(ov2.l + self.core_l[ic2]).min(self.k_max);
+            if k_lo > k_hi {
+                return 0.0;
+            }
+            let ph = phase_f(ov2.j + self.core_j[ic1] + jf);
+            let mut sum = 0.0;
+            for k in k_lo..=k_hi {
+                if !(ov1.l + self.core_l[ic1] + k).is_multiple_of(2)
+                    || !(ov2.l + self.core_l[ic2] + k).is_multiple_of(2)
+                {
+                    continue;
+                }
+                let (Some(b1), Some(b2)) = (
+                    self.b_vc_bare[k][v1 * n_core + ic1].as_ref(),
+                    self.b_vc_bare[k][v2 * n_core + ic2].as_ref(),
+                ) else {
+                    continue;
+                };
+                let w6 = wigner6j(ov1.j, ov2.j, jf, self.core_j[ic2], self.core_j[ic1], k as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let dot: f64 = b1.iter().zip(b2.iter()).map(|(&x, &y)| x * y).sum();
+                sum += w6 * dot;
+            }
+            ph * sum
+        };
+        let csf_e: Vec<f64> =
+            csfs.iter().map(|&(a, b)| orbs[a].energy_au + orbs[b].energy_au).collect();
+        let rows: Vec<Vec<f64>> = csfs
+            .par_iter()
+            .map(|&(a, b)| {
+                let eta_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                let mut row = Vec::with_capacity(n_cp);
+                for &(ic1, ic2) in &core_pairs {
+                    let eta_c = if ic1 == ic2 { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                    let v12 = v_val_cc_dir(a, b, ic1, ic2);
+                    let ex_s = -phase_f(self.core_j[ic1] + self.core_j[ic2] - jf);
+                    let v21 = v_val_cc_dir(a, b, ic2, ic1);
+                    row.push(eta_ab * eta_c * (v12 + ex_s * v21));
+                }
+                row
+            })
+            .collect();
+        let mut v_hh = Vec::with_capacity(csfs.len() * n_cp);
+        for row in rows {
+            v_hh.extend_from_slice(&row);
+        }
+        Some(Sigma2HhSectorCache { core_pair_e, csf_e, v_hh })
+    }
+
     /// Exact antisymmetrized Pauli-blocked core-core hole-hole box diagram `Sigma_2^{(hh)}`.
     fn s2_hh_anti_j(
         &self,
@@ -743,6 +907,80 @@ impl Sigma2ExtraTables {
             }
         }
         eta_ab * eta_cd * sum
+    }
+}
+
+/// Precomputed Wigner-6j table `{j_a j_b J; j_d j_c k}` for fixed total `J`, indexed by the
+/// half-integer `j` index `(2j - 1) / 2` of each orbital so sector assembly avoids redundant
+/// `wigner6j` evaluations.
+struct Wigner6jSectorTable {
+    orb_j_idx: Vec<usize>,
+    n_j: usize,
+    n_k: usize,
+    table: Vec<f64>,
+}
+
+impl Wigner6jSectorTable {
+    fn build(orbs: &[CiValenceOrbital], j_tot: usize, k_max: usize) -> Self {
+        let orb_j_idx: Vec<usize> =
+            orbs.iter().map(|o| ((2.0 * o.j).round() as usize).saturating_sub(1) / 2).collect();
+        let n_j = orb_j_idx.iter().copied().max().map(|m| m + 1).unwrap_or(0);
+        let n_k = k_max + 1;
+        let jf = j_tot as f64;
+        let mut table = vec![0.0; n_j * n_j * n_j * n_j * n_k];
+        for ja_i in 0..n_j {
+            let ja = (2 * ja_i + 1) as f64 * 0.5;
+            for jb_i in 0..n_j {
+                let jb = (2 * jb_i + 1) as f64 * 0.5;
+                for jc_i in 0..n_j {
+                    let jc = (2 * jc_i + 1) as f64 * 0.5;
+                    for jd_i in 0..n_j {
+                        let jd = (2 * jd_i + 1) as f64 * 0.5;
+                        let base = (((ja_i * n_j + jb_i) * n_j + jc_i) * n_j + jd_i) * n_k;
+                        for k in 0..n_k {
+                            table[base + k] = wigner6j(ja, jb, jf, jd, jc, k as f64);
+                        }
+                    }
+                }
+            }
+        }
+        Self { orb_j_idx, n_j, n_k, table }
+    }
+
+    #[inline]
+    fn get(&self, a: usize, b: usize, c: usize, d: usize, k: usize) -> f64 {
+        let ja_i = self.orb_j_idx[a];
+        let jb_i = self.orb_j_idx[b];
+        let jc_i = self.orb_j_idx[c];
+        let jd_i = self.orb_j_idx[d];
+        let idx = ((((ja_i * self.n_j + jb_i) * self.n_j + jc_i) * self.n_j + jd_i) * self.n_k) + k;
+        self.table[idx]
+    }
+}
+
+/// Precomputed sector hole-hole amplitudes `v_hh[i * n_cp + p]` for exact `O(n_cp)` evaluation of
+/// `Sigma_2^{(hh)}` across all `(i, j)` CSF pairs.
+struct Sigma2HhSectorCache {
+    core_pair_e: Vec<f64>,
+    csf_e: Vec<f64>,
+    v_hh: Vec<f64>,
+}
+
+impl Sigma2HhSectorCache {
+    #[inline]
+    fn element(&self, i: usize, j: usize) -> f64 {
+        let n_cp = self.core_pair_e.len();
+        let e_avg = 0.5 * (self.csf_e[i] + self.csf_e[j]);
+        let row_i = &self.v_hh[i * n_cp..(i + 1) * n_cp];
+        let row_j = &self.v_hh[j * n_cp..(j + 1) * n_cp];
+        let mut sum = 0.0;
+        for p in 0..n_cp {
+            let de = e_avg - self.core_pair_e[p];
+            if de > 1.0e-10 {
+                sum += row_i[p] * row_j[p] / de;
+            }
+        }
+        sum
     }
 }
 
@@ -1200,6 +1438,77 @@ impl DivalentCiSpace {
         ph * sum
     }
 
+    #[inline]
+    fn v_dir_j_with_w6(
+        &self,
+        w6_tbl: &Wigner6jSectorTable,
+        a: usize,
+        b: usize,
+        c: usize,
+        d: usize,
+        j_tot: usize,
+    ) -> f64 {
+        let oa = &self.orbs[a];
+        let ob = &self.orbs[b];
+        let oc = &self.orbs[c];
+        let od = &self.orbs[d];
+        let k_lo = oa.l.abs_diff(oc.l).max(ob.l.abs_diff(od.l));
+        let k_hi = (oa.l + oc.l).min(ob.l + od.l).min(self.k_coul_max);
+        if k_lo > k_hi {
+            return 0.0;
+        }
+        let n_orb = self.orbs.len();
+        let jf = j_tot as f64;
+        let ph = phase_f(ob.j + oc.j + jf);
+        let idx_ac = a * n_orb + c;
+        let idx_bd = b * n_orb + d;
+        let mut sum = 0.0;
+        for (k, b_k) in self.b_scr.iter().enumerate().take(k_hi + 1).skip(k_lo) {
+            if !(oa.l + oc.l + k).is_multiple_of(2) || !(ob.l + od.l + k).is_multiple_of(2) {
+                continue;
+            }
+            let w6 = w6_tbl.get(a, b, c, d, k);
+            if w6 == 0.0 {
+                continue;
+            }
+            let (Some(bac), Some(bbd)) = (&b_k[idx_ac], &b_k[idx_bd]) else {
+                continue;
+            };
+            let mut dot = 0.0;
+            for (x, y) in bac.iter().zip(bbd.iter()) {
+                dot += x * y;
+            }
+            sum += w6 * dot;
+        }
+        ph * sum
+    }
+
+    #[inline]
+    fn v_anti_j_sector(
+        &self,
+        w6_tbl: &Wigner6jSectorTable,
+        hh_cache: Option<&Sigma2HhSectorCache>,
+        bra: (usize, (usize, usize)),
+        ket: (usize, (usize, usize)),
+        j_tot: usize,
+    ) -> f64 {
+        let (i, (a, b)) = bra;
+        let (j, (c, d)) = ket;
+        let norm_ab = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let norm_cd = if c == d { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+        let v1 = self.v_dir_j_with_w6(w6_tbl, a, b, c, d, j_tot);
+        let ex_sign = -phase_f(self.orbs[c].j + self.orbs[d].j - (j_tot as f64));
+        let v2 = self.v_dir_j_with_w6(w6_tbl, a, b, d, c, j_tot);
+        let mut total = norm_ab * norm_cd * (v1 + ex_sign * v2);
+        if let Some(extra) = &self.sigma2_extra {
+            total += extra.s2_cp_ex_anti_j_with_w6(&self.orbs, w6_tbl, (a, b), (c, d), j_tot);
+        }
+        if let Some(hh) = hh_cache {
+            total += hh.element(i, j);
+        }
+        total
+    }
+
     /// Exact antisymmetrized normalized `jj`-coupled two-body matrix element `<(ab)J|_A V_eff |(cd)J>_A`.
     #[inline]
     pub fn v_anti_j(&self, a: usize, b: usize, c: usize, d: usize, j_tot: usize) -> f64 {
@@ -1241,11 +1550,15 @@ impl DivalentCiSpace {
     /// Hamiltonian in symmetry sector `(j_tot, parity)`.
     ///
     /// Pass `include_v12 = false` for the non-interacting two-electron oracle (`V_12 = 0`).
-    pub fn solve_sector_with_v12(
+    /// Assemble the interacting two-electron `CI + Sigma_1^(inf) + Sigma_2^(RPA)` Hamiltonian in
+    /// symmetry sector `(j_tot, parity)` and compute either all eigenpairs (`n_roots = None`) or
+    /// the lowest `n_roots` eigenpairs (`Some(k)`) via Block-Davidson.
+    fn solve_sector_impl(
         &self,
         j_tot: usize,
         parity: usize,
         include_v12: bool,
+        n_roots: Option<usize>,
     ) -> CiSectorSolution {
         let parity = parity % 2;
         let csfs = self.enumerate_csfs(j_tot, parity);
@@ -1260,6 +1573,16 @@ impl DivalentCiSpace {
             };
         }
 
+        let w6_tbl =
+            include_v12.then(|| Wigner6jSectorTable::build(&self.orbs, j_tot, self.k_coul_max));
+        let hh_cache = include_v12
+            .then(|| {
+                self.sigma2_extra
+                    .as_ref()
+                    .and_then(|ex| ex.build_hh_sector_cache(&self.orbs, &csfs, j_tot, parity))
+            })
+            .flatten();
+
         // Parallel upper-triangle Hamiltonian assembly
         let rows: Vec<Vec<f64>> = (0..n)
             .into_par_iter()
@@ -1267,10 +1590,23 @@ impl DivalentCiSpace {
                 let (a, b) = csfs[i];
                 let mut row = vec![0.0; n - i];
                 let e_diag = self.orbs[a].energy_au + self.orbs[b].energy_au;
-                if include_v12 {
-                    row[0] = e_diag + self.v_anti_j(a, b, a, b, j_tot);
+                if let Some(w6) = w6_tbl.as_ref() {
+                    row[0] = e_diag
+                        + self.v_anti_j_sector(
+                            w6,
+                            hh_cache.as_ref(),
+                            (i, (a, b)),
+                            (i, (a, b)),
+                            j_tot,
+                        );
                     for (off, &(c, d)) in csfs.iter().enumerate().skip(i + 1) {
-                        row[off - i] = self.v_anti_j(a, b, c, d, j_tot);
+                        row[off - i] = self.v_anti_j_sector(
+                            w6,
+                            hh_cache.as_ref(),
+                            (i, (a, b)),
+                            (off, (c, d)),
+                            j_tot,
+                        );
                     }
                 } else {
                     row[0] = e_diag;
@@ -1289,15 +1625,38 @@ impl DivalentCiSpace {
             }
         }
 
-        let (energies_au, eigvecs) = crate::linalg::symmetric_eigen(&h_mat);
+        let (energies_au, eigvecs) = match n_roots {
+            Some(k) => crate::linalg::symmetric_eigen_lowest(&h_mat, k),
+            None => crate::linalg::symmetric_eigen_presym(&h_mat),
+        };
 
         CiSectorSolution { j_tot, parity, csfs, energies_au, eigvecs }
+    }
+
+    pub fn solve_sector_with_v12(
+        &self,
+        j_tot: usize,
+        parity: usize,
+        include_v12: bool,
+    ) -> CiSectorSolution {
+        self.solve_sector_impl(j_tot, parity, include_v12, None)
     }
 
     /// Assemble and diagonalize the interacting two-electron `CI + Sigma_1^(inf) + Sigma_2^(RPA)`
     /// Hamiltonian in symmetry sector `(j_tot, parity)`.
     pub fn solve_sector(&self, j_tot: usize, parity: usize) -> CiSectorSolution {
-        self.solve_sector_with_v12(j_tot, parity, true)
+        self.solve_sector_impl(j_tot, parity, true, None)
+    }
+
+    /// Assemble the interacting two-electron Hamiltonian in symmetry sector `(j_tot, parity)` and
+    /// extract only the lowest `n_roots` eigenpairs (exact to `1e-11` via Block-Davidson).
+    pub fn solve_sector_lowest(
+        &self,
+        j_tot: usize,
+        parity: usize,
+        n_roots: usize,
+    ) -> CiSectorSolution {
+        self.solve_sector_impl(j_tot, parity, true, Some(n_roots))
     }
 
     /// Look up the lowest Brueckner orbital (`ord = 0`) in channel `kappa`.

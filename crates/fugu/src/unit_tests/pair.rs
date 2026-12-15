@@ -192,3 +192,161 @@ fn test_pair_inversion_exchange_symmetry_octupole_and_forster_cancellation() {
         axial.forster_cancellation_factor
     );
 }
+
+fn reference_stark_energy_au(
+    atom: &AlkaliAtom,
+    state: (usize, usize, f64, f64),
+    e_field_v_cm: f64,
+    dn: usize,
+    l_max: usize,
+) -> f64 {
+    let (n0, l0, j0, mj) = state;
+    let e0 = atom.energy_au(n0, l0, j0);
+    if e_field_v_cm.abs() < 1.0e-12 {
+        return e0;
+    }
+    let ef_au = e_field_v_cm / crate::constants::E_AU_V_PER_CM;
+    let ad = atom.data.alpha_d_core_au.value;
+    let l_hi = l_max;
+    let n_min_basis = (0..=l_hi).map(|l| atom.data.n_base(l)).min().unwrap_or(1);
+    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0);
+    let n_hi = n0 + dn;
+    let z_net = atom.data.z_net_f();
+
+    let mut basis = Vec::new();
+    let mut target_idx = None;
+    for n in n_lo..=n_hi {
+        for l in 0..=l_hi.min(n - 1) {
+            let js: &[f64] = if l == 0 { &[0.5] } else { &[l as f64 - 0.5, l as f64 + 0.5] };
+            for &j in js {
+                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                    let e_au = atom.energy_au(n, l, j);
+                    let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
+                    if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
+                        target_idx = Some(basis.len());
+                    }
+                    basis.push((l, j, e_au, nu));
+                }
+            }
+        }
+    }
+    let target_idx = target_idx.expect("target state present in independent reference basis");
+    let dim = basis.len();
+    let mut h = Mat::<f64>::zeros(dim, dim);
+    for (i, &(l1, j1, e_au, nu1)) in basis.iter().enumerate() {
+        h[(i, i)] = e_au - e0;
+        for (k, &(l2, j2, _, nu2)) in basis.iter().enumerate().skip(i + 1) {
+            if l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
+                let ang = crate::angular::angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
+                if ang.abs() > 1.0e-12 {
+                    let v = ef_au
+                        * ang
+                        * crate::numerov::radial_e1_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
+                    h[(i, k)] = v;
+                    h[(k, i)] = v;
+                }
+            }
+        }
+    }
+    let (vals, vecs) = crate::linalg::symmetric_eigen(&h);
+    let best = (0..dim)
+        .max_by(|&a, &b| vecs[(target_idx, a)].powi(2).total_cmp(&vecs[(target_idx, b)].powi(2)))
+        .unwrap();
+    e0 + vals[best]
+}
+
+#[test]
+fn test_single_atom_stark_model_matches_dressed_energy() {
+    let rb = AlkaliAtom::new(load_atom("85Rb").unwrap()).unwrap();
+    let model = SingleAtomStarkModel::new(&rb, 41, 2, 2.5, 0.5, 2, 5);
+    assert!(model.has_target());
+    for &ef in &[0.0, 0.02, 0.08, 0.25] {
+        let fast = model.energy_au(ef);
+        let oracle = reference_stark_energy_au(&rb, (41, 2, 2.5, 0.5), ef, 2, 5);
+        assert!(
+            (fast - oracle).abs() < 1.0e-14,
+            "Stark model mismatch at E={ef} V/cm: fast={fast:.15}, oracle={oracle:.15}"
+        );
+    }
+
+    // Valid lower-n D state with n0 < n_base(0) (40Ca+ 3D5/2 has n0=3 while n_base(0)=4):
+    // both dn = 2 and dn = 0 must include the target state and match the independent oracle.
+    let ca_plus = AlkaliAtom::new(load_atom("40Ca+").unwrap()).unwrap();
+    let e0_3d = ca_plus.energy_au(3, 2, 2.5);
+    let m_dn0 = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 0, 4);
+    assert!(m_dn0.has_target());
+    assert!((m_dn0.energy_au(100.0) - e0_3d).abs() < 1.0e-12);
+    let m_dn2 = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 2, 4);
+    assert!(m_dn2.has_target());
+    let e_fast = m_dn2.energy_au(10.0);
+    let e_oracle = reference_stark_energy_au(&ca_plus, (3, 2, 2.5, 0.5), 10.0, 2, 4);
+    assert!((e_fast - e_oracle).abs() < 1.0e-14);
+    assert!((e_fast - e0_3d).abs() < 1.0e-8);
+
+    // Invalid magnetic projections (|mj| > j or non-quantized mj = 0.0 for half-integer j)
+    // must not panic and must report has_target() == false.
+    let invalid = SingleAtomStarkModel::new(&rb, 41, 0, 0.5, 1.5, 2, 5);
+    assert!(!invalid.has_target());
+    assert_eq!(invalid.energy_au(0.1), rb.energy_au(41, 0, 0.5));
+    let non_quantized = SingleAtomStarkModel::new(&rb, 41, 0, 0.5, 0.0, 2, 5);
+    assert!(!non_quantized.has_target());
+    assert_eq!(non_quantized.energy_au(0.1), rb.energy_au(41, 0, 0.5));
+    let stark_empty = crate::fields::compute_stark_map(&rb, 41, 0, 0.5, 0.0, 0.0, 0.1, 2, 2, 5);
+    assert_eq!(stark_empty.basis_size, 0);
+    let zeeman_empty = crate::fields::compute_zeeman_map(&rb, 41, 0, 0.5, 0.0, 0.0, 10.0, 2, 2);
+    assert_eq!(zeeman_empty.basis_size, 0);
+
+    // Zero principal quantum number must not underflow `n - 1`, and huge `l_max` must stay bounded.
+    assert_eq!(
+        crate::fields::compute_stark_map(&rb, 0, 0, 0.5, 0.5, 0.0, 0.1, 2, 0, 10).basis_size,
+        0
+    );
+    assert_eq!(
+        crate::fields::compute_zeeman_map(&rb, 0, 0, 0.5, 0.5, 0.0, 10.0, 2, 2).basis_size,
+        0
+    );
+    assert!(!SingleAtomStarkModel::new(&rb, 0, 0, 0.5, 0.5, 0, 10_000_000).has_target());
+    let huge_lmax = SingleAtomStarkModel::new(&ca_plus, 3, 2, 2.5, 0.5, 0, 10_000_000);
+    assert!(huge_lmax.has_target());
+    assert!((huge_lmax.energy_au(100.0) - e0_3d).abs() < 1.0e-12);
+
+    // Explicit `l_max` must be honored strictly (never silently expanded), enabling convergence
+    // studies (`40P3/2 --l-max 1` excludes D states), while `l_max = l0 + 1` couples stretched 70H11/2.
+    let p_lmax1 = crate::fields::compute_stark_map(&rb, 40, 1, 1.5, 0.5, 0.0, 0.05, 2, 1, 1);
+    let p_lmax2 = crate::fields::compute_stark_map(&rb, 40, 1, 1.5, 0.5, 0.0, 0.05, 2, 1, 2);
+    assert!(p_lmax1.basis_size > 0 && p_lmax1.basis_size < p_lmax2.basis_size);
+    assert!((p_lmax1.alpha_dc_au - p_lmax2.alpha_dc_au).abs() > 1.0);
+    let m_p_l1 = SingleAtomStarkModel::new(&rb, 40, 1, 1.5, 0.5, 1, 1);
+    let m_p_l2 = SingleAtomStarkModel::new(&rb, 40, 1, 1.5, 0.5, 1, 2);
+    let e0_40p = rb.energy_au(40, 1, 1.5);
+    assert!(
+        ((m_p_l1.energy_au(0.05) - e0_40p) * crate::constants::HA_TO_MHZ
+            - p_lmax1.points[1].energy_shift_mhz)
+            .abs()
+            < 1.0e-9
+    );
+    assert!(
+        ((m_p_l2.energy_au(0.05) - e0_40p) * crate::constants::HA_TO_MHZ
+            - p_lmax2.points[1].energy_shift_mhz)
+            .abs()
+            < 1.0e-9
+    );
+    assert!((m_p_l1.energy_au(0.05) - m_p_l2.energy_au(0.05)).abs() > 1.0e-12);
+    assert!(!SingleAtomStarkModel::new(&rb, 70, 5, 5.5, 5.5, 1, 4).has_target());
+    assert_eq!(
+        crate::fields::compute_stark_map(&rb, 70, 5, 5.5, 5.5, 0.0, 0.05, 2, 1, 4).basis_size,
+        0
+    );
+    let stretched_stark =
+        crate::fields::compute_stark_map(&rb, 70, 5, 5.5, 5.5, 0.0, 0.05, 2, 1, 6);
+    assert!(stretched_stark.basis_size >= 2);
+    assert!(
+        stretched_stark.alpha_dc_au.abs() > 1.0,
+        "expected nonzero DC polarizability for stretched 70H11/2, got {}",
+        stretched_stark.alpha_dc_au
+    );
+    assert!(
+        stretched_stark.points[1].energy_shift_mhz.abs() > 1.0e-6,
+        "expected nonzero Stark shift for stretched 70H11/2"
+    );
+}

@@ -49,11 +49,6 @@
     "description": "Computes two-valence CI in a four-component frozen-core Dirac–Fock basis with Brueckner orbitals and static RPA dressing.",
     "role": "method"
   },
-  "dcb_hyperfine": {
-    "display_name": "Four-component magnetic hyperfine response",
-    "description": "Computes the magnetic-dipole hyperfine constant using four-component Brueckner orbitals, M1 core response and the orbital residue.",
-    "role": "method"
-  },
   "dirac_bloch_qdt": {
     "display_name": "Four-component Dirac–Bloch QDT",
     "description": "Obtains quantum defects by matching a four-component inner solution with a Bloch boundary operator to outer Coulomb functions.",

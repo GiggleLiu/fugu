@@ -1,4 +1,4 @@
-336 judged: 112 pass, 143 fail, 81 no answer. 36 shown for information. 252 not yet mapped.
+421 judged: 186 pass, 235 fail, 0 no answer. 45 shown for information. 235 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -106,248 +106,319 @@ N = 6, median r = 1.56586, within 1: 1, within 3: 6, within 10: 6.
 
 ## hyperfine_constant
 
-N = 108, median r = 252.756, within 1: 6 (5.6%), within 3: 11 (10.2%), within 10: 24 (22.2%).
+N = 246, median r = 9.58534, within 1: 43 (17.5%), within 3: 76 (30.9%), within 10: 124 (50.4%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0552398 | 0 | 0 | 23 | 32 | 53 | — |
+| hyperfine_constant | rel 0.0486041 | 0 | 0 | 25 | 126 | 95 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb85.hyperfine_constant.10d3_2.allegrini-gkm93-a | 0.393 MHz | 0.00800000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.10s1_2.allegrini-otto02-a | 22.2 MHz | 1.60000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.10s1_2.allegrini-sw79-a | 23 MHz | 3.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.10s1_2.allegrini-wa-a | 22.4 MHz | 1.40000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.11d3_2.allegrini-gkm93-a | 0.283 MHz | 0.00600000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.11s1_2.allegrini-otto02-a | 17.1 MHz | 1.90000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.11s1_2.allegrini-sw79-a | 13 MHz | 6.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.11s1_2.allegrini-wa-a | 16.7 MHz | 1.80000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.12s1_2.allegrini-sw79-a | 7.3 MHz | 0.200000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.13s1_2.allegrini-sw79-a | 8.3 MHz | 0.400000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.4d3_2.allegrini-lam80-a | 7.3 MHz | 0.500000 | 5.00868 | -2.29132 | 4.58265 | fail |  |  |
-| rb85.hyperfine_constant.4d3_2.allegrini-moon09-a | 7.329 MHz | 0.0350000 | 5.00868 | -2.32032 | 66.2950 | fail |  |  |
-| rb85.hyperfine_constant.4d5_2.allegrini-lam80-a | -5.2 MHz | 0.300000 | -8.15443 | -2.95443 | 9.84809 | fail |  |  |
-| rb85.hyperfine_constant.4d5_2.allegrini-leemoon15-a | -5.008 MHz | 0.00900000 | -8.15443 | -3.14643 | 349.603 | fail |  |  |
-| rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-a | -5.06 MHz | 0.100000 | -8.15443 | -3.09443 | 30.9443 | fail |  |  |
-| rb85.hyperfine_constant.4d5_2.allegrini-wa-a | -4.983 MHz | 0.00700000 | -8.15443 | -3.17143 | 453.061 | fail |  |  |
-| rb85.hyperfine_constant.4d5_2.allegrini-wang14b-a | -4.978 MHz | 0.00400000 | -8.15443 | -3.17643 | 794.107 | fail |  |  |
-| rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-a | 4.43 MHz | 0.280000 | 3.16997 | -1.26003 | 4.50010 | fail |  |  |
-| rb85.hyperfine_constant.5d3_2.allegrini-nez93-a | 4.2699 MHz | 0.000200000 | 3.16997 | -1.09993 | 5499.64 | fail |  |  |
-| rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-a | -2.31 MHz | 0.230000 | -3.85346 | -1.54346 | 6.71071 | fail |  |  |
-| rb85.hyperfine_constant.5d5_2.allegrini-grove95-a | -2.196 MHz | 0.0520000 | -3.85346 | -1.65746 | 31.8743 | fail |  |  |
-| rb85.hyperfine_constant.5d5_2.allegrini-nez93-a | -2.2112 MHz | 0.00120000 | -3.85346 | -1.64226 | 1368.55 | fail |  |  |
-| rb85.hyperfine_constant.5d5_2.allegrini-yang17-a | -2.222 MHz | 0.0190000 | -3.85346 | -1.63146 | 85.8664 | fail |  |  |
-| rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a | 120.64 MHz | 0.0200000 | 120.286 | -0.354372 | 17.7186 | info |  |  |
-| rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a | 120.499 MHz | 0.0100000 | 120.286 | -0.213372 | 21.3372 | info |  |  |
-| rb85.hyperfine_constant.5p1_2.allegrini-beacham71-a | 120.72 MHz | 0.250000 | 120.286 | -0.434372 | 1.73749 | pass |  |  |
-| rb85.hyperfine_constant.5p1_2.allegrini-das06a-a | 120.645 MHz | 0.00500000 | 120.286 | -0.359372 | 71.8743 | info |  |  |
-| rb85.hyperfine_constant.5p1_2.allegrini-maric08-a | 120.5 MHz | 0.0130000 | 120.286 | -0.214372 | 16.4901 | info |  |  |
-| rb85.hyperfine_constant.5p1_2.allegrini-wa-a | 120.605 MHz | 0.0290000 | 120.286 | -0.319372 | 11.0128 | fail |  |  |
-| rb85.hyperfine_constant.5p1_2.rupasinghe2022 | 120.79 MHz | 0.290000 | 120.286 | -0.504372 | 1.73921 | pass |  |  |
-| rb85.hyperfine_constant.5p1_2.steck | 120.527 MHz | 0.0560000 | 120.286 | -0.241372 | 4.31021 | fail |  |  |
-| rb85.hyperfine_constant.5p3_2.allegrini-aiv77-a | 25.009 MHz | 0.0220000 | 28.9326 | 3.92357 | 178.344 | fail |  |  |
-| rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-a | 25.041 MHz | 0.00600000 | 28.9326 | 3.89157 | 648.595 | fail |  |  |
-| rb85.hyperfine_constant.5p3_2.allegrini-barwood91-a | 24.988 MHz | 0.0310000 | 28.9326 | 3.94457 | 127.244 | fail |  |  |
-| rb85.hyperfine_constant.5p3_2.allegrini-das08-a | 25.0403 MHz | 0.00110000 | 28.9326 | 3.89227 | 3538.43 | fail |  |  |
-| rb85.hyperfine_constant.5p3_2.allegrini-rapol03-a | 25.038 MHz | 0.00500000 | 28.9326 | 3.89457 | 778.914 | fail |  |  |
-| rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-a | 25.3 MHz | 0.400000 | 28.9326 | 3.63257 | 9.08142 | fail |  |  |
-| rb85.hyperfine_constant.5p3_2.allegrini-wa-a | 25.0401 MHz | 0.00110000 | 28.9326 | 3.89247 | 3538.61 | fail |  |  |
-| rb85.hyperfine_constant.5p3_2.steck-a | 25.0354 MHz | 0.00690000 | 28.9326 | 3.89717 | 564.807 | fail |  |  |
-| rb85.hyperfine_constant.5s1_2.allegrini-barwood91-a | 1011.894 MHz | 0.00900000 | 1020.74 | 8.84502 | 982.780 | fail |  |  |
-| rb85.hyperfine_constant.5s1_2.allegrini-duong93-a | 1011.9108 MHz | 0.000300000 | 1020.74 | 8.82822 | 29427.4 | fail |  |  |
-| rb85.hyperfine_constant.5s1_2.allegrini-shiner07-a | 1011.914 MHz | 0.0120000 | 1020.74 | 8.82502 | 735.419 | fail |  |  |
-| rb85.hyperfine_constant.5s1_2.allegrini-tetu76-a | 1011.910813 MHz | 2.00000e-6 | 1020.74 | 8.82821 | 4.41411e6 | fail |  |  |
-| rb85.hyperfine_constant.5s1_2.allegrini-wang19-a | 1011.9108149406 MHz | 1.00000e-10 | 1020.74 | 8.82821 | 8.82821e10 | fail |  |  |
-| rb85.hyperfine_constant.5s1_2.steck | 1.011910813 GHz | 2.00000e-9 | 1.02074 | 0.00882821 | 4.41411e6 | fail |  |  |
-| rb85.hyperfine_constant.6d3_2.allegrini-hogervorst75-a | 2.28 MHz | 0.0600000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.6d3_2.allegrini-vwbh86-a | 2.32 MHz | 0.0600000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.6d3_2.allegrini-wa-a | 2.3 MHz | 0.0400000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.6d5_2.allegrini-brandenberger15-a | -1.069 MHz | 0.0180000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.6p1_2.allegrini-feiertag73-a | 39.11 MHz | 0.0300000 | 39.0540 | -0.0560343 | 1.86781 | pass |  |  |
-| rb85.hyperfine_constant.6p1_2.allegrini-glaser20-a | 39.47 MHz | 0.0320000 | 39.0540 | -0.416034 | 13.0011 | fail |  |  |
-| rb85.hyperfine_constant.6p1_2.allegrini-shiner07-a | 39.123 MHz | 0.00900000 | 39.0540 | -0.0690343 | 7.67048 | fail |  |  |
-| rb85.hyperfine_constant.6p1_2.allegrini-wa-a | 39.122 MHz | 0.00900000 | 39.0540 | -0.0680343 | 7.55937 | fail |  |  |
-| rb85.hyperfine_constant.6p1_2.glaser2019-a | 39.47 MHz | 0.500000 | 39.0540 | -0.416034 | 0.832069 | pass |  |  |
-| rb85.hyperfine_constant.6p3_2.allegrini-aiv77-a | 8.179 MHz | 0.0120000 | 9.43771 | 1.25871 | 104.892 | fail |  |  |
-| rb85.hyperfine_constant.6p3_2.allegrini-glaser20-a | 8.1667 MHz | 0.00940000 | 9.43771 | 1.27101 | 135.213 | fail |  |  |
-| rb85.hyperfine_constant.6p3_2.allegrini-wa-a | 8.171 MHz | 0.00700000 | 9.43771 | 1.26671 | 180.958 | fail |  |  |
-| rb85.hyperfine_constant.6p3_2.allegrini-zhang17-a | 8.22 MHz | 0.00300000 | 9.43771 | 1.21771 | 405.902 | fail |  |  |
-| rb85.hyperfine_constant.6p3_2.glaser2019-a | 8.174 MHz | 0.119000 | 9.43771 | 1.26371 | 10.6194 | fail |  |  |
-| rb85.hyperfine_constant.6s1_2.allegrini-mclaughlin22-a | 239.057 MHz | 0.0100000 | 242.327 | 3.27048 | 327.048 | fail |  |  |
-| rb85.hyperfine_constant.6s1_2.allegrini-orson21-a | 234 MHz | 30.0000 | 242.327 | 8.32748 | 0.277583 | pass |  |  |
-| rb85.hyperfine_constant.6s1_2.allegrini-wa-a | 239.069 MHz | 0.0260000 | 242.327 | 3.25848 | 125.326 | fail |  |  |
-| rb85.hyperfine_constant.6s1_2.perezgalvan2008 | 239.18 MHz | 0.0300000 | 242.327 | 3.14748 | 104.916 | fail |  |  |
-| rb85.hyperfine_constant.7d3_2.allegrini-hogervorst75-a | 1.34 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.7d3_2.allegrini-otto02-a | 1.4 MHz | 0.100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.7d3_2.allegrini-vws91a-a | 1.415 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.7d3_2.allegrini-wa-a | 1.35 MHz | 0.0200000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.7d5_2.allegrini-hogervorst75-a | -0.55 MHz | 0.100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.7p1_2.allegrini-feiertag73-a | 17.68 MHz | 0.0800000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.7p3_2.allegrini-bucka61-a | 3.71 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.7s1_2.allegrini-barmes13-a | 94.6807 MHz | 0.00370000 | 99.4745 | 4.79381 | 1295.62 | fail |  |  |
-| rb85.hyperfine_constant.7s1_2.allegrini-chui05-a | 94.658 MHz | 0.0190000 | 99.4745 | 4.81651 | 253.501 | fail |  |  |
-| rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a | 94.085 MHz | 0.0180000 | 99.4745 | 5.38951 | 299.417 | info |  |  |
-| rb85.hyperfine_constant.7s1_2.allegrini-morgenweg14-a | 94.684 MHz | 0.00200000 | 99.4745 | 4.79051 | 2395.26 | fail |  |  |
-| rb85.hyperfine_constant.7s1_2.allegrini-snadden96-a | 94.7 MHz | 0.100000 | 99.4745 | 4.77451 | 47.7451 | fail |  |  |
-| rb85.hyperfine_constant.7s1_2.allegrini-wa-a | 94.6813 MHz | 0.00150000 | 99.4745 | 4.79321 | 3195.47 | fail |  |  |
-| rb85.hyperfine_constant.7s1_2.gomez2004 | 94.2 MHz | 0.600000 | 99.4745 | 5.27451 | 8.79085 | fail |  |  |
-| rb85.hyperfine_constant.7s1_2.morzynski2013 | 94678.4 kHz | 2.30000 | 99474.5 | 4796.11 | 2085.27 | fail |  |  |
-| rb85.hyperfine_constant.8d3_2.allegrini-hogervorst75-a | 0.84 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.8d3_2.allegrini-vwlk93-a | 0.879 MHz | 0.00800000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.8d3_2.allegrini-wa-a | 0.864 MHz | 0.0190000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.8d5_2.allegrini-hogervorst75-a | -0.35 MHz | 0.0700000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.8p3_2.allegrini-zuputlitz68-a | 1.99 MHz | 0.0200000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.8s1_2.allegrini-gupta73-a | 45.2 MHz | 2.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.8s1_2.allegrini-otto02-a | 47.1 MHz | 2.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.8s1_2.allegrini-wa-a | 46.1 MHz | 1.40000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.9d3_2.allegrini-km94-a | 0.561 MHz | 0.0110000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.9s1_2.allegrini-otto02-a | 33.5 MHz | 1.50000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.9s1_2.allegrini-sw79-a | 30 MHz | 2.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb85.hyperfine_constant.9s1_2.allegrini-wa-a | 32.2 MHz | 1.20000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.10d3_2.allegrini-gkm91-a | 1.315 MHz | 0.0170000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.10d5_2.allegrini-gkm87-a | -0.51 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.10p3_2.allegrini-bhs76b-a | 2.6 MHz | 0.0800000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.10s1_2.allegrini-ftg77-a | 56.3 MHz | 0.200000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.10s1_2.allegrini-otto02-a | 56.1 MHz | 2.30000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.10s1_2.allegrini-sw79-a | 70 MHz | 3.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.11d3_2.allegrini-gkm91-a | 0.955 MHz | 0.0110000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.11d5_2.allegrini-gkm89-a | -0.361 MHz | 0.00700000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.11s1_2.allegrini-ftg77-a | 37.4 MHz | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.11s1_2.allegrini-otto02-a | 37.2 MHz | 3.50000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.11s1_2.allegrini-sw79-a | 54 MHz | 10.0000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.11s1_2.farley1977 | 37.4 MHz | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.12d3_2.allegrini-gkm91-a | 0.715 MHz | 0.0120000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.12d5_2.allegrini-gkm89-a | -0.266 MHz | 0.00900000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.12s1_2.allegrini-sw79-a | 27 MHz | 8.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.13d5_2.allegrini-gkm89-a | -0.2 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.13s1_2.allegrini-sw79-a | 23 MHz | 8.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.4d3_2.allegrini-lam80-a | 25.1 MHz | 0.900000 | 16.9745 | -8.12547 | 9.02830 | fail |  |  |
-| rb87.hyperfine_constant.4d3_2.allegrini-moon09-a | 24.75 MHz | 0.120000 | 16.9745 | -7.77547 | 64.7956 | fail |  |  |
-| rb87.hyperfine_constant.4d5_2.allegrini-lam80-a | -16.9 MHz | 0.600000 | -27.6354 | -10.7354 | 17.8924 | fail |  |  |
-| rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-a | -16.779 MHz | 0.00600000 | -27.6354 | -10.8564 | 1809.40 | fail |  |  |
-| rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-a | -16.747 MHz | 0.0100000 | -27.6354 | -10.8884 | 1088.84 | fail |  |  |
-| rb87.hyperfine_constant.4d5_2.allegrini-wa-a | -16.786 MHz | 0.0100000 | -27.6354 | -10.8494 | 1084.94 | fail |  |  |
-| rb87.hyperfine_constant.4d5_2.allegrini-wang14b-a | -16.801 MHz | 0.00500000 | -27.6354 | -10.8344 | 2166.89 | fail |  |  |
-| rb87.hyperfine_constant.5d2d3_2.safronova2011 | 14.43 MHz | 0.230000 | 10.7431 | -3.68692 | 16.0301 | fail |  |  |
-| rb87.hyperfine_constant.5d2d5_2.safronova2011 | -7.44 MHz | 0.100000 | -13.0594 | -5.61944 | 56.1944 | fail |  |  |
-| rb87.hyperfine_constant.5d3_2.allegrini-gabbanini99-a | 14.64 MHz | 0.300000 | 10.7431 | -3.89692 | 12.9897 | fail |  |  |
-| rb87.hyperfine_constant.5d3_2.allegrini-nez93-a | 14.4303 MHz | 0.000500000 | 10.7431 | -3.68722 | 7374.43 | fail |  |  |
-| rb87.hyperfine_constant.5d5_2.allegrini-gabbanini99-a | -7.51 MHz | 0.280000 | -13.0594 | -5.54944 | 19.8194 | fail |  |  |
-| rb87.hyperfine_constant.5d5_2.allegrini-grove95-a | -7.45 MHz | 0.210000 | -13.0594 | -5.60944 | 26.7116 | fail |  |  |
-| rb87.hyperfine_constant.5d5_2.allegrini-nez93-a | -7.4605 MHz | 0.000300000 | -13.0594 | -5.59894 | 18663.1 | fail |  |  |
-| rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a | 406.147 MHz | 0.0150000 | 407.644 | 1.49698 | 99.7990 | info |  |  |
-| rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a | 408.328 MHz | 0.0150000 | 407.644 | -0.684015 | 45.6010 | info |  |  |
-| rb87.hyperfine_constant.5p1_2.allegrini-beacham71-a | 406.2 MHz | 0.800000 | 407.644 | 1.44398 | 1.80498 | pass |  |  |
-| rb87.hyperfine_constant.5p1_2.allegrini-das06a-a | 406.119 MHz | 0.00700000 | 407.644 | 1.52498 | 217.855 | info |  |  |
-| rb87.hyperfine_constant.5p1_2.allegrini-maric08-a | 408.33 MHz | 0.0560000 | 407.644 | -0.686015 | 12.2503 | info |  |  |
-| rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a | 408.3 MHz | 0.100000 | 407.644 | -0.656015 | 6.56015 | info |  |  |
-| rb87.hyperfine_constant.5p1_2.allegrini-wa-a | 406.48 MHz | 0.330000 | 407.644 | 1.16398 | 3.52723 | fail |  |  |
-| rb87.hyperfine_constant.5p1_2.rupasinghe2022 | 407.75 MHz | 0.500000 | 407.644 | -0.106015 | 0.212030 | pass |  |  |
-| rb87.hyperfine_constant.5p1_2.steck | 407.25 MHz | 0.630000 | 407.644 | 0.393985 | 0.625373 | pass |  |  |
-| rb87.hyperfine_constant.5p2p3_2.safronova2011 | 84.845 MHz | 0.0550000 | 98.0518 | 13.2068 | 240.124 | fail |  |  |
-| rb87.hyperfine_constant.5p3_2.allegrini-barwood91-a | 84.676 MHz | 0.0280000 | 98.0518 | 13.3758 | 477.708 | fail |  |  |
-| rb87.hyperfine_constant.5p3_2.allegrini-chang17-a | 84.745 MHz | 0.00600000 | 98.0518 | 13.3068 | 2217.81 | fail |  |  |
-| rb87.hyperfine_constant.5p3_2.allegrini-das08-a | 84.72 MHz | 0.00160000 | 98.0518 | 13.3318 | 8332.40 | fail |  |  |
-| rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-a | 84.7189 MHz | 0.00220000 | 98.0518 | 13.3329 | 6060.43 | fail |  |  |
-| rb87.hyperfine_constant.5p3_2.allegrini-thibault81b-a | 84.29 MHz | 0.500000 | 98.0518 | 13.7618 | 27.5237 | fail |  |  |
-| rb87.hyperfine_constant.5p3_2.allegrini-wa-a | 84.72 MHz | 0.00300000 | 98.0518 | 13.3318 | 4443.95 | fail |  |  |
-| rb87.hyperfine_constant.5p3_2.allegrini-ye96-a | 84.7185 MHz | 0.00200000 | 98.0518 | 13.3333 | 6666.67 | fail |  |  |
-| rb87.hyperfine_constant.5p3_2.steck-a | 84.7185 MHz | 0.00200000 | 98.0518 | 13.3333 | 6666.67 | fail |  |  |
-| rb87.hyperfine_constant.5s1_2.allegrini-barwood91-a | 3417.33 MHz | 0.00700000 | 3459.29 | 41.9594 | 5994.20 | fail |  |  |
-| rb87.hyperfine_constant.5s1_2.allegrini-cctf12-a | 3417.341305452156 MHz | 4.00000e-12 | 3459.29 | 41.9481 | 1.04870e13 | fail |  |  |
-| rb87.hyperfine_constant.5s1_2.allegrini-duong93-a | 3417.3415 MHz | 0.000500000 | 3459.29 | 41.9479 | 83895.8 | fail |  |  |
-| rb87.hyperfine_constant.5s1_2.allegrini-guena14-a | 3417.341305452156 MHz | 3.00000e-12 | 3459.29 | 41.9481 | 1.39827e13 | fail |  |  |
-| rb87.hyperfine_constant.5s1_2.allegrini-ovch15-a | 3417.341305452154 MHz | 2.00000e-12 | 3459.29 | 41.9481 | 2.09741e13 | fail |  |  |
-| rb87.hyperfine_constant.5s1_2.allegrini-shiner07-a | 3417.353 MHz | 0.0190000 | 3459.29 | 41.9364 | 2207.18 | fail |  |  |
-| rb87.hyperfine_constant.5s1_2.allegrini-wa-a | 3417.3413054521548 MHz | 1.50000e-12 | 3459.29 | 41.9481 | 2.79654e13 | fail |  |  |
-| rb87.hyperfine_constant.5s1_2.steck | 3.417341305452145 GHz | 4.50000e-14 | 3.45929 | 0.0419481 | 9.32180e11 | fail |  |  |
-| rb87.hyperfine_constant.6d3_2.allegrini-st75-a | 7.84 MHz | 0.0500000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-a | -3.61 MHz | 0.0600000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.6d5_2.allegrini-hogervorst75-a | -3.4 MHz | 0.500000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.6p1_2.allegrini-feiertag73-a | 132.56 MHz | 0.0300000 | 132.353 | -0.207348 | 6.91160 | fail |  |  |
-| rb87.hyperfine_constant.6p1_2.allegrini-glaser20-a | 133.24 MHz | 0.280000 | 132.353 | -0.887348 | 3.16910 | fail |  |  |
-| rb87.hyperfine_constant.6p1_2.allegrini-nyakango20-a | 132.583 MHz | 0.141000 | 132.353 | -0.230348 | 1.63367 | pass |  |  |
-| rb87.hyperfine_constant.6p1_2.allegrini-shiner07-a | 132.559 MHz | 0.0130000 | 132.353 | -0.206348 | 15.8729 | fail |  |  |
-| rb87.hyperfine_constant.6p1_2.allegrini-wa-a | 132.569 MHz | 0.00900000 | 132.353 | -0.216348 | 24.0387 | fail |  |  |
-| rb87.hyperfine_constant.6p1_2.glaser2019-a | 132.83 MHz | 0.500000 | 132.353 | -0.477348 | 0.954696 | pass |  |  |
-| rb87.hyperfine_constant.6p3_2.allegrini-aiv77-a | 27.7 MHz | 0.0170000 | 31.9842 | 4.28419 | 252.011 | fail |  |  |
-| rb87.hyperfine_constant.6p3_2.allegrini-glaser20-a | 27.71 MHz | 0.0150000 | 31.9842 | 4.27419 | 284.946 | fail |  |  |
-| rb87.hyperfine_constant.6p3_2.allegrini-wa-a | 27.706 MHz | 0.0110000 | 31.9842 | 4.27819 | 388.927 | fail |  |  |
-| rb87.hyperfine_constant.6p3_2.glaser2019-a | 27.716 MHz | 0.108000 | 31.9842 | 4.26819 | 39.5203 | fail |  |  |
-| rb87.hyperfine_constant.6s1_2.allegrini-mclaughlin22-a | 807.341 MHz | 0.0150000 | 821.249 | 13.9083 | 927.223 | fail |  |  |
-| rb87.hyperfine_constant.6s1_2.allegrini-orson21-a | 797 MHz | 30.0000 | 821.249 | 24.2493 | 0.808312 | pass |  |  |
-| rb87.hyperfine_constant.6s1_2.allegrini-wa-a | 807.35 MHz | 0.0400000 | 821.249 | 13.8993 | 347.484 | fail |  |  |
-| rb87.hyperfine_constant.6s1_2.perezgalvan2008 | 807.66 MHz | 0.0800000 | 821.249 | 13.5893 | 169.867 | fail |  |  |
-| rb87.hyperfine_constant.7d3_2.allegrini-otto02-a | 4.69 MHz | 0.230000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.7d3_2.allegrini-st75-a | 4.53 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.7d5_2.allegrini-hogervorst75-a | -2 MHz | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.7d5_2.allegrini-otto02-a | -1.85 MHz | 0.800000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.7d5_2.allegrini-wa-a | -1.98 MHz | 0.280000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.7p1_2.allegrini-feiertag73-a | 59.92 MHz | 0.0900000 | n/a | n/a | n/a | info |  |  |
-| rb87.hyperfine_constant.7p2p1_2.safronova2011 | 59.32 MHz | 0.0300000 | n/a | n/a | n/a | info |  |  |
-| rb87.hyperfine_constant.7p3_2.allegrini-aiv77-a | 12.57 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.7s1_2.allegrini-barmes13-a | 319.7518 MHz | 0.00510000 | 337.119 | 17.3677 | 3405.42 | fail |  |  |
-| rb87.hyperfine_constant.7s1_2.allegrini-chui05-a | 319.759 MHz | 0.0280000 | 337.119 | 17.3605 | 620.016 | fail |  |  |
-| rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a | 319.174 MHz | 0.0450000 | 337.119 | 17.9455 | 398.788 | info |  |  |
-| rb87.hyperfine_constant.7s1_2.allegrini-marian05-a | 319.702 MHz | 0.0650000 | 337.119 | 17.4175 | 267.961 | fail |  |  |
-| rb87.hyperfine_constant.7s1_2.allegrini-morgenweg14-a | 319.762 MHz | 0.00600000 | 337.119 | 17.3575 | 2892.91 | fail |  |  |
-| rb87.hyperfine_constant.7s1_2.allegrini-snadden96-a | 319.7 MHz | 0.100000 | 337.119 | 17.4195 | 174.195 | fail |  |  |
-| rb87.hyperfine_constant.7s1_2.allegrini-wa-a | 319.75 MHz | 0.00200000 | 337.119 | 17.3695 | 8684.73 | fail |  |  |
-| rb87.hyperfine_constant.7s1_2.morzynski2013 | 319747.9 kHz | 2.30000 | 337119 | 17371.6 | 7552.85 | fail |  |  |
-| rb87.hyperfine_constant.8d3_2.allegrini-bhs76b-a | 2.84 MHz | 0.0150000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.8d5_2.allegrini-hogervorst75-a | -1.2 MHz | 0.150000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.8d5_2.allegrini-otto02-a | -1 MHz | 0.130000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.8d5_2.allegrini-wa-a | -1.09 MHz | 0.100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.8p1_2.allegrini-tfg75-a | 32.12 MHz | 0.110000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.8p3_2.allegrini-aiv77-a | 6.739 MHz | 0.0150000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.8s1_2.allegrini-otto02-a | 159.3 MHz | 3.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.8s1_2.allegrini-tg75-a | 159.2 MHz | 1.50000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.8s1_2.allegrini-wa-a | 159.2 MHz | 1.30000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.9d3_2.allegrini-bhs76b-a | 1.9 MHz | 0.0100000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.9d3_2.allegrini-otto02-a | 2.01 MHz | 0.170000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.9d5_2.allegrini-bhs76b-a | -0.8 MHz | 0.150000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.9d5_2.allegrini-gkm90-a | -0.74 MHz | 0.0120000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-a | 4.05 MHz | 0.0300000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.9s1_2.allegrini-otto02-a | 91.6 MHz | 4.70000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.9s1_2.allegrini-sw79-a | 106 MHz | 3.00000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_constant.9s1_2.allegrini-tg75-a | 90.9 MHz | 0.800000 | n/a | n/a | n/a | no_answer |  |  |
+| rb85.hyperfine_constant.10d3_2.allegrini-gkm93-a | 0.393 MHz | 0.00800000 | 0.220813 | -0.172187 | 21.5234 | fail |  |  |
+| rb85.hyperfine_constant.10d3_2.allegrini-gkm93-b | 0.141 MHz | 0.0130000 | 0.128128 | -0.0128719 | 0.990147 | pass |  |  |
+| rb85.hyperfine_constant.10s1_2.allegrini-otto02-a | 22.2 MHz | 1.60000 | 16.8736 | -5.32641 | 3.32901 | fail |  |  |
+| rb85.hyperfine_constant.10s1_2.allegrini-sw79-a | 23 MHz | 3.00000 | 16.8736 | -6.12641 | 2.04214 | pass |  |  |
+| rb85.hyperfine_constant.10s1_2.allegrini-wa-a | 22.4 MHz | 1.40000 | 16.8736 | -5.52641 | 3.94744 | fail |  |  |
+| rb85.hyperfine_constant.11d3_2.allegrini-gkm93-a | 0.283 MHz | 0.00600000 | 0.159252 | -0.123748 | 20.6246 | fail |  |  |
+| rb85.hyperfine_constant.11d3_2.allegrini-gkm93-b | 0.1 MHz | 0.0110000 | 0.0924073 | -0.00759275 | 0.690250 | pass |  |  |
+| rb85.hyperfine_constant.11s1_2.allegrini-otto02-a | 17.1 MHz | 1.90000 | 11.2131 | -5.88692 | 3.09838 | fail |  |  |
+| rb85.hyperfine_constant.11s1_2.allegrini-sw79-a | 13 MHz | 6.00000 | 11.2131 | -1.78692 | 0.297821 | pass |  |  |
+| rb85.hyperfine_constant.11s1_2.allegrini-wa-a | 16.7 MHz | 1.80000 | 11.2131 | -5.48692 | 3.04829 | fail |  |  |
+| rb85.hyperfine_constant.12s1_2.allegrini-sw79-a | 7.3 MHz | 0.200000 | 7.82738 | 0.527378 | 2.63689 | pass |  |  |
+| rb85.hyperfine_constant.13s1_2.allegrini-sw79-a | 8.3 MHz | 0.400000 | 5.67892 | -2.62108 | 6.55270 | fail |  |  |
+| rb85.hyperfine_constant.4d3_2.allegrini-lam80-a | 7.3 MHz | 0.500000 | 6.54977 | -0.750232 | 1.50046 | pass |  |  |
+| rb85.hyperfine_constant.4d3_2.allegrini-moon09-a | 7.329 MHz | 0.0350000 | 6.54977 | -0.779232 | 22.2638 | fail |  |  |
+| rb85.hyperfine_constant.4d3_2.allegrini-moon09-b | 4.52 MHz | 0.230000 | 3.80055 | -0.719455 | 3.12806 | fail |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-lam80-a | -5.2 MHz | 0.300000 | -4.33259 | 0.867406 | 2.89135 | pass |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-leemoon15-a | -5.008 MHz | 0.00900000 | -4.33259 | 0.675406 | 75.0451 | fail |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-leemoon15-b | 7.15 MHz | 0.150000 | 5.51392 | -1.63608 | 10.9072 | fail |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-a | -5.06 MHz | 0.100000 | -4.33259 | 0.727406 | 7.27406 | fail |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b | 7.42 MHz | 0.150000 | 5.51392 | -1.90608 | 12.7072 | info |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-wa-a | -4.983 MHz | 0.00700000 | -4.33259 | 0.650406 | 92.9152 | fail |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-wa-b | 6.7 MHz | 0.210000 | 5.51392 | -1.18608 | 5.64802 | fail |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-wang14b-a | -4.978 MHz | 0.00400000 | -4.33259 | 0.645406 | 161.352 | fail |  |  |
+| rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b | 6.56 MHz | 0.0520000 | 5.51392 | -1.04608 | 20.1170 | info |  |  |
+| rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-a | 4.43 MHz | 0.280000 | 2.77271 | -1.65729 | 5.91888 | fail |  |  |
+| rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-b | 1.7 MHz | 2.40000 | 1.60889 | -0.0911146 | 0.0379644 | pass |  |  |
+| rb85.hyperfine_constant.5d3_2.allegrini-nez93-a | 4.2699 MHz | 0.000200000 | 2.77271 | -1.49719 | 7485.93 | fail |  |  |
+| rb85.hyperfine_constant.5d3_2.allegrini-nez93-b | 1.9106 MHz | 0.000800000 | 1.60889 | -0.301715 | 377.143 | fail |  |  |
+| rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-a | -2.31 MHz | 0.230000 | -1.83253 | 0.477471 | 2.07596 | pass |  |  |
+| rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-b | 2.7 MHz | 2.70000 | 2.33219 | -0.367815 | 0.136228 | pass |  |  |
+| rb85.hyperfine_constant.5d5_2.allegrini-grove95-a | -2.196 MHz | 0.0520000 | -1.83253 | 0.363471 | 6.98983 | fail |  |  |
+| rb85.hyperfine_constant.5d5_2.allegrini-grove95-b | 2.51 MHz | 0.530000 | 2.33219 | -0.177815 | 0.335500 | pass |  |  |
+| rb85.hyperfine_constant.5d5_2.allegrini-nez93-a | -2.2112 MHz | 0.00120000 | -1.83253 | 0.378671 | 315.559 | fail |  |  |
+| rb85.hyperfine_constant.5d5_2.allegrini-nez93-b | 2.6804 MHz | 0.0200000 | 2.33219 | -0.348215 | 17.4107 | fail |  |  |
+| rb85.hyperfine_constant.5d5_2.allegrini-yang17-a | -2.222 MHz | 0.0190000 | -1.83253 | 0.389471 | 20.4985 | fail |  |  |
+| rb85.hyperfine_constant.5d5_2.allegrini-yang17-b | 2.664 MHz | 0.130000 | 2.33219 | -0.331815 | 2.55242 | pass |  |  |
+| rb85.hyperfine_constant.5p1_2.allegrini-banerjee04-a | 120.64 MHz | 0.0200000 | 118.706 | -1.93441 | 96.7203 | info |  |  |
+| rb85.hyperfine_constant.5p1_2.allegrini-barwood91-a | 120.499 MHz | 0.0100000 | 118.706 | -1.79341 | 179.341 | info |  |  |
+| rb85.hyperfine_constant.5p1_2.allegrini-beacham71-a | 120.72 MHz | 0.250000 | 118.706 | -2.01441 | 8.05763 | fail |  |  |
+| rb85.hyperfine_constant.5p1_2.allegrini-das06a-a | 120.645 MHz | 0.00500000 | 118.706 | -1.93941 | 387.881 | info |  |  |
+| rb85.hyperfine_constant.5p1_2.allegrini-maric08-a | 120.5 MHz | 0.0130000 | 118.706 | -1.79441 | 138.031 | info |  |  |
+| rb85.hyperfine_constant.5p1_2.allegrini-wa-a | 120.605 MHz | 0.0290000 | 118.706 | -1.89941 | 65.4968 | fail |  |  |
+| rb85.hyperfine_constant.5p1_2.rupasinghe2022 | 120.79 MHz | 0.290000 | 118.706 | -2.08441 | 7.18761 | fail |  |  |
+| rb85.hyperfine_constant.5p1_2.steck | 120.527 MHz | 0.0560000 | 118.706 | -1.82141 | 32.5251 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-aiv77-a | 25.009 MHz | 0.0220000 | 24.6045 | -0.404508 | 18.3867 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-aiv77-b | 25.88 MHz | 0.0300000 | 24.5811 | -1.29892 | 43.2973 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-a | 25.041 MHz | 0.00600000 | 24.6045 | -0.436508 | 72.7514 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b | 26.013 MHz | 0.0250000 | 24.5811 | -1.43192 | 57.2768 | info |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-barwood91-a | 24.988 MHz | 0.0310000 | 24.6045 | -0.383508 | 12.3712 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b | 25.693 MHz | 0.0310000 | 24.5811 | -1.11192 | 35.8684 | info |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-das08-a | 25.0403 MHz | 0.00110000 | 24.6045 | -0.435808 | 396.189 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-das08-b | 26.0084 MHz | 0.00490000 | 24.5811 | -1.42732 | 291.290 | info |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-rapol03-a | 25.038 MHz | 0.00500000 | 24.6045 | -0.433508 | 86.7017 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b | 26.011 MHz | 0.0220000 | 24.5811 | -1.42992 | 64.9963 | info |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-a | 25.3 MHz | 0.400000 | 24.6045 | -0.695508 | 1.73877 | pass |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-b | 21.4 MHz | 4.00000 | 24.5811 | 3.18108 | 0.795270 | pass |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-wa-a | 25.0401 MHz | 0.00110000 | 24.6045 | -0.435608 | 396.008 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.allegrini-wa-b | 26 MHz | 0.0220000 | 24.5811 | -1.41892 | 64.4963 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.steck-a | 25.0354 MHz | 0.00690000 | 24.6045 | -0.430908 | 62.4505 | fail |  |  |
+| rb85.hyperfine_constant.5p3_2.steck-b | 25.898 MHz | 0.0910000 | 24.5811 | -1.31692 | 14.4716 | fail |  |  |
+| rb85.hyperfine_constant.5s1_2.allegrini-barwood91-a | 1011.894 MHz | 0.00900000 | 1016.01 | 4.11637 | 457.375 | fail |  |  |
+| rb85.hyperfine_constant.5s1_2.allegrini-duong93-a | 1011.9108 MHz | 0.000300000 | 1016.01 | 4.09957 | 13665.2 | fail |  |  |
+| rb85.hyperfine_constant.5s1_2.allegrini-shiner07-a | 1011.914 MHz | 0.0120000 | 1016.01 | 4.09637 | 341.364 | fail |  |  |
+| rb85.hyperfine_constant.5s1_2.allegrini-tetu76-a | 1011.910813 MHz | 2.00000e-6 | 1016.01 | 4.09956 | 2.04978e6 | fail |  |  |
+| rb85.hyperfine_constant.5s1_2.allegrini-wang19-a | 1011.9108149406 MHz | 1.00000e-10 | 1016.01 | 4.09956 | 4.09956e10 | fail |  |  |
+| rb85.hyperfine_constant.5s1_2.steck | 1.011910813 GHz | 2.00000e-9 | 1.01601 | 0.00409956 | 2.04978e6 | fail |  |  |
+| rb85.hyperfine_constant.6d3_2.allegrini-hogervorst75-a | 2.28 MHz | 0.0600000 | 1.38508 | -0.894919 | 14.9153 | fail |  |  |
+| rb85.hyperfine_constant.6d3_2.allegrini-vwbh86-a | 2.32 MHz | 0.0600000 | 1.38508 | -0.934919 | 15.5820 | fail |  |  |
+| rb85.hyperfine_constant.6d3_2.allegrini-vwbh86-b | 1.62 MHz | 0.0600000 | 0.803702 | -0.816298 | 13.6050 | fail |  |  |
+| rb85.hyperfine_constant.6d3_2.allegrini-wa-a | 2.3 MHz | 0.0400000 | 1.38508 | -0.914919 | 22.8730 | fail |  |  |
+| rb85.hyperfine_constant.6d5_2.allegrini-brandenberger15-a | -1.069 MHz | 0.0180000 | -0.915301 | 0.153699 | 8.53882 | fail |  |  |
+| rb85.hyperfine_constant.6d5_2.allegrini-brandenberger15-b | -0.41 MHz | 0.410000 | 1.16487 | 1.57487 | 3.84114 | fail |  |  |
+| rb85.hyperfine_constant.6p1_2.allegrini-feiertag73-a | 39.11 MHz | 0.0300000 | 38.5825 | -0.527507 | 17.5836 | fail |  |  |
+| rb85.hyperfine_constant.6p1_2.allegrini-glaser20-a | 39.47 MHz | 0.0320000 | 38.5825 | -0.887507 | 27.7346 | fail |  |  |
+| rb85.hyperfine_constant.6p1_2.allegrini-shiner07-a | 39.123 MHz | 0.00900000 | 38.5825 | -0.540507 | 60.0563 | fail |  |  |
+| rb85.hyperfine_constant.6p1_2.allegrini-wa-a | 39.122 MHz | 0.00900000 | 38.5825 | -0.539507 | 59.9452 | fail |  |  |
+| rb85.hyperfine_constant.6p1_2.glaser2019-a | 39.47 MHz | 0.500000 | 38.5825 | -0.887507 | 1.77501 | pass |  |  |
+| rb85.hyperfine_constant.6p3_2.allegrini-aiv77-a | 8.179 MHz | 0.0120000 | 8.03279 | -0.146212 | 12.1844 | fail |  |  |
+| rb85.hyperfine_constant.6p3_2.allegrini-aiv77-b | 8.19 MHz | 0.0490000 | 7.80697 | -0.383026 | 7.81685 | fail |  |  |
+| rb85.hyperfine_constant.6p3_2.allegrini-glaser20-a | 8.1667 MHz | 0.00940000 | 8.03279 | -0.133912 | 14.2460 | fail |  |  |
+| rb85.hyperfine_constant.6p3_2.allegrini-glaser20-b | 8.126 MHz | 0.0540000 | 7.80697 | -0.319026 | 5.90788 | fail |  |  |
+| rb85.hyperfine_constant.6p3_2.allegrini-wa-a | 8.171 MHz | 0.00700000 | 8.03279 | -0.138212 | 19.7446 | fail |  |  |
+| rb85.hyperfine_constant.6p3_2.allegrini-wa-b | 8.161 MHz | 0.0360000 | 7.80697 | -0.354026 | 9.83405 | fail |  |  |
+| rb85.hyperfine_constant.6p3_2.allegrini-zhang17-a | 8.22 MHz | 0.00300000 | 8.03279 | -0.187212 | 62.4042 | fail |  |  |
+| rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b | 5.148 MHz | 0.00300000 | 7.80697 | 2.65897 | 886.325 | info |  |  |
+| rb85.hyperfine_constant.6p3_2.glaser2019-a | 8.174 MHz | 0.119000 | 8.03279 | -0.141212 | 1.18666 | pass |  |  |
+| rb85.hyperfine_constant.6p3_2.glaser2019-b | 8.113 MHz | 0.119000 | 7.80697 | -0.306026 | 2.57165 | pass |  |  |
+| rb85.hyperfine_constant.6s1_2.allegrini-mclaughlin22-a | 239.057 MHz | 0.0100000 | 239.853 | 0.795578 | 79.5578 | fail |  |  |
+| rb85.hyperfine_constant.6s1_2.allegrini-orson21-a | 234 MHz | 30.0000 | 239.853 | 5.85258 | 0.195086 | pass |  |  |
+| rb85.hyperfine_constant.6s1_2.allegrini-wa-a | 239.069 MHz | 0.0260000 | 239.853 | 0.783578 | 30.1376 | fail |  |  |
+| rb85.hyperfine_constant.6s1_2.perezgalvan2008 | 239.18 MHz | 0.0300000 | 239.853 | 0.672578 | 22.4193 | fail |  |  |
+| rb85.hyperfine_constant.7d3_2.allegrini-hogervorst75-a | 1.34 MHz | 0.0100000 | 0.782605 | -0.557395 | 55.7395 | fail |  |  |
+| rb85.hyperfine_constant.7d3_2.allegrini-otto02-a | 1.4 MHz | 0.100000 | 0.782605 | -0.617395 | 6.17395 | fail |  |  |
+| rb85.hyperfine_constant.7d3_2.allegrini-vws91a-a | 1.415 MHz | 0.0300000 | 0.782605 | -0.632395 | 21.0798 | fail |  |  |
+| rb85.hyperfine_constant.7d3_2.allegrini-vws91a-b | 0.31 MHz | 0.0600000 | 0.454112 | 0.144112 | 2.40186 | pass |  |  |
+| rb85.hyperfine_constant.7d3_2.allegrini-wa-a | 1.35 MHz | 0.0200000 | 0.782605 | -0.567395 | 28.3698 | fail |  |  |
+| rb85.hyperfine_constant.7d5_2.allegrini-hogervorst75-a | -0.55 MHz | 0.100000 | -0.517176 | 0.0328236 | 0.328236 | pass |  |  |
+| rb85.hyperfine_constant.7p1_2.allegrini-feiertag73-a | 17.68 MHz | 0.0800000 | 17.2378 | -0.442197 | 5.52746 | fail |  |  |
+| rb85.hyperfine_constant.7p3_2.allegrini-bucka61-a | 3.71 MHz | 0.0100000 | 3.59841 | -0.111589 | 11.1589 | fail |  |  |
+| rb85.hyperfine_constant.7p3_2.allegrini-bucka61-b | 3.68 MHz | 0.0800000 | 3.49725 | -0.182746 | 2.28432 | pass |  |  |
+| rb85.hyperfine_constant.7s1_2.allegrini-barmes13-a | 94.6807 MHz | 0.00370000 | 95.6337 | 0.952963 | 257.558 | fail |  |  |
+| rb85.hyperfine_constant.7s1_2.allegrini-chui05-a | 94.658 MHz | 0.0190000 | 95.6337 | 0.975663 | 51.3507 | fail |  |  |
+| rb85.hyperfine_constant.7s1_2.allegrini-krishna05-a | 94.085 MHz | 0.0180000 | 95.6337 | 1.54866 | 86.0369 | info |  |  |
+| rb85.hyperfine_constant.7s1_2.allegrini-morgenweg14-a | 94.684 MHz | 0.00200000 | 95.6337 | 0.949663 | 474.832 | fail |  |  |
+| rb85.hyperfine_constant.7s1_2.allegrini-snadden96-a | 94.7 MHz | 0.100000 | 95.6337 | 0.933663 | 9.33663 | fail |  |  |
+| rb85.hyperfine_constant.7s1_2.allegrini-wa-a | 94.6813 MHz | 0.00150000 | 95.6337 | 0.952363 | 634.909 | fail |  |  |
+| rb85.hyperfine_constant.7s1_2.gomez2004 | 94.2 MHz | 0.600000 | 95.6337 | 1.43366 | 2.38944 | pass |  |  |
+| rb85.hyperfine_constant.7s1_2.morzynski2013 | 94678.4 kHz | 2.30000 | 95633.7 | 955.263 | 415.332 | fail |  |  |
+| rb85.hyperfine_constant.8d3_2.allegrini-hogervorst75-a | 0.84 MHz | 0.0100000 | 0.483163 | -0.356837 | 35.6837 | fail |  |  |
+| rb85.hyperfine_constant.8d3_2.allegrini-vwlk93-a | 0.879 MHz | 0.00800000 | 0.483163 | -0.395837 | 49.4796 | fail |  |  |
+| rb85.hyperfine_constant.8d3_2.allegrini-vwlk93-b | 0.15 MHz | 0.0200000 | 0.280359 | 0.130359 | 6.51794 | fail |  |  |
+| rb85.hyperfine_constant.8d3_2.allegrini-wa-a | 0.864 MHz | 0.0190000 | 0.483163 | -0.380837 | 20.0440 | fail |  |  |
+| rb85.hyperfine_constant.8d5_2.allegrini-hogervorst75-a | -0.35 MHz | 0.0700000 | -0.319309 | 0.0306908 | 0.438441 | pass |  |  |
+| rb85.hyperfine_constant.8p3_2.allegrini-zuputlitz68-a | 1.99 MHz | 0.0200000 | 1.92048 | -0.0695172 | 3.47586 | fail |  |  |
+| rb85.hyperfine_constant.8p3_2.allegrini-zuputlitz68-b | 1.98 MHz | 0.120000 | 1.86650 | -0.113505 | 0.945873 | pass |  |  |
+| rb85.hyperfine_constant.8s1_2.allegrini-gupta73-a | 45.2 MHz | 2.00000 | 47.6149 | 2.41495 | 1.20747 | pass |  |  |
+| rb85.hyperfine_constant.8s1_2.allegrini-otto02-a | 47.1 MHz | 2.00000 | 47.6149 | 0.514947 | 0.257474 | pass |  |  |
+| rb85.hyperfine_constant.8s1_2.allegrini-wa-a | 46.1 MHz | 1.40000 | 47.6149 | 1.51495 | 1.08211 | pass |  |  |
+| rb85.hyperfine_constant.9d3_2.allegrini-km94-a | 0.561 MHz | 0.0110000 | 0.318530 | -0.242470 | 22.0428 | fail |  |  |
+| rb85.hyperfine_constant.9d3_2.allegrini-km94-b | 0.2 MHz | 0.0300000 | 0.184829 | -0.0151711 | 0.505702 | pass |  |  |
+| rb85.hyperfine_constant.9s1_2.allegrini-otto02-a | 33.5 MHz | 1.50000 | 27.0971 | -6.40292 | 4.26862 | fail |  |  |
+| rb85.hyperfine_constant.9s1_2.allegrini-sw79-a | 30 MHz | 2.00000 | 27.0971 | -2.90292 | 1.45146 | pass |  |  |
+| rb85.hyperfine_constant.9s1_2.allegrini-wa-a | 32.2 MHz | 1.20000 | 27.0971 | -5.10292 | 4.25244 | fail |  |  |
+| rb87.hyperfine_constant.10d3_2.allegrini-gkm91-a | 1.315 MHz | 0.0170000 | 0.748828 | -0.566172 | 33.3042 | fail |  |  |
+| rb87.hyperfine_constant.10d3_2.allegrini-gkm91-b | 0.07 MHz | 0.0110000 | 0.0620099 | -0.00799015 | 0.726377 | pass |  |  |
+| rb87.hyperfine_constant.10d5_2.allegrini-gkm87-a | -0.51 MHz | 0.0100000 | -0.494350 | 0.0156500 | 1.56500 | pass |  |  |
+| rb87.hyperfine_constant.10d5_2.allegrini-gkm87-b | 0.098 MHz | 0.0110000 | 0.0897877 | -0.00821230 | 0.746573 | pass |  |  |
+| rb87.hyperfine_constant.10p3_2.allegrini-bhs76b-a | 2.6 MHz | 0.0800000 | 2.49848 | -0.101522 | 1.26903 | pass |  |  |
+| rb87.hyperfine_constant.10s1_2.allegrini-ftg77-a | 56.3 MHz | 0.200000 | 57.1814 | 0.881436 | 4.40718 | fail |  |  |
+| rb87.hyperfine_constant.10s1_2.allegrini-otto02-a | 56.1 MHz | 2.30000 | 57.1814 | 1.08144 | 0.470190 | pass |  |  |
+| rb87.hyperfine_constant.10s1_2.allegrini-sw79-a | 70 MHz | 3.00000 | 57.1814 | -12.8186 | 4.27285 | fail |  |  |
+| rb87.hyperfine_constant.11d3_2.allegrini-gkm91-a | 0.955 MHz | 0.0110000 | 0.540065 | -0.414935 | 37.7214 | fail |  |  |
+| rb87.hyperfine_constant.11d3_2.allegrini-gkm91-b | 0.049 MHz | 0.00600000 | 0.0447224 | -0.00427764 | 0.712940 | pass |  |  |
+| rb87.hyperfine_constant.11d5_2.allegrini-gkm89-a | -0.361 MHz | 0.00700000 | -0.356544 | 0.00445617 | 0.636595 | pass |  |  |
+| rb87.hyperfine_constant.11d5_2.allegrini-gkm89-b | 0.071 MHz | 0.0110000 | 0.0647583 | -0.00624173 | 0.567430 | pass |  |  |
+| rb87.hyperfine_constant.11s1_2.allegrini-ftg77-a | 37.4 MHz | 0.300000 | 37.9990 | 0.598960 | 1.99653 | pass |  |  |
+| rb87.hyperfine_constant.11s1_2.allegrini-otto02-a | 37.2 MHz | 3.50000 | 37.9990 | 0.798960 | 0.228274 | pass |  |  |
+| rb87.hyperfine_constant.11s1_2.allegrini-sw79-a | 54 MHz | 10.0000 | 37.9990 | -16.0010 | 1.60010 | pass |  |  |
+| rb87.hyperfine_constant.11s1_2.farley1977 | 37.4 MHz | 0.300000 | 37.9990 | 0.598960 | 1.99653 | pass |  |  |
+| rb87.hyperfine_constant.12d3_2.allegrini-gkm91-a | 0.715 MHz | 0.0120000 | 0.402140 | -0.312860 | 26.0716 | fail |  |  |
+| rb87.hyperfine_constant.12d3_2.allegrini-gkm91-b | 0.037 MHz | 0.00800000 | 0.0333009 | -0.00369907 | 0.462384 | pass |  |  |
+| rb87.hyperfine_constant.12d5_2.allegrini-gkm89-a | -0.266 MHz | 0.00900000 | -0.265496 | 0.000504015 | 0.0560016 | pass |  |  |
+| rb87.hyperfine_constant.12d5_2.allegrini-gkm89-b | 0.063 MHz | 0.0140000 | 0.0482214 | -0.0147786 | 1.05561 | pass |  |  |
+| rb87.hyperfine_constant.12s1_2.allegrini-sw79-a | 27 MHz | 8.00000 | 26.5255 | -0.474545 | 0.0593181 | pass |  |  |
+| rb87.hyperfine_constant.13d5_2.allegrini-gkm89-a | -0.2 MHz | 0.0100000 | -0.202963 | -0.00296347 | 0.296347 | pass |  |  |
+| rb87.hyperfine_constant.13d5_2.allegrini-gkm89-b | 0.05 MHz | 0.0200000 | 0.0368638 | -0.0131362 | 0.656810 | pass |  |  |
+| rb87.hyperfine_constant.13s1_2.allegrini-sw79-a | 23 MHz | 8.00000 | 19.2447 | -3.75526 | 0.469407 | pass |  |  |
+| rb87.hyperfine_constant.4d3_2.allegrini-lam80-a | 25.1 MHz | 0.900000 | 22.1972 | -2.90276 | 3.22528 | fail |  |  |
+| rb87.hyperfine_constant.4d3_2.allegrini-moon09-a | 24.75 MHz | 0.120000 | 22.1972 | -2.55276 | 21.2730 | fail |  |  |
+| rb87.hyperfine_constant.4d3_2.allegrini-moon09-b | 2.19 MHz | 0.110000 | 1.83814 | -0.351863 | 3.19876 | fail |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-lam80-a | -16.9 MHz | 0.600000 | -14.6833 | 2.21669 | 3.69448 | fail |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-a | -16.779 MHz | 0.00600000 | -14.6833 | 2.09569 | 349.282 | fail |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b | 4.112 MHz | 0.0520000 | 2.66690 | -1.44510 | 27.7904 | info |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-a | -16.747 MHz | 0.0100000 | -14.6833 | 2.06369 | 206.369 | fail |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-b | 4.149 MHz | 0.0590000 | 2.66690 | -1.48210 | 25.1204 | fail |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-wa-a | -16.786 MHz | 0.0100000 | -14.6833 | 2.10269 | 210.269 | fail |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-wa-b | 3.82 MHz | 0.160000 | 2.66690 | -1.15310 | 7.20689 | fail |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-wang14b-a | -16.801 MHz | 0.00500000 | -14.6833 | 2.11769 | 423.538 | fail |  |  |
+| rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b | 3.645 MHz | 0.0300000 | 2.66690 | -0.978103 | 32.6034 | info |  |  |
+| rb87.hyperfine_constant.5d2d3_2.safronova2011 | 14.43 MHz | 0.230000 | 9.40069 | -5.02931 | 21.8665 | fail |  |  |
+| rb87.hyperfine_constant.5d2d5_2.safronova2011 | -7.44 MHz | 0.100000 | -6.20843 | 1.23157 | 12.3157 | fail |  |  |
+| rb87.hyperfine_constant.5d3_2.allegrini-gabbanini99-a | 14.64 MHz | 0.300000 | 9.40069 | -5.23931 | 17.4644 | fail |  |  |
+| rb87.hyperfine_constant.5d3_2.allegrini-gabbanini99-b | 0.8 MHz | 0.800000 | 0.778464 | -0.0215358 | 0.0269197 | pass |  |  |
+| rb87.hyperfine_constant.5d3_2.allegrini-nez93-a | 14.4303 MHz | 0.000500000 | 9.40069 | -5.02961 | 10059.2 | fail |  |  |
+| rb87.hyperfine_constant.5d3_2.allegrini-nez93-b | 0.932 MHz | 0.00170000 | 0.778464 | -0.153536 | 90.3152 | fail |  |  |
+| rb87.hyperfine_constant.5d5_2.allegrini-gabbanini99-a | -7.51 MHz | 0.280000 | -6.20843 | 1.30157 | 4.64846 | fail |  |  |
+| rb87.hyperfine_constant.5d5_2.allegrini-gabbanini99-b | 2.7 MHz | 2.40000 | 1.12762 | -1.57238 | 0.655157 | pass |  |  |
+| rb87.hyperfine_constant.5d5_2.allegrini-grove95-a | -7.45 MHz | 0.210000 | -6.20843 | 1.24157 | 5.91223 | fail |  |  |
+| rb87.hyperfine_constant.5d5_2.allegrini-grove95-b | 0.462 MHz | 1.08800 | 1.12762 | 0.665624 | 0.611787 | pass |  |  |
+| rb87.hyperfine_constant.5d5_2.allegrini-nez93-a | -7.4605 MHz | 0.000300000 | -6.20843 | 1.25207 | 4173.56 | fail |  |  |
+| rb87.hyperfine_constant.5d5_2.allegrini-nez93-b | 1.2713 MHz | 0.00200000 | 1.12762 | -0.143676 | 71.8381 | fail |  |  |
+| rb87.hyperfine_constant.5p1_2.allegrini-banerjee04-a | 406.147 MHz | 0.0150000 | 402.290 | -3.85697 | 257.131 | info |  |  |
+| rb87.hyperfine_constant.5p1_2.allegrini-barwood91-a | 408.328 MHz | 0.0150000 | 402.290 | -6.03797 | 402.531 | info |  |  |
+| rb87.hyperfine_constant.5p1_2.allegrini-beacham71-a | 406.2 MHz | 0.800000 | 402.290 | -3.90997 | 4.88746 | fail |  |  |
+| rb87.hyperfine_constant.5p1_2.allegrini-das06a-a | 406.119 MHz | 0.00700000 | 402.290 | -3.82897 | 546.995 | info |  |  |
+| rb87.hyperfine_constant.5p1_2.allegrini-maric08-a | 408.33 MHz | 0.0560000 | 402.290 | -6.03997 | 107.857 | info |  |  |
+| rb87.hyperfine_constant.5p1_2.allegrini-neuzner15-a | 408.3 MHz | 0.100000 | 402.290 | -6.00997 | 60.0997 | info |  |  |
+| rb87.hyperfine_constant.5p1_2.allegrini-wa-a | 406.48 MHz | 0.330000 | 402.290 | -4.18997 | 12.6969 | fail |  |  |
+| rb87.hyperfine_constant.5p1_2.rupasinghe2022 | 407.75 MHz | 0.500000 | 402.290 | -5.45997 | 10.9199 | fail |  |  |
+| rb87.hyperfine_constant.5p1_2.steck | 407.25 MHz | 0.630000 | 402.290 | -4.95997 | 7.87297 | fail |  |  |
+| rb87.hyperfine_constant.5p2p3_2.safronova2011 | 84.845 MHz | 0.0550000 | 83.3839 | -1.46105 | 26.5645 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-barwood91-a | 84.676 MHz | 0.0280000 | 83.3839 | -1.29205 | 46.1446 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-barwood91-b | 12.475 MHz | 0.0280000 | 11.8896 | -0.585405 | 20.9073 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-chang17-a | 84.745 MHz | 0.00600000 | 83.3839 | -1.36105 | 226.842 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-chang17-b | 12.528 MHz | 0.0100000 | 11.8896 | -0.638405 | 63.8405 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-das08-a | 84.72 MHz | 0.00160000 | 83.3839 | -1.33605 | 835.031 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-das08-b | 12.497 MHz | 0.00350000 | 11.8896 | -0.607405 | 173.544 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-a | 84.7189 MHz | 0.00220000 | 83.3839 | -1.33495 | 606.795 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-b | 12.4942 MHz | 0.00430000 | 11.8896 | -0.604605 | 140.606 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-thibault81b-a | 84.29 MHz | 0.500000 | 83.3839 | -0.906050 | 1.81210 | pass |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-thibault81b-b | 12.2 MHz | 2.00000 | 11.8896 | -0.310405 | 0.155203 | pass |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-wa-a | 84.72 MHz | 0.00300000 | 83.3839 | -1.33605 | 445.350 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-wa-b | 12.497 MHz | 0.00200000 | 11.8896 | -0.607405 | 303.703 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-ye96-a | 84.7185 MHz | 0.00200000 | 83.3839 | -1.33455 | 667.275 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.allegrini-ye96-b | 12.4965 MHz | 0.00370000 | 11.8896 | -0.606905 | 164.028 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.steck-a | 84.7185 MHz | 0.00200000 | 83.3839 | -1.33455 | 667.275 | fail |  |  |
+| rb87.hyperfine_constant.5p3_2.steck-b | 12.4965 MHz | 0.00370000 | 11.8896 | -0.606905 | 164.028 | fail |  |  |
+| rb87.hyperfine_constant.5s1_2.allegrini-barwood91-a | 3417.33 MHz | 0.00700000 | 3443.27 | 25.9387 | 3705.53 | fail |  |  |
+| rb87.hyperfine_constant.5s1_2.allegrini-cctf12-a | 3417.341305452156 MHz | 4.00000e-12 | 3443.27 | 25.9274 | 6.48185e12 | fail |  |  |
+| rb87.hyperfine_constant.5s1_2.allegrini-duong93-a | 3417.3415 MHz | 0.000500000 | 3443.27 | 25.9272 | 51854.4 | fail |  |  |
+| rb87.hyperfine_constant.5s1_2.allegrini-guena14-a | 3417.341305452156 MHz | 3.00000e-12 | 3443.27 | 25.9274 | 8.64247e12 | fail |  |  |
+| rb87.hyperfine_constant.5s1_2.allegrini-ovch15-a | 3417.341305452154 MHz | 2.00000e-12 | 3443.27 | 25.9274 | 1.29637e13 | fail |  |  |
+| rb87.hyperfine_constant.5s1_2.allegrini-shiner07-a | 3417.353 MHz | 0.0190000 | 3443.27 | 25.9157 | 1363.99 | fail |  |  |
+| rb87.hyperfine_constant.5s1_2.allegrini-wa-a | 3417.3413054521548 MHz | 1.50000e-12 | 3443.27 | 25.9274 | 1.72849e13 | fail |  |  |
+| rb87.hyperfine_constant.5s1_2.steck | 3.417341305452145 GHz | 4.50000e-14 | 3.44327 | 0.0259274 | 5.76165e11 | fail |  |  |
+| rb87.hyperfine_constant.6d3_2.allegrini-st75-a | 7.84 MHz | 0.0500000 | 4.69664 | -3.14336 | 62.8671 | fail |  |  |
+| rb87.hyperfine_constant.6d3_2.allegrini-st75-b | 0.53 MHz | 0.0600000 | 0.388925 | -0.141075 | 2.35124 | pass |  |  |
+| rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-a | -3.61 MHz | 0.0600000 | -3.10063 | 0.509375 | 8.48958 | fail |  |  |
+| rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-b | -0.2 MHz | 0.200000 | 0.563160 | 0.763160 | 3.81580 | fail |  |  |
+| rb87.hyperfine_constant.6d5_2.allegrini-hogervorst75-a | -3.4 MHz | 0.500000 | -3.10063 | 0.299375 | 0.598750 | pass |  |  |
+| rb87.hyperfine_constant.6p1_2.allegrini-feiertag73-a | 132.56 MHz | 0.0300000 | 130.755 | -1.80493 | 60.1643 | fail |  |  |
+| rb87.hyperfine_constant.6p1_2.allegrini-glaser20-a | 133.24 MHz | 0.280000 | 130.755 | -2.48493 | 8.87475 | fail |  |  |
+| rb87.hyperfine_constant.6p1_2.allegrini-nyakango20-a | 132.583 MHz | 0.141000 | 130.755 | -1.82793 | 12.9640 | fail |  |  |
+| rb87.hyperfine_constant.6p1_2.allegrini-shiner07-a | 132.559 MHz | 0.0130000 | 130.755 | -1.80393 | 138.764 | fail |  |  |
+| rb87.hyperfine_constant.6p1_2.allegrini-wa-a | 132.569 MHz | 0.00900000 | 130.755 | -1.81393 | 201.548 | fail |  |  |
+| rb87.hyperfine_constant.6p1_2.glaser2019-a | 132.83 MHz | 0.500000 | 130.755 | -2.07493 | 4.14986 | fail |  |  |
+| rb87.hyperfine_constant.6p3_2.allegrini-aiv77-a | 27.7 MHz | 0.0170000 | 27.2230 | -0.476981 | 28.0577 | fail |  |  |
+| rb87.hyperfine_constant.6p3_2.allegrini-aiv77-b | 3.953 MHz | 0.0240000 | 3.77628 | -0.176717 | 7.36320 | fail |  |  |
+| rb87.hyperfine_constant.6p3_2.allegrini-glaser20-a | 27.71 MHz | 0.0150000 | 27.2230 | -0.486981 | 32.4654 | fail |  |  |
+| rb87.hyperfine_constant.6p3_2.allegrini-glaser20-b | 4.03 MHz | 0.0420000 | 3.77628 | -0.253717 | 6.04088 | fail |  |  |
+| rb87.hyperfine_constant.6p3_2.allegrini-wa-a | 27.706 MHz | 0.0110000 | 27.2230 | -0.482981 | 43.9073 | fail |  |  |
+| rb87.hyperfine_constant.6p3_2.allegrini-wa-b | 3.972 MHz | 0.0330000 | 3.77628 | -0.195717 | 5.93081 | fail |  |  |
+| rb87.hyperfine_constant.6p3_2.glaser2019-a | 27.716 MHz | 0.108000 | 27.2230 | -0.492981 | 4.56464 | fail |  |  |
+| rb87.hyperfine_constant.6p3_2.glaser2019-b | 3.983 MHz | 0.108000 | 3.77628 | -0.206717 | 1.91404 | pass |  |  |
+| rb87.hyperfine_constant.6s1_2.allegrini-mclaughlin22-a | 807.341 MHz | 0.0150000 | 812.864 | 5.52258 | 368.172 | fail |  |  |
+| rb87.hyperfine_constant.6s1_2.allegrini-orson21-a | 797 MHz | 30.0000 | 812.864 | 15.8636 | 0.528786 | pass |  |  |
+| rb87.hyperfine_constant.6s1_2.allegrini-wa-a | 807.35 MHz | 0.0400000 | 812.864 | 5.51358 | 137.840 | fail |  |  |
+| rb87.hyperfine_constant.6s1_2.perezgalvan2008 | 807.66 MHz | 0.0800000 | 812.864 | 5.20358 | 65.0448 | fail |  |  |
+| rb87.hyperfine_constant.7d3_2.allegrini-otto02-a | 4.69 MHz | 0.230000 | 2.65386 | -2.03614 | 8.85276 | fail |  |  |
+| rb87.hyperfine_constant.7d3_2.allegrini-st75-a | 4.53 MHz | 0.0300000 | 2.65386 | -1.87614 | 62.5378 | fail |  |  |
+| rb87.hyperfine_constant.7d3_2.allegrini-st75-b | 0.26 MHz | 0.0400000 | 0.219764 | -0.0402355 | 1.00589 | pass |  |  |
+| rb87.hyperfine_constant.7d5_2.allegrini-hogervorst75-a | -2 MHz | 0.300000 | -1.75188 | 0.248118 | 0.827059 | pass |  |  |
+| rb87.hyperfine_constant.7d5_2.allegrini-otto02-a | -1.85 MHz | 0.800000 | -1.75188 | 0.0981176 | 0.122647 | pass |  |  |
+| rb87.hyperfine_constant.7d5_2.allegrini-wa-a | -1.98 MHz | 0.280000 | -1.75188 | 0.228118 | 0.814706 | pass |  |  |
+| rb87.hyperfine_constant.7p1_2.allegrini-feiertag73-a | 59.92 MHz | 0.0900000 | 58.4185 | -1.50153 | 16.6837 | info |  |  |
+| rb87.hyperfine_constant.7p2p1_2.safronova2011 | 59.32 MHz | 0.0300000 | 58.4185 | -0.901532 | 30.0511 | info |  |  |
+| rb87.hyperfine_constant.7p3_2.allegrini-aiv77-a | 12.57 MHz | 0.0100000 | 12.1950 | -0.375029 | 37.5029 | fail |  |  |
+| rb87.hyperfine_constant.7p3_2.allegrini-aiv77-b | 1.762 MHz | 0.0160000 | 1.69164 | -0.0703557 | 4.39723 | fail |  |  |
+| rb87.hyperfine_constant.7s1_2.allegrini-barmes13-a | 319.7518 MHz | 0.00510000 | 324.092 | 4.33976 | 850.933 | fail |  |  |
+| rb87.hyperfine_constant.7s1_2.allegrini-chui05-a | 319.759 MHz | 0.0280000 | 324.092 | 4.33256 | 154.734 | fail |  |  |
+| rb87.hyperfine_constant.7s1_2.allegrini-krishna05-a | 319.174 MHz | 0.0450000 | 324.092 | 4.91756 | 109.279 | info |  |  |
+| rb87.hyperfine_constant.7s1_2.allegrini-marian05-a | 319.702 MHz | 0.0650000 | 324.092 | 4.38956 | 67.5317 | fail |  |  |
+| rb87.hyperfine_constant.7s1_2.allegrini-morgenweg14-a | 319.762 MHz | 0.00600000 | 324.092 | 4.32956 | 721.593 | fail |  |  |
+| rb87.hyperfine_constant.7s1_2.allegrini-snadden96-a | 319.7 MHz | 0.100000 | 324.092 | 4.39156 | 43.9156 | fail |  |  |
+| rb87.hyperfine_constant.7s1_2.allegrini-wa-a | 319.75 MHz | 0.00200000 | 324.092 | 4.34156 | 2170.78 | fail |  |  |
+| rb87.hyperfine_constant.7s1_2.morzynski2013 | 319747.9 kHz | 2.30000 | 324092 | 4343.66 | 1888.55 | fail |  |  |
+| rb87.hyperfine_constant.8d3_2.allegrini-bhs76b-a | 2.84 MHz | 0.0150000 | 1.63848 | -1.20152 | 80.1012 | fail |  |  |
+| rb87.hyperfine_constant.8d3_2.allegrini-bhs76b-b | 0.17 MHz | 0.0200000 | 0.135681 | -0.0343185 | 1.71593 | pass |  |  |
+| rb87.hyperfine_constant.8d5_2.allegrini-hogervorst75-a | -1.2 MHz | 0.150000 | -1.08160 | 0.118396 | 0.789304 | pass |  |  |
+| rb87.hyperfine_constant.8d5_2.allegrini-otto02-a | -1 MHz | 0.130000 | -1.08160 | -0.0816044 | 0.627726 | pass |  |  |
+| rb87.hyperfine_constant.8d5_2.allegrini-wa-a | -1.09 MHz | 0.100000 | -1.08160 | 0.00839560 | 0.0839560 | pass |  |  |
+| rb87.hyperfine_constant.8p1_2.allegrini-tfg75-a | 32.12 MHz | 0.110000 | 31.1266 | -0.993369 | 9.03063 | fail |  |  |
+| rb87.hyperfine_constant.8p3_2.allegrini-aiv77-a | 6.739 MHz | 0.0150000 | 6.50849 | -0.230507 | 15.3671 | fail |  |  |
+| rb87.hyperfine_constant.8p3_2.allegrini-aiv77-b | 0.935 MHz | 0.0220000 | 0.902836 | -0.0321644 | 1.46202 | pass |  |  |
+| rb87.hyperfine_constant.8s1_2.allegrini-otto02-a | 159.3 MHz | 3.00000 | 161.360 | 2.05953 | 0.686509 | pass |  |  |
+| rb87.hyperfine_constant.8s1_2.allegrini-tg75-a | 159.2 MHz | 1.50000 | 161.360 | 2.15953 | 1.43968 | pass |  |  |
+| rb87.hyperfine_constant.8s1_2.allegrini-wa-a | 159.2 MHz | 1.30000 | 161.360 | 2.15953 | 1.66117 | pass |  |  |
+| rb87.hyperfine_constant.9d3_2.allegrini-bhs76b-a | 1.9 MHz | 0.0100000 | 1.08020 | -0.819801 | 81.9801 | fail |  |  |
+| rb87.hyperfine_constant.9d3_2.allegrini-bhs76b-b | 0.11 MHz | 0.0300000 | 0.0894505 | -0.0205495 | 0.684984 | pass |  |  |
+| rb87.hyperfine_constant.9d3_2.allegrini-otto02-a | 2.01 MHz | 0.170000 | 1.08020 | -0.929801 | 5.46942 | fail |  |  |
+| rb87.hyperfine_constant.9d5_2.allegrini-bhs76b-a | -0.8 MHz | 0.150000 | -0.713086 | 0.0869136 | 0.579424 | pass |  |  |
+| rb87.hyperfine_constant.9d5_2.allegrini-gkm90-a | -0.74 MHz | 0.0120000 | -0.713086 | 0.0269136 | 2.24280 | pass |  |  |
+| rb87.hyperfine_constant.9d5_2.allegrini-gkm90-b | 0.16 MHz | 0.0150000 | 0.129516 | -0.0304837 | 2.03225 | pass |  |  |
+| rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-a | 4.05 MHz | 0.0300000 | 3.88033 | -0.169674 | 5.65581 | fail |  |  |
+| rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-b | 0.55 MHz | 0.0300000 | 0.538265 | -0.0117346 | 0.391154 | pass |  |  |
+| rb87.hyperfine_constant.9s1_2.allegrini-otto02-a | 91.6 MHz | 4.70000 | 91.8272 | 0.227193 | 0.0483388 | pass |  |  |
+| rb87.hyperfine_constant.9s1_2.allegrini-sw79-a | 106 MHz | 3.00000 | 91.8272 | -14.1728 | 4.72427 | fail |  |  |
+| rb87.hyperfine_constant.9s1_2.allegrini-tg75-a | 90.9 MHz | 0.800000 | 91.8272 | 0.927193 | 1.15899 | pass |  |  |
 
 ## hyperfine_splitting
 
-N = 12, median r = 23.2610, within 1: 2 (16.7%), within 3: 4 (33.3%), within 10: 6 (50.0%).
+N = 17, median r = 7.91274, within 1: 4 (23.5%), within 3: 6 (35.3%), within 10: 9 (52.9%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.00393319 | 0 | 0 | 7 | 5 | 0 | — |
+| hyperfine_splitting | rel 0.0137302 | 0 | 0 | 4 | 13 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb85.hyperfine_splitting.42p1_2.cardman2022 | 72.7 kHz | 0.600000 | n/a | n/a | n/a | info |  |  |
-| rb85.hyperfine_splitting.43p1_2.cardman2022 | 65.3 kHz | 0.600000 | n/a | n/a | n/a | info |  |  |
-| rb85.hyperfine_splitting.43s1_2.ramos2019 | 241.2 kHz | 0.600000 | n/a | n/a | n/a | info |  |  |
-| rb85.hyperfine_splitting.44p1_2.cardman2022 | 60.1 kHz | 0.500000 | n/a | n/a | n/a | info |  |  |
-| rb85.hyperfine_splitting.44s1_2.ramos2019 | 223 kHz | 1.00000 | n/a | n/a | n/a | info |  |  |
-| rb85.hyperfine_splitting.45s1_2.ramos2019 | 211 kHz | 2.00000 | n/a | n/a | n/a | info |  |  |
-| rb85.hyperfine_splitting.46p1_2.cardman2022 | 54 kHz | 1.00000 | n/a | n/a | n/a | info |  |  |
-| rb85.hyperfine_splitting.46s1_2.ramos2019 | 196 kHz | 0.400000 | n/a | n/a | n/a | info |  |  |
-| rb85.hyperfine_splitting.5p1_2.rupasinghe2022 | 362.37 MHz | 0.860000 | 360.857 | -1.51311 | 1.75944 | pass |  |  |
-| rb85.hyperfine_splitting.5p1_2f2-f3.datar2017 | 361.53 MHz | 0.0780000 | 360.857 | -0.673115 | 8.62968 | fail |  |  |
-| rb85.hyperfine_splitting.6p1_2f2-f3.glaser2019 | 118.4 MHz | 0.460000 | 117.162 | -1.23810 | 2.69153 | pass |  |  |
-| rb85.hyperfine_splitting.6s1_2.perezgalvan2008 | 717.54 MHz | 0.100000 | 726.982 | 9.44245 | 94.4245 | fail |  |  |
-| rb85.hyperfine_splitting.7s1_2.gomez2004 | 282.6 MHz | 1.60000 | 298.424 | 15.8235 | 9.88971 | fail |  |  |
-| rb87.hyperfine_splitting.20s1_2.tauschinsky2013 | 7782 kHz | 57.1000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_splitting.21s1_2.tauschinsky2013 | 6497 kHz | 40.1000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_splitting.22s1_2.tauschinsky2013 | 5442 kHz | 61.2000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_splitting.23s1_2.tauschinsky2013 | 4780 kHz | 106.000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_splitting.24s1_2.tauschinsky2013 | 4229 kHz | 281.000 | n/a | n/a | n/a | no_answer |  |  |
-| rb87.hyperfine_splitting.5p1_2.datar2017 | 816.68 MHz | 0.0380000 | 815.288 | -1.39203 | 36.6324 | fail |  |  |
-| rb87.hyperfine_splitting.5p1_2.rupasinghe2022 | 815.49 MHz | 1.00000 | 815.288 | -0.202030 | 0.202030 | pass |  |  |
-| rb87.hyperfine_splitting.5p1_2f2-f1.banerjee2004 | 812.29 MHz | 0.0300000 | 815.288 | 2.99797 | 99.9323 | fail |  |  |
-| rb87.hyperfine_splitting.5p1_2f2-f1.barwood1991 | 816.66 MHz | 0.0300000 | 815.288 | -1.37203 | 45.7343 | fail |  |  |
-| rb87.hyperfine_splitting.5p1_2f2-f1.neuzner2015 | 816.6 MHz | 0.200000 | 815.288 | -1.31203 | 6.56015 | info |  |  |
-| rb87.hyperfine_splitting.6p1_2f1-f2.glaser2019 | 265.15 MHz | 0.460000 | 264.705 | -0.444696 | 0.966731 | pass |  |  |
-| rb87.hyperfine_splitting.6s1_2.perezgalvan2008 | 1615.32 MHz | 0.160000 | 1642.50 | 27.1787 | 169.867 | fail |  |  |
-| rb87.hyperfine_splitting.7s1_2.marian2005 | 639404 kHz | 130.000 | 674239 | 34834.9 | 267.961 | fail |  |  |
+| rb85.hyperfine_splitting.42p1_2.cardman2022 | 72.7 kHz | 0.600000 | 68.4339 | -4.26610 | 7.11016 | info |  |  |
+| rb85.hyperfine_splitting.43p1_2.cardman2022 | 65.3 kHz | 0.600000 | 63.4702 | -1.82976 | 3.04960 | info |  |  |
+| rb85.hyperfine_splitting.43s1_2.ramos2019 | 241.2 kHz | 0.600000 | 258.158 | 16.9580 | 28.2634 | info |  |  |
+| rb85.hyperfine_splitting.44p1_2.cardman2022 | 60.1 kHz | 0.500000 | 58.9752 | -1.12476 | 2.24952 | info |  |  |
+| rb85.hyperfine_splitting.44s1_2.ramos2019 | 223 kHz | 1.00000 | 239.667 | 16.6675 | 16.6675 | info |  |  |
+| rb85.hyperfine_splitting.45s1_2.ramos2019 | 211 kHz | 2.00000 | 222.901 | 11.9014 | 5.95071 | info |  |  |
+| rb85.hyperfine_splitting.46p1_2.cardman2022 | 54 kHz | 1.00000 | 51.1824 | -2.81760 | 2.81760 | info |  |  |
+| rb85.hyperfine_splitting.46s1_2.ramos2019 | 196 kHz | 0.400000 | 207.663 | 11.6634 | 29.1586 | info |  |  |
+| rb85.hyperfine_splitting.5p1_2.rupasinghe2022 | 362.37 MHz | 0.860000 | 356.117 | -6.25322 | 7.27119 | fail |  |  |
+| rb85.hyperfine_splitting.5p1_2f2-f3.datar2017 | 361.53 MHz | 0.0780000 | 356.117 | -5.41322 | 69.4003 | fail |  |  |
+| rb85.hyperfine_splitting.6p1_2f2-f3.glaser2019 | 118.4 MHz | 0.460000 | 115.747 | -2.65252 | 5.76635 | fail |  |  |
+| rb85.hyperfine_splitting.6s1_2.perezgalvan2008 | 717.54 MHz | 0.100000 | 719.558 | 2.01773 | 20.1773 | fail |  |  |
+| rb85.hyperfine_splitting.7s1_2.gomez2004 | 282.6 MHz | 1.60000 | 286.901 | 4.30099 | 2.68812 | pass |  |  |
+| rb87.hyperfine_splitting.20s1_2.tauschinsky2013 | 7782 kHz | 57.1000 | 7701.24 | -80.7576 | 1.41432 | pass |  |  |
+| rb87.hyperfine_splitting.21s1_2.tauschinsky2013 | 6497 kHz | 40.1000 | 6479.10 | -17.9034 | 0.446469 | pass |  |  |
+| rb87.hyperfine_splitting.22s1_2.tauschinsky2013 | 5442 kHz | 61.2000 | 5502.47 | 60.4689 | 0.988055 | pass |  |  |
+| rb87.hyperfine_splitting.23s1_2.tauschinsky2013 | 4780 kHz | 106.000 | 4712.67 | -67.3270 | 0.635160 | pass |  |  |
+| rb87.hyperfine_splitting.24s1_2.tauschinsky2013 | 4229 kHz | 281.000 | 4067.08 | -161.917 | 0.576216 | pass |  |  |
+| rb87.hyperfine_splitting.5p1_2.datar2017 | 816.68 MHz | 0.0380000 | 804.580 | -12.0999 | 318.419 | fail |  |  |
+| rb87.hyperfine_splitting.5p1_2.rupasinghe2022 | 815.49 MHz | 1.00000 | 804.580 | -10.9099 | 10.9099 | fail |  |  |
+| rb87.hyperfine_splitting.5p1_2f2-f1.banerjee2004 | 812.29 MHz | 0.0300000 | 804.580 | -7.70994 | 256.998 | fail |  |  |
+| rb87.hyperfine_splitting.5p1_2f2-f1.barwood1991 | 816.66 MHz | 0.0300000 | 804.580 | -12.0799 | 402.665 | fail |  |  |
+| rb87.hyperfine_splitting.5p1_2f2-f1.neuzner2015 | 816.6 MHz | 0.200000 | 804.580 | -12.0199 | 60.0997 | info |  |  |
+| rb87.hyperfine_splitting.6p1_2f1-f2.glaser2019 | 265.15 MHz | 0.460000 | 261.510 | -3.63986 | 7.91274 | fail |  |  |
+| rb87.hyperfine_splitting.6s1_2.perezgalvan2008 | 1615.32 MHz | 0.160000 | 1625.73 | 10.4072 | 65.0448 | fail |  |  |
+| rb87.hyperfine_splitting.7s1_2.marian2005 | 639404 kHz | 130.000 | 648183 | 8779.12 | 67.5317 | fail |  |  |
 
 ## ionization_energy
 
@@ -373,11 +444,11 @@ N = 5, median r = 663.208, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.070000 | 67.3101 | 10.2759 | 146.799 | fail |  |  |
-| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.050000 | 64.1162 | 13.8238 | 276.475 | fail |  |  |
-| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | 121724 | 9808.85 | 663.208 | fail |  |  |
-| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.012000 | 67.3101 | 10.2729 | 856.079 | fail |  |  |
-| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.012000 | 64.1162 | 13.9788 | 1164.90 | fail |  |  |
+| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.0700000 | 67.3101 | -10.2759 | 146.799 | fail |  |  |
+| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.0500000 | 64.1162 | -13.8238 | 276.475 | fail |  |  |
+| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | 121724 | -9808.85 | 663.208 | fail |  |  |
+| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.0120000 | 67.3101 | -10.2729 | 856.079 | fail |  |  |
+| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.0120000 | 64.1162 | -13.9788 | 1164.90 | fail |  |  |
 
 ## lande_g_factor
 
@@ -449,11 +520,11 @@ N = 2, median r = 2.93553, within 1: 0, within 3: 1, within 10: 2.
 
 ## scalar_polarizability
 
-N = 6, median r = 0.630065, within 1: 4, within 3: 5, within 10: 5.
+N = 9, median r = 0.835412, within 1: 5, within 3: 8, within 10: 8.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.00103452 | 0 | 0 | 4 | 2 | 0 | — |
+| polarizability | rel 0.00138076 | 0 | 0 | 7 | 2 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -462,7 +533,27 @@ N = 6, median r = 0.630065, within 1: 4, within 3: 5, within 10: 5.
 | rb.polarizability.5s1_2.hallzorn1974 | 329 a0^3 | 23.0000 | 319.231 | -9.76850 | 0.424718 | pass |  |  |
 | rb.polarizability.5s1_2.molof1974 | 319 a0^3 | 6.00000 | 319.231 | 0.231496 | 0.0385827 | pass |  |  |
 | rb.polarizability.5s1_2.steck | 0.0794 h Hz/(V/cm)^2 | 0.00160000 | 0.0794350 | 3.49628e-5 | 0.0218518 | pass |  |  |
+| rb.polarizability.5s2s1_2.gregoire2015 | 47.39 4 pi eps0 x Angstrom^3 | 0.0800000 | 47.3052 | -0.0847729 | 1.05966 | pass |  |  |
+| rb.polarizability.5s2s1_2.gregoire2015-au | 320.1 a.u. | 0.600000 | 319.231 | -0.868504 | 1.44751 | pass |  |  |
 | rb.polarizability.9s1_2.walls2001 | 417040 a0^3 | 360.000 | 416739 | -300.748 | 0.835412 | pass |  |  |
+| rb.polarizability.groundstate.holmgren2010 | 47.24 x10^-24 cm^3 | 0.436800 | 47.3052 | 0.0652271 | 0.149330 | pass |  |  |
+
+## stark_polarizability
+
+N = 6, median r = 1.75094, within 1: 2, within 3: 5, within 10: 6.
+
+| Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| stark_polarizability | rel 0.00185796 | 0 | 0 | 4 | 2 | 0 | — |
+
+| Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| rb.stark_polarizability.10s1_2.alpha0.fredriksson1977 | 280 MHz/(kV/cm)^2 | 25.0000 | 272.049 | -7.95140 | 0.318056 | pass |  |  |
+| rb.stark_polarizability.10s1_2.alpha0.walls2001 | 272.54 MHz/(kV/cm)^2 | 0.160000 | 272.049 | -0.491396 | 3.07122 | fail |  |  |
+| rb.stark_polarizability.9s1_2.alpha0.fredriksson1977 | 102 MHz/(kV/cm)^2 | 9.00000 | 103.641 | 1.64062 | 0.182291 | pass |  |  |
+| rb.stark_polarizability.9s1_2.alpha0.walls2001 | 103.77 MHz/(kV/cm)^2 | 0.0900000 | 103.641 | -0.129380 | 1.43756 | pass |  |  |
+| rb85.stark_polarizability.10s1_2.alpha0.walls2001 | 272.57 MHz/(kV/cm)^2 | 0.220000 | 272.049 | -0.521396 | 2.36998 | pass |  |  |
+| rb87.stark_polarizability.10s1_2.alpha0.walls2001 | 272.5 MHz/(kV/cm)^2 | 0.230000 | 272.025 | -0.474794 | 2.06432 | pass |  |  |
 
 ## tensor_polarizability
 
@@ -478,11 +569,11 @@ N = 1, median r = 0.295976, within 1: 1, within 3: 1, within 10: 1.
 
 ## transition_frequency
 
-N = 31, median r = 3.33844, within 1: 2 (6.5%), within 3: 13 (41.9%), within 10: 19 (61.3%).
+N = 45, median r = 433.187, within 1: 2 (4.4%), within 3: 12 (26.7%), within 10: 17 (37.8%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 2.17680e-8 | 31 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 6.69989e-8 | 45 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -502,34 +593,48 @@ N = 31, median r = 3.33844, within 1: 2 (6.5%), within 3: 13 (41.9%), within 10:
 | rb85.transition_frequency.5s1_2-70f7_2.johnson2010 | 1009353011 MHz | 8.00000 | 1.00935e9 | 21.3136 | 2.66419 | pass | -2.52 | n/a |
 | rb85.transition_frequency.5s1_2-80f7_2.johnson2010 | 1009510477 MHz | 8.00000 | 1.00951e9 | 17.4423 | 2.18028 | pass | -3.00 | n/a |
 | rb85.transition_frequency.5s1_2-90f7_2.johnson2010 | 1009618416 MHz | 8.00000 | 1.00962e9 | 25.4554 | 3.18193 | fail | -2.00 | n/a |
-| rb85.transition_frequency.5s1_2f2-6p1_2f2.glaser2019 | 710.96227673 THz | 4.50000e-7 | 710.962 | -0.000331765 | 737.255 | fail |  |  |
-| rb85.transition_frequency.5s1_2f2-6p1_2f3.glaser2019 | 710.9623952 THz | 4.50000e-7 | 710.962 | -0.000333073 | 740.162 | fail |  |  |
-| rb85.transition_frequency.5s1_2f3-5p1_2f3.banerjee2002 | 377106271.606 MHz | 0.0327000 | 3.77106e8 | 77.7977 | 2379.13 | fail |  |  |
-| rb85.transition_frequency.5s1_2f3-6p1_2f2.glaser2019 | 710.9592422 THz | 4.50000e-7 | 710.959 | -0.000332967 | 739.927 | fail |  |  |
-| rb85.transition_frequency.5s1_2f3-6p1_2f3.glaser2019 | 710.95936053 THz | 4.50000e-7 | 710.959 | -0.000334135 | 742.523 | fail |  |  |
+| rb85.transition_frequency.5s1_2f2-6p1_2f2.glaser2019 | 710.96227673 THz | 4.50000e-7 | 710.962 | -0.000330940 | 735.421 | fail |  |  |
+| rb85.transition_frequency.5s1_2f2-6p1_2f3.glaser2019 | 710.9623952 THz | 4.50000e-7 | 710.962 | -0.000333662 | 741.471 | fail |  |  |
+| rb85.transition_frequency.5s1_2f2-6p3_2f1.glaser2019 | 713.285854135 THz | 1.80000e-8 | 713.286 | -0.000186190 | 10343.9 | fail |  |  |
+| rb85.transition_frequency.5s1_2f2-6p3_2f2.glaser2019 | 713.285864366 THz | 1.80000e-8 | 713.286 | -0.000186601 | 10366.7 | fail |  |  |
+| rb85.transition_frequency.5s1_2f2-6p3_2f3.glaser2019 | 713.285885399 THz | 1.80000e-8 | 713.286 | -0.000187049 | 10391.6 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-5p1_2f3.banerjee2002 | 377106271.606 MHz | 0.0327000 | 3.77106e8 | 75.8226 | 2318.73 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-6p1_2f2.glaser2019 | 710.9592422 THz | 4.50000e-7 | 710.959 | -0.000332142 | 738.093 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-6p1_2f3.glaser2019 | 710.95936053 THz | 4.50000e-7 | 710.959 | -0.000334724 | 743.832 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-6p3_2f2.glaser2019 | 713.282822529 THz | 1.60000e-8 | 713.283 | -0.000180497 | 11281.1 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-6p3_2f3.glaser2019 | 713.282843436 THz | 1.60000e-8 | 713.283 | -0.000180819 | 11301.2 | fail |  |  |
+| rb85.transition_frequency.5s1_2f3-6p3_2f4.glaser2019 | 713.282882547 THz | 1.60000e-8 | 713.283 | -0.000181553 | 11347.1 | fail |  |  |
 | rb87.transition_frequency.5s1_2-5p1_2.steck | 377.10746338 THz | 1.10000e-8 | 377.107 | 1.05467e-7 | 9.58791 | fail | -2739.74 | n/a |
-| rb87.transition_frequency.5s1_2f1-6p1_2f1.glaser2019 | 710.9648073 THz | 4.50000e-7 | 710.964 | -0.000457399 | 1016.44 | fail |  |  |
-| rb87.transition_frequency.5s1_2f1-6p1_2f2.glaser2019 | 710.96507276 THz | 4.50000e-7 | 710.965 | -0.000458154 | 1018.12 | fail |  |  |
-| rb87.transition_frequency.5s1_2f1-7s1_2f1.marian2005 | 788800964199 kHz | 122.000 | 7.88801e11 | -75548.3 | 619.248 | fail |  |  |
-| rb87.transition_frequency.5s1_2f2-5p1_2f2.banerjee2002 | 377105205.093 MHz | 0.0350000 | 3.77105e8 | 1.11948 | 31.9851 | fail |  |  |
-| rb87.transition_frequency.5s1_2f2-5p1_2f2.marian2005-1ph | 377105206563 kHz | 184.000 | 3.77105e11 | -350.523 | 1.90502 | pass |  |  |
-| rb87.transition_frequency.5s1_2f2-5p1_2f2.marian2005-2ph | 377105206939 kHz | 179.000 | 3.77105e11 | -726.523 | 4.05879 | fail |  |  |
-| rb87.transition_frequency.5s1_2f2-6p1_2f1.glaser2019 | 710.95797053 THz | 4.50000e-7 | 710.958 | -0.000455312 | 1011.80 | fail |  |  |
-| rb87.transition_frequency.5s1_2f2-6p1_2f2.glaser2019 | 710.95823892 THz | 4.50000e-7 | 710.958 | -0.000458996 | 1019.99 | fail |  |  |
-| rb87.transition_frequency.5s1_2f2-7s1_2f2.marian2005 | 788794768921 kHz | 44.0000 | 7.88795e11 | -40714.0 | 925.318 | fail |  |  |
+| rb87.transition_frequency.5s1_2f1-6p1_2f1.glaser2019 | 710.9648073 THz | 4.50000e-7 | 710.964 | -0.000455402 | 1012.00 | fail |  |  |
+| rb87.transition_frequency.5s1_2f1-6p1_2f2.glaser2019 | 710.96507276 THz | 4.50000e-7 | 710.965 | -0.000459352 | 1020.78 | fail |  |  |
+| rb87.transition_frequency.5s1_2f1-6p3_2f0.glaser2019 | 713.288419955 THz | 2.00000e-8 | 713.288 | -0.000310637 | 15531.9 | fail |  |  |
+| rb87.transition_frequency.5s1_2f1-6p3_2f1.glaser2019 | 713.288442281 THz | 2.00000e-8 | 713.288 | -0.000309517 | 15475.8 | fail |  |  |
+| rb87.transition_frequency.5s1_2f1-6p3_2f2.glaser2019 | 713.28849397 THz | 2.00000e-8 | 713.288 | -0.000310536 | 15526.8 | fail |  |  |
+| rb87.transition_frequency.5s1_2f1-7s1_2f1.marian2005 | 788800964199 kHz | 122.000 | 7.88801e11 | -52848.8 | 433.187 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-5p1_2f2.banerjee2002 | 377105205.093 MHz | 0.0350000 | 3.77105e8 | -2.89599 | 82.7425 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-5p1_2f2.marian2005-1ph | 377105206563 kHz | 184.000 | 3.77105e11 | -4365.99 | 23.7282 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-5p1_2f2.marian2005-2ph | 377105206939 kHz | 179.000 | 3.77105e11 | -4741.99 | 26.4916 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-5p3_2f3.marian2005-1ph | 384228115271 kHz | 87.0000 | 3.84228e11 | -3222.19 | 37.0367 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-5p3_2f3.marian2005-2ph | 384228115309 kHz | 63.0000 | 3.84228e11 | -3260.19 | 51.7491 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-6p1_2f1.glaser2019 | 710.95797053 THz | 4.50000e-7 | 710.958 | -0.000453315 | 1007.37 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-6p1_2f2.glaser2019 | 710.95823892 THz | 4.50000e-7 | 710.958 | -0.000460195 | 1022.65 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-6p3_2f1.glaser2019 | 713.281601641 THz | 1.60000e-8 | 713.281 | -0.000303559 | 18972.4 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-6p3_2f2.glaser2019 | 713.281653455 THz | 1.60000e-8 | 713.281 | -0.000304703 | 19044.0 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-6p3_2f3.glaser2019 | 713.281740464 THz | 1.60000e-8 | 713.281 | -0.000306267 | 19141.7 | fail |  |  |
+| rb87.transition_frequency.5s1_2f2-7s1_2f2.marian2005 | 788794768921 kHz | 44.0000 | 7.88795e11 | -54333.7 | 1234.86 | fail |  |  |
 
 ## tuneout_wavelength
 
-N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 27.6019, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| tuneout_wavelength | rel 1.11800e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| tuneout_wavelength | rel 1.11801e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883256 | 27.6018 | fail |  |  |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304744 | 0.435348 | info |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883262 | 27.6019 | fail |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304738 | 0.435340 | info |  |  |
 
 ## Coverage
 
@@ -537,18 +642,19 @@ N = 1, median r = 27.6018, within 1: 0, within 3: 0, within 10: 0.
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | forster_defect | 6 | 6 | 0 |  | abs 3.13171 MHz | — | — | — | — | — | 0 |
 | g_factor | 4 | 2 | 0 |  | rel 5.34964e-6 | 0 | 2 | 0 | 0 | 0 | — |
-| hyperfine_constant | 272 | 197 | 0 | 71 rows | rel 0.0552398 | 0 | 0 | 23 | 32 | 53 | — |
-| hyperfine_splitting | 32 | 26 | 0 | 6 rows | rel 0.00393319 | 0 | 0 | 7 | 5 | 0 | — |
+| hyperfine_constant | 272 | 268 | 0 |  | rel 0.0486041 | 0 | 0 | 25 | 126 | 95 | — |
+| hyperfine_splitting | 32 | 26 | 0 |  | rel 0.0137302 | 0 | 0 | 4 | 13 | 0 | — |
 | ionization_energy | 11 | 3 | 0 |  | rel 2.21989e-8 | 3 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 9 | 5 | 0 | 2 rows | abs 10.2759 MHz | — | — | — | — | — | 0 |
 | lifetime | 97 | 78 | 0 |  | rel 0.0368453 | 0 | 0 | 22 | 45 | 11 | — |
-| polarizability | 22 | 7 | 0 |  | rel 0.00134334 | 0 | 0 | 5 | 2 | 0 | — |
+| polarizability | 22 | 10 | 0 |  | rel 0.00158480 | 0 | 0 | 8 | 2 | 0 | — |
 | quantum_defect | 61 | 12 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | reduced_e1 | 11 | 2 | 0 |  | rel 0.00156774 | 0 | 0 | 2 | 0 | 0 | — |
-| transition_frequency | 191 | 32 | 0 |  | rel 2.17680e-8 | 31 | 0 | 0 | 0 | 0 | — |
-| tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11800e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| stark_polarizability | 20 | 6 | 0 |  | rel 0.00185796 | 0 | 0 | 4 | 2 | 0 | — |
+| transition_frequency | 191 | 46 | 0 |  | rel 6.69989e-8 | 45 | 0 | 0 | 0 | 0 | — |
+| tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11801e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
-Unmapped quantities: 17. Unmapped measured rows: 294.
+Unmapped quantities: 16. Unmapped measured rows: 210.
 
 ## Skip reasons
 
@@ -558,182 +664,11 @@ Unmapped quantities: 17. Unmapped measured rows: 294.
 - `other:hyperfine_scaling_coefficient`. No fitted hyperfine scaling coefficient output
 - `rb.isotope_shift.5s-6p1_2.glaser2019`. requires a measurement-only value with positive sigma
 - `rb.isotope_shift.5s-6p3_2.glaser2019`. requires a measurement-only value with positive sigma
-- `rb85.hyperfine_constant.10d3_2.allegrini-gkm93-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.11d3_2.allegrini-gkm93-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.4d3_2.allegrini-moon09-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.4d5_2.allegrini-leemoon15-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.4d5_2.allegrini-sinclair94-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.4d5_2.allegrini-wa-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.4d5_2.allegrini-wang14b-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5d3_2.allegrini-gabbanini99-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5d3_2.allegrini-nez93-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5d5_2.allegrini-gabbanini99-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5d5_2.allegrini-grove95-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5d5_2.allegrini-nez93-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5d5_2.allegrini-yang17-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5p3_2.allegrini-aiv77-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5p3_2.allegrini-banerjee03-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5p3_2.allegrini-barwood91-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5p3_2.allegrini-das08-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5p3_2.allegrini-rapol03-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5p3_2.allegrini-thibault81b-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5p3_2.allegrini-wa-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.5p3_2.steck-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.6d3_2.allegrini-vwbh86-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.6d5_2.allegrini-brandenberger15-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.6p3_2.allegrini-aiv77-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.6p3_2.allegrini-glaser20-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.6p3_2.allegrini-wa-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.6p3_2.allegrini-zhang17-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.6p3_2.glaser2019-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.7d3_2.allegrini-vws91a-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.7p3_2.allegrini-bucka61-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.8d3_2.allegrini-vwlk93-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.8p3_2.allegrini-zuputlitz68-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_constant.9d3_2.allegrini-km94-b`. The electric-quadrupole operator for B is unavailable
-- `rb85.hyperfine_splitting.6p3_2f1-f2.glaser2019`. Hyperfine intervals with J above 1/2 require the quadrupole operator
-- `rb85.hyperfine_splitting.6p3_2f2-f3.glaser2019`. Hyperfine intervals with J above 1/2 require the quadrupole operator
-- `rb85.hyperfine_splitting.6p3_2f3-f4.glaser2019`. Hyperfine intervals with J above 1/2 require the quadrupole operator
-- `rb87.hyperfine_constant.10d3_2.allegrini-gkm91-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.10d5_2.allegrini-gkm87-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.11d3_2.allegrini-gkm91-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.11d5_2.allegrini-gkm89-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.12d3_2.allegrini-gkm91-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.12d5_2.allegrini-gkm89-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.13d5_2.allegrini-gkm89-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.4d3_2.allegrini-moon09-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.4d5_2.allegrini-leemoon15-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.4d5_2.allegrini-leemoonsuh07-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.4d5_2.allegrini-wa-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.4d5_2.allegrini-wang14b-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5d3_2.allegrini-gabbanini99-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5d3_2.allegrini-nez93-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5d5_2.allegrini-gabbanini99-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5d5_2.allegrini-grove95-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5d5_2.allegrini-nez93-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5p3_2.allegrini-barwood91-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5p3_2.allegrini-chang17-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5p3_2.allegrini-das08-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5p3_2.allegrini-gerginov09-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5p3_2.allegrini-thibault81b-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5p3_2.allegrini-wa-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5p3_2.allegrini-ye96-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.5p3_2.steck-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.6d3_2.allegrini-st75-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.6p3_2.allegrini-aiv77-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.6p3_2.allegrini-glaser20-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.6p3_2.allegrini-wa-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.6p3_2.glaser2019-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.7d3_2.allegrini-st75-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.7p3_2.allegrini-aiv77-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.8d3_2.allegrini-bhs76b-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.8p3_2.allegrini-aiv77-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.9d3_2.allegrini-bhs76b-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.9d5_2.allegrini-gkm90-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-b`. The electric-quadrupole operator for B is unavailable
-- `rb87.hyperfine_splitting.6p3_2f0-f1.glaser2019`. Hyperfine intervals with J above 1/2 require the quadrupole operator
-- `rb87.hyperfine_splitting.6p3_2f1-f2.glaser2019`. Hyperfine intervals with J above 1/2 require the quadrupole operator
-- `rb87.hyperfine_splitting.6p3_2f2-f3.glaser2019`. Hyperfine intervals with J above 1/2 require the quadrupole operator
 - `rb87.other-hyperfine_constant_c.5p3_2.allegrini-gerginov09`. The magnetic-octupole operator for C is unavailable
 - `rb87.tuneout_wavelength.5s.herold2012-421`. This crossing involves the 6P lines. tuneout finds the ground-state zero between the 5P D lines
 - `rb87.tuneout_wavelength.5s.herold2012-423`. This crossing involves the 6P lines. tuneout finds the ground-state zero between the 5P D lines
 - `rb87.tuneout_wavelength.5s1_2f1mf0.schmidt2016`. This F=1, mF=0 zero includes the tensor contribution. tuneout gives a scalar zero
 - `rb87.tuneout_wavelength.5s1_2f1mf0.schmidt2016-model`. This F=1, mF=0 zero includes the tensor contribution. tuneout gives a scalar zero
-
-## No answer reasons
-
-- `rb85.hyperfine_constant.10d3_2.allegrini-gkm93-a`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09803 Ha, probability 2.323e-2)
-- `rb85.hyperfine_constant.10s1_2.allegrini-otto02-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
-- `rb85.hyperfine_constant.10s1_2.allegrini-sw79-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
-- `rb85.hyperfine_constant.10s1_2.allegrini-wa-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.057e-1)
-- `rb85.hyperfine_constant.11d3_2.allegrini-gkm93-a`. Error: 11D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.28855 Ha, probability 3.918e-3)
-- `rb85.hyperfine_constant.11s1_2.allegrini-otto02-a`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07106 Ha, probability 5.311e-2)
-- `rb85.hyperfine_constant.11s1_2.allegrini-sw79-a`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07106 Ha, probability 5.311e-2)
-- `rb85.hyperfine_constant.11s1_2.allegrini-wa-a`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07106 Ha, probability 5.311e-2)
-- `rb85.hyperfine_constant.12s1_2.allegrini-sw79-a`. Error: 12S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.30402 Ha, probability 4.421e-3)
-- `rb85.hyperfine_constant.13s1_2.allegrini-sw79-a`. Error: 13S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 1.31443 Ha, probability 8.532e-4)
-- `rb85.hyperfine_constant.6d3_2.allegrini-hogervorst75-a`. Error: 6D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01943 Ha, probability 7.056e-3)
-- `rb85.hyperfine_constant.6d3_2.allegrini-vwbh86-a`. Error: 6D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01943 Ha, probability 7.056e-3)
-- `rb85.hyperfine_constant.6d3_2.allegrini-wa-a`. Error: 6D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01943 Ha, probability 7.056e-3)
-- `rb85.hyperfine_constant.6d5_2.allegrini-brandenberger15-a`. Error: 6D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01946 Ha, probability 7.036e-3)
-- `rb85.hyperfine_constant.7d3_2.allegrini-hogervorst75-a`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00300 Ha, probability 2.186e-2)
-- `rb85.hyperfine_constant.7d3_2.allegrini-otto02-a`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00300 Ha, probability 2.186e-2)
-- `rb85.hyperfine_constant.7d3_2.allegrini-vws91a-a`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00300 Ha, probability 2.186e-2)
-- `rb85.hyperfine_constant.7d3_2.allegrini-wa-a`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00300 Ha, probability 2.186e-2)
-- `rb85.hyperfine_constant.7d5_2.allegrini-hogervorst75-a`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00303 Ha, probability 2.185e-2)
-- `rb85.hyperfine_constant.7p1_2.allegrini-feiertag73-a`. Error: 7P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02516 Ha, probability 3.888e-3)
-- `rb85.hyperfine_constant.7p3_2.allegrini-bucka61-a`. Error: 7P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02499 Ha, probability 4.012e-3)
-- `rb85.hyperfine_constant.8d3_2.allegrini-hogervorst75-a`. Error: 8D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01855 Ha, probability 5.068e-2)
-- `rb85.hyperfine_constant.8d3_2.allegrini-vwlk93-a`. Error: 8D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01855 Ha, probability 5.068e-2)
-- `rb85.hyperfine_constant.8d3_2.allegrini-wa-a`. Error: 8D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01855 Ha, probability 5.068e-2)
-- `rb85.hyperfine_constant.8d5_2.allegrini-hogervorst75-a`. Error: 8D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01853 Ha, probability 5.066e-2)
-- `rb85.hyperfine_constant.8p3_2.allegrini-zuputlitz68-a`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00838 Ha, probability 1.969e-2)
-- `rb85.hyperfine_constant.8s1_2.allegrini-gupta73-a`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01629 Ha, probability 1.329e-2)
-- `rb85.hyperfine_constant.8s1_2.allegrini-otto02-a`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01629 Ha, probability 1.329e-2)
-- `rb85.hyperfine_constant.8s1_2.allegrini-wa-a`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01629 Ha, probability 1.329e-2)
-- `rb85.hyperfine_constant.9d3_2.allegrini-km94-a`. Error: 9D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04557 Ha, probability 1.038e-1)
-- `rb85.hyperfine_constant.9s1_2.allegrini-otto02-a`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00441 Ha, probability 3.385e-2)
-- `rb85.hyperfine_constant.9s1_2.allegrini-sw79-a`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00441 Ha, probability 3.385e-2)
-- `rb85.hyperfine_constant.9s1_2.allegrini-wa-a`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00441 Ha, probability 3.385e-2)
-- `rb85.hyperfine_splitting.42p1_2.cardman2022`. Error: 42P1/2 outside the radial box basis (maximum L = 4, 20 virtual orbitals per channel)
-- `rb85.hyperfine_splitting.43p1_2.cardman2022`. Error: 43P1/2 outside the radial box basis (maximum L = 4, 20 virtual orbitals per channel)
-- `rb85.hyperfine_splitting.43s1_2.ramos2019`. Error: 43S1/2 outside the radial box basis (maximum L = 4, 20 virtual orbitals per channel)
-- `rb85.hyperfine_splitting.44p1_2.cardman2022`. Error: 44P1/2 outside the radial box basis (maximum L = 4, 20 virtual orbitals per channel)
-- `rb85.hyperfine_splitting.44s1_2.ramos2019`. Error: 44S1/2 outside the radial box basis (maximum L = 4, 20 virtual orbitals per channel)
-- `rb85.hyperfine_splitting.45s1_2.ramos2019`. Error: 45S1/2 outside the radial box basis (maximum L = 4, 20 virtual orbitals per channel)
-- `rb85.hyperfine_splitting.46p1_2.cardman2022`. Error: 46P1/2 outside the radial box basis (maximum L = 4, 20 virtual orbitals per channel)
-- `rb85.hyperfine_splitting.46s1_2.ramos2019`. Error: 46S1/2 outside the radial box basis (maximum L = 4, 20 virtual orbitals per channel)
-- `rb87.hyperfine_constant.10d3_2.allegrini-gkm91-a`. Error: 10D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09805 Ha, probability 2.322e-2)
-- `rb87.hyperfine_constant.10d5_2.allegrini-gkm87-a`. Error: 10D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.09813 Ha, probability 2.323e-2)
-- `rb87.hyperfine_constant.10p3_2.allegrini-bhs76b-a`. Error: 10P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04309 Ha, probability 1.156e-1)
-- `rb87.hyperfine_constant.10s1_2.allegrini-ftg77-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.058e-1)
-- `rb87.hyperfine_constant.10s1_2.allegrini-otto02-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.058e-1)
-- `rb87.hyperfine_constant.10s1_2.allegrini-sw79-a`. Error: 10S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.03240 Ha, probability 1.058e-1)
-- `rb87.hyperfine_constant.11d3_2.allegrini-gkm91-a`. Error: 11D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.28866 Ha, probability 3.917e-3)
-- `rb87.hyperfine_constant.11d5_2.allegrini-gkm89-a`. Error: 11D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.28961 Ha, probability 3.908e-3)
-- `rb87.hyperfine_constant.11s1_2.allegrini-ftg77-a`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07107 Ha, probability 5.308e-2)
-- `rb87.hyperfine_constant.11s1_2.allegrini-otto02-a`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07107 Ha, probability 5.308e-2)
-- `rb87.hyperfine_constant.11s1_2.allegrini-sw79-a`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07107 Ha, probability 5.308e-2)
-- `rb87.hyperfine_constant.11s1_2.farley1977`. Error: 11S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.07107 Ha, probability 5.308e-2)
-- `rb87.hyperfine_constant.12d3_2.allegrini-gkm91-a`. Error: 12D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.86756 Ha, probability 1.139e-3)
-- `rb87.hyperfine_constant.12d5_2.allegrini-gkm89-a`. Error: 12D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.87139 Ha, probability 1.134e-3)
-- `rb87.hyperfine_constant.12s1_2.allegrini-sw79-a`. Error: 12S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.30418 Ha, probability 4.419e-3)
-- `rb87.hyperfine_constant.13d5_2.allegrini-gkm89-a`. Error: 13D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 2.59338 Ha, probability 3.682e-4)
-- `rb87.hyperfine_constant.13s1_2.allegrini-sw79-a`. Error: 13S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 1.31539 Ha, probability 8.529e-4)
-- `rb87.hyperfine_constant.6d3_2.allegrini-st75-a`. Error: 6D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01943 Ha, probability 7.058e-3)
-- `rb87.hyperfine_constant.6d5_2.allegrini-brandenberger15-a`. Error: 6D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01946 Ha, probability 7.038e-3)
-- `rb87.hyperfine_constant.6d5_2.allegrini-hogervorst75-a`. Error: 6D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01946 Ha, probability 7.038e-3)
-- `rb87.hyperfine_constant.7d3_2.allegrini-otto02-a`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00300 Ha, probability 2.187e-2)
-- `rb87.hyperfine_constant.7d3_2.allegrini-st75-a`. Error: 7D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00300 Ha, probability 2.187e-2)
-- `rb87.hyperfine_constant.7d5_2.allegrini-hogervorst75-a`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00303 Ha, probability 2.185e-2)
-- `rb87.hyperfine_constant.7d5_2.allegrini-otto02-a`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00303 Ha, probability 2.185e-2)
-- `rb87.hyperfine_constant.7d5_2.allegrini-wa-a`. Error: 7D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00303 Ha, probability 2.185e-2)
-- `rb87.hyperfine_constant.7p1_2.allegrini-feiertag73-a`. Error: 7P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02516 Ha, probability 3.890e-3)
-- `rb87.hyperfine_constant.7p2p1_2.safronova2011`. Error: 7P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02516 Ha, probability 3.890e-3)
-- `rb87.hyperfine_constant.7p3_2.allegrini-aiv77-a`. Error: 7P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.02499 Ha, probability 4.013e-3)
-- `rb87.hyperfine_constant.8d3_2.allegrini-bhs76b-a`. Error: 8D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01855 Ha, probability 5.070e-2)
-- `rb87.hyperfine_constant.8d5_2.allegrini-hogervorst75-a`. Error: 8D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01853 Ha, probability 5.068e-2)
-- `rb87.hyperfine_constant.8d5_2.allegrini-otto02-a`. Error: 8D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01853 Ha, probability 5.068e-2)
-- `rb87.hyperfine_constant.8d5_2.allegrini-wa-a`. Error: 8D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01853 Ha, probability 5.068e-2)
-- `rb87.hyperfine_constant.8p1_2.allegrini-tfg75-a`. Error: 8P1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00860 Ha, probability 1.949e-2)
-- `rb87.hyperfine_constant.8p3_2.allegrini-aiv77-a`. Error: 8P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.00838 Ha, probability 1.969e-2)
-- `rb87.hyperfine_constant.8s1_2.allegrini-otto02-a`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01629 Ha, probability 1.330e-2)
-- `rb87.hyperfine_constant.8s1_2.allegrini-tg75-a`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01629 Ha, probability 1.330e-2)
-- `rb87.hyperfine_constant.8s1_2.allegrini-wa-a`. Error: 8S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy -0.01629 Ha, probability 1.330e-2)
-- `rb87.hyperfine_constant.9d3_2.allegrini-bhs76b-a`. Error: 9D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04557 Ha, probability 1.038e-1)
-- `rb87.hyperfine_constant.9d3_2.allegrini-otto02-a`. Error: 9D3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04557 Ha, probability 1.038e-1)
-- `rb87.hyperfine_constant.9d5_2.allegrini-bhs76b-a`. Error: 9D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04556 Ha, probability 1.039e-1)
-- `rb87.hyperfine_constant.9d5_2.allegrini-gkm90-a`. Error: 9D5/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.04556 Ha, probability 1.039e-1)
-- `rb87.hyperfine_constant.9p3_2.allegrini-bhs76b-a`. Error: 9P3/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.01402 Ha, probability 4.813e-2)
-- `rb87.hyperfine_constant.9s1_2.allegrini-otto02-a`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00441 Ha, probability 3.386e-2)
-- `rb87.hyperfine_constant.9s1_2.allegrini-sw79-a`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00441 Ha, probability 3.386e-2)
-- `rb87.hyperfine_constant.9s1_2.allegrini-tg75-a`. Error: 9S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 0.00441 Ha, probability 3.386e-2)
-- `rb87.hyperfine_splitting.20s1_2.tauschinsky2013`. Error: 20S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 8438.00708 Ha, probability 5.650e-8)
-- `rb87.hyperfine_splitting.21s1_2.tauschinsky2013`. Error: 21S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 18259.59229 Ha, probability 1.784e-8)
-- `rb87.hyperfine_splitting.22s1_2.tauschinsky2013`. Error: 22S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 35634.57337 Ha, probability 5.507e-9)
-- `rb87.hyperfine_splitting.23s1_2.tauschinsky2013`. Error: 23S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 64188.02961 Ha, probability 1.718e-9)
-- `rb87.hyperfine_splitting.24s1_2.tauschinsky2013`. Error: 24S1/2 outside the radial box range: the Dirac-Fock orbital must be bound and have at most 0.001 probability in the outer 10% of the 45 a0 cavity (energy 109596.86673 Ha, probability 5.666e-10)
 
 [^1]: the temperature matches, but direct blackbody photoionization is not covered
 [^2]: the temperature matches, but direct blackbody photoionization is not covered. The basis did not converge to 1/10 of the printed precision.

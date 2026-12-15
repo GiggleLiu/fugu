@@ -262,6 +262,24 @@ pub fn clausius_mossotti(alpha_au: f64, number_density_m3: f64) -> DielectricEst
     DielectricEstimate { number_density_m3, epsilon_r: eps_r, n_minus_1 }
 }
 
+/// Compute safe `(n_lo, n_hi, l_cap)` bounds for an alkali field basis around `n0 ± dn`.
+///
+/// Always guarantees `n_lo >= 1` (preventing `n - 1` underflow when `n0 == 0`) and caps the
+/// `n_base(l)` pre-scan at `l_hi.min(n_hi.saturating_sub(1))`, the largest accessible orbital
+/// angular momentum in the basis window.
+fn field_basis_bounds(
+    atom: &AlkaliAtom,
+    n0: usize,
+    dn: usize,
+    l_hi: usize,
+) -> (usize, usize, usize) {
+    let n_hi = n0.saturating_add(dn);
+    let l_cap = l_hi.min(n_hi.saturating_sub(1));
+    let n_min_basis = (0..=l_cap).map(|l| atom.data.n_base(l)).min().unwrap_or(1).max(1);
+    let n_lo = n0.saturating_sub(dn).max(n_min_basis).min(n0).max(1);
+    (n_lo, n_hi, l_cap)
+}
+
 /// Non-perturbative DC Stark map for an alkali Rydberg state `(n0, l0, j0, mj)` across
 /// electric fields `e_min..=e_max` (V/cm).
 #[allow(clippy::too_many_arguments)]
@@ -277,33 +295,62 @@ pub fn compute_stark_map(
     dn: usize,
     l_max: usize,
 ) -> StarkResult {
-    let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
-    let n_hi = n0 + dn;
+    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max);
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new(); // (n, l, j, e_au, nu)
-    let mut target_idx = 0usize;
+    let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();
     let mut level_methods = Vec::new();
 
     let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
-        for l in 0..=l_max.min(n - 1) {
+        for l in 0..=l_cap.min(n - 1) {
             let js: Vec<f64> =
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
-                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                let valid_mj = mj.is_finite()
+                    && mj.abs() <= j + 1.0e-9
+                    && ((j - mj) - (j - mj).round()).abs() < 1.0e-6;
+                if valid_mj && n >= atom.data.n_base(l) {
                     let level = atom.level(n, l, j);
                     let e_au = level.energy_au;
                     Method::extend(&mut energy_methods, level.methods.iter().copied());
                     level_methods.push(level.methods);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
-                        target_idx = basis.len();
+                        target_idx = Some(basis.len());
                     }
                     basis.push((n, l, j, e_au, nu));
                 }
             }
         }
     }
+
+    let j2 = (2.0 * j0).round() as i32;
+    let Some(target_idx) = target_idx else {
+        let n_pts = steps.max(2);
+        let points = (0..n_pts)
+            .map(|s| {
+                let t = (s as f64) / ((n_pts - 1) as f64);
+                StarkPoint {
+                    e_field_v_cm: e_min_v_cm + t * (e_max_v_cm - e_min_v_cm),
+                    energy_shift_mhz: 0.0,
+                    overlap_sq: 0.0,
+                    induced_dipole_ea0: 0.0,
+                }
+            })
+            .collect();
+        return StarkResult {
+            methods: vec![Method::CoulombRadial, Method::FieldDiagonalisation],
+            field_methods: Default::default(),
+            species: atom.data.species.clone(),
+            state: format!("{}{}{}/2", n0, l_letter(l0), j2),
+            mj,
+            basis_size: 0,
+            alpha_dc_mhz_per_vcm2: 0.0,
+            alpha_dc_au: 0.0,
+            points,
+        };
+    };
 
     let dim = basis.len();
     let e0 = basis[target_idx].3;
@@ -414,35 +461,66 @@ pub fn compute_zeeman_map(
     steps: usize,
     dn: usize,
 ) -> ZeemanResult {
-    let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
-    let n_hi = n0 + dn;
-    let l_max = (l0 + 4).min(8);
+    let (n_lo, n_hi, l_cap) =
+        field_basis_bounds(atom, n0, dn, l0.saturating_add(4).min(8).max(l0.saturating_add(2)));
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
-    let mut target_idx = 0usize;
+    let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();
 
     let z_net = atom.data.z_net_f();
     for n in n_lo..=n_hi {
-        for l in 0..=l_max.min(n - 1) {
+        for l in 0..=l_cap.min(n - 1) {
             if (l as i32 - l0 as i32).rem_euclid(2) != 0 {
                 continue; // Same parity only for Zeeman + diamagnetic
             }
             let js: Vec<f64> =
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
-                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                let valid_mj = mj.is_finite()
+                    && mj.abs() <= j + 1.0e-9
+                    && ((j - mj) - (j - mj).round()).abs() < 1.0e-6;
+                if valid_mj && n >= atom.data.n_base(l) {
                     let level = atom.level(n, l, j);
                     let e_au = level.energy_au;
                     Method::extend(&mut energy_methods, level.methods);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
-                        target_idx = basis.len();
+                        target_idx = Some(basis.len());
                     }
                     basis.push((n, l, j, e_au, nu));
                 }
             }
         }
     }
+
+    let gj0 = lande_gj(l0, j0);
+    let j2 = (2.0 * j0).round() as i32;
+    let Some(target_idx) = target_idx else {
+        let n_pts = steps.max(2);
+        let points = (0..n_pts)
+            .map(|s| {
+                let t = (s as f64) / ((n_pts - 1) as f64);
+                ZeemanPoint {
+                    b_field_gauss: b_min_g + t * (b_max_g - b_min_g),
+                    linear_shift_mhz: 0.0,
+                    diamagnetic_shift_mhz: 0.0,
+                    total_shift_mhz: 0.0,
+                    overlap_sq: 0.0,
+                }
+            })
+            .collect();
+        return ZeemanResult {
+            methods: vec![Method::CoulombRadial, Method::FieldDiagonalisation],
+            field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
+            species: atom.data.species.clone(),
+            state: format!("{}{}{}/2", n0, l_letter(l0), j2),
+            mj,
+            lande_gj: gj0,
+            r2_expectation_a02: 0.0,
+            basis_size: 0,
+            points,
+        };
+    };
 
     let dim = basis.len();
     let e0 = basis[target_idx].3;
@@ -1008,6 +1086,115 @@ fn drive_at_energies(
     }
 }
 
+/// Precomputed zero-magnetic-field single-atom Stark Hamiltonian `(H_0, D_z)` for fast
+/// repeated electric-field sweeps (e.g., Förster resonance root-finding) without rebuilding
+/// Numerov radial dipole matrix elements at every field step.
+#[derive(Debug, Clone)]
+pub struct SingleAtomStarkModel {
+    e0: f64,
+    target_idx: Option<usize>,
+    diag_e0: Vec<f64>,
+    dipole_couplings: Vec<(usize, usize, f64)>,
+}
+
+impl SingleAtomStarkModel {
+    /// Construct the single-atom Stark basis and unit-field dipole matrix for `(n0, l0, j0, mj)`.
+    pub fn new(
+        atom: &AlkaliAtom,
+        n0: usize,
+        l0: usize,
+        j0: f64,
+        mj: f64,
+        dn: usize,
+        l_max: usize,
+    ) -> Self {
+        let e0 = atom.energy_au(n0, l0, j0);
+        let ad = atom.data.alpha_d_core_au.value;
+        let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max);
+        let z_net = atom.data.z_net_f();
+
+        let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
+        let mut target_idx: Option<usize> = None;
+        for n in n_lo..=n_hi {
+            for l in 0..=l_cap.min(n - 1) {
+                let js: &[f64] = if l == 0 { &[0.5] } else { &[l as f64 - 0.5, l as f64 + 0.5] };
+                for &j in js {
+                    let valid_mj = mj.is_finite()
+                        && mj.abs() <= j + 1.0e-9
+                        && ((j - mj) - (j - mj).round()).abs() < 1.0e-6;
+                    if valid_mj && n >= atom.data.n_base(l) {
+                        let e_au = atom.energy_au(n, l, j);
+                        let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
+                        if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
+                            target_idx = Some(basis.len());
+                        }
+                        basis.push((n, l, j, e_au, nu));
+                    }
+                }
+            }
+        }
+
+        let diag_e0: Vec<f64> = basis.iter().map(|&(_, _, _, e_au, _)| e_au - e0).collect();
+        let mut dipole_couplings = Vec::new();
+        if target_idx.is_some() {
+            for (i, &(_, l1, j1, _, nu1)) in basis.iter().enumerate() {
+                for (k, &(_, l2, j2, _, nu2)) in basis.iter().enumerate().skip(i + 1) {
+                    if l1.abs_diff(l2) == 1 && (j1 - j2).abs() <= 1.0 + 1.0e-9 {
+                        let ang = angular_e1_me(l1, j1, mj, l2, j2, mj, 0);
+                        if ang.abs() > 1.0e-12 {
+                            let d = ang * radial_e1_rydberg_znet(nu1, l1, nu2, l2, ad, z_net);
+                            if d != 0.0 {
+                                dipole_couplings.push((i, k, d));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Self { e0, target_idx, diag_e0, dipole_couplings }
+    }
+
+    /// Return whether the requested `(n0, l0, j0, mj)` state is present in the valence Stark basis.
+    pub fn has_target(&self) -> bool {
+        self.target_idx.is_some()
+    }
+
+    /// Evaluate the exact dressed eigenenergy `E(E_z)` in atomic units.
+    pub fn energy_au(&self, e_field_v_cm: f64) -> f64 {
+        let Some(target_idx) = self.target_idx else {
+            return self.e0;
+        };
+        if e_field_v_cm.abs() < 1.0e-12 {
+            return self.e0;
+        }
+        let ef_au = e_field_v_cm / E_AU_V_PER_CM;
+        let dim = self.diag_e0.len();
+        let mut h = Mat::<f64>::zeros(dim, dim);
+        for (i, &diag) in self.diag_e0.iter().enumerate() {
+            h[(i, i)] = diag;
+        }
+        if ef_au.abs() >= 1.0e-15 {
+            for &(i, k, d) in &self.dipole_couplings {
+                let val = ef_au * d;
+                h[(i, k)] = val;
+                h[(k, i)] = val;
+            }
+        }
+        let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
+        let mut best_col = 0usize;
+        let mut best_ov = -1.0f64;
+        for c in 0..dim {
+            let ov = eig_vecs[(target_idx, c)].powi(2);
+            if ov > best_ov {
+                best_ov = ov;
+                best_col = c;
+            }
+        }
+        self.e0 + eig_vals[best_col]
+    }
+}
+
 /// Compute the exact single-atom dressed eigenenergy `E(E_z, B_z)` in atomic units for state
 /// `(n0, l0, j0, mj)` in collinear electric (`e_field_v_cm`) and magnetic (`b_field_gauss`) fields.
 #[allow(clippy::too_many_arguments)]
@@ -1026,37 +1213,44 @@ pub fn single_atom_dressed_energy_au(
     if e_field_v_cm.abs() < 1.0e-12 && b_field_gauss.abs() < 1.0e-12 {
         return e0;
     }
+    if b_field_gauss.abs() < 1.0e-12 {
+        return SingleAtomStarkModel::new(atom, n0, l0, j0, mj, dn, l_max).energy_au(e_field_v_cm);
+    }
 
     let ef_au = e_field_v_cm / E_AU_V_PER_CM;
     let bf_au = b_field_gauss / B_AU_GAUSS;
     let ad = atom.data.alpha_d_core_au.value;
-    let n_lo = n0.saturating_sub(dn).max(atom.data.n_base(0));
-    let n_hi = n0 + dn;
-    let l_hi = l_max.max(l0 + 2);
+    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max);
     let need_opposite_parity = ef_au.abs() >= 1.0e-15;
 
     let z_net = atom.data.z_net_f();
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new();
-    let mut target_idx = 0usize;
+    let mut target_idx: Option<usize> = None;
     for n in n_lo..=n_hi {
-        for l in 0..=l_hi.min(n - 1) {
+        for l in 0..=l_cap.min(n - 1) {
             if !need_opposite_parity && (l as i32 - l0 as i32).rem_euclid(2) != 0 {
                 continue;
             }
             let js: Vec<f64> =
                 if l == 0 { vec![0.5] } else { vec![l as f64 - 0.5, l as f64 + 0.5] };
             for j in js {
-                if mj.abs() <= j + 1.0e-9 && n >= atom.data.n_base(l) {
+                let valid_mj = mj.is_finite()
+                    && mj.abs() <= j + 1.0e-9
+                    && ((j - mj) - (j - mj).round()).abs() < 1.0e-6;
+                if valid_mj && n >= atom.data.n_base(l) {
                     let e_au = atom.energy_au(n, l, j);
                     let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
                     if n == n0 && l == l0 && (j - j0).abs() < 1.0e-6 {
-                        target_idx = basis.len();
+                        target_idx = Some(basis.len());
                     }
                     basis.push((n, l, j, e_au, nu));
                 }
             }
         }
     }
+    let Some(target_idx) = target_idx else {
+        return e0;
+    };
 
     let dim = basis.len();
     let mut h = Mat::<f64>::zeros(dim, dim);

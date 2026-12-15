@@ -12,7 +12,7 @@
       "status": "pass",
       "reference": 3.84,
       "s_ref": 0.1,
-      "calc": 3.831765773458645,
+      "calc": 3.831765773458663,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -99,8 +99,8 @@
       ],
       "s_calc": 2119.85,
       "pull": -1.12469e-10,
-      "absolute_miss": 2.38419e-07,
-      "r": 1.49012e-06
+      "absolute_miss": 2.38419e-7,
+      "r": 1.49012e-6
     },
     {
       "id": "mg24+.transition_frequency.3s1_2-3p3_2.drullinger.via_batteiger2009",
@@ -139,8 +139,8 @@
       ],
       "s_calc": 2119.85,
       "pull": -1.12469e-10,
-      "absolute_miss": 2.38419e-07,
-      "r": 1.49012e-06
+      "absolute_miss": 2.38419e-7,
+      "r": 1.49012e-6
     },
     {
       "id": "mg24+.transition_frequency.3s1_2-3p3_2.pickering.via_batteiger2009",
@@ -161,6 +161,26 @@
       "pull": 0.0341066,
       "absolute_miss": 72.33,
       "r": 1.2055
+    },
+    {
+      "id": "mg25+.hyperfine_splitting.2s1_2.brewer2019",
+      "row": "mg25+.hyperfine_splitting.2s1_2.brewer2019",
+      "class": "hyperfine_splitting",
+      "basis": "model",
+      "quantity": "hyperfine_splitting",
+      "unit": "Hz",
+      "judge": true,
+      "status": "fail",
+      "reference": 1788762752.85,
+      "s_ref": 0.13,
+      "calc": 1770292878.111415,
+      "method": [
+        "ea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 18469900.0,
+      "r": 142076000.0
     },
     {
       "id": "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009",
@@ -287,7 +307,7 @@
         "isotope_fit"
       ],
       "s_calc": 2119.85,
-      "pull": 5.38953e-07,
+      "pull": 5.38953e-7,
       "absolute_miss": 0.0011425,
       "r": 0.00714064
     },

@@ -1489,3 +1489,55 @@ fn test_compact_ci_empty_exchange_blocks_and_insufficient_clock_basis() {
     let err = try_solve_divalent_clock_4c(&df, &eng, &clock).err().unwrap();
     assert!(err.contains("insufficient clock CI basis"), "{err}");
 }
+
+#[test]
+fn test_sector_assembly_cache_matches_direct_v_anti_j() {
+    let mut cfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    cfg.set_command_basis(20.0, 18, 2);
+    let df = DiracFockAtom::solve(cfg);
+    let eng = SigmaInfEngine::build(
+        &df,
+        SigmaInfConfig {
+            l_max: 2,
+            n_virt_per_kappa: 4,
+            n_omega: 6,
+            include_screening: false,
+            include_hole_particle: false,
+            include_exchange_screening: false,
+            extrapolate_l_max: false,
+            ..Default::default()
+        },
+    );
+    let ci_cfg = DivalentCiConfig {
+        l_ci: 2,
+        n_orb_per_kappa: 3,
+        include_sigma1: false,
+        include_sigma2: true,
+        include_sigma2_exchange: true,
+        include_sigma2_hh: true,
+        include_l_extrap_sigma1: false,
+        ..Default::default()
+    };
+    let ci = DivalentCiSpace::build(&df, &eng, None, ci_cfg);
+
+    for (j_tot, parity) in [(0, 0), (1, 1), (2, 0), (2, 1)] {
+        let csfs = ci.enumerate_csfs(j_tot, parity);
+        let w6_tbl = Wigner6jSectorTable::build(&ci.orbs, j_tot, ci.k_coul_max);
+        let hh_cache = ci
+            .sigma2_extra
+            .as_ref()
+            .and_then(|ex| ex.build_hh_sector_cache(&ci.orbs, &csfs, j_tot, parity));
+        assert!(hh_cache.is_some(), "expected nonempty hh cache for Mg ({j_tot}, {parity})");
+        for (i, &(a, b)) in csfs.iter().enumerate() {
+            for (j, &(c, d)) in csfs.iter().enumerate().skip(i) {
+                let direct = ci.v_anti_j(a, b, c, d, j_tot);
+                let cached =
+                    ci.v_anti_j_sector(&w6_tbl, hh_cache.as_ref(), (i, (a, b)), (j, (c, d)), j_tot);
+                assert!(
+                    (direct - cached).abs() < 1.0e-13,
+                    "sector cache mismatch for ({j_tot},{parity}) ({a},{b})-({c},{d}): {direct} vs {cached}"
+                );
+            }
+        }
+    }
+}
