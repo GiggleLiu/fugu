@@ -339,6 +339,8 @@ class GroundTruthMapTest(unittest.TestCase):
             row("c", species="87Rb", quantity="other:hyperfine_constant_C", states=["5P3/2"], convention="C"),
             row("large-j-f", species="87Rb", quantity="hyperfine_splitting",
                 states=["5P3/2 F=2 - F=3"], convention="E(F=3) - E(F=2)", unit="MHz"),
+            row("large-j-delta-only", species="87Rb", quantity="hyperfine_splitting",
+                states=["5P3/2"], convention="Delta nu_3-2", unit="MHz"),
             row("large-j-rev", species="87Rb", quantity="hyperfine_splitting",
                 states=["5P3/2 F=2 - F=3"], convention="zero-field splitting E(F=2) - E(F=3)", unit="MHz"),
             row("large-j-printed-abs", species="87Rb", quantity="hyperfine_splitting",
@@ -377,6 +379,7 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(b["value"], "b_mhz")
         self.assertEqual(large_j_f["cmds"], {"a": "hyperfine 87Rb 5P3/2"})
         self.assertEqual(large_j_f["expr"], "(3 * a.a_mhz + 1 * a.b_mhz)")
+        self.assertEqual(by_id["large-j-delta-only"]["expr"], "(3 * a.a_mhz + 1 * a.b_mhz)")
         self.assertEqual(by_id["large-j-rev"]["expr"], "(-3 * a.a_mhz - 1 * a.b_mhz)")
         self.assertEqual(by_id["large-j-printed-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
         self.assertEqual(by_id["large-j-abs"]["expr"], "abs((3 * a.a_mhz + 1 * a.b_mhz))")
@@ -553,6 +556,13 @@ class GroundTruthMapTest(unittest.TestCase):
                       states=["5s10p 1P1"], unit="us", conditions="300 K blackbody radiation")
         with self.assertRaisesRegex(rules.NotAvailable, "photoionization"):
             rules.lifetime(sr_life, sr_atom)
+        sr_atoms = {"88Sr": {**sr_atom, "nuclear_spin_I": 0.0}}
+        first_build = rules.build({"element": "Sr", "rows": [sr_life]}, {}, sr_atoms, {})
+        self.assertIn("sr-life", first_build["not_available"])
+        sr_life_0k = {**sr_life, "conditions": "natural lifetime"}
+        rebuilt = rules.build({"element": "Sr", "rows": [sr_life_0k]}, first_build, sr_atoms, {})
+        self.assertNotIn("sr-life", rebuilt["not_available"])
+        self.assertEqual([m["row"] for m in rebuilt["mappings"]], ["sr-life"])
 
         yb_atom = {"class": "divalent", "Z": {"value": 70}, "nuclear_spin_I": 0.0}
         yb_half = row("yb-half", species="174Yb", quantity="transition_frequency",

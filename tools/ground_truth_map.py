@@ -134,6 +134,11 @@ class NotAvailable(Exception):
     """The row asks for a physical quantity or model component fugu does not compute."""
 
 
+DIVALENT_PI_NOT_AVAILABLE = (
+    "Divalent lifetime excludes direct blackbody photoionization at T > 0"
+)
+
+
 def metadata(row):
     return " ".join(row.get(field) or "" for field in ("convention", "conditions", "note")).lower()
 
@@ -644,7 +649,7 @@ def lifetime(row, atom):
     else:
         raise Unreviewed("Is this a spontaneous lifetime or BBR-inclusive population loss at a specified temperature, with trap loss removed?")
     if temp != "0" and atom["class"] == "divalent":
-        raise NotAvailable("Divalent lifetime excludes direct blackbody photoionization at T > 0")
+        raise NotAvailable(DIVALENT_PI_NOT_AVAILABLE)
     value = "tau_radiative_us" if temp == "0" else "tau_total_with_pi_us"
     sigma = "uncertainty.tau_radiative_us_unc" if temp == "0" else None
     return mapping("radiative_lifetime" if temp == "0" else "effective_lifetime",
@@ -1320,6 +1325,17 @@ def _hyperfine_interval_spec(row, i, j):
     """
     state_text = " ".join(row["states"])
     conv_text = row.get("convention") or ""
+    conv = conv_text.lower()
+    loc = (row.get("source", {}).get("locator") or "").lower()
+    conv_loc = f"{conv} {loc}"
+
+    explicit = re.search(
+        r"\be\s*\(\s*f'*\s*=\s*(\d+(?:/2)?)\s*\)\s*[-–]\s*e\s*\(\s*f'*\s*=\s*(\d+(?:/2)?)\s*\)",
+        conv_loc,
+    ) or re.search(
+        r"\bdelta\s*(?:nu|f|e)\s*_?\s*(\d+(?:/2)?)\s*[-–]\s*(\d+(?:/2)?)\b",
+        conv_loc,
+    )
 
     def extract_fs(src):
         found = [_parse_half_int(m) for m in re.findall(r"\bF'*\s*=\s*(\d+(?:/2)?)", src)]
@@ -1334,6 +1350,8 @@ def _hyperfine_interval_spec(row, i, j):
     if state_fs and conv_fs and set(state_fs) != set(conv_fs):
         raise Unreviewed("State F levels disagree with convention F levels")
     fs = state_fs or conv_fs
+    if not fs and explicit:
+        fs = [_parse_half_int(explicit[1]), _parse_half_int(explicit[2])]
     if len(fs) == 2 and fs[0] != fs[1]:
         f_a, f_b = fs
     elif len(fs) == 0 and (j == 0.5 or i == 0.5):
@@ -1345,21 +1363,11 @@ def _hyperfine_interval_spec(row, i, j):
         if not steps.is_integer() or not 0 <= steps <= 2 * min(i, j):
             raise Unreviewed(f"F={f:g} is incompatible with nuclear spin {i:g} and electronic J={j:g}")
 
-    conv = (row.get("convention") or "").lower()
-    loc = (row.get("source", {}).get("locator") or "").lower()
-    conv_loc = f"{conv} {loc}"
     printed_mag = bool(re.match(r"\s*\|[^|]+\|", row.get("printed") or ""))
     if printed_mag:
         f_lo, f_hi = sorted((f_a, f_b))
         return f_lo, f_hi, True
 
-    explicit = re.search(
-        r"\be\s*\(\s*f'*\s*=\s*(\d+(?:/2)?)\s*\)\s*[-–]\s*e\s*\(\s*f'*\s*=\s*(\d+(?:/2)?)\s*\)",
-        conv_loc,
-    ) or re.search(
-        r"\bdelta\s*(?:nu|f|e)\s*_?\s*(\d+(?:/2)?)\s*[-–]\s*(\d+(?:/2)?)\b",
-        conv_loc,
-    )
     if explicit:
         f_to, f_from = _parse_half_int(explicit[1]), _parse_half_int(explicit[2])
         if {f_from, f_to} == {f_a, f_b}:
@@ -1763,6 +1771,9 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
     hyperfine_ids = {row["id"] for row in database["rows"] if row["quantity"] in HYPERFINE_QUANTITIES}
     for key in HYPERFINE_QUANTITIES | hyperfine_ids:
         not_available.pop(key, None)
+    for key, reason in list(not_available.items()):
+        if reason == DIVALENT_PI_NOT_AVAILABLE:
+            not_available.pop(key, None)
     if isotope_fits is not None:
         shift_ids = {row["id"] for row in database["rows"] if row["quantity"] == "isotope_shift"}
         for key in shift_ids | {"isotope_shift"}:
