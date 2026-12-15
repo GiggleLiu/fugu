@@ -423,8 +423,9 @@ def build_element_cards(
     atom_meta: list[dict],
     *,
     has_wasm: bool,
+    scores_dir: Path | None = None,
 ) -> int:
-    cards = write_cards(out)
+    cards = write_cards(out, scores_dir=scores_dir)
     by_el: dict[str, list[dict]] = {}
     for m in atom_meta:
         by_el.setdefault(m["element"], []).append(m)
@@ -612,7 +613,7 @@ def main() -> int:
         "--scores-dir",
         type=Path,
         default=ROOT / "benchmarks" / "ground_truth",
-        help="Ground-truth snapshot directory checked for obsolete method tags",
+        help="Ground-truth snapshot directory validated for method freshness and used to build element cards",
     )
     args = parser.parse_args()
 
@@ -891,15 +892,20 @@ def main() -> int:
         old_calc = out_dir / "calculator"
         if old_calc.is_dir():
             shutil.rmtree(old_calc)
-        card_count = build_element_cards(
-            out_dir / "cards",
-            base_tpl,
-            version,
-            commit,
-            built_date,
-            atom_meta,
-            has_wasm=has_wasm,
-        )
+        try:
+            card_count = build_element_cards(
+                out_dir / "cards",
+                base_tpl,
+                version,
+                commit,
+                built_date,
+                atom_meta,
+                has_wasm=has_wasm,
+                scores_dir=args.scores_dir,
+            )
+        except FileNotFoundError as exc:
+            print(f"error: missing score snapshot in {args.scores_dir}: {exc}", file=sys.stderr)
+            return 1
     finally:
         if tmp_dir is not None:
             tmp_dir.cleanup()

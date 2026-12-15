@@ -191,6 +191,12 @@ class GroundTruthMethodFreshnessTest(unittest.TestCase):
 
         self.assertEqual(site_build.check_ground_truth_method_freshness(), [])
 
+    def test_empty_scores_dir_fails_instead_of_publishing_unvalidated_committed_cards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc, _, _ = build("--no-fugu", "--scores-dir", tmp)
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("missing score snapshot", proc.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
