@@ -283,7 +283,7 @@
     "133Cs",
     "10D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -304,7 +304,7 @@
     "133Cs",
     "10D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -325,7 +325,7 @@
     "133Cs",
     "10D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -346,7 +346,7 @@
     "133Cs",
     "10D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -367,7 +367,7 @@
     "133Cs",
     "10D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -388,7 +388,7 @@
     "133Cs",
     "10D5/2",
     "--qdt-anchor",
-    "5D5/2",
+    "7D5/2",
     "--ritz-mu",
     "2.4663144,0.01381,-0.392,-1.9",
     "--ritz-convention",
@@ -409,7 +409,7 @@
     "133Cs",
     "10P1/2",
     "--qdt-anchor",
-    "6P1/2",
+    "8P1/2",
     "--ritz-mu",
     "3.5915871,0.36273,0",
     "--ritz-convention",
@@ -430,7 +430,7 @@
     "133Cs",
     "10P3/2",
     "--qdt-anchor",
-    "6P3/2",
+    "8P3/2",
     "--ritz-mu",
     "3.5590676,0.37469,0",
     "--ritz-convention",
@@ -451,7 +451,7 @@
     "133Cs",
     "10P3/2",
     "--qdt-anchor",
-    "6P3/2",
+    "8P3/2",
     "--ritz-mu",
     "3.5590676,0.37469,0",
     "--ritz-convention",
@@ -472,7 +472,7 @@
     "133Cs",
     "10S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -493,7 +493,7 @@
     "133Cs",
     "11D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -514,7 +514,7 @@
     "133Cs",
     "11D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -535,7 +535,7 @@
     "133Cs",
     "11D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -556,7 +556,7 @@
     "133Cs",
     "11D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -577,7 +577,7 @@
     "133Cs",
     "11D5/2",
     "--qdt-anchor",
-    "5D5/2",
+    "7D5/2",
     "--ritz-mu",
     "2.4663144,0.01381,-0.392,-1.9",
     "--ritz-convention",
@@ -598,7 +598,7 @@
     "133Cs",
     "11D5/2",
     "--qdt-anchor",
-    "5D5/2",
+    "7D5/2",
     "--ritz-mu",
     "2.4663144,0.01381,-0.392,-1.9",
     "--ritz-convention",
@@ -619,7 +619,7 @@
     "133Cs",
     "11D5/2",
     "--qdt-anchor",
-    "5D5/2",
+    "7D5/2",
     "--ritz-mu",
     "2.4663144,0.01381,-0.392,-1.9",
     "--ritz-convention",
@@ -640,7 +640,7 @@
     "133Cs",
     "11P3/2",
     "--qdt-anchor",
-    "6P3/2",
+    "8P3/2",
     "--ritz-mu",
     "3.5590676,0.37469,0",
     "--ritz-convention",
@@ -661,7 +661,7 @@
     "133Cs",
     "11S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -682,7 +682,7 @@
     "133Cs",
     "11S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -703,7 +703,7 @@
     "133Cs",
     "11S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -724,7 +724,7 @@
     "133Cs",
     "11S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -745,7 +745,7 @@
     "133Cs",
     "12D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -766,7 +766,7 @@
     "133Cs",
     "12D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -787,7 +787,7 @@
     "133Cs",
     "12D5/2",
     "--qdt-anchor",
-    "5D5/2",
+    "7D5/2",
     "--ritz-mu",
     "2.4663144,0.01381,-0.392,-1.9",
     "--ritz-convention",
@@ -808,7 +808,7 @@
     "133Cs",
     "12P3/2",
     "--qdt-anchor",
-    "6P3/2",
+    "8P3/2",
     "--ritz-mu",
     "3.5590676,0.37469,0",
     "--ritz-convention",
@@ -829,7 +829,7 @@
     "133Cs",
     "12S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -850,7 +850,7 @@
     "133Cs",
     "12S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -871,7 +871,7 @@
     "133Cs",
     "12S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -1040,13 +1040,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1061,13 +1055,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1082,13 +1070,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1103,13 +1085,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1124,13 +1100,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1145,13 +1115,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1167,13 +1131,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1189,13 +1147,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1210,13 +1162,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "6D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1231,13 +1177,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1252,13 +1192,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1273,13 +1207,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1294,13 +1222,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1315,13 +1237,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1336,13 +1252,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1357,13 +1267,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1378,13 +1282,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1399,13 +1297,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1420,13 +1312,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1441,13 +1327,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1462,13 +1342,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "6D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "6D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1803,13 +1677,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1824,13 +1692,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1845,13 +1707,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1866,13 +1722,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1887,13 +1737,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1908,13 +1752,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1929,13 +1767,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1950,13 +1782,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1971,13 +1797,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1992,13 +1812,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2013,13 +1827,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2034,13 +1842,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2055,13 +1857,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2076,13 +1872,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D3/2",
-    "--qdt-anchor",
-    "5D3/2",
-    "--ritz-mu",
-    "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
-    "--ritz-convention",
-    "fixed"
+    "7D3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2097,13 +1887,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2118,13 +1902,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2139,13 +1917,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2160,13 +1932,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2181,13 +1947,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2202,13 +1962,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2223,13 +1977,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2244,13 +1992,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2265,13 +2007,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7D5/2",
-    "--qdt-anchor",
-    "5D5/2",
-    "--ritz-mu",
-    "2.4663144,0.01381,-0.392,-1.9",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2286,13 +2022,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P1/2",
-    "--qdt-anchor",
-    "6P1/2",
-    "--ritz-mu",
-    "3.5915871,0.36273,0",
-    "--ritz-convention",
-    "iterative"
+    "7P1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2307,13 +2037,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P1/2",
-    "--qdt-anchor",
-    "6P1/2",
-    "--ritz-mu",
-    "3.5915871,0.36273,0",
-    "--ritz-convention",
-    "iterative"
+    "7P1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2328,13 +2052,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P1/2",
-    "--qdt-anchor",
-    "6P1/2",
-    "--ritz-mu",
-    "3.5915871,0.36273,0",
-    "--ritz-convention",
-    "iterative"
+    "7P1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2349,13 +2067,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P1/2",
-    "--qdt-anchor",
-    "6P1/2",
-    "--ritz-mu",
-    "3.5915871,0.36273,0",
-    "--ritz-convention",
-    "iterative"
+    "7P1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2370,13 +2082,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "7P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2391,13 +2097,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "7P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2412,13 +2112,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "7P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2433,13 +2127,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "7P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2454,13 +2142,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "7P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2475,13 +2157,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "7P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2496,13 +2172,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "7P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "7P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2594,7 +2264,7 @@
     "133Cs",
     "8D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -2615,7 +2285,7 @@
     "133Cs",
     "8D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -2636,7 +2306,7 @@
     "133Cs",
     "8D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -2657,7 +2327,7 @@
     "133Cs",
     "8D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -2678,7 +2348,7 @@
     "133Cs",
     "8D5/2",
     "--qdt-anchor",
-    "5D5/2",
+    "7D5/2",
     "--ritz-mu",
     "2.4663144,0.01381,-0.392,-1.9",
     "--ritz-convention",
@@ -2697,13 +2367,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P1/2",
-    "--qdt-anchor",
-    "6P1/2",
-    "--ritz-mu",
-    "3.5915871,0.36273,0",
-    "--ritz-convention",
-    "iterative"
+    "8P1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2718,13 +2382,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P1/2",
-    "--qdt-anchor",
-    "6P1/2",
-    "--ritz-mu",
-    "3.5915871,0.36273,0",
-    "--ritz-convention",
-    "iterative"
+    "8P1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2739,13 +2397,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P1/2",
-    "--qdt-anchor",
-    "6P1/2",
-    "--ritz-mu",
-    "3.5915871,0.36273,0",
-    "--ritz-convention",
-    "iterative"
+    "8P1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2760,13 +2412,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2781,13 +2427,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2802,13 +2442,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2823,13 +2457,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2844,13 +2472,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2865,13 +2487,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2886,13 +2502,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2907,13 +2517,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2928,13 +2532,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2949,13 +2547,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2970,13 +2562,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8P3/2",
-    "--qdt-anchor",
-    "6P3/2",
-    "--ritz-mu",
-    "3.5590676,0.37469,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2991,13 +2577,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3012,13 +2592,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3033,13 +2607,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3054,13 +2622,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3075,13 +2637,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3096,13 +2652,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3117,13 +2667,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3138,13 +2682,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3159,13 +2697,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3180,13 +2712,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3201,13 +2727,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3222,13 +2742,7 @@
    "cmd": [
     "hyperfine",
     "133Cs",
-    "8S1/2",
-    "--qdt-anchor",
-    "7S1/2",
-    "--ritz-mu",
-    "4.0493532,0.2391,0.06",
-    "--ritz-convention",
-    "iterative"
+    "8S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -3245,7 +2759,7 @@
     "133Cs",
     "9D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -3266,7 +2780,7 @@
     "133Cs",
     "9D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -3287,7 +2801,7 @@
     "133Cs",
     "9D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -3308,7 +2822,7 @@
     "133Cs",
     "9D3/2",
     "--qdt-anchor",
-    "5D3/2",
+    "7D3/2",
     "--ritz-mu",
     "2.4754562,0.00932,-0.43498,-0.76358,-18.0061",
     "--ritz-convention",
@@ -3329,7 +2843,7 @@
     "133Cs",
     "9D5/2",
     "--qdt-anchor",
-    "5D5/2",
+    "7D5/2",
     "--ritz-mu",
     "2.4663144,0.01381,-0.392,-1.9",
     "--ritz-convention",
@@ -3350,7 +2864,7 @@
     "133Cs",
     "9P1/2",
     "--qdt-anchor",
-    "6P1/2",
+    "8P1/2",
     "--ritz-mu",
     "3.5915871,0.36273,0",
     "--ritz-convention",
@@ -3371,7 +2885,7 @@
     "133Cs",
     "9P3/2",
     "--qdt-anchor",
-    "6P3/2",
+    "8P3/2",
     "--ritz-mu",
     "3.5590676,0.37469,0",
     "--ritz-convention",
@@ -3392,7 +2906,7 @@
     "133Cs",
     "9P3/2",
     "--qdt-anchor",
-    "6P3/2",
+    "8P3/2",
     "--ritz-mu",
     "3.5590676,0.37469,0",
     "--ritz-convention",
@@ -3413,7 +2927,7 @@
     "133Cs",
     "9S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -3435,7 +2949,7 @@
     "133Cs",
     "9S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -3456,7 +2970,7 @@
     "133Cs",
     "9S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -3478,7 +2992,7 @@
     "133Cs",
     "9S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -3499,7 +3013,7 @@
     "133Cs",
     "9S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",
@@ -3521,7 +3035,7 @@
     "133Cs",
     "9S1/2",
     "--qdt-anchor",
-    "7S1/2",
+    "8S1/2",
     "--ritz-mu",
     "4.0493532,0.2391,0.06",
     "--ritz-convention",

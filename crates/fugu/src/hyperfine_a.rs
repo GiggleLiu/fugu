@@ -5,8 +5,9 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use crate::alkali::spectrum::{bound_qed_hyperfine_a_with_mu, bound_qed_hyperfine_b_mhz_with_mu};
 use crate::atoms::{load_atom, AtomData, RitzConvention};
-use crate::constants::StateSpec;
+use crate::constants::{bare_nucleus_rydberg_cm, StateSpec, R_INF_CM};
 use crate::dcb::all_order::{
     residual_converged, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
 };
@@ -32,6 +33,33 @@ use crate::dcb::nucleus::{NuclearModel, DEFAULT_FERMI_SKIN_FM};
 use crate::nuclear_data::{NuclearData, NuclearRecord};
 use crate::Method;
 
+/// Nuclear magnetization / finite-size model used for the primary hyperfine calculation.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum HyperfineMagnetizationModel {
+    /// A point magnetic dipole at the origin.
+    Point,
+    /// Uniform magnetization inside a sphere of radius `r_mag_bohr` (Dirac-Fock / CCSD).
+    UniformBall { r_mag_bohr: f64 },
+    /// Magnetization proportional to the DF nuclear charge density.
+    FermiChargeLike,
+    /// Dipole nuclear form factor with Zemach radius `r_Z = (35 / (8 sqrt(12))) r_rms`
+    /// (analytic bound-state QED for one-electron S states).
+    DipoleZemach { r_zemach_bohr: f64 },
+}
+
+impl From<NuclearMagnetizationModel> for HyperfineMagnetizationModel {
+    fn from(model: NuclearMagnetizationModel) -> Self {
+        match model {
+            NuclearMagnetizationModel::Point => Self::Point,
+            NuclearMagnetizationModel::UniformBall { r_mag_bohr } => {
+                Self::UniformBall { r_mag_bohr }
+            }
+            NuclearMagnetizationModel::FermiChargeLike => Self::FermiChargeLike,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct NuclearInputs {
     pub spin: f64,
@@ -43,7 +71,7 @@ pub struct NuclearInputs {
     pub q_barn: Option<f64>,
     pub q_sigma: Option<f64>,
     pub q_source: Option<String>,
-    pub magnetization_model: NuclearMagnetizationModel,
+    pub magnetization_model: HyperfineMagnetizationModel,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -66,7 +94,7 @@ pub struct QdtState {
 }
 
 /// Explicit-input QDT scaling metadata attached to a scaled hyperfine result.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct QdtHyperfineScaling {
     pub anchor_state: String,
     pub anchor_a_mhz: f64,
@@ -96,6 +124,12 @@ pub struct HyperfineAOutput {
     pub bohr_weisskopf_rel_shift: f64,
     pub box_edge_weight: f64,
     pub box_warning: Option<String>,
+    /// Baseline-only DF finite-magnetization shift when primary `a_mhz` is analytic bound-state QED.
+    pub df_bohr_weisskopf_rel_shift: Option<f64>,
+    /// Baseline-only DF cavity outer-10% probability when primary `a_mhz` is analytic bound-state QED.
+    pub df_box_edge_weight: Option<f64>,
+    /// Baseline-only DF nuclear magnetization model when primary `a_mhz` is analytic bound-state QED.
+    pub df_magnetization_model: Option<HyperfineMagnetizationModel>,
     pub ccsd_converged: bool,
     pub nuclear: NuclearInputs,
     pub stored_measurement: Option<StoredHyperfine>,
@@ -290,6 +324,51 @@ pub fn hyperfine_a_qdt_scaled(
     qdt_method: Method,
     cache_dir: Option<&Path>,
 ) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_qdt_scaled_inner(
+        species,
+        target_state,
+        anchor_state,
+        anchor_qdt,
+        target_qdt,
+        qdt_method,
+        cache_dir,
+        true,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn hyperfine_a_qdt_scaled_for_level(
+    species: &str,
+    target_state: &str,
+    anchor_state: &str,
+    anchor_qdt: QdtState,
+    target_qdt: QdtState,
+    qdt_method: Method,
+    cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_qdt_scaled_inner(
+        species,
+        target_state,
+        anchor_state,
+        anchor_qdt,
+        target_qdt,
+        qdt_method,
+        cache_dir,
+        false,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn hyperfine_a_qdt_scaled_inner(
+    species: &str,
+    target_state: &str,
+    anchor_state: &str,
+    anchor_qdt: QdtState,
+    target_qdt: QdtState,
+    qdt_method: Method,
+    cache_dir: Option<&Path>,
+    include_df_baseline: bool,
+) -> Result<HyperfineAOutput, String> {
     let target = parse_fine_structure_state(target_state)?;
     let anchor = parse_fine_structure_state(anchor_state)?;
     if target.l != anchor.l || (target.j - anchor.j).abs() > 1e-9 {
@@ -302,7 +381,7 @@ pub fn hyperfine_a_qdt_scaled(
     let scale = qdt_hyperfine_scale(anchor_qdt, target_qdt)?;
     let anchor_label = anchor.display_label();
     let target_label = target.display_label();
-    let anchor_out = hyperfine_a_with_cache(species, &anchor_label, cache_dir)?;
+    let anchor_out = hyperfine_a_inner(species, &anchor_label, cache_dir, include_df_baseline)?;
     if anchor_out.box_edge_weight > WARN_EDGE_WEIGHT {
         return Err(format!(
             "anchor {anchor_label} is not cleanly localized for QDT scaling \
@@ -330,6 +409,9 @@ pub fn hyperfine_a_qdt_scaled(
         bohr_weisskopf_rel_shift: anchor_out.bohr_weisskopf_rel_shift,
         box_edge_weight: anchor_out.box_edge_weight,
         box_warning: None,
+        df_bohr_weisskopf_rel_shift: anchor_out.df_bohr_weisskopf_rel_shift,
+        df_box_edge_weight: anchor_out.df_box_edge_weight,
+        df_magnetization_model: anchor_out.df_magnetization_model,
         ccsd_converged: anchor_out.ccsd_converged,
         nuclear: anchor_out.nuclear,
         stored_measurement,
@@ -376,6 +458,25 @@ pub fn hyperfine_a_with_cache(
     species: &str,
     state: &str,
     cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_inner(species, state, cache_dir, true)
+}
+
+/// Compute hyperfine constants for `level`/`transition` shifts, skipping the optional DF baseline
+/// when an analytic bound-state QED value already supplies the primary constants.
+pub(crate) fn hyperfine_a_for_level(
+    species: &str,
+    state: &str,
+    cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_inner(species, state, cache_dir, false)
+}
+
+fn hyperfine_a_inner(
+    species: &str,
+    state: &str,
+    cache_dir: Option<&Path>,
+    include_df_baseline: bool,
 ) -> Result<HyperfineAOutput, String> {
     let (nucleus, charge) = NuclearData::for_species(species)
         .ok_or_else(|| format!("no evaluated nuclear data for {species:?}"))?;
@@ -427,14 +528,54 @@ pub fn hyperfine_a_with_cache(
         radius.value,
         DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
     );
+    let q = nucleus.q_barn.as_ref();
+    let q_value = q.map(|q| q.value);
+    let b_reason = if state.j < 1.0 {
+        Some("J < 1 (no electric quadrupole interaction)")
+    } else if spin < 1.0 {
+        Some("I < 1 (no nuclear electric quadrupole moment)")
+    } else if q.is_none() {
+        Some("no evaluated nuclear quadrupole moment Q_barn")
+    } else {
+        None
+    };
+    let suffix = if charge == 1 { "+" } else { "" };
+    let species_name = format!("{}{suffix}", nucleus.isotope);
+    let stored_measurement =
+        load_atom(&species_name).ok().and_then(|atom| stored_hyperfine(&atom, &state, nucleus));
+
+    if core.is_empty() {
+        return solve_one_electron_hyperfine(
+            cfg,
+            &state,
+            (kappa, ordinal),
+            charge,
+            species_name,
+            nucleus,
+            spin,
+            mu,
+            q,
+            b_reason,
+            stored_measurement,
+            include_df_baseline,
+            cache_dir,
+        );
+    }
+
     if state.l > cfg.l_max || ordinal >= DcbConfig::COMMAND_N_VIRT {
         return Err(format!("{label} outside the radial box basis (maximum L = {}, {} virtual orbitals per channel)", cfg.l_max, DcbConfig::COMMAND_N_VIRT));
     }
-    let q = nucleus.q_barn.as_ref();
-    let q_value = q.map(|q| q.value);
-    let magnetization_model = UniformBall::from_nuclear_model(&cfg.nuclear);
-    let targets =
-        if principal { EA_CHANNELS.map(|k| (k, 0)).to_vec() } else { vec![(kappa, ordinal)] };
+    let magnetization_model: HyperfineMagnetizationModel =
+        UniformBall::from_nuclear_model(&cfg.nuclear).into();
+    let targets = if principal {
+        EA_CHANNELS.map(|k| (k, 0)).to_vec()
+    } else if state.l >= 1 {
+        // Both fine-structure partners (j = l ± 1/2) share the exact same cavity `(r_max, n_spans)`
+        // and closed-shell CCSD core; solve them together to halve excited-state wall time.
+        vec![(state.l as i32, ordinal), (-((state.l as i32) + 1), ordinal)]
+    } else {
+        vec![(kappa, ordinal)]
+    };
     #[cfg(not(target_arch = "wasm32"))]
     let box_cfg = (cfg.r_max, cfg.n_spans, cfg.l_max);
     let solve = || solve_hyperfine_table(cfg, (kappa, ordinal), &targets, spin, mu.value, q_value);
@@ -444,6 +585,7 @@ pub fn hyperfine_a_with_cache(
             env!("CARGO_PKG_VERSION"),
             z,
             nucleus.a,
+            nucleus.mass_u.value,
             charge,
             radius.value,
             spin,
@@ -455,7 +597,7 @@ pub fn hyperfine_a_with_cache(
         let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path =
-            dir.join(format!("hyperfine_ccsd_v4_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
+            dir.join(format!("hyperfine_ccsd_v5_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
         let cached = std::fs::read(&path)
             .ok()
             .and_then(|bytes| serde_json::from_slice::<HyperfineTable>(&bytes).ok())
@@ -482,19 +624,6 @@ pub fn hyperfine_a_with_cache(
         solve()?
     };
     let constants = table[&kappa].as_ref().map_err(Clone::clone)?;
-    let b_reason = if state.j < 1.0 {
-        Some("J < 1 (no electric quadrupole interaction)")
-    } else if spin < 1.0 {
-        Some("I < 1 (no nuclear electric quadrupole moment)")
-    } else if q.is_none() {
-        Some("no evaluated nuclear quadrupole moment Q_barn")
-    } else {
-        None
-    };
-    let suffix = if charge == 1 { "+" } else { "" };
-    let species = format!("{}{suffix}", nucleus.isotope);
-    let stored_measurement =
-        load_atom(&species).ok().and_then(|atom| stored_hyperfine(&atom, &state, nucleus));
     let box_warning = (constants.box_edge_weight > WARN_EDGE_WEIGHT).then(|| {
         format!(
             "outer-10% probability {:.3e} in the {} a0 cavity exceeds {:.1e}; clamped-wall compression can bias hyperfine A by several percent",
@@ -502,8 +631,8 @@ pub fn hyperfine_a_with_cache(
         )
     });
     Ok(HyperfineAOutput {
-        methods: vec![if core.is_empty() { Method::DiracFock } else { Method::EaEomCcsd }],
-        species,
+        methods: vec![Method::EaEomCcsd],
+        species: species_name,
         state: label,
         a_mhz: constants.a_mhz,
         a_df_mhz: Some(constants.a_df_mhz),
@@ -515,6 +644,9 @@ pub fn hyperfine_a_with_cache(
         bohr_weisskopf_rel_shift: constants.bohr_weisskopf_rel_shift,
         box_edge_weight: constants.box_edge_weight,
         box_warning,
+        df_bohr_weisskopf_rel_shift: None,
+        df_box_edge_weight: None,
+        df_magnetization_model: None,
         ccsd_converged: true,
         nuclear: NuclearInputs {
             spin,
@@ -527,6 +659,202 @@ pub fn hyperfine_a_with_cache(
             q_sigma: q.and_then(|q| q.sigma),
             q_source: q.map(|q| q.source.clone()),
             magnetization_model,
+        },
+        stored_measurement,
+        qdt_scaling: None,
+    })
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+struct OneElectronDfBaseline {
+    a_df: f64,
+    b_df: Option<f64>,
+    shift: f64,
+    edge: f64,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn solve_one_electron_hyperfine(
+    cfg: DcbConfig,
+    state: &StateSpec,
+    requested: (i32, usize),
+    charge: u32,
+    species: String,
+    nucleus: &NuclearRecord,
+    spin: f64,
+    mu: &crate::nuclear_data::NuclearValue,
+    q: Option<&crate::nuclear_data::NuclearValue>,
+    b_reason: Option<&'static str>,
+    stored_measurement: Option<StoredHyperfine>,
+    include_df_baseline: bool,
+    cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    let label = state.display_label();
+    let (kappa, ordinal) = requested;
+    let r_max = cfg.r_max;
+    let ball = UniformBall::from_nuclear_model(&cfg.nuclear);
+    let point = NuclearMagnetizationModel::Point;
+    let quadrupole = UniformBall::quadrupole_from_nuclear_model(&cfg.nuclear);
+    let q_value = q.map(|q| q.value);
+    let q_active = q_value.filter(|_| spin >= 1.0);
+    let mu_red = bare_nucleus_rydberg_cm(nucleus.mass_u.value, cfg.z) / R_INF_CM;
+    let qed_a = bound_qed_hyperfine_a_with_mu(f64::from(cfg.z), mu_red, state, nucleus)
+        .ok()
+        .filter(|res| res.a_mhz.is_finite() && res.finite_size_rel_shift.is_finite());
+
+    let compute_df_baseline = || -> Result<OneElectronDfBaseline, String> {
+        if state.l > cfg.l_max || ordinal >= DcbConfig::COMMAND_N_VIRT {
+            return Err(format!(
+                "{label} outside the radial box basis (maximum L = {}, {} virtual orbitals per channel)",
+                cfg.l_max,
+                DcbConfig::COMMAND_N_VIRT
+            ));
+        }
+        let solve_uncached = || -> Result<OneElectronDfBaseline, String> {
+            let df = DiracFockAtom::solve(cfg.clone());
+            if !df.scf_converged {
+                return Err(format!(
+                    "four-component Dirac-Fock failed to converge (residual {:.3e})",
+                    df.scf_final_dv
+                ));
+            }
+            let bare = localized_df_orbital(&df, kappa, ordinal)?;
+            let j = bare.j;
+            let edge = orbital_box_edge_weight(&df, bare);
+            let a_df = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu.value);
+            let a_point = a_mhz(reduced_m1(&df, bare, bare, point), j, spin, mu.value);
+            let b_df = q_active
+                .filter(|_| j >= 1.0)
+                .map(|qv| b_mhz(j, qv, reduced_e2_hfs(&df, bare, bare, quadrupole)));
+            let shift = if a_point != 0.0 { (a_df - a_point) / a_point } else { 0.0 };
+            if ![a_df, a_point, shift, edge].into_iter().chain(b_df).all(f64::is_finite) {
+                return Err("nonphysical one-electron Dirac-Fock hyperfine result".into());
+            }
+            Ok(OneElectronDfBaseline { a_df, b_df, shift, edge })
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(dir) = cache_dir {
+            let radius_fm = nucleus.r_rms_fm.as_ref().map(|r| r.value);
+            let key = (
+                env!("CARGO_PKG_VERSION"),
+                cfg.z,
+                nucleus.a,
+                charge,
+                radius_fm,
+                spin,
+                mu.value,
+                q_value,
+                (cfg.r_max, cfg.n_spans, cfg.l_max),
+                (kappa, ordinal),
+            );
+            let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
+            let hash = crate::disk_cache::fnv1a(&inputs);
+            let path = dir.join(format!(
+                "hyperfine_df1e_v1_z{}_a{}_q{charge}_{hash:016x}.json",
+                cfg.z, nucleus.a
+            ));
+            if let Some(cached) = std::fs::read(&path)
+                .ok()
+                .and_then(|bytes| serde_json::from_slice::<OneElectronDfBaseline>(&bytes).ok())
+            {
+                return Ok(cached);
+            }
+            let computed = solve_uncached()?;
+            if let Ok(bytes) = serde_json::to_vec(&computed) {
+                let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
+            }
+            return Ok(computed);
+        }
+        #[cfg(target_arch = "wasm32")]
+        let _ = (cache_dir, charge);
+        solve_uncached()
+    };
+
+    if let Some(qed) = qed_a {
+        let b_final = if q_active.is_some() && state.j >= 1.0 {
+            bound_qed_hyperfine_b_mhz_with_mu(f64::from(cfg.z), mu_red, state, nucleus)
+                .ok()
+                .flatten()
+                .filter(|v| v.is_finite())
+        } else {
+            None
+        };
+        let df_base = if include_df_baseline { compute_df_baseline().ok() } else { None };
+        let magnetization_model = match qed.r_zemach_bohr {
+            Some(r_zemach_bohr) => HyperfineMagnetizationModel::DipoleZemach { r_zemach_bohr },
+            None => HyperfineMagnetizationModel::Point,
+        };
+        return Ok(HyperfineAOutput {
+            methods: vec![Method::HydrogenAnalytic, Method::BoundStateQed],
+            species,
+            state: label,
+            a_mhz: qed.a_mhz,
+            a_df_mhz: df_base.map(|b| b.a_df),
+            b_mhz: b_final,
+            b_df_mhz: df_base.and_then(|b| b.b_df),
+            a_2p_ci_mhz: None,
+            b_2p_ci_mhz: None,
+            b_reason: b_reason.map(str::to_owned),
+            bohr_weisskopf_rel_shift: qed.finite_size_rel_shift,
+            box_edge_weight: 0.0,
+            box_warning: None,
+            df_bohr_weisskopf_rel_shift: df_base.map(|b| b.shift),
+            df_box_edge_weight: df_base.map(|b| b.edge),
+            df_magnetization_model: df_base.map(|_| ball.into()),
+            ccsd_converged: true,
+            nuclear: NuclearInputs {
+                spin,
+                spin_source: nucleus.spin.source.clone(),
+                mu_n: mu.value,
+                sigma: mu.sigma,
+                source: mu.source.clone(),
+                locator: mu.locator.clone(),
+                q_barn: q_value,
+                q_sigma: q.and_then(|q| q.sigma),
+                q_source: q.map(|q| q.source.clone()),
+                magnetization_model,
+            },
+            stored_measurement,
+            qdt_scaling: None,
+        });
+    }
+
+    let OneElectronDfBaseline { a_df, b_df, shift, edge } = compute_df_baseline()?;
+    let box_warning = (edge > WARN_EDGE_WEIGHT).then(|| {
+        format!(
+            "outer-10% probability {:.3e} in the {} a0 cavity exceeds {:.1e}; clamped-wall compression can bias hyperfine A by several percent",
+            edge, r_max, WARN_EDGE_WEIGHT
+        )
+    });
+    Ok(HyperfineAOutput {
+        methods: vec![Method::DiracFock],
+        species,
+        state: label,
+        a_mhz: a_df,
+        a_df_mhz: Some(a_df),
+        b_mhz: b_df,
+        b_df_mhz: b_df,
+        a_2p_ci_mhz: None,
+        b_2p_ci_mhz: None,
+        b_reason: b_reason.map(str::to_owned),
+        bohr_weisskopf_rel_shift: shift,
+        box_edge_weight: edge,
+        box_warning,
+        df_bohr_weisskopf_rel_shift: None,
+        df_box_edge_weight: None,
+        df_magnetization_model: None,
+        ccsd_converged: true,
+        nuclear: NuclearInputs {
+            spin,
+            spin_source: nucleus.spin.source.clone(),
+            mu_n: mu.value,
+            sigma: mu.sigma,
+            source: mu.source.clone(),
+            locator: mu.locator.clone(),
+            q_barn: q_value,
+            q_sigma: q.and_then(|q| q.sigma),
+            q_source: q.map(|q| q.source.clone()),
+            magnetization_model: ball.into(),
         },
         stored_measurement,
         qdt_scaling: None,
@@ -588,21 +916,11 @@ fn solve_hyperfine_table(
         ));
     }
     let (kappa, ordinal) = requested;
-    let bare = localized_df_orbital(&df, kappa, ordinal)?;
+    let _bare = localized_df_orbital(&df, kappa, ordinal)?;
     let ball = UniformBall::from_nuclear_model(&df.cfg.nuclear);
     let point = NuclearMagnetizationModel::Point;
     let quadrupole = UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear);
     let q = q.filter(|_| spin >= 1.0);
-    if df.core_orbitals.is_empty() {
-        let j = bare.j;
-        let edge = orbital_box_edge_weight(&df, bare);
-        let a = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu);
-        let a_point = a_mhz(reduced_m1(&df, bare, bare, point), j, spin, mu);
-        let b = q
-            .filter(|_| j >= 1.0)
-            .map(|q| b_mhz(j, q, reduced_e2_hfs(&df, bare, bare, quadrupole)));
-        return Ok(BTreeMap::from([(kappa, hyperfine_constants(a, a, a_point, b, b, edge))]));
-    }
 
     let l_max = df.cfg.l_max;
     let occupied_l = df.core_orbitals.iter().map(|o| o.l).max().unwrap_or(0);
@@ -611,7 +929,7 @@ fn solve_hyperfine_table(
     let mut solver_cfg = LccsdConfig {
         l_max,
         k_max: 2 * l_max.max(occupied_l),
-        n_virt_per_kappa: (24 + extra_spans / 2).min(36).max(ordinal + 12),
+        n_virt_per_kappa: (24 + extra_spans / 2).min(40).max(ordinal + 12),
         core_min_energy_au: None,
         kernel_rank_tol: 1e-12,
         max_iters: 160,
@@ -620,33 +938,46 @@ fn solve_hyperfine_table(
     };
     let full = CoulombSpace::build(&df, &solver_cfg);
     // Always freeze the lowest canonical valence orbitals across EA channels alongside the
-    // requested excited state so core-valence relaxation is never degraded for ordinal >= 1.
-    let mut fno_targets: Vec<(i32, usize)> = EA_CHANNELS.into_iter().map(|k| (k, 0)).collect();
-    for &t in targets {
-        if !fno_targets.contains(&t) {
-            fno_targets.push(t);
+    // requested excited state so core-valence relaxation is never degraded for ordinal >= 1,
+    // while focusing the valence MP2 and M1-response natural-orbital density matrices on the
+    // requested target states.
+    let mut frozen_valence_by_kappa: BTreeMap<i32, usize> = BTreeMap::new();
+    for k in EA_CHANNELS {
+        if full.virt_by_kap.get(&k).is_some_and(|orbs| !orbs.is_empty()) {
+            frozen_valence_by_kappa.insert(k, 1);
         }
     }
-    let targets_in_space: Vec<_> = fno_targets
-        .into_iter()
+    let requested_in_space: Vec<_> = targets
+        .iter()
+        .copied()
         .filter(|&(k, ord)| full.virt_by_kap.get(&k).is_some_and(|orbs| ord < orbs.len()))
         .collect();
+    for &(k, ord) in &requested_in_space {
+        let entry = frozen_valence_by_kappa.entry(k).or_insert(0);
+        if ord + 1 > *entry {
+            *entry = ord + 1;
+        }
+    }
     let m1_full = reduced_m1_matrix(&df, &full, ball);
-    let base_fno = FnoConfig::for_valence_states(&targets_in_space, l_max, n_fno, None);
     let (d_m1_core, d_m1_val) = operator_response_virtual_rdms(
         &full,
         &m1_full,
-        &targets_in_space,
-        &base_fno.frozen_valence_by_kappa,
+        &requested_in_space,
+        &frozen_valence_by_kappa,
     );
     let fno = FnoConfig {
+        l_max,
+        n_virt_keep_per_kappa: n_fno,
+        frozen_valence_by_kappa,
+        valence_states: requested_in_space,
         compute_fno_mp2_diagnostics: false,
         kernel_rank_tol: solver_cfg.kernel_rank_tol,
         min_secondary_per_kappa: 4,
         core_weight: 0.25,
         valence_weight: 0.50,
         extra_virtual_rdms: vec![(0.125, d_m1_core), (0.125, d_m1_val)],
-        ..base_fno
+        core_min_energy_au: None,
+        ..FnoConfig::default()
     };
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
     drop(full);
@@ -969,6 +1300,9 @@ fn divalent_hyperfine_with_cache(
         bohr_weisskopf_rel_shift: constants.bohr_weisskopf_rel_shift,
         box_edge_weight: constants.box_edge_weight,
         box_warning,
+        df_bohr_weisskopf_rel_shift: None,
+        df_box_edge_weight: None,
+        df_magnetization_model: None,
         ccsd_converged: true,
         nuclear: NuclearInputs {
             spin,
@@ -980,7 +1314,7 @@ fn divalent_hyperfine_with_cache(
             q_barn: q_value,
             q_sigma: q.and_then(|q| q.sigma),
             q_source: q.map(|q| q.source.clone()),
-            magnetization_model,
+            magnetization_model: magnetization_model.into(),
         },
         stored_measurement: None,
         qdt_scaling: None,

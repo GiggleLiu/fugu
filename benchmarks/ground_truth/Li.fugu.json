@@ -731,13 +731,7 @@
    "cmd": [
     "hyperfine",
     "6Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -752,13 +746,7 @@
    "cmd": [
     "hyperfine",
     "6Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -773,13 +761,7 @@
    "cmd": [
     "hyperfine",
     "6Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -794,13 +776,7 @@
    "cmd": [
     "hyperfine",
     "6Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2052,13 +2028,7 @@
    "cmd": [
     "hyperfine",
     "7Li",
-    "4P3/2",
-    "--qdt-anchor",
-    "3P3/2",
-    "--ritz-mu",
-    "0.0471665,-0.024,0",
-    "--ritz-convention",
-    "iterative"
+    "4P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2073,13 +2043,7 @@
    "cmd": [
     "hyperfine",
     "7Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2094,13 +2058,7 @@
    "cmd": [
     "hyperfine",
     "7Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2115,13 +2073,7 @@
    "cmd": [
     "hyperfine",
     "7Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2136,13 +2088,7 @@
    "cmd": [
     "hyperfine",
     "7Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2157,13 +2103,7 @@
    "cmd": [
     "hyperfine",
     "7Li",
-    "4S1/2",
-    "--qdt-anchor",
-    "3S1/2",
-    "--ritz-mu",
-    "0.3995101,0.029,0",
-    "--ritz-convention",
-    "iterative"
+    "4S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2180,7 +2120,7 @@
     "7Li",
     "6S1/2",
     "--qdt-anchor",
-    "3S1/2",
+    "5S1/2",
     "--ritz-mu",
     "0.3995101,0.029,0",
     "--ritz-convention",
@@ -2201,7 +2141,7 @@
     "7Li",
     "7S1/2",
     "--qdt-anchor",
-    "3S1/2",
+    "5S1/2",
     "--ritz-mu",
     "0.3995101,0.029,0",
     "--ritz-convention",

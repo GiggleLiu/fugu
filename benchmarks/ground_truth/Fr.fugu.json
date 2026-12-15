@@ -347,13 +347,7 @@
    "cmd": [
     "hyperfine",
     "209Fr",
-    "7D5/2",
-    "--qdt-anchor",
-    "6D5/2",
-    "--ritz-mu",
-    "3.40731,0.1242,0",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -368,13 +362,7 @@
    "cmd": [
     "hyperfine",
     "209Fr",
-    "7D5/2",
-    "--qdt-anchor",
-    "6D5/2",
-    "--ritz-mu",
-    "3.40731,0.1242,0",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -568,13 +556,7 @@
    "cmd": [
     "hyperfine",
     "210Fr",
-    "7D3/2",
-    "--qdt-anchor",
-    "6D3/2",
-    "--ritz-mu",
-    "3.429,0.1007,0",
-    "--ritz-convention",
-    "iterative"
+    "7D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -589,13 +571,7 @@
    "cmd": [
     "hyperfine",
     "210Fr",
-    "7D5/2",
-    "--qdt-anchor",
-    "6D5/2",
-    "--ritz-mu",
-    "3.40731,0.1242,0",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -610,13 +586,7 @@
    "cmd": [
     "hyperfine",
     "210Fr",
-    "7D5/2",
-    "--qdt-anchor",
-    "6D5/2",
-    "--ritz-mu",
-    "3.40731,0.1242,0",
-    "--ritz-convention",
-    "iterative"
+    "7D5/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -781,13 +751,7 @@
    "cmd": [
     "hyperfine",
     "210Fr",
-    "9S1/2",
-    "--qdt-anchor",
-    "8S1/2",
-    "--ritz-mu",
-    "5.07242,0.2782,0",
-    "--ritz-convention",
-    "iterative"
+    "9S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -802,13 +766,7 @@
    "cmd": [
     "hyperfine",
     "210Fr",
-    "9S1/2",
-    "--qdt-anchor",
-    "8S1/2",
-    "--ritz-mu",
-    "5.07242,0.2782,0",
-    "--ritz-convention",
-    "iterative"
+    "9S1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -833,7 +791,7 @@
    "class": "hyperfine_splitting",
    "basis": "model",
    "cmds": {
-    "a": "hyperfine 210Fr 9S1/2 --qdt-anchor 8S1/2 --ritz-mu 5.07242,0.2782,0 --ritz-convention iterative"
+    "a": "hyperfine 210Fr 9S1/2"
    },
    "expr": "(6 + 0.5) * a.a_mhz",
    "judge": true,
@@ -1072,7 +1030,7 @@
     "212Fr",
     "10S1/2",
     "--qdt-anchor",
-    "8S1/2",
+    "9S1/2",
     "--ritz-mu",
     "5.07242,0.2782,0",
     "--ritz-convention",
@@ -1093,7 +1051,7 @@
     "212Fr",
     "11S1/2",
     "--qdt-anchor",
-    "8S1/2",
+    "9S1/2",
     "--ritz-mu",
     "5.07242,0.2782,0",
     "--ritz-convention",
@@ -1307,13 +1265,7 @@
    "cmd": [
     "hyperfine",
     "212Fr",
-    "8D3/2",
-    "--qdt-anchor",
-    "6D3/2",
-    "--ritz-mu",
-    "3.429,0.1007,0",
-    "--ritz-convention",
-    "iterative"
+    "8D3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1328,13 +1280,7 @@
    "cmd": [
     "hyperfine",
     "212Fr",
-    "8D5/2",
-    "--qdt-anchor",
-    "6D5/2",
-    "--ritz-mu",
-    "3.40731,0.1242,0",
-    "--ritz-convention",
-    "iterative"
+    "8D5/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1349,13 +1295,7 @@
    "cmd": [
     "hyperfine",
     "212Fr",
-    "8P1/2",
-    "--qdt-anchor",
-    "7P1/2",
-    "--ritz-mu",
-    "4.60557,0.3884,0",
-    "--ritz-convention",
-    "iterative"
+    "8P1/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1370,13 +1310,7 @@
    "cmd": [
     "hyperfine",
     "212Fr",
-    "8P3/2",
-    "--qdt-anchor",
-    "7P3/2",
-    "--ritz-mu",
-    "4.50697,0.4175,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1391,13 +1325,7 @@
    "cmd": [
     "hyperfine",
     "212Fr",
-    "8P3/2",
-    "--qdt-anchor",
-    "7P3/2",
-    "--ritz-mu",
-    "4.50697,0.4175,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -1414,7 +1342,7 @@
     "212Fr",
     "9D3/2",
     "--qdt-anchor",
-    "6D3/2",
+    "8D3/2",
     "--ritz-mu",
     "3.429,0.1007,0",
     "--ritz-convention",
@@ -1435,7 +1363,7 @@
     "212Fr",
     "9D5/2",
     "--qdt-anchor",
-    "6D5/2",
+    "8D5/2",
     "--ritz-mu",
     "3.40731,0.1242,0",
     "--ritz-convention",
@@ -1656,13 +1584,7 @@
    "cmd": [
     "hyperfine",
     "213Fr",
-    "8P3/2",
-    "--qdt-anchor",
-    "7P3/2",
-    "--ritz-mu",
-    "4.50697,0.4175,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1677,13 +1599,7 @@
    "cmd": [
     "hyperfine",
     "213Fr",
-    "8P3/2",
-    "--qdt-anchor",
-    "7P3/2",
-    "--ritz-mu",
-    "4.50697,0.4175,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2019,13 +1935,7 @@
    "cmd": [
     "hyperfine",
     "221Fr",
-    "8P3/2",
-    "--qdt-anchor",
-    "7P3/2",
-    "--ritz-mu",
-    "4.50697,0.4175,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2040,13 +1950,7 @@
    "cmd": [
     "hyperfine",
     "221Fr",
-    "8P3/2",
-    "--qdt-anchor",
-    "7P3/2",
-    "--ritz-mu",
-    "4.50697,0.4175,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -2061,13 +1965,7 @@
    "cmd": [
     "hyperfine",
     "221Fr",
-    "8P3/2",
-    "--qdt-anchor",
-    "7P3/2",
-    "--ritz-mu",
-    "4.50697,0.4175,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,
@@ -2082,13 +1980,7 @@
    "cmd": [
     "hyperfine",
     "221Fr",
-    "8P3/2",
-    "--qdt-anchor",
-    "7P3/2",
-    "--ritz-mu",
-    "4.50697,0.4175,0",
-    "--ritz-convention",
-    "iterative"
+    "8P3/2"
    ],
    "value": "b_mhz",
    "scale": 1.0,

@@ -139,8 +139,8 @@ pub use fields::{
 };
 pub use hyperfine_a::{
     hyperfine_a, hyperfine_a_qdt_scaled, hyperfine_a_with_cache, qdt_hyperfine_scale,
-    ritz_qdt_state, HyperfineAOutput, NuclearInputs, QdtHyperfineScaling, QdtState,
-    StoredHyperfine,
+    ritz_qdt_state, HyperfineAOutput, HyperfineMagnetizationModel, NuclearInputs,
+    QdtHyperfineScaling, QdtState, StoredHyperfine,
 };
 pub use hyperfine_mqdt::{
     core_polarization_mu_poly, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,

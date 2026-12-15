@@ -64,22 +64,86 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     assert_eq!(allowed["hyperfine"]["f"], 2.0);
     assert_eq!(
         allowed["hyperfine"]["method"],
-        serde_json::json!(["dirac_fock", "angular_algebra"])
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
     );
     // 1H 4P1/2_F1 is solved directly in an automatically expanded cavity without wall bias.
     let p4 = run_json(&["level", "1H", "4P1/2_F1"]);
-    assert_eq!(p4["hyperfine"]["method"], serde_json::json!(["dirac_fock", "angular_algebra"]));
+    assert_eq!(
+        p4["hyperfine"]["method"],
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
+    );
     let a4 = p4["hyperfine"]["a_mhz"].as_f64().unwrap();
     assert!((7.39..7.42).contains(&a4), "expected uncompressed 1H 4P1/2 A ≈ 7.403 MHz, got {a4}");
 
-    // Beyond the 230 a0 cavity ceiling, 1H 10P1/2_F1 scales cleanly via exact hydrogenic n^-3.
+    // Analytic bound-state QED is independent of DF cavity limits: `hyperfine` and `level`
+    // return identical A for 1H 9P1/2 and 10P1/2 without clamped-wall compression warnings.
+    let h9p = run_json(&["hyperfine", "1H", "9P1/2"]);
+    let p9 = run_json(&["level", "1H", "9P1/2_F1"]);
+    assert!(h9p.get("box_warning").is_none());
+    assert_eq!(h9p["box_edge_weight"], 0.0);
+    assert_eq!(h9p["nuclear"]["magnetization_model"]["kind"], "point");
+    assert!(h9p["levels_of_theory"]["df_box_edge_weight"].as_f64().unwrap() > 1e-4);
+    assert_eq!(h9p["levels_of_theory"]["df_magnetization_model"]["kind"], "uniform_ball");
+    assert_eq!(p9["hyperfine"]["a_mhz"], h9p["a_mhz"]);
+
+    let h10p = run_json(&["hyperfine", "1H", "10P1/2"]);
     let p10 = run_json(&["level", "1H", "10P1/2_F1"]);
     assert_eq!(
         p10["hyperfine"]["method"],
-        serde_json::json!(["dirac_fock", "hydrogen_analytic", "angular_algebra"])
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
     );
     let a10 = p10["hyperfine"]["a_mhz"].as_f64().unwrap();
-    assert!((0.470..0.476).contains(&a10), "expected 1H 10P1/2 A ≈ 0.4736 MHz, got {a10}");
+    assert!((0.470..0.476).contains(&a10), "expected 1H 10P1/2 A ≈ 0.4734 MHz, got {a10}");
+    assert_eq!(p10["hyperfine"]["a_mhz"], h10p["a_mhz"]);
+
+    // 1H 1S1/2 exposes dipole_zemach as the primary nuclear model and uniform_ball as DF baseline.
+    let h1s = run_json(&["hyperfine", "1H", "1S1/2"]);
+    assert_eq!(h1s["nuclear"]["magnetization_model"]["kind"], "dipole_zemach");
+    assert_eq!(h1s["levels_of_theory"]["df_magnetization_model"]["kind"], "uniform_ball");
+    assert!(h1s["levels_of_theory"]["df_bohr_weisskopf_rel_shift"].is_number());
+
+    // 2H 2P3/2 labels quadrupole B as hydrogen-analytic rather than bound-state QED.
+    let d2p3 = run_json(&["hyperfine", "2H", "2P3/2"]);
+    assert!(d2p3["levels_of_theory"]["b_hydrogen_analytic_mhz"].is_number());
+    assert!(d2p3["levels_of_theory"].get("b_bound_qed_mhz").is_none());
+
+    // Diffuse untabulated 1H 10S1/2_F1 preserves its 3S1/2 scaling provenance on the level.
+    let s10 = run_json(&["level", "1H", "10S1/2_F1"]);
+    assert_eq!(s10["hyperfine"]["kind"], "scaled from anchor");
+    assert_eq!(s10["hyperfine"]["qdt_scaling"]["anchor_state"], "3S1/2");
+    assert!(s10["hyperfine"]["source"].as_str().unwrap().contains("3S1/2"));
+
+    // Resolved transitions distinguish hyperfine-only QED (PointDirac) from full spectral --bound-qed.
+    let tr_default = run_json(&["transition", "1H", "2S1/2_F1", "2P1/2_F1"]);
+    let tr_qed = run_json(&["transition", "1H", "2S1/2_F1", "2P1/2_F1", "--bound-qed"]);
+    assert_eq!(tr_default["electronic_spectrum"], "point_dirac_reduced_mass");
+    assert_eq!(tr_default["electronic_method"], serde_json::json!(["hydrogen_analytic"]));
+    assert_eq!(
+        tr_default["hyperfine_method"],
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed", "angular_algebra"])
+    );
+    assert_eq!(tr_qed["electronic_spectrum"], "point_dirac_bound_qed");
+    assert_eq!(
+        tr_qed["electronic_method"],
+        serde_json::json!(["hydrogen_analytic", "bound_state_qed"])
+    );
+    assert_ne!(tr_default["electronic_spectrum"], tr_qed["electronic_spectrum"]);
+
+    // Point-Dirac levels with bound-state QED hyperfine shifts distinguish electronic vs hyperfine caveats,
+    // reporting Zemach finite-size corrections only for S states and spin-orbit recoil for l >= 1.
+    let s2 = run_json(&["level", "1H", "2S1/2_F1"]);
+    let caveat_s = s2["uncertainty"]["caveat"].as_str().unwrap();
+    assert!(caveat_s.contains("Electronic spectrum uses reduced mass only"), "{caveat_s}");
+    assert!(caveat_s.contains("Zemach"), "{caveat_s}");
+    let p2 = run_json(&["level", "1H", "2P1/2_F1"]);
+    let caveat_p = p2["uncertainty"]["caveat"].as_str().unwrap();
+    assert!(caveat_p.contains("spin-orbit recoil"), "{caveat_p}");
+    assert!(!caveat_p.contains("Zemach"), "{caveat_p}");
+
+    // Diffuse scaled hydrogen transitions preserve per-endpoint anchor provenance.
+    let tr_10s = run_json(&["transition", "1H", "10S1/2_F1", "10S1/2_F0"]);
+    assert_eq!(tr_10s["hyperfine_qdt_scaling"]["state1"]["anchor_state"], "3S1/2");
+    assert_eq!(tr_10s["hyperfine_qdt_scaling"]["state2"]["anchor_state"], "3S1/2");
 }
 
 #[test]
@@ -121,6 +185,8 @@ fn test_hyperfine_explicit_qdt_scaling_cli_and_validation() {
     assert!(
         (h4p_qdt["a_mhz"].as_f64().unwrap() - h2p["a_mhz"].as_f64().unwrap() * 0.125).abs() < 1e-11
     );
+    assert!(h4p_qdt["levels_of_theory"].get("a_bound_qed_mhz").is_none());
+    assert!(h2p["levels_of_theory"]["a_bound_qed_mhz"].is_number());
 
     // Invalid flag combinations and diffuse anchors are rejected cleanly.
     assert_error(&["hyperfine", "7Li", "6S1/2", "--ritz-mu", "0.4"], "require --qdt-anchor");
@@ -143,9 +209,9 @@ fn test_hyperfine_explicit_qdt_scaling_cli_and_validation() {
         &[
             "hyperfine",
             "1H",
-            "12P1/2",
+            "12S1/2",
             "--qdt-anchor",
-            "9P1/2",
+            "9S1/2",
             "--anchor-nu",
             "9.0",
             "--target-nu",

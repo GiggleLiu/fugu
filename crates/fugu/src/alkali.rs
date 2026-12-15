@@ -21,13 +21,14 @@ use crate::core_df::{
 };
 use crate::fedvr::FeDvr;
 use crate::hyperfine_a::{
-    hyperfine_a_qdt_scaled, hyperfine_a_with_cache, stored_hyperfine, QdtState, WARN_EDGE_WEIGHT,
+    hyperfine_a_for_level, hyperfine_a_qdt_scaled_for_level, stored_hyperfine, QdtHyperfineScaling,
+    QdtState, WARN_EDGE_WEIGHT,
 };
 use crate::numerov::{
     integrate_rydberg_wf_sqrt_znet, radial_e1_rydberg_znet, radial_e2_rydberg_znet,
 };
 
-mod spectrum;
+pub(crate) mod spectrum;
 pub use spectrum::HydrogenSpectrum;
 
 /// Single alkali bound level result.
@@ -77,6 +78,8 @@ pub struct AlkaliHyperfineShift {
     pub shift_mhz: f64,
     pub kind: String,
     pub source: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub qdt_scaling: Option<QdtHyperfineScaling>,
 }
 
 fn magnetic_dipole_shift(a: f64, f: f64, i: f64, j: f64) -> f64 {
@@ -247,15 +250,15 @@ fn apply_hyperfine_shift(
         .ok_or_else(|| anyhow::anyhow!("no evaluated nuclear spin for {}", data.species))?;
     let i = nucleus.spin.value;
     state.check_hyperfine_f(i, false)?;
-    let (a_mhz, b_mhz, a_methods, source, kind) = if let Some(stored) =
+    let (a_mhz, b_mhz, a_methods, source, kind, qdt_scaling) = if let Some(stored) =
         stored_hyperfine(data, state, nucleus)
     {
-        (stored.a_mhz, None, stored.methods.to_vec(), stored.source, stored.kind)
+        (stored.a_mhz, None, stored.methods.to_vec(), stored.source, stored.kind, None)
     } else {
         let mut fine = state.clone();
         fine.f = None;
         let fine_label = fine.display_label();
-        let direct = hyperfine_a_with_cache(&data.species, &fine_label, cache_dir);
+        let direct = hyperfine_a_for_level(&data.species, &fine_label, cache_dir);
         // For bare-nucleus hydrogenic atoms (no core, exact analytic ν = n and dν/dn = 1),
         // scale diffuse or out-of-box states from a cleanly localized anchor in the same (l, j) channel.
         let is_hydrogenic = data.atomic_number() == data.z_net;
@@ -269,7 +272,7 @@ fn apply_hyperfine_shift(
         let result = if needs_hydrogenic_scale {
             let mut anchor = fine.clone();
             anchor.n = hydrogenic_anchor_n;
-            hyperfine_a_qdt_scaled(
+            hyperfine_a_qdt_scaled_for_level(
                 &data.species,
                 &fine_label,
                 &anchor.display_label(),
@@ -291,9 +294,17 @@ fn apply_hyperfine_shift(
                 result.b_reason.as_deref().unwrap_or("unavailable")
             );
         }
-        let source =
+        let base_source =
             result.methods.iter().map(|m| m.display_name()).collect::<Vec<_>>().join(" + ");
-        (result.a_mhz, result.b_mhz, result.methods, source, "calculated")
+        let (source, kind) = if let Some(qdt) = &result.qdt_scaling {
+            (
+                format!("{base_source} (scaled from {} anchor)", qdt.anchor_state),
+                "scaled from anchor",
+            )
+        } else {
+            (base_source, "calculated")
+        };
+        (result.a_mhz, result.b_mhz, result.methods, source, kind, result.qdt_scaling)
     };
     let mut hfs_methods = a_methods;
     Method::extend(&mut hfs_methods, [Method::AngularAlgebra]);
@@ -316,6 +327,7 @@ fn apply_hyperfine_shift(
         shift_mhz,
         kind: kind.into(),
         source,
+        qdt_scaling,
     });
     Ok(())
 }

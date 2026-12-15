@@ -28,10 +28,10 @@ fn test_negative_nuclear_moment_gives_negative_ground_state_a() {
 }
 
 #[test]
-fn test_hydrogen_uses_dirac_fock_and_excited_lithium_ordinal_one_converges() {
+fn test_hydrogen_uses_bound_qed_and_excited_lithium_ordinal_one_converges() {
     let h = hyperfine_a("1H", "1S1/2").unwrap();
-    assert_eq!(h.methods, [Method::DiracFock]);
-    assert!((h.a_mhz - 1420.4).abs() < 5.0, "1H 1S1/2 A = {} MHz", h.a_mhz);
+    assert_eq!(h.methods, [Method::HydrogenAnalytic, Method::BoundStateQed]);
+    assert!((h.a_mhz - 1420.40575).abs() < 0.05, "1H 1S1/2 A = {} MHz", h.a_mhz);
     assert_eq!(h.b_mhz, None);
 
     let li = hyperfine_a("7Li", "3S1/2").unwrap();
@@ -44,6 +44,19 @@ fn test_a_state_that_does_not_fit_the_radial_box_is_refused() {
     for state in ["100S1/2", "15S1/2"] {
         let error = hyperfine_a("87Rb", state).unwrap_err();
         assert!(error.contains("radial box"), "{error}");
+    }
+}
+
+#[test]
+fn test_expanded_cavity_boundary_anchors_are_cleanly_localized() {
+    for (species, state) in [("23Na", "6S1/2"), ("23Na", "4D3/2"), ("39K", "6S1/2")] {
+        let hfs = hyperfine_a(species, state).unwrap();
+        assert!(
+            hfs.box_warning.is_none() && hfs.box_edge_weight <= 1e-4,
+            "{species} {state}: expected clean localization, edge={:e}, warning={:?}",
+            hfs.box_edge_weight,
+            hfs.box_warning
+        );
     }
 }
 

@@ -695,7 +695,15 @@ fn resolved_frequency(
 ) -> Result<()> {
     let s1 = StateSpec::parse_for_atom(label1, &data)?;
     let s2 = StateSpec::parse_for_atom(label2, &data)?;
-    let (frequency, sigma, methods) = if bound_qed {
+    let (
+        frequency,
+        sigma,
+        methods,
+        electronic_spectrum,
+        electronic_methods,
+        hyperfine_methods,
+        hyperfine_qdt_scaling,
+    ) = if bound_qed {
         ensure!(
             data.is_one_valence() && data.atomic_number() == data.z_net,
             "--bound-qed requires a light one-electron atom or ion"
@@ -704,7 +712,20 @@ fn resolved_frequency(
         let cache = crate::cache_dir_for(cli);
         let lv1 = model.level(&data, &s1, cache.as_deref())?;
         let lv2 = model.level(&data, &s2, cache.as_deref())?;
-        (lv1.transition_frequency_ghz(&lv2), None, Method::combine(&lv1.methods, &lv2.methods))
+        let hfs_methods = Method::combine(
+            lv1.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+            lv2.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+        );
+        let qdt_map = endpoint_hyperfine_qdt_scaling(&lv1, &lv2);
+        (
+            lv1.transition_frequency_ghz(&lv2),
+            None,
+            Method::combine(&lv1.methods, &lv2.methods),
+            Some(lv1.method.clone()),
+            Some(model.methods()),
+            (!hfs_methods.is_empty()).then_some(hfs_methods),
+            qdt_map,
+        )
     } else if data.is_one_valence() && data.atomic_number() == data.z_net {
         let model = fugu::alkali::HydrogenSpectrum::PointDirac;
         let cache = crate::cache_dir_for(cli);
@@ -712,10 +733,19 @@ fn resolved_frequency(
         let lv2 = model.level(&data, &s2, cache.as_deref())?;
         let u1 = alkali_level_unc(&data, &lv1);
         let u2 = alkali_level_unc(&data, &lv2);
+        let hfs_methods = Method::combine(
+            lv1.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+            lv2.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+        );
+        let qdt_map = endpoint_hyperfine_qdt_scaling(&lv1, &lv2);
         (
             lv1.transition_frequency_ghz(&lv2),
             Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
             Method::combine(&lv1.methods, &lv2.methods),
+            Some(lv1.method.clone()),
+            Some(model.methods()),
+            (!hfs_methods.is_empty()).then_some(hfs_methods),
+            qdt_map,
         )
     } else if data.is_one_valence() {
         let atom = AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
@@ -723,10 +753,24 @@ fn resolved_frequency(
         let lv2 = atom.level_resolved(&s2, false)?;
         let u1 = alkali_level_unc(&atom.data, &lv1);
         let u2 = alkali_level_unc(&atom.data, &lv2);
+        let hfs_methods = Method::combine(
+            lv1.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+            lv2.hyperfine.as_ref().map_or(&[], |h| &h.methods),
+        );
+        let qdt_map = endpoint_hyperfine_qdt_scaling(&lv1, &lv2);
+        let elec_methods = Method::combine(
+            &atom.level(s1.n, s1.l, s1.j).methods,
+            &atom.level(s2.n, s2.l, s2.j).methods,
+        );
+        let elec_spec = (lv1.method == lv2.method).then(|| lv1.method.clone());
         (
             lv1.transition_frequency_ghz(&lv2),
             Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
             Method::combine(&lv1.methods, &lv2.methods),
+            elec_spec,
+            Some(elec_methods),
+            (!hfs_methods.is_empty()).then_some(hfs_methods),
+            qdt_map,
         )
     } else {
         let hf = HyperfineMqdtAtom::new(data.clone())?;
@@ -750,6 +794,10 @@ fn resolved_frequency(
             (energy2 - energy1).abs() * CM_TO_GHZ,
             Some(sigma1.hypot(sigma2)),
             Method::combine(&method1, &method2),
+            None,
+            None,
+            None,
+            None,
         )
     };
     let wavelength = (frequency > 0.0).then(|| omega_au_to_wavelength_nm(frequency / HA_TO_GHZ));
@@ -767,6 +815,18 @@ fn resolved_frequency(
                 "wavelength_nm_unc": wavelength.map(|nm| nm * sigma / frequency),
             })),
         });
+        if let Some(spec) = electronic_spectrum {
+            out["electronic_spectrum"] = serde_json::json!(spec);
+        }
+        if let Some(elec) = electronic_methods {
+            out["electronic_method"] = serde_json::json!(elec);
+        }
+        if let Some(hfs) = hyperfine_methods {
+            out["hyperfine_method"] = serde_json::json!(hfs);
+        }
+        if let Some(qdt) = hyperfine_qdt_scaling {
+            out["hyperfine_qdt_scaling"] = serde_json::to_value(qdt)?;
+        }
         if let Some(note) = uncertainty_note {
             out["uncertainty_note"] = serde_json::json!(note);
         }
@@ -778,6 +838,17 @@ fn resolved_frequency(
             s1.display_label(),
             s2.display_label()
         );
+        if let Some(spec) = electronic_spectrum {
+            println!("  spectrum         {spec}");
+        }
+        if let Some(qdt) = hyperfine_qdt_scaling {
+            for (end, scaling) in qdt {
+                println!(
+                    "  hyperfine QDT    {end} scaled from {} anchor (×{:.6e})",
+                    scaling.anchor_state, scaling.scale_factor
+                );
+            }
+        }
         if let Some(sigma) = sigma {
             println!("  frequency        {frequency:.9} ± {sigma:.9} GHz");
         } else {
@@ -791,6 +862,20 @@ fn resolved_frequency(
         }
     }
     Ok(())
+}
+
+fn endpoint_hyperfine_qdt_scaling(
+    lv1: &fugu::AlkaliLevel,
+    lv2: &fugu::AlkaliLevel,
+) -> Option<std::collections::BTreeMap<&'static str, fugu::QdtHyperfineScaling>> {
+    let mut map = std::collections::BTreeMap::new();
+    if let Some(qdt) = lv1.hyperfine.as_ref().and_then(|h| h.qdt_scaling.clone()) {
+        map.insert("state1", qdt);
+    }
+    if let Some(qdt) = lv2.hyperfine.as_ref().and_then(|h| h.qdt_scaling.clone()) {
+        map.insert("state2", qdt);
+    }
+    (!map.is_empty()).then_some(map)
 }
 
 fn apply_frequency(
