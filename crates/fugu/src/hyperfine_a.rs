@@ -661,7 +661,7 @@ fn solve_one_electron_hyperfine(
     };
 
     if let Some(qed) = qed_a {
-        let b_qed = if q_active.is_some() && state.j >= 1.0 {
+        let b_final = if q_active.is_some() && state.j >= 1.0 {
             bound_qed_hyperfine_b_mhz_with_mu(f64::from(cfg.z), mu_red, state, nucleus)
                 .ok()
                 .flatten()
@@ -670,7 +670,6 @@ fn solve_one_electron_hyperfine(
             None
         };
         let df_base = compute_df_baseline().ok();
-        let b_final = b_qed.or_else(|| df_base.and_then(|(_, b_df, _, _)| b_df));
         let magnetization_model = match qed.r_zemach_bohr {
             Some(r_zemach_bohr) => HyperfineMagnetizationModel::DipoleZemach { r_zemach_bohr },
             None => HyperfineMagnetizationModel::Point,

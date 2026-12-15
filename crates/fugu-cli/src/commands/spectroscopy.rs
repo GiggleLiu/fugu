@@ -449,7 +449,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                         theory.insert("b_ccsd_mhz".into(), serde_json::json!(b));
                     } else if direct_bound_qed {
-                        theory.insert("b_bound_qed_mhz".into(), serde_json::json!(b));
+                        theory.insert("b_hydrogen_analytic_mhz".into(), serde_json::json!(b));
                     }
                 }
                 if let Some(df_bw) = hfs.df_bohr_weisskopf_rel_shift {
@@ -491,7 +491,12 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 println!("Hyperfine {} {}", hfs.species, hfs.state);
                 println!("  A = {:.8} MHz ({method_label})", hfs.a_mhz);
                 if let Some(b) = hfs.b_mhz {
-                    println!("  B = {b:.8} MHz ({method_label})");
+                    let b_label = if hfs.methods.contains(&Method::BoundStateQed) {
+                        Method::HydrogenAnalytic.display_name().to_owned()
+                    } else {
+                        method_label.clone()
+                    };
+                    println!("  B = {b:.8} MHz ({b_label})");
                 } else if let Some(reason) = hfs.b_reason {
                     println!("  B unavailable ({reason})");
                 }

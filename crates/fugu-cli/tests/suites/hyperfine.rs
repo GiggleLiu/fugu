@@ -101,6 +101,11 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     assert_eq!(h1s["nuclear"]["magnetization_model"]["kind"], "dipole_zemach");
     assert_eq!(h1s["levels_of_theory"]["df_magnetization_model"]["kind"], "uniform_ball");
     assert!(h1s["levels_of_theory"]["df_bohr_weisskopf_rel_shift"].is_number());
+
+    // 2H 2P3/2 labels quadrupole B as hydrogen-analytic rather than bound-state QED.
+    let d2p3 = run_json(&["hyperfine", "2H", "2P3/2"]);
+    assert!(d2p3["levels_of_theory"]["b_hydrogen_analytic_mhz"].is_number());
+    assert!(d2p3["levels_of_theory"].get("b_bound_qed_mhz").is_none());
 }
 
 #[test]

@@ -129,31 +129,32 @@ fn test_radial_box_requires_a_bound_state_and_a_localized_tail() {
 #[test]
 fn test_hyperfine_scales_cavity_for_excited_hydrogen_and_warns_near_ceiling() {
     let h2p = hyperfine_a_with_cache("1H", "2P1/2", None).unwrap();
-    assert!(h2p.box_edge_weight < WARN_EDGE_WEIGHT);
+    let h2p_df = h2p.a_df_mhz.expect("1H 2P1/2 DF baseline");
+    assert!(h2p.df_box_edge_weight.is_some_and(|w| w < WARN_EDGE_WEIGHT));
     assert!(h2p.box_warning.is_none());
 
-    // Automatic cavity scaling keeps 1H 4P1/2 and 8P1/2 cleanly localized and exact (<0.2%).
+    // Automatic cavity scaling keeps 1H 4P1/2 and 8P1/2 DF baselines cleanly localized and exact (<0.2%).
     let h4p = hyperfine_a_with_cache("1H", "4P1/2", None).unwrap();
+    let h4p_df = h4p.a_df_mhz.expect("1H 4P1/2 DF baseline");
     assert!(
-        h4p.box_edge_weight < WARN_EDGE_WEIGHT,
-        "expected scaled 1H 4P1/2 edge weight < {WARN_EDGE_WEIGHT:e}, got {:e}",
-        h4p.box_edge_weight
+        h4p.df_box_edge_weight.is_some_and(|w| w < WARN_EDGE_WEIGHT),
+        "expected scaled 1H 4P1/2 DF edge weight < {WARN_EDGE_WEIGHT:e}, got {:?}",
+        h4p.df_box_edge_weight
     );
     assert!(h4p.box_warning.is_none());
     assert!(
-        (h4p.a_mhz - h2p.a_mhz / 8.0).abs() / (h2p.a_mhz / 8.0) < 1e-3,
-        "1H 4P1/2 A = {} vs exact {}",
-        h4p.a_mhz,
-        h2p.a_mhz / 8.0
+        (h4p_df - h2p_df / 8.0).abs() / (h2p_df / 8.0) < 1e-3,
+        "1H 4P1/2 DF A = {h4p_df} vs exact {}",
+        h2p_df / 8.0
     );
 
     let h8p = hyperfine_a_with_cache("1H", "8P1/2", None).unwrap();
-    assert!(h8p.box_edge_weight < WARN_EDGE_WEIGHT);
+    let h8p_df = h8p.a_df_mhz.expect("1H 8P1/2 DF baseline");
+    assert!(h8p.df_box_edge_weight.is_some_and(|w| w < WARN_EDGE_WEIGHT));
     assert!(
-        (h8p.a_mhz - h2p.a_mhz / 64.0).abs() / (h2p.a_mhz / 64.0) < 2e-3,
-        "1H 8P1/2 A = {} vs exact {}",
-        h8p.a_mhz,
-        h2p.a_mhz / 64.0
+        (h8p_df - h2p_df / 64.0).abs() / (h2p_df / 64.0) < 2e-3,
+        "1H 8P1/2 DF A = {h8p_df} vs exact {}",
+        h2p_df / 64.0
     );
 
     // Analytic bound-state QED for 1H 9P1/2 and 10P1/2 is independent of DF radial-box limits:
