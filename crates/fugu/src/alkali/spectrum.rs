@@ -639,7 +639,7 @@ pub(crate) fn bound_qed_hyperfine_a_mhz(
     let pref = ALPHA_FS * ALPHA_FS * z.powi(3) * M_E_OVER_M_P * (mu_n / i) * HA_TO_MHZ;
     let dirac_rel = kap * (2.0 * kap * (gam + nr) - cap_n)
         / (j * (j + 1.0) * cap_n.powi(4) * gam * (4.0 * gam * gam - 1.0));
-    let factor = if state.l == 0 {
+    let result = if state.l == 0 {
         let log_za = -2.0 * za.ln();
         let psig_minus_ln = psi_plus_gamma(state.n) - n.ln();
         let delta_n = 0.75 - 1.0 / n + 1.0 / (4.0 * n * n) + psig_minus_ln;
@@ -659,13 +659,17 @@ pub(crate) fn bound_qed_hyperfine_a_mhz(
         let r_rms_fm = nucleus.r_rms_fm.as_ref().map_or(0.0, |r| r.value);
         let r_z_fm = (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm;
         let zemach = -2.0 * z * mu * (r_z_fm / A0_FM);
-        mu.powi(3) * (1.0 + qed + zemach)
+        // Karshenboim–Ivanov Q_QED is additive relative to the nonrelativistic Fermi
+        // energy (nr_rel = 4 / (3 n^3)), avoiding a spurious a_e * (Z alpha)^2 cross term.
+        let nr_rel = 4.0 / (3.0 * n.powi(3));
+        pref * mu.powi(3) * (dirac_rel + nr_rel * (qed + zemach))
     } else {
         let spin_frac = 1.0 / (2.0 * kap);
         let orb_frac = 1.0 - spin_frac;
-        mu.powi(2) * orb_frac + mu.powi(3) * (1.0 + ELECTRON_ANOMALY_AE) * spin_frac
+        let factor = mu.powi(2) * orb_frac + mu.powi(3) * (1.0 + ELECTRON_ANOMALY_AE) * spin_frac;
+        pref * dirac_rel * factor
     };
-    Ok(pref * dirac_rel * factor)
+    Ok(result)
 }
 
 /// Analytic hydrogenic electric-quadrupole hyperfine constant `B` (MHz) for `J >= 1, I >= 1`.
