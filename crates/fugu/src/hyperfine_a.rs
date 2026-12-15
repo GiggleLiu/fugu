@@ -324,6 +324,51 @@ pub fn hyperfine_a_qdt_scaled(
     qdt_method: Method,
     cache_dir: Option<&Path>,
 ) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_qdt_scaled_inner(
+        species,
+        target_state,
+        anchor_state,
+        anchor_qdt,
+        target_qdt,
+        qdt_method,
+        cache_dir,
+        true,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn hyperfine_a_qdt_scaled_for_level(
+    species: &str,
+    target_state: &str,
+    anchor_state: &str,
+    anchor_qdt: QdtState,
+    target_qdt: QdtState,
+    qdt_method: Method,
+    cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_qdt_scaled_inner(
+        species,
+        target_state,
+        anchor_state,
+        anchor_qdt,
+        target_qdt,
+        qdt_method,
+        cache_dir,
+        false,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn hyperfine_a_qdt_scaled_inner(
+    species: &str,
+    target_state: &str,
+    anchor_state: &str,
+    anchor_qdt: QdtState,
+    target_qdt: QdtState,
+    qdt_method: Method,
+    cache_dir: Option<&Path>,
+    include_df_baseline: bool,
+) -> Result<HyperfineAOutput, String> {
     let target = parse_fine_structure_state(target_state)?;
     let anchor = parse_fine_structure_state(anchor_state)?;
     if target.l != anchor.l || (target.j - anchor.j).abs() > 1e-9 {
@@ -336,7 +381,7 @@ pub fn hyperfine_a_qdt_scaled(
     let scale = qdt_hyperfine_scale(anchor_qdt, target_qdt)?;
     let anchor_label = anchor.display_label();
     let target_label = target.display_label();
-    let anchor_out = hyperfine_a_with_cache(species, &anchor_label, cache_dir)?;
+    let anchor_out = hyperfine_a_inner(species, &anchor_label, cache_dir, include_df_baseline)?;
     if anchor_out.box_edge_weight > WARN_EDGE_WEIGHT {
         return Err(format!(
             "anchor {anchor_label} is not cleanly localized for QDT scaling \
@@ -413,6 +458,25 @@ pub fn hyperfine_a_with_cache(
     species: &str,
     state: &str,
     cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_inner(species, state, cache_dir, true)
+}
+
+/// Compute hyperfine constants for `level`/`transition` shifts, skipping the optional DF baseline
+/// when an analytic bound-state QED value already supplies the primary constants.
+pub(crate) fn hyperfine_a_for_level(
+    species: &str,
+    state: &str,
+    cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_inner(species, state, cache_dir, false)
+}
+
+fn hyperfine_a_inner(
+    species: &str,
+    state: &str,
+    cache_dir: Option<&Path>,
+    include_df_baseline: bool,
 ) -> Result<HyperfineAOutput, String> {
     let (nucleus, charge) = NuclearData::for_species(species)
         .ok_or_else(|| format!("no evaluated nuclear data for {species:?}"))?;
@@ -492,6 +556,7 @@ pub fn hyperfine_a_with_cache(
             q,
             b_reason,
             stored_measurement,
+            include_df_baseline,
         );
     }
 
@@ -616,6 +681,7 @@ fn solve_one_electron_hyperfine(
     q: Option<&crate::nuclear_data::NuclearValue>,
     b_reason: Option<&'static str>,
     stored_measurement: Option<StoredHyperfine>,
+    include_df_baseline: bool,
 ) -> Result<HyperfineAOutput, String> {
     let label = state.display_label();
     let (kappa, ordinal) = requested;
@@ -669,7 +735,7 @@ fn solve_one_electron_hyperfine(
         } else {
             None
         };
-        let df_base = compute_df_baseline().ok();
+        let df_base = if include_df_baseline { compute_df_baseline().ok() } else { None };
         let magnetization_model = match qed.r_zemach_bohr {
             Some(r_zemach_bohr) => HyperfineMagnetizationModel::DipoleZemach { r_zemach_bohr },
             None => HyperfineMagnetizationModel::Point,

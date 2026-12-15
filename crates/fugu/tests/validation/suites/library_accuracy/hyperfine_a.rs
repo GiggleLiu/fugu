@@ -48,6 +48,19 @@ fn test_a_state_that_does_not_fit_the_radial_box_is_refused() {
 }
 
 #[test]
+fn test_expanded_cavity_boundary_anchors_are_cleanly_localized() {
+    for (species, state) in [("23Na", "6S1/2"), ("23Na", "4D3/2"), ("39K", "6S1/2")] {
+        let hfs = hyperfine_a(species, state).unwrap();
+        assert!(
+            hfs.box_warning.is_none() && hfs.box_edge_weight <= 1e-4,
+            "{species} {state}: expected clean localization, edge={:e}, warning={:?}",
+            hfs.box_edge_weight,
+            hfs.box_warning
+        );
+    }
+}
+
+#[test]
 fn test_divalent_hyperfine_a_and_b_match_experiment_via_dea_eom_ccsd() {
     // 9Be 2s2p 3P1 & 3P2 (Blachman & Lurio 1967): A(3P1) = -139.373, A(3P2) = -124.537, B(3P2) = +1.429 MHz
     let cache_dir =

@@ -21,7 +21,7 @@ use crate::core_df::{
 };
 use crate::fedvr::FeDvr;
 use crate::hyperfine_a::{
-    hyperfine_a_qdt_scaled, hyperfine_a_with_cache, stored_hyperfine, QdtHyperfineScaling,
+    hyperfine_a_for_level, hyperfine_a_qdt_scaled_for_level, stored_hyperfine, QdtHyperfineScaling,
     QdtState, WARN_EDGE_WEIGHT,
 };
 use crate::numerov::{
@@ -258,7 +258,7 @@ fn apply_hyperfine_shift(
         let mut fine = state.clone();
         fine.f = None;
         let fine_label = fine.display_label();
-        let direct = hyperfine_a_with_cache(&data.species, &fine_label, cache_dir);
+        let direct = hyperfine_a_for_level(&data.species, &fine_label, cache_dir);
         // For bare-nucleus hydrogenic atoms (no core, exact analytic ν = n and dν/dn = 1),
         // scale diffuse or out-of-box states from a cleanly localized anchor in the same (l, j) channel.
         let is_hydrogenic = data.atomic_number() == data.z_net;
@@ -272,7 +272,7 @@ fn apply_hyperfine_shift(
         let result = if needs_hydrogenic_scale {
             let mut anchor = fine.clone();
             anchor.n = hydrogenic_anchor_n;
-            hyperfine_a_qdt_scaled(
+            hyperfine_a_qdt_scaled_for_level(
                 &data.species,
                 &fine_label,
                 &anchor.display_label(),

@@ -359,11 +359,11 @@ fn test_one_electron_bound_qed_hyperfine_and_fallback() {
 
 #[test]
 fn test_alkali_df_anchor_localization_rule() {
-    // Universal turning-point localization rule used by table mappings:
-    // every state with outer classical turning point r+(ν, l) <= 45.0 a0 sits cleanly
-    // inside its automatically scaled radial cavity (outer-10% weight <= WARN_EDGE_WEIGHT).
+    // Representative fast routine-CI check of the universal turning-point localization rule
+    // (r+(ν, l) <= 45.0 a0 sits cleanly inside the automatically scaled cavity); heavier
+    // closed-core alkalis (23Na, 39K) are covered in opt-in physics validation.
     const R_PLUS_LOCALIZED_MAX: f64 = 45.0;
-    for species in ["1H", "7Li", "23Na", "39K"] {
+    for species in ["1H", "7Li"] {
         let atom = load_atom(species).unwrap();
         let (nucleus, charge) = NuclearData::for_species(species).unwrap();
         let radius = nucleus.r_rms_fm.as_ref().unwrap().value;
