@@ -825,6 +825,13 @@ def magic_wavelength(row, atom):
                    reciprocal=True, offset=int(offset[1].replace(" ", "")) if offset else 0)
 
 
+def _nuclear_spin(atom):
+    raw = atom.get("nuclear_spin_I")
+    if isinstance(raw, dict):
+        raw = raw.get("value")
+    return float(raw) if raw is not None else None
+
+
 def tuneout_wavelength(row, atom):
     """Compare the vacuum scalar ground-state zero between D1 and D2 (centroid or stated F)."""
     if len(row["states"]) != 1:
@@ -836,7 +843,10 @@ def tuneout_wavelength(row, atom):
         raise Unreviewed("Is this the scalar D1–D2 zero with tensor, vector and applied-field shifts removed?")
     match = re.fullmatch(r"(.+?) \(?F=(\d+(?:/2)?)\)?", row["states"][0])
     scale = checked_scale(row["unit"], {"nm": UNCHANGED})
+    meta_f = set(re.findall(r"\bf\s*=\s*(\d+(?:/2)?)\b", meta))
     if match:
+        if meta_f and meta_f != {match[2]}:
+            raise Unreviewed("State label F disagrees with F stated in conditions or convention")
         state = exact_state(match[1], atom["class"])
         return mapping("tuneout_wavelength", output(["tuneout", row["species"], "--state",
                        f"{state}_F{match[2]}"], "wavelength_nm", "uncertainty.wavelength_nm_unc"), scale)
@@ -844,6 +854,15 @@ def tuneout_wavelength(row, atom):
     n0 = _alkali_n_base(atom, 0)
     if n0 is None or state != f"{n0}S1/2":
         raise Unreviewed("Need both a state label with F and a wavelength explicitly in vacuum")
+    if meta_f or re.search(r"\bm_?f\s*=", meta):
+        raise Unreviewed("State label omits F while conditions or convention specify a hyperfine sublevel")
+    spin = _nuclear_spin(atom)
+    has_centroid = any(
+        term in meta
+        for term in ("centroid", "center of gravity", "hyperfine-averaged", "hyperfine averaged")
+    )
+    if (spin is None or spin > 0.0) and not has_centroid:
+        raise Unreviewed("Need either an explicit F state label or an explicit hyperfine-centroid convention")
     return mapping("tuneout_wavelength", output(["tuneout", row["species"]], "wavelength_nm",
                    "uncertainty.wavelength_nm_unc"), scale)
 

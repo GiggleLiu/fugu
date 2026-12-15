@@ -2,7 +2,7 @@
   "6Li": {
     "pol.2S1/2.alpha_scalar_au@static": {
       "value": 163.98,
-      "unc": 3.37,
+      "unc": null,
       "citation": "Molof et al., Phys. Rev. A 10, 1131 (1974) (natural Li; via Miffre et al., EPJD 38, 353 (2006))"
     }
   },
@@ -45,14 +45,14 @@
   "40K": {
     "pol.4S1/2.alpha_scalar_au@static": {
       "value": 290.0,
-      "unc": 0.5,
+      "unc": null,
       "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015) (natural K)"
     }
   },
   "41K": {
     "pol.4S1/2.alpha_scalar_au@static": {
       "value": 290.0,
-      "unc": 0.5,
+      "unc": null,
       "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015) (natural K)"
     }
   },
@@ -86,8 +86,8 @@
     },
     "pol.5S1/2.alpha_scalar_au@static": {
       "value": 320.1,
-      "unc": 0.6,
-      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015)"
+      "unc": null,
+      "citation": "Gregoire et al., Phys. Rev. A 92, 052513 (2015) (natural Rb)"
     },
     "transitions.5S1/2-5P1/2.reduced_e1_ea0": {
       "value": 4.233,
@@ -125,12 +125,12 @@
   "223Fr": {
     "transitions.7S1/2-7P1/2.reduced_e1_ea0": {
       "value": 4.277,
-      "unc": 0.008,
+      "unc": null,
       "citation": "Simsarian et al., Phys. Rev. A 57, 2448 (1998) (210Fr)"
     },
     "transitions.7S1/2-7P3/2.reduced_e1_ea0": {
       "value": 5.898,
-      "unc": 0.015,
+      "unc": null,
       "citation": "Simsarian et al., Phys. Rev. A 57, 2448 (1998) (210Fr)"
     }
   },
@@ -180,22 +180,22 @@
     },
     "transitions.6_1S0-6_1P1.reduced_e1_ea0": {
       "value": 4.148,
-      "unc": 0.002,
-      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (via Beloy et al., PRA 86, 051404(R) (2012))"
+      "unc": null,
+      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (174Yb; via Beloy et al., PRA 86, 051404(R) (2012))"
     }
   },
   "172Yb": {
     "transitions.6_1S0-6_1P1.reduced_e1_ea0": {
       "value": 4.148,
-      "unc": 0.002,
-      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (via Beloy et al., PRA 86, 051404(R) (2012))"
+      "unc": null,
+      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (174Yb; via Beloy et al., PRA 86, 051404(R) (2012))"
     }
   },
   "173Yb": {
     "transitions.6_1S0-6_1P1.reduced_e1_ea0": {
       "value": 4.148,
-      "unc": 0.002,
-      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (via Beloy et al., PRA 86, 051404(R) (2012))"
+      "unc": null,
+      "citation": "Takasu et al., Phys. Rev. Lett. 93, 123202 (2004) (174Yb; via Beloy et al., PRA 86, 051404(R) (2012))"
     }
   },
   "174Yb": {

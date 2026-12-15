@@ -471,6 +471,20 @@ class GroundTruthMapTest(unittest.TestCase):
             rules.tuneout_wavelength({**tuneout, "convention": "scalar polarizability between D1 and D2 in air"}, k_atom)
         with self.assertRaisesRegex(rules.Unreviewed, "scalar D1–D2 zero"):
             rules.tuneout_wavelength({**tuneout, "convention": "longest tune-out vacuum wavelength"}, k_atom)
+        with self.assertRaisesRegex(rules.Unreviewed, "hyperfine sublevel"):
+            rules.tuneout_wavelength(
+                {**tuneout, "conditions": "F=3, zero-field"}, k_atom
+            )
+        with self.assertRaisesRegex(rules.Unreviewed, "hyperfine-centroid convention"):
+            rules.tuneout_wavelength(
+                {**tuneout, "convention": "scalar polarizability tune-out vacuum wavelength between D1 and D2"},
+                k_atom,
+            )
+        with self.assertRaisesRegex(rules.Unreviewed, "disagrees with F"):
+            rules.tuneout_wavelength(
+                {**tuneout, "states": ["4S1/2 F=2"], "conditions": "F=1, zero-field"},
+                k_atom,
+            )
         with self.assertRaisesRegex(rules.Unreviewed, "isotope-shift model"):
             rules.resolve_isotope(
                 {**tuneout, "species": "K"},
