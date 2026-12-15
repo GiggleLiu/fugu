@@ -73,6 +73,27 @@ pub fn reduced_rydberg_cm(mass_amu: f64, z_net: usize) -> f64 {
     R_INF_CM / (1.0 + M_E_AMU / m_core)
 }
 
+/// Exact reduced-mass Rydberg constant `R_mu = R_inf / (1 + m_e / m_N)` in `cm^-1`
+/// for a bare-nucleus one-electron atom/ion of nuclear charge `z`, restoring the
+/// total neutral-atom electronic binding mass defect `B_e / c^2` (`13.6057 eV` for `Z = 1`,
+/// `79.005154 eV = 2.90338583 Ha` for neutral `He` at `Z = 2`).
+pub fn bare_nucleus_rydberg_cm(mass_amu: f64, z: u32) -> f64 {
+    let zf = f64::from(z);
+    let m_bare_approx = (mass_amu - zf * M_E_AMU).max(0.5);
+    let binding_mass_u = match z {
+        // Isotope-dependent neutral-atom 1S Dirac binding energy with reduced mass m_r / m_e.
+        1 => {
+            let mu = 1.0 / (1.0 + M_E_AMU / m_bare_approx);
+            (1.0 - (1.0 - ALPHA_FS * ALPHA_FS).sqrt()) * mu * M_E_AMU
+        }
+        // Total neutral 4He electronic binding energy I_1(He) + I_2(He+) = 2.90338583 Ha (NIST ASD).
+        2 => 2.903_385_83 * ALPHA_FS * ALPHA_FS * M_E_AMU,
+        _ => 0.0,
+    };
+    let m_nuc = (mass_amu - zf * M_E_AMU + binding_mass_u).max(0.5);
+    R_INF_CM / (1.0 + M_E_AMU / m_nuc)
+}
+
 /// Closed-shell ionic core configuration `(n, l)` for `n_core` core electrons.
 /// Handles empty cores (`0` for `1H`/`He+`), noble-gas cores (`[He]..[Rn]`),
 /// the closed `[Xe]4f14` core (`68` electrons for `Yb+`), and generic Madelung filling.

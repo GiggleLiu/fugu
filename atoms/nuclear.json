@@ -30,12 +30,12 @@
   "Q_barn": null,
   "Q_barn_reason": "I<1 (spin 1/2): no spectroscopic quadrupole moment",
   "r_rms_fm": {
-   "value": "0.8783",
-   "sigma": "0.0086",
-   "printed": "0.8783 +/- 0.0086",
-   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=1h",
-   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
-   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+   "value": "0.84075",
+   "sigma": "0.00064",
+   "printed": "0.84075 +/- 0.00064",
+   "source": "CODATA 2022 (Mohr, Newell, Taylor & Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), https://doi.org/10.1063/5.0279860",
+   "locator": "Table XXIX, proton rms charge radius r_p (fm)",
+   "note": "Supersedes Angeli & Marinova (2013) 0.8783(86) fm following muonic-hydrogen and precision electronic spectroscopy."
   },
   "abundance_percent": {
    "value": "99.9855",
@@ -81,12 +81,12 @@
    "note": "Recommended Q adjusted using best electric-field-gradient calculation."
   },
   "r_rms_fm": {
-   "value": "2.1421",
-   "sigma": "0.0088",
-   "printed": "2.1421 +/- 0.0088",
-   "source": "Angeli & Marinova, At. Data Nucl. Data Tables 99, 69 (2013), as served by IAEA relnsd API (field radius; data source \"AM\" per API guide), https://nds.iaea.org/relnsd/v1/data?fields=ground_states&nuclides=2h",
-   "locator": "relnsd ground_states CSV, columns radius, unc_r (fm)",
-   "note": "Original ADNDT table not retrievable (IAEA radii page returned 403); value taken from the IAEA service."
+   "value": "2.12778",
+   "sigma": "0.00027",
+   "printed": "2.12778 +/- 0.00027",
+   "source": "CODATA 2022 (Mohr, Newell, Taylor & Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), https://doi.org/10.1063/5.0279860",
+   "locator": "Table XXIX, deuteron rms charge radius r_d (fm)",
+   "note": "Supersedes Angeli & Marinova (2013) 2.1421(88) fm following muonic-deuterium and precision electronic spectroscopy."
   },
   "abundance_percent": {
    "value": "0.0145",

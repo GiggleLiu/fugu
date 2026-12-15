@@ -1758,58 +1758,6 @@
     "expected_sign": 1,
     "max_rel_err": 5.349207821613772e-10
    },
-   "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018": {
-    "expected_sign": 1,
-    "max_rel_err": 4.934553009110179e-10
-   },
-   "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.mean": {
-    "expected_sign": 1,
-    "max_rel_err": 4.934553009110179e-10
-   },
-   "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013": {
-    "expected_sign": 1,
-    "max_rel_err": 4.934895487551344e-10
-   },
-   "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017": {
-    "expected_sign": 1,
-    "max_rel_err": 4.932842287530893e-10
-   },
-   "h1.transition_frequency.1s_1_2-3s_1_2.grinin2020": {
-    "expected_sign": 1,
-    "max_rel_err": 4.915016702324833e-10
-   },
-   "h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020": {
-    "expected_sign": 1,
-    "max_rel_err": 4.926270619072755e-10
-   },
-   "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019": {
-    "expected_sign": 1,
-    "max_rel_err": 0.00020471660882636936
-   },
-   "h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981": {
-    "expected_sign": 1,
-    "max_rel_err": 0.00019034483253361608
-   },
-   "h1.transition_frequency.2p_1_2-2s_1_2.newton1979": {
-    "expected_sign": 1,
-    "max_rel_err": 0.0001742716246273362
-   },
-   "h1.transition_frequency.2s_1_2-12d_3_2.schwob1999": {
-    "expected_sign": 1,
-    "max_rel_err": 2.1595122111460573e-10
-   },
-   "h1.transition_frequency.2s_1_2-12d_5_2.schwob1999": {
-    "expected_sign": 1,
-    "max_rel_err": 2.2069630610713255e-10
-   },
-   "h1.transition_frequency.2s_1_2-2p_3_2.hagley1994": {
-    "expected_sign": 1,
-    "max_rel_err": 1.5406102241891265e-05
-   },
-   "h1.transition_frequency.2s_1_2-8d_3_2.debeauvoir1997": {
-    "expected_sign": 1,
-    "max_rel_err": 2.357335827778848e-10
-   },
    "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022": {
     "expected_sign": 1,
     "max_rel_err": 2.2474889412211168e-10
@@ -1821,22 +1769,6 @@
    "h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997": {
     "expected_sign": 1,
     "max_rel_err": 2.4200696759390233e-10
-   },
-   "h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997": {
-    "expected_sign": 1,
-    "max_rel_err": 2.2578441200119495e-10
-   },
-   "h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019": {
-    "expected_sign": 1,
-    "max_rel_err": 0.00024313261182826046
-   },
-   "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017": {
-    "expected_sign": 1,
-    "max_rel_err": 3.0391405674002576e-10
-   },
-   "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017": {
-    "expected_sign": 1,
-    "max_rel_err": 3.009647895729882e-10
    },
    "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010": {
     "expected_sign": 1,

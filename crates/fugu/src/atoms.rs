@@ -321,7 +321,11 @@ impl AtomData {
             bail!("Z={z} cannot support asymptotic core charge Z_net={z_net}");
         }
         let n_core = (z - z_net) as usize;
-        let r_mu = crate::constants::reduced_rydberg_cm(mass_amu, z_net as usize);
+        let r_mu = if n_core == 0 {
+            crate::constants::bare_nucleus_rydberg_cm(mass_amu, z)
+        } else {
+            crate::constants::reduced_rydberg_cm(mass_amu, z_net as usize)
+        };
         let core_label = match n_core {
             0 => "bare nucleus".to_string(),
             2 => "[He]".to_string(),

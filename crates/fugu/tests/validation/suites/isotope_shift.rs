@@ -60,40 +60,61 @@ fn test_hydrogen_bound_qed_lamb_shift_and_deuterium_isotope_shift() {
         (ea - eb).abs() * CM_TO_GHZ * 1000.0
     };
 
-    // 1H 2S1/2 - 2P1/2 Lamb shift (Bezginov et al., Science 2019: 1057.8298 MHz).
+    // 1H 2S1/2 - 2P1/2 Lamb shift (Bezginov et al., Science 2019: 1057.8298(32) MHz).
     let lamb_2s_2p1 = freq_mhz(&h1, "2S1/2", "2P1/2");
     assert!(
-        (lamb_2s_2p1 / 1057.8298 - 1.0).abs() < 5.0e-4,
-        "1H 2S-2P1/2 Lamb shift {lamb_2s_2p1:.4} MHz vs 1057.8298 MHz"
+        (lamb_2s_2p1 - 1057.8298).abs() < 0.005,
+        "1H 2S-2P1/2 Lamb shift {lamb_2s_2p1:.6} MHz vs 1057.8298 MHz"
     );
 
-    // 1H 2S1/2 - 2P3/2 interval (Hagley & Pipkin, PRL 1994: 9911.200 MHz).
+    // 1H 2S1/2 - 2P3/2 interval (Hagley & Pipkin, PRL 1994: 9911.200(12) MHz).
     let int_2s_2p3 = freq_mhz(&h1, "2S1/2", "2P3/2");
     assert!(
-        (int_2s_2p3 / 9911.200 - 1.0).abs() < 5.0e-4,
-        "1H 2S-2P3/2 interval {int_2s_2p3:.4} MHz vs 9911.200 MHz"
+        (int_2s_2p3 - 9911.200).abs() < 0.015,
+        "1H 2S-2P3/2 interval {int_2s_2p3:.6} MHz vs 9911.200 MHz"
     );
 
-    // 1H 1S1/2 - 2S1/2 (Parthey et al., PRL 2011: 2 466 061 413.187 MHz).
+    // 1H 1S1/2 - 2S1/2 (Parthey et al., PRL 2011: 2 466 061 413.187 035 MHz).
     let f_1s_2s = freq_mhz(&h1, "1S1/2", "2S1/2");
     assert!(
-        (f_1s_2s / 2_466_061_413.187 - 1.0).abs() < 1.0e-8,
-        "1H 1S-2S {f_1s_2s:.3} MHz vs 2466061413.187 MHz"
+        (f_1s_2s - 2_466_061_413.187_035).abs() < 0.003,
+        "1H 1S-2S {f_1s_2s:.6} MHz vs 2466061413.187035 MHz"
     );
 
-    // 2H - 1H 1S1/2 - 2S1/2 isotope shift (Parthey et al., PRL 2010: 670 994.335 MHz).
+    // 1H 1S1/2 - 3S1/2 (Grinin et al., Science 2020: 2 922 743 278.665 79(72) MHz).
+    let f_1s_3s = freq_mhz(&h1, "1S1/2", "3S1/2");
+    assert!(
+        (f_1s_3s - 2_922_743_278.665_79).abs() < 0.002,
+        "1H 1S-3S {f_1s_3s:.6} MHz vs 2922743278.66579 MHz"
+    );
+
+    // 1H F-resolved 2S1/2_F0 - 4P1/2_F1 (Beyer et al., Science 2017: 616 520 152.555 1(30) MHz).
+    let level_freq_mhz = |atom: &AtomData, a: &str, b: &str| -> f64 {
+        let la =
+            HydrogenSpectrum::BoundQed.level(atom, &StateSpec::parse(a).unwrap(), None).unwrap();
+        let lb =
+            HydrogenSpectrum::BoundQed.level(atom, &StateSpec::parse(b).unwrap(), None).unwrap();
+        la.transition_frequency_ghz(&lb) * 1000.0
+    };
+    let f_2sf0_4p1f1 = level_freq_mhz(&h1, "2S1/2_F0", "4P1/2_F1");
+    assert!(
+        (f_2sf0_4p1f1 - 616_520_152.555_1).abs() < 0.006,
+        "1H 2S1/2_F0-4P1/2_F1 {f_2sf0_4p1f1:.6} MHz vs 616520152.5551 MHz"
+    );
+
+    // 2H - 1H 1S1/2 - 2S1/2 isotope shift (Parthey et al., PRL 2010: 670 994.334 606(15) MHz).
     let hd_shift = freq_mhz(&h2, "1S1/2", "2S1/2") - f_1s_2s;
     assert!(
-        (hd_shift / 670_994.3346 - 1.0).abs() < 2.0e-5,
-        "2H-1H 1S-2S shift {hd_shift:.4} MHz vs 670994.3346 MHz"
+        (hd_shift - 670_994.334_606).abs() < 0.0005,
+        "2H-1H 1S-2S shift {hd_shift:.6} MHz vs 670994.334606 MHz"
     );
 
-    // Light H-like ion 4He+ 2S1/2 - 2P1/2 Lamb shift (~14 041.1 MHz).
+    // Light H-like ion 4He+ 2S1/2 - 2P1/2 Lamb shift (van Wijngaarden et al. 2000: 14 041.13(17) MHz).
     let he_plus = AtomData::ab_initio(2, 4.002_603_254, 1).unwrap();
     let he_lamb = freq_mhz(&he_plus, "2S1/2", "2P1/2");
     assert!(
-        (he_lamb / 14_041.1 - 1.0).abs() < 5.0e-3,
-        "4He+ 2S-2P1/2 Lamb shift {he_lamb:.2} MHz vs 14041.1 MHz"
+        (he_lamb - 14_041.13).abs() < 1.0,
+        "4He+ 2S-2P1/2 Lamb shift {he_lamb:.4} MHz vs 14041.13 MHz"
     );
 }
 

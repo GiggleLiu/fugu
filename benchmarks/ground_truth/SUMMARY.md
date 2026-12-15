@@ -18,7 +18,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |hyperfine_constant|832|924|881|344|537|0|43|6.04088|39.0%|rel 0.0329475|0|2|122|467|288|—|
 |hyperfine_splitting|78|68|57|7|50|0|11|317.357|12.3%|rel 0.0103255|0|1|25|30|1|—|
 |ionization_energy|48|16|6|4|2|0|10|1.76879|66.7%|rel 1.4539e-08|5|1|0|0|0|—|
-|isotope_shift|330|249|238|130|100|8|11|2.16711|56.5%|abs 1.14853 MHz|—|—|—|—|—|0|
+|isotope_shift|330|249|238|130|100|8|11|2.16711|56.5%|abs 1.12251 MHz|—|—|—|—|—|0|
 |level_energy|456|298|251|136|115|0|47|2.43439|54.2%|rel 9.59605e-08|191|55|5|0|0|—|
 |lifetime|346|198|175|133|41|1|23|1.27596|76.4%|rel 0.024225|0|0|65|75|34|—|
 |magic_wavelength|25|5|5|0|5|0|0|713.361|0.0%|rel 0.00466555|0|1|2|0|2|—|
@@ -33,7 +33,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |reduced_e1|0|24|13|10|3|0|11|1.56254|76.9%|rel 0.00441535|0|0|10|2|1|—|
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
 |stark_polarizability|189|167|162|129|33|0|5|0.738398|79.6%|rel 0.0308928|0|0|36|100|26|—|
-|transition_frequency|938|568|374|151|219|4|194|9.18746|40.8%|rel 2.54017e-07|231|119|19|1|0|—|
+|transition_frequency|938|568|374|168|202|4|194|4.67647|45.4%|rel 2.54017e-07|233|121|15|1|0|—|
 |tuneout_wavelength|14|3|2|0|2|0|1|19.1329|0.0%|rel 3.02986e-06|0|2|0|0|0|—|
 
 Unmapped quantities: 137. Unmapped measured rows: 2041.
@@ -137,9 +137,9 @@ Unmapped quantities: 9. Unmapped measured rows: 107.
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|hyperfine_splitting|6|6|6|0|6|0|0|2737.5|0.0%|rel 0.000142776|0|1|5|0|0|—|
-|isotope_shift|1|1|1|0|1|0|0|348132|0.0%|abs 5.22198 MHz|—|—|—|—|—|0|
-|transition_frequency|25|23|23|0|23|0|0|69.1311|0.0%|rel 4.93284e-10|18|1|4|0|0|—|
+|hyperfine_splitting|6|6|6|0|6|0|0|2729.95|0.0%|rel 0.000142383|0|1|5|0|0|—|
+|isotope_shift|1|1|1|0|1|0|0|3.85025|0.0%|abs 5.77538e-05 MHz|—|—|—|—|—|0|
+|transition_frequency|25|23|23|17|6|0|0|1.41476|73.9%|rel 6.87676e-12|20|3|0|0|0|—|
 
 Unmapped quantities: 3. Unmapped measured rows: 9.
 
