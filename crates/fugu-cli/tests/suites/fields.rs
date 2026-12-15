@@ -47,6 +47,25 @@ fn test_stark_scan_points() {
         &["--json", "stark", "87Rb", "4S1/2", "--steps", "2"],
         "below the lowest valence shell",
     );
+    assert_error(
+        &["--json", "stark", "87Rb", "70H11/2", "--l-max", "4", "--steps", "2"],
+        "excludes target state",
+    );
+    // Default `--l-max` expands to max(4, l + 1) so stretched high-L states couple to l + 1.
+    let stretched = run_json(&[
+        "stark", "87Rb", "70H11/2", "--e-min", "0", "--e-max", "0.05", "--steps", "2", "--dn", "1",
+    ]);
+    assert!(stretched["alpha_dc_au"].as_f64().unwrap().abs() > 1.0);
+    // Explicit `--l-max` is preserved verbatim for basis-convergence studies.
+    let p_l1 = run_json(&[
+        "stark", "87Rb", "40P3/2", "--mj", "0.5", "--l-max", "1", "--e-min", "0", "--e-max",
+        "0.05", "--steps", "2", "--dn", "1",
+    ]);
+    let p_l2 = run_json(&[
+        "stark", "87Rb", "40P3/2", "--mj", "0.5", "--l-max", "2", "--e-min", "0", "--e-max",
+        "0.05", "--steps", "2", "--dn", "1",
+    ]);
+    assert!(p_l1["basis_size"].as_u64().unwrap() < p_l2["basis_size"].as_u64().unwrap());
 }
 
 #[test]

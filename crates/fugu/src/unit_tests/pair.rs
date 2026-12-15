@@ -310,10 +310,18 @@ fn test_single_atom_stark_model_matches_dressed_energy() {
     assert!(huge_lmax.has_target());
     assert!((huge_lmax.energy_au(100.0) - e0_3d).abs() < 1.0e-12);
 
-    // Stretched high-L target (70H11/2, l0=5, mj=5.5) with default l_max=4 must still include
-    // its dipole-coupled l0+1=6 (I) manifold so polarizability and Stark shift are nonzero.
+    // Explicit `l_max` must be honored strictly (never silently expanded), enabling convergence
+    // studies (`40P3/2 --l-max 1` excludes D states), while `l_max = l0 + 1` couples stretched 70H11/2.
+    let p_lmax1 = crate::fields::compute_stark_map(&rb, 40, 1, 1.5, 0.5, 0.0, 0.05, 2, 1, 1);
+    let p_lmax2 = crate::fields::compute_stark_map(&rb, 40, 1, 1.5, 0.5, 0.0, 0.05, 2, 1, 2);
+    assert!(p_lmax1.basis_size > 0 && p_lmax1.basis_size < p_lmax2.basis_size);
+    assert!((p_lmax1.alpha_dc_au - p_lmax2.alpha_dc_au).abs() > 1.0);
+    assert_eq!(
+        crate::fields::compute_stark_map(&rb, 70, 5, 5.5, 5.5, 0.0, 0.05, 2, 1, 4).basis_size,
+        0
+    );
     let stretched_stark =
-        crate::fields::compute_stark_map(&rb, 70, 5, 5.5, 5.5, 0.0, 0.05, 2, 1, 4);
+        crate::fields::compute_stark_map(&rb, 70, 5, 5.5, 5.5, 0.0, 0.05, 2, 1, 6);
     assert!(stretched_stark.basis_size >= 2);
     assert!(
         stretched_stark.alpha_dc_au.abs() > 1.0,

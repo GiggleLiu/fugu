@@ -295,7 +295,7 @@ pub fn compute_stark_map(
     dn: usize,
     l_max: usize,
 ) -> StarkResult {
-    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max.max(l0.saturating_add(1)));
+    let (n_lo, n_hi, l_cap) = field_basis_bounds(atom, n0, dn, l_max);
     let mut basis: Vec<(usize, usize, f64, f64, f64)> = Vec::new(); // (n, l, j, e_au, nu)
     let mut target_idx: Option<usize> = None;
     let mut energy_methods = Vec::new();

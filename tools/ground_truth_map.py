@@ -421,6 +421,38 @@ def hydrogen_codata_centroid(row):
     return bool(item and int(item[1]) in (6, 7, *range(9, 20), 22, 23, *range(26, 30)))
 
 
+HYPERFINE_CAVITY_L_MAX = 3
+HYPERFINE_CAVITY_N_VIRT = 20
+HYPERFINE_CAVITY_R_MAX = 230.0
+
+
+def _supports_f_resolved_transition_state(atom, fine_state):
+    """Mirror `alkali.rs::apply_hyperfine_shift` and `hyperfine_a.rs::cavity_for_state` limits."""
+    fm = FINE_STRUCTURE.fullmatch(fine_state)
+    if not fm:
+        return True
+    n_s, l_s = int(fm[1]), ORBITALS.index(fm[2].upper())
+    if l_s > HYPERFINE_CAVITY_L_MAX:
+        return False
+    z_raw = atom.get("Z")
+    z = int(z_raw["value"] if isinstance(z_raw, dict) else z_raw) if z_raw is not None else None
+    z_net = 2 if atom.get("class") == "ion" else 1
+    if z is not None and z == z_net:
+        # Bare-nucleus hydrogenic atoms (e.g. 1H) scale diffuse states analytically in apply_hyperfine_shift.
+        return True
+    n0 = _alkali_n_base(atom, l_s)
+    if n0 is None:
+        return True
+    ordinal = n_s - n0
+    if ordinal < 0 or ordinal >= HYPERFINE_CAVITY_N_VIRT:
+        return False
+    if ordinal == 0:
+        return True
+    nu_est = (l_s + 1 + ordinal) + 1.0
+    r_needed = (2.0 * nu_est * nu_est + 12.0 * nu_est) / z_net
+    return r_needed <= HYPERFINE_CAVITY_R_MAX
+
+
 def transition_frequency(row, atom):
     """Compare the full ordinary frequency interval, or the ordered final-minus-initial interval.
 
@@ -464,15 +496,12 @@ def transition_frequency(row, atom):
             raise Unreviewed("Is the other endpoint a hyperfine centroid or unresolved, or does it have a specific F?")
         if family != "divalent":
             for state in (first, second):
-                if "_F" in state:
-                    fm = FINE_STRUCTURE.fullmatch(state.split("_F", 1)[0])
-                    if fm:
-                        n_s, l_s = int(fm[1]), ORBITALS.index(fm[2])
-                        n0 = _alkali_n_base(atom, l_s)
-                        if n0 is not None and n_s > n0 + 4:
-                            raise Unreviewed(
-                                "F-resolved Rydberg hyperfine shift exceeds the Dirac-Fock radial box"
-                            )
+                if "_F" in state and not _supports_f_resolved_transition_state(
+                    atom, state.split("_F", 1)[0]
+                ):
+                    raise Unreviewed(
+                        "F-resolved Rydberg hyperfine shift exceeds the Dirac-Fock radial box"
+                    )
     elif atom["nuclear_spin_I"] and not centroid:
         if family != "divalent":
             raise Unreviewed("Does the frequency join the hyperfine centres of gravity or specific F components?")

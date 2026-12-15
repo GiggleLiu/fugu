@@ -505,7 +505,20 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
         Commands::Stark { species, state, e_min, e_max, steps, mj, dn, l_max } => {
             let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
             let sp = parse_field_state("stark", &state_str, &data)?;
+            let resolve_l_max = || -> Result<usize> {
+                if let Some(explicit) = *l_max {
+                    ensure!(
+                        explicit >= sp.l,
+                        "--l-max={explicit} excludes target state {state_str} (l={})",
+                        sp.l
+                    );
+                    Ok(explicit)
+                } else {
+                    Ok(4usize.max(sp.l.saturating_add(1)))
+                }
+            };
             let res = if data.is_one_valence() {
+                let effective_l_max = resolve_l_max()?;
                 let n_min = data.n_base(sp.l);
                 ensure!(
                     sp.n >= n_min,
@@ -517,7 +530,16 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 let map = compute_stark_map(
-                    &atom, sp.n, sp.l, sp.j, mj_v, *e_min, *e_max, *steps, *dn, *l_max,
+                    &atom,
+                    sp.n,
+                    sp.l,
+                    sp.j,
+                    mj_v,
+                    *e_min,
+                    *e_max,
+                    *steps,
+                    *dn,
+                    effective_l_max,
                 );
                 ensure!(
                     map.basis_size > 0,
@@ -532,6 +554,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 validate_magnetic_projection("--mj", mf_v, lv.f)?;
                 hf.compute_stark_map(&lv, mf_v, *e_min, *e_max, *steps, *dn)?
             } else {
+                let effective_l_max = resolve_l_max()?;
                 let mj_v = mj.unwrap_or(sp.j);
                 validate_magnetic_projection("--mj", mj_v, sp.j)?;
                 let atom = DivalentAtom::new(data)?;
@@ -545,7 +568,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     *e_max,
                     *steps,
                     *dn,
-                    *l_max,
+                    effective_l_max,
                 )?
             };
             let unc = stark_unc(&res);

@@ -459,6 +459,17 @@ class GroundTruthMapTest(unittest.TestCase):
             rules.transition_frequency(
                 {**reference, "states": ["5P3/2 F=3", "19S1/2 F=2"]}, rb_with_z
             )
+        with self.assertRaisesRegex(rules.Unreviewed, "Dirac-Fock radial box"):
+            rules.transition_frequency(
+                {**reference, "states": ["5P3/2 F=3", "6G9/2 F=5"]}, rb_with_z
+            )
+        h_atom = {"class": "alkali", "Z": {"value": 1}, "nuclear_spin_I": 0.5}
+        h_trans = rules.transition_frequency(
+            row("h-1s-6s", species="1H", quantity="transition_frequency",
+                states=["1S1/2 F=1", "6S1/2 F=1"], unit="GHz"),
+            h_atom,
+        )
+        self.assertEqual(h_trans["cmd"], ["transition", "1H", "1S1/2_F1", "6S1/2_F1", "--bound-qed"])
         entry = rules.transition_frequency(
             {**reference, "states": ["5S1/2 F=2", "5P3/2 (center of gravity)"]}, atom
         )
