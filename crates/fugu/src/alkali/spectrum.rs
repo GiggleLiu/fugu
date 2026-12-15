@@ -718,8 +718,20 @@ fn apply_bound_qed_hyperfine_shift(
     level: &mut AlkaliLevel,
 ) -> Result<()> {
     let Some(f) = state.f else { return Ok(()) };
-    let nucleus = resolve_nuclear_record(data)?
+    // Match `StateSpec::parse_for_atom` and `apply_hyperfine_shift`: F-resolved levels require
+    // an explicitly named isotope in the evaluated nuclear table so isotope identity is preserved.
+    let nucleus = data
+        .nuclear_record()
         .ok_or_else(|| anyhow::anyhow!("no evaluated nuclear spin for {}", data.species))?;
+    if (data.mass_amu.value - nucleus.mass_u.value).abs() > 1.0e-3 {
+        bail!(
+            "species {} mass {} u contradicts evaluated isotope {} mass {} u",
+            data.species,
+            data.mass_amu.value,
+            nucleus.isotope,
+            nucleus.mass_u.value
+        );
+    }
     let i = nucleus.spin.value;
     state.check_hyperfine_f(i, false)?;
     let (a_mhz, b_mhz, a_methods, source, kind) =

@@ -456,6 +456,9 @@ fn test_bound_qed_refuses_missing_inputs_and_invalid_masses() {
     let mut mismatched = load_atom("1H").unwrap();
     mismatched.mass_amu.value = 2.014_101_777_844;
     assert!(model.binding_cm(&mismatched, &state).is_err());
+    // Unnamed ab-initio hydrogenic records have no isotope identity for F-resolved hyperfine.
+    let unnamed_d = AtomData::ab_initio(1, 2.014_101_777_844, 0).unwrap();
+    assert!(model.level(&unnamed_d, &StateSpec::parse("2S1/2_F1/2").unwrap(), None).is_err());
     h.r_mu_cm.value = HA_TO_CM / 2.0;
     assert!(model.binding_cm(&h, &state).is_err());
 }
