@@ -364,15 +364,37 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
         (dirac - binding(label)) * CM_TO_GHZ
     };
     assert!((8.0..8.3).contains(&correction("1S1/2")));
-    // A40 changes sign with kappa. The kinematic recoil term also
-    // differs because it contains the square of the Dirac binding.
+    // A40 changes sign with kappa. The kinematic recoil and higher-order CODATA 2022
+    // terms (spin recoil, two-photon B40, self-energy G_SE) add ~40 kHz on 2P3/2 - 2P1/2.
     let diff = correction("2P3/2") - correction("2P1/2");
     let mu = h.hartree_mu_cm() / HA_TO_CM;
     let a40 = HA_TO_GHZ * ALPHA_FS.powi(3) * mu.powi(2) / (32.0 * std::f64::consts::PI);
     let dirac = |k| mu * crate::dcb::bspline::exact_dirac_hydrogen_energy_au(1.0, 2, k);
     let recoil =
         HA_TO_GHZ * (1.0 - mu) * ALPHA_FS.powi(2) * (dirac(1).powi(2) - dirac(-2).powi(2)) / 2.0;
-    assert!((diff - a40 - recoil).abs() < 1e-9, "{diff} vs {a40} + {recoil}");
+    assert!((diff - a40 - recoil).abs() < 1e-4, "{diff} vs {a40} + {recoil}");
+
+    // Precision CODATA 2022 checks on 1H optical, Lamb-shift, F-resolved, and 2H-1H isotope intervals.
+    let freq_khz = |atom: &AtomData, a: &str, b: &str| {
+        let la =
+            HydrogenSpectrum::BoundQed.level(atom, &StateSpec::parse(a).unwrap(), None).unwrap();
+        let lb =
+            HydrogenSpectrum::BoundQed.level(atom, &StateSpec::parse(b).unwrap(), None).unwrap();
+        la.transition_frequency_ghz(&lb) * 1.0e6
+    };
+    let f_1s_2s = freq_khz(&h, "1S1/2", "2S1/2");
+    assert!((f_1s_2s - 2_466_061_413_187.035).abs() < 3.0, "1S-2S = {f_1s_2s}");
+    let f_2s_2p1 = freq_khz(&h, "2S1/2", "2P1/2");
+    assert!((f_2s_2p1 - 1_057_829.8).abs() < 5.0, "2S-2P1/2 = {f_2s_2p1}");
+    let f_1s_3s = freq_khz(&h, "1S1/2", "3S1/2");
+    assert!((f_1s_3s - 2_922_743_278_665.79).abs() < 2.0, "1S-3S = {f_1s_3s}");
+    let f_2sf0_4p1f1 = freq_khz(&h, "2S1/2_F0", "4P1/2_F1");
+    assert!((f_2sf0_4p1f1 - 616_520_152_555.1).abs() < 6.0, "2S_F0-4P1/2_F1 = {f_2sf0_4p1f1}");
+
+    let d_mass = crate::nuclear_data::NuclearData::get(1, 2).unwrap().mass_u.value;
+    let d = AtomData::ab_initio(1, d_mass, 0).unwrap();
+    let iso_1s_2s = freq_khz(&d, "1S1/2", "2S1/2") - f_1s_2s;
+    assert!((iso_1s_2s - 670_994_334.606).abs() < 0.5, "D-H 1S-2S = {iso_1s_2s}");
 }
 
 #[test]

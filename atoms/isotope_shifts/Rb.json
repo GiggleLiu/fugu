@@ -2,7 +2,7 @@
   "schema": "isotope-shifts-v2",
   "element": "Rb",
   "database_freeze": "2026-12-09",
-  "nuclear_sha256": "3892ba1f6e7cd8a54e628859ccd779ef06e03791c6c89287879be2ebd41709b5",
+  "nuclear_sha256": "ec8bc430c413deb68e24e635fc2f781efd001683d127ad209c12e94a6ccf5522",
   "z": 37,
   "grounds": {
     "Rb": "5S1/2"

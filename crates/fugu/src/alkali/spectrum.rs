@@ -2,7 +2,32 @@
 //! CODATA 2022, Sec. III A, https://doi.org/10.1063/5.0279860.
 //! No measured line frequency or fitted quantum defect enters this model.
 use super::*;
+use crate::constants::{A0_M, G_S, M_E_OVER_M_P};
+use crate::nuclear_data::{NuclearData, NuclearRecord};
 use std::f64::consts::{LN_2, PI};
+
+/// Euler–Mascheroni constant γ.
+const EULER_GAMMA: f64 = 0.577_215_664_901_532_9;
+/// Riemann zeta ζ(3).
+const ZETA_3: f64 = 1.202_056_903_159_594_2;
+/// Riemann zeta ζ(5).
+const ZETA_5: f64 = 1.036_927_755_143_37;
+/// Polylogarithm a₄ = Li₄(1/2) = Σ_{n≥1} 1 / (2^n n^4).
+const LI4_HALF: f64 = 0.517_479_061_673_899_4;
+/// Electron-to-muon mass ratio (CODATA 2022, Table XXIX).
+const ME_OVER_MMU: f64 = 1.0 / 206.768_282_7;
+/// Reduced electron Compton wavelength ħ/(m_e c) in femtometers.
+const LBAR_C_FM: f64 = ALPHA_FS * A0_M * 1.0e15;
+/// Bohr radius in femtometers.
+const A0_FM: f64 = A0_M * 1.0e15;
+/// Conversion from kHz to Hartree.
+const KHZ_TO_HA: f64 = 1.0e-3 / HA_TO_MHZ;
+/// Electron anomalous magnetic moment a_e = (|g_s| - 2) / 2.
+const ELECTRON_ANOMALY_AE: f64 = 0.5 * (G_S - 2.0);
+/// Effective proton Friar radius r_pF in fm (CODATA 2022, Eq. 51).
+const PROTON_FRIAR_FM: f64 = 1.947;
+/// Effective neutron Friar radius r_nF in fm (CODATA 2022, Eq. 53).
+const NEUTRON_FRIAR_FM: f64 = 1.43;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HydrogenSpectrum {
@@ -14,7 +39,7 @@ impl HydrogenSpectrum {
     pub fn limits(self) -> &'static str {
         match self {
             Self::PointDirac => POINT_DIRAC_LIMITS,
-            Self::BoundQed => "Leading recoil and one-loop QED through α(Zα)⁵ for a point nucleus. Higher orders, spin-dependent recoil and nuclear size are omitted. Matrix elements are unchanged. Model uncertainty is unquantified.",
+            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for light one-electron atoms (Zα < 0.1), with analytic relativistic QED hyperfine shifts when F is requested. Uncomputed higher-order QED and hadronic recoil/polarizability remain (~1.6 kHz on 1S). Matrix elements are unchanged. Model uncertainty is unquantified.",
         }
     }
 
@@ -67,12 +92,36 @@ impl HydrogenSpectrum {
             .into(),
             hyperfine: None,
         };
-        apply_hyperfine_shift(data, cache_dir, state, &mut level)?;
+        match self {
+            Self::PointDirac => apply_hyperfine_shift(data, cache_dir, state, &mut level)?,
+            Self::BoundQed => apply_bound_qed_hyperfine_shift(data, state, &mut level)?,
+        }
         Ok(level)
     }
 }
 
-// CODATA Table V. Missing theoretical Bethe logarithms are not zero.
+fn resolve_nucleus(data: &AtomData) -> Option<&'static NuclearRecord> {
+    if let Some(rec) = data.nuclear_record() {
+        return Some(rec);
+    }
+    let a = data.mass_amu.value.round();
+    if a < 1.0 || a > 300.0 {
+        return None;
+    }
+    let rec = NuclearData::get(data.atomic_number(), a as u32)?;
+    ((data.mass_amu.value - rec.mass_u.value).abs() < 1.0e-3).then_some(rec)
+}
+
+fn harmonic(n: usize) -> f64 {
+    (1..=n).map(|i| 1.0 / i as f64).sum()
+}
+
+/// Digamma plus Euler constant: ψ(n) + γ = H_{n-1}.
+fn psi_plus_gamma(n: usize) -> f64 {
+    (1..n).map(|i| 1.0 / i as f64).sum()
+}
+
+// CODATA 2022 Table V. Missing theoretical Bethe logarithms are not zero.
 fn bethe_log(n: usize, l: usize) -> Result<f64> {
     Ok(match (n, l) {
         (1, 0) => 2.984_128_556,
@@ -91,43 +140,511 @@ fn bethe_log(n: usize, l: usize) -> Result<f64> {
     })
 }
 
+// CODATA 2022 Table VI (π × G_REC(α)) and exact g0 + g1/n extrapolation from n=4, 5 for n=6, 8.
+fn pi_g_rec(n: usize, l: usize, kappa: i32) -> f64 {
+    match (n, l, kappa) {
+        (1, 0, -1) => 9.720,
+        (2, 0, -1) => 14.899,
+        (3, 0, -1) => 15.242,
+        (4, 0, -1) => 15.115,
+        (5, 0, -1) => 14.941,
+        (n, 0, -1) if n > 5 => 14.245 + 3.48 / n as f64,
+        (2, 1, 1) => 1.5097,
+        (2, 1, -2) => -2.1333,
+        _ => 0.0,
+    }
+}
+
+// CODATA 2022 Table VII: G_SE(α).
+fn g_se(n: usize, l: usize, kappa: i32) -> Result<f64> {
+    Ok(match (n, l, kappa) {
+        (1, 0, -1) => -30.290_240,
+        (2, 0, -1) => -31.185_150,
+        (3, 0, -1) => -31.047_70,
+        (4, 0, -1) => -30.912_0,
+        (6, 0, -1) => -30.711,
+        (8, 0, -1) => -30.606,
+        (2, 1, 1) => -0.973_50,
+        (2, 1, -2) => -0.486_50,
+        (4, 1, 1) => -1.164_0,
+        (4, 1, -2) => -0.609_0,
+        (4, 2, -3) => 0.031_63,
+        (6, 2, -3) => 0.034_17,
+        (8, 2, 2) => 0.007_940,
+        (8, 2, -3) => 0.034_84,
+        (12, 2, 2) => 0.009_130,
+        (12, 2, -3) => 0.035_12,
+        _ => bail!("no tabulated G_SE(α) for n={n}, l={l}, kappa={kappa}"),
+    })
+}
+
+// CODATA 2022 Table VIII: G_VP^(1)(α). Vanishes to 6 decimals for D states.
+fn g_vp1(n: usize, l: usize, kappa: i32) -> f64 {
+    match (n, l, kappa) {
+        (1, 0, -1) => -0.618_724,
+        (2, 0, -1) => -0.808_872,
+        (3, 0, -1) => -0.814_530,
+        (4, 0, -1) => -0.806_579,
+        (6, 0, -1) => -0.791_450,
+        (8, 0, -1) => -0.781_197,
+        (2, 1, 1) => -0.064_006,
+        (2, 1, -2) => -0.014_132,
+        (4, 1, 1) => -0.080_007,
+        (4, 1, -2) => -0.017_666,
+        _ => 0.0,
+    }
+}
+
+// CODATA 2022 Table IX: N(nℓ) for two-photon B_61 and nuclear E_nucl^(7).
+fn n_b61(n: usize, l: usize) -> Result<f64> {
+    Ok(match (n, l) {
+        (1, 0) => 17.855_672_03,
+        (2, 0) => 12.032_141_58,
+        (3, 0) => 10.449_809,
+        (4, 0) => 9.722_413,
+        (6, 0) => 9.031_832,
+        (8, 0) => 8.697_639,
+        (2, 1) => 0.003_300_635,
+        (4, 1) => -0.000_394_332,
+        _ => bail!("no tabulated N(nℓ) for n={n}, l={l}"),
+    })
+}
+
+// CODATA 2022 Table X: two-photon remainder coefficient B_60(nℓ_j).
+fn b60(n: usize, l: usize, kappa: i32) -> Result<f64> {
+    Ok(match (n, l, kappa) {
+        (1, 0, -1) => -78.7,
+        (2, 0, -1) => -63.6,
+        (3, 0, -1) => -60.5,
+        (4, 0, -1) => -58.9,
+        (6, 0, -1) => -56.9,
+        (8, 0, -1) => -55.9,
+        (2, 1, 1 | -2) => -1.8,
+        (4, 1, 1 | -2) => -2.5,
+        (4, 2, -3) => 0.178,
+        (6, 2, -3) => 0.207,
+        (8, 2, 2) => 0.245,
+        (8, 2, -3) => 0.221,
+        (12, 2, 2) => 0.259,
+        (12, 2, -3) => 0.235,
+        _ => bail!("no tabulated B_60 for n={n}, l={l}, kappa={kappa}"),
+    })
+}
+
+// CODATA 2022 Sec. III A (two-photon B_71(nS) from B_71(1S) = -116 and exact n-difference).
+fn b71_s(n: usize) -> f64 {
+    let nf = n as f64;
+    let diff = PI
+        * (427.0 / 36.0 - 16.0 / 3.0 * LN_2)
+        * (0.75 - 1.0 / nf + 1.0 / (4.0 * nf * nf) + psi_plus_gamma(n) - nf.ln());
+    -116.0 + diff
+}
+
 fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> {
     let n = state.n as f64;
     let l = state.l as f64;
-    let za = data.z_net_f() * ALPHA_FS;
-    let mu = data.hartree_mu_cm() / HA_TO_CM; // m_r/m_e
+    let z = data.z_net_f();
+    let za = z * ALPHA_FS;
+    let mu = data.hartree_mu_cm() / HA_TO_CM; // m_r / m_e
     if za >= 0.1 || !(0.5..1.0).contains(&mu) {
         bail!("bound QED requires a light one-electron atom (Zα < 0.1) with a finite nuclear mass");
     }
-    let log_k = bethe_log(state.n, state.l)?;
-    let log_za = -2.0 * za.ln();
-    let kappa = kappa_for(state.l, state.j) as f64;
+    let kappa_i = kappa_for(state.l, state.j);
+    let kappa = kappa_i as f64;
     let s = state.l == 0;
+    let is_p = state.l == 1;
+    let j_half = (state.j - 0.5).abs() < 1.0e-9;
 
-    // Eqs. 30–31, first kinematic correction after reduced mass. m_e/M = 1 - mu.
-    let kinetic = -0.5 * (1.0 - mu) * (binding_cm / HA_TO_CM * ALPHA_FS).powi(2);
+    let log_k = bethe_log(state.n, state.l)?;
+    let g_se_val = g_se(state.n, state.l, kappa_i)?;
+    let b60_val = b60(state.n, state.l, kappa_i)?;
+    let n_b61_val = if s || is_p { n_b61(state.n, state.l)? } else { 0.0 };
 
-    // Eqs. 35–40, self-energy plus Uehling vacuum polarization.
-    let a40 = -4.0 / 3.0 * log_k;
-    let radiative = if s {
-        4.0 / 3.0 * (log_za - mu.ln()) + a40 + 10.0 / 9.0 - 4.0 / 15.0
-            + za * PI * (139.0 / 32.0 - 2.0 * LN_2 + 5.0 / 48.0)
-    } else {
-        a40 - 1.0 / (2.0 * mu * kappa * (2.0 * l + 1.0))
-    };
+    let eta = (1.0 - mu) / mu; // m_e / m_N
+    let me_c2_au = C_AU * C_AU; // m_e c^2 in Hartrees
+    let log_za = -2.0 * za.ln(); // ln((Zα)^{-2})
+    let cal_l = log_za - mu.ln(); // ln((m_e/m_r)(Zα)^{-2})
+    let n3 = n.powi(3);
+    let mu3 = mu.powi(3);
+    let za2 = za * za;
+    let za4 = za2 * za2;
+    let za5 = za4 * za;
+    let za6 = za4 * za2;
+    let alpha_over_pi = ALPHA_FS / PI;
 
-    // Eqs. 32–33. eta = m_e/m_N. The mass logarithms use the same
-    // reduced mass as the Dirac term, including for a different isotope.
-    let eta = (1.0 - mu) / mu;
-    let salpeter = -8.0 / 3.0 * log_k
+    let nucleus = resolve_nucleus(data);
+    let spin_nuc = nucleus.map_or(data.nuclear_spin_i.value, |r| r.spin.value);
+    let r_rms_fm = nucleus.and_then(|r| r.r_rms_fm.as_ref()).map_or(0.0, |r| r.value);
+
+    // 1. Finite-mass relativistic kinetic & Darwin-Foldy / Barker-Glover spin terms
+    //    (CODATA 2022 Eqs. for E_M(H) and E_M(D)).
+    let e_kin = -0.5 * (1.0 - mu) * (binding_cm / HA_TO_CM * ALPHA_FS).powi(2);
+    let df_factor = if s && (spin_nuc - 0.5).abs() < 1.0e-6 { 0.0 } else { 1.0 };
+    let e_spin_recoil =
+        df_factor / (kappa * (2.0 * l + 1.0)) * za4 * mu3 * eta * eta / (2.0 * n3) * me_c2_au;
+
+    // 2. Leading relativistic recoil E_S (Salpeter).
+    let salpeter_bracket = -8.0 / 3.0 * log_k
         + if s {
-            let harmonic: f64 = (1..=state.n).map(|i| 1.0 / i as f64).sum();
-            let a_n = -2.0 * (2.0 / n).ln() - 2.0 + 1.0 / n - 2.0 * harmonic;
-            let mass_log = -mu.ln() + eta.powi(2) * (1.0 - mu).ln();
-            log_za / 3.0 - 1.0 / 9.0 - 7.0 / 3.0 * a_n - 2.0 * mass_log / (1.0 - eta.powi(2))
+            let a_n = -2.0 * (2.0 / n).ln() - 2.0 + 1.0 / n - 2.0 * harmonic(state.n);
+            let mass_log = -mu.ln() + eta * eta * (1.0 - mu).ln();
+            log_za / 3.0 - 1.0 / 9.0 - 7.0 / 3.0 * a_n - 2.0 * mass_log / (1.0 - eta * eta)
         } else {
             -7.0 / (3.0 * l * (l + 1.0) * (2.0 * l + 1.0))
         };
-    let scale = za.powi(4) * (mu / n).powi(3) / (PI * ALPHA_FS.powi(2));
-    Ok(kinetic + scale * (ALPHA_FS * radiative + za * eta * salpeter))
+    let e_salpeter = mu3 * eta * za5 / (PI * n3) * salpeter_bracket * me_c2_au;
+
+    // 3. Higher-order relativistic recoil E_R.
+    let er_lead = if s {
+        4.0 * LN_2 - 3.5
+    } else {
+        (3.0 - l * (l + 1.0) / (n * n)) * 2.0
+            / ((2.0 * l - 1.0) * (2.0 * l + 1.0) * (2.0 * l + 3.0))
+    };
+    let e_recoil_high =
+        za6 / n3 * eta * (er_lead + za * pi_g_rec(state.n, state.l, kappa_i) / PI) * me_c2_au;
+
+    // 4. One-photon self-energy E_SE^(2).
+    let scale_1loop = alpha_over_pi * za4 / n3 * mu3 * me_c2_au;
+    let a41 = if s { 4.0 / 3.0 } else { 0.0 };
+    let a40 = -4.0 / 3.0 * log_k
+        + if s { 10.0 / 9.0 } else { -1.0 / (2.0 * mu * kappa * (2.0 * l + 1.0)) };
+    let a50 = if s { (139.0 / 32.0 - 2.0 * LN_2) * PI } else { 0.0 };
+    let a62 = if s { -1.0 } else { 0.0 };
+    let a61 = if s {
+        4.0 * harmonic(state.n) + 28.0 / 3.0 * LN_2
+            - 4.0 * n.ln()
+            - 601.0 / 180.0
+            - 77.0 / (45.0 * n * n)
+    } else {
+        let p_term = if is_p {
+            ((n * n - 1.0) / (n * n)) * (2.0 / 15.0 + if j_half { 1.0 / 3.0 } else { 0.0 })
+        } else {
+            0.0
+        };
+        p_term
+            + (96.0 * n * n - 32.0 * l * (l + 1.0))
+                / (3.0
+                    * n
+                    * n
+                    * (2.0 * l - 1.0)
+                    * (2.0 * l)
+                    * (2.0 * l + 1.0)
+                    * (2.0 * l + 2.0)
+                    * (2.0 * l + 3.0))
+    };
+    let e_se = scale_1loop
+        * (a41 * cal_l + a40 + za * a50 + za2 * (a62 * cal_l * cal_l + a61 * cal_l + g_se_val));
+
+    // 5. One-photon vacuum polarization (Uehling + Wichmann-Kroll + muonic + hadronic).
+    let v40 = if s { -4.0 / 15.0 } else { 0.0 };
+    let v50 = if s { 5.0 * PI / 48.0 } else { 0.0 };
+    let v61 = if s { -2.0 / 15.0 } else { 0.0 };
+    let g_vp_r = if s {
+        19.0 / 45.0 - PI * PI / 27.0 + (1.0 / 16.0 - 31.0 * PI * PI / 2880.0) * PI * za
+    } else {
+        0.0
+    };
+    let e_vp = scale_1loop
+        * (v40 + za * v50 + za2 * (v61 * cal_l + g_vp1(state.n, state.l, kappa_i) + g_vp_r));
+    let e_mu_had_vp = if s {
+        scale_1loop * (-4.0 / 15.0) * ME_OVER_MMU * ME_OVER_MMU * (1.0 + 0.671)
+    } else {
+        0.0
+    };
+
+    // 6. Two-photon corrections E^(4).
+    let scale_2loop = alpha_over_pi * scale_1loop;
+    let b40_s_core = 1.5 * PI * PI * LN_2 - 10.0 * PI * PI / 27.0 - 2179.0 / 648.0 - 2.25 * ZETA_3;
+    let (b40, b50, b63, b62, b61, b72, b71) = if s {
+        let psig = psi_plus_gamma(state.n);
+        let b62 =
+            (16.0 / 9.0) * (71.0 / 60.0 - LN_2 + psig - n.ln() - 1.0 / n + 1.0 / (4.0 * n * n));
+        let b61 = 413_581.0 / 64_800.0 + 4.0 * n_b61_val / 3.0 + 2027.0 * PI * PI / 864.0
+            - 616.0 * LN_2 / 135.0
+            - 2.0 * PI * PI * LN_2 / 3.0
+            + 40.0 * LN_2 * LN_2 / 9.0
+            + ZETA_3
+            + (304.0 / 135.0 - 32.0 * LN_2 / 9.0)
+                * (0.75 + psig - n.ln() - 1.0 / n + 1.0 / (4.0 * n * n))
+            - 43.0 / 36.0
+            + 709.0 * PI * PI / 3456.0;
+        let b72 = (-427.0 / 144.0 + 4.0 * LN_2 / 3.0) * PI;
+        (b40_s_core, -21.554_47, -8.0 / 27.0, b62, b61, b72, b71_s(state.n))
+    } else {
+        let b40 = (0.5 * PI * PI * LN_2 - PI * PI / 12.0 - 197.0 / 144.0 - 0.75 * ZETA_3)
+            / (mu * kappa * (2.0 * l + 1.0));
+        let p_scale = (n * n - 1.0) / (n * n);
+        let b62 = if is_p { 4.0 / 27.0 * p_scale } else { 0.0 };
+        let b61 = if is_p {
+            4.0 / 3.0 * n_b61_val
+                + p_scale
+                    * (31.0 / 405.0 + if j_half { 1.0 / 3.0 } else { 0.0 } - 8.0 * LN_2 / 27.0)
+        } else {
+            0.0
+        };
+        let b71 = if is_p { PI * (427.0 / 432.0 - 4.0 * LN_2 / 9.0) * p_scale } else { 0.0 };
+        (b40, 0.0, 0.0, b62, b61, 0.0, b71)
+    };
+    let g4 = b60_val + za * (b72 * log_za * log_za + b71 * log_za);
+    let e_two_photon = scale_2loop
+        * (b40 + za * b50 + za2 * (b63 * cal_l.powi(3) + b62 * cal_l * cal_l + b61 * cal_l + g4));
+
+    // 7. Three-photon corrections E^(6).
+    let scale_3loop = alpha_over_pi * scale_2loop;
+    let pi2 = PI * PI;
+    let pi4 = pi2 * pi2;
+    let ln2_2 = LN_2 * LN_2;
+    let ln2_4 = ln2_2 * ln2_2;
+    let (c40, c50, c62, c61) = if s {
+        let c40 = -568.0 * LI4_HALF / 9.0 + 85.0 * ZETA_5 / 24.0
+            - 121.0 * pi2 * ZETA_3 / 72.0
+            - 84_071.0 * ZETA_3 / 2304.0
+            - 71.0 * ln2_4 / 27.0
+            - 239.0 * pi2 * ln2_2 / 135.0
+            + 4787.0 * pi2 * LN_2 / 108.0
+            + 1591.0 * pi4 / 3240.0
+            - 252_251.0 * pi2 / 9720.0
+            + 679_441.0 / 93_312.0;
+        (c40, -3.3, -2.0 / 3.0 * b40_s_core, 0.0)
+    } else {
+        let c40 = (-100.0 * LI4_HALF / 3.0 + 215.0 * ZETA_5 / 24.0
+            - 83.0 * pi2 * ZETA_3 / 72.0
+            - 139.0 * ZETA_3 / 18.0
+            - 25.0 * ln2_4 / 18.0
+            + 25.0 * pi2 * ln2_2 / 18.0
+            + 298.0 * pi2 * LN_2 / 9.0
+            + 239.0 * pi4 / 2160.0
+            - 17_101.0 * pi2 / 810.0
+            - 28_259.0 / 5184.0)
+            / (mu * kappa * (2.0 * l + 1.0));
+        let c61 = if is_p { 2.0 / 9.0 * ((n * n - 1.0) / (n * n)) * b40_s_core } else { 0.0 };
+        (c40, 0.0, 0.0, c61)
+    };
+    let e_three_photon = scale_3loop * (c40 + za * c50 + za2 * (c62 * cal_l * cal_l + c61 * cal_l));
+
+    // 8. Finite nuclear size and nuclear polarizability E_nucl.
+    let e_nucl = if r_rms_fm > 0.0 {
+        let r_bar = r_rms_fm / LBAR_C_FM;
+        let r_bar2 = r_bar * r_bar;
+        let r_n2 = 1.068_497 * r_bar;
+        let e_nucl4 = if s { (2.0 / 3.0) * za4 / n3 * mu3 * r_bar2 * me_c2_au } else { 0.0 };
+        let (e_nucl5, e_pol6) = if s {
+            match nucleus.map(|r| (r.z, r.a)) {
+                Some((1, 1)) => {
+                    let r_pf = PROTON_FRIAR_FM / LBAR_C_FM;
+                    let e5 = -(1.0 / 3.0) * za5 / n3 * mu3 * r_pf.powi(3) * me_c2_au;
+                    (e5, 0.393 * KHZ_TO_HA / n3)
+                }
+                Some((1, 2)) => {
+                    let r_pf = PROTON_FRIAR_FM / LBAR_C_FM;
+                    let r_nf = NEUTRON_FRIAR_FM / LBAR_C_FM;
+                    let e5 =
+                        -(1.0 / 3.0) * za5 / n3 * mu3 * (r_pf.powi(3) + r_nf.powi(3)) * me_c2_au
+                            - 21.78 * KHZ_TO_HA / n3;
+                    (e5, -0.541 * KHZ_TO_HA / n3)
+                }
+                _ => (0.0, 0.0),
+            }
+        } else {
+            (0.0, 0.0)
+        };
+        let fns6_br = if s {
+            -(2.0 / 3.0)
+                * (9.0 / (4.0 * n * n) - 3.0 - 1.0 / n + EULER_GAMMA + psi_plus_gamma(state.n)
+                    - (0.5 * n).ln()
+                    + (mu * r_n2 * za).ln())
+        } else if kappa_i == 1 {
+            (1.0 / 6.0) * (1.0 - 1.0 / (n * n))
+        } else {
+            0.0
+        };
+        let e_fns6 = za6 / n3 * mu3 * r_bar2 * fns6_br * me_c2_au;
+        let e_rad6 = if s {
+            (2.0 / 3.0) * ALPHA_FS * za5 / n3 * mu3 * r_bar2 * (4.0 * LN_2 - 5.0) * me_c2_au
+        } else {
+            0.0
+        };
+        let e_nucl7 = if s {
+            (2.0 / 3.0) * ALPHA_FS * za6 / (PI * n3)
+                * mu3
+                * r_bar2
+                * (-2.0 / 3.0 * log_za * log_za + (mu * r_bar).ln().powi(2))
+                * me_c2_au
+        } else if is_p {
+            let p_scale = 1.0 - 1.0 / (n * n);
+            (1.0 / 6.0) * ALPHA_FS * za6 / (PI * n3)
+                * mu3
+                * r_bar2
+                * p_scale
+                * (8.0 / 9.0 * log_za - 8.0 / 9.0 * LN_2
+                    + 11.0 / 27.0
+                    + if kappa_i == 1 { 1.0 } else { 0.0 }
+                    + 4.0 * n * n / (n * n - 1.0) * n_b61_val)
+                * me_c2_au
+        } else {
+            0.0
+        };
+        e_nucl4 + e_nucl5 + e_fns6 + e_pol6 + e_rad6 + e_nucl7
+    } else {
+        0.0
+    };
+
+    // 9. Radiative-recoil corrections E_RR.
+    let e_rr = if s {
+        mu3 * eta * ALPHA_FS * za5 / (pi2 * n3)
+            * (6.0 * ZETA_3 - 2.0 * pi2 * LN_2 + 35.0 * pi2 / 36.0 - 448.0 / 27.0
+                + (2.0 / 3.0) * PI * za * log_za * log_za)
+            * me_c2_au
+    } else {
+        0.0
+    };
+
+    // 10. Nucleus self-energy E_SEN.
+    let e_sen = (4.0 * z * z * ALPHA_FS * za4 / (3.0 * PI * n3))
+        * mu3
+        * eta
+        * eta
+        * (if s { (1.0 / (eta * mu * za2)).ln() } else { 0.0 } - log_k)
+        * me_c2_au;
+
+    Ok(e_kin
+        + e_spin_recoil
+        + e_salpeter
+        + e_recoil_high
+        + e_se
+        + e_vp
+        + e_mu_had_vp
+        + e_two_photon
+        + e_three_photon
+        + e_nucl
+        + e_rr
+        + e_sen)
+}
+
+/// Analytic relativistic + bound-state QED magnetic-dipole hyperfine constant `A` (MHz)
+/// for a bare-nucleus light one-electron atom (`Zα < 0.1`):
+/// exact Dirac point-nucleus matrix element (Shabaev 1994 / Rose 1961), reduced-mass
+/// scaling (`μ³` spin/contact, `μ²` orbital), Schwinger/QED electron anomaly `a_e`,
+/// Kroll–Pollock `α(Zα)` and Brodsky–Erickson `α(Zα)²/π` logarithmic terms on `nS`,
+/// and exponential-dipole Zemach finite-size shift from the evaluated nuclear `r_rms`.
+fn bound_qed_hyperfine_a_mhz(
+    data: &AtomData,
+    state: &StateSpec,
+    nucleus: &NuclearRecord,
+) -> Result<f64> {
+    let i = nucleus.spin.value;
+    let mu_n = nucleus
+        .mu_n
+        .as_ref()
+        .filter(|m| m.value != 0.0)
+        .ok_or_else(|| anyhow::anyhow!("no nonzero nuclear magnetic moment for {}", data.species))?
+        .value;
+    let z = data.z_net_f();
+    let za = z * ALPHA_FS;
+    let mu = data.hartree_mu_cm() / HA_TO_CM;
+    let kappa_i = kappa_for(state.l, state.j);
+    let kap = kappa_i as f64;
+    let ak = kappa_i.unsigned_abs() as f64;
+    let n = state.n as f64;
+    let nr = n - ak;
+    let gam = (ak * ak - za * za).sqrt();
+    let cap_n = (n * n - 2.0 * nr * (ak - gam)).sqrt();
+    let j = state.j;
+
+    // 2 α² Z³ (m_e/m_p) (μ_N / I) (c R_∞) in MHz. Note c R_∞ = HA_TO_MHZ / 2.
+    let pref = ALPHA_FS * ALPHA_FS * z.powi(3) * M_E_OVER_M_P * (mu_n / i) * HA_TO_MHZ;
+    let dirac_rel = kap * (2.0 * kap * (gam + nr) - cap_n)
+        / (j * (j + 1.0) * cap_n.powi(4) * gam * (4.0 * gam * gam - 1.0));
+    let factor = if state.l == 0 {
+        let log_za = -2.0 * za.ln();
+        let qed = ELECTRON_ANOMALY_AE
+            + ALPHA_FS * za * (LN_2 - 2.5)
+            + (ALPHA_FS * za * za / PI)
+                * (-2.0 / 3.0 * log_za * log_za
+                    + (37.0 / 72.0 + 4.0 / 15.0 - 8.0 / 3.0 * LN_2) * log_za);
+        // Dipole nuclear form factor Zemach radius r_Z = 35 / (8 sqrt(12)) r_rms.
+        let r_rms_fm = nucleus.r_rms_fm.as_ref().map_or(0.0, |r| r.value);
+        let r_z_fm = (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm;
+        let zemach = -2.0 * z * mu * (r_z_fm / A0_FM);
+        mu.powi(3) * (1.0 + qed + zemach)
+    } else {
+        let spin_frac = 1.0 / (2.0 * kap);
+        let orb_frac = 1.0 - spin_frac;
+        mu.powi(2) * orb_frac + mu.powi(3) * (1.0 + ELECTRON_ANOMALY_AE) * spin_frac
+    };
+    Ok(pref * dirac_rel * factor)
+}
+
+/// Analytic hydrogenic electric-quadrupole hyperfine constant `B` (MHz) for `J >= 1, I >= 1`.
+fn bound_qed_hyperfine_b_mhz(
+    data: &AtomData,
+    state: &StateSpec,
+    nucleus: &NuclearRecord,
+) -> Result<Option<f64>> {
+    if state.j < 1.0 || nucleus.spin.value < 1.0 {
+        return Ok(None);
+    }
+    let q_barn = nucleus
+        .q_barn
+        .as_ref()
+        .ok_or_else(|| anyhow::anyhow!("F-resolved energy requires the quadrupole constant B (no evaluated nuclear quadrupole moment Q_barn)"))?
+        .value;
+    let z = data.z_net_f();
+    let mu = data.hartree_mu_cm() / HA_TO_CM;
+    let n = state.n as f64;
+    let l = state.l as f64;
+    let j = state.j;
+    const MHZ_PER_BARN: f64 = HA_TO_MHZ * 1.0e-28 / (A0_M * A0_M);
+    let inv_r3 = (z * mu / n).powi(3) / (l * (l + 0.5) * (l + 1.0));
+    Ok(Some(MHZ_PER_BARN * q_barn * ((2.0 * j - 1.0) / (2.0 * j + 2.0)) * inv_r3))
+}
+
+fn apply_bound_qed_hyperfine_shift(
+    data: &AtomData,
+    state: &StateSpec,
+    level: &mut AlkaliLevel,
+) -> Result<()> {
+    let Some(f) = state.f else { return Ok(()) };
+    let nucleus = resolve_nucleus(data)
+        .ok_or_else(|| anyhow::anyhow!("no evaluated nuclear spin for {}", data.species))?;
+    let i = nucleus.spin.value;
+    state.check_hyperfine_f(i, false)?;
+    let (a_mhz, b_mhz, a_methods, source, kind) =
+        if let Some(stored) = stored_hyperfine(data, state, nucleus) {
+            (stored.a_mhz, None, stored.methods.to_vec(), stored.source, stored.kind)
+        } else {
+            let a_mhz = bound_qed_hyperfine_a_mhz(data, state, nucleus)?;
+            let b_mhz = bound_qed_hyperfine_b_mhz(data, state, nucleus)?;
+            (
+                a_mhz,
+                b_mhz,
+                vec![Method::HydrogenAnalytic, Method::BoundStateQed],
+                "hydrogenic bound-state QED".to_owned(),
+                "calculated",
+            )
+        };
+    let mut hfs_methods = a_methods;
+    Method::extend(&mut hfs_methods, [Method::AngularAlgebra]);
+    Method::extend(&mut level.methods, hfs_methods.iter().copied());
+    let shift_mhz = magnetic_dipole_shift(a_mhz, f, i, state.j)
+        + b_mhz.map_or(0.0, |b| electric_quadrupole_shift(b, f, i, state.j));
+    level.energy_au += shift_mhz / HA_TO_MHZ;
+    if !level.energy_au.is_finite() || level.energy_au >= 0.0 {
+        bail!("F={f} is unbound after the hyperfine shift");
+    }
+    level.binding_energy_cm = -level.energy_au * HA_TO_CM;
+    level.binding_energy_ghz -= shift_mhz / 1000.0;
+    level.nu = data.z_net_f() * (data.r_mu_cm.value / level.binding_energy_cm).sqrt();
+    level.quantum_defect = level.n as f64 - level.nu;
+    level.hyperfine = Some(AlkaliHyperfineShift {
+        methods: hfs_methods,
+        f,
+        a_mhz,
+        b_mhz,
+        shift_mhz,
+        kind: kind.into(),
+        source,
+    });
+    Ok(())
 }

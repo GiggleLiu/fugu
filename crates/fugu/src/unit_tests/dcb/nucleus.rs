@@ -35,12 +35,12 @@ fn test_nucleus_point_light_fallback_explicit_and_unlisted_isotopes() {
     // Point nucleus exact -Z/r
     assert!((NuclearModel::Point.potential_au(19, 0.25) + 76.0).abs() < 1.0e-14);
 
-    // Light nucleus (1H, r_rms = 0.8783 fm < default t = 2.3 fm) triggers small-a fallback cleanly
+    // Light nucleus (1H, CODATA 2022 r_rms = 0.84075 fm < default t = 2.3 fm) triggers small-a fallback cleanly
     let h1 = NuclearModel::standard_fermi(1, Some(1));
     let NuclearModel::Fermi { r_rms_fm, a_bohr, .. } = h1 else {
         panic!("expected Fermi");
     };
-    assert!((r_rms_fm - 0.8783).abs() < 1.0e-4, "1H r_rms={r_rms_fm}");
+    assert!((r_rms_fm - 0.84075).abs() < 1.0e-5, "1H r_rms={r_rms_fm}");
     assert!(a_bohr > 0.0 && h1.potential_au(1, 0.0) < 0.0);
 
     // Explicit (b_fm, a_fm) constructor recovers Kozhedub U-238 r_rms

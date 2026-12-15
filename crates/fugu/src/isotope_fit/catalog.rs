@@ -105,8 +105,11 @@ impl IsotopeShiftData {
         };
         atom.mass_amu = quantity(&nucleus.mass_u, "u");
         atom.nuclear_spin_i = quantity(&nucleus.spin, "dimensionless");
-        atom.r_mu_cm.value =
-            crate::constants::reduced_rydberg_cm(nucleus.mass_u.value, atom.z_net as usize);
+        atom.r_mu_cm.value = if atom.atomic_number() == atom.z_net {
+            crate::constants::bare_nucleus_rydberg_cm(nucleus.mass_u.value, atom.atomic_number())
+        } else {
+            crate::constants::reduced_rydberg_cm(nucleus.mass_u.value, atom.z_net as usize)
+        };
         atom.r_mu_cm.source = "Reduced mass from the evaluated nuclear table".into();
         atom.ground_hfs_ghz = None;
         atom.core_hfs_ghz = None;
