@@ -409,8 +409,13 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
                 .as_ref()
                 .is_some_and(|h| h.methods.contains(&crate::Method::BoundStateQed))
             {
-                "Electronic spectrum uses reduced mass only (further recoil, finite nuclear size and Lamb-shift QED are omitted); hyperfine shift includes analytic relativistic QED and dipole-form-factor Zemach/recoil corrections. Model uncertainty is unquantified."
-                    .to_string()
+                if lv.l == 0 {
+                    "Electronic spectrum uses reduced mass only (further recoil, finite nuclear size and Lamb-shift QED are omitted); hyperfine shift includes analytic relativistic QED and dipole-form-factor Zemach corrections. Model uncertainty is unquantified."
+                        .to_string()
+                } else {
+                    "Electronic spectrum uses reduced mass only (further recoil, finite nuclear size and Lamb-shift QED are omitted); hyperfine shift includes analytic relativistic QED and nuclear spin-orbit recoil corrections. Model uncertainty is unquantified."
+                        .to_string()
+                }
             } else {
                 crate::alkali::POINT_DIRAC_LIMITS.to_string()
             };

@@ -129,11 +129,16 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     );
     assert_ne!(tr_default["electronic_spectrum"], tr_qed["electronic_spectrum"]);
 
-    // Point-Dirac levels with bound-state QED hyperfine shifts distinguish electronic vs hyperfine caveats.
+    // Point-Dirac levels with bound-state QED hyperfine shifts distinguish electronic vs hyperfine caveats,
+    // reporting Zemach finite-size corrections only for S states and spin-orbit recoil for l >= 1.
     let s2 = run_json(&["level", "1H", "2S1/2_F1"]);
-    let caveat = s2["uncertainty"]["caveat"].as_str().unwrap();
-    assert!(caveat.contains("Electronic spectrum uses reduced mass only"), "{caveat}");
-    assert!(caveat.contains("hyperfine shift includes analytic relativistic QED"), "{caveat}");
+    let caveat_s = s2["uncertainty"]["caveat"].as_str().unwrap();
+    assert!(caveat_s.contains("Electronic spectrum uses reduced mass only"), "{caveat_s}");
+    assert!(caveat_s.contains("Zemach"), "{caveat_s}");
+    let p2 = run_json(&["level", "1H", "2P1/2_F1"]);
+    let caveat_p = p2["uncertainty"]["caveat"].as_str().unwrap();
+    assert!(caveat_p.contains("spin-orbit recoil"), "{caveat_p}");
+    assert!(!caveat_p.contains("Zemach"), "{caveat_p}");
 
     // Diffuse scaled hydrogen transitions preserve per-endpoint anchor provenance.
     let tr_10s = run_json(&["transition", "1H", "10S1/2_F1", "10S1/2_F0"]);

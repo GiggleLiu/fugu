@@ -568,11 +568,7 @@ fn hyperfine_a_inner(
     let magnetization_model: HyperfineMagnetizationModel =
         UniformBall::from_nuclear_model(&cfg.nuclear).into();
     let targets = if principal {
-        if state.l <= 1 {
-            vec![(-1, 0), (1, 0), (-2, 0)]
-        } else {
-            vec![(2, 0), (-3, 0)]
-        }
+        EA_CHANNELS.map(|k| (k, 0)).to_vec()
     } else if state.l >= 1 {
         // Both fine-structure partners (j = l ± 1/2) share the exact same cavity `(r_max, n_spans)`
         // and closed-shell CCSD core; solve them together to halve excited-state wall time.
@@ -582,9 +578,7 @@ fn hyperfine_a_inner(
     };
     #[cfg(not(target_arch = "wasm32"))]
     let box_cfg = (cfg.r_max, cfg.n_spans, cfg.l_max);
-    let solve = || {
-        solve_hyperfine_table(cfg, (kappa, ordinal), principal, &targets, spin, mu.value, q_value)
-    };
+    let solve = || solve_hyperfine_table(cfg, (kappa, ordinal), &targets, spin, mu.value, q_value);
     #[cfg(not(target_arch = "wasm32"))]
     let table = if let Some(dir) = cache_dir {
         let key = (
@@ -906,11 +900,9 @@ fn localized_df_orbital(
     Ok(bare)
 }
 
-#[allow(clippy::too_many_arguments)]
 fn solve_hyperfine_table(
     cfg: DcbConfig,
     requested: (i32, usize),
-    principal: bool,
     targets: &[(i32, usize)],
     spin: f64,
     mu: f64,
@@ -966,27 +958,18 @@ fn solve_hyperfine_table(
             *entry = ord + 1;
         }
     }
-    let fno_valence_states: Vec<_> = if principal {
-        EA_CHANNELS
-            .into_iter()
-            .filter(|k| full.virt_by_kap.get(k).is_some_and(|orbs| !orbs.is_empty()))
-            .map(|k| (k, 0))
-            .collect()
-    } else {
-        requested_in_space
-    };
     let m1_full = reduced_m1_matrix(&df, &full, ball);
     let (d_m1_core, d_m1_val) = operator_response_virtual_rdms(
         &full,
         &m1_full,
-        &fno_valence_states,
+        &requested_in_space,
         &frozen_valence_by_kappa,
     );
     let fno = FnoConfig {
         l_max,
         n_virt_keep_per_kappa: n_fno,
         frozen_valence_by_kappa,
-        valence_states: fno_valence_states,
+        valence_states: requested_in_space,
         compute_fno_mp2_diagnostics: false,
         kernel_rank_tol: solver_cfg.kernel_rank_tol,
         min_secondary_per_kappa: 4,
