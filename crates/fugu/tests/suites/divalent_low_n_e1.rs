@@ -158,6 +158,31 @@ fn test_excited_energies_are_independent_of_ground_catalog_label() {
 }
 
 #[test]
+fn test_invalid_fno_threshold_is_rejected_before_cache_lookup() {
+    let dir =
+        std::env::temp_dir().join(format!("fugu-invalid-fno-threshold-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let cfg_none = LowNE1Config { occ_threshold: None, ..helium_config() };
+    let cached = fugu::solve_low_n_e1_cached(2, 4, None, &cfg_none, Some(&dir)).unwrap();
+    assert_eq!(cached.method(), fugu::Method::DcbCi);
+
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1e-6] {
+        let bad_cfg = LowNE1Config { occ_threshold: Some(bad), ..cfg_none.clone() };
+        assert!(
+            solve_low_n_e1(2, 4, None, &bad_cfg).is_err(),
+            "solve_low_n_e1 must reject occ_threshold={bad:?}"
+        );
+        assert!(
+            fugu::solve_low_n_e1_cached(2, 4, None, &bad_cfg, Some(&dir)).is_err(),
+            "solve_low_n_e1_cached must reject occ_threshold={bad:?} before cache lookup"
+        );
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn test_unsupported_species_are_rejected() {
     for (z, mass) in [(30, 64), (48, 114), (80, 202)] {
         let err = solve_low_n_e1(z, mass, None, &LowNE1Config::default()).unwrap_err();

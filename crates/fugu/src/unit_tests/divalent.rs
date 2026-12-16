@@ -262,6 +262,46 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
 }
 
 #[test]
+fn test_coreless_helium_e1_dispatch_and_gj_report_dcb_ci() {
+    let mut data = load_atom("88Sr").unwrap();
+    data.species = "4He".into();
+    data.z.value = 2.0;
+    data.mass_amu.value = 4.00260325413;
+    let he_cfg = LowNE1Config {
+        r_max: 22.0,
+        n_spans: 10,
+        l_max: 1,
+        n_orb_per_kappa: 3,
+        n_roots_per_sector: 2,
+        occ_threshold: None,
+        id_tolerance_cm: 2000.0,
+        ..LowNE1Config::default()
+    };
+    let bare = solve_low_n_e1(2, 4, None, &he_cfg).unwrap();
+    let e_1p1 = bare.states.iter().find(|s| (s.j, s.parity, s.root) == (1, 1, 1)).unwrap().e_ci_cm;
+    data.ip_cm.value = e_1p1 + 30_000.0;
+    let levels = BTreeMap::from([("1_1S0".into(), 0.0), ("2_1P1".into(), e_1p1)]);
+    data.mqdt.as_mut().unwrap().low_n_levels_cm = levels.clone();
+    let atom = DivalentAtom::new(data).unwrap();
+    populate_ci(&atom, &levels, &he_cfg);
+
+    let s0 = level(&atom, "1_1S0");
+    let mut p1 = level(&atom, "2_1P1");
+    assert_eq!(atom.e1_source(&s0, &p1), E1Source::Ci);
+    assert_eq!(atom.e1_source(&s0, &p1).method(), Method::DcbCi);
+    assert!(atom.reduced_e1(&s0, &p1).abs() > 0.1);
+    let prov = atom.provenance_for_e1(&s0, &p1);
+    assert!(
+        prov.notes.as_deref().is_some_and(|n| n.contains("coreless")),
+        "expected coreless CI provenance note, got {:?}",
+        prov.notes
+    );
+    atom.resolve_correlated_gj(&mut p1);
+    assert_eq!(p1.field_methods.get("lande_gj"), Some(&vec![Method::DcbCi]));
+    assert!((p1.lande_gj - 1.0).abs() < 1e-2, "He 2_1P1 g_J={}", p1.lande_gj);
+}
+
+#[test]
 fn test_unsupported_species_e1_dispatch_uses_literature() {
     let mut data = load_atom("174Yb").unwrap();
     data.z.value = 80.0;

@@ -1003,10 +1003,14 @@ impl DivalentAtom {
         let (a, b) = (lv1.display_label(), lv2.display_label());
         let (low_a, low_b) = (levels.contains_key(&a), levels.contains_key(&b));
         if low_a && low_b {
-            if let Some(d) =
-                self.low_n_e1_table().as_ref().ok().and_then(|table| table.amplitude(&a, &b))
-            {
-                return (E1Source::DeaEomCcsd, Some(d));
+            if let Ok(table) = self.low_n_e1_table() {
+                if let Some(d) = table.amplitude(&a, &b) {
+                    let source = match table.method() {
+                        Method::DcbCi => E1Source::Ci,
+                        _ => E1Source::DeaEomCcsd,
+                    };
+                    return (source, Some(d));
+                }
             }
         }
         if let Some(d_known) = self.low_lying_resonance_e1(lv1, lv2) {
@@ -1106,7 +1110,7 @@ impl DivalentAtom {
             };
             let method = match source {
                 E1Source::DeaEomCcsd => "four-component relativistic DEA-EOM-CCSD(2p+3p1h) on the X^{2+} CCSD core with (4p2h) IP hole self-energy and MP2 CBS remainder",
-                E1Source::Ci => "four-component frozen-core Dirac–Fock FE-DVR basis, two-valence CI with Brueckner orbitals and static RPA dressing",
+                E1Source::Ci => "four-component relativistic two-electron CI in a Dirac-Fock B-spline basis (coreless limit)",
                 E1Source::CoulombLowLevel => "one-electron Coulomb integral used for a low-lying level, outside its tested range",
                 _ => "channel-weighted MQDT + Simpson Numerov E1 integral",
             };

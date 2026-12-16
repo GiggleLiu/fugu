@@ -298,15 +298,12 @@ fn comparison_config(cfg: &LowNE1Config) -> LowNE1Config {
     }
 }
 
-/// Solve the `J = 0..3` sectors of the unified four-component `DEA-EOM-CCSD(4p2h)/CBS` solver
-/// (or exact two-electron relativistic FCI for coreless `He`). A supplied catalog selects uniquely
-/// identified roots; without it, every requested bound root is retained.
-pub fn solve_low_n_e1(
+fn validate_low_n_e1_inputs(
     z: u32,
     mass_number: u32,
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
-) -> Result<LowNE1Table, String> {
+) -> Result<(), String> {
     if !low_n_e1_supported(z) {
         return Err(format!("Z={z} is outside the validated domain of the low-n E1 table"));
     }
@@ -317,15 +314,32 @@ pub fn solve_low_n_e1(
         || cfg.l_max < 1
         || cfg.n_orb_per_kappa == 0
         || cfg.n_roots_per_sector == 0
+        || cfg.occ_threshold.is_some_and(|t| !t.is_finite() || t < 0.0)
         || !cfg.core_min_energy_au.is_finite()
         || !cfg.id_tolerance_cm.is_finite()
         || cfg.id_tolerance_cm < 0.0
     {
-        return Err("invalid isotope, basis size, root count or identification tolerance".into());
+        return Err(
+            "invalid isotope, basis size, FNO threshold, root count or identification tolerance"
+                .into(),
+        );
     }
     if let Some(levels) = low_n_levels_cm {
         parse_catalog_levels(levels)?;
     }
+    Ok(())
+}
+
+/// Solve the `J = 0..3` sectors of the unified four-component `DEA-EOM-CCSD(4p2h)/CBS` solver
+/// (or exact two-electron relativistic FCI for coreless `He`). A supplied catalog selects uniquely
+/// identified roots; without it, every requested bound root is retained.
+pub fn solve_low_n_e1(
+    z: u32,
+    mass_number: u32,
+    low_n_levels_cm: Option<&BTreeMap<String, f64>>,
+    cfg: &LowNE1Config,
+) -> Result<LowNE1Table, String> {
+    validate_low_n_e1_inputs(z, mass_number, low_n_levels_cm, cfg)?;
     let mut table = solve_table(z, mass_number, low_n_levels_cm, cfg)?;
     if cfg.estimate_spread && low_n_levels_cm.is_some() && !table.amplitudes.is_empty() {
         let larger = comparison_config(cfg);
@@ -344,8 +358,9 @@ pub fn solve_low_n_e1_cached(
     cfg: &LowNE1Config,
     cache_dir: Option<&Path>,
 ) -> Result<LowNE1Table, String> {
+    validate_low_n_e1_inputs(z, mass_number, low_n_levels_cm, cfg)?;
     let solve = || solve_low_n_e1(z, mass_number, low_n_levels_cm, cfg);
-    let Some(dir) = cache_dir.filter(|_| low_n_e1_supported(z)) else { return solve() };
+    let Some(dir) = cache_dir else { return solve() };
     let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
     let hash = crate::disk_cache::fnv1a(&inputs);
     let path = dir.join(format!("divalent_low_n_e1_v4_z{z}_a{mass_number}_{hash:016x}.json"));
@@ -860,22 +875,45 @@ fn solve_table(
             .count();
         req.min_roots.max(n_2p).saturating_add(1).min(cap).max(req.min_roots.min(cap))
     };
-    let need_higher_root =
-        |roots: &[crate::dcb::cc::dea::DeaRightRoot], ground: f64, refs: &[f64]| -> bool {
-            let roots_cm: Vec<f64> = roots.iter().map(|r| (r.energy - ground) * HA_TO_CM).collect();
-            needs_higher_root(&roots_cm, refs, cfg.id_tolerance_cm)
-        };
+    let hole_ctx = cfg
+        .include_hole_self_energy
+        .then(|| std::sync::Arc::new(DeaHoleContext::new(ip_tables.clone(), cbs_rem.clone())));
+    // Discovery pass at each sector's midpoint energy locates candidate roots and guard boundaries;
+    // every retained root and potential identification competitor is then converged to `1e-7` at
+    // its own self-consistent energy `omega = E_a`.
+    let discovery_tol = if cfg.include_hole_self_energy { 1e-4 } else { 1e-7 };
+    let guard_horizon_for = |ground_ha: f64, refs: &[f64]| -> Option<(f64, f64)> {
+        let max_ref = refs.last().copied()?;
+        // Any root > 600 cm^-1 above the identification horizon `max_ref + tolerance` only serves
+        // as an upper guard; certifying it to `2e-4 Ha` (~44 cm^-1 residual, <1 cm^-1 energy)
+        // avoids spending dozens of Davidson iterations on distant intruder/continuum guard roots.
+        Some((ground_ha + (max_ref + cfg.id_tolerance_cm + 600.0) / HA_TO_CM, 2e-4))
+    };
     let needed_left_count =
         |energies: &[f64], ground: f64, refs: &[f64], min_left: usize| -> usize {
             let mut n_left = if levels.is_some() {
                 let mut max_idx = 0usize;
                 for &e_ref in refs {
-                    if let Some((idx, _)) = energies.iter().enumerate().min_by(|a, b| {
+                    if let Some((best_idx, best_e)) = energies.iter().enumerate().min_by(|a, b| {
                         let da = ((*a.1 - ground) * HA_TO_CM - e_ref).abs();
                         let db = ((*b.1 - ground) * HA_TO_CM - e_ref).abs();
                         da.total_cmp(&db)
                     }) {
-                        max_idx = max_idx.max(idx + 1);
+                        let best_dist = ((best_e - ground) * HA_TO_CM - e_ref).abs();
+                        // Converge the nearest root plus any competitor within (or within a
+                        // 600 cm^-1 self-consistency margin of) `identify`'s ambiguity window so
+                        // identification never hinges on an unconverged discovery-pass energy.
+                        let window = if best_dist > cfg.id_tolerance_cm {
+                            cfg.id_tolerance_cm + 600.0
+                        } else {
+                            (2.0 * best_dist).min(cfg.id_tolerance_cm) + 600.0
+                        };
+                        for (idx, &e) in energies.iter().enumerate() {
+                            if idx == best_idx || ((e - ground) * HA_TO_CM - e_ref).abs() <= window
+                            {
+                                max_idx = max_idx.max(idx + 1);
+                            }
+                        }
                     }
                 }
                 max_idx.max(min_left).min(energies.len())
@@ -908,6 +946,7 @@ fn solve_table(
                          mut right: Vec<crate::dcb::cc::dea::DeaRightRoot>,
                          ground_opt: Option<f64>,
                          refs: &[f64],
+                         cap: usize,
                          min_left: usize|
      -> Result<(Vec<DeaRoot>, Vec<RootMeta>), String> {
         let disc_omega = sec.hole_omega();
@@ -915,6 +954,31 @@ fn solve_table(
         let mut roots: Vec<DeaRoot> = Vec::new();
         loop {
             let cur_ground = ground_opt.unwrap_or_else(|| energies.first().copied().unwrap_or(0.0));
+            if levels.is_some() && right.len() < cap {
+                let roots_cm: Vec<f64> =
+                    energies.iter().map(|&e| (e - cur_ground) * HA_TO_CM).collect();
+                if needs_higher_root(&roots_cm, refs, cfg.id_tolerance_cm) {
+                    if !roots.is_empty() {
+                        if let Some(w_disc) = disc_omega {
+                            sec.set_hole_energy(w_disc).map_err(|e| e.to_string())?;
+                        }
+                    }
+                    let next_nr = (right.len() + 2).min(cap);
+                    let horizon = guard_horizon_for(cur_ground, refs);
+                    let expanded = sec
+                        .solve_right_with_horizon(next_nr, discovery_tol, horizon, &right)
+                        .map_err(|e| e.to_string())?;
+                    let old_len = right.len();
+                    if expanded.len() <= old_len {
+                        break;
+                    }
+                    for r in &expanded[old_len..] {
+                        energies.push(r.energy);
+                    }
+                    right = expanded;
+                    continue;
+                }
+            }
             let want = needed_left_count(&energies, cur_ground, refs, min_left);
             if want <= roots.len() {
                 break;
@@ -957,20 +1021,6 @@ fn solve_table(
         Ok((roots, meta))
     };
 
-    let hole_ctx = cfg
-        .include_hole_self_energy
-        .then(|| std::sync::Arc::new(DeaHoleContext::new(ip_tables.clone(), cbs_rem.clone())));
-    // Discovery pass at each sector's midpoint energy locates candidate roots and guard boundaries;
-    // every retained root is then converged to `1e-7` at its own self-consistent energy `omega = E_a`.
-    let discovery_tol = if cfg.include_hole_self_energy { 1e-4 } else { 1e-7 };
-    let guard_horizon_for = |ground_ha: f64, refs: &[f64]| -> Option<(f64, f64)> {
-        let max_ref = refs.last().copied()?;
-        // Any root > 600 cm^-1 above the identification horizon `max_ref + tolerance` only serves
-        // as an upper guard; certifying it to `2e-4 Ha` (~44 cm^-1 residual, <1 cm^-1 energy)
-        // avoids spending dozens of Davidson iterations on distant intruder/continuum guard roots.
-        Some((ground_ha + (max_ref + cfg.id_tolerance_cm + 600.0) / HA_TO_CM, 2e-4))
-    };
-
     // Solve the tiny (0, 0) ground sector first (with room for doubly-excited 0e intruders like
     // Ba 5d^2) so the exact correlated ground energy is known for the remaining sectors.
     let (ground_req, rest_reqs) = sectors_req
@@ -983,7 +1033,7 @@ fn solve_table(
         sec0.set_hole_context(ctx.clone(), omega_disc0).map_err(|e| e.to_string())?;
     }
     let cap0 = ground_req.max_roots.min(sec0.dimension());
-    let mut nr0 = if ground_req.ref_energies_cm.len() > 1 {
+    let nr0 = if ground_req.ref_energies_cm.len() > 1 {
         (ground_req.min_roots + 2).min(cap0)
     } else {
         initial_roots_for(&sec0, ground_req)
@@ -991,16 +1041,12 @@ fn solve_table(
     if nr0 == 0 {
         return Err("empty DEA ground sector".into());
     }
-    let mut right0 = sec0.solve_right(nr0, discovery_tol).map_err(|e| e.to_string())?;
-    let ground_est = right0.first().ok_or("empty DEA ground sector")?.energy;
-    let h0 = guard_horizon_for(ground_est, &ground_req.ref_energies_cm);
-    while nr0 < cap0 && need_higher_root(&right0, ground_est, &ground_req.ref_energies_cm) {
-        nr0 = (nr0 + 2).min(cap0);
-        right0 = sec0
-            .solve_right_with_horizon(nr0, discovery_tol, h0, &right0)
-            .map_err(|e| e.to_string())?;
+    let right0 = sec0.solve_right(nr0, discovery_tol).map_err(|e| e.to_string())?;
+    if right0.is_empty() {
+        return Err("empty DEA ground sector".into());
     }
-    let (roots0, meta0) = finish_sector(&mut sec0, right0, None, &ground_req.ref_energies_cm, 1)?;
+    let (roots0, meta0) =
+        finish_sector(&mut sec0, right0, None, &ground_req.ref_energies_cm, cap0, 1)?;
     let ground = roots0.first().ok_or("missing converged DEA ground root")?.energy;
 
     let solve_other = |req: &SectorRequest| -> Result<_, String> {
@@ -1016,21 +1062,16 @@ fn solve_table(
             sec.set_hole_context(ctx.clone(), omega_disc).map_err(|e| e.to_string())?;
         }
         let cap = req.max_roots.min(sec.dimension());
-        let mut nr = initial_roots_for(&sec, req);
+        let nr = initial_roots_for(&sec, req);
         if nr == 0 {
             return Ok(None);
         }
         let horizon = guard_horizon_for(ground, &req.ref_energies_cm);
-        let mut right = sec
+        let right = sec
             .solve_right_with_horizon(nr, discovery_tol, horizon, &[])
             .map_err(|e| e.to_string())?;
-        while nr < cap && need_higher_root(&right, ground, &req.ref_energies_cm) {
-            nr = (nr + 2).min(cap);
-            right = sec
-                .solve_right_with_horizon(nr, discovery_tol, horizon, &right)
-                .map_err(|e| e.to_string())?;
-        }
-        let (roots, meta) = finish_sector(&mut sec, right, Some(ground), &req.ref_energies_cm, 0)?;
+        let (roots, meta) =
+            finish_sector(&mut sec, right, Some(ground), &req.ref_energies_cm, cap, 0)?;
         Ok(Some((req.j, req.parity, sec, roots, meta)))
     };
 
