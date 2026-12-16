@@ -372,6 +372,21 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
         (p_orig - p_raw).abs() < 1e-12 && (p_rephased - p_raw).abs() < 1e-12,
         "closed E1 loop must be invariant under DEA eigenstate rephasing: raw={p_raw:.12e} orig={p_orig:.12e} rephased={p_rephased:.12e}"
     );
+
+    // Switching cache directories must reset `low_n_e1_phases` alongside `low_n_e1` so a newly
+    // attached table cannot inherit stale gauge signs from the previous table.
+    let switched = rephased
+        .clone()
+        .with_cache_dir(Some(std::path::PathBuf::from("/tmp/fugu-phase-reset-test")));
+    assert!(switched.low_n_e1_phases.get().is_none());
+    switched.low_n_e1.set(Ok(orig_table.clone())).unwrap();
+    assert!((loop_prod(&switched) - p_raw).abs() < 1e-12);
+
+    // Non-catalog Zeeman target (`7_3S1`, outside `low_n_levels_cm`) with `mj != 0` and `dn = 2`
+    // includes catalog basis levels (`6_3S1`, `4_3D1`, ...) and must resolve their correlated g_J
+    // independently of target eligibility.
+    let z_non_cat = sr.compute_zeeman_map(7, 0, 1, 1.0, 1.0, 0.0, 1000.0, 2, 2).unwrap();
+    assert!(z_non_cat.methods.contains(&Method::DeaEomCcsd));
 }
 
 #[test]

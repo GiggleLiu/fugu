@@ -340,8 +340,7 @@ impl SingleAtomManifold {
             bail!("|m_J| ({mj0}) exceeds J ({j0}) for {}", atom.data.species);
         }
         let mut lv0 = atom.level(n0, l0, s0, j0)?;
-        let resolve_low_n_gj = need_magnetic && atom.has_low_n_catalog_level(&lv0);
-        atom.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv0);
+        atom.resolve_correlated_gj_native(need_magnetic, &mut lv0);
         let dnu = (dn.max(2) as f64) + 0.6;
         let nu_lo = (lv0.nu - dnu).max(8.0);
         let nu_hi = lv0.nu + dnu;
@@ -359,7 +358,7 @@ impl SingleAtomManifold {
                     for n in n_lo..=n_hi {
                         if let Ok(mut lv) = atom.level(n, l, s, j) {
                             if lv.nu >= nu_lo && lv.nu <= nu_hi {
-                                atom.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv);
+                                atom.resolve_correlated_gj_native(need_magnetic, &mut lv);
                                 raw_levels.push(lv);
                             }
                         }

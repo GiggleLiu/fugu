@@ -314,6 +314,7 @@ impl DivalentAtom {
         if self.cache_dir != dir {
             self.cache_dir = dir;
             self.low_n_e1 = Arc::default();
+            self.low_n_e1_phases = Arc::default();
             self.closed_channel_e1 = Arc::default();
         }
         self
@@ -1687,7 +1688,7 @@ impl DivalentAtom {
             );
         }
         let resolve_target_gj = self.has_low_n_catalog_level(&lv0);
-        let resolve_basis_gj = resolve_target_gj && mj.abs() > 1.0e-12;
+        let resolve_basis_gj = mj.abs() > 1.0e-12;
         self.resolve_correlated_gj_native(resolve_target_gj, &mut lv0);
         let n_floor = self.ground_n().saturating_sub(1).max(1).min(n0);
         let n_lo = n0.saturating_sub(dn).max(n_floor);
@@ -1840,8 +1841,7 @@ impl DivalentAtom {
         let (nb, lb, sb, jb, mjb) = cfg.state_b;
         let mut lva0 = self.level(na, la, sa, ja)?;
         let mut lvb0 = self.level(nb, lb, sb, jb)?;
-        let resolve_low_n_gj = cfg.b_field_gauss.abs() >= 1.0e-12
-            && (self.has_low_n_catalog_level(&lva0) || self.has_low_n_catalog_level(&lvb0));
+        let resolve_low_n_gj = cfg.b_field_gauss.abs() >= 1.0e-12;
         self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lva0);
         self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lvb0);
 

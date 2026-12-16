@@ -892,50 +892,93 @@ fn direct_ip_self_energy_and_overlap_diag(
     Some((crate::linalg::matmul(b, &x), crate::linalg::matmul(b, &y)))
 }
 
-/// Lowest real eigenvalue `min_pole` of the `2h1p` matrix `D`, used to derive a backend-independent
-/// resolvent ceiling `eps_max = min(max_1h_diag, min_pole - 0.25)` shared identically across
-/// Arnoldi, dense spectral, and direct fallback kernels.
-fn lowest_2h1p_pole(d: &Mat<f64>) -> f64 {
+/// Backend-independent, mathematically certified upper energy ceiling
+/// `eps_max <= min(max_1h_diag, min_pole(D) - 0.25)` shared identically across Arnoldi, dense
+/// spectral, and direct fallback kernels.
+///
+/// For `n2 <= 256`, uses the exact eigenspectrum of `D`. For `n2 > 256`, certifies a strict lower
+/// bound on `Re(lambda(D)) >= lambda_min((D + D^T) / 2)` via Gershgorin's circle theorem and
+/// Cholesky positive-definiteness (Bendixson's theorem), so no disconnected or off-diagonal pole
+/// can ever lie below `eps_max + 0.25`.
+pub(in crate::dcb::ip_ccsd) fn ip_resolvent_eps_max(
+    max_1h_diag: f64,
+    d: &Mat<f64>,
+) -> Result<f64, String> {
     let n2 = d.nrows();
     if n2 == 0 {
-        return f64::INFINITY;
+        return Ok(f64::INFINITY);
     }
-    let diag: Vec<f64> = (0..n2).map(|i| d[(i, i)]).collect();
+    if !max_1h_diag.is_finite() {
+        return Err(format!("non-finite 1h diagonal ceiling {max_1h_diag}"));
+    }
+    let mut row_g = f64::INFINITY;
+    let mut col_g = f64::INFINITY;
+    let mut sym_g = f64::INFINITY;
+    for i in 0..n2 {
+        let dii = d[(i, i)];
+        if !dii.is_finite() {
+            return Err(format!("non-finite 2h1p diagonal entry at {i}"));
+        }
+        let mut r_off = 0.0_f64;
+        let mut c_off = 0.0_f64;
+        let mut s_off = 0.0_f64;
+        for j in 0..n2 {
+            if j != i {
+                let dij = d[(i, j)];
+                let dji = d[(j, i)];
+                r_off += dij.abs();
+                c_off += dji.abs();
+                s_off += 0.5 * (dij + dji).abs();
+            }
+        }
+        row_g = row_g.min(dii - r_off);
+        col_g = col_g.min(dii - c_off);
+        sym_g = sym_g.min(dii - s_off);
+    }
+    let gersh_bound = row_g.max(col_g).max(sym_g);
+    if !gersh_bound.is_finite() {
+        return Err("non-finite 2h1p matrix entries while certifying eps_max".into());
+    }
     if n2 <= 256 {
-        if let Ok(eig) = d.as_ref().eigen(Par::Seq) {
-            let min_p = (0..n2)
-                .map(|k| eig.S()[k].re)
-                .filter(|v| v.is_finite())
-                .fold(f64::INFINITY, f64::min);
-            if min_p.is_finite() {
-                return min_p;
+        let eig = d
+            .as_ref()
+            .eigen(Par::Seq)
+            .map_err(|_| "2h1p eigendecomposition failed while certifying eps_max".to_string())?;
+        let min_p =
+            (0..n2).map(|k| eig.S()[k].re).filter(|v| v.is_finite()).fold(f64::INFINITY, f64::min);
+        if !min_p.is_finite() {
+            return Err("non-finite 2h1p eigenvalue while certifying eps_max".into());
+        }
+        return Ok(max_1h_diag.min(min_p - 0.25));
+    }
+    let target_pole = max_1h_diag + 0.25;
+    if gersh_bound >= target_pole {
+        return Ok(max_1h_diag);
+    }
+    let is_spd_above = |shift: f64| -> bool {
+        let shifted = Mat::from_fn(n2, n2, |r, c| {
+            if r == c {
+                d[(r, c)] - shift
+            } else {
+                0.5 * (d[(r, c)] + d[(c, r)])
             }
+        });
+        crate::linalg::cholesky_lower(&shifted).is_some()
+    };
+    if is_spd_above(target_pole) {
+        return Ok(max_1h_diag);
+    }
+    let mut lo = sym_g.min(target_pole);
+    let mut hi = target_pole;
+    for _ in 0..16 {
+        let mid = 0.5 * (lo + hi);
+        if is_spd_above(mid) {
+            lo = mid;
+        } else {
+            hi = mid;
         }
     }
-    if let Ok(roots) = crate::dcb::davidson::davidson(&diag, 1, 1e-6, &[], |v| {
-        let mut out = vec![0.0; n2];
-        for c in 0..n2 {
-            let vc = v[c];
-            if vc != 0.0 {
-                for r in 0..n2 {
-                    out[r] += d[(r, c)] * vc;
-                }
-            }
-        }
-        out
-    }) {
-        if let Some(root) = roots.first() {
-            if root.omega.is_finite() {
-                return root.omega;
-            }
-        }
-    }
-    diag.into_iter().fold(f64::INFINITY, f64::min)
-}
-
-/// Backend-independent safe upper energy ceiling `eps_max = min(max_1h_diag, min_pole(D) - 0.25)`.
-pub(in crate::dcb::ip_ccsd) fn ip_resolvent_eps_max(max_1h_diag: f64, d: &Mat<f64>) -> f64 {
-    max_1h_diag.min(lowest_2h1p_pole(d) - 0.25)
+    Ok(max_1h_diag.min(lo - 0.25))
 }
 
 /// Adaptive two-sided Block-Arnoldi projection of both `(eps I - D)^{-1} C` and `B (eps I - D)^{-1}`
@@ -1169,7 +1212,7 @@ impl IpHoleSelfEnergy {
         let c_mat = matrix.h.submatrix(n1, 0, n2, n1).to_owned();
         let d = matrix.h.submatrix(n1, n1, n2, n2).to_owned();
         let max_1h_diag = (0..n1).map(|i| matrix.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
-        let eps_max = ip_resolvent_eps_max(max_1h_diag, &d);
+        let eps_max = ip_resolvent_eps_max(max_1h_diag, &d)?;
 
         // Large 2h1p blocks: certified adaptive two-sided Block-Arnoldi projection (`O(m n2^2)`).
         if n2 > 64 {

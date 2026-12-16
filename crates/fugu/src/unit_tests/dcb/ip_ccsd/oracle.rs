@@ -187,7 +187,7 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
         // Also verify the adaptive two-sided Block-Arnoldi projection and direct fallback share the
         // exact same backend-independent `eps_max` and agree across `eps <= eps_max` and `> eps_max`.
         let max_1h_diag = (0..n1).map(|i| coupled.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
-        let common_eps_max = super::ip_resolvent_eps_max(max_1h_diag, &d);
+        let common_eps_max = super::ip_resolvent_eps_max(max_1h_diag, &d).unwrap();
         let (arn_eps_max, _v_mat, spec) =
             super::build_arnoldi_self_energy(&b, &c_mat, &d, common_eps_max)
                 .expect("Block-Arnoldi self-energy failed to converge");
@@ -479,7 +479,7 @@ fn check_ip_operators(
                     super::IpHoleSelfEnergy {
                         singles: m.singles.clone(),
                         pairs: m.pairs.clone(),
-                        eps_max: super::ip_resolvent_eps_max(max_1h, &d),
+                        eps_max: super::ip_resolvent_eps_max(max_1h, &d).unwrap(),
                         kernel: super::IpHoleKernel::Direct { b, c_mat, d },
                     }
                 };
@@ -489,7 +489,7 @@ fn check_ip_operators(
                 let c_s = m_s.h.submatrix(n1_s, 0, n2_s, n1_s).to_owned();
                 let d_s = m_s.h.submatrix(n1_s, n1_s, n2_s, n2_s).to_owned();
                 let max_1h_s = (0..n1_s).map(|i| m_s.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
-                let eps_max_common_s = super::ip_resolvent_eps_max(max_1h_s, &d_s);
+                let eps_max_common_s = super::ip_resolvent_eps_max(max_1h_s, &d_s).unwrap();
                 let (eps_max_s, v_mat, spec) =
                     super::build_arnoldi_self_energy(&b_s, &c_s, &d_s, eps_max_common_s).unwrap();
                 let arnoldi_s = super::IpHoleSelfEnergy {
@@ -681,4 +681,23 @@ fn test_helium_4_ip_matrix_and_root_match_n_minus_one_determinants() {
 #[test]
 fn test_sodium_ion_2s_and_both_2p_ip_matrices_and_roots_match_n_minus_one_determinants() {
     check_atom(11, 23, 1, 1, &[(2, -1), (2, 1), (2, -2)]);
+}
+
+#[test]
+fn test_ip_resolvent_eps_max_certifies_hidden_low_pole_above_256() {
+    // 300x300 matrix (`> 256` branch) whose diagonals are >= 2.0 everywhere, with a disconnected
+    // 2x2 block `[[2, 1], [1, 2]]` (lowest pole = 1.0) buried at the very end. Certified Cholesky
+    // bisection must still bound `eps_max <= 1.0 - 0.25 = 0.75` and never treat the diagonal
+    // minimum (2.0) or an uncertified seed as safe.
+    let n = 300usize;
+    let mut d = Mat::from_fn(n, n, |r, c| if r == c { 10.0 } else { 0.0 });
+    d[(298, 298)] = 2.0;
+    d[(299, 299)] = 2.0;
+    d[(298, 299)] = 1.0;
+    d[(299, 298)] = 1.0;
+    let eps_max = super::ip_resolvent_eps_max(5.0, &d).unwrap();
+    assert!(
+        (0.74..=0.75 + 1e-12).contains(&eps_max),
+        "expected certified eps_max near 0.75 for hidden pole at 1.0, got {eps_max:.8}"
+    );
 }
