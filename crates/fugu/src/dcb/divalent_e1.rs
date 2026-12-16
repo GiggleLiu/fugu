@@ -406,13 +406,18 @@ fn requested_sectors(
         for (j, row) in refs.into_iter().enumerate() {
             for (parity, mut energies) in row.into_iter().enumerate() {
                 let count = energies.len();
+                if count > n_roots_per_sector {
+                    return Err(format!(
+                        "catalog requests {count} states in sector J={j} parity={parity}, exceeding n_roots_per_sector={n_roots_per_sector}"
+                    ));
+                }
                 if count > 0 || (j, parity) == (0, 0) {
                     energies.sort_by(f64::total_cmp);
                     sectors.push(SectorRequest {
                         j,
                         parity,
                         min_roots: count.max(1),
-                        max_roots: n_roots_per_sector.max(count),
+                        max_roots: n_roots_per_sector,
                         ref_energies_cm: energies,
                     });
                 }
@@ -855,7 +860,8 @@ fn solve_table(
         .ok_or("missing DEA (0, 0) ground sector request")?;
     let mut sec0 = s0.with_symmetry(0, 0).map_err(|e| e.to_string())?;
     if cfg.include_hole_self_energy {
-        sec0.set_ip_hole_self_energy(&ip_tables, cbs_rem.as_ref(), e_ion);
+        sec0.set_ip_hole_self_energy(&ip_tables, cbs_rem.as_ref(), e_ion)
+            .map_err(|e| e.to_string())?;
     }
     let cap0 = ground_req.max_roots.min(sec0.dimension());
     let mut nr0 = if ground_req.ref_energies_cm.len() > 1 {
@@ -877,7 +883,8 @@ fn solve_table(
     let solve_other = |req: &SectorRequest| -> Result<_, String> {
         let mut sec = s0.with_symmetry(req.j, req.parity as u8).map_err(|e| e.to_string())?;
         if cfg.include_hole_self_energy {
-            sec.set_ip_hole_self_energy(&ip_tables, cbs_rem.as_ref(), e_ion);
+            sec.set_ip_hole_self_energy(&ip_tables, cbs_rem.as_ref(), e_ion)
+                .map_err(|e| e.to_string())?;
         }
         let cap = req.max_roots.min(sec.dimension());
         let mut nr = initial_roots_for(&sec, req);

@@ -169,6 +169,18 @@ fn test_sr_e1_dispatch_sources() {
         );
     }
     assert!(sr().compute_zeeman_map(5, 1, 1, 1.0, 2.0, 0.0, 10.0, 3, 1).is_err());
+
+    // Zeeman maps for non-catalog states whose dn window touches catalog levels must be completely
+    // independent of whether `low_n_e1` was previously populated on the atom.
+    let fresh_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    let z_fresh = fresh_sr.compute_zeeman_map(7, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 2).unwrap();
+    let z_warm = sr().compute_zeeman_map(7, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 2).unwrap();
+    assert_eq!(z_fresh.basis_size, z_warm.basis_size);
+    assert_eq!(z_fresh.lande_gj.to_bits(), z_warm.lande_gj.to_bits());
+    for (a, b) in z_fresh.points.iter().zip(&z_warm.points) {
+        assert_eq!(a.total_shift_mhz.to_bits(), b.total_shift_mhz.to_bits());
+        assert_eq!(a.diamagnetic_shift_mhz.to_bits(), b.diamagnetic_shift_mhz.to_bits());
+    }
 }
 
 #[test]

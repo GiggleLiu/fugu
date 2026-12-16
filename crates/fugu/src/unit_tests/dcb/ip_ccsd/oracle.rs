@@ -158,7 +158,7 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
         let d = coupled.h.submatrix(n1, n1, n2, n2).to_owned();
         for &offset in &[0.05, 0.35, 1.5, 8.0] {
             let eps = sig_tbl.eps_max - offset;
-            let got = sig_tbl.eval(eps);
+            let got = sig_tbl.eval(eps).unwrap();
             let shifted = colmat::Mat::from_fn(n2, n2, |r, col| {
                 if r == col {
                     eps - d[(r, col)]
@@ -206,6 +206,20 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
                 cs.orbs[c].kappa
             );
         }
+        // Verify direct fallback propagates singular resolvent failures instead of returning zero.
+        let singular = super::IpHoleSelfEnergy {
+            singles: vec![c],
+            eps_max: 0.0,
+            kernel: super::IpHoleKernel::Direct {
+                b: colmat::Mat::from_fn(1, 1, |_, _| 1.0),
+                c_mat: colmat::Mat::from_fn(1, 1, |_, _| 1.0),
+                d: colmat::Mat::from_fn(1, 1, |_, _| -1.0),
+            },
+        };
+        assert!(
+            singular.eval(-1.0).is_err(),
+            "singular direct IP resolvent must return Err rather than zero"
+        );
     }
 }
 

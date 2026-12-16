@@ -965,21 +965,24 @@ impl DivalentAtom {
         })
     }
 
+    fn has_low_n_catalog_level(&self, lv: &DivalentLevel) -> bool {
+        low_n_e1_supported(self.data.atomic_number())
+            && self
+                .data
+                .mqdt
+                .as_ref()
+                .is_some_and(|mqdt| mqdt.low_n_levels_cm.contains_key(&lv.display_label()))
+    }
+
     /// Populate the correlated four-component `DEA-EOM-CCSD` Landé `g_J` factor for a low-lying
     /// valence level with `J > 0` when supported (capturing intermediate-coupling and core-excited
     /// perturber mixing such as `174Yb 6s6p 1P1 / 4f^{13} 5d 6s^2`). Leaves `J = 0`, Rydberg
     /// levels, and unsupported species untouched.
     pub fn resolve_correlated_gj(&self, lv: &mut DivalentLevel) {
-        if lv.j <= 0.0 || !low_n_e1_supported(self.data.atomic_number()) {
+        if lv.j <= 0.0 || !self.has_low_n_catalog_level(lv) {
             return;
         }
-        let Some(mqdt) = self.data.mqdt.as_ref() else {
-            return;
-        };
         let label = lv.display_label();
-        if !mqdt.low_n_levels_cm.contains_key(&label) {
-            return;
-        }
         if let Some(gj) = self.low_n_e1_table().as_ref().ok().and_then(|t| t.lande_gj(&label)) {
             lv.lande_gj = gj;
             lv.field_methods.insert("lande_gj".into(), vec![Method::DeaEomCcsd]);
@@ -1602,7 +1605,11 @@ impl DivalentAtom {
             );
         }
         #[cfg(not(target_arch = "wasm32"))]
-        self.resolve_correlated_gj(&mut lv0);
+        let resolve_low_n_gj = self.has_low_n_catalog_level(&lv0);
+        #[cfg(not(target_arch = "wasm32"))]
+        if resolve_low_n_gj {
+            self.resolve_correlated_gj(&mut lv0);
+        }
         let n_floor = self.ground_n().saturating_sub(1).max(1).min(n0);
         let n_lo = n0.saturating_sub(dn).max(n_floor);
         let n_hi = n0 + dn;
@@ -1628,7 +1635,7 @@ impl DivalentAtom {
                             basis.push(lv0.clone());
                         } else if let Ok(mut lv) = self.level(n, l, s, j) {
                             #[cfg(not(target_arch = "wasm32"))]
-                            if self.low_n_e1.get().is_some() {
+                            if resolve_low_n_gj {
                                 self.resolve_correlated_gj(&mut lv);
                             }
                             basis.push(lv);

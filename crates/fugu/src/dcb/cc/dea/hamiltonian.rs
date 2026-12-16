@@ -467,7 +467,7 @@ impl<'a> DeaHamiltonian<'a> {
         ip_tables: &BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>,
         cbs_rem: Option<&crate::dcb::fno::CoreHoleMp2CbsRemainder>,
         omega_ref: f64,
-    ) {
+    ) -> Result<()> {
         let cs = self.hbar.cs;
         let np = self.pairs.len();
         // Reset previous self-energy contribution from `diagonal` before recomputing.
@@ -477,9 +477,9 @@ impl<'a> DeaHamiltonian<'a> {
             }
         }
         self.hole_self_energy.clear();
-        let eval_sigma = |kap: i32, eps_t: f64| -> Mat<f64> {
+        let eval_sigma = |kap: i32, eps_t: f64| -> Result<Mat<f64>> {
             let tbl = &ip_tables[&kap];
-            let mut sig = tbl.eval(eps_t);
+            let mut sig = tbl.eval(eps_t).map_err(anyhow::Error::msg)?;
             if let Some(rem) = cbs_rem {
                 let eps_c = eps_t.min(tbl.eps_max);
                 for (r, &cid) in tbl.singles.iter().enumerate() {
@@ -487,7 +487,7 @@ impl<'a> DeaHamiltonian<'a> {
                     sig[(r, r)] += rem.shift_removal_au((oc.n, oc.kappa), eps_c);
                 }
             }
-            sig
+            Ok(sig)
         };
         for group in &self.triple_hole_groups {
             if group.is_empty() {
@@ -503,7 +503,7 @@ impl<'a> DeaHamiltonian<'a> {
             }
             for (kap, list) in by_kap {
                 let Some(tbl) = ip_tables.get(&kap) else { continue };
-                let sig = eval_sigma(kap, omega_ref - e_3p);
+                let sig = eval_sigma(kap, omega_ref - e_3p)?;
                 for &(idx_a, ca) in &list {
                     let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
                         continue;
@@ -523,6 +523,7 @@ impl<'a> DeaHamiltonian<'a> {
                 }
             }
         }
+        Ok(())
     }
 
     /// Release contraction plans only needed by `apply` / `solve` while keeping the `2p`/`3p1h`

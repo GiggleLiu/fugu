@@ -1193,7 +1193,7 @@ fn dea_properties(
                 v
             }
         };
-        sector.set_ip_hole_self_energy(&ip_tables, cbs_rem, threshold);
+        sector.set_ip_hole_self_energy(&ip_tables, cbs_rem, threshold)?;
         let n = count.min(sector.dimension());
         if n == 0 {
             continue;

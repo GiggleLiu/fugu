@@ -112,6 +112,13 @@ fn test_identification_rejects_ambiguous_and_duplicate_roots() {
     // Exact match (distance 0) still checks for an exact degeneracy until last_cm > ref.
     assert!(super::needs_higher_root(&[0.0], &[0.0], 800.0));
     assert!(!super::needs_higher_root(&[0.0, 30_000.0], &[0.0], 800.0));
+
+    // Catalog sectors requesting more states than `n_roots_per_sector` must be rejected loudly
+    // rather than silently overriding the configured root cap.
+    let too_many: std::collections::BTreeMap<String, f64> =
+        [("5_3P1".to_owned(), 14_504.0), ("5_1P1".to_owned(), 21_698.0)].into();
+    let err = super::requested_sectors(Some(&too_many), 1).err().unwrap();
+    assert!(err.contains("exceeding n_roots_per_sector=1"), "{err}");
 }
 
 type Expansion = Vec<([usize; 2], f64)>;

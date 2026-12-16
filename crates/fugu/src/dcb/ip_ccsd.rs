@@ -925,17 +925,34 @@ impl IpHoleSelfEnergy {
     }
 
     /// Evaluate the `n1 x n1` hole self-energy matrix `Sigma_kappa(eps)`.
-    pub(crate) fn eval(&self, eps: f64) -> Mat<f64> {
+    pub(crate) fn eval(&self, eps: f64) -> Result<Mat<f64>, String> {
+        if !eps.is_finite() {
+            return Err(format!("non-finite IP hole self-energy evaluation point eps={eps}"));
+        }
         let n1 = self.singles.len();
         let eps_c = eps.min(self.eps_max);
-        match &self.kernel {
+        let sig = match &self.kernel {
             IpHoleKernel::Zero => Mat::zeros(n1, n1),
             IpHoleKernel::Spectral { poles, residues } => {
                 spectral_ip_self_energy(n1, poles, residues, eps_c)
             }
             IpHoleKernel::Direct { b, c_mat, d } => {
-                direct_ip_self_energy(b, c_mat, d, eps_c).unwrap_or_else(|| Mat::zeros(n1, n1))
+                direct_ip_self_energy(b, c_mat, d, eps_c).ok_or_else(|| {
+                    format!(
+                        "direct IP-CCSD hole self-energy resolvent failed (singular or non-finite) at eps={eps_c:.6} Ha"
+                    )
+                })?
+            }
+        };
+        for c in 0..n1 {
+            for r in 0..n1 {
+                if !sig[(r, c)].is_finite() {
+                    return Err(format!(
+                        "non-finite IP-CCSD hole self-energy entry at ({r}, {c}), eps={eps_c:.6} Ha"
+                    ));
+                }
             }
         }
+        Ok(sig)
     }
 }
