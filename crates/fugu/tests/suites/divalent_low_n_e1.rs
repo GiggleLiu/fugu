@@ -126,6 +126,38 @@ fn test_hole_self_energy_shifts_resonance_dipole() {
 }
 
 #[test]
+fn test_excited_energies_are_independent_of_ground_catalog_label() {
+    let cfg = LowNE1Config {
+        r_max: 24.0,
+        n_spans: 10,
+        l_max: 1,
+        n_orb_per_kappa: 2,
+        n_roots_per_sector: 2,
+        occ_threshold: None,
+        core_min_energy_au: -1.6,
+        include_hole_self_energy: true,
+        id_tolerance_cm: 2000.0,
+        ..LowNE1Config::default()
+    };
+    let bare = solve_low_n_e1(38, 88, None, &cfg).unwrap();
+    let p1 = bare.states.iter().find(|s| (s.j, s.parity, s.root) == (1, 1, 1)).unwrap().e_ci_cm;
+
+    let with_ground = BTreeMap::from([("5_1S0".into(), 0.0), ("5_1P1".into(), p1)]);
+    let without_ground = BTreeMap::from([("5_1P1".into(), p1)]);
+
+    let t_with = solve_low_n_e1(38, 88, Some(&with_ground), &cfg).unwrap();
+    let t_without = solve_low_n_e1(38, 88, Some(&without_ground), &cfg).unwrap();
+    let e_with = t_with.state("5_1P1").unwrap().e_ci_cm;
+    let e_without = t_without.state("5_1P1").unwrap().e_ci_cm;
+    assert!(
+        (e_with - e_without).abs() < 1e-6,
+        "ground convergence must not depend on ground label in catalog: with={e_with:.9} without={e_without:.9}"
+    );
+    assert_eq!(t_with.method(), fugu::Method::DeaEomCcsd);
+    assert_eq!(helium().method(), fugu::Method::DcbCi);
+}
+
+#[test]
 fn test_unsupported_species_are_rejected() {
     for (z, mass) in [(30, 64), (48, 114), (80, 202)] {
         let err = solve_low_n_e1(z, mass, None, &LowNE1Config::default()).unwrap_err();

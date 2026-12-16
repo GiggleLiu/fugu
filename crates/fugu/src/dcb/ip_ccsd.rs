@@ -1100,7 +1100,7 @@ impl IpHoleSelfEnergy {
             return Ok(Self {
                 singles: matrix.singles,
                 pairs: matrix.pairs,
-                eps_max: 0.0,
+                eps_max: f64::INFINITY,
                 kernel: IpHoleKernel::Zero,
             });
         }
@@ -1195,10 +1195,13 @@ impl IpHoleSelfEnergy {
         Ok(sig)
     }
 
-    /// Evaluate BOTH the `n1 x n1` self-energy `Sigma_kappa(eps)` and its equal-energy overlap
-    /// kernel `W_kappa(eps, eps) = -d Sigma_kappa / d eps` (flat row-major `n1 * n1`) in one pass,
-    /// enabling `O(n1^2)` evaluation of `W_kappa(eps_b, eps_k) = -(Sigma(eps_b) - Sigma(eps_k)) /
-    /// (eps_b - eps_k)` via the exact first resolvent identity.
+    /// Evaluate BOTH the `n1 x n1` self-energy `Sigma_kappa(eps_c)` and its equal-energy resolvent
+    /// overlap kernel `W_kappa(eps_c, eps_c) = B (eps_c I - D)^{-2} C` (flat row-major `n1 * n1`)
+    /// at the clamped point `eps_c = eps.min(self.eps_max)`, enabling `O(n1^2)` evaluation of
+    /// `W_kappa(eps_b, eps_k) = -(Sigma(eps_b) - Sigma(eps_k)) / (eps_b - eps_k)` via the exact
+    /// first resolvent identity. Note that for `eps > self.eps_max`, `Sigma` is clamped to a
+    /// constant so `-d Sigma / d eps == 0` (handled by `DeaHamiltonian::folded_norm_sq`), whereas
+    /// `W_kappa(eps_max, eps_max)` remains the exact clamped resolvent overlap for `O_QQ`.
     pub(crate) fn eval_sigma_and_overlap_diag(
         &self,
         eps: f64,

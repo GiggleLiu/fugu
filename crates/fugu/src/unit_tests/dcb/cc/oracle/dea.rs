@@ -624,6 +624,83 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
         "explicit parent P+Q norm ratio vs folded_norm_sq root #1",
     );
 
+    // Prepare a deliberately clamped hole self-energy whose ceiling `clamp_eps` sits strictly
+    // between the two largest distinct triple evaluation points `root_sc.energy - E_3p(T)`, so
+    // the dominant low-energy 3p triples are strictly clamped while higher triples stay unclamped.
+    let mut distinct_eps: Vec<f64> = q_blocks
+        .iter()
+        .map(|&(tid, _, _, _)| {
+            let sh = s1o.triples_basis[tid].shells;
+            root_sc.energy
+                - (cs.orbs[sh[0]].energy_au + cs.orbs[sh[1]].energy_au + cs.orbs[sh[2]].energy_au)
+        })
+        .collect();
+    distinct_eps.sort_by(f64::total_cmp);
+    distinct_eps.dedup_by(|a, b| (*a - *b).abs() < 0.05);
+    assert!(
+        distinct_eps.len() >= 2,
+        "need >= 2 well-separated triple energy groups to test partial clamping"
+    );
+    // Clamp all dominant low-energy valence triples while leaving the highest-energy group unclamped.
+    let clamp_eps = 0.5 * (distinct_eps[0] + distinct_eps[1]);
+    let mut ip_clamp_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        let mut tbl = IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap();
+        tbl.eps_max = tbl.eps_max.min(clamp_eps);
+        ip_clamp_map.insert(kap, tbl);
+    }
+    let ip_clamped = Arc::new(ip_clamp_map);
+    let mut s1o_clamp = s0e.with_symmetry(1, 1).unwrap();
+    s1o_clamp.set_ip_hole_self_energy(ip_clamped.clone(), None, e_ion).unwrap();
+    let r_clamp_right = s1o_clamp.solve_right(1, 1e-8).unwrap();
+    let sc_clamp = s1o_clamp.solve_roots_consistent(&[0], &r_clamp_right, 1e-13).unwrap();
+    let root_clamp = &sc_clamp[0];
+    let n_clamped_triples = q_blocks
+        .iter()
+        .filter(|&&(tid, _, _, _)| {
+            let sh = s1o.triples_basis[tid].shells;
+            let e_3p =
+                cs.orbs[sh[0]].energy_au + cs.orbs[sh[1]].energy_au + cs.orbs[sh[2]].energy_au;
+            root_clamp.energy - e_3p > clamp_eps + 1e-3
+        })
+        .count();
+    let n_unclamped_triples = q_blocks
+        .iter()
+        .filter(|&&(tid, _, _, _)| {
+            let sh = s1o.triples_basis[tid].shells;
+            let e_3p =
+                cs.orbs[sh[0]].energy_au + cs.orbs[sh[1]].energy_au + cs.orbs[sh[2]].energy_au;
+            root_clamp.energy - e_3p < clamp_eps - 1e-3
+        })
+        .count();
+    assert!(
+        n_clamped_triples > 0 && n_unclamped_triples > 0,
+        "expected both clamped ({n_clamped_triples}) and unclamped ({n_unclamped_triples}) triples"
+    );
+    // Verify `folded_norm_sq` zeros out the clamped triples (`-d Sigma / d omega == 0`) rather
+    // than consuming `W(eps_max, eps_max)` as an energy derivative.
+    let clamped_norm = s1o_clamp.folded_norm_sq(root_clamp).unwrap();
+    let mut naive_clamped_norm = 1.0_f64;
+    let l3_c = &root_clamp.left[np2..];
+    let r3_c = &root_clamp.right[np2..];
+    for &(tid, kap, _, ref hole_list) in &q_blocks {
+        let sh = s1o.triples_basis[tid].shells;
+        let e_3p = cs.orbs[sh[0]].energy_au + cs.orbs[sh[1]].energy_au + cs.orbs[sh[2]].energy_au;
+        let eps_c = (root_clamp.energy - e_3p).min(clamp_eps);
+        let tbl = &ip_clamped[&kap];
+        let (_, dsig) = tbl.eval_sigma_and_overlap_diag(eps_c).unwrap();
+        let nh = tbl.singles.len();
+        for &(ia, ha) in hole_list {
+            for &(ib, hb) in hole_list {
+                naive_clamped_norm += l3_c[ia] * dsig[ha * nh + hb] * r3_c[ib];
+            }
+        }
+    }
+    assert!(
+        clamped_norm < naive_clamped_norm - 1e-8,
+        "clamped folded_norm_sq ({clamped_norm:.12e}) must exclude clamped W(eps_max, eps_max) ({naive_clamped_norm:.12e})"
+    );
+
     // Build explicit `O_parent` for M1 (`g_J`) and HFS-M1 and verify BOTH exact parent expectation
     // (`< 1e-12`) AND Richardson-extrapolated finite-field Hellmann-Feynman derivative (`< 1e-10`)!
     let m1_red = reduced_magnetic_dipole_matrix(&df, &cs);
@@ -830,6 +907,101 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
             1e-12,
             &format!("DEA(4p2h) {op_name} off-diagonal E0!=E1 vs explicit parent P+Q"),
         );
+
+        // Exact clamped finite-field Hellmann-Feynman oracle: solve the clamped effective
+        // Hamiltonian `H_eff_clamped(omega; s) = H_PP(s) + H_PQ(s) M_Q(omega; s)^{-1} H_QP(s)`
+        // self-consistently at `s = 0, +-1e-5, +-2e-5` and verify `<L||O||R>_clamped == dE/ds`!
+        let op_clamp = DressedDeaOperator::for_sector_with_hole_response(
+            &s1o_clamp,
+            1,
+            0,
+            red,
+            &ip_clamped,
+            None,
+        )
+        .unwrap();
+        let got_clamp =
+            DeaTransitionDensity::between(&s1o_clamp, &s1o_clamp, 1, root_clamp, root_clamp)
+                .unwrap()
+                .expect(&op_clamp)
+                .unwrap();
+        let eval_lowest_clamped = |s: f64| -> f64 {
+            let h_pp_s = Mat::from_fn(n_p, n_p, |r, c| h_parent[(r, c)] + s * o_parent[(r, c)]);
+            let h_pq_s =
+                Mat::from_fn(n_p, n_q, |r, c| h_parent[(r, n_p + c)] + s * o_parent[(r, n_p + c)]);
+            let h_qp_s =
+                Mat::from_fn(n_q, n_p, |r, c| h_parent[(n_p + r, c)] + s * o_parent[(n_p + r, c)]);
+            let mut omega = root_clamp.energy;
+            for _ in 0..24 {
+                let mut m_q = Mat::from_fn(n_q, n_q, |r, c| -s * o_parent[(n_p + r, n_p + c)]);
+                for &(tid, kap, off, _) in &q_blocks {
+                    let m_ip = &ip_mats[&kap];
+                    let n1 = m_ip.singles.len();
+                    let n2 = m_ip.pairs.len();
+                    let sh = s1o.triples_basis[tid].shells;
+                    let e_3p = cs.orbs[sh[0]].energy_au
+                        + cs.orbs[sh[1]].energy_au
+                        + cs.orbs[sh[2]].energy_au;
+                    let eps_c = (omega - e_3p).min(clamp_eps);
+                    for c2 in 0..n2 {
+                        for r2 in 0..n2 {
+                            m_q[(off + r2, off + c2)] +=
+                                (if r2 == c2 { eps_c } else { 0.0 }) - m_ip.h[(n1 + r2, n1 + c2)];
+                        }
+                    }
+                }
+                let x = crate::linalg::LuFactor::new(&m_q).solve_mat(&h_qp_s).unwrap();
+                let delta = crate::linalg::matmul(&h_pq_s, &x);
+                let h_eff = Mat::from_fn(n_p, n_p, |r, c| h_pp_s[(r, c)] + delta[(r, c)]);
+                let eig = h_eff.as_ref().eigen(Par::Seq).unwrap();
+                let e_new = (0..n_p)
+                    .filter_map(|i| {
+                        let v = eig.S()[i];
+                        (v.im.abs() < 1e-9 && v.re.is_finite()).then_some(v.re)
+                    })
+                    .fold(f64::INFINITY, f64::min);
+                let diff = (e_new - omega).abs();
+                omega = e_new;
+                if diff < 1e-14 {
+                    break;
+                }
+            }
+            omega
+        };
+        close(
+            eval_lowest_clamped(0.0),
+            root_clamp.energy,
+            1e-12,
+            &format!("clamped H_eff(s=0) vs root_clamp.energy ({op_name})"),
+        );
+        let lam_scale = (1.0 / got_clamp.abs()).clamp(1.0, 10.0);
+        let lam_cc = lam_c * lam_scale;
+        let lam_fc = lam_f * lam_scale;
+        let dc_clamp =
+            (eval_lowest_clamped(lam_cc) - eval_lowest_clamped(-lam_cc)) / (2.0 * lam_cc);
+        let df_clamp =
+            (eval_lowest_clamped(lam_fc) - eval_lowest_clamped(-lam_fc)) / (2.0 * lam_fc);
+        let ff_clamp = (4.0 * df_clamp - dc_clamp) / 3.0;
+        let wrong_clamp = got_clamp * clamped_norm / naive_clamped_norm;
+        let rel_err_ff = ((got_clamp - ff_clamp) / ff_clamp).abs();
+        let rel_err_naive = ((wrong_clamp - ff_clamp) / ff_clamp).abs();
+        eprintln!(
+            "DEA(4p2h) clamped {op_name}: got={got_clamp:.15e} ff={ff_clamp:.15e} wrong_naive={wrong_clamp:.15e} rel_err_ff={rel_err_ff:.3e} rel_err_naive={rel_err_naive:.3e}"
+        );
+        assert!(
+            rel_err_naive > 1e-8,
+            "clamped {op_name} test must distinguish zeroed vs naive norm (rel_err_naive={rel_err_naive:.3e})"
+        );
+        assert!(
+            rel_err_ff < 1e-9,
+            "clamped DEA(4p2h) {op_name} vs finite-field clamped H_eff: rel_err={rel_err_ff:.3e}"
+        );
+        close(
+            got_clamp,
+            ff_clamp,
+            1e-9,
+            &format!("clamped DEA(4p2h) {op_name} vs finite-field clamped H_eff"),
+        );
     }
 
     // 3. Also verify exact Ward identity (`O = J`), production root-consistent `solve_roots_consistent`,
@@ -894,6 +1066,7 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
     let op_e1_mg =
         DressedDeaOperator::for_sector_with_hole_response(&mg0, 1, 1, &cs_mg.z_e1, &ip_mg, None)
             .unwrap();
+
     // Verify `release_action_plans()` preserves `folded_norm_sq` and exact Ward/E1 contraction!
     let pre_norm0 = mg1.folded_norm_sq(&mg_roots[0]).unwrap();
     let pre_norm1 = mg1.folded_norm_sq(&mg_roots[1]).unwrap();

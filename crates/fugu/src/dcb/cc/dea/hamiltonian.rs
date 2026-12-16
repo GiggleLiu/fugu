@@ -621,7 +621,7 @@ impl<'a> DeaHamiltonian<'a> {
         self.hole_ctx.as_deref()
     }
 
-    pub(super) fn hole_omega(&self) -> Option<f64> {
+    pub(in crate::dcb) fn hole_omega(&self) -> Option<f64> {
         self.hole_omega
     }
 
@@ -676,6 +676,11 @@ impl<'a> DeaHamiltonian<'a> {
                 let list = &group_items[start..end];
                 start = end;
                 let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
+                // When `eps_t > tbl.eps_max`, `H_eff(omega)` clamps `Sigma` to the constant
+                // `Sigma(tbl.eps_max)`, so `-d Sigma_eff / d omega == 0` identically.
+                if eps_t > tbl.eps_max {
+                    continue;
+                }
                 if list.iter().all(|&(_, idx, _)| l3[idx] == 0.0)
                     || list.iter().all(|&(_, idx, _)| r3[idx] == 0.0)
                 {

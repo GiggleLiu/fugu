@@ -983,9 +983,11 @@ impl DivalentAtom {
             return;
         }
         let label = lv.display_label();
-        if let Some(gj) = self.low_n_e1_table().as_ref().ok().and_then(|t| t.lande_gj(&label)) {
-            lv.lande_gj = gj;
-            lv.field_methods.insert("lande_gj".into(), vec![Method::DeaEomCcsd]);
+        if let Ok(table) = self.low_n_e1_table() {
+            if let Some(gj) = table.lande_gj(&label) {
+                lv.lande_gj = gj;
+                lv.field_methods.insert("lande_gj".into(), vec![table.method()]);
+            }
         }
     }
 

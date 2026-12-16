@@ -11,6 +11,25 @@ fn test_method_labels_from_cli_and_registry() {
         (&["level", "88Sr", "16_1D2"], "two_electron_mqdt"),
         (&["level", "87Sr", "30_3S1_F11/2"], "hyperfine_mqdt"),
         (&["transition", "86Sr", "5_1S0", "5_3P1", "--isotope-shift-only"], "isotope_fit"),
+        (
+            &[
+                "dcb",
+                "--divalent-e1",
+                "--z",
+                "2",
+                "--mass-number",
+                "4",
+                "--r-max",
+                "20",
+                "--n-spans",
+                "8",
+                "--l-max",
+                "1",
+                "--n-orb",
+                "2",
+            ],
+            "dcb_ci",
+        ),
     ];
     for (args, method) in levels {
         assert_eq!(run_json(args)["method"], json!([method]), "{args:?}");

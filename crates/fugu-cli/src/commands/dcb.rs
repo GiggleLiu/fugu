@@ -148,7 +148,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     Output { table: &table, rates: levels.as_ref().map(|_| table.catalog_rates()) };
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&with_methods(&out, &[Method::DeaEomCcsd])?)?
+                    serde_json::to_string_pretty(&with_methods(&out, &[table.method()])?)?
                 );
                 return Ok(());
             }
