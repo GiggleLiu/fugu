@@ -1394,7 +1394,12 @@ fn dea_properties(
                             b_sector, a_sector, op.rank, b_root, a_root, nb, na,
                         )?
                         .expect(dressed_op)?;
-                        let reduced = (ab.abs() * ba.abs()).sqrt();
+                        let reduced = super::dea::biorthogonal_reduced_magnitude(
+                            a_sector.j_tot,
+                            b_sector.j_tot,
+                            ab,
+                            ba,
+                        )?;
                         report.transitions.push(op.line(lower, upper, omega, reduced));
                     }
                 }

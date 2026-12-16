@@ -100,7 +100,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     let mf_v = mj.unwrap_or(lv.f);
                     hf.scan_forster_resonances(&lv, mf_v, *theta, *max_defect_mhz, *dn, 15)?
                 } else {
-                    let atom = DivalentAtom::new(data1)?;
+                    let atom = DivalentAtom::new(data1)?.with_cache_dir(cache);
                     let mj_v = mj.unwrap_or(sp1.j);
                     atom.scan_forster_resonances(
                         (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),
@@ -765,7 +765,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let mf_v = mj.unwrap_or(lv.f);
                 hf.scan_forster_resonances(&lv, mf_v, *theta, *max_defect_mhz, *dn, *top)?
             } else {
-                let atom = DivalentAtom::new(data1)?;
+                let atom = DivalentAtom::new(data1)?.with_cache_dir(cache);
                 let mj_v = mj.unwrap_or(sp1.j);
                 atom.scan_forster_resonances(
                     (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),

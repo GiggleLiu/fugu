@@ -162,9 +162,9 @@ pub fn divalent_sections(
                         "no E1 radiative decay channel to a lower state".to_string(),
                     )),
                 }
-                match atom.level(sp.n, sp.l, s, sp.j).map(|mut lv| {
-                    atom.resolve_correlated_gj(&mut lv);
-                    lv
+                match atom.level(sp.n, sp.l, s, sp.j).and_then(|mut lv| {
+                    atom.resolve_correlated_gj(&mut lv)?;
+                    Ok(lv)
                 }) {
                     Ok(lv) if lv.lande_gj.is_finite() && lv.lande_gj != 0.0 => cells.push(cell(
                         format!("levels.{label}.lande_gj"),
@@ -176,6 +176,7 @@ pub fn divalent_sections(
                         "lande_gj",
                         None,
                     )),
+                    Err(err) => omitted.push(("lande_gj".to_string(), err.to_string())),
                     _ => omitted.push(("lande_gj".to_string(), "no Lande g_J for state".into())),
                 }
             }

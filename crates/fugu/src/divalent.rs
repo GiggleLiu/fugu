@@ -1043,29 +1043,45 @@ impl DivalentAtom {
     /// Populate the correlated four-component `DEA-EOM-CCSD` Landé `g_J` factor for a low-lying
     /// valence level with `J > 0` when supported (capturing intermediate-coupling and core-excited
     /// perturber mixing such as `174Yb 6s6p 1P1 / 4f^{13} 5d 6s^2`). Leaves `J = 0`, Rydberg
-    /// levels, and unsupported species untouched.
-    pub fn resolve_correlated_gj(&self, lv: &mut DivalentLevel) {
+    /// levels, and unsupported species untouched; surfaces solver or state-identification failures
+    /// as `Err` rather than silently retaining an LS-coupling fallback.
+    pub fn resolve_correlated_gj(&self, lv: &mut DivalentLevel) -> Result<()> {
         if lv.j <= 0.0 || !self.has_low_n_catalog_level(lv) {
-            return;
+            return Ok(());
         }
         let label = lv.display_label();
-        if let Ok(table) = self.low_n_e1_table() {
-            if let Some(gj) = table.lande_gj(&label) {
-                lv.lande_gj = gj;
-                lv.field_methods.insert("lande_gj".into(), vec![table.method()]);
-            }
-        }
+        let table = self.low_n_e1_table().as_ref().map_err(|err| {
+            anyhow::anyhow!(
+                "correlated Lande g_J for {} {label} unavailable: {err}",
+                self.data.species
+            )
+        })?;
+        let gj = table.lande_gj(&label).ok_or_else(|| {
+            anyhow::anyhow!(
+                "correlated Lande g_J for {} {label} missing from {} table",
+                self.data.species,
+                table.method().display_name()
+            )
+        })?;
+        lv.lande_gj = gj;
+        lv.field_methods.insert("lande_gj".into(), vec![table.method()]);
+        Ok(())
     }
 
     /// Conditionally resolve correlated Landé `g_J` on native builds (skipped on `wasm32` to keep
     /// interactive browser sweeps free of heavy four-component core solves).
-    pub(crate) fn resolve_correlated_gj_native(&self, enabled: bool, lv: &mut DivalentLevel) {
+    pub(crate) fn resolve_correlated_gj_native(
+        &self,
+        enabled: bool,
+        lv: &mut DivalentLevel,
+    ) -> Result<()> {
         #[cfg(not(target_arch = "wasm32"))]
         if enabled {
-            self.resolve_correlated_gj(lv);
+            self.resolve_correlated_gj(lv)?;
         }
         #[cfg(target_arch = "wasm32")]
         let _ = (enabled, lv);
+        Ok(())
     }
 
     fn e1_dispatch(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (E1Source, Option<f64>) {
@@ -1689,7 +1705,7 @@ impl DivalentAtom {
         }
         let resolve_target_gj = self.has_low_n_catalog_level(&lv0);
         let resolve_basis_gj = mj.abs() > 1.0e-12;
-        self.resolve_correlated_gj_native(resolve_target_gj, &mut lv0);
+        self.resolve_correlated_gj_native(resolve_target_gj, &mut lv0)?;
         let n_floor = self.ground_n().saturating_sub(1).max(1).min(n0);
         let n_lo = n0.saturating_sub(dn).max(n_floor);
         let n_hi = n0 + dn;
@@ -1714,7 +1730,7 @@ impl DivalentAtom {
                             target_idx = Some(basis.len());
                             basis.push(lv0.clone());
                         } else if let Ok(mut lv) = self.level(n, l, s, j) {
-                            self.resolve_correlated_gj_native(resolve_basis_gj, &mut lv);
+                            self.resolve_correlated_gj_native(resolve_basis_gj, &mut lv)?;
                             basis.push(lv);
                         }
                     }
@@ -1842,8 +1858,8 @@ impl DivalentAtom {
         let mut lva0 = self.level(na, la, sa, ja)?;
         let mut lvb0 = self.level(nb, lb, sb, jb)?;
         let resolve_low_n_gj = cfg.b_field_gauss.abs() >= 1.0e-12;
-        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lva0);
-        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lvb0);
+        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lva0)?;
+        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lvb0)?;
 
         let same_target = na == nb
             && la == lb
@@ -1881,7 +1897,7 @@ impl DivalentAtom {
                             let is_a = n == na && l == la && s == sa && (j - ja).abs() < 1.0e-6;
                             let is_b = n == nb && l == lb && s == sb && (j - jb).abs() < 1.0e-6;
                             if is_a || is_b || (lv.nu >= nu_lo && lv.nu <= nu_hi) {
-                                self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv);
+                                self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv)?;
                                 let idx = bare_levels.len();
                                 if is_a {
                                     bare_a_idx = Some(idx);

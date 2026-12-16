@@ -463,7 +463,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     println!("  est. 1σ          {}", unc.basis);
                 }
             } else {
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 let (wl, src) = atom.clock_magic_wavelength_nm()?;
                 let unc = divalent_magic_unc();
                 let magic_prov = atom.provenance_for_clock_magic_reference(src);

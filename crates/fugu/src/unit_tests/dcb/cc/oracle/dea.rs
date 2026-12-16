@@ -1184,4 +1184,23 @@ fn test_dea_warm_start_bounded_to_davidson_workspace() {
     assert!(sec.solve_right_with_horizon(1, 1e-8, Some((-100.0, f64::INFINITY)), &[]).is_err());
     assert!(sec.solve_right_with_horizon(1, 1e-8, Some((-100.0, 0.0)), &[]).is_err());
     assert!(sec.solve_right_with_horizon(1, 1e-8, Some((f64::NAN, 1e-4)), &[]).is_err());
+
+    // Biorthogonal transition strength must enforce (-1)^{J_a - J_b} ab * ba >= 0 rather than
+    // silently taking sqrt(|ab * ba|) on negative line strengths.
+    use crate::dcb::cc::dea::biorthogonal_reduced_magnitude;
+    close(biorthogonal_reduced_magnitude(1, 1, 2.0, 2.0).unwrap(), 2.0, 1e-14, "J=1->1 same sign");
+    close(
+        biorthogonal_reduced_magnitude(0, 1, 2.0, -2.0).unwrap(),
+        2.0,
+        1e-14,
+        "J=0->1 opposite sign",
+    );
+    close(
+        biorthogonal_reduced_magnitude(1, 1, 1e-12, -1e-12).unwrap(),
+        0.0,
+        1e-14,
+        "roundoff-level negative strength clamps to zero",
+    );
+    assert!(biorthogonal_reduced_magnitude(1, 1, 0.5, -0.5).is_err());
+    assert!(biorthogonal_reduced_magnitude(0, 1, 0.5, 0.5).is_err());
 }

@@ -146,9 +146,24 @@ fn test_sr_e1_dispatch_sources() {
 
     // Correlated Landé g_J dispatch on low-lying J > 0 levels uses the cached DEA table.
     let mut p1 = level(sr(), "5_3P1");
-    sr().resolve_correlated_gj(&mut p1);
+    sr().resolve_correlated_gj(&mut p1).unwrap();
     assert_eq!(p1.field_methods.get("lande_gj"), Some(&vec![Method::DeaEomCcsd]));
     assert!((p1.lande_gj - 1.5).abs() < 0.02, "5_3P1 g_J={}", p1.lande_gj);
+
+    // Failures or missing states in the low-n correlated table must surface as Err rather than
+    // silently retaining an LS-coupling fallback with a misleading 0.05% linear-shift sigma.
+    let failed_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    failed_sr.low_n_e1.set(Err("synthetic DEA convergence failure".into())).unwrap();
+    let mut p1_fail = level(&failed_sr, "5_3P1");
+    assert!(failed_sr.resolve_correlated_gj(&mut p1_fail).is_err());
+    assert!(failed_sr.compute_zeeman_map(5, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 0).is_err());
+
+    let incomplete_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    let mut partial_table = sr().low_n_e1.get().unwrap().as_ref().unwrap().clone();
+    partial_table.states.retain(|s| s.label.as_deref() != Some("5_3P1"));
+    incomplete_sr.low_n_e1.set(Ok(partial_table)).unwrap();
+    let mut p1_missing = level(&incomplete_sr, "5_3P1");
+    assert!(incomplete_sr.resolve_correlated_gj(&mut p1_missing).is_err());
 
     // Low-n Zeeman maps (n0 < 6) must include the target state itself with its correlated g_J so
     // the reported diamagnetic shift contains no spurious linear contamination, even at dn = 0.
@@ -454,7 +469,7 @@ fn test_coreless_helium_e1_dispatch_and_gj_report_dcb_ci() {
         "expected coreless CI provenance note, got {:?}",
         prov.notes
     );
-    atom.resolve_correlated_gj(&mut p1);
+    atom.resolve_correlated_gj(&mut p1).unwrap();
     assert_eq!(p1.field_methods.get("lande_gj"), Some(&vec![Method::DcbCi]));
     assert!((p1.lande_gj - 1.0).abs() < 1e-2, "He 2_1P1 g_J={}", p1.lande_gj);
 }

@@ -289,7 +289,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             } else {
                 let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 let mut lv = atom.level(sp.n, sp.l, sp.s.round() as usize, sp.j)?;
-                atom.resolve_correlated_gj(&mut lv);
+                atom.resolve_correlated_gj(&mut lv)?;
                 let unc = divalent_level_unc(&atom.data, &lv);
                 if cli.json {
                     #[derive(Serialize)]
@@ -693,10 +693,10 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     .map(|(n, res)| {
                         (
                             n,
-                            res.map(|mut lv| {
-                                atom.resolve_correlated_gj(&mut lv);
+                            res.and_then(|mut lv| {
+                                atom.resolve_correlated_gj(&mut lv)?;
                                 let u = divalent_level_unc(&atom.data, &lv);
-                                (lv, u)
+                                Ok((lv, u))
                             }),
                         )
                     })

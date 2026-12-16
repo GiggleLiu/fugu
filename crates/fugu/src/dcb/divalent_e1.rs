@@ -1277,7 +1277,8 @@ fn solve_table(
         let ba = DeaTransitionDensity::between_with_norms(sb, sa, 1, rb, ra, nb, na)
             .and_then(|rho| rho.expect(&op_e1))
             .map_err(|e| e.to_string())?;
-        let mag = (ab.abs() * ba.abs()).sqrt();
+        let mag = crate::dcb::cc::dea::biorthogonal_reduced_magnitude(a.j, b.j, ab, ba)
+            .map_err(|e| e.to_string())?;
         let d = if mag == 0.0 {
             0.0
         } else if ab < 0.0 {

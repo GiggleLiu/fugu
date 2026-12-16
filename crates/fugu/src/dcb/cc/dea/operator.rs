@@ -439,8 +439,38 @@ pub(crate) fn coherent_2p_virtual_1rdm(
     rdm
 }
 
+/// Biorthogonal reduced transition magnitude
+/// `sqrt((-1)^{J_a - J_b} <L_a || O || R_b> <L_b || O || R_a>)` for a Hermitian tensor operator
+/// `O^(K)` between integer-`J` two-valence states.
+///
+/// Rejects negative biorthogonal line strengths beyond numerical roundoff (`< -1e-20`) rather
+/// than silently converting an unphysical opposite-sign product into a real transition rate.
+pub(crate) fn biorthogonal_reduced_magnitude(
+    j_a: usize,
+    j_b: usize,
+    ab: f64,
+    ba: f64,
+) -> Result<f64> {
+    ensure!(
+        ab.is_finite() && ba.is_finite(),
+        "non-finite biorthogonal transition matrix elements (ab={ab}, ba={ba})"
+    );
+    let sign = if (j_a.abs_diff(j_b) & 1) == 0 { 1.0 } else { -1.0 };
+    let strength = sign * ab * ba;
+    if strength >= 0.0 {
+        Ok(strength.sqrt())
+    } else if -strength <= 1e-20 {
+        Ok(0.0)
+    } else {
+        anyhow::bail!(
+            "negative biorthogonal transition strength S = {strength:.6e} (J_a={j_a}, J_b={j_b}, ab={ab:.6e}, ba={ba:.6e})"
+        )
+    }
+}
+
 impl DeaTensor {
-    /// Biorthogonal reduced transition magnitude `sqrt(|<L_a || Obar || R_b> <L_b || Obar || R_a>|)`.
+    /// Biorthogonal reduced transition magnitude
+    /// `sqrt((-1)^{J_a - J_b} <L_a || Obar || R_b> <L_b || Obar || R_a>)`.
     pub fn transition_strength(
         fwd: &Self,
         rev: &Self,
@@ -454,7 +484,7 @@ impl DeaTensor {
         );
         let ab = fwd.try_matrix_element(bra, ket)?;
         let ba = rev.try_matrix_element(ket, bra)?;
-        Ok((ab.abs() * ba.abs()).sqrt())
+        biorthogonal_reduced_magnitude(fwd.bra_sector.0, fwd.ket_sector.0, ab, ba)
     }
 
     fn action(&self, x: &[f64], transpose: bool) -> Vec<f64> {

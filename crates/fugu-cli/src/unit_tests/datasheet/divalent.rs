@@ -108,7 +108,10 @@ fn test_sr_energy_is_nist_reference_not_primary_for_3p1() {
     assert!(row.omitted.iter().any(|(q, _)| q == "energy_cm"));
     assert!(row.cells.iter().all(|c| !c.key.ends_with("energy_cm")));
     assert!(row.cells.iter().any(|c| c.key == "levels.5_3P1.lifetime_us"));
-    assert!(row.cells.iter().any(|c| c.key == "levels.5_3P1.lande_gj"));
+    // Because this fixture sets `mass_amu = 0.0` to disable the low-n DEA solver, correlated
+    // `lande_gj` is honestly omitted with the solver error instead of silently falling back to LS.
+    assert!(row.omitted.iter().any(|(q, r)| q == "lande_gj" && r.contains("correlated Lande g_J")));
+    assert!(row.cells.iter().all(|c| c.key != "levels.5_3P1.lande_gj"));
     let p1 = levels.iter().find(|r| r.state == "5_1P1").unwrap();
     let e = p1.cells.iter().find(|c| c.key == "levels.5_1P1.energy_cm").unwrap();
     assert_eq!(e.method, Method::AbInitio);
