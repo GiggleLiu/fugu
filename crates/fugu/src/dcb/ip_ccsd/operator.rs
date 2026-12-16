@@ -667,17 +667,38 @@ impl DressedIpOperator {
     }
 
     /// Evaluate the `n1_b x n1_k` folded `1h <-> 2h1p <-> 1h` effective operator response
-    /// `Delta O_IP(kap_b, kap_k; eps_t)` at triple spectator energy `eps_t`.
+    fn cbs_overlap_two_energy(
+        rem: &CoreHoleMp2CbsRemainder,
+        key: (usize, i32),
+        eb: f64,
+        ek: f64,
+    ) -> f64 {
+        let diff = eb - ek;
+        if diff.abs() > 1e-5 {
+            let (sb, _) = rem.shift_and_overlap_2h1p_au(key, eb);
+            let (sk, _) = rem.shift_and_overlap_2h1p_au(key, ek);
+            -(sb - sk) / diff
+        } else {
+            let (_, dsb) = rem.shift_and_overlap_2h1p_au(key, eb);
+            let (_, dsk) = rem.shift_and_overlap_2h1p_au(key, ek);
+            0.5 * (dsb + dsk)
+        }
+    }
+
+    /// `Delta O_IP(kap_b, kap_k; eps_b_t, eps_k_t)` at bra/ket spectator energies `(eps_b_t, eps_k_t)`.
     pub(crate) fn eval_delta(
         &self,
         kap_b: i32,
         kap_k: i32,
         n1_b: usize,
         n1_k: usize,
-        eps_t: f64,
+        eps_b_t: f64,
+        eps_k_t: f64,
     ) -> Result<Mat<f64>, String> {
-        if !eps_t.is_finite() {
-            return Err(format!("non-finite IP operator evaluation point eps={eps_t}"));
+        if !eps_b_t.is_finite() || !eps_k_t.is_finite() {
+            return Err(format!(
+                "non-finite IP operator evaluation points eps_b={eps_b_t}, eps_k={eps_k_t}"
+            ));
         }
         let Some(blk) = self.blocks.get(&(kap_b, kap_k)) else {
             return Ok(Mat::zeros(n1_b, n1_k));
@@ -695,8 +716,8 @@ impl DressedIpOperator {
                 o_qp,
                 o_qq,
             } => {
-                let eps_b = eps_t.min(*eps_max_b);
-                let eps_k = eps_t.min(*eps_max_k);
+                let eps_b = eps_b_t.min(*eps_max_b);
+                let eps_k = eps_k_t.min(*eps_max_k);
                 let mb = poles_b.len();
                 let mk = poles_k.len();
                 let mut r_vec = Mat::<c64>::zeros(mk, n1_k);
@@ -721,8 +742,8 @@ impl DressedIpOperator {
                 })
             }
             ProjectedIpOpBlock::Direct { tensor, eps_max_b, eps_max_k, b_b, d_b, c_k, d_k } => {
-                let eps_b = eps_t.min(*eps_max_b);
-                let eps_k = eps_t.min(*eps_max_k);
+                let eps_b = eps_b_t.min(*eps_max_b);
+                let eps_k = eps_k_t.min(*eps_max_k);
                 let r_q = if d_k.nrows() > 0 {
                     direct_ip_resolvent_right(c_k, d_k, eps_k).ok_or_else(|| {
                         format!("direct IP operator right resolvent failed at eps={eps_k:.6} Ha")
@@ -754,14 +775,18 @@ impl DressedIpOperator {
 
         if kap_b == kap_k {
             if let (Some(rem), Some(diag)) = (&self.cbs_rem, self.cbs_diag.get(&kap_b)) {
-                let eps_c = match blk {
-                    ProjectedIpOpBlock::Spectral { eps_max_b, .. }
-                    | ProjectedIpOpBlock::Direct { eps_max_b, .. } => eps_t.min(*eps_max_b),
-                    ProjectedIpOpBlock::Zero => eps_t,
+                let (eps_b_c, eps_k_c) = match blk {
+                    ProjectedIpOpBlock::Spectral { eps_max_b, eps_max_k, .. }
+                    | ProjectedIpOpBlock::Direct { eps_max_b, eps_max_k, .. } => {
+                        (eps_b_t.min(*eps_max_b), eps_k_t.min(*eps_max_k))
+                    }
+                    ProjectedIpOpBlock::Zero => (eps_b_t, eps_k_t),
                 };
                 for (r, &(n_orb, o11)) in diag.iter().enumerate() {
                     if r < n1_b && r < n1_k {
-                        out[(r, r)] += rem.shift_and_overlap_2h1p_au((n_orb, kap_b), eps_c).1 * o11;
+                        out[(r, r)] +=
+                            Self::cbs_overlap_two_energy(rem, (n_orb, kap_b), eps_b_c, eps_k_c)
+                                * o11;
                     }
                 }
             }
@@ -771,7 +796,7 @@ impl DressedIpOperator {
             for r in 0..n1_b {
                 if !out[(r, c)].is_finite() {
                     return Err(format!(
-                        "non-finite folded IP operator response at ({r}, {c}), eps={eps_t:.6} Ha"
+                        "non-finite folded IP operator response at ({r}, {c}), eps=({eps_b_t:.6}, {eps_k_t:.6}) Ha"
                     ));
                 }
             }
@@ -779,17 +804,23 @@ impl DressedIpOperator {
         Ok(out)
     }
 
-    /// Contract a full map of per-`(kap_b, kap_k)` -> `eps_bits -> HoleRhoBlock` hole transition
-    /// densities against the folded `1h <-> 2h1p <-> 1h` effective operator response.
+    /// Contract a full map of per-`(kap_b, kap_k)` -> `eps_k_bits -> HoleRhoBlock` hole transition
+    /// densities against the folded `1h <-> 2h1p <-> 1h` effective operator response with bra
+    /// spectator energy `eps_b = eps_k + delta_omega`.
     ///
     /// For spectral blocks, uses the exact partial-fraction identity
-    /// `1 / [(eps - lam_nu)(eps - lam_mu)] = (1 / (lam_nu - lam_mu)) * [1/(eps - lam_nu) - 1/(eps - lam_mu)]`
+    /// `1 / [(eps_b - lam_nu)(eps_k - lam_mu)] = (1 / (lam_nu - lam_mu - delta_omega)) *
+    /// [1/(eps_b - lam_nu) - 1/(eps_k - lam_mu)]`
     /// to reduce complexity from `O(n_eps * m^2)` (and `O(n_eps * m)` RAM) to `O(n_eps * m + m^2)`
     /// in `O(m)` workspace, handling diagonal/near-degenerate poles and clamped endpoints exactly.
     pub(in crate::dcb) fn contract_hole_rho(
         &self,
         hole_rho: &BTreeMap<(i32, i32), HashMap<u64, HoleRhoBlock>>,
+        delta_omega: f64,
     ) -> Result<f64, String> {
+        if !delta_omega.is_finite() {
+            return Err(format!("non-finite IP operator energy shift delta_omega={delta_omega}"));
+        }
         let mut total = 0.0_f64;
         for (&(kap_b, kap_k), eps_map) in hole_rho {
             let Some(blk) = self.blocks.get(&(kap_b, kap_k)) else {
@@ -813,57 +844,64 @@ impl DressedIpOperator {
                     let n12 = n1_b * n1_k;
                     let mb = poles_b.len();
                     let mk = poles_k.len();
-                    let eps_lo = eps_max_b.min(*eps_max_k);
-                    let same_poles = kap_b == kap_k && mb == mk;
+                    let same_poles_and_omega = kap_b == kap_k && mb == mk && delta_omega == 0.0;
 
                     let mut s_b = vec![c64::new(0.0, 0.0); mb * n12];
-                    let mut s_k =
-                        if same_poles { Vec::new() } else { vec![c64::new(0.0, 0.0); mk * n12] };
-                    let mut s2_diag =
-                        if same_poles { vec![c64::new(0.0, 0.0); mb * n12] } else { Vec::new() };
-                    let mut unclamped: Vec<(f64, &HoleRhoBlock)> =
+                    let mut s_k = if same_poles_and_omega {
+                        Vec::new()
+                    } else {
+                        vec![c64::new(0.0, 0.0); mk * n12]
+                    };
+                    let mut s2_diag = if same_poles_and_omega {
+                        vec![c64::new(0.0, 0.0); mb * n12]
+                    } else {
+                        Vec::new()
+                    };
+                    let mut unclamped: Vec<(f64, f64, &HoleRhoBlock)> =
                         Vec::with_capacity(eps_map.len());
-                    let mut clamped: Vec<(f64, &HoleRhoBlock)> = Vec::new();
+                    let mut clamped: Vec<(f64, f64, &HoleRhoBlock)> = Vec::new();
 
                     for (&eps_bits, rho) in eps_map {
-                        let eps_t = f64::from_bits(eps_bits);
-                        if !eps_t.is_finite() {
+                        let eps_k_t = f64::from_bits(eps_bits);
+                        let eps_b_t = eps_k_t + delta_omega;
+                        if !eps_k_t.is_finite() || !eps_b_t.is_finite() {
                             return Err(format!(
-                                "non-finite IP operator evaluation point eps={eps_t}"
+                                "non-finite IP operator evaluation points eps_b={eps_b_t}, eps_k={eps_k_t}"
                             ));
                         }
-                        if eps_t > eps_lo {
-                            clamped.push((eps_t, rho));
+                        if eps_b_t > *eps_max_b || eps_k_t > *eps_max_k {
+                            clamped.push((eps_b_t, eps_k_t, rho));
                             continue;
                         }
-                        unclamped.push((eps_t, rho));
-                        let ec = c64::new(eps_t, 0.0);
+                        unclamped.push((eps_b_t, eps_k_t, rho));
+                        let eb = c64::new(eps_b_t, 0.0);
+                        let ek = c64::new(eps_k_t, 0.0);
                         match rho {
                             HoleRhoBlock::Scalar(w) => {
                                 if *w == 0.0 {
                                     continue;
                                 }
                                 let wc = c64::new(*w, 0.0);
-                                if same_poles {
+                                if same_poles_and_omega {
                                     for nu in 0..mb {
-                                        let inv = c64::new(1.0, 0.0) / (ec - poles_b[nu]);
+                                        let inv = c64::new(1.0, 0.0) / (eb - poles_b[nu]);
                                         let w_inv = wc * inv;
                                         s_b[nu] += w_inv;
                                         s2_diag[nu] += w_inv * inv;
                                     }
                                 } else {
                                     for nu in 0..mb {
-                                        s_b[nu] += wc / (ec - poles_b[nu]);
+                                        s_b[nu] += wc / (eb - poles_b[nu]);
                                     }
                                     for mu in 0..mk {
-                                        s_k[mu] += wc / (ec - poles_k[mu]);
+                                        s_k[mu] += wc / (ek - poles_k[mu]);
                                     }
                                 }
                             }
                             HoleRhoBlock::Dense(mat) => {
-                                if same_poles {
+                                if same_poles_and_omega {
                                     for nu in 0..mb {
-                                        let inv = c64::new(1.0, 0.0) / (ec - poles_b[nu]);
+                                        let inv = c64::new(1.0, 0.0) / (eb - poles_b[nu]);
                                         let inv2 = inv * inv;
                                         let off = nu * n12;
                                         for rb in 0..n1_b {
@@ -880,7 +918,7 @@ impl DressedIpOperator {
                                     }
                                 } else {
                                     for nu in 0..mb {
-                                        let inv = c64::new(1.0, 0.0) / (ec - poles_b[nu]);
+                                        let inv = c64::new(1.0, 0.0) / (eb - poles_b[nu]);
                                         let off = nu * n12;
                                         for rb in 0..n1_b {
                                             for ck in 0..n1_k {
@@ -893,7 +931,7 @@ impl DressedIpOperator {
                                         }
                                     }
                                     for mu in 0..mk {
-                                        let inv = c64::new(1.0, 0.0) / (ec - poles_k[mu]);
+                                        let inv = c64::new(1.0, 0.0) / (ek - poles_k[mu]);
                                         let off = mu * n12;
                                         for rb in 0..n1_b {
                                             for ck in 0..n1_k {
@@ -910,7 +948,7 @@ impl DressedIpOperator {
                         }
                     }
 
-                    let s_k_ref: &[c64] = if same_poles { &s_b } else { &s_k };
+                    let s_k_ref: &[c64] = if same_poles_and_omega { &s_b } else { &s_k };
 
                     // Precontract `tb_sb[nu, ck] = sum_{rb} b_tilde_b[rb, nu] * s_b[nu, rb, ck]`
                     // and `tc_sk[mu, rb] = sum_{ck} c_tilde_k[mu, ck] * s_k[mu, rb, ck]`.
@@ -951,13 +989,14 @@ impl DressedIpOperator {
                     }
 
                     // O_QQ term via exact partial fractions over `(nu, mu)`.
+                    let d_omega_c = c64::new(delta_omega, 0.0);
                     for nu in 0..mb {
                         for mu in 0..mk {
                             let oqq_val = o_qq[(nu, mu)];
                             if oqq_val.re == 0.0 && oqq_val.im == 0.0 {
                                 continue;
                             }
-                            let g_nm = if same_poles && nu == mu {
+                            let g_nm = if same_poles_and_omega && nu == mu {
                                 let off = nu * n12;
                                 let mut acc = c64::new(0.0, 0.0);
                                 for rb in 0..n1_b {
@@ -970,7 +1009,7 @@ impl DressedIpOperator {
                                 }
                                 acc
                             } else {
-                                let d_lam = poles_b[nu] - poles_k[mu];
+                                let d_lam = poles_b[nu] - poles_k[mu] - d_omega_c;
                                 if (d_lam.re * d_lam.re + d_lam.im * d_lam.im) > 1e-8 {
                                     let mut gb = c64::new(0.0, 0.0);
                                     for ck in 0..n1_k {
@@ -982,11 +1021,11 @@ impl DressedIpOperator {
                                     }
                                     (gb - gk) / d_lam
                                 } else {
-                                    // Rare near-degenerate distinct pole pair: direct exact sum.
+                                    // Rare near-degenerate shifted pole pair: direct exact sum.
                                     let mut acc = c64::new(0.0, 0.0);
-                                    for &(eps_t, rho) in &unclamped {
-                                        let ec = c64::new(eps_t, 0.0);
-                                        let denom = (ec - poles_b[nu]) * (ec - poles_k[mu]);
+                                    for &(eps_b_t, eps_k_t, rho) in &unclamped {
+                                        let denom = (c64::new(eps_b_t, 0.0) - poles_b[nu])
+                                            * (c64::new(eps_k_t, 0.0) - poles_k[mu]);
                                         let rw = match rho {
                                             HoleRhoBlock::Scalar(w) => {
                                                 b_tilde_b[(0, nu)]
@@ -1019,8 +1058,8 @@ impl DressedIpOperator {
                     }
 
                     // Any entries clamped at `eps_max_b` or `eps_max_k`: evaluate directly.
-                    for &(eps_t, rho) in &clamped {
-                        let delta = self.eval_delta(kap_b, kap_k, n1_b, n1_k, eps_t)?;
+                    for &(eps_b_t, eps_k_t, rho) in &clamped {
+                        let delta = self.eval_delta(kap_b, kap_k, n1_b, n1_k, eps_b_t, eps_k_t)?;
                         match rho {
                             HoleRhoBlock::Scalar(w) => {
                                 blk_sum += w * delta[(0, 0)];
@@ -1048,20 +1087,20 @@ impl DressedIpOperator {
                     if kap_b == kap_k {
                         if let (Some(rem), Some(diag)) = (&self.cbs_rem, self.cbs_diag.get(&kap_b))
                         {
-                            for &(eps_t, rho) in &unclamped {
-                                let eps_c = eps_t.min(*eps_max_b);
+                            for &(eps_b_t, eps_k_t, rho) in &unclamped {
+                                let eb_c = eps_b_t.min(*eps_max_b);
+                                let ek_c = eps_k_t.min(*eps_max_k);
                                 match rho {
                                     HoleRhoBlock::Scalar(w) => {
                                         if *w != 0.0 && !diag.is_empty() {
                                             let (n_orb, o11) = diag[0];
-                                            total += w
-                                                * rem
-                                                    .shift_and_overlap_2h1p_au(
-                                                        (n_orb, kap_b),
-                                                        eps_c,
-                                                    )
-                                                    .1
-                                                * o11;
+                                            total +=
+                                                w * Self::cbs_overlap_two_energy(
+                                                    rem,
+                                                    (n_orb, kap_b),
+                                                    eb_c,
+                                                    ek_c,
+                                                ) * o11;
                                         }
                                     }
                                     HoleRhoBlock::Dense(mat) => {
@@ -1069,14 +1108,13 @@ impl DressedIpOperator {
                                             if r < mat.nrows() && r < mat.ncols() {
                                                 let w = mat[(r, r)];
                                                 if w != 0.0 {
-                                                    total += w
-                                                        * rem
-                                                            .shift_and_overlap_2h1p_au(
-                                                                (n_orb, kap_b),
-                                                                eps_c,
-                                                            )
-                                                            .1
-                                                        * o11;
+                                                    total +=
+                                                        w * Self::cbs_overlap_two_energy(
+                                                            rem,
+                                                            (n_orb, kap_b),
+                                                            eb_c,
+                                                            ek_c,
+                                                        ) * o11;
                                                 }
                                             }
                                         }
@@ -1088,22 +1126,30 @@ impl DressedIpOperator {
                 }
                 ProjectedIpOpBlock::Direct { .. } => {
                     for (&eps_bits, rho) in eps_map {
-                        let eps_t = f64::from_bits(eps_bits);
-                        if !eps_t.is_finite() {
+                        let eps_k_t = f64::from_bits(eps_bits);
+                        let eps_b_t = eps_k_t + delta_omega;
+                        if !eps_k_t.is_finite() || !eps_b_t.is_finite() {
                             return Err(format!(
-                                "non-finite IP operator evaluation point eps={eps_t}"
+                                "non-finite IP operator evaluation points eps_b={eps_b_t}, eps_k={eps_k_t}"
                             ));
                         }
                         match rho {
                             HoleRhoBlock::Scalar(w) => {
                                 if *w != 0.0 {
-                                    let delta = self.eval_delta(kap_b, kap_k, 1, 1, eps_t)?;
+                                    let delta =
+                                        self.eval_delta(kap_b, kap_k, 1, 1, eps_b_t, eps_k_t)?;
                                     total += w * delta[(0, 0)];
                                 }
                             }
                             HoleRhoBlock::Dense(mat) => {
-                                let delta =
-                                    self.eval_delta(kap_b, kap_k, mat.nrows(), mat.ncols(), eps_t)?;
+                                let delta = self.eval_delta(
+                                    kap_b,
+                                    kap_k,
+                                    mat.nrows(),
+                                    mat.ncols(),
+                                    eps_b_t,
+                                    eps_k_t,
+                                )?;
                                 for c in 0..mat.ncols() {
                                     for r in 0..mat.nrows() {
                                         let w = mat[(r, c)];

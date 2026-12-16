@@ -50,6 +50,8 @@ pub struct DeaRightRoot {
 pub struct DeaRoot {
     pub state: DeaRightRoot,
     pub left: Vec<f64>,
+    /// Evaluation energy `omega` (Ha) used for the folded `4p2h` hole self-energy when active.
+    pub(super) hole_omega: Option<f64>,
 }
 
 impl std::ops::Deref for DeaRoot {
@@ -143,12 +145,11 @@ pub(in crate::dcb) enum HoleSigmaPair {
 }
 
 /// Shared IP-CCSD `(3p1h -> 4p2h -> 3p1h)` hole self-energy context attached to a `DeaHamiltonian`,
-/// memoizing `(Sigma_kap(eps_c), -d Sigma_kap / d eps_c)` across sectors, norm computations, and
-/// folded `4p2h` transition densities.
+/// memoizing `(Sigma_kap(eps_c), -d Sigma_kap / d eps_c)` across sectors, root energies, norm
+/// computations, and folded `4p2h` transition densities.
 pub(in crate::dcb) struct DeaHoleContext {
     pub(in crate::dcb) ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
     pub(in crate::dcb) cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
-    pub(in crate::dcb) omega_ref: f64,
     cache: BTreeMap<i32, std::sync::RwLock<HashMap<u64, HoleSigmaPair>>>,
 }
 
@@ -156,11 +157,10 @@ impl DeaHoleContext {
     pub(in crate::dcb) fn new(
         ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
         cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
-        omega_ref: f64,
     ) -> Self {
         let cache =
             ip_tables.keys().map(|&kap| (kap, std::sync::RwLock::new(HashMap::new()))).collect();
-        Self { ip_tables, cbs_rem, omega_ref, cache }
+        Self { ip_tables, cbs_rem, cache }
     }
 
     pub(in crate::dcb) fn get_or_eval(
@@ -233,9 +233,8 @@ impl DeaHoleContext {
         if misses.is_empty() {
             return Ok(());
         }
-        let mut computed: Vec<(u64, HoleSigmaPair)> = Vec::with_capacity(misses.len());
         let nh = tbl.singles.len();
-        for &bits in &misses {
+        let eval_one = |bits: u64| -> Result<(u64, HoleSigmaPair)> {
             let eps_c = f64::from_bits(bits);
             let (mut s, mut ds) =
                 tbl.eval_sigma_and_overlap_diag(eps_c).map_err(anyhow::Error::msg)?;
@@ -251,8 +250,20 @@ impl DeaHoleContext {
             } else {
                 HoleSigmaPair::Dense { sig: Arc::from(s), dsig: Arc::from(ds) }
             };
-            out.push((bits, pair.clone()));
-            computed.push((bits, pair));
+            Ok((bits, pair))
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        let computed: Vec<(u64, HoleSigmaPair)> = if misses.len() >= 256 {
+            use rayon::prelude::*;
+            misses.par_iter().copied().map(eval_one).collect::<Result<Vec<_>>>()?
+        } else {
+            misses.iter().copied().map(eval_one).collect::<Result<Vec<_>>>()?
+        };
+        #[cfg(target_arch = "wasm32")]
+        let computed: Vec<(u64, HoleSigmaPair)> =
+            misses.iter().copied().map(eval_one).collect::<Result<Vec<_>>>()?;
+        for (bits, pair) in &computed {
+            out.push((*bits, pair.clone()));
         }
         if !computed.is_empty() {
             let mut guard =
@@ -283,6 +294,8 @@ pub struct DeaHamiltonian<'a> {
     /// from the exact `1h -> 2h1p -> 1h` (`3p1h -> 4p2h -> 3p1h`) IP-EOM-CCSD resolvent.
     hole_self_energy: Vec<(usize, usize, f64)>,
     hole_ctx: Option<Arc<DeaHoleContext>>,
+    hole_omega: Option<f64>,
+    base_triple_diagonal: Vec<f64>,
     ladders: Vec<LadderChunk>,
     fock_sub: Vec<FockSubGroup>,
     rings: Vec<RingChunk>,
@@ -455,6 +468,8 @@ impl<'a> DeaHamiltonian<'a> {
             triple_hole_groups,
             hole_self_energy: Vec::new(),
             hole_ctx: None,
+            hole_omega: None,
+            base_triple_diagonal: Vec::new(),
             ladders,
             fock_sub,
             rings,
@@ -487,8 +502,13 @@ impl<'a> DeaHamiltonian<'a> {
         }
 
         // Helper for `y[idx] += sign * sum_{a,b in col, idx_a==idx_b==idx} w_a * M[(r_a, r_b)] * w_b`.
-        let mut scratch: Vec<(usize, usize, f64)> = Vec::new();
-        let mut accum_panel = |panel: &CsrPanel, mat: &Mat<f64>, sign: f64| {
+        fn accum_panel(
+            diag: &mut [f64],
+            scratch: &mut Vec<(usize, usize, f64)>,
+            panel: &CsrPanel,
+            mat: &Mat<f64>,
+            sign: f64,
+        ) {
             for c in 0..panel.ncols() {
                 let col = panel.col(c);
                 if col.is_empty() {
@@ -516,64 +536,76 @@ impl<'a> DeaHamiltonian<'a> {
                     i = j;
                 }
             }
+        }
+
+        let eval_ladders_fock = || -> Vec<f64> {
+            let mut out = vec![0.0_f64; nt];
+            let mut scratch = Vec::new();
+            let mut lad_mats: HashMap<usize, Mat<f64>> = HashMap::new();
+            for g in &self.ladders {
+                let mat = lad_mats.entry(g.channel).or_insert_with(|| {
+                    let rows = g.rows;
+                    let mut eye = Mat::<f64>::zeros(rows, rows);
+                    for r in 0..rows {
+                        eye[(r, r)] = 1.0;
+                    }
+                    let mut m = Mat::<f64>::zeros(rows, rows);
+                    self.hbar.ladders.particle_action(g.channel, &eye, &mut m, false);
+                    m
+                });
+                accum_panel(&mut out, &mut scratch, &g.panel, mat, 1.0);
+            }
+            for g in &self.fock_sub {
+                accum_panel(&mut out, &mut scratch, &g.panel, &g.fvv, -1.0);
+            }
+            out
+        };
+        let eval_rings_3b = || -> Vec<f64> {
+            let mut out = vec![0.0_f64; nt];
+            let mut scratch = Vec::new();
+            for chunk in &self.rings {
+                let ph = &self.hbar.core.hbar.w_ph_bar[chunk.rank][chunk.parity];
+                accum_panel(&mut out, &mut scratch, &chunk.panel, ph.mat(), 1.0);
+            }
+            let mut tb_rows: Vec<(usize, usize)> = Vec::new();
+            for g in &self.three_body {
+                let nh = g.hole_g.ncols();
+                tb_rows.clear();
+                for (row, &idx) in g.entries.iter().enumerate() {
+                    tb_rows.push((idx, row));
+                }
+                tb_rows.sort_unstable_by_key(|&(idx, _)| idx);
+                let mut i = 0;
+                while i < tb_rows.len() {
+                    let idx = tb_rows[i].0;
+                    let mut j = i + 1;
+                    while j < tb_rows.len() && tb_rows[j].0 == idx {
+                        j += 1;
+                    }
+                    let mut sum = 0.0;
+                    for h in 0..nh {
+                        let (mut st, mut sg) = (0.0, 0.0);
+                        for &(_, row) in &tb_rows[i..j] {
+                            st += g.hole_t[(row, h)];
+                            sg += g.hole_g[(row, h)];
+                        }
+                        sum += st * sg;
+                    }
+                    out[idx] -= sum;
+                    i = j;
+                }
+            }
+            out
         };
 
-        // 2. Particle-particle ladders + 2*F_vv (build exact dense channel matrix once per channel).
-        let mut lad_mats: HashMap<usize, Mat<f64>> = HashMap::new();
-        for g in &self.ladders {
-            let mat = lad_mats.entry(g.channel).or_insert_with(|| {
-                let rows = g.rows;
-                let mut eye = Mat::<f64>::zeros(rows, rows);
-                for r in 0..rows {
-                    eye[(r, r)] = 1.0;
-                }
-                let mut out = Mat::<f64>::zeros(rows, rows);
-                self.hbar.ladders.particle_action(g.channel, &eye, &mut out, false);
-                out
-            });
-            accum_panel(&g.panel, mat, 1.0);
+        #[cfg(not(target_arch = "wasm32"))]
+        let (d_lf, d_r3) = rayon::join(eval_ladders_fock, eval_rings_3b);
+        #[cfg(target_arch = "wasm32")]
+        let (d_lf, d_r3) = (eval_ladders_fock(), eval_rings_3b());
+        for idx in 0..nt {
+            diag[idx] += d_lf[idx] + d_r3[idx];
         }
-
-        // 3. Spectator `-F_vv` subtraction.
-        for g in &self.fock_sub {
-            accum_panel(&g.panel, &g.fvv, -1.0);
-        }
-
-        // 4. Particle-hole rings.
-        for chunk in &self.rings {
-            let ph = &self.hbar.core.hbar.w_ph_bar[chunk.rank][chunk.parity];
-            accum_panel(&chunk.panel, ph.mat(), 1.0);
-        }
-
-        // 5. 3-body spectator contraction `-T_2 g`.
-        let mut tb_rows: Vec<(usize, usize)> = Vec::new();
-        for g in &self.three_body {
-            let nh = g.hole_g.ncols();
-            tb_rows.clear();
-            for (row, &idx) in g.entries.iter().enumerate() {
-                tb_rows.push((idx, row));
-            }
-            tb_rows.sort_unstable_by_key(|&(idx, _)| idx);
-            let mut i = 0;
-            while i < tb_rows.len() {
-                let idx = tb_rows[i].0;
-                let mut j = i + 1;
-                while j < tb_rows.len() && tb_rows[j].0 == idx {
-                    j += 1;
-                }
-                let mut sum = 0.0;
-                for h in 0..nh {
-                    let (mut st, mut sg) = (0.0, 0.0);
-                    for &(_, row) in &tb_rows[i..j] {
-                        st += g.hole_t[(row, h)];
-                        sg += g.hole_g[(row, h)];
-                    }
-                    sum += st * sg;
-                }
-                diag[idx] -= sum;
-                i = j;
-            }
-        }
+        self.base_triple_diagonal = self.diagonal[np..].to_vec();
     }
 
     pub(super) fn triple_groups(&self) -> &super::operator::TripleSpecIndex {
@@ -589,17 +621,32 @@ impl<'a> DeaHamiltonian<'a> {
         self.hole_ctx.as_deref()
     }
 
+    pub(super) fn hole_omega(&self) -> Option<f64> {
+        self.hole_omega
+    }
+
     /// Exact biorthogonal norm squared `1 + <L_Q | R_Q>` of the folded `(2p + 3p1h) + 4p2h`
     /// eigenstate (`1.0` when IP hole self-energy is disabled).
     pub(crate) fn folded_norm_sq(&self, root: &DeaRoot) -> Result<f64> {
+        ensure!(root.sector == (self.j_tot, self.parity), "DEA root sector mismatch");
+        ensure!(root.basis_key == self.hbar.key, "DEA root reference mismatch");
+        ensure!(
+            root.left.len() == self.dimension() && root.state.right.len() == self.dimension(),
+            "DEA root dimension mismatch"
+        );
         let Some(ctx) = &self.hole_ctx else {
             return Ok(1.0);
         };
+        let omega = root.hole_omega.or(self.hole_omega).ok_or_else(|| {
+            anyhow::anyhow!("missing DEA(4p2h) evaluation energy for folded norm")
+        })?;
+        ensure!(omega.is_finite(), "non-finite DEA(4p2h) evaluation energy {omega}");
         let np = self.pairs.len();
         let l3 = &root.left[np..];
         let r3 = &root.state.right[np..];
         let cs = self.hbar.cs;
         let mut q_norm = 0.0_f64;
+        let mut group_items: Vec<(i32, usize, usize)> = Vec::new();
         for group in &self.triple_hole_groups {
             if group.is_empty() {
                 continue;
@@ -612,23 +659,32 @@ impl<'a> DeaHamiltonian<'a> {
             let triple_id = self.triples[group[0].0].triple;
             let s = self.triples_basis[triple_id].shells;
             let e_3p = cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
-            let eps_t = ctx.omega_ref - e_3p;
-            let mut by_kap: BTreeMap<i32, Vec<(usize, usize)>> = BTreeMap::new();
+            let eps_t = omega - e_3p;
+            group_items.clear();
             for &(idx, _) in group {
                 let cid = self.triples[idx].i;
-                by_kap.entry(cs.orbs[cid].kappa).or_default().push((idx, cid));
+                group_items.push((cs.orbs[cid].kappa, idx, cid));
             }
-            for (kap, list) in by_kap {
+            group_items.sort_unstable_by_key(|&(kap, _, _)| kap);
+            let mut start = 0usize;
+            while start < group_items.len() {
+                let kap = group_items[start].0;
+                let mut end = start + 1;
+                while end < group_items.len() && group_items[end].0 == kap {
+                    end += 1;
+                }
+                let list = &group_items[start..end];
+                start = end;
                 let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
-                if list.iter().all(|&(idx, _)| l3[idx] == 0.0)
-                    || list.iter().all(|&(idx, _)| r3[idx] == 0.0)
+                if list.iter().all(|&(_, idx, _)| l3[idx] == 0.0)
+                    || list.iter().all(|&(_, idx, _)| r3[idx] == 0.0)
                 {
                     continue;
                 }
                 match ctx.get_or_eval(cs, kap, eps_t)? {
                     HoleSigmaPair::Scalar(_, w00) => {
                         let c_target = tbl.singles[0];
-                        for &(idx_a, ca) in &list {
+                        for &(_, idx_a, ca) in list {
                             if ca != c_target {
                                 continue;
                             }
@@ -636,7 +692,7 @@ impl<'a> DeaHamiltonian<'a> {
                             if la == 0.0 {
                                 continue;
                             }
-                            for &(idx_b, cb) in &list {
+                            for &(_, idx_b, cb) in list {
                                 if cb == c_target {
                                     q_norm += la * w00 * r3[idx_b];
                                 }
@@ -645,7 +701,7 @@ impl<'a> DeaHamiltonian<'a> {
                     }
                     HoleSigmaPair::Dense { dsig, .. } => {
                         let nh = tbl.singles.len();
-                        for &(idx_a, ca) in &list {
+                        for &(_, idx_a, ca) in list {
                             let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
                                 continue;
                             };
@@ -653,7 +709,7 @@ impl<'a> DeaHamiltonian<'a> {
                             if la == 0.0 {
                                 continue;
                             }
-                            for &(idx_b, cb) in &list {
+                            for &(_, idx_b, cb) in list {
                                 let Some(rb) = tbl.singles.iter().position(|&id| id == cb) else {
                                     continue;
                                 };
@@ -691,22 +747,39 @@ impl<'a> DeaHamiltonian<'a> {
         cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
         omega_ref: f64,
     ) -> Result<()> {
-        let ctx = Arc::new(DeaHoleContext::new(ip_tables, cbs_rem, omega_ref));
-        self.set_hole_context(ctx)
+        let ctx = Arc::new(DeaHoleContext::new(ip_tables, cbs_rem));
+        self.set_hole_context(ctx, omega_ref)
     }
 
-    /// Attach a shared `DeaHoleContext` so independent sectors and subsequent transition densities
-    /// reuse a single memoized `(Sigma_kap, -d Sigma_kap / d eps)` table.
-    pub(in crate::dcb) fn set_hole_context(&mut self, ctx: Arc<DeaHoleContext>) -> Result<()> {
+    /// Attach a shared `DeaHoleContext` and evaluate the folded `4p2h` hole self-energy at
+    /// `omega_ref` so independent sectors, root-consistent iterations, and subsequent transition
+    /// densities reuse a single memoized `(Sigma_kap, -d Sigma_kap / d eps)` table.
+    pub(in crate::dcb) fn set_hole_context(
+        &mut self,
+        ctx: Arc<DeaHoleContext>,
+        omega_ref: f64,
+    ) -> Result<()> {
+        self.hole_ctx = Some(ctx);
+        self.set_hole_energy(omega_ref)
+    }
+
+    /// Re-evaluate the folded `4p2h` hole self-energy block and `3p1h` diagonal at `omega_ref`
+    /// without rebuilding `ladders`, `rings`, `three_body`, or `2p <-> 3p1h` contraction plans.
+    pub(in crate::dcb) fn set_hole_energy(&mut self, omega_ref: f64) -> Result<()> {
+        ensure!(omega_ref.is_finite(), "non-finite DEA(4p2h) evaluation energy {omega_ref}");
+        let ctx = self
+            .hole_ctx
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("set_hole_energy requires an attached DeaHoleContext"))?
+            .clone();
         let cs = self.hbar.cs;
         let np = self.pairs.len();
-        // Reset previous self-energy contribution from `diagonal` before recomputing.
-        for &(r, c, v) in &self.hole_self_energy {
-            if r == c {
-                self.diagonal[np + r] -= v;
-            }
+        if !self.base_triple_diagonal.is_empty() {
+            self.diagonal[np..].copy_from_slice(&self.base_triple_diagonal);
         }
         self.hole_self_energy.clear();
+
+        let mut req_by_kap: BTreeMap<i32, Vec<u64>> = BTreeMap::new();
         for group in &self.triple_hole_groups {
             if group.is_empty() {
                 continue;
@@ -714,22 +787,68 @@ impl<'a> DeaHamiltonian<'a> {
             let triple_id = self.triples[group[0].0].triple;
             let s = self.triples_basis[triple_id].shells;
             let e_3p = cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
-            let mut by_kap: BTreeMap<i32, Vec<(usize, usize)>> = BTreeMap::new();
+            let eps_t = omega_ref - e_3p;
+            for &(idx, _) in group {
+                let kap = cs.orbs[self.triples[idx].i].kappa;
+                if let Some(tbl) = ctx.ip_tables.get(&kap) {
+                    req_by_kap.entry(kap).or_default().push(eps_t.min(tbl.eps_max).to_bits());
+                }
+            }
+        }
+        let mut local_by_kap: HashMap<i32, HashMap<u64, HoleSigmaPair>> =
+            HashMap::with_capacity(req_by_kap.len());
+        let mut resolved: Vec<(u64, HoleSigmaPair)> = Vec::new();
+        for (kap, mut bits) in req_by_kap {
+            let tbl = &ctx.ip_tables[&kap];
+            bits.sort_unstable();
+            bits.dedup();
+            let hole_keys: Vec<(usize, i32)> =
+                tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, kap)).collect();
+            resolved.clear();
+            ctx.batch_lookup_or_eval(kap, &hole_keys, tbl, &bits, &mut resolved)?;
+            let mut map = HashMap::with_capacity(resolved.len());
+            for (b, pair) in resolved.drain(..) {
+                map.insert(b, pair);
+            }
+            local_by_kap.insert(kap, map);
+        }
+
+        let mut group_items: Vec<(i32, usize, usize)> = Vec::new();
+        for group in &self.triple_hole_groups {
+            if group.is_empty() {
+                continue;
+            }
+            let triple_id = self.triples[group[0].0].triple;
+            let s = self.triples_basis[triple_id].shells;
+            let e_3p = cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+            let eps_t = omega_ref - e_3p;
+            group_items.clear();
             for &(idx, _) in group {
                 let cid = self.triples[idx].i;
-                by_kap.entry(cs.orbs[cid].kappa).or_default().push((idx, cid));
+                group_items.push((cs.orbs[cid].kappa, idx, cid));
             }
-            for (kap, list) in by_kap {
+            group_items.sort_unstable_by_key(|&(kap, _, _)| kap);
+            let mut start = 0usize;
+            while start < group_items.len() {
+                let kap = group_items[start].0;
+                let mut end = start + 1;
+                while end < group_items.len() && group_items[end].0 == kap {
+                    end += 1;
+                }
+                let list = &group_items[start..end];
+                start = end;
                 let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
-                match ctx.get_or_eval(cs, kap, ctx.omega_ref - e_3p)? {
+                let bits = eps_t.min(tbl.eps_max).to_bits();
+                match &local_by_kap[&kap][&bits] {
                     HoleSigmaPair::Scalar(val, _) => {
+                        let val = *val;
                         if val.abs() > 1e-16 {
                             let c_target = tbl.singles[0];
-                            for &(idx_a, ca) in &list {
+                            for &(_, idx_a, ca) in list {
                                 if ca != c_target {
                                     continue;
                                 }
-                                for &(idx_b, cb) in &list {
+                                for &(_, idx_b, cb) in list {
                                     if cb == c_target {
                                         self.hole_self_energy.push((idx_a, idx_b, val));
                                         if idx_a == idx_b {
@@ -742,11 +861,11 @@ impl<'a> DeaHamiltonian<'a> {
                     }
                     HoleSigmaPair::Dense { sig, .. } => {
                         let nh = tbl.singles.len();
-                        for &(idx_a, ca) in &list {
+                        for &(_, idx_a, ca) in list {
                             let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
                                 continue;
                             };
-                            for &(idx_b, cb) in &list {
+                            for &(_, idx_b, cb) in list {
                                 let Some(cb_pos) = tbl.singles.iter().position(|&id| id == cb)
                                 else {
                                     continue;
@@ -764,7 +883,7 @@ impl<'a> DeaHamiltonian<'a> {
                 }
             }
         }
-        self.hole_ctx = Some(ctx);
+        self.hole_omega = Some(omega_ref);
         Ok(())
     }
 
@@ -1213,7 +1332,7 @@ impl<'a> DeaHamiltonian<'a> {
     /// augmented by the first-order perturbative `3p1h` coupling (`-H_{3p1h, 2p} c_2p / Delta E`).
     pub fn solve_right(&self, nroots: usize, tol: f64) -> Result<Vec<DeaRightRoot>> {
         let (evals_2p, evecs_2p) = self.pair_eigen();
-        self.solve_right_with_pair_eigen(nroots, tol, None, &[], &evals_2p, &evecs_2p)
+        self.solve_right_with_pair_eigen(nroots, tol, None, None, &[], &evals_2p, &evecs_2p)
     }
 
     /// Solve the lowest `nroots` right DEA eigenstates with an optional upper-energy guard
@@ -1226,23 +1345,49 @@ impl<'a> DeaHamiltonian<'a> {
         warm_guesses: &[DeaRightRoot],
     ) -> Result<Vec<DeaRightRoot>> {
         let (evals_2p, evecs_2p) = self.pair_eigen();
-        self.solve_right_with_pair_eigen(nroots, tol, horizon, warm_guesses, &evals_2p, &evecs_2p)
+        self.solve_right_with_pair_eigen(
+            nroots,
+            tol,
+            horizon,
+            None,
+            warm_guesses,
+            &evals_2p,
+            &evecs_2p,
+        )
     }
 
+    fn validate_right_roots(&self, roots: &[DeaRightRoot]) -> Result<()> {
+        let expected_sector = (self.j_tot, self.parity);
+        let dim = self.dimension();
+        for root in roots {
+            ensure!(root.sector == expected_sector, "DEA root sector mismatch");
+            ensure!(root.basis_key == self.hbar.key, "DEA root reference mismatch");
+            ensure!(root.right.len() == dim, "DEA root dimension mismatch");
+            ensure!(
+                root.energy.is_finite() && root.right.iter().all(|v| v.is_finite()),
+                "non-finite DEA root"
+            );
+        }
+        Ok(())
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn solve_right_with_pair_eigen(
         &self,
         nroots: usize,
         tol: f64,
         horizon: Option<(f64, f64)>,
+        root_tols: Option<&[f64]>,
         warm_guesses: &[DeaRightRoot],
         evals_2p: &[f64],
         evecs_2p: &Mat<f64>,
     ) -> Result<Vec<DeaRightRoot>> {
         ensure!(nroots > 0 && nroots <= self.dimension(), "invalid DEA root count");
+        self.validate_right_roots(warm_guesses)?;
         let np = self.pairs.len();
         let nt = self.triples.len();
         let mut guesses: Vec<Vec<f64>> = warm_guesses.iter().map(|r| r.right.clone()).collect();
-        if nroots < self.dimension() && np > 0 {
+        if warm_guesses.len() < nroots && nroots < self.dimension() && np > 0 {
             let n_seed_2p = (nroots + 1).min(np);
             let n_mr = self.coupling.t_mr_cols.len();
             for root in 0..n_seed_2p {
@@ -1306,11 +1451,12 @@ impl<'a> DeaHamiltonian<'a> {
         }
         let seeds: Vec<_> = guesses.iter().map(Vec::as_slice).collect();
         let extra_unit = seeds.len() < nroots;
-        let roots = solver::davidson_preconditioned_with_horizon(
+        let roots = solver::davidson_preconditioned_targeted(
             &self.diagonal,
             nroots,
             tol,
             horizon,
+            root_tols,
             &seeds,
             extra_unit,
             |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
@@ -1345,13 +1491,16 @@ impl<'a> DeaHamiltonian<'a> {
         if nroots == 0 {
             return Ok(Vec::new());
         }
+        self.validate_right_roots(&right)?;
+        ensure!(nroots <= self.dimension(), "invalid DEA root count");
         let (evals_2p, evecs_2p) = self.pair_eigen();
-        self.solve_left_with_pair_eigen(right, tol, &evals_2p, &evecs_2p)
+        self.solve_left_with_pair_eigen(right, &[], tol, &evals_2p, &evecs_2p)
     }
 
     fn solve_left_with_pair_eigen(
         &self,
         right: Vec<DeaRightRoot>,
+        warm_left: &[Vec<f64>],
         tol: f64,
         evals_2p: &[f64],
         evecs_2p: &Mat<f64>,
@@ -1360,7 +1509,19 @@ impl<'a> DeaHamiltonian<'a> {
         if nroots == 0 {
             return Ok(Vec::new());
         }
-        let guesses: Vec<_> = right.iter().map(|r| r.right.as_slice()).collect();
+        self.validate_right_roots(&right)?;
+        ensure!(nroots <= self.dimension(), "invalid DEA root count");
+        let guesses: Vec<&[f64]> = right
+            .iter()
+            .enumerate()
+            .map(|(i, r)| {
+                warm_left
+                    .get(i)
+                    .filter(|v| v.len() == self.dimension())
+                    .map(Vec::as_slice)
+                    .unwrap_or(r.right.as_slice())
+            })
+            .collect();
         let left = solver::davidson_preconditioned(
             &self.diagonal,
             nroots,
@@ -1403,17 +1564,272 @@ impl<'a> DeaHamiltonian<'a> {
                 "biorthogonal DEA transpose residual {err:e} at {} Ha",
                 state.energy
             );
-            roots.push(DeaRoot { state, left: vector });
+            roots.push(DeaRoot { state, left: vector, hole_omega: self.hole_omega });
         }
         Ok(roots)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn solve_left_targeted(
+        &self,
+        right: &[DeaRightRoot],
+        m_lo: usize,
+        m_hi: usize,
+        warm_left: &[Vec<f64>],
+        tol: f64,
+        evals_2p: &[f64],
+        evecs_2p: &Mat<f64>,
+    ) -> Result<Vec<DeaRoot>> {
+        let nroots = m_hi;
+        ensure!(m_lo < m_hi && m_hi <= right.len(), "invalid DEA left multiplet range");
+        self.validate_right_roots(&right[..nroots])?;
+        ensure!(nroots <= self.dimension(), "invalid DEA root count");
+        let guesses: Vec<&[f64]> = right[..nroots]
+            .iter()
+            .enumerate()
+            .map(|(i, r)| {
+                warm_left
+                    .get(i)
+                    .filter(|v| v.len() == self.dimension())
+                    .map(Vec::as_slice)
+                    .unwrap_or(r.right.as_slice())
+            })
+            .collect();
+        let defl_tol = 1e-3_f64.max(tol);
+        let root_tols: Vec<f64> =
+            (0..nroots).map(|k| if k >= m_lo { tol } else { defl_tol }).collect();
+        let left = solver::davidson_preconditioned_targeted(
+            &self.diagonal,
+            nroots,
+            tol,
+            None,
+            Some(&root_tols),
+            &guesses,
+            false,
+            |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
+            |x| self.apply_transpose(x),
+        )?;
+        let m_len = m_hi - m_lo;
+        for k in m_lo..m_hi {
+            let (r, l) = (&right[k], &left[k]);
+            ensure!(
+                (r.energy - l.omega).abs() <= 20.0 * tol.max(1e-14) * (1.0 + r.energy.abs()),
+                "unmatched left DEA root at {} Ha (left {} Ha)",
+                r.energy,
+                l.omega
+            );
+        }
+        let overlap = Mat::from_fn(m_len, m_len, |i, j| {
+            solver::dot(&left[m_lo + i].vector, &right[m_lo + j].right)
+        });
+        let inverse = crate::linalg::LuFactor::new(&overlap)
+            .try_inverse()
+            .ok_or_else(|| anyhow::anyhow!("defective DEA eigenspace"))?;
+        let mut roots = Vec::with_capacity(m_len);
+        for i in 0..m_len {
+            let state = right[m_lo + i].clone();
+            let mut vector = vec![0.0; self.dimension()];
+            let mut residual = vec![0.0; self.dimension()];
+            for j in 0..m_len {
+                let l = &left[m_lo + j];
+                let weight = inverse[(i, j)];
+                for (u, &v) in vector.iter_mut().zip(&l.vector) {
+                    *u += weight * v;
+                }
+                for ((u, &av), &v) in residual.iter_mut().zip(&l.image).zip(&l.vector) {
+                    *u += weight * (av - state.energy * v);
+                }
+            }
+            let norm = solver::dot(&vector, &vector).sqrt();
+            let err = solver::dot(&residual, &residual).sqrt() / norm;
+            ensure!(
+                err <= (4.0 * tol).max(50.0 * f64::EPSILON * (1.0 + state.energy.abs())),
+                "biorthogonal DEA transpose residual {err:e} at {} Ha",
+                state.energy
+            );
+            roots.push(DeaRoot { state, left: vector, hole_omega: self.hole_omega });
+        }
+        Ok(roots)
+    }
+
+    /// Polish each requested root index `idx` in `target_indices` to an exact root-consistent
+    /// eigenpair `(L_idx, R_idx)` of `H_eff(omega = E_idx)` (matching the parent `(2p + 3p1h + 4p2h)`
+    /// Hamiltonian eigenproblem when folded hole self-energy is active) using `initial_right` as
+    /// warm-start guesses.
+    pub(in crate::dcb) fn solve_roots_consistent(
+        &mut self,
+        target_indices: &[usize],
+        initial_right: &[DeaRightRoot],
+        tol: f64,
+    ) -> Result<Vec<DeaRoot>> {
+        ensure!(tol.is_finite() && tol > 0.0, "invalid DEA tolerance");
+        self.validate_right_roots(initial_right)?;
+        if target_indices.is_empty() {
+            return Ok(Vec::new());
+        }
+        for &idx in target_indices {
+            ensure!(idx < initial_right.len(), "DEA target root index {idx} out of range");
+        }
+        let (evals_2p, evecs_2p) = self.pair_eigen();
+        let multiplet_range = |roots: &[DeaRightRoot], idx: usize| -> (usize, usize) {
+            let mut lo = idx;
+            while lo > 0 && (roots[lo].energy - roots[lo - 1].energy).abs() < 1e-4 {
+                lo -= 1;
+            }
+            let mut hi = idx + 1;
+            while hi < roots.len() && (roots[hi].energy - roots[hi - 1].energy).abs() < 1e-4 {
+                hi += 1;
+            }
+            (lo, hi)
+        };
+        if self.hole_ctx.is_none() {
+            let n_solve = target_indices
+                .iter()
+                .map(|&idx| multiplet_range(initial_right, idx).1)
+                .max()
+                .unwrap();
+            let right = self.solve_right_with_pair_eigen(
+                n_solve,
+                tol,
+                None,
+                None,
+                &initial_right[..n_solve],
+                &evals_2p,
+                &evecs_2p,
+            )?;
+            let left = self.solve_left_with_pair_eigen(right, &[], tol, &evals_2p, &evecs_2p)?;
+            return Ok(target_indices.iter().map(|&idx| left[idx].clone()).collect());
+        }
+
+        let np = self.pairs.len();
+        let init_omega = self.hole_omega;
+        let init_hole_se = self.hole_self_energy.clone();
+        let hole_expect = |entries: &[(usize, usize, f64)], r3: &[f64]| -> f64 {
+            entries.iter().map(|&(r, c, v)| r3[r] * v * r3[c]).sum()
+        };
+        let mut warm_left: Vec<Vec<f64>> = Vec::new();
+        let mut out = Vec::with_capacity(target_indices.len());
+        let defl_tol = 1e-3_f64.max(tol);
+        for &idx in target_indices {
+            let (m_lo, m_hi) = multiplet_range(initial_right, idx);
+            let n_solve = m_hi;
+            let mut work_right: Vec<DeaRightRoot> = initial_right[..n_solve].to_vec();
+
+            // Zero-matvec first-order Rayleigh-Schrödinger + secant prediction of the
+            // self-consistent root energy `E_idx` (`f(omega) = omega - E(omega) = 0`).
+            let e0 = work_right[idx].energy;
+            let s_init = hole_expect(&init_hole_se, &work_right[idx].right[np..]);
+            self.set_hole_energy(e0)?;
+            let s_e0 = hole_expect(&self.hole_self_energy, &work_right[idx].right[np..]);
+            let ds = s_e0 - s_init;
+            let slope_est = if let Some(w0) = init_omega {
+                let dw = e0 - w0;
+                if dw.abs() > 1e-8 {
+                    (1.0 - ds / dw).clamp(1.0, 5.0)
+                } else {
+                    1.0
+                }
+            } else {
+                1.0
+            };
+            let mut omega = e0 + ds / slope_est;
+            let mut need_update = (omega - e0).abs() > 1e-12;
+            let mut prev_pt: Option<(f64, f64)> = None;
+            let mut converged = false;
+            for iter in 0..16 {
+                if need_update {
+                    self.set_hole_energy(omega)?;
+                }
+                let step_tol = if iter == 0 && (omega - e0).abs() > 2e-3 {
+                    tol.max(1e-5)
+                } else if let Some((_, pf)) = prev_pt {
+                    if pf.abs() > 1e-4 {
+                        tol.max(1e-5)
+                    } else {
+                        tol
+                    }
+                } else {
+                    tol
+                };
+                let root_tols: Vec<f64> =
+                    (0..n_solve).map(|k| if k >= m_lo { step_tol } else { defl_tol }).collect();
+                work_right = self.solve_right_with_pair_eigen(
+                    n_solve,
+                    step_tol,
+                    None,
+                    Some(&root_tols),
+                    &work_right,
+                    &evals_2p,
+                    &evecs_2p,
+                )?;
+                let next = work_right[idx].energy;
+                let f = omega - next;
+                if step_tol <= tol && f.abs() <= tol * (1.0 + next.abs()) {
+                    converged = true;
+                    break;
+                }
+                let omega_next = if let Some((pw, pf)) = prev_pt {
+                    let dw = omega - pw;
+                    if dw.abs() > 1e-14 {
+                        let slope = (f - pf) / dw;
+                        if slope.is_finite() && (0.8..=6.0).contains(&slope) {
+                            omega - f / slope
+                        } else {
+                            next
+                        }
+                    } else {
+                        next
+                    }
+                } else if let Some(w0) = init_omega {
+                    let dw = omega - w0;
+                    if f.abs() > 5e-4 && dw.abs() > 1e-5 {
+                        let f0 = w0 - e0;
+                        let slope = (f - f0) / dw;
+                        if slope.is_finite() && (0.8..=6.0).contains(&slope) {
+                            omega - f / slope
+                        } else {
+                            next
+                        }
+                    } else {
+                        next
+                    }
+                } else {
+                    next
+                };
+                prev_pt = Some((omega, f));
+                need_update = (omega_next - omega).abs() > 1e-15;
+                omega = omega_next;
+            }
+            ensure!(
+                converged,
+                "self-consistent DEA(4p2h) root #{idx} failed to converge at {omega:.8} Ha"
+            );
+            let left_block = self.solve_left_targeted(
+                &work_right,
+                m_lo,
+                m_hi,
+                &warm_left,
+                tol,
+                &evals_2p,
+                &evecs_2p,
+            )?;
+            if warm_left.len() < m_hi {
+                warm_left.resize_with(m_hi, Vec::new);
+            }
+            for (k, r) in left_block.iter().enumerate() {
+                warm_left[m_lo + k] = r.left.clone();
+            }
+            out.push(left_block[idx - m_lo].clone());
+        }
+        Ok(out)
     }
 
     /// Solve the lowest `nroots` biorthogonal `(L_k, R_k)` eigenstates (`L^T R = I`).
     pub fn solve(&self, nroots: usize, tol: f64) -> Result<Vec<DeaRoot>> {
         let (evals_2p, evecs_2p) = self.pair_eigen();
         let right =
-            self.solve_right_with_pair_eigen(nroots, tol, None, &[], &evals_2p, &evecs_2p)?;
-        self.solve_left_with_pair_eigen(right, tol, &evals_2p, &evecs_2p)
+            self.solve_right_with_pair_eigen(nroots, tol, None, None, &[], &evals_2p, &evecs_2p)?;
+        self.solve_left_with_pair_eigen(right, &[], tol, &evals_2p, &evecs_2p)
     }
 }
 

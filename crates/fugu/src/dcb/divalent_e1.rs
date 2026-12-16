@@ -337,7 +337,7 @@ pub fn solve_low_n_e1_cached(
     let Some(dir) = cache_dir.filter(|_| low_n_e1_supported(z)) else { return solve() };
     let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
     let hash = crate::disk_cache::fnv1a(&inputs);
-    let path = dir.join(format!("divalent_low_n_e1_v3_z{z}_a{mass_number}_{hash:016x}.json"));
+    let path = dir.join(format!("divalent_low_n_e1_v4_z{z}_a{mass_number}_{hash:016x}.json"));
     if let Ok(bytes) = fs::read(&path) {
         if let Ok(table) = serde_json::from_slice::<LowNE1Table>(&bytes) {
             if table.z == z
@@ -891,8 +891,10 @@ fn solve_table(
                          refs: &[f64]|
      -> Result<(Vec<DeaRoot>, Vec<RootMeta>), String> {
         let n_left = needed_left_count(&right, ground, refs);
+        let targets: Vec<usize> = (0..n_left).collect();
+        let mut roots =
+            sec.solve_roots_consistent(&targets, &right, 1e-7).map_err(|e| e.to_string())?;
         let extra = right.split_off(n_left);
-        let mut roots = sec.solve_left_from_right(right, 1e-7).map_err(|e| e.to_string())?;
         sec.release_action_plans();
         let mut meta = Vec::with_capacity(roots.len() + extra.len());
         for root in &mut roots {
@@ -916,9 +918,20 @@ fn solve_table(
         Ok((roots, meta))
     };
 
-    let hole_ctx = cfg.include_hole_self_energy.then(|| {
-        std::sync::Arc::new(DeaHoleContext::new(ip_tables.clone(), cbs_rem.clone(), e_ion))
-    });
+    let hole_ctx = cfg
+        .include_hole_self_energy
+        .then(|| std::sync::Arc::new(DeaHoleContext::new(ip_tables.clone(), cbs_rem.clone())));
+    // Discovery pass at `omega = e_ion` locates candidate roots and guard boundaries; every
+    // retained root is then converged to `1e-7` at its own self-consistent energy `omega = E_a`.
+    let discovery_tol = if cfg.include_hole_self_energy { 1e-4 } else { 1e-7 };
+    let guard_horizon_for = |ground_ha: f64, refs: &[f64]| -> Option<(f64, f64)> {
+        let max_ref = refs.last().copied()?;
+        // Any root > 600 cm^-1 above the identification horizon `max_ref + tolerance` only serves
+        // as an upper guard; certifying it to `2e-4 Ha` (~44 cm^-1 residual, <1 cm^-1 energy)
+        // avoids spending dozens of Davidson iterations on distant intruder/continuum guard roots.
+        Some((ground_ha + (max_ref + cfg.id_tolerance_cm + 600.0) / HA_TO_CM, 2e-4))
+    };
+
     // Solve the tiny (0, 0) ground sector first (with room for doubly-excited 0e intruders like
     // Ba 5d^2) so the exact correlated ground energy is known for the remaining sectors.
     let (ground_req, rest_reqs) = sectors_req
@@ -926,8 +939,9 @@ fn solve_table(
         .filter(|(first, _)| (first.j, first.parity) == (0, 0))
         .ok_or("missing DEA (0, 0) ground sector request")?;
     let mut sec0 = s0.with_symmetry(0, 0).map_err(|e| e.to_string())?;
+    let omega_disc0 = ground_2p.min(e_ion);
     if let Some(ctx) = &hole_ctx {
-        sec0.set_hole_context(ctx.clone()).map_err(|e| e.to_string())?;
+        sec0.set_hole_context(ctx.clone(), omega_disc0).map_err(|e| e.to_string())?;
     }
     let cap0 = ground_req.max_roots.min(sec0.dimension());
     let mut nr0 = if ground_req.ref_energies_cm.len() > 1 {
@@ -938,40 +952,44 @@ fn solve_table(
     if nr0 == 0 {
         return Err("empty DEA ground sector".into());
     }
-    let mut right0 = sec0.solve_right(nr0, 1e-7).map_err(|e| e.to_string())?;
-    let ground = right0.first().ok_or("empty DEA ground sector")?.energy;
-    let guard_horizon = |refs: &[f64]| -> Option<(f64, f64)> {
-        let max_ref = refs.last().copied()?;
-        // Any root > 600 cm^-1 above the identification horizon `max_ref + tolerance` only serves
-        // as an upper guard; certifying it to `2e-4 Ha` (~44 cm^-1 residual, <1 cm^-1 energy)
-        // avoids spending dozens of Davidson iterations on distant intruder/continuum guard roots.
-        Some((ground + (max_ref + cfg.id_tolerance_cm + 600.0) / HA_TO_CM, 2e-4))
-    };
-    let h0 = guard_horizon(&ground_req.ref_energies_cm);
-    while nr0 < cap0 && need_higher_root(&right0, ground, &ground_req.ref_energies_cm) {
+    let mut right0 = sec0.solve_right(nr0, discovery_tol).map_err(|e| e.to_string())?;
+    let ground_est = right0.first().ok_or("empty DEA ground sector")?.energy;
+    let h0 = guard_horizon_for(ground_est, &ground_req.ref_energies_cm);
+    while nr0 < cap0 && need_higher_root(&right0, ground_est, &ground_req.ref_energies_cm) {
         nr0 = (nr0 + 2).min(cap0);
-        right0 =
-            sec0.solve_right_with_horizon(nr0, 1e-7, h0, &right0).map_err(|e| e.to_string())?;
+        right0 = sec0
+            .solve_right_with_horizon(nr0, discovery_tol, h0, &right0)
+            .map_err(|e| e.to_string())?;
     }
-    let (roots0, meta0) = finish_sector(&mut sec0, right0, ground, &ground_req.ref_energies_cm)?;
+    let (roots0, meta0) =
+        finish_sector(&mut sec0, right0, ground_est, &ground_req.ref_energies_cm)?;
+    let ground = roots0.first().map(|r| r.energy).unwrap_or(ground_est);
 
     let solve_other = |req: &SectorRequest| -> Result<_, String> {
         let mut sec = s0.with_symmetry(req.j, req.parity as u8).map_err(|e| e.to_string())?;
+        let omega_disc = if !req.ref_energies_cm.is_empty() {
+            let mid_cm =
+                0.5 * (req.ref_energies_cm[0] + req.ref_energies_cm[req.ref_energies_cm.len() - 1]);
+            (ground + mid_cm / HA_TO_CM).min(e_ion)
+        } else {
+            (0.5 * (ground + e_ion)).min(e_ion)
+        };
         if let Some(ctx) = &hole_ctx {
-            sec.set_hole_context(ctx.clone()).map_err(|e| e.to_string())?;
+            sec.set_hole_context(ctx.clone(), omega_disc).map_err(|e| e.to_string())?;
         }
         let cap = req.max_roots.min(sec.dimension());
         let mut nr = initial_roots_for(&sec, req);
         if nr == 0 {
             return Ok(None);
         }
-        let horizon = guard_horizon(&req.ref_energies_cm);
-        let mut right =
-            sec.solve_right_with_horizon(nr, 1e-7, horizon, &[]).map_err(|e| e.to_string())?;
+        let horizon = guard_horizon_for(ground, &req.ref_energies_cm);
+        let mut right = sec
+            .solve_right_with_horizon(nr, discovery_tol, horizon, &[])
+            .map_err(|e| e.to_string())?;
         while nr < cap && need_higher_root(&right, ground, &req.ref_energies_cm) {
             nr = (nr + 2).min(cap);
             right = sec
-                .solve_right_with_horizon(nr, 1e-7, horizon, &right)
+                .solve_right_with_horizon(nr, discovery_tol, horizon, &right)
                 .map_err(|e| e.to_string())?;
         }
         let (roots, meta) = finish_sector(&mut sec, right, ground, &req.ref_energies_cm)?;

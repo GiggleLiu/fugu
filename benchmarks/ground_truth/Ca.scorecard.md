@@ -51,25 +51,25 @@ N = 8, median r = 68.3184, within 1: 0, within 3: 0, within 10: 1.
 
 ## radiative_lifetime
 
-N = 11, median r = 3.92431, within 1: 3 (27.3%), within 3: 4 (36.4%), within 10: 6 (54.5%).
+N = 11, median r = 3.89492, within 1: 3 (27.3%), within 3: 4 (36.4%), within 10: 6 (54.5%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.177528 | 0 | 0 | 1 | 3 | 7 | — |
+| lifetime | rel 0.176122 | 0 | 0 | 1 | 3 | 7 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 2.01357 | 0.303572 | 10.1191 | fail |  |  |
-| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 2.01357 | -0.286428 | 0.572855 | pass |  |  |
+| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 2.01117 | 0.301169 | 10.0390 | fail |  |  |
+| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 2.01117 | -0.288831 | 0.577662 | pass |  |  |
 | ca.lifetime.4s4d_3d1.jonsson1984 | 13 ns | 0.500000 | 18.3976 | 5.39757 | 10.7951 | fail |  |  |
 | ca.lifetime.4s4d_3d2.jonsson1984 | 13 ns | 0.500000 | 18.4555 | 5.45545 | 10.9109 | fail |  |  |
 | ca.lifetime.4s4d_3d3.jonsson1984 | 13 ns | 0.500000 | 18.5876 | 5.58758 | 11.1752 | fail |  |  |
-| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.64488 | 0.0448806 | 0.320575 | pass |  |  |
-| ca.lifetime.4s4p_3p1.drozdowski1997 | 3.4 x10^5 ns | 0.200000 | 4.16044 | 0.760441 | 3.80221 | fail |  |  |
+| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.64406 | 0.0440577 | 0.314698 | pass |  |  |
+| ca.lifetime.4s4p_3p1.drozdowski1997 | 3.4 x10^5 ns | 0.200000 | 4.16293 | 0.762932 | 3.81466 | fail |  |  |
 | ca.lifetime.4s8s_3s1.hansen1983 | 118.3 ns | 6.30000 | 200.012 | 81.7123 | 12.9702 | fail |  |  |
-| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.64488 | 0.109881 | 3.92431 | fail | n/a | n/a |
-| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 416.044 | -8.95588 | 0.895588 | pass |  |  |
-| ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 416.044 | -13.9559 | 1.39559 | pass |  |  |
+| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.64406 | 0.109058 | 3.89492 | fail | n/a | n/a |
+| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 416.293 | -8.70680 | 0.870680 | pass |  |  |
+| ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 416.293 | -13.7068 | 1.37068 | pass |  |  |
 
 ## scalar_polarizability
 
@@ -104,7 +104,7 @@ N = 4, median r = 14.0279, within 1: 2, within 3: 2, within 10: 2.
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | c6 | 2 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | hyperfine_constant | 10 | 8 | 0 | 2 rows | rel 0.127553 | 0 | 0 | 0 | 2 | 6 | — |
-| lifetime | 17 | 11 | 0 |  | rel 0.177528 | 0 | 0 | 1 | 3 | 7 | — |
+| lifetime | 17 | 11 | 0 |  | rel 0.176122 | 0 | 0 | 1 | 3 | 7 | — |
 | polarizability | 7 | 1 | 0 |  | rel 0.0565492 | 0 | 0 | 0 | 1 | 0 | — |
 | transition_frequency | 11 | 6 | 0 |  | rel 2.51704e-7 | 4 | 0 | 0 | 0 | 0 | — |
 

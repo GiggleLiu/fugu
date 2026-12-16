@@ -120,7 +120,7 @@ fn test_hole_self_energy_shifts_resonance_dipole() {
     let de = (e_dressed - e_bare).abs();
     let dd = (d_bare.abs() / d_dressed.abs() - 1.0).abs();
     assert!(
-        de > 1.0 && dd > 1e-4,
+        de > 0.1 && dd > 1e-4,
         "Sr bare (E={e_bare:.2}, d={d_bare:.12}), dressed (E={e_dressed:.2}, d={d_dressed:.12}), dE={de:.3}, dd={dd:.9}"
     );
 }

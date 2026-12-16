@@ -296,6 +296,31 @@ fn test_beryllium_dea_properties() -> Result<()> {
     assert!(dea_l3_v1.radial_bytes > ea_l3_v1.radial_bytes);
     assert!(dea_l3_v1.factor_bytes > ea_l3_v1.factor_bytes);
     assert!(dea_l3_v1.response_bytes > ea_l3_v1.response_bytes);
+    // Large active cores (n2_ip >> 192) must reflect quadratic dense IP construction/fallback cost.
+    let yb_l3_v4 = estimate_cc_properties_workspace(&CcConfig {
+        z: 70,
+        mass_number: Some(174),
+        l_max: 3,
+        n_fno: 4,
+        n_spans: 16,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    let yb_l3_v8 = estimate_cc_properties_workspace(&CcConfig {
+        z: 70,
+        mass_number: Some(174),
+        l_max: 3,
+        n_fno: 8,
+        n_spans: 16,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert!(
+        yb_l3_v8.response_bytes > 4 * yb_l3_v4.response_bytes,
+        "expected super-quadratic growth with n_fno including dense IP workspace: v4={} v8={}",
+        yb_l3_v4.response_bytes,
+        yb_l3_v8.response_bytes
+    );
     Ok(())
 }
 

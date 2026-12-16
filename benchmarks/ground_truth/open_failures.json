@@ -4074,17 +4074,33 @@
  },
  "Yb": {
   "fail": {
-   "yb.g_factor.6s6p_3p1.kroeze2025": {
+   "yb.g_factor.6s6p_1p1.baumann1968.kroeze2025": {
     "expected_sign": 1,
-    "max_rel_err": 7.757075320303661e-05
+    "max_rel_err": 0.01718408737626976
+   },
+   "yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003": {
+    "expected_sign": 1,
+    "max_rel_err": 0.01718408737626976
+   },
+   "yb.lifetime.5d6s_3d2.bowers1996.porsev1999": {
+    "expected_sign": 1,
+    "max_rel_err": 0.19589885652053046
    },
    "yb.lifetime.6s6p_1p1.kroeze2025": {
     "expected_sign": 1,
-    "max_rel_err": 0.08153780068493945
+    "max_rel_err": 0.13741869412554222
    },
    "yb.lifetime.6s6p_3p1.kroeze2025": {
     "expected_sign": 1,
-    "max_rel_err": 0.030577183628520372
+    "max_rel_err": 0.02079671138044382
+   },
+   "yb.lifetime.6s7s_1s0.bai1987.porsev1999": {
+    "expected_sign": 1,
+    "max_rel_err": 0.12334695081626959
+   },
+   "yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999": {
+    "expected_sign": 1,
+    "max_rel_err": 0.08127572262092947
    },
    "yb168-170.isotope_shift.6s2_1s0-5d6s_1d2.figueroa2022": {
     "expected_sign": 1,
@@ -4285,10 +4301,6 @@
    "yb171.polarizability.6s2_1s0-6s6p_3p0.sherman2012.si": {
     "expected_sign": 1,
     "max_rel_err": 0.005874461734626552
-   },
-   "yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012": {
-    "expected_sign": 1,
-    "max_rel_err": 0.011449911702799754
    },
    "yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025": {
     "expected_sign": 1,

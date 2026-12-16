@@ -2,7 +2,7 @@
 
 use crate::dcb::davidson::norm;
 pub(super) use crate::dcb::davidson::{
-    axpy, davidson, davidson_preconditioned, davidson_preconditioned_with_horizon, dot,
+    axpy, davidson, davidson_preconditioned, davidson_preconditioned_targeted, dot,
 };
 use anyhow::{bail, ensure, Result};
 use colmat::{Mat, Par};

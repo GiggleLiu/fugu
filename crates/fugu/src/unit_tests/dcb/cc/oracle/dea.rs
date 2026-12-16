@@ -501,23 +501,18 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
         close(val / j1_norm, 1.0, 1e-12, &format!("DEA(4p2h) Ward identity O=J root #{idx}"));
     }
 
-    // 2. Self-consistent Brillouin-Wigner / explicit parent-space `(2p + 3p1h) + (3p x 2h1p)`
-    //    finite-field Hellmann-Feynman oracle on `s1o` root #0 for M1 (`g_J`) and HFS-M1!
-    //    First converge `omega_ref = root.energy` so `H_eff(omega)` has the exact same eigenvalue
-    //    and folded eigenvector `(R_P, R_Q)` as the energy-independent parent matrix `H_parent`.
-    let mut omega_sc = r1_init[0].energy;
-    for _ in 0..8 {
-        s1o.set_ip_hole_self_energy(ip_tables.clone(), None, omega_sc).unwrap();
-        let next = s1o.solve(1, 1e-13).unwrap()[0].energy;
-        if (next - omega_sc).abs() < 1e-14 {
-            omega_sc = next;
-            break;
-        }
-        omega_sc = next;
-    }
-    s1o.set_ip_hole_self_energy(ip_tables.clone(), None, omega_sc).unwrap();
-    let root_sc = s1o.solve(1, 1e-13).unwrap().pop().unwrap();
-    close(root_sc.energy, omega_sc, 1e-13, "self-consistent DEA(4p2h) root energy");
+    // 2. Production self-consistent Löwdin / explicit parent-space `(2p + 3p1h) + (3p x 2h1p)`
+    //    Hellmann-Feynman oracle on `s1o` roots #0 and #1 (`E_0 != E_1`) for M1 (`g_J`) and HFS-M1!
+    //    Uses the exact production `solve_roots_consistent` path so each root satisfies
+    //    `H_eff(omega = E_a) |R_a> = E_a |R_a>` and matches the energy-independent parent `H_parent`.
+    let r1_right = s1o.solve_right(2, 1e-8).unwrap();
+    let sc_roots = s1o.solve_roots_consistent(&[0, 1], &r1_right, 1e-13).unwrap();
+    let root_sc = &sc_roots[0];
+    let root_sc1 = &sc_roots[1];
+    assert!(
+        (root_sc1.energy - root_sc.energy).abs() > 1e-3,
+        "expected distinct bound roots for off-diagonal two-energy oracle"
+    );
 
     // Build explicit `H_parent = [[H_PP, H_PQ], [H_QP, H_QQ]]` in `P + Q` where `Q` is the direct
     // sum over `(triple_id, kap)` of `IpMatrix(kap)` shifted by `E_3p(triple_id)`.
@@ -585,33 +580,48 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
         }
     }
 
-    // Verify `H_parent` reproduces `root_sc.energy` identically and extract its exact left/right
-    // biorthogonal eigenpair `(l_parent, r_parent)`!
+    // Verify `H_parent` reproduces BOTH `root_sc.energy` and `root_sc1.energy` identically and
+    // extract their exact left/right biorthogonal eigenpairs!
     let eig_r = h_parent.as_ref().eigen(Par::Seq).unwrap();
     let eig_l = h_parent.transpose().to_owned().as_ref().eigen(Par::Seq).unwrap();
-    let mut best_r = (f64::INFINITY, 0usize);
-    let mut best_l = (f64::INFINITY, 0usize);
-    for i in 0..n_tot {
-        let vr = eig_r.S()[i];
-        if vr.im.abs() < 1e-9 && vr.re.is_finite() && vr.re < best_r.0 {
-            best_r = (vr.re, i);
-        }
-        let vl = eig_l.S()[i];
-        if vl.im.abs() < 1e-9 && vl.re.is_finite() && vl.re < best_l.0 {
-            best_l = (vl.re, i);
-        }
-    }
-    close(best_r.0, root_sc.energy, 1e-11, "explicit parent P+Q energy vs folded DEA(4p2h)");
-    let r_parent: Vec<f64> = (0..n_tot).map(|r| eig_r.U()[(r, best_r.1)].re).collect();
-    let l_parent: Vec<f64> = (0..n_tot).map(|r| eig_l.U()[(r, best_l.1)].re).collect();
+    let mut real_r: Vec<(f64, usize)> = (0..n_tot)
+        .filter_map(|i| {
+            let v = eig_r.S()[i];
+            (v.im.abs() < 1e-9 && v.re.is_finite()).then_some((v.re, i))
+        })
+        .collect();
+    real_r.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut real_l: Vec<(f64, usize)> = (0..n_tot)
+        .filter_map(|i| {
+            let v = eig_l.S()[i];
+            (v.im.abs() < 1e-9 && v.re.is_finite()).then_some((v.re, i))
+        })
+        .collect();
+    real_l.sort_by(|a, b| a.0.total_cmp(&b.0));
+    close(real_r[0].0, root_sc.energy, 1e-11, "explicit parent P+Q root #0 vs folded DEA(4p2h)");
+    close(real_r[1].0, root_sc1.energy, 1e-11, "explicit parent P+Q root #1 vs folded DEA(4p2h)");
+    let r_parent: Vec<f64> = (0..n_tot).map(|r| eig_r.U()[(r, real_r[0].1)].re).collect();
+    let l_parent: Vec<f64> = (0..n_tot).map(|r| eig_l.U()[(r, real_l[0].1)].re).collect();
+    let r_parent1: Vec<f64> = (0..n_tot).map(|r| eig_r.U()[(r, real_r[1].1)].re).collect();
+    let l_parent1: Vec<f64> = (0..n_tot).map(|r| eig_l.U()[(r, real_l[1].1)].re).collect();
     let parent_norm: f64 = l_parent.iter().zip(&r_parent).map(|(a, b)| a * b).sum();
     let parent_p_norm: f64 = l_parent[..n_p].iter().zip(&r_parent[..n_p]).map(|(a, b)| a * b).sum();
-    let folded_norm = s1o.folded_norm_sq(&root_sc).unwrap();
+    let parent_norm1: f64 = l_parent1.iter().zip(&r_parent1).map(|(a, b)| a * b).sum();
+    let parent_p_norm1: f64 =
+        l_parent1[..n_p].iter().zip(&r_parent1[..n_p]).map(|(a, b)| a * b).sum();
+    let folded_norm = s1o.folded_norm_sq(root_sc).unwrap();
+    let folded_norm1 = s1o.folded_norm_sq(root_sc1).unwrap();
     close(
         parent_norm / parent_p_norm,
         folded_norm,
         1e-12,
-        "explicit parent P+Q norm ratio vs folded_norm_sq",
+        "explicit parent P+Q norm ratio vs folded_norm_sq root #0",
+    );
+    close(
+        parent_norm1 / parent_p_norm1,
+        folded_norm1,
+        1e-12,
+        "explicit parent P+Q norm ratio vs folded_norm_sq root #1",
     );
 
     // Build explicit `O_parent` for M1 (`g_J`) and HFS-M1 and verify BOTH exact parent expectation
@@ -625,7 +635,7 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
         let op_dea =
             DressedDeaOperator::for_sector_with_hole_response(&s1o, 1, 0, red, &ip_tables, None)
                 .unwrap();
-        let got_folded = DeaTransitionDensity::between(&s1o, &s1o, 1, &root_sc, &root_sc)
+        let got_folded = DeaTransitionDensity::between(&s1o, &s1o, 1, root_sc, root_sc)
             .unwrap()
             .expect(&op_dea)
             .unwrap();
@@ -767,9 +777,8 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
         let d_c = (eval_lowest(lam_c) - eval_lowest(-lam_c)) / (2.0 * lam_c);
         let d_f = (eval_lowest(lam_f) - eval_lowest(-lam_f)) / (2.0 * lam_f);
         let ff_deriv = (4.0 * d_f - d_c) / 3.0;
-        let bare_only = DeaTensor::new(&s1o_bare, &s1o_bare, 1, red)
-            .unwrap()
-            .matrix_element(&root_sc, &root_sc);
+        let bare_only =
+            DeaTensor::new(&s1o_bare, &s1o_bare, 1, red).unwrap().matrix_element(root_sc, root_sc);
         eprintln!(
             "DEA(4p2h) {op_name}: folded={got_folded:.15e} parent={exact_parent:.15e} ff={ff_deriv:.15e} bare={bare_only:.15e} err_parent={:.3e} err_ff={:.3e} resp_shift={:.3e}",
             (got_folded - exact_parent).abs(),
@@ -788,10 +797,44 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
             1e-9,
             &format!("DEA(4p2h) {op_name} vs finite-field parent oracle"),
         );
+
+        // Off-diagonal two-energy transition `<L_0(E_0) || O || R_1(E_1)>` vs explicit parent P+Q:
+        let got_01 = DeaTransitionDensity::between(&s1o, &s1o, 1, root_sc, root_sc1)
+            .unwrap()
+            .expect(&op_dea)
+            .unwrap();
+        let got_10 = DeaTransitionDensity::between(&s1o, &s1o, 1, root_sc1, root_sc)
+            .unwrap()
+            .expect(&op_dea)
+            .unwrap();
+        let folded_off = (got_01.abs() * got_10.abs()).sqrt();
+        let mut o_r1 = vec![0.0_f64; n_tot];
+        for c in 0..n_tot {
+            let rv = r_parent1[c];
+            if rv != 0.0 {
+                for r in 0..n_tot {
+                    o_r1[r] += o_parent[(r, c)] * rv;
+                }
+            }
+        }
+        let parent_01: f64 = l_parent.iter().zip(&o_r1).map(|(a, b)| a * b).sum();
+        let parent_10: f64 = l_parent1.iter().zip(&o_r).map(|(a, b)| a * b).sum();
+        let exact_off = ((parent_01 * parent_10).abs() / (parent_norm * parent_norm1).abs()).sqrt();
+        eprintln!(
+            "DEA(4p2h) {op_name} off-diag (E0!=E1): folded={folded_off:.15e} parent={exact_off:.15e} err={:.3e}",
+            (folded_off - exact_off).abs()
+        );
+        close(
+            folded_off,
+            exact_off,
+            1e-12,
+            &format!("DEA(4p2h) {op_name} off-diagonal E0!=E1 vs explicit parent P+Q"),
+        );
     }
 
-    // 3. Also verify exact Ward identity (`O = J`) and multi-shell `(s1/2, p1/2, p3/2)` folded
-    //    hole response on Mg (2s, 2p1/2, 2p3/2 active core) with nonzero off-diagonal `kap_b != kap_k`!
+    // 3. Also verify exact Ward identity (`O = J`), production root-consistent `solve_roots_consistent`,
+    //    mismatched-root validation errors, and multi-shell `(s1/2, p1/2, p3/2)` folded hole response
+    //    on Mg (2s, 2p1/2, 2p3/2 active core) with nonzero off-diagonal `kap_b != kap_k`!
     let (df_mg, cs_mg, cc_mg) = dea_fixture(12, 24, 1, 1, Some(-5.0));
     let mut ip_mg = BTreeMap::new();
     for (&kap, ids) in &cs_mg.core_by_kap {
@@ -801,8 +844,9 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
     let mut mg0 = DeaHamiltonian::new(&cs_mg, &cc_mg, 0, 0).unwrap();
     let mut mg1 = mg0.with_symmetry(1, 1).unwrap();
     let e_ion_mg = mg0.first_ionization_threshold().unwrap();
-    mg0.set_ip_hole_self_energy(ip_mg.clone(), None, e_ion_mg).unwrap();
-    mg1.set_ip_hole_self_energy(ip_mg.clone(), None, e_ion_mg).unwrap();
+    let mg_ctx = Arc::new(crate::dcb::cc::dea::DeaHoleContext::new(ip_mg.clone(), None));
+    mg0.set_hole_context(mg_ctx.clone(), e_ion_mg).unwrap();
+    mg1.set_hole_context(mg_ctx, e_ion_mg).unwrap();
     let n_mg = cs_mg.orbs.len();
     let mut j_mg = vec![0.0; n_mg * n_mg];
     for (p, orb) in cs_mg.orbs.iter().enumerate() {
@@ -810,7 +854,28 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
     }
     let op_j_mg =
         DressedDeaOperator::for_sector_with_hole_response(&mg1, 1, 0, &j_mg, &ip_mg, None).unwrap();
-    let mg_roots = mg1.solve(2, 1e-12).unwrap();
+    let mg0_right = mg0.solve_right(1, 1e-8).unwrap();
+    let mg1_right = mg1.solve_right(2, 1e-8).unwrap();
+    // Passing a root from another symmetry sector or CCSD reference must return Err, never panic.
+    assert!(
+        mg1.solve_right_with_horizon(1, 1e-8, None, &mg0_right).is_err(),
+        "solve_right_with_horizon must reject roots from another symmetry sector"
+    );
+    assert!(
+        mg1.solve_left_from_right(mg0_right.clone(), 1e-8).is_err(),
+        "solve_left_from_right must reject roots from another symmetry sector"
+    );
+    assert!(
+        mg1.solve_right_with_horizon(1, 1e-8, None, &r1_right[..1]).is_err(),
+        "solve_right_with_horizon must reject roots from another CCSD reference"
+    );
+    assert!(
+        mg1.solve_left_from_right(r1_right[..1].to_vec(), 1e-8).is_err(),
+        "solve_left_from_right must reject roots from another CCSD reference"
+    );
+
+    let r0_mg = mg0.solve_roots_consistent(&[0], &mg0_right, 1e-12).unwrap();
+    let mg_roots = mg1.solve_roots_consistent(&[0, 1], &mg1_right, 1e-12).unwrap();
     for (idx, root) in mg_roots.iter().enumerate() {
         let val = DeaTransitionDensity::between(&mg1, &mg1, 1, root, root)
             .unwrap()
@@ -829,7 +894,6 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
     let op_e1_mg =
         DressedDeaOperator::for_sector_with_hole_response(&mg0, 1, 1, &cs_mg.z_e1, &ip_mg, None)
             .unwrap();
-    let r0_mg = mg0.solve(1, 1e-12).unwrap();
     // Verify `release_action_plans()` preserves `folded_norm_sq` and exact Ward/E1 contraction!
     let pre_norm0 = mg1.folded_norm_sq(&mg_roots[0]).unwrap();
     let pre_norm1 = mg1.folded_norm_sq(&mg_roots[1]).unwrap();

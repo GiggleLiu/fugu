@@ -646,6 +646,7 @@ pub struct DeaTransitionDensity {
     gamma_z: Mat<f64>,
     gamma_drive: Mat<f64>,
     hole_rho: BTreeMap<(i32, i32), HashMap<u64, HoleRhoBlock>>,
+    delta_omega: f64,
     requires_hole_response: bool,
     inv_norm: f64,
     rank: usize,
@@ -662,6 +663,26 @@ impl DeaTransitionDensity {
         rank: usize,
         bra_left: &[f64],
         ket_right: &[f64],
+    ) -> Result<Self> {
+        Self::from_vectors_with_omegas(
+            bra,
+            ket,
+            rank,
+            bra_left,
+            ket_right,
+            bra.hole_omega(),
+            ket.hole_omega(),
+        )
+    }
+
+    fn from_vectors_with_omegas(
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        rank: usize,
+        bra_left: &[f64],
+        ket_right: &[f64],
+        omega_bra: Option<f64>,
+        omega_ket: Option<f64>,
     ) -> Result<Self> {
         ensure!(matches!(rank, 1 | 2), "expected tensor rank 1 or 2");
         let hbar = &bra.hbar;
@@ -681,14 +702,23 @@ impl DeaTransitionDensity {
         let mut gamma_drive = Mat::<f64>::zeros(n, n);
         let hole_ctx = match (bra.hole_context(), ket.hole_context()) {
             (None, None) => None,
-            (Some(hb), Some(hk)) => {
-                ensure!(
-                    (hb.omega_ref - hk.omega_ref).abs() <= 1e-12,
-                    "DEA bra and ket sectors use incompatible hole self-energy reference energies"
-                );
-                Some(hb)
-            }
+            (Some(hb), Some(_)) => Some(hb),
             _ => anyhow::bail!("DEA bra and ket sectors disagree on IP hole self-energy state"),
+        };
+        let (hole_omegas, delta_omega) = if hole_ctx.is_some() {
+            let wb = omega_bra
+                .or_else(|| bra.hole_omega())
+                .ok_or_else(|| anyhow::anyhow!("missing DEA(4p2h) bra evaluation energy"))?;
+            let wk = omega_ket
+                .or_else(|| ket.hole_omega())
+                .ok_or_else(|| anyhow::anyhow!("missing DEA(4p2h) ket evaluation energy"))?;
+            ensure!(
+                wb.is_finite() && wk.is_finite(),
+                "non-finite DEA(4p2h) evaluation energies ({wb}, {wk})"
+            );
+            (Some((wb, wk)), wb - wk)
+        } else {
+            (None, 0.0)
         };
         let requires_hole_response = hole_ctx.is_some();
         let mut hole_rho: BTreeMap<(i32, i32), HashMap<u64, HoleRhoBlock>> = BTreeMap::new();
@@ -697,6 +727,7 @@ impl DeaTransitionDensity {
                 gamma_z,
                 gamma_drive,
                 hole_rho,
+                delta_omega,
                 requires_hole_response,
                 inv_norm: 1.0,
                 rank,
@@ -790,6 +821,7 @@ impl DeaTransitionDensity {
         for &hc in &cs.core_indices {
             holes_by_kap.entry(cs.orbs[hc].kappa).or_default().push(hc);
         }
+        let mut step3_ang: HashMap<(usize, usize, i32, usize, i32), f64> = HashMap::new();
         let mut u_rh = Mat::<f64>::zeros(n, n);
         for (bt_idx, dt) in bra.triples.iter().enumerate() {
             let lb = lb3[bt_idx];
@@ -800,10 +832,12 @@ impl DeaTransitionDensity {
             let jp = 0.5 * f64::from(t.j2);
             let oi = &cs.orbs[dt.i];
             let ji = oi.j;
+            let ji2 = (2.0 * ji).round() as usize;
             for peel in &t.peel {
                 let r = peel.spectator;
                 let or = &cs.orbs[r];
                 let jr = or.j;
+                let jr2 = (2.0 * jr).round() as usize;
                 let j_pq = peel.j as f64;
 
                 if peel.j == ket.j_tot && (oi.l + or.l) % 2 == op_par {
@@ -822,21 +856,27 @@ impl DeaTransitionDensity {
                 }
 
                 let par_2p1h = (cs.orbs[peel.p].l + cs.orbs[peel.q].l + oi.l) % 2;
-                for h_list in holes_by_kap.values() {
+                for (&kap_h, h_list) in &holes_by_kap {
                     let oh0 = &cs.orbs[h_list[0]];
                     if oh0.l % 2 != par_2p1h {
                         continue;
                     }
                     let jh = oh0.j;
-                    if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jb) {
+                    let ang =
+                        *step3_ang.entry((peel.j, jr2, t.j2, ji2, kap_h)).or_insert_with(|| {
+                            if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jb) {
+                                return 0.0;
+                            }
+                            let rec = recouple_pair_hole(j_pq, jr, jp, ji, jb, jh);
+                            if rec.abs() < 1e-16 {
+                                return 0.0;
+                            }
+                            rec * phase(j_pq + ji - jh + 1.0) * hat(j_pq) / hat(jh)
+                        });
+                    if ang == 0.0 {
                         continue;
                     }
-                    let rec = recouple_pair_hole(j_pq, jr, jp, ji, jb, jh);
-                    if rec.abs() < 1e-16 {
-                        continue;
-                    }
-                    let ea_fac = phase(j_pq + ji - jh + 1.0) * hat(j_pq) / hat(jh);
-                    let base = -lb * peel.weight * rec * ea_fac;
+                    let base = -lb * peel.weight * ang;
                     for &hc in h_list {
                         let t2 = hbar.ladders.t2(peel.j, peel.p, peel.q, hc, dt.i);
                         if t2 != 0.0 {
@@ -986,15 +1026,15 @@ impl DeaTransitionDensity {
             if k4.axes.is_empty() {
                 continue;
             }
-            let hole_eps_bits = if let (Some(hctx), TripleSpec::Hole { triple }) = (hole_ctx, spec)
-            {
-                let s = bra.triples_basis[triple].shells;
-                let e_3p =
-                    cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
-                Some((hctx.omega_ref - e_3p).to_bits())
-            } else {
-                None
-            };
+            let hole_eps_bits =
+                if let (Some((_, wk)), TripleSpec::Hole { triple }) = (hole_omegas, spec) {
+                    let s = bra.triples_basis[triple].shells;
+                    let e_3p =
+                        cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+                    Some((wk - e_3p).to_bits())
+                } else {
+                    None
+                };
 
             for &(ba, b_dim, b_start, b_end) in &b4.axes {
                 let b_slice = &b4.nz[b_start..b_end];
@@ -1088,7 +1128,7 @@ impl DeaTransitionDensity {
         //    `W(eb, ek) = -(Sigma(eb) - Sigma(ek)) / (eb - ek)` for `|eb - ek| > 1e-5` and the
         //    midpoint derivative `0.5 * (W(eb, eb) + W(ek, ek))` for `|eb - ek| <= 1e-5`,
         //    backed by the shared `DeaHoleContext` `(Sigma, -Sigma')` memoization cache.
-        if let Some(hctx) = hole_ctx {
+        if let (Some(hctx), Some((wb, wk))) = (hole_ctx, hole_omegas) {
             struct HoleSigmaCache<'a> {
                 hctx: &'a DeaHoleContext,
                 kap: i32,
@@ -1256,8 +1296,7 @@ impl DeaTransitionDensity {
                         if !work_nz[r] {
                             continue;
                         }
-                        let ebc =
-                            (hctx.omega_ref - (e_pq + cs.orbs[rb].energy_au)).min(tbl.eps_max);
+                        let ebc = (wb - (e_pq + cs.orbs[rb].energy_au)).min(tbl.eps_max);
                         let bits = ebc.to_bits();
                         let slot = match cache.local_idx.get(&bits) {
                             Some(&s) => s,
@@ -1310,8 +1349,7 @@ impl DeaTransitionDensity {
                         if !work_nz[c] {
                             continue;
                         }
-                        let ekc =
-                            (hctx.omega_ref - (e_pq + cs.orbs[ck].energy_au)).min(tbl.eps_max);
+                        let ekc = (wk - (e_pq + cs.orbs[ck].energy_au)).min(tbl.eps_max);
                         let bits = ekc.to_bits();
                         let slot = match cache.local_idx.get(&bits) {
                             Some(&s) => s,
@@ -1451,6 +1489,7 @@ impl DeaTransitionDensity {
             gamma_z,
             gamma_drive,
             hole_rho,
+            delta_omega,
             requires_hole_response,
             inv_norm: 1.0,
             rank,
@@ -1488,7 +1527,15 @@ impl DeaTransitionDensity {
         ensure!(ket_root.sector == (ket.j_tot, ket.parity), "DEA ket sector mismatch");
         ensure!(bra_root.basis_key == bra.hbar.key, "DEA bra reference mismatch");
         ensure!(ket_root.basis_key == ket.hbar.key, "DEA ket reference mismatch");
-        let mut rho = Self::from_vectors(bra, ket, rank, &bra_root.left, &ket_root.right)?;
+        let mut rho = Self::from_vectors_with_omegas(
+            bra,
+            ket,
+            rank,
+            &bra_root.left,
+            &ket_root.right,
+            bra_root.hole_omega,
+            ket_root.hole_omega,
+        )?;
         rho.inv_norm = 1.0 / (norm_bra_sq * norm_ket_sq).sqrt();
         Ok(rho)
     }
@@ -1519,7 +1566,9 @@ impl DeaTransitionDensity {
             }
         }
         if let Some(ip_op) = &op.ip_op {
-            total += ip_op.contract_hole_rho(&self.hole_rho).map_err(anyhow::Error::msg)?;
+            total += ip_op
+                .contract_hole_rho(&self.hole_rho, self.delta_omega)
+                .map_err(anyhow::Error::msg)?;
         }
         Ok(total * self.inv_norm)
     }

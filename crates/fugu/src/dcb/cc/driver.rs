@@ -288,14 +288,18 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                 .saturating_mul(triples_with_repeats)
                 .saturating_mul(active_channels);
             let words_per_state = retained_virtuals.saturating_mul(16).saturating_add(512);
+            // Per core channel, `IpHoleSelfEnergy::build` constructs a dense `(n1 + n2)^2`
+            // `IpMatrix` and copies its `n2 x n2` `2h1p` block (also retained on direct fallback).
+            // Count both peak dense build workspace and quadratic per-channel fallback storage.
+            let core_channels =
+                occupied.iter().map(|o| o.3).collect::<std::collections::BTreeSet<_>>().len()
+                    as u64;
             let n2_ip = pairs(occupied_orbitals)
                 .saturating_mul(retained_virtuals)
-                .saturating_mul(hole_ranks);
-            let ip_bytes = product(&[
-                active_channels,
-                n2_ip,
-                n2_ip.min(192).max(occupied_orbitals).saturating_add(occupied_orbitals),
-            ]);
+                .saturating_mul(hole_ranks)
+                .div_ceil(active_channels.max(1));
+            let dim_ip = occupied_orbitals.saturating_add(n2_ip);
+            let ip_bytes = product(&[core_channels.saturating_add(2), dim_ip, dim_ip]);
             product(&[coupled_3p1h, words_per_state])
                 .saturating_add(product(&[doubles, 256]))
                 .saturating_add(ip_bytes)
@@ -365,7 +369,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
         let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg))?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let (z, q) = (cfg.z, cfg.ion_charge);
-        let path = dir.join(format!("cc_report_v3_z{z}_q{q}_{hash:016x}.json"));
+        let path = dir.join(format!("cc_report_v4_z{z}_q{q}_{hash:016x}.json"));
         if let Ok(bytes) = fs::read(&path) {
             if let Ok(report) = serde_json::from_slice(&bytes) {
                 return Ok(report);
@@ -1196,23 +1200,34 @@ fn dea_properties(
         };
         let ctx = shared_ctx
             .get_or_insert_with(|| {
-                Arc::new(super::dea::DeaHoleContext::new(
-                    ip_tables.clone(),
-                    cbs_rem_arc.clone(),
-                    threshold,
-                ))
+                Arc::new(super::dea::DeaHoleContext::new(ip_tables.clone(), cbs_rem_arc.clone()))
             })
             .clone();
-        sector.set_hole_context(ctx)?;
+        sector.set_hole_context(ctx, threshold)?;
         let n = count.min(sector.dimension());
         if n == 0 {
             continue;
         }
-        let roots = sector.solve(n, 1e-8).with_context(|| format!("DEA J={j}, parity={parity}"))?;
+        let right =
+            sector.solve_right(n, 1e-6).with_context(|| format!("DEA J={j}, parity={parity}"))?;
+        // Skip unbound finite-cavity continuum states above the correlated EA-EOM-CCSD X+ threshold
+        // and polish every bound state at its own self-consistent root energy `omega = E_a`.
+        let bound_indices: Vec<usize> = right
+            .iter()
+            .enumerate()
+            .filter(|(_, root)| root.energy < threshold)
+            .map(|(idx, _)| idx)
+            .collect();
+        if bound_indices.is_empty() {
+            continue;
+        }
+        let bound_roots: Vec<_> = sector
+            .solve_roots_consistent(&bound_indices, &right, 1e-8)
+            .with_context(|| format!("DEA(4p2h) self-consistent J={j}, parity={parity}"))?
+            .into_iter()
+            .filter(|root| root.energy < threshold)
+            .collect();
         sector.release_action_plans();
-        // Skip unbound finite-cavity continuum states above the correlated EA-EOM-CCSD X+ threshold.
-        let bound_roots: Vec<_> =
-            roots.into_iter().filter(|root| root.energy < threshold).collect();
         if bound_roots.is_empty() {
             continue;
         }

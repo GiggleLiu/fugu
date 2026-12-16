@@ -61,7 +61,7 @@ pub(super) fn davidson(
             }
         }
     };
-    solve(diagonal, count, tol, None, guesses, true, pre, apply, Projection::General)
+    solve(diagonal, count, tol, None, None, guesses, true, pre, apply, Projection::General)
 }
 
 /// Block Davidson with a custom shift-dependent preconditioner `pre(omega, &mut residual)`.
@@ -76,25 +76,46 @@ pub(super) fn davidson_preconditioned(
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<Ritz>> {
-    solve(diagonal, count, tol, None, guesses, extra_unit_seeds, pre, apply, Projection::General)
+    solve(
+        diagonal,
+        count,
+        tol,
+        None,
+        None,
+        guesses,
+        extra_unit_seeds,
+        pre,
+        apply,
+        Projection::General,
+    )
 }
 
-/// Block Davidson with an optional upper-energy guard horizon `(cutoff, loose_tol)`: roots with
-/// Ritz value `omega <= cutoff` converge to strict `tol`, while guard roots strictly above
-/// `cutoff` stop once their residual reaches `loose_tol.max(tol)` (certifying `omega > cutoff`
-/// without spending iterations converging distant continuum/intruder eigenvectors).
+/// Block Davidson with explicit per-root tolerances `root_tols` (length `<= count`; missing entries
+/// default to `tol`) and an optional upper-energy guard horizon `(cutoff, loose_tol)`.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn davidson_preconditioned_with_horizon(
+pub(super) fn davidson_preconditioned_targeted(
     diagonal: &[f64],
     count: usize,
     tol: f64,
     horizon: Option<(f64, f64)>,
+    root_tols: Option<&[f64]>,
     guesses: &[&[f64]],
     extra_unit_seeds: bool,
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<Ritz>> {
-    solve(diagonal, count, tol, horizon, guesses, extra_unit_seeds, pre, apply, Projection::General)
+    solve(
+        diagonal,
+        count,
+        tol,
+        horizon,
+        root_tols,
+        guesses,
+        extra_unit_seeds,
+        pre,
+        apply,
+        Projection::General,
+    )
 }
 
 enum Projection {
@@ -133,7 +154,7 @@ pub(super) fn symmetric(
             }
         }
     };
-    solve(diagonal, count, tol, None, &guesses, true, pre, apply, Projection::Symmetric)
+    solve(diagonal, count, tol, None, None, &guesses, true, pre, apply, Projection::Symmetric)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -142,6 +163,7 @@ fn solve(
     count: usize,
     tol: f64,
     horizon: Option<(f64, f64)>,
+    root_tols: Option<&[f64]>,
     guesses: &[&[f64]],
     extra_unit_seeds: bool,
     pre: impl Fn(f64, &mut [f64]),
@@ -266,16 +288,17 @@ fn solve(
         let mut coefficients = Vec::new();
         last = 0.0;
         let mut all_converged = true;
-        for (omega, coeff) in pairs {
+        for (idx, (omega, coeff)) in pairs.into_iter().enumerate() {
             let vector = combine(&basis, &coeff);
             let image = combine(&images, &coeff);
             let mut residual = image.clone();
             axpy(&mut residual, -omega, &vector);
             let err = norm(&residual);
             ensure!(err.is_finite(), "nonfinite Ritz residual");
+            let base_tol = root_tols.and_then(|t| t.get(idx).copied()).unwrap_or(tol);
             let root_tol = match horizon {
-                Some((cutoff, loose_tol)) if omega > cutoff => loose_tol.max(tol),
-                _ => tol,
+                Some((cutoff, loose_tol)) if omega > cutoff => loose_tol.max(base_tol),
+                _ => base_tol,
             };
             last = last.max(err);
             coefficients.push(coeff);
