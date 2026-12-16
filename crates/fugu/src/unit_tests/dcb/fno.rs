@@ -475,6 +475,65 @@ fn test_core_hole_mp2_cbs_remainder_matches_goldstone_oracle_and_vanishes_at_cbs
 }
 
 #[test]
+fn test_core_hole_mp2_cbs_remainder_l4_fourth_power_tail() {
+    let mut cfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    cfg.r_max = 18.0;
+    cfg.n_spans = 14;
+    cfg.l_max = 4;
+    cfg.order_k = 6;
+    cfg.n_gauss = 8;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let cutoff = Some(-5.0);
+    let cs_l3 = CoulombSpace::build(
+        &df,
+        &LccsdConfig {
+            l_max: 3,
+            k_max: 6,
+            n_virt_per_kappa: 6,
+            core_min_energy_au: cutoff,
+            ..Default::default()
+        },
+    );
+    let cs_l4 = CoulombSpace::build(
+        &df,
+        &LccsdConfig {
+            l_max: 4,
+            k_max: 8,
+            n_virt_per_kappa: 6,
+            core_min_energy_au: cutoff,
+            ..Default::default()
+        },
+    );
+
+    // For `l_cbs = 4 >= 4`, comparing `cs_l4` against itself isolates the `l > 4` Schwartz
+    // `(l + 1/2)^{-4}` tail, while `cs_l4 - cs_l3` adds the exact `l_pair = 4` increment plus
+    // that same tail.
+    let rem_tail_only = CoreHoleMp2CbsRemainder::compute(&cs_l4, &cs_l4);
+    let rem_l4_minus_l3 = CoreHoleMp2CbsRemainder::compute(&cs_l4, &cs_l3);
+
+    let l0 = 4.5_f64;
+    let want_ratio: f64 = (5..=50_000).map(|l| (l0 / ((l as f64) + 0.5)).powi(4)).sum();
+    let cubic_ratio: f64 = (5..=50_000).map(|l| (l0 / ((l as f64) + 0.5)).powi(3)).sum();
+    assert!(want_ratio < cubic_ratio * 0.7);
+
+    for &cid in &cs_l4.core_indices {
+        let oc = &cs_l4.orbs[cid];
+        let key = (oc.n, oc.kappa);
+        let tail = rem_tail_only.delta_2p1h_removal_au[&key];
+        let inc_plus_tail = rem_l4_minus_l3.delta_2p1h_removal_au[&key];
+        let inc_l4 = inc_plus_tail - tail;
+        assert!(inc_l4 > 1e-7, "expected positive l=4 removal increment for {key:?}, got {inc_l4}");
+        assert!(tail > 0.0, "expected positive l>4 tail for {key:?}, got {tail}");
+        let got_ratio = tail / inc_l4;
+        assert!(
+            (got_ratio - want_ratio).abs() < 1e-9,
+            "l=4 Schwartz tail ratio mismatch for {key:?}: got={got_ratio} want={want_ratio}"
+        );
+    }
+}
+
+#[test]
 fn test_fno_occ_threshold_doublet_symmetry_and_l_cap() {
     let mut cfg = DcbConfig::coulomb_only(12, Some(24), 2);
     cfg.r_max = 26.0;

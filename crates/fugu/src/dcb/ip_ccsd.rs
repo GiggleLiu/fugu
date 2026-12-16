@@ -911,6 +911,8 @@ pub(in crate::dcb::ip_ccsd) fn ip_resolvent_eps_max(
     if !max_1h_diag.is_finite() {
         return Err(format!("non-finite 1h diagonal ceiling {max_1h_diag}"));
     }
+    let mut min_diag = f64::INFINITY;
+    let mut min_diag_idx = 0usize;
     let mut row_g = f64::INFINITY;
     let mut col_g = f64::INFINITY;
     let mut sym_g = f64::INFINITY;
@@ -918,6 +920,10 @@ pub(in crate::dcb::ip_ccsd) fn ip_resolvent_eps_max(
         let dii = d[(i, i)];
         if !dii.is_finite() {
             return Err(format!("non-finite 2h1p diagonal entry at {i}"));
+        }
+        if dii < min_diag {
+            min_diag = dii;
+            min_diag_idx = i;
         }
         let mut r_off = 0.0_f64;
         let mut c_off = 0.0_f64;
@@ -955,24 +961,119 @@ pub(in crate::dcb::ip_ccsd) fn ip_resolvent_eps_max(
     if gersh_bound >= target_pole {
         return Ok(max_1h_diag);
     }
-    let is_spd_above = |shift: f64| -> bool {
-        let shifted = Mat::from_fn(n2, n2, |r, c| {
-            if r == c {
-                d[(r, c)] - shift
-            } else {
-                0.5 * (d[(r, c)] + d[(c, r)])
-            }
-        });
-        crate::linalg::cholesky_lower(&shifted).is_some()
+    // Build the symmetric part `S = (D + D^T) / 2` once and reuse it across Lanczos and Cholesky
+    // SPD certification (updating only the diagonal shift in place).
+    let mut sym = Mat::from_fn(n2, n2, |r, c| 0.5 * (d[(r, c)] + d[(c, r)]));
+    let is_spd_above = |sym: &mut Mat<f64>, shift: f64| -> bool {
+        if min_diag <= shift {
+            return false;
+        }
+        for i in 0..n2 {
+            sym[(i, i)] = d[(i, i)] - shift;
+        }
+        let ok = crate::linalg::is_spd_lower(sym);
+        for i in 0..n2 {
+            sym[(i, i)] = d[(i, i)];
+        }
+        ok
     };
-    if is_spd_above(target_pole) {
+    if is_spd_above(&mut sym, target_pole) {
         return Ok(max_1h_diag);
     }
-    let mut lo = sym_g.min(target_pole);
-    let mut hi = target_pole;
-    for _ in 0..16 {
+    // Estimate `lambda_min(S)` via a 28-step reorthogonalized symmetric Lanczos probe seeded with
+    // both the lowest-diagonal coordinate and a deterministic full-support vector (so disconnected
+    // low-pole blocks are also sampled), then certify `S - cand * I > 0` with one Cholesky.
+    let lanczos_min_est = {
+        const STEPS: usize = 28;
+        let mut q0 = vec![0.0_f64; n2];
+        let mut u_norm_sq = 0.0_f64;
+        for (i, slot) in q0.iter_mut().enumerate() {
+            let v = (1.618_033_988_75 * ((i + 1) as f64)).cos();
+            *slot = v;
+            u_norm_sq += v * v;
+        }
+        let u_inv = if u_norm_sq > 0.0 { 0.5 / u_norm_sq.sqrt() } else { 0.0 };
+        for slot in &mut q0 {
+            *slot *= u_inv;
+        }
+        q0[min_diag_idx] += 0.5;
+        let n0 = q0.iter().map(|x| x * x).sum::<f64>().sqrt();
+        if n0 > 0.0 {
+            for slot in &mut q0 {
+                *slot /= n0;
+            }
+        }
+        let mut q_basis: Vec<Vec<f64>> = Vec::with_capacity(STEPS);
+        q_basis.push(q0);
+        let mut alphas = Vec::with_capacity(STEPS);
+        let mut betas = Vec::with_capacity(STEPS);
+        for step in 0..STEPS {
+            let qk = &q_basis[step];
+            let q_col = Mat::from_fn(n2, 1, |r, _| qk[r]);
+            let w_col = crate::linalg::matmul(&sym, &q_col);
+            let mut w: Vec<f64> = (0..n2).map(|r| w_col[(r, 0)]).collect();
+            let alpha: f64 = qk.iter().zip(&w).map(|(a, b)| a * b).sum();
+            alphas.push(alpha);
+            if step + 1 == STEPS {
+                break;
+            }
+            for _ in 0..2 {
+                for qj in &q_basis {
+                    let dot: f64 = qj.iter().zip(&w).map(|(a, b)| a * b).sum();
+                    for (wi, &qji) in w.iter_mut().zip(qj) {
+                        *wi -= dot * qji;
+                    }
+                }
+            }
+            let beta = w.iter().map(|x| x * x).sum::<f64>().sqrt();
+            if !beta.is_finite() || beta <= 1e-13 {
+                break;
+            }
+            betas.push(beta);
+            for wi in &mut w {
+                *wi /= beta;
+            }
+            q_basis.push(w);
+        }
+        let m = alphas.len();
+        let mut tri = Mat::<f64>::zeros(m, m);
+        for i in 0..m {
+            tri[(i, i)] = alphas[i];
+            if i < betas.len() {
+                tri[(i + 1, i)] = betas[i];
+                tri[(i, i + 1)] = betas[i];
+            }
+        }
+        tri.as_ref()
+            .self_adjoint_eigen(colmat::Side::Lower, Par::Seq)
+            .ok()
+            .and_then(|eig| {
+                let s = eig.S().column_vector();
+                (0..m).map(|k| s[k]).filter(|v| v.is_finite()).reduce(f64::min)
+            })
+            .unwrap_or(min_diag)
+    };
+    let hi0 = lanczos_min_est.min(min_diag).min(target_pole);
+    let cand_tight = (hi0 - 1e-4).max(sym_g);
+    if cand_tight <= sym_g || is_spd_above(&mut sym, cand_tight) {
+        return Ok(max_1h_diag.min(cand_tight - 0.25));
+    }
+    let mut lo = sym_g.min(cand_tight);
+    let mut hi = cand_tight;
+    let cand_mid = (hi0 - 1e-2).max(lo);
+    if cand_mid > lo {
+        if is_spd_above(&mut sym, cand_mid) {
+            lo = cand_mid;
+        } else {
+            hi = cand_mid;
+        }
+    }
+    for _ in 0..14 {
+        if hi - lo <= 1e-3 {
+            break;
+        }
         let mid = 0.5 * (lo + hi);
-        if is_spd_above(mid) {
+        if is_spd_above(&mut sym, mid) {
             lo = mid;
         } else {
             hi = mid;

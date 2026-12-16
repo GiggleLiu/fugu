@@ -1260,7 +1260,8 @@ pub fn build_fno_coulomb_space(df: &DiracFockAtom, cfg: &FnoConfig) -> FnoBasisR
 /// Exact bare Goldstone MP2 core-hole basis-set remainder (`CBS - FNO`) for every active core
 /// orbital in a truncated FNO `CoulombSpace`:
 /// - `delta_2p1h_removal_au[c]`: `eps`-independent `2p1h` pair-correlation shift (`> 0`, raises IP)
-///   including the asymptotic `1 / (l + 1/2)^3` partial-wave tail above `l_cbs`.
+///   including the asymptotic `1 / (l + 1/2)^4` partial-wave increment tail above `l_cbs`
+///   (whose omitted sum decays as `L^{-3}`).
 /// - `poles_2h1p_cbs[c]` / `poles_2h1p_fno[c]`: exact (or Möbius-Lanczos-Stieltjes compressed to
 ///   `<= 24` nodes, certified to `< 1e-13` for both `Sigma` and `-Sigma'`) positive-weight poles
 ///   `(e_pole, weight)` for the `eps_T`-dependent `2h1p` relaxation remainder (`< 0`, lowers IP),
@@ -1391,7 +1392,8 @@ fn compress_stieltjes_poles(raw: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
 
 impl CoreHoleMp2CbsRemainder {
     /// Compute the exact bare MP2 `2p1h + 2h1p` basis-set remainder between `cs_cbs` (`l_cbs`,
-    /// extended with the `l > l_cbs` `1/(l+1/2)^3` `2p1h` tail) and `cs_fno`.
+    /// extended with the `l > l_cbs` `1/(l+1/2)^4` `2p1h` partial-wave increment tail) and
+    /// `cs_fno`.
     pub(crate) fn compute(cs_cbs: &CoulombSpace, cs_fno: &CoulombSpace) -> Self {
         let l_cbs = cs_cbs.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
         let l_fno = cs_fno.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
@@ -1406,16 +1408,19 @@ impl CoreHoleMp2CbsRemainder {
             .map(|(k, v)| (k, compress_stieltjes_poles(v)))
             .collect();
 
-        // Sum_{l = l_cbs + 1}^infty (l + 0.5)^{-3} normalized by (l_cbs + 0.5)^{-3}.
+        // Schwartz partial-wave scaling: individual MP2 2p1h shell increments decay as
+        // (l + 0.5)^{-4} (so the omitted sum decays as L^{-3}), matching
+        // `sigma_inf::high_l_extrapolation_shift_cs`.
         let tail_ratio = {
             let l0 = (l_cbs as f64) + 0.5;
             let mut s = 0.0;
             for l in (l_cbs + 1)..=(l_cbs + 200) {
-                s += (l0 / ((l as f64) + 0.5)).powi(3);
+                s += (l0 / ((l as f64) + 0.5)).powi(4);
             }
-            // Analytic integral tail for l > l_cbs + 200
+            // Analytic midpoint integral tail for l >= l_cbs + 201:
+            // int_{cut}^infty (l0 / x)^4 dx = l0^4 / (3 cut^3).
             let cut = (l_cbs as f64) + 201.0;
-            s += 0.5 * l0.powi(3) / (cut * cut);
+            s += l0.powi(4) / (3.0 * cut.powi(3));
             s
         };
 

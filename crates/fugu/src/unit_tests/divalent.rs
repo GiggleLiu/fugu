@@ -182,10 +182,31 @@ fn test_sr_e1_dispatch_sources() {
     }
     assert!(sr().compute_zeeman_map(5, 1, 1, 1.0, 2.0, 0.0, 10.0, 3, 1).is_err());
 
-    // Zeeman maps for non-catalog states whose dn window touches catalog levels must be completely
-    // independent of whether `low_n_e1` was previously populated on the atom.
-    let fresh_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    // Zeeman maps for non-catalog states whose dn window touches catalog levels must resolve those
+    // catalog basis levels identically whether `low_n_e1` was already populated or loaded lazily,
+    // while `mj = 0` and pure-Rydberg windows avoid triggering the low-n solver altogether.
+    let cache_dir =
+        std::env::temp_dir().join(format!("fugu_sr_zeeman_cache_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    std::fs::create_dir_all(&cache_dir).unwrap();
+    let compact_table = sr().low_n_e1.get().unwrap().as_ref().unwrap();
+    let sr_levels = &sr().data.mqdt.as_ref().unwrap().low_n_levels_cm;
+    let cache_path = crate::dcb::divalent_e1::low_n_e1_cache_path(
+        &cache_dir,
+        38,
+        88,
+        Some(sr_levels),
+        &LowNE1Config::default(),
+    )
+    .unwrap();
+    std::fs::write(&cache_path, serde_json::to_vec(compact_table).unwrap()).unwrap();
+
+    let fresh_sr = DivalentAtom::new(load_atom("88Sr").unwrap())
+        .unwrap()
+        .with_cache_dir(Some(cache_dir.clone()));
+    assert!(fresh_sr.low_n_e1.get().is_none());
     let z_fresh = fresh_sr.compute_zeeman_map(7, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 2).unwrap();
+    assert!(fresh_sr.low_n_e1.get().is_some());
     let z_warm = sr().compute_zeeman_map(7, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 2).unwrap();
     assert_eq!(z_fresh.basis_size, z_warm.basis_size);
     assert_eq!(z_fresh.lande_gj.to_bits(), z_warm.lande_gj.to_bits());
@@ -193,6 +214,15 @@ fn test_sr_e1_dispatch_sources() {
         assert_eq!(a.total_shift_mhz.to_bits(), b.total_shift_mhz.to_bits());
         assert_eq!(a.diamagnetic_shift_mhz.to_bits(), b.diamagnetic_shift_mhz.to_bits());
     }
+
+    let fresh_mj0 = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    let _ = fresh_mj0.compute_zeeman_map(7, 1, 1, 1.0, 0.0, 0.0, 100.0, 3, 2).unwrap();
+    assert!(fresh_mj0.low_n_e1.get().is_none());
+
+    let fresh_ryd = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    let _ = fresh_ryd.compute_zeeman_map(12, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 1).unwrap();
+    assert!(fresh_ryd.low_n_e1.get().is_none());
+    let _ = std::fs::remove_dir_all(&cache_dir);
 
     // Collinear pair and 3D pair manifolds must use the same correlated DEA g_J on low-n
     // catalog targets in a magnetic field.

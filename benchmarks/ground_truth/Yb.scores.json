@@ -27,17 +27,17 @@
       "quantity": "g_factor",
       "unit": null,
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 1.035,
       "s_ref": 0.005,
-      "calc": 1.0172146296938909,
+      "calc": 1.024208875366584,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0177854,
-      "r": 3.55707
+      "absolute_miss": 0.0107911,
+      "r": 2.15822
     },
     {
       "id": "yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003",
@@ -47,17 +47,17 @@
       "quantity": "g_factor",
       "unit": null,
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 1.035,
       "s_ref": 0.005,
-      "calc": 1.0172146296938909,
+      "calc": 1.024208875366584,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0177854,
-      "r": 3.55707
+      "absolute_miss": 0.0107911,
+      "r": 2.15822
     },
     {
       "id": "yb.g_factor.6s6p_3p1.kroeze2025",
@@ -70,14 +70,14 @@
       "status": "pass",
       "reference": 1.49282,
       "s_ref": 0.000031,
-      "calc": 1.4928790384096964,
+      "calc": 1.4927810528570655,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0000590384,
-      "r": 1.90446
+      "absolute_miss": 0.0000389471,
+      "r": 1.25636
     },
     {
       "id": "yb.g_factor.6s7s_3s1.kroeze2025",
@@ -90,14 +90,14 @@
       "status": "pass",
       "reference": 2.01,
       "s_ref": 0.01,
-      "calc": 2.0024333478862415,
+      "calc": 2.002436600944594,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00756665,
-      "r": 0.756665
+      "absolute_miss": 0.0075634,
+      "r": 0.75634
     },
     {
       "id": "yb.lifetime.5d6s_1d2.bowers1996.porsev1999",
@@ -110,15 +110,15 @@
       "status": "pass",
       "reference": 6700.0,
       "s_ref": 500.0,
-      "calc": 7296.846578844549,
+      "calc": 7505.5652057838,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 596.847,
-      "r": 1.19369,
+      "absolute_miss": 805.565,
+      "r": 1.61113,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -132,15 +132,15 @@
       "status": "pass",
       "reference": 380.0,
       "s_ref": 30.0,
-      "calc": 305.7086556207041,
+      "calc": 306.78830629783636,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 74.2913,
-      "r": 2.47638,
+      "absolute_miss": 73.2117,
+      "r": 2.44039,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -154,15 +154,15 @@
       "status": "pass",
       "reference": 332.0,
       "s_ref": 11.0,
-      "calc": 305.7086556207041,
+      "calc": 306.78830629783636,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 26.2913,
-      "r": 2.39012,
+      "absolute_miss": 25.2117,
+      "r": 2.29197,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -173,18 +173,18 @@
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 460.0,
       "s_ref": 30.0,
-      "calc": 369.88649992553155,
+      "calc": 371.16777828134,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 90.1135,
-      "r": 3.00378,
+      "absolute_miss": 88.8322,
+      "r": 2.96107,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -198,15 +198,15 @@
       "status": "fail",
       "reference": 5.464,
       "s_ref": 0.011,
-      "calc": 4.713149439650464,
+      "calc": 4.9227901328057975,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.750851,
-      "r": 68.2591,
+      "absolute_miss": 0.54121,
+      "r": 49.2009,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -220,15 +220,15 @@
       "status": "fail",
       "reference": 872.6,
       "s_ref": 1.9,
-      "calc": 854.453933012046,
+      "calc": 848.5310559739853,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 18.1461,
-      "r": 9.55056,
+      "absolute_miss": 24.0689,
+      "r": 12.6679,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -242,15 +242,15 @@
       "status": "fail",
       "reference": 45.8,
       "s_ref": 1.0,
-      "calc": 40.15077486188294,
+      "calc": 42.32157465178358,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 5.64923,
-      "r": 5.64923,
+      "absolute_miss": 3.47843,
+      "r": 3.47843,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -264,15 +264,15 @@
       "status": "pass",
       "reference": 15.9,
       "s_ref": 1.9,
-      "calc": 13.646918331853172,
+      "calc": 13.671803826182133,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.25308,
-      "r": 1.18583,
+      "absolute_miss": 2.2282,
+      "r": 1.17273,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -286,15 +286,15 @@
       "status": "pass",
       "reference": 13.8,
       "s_ref": 1.7,
-      "calc": 13.646918331853172,
+      "calc": 13.671803826182133,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.153082,
-      "r": 0.090048,
+      "absolute_miss": 0.128196,
+      "r": 0.0754095,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -308,15 +308,15 @@
       "status": "pass",
       "reference": 12.5,
       "s_ref": 1.5,
-      "calc": 13.646918331853172,
+      "calc": 13.671803826182133,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.14692,
-      "r": 0.764612,
+      "absolute_miss": 1.1718,
+      "r": 0.781203,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -327,17 +327,17 @@
       "quantity": "reduced_e1",
       "unit": "a.u.",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 4.13,
       "s_ref": 0.1,
-      "calc": 4.465666278358786,
+      "calc": 4.369544926217938,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.335666,
-      "r": 3.35666,
+      "absolute_miss": 0.239545,
+      "r": 2.39545,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -351,14 +351,14 @@
       "status": "pass",
       "reference": 0.553,
       "s_ref": 0.013,
-      "calc": 0.5454608232821982,
+      "calc": 0.5473612129392972,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00753918,
-      "r": 0.579937,
+      "absolute_miss": 0.00563879,
+      "r": 0.433753,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -372,14 +372,14 @@
       "status": "pass",
       "reference": 0.549,
       "s_ref": 0.004,
-      "calc": 0.5454608232821982,
+      "calc": 0.5473612129392972,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00353918,
-      "r": 0.884794,
+      "absolute_miss": 0.00163879,
+      "r": 0.409697,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -393,14 +393,14 @@
       "status": "pass",
       "reference": 2.2,
       "s_ref": 0.1,
-      "calc": 2.4965193211651684,
+      "calc": 2.491964339454249,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.296519,
-      "r": 2.96519,
+      "absolute_miss": 0.291964,
+      "r": 2.91964,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -414,14 +414,14 @@
       "status": "pass",
       "reference": 0.22,
       "s_ref": 0.02,
-      "calc": 0.23424532484582175,
+      "calc": 0.2349491683380349,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0142453,
-      "r": 0.712266,
+      "absolute_miss": 0.0149492,
+      "r": 0.747458,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -1082,14 +1082,14 @@
       "status": "pass",
       "reference": 1.034,
       "s_ref": 0.007,
-      "calc": 1.017217521255012,
+      "calc": 1.0242141927518178,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0167825,
-      "r": 2.3975
+      "absolute_miss": 0.00978581,
+      "r": 1.39797
     },
     {
       "id": "yb171.g_factor.d_f3-2.nu30.1979349.peper2025",
@@ -4327,14 +4327,14 @@
       "status": "pass",
       "reference": 0.542,
       "s_ref": 0.002,
-      "calc": 0.5454608232821982,
+      "calc": 0.5473612129392972,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00346082,
-      "r": 1.73041,
+      "absolute_miss": 0.00536121,
+      "r": 2.68061,
       "e1_source": "dea_eom_ccsd"
     },
     {

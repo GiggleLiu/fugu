@@ -29,6 +29,8 @@ use std::collections::BTreeMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::fs;
 use std::path::Path;
+#[cfg(not(target_arch = "wasm32"))]
+use std::path::PathBuf;
 
 fn default_occ_threshold() -> Option<f64> {
     Some(3.0e-5)
@@ -349,6 +351,19 @@ pub fn solve_low_n_e1(
     Ok(table)
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+pub(crate) fn low_n_e1_cache_path(
+    dir: &Path,
+    z: u32,
+    mass_number: u32,
+    low_n_levels_cm: Option<&BTreeMap<String, f64>>,
+    cfg: &LowNE1Config,
+) -> Result<PathBuf, String> {
+    let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
+    let hash = crate::disk_cache::fnv1a(&inputs);
+    Ok(dir.join(format!("divalent_low_n_e1_v5_z{z}_a{mass_number}_{hash:016x}.json")))
+}
+
 /// Load the low-`n` E1/`g_J` table for these inputs, or solve and cache it on a miss.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn solve_low_n_e1_cached(
@@ -361,9 +376,7 @@ pub fn solve_low_n_e1_cached(
     validate_low_n_e1_inputs(z, mass_number, low_n_levels_cm, cfg)?;
     let solve = || solve_low_n_e1(z, mass_number, low_n_levels_cm, cfg);
     let Some(dir) = cache_dir else { return solve() };
-    let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
-    let hash = crate::disk_cache::fnv1a(&inputs);
-    let path = dir.join(format!("divalent_low_n_e1_v4_z{z}_a{mass_number}_{hash:016x}.json"));
+    let path = low_n_e1_cache_path(dir, z, mass_number, low_n_levels_cm, cfg)?;
     if let Ok(bytes) = fs::read(&path) {
         if let Ok(table) = serde_json::from_slice::<LowNE1Table>(&bytes) {
             if table.z == z
