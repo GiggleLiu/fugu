@@ -1354,7 +1354,7 @@ impl<'a> DeaHamiltonian<'a> {
     /// augmented by the first-order perturbative `3p1h` coupling (`-H_{3p1h, 2p} c_2p / Delta E`).
     pub fn solve_right(&self, nroots: usize, tol: f64) -> Result<Vec<DeaRightRoot>> {
         let (evals_2p, evecs_2p) = self.pair_eigen();
-        self.solve_right_with_pair_eigen(nroots, tol, None, None, &[], &evals_2p, &evecs_2p)
+        self.solve_right_with_pair_eigen(nroots, tol, None, None, &[], true, &evals_2p, &evecs_2p)
     }
 
     /// Solve the lowest `nroots` right DEA eigenstates with an optional upper-energy guard
@@ -1373,6 +1373,7 @@ impl<'a> DeaHamiltonian<'a> {
             horizon,
             None,
             warm_guesses,
+            true,
             &evals_2p,
             &evecs_2p,
         )
@@ -1401,6 +1402,7 @@ impl<'a> DeaHamiltonian<'a> {
         horizon: Option<(f64, f64)>,
         root_tols: Option<&[f64]>,
         warm_guesses: &[DeaRightRoot],
+        always_seed: bool,
         evals_2p: &[f64],
         evecs_2p: &Mat<f64>,
     ) -> Result<Vec<DeaRightRoot>> {
@@ -1409,7 +1411,7 @@ impl<'a> DeaHamiltonian<'a> {
         let np = self.pairs.len();
         let nt = self.triples.len();
         let mut guesses: Vec<Vec<f64>> = warm_guesses.iter().map(|r| r.right.clone()).collect();
-        if warm_guesses.len() < nroots && nroots < self.dimension() && np > 0 {
+        if (always_seed || warm_guesses.len() < nroots) && nroots < self.dimension() && np > 0 {
             let n_seed_2p = (nroots + 1).min(np);
             let n_mr = self.coupling.t_mr_cols.len();
             for root in 0..n_seed_2p {
@@ -1716,6 +1718,7 @@ impl<'a> DeaHamiltonian<'a> {
                 None,
                 None,
                 &initial_right[..n_solve],
+                false,
                 &evals_2p,
                 &evecs_2p,
             )?;
@@ -1781,6 +1784,7 @@ impl<'a> DeaHamiltonian<'a> {
                     None,
                     Some(&root_tols),
                     &work_right,
+                    false,
                     &evals_2p,
                     &evecs_2p,
                 )?;
@@ -1849,8 +1853,16 @@ impl<'a> DeaHamiltonian<'a> {
     /// Solve the lowest `nroots` biorthogonal `(L_k, R_k)` eigenstates (`L^T R = I`).
     pub fn solve(&self, nroots: usize, tol: f64) -> Result<Vec<DeaRoot>> {
         let (evals_2p, evecs_2p) = self.pair_eigen();
-        let right =
-            self.solve_right_with_pair_eigen(nroots, tol, None, None, &[], &evals_2p, &evecs_2p)?;
+        let right = self.solve_right_with_pair_eigen(
+            nroots,
+            tol,
+            None,
+            None,
+            &[],
+            true,
+            &evals_2p,
+            &evecs_2p,
+        )?;
         self.solve_left_with_pair_eigen(right, &[], tol, &evals_2p, &evecs_2p)
     }
 }

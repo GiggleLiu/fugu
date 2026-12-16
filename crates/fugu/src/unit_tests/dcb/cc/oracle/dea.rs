@@ -1045,6 +1045,14 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
         mg1.solve_left_from_right(r1_right[..1].to_vec(), 1e-8).is_err(),
         "solve_left_from_right must reject roots from another CCSD reference"
     );
+    // Passing an excited root alone as warm_guesses for `nroots = 1` must still return root #0.
+    let from_excited = mg1.solve_right_with_horizon(1, 1e-8, None, &mg1_right[1..2]).unwrap();
+    close(
+        from_excited[0].energy,
+        mg1_right[0].energy,
+        1e-7,
+        "solve_right_with_horizon(1) seeded with excited root must still find ground root #0",
+    );
 
     let r0_mg = mg0.solve_roots_consistent(&[0], &mg0_right, 1e-12).unwrap();
     let mg_roots = mg1.solve_roots_consistent(&[0, 1], &mg1_right, 1e-12).unwrap();

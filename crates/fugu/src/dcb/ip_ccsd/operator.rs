@@ -432,6 +432,132 @@ impl IpTensor {
     }
 }
 
+/// Single-side resolvent representation for mixed `Direct`/`Spectral`/`Zero` IP operator blocks,
+/// evaluating Arnoldi/spectral sides in their nonsingular `m`-dimensional eigenbasis before lifting
+/// back to the full `2h1p` space (avoiding `n2 - m` nullspace singularities and cubic LU solves).
+enum DirectIpSide {
+    Zero,
+    Full {
+        coupling: Mat<f64>,
+        d: Mat<f64>,
+    },
+    Spectral {
+        poles: Vec<c64>,
+        /// Bra: `B_tilde` (`n1 x m`); ket: `C_tilde` (`m x n1`).
+        coeff: Mat<c64>,
+        /// Bra: `U^{-1} V^T` (`m x n2`); ket: `V U` (`n2 x m`).
+        lift: Mat<c64>,
+    },
+}
+
+impl DirectIpSide {
+    fn from_bra(tbl: &IpHoleSelfEnergy) -> Self {
+        match &tbl.kernel {
+            IpHoleKernel::Zero => Self::Zero,
+            IpHoleKernel::Direct { b, d, .. } => Self::Full { coupling: b.clone(), d: d.clone() },
+            IpHoleKernel::Spectral { poles, b_tilde, v_basis, u_inv, .. } => {
+                let lift = match v_basis {
+                    Some(v) => {
+                        let vt =
+                            Mat::from_fn(v.ncols(), v.nrows(), |r, c| c64::new(v[(c, r)], 0.0));
+                        matmul_c64(u_inv, &vt)
+                    }
+                    None => u_inv.clone(),
+                };
+                Self::Spectral { poles: poles.clone(), coeff: b_tilde.clone(), lift }
+            }
+        }
+    }
+
+    fn from_ket(tbl: &IpHoleSelfEnergy) -> Self {
+        match &tbl.kernel {
+            IpHoleKernel::Zero => Self::Zero,
+            IpHoleKernel::Direct { c_mat, d, .. } => {
+                Self::Full { coupling: c_mat.clone(), d: d.clone() }
+            }
+            IpHoleKernel::Spectral { poles, c_tilde, v_basis, u_mat, .. } => {
+                let lift = match v_basis {
+                    Some(v) => {
+                        let vc =
+                            Mat::from_fn(v.nrows(), v.ncols(), |r, c| c64::new(v[(r, c)], 0.0));
+                        matmul_c64(&vc, u_mat)
+                    }
+                    None => u_mat.clone(),
+                };
+                Self::Spectral { poles: poles.clone(), coeff: c_tilde.clone(), lift }
+            }
+        }
+    }
+
+    fn eval_left(&self, eps_b: f64, n1_b: usize) -> Result<Mat<f64>, String> {
+        match self {
+            Self::Zero => Ok(Mat::zeros(n1_b, 0)),
+            Self::Full { coupling, d } => {
+                if d.nrows() == 0 {
+                    return Ok(Mat::zeros(n1_b, 0));
+                }
+                direct_ip_resolvent_left(coupling, d, eps_b).ok_or_else(|| {
+                    format!("direct IP operator left resolvent failed at eps={eps_b:.6} Ha")
+                })
+            }
+            Self::Spectral { poles, coeff, lift } => {
+                let m = poles.len();
+                let n2 = lift.ncols();
+                let eb = c64::new(eps_b, 0.0);
+                let mut scaled = Mat::zeros(n1_b, m);
+                for nu in 0..m {
+                    let denom = eb - poles[nu];
+                    if denom.norm() <= 1e-14 {
+                        return Err(format!(
+                            "spectral IP operator left resolvent hit pole at eps={eps_b:.6} Ha"
+                        ));
+                    }
+                    let inv = c64::new(1.0, 0.0) / denom;
+                    for r in 0..n1_b {
+                        scaled[(r, nu)] = coeff[(r, nu)] * inv;
+                    }
+                }
+                let prod = matmul_c64(&scaled, lift);
+                Ok(Mat::from_fn(n1_b, n2, |r, c| prod[(r, c)].re))
+            }
+        }
+    }
+
+    fn eval_right(&self, eps_k: f64, n1_k: usize) -> Result<Mat<f64>, String> {
+        match self {
+            Self::Zero => Ok(Mat::zeros(0, n1_k)),
+            Self::Full { coupling, d } => {
+                if d.nrows() == 0 {
+                    return Ok(Mat::zeros(0, n1_k));
+                }
+                direct_ip_resolvent_right(coupling, d, eps_k).ok_or_else(|| {
+                    format!("direct IP operator right resolvent failed at eps={eps_k:.6} Ha")
+                })
+            }
+            Self::Spectral { poles, coeff, lift } => {
+                let m = poles.len();
+                let n2 = lift.nrows();
+                let ek = c64::new(eps_k, 0.0);
+                let mut scaled = Mat::zeros(m, n1_k);
+                for mu in 0..m {
+                    let denom = ek - poles[mu];
+                    if denom.norm() <= 1e-14 {
+                        return Err(format!(
+                            "spectral IP operator right resolvent hit pole at eps={eps_k:.6} Ha"
+                        ));
+                    }
+                    let inv = c64::new(1.0, 0.0) / denom;
+                    for c in 0..n1_k {
+                        scaled[(mu, c)] = coeff[(mu, c)] * inv;
+                    }
+                }
+                let prod = matmul_c64(lift, &scaled);
+                Ok(Mat::from_fn(n2, n1_k, |r, c| prod[(r, c)].re))
+            }
+        }
+    }
+}
+
 enum ProjectedIpOpBlock {
     Zero,
     Spectral {
@@ -449,10 +575,8 @@ enum ProjectedIpOpBlock {
         tensor: IpTensor,
         eps_max_b: f64,
         eps_max_k: f64,
-        b_b: Mat<f64>,
-        d_b: Mat<f64>,
-        c_k: Mat<f64>,
-        d_k: Mat<f64>,
+        bra_side: DirectIpSide,
+        ket_side: DirectIpSide,
     },
 }
 
@@ -596,66 +720,12 @@ impl DressedIpOperator {
                             z,
                             drive,
                         );
-                        let extract_bd =
-                            |tbl: &IpHoleSelfEnergy| -> (Mat<f64>, Mat<f64>, Mat<f64>) {
-                                match &tbl.kernel {
-                                    IpHoleKernel::Direct { b, c_mat, d } => {
-                                        (b.clone(), c_mat.clone(), d.clone())
-                                    }
-                                    IpHoleKernel::Zero => (
-                                        Mat::zeros(tbl.singles.len(), 0),
-                                        Mat::zeros(0, tbl.singles.len()),
-                                        Mat::zeros(0, 0),
-                                    ),
-                                    IpHoleKernel::Spectral {
-                                        v_basis,
-                                        u_mat,
-                                        u_inv,
-                                        poles,
-                                        b_tilde,
-                                        c_tilde,
-                                        ..
-                                    } => {
-                                        // Mixed Zero/Spectral or Direct/Spectral fallback: reconstruct
-                                        // projected `B, C, D` in the full `2h1p` space.
-                                        let m = poles.len();
-                                        let n1 = tbl.singles.len();
-                                        let n2 = tbl.pairs.len();
-                                        let b_m = matmul_c64(b_tilde, u_inv);
-                                        let c_m = matmul_c64(u_mat, c_tilde);
-                                        let u_lam =
-                                            Mat::from_fn(m, m, |r, c| u_mat[(r, c)] * poles[c]);
-                                        let h_m = matmul_c64(&u_lam, u_inv);
-                                        let b_real = Mat::from_fn(n1, m, |r, c| b_m[(r, c)].re);
-                                        let c_real = Mat::from_fn(m, n1, |r, c| c_m[(r, c)].re);
-                                        let h_real = Mat::from_fn(m, m, |r, c| h_m[(r, c)].re);
-                                        match v_basis {
-                                            Some(v) => (
-                                                matmul(&b_real, &v.transpose().to_owned()),
-                                                matmul(v, &c_real),
-                                                matmul(
-                                                    &matmul(v, &h_real),
-                                                    &v.transpose().to_owned(),
-                                                ),
-                                            ),
-                                            None => {
-                                                debug_assert_eq!(m, n2);
-                                                (b_real, c_real, h_real)
-                                            }
-                                        }
-                                    }
-                                }
-                            };
-                        let (b_b, _, d_b) = extract_bd(tbl_b);
-                        let (_, c_k, d_k) = extract_bd(tbl_k);
                         ProjectedIpOpBlock::Direct {
                             tensor,
                             eps_max_b: tbl_b.eps_max,
                             eps_max_k: tbl_k.eps_max,
-                            b_b,
-                            d_b,
-                            c_k,
-                            d_k,
+                            bra_side: DirectIpSide::from_bra(tbl_b),
+                            ket_side: DirectIpSide::from_ket(tbl_k),
                         }
                     }
                 };
@@ -741,23 +811,11 @@ impl DressedIpOperator {
                     (term_pq[(r, c)] + term_qp[(r, c)] + term_qq[(r, c)]).re
                 })
             }
-            ProjectedIpOpBlock::Direct { tensor, eps_max_b, eps_max_k, b_b, d_b, c_k, d_k } => {
+            ProjectedIpOpBlock::Direct { tensor, eps_max_b, eps_max_k, bra_side, ket_side } => {
                 let eps_b = eps_b_t.min(*eps_max_b);
                 let eps_k = eps_k_t.min(*eps_max_k);
-                let r_q = if d_k.nrows() > 0 {
-                    direct_ip_resolvent_right(c_k, d_k, eps_k).ok_or_else(|| {
-                        format!("direct IP operator right resolvent failed at eps={eps_k:.6} Ha")
-                    })?
-                } else {
-                    Mat::zeros(0, n1_k)
-                };
-                let l_q = if d_b.nrows() > 0 {
-                    direct_ip_resolvent_left(b_b, d_b, eps_b).ok_or_else(|| {
-                        format!("direct IP operator left resolvent failed at eps={eps_b:.6} Ha")
-                    })?
-                } else {
-                    Mat::zeros(n1_b, 0)
-                };
+                let r_q = ket_side.eval_right(eps_k, n1_k)?;
+                let l_q = bra_side.eval_left(eps_b, n1_b)?;
                 let mut acc = Mat::<f64>::zeros(n1_b, n1_k);
                 if r_q.nrows() > 0 {
                     acc += matmul(&tensor.one_pair, &r_q);

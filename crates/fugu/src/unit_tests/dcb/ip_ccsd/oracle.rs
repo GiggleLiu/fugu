@@ -434,6 +434,176 @@ fn check_ip_operators(
                 );
             }
         }
+
+        // Verify mixed Arnoldi-compressed Spectral + Direct channels stay nonsingular and exact
+        // even at `eps = 0.0` (where projecting `D = V H V^T` into the full space creates an
+        // `n2 - m` nullspace).
+        if label == "E1" {
+            if let (Some((_, m_s)), Some((_, m_p))) =
+                (channels.iter().find(|(k, _)| *k == -1), channels.iter().find(|(k, _)| *k == 1))
+            {
+                let to_direct = |m: &super::IpMatrix| -> super::IpHoleSelfEnergy {
+                    let n1 = m.singles.len();
+                    let n2 = m.h.nrows() - n1;
+                    let b = m.h.submatrix(0, n1, n1, n2).to_owned();
+                    let c_mat = m.h.submatrix(n1, 0, n2, n1).to_owned();
+                    let d = m.h.submatrix(n1, n1, n2, n2).to_owned();
+                    let max_1h = (0..n1).map(|i| m.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+                    let min_d = (0..n2).map(|i| d[(i, i)]).fold(f64::INFINITY, f64::min);
+                    super::IpHoleSelfEnergy {
+                        singles: m.singles.clone(),
+                        pairs: m.pairs.clone(),
+                        eps_max: max_1h.min(min_d - 0.5),
+                        kernel: super::IpHoleKernel::Direct { b, c_mat, d },
+                    }
+                };
+                let n1_s = m_s.singles.len();
+                let n2_s = m_s.h.nrows() - n1_s;
+                let b_s = m_s.h.submatrix(0, n1_s, n1_s, n2_s).to_owned();
+                let c_s = m_s.h.submatrix(n1_s, 0, n2_s, n1_s).to_owned();
+                let d_s = m_s.h.submatrix(n1_s, n1_s, n2_s, n2_s).to_owned();
+                let max_1h_s = (0..n1_s).map(|i| m_s.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+                let (eps_max_s, v_mat, spec) =
+                    super::build_arnoldi_self_energy(&b_s, &c_s, &d_s, max_1h_s).unwrap();
+                let arnoldi_s = super::IpHoleSelfEnergy {
+                    singles: m_s.singles.clone(),
+                    pairs: m_s.pairs.clone(),
+                    eps_max: eps_max_s,
+                    kernel: super::IpHoleKernel::Spectral {
+                        poles: spec.poles,
+                        residues: spec.residues,
+                        b_tilde: spec.b_tilde,
+                        c_tilde: spec.c_tilde,
+                        v_basis: Some(v_mat.clone()),
+                        u_mat: spec.u_mat,
+                        u_inv: spec.u_inv,
+                    },
+                };
+                // Also construct a strictly compressed `m < n2_s` Krylov subspace so `V H_m V^T`
+                // would have a nontrivial `n2_s - m` nullspace (singular at `eps = 0.0`), and
+                // verify `DirectIpSide::Spectral` evaluates it nonsingularly and exactly at `eps = 0`.
+                let m_sub = (n2_s - 3).max(1);
+                let v_sub = v_mat.submatrix(0, 0, n2_s, m_sub).to_owned();
+                let v_sub_t = v_sub.transpose().to_owned();
+                let b_sub = crate::linalg::matmul(&b_s, &v_sub);
+                let c_sub = crate::linalg::matmul(&v_sub_t, &c_s);
+                let h_sub = crate::linalg::matmul(&v_sub_t, &crate::linalg::matmul(&d_s, &v_sub));
+                let spec_sub = super::build_spectral_kernel(&b_sub, &c_sub, &h_sub, -0.5).unwrap();
+                let compressed_s = super::IpHoleSelfEnergy {
+                    singles: m_s.singles.clone(),
+                    pairs: m_s.pairs.clone(),
+                    eps_max: eps_max_s.min(spec_sub.min_pole - 0.25),
+                    kernel: super::IpHoleKernel::Spectral {
+                        poles: spec_sub.poles,
+                        residues: spec_sub.residues,
+                        b_tilde: spec_sub.b_tilde,
+                        c_tilde: spec_sub.c_tilde,
+                        v_basis: Some(v_sub.clone()),
+                        u_mat: spec_sub.u_mat,
+                        u_inv: spec_sub.u_inv,
+                    },
+                };
+                let mixed_tbl =
+                    std::collections::BTreeMap::from([(-1, arnoldi_s), (1, to_direct(m_p))]);
+                let exact_tbl =
+                    std::collections::BTreeMap::from([(-1, to_direct(m_s)), (1, to_direct(m_p))]);
+                let sub_tbl =
+                    std::collections::BTreeMap::from([(-1, compressed_s), (1, to_direct(m_p))]);
+                let mixed_op = super::operator::DressedIpOperator::build(
+                    cs,
+                    cc,
+                    &mixed_tbl,
+                    None,
+                    rank,
+                    parity,
+                    dressed.z_ref(),
+                    dressed.drive_ref(),
+                );
+                let exact_op = super::operator::DressedIpOperator::build(
+                    cs,
+                    cc,
+                    &exact_tbl,
+                    None,
+                    rank,
+                    parity,
+                    dressed.z_ref(),
+                    dressed.drive_ref(),
+                );
+                let sub_op = super::operator::DressedIpOperator::build(
+                    cs,
+                    cc,
+                    &sub_tbl,
+                    None,
+                    rank,
+                    parity,
+                    dressed.z_ref(),
+                    dressed.drive_ref(),
+                );
+                for (kb, kk, nb1, nk1) in
+                    [(-1, 1, n1_s, m_p.singles.len()), (1, -1, m_p.singles.len(), n1_s)]
+                {
+                    let got = mixed_op.eval_delta(kb, kk, nb1, nk1, 0.0, 0.0).unwrap();
+                    let want = exact_op.eval_delta(kb, kk, nb1, nk1, 0.0, 0.0).unwrap();
+                    for c in 0..nk1 {
+                        for r in 0..nb1 {
+                            let err = (got[(r, c)] - want[(r, c)]).abs();
+                            assert!(
+                                err < 1e-11,
+                                "mixed Arnoldi/Direct IP op ({kb}<-{kk}) at eps=0 err={err:.3e}"
+                            );
+                        }
+                    }
+                    let got_sub = sub_op.eval_delta(kb, kk, nb1, nk1, 0.0, 0.0).unwrap();
+                    let (mb_ref, mk_ref) = if kb == -1 { (m_s, m_p) } else { (m_p, m_s) };
+                    let ten = super::operator::IpTensor::new(
+                        cs,
+                        cc,
+                        kb,
+                        &mb_ref.singles,
+                        &mb_ref.pairs,
+                        kk,
+                        &mk_ref.singles,
+                        &mk_ref.pairs,
+                        rank,
+                        dressed.z_ref(),
+                        dressed.drive_ref(),
+                    );
+                    let n1_p = m_p.singles.len();
+                    let n2_p = m_p.h.nrows() - n1_p;
+                    let b_p = m_p.h.submatrix(0, n1_p, n1_p, n2_p).to_owned();
+                    let c_p = m_p.h.submatrix(n1_p, 0, n2_p, n1_p).to_owned();
+                    let d_p = m_p.h.submatrix(n1_p, n1_p, n2_p, n2_p).to_owned();
+                    let l_ref = if kb == -1 {
+                        crate::linalg::matmul(
+                            &super::direct_ip_resolvent_left(&b_sub, &h_sub, 0.0).unwrap(),
+                            &v_sub_t,
+                        )
+                    } else {
+                        super::direct_ip_resolvent_left(&b_p, &d_p, 0.0).unwrap()
+                    };
+                    let r_ref = if kk == -1 {
+                        crate::linalg::matmul(
+                            &v_sub,
+                            &super::direct_ip_resolvent_right(&c_sub, &h_sub, 0.0).unwrap(),
+                        )
+                    } else {
+                        super::direct_ip_resolvent_right(&c_p, &d_p, 0.0).unwrap()
+                    };
+                    let want_sub = crate::linalg::matmul(&ten.one_pair, &r_ref)
+                        + crate::linalg::matmul(&l_ref, &ten.pair_one)
+                        + crate::linalg::matmul(&l_ref, &ten.apply_pair_pair_mat(&r_ref));
+                    for c in 0..nk1 {
+                        for r in 0..nb1 {
+                            let err = (got_sub[(r, c)] - want_sub[(r, c)]).abs();
+                            assert!(
+                                err < 1e-12,
+                                "strictly compressed m<n2 mixed IP op ({kb}<-{kk}) at eps=0 err={err:.3e}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
