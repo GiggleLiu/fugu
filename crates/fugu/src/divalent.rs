@@ -1625,8 +1625,9 @@ impl DivalentAtom {
                 lv0.display_label()
             );
         }
-        let resolve_low_n_gj = self.has_low_n_catalog_level(&lv0);
-        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv0);
+        let resolve_target_gj = self.has_low_n_catalog_level(&lv0);
+        let resolve_basis_gj = resolve_target_gj && mj.abs() > 1.0e-12;
+        self.resolve_correlated_gj_native(resolve_target_gj, &mut lv0);
         let n_floor = self.ground_n().saturating_sub(1).max(1).min(n0);
         let n_lo = n0.saturating_sub(dn).max(n_floor);
         let n_hi = n0 + dn;
@@ -1651,7 +1652,7 @@ impl DivalentAtom {
                             target_idx = Some(basis.len());
                             basis.push(lv0.clone());
                         } else if let Ok(mut lv) = self.level(n, l, s, j) {
-                            self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv);
+                            self.resolve_correlated_gj_native(resolve_basis_gj, &mut lv);
                             basis.push(lv);
                         }
                     }

@@ -235,6 +235,14 @@ fn test_sr_e1_dispatch_sources() {
             .unwrap();
     assert!(m3d.magnetic_methods.contains(&Method::DeaEomCcsd));
     assert!(!m3d.energy_methods.contains(&Method::DeaEomCcsd));
+
+    // Zero-projection Zeeman maps on J = 0 catalog states must not trigger DEA-EOM-CCSD solves for
+    // neighboring J > 0 basis states whose paramagnetic shift vanishes identically (mj == 0).
+    let fresh_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    let z0 = fresh_sr.compute_zeeman_map(5, 1, 1, 0.0, 0.0, 0.0, 1000.0, 3, 2).unwrap();
+    assert!(fresh_sr.low_n_e1.get().is_none(), "mj = 0 Zeeman on 5_3P0 must not build DEA table");
+    assert!(!z0.methods.contains(&Method::DeaEomCcsd));
+    assert!(crate::uncertainty::zeeman_unc(&z0).max_linear_mhz_unc.is_some());
 }
 
 #[test]

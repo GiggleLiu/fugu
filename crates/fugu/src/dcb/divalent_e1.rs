@@ -957,38 +957,53 @@ fn solve_table(
         let mut roots: Vec<DeaRoot> = Vec::new();
         loop {
             let cur_ground = ground_opt.unwrap_or_else(|| energies.first().copied().unwrap_or(0.0));
-            if levels.is_some() && right.len() < cap {
+            if levels.is_some() {
                 let roots_cm: Vec<f64> =
                     energies.iter().map(|&e| (e - cur_ground) * HA_TO_CM).collect();
                 if needs_higher_root(&roots_cm, refs, cfg.id_tolerance_cm) {
-                    if !roots.is_empty() {
-                        if let Some(w_disc) = disc_omega {
-                            sec.set_hole_energy(w_disc).map_err(|e| e.to_string())?;
+                    if right.len() < cap {
+                        if !roots.is_empty() {
+                            if let Some(w_disc) = disc_omega {
+                                sec.set_hole_energy(w_disc).map_err(|e| e.to_string())?;
+                            }
                         }
+                        let next_nr = (right.len() + 2).min(cap);
+                        let horizon = guard_horizon_for(cur_ground, refs);
+                        let expanded = sec
+                            .solve_right_with_horizon(next_nr, discovery_tol, horizon, &right)
+                            .map_err(|e| e.to_string())?;
+                        let old_len = right.len();
+                        if expanded.len() <= old_len {
+                            break;
+                        }
+                        let prefix_stable = (0..roots.len()).all(|i| {
+                            let old = &right[i];
+                            let new = &expanded[i];
+                            let ov: f64 = old
+                                .right
+                                .iter()
+                                .zip(&new.right)
+                                .map(|(a, b)| a * b)
+                                .sum::<f64>()
+                                .abs();
+                            (old.energy - new.energy).abs() < 1e-3 && ov >= 0.9
+                        });
+                        if !prefix_stable {
+                            roots.clear();
+                        }
+                        energies.truncate(roots.len());
+                        energies.extend(expanded[roots.len()..].iter().map(|r| r.energy));
+                        right = expanded;
+                        continue;
                     }
-                    let next_nr = (right.len() + 2).min(cap);
-                    let horizon = guard_horizon_for(cur_ground, refs);
-                    let expanded = sec
-                        .solve_right_with_horizon(next_nr, discovery_tol, horizon, &right)
-                        .map_err(|e| e.to_string())?;
-                    let old_len = right.len();
-                    if expanded.len() <= old_len {
-                        break;
+                    if right.len() < sec.dimension() {
+                        return Err(format!(
+                            "state identification failed in sector (J={}, parity={}): identification window remains open after {} DEA roots (increase n_roots_per_sector)",
+                            sec.j_tot,
+                            sec.parity,
+                            right.len()
+                        ));
                     }
-                    let prefix_stable = (0..roots.len()).all(|i| {
-                        let old = &right[i];
-                        let new = &expanded[i];
-                        let ov: f64 =
-                            old.right.iter().zip(&new.right).map(|(a, b)| a * b).sum::<f64>().abs();
-                        (old.energy - new.energy).abs() < 1e-3 && ov >= 0.9
-                    });
-                    if !prefix_stable {
-                        roots.clear();
-                    }
-                    energies.truncate(roots.len());
-                    energies.extend(expanded[roots.len()..].iter().map(|r| r.energy));
-                    right = expanded;
-                    continue;
                 }
             }
             let want = needed_left_count(&energies, cur_ground, refs, min_left);
@@ -1044,11 +1059,20 @@ fn solve_table(
     if let Some(ctx) = &hole_ctx {
         s0.set_hole_context(ctx.clone(), omega_disc0).map_err(|e| e.to_string())?;
     }
-    let cap0 = ground_req.max_roots.min(s0.dimension());
+    // When matching a catalog, allow one guard root above `n_roots_per_sector` so the highest
+    // requested root in a sector can still be certified free of competing higher roots.
+    let guard_cap_for = |req: &SectorRequest, dim: usize| -> usize {
+        if levels.is_some() {
+            req.max_roots.saturating_add(1).min(dim)
+        } else {
+            req.max_roots.min(dim)
+        }
+    };
+    let cap0 = guard_cap_for(ground_req, s0.dimension());
     let nr0 = if ground_req.ref_energies_cm.len() > 1 {
         (ground_req.min_roots + 2).min(cap0)
     } else {
-        initial_roots_for(&s0, ground_req)
+        initial_roots_for(&s0, ground_req).min(cap0)
     };
     if nr0 == 0 {
         return Err("empty DEA ground sector".into());
@@ -1073,8 +1097,8 @@ fn solve_table(
         if let Some(ctx) = &hole_ctx {
             sec.set_hole_context(ctx.clone(), omega_disc).map_err(|e| e.to_string())?;
         }
-        let cap = req.max_roots.min(sec.dimension());
-        let nr = initial_roots_for(&sec, req);
+        let cap = guard_cap_for(req, sec.dimension());
+        let nr = initial_roots_for(&sec, req).min(cap);
         if nr == 0 {
             return Ok(None);
         }

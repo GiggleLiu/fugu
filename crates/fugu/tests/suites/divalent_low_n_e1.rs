@@ -155,6 +155,17 @@ fn test_excited_energies_are_independent_of_ground_catalog_label() {
     );
     assert_eq!(t_with.method(), fugu::Method::DeaEomCcsd);
     assert_eq!(helium().method(), fugu::Method::DcbCi);
+
+    // At `n_roots_per_sector = 1` (plus 1 guard root), targeting a state whose energy sits at the
+    // upper boundary of the 2-root prefix leaves the identification window open and must fail
+    // loudly instead of accepting an uncertified assignment.
+    let tight_cfg = LowNE1Config { n_roots_per_sector: 1, ..cfg };
+    let open_window = BTreeMap::from([("5_1P1".into(), p1)]);
+    let err = solve_low_n_e1(38, 88, Some(&open_window), &tight_cfg).unwrap_err();
+    assert!(
+        err.contains("n_roots_per_sector"),
+        "expected root-cap identification error, got: {err}"
+    );
 }
 
 #[test]
