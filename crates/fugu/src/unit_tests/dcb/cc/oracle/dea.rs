@@ -1180,4 +1180,8 @@ fn test_dea_warm_start_bounded_to_davidson_workspace() {
         1e-7,
         "solve_right_with_horizon(1) with 55 > 48 warm guesses must stay bounded and find root #0",
     );
+    // Invalid horizon cutoffs or non-finite/non-positive guard tolerances must be rejected.
+    assert!(sec.solve_right_with_horizon(1, 1e-8, Some((-100.0, f64::INFINITY)), &[]).is_err());
+    assert!(sec.solve_right_with_horizon(1, 1e-8, Some((-100.0, 0.0)), &[]).is_err());
+    assert!(sec.solve_right_with_horizon(1, 1e-8, Some((f64::NAN, 1e-4)), &[]).is_err());
 }

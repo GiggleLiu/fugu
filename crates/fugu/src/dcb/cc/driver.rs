@@ -1170,6 +1170,7 @@ fn dea_properties(
     limits.check("dea_setup")?;
     let mut ip_tables_map: BTreeMap<i32, IpHoleSelfEnergy> = BTreeMap::new();
     for (&kap, ids) in &cs.core_by_kap {
+        limits.check("dea_hole_response")?;
         let tbl = IpHoleSelfEnergy::build(cs, cc, ids[0]).map_err(anyhow::Error::msg)?;
         ip_tables_map.insert(kap, tbl);
     }
@@ -1222,6 +1223,7 @@ fn dea_properties(
         if bound_indices.is_empty() {
             continue;
         }
+        limits.check("dea_roots")?;
         let bound_roots: Vec<_> = sector
             .solve_roots_consistent(&bound_indices, &right, 1e-8)
             .with_context(|| format!("DEA(4p2h) self-consistent J={j}, parity={parity}"))?
@@ -1235,6 +1237,7 @@ fn dea_properties(
         let (op_m1, op_hfs_m1, op_hfs_e2) = match &dressed_diag {
             Some(ops) => ops,
             None => {
+                limits.check("dea_operators")?;
                 let ops = (
                     DressedDeaOperator::for_sector_with_hole_response(
                         &sector,

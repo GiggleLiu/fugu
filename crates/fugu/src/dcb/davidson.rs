@@ -173,6 +173,18 @@ fn solve(
     let n = diagonal.len();
     ensure!(count > 0 && count <= n, "requested {count} roots in dimension {n}");
     ensure!(tol.is_finite() && tol > 0.0, "invalid Davidson tolerance");
+    if let Some((cutoff, loose_tol)) = horizon {
+        ensure!(
+            cutoff.is_finite() && loose_tol.is_finite() && loose_tol > 0.0,
+            "invalid Davidson horizon ({cutoff}, {loose_tol})"
+        );
+    }
+    if let Some(tols) = root_tols {
+        ensure!(
+            tols.iter().all(|t| t.is_finite() && *t > 0.0),
+            "invalid Davidson per-root tolerance"
+        );
+    }
     let mut order = (0..n).collect::<Vec<_>>();
     order.sort_by(|&a, &b| diagonal[a].total_cmp(&diagonal[b]));
     let unit = |k| {
