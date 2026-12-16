@@ -1,13 +1,27 @@
-//! Reduced electric dipole matrix elements between two-valence CI states.
+//! Unified four-component relativistic `DEA-EOM-CCSD` (`2p + 3p1h` on the `X^{2+}` CCSD core,
+//! augmented with the `(4p2h)` IP-EOM-CCSD core-hole self-energy and bare Goldstone MP2 CBS
+//! remainder) low-lying E1 transition amplitude and Landé `g_J` table for divalent atoms
+//! (`He, Be, Mg, Ca, Sr, Ba, Yb`).
+//!
+//! For coreless two-electron systems (`Z = 2`, `He`), the same two-particle relativistic basis
+//! reduces identically to exact four-component two-electron full CI (`nc = 0`).
 
-use super::ci_mbpt::{
-    build_brueckner_z_norm, phase_f, CiSectorSolution, CiValenceOrbital, DivalentCiSpace,
-    DivalentClock4cConfig, Rpa4cValenceDipoleCache,
+use super::all_order::{solve_ccsd_core, CoulombSpace, LccsdConfig};
+use super::breit::BreitMode;
+use super::cc::dea::{
+    bare_2p_ci_eigenstates_with, DeaHamiltonian, DeaPair, DeaRoot, DeaTransitionDensity,
+    DressedDeaOperator,
 };
-use super::dirac_fock::{DcbConfig, DiracFockAtom};
-use super::rpa4c::Rpa4cSolution;
-use super::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
-use crate::angular::wigner6j;
+use super::cc::driver::{core_cutoff, EA_CHANNELS};
+use super::cc::tensor::{lift, pair_norm, phase, triangle};
+use super::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+use super::fno::{
+    build_fno_coulomb_space_with_multipoles, compute_valence_2p_ci_virtual_rdm,
+    operator_response_virtual_rdms, CoreHoleMp2CbsRemainder, FnoConfig,
+};
+use super::ip_ccsd::{IpHoleSelfEnergy, Recoupling};
+use super::multipole::{lande_g, reduced_magnetic_dipole_matrix_with_qed};
+use super::qed::QedConfig;
 use crate::constants::{StateSpec, HA_TO_CM};
 use colmat::Mat;
 use serde::{Deserialize, Serialize};
@@ -16,75 +30,40 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
 
-/// `<Psi_f(J_f), root_f || D^(1) || Psi_i(J_i), root_i>` in e a0, in the
-/// convention of `build_two_elec_dipole_vec_4c`. The sign follows the two
-/// supplied CI eigenvector columns. `d1[(a, c)]` is the reduced one-body
-/// matrix element with orbital `a` in the bra.
-pub(crate) fn reduced_e1_between(
-    orbs: &[CiValenceOrbital],
-    sol_f: &CiSectorSolution,
-    root_f: usize,
-    sol_i: &CiSectorSolution,
-    root_i: usize,
-    d1: &Mat<f64>,
-) -> f64 {
-    let (jf, ji) = (sol_f.j_tot, sol_i.j_tot);
-    if sol_f.parity == sol_i.parity || jf.abs_diff(ji) > 1 || (jf == 0 && ji == 0) {
-        return 0.0;
-    }
-    let multiplicity = (((2 * jf + 1) * (2 * ji + 1)) as f64).sqrt();
-    let (jf, ji) = (jf as f64, ji as f64);
-
-    // Each ket contributes both orderings (active, spectator). For c == d
-    // the two insertions combine to give the equivalent-electron factor.
-    let eta = |a, b| if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
-    let mut by_spectator = vec![Vec::new(); orbs.len()];
-    for (row, &(c, d)) in sol_i.csfs.iter().enumerate() {
-        let weight = sol_i.eigvecs[(row, root_i)] * eta(c, d);
-        if weight != 0.0 {
-            by_spectator[d].push((c, weight));
-            by_spectator[c].push((d, -phase_f(orbs[c].j + orbs[d].j - ji) * weight));
-        }
-    }
-
-    let contract = |active: usize, spectator: usize| {
-        let (ja, jb) = (orbs[active].j, orbs[spectator].j);
-        let mut sum = 0.0;
-        for &(c, weight) in &by_spectator[spectator] {
-            let d_ac = d1[(active, c)];
-            if d_ac != 0.0 {
-                sum += weight * wigner6j(ja, jf, jb, ji, orbs[c].j, 1.0) * d_ac;
-            }
-        }
-        phase_f(ja + jb + ji + 1.0) * sum
-    };
-
-    let mut amplitude = 0.0;
-    for (row, &(a, b)) in sol_f.csfs.iter().enumerate() {
-        let weight = sol_f.eigvecs[(row, root_f)] * eta(a, b);
-        if weight != 0.0 {
-            let exchange = -phase_f(orbs[a].j + orbs[b].j - jf);
-            amplitude += weight * (contract(a, b) + exchange * contract(b, a));
-        }
-    }
-    multiplicity * amplitude
+fn default_occ_threshold() -> Option<f64> {
+    Some(3.0e-5)
 }
 
-/// Basis, dipole operator and state-identification settings for the low-n CI table.
+fn default_core_min_energy_au() -> f64 {
+    -5.0
+}
+
+fn default_true() -> bool {
+    true
+}
+
+/// Basis, active-space, and state-identification settings for the unified `DEA-EOM-CCSD`
+/// low-lying divalent E1 and Landé `g_J` table.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LowNE1Config {
     pub r_max: f64,
     pub n_spans: usize,
-    /// Partial-wave cutoff for DF and Sigma. The valence CI uses the clock solver's cutoff.
+    /// Partial-wave cutoff for the active `DEA-EOM-CCSD` FNO space (default `4`, `g`-waves).
     pub l_max: usize,
-    /// Number of valence orbitals per kappa for l <= 2.
+    /// Maximum virtual natural orbitals retained per `kappa` for valence waves `l <= 2`
+    /// (`l = 3` is capped at `min(n, 4)` and `l >= 4` at `min(n, 2)`).
     pub n_orb_per_kappa: usize,
+    /// Maximum eigenstates requested per `(J, parity)` sector.
     pub n_roots_per_sector: usize,
-    pub dress_rpa: bool,
-    /// Dress at the CI transition frequency of each pair instead of at zero frequency.
-    #[serde(default)]
-    pub rpa_at_transition: bool,
-    pub brueckner_z_norm: bool,
+    /// Occupation-number cutoff `tau` for spin-orbit-symmetric FNO truncation.
+    #[serde(default = "default_occ_threshold")]
+    pub occ_threshold: Option<f64>,
+    /// Active core orbital energy cutoff in Hartree (`0.0` correlates all core shells).
+    #[serde(default = "default_core_min_energy_au")]
+    pub core_min_energy_au: f64,
+    /// Include the `(4p2h)_IP + ΔMP2_CBS(1h)` core-hole self-energy on `3p1h` states.
+    #[serde(default = "default_true")]
+    pub include_hole_self_energy: bool,
     pub id_tolerance_cm: f64,
     pub estimate_spread: bool,
 }
@@ -92,14 +71,14 @@ pub struct LowNE1Config {
 impl Default for LowNE1Config {
     fn default() -> Self {
         Self {
-            r_max: 26.0,
-            n_spans: 36,
-            l_max: 6,
-            n_orb_per_kappa: 12,
-            n_roots_per_sector: 6,
-            dress_rpa: true,
-            rpa_at_transition: false,
-            brueckner_z_norm: true,
+            r_max: 40.0,
+            n_spans: 32,
+            l_max: 4,
+            n_orb_per_kappa: 6,
+            n_roots_per_sector: 4,
+            occ_threshold: default_occ_threshold(),
+            core_min_energy_au: default_core_min_energy_au(),
+            include_hole_self_energy: true,
             id_tolerance_cm: 800.0,
             estimate_spread: false,
         }
@@ -116,19 +95,22 @@ pub struct LowNState {
     pub root: usize,
     pub e_ci_cm: f64,
     pub e_ref_cm: Option<f64>,
-    /// Sorted orbital angular momenta of the CSF with the largest squared coefficient.
+    /// Sorted orbital angular momenta of the dominant two-particle configuration.
     pub dominant_l: (usize, usize),
     pub dominant_weight: f64,
+    /// Correlated Landé `g_J` factor from the relativistic M1 (+ QED) expectation value.
+    #[serde(default)]
+    pub g_j: Option<f64>,
 }
 
-/// Signed low-lying reduced E1 amplitudes. The largest-magnitude CSF coefficient
-/// of each CI eigenvector is positive (first CSF in case of a tie).
+/// Signed low-lying reduced E1 amplitudes and correlated Landé `g_J` factors. The largest-magnitude
+/// `2p` coefficient of each eigenvector is positive (first configuration in case of a tie).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LowNE1Table {
     pub z: u32,
     pub mass_number: u32,
     pub config: LowNE1Config,
-    /// In ascending CI excitation energy.
+    /// In ascending excitation energy.
     pub states: Vec<LowNState>,
     /// (lower state index, upper state index, `<lower || D || upper>` in e a0).
     pub amplitudes: Vec<(usize, usize, f64)>,
@@ -184,24 +166,17 @@ impl LowNE1Table {
     pub fn state(&self, label: &str) -> Option<&LowNState> {
         self.states.iter().find(|s| s.label.as_deref() == Some(label))
     }
-}
 
-fn fix_root_phase(sector: &mut CiSectorSolution, root: usize) -> (usize, usize, f64) {
-    let (a, b, weight) = sector.dominant_config(root).expect("nonempty CI eigenstate");
-    let row = sector.csfs.binary_search(&(a, b)).expect("ordered CI configurations");
-    if sector.eigvecs[(row, root)] < 0.0 {
-        for i in 0..sector.csfs.len() {
-            sector.eigvecs[(i, root)] = -sector.eigvecs[(i, root)];
-        }
+    /// Correlated Landé `g_J` factor for a catalog-labelled state, if available.
+    pub fn lande_gj(&self, label: &str) -> Option<f64> {
+        self.state(label)?.g_j
     }
-    (a, b, weight)
 }
 
-fn identify(
-    states: &mut [LowNState],
+fn parse_catalog_levels(
     levels: &BTreeMap<String, f64>,
-    tolerance: f64,
-) -> Result<(), String> {
+) -> Result<Vec<(String, StateSpec, f64)>, String> {
+    let mut parsed = Vec::with_capacity(levels.len());
     for (label, &energy) in levels {
         let error = |reason: &str| format!("state identification failed for {label}: {reason}");
         let term = StateSpec::parse(label).map_err(|e| error(&e.to_string()))?;
@@ -215,6 +190,18 @@ fn identify(
                 "expected a finite reference energy and a divalent term with J = 0..3",
             ));
         }
+        parsed.push((label.clone(), term, energy));
+    }
+    Ok(parsed)
+}
+
+fn identify(
+    states: &mut [LowNState],
+    levels: &BTreeMap<String, f64>,
+    tolerance: f64,
+) -> Result<(), String> {
+    for (label, term, energy) in parse_catalog_levels(levels)? {
+        let error = |reason: &str| format!("state identification failed for {label}: {reason}");
         let mut candidates: Vec<_> = states
             .iter()
             .enumerate()
@@ -225,14 +212,14 @@ fn identify(
         let &(i, distance) = candidates.first().ok_or_else(|| error("no roots in sector"))?;
         if distance > tolerance {
             return Err(error(&format!(
-                "nearest CI root at {:.3} differs by {distance:.3} cm^-1 (limit {tolerance})",
+                "nearest DEA root at {:.3} differs by {distance:.3} cm^-1 (limit {tolerance})",
                 states[i].e_ci_cm
             )));
         }
         if let Some(&(other, next)) = candidates.get(1) {
-            if next == distance || next < 2.0 * distance {
+            if next <= tolerance && (next == distance || next < 2.0 * distance) {
                 return Err(error(&format!(
-                    "ambiguous CI roots at {:.3} and {:.3} cm^-1",
+                    "ambiguous DEA roots at {:.3} and {:.3} cm^-1",
                     states[i].e_ci_cm, states[other].e_ci_cm
                 )));
             }
@@ -240,15 +227,15 @@ fn identify(
         if let Some(previous) = &states[i].label {
             return Err(error(&format!("root {} already assigned to {previous}", states[i].root)));
         }
-        states[i].label = Some(label.clone());
+        states[i].label = Some(label);
         states[i].e_ref_cm = Some(energy);
     }
     Ok(())
 }
 
-/// Whether the low-n E1 solver supports this nuclear charge.
+/// Whether the unified low-`n` `DEA-EOM-CCSD` E1/`g_J` solver supports this nuclear charge.
 pub fn low_n_e1_supported(z: u32) -> bool {
-    matches!(z, 2 | 12 | 20 | 38 | 56)
+    matches!(z, 2 | 4 | 12 | 20 | 38 | 56 | 70)
 }
 
 fn basis_spread_rel(table: &LowNE1Table, comparison: &LowNE1Table) -> Result<f64, String> {
@@ -273,17 +260,17 @@ fn basis_spread_rel(table: &LowNE1Table, comparison: &LowNE1Table) -> Result<f64
 
 fn comparison_config(cfg: &LowNE1Config) -> LowNE1Config {
     LowNE1Config {
-        r_max: 34.0,
-        n_spans: 44,
-        n_orb_per_kappa: 14,
+        r_max: (cfg.r_max + 4.0).max(44.0),
+        n_spans: cfg.n_spans + 6,
+        n_orb_per_kappa: cfg.n_orb_per_kappa + 1,
         estimate_spread: false,
         ..cfg.clone()
     }
 }
 
-/// Solve the eight J = 0..3 sectors of the frozen-core (or coreless) two-electron CI.
-/// A supplied catalog selects uniquely identified roots. Without it, keep every
-/// requested root and use only CI excitation energies.
+/// Solve the `J = 0..3` sectors of the unified four-component `DEA-EOM-CCSD(4p2h)/CBS` solver
+/// (or exact two-electron relativistic FCI for coreless `He`). A supplied catalog selects uniquely
+/// identified roots; without it, every requested bound root is retained.
 pub fn solve_low_n_e1(
     z: u32,
     mass_number: u32,
@@ -291,23 +278,23 @@ pub fn solve_low_n_e1(
     cfg: &LowNE1Config,
 ) -> Result<LowNE1Table, String> {
     if !low_n_e1_supported(z) {
-        if !DivalentClock4cConfig::recommended_open_core_shells(z).is_empty() {
-            return Err(
-                "open-core species are outside the validated domain of the low-n E1 table".into()
-            );
-        }
         return Err(format!("Z={z} is outside the validated domain of the low-n E1 table"));
     }
     if mass_number == 0
         || !cfg.r_max.is_finite()
         || cfg.r_max <= 0.0
         || cfg.n_spans < 4
+        || cfg.l_max < 1
         || cfg.n_orb_per_kappa == 0
         || cfg.n_roots_per_sector == 0
+        || !cfg.core_min_energy_au.is_finite()
         || !cfg.id_tolerance_cm.is_finite()
         || cfg.id_tolerance_cm < 0.0
     {
         return Err("invalid isotope, basis size, root count or identification tolerance".into());
+    }
+    if let Some(levels) = low_n_levels_cm {
+        parse_catalog_levels(levels)?;
     }
     let mut table = solve_table(z, mass_number, low_n_levels_cm, cfg)?;
     if cfg.estimate_spread && low_n_levels_cm.is_some() && !table.amplitudes.is_empty() {
@@ -318,7 +305,7 @@ pub fn solve_low_n_e1(
     Ok(table)
 }
 
-/// Load the low-n E1 table for these inputs, or solve and cache it on a miss.
+/// Load the low-`n` E1/`g_J` table for these inputs, or solve and cache it on a miss.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn solve_low_n_e1_cached(
     z: u32,
@@ -331,7 +318,7 @@ pub fn solve_low_n_e1_cached(
     let Some(dir) = cache_dir.filter(|_| low_n_e1_supported(z)) else { return solve() };
     let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
     let hash = crate::disk_cache::fnv1a(&inputs);
-    let path = dir.join(format!("divalent_low_n_e1_v1_z{z}_a{mass_number}_{hash:016x}.json"));
+    let path = dir.join(format!("divalent_low_n_e1_v2_z{z}_a{mass_number}_{hash:016x}.json"));
     if let Ok(bytes) = fs::read(&path) {
         if let Ok(table) = serde_json::from_slice::<LowNE1Table>(&bytes) {
             if table.z == z
@@ -379,119 +366,590 @@ pub fn solve_low_n_e1_cached(
     solve_low_n_e1(z, mass_number, low_n_levels_cm, cfg)
 }
 
-fn solve_table(
+struct SectorRequest {
+    j: usize,
+    parity: usize,
+    min_roots: usize,
+    max_roots: usize,
+    ref_energies_cm: Vec<f64>,
+}
+
+fn requested_sectors(
+    levels: Option<&BTreeMap<String, f64>>,
+    n_roots_per_sector: usize,
+) -> Result<Vec<SectorRequest>, String> {
+    if let Some(map) = levels {
+        let mut refs: [[Vec<f64>; 2]; 4] = Default::default();
+        for (_, term, energy) in parse_catalog_levels(map)? {
+            refs[term.j as usize][term.l % 2].push(energy);
+        }
+        let mut sectors = Vec::new();
+        for (j, row) in refs.into_iter().enumerate() {
+            for (parity, mut energies) in row.into_iter().enumerate() {
+                let count = energies.len();
+                if count > 0 || (j, parity) == (0, 0) {
+                    energies.sort_by(f64::total_cmp);
+                    sectors.push(SectorRequest {
+                        j,
+                        parity,
+                        min_roots: count.max(1),
+                        max_roots: n_roots_per_sector.max(count),
+                        ref_energies_cm: energies,
+                    });
+                }
+            }
+        }
+        Ok(sectors)
+    } else {
+        let mut sectors = Vec::with_capacity(8);
+        for j in 0..=3 {
+            for parity in 0..=1 {
+                sectors.push(SectorRequest {
+                    j,
+                    parity,
+                    min_roots: n_roots_per_sector,
+                    max_roots: n_roots_per_sector,
+                    ref_energies_cm: Vec::new(),
+                });
+            }
+        }
+        Ok(sectors)
+    }
+}
+
+fn pair_legs(cs: &CoulombSpace, p: DeaPair, j: f64) -> impl Iterator<Item = (usize, usize, f64)> {
+    let norm = 1.0 / pair_norm(p.a, p.b);
+    let swap = -phase(cs.orbs[p.a].j + cs.orbs[p.b].j - j);
+    [(p.a, p.b, norm), (p.b, p.a, swap)].into_iter().take(if p.a == p.b { 1 } else { 2 })
+}
+
+/// Borrowed bare two-particle state `(pairs, J, coeffs)` for reduced operator evaluation.
+#[derive(Clone, Copy)]
+pub(crate) struct Bare2pState<'a> {
+    pub(crate) pairs: &'a [DeaPair],
+    pub(crate) j: usize,
+    pub(crate) coeffs: &'a [f64],
+}
+
+/// Exact reduced one-body rank-`k` matrix element between two bare `2p` eigenvectors in `cs`.
+pub(crate) fn reduced_2p_operator(
+    cs: &CoulombSpace,
+    bra: Bare2pState<'_>,
+    ket: Bare2pState<'_>,
+    rank: usize,
+    reduced: &[f64],
+) -> f64 {
+    let (jaf, jbf, kf) = (bra.j as f64, ket.j as f64, rank as f64);
+    if !triangle(jaf, jbf, kf) {
+        return 0.0;
+    }
+    let n = cs.orbs.len();
+    let mut by_spec: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
+    for (idx, &pb) in ket.pairs.iter().enumerate() {
+        let cb = ket.coeffs[idx];
+        if cb == 0.0 {
+            continue;
+        }
+        for (d, spec, wb) in pair_legs(cs, pb, jbf) {
+            by_spec[spec].push((d, cb * wb));
+        }
+    }
+    let mut sum = 0.0;
+    for (idx, &pa) in bra.pairs.iter().enumerate() {
+        let ca = bra.coeffs[idx];
+        if ca == 0.0 {
+            continue;
+        }
+        for (a, spec, wa) in pair_legs(cs, pa, jaf) {
+            let ja_orb = cs.orbs[a].j;
+            let js_orb = cs.orbs[spec].j;
+            for &(d, coeff_b) in &by_spec[spec] {
+                let op = reduced[a * n + d];
+                if op != 0.0 {
+                    sum +=
+                        ca * wa * coeff_b * lift(ja_orb, cs.orbs[d].j, js_orb, jaf, jbf, kf) * op;
+                }
+            }
+        }
+    }
+    sum
+}
+
+/// Exact four-component two-electron relativistic FCI (`nc = 0` limit of `DEA-EOM-CCSD`) for `He`.
+fn solve_coreless_table(
     z: u32,
     mass_number: u32,
     levels: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
+    df: &DiracFockAtom,
+    sectors_req: &[SectorRequest],
 ) -> Result<LowNE1Table, String> {
-    let mut df_cfg = DcbConfig::standard(z, Some(mass_number), 2);
-    df_cfg.r_max = cfg.r_max;
-    df_cfg.n_spans = cfg.n_spans;
-    df_cfg.order_k = 8;
-    df_cfg.n_gauss = 9;
-    df_cfg.l_max = cfg.l_max;
-    let df = DiracFockAtom::solve(df_cfg);
-    let eng = SigmaInfEngine::build(
-        &df,
-        SigmaInfConfig {
-            l_max: cfg.l_max,
-            n_virt_per_kappa: 30,
-            n_omega: 14,
-            core_min_energy_au: Some(-80.0),
-            kernel_rank_tol: 1.0e-10,
-            n_brueckner_orbs: 16,
-            extrapolate_l_max: true,
-            ..Default::default()
-        },
-    );
-    let mut ci_cfg = DivalentClock4cConfig::default().ci_cfg;
-    ci_cfg.n_orb_per_kappa = cfg.n_orb_per_kappa;
-    let ci = DivalentCiSpace::build(&df, &eng, None, ci_cfg);
+    let lcc_cfg = LccsdConfig {
+        l_max: cfg.l_max,
+        k_max: 2 * cfg.l_max,
+        n_virt_per_kappa: cfg.n_orb_per_kappa,
+        core_min_energy_au: None,
+        kernel_rank_tol: 1e-12,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(df, &lcc_cfg);
+    let racah = Recoupling::new(&cs);
+    let m1_g = reduced_magnetic_dipole_matrix_with_qed(df, &cs);
 
-    let mut sectors = BTreeMap::new();
-    let mut states = Vec::new();
-    let mut ground = 0.0;
-    for j in 0..=3 {
-        for parity in 0..=1 {
-            let mut sector = ci.solve_sector_lowest(j, parity, cfg.n_roots_per_sector);
-            if (j, parity) == (0, 0) {
-                ground = *sector.energies_au.first().ok_or("empty CI ground sector")?;
-            }
-            sector.energies_au.truncate(cfg.n_roots_per_sector);
-            sector.eigvecs = sector.eigvecs.subcols(0, sector.energies_au.len()).to_owned();
-            for root in 0..sector.energies_au.len() {
-                let (a, b, weight) = fix_root_phase(&mut sector, root);
-                let (la, lb) = (ci.orbs[a].l, ci.orbs[b].l);
-                states.push(LowNState {
-                    label: None,
-                    j,
-                    parity,
-                    root,
-                    e_ci_cm: (sector.energies_au[root] - ground) * HA_TO_CM,
-                    e_ref_cm: None,
-                    dominant_l: (la.min(lb), la.max(lb)),
-                    dominant_weight: weight,
-                });
-            }
-            sectors.insert((j, parity), sector);
-        }
+    struct CorelessSector {
+        pairs: Vec<DeaPair>,
+        evecs: Mat<f64>,
     }
+
+    let mut solved: BTreeMap<(usize, usize), CorelessSector> = BTreeMap::new();
+    let mut states = Vec::new();
+    let mut ground = 0.0_f64;
+
+    for req in sectors_req {
+        let (j, parity, nr) = (req.j, req.parity, req.max_roots);
+        let jf = j as f64;
+        let mut pairs = Vec::new();
+        for (ia, &a) in cs.virt_indices.iter().enumerate() {
+            for &b in &cs.virt_indices[ia..] {
+                let (oa, ob) = (&cs.orbs[a], &cs.orbs[b]);
+                if (oa.l + ob.l) % 2 != parity || !triangle(oa.j, ob.j, jf) {
+                    continue;
+                }
+                if a == b && !j.is_multiple_of(2) {
+                    continue;
+                }
+                pairs.push(DeaPair { a, b });
+            }
+        }
+        if pairs.is_empty() {
+            continue;
+        }
+        let (evals, mut evecs) = bare_2p_ci_eigenstates_with(&cs, &racah, &pairs, j);
+        if (j, parity) == (0, 0) {
+            ground = *evals.first().ok_or("empty coreless 2p ground sector")?;
+        }
+        let k_keep = nr.min(evals.len());
+        for root in 0..k_keep {
+            let (dom_idx, dom_w) = (0..pairs.len())
+                .map(|r| (r, evecs[(r, root)].powi(2)))
+                .max_by(|a, b| a.1.total_cmp(&b.1))
+                .expect("nonempty 2p eigenstate");
+            if evecs[(dom_idx, root)] < 0.0 {
+                for r in 0..pairs.len() {
+                    evecs[(r, root)] = -evecs[(r, root)];
+                }
+            }
+            let vec_col: Vec<f64> = (0..pairs.len()).map(|r| evecs[(r, root)]).collect();
+            let gj = if j == 0 {
+                0.0
+            } else {
+                let st = Bare2pState { pairs: &pairs, j, coeffs: &vec_col };
+                lande_g(jf, reduced_2p_operator(&cs, st, st, 1, &m1_g))
+            };
+            let pair = pairs[dom_idx];
+            let (la, lb) = (cs.orbs[pair.a].l, cs.orbs[pair.b].l);
+            states.push(LowNState {
+                label: None,
+                j,
+                parity,
+                root,
+                e_ci_cm: (evals[root] - ground) * HA_TO_CM,
+                e_ref_cm: None,
+                dominant_l: (la.min(lb), la.max(lb)),
+                dominant_weight: dom_w,
+                g_j: Some(gj),
+            });
+        }
+        solved.insert((j, parity), CorelessSector { pairs, evecs });
+    }
+
     if let Some(levels) = levels {
         identify(&mut states, levels, cfg.id_tolerance_cm)?;
         states.retain(|s| s.label.is_some());
     }
     states.sort_by(|a, b| a.e_ci_cm.total_cmp(&b.e_ci_cm));
 
-    let spinors = ci.brueckner_spinors(&df);
-    let z_norm = cfg.brueckner_z_norm.then(|| build_brueckner_z_norm(&df, &eng, &ci));
-    enum Dipole {
-        Fixed(Mat<f64>),
-        AtTransition(Rpa4cValenceDipoleCache),
-    }
-    let dressed = |cache: &Rpa4cValenceDipoleCache, omega| {
-        let rpa = Rpa4cSolution::solve(&df, 1, omega);
-        cache.build_dipole_matrix(&df, &rpa, &spinors, z_norm.as_ref())
-    };
-    let dipole = if cfg.dress_rpa {
-        let cache = Rpa4cValenceDipoleCache::build(&df, &spinors);
-        if cfg.rpa_at_transition {
-            Dipole::AtTransition(cache)
-        } else {
-            Dipole::Fixed(dressed(&cache, 0.0))
-        }
-    } else {
-        let bare = Mat::from_fn(spinors.len(), spinors.len(), |a, b| {
-            df.reduced_e1_df(&spinors[a], &spinors[b])
-        });
-        Dipole::Fixed(if let Some(z) = &z_norm {
-            crate::linalg::matmul(&crate::linalg::matmul(z, &bare), z)
-        } else {
-            bare
-        })
-    };
-
     let mut amplitudes = Vec::new();
     for (i, a) in states.iter().enumerate() {
-        for (j, b) in states.iter().enumerate().skip(i + 1) {
+        for (k, b) in states.iter().enumerate().skip(i + 1) {
             if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
-                let sector_a = &sectors[&(a.j, a.parity)];
-                let sector_b = &sectors[&(b.j, b.parity)];
-                let at_transition;
-                let d1 = match &dipole {
-                    Dipole::Fixed(matrix) => matrix,
-                    Dipole::AtTransition(cache) => {
-                        let omega =
-                            (sector_a.energies_au[a.root] - sector_b.energies_au[b.root]).abs();
-                        at_transition = dressed(cache, omega);
-                        &at_transition
-                    }
-                };
-                let d = reduced_e1_between(&ci.orbs, sector_a, a.root, sector_b, b.root, d1);
-                amplitudes.push((i, j, d));
+                let sa = &solved[&(a.j, a.parity)];
+                let sb = &solved[&(b.j, b.parity)];
+                let va: Vec<f64> = (0..sa.pairs.len()).map(|r| sa.evecs[(r, a.root)]).collect();
+                let vb: Vec<f64> = (0..sb.pairs.len()).map(|r| sb.evecs[(r, b.root)]).collect();
+                let d = reduced_2p_operator(
+                    &cs,
+                    Bare2pState { pairs: &sa.pairs, j: a.j, coeffs: &va },
+                    Bare2pState { pairs: &sb.pairs, j: b.j, coeffs: &vb },
+                    1,
+                    &cs.z_e1,
+                );
+                amplitudes.push((i, k, d));
             }
         }
     }
+
+    Ok(LowNE1Table {
+        z,
+        mass_number,
+        config: cfg.clone(),
+        states,
+        amplitudes,
+        basis_spread_rel: None,
+    })
+}
+
+fn fix_dea_root_phase(
+    cs: &CoulombSpace,
+    pairs: &[DeaPair],
+    right: &mut [f64],
+    left: &mut [f64],
+) -> ((usize, usize), f64) {
+    let (dom_idx, dom_w) = (0..pairs.len())
+        .map(|r| (r, right[r] * right[r]))
+        .max_by(|a, b| a.1.total_cmp(&b.1))
+        .unwrap_or((0, 0.0));
+    if !pairs.is_empty() && right[dom_idx] < 0.0 {
+        for v in right.iter_mut() {
+            *v = -*v;
+        }
+        for v in left.iter_mut() {
+            *v = -*v;
+        }
+    }
+    let dom_l = if let Some(pair) = pairs.get(dom_idx) {
+        let (la, lb) = (cs.orbs[pair.a].l, cs.orbs[pair.b].l);
+        (la.min(lb), la.max(lb))
+    } else {
+        (0, 0)
+    };
+    (dom_l, dom_w)
+}
+
+fn solve_table(
+    z: u32,
+    mass_number: u32,
+    levels: Option<&BTreeMap<String, f64>>,
+    cfg: &LowNE1Config,
+) -> Result<LowNE1Table, String> {
+    let occupied = validate_closed_core(z, 2)?;
+    let occupied_l = occupied.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
+    let sectors_req = requested_sectors(levels, cfg.n_roots_per_sector)?;
+
+    let mut df_cfg = DcbConfig::standard(z, Some(mass_number), 2);
+    df_cfg.l_max = if !occupied.is_empty() && cfg.include_hole_self_energy && cfg.l_max >= 3 {
+        cfg.l_max.max(occupied_l).max(6)
+    } else {
+        cfg.l_max.max(occupied_l)
+    };
+    df_cfg.r_max = cfg.r_max;
+    df_cfg.n_spans = cfg.n_spans;
+    df_cfg.order_k = df_cfg.order_k.max(df_cfg.l_max + 3);
+    df_cfg.n_gauss = df_cfg.order_k + 2;
+    df_cfg.breit_mode = BreitMode::FullStaticBreit;
+    df_cfg.breit_in_scf = true;
+    df_cfg.qed = QedConfig::default();
+    df_cfg.qed_in_scf = true;
+    let df = DiracFockAtom::solve(df_cfg);
+    if !df.scf_converged {
+        return Err(format!(
+            "four-component Dirac-Fock failed to converge ({:e})",
+            df.scf_final_dv
+        ));
+    }
+
+    if df.core_orbitals.is_empty() {
+        return solve_coreless_table(z, mass_number, levels, cfg, &df, &sectors_req);
+    }
+
+    let cutoff = core_cutoff(&df.core_orbitals, cfg.core_min_energy_au);
+    let active_l = df
+        .core_orbitals
+        .iter()
+        .filter(|o| cutoff.is_none_or(|min| o.energy_au >= min))
+        .map(|o| o.l)
+        .max()
+        .unwrap_or(0);
+    let mut solver_cfg = LccsdConfig {
+        l_max: cfg.l_max,
+        k_max: 2 * cfg.l_max.max(active_l),
+        n_virt_per_kappa: 24.max(cfg.n_orb_per_kappa + 2),
+        core_min_energy_au: cutoff,
+        kernel_rank_tol: 1e-12,
+        max_iters: 160,
+        tol: 1e-10,
+        ..Default::default()
+    };
+    let full = CoulombSpace::build(&df, &solver_cfg);
+    let targets: Vec<_> = EA_CHANNELS
+        .into_iter()
+        .filter(|k| full.lowest_valence_idx(*k).is_some())
+        .map(|k| (k, 0))
+        .collect();
+    let d_2p = compute_valence_2p_ci_virtual_rdm(&full);
+    let empty_frz = BTreeMap::new();
+    let (d_e1_core, d_e1_val) =
+        operator_response_virtual_rdms(&full, &full.z_e1, &targets, &empty_frz);
+
+    // Standard partial-wave correlation pyramid: full `n_orb_per_kappa` on valence waves (`l <= 2`),
+    // capped at `min(n, 4)` for `f`-waves (`l = 3`) and `min(n, 2)` for `g`-waves (`l >= 4`).
+    let mut max_virt_keep_by_l = BTreeMap::new();
+    if cfg.l_max >= 3 {
+        max_virt_keep_by_l.insert(3, cfg.n_orb_per_kappa.min(4));
+    }
+    for l in 4..=cfg.l_max {
+        max_virt_keep_by_l.insert(l, cfg.n_orb_per_kappa.min(2));
+    }
+    let mut fno = FnoConfig {
+        compute_fno_mp2_diagnostics: false,
+        kernel_rank_tol: solver_cfg.kernel_rank_tol,
+        occ_threshold: cfg.occ_threshold,
+        min_fno_per_kappa: 2.min(cfg.n_orb_per_kappa),
+        max_virt_keep_by_l,
+        ..FnoConfig::for_valence_states(&targets, cfg.l_max, cfg.n_orb_per_kappa, cutoff)
+    };
+    fno.frozen_valence_by_kappa.clear();
+    fno.core_weight = 0.25;
+    fno.valence_weight = 0.50;
+    fno.extra_virtual_rdms.push((4.0, d_2p));
+    fno.extra_virtual_rdms.push((0.25, d_e1_core));
+    fno.extra_virtual_rdms.push((0.25, d_e1_val));
+    let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
+
+    let cbs_rem = if cfg.include_hole_self_energy {
+        if df.cfg.l_max > cfg.l_max {
+            drop(full);
+            let cbs_cfg = LccsdConfig {
+                l_max: df.cfg.l_max,
+                k_max: 2 * df.cfg.l_max,
+                n_virt_per_kappa: 24.max(cfg.n_orb_per_kappa + 2),
+                core_min_energy_au: cutoff,
+                kernel_rank_tol: 1e-10,
+                ..Default::default()
+            };
+            let cs_cbs = CoulombSpace::build(&df, &cbs_cfg);
+            Some(CoreHoleMp2CbsRemainder::compute(&cs_cbs, &cs))
+        } else {
+            let rem = CoreHoleMp2CbsRemainder::compute(&full, &cs);
+            drop(full);
+            Some(rem)
+        }
+    } else {
+        drop(full);
+        None
+    };
+
+    solver_cfg.n_virt_per_kappa = cfg.n_orb_per_kappa;
+    let cc = solve_ccsd_core(&cs, &solver_cfg);
+    if !cc.is_converged() {
+        return Err(format!("CCSD core failed to converge ({:e})", cc.core.final_residual));
+    }
+
+    let ip_tables: BTreeMap<i32, IpHoleSelfEnergy> = if cfg.include_hole_self_energy {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            use rayon::prelude::*;
+            let pairs: Vec<(i32, usize)> =
+                cs.core_by_kap.iter().map(|(&kap, ids)| (kap, ids[0])).collect();
+            pairs
+                .into_par_iter()
+                .map(|(kap, c)| Ok((kap, IpHoleSelfEnergy::build(&cs, &cc, c)?)))
+                .collect::<Result<BTreeMap<_, _>, String>>()?
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let mut out = BTreeMap::new();
+            for (&kap, ids) in &cs.core_by_kap {
+                out.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0])?);
+            }
+            out
+        }
+    } else {
+        BTreeMap::new()
+    };
+
+    let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
+    let s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).map_err(|e| e.to_string())?;
+    let e_ion = s0.first_ionization_threshold().map_err(|e| e.to_string())?;
+    let op_g = DressedDeaOperator::for_sector(&s0, 1, 0, &m1_g).map_err(|e| e.to_string())?;
+    let op_e1 = DressedDeaOperator::for_sector(&s0, 1, 1, &cs.z_e1).map_err(|e| e.to_string())?;
+
+    let ground_2p = s0.pair_eigenvalues().first().copied().unwrap_or(0.0);
+    let initial_roots_for = |sec: &DeaHamiltonian<'_>, req: &SectorRequest| -> usize {
+        let cap = req.max_roots.min(sec.dimension());
+        if req.ref_energies_cm.is_empty() {
+            return req.min_roots.min(cap);
+        }
+        let max_ref = req.ref_energies_cm.last().copied().unwrap_or(0.0);
+        // Estimate how many bare 2p states lie below the highest catalog state in this sector
+        // (automatically clearing doubly-excited intruders like Ba 5d^2 without solving unneeded
+        // continuum roots on species without intruders).
+        let n_2p = sec
+            .pair_eigenvalues()
+            .iter()
+            .filter(|&&e| (e - ground_2p) * HA_TO_CM <= max_ref + 2500.0)
+            .count();
+        req.min_roots.max(n_2p).min(cap).max(req.min_roots.min(cap))
+    };
+    let need_higher_root = |roots: &[DeaRoot], ground: f64, refs: &[f64]| -> bool {
+        let Some(&max_ref) = refs.last() else { return false };
+        let last_cm = roots.last().map_or(f64::NEG_INFINITY, |r| (r.energy - ground) * HA_TO_CM);
+        // Eigenvalues are ascending, so additional roots can only help when the highest solved
+        // root is still below `max_ref + tolerance` (e.g. an intruder pushed a target state up).
+        last_cm < max_ref + cfg.id_tolerance_cm
+            && !refs.iter().all(|&e_ref| {
+                roots
+                    .iter()
+                    .any(|r| ((r.energy - ground) * HA_TO_CM - e_ref).abs() <= cfg.id_tolerance_cm)
+            })
+    };
+    struct RootMeta {
+        dom_l: (usize, usize),
+        dom_w: f64,
+        g_j: f64,
+    }
+    let finish_roots = |sec: &mut DeaHamiltonian<'_>,
+                        j: usize,
+                        mut roots: Vec<DeaRoot>|
+     -> Result<(Vec<DeaRoot>, Vec<RootMeta>), String> {
+        sec.release_action_plans();
+        let mut meta = Vec::with_capacity(roots.len());
+        for root in &mut roots {
+            let (dom_l, dom_w) =
+                fix_dea_root_phase(&cs, &sec.pairs, &mut root.state.right, &mut root.left);
+            let g_j = if j == 0 {
+                0.0
+            } else {
+                let m1_val = DeaTransitionDensity::between(sec, sec, 1, root, root)
+                    .and_then(|rho| rho.expect(&op_g))
+                    .map_err(|e| e.to_string())?;
+                lande_g(j as f64, m1_val)
+            };
+            meta.push(RootMeta { dom_l, dom_w, g_j });
+        }
+        Ok((roots, meta))
+    };
+
+    // Solve the tiny (0, 0) ground sector first (with room for doubly-excited 0e intruders like
+    // Ba 5d^2) so the exact correlated ground energy is known for the remaining sectors.
+    let (ground_req, rest_reqs) = sectors_req
+        .split_first()
+        .filter(|(first, _)| (first.j, first.parity) == (0, 0))
+        .ok_or("missing DEA (0, 0) ground sector request")?;
+    let mut sec0 = s0.with_symmetry(0, 0).map_err(|e| e.to_string())?;
+    if cfg.include_hole_self_energy {
+        sec0.set_ip_hole_self_energy(&ip_tables, cbs_rem.as_ref(), e_ion);
+    }
+    let cap0 = ground_req.max_roots.min(sec0.dimension());
+    let mut nr0 = if ground_req.ref_energies_cm.len() > 1 {
+        (ground_req.min_roots + 2).min(cap0)
+    } else {
+        initial_roots_for(&sec0, ground_req)
+    };
+    if nr0 == 0 {
+        return Err("empty DEA ground sector".into());
+    }
+    let mut roots0 = sec0.solve(nr0, 1e-7).map_err(|e| e.to_string())?;
+    let ground = roots0.first().ok_or("empty DEA ground sector")?.energy;
+    while nr0 < cap0 && need_higher_root(&roots0, ground, &ground_req.ref_energies_cm) {
+        nr0 += 1;
+        roots0 = sec0.solve(nr0, 1e-7).map_err(|e| e.to_string())?;
+    }
+    let (roots0, meta0) = finish_roots(&mut sec0, 0, roots0)?;
+
+    let solve_other = |req: &SectorRequest| -> Result<_, String> {
+        let mut sec = s0.with_symmetry(req.j, req.parity as u8).map_err(|e| e.to_string())?;
+        if cfg.include_hole_self_energy {
+            sec.set_ip_hole_self_energy(&ip_tables, cbs_rem.as_ref(), e_ion);
+        }
+        let cap = req.max_roots.min(sec.dimension());
+        let mut nr = initial_roots_for(&sec, req);
+        if nr == 0 {
+            return Ok(None);
+        }
+        let mut roots = sec.solve(nr, 1e-7).map_err(|e| e.to_string())?;
+        while nr < cap && need_higher_root(&roots, ground, &req.ref_energies_cm) {
+            nr += 1;
+            roots = sec.solve(nr, 1e-7).map_err(|e| e.to_string())?;
+        }
+        let (roots, meta) = finish_roots(&mut sec, req.j, roots)?;
+        Ok(Some((req.j, req.parity, sec, roots, meta)))
+    };
+
+    // Solve at most two independent angular sectors concurrently so multi-core machines saturate
+    // single-threaded Davidson/projection phases while bounding peak action-plan memory.
+    let mut sector_results = Vec::with_capacity(sectors_req.len());
+    sector_results.push(Some((0usize, 0usize, sec0, roots0, meta0)));
+    #[cfg(not(target_arch = "wasm32"))]
+    for pair in rest_reqs.chunks(2) {
+        if let [a, b] = pair {
+            let (ra, rb) = rayon::join(|| solve_other(a), || solve_other(b));
+            sector_results.push(ra?);
+            sector_results.push(rb?);
+        } else {
+            sector_results.push(solve_other(&pair[0])?);
+        }
+    }
+    #[cfg(target_arch = "wasm32")]
+    for req in rest_reqs {
+        sector_results.push(solve_other(req)?);
+    }
+
+    let mut solved: BTreeMap<(usize, usize), (DeaHamiltonian<'_>, Vec<DeaRoot>)> = BTreeMap::new();
+    let mut states = Vec::new();
+    for (j, parity, sec, roots, meta) in sector_results.into_iter().flatten() {
+        for (root_idx, (root, rm)) in roots.iter().zip(meta).enumerate() {
+            if levels.is_none() && root.energy >= e_ion {
+                continue;
+            }
+            states.push(LowNState {
+                label: None,
+                j,
+                parity,
+                root: root_idx,
+                e_ci_cm: (root.energy - ground) * HA_TO_CM,
+                e_ref_cm: None,
+                dominant_l: rm.dom_l,
+                dominant_weight: rm.dom_w,
+                g_j: Some(rm.g_j),
+            });
+        }
+        solved.insert((j, parity), (sec, roots));
+    }
+
+    if let Some(levels) = levels {
+        identify(&mut states, levels, cfg.id_tolerance_cm)?;
+        states.retain(|s| s.label.is_some());
+    }
+    states.sort_by(|a, b| a.e_ci_cm.total_cmp(&b.e_ci_cm));
+
+    let mut amplitudes = Vec::new();
+    for (i, a) in states.iter().enumerate() {
+        for (k, b) in states.iter().enumerate().skip(i + 1) {
+            if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
+                let (sa, ra_list) = &solved[&(a.j, a.parity)];
+                let (sb, rb_list) = &solved[&(b.j, b.parity)];
+                let ra = &ra_list[a.root];
+                let rb = &rb_list[b.root];
+                let ab = DeaTransitionDensity::between(sa, sb, 1, ra, rb)
+                    .and_then(|rho| rho.expect(&op_e1))
+                    .map_err(|e| e.to_string())?;
+                let ba = DeaTransitionDensity::between(sb, sa, 1, rb, ra)
+                    .and_then(|rho| rho.expect(&op_e1))
+                    .map_err(|e| e.to_string())?;
+                let mag = (ab.abs() * ba.abs()).sqrt();
+                let d = if mag == 0.0 {
+                    0.0
+                } else if ab < 0.0 {
+                    -mag
+                } else {
+                    mag
+                };
+                amplitudes.push((i, k, d));
+            }
+        }
+    }
+
     Ok(LowNE1Table {
         z,
         mass_number,

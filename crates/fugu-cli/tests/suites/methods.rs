@@ -7,7 +7,7 @@ fn test_method_labels_from_cli_and_registry() {
     let levels: &[(&[&str], &str)] = &[
         (&["level", "7Li", "2S1/2", "--ab-initio"], "one_electron_model_potential"),
         (&["level", "1H", "3D5/2"], "hydrogen_analytic"),
-        (&["level", "88Sr", "5_3P1"], "stored_catalog"),
+        (&["level", "88Sr", "5_1S0"], "stored_catalog"),
         (&["level", "88Sr", "16_1D2"], "two_electron_mqdt"),
         (&["level", "87Sr", "30_3S1_F11/2"], "hyperfine_mqdt"),
         (&["transition", "86Sr", "5_1S0", "5_3P1", "--isotope-shift-only"], "isotope_fit"),

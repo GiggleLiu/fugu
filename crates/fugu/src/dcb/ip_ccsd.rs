@@ -625,3 +625,317 @@ pub fn solve_ip_eom_ccsd(
         spin_amplitudes: matrix.spin_amplitudes(&r),
     })
 }
+
+/// Exact `1h -> 2h1p -> 1h` IP-EOM-CCSD core-hole self-energy
+/// `Sigma_kappa(eps) = H_{1h, 2h1p} (eps I - H_{2h1p, 2h1p})^{-1} H_{2h1p, 1h}`.
+///
+/// For small `2h1p` blocks (`n2 <= 64`), uses the exact spectral decomposition of `H_{2h1p, 2h1p}`.
+/// For larger `2h1p` blocks (heavy atoms like Ba/Yb where `n2 ~ 1000..2000`), builds an adaptive
+/// Block-Arnoldi Krylov projection `H_m = V_m^T D V_m` (`m << n2`) certified by the exact
+/// full-space resolvent residual `||(eps_max I - D)(V_m Y) - C||_F <= 1e-11 ||C||_F`, then
+/// stores the exact spectral form of `B_m (eps I - H_m)^{-1} C_m` (`O(m n2^2)` build, `< 1 us`
+/// evaluation), falling back to a direct LU solve if ever needed.
+pub(crate) struct IpHoleSelfEnergy {
+    /// Core orbital ids in this `kappa` channel (matching rows/cols of returned `n1 x n1` matrices).
+    pub(crate) singles: Vec<usize>,
+    /// Safe upper energy bound `eps_max` below the `2h1p` continuum threshold.
+    pub(crate) eps_max: f64,
+    kernel: IpHoleKernel,
+}
+
+enum IpHoleKernel {
+    Zero,
+    /// Exact spectral form `Sigma(eps)[r, c] = Re[ sum_k residues[k][r*n1 + c] / (eps - poles[k]) ]`.
+    Spectral {
+        poles: Vec<colmat::c64>,
+        residues: Vec<Vec<colmat::c64>>,
+    },
+    /// Fallback direct LU resolvent `B (eps I - D)^{-1} C` if `D` is ever near-defective.
+    Direct {
+        b: Mat<f64>,
+        c_mat: Mat<f64>,
+        d: Mat<f64>,
+    },
+}
+
+fn direct_ip_self_energy(
+    b: &Mat<f64>,
+    c_mat: &Mat<f64>,
+    d: &Mat<f64>,
+    eps: f64,
+) -> Option<Mat<f64>> {
+    let n2 = d.nrows();
+    let shifted =
+        Mat::from_fn(n2, n2, |r, col| if r == col { eps - d[(r, col)] } else { -d[(r, col)] });
+    let x = crate::linalg::LuFactor::new(&shifted).solve_mat(c_mat)?;
+    Some(crate::linalg::matmul(b, &x))
+}
+
+fn spectral_ip_self_energy(
+    n1: usize,
+    poles: &[colmat::c64],
+    residues: &[Vec<colmat::c64>],
+    eps: f64,
+) -> Mat<f64> {
+    let mut out = Mat::<f64>::zeros(n1, n1);
+    for (&pole, res) in poles.iter().zip(residues) {
+        let inv = colmat::c64::new(1.0, 0.0) / (colmat::c64::new(eps, 0.0) - pole);
+        for r in 0..n1 {
+            for c in 0..n1 {
+                out[(r, c)] += (res[r * n1 + c] * inv).re;
+            }
+        }
+    }
+    out
+}
+
+/// Build spectral pole/residue kernel for a small `m x m` matrix `d_small` with couplings
+/// `b_small` (`n1 x m`) and `c_small` (`m x n1`), verified against direct LU at `eps_test`.
+fn build_spectral_kernel(
+    b_small: &Mat<f64>,
+    c_small: &Mat<f64>,
+    d_small: &Mat<f64>,
+    eps_test: f64,
+) -> Option<(f64, Vec<colmat::c64>, Vec<Vec<colmat::c64>>)> {
+    use colmat::{c64, linalg::solvers::Solve};
+    let n1 = b_small.nrows();
+    let m = d_small.nrows();
+    let eig_d = d_small.as_ref().eigen(Par::Seq).ok()?;
+    let min_pole =
+        (0..m).map(|k| eig_d.S()[k].re).filter(|v| v.is_finite()).fold(f64::INFINITY, f64::min);
+    let u_view = eig_d.U();
+    let u_mat = Mat::from_fn(m, m, |r, col| u_view[(r, col)]);
+    let lu = u_mat.partial_piv_lu(Par::Seq);
+    if !(0..m).all(|i| {
+        let v = lu.U()[(i, i)].norm();
+        v.is_finite() && v > 0.0
+    }) {
+        return None;
+    }
+    let b_c64 = Mat::from_fn(n1, m, |r, col| c64::new(b_small[(r, col)], 0.0));
+    let mut c_tilde = Mat::from_fn(m, n1, |r, col| c64::new(c_small[(r, col)], 0.0));
+    lu.solve_in_place(c_tilde.as_mut(), Par::Seq);
+    let b_tilde = crate::linalg::matmul_c64(&b_c64, &u_mat);
+    let poles: Vec<c64> = (0..m).map(|k| eig_d.S()[k]).collect();
+    let mut residues = Vec::with_capacity(m);
+    for k in 0..m {
+        let mut res = vec![c64::new(0.0, 0.0); n1 * n1];
+        for r in 0..n1 {
+            for col in 0..n1 {
+                res[r * n1 + col] = b_tilde[(r, k)] * c_tilde[(k, col)];
+            }
+        }
+        residues.push(res);
+    }
+    let want = direct_ip_self_energy(b_small, c_small, d_small, eps_test)?;
+    let got = spectral_ip_self_energy(n1, &poles, &residues, eps_test);
+    let mut err = 0.0_f64;
+    for col in 0..n1 {
+        for r in 0..n1 {
+            let diff = (got[(r, col)] - want[(r, col)]).abs();
+            if !diff.is_finite() {
+                return None;
+            }
+            err = err.max(diff);
+        }
+    }
+    (err < 1e-10).then_some((min_pole, poles, residues))
+}
+
+/// Twice-iterated Modified Gram-Schmidt orthogonalization of `v` against orthonormal `basis`.
+fn orthonormalize_against(basis: &[Vec<f64>], v: &mut [f64]) -> f64 {
+    for _ in 0..2 {
+        for q in basis {
+            let dot: f64 = q.iter().zip(v.iter()).map(|(a, b)| a * b).sum();
+            if dot != 0.0 {
+                for (dst, &src) in v.iter_mut().zip(q.iter()) {
+                    *dst -= dot * src;
+                }
+            }
+        }
+    }
+    let norm = v.iter().map(|x| x * x).sum::<f64>().sqrt();
+    if norm > 1e-13 {
+        let inv = 1.0 / norm;
+        for x in v.iter_mut() {
+            *x *= inv;
+        }
+    }
+    norm
+}
+
+/// Adaptive Block-Arnoldi projection of `B (eps I - D)^{-1} C` into an orthonormal subspace `V_m`.
+/// Returns `Some((eps_max, poles, residues))` when the exact full-space resolvent residual at
+/// `eps_max` satisfies `||(eps_max I - D)(V_m Y) - C||_F <= 1e-11 ||C||_F`.
+pub(crate) fn build_arnoldi_self_energy(
+    b: &Mat<f64>,
+    c_mat: &Mat<f64>,
+    d: &Mat<f64>,
+    max_1h_diag: f64,
+) -> Option<(f64, Vec<colmat::c64>, Vec<Vec<colmat::c64>>)> {
+    let n1 = b.nrows();
+    let n2 = d.nrows();
+    let c_norm = {
+        let mut s = 0.0;
+        for col in 0..n1 {
+            for r in 0..n2 {
+                s += c_mat[(r, col)] * c_mat[(r, col)];
+            }
+        }
+        s.sqrt()
+    };
+    if c_norm <= 1e-30 {
+        let min_diag = (0..n2).map(|i| d[(i, i)]).fold(f64::INFINITY, f64::min);
+        return Some((max_1h_diag.min(min_diag - 0.25), Vec::new(), Vec::new()));
+    }
+
+    let mut basis: Vec<Vec<f64>> = Vec::new();
+    let mut images: Vec<Vec<f64>> = Vec::new();
+    // Seed with all columns of `C` plus the lowest-diagonal 2h1p unit vector (to resolve `min_2h1p`).
+    for col in 0..n1 {
+        let mut v: Vec<f64> = (0..n2).map(|r| c_mat[(r, col)]).collect();
+        if orthonormalize_against(&basis, &mut v) > 1e-13 {
+            basis.push(v);
+        }
+    }
+    let min_diag_idx =
+        (0..n2).min_by(|&a, &b_idx| d[(a, a)].total_cmp(&d[(b_idx, b_idx)])).unwrap_or(0);
+    let mut e_min = vec![0.0; n2];
+    e_min[min_diag_idx] = 1.0;
+    if orthonormalize_against(&basis, &mut e_min) > 1e-13 {
+        basis.push(e_min);
+    }
+
+    let max_dim = n2.min(180);
+    let mut processed = 0usize;
+    let mut prev_min_pole = f64::INFINITY;
+    let mut next_check = (basis.len() + 18).min(max_dim);
+
+    while processed < basis.len() {
+        let end = basis.len().min(processed + 8);
+        let batch_n = end - processed;
+        let q_batch = Mat::from_fn(n2, batch_n, |r, c| basis[processed + c][r]);
+        let dq_batch = crate::linalg::matmul(d, &q_batch);
+        for c in 0..batch_n {
+            let mut img: Vec<f64> = (0..n2).map(|r| dq_batch[(r, c)]).collect();
+            images.push(img.clone());
+            if basis.len() < max_dim && orthonormalize_against(&basis, &mut img) > 1e-13 {
+                basis.push(img);
+            }
+        }
+        processed = end;
+
+        let m = images.len();
+        let at_end = processed == basis.len() || m >= max_dim;
+        if m < next_check && !at_end {
+            continue;
+        }
+        next_check = (m + 12).min(max_dim);
+
+        // Compute `H_m = V_m^T (D V_m)` (`m x m`) and `C_m = V_m^T C` (`m x n1`) using BLAS-3.
+        let v_mat = Mat::from_fn(n2, m, |r, c| basis[c][r]);
+        let dv_mat = Mat::from_fn(n2, m, |r, c| images[c][r]);
+        let v_t = v_mat.transpose().to_owned();
+        let h_m = crate::linalg::matmul(&v_t, &dv_mat);
+        let c_m = crate::linalg::matmul(&v_t, c_mat);
+
+        let eig_h = match h_m.as_ref().eigen(Par::Seq) {
+            Ok(e) => e,
+            Err(_) => continue,
+        };
+        let min_pole =
+            (0..m).map(|k| eig_h.S()[k].re).filter(|v| v.is_finite()).fold(f64::INFINITY, f64::min);
+        if !min_pole.is_finite() {
+            continue;
+        }
+        let eps_max = max_1h_diag.min(min_pole - 0.25);
+        let shifted =
+            Mat::from_fn(m, m, |r, c| if r == c { eps_max - h_m[(r, c)] } else { -h_m[(r, c)] });
+        let Some(y) = crate::linalg::LuFactor::new(&shifted).solve_mat(&c_m) else {
+            prev_min_pole = min_pole;
+            continue;
+        };
+        // Exact full-space residual `R = eps_max (V_m Y) - (D V_m) Y - C` with zero extra matvec.
+        let vy = crate::linalg::matmul(&v_mat, &y);
+        let dvy = crate::linalg::matmul(&dv_mat, &y);
+        let mut res_sq = 0.0_f64;
+        for col in 0..n1 {
+            for r in 0..n2 {
+                let diff = eps_max * vy[(r, col)] - dvy[(r, col)] - c_mat[(r, col)];
+                res_sq += diff * diff;
+            }
+        }
+        let rel_res = res_sq.sqrt() / c_norm;
+        let pole_stable = (min_pole - prev_min_pole).abs() < 1e-5 || m == n2;
+        prev_min_pole = min_pole;
+        if rel_res <= 1e-11 && (pole_stable || rel_res <= 1e-13) {
+            let b_m = crate::linalg::matmul(b, &v_mat);
+            let (_, poles, residues) = build_spectral_kernel(&b_m, &c_m, &h_m, eps_max - 0.5)?;
+            return Some((eps_max, poles, residues));
+        }
+        if m >= max_dim {
+            break;
+        }
+    }
+    None
+}
+
+impl IpHoleSelfEnergy {
+    /// Build the exact `1h -> 2h1p -> 1h` self-energy for the `kappa` channel of core orbital `c`.
+    pub(crate) fn build(cs: &CoulombSpace, cc: &CcsdCore, c: usize) -> Result<Self, String> {
+        let matrix = IpMatrix::build(cs, cc, c)?;
+        let n1 = matrix.singles.len();
+        let dim = matrix.h.nrows();
+        let n2 = dim - n1;
+        if n2 == 0 {
+            return Ok(Self { singles: matrix.singles, eps_max: 0.0, kernel: IpHoleKernel::Zero });
+        }
+        let b = matrix.h.submatrix(0, n1, n1, n2).to_owned();
+        let c_mat = matrix.h.submatrix(n1, 0, n2, n1).to_owned();
+        let d = matrix.h.submatrix(n1, n1, n2, n2).to_owned();
+        let max_1h_diag = (0..n1).map(|i| matrix.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+
+        // Large 2h1p blocks: certified adaptive Block-Arnoldi projection (`O(m n2^2)`).
+        if n2 > 64 {
+            if let Some((eps_max, poles, residues)) =
+                build_arnoldi_self_energy(&b, &c_mat, &d, max_1h_diag)
+            {
+                return Ok(Self {
+                    singles: matrix.singles,
+                    eps_max,
+                    kernel: IpHoleKernel::Spectral { poles, residues },
+                });
+            }
+        }
+
+        // Small 2h1p blocks (or rare Arnoldi non-convergence): exact dense spectral decomposition.
+        let min_diag = (0..n2).map(|i| d[(i, i)]).fold(f64::INFINITY, f64::min);
+        let eps_probe = max_1h_diag.min(min_diag - 0.75);
+        if let Some((min_2h1p, poles, residues)) = build_spectral_kernel(&b, &c_mat, &d, eps_probe)
+        {
+            let eps_max = max_1h_diag.min(min_2h1p - 0.25);
+            return Ok(Self {
+                singles: matrix.singles,
+                eps_max,
+                kernel: IpHoleKernel::Spectral { poles, residues },
+            });
+        }
+        let eps_max = max_1h_diag.min(min_diag - 0.5);
+        Ok(Self { singles: matrix.singles, eps_max, kernel: IpHoleKernel::Direct { b, c_mat, d } })
+    }
+
+    /// Evaluate the `n1 x n1` hole self-energy matrix `Sigma_kappa(eps)`.
+    pub(crate) fn eval(&self, eps: f64) -> Mat<f64> {
+        let n1 = self.singles.len();
+        let eps_c = eps.min(self.eps_max);
+        match &self.kernel {
+            IpHoleKernel::Zero => Mat::zeros(n1, n1),
+            IpHoleKernel::Spectral { poles, residues } => {
+                spectral_ip_self_energy(n1, poles, residues, eps_c)
+            }
+            IpHoleKernel::Direct { b, c_mat, d } => {
+                direct_ip_self_energy(b, c_mat, d, eps_c).unwrap_or_else(|| Mat::zeros(n1, n1))
+            }
+        }
+    }
+}

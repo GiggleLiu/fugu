@@ -1,20 +1,34 @@
 use super::*;
 use crate::angular::{clebsch_gordan, wigner3j};
-use crate::dcb::ci_mbpt::{
-    build_two_elec_dipole_vec_4c, CiSectorSolution, CiValenceOrbital, DivalentCiConfig,
-    DivalentCiSpace,
-};
+use crate::dcb::all_order::{CoulombSpace, LccsdConfig};
+use crate::dcb::cc::dea::{bare_2p_ci_eigenstates_with, DeaPair};
 use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
-use crate::dcb::rpa4c::Rpa4cSolution;
-use crate::dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
+use crate::dcb::ip_ccsd::Recoupling;
 use colmat::Mat;
 use std::sync::OnceLock;
 
 struct Helium {
-    ci: DivalentCiSpace,
-    d1: Mat<f64>,
-    even0: CiSectorSolution,
-    odd1: CiSectorSolution,
+    cs: CoulombSpace,
+    even0: (Vec<DeaPair>, Mat<f64>),
+    odd1: (Vec<DeaPair>, Mat<f64>),
+}
+
+fn enumerate_pairs(cs: &CoulombSpace, j_tot: usize, parity: usize) -> Vec<DeaPair> {
+    let jf = j_tot as f64;
+    let mut pairs = Vec::new();
+    for (ia, &a) in cs.virt_indices.iter().enumerate() {
+        for &b in &cs.virt_indices[ia..] {
+            let (oa, ob) = (&cs.orbs[a], &cs.orbs[b]);
+            if (oa.l + ob.l) % 2 != parity || !triangle(oa.j, ob.j, jf) {
+                continue;
+            }
+            if a == b && !j_tot.is_multiple_of(2) {
+                continue;
+            }
+            pairs.push(DeaPair { a, b });
+        }
+    }
+    pairs
 }
 
 fn helium() -> &'static Helium {
@@ -27,66 +41,46 @@ fn helium() -> &'static Helium {
         cfg.n_gauss = 9;
         cfg.l_max = 2;
         let df = DiracFockAtom::solve(cfg);
-        let eng = SigmaInfEngine::build(
+        assert!(df.core_orbitals.is_empty());
+        let cs = CoulombSpace::build(
             &df,
-            SigmaInfConfig {
+            &LccsdConfig {
                 l_max: 2,
+                k_max: 4,
                 n_virt_per_kappa: 2,
-                n_omega: 4,
-                include_screening: false,
-                include_hole_particle: false,
-                include_exchange_screening: false,
-                extrapolate_l_max: false,
+                core_min_energy_au: None,
+                kernel_rank_tol: 1e-12,
                 ..Default::default()
             },
         );
-        let ci = DivalentCiSpace::build(
-            &df,
-            &eng,
-            None,
-            DivalentCiConfig {
-                l_ci: 2,
-                n_orb_per_kappa: 2,
-                include_sigma1: false,
-                include_sigma2: false,
-                include_l_extrap_sigma1: false,
-                ..Default::default()
-            },
-        );
-        let spinors = ci.brueckner_spinors(&df);
-        let bare = Rpa4cSolution::solve(&df, 1, 0.0);
-        assert!(df.core_orbitals.is_empty() && bare.channels.is_empty());
-        let d1 = Mat::from_fn(spinors.len(), spinors.len(), |a, b| {
-            bare.reduced_matrix_element(&df, &spinors[a], &spinors[b])
-        });
-        let even0 = ci.solve_sector(0, 0);
-        let odd1 = ci.solve_sector(1, 1);
-        Helium { ci, d1, even0, odd1 }
+        let racah = Recoupling::new(&cs);
+        let p0 = enumerate_pairs(&cs, 0, 0);
+        let (_, v0) = bare_2p_ci_eigenstates_with(&cs, &racah, &p0, 0);
+        let p1 = enumerate_pairs(&cs, 1, 1);
+        let (_, v1) = bare_2p_ci_eigenstates_with(&cs, &racah, &p1, 1);
+        Helium { cs, even0: (p0, v0), odd1: (p1, v1) }
     })
 }
 
 #[test]
 fn test_dominant_csf_fixes_arbitrary_column_sign() {
+    let Helium { cs, even0, .. } = helium();
+    let pairs = &even0.0[..2];
     for sign in [1.0, -1.0] {
-        let mut sector = CiSectorSolution {
-            j_tot: 0,
-            parity: 0,
-            csfs: vec![(0, 0), (1, 1)],
-            energies_au: vec![0.0],
-            eigvecs: Mat::from_fn(2, 1, |i, _| sign * [0.6, -0.8][i]),
-        };
-        let (a, b, w) = super::fix_root_phase(&mut sector, 0);
-        assert_eq!((a, b), (1, 1));
-        assert_eq!(w, 0.8_f64.powi(2));
-        assert_eq!(sector.eigvecs[(0, 0)], -0.6);
-        assert_eq!(sector.eigvecs[(1, 0)], 0.8);
+        let mut right = vec![sign * 0.6, -sign * 0.8];
+        let mut left = vec![sign * 0.6, -sign * 0.8];
+        let (_, w) = super::fix_dea_root_phase(cs, pairs, &mut right, &mut left);
+        assert!((w - 0.64).abs() < 1e-14);
+        assert!((right[0] + 0.6).abs() < 1e-14);
+        assert!((right[1] - 0.8).abs() < 1e-14);
+        assert!((left[0] + 0.6).abs() < 1e-14);
+        assert!((left[1] - 0.8).abs() < 1e-14);
     }
 }
 
 #[test]
 fn test_identification_rejects_ambiguous_and_duplicate_roots() {
     use super::LowNState;
-    // Synthetic sector energies isolate the distance and collision rules.
     let roots: Vec<_> = [100.0, 130.0]
         .into_iter()
         .enumerate()
@@ -99,6 +93,7 @@ fn test_identification_rejects_ambiguous_and_duplicate_roots() {
             e_ref_cm: None,
             dominant_l: (0, 0),
             dominant_weight: 1.0,
+            g_j: Some(1.5),
         })
         .collect();
     let levels = [("6_3S1".to_owned(), 112.0)].into();
@@ -109,50 +104,11 @@ fn test_identification_rejects_ambiguous_and_duplicate_roots() {
     assert!(err.contains("7_3S1") && err.contains("6_3S1"), "{err}");
 }
 
-#[test]
-fn test_matches_existing_j0_to_j1_routine() {
-    let Helium { ci, d1, even0, odd1 } = helium();
-    let mut max_error = 0.0_f64;
-    for i in 0..3 {
-        let dipoles = build_two_elec_dipole_vec_4c(
-            &ci.orbs,
-            &odd1.csfs,
-            &even0.csfs,
-            &even0.eigvecs.col(i).to_owned(),
-            d1,
-        );
-        for f in 0..5 {
-            let reference = crate::linalg::dot(odd1.eigvecs.col(f), dipoles.as_ref());
-            let actual = reduced_e1_between(&ci.orbs, odd1, f, even0, i, d1);
-            let err = (actual - reference).abs();
-            assert!(err < 1e-12, "roots {f} <- {i}: {actual} vs {reference}");
-            max_error = max_error.max(err);
-        }
-    }
-    eprintln!("He 0+ -> 1-, 15 signed root amplitudes: max error {max_error:.3e}");
-}
-
-fn pure_csf(j_tot: usize, parity: usize, pair: (usize, usize)) -> CiSectorSolution {
-    CiSectorSolution {
-        j_tot,
-        parity,
-        csfs: vec![pair],
-        eigvecs: Mat::identity(1, 1),
-        energies_au: vec![0.0],
-    }
-}
-
-// A normalized determinant has its spin-orbitals in ascending order.
 type Expansion = Vec<([usize; 2], f64)>;
 
-fn expand_csf(
-    orbs: &[CiValenceOrbital],
-    starts: &[usize],
-    (a, b): (usize, usize),
-    j: usize,
-    m: f64,
-) -> Expansion {
-    let (ja, jb) = (orbs[a].j, orbs[b].j);
+fn expand_csf(cs: &CoulombSpace, starts: &[usize], pair: DeaPair, j: usize, m: f64) -> Expansion {
+    let (a, b) = (pair.a, pair.b);
+    let (ja, jb) = (cs.orbs[a].j, cs.orbs[b].j);
     let eta = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
     let mut dets = std::collections::BTreeMap::new();
     for step in 0..=(2.0 * ja) as usize {
@@ -164,7 +120,6 @@ fn expand_csf(
         let p = starts[a] + step;
         let q = starts[b] + (mb + jb) as usize;
         let cg = clebsch_gordan(ja, ma, jb, mb, j as f64, m);
-        // a†(p) a†(q) |vac>: inserting p after q in canonical order gives a minus sign.
         if p < q {
             *dets.entry([p, q]).or_default() += eta * cg;
         } else if q < p {
@@ -184,8 +139,6 @@ fn determinant_dipole(bra: &Expansion, ket: &Expansion, d0: &Mat<f64>) -> f64 {
     let mut total = 0.0;
     for &([a, b], cf) in bra {
         for &([c, d], ci) in ket {
-            // Slater-Condon one-body rule: removing different slots in the
-            // two ordered determinants contributes a relative minus sign.
             let mut element = 0.0;
             if b == d {
                 element += d0[(a, c)];
@@ -207,17 +160,18 @@ fn determinant_dipole(bra: &Expansion, ket: &Expansion, d0: &Mat<f64>) -> f64 {
 
 #[test]
 fn test_matches_m_scheme_oracle_for_all_sector_pairs() {
-    let Helium { ci, d1, .. } = helium();
+    let Helium { cs, .. } = helium();
+    let n = cs.orbs.len();
     let mut starts = Vec::new();
     let mut spin = Vec::new();
-    for (a, o) in ci.orbs.iter().enumerate() {
+    for (a, o) in cs.orbs.iter().enumerate() {
         starts.push(spin.len());
         spin.extend((0..=(2.0 * o.j) as usize).map(|t| (a, t as f64 - o.j)));
     }
     let d0 = Mat::from_fn(spin.len(), spin.len(), |p, q| {
         let ((a, ma), (b, mb)) = (spin[p], spin[q]);
         if ma == mb {
-            we_q0(ci.orbs[a].j, ci.orbs[b].j, ma) * d1[(a, b)]
+            we_q0(cs.orbs[a].j, cs.orbs[b].j, ma) * cs.z_e1[a * n + b]
         } else {
             0.0
         }
@@ -226,37 +180,38 @@ fn test_matches_m_scheme_oracle_for_all_sector_pairs() {
     let mut max_error = 0.0_f64;
     for (je, jo) in [(1, 0), (1, 1), (1, 2), (2, 1), (2, 2)] {
         let m = je.min(jo) as f64;
-        let states = |j, parity| {
-            ci.enumerate_csfs(j, parity)
-                .into_iter()
-                .map(|pair| (pure_csf(j, parity, pair), expand_csf(&ci.orbs, &starts, pair, j, m)))
-                .collect::<Vec<_>>()
-        };
-        let even = states(je, 0);
-        let odd = states(jo, 1);
+        let even: Vec<_> = enumerate_pairs(cs, je, 0)
+            .into_iter()
+            .map(|pair| (pair, expand_csf(cs, &starts, pair, je, m)))
+            .collect();
+        let odd: Vec<_> = enumerate_pairs(cs, jo, 1)
+            .into_iter()
+            .map(|pair| (pair, expand_csf(cs, &starts, pair, jo, m)))
+            .collect();
         let we = we_q0(je as f64, jo as f64, m);
         let we_rev = we_q0(jo as f64, je as f64, m);
         assert!(we != 0.0 && we_rev != 0.0);
         let mut nonzero = 0;
-        for (se, bra) in &even {
-            let (a, b) = se.csfs[0];
-            for (so, ket) in &odd {
-                let (c, d) = so.csfs[0];
-                // Disjoint radial pairs have no common spin-orbital spectator.
-                let component = if [c, d].contains(&a) || [c, d].contains(&b) {
+        for &(pe, ref bra) in &even {
+            for &(po, ref ket) in &odd {
+                let component = if [po.a, po.b].contains(&pe.a) || [po.a, po.b].contains(&pe.b) {
                     determinant_dipole(bra, ket, &d0)
                 } else {
                     0.0
                 };
-                let forward = reduced_e1_between(&ci.orbs, se, 0, so, 0, d1);
-                let reverse = reduced_e1_between(&ci.orbs, so, 0, se, 0, d1);
-                // d_0 is real and Hermitian, so the same component reduces
-                // with a different total-J coefficient in the reverse direction.
+                let se = Bare2pState { pairs: &[pe], j: je, coeffs: &[1.0] };
+                let so = Bare2pState { pairs: &[po], j: jo, coeffs: &[1.0] };
+                let forward = reduced_2p_operator(cs, se, so, 1, &cs.z_e1);
+                let reverse = reduced_2p_operator(cs, so, se, 1, &cs.z_e1);
                 let err = (forward - component / we).abs();
                 let rev_err = (reverse - component / we_rev).abs();
                 assert!(
                     err < 1e-11 && rev_err < 1e-11,
-                    "J={je}+ ({a},{b}) <-> J={jo}- ({c},{d}): errors {err:e}, {rev_err:e}"
+                    "J={je}+ ({},{}) <-> J={jo}- ({},{}): errors {err:e}, {rev_err:e}",
+                    pe.a,
+                    pe.b,
+                    po.a,
+                    po.b
                 );
                 max_error = max_error.max(err).max(rev_err);
                 checked += 2;
@@ -272,13 +227,27 @@ fn test_matches_m_scheme_oracle_for_all_sector_pairs() {
 
 #[test]
 fn test_hermitian_conjugate_relation_holds() {
-    let Helium { ci, d1, even0, odd1 } = helium();
+    let Helium { cs, even0, odd1 } = helium();
     let mut max_error = 0.0_f64;
     let mut largest = 0.0_f64;
     for i in 0..3 {
+        let vi: Vec<f64> = (0..even0.0.len()).map(|r| even0.1[(r, i)]).collect();
         for f in 0..5 {
-            let forward = reduced_e1_between(&ci.orbs, odd1, f, even0, i, d1);
-            let reverse = reduced_e1_between(&ci.orbs, even0, i, odd1, f, d1);
+            let vf: Vec<f64> = (0..odd1.0.len()).map(|r| odd1.1[(r, f)]).collect();
+            let forward = reduced_2p_operator(
+                cs,
+                Bare2pState { pairs: &odd1.0, j: 1, coeffs: &vf },
+                Bare2pState { pairs: &even0.0, j: 0, coeffs: &vi },
+                1,
+                &cs.z_e1,
+            );
+            let reverse = reduced_2p_operator(
+                cs,
+                Bare2pState { pairs: &even0.0, j: 0, coeffs: &vi },
+                Bare2pState { pairs: &odd1.0, j: 1, coeffs: &vf },
+                1,
+                &cs.z_e1,
+            );
             let err = (forward + reverse).abs(); // (-1)^(1 - 0)
             assert!(err < 1e-12, "roots {f} <-> {i}: {forward}, {reverse}");
             largest = largest.max(forward.abs());
@@ -291,18 +260,43 @@ fn test_hermitian_conjugate_relation_holds() {
 
 #[test]
 fn test_forbidden_pairs_vanish() {
-    let Helium { ci, d1, even0, odd1 } = helium();
-    let odd = |j| pure_csf(j, 1, ci.enumerate_csfs(j, 1)[0]);
-    let forbidden = |op: &Mat<f64>| {
-        [
-            reduced_e1_between(&ci.orbs, odd1, 0, odd1, 1, op), // equal parity only
-            reduced_e1_between(&ci.orbs, &odd(2), 0, even0, 0, op), // |Jf - Ji| > 1 only
-            reduced_e1_between(&ci.orbs, &odd(0), 0, even0, 0, op), // 0 <-> 0 only
-        ]
-    };
-    assert_eq!(forbidden(d1), [0.0; 3]);
-    // Angular selection alone fixes all three zeros, even if no usable
-    // radial integrals are available. A leaked contraction propagates NaN.
-    let poison = Mat::from_fn(d1.nrows(), d1.ncols(), |_, _| f64::NAN);
-    assert_eq!(forbidden(&poison), [0.0; 3]);
+    let Helium { cs, even0, odd1 } = helium();
+    let p_o0 = enumerate_pairs(cs, 0, 1);
+    let p_o2 = enumerate_pairs(cs, 2, 1);
+    let v0: Vec<f64> = (0..even0.0.len()).map(|r| even0.1[(r, 0)]).collect();
+    let poison = vec![f64::NAN; cs.orbs.len() * cs.orbs.len()];
+    // Triangle selection alone fixes J=0 <-> J=2 and J=0 <-> J=0 zeros without touching `reduced`.
+    assert_eq!(
+        reduced_2p_operator(
+            cs,
+            Bare2pState { pairs: &p_o2[..1], j: 2, coeffs: &[1.0] },
+            Bare2pState { pairs: &even0.0, j: 0, coeffs: &v0 },
+            1,
+            &poison,
+        ),
+        0.0
+    );
+    assert_eq!(
+        reduced_2p_operator(
+            cs,
+            Bare2pState { pairs: &p_o0[..1], j: 0, coeffs: &[1.0] },
+            Bare2pState { pairs: &even0.0, j: 0, coeffs: &v0 },
+            1,
+            &poison,
+        ),
+        0.0
+    );
+    // Equal parity vanishes under odd-parity E1 operator.
+    let v1a: Vec<f64> = (0..odd1.0.len()).map(|r| odd1.1[(r, 0)]).collect();
+    let v1b: Vec<f64> = (0..odd1.0.len()).map(|r| odd1.1[(r, 1)]).collect();
+    assert_eq!(
+        reduced_2p_operator(
+            cs,
+            Bare2pState { pairs: &odd1.0, j: 1, coeffs: &v1a },
+            Bare2pState { pairs: &odd1.0, j: 1, coeffs: &v1b },
+            1,
+            &cs.z_e1,
+        ),
+        0.0
+    );
 }

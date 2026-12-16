@@ -10,13 +10,14 @@ use crate::dcb::cc::{
     tensor::{hat, pair_norm, phase, triangle},
     triples::basis::{triples, Triple},
 };
-use crate::linalg::{matmul, matmul_tr_a};
+use crate::linalg::matmul;
 use anyhow::{ensure, Context, Result};
-use colmat::Mat;
+use colmat::linalg::matmul::matmul as gemm;
+use colmat::{Accum, Mat, MatMut, MatRef, Par};
 #[cfg(not(target_arch = "wasm32"))]
 use rayon::prelude::*;
 use std::collections::{BTreeMap, HashMap};
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 /// Normalized two-particle state `|(a b)_J>` with canonical radial ordering `a <= b`.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -66,19 +67,39 @@ struct PanelLeg {
     weight: f64,
 }
 
+/// Flat CSR panel of `PanelLeg` columns (`col_offsets.len() == ncols + 1`).
+struct CsrPanel {
+    col_offsets: Vec<u32>,
+    legs: Vec<PanelLeg>,
+}
+
+impl CsrPanel {
+    #[inline]
+    fn ncols(&self) -> usize {
+        self.col_offsets.len().saturating_sub(1)
+    }
+
+    #[inline]
+    fn col(&self, c: usize) -> &[PanelLeg] {
+        let lo = self.col_offsets[c] as usize;
+        let hi = self.col_offsets[c + 1] as usize;
+        &self.legs[lo..hi]
+    }
+}
+
 /// Chunked `(pair_row, spectator_col, weight)` work item (at most 64 spectator columns) for one
 /// `hbar.ladders` channel acting on `3p1h` pairs `(p, q)_{j_pq}` with spectator `(r, i, J_p)`.
 struct LadderChunk {
     channel: usize,
     rows: usize,
-    columns: Vec<Vec<PanelLeg>>,
+    panel: CsrPanel,
 }
 
 /// Precomputed spectator-particle virtual Fock subtraction (`-F_vv` on `r`, compensating the factor
 /// of 2 from summing `F(1) + F(2)` over all 3 particle pairs in `LadderChunk`).
 struct FockSubGroup {
     fvv: Mat<f64>,
-    columns: Vec<Vec<PanelLeg>>,
+    panel: CsrPanel,
 }
 
 /// Chunked particle-hole ring contraction (at most 64 spectator columns) on `(r, \tilde{i})_k`
@@ -86,7 +107,7 @@ struct FockSubGroup {
 struct RingChunk {
     rank: usize,
     parity: usize,
-    columns: Vec<Vec<PanelLeg>>,
+    panel: CsrPanel,
 }
 
 /// Precomputed 3-body `3p1h -> 3p1h` contraction `-T_2(pq, hi) * g(hj, p'q')` with spectator `r`,
@@ -129,11 +150,15 @@ pub struct DeaHamiltonian<'a> {
     /// Hole Fock `-F_oo(i, j)` in `cs.core_indices` order, grouped by `triple_idx`.
     hole_fock: Mat<f64>,
     triple_hole_groups: Vec<Vec<(usize, usize)>>,
+    /// Optional per-`3p1h` hole-relaxation self-energy matrix entries `(idx_out, idx_in, val)`
+    /// from the exact `1h -> 2h1p -> 1h` (`3p1h -> 4p2h -> 3p1h`) IP-EOM-CCSD resolvent.
+    hole_self_energy: Vec<(usize, usize, f64)>,
     ladders: Vec<LadderChunk>,
     fock_sub: Vec<FockSubGroup>,
     rings: Vec<RingChunk>,
     three_body: Vec<ThreeBodySpectator>,
     coupling: Coupling2p3p1h,
+    triple_groups: OnceLock<super::operator::TripleSpecIndex>,
 }
 
 impl<'a> DeaHamiltonian<'a> {
@@ -157,6 +182,10 @@ impl<'a> DeaHamiltonian<'a> {
         parity: u8,
     ) -> Result<Self> {
         ensure!(parity <= 1, "parity must be 0 or 1");
+        // Precompute dense per-channel dressed pair matrices once on the shared `RadialHBar` so
+        // every DEA sector and Davidson matvec runs dense BLAS-3 GEMMs instead of repeated
+        // factorized `virtual_ladder` contractions.
+        hbar.ladders.prepare_virtual_matrices();
         let cs = hbar.cs;
         let jf = j_tot as f64;
         let par = usize::from(parity);
@@ -239,23 +268,49 @@ impl<'a> DeaHamiltonian<'a> {
         }
         let triple_hole_groups: Vec<_> = by_triple.into_values().collect();
 
-        // 6. `3p1h -> 3p1h` particle-particle ladders via `T.peel` + `hbar.ladders`.
-        let ladders = plan_ladders(&hbar, &triples_basis, &triples_vec);
+        // 6-10. Precompute `3p1h` contraction plans and `2p <-> 3p1h` couplings (parallel on native).
+        #[cfg(not(target_arch = "wasm32"))]
+        let (ladders, fock_sub, rings, three_body, coupling) = {
+            let ((ladders, (fock_sub, three_body)), (rings, coupling)) = rayon::join(
+                || {
+                    rayon::join(
+                        || plan_ladders(&hbar, &triples_basis, &triples_vec),
+                        || {
+                            rayon::join(
+                                || plan_fock_sub(&hbar, &triples_basis, &triples_vec),
+                                || plan_three_body(&hbar, &triples_basis, &triples_vec, jf),
+                            )
+                        },
+                    )
+                },
+                || {
+                    rayon::join(
+                        || plan_rings(&hbar, &triples_basis, &triples_vec, jf),
+                        || {
+                            plan_coupling_2p_3p1h(
+                                &hbar,
+                                &pairs,
+                                &pair_index,
+                                &triples_basis,
+                                &triples_vec,
+                                j_tot,
+                            )
+                        },
+                    )
+                },
+            );
+            (ladders, fock_sub, rings, three_body, coupling)
+        };
+        #[cfg(target_arch = "wasm32")]
+        let (ladders, fock_sub, rings, three_body, coupling) = (
+            plan_ladders(&hbar, &triples_basis, &triples_vec),
+            plan_fock_sub(&hbar, &triples_basis, &triples_vec),
+            plan_rings(&hbar, &triples_basis, &triples_vec, jf),
+            plan_three_body(&hbar, &triples_basis, &triples_vec, jf),
+            plan_coupling_2p_3p1h(&hbar, &pairs, &pair_index, &triples_basis, &triples_vec, j_tot),
+        );
 
-        // 7. `3p1h -> 3p1h` virtual Fock subtraction (`-F_vv` on spectator `r`).
-        let fock_sub = plan_fock_sub(&hbar, &triples_basis, &triples_vec);
-
-        // 8. `3p1h -> 3p1h` particle-hole rings via `T.peel` + `w_ph_bar`.
-        let rings = plan_rings(&hbar, &triples_basis, &triples_vec, jf);
-
-        // 9. `3p1h -> 3p1h` induced 3-body term `-T_2(pq, hi) g(hj, p'q')` (spectator `r`).
-        let three_body = plan_three_body(&hbar, &triples_basis, &triples_vec, jf);
-
-        // 10. `2p <-> 3p1h` 1-body, 2-body, and 3-body couplings.
-        let coupling =
-            plan_coupling_2p_3p1h(&hbar, &pairs, &pair_index, &triples_basis, &triples_vec, j_tot);
-
-        Ok(Self {
+        let mut ham = Self {
             hbar,
             j_tot,
             parity,
@@ -267,12 +322,129 @@ impl<'a> DeaHamiltonian<'a> {
             pair_block,
             hole_fock,
             triple_hole_groups,
+            hole_self_energy: Vec::new(),
             ladders,
             fock_sub,
             rings,
             three_body,
             coupling,
-        })
+            triple_groups: OnceLock::new(),
+        };
+        ham.refresh_exact_triple_diagonal();
+        Ok(ham)
+    }
+
+    /// Populate `self.diagonal[np..]` with the exact `<T, i | H_{3p1h} | T, i>` matrix diagonal
+    /// (excluding `hole_self_energy`) for both exact Davidson preconditioning and interacting
+    /// `3p1h -> 4p2h -> 3p1h` spectator energies.
+    fn refresh_exact_triple_diagonal(&mut self) {
+        let np = self.pairs.len();
+        let nt = self.triples.len();
+        if nt == 0 {
+            return;
+        }
+        let diag = &mut self.diagonal[np..];
+        diag.fill(0.0);
+
+        // 1. Hole Fock `-F_oo(i, i)`
+        for group in &self.triple_hole_groups {
+            for &(idx, ha) in group {
+                diag[idx] += self.hole_fock[(ha, ha)];
+            }
+        }
+
+        // Helper for `y[idx] += sign * sum_{a,b in col, idx_a==idx_b==idx} w_a * M[(r_a, r_b)] * w_b`.
+        let mut scratch: Vec<(usize, usize, f64)> = Vec::new();
+        let mut accum_panel = |panel: &CsrPanel, mat: &Mat<f64>, sign: f64| {
+            for c in 0..panel.ncols() {
+                let col = panel.col(c);
+                if col.is_empty() {
+                    continue;
+                }
+                scratch.clear();
+                for leg in col {
+                    scratch.push((leg.index, leg.row, leg.weight));
+                }
+                scratch.sort_unstable_by_key(|&(idx, _, _)| idx);
+                let mut i = 0;
+                while i < scratch.len() {
+                    let idx = scratch[i].0;
+                    let mut j = i + 1;
+                    while j < scratch.len() && scratch[j].0 == idx {
+                        j += 1;
+                    }
+                    let mut sum = 0.0;
+                    for &(_, ra, wa) in &scratch[i..j] {
+                        for &(_, rb, wb) in &scratch[i..j] {
+                            sum += wa * wb * mat[(ra, rb)];
+                        }
+                    }
+                    diag[idx] += sign * sum;
+                    i = j;
+                }
+            }
+        };
+
+        // 2. Particle-particle ladders + 2*F_vv (build exact dense channel matrix once per channel).
+        let mut lad_mats: HashMap<usize, Mat<f64>> = HashMap::new();
+        for g in &self.ladders {
+            let mat = lad_mats.entry(g.channel).or_insert_with(|| {
+                let rows = g.rows;
+                let mut eye = Mat::<f64>::zeros(rows, rows);
+                for r in 0..rows {
+                    eye[(r, r)] = 1.0;
+                }
+                let mut out = Mat::<f64>::zeros(rows, rows);
+                self.hbar.ladders.particle_action(g.channel, &eye, &mut out, false);
+                out
+            });
+            accum_panel(&g.panel, mat, 1.0);
+        }
+
+        // 3. Spectator `-F_vv` subtraction.
+        for g in &self.fock_sub {
+            accum_panel(&g.panel, &g.fvv, -1.0);
+        }
+
+        // 4. Particle-hole rings.
+        for chunk in &self.rings {
+            let ph = &self.hbar.core.hbar.w_ph_bar[chunk.rank][chunk.parity];
+            accum_panel(&chunk.panel, ph.mat(), 1.0);
+        }
+
+        // 5. 3-body spectator contraction `-T_2 g`.
+        let mut tb_rows: Vec<(usize, usize)> = Vec::new();
+        for g in &self.three_body {
+            let nh = g.hole_g.ncols();
+            tb_rows.clear();
+            for (row, &idx) in g.entries.iter().enumerate() {
+                tb_rows.push((idx, row));
+            }
+            tb_rows.sort_unstable_by_key(|&(idx, _)| idx);
+            let mut i = 0;
+            while i < tb_rows.len() {
+                let idx = tb_rows[i].0;
+                let mut j = i + 1;
+                while j < tb_rows.len() && tb_rows[j].0 == idx {
+                    j += 1;
+                }
+                let mut sum = 0.0;
+                for h in 0..nh {
+                    let (mut st, mut sg) = (0.0, 0.0);
+                    for &(_, row) in &tb_rows[i..j] {
+                        st += g.hole_t[(row, h)];
+                        sg += g.hole_g[(row, h)];
+                    }
+                    sum += st * sg;
+                }
+                diag[idx] -= sum;
+                i = j;
+            }
+        }
+    }
+
+    pub(super) fn triple_groups(&self) -> &super::operator::TripleSpecIndex {
+        self.triple_groups.get_or_init(|| super::operator::build_triple_spec_index(self))
     }
 
     pub fn dimension(&self) -> usize {
@@ -287,12 +459,79 @@ impl<'a> DeaHamiltonian<'a> {
         self.triples.len()
     }
 
+    /// Add the exact `1h -> 2h1p -> 1h` (`3p1h -> 4p2h -> 3p1h`) IP-EOM-CCSD hole self-energy
+    /// evaluated at `eps_T = omega_ref - E_3p(T)` for each `3p1h` state `|T, i>`, optionally
+    /// augmented by the exact bare MP2 FNO-to-CBS core-hole basis-set remainder `cbs_rem`.
+    pub(crate) fn set_ip_hole_self_energy(
+        &mut self,
+        ip_tables: &BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>,
+        cbs_rem: Option<&crate::dcb::fno::CoreHoleMp2CbsRemainder>,
+        omega_ref: f64,
+    ) {
+        let cs = self.hbar.cs;
+        let np = self.pairs.len();
+        // Reset previous self-energy contribution from `diagonal` before recomputing.
+        for &(r, c, v) in &self.hole_self_energy {
+            if r == c {
+                self.diagonal[np + r] -= v;
+            }
+        }
+        self.hole_self_energy.clear();
+        let eval_sigma = |kap: i32, eps_t: f64| -> Mat<f64> {
+            let tbl = &ip_tables[&kap];
+            let mut sig = tbl.eval(eps_t);
+            if let Some(rem) = cbs_rem {
+                let eps_c = eps_t.min(tbl.eps_max);
+                for (r, &cid) in tbl.singles.iter().enumerate() {
+                    let oc = &cs.orbs[cid];
+                    sig[(r, r)] += rem.shift_removal_au((oc.n, oc.kappa), eps_c);
+                }
+            }
+            sig
+        };
+        for group in &self.triple_hole_groups {
+            if group.is_empty() {
+                continue;
+            }
+            let triple_id = self.triples[group[0].0].triple;
+            let s = self.triples_basis[triple_id].shells;
+            let e_3p = cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+            let mut by_kap: BTreeMap<i32, Vec<(usize, usize)>> = BTreeMap::new();
+            for &(idx, _) in group {
+                let cid = self.triples[idx].i;
+                by_kap.entry(cs.orbs[cid].kappa).or_default().push((idx, cid));
+            }
+            for (kap, list) in by_kap {
+                let Some(tbl) = ip_tables.get(&kap) else { continue };
+                let sig = eval_sigma(kap, omega_ref - e_3p);
+                for &(idx_a, ca) in &list {
+                    let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
+                        continue;
+                    };
+                    for &(idx_b, cb) in &list {
+                        let Some(cb_pos) = tbl.singles.iter().position(|&id| id == cb) else {
+                            continue;
+                        };
+                        let val = sig[(ra, cb_pos)];
+                        if val.abs() > 1e-16 {
+                            self.hole_self_energy.push((idx_a, idx_b, val));
+                            if idx_a == idx_b {
+                                self.diagonal[np + idx_a] += val;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// Release contraction plans only needed by `apply` / `solve` while keeping the `2p`/`3p1h`
     /// basis metadata and `RadialHBar` intact for subsequent `DeaTensor` transition builds.
     pub(crate) fn release_action_plans(&mut self) {
         self.pair_block = Mat::zeros(0, 0);
         self.hole_fock = Mat::zeros(0, 0);
         self.triple_hole_groups = Vec::new();
+        self.hole_self_energy = Vec::new();
         self.ladders = Vec::new();
         self.fock_sub = Vec::new();
         self.rings = Vec::new();
@@ -359,15 +598,17 @@ impl<'a> DeaHamiltonian<'a> {
 
         // 1. `2p -> 2p`
         if np > 0 {
-            let x_col = Mat::from_fn(np, 1, |i, _| xp[i]);
-            let yp = if transpose {
-                matmul_tr_a(&self.pair_block, &x_col)
-            } else {
-                matmul(&self.pair_block, &x_col)
-            };
-            for i in 0..np {
-                y[i] += yp[(i, 0)];
-            }
+            let x_col = MatRef::from_column_major_slice(xp, np, 1);
+            let y_col = MatMut::from_column_major_slice_mut(&mut y[..np], np, 1);
+            let block = self.pair_block.as_ref();
+            gemm(
+                y_col,
+                Accum::Replace,
+                if transpose { block.transpose() } else { block },
+                x_col,
+                1.0,
+                Par::Seq,
+            );
         }
 
         if nt == 0 {
@@ -401,10 +642,12 @@ impl<'a> DeaHamiltonian<'a> {
         let n_mr = self.coupling.t_mr_cols.len();
         if n_mr > 0 && np > 0 {
             if !transpose {
-                let x_col = Mat::from_fn(np, 1, |i, _| xp[i]);
-                let x_mr = matmul(&self.coupling.g_mr_2p, &x_col);
+                let mut x_mr = vec![0.0; n_mr];
+                let x_col = MatRef::from_column_major_slice(xp, np, 1);
+                let out_mr = MatMut::from_column_major_slice_mut(&mut x_mr, n_mr, 1);
+                gemm(out_mr, Accum::Replace, self.coupling.g_mr_2p.as_ref(), x_col, 1.0, Par::Seq);
                 for (mr, col) in self.coupling.t_mr_cols.iter().enumerate() {
-                    let v = x_mr[(mr, 0)];
+                    let v = x_mr[mr];
                     if v != 0.0 {
                         for &(t_idx, w) in col {
                             yt_slice[t_idx] += w * v;
@@ -412,22 +655,28 @@ impl<'a> DeaHamiltonian<'a> {
                     }
                 }
             } else {
-                let mut x_mr = Mat::zeros(n_mr, 1);
+                let mut x_mr = vec![0.0; n_mr];
                 for (mr, col) in self.coupling.t_mr_cols.iter().enumerate() {
                     let mut acc = 0.0;
                     for &(t_idx, w) in col {
                         acc += w * xt[t_idx];
                     }
-                    x_mr[(mr, 0)] = acc;
+                    x_mr[mr] = acc;
                 }
-                let y_2p = matmul_tr_a(&self.coupling.g_mr_2p, &x_mr);
-                for p_idx in 0..np {
-                    yp_slice[p_idx] += y_2p[(p_idx, 0)];
-                }
+                let x_mr_col = MatRef::from_column_major_slice(&x_mr, n_mr, 1);
+                let y_2p_col = MatMut::from_column_major_slice_mut(yp_slice, np, 1);
+                gemm(
+                    y_2p_col,
+                    Accum::Add,
+                    self.coupling.g_mr_2p.as_ref().transpose(),
+                    x_mr_col,
+                    1.0,
+                    Par::Seq,
+                );
             }
         }
 
-        // 3. `3p1h -> 3p1h` hole Fock `-F_oo`:
+        // 3. `3p1h -> 3p1h` hole Fock `-F_oo` (plus optional `4p2h` hole self-energy `Sigma_IP`):
         //    non-transpose: `y[(T, h_out)] += (-F(h_in, h_out)) * x[(T, h_in)]`
         //    transpose:     `y[(T, h_in)]  += (-F(h_in, h_out)) * x[(T, h_out)]`
         for group in &self.triple_hole_groups {
@@ -443,142 +692,206 @@ impl<'a> DeaHamiltonian<'a> {
                 yt_slice[idx_a] += acc;
             }
         }
+        if !self.hole_self_energy.is_empty() {
+            if !transpose {
+                for &(r, c, v) in &self.hole_self_energy {
+                    yt_slice[r] += v * xt[c];
+                }
+            } else {
+                for &(r, c, v) in &self.hole_self_energy {
+                    yt_slice[c] += v * xt[r];
+                }
+            }
+        }
 
-        // 4. `3p1h -> 3p1h` particle-particle ladders + 2*F_vv (chunked L2-resident panels,
-        //    parallel across chunks with thread-local accumulation).
+        // 4. `3p1h -> 3p1h` particle-particle ladders + 2*F_vv (chunked L2-resident CSR panels,
+        //    zero-allocation per-worker scratch buffers).
+        let apply_ladder_chunk = |acc: &mut [f64],
+                                  panel_buf: &mut Vec<f64>,
+                                  out_buf: &mut Vec<f64>,
+                                  tmp_buf: &mut Vec<f64>,
+                                  g: &LadderChunk| {
+            let rows = g.rows;
+            let ncols = g.panel.ncols();
+            let need = rows * ncols;
+            if panel_buf.len() < need {
+                panel_buf.resize(need, 0.0);
+            }
+            if out_buf.len() < need {
+                out_buf.resize(need, 0.0);
+            }
+            panel_buf[..need].fill(0.0);
+            for c in 0..ncols {
+                let base = c * rows;
+                for leg in g.panel.col(c) {
+                    panel_buf[base + leg.row] += leg.weight * xt[leg.index];
+                }
+            }
+            let x_view = MatRef::from_column_major_slice(&panel_buf[..need], rows, ncols);
+            let y_view = MatMut::from_column_major_slice_mut(&mut out_buf[..need], rows, ncols);
+            self.hbar
+                .ladders
+                .particle_action_replace(g.channel, x_view, y_view, tmp_buf, transpose);
+            for c in 0..ncols {
+                let base = c * rows;
+                for leg in g.panel.col(c) {
+                    acc[leg.index] += leg.weight * out_buf[base + leg.row];
+                }
+            }
+        };
         #[cfg(not(target_arch = "wasm32"))]
-        let lad_sum: Vec<f64> = self
-            .ladders
-            .par_iter()
-            .fold(
-                || vec![0.0; nt],
-                |mut acc, g| {
-                    let mut panel = Mat::zeros(g.rows, g.columns.len());
-                    for (c, col) in g.columns.iter().enumerate() {
-                        for leg in col {
-                            panel[(leg.row, c)] += leg.weight * xt[leg.index];
-                        }
-                    }
-                    let mut out = Mat::zeros(g.rows, g.columns.len());
-                    self.hbar.ladders.particle_action(g.channel, &panel, &mut out, transpose);
-                    for (c, col) in g.columns.iter().enumerate() {
-                        for leg in col {
-                            acc[leg.index] += leg.weight * out[(leg.row, c)];
-                        }
+        if !self.ladders.is_empty() {
+            let stride = (self.ladders.len() / (2 * rayon::current_num_threads()).max(1)).max(1);
+            let lad_sum: Vec<f64> = self
+                .ladders
+                .par_chunks(stride)
+                .map(|batch| {
+                    let mut acc = vec![0.0; nt];
+                    let mut panel_buf = Vec::new();
+                    let mut out_buf = Vec::new();
+                    let mut tmp_buf = Vec::new();
+                    for g in batch {
+                        apply_ladder_chunk(&mut acc, &mut panel_buf, &mut out_buf, &mut tmp_buf, g);
                     }
                     acc
-                },
-            )
-            .reduce(
-                || vec![0.0; nt],
-                |mut a, b| {
-                    for (dst, src) in a.iter_mut().zip(b) {
-                        *dst += src;
-                    }
-                    a
-                },
-            );
+                })
+                .reduce(
+                    || vec![0.0; nt],
+                    |mut a, b| {
+                        for (dst, src) in a.iter_mut().zip(b) {
+                            *dst += src;
+                        }
+                        a
+                    },
+                );
+            for (dst, src) in yt_slice.iter_mut().zip(lad_sum) {
+                *dst += src;
+            }
+        }
         #[cfg(target_arch = "wasm32")]
-        let lad_sum: Vec<f64> = {
-            let mut acc = vec![0.0; nt];
+        {
+            let mut panel_buf = Vec::new();
+            let mut out_buf = Vec::new();
+            let mut tmp_buf = Vec::new();
             for g in &self.ladders {
-                let mut panel = Mat::zeros(g.rows, g.columns.len());
-                for (c, col) in g.columns.iter().enumerate() {
-                    for leg in col {
-                        panel[(leg.row, c)] += leg.weight * xt[leg.index];
+                apply_ladder_chunk(yt_slice, &mut panel_buf, &mut out_buf, &mut tmp_buf, g);
+            }
+        }
+
+        // 5. `3p1h -> 3p1h` subtract 1*F_vv on spectator `r` (chunked 64-column panels, zero alloc).
+        {
+            let mut panel_buf = Vec::new();
+            let mut out_buf = Vec::new();
+            for g in &self.fock_sub {
+                let nr = g.fvv.nrows();
+                let total_cols = g.panel.ncols();
+                let fvv = g.fvv.as_ref();
+                let f_op = if transpose { fvv.transpose() } else { fvv };
+                for start in (0..total_cols).step_by(64) {
+                    let ncols = 64.min(total_cols - start);
+                    let need = nr * ncols;
+                    if panel_buf.len() < need {
+                        panel_buf.resize(need, 0.0);
                     }
-                }
-                let mut out = Mat::zeros(g.rows, g.columns.len());
-                self.hbar.ladders.particle_action(g.channel, &panel, &mut out, transpose);
-                for (c, col) in g.columns.iter().enumerate() {
-                    for leg in col {
-                        acc[leg.index] += leg.weight * out[(leg.row, c)];
+                    if out_buf.len() < need {
+                        out_buf.resize(need, 0.0);
+                    }
+                    panel_buf[..need].fill(0.0);
+                    for c in 0..ncols {
+                        let base = c * nr;
+                        for leg in g.panel.col(start + c) {
+                            panel_buf[base + leg.row] += leg.weight * xt[leg.index];
+                        }
+                    }
+                    let x_view = MatRef::from_column_major_slice(&panel_buf[..need], nr, ncols);
+                    let y_view =
+                        MatMut::from_column_major_slice_mut(&mut out_buf[..need], nr, ncols);
+                    gemm(y_view, Accum::Replace, f_op, x_view, 1.0, Par::Seq);
+                    for c in 0..ncols {
+                        let base = c * nr;
+                        for leg in g.panel.col(start + c) {
+                            yt_slice[leg.index] -= leg.weight * out_buf[base + leg.row];
+                        }
                     }
                 }
             }
-            acc
+        }
+
+        // 6. `3p1h -> 3p1h` particle-hole rings (chunked CSR panels, zero-allocation per-worker scratch).
+        let apply_ring_chunk = |acc: &mut [f64],
+                                panel_buf: &mut Vec<f64>,
+                                out_buf: &mut Vec<f64>,
+                                chunk: &RingChunk| {
+            let ph = &self.hbar.core.hbar.w_ph_bar[chunk.rank][chunk.parity];
+            let w = ph.mat().as_ref();
+            let rows = ph.rows().len();
+            let ncols = chunk.panel.ncols();
+            let need = rows * ncols;
+            if panel_buf.len() < need {
+                panel_buf.resize(need, 0.0);
+            }
+            if out_buf.len() < need {
+                out_buf.resize(need, 0.0);
+            }
+            panel_buf[..need].fill(0.0);
+            for c in 0..ncols {
+                let base = c * rows;
+                for leg in chunk.panel.col(c) {
+                    panel_buf[base + leg.row] += leg.weight * xt[leg.index];
+                }
+            }
+            let x_view = MatRef::from_column_major_slice(&panel_buf[..need], rows, ncols);
+            let y_view = MatMut::from_column_major_slice_mut(&mut out_buf[..need], rows, ncols);
+            gemm(
+                y_view,
+                Accum::Replace,
+                if transpose { w.transpose() } else { w },
+                x_view,
+                1.0,
+                Par::Seq,
+            );
+            for c in 0..ncols {
+                let base = c * rows;
+                for leg in chunk.panel.col(c) {
+                    acc[leg.index] += leg.weight * out_buf[base + leg.row];
+                }
+            }
         };
-        for (dst, src) in yt_slice.iter_mut().zip(lad_sum) {
-            *dst += src;
-        }
-
-        // 5. `3p1h -> 3p1h` subtract 1*F_vv on spectator `r` (chunked 64-column panels).
-        for g in &self.fock_sub {
-            let nr = g.fvv.nrows();
-            for chunk in g.columns.chunks(64) {
-                let mut panel = Mat::zeros(nr, chunk.len());
-                for (c, col) in chunk.iter().enumerate() {
-                    for leg in col {
-                        panel[(leg.row, c)] += leg.weight * xt[leg.index];
-                    }
-                }
-                let out =
-                    if transpose { matmul_tr_a(&g.fvv, &panel) } else { matmul(&g.fvv, &panel) };
-                for (c, col) in chunk.iter().enumerate() {
-                    for leg in col {
-                        yt_slice[leg.index] -= leg.weight * out[(leg.row, c)];
-                    }
-                }
-            }
-        }
-
-        // 6. `3p1h -> 3p1h` particle-hole rings (chunked & parallel with thread-local accumulation).
         #[cfg(not(target_arch = "wasm32"))]
-        let ring_sum: Vec<f64> = self
-            .rings
-            .par_iter()
-            .fold(
-                || vec![0.0; nt],
-                |mut acc, chunk| {
-                    let ph = &self.hbar.core.hbar.w_ph_bar[chunk.rank][chunk.parity];
-                    let w = ph.mat();
-                    let mut panel = Mat::zeros(ph.rows().len(), chunk.columns.len());
-                    for (c, col) in chunk.columns.iter().enumerate() {
-                        for leg in col {
-                            panel[(leg.row, c)] += leg.weight * xt[leg.index];
-                        }
-                    }
-                    let panel = if transpose { matmul_tr_a(w, &panel) } else { matmul(w, &panel) };
-                    for (c, col) in chunk.columns.iter().enumerate() {
-                        for leg in col {
-                            acc[leg.index] += leg.weight * panel[(leg.row, c)];
-                        }
+        if !self.rings.is_empty() {
+            let stride = (self.rings.len() / (2 * rayon::current_num_threads()).max(1)).max(1);
+            let ring_sum: Vec<f64> = self
+                .rings
+                .par_chunks(stride)
+                .map(|batch| {
+                    let mut acc = vec![0.0; nt];
+                    let mut panel_buf = Vec::new();
+                    let mut out_buf = Vec::new();
+                    for chunk in batch {
+                        apply_ring_chunk(&mut acc, &mut panel_buf, &mut out_buf, chunk);
                     }
                     acc
-                },
-            )
-            .reduce(
-                || vec![0.0; nt],
-                |mut a, b| {
-                    for (dst, src) in a.iter_mut().zip(b) {
-                        *dst += src;
-                    }
-                    a
-                },
-            );
-        #[cfg(target_arch = "wasm32")]
-        let ring_sum: Vec<f64> = {
-            let mut acc = vec![0.0; nt];
-            for chunk in &self.rings {
-                let ph = &self.hbar.core.hbar.w_ph_bar[chunk.rank][chunk.parity];
-                let w = ph.mat();
-                let mut panel = Mat::zeros(ph.rows().len(), chunk.columns.len());
-                for (c, col) in chunk.columns.iter().enumerate() {
-                    for leg in col {
-                        panel[(leg.row, c)] += leg.weight * xt[leg.index];
-                    }
-                }
-                let panel = if transpose { matmul_tr_a(w, &panel) } else { matmul(w, &panel) };
-                for (c, col) in chunk.columns.iter().enumerate() {
-                    for leg in col {
-                        acc[leg.index] += leg.weight * panel[(leg.row, c)];
-                    }
-                }
+                })
+                .reduce(
+                    || vec![0.0; nt],
+                    |mut a, b| {
+                        for (dst, src) in a.iter_mut().zip(b) {
+                            *dst += src;
+                        }
+                        a
+                    },
+                );
+            for (dst, src) in yt_slice.iter_mut().zip(ring_sum) {
+                *dst += src;
             }
-            acc
-        };
-        for (dst, src) in yt_slice.iter_mut().zip(ring_sum) {
-            *dst += src;
+        }
+        #[cfg(target_arch = "wasm32")]
+        {
+            let mut panel_buf = Vec::new();
+            let mut out_buf = Vec::new();
+            for chunk in &self.rings {
+                apply_ring_chunk(yt_slice, &mut panel_buf, &mut out_buf, chunk);
+            }
         }
 
         // 7. `3p1h -> 3p1h` 3-body spectator contraction `-T_2(pq, hi) g(hj, p'q')` (allocation-free).
@@ -608,6 +921,11 @@ impl<'a> DeaHamiltonian<'a> {
 
         let _ = &self.pair_channel;
         y
+    }
+
+    /// Bare `2p`-block eigenvalues (`H_{2p,2p}` symmetrized) in ascending order (Ha).
+    pub(in crate::dcb) fn pair_eigenvalues(&self) -> Vec<f64> {
+        self.pair_eigen().0
     }
 
     fn pair_eigen(&self) -> (Vec<f64>, Mat<f64>) {
@@ -810,38 +1128,60 @@ impl<'a> DeaHamiltonian<'a> {
     }
 }
 
+fn push_csr_chunks<K1: Copy + Ord, K2: Copy + Ord, Out>(
+    mut flat: Vec<(K1, K2, PanelLeg)>,
+    max_cols: usize,
+    mut emit: impl FnMut(K1, CsrPanel) -> Out,
+) -> Vec<Out> {
+    flat.sort_unstable_by_key(|&(k1, k2, _)| (k1, k2));
+    let mut out = Vec::new();
+    let mut i = 0;
+    let init_cap = max_cols.min(64) + 1;
+    while i < flat.len() {
+        let k1 = flat[i].0;
+        let mut col_offsets = Vec::with_capacity(init_cap);
+        let mut legs = Vec::new();
+        col_offsets.push(0);
+        while i < flat.len() && flat[i].0 == k1 {
+            let k2 = flat[i].1;
+            while i < flat.len() && flat[i].0 == k1 && flat[i].1 == k2 {
+                legs.push(flat[i].2);
+                i += 1;
+            }
+            col_offsets.push(legs.len() as u32);
+            if col_offsets.len() - 1 == max_cols {
+                out.push(emit(k1, CsrPanel { col_offsets, legs }));
+                col_offsets = Vec::with_capacity(init_cap);
+                legs = Vec::new();
+                col_offsets.push(0);
+            }
+        }
+        if col_offsets.len() > 1 {
+            out.push(emit(k1, CsrPanel { col_offsets, legs }));
+        }
+    }
+    out
+}
+
 fn plan_ladders(
     h: &RadialHBar<'_>,
     triples_basis: &[Triple],
     triples_vec: &[DeaTriple],
 ) -> Vec<LadderChunk> {
-    // Group by `(channel, rows)` -> spectator `(r, i, j2_p)` -> `Vec<PanelLeg>`.
-    #[allow(clippy::type_complexity)]
-    let mut by_ch: BTreeMap<(usize, usize), BTreeMap<(usize, usize, i32), Vec<PanelLeg>>> =
-        BTreeMap::new();
+    // Flat `(channel, rows)`, spectator `(r, i, j2_p)`, `PanelLeg` -> sort -> CSR chunks (<= 64 cols).
+    let mut flat = Vec::with_capacity(triples_vec.len() * 4);
     for (index, dt) in triples_vec.iter().enumerate() {
         let t = &triples_basis[dt.triple];
         for peel in &t.peel {
             let (ch, row, rows) = h.ladders.particle_row(peel.j, peel.p, peel.q);
-            by_ch
-                .entry((ch, rows))
-                .or_default()
-                .entry((peel.spectator, dt.i, t.j2))
-                .or_default()
-                .push(PanelLeg { index, row, weight: peel.weight });
+            flat.push((
+                (ch, rows),
+                (peel.spectator, dt.i, t.j2),
+                PanelLeg { index, row, weight: peel.weight },
+            ));
         }
     }
-    let mut chunks = Vec::new();
-    for ((channel, rows), specs) in by_ch {
-        let mut cols: Vec<Vec<PanelLeg>> = specs.into_values().collect();
-        while !cols.is_empty() {
-            let take = cols.len().min(64);
-            let rest = cols.split_off(take);
-            chunks.push(LadderChunk { channel, rows, columns: cols });
-            cols = rest;
-        }
-    }
-    chunks
+    push_csr_chunks(flat, 64, |(channel, rows), panel| LadderChunk { channel, rows, panel })
 }
 
 fn plan_fock_sub(
@@ -856,31 +1196,23 @@ fn plan_fock_sub(
             kap_pos[oid] = pos;
         }
     }
-    // Group by `kap_r` -> spectator `(p, q, j_pq, i, j2_p)` -> `Vec<PanelLeg>`.
-    #[allow(clippy::type_complexity)]
-    let mut by_kap: BTreeMap<i32, BTreeMap<(usize, usize, usize, usize, i32), Vec<PanelLeg>>> =
-        BTreeMap::new();
+    let mut flat = Vec::with_capacity(triples_vec.len() * 4);
     for (index, dt) in triples_vec.iter().enumerate() {
         let t = &triples_basis[dt.triple];
         for peel in &t.peel {
             let kap = cs.orbs[peel.spectator].kappa;
-            by_kap
-                .entry(kap)
-                .or_default()
-                .entry((peel.p, peel.q, peel.j, dt.i, t.j2))
-                .or_default()
-                .push(PanelLeg { index, row: kap_pos[peel.spectator], weight: peel.weight });
+            flat.push((
+                kap,
+                (peel.p, peel.q, peel.j, dt.i, t.j2),
+                PanelLeg { index, row: kap_pos[peel.spectator], weight: peel.weight },
+            ));
         }
     }
-    by_kap
-        .into_iter()
-        .map(|(kap, specs)| {
-            let ids = &cs.virt_by_kap[&kap];
-            let fvv = Mat::from_fn(ids.len(), ids.len(), |r, c| h.f(ids[r], ids[c]));
-            let columns: Vec<Vec<PanelLeg>> = specs.into_values().collect();
-            FockSubGroup { fvv, columns }
-        })
-        .collect()
+    push_csr_chunks(flat, usize::MAX / 2, |kap, panel| {
+        let ids = &cs.virt_by_kap[&kap];
+        let fvv = Mat::from_fn(ids.len(), ids.len(), |r, c| h.f(ids[r], ids[c]));
+        FockSubGroup { fvv, panel }
+    })
 }
 
 fn plan_rings(
@@ -891,10 +1223,7 @@ fn plan_rings(
 ) -> Vec<RingChunk> {
     let cs = h.cs;
     let nv = cs.virt_indices.len();
-    // Group by `(k, par_ri)` -> spectator `(p, q, j_pq)` -> `Vec<PanelLeg>`.
-    #[allow(clippy::type_complexity)]
-    let mut blocks: BTreeMap<(usize, usize), BTreeMap<(usize, usize, usize), Vec<PanelLeg>>> =
-        BTreeMap::new();
+    let mut flat = Vec::with_capacity(triples_vec.len() * 8);
     let mut angular: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
 
     for (index, dt) in triples_vec.iter().enumerate() {
@@ -927,28 +1256,17 @@ fn plan_rings(
                 if rec.abs() > 1e-16 {
                     let ph = &h.core.hbar.w_ph_bar[k][par];
                     let row = ph.row_of()[h.pos[dt.i] * nv + h.pos[r]];
-                    blocks
-                        .entry((k, par))
-                        .or_default()
-                        .entry((peel.p, peel.q, peel.j))
-                        .or_default()
-                        .push(PanelLeg { index, row, weight: peel.weight * rec });
+                    flat.push((
+                        (k, par),
+                        (peel.p, peel.q, peel.j),
+                        PanelLeg { index, row, weight: peel.weight * rec },
+                    ));
                 }
             }
         }
     }
 
-    let mut chunks = Vec::new();
-    for ((rank, parity), cols) in blocks {
-        let mut list: Vec<Vec<PanelLeg>> = cols.into_values().collect();
-        while !list.is_empty() {
-            let take = list.len().min(64);
-            let rest = list.split_off(take);
-            chunks.push(RingChunk { rank, parity, columns: list });
-            list = rest;
-        }
-    }
-    chunks
+    push_csr_chunks(flat, 64, |(rank, parity), panel| RingChunk { rank, parity, panel })
 }
 
 /// Exact recoupling `[(j_pq, j_r)_{J_p}, j_i]_J -> [j_r, (j_pq, j_i)_{j_x}]_J`:
@@ -959,6 +1277,17 @@ fn recouple_pair_hole(j_pq: f64, jr: f64, jp: f64, ji: f64, jf: f64, jx: f64) ->
     phase(1.0 + ji + jf - jp) * hat(jp) * hat(jx) * wigner6j(jr, j_pq, jp, ji, jf, jx)
 }
 
+#[inline]
+fn push_sorted_acc(col: &mut Vec<(usize, f64)>, idx: usize, val: f64) {
+    if let Some(last) = col.last_mut() {
+        if last.0 == idx {
+            last.1 += val;
+            return;
+        }
+    }
+    col.push((idx, val));
+}
+
 fn plan_three_body(
     h: &RadialHBar<'_>,
     triples_basis: &[Triple],
@@ -966,10 +1295,9 @@ fn plan_three_body(
     jf: f64,
 ) -> Vec<ThreeBodySpectator> {
     let cs = h.cs;
-    // Group by `(spectator r, kappa_h)` -> `Map<triple_state_idx, Vec<(hole_col, t_val, g_val)>>`.
+    // Group by `(spectator r, kappa_h)` -> monotonic `(triple_state_idx, hole_col, t_val, g_val)`.
     #[allow(clippy::type_complexity)]
-    let mut by_spec: BTreeMap<(usize, i32), BTreeMap<usize, Vec<(usize, f64, f64)>>> =
-        BTreeMap::new();
+    let mut by_spec: HashMap<(usize, i32), Vec<(usize, usize, f64, f64)>> = HashMap::new();
     let mut holes_by_kap: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
     for &hc in &cs.core_indices {
         holes_by_kap.entry(cs.orbs[hc].kappa).or_default().push(hc);
@@ -1001,34 +1329,43 @@ fn plan_three_body(
                 // Identical to `EaPair::pair_factor` (`ea/hamiltonian.rs:34,174`).
                 let ea_fac = phase(j_pq + ji - jh + 1.0) * hat(j_pq) / hat(jh);
                 let base_w = peel.weight * rec * ea_fac;
-                let entry = by_spec.entry((r, kap_h)).or_default().entry(idx).or_default();
+                let list = by_spec.entry((r, kap_h)).or_default();
                 for (col, &hc) in h_list.iter().enumerate() {
                     let w = base_w / pair_norm(hc, dt.i);
                     let tv = w * h.ladders.t2(peel.j, peel.p, peel.q, hc, dt.i);
                     let gv = w * h.ladders.oovv(peel.j, hc, dt.i, peel.p, peel.q);
                     if tv != 0.0 || gv != 0.0 {
-                        entry.push((col, tv, gv));
+                        list.push((idx, col, tv, gv));
                     }
                 }
             }
         }
     }
 
-    by_spec
+    let mut specs: Vec<_> = by_spec.into_iter().collect();
+    specs.sort_unstable_by_key(|&(k, _)| k);
+    specs
         .into_iter()
-        .filter_map(|((_, kap_h), map)| {
-            let nh = holes_by_kap[&kap_h].len();
-            let entries: Vec<usize> = map.keys().copied().collect();
-            if entries.is_empty() {
+        .filter_map(|((_, kap_h), items)| {
+            if items.is_empty() {
                 return None;
+            }
+            let nh = holes_by_kap[&kap_h].len();
+            let mut entries = Vec::new();
+            for &(idx, _, _, _) in &items {
+                if entries.last().copied() != Some(idx) {
+                    entries.push(idx);
+                }
             }
             let mut hole_t = Mat::zeros(entries.len(), nh);
             let mut hole_g = Mat::zeros(entries.len(), nh);
-            for (row, &idx) in entries.iter().enumerate() {
-                for &(col, tv, gv) in &map[&idx] {
-                    hole_t[(row, col)] += tv;
-                    hole_g[(row, col)] += gv;
+            let mut row = 0usize;
+            for (idx, col, tv, gv) in items {
+                while entries[row] != idx {
+                    row += 1;
                 }
+                hole_t[(row, col)] += tv;
+                hole_g[(row, col)] += gv;
             }
             Some(ThreeBodySpectator { entries, hole_t, hole_g })
         })
@@ -1046,8 +1383,8 @@ fn plan_coupling_2p_3p1h(
     let cs = h.cs;
     let jf = j_tot as f64;
     let np = pairs.len();
-    let mut exc_map: Vec<BTreeMap<usize, f64>> = vec![BTreeMap::new(); np];
-    let mut dexc_map: Vec<BTreeMap<usize, f64>> = vec![BTreeMap::new(); np];
+    let mut exc_cols: Vec<Vec<(usize, f64)>> = vec![Vec::new(); np];
+    let mut dexc_cols: Vec<Vec<(usize, f64)>> = vec![Vec::new(); np];
 
     // 1. 1-body `F_ov` (`3p1h -> 2p`) and 2-body `vv_ov` / `g_ov_vv` (`2p <-> 3p1h`)
     for (t_idx, dt) in triples_vec.iter().enumerate() {
@@ -1066,11 +1403,8 @@ fn plan_coupling_2p_3p1h(
                 let f_ir = h.f(dt.i, r);
                 if f_ir != 0.0 {
                     if let Some(&p_idx) = pair_index.get(&(peel.p, peel.q)) {
-                        // Exact scalar contraction of `r` with `\tilde{i}`:
-                        // `<(pq)_J | a_i^dag a_r | ((pq)_J, r)_Jp \tilde{i}; J>`
-                        // Note `a_i^dag a_r (a_p^dag a_q^dag a_r^dag a_i |0>) = + a_p^dag a_q^dag |0>`.
                         let c1 = phase(jf + jr - jp) * hat(jp) / hat(jf);
-                        *dexc_map[p_idx].entry(t_idx).or_insert(0.0) += peel.weight * c1 * f_ir;
+                        push_sorted_acc(&mut dexc_cols[p_idx], t_idx, peel.weight * c1 * f_ir);
                     }
                 }
             }
@@ -1091,14 +1425,6 @@ fn plan_coupling_2p_3p1h(
                 if rec.abs() < 1e-16 {
                     continue;
                 }
-                // `EaHamiltonian` uses `-hat(j_pq) / hat(j_x)` for `(pq, i) <-> x` in `a_p^dag a_q^dag a_i |0>` order.
-                // Here `a_r^dag` sits to the right of `a_p^dag a_q^dag` (or left of `a_i`), giving an extra
-                // fermionic sign `-1` from moving `a_i` past `a_r^dag` -> net `+hat(j_pq) / hat(j_x)`?
-                // Let's track the exact fermionic operator order:
-                //   In `|r, (pq, i)_jx; J>` = `a_r^dag a_p^dag a_q^dag a_i |0>` (since `a_p^dag a_q^dag a_r^dag = +a_r^dag a_p^dag a_q^dag`).
-                //   In `|(r, x)_J>` = `eta_{rx} a_r^dag a_x^dag |0>`.
-                //   So `a_r^dag` is on the LEFT in BOTH states -> ZERO extra fermionic sign relative to EA!
-                //   Thus the EA factor `-hat(j_pq) / hat(j_x)` applies DIRECTLY!
                 let ea_v = -hat(j_pq) / hat(jx);
                 let base_w = peel.weight * rec * ea_v;
                 for &x in x_ids {
@@ -1119,24 +1445,21 @@ fn plan_coupling_2p_3p1h(
                     let dexc_v = h.mixed.g_ov_vv(peel.j, dt.i, x, peel.p, peel.q);
                     let w = base_w * pair_w;
                     if exc_v != 0.0 {
-                        *exc_map[p_idx].entry(t_idx).or_insert(0.0) += w * exc_v;
+                        push_sorted_acc(&mut exc_cols[p_idx], t_idx, w * exc_v);
                     }
                     if dexc_v != 0.0 {
-                        *dexc_map[p_idx].entry(t_idx).or_insert(0.0) += w * dexc_v;
+                        push_sorted_acc(&mut dexc_cols[p_idx], t_idx, w * dexc_v);
                     }
                 }
             }
         }
     }
-
-    let exc_cols: Vec<Vec<(usize, f64)>> = exc_map
-        .into_iter()
-        .map(|m| m.into_iter().filter(|&(_, v)| v.abs() > 1e-16).collect())
-        .collect();
-    let dexc_cols: Vec<Vec<(usize, f64)>> = dexc_map
-        .into_iter()
-        .map(|m| m.into_iter().filter(|&(_, v)| v.abs() > 1e-16).collect())
-        .collect();
+    for col in &mut exc_cols {
+        col.retain(|&(_, v)| v.abs() > 1e-16);
+    }
+    for col in &mut dexc_cols {
+        col.retain(|&(_, v)| v.abs() > 1e-16);
+    }
 
     // 2. 3-body `2p -> 3p1h`: `-\sum_m T_2(pq, im) g_ov_vv(J, m, r, d, e)` factored through `(m, r)`.
     let mut mr_list: Vec<(usize, usize)> = Vec::new();
@@ -1156,7 +1479,7 @@ fn plan_coupling_2p_3p1h(
         let p = pairs[p_idx];
         h.mixed.g_ov_vv(j_tot, m, r, p.a, p.b)
     });
-    let mut t_mr_map: Vec<BTreeMap<usize, f64>> = vec![BTreeMap::new(); mr_list.len()];
+    let mut t_mr_cols: Vec<Vec<(usize, f64)>> = vec![Vec::new(); mr_list.len()];
     for (t_idx, dt) in triples_vec.iter().enumerate() {
         let t = &triples_basis[dt.triple];
         let jp = 0.5 * f64::from(t.j2);
@@ -1180,27 +1503,20 @@ fn plan_coupling_2p_3p1h(
                 if t2 == 0.0 {
                     continue;
                 }
-                // Recouple `[((p q)_{j_pq}, \tilde{(i m)}_{j_pq})_0, (m, r)_J]_J` after contracting `a_m`
-                // with `a_m^dag` into `[((p q)_{j_pq}, r)_{J_p}, \tilde{i}]_J`.
-                // Note: `T_2` normalized pair `(i, m)` has `pair_norm(i, m)` -> divide by `pair_norm(i, m)`.
                 let rec = recouple_pair_hole(j_pq, jr, jp, ji, jf, jm);
                 let ea_fac = phase(j_pq + ji - jm + 1.0) * hat(j_pq) / hat(jm);
-                // Contracting `a_m` (second hole of `(i, m)` in `T_2`) with `a_m^dag` in `(m, r)_J`:
-                // swap `(m, r) -> (r, m)` gives `-phase(jm + jr - jf)`; plus `t2(pq, i, m) = -phase(ji+jm-j_pq) t2(pq, m, i)`.
-                // Combined factor (verified against exact bitmask `slater_oracle`):
                 let swap_rm = -phase(jm + jr - jf);
                 let swap_mi = -phase(ji + jm - j_pq);
                 let w = -peel.weight * rec * ea_fac * swap_rm * swap_mi * t2 / pair_norm(dt.i, m);
                 if w != 0.0 {
-                    *t_mr_map[mr].entry(t_idx).or_insert(0.0) += w;
+                    push_sorted_acc(&mut t_mr_cols[mr], t_idx, w);
                 }
             }
         }
     }
-    let t_mr_cols: Vec<Vec<(usize, f64)>> = t_mr_map
-        .into_iter()
-        .map(|m| m.into_iter().filter(|&(_, v)| v.abs() > 1e-16).collect())
-        .collect();
+    for col in &mut t_mr_cols {
+        col.retain(|&(_, v)| v.abs() > 1e-16);
+    }
 
     Coupling2p3p1h { exc_cols, dexc_cols, g_mr_2p, t_mr_cols }
 }

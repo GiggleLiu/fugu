@@ -6,6 +6,7 @@
 
 use super::super::basis::Single;
 use super::super::dipole;
+use super::super::hbar::RadialHBar;
 use super::super::tensor::{hat, lift, pair_norm, phase, triangle};
 use super::hamiltonian::{DeaHamiltonian, DeaPair, DeaRoot};
 use crate::angular::wigner6j;
@@ -545,51 +546,509 @@ impl DeaTensor {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+/// Similarity-transformed single-particle operator blocks `(z, drive)` precomputed once per
+/// `(rank, parity, reduced)` on a shared closed-shell CCSD reference `RadialHBar`.
+pub struct DressedDeaOperator {
+    z: Mat<f64>,
+    drive: Mat<f64>,
+    rank: usize,
+    parity: u8,
+    basis_key: u64,
+}
+
+impl DressedDeaOperator {
+    /// Dress `reduced[p * n + q] = <p || O^(rank) || q>` (`rank` 1 or 2, `parity` 0 even / 1 odd)
+    /// once on `sector`'s shared `RadialHBar` for reuse across all sectors sharing that reference.
+    pub fn for_sector(
+        sector: &DeaHamiltonian<'_>,
+        rank: usize,
+        parity: u8,
+        reduced: &[f64],
+    ) -> Result<Self> {
+        Self::from_hbar(&sector.hbar, rank, parity, reduced)
+    }
+
+    pub(in crate::dcb::cc) fn from_hbar(
+        hbar: &RadialHBar<'_>,
+        rank: usize,
+        parity: u8,
+        reduced: &[f64],
+    ) -> Result<Self> {
+        ensure!(matches!(rank, 1 | 2), "expected tensor rank 1 or 2");
+        ensure!(parity <= 1, "operator parity must be 0 or 1");
+        let cs = hbar.cs;
+        let n = cs.orbs.len();
+        ensure!(
+            reduced.len() == n * n && reduced.iter().all(|v| v.is_finite()),
+            "invalid reduced one-body operator"
+        );
+        let z = dipole::dressed(cs, hbar.core, reduced);
+        let op_par = usize::from(parity);
+        let k = rank as f64;
+        let mut singles = Vec::new();
+        for &i in &cs.core_indices {
+            for &a in &cs.virt_indices {
+                let (oa, oi) = (&cs.orbs[a], &cs.orbs[i]);
+                if (oa.l + oi.l) % 2 == op_par && triangle(oa.j, oi.j, k) {
+                    singles.push(Single { i, a });
+                }
+            }
+        }
+        let mut drive = Mat::<f64>::zeros(n, n);
+        for (s, v) in singles.iter().zip(dipole::right_singles(hbar, &singles, rank, &z)) {
+            drive[(s.a, s.i)] = hat(k) * v;
+        }
+        Ok(Self { z, drive, rank, parity, basis_key: hbar.key })
+    }
+}
+
+/// Exact biorthogonal `DEA-EOM-CCSD` reduced transition one-particle density matrix
+/// `(gamma_z, gamma_drive)` for a directed pair `(L_bra, R_ket)` at tensor rank `K` (`1` or `2`).
+///
+/// Evaluating `<L_bra || Obar^(K) || R_ket>` for any operator of matching `(rank, parity)` reduces
+/// to `Tr(gamma_z^T z) + Tr(gamma_drive^T drive)`, avoiding full `3p1h x 3p1h` operator assembly
+/// when only a few eigenstates are needed.
+pub struct DeaTransitionDensity {
+    gamma_z: Mat<f64>,
+    gamma_drive: Mat<f64>,
+    rank: usize,
+    op_parity: u8,
+    basis_key: u64,
+}
+
+impl DeaTransitionDensity {
+    /// Build the exact rank-`rank` biorthogonal transition density `<L_bra || ... || R_ket>`
+    /// directly from eigenvector slices without materializing the full `DeaTensor`.
+    pub fn from_vectors(
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        rank: usize,
+        bra_left: &[f64],
+        ket_right: &[f64],
+    ) -> Result<Self> {
+        ensure!(matches!(rank, 1 | 2), "expected tensor rank 1 or 2");
+        let hbar = &bra.hbar;
+        let cs = hbar.cs;
+        ensure!(
+            hbar.key == ket.hbar.key,
+            "DEA transition requires a common closed-shell CCSD reference"
+        );
+        ensure!(bra_left.len() == bra.dimension(), "DEA bra dimension mismatch");
+        ensure!(ket_right.len() == ket.dimension(), "DEA ket dimension mismatch");
+        let n = cs.orbs.len();
+        let jb = bra.j_tot as f64;
+        let jk = ket.j_tot as f64;
+        let k = rank as f64;
+        let op_parity = bra.parity ^ ket.parity;
+        let mut gamma_z = Mat::<f64>::zeros(n, n);
+        let mut gamma_drive = Mat::<f64>::zeros(n, n);
+        if !triangle(jb, jk, k) {
+            return Ok(Self { gamma_z, gamma_drive, rank, op_parity, basis_key: hbar.key });
+        }
+
+        let op_par = usize::from(op_parity);
+        let (lb2, lb3) = bra_left.split_at(bra.pairs.len());
+        let (rk2, rk3) = ket_right.split_at(ket.pairs.len());
+
+        // 1. `2p -> 2p` grouped by spectator orbital: `O(np * N_v)`.
+        let mut ket_by_spec: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
+        for (c, &pk) in ket.pairs.iter().enumerate() {
+            let rk = rk2[c];
+            if rk == 0.0 {
+                continue;
+            }
+            for (d, spec_k, wk) in pair_legs(cs, pk, jk) {
+                ket_by_spec[spec_k].push((d, rk * wk));
+            }
+        }
+        for (r, &pb) in bra.pairs.iter().enumerate() {
+            let lb = lb2[r];
+            if lb == 0.0 {
+                continue;
+            }
+            for (a, spec_b, wb) in pair_legs(cs, pb, jb) {
+                let list = &ket_by_spec[spec_b];
+                if list.is_empty() {
+                    continue;
+                }
+                let (ja, js) = (cs.orbs[a].j, cs.orbs[spec_b].j);
+                let lb_wb = lb * wb;
+                for &(d, rk_wk) in list {
+                    let jd = cs.orbs[d].j;
+                    gamma_z[(a, d)] += lb_wb * rk_wk * lift(ja, jd, js, jb, jk, k);
+                }
+            }
+        }
+
+        let bra_p2_idx: HashMap<(usize, usize), usize> =
+            bra.pairs.iter().enumerate().map(|(i, p)| ((p.a, p.b), i)).collect();
+        let ket_p2_idx: HashMap<(usize, usize), usize> =
+            ket.pairs.iter().enumerate().map(|(i, p)| ((p.a, p.b), i)).collect();
+
+        // 2. `bra 2p <- ket 3p1h`: contributes to `gamma_z[(i, r)]`.
+        for (kt_idx, dt) in ket.triples.iter().enumerate() {
+            let rk = rk3[kt_idx];
+            if rk == 0.0 {
+                continue;
+            }
+            let t = &ket.triples_basis[dt.triple];
+            let jp = 0.5 * f64::from(t.j2);
+            let oi = &cs.orbs[dt.i];
+            let ji = oi.j;
+            for peel in &t.peel {
+                if peel.j != bra.j_tot {
+                    continue;
+                }
+                let r = peel.spectator;
+                let or = &cs.orbs[r];
+                if (oi.l + or.l) % 2 != op_par {
+                    continue;
+                }
+                let Some(&bp_idx) = bra_p2_idx.get(&(peel.p, peel.q)) else {
+                    continue;
+                };
+                let lb = lb2[bp_idx];
+                if lb == 0.0 {
+                    continue;
+                }
+                let jr = or.j;
+                let coeff = phase(jb + jr + ji + jk)
+                    * phase(jb - jk)
+                    * phase(jr - ji)
+                    * hat(jp)
+                    * hat(jk)
+                    * wigner6j(jb, jr, jp, ji, jk, k);
+                if coeff != 0.0 {
+                    gamma_z[(dt.i, r)] += lb * rk * peel.weight * coeff;
+                }
+            }
+        }
+
+        // 3. `bra 3p1h <- ket 2p`:
+        //    (a) Direct + `[z, T_2]` -> `gamma_drive[(r, i)]`
+        //    (b) Hole-substitution factored through `u_rh[(r, hc)]` -> `gamma_z[(hc, x)]`
+        let mut holes_by_kap: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
+        for &hc in &cs.core_indices {
+            holes_by_kap.entry(cs.orbs[hc].kappa).or_default().push(hc);
+        }
+        let mut u_rh = Mat::<f64>::zeros(n, n);
+        for (bt_idx, dt) in bra.triples.iter().enumerate() {
+            let lb = lb3[bt_idx];
+            if lb == 0.0 {
+                continue;
+            }
+            let t = &bra.triples_basis[dt.triple];
+            let jp = 0.5 * f64::from(t.j2);
+            let oi = &cs.orbs[dt.i];
+            let ji = oi.j;
+            for peel in &t.peel {
+                let r = peel.spectator;
+                let or = &cs.orbs[r];
+                let jr = or.j;
+                let j_pq = peel.j as f64;
+
+                if peel.j == ket.j_tot && (oi.l + or.l) % 2 == op_par {
+                    if let Some(&kp_idx) = ket_p2_idx.get(&(peel.p, peel.q)) {
+                        let rk = rk2[kp_idx];
+                        if rk != 0.0 {
+                            let coeff = phase(jk + jr + ji + jb)
+                                * hat(jp)
+                                * hat(jb)
+                                * wigner6j(jk, jr, jp, ji, jb, k);
+                            if coeff != 0.0 {
+                                gamma_drive[(r, dt.i)] += lb * rk * peel.weight * coeff;
+                            }
+                        }
+                    }
+                }
+
+                let par_2p1h = (cs.orbs[peel.p].l + cs.orbs[peel.q].l + oi.l) % 2;
+                for h_list in holes_by_kap.values() {
+                    let oh0 = &cs.orbs[h_list[0]];
+                    if oh0.l % 2 != par_2p1h {
+                        continue;
+                    }
+                    let jh = oh0.j;
+                    if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jb) {
+                        continue;
+                    }
+                    let rec = recouple_pair_hole(j_pq, jr, jp, ji, jb, jh);
+                    if rec.abs() < 1e-16 {
+                        continue;
+                    }
+                    let ea_fac = phase(j_pq + ji - jh + 1.0) * hat(j_pq) / hat(jh);
+                    let base = -lb * peel.weight * rec * ea_fac;
+                    for &hc in h_list {
+                        let t2 = hbar.ladders.t2(peel.j, peel.p, peel.q, hc, dt.i);
+                        if t2 != 0.0 {
+                            u_rh[(r, hc)] += base * t2 / pair_norm(hc, dt.i);
+                        }
+                    }
+                }
+            }
+        }
+        for &r in &cs.virt_indices {
+            let jr = cs.orbs[r].j;
+            for &hc in &cs.core_indices {
+                let u = u_rh[(r, hc)];
+                if u == 0.0 {
+                    continue;
+                }
+                let jh = cs.orbs[hc].j;
+                for &x in &cs.virt_indices {
+                    let jx = cs.orbs[x].j;
+                    if !triangle(jh, jx, k) || !triangle(jr, jx, jk) {
+                        continue;
+                    }
+                    let (a, b, pair_w) = if r == x {
+                        if !ket.j_tot.is_multiple_of(2) {
+                            continue;
+                        }
+                        (r, r, std::f64::consts::SQRT_2)
+                    } else if r < x {
+                        (r, x, 1.0)
+                    } else {
+                        (x, r, -phase(jr + jx - jk))
+                    };
+                    let Some(&kp_idx) = ket_p2_idx.get(&(a, b)) else {
+                        continue;
+                    };
+                    let rk = rk2[kp_idx];
+                    if rk == 0.0 {
+                        continue;
+                    }
+                    let swaps = phase(jr + jh - jb + jr + jx - jk);
+                    let lf = lift(jh, jx, jr, jb, jk, k);
+                    gamma_z[(hc, x)] += u * rk * pair_w * swaps * lf;
+                }
+            }
+        }
+
+        // 4. `bra 3p1h <- ket 3p1h` via linear two-pointer merge on sorted `TripleSpecIndex`.
+        let bra_groups = bra.triple_groups();
+        let ket_groups = ket.triple_groups();
+        let mut factor_cache: HashMap<(TripleGeom, TripleAxis, TripleAxis), f64> = HashMap::new();
+        let mut vb_buf = Vec::<f64>::new();
+        let mut vk_buf = Vec::<f64>::new();
+        let b_list = &bra_groups.entries;
+        let k_list = &ket_groups.entries;
+        let (mut bi, mut ki) = (0usize, 0usize);
+        while bi < b_list.len() && ki < k_list.len() {
+            match b_list[bi].0.cmp(&k_list[ki].0) {
+                std::cmp::Ordering::Less => {
+                    bi += 1;
+                    continue;
+                }
+                std::cmp::Ordering::Greater => {
+                    ki += 1;
+                    continue;
+                }
+                std::cmp::Ordering::Equal => {}
+            }
+            let spec = b_list[bi].0;
+            let b_axes = &b_list[bi].1;
+            let k_axes = &k_list[ki].1;
+            bi += 1;
+            ki += 1;
+            let geom = match spec {
+                TripleSpec::Particle { j_pq, hole, .. } => {
+                    TripleGeom::Particle { j_pq, hole_kap: cs.orbs[hole].kappa }
+                }
+                TripleSpec::Hole { triple } => {
+                    TripleGeom::Hole { j2_p: bra.triples_basis[triple].j2 }
+                }
+            };
+            let channels = match geom {
+                TripleGeom::Particle { .. } => &cs.virt_by_kap,
+                TripleGeom::Hole { .. } => &cs.core_by_kap,
+            };
+            for &(ba, ref b_col) in b_axes {
+                let rows = &channels[&ba.kappa];
+                vb_buf.clear();
+                vb_buf.resize(rows.len(), 0.0);
+                let mut b_nz = false;
+                for leg in b_col.iter() {
+                    let v = leg.weight * lb3[leg.index];
+                    if v != 0.0 {
+                        vb_buf[leg.radial] += v;
+                        b_nz = true;
+                    }
+                }
+                if !b_nz {
+                    continue;
+                }
+                for &(ka, ref k_col) in k_axes {
+                    let factor = *factor_cache.entry((geom, ba, ka)).or_insert_with(|| {
+                        let (jo, ji) = (j_from_kappa(ba.kappa), j_from_kappa(ka.kappa));
+                        if !triangle(jo, ji, k) {
+                            return 0.0;
+                        }
+                        let (po, pi) = (0.5 * f64::from(ba.j2_p), 0.5 * f64::from(ka.j2_p));
+                        match geom {
+                            TripleGeom::Particle { j_pq, hole_kap } => {
+                                let jp = j_pq as f64;
+                                let jh = j_from_kappa(hole_kap);
+                                let swaps = phase(jp + jo - po + jp + ji - pi);
+                                swaps * lift(jo, ji, jp, po, pi, k) * lift(po, pi, jh, jb, jk, k)
+                            }
+                            TripleGeom::Hole { j2_p } => {
+                                let jp = 0.5 * f64::from(j2_p);
+                                let swaps = phase(jp + jo - jb + jp + ji - jk);
+                                -swaps * phase(jo - ji + k) * lift(jo, ji, jp, jb, jk, k)
+                            }
+                        }
+                    });
+                    if factor == 0.0 {
+                        continue;
+                    }
+                    let cols = &channels[&ka.kappa];
+                    vk_buf.clear();
+                    vk_buf.resize(cols.len(), 0.0);
+                    let mut k_nz = false;
+                    for leg in k_col.iter() {
+                        let v = leg.weight * rk3[leg.index];
+                        if v != 0.0 {
+                            vk_buf[leg.radial] += v;
+                            k_nz = true;
+                        }
+                    }
+                    if !k_nz {
+                        continue;
+                    }
+                    match geom {
+                        TripleGeom::Particle { .. } => {
+                            for (r, &rb) in rows.iter().enumerate() {
+                                let fvb = factor * vb_buf[r];
+                                if fvb == 0.0 {
+                                    continue;
+                                }
+                                for (c, &ck) in cols.iter().enumerate() {
+                                    gamma_z[(rb, ck)] += fvb * vk_buf[c];
+                                }
+                            }
+                        }
+                        TripleGeom::Hole { .. } => {
+                            for (r, &rb) in rows.iter().enumerate() {
+                                let fvb = factor * vb_buf[r];
+                                if fvb == 0.0 {
+                                    continue;
+                                }
+                                for (c, &ck) in cols.iter().enumerate() {
+                                    gamma_z[(ck, rb)] += fvb * vk_buf[c];
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(Self { gamma_z, gamma_drive, rank, op_parity, basis_key: hbar.key })
+    }
+
+    /// Checked transition density `<L_bra || ... || R_ket>` between two `DeaRoot`s.
+    pub fn between(
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        rank: usize,
+        bra_root: &DeaRoot,
+        ket_root: &DeaRoot,
+    ) -> Result<Self> {
+        ensure!(bra_root.sector == (bra.j_tot, bra.parity), "DEA bra sector mismatch");
+        ensure!(ket_root.sector == (ket.j_tot, ket.parity), "DEA ket sector mismatch");
+        ensure!(bra_root.basis_key == bra.hbar.key, "DEA bra reference mismatch");
+        ensure!(ket_root.basis_key == ket.hbar.key, "DEA ket reference mismatch");
+        Self::from_vectors(bra, ket, rank, &bra_root.left, &ket_root.right)
+    }
+
+    /// Evaluate `<L_bra || Obar^(rank) || R_ket>` against a pre-dressed one-body operator.
+    pub fn expect(&self, op: &DressedDeaOperator) -> Result<f64> {
+        ensure!(self.rank == op.rank, "DEA operator rank mismatch");
+        ensure!(self.op_parity == op.parity, "DEA operator parity mismatch");
+        ensure!(self.basis_key == op.basis_key, "DEA operator reference mismatch");
+        let n = self.gamma_z.nrows();
+        let mut total = 0.0;
+        for c in 0..n {
+            for r in 0..n {
+                let gz = self.gamma_z[(r, c)];
+                if gz != 0.0 {
+                    total += gz * op.z[(r, c)];
+                }
+                let gd = self.gamma_drive[(r, c)];
+                if gd != 0.0 {
+                    total += gd * op.drive[(r, c)];
+                }
+            }
+        }
+        Ok(total)
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 enum TripleSpec {
     Particle { p: usize, q: usize, j_pq: usize, hole: usize },
     Hole { triple: usize },
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 enum TripleGeom {
     Particle { j_pq: usize, hole_kap: i32 },
     Hole { j2_p: i32 },
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 struct TripleAxis {
     kappa: i32,
     j2_p: i32,
 }
 
-type SpecGroups = BTreeMap<TripleSpec, BTreeMap<TripleAxis, Column>>;
+/// Cached sorted per-sector `3p1h` spectator index shared across `DeaTensor` and `DeaTransitionDensity`.
+pub(super) struct TripleSpecIndex {
+    entries: Vec<(TripleSpec, Vec<(TripleAxis, Column)>)>,
+}
 
-fn collect_triple_groups(sector: &DeaHamiltonian<'_>, local: &[usize]) -> SpecGroups {
+pub(super) fn build_triple_spec_index(sector: &DeaHamiltonian<'_>) -> TripleSpecIndex {
     let cs = sector.hbar.cs;
-    let mut map = BTreeMap::<TripleSpec, BTreeMap<TripleAxis, Vec<Leg>>>::new();
+    let mut local = vec![0usize; cs.orbs.len()];
+    for ids in cs.core_by_kap.values().chain(cs.virt_by_kap.values()) {
+        for (pos, &id) in ids.iter().enumerate() {
+            local[id] = pos;
+        }
+    }
+    let mut flat: Vec<(TripleSpec, TripleAxis, Leg)> = Vec::with_capacity(sector.triples.len() * 5);
     for (index, dt) in sector.triples.iter().enumerate() {
         let t = &sector.triples_basis[dt.triple];
-        let mut add = |spec, orb: usize, weight: f64| {
+        let mut push = |spec, orb: usize, weight: f64| {
             let axis = TripleAxis { kappa: cs.orbs[orb].kappa, j2_p: t.j2 };
-            map.entry(spec).or_default().entry(axis).or_default().push(Leg {
-                index,
-                radial: local[orb],
-                weight,
-            });
+            flat.push((spec, axis, Leg { index, radial: local[orb], weight }));
         };
-        add(TripleSpec::Hole { triple: dt.triple }, dt.i, 1.0);
+        push(TripleSpec::Hole { triple: dt.triple }, dt.i, 1.0);
         for peel in &t.peel {
-            add(
+            push(
                 TripleSpec::Particle { p: peel.p, q: peel.q, j_pq: peel.j, hole: dt.i },
                 peel.spectator,
                 peel.weight,
             );
         }
     }
-    map.into_iter()
-        .map(|(s, axes)| (s, axes.into_iter().map(|(a, v)| (a, v.into())).collect()))
-        .collect()
+    flat.sort_unstable_by_key(|&(spec, axis, _)| (spec, axis));
+    let mut entries: Vec<(TripleSpec, Vec<(TripleAxis, Column)>)> = Vec::new();
+    let mut i = 0;
+    while i < flat.len() {
+        let spec = flat[i].0;
+        let mut axes = Vec::new();
+        while i < flat.len() && flat[i].0 == spec {
+            let axis = flat[i].1;
+            let start = i;
+            while i < flat.len() && flat[i].0 == spec && flat[i].1 == axis {
+                i += 1;
+            }
+            let col: Column = flat[start..i].iter().map(|&(_, _, leg)| leg).collect();
+            axes.push((axis, col));
+        }
+        entries.push((spec, axes));
+    }
+    TripleSpecIndex { entries }
 }
 
 fn build_triple_blocks(
@@ -599,29 +1058,39 @@ fn build_triple_blocks(
     z: &Mat<f64>,
 ) -> Vec<TripleBlock> {
     let cs = bra.hbar.cs;
-    let mut local = vec![0usize; cs.orbs.len()];
-    for ids in cs.core_by_kap.values().chain(cs.virt_by_kap.values()) {
-        for (pos, &id) in ids.iter().enumerate() {
-            local[id] = pos;
-        }
-    }
-    let bra_groups = collect_triple_groups(bra, &local);
-    let ket_groups = collect_triple_groups(ket, &local);
+    let bra_groups = bra.triple_groups();
+    let ket_groups = ket.triple_groups();
     let (jb, jk) = (bra.j_tot as f64, ket.j_tot as f64);
 
     let mut blocks: BTreeMap<(TripleGeom, TripleAxis, TripleAxis), TripleBlock> = BTreeMap::new();
-    for (spec, b_axes) in &bra_groups {
-        let Some(k_axes) = ket_groups.get(spec) else {
-            continue;
-        };
-        let geom = match *spec {
+    let b_list = &bra_groups.entries;
+    let k_list = &ket_groups.entries;
+    let (mut bi, mut ki) = (0usize, 0usize);
+    while bi < b_list.len() && ki < k_list.len() {
+        match b_list[bi].0.cmp(&k_list[ki].0) {
+            std::cmp::Ordering::Less => {
+                bi += 1;
+                continue;
+            }
+            std::cmp::Ordering::Greater => {
+                ki += 1;
+                continue;
+            }
+            std::cmp::Ordering::Equal => {}
+        }
+        let spec = b_list[bi].0;
+        let b_axes = &b_list[bi].1;
+        let k_axes = &k_list[ki].1;
+        bi += 1;
+        ki += 1;
+        let geom = match spec {
             TripleSpec::Particle { j_pq, hole, .. } => {
                 TripleGeom::Particle { j_pq, hole_kap: cs.orbs[hole].kappa }
             }
             TripleSpec::Hole { triple } => TripleGeom::Hole { j2_p: bra.triples_basis[triple].j2 },
         };
-        for (&ba, b_col) in b_axes {
-            for (&ka, k_col) in k_axes {
+        for &(ba, ref b_col) in b_axes {
+            for &(ka, ref k_col) in k_axes {
                 let key = (geom, ba, ka);
                 if let Some(block) = blocks.get_mut(&key) {
                     block.columns.push((b_col.clone(), k_col.clone()));

@@ -561,7 +561,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let effective_l_max = resolve_l_max()?;
                 let mj_v = mj.unwrap_or(sp.j);
                 validate_magnetic_projection("--mj", mj_v, sp.j)?;
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 atom.compute_stark_map(
                     sp.n,
                     sp.l,
@@ -644,7 +644,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             } else {
                 let mj_v = mj.unwrap_or(sp.j);
                 validate_magnetic_projection("--mj", mj_v, sp.j)?;
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 atom.compute_zeeman_map(
                     sp.n,
                     sp.l,

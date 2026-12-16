@@ -3,7 +3,7 @@
 //! neutral `Be` states).
 
 use super::*;
-use crate::dcb::cc::dea::{DeaHamiltonian, DeaTensor};
+use crate::dcb::cc::dea::{DeaHamiltonian, DeaTensor, DeaTransitionDensity, DressedDeaOperator};
 use crate::dcb::hyperfine::{reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall};
 use crate::dcb::multipole::{reduced_e2_matrix, reduced_magnetic_dipole_matrix};
 use crate::dcb::slater_oracle::act;
@@ -243,8 +243,12 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
             worst.3,
             worst.4,
         );
+        let max_diag_err = (0..sec.dimension())
+            .map(|k| (sec.diagonal[k] - h_oracle[(k, k)]).abs())
+            .fold(0.0_f64, f64::max);
         close(max_err, 0.0, 1e-11, &format!("DEA Hbar {name}"));
         close(max_tr_err, 0.0, 1e-12, &format!("DEA Hbar transpose {name}"));
+        close(max_diag_err, 0.0, 1e-11, &format!("DEA Hbar exact diagonal {name}"));
         if name == "J=0 even" {
             dense_oracle_0e = Some(h_oracle);
         } else if name == "J=1 odd M=0" {
@@ -381,6 +385,7 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
 
     // 4. Reject mismatched tensor ranks and incompatible root/sector pairings without panicking.
     let r2 = s2o.solve(1, 1e-12).unwrap();
+    let r2e = s2e.solve(1, 1e-12).unwrap();
     let m1_12 = DeaTensor::new(&s1o, &s2o, 1, &m1_red).unwrap();
     let m1_21 = DeaTensor::new(&s2o, &s1o, 1, &m1_red).unwrap();
     let e2_21 = DeaTensor::new(&s2o, &s1o, 2, &e2_red).unwrap();
@@ -391,6 +396,41 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
     let rev_err = DeaTensor::transition_strength(&m1_12, &m1_12, &r1[0], &r2[0]).unwrap_err();
     assert!(rev_err.to_string().contains("sector mismatch"), "{rev_err}");
     assert!(DeaTensor::transition_strength(&m1_12, &m1_21, &r1[0], &r2[0]).is_ok());
+
+    // 5. Verify exact `DeaTransitionDensity` matches `DeaTensor::matrix_element` on E1, M1, E2,
+    //    HFS-M1, and HFS-E2 across all solved sectors to machine precision.
+    let op_e1 = DressedDeaOperator::for_sector(&s0e, 1, 1, &cs.z_e1).unwrap();
+    let op_m1 = DressedDeaOperator::for_sector(&s0e, 1, 0, &m1_red).unwrap();
+    let op_e2 = DressedDeaOperator::for_sector(&s0e, 2, 0, &e2_red).unwrap();
+    let op_hfs_m1 = DressedDeaOperator::for_sector(&s0e, 1, 0, &hfs_m1_red).unwrap();
+    let op_hfs_e2 = DressedDeaOperator::for_sector(&s0e, 2, 0, &hfs_e2_red).unwrap();
+    let check_tdm = |label: &str,
+                     bra: &DeaHamiltonian<'_>,
+                     ket: &DeaHamiltonian<'_>,
+                     rank: usize,
+                     reduced: &[f64],
+                     dressed: &DressedDeaOperator,
+                     b_root: &crate::dcb::cc::dea::DeaRoot,
+                     k_root: &crate::dcb::cc::dea::DeaRoot| {
+        let want = DeaTensor::new(bra, ket, rank, reduced).unwrap().matrix_element(b_root, k_root);
+        let got = DeaTransitionDensity::between(bra, ket, rank, b_root, k_root)
+            .unwrap()
+            .expect(dressed)
+            .unwrap();
+        close(got, want, 1e-12, &format!("DeaTransitionDensity {label}"));
+    };
+    check_tdm("E1 0e<-1o", &s0e, &s1o, 1, &cs.z_e1, &op_e1, &r0[0], &r1[1]);
+    check_tdm("E1 1o<-0e", &s1o, &s0e, 1, &cs.z_e1, &op_e1, &r1[1], &r0[0]);
+    check_tdm("E1 1o<-2e", &s1o, &s2e, 1, &cs.z_e1, &op_e1, &r1[0], &r2e[0]);
+    check_tdm("E1 2e<-1o", &s2e, &s1o, 1, &cs.z_e1, &op_e1, &r2e[0], &r1[0]);
+    check_tdm("M1 1o<-1o", &s1o, &s1o, 1, &m1_red, &op_m1, &r1[0], &r1[0]);
+    check_tdm("M1 1o<-2o", &s1o, &s2o, 1, &m1_red, &op_m1, &r1[0], &r2[0]);
+    check_tdm("E2 0e<-2e", &s0e, &s2e, 2, &e2_red, &op_e2, &r0[0], &r2e[0]);
+    check_tdm("E2 2e<-0e", &s2e, &s0e, 2, &e2_red, &op_e2, &r2e[0], &r0[0]);
+    check_tdm("HFS-M1 1o<-1o", &s1o, &s1o, 1, &hfs_m1_red, &op_hfs_m1, &r1[0], &r1[0]);
+    check_tdm("HFS-E2 1o<-1o", &s1o, &s1o, 2, &hfs_e2_red, &op_hfs_e2, &r1[0], &r1[0]);
+    check_tdm("HFS-M1 2o<-2o", &s2o, &s2o, 1, &hfs_m1_red, &op_hfs_m1, &r2[0], &r2[0]);
+    check_tdm("HFS-E2 2o<-2o", &s2o, &s2o, 2, &hfs_e2_red, &op_hfs_e2, &r2[0], &r2[0]);
 }
 
 #[test]

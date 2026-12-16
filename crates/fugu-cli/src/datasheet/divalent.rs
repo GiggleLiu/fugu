@@ -71,7 +71,7 @@ pub fn divalent_sections(
     refs: &RefTable,
 ) -> Result<(Vec<LevelRow>, Vec<TransitionRow>, PolSection)> {
     let species = data.species.clone();
-    let atom = DivalentAtom::new(data.clone())?;
+    let atom = DivalentAtom::new(data.clone())?.with_cache_dir(cache.map(Path::to_path_buf));
     let n0 = atom.ground_n();
     let ground = format!("{n0}_1S0");
     let p1 = format!("{n0}_1P1");
@@ -162,7 +162,10 @@ pub fn divalent_sections(
                         "no E1 radiative decay channel to a lower state".to_string(),
                     )),
                 }
-                match atom.level(sp.n, sp.l, s, sp.j) {
+                match atom.level(sp.n, sp.l, s, sp.j).map(|mut lv| {
+                    atom.resolve_correlated_gj(&mut lv);
+                    lv
+                }) {
                     Ok(lv) if lv.lande_gj.is_finite() && lv.lande_gj != 0.0 => cells.push(cell(
                         format!("levels.{label}.lande_gj"),
                         lv.lande_gj,

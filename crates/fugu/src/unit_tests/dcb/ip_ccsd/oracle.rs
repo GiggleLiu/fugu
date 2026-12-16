@@ -146,6 +146,67 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
         omega.re,
         solved.omega_au
     );
+
+    // Also verify `IpHoleSelfEnergy` matches the direct exact resolvent
+    // `H_{1h,2h1p} (eps I - H_{2h1p,2h1p})^{-1} H_{2h1p,1h}` across energies below `eps_max`.
+    let sig_tbl = super::IpHoleSelfEnergy::build(cs, cc, c).unwrap();
+    let n1 = coupled.singles.len();
+    let n2 = n - n1;
+    if n2 > 0 {
+        let b = coupled.h.submatrix(0, n1, n1, n2).to_owned();
+        let c_mat = coupled.h.submatrix(n1, 0, n2, n1).to_owned();
+        let d = coupled.h.submatrix(n1, n1, n2, n2).to_owned();
+        for &offset in &[0.05, 0.35, 1.5, 8.0] {
+            let eps = sig_tbl.eps_max - offset;
+            let got = sig_tbl.eval(eps);
+            let shifted = colmat::Mat::from_fn(n2, n2, |r, col| {
+                if r == col {
+                    eps - d[(r, col)]
+                } else {
+                    -d[(r, col)]
+                }
+            });
+            let x = crate::linalg::LuFactor::new(&shifted).solve_mat(&c_mat).unwrap();
+            let want = crate::linalg::matmul(&b, &x);
+            let mut max_sig_err = 0.0_f64;
+            for col in 0..n1 {
+                for row in 0..n1 {
+                    max_sig_err = max_sig_err.max((got[(row, col)] - want[(row, col)]).abs());
+                }
+            }
+            assert!(
+                max_sig_err < 1e-12,
+                "IpHoleSelfEnergy resolvent error {max_sig_err:.3e} at eps={eps:.4} (kappa={})",
+                cs.orbs[c].kappa
+            );
+        }
+        // Also verify the adaptive Block-Arnoldi projection path directly against exact LU.
+        let max_1h_diag = (0..n1).map(|i| coupled.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+        let (arn_eps_max, poles, residues) =
+            super::build_arnoldi_self_energy(&b, &c_mat, &d, max_1h_diag)
+                .expect("Block-Arnoldi self-energy failed to converge");
+        assert!(
+            (arn_eps_max - sig_tbl.eps_max).abs() < 1e-4,
+            "Arnoldi eps_max {arn_eps_max} vs exact {}",
+            sig_tbl.eps_max
+        );
+        for &offset in &[0.05, 0.35, 1.5, 8.0] {
+            let eps = arn_eps_max.min(sig_tbl.eps_max) - offset;
+            let got = super::spectral_ip_self_energy(n1, &poles, &residues, eps);
+            let want = super::direct_ip_self_energy(&b, &c_mat, &d, eps).unwrap();
+            let mut max_err = 0.0_f64;
+            for col in 0..n1 {
+                for row in 0..n1 {
+                    max_err = max_err.max((got[(row, col)] - want[(row, col)]).abs());
+                }
+            }
+            assert!(
+                max_err < 1e-11,
+                "Block-Arnoldi self-energy error {max_err:.3e} at eps={eps:.4} (kappa={})",
+                cs.orbs[c].kappa
+            );
+        }
+    }
 }
 
 fn check_atom(z: u32, mass: u32, charge: u32, virtual_shells: usize, targets: &[(usize, i32)]) {

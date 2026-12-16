@@ -25,7 +25,8 @@ use crate::constants::{
     H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
 };
 use crate::dcb::closed_channel_e1::{
-    solve_closed_channel_e1_cached, ClosedChannelE1Config, ClosedChannelE1Table, ClosedChannelKey,
+    closed_channel_e1_supported, solve_closed_channel_e1_cached, ClosedChannelE1Config,
+    ClosedChannelE1Table, ClosedChannelKey,
 };
 use crate::dcb::divalent_e1::{
     low_n_e1_supported, solve_low_n_e1_cached, LowNE1Config, LowNE1Table,
@@ -130,6 +131,7 @@ impl DivalentLevel {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum E1Source {
+    DeaEomCcsd,
     Ci,
     StoredLiterature,
     Coulomb,
@@ -140,6 +142,7 @@ impl E1Source {
     /// Computation or stored source that supplied the amplitude.
     pub const fn method(self) -> Method {
         match self {
+            Self::DeaEomCcsd => Method::DeaEomCcsd,
             Self::Ci => Method::DcbCi,
             Self::StoredLiterature => Method::StoredCatalog,
             Self::Coulomb | Self::CoulombLowLevel => Method::CoulombRadial,
@@ -149,6 +152,7 @@ impl E1Source {
     /// Name used in command output.
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::DeaEomCcsd => "dea_eom_ccsd",
             Self::Ci => "ci",
             Self::StoredLiterature => "stored_literature",
             Self::Coulomb => "coulomb",
@@ -923,7 +927,7 @@ impl DivalentAtom {
     fn reduced_e1_with_source(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (f64, E1Source) {
         let (source, amplitude) = self.e1_dispatch(lv1, lv2);
         let d = match (source, amplitude) {
-            (E1Source::Ci, Some(d)) => {
+            (E1Source::DeaEomCcsd | E1Source::Ci, Some(d)) => {
                 let coulomb = self.coulomb_e1(lv1, lv2);
                 if coulomb < 0.0 {
                     -d.abs()
@@ -942,13 +946,51 @@ impl DivalentAtom {
         self.e1_dispatch(lv1, lv2).0
     }
 
-    /// Reason the CI table was unavailable, if a pair has already requested it.
+    /// Reason the low-`n` `DEA-EOM-CCSD` table was unavailable, if already requested.
     pub fn e1_table_error(&self) -> Option<&str> {
         self.low_n_e1.get()?.as_ref().err().map(String::as_str)
     }
 
+    fn low_n_e1_table(&self) -> &Result<LowNE1Table, String> {
+        let levels =
+            &self.data.mqdt.as_ref().expect("divalent atom requires MQDT data").low_n_levels_cm;
+        self.low_n_e1.get_or_init(|| {
+            solve_low_n_e1_cached(
+                self.data.atomic_number(),
+                self.data.mass_amu.value.round() as u32,
+                Some(levels),
+                &LowNE1Config::default(),
+                self.cache_dir.as_deref(),
+            )
+        })
+    }
+
+    /// Populate the correlated four-component `DEA-EOM-CCSD` Landé `g_J` factor for a low-lying
+    /// valence level with `J > 0` when supported (capturing intermediate-coupling and core-excited
+    /// perturber mixing such as `174Yb 6s6p 1P1 / 4f^{13} 5d 6s^2`). Leaves `J = 0`, Rydberg
+    /// levels, and unsupported species untouched.
+    pub fn resolve_correlated_gj(&self, lv: &mut DivalentLevel) {
+        if lv.j <= 0.0 || !low_n_e1_supported(self.data.atomic_number()) {
+            return;
+        }
+        let Some(mqdt) = self.data.mqdt.as_ref() else {
+            return;
+        };
+        let label = lv.display_label();
+        if !mqdt.low_n_levels_cm.contains_key(&label) {
+            return;
+        }
+        if let Some(gj) = self.low_n_e1_table().as_ref().ok().and_then(|t| t.lande_gj(&label)) {
+            lv.lande_gj = gj;
+            lv.field_methods.insert("lande_gj".into(), vec![Method::DeaEomCcsd]);
+        }
+    }
+
     fn e1_dispatch(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (E1Source, Option<f64>) {
-        if lv1.l.abs_diff(lv2.l) != 1 || (lv1.j - lv2.j).abs() > 1.0 + 1.0e-9 {
+        if lv1.l.abs_diff(lv2.l) != 1
+            || (lv1.j - lv2.j).abs() > 1.0 + 1.0e-9
+            || (lv1.j == 0.0 && lv2.j == 0.0)
+        {
             return (E1Source::Coulomb, Some(0.0));
         }
         let levels =
@@ -956,17 +998,10 @@ impl DivalentAtom {
         let (a, b) = (lv1.display_label(), lv2.display_label());
         let (low_a, low_b) = (levels.contains_key(&a), levels.contains_key(&b));
         if low_a && low_b {
-            let table = self.low_n_e1.get_or_init(|| {
-                solve_low_n_e1_cached(
-                    self.data.atomic_number(),
-                    self.data.mass_amu.value.round() as u32,
-                    Some(levels),
-                    &LowNE1Config::default(),
-                    self.cache_dir.as_deref(),
-                )
-            });
-            if let Some(d) = table.as_ref().ok().and_then(|table| table.amplitude(&a, &b)) {
-                return (E1Source::Ci, Some(d));
+            if let Some(d) =
+                self.low_n_e1_table().as_ref().ok().and_then(|table| table.amplitude(&a, &b))
+            {
+                return (E1Source::DeaEomCcsd, Some(d));
             }
         }
         if let Some(d_known) = self.low_lying_resonance_e1(lv1, lv2) {
@@ -1065,6 +1100,7 @@ impl DivalentAtom {
                 crate::provenance::ElectronicDataSource::SuppliedExternal
             };
             let method = match source {
+                E1Source::DeaEomCcsd => "four-component relativistic DEA-EOM-CCSD(2p+3p1h) on the X^{2+} CCSD core with (4p2h) IP hole self-energy and MP2 CBS remainder",
                 E1Source::Ci => "four-component frozen-core Dirac–Fock FE-DVR basis, two-valence CI with Brueckner orbitals and static RPA dressing",
                 E1Source::CoulombLowLevel => "one-electron Coulomb integral used for a low-lying level, outside its tested range",
                 _ => "channel-weighted MQDT + Simpson Numerov E1 integral",
@@ -1558,7 +1594,9 @@ impl DivalentAtom {
         steps: usize,
         dn: usize,
     ) -> Result<ZeemanResult> {
-        let lv0 = self.level(n0, l0, s0, j0)?;
+        let mut lv0 = self.level(n0, l0, s0, j0)?;
+        #[cfg(not(target_arch = "wasm32"))]
+        self.resolve_correlated_gj(&mut lv0);
         let n_lo = n0.saturating_sub(dn).max(6);
         let n_hi = n0 + dn;
         let l_max = (l0 + 4).min(6);
@@ -1578,10 +1616,10 @@ impl DivalentAtom {
                         if mj.abs() > j + 1.0e-9 {
                             continue;
                         }
-                        if let Ok(lv) = self.level(n, l, s, j) {
-                            if n == n0 && l == l0 && s == s0 && (j - j0).abs() < 1.0e-6 {
-                                target_idx = basis.len();
-                            }
+                        if n == n0 && l == l0 && s == s0 && (j - j0).abs() < 1.0e-6 {
+                            target_idx = basis.len();
+                            basis.push(lv0.clone());
+                        } else if let Ok(lv) = self.level(n, l, s, j) {
                             basis.push(lv);
                         }
                     }
@@ -2355,7 +2393,7 @@ impl DivalentAtom {
         if lv0.closed_channel_fractions.iter().all(|&f| f <= 1.0e-5) {
             return;
         }
-        if !low_n_e1_supported(self.data.atomic_number()) {
+        if !closed_channel_e1_supported(self.data.atomic_number()) {
             return;
         }
         let Some(mqdt) = self.data.mqdt.as_ref() else {

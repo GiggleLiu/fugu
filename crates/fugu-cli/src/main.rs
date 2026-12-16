@@ -501,10 +501,10 @@ pub(crate) enum Commands {
             default_value_if("ccsdpt", "true", "4"),
             default_value_if("c6", "true", "2"),
             default_value_if("cc", "true", "3"),
-            default_value_if("divalent_e1", "true", "6"))]
+            default_value_if("divalent_e1", "true", "4"))]
         l_max: usize,
         /// Number of sinh B-spline knot spans
-        #[arg(long, default_value_t = DcbConfig::COMMAND_N_SPANS, default_value_if("divalent_e1", "true", "36"))]
+        #[arg(long, default_value_t = DcbConfig::COMMAND_N_SPANS, default_value_if("divalent_e1", "true", "32"))]
         n_spans: usize,
         /// Number of virtual orbitals per kappa in the active space (12 for --cc --c6)
         #[arg(long, default_value_t = DcbConfig::COMMAND_N_VIRT,
@@ -517,7 +517,7 @@ pub(crate) enum Commands {
             long,
             default_value = "45.0",
             default_value_if("cc", "true", None),
-            default_value_if("divalent_e1", "true", "26"),
+            default_value_if("divalent_e1", "true", "40"),
             allow_negative_numbers = true
         )]
         r_max: Option<f64>,
@@ -530,15 +530,12 @@ pub(crate) enum Commands {
         /// Compute the four-component low-lying two-valence E1 table
         #[arg(long, requires = "mass_number", conflicts_with_all = ["cc", "divalent_clock", "ccsdpt", "bloch_qdt", "bloch_mqdt", "df_only", "frozen_core", "no_qed", "no_breit", "gaunt_only", "ion_charge", "qed_model", "core_min_ha", "n_virt"])]
         divalent_e1: bool,
-        /// Match CI roots to this isotope's catalog and include measured-frequency E1 rates
+        /// Match DEA-EOM-CCSD roots to this isotope's catalog and include measured-frequency E1 rates
         #[arg(long, requires = "divalent_e1")]
         atom: Option<String>,
-        /// Valence orbitals per kappa for l <= 2 in the low-lying E1 table
+        /// Maximum retained virtual natural orbitals per kappa (l <= 2) in the low-lying E1 table
         #[arg(long, requires = "divalent_e1")]
         n_orb: Option<usize>,
-        /// Evaluate the E1 RPA operator at each CI transition frequency
-        #[arg(long, hide = true, requires = "divalent_e1")]
-        rpa_at_transition: bool,
         /// Keep shallow core shells frozen in `--divalent-clock` mode (ablation against open-core `2v + 3p1h`)
         #[arg(long)]
         frozen_core: bool,

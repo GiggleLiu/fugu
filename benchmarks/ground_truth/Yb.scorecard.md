@@ -1,4 +1,4 @@
-470 judged: 325 pass, 140 fail, 5 no answer. 175 shown for information. 238 not yet mapped.
+476 judged: 339 pass, 132 fail, 5 no answer. 169 shown for information. 238 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -205,49 +205,49 @@ N = 3, median r = 285.498, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 22, median r = 695.077, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
+N = 22, median r = 705.418, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.253158 | 0 | 0 | 0 | 3 | 19 | — |
+| hyperfine_constant | rel 0.248804 | 0 | 0 | 0 | 3 | 19 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025 | -2038.3 MHz | 0.110000 | -2001.54 | 36.7645 | 334.223 | fail |  |  |
-| yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025 | 1313.8 MHz | 3.30000 | 1030.56 | -283.239 | 85.8299 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.banerjee2003 | -213.08 MHz | 0.470000 | -525.955 | -312.875 | 665.692 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.berends1992.kleinert2016 | -213 MHz | 10.0000 | -525.955 | -312.955 | 31.2955 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016 | -206 MHz | 1.60000 | -525.955 | -319.955 | 199.972 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.chaiko1966.kleinert2016 | -211 MHz | 1.00000 | -525.955 | -314.955 | 314.955 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016 | -214.173 MHz | 0.0530000 | -525.955 | -311.782 | 5882.68 | info |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.deilamian1993.kleinert2016 | -201.2 MHz | 2.80000 | -525.955 | -324.755 | 115.984 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.grundevik1979.kleinert2016 | -213.4 MHz | 3.00000 | -525.955 | -312.555 | 104.185 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016 | -212.33 MHz | 0.300000 | -525.955 | -313.625 | 1045.42 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.kroeze2025 | -214.06 MHz | 0.170000 | -525.955 | -311.895 | 1834.68 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.liening1985.kleinert2016 | -211 MHz | 1.00000 | -525.955 | -314.955 | 314.955 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_3p1.a.atkinson2019 | 3957.754 MHz | 0.0340000 | 3510.50 | -447.255 | 13154.6 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_3p1.a.kroeze2025 | 3957.85 MHz | 0.0500000 | 3510.50 | -447.351 | 8947.02 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019 | 3957.781 MHz | 0.0630000 | 3510.50 | -447.282 | 7099.72 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_3p2.a.kroeze2025 | 2680.9 MHz | 2.00000 | 2480.07 | -200.827 | 100.414 | fail |  |  |
-| yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025 | 6838.41 MHz | 0.260000 | 6435.08 | -403.333 | 1551.28 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_1p1.a.banerjee2003 | 57.91 MHz | 0.120000 | 144.845 | 86.9353 | 724.461 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_1p1.b.banerjee2003 | 610.47 MHz | 0.840000 | 712.260 | 101.790 | 121.179 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_3p1.a.atkinson2019 | -1094.361 MHz | 0.0110000 | -966.818 | 127.543 | 11594.8 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019 | -1094.328 MHz | 0.0190000 | -966.818 | 127.510 | 6711.05 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019 | -826.351 MHz | 0.0790000 | -617.260 | 209.091 | 2646.73 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019 | -826.635 MHz | 0.0670000 | -617.260 | 209.375 | 3125.01 | fail |  |  |
+| yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025 | -2038.3 MHz | 0.110000 | -2006.19 | 32.1126 | 291.932 | fail |  |  |
+| yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025 | 1313.8 MHz | 3.30000 | 1075.18 | -238.624 | 72.3104 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.banerjee2003 | -213.08 MHz | 0.470000 | -530.633 | -317.553 | 675.644 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.berends1992.kleinert2016 | -213 MHz | 10.0000 | -530.633 | -317.633 | 31.7633 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016 | -206 MHz | 1.60000 | -530.633 | -324.633 | 202.895 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.chaiko1966.kleinert2016 | -211 MHz | 1.00000 | -530.633 | -319.633 | 319.633 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016 | -214.173 MHz | 0.0530000 | -530.633 | -316.460 | 5970.94 | info |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.deilamian1993.kleinert2016 | -201.2 MHz | 2.80000 | -530.633 | -329.433 | 117.655 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.grundevik1979.kleinert2016 | -213.4 MHz | 3.00000 | -530.633 | -317.233 | 105.744 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016 | -212.33 MHz | 0.300000 | -530.633 | -318.303 | 1061.01 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.kroeze2025 | -214.06 MHz | 0.170000 | -530.633 | -316.573 | 1862.19 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.liening1985.kleinert2016 | -211 MHz | 1.00000 | -530.633 | -319.633 | 319.633 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_3p1.a.atkinson2019 | 3957.754 MHz | 0.0340000 | 3517.20 | -440.555 | 12957.5 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_3p1.a.kroeze2025 | 3957.85 MHz | 0.0500000 | 3517.20 | -440.651 | 8813.01 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019 | 3957.781 MHz | 0.0630000 | 3517.20 | -440.582 | 6993.36 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_3p2.a.kroeze2025 | 2680.9 MHz | 2.00000 | 2481.27 | -199.634 | 99.8168 | fail |  |  |
+| yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025 | 6838.41 MHz | 0.260000 | 6436.47 | -401.936 | 1545.91 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_1p1.a.banerjee2003 | 57.91 MHz | 0.120000 | 146.133 | 88.2231 | 735.192 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_1p1.b.banerjee2003 | 610.47 MHz | 0.840000 | 707.973 | 97.5032 | 116.075 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_3p1.a.atkinson2019 | -1094.361 MHz | 0.0110000 | -968.662 | 125.699 | 11427.1 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019 | -1094.328 MHz | 0.0190000 | -968.662 | 125.666 | 6613.98 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019 | -826.351 MHz | 0.0790000 | -620.858 | 205.493 | 2601.17 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019 | -826.635 MHz | 0.0670000 | -620.858 | 205.777 | 3071.29 | fail |  |  |
 
 ## hyperfine_splitting
 
-N = 1, median r = 0.967096, within 1: 1, within 3: 1, within 10: 1.
+N = 1, median r = 0.867412, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.0220511 | 0 | 0 | 0 | 1 | 0 | — |
+| hyperfine_splitting | rel 0.0197781 | 0 | 0 | 0 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171.hyperfine_splitting.5d6s_3d1.beloy2012 | 3.07 GHz | 0.0700000 | 3.00230 | -0.0676968 | 0.967096 | pass |  |  |
+| yb171.hyperfine_splitting.5d6s_3d1.beloy2012 | 3.07 GHz | 0.0700000 | 3.00928 | -0.0607189 | 0.867412 | pass |  |  |
 
 ## ionization_energy
 
@@ -350,19 +350,19 @@ N = 71, median r = 3.16551, within 1: 17 (23.9%), within 3: 35 (49.3%), within 1
 
 ## lande_g_factor
 
-N = 94, median r = 0.893781, within 1: 51 (54.3%), within 3: 81 (86.2%), within 10: 93 (98.9%).
+N = 94, median r = 0.893781, within 1: 52 (55.3%), within 3: 85 (90.4%), within 10: 94 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | rel 0.0138423 | 0 | 0 | 34 | 59 | 1 | — |
+| g_factor | rel 0.0129312 | 0 | 1 | 36 | 56 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.g_factor.6s6p_1p1.baumann1968.kroeze2025 | 1.035 | 0.00500000 | 1.00000 | -0.0350000 | 7.00000 | fail |  |  |
-| yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003 | 1.035 | 0.00500000 | 1.00000 | -0.0350000 | 7.00000 | fail |  |  |
-| yb.g_factor.6s6p_3p1.kroeze2025 | 1.49282 | 3.10000e-5 | 1.50116 | 0.00833965 | 269.021 | fail |  |  |
-| yb.g_factor.6s7s_3s1.kroeze2025 | 2.01 | 0.0100000 | 2.00232 | -0.00768070 | 0.768070 | pass |  |  |
-| yb171.g_factor.6s6p_1p1.banerjee2003 | 1.034 | 0.00700000 | 1.00000 | -0.0340000 | 4.85714 | fail | n/a | n/a |
+| yb.g_factor.6s6p_1p1.baumann1968.kroeze2025 | 1.035 | 0.00500000 | 1.02769 | -0.00730906 | 1.46181 | pass |  |  |
+| yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003 | 1.035 | 0.00500000 | 1.02769 | -0.00730906 | 1.46181 | pass |  |  |
+| yb.g_factor.6s6p_3p1.kroeze2025 | 1.49282 | 3.10000e-5 | 1.49273 | -8.85153e-5 | 2.85533 | pass |  |  |
+| yb.g_factor.6s7s_3s1.kroeze2025 | 2.01 | 0.0100000 | 2.00244 | -0.00756152 | 0.756152 | pass |  |  |
+| yb171.g_factor.6s6p_1p1.banerjee2003 | 1.034 | 0.00700000 | 1.02770 | -0.00630168 | 0.900239 | pass | n/a | n/a |
 | yb171.g_factor.d_f3-2.nu30.1979349.peper2025 | 0.761 dimensionless | 0.0200000 | 0.745596 | -0.0154044 | 0.770221 | pass | n/a | n/a |
 | yb171.g_factor.d_f3-2.nu34.2868850.peper2025 | 1.222 dimensionless | 0.0200000 | 1.22506 | 0.00305606 | 0.152803 | pass | n/a | n/a |
 | yb171.g_factor.d_f3-2.nu38.1441024.peper2025 | 0.808 dimensionless | 0.0200000 | 0.771499 | -0.0365014 | 1.82507 | pass | n/a | n/a |
@@ -503,41 +503,41 @@ N = 1, median r = 1.87045, within 1: 0, within 3: 1, within 10: 1.
 
 ## radiative_lifetime
 
-N = 8, median r = 6.83958, within 1: 2, within 3: 2, within 10: 8.
+N = 10, median r = 2.35538, within 1: 2 (20.0%), within 3: 8 (80.0%), within 10: 8 (80.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.403902 | 0 | 0 | 1 | 1 | 6 | — |
+| lifetime | rel 0.0889695 | 0 | 0 | 1 | 5 | 4 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.lifetime.5d6s_1d2.bowers1996.porsev1999 | 6700 ns | 500.000 | 2683.59 | -4016.41 | 8.03282 | fail |  |  |
-| yb.lifetime.5d6s_3d1.bowers1996.porsev1999 | 380 ns | 30.0000 | 401.169 | 21.1688 | 0.705628 | pass |  |  |
-| yb.lifetime.5d6s_3d1.kroeze2025 | 332 ns | 11.0000 | 401.169 | 69.1688 | 6.28808 | fail |  |  |
-| yb.lifetime.5d6s_3d2.bowers1996.porsev1999 | 460 ns | 30.0000 | 456.137 | -3.86251 | 0.128750 | pass |  |  |
-| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.46269 | -0.00131356 | 0.119414 | info |  |  |
-| yb.lifetime.6s6p_3p1.kroeze2025 | 872.6 ns | 1.90000 | 859.049 | -13.5509 | 7.13206 | info |  |  |
-| yb.lifetime.6s7s_1s0.bai1987.porsev1999 | 45.8 ns | 1.00000 | 36.2998 | -9.50020 | 9.50020 | fail |  |  |
-| yb.lifetime.6s7s_3s1.baumann1985.porsev1999 | 15.9 ns | 1.90000 | 26.3648 | 10.4648 | 5.50781 | fail |  |  |
-| yb.lifetime.6s7s_3s1.kroeze2025 | 13.8 ns | 1.70000 | 26.3648 | 12.5648 | 7.39108 | fail |  |  |
-| yb.lifetime.6s7s_3s1.lange1970.porsev1999 | 12.5 ns | 1.50000 | 26.3648 | 13.8648 | 9.24323 | fail |  |  |
+| yb.lifetime.5d6s_1d2.bowers1996.porsev1999 | 6700 ns | 500.000 | 7593.57 | 893.571 | 1.78714 | pass |  |  |
+| yb.lifetime.5d6s_3d1.bowers1996.porsev1999 | 380 ns | 30.0000 | 306.962 | -73.0378 | 2.43459 | pass |  |  |
+| yb.lifetime.5d6s_3d1.kroeze2025 | 332 ns | 11.0000 | 306.962 | -25.0378 | 2.27616 | pass |  |  |
+| yb.lifetime.5d6s_3d2.bowers1996.porsev1999 | 460 ns | 30.0000 | 371.484 | -88.5160 | 2.95053 | pass |  |  |
+| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.01848 | -0.445523 | 40.5020 | fail |  |  |
+| yb.lifetime.6s6p_3p1.kroeze2025 | 872.6 ns | 1.90000 | 845.918 | -26.6817 | 14.0430 | fail |  |  |
+| yb.lifetime.6s7s_1s0.bai1987.porsev1999 | 45.8 ns | 1.00000 | 43.2006 | -2.59938 | 2.59938 | pass |  |  |
+| yb.lifetime.6s7s_3s1.baumann1985.porsev1999 | 15.9 ns | 1.90000 | 13.7050 | -2.19498 | 1.15526 | pass |  |  |
+| yb.lifetime.6s7s_3s1.kroeze2025 | 13.8 ns | 1.70000 | 13.7050 | -0.0949847 | 0.0558733 | pass |  |  |
+| yb.lifetime.6s7s_3s1.lange1970.porsev1999 | 12.5 ns | 1.50000 | 13.7050 | 1.20502 | 0.803344 | pass |  |  |
 
 ## reduced_e1
 
-N = 2, median r = 5.65115, within 1: 1, within 3: 1, within 10: 1.
+N = 6, median r = 1.39315, within 1: 3, within 3: 5, within 10: 6.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| reduced_e1 | rel 0.506870 | 0 | 0 | 0 | 1 | 1 | — |
+| reduced_e1 | rel 0.0296581 | 0 | 0 | 2 | 3 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999 | 4.13 a.u. | 0.100000 | 4.14800 | 0.0180000 | 0.180000 | info |  |  |
-| yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999 | 0.553 a.u. | 0.0130000 | 0.544000 | -0.00900000 | 0.692308 | info |  |  |
-| yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999 | 0.549 a.u. | 0.00400000 | 0.544000 | -0.00500000 | 1.25000 | info |  |  |
-| yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999 | 2.2 a.u. | 0.100000 | 2.23023 | 0.0302293 | 0.302293 | pass |  |  |
-| yb.reduced_e1.6s6p_3p1-6s7s_1s0.bai1987.porsev1999 | 0.22 a.u. | 0.0200000 | 0.00000 | -0.220000 | 11.0000 | fail |  |  |
-| yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542 a.u. | 0.00200000 | 0.544000 | 0.00200000 | 1.00000 | info | n/a | n/a |
+| yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999 | 4.13 a.u. | 0.100000 | 4.32769 | 0.197687 | 1.97687 | pass |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999 | 0.553 a.u. | 0.0130000 | 0.548206 | -0.00479415 | 0.368781 | pass |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999 | 0.549 a.u. | 0.00400000 | 0.548206 | -0.000794148 | 0.198537 | pass |  |  |
+| yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999 | 2.2 a.u. | 0.100000 | 2.49126 | 0.291262 | 2.91262 | pass |  |  |
+| yb.reduced_e1.6s6p_3p1-6s7s_1s0.bai1987.porsev1999 | 0.22 a.u. | 0.0200000 | 0.236189 | 0.0161887 | 0.809433 | pass |  |  |
+| yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542 a.u. | 0.00200000 | 0.548206 | 0.00620585 | 3.10293 | fail | n/a | n/a |
 
 ## stark_polarizability
 
@@ -821,17 +821,17 @@ N = 90, median r = 1.09217, within 1: 42 (46.7%), within 3: 66 (73.3%), within 1
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | c6 | 4 | 2 | 0 |  | rel 0.726133 | 0 | 0 | 0 | 0 | 1 | — |
-| g_factor | 155 | 94 | 0 |  | rel 0.0138423 | 0 | 0 | 34 | 59 | 1 | — |
-| hyperfine_constant | 29 | 23 | 0 | 6 rows | rel 0.253158 | 0 | 0 | 0 | 3 | 19 | — |
-| hyperfine_splitting | 6 | 1 | 0 | 1 row | rel 0.0220511 | 0 | 0 | 0 | 1 | 0 | — |
+| g_factor | 155 | 94 | 0 |  | rel 0.0129312 | 0 | 1 | 36 | 56 | 1 | — |
+| hyperfine_constant | 29 | 23 | 0 | 6 rows | rel 0.248804 | 0 | 0 | 0 | 3 | 19 | — |
+| hyperfine_splitting | 6 | 1 | 0 | 1 row | rel 0.0197781 | 0 | 0 | 0 | 1 | 0 | — |
 | ionization_energy | 12 | 3 | 0 |  | rel 3.60803e-9 | 2 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 114 | 75 | 0 | 39 rows | abs 0.914402 MHz | — | — | — | — | — | 0 |
 | level_energy | 181 | 56 | 0 |  | rel 1.75082e-6 | 5 | 7 | 0 | 0 | 0 | — |
-| lifetime | 40 | 10 | 0 |  | rel 0.403902 | 0 | 0 | 1 | 1 | 6 | — |
+| lifetime | 40 | 10 | 0 |  | rel 0.0889695 | 0 | 0 | 1 | 5 | 4 | — |
 | magic_wavelength | 14 | 2 | 0 |  | rel 3.70834 | 0 | 0 | 0 | 0 | 2 | — |
 | other:blockade_radius | 1 | 1 | 0 |  | rel 0.187045 | 0 | 0 | 0 | 0 | 1 | — |
 | polarizability | 7 | 3 | 0 |  | rel 0.00587552 | 0 | 0 | 3 | 0 | 0 | — |
-| reduced_e1 | 16 | 6 | 0 |  | rel 0.506870 | 0 | 0 | 0 | 1 | 1 | — |
+| reduced_e1 | 16 | 6 | 0 |  | rel 0.0296581 | 0 | 0 | 2 | 3 | 1 | — |
 | stark_polarizability | 156 | 156 | 0 |  | rel 0.0333626 | 0 | 0 | 32 | 98 | 26 | — |
 | transition_frequency | 293 | 213 | 10 |  | rel 3.62763e-6 | 20 | 69 | 1 | 0 | 0 | — |
 
@@ -912,12 +912,6 @@ Unmapped quantities: 33. Unmapped measured rows: 468.
 ## No answer reasons
 
 - `yb.c6.6s2_1s0-6s2_1s0.kitagawa2008.safronova2012`. Error: pair interaction not available for 174Yb 6_1S0. This state is outside the Rydberg model domain, and there is no applicable imaginary-frequency polarizability method for this pair.
-- `yb.lifetime.6s6p_1p1.kroeze2025`. fugu returns a stored literature value
-- `yb.lifetime.6s6p_3p1.kroeze2025`. fugu returns a stored literature value
-- `yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999`. fugu returns a stored literature value
-- `yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999`. fugu returns a stored literature value
-- `yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999`. fugu returns a stored literature value
-- `yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012`. fugu returns a stored literature value
 - `yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016`. Error: FJ label 6_1S0_F1/2 cannot use an isolated principal-n window across the ionic thresholds; candidate roots: none
 - `yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016`. Error: FJ label 6_1S0_F1/2 cannot use an isolated principal-n window across the ionic thresholds; candidate roots: none
 - `yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005`. Error: FJ label 6_1S0_F1/2 cannot use an isolated principal-n window across the ionic thresholds; candidate roots: none

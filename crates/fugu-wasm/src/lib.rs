@@ -508,7 +508,7 @@ fn dispatch(req: Request) -> Result<Value> {
                         let (a, b) = (lv1.display_label(), lv2.display_label());
                         if low_levels.is_some_and(|m| m.contains_key(&a) && m.contains_key(&b)) {
                             bail!(
-                                "Low-lying divalent CI+RPA E1 transitions for {} require native CLI: run `fugu transition {} {} {}` (fixed low-lying lines are also shown on the Element Card and Datasheet).",
+                                "Low-lying divalent DEA-EOM-CCSD E1 transitions for {} require native CLI: run `fugu transition {} {} {}` (fixed low-lying lines are also shown on the Element Card and Datasheet).",
                                 atom.data.species,
                                 atom.data.species,
                                 state1,
@@ -589,7 +589,7 @@ fn dispatch(req: Request) -> Result<Value> {
                             .is_some_and(|m| m.low_n_levels_cm.contains_key(&lbl))
                         {
                             bail!(
-                                "Low-lying divalent CI+RPA lifetime for {} {lbl} requires native CLI: run `fugu lifetime {} {lbl} --temp {temp_k}` (low-lying lifetimes are shown on the Element Card).",
+                                "Low-lying divalent DEA-EOM-CCSD lifetime for {} {lbl} requires native CLI: run `fugu lifetime {} {lbl} --temp {temp_k}` (low-lying lifetimes are shown on the Element Card).",
                                 atom.data.species,
                                 atom.data.species
                             );

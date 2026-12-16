@@ -172,20 +172,21 @@ fn test_beryllium_dea_properties() -> Result<()> {
     .unwrap_err();
     assert!(pol_err.to_string().contains("polarizabilit"), "{pol_err}");
 
-    // An inadequate n_fno=1 basis where the lowest J=0 even root is not ns^2-dominated must not
-    // be mislabeled as "1S0".
-    let tiny = compute_cc_properties(&CcConfig {
-        z: 4,
-        mass_number: Some(9),
-        l_max: 1,
-        n_fno: 1,
-        n_spans: 16,
-        r_max: Some(25.0),
+    // Ti^{2+} ([Ar] 3d^2 ground configuration over the 18-electron Ar core) has a J=0 even
+    // root dominated by 3d^2 rather than ns^2, so it must not be mislabeled as "1S0".
+    let ti2 = compute_cc_properties(&CcConfig {
+        z: 22,
+        mass_number: Some(48),
+        ion_charge: 2,
+        l_max: 2,
+        n_fno: 2,
+        n_spans: 12,
+        r_max: Some(18.0),
         include_polarizability: false,
         use_dea: true,
         ..Default::default()
     })?;
-    assert_eq!(tiny.states[0].label, "J=0 even #0");
+    assert_eq!(ti2.states[0].label, "J=0 even #0");
 
     let cancel = CancelToken::new();
     cancel.cancel();

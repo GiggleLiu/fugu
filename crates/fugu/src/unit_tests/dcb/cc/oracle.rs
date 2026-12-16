@@ -546,8 +546,10 @@ fn helium_fci(
     odd: &Projection,
     response: &EeResponse,
 ) {
-    let (eg, vg) = symmetric_eigen(&bare_matrix(&even.dets, &even.dets, &o.hn, o.constant));
-    let (eo, vo) = symmetric_eigen(&bare_matrix(&odd.dets, &odd.dets, &o.hn, o.constant));
+    // Use normal-ordered Slater–Condon matrix elements so subtracting large 1s core energies
+    // does not inject roundoff across the 1.4e-5 Ha 3P1–1P1 splitting in the 30 a0 box.
+    let (eg, vg) = symmetric_eigen(&normal_hamiltonian(cs, o, &even.dets));
+    let (eo, vo) = symmetric_eigen(&normal_hamiltonian(cs, o, &odd.dets));
     close(cc.e_corr_core_au, eg[0], 1e-12, "FCI ground energy");
     let dipoles =
         matmul_tr_a(&vo, &matmul(&bare_matrix(&odd.dets, &even.dets, &dipole(cs, o), 0.0), &vg));
@@ -570,7 +572,7 @@ fn helium_fci(
                 // roundoff in a full fixed-projection eigensolve. Resolve J
                 // using the independent determinant coupling coefficients.
                 let u = angular_matrix(o, &sector, &odd.dets);
-                let h = bare_matrix(&odd.dets, &odd.dets, &o.hn, o.constant);
+                let h = normal_hamiltonian(cs, o, &odd.dets);
                 let (_, coeff) = symmetric_eigen(&matmul_tr_a(&u, &matmul(&h, &u)));
                 let d = matmul_tr_a(&matmul(&u, &coeff), &source);
                 for (ix, root) in roots.iter().enumerate() {

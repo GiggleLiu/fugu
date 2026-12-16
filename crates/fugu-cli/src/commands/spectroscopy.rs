@@ -287,8 +287,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     println!("  est. 1σ          {}", unc.basis);
                 }
             } else {
-                let atom = DivalentAtom::new(data)?;
-                let lv = atom.level(sp.n, sp.l, sp.s.round() as usize, sp.j)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
+                let mut lv = atom.level(sp.n, sp.l, sp.s.round() as usize, sp.j)?;
+                atom.resolve_correlated_gj(&mut lv);
                 let unc = divalent_level_unc(&atom.data, &lv);
                 if cli.json {
                     #[derive(Serialize)]

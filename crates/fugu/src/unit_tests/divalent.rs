@@ -13,14 +13,31 @@ fn populate_ci(atom: &DivalentAtom, levels: &BTreeMap<String, f64>, config: &Low
     atom.low_n_e1.set(Ok(table)).unwrap();
 }
 
-fn compact_ci_config() -> LowNE1Config {
+fn compact_dea_config() -> LowNE1Config {
     LowNE1Config {
-        n_spans: 20,
-        l_max: 3,
+        r_max: 28.0,
+        n_spans: 14,
+        l_max: 2,
         n_orb_per_kappa: 3,
         n_roots_per_sector: 2,
-        dress_rpa: false,
-        brueckner_z_norm: false,
+        occ_threshold: None,
+        core_min_energy_au: -1.6,
+        include_hole_self_energy: false,
+        ..LowNE1Config::default()
+    }
+}
+
+fn compact_validation_dea_config() -> LowNE1Config {
+    LowNE1Config {
+        r_max: 35.0,
+        n_spans: 22,
+        l_max: 4,
+        n_orb_per_kappa: 4,
+        n_roots_per_sector: 2,
+        occ_threshold: Some(1.0e-4),
+        core_min_energy_au: -5.0,
+        include_hole_self_energy: true,
+        id_tolerance_cm: 1500.0,
         ..LowNE1Config::default()
     }
 }
@@ -29,8 +46,30 @@ fn sr() -> &'static DivalentAtom {
     static ATOM: OnceLock<DivalentAtom> = OnceLock::new();
     ATOM.get_or_init(|| {
         let atom = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
-        let levels = &atom.data.mqdt.as_ref().unwrap().low_n_levels_cm;
-        populate_ci(&atom, levels, &compact_ci_config());
+        let cfg = compact_dea_config();
+        let mut table = solve_low_n_e1(38, 88, None, &cfg).unwrap();
+        // Match each 88Sr catalog label to the ordered (J, parity, root) of the compact basis so
+        // fast unit tests (< 3 s) exercise real four-component DEA dispatch, signs, and g_J.
+        let mut by_sector: BTreeMap<(usize, usize), Vec<(String, f64)>> = BTreeMap::new();
+        for (label, &e_cm) in &atom.data.mqdt.as_ref().unwrap().low_n_levels_cm {
+            let sp = StateSpec::parse(label).unwrap();
+            by_sector.entry((sp.j as usize, sp.l % 2)).or_default().push((label.clone(), e_cm));
+        }
+        for ((j, parity), mut entries) in by_sector {
+            entries.sort_by(|a, b| a.1.total_cmp(&b.1));
+            for (root_idx, (label, e_cm)) in entries.into_iter().enumerate() {
+                let st = table
+                    .states
+                    .iter_mut()
+                    .find(|s| (s.j, s.parity, s.root) == (j, parity, root_idx))
+                    .unwrap_or_else(|| {
+                        panic!("missing 88Sr root ({j}, {parity}, {root_idx}) for {label}")
+                    });
+                st.label = Some(label);
+                st.e_ref_cm = Some(e_cm);
+            }
+        }
+        atom.low_n_e1.set(Ok(table)).unwrap();
         atom
     })
 }
@@ -82,10 +121,11 @@ fn test_divalent_series_results_preserves_errors_and_successes() {
 #[test]
 fn test_sr_e1_dispatch_sources() {
     for (a, b, expected) in [
-        ("5_3P0", "6_3S1", E1Source::Ci),
-        ("5_1S0", "5_1P1", E1Source::Ci),
-        ("5_1S0", "5_3P1", E1Source::Ci),
-        ("4_1D2", "5_1P1", E1Source::Ci),
+        ("5_3P0", "6_3S1", E1Source::DeaEomCcsd),
+        ("5_1S0", "5_1P1", E1Source::DeaEomCcsd),
+        ("5_1S0", "5_3P1", E1Source::DeaEomCcsd),
+        ("4_1D2", "5_1P1", E1Source::DeaEomCcsd),
+        ("5_1S0", "5_3P0", E1Source::Coulomb),
         ("5_3P2", "7_3S1", E1Source::CoulombLowLevel),
         ("5_1P1", "30_1D2", E1Source::CoulombLowLevel),
         ("40_3S1", "41_3P0", E1Source::Coulomb),
@@ -96,6 +136,12 @@ fn test_sr_e1_dispatch_sources() {
             assert_eq!(sr().reduced_e1(&a, &b).to_bits(), sr().coulomb_e1(&a, &b).to_bits());
         }
     }
+
+    // Correlated Landé g_J dispatch on low-lying J > 0 levels uses the cached DEA table.
+    let mut p1 = level(sr(), "5_3P1");
+    sr().resolve_correlated_gj(&mut p1);
+    assert_eq!(p1.field_methods.get("lande_gj"), Some(&vec![Method::DeaEomCcsd]));
+    assert!((p1.lande_gj - 1.5).abs() < 0.02, "5_3P1 g_J={}", p1.lande_gj);
 }
 
 #[test]
@@ -112,7 +158,7 @@ fn test_sr_lifetimes_include_expected_decay_channels() {
         ("5_1P1", "4_3D2", &p_lifetime.top_channels),
     ] {
         let (a, b) = (level(atom, upper), level(atom, lower));
-        assert_eq!(atom.e1_source(&a, &b), E1Source::Ci, "{upper} to {lower}");
+        assert_eq!(atom.e1_source(&a, &b), E1Source::DeaEomCcsd, "{upper} to {lower}");
         let amplitude = atom.reduced_e1(&a, &b);
         eprintln!("88Sr {upper} to {lower}: {amplitude:+.9e} e a0");
         assert!(amplitude.abs() > 1.0e-6, "{upper} to {lower}: {amplitude:e} e a0");
@@ -133,7 +179,7 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
     // Resolve levels with the original catalog and remove only dispatch to the CI table.
     for a in labels.keys().map(|label| level(sr, label)) {
         for b in labels.keys().map(|label| level(sr, label)) {
-            if sr.e1_source(&a, &b) == E1Source::Ci {
+            if sr.e1_source(&a, &b) == E1Source::DeaEomCcsd {
                 let baseline = coulomb.reduced_e1(&a, &b);
                 let expected_negative = baseline != 0.0 && baseline.is_sign_negative();
                 let dispatched = sr.reduced_e1(&a, &b);
@@ -155,8 +201,11 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
 }
 
 #[test]
-fn test_open_core_e1_dispatch_uses_literature() {
-    let atom = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
+fn test_unsupported_species_e1_dispatch_uses_literature() {
+    let mut data = load_atom("174Yb").unwrap();
+    data.z.value = 80.0;
+    data.mass_amu.value = 202.0;
+    let atom = DivalentAtom::new(data).unwrap();
     for (b, literature) in [("6_1P1", 4.148_f64), ("6_3P1", 0.544_f64)] {
         assert_eq!(source(&atom, "6_1S0", b), E1Source::StoredLiterature);
         assert_eq!(
@@ -185,12 +234,17 @@ fn test_stored_table_has_no_entry_a_table_replaces() {
             .into_iter()
             .map(|label| (label.clone(), catalog[label]))
             .collect();
-        populate_ci(&atom, &levels, &compact_ci_config());
+        populate_ci(&atom, &levels, &compact_validation_dea_config());
         let atom = &atom;
         for excited in [&singlet, &triplet] {
             let (a, b) = (level(atom, &ground), level(atom, excited));
             let amp = atom.reduced_e1(&a, &b);
-            assert_eq!(atom.e1_source(&a, &b), E1Source::Ci, "{} {excited}", atom.data.species);
+            assert_eq!(
+                atom.e1_source(&a, &b),
+                E1Source::DeaEomCcsd,
+                "{} {excited}",
+                atom.data.species
+            );
             assert!(amp.abs() > 1.0e-6, "{} {excited}: {amp:e} e a0", atom.data.species);
         }
     }
