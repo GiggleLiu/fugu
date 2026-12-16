@@ -171,6 +171,7 @@ pub struct DivalentAtom {
     pub allow_embedded_tables: bool,
     cache_dir: Option<PathBuf>,
     low_n_e1: Arc<OnceLock<Result<LowNE1Table, String>>>,
+    low_n_e1_phases: Arc<OnceLock<BTreeMap<String, f64>>>,
     closed_channel_e1: Arc<OnceLock<Result<ClosedChannelE1Table, String>>>,
     single_ladders: BTreeMap<(usize, usize, i32), BTreeMap<usize, DivalentLevel>>,
     s0_fano_model: Option<crate::hyperfine_mqdt::FanoMqdtSpec>,
@@ -672,6 +673,7 @@ impl DivalentAtom {
             allow_embedded_tables,
             cache_dir: None,
             low_n_e1: Arc::default(),
+            low_n_e1_phases: Arc::default(),
             closed_channel_e1: Arc::default(),
             single_ladders,
             s0_fano_model,
@@ -918,26 +920,85 @@ impl DivalentAtom {
 
     /// Reduced E1 dipole matrix element `<lv1 || d || lv2>` in `e a0`.
     ///
-    /// Correlated DEA/CI tables supply the amplitude for tabulated pairs. When the channel-weighted
-    /// MQDT Coulomb reference amplitude is nonzero, the table magnitude adopts its sign; when the
-    /// pure-LS Coulomb reference vanishes (such as spin-forbidden intercombination lines), the
-    /// signed table amplitude is preserved directly so `<a || d || b> = (-1)^(J_a - J_b) <b || d || a>`.
+    /// Correlated DEA/CI tables supply the signed amplitudes for tabulated pairs. A single gauge
+    /// sign `s_u in {+1, -1}` is determined per state by aligning the spin-allowed transition graph
+    /// with the channel-weighted MQDT Coulomb convention and applied consistently (`s_u s_v d_uv`)
+    /// to every spin-allowed and intercombination line, preserving both Hermitian reciprocity and
+    /// closed-loop phase invariance under arbitrary eigenstate rephasing.
     pub fn reduced_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         self.reduced_e1_with_source(lv1, lv2).0
+    }
+
+    fn low_n_e1_state_phases(&self) -> &BTreeMap<String, f64> {
+        self.low_n_e1_phases.get_or_init(|| {
+            let Ok(table) = self.low_n_e1_table() else {
+                return BTreeMap::new();
+            };
+            let n = table.states.len();
+            let resolved: Vec<Option<(String, DivalentLevel)>> = table
+                .states
+                .iter()
+                .map(|st| {
+                    let label = st.label.as_ref()?;
+                    let sp = crate::StateSpec::parse(label).ok()?;
+                    let lv = self.level(sp.n, sp.l, sp.s.round() as usize, sp.j).ok()?;
+                    Some((label.clone(), lv))
+                })
+                .collect();
+            let mut adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
+            for &(i, k, d_dea) in &table.amplitudes {
+                if d_dea == 0.0 {
+                    continue;
+                }
+                let (Some((_, lvi)), Some((_, lvk))) = (&resolved[i], &resolved[k]) else {
+                    continue;
+                };
+                let coul = self.coulomb_e1(lvi, lvk);
+                if coul != 0.0 {
+                    let rel = if (coul < 0.0) == (d_dea < 0.0) { 1.0 } else { -1.0 };
+                    let w = d_dea.abs();
+                    adj[i].push((k, rel, w));
+                    adj[k].push((i, rel, w));
+                }
+            }
+            for nbrs in &mut adj {
+                nbrs.sort_by(|a, b| b.2.total_cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
+            }
+            let mut signs = vec![0.0_f64; n];
+            let mut queue = std::collections::VecDeque::new();
+            for start in 0..n {
+                if signs[start] != 0.0 || resolved[start].is_none() {
+                    continue;
+                }
+                signs[start] = 1.0;
+                queue.push_back(start);
+                while let Some(u) = queue.pop_front() {
+                    for &(v, rel, _) in &adj[u] {
+                        if signs[v] == 0.0 {
+                            signs[v] = signs[u] * rel;
+                            queue.push_back(v);
+                        }
+                    }
+                }
+            }
+            let mut phases = BTreeMap::new();
+            for (idx, item) in resolved.into_iter().enumerate() {
+                if let Some((label, _)) = item {
+                    phases.insert(label, if signs[idx] < 0.0 { -1.0 } else { 1.0 });
+                }
+            }
+            phases
+        })
     }
 
     fn reduced_e1_with_source(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (f64, E1Source) {
         let (source, amplitude) = self.e1_dispatch(lv1, lv2);
         let d = match (source, amplitude) {
             (E1Source::DeaEomCcsd | E1Source::Ci, Some(d)) => {
-                let coulomb = self.coulomb_e1(lv1, lv2);
-                if coulomb < 0.0 {
-                    -d.abs()
-                } else if coulomb > 0.0 {
-                    d.abs()
-                } else {
-                    d
-                }
+                let phases = self.low_n_e1_state_phases();
+                let s1 = phases.get(&lv1.display_label()).copied().unwrap_or(1.0);
+                let s2 = phases.get(&lv2.display_label()).copied().unwrap_or(1.0);
+                s1 * s2 * d
             }
             (_, Some(d)) => d,
             (_, None) => self.coulomb_e1(lv1, lv2),

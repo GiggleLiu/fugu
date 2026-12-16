@@ -738,6 +738,7 @@ fn direct_ip_self_energy(
     Some(crate::linalg::matmul(b, &x))
 }
 
+#[cfg(test)]
 fn direct_ip_overlap(
     b: &Mat<f64>,
     c_mat: &Mat<f64>,
@@ -876,6 +877,67 @@ fn orthonormalize_against(basis: &[Vec<f64>], v: &mut [f64]) -> f64 {
     norm
 }
 
+fn direct_ip_self_energy_and_overlap_diag(
+    b: &Mat<f64>,
+    c_mat: &Mat<f64>,
+    d: &Mat<f64>,
+    eps: f64,
+) -> Option<(Mat<f64>, Mat<f64>)> {
+    let n2 = d.nrows();
+    let shifted =
+        Mat::from_fn(n2, n2, |r, col| if r == col { eps - d[(r, col)] } else { -d[(r, col)] });
+    let lu = crate::linalg::LuFactor::new(&shifted);
+    let x = lu.solve_mat(c_mat)?;
+    let y = lu.solve_mat(&x)?;
+    Some((crate::linalg::matmul(b, &x), crate::linalg::matmul(b, &y)))
+}
+
+/// Lowest real eigenvalue `min_pole` of the `2h1p` matrix `D`, used to derive a backend-independent
+/// resolvent ceiling `eps_max = min(max_1h_diag, min_pole - 0.25)` shared identically across
+/// Arnoldi, dense spectral, and direct fallback kernels.
+fn lowest_2h1p_pole(d: &Mat<f64>) -> f64 {
+    let n2 = d.nrows();
+    if n2 == 0 {
+        return f64::INFINITY;
+    }
+    let diag: Vec<f64> = (0..n2).map(|i| d[(i, i)]).collect();
+    if n2 <= 256 {
+        if let Ok(eig) = d.as_ref().eigen(Par::Seq) {
+            let min_p = (0..n2)
+                .map(|k| eig.S()[k].re)
+                .filter(|v| v.is_finite())
+                .fold(f64::INFINITY, f64::min);
+            if min_p.is_finite() {
+                return min_p;
+            }
+        }
+    }
+    if let Ok(roots) = crate::dcb::davidson::davidson(&diag, 1, 1e-6, &[], |v| {
+        let mut out = vec![0.0; n2];
+        for c in 0..n2 {
+            let vc = v[c];
+            if vc != 0.0 {
+                for r in 0..n2 {
+                    out[r] += d[(r, c)] * vc;
+                }
+            }
+        }
+        out
+    }) {
+        if let Some(root) = roots.first() {
+            if root.omega.is_finite() {
+                return root.omega;
+            }
+        }
+    }
+    diag.into_iter().fold(f64::INFINITY, f64::min)
+}
+
+/// Backend-independent safe upper energy ceiling `eps_max = min(max_1h_diag, min_pole(D) - 0.25)`.
+pub(in crate::dcb::ip_ccsd) fn ip_resolvent_eps_max(max_1h_diag: f64, d: &Mat<f64>) -> f64 {
+    max_1h_diag.min(lowest_2h1p_pole(d) - 0.25)
+}
+
 /// Adaptive two-sided Block-Arnoldi projection of both `(eps I - D)^{-1} C` and `B (eps I - D)^{-1}`
 /// into a shared orthonormal subspace `V_m`. Certified when BOTH full-space resolvent residuals at
 /// `eps_max` satisfy `<= 1e-11` relative error, ensuring both `Sigma(eps)` and folded `2h1p`
@@ -884,7 +946,7 @@ pub(in crate::dcb::ip_ccsd) fn build_arnoldi_self_energy(
     b: &Mat<f64>,
     c_mat: &Mat<f64>,
     d: &Mat<f64>,
-    max_1h_diag: f64,
+    eps_max: f64,
 ) -> Option<(f64, Mat<f64>, SpectralKernelData)> {
     let n1 = b.nrows();
     let n2 = d.nrows();
@@ -903,7 +965,7 @@ pub(in crate::dcb::ip_ccsd) fn build_arnoldi_self_energy(
     if c_norm <= 1e-30 && b_norm <= 1e-30 {
         let min_diag = (0..n2).map(|i| d[(i, i)]).fold(f64::INFINITY, f64::min);
         return Some((
-            max_1h_diag.min(min_diag - 0.25),
+            eps_max,
             Mat::zeros(n2, 0),
             SpectralKernelData {
                 min_pole: min_diag,
@@ -1005,8 +1067,7 @@ pub(in crate::dcb::ip_ccsd) fn build_arnoldi_self_energy(
                     .map(|k| eig_h.S()[k].re)
                     .filter(|v| v.is_finite())
                     .fold(f64::INFINITY, f64::min);
-                if min_pole.is_finite() {
-                    let eps_max = max_1h_diag.min(min_pole - 0.25);
+                if min_pole.is_finite() && min_pole > eps_max + 0.1 {
                     let shifted = Mat::from_fn(m, m, |r, c| {
                         if r == c {
                             eps_max - h_m[(r, c)]
@@ -1108,16 +1169,17 @@ impl IpHoleSelfEnergy {
         let c_mat = matrix.h.submatrix(n1, 0, n2, n1).to_owned();
         let d = matrix.h.submatrix(n1, n1, n2, n2).to_owned();
         let max_1h_diag = (0..n1).map(|i| matrix.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+        let eps_max = ip_resolvent_eps_max(max_1h_diag, &d);
 
         // Large 2h1p blocks: certified adaptive two-sided Block-Arnoldi projection (`O(m n2^2)`).
         if n2 > 64 {
-            if let Some((eps_max, v_mat, spec)) =
-                build_arnoldi_self_energy(&b, &c_mat, &d, max_1h_diag)
+            if let Some((arn_eps_max, v_mat, spec)) =
+                build_arnoldi_self_energy(&b, &c_mat, &d, eps_max)
             {
                 return Ok(Self {
                     singles: matrix.singles,
                     pairs: matrix.pairs,
-                    eps_max,
+                    eps_max: arn_eps_max,
                     kernel: IpHoleKernel::Spectral {
                         poles: spec.poles,
                         residues: spec.residues,
@@ -1132,28 +1194,27 @@ impl IpHoleSelfEnergy {
         }
 
         // Small 2h1p blocks: exact dense spectral decomposition (avoid O(n2^3) on huge blocks).
-        let min_diag = (0..n2).map(|i| d[(i, i)]).fold(f64::INFINITY, f64::min);
-        let eps_probe = max_1h_diag.min(min_diag - 0.75);
+        let eps_probe = eps_max - 0.5;
         if n2 <= 256 {
             if let Some(spec) = build_spectral_kernel(&b, &c_mat, &d, eps_probe) {
-                let eps_max = max_1h_diag.min(spec.min_pole - 0.25);
-                return Ok(Self {
-                    singles: matrix.singles,
-                    pairs: matrix.pairs,
-                    eps_max,
-                    kernel: IpHoleKernel::Spectral {
-                        poles: spec.poles,
-                        residues: spec.residues,
-                        b_tilde: spec.b_tilde,
-                        c_tilde: spec.c_tilde,
-                        v_basis: None,
-                        u_mat: spec.u_mat,
-                        u_inv: spec.u_inv,
-                    },
-                });
+                if spec.min_pole > eps_max + 0.1 {
+                    return Ok(Self {
+                        singles: matrix.singles,
+                        pairs: matrix.pairs,
+                        eps_max,
+                        kernel: IpHoleKernel::Spectral {
+                            poles: spec.poles,
+                            residues: spec.residues,
+                            b_tilde: spec.b_tilde,
+                            c_tilde: spec.c_tilde,
+                            v_basis: None,
+                            u_mat: spec.u_mat,
+                            u_inv: spec.u_inv,
+                        },
+                    });
+                }
             }
         }
-        let eps_max = max_1h_diag.min(min_diag - 0.5);
         Ok(Self {
             singles: matrix.singles,
             pairs: matrix.pairs,
@@ -1230,12 +1291,12 @@ impl IpHoleSelfEnergy {
                 (sig, dsig)
             }
             IpHoleKernel::Direct { b, c_mat, d } => {
-                let s = direct_ip_self_energy(b, c_mat, d, eps_c).ok_or_else(|| {
-                    format!("direct IP-CCSD hole self-energy resolvent failed at eps={eps_c:.6} Ha")
-                })?;
-                let w = direct_ip_overlap(b, c_mat, d, eps_c, eps_c).ok_or_else(|| {
-                    format!("direct IP-CCSD hole overlap resolvent failed at eps={eps_c:.6} Ha")
-                })?;
+                let (s, w) = direct_ip_self_energy_and_overlap_diag(b, c_mat, d, eps_c)
+                    .ok_or_else(|| {
+                        format!(
+                            "direct IP-CCSD hole self-energy/overlap resolvent failed at eps={eps_c:.6} Ha"
+                        )
+                    })?;
                 let mut sig = vec![0.0; len];
                 let mut dsig = vec![0.0; len];
                 for r in 0..n1 {

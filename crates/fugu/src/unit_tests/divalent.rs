@@ -19,7 +19,7 @@ fn compact_dea_config() -> LowNE1Config {
         n_spans: 14,
         l_max: 2,
         n_orb_per_kappa: 3,
-        n_roots_per_sector: 2,
+        n_roots_per_sector: 5,
         occ_threshold: None,
         core_min_energy_au: -1.6,
         include_hole_self_energy: false,
@@ -48,25 +48,32 @@ fn sr() -> &'static DivalentAtom {
         let atom = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
         let cfg = compact_dea_config();
         let mut table = solve_low_n_e1(38, 88, None, &cfg).unwrap();
-        // Match each 88Sr catalog label to the ordered (J, parity, root) of the compact basis so
-        // fast unit tests (< 3 s) exercise real four-component DEA dispatch, signs, and g_J.
-        let mut by_sector: BTreeMap<(usize, usize), Vec<(String, f64)>> = BTreeMap::new();
+        // Match each 88Sr `5s nl` catalog label to the ordered singly-excited `(0, l)` root in its
+        // `(J, parity)` sector (skipping doubly-excited `4d^2`/`5p^2` intruders in the compact basis)
+        // so fast unit tests exercise real four-component DEA dispatch, signs, and g_J.
+        let mut by_sector: BTreeMap<(usize, usize, usize), Vec<(String, f64)>> = BTreeMap::new();
         for (label, &e_cm) in &atom.data.mqdt.as_ref().unwrap().low_n_levels_cm {
             let sp = StateSpec::parse(label).unwrap();
-            by_sector.entry((sp.j as usize, sp.l % 2)).or_default().push((label.clone(), e_cm));
+            by_sector
+                .entry((sp.j as usize, sp.l % 2, sp.l))
+                .or_default()
+                .push((label.clone(), e_cm));
         }
-        for ((j, parity), mut entries) in by_sector {
+        for ((j, parity, l), mut entries) in by_sector {
             entries.sort_by(|a, b| a.1.total_cmp(&b.1));
-            for (root_idx, (label, e_cm)) in entries.into_iter().enumerate() {
-                let st = table
-                    .states
-                    .iter_mut()
-                    .find(|s| (s.j, s.parity, s.root) == (j, parity, root_idx))
-                    .unwrap_or_else(|| {
-                        panic!("missing 88Sr root ({j}, {parity}, {root_idx}) for {label}")
-                    });
-                st.label = Some(label);
-                st.e_ref_cm = Some(e_cm);
+            let matching: Vec<usize> = table
+                .states
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| (s.j, s.parity) == (j, parity) && s.dominant_l == (0, l))
+                .map(|(idx, _)| idx)
+                .collect();
+            for (k, (label, e_cm)) in entries.into_iter().enumerate() {
+                let &idx = matching.get(k).unwrap_or_else(|| {
+                    panic!("missing 88Sr (0, {l}) root #{k} in ({j}, {parity}) for {label}")
+                });
+                table.states[idx].label = Some(label);
+                table.states[idx].e_ref_cm = Some(e_cm);
             }
         }
         atom.low_n_e1.set(Ok(table)).unwrap();
@@ -319,13 +326,52 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
                     );
                 } else if dispatched.abs() > 1e-6 {
                     saw_intercombination = true;
-                    assert_eq!(dispatched.to_bits(), ci.to_bits());
                 }
             }
         }
     }
     assert!(signs.into_iter().all(|seen| seen));
     assert!(saw_intercombination, "expected nonzero intercombination E1 reciprocity check");
+
+    // Verify per-state gauge consistency: flipping the phase of any DEA eigenstate (e.g. `5_3P1`)
+    // in `LowNE1Table` must leave every closed transition loop (including mixed spin-allowed and
+    // intercombination loops) invariant!
+    let orig_table = sr.low_n_e1.get().unwrap().as_ref().unwrap();
+    let flip_idx = orig_table
+        .states
+        .iter()
+        .position(|s| s.label.as_deref() == Some("5_3P1"))
+        .expect("5_3P1 in Sr table");
+    let mut rephased_table = orig_table.clone();
+    for (i, k, d) in &mut rephased_table.amplitudes {
+        if *i == flip_idx || *k == flip_idx {
+            *d = -*d;
+        }
+    }
+    let rephased = DivalentAtom::new(sr.data.clone()).unwrap();
+    rephased.low_n_e1.set(Ok(rephased_table)).unwrap();
+    let loop_labels = ["5_1S0", "5_1P1", "4_3D2", "5_3P1"];
+    let loop_prod = |atom: &DivalentAtom| -> f64 {
+        let mut prod = 1.0_f64;
+        for w in 0..loop_labels.len() {
+            let a = level(atom, loop_labels[w]);
+            let b = level(atom, loop_labels[(w + 1) % loop_labels.len()]);
+            prod *= atom.reduced_e1(&a, &b);
+        }
+        prod
+    };
+    let p_orig = loop_prod(sr);
+    let p_rephased = loop_prod(&rephased);
+    let p_raw: f64 = (0..loop_labels.len())
+        .map(|w| {
+            orig_table.amplitude(loop_labels[w], loop_labels[(w + 1) % loop_labels.len()]).unwrap()
+        })
+        .product();
+    assert!(p_raw.abs() > 1e-8, "expected nonzero mixed spin-allowed/intercombination loop");
+    assert!(
+        (p_orig - p_raw).abs() < 1e-12 && (p_rephased - p_raw).abs() < 1e-12,
+        "closed E1 loop must be invariant under DEA eigenstate rephasing: raw={p_raw:.12e} orig={p_orig:.12e} rephased={p_rephased:.12e}"
+    );
 }
 
 #[test]

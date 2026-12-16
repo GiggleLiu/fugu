@@ -184,17 +184,44 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
                 cs.orbs[c].kappa
             );
         }
-        // Also verify the adaptive two-sided Block-Arnoldi projection path directly against exact LU
-        // (both `Sigma(eps)` and `W(eps_b, eps_k)` overlap).
+        // Also verify the adaptive two-sided Block-Arnoldi projection and direct fallback share the
+        // exact same backend-independent `eps_max` and agree across `eps <= eps_max` and `> eps_max`.
         let max_1h_diag = (0..n1).map(|i| coupled.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+        let common_eps_max = super::ip_resolvent_eps_max(max_1h_diag, &d);
         let (arn_eps_max, _v_mat, spec) =
-            super::build_arnoldi_self_energy(&b, &c_mat, &d, max_1h_diag)
+            super::build_arnoldi_self_energy(&b, &c_mat, &d, common_eps_max)
                 .expect("Block-Arnoldi self-energy failed to converge");
-        assert!(
-            (arn_eps_max - sig_tbl.eps_max).abs() < 1e-4,
-            "Arnoldi eps_max {arn_eps_max} vs exact {}",
+        assert_eq!(
+            arn_eps_max.to_bits(),
+            sig_tbl.eps_max.to_bits(),
+            "Arnoldi eps_max {arn_eps_max} must match exact backend-independent {}",
             sig_tbl.eps_max
         );
+        let direct_tbl = super::IpHoleSelfEnergy {
+            singles: coupled.singles.clone(),
+            pairs: coupled.pairs.clone(),
+            eps_max: common_eps_max,
+            kernel: super::IpHoleKernel::Direct {
+                b: b.clone(),
+                c_mat: c_mat.clone(),
+                d: d.clone(),
+            },
+        };
+        for &offset in &[-0.25, 0.0, 0.05, 0.35, 1.5, 8.0] {
+            let eps = common_eps_max - offset;
+            let (s_spec, w_spec) = sig_tbl.eval_sigma_and_overlap_diag(eps).unwrap();
+            let (s_dir, w_dir) = direct_tbl.eval_sigma_and_overlap_diag(eps).unwrap();
+            let max_sd_err = s_spec
+                .iter()
+                .zip(&s_dir)
+                .chain(w_spec.iter().zip(&w_dir))
+                .map(|(a, b)| (a - b).abs())
+                .fold(0.0_f64, f64::max);
+            assert!(
+                max_sd_err < 1e-11,
+                "Direct vs Spectral eval_sigma_and_overlap_diag mismatch {max_sd_err:.3e} at eps={eps:.4} (eps_max={common_eps_max:.4})"
+            );
+        }
         for &offset in &[0.05, 0.35, 1.5, 8.0] {
             let eps = arn_eps_max.min(sig_tbl.eps_max) - offset;
             let got = super::spectral_ip_self_energy(n1, &spec.poles, &spec.residues, eps);
@@ -449,11 +476,10 @@ fn check_ip_operators(
                     let c_mat = m.h.submatrix(n1, 0, n2, n1).to_owned();
                     let d = m.h.submatrix(n1, n1, n2, n2).to_owned();
                     let max_1h = (0..n1).map(|i| m.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
-                    let min_d = (0..n2).map(|i| d[(i, i)]).fold(f64::INFINITY, f64::min);
                     super::IpHoleSelfEnergy {
                         singles: m.singles.clone(),
                         pairs: m.pairs.clone(),
-                        eps_max: max_1h.min(min_d - 0.5),
+                        eps_max: super::ip_resolvent_eps_max(max_1h, &d),
                         kernel: super::IpHoleKernel::Direct { b, c_mat, d },
                     }
                 };
@@ -463,8 +489,9 @@ fn check_ip_operators(
                 let c_s = m_s.h.submatrix(n1_s, 0, n2_s, n1_s).to_owned();
                 let d_s = m_s.h.submatrix(n1_s, n1_s, n2_s, n2_s).to_owned();
                 let max_1h_s = (0..n1_s).map(|i| m_s.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+                let eps_max_common_s = super::ip_resolvent_eps_max(max_1h_s, &d_s);
                 let (eps_max_s, v_mat, spec) =
-                    super::build_arnoldi_self_energy(&b_s, &c_s, &d_s, max_1h_s).unwrap();
+                    super::build_arnoldi_self_energy(&b_s, &c_s, &d_s, eps_max_common_s).unwrap();
                 let arnoldi_s = super::IpHoleSelfEnergy {
                     singles: m_s.singles.clone(),
                     pairs: m_s.pairs.clone(),

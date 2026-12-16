@@ -973,57 +973,58 @@ fn solve_table(
         let mut roots: Vec<DeaRoot> = Vec::new();
         loop {
             let cur_ground = ground_opt.unwrap_or_else(|| energies.first().copied().unwrap_or(0.0));
-            if levels.is_some() {
+            let window_open = if levels.is_some() {
                 let roots_cm: Vec<f64> =
                     energies.iter().map(|&e| (e - cur_ground) * HA_TO_CM).collect();
-                if needs_higher_root(&roots_cm, refs, cfg.id_tolerance_cm) {
-                    if right.len() < cap {
-                        if !roots.is_empty() {
-                            if let Some(w_disc) = disc_omega {
-                                sec.set_hole_energy(w_disc).map_err(|e| e.to_string())?;
-                            }
-                        }
-                        let next_nr = (right.len() + 2).min(cap);
-                        let horizon = guard_horizon_for(cur_ground, refs);
-                        let expanded = sec
-                            .solve_right_with_horizon(next_nr, discovery_tol, horizon, &right)
-                            .map_err(|e| e.to_string())?;
-                        let old_len = right.len();
-                        if expanded.len() <= old_len {
-                            break;
-                        }
-                        let prefix_stable = (0..roots.len()).all(|i| {
-                            let old = &right[i];
-                            let new = &expanded[i];
-                            let ov: f64 = old
-                                .right
-                                .iter()
-                                .zip(&new.right)
-                                .map(|(a, b)| a * b)
-                                .sum::<f64>()
-                                .abs();
-                            (old.energy - new.energy).abs() < 1e-3 && ov >= 0.9
-                        });
-                        if !prefix_stable {
-                            roots.clear();
-                        }
-                        energies.truncate(roots.len());
-                        energies.extend(expanded[roots.len()..].iter().map(|r| r.energy));
-                        right = expanded;
-                        continue;
-                    }
-                    if right.len() < sec.dimension() {
-                        return Err(format!(
-                            "state identification failed in sector (J={}, parity={}): identification window remains open after {} DEA roots (increase n_roots_per_sector)",
-                            sec.j_tot,
-                            sec.parity,
-                            right.len()
-                        ));
+                needs_higher_root(&roots_cm, refs, cfg.id_tolerance_cm)
+            } else {
+                false
+            };
+            if window_open && right.len() < cap {
+                if !roots.is_empty() {
+                    if let Some(w_disc) = disc_omega {
+                        sec.set_hole_energy(w_disc).map_err(|e| e.to_string())?;
                     }
                 }
+                let next_nr = (right.len() + 2).min(cap);
+                let horizon = guard_horizon_for(cur_ground, refs);
+                let expanded = sec
+                    .solve_right_with_horizon(next_nr, discovery_tol, horizon, &right)
+                    .map_err(|e| e.to_string())?;
+                let old_len = right.len();
+                if expanded.len() <= old_len {
+                    break;
+                }
+                let prefix_stable = (0..roots.len()).all(|i| {
+                    let old = &right[i];
+                    let new = &expanded[i];
+                    let ov: f64 =
+                        old.right.iter().zip(&new.right).map(|(a, b)| a * b).sum::<f64>().abs();
+                    (old.energy - new.energy).abs() < 1e-3 && ov >= 0.9
+                });
+                if !prefix_stable {
+                    roots.clear();
+                }
+                energies.truncate(roots.len());
+                energies.extend(expanded[roots.len()..].iter().map(|r| r.energy));
+                right = expanded;
+                continue;
             }
-            let want = needed_left_count(&energies, cur_ground, refs, min_left);
+            let mut want = needed_left_count(&energies, cur_ground, refs, min_left);
+            // If the window still looks open at the root cap, refine all candidates including the
+            // cap guard root to their self-consistent energies before rejecting the assignment.
+            if window_open && right.len() < sec.dimension() {
+                want = right.len();
+            }
             if want <= roots.len() {
+                if window_open && right.len() < sec.dimension() {
+                    return Err(format!(
+                        "state identification failed in sector (J={}, parity={}): identification window remains open after {} DEA roots (increase n_roots_per_sector)",
+                        sec.j_tot,
+                        sec.parity,
+                        right.len()
+                    ));
+                }
                 break;
             }
             if !roots.is_empty() {
