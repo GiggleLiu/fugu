@@ -1297,7 +1297,13 @@ impl DeaTransitionDensity {
                         if !work_nz[r] {
                             continue;
                         }
-                        let ebc = (wb - (e_pq + cs.orbs[rb].energy_au)).min(tbl.eps_max);
+                        let ebc = wb - (e_pq + cs.orbs[rb].energy_au);
+                        // Clamped triples freeze their `Q-Q` resolvent denominator at `eps_max`,
+                        // so their `O_QQ` response vanishes alongside `-d Sigma / d omega == 0`
+                        // (preserving both the rotational Ward identity and Hellmann-Feynman).
+                        if ebc > tbl.eps_max {
+                            continue;
+                        }
                         let bits = ebc.to_bits();
                         let slot = match cache.local_idx.get(&bits) {
                             Some(&s) => s,
@@ -1312,12 +1318,14 @@ impl DeaTransitionDensity {
                         b_side.slots.push(slot);
                         b_side.vals.extend_from_slice(&work_mat[r * nh..(r + 1) * nh]);
                     }
-                    b_side.axes.push(PrepAxis {
-                        axis: ba,
-                        nz_start,
-                        nz_end: b_side.orbs.len(),
-                        vals_start,
-                    });
+                    if b_side.orbs.len() > nz_start {
+                        b_side.axes.push(PrepAxis {
+                            axis: ba,
+                            nz_start,
+                            nz_end: b_side.orbs.len(),
+                            vals_start,
+                        });
+                    }
                 }
                 if b_side.axes.is_empty() {
                     cache.pending_bits.clear();
@@ -1350,7 +1358,10 @@ impl DeaTransitionDensity {
                         if !work_nz[c] {
                             continue;
                         }
-                        let ekc = (wk - (e_pq + cs.orbs[ck].energy_au)).min(tbl.eps_max);
+                        let ekc = wk - (e_pq + cs.orbs[ck].energy_au);
+                        if ekc > tbl.eps_max {
+                            continue;
+                        }
                         let bits = ekc.to_bits();
                         let slot = match cache.local_idx.get(&bits) {
                             Some(&s) => s,
@@ -1365,12 +1376,14 @@ impl DeaTransitionDensity {
                         k_side.slots.push(slot);
                         k_side.vals.extend_from_slice(&work_mat[c * nh..(c + 1) * nh]);
                     }
-                    k_side.axes.push(PrepAxis {
-                        axis: ka,
-                        nz_start,
-                        nz_end: k_side.orbs.len(),
-                        vals_start,
-                    });
+                    if k_side.orbs.len() > nz_start {
+                        k_side.axes.push(PrepAxis {
+                            axis: ka,
+                            nz_start,
+                            nz_end: k_side.orbs.len(),
+                            vals_start,
+                        });
+                    }
                 }
                 if k_side.axes.is_empty() {
                     cache.pending_bits.clear();

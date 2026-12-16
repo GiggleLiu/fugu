@@ -581,7 +581,23 @@ fn solve_coreless_table(
         if (j, parity) == (0, 0) {
             ground = *evals.first().ok_or("empty coreless 2p ground sector")?;
         }
-        let k_keep = nr.min(evals.len());
+        let mut k_keep = nr.min(evals.len());
+        if levels.is_some() {
+            let evals_cm: Vec<f64> = evals.iter().map(|&e| (e - ground) * HA_TO_CM).collect();
+            let guard_cap = req.max_roots.saturating_add(1).min(evals.len());
+            while k_keep < guard_cap
+                && needs_higher_root(&evals_cm[..k_keep], &req.ref_energies_cm, cfg.id_tolerance_cm)
+            {
+                k_keep += 1;
+            }
+            if k_keep < evals.len()
+                && needs_higher_root(&evals_cm[..k_keep], &req.ref_energies_cm, cfg.id_tolerance_cm)
+            {
+                return Err(format!(
+                    "state identification failed in sector (J={j}, parity={parity}): identification window remains open after {k_keep} CI roots (increase n_roots_per_sector)"
+                ));
+            }
+        }
         for root in 0..k_keep {
             if levels.is_none() && evals[root] >= e_ion {
                 continue;

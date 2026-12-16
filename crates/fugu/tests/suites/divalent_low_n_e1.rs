@@ -169,6 +169,22 @@ fn test_excited_energies_are_independent_of_ground_catalog_label() {
 }
 
 #[test]
+fn test_coreless_he_rejects_open_window_at_root_cap() {
+    // The coreless He solver must apply the same open-window certification at the root cap:
+    // targeting `2_1P1` (root #1 in J=1 odd) with `n_roots_per_sector = 1` (plus 1 guard root)
+    // leaves the identification window open at `k_keep = 2 < evals.len()` and must fail loudly.
+    let tight_he = LowNE1Config { n_roots_per_sector: 1, ..helium_config() };
+    let e_2_1p1 =
+        helium().states.iter().find(|s| (s.j, s.parity, s.root) == (1, 1, 1)).unwrap().e_ci_cm;
+    let he_open = BTreeMap::from([("2_1P1".into(), e_2_1p1)]);
+    let he_err = solve_low_n_e1(2, 4, Some(&he_open), &tight_he).unwrap_err();
+    assert!(
+        he_err.contains("n_roots_per_sector"),
+        "expected coreless He root-cap identification error, got: {he_err}"
+    );
+}
+
+#[test]
 fn test_invalid_fno_threshold_is_rejected_before_cache_lookup() {
     let dir =
         std::env::temp_dir().join(format!("fugu-invalid-fno-threshold-{}", std::process::id()));

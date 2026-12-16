@@ -700,6 +700,28 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
         clamped_norm < naive_clamped_norm - 1e-8,
         "clamped folded_norm_sq ({clamped_norm:.12e}) must exclude clamped W(eps_max, eps_max) ({naive_clamped_norm:.12e})"
     );
+    // Exact rotational Ward identity (`O = J`) must still hold to machine precision under partial
+    // clamping because both `-d Sigma / d omega` and `O_QQ` freeze consistently on clamped triples.
+    let op_j_clamp = DressedDeaOperator::for_sector_with_hole_response(
+        &s1o_clamp,
+        1,
+        0,
+        &j_red,
+        &ip_clamped,
+        None,
+    )
+    .unwrap();
+    let got_j_clamp =
+        DeaTransitionDensity::between(&s1o_clamp, &s1o_clamp, 1, root_clamp, root_clamp)
+            .unwrap()
+            .expect(&op_j_clamp)
+            .unwrap();
+    close(
+        got_j_clamp / j1_norm,
+        1.0,
+        1e-12,
+        "partially clamped DEA(4p2h) rotational Ward identity O=J",
+    );
 
     // Build explicit `O_parent` for M1 (`g_J`) and HFS-M1 and verify BOTH exact parent expectation
     // (`< 1e-12`) AND Richardson-extrapolated finite-field Hellmann-Feynman derivative (`< 1e-10`)!
@@ -933,7 +955,26 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
                 Mat::from_fn(n_q, n_p, |r, c| h_parent[(n_p + r, c)] + s * o_parent[(n_p + r, c)]);
             let mut omega = root_clamp.energy;
             for _ in 0..24 {
-                let mut m_q = Mat::from_fn(n_q, n_q, |r, c| -s * o_parent[(n_p + r, n_p + c)]);
+                let mut q_unclamped = vec![false; n_q];
+                for &(tid, kap, off, _) in &q_blocks {
+                    let n2 = ip_mats[&kap].pairs.len();
+                    let sh = s1o.triples_basis[tid].shells;
+                    let e_3p = cs.orbs[sh[0]].energy_au
+                        + cs.orbs[sh[1]].energy_au
+                        + cs.orbs[sh[2]].energy_au;
+                    if omega - e_3p <= clamp_eps {
+                        for k2 in 0..n2 {
+                            q_unclamped[off + k2] = true;
+                        }
+                    }
+                }
+                let mut m_q = Mat::from_fn(n_q, n_q, |r, c| {
+                    if q_unclamped[r] && q_unclamped[c] {
+                        -s * o_parent[(n_p + r, n_p + c)]
+                    } else {
+                        0.0
+                    }
+                });
                 for &(tid, kap, off, _) in &q_blocks {
                     let m_ip = &ip_mats[&kap];
                     let n1 = m_ip.singles.len();

@@ -258,12 +258,13 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         let mv = m_opt.unwrap_or(sp.j);
                         let l_max = (sp.l + 2).max(3);
                         Ok((
-                            fugu::SingleAtomManifold::from_divalent(
+                            fugu::SingleAtomManifold::from_divalent_with_magnetic(
                                 &atom,
                                 (sp.n, sp.l, sp.s.round() as usize, sp.j, mv),
                                 (*dn).max(3),
                                 l_max,
                                 need_d2,
+                                geom_3d.b_mag_gauss() > 1.0e-15,
                             )?,
                             false,
                         ))

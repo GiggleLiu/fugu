@@ -321,12 +321,26 @@ impl SingleAtomManifold {
         l_max: usize,
         need_d2: bool,
     ) -> Result<Self> {
+        Self::from_divalent_with_magnetic(atom, state, dn, l_max, need_d2, true)
+    }
+
+    /// Build a species-agnostic manifold around an even-isotope divalent MQDT state, resolving
+    /// correlated low-`n` Landé `g_J` factors only when `need_magnetic` is true (skipping
+    /// unnecessary four-component core solves at zero magnetic field).
+    pub fn from_divalent_with_magnetic(
+        atom: &DivalentAtom,
+        state: (usize, usize, usize, f64, f64),
+        dn: usize,
+        l_max: usize,
+        need_d2: bool,
+        need_magnetic: bool,
+    ) -> Result<Self> {
         let (n0, l0, s0, j0, mj0) = state;
         if mj0.abs() > j0 + 1.0e-9 {
             bail!("|m_J| ({mj0}) exceeds J ({j0}) for {}", atom.data.species);
         }
         let mut lv0 = atom.level(n0, l0, s0, j0)?;
-        let resolve_low_n_gj = atom.has_low_n_catalog_level(&lv0);
+        let resolve_low_n_gj = need_magnetic && atom.has_low_n_catalog_level(&lv0);
         atom.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv0);
         let dnu = (dn.max(2) as f64) + 0.6;
         let nu_lo = (lv0.nu - dnu).max(8.0);
@@ -494,7 +508,13 @@ impl SingleAtomManifold {
         for level in &raw_levels {
             Method::extend(&mut energy_methods, level.methods.iter().copied());
             if let Some(gj_methods) = level.field_methods.get("lande_gj") {
-                Method::extend(&mut magnetic_methods, gj_methods.iter().copied());
+                Method::extend(
+                    &mut magnetic_methods,
+                    gj_methods
+                        .iter()
+                        .copied()
+                        .filter(|m| matches!(m, Method::DeaEomCcsd | Method::DcbCi)),
+                );
             }
         }
         Ok(Self {

@@ -236,13 +236,24 @@ fn test_sr_e1_dispatch_sources() {
     assert!(m3d.magnetic_methods.contains(&Method::DeaEomCcsd));
     assert!(!m3d.energy_methods.contains(&Method::DeaEomCcsd));
 
-    // Zero-projection Zeeman maps on J = 0 catalog states must not trigger DEA-EOM-CCSD solves for
-    // neighboring J > 0 basis states whose paramagnetic shift vanishes identically (mj == 0).
+    // Zero-projection Zeeman maps on J = 0 catalog states and zero-field 3D pair manifolds must
+    // not trigger DEA-EOM-CCSD solves when paramagnetic couplings cannot contribute.
     let fresh_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
     let z0 = fresh_sr.compute_zeeman_map(5, 1, 1, 0.0, 0.0, 0.0, 1000.0, 3, 2).unwrap();
     assert!(fresh_sr.low_n_e1.get().is_none(), "mj = 0 Zeeman on 5_3P0 must not build DEA table");
     assert!(!z0.methods.contains(&Method::DeaEomCcsd));
     assert!(crate::uncertainty::zeeman_unc(&z0).max_linear_mhz_unc.is_some());
+    let m3d_b0 = crate::pair_3d::SingleAtomManifold::from_divalent_with_magnetic(
+        &fresh_sr,
+        (5, 1, 1, 1.0, 1.0),
+        1,
+        2,
+        false,
+        false,
+    )
+    .unwrap();
+    assert!(fresh_sr.low_n_e1.get().is_none(), "zero-field 3D manifold must not build DEA table");
+    assert!(m3d_b0.magnetic_methods.is_empty());
 }
 
 #[test]

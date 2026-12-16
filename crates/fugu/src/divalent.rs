@@ -1736,7 +1736,13 @@ impl DivalentAtom {
         for level in &basis {
             Method::extend(&mut methods, level.methods.iter().copied());
             if let Some(gj_methods) = level.field_methods.get("lande_gj") {
-                Method::extend(&mut methods, gj_methods.iter().copied());
+                Method::extend(
+                    &mut methods,
+                    gj_methods
+                        .iter()
+                        .copied()
+                        .filter(|m| matches!(m, Method::DeaEomCcsd | Method::DcbCi)),
+                );
             }
         }
         Method::extend(&mut methods, [Method::CoulombRadial, Method::FieldDiagonalisation]);
@@ -1944,7 +1950,13 @@ impl DivalentAtom {
                 let mut m = lv.methods.clone();
                 if has_b {
                     if let Some(gj_methods) = lv.field_methods.get("lande_gj") {
-                        Method::extend(&mut m, gj_methods.iter().copied());
+                        Method::extend(
+                            &mut m,
+                            gj_methods
+                                .iter()
+                                .copied()
+                                .filter(|m| matches!(m, Method::DeaEomCcsd | Method::DcbCi)),
+                        );
                     }
                 }
                 m

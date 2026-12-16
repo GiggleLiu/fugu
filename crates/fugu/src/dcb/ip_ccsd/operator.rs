@@ -788,6 +788,7 @@ impl DressedIpOperator {
             } => {
                 let eps_b = eps_b_t.min(*eps_max_b);
                 let eps_k = eps_k_t.min(*eps_max_k);
+                let include_qq = eps_b_t <= *eps_max_b && eps_k_t <= *eps_max_k;
                 let mb = poles_b.len();
                 let mk = poles_k.len();
                 let mut r_vec = Mat::<c64>::zeros(mk, n1_k);
@@ -806,14 +807,23 @@ impl DressedIpOperator {
                 }
                 let term_pq = matmul_c64(o_pq, &r_vec);
                 let term_qp = matmul_c64(&l_vec, o_qp);
-                let term_qq = matmul_c64(&l_vec, &matmul_c64(o_qq, &r_vec));
+                let term_qq = if include_qq {
+                    Some(matmul_c64(&l_vec, &matmul_c64(o_qq, &r_vec)))
+                } else {
+                    None
+                };
                 Mat::from_fn(n1_b, n1_k, |r, c| {
-                    (term_pq[(r, c)] + term_qp[(r, c)] + term_qq[(r, c)]).re
+                    let mut val = term_pq[(r, c)] + term_qp[(r, c)];
+                    if let Some(qq) = &term_qq {
+                        val += qq[(r, c)];
+                    }
+                    val.re
                 })
             }
             ProjectedIpOpBlock::Direct { tensor, eps_max_b, eps_max_k, bra_side, ket_side } => {
                 let eps_b = eps_b_t.min(*eps_max_b);
                 let eps_k = eps_k_t.min(*eps_max_k);
+                let include_qq = eps_b_t <= *eps_max_b && eps_k_t <= *eps_max_k;
                 let r_q = ket_side.eval_right(eps_k, n1_k)?;
                 let l_q = bra_side.eval_left(eps_b, n1_b)?;
                 let mut acc = Mat::<f64>::zeros(n1_b, n1_k);
@@ -823,7 +833,7 @@ impl DressedIpOperator {
                 if l_q.ncols() > 0 {
                     acc += matmul(&l_q, &tensor.pair_one);
                 }
-                if l_q.ncols() > 0 && r_q.nrows() > 0 {
+                if include_qq && l_q.ncols() > 0 && r_q.nrows() > 0 {
                     let o_r = tensor.apply_pair_pair_mat(&r_q);
                     acc += matmul(&l_q, &o_r);
                 }
@@ -833,18 +843,20 @@ impl DressedIpOperator {
 
         if kap_b == kap_k {
             if let (Some(rem), Some(diag)) = (&self.cbs_rem, self.cbs_diag.get(&kap_b)) {
-                let (eps_b_c, eps_k_c) = match blk {
+                let include_qq = match blk {
                     ProjectedIpOpBlock::Spectral { eps_max_b, eps_max_k, .. }
                     | ProjectedIpOpBlock::Direct { eps_max_b, eps_max_k, .. } => {
-                        (eps_b_t.min(*eps_max_b), eps_k_t.min(*eps_max_k))
+                        eps_b_t <= *eps_max_b && eps_k_t <= *eps_max_k
                     }
-                    ProjectedIpOpBlock::Zero => (eps_b_t, eps_k_t),
+                    ProjectedIpOpBlock::Zero => true,
                 };
-                for (r, &(n_orb, o11)) in diag.iter().enumerate() {
-                    if r < n1_b && r < n1_k {
-                        out[(r, r)] +=
-                            Self::cbs_overlap_two_energy(rem, (n_orb, kap_b), eps_b_c, eps_k_c)
-                                * o11;
+                if include_qq {
+                    for (r, &(n_orb, o11)) in diag.iter().enumerate() {
+                        if r < n1_b && r < n1_k {
+                            out[(r, r)] +=
+                                Self::cbs_overlap_two_energy(rem, (n_orb, kap_b), eps_b_t, eps_k_t)
+                                    * o11;
+                        }
                     }
                 }
             }
