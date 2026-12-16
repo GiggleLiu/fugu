@@ -149,6 +149,11 @@ fn test_sr_e1_dispatch_sources() {
         let z = sr().compute_zeeman_map(5, 1, 1, 1.0, 1.0, 0.0, 2000.0, 3, dn).unwrap();
         assert!(z.basis_size >= 1);
         assert_eq!(z.field_methods.get("lande_gj"), Some(&vec![Method::DeaEomCcsd]));
+        assert!(z.methods.contains(&Method::DeaEomCcsd));
+        let zu = crate::uncertainty::zeeman_unc(&z);
+        assert!(zu.max_linear_mhz_unc.is_none());
+        assert!(zu.basis.contains("DEA-EOM-CCSD"));
+        assert!(zu.caveat.as_deref().is_some_and(|c| c.contains("DEA-EOM-CCSD")));
         assert!((z.lande_gj - p1.lande_gj).abs() < 1e-12);
         let mid = &z.points[1]; // B = 1000 G
         let hi = &z.points[2]; // B = 2000 G

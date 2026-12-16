@@ -1726,6 +1726,9 @@ impl DivalentAtom {
         let mut methods = lv0.methods.clone();
         for level in &basis {
             Method::extend(&mut methods, level.methods.iter().copied());
+            if let Some(gj_methods) = level.field_methods.get("lande_gj") {
+                Method::extend(&mut methods, gj_methods.iter().copied());
+            }
         }
         Method::extend(&mut methods, [Method::CoulombRadial, Method::FieldDiagonalisation]);
         Ok(ZeemanResult {

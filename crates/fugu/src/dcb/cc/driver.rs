@@ -1210,12 +1210,13 @@ fn dea_properties(
         }
         let right =
             sector.solve_right(n, 1e-6).with_context(|| format!("DEA J={j}, parity={parity}"))?;
-        // Skip unbound finite-cavity continuum states above the correlated EA-EOM-CCSD X+ threshold
-        // and polish every bound state at its own self-consistent root energy `omega = E_a`.
+        // Refine bound states plus near-threshold candidates (within 0.02 Ha of the correlated
+        // EA-EOM-CCSD X+ threshold) at their own self-consistent root energy `omega = E_a`, then
+        // classify bound states strictly on the converged energies.
         let bound_indices: Vec<usize> = right
             .iter()
             .enumerate()
-            .filter(|(_, root)| root.energy < threshold)
+            .filter(|(_, root)| root.energy < threshold + 0.02)
             .map(|(idx, _)| idx)
             .collect();
         if bound_indices.is_empty() {

@@ -918,10 +918,13 @@ fn solve_table(
                 }
                 max_idx.max(min_left).min(energies.len())
             } else {
+                // Refine all bound roots plus near-threshold candidates within 0.02 Ha (~4400 cm^-1)
+                // of `e_ion` at their own self-consistent `omega = E_a` before classifying bound
+                // states against `e_ion`.
                 energies
                     .iter()
                     .enumerate()
-                    .filter(|&(_, &e)| e < e_ion)
+                    .filter(|&(_, &e)| e < e_ion + 0.02)
                     .map(|(idx, _)| idx + 1)
                     .max()
                     .unwrap_or(0)

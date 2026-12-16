@@ -826,6 +826,11 @@ impl DressedIpOperator {
             let Some(blk) = self.blocks.get(&(kap_b, kap_k)) else {
                 continue;
             };
+            // Sort hole-energy buckets deterministically so repeated solves produce bit-identical
+            // floating-point reductions regardless of HashMap randomization.
+            let mut eps_entries: Vec<(u64, &HoleRhoBlock)> =
+                eps_map.iter().map(|(&eps_bits, rho)| (eps_bits, rho)).collect();
+            eps_entries.sort_unstable_by_key(|&(eps_bits, _)| eps_bits);
             match blk {
                 ProjectedIpOpBlock::Zero => {}
                 ProjectedIpOpBlock::Spectral {
@@ -861,7 +866,7 @@ impl DressedIpOperator {
                         Vec::with_capacity(eps_map.len());
                     let mut clamped: Vec<(f64, f64, &HoleRhoBlock)> = Vec::new();
 
-                    for (&eps_bits, rho) in eps_map {
+                    for &(eps_bits, rho) in &eps_entries {
                         let eps_k_t = f64::from_bits(eps_bits);
                         let eps_b_t = eps_k_t + delta_omega;
                         if !eps_k_t.is_finite() || !eps_b_t.is_finite() {
@@ -1125,7 +1130,7 @@ impl DressedIpOperator {
                     }
                 }
                 ProjectedIpOpBlock::Direct { .. } => {
-                    for (&eps_bits, rho) in eps_map {
+                    for &(eps_bits, rho) in &eps_entries {
                         let eps_k_t = f64::from_bits(eps_bits);
                         let eps_b_t = eps_k_t + delta_omega;
                         if !eps_k_t.is_finite() || !eps_b_t.is_finite() {

@@ -675,10 +675,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     res.species, res.state, res.mj, res.lande_gj, res.r2_expectation_a02
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
-                println!(
-                    "  max 1σ           ± {:.4} MHz (lin), ± {:.3} MHz (dia)",
-                    unc.max_linear_mhz_unc, unc.max_diamag_mhz_unc
-                );
+                let lin_unc = match unc.max_linear_mhz_unc {
+                    Some(u) => format!("± {u:.4} MHz (lin)"),
+                    None => "σ n/a (lin)".to_string(),
+                };
+                println!("  max 1σ           {lin_unc}, ± {:.3} MHz (dia)", unc.max_diamag_mhz_unc);
                 println!("  est. 1σ          {}", unc.basis);
                 if let Some(ref c) = unc.caveat {
                     println!("  caveat           {c}");
