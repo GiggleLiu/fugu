@@ -208,6 +208,33 @@ fn test_sr_e1_dispatch_sources() {
         (mu_diag - expected_mu).abs() < 1e-12,
         "3D manifold mu_red={mu_diag} expected={expected_mu}"
     );
+    // Correlated magnetic methods must flow into both collinear and 3D pair provenance only when
+    // a magnetic field activates the correlated Landé g_J coupling.
+    let pair_b0 = sr()
+        .compute_pair_interaction_ext(&DivalentPairConfig {
+            b_field_gauss: 0.0,
+            steps: 2,
+            dn: 1,
+            max_basis: 40,
+            ..DivalentPairConfig::homonuclear((5, 1, 1, 1.0, 1.0), 0.0, 0.0, 3.0, 4.0, 2, 1.0)
+        })
+        .unwrap();
+    assert!(!pair_b0.methods.contains(&Method::DeaEomCcsd));
+    let pair_b1 = sr()
+        .compute_pair_interaction_ext(&DivalentPairConfig {
+            b_field_gauss: 100.0,
+            steps: 2,
+            dn: 1,
+            max_basis: 40,
+            ..DivalentPairConfig::homonuclear((5, 1, 1, 1.0, 1.0), 0.0, 100.0, 3.0, 4.0, 2, 1.0)
+        })
+        .unwrap();
+    assert!(pair_b1.methods.contains(&Method::DeaEomCcsd));
+    let m3d =
+        crate::pair_3d::SingleAtomManifold::from_divalent(sr(), (5, 1, 1, 1.0, 1.0), 1, 2, false)
+            .unwrap();
+    assert!(m3d.magnetic_methods.contains(&Method::DeaEomCcsd));
+    assert!(!m3d.energy_methods.contains(&Method::DeaEomCcsd));
 }
 
 #[test]
@@ -239,6 +266,7 @@ fn test_sr_lifetimes_include_expected_decay_channels() {
 fn test_ci_e1_sign_follows_coulomb_convention() {
     let sr = sr();
     let mut signs = [false; 2];
+    let mut saw_intercombination = false;
     let mut data = sr.data.clone();
     let labels = std::mem::take(&mut data.mqdt.as_mut().unwrap().low_n_levels_cm);
     let coulomb = DivalentAtom::new_data_free(data).unwrap();
@@ -247,23 +275,38 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
         for b in labels.keys().map(|label| level(sr, label)) {
             if sr.e1_source(&a, &b) == E1Source::DeaEomCcsd {
                 let baseline = coulomb.reduced_e1(&a, &b);
-                let expected_negative = baseline != 0.0 && baseline.is_sign_negative();
                 let dispatched = sr.reduced_e1(&a, &b);
+                let reverse = sr.reduced_e1(&b, &a);
                 let table = sr.low_n_e1.get().unwrap().as_ref().unwrap();
                 let ci = table.amplitude(&a.display_label(), &b.display_label()).unwrap();
                 assert_eq!(dispatched.abs(), ci.abs());
-                signs[usize::from(expected_negative)] = true;
-                assert_eq!(
-                    dispatched.is_sign_negative(),
-                    expected_negative,
-                    "{} {}",
+                let phase =
+                    if ((a.j - b.j).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                assert!(
+                    (dispatched - phase * reverse).abs() < 1e-12,
+                    "Hermitian E1 reciprocity failed for {} <-> {}: {dispatched} vs {reverse}",
                     a.display_label(),
                     b.display_label(),
                 );
+                if baseline != 0.0 {
+                    let expected_negative = baseline.is_sign_negative();
+                    signs[usize::from(expected_negative)] = true;
+                    assert_eq!(
+                        dispatched.is_sign_negative(),
+                        expected_negative,
+                        "{} {}",
+                        a.display_label(),
+                        b.display_label(),
+                    );
+                } else if dispatched.abs() > 1e-6 {
+                    saw_intercombination = true;
+                    assert_eq!(dispatched.to_bits(), ci.to_bits());
+                }
             }
         }
     }
     assert!(signs.into_iter().all(|seen| seen));
+    assert!(saw_intercombination, "expected nonzero intercombination E1 reciprocity check");
 }
 
 #[test]

@@ -828,7 +828,7 @@ fn solve_table(
     let cbs_rem = cbs_rem.map(std::sync::Arc::new);
 
     let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
-    let s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).map_err(|e| e.to_string())?;
+    let mut s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).map_err(|e| e.to_string())?;
     let e_ion = s0.first_ionization_threshold().map_err(|e| e.to_string())?;
     let (op_g, op_e1) = if cfg.include_hole_self_energy {
         (
@@ -1024,32 +1024,32 @@ fn solve_table(
         Ok((roots, meta))
     };
 
-    // Solve the tiny (0, 0) ground sector first (with room for doubly-excited 0e intruders like
-    // Ba 5d^2) so the exact correlated ground energy is known for the remaining sectors.
+    // Solve the existing (0, 0) ground sector directly (with room for doubly-excited 0e intruders
+    // like Ba 5d^2) so its exact correlated ground energy is known for the remaining sectors and
+    // its action plans are released before building the higher-J sectors from `&s0`.
     let (ground_req, rest_reqs) = sectors_req
         .split_first()
         .filter(|(first, _)| (first.j, first.parity) == (0, 0))
         .ok_or("missing DEA (0, 0) ground sector request")?;
-    let mut sec0 = s0.with_symmetry(0, 0).map_err(|e| e.to_string())?;
     let omega_disc0 = ground_2p.min(e_ion);
     if let Some(ctx) = &hole_ctx {
-        sec0.set_hole_context(ctx.clone(), omega_disc0).map_err(|e| e.to_string())?;
+        s0.set_hole_context(ctx.clone(), omega_disc0).map_err(|e| e.to_string())?;
     }
-    let cap0 = ground_req.max_roots.min(sec0.dimension());
+    let cap0 = ground_req.max_roots.min(s0.dimension());
     let nr0 = if ground_req.ref_energies_cm.len() > 1 {
         (ground_req.min_roots + 2).min(cap0)
     } else {
-        initial_roots_for(&sec0, ground_req)
+        initial_roots_for(&s0, ground_req)
     };
     if nr0 == 0 {
         return Err("empty DEA ground sector".into());
     }
-    let right0 = sec0.solve_right(nr0, discovery_tol).map_err(|e| e.to_string())?;
+    let right0 = s0.solve_right(nr0, discovery_tol).map_err(|e| e.to_string())?;
     if right0.is_empty() {
         return Err("empty DEA ground sector".into());
     }
     let (roots0, meta0) =
-        finish_sector(&mut sec0, right0, None, &ground_req.ref_energies_cm, cap0, 1)?;
+        finish_sector(&mut s0, right0, None, &ground_req.ref_energies_cm, cap0, 1)?;
     let ground = roots0.first().ok_or("missing converged DEA ground root")?.energy;
 
     let solve_other = |req: &SectorRequest| -> Result<_, String> {
@@ -1082,7 +1082,6 @@ fn solve_table(
     // available; on 2-core machines `DeaHamiltonian::action` already saturates both cores and
     // sequential sector solves halve peak Davidson/action-plan RAM and L3 cache pressure.
     let mut sector_results = Vec::with_capacity(sectors_req.len());
-    sector_results.push(Some((0usize, 0usize, sec0, roots0, meta0)));
     #[cfg(not(target_arch = "wasm32"))]
     if rayon::current_num_threads() >= 4 {
         for pair in rest_reqs.chunks(2) {
@@ -1103,6 +1102,7 @@ fn solve_table(
     for req in rest_reqs {
         sector_results.push(solve_other(req)?);
     }
+    sector_results.push(Some((0usize, 0usize, s0, roots0, meta0)));
 
     let mut solved: BTreeMap<(usize, usize), (DeaHamiltonian<'_>, Vec<DeaRoot>)> = BTreeMap::new();
     let mut states = Vec::new();

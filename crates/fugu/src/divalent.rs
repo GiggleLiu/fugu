@@ -918,8 +918,10 @@ impl DivalentAtom {
 
     /// Reduced E1 dipole matrix element `<lv1 || d || lv2>` in `e a0`.
     ///
-    /// CI supplies the magnitude for tabulated pairs. Its sign follows the channel-weighted
-    /// MQDT Coulomb amplitude for the same pair, with a positive sign when that amplitude is zero.
+    /// Correlated DEA/CI tables supply the amplitude for tabulated pairs. When the channel-weighted
+    /// MQDT Coulomb reference amplitude is nonzero, the table magnitude adopts its sign; when the
+    /// pure-LS Coulomb reference vanishes (such as spin-forbidden intercombination lines), the
+    /// signed table amplitude is preserved directly so `<a || d || b> = (-1)^(J_a - J_b) <b || d || a>`.
     pub fn reduced_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         self.reduced_e1_with_source(lv1, lv2).0
     }
@@ -931,8 +933,10 @@ impl DivalentAtom {
                 let coulomb = self.coulomb_e1(lv1, lv2);
                 if coulomb < 0.0 {
                     -d.abs()
-                } else {
+                } else if coulomb > 0.0 {
                     d.abs()
+                } else {
+                    d
                 }
             }
             (_, Some(d)) => d,
@@ -989,6 +993,17 @@ impl DivalentAtom {
                 lv.field_methods.insert("lande_gj".into(), vec![table.method()]);
             }
         }
+    }
+
+    /// Conditionally resolve correlated Landé `g_J` on native builds (skipped on `wasm32` to keep
+    /// interactive browser sweeps free of heavy four-component core solves).
+    pub(crate) fn resolve_correlated_gj_native(&self, enabled: bool, lv: &mut DivalentLevel) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if enabled {
+            self.resolve_correlated_gj(lv);
+        }
+        #[cfg(target_arch = "wasm32")]
+        let _ = (enabled, lv);
     }
 
     fn e1_dispatch(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (E1Source, Option<f64>) {
@@ -1610,12 +1625,8 @@ impl DivalentAtom {
                 lv0.display_label()
             );
         }
-        #[cfg(not(target_arch = "wasm32"))]
         let resolve_low_n_gj = self.has_low_n_catalog_level(&lv0);
-        #[cfg(not(target_arch = "wasm32"))]
-        if resolve_low_n_gj {
-            self.resolve_correlated_gj(&mut lv0);
-        }
+        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv0);
         let n_floor = self.ground_n().saturating_sub(1).max(1).min(n0);
         let n_lo = n0.saturating_sub(dn).max(n_floor);
         let n_hi = n0 + dn;
@@ -1640,10 +1651,7 @@ impl DivalentAtom {
                             target_idx = Some(basis.len());
                             basis.push(lv0.clone());
                         } else if let Ok(mut lv) = self.level(n, l, s, j) {
-                            #[cfg(not(target_arch = "wasm32"))]
-                            if resolve_low_n_gj {
-                                self.resolve_correlated_gj(&mut lv);
-                            }
+                            self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv);
                             basis.push(lv);
                         }
                     }
@@ -1764,14 +1772,10 @@ impl DivalentAtom {
         let (nb, lb, sb, jb, mjb) = cfg.state_b;
         let mut lva0 = self.level(na, la, sa, ja)?;
         let mut lvb0 = self.level(nb, lb, sb, jb)?;
-        #[cfg(not(target_arch = "wasm32"))]
-        let resolve_low_n_gj = cfg.b_field_gauss.abs() > 0.0
+        let resolve_low_n_gj = cfg.b_field_gauss.abs() >= 1.0e-12
             && (self.has_low_n_catalog_level(&lva0) || self.has_low_n_catalog_level(&lvb0));
-        #[cfg(not(target_arch = "wasm32"))]
-        if resolve_low_n_gj {
-            self.resolve_correlated_gj(&mut lva0);
-            self.resolve_correlated_gj(&mut lvb0);
-        }
+        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lva0);
+        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lvb0);
 
         let same_target = na == nb
             && la == lb
@@ -1809,10 +1813,7 @@ impl DivalentAtom {
                             let is_a = n == na && l == la && s == sa && (j - ja).abs() < 1.0e-6;
                             let is_b = n == nb && l == lb && s == sb && (j - jb).abs() < 1.0e-6;
                             if is_a || is_b || (lv.nu >= nu_lo && lv.nu <= nu_hi) {
-                                #[cfg(not(target_arch = "wasm32"))]
-                                if resolve_low_n_gj {
-                                    self.resolve_correlated_gj(&mut lv);
-                                }
+                                self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv);
                                 let idx = bare_levels.len();
                                 if is_a {
                                     bare_a_idx = Some(idx);
@@ -1936,11 +1937,24 @@ impl DivalentAtom {
 
         let has_b = cfg.b_field_gauss.abs() >= 1.0e-12;
         let has_e = cfg.e_field_v_cm.abs() >= 1.0e-12;
+        let bare_methods: Vec<Vec<Method>> = bare_levels
+            .iter()
+            .map(|lv| {
+                let mut m = lv.methods.clone();
+                if has_b {
+                    if let Some(gj_methods) = lv.field_methods.get("lande_gj") {
+                        Method::extend(&mut m, gj_methods.iter().copied());
+                    }
+                }
+                m
+            })
+            .collect();
         let col_bare: Vec<crate::pair_collinear::CollinearBareLevel> = bare_levels
             .iter()
-            .map(|lv| crate::pair_collinear::CollinearBareLevel {
+            .zip(&bare_methods)
+            .map(|(lv, methods)| crate::pair_collinear::CollinearBareLevel {
                 energy_au: lv.energy_au(),
-                energy_methods: &lv.methods,
+                energy_methods: methods,
                 l: lv.l,
                 j_or_f: lv.j,
                 j2: (2.0 * lv.j).round() as i32,

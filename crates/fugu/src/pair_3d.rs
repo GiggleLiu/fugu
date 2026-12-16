@@ -139,6 +139,9 @@ pub struct BareAtomLevel {
 #[derive(Debug, Clone)]
 pub struct SingleAtomManifold {
     pub energy_methods: Vec<Method>,
+    /// Correlated magnetic-moment methods (e.g. `DeaEomCcsd`/`DcbCi` Landé `g_J`) used only when
+    /// a nonzero magnetic field activates the paramagnetic coupling `mu_red`.
+    pub magnetic_methods: Vec<Method>,
     pub species: String,
     pub target_bare: usize,
     pub m_target: f64,
@@ -297,6 +300,7 @@ impl SingleAtomManifold {
 
         Ok(Self {
             energy_methods,
+            magnetic_methods: Vec::new(),
             species: atom.data.species.clone(),
             target_bare,
             m_target: mj0,
@@ -322,12 +326,8 @@ impl SingleAtomManifold {
             bail!("|m_J| ({mj0}) exceeds J ({j0}) for {}", atom.data.species);
         }
         let mut lv0 = atom.level(n0, l0, s0, j0)?;
-        #[cfg(not(target_arch = "wasm32"))]
         let resolve_low_n_gj = atom.has_low_n_catalog_level(&lv0);
-        #[cfg(not(target_arch = "wasm32"))]
-        if resolve_low_n_gj {
-            atom.resolve_correlated_gj(&mut lv0);
-        }
+        atom.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv0);
         let dnu = (dn.max(2) as f64) + 0.6;
         let nu_lo = (lv0.nu - dnu).max(8.0);
         let nu_hi = lv0.nu + dnu;
@@ -345,10 +345,7 @@ impl SingleAtomManifold {
                     for n in n_lo..=n_hi {
                         if let Ok(mut lv) = atom.level(n, l, s, j) {
                             if lv.nu >= nu_lo && lv.nu <= nu_hi {
-                                #[cfg(not(target_arch = "wasm32"))]
-                                if resolve_low_n_gj {
-                                    atom.resolve_correlated_gj(&mut lv);
-                                }
+                                atom.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv);
                                 raw_levels.push(lv);
                             }
                         }
@@ -493,11 +490,16 @@ impl SingleAtomManifold {
         }
 
         let mut energy_methods = lv0.methods.clone();
+        let mut magnetic_methods = Vec::new();
         for level in &raw_levels {
             Method::extend(&mut energy_methods, level.methods.iter().copied());
+            if let Some(gj_methods) = level.field_methods.get("lande_gj") {
+                Method::extend(&mut magnetic_methods, gj_methods.iter().copied());
+            }
         }
         Ok(Self {
             energy_methods,
+            magnetic_methods,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mj0,
@@ -876,6 +878,7 @@ impl SingleAtomManifold {
 
         Ok(Self {
             energy_methods: target.methods.clone(),
+            magnetic_methods: Vec::new(),
             species: atom.data.species.clone(),
             target_bare,
             m_target: mf,
@@ -2155,6 +2158,10 @@ pub fn compute_pair_3d(
     let c8_ghz_um8 = c8_au * C8_AU_TO_GHZ_UM8;
     let omega_ghz = (cfg.omega_mhz * 1.0e-3).max(1.0e-9);
     let mut c6_methods = Method::combine(&manifold_a.energy_methods, &manifold_b.energy_methods);
+    if cfg.geometry.b_mag_gauss() > 1.0e-15 {
+        Method::extend(&mut c6_methods, manifold_a.magnetic_methods.iter().copied());
+        Method::extend(&mut c6_methods, manifold_b.magnetic_methods.iter().copied());
+    }
     if cfg.geometry.e_mag_v_cm() > 1.0e-15 || cfg.geometry.b_mag_gauss() > 1.0e-15 {
         Method::extend(&mut c6_methods, [Method::FieldDiagonalisation]);
     }
