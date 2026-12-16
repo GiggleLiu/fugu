@@ -102,6 +102,16 @@ fn test_identification_rejects_ambiguous_and_duplicate_roots() {
     let levels = [("6_3S1".to_owned(), 100.0), ("7_3S1".to_owned(), 102.0)].into();
     let err = super::identify(&mut roots.clone(), &levels, 800.0).unwrap_err();
     assert!(err.contains("7_3S1") && err.contains("6_3S1"), "{err}");
+
+    // `needs_higher_root` must keep solving until no higher root can be closer or trigger
+    // `identify`'s ambiguity check (e.g. ref=10_000, solved=[9_500] could still have a closer or
+    // ambiguous root up to 10_800; once 10_100 is solved, ambiguity extends up to 10_200).
+    assert!(super::needs_higher_root(&[9_500.0], &[10_000.0], 800.0));
+    assert!(super::needs_higher_root(&[9_500.0, 10_100.0], &[10_000.0], 800.0));
+    assert!(!super::needs_higher_root(&[9_500.0, 10_100.0, 10_250.0], &[10_000.0], 800.0));
+    // Exact match (distance 0) still checks for an exact degeneracy until last_cm > ref.
+    assert!(super::needs_higher_root(&[0.0], &[0.0], 800.0));
+    assert!(!super::needs_higher_root(&[0.0, 30_000.0], &[0.0], 800.0));
 }
 
 type Expansion = Vec<([usize; 2], f64)>;

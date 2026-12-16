@@ -142,6 +142,33 @@ fn test_sr_e1_dispatch_sources() {
     sr().resolve_correlated_gj(&mut p1);
     assert_eq!(p1.field_methods.get("lande_gj"), Some(&vec![Method::DeaEomCcsd]));
     assert!((p1.lande_gj - 1.5).abs() < 0.02, "5_3P1 g_J={}", p1.lande_gj);
+
+    // Low-n Zeeman maps (n0 < 6) must include the target state itself with its correlated g_J so
+    // the reported diamagnetic shift contains no spurious linear contamination, even at dn = 0.
+    for dn in [0usize, 2usize] {
+        let z = sr().compute_zeeman_map(5, 1, 1, 1.0, 1.0, 0.0, 2000.0, 3, dn).unwrap();
+        assert!(z.basis_size >= 1);
+        assert_eq!(z.field_methods.get("lande_gj"), Some(&vec![Method::DeaEomCcsd]));
+        assert!((z.lande_gj - p1.lande_gj).abs() < 1e-12);
+        let mid = &z.points[1]; // B = 1000 G
+        let hi = &z.points[2]; // B = 2000 G
+        assert!((mid.overlap_sq - 1.0).abs() < 1e-4, "dn={dn} ov={}", mid.overlap_sq);
+        assert!(
+            mid.diamagnetic_shift_mhz > 0.0
+                && mid.diamagnetic_shift_mhz.abs() < 1e-3 * mid.linear_shift_mhz.abs(),
+            "dn={dn} spurious linear shift in diamagnetic term: lin={}, dia={}",
+            mid.linear_shift_mhz,
+            mid.diamagnetic_shift_mhz
+        );
+        let ratio = hi.diamagnetic_shift_mhz / mid.diamagnetic_shift_mhz;
+        assert!(
+            (ratio - 4.0).abs() < 1e-3,
+            "dn={dn} diamagnetic shift should scale quadratically with B: mid={}, hi={}, ratio={ratio}",
+            mid.diamagnetic_shift_mhz,
+            hi.diamagnetic_shift_mhz
+        );
+    }
+    assert!(sr().compute_zeeman_map(5, 1, 1, 1.0, 2.0, 0.0, 10.0, 3, 1).is_err());
 }
 
 #[test]

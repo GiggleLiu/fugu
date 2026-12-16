@@ -217,6 +217,14 @@ impl PropertiesLimits<'_> {
     }
 }
 
+fn setup_df_l_max(cfg: &CcConfig, kind: CcSectorKind, occupied_l: usize) -> usize {
+    if kind == CcSectorKind::TwoValenceDea && cfg.l_max >= 3 {
+        cfg.l_max.max(occupied_l).max(6)
+    } else {
+        cfg.l_max.max(occupied_l)
+    }
+}
+
 /// Checked preflight workspace estimate for `compute_cc_properties` (EA, EE, or DEA) before allocation.
 pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEstimate> {
     let kind = cc_sector(cfg)?;
@@ -235,11 +243,13 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         "CC properties need l-max >= 1, n-virt >= 1 and n-spans >= 4"
     );
     let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
-    let l = cfg.l_max.max(occupied_l) as u64;
-    let channels = l.saturating_mul(2).saturating_add(1);
+    let active_l = cfg.l_max.max(occupied_l) as u64;
+    let setup_l = setup_df_l_max(cfg, kind, occupied_l) as u64;
+    let active_channels = active_l.saturating_mul(2).saturating_add(1);
+    let channels = setup_l.saturating_mul(2).saturating_add(1);
     let order = DcbConfig::standard(cfg.z, cfg.mass_number, z_net).order_k as u64;
     let grid_points =
-        (cfg.n_spans as u64).saturating_mul(order.max(l.saturating_add(3)).saturating_add(2));
+        (cfg.n_spans as u64).saturating_mul(order.max(setup_l.saturating_add(3)).saturating_add(2));
     let occupied_orbitals = occupied.len() as u64;
     let retained = cfg.n_fno as u64;
     let orbitals = occupied_orbitals
@@ -247,7 +257,7 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
     let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
     let radial_bytes = product(&[channels, grid_points, grid_points]);
     let factor_bytes = product(&[channels, orbitals, orbitals, grid_points]);
-    let retained_virtuals = channels.saturating_mul(retained);
+    let retained_virtuals = active_channels.saturating_mul(retained);
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
     let hole_ranks = 2 * occupied_l as u64 + 2;
     let doubles = pairs(occupied_orbitals)
@@ -265,18 +275,29 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
             128u64.saturating_mul(triples_factor),
         ]),
         CcSectorKind::TwoValenceDea => {
-            // Include repeated-radial 3p configurations, angular coupling multiplicity (~channels),
+            // Include repeated-radial 3p configurations, angular coupling multiplicity (~active_channels),
             // per-peel sparse contraction plans + temporary tensor workspaces (~16*v + 512 words
-            // per coupled 3p1h state) across the active DEA solve.
+            // per coupled 3p1h state), plus IP-CCSD 2h1p spectral/Arnoldi self-energy workspaces.
             let triples_with_repeats = retained_virtuals
                 .saturating_add(2)
                 .saturating_mul(retained_virtuals.saturating_add(1))
                 .saturating_mul(retained_virtuals)
                 / 6;
-            let coupled_3p1h =
-                occupied_orbitals.saturating_mul(triples_with_repeats).saturating_mul(channels);
+            let coupled_3p1h = occupied_orbitals
+                .saturating_mul(triples_with_repeats)
+                .saturating_mul(active_channels);
             let words_per_state = retained_virtuals.saturating_mul(16).saturating_add(512);
-            product(&[coupled_3p1h, words_per_state]).saturating_add(product(&[doubles, 256]))
+            let n2_ip = pairs(occupied_orbitals)
+                .saturating_mul(retained_virtuals)
+                .saturating_mul(hole_ranks);
+            let ip_bytes = product(&[
+                active_channels,
+                n2_ip,
+                n2_ip.min(192).max(occupied_orbitals).saturating_add(occupied_orbitals),
+            ]);
+            product(&[coupled_3p1h, words_per_state])
+                .saturating_add(product(&[doubles, 256]))
+                .saturating_add(ip_bytes)
         }
     };
     let total_bytes = radial_bytes.saturating_add(factor_bytes).saturating_add(response_bytes);
@@ -343,7 +364,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
         let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg))?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let (z, q) = (cfg.z, cfg.ion_charge);
-        let path = dir.join(format!("cc_report_v1_z{z}_q{q}_{hash:016x}.json"));
+        let path = dir.join(format!("cc_report_v2_z{z}_q{q}_{hash:016x}.json"));
         if let Ok(bytes) = fs::read(&path) {
             if let Ok(report) = serde_json::from_slice(&bytes) {
                 return Ok(report);
@@ -473,11 +494,7 @@ fn cc_reference(
 
     let occupied_l = occupied.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
     let mut df_cfg = DcbConfig::standard(cfg.z, cfg.mass_number, z_net);
-    df_cfg.l_max = if kind == CcSectorKind::TwoValenceDea && cfg.l_max >= 3 {
-        cfg.l_max.max(occupied_l).max(6)
-    } else {
-        cfg.l_max.max(occupied_l)
-    };
+    df_cfg.l_max = setup_df_l_max(cfg, kind, occupied_l);
     df_cfg.n_spans = cfg.n_spans;
     df_cfg.r_max =
         cfg.r_max.unwrap_or(if kind == CcSectorKind::ClosedShellEe { 30.0 } else { 40.0 });

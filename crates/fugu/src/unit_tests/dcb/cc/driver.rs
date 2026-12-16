@@ -272,6 +272,30 @@ fn test_beryllium_dea_properties() -> Result<()> {
         "expected conservative Be (l=3, nv=6) DEA workspace estimate > 500 MiB, got {} MiB",
         be_v6_est.total_bytes / (1024 * 1024)
     );
+    // For TwoValenceDea at l_max=3..5, setup DF/CBS builds through l=6 (13 channels) plus IP 2h1p
+    // workspaces; verify small-n_fno DEA reflects the expanded setup channels and factor storage.
+    let ea_l3_v1 = estimate_cc_properties_workspace(&CcConfig {
+        z: 11,
+        mass_number: Some(23),
+        l_max: 3,
+        n_fno: 1,
+        n_spans: 16,
+        ..Default::default()
+    })?;
+    let dea_l3_v1 = estimate_cc_properties_workspace(&CcConfig {
+        z: 12,
+        mass_number: Some(24),
+        l_max: 3,
+        n_fno: 1,
+        n_spans: 16,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert_eq!(ea_l3_v1.channels, 7);
+    assert_eq!(dea_l3_v1.channels, 13);
+    assert!(dea_l3_v1.radial_bytes > ea_l3_v1.radial_bytes);
+    assert!(dea_l3_v1.factor_bytes > ea_l3_v1.factor_bytes);
+    assert!(dea_l3_v1.response_bytes > ea_l3_v1.response_bytes);
     Ok(())
 }
 

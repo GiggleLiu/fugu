@@ -233,6 +233,25 @@ fn identify(
     Ok(())
 }
 
+/// Whether solving an additional ascending DEA root in a sector can still affect `identify`'s
+/// nearest-root assignment or ambiguity verdict for any catalog reference energy in `refs_cm`.
+fn needs_higher_root(roots_cm: &[f64], refs_cm: &[f64], tolerance: f64) -> bool {
+    let Some(&last_cm) = roots_cm.last() else {
+        return !refs_cm.is_empty();
+    };
+    refs_cm.iter().any(|&e_ref| {
+        let best = roots_cm.iter().map(|&e| (e - e_ref).abs()).fold(f64::INFINITY, f64::min);
+        if best > tolerance {
+            last_cm <= e_ref + tolerance
+        } else {
+            // An unsolved higher root `e_next >= last_cm` can only be closer than `best` or trigger
+            // `identify`'s `next <= tolerance && (next == best || next < 2 * best)` ambiguity check
+            // while `last_cm <= e_ref + min(2 * best, tolerance)`.
+            last_cm <= e_ref + (2.0 * best).min(tolerance)
+        }
+    })
+}
+
 /// Whether the unified low-`n` `DEA-EOM-CCSD` E1/`g_J` solver supports this nuclear charge.
 pub fn low_n_e1_supported(z: u32) -> bool {
     matches!(z, 2 | 4 | 12 | 20 | 38 | 56 | 70)
@@ -501,6 +520,9 @@ fn solve_coreless_table(
         evecs: Mat<f64>,
     }
 
+    // Exact one-electron He+ first ionization threshold in this basis (lowest 1s_{1/2} energy).
+    let e_ion = cs.virt_indices.iter().map(|&i| cs.orbs[i].energy_au).fold(f64::INFINITY, f64::min);
+
     let mut solved: BTreeMap<(usize, usize), CorelessSector> = BTreeMap::new();
     let mut states = Vec::new();
     let mut ground = 0.0_f64;
@@ -530,6 +552,9 @@ fn solve_coreless_table(
         }
         let k_keep = nr.min(evals.len());
         for root in 0..k_keep {
+            if levels.is_none() && evals[root] >= e_ion {
+                continue;
+            }
             let (dom_idx, dom_w) = (0..pairs.len())
                 .map(|r| (r, evecs[(r, root)].powi(2)))
                 .max_by(|a, b| a.1.total_cmp(&b.1))
@@ -782,26 +807,18 @@ fn solve_table(
         }
         let max_ref = req.ref_energies_cm.last().copied().unwrap_or(0.0);
         // Estimate how many bare 2p states lie below the highest catalog state in this sector
-        // (automatically clearing doubly-excited intruders like Ba 5d^2 without solving unneeded
-        // continuum roots on species without intruders).
+        // plus one guard root so a single Davidson pass normally certifies both nearest-root and
+        // ambiguity checks without re-solving from scratch.
         let n_2p = sec
             .pair_eigenvalues()
             .iter()
             .filter(|&&e| (e - ground_2p) * HA_TO_CM <= max_ref + 2500.0)
             .count();
-        req.min_roots.max(n_2p).min(cap).max(req.min_roots.min(cap))
+        req.min_roots.max(n_2p).saturating_add(1).min(cap).max(req.min_roots.min(cap))
     };
     let need_higher_root = |roots: &[DeaRoot], ground: f64, refs: &[f64]| -> bool {
-        let Some(&max_ref) = refs.last() else { return false };
-        let last_cm = roots.last().map_or(f64::NEG_INFINITY, |r| (r.energy - ground) * HA_TO_CM);
-        // Eigenvalues are ascending, so additional roots can only help when the highest solved
-        // root is still below `max_ref + tolerance` (e.g. an intruder pushed a target state up).
-        last_cm < max_ref + cfg.id_tolerance_cm
-            && !refs.iter().all(|&e_ref| {
-                roots
-                    .iter()
-                    .any(|r| ((r.energy - ground) * HA_TO_CM - e_ref).abs() <= cfg.id_tolerance_cm)
-            })
+        let roots_cm: Vec<f64> = roots.iter().map(|r| (r.energy - ground) * HA_TO_CM).collect();
+        needs_higher_root(&roots_cm, refs, cfg.id_tolerance_cm)
     };
     struct RootMeta {
         dom_l: (usize, usize),

@@ -1595,13 +1595,20 @@ impl DivalentAtom {
         dn: usize,
     ) -> Result<ZeemanResult> {
         let mut lv0 = self.level(n0, l0, s0, j0)?;
+        if mj.abs() > j0 + 1.0e-9 {
+            bail!(
+                "invalid magnetic sublevel mj={mj} for {} (|mj| must be <= j={j0})",
+                lv0.display_label()
+            );
+        }
         #[cfg(not(target_arch = "wasm32"))]
         self.resolve_correlated_gj(&mut lv0);
-        let n_lo = n0.saturating_sub(dn).max(6);
+        let n_floor = self.ground_n().saturating_sub(1).max(1).min(n0);
+        let n_lo = n0.saturating_sub(dn).max(n_floor);
         let n_hi = n0 + dn;
         let l_max = (l0 + 4).min(6);
         let mut basis: Vec<DivalentLevel> = Vec::new();
-        let mut target_idx = 0usize;
+        let mut target_idx: Option<usize> = None;
 
         for n in n_lo..=n_hi {
             for l in 0..=l_max.min(n.saturating_sub(1)) {
@@ -1617,15 +1624,27 @@ impl DivalentAtom {
                             continue;
                         }
                         if n == n0 && l == l0 && s == s0 && (j - j0).abs() < 1.0e-6 {
-                            target_idx = basis.len();
+                            target_idx = Some(basis.len());
                             basis.push(lv0.clone());
-                        } else if let Ok(lv) = self.level(n, l, s, j) {
+                        } else if let Ok(mut lv) = self.level(n, l, s, j) {
+                            #[cfg(not(target_arch = "wasm32"))]
+                            if self.low_n_e1.get().is_some() {
+                                self.resolve_correlated_gj(&mut lv);
+                            }
                             basis.push(lv);
                         }
                     }
                 }
             }
         }
+        let target_idx = match target_idx {
+            Some(idx) => idx,
+            None => {
+                let idx = basis.len();
+                basis.push(lv0.clone());
+                idx
+            }
+        };
 
         let dim = basis.len();
         let e0 = basis[target_idx].energy_au();

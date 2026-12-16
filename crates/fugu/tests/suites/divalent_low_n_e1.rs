@@ -7,7 +7,7 @@ pub(super) fn helium_config() -> LowNE1Config {
         r_max: 16.0,
         n_spans: 12,
         l_max: 2,
-        n_orb_per_kappa: 2,
+        n_orb_per_kappa: 3,
         n_roots_per_sector: 2,
         ..Default::default()
     }
@@ -138,12 +138,17 @@ fn test_he_triplet_line_strengths_follow_2j_plus_1() {
     let cfg = helium_config();
     let table = helium();
     assert!(table.states.iter().all(|s| s.label.is_none() && s.e_ref_cm.is_none()));
+    // Uncatalogued coreless He tables must retain only bound roots below the ~198,310 cm^-1
+    // first ionization threshold (excluding >500,000 cm^-1 doubly-excited continuum pseudostates).
+    assert!(
+        table.states.iter().all(|s| s.e_ci_cm < 200_000.0),
+        "unbound continuum He root retained: {:?}",
+        table.states.iter().map(|s| (s.j, s.parity, s.e_ci_cm)).collect::<Vec<_>>()
+    );
     for j in 0..=3 {
         for parity in 0..=1 {
-            assert_eq!(
-                table.states.iter().filter(|s| (s.j, s.parity) == (j, parity)).count(),
-                cfg.n_roots_per_sector
-            );
+            let count = table.states.iter().filter(|s| (s.j, s.parity) == (j, parity)).count();
+            assert!(count <= cfg.n_roots_per_sector, "J={j} parity={parity} count={count}");
         }
     }
     let lowest = |j, parity| {
