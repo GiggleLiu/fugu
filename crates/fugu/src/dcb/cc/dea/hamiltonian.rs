@@ -154,6 +154,10 @@ pub(in crate::dcb) struct DeaHoleContext {
 }
 
 impl DeaHoleContext {
+    /// Upper bound on cached `(Sigma, -d Sigma / d eps)` entries retained per `kappa` channel so
+    /// shared contexts keep converged root energies warm without unbounded memory growth.
+    const MAX_CACHE_ENTRIES_PER_KAP: usize = 65_536;
+
     pub(in crate::dcb) fn new(
         ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
         cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
@@ -199,6 +203,9 @@ impl DeaHoleContext {
         };
         if let Some(lock) = self.cache.get(&kap) {
             if let Ok(mut guard) = lock.write() {
+                if guard.len() >= Self::MAX_CACHE_ENTRIES_PER_KAP && !guard.contains_key(&bits) {
+                    guard.clear();
+                }
                 guard.entry(bits).or_insert_with(|| pair.clone());
             }
         }
@@ -206,13 +213,16 @@ impl DeaHoleContext {
     }
 
     /// Look up or evaluate a sorted, deduplicated batch of clamped `eps_c.to_bits()` keys for
-    /// channel `kap` with at most one read lock and one write lock acquisition.
+    /// channel `kap` with at most one read lock and one write lock acquisition. When `cache_misses`
+    /// is `false` (transient self-consistency iterates), hits are reused without inserting new
+    /// entries into the shared cache.
     pub(in crate::dcb) fn batch_lookup_or_eval(
         &self,
         kap: i32,
         hole_keys: &[(usize, i32)],
         tbl: &crate::dcb::ip_ccsd::IpHoleSelfEnergy,
         requests: &[u64],
+        cache_misses: bool,
         out: &mut Vec<(u64, HoleSigmaPair)>,
     ) -> Result<()> {
         let lock = self
@@ -265,10 +275,13 @@ impl DeaHoleContext {
         for (bits, pair) in &computed {
             out.push((*bits, pair.clone()));
         }
-        if !computed.is_empty() {
+        if cache_misses && !computed.is_empty() {
             let mut guard =
                 lock.write().map_err(|e| anyhow::anyhow!("hole cache write lock: {e}"))?;
-            for (bits, pair) in computed {
+            if guard.len().saturating_add(computed.len()) > Self::MAX_CACHE_ENTRIES_PER_KAP {
+                guard.clear();
+            }
+            for (bits, pair) in computed.into_iter().take(Self::MAX_CACHE_ENTRIES_PER_KAP) {
                 guard.entry(bits).or_insert(pair);
             }
         }
@@ -771,6 +784,10 @@ impl<'a> DeaHamiltonian<'a> {
     /// Re-evaluate the folded `4p2h` hole self-energy block and `3p1h` diagonal at `omega_ref`
     /// without rebuilding `ladders`, `rings`, `three_body`, or `2p <-> 3p1h` contraction plans.
     pub(in crate::dcb) fn set_hole_energy(&mut self, omega_ref: f64) -> Result<()> {
+        self.set_hole_energy_inner(omega_ref, true)
+    }
+
+    fn set_hole_energy_inner(&mut self, omega_ref: f64, cache_entries: bool) -> Result<()> {
         ensure!(omega_ref.is_finite(), "non-finite DEA(4p2h) evaluation energy {omega_ref}");
         let ctx = self
             .hole_ctx
@@ -810,7 +827,7 @@ impl<'a> DeaHamiltonian<'a> {
             let hole_keys: Vec<(usize, i32)> =
                 tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, kap)).collect();
             resolved.clear();
-            ctx.batch_lookup_or_eval(kap, &hole_keys, tbl, &bits, &mut resolved)?;
+            ctx.batch_lookup_or_eval(kap, &hole_keys, tbl, &bits, cache_entries, &mut resolved)?;
             let mut map = HashMap::with_capacity(resolved.len());
             for (b, pair) in resolved.drain(..) {
                 map.insert(b, pair);
@@ -1724,7 +1741,7 @@ impl<'a> DeaHamiltonian<'a> {
             // self-consistent root energy `E_idx` (`f(omega) = omega - E(omega) = 0`).
             let e0 = work_right[idx].energy;
             let s_init = hole_expect(&init_hole_se, &work_right[idx].right[np..]);
-            self.set_hole_energy(e0)?;
+            self.set_hole_energy_inner(e0, false)?;
             let s_e0 = hole_expect(&self.hole_self_energy, &work_right[idx].right[np..]);
             let ds = s_e0 - s_init;
             let slope_est = if let Some(w0) = init_omega {
@@ -1743,7 +1760,7 @@ impl<'a> DeaHamiltonian<'a> {
             let mut converged = false;
             for iter in 0..16 {
                 if need_update {
-                    self.set_hole_energy(omega)?;
+                    self.set_hole_energy_inner(omega, false)?;
                 }
                 let step_tol = if iter == 0 && (omega - e0).abs() > 2e-3 {
                     tol.max(1e-5)

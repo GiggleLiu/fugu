@@ -975,9 +975,18 @@ fn solve_table(
                     if expanded.len() <= old_len {
                         break;
                     }
-                    for r in &expanded[old_len..] {
-                        energies.push(r.energy);
+                    let prefix_stable = (0..roots.len()).all(|i| {
+                        let old = &right[i];
+                        let new = &expanded[i];
+                        let ov: f64 =
+                            old.right.iter().zip(&new.right).map(|(a, b)| a * b).sum::<f64>().abs();
+                        (old.energy - new.energy).abs() < 1e-3 && ov >= 0.9
+                    });
+                    if !prefix_stable {
+                        roots.clear();
                     }
+                    energies.truncate(roots.len());
+                    energies.extend(expanded[roots.len()..].iter().map(|r| r.energy));
                     right = expanded;
                     continue;
                 }

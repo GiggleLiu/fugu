@@ -1157,6 +1157,7 @@ impl DeaTransitionDensity {
                         &self.hole_keys,
                         tbl,
                         &self.pending_bits,
+                        true,
                         &mut self.resolved_pairs,
                     )?;
                     self.pending_bits.clear();
