@@ -183,6 +183,9 @@ fn solve(
     let max_subspace = (4 * count + 12).max(48).min(n);
     let mut basis = Vec::new();
     for &v in guesses {
+        if basis.len() == max_subspace {
+            break;
+        }
         if let Some(q) = orthogonalize(v.to_vec(), &basis) {
             basis.push(q);
         }

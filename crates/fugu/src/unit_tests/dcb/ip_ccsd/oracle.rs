@@ -202,9 +202,9 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
             pairs: coupled.pairs.clone(),
             eps_max: common_eps_max,
             kernel: super::IpHoleKernel::Direct {
-                b: b.clone(),
-                c_mat: c_mat.clone(),
-                d: d.clone(),
+                b: std::sync::Arc::new(b.clone()),
+                c_mat: std::sync::Arc::new(c_mat.clone()),
+                d: std::sync::Arc::new(d.clone()),
             },
         };
         for &offset in &[-0.25, 0.0, 0.05, 0.35, 1.5, 8.0] {
@@ -248,9 +248,9 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
             pairs: Vec::new(),
             eps_max: 0.0,
             kernel: super::IpHoleKernel::Direct {
-                b: colmat::Mat::from_fn(1, 1, |_, _| 1.0),
-                c_mat: colmat::Mat::from_fn(1, 1, |_, _| 1.0),
-                d: colmat::Mat::from_fn(1, 1, |_, _| -1.0),
+                b: std::sync::Arc::new(colmat::Mat::from_fn(1, 1, |_, _| 1.0)),
+                c_mat: std::sync::Arc::new(colmat::Mat::from_fn(1, 1, |_, _| 1.0)),
+                d: std::sync::Arc::new(colmat::Mat::from_fn(1, 1, |_, _| -1.0)),
             },
         };
         assert!(
@@ -480,7 +480,11 @@ fn check_ip_operators(
                         singles: m.singles.clone(),
                         pairs: m.pairs.clone(),
                         eps_max: super::ip_resolvent_eps_max(max_1h, &d).unwrap(),
-                        kernel: super::IpHoleKernel::Direct { b, c_mat, d },
+                        kernel: super::IpHoleKernel::Direct {
+                            b: std::sync::Arc::new(b),
+                            c_mat: std::sync::Arc::new(c_mat),
+                            d: std::sync::Arc::new(d),
+                        },
                     }
                 };
                 let n1_s = m_s.singles.len();
@@ -556,6 +560,28 @@ fn check_ip_operators(
                     dressed.z_ref(),
                     dressed.drive_ref(),
                 );
+                let exact_op2 = super::operator::DressedIpOperator::build(
+                    cs,
+                    cc,
+                    &exact_tbl,
+                    None,
+                    rank,
+                    parity,
+                    dressed.z_ref(),
+                    dressed.drive_ref(),
+                );
+                // Direct fallback matrices must be shared via Arc across all bra/ket blocks and
+                // multiple dressed operators rather than cloned per channel pair.
+                if let super::IpHoleKernel::Direct { d, .. } = &exact_tbl[&-1].kernel {
+                    assert!(
+                        std::sync::Arc::strong_count(d) >= 5,
+                        "expected shared Arc<Mat> across two DressedIpOperators, strong_count={}",
+                        std::sync::Arc::strong_count(d)
+                    );
+                } else {
+                    panic!("expected Direct kernel in exact_tbl");
+                }
+                drop(exact_op2);
                 let sub_op = super::operator::DressedIpOperator::build(
                     cs,
                     cc,

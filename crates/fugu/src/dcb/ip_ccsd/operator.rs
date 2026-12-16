@@ -438,8 +438,8 @@ impl IpTensor {
 enum DirectIpSide {
     Zero,
     Full {
-        coupling: Mat<f64>,
-        d: Mat<f64>,
+        coupling: Arc<Mat<f64>>,
+        d: Arc<Mat<f64>>,
     },
     Spectral {
         poles: Vec<c64>,
@@ -454,7 +454,9 @@ impl DirectIpSide {
     fn from_bra(tbl: &IpHoleSelfEnergy) -> Self {
         match &tbl.kernel {
             IpHoleKernel::Zero => Self::Zero,
-            IpHoleKernel::Direct { b, d, .. } => Self::Full { coupling: b.clone(), d: d.clone() },
+            IpHoleKernel::Direct { b, d, .. } => {
+                Self::Full { coupling: Arc::clone(b), d: Arc::clone(d) }
+            }
             IpHoleKernel::Spectral { poles, b_tilde, v_basis, u_inv, .. } => {
                 let lift = match v_basis {
                     Some(v) => {
@@ -473,7 +475,7 @@ impl DirectIpSide {
         match &tbl.kernel {
             IpHoleKernel::Zero => Self::Zero,
             IpHoleKernel::Direct { c_mat, d, .. } => {
-                Self::Full { coupling: c_mat.clone(), d: d.clone() }
+                Self::Full { coupling: Arc::clone(c_mat), d: Arc::clone(d) }
             }
             IpHoleKernel::Spectral { poles, c_tilde, v_basis, u_mat, .. } => {
                 let lift = match v_basis {

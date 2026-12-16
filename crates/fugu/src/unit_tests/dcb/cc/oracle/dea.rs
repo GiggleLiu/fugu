@@ -1153,3 +1153,31 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
     let _ = df_mg;
     assert!(e1_ab.is_finite() && e1_ba.is_finite() && e1_ab.abs() > 0.1 && e1_ba.abs() > 0.1);
 }
+
+#[test]
+fn test_dea_warm_start_bounded_to_davidson_workspace() {
+    let (_df, cs, cc) = dea_fixture(4, 9, 1, 3, None);
+    let sec = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    let dim = sec.dimension();
+    assert!(dim > 55, "expected Be (1, 1) DEA dimension > 55, got {dim}");
+    let ref_root = sec.solve_right(1, 1e-8).unwrap();
+    // Construct 55 linearly independent warm guesses (> Davidson's 48-vector workspace for 1 root)
+    // supported only on high-lying basis states; solver must not panic and must still find root #0.
+    let oversized_warm: Vec<crate::dcb::cc::dea::DeaRightRoot> = (0..55)
+        .map(|k| {
+            let mut v = vec![0.0; dim];
+            v[dim - 1 - k] = 1.0;
+            let mut root = ref_root[0].clone();
+            root.energy = 10.0 + k as f64;
+            root.right = v;
+            root
+        })
+        .collect();
+    let got = sec.solve_right_with_horizon(1, 1e-8, None, &oversized_warm).unwrap();
+    close(
+        got[0].energy,
+        ref_root[0].energy,
+        1e-7,
+        "solve_right_with_horizon(1) with 55 > 48 warm guesses must stay bounded and find root #0",
+    );
+}

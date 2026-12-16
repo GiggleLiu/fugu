@@ -1410,11 +1410,24 @@ impl<'a> DeaHamiltonian<'a> {
         self.validate_right_roots(warm_guesses)?;
         let np = self.pairs.len();
         let nt = self.triples.len();
-        let mut guesses: Vec<Vec<f64>> = warm_guesses.iter().map(|r| r.right.clone()).collect();
-        if (always_seed || warm_guesses.len() < nroots) && nroots < self.dimension() && np > 0 {
-            let n_seed_2p = (nroots + 1).min(np);
+        let max_subspace = (4 * nroots + 12).max(48).min(self.dimension());
+        let seed_fresh =
+            (always_seed || warm_guesses.len() < nroots) && nroots < self.dimension() && np > 0;
+        let n_seed_2p = if seed_fresh { (nroots + 1).min(np).min(max_subspace) } else { 0 };
+        let seed_budget = if seed_fresh {
+            (n_seed_2p + if nt > 0 { nroots } else { 0 }).min(max_subspace)
+        } else {
+            0
+        };
+        let max_warm = max_subspace.saturating_sub(seed_budget);
+        let mut guesses: Vec<Vec<f64>> =
+            warm_guesses.iter().take(max_warm).map(|r| r.right.clone()).collect();
+        if seed_fresh {
             let n_mr = self.coupling.t_mr_cols.len();
             for root in 0..n_seed_2p {
+                if guesses.len() == max_subspace {
+                    break;
+                }
                 let mut v = vec![0.0; self.dimension()];
                 for i in 0..np {
                     v[i] = evecs_2p[(i, root)];
@@ -1457,7 +1470,7 @@ impl<'a> DeaHamiltonian<'a> {
                 guesses.push(v);
             }
             // Include any low-lying 3p1h diagonals below the highest seeded 2p root (e.g. core-excited intruders).
-            if nt > 0 {
+            if nt > 0 && n_seed_2p > 0 && guesses.len() < max_subspace {
                 let cutoff = evals_2p[n_seed_2p - 1] + 0.05;
                 let mut low_3p: Vec<(usize, f64)> = self.diagonal[np..]
                     .iter()
@@ -1466,7 +1479,8 @@ impl<'a> DeaHamiltonian<'a> {
                     .map(|(i, &d)| (i, d))
                     .collect();
                 low_3p.sort_by(|a, b| a.1.total_cmp(&b.1));
-                for (t_idx, _) in low_3p.into_iter().take(nroots) {
+                let room = max_subspace.saturating_sub(guesses.len());
+                for (t_idx, _) in low_3p.into_iter().take(nroots.min(room)) {
                     let mut v = vec![0.0; self.dimension()];
                     v[np + t_idx] = 1.0;
                     guesses.push(v);

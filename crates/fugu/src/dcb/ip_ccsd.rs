@@ -9,6 +9,7 @@
 //! blocks. Energies returned by the eigensolver are positive removal costs.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use colmat::{Mat, Par};
 
@@ -672,6 +673,7 @@ pub(crate) struct IpHoleSelfEnergy {
     pub(in crate::dcb::ip_ccsd) kernel: IpHoleKernel,
 }
 
+#[allow(clippy::large_enum_variant)]
 pub(in crate::dcb::ip_ccsd) enum IpHoleKernel {
     Zero,
     /// Exact spectral form `Sigma(eps)[r, c] = Re[ sum_k residues[k][r*n1 + c] / (eps - poles[k]) ]`
@@ -687,10 +689,12 @@ pub(in crate::dcb::ip_ccsd) enum IpHoleKernel {
         u_inv: Mat<colmat::c64>,
     },
     /// Fallback direct LU resolvent `B (eps I - D)^{-1} C` if `D` is ever near-defective.
+    /// Matrices are reference-counted so operator blocks and multiple dressed operators share one
+    /// immutable quadratic allocation per channel.
     Direct {
-        b: Mat<f64>,
-        c_mat: Mat<f64>,
-        d: Mat<f64>,
+        b: Arc<Mat<f64>>,
+        c_mat: Arc<Mat<f64>>,
+        d: Arc<Mat<f64>>,
     },
 }
 
@@ -1363,7 +1367,7 @@ impl IpHoleSelfEnergy {
             singles: matrix.singles,
             pairs: matrix.pairs,
             eps_max,
-            kernel: IpHoleKernel::Direct { b, c_mat, d },
+            kernel: IpHoleKernel::Direct { b: Arc::new(b), c_mat: Arc::new(c_mat), d: Arc::new(d) },
         })
     }
 
