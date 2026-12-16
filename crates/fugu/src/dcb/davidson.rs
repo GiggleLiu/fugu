@@ -61,7 +61,7 @@ pub(super) fn davidson(
             }
         }
     };
-    solve(diagonal, count, tol, guesses, true, pre, apply, Projection::General)
+    solve(diagonal, count, tol, None, guesses, true, pre, apply, Projection::General)
 }
 
 /// Block Davidson with a custom shift-dependent preconditioner `pre(omega, &mut residual)`.
@@ -76,7 +76,25 @@ pub(super) fn davidson_preconditioned(
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<Ritz>> {
-    solve(diagonal, count, tol, guesses, extra_unit_seeds, pre, apply, Projection::General)
+    solve(diagonal, count, tol, None, guesses, extra_unit_seeds, pre, apply, Projection::General)
+}
+
+/// Block Davidson with an optional upper-energy guard horizon `(cutoff, loose_tol)`: roots with
+/// Ritz value `omega <= cutoff` converge to strict `tol`, while guard roots strictly above
+/// `cutoff` stop once their residual reaches `loose_tol.max(tol)` (certifying `omega > cutoff`
+/// without spending iterations converging distant continuum/intruder eigenvectors).
+#[allow(clippy::too_many_arguments)]
+pub(super) fn davidson_preconditioned_with_horizon(
+    diagonal: &[f64],
+    count: usize,
+    tol: f64,
+    horizon: Option<(f64, f64)>,
+    guesses: &[&[f64]],
+    extra_unit_seeds: bool,
+    pre: impl Fn(f64, &mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<Ritz>> {
+    solve(diagonal, count, tol, horizon, guesses, extra_unit_seeds, pre, apply, Projection::General)
 }
 
 enum Projection {
@@ -115,7 +133,7 @@ pub(super) fn symmetric(
             }
         }
     };
-    solve(diagonal, count, tol, &guesses, true, pre, apply, Projection::Symmetric)
+    solve(diagonal, count, tol, None, &guesses, true, pre, apply, Projection::Symmetric)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -123,6 +141,7 @@ fn solve(
     diagonal: &[f64],
     count: usize,
     tol: f64,
+    horizon: Option<(f64, f64)>,
     guesses: &[&[f64]],
     extra_unit_seeds: bool,
     pre: impl Fn(f64, &mut [f64]),
@@ -246,6 +265,7 @@ fn solve(
         let mut corrections = Vec::new();
         let mut coefficients = Vec::new();
         last = 0.0;
+        let mut all_converged = true;
         for (omega, coeff) in pairs {
             let vector = combine(&basis, &coeff);
             let image = combine(&images, &coeff);
@@ -253,15 +273,20 @@ fn solve(
             axpy(&mut residual, -omega, &vector);
             let err = norm(&residual);
             ensure!(err.is_finite(), "nonfinite Ritz residual");
+            let root_tol = match horizon {
+                Some((cutoff, loose_tol)) if omega > cutoff => loose_tol.max(tol),
+                _ => tol,
+            };
             last = last.max(err);
             coefficients.push(coeff);
-            if err > tol {
+            if err > root_tol {
+                all_converged = false;
                 pre(omega, &mut residual);
                 corrections.push(residual);
             }
             roots.push(Ritz { omega, vector, image });
         }
-        if roots.len() == count && last <= tol {
+        if roots.len() == count && all_converged {
             return Ok(roots);
         }
         if m == n {

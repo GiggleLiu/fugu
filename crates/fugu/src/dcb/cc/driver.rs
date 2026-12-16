@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::fs;
 use std::path::Path;
+use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Duration;
 use std::{rc::Rc, time::Instant};
@@ -364,7 +365,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
         let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg))?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let (z, q) = (cfg.z, cfg.ion_charge);
-        let path = dir.join(format!("cc_report_v2_z{z}_q{q}_{hash:016x}.json"));
+        let path = dir.join(format!("cc_report_v3_z{z}_q{q}_{hash:016x}.json"));
         if let Ok(bytes) = fs::read(&path) {
             if let Ok(report) = serde_json::from_slice(&bytes) {
                 return Ok(report);
@@ -1057,13 +1058,9 @@ fn ee_properties(
             }
             Ok(Some(EeTensor::new(&sector, &sector, rank, matrix)?))
         };
-        let t_diag = Instant::now();
         let g = diagonal(1, &ops.m1)?;
         let a = diagonal(1, &ops.hfs_m1)?;
         let b = diagonal(2, &ops.hfs_e2)?;
-        if std::env::var_os("FUGU_DEA_PROFILE").is_some() {
-            eprintln!("[DEA diag-tensors J={j} p={parity}] {:.3}s", t_diag.elapsed().as_secs_f64());
-        }
         let ground_operator = match (j, parity) {
             (1, 0) => Some(&radiation[2]),
             (2, 0) => Some(&radiation[1]),
@@ -1167,15 +1164,19 @@ fn dea_properties(
 ) -> Result<()> {
     validate_cc_sector_options(cfg, CcSectorKind::TwoValenceDea)?;
     limits.check("dea_setup")?;
-    let mut ip_tables: BTreeMap<i32, IpHoleSelfEnergy> = BTreeMap::new();
+    let mut ip_tables_map: BTreeMap<i32, IpHoleSelfEnergy> = BTreeMap::new();
     for (&kap, ids) in &cs.core_by_kap {
         let tbl = IpHoleSelfEnergy::build(cs, cc, ids[0]).map_err(anyhow::Error::msg)?;
-        ip_tables.insert(kap, tbl);
+        ip_tables_map.insert(kap, tbl);
     }
+    let ip_tables = Arc::new(ip_tables_map);
+    let cbs_rem_arc = cbs_rem.cloned().map(Arc::new);
     let radiation = ops.radiation(cs);
-    let mut groups: Vec<(DeaHamiltonian<'_>, Vec<super::dea::DeaRoot>, Vec<CcStateReport>)> =
-        Vec::new();
+    type DeaSectorGroup<'a> =
+        (DeaHamiltonian<'a>, Vec<super::dea::DeaRoot>, Vec<f64>, Vec<CcStateReport>);
+    let mut groups: Vec<DeaSectorGroup<'_>> = Vec::new();
     let mut e_ion_upper: Option<f64> = None;
+    let mut shared_ctx: Option<Arc<super::dea::DeaHoleContext>> = None;
     let mut dressed_diag: Option<(DressedDeaOperator, DressedDeaOperator, DressedDeaOperator)> =
         None;
 
@@ -1183,7 +1184,7 @@ fn dea_properties(
         limits.check("dea_sector")?;
         let mut sector = match groups.first() {
             None => DeaHamiltonian::new(cs, cc, j, parity)?,
-            Some((first, _, _)) => first.with_symmetry(j, parity)?,
+            Some((first, _, _, _)) => first.with_symmetry(j, parity)?,
         };
         let threshold = match e_ion_upper {
             Some(v) => v,
@@ -1193,7 +1194,16 @@ fn dea_properties(
                 v
             }
         };
-        sector.set_ip_hole_self_energy(&ip_tables, cbs_rem, threshold)?;
+        let ctx = shared_ctx
+            .get_or_insert_with(|| {
+                Arc::new(super::dea::DeaHoleContext::new(
+                    ip_tables.clone(),
+                    cbs_rem_arc.clone(),
+                    threshold,
+                ))
+            })
+            .clone();
+        sector.set_hole_context(ctx)?;
         let n = count.min(sector.dimension());
         if n == 0 {
             continue;
@@ -1210,24 +1220,54 @@ fn dea_properties(
             Some(ops) => ops,
             None => {
                 let ops = (
-                    DressedDeaOperator::for_sector(&sector, 1, 0, &ops.m1)?,
-                    DressedDeaOperator::for_sector(&sector, 1, 0, &ops.hfs_m1)?,
-                    DressedDeaOperator::for_sector(&sector, 2, 0, &ops.hfs_e2)?,
+                    DressedDeaOperator::for_sector_with_hole_response(
+                        &sector,
+                        1,
+                        0,
+                        &ops.m1,
+                        &ip_tables,
+                        cbs_rem_arc.as_deref(),
+                    )?,
+                    DressedDeaOperator::for_sector_with_hole_response(
+                        &sector,
+                        1,
+                        0,
+                        &ops.hfs_m1,
+                        &ip_tables,
+                        cbs_rem_arc.as_deref(),
+                    )?,
+                    DressedDeaOperator::for_sector_with_hole_response(
+                        &sector,
+                        2,
+                        0,
+                        &ops.hfs_e2,
+                        &ip_tables,
+                        cbs_rem_arc.as_deref(),
+                    )?,
                 );
                 dressed_diag.insert(ops)
             }
         };
         let parity_name = if parity == 0 { "even" } else { "odd" };
+        let mut root_norms = Vec::with_capacity(bound_roots.len());
+        for root in &bound_roots {
+            root_norms.push(sector.folded_norm_sq(root)?);
+        }
         let mut states = Vec::new();
         for (index, root) in bound_roots.iter().enumerate() {
+            let nsq = root_norms[index];
             let (m1_val, hfs_a_val) = if j * 2 >= 1 {
-                let rho1 = DeaTransitionDensity::between(&sector, &sector, 1, root, root)?;
+                let rho1 = DeaTransitionDensity::between_with_norms(
+                    &sector, &sector, 1, root, root, nsq, nsq,
+                )?;
                 (rho1.expect(op_m1)?, rho1.expect(op_hfs_m1)?)
             } else {
                 (0.0, 0.0)
             };
             let hfs_b_val = if j * 2 >= 2 {
-                let rho2 = DeaTransitionDensity::between(&sector, &sector, 2, root, root)?;
+                let rho2 = DeaTransitionDensity::between_with_norms(
+                    &sector, &sector, 2, root, root, nsq, nsq,
+                )?;
                 rho2.expect(op_hfs_e2)?
             } else {
                 0.0
@@ -1265,17 +1305,17 @@ fn dea_properties(
             set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), hfs_a_val, hfs_b_val, None);
             states.push(state);
         }
-        groups.push((sector, bound_roots, states));
+        groups.push((sector, bound_roots, root_norms, states));
     }
 
     // Anchor excitation energies to the true lowest bound root across all solved DEA sectors.
     let e0 = groups
         .iter()
-        .flat_map(|(_, roots, _)| roots.iter())
+        .flat_map(|(_, roots, _, _)| roots.iter())
         .map(|root| root.energy)
         .reduce(f64::min)
         .context("no bound DEA states found below first ionization threshold")?;
-    for (_, roots, states) in &mut groups {
+    for (_, roots, _, states) in &mut groups {
         for (root, state) in roots.iter().zip(states.iter_mut()) {
             let omega = (root.energy - e0).max(0.0);
             state.energy_au = omega;
@@ -1286,17 +1326,26 @@ fn dea_properties(
         }
     }
 
-    let dressed_rad: Vec<DressedDeaOperator> = if let Some((first, _, _)) = groups.first() {
+    let dressed_rad: Vec<DressedDeaOperator> = if let Some((first, _, _, _)) = groups.first() {
         radiation
             .iter()
-            .map(|r| DressedDeaOperator::for_sector(first, r.rank, r.parity, r.matrix))
+            .map(|r| {
+                DressedDeaOperator::for_sector_with_hole_response(
+                    first,
+                    r.rank,
+                    r.parity,
+                    r.matrix,
+                    &ip_tables,
+                    cbs_rem_arc.as_deref(),
+                )
+            })
             .collect::<Result<_>>()?
     } else {
         Vec::new()
     };
 
-    for (i, (a_sector, a_roots, a_states)) in groups.iter().enumerate() {
-        for (b_sector, b_roots, b_states) in &groups[..=i] {
+    for (i, (a_sector, a_roots, a_norms, a_states)) in groups.iter().enumerate() {
+        for (b_sector, b_roots, b_norms, b_states) in &groups[..=i] {
             for (op, dressed_op) in radiation
                 .iter()
                 .zip(&dressed_rad)
@@ -1307,8 +1356,8 @@ fn dea_properties(
                 if same && a_states.len() < 2 {
                     continue;
                 }
-                for (a_root, a) in a_roots.iter().zip(a_states) {
-                    for (b_root, b) in b_roots.iter().zip(b_states) {
+                for ((a_root, &na), a) in a_roots.iter().zip(a_norms).zip(a_states) {
+                    for ((b_root, &nb), b) in b_roots.iter().zip(b_norms).zip(b_states) {
                         if a.energy_au >= b.energy_au && same {
                             continue;
                         }
@@ -1318,12 +1367,12 @@ fn dea_properties(
                         }
                         let (lower, upper) =
                             if a.energy_au < b.energy_au { (a, b) } else { (b, a) };
-                        let ab = DeaTransitionDensity::between(
-                            a_sector, b_sector, op.rank, a_root, b_root,
+                        let ab = DeaTransitionDensity::between_with_norms(
+                            a_sector, b_sector, op.rank, a_root, b_root, na, nb,
                         )?
                         .expect(dressed_op)?;
-                        let ba = DeaTransitionDensity::between(
-                            b_sector, a_sector, op.rank, b_root, a_root,
+                        let ba = DeaTransitionDensity::between_with_norms(
+                            b_sector, a_sector, op.rank, b_root, a_root, nb, na,
                         )?
                         .expect(dressed_op)?;
                         let reduced = (ab.abs() * ba.abs()).sqrt();
@@ -1335,7 +1384,7 @@ fn dea_properties(
     }
 
     limits.check("dea_finish")?;
-    report.states.extend(groups.into_iter().flat_map(|(_, _, states)| states));
+    report.states.extend(groups.into_iter().flat_map(|(_, _, _, states)| states));
     finish_lifetimes(report);
     Ok(())
 }

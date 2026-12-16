@@ -1,4 +1,4 @@
-476 judged: 339 pass, 132 fail, 5 no answer. 169 shown for information. 238 not yet mapped.
+476 judged: 338 pass, 133 fail, 5 no answer. 169 shown for information. 238 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -350,7 +350,7 @@ N = 71, median r = 3.16551, within 1: 17 (23.9%), within 3: 35 (49.3%), within 1
 
 ## lande_g_factor
 
-N = 94, median r = 0.893781, within 1: 52 (55.3%), within 3: 85 (90.4%), within 10: 94 (100.0%).
+N = 94, median r = 0.873557, within 1: 52 (55.3%), within 3: 84 (89.4%), within 10: 94 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -358,11 +358,11 @@ N = 94, median r = 0.893781, within 1: 52 (55.3%), within 3: 85 (90.4%), within 
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.g_factor.6s6p_1p1.baumann1968.kroeze2025 | 1.035 | 0.00500000 | 1.02769 | -0.00730906 | 1.46181 | pass |  |  |
-| yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003 | 1.035 | 0.00500000 | 1.02769 | -0.00730906 | 1.46181 | pass |  |  |
-| yb.g_factor.6s6p_3p1.kroeze2025 | 1.49282 | 3.10000e-5 | 1.49273 | -8.85153e-5 | 2.85533 | pass |  |  |
-| yb.g_factor.6s7s_3s1.kroeze2025 | 2.01 | 0.0100000 | 2.00244 | -0.00756152 | 0.756152 | pass |  |  |
-| yb171.g_factor.6s6p_1p1.banerjee2003 | 1.034 | 0.00700000 | 1.02770 | -0.00630168 | 0.900239 | pass | n/a | n/a |
+| yb.g_factor.6s6p_1p1.baumann1968.kroeze2025 | 1.035 | 0.00500000 | 1.02873 | -0.00627138 | 1.25428 | pass |  |  |
+| yb.g_factor.6s6p_1p1.grundevik1979.banerjee2003 | 1.035 | 0.00500000 | 1.02873 | -0.00627138 | 1.25428 | pass |  |  |
+| yb.g_factor.6s6p_3p1.kroeze2025 | 1.49282 | 3.10000e-5 | 1.49270 | -0.000115799 | 3.73546 | fail |  |  |
+| yb.g_factor.6s7s_3s1.kroeze2025 | 2.01 | 0.0100000 | 2.00244 | -0.00756409 | 0.756409 | pass |  |  |
+| yb171.g_factor.6s6p_1p1.banerjee2003 | 1.034 | 0.00700000 | 1.02874 | -0.00526364 | 0.751949 | pass | n/a | n/a |
 | yb171.g_factor.d_f3-2.nu30.1979349.peper2025 | 0.761 dimensionless | 0.0200000 | 0.745596 | -0.0154044 | 0.770221 | pass | n/a | n/a |
 | yb171.g_factor.d_f3-2.nu34.2868850.peper2025 | 1.222 dimensionless | 0.0200000 | 1.22506 | 0.00305606 | 0.152803 | pass | n/a | n/a |
 | yb171.g_factor.d_f3-2.nu38.1441024.peper2025 | 0.808 dimensionless | 0.0200000 | 0.771499 | -0.0365014 | 1.82507 | pass | n/a | n/a |
@@ -503,41 +503,41 @@ N = 1, median r = 1.87045, within 1: 0, within 3: 1, within 10: 1.
 
 ## radiative_lifetime
 
-N = 10, median r = 2.35538, within 1: 2 (20.0%), within 3: 8 (80.0%), within 10: 8 (80.0%).
+N = 10, median r = 2.21987, within 1: 2 (20.0%), within 3: 8 (80.0%), within 10: 8 (80.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.0889695 | 0 | 0 | 1 | 5 | 4 | — |
+| lifetime | rel 0.0864186 | 0 | 0 | 1 | 5 | 4 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.lifetime.5d6s_1d2.bowers1996.porsev1999 | 6700 ns | 500.000 | 7593.57 | 893.571 | 1.78714 | pass |  |  |
-| yb.lifetime.5d6s_3d1.bowers1996.porsev1999 | 380 ns | 30.0000 | 306.962 | -73.0378 | 2.43459 | pass |  |  |
-| yb.lifetime.5d6s_3d1.kroeze2025 | 332 ns | 11.0000 | 306.962 | -25.0378 | 2.27616 | pass |  |  |
-| yb.lifetime.5d6s_3d2.bowers1996.porsev1999 | 460 ns | 30.0000 | 371.484 | -88.5160 | 2.95053 | pass |  |  |
-| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.01848 | -0.445523 | 40.5020 | fail |  |  |
-| yb.lifetime.6s6p_3p1.kroeze2025 | 872.6 ns | 1.90000 | 845.918 | -26.6817 | 14.0430 | fail |  |  |
-| yb.lifetime.6s7s_1s0.bai1987.porsev1999 | 45.8 ns | 1.00000 | 43.2006 | -2.59938 | 2.59938 | pass |  |  |
-| yb.lifetime.6s7s_3s1.baumann1985.porsev1999 | 15.9 ns | 1.90000 | 13.7050 | -2.19498 | 1.15526 | pass |  |  |
-| yb.lifetime.6s7s_3s1.kroeze2025 | 13.8 ns | 1.70000 | 13.7050 | -0.0949847 | 0.0558733 | pass |  |  |
-| yb.lifetime.6s7s_3s1.lange1970.porsev1999 | 12.5 ns | 1.50000 | 13.7050 | 1.20502 | 0.803344 | pass |  |  |
+| yb.lifetime.5d6s_1d2.bowers1996.porsev1999 | 6700 ns | 500.000 | 7625.27 | 925.272 | 1.85054 | pass |  |  |
+| yb.lifetime.5d6s_3d1.bowers1996.porsev1999 | 380 ns | 30.0000 | 307.083 | -72.9172 | 2.43057 | pass |  |  |
+| yb.lifetime.5d6s_3d1.kroeze2025 | 332 ns | 11.0000 | 307.083 | -24.9172 | 2.26520 | pass |  |  |
+| yb.lifetime.5d6s_3d2.bowers1996.porsev1999 | 460 ns | 30.0000 | 371.628 | -88.3716 | 2.94572 | pass |  |  |
+| yb.lifetime.6s6p_1p1.kroeze2025 | 5.464 ns | 0.0110000 | 5.04970 | -0.414301 | 37.6638 | fail |  |  |
+| yb.lifetime.6s6p_3p1.kroeze2025 | 872.6 ns | 1.90000 | 844.285 | -28.3145 | 14.9024 | fail |  |  |
+| yb.lifetime.6s7s_1s0.bai1987.porsev1999 | 45.8 ns | 1.00000 | 43.6255 | -2.17454 | 2.17454 | pass |  |  |
+| yb.lifetime.6s7s_3s1.baumann1985.porsev1999 | 15.9 ns | 1.90000 | 13.7127 | -2.18733 | 1.15123 | pass |  |  |
+| yb.lifetime.6s7s_3s1.kroeze2025 | 13.8 ns | 1.70000 | 13.7127 | -0.0873320 | 0.0513718 | pass |  |  |
+| yb.lifetime.6s7s_3s1.lange1970.porsev1999 | 12.5 ns | 1.50000 | 13.7127 | 1.21267 | 0.808445 | pass |  |  |
 
 ## reduced_e1
 
-N = 6, median r = 1.39315, within 1: 3, within 3: 5, within 10: 6.
+N = 6, median r = 1.31621, within 1: 3, within 3: 5, within 10: 6.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| reduced_e1 | rel 0.0296581 | 0 | 0 | 2 | 3 | 1 | — |
+| reduced_e1 | rel 0.0285247 | 0 | 0 | 2 | 3 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999 | 4.13 a.u. | 0.100000 | 4.32769 | 0.197687 | 1.97687 | pass |  |  |
-| yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999 | 0.553 a.u. | 0.0130000 | 0.548206 | -0.00479415 | 0.368781 | pass |  |  |
-| yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999 | 0.549 a.u. | 0.00400000 | 0.548206 | -0.000794148 | 0.198537 | pass |  |  |
-| yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999 | 2.2 a.u. | 0.100000 | 2.49126 | 0.291262 | 2.91262 | pass |  |  |
-| yb.reduced_e1.6s6p_3p1-6s7s_1s0.bai1987.porsev1999 | 0.22 a.u. | 0.0200000 | 0.236189 | 0.0161887 | 0.809433 | pass |  |  |
-| yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542 a.u. | 0.00200000 | 0.548206 | 0.00620585 | 3.10293 | fail | n/a | n/a |
+| yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999 | 4.13 a.u. | 0.100000 | 4.31429 | 0.184288 | 1.84288 | pass |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999 | 0.553 a.u. | 0.0130000 | 0.548736 | -0.00426428 | 0.328022 | pass |  |  |
+| yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999 | 0.549 a.u. | 0.00400000 | 0.548736 | -0.000264282 | 0.0660704 | pass |  |  |
+| yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999 | 2.2 a.u. | 0.100000 | 2.49070 | 0.290702 | 2.90702 | pass |  |  |
+| yb.reduced_e1.6s6p_3p1-6s7s_1s0.bai1987.porsev1999 | 0.22 a.u. | 0.0200000 | 0.235791 | 0.0157906 | 0.789532 | pass |  |  |
+| yb171.reduced_e1.6s2_1s0-6s6p_3p1.beloy2012 | 0.542 a.u. | 0.00200000 | 0.548736 | 0.00673572 | 3.36786 | fail | n/a | n/a |
 
 ## stark_polarizability
 
@@ -827,11 +827,11 @@ N = 90, median r = 1.09217, within 1: 42 (46.7%), within 3: 66 (73.3%), within 1
 | ionization_energy | 12 | 3 | 0 |  | rel 3.60803e-9 | 2 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 114 | 75 | 0 | 39 rows | abs 0.914402 MHz | — | — | — | — | — | 0 |
 | level_energy | 181 | 56 | 0 |  | rel 1.75082e-6 | 5 | 7 | 0 | 0 | 0 | — |
-| lifetime | 40 | 10 | 0 |  | rel 0.0889695 | 0 | 0 | 1 | 5 | 4 | — |
+| lifetime | 40 | 10 | 0 |  | rel 0.0864186 | 0 | 0 | 1 | 5 | 4 | — |
 | magic_wavelength | 14 | 2 | 0 |  | rel 3.70834 | 0 | 0 | 0 | 0 | 2 | — |
 | other:blockade_radius | 1 | 1 | 0 |  | rel 0.187045 | 0 | 0 | 0 | 0 | 1 | — |
 | polarizability | 7 | 3 | 0 |  | rel 0.00587552 | 0 | 0 | 3 | 0 | 0 | — |
-| reduced_e1 | 16 | 6 | 0 |  | rel 0.0296581 | 0 | 0 | 2 | 3 | 1 | — |
+| reduced_e1 | 16 | 6 | 0 |  | rel 0.0285247 | 0 | 0 | 2 | 3 | 1 | — |
 | stark_polarizability | 156 | 156 | 0 |  | rel 0.0333626 | 0 | 0 | 32 | 98 | 26 | — |
 | transition_frequency | 293 | 213 | 10 |  | rel 3.62763e-6 | 20 | 69 | 1 | 0 | 0 | — |
 

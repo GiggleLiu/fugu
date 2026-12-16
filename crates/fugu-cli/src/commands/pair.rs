@@ -254,7 +254,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                             true,
                         ))
                     } else {
-                        let atom = DivalentAtom::new(data.clone())?;
+                        let atom = DivalentAtom::new(data.clone())?.with_cache_dir(cache.clone());
                         let mv = m_opt.unwrap_or(sp.j);
                         let l_max = (sp.l + 2).max(3);
                         Ok((
@@ -559,7 +559,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     cfg.dn = (*dn).max(3);
                     hf.compute_pair_interaction_ext(&cfg)?
                 } else {
-                    let atom = DivalentAtom::new(data1)?;
+                    let atom = DivalentAtom::new(data1)?.with_cache_dir(cache);
                     let mj1_v = mj.unwrap_or(sp1.j);
                     let mj2_v = mj2.unwrap_or_else(|| if state2.is_none() { mj1_v } else { sp2.j });
                     let s1_pair = (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj1_v);

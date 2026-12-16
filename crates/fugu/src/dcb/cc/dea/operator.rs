@@ -8,10 +8,11 @@ use super::super::basis::Single;
 use super::super::dipole;
 use super::super::hbar::RadialHBar;
 use super::super::tensor::{hat, lift, pair_norm, phase, triangle};
-use super::hamiltonian::{DeaHamiltonian, DeaPair, DeaRoot};
+use super::hamiltonian::{DeaHamiltonian, DeaHoleContext, DeaPair, DeaRoot, HoleSigmaPair};
 use crate::angular::wigner6j;
 use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::bspline::j_from_kappa;
+use crate::dcb::ip_ccsd::operator::HoleRhoBlock;
 use crate::linalg::{matmul, matmul_tr_a};
 use anyhow::{ensure, Result};
 use colmat::Mat;
@@ -547,16 +548,28 @@ impl DeaTensor {
 }
 
 /// Similarity-transformed single-particle operator blocks `(z, drive)` precomputed once per
-/// `(rank, parity, reduced)` on a shared closed-shell CCSD reference `RadialHBar`.
+/// `(rank, parity, reduced)` on a shared closed-shell CCSD reference `RadialHBar`, with optional
+/// projected `1h <-> 2h1p <-> 1h` hole-response blocks for folded `DEA-EOM-CCSD(4p2h)` sectors.
 pub struct DressedDeaOperator {
     z: Mat<f64>,
     drive: Mat<f64>,
+    ip_op: Option<crate::dcb::ip_ccsd::DressedIpOperator>,
     rank: usize,
     parity: u8,
     basis_key: u64,
 }
 
 impl DressedDeaOperator {
+    #[cfg(test)]
+    pub(crate) fn z_ref(&self) -> &Mat<f64> {
+        &self.z
+    }
+
+    #[cfg(test)]
+    pub(crate) fn drive_ref(&self) -> &Mat<f64> {
+        &self.drive
+    }
+
     /// Dress `reduced[p * n + q] = <p || O^(rank) || q>` (`rank` 1 or 2, `parity` 0 even / 1 odd)
     /// once on `sector`'s shared `RadialHBar` for reuse across all sectors sharing that reference.
     pub fn for_sector(
@@ -566,6 +579,30 @@ impl DressedDeaOperator {
         reduced: &[f64],
     ) -> Result<Self> {
         Self::from_hbar(&sector.hbar, rank, parity, reduced)
+    }
+
+    /// Dress `reduced` on `sector`'s shared `RadialHBar` AND pre-project the exact folded
+    /// `1h <-> 2h1p <-> 1h` IP-EOM-CCSD hole-response blocks for `DEA-EOM-CCSD(4p2h)` observables.
+    pub(crate) fn for_sector_with_hole_response(
+        sector: &DeaHamiltonian<'_>,
+        rank: usize,
+        parity: u8,
+        reduced: &[f64],
+        ip_tables: &BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>,
+        cbs_rem: Option<&crate::dcb::fno::CoreHoleMp2CbsRemainder>,
+    ) -> Result<Self> {
+        let mut op = Self::from_hbar(&sector.hbar, rank, parity, reduced)?;
+        op.ip_op = Some(crate::dcb::ip_ccsd::DressedIpOperator::build(
+            sector.hbar.cs,
+            sector.hbar.core,
+            ip_tables,
+            cbs_rem,
+            rank,
+            parity,
+            &op.z,
+            &op.drive,
+        ));
+        Ok(op)
     }
 
     pub(in crate::dcb::cc) fn from_hbar(
@@ -598,19 +635,19 @@ impl DressedDeaOperator {
         for (s, v) in singles.iter().zip(dipole::right_singles(hbar, &singles, rank, &z)) {
             drive[(s.a, s.i)] = hat(k) * v;
         }
-        Ok(Self { z, drive, rank, parity, basis_key: hbar.key })
+        Ok(Self { z, drive, ip_op: None, rank, parity, basis_key: hbar.key })
     }
 }
 
 /// Exact biorthogonal `DEA-EOM-CCSD` reduced transition one-particle density matrix
-/// `(gamma_z, gamma_drive)` for a directed pair `(L_bra, R_ket)` at tensor rank `K` (`1` or `2`).
-///
-/// Evaluating `<L_bra || Obar^(K) || R_ket>` for any operator of matching `(rank, parity)` reduces
-/// to `Tr(gamma_z^T z) + Tr(gamma_drive^T drive)`, avoiding full `3p1h x 3p1h` operator assembly
-/// when only a few eigenstates are needed.
+/// `(gamma_z, gamma_drive)` (plus folded `4p2h` hole-response density and norm factor when
+/// `IpHoleSelfEnergy` is attached) for a directed pair `(L_bra, R_ket)` at tensor rank `K`.
 pub struct DeaTransitionDensity {
     gamma_z: Mat<f64>,
     gamma_drive: Mat<f64>,
+    hole_rho: BTreeMap<(i32, i32), HashMap<u64, HoleRhoBlock>>,
+    requires_hole_response: bool,
+    inv_norm: f64,
     rank: usize,
     op_parity: u8,
     basis_key: u64,
@@ -642,8 +679,30 @@ impl DeaTransitionDensity {
         let op_parity = bra.parity ^ ket.parity;
         let mut gamma_z = Mat::<f64>::zeros(n, n);
         let mut gamma_drive = Mat::<f64>::zeros(n, n);
+        let hole_ctx = match (bra.hole_context(), ket.hole_context()) {
+            (None, None) => None,
+            (Some(hb), Some(hk)) => {
+                ensure!(
+                    (hb.omega_ref - hk.omega_ref).abs() <= 1e-12,
+                    "DEA bra and ket sectors use incompatible hole self-energy reference energies"
+                );
+                Some(hb)
+            }
+            _ => anyhow::bail!("DEA bra and ket sectors disagree on IP hole self-energy state"),
+        };
+        let requires_hole_response = hole_ctx.is_some();
+        let mut hole_rho: BTreeMap<(i32, i32), HashMap<u64, HoleRhoBlock>> = BTreeMap::new();
         if !triangle(jb, jk, k) {
-            return Ok(Self { gamma_z, gamma_drive, rank, op_parity, basis_key: hbar.key });
+            return Ok(Self {
+                gamma_z,
+                gamma_drive,
+                hole_rho,
+                requires_hole_response,
+                inv_norm: 1.0,
+                rank,
+                op_parity,
+                basis_key: hbar.key,
+            });
         }
 
         let op_par = usize::from(op_parity);
@@ -830,6 +889,13 @@ impl DeaTransitionDensity {
         let mut factor_cache: HashMap<(TripleGeom, TripleAxis, TripleAxis), f64> = HashMap::new();
         let mut vb_buf = Vec::<f64>::new();
         let mut vk_buf = Vec::<f64>::new();
+        #[derive(Default)]
+        struct Step4Side {
+            axes: Vec<(TripleAxis, usize, usize, usize)>, // (axis, dim, nz_start, nz_end)
+            nz: Vec<(usize, usize, f64)>,                 // (orb_id, radial_idx, val)
+        }
+        let mut b4 = Step4Side::default();
+        let mut k4 = Step4Side::default();
         let b_list = &bra_groups.entries;
         let k_list = &ket_groups.entries;
         let (mut bi, mut ki) = (0usize, 0usize);
@@ -862,6 +928,8 @@ impl DeaTransitionDensity {
                 TripleGeom::Particle { .. } => &cs.virt_by_kap,
                 TripleGeom::Hole { .. } => &cs.core_by_kap,
             };
+            b4.axes.clear();
+            b4.nz.clear();
             for &(ba, ref b_col) in b_axes {
                 let rows = &channels[&ba.kappa];
                 vb_buf.clear();
@@ -877,7 +945,60 @@ impl DeaTransitionDensity {
                 if !b_nz {
                     continue;
                 }
-                for &(ka, ref k_col) in k_axes {
+                let start = b4.nz.len();
+                for (r, &rb) in rows.iter().enumerate() {
+                    let v = vb_buf[r];
+                    if v != 0.0 {
+                        b4.nz.push((rb, r, v));
+                    }
+                }
+                b4.axes.push((ba, rows.len(), start, b4.nz.len()));
+            }
+            if b4.axes.is_empty() {
+                continue;
+            }
+            k4.axes.clear();
+            k4.nz.clear();
+            for &(ka, ref k_col) in k_axes {
+                let cols = &channels[&ka.kappa];
+                vk_buf.clear();
+                vk_buf.resize(cols.len(), 0.0);
+                let mut k_nz = false;
+                for leg in k_col.iter() {
+                    let v = leg.weight * rk3[leg.index];
+                    if v != 0.0 {
+                        vk_buf[leg.radial] += v;
+                        k_nz = true;
+                    }
+                }
+                if !k_nz {
+                    continue;
+                }
+                let start = k4.nz.len();
+                for (c, &ck) in cols.iter().enumerate() {
+                    let v = vk_buf[c];
+                    if v != 0.0 {
+                        k4.nz.push((ck, c, v));
+                    }
+                }
+                k4.axes.push((ka, cols.len(), start, k4.nz.len()));
+            }
+            if k4.axes.is_empty() {
+                continue;
+            }
+            let hole_eps_bits = if let (Some(hctx), TripleSpec::Hole { triple }) = (hole_ctx, spec)
+            {
+                let s = bra.triples_basis[triple].shells;
+                let e_3p =
+                    cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+                Some((hctx.omega_ref - e_3p).to_bits())
+            } else {
+                None
+            };
+
+            for &(ba, b_dim, b_start, b_end) in &b4.axes {
+                let b_slice = &b4.nz[b_start..b_end];
+                for &(ka, k_dim, k_start, k_end) in &k4.axes {
                     let factor = *factor_cache.entry((geom, ba, ka)).or_insert_with(|| {
                         let (jo, ji) = (j_from_kappa(ba.kappa), j_from_kappa(ka.kappa));
                         if !triangle(jo, ji, k) {
@@ -901,40 +1022,58 @@ impl DeaTransitionDensity {
                     if factor == 0.0 {
                         continue;
                     }
-                    let cols = &channels[&ka.kappa];
-                    vk_buf.clear();
-                    vk_buf.resize(cols.len(), 0.0);
-                    let mut k_nz = false;
-                    for leg in k_col.iter() {
-                        let v = leg.weight * rk3[leg.index];
-                        if v != 0.0 {
-                            vk_buf[leg.radial] += v;
-                            k_nz = true;
-                        }
-                    }
-                    if !k_nz {
-                        continue;
-                    }
+                    let k_slice = &k4.nz[k_start..k_end];
                     match geom {
                         TripleGeom::Particle { .. } => {
-                            for (r, &rb) in rows.iter().enumerate() {
-                                let fvb = factor * vb_buf[r];
-                                if fvb == 0.0 {
-                                    continue;
-                                }
-                                for (c, &ck) in cols.iter().enumerate() {
-                                    gamma_z[(rb, ck)] += fvb * vk_buf[c];
+                            for &(rb, _, vb) in b_slice {
+                                let fvb = factor * vb;
+                                for &(ck, _, vk) in k_slice {
+                                    gamma_z[(rb, ck)] += fvb * vk;
                                 }
                             }
                         }
-                        TripleGeom::Hole { .. } => {
-                            for (r, &rb) in rows.iter().enumerate() {
-                                let fvb = factor * vb_buf[r];
-                                if fvb == 0.0 {
-                                    continue;
+                        TripleGeom::Hole { j2_p } => {
+                            for &(rb, _, vb) in b_slice {
+                                let fvb = factor * vb;
+                                for &(ck, _, vk) in k_slice {
+                                    gamma_z[(ck, rb)] += fvb * vk;
                                 }
-                                for (c, &ck) in cols.iter().enumerate() {
-                                    gamma_z[(ck, rb)] += fvb * vk_buf[c];
+                            }
+                            if let Some(eps_bits) = hole_eps_bits {
+                                let (jo, ji) = (j_from_kappa(ba.kappa), j_from_kappa(ka.kappa));
+                                let jp = 0.5 * f64::from(j2_p);
+                                let swaps = phase(jp + jo - jb + jp + ji - jk);
+                                let hole_lift = swaps * lift(jo, ji, jp, jb, jk, k);
+                                if hole_lift != 0.0 {
+                                    let kap_map = hole_rho.entry((ba.kappa, ka.kappa)).or_default();
+                                    if b_dim == 1 && k_dim == 1 {
+                                        let w = hole_lift * b_slice[0].2 * k_slice[0].2;
+                                        if w != 0.0 {
+                                            match kap_map.entry(eps_bits) {
+                                                std::collections::hash_map::Entry::Occupied(
+                                                    mut e,
+                                                ) => match e.get_mut() {
+                                                    HoleRhoBlock::Scalar(s) => *s += w,
+                                                    HoleRhoBlock::Dense(m) => m[(0, 0)] += w,
+                                                },
+                                                std::collections::hash_map::Entry::Vacant(e) => {
+                                                    e.insert(HoleRhoBlock::Scalar(w));
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        let entry = kap_map.entry(eps_bits).or_insert_with(|| {
+                                            HoleRhoBlock::Dense(Mat::zeros(b_dim, k_dim))
+                                        });
+                                        if let HoleRhoBlock::Dense(mat) = entry {
+                                            for &(_, r, vb) in b_slice {
+                                                let hv = hole_lift * vb;
+                                                for &(_, c, vk) in k_slice {
+                                                    mat[(r, c)] += hv * vk;
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -943,10 +1082,385 @@ impl DeaTransitionDensity {
             }
         }
 
-        Ok(Self { gamma_z, gamma_drive, rank, op_parity, basis_key: hbar.key })
+        // 5. Folded `Q-Q` active-`3p` spectator-`2h1p` contribution to `gamma_z`:
+        //    `<L_Q || Obar_{3p} || R_Q>` with spectator overlap `W_{hole_kap}(eps_b, eps_k)`.
+        //    Evaluated in `O(nh^2)` per `(r, c)` pair via the exact first resolvent identity
+        //    `W(eb, ek) = -(Sigma(eb) - Sigma(ek)) / (eb - ek)` for `|eb - ek| > 1e-5` and the
+        //    midpoint derivative `0.5 * (W(eb, eb) + W(ek, ek))` for `|eb - ek| <= 1e-5`,
+        //    backed by the shared `DeaHoleContext` `(Sigma, -Sigma')` memoization cache.
+        if let Some(hctx) = hole_ctx {
+            struct HoleSigmaCache<'a> {
+                hctx: &'a DeaHoleContext,
+                kap: i32,
+                hole_keys: Vec<(usize, i32)>,
+                nh: usize,
+                local_idx: HashMap<u64, usize>,
+                scalars: Vec<(f64, f64)>,
+                dense_sig: Vec<f64>,
+                dense_dsig: Vec<f64>,
+                pending_bits: Vec<u64>,
+                resolved_pairs: Vec<(u64, HoleSigmaPair)>,
+            }
+            impl<'a> HoleSigmaCache<'a> {
+                fn resolve_bits(
+                    &mut self,
+                    tbl: &crate::dcb::ip_ccsd::IpHoleSelfEnergy,
+                ) -> Result<()> {
+                    if self.pending_bits.is_empty() {
+                        return Ok(());
+                    }
+                    self.pending_bits.sort_unstable();
+                    self.pending_bits.dedup();
+                    self.resolved_pairs.clear();
+                    self.hctx.batch_lookup_or_eval(
+                        self.kap,
+                        &self.hole_keys,
+                        tbl,
+                        &self.pending_bits,
+                        &mut self.resolved_pairs,
+                    )?;
+                    self.pending_bits.clear();
+                    for (bits, pair) in self.resolved_pairs.drain(..) {
+                        let slot = match pair {
+                            HoleSigmaPair::Scalar(s, ds) => {
+                                let idx = self.scalars.len();
+                                self.scalars.push((s, ds));
+                                idx
+                            }
+                            HoleSigmaPair::Dense { sig, dsig } => {
+                                let nn = self.nh * self.nh;
+                                let idx = self.dense_sig.len() / nn;
+                                self.dense_sig.extend_from_slice(&sig);
+                                self.dense_dsig.extend_from_slice(&dsig);
+                                idx
+                            }
+                        };
+                        self.local_idx.insert(bits, slot);
+                    }
+                    Ok(())
+                }
+            }
+
+            let mut hole_caches: HashMap<i32, HoleSigmaCache<'_>> = HashMap::new();
+            for (&hkap, tbl) in hctx.ip_tables.iter() {
+                let hole_keys: Vec<(usize, i32)> =
+                    tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, hkap)).collect();
+                hole_caches.insert(
+                    hkap,
+                    HoleSigmaCache {
+                        hctx,
+                        kap: hkap,
+                        hole_keys,
+                        nh: tbl.singles.len(),
+                        local_idx: HashMap::new(),
+                        scalars: Vec::new(),
+                        dense_sig: Vec::new(),
+                        dense_dsig: Vec::new(),
+                        pending_bits: Vec::new(),
+                        resolved_pairs: Vec::new(),
+                    },
+                );
+            }
+
+            struct PrepAxis {
+                axis: TripleAxis,
+                nz_start: usize,
+                nz_end: usize,
+                vals_start: usize,
+            }
+            #[derive(Default)]
+            struct PrepSide {
+                axes: Vec<PrepAxis>,
+                orbs: Vec<usize>,
+                eps: Vec<f64>,
+                bits: Vec<u64>,
+                slots: Vec<usize>,
+                vals: Vec<f64>,
+            }
+            impl PrepSide {
+                fn clear(&mut self) {
+                    self.axes.clear();
+                    self.orbs.clear();
+                    self.eps.clear();
+                    self.bits.clear();
+                    self.slots.clear();
+                    self.vals.clear();
+                }
+
+                fn patch_pending(&mut self, local_idx: &HashMap<u64, usize>) {
+                    for (b, s) in self.bits.iter().zip(self.slots.iter_mut()) {
+                        if *s == usize::MAX {
+                            *s = local_idx[b];
+                        }
+                    }
+                }
+            }
+
+            let b_q = bra.triple_particle_q_groups();
+            let k_q = ket.triple_particle_q_groups();
+            let mut b_side = PrepSide::default();
+            let mut k_side = PrepSide::default();
+            let mut work_mat: Vec<f64> = Vec::new();
+            let mut work_nz: Vec<bool> = Vec::new();
+
+            let (mut bqi, mut kqi) = (0usize, 0usize);
+            while bqi < b_q.entries.len() && kqi < k_q.entries.len() {
+                match b_q.entries[bqi].0.cmp(&k_q.entries[kqi].0) {
+                    std::cmp::Ordering::Less => {
+                        bqi += 1;
+                        continue;
+                    }
+                    std::cmp::Ordering::Greater => {
+                        kqi += 1;
+                        continue;
+                    }
+                    std::cmp::Ordering::Equal => {}
+                }
+                let qspec = b_q.entries[bqi].0;
+                let b_axes = &b_q.entries[bqi].1;
+                let k_axes = &k_q.entries[kqi].1;
+                bqi += 1;
+                kqi += 1;
+                let Some(tbl) = hctx.ip_tables.get(&qspec.hole_kap) else {
+                    continue;
+                };
+                let cache = hole_caches.get_mut(&qspec.hole_kap).unwrap();
+                let nh = cache.nh;
+                let nn = nh * nh;
+                let e_pq = cs.orbs[qspec.p].energy_au + cs.orbs[qspec.q].energy_au;
+                let geom = TripleGeom::Particle { j_pq: qspec.j_pq, hole_kap: qspec.hole_kap };
+
+                b_side.clear();
+                for &(ba, ref b_col) in b_axes {
+                    let rows = &cs.virt_by_kap[&ba.kappa];
+                    let nr = rows.len();
+                    work_mat.clear();
+                    work_mat.resize(nr * nh, 0.0);
+                    work_nz.clear();
+                    work_nz.resize(nr, false);
+                    let mut any = false;
+                    for leg in b_col.iter() {
+                        let v = leg.weight * lb3[leg.index];
+                        if v != 0.0 {
+                            work_mat[leg.virt_radial * nh + leg.hole_radial] += v;
+                            work_nz[leg.virt_radial] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        continue;
+                    }
+                    let nz_start = b_side.orbs.len();
+                    let vals_start = b_side.vals.len();
+                    for (r, &rb) in rows.iter().enumerate() {
+                        if !work_nz[r] {
+                            continue;
+                        }
+                        let ebc =
+                            (hctx.omega_ref - (e_pq + cs.orbs[rb].energy_au)).min(tbl.eps_max);
+                        let bits = ebc.to_bits();
+                        let slot = match cache.local_idx.get(&bits) {
+                            Some(&s) => s,
+                            None => {
+                                cache.pending_bits.push(bits);
+                                usize::MAX
+                            }
+                        };
+                        b_side.orbs.push(rb);
+                        b_side.eps.push(ebc);
+                        b_side.bits.push(bits);
+                        b_side.slots.push(slot);
+                        b_side.vals.extend_from_slice(&work_mat[r * nh..(r + 1) * nh]);
+                    }
+                    b_side.axes.push(PrepAxis {
+                        axis: ba,
+                        nz_start,
+                        nz_end: b_side.orbs.len(),
+                        vals_start,
+                    });
+                }
+                if b_side.axes.is_empty() {
+                    cache.pending_bits.clear();
+                    continue;
+                }
+
+                k_side.clear();
+                for &(ka, ref k_col) in k_axes {
+                    let cols = &cs.virt_by_kap[&ka.kappa];
+                    let nc = cols.len();
+                    work_mat.clear();
+                    work_mat.resize(nc * nh, 0.0);
+                    work_nz.clear();
+                    work_nz.resize(nc, false);
+                    let mut any = false;
+                    for leg in k_col.iter() {
+                        let v = leg.weight * rk3[leg.index];
+                        if v != 0.0 {
+                            work_mat[leg.virt_radial * nh + leg.hole_radial] += v;
+                            work_nz[leg.virt_radial] = true;
+                            any = true;
+                        }
+                    }
+                    if !any {
+                        continue;
+                    }
+                    let nz_start = k_side.orbs.len();
+                    let vals_start = k_side.vals.len();
+                    for (c, &ck) in cols.iter().enumerate() {
+                        if !work_nz[c] {
+                            continue;
+                        }
+                        let ekc =
+                            (hctx.omega_ref - (e_pq + cs.orbs[ck].energy_au)).min(tbl.eps_max);
+                        let bits = ekc.to_bits();
+                        let slot = match cache.local_idx.get(&bits) {
+                            Some(&s) => s,
+                            None => {
+                                cache.pending_bits.push(bits);
+                                usize::MAX
+                            }
+                        };
+                        k_side.orbs.push(ck);
+                        k_side.eps.push(ekc);
+                        k_side.bits.push(bits);
+                        k_side.slots.push(slot);
+                        k_side.vals.extend_from_slice(&work_mat[c * nh..(c + 1) * nh]);
+                    }
+                    k_side.axes.push(PrepAxis {
+                        axis: ka,
+                        nz_start,
+                        nz_end: k_side.orbs.len(),
+                        vals_start,
+                    });
+                }
+                if k_side.axes.is_empty() {
+                    cache.pending_bits.clear();
+                    continue;
+                }
+                if !cache.pending_bits.is_empty() {
+                    cache.resolve_bits(tbl)?;
+                    b_side.patch_pending(&cache.local_idx);
+                    k_side.patch_pending(&cache.local_idx);
+                }
+
+                for bp in &b_side.axes {
+                    let b_len = bp.nz_end - bp.nz_start;
+                    let b_orbs = &b_side.orbs[bp.nz_start..bp.nz_end];
+                    let b_eps = &b_side.eps[bp.nz_start..bp.nz_end];
+                    let b_slots = &b_side.slots[bp.nz_start..bp.nz_end];
+                    let b_vals = &b_side.vals[bp.vals_start..bp.vals_start + b_len * nh];
+                    for kp in &k_side.axes {
+                        let factor =
+                            *factor_cache.entry((geom, bp.axis, kp.axis)).or_insert_with(|| {
+                                let (jo, ji) =
+                                    (j_from_kappa(bp.axis.kappa), j_from_kappa(kp.axis.kappa));
+                                if !triangle(jo, ji, k) {
+                                    return 0.0;
+                                }
+                                let (po, pi) =
+                                    (0.5 * f64::from(bp.axis.j2_p), 0.5 * f64::from(kp.axis.j2_p));
+                                let jp = qspec.j_pq as f64;
+                                let jh = j_from_kappa(qspec.hole_kap);
+                                let swaps = phase(jp + jo - po + jp + ji - pi);
+                                swaps * lift(jo, ji, jp, po, pi, k) * lift(po, pi, jh, jb, jk, k)
+                            });
+                        if factor == 0.0 {
+                            continue;
+                        }
+                        let k_len = kp.nz_end - kp.nz_start;
+                        let k_orbs = &k_side.orbs[kp.nz_start..kp.nz_end];
+                        let k_eps = &k_side.eps[kp.nz_start..kp.nz_end];
+                        let k_slots = &k_side.slots[kp.nz_start..kp.nz_end];
+                        let k_vals = &k_side.vals[kp.vals_start..kp.vals_start + k_len * nh];
+                        if nh == 1 {
+                            let scalars = &cache.scalars;
+                            for ir in 0..b_len {
+                                let rb = b_orbs[ir];
+                                let ebc = b_eps[ir];
+                                let lv = factor * b_vals[ir];
+                                let (sig_b, dsig_b) = scalars[b_slots[ir]];
+                                for ic in 0..k_len {
+                                    let (sig_k, dsig_k) = scalars[k_slots[ic]];
+                                    let diff = ebc - k_eps[ic];
+                                    let w = if diff.abs() > 1e-5 {
+                                        -(sig_b - sig_k) / diff
+                                    } else {
+                                        0.5 * (dsig_b + dsig_k)
+                                    };
+                                    gamma_z[(rb, k_orbs[ic])] += lv * w * k_vals[ic];
+                                }
+                            }
+                        } else {
+                            let d_sig = &cache.dense_sig;
+                            let d_dsig = &cache.dense_dsig;
+                            for ir in 0..b_len {
+                                let rb = b_orbs[ir];
+                                let ebc = b_eps[ir];
+                                let lv = &b_vals[ir * nh..(ir + 1) * nh];
+                                let b_off = b_slots[ir] * nn;
+                                let sig_b = &d_sig[b_off..b_off + nn];
+                                let dsig_b = &d_dsig[b_off..b_off + nn];
+                                for ic in 0..k_len {
+                                    let ck = k_orbs[ic];
+                                    let rv = &k_vals[ic * nh..(ic + 1) * nh];
+                                    let k_off = k_slots[ic] * nn;
+                                    let sig_k = &d_sig[k_off..k_off + nn];
+                                    let dsig_k = &d_dsig[k_off..k_off + nn];
+                                    let diff = ebc - k_eps[ic];
+                                    let mut acc = 0.0_f64;
+                                    if diff.abs() > 1e-5 {
+                                        let neg_inv = -1.0 / diff;
+                                        for ib in 0..nh {
+                                            let l = lv[ib];
+                                            if l == 0.0 {
+                                                continue;
+                                            }
+                                            let row_off = ib * nh;
+                                            for ik in 0..nh {
+                                                acc += l
+                                                    * (sig_b[row_off + ik] - sig_k[row_off + ik])
+                                                    * rv[ik];
+                                            }
+                                        }
+                                        acc *= neg_inv;
+                                    } else {
+                                        for ib in 0..nh {
+                                            let l = lv[ib];
+                                            if l == 0.0 {
+                                                continue;
+                                            }
+                                            let row_off = ib * nh;
+                                            for ik in 0..nh {
+                                                acc += 0.5
+                                                    * l
+                                                    * (dsig_b[row_off + ik] + dsig_k[row_off + ik])
+                                                    * rv[ik];
+                                            }
+                                        }
+                                    }
+                                    gamma_z[(rb, ck)] += factor * acc;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(Self {
+            gamma_z,
+            gamma_drive,
+            hole_rho,
+            requires_hole_response,
+            inv_norm: 1.0,
+            rank,
+            op_parity,
+            basis_key: hbar.key,
+        })
     }
 
-    /// Checked transition density `<L_bra || ... || R_ket>` between two `DeaRoot`s.
+    /// Checked transition density `<L_bra || ... || R_ket>` between two `DeaRoot`s, normalized by
+    /// `1 / sqrt(N_bra * N_ket)` when folded `4p2h` hole self-energy is active.
     pub fn between(
         bra: &DeaHamiltonian<'_>,
         ket: &DeaHamiltonian<'_>,
@@ -954,11 +1468,29 @@ impl DeaTransitionDensity {
         bra_root: &DeaRoot,
         ket_root: &DeaRoot,
     ) -> Result<Self> {
+        let norm_b = bra.folded_norm_sq(bra_root)?;
+        let norm_k = ket.folded_norm_sq(ket_root)?;
+        Self::between_with_norms(bra, ket, rank, bra_root, ket_root, norm_b, norm_k)
+    }
+
+    /// Checked transition density with precomputed `(1 + <L_Q|R_Q>)` folded norms for `bra_root`
+    /// and `ket_root`.
+    pub(crate) fn between_with_norms(
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        rank: usize,
+        bra_root: &DeaRoot,
+        ket_root: &DeaRoot,
+        norm_bra_sq: f64,
+        norm_ket_sq: f64,
+    ) -> Result<Self> {
         ensure!(bra_root.sector == (bra.j_tot, bra.parity), "DEA bra sector mismatch");
         ensure!(ket_root.sector == (ket.j_tot, ket.parity), "DEA ket sector mismatch");
         ensure!(bra_root.basis_key == bra.hbar.key, "DEA bra reference mismatch");
         ensure!(ket_root.basis_key == ket.hbar.key, "DEA ket reference mismatch");
-        Self::from_vectors(bra, ket, rank, &bra_root.left, &ket_root.right)
+        let mut rho = Self::from_vectors(bra, ket, rank, &bra_root.left, &ket_root.right)?;
+        rho.inv_norm = 1.0 / (norm_bra_sq * norm_ket_sq).sqrt();
+        Ok(rho)
     }
 
     /// Evaluate `<L_bra || Obar^(rank) || R_ket>` against a pre-dressed one-body operator.
@@ -966,6 +1498,12 @@ impl DeaTransitionDensity {
         ensure!(self.rank == op.rank, "DEA operator rank mismatch");
         ensure!(self.op_parity == op.parity, "DEA operator parity mismatch");
         ensure!(self.basis_key == op.basis_key, "DEA operator reference mismatch");
+        if self.requires_hole_response {
+            ensure!(
+                op.ip_op.is_some(),
+                "DEA(4p2h) transition density requires a DressedDeaOperator built with hole response"
+            );
+        }
         let n = self.gamma_z.nrows();
         let mut total = 0.0;
         for c in 0..n {
@@ -980,7 +1518,10 @@ impl DeaTransitionDensity {
                 }
             }
         }
-        Ok(total)
+        if let Some(ip_op) = &op.ip_op {
+            total += ip_op.contract_hole_rho(&self.hole_rho).map_err(anyhow::Error::msg)?;
+        }
+        Ok(total * self.inv_norm)
     }
 }
 
@@ -1000,6 +1541,79 @@ enum TripleGeom {
 struct TripleAxis {
     kappa: i32,
     j2_p: i32,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+struct TripleParticleQSpec {
+    p: usize,
+    q: usize,
+    j_pq: usize,
+    hole_kap: i32,
+}
+
+#[derive(Clone, Copy)]
+struct ParticleQLeg {
+    index: usize,
+    virt_radial: usize,
+    hole_radial: usize,
+    weight: f64,
+}
+
+type ParticleQAxisLegs = Vec<(TripleAxis, Arc<[ParticleQLeg]>)>;
+
+/// Cached sorted per-sector `3p1h` particle-active index grouped by spectator `(p, q, j_pq, hole_kap)`
+/// for folded `Q-Q` (`4p2h`) active-`3p` spectator-`2h1p` overlaps.
+pub(super) struct TripleParticleQIndex {
+    entries: Vec<(TripleParticleQSpec, ParticleQAxisLegs)>,
+}
+
+pub(super) fn build_triple_particle_q_index(sector: &DeaHamiltonian<'_>) -> TripleParticleQIndex {
+    let cs = sector.hbar.cs;
+    let mut local = vec![0usize; cs.orbs.len()];
+    for ids in cs.core_by_kap.values().chain(cs.virt_by_kap.values()) {
+        for (pos, &id) in ids.iter().enumerate() {
+            local[id] = pos;
+        }
+    }
+    let mut flat: Vec<(TripleParticleQSpec, TripleAxis, ParticleQLeg)> =
+        Vec::with_capacity(sector.triples.len() * 4);
+    for (index, dt) in sector.triples.iter().enumerate() {
+        let t = &sector.triples_basis[dt.triple];
+        let hole_kap = cs.orbs[dt.i].kappa;
+        let hole_radial = local[dt.i];
+        for peel in &t.peel {
+            let spec = TripleParticleQSpec { p: peel.p, q: peel.q, j_pq: peel.j, hole_kap };
+            let axis = TripleAxis { kappa: cs.orbs[peel.spectator].kappa, j2_p: t.j2 };
+            flat.push((
+                spec,
+                axis,
+                ParticleQLeg {
+                    index,
+                    virt_radial: local[peel.spectator],
+                    hole_radial,
+                    weight: peel.weight,
+                },
+            ));
+        }
+    }
+    flat.sort_unstable_by_key(|&(spec, axis, _)| (spec, axis));
+    let mut entries = Vec::new();
+    let mut i = 0;
+    while i < flat.len() {
+        let spec = flat[i].0;
+        let mut axes = Vec::new();
+        while i < flat.len() && flat[i].0 == spec {
+            let axis = flat[i].1;
+            let start = i;
+            while i < flat.len() && flat[i].0 == spec && flat[i].1 == axis {
+                i += 1;
+            }
+            let col: Arc<[ParticleQLeg]> = flat[start..i].iter().map(|&(_, _, leg)| leg).collect();
+            axes.push((axis, col));
+        }
+        entries.push((spec, axes));
+    }
+    TripleParticleQIndex { entries }
 }
 
 /// Cached sorted per-sector `3p1h` spectator index shared across `DeaTensor` and `DeaTransitionDensity`.

@@ -136,6 +136,135 @@ struct Coupling2p3p1h {
     t_mr_cols: Vec<Vec<(usize, f64)>>,
 }
 
+#[derive(Clone)]
+pub(in crate::dcb) enum HoleSigmaPair {
+    Scalar(f64, f64),
+    Dense { sig: Arc<[f64]>, dsig: Arc<[f64]> },
+}
+
+/// Shared IP-CCSD `(3p1h -> 4p2h -> 3p1h)` hole self-energy context attached to a `DeaHamiltonian`,
+/// memoizing `(Sigma_kap(eps_c), -d Sigma_kap / d eps_c)` across sectors, norm computations, and
+/// folded `4p2h` transition densities.
+pub(in crate::dcb) struct DeaHoleContext {
+    pub(in crate::dcb) ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
+    pub(in crate::dcb) cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
+    pub(in crate::dcb) omega_ref: f64,
+    cache: BTreeMap<i32, std::sync::RwLock<HashMap<u64, HoleSigmaPair>>>,
+}
+
+impl DeaHoleContext {
+    pub(in crate::dcb) fn new(
+        ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
+        cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
+        omega_ref: f64,
+    ) -> Self {
+        let cache =
+            ip_tables.keys().map(|&kap| (kap, std::sync::RwLock::new(HashMap::new()))).collect();
+        Self { ip_tables, cbs_rem, omega_ref, cache }
+    }
+
+    pub(in crate::dcb) fn get_or_eval(
+        &self,
+        cs: &CoulombSpace,
+        kap: i32,
+        eps_t: f64,
+    ) -> Result<HoleSigmaPair> {
+        let tbl = self
+            .ip_tables
+            .get(&kap)
+            .ok_or_else(|| anyhow::anyhow!("missing IP hole self-energy for kappa={kap}"))?;
+        let eps_c = eps_t.min(tbl.eps_max);
+        let bits = eps_c.to_bits();
+        if let Some(lock) = self.cache.get(&kap) {
+            if let Ok(guard) = lock.read() {
+                if let Some(val) = guard.get(&bits) {
+                    return Ok(val.clone());
+                }
+            }
+        }
+        let (mut s, mut ds) = tbl.eval_sigma_and_overlap_diag(eps_c).map_err(anyhow::Error::msg)?;
+        if let Some(rem) = self.cbs_rem.as_deref() {
+            let nh = tbl.singles.len();
+            for (ih, &cid) in tbl.singles.iter().enumerate() {
+                let oc = &cs.orbs[cid];
+                let (sc, dsc) = rem.shift_and_overlap_2h1p_au((oc.n, oc.kappa), eps_c);
+                s[ih * nh + ih] += sc;
+                ds[ih * nh + ih] += dsc;
+            }
+        }
+        let pair = if tbl.singles.len() == 1 {
+            HoleSigmaPair::Scalar(s[0], ds[0])
+        } else {
+            HoleSigmaPair::Dense { sig: Arc::from(s), dsig: Arc::from(ds) }
+        };
+        if let Some(lock) = self.cache.get(&kap) {
+            if let Ok(mut guard) = lock.write() {
+                guard.entry(bits).or_insert_with(|| pair.clone());
+            }
+        }
+        Ok(pair)
+    }
+
+    /// Look up or evaluate a sorted, deduplicated batch of clamped `eps_c.to_bits()` keys for
+    /// channel `kap` with at most one read lock and one write lock acquisition.
+    pub(in crate::dcb) fn batch_lookup_or_eval(
+        &self,
+        kap: i32,
+        hole_keys: &[(usize, i32)],
+        tbl: &crate::dcb::ip_ccsd::IpHoleSelfEnergy,
+        requests: &[u64],
+        out: &mut Vec<(u64, HoleSigmaPair)>,
+    ) -> Result<()> {
+        let lock = self
+            .cache
+            .get(&kap)
+            .ok_or_else(|| anyhow::anyhow!("missing IP hole cache for kappa={kap}"))?;
+        let mut misses: Vec<u64> = Vec::new();
+        {
+            let guard = lock.read().map_err(|e| anyhow::anyhow!("hole cache read lock: {e}"))?;
+            for &bits in requests {
+                if let Some(val) = guard.get(&bits) {
+                    out.push((bits, val.clone()));
+                } else {
+                    misses.push(bits);
+                }
+            }
+        }
+        if misses.is_empty() {
+            return Ok(());
+        }
+        let mut computed: Vec<(u64, HoleSigmaPair)> = Vec::with_capacity(misses.len());
+        let nh = tbl.singles.len();
+        for &bits in &misses {
+            let eps_c = f64::from_bits(bits);
+            let (mut s, mut ds) =
+                tbl.eval_sigma_and_overlap_diag(eps_c).map_err(anyhow::Error::msg)?;
+            if let Some(rem) = self.cbs_rem.as_deref() {
+                for (ih, &hk) in hole_keys.iter().enumerate() {
+                    let (sc, dsc) = rem.shift_and_overlap_2h1p_au(hk, eps_c);
+                    s[ih * nh + ih] += sc;
+                    ds[ih * nh + ih] += dsc;
+                }
+            }
+            let pair = if nh == 1 {
+                HoleSigmaPair::Scalar(s[0], ds[0])
+            } else {
+                HoleSigmaPair::Dense { sig: Arc::from(s), dsig: Arc::from(ds) }
+            };
+            out.push((bits, pair.clone()));
+            computed.push((bits, pair));
+        }
+        if !computed.is_empty() {
+            let mut guard =
+                lock.write().map_err(|e| anyhow::anyhow!("hole cache write lock: {e}"))?;
+            for (bits, pair) in computed {
+                guard.entry(bits).or_insert(pair);
+            }
+        }
+        Ok(())
+    }
+}
+
 /// Connected `DEA-EOM-CCSD` (`2p + 3p1h`) Hamiltonian for one angular momentum and parity `(J, pi)`.
 pub struct DeaHamiltonian<'a> {
     pub(in crate::dcb::cc) hbar: Arc<RadialHBar<'a>>,
@@ -153,12 +282,14 @@ pub struct DeaHamiltonian<'a> {
     /// Optional per-`3p1h` hole-relaxation self-energy matrix entries `(idx_out, idx_in, val)`
     /// from the exact `1h -> 2h1p -> 1h` (`3p1h -> 4p2h -> 3p1h`) IP-EOM-CCSD resolvent.
     hole_self_energy: Vec<(usize, usize, f64)>,
+    hole_ctx: Option<Arc<DeaHoleContext>>,
     ladders: Vec<LadderChunk>,
     fock_sub: Vec<FockSubGroup>,
     rings: Vec<RingChunk>,
     three_body: Vec<ThreeBodySpectator>,
     coupling: Coupling2p3p1h,
     triple_groups: OnceLock<super::operator::TripleSpecIndex>,
+    triple_particle_q_groups: OnceLock<super::operator::TripleParticleQIndex>,
 }
 
 impl<'a> DeaHamiltonian<'a> {
@@ -323,12 +454,14 @@ impl<'a> DeaHamiltonian<'a> {
             hole_fock,
             triple_hole_groups,
             hole_self_energy: Vec::new(),
+            hole_ctx: None,
             ladders,
             fock_sub,
             rings,
             three_body,
             coupling,
             triple_groups: OnceLock::new(),
+            triple_particle_q_groups: OnceLock::new(),
         };
         ham.refresh_exact_triple_diagonal();
         Ok(ham)
@@ -447,6 +580,95 @@ impl<'a> DeaHamiltonian<'a> {
         self.triple_groups.get_or_init(|| super::operator::build_triple_spec_index(self))
     }
 
+    pub(super) fn triple_particle_q_groups(&self) -> &super::operator::TripleParticleQIndex {
+        self.triple_particle_q_groups
+            .get_or_init(|| super::operator::build_triple_particle_q_index(self))
+    }
+
+    pub(super) fn hole_context(&self) -> Option<&DeaHoleContext> {
+        self.hole_ctx.as_deref()
+    }
+
+    /// Exact biorthogonal norm squared `1 + <L_Q | R_Q>` of the folded `(2p + 3p1h) + 4p2h`
+    /// eigenstate (`1.0` when IP hole self-energy is disabled).
+    pub(crate) fn folded_norm_sq(&self, root: &DeaRoot) -> Result<f64> {
+        let Some(ctx) = &self.hole_ctx else {
+            return Ok(1.0);
+        };
+        let np = self.pairs.len();
+        let l3 = &root.left[np..];
+        let r3 = &root.state.right[np..];
+        let cs = self.hbar.cs;
+        let mut q_norm = 0.0_f64;
+        for group in &self.triple_hole_groups {
+            if group.is_empty() {
+                continue;
+            }
+            if group.iter().all(|&(idx, _)| l3[idx] == 0.0)
+                || group.iter().all(|&(idx, _)| r3[idx] == 0.0)
+            {
+                continue;
+            }
+            let triple_id = self.triples[group[0].0].triple;
+            let s = self.triples_basis[triple_id].shells;
+            let e_3p = cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+            let eps_t = ctx.omega_ref - e_3p;
+            let mut by_kap: BTreeMap<i32, Vec<(usize, usize)>> = BTreeMap::new();
+            for &(idx, _) in group {
+                let cid = self.triples[idx].i;
+                by_kap.entry(cs.orbs[cid].kappa).or_default().push((idx, cid));
+            }
+            for (kap, list) in by_kap {
+                let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
+                if list.iter().all(|&(idx, _)| l3[idx] == 0.0)
+                    || list.iter().all(|&(idx, _)| r3[idx] == 0.0)
+                {
+                    continue;
+                }
+                match ctx.get_or_eval(cs, kap, eps_t)? {
+                    HoleSigmaPair::Scalar(_, w00) => {
+                        let c_target = tbl.singles[0];
+                        for &(idx_a, ca) in &list {
+                            if ca != c_target {
+                                continue;
+                            }
+                            let la = l3[idx_a];
+                            if la == 0.0 {
+                                continue;
+                            }
+                            for &(idx_b, cb) in &list {
+                                if cb == c_target {
+                                    q_norm += la * w00 * r3[idx_b];
+                                }
+                            }
+                        }
+                    }
+                    HoleSigmaPair::Dense { dsig, .. } => {
+                        let nh = tbl.singles.len();
+                        for &(idx_a, ca) in &list {
+                            let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
+                                continue;
+                            };
+                            let la = l3[idx_a];
+                            if la == 0.0 {
+                                continue;
+                            }
+                            for &(idx_b, cb) in &list {
+                                let Some(rb) = tbl.singles.iter().position(|&id| id == cb) else {
+                                    continue;
+                                };
+                                q_norm += la * dsig[ra * nh + rb] * r3[idx_b];
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        let total = 1.0 + q_norm;
+        ensure!(total.is_finite() && total > 0.0, "invalid folded DEA(4p2h) norm squared {total}");
+        Ok(total)
+    }
+
     pub fn dimension(&self) -> usize {
         self.diagonal.len()
     }
@@ -462,12 +684,20 @@ impl<'a> DeaHamiltonian<'a> {
     /// Add the exact `1h -> 2h1p -> 1h` (`3p1h -> 4p2h -> 3p1h`) IP-EOM-CCSD hole self-energy
     /// evaluated at `eps_T = omega_ref - E_3p(T)` for each `3p1h` state `|T, i>`, optionally
     /// augmented by the exact bare MP2 FNO-to-CBS core-hole basis-set remainder `cbs_rem`.
+    #[cfg(test)]
     pub(crate) fn set_ip_hole_self_energy(
         &mut self,
-        ip_tables: &BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>,
-        cbs_rem: Option<&crate::dcb::fno::CoreHoleMp2CbsRemainder>,
+        ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
+        cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
         omega_ref: f64,
     ) -> Result<()> {
+        let ctx = Arc::new(DeaHoleContext::new(ip_tables, cbs_rem, omega_ref));
+        self.set_hole_context(ctx)
+    }
+
+    /// Attach a shared `DeaHoleContext` so independent sectors and subsequent transition densities
+    /// reuse a single memoized `(Sigma_kap, -d Sigma_kap / d eps)` table.
+    pub(in crate::dcb) fn set_hole_context(&mut self, ctx: Arc<DeaHoleContext>) -> Result<()> {
         let cs = self.hbar.cs;
         let np = self.pairs.len();
         // Reset previous self-energy contribution from `diagonal` before recomputing.
@@ -477,18 +707,6 @@ impl<'a> DeaHamiltonian<'a> {
             }
         }
         self.hole_self_energy.clear();
-        let eval_sigma = |kap: i32, eps_t: f64| -> Result<Mat<f64>> {
-            let tbl = &ip_tables[&kap];
-            let mut sig = tbl.eval(eps_t).map_err(anyhow::Error::msg)?;
-            if let Some(rem) = cbs_rem {
-                let eps_c = eps_t.min(tbl.eps_max);
-                for (r, &cid) in tbl.singles.iter().enumerate() {
-                    let oc = &cs.orbs[cid];
-                    sig[(r, r)] += rem.shift_removal_au((oc.n, oc.kappa), eps_c);
-                }
-            }
-            Ok(sig)
-        };
         for group in &self.triple_hole_groups {
             if group.is_empty() {
                 continue;
@@ -502,36 +720,60 @@ impl<'a> DeaHamiltonian<'a> {
                 by_kap.entry(cs.orbs[cid].kappa).or_default().push((idx, cid));
             }
             for (kap, list) in by_kap {
-                let Some(tbl) = ip_tables.get(&kap) else { continue };
-                let sig = eval_sigma(kap, omega_ref - e_3p)?;
-                for &(idx_a, ca) in &list {
-                    let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
-                        continue;
-                    };
-                    for &(idx_b, cb) in &list {
-                        let Some(cb_pos) = tbl.singles.iter().position(|&id| id == cb) else {
-                            continue;
-                        };
-                        let val = sig[(ra, cb_pos)];
+                let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
+                match ctx.get_or_eval(cs, kap, ctx.omega_ref - e_3p)? {
+                    HoleSigmaPair::Scalar(val, _) => {
                         if val.abs() > 1e-16 {
-                            self.hole_self_energy.push((idx_a, idx_b, val));
-                            if idx_a == idx_b {
-                                self.diagonal[np + idx_a] += val;
+                            let c_target = tbl.singles[0];
+                            for &(idx_a, ca) in &list {
+                                if ca != c_target {
+                                    continue;
+                                }
+                                for &(idx_b, cb) in &list {
+                                    if cb == c_target {
+                                        self.hole_self_energy.push((idx_a, idx_b, val));
+                                        if idx_a == idx_b {
+                                            self.diagonal[np + idx_a] += val;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    HoleSigmaPair::Dense { sig, .. } => {
+                        let nh = tbl.singles.len();
+                        for &(idx_a, ca) in &list {
+                            let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
+                                continue;
+                            };
+                            for &(idx_b, cb) in &list {
+                                let Some(cb_pos) = tbl.singles.iter().position(|&id| id == cb)
+                                else {
+                                    continue;
+                                };
+                                let val = sig[ra * nh + cb_pos];
+                                if val.abs() > 1e-16 {
+                                    self.hole_self_energy.push((idx_a, idx_b, val));
+                                    if idx_a == idx_b {
+                                        self.diagonal[np + idx_a] += val;
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
         }
+        self.hole_ctx = Some(ctx);
         Ok(())
     }
 
-    /// Release contraction plans only needed by `apply` / `solve` while keeping the `2p`/`3p1h`
-    /// basis metadata and `RadialHBar` intact for subsequent `DeaTensor` transition builds.
+    /// Release heavy contraction plans only needed by `apply` / `solve` while keeping `pairs`,
+    /// `triples`, `triple_hole_groups`, and `hole_ctx` intact for `folded_norm_sq` and subsequent
+    /// `DeaTransitionDensity` / `DressedDeaOperator` builds.
     pub(crate) fn release_action_plans(&mut self) {
         self.pair_block = Mat::zeros(0, 0);
         self.hole_fock = Mat::zeros(0, 0);
-        self.triple_hole_groups = Vec::new();
         self.hole_self_energy = Vec::new();
         self.ladders = Vec::new();
         self.fock_sub = Vec::new();
@@ -971,20 +1213,35 @@ impl<'a> DeaHamiltonian<'a> {
     /// augmented by the first-order perturbative `3p1h` coupling (`-H_{3p1h, 2p} c_2p / Delta E`).
     pub fn solve_right(&self, nroots: usize, tol: f64) -> Result<Vec<DeaRightRoot>> {
         let (evals_2p, evecs_2p) = self.pair_eigen();
-        self.solve_right_with_pair_eigen(nroots, tol, &evals_2p, &evecs_2p)
+        self.solve_right_with_pair_eigen(nroots, tol, None, &[], &evals_2p, &evecs_2p)
+    }
+
+    /// Solve the lowest `nroots` right DEA eigenstates with an optional upper-energy guard
+    /// horizon `(cutoff_ha, loose_tol)` and optional warm-start eigenvectors from a smaller solve.
+    pub fn solve_right_with_horizon(
+        &self,
+        nroots: usize,
+        tol: f64,
+        horizon: Option<(f64, f64)>,
+        warm_guesses: &[DeaRightRoot],
+    ) -> Result<Vec<DeaRightRoot>> {
+        let (evals_2p, evecs_2p) = self.pair_eigen();
+        self.solve_right_with_pair_eigen(nroots, tol, horizon, warm_guesses, &evals_2p, &evecs_2p)
     }
 
     fn solve_right_with_pair_eigen(
         &self,
         nroots: usize,
         tol: f64,
+        horizon: Option<(f64, f64)>,
+        warm_guesses: &[DeaRightRoot],
         evals_2p: &[f64],
         evecs_2p: &Mat<f64>,
     ) -> Result<Vec<DeaRightRoot>> {
         ensure!(nroots > 0 && nroots <= self.dimension(), "invalid DEA root count");
         let np = self.pairs.len();
         let nt = self.triples.len();
-        let mut guesses = Vec::new();
+        let mut guesses: Vec<Vec<f64>> = warm_guesses.iter().map(|r| r.right.clone()).collect();
         if nroots < self.dimension() && np > 0 {
             let n_seed_2p = (nroots + 1).min(np);
             let n_mr = self.coupling.t_mr_cols.len();
@@ -1049,10 +1306,11 @@ impl<'a> DeaHamiltonian<'a> {
         }
         let seeds: Vec<_> = guesses.iter().map(Vec::as_slice).collect();
         let extra_unit = seeds.len() < nroots;
-        let roots = solver::davidson_preconditioned(
+        let roots = solver::davidson_preconditioned_with_horizon(
             &self.diagonal,
             nroots,
             tol,
+            horizon,
             &seeds,
             extra_unit,
             |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
@@ -1076,10 +1334,32 @@ impl<'a> DeaHamiltonian<'a> {
             .collect())
     }
 
-    /// Solve the lowest `nroots` biorthogonal `(L_k, R_k)` eigenstates (`L^T R = I`).
-    pub fn solve(&self, nroots: usize, tol: f64) -> Result<Vec<DeaRoot>> {
+    /// Solve biorthogonal left eigenvectors (`L^T R = I`) for an already-converged ascending prefix
+    /// of right eigenvectors `right`, avoiding re-running right Davidson.
+    pub fn solve_left_from_right(
+        &self,
+        right: Vec<DeaRightRoot>,
+        tol: f64,
+    ) -> Result<Vec<DeaRoot>> {
+        let nroots = right.len();
+        if nroots == 0 {
+            return Ok(Vec::new());
+        }
         let (evals_2p, evecs_2p) = self.pair_eigen();
-        let right = self.solve_right_with_pair_eigen(nroots, tol, &evals_2p, &evecs_2p)?;
+        self.solve_left_with_pair_eigen(right, tol, &evals_2p, &evecs_2p)
+    }
+
+    fn solve_left_with_pair_eigen(
+        &self,
+        right: Vec<DeaRightRoot>,
+        tol: f64,
+        evals_2p: &[f64],
+        evecs_2p: &Mat<f64>,
+    ) -> Result<Vec<DeaRoot>> {
+        let nroots = right.len();
+        if nroots == 0 {
+            return Ok(Vec::new());
+        }
         let guesses: Vec<_> = right.iter().map(|r| r.right.as_slice()).collect();
         let left = solver::davidson_preconditioned(
             &self.diagonal,
@@ -1087,7 +1367,7 @@ impl<'a> DeaHamiltonian<'a> {
             tol,
             &guesses,
             false,
-            |omega, r| self.precondition_block(&evals_2p, &evecs_2p, omega, r),
+            |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
             |x| self.apply_transpose(x),
         )?;
         for (r, l) in right.iter().zip(&left) {
@@ -1126,6 +1406,14 @@ impl<'a> DeaHamiltonian<'a> {
             roots.push(DeaRoot { state, left: vector });
         }
         Ok(roots)
+    }
+
+    /// Solve the lowest `nroots` biorthogonal `(L_k, R_k)` eigenstates (`L^T R = I`).
+    pub fn solve(&self, nroots: usize, tol: f64) -> Result<Vec<DeaRoot>> {
+        let (evals_2p, evecs_2p) = self.pair_eigen();
+        let right =
+            self.solve_right_with_pair_eigen(nroots, tol, None, &[], &evals_2p, &evecs_2p)?;
+        self.solve_left_with_pair_eigen(right, tol, &evals_2p, &evecs_2p)
     }
 }
 
@@ -1303,15 +1591,18 @@ fn plan_three_body(
     for &hc in &cs.core_indices {
         holes_by_kap.entry(cs.orbs[hc].kappa).or_default().push(hc);
     }
+    let mut angular: HashMap<(usize, usize, i32, usize, i32), f64> = HashMap::new();
 
     for (idx, dt) in triples_vec.iter().enumerate() {
         let t = &triples_basis[dt.triple];
         let jp = 0.5 * f64::from(t.j2);
         let ji = cs.orbs[dt.i].j;
+        let ji2 = (2.0 * ji).round() as usize;
         let li = cs.orbs[dt.i].l;
         for peel in &t.peel {
             let r = peel.spectator;
             let jr = cs.orbs[r].j;
+            let jr2 = (2.0 * jr).round() as usize;
             let j_pq = peel.j as f64;
             let par_2p1h = (cs.orbs[peel.p].l + cs.orbs[peel.q].l + li) % 2;
             for (&kap_h, h_list) in &holes_by_kap {
@@ -1320,16 +1611,23 @@ fn plan_three_body(
                     continue;
                 }
                 let jh = oh0.j;
-                if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jf) {
+                let base_ang =
+                    *angular.entry((peel.j, jr2, t.j2, ji2, kap_h)).or_insert_with(|| {
+                        if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jf) {
+                            return 0.0;
+                        }
+                        let rec = recouple_pair_hole(j_pq, jr, jp, ji, jf, jh);
+                        if rec.abs() < 1e-16 {
+                            return 0.0;
+                        }
+                        // Identical to `EaPair::pair_factor` (`ea/hamiltonian.rs:34,174`).
+                        let ea_fac = phase(j_pq + ji - jh + 1.0) * hat(j_pq) / hat(jh);
+                        rec * ea_fac
+                    });
+                if base_ang == 0.0 {
                     continue;
                 }
-                let rec = recouple_pair_hole(j_pq, jr, jp, ji, jf, jh);
-                if rec.abs() < 1e-16 {
-                    continue;
-                }
-                // Identical to `EaPair::pair_factor` (`ea/hamiltonian.rs:34,174`).
-                let ea_fac = phase(j_pq + ji - jh + 1.0) * hat(j_pq) / hat(jh);
-                let base_w = peel.weight * rec * ea_fac;
+                let base_w = peel.weight * base_ang;
                 let list = by_spec.entry((r, kap_h)).or_default();
                 for (col, &hc) in h_list.iter().enumerate() {
                     let w = base_w / pair_norm(hc, dt.i);

@@ -965,7 +965,7 @@ impl DivalentAtom {
         })
     }
 
-    fn has_low_n_catalog_level(&self, lv: &DivalentLevel) -> bool {
+    pub(crate) fn has_low_n_catalog_level(&self, lv: &DivalentLevel) -> bool {
         low_n_e1_supported(self.data.atomic_number())
             && self
                 .data
@@ -1753,8 +1753,16 @@ impl DivalentAtom {
         let order = cfg.multipole_order.clamp(3, 5);
         let (na, la, sa, ja, mja) = cfg.state_a;
         let (nb, lb, sb, jb, mjb) = cfg.state_b;
-        let lva0 = self.level(na, la, sa, ja)?;
-        let lvb0 = self.level(nb, lb, sb, jb)?;
+        let mut lva0 = self.level(na, la, sa, ja)?;
+        let mut lvb0 = self.level(nb, lb, sb, jb)?;
+        #[cfg(not(target_arch = "wasm32"))]
+        let resolve_low_n_gj = cfg.b_field_gauss.abs() > 0.0
+            && (self.has_low_n_catalog_level(&lva0) || self.has_low_n_catalog_level(&lvb0));
+        #[cfg(not(target_arch = "wasm32"))]
+        if resolve_low_n_gj {
+            self.resolve_correlated_gj(&mut lva0);
+            self.resolve_correlated_gj(&mut lvb0);
+        }
 
         let same_target = na == nb
             && la == lb
@@ -1788,10 +1796,14 @@ impl DivalentAtom {
                         if n <= l {
                             continue;
                         }
-                        if let Ok(lv) = self.level(n, l, s, j) {
+                        if let Ok(mut lv) = self.level(n, l, s, j) {
                             let is_a = n == na && l == la && s == sa && (j - ja).abs() < 1.0e-6;
                             let is_b = n == nb && l == lb && s == sb && (j - jb).abs() < 1.0e-6;
                             if is_a || is_b || (lv.nu >= nu_lo && lv.nu <= nu_hi) {
+                                #[cfg(not(target_arch = "wasm32"))]
+                                if resolve_low_n_gj {
+                                    self.resolve_correlated_gj(&mut lv);
+                                }
                                 let idx = bare_levels.len();
                                 if is_a {
                                     bare_a_idx = Some(idx);

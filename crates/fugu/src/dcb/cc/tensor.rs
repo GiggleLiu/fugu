@@ -10,7 +10,7 @@ pub(crate) fn phase(n: f64) -> f64 {
     }
 }
 
-pub(super) fn hat(j: f64) -> f64 {
+pub(crate) fn hat(j: f64) -> f64 {
     (2.0 * j + 1.0).sqrt()
 }
 

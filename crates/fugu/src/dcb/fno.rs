@@ -1264,12 +1264,16 @@ pub fn build_fno_coulomb_space(df: &DiracFockAtom, cfg: &FnoConfig) -> FnoBasisR
 /// - `poles_2h1p_cbs[c]` / `poles_2h1p_fno[c]`: exact `(E_{m} - E_{a} - E_{b}, weight)` poles for
 ///   the `eps_T`-dependent `2h1p` relaxation remainder (`< 0`, lowers IP), vanishing identically as
 ///   `FNO -> CBS`.
+type Hole2h1pCache =
+    std::sync::Arc<std::sync::RwLock<std::collections::HashMap<(usize, i32, u64), (f64, f64)>>>;
+
 #[derive(Debug, Clone)]
 pub(crate) struct CoreHoleMp2CbsRemainder {
     /// Keyed by `(n, kappa)` of each active core orbital.
     pub(crate) delta_2p1h_removal_au: BTreeMap<(usize, i32), f64>,
     poles_2h1p_cbs: BTreeMap<(usize, i32), Vec<(f64, f64)>>,
     poles_2h1p_fno: BTreeMap<(usize, i32), Vec<(f64, f64)>>,
+    cache_2h1p: Hole2h1pCache,
 }
 
 impl CoreHoleMp2CbsRemainder {
@@ -1309,21 +1313,52 @@ impl CoreHoleMp2CbsRemainder {
             delta_2p1h_removal_au.insert(key, -(sum_cbs + tail - sum_fno));
         }
 
-        Self { delta_2p1h_removal_au, poles_2h1p_cbs, poles_2h1p_fno }
+        Self {
+            delta_2p1h_removal_au,
+            poles_2h1p_cbs,
+            poles_2h1p_fno,
+            cache_2h1p: std::sync::Arc::new(std::sync::RwLock::new(
+                std::collections::HashMap::new(),
+            )),
+        }
     }
 
-    /// Evaluate the total CBS-minus-FNO MP2 removal-energy shift for core orbital `(n, kappa)` at
-    /// hole-energy parameter `eps_t` (clamped safely below `2h1p` poles by caller).
+    #[cfg(test)]
     pub(crate) fn shift_removal_au(&self, key: (usize, i32), eps_t: f64) -> f64 {
+        self.shift_and_overlap_2h1p_au(key, eps_t).0
+    }
+
+    /// Evaluate BOTH the total CBS-minus-FNO MP2 removal-energy shift (`2p1h + 2h1p`) and its
+    /// negative derivative (`-d S_2h1p / d eps = sum_p w_p / (eps - e_p)^2`) in one pass, memoized
+    /// across sectors and transitions on the shared `CoreHoleMp2CbsRemainder`.
+    pub(crate) fn shift_and_overlap_2h1p_au(&self, key: (usize, i32), eps_t: f64) -> (f64, f64) {
+        let cache_key = (key.0, key.1, eps_t.to_bits());
+        if let Ok(guard) = self.cache_2h1p.read() {
+            if let Some(&val) = guard.get(&cache_key) {
+                return val;
+            }
+        }
         let d_2p1h = self.delta_2p1h_removal_au.get(&key).copied().unwrap_or(0.0);
-        let eval_2h1p = |poles: &BTreeMap<(usize, i32), Vec<(f64, f64)>>| -> f64 {
-            poles
-                .get(&key)
-                .map_or(0.0, |list| list.iter().map(|&(e_pole, w)| w / (eps_t - e_pole)).sum())
+        let eval = |poles: &BTreeMap<(usize, i32), Vec<(f64, f64)>>| -> (f64, f64) {
+            poles.get(&key).map_or((0.0, 0.0), |list| {
+                let mut s = 0.0;
+                let mut ds = 0.0;
+                for &(e_pole, w) in list {
+                    let inv = 1.0 / (eps_t - e_pole);
+                    let t = w * inv;
+                    s += t;
+                    ds += t * inv;
+                }
+                (s, ds)
+            })
         };
-        let s_2h1p_cbs = eval_2h1p(&self.poles_2h1p_cbs);
-        let s_2h1p_fno = eval_2h1p(&self.poles_2h1p_fno);
-        d_2p1h + (s_2h1p_cbs - s_2h1p_fno)
+        let (sc, dsc) = eval(&self.poles_2h1p_cbs);
+        let (sf, dsf) = eval(&self.poles_2h1p_fno);
+        let val = (d_2p1h + (sc - sf), dsc - dsf);
+        if let Ok(mut guard) = self.cache_2h1p.write() {
+            guard.insert(cache_key, val);
+        }
+        val
     }
 }
 

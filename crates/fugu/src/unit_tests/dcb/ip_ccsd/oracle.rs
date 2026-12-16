@@ -2,9 +2,13 @@
 //! All operator strings below act on electron occupations, including those in the core.
 
 use super::*;
+use crate::angular::{clebsch_gordan, wigner3j};
 use crate::dcb::all_order::{solve_ccsd_core, CcsdCore, CoulombSpace, LccsdConfig};
+use crate::dcb::cc::dea::{DeaHamiltonian, DressedDeaOperator};
 use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
-use crate::dcb::slater_oracle::{act, dot, Oracle};
+use crate::dcb::hyperfine::{reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall};
+use crate::dcb::multipole::{reduced_e2_matrix, reduced_magnetic_dipole_matrix};
+use crate::dcb::slater_oracle::{act, apply, dot, exponential, Oracle, State, Term};
 use colmat::{Mat, Par};
 
 impl Oracle {
@@ -180,9 +184,10 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
                 cs.orbs[c].kappa
             );
         }
-        // Also verify the adaptive Block-Arnoldi projection path directly against exact LU.
+        // Also verify the adaptive two-sided Block-Arnoldi projection path directly against exact LU
+        // (both `Sigma(eps)` and `W(eps_b, eps_k)` overlap).
         let max_1h_diag = (0..n1).map(|i| coupled.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
-        let (arn_eps_max, poles, residues) =
+        let (arn_eps_max, _v_mat, spec) =
             super::build_arnoldi_self_energy(&b, &c_mat, &d, max_1h_diag)
                 .expect("Block-Arnoldi self-energy failed to converge");
         assert!(
@@ -192,23 +197,28 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
         );
         for &offset in &[0.05, 0.35, 1.5, 8.0] {
             let eps = arn_eps_max.min(sig_tbl.eps_max) - offset;
-            let got = super::spectral_ip_self_energy(n1, &poles, &residues, eps);
+            let got = super::spectral_ip_self_energy(n1, &spec.poles, &spec.residues, eps);
             let want = super::direct_ip_self_energy(&b, &c_mat, &d, eps).unwrap();
+            let got_w = super::spectral_ip_overlap(n1, &spec.poles, &spec.residues, eps, eps - 0.4);
+            let want_w = super::direct_ip_overlap(&b, &c_mat, &d, eps, eps - 0.4).unwrap();
             let mut max_err = 0.0_f64;
+            let mut max_w_err = 0.0_f64;
             for col in 0..n1 {
                 for row in 0..n1 {
                     max_err = max_err.max((got[(row, col)] - want[(row, col)]).abs());
+                    max_w_err = max_w_err.max((got_w[(row, col)] - want_w[(row, col)]).abs());
                 }
             }
             assert!(
-                max_err < 1e-11,
-                "Block-Arnoldi self-energy error {max_err:.3e} at eps={eps:.4} (kappa={})",
+                max_err < 1e-11 && max_w_err < 1e-11,
+                "Block-Arnoldi self-energy/overlap error ({max_err:.3e}, {max_w_err:.3e}) at eps={eps:.4} (kappa={})",
                 cs.orbs[c].kappa
             );
         }
         // Verify direct fallback propagates singular resolvent failures instead of returning zero.
         let singular = super::IpHoleSelfEnergy {
             singles: vec![c],
+            pairs: Vec::new(),
             eps_max: 0.0,
             kernel: super::IpHoleKernel::Direct {
                 b: colmat::Mat::from_fn(1, 1, |_, _| 1.0),
@@ -220,6 +230,210 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
             singular.eval(-1.0).is_err(),
             "singular direct IP resolvent must return Err rather than zero"
         );
+    }
+}
+
+/// Expand every coupled `1h + 2h1p` basis state of `IpMatrix` at general projection `M = m2 / 2`
+/// into `N-1`-electron determinants (exact time-reversed hole convention `(-1)^{J-M} a_{-M}|0>`).
+fn ip_columns_at(
+    cs: &CoulombSpace,
+    oracle: &Oracle,
+    basis: &[u32],
+    coupled: &super::IpMatrix,
+    m2: i32,
+) -> Mat<f64> {
+    let j_tot = cs.orbs[coupled.singles[0]].j;
+    let j2_tot = (2.0 * j_tot).round() as i32;
+    let mx = -m2;
+    let m_phase = if ((j2_tot - m2) / 2) & 1 == 0 { 1.0 } else { -1.0 };
+    let n1 = coupled.singles.len();
+    let mut u = Mat::zeros(basis.len(), n1 + coupled.pairs.len());
+    for (col, &i) in coupled.singles.iter().enumerate() {
+        let spin_i = oracle.spin(i, mx);
+        let (det, sgn) = act(oracle.reference, [(spin_i, false)]).unwrap();
+        let row = basis.iter().position(|&d| d == det).unwrap();
+        u[(row, col)] = m_phase * sgn;
+    }
+    for (col_p, &s) in coupled.pairs.iter().enumerate() {
+        let (i, j, p) = (s.i, s.j, s.p);
+        let ji = cs.orbs[i].j;
+        let jj = cs.orbs[j].j;
+        let jp = cs.orbs[p].j;
+        let jf = s.pair as f64;
+        let j2i = (2.0 * ji).round() as i32;
+        let j2j = (2.0 * jj).round() as i32;
+        let j2p = (2.0 * jp).round() as i32;
+        for mi in (-j2i..=j2i).step_by(2) {
+            for mj in (-j2j..=j2j).step_by(2) {
+                if i == j && mi >= mj {
+                    continue;
+                }
+                let mp = mi + mj - mx;
+                if mp.abs() > j2p {
+                    continue;
+                }
+                let m = 0.5 * f64::from(mi + mj);
+                let w = m_phase / s.norm
+                    * clebsch_gordan(ji, 0.5 * f64::from(mi), jj, 0.5 * f64::from(mj), jf, m)
+                    * clebsch_gordan(jp, 0.5 * f64::from(mp), j_tot, 0.5 * f64::from(mx), jf, m);
+                if w == 0.0 {
+                    continue;
+                }
+                let si = oracle.spin(i, mi);
+                let sj = oracle.spin(j, mj);
+                let sp = oracle.spin(p, mp);
+                let (det, sgn) =
+                    act(oracle.reference, [(si, false), (sj, false), (sp, true)]).unwrap();
+                let row = basis.iter().position(|&d| d == det).unwrap();
+                u[(row, n1 + col_p)] += w * sgn;
+            }
+        }
+    }
+    u
+}
+
+fn ip_dbar(oracle: &Oracle, bra: &[u32], ket: &[u32], terms: &[(Term, f64)]) -> Mat<f64> {
+    let transposed: Vec<_> = terms
+        .iter()
+        .map(|&(term, v)| {
+            let adj = match term {
+                Term::One(p, q) => Term::One(q, p),
+                Term::Two(p, q, r, s) => Term::Two(r, s, p, q),
+            };
+            (adj, v)
+        })
+        .collect();
+    let kets: Vec<State> = ket.iter().map(|&d| oracle.dressed_ket(d)).collect();
+    let d_bras: Vec<State> = bra
+        .iter()
+        .map(|&d| {
+            let b =
+                exponential(&oracle.minus_adjoint, &State::from([(d, 1.0)]), oracle.reference, 2);
+            apply(&transposed, &b)
+        })
+        .collect();
+    Mat::from_fn(bra.len(), ket.len(), |r, c| dot(&d_bras[r], &kets[c]))
+}
+
+fn rank_tensor_terms(
+    cs: &CoulombSpace,
+    o: &Oracle,
+    rank: usize,
+    reduced: &[f64],
+) -> Vec<(Term, f64)> {
+    let mut terms = Vec::new();
+    for (p, a) in o.orbitals.iter().enumerate() {
+        let m = 0.5 * f64::from(a.m2);
+        let sign = (-1.0_f64).powi((a.j - m).round() as i32);
+        for (q, b) in o.orbitals.iter().enumerate().filter(|(_, b)| b.m2 == a.m2) {
+            let d = sign
+                * wigner3j(a.j, rank as f64, b.j, -m, 0.0, m)
+                * reduced[a.radial * cs.orbs.len() + b.radial];
+            if d != 0.0 {
+                terms.push((Term::One(p, q), d));
+            }
+        }
+    }
+    terms
+}
+
+fn check_ip_operators(
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+    cc: &CcsdCore,
+    oracle: &Oracle,
+    targets: &[(usize, i32)],
+) {
+    let s0 = DeaHamiltonian::new(cs, cc, 0, 0).unwrap();
+    let m1_red = reduced_magnetic_dipole_matrix(df, cs);
+    let e2_red = reduced_e2_matrix(df, cs);
+    let hfs_m1_red = reduced_m1_matrix(df, cs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let hfs_e2_red =
+        reduced_e2_hfs_matrix(df, cs, UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear));
+
+    let channels: Vec<(i32, super::IpMatrix)> = targets
+        .iter()
+        .map(|&(n, kap)| {
+            let c = *cs
+                .core_indices
+                .iter()
+                .find(|&&i| cs.orbs[i].n == n && cs.orbs[i].kappa == kap)
+                .unwrap();
+            (kap, super::IpMatrix::build(cs, cc, c).unwrap())
+        })
+        .collect();
+
+    for (label, rank, parity, red) in [
+        ("E1", 1usize, 1u8, cs.z_e1.as_slice()),
+        ("M1", 1usize, 0u8, m1_red.as_slice()),
+        ("E2", 2usize, 0u8, e2_red.as_slice()),
+        ("HFS-M1", 1usize, 0u8, hfs_m1_red.as_slice()),
+        ("HFS-E2", 2usize, 0u8, hfs_e2_red.as_slice()),
+    ] {
+        let dressed = DressedDeaOperator::for_sector(&s0, rank, parity, red).unwrap();
+        let terms = rank_tensor_terms(cs, oracle, rank, red);
+        for (kap_b, mb) in &channels {
+            let jb = crate::dcb::bspline::j_from_kappa(*kap_b);
+            let lb = crate::dcb::bspline::l_from_kappa(*kap_b);
+            for (kap_k, mk) in &channels {
+                let jk = crate::dcb::bspline::j_from_kappa(*kap_k);
+                let lk = crate::dcb::bspline::l_from_kappa(*kap_k);
+                if (lb + lk) % 2 != usize::from(parity)
+                    || (jb - jk).abs() > rank as f64
+                    || rank as f64 > jb + jk
+                {
+                    continue;
+                }
+                // Choose M = 1/2 (or 3/2 if 3j(jb, rank, jk; -1/2, 0, 1/2) == 0).
+                let j2_min = (2.0 * jb.min(jk)).round() as i32;
+                let Some((m2, we)) = (1..=j2_min).step_by(2).find_map(|m2| {
+                    let m = 0.5 * f64::from(m2);
+                    let w = (-1.0_f64).powi((jb - m).round() as i32)
+                        * wigner3j(jb, rank as f64, jk, -m, 0.0, m);
+                    (w.abs() > 1e-6).then_some((m2, w))
+                }) else {
+                    continue;
+                };
+                let basis_b = oracle.basis(cs, m2, lb % 2);
+                let basis_k = oracle.basis(cs, m2, lk % 2);
+                let u_b = ip_columns_at(cs, oracle, &basis_b, mb, m2);
+                let u_k = ip_columns_at(cs, oracle, &basis_k, mk, m2);
+                let d_det = ip_dbar(oracle, &basis_b, &basis_k, &terms);
+                let d_oracle =
+                    crate::linalg::matmul_tr_a(&u_b, &crate::linalg::matmul(&d_det, &u_k));
+                let ip_op = super::operator::IpTensor::new(
+                    cs,
+                    cc,
+                    *kap_b,
+                    &mb.singles,
+                    &mb.pairs,
+                    *kap_k,
+                    &mk.singles,
+                    &mk.pairs,
+                    rank,
+                    dressed.z_ref(),
+                    dressed.drive_ref(),
+                );
+                let got = ip_op.to_dense();
+                let mut blk_err = [[0.0_f64; 2]; 2];
+                let (nb1, nk1) = (mb.singles.len(), mk.singles.len());
+                for c in 0..got.ncols() {
+                    for r in 0..got.nrows() {
+                        let err = (we * got[(r, c)] - d_oracle[(r, c)]).abs();
+                        blk_err[usize::from(r >= nb1)][usize::from(c >= nk1)] =
+                            blk_err[usize::from(r >= nb1)][usize::from(c >= nk1)].max(err);
+                    }
+                }
+                eprintln!(
+                    "IP Op {label} ({kap_b}<-{kap_k}) blocks: 1h-1h={:.3e} 1h-2h1p={:.3e} 2h1p-1h={:.3e} 2h1p-2h1p={:.3e}",
+                    blk_err[0][0], blk_err[0][1], blk_err[1][0], blk_err[1][1]
+                );
+                assert!(
+                    blk_err.iter().flatten().all(|&e| e < 1e-11),
+                    "IP Op {label} ({kap_b}<-{kap_k}) mismatch: {blk_err:?}"
+                );
+            }
+        }
     }
 }
 
@@ -259,6 +473,7 @@ fn check_atom(z: u32, mass: u32, charge: u32, virtual_shells: usize, targets: &[
             .unwrap();
         check_sector(&cs, &cc, &oracle, c, e_corr);
     }
+    check_ip_operators(&df, &cs, &cc, &oracle, targets);
 }
 
 #[test]

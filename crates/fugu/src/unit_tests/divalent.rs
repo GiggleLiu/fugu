@@ -181,6 +181,28 @@ fn test_sr_e1_dispatch_sources() {
         assert_eq!(a.total_shift_mhz.to_bits(), b.total_shift_mhz.to_bits());
         assert_eq!(a.diamagnetic_shift_mhz.to_bits(), b.diamagnetic_shift_mhz.to_bits());
     }
+
+    // Collinear pair and 3D pair manifolds must use the same correlated DEA g_J on low-n
+    // catalog targets in a magnetic field.
+    let pair_cfg =
+        DivalentPairConfig::homonuclear((5, 1, 1, 1.0, 1.0), 0.0, 100.0, 4.0, 5.0, 2, 1.0);
+    let pair_res = sr().compute_pair_interaction_ext(&pair_cfg).unwrap();
+    let expected_asymp_mhz = 2.0 * 0.5 * p1.lande_gj * (100.0 / B_AU_GAUSS) * HA_TO_MHZ;
+    assert!(
+        (pair_res.asymptotic_field_shift_mhz - expected_asymp_mhz).abs() < 1e-3,
+        "pair asymptotic shift={} expected={}",
+        pair_res.asymptotic_field_shift_mhz,
+        expected_asymp_mhz
+    );
+    let manifold =
+        crate::SingleAtomManifold::from_divalent(sr(), (5, 1, 1, 1.0, 1.0), 2, 2, true).unwrap();
+    let n_bare = manifold.bare.len();
+    let mu_diag = manifold.mu_red[manifold.target_bare * n_bare + manifold.target_bare];
+    let expected_mu = p1.lande_gj * (1.0_f64 * 2.0 * 3.0).sqrt();
+    assert!(
+        (mu_diag - expected_mu).abs() < 1e-12,
+        "3D manifold mu_red={mu_diag} expected={expected_mu}"
+    );
 }
 
 #[test]

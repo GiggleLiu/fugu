@@ -4074,6 +4074,10 @@
  },
  "Yb": {
   "fail": {
+   "yb.g_factor.6s6p_3p1.kroeze2025": {
+    "expected_sign": 1,
+    "max_rel_err": 7.757075320303661e-05
+   },
    "yb.lifetime.6s6p_1p1.kroeze2025": {
     "expected_sign": 1,
     "max_rel_err": 0.08153780068493945

@@ -321,7 +321,13 @@ impl SingleAtomManifold {
         if mj0.abs() > j0 + 1.0e-9 {
             bail!("|m_J| ({mj0}) exceeds J ({j0}) for {}", atom.data.species);
         }
-        let lv0 = atom.level(n0, l0, s0, j0)?;
+        let mut lv0 = atom.level(n0, l0, s0, j0)?;
+        #[cfg(not(target_arch = "wasm32"))]
+        let resolve_low_n_gj = atom.has_low_n_catalog_level(&lv0);
+        #[cfg(not(target_arch = "wasm32"))]
+        if resolve_low_n_gj {
+            atom.resolve_correlated_gj(&mut lv0);
+        }
         let dnu = (dn.max(2) as f64) + 0.6;
         let nu_lo = (lv0.nu - dnu).max(8.0);
         let nu_hi = lv0.nu + dnu;
@@ -337,8 +343,12 @@ impl SingleAtomManifold {
                 for ji in j_lo..=j_hi {
                     let j = ji as f64;
                     for n in n_lo..=n_hi {
-                        if let Ok(lv) = atom.level(n, l, s, j) {
+                        if let Ok(mut lv) = atom.level(n, l, s, j) {
                             if lv.nu >= nu_lo && lv.nu <= nu_hi {
+                                #[cfg(not(target_arch = "wasm32"))]
+                                if resolve_low_n_gj {
+                                    atom.resolve_correlated_gj(&mut lv);
+                                }
                                 raw_levels.push(lv);
                             }
                         }

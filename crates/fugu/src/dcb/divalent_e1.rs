@@ -9,8 +9,8 @@
 use super::all_order::{solve_ccsd_core, CoulombSpace, LccsdConfig};
 use super::breit::BreitMode;
 use super::cc::dea::{
-    bare_2p_ci_eigenstates_with, DeaHamiltonian, DeaPair, DeaRoot, DeaTransitionDensity,
-    DressedDeaOperator,
+    bare_2p_ci_eigenstates_with, DeaHamiltonian, DeaHoleContext, DeaPair, DeaRoot,
+    DeaTransitionDensity, DressedDeaOperator,
 };
 use super::cc::driver::{core_cutoff, EA_CHANNELS};
 use super::cc::tensor::{lift, pair_norm, phase, triangle};
@@ -337,7 +337,7 @@ pub fn solve_low_n_e1_cached(
     let Some(dir) = cache_dir.filter(|_| low_n_e1_supported(z)) else { return solve() };
     let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
     let hash = crate::disk_cache::fnv1a(&inputs);
-    let path = dir.join(format!("divalent_low_n_e1_v2_z{z}_a{mass_number}_{hash:016x}.json"));
+    let path = dir.join(format!("divalent_low_n_e1_v3_z{z}_a{mass_number}_{hash:016x}.json"));
     if let Ok(bytes) = fs::read(&path) {
         if let Ok(table) = serde_json::from_slice::<LowNE1Table>(&bytes) {
             if table.z == z
@@ -798,11 +798,39 @@ fn solve_table(
         BTreeMap::new()
     };
 
+    let ip_tables = std::sync::Arc::new(ip_tables);
+    let cbs_rem = cbs_rem.map(std::sync::Arc::new);
+
     let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
     let s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).map_err(|e| e.to_string())?;
     let e_ion = s0.first_ionization_threshold().map_err(|e| e.to_string())?;
-    let op_g = DressedDeaOperator::for_sector(&s0, 1, 0, &m1_g).map_err(|e| e.to_string())?;
-    let op_e1 = DressedDeaOperator::for_sector(&s0, 1, 1, &cs.z_e1).map_err(|e| e.to_string())?;
+    let (op_g, op_e1) = if cfg.include_hole_self_energy {
+        (
+            DressedDeaOperator::for_sector_with_hole_response(
+                &s0,
+                1,
+                0,
+                &m1_g,
+                &ip_tables,
+                cbs_rem.as_deref(),
+            )
+            .map_err(|e| e.to_string())?,
+            DressedDeaOperator::for_sector_with_hole_response(
+                &s0,
+                1,
+                1,
+                &cs.z_e1,
+                &ip_tables,
+                cbs_rem.as_deref(),
+            )
+            .map_err(|e| e.to_string())?,
+        )
+    } else {
+        (
+            DressedDeaOperator::for_sector(&s0, 1, 0, &m1_g).map_err(|e| e.to_string())?,
+            DressedDeaOperator::for_sector(&s0, 1, 1, &cs.z_e1).map_err(|e| e.to_string())?,
+        )
+    };
 
     let ground_2p = s0.pair_eigenvalues().first().copied().unwrap_or(0.0);
     let initial_roots_for = |sec: &DeaHamiltonian<'_>, req: &SectorRequest| -> usize {
@@ -817,41 +845,80 @@ fn solve_table(
         let n_2p = sec
             .pair_eigenvalues()
             .iter()
-            .filter(|&&e| (e - ground_2p) * HA_TO_CM <= max_ref + 2500.0)
+            .filter(|&&e| (e - ground_2p) * HA_TO_CM <= max_ref + 1200.0)
             .count();
         req.min_roots.max(n_2p).saturating_add(1).min(cap).max(req.min_roots.min(cap))
     };
-    let need_higher_root = |roots: &[DeaRoot], ground: f64, refs: &[f64]| -> bool {
-        let roots_cm: Vec<f64> = roots.iter().map(|r| (r.energy - ground) * HA_TO_CM).collect();
-        needs_higher_root(&roots_cm, refs, cfg.id_tolerance_cm)
-    };
+    let need_higher_root =
+        |roots: &[crate::dcb::cc::dea::DeaRightRoot], ground: f64, refs: &[f64]| -> bool {
+            let roots_cm: Vec<f64> = roots.iter().map(|r| (r.energy - ground) * HA_TO_CM).collect();
+            needs_higher_root(&roots_cm, refs, cfg.id_tolerance_cm)
+        };
+    let needed_left_count =
+        |right: &[crate::dcb::cc::dea::DeaRightRoot], ground: f64, refs: &[f64]| -> usize {
+            let mut n_left = if levels.is_some() {
+                let mut max_idx = 0usize;
+                for &e_ref in refs {
+                    if let Some((idx, _)) = right.iter().enumerate().min_by(|a, b| {
+                        let da = ((a.1.energy - ground) * HA_TO_CM - e_ref).abs();
+                        let db = ((b.1.energy - ground) * HA_TO_CM - e_ref).abs();
+                        da.total_cmp(&db)
+                    }) {
+                        max_idx = max_idx.max(idx + 1);
+                    }
+                }
+                max_idx.min(right.len())
+            } else {
+                right.iter().take_while(|r| r.energy < e_ion).count()
+            };
+            // Never split a near-degenerate multiplet across the left-eigenvector prefix boundary.
+            while n_left > 0
+                && n_left < right.len()
+                && (right[n_left].energy - right[n_left - 1].energy).abs() < 1e-4
+            {
+                n_left += 1;
+            }
+            n_left
+        };
     struct RootMeta {
+        energy: f64,
         dom_l: (usize, usize),
         dom_w: f64,
-        g_j: f64,
     }
-    let finish_roots = |sec: &mut DeaHamiltonian<'_>,
-                        j: usize,
-                        mut roots: Vec<DeaRoot>|
+    let finish_sector = |sec: &mut DeaHamiltonian<'_>,
+                         mut right: Vec<crate::dcb::cc::dea::DeaRightRoot>,
+                         ground: f64,
+                         refs: &[f64]|
      -> Result<(Vec<DeaRoot>, Vec<RootMeta>), String> {
+        let n_left = needed_left_count(&right, ground, refs);
+        let extra = right.split_off(n_left);
+        let mut roots = sec.solve_left_from_right(right, 1e-7).map_err(|e| e.to_string())?;
         sec.release_action_plans();
-        let mut meta = Vec::with_capacity(roots.len());
+        let mut meta = Vec::with_capacity(roots.len() + extra.len());
         for root in &mut roots {
             let (dom_l, dom_w) =
                 fix_dea_root_phase(&cs, &sec.pairs, &mut root.state.right, &mut root.left);
-            let g_j = if j == 0 {
-                0.0
+            meta.push(RootMeta { energy: root.energy, dom_l, dom_w });
+        }
+        for r in extra {
+            let (dom_idx, dom_w) = (0..sec.pairs.len())
+                .map(|idx| (idx, r.right[idx] * r.right[idx]))
+                .max_by(|a, b| a.1.total_cmp(&b.1))
+                .unwrap_or((0, 0.0));
+            let dom_l = if let Some(pair) = sec.pairs.get(dom_idx) {
+                let (la, lb) = (cs.orbs[pair.a].l, cs.orbs[pair.b].l);
+                (la.min(lb), la.max(lb))
             } else {
-                let m1_val = DeaTransitionDensity::between(sec, sec, 1, root, root)
-                    .and_then(|rho| rho.expect(&op_g))
-                    .map_err(|e| e.to_string())?;
-                lande_g(j as f64, m1_val)
+                (0, 0)
             };
-            meta.push(RootMeta { dom_l, dom_w, g_j });
+            meta.push(RootMeta { energy: r.energy, dom_l, dom_w });
         }
         Ok((roots, meta))
     };
 
+    let hole_ctx = cfg.include_hole_self_energy.then(|| {
+        std::sync::Arc::new(DeaHoleContext::new(ip_tables.clone(), cbs_rem.clone(), e_ion))
+    });
     // Solve the tiny (0, 0) ground sector first (with room for doubly-excited 0e intruders like
     // Ba 5d^2) so the exact correlated ground energy is known for the remaining sectors.
     let (ground_req, rest_reqs) = sectors_req
@@ -859,9 +926,8 @@ fn solve_table(
         .filter(|(first, _)| (first.j, first.parity) == (0, 0))
         .ok_or("missing DEA (0, 0) ground sector request")?;
     let mut sec0 = s0.with_symmetry(0, 0).map_err(|e| e.to_string())?;
-    if cfg.include_hole_self_energy {
-        sec0.set_ip_hole_self_energy(&ip_tables, cbs_rem.as_ref(), e_ion)
-            .map_err(|e| e.to_string())?;
+    if let Some(ctx) = &hole_ctx {
+        sec0.set_hole_context(ctx.clone()).map_err(|e| e.to_string())?;
     }
     let cap0 = ground_req.max_roots.min(sec0.dimension());
     let mut nr0 = if ground_req.ref_energies_cm.len() > 1 {
@@ -872,46 +938,65 @@ fn solve_table(
     if nr0 == 0 {
         return Err("empty DEA ground sector".into());
     }
-    let mut roots0 = sec0.solve(nr0, 1e-7).map_err(|e| e.to_string())?;
-    let ground = roots0.first().ok_or("empty DEA ground sector")?.energy;
-    while nr0 < cap0 && need_higher_root(&roots0, ground, &ground_req.ref_energies_cm) {
-        nr0 += 1;
-        roots0 = sec0.solve(nr0, 1e-7).map_err(|e| e.to_string())?;
+    let mut right0 = sec0.solve_right(nr0, 1e-7).map_err(|e| e.to_string())?;
+    let ground = right0.first().ok_or("empty DEA ground sector")?.energy;
+    let guard_horizon = |refs: &[f64]| -> Option<(f64, f64)> {
+        let max_ref = refs.last().copied()?;
+        // Any root > 600 cm^-1 above the identification horizon `max_ref + tolerance` only serves
+        // as an upper guard; certifying it to `2e-4 Ha` (~44 cm^-1 residual, <1 cm^-1 energy)
+        // avoids spending dozens of Davidson iterations on distant intruder/continuum guard roots.
+        Some((ground + (max_ref + cfg.id_tolerance_cm + 600.0) / HA_TO_CM, 2e-4))
+    };
+    let h0 = guard_horizon(&ground_req.ref_energies_cm);
+    while nr0 < cap0 && need_higher_root(&right0, ground, &ground_req.ref_energies_cm) {
+        nr0 = (nr0 + 2).min(cap0);
+        right0 =
+            sec0.solve_right_with_horizon(nr0, 1e-7, h0, &right0).map_err(|e| e.to_string())?;
     }
-    let (roots0, meta0) = finish_roots(&mut sec0, 0, roots0)?;
+    let (roots0, meta0) = finish_sector(&mut sec0, right0, ground, &ground_req.ref_energies_cm)?;
 
     let solve_other = |req: &SectorRequest| -> Result<_, String> {
         let mut sec = s0.with_symmetry(req.j, req.parity as u8).map_err(|e| e.to_string())?;
-        if cfg.include_hole_self_energy {
-            sec.set_ip_hole_self_energy(&ip_tables, cbs_rem.as_ref(), e_ion)
-                .map_err(|e| e.to_string())?;
+        if let Some(ctx) = &hole_ctx {
+            sec.set_hole_context(ctx.clone()).map_err(|e| e.to_string())?;
         }
         let cap = req.max_roots.min(sec.dimension());
         let mut nr = initial_roots_for(&sec, req);
         if nr == 0 {
             return Ok(None);
         }
-        let mut roots = sec.solve(nr, 1e-7).map_err(|e| e.to_string())?;
-        while nr < cap && need_higher_root(&roots, ground, &req.ref_energies_cm) {
-            nr += 1;
-            roots = sec.solve(nr, 1e-7).map_err(|e| e.to_string())?;
+        let horizon = guard_horizon(&req.ref_energies_cm);
+        let mut right =
+            sec.solve_right_with_horizon(nr, 1e-7, horizon, &[]).map_err(|e| e.to_string())?;
+        while nr < cap && need_higher_root(&right, ground, &req.ref_energies_cm) {
+            nr = (nr + 2).min(cap);
+            right = sec
+                .solve_right_with_horizon(nr, 1e-7, horizon, &right)
+                .map_err(|e| e.to_string())?;
         }
-        let (roots, meta) = finish_roots(&mut sec, req.j, roots)?;
+        let (roots, meta) = finish_sector(&mut sec, right, ground, &req.ref_energies_cm)?;
         Ok(Some((req.j, req.parity, sec, roots, meta)))
     };
 
-    // Solve at most two independent angular sectors concurrently so multi-core machines saturate
-    // single-threaded Davidson/projection phases while bounding peak action-plan memory.
+    // Solve two independent angular sectors concurrently only when >= 4 worker threads are
+    // available; on 2-core machines `DeaHamiltonian::action` already saturates both cores and
+    // sequential sector solves halve peak Davidson/action-plan RAM and L3 cache pressure.
     let mut sector_results = Vec::with_capacity(sectors_req.len());
     sector_results.push(Some((0usize, 0usize, sec0, roots0, meta0)));
     #[cfg(not(target_arch = "wasm32"))]
-    for pair in rest_reqs.chunks(2) {
-        if let [a, b] = pair {
-            let (ra, rb) = rayon::join(|| solve_other(a), || solve_other(b));
-            sector_results.push(ra?);
-            sector_results.push(rb?);
-        } else {
-            sector_results.push(solve_other(&pair[0])?);
+    if rayon::current_num_threads() >= 4 {
+        for pair in rest_reqs.chunks(2) {
+            if let [a, b] = pair {
+                let (ra, rb) = rayon::join(|| solve_other(a), || solve_other(b));
+                sector_results.push(ra?);
+                sector_results.push(rb?);
+            } else {
+                sector_results.push(solve_other(&pair[0])?);
+            }
+        }
+    } else {
+        for req in rest_reqs {
+            sector_results.push(solve_other(req)?);
         }
     }
     #[cfg(target_arch = "wasm32")]
@@ -922,8 +1007,8 @@ fn solve_table(
     let mut solved: BTreeMap<(usize, usize), (DeaHamiltonian<'_>, Vec<DeaRoot>)> = BTreeMap::new();
     let mut states = Vec::new();
     for (j, parity, sec, roots, meta) in sector_results.into_iter().flatten() {
-        for (root_idx, (root, rm)) in roots.iter().zip(meta).enumerate() {
-            if levels.is_none() && root.energy >= e_ion {
+        for (root_idx, rm) in meta.into_iter().enumerate() {
+            if levels.is_none() && rm.energy >= e_ion {
                 continue;
             }
             states.push(LowNState {
@@ -931,11 +1016,11 @@ fn solve_table(
                 j,
                 parity,
                 root: root_idx,
-                e_ci_cm: (root.energy - ground) * HA_TO_CM,
+                e_ci_cm: (rm.energy - ground) * HA_TO_CM,
                 e_ref_cm: None,
                 dominant_l: rm.dom_l,
                 dominant_weight: rm.dom_w,
-                g_j: Some(rm.g_j),
+                g_j: None,
             });
         }
         solved.insert((j, parity), (sec, roots));
@@ -947,32 +1032,85 @@ fn solve_table(
     }
     states.sort_by(|a, b| a.e_ci_cm.total_cmp(&b.e_ci_cm));
 
-    let mut amplitudes = Vec::new();
+    // Precompute exact `1 + <L_Q|R_Q>` norms once per retained state, then evaluate `g_J` and
+    // transition amplitudes concurrently using those cached norms.
+    let eval_norm = |s: &LowNState| -> Result<f64, String> {
+        let (sec, roots) = &solved[&(s.j, s.parity)];
+        sec.folded_norm_sq(&roots[s.root]).map_err(|e| e.to_string())
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let state_norms: Vec<f64> = {
+        use rayon::prelude::*;
+        states.par_iter().map(eval_norm).collect::<Result<Vec<_>, String>>()?
+    };
+    #[cfg(target_arch = "wasm32")]
+    let state_norms: Vec<f64> = states.iter().map(eval_norm).collect::<Result<Vec<_>, String>>()?;
+
+    let eval_gj = |(idx, s): (usize, &LowNState)| -> Result<f64, String> {
+        if s.j == 0 {
+            return Ok(0.0);
+        }
+        let (sec, roots) = &solved[&(s.j, s.parity)];
+        let root = &roots[s.root];
+        let norm_sq = state_norms[idx];
+        let m1_val =
+            DeaTransitionDensity::between_with_norms(sec, sec, 1, root, root, norm_sq, norm_sq)
+                .and_then(|rho| rho.expect(&op_g))
+                .map_err(|e| e.to_string())?;
+        Ok(lande_g(s.j as f64, m1_val))
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let g_values: Vec<f64> = {
+        use rayon::prelude::*;
+        states.par_iter().enumerate().map(eval_gj).collect::<Result<Vec<_>, String>>()?
+    };
+    #[cfg(target_arch = "wasm32")]
+    let g_values: Vec<f64> =
+        states.iter().enumerate().map(eval_gj).collect::<Result<Vec<_>, String>>()?;
+    for (s, gj) in states.iter_mut().zip(g_values) {
+        s.g_j = Some(gj);
+    }
+
+    let mut e1_pairs = Vec::new();
     for (i, a) in states.iter().enumerate() {
         for (k, b) in states.iter().enumerate().skip(i + 1) {
             if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
-                let (sa, ra_list) = &solved[&(a.j, a.parity)];
-                let (sb, rb_list) = &solved[&(b.j, b.parity)];
-                let ra = &ra_list[a.root];
-                let rb = &rb_list[b.root];
-                let ab = DeaTransitionDensity::between(sa, sb, 1, ra, rb)
-                    .and_then(|rho| rho.expect(&op_e1))
-                    .map_err(|e| e.to_string())?;
-                let ba = DeaTransitionDensity::between(sb, sa, 1, rb, ra)
-                    .and_then(|rho| rho.expect(&op_e1))
-                    .map_err(|e| e.to_string())?;
-                let mag = (ab.abs() * ba.abs()).sqrt();
-                let d = if mag == 0.0 {
-                    0.0
-                } else if ab < 0.0 {
-                    -mag
-                } else {
-                    mag
-                };
-                amplitudes.push((i, k, d));
+                e1_pairs.push((i, k));
             }
         }
     }
+    let eval_e1_pair = |(i, k): (usize, usize)| -> Result<(usize, usize, f64), String> {
+        let a = &states[i];
+        let b = &states[k];
+        let (sa, ra_list) = &solved[&(a.j, a.parity)];
+        let (sb, rb_list) = &solved[&(b.j, b.parity)];
+        let ra = &ra_list[a.root];
+        let rb = &rb_list[b.root];
+        let (na, nb) = (state_norms[i], state_norms[k]);
+        let ab = DeaTransitionDensity::between_with_norms(sa, sb, 1, ra, rb, na, nb)
+            .and_then(|rho| rho.expect(&op_e1))
+            .map_err(|e| e.to_string())?;
+        let ba = DeaTransitionDensity::between_with_norms(sb, sa, 1, rb, ra, nb, na)
+            .and_then(|rho| rho.expect(&op_e1))
+            .map_err(|e| e.to_string())?;
+        let mag = (ab.abs() * ba.abs()).sqrt();
+        let d = if mag == 0.0 {
+            0.0
+        } else if ab < 0.0 {
+            -mag
+        } else {
+            mag
+        };
+        Ok((i, k, d))
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let amplitudes: Vec<(usize, usize, f64)> = {
+        use rayon::prelude::*;
+        e1_pairs.into_par_iter().map(eval_e1_pair).collect::<Result<Vec<_>, String>>()?
+    };
+    #[cfg(target_arch = "wasm32")]
+    let amplitudes: Vec<(usize, usize, f64)> =
+        e1_pairs.into_iter().map(eval_e1_pair).collect::<Result<Vec<_>, String>>()?;
 
     Ok(LowNE1Table {
         z,

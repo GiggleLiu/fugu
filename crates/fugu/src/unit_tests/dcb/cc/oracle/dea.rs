@@ -449,3 +449,421 @@ fn test_dea_hamiltonian_and_tensors_match_exact_slater_oracle_on_mg_multi_shell_
     assert_eq!(cs.core_indices.len(), 4);
     verify_dea_oracle(&df, &cs, &cc);
 }
+
+#[test]
+fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_oracle() {
+    // Use Be^{2+} (1s^2) + 2 valence electrons (l_max=1, n_virt=2) and Mg^{2+} (2s^2 2p^6 active,
+    // n_virt=1) so the explicit parent-space `(2p + 3p1h) + (3p x 2h1p)` matrix can be formed
+    // densely and perturbed by finite magnetic field `+-lambda` to verify exact Hellmann-Feynman
+    // consistency of the folded `4p2h` hole response.
+    use crate::dcb::cc::tensor::{lift, phase, triangle};
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let (df, cs, cc) = dea_fixture(4, 9, 1, 2, None);
+    let mut ip_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ip_tables = Arc::new(ip_map);
+
+    let mut s0e = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1o = s0e.with_symmetry(1, 1).unwrap();
+    let e_ion = s0e.first_ionization_threshold().unwrap();
+    s0e.set_ip_hole_self_energy(ip_tables.clone(), None, e_ion).unwrap();
+    s1o.set_ip_hole_self_energy(ip_tables.clone(), None, e_ion).unwrap();
+
+    // 1. Exact rotational Ward identity: for `O = J` (`<p||J||q> = delta_{pq} sqrt(j(j+1)(2j+1))`),
+    //    every J > 0 eigenstate must satisfy `<||J||> / sqrt(J(J+1)(2J+1)) == 1.0` to `< 1e-12`,
+    //    and mismatched operators built without hole response must be rejected loudly.
+    let n_orb = cs.orbs.len();
+    let mut j_red = vec![0.0; n_orb * n_orb];
+    for (p, orb) in cs.orbs.iter().enumerate() {
+        j_red[p * n_orb + p] = (orb.j * (orb.j + 1.0) * (2.0 * orb.j + 1.0)).sqrt();
+    }
+    let op_j_bare = DressedDeaOperator::for_sector(&s1o, 1, 0, &j_red).unwrap();
+    let op_j =
+        DressedDeaOperator::for_sector_with_hole_response(&s1o, 1, 0, &j_red, &ip_tables, None)
+            .unwrap();
+    let r1_init = s1o.solve(2, 1e-12).unwrap();
+    let rho_chk = DeaTransitionDensity::between(&s1o, &s1o, 1, &r1_init[0], &r1_init[0]).unwrap();
+    assert!(
+        rho_chk.expect(&op_j_bare).is_err(),
+        "DEA(4p2h) density must reject operator built without hole response"
+    );
+    let j1_norm = (1.0_f64 * 2.0 * 3.0).sqrt();
+    for (idx, root) in r1_init.iter().enumerate() {
+        let val = DeaTransitionDensity::between(&s1o, &s1o, 1, root, root)
+            .unwrap()
+            .expect(&op_j)
+            .unwrap();
+        close(val / j1_norm, 1.0, 1e-12, &format!("DEA(4p2h) Ward identity O=J root #{idx}"));
+    }
+
+    // 2. Self-consistent Brillouin-Wigner / explicit parent-space `(2p + 3p1h) + (3p x 2h1p)`
+    //    finite-field Hellmann-Feynman oracle on `s1o` root #0 for M1 (`g_J`) and HFS-M1!
+    //    First converge `omega_ref = root.energy` so `H_eff(omega)` has the exact same eigenvalue
+    //    and folded eigenvector `(R_P, R_Q)` as the energy-independent parent matrix `H_parent`.
+    let mut omega_sc = r1_init[0].energy;
+    for _ in 0..8 {
+        s1o.set_ip_hole_self_energy(ip_tables.clone(), None, omega_sc).unwrap();
+        let next = s1o.solve(1, 1e-13).unwrap()[0].energy;
+        if (next - omega_sc).abs() < 1e-14 {
+            omega_sc = next;
+            break;
+        }
+        omega_sc = next;
+    }
+    s1o.set_ip_hole_self_energy(ip_tables.clone(), None, omega_sc).unwrap();
+    let root_sc = s1o.solve(1, 1e-13).unwrap().pop().unwrap();
+    close(root_sc.energy, omega_sc, 1e-13, "self-consistent DEA(4p2h) root energy");
+
+    // Build explicit `H_parent = [[H_PP, H_PQ], [H_QP, H_QQ]]` in `P + Q` where `Q` is the direct
+    // sum over `(triple_id, kap)` of `IpMatrix(kap)` shifted by `E_3p(triple_id)`.
+    let s1o_bare = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    let n_p = s1o_bare.dimension();
+    let mut h_pp = Mat::zeros(n_p, n_p);
+    for c in 0..n_p {
+        let mut e = vec![0.0; n_p];
+        e[c] = 1.0;
+        let col = s1o_bare.apply(&e);
+        for r in 0..n_p {
+            h_pp[(r, c)] = col[r];
+        }
+    }
+
+    let ip_mats: BTreeMap<i32, crate::dcb::ip_ccsd::IpMatrix> = cs
+        .core_by_kap
+        .iter()
+        .map(|(&kap, ids)| (kap, crate::dcb::ip_ccsd::IpMatrix::build(&cs, &cc, ids[0]).unwrap()))
+        .collect();
+
+    // Enumerate all `(triple_id, kap)` blocks present in `s1o.triples`.
+    type QBlockEntry = (usize, i32, usize, Vec<(usize, usize)>);
+    let mut q_blocks: Vec<QBlockEntry> = Vec::new();
+    let mut by_tk: BTreeMap<(usize, i32), Vec<(usize, usize)>> = BTreeMap::new();
+    for (idx, dt) in s1o.triples.iter().enumerate() {
+        let kap = cs.orbs[dt.i].kappa;
+        let local_h = ip_mats[&kap].singles.iter().position(|&id| id == dt.i).unwrap();
+        by_tk.entry((dt.triple, kap)).or_default().push((idx, local_h));
+    }
+    let mut q_off = 0usize;
+    for ((triple_id, kap), hole_list) in by_tk {
+        let n2 = ip_mats[&kap].pairs.len();
+        if n2 > 0 {
+            q_blocks.push((triple_id, kap, q_off, hole_list));
+            q_off += n2;
+        }
+    }
+    let n_q = q_off;
+    let n_tot = n_p + n_q;
+    let np2 = s1o.pairs.len();
+    let mut h_parent = Mat::zeros(n_tot, n_tot);
+    for c in 0..n_p {
+        for r in 0..n_p {
+            h_parent[(r, c)] = h_pp[(r, c)];
+        }
+    }
+    for &(triple_id, kap, off, ref hole_list) in &q_blocks {
+        let m_ip = &ip_mats[&kap];
+        let n1 = m_ip.singles.len();
+        let n2 = m_ip.pairs.len();
+        let sh = s1o.triples_basis[triple_id].shells;
+        let e_3p = cs.orbs[sh[0]].energy_au + cs.orbs[sh[1]].energy_au + cs.orbs[sh[2]].energy_au;
+        for &(t_idx, h_loc) in hole_list {
+            for k2 in 0..n2 {
+                h_parent[(np2 + t_idx, n_p + off + k2)] = m_ip.h[(h_loc, n1 + k2)];
+                h_parent[(n_p + off + k2, np2 + t_idx)] = m_ip.h[(n1 + k2, h_loc)];
+            }
+        }
+        for c2 in 0..n2 {
+            for r2 in 0..n2 {
+                h_parent[(n_p + off + r2, n_p + off + c2)] =
+                    m_ip.h[(n1 + r2, n1 + c2)] + if r2 == c2 { e_3p } else { 0.0 };
+            }
+        }
+    }
+
+    // Verify `H_parent` reproduces `root_sc.energy` identically and extract its exact left/right
+    // biorthogonal eigenpair `(l_parent, r_parent)`!
+    let eig_r = h_parent.as_ref().eigen(Par::Seq).unwrap();
+    let eig_l = h_parent.transpose().to_owned().as_ref().eigen(Par::Seq).unwrap();
+    let mut best_r = (f64::INFINITY, 0usize);
+    let mut best_l = (f64::INFINITY, 0usize);
+    for i in 0..n_tot {
+        let vr = eig_r.S()[i];
+        if vr.im.abs() < 1e-9 && vr.re.is_finite() && vr.re < best_r.0 {
+            best_r = (vr.re, i);
+        }
+        let vl = eig_l.S()[i];
+        if vl.im.abs() < 1e-9 && vl.re.is_finite() && vl.re < best_l.0 {
+            best_l = (vl.re, i);
+        }
+    }
+    close(best_r.0, root_sc.energy, 1e-11, "explicit parent P+Q energy vs folded DEA(4p2h)");
+    let r_parent: Vec<f64> = (0..n_tot).map(|r| eig_r.U()[(r, best_r.1)].re).collect();
+    let l_parent: Vec<f64> = (0..n_tot).map(|r| eig_l.U()[(r, best_l.1)].re).collect();
+    let parent_norm: f64 = l_parent.iter().zip(&r_parent).map(|(a, b)| a * b).sum();
+    let parent_p_norm: f64 = l_parent[..n_p].iter().zip(&r_parent[..n_p]).map(|(a, b)| a * b).sum();
+    let folded_norm = s1o.folded_norm_sq(&root_sc).unwrap();
+    close(
+        parent_norm / parent_p_norm,
+        folded_norm,
+        1e-12,
+        "explicit parent P+Q norm ratio vs folded_norm_sq",
+    );
+
+    // Build explicit `O_parent` for M1 (`g_J`) and HFS-M1 and verify BOTH exact parent expectation
+    // (`< 1e-12`) AND Richardson-extrapolated finite-field Hellmann-Feynman derivative (`< 1e-10`)!
+    let m1_red = reduced_magnetic_dipole_matrix(&df, &cs);
+    let hfs_m1_red = reduced_m1_matrix(&df, &cs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let jb = 1.0_f64;
+    let jk = 1.0_f64;
+    let rank_f = 1.0_f64;
+    for (op_name, red) in [("M1", &m1_red), ("HFS-M1", &hfs_m1_red)] {
+        let op_dea =
+            DressedDeaOperator::for_sector_with_hole_response(&s1o, 1, 0, red, &ip_tables, None)
+                .unwrap();
+        let got_folded = DeaTransitionDensity::between(&s1o, &s1o, 1, &root_sc, &root_sc)
+            .unwrap()
+            .expect(&op_dea)
+            .unwrap();
+
+        let mut o_parent = Mat::zeros(n_tot, n_tot);
+        // P-P block
+        let o_pp = DeaTensor::new(&s1o_bare, &s1o_bare, 1, red).unwrap();
+        for c in 0..n_p {
+            let mut e = vec![0.0; n_p];
+            e[c] = 1.0;
+            let col = o_pp.apply(&e);
+            for r in 0..n_p {
+                o_parent[(r, c)] = col[r];
+            }
+        }
+        // P-Q, Q-P, and Q-Q (2h1p active, same triple_id) via `IpTensor`
+        for &(tid_b, kap_b, off_b, ref h_b) in &q_blocks {
+            let mb = &ip_mats[&kap_b];
+            let nb1 = mb.singles.len();
+            let nb2 = mb.pairs.len();
+            let jo = crate::dcb::bspline::j_from_kappa(kap_b);
+            let jp = 0.5 * f64::from(s1o.triples_basis[tid_b].j2);
+            for &(tid_k, kap_k, off_k, ref h_k) in &q_blocks {
+                if tid_b != tid_k {
+                    continue;
+                }
+                let mk = &ip_mats[&kap_k];
+                let nk1 = mk.singles.len();
+                let nk2 = mk.pairs.len();
+                let ji = crate::dcb::bspline::j_from_kappa(kap_k);
+                if !triangle(jo, ji, rank_f) {
+                    continue;
+                }
+                let swaps = phase(jp + jo - jb + jp + ji - jk);
+                let hole_lift = swaps * lift(jo, ji, jp, jb, jk, rank_f);
+                if hole_lift == 0.0 {
+                    continue;
+                }
+                let ip_op = crate::dcb::ip_ccsd::operator::IpTensor::new(
+                    &cs,
+                    &cc,
+                    kap_b,
+                    &mb.singles,
+                    &mb.pairs,
+                    kap_k,
+                    &mk.singles,
+                    &mk.pairs,
+                    1,
+                    op_dea.z_ref(),
+                    op_dea.drive_ref(),
+                )
+                .to_dense();
+                for &(t_idx, h_loc) in h_b {
+                    for k2 in 0..nk2 {
+                        o_parent[(np2 + t_idx, n_p + off_k + k2)] +=
+                            hole_lift * ip_op[(h_loc, nk1 + k2)];
+                    }
+                }
+                for &(t_idx, h_loc) in h_k {
+                    for r2 in 0..nb2 {
+                        o_parent[(n_p + off_b + r2, np2 + t_idx)] +=
+                            hole_lift * ip_op[(nb1 + r2, h_loc)];
+                    }
+                }
+                for c2 in 0..nk2 {
+                    for r2 in 0..nb2 {
+                        o_parent[(n_p + off_b + r2, n_p + off_k + c2)] +=
+                            hole_lift * ip_op[(nb1 + r2, nk1 + c2)];
+                    }
+                }
+            }
+        }
+        // Q-Q (3p active, spectator 2h1p identical -> same kap, delta_{r2, c2})
+        let z_mat = op_dea.z_ref();
+        for &(tid_b, kap_b, off_b, _) in &q_blocks {
+            let tb = &s1o.triples_basis[tid_b];
+            let po = 0.5 * f64::from(tb.j2);
+            let jh = crate::dcb::bspline::j_from_kappa(kap_b);
+            let n2 = ip_mats[&kap_b].pairs.len();
+            for &(tid_k, kap_k, off_k, _) in &q_blocks {
+                if kap_b != kap_k {
+                    continue;
+                }
+                let tk = &s1o.triples_basis[tid_k];
+                let pi = 0.5 * f64::from(tk.j2);
+                let mut val_3p = 0.0_f64;
+                for pb in &tb.peel {
+                    let jo = cs.orbs[pb.spectator].j;
+                    for pk in &tk.peel {
+                        if (pb.p, pb.q, pb.j) != (pk.p, pk.q, pk.j) {
+                            continue;
+                        }
+                        let ji = cs.orbs[pk.spectator].j;
+                        if !triangle(jo, ji, rank_f) {
+                            continue;
+                        }
+                        let jpq = pb.j as f64;
+                        let swaps = phase(jpq + jo - po + jpq + ji - pi);
+                        let fac = swaps
+                            * lift(jo, ji, jpq, po, pi, rank_f)
+                            * lift(po, pi, jh, jb, jk, rank_f);
+                        val_3p += pb.weight * pk.weight * fac * z_mat[(pb.spectator, pk.spectator)];
+                    }
+                }
+                if val_3p != 0.0 {
+                    for k2 in 0..n2 {
+                        o_parent[(n_p + off_b + k2, n_p + off_k + k2)] += val_3p;
+                    }
+                }
+            }
+        }
+
+        // Exact parent-space biorthogonal expectation `<L_parent | O_parent | R_parent> / <L|R>`!
+        let mut o_r = vec![0.0; n_tot];
+        for c in 0..n_tot {
+            let rv = r_parent[c];
+            if rv != 0.0 {
+                for r in 0..n_tot {
+                    o_r[r] += o_parent[(r, c)] * rv;
+                }
+            }
+        }
+        let exact_parent: f64 =
+            l_parent.iter().zip(&o_r).map(|(a, b)| a * b).sum::<f64>() / parent_norm;
+
+        // Richardson-extrapolated finite-field Hellmann-Feynman derivative (cancels O(lam^2))!
+        let eval_lowest = |s: f64| -> f64 {
+            let h_pert = Mat::from_fn(n_tot, n_tot, |r, c| h_parent[(r, c)] + s * o_parent[(r, c)]);
+            let eig = h_pert.as_ref().eigen(Par::Seq).unwrap();
+            (0..n_tot)
+                .filter_map(|i| {
+                    let v = eig.S()[i];
+                    (v.im.abs() < 1e-9 && v.re.is_finite()).then_some(v.re)
+                })
+                .fold(f64::INFINITY, f64::min)
+        };
+        let lam_c = 2e-5_f64;
+        let lam_f = 1e-5_f64;
+        let d_c = (eval_lowest(lam_c) - eval_lowest(-lam_c)) / (2.0 * lam_c);
+        let d_f = (eval_lowest(lam_f) - eval_lowest(-lam_f)) / (2.0 * lam_f);
+        let ff_deriv = (4.0 * d_f - d_c) / 3.0;
+        let bare_only = DeaTensor::new(&s1o_bare, &s1o_bare, 1, red)
+            .unwrap()
+            .matrix_element(&root_sc, &root_sc);
+        eprintln!(
+            "DEA(4p2h) {op_name}: folded={got_folded:.15e} parent={exact_parent:.15e} ff={ff_deriv:.15e} bare={bare_only:.15e} err_parent={:.3e} err_ff={:.3e} resp_shift={:.3e}",
+            (got_folded - exact_parent).abs(),
+            (got_folded - ff_deriv).abs(),
+            (got_folded - bare_only).abs()
+        );
+        close(
+            got_folded,
+            exact_parent,
+            1e-12,
+            &format!("DEA(4p2h) {op_name} vs explicit parent P+Q"),
+        );
+        close(
+            got_folded,
+            ff_deriv,
+            1e-9,
+            &format!("DEA(4p2h) {op_name} vs finite-field parent oracle"),
+        );
+    }
+
+    // 3. Also verify exact Ward identity (`O = J`) and multi-shell `(s1/2, p1/2, p3/2)` folded
+    //    hole response on Mg (2s, 2p1/2, 2p3/2 active core) with nonzero off-diagonal `kap_b != kap_k`!
+    let (df_mg, cs_mg, cc_mg) = dea_fixture(12, 24, 1, 1, Some(-5.0));
+    let mut ip_mg = BTreeMap::new();
+    for (&kap, ids) in &cs_mg.core_by_kap {
+        ip_mg.insert(kap, IpHoleSelfEnergy::build(&cs_mg, &cc_mg, ids[0]).unwrap());
+    }
+    let ip_mg = Arc::new(ip_mg);
+    let mut mg0 = DeaHamiltonian::new(&cs_mg, &cc_mg, 0, 0).unwrap();
+    let mut mg1 = mg0.with_symmetry(1, 1).unwrap();
+    let e_ion_mg = mg0.first_ionization_threshold().unwrap();
+    mg0.set_ip_hole_self_energy(ip_mg.clone(), None, e_ion_mg).unwrap();
+    mg1.set_ip_hole_self_energy(ip_mg.clone(), None, e_ion_mg).unwrap();
+    let n_mg = cs_mg.orbs.len();
+    let mut j_mg = vec![0.0; n_mg * n_mg];
+    for (p, orb) in cs_mg.orbs.iter().enumerate() {
+        j_mg[p * n_mg + p] = (orb.j * (orb.j + 1.0) * (2.0 * orb.j + 1.0)).sqrt();
+    }
+    let op_j_mg =
+        DressedDeaOperator::for_sector_with_hole_response(&mg1, 1, 0, &j_mg, &ip_mg, None).unwrap();
+    let mg_roots = mg1.solve(2, 1e-12).unwrap();
+    for (idx, root) in mg_roots.iter().enumerate() {
+        let val = DeaTransitionDensity::between(&mg1, &mg1, 1, root, root)
+            .unwrap()
+            .expect(&op_j_mg)
+            .unwrap();
+        let norm_sq = mg1.folded_norm_sq(root).unwrap();
+        assert!(norm_sq > 1.0 + 1e-7, "expected nontrivial Mg 4p2h norm, got {norm_sq}");
+        close(
+            val / j1_norm,
+            1.0,
+            1e-12,
+            &format!("Mg multi-shell DEA(4p2h) Ward identity root #{idx}"),
+        );
+    }
+    // Verify Mg E1 transition with folded 4p2h response is finite and differs measurably from bare.
+    let op_e1_mg =
+        DressedDeaOperator::for_sector_with_hole_response(&mg0, 1, 1, &cs_mg.z_e1, &ip_mg, None)
+            .unwrap();
+    let r0_mg = mg0.solve(1, 1e-12).unwrap();
+    // Verify `release_action_plans()` preserves `folded_norm_sq` and exact Ward/E1 contraction!
+    let pre_norm0 = mg1.folded_norm_sq(&mg_roots[0]).unwrap();
+    let pre_norm1 = mg1.folded_norm_sq(&mg_roots[1]).unwrap();
+    mg0.release_action_plans();
+    mg1.release_action_plans();
+    assert_eq!(
+        mg1.folded_norm_sq(&mg_roots[0]).unwrap().to_bits(),
+        pre_norm0.to_bits(),
+        "folded_norm_sq must be preserved bit-for-bit after release_action_plans root #0"
+    );
+    assert_eq!(
+        mg1.folded_norm_sq(&mg_roots[1]).unwrap().to_bits(),
+        pre_norm1.to_bits(),
+        "folded_norm_sq must be preserved bit-for-bit after release_action_plans root #1"
+    );
+    let post_ward1 = DeaTransitionDensity::between(&mg1, &mg1, 1, &mg_roots[1], &mg_roots[1])
+        .unwrap()
+        .expect(&op_j_mg)
+        .unwrap();
+    close(
+        post_ward1 / j1_norm,
+        1.0,
+        1e-12,
+        "Mg DEA(4p2h) Ward identity after release_action_plans",
+    );
+
+    let e1_ab = DeaTransitionDensity::between(&mg0, &mg1, 1, &r0_mg[0], &mg_roots[1])
+        .unwrap()
+        .expect(&op_e1_mg)
+        .unwrap();
+    let e1_ba = DeaTransitionDensity::between(&mg1, &mg0, 1, &mg_roots[1], &r0_mg[0])
+        .unwrap()
+        .expect(&op_e1_mg)
+        .unwrap();
+    let _ = df_mg;
+    assert!(e1_ab.is_finite() && e1_ba.is_finite() && e1_ab.abs() > 0.1 && e1_ba.abs() > 0.1);
+}
