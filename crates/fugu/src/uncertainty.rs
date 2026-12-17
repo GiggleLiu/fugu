@@ -851,6 +851,49 @@ pub fn lifetime_unc(
 
 /// Uncertainty estimate for static or dynamic alkali polarizability.
 pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> PolarizabilityUncertainty {
+    if !pol.alpha_scalar_au.is_finite()
+        || !pol.alpha_vector_au.is_finite()
+        || !pol.alpha_tensor_au.is_finite()
+        || pol.method == "sternheimer_rpa_unresolved_threshold"
+        || pol.method == "sternheimer_rpa_unresolved_pole"
+    {
+        let is_pole =
+            pol.alpha_scalar_au.is_infinite() || pol.method == "sternheimer_rpa_unresolved_pole";
+        let (basis, caveat, pole_proximity) = if is_pole {
+            (
+                "unresolved undamped dipole resonance pole (detune off resonance)".to_string(),
+                Some(
+                    "wavelength coincides with an undamped dipole resonance pole; polarizability diverges"
+                        .to_string(),
+                ),
+                Some(PoleProximityStatus::UnresolvedNearPole),
+            )
+        } else {
+            (
+                "unresolved near-threshold Rydberg accumulation band (nu >= 70) or photoionization continuum"
+                    .to_string(),
+                Some(
+                    "real-axis Bloch-Sternheimer requires e0 + |omega| < -1e-4 * z_net^2 (nu < 70 below ionization)"
+                        .to_string(),
+                ),
+                None,
+            )
+        };
+        return PolarizabilityUncertainty {
+            alpha_scalar_au_unc: f64::NAN,
+            alpha_core_au_unc: 0.0,
+            rel_unc: f64::NAN,
+            basis,
+            caveat,
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: None,
+                truncation_unc: None,
+                model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                pole_proximity,
+            }),
+        };
+    }
     // Exact bare-nucleus nonrelativistic Z=1 hydrogen (zero core electrons, exact Coulomb operator):
     // ground state FE-DVR Sternheimer < 1e-9; excited states carry conservative cavity+mass bound.
     // Bare Z >= 2 ions (e.g. He+) use ZORA and report unquantified model discrepancy.

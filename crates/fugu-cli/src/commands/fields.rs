@@ -111,24 +111,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             }
             let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
             let pol = atom.polarizability(sp.n, sp.l, sp.j, sp.f, *wavelength);
-            ensure!(
-                !pol.alpha_scalar_au.is_nan()
-                    && !pol.alpha_vector_au.is_nan()
-                    && !pol.alpha_tensor_au.is_nan(),
-                "wavelength {:.9} nm falls in the unresolved near-threshold Rydberg accumulation band (nu >= 70) or photoionization continuum for {} {}",
-                *wavelength,
-                pol.species,
-                sp.display_label()
-            );
-            ensure!(
-                pol.alpha_scalar_au.is_finite()
-                    && pol.alpha_vector_au.is_finite()
-                    && pol.alpha_tensor_au.is_finite(),
-                "wavelength {:.9} nm hits an unresolved undamped dipole resonance pole for {} {}; detune off resonance",
-                *wavelength,
-                pol.species,
-                sp.display_label()
-            );
+            pol.check_finite()?;
             let mut unc = polarizability_unc(sp.n, &pol);
             let diel = density.map(|n_m3| clausius_mossotti(pol.alpha_scalar_au, n_m3));
 

@@ -343,10 +343,13 @@ impl AlkaliAtom {
                 };
 
                 // Solve `M(E) x = rhs` and test pole singularity via one inverse-power step
-                // `M(E) y = x_hat` (with `x_hat[N] = 0`, reusing LU): `1 / ||y[0..n_grid]||_2
-                // ~= |E_pole - E| / p_in` measures dimensionless detuning in units of the local
-                // Rydberg spacing, completely independent of transition oscillator strength.
-                let solve_checked = |m: &Mat<f64>| -> Option<Col<f64>> {
+                // `M(E) y = x_hat` (with `x_hat[N] = 0`, reusing LU). Inside `[0, r_max]`,
+                // `||y[0..n_grid]||_2 ~= p_in(E) / |E_pole - E|`, where the WKB interior fraction
+                // `p_in(E) ~= min(1, (2/pi) * (r_max * |E| / z_net)^(3/2))` accounts for Rydberg
+                // states whose turning point `z_net / |E|` extends beyond `r_max`. Dividing yields
+                // the true detuning `|E_pole - E| ~= p_in(E) / ||y||_2` independently of both line
+                // strength and principal quantum number `n` across the full bound spectrum (`n <= 70`).
+                let solve_checked = |m: &Mat<f64>, e_eval: f64| -> Option<Col<f64>> {
                     let lu = crate::linalg::LuFactor::new(m);
                     let x = lu.solve_vec(&rhs_ext)?;
                     let x_in_norm = (0..n_grid).map(|i| x[i] * x[i]).sum::<f64>().sqrt();
@@ -361,22 +364,31 @@ impl AlkaliAtom {
                         }
                         let y = lu.solve_vec(&x_hat)?;
                         let y_in_norm = (0..n_grid).map(|i| y[i] * y[i]).sum::<f64>().sqrt();
-                        if !y_in_norm.is_finite() || y_in_norm > 1.0e13 {
+                        if !y_in_norm.is_finite() {
+                            return None;
+                        }
+                        let r_ratio = (r_max * e_eval.abs() / z_net_f).max(0.0);
+                        let p_in_est = ((2.0 / std::f64::consts::PI) * r_ratio * r_ratio.sqrt())
+                            .clamp(1.0e-6, 1.0);
+                        let detuning_est = p_in_est / y_in_norm;
+                        if detuning_est < 1.0e-13 {
                             return None;
                         }
                     }
                     Some(x)
                 };
 
-                apply_bloch(&mut m_plus, e0 + omega_abs);
-                let Some(x_p) = solve_checked(&m_plus) else {
+                let e_plus = e0 + omega_abs;
+                apply_bloch(&mut m_plus, e_plus);
+                let Some(x_p) = solve_checked(&m_plus, e_plus) else {
                     return Some((f64::INFINITY, f64::INFINITY, f64::INFINITY, alpha_core));
                 };
                 let x_m = if omega_abs < 1.0e-14 {
                     x_p.clone()
                 } else {
-                    apply_bloch(&mut m_minus, e0 - omega_abs);
-                    let Some(xm) = solve_checked(&m_minus) else {
+                    let e_minus = e0 - omega_abs;
+                    apply_bloch(&mut m_minus, e_minus);
+                    let Some(xm) = solve_checked(&m_minus, e_minus) else {
                         return Some((f64::INFINITY, f64::INFINITY, f64::INFINITY, alpha_core));
                     };
                     xm
@@ -987,6 +999,8 @@ impl AlkaliAtom {
                 Method::extend(&mut methods, [Method::SternheimerRpa]);
                 let method = if a0.is_nan() {
                     "sternheimer_rpa_unresolved_threshold"
+                } else if a0.is_infinite() {
+                    "sternheimer_rpa_unresolved_pole"
                 } else if l == 0 {
                     if self.core.orbitals.is_empty() && !self.uses_nonrel_coulomb() {
                         "sternheimer_rpa_continuum_zora"

@@ -506,6 +506,7 @@ pub fn execute_solve_problem(problem: &SolveProblem) -> Result<SolveOutput> {
             SolveTask::Polarizability { id, species, n, l, j, wavelength_nm } => {
                 let (sp, atom, _) = get_alkali(problem, species, &mut alkali_cache)?;
                 let pol = atom.polarizability(*n, *l, *j, None, *wavelength_nm);
+                pol.check_finite()?;
                 let unc = crate::uncertainty::polarizability_unc(*n, &pol);
                 let prov = match problem.mode {
                     SolveMode::SpectrumFree => CalculationProvenance::pure_ab_initio(

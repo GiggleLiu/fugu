@@ -731,23 +731,33 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         );
     }
 
-    // Exact undamped resonance poles across both strong (H-alpha) and weaker (H-gamma, H-delta)
-    // Balmer transitions must signal an unresolved pole (non-finite) independently of line strength,
-    // while micro-detuned wavelengths on either side retain the opposite-sign divergence (> 1e12).
+    // Exact undamped resonance poles across strong (H-alpha), weaker (H-gamma, H-delta), and
+    // high-n Rydberg (n = 60, 65, 70) Balmer transitions must signal an unresolved pole (`INFINITY`
+    // + `sternheimer_rpa_unresolved_pole`) independently of both line strength and `n`, while
+    // micro-detuned wavelengths on either side retain the opposite-sign divergence (> 1e12).
     let e_2p_red = h.level(2, 1, 1.5).energy_au;
     let h_delta_exact_nm =
         omega_au_to_wavelength_nm((h.level(6, 2, 2.5).energy_au - e_2p_red).abs());
+    let r_h_cm = h.data.r_mu_cm.value;
     for (label, wl_pole) in [
         ("H-alpha (n=3)", 656.469_606_333_075_3),
         ("H-gamma (n=5)", 434.173_020_061_557_8),
         ("H-delta (n=6)", h_delta_exact_nm),
+        ("2P-60D", 1.0e7 / (r_h_cm * (0.25 - 1.0 / (60.0 * 60.0)))),
+        ("2P-65D", 1.0e7 / (r_h_cm * (0.25 - 1.0 / (65.0 * 65.0)))),
+        ("2P-70D", 1.0e7 / (r_h_cm * (0.25 - 1.0 / (70.0 * 70.0)))),
     ] {
         let p_pole = h.polarizability(2, 1, 1.5, None, wl_pole);
+        assert_eq!(p_pole.method, "sternheimer_rpa_unresolved_pole", "{label}");
         assert!(
             p_pole.alpha_scalar_au.is_infinite(),
             "exact {label} pole @{wl_pole}nm must be flagged infinite, got {}",
             p_pole.alpha_scalar_au
         );
+        assert!(p_pole.check_finite().is_err());
+        let u_pole = crate::uncertainty::polarizability_unc(2, &p_pole);
+        assert_eq!(u_pole.alpha_core_au_unc, 0.0);
+        assert!(u_pole.alpha_scalar_au_unc.is_nan() && u_pole.rel_unc.is_nan());
     }
     let ha_micro_blue = h.polarizability(2, 1, 1.5, None, 656.469_606_33);
     let ha_micro_red = h.polarizability(2, 1, 1.5, None, 656.469_606_34);
@@ -764,7 +774,8 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
 
     // Near-threshold Rydberg accumulation band (`nu >= 70`, e0 + |omega| >= -1e-4 * z^2) and
     // photoionization continuum must be reported explicitly as unresolved (`NaN`), never falling
-    // back to truncated `sum_rule_subtracted_rydberg` (`-11.99`) with a discontinuity or missed 71P pole.
+    // back to truncated `sum_rule_subtracted_rydberg` (`-11.99`) with a discontinuity or missed 71P pole,
+    // and `polarizability_unc` must report zero core uncertainty + NaN (never Patenotte 0.6%).
     let w_71p_nm = omega_au_to_wavelength_nm(0.5 * (1.0 - 1.0 / (71.0 * 71.0)));
     for wl_thr in [91.144_933_945, w_71p_nm, 80.0] {
         let p_thr = h.polarizability(1, 0, 0.5, None, wl_thr);
@@ -773,6 +784,38 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
             p_thr.alpha_scalar_au.is_nan(),
             "near-threshold/continuum @{wl_thr}nm must return NaN, got {}",
             p_thr.alpha_scalar_au
+        );
+        assert!(p_thr.check_finite().is_err());
+        let u_thr = crate::uncertainty::polarizability_unc(1, &p_thr);
+        assert_eq!(u_thr.alpha_core_au_unc, 0.0);
+        assert!(u_thr.alpha_scalar_au_unc.is_nan() && u_thr.rel_unc.is_nan());
+        assert_eq!(
+            u_thr.components.as_ref().unwrap().model_discrepancy_status,
+            crate::uncertainty::ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
+        );
+    }
+
+    // Problem-file `SolveTask::Polarizability` must reject unresolved wavelengths cleanly instead
+    // of emitting JSON nulls with a successful task result.
+    #[cfg(feature = "dcb")]
+    for wl_bad in [300.0, 434.173_020_061_557_8] {
+        let problem: crate::solve::SolveProblem = serde_json::from_value(serde_json::json!({
+            "mode": "spectrum_free",
+            "species": {
+                "1H": { "z": 1, "mass_amu": h.data.mass_amu.value, "charge": 0 }
+            },
+            "tasks": [{
+                "kind": "polarizability",
+                "id": "h2p_bad",
+                "species": "1H",
+                "n": 2, "l": 1, "j": 1.5,
+                "wavelength_nm": wl_bad
+            }]
+        }))
+        .unwrap();
+        assert!(
+            crate::solve::execute_solve_problem(&problem).is_err(),
+            "SolveTask::Polarizability must error on unresolved 1H 2P3/2 @{wl_bad} nm"
         );
     }
 

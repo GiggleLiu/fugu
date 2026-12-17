@@ -123,6 +123,37 @@ pub struct PolarizabilityResult {
     pub method: String,
 }
 
+impl PolarizabilityResult {
+    /// Validate that all polarizability multipoles are finite, returning an explicit diagnostic
+    /// error for unresolved near-threshold/photoionization wavelengths (`NaN`) or exact undamped
+    /// dipole resonance poles (`INFINITY`).
+    pub fn check_finite(&self) -> Result<()> {
+        if self.alpha_scalar_au.is_nan()
+            || self.alpha_vector_au.is_nan()
+            || self.alpha_tensor_au.is_nan()
+        {
+            bail!(
+                "wavelength {:.9} nm falls in the unresolved near-threshold Rydberg accumulation band (nu >= 70) or photoionization continuum for {} {}",
+                self.wavelength_nm,
+                self.species,
+                self.state
+            );
+        }
+        if !self.alpha_scalar_au.is_finite()
+            || !self.alpha_vector_au.is_finite()
+            || !self.alpha_tensor_au.is_finite()
+        {
+            bail!(
+                "wavelength {:.9} nm hits an unresolved undamped dipole resonance pole for {} {}; detune off resonance",
+                self.wavelength_nm,
+                self.species,
+                self.state
+            );
+        }
+        Ok(())
+    }
+}
+
 /// Optical tweezer beam profile for finite-waist ponderomotive averaging.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
