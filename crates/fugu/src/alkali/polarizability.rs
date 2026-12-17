@@ -3,8 +3,221 @@
 use super::*;
 
 impl AlkaliAtom {
-    /// Continuum-complete ground-state dynamic polarizability `alpha_0(omega)` in `a0^3`
-    /// solved via exact FE-DVR Sternheimer equations `(H_{Pj} - E_0 +- omega) psi^(1) = d_eff * psi_0`
+    /// Continuum-complete low-`n` dynamic scalar, vector, and tensor polarizability
+    /// `(alpha_scalar, alpha_vector, alpha_tensor, alpha_core)` in `a0^3`, solved via exact
+    /// FE-DVR Sternheimer equations `(H_{l' j'} - E_0 +- omega) psi^(+-) = d_RPA * psi_0`
+    /// plus frequency-dependent relativistic RPA core polarizability and the exact real-frequency
+    /// valence-core Pauli-blocking counterterm `delta_alpha_vc(omega)`.
+    ///
+    /// Returns `None` if `(n, l, j)` is not cleanly contained inside the FE-DVR cavity.
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn low_n_dynamic_pol_full_with_rpa(
+        &self,
+        n: usize,
+        l: usize,
+        j: f64,
+        omega_au: f64,
+        de_hfs_au: f64,
+        alpha_core: f64,
+        dv_rpa: &[f64],
+        rpa_u: &[crate::core_df::RpaResponseChannel],
+    ) -> Option<(f64, f64, f64, f64)> {
+        if l > 2 || n != self.data.n_base(l) {
+            return None;
+        }
+        let kap0 = kappa_for(l, j);
+        let (ev0, v0) = self.low_spec.get(&(l, kap0))?;
+        let idx0 = n.checked_sub(l + 1)?;
+        if idx0 >= ev0.len() || ev0[idx0] >= 0.0 {
+            return None;
+        }
+        let n_grid = self.grid.n();
+        let psi0_slice = crate::linalg::mat_col_as_slice(v0, idx0);
+        let is_ground = l == 0;
+
+        // The FE-DVR channel Hamiltonians are calibrated in reduced-mass Hartree units (`2 * R_mu`),
+        // so convert external optical frequency and HFS shift into the same reduced-mass energy units.
+        let mass_scale =
+            if self.core.orbitals.is_empty() { 1.0 } else { HA_TO_CM / self.data.hartree_mu_cm() };
+        let omega_mu = omega_au * mass_scale;
+        let de_hfs_mu = de_hfs_au * mass_scale;
+
+        let e0 = ev0[idx0] + de_hfs_mu;
+        // For excited states, stay cleanly below the box ionization threshold so real-frequency
+        // Sternheimer does not hit discretized positive-energy box pseudostates.
+        if !is_ground && e0 + omega_mu >= -5.0e-3 {
+            return None;
+        }
+        let zero_dv = vec![0.0; n_grid];
+
+        let c_scalar = 1.0 / (3.0 * (2.0 * j + 1.0));
+        let mut alpha_val = 0.0;
+        let mut alpha_vec = 0.0;
+        let mut alpha_ten = 0.0;
+        let z = self.data.atomic_number();
+        let z_net = self.data.z_net.max(1);
+        let rho_f_seed = if z_net > 1 { 0.75 * rho_seed_for_z(z) } else { rho_seed_for_z(z) };
+
+        for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
+            for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
+                if jp <= 0.0 || (jp - j).abs() > 1.0 + 1.0e-9 {
+                    continue;
+                }
+                let kap = kappa_for(lp, jp);
+                let h_owned;
+                let h_ch: &Mat<f64> = if let Some(h) = self.h_by_lj.get(&(lp, kap)) {
+                    h
+                } else {
+                    let rho_ch = if self.calibrate_brueckner && !self.core.orbitals.is_empty() {
+                        let e_target =
+                            self.level(self.data.n_base(lp), lp, jp).energy_au * mass_scale;
+                        self.calibrate_dfcp_rho(lp, jp, e_target, rho_f_seed)
+                    } else {
+                        rho_f_seed
+                    };
+                    h_owned = self.build_channel_hamiltonian(lp, jp, rho_ch);
+                    &h_owned
+                };
+
+                let mut rhs_proj = apply_rpa_dipole_to_vec(
+                    lp,
+                    jp,
+                    l,
+                    j,
+                    psi0_slice,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    dv_rpa,
+                    rpa_u,
+                );
+                let c_vec = vector_polarizability_weight(j, jp);
+                let c_ten = if j >= 1.0 { tensor_polarizability_weight(j, jp) } else { 0.0 };
+
+                let core_ch: Vec<&crate::core_df::CoreOrbital> =
+                    self.core.orbitals.iter().filter(|o| o.l == lp && o.kappa == kap).collect();
+                let d_bare_vec = if core_ch.is_empty() {
+                    None
+                } else {
+                    Some(apply_rpa_dipole_to_vec(
+                        lp,
+                        jp,
+                        l,
+                        j,
+                        psi0_slice,
+                        &self.grid,
+                        &self.g_k,
+                        &self.core.orbitals,
+                        &zero_dv,
+                        &[],
+                    ))
+                };
+
+                // Project out occupied core orbitals in channel (lp, kap) via level shift +50 Ha
+                // AND apply the exact real-frequency valence-core Pauli-blocking counterterm
+                // delta_alpha_vc(omega) for scalar, vector, and tensor components.
+                let mut m_plus = h_ch.clone();
+                let mut m_minus = h_ch.clone();
+                for i in 0..n_grid {
+                    m_plus[(i, i)] -= e0 + omega_mu;
+                    m_minus[(i, i)] -= e0 - omega_mu;
+                }
+                // Bare-nucleus nonrelativistic hydrogen has exact l-degeneracy for n >= 2;
+                // project out degenerate states at omega == 0 to match SOS convention.
+                if self.core.orbitals.is_empty() && omega_mu.abs() < 1.0e-12 {
+                    if let Some((ev_p, v_p)) = self.low_spec.get(&(lp, kap)) {
+                        for (m, &em) in ev_p.iter().enumerate() {
+                            if (em - e0).abs() < 1.0e-10 {
+                                let pm = crate::linalg::mat_col_as_slice(v_p, m);
+                                let dot: f64 =
+                                    pm.iter().zip(rhs_proj.iter()).map(|(&a, &b)| a * b).sum();
+                                for i in 0..n_grid {
+                                    rhs_proj[i] -= dot * pm[i];
+                                }
+                                for i in 0..n_grid {
+                                    for j_idx in 0..n_grid {
+                                        let sh = 50.0 * pm[i] * pm[j_idx];
+                                        m_plus[(i, j_idx)] += sh;
+                                        m_minus[(i, j_idx)] += sh;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                for oc in &core_ch {
+                    let mut dot_rpa = 0.0;
+                    for i in 0..n_grid {
+                        dot_rpa += oc.psi[i] * rhs_proj[i];
+                    }
+                    if let Some(ref d_bare) = d_bare_vec {
+                        let mut dot_bare = 0.0;
+                        for i in 0..n_grid {
+                            dot_bare += oc.psi[i] * d_bare[i];
+                        }
+                        let de = e0 - oc.energy_au;
+                        let denom = de * de - omega_mu * omega_mu;
+                        if denom.abs() > 1.0e-12 {
+                            alpha_val -= 2.0 * c_scalar * de * dot_bare * dot_rpa / denom;
+                            if omega_mu > 0.0 {
+                                alpha_vec += c_vec * omega_mu * dot_bare * dot_rpa / denom;
+                            }
+                            if j >= 1.0 {
+                                alpha_ten -= c_ten * de * dot_bare * dot_rpa / denom;
+                            }
+                        }
+                    }
+                    for i in 0..n_grid {
+                        rhs_proj[i] -= dot_rpa * oc.psi[i];
+                    }
+                    for i in 0..n_grid {
+                        for j_idx in 0..n_grid {
+                            let sh = 50.0 * oc.psi[i] * oc.psi[j_idx];
+                            m_plus[(i, j_idx)] += sh;
+                            m_minus[(i, j_idx)] += sh;
+                        }
+                    }
+                }
+                let x_p = crate::linalg::lu_solve_vec(&m_plus, &rhs_proj)?;
+                let x_m = if omega_mu.abs() < 1.0e-14 {
+                    x_p.clone()
+                } else {
+                    crate::linalg::lu_solve_vec(&m_minus, &rhs_proj)?
+                };
+                if !is_ground {
+                    let r_cut = 0.85 * self.grid.r_max;
+                    for x_vec in [&x_p, &x_m] {
+                        let norm_x = crate::linalg::dot(x_vec.as_ref(), x_vec.as_ref());
+                        if norm_x > 1.0e-30 {
+                            let edge_x: f64 = self
+                                .grid
+                                .r
+                                .iter()
+                                .enumerate()
+                                .filter(|&(_, &r)| r >= r_cut)
+                                .map(|(i, _)| x_vec[i] * x_vec[i])
+                                .sum();
+                            if edge_x / norm_x > 5.0e-3 {
+                                return None;
+                            }
+                        }
+                    }
+                }
+                let dot_p = crate::linalg::dot(rhs_proj.as_ref(), x_p.as_ref());
+                let dot_m = crate::linalg::dot(rhs_proj.as_ref(), x_m.as_ref());
+                alpha_val += c_scalar * (dot_p + dot_m);
+                if omega_mu > 0.0 {
+                    alpha_vec += 0.5 * c_vec * (dot_p - dot_m);
+                }
+                if j >= 1.0 {
+                    alpha_ten += 0.5 * c_ten * (dot_p + dot_m);
+                }
+            }
+        }
+
+        Some((alpha_val + alpha_core, alpha_vec, alpha_ten, alpha_core))
+    }
+
     /// Continuum-complete ground-state dynamic scalar & vector polarizability
     /// `(alpha_scalar, alpha_vector, alpha_core)` in `a0^3`, solved via exact FE-DVR Sternheimer
     /// equations `(H_{Pj} - E_0 +- omega) psi^(1) = d_eff * psi_0` plus frequency-dependent
@@ -18,114 +231,13 @@ impl AlkaliAtom {
         dv_rpa: &[f64],
         rpa_u: &[crate::core_df::RpaResponseChannel],
     ) -> (f64, f64, f64) {
-        let n_grid = self.grid.n();
-        let n_core_s = crate::constants::core_shells_by_l_znet(
-            self.data.atomic_number(),
-            self.data.z_net.max(1),
-            0,
-        );
-        // The FE-DVR channel Hamiltonians are calibrated in reduced-mass Hartree units (`2 * R_mu`),
-        // so convert external optical frequency and HFS shift into the same reduced-mass energy units.
-        let mass_scale =
-            if self.core.orbitals.is_empty() { 1.0 } else { HA_TO_CM / self.data.hartree_mu_cm() };
-        let omega_mu = omega_au * mass_scale;
-        let de_hfs_mu = de_hfs_au * mass_scale;
-
-        let (ev_s, v_s) = &self.low_spec[&(0, -1)];
-        let e0 = ev_s[n_core_s] + de_hfs_mu;
-        let psi0_slice = crate::linalg::mat_col_as_slice(v_s, n_core_s);
-        let zero_dv = vec![0.0; n_grid];
-
-        let mut alpha_val = 0.0;
-        let mut alpha_vec = 0.0;
-        // Exact spherical-averaged dipole prefactor: 1 / (3 * (2*j0 + 1)) = 1/6 for j0 = 1/2
-        // since apply_rpa_dipole_to_vec already incorporates the exact reduced matrix element <Pj || d_RPA || S1/2>.
-        // Vector stretched-state prefactor matching `alkali.rs` excited-state convention:
-        // c_vec = -1/3 for P1/2 (jp=1/2) and +1/6 for P3/2 (jp=3/2).
-        for (jp, kap) in [(0.5f64, 1i32), (1.5f64, -2i32)] {
-            let h_p = &self.h_by_lj[&(1, kap)];
-            let mut rhs_proj = apply_rpa_dipole_to_vec(
-                1,
-                jp,
-                0,
-                0.5,
-                psi0_slice,
-                &self.grid,
-                &self.g_k,
-                &self.core.orbitals,
-                dv_rpa,
-                rpa_u,
-            );
-            let c_vec = if (jp - 0.5).abs() < 0.1 { -1.0 / 3.0 } else { 1.0 / 6.0 };
-            let core_p: Vec<&crate::core_df::CoreOrbital> =
-                self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap).collect();
-            let d_bare_vec = if core_p.is_empty() {
-                None
-            } else {
-                Some(apply_rpa_dipole_to_vec(
-                    1,
-                    jp,
-                    0,
-                    0.5,
-                    psi0_slice,
-                    &self.grid,
-                    &self.g_k,
-                    &self.core.orbitals,
-                    &zero_dv,
-                    &[],
-                ))
-            };
-            // Project out occupied p core orbitals via level shift +50 Ha AND subtract the exact
-            // real-frequency valence-core Pauli-blocking counterterm delta_alpha_vc(omega).
-            let mut m_plus = h_p.clone();
-            let mut m_minus = h_p.clone();
-            for i in 0..n_grid {
-                m_plus[(i, i)] -= e0 + omega_mu;
-                m_minus[(i, i)] -= e0 - omega_mu;
-            }
-            for oc in &core_p {
-                let mut dot_rpa = 0.0;
-                for i in 0..n_grid {
-                    dot_rpa += oc.psi[i] * rhs_proj[i];
-                }
-                if let Some(ref d_bare) = d_bare_vec {
-                    let mut dot_bare = 0.0;
-                    for i in 0..n_grid {
-                        dot_bare += oc.psi[i] * d_bare[i];
-                    }
-                    let de = e0 - oc.energy_au;
-                    let denom = de * de - omega_mu * omega_mu;
-                    if denom.abs() > 1.0e-12 {
-                        alpha_val -= (1.0 / 3.0) * de * dot_bare * dot_rpa / denom;
-                        if omega_mu > 0.0 {
-                            alpha_vec -= c_vec * omega_mu * dot_bare * dot_rpa / denom;
-                        }
-                    }
-                }
-                for i in 0..n_grid {
-                    rhs_proj[i] -= dot_rpa * oc.psi[i];
-                }
-                for i in 0..n_grid {
-                    for j in 0..n_grid {
-                        let sh = 50.0 * oc.psi[i] * oc.psi[j];
-                        m_plus[(i, j)] += sh;
-                        m_minus[(i, j)] += sh;
-                    }
-                }
-            }
-            let x_p = crate::linalg::lu_solve_vec(&m_plus, &rhs_proj)
-                .unwrap_or_else(|| Col::zeros(n_grid));
-            let x_m = crate::linalg::lu_solve_vec(&m_minus, &rhs_proj)
-                .unwrap_or_else(|| Col::zeros(n_grid));
-            let dot_p = crate::linalg::dot(rhs_proj.as_ref(), x_p.as_ref());
-            let dot_m = crate::linalg::dot(rhs_proj.as_ref(), x_m.as_ref());
-            alpha_val += (1.0 / 6.0) * (dot_p + dot_m);
-            if omega_mu > 0.0 {
-                alpha_vec += 0.5 * c_vec * (dot_p - dot_m);
-            }
-        }
-
-        (alpha_val + alpha_core, alpha_vec, alpha_core)
+        let n_s = self.data.n_base(0);
+        let (a0, av, _, a_core) = self
+            .low_n_dynamic_pol_full_with_rpa(
+                n_s, 0, 0.5, omega_au, de_hfs_au, alpha_core, dv_rpa, rpa_u,
+            )
+            .unwrap_or((alpha_core, 0.0, 0.0, alpha_core));
+        (a0, av, a_core)
     }
 
     /// Continuum-complete ground-state dynamic scalar polarizability `(alpha_0(omega), alpha_core)`
@@ -271,11 +383,26 @@ impl AlkaliAtom {
         }
     }
 
-    /// Continuum-complete ground-state dynamic scalar & vector polarizability
-    /// `(alpha_scalar, alpha_vector, alpha_core)` in `a0^3`.
-    pub fn ground_dynamic_pol_full_au(&self, omega_au: f64, de_hfs_au: f64) -> (f64, f64, f64) {
+    /// Continuum-complete low-`n` dynamic scalar, vector, and tensor polarizability
+    /// `(alpha_scalar, alpha_vector, alpha_tensor, alpha_core)` in `a0^3`, returning `None`
+    /// when `(n, l, j)` or its first-order perturbed response is not cleanly contained inside
+    /// the FE-DVR cavity.
+    pub(crate) fn low_n_dynamic_pol_full_au(
+        &self,
+        n: usize,
+        l: usize,
+        j: f64,
+        omega_au: f64,
+        de_hfs_au: f64,
+    ) -> Option<(f64, f64, f64, f64)> {
+        if l > 2 || n != self.data.n_base(l) {
+            return None;
+        }
         if omega_au.abs() < 1.0e-12 {
-            self.ground_dynamic_pol_full_with_rpa(
+            self.low_n_dynamic_pol_full_with_rpa(
+                n,
+                l,
+                j,
                 omega_au,
                 de_hfs_au,
                 self.core.alpha_d_rpa_0,
@@ -291,8 +418,20 @@ impl AlkaliAtom {
                 &self.core.orbitals,
                 omega_au,
             );
-            self.ground_dynamic_pol_full_with_rpa(omega_au, de_hfs_au, alpha_core, &dv_rpa, &rpa_u)
+            self.low_n_dynamic_pol_full_with_rpa(
+                n, l, j, omega_au, de_hfs_au, alpha_core, &dv_rpa, &rpa_u,
+            )
         }
+    }
+
+    /// Continuum-complete ground-state dynamic scalar & vector polarizability
+    /// `(alpha_scalar, alpha_vector, alpha_core)` in `a0^3`.
+    pub fn ground_dynamic_pol_full_au(&self, omega_au: f64, de_hfs_au: f64) -> (f64, f64, f64) {
+        let n_s = self.data.n_base(0);
+        let (a0, av, _, a_core) = self
+            .low_n_dynamic_pol_full_au(n_s, 0, 0.5, omega_au, de_hfs_au)
+            .unwrap_or((self.core.alpha_d_rpa_0, 0.0, 0.0, self.core.alpha_d_rpa_0));
+        (a0, av, a_core)
     }
 
     /// Continuum-complete ground-state dynamic polarizability `alpha_0(omega)` in `a0^3`
@@ -528,9 +667,11 @@ impl AlkaliAtom {
     /// Compute dynamic scalar, vector, and tensor polarizabilities at `wavelength_nm`
     /// (`wavelength_nm == 0.0` gives static DC polarizability).
     ///
-    /// Uses continuum-complete Sternheimer + RPA for the ground state, and exact Patenotte
-    /// high-frequency sum-rule subtraction (`-1 / omega^2` free-electron ponderomotive limit
-    /// plus exact `omega^-3` vector sum-rule subtraction) for excited Rydberg states!
+    /// Uses continuum-complete FE-DVR Sternheimer + relativistic RPA (including exact valence-core
+    /// Pauli blocking) for the lowest valence shells `n == n_base(l)` (`l <= 2`) below the box
+    /// ionization threshold, and exact Patenotte high-frequency sum-rule subtraction
+    /// (`-1 / omega^2` free-electron ponderomotive limit plus exact `omega^-3` vector sum-rule
+    /// subtraction) for higher-`n` and Rydberg states.
     pub fn polarizability(
         &self,
         n: usize,
@@ -544,25 +685,28 @@ impl AlkaliAtom {
         let j2 = (2.0 * j).round() as i32;
         let lbl = format!("{}{}{}/2", n, l_letter(l), j2);
 
-        if n == self.data.n_base(0) && l == 0 {
-            let de_hfs = self.ground_hfs_shift_au(f_opt);
-            let (a0, av, a_core) = self.ground_dynamic_pol_full_au(omega_au, de_hfs);
-            return PolarizabilityResult {
-                species: self.data.species.clone(),
-                state: lbl,
-                wavelength_nm,
-                omega_au,
-                alpha_scalar_au: a0,
-                alpha_vector_au: av,
-                alpha_tensor_au: 0.0,
-                alpha_core_au: a_core,
-                methods: if de_hfs != 0.0 {
-                    vec![Method::StoredCatalog, Method::AngularAlgebra, Method::SternheimerRpa]
-                } else {
-                    vec![Method::SternheimerRpa]
-                },
-                method: "sternheimer_rpa_continuum".to_string(),
-            };
+        if l <= 2 && n == self.data.n_base(l) {
+            let de_hfs = if l == 0 { self.ground_hfs_shift_au(f_opt) } else { 0.0 };
+            if let Some((a0, av, a2, a_core)) =
+                self.low_n_dynamic_pol_full_au(n, l, j, omega_au, de_hfs)
+            {
+                return PolarizabilityResult {
+                    species: self.data.species.clone(),
+                    state: lbl,
+                    wavelength_nm,
+                    omega_au,
+                    alpha_scalar_au: a0,
+                    alpha_vector_au: av,
+                    alpha_tensor_au: a2,
+                    alpha_core_au: a_core,
+                    methods: if de_hfs != 0.0 {
+                        vec![Method::StoredCatalog, Method::AngularAlgebra, Method::SternheimerRpa]
+                    } else {
+                        vec![Method::SternheimerRpa]
+                    },
+                    method: "sternheimer_rpa_continuum".to_string(),
+                };
+            }
         }
 
         // Excited / Rydberg state dynamic polarizability with Patenotte sum-rule subtraction

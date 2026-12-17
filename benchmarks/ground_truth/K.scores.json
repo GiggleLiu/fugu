@@ -134,22 +134,17 @@
       "quantity": "polarizability",
       "unit": "Angstrom^3 (alpha/4 pi eps0)",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 89.92,
       "s_ref": 0.07,
-      "calc": 88.78919435418275,
+      "calc": 90.07666376208634,
       "method": [
-        "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "coulomb_radial",
-        "sum_over_states"
+        "sternheimer_rpa"
       ],
-      "s_calc": 0.532774,
-      "pull": -2.1044,
-      "absolute_miss": 1.13081,
-      "r": 16.1544
+      "s_calc": 0.360365,
+      "pull": 0.42676,
+      "absolute_miss": 0.156664,
+      "r": 2.23805
     },
     {
       "id": "k.polarizability.4s.gregoire2015",

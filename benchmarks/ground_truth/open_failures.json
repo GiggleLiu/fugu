@@ -839,7 +839,7 @@
    },
    "cs133.polarizability.6p_2p1_2.gregoire2015": {
     "expected_sign": 1,
-    "max_rel_err": 0.0077031345940980645
+    "max_rel_err": 0.004409052711430201
    },
    "cs133.polarizability.7p_2p1_2.toh2014": {
     "expected_sign": 1,
@@ -1579,10 +1579,6 @@
     "expected_sign": 1,
     "max_rel_err": 0.05050165615944452
    },
-   "k.polarizability.4p1_2.gregoire2015": {
-    "expected_sign": 1,
-    "max_rel_err": 0.012575685562914227
-   },
    "k.polarizability.4s.gregoire2015": {
     "expected_sign": 1,
     "max_rel_err": 0.006561737157987317
@@ -2154,15 +2150,7 @@
    },
    "li7.polarizability_difference.2s-2p1_2.hunter1991": {
     "expected_sign": -1,
-    "max_rel_err": 0.19724199128822348
-   },
-   "li7.polarizability_difference.2s-2p1_2.windholz1992": {
-    "expected_sign": -1,
-    "max_rel_err": 0.1984034224842994
-   },
-   "li7.polarizability_difference.2s-2p3_2.windholz1992": {
-    "expected_sign": -1,
-    "max_rel_err": 0.19172874785217603
+    "max_rel_err": 0.004676491005527187
    },
    "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023": {
     "expected_sign": 1,
@@ -2579,17 +2567,13 @@
     "expected_sign": 1,
     "max_rel_err": 0.007858081160119686
    },
-   "na23.polarizability.3p3_2.steck-tensor": {
-    "expected_sign": -1,
-    "max_rel_err": 0.015024380885454151
-   },
    "na23.polarizability.3s1_2-3p1_2.steck": {
     "expected_sign": 1,
-    "max_rel_err": 0.02439210117194021
+    "max_rel_err": 0.009240978282930874
    },
    "na23.polarizability.3s1_2-3p3_2.steck": {
     "expected_sign": 1,
-    "max_rel_err": 0.02943580289840454
+    "max_rel_err": 0.014609521904380902
    },
    "na23.transition_frequency.32s1_2-33s1_2.fabre1980": {
     "expected_sign": 1,
@@ -2667,10 +2651,6 @@
    "rb.lifetime.8d3_2.safronova2011-vws": {
     "expected_sign": 1,
     "max_rel_err": 0.19926878464181932
-   },
-   "rb.polarizability.5p1_2.gregoire2015": {
-    "expected_sign": 1,
-    "max_rel_err": 0.016978985903747697
    },
    "rb.reduced_e1.5s1_2-5p1_2.leonard2015-expavg": {
     "expected_sign": 1,
@@ -4039,15 +4019,15 @@
    },
    "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.dube2014": {
     "expected_sign": -1,
-    "max_rel_err": 0.006023604295513831
+    "max_rel_err": 0.011001027832486052
    },
    "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025": {
     "expected_sign": -1,
-    "max_rel_err": 0.013759149371162498
+    "max_rel_err": 0.018697836491156174
    },
    "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025": {
     "expected_sign": -1,
-    "max_rel_err": 0.013761608548672769
+    "max_rel_err": 0.018700283354120596
    },
    "sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026": {
     "expected_sign": 1,

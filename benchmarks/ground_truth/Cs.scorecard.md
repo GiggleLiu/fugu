@@ -34,24 +34,24 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.lifetime.60d5_2.song2022 | 75.7 us | 0.700000 | 76.3686 | 0.668604 | 0.955148 | info | 1.49[^1] | 1.61[^2] |
-| cs133.lifetime.60s1_2.song2022 | 95.4 us | 2.70000 | 93.7846 | -1.61539 | 0.598292 | info | -0.54[^1] | -0.20[^2] |
-| cs133.lifetime.63d5_2.song2022 | 85.3 us | 0.300000 | 86.9084 | 1.60842 | 5.36141 | info | 6.93[^1] | 7.28[^2] |
-| cs133.lifetime.63s1_2.song2022 | 107.4 us | 2.40000 | 106.289 | -1.11090 | 0.462877 | info | -0.37[^1] | 0.05[^2] |
-| cs133.lifetime.65d5_2.song2022 | 94.6 us | 2.40000 | 94.3694 | -0.230555 | 0.0960646 | info | 0.13[^1] | 0.18[^2] |
-| cs133.lifetime.65s1_2.song2022 | 115.7 us | 1.80000 | 115.098 | -0.601789 | 0.334327 | info | -0.19[^1] | 0.41[^2] |
-| cs133.lifetime.67d5_2.song2022 | 102 us | 6.30000 | 102.182 | 0.181576 | 0.0288217 | info | 0.13[^1] | 0.15[^2] |
-| cs133.lifetime.67s1_2.song2022 | 124.4 us | 1.80000 | 124.287 | -0.112588 | 0.0625487 | info | 0.10[^1] | 0.74[^2] |
-| cs133.lifetime.70d5_2.song2022 | 115.4 us | 2.20000 | 114.564 | -0.835609 | 0.379822 | info | -0.05[^1] | 0.03[^2] |
-| cs133.lifetime.70s1_2.song2022 | 138.6 us | 2.40000 | 138.787 | 0.186829 | 0.0778456 | info | 0.23[^1] | 0.76[^2] |
-| cs133.lifetime.73d5_2.song2022 | 127 us | 2.50000 | 127.753 | 0.752807 | 0.301123 | info | 0.65[^1] | 0.73[^2] |
-| cs133.lifetime.73s1_2.song2022 | 153.5 us | 4.20000 | 154.149 | 0.648943 | 0.154510 | info | 0.26[^1] | 0.59[^2] |
-| cs133.lifetime.76d5_2.song2022 | 141.5 us | 2.70000 | 141.755 | 0.255162 | 0.0945044 | info | 0.47[^1] | 0.56[^2] |
-| cs133.lifetime.76s1_2.song2022 | 169.5 us | 2.40000 | 170.378 | 0.877734 | 0.365723 | info | 0.59[^1] | 1.21[^2] |
-| cs133.lifetime.80d5_2.song2022 | 161 us | 3.50000 | 161.704 | 0.704453 | 0.201272 | info | 0.55[^1] | 0.64[^2] |
-| cs133.lifetime.80s1_2.song2022 | 191.5 us | 4.40000 | 193.370 | 1.87037 | 0.425084 | info | 0.57[^1] | 0.95[^2] |
-| cs133.lifetime.83d5_2.song2022 | 176.6 us | 1.80000 | 177.635 | 1.03506 | 0.575033 | info | 1.35[^1] | 1.67[^2] |
-| cs133.lifetime.83s1_2.song2022 | 209.8 us | 1.00000 | 211.634 | 1.83445 | 1.83445 | info | 2.60[^1] | 4.54[^2] |
+| cs133.lifetime.60d5_2.song2022 | 75.7 us | 0.700000 | 76.3705 | 0.670548 | 0.957926 | info | 1.49[^1] | 1.61[^2] |
+| cs133.lifetime.60s1_2.song2022 | 95.4 us | 2.70000 | 93.7845 | -1.61553 | 0.598345 | info | -0.54[^1] | -0.20[^2] |
+| cs133.lifetime.63d5_2.song2022 | 85.3 us | 0.300000 | 86.9106 | 1.61059 | 5.36862 | info | 6.93[^1] | 7.28[^2] |
+| cs133.lifetime.63s1_2.song2022 | 107.4 us | 2.40000 | 106.289 | -1.11106 | 0.462943 | info | -0.37[^1] | 0.05[^2] |
+| cs133.lifetime.65d5_2.song2022 | 94.6 us | 2.40000 | 94.3718 | -0.228236 | 0.0950982 | info | 0.13[^1] | 0.18[^2] |
+| cs133.lifetime.65s1_2.song2022 | 115.7 us | 1.80000 | 115.098 | -0.601958 | 0.334421 | info | -0.19[^1] | 0.41[^2] |
+| cs133.lifetime.67d5_2.song2022 | 102 us | 6.30000 | 102.184 | 0.184051 | 0.0292145 | info | 0.13[^1] | 0.15[^2] |
+| cs133.lifetime.67s1_2.song2022 | 124.4 us | 1.80000 | 124.287 | -0.112767 | 0.0626482 | info | 0.10[^1] | 0.74[^2] |
+| cs133.lifetime.70d5_2.song2022 | 115.4 us | 2.20000 | 114.567 | -0.832890 | 0.378587 | info | -0.05[^1] | 0.03[^2] |
+| cs133.lifetime.70s1_2.song2022 | 138.6 us | 2.40000 | 138.787 | 0.186635 | 0.0777647 | info | 0.23[^1] | 0.76[^2] |
+| cs133.lifetime.73d5_2.song2022 | 127 us | 2.50000 | 127.756 | 0.755776 | 0.302310 | info | 0.65[^1] | 0.73[^2] |
+| cs133.lifetime.73s1_2.song2022 | 153.5 us | 4.20000 | 154.149 | 0.648733 | 0.154460 | info | 0.26[^1] | 0.59[^2] |
+| cs133.lifetime.76d5_2.song2022 | 141.5 us | 2.70000 | 141.758 | 0.258390 | 0.0957000 | info | 0.47[^1] | 0.56[^2] |
+| cs133.lifetime.76s1_2.song2022 | 169.5 us | 2.40000 | 170.378 | 0.877509 | 0.365629 | info | 0.59[^1] | 1.21[^2] |
+| cs133.lifetime.80d5_2.song2022 | 161 us | 3.50000 | 161.708 | 0.708041 | 0.202297 | info | 0.55[^1] | 0.64[^2] |
+| cs133.lifetime.80s1_2.song2022 | 191.5 us | 4.40000 | 193.370 | 1.87012 | 0.425028 | info | 0.57[^1] | 0.95[^2] |
+| cs133.lifetime.83d5_2.song2022 | 176.6 us | 1.80000 | 177.639 | 1.03893 | 0.577181 | info | 1.35[^1] | 1.67[^2] |
+| cs133.lifetime.83s1_2.song2022 | 209.8 us | 1.00000 | 211.634 | 1.83419 | 1.83419 | info | 2.60[^1] | 4.54[^2] |
 
 ## hyperfine_constant
 
@@ -350,27 +350,27 @@ N = 7, median r = 0.00000, within 1: 7, within 3: 7, within 10: 7.
 
 ## scalar_polarizability
 
-N = 11, median r = 1.62003, within 1: 3 (27.3%), within 3: 7 (63.6%), within 10: 9 (81.8%).
+N = 11, median r = 1.62003, within 1: 3 (27.3%), within 3: 7 (63.6%), within 10: 10 (90.9%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.00770313 | 0 | 0 | 6 | 5 | 0 | — |
+| polarizability | rel 0.00440905 | 0 | 0 | 6 | 5 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.polarizability.6p_2p1_2.gregoire2015 | 196.81 4 pi eps0 Angstrom^3 | 0.0900000 | 195.294 | -1.51605 | 16.8450 | fail | n/a | n/a |
+| cs133.polarizability.6p_2p1_2.gregoire2015 | 196.81 4 pi eps0 Angstrom^3 | 0.0900000 | 197.678 | 0.867746 | 9.64162 | fail | n/a | n/a |
 | cs133.polarizability.6s_2s1_2.aminigould2003_gregoire | 59.42 4 pi eps0 Angstrom^3 | 0.0800000 | 59.2837 | -0.136338 | 1.70423 | pass | -1.56 | n/a |
 | cs133.polarizability.6s_2s1_2.aminigould2003_steck | 0.09977 h Hz/(V/cm)^2 | 0.000140000 | 0.0995492 | -0.000220844 | 1.57745 | pass | -1.44 | n/a |
 | cs133.polarizability.6s_2s1_2.au.gregoire2015 | 401.2 a0^3 | 0.700000 | 400.066 | -1.13402 | 1.62003 | pass | -1.51 | n/a |
 | cs133.polarizability.6s_2s1_2.gregoire2015 | 59.39 4 pi eps0 Angstrom^3 | 0.0900000 | 59.2837 | -0.106338 | 1.18154 | pass | -1.05 | n/a |
-| cs133.polarizability.7p_2p1_2.domelunksen_toh2014 | 29.5 x10^3 a0^3 | 0.600000 | 30.0698 | 0.569763 | 0.949604 | pass |  |  |
-| cs133.polarizability.7p_2p1_2.toh2014 | 29.66 x10^3 a0^3 | 0.0500000 | 30.0698 | 0.409763 | 8.19525 | fail |  |  |
-| cs133.polarizability.7p_2p3_2.domelunksen_toh2014 | 37.8 x10^3 a0^3 | 0.800000 | 37.8799 | 0.0798870 | 0.0998588 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.toh2014 | 37.28 x10^3 a0^3 | 0.0700000 | 37.8799 | 0.599887 | 8.56981 | fail |  |  |
-| cs133.polarizability.7s_2s1_2.bennett1999_quirk | 6238 a0^3 | 6.00000 | 6291.47 | 53.4689 | 8.91149 | info | -0.35 | n/a |
-| cs133.polarizability.7s_2s1_2.hoffnagle1981_quirk | 6673 a0^3 | 386.000 | 6291.47 | -381.531 | 0.988422 | pass | -1.13 | n/a |
-| cs133.polarizability.7s_2s1_2.quirk2024 | 6207.9 a0^3 | 2.40000 | 6291.47 | 83.5689 | 34.8204 | fail | n/a | n/a |
-| cs133.polarizability.7s_2s1_2.watts2769_quirk | 6111 a0^3 | 21.0000 | 6291.47 | 180.469 | 8.59376 | info | 5.95 | n/a |
+| cs133.polarizability.7p_2p1_2.domelunksen_toh2014 | 29.5 x10^3 a0^3 | 0.600000 | 30.0699 | 0.569864 | 0.949773 | pass |  |  |
+| cs133.polarizability.7p_2p1_2.toh2014 | 29.66 x10^3 a0^3 | 0.0500000 | 30.0699 | 0.409864 | 8.19727 | fail |  |  |
+| cs133.polarizability.7p_2p3_2.domelunksen_toh2014 | 37.8 x10^3 a0^3 | 0.800000 | 37.8800 | 0.0799891 | 0.0999864 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.toh2014 | 37.28 x10^3 a0^3 | 0.0700000 | 37.8800 | 0.599989 | 8.57127 | fail |  |  |
+| cs133.polarizability.7s_2s1_2.bennett1999_quirk | 6238 a0^3 | 6.00000 | 6291.47 | 53.4684 | 8.91140 | info | -0.35 | n/a |
+| cs133.polarizability.7s_2s1_2.hoffnagle1981_quirk | 6673 a0^3 | 386.000 | 6291.47 | -381.532 | 0.988424 | pass | -1.13 | n/a |
+| cs133.polarizability.7s_2s1_2.quirk2024 | 6207.9 a0^3 | 2.40000 | 6291.47 | 83.5684 | 34.8202 | fail | n/a | n/a |
+| cs133.polarizability.7s_2s1_2.watts2769_quirk | 6111 a0^3 | 21.0000 | 6291.47 | 180.468 | 8.59373 | info | 5.95 | n/a |
 
 ## stark_polarizability
 
@@ -390,18 +390,18 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## tensor_polarizability
 
-N = 4, median r = 1.64664, within 1: 2, within 3: 3, within 10: 4.
+N = 4, median r = 0.967933, within 1: 2, within 3: 3, within 10: 4.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.0180764 | 0 | 0 | 1 | 2 | 1 | — |
+| polarizability | rel 0.0142311 | 0 | 0 | 2 | 1 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988 | -0.06529 h Hz/(V/cm)^2 | 0.000370000 | -0.0642641 | 0.00102588 | 2.77266 | pass | n/a | n/a |
-| cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014 | -4.42 x10^3 a0^3 | 0.120000 | -4.41851 | 0.00149482 | 0.0124568 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014 | -4.33 x10^3 a0^3 | 0.170000 | -4.41851 | -0.0885052 | 0.520619 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014 | -3.9 x10^3 a0^3 | 0.100000 | -4.41851 | -0.518505 | 5.18505 | fail |  |  |
+| cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988 | -0.06529 h Hz/(V/cm)^2 | 0.000370000 | -0.0647664 | 0.000523621 | 1.41519 | pass | n/a | n/a |
+| cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014 | -4.42 x10^3 a0^3 | 0.120000 | -4.41851 | 0.00148536 | 0.0123780 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014 | -4.33 x10^3 a0^3 | 0.170000 | -4.41851 | -0.0885146 | 0.520674 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014 | -3.9 x10^3 a0^3 | 0.100000 | -4.41851 | -0.518515 | 5.18515 | fail |  |  |
 
 ## transition_frequency
 
@@ -557,7 +557,7 @@ N = 1, median r = 10.6638, within 1: 0, within 3: 0, within 10: 0.
 | hyperfine_splitting | 3 | 3 | 0 |  | rel 0.0160927 | 0 | 0 | 0 | 3 | 0 | — |
 | ionization_energy | 24 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | lifetime | 64 | 51 | 0 |  | rel 0.00948361 | 0 | 0 | 18 | 14 | 1 | — |
-| polarizability | 34 | 17 | 0 |  | rel 0.0134617 | 0 | 0 | 7 | 7 | 1 | — |
+| polarizability | 34 | 17 | 0 |  | rel 0.00801992 | 0 | 0 | 8 | 6 | 1 | — |
 | quantum_defect | 84 | 25 | 0 |  | rel 0.00000 | 7 | 0 | 0 | 0 | 0 | — |
 | reduced_e1 | 27 | 2 | 0 |  | rel 0.000714070 | 0 | 0 | 2 | 0 | 0 | — |
 | stark_polarizability | 13 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |

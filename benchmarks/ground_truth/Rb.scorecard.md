@@ -1,4 +1,4 @@
-421 judged: 195 pass, 226 fail, 0 no answer. 45 shown for information. 235 not yet mapped.
+421 judged: 196 pass, 225 fail, 0 no answer. 45 shown for information. 235 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -31,61 +31,61 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## effective_lifetime
 
-N = 47, median r = 1.06440, within 1: 21 (44.7%), within 3: 44 (93.6%), within 10: 47 (100.0%).
+N = 47, median r = 1.06441, within 1: 21 (44.7%), within 3: 44 (93.6%), within 10: 47 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.0451801 | 0 | 0 | 8 | 33 | 6 | — |
+| lifetime | rel 0.0451792 | 0 | 0 | 8 | 33 | 6 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.lifetime.30s1_2.nascimento2006 | 14.5 µs | 1.20000 | 15.4379 | 0.937901 | 0.781584 | pass |  |  |
-| rb.lifetime.38d5_2.nascimento2006 | 30 µs | 2.00000 | 32.1641 | 2.16413 | 1.08206 | pass |  |  |
-| rb85.lifetime.28s1_2.branden2010 | 15.2 µs | 0.700000 | 12.6515 | -2.54845 | 3.64065 | fail | -3.61[^1] | -3.46[^1] |
-| rb85.lifetime.29d5_2.branden2010 | 13.5 µs | 0.700000 | 15.7076 | 2.20758 | 3.15368 | fail | 4.08[^2] | 3.25[^1] |
-| rb85.lifetime.29s1_2.branden2010 | 14.9 µs | 0.800000 | 14.0047 | -0.895350 | 1.11919 | pass | -1.09[^1] | -0.94[^1] |
-| rb85.lifetime.30d5_2.branden2010 | 15.8 µs | 0.500000 | 17.2067 | 1.40671 | 2.81342 | pass | 4.24[^2] | 2.98[^1] |
-| rb85.lifetime.30s1_2.branden2010 | 18.9 µs | 0.800000 | 15.4379 | -3.46210 | 4.32762 | fail | -4.29[^1] | -4.13[^1] |
-| rb85.lifetime.31d5_2.branden2010 | 19.5 µs | 1.50000 | 18.7862 | -0.713777 | 0.475851 | pass | 0.04[^2] | -0.41[^1] |
-| rb85.lifetime.31s1_2.branden2010 | 17.9 µs | 0.800000 | 16.9522 | -0.947753 | 1.18469 | pass | -1.14[^1] | -0.97[^1] |
-| rb85.lifetime.32d5_2.branden2010 | 19.9 µs | 1.20000 | 20.4470 | 0.547033 | 0.455861 | pass | 1.16[^2] | 0.55[^1] |
-| rb85.lifetime.32s1_2.branden2010 | 18.1 µs | 0.500000 | 18.5486 | 0.448582 | 0.897165 | pass | 0.98[^1] | 1.28[^1] |
-| rb85.lifetime.33d5_2.branden2010 | 20.5 µs | 2.30000 | 22.1900 | 1.69000 | 0.734781 | pass | 1.13[^2] | 0.79[^1] |
-| rb85.lifetime.33s1_2.branden2010 | 20.1 µs | 0.800000 | 20.2277 | 0.127745 | 0.159681 | pass | 0.22[^2] | 0.42[^1] |
-| rb85.lifetime.34d5_2.branden2010 | 24.1 µs | 0.600000 | 24.0159 | -0.0840755 | 0.140126 | pass | 1.50[^2] | 0.12[^1] |
-| rb85.lifetime.34p3_2.branden2010 | 33.2 µs | 1.40000 | 34.6182 | 1.41823 | 1.01302 | pass | 0.80[^2] | 1.18[^1] |
-| rb85.lifetime.34s1_2.branden2010 | 23.8 µs | 1.70000 | 21.9905 | -1.80947 | 1.06440 | pass | -1.03[^2] | -0.93[^1] |
-| rb85.lifetime.35d5_2.branden2010 | 25.4 µs | 1.80000 | 25.9256 | 0.525586 | 0.291992 | pass | 0.88[^2] | 0.39[^1] |
-| rb85.lifetime.35p3_2.branden2010 | 33.7 µs | 1.50000 | 37.1908 | 3.49082 | 2.32722 | pass | 2.13[^2] | 2.51[^1] |
-| rb85.lifetime.35s1_2.branden2010 | 24.4 µs | 1.00000 | 23.8377 | -0.562327 | 0.562327 | pass | -0.50[^2] | -0.31[^1] |
-| rb85.lifetime.36d5_2.branden2010 | 28.6 µs | 1.60000 | 27.9197 | -0.680283 | 0.425177 | pass | 0.29[^2] | -0.29[^1] |
-| rb85.lifetime.36p3_2.branden2010 | 39.8 µs | 1.30000 | 39.8606 | 0.0605935 | 0.0466104 | pass | -0.18[^2] | 0.28[^1] |
-| rb85.lifetime.36s1_2.branden2010 | 25.7 µs | 1.40000 | 25.7699 | 0.0698867 | 0.0499191 | pass | 0.10[^2] | 0.24[^1] |
-| rb85.lifetime.37d5_2.branden2010 | 31.5 µs | 0.800000 | 29.9990 | -1.50100 | 1.87624 | pass | -0.35[^2] | -1.58[^1] |
-| rb85.lifetime.37p3_2.branden2010 | 43.5 µs | 1.90000 | 42.6277 | -0.872305 | 0.459108 | pass | -0.61[^2] | -0.28[^1] |
-| rb85.lifetime.37s1_2.branden2010 | 26.8 µs | 1.00000 | 27.7878 | 0.987838 | 0.987838 | pass | 1.07[^2] | 1.28[^1] |
-| rb85.lifetime.38d5_2.branden2010 | 32.3 µs | 1.20000 | 32.1641 | -0.135874 | 0.113228 | pass | 0.98[^2] | 0.11[^1] |
-| rb85.lifetime.38p3_2.branden2010 | 45.1 µs | 2.00000 | 45.4923 | 0.392275 | 0.196138 | pass | 0.05[^2] | 0.38[^1] |
-| rb85.lifetime.38s1_2.branden2010 | 28.6 µs | 1.10000 | 29.8922 | 1.29215 | 1.17468 | pass | 1.26[^2] | 1.47[^1] |
-| rb85.lifetime.39d5_2.branden2010 | 36.4 µs | 1.40000 | 34.4157 | -1.98429 | 1.41735 | pass | -0.42[^2] | -1.20[^1] |
-| rb85.lifetime.39p3_2.branden2010 | 45.9 µs | 1.30000 | 48.4545 | 2.55447 | 1.96498 | pass | 1.75[^2] | 2.27[^1] |
-| rb85.lifetime.39s1_2.branden2010 | 34.3 µs | 1.50000 | 32.0834 | -2.21657 | 1.47772 | pass | -1.41[^2] | -1.25[^1] |
-| rb85.lifetime.40d5_2.branden2010 | 35 µs | 1.00000 | 36.7543 | 1.75435 | 1.75435 | pass | 3.24[^2] | 2.09[^1] |
-| rb85.lifetime.40p3_2.branden2010 | 52.6 µs | 1.30000 | 51.5144 | -1.08560 | 0.835077 | pass | -1.05[^2] | -0.50[^1] |
-| rb85.lifetime.40s1_2.branden2010 | 34.2 µs | 0.900000 | 34.3622 | 0.162220 | 0.180244 | pass | 0.32[^2] | 0.60[^1] |
-| rb85.lifetime.41d5_2.branden2010 | 36.9 µs | 1.80000 | 39.1806 | 2.28062 | 1.26701 | pass | 2.15[^2] | 1.47[^1] |
-| rb85.lifetime.41p3_2.branden2010 | 58.7 µs | 3.00000 | 54.6722 | -4.02783 | 1.34261 | pass | -1.43[^2] | -1.18[^1] |
-| rb85.lifetime.41s1_2.branden2010 | 38.1 µs | 2.10000 | 36.7291 | -1.37093 | 0.652822 | pass | -0.59[^2] | -0.46[^1] |
-| rb85.lifetime.42d5_2.branden2010 | 38.7 µs | 2.40000 | 41.6951 | 2.99506 | 1.24794 | pass | 1.95[^2] | 1.42[^1] |
-| rb85.lifetime.42p3_2.branden2010 | 60.3 µs | 1.70000 | 57.9279 | -2.37209 | 1.39535 | pass | -1.55[^2] | -1.09[^1] |
-| rb85.lifetime.42s1_2.branden2010 | 40.9 µs | 1.20000 | 39.1845 | -1.71551 | 1.42959 | pass | -1.31[^2] | -1.07[^1] |
-| rb85.lifetime.43d5_2.branden2010 | 38.9 µs | 3.00000 | 44.2982 | 5.39818 | 1.79939 | pass | 2.39[^2] | 1.95[^1] |
-| rb85.lifetime.43p3_2.branden2010 | 60.2 µs | 2.80000 | 61.2817 | 1.08170 | 0.386320 | pass | 0.30[^2] | 0.59[^1] |
-| rb85.lifetime.43s1_2.branden2010 | 40.1 µs | 1.60000 | 41.7290 | 1.62896 | 1.01810 | pass | 1.12[^2] | 1.31[^1] |
-| rb85.lifetime.44d5_2.branden2010 | 42 µs | 3.20000 | 46.9905 | 4.99052 | 1.55954 | pass | 2.15[^2] | 1.71[^1] |
-| rb85.lifetime.44p3_2.branden2010 | 64.2 µs | 2.60000 | 64.7336 | 0.533638 | 0.205246 | pass | 0.11[^2] | 0.44[^1] |
-| rb85.lifetime.44s1_2.branden2010 | 47 µs | 1.70000 | 44.3629 | -2.63707 | 1.55122 | pass | -1.45[^2] | -1.26[^1] |
-| rb85.lifetime.45s1_2.branden2010 | 50.8 µs | 2.40000 | 47.0868 | -3.71316 | 1.54715 | pass | -1.47[^2] | -1.33[^1] |
+| rb.lifetime.30s1_2.nascimento2006 | 14.5 µs | 1.20000 | 15.4379 | 0.937886 | 0.781572 | pass |  |  |
+| rb.lifetime.38d5_2.nascimento2006 | 30 µs | 2.00000 | 32.1639 | 2.16394 | 1.08197 | pass |  |  |
+| rb85.lifetime.28s1_2.branden2010 | 15.2 µs | 0.700000 | 12.6515 | -2.54847 | 3.64067 | fail | -3.61[^1] | -3.46[^1] |
+| rb85.lifetime.29d5_2.branden2010 | 13.5 µs | 0.700000 | 15.7075 | 2.20746 | 3.15352 | fail | 4.08[^2] | 3.25[^1] |
+| rb85.lifetime.29s1_2.branden2010 | 14.9 µs | 0.800000 | 14.0046 | -0.895364 | 1.11920 | pass | -1.09[^1] | -0.94[^1] |
+| rb85.lifetime.30d5_2.branden2010 | 15.8 µs | 0.500000 | 17.2066 | 1.40658 | 2.81317 | pass | 4.24[^2] | 2.98[^1] |
+| rb85.lifetime.30s1_2.branden2010 | 18.9 µs | 0.800000 | 15.4379 | -3.46211 | 4.32764 | fail | -4.29[^1] | -4.13[^1] |
+| rb85.lifetime.31d5_2.branden2010 | 19.5 µs | 1.50000 | 18.7861 | -0.713907 | 0.475938 | pass | 0.04[^2] | -0.41[^1] |
+| rb85.lifetime.31s1_2.branden2010 | 17.9 µs | 0.800000 | 16.9522 | -0.947769 | 1.18471 | pass | -1.14[^1] | -0.97[^1] |
+| rb85.lifetime.32d5_2.branden2010 | 19.9 µs | 1.20000 | 20.4469 | 0.546897 | 0.455748 | pass | 1.16[^2] | 0.55[^1] |
+| rb85.lifetime.32s1_2.branden2010 | 18.1 µs | 0.500000 | 18.5486 | 0.448565 | 0.897129 | pass | 0.98[^1] | 1.28[^1] |
+| rb85.lifetime.33d5_2.branden2010 | 20.5 µs | 2.30000 | 22.1899 | 1.68985 | 0.734719 | pass | 1.13[^2] | 0.79[^1] |
+| rb85.lifetime.33s1_2.branden2010 | 20.1 µs | 0.800000 | 20.2277 | 0.127725 | 0.159656 | pass | 0.22[^2] | 0.42[^1] |
+| rb85.lifetime.34d5_2.branden2010 | 24.1 µs | 0.600000 | 24.0158 | -0.0842265 | 0.140378 | pass | 1.50[^2] | 0.12[^1] |
+| rb85.lifetime.34p3_2.branden2010 | 33.2 µs | 1.40000 | 34.6180 | 1.41802 | 1.01287 | pass | 0.80[^2] | 1.18[^1] |
+| rb85.lifetime.34s1_2.branden2010 | 23.8 µs | 1.70000 | 21.9905 | -1.80950 | 1.06441 | pass | -1.03[^2] | -0.93[^1] |
+| rb85.lifetime.35d5_2.branden2010 | 25.4 µs | 1.80000 | 25.9254 | 0.525428 | 0.291905 | pass | 0.88[^2] | 0.39[^1] |
+| rb85.lifetime.35p3_2.branden2010 | 33.7 µs | 1.50000 | 37.1906 | 3.49060 | 2.32707 | pass | 2.13[^2] | 2.51[^1] |
+| rb85.lifetime.35s1_2.branden2010 | 24.4 µs | 1.00000 | 23.8376 | -0.562350 | 0.562350 | pass | -0.50[^2] | -0.31[^1] |
+| rb85.lifetime.36d5_2.branden2010 | 28.6 µs | 1.60000 | 27.9196 | -0.680448 | 0.425280 | pass | 0.29[^2] | -0.29[^1] |
+| rb85.lifetime.36p3_2.branden2010 | 39.8 µs | 1.30000 | 39.8604 | 0.0603590 | 0.0464300 | pass | -0.18[^2] | 0.28[^1] |
+| rb85.lifetime.36s1_2.branden2010 | 25.7 µs | 1.40000 | 25.7699 | 0.0698643 | 0.0499031 | pass | 0.10[^2] | 0.24[^1] |
+| rb85.lifetime.37d5_2.branden2010 | 31.5 µs | 0.800000 | 29.9988 | -1.50117 | 1.87646 | pass | -0.35[^2] | -1.58[^1] |
+| rb85.lifetime.37p3_2.branden2010 | 43.5 µs | 1.90000 | 42.6274 | -0.872552 | 0.459238 | pass | -0.61[^2] | -0.28[^1] |
+| rb85.lifetime.37s1_2.branden2010 | 26.8 µs | 1.00000 | 27.7878 | 0.987813 | 0.987813 | pass | 1.07[^2] | 1.28[^1] |
+| rb85.lifetime.38d5_2.branden2010 | 32.3 µs | 1.20000 | 32.1639 | -0.136055 | 0.113379 | pass | 0.98[^2] | 0.11[^1] |
+| rb85.lifetime.38p3_2.branden2010 | 45.1 µs | 2.00000 | 45.4920 | 0.392017 | 0.196008 | pass | 0.05[^2] | 0.38[^1] |
+| rb85.lifetime.38s1_2.branden2010 | 28.6 µs | 1.10000 | 29.8921 | 1.29213 | 1.17466 | pass | 1.26[^2] | 1.47[^1] |
+| rb85.lifetime.39d5_2.branden2010 | 36.4 µs | 1.40000 | 34.4155 | -1.98448 | 1.41749 | pass | -0.42[^2] | -1.20[^1] |
+| rb85.lifetime.39p3_2.branden2010 | 45.9 µs | 1.30000 | 48.4542 | 2.55420 | 1.96477 | pass | 1.75[^2] | 2.27[^1] |
+| rb85.lifetime.39s1_2.branden2010 | 34.3 µs | 1.50000 | 32.0834 | -2.21660 | 1.47774 | pass | -1.41[^2] | -1.25[^1] |
+| rb85.lifetime.40d5_2.branden2010 | 35 µs | 1.00000 | 36.7542 | 1.75415 | 1.75415 | pass | 3.24[^2] | 2.09[^1] |
+| rb85.lifetime.40p3_2.branden2010 | 52.6 µs | 1.30000 | 51.5141 | -1.08588 | 0.835293 | pass | -1.05[^2] | -0.50[^1] |
+| rb85.lifetime.40s1_2.branden2010 | 34.2 µs | 0.900000 | 34.3622 | 0.162190 | 0.180211 | pass | 0.32[^2] | 0.60[^1] |
+| rb85.lifetime.41d5_2.branden2010 | 36.9 µs | 1.80000 | 39.1804 | 2.28041 | 1.26690 | pass | 2.15[^2] | 1.47[^1] |
+| rb85.lifetime.41p3_2.branden2010 | 58.7 µs | 3.00000 | 54.6719 | -4.02812 | 1.34271 | pass | -1.43[^2] | -1.18[^1] |
+| rb85.lifetime.41s1_2.branden2010 | 38.1 µs | 2.10000 | 36.7290 | -1.37096 | 0.652838 | pass | -0.59[^2] | -0.46[^1] |
+| rb85.lifetime.42d5_2.branden2010 | 38.7 µs | 2.40000 | 41.6948 | 2.99485 | 1.24785 | pass | 1.95[^2] | 1.42[^1] |
+| rb85.lifetime.42p3_2.branden2010 | 60.3 µs | 1.70000 | 57.9276 | -2.37240 | 1.39553 | pass | -1.55[^2] | -1.09[^1] |
+| rb85.lifetime.42s1_2.branden2010 | 40.9 µs | 1.20000 | 39.1845 | -1.71554 | 1.42962 | pass | -1.31[^2] | -1.07[^1] |
+| rb85.lifetime.43d5_2.branden2010 | 38.9 µs | 3.00000 | 44.2980 | 5.39795 | 1.79932 | pass | 2.39[^2] | 1.95[^1] |
+| rb85.lifetime.43p3_2.branden2010 | 60.2 µs | 2.80000 | 61.2814 | 1.08138 | 0.386206 | pass | 0.30[^2] | 0.59[^1] |
+| rb85.lifetime.43s1_2.branden2010 | 40.1 µs | 1.60000 | 41.7289 | 1.62892 | 1.01808 | pass | 1.12[^2] | 1.31[^1] |
+| rb85.lifetime.44d5_2.branden2010 | 42 µs | 3.20000 | 46.9903 | 4.99029 | 1.55946 | pass | 2.15[^2] | 1.71[^1] |
+| rb85.lifetime.44p3_2.branden2010 | 64.2 µs | 2.60000 | 64.7333 | 0.533308 | 0.205118 | pass | 0.11[^2] | 0.44[^1] |
+| rb85.lifetime.44s1_2.branden2010 | 47 µs | 1.70000 | 44.3629 | -2.63711 | 1.55124 | pass | -1.45[^2] | -1.26[^1] |
+| rb85.lifetime.45s1_2.branden2010 | 50.8 µs | 2.40000 | 47.0868 | -3.71320 | 1.54717 | pass | -1.47[^2] | -1.33[^1] |
 
 ## forster_defect
 
@@ -465,7 +465,7 @@ N = 2, median r = 226.278, within 1: 1, within 3: 1, within 10: 1.
 
 ## radiative_lifetime
 
-N = 31, median r = 1.23070, within 1: 15 (48.4%), within 3: 24 (77.4%), within 10: 31 (100.0%).
+N = 31, median r = 1.09967, within 1: 15 (48.4%), within 3: 24 (77.4%), within 10: 31 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -491,17 +491,17 @@ N = 31, median r = 1.23070, within 1: 15 (48.4%), within 3: 24 (77.4%), within 1
 | rb.lifetime.6d5_2.safronova2011 | 249 ns | 5.00000 | 250.524 | 1.52428 | 0.304856 | pass |  |  |
 | rb.lifetime.6p1_2.safronova2011 | 125 ns | 4.00000 | 123.271 | -1.72902 | 0.432255 | pass |  |  |
 | rb.lifetime.6p3_2.safronova2011 | 112 ns | 3.00000 | 113.258 | 1.25762 | 0.419206 | pass |  |  |
-| rb.lifetime.7d3_2.safronova2011 | 345 ns | 9.00000 | 338.903 | -6.09710 | 0.677455 | pass |  |  |
-| rb.lifetime.7d5_2.safronova2011 | 325 ns | 22.0000 | 325.704 | 0.703510 | 0.0319777 | pass |  |  |
+| rb.lifetime.7d3_2.safronova2011 | 345 ns | 9.00000 | 338.780 | -6.22040 | 0.691155 | pass |  |  |
+| rb.lifetime.7d5_2.safronova2011 | 325 ns | 22.0000 | 325.597 | 0.597406 | 0.0271548 | pass |  |  |
 | rb.lifetime.7p1_2.safronova2011 | 272 ns | 15.0000 | 274.042 | 2.04184 | 0.136122 | pass |  |  |
 | rb.lifetime.7p3_2.safronova2011 | 246 ns | 10.0000 | 252.650 | 6.65046 | 0.665046 | pass |  |  |
-| rb.lifetime.8d3_2.safronova2011 | 515 ns | 30.0000 | 469.228 | -45.7715 | 1.52572 | pass |  |  |
-| rb.lifetime.8d3_2.safronova2011-vws | 586 ns | 15.0000 | 469.228 | -116.772 | 7.78477 | fail |  |  |
-| rb.lifetime.8d5_2.safronova2011 | 421 ns | 25.0000 | 454.021 | 33.0206 | 1.32082 | pass |  |  |
-| rb.lifetime.8p3_2.safronova2011 | 400 ns | 80.0000 | 460.397 | 60.3969 | 0.754961 | pass |  |  |
-| rb.lifetime.8s1_2.safronova2011 | 161 ns | 3.00000 | 159.727 | -1.27346 | 0.424488 | pass |  |  |
-| rb.lifetime.9p3_2.safronova2011 | 665 ns | 40.0000 | 776.836 | 111.836 | 2.79591 | pass |  |  |
-| rb.lifetime.9s1_2.safronova2011 | 253 ns | 14.0000 | 270.230 | 17.2298 | 1.23070 | pass |  |  |
+| rb.lifetime.8d3_2.safronova2011 | 515 ns | 30.0000 | 464.516 | -50.4844 | 1.68281 | pass |  |  |
+| rb.lifetime.8d3_2.safronova2011-vws | 586 ns | 15.0000 | 464.516 | -121.484 | 8.09896 | fail |  |  |
+| rb.lifetime.8d5_2.safronova2011 | 421 ns | 25.0000 | 448.492 | 27.4917 | 1.09967 | pass |  |  |
+| rb.lifetime.8p3_2.safronova2011 | 400 ns | 80.0000 | 460.404 | 60.4036 | 0.755045 | pass |  |  |
+| rb.lifetime.8s1_2.safronova2011 | 161 ns | 3.00000 | 159.727 | -1.27342 | 0.424473 | pass |  |  |
+| rb.lifetime.9p3_2.safronova2011 | 665 ns | 40.0000 | 776.840 | 111.840 | 2.79599 | pass |  |  |
+| rb.lifetime.9s1_2.safronova2011 | 253 ns | 14.0000 | 270.230 | 17.2296 | 1.23069 | pass |  |  |
 | rb85.lifetime.7s1_2.gomez2004 | 88.07 ns | 0.400000 | 86.7035 | -1.36652 | 3.41629 | fail | 0.63 | -0.15 |
 | rb87.lifetime.5d3_2.sheng2008 | 246.3 ns | 1.60000 | 256.260 | 9.95995 | 6.22497 | fail | -33.59 | -1.20 |
 
@@ -520,16 +520,16 @@ N = 2, median r = 2.93553, within 1: 0, within 3: 1, within 10: 2.
 
 ## scalar_polarizability
 
-N = 9, median r = 0.835412, within 1: 5, within 3: 8, within 10: 8.
+N = 9, median r = 0.835412, within 1: 5, within 3: 9, within 10: 9.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.00138076 | 0 | 0 | 7 | 2 | 0 | — |
+| polarizability | rel 0.00134334 | 0 | 0 | 8 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | rb.polarizability.10s1_2.walls2001 | 1095310 a0^3 | 640.000 | 1.09384e6 | -1471.38 | 2.29902 | pass |  |  |
-| rb.polarizability.5p1_2.gregoire2015 | 120.33 4 pi eps0 x Angstrom^3 | 0.0800000 | 118.287 | -2.04308 | 25.5385 | fail |  |  |
+| rb.polarizability.5p1_2.gregoire2015 | 120.33 4 pi eps0 x Angstrom^3 | 0.0800000 | 120.198 | -0.132187 | 1.65234 | pass |  |  |
 | rb.polarizability.5s1_2.hallzorn1974 | 329 a0^3 | 23.0000 | 319.231 | -9.76850 | 0.424718 | pass |  |  |
 | rb.polarizability.5s1_2.molof1974 | 319 a0^3 | 6.00000 | 319.231 | 0.231496 | 0.0385827 | pass |  |  |
 | rb.polarizability.5s1_2.steck | 0.0794 h Hz/(V/cm)^2 | 0.00160000 | 0.0794350 | 3.49628e-5 | 0.0218518 | pass |  |  |
@@ -557,15 +557,15 @@ N = 6, median r = 1.75094, within 1: 2, within 3: 5, within 10: 6.
 
 ## tensor_polarizability
 
-N = 1, median r = 0.295976, within 1: 1, within 3: 1, within 10: 1.
+N = 1, median r = 0.881002, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.00583205 | 0 | 0 | 1 | 0 | 0 | — |
+| polarizability | rel 0.0173597 | 0 | 0 | 0 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.polarizability.5p3_2.steck-tensor | -0.0406 h Hz/(V/cm)^2 | 0.000800000 | -0.0408368 | -0.000236781 | 0.295976 | pass |  |  |
+| rb.polarizability.5p3_2.steck-tensor | -0.0406 h Hz/(V/cm)^2 | 0.000800000 | -0.0413048 | -0.000704802 | 0.881002 | pass |  |  |
 
 ## transition_frequency
 
@@ -646,8 +646,8 @@ N = 1, median r = 27.6019, within 1: 0, within 3: 0, within 10: 0.
 | hyperfine_splitting | 32 | 26 | 0 |  | rel 0.0147919 | 0 | 0 | 6 | 11 | 0 | — |
 | ionization_energy | 11 | 3 | 0 |  | rel 2.21989e-8 | 3 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 9 | 5 | 0 | 2 rows | abs 10.2759 MHz | — | — | — | — | — | 0 |
-| lifetime | 97 | 78 | 0 |  | rel 0.0368453 | 0 | 0 | 22 | 45 | 11 | — |
-| polarizability | 22 | 10 | 0 |  | rel 0.00158480 | 0 | 0 | 8 | 2 | 0 | — |
+| lifetime | 97 | 78 | 0 |  | rel 0.0368449 | 0 | 0 | 22 | 45 | 11 | — |
+| polarizability | 22 | 10 | 0 |  | rel 0.00136205 | 0 | 0 | 8 | 2 | 0 | — |
 | quantum_defect | 61 | 12 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | reduced_e1 | 11 | 2 | 0 |  | rel 0.00156774 | 0 | 0 | 2 | 0 | 0 | — |
 | stark_polarizability | 20 | 6 | 0 |  | rel 0.00185796 | 0 | 0 | 4 | 2 | 0 | — |

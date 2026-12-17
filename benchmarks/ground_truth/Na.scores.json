@@ -3406,21 +3406,17 @@
       "quantity": "polarizability",
       "unit": "Hz/(V/cm)^2",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": -0.02197,
       "s_ref": 0.0001,
-      "calc": -0.021639914351946572,
+      "calc": -0.021860953646041247,
       "method": [
-        "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "sum_over_states"
+        "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000330086,
-      "r": 3.30086
+      "absolute_miss": 0.000109046,
+      "r": 1.09046
     },
     {
       "id": "na23.polarizability.3s1_2-3p1_2.steck",
@@ -3433,19 +3429,14 @@
       "status": "fail",
       "reference": 0.04927,
       "s_ref": 0.00015,
-      "calc": 0.04806820117525851,
+      "calc": 0.04881463313421542,
       "method": [
-        "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "sum_over_states",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0012018,
-      "r": 8.01199
+      "absolute_miss": 0.000455367,
+      "r": 3.03578
     },
     {
       "id": "na23.polarizability.3s1_2-3p3_2.steck",
@@ -3458,19 +3449,14 @@
       "status": "fail",
       "reference": 0.04999,
       "s_ref": 0.00011,
-      "calc": 0.04851850421310876,
+      "calc": 0.04925967709662273,
       "method": [
-        "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "sum_over_states",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0014715,
-      "r": 13.3772
+      "absolute_miss": 0.000730323,
+      "r": 6.6393
     },
     {
       "id": "na23.polarizability.3s1_2.holmgren2010",

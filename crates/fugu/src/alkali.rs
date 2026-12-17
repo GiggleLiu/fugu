@@ -532,10 +532,14 @@ impl AlkaliAtom {
         let p_pow = if l <= 1 { 5.5 } else { 4.0 };
         r.iter()
             .map(|&ri| {
-                let cut = 1.0 - (-(ri / rho).powf(p_pow)).exp();
+                let x = ri / rho;
+                let cut_d = 1.0 - (-x.powf(p_pow)).exp();
+                // Regularize the r^-6 quadrupole term with >= r^6 cutoff so it never introduces
+                // an unphysical -C/r^2 singularity at the origin (critical for heavy ions' f waves).
+                let cut_q = 1.0 - (-x.powi(6)).exp();
                 let r2 = ri * ri;
                 let r4 = r2 * r2;
-                -0.5 * ad * cut / r4 - 0.5 * aq_eff * cut / (r4 * r2)
+                -0.5 * ad * cut_d / r4 - 0.5 * aq_eff * cut_q / (r4 * r2)
             })
             .collect()
     }
@@ -592,15 +596,68 @@ impl AlkaliAtom {
         h
     }
 
-    fn lowest_valence_energy(&self, l: usize, j: f64, rho: f64) -> f64 {
-        let h = self.build_channel_hamiltonian(l, j, rho);
-        let vals = crate::linalg::symmetric_eigenvalues(&h);
+    pub(super) fn calibrate_dfcp_rho(
+        &self,
+        l: usize,
+        j: f64,
+        e_target: f64,
+        rho_fallback: f64,
+    ) -> f64 {
+        if self.core.orbitals.is_empty() {
+            return rho_fallback;
+        }
+        let n = self.grid.n();
+        let zf = self.data.atomic_number() as f64;
+        let kap = kappa_for(l, j);
         let n_core_l = crate::constants::core_shells_by_l_znet(
             self.data.atomic_number(),
             self.data.z_net.max(1),
             l,
         );
-        vals[n_core_l.min(vals.len() - 1)]
+        // Exchange is independent of the local polarization cutoff `rho`: build once.
+        let k_ex = build_fock_exchange(l, j, &self.core.orbitals, &self.g_k);
+        let f = |rh: f64| -> f64 {
+            let v_pol = self.v_pol(&self.grid.r, rh, l);
+            let v_loc: Vec<f64> = self
+                .grid
+                .r
+                .iter()
+                .enumerate()
+                .map(|(i, &r)| -zf / r + self.core.v_dir[i] + v_pol[i])
+                .collect();
+            let m_r = FeDvr::zora_mass_factor(&v_loc);
+            let mut h = self.grid.build_zora_t(kap, &m_r);
+            for i in 0..n {
+                h[(i, i)] += v_loc[i];
+            }
+            h += &k_ex;
+            let vals = crate::linalg::symmetric_eigenvalues(&h);
+            vals[n_core_l.min(vals.len() - 1)] - e_target
+        };
+        let mut a = 0.25f64;
+        let mut b = 6.0f64;
+        let mut fa = f(a);
+        let fb = f(b);
+        if fa * fb <= 0.0 {
+            for _ in 0..34 {
+                let m = 0.5 * (a + b);
+                let fm = f(m);
+                if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-7 {
+                    a = m;
+                    b = m;
+                    break;
+                }
+                if fa * fm <= 0.0 {
+                    b = m;
+                } else {
+                    a = m;
+                    fa = fm;
+                }
+            }
+            0.5 * (a + b)
+        } else {
+            rho_fallback
+        }
     }
 
     fn calibrate_low_channels(&mut self) {
@@ -780,38 +837,9 @@ impl AlkaliAtom {
                 }
                 h_tot
             } else {
-                let rho_cal = if let Some(et) = e_target {
-                    if self.core.orbitals.is_empty() {
-                        rho0
-                    } else {
-                        let f = |rh: f64| self.lowest_valence_energy(l, j, rh) - et;
-                        let mut a = 0.25f64;
-                        let mut b = 6.0f64;
-                        let mut fa = f(a);
-                        let fb = f(b);
-                        if fa * fb <= 0.0 {
-                            for _ in 0..34 {
-                                let m = 0.5 * (a + b);
-                                let fm = f(m);
-                                if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-7 {
-                                    a = m;
-                                    b = m;
-                                    break;
-                                }
-                                if fa * fm <= 0.0 {
-                                    b = m;
-                                } else {
-                                    a = m;
-                                    fa = fm;
-                                }
-                            }
-                            0.5 * (a + b)
-                        } else {
-                            rho0
-                        }
-                    }
-                } else {
-                    rho0
+                let rho_cal = match e_target {
+                    Some(et) => self.calibrate_dfcp_rho(l, j, et, rho0),
+                    None => rho0,
                 };
                 self.rho_by_lj.insert((l, kap), rho_cal);
                 self.rho_dfcp_by_lj.insert((l, kap), rho_cal);

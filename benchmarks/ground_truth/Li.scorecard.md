@@ -1,4 +1,4 @@
-141 judged: 54 pass, 87 fail, 0 no answer. 16 shown for information. 85 not yet mapped.
+141 judged: 56 pass, 85 fail, 0 no answer. 16 shown for information. 85 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -21,17 +21,17 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## differential_polarizability
 
-N = 3, median r = 22.3114, within 1: 0, within 3: 0, within 10: 0.
+N = 3, median r = 0.635494, within 1: 2, within 3: 2, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.197242 | 0 | 0 | 0 | 0 | 3 | — |
+| polarizability | rel 0.00467649 | 0 | 1 | 2 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| li7.polarizability_difference.2s-2p1_2.hunter1991 | -37.146 a.u. | 0.0170000 | -44.4728 | -7.32675 | 430.985 | fail |  |  |
-| li7.polarizability_difference.2s-2p1_2.windholz1992 | -37.11 a.u. | 0.330000 | -44.4728 | -7.36275 | 22.3114 | fail |  |  |
-| li7.polarizability_difference.2s-2p3_2.windholz1992 | -37.3 a.u. | 0.420000 | -44.4515 | -7.15148 | 17.0273 | fail |  |  |
+| li7.polarizability_difference.2s-2p1_2.hunter1991 | -37.146 a.u. | 0.0170000 | -37.3197 | -0.173713 | 10.2184 | fail |  |  |
+| li7.polarizability_difference.2s-2p1_2.windholz1992 | -37.11 a.u. | 0.330000 | -37.3197 | -0.209713 | 0.635494 | pass |  |  |
+| li7.polarizability_difference.2s-2p3_2.windholz1992 | -37.3 a.u. | 0.420000 | -37.2990 | 0.00101814 | 0.00242414 | pass |  |  |
 
 ## fine_structure_interval
 
@@ -257,7 +257,7 @@ N = 14, median r = 1.92396, within 1: 4 (28.6%), within 3: 8 (57.1%), within 10:
 | hyperfine_splitting | 8 | 8 | 0 |  | rel 0.0151849 | 0 | 0 | 0 | 7 | 0 | — |
 | isotope_shift | 16 | 16 | 0 |  | abs 74.3243 MHz | — | — | — | — | — | 0 |
 | other:fine_structure_interval | 14 | 14 | 0 |  | abs 9697.16 MHz | — | — | — | — | — | 0 |
-| polarizability | 7 | 7 | 0 |  | rel 0.00135380 | 0 | 0 | 4 | 0 | 3 | — |
+| polarizability | 7 | 7 | 0 |  | rel 0.00125933 | 0 | 1 | 6 | 0 | 0 | — |
 | transition_frequency | 60 | 20 | 0 |  | rel 3.68760e-8 | 8 | 6 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 10. Unmapped measured rows: 62.

@@ -1,4 +1,4 @@
-179 judged: 81 pass, 98 fail, 0 no answer. 6 shown for information. 88 not yet mapped.
+179 judged: 82 pass, 97 fail, 0 no answer. 6 shown for information. 88 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -19,16 +19,16 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## differential_polarizability
 
-N = 2, median r = 10.6946, within 1: 0, within 3: 0, within 10: 1.
+N = 2, median r = 4.83754, within 1: 0, within 3: 0, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.0269140 | 0 | 0 | 0 | 2 | 0 | — |
+| polarizability | rel 0.0119258 | 0 | 0 | 1 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| na23.polarizability.3s1_2-3p1_2.steck | 0.04927 Hz/(V/cm)^2 | 0.000150000 | 0.0480682 | -0.00120180 | 8.01199 | fail |  |  |
-| na23.polarizability.3s1_2-3p3_2.steck | 0.04999 Hz/(V/cm)^2 | 0.000110000 | 0.0485185 | -0.00147150 | 13.3772 | fail |  |  |
+| na23.polarizability.3s1_2-3p1_2.steck | 0.04927 Hz/(V/cm)^2 | 0.000150000 | 0.0488146 | -0.000455367 | 3.03578 | fail |  |  |
+| na23.polarizability.3s1_2-3p3_2.steck | 0.04999 Hz/(V/cm)^2 | 0.000110000 | 0.0492597 | -0.000730323 | 6.63930 | fail |  |  |
 
 ## fine_structure_interval
 
@@ -277,15 +277,15 @@ N = 2, median r = 0.830583, within 1: 1, within 3: 2, within 10: 2.
 
 ## tensor_polarizability
 
-N = 1, median r = 3.30086, within 1: 0, within 3: 0, within 10: 1.
+N = 1, median r = 1.09046, within 1: 0, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.0150244 | 0 | 0 | 0 | 1 | 0 | — |
+| polarizability | rel 0.00496342 | 0 | 0 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| na23.polarizability.3p3_2.steck-tensor | -0.02197 Hz/(V/cm)^2 | 0.000100000 | -0.0216399 | 0.000330086 | 3.30086 | fail |  |  |
+| na23.polarizability.3p3_2.steck-tensor | -0.02197 Hz/(V/cm)^2 | 0.000100000 | -0.0218610 | 0.000109046 | 1.09046 | pass |  |  |
 
 ## transition_frequency
 
@@ -320,7 +320,7 @@ N = 12, median r = 12.9830, within 1: 1 (8.3%), within 3: 3 (25.0%), within 10: 
 | level_energy | 99 | 68 | 0 |  | rel 3.23493e-7 | 50 | 14 | 4 | 0 | 0 | — |
 | lifetime | 29 | 3 | 0 |  | rel 0.00548685 | 0 | 0 | 3 | 0 | 0 | — |
 | other:fine_structure_interval | 17 | 17 | 0 |  | abs 1.52723 MHz | — | — | — | — | — | 0 |
-| polarizability | 9 | 5 | 0 |  | rel 0.0150244 | 0 | 0 | 2 | 3 | 0 | — |
+| polarizability | 9 | 5 | 0 |  | rel 0.00496342 | 0 | 0 | 4 | 1 | 0 | — |
 | transition_frequency | 41 | 14 | 0 |  | rel 2.56976e-7 | 12 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 12. Unmapped measured rows: 112.

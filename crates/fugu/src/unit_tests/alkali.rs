@@ -468,3 +468,186 @@ fn test_bound_qed_refuses_missing_inputs_and_invalid_masses() {
     h.r_mu_cm.value = HA_TO_CM / 2.0;
     assert!(model.binding_cm(&h, &state).is_err());
 }
+
+#[test]
+fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
+    let h = AlkaliAtom::new_with_cache(load_atom("1H").unwrap(), None).unwrap();
+    let p1 = h.polarizability(2, 1, 0.5, None, 0.0);
+    let p3 = h.polarizability(2, 1, 1.5, None, 0.0);
+    assert_eq!(p1.method, "sternheimer_rpa_continuum");
+    assert_eq!(p3.method, "sternheimer_rpa_continuum");
+    // Exact nonrelativistic hydrogen 2p static polarizabilities (excluding degenerate 2s):
+    // alpha_0(2p) = 176 a0^3, alpha_2(2p3/2) = -20 a0^3.
+    assert!(
+        (p1.alpha_scalar_au - 176.0).abs() < 1.0e-5,
+        "1H 2P1/2 alpha_0={:.8} != 176",
+        p1.alpha_scalar_au
+    );
+    assert!(
+        (p3.alpha_scalar_au - 176.0).abs() < 1.0e-5,
+        "1H 2P3/2 alpha_0={:.8} != 176",
+        p3.alpha_scalar_au
+    );
+    assert!(
+        (p3.alpha_tensor_au - (-20.0)).abs() < 1.0e-5,
+        "1H 2P3/2 alpha_2={:.8} != -20",
+        p3.alpha_tensor_au
+    );
+    assert_eq!(p1.alpha_tensor_au, 0.0);
+    assert_eq!(p3.alpha_vector_au, 0.0);
+
+    // Dynamic 1H 2P3/2 at omega = 0.05 au: verify Sternheimer LU matches exact complete
+    // FE-DVR spectral sum over all bound + discretized-continuum states for scalar, vector, tensor.
+    let omega = 0.05_f64;
+    let (a0_st, a1_st, a2_st, _) = h.low_n_dynamic_pol_full_au(2, 1, 1.5, omega, 0.0).unwrap();
+    let (ev0, v0) = &h.low_spec[&(1, -2)];
+    let e0 = ev0[0];
+    let psi0 = crate::linalg::mat_col_as_slice(v0, 0);
+    let zero_dv = vec![0.0; h.grid.n()];
+    let (mut a0_ref, mut a1_ref, mut a2_ref) = (0.0, 0.0, 0.0);
+    for (lp, jp) in [(0usize, 0.5f64), (2, 1.5), (2, 2.5)] {
+        let kap = kappa_for(lp, jp);
+        let (ev_p, v_p) = &h.low_spec[&(lp, kap)];
+        let d_vec = apply_rpa_dipole_to_vec(
+            lp,
+            jp,
+            1,
+            1.5,
+            psi0,
+            &h.grid,
+            &h.g_k,
+            &h.core.orbitals,
+            &zero_dv,
+            &[],
+        );
+        let proj = crate::linalg::matvec_tr(v_p, &d_vec);
+        let w1 = vector_polarizability_weight(1.5, jp);
+        let w2 = tensor_polarizability_weight(1.5, jp);
+        for (m, &em) in ev_p.iter().enumerate() {
+            let de = em - e0;
+            let d2 = proj[m] * proj[m];
+            let denom = de * de - omega * omega;
+            a0_ref += (2.0 / 12.0) * de * d2 / denom;
+            a1_ref += w1 * omega * d2 / denom;
+            a2_ref += w2 * de * d2 / denom;
+        }
+    }
+    assert!((a0_st - a0_ref).abs() < 1.0e-8, "scalar {a0_st} vs {a0_ref}");
+    assert!((a1_st - a1_ref).abs() < 1.0e-8, "vector {a1_st} vs {a1_ref}");
+    assert!((a2_st - a2_ref).abs() < 1.0e-8, "tensor {a2_st} vs {a2_ref}");
+}
+
+#[test]
+fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
+    // 23Na 3P3/2 has occupied 1s/2s core shells (Pauli blocking in S1/2 channel) and nonzero
+    // scalar, vector, and tensor responses. Use a compact grid so the test runs in < 0.2 s.
+    let data = load_atom("23Na").unwrap();
+    let edges = FeDvr::graded_edges(35.0, 8, 4, 0.005, 5.0, 1.4);
+    let grid = FeDvr::new(edges, 7, true);
+    let g_k = grid.build_poisson_kernels(6);
+    let core = load_or_solve_core_znet(11, 1, &grid, &g_k, None).unwrap();
+    let mut na = AlkaliAtom {
+        data,
+        grid,
+        g_k,
+        core,
+        rho_by_lj: BTreeMap::new(),
+        low_spec: BTreeMap::new(),
+        h_by_lj: BTreeMap::new(),
+        h_df_by_lj: BTreeMap::new(),
+        rho_dfcp_by_lj: BTreeMap::new(),
+        calibrate_brueckner: true,
+        cache_dir: None,
+    };
+    na.calibrate_low_channels();
+
+    // Verify Pauli-blocking sign on all three multipoles (scalar, vector, tensor) by comparing
+    // Sternheimer (core projected out + explicit delta_alpha_vc) against keeping bare core poles
+    // at Delta = e_c - e_0 inside the unprojected spectral sum (with zero RPA screening so the
+    // independent-particle Slater-determinant cancellation is exact).
+    let omega = 0.03_f64;
+    let zero_dv = vec![0.0; na.grid.n()];
+    let (a0_st, a1_st, a2_st, _) =
+        na.low_n_dynamic_pol_full_with_rpa(3, 1, 1.5, omega, 0.0, 0.0, &zero_dv, &[]).unwrap();
+    let mass_scale = HA_TO_CM / na.data.hartree_mu_cm();
+    let omega_mu = omega * mass_scale;
+    let (ev0, v0) = &na.low_spec[&(1, -2)];
+    let e0 = ev0[1]; // 3P3/2 (index n - l - 1 = 1)
+    let psi0 = crate::linalg::mat_col_as_slice(v0, 1);
+    let (mut a0_full, mut a1_full, mut a2_full) = (0.0, 0.0, 0.0);
+    for (lp, jp) in [(0usize, 0.5f64), (2, 1.5), (2, 2.5)] {
+        let kap = kappa_for(lp, jp);
+        let (ev_p, v_p) = &na.low_spec[&(lp, kap)];
+        let d_vec = apply_rpa_dipole_to_vec(
+            lp,
+            jp,
+            1,
+            1.5,
+            psi0,
+            &na.grid,
+            &na.g_k,
+            &na.core.orbitals,
+            &zero_dv,
+            &[],
+        );
+        let proj = crate::linalg::matvec_tr(v_p, &d_vec);
+        let w1 = vector_polarizability_weight(1.5, jp);
+        let w2 = tensor_polarizability_weight(1.5, jp);
+        for (m, &em) in ev_p.iter().enumerate() {
+            let de = em - e0;
+            let d2 = proj[m] * proj[m];
+            let denom = de * de - omega_mu * omega_mu;
+            a0_full += (2.0 / 12.0) * de * d2 / denom;
+            a1_full += w1 * omega_mu * d2 / denom;
+            a2_full += w2 * de * d2 / denom;
+        }
+    }
+    assert!((a0_st - a0_full).abs() < 1.0e-4, "Pauli scalar {a0_st} vs {a0_full}");
+    assert!((a1_st - a1_full).abs() < 1.0e-5, "Pauli vector {a1_st} vs {a1_full}");
+    assert!((a2_st - a2_full).abs() < 1.0e-4, "Pauli tensor {a2_st} vs {a2_full}");
+
+    // Verify regularized r^-6 quadrupole cutoff in v_pol produces clean physical 4F channels
+    // (no spurious collapsed negative-energy state) on a cold compact grid for 88Sr+.
+    let sr_data = load_atom("88Sr+").unwrap();
+    let sr_edges = FeDvr::graded_edges(35.0, 8, 4, 0.005, 5.0, 1.4);
+    let sr_grid = FeDvr::new(sr_edges, 7, true);
+    let sr_gk = sr_grid.build_poisson_kernels(6);
+    let sr_core = load_or_solve_core_znet(38, 2, &sr_grid, &sr_gk, None).unwrap();
+    let mut sr = AlkaliAtom {
+        data: sr_data,
+        grid: sr_grid,
+        g_k: sr_gk,
+        core: sr_core,
+        rho_by_lj: BTreeMap::new(),
+        low_spec: BTreeMap::new(),
+        h_by_lj: BTreeMap::new(),
+        h_df_by_lj: BTreeMap::new(),
+        rho_dfcp_by_lj: BTreeMap::new(),
+        calibrate_brueckner: true,
+        cache_dir: None,
+    };
+    sr.calibrate_low_channels();
+    let rho_f = 0.75 * rho_seed_for_z(sr.data.atomic_number());
+    let hf = sr.build_channel_hamiltonian(3, 2.5, rho_f);
+    let e4f = crate::linalg::symmetric_eigenvalues(&hf)[0];
+    assert!(e4f > -0.5 && e4f < -0.05, "Sr+ 4F5/2 lowest eigenvalue unphysical: {e4f}");
+    let pol_4d = sr.polarizability(4, 2, 2.5, None, 0.0);
+    let pol_5s = sr.polarizability(5, 0, 0.5, None, 0.0);
+    assert_eq!(pol_4d.method, "sternheimer_rpa_continuum");
+    assert!(
+        pol_4d.alpha_scalar_au > 50.0 && pol_4d.alpha_scalar_au < 75.0,
+        "Sr+ 4D5/2 alpha_0 out of physical range: {}",
+        pol_4d.alpha_scalar_au
+    );
+    assert!(
+        pol_4d.alpha_tensor_au < -30.0 && pol_4d.alpha_tensor_au > -65.0,
+        "Sr+ 4D5/2 alpha_2 out of physical range: {}",
+        pol_4d.alpha_tensor_au
+    );
+    assert!(
+        pol_4d.alpha_scalar_au < pol_5s.alpha_scalar_au,
+        "expected Sr+ 4D5/2 ({}) < 5S1/2 ({})",
+        pol_4d.alpha_scalar_au,
+        pol_5s.alpha_scalar_au
+    );
+}

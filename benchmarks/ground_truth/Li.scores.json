@@ -12,7 +12,7 @@
       "status": "pass",
       "reference": 24.3,
       "s_ref": 0.5,
-      "calc": 24.332897258971,
+      "calc": 24.332897258968266,
       "method": [
         "sternheimer_rpa"
       ],
@@ -32,7 +32,7 @@
       "status": "pass",
       "reference": 164.0,
       "s_ref": 3.0,
-      "calc": 164.2065299262809,
+      "calc": 164.20652992626248,
       "method": [
         "sternheimer_rpa"
       ],
@@ -3017,7 +3017,7 @@
       "status": "pass",
       "reference": 164.3,
       "s_ref": 1.1,
-      "calc": 164.2065299262809,
+      "calc": 164.20652992626248,
       "method": [
         "sternheimer_rpa"
       ],
@@ -3037,7 +3037,7 @@
       "status": "pass",
       "reference": 164.19,
       "s_ref": 1.08,
-      "calc": 164.2065299262809,
+      "calc": 164.20652992626248,
       "method": [
         "sternheimer_rpa"
       ],
@@ -3057,19 +3057,14 @@
       "status": "fail",
       "reference": -37.146,
       "s_ref": 0.017,
-      "calc": -44.47275100841077,
+      "calc": -37.319712934872896,
       "method": [
-        "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "sum_over_states",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 7.32675,
-      "r": 430.985
+      "absolute_miss": 0.173713,
+      "r": 10.2184
     },
     {
       "id": "li7.polarizability_difference.2s-2p1_2.windholz1992",
@@ -3079,22 +3074,17 @@
       "quantity": "polarizability",
       "unit": "a.u.",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": -37.11,
       "s_ref": 0.33,
-      "calc": -44.47275100841077,
+      "calc": -37.319712934872896,
       "method": [
-        "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "sum_over_states",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 7.36275,
-      "r": 22.3114
+      "absolute_miss": 0.209713,
+      "r": 0.635494
     },
     {
       "id": "li7.polarizability_difference.2s-2p3_2.windholz1992",
@@ -3104,22 +3094,17 @@
       "quantity": "polarizability",
       "unit": "a.u.",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": -37.3,
       "s_ref": 0.42,
-      "calc": -44.45148229490458,
+      "calc": -37.29898185921023,
       "method": [
-        "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "sum_over_states",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 7.15148,
-      "r": 17.0273
+      "absolute_miss": 0.00101814,
+      "r": 0.00242414
     },
     {
       "id": "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
