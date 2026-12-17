@@ -474,8 +474,8 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     let h = AlkaliAtom::new_with_cache(load_atom("1H").unwrap(), None).unwrap();
     let p1 = h.polarizability(2, 1, 0.5, None, 0.0);
     let p3 = h.polarizability(2, 1, 1.5, None, 0.0);
-    assert_eq!(p1.method, "sternheimer_rpa_continuum");
-    assert_eq!(p3.method, "sternheimer_rpa_continuum");
+    assert_eq!(p1.method, "sternheimer_rpa_continuum_excited");
+    assert_eq!(p3.method, "sternheimer_rpa_continuum_excited");
     // Exact nonrelativistic hydrogen 2p static polarizabilities (excluding degenerate 2s):
     // alpha_0(2p) = 176 a0^3, alpha_2(2p3/2) = -20 a0^3.
     assert!(
@@ -540,7 +540,7 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     // subspace must separate cleanly so scalar/tensor converge smoothly to 176 / -20 while
     // retaining the exact -w1 * |<2S1/2 || d || 2P3/2>|^2 / omega vector term.
     let low_f = h.polarizability(2, 1, 1.5, None, 1.0e10);
-    assert_eq!(low_f.method, "sternheimer_rpa_continuum");
+    assert_eq!(low_f.method, "sternheimer_rpa_continuum_excited");
     assert_eq!(low_f.methods, vec![Method::SternheimerRpa]);
     assert!(
         (low_f.alpha_scalar_au - 176.0).abs() < 1.0e-5,
@@ -561,6 +561,39 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         low_f.alpha_vector_au,
         expected_vec
     );
+
+    // 1H 3D5/2 static: degenerate 3P partner must be projected by principal quantum number
+    // (never polluted by finite-cavity 3P-3D splitting) and match exact analytic
+    // alpha_0(3d) = 1863 a0^3 and alpha_2(3d5/2) = -486 a0^3.
+    let d3 = h.polarizability(3, 2, 2.5, None, 0.0);
+    assert_eq!(d3.method, "sternheimer_rpa_continuum_excited");
+    assert!(
+        (d3.alpha_scalar_au - 1863.0).abs() < 1.0e-2,
+        "1H 3D5/2 static scalar={:.6} != 1863",
+        d3.alpha_scalar_au
+    );
+    assert!(
+        (d3.alpha_tensor_au - (-486.0)).abs() < 1.0e-2,
+        "1H 3D5/2 static tensor={:.6} != -486",
+        d3.alpha_tensor_au
+    );
+    let unc_d3 = crate::uncertainty::polarizability_unc(3, &d3);
+    assert_eq!(
+        unc_d3.components.as_ref().unwrap().model_discrepancy_status,
+        crate::uncertainty::ModelDiscrepancyStatus::NumericalPlusInput
+    );
+
+    // 1H 2P3/2 at 486 nm and 486.009093 nm (just above exact 2P-4S/4D resonance at 0.09375 Ha):
+    // must reject the cavity-shifted 4S/4D pole and return the physical negative scalar sign.
+    for wl in [486.0, 486.009_093] {
+        let p_res = h.polarizability(2, 1, 1.5, None, wl);
+        assert_ne!(p_res.method, "sternheimer_rpa_continuum_excited");
+        assert!(
+            p_res.alpha_scalar_au < 0.0,
+            "1H 2P3/2 @{wl}nm above 2P-4S/4D pole must be negative, got {}",
+            p_res.alpha_scalar_au
+        );
+    }
 }
 
 #[test]

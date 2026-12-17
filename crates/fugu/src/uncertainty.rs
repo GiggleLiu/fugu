@@ -851,7 +851,8 @@ pub fn lifetime_unc(
 
 /// Uncertainty estimate for static or dynamic alkali polarizability.
 pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> PolarizabilityUncertainty {
-    // Exact bare-nucleus hydrogenic atoms (1H, He+, zero core electrons): FE-DVR Sternheimer < 1e-9.
+    // Exact bare-nucleus hydrogenic atoms (1H, He+, zero core electrons):
+    // ground state FE-DVR Sternheimer < 1e-9; excited states carry conservative cavity bound.
     if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum" {
         let rel = 1.0e-9;
         let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-10);
@@ -866,6 +867,26 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
                 numerical_unc: Some(scalar_unc),
                 truncation_unc: Some(0.0),
                 model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
+                pole_proximity: None,
+            }),
+        };
+    }
+    if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum_excited" {
+        let rel = 1.0e-4;
+        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-6);
+        return PolarizabilityUncertainty {
+            alpha_scalar_au_unc: scalar_unc,
+            alpha_core_au_unc: 0.0,
+            rel_unc: rel,
+            basis:
+                "excited-state hydrogenic FE-DVR continuum Sternheimer (1e-4 finite-cavity bound)"
+                    .to_string(),
+            caveat: None,
+            components: Some(UncertaintyComponents {
+                input_unc: Some(0.0),
+                numerical_unc: Some(scalar_unc),
+                truncation_unc: Some(0.0),
+                model_discrepancy_status: ModelDiscrepancyStatus::NumericalPlusInput,
                 pole_proximity: None,
             }),
         };

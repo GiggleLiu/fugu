@@ -66,6 +66,73 @@ impl AlkaliAtom {
         }
     }
 
+    /// Check that bound intermediate poles in channel `(lp, jp)` are not cavity-shifted across
+    /// `e0 +- omega_mu` or materially displaced relative to their exact/spectroscopic detunings.
+    #[allow(clippy::too_many_arguments)]
+    fn channel_poles_converged(
+        &self,
+        n0: usize,
+        l0: usize,
+        j0: f64,
+        lp: usize,
+        jp: f64,
+        e0: f64,
+        omega_mu: f64,
+        mass_scale: f64,
+        evals: &[f64],
+    ) -> bool {
+        let is_bare_h = self.core.orbitals.is_empty();
+        let n_core = crate::constants::core_shells_by_l_znet(
+            self.data.atomic_number(),
+            self.data.z_net.max(1),
+            lp,
+        );
+        let z2 = self.data.z_net_f().powi(2);
+        let e0_ref = if is_bare_h {
+            -0.5 * z2 / ((n0 as f64) * (n0 as f64))
+        } else {
+            self.level(n0, l0, j0).energy_au * mass_scale
+        };
+        let e0_shift = (e0 - e0_ref).abs();
+        // Reject any pole shifted across omega or whose cavity/model gap shift exceeds tolerance
+        // near resonance (0.1% for bare hydrogenic excited states, 2% for multi-electron states).
+        let rel_tol = if is_bare_h { 1.0e-3 } else { 2.0e-2 };
+        let deg_idx = if is_bare_h { n0.checked_sub(lp + 1) } else { None };
+        for (m, &em) in evals.iter().enumerate().skip(n_core) {
+            if em >= -1.0e-4 {
+                break;
+            }
+            if deg_idx == Some(m) {
+                continue;
+            }
+            let n_m = m + lp + 1;
+            let e_ref = if is_bare_h {
+                -0.5 * z2 / ((n_m as f64) * (n_m as f64))
+            } else {
+                self.level(n_m, lp, jp).energy_au * mass_scale
+            };
+            let gap_box = em - e0;
+            let gap_ref = e_ref - e0_ref;
+            let shift = (gap_box - gap_ref).abs().max(e0_shift);
+            // High-n states far above e0 + omega form part of the discretized continuum pseudospectrum
+            // whose Gauss-quadrature sum converges exponentially with r_max; reject whenever a pole
+            // crosses omega (sign flip) or approaches resonance with an unconverged gap shift.
+            for sign in [1.0_f64, -1.0_f64] {
+                let d_box = gap_box - sign * omega_mu;
+                let d_ref = gap_ref - sign * omega_mu;
+                if d_box * d_ref <= 0.0 {
+                    return false;
+                }
+                let det = d_ref.abs().min(d_box.abs());
+                if omega_mu > 0.0 && det < 0.25 * gap_ref.abs().max(1.0e-6) && shift > rel_tol * det
+                {
+                    return false;
+                }
+            }
+        }
+        true
+    }
+
     /// Continuum-complete low-`n` dynamic scalar, vector, and tensor polarizability
     /// `(alpha_scalar, alpha_vector, alpha_tensor, alpha_core)` in `a0^3`, solved via exact
     /// FE-DVR Sternheimer equations `(H_{l' j'} - E_0 +- omega) psi^(+-) = d_RPA * psi_0`
@@ -122,6 +189,20 @@ impl AlkaliAtom {
                     h_owned = self.build_channel_hamiltonian(lp, jp, rho_ch);
                     &h_owned
                 };
+                if !is_ground || (self.core.orbitals.is_empty() && omega_mu > 0.0) {
+                    let evals_owned;
+                    let evals_ch: &[f64] = if let Some((ev_p, _)) = self.low_spec.get(&(lp, kap)) {
+                        ev_p
+                    } else {
+                        evals_owned = crate::linalg::symmetric_eigenvalues(h_ch);
+                        &evals_owned
+                    };
+                    if !self.channel_poles_converged(
+                        n, l, j, lp, jp, e0, omega_mu, mass_scale, evals_ch,
+                    ) {
+                        return None;
+                    }
+                }
 
                 let mut rhs_proj = apply_rpa_dipole_to_vec(
                     lp,
@@ -166,16 +247,16 @@ impl AlkaliAtom {
                     m_plus[(i, i)] -= e0 + omega_mu;
                     m_minus[(i, i)] -= e0 - omega_mu;
                 }
-                // Bare-nucleus nonrelativistic hydrogen has exact analytic l-degeneracy for n >= 2
-                // (E_{n,l'} == E_{n,l}). Separate the degenerate subspace analytically at all
-                // frequencies so tiny numerical eigenvalue residuals (~1e-13 Ha) never contaminate
-                // scalar/tensor cancellation at low omega, while preserving the exact physical
-                // Delta = 0 vector response (-w_1 * d^2 / omega).
+                // Bare-nucleus nonrelativistic hydrogen has exact analytic l-degeneracy within
+                // each principal shell n (E_{n,l'} == E_{n,l}). Identify the degenerate partner by
+                // its principal quantum number m_deg = n - (lp + 1) rather than numerical energy
+                // tolerance so cavity-split manifolds (e.g. 3P-3D) never introduce spurious poles,
+                // while preserving the exact physical Delta = 0 vector response (-w_1 * d^2 / omega).
                 if self.core.orbitals.is_empty() {
-                    if let Some((ev_p, v_p)) = self.low_spec.get(&(lp, kap)) {
-                        for (m, &em) in ev_p.iter().enumerate() {
-                            if (em - e0).abs() < 1.0e-10 {
-                                let pm = crate::linalg::mat_col_as_slice(v_p, m);
+                    if let Some(m_deg) = n.checked_sub(lp + 1) {
+                        if let Some((ev_p, v_p)) = self.low_spec.get(&(lp, kap)) {
+                            if m_deg < ev_p.len() {
+                                let pm = crate::linalg::mat_col_as_slice(v_p, m_deg);
                                 let dot: f64 =
                                     pm.iter().zip(rhs_proj.iter()).map(|(&a, &b)| a * b).sum();
                                 if omega_mu > 0.0 {
@@ -236,6 +317,7 @@ impl AlkaliAtom {
                 };
                 if !is_ground {
                     let r_cut = 0.85 * self.grid.r_max;
+                    let edge_tol = if self.core.orbitals.is_empty() { 1.0e-4 } else { 5.0e-3 };
                     for x_vec in [&x_p, &x_m] {
                         let norm_x = crate::linalg::dot(x_vec.as_ref(), x_vec.as_ref());
                         if norm_x > 1.0e-30 {
@@ -247,7 +329,7 @@ impl AlkaliAtom {
                                 .filter(|&(_, &r)| r >= r_cut)
                                 .map(|(i, _)| x_vec[i] * x_vec[i])
                                 .sum();
-                            if edge_x / norm_x > 5.0e-3 {
+                            if edge_x / norm_x > edge_tol {
                                 return None;
                             }
                         }
@@ -757,7 +839,7 @@ impl AlkaliAtom {
                     m
                 };
                 Method::extend(&mut methods, [Method::SternheimerRpa]);
-                let method = if l == 0 || self.core.orbitals.is_empty() {
+                let method = if l == 0 {
                     "sternheimer_rpa_continuum"
                 } else {
                     "sternheimer_rpa_continuum_excited"
