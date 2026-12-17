@@ -13,7 +13,7 @@ use super::cc::dea::{
     DeaTransitionDensity, DressedDeaOperator,
 };
 use super::cc::driver::{core_cutoff, EA_CHANNELS};
-use super::cc::tensor::{lift, pair_norm, phase, triangle};
+use super::cc::tensor::triangle;
 use super::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 use super::fno::{
     build_fno_coulomb_space_with_multipoles, compute_valence_2p_ci_virtual_rdm,
@@ -25,11 +25,10 @@ use super::multipole::{
 };
 use super::qed::QedConfig;
 use crate::constants::{StateSpec, HA_TO_CM};
+use crate::par::*;
 use colmat::Mat;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-#[cfg(not(target_arch = "wasm32"))]
-use std::fs;
 use std::path::Path;
 #[cfg(not(target_arch = "wasm32"))]
 use std::path::PathBuf;
@@ -375,13 +374,12 @@ pub fn low_n_e1_cache_path(
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
 ) -> Result<PathBuf, String> {
-    let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
-    let hash = crate::disk_cache::fnv1a(&inputs);
-    Ok(dir.join(format!("divalent_low_n_e1_v8_z{z}_a{mass_number}_{hash:016x}.json")))
+    let prefix = format!("divalent_low_n_e1_v8_z{z}_a{mass_number}");
+    crate::disk_cache::json_cache_path(dir, &prefix, &(cfg, low_n_levels_cm))
+        .map_err(|err| err.to_string())
 }
 
 /// Load the low-`n` E1/`g_J` table for these inputs, or solve and cache it on a miss.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn solve_low_n_e1_cached(
     z: u32,
     mass_number: u32,
@@ -390,55 +388,36 @@ pub fn solve_low_n_e1_cached(
     cache_dir: Option<&Path>,
 ) -> Result<LowNE1Table, String> {
     validate_low_n_e1_inputs(z, mass_number, low_n_levels_cm, cfg)?;
-    let solve = || solve_low_n_e1(z, mass_number, low_n_levels_cm, cfg);
-    let Some(dir) = cache_dir else { return solve() };
-    let path = low_n_e1_cache_path(dir, z, mass_number, low_n_levels_cm, cfg)?;
-    if let Ok(bytes) = fs::read(&path) {
-        if let Ok(table) = serde_json::from_slice::<LowNE1Table>(&bytes) {
-            if table.z == z
+    let prefix = format!("divalent_low_n_e1_v8_z{z}_a{mass_number}");
+    crate::disk_cache::load_or_compute_json(
+        cache_dir,
+        &prefix,
+        &(cfg, low_n_levels_cm),
+        true,
+        |table: &LowNE1Table| {
+            table.z == z
                 && table.mass_number == mass_number
                 && table.method == expected_low_n_e1_method(z)
                 && table.amplitudes.iter().all(|&(a, b, _)| a < b && b < table.states.len())
-            {
-                return Ok(table);
+        },
+        || {
+            if cfg.estimate_spread && low_n_levels_cm.is_some() {
+                let base_cfg = LowNE1Config { estimate_spread: false, ..cfg.clone() };
+                let mut table =
+                    solve_low_n_e1_cached(z, mass_number, low_n_levels_cm, &base_cfg, cache_dir)?;
+                table.config = cfg.clone();
+                if !table.amplitudes.is_empty() {
+                    let larger = comparison_config(cfg);
+                    let comparison =
+                        solve_low_n_e1_cached(z, mass_number, low_n_levels_cm, &larger, cache_dir)?;
+                    table.basis_spread_rel = Some(basis_spread_rel(&table, &comparison)?);
+                }
+                Ok(table)
+            } else {
+                solve_low_n_e1(z, mass_number, low_n_levels_cm, cfg)
             }
-        }
-    }
-
-    let table = if cfg.estimate_spread && low_n_levels_cm.is_some() {
-        let base_cfg = LowNE1Config { estimate_spread: false, ..cfg.clone() };
-        let mut table =
-            solve_low_n_e1_cached(z, mass_number, low_n_levels_cm, &base_cfg, cache_dir)?;
-        table.config = cfg.clone();
-        if !table.amplitudes.is_empty() {
-            let larger = comparison_config(cfg);
-            let comparison =
-                solve_low_n_e1_cached(z, mass_number, low_n_levels_cm, &larger, cache_dir)?;
-            table.basis_spread_rel = Some(basis_spread_rel(&table, &comparison)?);
-        }
-        table
-    } else {
-        solve()?
-    };
-    if let Ok(bytes) = serde_json::to_vec(&table) {
-        if let Ok(cached) = serde_json::from_slice(&bytes) {
-            let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
-            // Return the same floating-point representation on a cache hit and miss.
-            return Ok(cached);
-        }
-    }
-    Ok(table)
-}
-
-#[cfg(target_arch = "wasm32")]
-pub fn solve_low_n_e1_cached(
-    z: u32,
-    mass_number: u32,
-    low_n_levels_cm: Option<&BTreeMap<String, f64>>,
-    cfg: &LowNE1Config,
-    _cache_dir: Option<&Path>,
-) -> Result<LowNE1Table, String> {
-    solve_low_n_e1(z, mass_number, low_n_levels_cm, cfg)
+        },
+    )
 }
 
 struct SectorRequest {
@@ -497,12 +476,6 @@ fn requested_sectors(
     }
 }
 
-fn pair_legs(cs: &CoulombSpace, p: DeaPair, j: f64) -> impl Iterator<Item = (usize, usize, f64)> {
-    let norm = 1.0 / pair_norm(p.a, p.b);
-    let swap = -phase(cs.orbs[p.a].j + cs.orbs[p.b].j - j);
-    [(p.a, p.b, norm), (p.b, p.a, swap)].into_iter().take(if p.a == p.b { 1 } else { 2 })
-}
-
 /// Borrowed bare two-particle state `(pairs, J, coeffs)` for reduced operator evaluation.
 #[derive(Clone, Copy)]
 pub(crate) struct Bare2pState<'a> {
@@ -519,40 +492,9 @@ pub(crate) fn reduced_2p_operator(
     rank: usize,
     reduced: &[f64],
 ) -> f64 {
-    let (jaf, jbf, kf) = (bra.j as f64, ket.j as f64, rank as f64);
-    if !triangle(jaf, jbf, kf) {
-        return 0.0;
-    }
-    let n = cs.orbs.len();
-    let mut by_spec: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
-    for (idx, &pb) in ket.pairs.iter().enumerate() {
-        let cb = ket.coeffs[idx];
-        if cb == 0.0 {
-            continue;
-        }
-        for (d, spec, wb) in pair_legs(cs, pb, jbf) {
-            by_spec[spec].push((d, cb * wb));
-        }
-    }
-    let mut sum = 0.0;
-    for (idx, &pa) in bra.pairs.iter().enumerate() {
-        let ca = bra.coeffs[idx];
-        if ca == 0.0 {
-            continue;
-        }
-        for (a, spec, wa) in pair_legs(cs, pa, jaf) {
-            let ja_orb = cs.orbs[a].j;
-            let js_orb = cs.orbs[spec].j;
-            for &(d, coeff_b) in &by_spec[spec] {
-                let op = reduced[a * n + d];
-                if op != 0.0 {
-                    sum +=
-                        ca * wa * coeff_b * lift(ja_orb, cs.orbs[d].j, js_orb, jaf, jbf, kf) * op;
-                }
-            }
-        }
-    }
-    sum
+    super::cc::dea::bare_2p_reduced_transition(
+        cs, bra.pairs, bra.j, bra.coeffs, ket.pairs, ket.j, ket.coeffs, rank, reduced,
+    )
 }
 
 /// Exact four-component two-electron relativistic FCI (`nc = 0` limit of `DEA-EOM-CCSD`) for `He`.
@@ -827,23 +769,14 @@ fn solve_table(
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
 
     let cbs_rem = if cfg.include_hole_self_energy {
-        if df.cfg.l_max > cfg.l_max {
-            drop(full);
-            let cbs_cfg = LccsdConfig {
-                l_max: df.cfg.l_max,
-                k_max: 2 * df.cfg.l_max,
-                n_virt_per_kappa: 24.max(cfg.n_orb_per_kappa + 2),
-                core_min_energy_au: cutoff,
-                kernel_rank_tol: 1e-10,
-                ..Default::default()
-            };
-            let cs_cbs = CoulombSpace::build(&df, &cbs_cfg);
-            Some(CoreHoleMp2CbsRemainder::compute(&cs_cbs, &cs))
-        } else {
-            let rem = CoreHoleMp2CbsRemainder::compute(&full, &cs);
-            drop(full);
-            Some(rem)
-        }
+        Some(CoreHoleMp2CbsRemainder::compute_for_dea(
+            &df,
+            full,
+            &cs,
+            cfg.l_max,
+            24.max(cfg.n_orb_per_kappa + 2),
+            cutoff,
+        ))
     } else {
         drop(full);
         None
@@ -856,24 +789,12 @@ fn solve_table(
     }
 
     let ip_tables: BTreeMap<i32, IpHoleSelfEnergy> = if cfg.include_hole_self_energy {
-        #[cfg(not(target_arch = "wasm32"))]
-        {
-            use rayon::prelude::*;
-            let pairs: Vec<(i32, usize)> =
-                cs.core_by_kap.iter().map(|(&kap, ids)| (kap, ids[0])).collect();
-            pairs
-                .into_par_iter()
-                .map(|(kap, c)| Ok((kap, IpHoleSelfEnergy::build(&cs, &cc, c)?)))
-                .collect::<Result<BTreeMap<_, _>, String>>()?
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            let mut out = BTreeMap::new();
-            for (&kap, ids) in &cs.core_by_kap {
-                out.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0])?);
-            }
-            out
-        }
+        let pairs: Vec<(i32, usize)> =
+            cs.core_by_kap.iter().map(|(&kap, ids)| (kap, ids[0])).collect();
+        pairs
+            .into_par_iter()
+            .map(|(kap, c)| Ok((kap, IpHoleSelfEnergy::build(&cs, &cc, c)?)))
+            .collect::<Result<BTreeMap<_, _>, String>>()?
     } else {
         BTreeMap::new()
     };
@@ -909,10 +830,7 @@ fn solve_table(
             )
             .map_err(|e| e.to_string())
         };
-        #[cfg(not(target_arch = "wasm32"))]
-        let (rg, re) = rayon::join(build_g, build_e1);
-        #[cfg(target_arch = "wasm32")]
-        let (rg, re) = (build_g(), build_e1());
+        let (rg, re) = crate::par::join(build_g, build_e1);
         (rg?, re?)
     } else {
         (
@@ -1238,13 +1156,8 @@ fn solve_table(
         })?;
         sec.folded_norm_sq(root).map_err(|e| e.to_string())
     };
-    #[cfg(not(target_arch = "wasm32"))]
-    let state_norms: Vec<f64> = {
-        use rayon::prelude::*;
-        states.par_iter().map(eval_norm).collect::<Result<Vec<_>, String>>()?
-    };
-    #[cfg(target_arch = "wasm32")]
-    let state_norms: Vec<f64> = states.iter().map(eval_norm).collect::<Result<Vec<_>, String>>()?;
+    let state_norms: Vec<f64> =
+        states.par_iter().map(eval_norm).collect::<Result<Vec<_>, String>>()?;
 
     let eval_gj = |(idx, s): (usize, &LowNState)| -> Result<f64, String> {
         if s.j == 0 {
@@ -1264,14 +1177,8 @@ fn solve_table(
                 .map_err(|e| e.to_string())?;
         Ok(lande_g(s.j as f64, m1_val))
     };
-    #[cfg(not(target_arch = "wasm32"))]
-    let g_values: Vec<f64> = {
-        use rayon::prelude::*;
-        states.par_iter().enumerate().map(eval_gj).collect::<Result<Vec<_>, String>>()?
-    };
-    #[cfg(target_arch = "wasm32")]
     let g_values: Vec<f64> =
-        states.iter().enumerate().map(eval_gj).collect::<Result<Vec<_>, String>>()?;
+        states.par_iter().enumerate().map(eval_gj).collect::<Result<Vec<_>, String>>()?;
     for (s, gj) in states.iter_mut().zip(g_values) {
         s.g_j = Some(gj);
     }
@@ -1319,14 +1226,8 @@ fn solve_table(
         };
         Ok((i, k, d))
     };
-    #[cfg(not(target_arch = "wasm32"))]
-    let amplitudes: Vec<(usize, usize, f64)> = {
-        use rayon::prelude::*;
-        e1_pairs.into_par_iter().map(eval_e1_pair).collect::<Result<Vec<_>, String>>()?
-    };
-    #[cfg(target_arch = "wasm32")]
     let amplitudes: Vec<(usize, usize, f64)> =
-        e1_pairs.into_iter().map(eval_e1_pair).collect::<Result<Vec<_>, String>>()?;
+        e1_pairs.into_par_iter().map(eval_e1_pair).collect::<Result<Vec<_>, String>>()?;
 
     Ok(LowNE1Table {
         z,

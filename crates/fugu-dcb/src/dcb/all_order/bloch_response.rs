@@ -73,49 +73,8 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
     let k_coul_max = cs.b_tensors.len().saturating_sub(1);
 
     let x_tilde_ph = &core.x_tilde_ph;
-    let v_rows_by_k: Vec<[(Vec<usize>, Vec<usize>); 2]> = (0..=cs.k_max)
-        .map(|k| {
-            let build_v = |par: usize| -> (Vec<usize>, Vec<usize>) {
-                let mut rows = Vec::new();
-                let mut row_of = vec![usize::MAX; nv];
-                for (im, slot) in row_of.iter_mut().enumerate().take(nv) {
-                    let m = cs.virt_indices[im];
-                    if (lv + cs.orbs[m].l) % 2 != par {
-                        continue;
-                    }
-                    let jm = cs.orbs[m].j;
-                    if (k as f64) < (jm - jv).abs() - 1.0e-9 || (k as f64) > jm + jv + 1.0e-9 {
-                        continue;
-                    }
-                    *slot = rows.len();
-                    rows.push(im);
-                }
-                (rows, row_of)
-            };
-            [build_v(0), build_v(1)]
-        })
-        .collect();
-
-    let t_ph_mats: Vec<[Mat<f64>; 2]> = (0..=cs.k_max)
-        .into_par_iter()
-        .map(|k| {
-            let build_par = |par: usize| -> Mat<f64> {
-                let blk = &x_tilde_ph[k][par];
-                let nc_act = blk.rows.len();
-                let mut t_mat = Mat::<f64>::zeros(nc_act, nc_act);
-                for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
-                    for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
-                        let val = core.t2_tilde.get(k, ib, ia, ir, in_);
-                        if val != 0.0 {
-                            t_mat[(r_idx, c_idx)] = val;
-                        }
-                    }
-                }
-                t_mat
-            };
-            [build_par(0), build_par(1)]
-        })
-        .collect();
+    let v_rows_by_k = build_v_rows_by_k(cs, lv, jv);
+    let t_ph_mats = build_t_ph_mats(cs, core);
 
     let core_kap_v: Vec<(usize, usize)> = (0..nc)
         .filter_map(|ib| {
@@ -124,182 +83,15 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
         })
         .collect();
 
-    let val_active_masks: Vec<Vec<(usize, usize)>> = (0..nc)
-        .into_par_iter()
-        .map(|ia| {
-            let a = cs.core_indices[ia];
-            let par_va = (lv + cs.orbs[a].l) % 2;
-            let mut entries = Vec::new();
-            for im in 0..nv {
-                let lm = cs.orbs[cs.virt_indices[im]].l;
-                let par_vm = (lv + lm) % 2;
-                for in_ in 0..nv {
-                    if (lm + cs.orbs[cs.virt_indices[in_]].l) % 2 != par_va {
-                        continue;
-                    }
-                    let col_an = ia * nv + in_;
-                    for k in 0..=cs.k_max {
-                        if v_rows_by_k[k][par_vm].1[im] != usize::MAX
-                            && x_tilde_ph[k][par_vm].row_of[col_an] != usize::MAX
-                        {
-                            let blk_idx = (k * nv + im) * nv + in_;
-                            let s2_idx = ((k * nc + ia) * nv + im) * nv + in_;
-                            entries.push((blk_idx, s2_idx));
-                        }
-                    }
-                }
-            }
-            entries
-        })
-        .collect();
-    let total_active_s2: usize = val_active_masks.iter().map(Vec::len).sum();
+    let (val_active_masks, total_active_s2) =
+        build_val_active_masks(cs, x_tilde_ph, lv, &v_rows_by_k);
 
     let do_iter_t1b = iterate_t1b && t4_cache.is_some();
     let use_pt = include_pt_in_s1 && !do_iter_t1b && t4_cache.is_none();
-    let hh_all_m: Vec<Vec<Vec<f64>>> = if use_pt {
-        vm_list
-            .iter()
-            .map(|&(_, m_orb)| {
-                (0..nc)
-                    .into_par_iter()
-                    .map(|ia| {
-                        compute_hh_ladder_for_hole_pair(cs, m_orb, cs.core_indices[ia], &core.t2)
-                    })
-                    .collect()
-            })
-            .collect()
+    let pt_cache = if use_pt {
+        ValencePtCache::build(cs, core, vm_list, &v_rows_by_k, &t_ph_mats, None)
     } else {
-        Vec::new()
-    };
-    type Ph1PtEntry = Option<(Mat<f64>, Vec<Mat<f64>>)>;
-    let ph1_pt_data: Vec<[Ph1PtEntry; 2]> = if use_pt {
-        (0..=cs.k_max)
-            .into_par_iter()
-            .map(|k| {
-                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
-                let build_par = |par: usize| -> Ph1PtEntry {
-                    let blk = &x_tilde_ph[k][par];
-                    let (v_rows, _) = &v_rows_by_k[k][par];
-                    let nv_act = v_rows.len();
-                    let nc_act = blk.rows.len();
-                    if nv_act == 0 || nc_act == 0 {
-                        return None;
-                    }
-                    let t_mat_t = t_ph_mats[k][par].transpose().to_owned();
-                    let x_m_list: Vec<Mat<f64>> = vm_list
-                        .iter()
-                        .map(|&(_, m_orb)| {
-                            let mut xm = Mat::<f64>::zeros(nv_act, nc_act);
-                            for (r_idx, &im_r) in v_rows.iter().enumerate() {
-                                let r_orb = cs.virt_indices[im_r];
-                                for (c_idx, &(ib, is_)) in blk.rows.iter().enumerate() {
-                                    let b = cs.core_indices[ib];
-                                    let s = cs.virt_indices[is_];
-                                    let xt = cs.x_tilde_k(k, r_orb, b, m_orb, s);
-                                    if xt != 0.0 {
-                                        let fac =
-                                            phase_f(cs.orbs[b].j + cs.orbs[s].j + (k as f64) + 1.0)
-                                                * inv_2k1;
-                                        xm[(r_idx, c_idx)] = fac * xt;
-                                    }
-                                }
-                            }
-                            xm
-                        })
-                        .collect();
-                    Some((t_mat_t, x_m_list))
-                };
-                [build_par(0), build_par(1)]
-            })
-            .collect()
-    } else {
-        Vec::new()
-    };
-
-    let eval_rhs_pt_all_m = |s2t: &DoublesTensor| -> Vec<f64> {
-        let mut rhs_pt = vec![0.0; vm_list.len()];
-        for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
-            for ia in 0..nc {
-                let a = cs.core_indices[ia];
-                let ea = cs.orbs[a].energy_au;
-                let ja = cs.orbs[a].j;
-                let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
-                for in_ in 0..nv {
-                    let tna = core.t1[ia * nv + in_];
-                    if tna == 0.0 {
-                        continue;
-                    }
-                    let s0 = s2t.get(0, 0, ia, pm, in_);
-                    if s0 != 0.0 {
-                        let en = cs.orbs[cs.virt_indices[in_]].energy_au;
-                        rhs_pt[loc_m] += fac * (ea - en) * tna * s0;
-                    }
-                }
-            }
-        }
-        let ph1_add: Vec<Vec<f64>> = (0..=cs.k_max)
-            .into_par_iter()
-            .map(|k| {
-                let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
-                let mut acc = vec![0.0; vm_list.len()];
-                for par in 0..2 {
-                    let Some((t_mat_t, x_m_list)) = &ph1_pt_data[k][par] else {
-                        continue;
-                    };
-                    let blk = &x_tilde_ph[k][par];
-                    let (v_rows, _) = &v_rows_by_k[k][par];
-                    let nv_act = v_rows.len();
-                    let nc_act = blk.rows.len();
-                    let mut s_mat = Mat::<f64>::zeros(nv_act, nc_act);
-                    for (r_idx, &im_r) in v_rows.iter().enumerate() {
-                        for (c_idx, &(ia, in_s)) in blk.rows.iter().enumerate() {
-                            let val = s2t.get(k, 0, ia, im_r, in_s);
-                            if val != 0.0 {
-                                s_mat[(r_idx, c_idx)] = val;
-                            }
-                        }
-                    }
-                    let st_mat = crate::linalg::matmul(&s_mat, t_mat_t);
-                    for (loc_m, xm) in x_m_list.iter().enumerate() {
-                        acc[loc_m] += inv_den * crate::linalg::frobenius_dot(xm, &st_mat);
-                    }
-                }
-                acc
-            })
-            .collect();
-        for v_k in ph1_add {
-            for loc_m in 0..vm_list.len() {
-                rhs_pt[loc_m] += v_k[loc_m];
-            }
-        }
-        let hh_add: Vec<f64> = (0..vm_list.len())
-            .into_par_iter()
-            .map(|loc_m| {
-                let mut sum = 0.0;
-                for (ia, hh_k) in hh_all_m[loc_m].iter().enumerate().take(nc) {
-                    for k in 0..=cs.k_max {
-                        let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
-                        let k_off = k * nv * nv;
-                        let mut s = 0.0;
-                        for im in 0..nv {
-                            let row = k_off + im * nv;
-                            for in_ in 0..nv {
-                                let st = s2t.get(k, 0, ia, im, in_);
-                                if st != 0.0 {
-                                    s += st * hh_k[row + in_];
-                                }
-                            }
-                        }
-                        sum += inv_den * s;
-                    }
-                }
-                sum
-            })
-            .collect();
-        for loc_m in 0..vm_list.len() {
-            rhs_pt[loc_m] += hh_add[loc_m];
-        }
-        rhs_pt
+        ValencePtCache::empty()
     };
 
     let u_norm = crate::linalg::dot(u_br.as_ref(), u_br.as_ref()).sqrt();
@@ -530,7 +322,14 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                     }
                 }
                 if use_pt && !use_t1b {
-                    let rhs_pt = eval_rhs_pt_all_m(&s2_tilde);
+                    let rhs_pt = pt_cache.eval_rhs_pt_all_m(
+                        cs,
+                        core,
+                        vm_list,
+                        two_jv_p1,
+                        &v_rows_by_k,
+                        &s2_tilde,
+                    );
                     for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
                         rhs_s1[pm] += rhs_pt[loc_m];
                     }

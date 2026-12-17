@@ -828,62 +828,44 @@ pub fn ccsd_isotope_shift_cached(
         })
     };
 
-    #[cfg(not(target_arch = "wasm32"))]
-    let table = if use_species_cache {
-        let dir = cache_dir.expect("checked cache_dir.is_some()");
-        let max_cached_l = states[0].l.max(states[1].l).max(1);
-        let key = (
-            env!("CARGO_PKG_VERSION"),
-            nucleus.z,
-            data.z_net,
-            reference_a,
-            reference.value,
-            max_cached_l,
-            basis.l_max,
-            basis.n_virt_per_kappa,
-            basis.n_spans,
-            basis.r_max,
-            basis.core_min_energy_au,
-        );
-        let inputs = serde_json::to_vec(&key)?;
-        let hash = crate::disk_cache::fnv1a(&inputs);
-        let path = dir.join(format!(
-            "ccsd_isotope_v3_z{}_aref{reference_a}_q{}_{hash:016x}.json",
-            nucleus.z,
-            data.z_net.saturating_sub(1),
-        ));
-        let cached = std::fs::read(&path)
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<CcsdIsotopeSpeciesCache>(&bytes).ok())
-            .filter(|tab| {
-                tab.z == nucleus.z
-                    && tab.z_net == data.z_net
-                    && tab.reference_a == reference_a
-                    && (tab.reference_radius_fm - reference.value).abs()
-                        <= 1e-12 * reference.value.abs().max(1.0)
-                    && tab.h_r2_fm2 > 0.0
-                    && tab.h_lambda > 0.0
-                    && requested_keys
-                        .iter()
-                        .all(|&(l, j2)| tab.channels.iter().any(|c| c.l == l && c.j2 == j2))
-            });
-        if let Some(tab) = cached {
-            tab
-        } else {
-            let tab = solve_table()?;
-            if let Ok(bytes) = serde_json::to_vec(&tab) {
-                let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
-            }
-            tab
-        }
-    } else {
-        solve_table()?
-    };
-    #[cfg(target_arch = "wasm32")]
-    let table = {
-        let _ = cache_dir;
-        solve_table()?
-    };
+    let max_cached_l = states[0].l.max(states[1].l).max(1);
+    let key = (
+        env!("CARGO_PKG_VERSION"),
+        nucleus.z,
+        data.z_net,
+        reference_a,
+        reference.value,
+        max_cached_l,
+        basis.l_max,
+        basis.n_virt_per_kappa,
+        basis.n_spans,
+        basis.r_max,
+        basis.core_min_energy_au,
+    );
+    let prefix = format!(
+        "ccsd_isotope_v3_z{}_aref{reference_a}_q{}",
+        nucleus.z,
+        data.z_net.saturating_sub(1),
+    );
+    let table = crate::disk_cache::load_or_compute_json(
+        cache_dir.filter(|_| use_species_cache),
+        &prefix,
+        &key,
+        false,
+        |tab: &CcsdIsotopeSpeciesCache| {
+            tab.z == nucleus.z
+                && tab.z_net == data.z_net
+                && tab.reference_a == reference_a
+                && (tab.reference_radius_fm - reference.value).abs()
+                    <= 1e-12 * reference.value.abs().max(1.0)
+                && tab.h_r2_fm2 > 0.0
+                && tab.h_lambda > 0.0
+                && requested_keys
+                    .iter()
+                    .all(|&(l, j2)| tab.channels.iter().any(|c| c.l == l && c.j2 == j2))
+        },
+        solve_table,
+    )?;
 
     let ch = [
         table

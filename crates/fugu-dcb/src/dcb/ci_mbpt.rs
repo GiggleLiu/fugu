@@ -1053,15 +1053,7 @@ impl CiSectorSolution {
     }
 }
 
-#[inline]
-pub(crate) fn phase_f(x: f64) -> f64 {
-    let n = x.round() as i32;
-    if n.rem_euclid(2) == 0 {
-        1.0
-    } else {
-        -1.0
-    }
-}
+pub(crate) use crate::angular::phase_f;
 
 /// Compute a real square-root factor `L` (`n x n`) such that `L^T L = (I + M_k(0))^{-1} = I - W_k(0)`
 /// directly from the PSD bare static polarization matrix `M_k(0)`.
@@ -3857,73 +3849,14 @@ pub fn solve_sector_1o_with_open_core(
     (csfs_2v, csfs_3p1h, energies_au, eigvecs)
 }
 
-fn brentq_clock<F: FnMut(f64) -> f64>(mut f: F, mut a: f64, mut b: f64, tol: f64) -> f64 {
-    let mut fa = f(a);
-    let mut fb = f(b);
-    if fa.abs() < tol {
+fn brentq_clock<F: FnMut(f64) -> f64>(mut f: F, a: f64, b: f64, tol: f64) -> f64 {
+    if f(a).abs() < tol {
         return a;
     }
-    if fb.abs() < tol {
+    if f(b).abs() < tol {
         return b;
     }
-    let mut c = a;
-    let mut fc = fa;
-    let mut d = b - a;
-    let mut e = d;
-    for _ in 0..80 {
-        if (fb > 0.0 && fc > 0.0) || (fb < 0.0 && fc < 0.0) {
-            c = a;
-            fc = fa;
-            d = b - a;
-            e = d;
-        }
-        if fc.abs() < fb.abs() {
-            a = b;
-            b = c;
-            c = a;
-            fa = fb;
-            fb = fc;
-            fc = fa;
-        }
-        let tol1 = 2.0 * f64::EPSILON * b.abs() + 0.5 * tol;
-        let xm = 0.5 * (c - b);
-        if xm.abs() <= tol1 || fb == 0.0 {
-            return b;
-        }
-        if e.abs() >= tol1 && fa.abs() > fb.abs() {
-            let s = fb / fa;
-            let (p, q) = if (a - c).abs() < 1.0e-15 {
-                (2.0 * xm * s, 1.0 - s)
-            } else {
-                let q0 = fa / fc;
-                let r = fb / fc;
-                (
-                    s * (2.0 * xm * q0 * (q0 - r) - (b - a) * (r - 1.0)),
-                    (q0 - 1.0) * (r - 1.0) * (s - 1.0),
-                )
-            };
-            let (p, q) = if p > 0.0 { (p, -q) } else { (-p, q) };
-            if 2.0 * p < (3.0 * xm * q - (tol1 * q).abs()).min((e * q).abs()) {
-                e = d;
-                d = p / q;
-            } else {
-                d = xm;
-                e = d;
-            }
-        } else {
-            d = xm;
-            e = d;
-        }
-        a = b;
-        fa = fb;
-        if d.abs() > tol1 {
-            b += d;
-        } else {
-            b += if xm >= 0.0 { tol1 } else { -tol1 };
-        }
-        fb = f(b);
-    }
-    b
+    crate::numerics::brentq(f, a, b, tol, 80)
 }
 
 /// Solve pure ab initio four-component relativistic divalent clock structure, E1 dipoles,

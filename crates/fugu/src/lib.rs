@@ -23,6 +23,7 @@ pub(crate) use fugu_core::linalg;
 pub(crate) use fugu_core::method;
 pub mod mqdt_fit;
 pub use fugu_core::nuclear_data;
+pub(crate) use fugu_core::numerics;
 pub use fugu_core::numerov;
 pub mod pair;
 pub mod pair_3d;

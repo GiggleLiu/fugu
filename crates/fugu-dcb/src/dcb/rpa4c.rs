@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use colmat::{Col, Mat};
 
 use crate::angular::{ck_j, wigner6j};
-use crate::dcb::bspline::{j_from_kappa, kappa_from_lj, l_from_kappa, DiracSpinor};
+use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::par::*;
 
@@ -95,590 +95,8 @@ impl Rpa4cSolution {
         excluded_core_shells: &[(usize, usize)],
         excluded_ranges_by_kappa: &BTreeMap<i32, (usize, usize)>,
     ) -> Self {
-        assert!(rank_l == 1 || rank_l == 2, "Only L=1 (E1) and L=2 (E2) RPA supported");
-        let nq = df.grid.n_quad();
-        if df.core_orbitals.is_empty() {
-            return Self {
-                rank_l,
-                omega_au,
-                is_imag: false,
-                alpha_core_au: 0.0,
-                beta_core_au: 0.0,
-                dv_dir: vec![0.0; nq],
-                channels: Vec::new(),
-                converged: true,
-                iterations: 0,
-                final_residual: 0.0,
-            };
-        }
-
-        // Virtual electron spinors (m >= n_core(kappa)) per channel kappa
-        let mut virt_by_kap: BTreeMap<i32, Vec<&DiracSpinor>> = BTreeMap::new();
-        for (&kap, spec) in &df.spectrum {
-            let n_occ = *df.n_core_by_kappa.get(&kap).unwrap_or(&0);
-            virt_by_kap.insert(kap, spec.iter().skip(n_occ).collect());
-        }
-
-        // Enumerate all multipole-allowed core -> virtual channel pairs
-        struct PairMeta {
-            core_idx: usize,
-            lp: usize,
-            jp: f64,
-            kap: i32,
-            c_l: f64,
-        }
-        let mut pairs: Vec<PairMeta> = Vec::new();
-        let l_max_avail =
-            df.spectrum.keys().map(|&k| crate::dcb::bspline::l_from_kappa(k)).max().unwrap_or(0);
-
-        for (oi, oa) in df.core_orbitals.iter().enumerate() {
-            let l_lo = oa.l.saturating_sub(rank_l);
-            let l_hi = (oa.l + rank_l).min(l_max_avail);
-            for lp in l_lo..=l_hi {
-                if !(oa.l + lp + rank_l).is_multiple_of(2) {
-                    continue;
-                }
-                let jps: Vec<f64> =
-                    if lp == 0 { vec![0.5] } else { vec![lp as f64 - 0.5, lp as f64 + 0.5] };
-                for jp in jps {
-                    let kap = kappa_from_lj(lp, jp);
-                    if !virt_by_kap.contains_key(&kap) {
-                        continue;
-                    }
-                    let c_l = ck_j(lp, jp, oa.l, oa.j, rank_l);
-                    if c_l.abs() > 1.0e-14 {
-                        pairs.push(PairMeta { core_idx: oi, lp, jp, kap, c_l });
-                    }
-                }
-            }
-        }
-
-        let n_pairs = pairs.len();
-        let r_pow: Vec<f64> = df.grid.r.iter().map(|&r| r.powi(rank_l as i32)).collect();
-        let w2 = omega_au * omega_au;
-        let sigma = omega_au.abs();
-        let has_freq = sigma > 1.0e-15;
-        let two_over_2l1 = 2.0 / ((2 * rank_l + 1) as f64);
-        let k_max_g = df.g_w.len() - 1;
-
-        let mut u_p: Vec<Vec<f64>> = vec![vec![0.0; nq]; n_pairs];
-        let mut u_q: Vec<Vec<f64>> = vec![vec![0.0; nq]; n_pairs];
-        let mut v_p: Vec<Vec<f64>> = vec![vec![0.0; nq]; n_pairs];
-        let mut v_q: Vec<Vec<f64>> = vec![vec![0.0; nq]; n_pairs];
-
-        // Exact coupled 2x2 diagonal resolvent for full-exchange TDHF-RPA:
-        //   D u_+ - sigma v = r_+  (where r_+ = -d - dV_dir[u_+] + K_X[u_+] + K_Y[u_+])
-        //   -sigma u_+ + D v = r_- (where r_- = +K_X[v] - K_Y[v])
-        // Inverting the 2x2 block for each virtual spinor |m> with gap de = e_m - e_a:
-        //   u_{+,m} = (de * r_{+,m} + sigma * r_{-,m}) / (de^2 - w^2)
-        //   v_m     = (sigma * r_{+,m} + de * r_{-,m}) / (de^2 - w^2)
-        let solve_channel_coupled = |kap: i32,
-                                     e_core: f64,
-                                     skip_range: (usize, usize),
-                                     rhs_up: &[f64],
-                                     rhs_uq: &[f64],
-                                     rhs_vp: &[f64],
-                                     rhs_vq: &[f64]|
-         -> (Vec<f64>, Vec<f64>, Vec<f64>, Vec<f64>) {
-            let virts = &virt_by_kap[&kap];
-            let w_up: Vec<f64> =
-                df.grid.w.iter().zip(rhs_up.iter()).map(|(&w, &r)| w * r).collect();
-            let w_uq: Vec<f64> =
-                df.grid.w.iter().zip(rhs_uq.iter()).map(|(&w, &r)| w * r).collect();
-            let (w_vp, w_vq) = if has_freq {
-                (
-                    df.grid.w.iter().zip(rhs_vp.iter()).map(|(&w, &r)| w * r).collect::<Vec<f64>>(),
-                    df.grid.w.iter().zip(rhs_vq.iter()).map(|(&w, &r)| w * r).collect::<Vec<f64>>(),
-                )
-            } else {
-                (Vec::new(), Vec::new())
-            };
-            let mut sol_up = vec![0.0; nq];
-            let mut sol_uq = vec![0.0; nq];
-            let mut sol_vp = vec![0.0; nq];
-            let mut sol_vq = vec![0.0; nq];
-            for (ord, vm) in virts.iter().enumerate() {
-                if ord >= skip_range.0 && ord < skip_range.1 {
-                    continue;
-                }
-                let de = vm.energy_au - e_core;
-                let denom = de * de - w2;
-                if denom.abs() < 1.0e-12 {
-                    continue;
-                }
-                let mut ov_u = 0.0;
-                for ((&vp, &wp), (&vq, &wq)) in
-                    vm.p.iter().zip(w_up.iter()).zip(vm.q.iter().zip(w_uq.iter()))
-                {
-                    ov_u += vp * wp + vq * wq;
-                }
-                if has_freq {
-                    let mut ov_v = 0.0;
-                    for ((&vp, &wp), (&vq, &wq)) in
-                        vm.p.iter().zip(w_vp.iter()).zip(vm.q.iter().zip(w_vq.iter()))
-                    {
-                        ov_v += vp * wp + vq * wq;
-                    }
-                    let fac_u = (de * ov_u + sigma * ov_v) / denom;
-                    let fac_v = (sigma * ov_u + de * ov_v) / denom;
-                    for iq in 0..nq {
-                        sol_up[iq] += fac_u * vm.p[iq];
-                        sol_uq[iq] += fac_u * vm.q[iq];
-                        sol_vp[iq] += fac_v * vm.p[iq];
-                        sol_vq[iq] += fac_v * vm.q[iq];
-                    }
-                } else {
-                    let fac_u = ov_u / de;
-                    for (dst, &vp) in sol_up.iter_mut().zip(vm.p.iter()) {
-                        *dst += fac_u * vp;
-                    }
-                    for (dst, &vq) in sol_uq.iter_mut().zip(vm.q.iter()) {
-                        *dst += fac_u * vq;
-                    }
-                }
-            }
-            (sol_up, sol_uq, sol_vp, sol_vq)
-        };
-
-        // Precompute static core-core Coulomb potentials `Y^k(a, b; r)` ONCE (independent of RPA iter)
-        let n_core = df.core_orbitals.len();
-        let mut yk_core_cache: BTreeMap<(usize, usize, usize), Vec<f64>> = BTreeMap::new();
-        for a in 0..n_core {
-            let oa = &df.core_orbitals[a];
-            for b in a..n_core {
-                let ob = &df.core_orbitals[b];
-                let k_lo = oa.l.abs_diff(ob.l);
-                let k_hi = (oa.l + ob.l).min(k_max_g);
-                let prod_ba: Vec<f64> =
-                    (0..nq).map(|i| ob.p[i] * oa.p[i] + ob.q[i] * oa.q[i]).collect();
-                for k in k_lo..=k_hi {
-                    if !(oa.l + ob.l + k).is_multiple_of(2) {
-                        continue;
-                    }
-                    let yk = df.grid.coulomb_potential_l(k, &prod_ba);
-                    yk_core_cache.insert((a, b, k), yk);
-                }
-            }
-        }
-
-        // Precompute collapsed X-block static radial kernels and non-zero Y-block angular couplings
-        // once per pair so each RPA iteration executes zero Wigner-6j or static Coulomb builds.
-        let x_kernels: Vec<Vec<(usize, Vec<f64>)>> = (0..n_pairs)
-            .into_par_iter()
-            .map(|idx| {
-                let pc = &pairs[idx];
-                let oa = &df.core_orbitals[pc.core_idx];
-                let mut list = Vec::new();
-                for (idx2, pc2) in pairs.iter().enumerate() {
-                    let ob = &df.core_orbitals[pc2.core_idx];
-                    let kx_lo = pc.lp.abs_diff(pc2.lp).max(oa.l.abs_diff(ob.l));
-                    let kx_hi = (pc.lp + pc2.lp).min(oa.l + ob.l).min(k_max_g);
-                    let mut kern = Vec::new();
-                    let (a_lo, b_hi) = if pc.core_idx <= pc2.core_idx {
-                        (pc.core_idx, pc2.core_idx)
-                    } else {
-                        (pc2.core_idx, pc.core_idx)
-                    };
-                    for k in kx_lo..=kx_hi {
-                        if !(pc.lp + pc2.lp + k).is_multiple_of(2)
-                            || !(oa.l + ob.l + k).is_multiple_of(2)
-                        {
-                            continue;
-                        }
-                        let w6 = wigner6j(pc.jp, rank_l as f64, oa.j, ob.j, k as f64, pc2.jp);
-                        if w6 == 0.0 {
-                            continue;
-                        }
-                        let p_int = (pc2.jp + ob.j + (k + rank_l) as f64).round() as i32;
-                        let ph = if p_int.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                        let coef_x = ph
-                            * w6
-                            * ck_j(pc.lp, pc.jp, pc2.lp, pc2.jp, k)
-                            * ck_j(ob.l, ob.j, oa.l, oa.j, k);
-                        if coef_x.abs() < 1.0e-15 {
-                            continue;
-                        }
-                        if let Some(yk) = yk_core_cache.get(&(a_lo, b_hi, k)) {
-                            if kern.is_empty() {
-                                kern = vec![0.0; nq];
-                            }
-                            for iq in 0..nq {
-                                kern[iq] += coef_x * yk[iq];
-                            }
-                        }
-                    }
-                    if !kern.is_empty() {
-                        list.push((idx2, kern));
-                    }
-                }
-                list
-            })
-            .collect();
-
-        // Group non-zero Y-block couplings by `(idx2, Vec<(k, coef_y)>)`
-        type YPairCouplings = Vec<(usize, Vec<(usize, f64)>)>;
-        let y_couplings: Vec<YPairCouplings> = (0..n_pairs)
-            .into_par_iter()
-            .map(|idx| {
-                let pc = &pairs[idx];
-                let oa = &df.core_orbitals[pc.core_idx];
-                let mut list = Vec::new();
-                for (idx2, pc2) in pairs.iter().enumerate() {
-                    let ob = &df.core_orbitals[pc2.core_idx];
-                    let ky_lo = pc.lp.abs_diff(ob.l).max(oa.l.abs_diff(pc2.lp));
-                    let ky_hi = (pc.lp + ob.l).min(oa.l + pc2.lp).min(k_max_g);
-                    let mut ks = Vec::new();
-                    for k in ky_lo..=ky_hi {
-                        if !(pc.lp + ob.l + k).is_multiple_of(2)
-                            || !(oa.l + pc2.lp + k).is_multiple_of(2)
-                        {
-                            continue;
-                        }
-                        let w6 = wigner6j(pc.jp, rank_l as f64, oa.j, pc2.jp, k as f64, ob.j);
-                        if w6 == 0.0 {
-                            continue;
-                        }
-                        let ph = if (k + rank_l + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
-                        let coef_y = ph
-                            * w6
-                            * ck_j(pc.lp, pc.jp, ob.l, ob.j, k)
-                            * ck_j(pc2.lp, pc2.jp, oa.l, oa.j, k);
-                        if coef_y.abs() >= 1.0e-15 {
-                            ks.push((k, coef_y));
-                        }
-                    }
-                    if !ks.is_empty() {
-                        list.push((idx2, ks));
-                    }
-                }
-                list
-            })
-            .collect();
-
-        // Self-consistent direct + exchange 4c TDHF-RPA iterations with Pulay DIIS acceleration
-        // solving the exact coupled `(A + B) u_+ - sigma v = -d`, `(A - B) v = sigma u_+` system.
-        type RpaState = (Vec<Vec<f64>>, Vec<Vec<f64>>, Vec<Vec<f64>>, Vec<Vec<f64>>);
-        struct PairUpdate {
-            sol_up: Vec<f64>,
-            sol_uq: Vec<f64>,
-            sol_vp: Vec<f64>,
-            sol_vq: Vec<f64>,
-            res_up: Vec<f64>,
-            res_uq: Vec<f64>,
-            res_vp: Vec<f64>,
-            res_vq: Vec<f64>,
-            du: f64,
-        }
-        let mut converged = false;
-        let mut iterations = 0usize;
-        let mut final_residual = 0.0_f64;
-        let diis_max = 6usize;
-        let mut diis_u: Vec<RpaState> = Vec::with_capacity(diis_max);
-        let mut diis_r: Vec<RpaState> = Vec::with_capacity(diis_max);
-
-        for iter in 0..70 {
-            iterations = iter + 1;
-            // Induced multipole radial density drho_L(r) = sum_{a, gamma} c_L (P_a u_P + Q_a u_Q)
-            let mut drho = vec![0.0; nq];
-            for (idx, pc) in pairs.iter().enumerate() {
-                let oa = &df.core_orbitals[pc.core_idx];
-                for iq in 0..nq {
-                    drho[iq] += pc.c_l * (oa.p[iq] * u_p[idx][iq] + oa.q[iq] * u_q[idx][iq]);
-                }
-            }
-            let phi_dir = df.grid.coulomb_potential_l(rank_l, &drho);
-            let dv_dir: Vec<f64> = phi_dir.iter().map(|&v| two_over_2l1 * v).collect();
-
-            let updated: Vec<PairUpdate> = (0..n_pairs)
-                .into_par_iter()
-                .map(|idx| {
-                    let pc = &pairs[idx];
-                    let oa = &df.core_orbitals[pc.core_idx];
-                    // Driving term for u_+: -c_L (r^L + dV_dir) * psi_a
-                    let mut rhs_up = vec![0.0; nq];
-                    let mut rhs_uq = vec![0.0; nq];
-                    let mut rhs_vp = vec![0.0; nq];
-                    let mut rhs_vq = vec![0.0; nq];
-                    for iq in 0..nq {
-                        let f = -pc.c_l * (r_pow[iq] + dv_dir[iq]);
-                        rhs_up[iq] = f * oa.p[iq];
-                        rhs_uq[iq] = f * oa.q[iq];
-                    }
-
-                    // Nonlocal X and Y exchange blocks:
-                    //   r_+ += +K_X[u_+] + K_Y[u_+]   (from A + B = D + V_dir - K_X - K_Y)
-                    //   r_- += +K_X[v]   - K_Y[v]     (from A - B = D         - K_X + K_Y)
-                    if iter > 0 {
-                        for (idx2, xk) in &x_kernels[idx] {
-                            let up_b = &u_p[*idx2];
-                            let uq_b = &u_q[*idx2];
-                            for iq in 0..nq {
-                                let f = xk[iq];
-                                rhs_up[iq] += f * up_b[iq];
-                                rhs_uq[iq] += f * uq_b[iq];
-                            }
-                            if has_freq {
-                                let vp_b = &v_p[*idx2];
-                                let vq_b = &v_q[*idx2];
-                                for iq in 0..nq {
-                                    let f = xk[iq];
-                                    rhs_vp[iq] += f * vp_b[iq];
-                                    rhs_vq[iq] += f * vq_b[iq];
-                                }
-                            }
-                        }
-                        for (idx2, ks) in &y_couplings[idx] {
-                            let ob = &df.core_orbitals[pairs[*idx2].core_idx];
-                            let up_b = &u_p[*idx2];
-                            let uq_b = &u_q[*idx2];
-                            let prod_ua: Vec<f64> =
-                                (0..nq).map(|i| up_b[i] * oa.p[i] + uq_b[i] * oa.q[i]).collect();
-                            let prod_va: Vec<f64> = if has_freq {
-                                let vp_b = &v_p[*idx2];
-                                let vq_b = &v_q[*idx2];
-                                (0..nq).map(|i| vp_b[i] * oa.p[i] + vq_b[i] * oa.q[i]).collect()
-                            } else {
-                                Vec::new()
-                            };
-                            for &(k, coef_y) in ks {
-                                let yk_u = df.grid.coulomb_potential_l(k, &prod_ua);
-                                for iq in 0..nq {
-                                    let f = coef_y * yk_u[iq];
-                                    rhs_up[iq] += f * ob.p[iq];
-                                    rhs_uq[iq] += f * ob.q[iq];
-                                }
-                                if has_freq {
-                                    let yk_v = df.grid.coulomb_potential_l(k, &prod_va);
-                                    for iq in 0..nq {
-                                        let f = coef_y * yk_v[iq];
-                                        rhs_vp[iq] -= f * ob.p[iq];
-                                        rhs_vq[iq] -= f * ob.q[iq];
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    let skip_range = if excluded_core_shells.contains(&(oa.n, oa.l)) {
-                        excluded_ranges_by_kappa.get(&pc.kap).copied().unwrap_or((0, 0))
-                    } else {
-                        (0, 0)
-                    };
-                    let (sol_up, sol_uq, sol_vp, sol_vq) = solve_channel_coupled(
-                        pc.kap,
-                        oa.energy_au,
-                        skip_range,
-                        &rhs_up,
-                        &rhs_uq,
-                        &rhs_vp,
-                        &rhs_vq,
-                    );
-                    let mut res_up = vec![0.0; nq];
-                    let mut res_uq = vec![0.0; nq];
-                    let mut res_vp = vec![0.0; nq];
-                    let mut res_vq = vec![0.0; nq];
-                    let mut diff2 = 0.0;
-                    for iq in 0..nq {
-                        let dup = sol_up[iq] - u_p[idx][iq];
-                        let duq = sol_uq[iq] - u_q[idx][iq];
-                        res_up[iq] = dup;
-                        res_uq[iq] = duq;
-                        let mut d2 = dup * dup + duq * duq;
-                        if has_freq {
-                            let dvp = sol_vp[iq] - v_p[idx][iq];
-                            let dvq = sol_vq[iq] - v_q[idx][iq];
-                            res_vp[iq] = dvp;
-                            res_vq[iq] = dvq;
-                            d2 += dvp * dvp + dvq * dvq;
-                        }
-                        diff2 += df.grid.w[iq] * d2;
-                    }
-                    PairUpdate {
-                        sol_up,
-                        sol_uq,
-                        sol_vp,
-                        sol_vq,
-                        res_up,
-                        res_uq,
-                        res_vp,
-                        res_vq,
-                        du: diff2.sqrt(),
-                    }
-                })
-                .collect();
-
-            let mut raw_up = Vec::with_capacity(n_pairs);
-            let mut raw_uq = Vec::with_capacity(n_pairs);
-            let mut raw_vp = Vec::with_capacity(n_pairs);
-            let mut raw_vq = Vec::with_capacity(n_pairs);
-            let mut res_up = Vec::with_capacity(n_pairs);
-            let mut res_uq = Vec::with_capacity(n_pairs);
-            let mut res_vp = Vec::with_capacity(n_pairs);
-            let mut res_vq = Vec::with_capacity(n_pairs);
-            let mut max_du = 0.0_f64;
-            for upd in updated {
-                max_du = max_du.max(upd.du);
-                raw_up.push(upd.sol_up);
-                raw_uq.push(upd.sol_uq);
-                raw_vp.push(upd.sol_vp);
-                raw_vq.push(upd.sol_vq);
-                res_up.push(upd.res_up);
-                res_uq.push(upd.res_uq);
-                res_vp.push(upd.res_vp);
-                res_vq.push(upd.res_vq);
-            }
-
-            final_residual = max_du;
-            if iter >= 2 && max_du < 1.0e-10 {
-                u_p = raw_up;
-                u_q = raw_uq;
-                v_p = raw_vp;
-                v_q = raw_vq;
-                converged = true;
-                break;
-            }
-
-            if iter == 0 {
-                u_p = raw_up;
-                u_q = raw_uq;
-                v_p = raw_vp;
-                v_q = raw_vq;
-            } else {
-                if diis_u.len() >= diis_max {
-                    diis_u.remove(0);
-                    diis_r.remove(0);
-                }
-                diis_u.push((raw_up.clone(), raw_uq.clone(), raw_vp.clone(), raw_vq.clone()));
-                diis_r.push((res_up, res_uq, res_vp, res_vq));
-
-                let m = diis_u.len();
-                let mut extrapolated: Option<RpaState> = None;
-                if m >= 2 {
-                    let mut b_mat = Mat::<f64>::zeros(m + 1, m + 1);
-                    let mut rhs = Col::<f64>::zeros(m + 1);
-                    for (i, ri) in diis_r.iter().enumerate() {
-                        for (j, rj) in diis_r.iter().enumerate().skip(i) {
-                            let mut dot = 0.0;
-                            for p_idx in 0..n_pairs {
-                                let rpi = &ri.0[p_idx];
-                                let rqi = &ri.1[p_idx];
-                                let rpj = &rj.0[p_idx];
-                                let rqj = &rj.1[p_idx];
-                                for iq in 0..nq {
-                                    dot += df.grid.w[iq] * (rpi[iq] * rpj[iq] + rqi[iq] * rqj[iq]);
-                                }
-                                if has_freq {
-                                    let rvpi = &ri.2[p_idx];
-                                    let rvqi = &ri.3[p_idx];
-                                    let rvpj = &rj.2[p_idx];
-                                    let rvqj = &rj.3[p_idx];
-                                    for iq in 0..nq {
-                                        dot += df.grid.w[iq]
-                                            * (rvpi[iq] * rvpj[iq] + rvqi[iq] * rvqj[iq]);
-                                    }
-                                }
-                            }
-                            b_mat[(i, j)] = dot;
-                            b_mat[(j, i)] = dot;
-                        }
-                        b_mat[(i, m)] = -1.0;
-                        b_mat[(m, i)] = -1.0;
-                    }
-                    rhs[m] = -1.0;
-                    if let Some(sol) = crate::linalg::lu_solve_vec(&b_mat, &rhs) {
-                        let sol_slice = crate::linalg::col_as_slice(&sol);
-                        let max_c =
-                            sol_slice[..m].iter().copied().map(f64::abs).fold(0.0_f64, f64::max);
-                        if max_c.is_finite() && max_c < 25.0 {
-                            let mut next_up = vec![vec![0.0; nq]; n_pairs];
-                            let mut next_uq = vec![vec![0.0; nq]; n_pairs];
-                            let mut next_vp = vec![vec![0.0; nq]; n_pairs];
-                            let mut next_vq = vec![vec![0.0; nq]; n_pairs];
-                            for (ui, &ci) in diis_u.iter().zip(sol_slice.iter()) {
-                                for p_idx in 0..n_pairs {
-                                    for iq in 0..nq {
-                                        next_up[p_idx][iq] += ci * ui.0[p_idx][iq];
-                                        next_uq[p_idx][iq] += ci * ui.1[p_idx][iq];
-                                        if has_freq {
-                                            next_vp[p_idx][iq] += ci * ui.2[p_idx][iq];
-                                            next_vq[p_idx][iq] += ci * ui.3[p_idx][iq];
-                                        }
-                                    }
-                                }
-                            }
-                            extrapolated = Some((next_up, next_uq, next_vp, next_vq));
-                        }
-                    }
-                }
-                if let Some((nup, nuq, nvp, nvq)) = extrapolated {
-                    u_p = nup;
-                    u_q = nuq;
-                    v_p = nvp;
-                    v_q = nvq;
-                } else {
-                    let mix = 0.6;
-                    for p_idx in 0..n_pairs {
-                        for iq in 0..nq {
-                            u_p[p_idx][iq] = (1.0 - mix) * u_p[p_idx][iq] + mix * raw_up[p_idx][iq];
-                            u_q[p_idx][iq] = (1.0 - mix) * u_q[p_idx][iq] + mix * raw_uq[p_idx][iq];
-                            if has_freq {
-                                v_p[p_idx][iq] =
-                                    (1.0 - mix) * v_p[p_idx][iq] + mix * raw_vp[p_idx][iq];
-                                v_q[p_idx][iq] =
-                                    (1.0 - mix) * v_q[p_idx][iq] + mix * raw_vq[p_idx][iq];
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Compute converged drho, dV_dir, alpha_L^core, beta_core
-        let mut drho = vec![0.0; nq];
-        let mut beta_core = 0.0;
-        for (idx, pc) in pairs.iter().enumerate() {
-            let oa = &df.core_orbitals[pc.core_idx];
-            for iq in 0..nq {
-                drho[iq] += pc.c_l * (oa.p[iq] * u_p[idx][iq] + oa.q[iq] * u_q[idx][iq]);
-                beta_core += (1.0 / 3.0)
-                    * df.grid.w[iq]
-                    * (u_p[idx][iq] * u_p[idx][iq] + u_q[idx][iq] * u_q[idx][iq]);
-            }
-        }
-        let phi_dir = df.grid.coulomb_potential_l(rank_l, &drho);
-        let dv_dir: Vec<f64> = phi_dir.iter().map(|&v| two_over_2l1 * v).collect();
-        let mut alpha_core = 0.0;
-        for iq in 0..nq {
-            alpha_core -= two_over_2l1 * df.grid.w[iq] * r_pow[iq] * drho[iq];
-        }
-
-        let channels = pairs
-            .into_iter()
-            .zip(u_p.into_iter().zip(u_q).zip(v_p.into_iter().zip(v_q)))
-            .map(|(pc, ((up, uq), (vp, vq)))| Rpa4cChannel {
-                core_idx: pc.core_idx,
-                lp: pc.lp,
-                jp: pc.jp,
-                kappa_p: pc.kap,
-                u_p: up,
-                u_q: uq,
-                v_p: vp,
-                v_q: vq,
-            })
-            .collect();
-
-        Self {
-            rank_l,
-            omega_au,
-            is_imag: false,
-            alpha_core_au: alpha_core,
-            beta_core_au: beta_core,
-            dv_dir,
-            channels,
-            converged,
-            iterations,
-            final_residual,
-        }
+        Rpa4cWorkspace::with_exclusions(df, rank_l, excluded_core_shells, excluded_ranges_by_kappa)
+            .solve_real(omega_au, None)
     }
 
     /// Apply the exact 4-component RPA-screened reduced multipole operator
@@ -887,6 +305,7 @@ struct Rpa4cPairMeta {
     jp: f64,
     kap: i32,
     c_l: f64,
+    skip_range: (usize, usize),
 }
 
 type Rpa4cYPairCouplings = Vec<(usize, Vec<(usize, f64)>)>;
@@ -918,14 +337,23 @@ impl<'a> Rpa4cWorkspace<'a> {
     /// Precompute all frequency-independent four-component TDHF-RPA kernels for multipole rank
     /// `rank_l` (`1` = E1 dipole, `2` = E2 quadrupole).
     pub fn new(df: &'a DiracFockAtom, rank_l: usize) -> Self {
+        Self::with_exclusions(df, rank_l, &[], &BTreeMap::new())
+    }
+
+    fn with_exclusions(
+        df: &'a DiracFockAtom,
+        rank_l: usize,
+        excluded_core_shells: &[(usize, usize)],
+        excluded_ranges_by_kappa: &BTreeMap<i32, (usize, usize)>,
+    ) -> Self {
         assert!(rank_l == 1 || rank_l == 2, "Only L=1 (E1) and L=2 (E2) RPA supported");
         let radial_field = df.grid.r.iter().map(|&r| r.powi(rank_l as i32)).collect();
-        let virt_by_kap = df
+        let virt_by_kap: BTreeMap<i32, Vec<RpaVirtual<'_>>> = df
             .spectrum
             .iter()
             .map(|(&kap, spec)| {
                 let occupied = df.n_core_by_kappa.get(&kap).copied().unwrap_or(0);
-                let virtuals = spec
+                let virtuals: Vec<RpaVirtual<'_>> = spec
                     .iter()
                     .skip(occupied)
                     .map(|v| RpaVirtual { energy_au: v.energy_au, p: &v.p, q: &v.q })
@@ -934,20 +362,11 @@ impl<'a> Rpa4cWorkspace<'a> {
             })
             .collect();
         let core_ids: Vec<usize> = (0..df.core_orbitals.len()).collect();
-        Self::with_orbitals(df, rank_l, radial_field, &core_ids, virt_by_kap)
-    }
-
-    fn with_orbitals(
-        df: &'a DiracFockAtom,
-        rank_l: usize,
-        radial_field: Vec<f64>,
-        core_ids: &[usize],
-        virt_by_kap: BTreeMap<i32, Vec<RpaVirtual<'a>>>,
-    ) -> Self {
         let nq = df.grid.n_quad();
         let mut pairs: Vec<Rpa4cPairMeta> = Vec::new();
-        for &core_idx in core_ids {
+        for &core_idx in &core_ids {
             let core = &df.core_orbitals[core_idx];
+            let is_excl = excluded_core_shells.contains(&(core.n, core.l));
             for (&kap, virtuals) in &virt_by_kap {
                 if virtuals.is_empty() {
                     continue;
@@ -955,7 +374,12 @@ impl<'a> Rpa4cWorkspace<'a> {
                 let (lp, jp) = (l_from_kappa(kap), j_from_kappa(kap));
                 let c_l = ck_j(lp, jp, core.l, core.j, rank_l);
                 if c_l.abs() > 1.0e-14 {
-                    pairs.push(Rpa4cPairMeta { core_idx, lp, jp, kap, c_l });
+                    let skip_range = if is_excl {
+                        excluded_ranges_by_kappa.get(&kap).copied().unwrap_or((0, 0))
+                    } else {
+                        (0, 0)
+                    };
+                    pairs.push(Rpa4cPairMeta { core_idx, lp, jp, kap, c_l, skip_range });
                 }
             }
         }
@@ -1132,6 +556,7 @@ impl<'a> Rpa4cWorkspace<'a> {
 
         let solve_channel_coupled = |kap: i32,
                                      e_core: f64,
+                                     skip_range: (usize, usize),
                                      rhs_up: &[f64],
                                      rhs_uq: &[f64],
                                      rhs_vp: &[f64],
@@ -1154,7 +579,10 @@ impl<'a> Rpa4cWorkspace<'a> {
             let mut sol_uq = vec![0.0; nq];
             let mut sol_vp = vec![0.0; nq];
             let mut sol_vq = vec![0.0; nq];
-            for vm in virts {
+            for (ord, vm) in virts.iter().enumerate() {
+                if ord >= skip_range.0 && ord < skip_range.1 {
+                    continue;
+                }
                 let de = vm.energy_au - e_core;
                 let denom = de * de - w2;
                 if denom.abs() < 1.0e-12 {
@@ -1303,6 +731,7 @@ impl<'a> Rpa4cWorkspace<'a> {
                     let (sol_up, sol_uq, sol_vp, sol_vq) = solve_channel_coupled(
                         pc.kap,
                         oa.energy_au,
+                        pc.skip_range,
                         &rhs_up,
                         &rhs_uq,
                         &rhs_vp,

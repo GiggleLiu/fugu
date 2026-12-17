@@ -11,6 +11,7 @@ mod operator;
 
 pub(in crate::dcb) use hamiltonian::{bare_2p_ci_eigenstates_with, DeaHoleContext};
 pub use hamiltonian::{DeaHamiltonian, DeaPair, DeaRightRoot, DeaRoot, DeaTriple};
+pub(in crate::dcb) use operator::bare_2p_reduced_transition;
 pub(crate) use operator::biorthogonal_reduced_magnitude;
 #[doc(hidden)]
 pub use operator::{bare_2p_reduced_expectation, coherent_2p_virtual_1rdm};

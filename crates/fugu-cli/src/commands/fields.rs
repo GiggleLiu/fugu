@@ -13,18 +13,11 @@ use fugu::{
     AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, Method, StateSpec, TweezerBeam,
 };
 
+use super::validate_magnetic_projection;
 use crate::{
     load_species, parse_field_state, refuse_f, resolve_species_and_state, with_methods, Cli,
     Commands,
 };
-
-fn validate_magnetic_projection(flag: &str, m: f64, j: f64) -> Result<()> {
-    ensure!(
-        m.is_finite() && m.abs() <= j + 1.0e-9 && ((j - m) - (j - m).round()).abs() < 1.0e-6,
-        "invalid magnetic projection {flag}={m} for J={j} (expected -J..=J in integer steps)"
-    );
-    Ok(())
-}
 
 pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
     match &cli.command {

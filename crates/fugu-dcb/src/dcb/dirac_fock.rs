@@ -832,6 +832,42 @@ impl DiracFockAtom {
         }
         c1 * self.radial_dipole_4c(a, b)
     }
+
+    /// Low-rank symmetric eigendecomposition factors `L_k` (`nq x r_k`) of the weighted Coulomb
+    /// kernels `G_w[k] = L_k L_k^T` for `k = 0..=k_max`, retaining modes above `lam_max * rank_tol`.
+    pub(crate) fn coulomb_low_rank_factors(&self, k_max: usize, rank_tol: f64) -> Vec<Mat<f64>> {
+        let nq = self.grid.n_quad();
+        (0..=k_max)
+            .into_par_iter()
+            .map(|k| {
+                let gk = if k < self.g_w.len() {
+                    self.g_w[k].clone()
+                } else {
+                    self.grid.weighted_coulomb_kernel(k)
+                };
+                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&gk);
+                let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
+                let cut = lam_max * rank_tol;
+                let mut kept: Vec<(f64, usize)> = eig_vals
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, &lam)| lam > cut)
+                    .map(|(i, &lam)| (lam, i))
+                    .collect();
+                kept.sort_by(|a, b| b.0.total_cmp(&a.0));
+                let mut l_mat = Mat::<f64>::zeros(nq, kept.len());
+                for (col, &(lam, ev_idx)) in kept.iter().enumerate() {
+                    let s = lam.sqrt();
+                    let src = crate::linalg::mat_col_as_slice(&eig_vecs, ev_idx);
+                    let dst = crate::linalg::mat_col_as_slice_mut(&mut l_mat, col);
+                    for (d, &v) in dst.iter_mut().zip(src.iter()) {
+                        *d = s * v;
+                    }
+                }
+                l_mat
+            })
+            .collect()
+    }
 }
 
 #[cfg(test)]

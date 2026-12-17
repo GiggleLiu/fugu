@@ -26,8 +26,6 @@ use crate::constants::HA_TO_CM;
 use colmat::Mat;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-#[cfg(not(target_arch = "wasm32"))]
-use std::fs;
 use std::path::Path;
 
 /// Basis and operator settings for the ab initio closed-channel E1 decay table.
@@ -706,7 +704,6 @@ pub fn solve_closed_channel_e1(
 }
 
 /// Load the closed-channel E1 table from disk cache, or solve and cache it on a miss.
-#[cfg(not(target_arch = "wasm32"))]
 pub fn solve_closed_channel_e1_cached(
     z: u32,
     mass_number: u32,
@@ -715,39 +712,13 @@ pub fn solve_closed_channel_e1_cached(
     cfg: &ClosedChannelE1Config,
     cache_dir: Option<&Path>,
 ) -> Result<ClosedChannelE1Table, String> {
-    let solve = || solve_closed_channel_e1(z, mass_number, ip_cm, excited_core_thresholds_cm, cfg);
-    let Some(dir) = cache_dir.filter(|_| closed_channel_e1_supported(z)) else {
-        return solve();
-    };
-    let inputs =
-        serde_json::to_vec(&(cfg, ip_cm, excited_core_thresholds_cm)).map_err(|e| e.to_string())?;
-    let hash = crate::disk_cache::fnv1a(&inputs);
-    let path = dir.join(format!("divalent_closed_e1_v1_z{z}_a{mass_number}_{hash:016x}.json"));
-    if let Ok(bytes) = fs::read(&path) {
-        if let Ok(table) = serde_json::from_slice::<ClosedChannelE1Table>(&bytes) {
-            if table.z == z && table.mass_number == mass_number {
-                return Ok(table);
-            }
-        }
-    }
-    let table = solve()?;
-    if let Ok(bytes) = serde_json::to_vec(&table) {
-        if let Ok(cached) = serde_json::from_slice::<ClosedChannelE1Table>(&bytes) {
-            let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
-            return Ok(cached);
-        }
-    }
-    Ok(table)
-}
-
-#[cfg(target_arch = "wasm32")]
-pub fn solve_closed_channel_e1_cached(
-    z: u32,
-    mass_number: u32,
-    ip_cm: f64,
-    excited_core_thresholds_cm: &BTreeMap<String, f64>,
-    cfg: &ClosedChannelE1Config,
-    _cache_dir: Option<&Path>,
-) -> Result<ClosedChannelE1Table, String> {
-    solve_closed_channel_e1(z, mass_number, ip_cm, excited_core_thresholds_cm, cfg)
+    let prefix = format!("divalent_closed_e1_v1_z{z}_a{mass_number}");
+    crate::disk_cache::load_or_compute_json(
+        cache_dir.filter(|_| closed_channel_e1_supported(z)),
+        &prefix,
+        &(cfg, ip_cm, excited_core_thresholds_cm),
+        true,
+        |table: &ClosedChannelE1Table| table.z == z && table.mass_number == mass_number,
+        || solve_closed_channel_e1(z, mass_number, ip_cm, excited_core_thresholds_cm, cfg),
+    )
 }

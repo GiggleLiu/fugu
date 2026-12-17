@@ -130,81 +130,10 @@ pub struct MqdtFitResult {
     pub model: Option<PoleSafeMqdtModel>,
 }
 
-#[inline]
-fn wrap_half(x: f64) -> f64 {
-    (x + 0.5).rem_euclid(1.0) - 0.5
-}
+use crate::numerics::wrap_half;
 
-fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f64 {
-    let mut fa = f(a);
-    let mut fb = f(b);
-    if fa * fb > 0.0 {
-        return 0.5 * (a + b);
-    }
-    let mut c = a;
-    let mut fc = fa;
-    let mut d = b - a;
-    let mut e = d;
-    for _ in 0..100 {
-        if fb * fc > 0.0 {
-            c = a;
-            fc = fa;
-            d = b - a;
-            e = d;
-        }
-        if fc.abs() < fb.abs() {
-            a = b;
-            b = c;
-            c = a;
-            fa = fb;
-            fb = fc;
-            fc = fa;
-        }
-        let tol1 = 2.0 * f64::EPSILON * b.abs() + 0.5 * tol;
-        let xm = 0.5 * (c - b);
-        if xm.abs() <= tol1 || fb == 0.0 {
-            return b;
-        }
-        if e.abs() >= tol1 && fa.abs() > fb.abs() {
-            let s = fb / fa;
-            let (mut p, mut q) = if (a - c).abs() < 1.0e-15 {
-                (2.0 * xm * s, 1.0 - s)
-            } else {
-                let q0 = fa / fc;
-                let r0 = fb / fc;
-                (
-                    s * (2.0 * xm * q0 * (q0 - r0) - (b - a) * (r0 - 1.0)),
-                    (q0 - 1.0) * (r0 - 1.0) * (s - 1.0),
-                )
-            };
-            if p > 0.0 {
-                q = -q;
-            } else {
-                p = -p;
-            }
-            let min1 = 3.0 * xm * q - (tol1 * q).abs();
-            let min2 = (e * q).abs();
-            if 2.0 * p < min1.min(min2) && q.abs() > 1.0e-30 {
-                e = d;
-                d = p / q;
-            } else {
-                d = xm;
-                e = d;
-            }
-        } else {
-            d = xm;
-            e = d;
-        }
-        a = b;
-        fa = fb;
-        if d.abs() > tol1 {
-            b += d;
-        } else {
-            b += if xm > 0.0 { tol1 } else { -tol1 };
-        }
-        fb = f(b);
-    }
-    b
+fn brentq(f: impl FnMut(f64) -> f64, a: f64, b: f64, tol: f64) -> f64 {
+    crate::numerics::brentq(f, a, b, tol, 100)
 }
 
 /// Circular mean asymptotic quantum defect `mu_ref in [0, 1)` from the top third of training levels.

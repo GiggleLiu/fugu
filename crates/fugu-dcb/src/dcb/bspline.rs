@@ -31,37 +31,7 @@ pub struct DiracSpinor {
     pub coeffs: Vec<f64>,
 }
 
-/// Helper: orbital angular momentum `l` from Dirac `kappa`.
-#[inline]
-pub fn l_from_kappa(kappa: i32) -> usize {
-    if kappa > 0 {
-        kappa as usize
-    } else {
-        (-kappa - 1) as usize
-    }
-}
-
-/// Helper: total angular momentum `j = |kappa| - 1/2`.
-#[inline]
-pub fn j_from_kappa(kappa: i32) -> f64 {
-    (kappa.unsigned_abs() as f64) - 0.5
-}
-
-/// Helper: lower-component orbital angular momentum `l_bar = l(-kappa)`.
-#[inline]
-pub fn l_bar_from_kappa(kappa: i32) -> usize {
-    l_from_kappa(-kappa)
-}
-
-/// Helper: Dirac `kappa` from `(l, j)`.
-#[inline]
-pub fn kappa_from_lj(l: usize, j: f64) -> i32 {
-    if j > l as f64 {
-        -((l + 1) as i32)
-    } else {
-        l as i32
-    }
-}
+pub use crate::angular::{j_from_kappa, kappa_from_lj, l_bar_from_kappa, l_from_kappa};
 
 /// Open B-spline radial grid on `[0, r_max]` with sinh knot grading and span-wise
 /// Gauss-Legendre quadrature + precomputed piecewise cumulative integration matrices.

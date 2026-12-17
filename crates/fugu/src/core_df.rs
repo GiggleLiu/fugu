@@ -10,7 +10,7 @@ use anyhow::Result;
 use colmat::{Col, Mat, Scale};
 use serde::{Deserialize, Serialize};
 
-use crate::angular::{c_rel_exchange, ck_j, wigner6j};
+use crate::angular::{c_rel_exchange, ck_j, phase_f, phase_i32, wigner6j};
 use crate::constants::core_config_for_z_net;
 use crate::fedvr::FeDvr;
 
@@ -80,13 +80,7 @@ pub struct RelativisticCoreData {
     pub brueckner: Vec<BruecknerChannel>,
 }
 
-fn kappa_for(l: usize, j: f64) -> i32 {
-    if j > l as f64 {
-        -((l + 1) as i32)
-    } else {
-        l as i32
-    }
-}
+use crate::angular::kappa_from_lj as kappa_for;
 
 fn rel_core_subshells(z: u32, z_net: u32) -> Vec<(usize, usize, f64, i32)> {
     let mut out = Vec::new();
@@ -669,10 +663,11 @@ pub fn solve_rel_rpa_core(
 /// Apply the full nonlocal relativistic RPA-screened reduced electric-dipole (`L = 1`) operator
 /// `(d_RPA_red | psi2>)` mapping `(l2, j2)` into `(l1, j1)` on the FE-DVR grid.
 ///
-/// Includes bare `r`, direct Hartree screening `dV_dir(r)`, and exact Wigner-6j `X`/`Y` exchange
-/// screening `dV_ex[u]`. Taking `psi1^T result` equals `<1 || d_RPA || 2>` in `e a0`.
+/// Apply the full nonlocal relativistic RPA-screened reduced electric-multipole (`rank = 1` E1
+/// or `rank = 2` E2) operator mapping `(l2, j2)` into `(l1, j1)` on the FE-DVR grid.
 #[allow(clippy::too_many_arguments)]
-pub fn apply_rpa_dipole_to_vec(
+fn apply_rpa_multipole_to_vec(
+    rank: usize,
     lv1: usize,
     jv1: f64,
     lv2: usize,
@@ -685,13 +680,17 @@ pub fn apply_rpa_dipole_to_vec(
     rpa_u: &[RpaResponseChannel],
 ) -> Col<f64> {
     let n = grid.n();
-    let c1 = ck_j(lv1, jv1, lv2, jv2, 1);
-    if c1.abs() < 1.0e-14 {
+    let cl = ck_j(lv1, jv1, lv2, jv2, rank);
+    if cl.abs() < 1.0e-14 {
         return Col::zeros(n);
     }
+    let rank_f = rank as f64;
+    let rank_i = rank as i32;
     let mut out = Col::<f64>::zeros(n);
     for i in 0..n {
-        out[i] = c1 * (grid.r[i] + dv_dir[i]) * psi2[i];
+        let r_pow = if rank == 1 { grid.r[i] } else { grid.r[i].powi(rank_i) };
+        let dv = dv_dir.get(i).copied().unwrap_or(0.0);
+        out[i] = cl * (r_pow + dv) * psi2[i];
     }
     if rpa_u.is_empty() {
         return out;
@@ -707,12 +706,11 @@ pub fn apply_rpa_dipole_to_vec(
             if !(lv1 + item.lp + k).is_multiple_of(2) || !(lv2 + ob.l + k).is_multiple_of(2) {
                 continue;
             }
-            let w6 = wigner6j(jv1, 1.0, jv2, ob.j, k as f64, item.jp);
+            let w6 = wigner6j(jv1, rank_f, jv2, ob.j, k as f64, item.jp);
             if w6 == 0.0 {
                 continue;
             }
-            let p_int = (item.jp + ob.j + k as f64 + 1.0).round() as i32;
-            let ph = if p_int.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+            let ph = phase_f(item.jp + ob.j + k as f64 + rank_f);
             let coef =
                 ph * w6 * ck_j(lv1, jv1, item.lp, item.jp, k) * ck_j(ob.l, ob.j, lv2, jv2, k);
             if coef.abs() > 1.0e-14 {
@@ -730,11 +728,11 @@ pub fn apply_rpa_dipole_to_vec(
             if !(lv1 + ob.l + k).is_multiple_of(2) || !(lv2 + item.lp + k).is_multiple_of(2) {
                 continue;
             }
-            let w6 = wigner6j(jv1, 1.0, jv2, item.jp, k as f64, ob.j);
+            let w6 = wigner6j(jv1, rank_f, jv2, item.jp, k as f64, ob.j);
             if w6 == 0.0 {
                 continue;
             }
-            let ph = if k.is_multiple_of(2) { 1.0 } else { -1.0 };
+            let ph = phase_i32((k + rank - 1) as i32);
             let coef =
                 ph * w6 * ck_j(lv1, jv1, ob.l, ob.j, k) * ck_j(item.lp, item.jp, lv2, jv2, k);
             if coef.abs() > 1.0e-14 {
@@ -747,6 +745,27 @@ pub fn apply_rpa_dipole_to_vec(
         }
     }
     out
+}
+
+/// Apply the full nonlocal relativistic RPA-screened reduced electric-dipole (`L = 1`) operator
+/// `(d_RPA_red | psi2>)` mapping `(l2, j2)` into `(l1, j1)` on the FE-DVR grid.
+///
+/// Includes bare `r`, direct Hartree screening `dV_dir(r)`, and exact Wigner-6j `X`/`Y` exchange
+/// screening `dV_ex[u]`. Taking `psi1^T result` equals `<1 || d_RPA || 2>` in `e a0`.
+#[allow(clippy::too_many_arguments)]
+pub fn apply_rpa_dipole_to_vec(
+    lv1: usize,
+    jv1: f64,
+    lv2: usize,
+    jv2: f64,
+    psi2: &[f64],
+    grid: &FeDvr,
+    g_k: &[Mat<f64>],
+    orbitals: &[CoreOrbital],
+    dv_dir: &[f64],
+    rpa_u: &[RpaResponseChannel],
+) -> Col<f64> {
+    apply_rpa_multipole_to_vec(1, lv1, jv1, lv2, jv2, psi2, grid, g_k, orbitals, dv_dir, rpa_u)
 }
 
 /// Apply the full nonlocal relativistic RPA-screened reduced electric-quadrupole (`L = 2`) operator
@@ -764,71 +783,7 @@ pub fn apply_rpa_quadrupole_to_vec(
     dv2_dir: &[f64],
     rpa_q_u: &[RpaResponseChannel],
 ) -> Col<f64> {
-    let n = grid.n();
-    let c2 = ck_j(lv1, jv1, lv2, jv2, 2);
-    if c2.abs() < 1.0e-14 {
-        return Col::zeros(n);
-    }
-    let mut out = Col::<f64>::zeros(n);
-    for i in 0..n {
-        let r = grid.r[i];
-        let dv = dv2_dir.get(i).copied().unwrap_or(0.0);
-        out[i] = c2 * (r * r + dv) * psi2[i];
-    }
-    if rpa_q_u.is_empty() {
-        return out;
-    }
-
-    let k_max = g_k.len() - 1;
-    for item in rpa_q_u {
-        let ob = &orbitals[item.oi];
-        // Direct-order exchange X block (L = 2)
-        let kx_lo = lv1.abs_diff(item.lp).max(lv2.abs_diff(ob.l));
-        let kx_hi = (lv1 + item.lp).min(lv2 + ob.l).min(k_max);
-        for (k, gk) in g_k.iter().enumerate().take(kx_hi + 1).skip(kx_lo) {
-            if !(lv1 + item.lp + k).is_multiple_of(2) || !(lv2 + ob.l + k).is_multiple_of(2) {
-                continue;
-            }
-            let w6 = wigner6j(jv1, 2.0, jv2, ob.j, k as f64, item.jp);
-            if w6 == 0.0 {
-                continue;
-            }
-            let p_int = (item.jp + ob.j + k as f64 + 2.0).round() as i32;
-            let ph = if p_int.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-            let coef =
-                ph * w6 * ck_j(lv1, jv1, item.lp, item.jp, k) * ck_j(ob.l, ob.j, lv2, jv2, k);
-            if coef.abs() > 1.0e-14 {
-                let prod = Col::from_fn(n, |i| ob.psi[i] * psi2[i]);
-                let yk = crate::linalg::matvec(gk, &prod);
-                for i in 0..n {
-                    out[i] -= coef * item.u[i] * yk[i];
-                }
-            }
-        }
-        // Crossed-order exchange Y block (L = 2)
-        let ky_lo = lv1.abs_diff(ob.l).max(lv2.abs_diff(item.lp));
-        let ky_hi = (lv1 + ob.l).min(lv2 + item.lp).min(k_max);
-        for (k, gk) in g_k.iter().enumerate().take(ky_hi + 1).skip(ky_lo) {
-            if !(lv1 + ob.l + k).is_multiple_of(2) || !(lv2 + item.lp + k).is_multiple_of(2) {
-                continue;
-            }
-            let w6 = wigner6j(jv1, 2.0, jv2, item.jp, k as f64, ob.j);
-            if w6 == 0.0 {
-                continue;
-            }
-            let ph = if (k + 1).is_multiple_of(2) { 1.0 } else { -1.0 };
-            let coef =
-                ph * w6 * ck_j(lv1, jv1, ob.l, ob.j, k) * ck_j(item.lp, item.jp, lv2, jv2, k);
-            if coef.abs() > 1.0e-14 {
-                let prod = Col::from_fn(n, |i| item.u[i] * psi2[i]);
-                let yk = crate::linalg::matvec(gk, &prod);
-                for i in 0..n {
-                    out[i] -= coef * ob.psi[i] * yk[i];
-                }
-            }
-        }
-    }
-    out
+    apply_rpa_multipole_to_vec(2, lv1, jv1, lv2, jv2, psi2, grid, g_k, orbitals, dv2_dir, rpa_q_u)
 }
 
 /// Solve the static coupled relativistic `j`-subshell RPA electric-quadrupole (`L = 2`)
@@ -1085,39 +1040,166 @@ fn sym_mat(m: &Mat<f64>) -> Mat<f64> {
     crate::linalg::symmetrize(m)
 }
 
-fn gauss_legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
-    let mut jmat = Mat::<f64>::zeros(n, n);
-    for i in 0..(n - 1) {
-        let k = (i + 1) as f64;
-        let b = k / (4.0 * k * k - 1.0).sqrt();
-        jmat[(i, i + 1)] = b;
-        jmat[(i + 1, i)] = b;
-    }
-    let (evals, evecs) = crate::linalg::symmetric_eigen(&jmat);
-    let weights: Vec<f64> = (0..n).map(|i| 2.0 * evecs[(0, i)].powi(2)).collect();
-    (evals, weights)
+use crate::numerics::gauss_legendre;
+
+fn brentq_simple(f: impl FnMut(f64) -> f64, a: f64, b: f64) -> f64 {
+    crate::numerics::bisect(f, a, b, 1.0e-10, 1.0e-12, 50)
 }
 
-fn brentq_simple(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64) -> f64 {
-    let mut fa = f(a);
-    let fb = f(b);
-    if fa * fb > 0.0 {
-        return 0.5 * (a + b);
+struct K0Pi0Term {
+    fac: f64,
+    de: Vec<f64>,
+    prod: Mat<f64>,
+}
+
+/// Shared rational Gauss-Legendre `k = 0` dynamical GW (RPA) self-energy kernel with exact
+/// Cauchy half-residue used by both monovalent Brueckner (`core_df`) and divalent CI+MBPT (`ci_rpa`).
+pub(crate) struct K0DynGwKernel {
+    n: usize,
+    omegas: Vec<f64>,
+    w_om: Vec<f64>,
+    pi0_terms: Vec<K0Pi0Term>,
+    g0: Mat<f64>,
+    eye: Mat<f64>,
+    pauli_gamma0: f64,
+    dw0_dyn: Vec<Mat<f64>>,
+    dw0_0: Mat<f64>,
+}
+
+impl K0DynGwKernel {
+    pub(crate) fn new<'a>(
+        n: usize,
+        g0: &Mat<f64>,
+        n_quad: usize,
+        pauli_gamma0: f64,
+        terms: impl IntoIterator<Item = (&'a [f64], f64, f64, &'a [f64], &'a Mat<f64>)>,
+    ) -> Self {
+        let s_scale = 2.5_f64;
+        let (xg, wg) = gauss_legendre(n_quad);
+        let omegas: Vec<f64> = xg.iter().map(|&x| s_scale * (1.0 + x) / (1.0 - x)).collect();
+        let w_om: Vec<f64> = xg
+            .iter()
+            .zip(wg.iter())
+            .map(|(&x, &w)| (2.0 * s_scale / ((1.0 - x) * (1.0 - x))) * w)
+            .collect();
+
+        let pi0_terms: Vec<K0Pi0Term> = terms
+            .into_iter()
+            .map(|(psi_occ, e_occ, ck, evals_virt, evecs_virt)| {
+                let de: Vec<f64> = evals_virt.iter().map(|&e| e - e_occ).collect();
+                let nv = evecs_virt.ncols();
+                let mut prod = Mat::<f64>::zeros(n, nv);
+                for col in 0..nv {
+                    for row in 0..n {
+                        prod[(row, col)] = psi_occ[row] * evecs_virt[(row, col)];
+                    }
+                }
+                K0Pi0Term { fac: -2.0 * ck * ck, de, prod }
+            })
+            .collect();
+
+        let eye = Mat::<f64>::identity(n, n);
+        let mut kernel = Self {
+            n,
+            omegas,
+            w_om,
+            pi0_terms,
+            g0: g0.clone(),
+            eye,
+            pauli_gamma0,
+            dw0_dyn: Vec::new(),
+            dw0_0: Mat::zeros(0, 0),
+        };
+        kernel.dw0_dyn = kernel.omegas.par_iter().map(|&om| kernel.eval_dw0(om, false)).collect();
+        kernel.dw0_0 = kernel.eval_dw0(0.0, false);
+        kernel
     }
-    for _ in 0..50 {
-        let m = 0.5 * (a + b);
-        let fm = f(m);
-        if fm.abs() < 1.0e-12 || (b - a).abs() < 1.0e-10 {
-            return m;
+
+    fn eval_dw0(&self, om: f64, is_real: bool) -> Mat<f64> {
+        let mut pi0 = Mat::<f64>::zeros(self.n, self.n);
+        let om2 = om * om;
+        for term in &self.pi0_terms {
+            let nv = term.de.len();
+            let mut pw = Mat::<f64>::zeros(self.n, nv);
+            for col in 0..nv {
+                let d = term.de[col];
+                let wt = if is_real { d / (d * d - om2) } else { d / (d * d + om2) };
+                for row in 0..self.n {
+                    pw[(row, col)] = term.prod[(row, col)] * wt;
+                }
+            }
+            crate::linalg::matmul_tr_b_add(&mut pi0, term.fac, &pw, &term.prod);
         }
-        if fa * fm <= 0.0 {
-            b = m;
-        } else {
-            a = m;
-            fa = fm;
-        }
+        let g0_pi0 = crate::linalg::matmul(&self.g0, &pi0);
+        let lhs = &self.eye - Scale(self.pauli_gamma0) * &g0_pi0;
+        let w0 = crate::linalg::lu_solve_mat(&lhs, &self.g0).unwrap_or_else(|| self.g0.clone());
+        sym_mat(&crate::linalg::matmul(&g0_pi0, &w0))
     }
-    0.5 * (a + b)
+
+    pub(crate) fn eval_channel_sigma(
+        &self,
+        e_ref: f64,
+        n_occ: usize,
+        evals_all: &[f64],
+        evecs_all: &Mat<f64>,
+        psi_v: &Mat<f64>,
+    ) -> Mat<f64> {
+        let n = self.n;
+        let n_all = evals_all.len();
+        let mut mask_cols = Vec::with_capacity(n_all);
+        let mut de_q = Vec::with_capacity(n_all);
+        for (m_idx, &em) in evals_all.iter().enumerate() {
+            let dm = e_ref - em;
+            if dm.abs() >= 1.0e-5 {
+                mask_cols.push(m_idx);
+                de_q.push(dm);
+            }
+        }
+        let nq = mask_cols.len();
+        let mut vc_q = Mat::<f64>::zeros(n, nq);
+        for (c_new, &c_old) in mask_cols.iter().enumerate() {
+            vc_q.col_mut(c_new).copy_from(evecs_all.col(c_old));
+        }
+        let mut ker = Mat::<f64>::zeros(n, n);
+        for (iw, (&om, &wi)) in self.omegas.iter().zip(self.w_om.iter()).enumerate() {
+            let om2 = om * om;
+            let mut vc_w = Mat::<f64>::zeros(n, nq);
+            for col in 0..nq {
+                let wt = de_q[col] / (de_q[col] * de_q[col] + om2);
+                for row in 0..n {
+                    vc_w[(row, col)] = vc_q[(row, col)] * wt;
+                }
+            }
+            let g_om = crate::linalg::matmul_tr_b(&vc_w, &vc_q);
+            let dw = &self.dw0_dyn[iw];
+            let fac = -wi / PI;
+            for col in 0..n {
+                for row in 0..n {
+                    ker[(row, col)] += fac * g_om[(row, col)] * dw[(row, col)];
+                }
+            }
+        }
+        for (m_idx, &em) in evals_all.iter().enumerate().skip(n_occ) {
+            let dm = e_ref - em;
+            if dm.abs() < 1.0e-5 {
+                let pm = evecs_all.col(m_idx);
+                for col in 0..n {
+                    for row in 0..n {
+                        ker[(row, col)] += 0.5 * pm[row] * pm[col] * self.dw0_0[(row, col)];
+                    }
+                }
+            } else if dm > 1.0e-5 {
+                let dw_r = self.eval_dw0(dm, true);
+                let pm = evecs_all.col(m_idx);
+                for col in 0..n {
+                    for row in 0..n {
+                        ker[(row, col)] += pm[row] * pm[col] * dw_r[(row, col)];
+                    }
+                }
+            }
+        }
+        sym_mat(&crate::linalg::matmul_tr_a(psi_v, &crate::linalg::matmul(&ker, psi_v)))
+    }
 }
 
 /// Build ab initio nonlocal relativistic Brueckner self-energy `Sigma_1` and `dSigma_1/dE`
@@ -1260,62 +1342,17 @@ pub fn build_brueckner_sigma1(
     }
 
     // 2. Build 24-pt rational Gauss-Legendre k = 0 dynamical GW kernels (Pauli gamma_0 = 0.5)
-    let n_quad = 24usize;
-    let s_scale = 2.5_f64;
-    let (xg, wg) = gauss_legendre(n_quad);
-    let omegas: Vec<f64> = xg.iter().map(|&x| s_scale * (1.0 + x) / (1.0 - x)).collect();
-    let w_om: Vec<f64> = xg
-        .iter()
-        .zip(wg.iter())
-        .map(|(&x, &w)| (2.0 * s_scale / ((1.0 - x) * (1.0 - x))) * w)
-        .collect();
-
-    struct Pi0Term {
-        fac: f64,
-        de: Vec<f64>,
-        prod: Mat<f64>,
-    }
-    let pi0_terms: Vec<Pi0Term> = orbitals
-        .iter()
-        .map(|oa| {
+    let k0_gw = K0DynGwKernel::new(
+        n,
+        &g_k[0],
+        24,
+        0.5,
+        orbitals.iter().map(|oa| {
             let (_, ch) = &chan_map[&(oa.l, oa.kappa)];
             let ck = ck_j(oa.l, oa.j, oa.l, oa.j, 0);
-            let de: Vec<f64> = ch.evals_virt.iter().map(|&e| e - oa.energy_au).collect();
-            let nv = ch.evecs_virt.ncols();
-            let mut prod = Mat::<f64>::zeros(n, nv);
-            for col in 0..nv {
-                for row in 0..n {
-                    prod[(row, col)] = oa.psi[row] * ch.evecs_virt[(row, col)];
-                }
-            }
-            Pi0Term { fac: -2.0 * ck * ck, de, prod }
-        })
-        .collect();
-
-    let g0 = &g_k[0];
-    let eval_dw0 = |om: f64, is_real: bool| -> Mat<f64> {
-        let mut pi0 = Mat::<f64>::zeros(n, n);
-        let om2 = om * om;
-        for term in &pi0_terms {
-            let nv = term.de.len();
-            let mut pw = Mat::<f64>::zeros(n, nv);
-            for col in 0..nv {
-                let d = term.de[col];
-                let wt = if is_real { d / (d * d - om2) } else { d / (d * d + om2) };
-                for row in 0..n {
-                    pw[(row, col)] = term.prod[(row, col)] * wt;
-                }
-            }
-            crate::linalg::matmul_tr_b_add(&mut pi0, term.fac, &pw, &term.prod);
-        }
-        let g0_pi0 = crate::linalg::matmul(g0, &pi0);
-        let lhs = &eye - Scale(0.5) * &g0_pi0;
-        let w0 = crate::linalg::lu_solve_mat(&lhs, g0).unwrap_or_else(|| g0.clone());
-        sym_mat(&crate::linalg::matmul(&g0_pi0, &w0))
-    };
-
-    let dw0_dyn: Vec<Mat<f64>> = omegas.par_iter().map(|&om| eval_dw0(om, false)).collect();
-    let dw0_0 = eval_dw0(0.0, false);
+            (oa.psi.as_slice(), oa.energy_au, ck, ch.evals_virt.as_slice(), &ch.evecs_virt)
+        }),
+    );
 
     // 3. Assemble Sigma_1 and dSigma_1/dE in parallel for the 5 low valence channels.
     // Core shells deeper than -40 Ha (1s/2s/2p in heavy Rb/Cs/Ba+) contribute < 1e-5 to valence
@@ -1344,61 +1381,13 @@ pub fn build_brueckner_sigma1(
             let inv_2j1 = 1.0 / (2.0 * jv + 1.0);
 
             // k = 0 dynamical GW term with exact Cauchy half-residue
-            let n_all = ch_v.evals_all.len();
-            let mut mask_cols = Vec::with_capacity(n_all);
-            let mut de_q = Vec::with_capacity(n_all);
-            for (m_idx, &em) in ch_v.evals_all.iter().enumerate() {
-                let dm = e_ref - em;
-                if dm.abs() >= 1.0e-5 {
-                    mask_cols.push(m_idx);
-                    de_q.push(dm);
-                }
-            }
-            let nq = mask_cols.len();
-            let mut vc_q = Mat::<f64>::zeros(n, nq);
-            for (c_new, &c_old) in mask_cols.iter().enumerate() {
-                vc_q.col_mut(c_new).copy_from(ch_v.evecs_all.col(c_old));
-            }
-            let mut ker0 = Mat::<f64>::zeros(n, n);
-            for (iw, (&om, &wi)) in omegas.iter().zip(w_om.iter()).enumerate() {
-                let om2 = om * om;
-                let mut vc_w = Mat::<f64>::zeros(n, nq);
-                for col in 0..nq {
-                    let wt = de_q[col] / (de_q[col] * de_q[col] + om2);
-                    for row in 0..n {
-                        vc_w[(row, col)] = vc_q[(row, col)] * wt;
-                    }
-                }
-                let g_om = crate::linalg::matmul_tr_b(&vc_w, &vc_q);
-                let dw = &dw0_dyn[iw];
-                let fac = -wi / PI;
-                for col in 0..n {
-                    for row in 0..n {
-                        ker0[(row, col)] += fac * g_om[(row, col)] * dw[(row, col)];
-                    }
-                }
-            }
-            for m_idx in ch_v.n_occ..n_all {
-                let dm = e_ref - ch_v.evals_all[m_idx];
-                if dm.abs() < 1.0e-5 {
-                    let pm = ch_v.evecs_all.col(m_idx);
-                    for col in 0..n {
-                        for row in 0..n {
-                            ker0[(row, col)] += 0.5 * pm[row] * pm[col] * dw0_0[(row, col)];
-                        }
-                    }
-                } else if dm > 1.0e-5 {
-                    let dw_r = eval_dw0(dm, true);
-                    let pm = ch_v.evecs_all.col(m_idx);
-                    for col in 0..n {
-                        for row in 0..n {
-                            ker0[(row, col)] += pm[row] * pm[col] * dw_r[(row, col)];
-                        }
-                    }
-                }
-            }
-            let mut sig =
-                sym_mat(&crate::linalg::matmul_tr_a(&psi_v, &crate::linalg::matmul(&ker0, &psi_v)));
+            let mut sig = k0_gw.eval_channel_sigma(
+                e_ref,
+                ch_v.n_occ,
+                &ch_v.evals_all,
+                &ch_v.evecs_all,
+                &psi_v,
+            );
             let mut dsig = Mat::<f64>::zeros(m_act, m_act);
 
             // 2p-1h diagrams (direct k >= 1 + exchange all k)

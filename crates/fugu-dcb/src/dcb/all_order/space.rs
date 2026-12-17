@@ -2,19 +2,7 @@
 
 use super::*;
 
-#[inline]
-pub(super) fn phase_int(n: i32) -> f64 {
-    if n.rem_euclid(2) == 0 {
-        1.0
-    } else {
-        -1.0
-    }
-}
-
-#[inline]
-pub(super) fn phase_f(x: f64) -> f64 {
-    phase_int(x.round() as i32)
-}
+pub(super) use crate::angular::{phase_f, phase_i32 as phase_int};
 
 /// True iff a solver residual is finite and meets the requested convergence tolerance.
 ///
@@ -252,37 +240,7 @@ impl CoulombSpace {
 
         // Low-rank eigendecomposition of symmetric weighted Coulomb kernels G_w[k] = L_k L_k^T
         // via colmat's divide-and-conquer EVD (filters any tiny negative quadrature modes cleanly).
-        let l_factors: Vec<Mat<f64>> = (0..=k_max_coul)
-            .into_par_iter()
-            .map(|k| {
-                let gk = if k < df.g_w.len() {
-                    df.g_w[k].clone()
-                } else {
-                    df.grid.weighted_coulomb_kernel(k)
-                };
-                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&gk);
-                let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
-                let cut = lam_max * kernel_rank_tol;
-                let mut kept: Vec<(f64, usize)> = eig_vals
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, &lam)| lam > cut)
-                    .map(|(i, &lam)| (lam, i))
-                    .collect();
-                kept.sort_by(|a, b| b.0.total_cmp(&a.0));
-                let rank = kept.len();
-                let mut l_mat = Mat::<f64>::zeros(nq, rank);
-                for (col, &(lam, ev_idx)) in kept.iter().enumerate() {
-                    let s = lam.sqrt();
-                    let src = crate::linalg::mat_col_as_slice(&eig_vecs, ev_idx);
-                    let dst = crate::linalg::mat_col_as_slice_mut(&mut l_mat, col);
-                    for (d, &v) in dst.iter_mut().zip(src.iter()) {
-                        *d = s * v;
-                    }
-                }
-                l_mat
-            })
-            .collect();
+        let l_factors = df.coulomb_low_rank_factors(k_max_coul, kernel_rank_tol);
 
         // Group active orbitals by Dirac `kappa` and precompute per-channel density Gram matrices
         // `D_pp = P P^T`, `D_pq = P Q^T`, `D_qq = Q Q^T` ONCE across all multipoles `k`.

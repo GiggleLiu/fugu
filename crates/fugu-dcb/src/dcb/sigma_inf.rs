@@ -2786,19 +2786,10 @@ const CASIMIR_POLDER_XI0_AU: f64 = 0.25;
 
 /// Map Gauss–Legendre nodes to ξ = ξ₀(1+t)/(1−t) and include dξ/dt in the weights.
 pub(crate) fn casimir_polder_grid(n: usize) -> (Vec<f64>, Vec<f64>) {
-    let (mut nodes, mut weights) = gauss_legendre_nodes_weights(n);
-    for (xi, weight) in nodes.iter_mut().zip(&mut weights) {
-        let d = 1.0 - *xi;
-        *xi = CASIMIR_POLDER_XI0_AU * (1.0 + *xi) / d;
-        *weight *= 2.0 * CASIMIR_POLDER_XI0_AU / (d * d);
-    }
-    (nodes, weights)
+    crate::numerics::casimir_polder_grid(n, CASIMIR_POLDER_XI0_AU)
 }
 
-pub(crate) fn casimir_polder_integral(weights: &[f64], a: &[f64], b: &[f64]) -> f64 {
-    let integral: f64 = weights.iter().zip(a.iter().zip(b)).map(|(&w, (&a, &b))| w * a * b).sum();
-    (3.0 / PI) * integral
-}
+pub(crate) use crate::numerics::casimir_polder_integral;
 
 /// Evaluate homonuclear or heteronuclear ground-state van der Waals `C6(A, B)` (`E_h a0^6`)
 /// from two matched four-component imaginary-frequency polarizability curves via Casimir-Polder

@@ -334,26 +334,8 @@ fn apply_rotation(v: &mut Mat<f64>, i: usize, j: usize, theta: f64) {
     }
 }
 
-fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f64 {
-    let mut fa = f(a);
-    let fb = f(b);
-    if (fa > 0.0 && fb > 0.0) || (fa < 0.0 && fb < 0.0) {
-        return 0.5 * (a + b);
-    }
-    for _ in 0..90 {
-        let m = 0.5 * (a + b);
-        let fm = f(m);
-        if fm == 0.0 || (b - a).abs() < tol {
-            return m;
-        }
-        if (fa <= 0.0 && fm >= 0.0) || (fa >= 0.0 && fm <= 0.0) {
-            b = m;
-        } else {
-            a = m;
-            fa = fm;
-        }
-    }
-    0.5 * (a + b)
+fn brentq(f: impl FnMut(f64) -> f64, a: f64, b: f64, tol: f64) -> f64 {
+    crate::numerics::bisect(f, a, b, tol, 0.0, 90)
 }
 
 impl FanoMqdtSpec {

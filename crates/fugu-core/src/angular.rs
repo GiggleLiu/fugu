@@ -5,6 +5,60 @@ use colmat::Mat;
 
 use crate::constants::G_S;
 
+/// Sign factor `(-1)^n` for any signed integer `n`.
+#[inline]
+pub fn phase_i32(n: i32) -> f64 {
+    if n.rem_euclid(2) == 0 {
+        1.0
+    } else {
+        -1.0
+    }
+}
+
+/// Sign factor `(-1)^x` for an integer-valued `f64` exponent `x`.
+#[inline]
+pub fn phase_f(x: f64) -> f64 {
+    phase_i32(x.round() as i32)
+}
+
+/// Statistical weight root `sqrt(2 j + 1)` (`[j]`).
+#[inline]
+pub fn hat(j: f64) -> f64 {
+    (2.0 * j + 1.0).sqrt()
+}
+
+/// Orbital angular momentum `l` from Dirac quantum number `kappa`.
+#[inline]
+pub fn l_from_kappa(kappa: i32) -> usize {
+    if kappa > 0 {
+        kappa as usize
+    } else {
+        (-kappa - 1) as usize
+    }
+}
+
+/// Total angular momentum `j = |kappa| - 1/2` from Dirac quantum number `kappa`.
+#[inline]
+pub fn j_from_kappa(kappa: i32) -> f64 {
+    (kappa.unsigned_abs() as f64) - 0.5
+}
+
+/// Lower-component orbital angular momentum `l_bar = l(-kappa)`.
+#[inline]
+pub fn l_bar_from_kappa(kappa: i32) -> usize {
+    l_from_kappa(-kappa)
+}
+
+/// Dirac quantum number `kappa` from `(l, j)`.
+#[inline]
+pub fn kappa_from_lj(l: usize, j: f64) -> i32 {
+    if j > l as f64 {
+        -((l + 1) as i32)
+    } else {
+        l as i32
+    }
+}
+
 fn ln_fact(n: i32) -> f64 {
     if n <= 1 {
         return 0.0;

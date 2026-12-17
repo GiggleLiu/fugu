@@ -194,60 +194,31 @@ pub(super) fn hyperfine_a_inner(
     } else {
         vec![(kappa, ordinal)]
     };
-    #[cfg(not(target_arch = "wasm32"))]
     let box_cfg = (cfg.r_max, cfg.n_spans, cfg.l_max);
-    let solve = || solve_hyperfine_table(cfg, (kappa, ordinal), &targets, spin, mu.value, q_value);
-    #[cfg(not(target_arch = "wasm32"))]
-    let table = if let Some(dir) = cache_dir {
-        let key = (
-            env!("CARGO_PKG_VERSION"),
-            z,
-            nucleus.a,
-            nucleus.mass_u.value,
-            charge,
-            radius.value,
-            spin,
-            mu.value,
-            q_value,
-            box_cfg,
-            &targets,
-        );
-        let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
-        let hash = crate::disk_cache::fnv1a(&inputs);
-        let path =
-            dir.join(format!("hyperfine_ccsd_v5_z{z}_a{}_q{charge}_{hash:016x}.json", nucleus.a));
-        let cached = std::fs::read(&path)
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<HyperfineTable>(&bytes).ok())
-            .filter(|table| targets.iter().all(|(k, _)| table.contains_key(k)));
-        if let Some(table) = cached {
-            table
-        } else {
-            let table = solve()?;
-            serde_json::to_vec(&table)
-                .ok()
-                .and_then(|bytes| {
-                    let cached = serde_json::from_slice(&bytes).ok()?;
-                    let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
-                    Some(cached)
-                })
-                .unwrap_or(table)
-        }
-    } else {
-        solve()?
-    };
-    #[cfg(target_arch = "wasm32")]
-    let table = {
-        let _ = cache_dir;
-        solve()?
-    };
+    let key = (
+        env!("CARGO_PKG_VERSION"),
+        z,
+        nucleus.a,
+        nucleus.mass_u.value,
+        charge,
+        radius.value,
+        spin,
+        mu.value,
+        q_value,
+        box_cfg,
+        &targets,
+    );
+    let prefix = format!("hyperfine_ccsd_v5_z{z}_a{}_q{charge}", nucleus.a);
+    let table: HyperfineTable = crate::disk_cache::load_or_compute_json(
+        cache_dir,
+        &prefix,
+        &key,
+        true,
+        |table: &HyperfineTable| targets.iter().all(|(k, _)| table.contains_key(k)),
+        || solve_hyperfine_table(cfg, (kappa, ordinal), &targets, spin, mu.value, q_value),
+    )?;
     let constants = table[&kappa].as_ref().map_err(Clone::clone)?;
-    let box_warning = (constants.box_edge_weight > WARN_EDGE_WEIGHT).then(|| {
-        format!(
-            "outer-10% probability {:.3e} in the {} a0 cavity exceeds {:.1e}; clamped-wall compression can bias hyperfine A by several percent",
-            constants.box_edge_weight, r_max, WARN_EDGE_WEIGHT
-        )
-    });
+    let box_warning = format_box_warning(constants.box_edge_weight, r_max);
     Ok(HyperfineAOutput {
         methods: vec![Method::EaEomCcsd],
         species: species_name,
@@ -266,21 +237,39 @@ pub(super) fn hyperfine_a_inner(
         df_box_edge_weight: None,
         df_magnetization_model: None,
         ccsd_converged: true,
-        nuclear: NuclearInputs {
-            spin,
-            spin_source: nucleus.spin.source.clone(),
-            mu_n: mu.value,
-            sigma: mu.sigma,
-            source: mu.source.clone(),
-            locator: mu.locator.clone(),
-            q_barn: q_value,
-            q_sigma: q.and_then(|q| q.sigma),
-            q_source: q.map(|q| q.source.clone()),
-            magnetization_model,
-        },
+        nuclear: build_nuclear_inputs(nucleus, spin, mu, q, magnetization_model),
         stored_measurement,
         qdt_scaling: None,
     })
+}
+
+fn format_box_warning(edge_weight: f64, r_max: f64) -> Option<String> {
+    (edge_weight > WARN_EDGE_WEIGHT).then(|| {
+        format!(
+            "outer-10% probability {edge_weight:.3e} in the {r_max} a0 cavity exceeds {WARN_EDGE_WEIGHT:.1e}; clamped-wall compression can bias hyperfine A by several percent"
+        )
+    })
+}
+
+fn build_nuclear_inputs(
+    nucleus: &NuclearRecord,
+    spin: f64,
+    mu: &crate::nuclear_data::NuclearValue,
+    q: Option<&crate::nuclear_data::NuclearValue>,
+    magnetization_model: HyperfineMagnetizationModel,
+) -> NuclearInputs {
+    NuclearInputs {
+        spin,
+        spin_source: nucleus.spin.source.clone(),
+        mu_n: mu.value,
+        sigma: mu.sigma,
+        source: mu.source.clone(),
+        locator: mu.locator.clone(),
+        q_barn: q.map(|q| q.value),
+        q_sigma: q.and_then(|q| q.sigma),
+        q_source: q.map(|q| q.source.clone()),
+        magnetization_model,
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -350,42 +339,28 @@ fn solve_one_electron_hyperfine(
             }
             Ok(OneElectronDfBaseline { a_df, b_df, shift, edge })
         };
-        #[cfg(not(target_arch = "wasm32"))]
-        if let Some(dir) = cache_dir {
-            let radius_fm = nucleus.r_rms_fm.as_ref().map(|r| r.value);
-            let key = (
-                env!("CARGO_PKG_VERSION"),
-                cfg.z,
-                nucleus.a,
-                charge,
-                radius_fm,
-                spin,
-                mu.value,
-                q_value,
-                (cfg.r_max, cfg.n_spans, cfg.l_max),
-                (kappa, ordinal),
-            );
-            let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
-            let hash = crate::disk_cache::fnv1a(&inputs);
-            let path = dir.join(format!(
-                "hyperfine_df1e_v1_z{}_a{}_q{charge}_{hash:016x}.json",
-                cfg.z, nucleus.a
-            ));
-            if let Some(cached) = std::fs::read(&path)
-                .ok()
-                .and_then(|bytes| serde_json::from_slice::<OneElectronDfBaseline>(&bytes).ok())
-            {
-                return Ok(cached);
-            }
-            let computed = solve_uncached()?;
-            if let Ok(bytes) = serde_json::to_vec(&computed) {
-                let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
-            }
-            return Ok(computed);
-        }
-        #[cfg(target_arch = "wasm32")]
-        let _ = (cache_dir, charge);
-        solve_uncached()
+        let radius_fm = nucleus.r_rms_fm.as_ref().map(|r| r.value);
+        let key = (
+            env!("CARGO_PKG_VERSION"),
+            cfg.z,
+            nucleus.a,
+            charge,
+            radius_fm,
+            spin,
+            mu.value,
+            q_value,
+            (cfg.r_max, cfg.n_spans, cfg.l_max),
+            (kappa, ordinal),
+        );
+        let prefix = format!("hyperfine_df1e_v1_z{}_a{}_q{charge}", cfg.z, nucleus.a);
+        crate::disk_cache::load_or_compute_json(
+            cache_dir,
+            &prefix,
+            &key,
+            false,
+            |_| true,
+            solve_uncached,
+        )
     };
 
     if let Some(qed) = qed_a {
@@ -420,30 +395,14 @@ fn solve_one_electron_hyperfine(
             df_box_edge_weight: df_base.map(|b| b.edge),
             df_magnetization_model: df_base.map(|_| ball.into()),
             ccsd_converged: true,
-            nuclear: NuclearInputs {
-                spin,
-                spin_source: nucleus.spin.source.clone(),
-                mu_n: mu.value,
-                sigma: mu.sigma,
-                source: mu.source.clone(),
-                locator: mu.locator.clone(),
-                q_barn: q_value,
-                q_sigma: q.and_then(|q| q.sigma),
-                q_source: q.map(|q| q.source.clone()),
-                magnetization_model,
-            },
+            nuclear: build_nuclear_inputs(nucleus, spin, mu, q, magnetization_model),
             stored_measurement,
             qdt_scaling: None,
         });
     }
 
     let OneElectronDfBaseline { a_df, b_df, shift, edge } = compute_df_baseline()?;
-    let box_warning = (edge > WARN_EDGE_WEIGHT).then(|| {
-        format!(
-            "outer-10% probability {:.3e} in the {} a0 cavity exceeds {:.1e}; clamped-wall compression can bias hyperfine A by several percent",
-            edge, r_max, WARN_EDGE_WEIGHT
-        )
-    });
+    let box_warning = format_box_warning(edge, r_max);
     Ok(HyperfineAOutput {
         methods: vec![Method::DiracFock],
         species,
@@ -462,18 +421,7 @@ fn solve_one_electron_hyperfine(
         df_box_edge_weight: None,
         df_magnetization_model: None,
         ccsd_converged: true,
-        nuclear: NuclearInputs {
-            spin,
-            spin_source: nucleus.spin.source.clone(),
-            mu_n: mu.value,
-            sigma: mu.sigma,
-            source: mu.source.clone(),
-            locator: mu.locator.clone(),
-            q_barn: q_value,
-            q_sigma: q.and_then(|q| q.sigma),
-            q_source: q.map(|q| q.source.clone()),
-            magnetization_model: ball.into(),
-        },
+        nuclear: build_nuclear_inputs(nucleus, spin, mu, q, ball.into()),
         stored_measurement,
         qdt_scaling: None,
     })
@@ -842,28 +790,17 @@ fn divalent_hyperfine_with_cache(
             parity,
             DEA_MAX_SECTOR_ROOTS,
         );
-        let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
-        let hash = crate::disk_cache::fnv1a(&inputs);
-        let path = dir.join(format!(
-            "hyperfine_dea_v4_z{z}_a{}_q{charge}_j{j_tot}_p{parity}_{hash:016x}.json",
-            nucleus.a
-        ));
-        let cached = std::fs::read(&path)
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<DivalentHyperfineSectorTable>(&bytes).ok());
-        if let Some(table) = cached {
+        let prefix = format!("hyperfine_dea_v4_z{z}_a{}_q{charge}_j{j_tot}_p{parity}", nucleus.a);
+        let path = crate::disk_cache::json_cache_path(dir, &prefix, &key)
+            .map_err(|err| err.to_string())?;
+        if let Some(table) =
+            crate::disk_cache::read_json::<DivalentHyperfineSectorTable>(&path, |_| true)
+        {
             table
         } else {
             let (table, complete) = solve()?;
             if complete {
-                serde_json::to_vec(&table)
-                    .ok()
-                    .and_then(|bytes| {
-                        let cached = serde_json::from_slice(&bytes).ok()?;
-                        let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
-                        Some(cached)
-                    })
-                    .unwrap_or(table)
+                crate::disk_cache::write_json(&path, dir, table, true)
             } else {
                 table
             }
@@ -898,12 +835,7 @@ fn divalent_hyperfine_with_cache(
     };
     let suffix = if charge == 1 { "+" } else { "" };
     let species_name = format!("{}{suffix}", nucleus.isotope);
-    let box_warning = (constants.box_edge_weight > WARN_EDGE_WEIGHT).then(|| {
-        format!(
-            "outer-10% probability {:.3e} in the {DEA_R_MAX} a0 cavity exceeds {:.1e}; clamped-wall compression can bias hyperfine A by several percent",
-            constants.box_edge_weight, WARN_EDGE_WEIGHT
-        )
-    });
+    let box_warning = format_box_warning(constants.box_edge_weight, DEA_R_MAX);
     Ok(HyperfineAOutput {
         methods: vec![Method::DeaEomCcsd],
         species: species_name,
@@ -922,18 +854,7 @@ fn divalent_hyperfine_with_cache(
         df_box_edge_weight: None,
         df_magnetization_model: None,
         ccsd_converged: true,
-        nuclear: NuclearInputs {
-            spin,
-            spin_source: nucleus.spin.source.clone(),
-            mu_n: mu.value,
-            sigma: mu.sigma,
-            source: mu.source.clone(),
-            locator: mu.locator.clone(),
-            q_barn: q_value,
-            q_sigma: q.and_then(|q| q.sigma),
-            q_source: q.map(|q| q.source.clone()),
-            magnetization_model: magnetization_model.into(),
-        },
+        nuclear: build_nuclear_inputs(nucleus, spin, mu, q, magnetization_model.into()),
         stored_measurement: None,
         qdt_scaling: None,
     })

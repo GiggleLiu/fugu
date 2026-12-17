@@ -1566,7 +1566,17 @@ impl<'a> DeaHamiltonian<'a> {
             |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
             |x| self.apply_transpose(x),
         )?;
-        for (r, l) in right.iter().zip(&left) {
+        self.biorthogonalize_left_roots(right, &left, tol)
+    }
+
+    fn biorthogonalize_left_roots(
+        &self,
+        right: Vec<DeaRightRoot>,
+        left: &[crate::dcb::davidson::Ritz],
+        tol: f64,
+    ) -> Result<Vec<DeaRoot>> {
+        let nroots = right.len();
+        for (r, l) in right.iter().zip(left) {
             ensure!(
                 (r.energy - l.omega).abs() <= 20.0 * tol.max(1e-14) * (1.0 + r.energy.abs()),
                 "unmatched left DEA root at {} Ha (left {} Ha)",
@@ -1644,47 +1654,7 @@ impl<'a> DeaHamiltonian<'a> {
             |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
             |x| self.apply_transpose(x),
         )?;
-        let m_len = m_hi - m_lo;
-        for k in m_lo..m_hi {
-            let (r, l) = (&right[k], &left[k]);
-            ensure!(
-                (r.energy - l.omega).abs() <= 20.0 * tol.max(1e-14) * (1.0 + r.energy.abs()),
-                "unmatched left DEA root at {} Ha (left {} Ha)",
-                r.energy,
-                l.omega
-            );
-        }
-        let overlap = Mat::from_fn(m_len, m_len, |i, j| {
-            solver::dot(&left[m_lo + i].vector, &right[m_lo + j].right)
-        });
-        let inverse = crate::linalg::LuFactor::new(&overlap)
-            .try_inverse()
-            .ok_or_else(|| anyhow::anyhow!("defective DEA eigenspace"))?;
-        let mut roots = Vec::with_capacity(m_len);
-        for i in 0..m_len {
-            let state = right[m_lo + i].clone();
-            let mut vector = vec![0.0; self.dimension()];
-            let mut residual = vec![0.0; self.dimension()];
-            for j in 0..m_len {
-                let l = &left[m_lo + j];
-                let weight = inverse[(i, j)];
-                for (u, &v) in vector.iter_mut().zip(&l.vector) {
-                    *u += weight * v;
-                }
-                for ((u, &av), &v) in residual.iter_mut().zip(&l.image).zip(&l.vector) {
-                    *u += weight * (av - state.energy * v);
-                }
-            }
-            let norm = solver::dot(&vector, &vector).sqrt();
-            let err = solver::dot(&residual, &residual).sqrt() / norm;
-            ensure!(
-                err <= (4.0 * tol).max(50.0 * f64::EPSILON * (1.0 + state.energy.abs())),
-                "biorthogonal DEA transpose residual {err:e} at {} Ha",
-                state.energy
-            );
-            roots.push(DeaRoot { state, left: vector, hole_omega: self.hole_omega });
-        }
-        Ok(roots)
+        self.biorthogonalize_left_roots(right[m_lo..m_hi].to_vec(), &left[m_lo..m_hi], tol)
     }
 
     /// Polish each requested root index `idx` in `target_indices` to an exact root-consistent
@@ -2019,13 +1989,7 @@ fn plan_rings(
     push_csr_chunks(flat, 64, |(rank, parity), panel| RingChunk { rank, parity, panel })
 }
 
-/// Exact recoupling `[(j_pq, j_r)_{J_p}, j_i]_J -> [j_r, (j_pq, j_i)_{j_x}]_J`:
-/// first swap `(j_pq, j_r) -> (j_r, j_pq)` (bosonic pair `(p,q)` + fermion `r`, sign `(-1)^{j_pq+j_r-Jp}`),
-/// then apply Edmonds Eq. (6.1.5): `(-1)^{j_r + j_pq + j_i + J} hat(Jp) hat(jx) {j_r j_pq Jp; j_i J jx}`.
-/// Net phase: `(-1)^{2 j_r + 2 j_pq + j_i + J - J_p} = (-1)^{1 + j_i + J - J_p}`.
-fn recouple_pair_hole(j_pq: f64, jr: f64, jp: f64, ji: f64, jf: f64, jx: f64) -> f64 {
-    phase(1.0 + ji + jf - jp) * hat(jp) * hat(jx) * wigner6j(jr, j_pq, jp, ji, jf, jx)
-}
+use super::operator::recouple_pair_hole;
 
 #[inline]
 fn push_sorted_acc(col: &mut Vec<(usize, f64)>, idx: usize, val: f64) {

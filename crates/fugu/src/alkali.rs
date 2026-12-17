@@ -186,13 +186,7 @@ pub struct AlkaliAtom {
     calibrate_brueckner: bool,
 }
 
-fn kappa_for(l: usize, j: f64) -> i32 {
-    if j > l as f64 {
-        -((l + 1) as i32)
-    } else {
-        l as i32
-    }
-}
+use crate::angular::kappa_from_lj as kappa_for;
 
 /// Limits of the one-electron spectroscopic energy model.
 pub const POINT_DIRAC_LIMITS: &str =
@@ -1344,8 +1338,10 @@ impl AlkaliAtom {
         self.reduced_e1_with_method(n1, l1, j1, n2, l2, j2).0
     }
 
-    pub(crate) fn reduced_e1_with_method(
+    #[allow(clippy::too_many_arguments)]
+    fn reduced_multipole_with_method(
         &self,
+        rank: usize,
         n1: usize,
         l1: usize,
         j1: f64,
@@ -1353,13 +1349,43 @@ impl AlkaliAtom {
         l2: usize,
         j2: f64,
     ) -> (f64, Method) {
-        if l1.abs_diff(l2) != 1 || (j1 - j2).abs() > 1.0 + 1.0e-9 {
+        if rank == 1 && (l1.abs_diff(l2) != 1 || (j1 - j2).abs() > 1.0 + 1.0e-9) {
             return (0.0, Method::AngularAlgebra);
         }
-        let c1 = ck_j(l1, j1, l2, j2, 1);
-        if c1.abs() < 1.0e-12 {
+        let cl = ck_j(l1, j1, l2, j2, rank);
+        if cl.abs() < 1.0e-12 {
             return (0.0, Method::AngularAlgebra);
         }
+
+        let apply_rpa = |la: usize, ja: f64, lb: usize, jb: f64, psi_b: &[f64]| -> Col<f64> {
+            if rank == 1 {
+                apply_rpa_dipole_to_vec(
+                    la,
+                    ja,
+                    lb,
+                    jb,
+                    psi_b,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    &self.core.dv_rpa_0,
+                    &self.core.rpa_u_0,
+                )
+            } else {
+                apply_rpa_quadrupole_to_vec(
+                    la,
+                    ja,
+                    lb,
+                    jb,
+                    psi_b,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    &self.core.dv_rpa_q_0,
+                    &self.core.rpa_q_u_0,
+                )
+            }
+        };
 
         // 1. Both states inside the r_max = 55 a0 FE-DVR cavity -> exact Brueckner + full nonlocal RPA
         let k1 = (l1, kappa_for(l1, j1));
@@ -1374,25 +1400,13 @@ impl AlkaliAtom {
             if idx1 < ev1.len() && idx2 < ev2.len() {
                 let p1 = v1.col(idx1);
                 let p2 = crate::linalg::mat_col_as_slice(v2, idx2);
-                let d_vec = apply_rpa_dipole_to_vec(
-                    l1,
-                    j1,
-                    l2,
-                    j2,
-                    p2,
-                    &self.grid,
-                    &self.g_k,
-                    &self.core.orbitals,
-                    &self.core.dv_rpa_0,
-                    &self.core.rpa_u_0,
-                );
-                return (crate::linalg::dot(p1, d_vec.as_ref()), Method::OneElectronModelPotential);
+                let m_vec = apply_rpa(l1, j1, l2, j2, p2);
+                return (crate::linalg::dot(p1, m_vec.as_ref()), Method::OneElectronModelPotential);
             }
         }
 
-        // 2. Hybrid low-n <-> Rydberg transition (e.g. 5P->70S, 6P->70S in two-photon Rabi & lifetimes):
-        // match the outer Rydberg wavefunction smoothly onto the inner Brueckner FE-DVR Hamiltonian!
-        // Restrict to n <= n_base(l) + 1 so the low orbital decays to < 1e-6 before r_max = 55 a0.
+        // 2. Hybrid low-n <-> Rydberg transition: match outer Rydberg wavefunction smoothly
+        // onto the inner Brueckner FE-DVR Hamiltonian (restricted to n <= n_base(l) + 1).
         let is_hyb1 = n1 <= self.data.n_base(l1) + 1 && self.low_spec.contains_key(&k1);
         let is_hyb2 = n2 <= self.data.n_base(l2) + 1 && self.low_spec.contains_key(&k2);
         if is_hyb1 && !is_low2 && self.h_by_lj.contains_key(&k2) {
@@ -1402,22 +1416,11 @@ impl AlkaliAtom {
             if idx1 < ev1.len() {
                 if let Some(u2) = self.matched_rydberg_fedvr_wf(lv2.nu, l2, j2) {
                     let p1 = crate::linalg::mat_col_as_slice(v1, idx1);
-                    let d_vec = apply_rpa_dipole_to_vec(
-                        l2,
-                        j2,
-                        l1,
-                        j1,
-                        p1,
-                        &self.grid,
-                        &self.g_k,
-                        &self.core.orbitals,
-                        &self.core.dv_rpa_0,
-                        &self.core.rpa_u_0,
-                    );
-                    // <1 || d || 2> = (-1)^(j1 - j2) <2 || d || 1>
-                    let ph = if ((j1 - j2).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                    let m_vec = apply_rpa(l2, j2, l1, j1, p1);
+                    // <1 || M^(L) || 2> = (-1)^(j1 - j2) <2 || M^(L) || 1>
+                    let ph = crate::angular::phase_f(j1 - j2);
                     return (
-                        ph * crate::linalg::dot(u2.as_ref(), d_vec.as_ref()),
+                        ph * crate::linalg::dot(u2.as_ref(), m_vec.as_ref()),
                         Method::MatchedRadial,
                     );
                 }
@@ -1429,20 +1432,9 @@ impl AlkaliAtom {
             if idx2 < ev2.len() {
                 if let Some(u1) = self.matched_rydberg_fedvr_wf(lv1.nu, l1, j1) {
                     let p2 = crate::linalg::mat_col_as_slice(v2, idx2);
-                    let d_vec = apply_rpa_dipole_to_vec(
-                        l1,
-                        j1,
-                        l2,
-                        j2,
-                        p2,
-                        &self.grid,
-                        &self.g_k,
-                        &self.core.orbitals,
-                        &self.core.dv_rpa_0,
-                        &self.core.rpa_u_0,
-                    );
+                    let m_vec = apply_rpa(l1, j1, l2, j2, p2);
                     return (
-                        crate::linalg::dot(u1.as_ref(), d_vec.as_ref()),
+                        crate::linalg::dot(u1.as_ref(), m_vec.as_ref()),
                         Method::MatchedRadial,
                     );
                 }
@@ -1451,15 +1443,26 @@ impl AlkaliAtom {
 
         let lv1 = self.level(n1, l1, j1);
         let lv2 = self.level(n2, l2, j2);
-        let rad = radial_e1_rydberg_znet(
-            lv1.nu,
-            l1,
-            lv2.nu,
-            l2,
-            self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value),
-            self.data.z_net_f(),
-        );
-        (c1 * rad, Method::CoulombRadial)
+        let alpha_core = self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value);
+        let z_net = self.data.z_net_f();
+        let rad = if rank == 1 {
+            radial_e1_rydberg_znet(lv1.nu, l1, lv2.nu, l2, alpha_core, z_net)
+        } else {
+            radial_e2_rydberg_znet(lv1.nu, l1, lv2.nu, l2, alpha_core, z_net)
+        };
+        (cl * rad, Method::CoulombRadial)
+    }
+
+    pub(crate) fn reduced_e1_with_method(
+        &self,
+        n1: usize,
+        l1: usize,
+        j1: f64,
+        n2: usize,
+        l2: usize,
+        j2: f64,
+    ) -> (f64, Method) {
+        self.reduced_multipole_with_method(1, n1, l1, j1, n2, l2, j2)
     }
 
     /// Reduced electric-quadrupole (E2) matrix element `<n1 l1 j1 || r^2 C^(2) || n2 l2 j2>`
@@ -1481,102 +1484,7 @@ impl AlkaliAtom {
         l2: usize,
         j2: f64,
     ) -> (f64, Method) {
-        let c2 = ck_j(l1, j1, l2, j2, 2);
-        if c2.abs() < 1.0e-12 {
-            return (0.0, Method::AngularAlgebra);
-        }
-        let k1 = (l1, kappa_for(l1, j1));
-        let k2 = (l2, kappa_for(l2, j2));
-        let is_low1 = n1 <= self.data.n_base(l1) + 2 && self.low_spec.contains_key(&k1);
-        let is_low2 = n2 <= self.data.n_base(l2) + 2 && self.low_spec.contains_key(&k2);
-        if is_low1 && is_low2 {
-            let idx1 = n1 - (l1 + 1);
-            let idx2 = n2 - (l2 + 1);
-            let (ev1, v1) = &self.low_spec[&k1];
-            let (ev2, v2) = &self.low_spec[&k2];
-            if idx1 < ev1.len() && idx2 < ev2.len() {
-                let p1 = v1.col(idx1);
-                let p2 = crate::linalg::mat_col_as_slice(v2, idx2);
-                let q_vec = apply_rpa_quadrupole_to_vec(
-                    l1,
-                    j1,
-                    l2,
-                    j2,
-                    p2,
-                    &self.grid,
-                    &self.g_k,
-                    &self.core.orbitals,
-                    &self.core.dv_rpa_q_0,
-                    &self.core.rpa_q_u_0,
-                );
-                return (crate::linalg::dot(p1, q_vec.as_ref()), Method::OneElectronModelPotential);
-            }
-        }
-        let is_hyb1 = n1 <= self.data.n_base(l1) + 1 && self.low_spec.contains_key(&k1);
-        let is_hyb2 = n2 <= self.data.n_base(l2) + 1 && self.low_spec.contains_key(&k2);
-        if is_hyb1 && !is_low2 && self.h_by_lj.contains_key(&k2) {
-            let idx1 = n1 - (l1 + 1);
-            let (ev1, v1) = &self.low_spec[&k1];
-            let lv2 = self.level(n2, l2, j2);
-            if idx1 < ev1.len() {
-                if let Some(u2) = self.matched_rydberg_fedvr_wf(lv2.nu, l2, j2) {
-                    let p1 = crate::linalg::mat_col_as_slice(v1, idx1);
-                    let q_vec = apply_rpa_quadrupole_to_vec(
-                        l2,
-                        j2,
-                        l1,
-                        j1,
-                        p1,
-                        &self.grid,
-                        &self.g_k,
-                        &self.core.orbitals,
-                        &self.core.dv_rpa_q_0,
-                        &self.core.rpa_q_u_0,
-                    );
-                    let ph = if ((j1 - j2).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                    return (
-                        ph * crate::linalg::dot(u2.as_ref(), q_vec.as_ref()),
-                        Method::MatchedRadial,
-                    );
-                }
-            }
-        } else if is_hyb2 && !is_low1 && self.h_by_lj.contains_key(&k1) {
-            let idx2 = n2 - (l2 + 1);
-            let (ev2, v2) = &self.low_spec[&k2];
-            let lv1 = self.level(n1, l1, j1);
-            if idx2 < ev2.len() {
-                if let Some(u1) = self.matched_rydberg_fedvr_wf(lv1.nu, l1, j1) {
-                    let p2 = crate::linalg::mat_col_as_slice(v2, idx2);
-                    let q_vec = apply_rpa_quadrupole_to_vec(
-                        l1,
-                        j1,
-                        l2,
-                        j2,
-                        p2,
-                        &self.grid,
-                        &self.g_k,
-                        &self.core.orbitals,
-                        &self.core.dv_rpa_q_0,
-                        &self.core.rpa_q_u_0,
-                    );
-                    return (
-                        crate::linalg::dot(u1.as_ref(), q_vec.as_ref()),
-                        Method::MatchedRadial,
-                    );
-                }
-            }
-        }
-        let lv1 = self.level(n1, l1, j1);
-        let lv2 = self.level(n2, l2, j2);
-        let rad = radial_e2_rydberg_znet(
-            lv1.nu,
-            l1,
-            lv2.nu,
-            l2,
-            self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value),
-            self.data.z_net_f(),
-        );
-        (c2 * rad, Method::CoulombRadial)
+        self.reduced_multipole_with_method(2, n1, l1, j1, n2, l2, j2)
     }
 
     /// Spontaneous electric-quadrupole Einstein `A_E2` decay rate in `s^-1` from the upper state
@@ -2489,6 +2397,78 @@ impl AlkaliAtom {
         (a_df_bare, a_dfcp_bare, a_b_bare, a_b_dir, a_full)
     }
 
+    fn eig_state_positive_tail(h: &Mat<f64>, idx: usize) -> Vec<f64> {
+        let (_, evecs) = crate::linalg::symmetric_eigen(h);
+        let mut v = evecs.col(idx).to_owned();
+        let flip = v.iter().rev().find(|&&x| x.abs() > 1.0e-3).is_some_and(|&x| x < 0.0);
+        if flip {
+            v = -v;
+        }
+        crate::linalg::col_as_slice(&v).to_vec()
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn ablation_multipole_core(
+        &self,
+        rank: usize,
+        n1: usize,
+        l1: usize,
+        j1: f64,
+        n2: usize,
+        l2: usize,
+        j2: f64,
+    ) -> Option<(f64, f64, f64, f64)> {
+        let k1 = (l1, kappa_for(l1, j1));
+        let k2 = (l2, kappa_for(l2, j2));
+        let idx1 = n1.checked_sub(l1 + 1)?;
+        let idx2 = n2.checked_sub(l2 + 1)?;
+        let zero_dv = vec![0.0; self.grid.n()];
+        let dv_dir = if rank == 1 { &self.core.dv_rpa_0 } else { &self.core.dv_rpa_q_0 };
+        let eval_me = |p1: colmat::ColRef<'_, f64>, p2: &[f64], dv: &[f64]| -> f64 {
+            let rhs = if rank == 1 {
+                apply_rpa_dipole_to_vec(
+                    l1,
+                    j1,
+                    l2,
+                    j2,
+                    p2,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    dv,
+                    &[],
+                )
+            } else {
+                apply_rpa_quadrupole_to_vec(
+                    l1,
+                    j1,
+                    l2,
+                    j2,
+                    p2,
+                    &self.grid,
+                    &self.g_k,
+                    &self.core.orbitals,
+                    dv,
+                    &[],
+                )
+            };
+            crate::linalg::dot(p1, rhs.as_ref()).abs()
+        };
+
+        let p1_df = Self::eig_state_positive_tail(self.h_df_by_lj.get(&k1)?, idx1);
+        let p2_df = Self::eig_state_positive_tail(self.h_df_by_lj.get(&k2)?, idx2);
+        let m_df = eval_me(crate::linalg::col_from_slice(&p1_df).as_ref(), &p2_df, &zero_dv);
+
+        let (_, v1) = self.low_spec.get(&k1)?;
+        let (_, v2) = self.low_spec.get(&k2)?;
+        let p1 = v1.col(idx1);
+        let p2 = crate::linalg::mat_col_as_slice(v2, idx2);
+        let m_b_bare = eval_me(p1, p2, &zero_dv);
+        let m_b_dir = eval_me(p1, p2, dv_dir);
+        let m_full = self.reduced_multipole_with_method(rank, n1, l1, j1, n2, l2, j2).0.abs();
+        Some((m_df, m_b_bare, m_b_dir, m_full))
+    }
+
     /// Diagnostic five-rung core-correlation ablation for low-lying reduced E1 matrix element `|<1||d||2>|` (`e a0`):
     /// `(df_bare, dfcp_bare, brueckner_bare, brueckner_direct_rpa, full_nonlocal_rpa)`.
     pub fn ablation_reduced_e1(
@@ -2500,45 +2480,13 @@ impl AlkaliAtom {
         l2: usize,
         j2: f64,
     ) -> Option<(f64, f64, f64, f64, f64)> {
-        let k1 = (l1, kappa_for(l1, j1));
-        let k2 = (l2, kappa_for(l2, j2));
+        let (d_df, d_b_bare, d_b_dir, d_full) =
+            self.ablation_multipole_core(1, n1, l1, j1, n2, l2, j2)?;
         let idx1 = n1.checked_sub(l1 + 1)?;
         let idx2 = n2.checked_sub(l2 + 1)?;
-        let n_grid = self.grid.n();
-        let zero_dv = vec![0.0; n_grid];
-
-        let eig_state = |h: &Mat<f64>, idx: usize| -> Vec<f64> {
-            let (_, evecs) = crate::linalg::symmetric_eigen(h);
-            let mut v = evecs.col(idx).to_owned();
-            let flip = v.iter().rev().find(|&&x| x.abs() > 1.0e-3).is_some_and(|&x| x < 0.0);
-            if flip {
-                v = -v;
-            }
-            crate::linalg::col_as_slice(&v).to_vec()
-        };
-
-        let p1_df = eig_state(self.h_df_by_lj.get(&k1)?, idx1);
-        let p2_df = eig_state(self.h_df_by_lj.get(&k2)?, idx2);
-        let d_df = crate::linalg::dot(
-            crate::linalg::col_from_slice(&p1_df).as_ref(),
-            apply_rpa_dipole_to_vec(
-                l1,
-                j1,
-                l2,
-                j2,
-                &p2_df,
-                &self.grid,
-                &self.g_k,
-                &self.core.orbitals,
-                &zero_dv,
-                &[],
-            )
-            .as_ref(),
-        )
-        .abs();
-
-        let p1_cp = eig_state(&self.calibrated_dfcp_channel(l1, j1), idx1);
-        let p2_cp = eig_state(&self.calibrated_dfcp_channel(l2, j2), idx2);
+        let zero_dv = vec![0.0; self.grid.n()];
+        let p1_cp = Self::eig_state_positive_tail(&self.calibrated_dfcp_channel(l1, j1), idx1);
+        let p2_cp = Self::eig_state_positive_tail(&self.calibrated_dfcp_channel(l2, j2), idx2);
         let d_cp = crate::linalg::dot(
             crate::linalg::col_from_slice(&p1_cp).as_ref(),
             apply_rpa_dipole_to_vec(
@@ -2556,46 +2504,6 @@ impl AlkaliAtom {
             .as_ref(),
         )
         .abs();
-
-        let (_, v1) = self.low_spec.get(&k1)?;
-        let (_, v2) = self.low_spec.get(&k2)?;
-        let p1 = v1.col(idx1);
-        let p2 = crate::linalg::mat_col_as_slice(v2, idx2);
-        let d_b_bare = crate::linalg::dot(
-            p1,
-            apply_rpa_dipole_to_vec(
-                l1,
-                j1,
-                l2,
-                j2,
-                p2,
-                &self.grid,
-                &self.g_k,
-                &self.core.orbitals,
-                &zero_dv,
-                &[],
-            )
-            .as_ref(),
-        )
-        .abs();
-        let d_b_dir = crate::linalg::dot(
-            p1,
-            apply_rpa_dipole_to_vec(
-                l1,
-                j1,
-                l2,
-                j2,
-                p2,
-                &self.grid,
-                &self.g_k,
-                &self.core.orbitals,
-                &self.core.dv_rpa_0,
-                &[],
-            )
-            .as_ref(),
-        )
-        .abs();
-        let d_full = self.reduced_e1(n1, l1, j1, n2, l2, j2).abs();
         Some((d_df, d_cp, d_b_bare, d_b_dir, d_full))
     }
 
@@ -2610,83 +2518,7 @@ impl AlkaliAtom {
         l2: usize,
         j2: f64,
     ) -> Option<(f64, f64, f64, f64)> {
-        let k1 = (l1, kappa_for(l1, j1));
-        let k2 = (l2, kappa_for(l2, j2));
-        let idx1 = n1.checked_sub(l1 + 1)?;
-        let idx2 = n2.checked_sub(l2 + 1)?;
-        let n_grid = self.grid.n();
-        let zero_dv = vec![0.0; n_grid];
-
-        let eig_state = |h: &Mat<f64>, idx: usize| -> Vec<f64> {
-            let (_, evecs) = crate::linalg::symmetric_eigen(h);
-            let mut v = evecs.col(idx).to_owned();
-            let flip = v.iter().rev().find(|&&x| x.abs() > 1.0e-3).is_some_and(|&x| x < 0.0);
-            if flip {
-                v = -v;
-            }
-            crate::linalg::col_as_slice(&v).to_vec()
-        };
-
-        let p1_df = eig_state(self.h_df_by_lj.get(&k1)?, idx1);
-        let p2_df = eig_state(self.h_df_by_lj.get(&k2)?, idx2);
-        let q_df = crate::linalg::dot(
-            crate::linalg::col_from_slice(&p1_df).as_ref(),
-            apply_rpa_quadrupole_to_vec(
-                l1,
-                j1,
-                l2,
-                j2,
-                &p2_df,
-                &self.grid,
-                &self.g_k,
-                &self.core.orbitals,
-                &zero_dv,
-                &[],
-            )
-            .as_ref(),
-        )
-        .abs();
-
-        let (_, v1) = self.low_spec.get(&k1)?;
-        let (_, v2) = self.low_spec.get(&k2)?;
-        let p1 = v1.col(idx1);
-        let p2 = crate::linalg::mat_col_as_slice(v2, idx2);
-        let q_b_bare = crate::linalg::dot(
-            p1,
-            apply_rpa_quadrupole_to_vec(
-                l1,
-                j1,
-                l2,
-                j2,
-                p2,
-                &self.grid,
-                &self.g_k,
-                &self.core.orbitals,
-                &zero_dv,
-                &[],
-            )
-            .as_ref(),
-        )
-        .abs();
-        let q_b_dir = crate::linalg::dot(
-            p1,
-            apply_rpa_quadrupole_to_vec(
-                l1,
-                j1,
-                l2,
-                j2,
-                p2,
-                &self.grid,
-                &self.g_k,
-                &self.core.orbitals,
-                &self.core.dv_rpa_q_0,
-                &[],
-            )
-            .as_ref(),
-        )
-        .abs();
-        let q_full = self.reduced_e2(n1, l1, j1, n2, l2, j2).abs();
-        Some((q_df, q_b_bare, q_b_dir, q_full))
+        self.ablation_multipole_core(2, n1, l1, j1, n2, l2, j2)
     }
 
     /// Diagnostic ground-state dynamic polarizability ablation testing infinite-mass frequency scaling
@@ -3137,19 +2969,7 @@ impl AlkaliAtom {
     }
 }
 
-/// Exact Gauss-Legendre nodes and weights on `[-1, 1]` via symmetric Golub-Welsch tridiagonal solve.
-fn gauss_legendre_nodes_weights(n: usize) -> (Vec<f64>, Vec<f64>) {
-    let mut jac = Mat::<f64>::zeros(n, n);
-    for i in 0..(n - 1) {
-        let k = (i + 1) as f64;
-        let b = k / (4.0 * k * k - 1.0).sqrt();
-        jac[(i, i + 1)] = b;
-        jac[(i + 1, i)] = b;
-    }
-    let (evals, evecs) = crate::linalg::symmetric_eigen(&jac);
-    let weights: Vec<f64> = (0..n).map(|i| 2.0 * evecs[(0, i)].powi(2)).collect();
-    (evals, weights)
-}
+use crate::numerics::gauss_legendre as gauss_legendre_nodes_weights;
 
 /// Normalized optical intensity profile `I(rho, z) / I_peak` for Gaussian (`TEM00`) or bottle (`LG01`) beams.
 fn beam_intensity_ratio(rho_um: f64, z_um: f64, w0_um: f64, z_r_um: f64, beam: TweezerBeam) -> f64 {
