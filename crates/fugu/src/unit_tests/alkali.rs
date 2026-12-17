@@ -731,15 +731,24 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         );
     }
 
-    // Exact undamped resonance pole at H-alpha (`656.4696063330753 nm`) must signal an unresolved
-    // pole (non-finite) instead of silently dropping the transition to ~54 a0^3, while micro-detuned
-    // wavelengths on either side retain the physical opposite-sign divergence (> 1e12 a0^3).
-    let ha_exact = h.polarizability(2, 1, 1.5, None, 656.469_606_333_075_3);
-    assert!(
-        !ha_exact.alpha_scalar_au.is_finite(),
-        "exact H-alpha pole must be flagged non-finite, got {}",
-        ha_exact.alpha_scalar_au
-    );
+    // Exact undamped resonance poles across both strong (H-alpha) and weaker (H-gamma, H-delta)
+    // Balmer transitions must signal an unresolved pole (non-finite) independently of line strength,
+    // while micro-detuned wavelengths on either side retain the opposite-sign divergence (> 1e12).
+    let e_2p_red = h.level(2, 1, 1.5).energy_au;
+    let h_delta_exact_nm =
+        omega_au_to_wavelength_nm((h.level(6, 2, 2.5).energy_au - e_2p_red).abs());
+    for (label, wl_pole) in [
+        ("H-alpha (n=3)", 656.469_606_333_075_3),
+        ("H-gamma (n=5)", 434.173_020_061_557_8),
+        ("H-delta (n=6)", h_delta_exact_nm),
+    ] {
+        let p_pole = h.polarizability(2, 1, 1.5, None, wl_pole);
+        assert!(
+            p_pole.alpha_scalar_au.is_infinite(),
+            "exact {label} pole @{wl_pole}nm must be flagged infinite, got {}",
+            p_pole.alpha_scalar_au
+        );
+    }
     let ha_micro_blue = h.polarizability(2, 1, 1.5, None, 656.469_606_33);
     let ha_micro_red = h.polarizability(2, 1, 1.5, None, 656.469_606_34);
     assert!(
@@ -752,6 +761,32 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         "micro-red H-alpha must diverge positively, got {}",
         ha_micro_red.alpha_scalar_au
     );
+
+    // Near-threshold Rydberg accumulation band (`nu >= 70`, e0 + |omega| >= -1e-4 * z^2) and
+    // photoionization continuum must be reported explicitly as unresolved (`NaN`), never falling
+    // back to truncated `sum_rule_subtracted_rydberg` (`-11.99`) with a discontinuity or missed 71P pole.
+    let w_71p_nm = omega_au_to_wavelength_nm(0.5 * (1.0 - 1.0 / (71.0 * 71.0)));
+    for wl_thr in [91.144_933_945, w_71p_nm, 80.0] {
+        let p_thr = h.polarizability(1, 0, 0.5, None, wl_thr);
+        assert_eq!(p_thr.method, "sternheimer_rpa_unresolved_threshold");
+        assert!(
+            p_thr.alpha_scalar_au.is_nan(),
+            "near-threshold/continuum @{wl_thr}nm must return NaN, got {}",
+            p_thr.alpha_scalar_au
+        );
+    }
+
+    // Signed negative frequencies on `ground_dynamic_pol_full_au`:
+    // 1) exact parity: alpha_0(-w) = +alpha_0(w), alpha_1(-w) = -alpha_1(w);
+    // 2) large negative frequency (`|w| > |E_0|`) returns unresolved NaN immediately (never calling
+    //    bound-state Numerov with positive energy `e0 - w > 0`).
+    let (a0_pos, a1_pos, ac_pos) = h.ground_dynamic_pol_full_au(0.05, 0.0);
+    let (a0_neg, a1_neg, ac_neg) = h.ground_dynamic_pol_full_au(-0.05, 0.0);
+    assert!((a0_pos - a0_neg).abs() < 1.0e-12);
+    assert!((a1_pos + a1_neg).abs() < 1.0e-12);
+    assert!((ac_pos - ac_neg).abs() < 1.0e-12);
+    let (a0_over, a1_over, _) = h.ground_dynamic_pol_full_au(-0.6, 0.0);
+    assert!(a0_over.is_nan() && a1_over.is_nan());
 }
 
 #[test]
@@ -872,11 +907,13 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
         unc_4d.components.as_ref().unwrap().model_discrepancy_status,
         crate::uncertainty::ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
     );
-    // Above the box ionization threshold (omega > |e0|), excited states fall back cleanly
-    // without running Sternheimer on positive-energy box pseudostates.
-    assert!(na.low_n_sternheimer_state(3, 1, 1.5, 0.15, 0.0).is_none());
+    // Above the near-threshold / photoionization limit (e0 + |omega| >= -1e-4 * z^2), low-n states
+    // report an explicit unresolved threshold status instead of falling back to truncated SOS.
+    let (na_hi_a0, _, _, _) = na.low_n_dynamic_pol_full_au(3, 1, 1.5, 0.15, 0.0).unwrap();
+    assert!(na_hi_a0.is_nan());
     let na_uv = na.polarizability(3, 1, 1.5, None, 300.0);
-    assert_eq!(na_uv.method, "sum_rule_subtracted_rydberg");
+    assert_eq!(na_uv.method, "sternheimer_rpa_unresolved_threshold");
+    assert!(na_uv.alpha_scalar_au.is_nan());
     assert!(
         pol_4d.alpha_scalar_au > 50.0 && pol_4d.alpha_scalar_au < 75.0,
         "Sr+ 4D5/2 alpha_0 out of physical range: {}",

@@ -340,6 +340,17 @@ fn dispatch(req: Request) -> Result<Value> {
                         (atom.data.n_base(0), 0, 0.5, None)
                     };
                     let res = atom.polarizability(n, l, j, f_opt, wl);
+                    if res.alpha_scalar_au.is_nan()
+                        || res.alpha_vector_au.is_nan()
+                        || res.alpha_tensor_au.is_nan()
+                    {
+                        anyhow::bail!(
+                            "wavelength {:.9} nm falls in the unresolved near-threshold Rydberg accumulation band (nu >= 70) or photoionization continuum for {} {}",
+                            wl,
+                            res.species,
+                            res.state
+                        );
+                    }
                     if !res.alpha_scalar_au.is_finite()
                         || !res.alpha_vector_au.is_finite()
                         || !res.alpha_tensor_au.is_finite()
