@@ -152,3 +152,69 @@ fn test_catalog_ci_cells_follow_clock_availability() {
     }
     assert!(ba().2.omitted.iter().any(|(q, r)| q == "clock" && r.contains("magic")));
 }
+
+#[test]
+fn test_dea_low_n_lifetime_reports_no_sigma_and_never_brackets() {
+    let mut data = fugu::load_atom("88Sr").unwrap();
+    let mqdt = data.mqdt.as_mut().unwrap();
+    mqdt.single_series.clear();
+    mqdt.coupled_d2 = None;
+    mqdt.low_n_levels_cm.retain(|label, _| label == "5_1S0" || label == "5_3P1");
+    let cfg = fugu::LowNE1Config::default();
+    let inputs = serde_json::to_vec(&(&cfg, Some(&mqdt.low_n_levels_cm))).unwrap();
+    let hash = inputs
+        .iter()
+        .fold(0xcbf29ce484222325_u64, |h, &b| (h ^ u64::from(b)).wrapping_mul(0x100000001b3));
+    let cache = std::env::temp_dir().join(format!("fugu-catalog-dea-sigma-{}", std::process::id()));
+    std::fs::create_dir_all(&cache).unwrap();
+    write_ci_fixture(&cache, 38, true, true);
+    write_ci_fixture(&cache, 38, false, true);
+    let table = fugu::LowNE1Table {
+        z: 38,
+        mass_number: 88,
+        method: fugu::Method::DeaEomCcsd,
+        config: cfg,
+        states: vec![
+            fugu::LowNState {
+                label: Some("5_1S0".into()),
+                j: 0,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 0.0,
+                e_ref_cm: Some(0.0),
+                dominant_l: (0, 0),
+                dominant_weight: 0.95,
+                g_j: Some(0.0),
+            },
+            fugu::LowNState {
+                label: Some("5_3P1".into()),
+                j: 1,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 14504.3,
+                e_ref_cm: Some(14504.3),
+                dominant_l: (0, 1),
+                dominant_weight: 0.95,
+                g_j: Some(1.499),
+            },
+        ],
+        amplitudes: vec![(0, 1, 0.150)],
+        basis_spread_rel: None,
+    };
+    let name = format!("divalent_low_n_e1_v7_z38_a88_{hash:016x}.json");
+    std::fs::write(cache.join(name), serde_json::to_vec(&table).unwrap()).unwrap();
+
+    let refs = RefTable::embedded().unwrap();
+    let (levels, _, _) = divalent_sections(&data, Some(&cache), &refs).unwrap();
+    std::fs::remove_dir_all(cache).unwrap();
+
+    let row = levels.iter().find(|r| r.state == "5_3P1").unwrap();
+    let tau = row.cells.iter().find(|c| c.key == "levels.5_3P1.lifetime_us").unwrap();
+    assert!(tau.value.is_finite() && tau.value > 0.0);
+    assert!(
+        tau.unc.is_none() && !tau.bracket,
+        "DEA-backed lifetime cell must report no sigma and never bracket: {tau:?}"
+    );
+    let gj = row.cells.iter().find(|c| c.key == "levels.5_3P1.lande_gj").unwrap();
+    assert!((gj.value - 1.499).abs() < 1e-12);
+}

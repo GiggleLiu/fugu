@@ -10,7 +10,7 @@ use std::path::Path;
 use anyhow::{anyhow, bail, ensure, Result};
 use fugu::constants::l_letter;
 use fugu::uncertainty::{
-    alkali_level_unc, alkali_pair_unc, divalent_level_unc, divalent_lifetime_unc,
+    alkali_level_unc, alkali_pair_unc, divalent_e1_lifetime_unc, divalent_level_unc,
     divalent_pair_ext_unc, divalent_single_photon_drive_unc, hyperfine_level_unc, lifetime_unc,
     polarizability_unc, single_photon_drive_unc,
 };
@@ -238,8 +238,8 @@ fn even_row(
             format!("fugu lifetime {sp} {lab} --temp {t:.0} --json"),
             "tau_total_us",
             atom.compute_lifetime(n, l, s, j, t).map(|r| {
-                let u = divalent_lifetime_unc(&r);
-                (r.tau_total_us, Some(u.tau_total_us_unc))
+                let u = divalent_e1_lifetime_unc(&r).map(|u| u.tau_total_us_unc);
+                (r.tau_total_us, u)
             }),
         );
     }

@@ -387,9 +387,21 @@ fn test_low_n_e1_table_preserves_legacy_method_provenance() {
     assert_eq!(legacy.method(), crate::Method::DcbCi);
     assert_eq!(legacy.states[0].g_j, None);
 
+    // Legacy CLI output (`fugu dcb --divalent-e1`) carried `"method": ["dcb_ci"]` and `"rates"`
+    // without `"solver_method"`; it must still deserialize cleanly as `DcbCi`.
+    let mut legacy_cli: serde_json::Value = serde_json::from_str(legacy_sr_json).unwrap();
+    legacy_cli["method"] = serde_json::json!(["dcb_ci"]);
+    legacy_cli["rates"] = serde_json::json!([]);
+    let from_legacy_cli: LowNE1Table = serde_json::from_value(legacy_cli).unwrap();
+    assert_eq!(from_legacy_cli.method(), crate::Method::DcbCi);
+
+    // Current CLI output flattens `LowNE1Table` (`"solver_method"`) and attaches `"method": [...]`.
     let mut dea = legacy.clone();
     dea.method = crate::Method::DeaEomCcsd;
-    let roundtrip: LowNE1Table =
-        serde_json::from_str(&serde_json::to_string(&dea).unwrap()).unwrap();
+    let mut dea_cli = serde_json::to_value(&dea).unwrap();
+    assert_eq!(dea_cli["solver_method"], serde_json::json!("dea_eom_ccsd"));
+    dea_cli["method"] = serde_json::json!(["dea_eom_ccsd"]);
+    dea_cli["rates"] = serde_json::json!([]);
+    let roundtrip: LowNE1Table = serde_json::from_value(dea_cli).unwrap();
     assert_eq!(roundtrip.method(), crate::Method::DeaEomCcsd);
 }

@@ -8,7 +8,7 @@
 use std::path::Path;
 
 use anyhow::Result;
-use fugu::uncertainty::{ci_rpa_magic_unc, ci_rpa_pol_unc, divalent_lifetime_unc};
+use fugu::uncertainty::{ci_rpa_magic_unc, ci_rpa_pol_unc, divalent_e1_lifetime_unc};
 use fugu::{solve_divalent_ci_rpa_cached, AtomData, DivalentAtom, StateSpec};
 
 use super::cell::{Cell, Method, Reference};
@@ -145,11 +145,11 @@ pub fn divalent_sections(
                 let s = sp.s.round() as usize;
                 match atom.compute_lifetime(sp.n, sp.l, s, sp.j, 0.0) {
                     Ok(res) if res.tau_radiative_us.is_finite() && res.tau_radiative_us > 0.0 => {
-                        let unc = divalent_lifetime_unc(&res).tau_radiative_us_unc;
+                        let unc = divalent_e1_lifetime_unc(&res).map(|u| u.tau_radiative_us_unc);
                         cells.push(cell(
                             format!("levels.{label}.lifetime_us"),
                             res.tau_radiative_us,
-                            Some(unc),
+                            unc,
                             "us",
                             Method::SemiEmpirical,
                             &format!("fugu lifetime {species} {label} --temp 0 --json"),

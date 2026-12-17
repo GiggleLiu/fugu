@@ -115,9 +115,11 @@ fn default_legacy_method() -> crate::Method {
 pub struct LowNE1Table {
     pub z: u32,
     pub mass_number: u32,
-    /// Physical solver method that produced this table. Legacy serialized tables that predate this
-    /// field were produced by the four-component CI+RPA solver (`DcbCi`).
-    #[serde(default = "default_legacy_method")]
+    /// Physical solver method that produced this table. Serialized under `solver_method` so
+    /// flattened CLI JSON output (which attaches `"method": [...]` via `with_methods`) still
+    /// deserializes cleanly into `LowNE1Table`. Legacy serialized tables and CLI outputs that
+    /// predate this field were produced by the four-component CI+RPA solver (`DcbCi`).
+    #[serde(rename = "solver_method", default = "default_legacy_method")]
     pub method: crate::Method,
     pub config: LowNE1Config,
     /// In ascending excitation energy.
@@ -374,7 +376,7 @@ pub(crate) fn low_n_e1_cache_path(
 ) -> Result<PathBuf, String> {
     let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
     let hash = crate::disk_cache::fnv1a(&inputs);
-    Ok(dir.join(format!("divalent_low_n_e1_v6_z{z}_a{mass_number}_{hash:016x}.json")))
+    Ok(dir.join(format!("divalent_low_n_e1_v7_z{z}_a{mass_number}_{hash:016x}.json")))
 }
 
 /// Load the low-`n` E1/`g_J` table for these inputs, or solve and cache it on a miss.
