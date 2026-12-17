@@ -735,3 +735,160 @@ fn test_ip_resolvent_eps_max_certifies_hidden_low_pole_above_256() {
         "expected certified eps_max near 0.75 for hidden pole at 1.0, got {eps_max:.8}"
     );
 }
+
+#[test]
+fn test_bare_mp2_op_block_chunked_and_direct_fallback_match_projected() {
+    // Verify that chunked projection (`col_chunk = 3`, exercising multiple column batches and
+    // zero `nk2 x nk2` identity allocation) and matrix-free `BareMp2OpBlock::Direct` agree to
+    // machine precision across all four `(v_proj_b, v_proj_k)` compressed/uncompressed pairings.
+    let mut cfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    cfg.n_spans = 16;
+    cfg.l_max = 1;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let cs = CoulombSpace::build(
+        &df,
+        &LccsdConfig {
+            l_max: 1,
+            k_max: 2,
+            n_virt_per_kappa: 2,
+            core_min_energy_au: Some(-6.0),
+            ..Default::default()
+        },
+    );
+    let space = super::BareMp2IpSpace::build(&cs);
+    let n = space.orbs.len();
+    let e1_mat = Mat::from_fn(n, n, |r, c| space.z_e1[r * n + c]);
+    let ch_s_raw = &space.channels[&-1];
+    let ch_p_raw = &space.channels[&1];
+    assert!(!ch_s_raw.pairs.is_empty() && !ch_p_raw.pairs.is_empty());
+
+    // Build synthetic orthonormal basis projections (`v_proj = Some`) AND uncompressed
+    // (`v_proj = None`) channels sharing the exact same `pairs`, `poles`, `b_tilde` when
+    // uncompressed, or a small orthogonal subset when compressed.
+    let make_compressed =
+        |ch: &super::BareMp2IpChannel, k_keep: usize| -> super::BareMp2IpChannel {
+            let n2 = ch.pairs.len();
+            let m = k_keep.min(n2);
+            assert!(m >= 2);
+            // Simple Householder-like orthonormal columns spanning the first `m` basis directions
+            // with nontrivial mixing.
+            let mut q = Mat::zeros(n2, m);
+            for c in 0..m {
+                q[(c, c)] = 1.0;
+            }
+            // Apply a 2x2 Givens rotation on rows (0, 1) so v_proj is non-diagonal.
+            let (co, si) = (0.6_f64, 0.8_f64);
+            for c in 0..m {
+                let a = q[(0, c)];
+                let b = q[(1, c)];
+                q[(0, c)] = co * a - si * b;
+                q[(1, c)] = si * a + co * b;
+            }
+            let b_tilde = crate::linalg::matmul(&ch.v_pq, &q);
+            let poles: Vec<f64> = (0..m).map(|k| 1.5 + 0.37 * (k as f64)).collect();
+            super::BareMp2IpChannel {
+                singles: ch.singles.clone(),
+                pairs: ch.pairs.clone(),
+                e_q: ch.e_q.clone(),
+                v_pq: ch.v_pq.clone(),
+                poles,
+                b_tilde,
+                v_proj: Some(q),
+            }
+        };
+    let make_uncompressed = |ch: &super::BareMp2IpChannel| -> super::BareMp2IpChannel {
+        let n2 = ch.pairs.len();
+        let poles: Vec<f64> = (0..n2).map(|k| 2.0 + 0.13 * (k as f64)).collect();
+        super::BareMp2IpChannel {
+            singles: ch.singles.clone(),
+            pairs: ch.pairs.clone(),
+            e_q: ch.e_q.clone(),
+            v_pq: ch.v_pq.clone(),
+            poles,
+            b_tilde: ch.v_pq.clone(),
+            v_proj: None,
+        }
+    };
+
+    let bra_cases = [make_compressed(ch_s_raw, 5), make_uncompressed(ch_s_raw)];
+    let ket_cases = [make_compressed(ch_p_raw, 7), make_uncompressed(ch_p_raw)];
+
+    let n1_b = ch_s_raw.singles.len();
+    let n1_k = ch_p_raw.singles.len();
+    let rho_mat = Mat::from_fn(n1_b, n1_k, |r, c| 0.7 - 0.19 * (r as f64) + 0.31 * (c as f64));
+    let rho_blk = super::operator::HoleRhoBlock::Dense(rho_mat);
+    // Mix unclamped (`<= eps_max`) and clamped (`> eps_max`) evaluation energies.
+    let eps_list = [-1.25_f64, -0.40_f64, 0.25_f64, 1.35_f64];
+    let entries: Vec<(u64, &super::operator::HoleRhoBlock)> =
+        eps_list.iter().map(|&e| (e.to_bits(), &rho_blk)).collect();
+
+    for (bi, ch_b) in bra_cases.iter().enumerate() {
+        for (ki, ch_k) in ket_cases.iter().enumerate() {
+            let t1 = super::operator::IpTensor::bare(&space, -1, 1, 1, &e1_mat);
+            let t2 = super::operator::IpTensor::bare(&space, -1, 1, 1, &e1_mat);
+            let t3 = super::operator::IpTensor::bare(&space, -1, 1, 1, &e1_mat);
+            let proj_full = super::operator::BareMp2OpBlock::build_with_limits(
+                t1,
+                ch_b,
+                ch_k,
+                0.5,
+                0.5,
+                -1.0,
+                usize::MAX,
+                usize::MAX,
+                1024,
+            );
+            let proj_chunked = super::operator::BareMp2OpBlock::build_with_limits(
+                t2,
+                ch_b,
+                ch_k,
+                0.5,
+                0.5,
+                -1.0,
+                usize::MAX,
+                usize::MAX,
+                3,
+            );
+            // Zero cap forces `BareMp2OpBlock::Direct` matrix-free fallback.
+            let direct = super::operator::BareMp2OpBlock::build_with_limits(
+                t3, ch_b, ch_k, 0.5, 0.5, -1.0, 0, 0, 3,
+            );
+            assert!(matches!(proj_full, super::operator::BareMp2OpBlock::Projected { .. }));
+            assert!(matches!(proj_chunked, super::operator::BareMp2OpBlock::Projected { .. }));
+            assert!(matches!(direct, super::operator::BareMp2OpBlock::Direct { .. }));
+
+            for &(eb, ek) in &[(-0.8, -0.8), (-0.8, -0.55), (0.9, -0.5), (0.9, 1.1)] {
+                let d_ref = proj_full.eval_delta(n1_b, n1_k, eb, ek);
+                let d_chk = proj_chunked.eval_delta(n1_b, n1_k, eb, ek);
+                let d_dir = direct.eval_delta(n1_b, n1_k, eb, ek);
+                for c in 0..n1_k {
+                    for r in 0..n1_b {
+                        assert!(
+                            (d_ref[(r, c)] - d_chk[(r, c)]).abs() < 1e-13,
+                            "case ({bi},{ki}) chunked eval_delta mismatch at ({eb},{ek})"
+                        );
+                        assert!(
+                            (d_ref[(r, c)] - d_dir[(r, c)]).abs() < 1e-13,
+                            "case ({bi},{ki}) direct eval_delta mismatch at ({eb},{ek})"
+                        );
+                    }
+                }
+            }
+
+            for &delta_omega in &[0.0_f64, 0.17_f64] {
+                let c_ref = proj_full.contract_rho(&entries, n1_b, n1_k, delta_omega).unwrap();
+                let c_chk = proj_chunked.contract_rho(&entries, n1_b, n1_k, delta_omega).unwrap();
+                let c_dir = direct.contract_rho(&entries, n1_b, n1_k, delta_omega).unwrap();
+                assert!(
+                    (c_ref - c_chk).abs() < 1e-13 * (1.0 + c_ref.abs()),
+                    "case ({bi},{ki}) dw={delta_omega} chunked contract_rho mismatch: {c_ref} vs {c_chk}"
+                );
+                assert!(
+                    (c_ref - c_dir).abs() < 1e-13 * (1.0 + c_ref.abs()),
+                    "case ({bi},{ki}) dw={delta_omega} direct contract_rho mismatch: {c_ref} vs {c_dir}"
+                );
+            }
+        }
+    }
+}

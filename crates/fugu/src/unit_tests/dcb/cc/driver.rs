@@ -360,3 +360,40 @@ fn test_rejects_open_shell_carbon() {
     let error = compute_cc_properties(&CcConfig { z: 6, ..Default::default() }).unwrap_err();
     assert!(error.to_string().contains("not a supported neutral closed-shell reference"));
 }
+
+#[test]
+fn test_cc_report_cache_uses_v5_and_ignores_stale_v4() -> Result<()> {
+    let dir = std::env::temp_dir().join(format!("fugu-cc-report-v5-test-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir)?;
+
+    let cfg = CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 14,
+        r_max: Some(20.0),
+        include_polarizability: false,
+        use_dea: true,
+        ..Default::default()
+    };
+    let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg))?;
+    let hash = crate::disk_cache::fnv1a(&inputs);
+    let stale_v4 =
+        dir.join(format!("cc_report_v4_z{}_q{}_{hash:016x}.json", cfg.z, cfg.ion_charge));
+    let fresh_v5 =
+        dir.join(format!("cc_report_v5_z{}_q{}_{hash:016x}.json", cfg.z, cfg.ion_charge));
+    // Write a syntactically valid report with a bogus sentinel state under the legacy v4 key;
+    // the v5 cache loader must ignore it and populate the v5 cache file instead.
+    let mut bogus = compute_cc_properties(&cfg)?;
+    bogus.states[0].label = "STALE_V4_SENTINEL".into();
+    fs::write(&stale_v4, serde_json::to_vec(&bogus)?)?;
+
+    let loaded = compute_cc_properties_cached(&cfg, Some(&dir))?;
+    assert_ne!(loaded.states[0].label, "STALE_V4_SENTINEL");
+    assert!(fresh_v5.exists(), "expected v5 cache file to be written at {}", fresh_v5.display());
+
+    let _ = fs::remove_dir_all(&dir);
+    Ok(())
+}

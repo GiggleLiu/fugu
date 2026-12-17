@@ -633,33 +633,100 @@ pub(in crate::dcb) enum HoleRhoBlock {
     Dense(Mat<f64>),
 }
 
-/// Pre-projected bare MP2 `1h <-> 2h1p <-> 1h` operator response block (`O_PQ + O_QP + O_QQ`)
-/// for one `(kap_b, kap_k)` pair in either the CBS (`sign = +1`) or FNO (`sign = -1`) bare space.
-/// Operates in the certified `m <= 32 * n1` Möbius-Lanczos Krylov basis so every contraction runs
-/// in `O(n_eps * m + m^2)` time.
-struct BareMp2OpBlock {
-    poles_b: Vec<f64>,
-    b_tilde_b: Mat<f64>,
-    poles_k: Vec<f64>,
-    b_tilde_k: Mat<f64>,
-    o_pq: Mat<f64>,
-    o_qp: Mat<f64>,
-    o_qq: Mat<f64>,
-    eps_max_b: f64,
-    eps_max_k: f64,
-    sign: f64,
+/// Cap on `mb * mk` entries stored in a dense projected `O_QQ` block (`262_144` entries = `2 MiB`).
+/// Channel pairs exceeding this cap (or with more than `BARE_MP2_MAX_PROJ_COLS` ket columns, e.g.
+/// when rational-Krylov compression declines a large CBS channel) use the matrix-free `Direct`
+/// fallback with `O(nb2 + nk2)` memory.
+const BARE_MP2_DENSE_QQ_MAX_ENTRIES: usize = 262_144;
+const BARE_MP2_MAX_PROJ_COLS: usize = 512;
+/// Column chunk size when forming `V_b^T O_QQ V_k` so peak build scratch stays
+/// `O(BARE_MP2_PROJ_COL_CHUNK * (nb2 + nk2))` and never allocates an `nk2 x nk2` identity.
+const BARE_MP2_PROJ_COL_CHUNK: usize = 64;
+
+/// Bare MP2 `1h <-> 2h1p <-> 1h` operator response block (`O_PQ + O_QP + O_QQ`) for one
+/// `(kap_b, kap_k)` pair in either the CBS (`sign = +1`) or FNO (`sign = -1`) bare space.
+/// Uses a dense pre-projected Krylov block when `mb * mk` is bounded, and falls back to
+/// matrix-free `Direct` evaluation when a large uncompressed channel exceeds the dense cap.
+pub(super) enum BareMp2OpBlock {
+    Projected {
+        poles_b: Vec<f64>,
+        b_tilde_b: Mat<f64>,
+        poles_k: Vec<f64>,
+        b_tilde_k: Mat<f64>,
+        o_pq: Mat<f64>,
+        o_qp: Mat<f64>,
+        o_qq: Mat<f64>,
+        eps_max_b: f64,
+        eps_max_k: f64,
+        sign: f64,
+    },
+    Direct {
+        tensor: IpTensor,
+        poles_b: Vec<f64>,
+        b_tilde_b: Mat<f64>,
+        v_proj_b: Option<Mat<f64>>,
+        poles_k: Vec<f64>,
+        b_tilde_k: Mat<f64>,
+        v_proj_k: Option<Mat<f64>>,
+        eps_max_b: f64,
+        eps_max_k: f64,
+        sign: f64,
+    },
 }
 
 impl BareMp2OpBlock {
     #[allow(clippy::too_many_arguments)]
-    fn build(
-        tensor: &IpTensor,
+    pub(super) fn build(
+        tensor: IpTensor,
         ch_b: &super::BareMp2IpChannel,
         ch_k: &super::BareMp2IpChannel,
         eps_max_b: f64,
         eps_max_k: f64,
         sign: f64,
     ) -> Self {
+        Self::build_with_limits(
+            tensor,
+            ch_b,
+            ch_k,
+            eps_max_b,
+            eps_max_k,
+            sign,
+            BARE_MP2_DENSE_QQ_MAX_ENTRIES,
+            BARE_MP2_MAX_PROJ_COLS,
+            BARE_MP2_PROJ_COL_CHUNK,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn build_with_limits(
+        tensor: IpTensor,
+        ch_b: &super::BareMp2IpChannel,
+        ch_k: &super::BareMp2IpChannel,
+        eps_max_b: f64,
+        eps_max_k: f64,
+        sign: f64,
+        max_dense_entries: usize,
+        max_proj_cols: usize,
+        col_chunk: usize,
+    ) -> Self {
+        let mb = ch_b.poles.len();
+        let mk = ch_k.poles.len();
+        let nb2 = ch_b.pairs.len();
+        let nk2 = ch_k.pairs.len();
+        if nb2 > 0 && nk2 > 0 && (mb.saturating_mul(mk) > max_dense_entries || mk > max_proj_cols) {
+            return Self::Direct {
+                tensor,
+                poles_b: ch_b.poles.clone(),
+                b_tilde_b: ch_b.b_tilde.clone(),
+                v_proj_b: ch_b.v_proj.clone(),
+                poles_k: ch_k.poles.clone(),
+                b_tilde_k: ch_k.b_tilde.clone(),
+                v_proj_k: ch_k.v_proj.clone(),
+                eps_max_b,
+                eps_max_k,
+                sign,
+            };
+        }
         let o_pq = match &ch_k.v_proj {
             Some(vk) => matmul(&tensor.one_pair, vk),
             None => tensor.one_pair.clone(),
@@ -668,24 +735,37 @@ impl BareMp2OpBlock {
             Some(vb) => matmul_tr_a(vb, &tensor.pair_one),
             None => tensor.pair_one.clone(),
         };
-        let nk2 = ch_k.pairs.len();
-        let nb2 = ch_b.pairs.len();
-        let o_qq = if nb2 == 0 || nk2 == 0 {
-            Mat::zeros(ch_b.poles.len(), ch_k.poles.len())
-        } else {
-            let ov_k = match &ch_k.v_proj {
-                Some(vk) => tensor.apply_pair_pair_mat(vk),
-                None => {
-                    let eye = Mat::from_fn(nk2, nk2, |r, c| if r == c { 1.0 } else { 0.0 });
-                    tensor.apply_pair_pair_mat(&eye)
+        let mut o_qq = Mat::zeros(mb, mk);
+        if nb2 > 0 && nk2 > 0 && mb > 0 && mk > 0 {
+            let chunk = col_chunk.max(1);
+            for c0 in (0..mk).step_by(chunk) {
+                let c1 = (c0 + chunk).min(mk);
+                let w = c1 - c0;
+                let x_chunk = match &ch_k.v_proj {
+                    Some(vk) => Mat::from_fn(nk2, w, |r, c| vk[(r, c0 + c)]),
+                    None => Mat::from_fn(nk2, w, |r, c| if r == c0 + c { 1.0 } else { 0.0 }),
+                };
+                let y_chunk = tensor.apply_pair_pair_mat(&x_chunk);
+                match &ch_b.v_proj {
+                    Some(vb) => {
+                        let blk = matmul_tr_a(vb, &y_chunk);
+                        for c in 0..w {
+                            for r in 0..mb {
+                                o_qq[(r, c0 + c)] = blk[(r, c)];
+                            }
+                        }
+                    }
+                    None => {
+                        for c in 0..w {
+                            for r in 0..mb {
+                                o_qq[(r, c0 + c)] = y_chunk[(r, c)];
+                            }
+                        }
+                    }
                 }
-            };
-            match &ch_b.v_proj {
-                Some(vb) => matmul_tr_a(vb, &ov_k),
-                None => ov_k,
             }
-        };
-        Self {
+        }
+        Self::Projected {
             poles_b: ch_b.poles.clone(),
             b_tilde_b: ch_b.b_tilde.clone(),
             poles_k: ch_k.poles.clone(),
@@ -699,43 +779,166 @@ impl BareMp2OpBlock {
         }
     }
 
-    fn eval_delta(&self, n1_b: usize, n1_k: usize, eps_b_t: f64, eps_k_t: f64) -> Mat<f64> {
-        let eps_b = eps_b_t.min(self.eps_max_b);
-        let eps_k = eps_k_t.min(self.eps_max_k);
-        let include_qq = eps_b_t <= self.eps_max_b && eps_k_t <= self.eps_max_k;
-        let (mb, mk) = (self.poles_b.len(), self.poles_k.len());
-        let r_vec =
-            Mat::from_fn(mk, n1_k, |k, c| self.b_tilde_k[(c, k)] / (eps_k - self.poles_k[k]));
-        let l_vec =
-            Mat::from_fn(n1_b, mb, |r, k| self.b_tilde_b[(r, k)] / (eps_b - self.poles_b[k]));
-        let mut acc = Mat::<f64>::zeros(n1_b, n1_k);
-        if mk > 0 {
-            acc += matmul(&self.o_pq, &r_vec);
-        }
-        if mb > 0 {
-            acc += matmul(&l_vec, &self.o_qp);
-        }
-        if include_qq && mb > 0 && mk > 0 {
-            acc += matmul(&l_vec, &matmul(&self.o_qq, &r_vec));
-        }
-        if self.sign < 0.0 {
-            for c in 0..n1_k {
-                for r in 0..n1_b {
-                    acc[(r, c)] = -acc[(r, c)];
+    pub(super) fn eval_delta(
+        &self,
+        n1_b: usize,
+        n1_k: usize,
+        eps_b_t: f64,
+        eps_k_t: f64,
+    ) -> Mat<f64> {
+        match self {
+            Self::Projected {
+                poles_b,
+                b_tilde_b,
+                poles_k,
+                b_tilde_k,
+                o_pq,
+                o_qp,
+                o_qq,
+                eps_max_b,
+                eps_max_k,
+                sign,
+            } => {
+                let eps_b = eps_b_t.min(*eps_max_b);
+                let eps_k = eps_k_t.min(*eps_max_k);
+                let include_qq = eps_b_t <= *eps_max_b && eps_k_t <= *eps_max_k;
+                let (mb, mk) = (poles_b.len(), poles_k.len());
+                let r_vec = Mat::from_fn(mk, n1_k, |k, c| b_tilde_k[(c, k)] / (eps_k - poles_k[k]));
+                let l_vec = Mat::from_fn(n1_b, mb, |r, k| b_tilde_b[(r, k)] / (eps_b - poles_b[k]));
+                let mut acc = Mat::<f64>::zeros(n1_b, n1_k);
+                if mk > 0 {
+                    acc += matmul(o_pq, &r_vec);
                 }
+                if mb > 0 {
+                    acc += matmul(&l_vec, o_qp);
+                }
+                if include_qq && mb > 0 && mk > 0 {
+                    acc += matmul(&l_vec, &matmul(o_qq, &r_vec));
+                }
+                if *sign < 0.0 {
+                    for c in 0..n1_k {
+                        for r in 0..n1_b {
+                            acc[(r, c)] = -acc[(r, c)];
+                        }
+                    }
+                }
+                acc
+            }
+            Self::Direct {
+                tensor,
+                poles_b,
+                b_tilde_b,
+                v_proj_b,
+                poles_k,
+                b_tilde_k,
+                v_proj_k,
+                eps_max_b,
+                eps_max_k,
+                sign,
+            } => {
+                let eps_b = eps_b_t.min(*eps_max_b);
+                let eps_k = eps_k_t.min(*eps_max_k);
+                let include_qq = eps_b_t <= *eps_max_b && eps_k_t <= *eps_max_k;
+                let (mb, mk) = (poles_b.len(), poles_k.len());
+                let mut acc = Mat::<f64>::zeros(n1_b, n1_k);
+                let r_full = if mk > 0 {
+                    let r_proj =
+                        Mat::from_fn(mk, n1_k, |k, c| b_tilde_k[(c, k)] / (eps_k - poles_k[k]));
+                    let rf = match v_proj_k {
+                        Some(vk) => matmul(vk, &r_proj),
+                        None => r_proj,
+                    };
+                    acc += matmul(&tensor.one_pair, &rf);
+                    Some(rf)
+                } else {
+                    None
+                };
+                let l_full_t = if mb > 0 {
+                    let l_proj_t =
+                        Mat::from_fn(mb, n1_b, |k, r| b_tilde_b[(r, k)] / (eps_b - poles_b[k]));
+                    let lft = match v_proj_b {
+                        Some(vb) => matmul(vb, &l_proj_t),
+                        None => l_proj_t,
+                    };
+                    acc += matmul_tr_a(&lft, &tensor.pair_one);
+                    Some(lft)
+                } else {
+                    None
+                };
+                if include_qq {
+                    if let (Some(lft), Some(rf)) = (&l_full_t, &r_full) {
+                        let o_r = tensor.apply_pair_pair_mat(rf);
+                        acc += matmul_tr_a(lft, &o_r);
+                    }
+                }
+                if *sign < 0.0 {
+                    for c in 0..n1_k {
+                        for r in 0..n1_b {
+                            acc[(r, c)] = -acc[(r, c)];
+                        }
+                    }
+                }
+                acc
             }
         }
-        acc
     }
 
-    fn contract_rho(
+    pub(super) fn contract_rho(
         &self,
         eps_entries: &[(u64, &HoleRhoBlock)],
         n1_b: usize,
         n1_k: usize,
         delta_omega: f64,
     ) -> Result<f64, String> {
-        let (mb, mk) = (self.poles_b.len(), self.poles_k.len());
+        let (poles_b, b_tilde_b, poles_k, b_tilde_k, o_pq, o_qp, o_qq, eps_max_b, eps_max_k, sign) =
+            match self {
+                Self::Projected {
+                    poles_b,
+                    b_tilde_b,
+                    poles_k,
+                    b_tilde_k,
+                    o_pq,
+                    o_qp,
+                    o_qq,
+                    eps_max_b,
+                    eps_max_k,
+                    sign,
+                } => (
+                    poles_b, b_tilde_b, poles_k, b_tilde_k, o_pq, o_qp, o_qq, *eps_max_b,
+                    *eps_max_k, *sign,
+                ),
+                Self::Direct { .. } => {
+                    let mut total = 0.0_f64;
+                    for &(eps_bits, rho) in eps_entries {
+                        let eps_k_t = f64::from_bits(eps_bits);
+                        let eps_b_t = eps_k_t + delta_omega;
+                        if !eps_k_t.is_finite() || !eps_b_t.is_finite() {
+                            return Err(format!(
+                                "non-finite CBS IP operator evaluation points eps_b={eps_b_t}, eps_k={eps_k_t}"
+                            ));
+                        }
+                        if matches!(rho, HoleRhoBlock::Scalar(w) if *w == 0.0) {
+                            continue;
+                        }
+                        let delta = self.eval_delta(n1_b, n1_k, eps_b_t, eps_k_t);
+                        match rho {
+                            HoleRhoBlock::Scalar(w) => total += w * delta[(0, 0)],
+                            HoleRhoBlock::Dense(mat) => {
+                                for c in 0..n1_k {
+                                    for r in 0..n1_b {
+                                        let w = mat[(r, c)];
+                                        if w != 0.0 {
+                                            total += w * delta[(r, c)];
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    return Ok(total);
+                }
+            };
+        let (mb, mk) = (poles_b.len(), poles_k.len());
         if mb == 0 && mk == 0 {
             return Ok(0.0);
         }
@@ -749,7 +952,7 @@ impl BareMp2OpBlock {
                     "non-finite CBS IP operator evaluation points eps_b={eps_b_t}, eps_k={eps_k_t}"
                 ));
             }
-            if eps_b_t <= self.eps_max_b && eps_k_t <= self.eps_max_k {
+            if eps_b_t <= eps_max_b && eps_k_t <= eps_max_k {
                 unclamped.push((eps_b_t, eps_k_t, rho));
             } else {
                 clamped.push((eps_b_t, eps_k_t, rho));
@@ -772,19 +975,19 @@ impl BareMp2OpBlock {
                             continue;
                         }
                         for sb in 0..mb {
-                            let inv = 1.0 / (eps_b - self.poles_b[sb]);
+                            let inv = 1.0 / (eps_b - poles_b[sb]);
                             a_b[sb] += w * inv;
                             if same_diag {
                                 b_diag[sb] += w * inv * inv;
                             }
                         }
                         for sk in 0..mk {
-                            a_k[sk] += w / (eps_k - self.poles_k[sk]);
+                            a_k[sk] += w / (eps_k - poles_k[sk]);
                         }
                     }
                     HoleRhoBlock::Dense(mat) => {
                         for sb in 0..mb {
-                            let inv = 1.0 / (eps_b - self.poles_b[sb]);
+                            let inv = 1.0 / (eps_b - poles_b[sb]);
                             let inv2 = inv * inv;
                             let base = sb * n1_bk;
                             for r in 0..n1_b {
@@ -801,7 +1004,7 @@ impl BareMp2OpBlock {
                             }
                         }
                         for sk in 0..mk {
-                            let inv = 1.0 / (eps_k - self.poles_k[sk]);
+                            let inv = 1.0 / (eps_k - poles_k[sk]);
                             let base = sk * n1_bk;
                             for r in 0..n1_b {
                                 for c in 0..n1_k {
@@ -820,45 +1023,45 @@ impl BareMp2OpBlock {
             for sk in 0..mk {
                 let base = sk * n1_bk;
                 for r in 0..n1_b {
-                    let opq = self.o_pq[(r, sk)];
+                    let opq = o_pq[(r, sk)];
                     if opq == 0.0 {
                         continue;
                     }
                     for c in 0..n1_k {
-                        blk_sum += opq * self.b_tilde_k[(c, sk)] * a_k[base + r * n1_k + c];
+                        blk_sum += opq * b_tilde_k[(c, sk)] * a_k[base + r * n1_k + c];
                     }
                 }
             }
             for sb in 0..mb {
                 let base = sb * n1_bk;
                 for c in 0..n1_k {
-                    let oqp = self.o_qp[(sb, c)];
+                    let oqp = o_qp[(sb, c)];
                     if oqp == 0.0 {
                         continue;
                     }
                     for r in 0..n1_b {
-                        blk_sum += oqp * self.b_tilde_b[(r, sb)] * a_b[base + r * n1_k + c];
+                        blk_sum += oqp * b_tilde_b[(r, sb)] * a_b[base + r * n1_k + c];
                     }
                 }
             }
             for sk in 0..mk {
-                let ek = self.poles_k[sk];
+                let ek = poles_k[sk];
                 for sb in 0..mb {
-                    let o_val = self.o_qq[(sb, sk)];
+                    let o_val = o_qq[(sb, sk)];
                     if o_val == 0.0 {
                         continue;
                     }
-                    let eb = self.poles_b[sb];
+                    let eb = poles_b[sb];
                     let diff = eb - ek - delta_omega;
                     let use_pf = diff.abs() > 1e-6;
                     let use_diag = !use_pf && same_diag && (eb - ek).abs() < 1e-14;
                     for r in 0..n1_b {
-                        let vb = self.b_tilde_b[(r, sb)];
+                        let vb = b_tilde_b[(r, sb)];
                         if vb == 0.0 {
                             continue;
                         }
                         for c in 0..n1_k {
-                            let vk = self.b_tilde_k[(c, sk)];
+                            let vk = b_tilde_k[(c, sk)];
                             if vk == 0.0 {
                                 continue;
                             }
@@ -885,7 +1088,7 @@ impl BareMp2OpBlock {
                     }
                 }
             }
-            total += self.sign * blk_sum;
+            total += sign * blk_sum;
         }
 
         for &(eps_b_t, eps_k_t, rho) in &clamped {
@@ -1099,7 +1302,7 @@ impl DressedIpOperator {
                         }
                         let tensor = IpTensor::bare(space, kap_b, kap_k, rank, o_mat);
                         Ok(BareMp2OpBlock::build(
-                            &tensor,
+                            tensor,
                             ch_b,
                             ch_k,
                             tbl_b.eps_max,

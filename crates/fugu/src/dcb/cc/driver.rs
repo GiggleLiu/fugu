@@ -301,9 +301,19 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                 .div_ceil(active_channels.max(1));
             let dim_ip = occupied_orbitals.saturating_add(n2_ip);
             let ip_bytes = product(&[core_channels.saturating_add(2), dim_ip, dim_ip]);
+            // Bare MP2 CBS `2h1p` remainder channels store linear `O(n2_cbs)` pair lists plus
+            // rational-Krylov projections (`m <= 41 * n1`), while `BareMp2OpBlock` projects in
+            // bounded 64-column chunks or falls back to matrix-free `Direct` evaluation.
+            let cbs_virtuals = channels.saturating_mul(retained.saturating_add(1).max(24));
+            let n2_cbs = pairs(occupied_orbitals)
+                .saturating_mul(cbs_virtuals)
+                .saturating_mul(hole_ranks)
+                .div_ceil(channels.max(1));
+            let cbs_ip_bytes = product(&[core_channels.saturating_add(2), n2_cbs, 128]);
             product(&[coupled_3p1h, words_per_state])
                 .saturating_add(product(&[doubles, 256]))
                 .saturating_add(ip_bytes)
+                .saturating_add(cbs_ip_bytes)
         }
     };
     let total_bytes = radial_bytes.saturating_add(factor_bytes).saturating_add(response_bytes);
@@ -370,7 +380,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
         let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg))?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let (z, q) = (cfg.z, cfg.ion_charge);
-        let path = dir.join(format!("cc_report_v4_z{z}_q{q}_{hash:016x}.json"));
+        let path = dir.join(format!("cc_report_v5_z{z}_q{q}_{hash:016x}.json"));
         if let Ok(bytes) = fs::read(&path) {
             if let Ok(report) = serde_json::from_slice(&bytes) {
                 return Ok(report);
