@@ -949,10 +949,27 @@ impl DivalentAtom {
                 .collect();
             let mut adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
             let mut bridge_adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
-            let so_partner = |lv: &DivalentLevel| -> Option<DivalentLevel> {
-                (lv.l >= 1 && (lv.j - lv.l as f64).abs() < 1e-6)
-                    .then(|| self.level(lv.n, lv.l, 1 - lv.s, lv.j).ok())
-                    .flatten()
+            let so_partner = |lv: &DivalentLevel| -> Option<(DivalentLevel, f64)> {
+                if lv.l < 1 || (lv.j - lv.l as f64).abs() >= 1e-6 {
+                    return None;
+                }
+                let other_s = 1 - lv.s;
+                if let Ok(partner) = self.level(lv.n, lv.l, other_s, lv.j) {
+                    if lv.energy_cm != partner.energy_cm {
+                        let mix_sign = if lv.energy_cm < partner.energy_cm { -1.0 } else { 1.0 };
+                        return Some((partner, mix_sign));
+                    }
+                }
+                // Partial catalogs may omit the opposite-spin partner level (e.g. `{5_1S0, 5_3P1}`
+                // without `5_1P1`). Synthesize the same-shell pure-LS partner at `lv.nu` with
+                // standard Hund's-rule singlet-above-triplet ordering (`E(S=0) > E(S=1)`) so every
+                // E1-allowed intercombination edge bridges into the same global LS/MQDT gauge.
+                let mut synth = lv.clone();
+                synth.s = other_s;
+                synth.ls_singlet_amp = if other_s == 0 { 1.0 } else { 0.0 };
+                synth.ls_triplet_amp = if other_s == 1 { 1.0 } else { 0.0 };
+                let mix_sign = if lv.s == 1 { -1.0 } else { 1.0 };
+                Some((synth, mix_sign))
             };
             for &(i, k, d_dea) in &table.amplitudes {
                 if d_dea == 0.0 {
@@ -972,27 +989,15 @@ impl DivalentAtom {
                     // triplet components: in the LS frame used by `coulomb_e1` and the Fano MQDT
                     // models, `<^1L_L | H_SO | ^3L_L> = +(sqrt(L(L+1))/2) zeta > 0`, so mixing of
                     // `|n, L, S, J=L>` with its opposite-spin partner `|n, L, 1-S, J=L>` carries
-                    // sign `sgn(E(S) - E(1-S))` (covering `1S0<->3P1`, `1D2<->3P2`, `1P1<->3S1`,
-                    // `1P1<->3D1`, `1D2<->3P1`, etc. uniformly for full and partial catalogs).
-                    let term_i = so_partner(lvi).and_then(|pi| {
+                    // sign `sgn(E(S) - E(1-S))` (covering every E1-allowed intercombination edge
+                    // uniformly for both full and partial catalogs).
+                    let term_i = so_partner(lvi).and_then(|(pi, mix_sign)| {
                         let c = self.coulomb_e1(&pi, lvk);
-                        (c != 0.0 && lvi.energy_cm != pi.energy_cm).then(|| {
-                            if lvi.energy_cm < pi.energy_cm {
-                                -c
-                            } else {
-                                c
-                            }
-                        })
+                        (c != 0.0).then_some(mix_sign * c)
                     });
-                    let term_k = so_partner(lvk).and_then(|pk| {
+                    let term_k = so_partner(lvk).and_then(|(pk, mix_sign)| {
                         let c = self.coulomb_e1(lvi, &pk);
-                        (c != 0.0 && lvk.energy_cm != pk.energy_cm).then(|| {
-                            if lvk.energy_cm < pk.energy_cm {
-                                -c
-                            } else {
-                                c
-                            }
-                        })
+                        (c != 0.0).then_some(mix_sign * c)
                     });
                     let target = match (term_i, term_k) {
                         (Some(t), None) | (None, Some(t)) => Some(t),

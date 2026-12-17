@@ -568,6 +568,62 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
         "partial-catalog 1D2-3P2 amplitude must be invariant under DEA eigenstate rephasing: {d_p1} vs {d_p2}"
     );
 
+    // Even when a stripped AtomData omits the opposite-spin partner (`5_1P1` removed completely),
+    // `{5_1S0, 5_3P1}` must still bridge via the same-shell synthetic LS partner so rephasing
+    // either state leaves the dispatched intercombination amplitude bit-for-bit invariant.
+    let mut stripped_data = load_atom("88Sr").unwrap();
+    let mqdt = stripped_data.mqdt.as_mut().unwrap();
+    mqdt.low_n_levels_cm.retain(|k, _| k == "5_1S0" || k == "5_3P1");
+    mqdt.single_series.clear();
+    mqdt.coupled_d2 = None;
+    let stripped_table = crate::LowNE1Table {
+        z: 38,
+        mass_number: 88,
+        config: compact_dea_config(),
+        states: vec![
+            crate::LowNState {
+                label: Some("5_1S0".into()),
+                j: 0,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 0.0,
+                e_ref_cm: Some(0.0),
+                dominant_l: (0, 0),
+                dominant_weight: 0.9,
+                g_j: Some(0.0),
+            },
+            crate::LowNState {
+                label: Some("5_3P1".into()),
+                j: 1,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 14504.3,
+                e_ref_cm: Some(14504.3),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.501),
+            },
+        ],
+        amplitudes: vec![(0, 1, 0.150)],
+        basis_spread_rel: None,
+    };
+    let mut stripped_flipped = stripped_table.clone();
+    stripped_flipped.amplitudes[0].2 = -stripped_flipped.amplitudes[0].2;
+    let sr_s1 = DivalentAtom::new(stripped_data.clone()).unwrap().with_cache_dir(None);
+    assert!(sr_s1.level(5, 1, 0, 1.0).is_err(), "stripped atom must lack 5_1P1 partner");
+    sr_s1.low_n_e1.set(Ok(stripped_table)).unwrap();
+    let sr_s2 = DivalentAtom::new(stripped_data).unwrap().with_cache_dir(None);
+    sr_s2.low_n_e1.set(Ok(stripped_flipped)).unwrap();
+    let ds1 = sr_s1.reduced_e1(&level(&sr_s1, "5_1S0"), &level(&sr_s1, "5_3P1"));
+    let ds2 = sr_s2.reduced_e1(&level(&sr_s2, "5_1S0"), &level(&sr_s2, "5_3P1"));
+    let full_sign = sr.reduced_e1(&level(sr, "5_1S0"), &level(sr, "5_3P1")).signum();
+    assert_eq!(ds1.signum(), full_sign);
+    assert_eq!(
+        ds1.to_bits(),
+        ds2.to_bits(),
+        "partnerless partial-catalog 5_1S0-5_3P1 amplitude must be invariant under rephasing: {ds1} vs {ds2}"
+    );
+
     // Switching cache directories must reset `low_n_e1_phases` alongside `low_n_e1` so a newly
     // attached table cannot inherit stale gauge signs from the previous table.
     let switched = rephased
