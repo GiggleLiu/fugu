@@ -56,8 +56,12 @@ pub fn reduced_e2(df: &DiracFockAtom, a: &DiracSpinor, b: &DiracSpinor) -> f64 {
 
 /// Reduced E2 matrix in units of `e a0^2`, indexed by `bra * cs.n_orb() + ket`.
 pub fn reduced_e2_matrix(df: &DiracFockAtom, cs: &CoulombSpace) -> Vec<f64> {
-    reduced_matrix(
-        cs,
+    reduced_e2_on_orbs(df, &cs.orbs)
+}
+
+pub(crate) fn reduced_e2_on_orbs(df: &DiracFockAtom, orbs: &[ActiveOrb]) -> Vec<f64> {
+    reduced_matrix_on_orbs(
+        orbs,
         |a, b| ck_j(a.l, a.j, b.l, b.j, 2),
         |a, b| electric_quadrupole_radial(df, a, b),
     )
@@ -75,7 +79,15 @@ pub fn reduced_magnetic_dipole(df: &DiracFockAtom, a: &DiracSpinor, b: &DiracSpi
 
 /// Reduced magnetic dipole matrix in Bohr magnetons, indexed by `bra * cs.n_orb() + ket`.
 pub fn reduced_magnetic_dipole_matrix(df: &DiracFockAtom, cs: &CoulombSpace) -> Vec<f64> {
-    reduced_matrix(cs, |a, b| m1_angular(a.kappa, b.kappa), |a, b| magnetic_dipole_radial(df, a, b))
+    reduced_magnetic_dipole_on_orbs(df, &cs.orbs)
+}
+
+pub(crate) fn reduced_magnetic_dipole_on_orbs(df: &DiracFockAtom, orbs: &[ActiveOrb]) -> Vec<f64> {
+    reduced_matrix_on_orbs(
+        orbs,
+        |a, b| m1_angular(a.kappa, b.kappa),
+        |a, b| magnetic_dipole_radial(df, a, b),
+    )
 }
 
 /// Reduced magnetic dipole in Bohr magnetons with the free-electron anomalous
@@ -92,10 +104,17 @@ pub fn reduced_magnetic_dipole_with_qed(
 /// Reduced magnetic dipole matrix with the free-electron anomalous moment in
 /// Bohr magnetons, indexed by `bra * cs.n_orb() + ket`.
 pub fn reduced_magnetic_dipole_matrix_with_qed(df: &DiracFockAtom, cs: &CoulombSpace) -> Vec<f64> {
-    let mut matrix = reduced_magnetic_dipole_matrix(df, cs);
-    let n = cs.n_orb();
-    for (p, a) in cs.orbs.iter().enumerate() {
-        for (q, b) in cs.orbs[..=p].iter().enumerate() {
+    reduced_magnetic_dipole_with_qed_on_orbs(df, &cs.orbs)
+}
+
+pub(crate) fn reduced_magnetic_dipole_with_qed_on_orbs(
+    df: &DiracFockAtom,
+    orbs: &[ActiveOrb],
+) -> Vec<f64> {
+    let mut matrix = reduced_magnetic_dipole_on_orbs(df, orbs);
+    let n = orbs.len();
+    for (p, a) in orbs.iter().enumerate() {
+        for (q, b) in orbs[..=p].iter().enumerate() {
             let anomaly = magnetic_dipole_anomaly(df, a.kappa, b.kappa, (&a.p, &a.q), (&b.p, &b.q));
             matrix[p * n + q] += anomaly;
             if p != q {
@@ -176,15 +195,15 @@ fn spin_dipole_angular(ka: i32, kb: i32) -> f64 {
         * wigner6j(0.5, ja, l, jb, 0.5, 1.0)
 }
 
-fn reduced_matrix(
-    cs: &CoulombSpace,
+fn reduced_matrix_on_orbs(
+    orbs: &[ActiveOrb],
     angular: impl Fn(&ActiveOrb, &ActiveOrb) -> f64,
     radial: impl Fn(Radial<'_>, Radial<'_>) -> f64,
 ) -> Vec<f64> {
-    let n = cs.n_orb();
+    let n = orbs.len();
     let mut matrix = vec![0.0; n * n];
-    for (p, a) in cs.orbs.iter().enumerate() {
-        for (q, b) in cs.orbs[..=p].iter().enumerate() {
+    for (p, a) in orbs.iter().enumerate() {
+        for (q, b) in orbs[..=p].iter().enumerate() {
             let forward = angular(a, b);
             if forward == 0.0 {
                 continue;

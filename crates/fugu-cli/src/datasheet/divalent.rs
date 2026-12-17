@@ -8,7 +8,7 @@
 use std::path::Path;
 
 use anyhow::Result;
-use fugu::uncertainty::{ci_rpa_magic_unc, ci_rpa_pol_unc, divalent_lifetime_unc};
+use fugu::uncertainty::{ci_rpa_magic_unc, ci_rpa_pol_unc, divalent_e1_lifetime_unc};
 use fugu::{solve_divalent_ci_rpa_cached, AtomData, DivalentAtom, StateSpec};
 
 use super::cell::{Cell, Method, Reference};
@@ -71,7 +71,7 @@ pub fn divalent_sections(
     refs: &RefTable,
 ) -> Result<(Vec<LevelRow>, Vec<TransitionRow>, PolSection)> {
     let species = data.species.clone();
-    let atom = DivalentAtom::new(data.clone())?;
+    let atom = DivalentAtom::new(data.clone())?.with_cache_dir(cache.map(Path::to_path_buf));
     let n0 = atom.ground_n();
     let ground = format!("{n0}_1S0");
     let p1 = format!("{n0}_1P1");
@@ -145,11 +145,11 @@ pub fn divalent_sections(
                 let s = sp.s.round() as usize;
                 match atom.compute_lifetime(sp.n, sp.l, s, sp.j, 0.0) {
                     Ok(res) if res.tau_radiative_us.is_finite() && res.tau_radiative_us > 0.0 => {
-                        let unc = divalent_lifetime_unc(&res).tau_radiative_us_unc;
+                        let unc = divalent_e1_lifetime_unc(&res).map(|u| u.tau_radiative_us_unc);
                         cells.push(cell(
                             format!("levels.{label}.lifetime_us"),
                             res.tau_radiative_us,
-                            Some(unc),
+                            unc,
                             "us",
                             Method::SemiEmpirical,
                             &format!("fugu lifetime {species} {label} --temp 0 --json"),
@@ -162,7 +162,10 @@ pub fn divalent_sections(
                         "no E1 radiative decay channel to a lower state".to_string(),
                     )),
                 }
-                match atom.level(sp.n, sp.l, s, sp.j) {
+                match atom.level(sp.n, sp.l, s, sp.j).and_then(|mut lv| {
+                    atom.resolve_correlated_gj(&mut lv)?;
+                    Ok(lv)
+                }) {
                     Ok(lv) if lv.lande_gj.is_finite() && lv.lande_gj != 0.0 => cells.push(cell(
                         format!("levels.{label}.lande_gj"),
                         lv.lande_gj,
@@ -173,6 +176,7 @@ pub fn divalent_sections(
                         "lande_gj",
                         None,
                     )),
+                    Err(err) => omitted.push(("lande_gj".to_string(), err.to_string())),
                     _ => omitted.push(("lande_gj".to_string(), "no Lande g_J for state".into())),
                 }
             }

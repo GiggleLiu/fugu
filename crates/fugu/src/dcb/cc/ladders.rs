@@ -535,6 +535,58 @@ impl<'a> Ladders<'a> {
         }
     }
 
+    /// Replace `y` with the dressed particle ladder and both virtual Fock lines acting on `x`,
+    /// reusing `tmp` for the low-rank `T_2 g_oovv` intermediate when dense pair matrices are ready.
+    pub(super) fn particle_action_replace(
+        &self,
+        channel: usize,
+        x: MatRef<'_, f64>,
+        mut y: MatMut<'_, f64>,
+        tmp: &mut Vec<f64>,
+        transpose: bool,
+    ) {
+        let p = &self.channels[channel];
+        let ncols = x.ncols();
+        if let Some(matrices) = self.virtual_matrices.get() {
+            let m = matrices[channel].as_ref();
+            gemm(
+                y.as_mut(),
+                Accum::Replace,
+                if transpose { m.transpose() } else { m },
+                x,
+                1.0,
+                Par::Seq,
+            );
+            let nh = p.holes.ids.len();
+            if nh > 0 {
+                let need = nh * ncols;
+                if tmp.len() < need {
+                    tmp.resize(need, 0.0);
+                }
+                let mut mid = MatMut::from_column_major_slice_mut(&mut tmp[..need], nh, ncols);
+                if transpose {
+                    gemm(mid.as_mut(), Accum::Replace, p.t.as_ref().transpose(), x, 1.0, Par::Seq);
+                    gemm(
+                        y.as_mut(),
+                        Accum::Add,
+                        p.oovv.as_ref().transpose(),
+                        mid.as_ref(),
+                        1.0,
+                        Par::Seq,
+                    );
+                } else {
+                    gemm(mid.as_mut(), Accum::Replace, p.oovv.as_ref(), x, 1.0, Par::Seq);
+                    gemm(y.as_mut(), Accum::Add, p.t.as_ref(), mid.as_ref(), 1.0, Par::Seq);
+                }
+            }
+            return;
+        }
+        let x_owned = x.to_owned();
+        let mut y_owned = Mat::zeros(y.nrows(), ncols);
+        self.particle_action(channel, &x_owned, &mut y_owned, transpose);
+        y.copy_from(y_owned.as_ref());
+    }
+
     pub(crate) fn plan(&self, basis: &Basis) -> LadderPlan {
         let mut channels = BTreeMap::<(usize, usize), Vec<(usize, usize, usize)>>::new();
         for (idx, d) in basis.doubles.iter().enumerate() {

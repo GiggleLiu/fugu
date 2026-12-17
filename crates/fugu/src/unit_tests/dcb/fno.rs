@@ -357,9 +357,212 @@ fn test_valence_2p_ci_virtual_rdm_is_symmetric_psd_and_trace_normalized() {
             spin_trace += (2.0 * j_from_kappa(kap) + 1.0) * ev;
         }
     }
-    // Averaged over 7 sectors, each contributing 2 electrons in spin-orbital trace => 14.0.
+    // Degeneracy-weighted state average over two-electron sectors => spin-orbital trace == 2.0.
     assert!(
-        (spin_trace - 14.0).abs() < 1e-10,
-        "expected spin-orbital trace 14.0 across 7 two-electron sectors, got {spin_trace}"
+        (spin_trace - 2.0).abs() < 1e-10,
+        "expected spin-orbital trace 2.0 for state-averaged 2p CI 1-RDM, got {spin_trace}"
     );
+}
+
+#[test]
+fn test_core_hole_mp2_cbs_remainder_matches_goldstone_oracle_and_vanishes_at_cbs() {
+    let mut cfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    cfg.r_max = 26.0;
+    cfg.n_spans = 18;
+    cfg.l_max = 3;
+    cfg.order_k = 6;
+    cfg.n_gauss = 8;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let cutoff = Some(-5.0);
+    let cs_small = CoulombSpace::build(
+        &df,
+        &LccsdConfig {
+            l_max: 2,
+            k_max: 4,
+            n_virt_per_kappa: 3,
+            core_min_energy_au: cutoff,
+            ..Default::default()
+        },
+    );
+    let cs_big = CoulombSpace::build(
+        &df,
+        &LccsdConfig {
+            l_max: 3,
+            k_max: 6,
+            n_virt_per_kappa: 5,
+            core_min_energy_au: cutoff,
+            ..Default::default()
+        },
+    );
+
+    // Zero double counting: remainder between identical spaces vanishes identically.
+    let zero_rem = CoreHoleMp2CbsRemainder::compute(&cs_small, &cs_small);
+    for &cid in &cs_small.core_indices {
+        let oc = &cs_small.orbs[cid];
+        assert!(zero_rem.shift_removal_au((oc.n, oc.kappa), 0.5).abs() < 1e-14);
+    }
+
+    // Exact match against literal Goldstone MP2 2p1h + 2h1p sums (l_cbs = 3 -> no l>=4 tail).
+    let rem = CoreHoleMp2CbsRemainder::compute(&cs_big, &cs_small);
+    let goldstone = |cs: &CoulombSpace, c: usize, eps_t: f64| -> (f64, f64) {
+        let oc = &cs.orbs[c];
+        let inv = 1.0 / (2.0 * oc.j + 1.0);
+        let kmax = (2 * cs.orbs.iter().map(|o| o.l).max().unwrap_or(0)).min(cs.k_max);
+        let mut s2p1h = 0.0;
+        for &a in &cs.core_indices {
+            for &m in &cs.virt_indices {
+                for &n in &cs.virt_indices {
+                    let d = oc.energy_au + cs.orbs[a].energy_au
+                        - cs.orbs[m].energy_au
+                        - cs.orbs[n].energy_au;
+                    for k in 0..=kmax {
+                        let xk = cs.x_k(k, c, a, n, m);
+                        if xk != 0.0 {
+                            s2p1h +=
+                                inv * xk * cs.x_tilde_k(k, c, a, n, m) / (((2 * k + 1) as f64) * d);
+                        }
+                    }
+                }
+            }
+        }
+        let mut s2h1p = 0.0;
+        for &a in &cs.core_indices {
+            for &b in &cs.core_indices {
+                for &m in &cs.virt_indices {
+                    let d =
+                        -eps_t + cs.orbs[m].energy_au - cs.orbs[a].energy_au - cs.orbs[b].energy_au;
+                    for k in 0..=kmax {
+                        let xk = cs.x_k(k, c, m, b, a);
+                        if xk != 0.0 {
+                            s2h1p +=
+                                inv * xk * cs.x_tilde_k(k, c, m, b, a) / (((2 * k + 1) as f64) * d);
+                        }
+                    }
+                }
+            }
+        }
+        (-s2p1h, -s2h1p)
+    };
+    let eps_t = 0.4;
+    for &cid_s in &cs_small.core_indices {
+        let oc = &cs_small.orbs[cid_s];
+        let cid_b = cs_big
+            .core_indices
+            .iter()
+            .copied()
+            .find(|&i| cs_big.orbs[i].n == oc.n && cs_big.orbs[i].kappa == oc.kappa)
+            .unwrap();
+        let (p_s, h_s) = goldstone(&cs_small, cid_s, eps_t);
+        let (p_b, h_b) = goldstone(&cs_big, cid_b, eps_t);
+        let got_2p1h = rem.delta_2p1h_removal_au[&(oc.n, oc.kappa)];
+        let got_tot = rem.shift_removal_au((oc.n, oc.kappa), eps_t);
+        assert!(
+            (got_2p1h - (p_b - p_s)).abs() < 1e-13,
+            "2p1h mismatch ({}, {}): got={got_2p1h} want={}",
+            oc.n,
+            oc.kappa,
+            p_b - p_s
+        );
+        assert!(
+            (got_tot - ((p_b - p_s) + (h_b - h_s))).abs() < 1e-13,
+            "total mismatch ({}, {}): got={got_tot} want={}",
+            oc.n,
+            oc.kappa,
+            (p_b - p_s) + (h_b - h_s)
+        );
+    }
+}
+
+#[test]
+fn test_core_hole_mp2_cbs_remainder_l4_fourth_power_tail() {
+    let mut cfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    cfg.r_max = 18.0;
+    cfg.n_spans = 14;
+    cfg.l_max = 4;
+    cfg.order_k = 6;
+    cfg.n_gauss = 8;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let cutoff = Some(-5.0);
+    let cs_l3 = CoulombSpace::build(
+        &df,
+        &LccsdConfig {
+            l_max: 3,
+            k_max: 6,
+            n_virt_per_kappa: 6,
+            core_min_energy_au: cutoff,
+            ..Default::default()
+        },
+    );
+    let cs_l4 = CoulombSpace::build(
+        &df,
+        &LccsdConfig {
+            l_max: 4,
+            k_max: 8,
+            n_virt_per_kappa: 6,
+            core_min_energy_au: cutoff,
+            ..Default::default()
+        },
+    );
+
+    // For `l_cbs = 4 >= 4`, comparing `cs_l4` against itself isolates the `l > 4` Schwartz
+    // `(l + 1/2)^{-4}` tail, while `cs_l4 - cs_l3` adds the exact `l_pair = 4` increment plus
+    // that same tail.
+    let rem_tail_only = CoreHoleMp2CbsRemainder::compute(&cs_l4, &cs_l4);
+    let rem_l4_minus_l3 = CoreHoleMp2CbsRemainder::compute(&cs_l4, &cs_l3);
+
+    let l0 = 4.5_f64;
+    let want_ratio: f64 = (5..=50_000).map(|l| (l0 / ((l as f64) + 0.5)).powi(4)).sum();
+    let cubic_ratio: f64 = (5..=50_000).map(|l| (l0 / ((l as f64) + 0.5)).powi(3)).sum();
+    assert!(want_ratio < cubic_ratio * 0.7);
+
+    for &cid in &cs_l4.core_indices {
+        let oc = &cs_l4.orbs[cid];
+        let key = (oc.n, oc.kappa);
+        let tail = rem_tail_only.delta_2p1h_removal_au[&key];
+        let inc_plus_tail = rem_l4_minus_l3.delta_2p1h_removal_au[&key];
+        let inc_l4 = inc_plus_tail - tail;
+        assert!(inc_l4 > 1e-7, "expected positive l=4 removal increment for {key:?}, got {inc_l4}");
+        assert!(tail > 0.0, "expected positive l>4 tail for {key:?}, got {tail}");
+        let got_ratio = tail / inc_l4;
+        assert!(
+            (got_ratio - want_ratio).abs() < 1e-9,
+            "l=4 Schwartz tail ratio mismatch for {key:?}: got={got_ratio} want={want_ratio}"
+        );
+    }
+}
+
+#[test]
+fn test_fno_occ_threshold_doublet_symmetry_and_l_cap() {
+    let mut cfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    cfg.r_max = 26.0;
+    cfg.n_spans = 18;
+    cfg.l_max = 3;
+    cfg.order_k = 6;
+    cfg.n_gauss = 8;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let cs_full = CoulombSpace::build(
+        &df,
+        &LccsdConfig {
+            l_max: 3,
+            k_max: 6,
+            n_virt_per_kappa: 8,
+            core_min_energy_au: Some(-5.0),
+            ..Default::default()
+        },
+    );
+    let mut fno = FnoConfig::for_valence_states(&[(-1, 0), (1, 0), (-2, 0)], 3, 5, Some(-5.0));
+    fno.frozen_valence_by_kappa.clear();
+    fno.occ_threshold = Some(1.0e-4);
+    fno.min_fno_per_kappa = 2;
+    fno.max_virt_keep_by_l.insert(3, 3);
+    fno.compute_fno_mp2_diagnostics = false;
+    let res = build_fno_coulomb_space_from_full(&df, &cs_full, &fno);
+    // Spin-orbit doublets (l - 1/2, l + 1/2) must keep identical virtual counts.
+    assert_eq!(res.cs_fno.virt_by_kap[&1].len(), res.cs_fno.virt_by_kap[&-2].len());
+    assert_eq!(res.cs_fno.virt_by_kap[&2].len(), res.cs_fno.virt_by_kap[&-3].len());
+    assert_eq!(res.cs_fno.virt_by_kap[&3].len(), res.cs_fno.virt_by_kap[&-4].len());
+    assert!(res.cs_fno.virt_by_kap[&3].len() <= 3 && res.cs_fno.virt_by_kap[&-4].len() <= 3);
 }

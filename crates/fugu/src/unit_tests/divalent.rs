@@ -13,14 +13,31 @@ fn populate_ci(atom: &DivalentAtom, levels: &BTreeMap<String, f64>, config: &Low
     atom.low_n_e1.set(Ok(table)).unwrap();
 }
 
-fn compact_ci_config() -> LowNE1Config {
+fn compact_dea_config() -> LowNE1Config {
     LowNE1Config {
-        n_spans: 20,
-        l_max: 3,
+        r_max: 28.0,
+        n_spans: 14,
+        l_max: 2,
         n_orb_per_kappa: 3,
+        n_roots_per_sector: 5,
+        occ_threshold: None,
+        core_min_energy_au: -1.6,
+        include_hole_self_energy: false,
+        ..LowNE1Config::default()
+    }
+}
+
+fn compact_validation_dea_config() -> LowNE1Config {
+    LowNE1Config {
+        r_max: 35.0,
+        n_spans: 22,
+        l_max: 4,
+        n_orb_per_kappa: 4,
         n_roots_per_sector: 2,
-        dress_rpa: false,
-        brueckner_z_norm: false,
+        occ_threshold: Some(1.0e-4),
+        core_min_energy_au: -5.0,
+        include_hole_self_energy: true,
+        id_tolerance_cm: 1500.0,
         ..LowNE1Config::default()
     }
 }
@@ -29,8 +46,37 @@ fn sr() -> &'static DivalentAtom {
     static ATOM: OnceLock<DivalentAtom> = OnceLock::new();
     ATOM.get_or_init(|| {
         let atom = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
-        let levels = &atom.data.mqdt.as_ref().unwrap().low_n_levels_cm;
-        populate_ci(&atom, levels, &compact_ci_config());
+        let cfg = compact_dea_config();
+        let mut table = solve_low_n_e1(38, 88, None, &cfg).unwrap();
+        // Match each 88Sr `5s nl` catalog label to the ordered singly-excited `(0, l)` root in its
+        // `(J, parity)` sector (skipping doubly-excited `4d^2`/`5p^2` intruders in the compact basis)
+        // so fast unit tests exercise real four-component DEA dispatch, signs, and g_J.
+        let mut by_sector: BTreeMap<(usize, usize, usize), Vec<(String, f64)>> = BTreeMap::new();
+        for (label, &e_cm) in &atom.data.mqdt.as_ref().unwrap().low_n_levels_cm {
+            let sp = StateSpec::parse(label).unwrap();
+            by_sector
+                .entry((sp.j as usize, sp.l % 2, sp.l))
+                .or_default()
+                .push((label.clone(), e_cm));
+        }
+        for ((j, parity, l), mut entries) in by_sector {
+            entries.sort_by(|a, b| a.1.total_cmp(&b.1));
+            let matching: Vec<usize> = table
+                .states
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| (s.j, s.parity) == (j, parity) && s.dominant_l == (0, l))
+                .map(|(idx, _)| idx)
+                .collect();
+            for (k, (label, e_cm)) in entries.into_iter().enumerate() {
+                let &idx = matching.get(k).unwrap_or_else(|| {
+                    panic!("missing 88Sr (0, {l}) root #{k} in ({j}, {parity}) for {label}")
+                });
+                table.states[idx].label = Some(label);
+                table.states[idx].e_ref_cm = Some(e_cm);
+            }
+        }
+        atom.low_n_e1.set(Ok(table)).unwrap();
         atom
     })
 }
@@ -82,10 +128,11 @@ fn test_divalent_series_results_preserves_errors_and_successes() {
 #[test]
 fn test_sr_e1_dispatch_sources() {
     for (a, b, expected) in [
-        ("5_3P0", "6_3S1", E1Source::Ci),
-        ("5_1S0", "5_1P1", E1Source::Ci),
-        ("5_1S0", "5_3P1", E1Source::Ci),
-        ("4_1D2", "5_1P1", E1Source::Ci),
+        ("5_3P0", "6_3S1", E1Source::DeaEomCcsd),
+        ("5_1S0", "5_1P1", E1Source::DeaEomCcsd),
+        ("5_1S0", "5_3P1", E1Source::DeaEomCcsd),
+        ("4_1D2", "5_1P1", E1Source::DeaEomCcsd),
+        ("5_1S0", "5_3P0", E1Source::Coulomb),
         ("5_3P2", "7_3S1", E1Source::CoulombLowLevel),
         ("5_1P1", "30_1D2", E1Source::CoulombLowLevel),
         ("40_3S1", "41_3P0", E1Source::Coulomb),
@@ -96,6 +143,188 @@ fn test_sr_e1_dispatch_sources() {
             assert_eq!(sr().reduced_e1(&a, &b).to_bits(), sr().coulomb_e1(&a, &b).to_bits());
         }
     }
+
+    // Correlated Landé g_J dispatch on low-lying J > 0 levels uses the cached DEA table.
+    let mut p1 = level(sr(), "5_3P1");
+    sr().resolve_correlated_gj(&mut p1).unwrap();
+    assert_eq!(p1.field_methods.get("lande_gj"), Some(&vec![Method::DeaEomCcsd]));
+    assert!((p1.lande_gj - 1.5).abs() < 0.02, "5_3P1 g_J={}", p1.lande_gj);
+
+    // Failures or missing states in the low-n correlated table must surface as Err rather than
+    // silently retaining an LS-coupling fallback with a misleading 0.05% linear-shift sigma.
+    let failed_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    failed_sr.low_n_e1.set(Err("synthetic DEA convergence failure".into())).unwrap();
+    let mut p1_fail = level(&failed_sr, "5_3P1");
+    assert!(failed_sr.resolve_correlated_gj(&mut p1_fail).is_err());
+    assert!(failed_sr.compute_zeeman_map(5, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 0).is_err());
+
+    let incomplete_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    let mut partial_table = sr().low_n_e1.get().unwrap().as_ref().unwrap().clone();
+    partial_table.states.retain(|s| s.label.as_deref() != Some("5_3P1"));
+    incomplete_sr.low_n_e1.set(Ok(partial_table)).unwrap();
+    let mut p1_missing = level(&incomplete_sr, "5_3P1");
+    assert!(incomplete_sr.resolve_correlated_gj(&mut p1_missing).is_err());
+
+    // Low-n Zeeman maps (n0 < 6) must include the target state itself with its correlated g_J so
+    // the reported diamagnetic shift contains no spurious linear contamination, even at dn = 0.
+    for dn in [0usize, 2usize] {
+        let z = sr().compute_zeeman_map(5, 1, 1, 1.0, 1.0, 0.0, 2000.0, 3, dn).unwrap();
+        assert!(z.basis_size >= 1);
+        assert_eq!(z.field_methods.get("lande_gj"), Some(&vec![Method::DeaEomCcsd]));
+        assert!(z.methods.contains(&Method::DeaEomCcsd));
+        let zu = crate::uncertainty::zeeman_unc(&z);
+        assert!(zu.max_linear_mhz_unc.is_none());
+        assert!(zu.basis.contains("DEA-EOM-CCSD"));
+        assert!(zu.caveat.as_deref().is_some_and(|c| c.contains("DEA-EOM-CCSD")));
+        assert!((z.lande_gj - p1.lande_gj).abs() < 1e-12);
+        let mid = &z.points[1]; // B = 1000 G
+        let hi = &z.points[2]; // B = 2000 G
+        assert!((mid.overlap_sq - 1.0).abs() < 1e-4, "dn={dn} ov={}", mid.overlap_sq);
+        assert!(
+            mid.diamagnetic_shift_mhz > 0.0
+                && mid.diamagnetic_shift_mhz.abs() < 1e-3 * mid.linear_shift_mhz.abs(),
+            "dn={dn} spurious linear shift in diamagnetic term: lin={}, dia={}",
+            mid.linear_shift_mhz,
+            mid.diamagnetic_shift_mhz
+        );
+        let ratio = hi.diamagnetic_shift_mhz / mid.diamagnetic_shift_mhz;
+        assert!(
+            (ratio - 4.0).abs() < 1e-3,
+            "dn={dn} diamagnetic shift should scale quadratically with B: mid={}, hi={}, ratio={ratio}",
+            mid.diamagnetic_shift_mhz,
+            hi.diamagnetic_shift_mhz
+        );
+    }
+    assert!(sr().compute_zeeman_map(5, 1, 1, 1.0, 2.0, 0.0, 10.0, 3, 1).is_err());
+
+    // Zeeman maps for non-catalog states whose dn window touches catalog levels must resolve those
+    // catalog basis levels identically whether `low_n_e1` was already populated or loaded lazily,
+    // while `mj = 0` and pure-Rydberg windows avoid triggering the low-n solver altogether.
+    let cache_dir =
+        std::env::temp_dir().join(format!("fugu_sr_zeeman_cache_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&cache_dir);
+    std::fs::create_dir_all(&cache_dir).unwrap();
+    let compact_table = sr().low_n_e1.get().unwrap().as_ref().unwrap();
+    let sr_levels = &sr().data.mqdt.as_ref().unwrap().low_n_levels_cm;
+    let cache_path = crate::dcb::divalent_e1::low_n_e1_cache_path(
+        &cache_dir,
+        38,
+        88,
+        Some(sr_levels),
+        &LowNE1Config::default(),
+    )
+    .unwrap();
+    std::fs::write(&cache_path, serde_json::to_vec(compact_table).unwrap()).unwrap();
+
+    let fresh_sr = DivalentAtom::new(load_atom("88Sr").unwrap())
+        .unwrap()
+        .with_cache_dir(Some(cache_dir.clone()));
+    assert!(fresh_sr.low_n_e1.get().is_none());
+    let z_fresh = fresh_sr.compute_zeeman_map(7, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 2).unwrap();
+    assert!(fresh_sr.low_n_e1.get().is_some());
+    let z_warm = sr().compute_zeeman_map(7, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 2).unwrap();
+    assert_eq!(z_fresh.basis_size, z_warm.basis_size);
+    assert_eq!(z_fresh.lande_gj.to_bits(), z_warm.lande_gj.to_bits());
+    for (a, b) in z_fresh.points.iter().zip(&z_warm.points) {
+        assert_eq!(a.total_shift_mhz.to_bits(), b.total_shift_mhz.to_bits());
+        assert_eq!(a.diamagnetic_shift_mhz.to_bits(), b.diamagnetic_shift_mhz.to_bits());
+    }
+
+    let fresh_mj0 = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    let _ = fresh_mj0.compute_zeeman_map(7, 1, 1, 1.0, 0.0, 0.0, 100.0, 3, 2).unwrap();
+    assert!(fresh_mj0.low_n_e1.get().is_none());
+
+    let fresh_ryd = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    let _ = fresh_ryd.compute_zeeman_map(12, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 1).unwrap();
+    assert!(fresh_ryd.low_n_e1.get().is_none());
+    let _ = std::fs::remove_dir_all(&cache_dir);
+
+    // Collinear pair and 3D pair manifolds must use the same correlated DEA g_J on low-n
+    // catalog targets in a magnetic field.
+    let pair_cfg =
+        DivalentPairConfig::homonuclear((5, 1, 1, 1.0, 1.0), 0.0, 100.0, 4.0, 5.0, 2, 1.0);
+    let pair_res = sr().compute_pair_interaction_ext(&pair_cfg).unwrap();
+    let expected_asymp_mhz = 2.0 * 0.5 * p1.lande_gj * (100.0 / B_AU_GAUSS) * HA_TO_MHZ;
+    assert!(
+        (pair_res.asymptotic_field_shift_mhz - expected_asymp_mhz).abs() < 1e-3,
+        "pair asymptotic shift={} expected={}",
+        pair_res.asymptotic_field_shift_mhz,
+        expected_asymp_mhz
+    );
+    let manifold =
+        crate::SingleAtomManifold::from_divalent(sr(), (5, 1, 1, 1.0, 1.0), 2, 2, true).unwrap();
+    let n_bare = manifold.bare.len();
+    let mu_diag = manifold.mu_red[manifold.target_bare * n_bare + manifold.target_bare];
+    let expected_mu = p1.lande_gj * (1.0_f64 * 2.0 * 3.0).sqrt();
+    assert!(
+        (mu_diag - expected_mu).abs() < 1e-12,
+        "3D manifold mu_red={mu_diag} expected={expected_mu}"
+    );
+    // Correlated magnetic methods must flow into both collinear and 3D pair provenance only when
+    // a magnetic field activates the correlated Landé g_J coupling.
+    let pair_b0 = sr()
+        .compute_pair_interaction_ext(&DivalentPairConfig {
+            b_field_gauss: 0.0,
+            steps: 2,
+            dn: 1,
+            max_basis: 40,
+            ..DivalentPairConfig::homonuclear((5, 1, 1, 1.0, 1.0), 0.0, 0.0, 3.0, 4.0, 2, 1.0)
+        })
+        .unwrap();
+    assert!(!pair_b0.methods.contains(&Method::DeaEomCcsd));
+    let pair_b1 = sr()
+        .compute_pair_interaction_ext(&DivalentPairConfig {
+            b_field_gauss: 100.0,
+            steps: 2,
+            dn: 1,
+            max_basis: 40,
+            ..DivalentPairConfig::homonuclear((5, 1, 1, 1.0, 1.0), 0.0, 100.0, 3.0, 4.0, 2, 1.0)
+        })
+        .unwrap();
+    assert!(pair_b1.methods.contains(&Method::DeaEomCcsd));
+    let m3d =
+        crate::pair_3d::SingleAtomManifold::from_divalent(sr(), (5, 1, 1, 1.0, 1.0), 1, 2, false)
+            .unwrap();
+    assert!(m3d.magnetic_methods.contains(&Method::DeaEomCcsd));
+    assert!(!m3d.energy_methods.contains(&Method::DeaEomCcsd));
+
+    // Zero-projection Zeeman maps on J = 0 catalog states and zero-field 3D pair manifolds must
+    // not trigger DEA-EOM-CCSD solves when paramagnetic couplings cannot contribute.
+    let fresh_sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    let z0 = fresh_sr.compute_zeeman_map(5, 1, 1, 0.0, 0.0, 0.0, 1000.0, 3, 2).unwrap();
+    assert!(fresh_sr.low_n_e1.get().is_none(), "mj = 0 Zeeman on 5_3P0 must not build DEA table");
+    assert!(!z0.methods.contains(&Method::DeaEomCcsd));
+    assert!(crate::uncertainty::zeeman_unc(&z0).max_linear_mhz_unc.is_some());
+    let m3d_b0 = crate::pair_3d::SingleAtomManifold::from_divalent_with_magnetic(
+        &fresh_sr,
+        (5, 1, 1, 1.0, 1.0),
+        1,
+        2,
+        false,
+        false,
+    )
+    .unwrap();
+    assert!(fresh_sr.low_n_e1.get().is_none(), "zero-field 3D manifold must not build DEA table");
+    assert!(m3d_b0.magnetic_methods.is_empty());
+    assert!(!m3d_b0.magnetic_ready);
+    assert!(m3d_b0.mu_red.iter().all(|&v| v == 0.0));
+    let mut cfg_b0 = crate::pair_3d::Pair3DConfig::new(
+        crate::pair_3d::FieldGeometry3D::collinear(0.0, 0.0, 0.0),
+        3,
+        5.0,
+        5.0,
+        2,
+        1.0,
+    );
+    cfg_b0.max_basis = 40;
+    assert!(crate::pair_3d::compute_pair_3d(&m3d_b0, &m3d_b0, &cfg_b0).is_ok());
+    let mut cfg_bz = cfg_b0;
+    cfg_bz.geometry.b_vec_gauss = [0.0, 0.0, 1.0];
+    let err = crate::pair_3d::compute_pair_3d(&m3d_b0, &m3d_b0, &cfg_bz).unwrap_err();
+    assert!(
+        err.to_string().contains("magnetic moments"),
+        "expected unprepared magnetic manifold error, got: {err}"
+    );
 }
 
 #[test]
@@ -112,7 +341,7 @@ fn test_sr_lifetimes_include_expected_decay_channels() {
         ("5_1P1", "4_3D2", &p_lifetime.top_channels),
     ] {
         let (a, b) = (level(atom, upper), level(atom, lower));
-        assert_eq!(atom.e1_source(&a, &b), E1Source::Ci, "{upper} to {lower}");
+        assert_eq!(atom.e1_source(&a, &b), E1Source::DeaEomCcsd, "{upper} to {lower}");
         let amplitude = atom.reduced_e1(&a, &b);
         eprintln!("88Sr {upper} to {lower}: {amplitude:+.9e} e a0");
         assert!(amplitude.abs() > 1.0e-6, "{upper} to {lower}: {amplitude:e} e a0");
@@ -127,36 +356,426 @@ fn test_sr_lifetimes_include_expected_decay_channels() {
 fn test_ci_e1_sign_follows_coulomb_convention() {
     let sr = sr();
     let mut signs = [false; 2];
+    let mut saw_intercombination = false;
     let mut data = sr.data.clone();
     let labels = std::mem::take(&mut data.mqdt.as_mut().unwrap().low_n_levels_cm);
     let coulomb = DivalentAtom::new_data_free(data).unwrap();
     // Resolve levels with the original catalog and remove only dispatch to the CI table.
     for a in labels.keys().map(|label| level(sr, label)) {
         for b in labels.keys().map(|label| level(sr, label)) {
-            if sr.e1_source(&a, &b) == E1Source::Ci {
+            if sr.e1_source(&a, &b) == E1Source::DeaEomCcsd {
                 let baseline = coulomb.reduced_e1(&a, &b);
-                let expected_negative = baseline != 0.0 && baseline.is_sign_negative();
                 let dispatched = sr.reduced_e1(&a, &b);
+                let reverse = sr.reduced_e1(&b, &a);
                 let table = sr.low_n_e1.get().unwrap().as_ref().unwrap();
                 let ci = table.amplitude(&a.display_label(), &b.display_label()).unwrap();
                 assert_eq!(dispatched.abs(), ci.abs());
-                signs[usize::from(expected_negative)] = true;
-                assert_eq!(
-                    dispatched.is_sign_negative(),
-                    expected_negative,
-                    "{} {}",
+                let phase =
+                    if ((a.j - b.j).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                assert!(
+                    (dispatched - phase * reverse).abs() < 1e-12,
+                    "Hermitian E1 reciprocity failed for {} <-> {}: {dispatched} vs {reverse}",
                     a.display_label(),
                     b.display_label(),
                 );
+                if baseline != 0.0 {
+                    let expected_negative = baseline.is_sign_negative();
+                    signs[usize::from(expected_negative)] = true;
+                    assert_eq!(
+                        dispatched.is_sign_negative(),
+                        expected_negative,
+                        "{} {}",
+                        a.display_label(),
+                        b.display_label(),
+                    );
+                } else if dispatched.abs() > 1e-6 {
+                    saw_intercombination = true;
+                }
             }
         }
     }
     assert!(signs.into_iter().all(|seen| seen));
+    assert!(saw_intercombination, "expected nonzero intercombination E1 reciprocity check");
+
+    // Verify per-state gauge consistency: flipping the phase of any DEA eigenstate (e.g. `5_3P1`)
+    // in `LowNE1Table` must leave every closed transition loop (including mixed spin-allowed and
+    // intercombination loops) invariant!
+    let orig_table = sr.low_n_e1.get().unwrap().as_ref().unwrap();
+    let flip_idx = orig_table
+        .states
+        .iter()
+        .position(|s| s.label.as_deref() == Some("5_3P1"))
+        .expect("5_3P1 in Sr table");
+    let mut rephased_table = orig_table.clone();
+    for (i, k, d) in &mut rephased_table.amplitudes {
+        if *i == flip_idx || *k == flip_idx {
+            *d = -*d;
+        }
+    }
+    let rephased = DivalentAtom::new(sr.data.clone()).unwrap();
+    rephased.low_n_e1.set(Ok(rephased_table)).unwrap();
+    let loop_labels = ["5_1S0", "5_1P1", "4_3D2", "5_3P1"];
+    let loop_prod = |atom: &DivalentAtom| -> f64 {
+        let mut prod = 1.0_f64;
+        for w in 0..loop_labels.len() {
+            let a = level(atom, loop_labels[w]);
+            let b = level(atom, loop_labels[(w + 1) % loop_labels.len()]);
+            prod *= atom.reduced_e1(&a, &b);
+        }
+        prod
+    };
+    let p_orig = loop_prod(sr);
+    let p_rephased = loop_prod(&rephased);
+    let p_raw: f64 = (0..loop_labels.len())
+        .map(|w| {
+            orig_table.amplitude(loop_labels[w], loop_labels[(w + 1) % loop_labels.len()]).unwrap()
+        })
+        .product();
+    assert!(p_raw.abs() > 1e-8, "expected nonzero mixed spin-allowed/intercombination loop");
+    assert!(
+        (p_orig - p_raw).abs() < 1e-12 && (p_rephased - p_raw).abs() < 1e-12,
+        "closed E1 loop must be invariant under DEA eigenstate rephasing: raw={p_raw:.12e} orig={p_orig:.12e} rephased={p_rephased:.12e}"
+    );
+
+    // Mixed DEA + MQDT gauge invariance: flipping the ENTIRE triplet component of a DEA table
+    // must leave mixed-model loops (two DEA legs + two Coulomb/MQDT legs through a singlet-triplet
+    // mixed Rydberg state like `174Yb 26_1D2`) bit-for-bit invariant and physically signed.
+    let yb_data = load_atom("174Yb").unwrap();
+    let yb_table = crate::LowNE1Table {
+        z: 70,
+        mass_number: 174,
+        method: Method::DeaEomCcsd,
+        config: compact_dea_config(),
+        states: vec![
+            crate::LowNState {
+                label: Some("6_1S0".into()),
+                j: 0,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 0.0,
+                e_ref_cm: Some(0.0),
+                dominant_l: (0, 0),
+                dominant_weight: 0.9,
+                g_j: Some(0.0),
+            },
+            crate::LowNState {
+                label: Some("6_3P1".into()),
+                j: 1,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 17992.0,
+                e_ref_cm: Some(17992.0),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.493),
+            },
+            crate::LowNState {
+                label: Some("6_1P1".into()),
+                j: 1,
+                parity: 1,
+                root: 1,
+                e_ci_cm: 25068.2,
+                e_ref_cm: Some(25068.2),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.024),
+            },
+            crate::LowNState {
+                label: Some("5_3D2".into()),
+                j: 2,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 24751.9,
+                e_ref_cm: Some(24751.9),
+                dominant_l: (0, 2),
+                dominant_weight: 0.9,
+                g_j: Some(1.165),
+            },
+        ],
+        amplitudes: vec![
+            (0, 1, 0.547),  // 6_1S0 -> 6_3P1
+            (0, 2, -4.370), // 6_1S0 -> 6_1P1
+            (1, 3, -4.335), // 6_3P1 -> 5_3D2
+            (2, 3, -0.329), // 6_1P1 -> 5_3D2
+        ],
+        basis_spread_rel: None,
+    };
+    let mut yb_triplet_flipped = yb_table.clone();
+    // Flip BOTH triplet states (indices 1 and 3): spin-allowed (1, 3) is unchanged, while
+    // intercombination edges (0, 1) and (2, 3) flip sign.
+    for (i, k, d) in &mut yb_triplet_flipped.amplitudes {
+        let fi = *i == 1 || *i == 3;
+        let fk = *k == 1 || *k == 3;
+        if fi ^ fk {
+            *d = -*d;
+        }
+    }
+    let yb_a = DivalentAtom::new(yb_data.clone()).unwrap().with_cache_dir(None);
+    yb_a.low_n_e1.set(Ok(yb_table)).unwrap();
+    let yb_b = DivalentAtom::new(yb_data).unwrap().with_cache_dir(None);
+    yb_b.low_n_e1.set(Ok(yb_triplet_flipped)).unwrap();
+    let mixed_loop = ["6_1S0", "6_3P1", "26_1D2", "6_1P1"];
+    let mixed_prod = |atom: &DivalentAtom| -> f64 {
+        let mut prod = 1.0_f64;
+        for w in 0..mixed_loop.len() {
+            let a = level(atom, mixed_loop[w]);
+            let b = level(atom, mixed_loop[(w + 1) % mixed_loop.len()]);
+            prod *= atom.reduced_e1(&a, &b);
+        }
+        prod
+    };
+    let m_a = mixed_prod(&yb_a);
+    let m_b = mixed_prod(&yb_b);
+    assert!(
+        m_a < -1e-4,
+        "expected negative physical 6_1S0->6_3P1->26_1D2->6_1P1->6_1S0 loop, got {m_a}"
+    );
+    assert_eq!(
+        m_a.to_bits(),
+        m_b.to_bits(),
+        "mixed DEA+MQDT loop must be invariant under flipping the entire triplet DEA manifold: {m_a} vs {m_b}"
+    );
+
+    // Partial catalog containing ONLY `{5_1D2, 6_3P2}` (no `1S0-3P1` bridge and zero Coulomb E1)
+    // must still bridge via `5_1D2 <-> 5_3D2` spin-orbit mixing so rephasing either DEA state
+    // leaves the dispatched intercombination amplitude bit-for-bit invariant.
+    let partial_table = crate::LowNE1Table {
+        z: 70,
+        mass_number: 174,
+        method: Method::DeaEomCcsd,
+        config: compact_dea_config(),
+        states: vec![
+            crate::LowNState {
+                label: Some("6_3P2".into()),
+                j: 2,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 19710.4,
+                e_ref_cm: Some(19710.4),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.501),
+            },
+            crate::LowNState {
+                label: Some("5_1D2".into()),
+                j: 2,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 27677.7,
+                e_ref_cm: Some(27677.7),
+                dominant_l: (0, 2),
+                dominant_weight: 0.9,
+                g_j: Some(1.003),
+            },
+        ],
+        amplitudes: vec![(0, 1, -0.253)],
+        basis_spread_rel: None,
+    };
+    let mut partial_flipped = partial_table.clone();
+    partial_flipped.amplitudes[0].2 = -partial_flipped.amplitudes[0].2;
+    let yb_p1 = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap().with_cache_dir(None);
+    yb_p1.low_n_e1.set(Ok(partial_table)).unwrap();
+    let yb_p2 = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap().with_cache_dir(None);
+    yb_p2.low_n_e1.set(Ok(partial_flipped)).unwrap();
+    let d_p1 = yb_p1.reduced_e1(&level(&yb_p1, "5_1D2"), &level(&yb_p1, "6_3P2"));
+    let d_p2 = yb_p2.reduced_e1(&level(&yb_p2, "5_1D2"), &level(&yb_p2, "6_3P2"));
+    assert!(
+        d_p1 > 0.0,
+        "expected positive aligned 5_1D2-6_3P2 E1 matching 5_3D2-6_3P2, got {d_p1}"
+    );
+    assert_eq!(
+        d_p1.to_bits(),
+        d_p2.to_bits(),
+        "partial-catalog 1D2-3P2 amplitude must be invariant under DEA eigenstate rephasing: {d_p1} vs {d_p2}"
+    );
+
+    // Even when a stripped AtomData omits the opposite-spin partner (`5_1P1` removed completely),
+    // `{5_1S0, 5_3P1}` must still bridge via the same-shell synthetic LS partner so rephasing
+    // either state leaves the dispatched intercombination amplitude bit-for-bit invariant.
+    let mut stripped_data = load_atom("88Sr").unwrap();
+    let mqdt = stripped_data.mqdt.as_mut().unwrap();
+    mqdt.low_n_levels_cm.retain(|k, _| k == "5_1S0" || k == "5_3P1");
+    mqdt.single_series.clear();
+    mqdt.coupled_d2 = None;
+    let stripped_table = crate::LowNE1Table {
+        z: 38,
+        mass_number: 88,
+        method: Method::DeaEomCcsd,
+        config: compact_dea_config(),
+        states: vec![
+            crate::LowNState {
+                label: Some("5_1S0".into()),
+                j: 0,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 0.0,
+                e_ref_cm: Some(0.0),
+                dominant_l: (0, 0),
+                dominant_weight: 0.9,
+                g_j: Some(0.0),
+            },
+            crate::LowNState {
+                label: Some("5_3P1".into()),
+                j: 1,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 14504.3,
+                e_ref_cm: Some(14504.3),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.501),
+            },
+        ],
+        amplitudes: vec![(0, 1, 0.150)],
+        basis_spread_rel: None,
+    };
+    let mut stripped_flipped = stripped_table.clone();
+    stripped_flipped.amplitudes[0].2 = -stripped_flipped.amplitudes[0].2;
+    let sr_s1 = DivalentAtom::new(stripped_data.clone()).unwrap().with_cache_dir(None);
+    assert!(sr_s1.level(5, 1, 0, 1.0).is_err(), "stripped atom must lack 5_1P1 partner");
+    sr_s1.low_n_e1.set(Ok(stripped_table)).unwrap();
+    let sr_s2 = DivalentAtom::new(stripped_data).unwrap().with_cache_dir(None);
+    sr_s2.low_n_e1.set(Ok(stripped_flipped)).unwrap();
+    let ds1 = sr_s1.reduced_e1(&level(&sr_s1, "5_1S0"), &level(&sr_s1, "5_3P1"));
+    let ds2 = sr_s2.reduced_e1(&level(&sr_s2, "5_1S0"), &level(&sr_s2, "5_3P1"));
+    let full_sign = sr.reduced_e1(&level(sr, "5_1S0"), &level(sr, "5_3P1")).signum();
+    assert_eq!(ds1.signum(), full_sign);
+    assert_eq!(
+        ds1.to_bits(),
+        ds2.to_bits(),
+        "partnerless partial-catalog 5_1S0-5_3P1 amplitude must be invariant under rephasing: {ds1} vs {ds2}"
+    );
+
+    // Partial catalog containing ONLY `{5_1P1, 4_3D2}` (opposing spin-orbit terms from both
+    // endpoints, with no single-channel bridge) must still resolve deterministically via the
+    // perturbation-weighted opposing-bridge fallback so rephasing leaves the amplitude invariant.
+    let mut opp_data = load_atom("88Sr").unwrap();
+    let opp_mqdt = opp_data.mqdt.as_mut().unwrap();
+    opp_mqdt.low_n_levels_cm.retain(|k, _| k == "5_1P1" || k == "4_3D2");
+    opp_mqdt.single_series.clear();
+    opp_mqdt.coupled_d2 = None;
+    let opp_table = crate::LowNE1Table {
+        z: 38,
+        mass_number: 88,
+        method: Method::DeaEomCcsd,
+        config: compact_dea_config(),
+        states: vec![
+            crate::LowNState {
+                label: Some("4_3D2".into()),
+                j: 2,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 18253.8,
+                e_ref_cm: Some(18253.8),
+                dominant_l: (0, 2),
+                dominant_weight: 0.9,
+                g_j: Some(1.167),
+            },
+            crate::LowNState {
+                label: Some("5_1P1".into()),
+                j: 1,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 21698.5,
+                e_ref_cm: Some(21698.5),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.000),
+            },
+        ],
+        amplitudes: vec![(0, 1, 0.088)],
+        basis_spread_rel: None,
+    };
+    let mut opp_flipped = opp_table.clone();
+    opp_flipped.amplitudes[0].2 = -opp_flipped.amplitudes[0].2;
+    let sr_o1 = DivalentAtom::new(opp_data.clone()).unwrap().with_cache_dir(None);
+    sr_o1.low_n_e1.set(Ok(opp_table)).unwrap();
+    let sr_o2 = DivalentAtom::new(opp_data).unwrap().with_cache_dir(None);
+    sr_o2.low_n_e1.set(Ok(opp_flipped)).unwrap();
+    let do1 = sr_o1.reduced_e1(&level(&sr_o1, "5_1P1"), &level(&sr_o1, "4_3D2"));
+    let do2 = sr_o2.reduced_e1(&level(&sr_o2, "5_1P1"), &level(&sr_o2, "4_3D2"));
+    assert_eq!(
+        do1.to_bits(),
+        do2.to_bits(),
+        "opposing-term partial-catalog 5_1P1-4_3D2 amplitude must be invariant under rephasing: {do1} vs {do2}"
+    );
+    // Also check with the full 88Sr AtomData (resolved opposite-spin partners `5_3P1` and `4_1D2`)
+    // when the table itself contains only `{5_1P1, 4_3D2}`.
+    let sr_f1 = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    sr_f1.low_n_e1.set(Ok(sr_o1.low_n_e1_table().as_ref().unwrap().clone())).unwrap();
+    let sr_f2 = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    sr_f2.low_n_e1.set(Ok(sr_o2.low_n_e1_table().as_ref().unwrap().clone())).unwrap();
+    let df1 = sr_f1.reduced_e1(&level(&sr_f1, "5_1P1"), &level(&sr_f1, "4_3D2"));
+    let df2 = sr_f2.reduced_e1(&level(&sr_f2, "5_1P1"), &level(&sr_f2, "4_3D2"));
+    assert!(do1.abs() > 0.0 && df1.abs() > 0.0);
+    assert_eq!(
+        df1.to_bits(),
+        df2.to_bits(),
+        "resolved opposing-term 5_1P1-4_3D2 amplitude must be invariant under rephasing: {df1} vs {df2}"
+    );
+
+    // Switching cache directories must reset `low_n_e1_phases` alongside `low_n_e1` so a newly
+    // attached table cannot inherit stale gauge signs from the previous table.
+    let switched = rephased
+        .clone()
+        .with_cache_dir(Some(std::path::PathBuf::from("/tmp/fugu-phase-reset-test")));
+    assert!(switched.low_n_e1_phases.get().is_none());
+    switched.low_n_e1.set(Ok(orig_table.clone())).unwrap();
+    assert!((loop_prod(&switched) - p_raw).abs() < 1e-12);
+
+    // Non-catalog Zeeman target (`7_3S1`, outside `low_n_levels_cm`) with `mj != 0` and `dn = 2`
+    // includes catalog basis levels (`6_3S1`, `4_3D1`, ...) and must resolve their correlated g_J
+    // independently of target eligibility.
+    let z_non_cat = sr.compute_zeeman_map(7, 0, 1, 1.0, 1.0, 0.0, 1000.0, 2, 2).unwrap();
+    assert!(z_non_cat.methods.contains(&Method::DeaEomCcsd));
 }
 
 #[test]
-fn test_open_core_e1_dispatch_uses_literature() {
-    let atom = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
+fn test_coreless_helium_e1_dispatch_and_gj_report_dcb_ci() {
+    let mut data = load_atom("88Sr").unwrap();
+    data.species = "4He".into();
+    data.z.value = 2.0;
+    data.mass_amu.value = 4.00260325413;
+    let he_cfg = LowNE1Config {
+        r_max: 22.0,
+        n_spans: 10,
+        l_max: 1,
+        n_orb_per_kappa: 3,
+        n_roots_per_sector: 2,
+        occ_threshold: None,
+        id_tolerance_cm: 2000.0,
+        ..LowNE1Config::default()
+    };
+    let bare = solve_low_n_e1(2, 4, None, &he_cfg).unwrap();
+    let e_1p1 = bare.states.iter().find(|s| (s.j, s.parity, s.root) == (1, 1, 1)).unwrap().e_ci_cm;
+    data.ip_cm.value = e_1p1 + 30_000.0;
+    let levels = BTreeMap::from([("1_1S0".into(), 0.0), ("2_1P1".into(), e_1p1)]);
+    data.mqdt.as_mut().unwrap().low_n_levels_cm = levels.clone();
+    let atom = DivalentAtom::new(data).unwrap();
+    populate_ci(&atom, &levels, &he_cfg);
+
+    let s0 = level(&atom, "1_1S0");
+    let mut p1 = level(&atom, "2_1P1");
+    assert_eq!(atom.e1_source(&s0, &p1), E1Source::Ci);
+    assert_eq!(atom.e1_source(&s0, &p1).method(), Method::DcbCi);
+    assert!(atom.reduced_e1(&s0, &p1).abs() > 0.1);
+    let prov = atom.provenance_for_e1(&s0, &p1);
+    assert!(
+        prov.notes.as_deref().is_some_and(|n| n.contains("coreless")),
+        "expected coreless CI provenance note, got {:?}",
+        prov.notes
+    );
+    atom.resolve_correlated_gj(&mut p1).unwrap();
+    assert_eq!(p1.field_methods.get("lande_gj"), Some(&vec![Method::DcbCi]));
+    assert!((p1.lande_gj - 1.0).abs() < 1e-2, "He 2_1P1 g_J={}", p1.lande_gj);
+}
+
+#[test]
+fn test_unsupported_species_e1_dispatch_uses_literature() {
+    let mut data = load_atom("174Yb").unwrap();
+    data.z.value = 80.0;
+    data.mass_amu.value = 202.0;
+    let atom = DivalentAtom::new(data).unwrap();
     for (b, literature) in [("6_1P1", 4.148_f64), ("6_3P1", 0.544_f64)] {
         assert_eq!(source(&atom, "6_1S0", b), E1Source::StoredLiterature);
         assert_eq!(
@@ -185,12 +804,17 @@ fn test_stored_table_has_no_entry_a_table_replaces() {
             .into_iter()
             .map(|label| (label.clone(), catalog[label]))
             .collect();
-        populate_ci(&atom, &levels, &compact_ci_config());
+        populate_ci(&atom, &levels, &compact_validation_dea_config());
         let atom = &atom;
         for excited in [&singlet, &triplet] {
             let (a, b) = (level(atom, &ground), level(atom, excited));
             let amp = atom.reduced_e1(&a, &b);
-            assert_eq!(atom.e1_source(&a, &b), E1Source::Ci, "{} {excited}", atom.data.species);
+            assert_eq!(
+                atom.e1_source(&a, &b),
+                E1Source::DeaEomCcsd,
+                "{} {excited}",
+                atom.data.species
+            );
             assert!(amp.abs() > 1.0e-6, "{} {excited}: {amp:e} e a0", atom.data.species);
         }
     }

@@ -61,7 +61,7 @@ pub(super) fn davidson(
             }
         }
     };
-    solve(diagonal, count, tol, guesses, true, pre, apply, Projection::General)
+    solve(diagonal, count, tol, None, None, guesses, true, pre, apply, Projection::General)
 }
 
 /// Block Davidson with a custom shift-dependent preconditioner `pre(omega, &mut residual)`.
@@ -76,7 +76,46 @@ pub(super) fn davidson_preconditioned(
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<Ritz>> {
-    solve(diagonal, count, tol, guesses, extra_unit_seeds, pre, apply, Projection::General)
+    solve(
+        diagonal,
+        count,
+        tol,
+        None,
+        None,
+        guesses,
+        extra_unit_seeds,
+        pre,
+        apply,
+        Projection::General,
+    )
+}
+
+/// Block Davidson with explicit per-root tolerances `root_tols` (length `<= count`; missing entries
+/// default to `tol`) and an optional upper-energy guard horizon `(cutoff, loose_tol)`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn davidson_preconditioned_targeted(
+    diagonal: &[f64],
+    count: usize,
+    tol: f64,
+    horizon: Option<(f64, f64)>,
+    root_tols: Option<&[f64]>,
+    guesses: &[&[f64]],
+    extra_unit_seeds: bool,
+    pre: impl Fn(f64, &mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<Ritz>> {
+    solve(
+        diagonal,
+        count,
+        tol,
+        horizon,
+        root_tols,
+        guesses,
+        extra_unit_seeds,
+        pre,
+        apply,
+        Projection::General,
+    )
 }
 
 enum Projection {
@@ -115,7 +154,7 @@ pub(super) fn symmetric(
             }
         }
     };
-    solve(diagonal, count, tol, &guesses, true, pre, apply, Projection::Symmetric)
+    solve(diagonal, count, tol, None, None, &guesses, true, pre, apply, Projection::Symmetric)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -123,6 +162,8 @@ fn solve(
     diagonal: &[f64],
     count: usize,
     tol: f64,
+    horizon: Option<(f64, f64)>,
+    root_tols: Option<&[f64]>,
     guesses: &[&[f64]],
     extra_unit_seeds: bool,
     pre: impl Fn(f64, &mut [f64]),
@@ -132,6 +173,18 @@ fn solve(
     let n = diagonal.len();
     ensure!(count > 0 && count <= n, "requested {count} roots in dimension {n}");
     ensure!(tol.is_finite() && tol > 0.0, "invalid Davidson tolerance");
+    if let Some((cutoff, loose_tol)) = horizon {
+        ensure!(
+            cutoff.is_finite() && loose_tol.is_finite() && loose_tol > 0.0,
+            "invalid Davidson horizon ({cutoff}, {loose_tol})"
+        );
+    }
+    if let Some(tols) = root_tols {
+        ensure!(
+            tols.iter().all(|t| t.is_finite() && *t > 0.0),
+            "invalid Davidson per-root tolerance"
+        );
+    }
     let mut order = (0..n).collect::<Vec<_>>();
     order.sort_by(|&a, &b| diagonal[a].total_cmp(&diagonal[b]));
     let unit = |k| {
@@ -142,6 +195,9 @@ fn solve(
     let max_subspace = (4 * count + 12).max(48).min(n);
     let mut basis = Vec::new();
     for &v in guesses {
+        if basis.len() == max_subspace {
+            break;
+        }
         if let Some(q) = orthogonalize(v.to_vec(), &basis) {
             basis.push(q);
         }
@@ -246,22 +302,29 @@ fn solve(
         let mut corrections = Vec::new();
         let mut coefficients = Vec::new();
         last = 0.0;
-        for (omega, coeff) in pairs {
+        let mut all_converged = true;
+        for (idx, (omega, coeff)) in pairs.into_iter().enumerate() {
             let vector = combine(&basis, &coeff);
             let image = combine(&images, &coeff);
             let mut residual = image.clone();
             axpy(&mut residual, -omega, &vector);
             let err = norm(&residual);
             ensure!(err.is_finite(), "nonfinite Ritz residual");
+            let base_tol = root_tols.and_then(|t| t.get(idx).copied()).unwrap_or(tol);
+            let root_tol = match horizon {
+                Some((cutoff, loose_tol)) if omega > cutoff => loose_tol.max(base_tol),
+                _ => base_tol,
+            };
             last = last.max(err);
             coefficients.push(coeff);
-            if err > tol {
+            if err > root_tol {
+                all_converged = false;
                 pre(omega, &mut residual);
                 corrections.push(residual);
             }
             roots.push(Ritz { omega, vector, image });
         }
-        if roots.len() == count && last <= tol {
+        if roots.len() == count && all_converged {
             return Ok(roots);
         }
         if m == n {

@@ -5,7 +5,7 @@ use super::operator::{
     radial_weights, NuclearMagnetizationModel, NuclearQuadrupoleModel,
 };
 use crate::dcb::all_order::{
-    linked_rank_one_blocks, CoulombSpace, LccsdCore, LccsdValence, OperatorParity,
+    linked_rank_one_blocks, ActiveOrb, CoulombSpace, LccsdCore, LccsdValence, OperatorParity,
 };
 use crate::dcb::dirac_fock::DiracFockAtom;
 
@@ -16,8 +16,16 @@ pub fn reduced_m1_matrix(
     cs: &CoulombSpace,
     model: NuclearMagnetizationModel,
 ) -> Vec<f64> {
+    reduced_m1_on_orbs(df, &cs.orbs, model)
+}
+
+pub(crate) fn reduced_m1_on_orbs(
+    df: &DiracFockAtom,
+    orbs: &[ActiveOrb],
+    model: NuclearMagnetizationModel,
+) -> Vec<f64> {
     let field = radial_weights(df, model);
-    reduced_matrix(cs, m1_angular, |a, b| radial_integral(df, &field, a, b))
+    reduced_matrix_on_orbs(orbs, m1_angular, |a, b| radial_integral(df, &field, a, b))
 }
 
 /// Bare electronic E2 hyperfine tensor on the active spinors, indexed as
@@ -27,19 +35,27 @@ pub fn reduced_e2_hfs_matrix(
     cs: &CoulombSpace,
     model: NuclearQuadrupoleModel,
 ) -> Vec<f64> {
-    let field = quadrupole_weights(df, model);
-    reduced_matrix(cs, e2_hfs_angular, |a, b| quadrupole_integral(df, &field, a, b))
+    reduced_e2_hfs_on_orbs(df, &cs.orbs, model)
 }
 
-fn reduced_matrix(
-    cs: &CoulombSpace,
+pub(crate) fn reduced_e2_hfs_on_orbs(
+    df: &DiracFockAtom,
+    orbs: &[ActiveOrb],
+    model: NuclearQuadrupoleModel,
+) -> Vec<f64> {
+    let field = quadrupole_weights(df, model);
+    reduced_matrix_on_orbs(orbs, e2_hfs_angular, |a, b| quadrupole_integral(df, &field, a, b))
+}
+
+fn reduced_matrix_on_orbs(
+    orbs: &[ActiveOrb],
     angular: impl Fn(i32, i32) -> f64,
     radial: impl Fn((&[f64], &[f64]), (&[f64], &[f64])) -> f64,
 ) -> Vec<f64> {
-    let n = cs.orbs.len();
+    let n = orbs.len();
     let mut matrix = vec![0.; n * n];
-    for (i, a) in cs.orbs.iter().enumerate() {
-        for (j, b) in cs.orbs[..=i].iter().enumerate() {
+    for (i, a) in orbs.iter().enumerate() {
+        for (j, b) in orbs[..=i].iter().enumerate() {
             let forward = angular(a.kappa, b.kappa);
             if forward == 0. {
                 continue;

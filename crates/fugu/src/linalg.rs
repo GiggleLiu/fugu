@@ -918,6 +918,11 @@ pub(crate) fn cholesky_lower(a: &Mat<f64>) -> Option<Mat<f64>> {
     Some(llt.L().to_owned())
 }
 
+/// Return whether the lower triangle of symmetric matrix `a` is strictly positive definite.
+pub(crate) fn is_spd_lower(a: &Mat<f64>) -> bool {
+    a.nrows() == 0 || Llt::new(a.as_ref(), Side::Lower, Par::Seq).is_ok()
+}
+
 /// Compute thin SVD `A = U diag(S) V^T`, returning `(singular_values, U, V)` with `S` descending.
 pub(crate) fn thin_svd(a: &Mat<f64>) -> Option<(Vec<f64>, Mat<f64>, Mat<f64>)> {
     let svd = a.as_ref().thin_svd(Par::Seq).ok()?;

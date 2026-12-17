@@ -287,8 +287,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     println!("  est. 1σ          {}", unc.basis);
                 }
             } else {
-                let atom = DivalentAtom::new(data)?;
-                let lv = atom.level(sp.n, sp.l, sp.s.round() as usize, sp.j)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
+                let mut lv = atom.level(sp.n, sp.l, sp.s.round() as usize, sp.j)?;
+                atom.resolve_correlated_gj(&mut lv)?;
                 let unc = divalent_level_unc(&atom.data, &lv);
                 if cli.json {
                     #[derive(Serialize)]
@@ -685,16 +686,17 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 if *n_min > *n_max {
                     bail!("invalid range: --n-min ({n_min}) must be <= --n-max ({n_max})");
                 }
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 let entries: Vec<_> = atom
                     .series_results(*l, *s, *j, *n_min, *n_max)
                     .into_iter()
                     .map(|(n, res)| {
                         (
                             n,
-                            res.map(|lv| {
+                            res.and_then(|mut lv| {
+                                atom.resolve_correlated_gj(&mut lv)?;
                                 let u = divalent_level_unc(&atom.data, &lv);
-                                (lv, u)
+                                Ok((lv, u))
                             }),
                         )
                     })
@@ -954,7 +956,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
                 compute_cooling_properties(&atom)
             } else {
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 atom.compute_cooling_properties()?
             };
             if cli.json {

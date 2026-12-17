@@ -128,7 +128,19 @@ fn test_level_ab_initio_does_not_echo_calibrated_anchor() {
 
 #[test]
 fn test_transition_reports_stored_dipole_provenance() {
-    let transition = run_json(&["transition", "174Yb", "6_1S0", "6_1P1"]);
+    // Clone 174Yb with Z=80 (outside the validated DEA-EOM-CCSD domain) to exercise
+    // the stored-literature fallback path without triggering an ab initio solve.
+    let yb_path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../atoms/174Yb.json");
+    let mut atom: Value =
+        serde_json::from_str(&std::fs::read_to_string(&yb_path).unwrap()).unwrap();
+    atom["Z"]["value"] = serde_json::json!(80);
+    atom["mass_amu"]["value"] = serde_json::json!(201.970643);
+    let tmp = std::env::temp_dir()
+        .join(format!("fugu-stored-dipole-fallback-{}.json", std::process::id()));
+    std::fs::write(&tmp, serde_json::to_vec(&atom).unwrap()).unwrap();
+    let tmp_str = tmp.to_str().unwrap();
+
+    let transition = run_json(&["--atom-file", tmp_str, "transition", "174Yb", "6_1S0", "6_1P1"]);
     assert_eq!(transition["e1_source"], "stored_literature");
     assert_eq!(transition["stored_literature"], true);
     assert_eq!(
@@ -136,10 +148,19 @@ fn test_transition_reports_stored_dipole_provenance() {
         serde_json::json!(["reduced_e1_ea0", "max_m_coupling_au", "einstein_a_s_inv"])
     );
     let note = transition["e1_note"].as_str().unwrap();
-    assert!(note.contains("Beloy") && note.contains("open-core species"));
+    assert!(note.contains("Beloy") && note.contains("outside the validated domain"), "{note}");
     assert!(transition["uncertainty"].get("reduced_e1_ea0_unc").is_none());
 
-    let driven = run_json(&["transition", "174Yb", "6_1S0", "6_1P1", "--e-field-v-m", "1"]);
+    let driven = run_json(&[
+        "--atom-file",
+        tmp_str,
+        "transition",
+        "174Yb",
+        "6_1S0",
+        "6_1P1",
+        "--e-field-v-m",
+        "1",
+    ]);
     assert_eq!(
         driven["stored_literature_fields"],
         serde_json::json!([
@@ -150,6 +171,7 @@ fn test_transition_reports_stored_dipole_provenance() {
             "pi_pulse_us"
         ])
     );
+    let _ = std::fs::remove_file(&tmp);
 }
 
 #[test]

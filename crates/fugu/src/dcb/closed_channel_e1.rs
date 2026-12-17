@@ -16,7 +16,10 @@ use super::ci_mbpt::{
     DivalentCiSpace, DivalentClock4cConfig, Rpa4cValenceDipoleCache,
 };
 use super::dirac_fock::{DcbConfig, DiracFockAtom};
-use super::divalent_e1::low_n_e1_supported;
+/// Whether the closed-core CI+MBPT closed-channel perturber E1 solver supports this nuclear charge.
+pub(crate) fn closed_channel_e1_supported(z: u32) -> bool {
+    matches!(z, 2 | 12 | 20 | 38 | 56)
+}
 use super::rpa4c::Rpa4cSolution;
 use super::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
 use crate::angular::{wigner6j, wigner9j};
@@ -528,7 +531,7 @@ pub fn solve_closed_channel_e1(
     excited_core_thresholds_cm: &BTreeMap<String, f64>,
     cfg: &ClosedChannelE1Config,
 ) -> Result<ClosedChannelE1Table, String> {
-    if !low_n_e1_supported(z) {
+    if !closed_channel_e1_supported(z) {
         if !DivalentClock4cConfig::recommended_open_core_shells(z).is_empty() {
             return Err("open-core species are outside the closed-channel E1 solver domain".into());
         }
@@ -714,7 +717,7 @@ pub fn solve_closed_channel_e1_cached(
     cache_dir: Option<&Path>,
 ) -> Result<ClosedChannelE1Table, String> {
     let solve = || solve_closed_channel_e1(z, mass_number, ip_cm, excited_core_thresholds_cm, cfg);
-    let Some(dir) = cache_dir.filter(|_| low_n_e1_supported(z)) else {
+    let Some(dir) = cache_dir.filter(|_| closed_channel_e1_supported(z)) else {
         return solve();
     };
     let inputs =

@@ -1,7 +1,4 @@
-use fugu::{
-    load_atom_file, solve_divalent_clock_4c, solve_low_n_e1, DcbConfig, DiracFockAtom,
-    DivalentClock4cConfig, LowNE1Config, LowNE1Table, SigmaInfConfig, SigmaInfEngine,
-};
+use fugu::{load_atom_file, solve_low_n_e1, LowNE1Config, LowNE1Table};
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Mutex, OnceLock};
@@ -130,54 +127,4 @@ fn test_report_only_rows_are_finite() {
         rows.iter().filter(|r| r.gate_rel.is_none()).map(|r| r.id.as_str()).collect::<Vec<_>>();
     assert_eq!(ids.len(), 7);
     check_referee(&rows, &ids);
-}
-
-#[test]
-#[ignore = "recomputes the full Sr spectrum with the separate clock solver"]
-fn test_sr_resonance_line_matches_clock_solver() {
-    let d = species_table("88Sr").unwrap().amplitude("5_1S0", "5_1P1").unwrap().abs();
-    // Independent oracle: reproduce the --divalent-clock DF, Sigma and CI inputs.
-    let _guard = HEAVY.lock().unwrap();
-    let mut cfg = DcbConfig::standard(38, Some(88), 2);
-    cfg.r_max = 26.0;
-    cfg.n_spans = 36;
-    cfg.order_k = 8;
-    cfg.n_gauss = 9;
-    cfg.l_max = 6;
-    let df = DiracFockAtom::solve(cfg);
-    let sigma = SigmaInfConfig {
-        l_max: 6,
-        n_virt_per_kappa: 30,
-        n_omega: 14,
-        core_min_energy_au: Some(-80.0),
-        kernel_rank_tol: 1.0e-10,
-        n_brueckner_orbs: 16,
-        extrapolate_l_max: true,
-        ..Default::default()
-    };
-    let eng = SigmaInfEngine::build(&df, sigma);
-    let r = solve_divalent_clock_4c(
-        &df,
-        &eng,
-        &DivalentClock4cConfig { compute_magic: false, ..Default::default() },
-    );
-    eprintln!("Sr resonance |d| {d:.12}, clock {:.12}", r.d_1s0_1p1_au);
-    assert!((d - r.d_1s0_1p1_au).abs() < 1e-6);
-}
-
-#[test]
-#[ignore = "recomputes the full Sr CI table with frequency-dependent RPA"]
-fn test_transition_rpa_changes_sr_resonance_by_less_than_two_percent() {
-    let cfg = LowNE1Config::default();
-    assert!(!cfg.rpa_at_transition);
-    let static_table = species_table("88Sr").unwrap();
-    let d0 = static_table.amplitude("5_1S0", "5_1P1").unwrap();
-    let cfg = LowNE1Config { rpa_at_transition: true, ..cfg };
-    let levels =
-        static_table.states.iter().filter_map(|s| Some((s.label.clone()?, s.e_ref_cm?))).collect();
-    let table = guarded_solve(38, 88, Some(&levels), &cfg).unwrap();
-    let dw = table.amplitude("5_1S0", "5_1P1").unwrap();
-    let change = (dw.abs() / d0.abs() - 1.0).abs();
-    eprintln!("Sr static {d0:.16} transition {dw:.16} relative change {change:.12}");
-    assert!(change > 0.0 && change < 0.02, "relative change {change}");
 }

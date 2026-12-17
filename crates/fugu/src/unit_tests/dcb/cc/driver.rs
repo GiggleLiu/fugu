@@ -172,20 +172,21 @@ fn test_beryllium_dea_properties() -> Result<()> {
     .unwrap_err();
     assert!(pol_err.to_string().contains("polarizabilit"), "{pol_err}");
 
-    // An inadequate n_fno=1 basis where the lowest J=0 even root is not ns^2-dominated must not
-    // be mislabeled as "1S0".
-    let tiny = compute_cc_properties(&CcConfig {
-        z: 4,
-        mass_number: Some(9),
-        l_max: 1,
-        n_fno: 1,
-        n_spans: 16,
-        r_max: Some(25.0),
+    // Ti^{2+} ([Ar] 3d^2 ground configuration over the 18-electron Ar core) has a J=0 even
+    // root dominated by 3d^2 rather than ns^2, so it must not be mislabeled as "1S0".
+    let ti2 = compute_cc_properties(&CcConfig {
+        z: 22,
+        mass_number: Some(48),
+        ion_charge: 2,
+        l_max: 2,
+        n_fno: 2,
+        n_spans: 12,
+        r_max: Some(18.0),
         include_polarizability: false,
         use_dea: true,
         ..Default::default()
     })?;
-    assert_eq!(tiny.states[0].label, "J=0 even #0");
+    assert_eq!(ti2.states[0].label, "J=0 even #0");
 
     let cancel = CancelToken::new();
     cancel.cancel();
@@ -271,6 +272,55 @@ fn test_beryllium_dea_properties() -> Result<()> {
         "expected conservative Be (l=3, nv=6) DEA workspace estimate > 500 MiB, got {} MiB",
         be_v6_est.total_bytes / (1024 * 1024)
     );
+    // For TwoValenceDea at l_max=3..5, setup DF/CBS builds through l=6 (13 channels) plus IP 2h1p
+    // workspaces; verify small-n_fno DEA reflects the expanded setup channels and factor storage.
+    let ea_l3_v1 = estimate_cc_properties_workspace(&CcConfig {
+        z: 11,
+        mass_number: Some(23),
+        l_max: 3,
+        n_fno: 1,
+        n_spans: 16,
+        ..Default::default()
+    })?;
+    let dea_l3_v1 = estimate_cc_properties_workspace(&CcConfig {
+        z: 12,
+        mass_number: Some(24),
+        l_max: 3,
+        n_fno: 1,
+        n_spans: 16,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert_eq!(ea_l3_v1.channels, 7);
+    assert_eq!(dea_l3_v1.channels, 13);
+    assert!(dea_l3_v1.radial_bytes > ea_l3_v1.radial_bytes);
+    assert!(dea_l3_v1.factor_bytes > ea_l3_v1.factor_bytes);
+    assert!(dea_l3_v1.response_bytes > ea_l3_v1.response_bytes);
+    // Large active cores (n2_ip >> 192) must reflect quadratic dense IP construction/fallback cost.
+    let yb_l3_v4 = estimate_cc_properties_workspace(&CcConfig {
+        z: 70,
+        mass_number: Some(174),
+        l_max: 3,
+        n_fno: 4,
+        n_spans: 16,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    let yb_l3_v8 = estimate_cc_properties_workspace(&CcConfig {
+        z: 70,
+        mass_number: Some(174),
+        l_max: 3,
+        n_fno: 8,
+        n_spans: 16,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert!(
+        yb_l3_v8.response_bytes > 4 * yb_l3_v4.response_bytes,
+        "expected super-quadratic growth with n_fno including dense IP workspace: v4={} v8={}",
+        yb_l3_v4.response_bytes,
+        yb_l3_v8.response_bytes
+    );
     Ok(())
 }
 
@@ -309,4 +359,42 @@ fn test_scandium_ion_dea_ground_energy_is_nonnegative() -> Result<()> {
 fn test_rejects_open_shell_carbon() {
     let error = compute_cc_properties(&CcConfig { z: 6, ..Default::default() }).unwrap_err();
     assert!(error.to_string().contains("not a supported neutral closed-shell reference"));
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn test_cc_report_cache_uses_v5_and_ignores_stale_v4() -> Result<()> {
+    let dir = std::env::temp_dir().join(format!("fugu-cc-report-v5-test-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir)?;
+
+    let cfg = CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 14,
+        r_max: Some(20.0),
+        include_polarizability: false,
+        use_dea: true,
+        ..Default::default()
+    };
+    let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg))?;
+    let hash = crate::disk_cache::fnv1a(&inputs);
+    let stale_v4 =
+        dir.join(format!("cc_report_v4_z{}_q{}_{hash:016x}.json", cfg.z, cfg.ion_charge));
+    let fresh_v5 =
+        dir.join(format!("cc_report_v5_z{}_q{}_{hash:016x}.json", cfg.z, cfg.ion_charge));
+    // Write a syntactically valid report with a bogus sentinel state under the legacy v4 key;
+    // the v5 cache loader must ignore it and populate the v5 cache file instead.
+    let mut bogus = compute_cc_properties(&cfg)?;
+    bogus.states[0].label = "STALE_V4_SENTINEL".into();
+    fs::write(&stale_v4, serde_json::to_vec(&bogus)?)?;
+
+    let loaded = compute_cc_properties_cached(&cfg, Some(&dir))?;
+    assert_ne!(loaded.states[0].label, "STALE_V4_SENTINEL");
+    assert!(fresh_v5.exists(), "expected v5 cache file to be written at {}", fresh_v5.display());
+
+    let _ = fs::remove_dir_all(&dir);
+    Ok(())
 }

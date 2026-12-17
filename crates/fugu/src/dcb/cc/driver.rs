@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 #[cfg(not(target_arch = "wasm32"))]
 use std::fs;
 use std::path::Path;
+use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Duration;
 use std::{rc::Rc, time::Instant};
@@ -11,7 +12,7 @@ use std::{rc::Rc, time::Instant};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 
-use super::dea::{DeaHamiltonian, DeaTensor};
+use super::dea::{DeaHamiltonian, DeaTransitionDensity, DressedDeaOperator};
 use super::dispersion::{
     current_peak_rss_bytes, CancelToken, CcWorkspaceEstimate, ResourceBudget, ResourceBudgetError,
     ResourceUsageReport,
@@ -23,21 +24,23 @@ use super::triples::CoreTriples;
 use super::{CcGroundPolarizabilities, EeElectric, EeResponse, EeSector, EeTensor};
 use crate::constants::{l_letter, HA_TO_CM};
 use crate::dcb::all_order::{
-    residual_converged, solve_ccsd_core, solve_ccsd_valence, CcsdCore, CoulombSpace, LccsdConfig,
+    residual_converged, solve_ccsd_core, solve_ccsd_valence, ActiveOrb, CcsdCore, CoulombSpace,
+    LccsdConfig,
 };
 use crate::dcb::breit::BreitMode;
 use crate::dcb::bspline::DiracSpinor;
 use crate::dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 use crate::dcb::fno::{
     build_fno_coulomb_space_with_multipoles, compute_valence_2p_ci_virtual_rdm,
-    operator_response_virtual_rdms, FnoConfig,
+    operator_response_virtual_rdms, CoreHoleMp2CbsRemainder, FnoConfig,
 };
 use crate::dcb::hyperfine::{
-    a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall,
+    a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs_on_orbs, reduced_m1_on_orbs, UniformBall,
 };
+use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
 use crate::dcb::multipole::{
-    einstein_a_e1_s_inv, einstein_a_e2_s_inv, einstein_a_m1_s_inv, lande_g, reduced_e2_matrix,
-    reduced_magnetic_dipole_matrix, reduced_magnetic_dipole_matrix_with_qed,
+    einstein_a_e1_s_inv, einstein_a_e2_s_inv, einstein_a_m1_s_inv, lande_g, reduced_e2_on_orbs,
+    reduced_magnetic_dipole_on_orbs, reduced_magnetic_dipole_with_qed_on_orbs,
 };
 use crate::dcb::qed::QedConfig;
 use crate::Method;
@@ -216,6 +219,14 @@ impl PropertiesLimits<'_> {
     }
 }
 
+fn setup_df_l_max(cfg: &CcConfig, kind: CcSectorKind, occupied_l: usize) -> usize {
+    if kind == CcSectorKind::TwoValenceDea && cfg.l_max >= 3 {
+        cfg.l_max.max(occupied_l).max(6)
+    } else {
+        cfg.l_max.max(occupied_l)
+    }
+}
+
 /// Checked preflight workspace estimate for `compute_cc_properties` (EA, EE, or DEA) before allocation.
 pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEstimate> {
     let kind = cc_sector(cfg)?;
@@ -234,11 +245,13 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         "CC properties need l-max >= 1, n-virt >= 1 and n-spans >= 4"
     );
     let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
-    let l = cfg.l_max.max(occupied_l) as u64;
-    let channels = l.saturating_mul(2).saturating_add(1);
+    let active_l = cfg.l_max.max(occupied_l) as u64;
+    let setup_l = setup_df_l_max(cfg, kind, occupied_l) as u64;
+    let active_channels = active_l.saturating_mul(2).saturating_add(1);
+    let channels = setup_l.saturating_mul(2).saturating_add(1);
     let order = DcbConfig::standard(cfg.z, cfg.mass_number, z_net).order_k as u64;
     let grid_points =
-        (cfg.n_spans as u64).saturating_mul(order.max(l.saturating_add(3)).saturating_add(2));
+        (cfg.n_spans as u64).saturating_mul(order.max(setup_l.saturating_add(3)).saturating_add(2));
     let occupied_orbitals = occupied.len() as u64;
     let retained = cfg.n_fno as u64;
     let orbitals = occupied_orbitals
@@ -246,7 +259,7 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
     let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
     let radial_bytes = product(&[channels, grid_points, grid_points]);
     let factor_bytes = product(&[channels, orbitals, orbitals, grid_points]);
-    let retained_virtuals = channels.saturating_mul(retained);
+    let retained_virtuals = active_channels.saturating_mul(retained);
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
     let hole_ranks = 2 * occupied_l as u64 + 2;
     let doubles = pairs(occupied_orbitals)
@@ -264,18 +277,43 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
             128u64.saturating_mul(triples_factor),
         ]),
         CcSectorKind::TwoValenceDea => {
-            // Include repeated-radial 3p configurations, angular coupling multiplicity (~channels),
+            // Include repeated-radial 3p configurations, angular coupling multiplicity (~active_channels),
             // per-peel sparse contraction plans + temporary tensor workspaces (~16*v + 512 words
-            // per coupled 3p1h state) across the active DEA solve.
+            // per coupled 3p1h state), plus IP-CCSD 2h1p spectral/Arnoldi self-energy workspaces.
             let triples_with_repeats = retained_virtuals
                 .saturating_add(2)
                 .saturating_mul(retained_virtuals.saturating_add(1))
                 .saturating_mul(retained_virtuals)
                 / 6;
-            let coupled_3p1h =
-                occupied_orbitals.saturating_mul(triples_with_repeats).saturating_mul(channels);
+            let coupled_3p1h = occupied_orbitals
+                .saturating_mul(triples_with_repeats)
+                .saturating_mul(active_channels);
             let words_per_state = retained_virtuals.saturating_mul(16).saturating_add(512);
-            product(&[coupled_3p1h, words_per_state]).saturating_add(product(&[doubles, 256]))
+            // Per core channel, `IpHoleSelfEnergy::build` constructs a dense `(n1 + n2)^2`
+            // `IpMatrix` and copies its `n2 x n2` `2h1p` block (also retained on direct fallback).
+            // Count both peak dense build workspace and quadratic per-channel fallback storage.
+            let core_channels =
+                occupied.iter().map(|o| o.3).collect::<std::collections::BTreeSet<_>>().len()
+                    as u64;
+            let n2_ip = pairs(occupied_orbitals)
+                .saturating_mul(retained_virtuals)
+                .saturating_mul(hole_ranks)
+                .div_ceil(active_channels.max(1));
+            let dim_ip = occupied_orbitals.saturating_add(n2_ip);
+            let ip_bytes = product(&[core_channels.saturating_add(2), dim_ip, dim_ip]);
+            // Bare MP2 CBS `2h1p` remainder channels store linear `O(n2_cbs)` pair lists plus
+            // rational-Krylov projections (`m <= 41 * n1`), while `BareMp2OpBlock` projects in
+            // bounded 64-column chunks or falls back to matrix-free `Direct` evaluation.
+            let cbs_virtuals = channels.saturating_mul(retained.saturating_add(1).max(24));
+            let n2_cbs = pairs(occupied_orbitals)
+                .saturating_mul(cbs_virtuals)
+                .saturating_mul(hole_ranks)
+                .div_ceil(channels.max(1));
+            let cbs_ip_bytes = product(&[core_channels.saturating_add(2), n2_cbs, 128]);
+            product(&[coupled_3p1h, words_per_state])
+                .saturating_add(product(&[doubles, 256]))
+                .saturating_add(ip_bytes)
+                .saturating_add(cbs_ip_bytes)
         }
     };
     let total_bytes = radial_bytes.saturating_add(factor_bytes).saturating_add(response_bytes);
@@ -342,7 +380,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
         let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg))?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let (z, q) = (cfg.z, cfg.ion_charge);
-        let path = dir.join(format!("cc_report_v1_z{z}_q{q}_{hash:016x}.json"));
+        let path = dir.join(format!("cc_report_v5_z{z}_q{q}_{hash:016x}.json"));
         if let Ok(bytes) = fs::read(&path) {
             if let Ok(report) = serde_json::from_slice(&bytes) {
                 return Ok(report);
@@ -437,14 +475,14 @@ fn cc_sector(cfg: &CcConfig) -> Result<CcSectorKind> {
 pub(super) fn closed_shell_reference(cfg: &CcConfig) -> Result<(CoulombSpace, CcsdCore)> {
     let kind = cc_sector(cfg)?;
     ensure!(kind == CcSectorKind::ClosedShellEe, "dispersion requires a closed-shell CC reference");
-    let (_, cs, cc, _) = cc_reference(cfg, kind)?;
+    let (_, cs, cc, _, _) = cc_reference(cfg, kind)?;
     Ok((cs, cc))
 }
 
 fn cc_reference(
     cfg: &CcConfig,
     kind: CcSectorKind,
-) -> Result<(DiracFockAtom, CoulombSpace, CcsdCore, LccsdConfig)> {
+) -> Result<(DiracFockAtom, CoulombSpace, CcsdCore, LccsdConfig, Option<CoreHoleMp2CbsRemainder>)> {
     let z_net = cfg.ion_charge
         + match kind {
             CcSectorKind::OneValenceEa => 1,
@@ -472,7 +510,7 @@ fn cc_reference(
 
     let occupied_l = occupied.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
     let mut df_cfg = DcbConfig::standard(cfg.z, cfg.mass_number, z_net);
-    df_cfg.l_max = cfg.l_max.max(occupied_l);
+    df_cfg.l_max = setup_df_l_max(cfg, kind, occupied_l);
     df_cfg.n_spans = cfg.n_spans;
     df_cfg.r_max =
         cfg.r_max.unwrap_or(if kind == CcSectorKind::ClosedShellEe { 30.0 } else { 40.0 });
@@ -522,30 +560,51 @@ fn cc_reference(
             fno.valence_weight = 0.0;
         }
         CcSectorKind::TwoValenceDea => {
-            // Use the same unified valence + core + M1-response natural-orbital prescription
-            // regardless of whether nuclear moments are supplied, keeping electronic energies,
-            // transition moments, and normalized A/g_I strictly independent of nuclear inputs.
+            // Pure electronic valence + core + E1-response natural-orbital basis: intentionally
+            // excludes nuclear M1 response RDMs (which disproportionately pull compact short-range
+            // `p_{1/2}` spinors into small FNO budgets and unbalance `3P` spin-orbit splittings
+            // and `1S0-3P1` intercombination E1 amplitudes). Dedicated divalent hyperfine solves
+            // in `hyperfine_a` construct their own M1-adapted FNO basis.
             let d_2p = compute_valence_2p_ci_virtual_rdm(&full);
-            let ball = UniformBall::from_nuclear_model(&df.cfg.nuclear);
-            let m1_full = reduced_m1_matrix(&df, &full, ball);
-            let empty = BTreeMap::new();
-            let (d_m1_core, d_m1_val) =
-                operator_response_virtual_rdms(&full, &m1_full, &targets, &empty);
+            let empty_frz = BTreeMap::new();
+            let (d_e1_core, d_e1_val) =
+                operator_response_virtual_rdms(&full, &full.z_e1, &targets, &empty_frz);
             fno.frozen_valence_by_kappa.clear();
             fno.core_weight = 0.25;
             fno.valence_weight = 0.50;
             fno.extra_virtual_rdms.push((4.0, d_2p));
-            fno.extra_virtual_rdms.push((0.25, d_m1_core));
-            fno.extra_virtual_rdms.push((0.25, d_m1_val));
+            fno.extra_virtual_rdms.push((0.25, d_e1_core));
+            fno.extra_virtual_rdms.push((0.25, d_e1_val));
         }
     }
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
-    drop(full);
+    let dea_cbs_rem = if kind == CcSectorKind::TwoValenceDea {
+        if df.cfg.l_max > cfg.l_max {
+            drop(full);
+            let cbs_cfg = LccsdConfig {
+                l_max: df.cfg.l_max,
+                k_max: 2 * df.cfg.l_max,
+                n_virt_per_kappa: 24.max(cfg.n_fno + 1),
+                core_min_energy_au: cutoff,
+                kernel_rank_tol: 1e-10,
+                ..Default::default()
+            };
+            let cs_cbs = CoulombSpace::build(&df, &cbs_cfg);
+            Some(CoreHoleMp2CbsRemainder::compute(&cs_cbs, &cs))
+        } else {
+            let rem = CoreHoleMp2CbsRemainder::compute(&full, &cs);
+            drop(full);
+            Some(rem)
+        }
+    } else {
+        drop(full);
+        None
+    };
     solver_cfg.n_virt_per_kappa = cfg.n_fno;
     let cc = solve_ccsd_core(&cs, &solver_cfg);
     ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
 
-    Ok((df, cs, cc, solver_cfg))
+    Ok((df, cs, cc, solver_cfg, dea_cbs_rem))
 }
 
 /// Solve DF and nonlinear CCSD, then evaluate atomic properties in the EA or EE sector.
@@ -616,7 +675,7 @@ fn compute_cc_properties_inner(
     limits.check("setup")?;
     let sector_kind = cc_sector(cfg)?;
     validate_cc_sector_options(cfg, sector_kind)?;
-    let (df, cs, cc, solver_cfg) = cc_reference(cfg, sector_kind)?;
+    let (df, cs, cc, solver_cfg, dea_cbs_rem) = cc_reference(cfg, sector_kind)?;
     let setup_time_s = start.elapsed().as_secs_f64();
     limits.check("cc_reference")?;
     let max_valence_edge_weight = EA_CHANNELS
@@ -677,7 +736,16 @@ fn compute_cc_properties_inner(
             ee_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
         }
         CcSectorKind::TwoValenceDea => {
-            dea_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
+            dea_properties(
+                cfg,
+                &df,
+                &cs,
+                &cc,
+                dea_cbs_rem.as_ref(),
+                &operators,
+                limits,
+                &mut report,
+            )?;
         }
     }
     let solve_time_s = solve_start.elapsed().as_secs_f64();
@@ -696,17 +764,21 @@ struct Operators {
 
 impl Operators {
     fn new(df: &DiracFockAtom, cs: &CoulombSpace) -> Self {
+        Self::on_orbs(df, &cs.orbs)
+    }
+
+    fn on_orbs(df: &DiracFockAtom, orbs: &[ActiveOrb]) -> Self {
         Self {
             m1: if df.cfg.qed.any_enabled() {
-                reduced_magnetic_dipole_matrix_with_qed(df, cs)
+                reduced_magnetic_dipole_with_qed_on_orbs(df, orbs)
             } else {
-                reduced_magnetic_dipole_matrix(df, cs)
+                reduced_magnetic_dipole_on_orbs(df, orbs)
             },
-            e2: reduced_e2_matrix(df, cs),
-            hfs_m1: reduced_m1_matrix(df, cs, UniformBall::from_nuclear_model(&df.cfg.nuclear)),
-            hfs_e2: reduced_e2_hfs_matrix(
+            e2: reduced_e2_on_orbs(df, orbs),
+            hfs_m1: reduced_m1_on_orbs(df, orbs, UniformBall::from_nuclear_model(&df.cfg.nuclear)),
+            hfs_e2: reduced_e2_hfs_on_orbs(
                 df,
-                cs,
+                orbs,
                 UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
             ),
         }
@@ -1109,26 +1181,42 @@ fn ee_properties(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn dea_properties(
     cfg: &CcConfig,
+    df: &DiracFockAtom,
     cs: &CoulombSpace,
     cc: &CcsdCore,
+    cbs_rem: Option<&CoreHoleMp2CbsRemainder>,
     ops: &Operators,
     limits: PropertiesLimits<'_>,
     report: &mut CcReport,
 ) -> Result<()> {
     validate_cc_sector_options(cfg, CcSectorKind::TwoValenceDea)?;
     limits.check("dea_setup")?;
+    let mut ip_tables_map: BTreeMap<i32, IpHoleSelfEnergy> = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        limits.check("dea_hole_response")?;
+        let tbl = IpHoleSelfEnergy::build(cs, cc, ids[0]).map_err(anyhow::Error::msg)?;
+        ip_tables_map.insert(kap, tbl);
+    }
+    let ip_tables = Arc::new(ip_tables_map);
+    let cbs_rem_arc = cbs_rem.cloned().map(Arc::new);
+    let cbs_ops = cbs_rem_arc.as_deref().map(|r| Operators::on_orbs(df, &r.cbs_2h1p.orbs));
     let radiation = ops.radiation(cs);
-    let mut groups: Vec<(DeaHamiltonian<'_>, Vec<super::dea::DeaRoot>, Vec<CcStateReport>)> =
-        Vec::new();
+    type DeaSectorGroup<'a> =
+        (DeaHamiltonian<'a>, Vec<super::dea::DeaRoot>, Vec<f64>, Vec<CcStateReport>);
+    let mut groups: Vec<DeaSectorGroup<'_>> = Vec::new();
     let mut e_ion_upper: Option<f64> = None;
+    let mut shared_ctx: Option<Arc<super::dea::DeaHoleContext>> = None;
+    let mut dressed_diag: Option<(DressedDeaOperator, DressedDeaOperator, DressedDeaOperator)> =
+        None;
 
     for (j, parity, count) in DEA_SECTORS {
         limits.check("dea_sector")?;
         let mut sector = match groups.first() {
             None => DeaHamiltonian::new(cs, cc, j, parity)?,
-            Some((first, _, _)) => first.with_symmetry(j, parity)?,
+            Some((first, _, _, _)) => first.with_symmetry(j, parity)?,
         };
         let threshold = match e_ion_upper {
             Some(v) => v,
@@ -1138,32 +1226,97 @@ fn dea_properties(
                 v
             }
         };
+        let ctx = shared_ctx
+            .get_or_insert_with(|| {
+                Arc::new(super::dea::DeaHoleContext::new(ip_tables.clone(), cbs_rem_arc.clone()))
+            })
+            .clone();
+        sector.set_hole_context(ctx, threshold)?;
         let n = count.min(sector.dimension());
         if n == 0 {
             continue;
         }
-        let roots = sector.solve(n, 1e-8).with_context(|| format!("DEA J={j}, parity={parity}"))?;
+        let right =
+            sector.solve_right(n, 1e-6).with_context(|| format!("DEA J={j}, parity={parity}"))?;
+        // Refine bound states plus near-threshold candidates (within 0.02 Ha of the correlated
+        // EA-EOM-CCSD X+ threshold) at their own self-consistent root energy `omega = E_a`, then
+        // classify bound states strictly on the converged energies.
+        let bound_indices: Vec<usize> = right
+            .iter()
+            .enumerate()
+            .filter(|(_, root)| root.energy < threshold + 0.02)
+            .map(|(idx, _)| idx)
+            .collect();
+        if bound_indices.is_empty() {
+            continue;
+        }
+        limits.check("dea_roots")?;
+        let bound_roots: Vec<_> = sector
+            .solve_roots_consistent(&bound_indices, &right, 1e-8)
+            .with_context(|| format!("DEA(4p2h) self-consistent J={j}, parity={parity}"))?
+            .into_iter()
+            .filter(|root| root.energy < threshold)
+            .collect();
         sector.release_action_plans();
-        // Skip unbound finite-cavity continuum states above the correlated EA-EOM-CCSD X+ threshold.
-        let bound_roots: Vec<_> =
-            roots.into_iter().filter(|root| root.energy < threshold).collect();
         if bound_roots.is_empty() {
             continue;
         }
-        let parity_name = if parity == 0 { "even" } else { "odd" };
-        let diagonal = |rank, matrix: &[f64]| -> Result<Option<DeaTensor>> {
-            if j * 2 < rank {
-                return Ok(None);
+        let (op_m1, op_hfs_m1, op_hfs_e2) = match &dressed_diag {
+            Some(ops) => ops,
+            None => {
+                limits.check("dea_operators")?;
+                let ops = (
+                    DressedDeaOperator::for_sector_with_hole_response(
+                        &sector,
+                        1,
+                        0,
+                        &ops.m1,
+                        &ip_tables,
+                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.m1.as_slice())),
+                    )?,
+                    DressedDeaOperator::for_sector_with_hole_response(
+                        &sector,
+                        1,
+                        0,
+                        &ops.hfs_m1,
+                        &ip_tables,
+                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.hfs_m1.as_slice())),
+                    )?,
+                    DressedDeaOperator::for_sector_with_hole_response(
+                        &sector,
+                        2,
+                        0,
+                        &ops.hfs_e2,
+                        &ip_tables,
+                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.hfs_e2.as_slice())),
+                    )?,
+                );
+                dressed_diag.insert(ops)
             }
-            Ok(Some(DeaTensor::new(&sector, &sector, rank, matrix)?))
         };
-        let g = diagonal(1, &ops.m1)?;
-        let a = diagonal(1, &ops.hfs_m1)?;
-        let b = diagonal(2, &ops.hfs_e2)?;
+        let parity_name = if parity == 0 { "even" } else { "odd" };
+        let mut root_norms = Vec::with_capacity(bound_roots.len());
+        for root in &bound_roots {
+            root_norms.push(sector.folded_norm_sq(root)?);
+        }
         let mut states = Vec::new();
         for (index, root) in bound_roots.iter().enumerate() {
-            let moment = |tensor: &Option<DeaTensor>| -> f64 {
-                tensor.as_ref().map_or(0.0, |t| t.expectation(root))
+            let nsq = root_norms[index];
+            let (m1_val, hfs_a_val) = if j * 2 >= 1 {
+                let rho1 = DeaTransitionDensity::between_with_norms(
+                    &sector, &sector, 1, root, root, nsq, nsq,
+                )?;
+                (rho1.expect(op_m1)?, rho1.expect(op_hfs_m1)?)
+            } else {
+                (0.0, 0.0)
+            };
+            let hfs_b_val = if j * 2 >= 2 {
+                let rho2 = DeaTransitionDensity::between_with_norms(
+                    &sector, &sector, 2, root, root, nsq, nsq,
+                )?;
+                rho2.expect(op_hfs_e2)?
+            } else {
+                0.0
             };
             let is_ns2_singlet_candidate = if j == 0 && parity == 0 && index == 0 {
                 let mut total_2p = 0.0_f64;
@@ -1192,23 +1345,23 @@ fn dea_properties(
                 root_index: index,
                 energy_au: root.energy,
                 energy_cm: root.energy * HA_TO_CM,
-                g_j: Some(if j == 0 { 0.0 } else { lande_g(j as f64, moment(&g)) }),
+                g_j: Some(if j == 0 { 0.0 } else { lande_g(j as f64, m1_val) }),
                 ..Default::default()
             };
-            set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), moment(&a), moment(&b), None);
+            set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), hfs_a_val, hfs_b_val, None);
             states.push(state);
         }
-        groups.push((sector, bound_roots, states));
+        groups.push((sector, bound_roots, root_norms, states));
     }
 
     // Anchor excitation energies to the true lowest bound root across all solved DEA sectors.
     let e0 = groups
         .iter()
-        .flat_map(|(_, roots, _)| roots.iter())
+        .flat_map(|(_, roots, _, _)| roots.iter())
         .map(|root| root.energy)
         .reduce(f64::min)
         .context("no bound DEA states found below first ionization threshold")?;
-    for (_, roots, states) in &mut groups {
+    for (_, roots, _, states) in &mut groups {
         for (root, state) in roots.iter().zip(states.iter_mut()) {
             let omega = (root.energy - e0).max(0.0);
             state.energy_au = omega;
@@ -1219,21 +1372,42 @@ fn dea_properties(
         }
     }
 
-    for (i, (a_sector, a_roots, a_states)) in groups.iter().enumerate() {
-        for (b_sector, b_roots, b_states) in &groups[..=i] {
-            for op in radiation.iter().filter(|r| r.allows(&a_states[0], &b_states[0])) {
+    let dressed_rad: Vec<DressedDeaOperator> = if let Some((first, _, _, _)) = groups.first() {
+        radiation
+            .iter()
+            .enumerate()
+            .map(|(idx, r)| {
+                let cbs_mat = cbs_rem_arc.as_deref().zip(cbs_ops.as_ref()).map(|(rem, co)| {
+                    let mat = match idx {
+                        0 => rem.cbs_2h1p.z_e1.as_slice(),
+                        1 => co.e2.as_slice(),
+                        _ => co.m1.as_slice(),
+                    };
+                    (rem, mat)
+                });
+                DressedDeaOperator::for_sector_with_hole_response(
+                    first, r.rank, r.parity, r.matrix, &ip_tables, cbs_mat,
+                )
+            })
+            .collect::<Result<_>>()?
+    } else {
+        Vec::new()
+    };
+
+    for (i, (a_sector, a_roots, a_norms, a_states)) in groups.iter().enumerate() {
+        for (b_sector, b_roots, b_norms, b_states) in &groups[..=i] {
+            for (op, dressed_op) in radiation
+                .iter()
+                .zip(&dressed_rad)
+                .filter(|(r, _)| r.allows(&a_states[0], &b_states[0]))
+            {
                 limits.check("dea_transitions")?;
                 let same = std::ptr::eq(a_sector, b_sector);
                 if same && a_states.len() < 2 {
                     continue;
                 }
-                let forward = DeaTensor::new(a_sector, b_sector, op.rank, op.matrix)?;
-                let reverse = (!same)
-                    .then(|| DeaTensor::new(b_sector, a_sector, op.rank, op.matrix))
-                    .transpose()?;
-                let rev = reverse.as_ref().unwrap_or(&forward);
-                for (a_root, a) in a_roots.iter().zip(a_states) {
-                    for (b_root, b) in b_roots.iter().zip(b_states) {
+                for ((a_root, &na), a) in a_roots.iter().zip(a_norms).zip(a_states) {
+                    for ((b_root, &nb), b) in b_roots.iter().zip(b_norms).zip(b_states) {
                         if a.energy_au >= b.energy_au && same {
                             continue;
                         }
@@ -1243,8 +1417,20 @@ fn dea_properties(
                         }
                         let (lower, upper) =
                             if a.energy_au < b.energy_au { (a, b) } else { (b, a) };
-                        let reduced =
-                            DeaTensor::transition_strength(&forward, rev, a_root, b_root)?;
+                        let ab = DeaTransitionDensity::between_with_norms(
+                            a_sector, b_sector, op.rank, a_root, b_root, na, nb,
+                        )?
+                        .expect(dressed_op)?;
+                        let ba = DeaTransitionDensity::between_with_norms(
+                            b_sector, a_sector, op.rank, b_root, a_root, nb, na,
+                        )?
+                        .expect(dressed_op)?;
+                        let reduced = super::dea::biorthogonal_reduced_magnitude(
+                            a_sector.j_tot,
+                            b_sector.j_tot,
+                            ab,
+                            ba,
+                        )?;
                         report.transitions.push(op.line(lower, upper, omega, reduced));
                     }
                 }
@@ -1253,7 +1439,7 @@ fn dea_properties(
     }
 
     limits.check("dea_finish")?;
-    report.states.extend(groups.into_iter().flat_map(|(_, _, states)| states));
+    report.states.extend(groups.into_iter().flat_map(|(_, _, _, states)| states));
     finish_lifetimes(report);
     Ok(())
 }

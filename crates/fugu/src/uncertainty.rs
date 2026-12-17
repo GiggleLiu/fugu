@@ -292,7 +292,8 @@ pub struct StarkUncertainty {
 /// Uncertainty estimate for a Zeeman + diamagnetic calculation.
 #[derive(Debug, Clone, Serialize)]
 pub struct ZeemanUncertainty {
-    pub max_linear_mhz_unc: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max_linear_mhz_unc: Option<f64>,
     pub max_diamag_mhz_unc: f64,
     pub basis: String,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -1169,19 +1170,43 @@ pub fn zeeman_unc(res: &ZeemanResult) -> ZeemanUncertainty {
     let max_dia = res.points.iter().map(|p| p.diamagnetic_shift_mhz.abs()).fold(0.0_f64, f64::max);
     let min_ov = res.points.iter().map(|p| p.overlap_sq).fold(1.0_f64, f64::min);
     let dia_rel = if min_ov < 0.95 { 0.01_f64.hypot(0.10 * (1.0 - min_ov)) } else { 0.01 };
-    let caveat = if min_ov < 0.95 {
-        Some(format!(
-            "diamagnetic n-mixing active (min overlap {:.3}); increase --dn if shifting near manifold crossing",
-            min_ov
-        ))
+    let gj_methods = res.field_methods.get("lande_gj").map(Vec::as_slice).unwrap_or(&[]);
+    let correlated_gj = if gj_methods.contains(&crate::Method::DeaEomCcsd) {
+        Some("DEA-EOM-CCSD")
+    } else if gj_methods.contains(&crate::Method::DcbCi) {
+        Some("four-component CI")
     } else {
         None
     };
+    let mut caveats = Vec::new();
+    if let Some(solver) = correlated_gj {
+        caveats.push(format!(
+            "correlated {solver} Lande g_J has no automated linear-shift sigma; assess via basis convergence"
+        ));
+    }
+    if min_ov < 0.95 {
+        caveats.push(format!(
+            "diamagnetic n-mixing active (min overlap {:.3}); increase --dn if shifting near manifold crossing",
+            min_ov
+        ));
+    }
+    let (max_linear_mhz_unc, basis) = match correlated_gj {
+        Some(solver) => (
+            None,
+            format!(
+                "correlated {solver} Lande g_J (sigma n/a) + Numerov ⟨r²⟩ diamagnetic coupling (1.0%)"
+            ),
+        ),
+        None => (
+            Some(max_lin * 5.0e-4),
+            "exact Lande g_J (0.05%) + Numerov ⟨r²⟩ diamagnetic coupling (1.0%)".to_string(),
+        ),
+    };
     ZeemanUncertainty {
-        max_linear_mhz_unc: max_lin * 5.0e-4,
+        max_linear_mhz_unc,
         max_diamag_mhz_unc: max_dia * dia_rel,
-        basis: "exact Lande g_J (0.05%) + Numerov ⟨r²⟩ diamagnetic coupling (1.0%)".to_string(),
-        caveat,
+        basis,
+        caveat: (!caveats.is_empty()).then(|| caveats.join("; ")),
     }
 }
 

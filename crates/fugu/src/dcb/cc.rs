@@ -26,7 +26,7 @@ mod mixed;
 mod rings;
 mod sector_2p2h;
 mod solver;
-mod tensor;
+pub(super) mod tensor;
 mod traces;
 mod triples;
 pub use ee::{

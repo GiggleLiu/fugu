@@ -21,6 +21,12 @@ fn test_divalent_e1_cache_round_trip_and_corruption() {
     fs::write(&path, serde_json::to_vec(&cached).unwrap()).unwrap();
     assert_eq!(solve().basis_spread_rel, cached.basis_spread_rel);
 
+    cached.method = fugu::Method::DeaEomCcsd;
+    fs::write(&path, serde_json::to_vec(&cached).unwrap()).unwrap();
+    let refreshed = solve();
+    assert_eq!(refreshed.method(), fugu::Method::DcbCi);
+    assert_eq!(serde_json::to_value(refreshed).unwrap(), expected);
+
     fs::write(&path, b"{").unwrap();
     assert_eq!(serde_json::to_value(solve()).unwrap(), expected);
     let repaired: LowNE1Table = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();

@@ -30,6 +30,9 @@ pub struct FnoConfig {
     pub n_virt_full_per_kappa: usize,
     /// Maximum number of virtual orbitals retained per `kappa` (including frozen valence orbitals).
     pub n_virt_keep_per_kappa: usize,
+    /// Optional per-angular-momentum cap overriding `n_virt_keep_per_kappa` for specific `l` values
+    /// (e.g. a hierarchical partial-wave pyramid `l <= 2: 6, l = 3: 4, l = 4: 2`).
+    pub max_virt_keep_by_l: BTreeMap<usize, usize>,
     /// Optional occupation-number cutoff `tau` on eigenvalues of the combined 1-RDM `D^(kappa)`.
     /// When `Some(tau)`, retains secondary natural orbitals with `lambda >= tau` up to
     /// `n_virt_keep_per_kappa` (always keeping at least `min_fno_per_kappa` secondary orbitals).
@@ -73,6 +76,7 @@ impl Default for FnoConfig {
             l_max: 4,
             n_virt_full_per_kappa: 34,
             n_virt_keep_per_kappa: 12,
+            max_virt_keep_by_l: BTreeMap::new(),
             occ_threshold: None,
             min_fno_per_kappa: 4,
             min_secondary_per_kappa: 0,
@@ -828,6 +832,110 @@ pub fn build_fno_coulomb_space_with_multipoles(
         });
     }
 
+    // When occupation-number truncation (`occ_threshold`) is active, precompute per-kappa
+    // secondary eigenvalue counts and synchronize spin-orbit doublets `(l - 1/2, l + 1/2)` to
+    // the same retained total count so `3P` fine-structure splittings and intercombination E1
+    // amplitudes never suffer artificial `j = l - 1/2` vs `j = l + 1/2` truncation asymmetry.
+    struct PrecomputedFnoChannel {
+        evecs: Mat<f64>,
+        order: Vec<(f64, usize)>,
+    }
+    let mut synced_sec_keep: BTreeMap<i32, usize> = BTreeMap::new();
+    let mut precomputed_eig: BTreeMap<i32, PrecomputedFnoChannel> = BTreeMap::new();
+    for (&kap, full_ids) in &cs_full.virt_by_kap {
+        let l = l_from_kappa(kap);
+        if l > cfg.l_max || full_ids.is_empty() {
+            continue;
+        }
+        let n_full = full_ids.len();
+        let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
+        let cap_l = cfg.max_virt_keep_by_l.get(&l).copied().unwrap_or(cfg.n_virt_keep_per_kappa);
+        let n_keep_total =
+            cap_l.max(n_frozen.saturating_add(cfg.min_secondary_per_kappa)).min(n_full);
+        let n_sec = n_full - n_frozen;
+        let max_sec_keep = n_keep_total - n_frozen;
+        if n_sec == 0 || max_sec_keep == 0 {
+            synced_sec_keep.insert(kap, 0);
+            continue;
+        }
+        let mut d_sec = Mat::<f64>::zeros(n_sec, n_sec);
+        if w_core_eff > 0.0 {
+            if let Some(dc) = d_core_map.get(&kap) {
+                for c in 0..n_sec {
+                    for r in 0..n_sec {
+                        d_sec[(r, c)] += w_core_eff * dc[(n_frozen + r, n_frozen + c)];
+                    }
+                }
+            }
+        }
+        for ((_, dv, _), &wv) in d_val_list.iter().zip(val_scales.iter()) {
+            if wv <= 0.0 {
+                continue;
+            }
+            if let Some(dm) = dv.get(&kap) {
+                for c in 0..n_sec {
+                    for r in 0..n_sec {
+                        d_sec[(r, c)] += wv * dm[(n_frozen + r, n_frozen + c)];
+                    }
+                }
+            }
+        }
+        for ((_, de), &we) in cfg.extra_virtual_rdms.iter().zip(extra_scales.iter()) {
+            if we <= 0.0 {
+                continue;
+            }
+            if let Some(dm) = de.get(&kap) {
+                for c in 0..n_sec {
+                    for r in 0..n_sec {
+                        d_sec[(r, c)] += we * dm[(n_frozen + r, n_frozen + c)];
+                    }
+                }
+            }
+        }
+        for c in 0..n_sec {
+            for r in (c + 1)..n_sec {
+                let avg = 0.5 * (d_sec[(r, c)] + d_sec[(c, r)]);
+                d_sec[(r, c)] = avg;
+                d_sec[(c, r)] = avg;
+            }
+        }
+        let (evals, evecs) = crate::linalg::symmetric_eigen(&d_sec);
+        let mut order: Vec<(f64, usize)> =
+            evals.iter().copied().enumerate().map(|(i, v)| (v, i)).collect();
+        order.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let n_kept_sec = if let Some(tau) = cfg.occ_threshold {
+            let above = order.iter().take_while(|&&(v, _)| v >= tau).count();
+            let min_sec = cfg.min_fno_per_kappa.max(cfg.min_secondary_per_kappa).min(max_sec_keep);
+            above.clamp(min_sec, max_sec_keep)
+        } else {
+            max_sec_keep
+        };
+        synced_sec_keep.insert(kap, n_kept_sec);
+        precomputed_eig.insert(kap, PrecomputedFnoChannel { evecs, order });
+    }
+    if cfg.occ_threshold.is_some() {
+        let mut max_total_by_l: BTreeMap<usize, usize> = BTreeMap::new();
+        for (&kap, &n_sec_keep) in &synced_sec_keep {
+            let l = l_from_kappa(kap);
+            let n_full = cs_full.virt_by_kap[&kap].len();
+            let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
+            let entry = max_total_by_l.entry(l).or_insert(0);
+            *entry = (*entry).max(n_frozen + n_sec_keep);
+        }
+        for (&kap, n_sec_keep) in &mut synced_sec_keep {
+            let l = l_from_kappa(kap);
+            let n_full = cs_full.virt_by_kap[&kap].len();
+            let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
+            let cap_l =
+                cfg.max_virt_keep_by_l.get(&l).copied().unwrap_or(cfg.n_virt_keep_per_kappa);
+            let max_sec_keep =
+                cap_l.max(n_frozen.saturating_add(cfg.min_secondary_per_kappa)).min(n_full)
+                    - n_frozen;
+            let want = max_total_by_l[&l].saturating_sub(n_frozen);
+            *n_sec_keep = want.min(max_sec_keep);
+        }
+    }
+
     for (&kap, full_ids) in &cs_full.virt_by_kap {
         let l = l_from_kappa(kap);
         if l > cfg.l_max || full_ids.is_empty() {
@@ -836,10 +944,9 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let j = j_from_kappa(kap);
         let n_full = full_ids.len();
         let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
-        let n_keep_total = cfg
-            .n_virt_keep_per_kappa
-            .max(n_frozen.saturating_add(cfg.min_secondary_per_kappa))
-            .min(n_full);
+        let cap_l = cfg.max_virt_keep_by_l.get(&l).copied().unwrap_or(cfg.n_virt_keep_per_kappa);
+        let n_keep_total =
+            cap_l.max(n_frozen.saturating_add(cfg.min_secondary_per_kappa)).min(n_full);
 
         let mut append_canonical = |ids: &[usize]| {
             for &id in ids {
@@ -884,63 +991,10 @@ pub fn build_fno_coulomb_space_with_multipoles(
             continue;
         }
 
-        // Build symmetric combined 1-RDM on the secondary virtual block `n_frozen..n_full`.
-        let mut d_sec = Mat::<f64>::zeros(n_sec, n_sec);
-        if w_core_eff > 0.0 {
-            if let Some(dc) = d_core_map.get(&kap) {
-                for c in 0..n_sec {
-                    for r in 0..n_sec {
-                        d_sec[(r, c)] += w_core_eff * dc[(n_frozen + r, n_frozen + c)];
-                    }
-                }
-            }
-        }
-        for ((_, dv, _), &wv) in d_val_list.iter().zip(val_scales.iter()) {
-            if wv <= 0.0 {
-                continue;
-            }
-            if let Some(dm) = dv.get(&kap) {
-                for c in 0..n_sec {
-                    for r in 0..n_sec {
-                        d_sec[(r, c)] += wv * dm[(n_frozen + r, n_frozen + c)];
-                    }
-                }
-            }
-        }
-        for ((_, de), &we) in cfg.extra_virtual_rdms.iter().zip(extra_scales.iter()) {
-            if we <= 0.0 {
-                continue;
-            }
-            if let Some(dm) = de.get(&kap) {
-                for c in 0..n_sec {
-                    for r in 0..n_sec {
-                        d_sec[(r, c)] += we * dm[(n_frozen + r, n_frozen + c)];
-                    }
-                }
-            }
-        }
-        // Symmetrize explicitly against 1e-16 floating-point asymmetry.
-        for c in 0..n_sec {
-            for r in (c + 1)..n_sec {
-                let avg = 0.5 * (d_sec[(r, c)] + d_sec[(c, r)]);
-                d_sec[(r, c)] = avg;
-                d_sec[(c, r)] = avg;
-            }
-        }
-
-        let (evals, evecs) = crate::linalg::symmetric_eigen(&d_sec);
-        let mut order: Vec<(f64, usize)> =
-            evals.iter().copied().enumerate().map(|(i, v)| (v, i)).collect();
-        order.sort_by(|a, b| b.0.total_cmp(&a.0));
+        let PrecomputedFnoChannel { evecs, order } =
+            precomputed_eig.remove(&kap).expect("precomputed FNO eigen");
         let secondary_eigenvalues: Vec<f64> = order.iter().map(|&(v, _)| v).collect();
-
-        let n_kept_sec = if let Some(tau) = cfg.occ_threshold {
-            let above = order.iter().take_while(|&&(v, _)| v >= tau).count();
-            let min_sec = cfg.min_fno_per_kappa.max(cfg.min_secondary_per_kappa).min(max_sec_keep);
-            above.clamp(min_sec, max_sec_keep)
-        } else {
-            max_sec_keep
-        };
+        let n_kept_sec = synced_sec_keep[&kap];
 
         let tot_sec_tr: f64 = secondary_eigenvalues.iter().map(|&v| v.max(0.0)).sum();
         let kept_sec_tr: f64 =
@@ -1104,6 +1158,7 @@ pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat
         (3, 0, 1),
     ];
 
+    let mut total_deg = 0.0_f64;
     for (j_tot, par, nroots) in sectors {
         let jf = j_tot as f64;
         let mut pairs = Vec::new();
@@ -1129,7 +1184,11 @@ pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat
         let (_, evecs) =
             crate::dcb::cc::dea::bare_2p_ci_eigenstates_with(cs, &racah, &pairs, j_tot);
         let k_roots = nroots.min(np);
-        let w_state = 1.0 / (k_roots as f64);
+        // Weight each state by its exact magnetic degeneracy `(2 J + 1)` so complete fine-structure
+        // multiplets (`3P_{0,1,2} + 1P_1`, `3D_{1,2,3} + 1D_2`) receive identical per-`m_j` weight
+        // across `j = l - 1/2` and `j = l + 1/2` with zero artificial spin-orbit basis breaking.
+        let w_state = (2 * j_tot + 1) as f64;
+        total_deg += (k_roots as f64) * w_state;
         for root in 0..k_roots {
             let mut by_spec: BTreeMap<(usize, i32), Vec<(usize, f64)>> = BTreeMap::new();
             for (p_idx, &pair) in pairs.iter().enumerate() {
@@ -1169,6 +1228,17 @@ pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat
             }
         }
     }
+    if total_deg > 0.0 {
+        let inv = 1.0 / total_deg;
+        for m in rdm.values_mut() {
+            let n = m.nrows();
+            for c in 0..n {
+                for r in 0..n {
+                    m[(r, c)] *= inv;
+                }
+            }
+        }
+    }
     rdm
 }
 
@@ -1185,6 +1255,299 @@ pub fn build_fno_coulomb_space(df: &DiracFockAtom, cfg: &FnoConfig) -> FnoBasisR
     };
     let cs_full = CoulombSpace::build(df, &full_lcc_cfg);
     build_fno_coulomb_space_from_full(df, &cs_full, cfg)
+}
+
+/// Exact bare Goldstone MP2 core-hole basis-set remainder (`CBS - FNO`) for every active core
+/// orbital in a truncated FNO `CoulombSpace`:
+/// - `delta_2p1h_removal_au[c]`: `eps`-independent `2p1h` pair-correlation shift (`> 0`, raises IP)
+///   including the asymptotic `1 / (l + 1/2)^4` partial-wave increment tail above `l_cbs`
+///   (whose omitted sum decays as `L^{-3}`).
+/// - `cbs_2h1p` / `fno_2h1p`: exact bare MP2 `1h <-> 2h1p` parent spaces `(singles, pairs, e_q, v_pq)`
+///   providing both the `eps_T`-dependent `2h1p` relaxation remainder (`< 0`, lowers IP) and its
+///   exact one-body operator response (`O_PQ + O_QP + O_QQ`), vanishing identically as `FNO -> CBS`.
+#[derive(Clone)]
+pub(crate) struct CoreHoleMp2CbsRemainder {
+    /// Keyed by `(n, kappa)` of each active core orbital.
+    pub(crate) delta_2p1h_removal_au: BTreeMap<(usize, i32), f64>,
+    pub(in crate::dcb) cbs_2h1p: crate::dcb::ip_ccsd::BareMp2IpSpace,
+    pub(in crate::dcb) fno_2h1p: crate::dcb::ip_ccsd::BareMp2IpSpace,
+}
+
+impl CoreHoleMp2CbsRemainder {
+    /// Compute the exact bare MP2 `2p1h + 2h1p` basis-set remainder between `cs_cbs` (`l_cbs`,
+    /// extended with the `l > l_cbs` `1/(l+1/2)^4` `2p1h` partial-wave increment tail) and
+    /// `cs_fno`.
+    pub(crate) fn compute(cs_cbs: &CoulombSpace, cs_fno: &CoulombSpace) -> Self {
+        let l_cbs = cs_cbs.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
+        let l_fno = cs_fno.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
+        let s2p1h_cbs = mp2_core_hole_2p1h_by_l(cs_cbs, l_cbs);
+        let s2p1h_fno = mp2_core_hole_2p1h_by_l(cs_fno, l_fno);
+        let cbs_2h1p = crate::dcb::ip_ccsd::BareMp2IpSpace::build(cs_cbs);
+        let fno_2h1p = crate::dcb::ip_ccsd::BareMp2IpSpace::build(cs_fno);
+
+        // Schwartz partial-wave scaling: individual MP2 2p1h shell increments decay as
+        // (l + 0.5)^{-4} (so the omitted sum decays as L^{-3}), matching
+        // `sigma_inf::high_l_extrapolation_shift_cs`.
+        let tail_ratio = {
+            let l0 = (l_cbs as f64) + 0.5;
+            let mut s = 0.0;
+            for l in (l_cbs + 1)..=(l_cbs + 200) {
+                s += (l0 / ((l as f64) + 0.5)).powi(4);
+            }
+            // Analytic midpoint integral tail for l >= l_cbs + 201:
+            // int_{cut}^infty (l0 / x)^4 dx = l0^4 / (3 cut^3).
+            let cut = (l_cbs as f64) + 201.0;
+            s += l0.powi(4) / (3.0 * cut.powi(3));
+            s
+        };
+
+        let mut delta_2p1h_removal_au = BTreeMap::new();
+        for &cid in &cs_fno.core_indices {
+            let oc = &cs_fno.orbs[cid];
+            let key = (oc.n, oc.kappa);
+            let by_l_cbs = &s2p1h_cbs[&key];
+            let by_l_fno = &s2p1h_fno[&key];
+            let sum_cbs: f64 = by_l_cbs.iter().sum();
+            let sum_fno: f64 = by_l_fno.iter().sum();
+            // `sigma_2p1h` is negative in orbital energy, so `-sigma_2p1h > 0` in removal energy.
+            let tail = if l_cbs >= 4 { by_l_cbs[l_cbs] * tail_ratio } else { 0.0 };
+            delta_2p1h_removal_au.insert(key, -(sum_cbs + tail - sum_fno));
+        }
+
+        Self { delta_2p1h_removal_au, cbs_2h1p, fno_2h1p }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn shift_removal_au(&self, key: (usize, i32), eps_t: f64) -> f64 {
+        let kap = key.1;
+        let Some(ch_f) = self.fno_2h1p.channels.get(&kap) else {
+            return 0.0;
+        };
+        let hole_keys: Vec<(usize, i32)> =
+            ch_f.singles.iter().map(|&id| (self.fno_2h1p.orbs[id].n, kap)).collect();
+        let nh = hole_keys.len();
+        let mut s = vec![0.0; nh * nh];
+        let mut ds = vec![0.0; nh * nh];
+        self.add_channel_shift_and_overlap(kap, &hole_keys, eps_t, &mut s, &mut ds)
+            .expect("matching channel keys in CoreHoleMp2CbsRemainder");
+        let idx = hole_keys.iter().position(|&k| k == key).unwrap_or(0);
+        s[idx * nh + idx]
+    }
+
+    /// Add the exact CBS-minus-FNO `2p1h` diagonal shift and full `n1 x n1` `2h1p` self-energy
+    /// and overlap (`-d Sigma_2h1p / d eps`) into `(sig, dsig)` for channel `kap`.
+    pub(crate) fn add_channel_shift_and_overlap(
+        &self,
+        kap: i32,
+        hole_keys: &[(usize, i32)],
+        eps_t: f64,
+        sig: &mut [f64],
+        dsig: &mut [f64],
+    ) -> Result<(), String> {
+        let nh = hole_keys.len();
+        if sig.len() != nh * nh || dsig.len() != nh * nh {
+            return Err(format!(
+                "CBS remainder matrix size mismatch for kappa={kap}: got {} vs {}x{}",
+                sig.len(),
+                nh,
+                nh
+            ));
+        }
+        for (ih, &hk) in hole_keys.iter().enumerate() {
+            sig[ih * nh + ih] += self.delta_2p1h_removal_au.get(&hk).copied().unwrap_or(0.0);
+        }
+        let add_space = |space: &crate::dcb::ip_ccsd::BareMp2IpSpace,
+                         sign: f64,
+                         sig: &mut [f64],
+                         dsig: &mut [f64]|
+         -> Result<(), String> {
+            let Some(ch) = space.channels.get(&kap) else {
+                return Ok(());
+            };
+            let n1 = ch.singles.len();
+            if n1 != nh {
+                return Err(format!(
+                    "CBS remainder core shell count mismatch for kappa={kap}: {n1} vs {nh}"
+                ));
+            }
+            for (ih, (&cid, &hk)) in ch.singles.iter().zip(hole_keys).enumerate() {
+                let oc = &space.orbs[cid];
+                if (oc.n, oc.kappa) != hk {
+                    return Err(format!(
+                        "CBS remainder core shell order mismatch at slot {ih} for kappa={kap}: ({}, {}) vs ({}, {})",
+                        oc.n, oc.kappa, hk.0, hk.1
+                    ));
+                }
+            }
+            space.add_sigma_and_overlap_2h1p(kap, eps_t, sign, sig, dsig);
+            Ok(())
+        };
+        add_space(&self.cbs_2h1p, 1.0, sig, dsig)?;
+        add_space(&self.fno_2h1p, -1.0, sig, dsig)?;
+        Ok(())
+    }
+}
+
+/// Exact bare Goldstone MP2 `2p1h` core-hole self-energy (orbital-energy sign, `< 0`), split by
+/// `l_pair = max(l_m, l_r)` using BLAS-3 GEMMs.
+fn mp2_core_hole_2p1h_by_l(cs: &CoulombSpace, l_max: usize) -> BTreeMap<(usize, i32), Vec<f64>> {
+    let layout = VirtLayout::from_cs(cs, l_max);
+    let k_coul_max = cs.max_coulomb_multipole();
+    let n_core = cs.core_indices.len();
+    let b_vh_all: Vec<Vec<Mat<f64>>> = cs
+        .core_indices
+        .par_iter()
+        .map(|&h| (0..=k_coul_max).map(|k| build_b_vh(cs, &layout, k, h)).collect())
+        .collect();
+
+    let mut pairs = Vec::new();
+    for a in 0..n_core {
+        for b in a..n_core {
+            pairs.push((a, b));
+        }
+    }
+
+    let pair_l: Vec<(usize, usize, Vec<f64>)> = pairs
+        .par_iter()
+        .map(|&(ia, ib)| {
+            let (h1, h2) = (cs.core_indices[ia], cs.core_indices[ib]);
+            let by_l =
+                pair_mp2_energy_by_l(cs, &layout, l_max, h1, h2, &b_vh_all[ia], &b_vh_all[ib]);
+            (ia, ib, by_l)
+        })
+        .collect();
+
+    let mut acc = vec![vec![0.0_f64; l_max + 1]; n_core];
+    for (ia, ib, by_l) in pair_l {
+        for l in 0..=l_max {
+            acc[ia][l] += by_l[l];
+            if ia != ib {
+                acc[ib][l] += by_l[l];
+            }
+        }
+    }
+    let mut out = BTreeMap::new();
+    for (ia, &cid) in cs.core_indices.iter().enumerate() {
+        let oc = &cs.orbs[cid];
+        let inv_2j1 = 1.0 / (2.0 * oc.j + 1.0);
+        let vals: Vec<f64> = acc[ia].iter().map(|&v| v * inv_2j1).collect();
+        out.insert((oc.n, oc.kappa), vals);
+    }
+    out
+}
+
+fn pair_mp2_energy_by_l(
+    cs: &CoulombSpace,
+    layout: &VirtLayout,
+    l_max: usize,
+    h1: usize,
+    h2: usize,
+    b_vh1: &[Mat<f64>],
+    b_vh2: &[Mat<f64>],
+) -> Vec<f64> {
+    let oh1 = &cs.orbs[h1];
+    let oh2 = &cs.orbs[h2];
+    let eh12 = oh1.energy_au + oh2.energy_au;
+    let k_coul_max = b_vh1.len().saturating_sub(1);
+    let nv = layout.n_virt;
+    let n_ch = layout.channels.len();
+    let same_h = h1 == h2;
+
+    let mut x_dir: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
+    let mut x_ex: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
+    for k in 0..=k_coul_max {
+        if cs.rank(k) == 0 {
+            continue;
+        }
+        let ph = phase_int(k as i32);
+        let mut xd = crate::linalg::matmul_tr_a(&b_vh1[k], &b_vh2[k]);
+        if ph < 0.0 {
+            for col in 0..nv {
+                for v in crate::linalg::mat_col_as_slice_mut(&mut xd, col) {
+                    *v = -*v;
+                }
+            }
+        }
+        if same_h {
+            x_ex[k] = Some(xd.clone());
+            x_dir[k] = Some(xd);
+        } else {
+            let mut xe = crate::linalg::matmul_tr_a(&b_vh2[k], &b_vh1[k]);
+            if ph < 0.0 {
+                for col in 0..nv {
+                    for v in crate::linalg::mat_col_as_slice_mut(&mut xe, col) {
+                        *v = -*v;
+                    }
+                }
+            }
+            x_dir[k] = Some(xd);
+            x_ex[k] = Some(xe);
+        }
+    }
+
+    let mut by_l = vec![0.0_f64; l_max + 1];
+    for cm in 0..n_ch {
+        let ch_m = &layout.channels[cm];
+        let (lm, jm, em_vec) = (ch_m.l, ch_m.j, &ch_m.energies);
+        let nm = ch_m.orb_ids.len();
+        let off_m = layout.offsets[cm];
+        for cr in 0..n_ch {
+            let ch_r = &layout.channels[cr];
+            let (lr, jr, er_vec) = (ch_r.l, ch_r.j, &ch_r.energies);
+            let nr = ch_r.orb_ids.len();
+            let off_r = layout.offsets[cr];
+            let lp = lm.max(lr);
+
+            let k1_lo = lm.abs_diff(oh1.l).max(lr.abs_diff(oh2.l));
+            let k1_hi = (lm + oh1.l).min(lr + oh2.l).min(k_coul_max);
+            let k2_lo = lm.abs_diff(oh2.l).max(lr.abs_diff(oh1.l));
+            let k2_hi = (lm + oh2.l).min(lr + oh1.l).min(k_coul_max);
+
+            for (k, xd_opt) in x_dir.iter().enumerate().take(k1_hi + 1).skip(k1_lo) {
+                if !(lm + oh1.l + k).is_multiple_of(2) || !(lr + oh2.l + k).is_multiple_of(2) {
+                    continue;
+                }
+                let Some(ref xd_k) = *xd_opt else { continue };
+                let two_k_p1 = (2 * k + 1) as f64;
+                let inv_2k1 = 1.0 / two_k_p1;
+                let mut t_tilde = Mat::<f64>::zeros(nm, nr);
+                for ir in 0..nr {
+                    let xd_col = crate::linalg::mat_col_as_slice(xd_k, off_r + ir);
+                    let tt_col = crate::linalg::mat_col_as_slice_mut(&mut t_tilde, ir);
+                    tt_col.copy_from_slice(&xd_col[off_m..off_m + nm]);
+                }
+                for (kp, xe_opt) in x_ex.iter().enumerate().take(k2_hi + 1).skip(k2_lo) {
+                    if !(lm + oh2.l + kp).is_multiple_of(2) || !(lr + oh1.l + kp).is_multiple_of(2)
+                    {
+                        continue;
+                    }
+                    let w6 = wigner6j(jm, oh1.j, k as f64, jr, oh2.j, kp as f64);
+                    if w6 == 0.0 {
+                        continue;
+                    }
+                    let Some(ref xe_kp) = *xe_opt else { continue };
+                    let fac = two_k_p1 * w6;
+                    for ir in 0..nr {
+                        let xe_col = crate::linalg::mat_col_as_slice(xe_kp, off_r + ir);
+                        let tt_col = crate::linalg::mat_col_as_slice_mut(&mut t_tilde, ir);
+                        for im in 0..nm {
+                            tt_col[im] += fac * xe_col[off_m + im];
+                        }
+                    }
+                }
+                let mut e_blk = 0.0;
+                for (ir, &er) in er_vec.iter().enumerate() {
+                    let xd_col = crate::linalg::mat_col_as_slice(xd_k, off_r + ir);
+                    let tt_col = crate::linalg::mat_col_as_slice(&t_tilde, ir);
+                    for im in 0..nm {
+                        e_blk += xd_col[off_m + im] * tt_col[im] / (eh12 - em_vec[im] - er);
+                    }
+                }
+                by_l[lp] += inv_2k1 * e_blk;
+            }
+        }
+    }
+    by_l
 }
 
 #[cfg(test)]

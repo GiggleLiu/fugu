@@ -463,7 +463,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     println!("  est. 1σ          {}", unc.basis);
                 }
             } else {
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 let (wl, src) = atom.clock_magic_wavelength_nm()?;
                 let unc = divalent_magic_unc();
                 let magic_prov = atom.provenance_for_clock_magic_reference(src);
@@ -561,7 +561,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let effective_l_max = resolve_l_max()?;
                 let mj_v = mj.unwrap_or(sp.j);
                 validate_magnetic_projection("--mj", mj_v, sp.j)?;
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 atom.compute_stark_map(
                     sp.n,
                     sp.l,
@@ -644,7 +644,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             } else {
                 let mj_v = mj.unwrap_or(sp.j);
                 validate_magnetic_projection("--mj", mj_v, sp.j)?;
-                let atom = DivalentAtom::new(data)?;
+                let atom = DivalentAtom::new(data)?.with_cache_dir(cache);
                 atom.compute_zeeman_map(
                     sp.n,
                     sp.l,
@@ -675,10 +675,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     res.species, res.state, res.mj, res.lande_gj, res.r2_expectation_a02
                 );
                 println!("──────────────────────────────────────────────────────────────────────");
-                println!(
-                    "  max 1σ           ± {:.4} MHz (lin), ± {:.3} MHz (dia)",
-                    unc.max_linear_mhz_unc, unc.max_diamag_mhz_unc
-                );
+                let lin_unc = match unc.max_linear_mhz_unc {
+                    Some(u) => format!("± {u:.4} MHz (lin)"),
+                    None => "σ n/a (lin)".to_string(),
+                };
+                println!("  max 1σ           {lin_unc}, ± {:.3} MHz (dia)", unc.max_diamag_mhz_unc);
                 println!("  est. 1σ          {}", unc.basis);
                 if let Some(ref c) = unc.caveat {
                     println!("  caveat           {c}");

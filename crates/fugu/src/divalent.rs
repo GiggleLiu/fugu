@@ -25,7 +25,8 @@ use crate::constants::{
     H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
 };
 use crate::dcb::closed_channel_e1::{
-    solve_closed_channel_e1_cached, ClosedChannelE1Config, ClosedChannelE1Table, ClosedChannelKey,
+    closed_channel_e1_supported, solve_closed_channel_e1_cached, ClosedChannelE1Config,
+    ClosedChannelE1Table, ClosedChannelKey,
 };
 use crate::dcb::divalent_e1::{
     low_n_e1_supported, solve_low_n_e1_cached, LowNE1Config, LowNE1Table,
@@ -130,6 +131,7 @@ impl DivalentLevel {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum E1Source {
+    DeaEomCcsd,
     Ci,
     StoredLiterature,
     Coulomb,
@@ -140,6 +142,7 @@ impl E1Source {
     /// Computation or stored source that supplied the amplitude.
     pub const fn method(self) -> Method {
         match self {
+            Self::DeaEomCcsd => Method::DeaEomCcsd,
             Self::Ci => Method::DcbCi,
             Self::StoredLiterature => Method::StoredCatalog,
             Self::Coulomb | Self::CoulombLowLevel => Method::CoulombRadial,
@@ -149,6 +152,7 @@ impl E1Source {
     /// Name used in command output.
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::DeaEomCcsd => "dea_eom_ccsd",
             Self::Ci => "ci",
             Self::StoredLiterature => "stored_literature",
             Self::Coulomb => "coulomb",
@@ -167,6 +171,7 @@ pub struct DivalentAtom {
     pub allow_embedded_tables: bool,
     cache_dir: Option<PathBuf>,
     low_n_e1: Arc<OnceLock<Result<LowNE1Table, String>>>,
+    low_n_e1_phases: Arc<OnceLock<BTreeMap<String, f64>>>,
     closed_channel_e1: Arc<OnceLock<Result<ClosedChannelE1Table, String>>>,
     single_ladders: BTreeMap<(usize, usize, i32), BTreeMap<usize, DivalentLevel>>,
     s0_fano_model: Option<crate::hyperfine_mqdt::FanoMqdtSpec>,
@@ -309,6 +314,7 @@ impl DivalentAtom {
         if self.cache_dir != dir {
             self.cache_dir = dir;
             self.low_n_e1 = Arc::default();
+            self.low_n_e1_phases = Arc::default();
             self.closed_channel_e1 = Arc::default();
         }
         self
@@ -668,6 +674,7 @@ impl DivalentAtom {
             allow_embedded_tables,
             cache_dir: None,
             low_n_e1: Arc::default(),
+            low_n_e1_phases: Arc::default(),
             closed_channel_e1: Arc::default(),
             single_ladders,
             s0_fano_model,
@@ -914,22 +921,193 @@ impl DivalentAtom {
 
     /// Reduced E1 dipole matrix element `<lv1 || d || lv2>` in `e a0`.
     ///
-    /// CI supplies the magnitude for tabulated pairs. Its sign follows the channel-weighted
-    /// MQDT Coulomb amplitude for the same pair, with a positive sign when that amplitude is zero.
+    /// Correlated DEA/CI tables supply the signed amplitudes for tabulated pairs. A single gauge
+    /// sign `s_u in {+1, -1}` is determined per state by aligning the spin-allowed transition graph
+    /// with the channel-weighted MQDT Coulomb convention and bridging disconnected singlet/triplet
+    /// components via canonical first-order spin-orbit mixing in the same `LS` gauge. Applying
+    /// `s_u s_v d_uv` uniformly preserves Hermitian reciprocity and closed-loop invariance for both
+    /// pure-DEA and mixed DEA+MQDT transition loops under arbitrary eigenstate rephasing.
     pub fn reduced_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         self.reduced_e1_with_source(lv1, lv2).0
+    }
+
+    fn low_n_e1_state_phases(&self) -> &BTreeMap<String, f64> {
+        self.low_n_e1_phases.get_or_init(|| {
+            let Ok(table) = self.low_n_e1_table() else {
+                return BTreeMap::new();
+            };
+            let n = table.states.len();
+            let resolved: Vec<Option<(String, DivalentLevel)>> = table
+                .states
+                .iter()
+                .map(|st| {
+                    let label = st.label.as_ref()?;
+                    let sp = crate::StateSpec::parse(label).ok()?;
+                    let lv = self.level(sp.n, sp.l, sp.s.round() as usize, sp.j).ok()?;
+                    Some((label.clone(), lv))
+                })
+                .collect();
+            let mut adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
+            let mut bridge_adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
+            let mut opposing_bridge_adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
+            let so_partner = |lv: &DivalentLevel| -> Option<(DivalentLevel, f64)> {
+                if lv.l < 1 || (lv.j - lv.l as f64).abs() >= 1e-6 {
+                    return None;
+                }
+                let l = lv.l as f64;
+                let nu = if lv.nu.is_finite() && lv.nu > 1.0 { lv.nu } else { 1.0 };
+                // Spin-orbit coupling `<^1L_L | H_SO | ^3L_L> = +(sqrt(L(L+1))/2) zeta(n, L)` in
+                // cm^-1: prefer the Landé interval rule `(E(^3L_{L+1}) - E(^3L_{L-1})) / (L + 1/2)`
+                // when the triplet multiplet is resolved (capturing `p`-vs-`d` core penetration),
+                // falling back to hydrogenic `1 / (nu^3 L(L+1/2)(L+1))` scaling in partial catalogs.
+                let zeta_cm = match (
+                    self.level(lv.n, lv.l, 1, l + 1.0),
+                    self.level(lv.n, lv.l, 1, l - 1.0),
+                ) {
+                    (Ok(hi), Ok(lo))
+                        if (hi.energy_cm - lo.energy_cm).is_finite()
+                            && hi.energy_cm > lo.energy_cm =>
+                    {
+                        (hi.energy_cm - lo.energy_cm) / (l + 0.5)
+                    }
+                    _ => 1000.0 / (nu.powi(3) * l * (l + 0.5) * (l + 1.0)),
+                };
+                let v_so = 0.5 * (l * (l + 1.0)).sqrt() * zeta_cm;
+                let other_s = 1 - lv.s;
+                if let Ok(partner) = self.level(lv.n, lv.l, other_s, lv.j) {
+                    let de = lv.energy_cm - partner.energy_cm;
+                    if de != 0.0 && de.is_finite() {
+                        return Some((partner, v_so / de));
+                    }
+                }
+                // Partial catalogs may omit the opposite-spin partner level (e.g. `{5_1S0, 5_3P1}`
+                // or `{5_1P1, 4_3D2}`). Synthesize the same-shell pure-LS partner at `lv.nu` with
+                // standard Hund's-rule singlet-above-triplet ordering (`E(S=0) > E(S=1)`) and a
+                // consistent `10^4 / nu^3 cm^-1` exchange-splitting scale so every E1-allowed
+                // intercombination edge bridges into the same global LS/MQDT gauge.
+                let mut synth = lv.clone();
+                synth.s = other_s;
+                synth.ls_singlet_amp = if other_s == 0 { 1.0 } else { 0.0 };
+                synth.ls_triplet_amp = if other_s == 1 { 1.0 } else { 0.0 };
+                let de_synth = (if lv.s == 1 { -1.0 } else { 1.0 }) * 10_000.0 / nu.powi(3);
+                Some((synth, v_so / de_synth))
+            };
+            for &(i, k, d_dea) in &table.amplitudes {
+                if d_dea == 0.0 {
+                    continue;
+                }
+                let (Some((_, lvi)), Some((_, lvk))) = (&resolved[i], &resolved[k]) else {
+                    continue;
+                };
+                let coul = self.coulomb_e1(lvi, lvk);
+                if coul != 0.0 {
+                    let rel = if (coul < 0.0) == (d_dea < 0.0) { 1.0 } else { -1.0 };
+                    let w = d_dea.abs();
+                    adj[i].push((k, rel, w));
+                    adj[k].push((i, rel, w));
+                } else {
+                    // Canonical first-order spin-orbit bridge between disconnected singlet and
+                    // triplet components: in the LS frame used by `coulomb_e1` and the Fano MQDT
+                    // models, `<^1L_L | H_SO | ^3L_L> = +(sqrt(L(L+1))/2) zeta > 0`, so mixing of
+                    // `|n, L, S, J=L>` with its opposite-spin partner `|n, L, 1-S, J=L>` carries
+                    // weight `v_so(L, nu) / (E(S) - E(1-S))`. Single-channel and agreeing-sign
+                    // bridges take priority; opposing-sign edges serve as a deterministic fallback
+                    // when no unambiguous bridge connects two components in a partial catalog.
+                    let term_i = so_partner(lvi).and_then(|(pi, mix_w)| {
+                        let c = self.coulomb_e1(&pi, lvk);
+                        (c != 0.0).then_some(mix_w * c)
+                    });
+                    let term_k = so_partner(lvk).and_then(|(pk, mix_w)| {
+                        let c = self.coulomb_e1(lvi, &pk);
+                        (c != 0.0).then_some(mix_w * c)
+                    });
+                    let (target, opposing) = match (term_i, term_k) {
+                        (Some(t), None) | (None, Some(t)) => (Some(t), false),
+                        (Some(ti), Some(tk)) if (ti < 0.0) == (tk < 0.0) => (Some(ti + tk), false),
+                        (Some(ti), Some(tk)) => {
+                            let sum = ti + tk;
+                            let resolved_t = if sum != 0.0 {
+                                sum
+                            } else if lvi.l <= lvk.l {
+                                ti
+                            } else {
+                                tk
+                            };
+                            (Some(resolved_t), true)
+                        }
+                        (None, None) => (None, false),
+                    };
+                    if let Some(target_e1) = target {
+                        let rel = if (target_e1 < 0.0) == (d_dea < 0.0) { 1.0 } else { -1.0 };
+                        let w = d_dea.abs();
+                        let dst = if opposing { &mut opposing_bridge_adj } else { &mut bridge_adj };
+                        dst[i].push((k, rel, w));
+                        dst[k].push((i, rel, w));
+                    }
+                }
+            }
+            for nbrs in &mut adj {
+                nbrs.sort_by(|a, b| b.2.total_cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
+            }
+            let mut signs = vec![0.0_f64; n];
+            let mut queue = std::collections::VecDeque::new();
+            let flood_spin_allowed =
+                |signs: &mut [f64], queue: &mut std::collections::VecDeque<usize>| {
+                    while let Some(u) = queue.pop_front() {
+                        for &(v, rel, _) in &adj[u] {
+                            if signs[v] == 0.0 {
+                                signs[v] = signs[u] * rel;
+                                queue.push_back(v);
+                            }
+                        }
+                    }
+                };
+            let next_bridge = |edges: &[Vec<(usize, f64, f64)>], signs: &[f64]| {
+                (0..n)
+                    .filter(|&u| signs[u] != 0.0)
+                    .flat_map(|u| {
+                        edges[u]
+                            .iter()
+                            .filter(|&&(v, _, _)| signs[v] == 0.0)
+                            .map(move |&(v, rel, w)| (u, v, rel, w))
+                    })
+                    .max_by(|a, b| {
+                        a.3.total_cmp(&b.3).then_with(|| b.0.cmp(&a.0)).then_with(|| b.1.cmp(&a.1))
+                    })
+            };
+            for start in 0..n {
+                if signs[start] != 0.0 || resolved[start].is_none() {
+                    continue;
+                }
+                signs[start] = 1.0;
+                queue.push_back(start);
+                flood_spin_allowed(&mut signs, &mut queue);
+                while let Some((u, v, rel, _)) = next_bridge(&bridge_adj, &signs)
+                    .or_else(|| next_bridge(&opposing_bridge_adj, &signs))
+                {
+                    signs[v] = signs[u] * rel;
+                    queue.push_back(v);
+                    flood_spin_allowed(&mut signs, &mut queue);
+                }
+            }
+            let mut phases = BTreeMap::new();
+            for (idx, item) in resolved.into_iter().enumerate() {
+                if let Some((label, _)) = item {
+                    phases.insert(label, if signs[idx] < 0.0 { -1.0 } else { 1.0 });
+                }
+            }
+            phases
+        })
     }
 
     fn reduced_e1_with_source(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (f64, E1Source) {
         let (source, amplitude) = self.e1_dispatch(lv1, lv2);
         let d = match (source, amplitude) {
-            (E1Source::Ci, Some(d)) => {
-                let coulomb = self.coulomb_e1(lv1, lv2);
-                if coulomb < 0.0 {
-                    -d.abs()
-                } else {
-                    d.abs()
-                }
+            (E1Source::DeaEomCcsd | E1Source::Ci, Some(d)) => {
+                let phases = self.low_n_e1_state_phases();
+                let s1 = phases.get(&lv1.display_label()).copied().unwrap_or(1.0);
+                let s2 = phases.get(&lv2.display_label()).copied().unwrap_or(1.0);
+                s1 * s2 * d
             }
             (_, Some(d)) => d,
             (_, None) => self.coulomb_e1(lv1, lv2),
@@ -942,13 +1120,83 @@ impl DivalentAtom {
         self.e1_dispatch(lv1, lv2).0
     }
 
-    /// Reason the CI table was unavailable, if a pair has already requested it.
+    /// Reason the low-`n` `DEA-EOM-CCSD` table was unavailable, if already requested.
     pub fn e1_table_error(&self) -> Option<&str> {
         self.low_n_e1.get()?.as_ref().err().map(String::as_str)
     }
 
+    fn low_n_e1_table(&self) -> &Result<LowNE1Table, String> {
+        let levels =
+            &self.data.mqdt.as_ref().expect("divalent atom requires MQDT data").low_n_levels_cm;
+        self.low_n_e1.get_or_init(|| {
+            solve_low_n_e1_cached(
+                self.data.atomic_number(),
+                self.data.mass_amu.value.round() as u32,
+                Some(levels),
+                &LowNE1Config::default(),
+                self.cache_dir.as_deref(),
+            )
+        })
+    }
+
+    pub(crate) fn has_low_n_catalog_level(&self, lv: &DivalentLevel) -> bool {
+        low_n_e1_supported(self.data.atomic_number())
+            && self
+                .data
+                .mqdt
+                .as_ref()
+                .is_some_and(|mqdt| mqdt.low_n_levels_cm.contains_key(&lv.display_label()))
+    }
+
+    /// Populate the correlated four-component `DEA-EOM-CCSD` Landé `g_J` factor for a low-lying
+    /// valence level with `J > 0` when supported (capturing intermediate-coupling and core-excited
+    /// perturber mixing such as `174Yb 6s6p 1P1 / 4f^{13} 5d 6s^2`). Leaves `J = 0`, Rydberg
+    /// levels, and unsupported species untouched; surfaces solver or state-identification failures
+    /// as `Err` rather than silently retaining an LS-coupling fallback.
+    pub fn resolve_correlated_gj(&self, lv: &mut DivalentLevel) -> Result<()> {
+        if lv.j <= 0.0 || !self.has_low_n_catalog_level(lv) {
+            return Ok(());
+        }
+        let label = lv.display_label();
+        let table = self.low_n_e1_table().as_ref().map_err(|err| {
+            anyhow::anyhow!(
+                "correlated Lande g_J for {} {label} unavailable: {err}",
+                self.data.species
+            )
+        })?;
+        let gj = table.lande_gj(&label).ok_or_else(|| {
+            anyhow::anyhow!(
+                "correlated Lande g_J for {} {label} missing from {} table",
+                self.data.species,
+                table.method().display_name()
+            )
+        })?;
+        lv.lande_gj = gj;
+        lv.field_methods.insert("lande_gj".into(), vec![table.method()]);
+        Ok(())
+    }
+
+    /// Conditionally resolve correlated Landé `g_J` on native builds (skipped on `wasm32` to keep
+    /// interactive browser sweeps free of heavy four-component core solves).
+    pub(crate) fn resolve_correlated_gj_native(
+        &self,
+        enabled: bool,
+        lv: &mut DivalentLevel,
+    ) -> Result<()> {
+        #[cfg(not(target_arch = "wasm32"))]
+        if enabled {
+            self.resolve_correlated_gj(lv)?;
+        }
+        #[cfg(target_arch = "wasm32")]
+        let _ = (enabled, lv);
+        Ok(())
+    }
+
     fn e1_dispatch(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (E1Source, Option<f64>) {
-        if lv1.l.abs_diff(lv2.l) != 1 || (lv1.j - lv2.j).abs() > 1.0 + 1.0e-9 {
+        if lv1.l.abs_diff(lv2.l) != 1
+            || (lv1.j - lv2.j).abs() > 1.0 + 1.0e-9
+            || (lv1.j == 0.0 && lv2.j == 0.0)
+        {
             return (E1Source::Coulomb, Some(0.0));
         }
         let levels =
@@ -956,17 +1204,14 @@ impl DivalentAtom {
         let (a, b) = (lv1.display_label(), lv2.display_label());
         let (low_a, low_b) = (levels.contains_key(&a), levels.contains_key(&b));
         if low_a && low_b {
-            let table = self.low_n_e1.get_or_init(|| {
-                solve_low_n_e1_cached(
-                    self.data.atomic_number(),
-                    self.data.mass_amu.value.round() as u32,
-                    Some(levels),
-                    &LowNE1Config::default(),
-                    self.cache_dir.as_deref(),
-                )
-            });
-            if let Some(d) = table.as_ref().ok().and_then(|table| table.amplitude(&a, &b)) {
-                return (E1Source::Ci, Some(d));
+            if let Ok(table) = self.low_n_e1_table() {
+                if let Some(d) = table.amplitude(&a, &b) {
+                    let source = match table.method() {
+                        Method::DcbCi => E1Source::Ci,
+                        _ => E1Source::DeaEomCcsd,
+                    };
+                    return (source, Some(d));
+                }
             }
         }
         if let Some(d_known) = self.low_lying_resonance_e1(lv1, lv2) {
@@ -1065,7 +1310,8 @@ impl DivalentAtom {
                 crate::provenance::ElectronicDataSource::SuppliedExternal
             };
             let method = match source {
-                E1Source::Ci => "four-component frozen-core Dirac–Fock FE-DVR basis, two-valence CI with Brueckner orbitals and static RPA dressing",
+                E1Source::DeaEomCcsd => "four-component relativistic DEA-EOM-CCSD(2p+3p1h) on the X^{2+} CCSD core with (4p2h) IP hole self-energy and MP2 CBS remainder",
+                E1Source::Ci => "four-component relativistic two-electron CI in a Dirac-Fock B-spline basis (coreless limit)",
                 E1Source::CoulombLowLevel => "one-electron Coulomb integral used for a low-lying level, outside its tested range",
                 _ => "channel-weighted MQDT + Simpson Numerov E1 integral",
             };
@@ -1558,12 +1804,22 @@ impl DivalentAtom {
         steps: usize,
         dn: usize,
     ) -> Result<ZeemanResult> {
-        let lv0 = self.level(n0, l0, s0, j0)?;
-        let n_lo = n0.saturating_sub(dn).max(6);
+        let mut lv0 = self.level(n0, l0, s0, j0)?;
+        if mj.abs() > j0 + 1.0e-9 {
+            bail!(
+                "invalid magnetic sublevel mj={mj} for {} (|mj| must be <= j={j0})",
+                lv0.display_label()
+            );
+        }
+        let resolve_target_gj = self.has_low_n_catalog_level(&lv0);
+        let resolve_basis_gj = mj.abs() > 1.0e-12;
+        self.resolve_correlated_gj_native(resolve_target_gj, &mut lv0)?;
+        let n_floor = self.ground_n().saturating_sub(1).max(1).min(n0);
+        let n_lo = n0.saturating_sub(dn).max(n_floor);
         let n_hi = n0 + dn;
         let l_max = (l0 + 4).min(6);
         let mut basis: Vec<DivalentLevel> = Vec::new();
-        let mut target_idx = 0usize;
+        let mut target_idx: Option<usize> = None;
 
         for n in n_lo..=n_hi {
             for l in 0..=l_max.min(n.saturating_sub(1)) {
@@ -1578,16 +1834,25 @@ impl DivalentAtom {
                         if mj.abs() > j + 1.0e-9 {
                             continue;
                         }
-                        if let Ok(lv) = self.level(n, l, s, j) {
-                            if n == n0 && l == l0 && s == s0 && (j - j0).abs() < 1.0e-6 {
-                                target_idx = basis.len();
-                            }
+                        if n == n0 && l == l0 && s == s0 && (j - j0).abs() < 1.0e-6 {
+                            target_idx = Some(basis.len());
+                            basis.push(lv0.clone());
+                        } else if let Ok(mut lv) = self.level(n, l, s, j) {
+                            self.resolve_correlated_gj_native(resolve_basis_gj, &mut lv)?;
                             basis.push(lv);
                         }
                     }
                 }
             }
         }
+        let target_idx = match target_idx {
+            Some(idx) => idx,
+            None => {
+                let idx = basis.len();
+                basis.push(lv0.clone());
+                idx
+            }
+        };
 
         let dim = basis.len();
         let e0 = basis[target_idx].energy_au();
@@ -1656,6 +1921,15 @@ impl DivalentAtom {
         let mut methods = lv0.methods.clone();
         for level in &basis {
             Method::extend(&mut methods, level.methods.iter().copied());
+            if let Some(gj_methods) = level.field_methods.get("lande_gj") {
+                Method::extend(
+                    &mut methods,
+                    gj_methods
+                        .iter()
+                        .copied()
+                        .filter(|m| matches!(m, Method::DeaEomCcsd | Method::DcbCi)),
+                );
+            }
         }
         Method::extend(&mut methods, [Method::CoulombRadial, Method::FieldDiagonalisation]);
         Ok(ZeemanResult {
@@ -1689,8 +1963,11 @@ impl DivalentAtom {
         let order = cfg.multipole_order.clamp(3, 5);
         let (na, la, sa, ja, mja) = cfg.state_a;
         let (nb, lb, sb, jb, mjb) = cfg.state_b;
-        let lva0 = self.level(na, la, sa, ja)?;
-        let lvb0 = self.level(nb, lb, sb, jb)?;
+        let mut lva0 = self.level(na, la, sa, ja)?;
+        let mut lvb0 = self.level(nb, lb, sb, jb)?;
+        let resolve_low_n_gj = cfg.b_field_gauss.abs() >= 1.0e-12;
+        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lva0)?;
+        self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lvb0)?;
 
         let same_target = na == nb
             && la == lb
@@ -1724,10 +2001,11 @@ impl DivalentAtom {
                         if n <= l {
                             continue;
                         }
-                        if let Ok(lv) = self.level(n, l, s, j) {
+                        if let Ok(mut lv) = self.level(n, l, s, j) {
                             let is_a = n == na && l == la && s == sa && (j - ja).abs() < 1.0e-6;
                             let is_b = n == nb && l == lb && s == sb && (j - jb).abs() < 1.0e-6;
                             if is_a || is_b || (lv.nu >= nu_lo && lv.nu <= nu_hi) {
+                                self.resolve_correlated_gj_native(resolve_low_n_gj, &mut lv)?;
                                 let idx = bare_levels.len();
                                 if is_a {
                                     bare_a_idx = Some(idx);
@@ -1851,11 +2129,30 @@ impl DivalentAtom {
 
         let has_b = cfg.b_field_gauss.abs() >= 1.0e-12;
         let has_e = cfg.e_field_v_cm.abs() >= 1.0e-12;
+        let bare_methods: Vec<Vec<Method>> = bare_levels
+            .iter()
+            .map(|lv| {
+                let mut m = lv.methods.clone();
+                if has_b {
+                    if let Some(gj_methods) = lv.field_methods.get("lande_gj") {
+                        Method::extend(
+                            &mut m,
+                            gj_methods
+                                .iter()
+                                .copied()
+                                .filter(|m| matches!(m, Method::DeaEomCcsd | Method::DcbCi)),
+                        );
+                    }
+                }
+                m
+            })
+            .collect();
         let col_bare: Vec<crate::pair_collinear::CollinearBareLevel> = bare_levels
             .iter()
-            .map(|lv| crate::pair_collinear::CollinearBareLevel {
+            .zip(&bare_methods)
+            .map(|(lv, methods)| crate::pair_collinear::CollinearBareLevel {
                 energy_au: lv.energy_au(),
-                energy_methods: &lv.methods,
+                energy_methods: methods,
                 l: lv.l,
                 j_or_f: lv.j,
                 j2: (2.0 * lv.j).round() as i32,
@@ -2355,7 +2652,7 @@ impl DivalentAtom {
         if lv0.closed_channel_fractions.iter().all(|&f| f <= 1.0e-5) {
             return;
         }
-        if !low_n_e1_supported(self.data.atomic_number()) {
+        if !closed_channel_e1_supported(self.data.atomic_number()) {
             return;
         }
         let Some(mqdt) = self.data.mqdt.as_ref() else {

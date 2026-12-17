@@ -139,6 +139,14 @@ pub struct BareAtomLevel {
 #[derive(Debug, Clone)]
 pub struct SingleAtomManifold {
     pub energy_methods: Vec<Method>,
+    /// Correlated magnetic-moment methods (e.g. `DeaEomCcsd`/`DcbCi` Landé `g_J`) used only when
+    /// a nonzero magnetic field activates the paramagnetic coupling `mu_red`.
+    pub magnetic_methods: Vec<Method>,
+    /// Whether `mu_red` was prepared with magnetic moments (including correlated low-`n` Landé
+    /// `g_J` factors for divalent species). Zero-`B` manifolds built with
+    /// `from_divalent_with_magnetic(..., false)` leave `magnetic_ready = false` and are rejected
+    /// by magnetic-field calculations.
+    pub magnetic_ready: bool,
     pub species: String,
     pub target_bare: usize,
     pub m_target: f64,
@@ -297,6 +305,8 @@ impl SingleAtomManifold {
 
         Ok(Self {
             energy_methods,
+            magnetic_methods: Vec::new(),
+            magnetic_ready: true,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mj0,
@@ -317,11 +327,29 @@ impl SingleAtomManifold {
         l_max: usize,
         need_d2: bool,
     ) -> Result<Self> {
+        Self::from_divalent_with_magnetic(atom, state, dn, l_max, need_d2, true)
+    }
+
+    /// Build a species-agnostic manifold around an even-isotope divalent MQDT state, resolving
+    /// correlated low-`n` Landé `g_J` factors only when `need_magnetic` is true (skipping
+    /// unnecessary four-component core solves at zero magnetic field).
+    ///
+    /// When `need_magnetic` is `false`, `mu_red` is left zeroed and `magnetic_ready` is `false`;
+    /// passing such a manifold to a nonzero-`B` `compute_pair_3d` call returns an error.
+    pub fn from_divalent_with_magnetic(
+        atom: &DivalentAtom,
+        state: (usize, usize, usize, f64, f64),
+        dn: usize,
+        l_max: usize,
+        need_d2: bool,
+        need_magnetic: bool,
+    ) -> Result<Self> {
         let (n0, l0, s0, j0, mj0) = state;
         if mj0.abs() > j0 + 1.0e-9 {
             bail!("|m_J| ({mj0}) exceeds J ({j0}) for {}", atom.data.species);
         }
-        let lv0 = atom.level(n0, l0, s0, j0)?;
+        let mut lv0 = atom.level(n0, l0, s0, j0)?;
+        atom.resolve_correlated_gj_native(need_magnetic, &mut lv0)?;
         let dnu = (dn.max(2) as f64) + 0.6;
         let nu_lo = (lv0.nu - dnu).max(8.0);
         let nu_hi = lv0.nu + dnu;
@@ -337,8 +365,9 @@ impl SingleAtomManifold {
                 for ji in j_lo..=j_hi {
                     let j = ji as f64;
                     for n in n_lo..=n_hi {
-                        if let Ok(lv) = atom.level(n, l, s, j) {
+                        if let Ok(mut lv) = atom.level(n, l, s, j) {
                             if lv.nu >= nu_lo && lv.nu <= nu_hi {
+                                atom.resolve_correlated_gj_native(need_magnetic, &mut lv)?;
                                 raw_levels.push(lv);
                             }
                         }
@@ -382,8 +411,10 @@ impl SingleAtomManifold {
             let lu = &raw_levels[u];
             let r2_u = bare[u].r2_exp_a02;
             r2_iso[u * n_bare + u] = r2_u;
-            mu_red[u * n_bare + u] =
-                lu.lande_gj * (lu.j * (lu.j + 1.0) * (2.0 * lu.j + 1.0)).sqrt();
+            if need_magnetic {
+                mu_red[u * n_bare + u] =
+                    lu.lande_gj * (lu.j * (lu.j + 1.0) * (2.0 * lu.j + 1.0)).sqrt();
+            }
             if lu.j >= 1.0 - 1.0e-9 && lu.l >= 1 {
                 let ang2 =
                     lu.ls_singlet_amp * lu.ls_singlet_amp * ck_lsj(lu.l, 0.0, lu.j, lu.l, lu.j, 2)
@@ -436,7 +467,7 @@ impl SingleAtomManifold {
                 }
                 if dl == 0 || dl == 2 {
                     let dnu_uv = (lu.nu - lv.nu).abs();
-                    if dl == 0 && dj <= 1.0 + 1.0e-9 && dnu_uv <= 3.5 {
+                    if need_magnetic && dl == 0 && dj <= 1.0 + 1.0e-9 && dnu_uv <= 3.5 {
                         let m_ang = lu.ls_singlet_amp
                             * lv.ls_singlet_amp
                             * mu_red_lsj(lu.l, 0.0, lu.j, lv.j)
@@ -483,11 +514,23 @@ impl SingleAtomManifold {
         }
 
         let mut energy_methods = lv0.methods.clone();
+        let mut magnetic_methods = Vec::new();
         for level in &raw_levels {
             Method::extend(&mut energy_methods, level.methods.iter().copied());
+            if let Some(gj_methods) = level.field_methods.get("lande_gj") {
+                Method::extend(
+                    &mut magnetic_methods,
+                    gj_methods
+                        .iter()
+                        .copied()
+                        .filter(|m| matches!(m, Method::DeaEomCcsd | Method::DcbCi)),
+                );
+            }
         }
         Ok(Self {
             energy_methods,
+            magnetic_methods,
+            magnetic_ready: need_magnetic,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mj0,
@@ -866,6 +909,8 @@ impl SingleAtomManifold {
 
         Ok(Self {
             energy_methods: target.methods.clone(),
+            magnetic_methods: Vec::new(),
+            magnetic_ready: true,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mf,
@@ -1407,6 +1452,10 @@ pub fn solve_single_atom_3d(
     b_vec_gauss: [f64; 3],
     quantization_axis: Option<[f64; 3]>,
 ) -> SingleAtom3DResult {
+    assert!(
+        manifold.magnetic_ready,
+        "solve_single_atom_3d requires a manifold prepared with magnetic moments (use `from_divalent` or `from_divalent_with_magnetic(..., true)`)"
+    );
     let geom = FieldGeometry3D {
         e_vec_v_cm,
         b_vec_gauss,
@@ -1550,6 +1599,14 @@ pub fn compute_pair_3d(
     manifold_b: &SingleAtomManifold,
     cfg: &Pair3DConfig,
 ) -> Result<PairInteractionResult> {
+    if cfg.geometry.b_mag_gauss() / B_AU_GAUSS > 1.0e-15
+        && (!manifold_a.magnetic_ready || !manifold_b.magnetic_ready)
+    {
+        bail!(
+            "magnetic pair calculation requires manifolds prepared with magnetic moments \
+             (use `from_divalent` or `from_divalent_with_magnetic(..., true)`)"
+        );
+    }
     let order = cfg.multipole_order.clamp(3, 5);
     let need_t2 = order >= 4;
     let need_t3 = order >= 5;
@@ -2145,6 +2202,10 @@ pub fn compute_pair_3d(
     let c8_ghz_um8 = c8_au * C8_AU_TO_GHZ_UM8;
     let omega_ghz = (cfg.omega_mhz * 1.0e-3).max(1.0e-9);
     let mut c6_methods = Method::combine(&manifold_a.energy_methods, &manifold_b.energy_methods);
+    if cfg.geometry.b_mag_gauss() > 1.0e-15 {
+        Method::extend(&mut c6_methods, manifold_a.magnetic_methods.iter().copied());
+        Method::extend(&mut c6_methods, manifold_b.magnetic_methods.iter().copied());
+    }
     if cfg.geometry.e_mag_v_cm() > 1.0e-15 || cfg.geometry.b_mag_gauss() > 1.0e-15 {
         Method::extend(&mut c6_methods, [Method::FieldDiagonalisation]);
     }

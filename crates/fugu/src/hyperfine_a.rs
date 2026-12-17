@@ -1227,7 +1227,7 @@ fn divalent_hyperfine_with_cache(
         let inputs = serde_json::to_vec(&key).map_err(|err| err.to_string())?;
         let hash = crate::disk_cache::fnv1a(&inputs);
         let path = dir.join(format!(
-            "hyperfine_dea_v3_z{z}_a{}_q{charge}_j{j_tot}_p{parity}_{hash:016x}.json",
+            "hyperfine_dea_v4_z{z}_a{}_q{charge}_j{j_tot}_p{parity}_{hash:016x}.json",
             nucleus.a
         ));
         let cached = std::fs::read(&path)

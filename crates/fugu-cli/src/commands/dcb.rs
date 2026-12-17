@@ -45,7 +45,6 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             divalent_e1,
             atom,
             n_orb,
-            rpa_at_transition,
             frozen_core,
             ccsdpt,
             c6,
@@ -134,7 +133,6 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     n_spans: *n_spans,
                     l_max: *l_max,
                     n_orb_per_kappa: n_orb.unwrap_or(default.n_orb_per_kappa),
-                    rpa_at_transition: *rpa_at_transition,
                     ..default
                 };
                 let table = fugu::solve_low_n_e1(*z, mass, levels.as_ref(), &cfg)
@@ -150,7 +148,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     Output { table: &table, rates: levels.as_ref().map(|_| table.catalog_rates()) };
                 println!(
                     "{}",
-                    serde_json::to_string_pretty(&with_methods(&out, &[Method::DcbCi])?)?
+                    serde_json::to_string_pretty(&with_methods(&out, &[table.method()])?)?
                 );
                 return Ok(());
             }
