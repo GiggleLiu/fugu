@@ -264,6 +264,18 @@ fn test_wasm_rydberg_state_singlet_lifetime_parity_and_low_n_guard() {
     ))
     .unwrap();
     assert_eq!(low_sr["ok"], false, "expected low-n guard, got: {low_sr}");
+
+    // Perturbed Rydberg state with significant closed-channel admixture (88Sr 17_3D2) must fail
+    // explicitly when built without `dcb` rather than returning an incomplete open-channel-only lifetime.
+    let pert_sr: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"rydberg_state","species":"88Sr","n":17,"l":2,"s":1,"j":2.0,"temp_k":300.0}"#,
+    ))
+    .unwrap();
+    assert_eq!(pert_sr["ok"], false, "expected closed-channel guard, got: {pert_sr}");
+    assert!(
+        pert_sr["error"].as_str().unwrap_or("").contains("closed-channel"),
+        "expected closed-channel explanation, got: {pert_sr}"
+    );
 }
 
 #[test]

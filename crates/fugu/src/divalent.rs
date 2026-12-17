@@ -20,7 +20,7 @@ use crate::angular::{
     u_ls_to_jj, wigner3j,
 };
 use crate::atoms::{AtomData, MqdtCoupledD2Data, MqdtSingleSeriesData};
-use crate::constants::low_n_e1_supported;
+use crate::constants::{closed_channel_e1_supported, low_n_e1_supported};
 use crate::constants::{
     l_letter, omega_au_to_wavelength_nm, A0_M, B_AU_GAUSS, C3_AU_TO_GHZ_UM3, C6_AU_TO_GHZ_UM6,
     CM_TO_GHZ, C_AU, C_SI, EPS0_SI, E_AU_V_PER_CM, E_CHARGE_SI, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ,
@@ -28,8 +28,7 @@ use crate::constants::{
 };
 #[cfg(feature = "dcb")]
 use crate::dcb::closed_channel_e1::{
-    closed_channel_e1_supported, solve_closed_channel_e1_cached, ClosedChannelE1Config,
-    ClosedChannelE1Table, ClosedChannelKey,
+    solve_closed_channel_e1_cached, ClosedChannelE1Config, ClosedChannelE1Table, ClosedChannelKey,
 };
 #[cfg(feature = "dcb")]
 use crate::dcb::divalent_e1::{solve_low_n_e1_cached, LowNE1Config, LowNE1Table};
@@ -1641,7 +1640,7 @@ impl DivalentAtom {
             &mut rate_rad,
             &mut rate_bbr,
             &mut channels,
-        );
+        )?;
 
         let is_ground = n0 == self.ground_n() && l0 == 0 && s0 == 0 && j0 == 0.0;
         crate::fields::require_modeled_decay(rate_rad, is_ground)?;
@@ -2675,12 +2674,25 @@ impl DivalentAtom {
     #[cfg(not(feature = "dcb"))]
     fn add_closed_channel_decay(
         &self,
-        _lv0: &DivalentLevel,
+        lv0: &DivalentLevel,
         _temperature_k: f64,
         _rate_rad: &mut f64,
         _rate_bbr: &mut f64,
         _channels: &mut Vec<DecayChannel>,
-    ) {
+    ) -> Result<()> {
+        let max_closed = lv0.closed_channel_fractions.iter().copied().fold(0.0_f64, f64::max);
+        if max_closed > 1.0e-5
+            && closed_channel_e1_supported(self.data.atomic_number())
+            && self.data.mqdt.is_some()
+        {
+            bail!(
+                "lifetime for {} {} requires closed-channel perturber E1 decay (max closed admixture {:.2e}), which requires the `dcb` feature",
+                self.data.species,
+                lv0.display_label(),
+                max_closed
+            );
+        }
+        Ok(())
     }
 
     #[cfg(feature = "dcb")]
@@ -2691,15 +2703,15 @@ impl DivalentAtom {
         rate_rad: &mut f64,
         rate_bbr: &mut f64,
         channels: &mut Vec<DecayChannel>,
-    ) {
+    ) -> Result<()> {
         if lv0.closed_channel_fractions.iter().all(|&f| f <= 1.0e-5) {
-            return;
+            return Ok(());
         }
         if !closed_channel_e1_supported(self.data.atomic_number()) {
-            return;
+            return Ok(());
         }
         let Some(mqdt) = self.data.mqdt.as_ref() else {
-            return;
+            return Ok(());
         };
         let table = self.closed_channel_e1.get_or_init(|| {
             solve_closed_channel_e1_cached(
@@ -2712,7 +2724,7 @@ impl DivalentAtom {
             )
         });
         let Ok(table) = table.as_ref() else {
-            return;
+            return Ok(());
         };
 
         let ex = &self.data.excited_core_thresholds_cm;
@@ -2825,7 +2837,7 @@ impl DivalentAtom {
                             }
                         }
                     }
-                    return;
+                    return Ok(());
                 }
             }
         }
@@ -2837,10 +2849,10 @@ impl DivalentAtom {
             .values()
             .find(|s| s.l == lv0.l && s.s == lv0.s && (s.j - lv0.j).abs() < 1.0e-6);
         let Some(ser) = ser else {
-            return;
+            return Ok(());
         };
         if ser.closed_thresholds_cm.len() != lv0.closed_channel_fractions.len() {
-            return;
+            return Ok(());
         }
         for (c, &th_cm) in ser.closed_thresholds_cm.iter().enumerate() {
             let w_c = lv0.closed_channel_fractions[c];
@@ -2867,6 +2879,7 @@ impl DivalentAtom {
                 }
             }
         }
+        Ok(())
     }
 }
 

@@ -15,18 +15,26 @@ workspace = true
 name = "validation"
 path = "tests/validation/main.rs"
 test = false
+required-features = ["dcb"]
+
+[[example]]
+name = "tier1_dcb_bench"
+required-features = ["dcb"]
 
 [[bench]]
 name = "radial_cc"
 harness = false
+required-features = ["dcb"]
 
 [[bench]]
 name = "radial_ea"
 harness = false
+required-features = ["dcb"]
 
 [[bench]]
 name = "convergence"
 harness = false
+required-features = ["dcb"]
 
 [features]
 default = ["embedded-data", "dcb"]

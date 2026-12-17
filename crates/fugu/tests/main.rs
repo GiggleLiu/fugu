@@ -6,14 +6,18 @@ mod angular;
 mod atom_data;
 #[path = "suites/benchmark_manifest.rs"]
 mod benchmark_manifest;
+#[cfg(feature = "dcb")]
 #[path = "suites/ccsdpt.rs"]
 mod ccsdpt;
 #[path = "suites/clock_provenance.rs"]
 mod clock_provenance;
+#[cfg(feature = "dcb")]
 #[path = "suites/dirac_fock.rs"]
 mod dirac_fock;
+#[cfg(feature = "dcb")]
 #[path = "suites/divalent_e1_dispatch.rs"]
 mod divalent_e1_dispatch;
+#[cfg(feature = "dcb")]
 #[path = "suites/divalent_low_n_e1.rs"]
 mod divalent_low_n_e1;
 #[path = "suites/divalent_physics.rs"]
@@ -24,12 +28,14 @@ mod fields;
 mod hyperfine_lifetimes;
 #[path = "suites/mqdt.rs"]
 mod mqdt;
+#[cfg(feature = "dcb")]
 #[path = "suites/nuclear_sensitivity.rs"]
 mod nuclear_sensitivity;
 #[path = "suites/pair_interactions_3d.rs"]
 mod pair_interactions_3d;
 #[path = "suites/polarizability.rs"]
 mod polarizability;
+#[cfg(feature = "dcb")]
 #[path = "suites/public_api.rs"]
 mod public_api;
 #[path = "suites/quadrupole.rs"]

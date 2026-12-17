@@ -16,14 +16,12 @@ use super::ci_mbpt::{
     DivalentCiSpace, DivalentClock4cConfig, Rpa4cValenceDipoleCache,
 };
 use super::dirac_fock::{DcbConfig, DiracFockAtom};
-/// Whether the closed-core CI+MBPT closed-channel perturber E1 solver supports this nuclear charge.
-#[doc(hidden)]
-pub fn closed_channel_e1_supported(z: u32) -> bool {
-    matches!(z, 2 | 12 | 20 | 38 | 56)
-}
 use super::rpa4c::Rpa4cSolution;
 use super::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
 use crate::angular::{wigner6j, wigner9j};
+/// Whether the closed-core CI+MBPT closed-channel perturber E1 solver supports this nuclear charge.
+#[doc(hidden)]
+pub use crate::constants::closed_channel_e1_supported;
 use crate::constants::HA_TO_CM;
 use colmat::Mat;
 use serde::{Deserialize, Serialize};

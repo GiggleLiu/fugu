@@ -521,3 +521,8 @@ pub fn exact_dirac_hydrogen_energy_au(z: f64, n: usize, kappa: i32) -> f64 {
 pub fn low_n_e1_supported(z: u32) -> bool {
     matches!(z, 2 | 4 | 12 | 20 | 38 | 56 | 70)
 }
+
+/// Return `true` when the closed-core CI+MBPT closed-channel perturber E1 solver supports `Z`.
+pub fn closed_channel_e1_supported(z: u32) -> bool {
+    matches!(z, 2 | 12 | 20 | 38 | 56)
+}
