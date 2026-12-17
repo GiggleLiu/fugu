@@ -105,12 +105,20 @@ pub struct LowNState {
     pub g_j: Option<f64>,
 }
 
+fn default_legacy_method() -> crate::Method {
+    crate::Method::DcbCi
+}
+
 /// Signed low-lying reduced E1 amplitudes and correlated Landé `g_J` factors. The largest-magnitude
 /// `2p` coefficient of each eigenvector is positive (first configuration in case of a tie).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LowNE1Table {
     pub z: u32,
     pub mass_number: u32,
+    /// Physical solver method that produced this table. Legacy serialized tables that predate this
+    /// field were produced by the four-component CI+RPA solver (`DcbCi`).
+    #[serde(default = "default_legacy_method")]
+    pub method: crate::Method,
     pub config: LowNE1Config,
     /// In ascending excitation energy.
     pub states: Vec<LowNState>,
@@ -175,14 +183,10 @@ impl LowNE1Table {
     }
 
     /// Physical solver method that produced this table: four-component relativistic CI (`DcbCi`)
-    /// for coreless two-electron `He`, or `DEA-EOM-CCSD` (`DeaEomCcsd`) for correlated-core
-    /// divalent species.
+    /// for coreless two-electron `He` (and legacy serialized tables), or `DEA-EOM-CCSD`
+    /// (`DeaEomCcsd`) for correlated-core divalent species.
     pub fn method(&self) -> crate::Method {
-        if self.z == 2 {
-            crate::Method::DcbCi
-        } else {
-            crate::Method::DeaEomCcsd
-        }
+        self.method
     }
 }
 
@@ -352,6 +356,15 @@ pub fn solve_low_n_e1(
 }
 
 #[cfg(not(target_arch = "wasm32"))]
+fn expected_low_n_e1_method(z: u32) -> crate::Method {
+    if z == 2 {
+        crate::Method::DcbCi
+    } else {
+        crate::Method::DeaEomCcsd
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
 pub(crate) fn low_n_e1_cache_path(
     dir: &Path,
     z: u32,
@@ -361,7 +374,7 @@ pub(crate) fn low_n_e1_cache_path(
 ) -> Result<PathBuf, String> {
     let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
     let hash = crate::disk_cache::fnv1a(&inputs);
-    Ok(dir.join(format!("divalent_low_n_e1_v5_z{z}_a{mass_number}_{hash:016x}.json")))
+    Ok(dir.join(format!("divalent_low_n_e1_v6_z{z}_a{mass_number}_{hash:016x}.json")))
 }
 
 /// Load the low-`n` E1/`g_J` table for these inputs, or solve and cache it on a miss.
@@ -381,6 +394,7 @@ pub fn solve_low_n_e1_cached(
         if let Ok(table) = serde_json::from_slice::<LowNE1Table>(&bytes) {
             if table.z == z
                 && table.mass_number == mass_number
+                && table.method == expected_low_n_e1_method(z)
                 && table.amplitudes.iter().all(|&(a, b, _)| a < b && b < table.states.len())
             {
                 return Ok(table);
@@ -676,6 +690,7 @@ fn solve_coreless_table(
     Ok(LowNE1Table {
         z,
         mass_number,
+        method: crate::Method::DcbCi,
         config: cfg.clone(),
         states,
         amplitudes,
@@ -1304,6 +1319,7 @@ fn solve_table(
     Ok(LowNE1Table {
         z,
         mass_number,
+        method: crate::Method::DeaEomCcsd,
         config: cfg.clone(),
         states,
         amplitudes,

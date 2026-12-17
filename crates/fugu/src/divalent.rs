@@ -949,27 +949,48 @@ impl DivalentAtom {
                 .collect();
             let mut adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
             let mut bridge_adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
+            let mut opposing_bridge_adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
             let so_partner = |lv: &DivalentLevel| -> Option<(DivalentLevel, f64)> {
                 if lv.l < 1 || (lv.j - lv.l as f64).abs() >= 1e-6 {
                     return None;
                 }
+                let l = lv.l as f64;
+                let nu = if lv.nu.is_finite() && lv.nu > 1.0 { lv.nu } else { 1.0 };
+                // Spin-orbit coupling `<^1L_L | H_SO | ^3L_L> = +(sqrt(L(L+1))/2) zeta(n, L)` in
+                // cm^-1: prefer the Landé interval rule `(E(^3L_{L+1}) - E(^3L_{L-1})) / (L + 1/2)`
+                // when the triplet multiplet is resolved (capturing `p`-vs-`d` core penetration),
+                // falling back to hydrogenic `1 / (nu^3 L(L+1/2)(L+1))` scaling in partial catalogs.
+                let zeta_cm = match (
+                    self.level(lv.n, lv.l, 1, l + 1.0),
+                    self.level(lv.n, lv.l, 1, l - 1.0),
+                ) {
+                    (Ok(hi), Ok(lo))
+                        if (hi.energy_cm - lo.energy_cm).is_finite()
+                            && hi.energy_cm > lo.energy_cm =>
+                    {
+                        (hi.energy_cm - lo.energy_cm) / (l + 0.5)
+                    }
+                    _ => 1000.0 / (nu.powi(3) * l * (l + 0.5) * (l + 1.0)),
+                };
+                let v_so = 0.5 * (l * (l + 1.0)).sqrt() * zeta_cm;
                 let other_s = 1 - lv.s;
                 if let Ok(partner) = self.level(lv.n, lv.l, other_s, lv.j) {
-                    if lv.energy_cm != partner.energy_cm {
-                        let mix_sign = if lv.energy_cm < partner.energy_cm { -1.0 } else { 1.0 };
-                        return Some((partner, mix_sign));
+                    let de = lv.energy_cm - partner.energy_cm;
+                    if de != 0.0 && de.is_finite() {
+                        return Some((partner, v_so / de));
                     }
                 }
                 // Partial catalogs may omit the opposite-spin partner level (e.g. `{5_1S0, 5_3P1}`
-                // without `5_1P1`). Synthesize the same-shell pure-LS partner at `lv.nu` with
-                // standard Hund's-rule singlet-above-triplet ordering (`E(S=0) > E(S=1)`) so every
-                // E1-allowed intercombination edge bridges into the same global LS/MQDT gauge.
+                // or `{5_1P1, 4_3D2}`). Synthesize the same-shell pure-LS partner at `lv.nu` with
+                // standard Hund's-rule singlet-above-triplet ordering (`E(S=0) > E(S=1)`) and a
+                // consistent `10^4 / nu^3 cm^-1` exchange-splitting scale so every E1-allowed
+                // intercombination edge bridges into the same global LS/MQDT gauge.
                 let mut synth = lv.clone();
                 synth.s = other_s;
                 synth.ls_singlet_amp = if other_s == 0 { 1.0 } else { 0.0 };
                 synth.ls_triplet_amp = if other_s == 1 { 1.0 } else { 0.0 };
-                let mix_sign = if lv.s == 1 { -1.0 } else { 1.0 };
-                Some((synth, mix_sign))
+                let de_synth = (if lv.s == 1 { -1.0 } else { 1.0 }) * 10_000.0 / nu.powi(3);
+                Some((synth, v_so / de_synth))
             };
             for &(i, k, d_dea) in &table.amplitudes {
                 if d_dea == 0.0 {
@@ -989,33 +1010,43 @@ impl DivalentAtom {
                     // triplet components: in the LS frame used by `coulomb_e1` and the Fano MQDT
                     // models, `<^1L_L | H_SO | ^3L_L> = +(sqrt(L(L+1))/2) zeta > 0`, so mixing of
                     // `|n, L, S, J=L>` with its opposite-spin partner `|n, L, 1-S, J=L>` carries
-                    // sign `sgn(E(S) - E(1-S))` (covering every E1-allowed intercombination edge
-                    // uniformly for both full and partial catalogs).
-                    let term_i = so_partner(lvi).and_then(|(pi, mix_sign)| {
+                    // weight `v_so(L, nu) / (E(S) - E(1-S))`. Single-channel and agreeing-sign
+                    // bridges take priority; opposing-sign edges serve as a deterministic fallback
+                    // when no unambiguous bridge connects two components in a partial catalog.
+                    let term_i = so_partner(lvi).and_then(|(pi, mix_w)| {
                         let c = self.coulomb_e1(&pi, lvk);
-                        (c != 0.0).then_some(mix_sign * c)
+                        (c != 0.0).then_some(mix_w * c)
                     });
-                    let term_k = so_partner(lvk).and_then(|(pk, mix_sign)| {
+                    let term_k = so_partner(lvk).and_then(|(pk, mix_w)| {
                         let c = self.coulomb_e1(lvi, &pk);
-                        (c != 0.0).then_some(mix_sign * c)
+                        (c != 0.0).then_some(mix_w * c)
                     });
-                    let target = match (term_i, term_k) {
-                        (Some(t), None) | (None, Some(t)) => Some(t),
-                        (Some(ti), Some(tk)) if (ti < 0.0) == (tk < 0.0) => Some(ti + tk),
-                        _ => None,
+                    let (target, opposing) = match (term_i, term_k) {
+                        (Some(t), None) | (None, Some(t)) => (Some(t), false),
+                        (Some(ti), Some(tk)) if (ti < 0.0) == (tk < 0.0) => (Some(ti + tk), false),
+                        (Some(ti), Some(tk)) => {
+                            let sum = ti + tk;
+                            let resolved_t = if sum != 0.0 {
+                                sum
+                            } else if lvi.l <= lvk.l {
+                                ti
+                            } else {
+                                tk
+                            };
+                            (Some(resolved_t), true)
+                        }
+                        (None, None) => (None, false),
                     };
                     if let Some(target_e1) = target {
                         let rel = if (target_e1 < 0.0) == (d_dea < 0.0) { 1.0 } else { -1.0 };
                         let w = d_dea.abs();
-                        bridge_adj[i].push((k, rel, w));
-                        bridge_adj[k].push((i, rel, w));
+                        let dst = if opposing { &mut opposing_bridge_adj } else { &mut bridge_adj };
+                        dst[i].push((k, rel, w));
+                        dst[k].push((i, rel, w));
                     }
                 }
             }
             for nbrs in &mut adj {
-                nbrs.sort_by(|a, b| b.2.total_cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
-            }
-            for nbrs in &mut bridge_adj {
                 nbrs.sort_by(|a, b| b.2.total_cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
             }
             let mut signs = vec![0.0_f64; n];
@@ -1031,17 +1062,11 @@ impl DivalentAtom {
                         }
                     }
                 };
-            for start in 0..n {
-                if signs[start] != 0.0 || resolved[start].is_none() {
-                    continue;
-                }
-                signs[start] = 1.0;
-                queue.push_back(start);
-                flood_spin_allowed(&mut signs, &mut queue);
-                while let Some((u, v, rel, _)) = (0..n)
+            let next_bridge = |edges: &[Vec<(usize, f64, f64)>], signs: &[f64]| {
+                (0..n)
                     .filter(|&u| signs[u] != 0.0)
                     .flat_map(|u| {
-                        bridge_adj[u]
+                        edges[u]
                             .iter()
                             .filter(|&&(v, _, _)| signs[v] == 0.0)
                             .map(move |&(v, rel, w)| (u, v, rel, w))
@@ -1049,6 +1074,16 @@ impl DivalentAtom {
                     .max_by(|a, b| {
                         a.3.total_cmp(&b.3).then_with(|| b.0.cmp(&a.0)).then_with(|| b.1.cmp(&a.1))
                     })
+            };
+            for start in 0..n {
+                if signs[start] != 0.0 || resolved[start].is_none() {
+                    continue;
+                }
+                signs[start] = 1.0;
+                queue.push_back(start);
+                flood_spin_allowed(&mut signs, &mut queue);
+                while let Some((u, v, rel, _)) = next_bridge(&bridge_adj, &signs)
+                    .or_else(|| next_bridge(&opposing_bridge_adj, &signs))
                 {
                     signs[v] = signs[u] * rel;
                     queue.push_back(v);

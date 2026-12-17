@@ -425,6 +425,7 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
     let yb_table = crate::LowNE1Table {
         z: 70,
         mass_number: 174,
+        method: Method::DeaEomCcsd,
         config: compact_dea_config(),
         states: vec![
             crate::LowNState {
@@ -522,6 +523,7 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
     let partial_table = crate::LowNE1Table {
         z: 70,
         mass_number: 174,
+        method: Method::DeaEomCcsd,
         config: compact_dea_config(),
         states: vec![
             crate::LowNState {
@@ -579,6 +581,7 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
     let stripped_table = crate::LowNE1Table {
         z: 38,
         mass_number: 88,
+        method: Method::DeaEomCcsd,
         config: compact_dea_config(),
         states: vec![
             crate::LowNState {
@@ -622,6 +625,74 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
         ds1.to_bits(),
         ds2.to_bits(),
         "partnerless partial-catalog 5_1S0-5_3P1 amplitude must be invariant under rephasing: {ds1} vs {ds2}"
+    );
+
+    // Partial catalog containing ONLY `{5_1P1, 4_3D2}` (opposing spin-orbit terms from both
+    // endpoints, with no single-channel bridge) must still resolve deterministically via the
+    // perturbation-weighted opposing-bridge fallback so rephasing leaves the amplitude invariant.
+    let mut opp_data = load_atom("88Sr").unwrap();
+    let opp_mqdt = opp_data.mqdt.as_mut().unwrap();
+    opp_mqdt.low_n_levels_cm.retain(|k, _| k == "5_1P1" || k == "4_3D2");
+    opp_mqdt.single_series.clear();
+    opp_mqdt.coupled_d2 = None;
+    let opp_table = crate::LowNE1Table {
+        z: 38,
+        mass_number: 88,
+        method: Method::DeaEomCcsd,
+        config: compact_dea_config(),
+        states: vec![
+            crate::LowNState {
+                label: Some("4_3D2".into()),
+                j: 2,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 18253.8,
+                e_ref_cm: Some(18253.8),
+                dominant_l: (0, 2),
+                dominant_weight: 0.9,
+                g_j: Some(1.167),
+            },
+            crate::LowNState {
+                label: Some("5_1P1".into()),
+                j: 1,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 21698.5,
+                e_ref_cm: Some(21698.5),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.000),
+            },
+        ],
+        amplitudes: vec![(0, 1, 0.088)],
+        basis_spread_rel: None,
+    };
+    let mut opp_flipped = opp_table.clone();
+    opp_flipped.amplitudes[0].2 = -opp_flipped.amplitudes[0].2;
+    let sr_o1 = DivalentAtom::new(opp_data.clone()).unwrap().with_cache_dir(None);
+    sr_o1.low_n_e1.set(Ok(opp_table)).unwrap();
+    let sr_o2 = DivalentAtom::new(opp_data).unwrap().with_cache_dir(None);
+    sr_o2.low_n_e1.set(Ok(opp_flipped)).unwrap();
+    let do1 = sr_o1.reduced_e1(&level(&sr_o1, "5_1P1"), &level(&sr_o1, "4_3D2"));
+    let do2 = sr_o2.reduced_e1(&level(&sr_o2, "5_1P1"), &level(&sr_o2, "4_3D2"));
+    assert_eq!(
+        do1.to_bits(),
+        do2.to_bits(),
+        "opposing-term partial-catalog 5_1P1-4_3D2 amplitude must be invariant under rephasing: {do1} vs {do2}"
+    );
+    // Also check with the full 88Sr AtomData (resolved opposite-spin partners `5_3P1` and `4_1D2`)
+    // when the table itself contains only `{5_1P1, 4_3D2}`.
+    let sr_f1 = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    sr_f1.low_n_e1.set(Ok(sr_o1.low_n_e1_table().as_ref().unwrap().clone())).unwrap();
+    let sr_f2 = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    sr_f2.low_n_e1.set(Ok(sr_o2.low_n_e1_table().as_ref().unwrap().clone())).unwrap();
+    let df1 = sr_f1.reduced_e1(&level(&sr_f1, "5_1P1"), &level(&sr_f1, "4_3D2"));
+    let df2 = sr_f2.reduced_e1(&level(&sr_f2, "5_1P1"), &level(&sr_f2, "4_3D2"));
+    assert!(do1.abs() > 0.0 && df1.abs() > 0.0);
+    assert_eq!(
+        df1.to_bits(),
+        df2.to_bits(),
+        "resolved opposing-term 5_1P1-4_3D2 amplitude must be invariant under rephasing: {df1} vs {df2}"
     );
 
     // Switching cache directories must reset `low_n_e1_phases` alongside `low_n_e1` so a newly

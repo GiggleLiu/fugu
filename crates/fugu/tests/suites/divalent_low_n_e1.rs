@@ -306,6 +306,7 @@ fn test_catalog_rates_use_measured_order_and_splitting() {
     let mut t = LowNE1Table {
         z: 38,
         mass_number: 88,
+        method: fugu::Method::DeaEomCcsd,
         config: LowNE1Config::default(),
         states: vec![state("5_1S0", 0, 10.0, 20.0), state("5_1P1", 1, 20.0, 10.0)],
         amplitudes: vec![(0, 1, -1.0)],

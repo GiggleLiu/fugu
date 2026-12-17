@@ -350,3 +350,46 @@ fn test_dominant_2p_phase_breaks_exact_ties_by_first_configuration() {
     assert!(right_flip[0] > 0.0 && right_flip[1] < 0.0);
     assert!(left_flip[0] > 0.0 && left_flip[1] < 0.0);
 }
+
+#[test]
+fn test_low_n_e1_table_preserves_legacy_method_provenance() {
+    let legacy_sr_json = r#"{
+        "z": 38,
+        "mass_number": 88,
+        "config": {
+            "r_max": 26.0,
+            "n_spans": 36,
+            "l_max": 6,
+            "n_orb_per_kappa": 12,
+            "n_roots_per_sector": 6,
+            "dress_rpa": true,
+            "rpa_at_transition": false,
+            "brueckner_z_norm": true,
+            "id_tolerance_cm": 800.0,
+            "estimate_spread": false
+        },
+        "states": [
+            {
+                "label": "5_1S0",
+                "j": 0,
+                "parity": 0,
+                "root": 0,
+                "e_ci_cm": 0.0,
+                "e_ref_cm": 0.0,
+                "dominant_l": [0, 0],
+                "dominant_weight": 0.95
+            }
+        ],
+        "amplitudes": [],
+        "basis_spread_rel": null
+    }"#;
+    let legacy: LowNE1Table = serde_json::from_str(legacy_sr_json).unwrap();
+    assert_eq!(legacy.method(), crate::Method::DcbCi);
+    assert_eq!(legacy.states[0].g_j, None);
+
+    let mut dea = legacy.clone();
+    dea.method = crate::Method::DeaEomCcsd;
+    let roundtrip: LowNE1Table =
+        serde_json::from_str(&serde_json::to_string(&dea).unwrap()).unwrap();
+    assert_eq!(roundtrip.method(), crate::Method::DeaEomCcsd);
+}
