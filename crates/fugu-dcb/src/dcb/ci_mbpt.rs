@@ -3850,13 +3850,15 @@ pub fn solve_sector_1o_with_open_core(
 }
 
 fn brentq_clock<F: FnMut(f64) -> f64>(mut f: F, a: f64, b: f64, tol: f64) -> f64 {
-    if f(a).abs() < tol {
+    let fa = f(a);
+    if fa.abs() < tol {
         return a;
     }
-    if f(b).abs() < tol {
+    let fb = f(b);
+    if fb.abs() < tol {
         return b;
     }
-    crate::numerics::brentq(f, a, b, tol, 80)
+    crate::numerics::brentq_with_endpoints(f, a, b, fa, fb, tol, 80)
 }
 
 /// Solve pure ab initio four-component relativistic divalent clock structure, E1 dipoles,

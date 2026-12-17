@@ -11,7 +11,7 @@ pub use fugu_core::constants;
 pub mod core_df;
 #[cfg(feature = "dcb")]
 pub mod dcb;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "dcb"))]
 pub(crate) use fugu_core::disk_cache;
 pub mod divalent;
 pub use fugu_core::fedvr;

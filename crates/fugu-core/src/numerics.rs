@@ -4,26 +4,40 @@ use std::f64::consts::PI;
 
 use colmat::Mat;
 
+/// Default Casimir-Polder rational mapping scale `xi_0` in Hartree (`0.25 Ha`).
+pub const CASIMIR_POLDER_XI0_AU: f64 = 0.25;
+
+#[inline]
+fn same_nonzero_sign(x: f64, y: f64) -> bool {
+    (x > 0.0 && y > 0.0) || (x < 0.0 && y < 0.0)
+}
+
+#[inline]
+fn opposite_or_zero_sign(x: f64, y: f64) -> bool {
+    (x >= 0.0 && y <= 0.0) || (x <= 0.0 && y >= 0.0)
+}
+
 /// Wrap `x` modulo `1` into `[-0.5, 0.5)`.
 #[inline]
 pub fn wrap_half(x: f64) -> f64 {
     (x + 0.5).rem_euclid(1.0) - 0.5
 }
 
-/// Classic Brent's root-finding algorithm on a sign-changing bracket `[a, b]`.
+/// Classic Brent's root-finding algorithm on a sign-changing bracket `[a, b]` using
+/// pre-evaluated endpoint values `fa = f(a)` and `fb = f(b)`.
 ///
-/// If `f(a)` and `f(b)` have the same sign, returns the midpoint `0.5 * (a + b)` without
+/// If `fa` and `fb` have the same strict sign, returns the midpoint `0.5 * (a + b)` without
 /// iterating.
-pub fn brentq(
+pub fn brentq_with_endpoints(
     mut f: impl FnMut(f64) -> f64,
     mut a: f64,
     mut b: f64,
+    mut fa: f64,
+    mut fb: f64,
     tol: f64,
     max_iters: usize,
 ) -> f64 {
-    let mut fa = f(a);
-    let mut fb = f(b);
-    if fa * fb > 0.0 {
+    if same_nonzero_sign(fa, fb) {
         return 0.5 * (a + b);
     }
     let mut c = a;
@@ -31,7 +45,7 @@ pub fn brentq(
     let mut d = b - a;
     let mut e = d;
     for _ in 0..max_iters {
-        if fb * fc > 0.0 {
+        if same_nonzero_sign(fb, fc) {
             c = a;
             fc = fa;
             d = b - a;
@@ -92,9 +106,20 @@ pub fn brentq(
     b
 }
 
+/// Classic Brent's root-finding algorithm on a sign-changing bracket `[a, b]`.
+///
+/// If `f(a)` and `f(b)` have the same sign, returns the midpoint `0.5 * (a + b)` without
+/// iterating.
+pub fn brentq(mut f: impl FnMut(f64) -> f64, a: f64, b: f64, tol: f64, max_iters: usize) -> f64 {
+    let fa = f(a);
+    let fb = f(b);
+    brentq_with_endpoints(f, a, b, fa, fb, tol, max_iters)
+}
+
 /// Pole-safe bisection root finder on a sign-changing bracket `[a, b]`.
 ///
-/// Returns `0.5 * (a + b)` immediately when `f(a) * f(b) > 0.0`.
+/// Uses explicit sign comparisons (never `fa * fm`) so tiny nonzero residuals cannot underflow.
+/// Returns `0.5 * (a + b)` immediately when `f(a)` and `f(b)` share the same strict sign.
 pub fn bisect(
     mut f: impl FnMut(f64) -> f64,
     mut a: f64,
@@ -105,7 +130,7 @@ pub fn bisect(
 ) -> f64 {
     let mut fa = f(a);
     let fb = f(b);
-    if fa * fb > 0.0 {
+    if same_nonzero_sign(fa, fb) {
         return 0.5 * (a + b);
     }
     for _ in 0..max_iters {
@@ -114,7 +139,7 @@ pub fn bisect(
         if fm.abs() <= f_tol || (b - a).abs() < tol {
             return m;
         }
-        if fa * fm <= 0.0 {
+        if opposite_or_zero_sign(fa, fm) {
             b = m;
         } else {
             a = m;

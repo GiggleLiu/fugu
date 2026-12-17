@@ -12,10 +12,8 @@ use serde::{Deserialize, Serialize};
 
 use super::{driver::closed_shell_reference, CcConfig, EeResponse};
 use crate::dcb::dirac_fock::{validate_closed_core, DcbConfig};
-use crate::numerics::casimir_polder_integral;
+use crate::numerics::{casimir_polder_integral, CASIMIR_POLDER_XI0_AU};
 use crate::Method;
-
-const CASIMIR_POLDER_XI0_AU: f64 = 0.3;
 
 fn casimir_polder_grid(n: usize) -> (Vec<f64>, Vec<f64>) {
     crate::numerics::casimir_polder_grid(n, CASIMIR_POLDER_XI0_AU)

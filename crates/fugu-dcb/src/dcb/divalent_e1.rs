@@ -356,7 +356,6 @@ pub fn solve_low_n_e1(
     Ok(table)
 }
 
-#[cfg(not(target_arch = "wasm32"))]
 fn expected_low_n_e1_method(z: u32) -> crate::Method {
     if z == 2 {
         crate::Method::DcbCi

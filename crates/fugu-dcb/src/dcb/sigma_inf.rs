@@ -2782,7 +2782,7 @@ pub struct DcbImagPolCurve {
 
 /// Number of Casimir–Polder quadrature nodes used by the four-component driver.
 pub const DCB_CASIMIR_POLDER_NODES: usize = 48;
-const CASIMIR_POLDER_XI0_AU: f64 = 0.25;
+use crate::numerics::CASIMIR_POLDER_XI0_AU;
 
 /// Map Gauss–Legendre nodes to ξ = ξ₀(1+t)/(1−t) and include dξ/dt in the weights.
 pub(crate) fn casimir_polder_grid(n: usize) -> (Vec<f64>, Vec<f64>) {
