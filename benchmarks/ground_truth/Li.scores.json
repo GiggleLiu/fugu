@@ -3059,6 +3059,7 @@
       "s_ref": 0.017,
       "calc": -37.319712934872896,
       "method": [
+        "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,
@@ -3079,6 +3080,7 @@
       "s_ref": 0.33,
       "calc": -37.319712934872896,
       "method": [
+        "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,
@@ -3099,6 +3101,7 @@
       "s_ref": 0.42,
       "calc": -37.29898185921023,
       "method": [
+        "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,

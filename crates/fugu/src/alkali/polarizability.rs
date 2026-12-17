@@ -3,6 +3,69 @@
 use super::*;
 
 impl AlkaliAtom {
+    /// Validate FE-DVR cavity and energy-threshold eligibility for lowest-valence Sternheimer
+    /// polarizability, returning `(idx0, e0_mu, omega_mu, mass_scale)`.
+    pub(super) fn low_n_sternheimer_state(
+        &self,
+        n: usize,
+        l: usize,
+        j: f64,
+        omega_au: f64,
+        de_hfs_au: f64,
+    ) -> Option<(usize, f64, f64, f64)> {
+        if l > 2 || n != self.data.n_base(l) {
+            return None;
+        }
+        let kap0 = kappa_for(l, j);
+        let (ev0, _) = self.low_spec.get(&(l, kap0))?;
+        let idx0 = n.checked_sub(l + 1)?;
+        if idx0 >= ev0.len() || ev0[idx0] >= 0.0 {
+            return None;
+        }
+        let mass_scale =
+            if self.core.orbitals.is_empty() { 1.0 } else { HA_TO_CM / self.data.hartree_mu_cm() };
+        let omega_mu = omega_au * mass_scale;
+        let de_hfs_mu = de_hfs_au * mass_scale;
+        let e0 = ev0[idx0] + de_hfs_mu;
+        // For excited states, stay cleanly below the box ionization threshold so real-frequency
+        // Sternheimer does not hit discretized positive-energy box pseudostates.
+        if l > 0 && e0 + omega_mu >= -5.0e-3 {
+            return None;
+        }
+        Some((idx0, e0, omega_mu, mass_scale))
+    }
+
+    /// Calibration and model provenance methods actually used for channel `(l, j)` in low-`n`
+    /// Sternheimer polarizability.
+    fn sternheimer_channel_methods(&self, l: usize, j: f64) -> Vec<Method> {
+        if self.core.orbitals.is_empty() {
+            return Vec::new();
+        }
+        let n0 = self.data.n_base(l);
+        if l <= 2 {
+            if !self.calibrate_brueckner {
+                return Vec::new();
+            }
+            let lbl = format!("{}{}{}/2", n0, l_letter(l), (2.0 * j).round() as i32);
+            let has_anchor = self
+                .data
+                .quantum_defects
+                .as_ref()
+                .is_some_and(|qd| qd.low_n_anchors.contains_key(&lbl));
+            if has_anchor {
+                self.level(n0, l, j).methods
+            } else {
+                Vec::new()
+            }
+        } else {
+            let mut methods = vec![Method::OneElectronModelPotential];
+            if self.calibrate_brueckner {
+                Method::extend(&mut methods, self.level(n0, l, j).methods);
+            }
+            methods
+        }
+    }
+
     /// Continuum-complete low-`n` dynamic scalar, vector, and tensor polarizability
     /// `(alpha_scalar, alpha_vector, alpha_tensor, alpha_core)` in `a0^3`, solved via exact
     /// FE-DVR Sternheimer equations `(H_{l' j'} - E_0 +- omega) psi^(+-) = d_RPA * psi_0`
@@ -22,32 +85,13 @@ impl AlkaliAtom {
         dv_rpa: &[f64],
         rpa_u: &[crate::core_df::RpaResponseChannel],
     ) -> Option<(f64, f64, f64, f64)> {
-        if l > 2 || n != self.data.n_base(l) {
-            return None;
-        }
+        let (idx0, e0, omega_mu, mass_scale) =
+            self.low_n_sternheimer_state(n, l, j, omega_au, de_hfs_au)?;
         let kap0 = kappa_for(l, j);
-        let (ev0, v0) = self.low_spec.get(&(l, kap0))?;
-        let idx0 = n.checked_sub(l + 1)?;
-        if idx0 >= ev0.len() || ev0[idx0] >= 0.0 {
-            return None;
-        }
+        let (_, v0) = self.low_spec.get(&(l, kap0))?;
         let n_grid = self.grid.n();
         let psi0_slice = crate::linalg::mat_col_as_slice(v0, idx0);
         let is_ground = l == 0;
-
-        // The FE-DVR channel Hamiltonians are calibrated in reduced-mass Hartree units (`2 * R_mu`),
-        // so convert external optical frequency and HFS shift into the same reduced-mass energy units.
-        let mass_scale =
-            if self.core.orbitals.is_empty() { 1.0 } else { HA_TO_CM / self.data.hartree_mu_cm() };
-        let omega_mu = omega_au * mass_scale;
-        let de_hfs_mu = de_hfs_au * mass_scale;
-
-        let e0 = ev0[idx0] + de_hfs_mu;
-        // For excited states, stay cleanly below the box ionization threshold so real-frequency
-        // Sternheimer does not hit discretized positive-energy box pseudostates.
-        if !is_ground && e0 + omega_mu >= -5.0e-3 {
-            return None;
-        }
         let zero_dv = vec![0.0; n_grid];
 
         let c_scalar = 1.0 / (3.0 * (2.0 * j + 1.0));
@@ -122,15 +166,21 @@ impl AlkaliAtom {
                     m_plus[(i, i)] -= e0 + omega_mu;
                     m_minus[(i, i)] -= e0 - omega_mu;
                 }
-                // Bare-nucleus nonrelativistic hydrogen has exact l-degeneracy for n >= 2;
-                // project out degenerate states at omega == 0 to match SOS convention.
-                if self.core.orbitals.is_empty() && omega_mu.abs() < 1.0e-12 {
+                // Bare-nucleus nonrelativistic hydrogen has exact analytic l-degeneracy for n >= 2
+                // (E_{n,l'} == E_{n,l}). Separate the degenerate subspace analytically at all
+                // frequencies so tiny numerical eigenvalue residuals (~1e-13 Ha) never contaminate
+                // scalar/tensor cancellation at low omega, while preserving the exact physical
+                // Delta = 0 vector response (-w_1 * d^2 / omega).
+                if self.core.orbitals.is_empty() {
                     if let Some((ev_p, v_p)) = self.low_spec.get(&(lp, kap)) {
                         for (m, &em) in ev_p.iter().enumerate() {
                             if (em - e0).abs() < 1.0e-10 {
                                 let pm = crate::linalg::mat_col_as_slice(v_p, m);
                                 let dot: f64 =
                                     pm.iter().zip(rhs_proj.iter()).map(|(&a, &b)| a * b).sum();
+                                if omega_mu > 0.0 {
+                                    alpha_vec -= c_vec * dot * dot / omega_mu;
+                                }
                                 for i in 0..n_grid {
                                     rhs_proj[i] -= dot * pm[i];
                                 }
@@ -395,9 +445,8 @@ impl AlkaliAtom {
         omega_au: f64,
         de_hfs_au: f64,
     ) -> Option<(f64, f64, f64, f64)> {
-        if l > 2 || n != self.data.n_base(l) {
-            return None;
-        }
+        // Check cavity and ionization-threshold eligibility BEFORE solving dynamic core RPA.
+        self.low_n_sternheimer_state(n, l, j, omega_au, de_hfs_au)?;
         if omega_au.abs() < 1.0e-12 {
             self.low_n_dynamic_pol_full_with_rpa(
                 n,
@@ -690,6 +739,29 @@ impl AlkaliAtom {
             if let Some((a0, av, a2, a_core)) =
                 self.low_n_dynamic_pol_full_au(n, l, j, omega_au, de_hfs)
             {
+                let mut methods = if l == 0 {
+                    if de_hfs != 0.0 {
+                        vec![Method::StoredCatalog, Method::AngularAlgebra]
+                    } else {
+                        Vec::new()
+                    }
+                } else {
+                    let mut m = self.sternheimer_channel_methods(l, j);
+                    for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
+                        for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
+                            if jp > 0.0 && (jp - j).abs() <= 1.0 + 1.0e-9 {
+                                Method::extend(&mut m, self.sternheimer_channel_methods(lp, jp));
+                            }
+                        }
+                    }
+                    m
+                };
+                Method::extend(&mut methods, [Method::SternheimerRpa]);
+                let method = if l == 0 || self.core.orbitals.is_empty() {
+                    "sternheimer_rpa_continuum"
+                } else {
+                    "sternheimer_rpa_continuum_excited"
+                };
                 return PolarizabilityResult {
                     species: self.data.species.clone(),
                     state: lbl,
@@ -699,12 +771,8 @@ impl AlkaliAtom {
                     alpha_vector_au: av,
                     alpha_tensor_au: a2,
                     alpha_core_au: a_core,
-                    methods: if de_hfs != 0.0 {
-                        vec![Method::StoredCatalog, Method::AngularAlgebra, Method::SternheimerRpa]
-                    } else {
-                        vec![Method::SternheimerRpa]
-                    },
-                    method: "sternheimer_rpa_continuum".to_string(),
+                    methods,
+                    method: method.to_string(),
                 };
             }
         }

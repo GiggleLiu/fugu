@@ -54,7 +54,7 @@
       "status": "pass",
       "reference": 7.47,
       "s_ref": 0.07,
-      "calc": 7.393602500723543,
+      "calc": 7.393602500722772,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -1417,7 +1417,7 @@
       "status": "info",
       "reference": 0.0547,
       "s_ref": null,
-      "calc": 0.05591050319000779,
+      "calc": 0.05591050318999907,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -1438,7 +1438,7 @@
       "status": "fail",
       "reference": 0.05502,
       "s_ref": 0.00008,
-      "calc": 0.05591050319000779,
+      "calc": 0.05591050318999907,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -1459,7 +1459,7 @@
       "status": "info",
       "reference": 0.9453,
       "s_ref": null,
-      "calc": 0.9440894968099922,
+      "calc": 0.9440894968100009,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -1480,7 +1480,7 @@
       "status": "fail",
       "reference": 0.94498,
       "s_ref": 0.00008,
-      "calc": 0.9440894968099922,
+      "calc": 0.9440894968100009,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -1501,7 +1501,7 @@
       "status": "fail",
       "reference": 17.175,
       "s_ref": 0.027,
-      "calc": 16.88572706279483,
+      "calc": 16.885727062797613,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -1522,7 +1522,7 @@
       "status": "info",
       "reference": 17.27,
       "s_ref": null,
-      "calc": 16.885727062794846,
+      "calc": 16.885727062797635,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -1713,6 +1713,9 @@
       "s_ref": 0.0071,
       "calc": -4.741063272772902,
       "method": [
+        "stored_catalog",
+        "one_electron_model_potential",
+        "dirac_bloch_qdt",
         "sternheimer_rpa"
       ],
       "s_calc": null,
@@ -1733,6 +1736,9 @@
       "s_ref": 0.002,
       "calc": -4.741063272772902,
       "method": [
+        "stored_catalog",
+        "one_electron_model_potential",
+        "dirac_bloch_qdt",
         "sternheimer_rpa"
       ],
       "s_calc": null,
@@ -1753,6 +1759,9 @@
       "s_ref": 0.012,
       "calc": -28.755025596851603,
       "method": [
+        "stored_catalog",
+        "one_electron_model_potential",
+        "dirac_bloch_qdt",
         "sternheimer_rpa"
       ],
       "s_calc": null,

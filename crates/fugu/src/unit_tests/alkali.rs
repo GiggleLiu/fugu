@@ -535,6 +535,32 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     assert!((a0_st - a0_ref).abs() < 1.0e-8, "scalar {a0_st} vs {a0_ref}");
     assert!((a1_st - a1_ref).abs() < 1.0e-8, "vector {a1_st} vs {a1_ref}");
     assert!((a2_st - a2_ref).abs() < 1.0e-8, "tensor {a2_st} vs {a2_ref}");
+
+    // Low-frequency limit (wavelength = 1e10 nm, omega ~ 4.56e-9 au): degenerate 2S-2P
+    // subspace must separate cleanly so scalar/tensor converge smoothly to 176 / -20 while
+    // retaining the exact -w1 * |<2S1/2 || d || 2P3/2>|^2 / omega vector term.
+    let low_f = h.polarizability(2, 1, 1.5, None, 1.0e10);
+    assert_eq!(low_f.method, "sternheimer_rpa_continuum");
+    assert_eq!(low_f.methods, vec![Method::SternheimerRpa]);
+    assert!(
+        (low_f.alpha_scalar_au - 176.0).abs() < 1.0e-5,
+        "1H 2P3/2 low-omega scalar={:.8} != 176",
+        low_f.alpha_scalar_au
+    );
+    assert!(
+        (low_f.alpha_tensor_au - (-20.0)).abs() < 1.0e-5,
+        "1H 2P3/2 low-omega tensor={:.8} != -20",
+        low_f.alpha_tensor_au
+    );
+    let d_2s_2p3 = h.reduced_e1(2, 0, 0.5, 2, 1, 1.5);
+    let expected_vec =
+        -vector_polarizability_weight(1.5, 0.5) * d_2s_2p3 * d_2s_2p3 / low_f.omega_au;
+    assert!(
+        (low_f.alpha_vector_au - expected_vec).abs() / expected_vec.abs() < 1.0e-8,
+        "1H 2P3/2 low-omega vector={:.6e} vs exact {:.6e}",
+        low_f.alpha_vector_au,
+        expected_vec
+    );
 }
 
 #[test]
@@ -633,7 +659,25 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     assert!(e4f > -0.5 && e4f < -0.05, "Sr+ 4F5/2 lowest eigenvalue unphysical: {e4f}");
     let pol_4d = sr.polarizability(4, 2, 2.5, None, 0.0);
     let pol_5s = sr.polarizability(5, 0, 0.5, None, 0.0);
-    assert_eq!(pol_4d.method, "sternheimer_rpa_continuum");
+    assert_eq!(pol_4d.method, "sternheimer_rpa_continuum_excited");
+    assert!(
+        pol_4d.methods.contains(&Method::StoredCatalog)
+            && pol_4d.methods.contains(&Method::DiracBlochQdt)
+            && pol_4d.methods.contains(&Method::OneElectronModelPotential)
+            && pol_4d.methods.contains(&Method::SternheimerRpa),
+        "expected Sr+ 4D5/2 calibration + DFCP f-channel provenance, got {:?}",
+        pol_4d.methods
+    );
+    let unc_4d = crate::uncertainty::polarizability_unc(4, &pol_4d);
+    assert_eq!(
+        unc_4d.components.as_ref().unwrap().model_discrepancy_status,
+        crate::uncertainty::ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
+    );
+    // Above the box ionization threshold (omega > |e0|), excited states fall back cleanly
+    // without running Sternheimer on positive-energy box pseudostates.
+    assert!(na.low_n_sternheimer_state(3, 1, 1.5, 0.15, 0.0).is_none());
+    let na_uv = na.polarizability(3, 1, 1.5, None, 300.0);
+    assert_eq!(na_uv.method, "sum_rule_subtracted_rydberg");
     assert!(
         pol_4d.alpha_scalar_au > 50.0 && pol_4d.alpha_scalar_au < 75.0,
         "Sr+ 4D5/2 alpha_0 out of physical range: {}",

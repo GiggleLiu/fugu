@@ -139,10 +139,11 @@
       "s_ref": 0.07,
       "calc": 90.07666376208634,
       "method": [
+        "stored_catalog",
         "sternheimer_rpa"
       ],
-      "s_calc": 0.360365,
-      "pull": 0.42676,
+      "s_calc": 0.540499,
+      "pull": 0.28745,
       "absolute_miss": 0.156664,
       "r": 2.23805
     },

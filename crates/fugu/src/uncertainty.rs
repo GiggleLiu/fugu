@@ -895,6 +895,32 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
                 pole_proximity: None,
             }),
         }
+    } else if pol.method == "sternheimer_rpa_continuum_excited" {
+        // Excited lowest-valence P/D states use continuum Sternheimer + RPA (plus DFCP f channels
+        // for D states); keep the 0.6% excited-state estimate without claiming ground-state calibration.
+        let rel = 0.006;
+        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).hypot(core_unc);
+        PolarizabilityUncertainty {
+            alpha_scalar_au_unc: scalar_unc,
+            alpha_core_au_unc: core_unc,
+            rel_unc: if pol.alpha_scalar_au.abs() > 0.0 {
+                scalar_unc / pol.alpha_scalar_au.abs()
+            } else {
+                rel
+            },
+            basis: "excited-state continuum Sternheimer + RPA (0.6% uncalibrated; omitted triples/f-channel discrepancy unquantified)".to_string(),
+            caveat: Some(
+                "excited-state model discrepancy is unquantified; not calibrated to the ground-state 0.4% band"
+                    .to_string(),
+            ),
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: Some(core_unc),
+                truncation_unc: None,
+                model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                pole_proximity: None,
+            }),
+        }
     } else {
         // Patenotte sum-rule subtracted Rydberg polarizability.
         let rel = 0.006;
