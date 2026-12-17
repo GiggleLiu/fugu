@@ -1690,7 +1690,11 @@ pub fn eval_ea_ccsdt1b_feedback(
         }
     }
 
-    let mut delta_r2 = DoublesTensor::zeros(cs.k_max, 1, nc, nv);
+    let mut delta_r2 = if compute_r2 {
+        DoublesTensor::zeros(cs.k_max, 1, nc, nv)
+    } else {
+        DoublesTensor::zeros(0, 0, 0, 0)
+    };
     if compute_r2 && !adj_s2_j.is_empty() {
         // Antisymmetrize `adj_s2_j` in `(s, r)` so `tilde(delta_r2) == 2 * delta_r2` cleanly,
         // then transform back to `k`-coupled `delta_r2(k, 0, ib, ps, pr)` via exact 6j orthogonality.
