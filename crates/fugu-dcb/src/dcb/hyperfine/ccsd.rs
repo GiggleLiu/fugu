@@ -1,12 +1,10 @@
-//! Active-space hyperfine matrices and the linked SD magnetic functional.
+//! Active-space hyperfine operator matrices on four-component DKB spinors.
 
 use super::operator::{
     e2_hfs_angular, m1_angular, quadrupole_integral, quadrupole_weights, radial_integral,
     radial_weights, NuclearMagnetizationModel, NuclearQuadrupoleModel,
 };
-use crate::dcb::all_order::{
-    linked_rank_one_blocks, ActiveOrb, CoulombSpace, LccsdCore, LccsdValence, OperatorParity,
-};
+use crate::dcb::all_order::{ActiveOrb, CoulombSpace};
 use crate::dcb::dirac_fock::DiracFockAtom;
 
 /// Bare electronic M1 tensor on the active spinors, indexed as
@@ -66,55 +64,6 @@ fn reduced_matrix_on_orbs(
         }
     }
     matrix
-}
-
-/// Signed reduced electronic matrix element and topology-resolved insertions.
-/// All fields except `normalized` and `norm_factor` are unnormalized.
-#[derive(Clone, Debug)]
-pub struct M1CcsdBlocks {
-    /// Connected numerator blocks in bra/ket order [1, T1, T2, S1, S2].
-    pub blocks: [[f64; 5]; 5],
-    /// Insertion on a particle line between valence doubles in block (4,4).
-    pub valence_particle: f64,
-    /// Insertion on a core hole between valence doubles in block (4,4).
-    pub valence_hole: f64,
-    /// Internal particle-line insertion between core doubles in block (2,2).
-    pub core_particle: f64,
-    /// Internal hole-line insertion between core doubles in block (2,2).
-    pub core_hole: f64,
-    /// Sum of the 25 signed blocks, in inverse squared Bohr radii.
-    pub numerator: f64,
-    /// Linked normalization 1 / sqrt((1 + N_w)(1 + N_v)).
-    pub norm_factor: f64,
-    /// Normalized reduced matrix element, in inverse squared Bohr radii.
-    pub normalized: f64,
-}
-
-/// Evaluate the linked SD matrix-element functional with the supplied core
-/// and valence amplitudes. Use `solve_ccsd_core` and `solve_ccsd_valence`
-/// for nonlinear CCSD amplitudes. The structure-radiation numerator is all
-/// of (4,4) plus the internal insertions `core_particle + core_hole` from
-/// (2,2). The rest of (2,2) contains the external-leg blocking contractions.
-pub fn m1_ccsd_blocks(
-    cs: &CoulombSpace,
-    z_m1: &[f64],
-    core: &LccsdCore,
-    w: &LccsdValence,
-    v: &LccsdValence,
-) -> M1CcsdBlocks {
-    let raw = linked_rank_one_blocks(cs, z_m1, OperatorParity::Even, core, w, v);
-    let numerator = raw.blocks.iter().flatten().sum::<f64>();
-    let norm_factor = ((1.0 + w.norm_n_v) * (1.0 + v.norm_n_v)).sqrt().recip();
-    M1CcsdBlocks {
-        blocks: raw.blocks,
-        valence_particle: raw.valence_particle,
-        valence_hole: raw.valence_hole,
-        core_particle: raw.core_particle,
-        core_hole: raw.core_hole,
-        numerator,
-        norm_factor,
-        normalized: numerator * norm_factor,
-    }
 }
 
 #[cfg(test)]

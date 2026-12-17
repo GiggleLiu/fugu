@@ -16,8 +16,6 @@ mod divalent_low_n_e1;
 mod divalent_rydberg;
 #[path = "suites/divalent_spectra.rs"]
 mod divalent_spectra;
-#[path = "suites/energy_matched_response.rs"]
-mod energy_matched_response;
 #[path = "suites/high_l_spectra.rs"]
 mod high_l_spectra;
 #[path = "suites/ion_lifetimes.rs"]

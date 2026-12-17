@@ -1,51 +1,10 @@
-use super::rank_one::{lccsd_reduced_e1_blocks, partition_vertex};
+use super::rank_one::lccsd_reduced_e1_blocks;
 use super::*;
 use crate::angular::wigner3j;
 use crate::dcb::dirac_fock::DcbConfig;
 
-#[test]
-fn test_ccsd_vertex_singles_only_has_no_residual_correction() {
-    let mut blocks = [[0.; 5]; 5];
-    blocks[0][0] = -3.;
-    blocks[3][3] = 0.5;
-    blocks[3][4] = -0.25;
-    let factor = 1. / (1.25_f64 * 1.0625).sqrt();
-    let full = LccsdDipoleResult {
-        blocks,
-        core_double_internal: 0.,
-        z_df: -3.,
-        z_core_pol: 0.,
-        z_brueckner: 0.,
-        z_higher_and_sr: 0.25,
-        numerator: -2.75,
-        norm_factor: factor,
-        d_sd_au: -2.75 * factor,
-    };
-    let line = partition_vertex(full, &[0.5], &[-0.25]);
-    assert_eq!([line.z_sr, line.z_n, line.unresolved], [0.; 3]);
-    assert_eq!(line.common, line.full.d_sd_au);
-}
-
-#[test]
-fn test_ccsd_vertex_rejects_unconverged_core() {
-    let mut dc = DcbConfig::coulomb_only(3, Some(7), 1);
-    dc.n_spans = 20;
-    dc.l_max = 1;
-    let df = DiracFockAtom::solve(dc);
-    let cfg = LccsdConfig {
-        l_max: 1,
-        k_max: 2,
-        n_virt_per_kappa: 3,
-        max_iters: 1,
-        tol: 1e-14,
-        ..LccsdConfig::default()
-    };
-    let error = principal_ccsd_vertex(&df, &cfg).unwrap_err();
-    assert!(error.contains("CCSD core failed after 1 iterations"), "{error}");
-}
-
 /// Slater determinant matrix element of the one-electron operator in the supplied m basis.
-pub(in crate::dcb) fn fock_one_body(
+fn fock_one_body(
     n_so: usize,
     operator: &[f64],
     st_w: &BTreeMap<u32, f64>,
@@ -83,16 +42,6 @@ pub(in crate::dcb) fn fock_one_body(
     acc
 }
 
-#[derive(PartialEq)]
-enum OracleTensor {
-    ElectricDipole,
-    MagneticHyperfine,
-}
-
-pub(in crate::dcb) fn verify_m1_fock_space_oracle(label: &str, z: u32, mass: u32, n_virt: usize) {
-    verify_fock_space_oracle(label, z, Some(mass), 1, n_virt, 2, OracleTensor::MagneticHyperfine);
-}
-
 fn verify_fock_space_oracle(
     label_atom: &str,
     z: u32,
@@ -100,7 +49,6 @@ fn verify_fock_space_oracle(
     l_max: usize,
     n_virt_per_kappa: usize,
     k_max: usize,
-    tensor: OracleTensor,
 ) {
     let mut df_cfg = DcbConfig::coulomb_only(z, mass_number, 1);
     df_cfg.l_max = l_max;
@@ -662,18 +610,6 @@ fn verify_fock_space_oracle(
     let parts_s = build_fock_parts(Some(iv_s), &s1_s, &s2_s);
     let parts_p1 = build_fock_parts(Some(iv_p1), &s1_p1, &s2_p1);
     let parts_p3 = build_fock_parts(Some(iv_p3), &s1_p3, &s2_p3);
-    if tensor == OracleTensor::MagneticHyperfine {
-        use crate::dcb::hyperfine::ccsd_oracle::{check_m1_blocks, FockValence};
-        let core_parts = build_fock_parts(None, &[], &[]);
-        let magnetic_orbitals: Vec<_> = so.iter().map(|o| (o.rad, o.m2)).collect();
-        let states = [
-            FockValence { spin_orbital: so_virt[iv_s], amplitudes: &val_s, parts: &parts_s },
-            FockValence { spin_orbital: so_virt[iv_p1], amplitudes: &val_p1, parts: &parts_p1 },
-            FockValence { spin_orbital: so_virt[iv_p3], amplitudes: &val_p3, parts: &parts_p3 },
-        ];
-        check_m1_blocks(label_atom, &df, &cs, &core, &magnetic_orbitals, &core_parts, &states);
-        return;
-    }
     let d_p1_s = lccsd_reduced_e1(&cs, &core, &val_p1, &val_s);
     let d_p3_s = lccsd_reduced_e1(&cs, &core, &val_p3, &val_s);
     // Exact unreduced dipole d_{pq} = <p | r C_{1, 0} | q>
@@ -1137,7 +1073,7 @@ fn verify_fock_space_oracle(
 /// projection to `< 1e-11` on Li (`s/p` and `s/p/d`) AND Na (`1s/2s/2p` multi-shell core).
 #[test]
 fn test_spherical_tensor_lccsd_matches_exact_spin_orbital_oracle_to_1e_11() {
-    verify_fock_space_oracle("7Li(sp)", 3, Some(7), 1, 3, 2, OracleTensor::ElectricDipole);
+    verify_fock_space_oracle("7Li(sp)", 3, Some(7), 1, 3, 2);
 }
 
 /// Zero-algebra bitmask Fock-space oracle verifying the exact spin-orbital closed-shell

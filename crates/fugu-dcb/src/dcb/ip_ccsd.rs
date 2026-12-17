@@ -1463,42 +1463,6 @@ impl IpHoleSelfEnergy {
         }
         Ok((sig, dsig))
     }
-
-    /// Evaluate the exact `n1 x n1` folded `2h1p` overlap kernel
-    /// `W_kappa(eps_b, eps_k) = B (eps_b I - D)^{-1} (eps_k I - D)^{-1} C`
-    /// (`= -d Sigma_kappa / d eps` when `eps_b == eps_k`).
-    #[cfg(test)]
-    #[allow(dead_code)]
-    pub(crate) fn eval_overlap(&self, eps_b: f64, eps_k: f64) -> Result<Mat<f64>, String> {
-        if !eps_b.is_finite() || !eps_k.is_finite() {
-            return Err(format!("non-finite IP hole overlap evaluation points ({eps_b}, {eps_k})"));
-        }
-        let n1 = self.singles.len();
-        let eb = eps_b.min(self.eps_max);
-        let ek = eps_k.min(self.eps_max);
-        let w = match &self.kernel {
-            IpHoleKernel::Zero => Mat::zeros(n1, n1),
-            IpHoleKernel::Spectral { poles, residues, .. } => {
-                spectral_ip_overlap(n1, poles, residues, eb, ek)
-            }
-            IpHoleKernel::Direct { b, c_mat, d } => direct_ip_overlap(b, c_mat, d, eb, ek)
-                .ok_or_else(|| {
-                    format!(
-                        "direct IP-CCSD hole overlap resolvent failed at eps=({eb:.6}, {ek:.6}) Ha"
-                    )
-                })?,
-        };
-        for c in 0..n1 {
-            for r in 0..n1 {
-                if !w[(r, c)].is_finite() {
-                    return Err(format!(
-                        "non-finite IP-CCSD hole overlap entry at ({r}, {c}), eps=({eb:.6}, {ek:.6}) Ha"
-                    ));
-                }
-            }
-        }
-        Ok(w)
-    }
 }
 
 /// Bare MP2 `1h <-> 2h1p` core-hole channel (`H_PQ = V_bare`, `H_QQ = diag(eps_p - eps_i - eps_j)`),

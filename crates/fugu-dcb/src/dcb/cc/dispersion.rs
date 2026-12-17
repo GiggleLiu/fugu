@@ -217,13 +217,6 @@ pub fn check_cc_dispersion_budget(
     Ok(est)
 }
 
-impl CcConfig {
-    /// Basis preset for ground-state dispersion.
-    pub fn for_ground_dispersion(z: u32, mass_number: Option<u32>, ion_charge: u32) -> Self {
-        Self { z, mass_number, ion_charge, l_max: 4, n_fno: 12, ..Self::default() }
-    }
-}
-
 /// Coarse and nominal Casimir–Polder node counts. The rational map makes the
 /// integrand smooth: on an Sr-like three-oscillator model 16 nodes are already
 /// accurate to 1e-9 and 24 to 1e-13, so their difference serves as a quadrature

@@ -194,18 +194,6 @@ impl<'a> EeElectric<'a> {
             ground.dynamic_eom_polarizability(w)
         })
     }
-
-    /// Locate a crossing for one longitudinal substate.
-    pub fn substate_magic_wavelength_against(
-        &self,
-        m: i32,
-        omega_lo: f64,
-        omega_hi: f64,
-        tol: f64,
-        reference: impl FnMut(f64) -> Result<f64>,
-    ) -> Result<EeMagicWavelength> {
-        crossing(omega_lo, omega_hi, tol, |w| self.substate_polarizability(w, m), reference)
-    }
 }
 
 fn channel_weights(j: usize, k: usize) -> (f64, f64) {

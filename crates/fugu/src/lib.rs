@@ -42,8 +42,7 @@ pub use atoms::{
     ATOM_SCHEMA_VERSION, HAS_EMBEDDED_DATA,
 };
 pub use ci_rpa::{
-    solve_divalent_ci_rpa, solve_divalent_ci_rpa_ablation, solve_divalent_ci_rpa_cached,
-    CiOscillator, CiRpaResult, CiRpaTransition,
+    solve_divalent_ci_rpa, solve_divalent_ci_rpa_cached, CiOscillator, CiRpaResult, CiRpaTransition,
 };
 pub use colmat::{Col, Mat};
 pub use constants::{low_n_e1_supported, StateSpec};
@@ -108,9 +107,8 @@ pub use dcb::sigma_inf::{
     default_dcb_ladder_steps, run_tier1_monovalent_ccsdpt, run_tier1_monovalent_ccsdpt_with_rpa,
     solve_cbs_ccsdpt_channels, solve_cbs_ccsdpt_states, try_run_tier1_monovalent_ccsdpt,
     try_run_tier1_monovalent_ccsdpt_with_rpa, CbsSdptState, CcsdptDipoleBreakdown,
-    ConvergenceLadderStep, DcbConvergenceLadder, DcbImagPolCurve, EnergyMatched4cInput,
-    EnergyMatched4cMonovalent, EnergyMatched4cPol, NuclearRadiusSensitivity, SigmaInfConfig,
-    SigmaInfEngine, Tier1CcsdptConfig, Tier1CcsdptSummary,
+    ConvergenceLadderStep, DcbConvergenceLadder, DcbImagPolCurve, NuclearRadiusSensitivity,
+    SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig, Tier1CcsdptSummary,
 };
 pub use divalent::{DivalentAtom, DivalentLevel, DivalentPairConfig, E1Source};
 pub use fields::{

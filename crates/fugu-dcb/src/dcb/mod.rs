@@ -1,7 +1,6 @@
 //! Four-component Dual-Kinetic-Balance (DKB) Dirac-Coulomb-Breit + Fermi finite nucleus +
 //! Flambaum-Ginges QED radiative potential + 4c TDHF-RPA + all-order LCCSD solver (Tier 1).
 
-pub mod active_ci;
 pub mod all_order;
 pub mod breit;
 pub mod bspline;
@@ -26,4 +25,3 @@ pub mod sigma_inf;
 #[path = "../unit_tests/dcb/slater_oracle.rs"]
 mod slater_oracle;
 pub mod sms;
-pub mod tuneout_budget;

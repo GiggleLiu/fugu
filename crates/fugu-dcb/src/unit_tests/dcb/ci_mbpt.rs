@@ -125,7 +125,6 @@ fn test_open_core_3p1h_matches_literal_bitmask_fock_space_oracle() {
     // Bare E1 from the full, correlated valence CI ground state.
     let spinors = ci.brueckner_spinors(&df);
     let rpa_bare = Rpa4cSolution {
-        residual_gaunt: false,
         rank_l: 1,
         omega_au: 0.0,
         is_imag: false,
@@ -858,7 +857,6 @@ fn test_open_core_4p1h_and_mr_rpa_b_match_literal_bitmask_fock_space_oracle() {
 
     let nq = df.grid.n_quad();
     let rpa_bare = Rpa4cSolution {
-        residual_gaunt: false,
         rank_l: 1,
         omega_au: 0.0,
         is_imag: false,

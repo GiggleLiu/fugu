@@ -61,7 +61,7 @@ pub(super) fn davidson(
             }
         }
     };
-    solve(diagonal, count, tol, None, None, guesses, true, pre, apply, Projection::General)
+    solve(diagonal, count, tol, None, None, guesses, true, pre, apply)
 }
 
 /// Block Davidson with a custom shift-dependent preconditioner `pre(omega, &mut residual)`.
@@ -76,18 +76,7 @@ pub(super) fn davidson_preconditioned(
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<Ritz>> {
-    solve(
-        diagonal,
-        count,
-        tol,
-        None,
-        None,
-        guesses,
-        extra_unit_seeds,
-        pre,
-        apply,
-        Projection::General,
-    )
+    solve(diagonal, count, tol, None, None, guesses, extra_unit_seeds, pre, apply)
 }
 
 /// Block Davidson with explicit per-root tolerances `root_tols` (length `<= count`; missing entries
@@ -104,57 +93,7 @@ pub(super) fn davidson_preconditioned_targeted(
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<Ritz>> {
-    solve(
-        diagonal,
-        count,
-        tol,
-        horizon,
-        root_tols,
-        guesses,
-        extra_unit_seeds,
-        pre,
-        apply,
-        Projection::General,
-    )
-}
-
-enum Projection {
-    General,
-    Symmetric,
-}
-
-pub(super) fn symmetric(
-    diagonal: &[f64],
-    count: usize,
-    tol: f64,
-    apply: impl Fn(&[f64]) -> Vec<f64>,
-) -> Result<Vec<Ritz>> {
-    // A low diagonal alone can miss a whole disconnected block. Include
-    // reproducible full-support probes, one per requested root, to also
-    // resolve degeneracies. Keep memory bounded even for bad requests.
-    ensure!(
-        (1..=16).contains(&count) && count <= diagonal.len(),
-        "invalid CI root count {count} (maximum 16)"
-    );
-    let mut seed = 0x243f6a8885a308d3u64;
-    let mut sample = || {
-        seed ^= seed << 13;
-        seed ^= seed >> 7;
-        seed ^= seed << 17;
-        (seed as i64) as f64 / i64::MAX as f64
-    };
-    let probes: Vec<Vec<_>> =
-        (0..count).map(|_| (0..diagonal.len()).map(|_| sample()).collect()).collect();
-    let guesses: Vec<_> = probes.iter().map(Vec::as_slice).collect();
-    let pre = |omega: f64, r: &mut [f64]| {
-        for (v, &d) in r.iter_mut().zip(diagonal) {
-            let denom = omega - d;
-            if denom.abs() > 1e-8 {
-                *v /= denom;
-            }
-        }
-    };
-    solve(diagonal, count, tol, None, None, &guesses, true, pre, apply, Projection::Symmetric)
+    solve(diagonal, count, tol, horizon, root_tols, guesses, extra_unit_seeds, pre, apply)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -168,7 +107,6 @@ fn solve(
     extra_unit_seeds: bool,
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
-    projection: Projection,
 ) -> Result<Vec<Ritz>> {
     let n = diagonal.len();
     ensure!(count > 0 && count <= n, "requested {count} roots in dimension {n}");
@@ -203,19 +141,6 @@ fn solve(
         }
     }
     let mut images = Vec::new();
-    if matches!(projection, Projection::Symmetric) {
-        // Resolve both signs of a mixed probe before accepting exact low
-        // diagonal roots. Reuse the products in the first projection.
-        images.extend(basis.iter().map(|v| apply(v)));
-        for image in &images {
-            if basis.len() == max_subspace {
-                break;
-            }
-            if let Some(q) = orthogonalize(image.clone(), &basis) {
-                basis.push(q);
-            }
-        }
-    }
     if extra_unit_seeds || basis.len() < count {
         let initial_size = if extra_unit_seeds { (count + 3).min(n) } else { count.min(n) };
         for &k in order.iter().take(initial_size) {
@@ -264,40 +189,28 @@ fn solve(
             (0..m).all(|i| (0..m).all(|j| matrix[(i, j)].is_finite())),
             "nonfinite Davidson projection"
         );
-        let pairs: Vec<(f64, Vec<f64>)> = match projection {
-            Projection::Symmetric => {
-                let (values, vectors) = crate::linalg::symmetric_eigen(&matrix.to_owned());
-                values
-                    .into_iter()
-                    .take(count)
-                    .enumerate()
-                    .map(|(k, value)| (value, (0..m).map(|i| vectors[(i, k)]).collect()))
-                    .collect()
-            }
-            Projection::General => {
-                let eig = matrix
-                    .eigen(Par::Seq)
-                    .map_err(|e| anyhow::anyhow!("EE Ritz diagonalization failed: {e:?}"))?;
-                let mut ids = (0..m)
-                    .filter(|&j| eig.S()[j].im.abs() < tol.max(1e-12) && eig.S()[j].re.is_finite())
-                    .collect::<Vec<_>>();
-                ids.sort_by(|&a, &b| eig.S()[a].re.total_cmp(&eig.S()[b].re));
-                ids.into_iter()
-                    .take(count)
-                    .map(|k| {
-                        let omega = eig.S()[k].re;
-                        let col = eig.U().col(k);
-                        // Eigenvectors have an arbitrary complex phase even at real eigenvalues.
-                        let pivot = (0..m)
-                            .max_by(|&a, &b| col[a].norm_sqr().total_cmp(&col[b].norm_sqr()))
-                            .unwrap();
-                        let phase = col[pivot].conj() / col[pivot].norm();
-                        let coeff = (0..m).map(|i| (col[i] * phase).re).collect::<Vec<_>>();
-                        (omega, coeff)
-                    })
-                    .collect()
-            }
-        };
+        let eig = matrix
+            .eigen(Par::Seq)
+            .map_err(|e| anyhow::anyhow!("EE Ritz diagonalization failed: {e:?}"))?;
+        let mut ids = (0..m)
+            .filter(|&j| eig.S()[j].im.abs() < tol.max(1e-12) && eig.S()[j].re.is_finite())
+            .collect::<Vec<_>>();
+        ids.sort_by(|&a, &b| eig.S()[a].re.total_cmp(&eig.S()[b].re));
+        let pairs: Vec<(f64, Vec<f64>)> = ids
+            .into_iter()
+            .take(count)
+            .map(|k| {
+                let omega = eig.S()[k].re;
+                let col = eig.U().col(k);
+                // Eigenvectors have an arbitrary complex phase even at real eigenvalues.
+                let pivot = (0..m)
+                    .max_by(|&a, &b| col[a].norm_sqr().total_cmp(&col[b].norm_sqr()))
+                    .unwrap();
+                let phase = col[pivot].conj() / col[pivot].norm();
+                let coeff = (0..m).map(|i| (col[i] * phase).re).collect::<Vec<_>>();
+                (omega, coeff)
+            })
+            .collect();
         let mut roots = Vec::new();
         let mut corrections = Vec::new();
         let mut coefficients = Vec::new();

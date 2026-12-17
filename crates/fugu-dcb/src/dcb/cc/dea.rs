@@ -14,4 +14,4 @@ pub use hamiltonian::{DeaHamiltonian, DeaPair, DeaRightRoot, DeaRoot, DeaTriple}
 pub(crate) use operator::biorthogonal_reduced_magnitude;
 #[doc(hidden)]
 pub use operator::{bare_2p_reduced_expectation, coherent_2p_virtual_1rdm};
-pub use operator::{DeaTensor, DeaTransitionDensity, DressedDeaOperator};
+pub use operator::{DeaTransitionDensity, DressedDeaOperator};
