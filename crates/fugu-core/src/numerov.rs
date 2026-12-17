@@ -521,16 +521,20 @@ pub fn radial_e2_rydberg_znet(
     radial_rk_rydberg_znet(nu1, l1, nu2, l2, 2, alpha_d, z_net)
 }
 
-/// Exact inward Numerov log-derivative `u'(r0) / u(r0)` at matching radius `r0` for the
-/// outer Coulomb-plus-polarization potential `V_out(r) = -z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`.
-pub fn outer_logderiv_numerov_znet(
+/// Exact inward Chawla-Numerov boundary pair `(u(r0), u'(r0))` normalized to unit Euclidean norm
+/// (`u^2 + u'^2 = 1`) at matching radius `r0` for the outer Coulomb-plus-polarization potential
+/// `V_out(r) = -z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`.
+///
+/// Unlike a raw log-derivative `u'(r0)/u(r0)`, returning the unit-normalized pair remains smooth
+/// and finite even when the decaying outer solution has a node `u(r0) = 0`.
+pub fn outer_boundary_uv_numerov_znet(
     e_au: f64,
     l: usize,
     r0: f64,
     alpha_d: f64,
     alpha_q_eff: f64,
     z_net: f64,
-) -> f64 {
+) -> (f64, f64) {
     const B1: f64 = 1.0 / 60.0;
     const BH: f64 = 4.0 / 15.0;
     const B0: f64 = 13.0 / 30.0;
@@ -538,11 +542,15 @@ pub fn outer_logderiv_numerov_znet(
     const FD0: f64 = -17.0 / 192.0;
     const FDM: f64 = 5.0 / 384.0;
 
-    let nu = z_net / (-2.0 * e_au).max(1.0e-12).sqrt();
+    let kappa = (-2.0 * e_au).max(1.0e-12).sqrt();
+    let nu = z_net / kappa;
     let r_max = rydberg_r_max(nu, z_net).max(r0 + 80.0 / z_net);
     let x0 = r0.sqrt();
     let x_max = r_max.sqrt();
-    let hx_target = 0.012 / z_net.sqrt();
+    // Keep both Coulomb-wavelength resolution (`0.012 / sqrt(z_net)`) and local exponential
+    // decay resolution (`hx * 2 * x0 * kappa <= 0.08`) so Chawla-Numerov + O(h^8) Hermitian
+    // derivative stay accurate to < 1e-12 across all bound energies.
+    let hx_target = (0.012 / z_net.sqrt()).min(0.08 / (2.0 * x0 * kappa).max(1.0));
     let n = ((x_max - x0) / hx_target).ceil().max(60.0) as usize;
     let hx = (x_max - x0) / (n as f64);
     let h2 = hx * hx;
@@ -556,34 +564,44 @@ pub fn outer_logderiv_numerov_znet(
         ll_term / r - 8.0 * z_net + 8.0 * r * (v_pol - e_au)
     };
 
+    let chawla_step = |yp: f64, yc: f64, gp: f64, gc: f64, gm: f64, ghp: f64, ghm: f64| -> f64 {
+        let c_m = 1.0 - h2 * (B1 * gm + BH * (ghp * (h2 * FDM * gm) + ghm * (0.5 + h2 * FD1 * gm)));
+        let c_0 = 2.0 + h2 * (B0 * gc + BH * (ghp + ghm) * (0.5 + h2 * FD0 * gc));
+        let c_p = 1.0 - h2 * (B1 * gp + BH * (ghp * (0.5 + h2 * FD1 * gp) + ghm * (h2 * FDM * gp)));
+        (c_0 * yc - c_p * yp) / c_m
+    };
+
     let mut yp = 0.0;
     let mut yc = 1.0e-100;
-    let mut y_hist = [0.0; 5];
     let mut gp = eval_g(x_max);
     let mut gc = eval_g(x_max - hx);
     let mut ghp = eval_g(x_max - 0.5 * hx);
+    let (mut y_p2, mut y_p1, mut y_0) = (0.0, 0.0, 0.0);
+    let (mut g_p2, mut g_p1) = (0.0, 0.0);
 
     for i in (1..n).rev() {
         let xm = x0 + hx * ((i - 1) as f64);
         let gm = eval_g(xm);
         let ghm = eval_g(xm + 0.5 * hx);
-        let c_m = 1.0 - h2 * (B1 * gm + BH * (ghp * (h2 * FDM * gm) + ghm * (0.5 + h2 * FD1 * gm)));
-        let c_0 = 2.0 + h2 * (B0 * gc + BH * (ghp + ghm) * (0.5 + h2 * FD0 * gc));
-        let c_p = 1.0 - h2 * (B1 * gp + BH * (ghp * (0.5 + h2 * FD1 * gp) + ghm * (h2 * FDM * gp)));
-        let mut yn = (c_0 * yc - c_p * yp) / c_m;
-        let ay = yn.abs();
-        if ay > 1.0e100 {
-            yn *= 1.0e-100;
-            yc *= 1.0e-100;
-        } else if ay > 0.0 && ay < 1.0e-100 {
-            yn *= 1.0e100;
-            yc *= 1.0e100;
-        }
-        if i <= 4 {
-            y_hist[i - 1] = yn;
-            if i == 4 {
-                y_hist[4] = yc;
+        let mut yn = chawla_step(yp, yc, gp, gc, gm, ghp, ghm);
+        // Keep the final symmetric stencil (`x0 - 2h .. x0 + 2h`) on a single scale.
+        if i > 2 {
+            let ay = yn.abs();
+            if ay > 1.0e100 {
+                yn *= 1.0e-100;
+                yc *= 1.0e-100;
+            } else if ay > 0.0 && ay < 1.0e-100 {
+                yn *= 1.0e100;
+                yc *= 1.0e100;
             }
+        }
+        if i == 2 {
+            y_p2 = yc;
+            g_p2 = gc;
+            y_p1 = yn;
+            g_p1 = gm;
+        } else if i == 1 {
+            y_0 = yn;
         }
         yp = yc;
         yc = yn;
@@ -592,10 +610,56 @@ pub fn outer_logderiv_numerov_znet(
         ghp = ghm;
     }
 
-    let dy_dx0 = (-25.0 * y_hist[0] + 48.0 * y_hist[1] - 36.0 * y_hist[2] + 16.0 * y_hist[3]
-        - 3.0 * y_hist[4])
-        / (12.0 * hx);
-    (0.5 / x0) * (0.5 / x0 + dy_dx0 / y_hist[0])
+    // Advance 2 interior steps past `x0` (`x0 - h`, `x0 - 2h`) and evaluate the exact O(h^8)
+    // symmetric Hermitian derivative using `y''(x) = g(x) * y(x)`.
+    let dy_dx0 = if x0 > 2.5 * hx {
+        let g_m1 = eval_g(x0 - hx);
+        let gh_m1 = eval_g(x0 - 0.5 * hx);
+        let y_m1 = chawla_step(yp, yc, gp, gc, g_m1, ghp, gh_m1);
+        yp = yc;
+        yc = y_m1;
+        gp = gc;
+        gc = g_m1;
+        ghp = gh_m1;
+
+        let g_m2 = eval_g(x0 - 2.0 * hx);
+        let gh_m2 = eval_g(x0 - 1.5 * hx);
+        let y_m2 = chawla_step(yp, yc, gp, gc, g_m2, ghp, gh_m2);
+
+        let d1 = (y_p1 - y_m1) / (2.0 * hx);
+        let d3 = (y_p2 - y_m2) / (4.0 * hx);
+        let d2 = (g_p1 * y_p1 - g_m1 * y_m1) / (2.0 * hx);
+        let d4 = (g_p2 * y_p2 - g_m2 * y_m2) / (4.0 * hx);
+        (-16.0 / 21.0) * d1 + (37.0 / 21.0) * d3
+            - (296.0 / 315.0) * h2 * d2
+            - (34.0 / 315.0) * h2 * d4
+    } else {
+        (y_p1 - y_0) / hx
+    };
+    // u(r) = sqrt(x) * y(x) => u'(r) = (0.5 / sqrt(x)) * (0.5 * y(x) / x + dy/dx).
+    // Cancel the common factor sqrt(x0) before unit normalization.
+    let u_raw = y_0;
+    let up_raw = (0.5 / x0) * (0.5 * y_0 / x0 + dy_dx0);
+    let norm = u_raw.hypot(up_raw);
+    if norm > 0.0 {
+        (u_raw / norm, up_raw / norm)
+    } else {
+        (0.0, 1.0)
+    }
+}
+
+/// Exact inward Numerov log-derivative `u'(r0) / u(r0)` at matching radius `r0` for the
+/// outer Coulomb-plus-polarization potential `V_out(r) = -z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`.
+pub fn outer_logderiv_numerov_znet(
+    e_au: f64,
+    l: usize,
+    r0: f64,
+    alpha_d: f64,
+    alpha_q_eff: f64,
+    z_net: f64,
+) -> f64 {
+    let (u, up) = outer_boundary_uv_numerov_znet(e_au, l, r0, alpha_d, alpha_q_eff, z_net);
+    up / u
 }
 
 /// Exact inward Numerov log-derivative `u'(r0) / u(r0)` at matching radius `r0` for `z_net = 1`.

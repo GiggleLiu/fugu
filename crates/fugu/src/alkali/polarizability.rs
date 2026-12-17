@@ -9,14 +9,20 @@ impl AlkaliAtom {
         self.data.atomic_number() == 1 && self.core.orbitals.is_empty()
     }
 
-    /// Return the FE-DVR eigenspectrum `(evals, evecs)` for channel `(lp, jp)`, using the
-    /// precomputed `low_spec` for `lp <= 2` and lazily computing/caching calibrated `f` channels
-    /// (`lp == 3`) once per `AlkaliAtom` instance so `D`-state wavelength scans avoid repeated
-    /// calibration and eigensolves.
-    fn channel_spec(&self, lp: usize, jp: f64) -> Option<&ChannelSpectrum> {
+    /// Return the FE-DVR channel Hamiltonian and optional DFCP core-polarization radius
+    /// `(h_ch, vpol_rho)` for channel `(lp, jp)`, using precomputed `h_by_lj` for `lp <= 2` and
+    /// lazily calibrating/caching `f` channels (`lp == 3`) once per `AlkaliAtom` instance so
+    /// `D`-state wavelength scans avoid repeated calibration.
+    fn channel_hamiltonian(&self, lp: usize, jp: f64) -> Option<(&Mat<f64>, Option<f64>)> {
         let kap = kappa_for(lp, jp);
-        if let Some(spec) = self.low_spec.get(&(lp, kap)) {
-            return Some(spec);
+        if let Some(h_ch) = self.h_by_lj.get(&(lp, kap)) {
+            let has_brueckner = self.core.brueckner.iter().any(|b| b.l == lp && b.kappa == kap);
+            let vpol_rho = if !self.core.orbitals.is_empty() && !has_brueckner {
+                self.rho_by_lj.get(&(lp, kap)).copied()
+            } else {
+                None
+            };
+            return Some((h_ch, vpol_rho));
         }
         if lp != 3 {
             return None;
@@ -36,12 +42,13 @@ impl AlkaliAtom {
                     rho_seed
                 };
                 let h_f = self.build_channel_hamiltonian(3, j_f, rho_ch);
-                let (evals, evecs) = crate::linalg::symmetric_eigen(&h_f);
-                out.insert(k_f, (evals, evecs));
+                out.insert(k_f, (h_f, rho_ch));
             }
             out
         });
-        map.get(&kap)
+        let (h_f, rho_f) = map.get(&kap)?;
+        let vpol_rho = if self.core.orbitals.is_empty() { None } else { Some(*rho_f) };
+        Some((h_f, vpol_rho))
     }
 
     /// Validate FE-DVR cavity and energy-threshold eligibility for lowest-valence Sternheimer
@@ -71,42 +78,19 @@ impl AlkaliAtom {
         let freq_scale = if l == 0 && self.core.orbitals.is_empty() { 1.0 } else { mu_scale };
         let omega_use = omega_au * freq_scale;
         let de_hfs_use = de_hfs_au * freq_scale;
-        let e0_use = if l > 0 && self.core.orbitals.is_empty() {
-            if self.uses_nonrel_coulomb() {
-                let z2 = self.data.z_net_f().powi(2);
-                -0.5 * z2 / ((n as f64) * (n as f64)) + de_hfs_use
-            } else {
-                self.level(n, l, j).energy_au * mu_scale + de_hfs_use
-            }
+        let z2 = self.data.z_net_f().powi(2);
+        let e0_use = if l > 0 && self.uses_nonrel_coulomb() {
+            -0.5 * z2 / ((n as f64) * (n as f64)) + de_hfs_use
         } else {
             ev0[idx0] + de_hfs_use
         };
-        // For excited states, stay cleanly below the box ionization threshold so real-frequency
-        // Sternheimer does not hit discretized positive-energy box pseudostates.
-        if l > 0 && e0_use + omega_use >= -5.0e-3 {
+        // Real-axis Bloch-Whittaker Sternheimer is exact across the entire bound spectrum up to
+        // nu ~ 70 (`e0 + omega < -1e-4 * z_net^2`); at/above ionization, fall back to high-frequency
+        // sum-rule subtraction.
+        if e0_use + omega_use >= -1.0e-4 * z2 {
             return None;
         }
         Some((idx0, e0_use, omega_use, mu_scale))
-    }
-
-    /// Whether eigenstate `m` of FE-DVR eigenspectrum `(ev_p, v_p)` is a discrete physical bound
-    /// state cleanly localized inside the cavity (`em < -1e-4` and `< 1%` radial weight in the
-    /// outer 15% of `[0, r_max]`), rather than a box-compressed Rydberg or continuum pseudostate.
-    fn is_cavity_localized(&self, em: f64, v_p: &Mat<f64>, m: usize) -> bool {
-        if em >= -1.0e-4 {
-            return false;
-        }
-        let r_cut = 0.85 * self.grid.r_max;
-        let pm = crate::linalg::mat_col_as_slice(v_p, m);
-        let edge_w: f64 = self
-            .grid
-            .r
-            .iter()
-            .zip(pm.iter())
-            .filter(|(&r, _)| r >= r_cut)
-            .map(|(_, &p)| p * p)
-            .sum();
-        edge_w < 1.0e-2
     }
 
     /// Calibration and model provenance methods actually used for channel `(l, j)` in low-`n`
@@ -140,18 +124,21 @@ impl AlkaliAtom {
     }
 
     /// Continuum-complete low-`n` dynamic scalar, vector, and tensor polarizability
-    /// `(alpha_scalar, alpha_vector, alpha_tensor, alpha_core)` in `a0^3`, solved via exact
-    /// FE-DVR Sternheimer response plus frequency-dependent relativistic RPA core polarizability
-    /// and the exact real-frequency valence-core Pauli-blocking counterterm `delta_alpha_vc(omega)`.
+    /// `(alpha_scalar, alpha_vector, alpha_tensor, alpha_core)` in `a0^3`, solved via the unified
+    /// R-matrix Bloch-boundary FE-DVR Sternheimer equation
+    /// `(H_{l' j'}^{free} - (E_0 +- omega) - (M(R)/(2 w_N)) L_Bloch(E_0 +- omega)) psi^(+-) = d_RPA psi_0`
+    /// plus frequency-dependent relativistic RPA core polarizability and the exact real-frequency
+    /// valence-core Pauli-blocking counterterm `delta_alpha_vc(omega)`.
     ///
-    /// For ground states (`l == 0`), solves `(H_{Pj} - E_0 +- omega) psi^(+-) = d_RPA * psi_0`
-    /// directly via LU. For excited lowest-valence shells (`l == 1, 2`), evaluates the exact
-    /// complete-spectrum FE-DVR bound + discretized-continuum sum in the orthogonal eigenbasis of
-    /// `H_{l' j'}` (with exact bare-nucleus Coulomb/point-Dirac cavity-localized pole energies and
-    /// `(m_e / mu)^3` reduced-mass scaling for one-electron ions/atoms), ensuring smooth
-    /// resonance behavior across all bound-spectrum wavelengths with zero solver-switching jumps.
+    /// Matching the FE-DVR boundary at `r = r_max` to the exact inward Chawla-Numerov decaying
+    /// Coulomb-plus-polarization solution `(u(r_max), u'(r_max))` eliminates finite-box distortion
+    /// on every bound resonance up to `nu ~ 70` (including `n >= 5` Rydberg poles whose turning
+    /// points exceed `r_max`) while preserving exact continuum completeness and `C^infty` smoothness
+    /// across all bound-spectrum wavelengths.
     ///
-    /// Returns `None` if `(n, l, j)` is ineligible or `e0 + omega` reaches the ionization threshold.
+    /// Returns `None` if `(n, l, j)` is ineligible or `e0 + omega` reaches the ionization threshold,
+    /// and returns `Some((INFINITY, INFINITY, INFINITY, alpha_core))` if `omega` hits an exact
+    /// undamped dipole resonance pole (never silently discarding the resonant transition).
     #[allow(clippy::too_many_arguments)]
     pub(super) fn low_n_dynamic_pol_full_with_rpa(
         &self,
@@ -174,12 +161,15 @@ impl AlkaliAtom {
         let is_bare = self.core.orbitals.is_empty();
         let is_nonrel_coulomb = self.uses_nonrel_coulomb();
         let zero_dv = vec![0.0; n_grid];
+        let zf = self.data.atomic_number() as f64;
+        let z_net_f = self.data.z_net_f();
+        let r_max = self.grid.r_max;
+        let (ad_pol, aq_pol) = self.v_pol_params();
 
         let c_scalar = 1.0 / (3.0 * (2.0 * j + 1.0));
         let mut alpha_val = 0.0;
         let mut alpha_vec = 0.0;
         let mut alpha_ten = 0.0;
-        let z2 = self.data.z_net_f().powi(2);
 
         for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
             for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
@@ -221,64 +211,32 @@ impl AlkaliAtom {
                     ))
                 };
 
-                if is_ground {
-                    // Ground state (`l == 0`): exact FE-DVR Sternheimer LU solve with core shift.
-                    let h_ch = self.h_by_lj.get(&(lp, kap))?;
-                    let mut m_plus = h_ch.clone();
-                    let mut m_minus = h_ch.clone();
-                    for i in 0..n_grid {
-                        m_plus[(i, i)] -= e0 + omega_mu;
-                        m_minus[(i, i)] -= e0 - omega_mu;
-                    }
-                    for oc in &core_ch {
-                        let mut dot_rpa = 0.0;
-                        for i in 0..n_grid {
-                            dot_rpa += oc.psi[i] * rhs_proj[i];
-                        }
-                        if let Some(ref d_bare) = d_bare_vec {
-                            let mut dot_bare = 0.0;
-                            for i in 0..n_grid {
-                                dot_bare += oc.psi[i] * d_bare[i];
-                            }
-                            let de = e0 - oc.energy_au;
-                            let denom = de * de - omega_mu * omega_mu;
-                            if denom.abs() > 1.0e-12 {
-                                alpha_val -= 2.0 * c_scalar * de * dot_bare * dot_rpa / denom;
-                                if omega_mu > 0.0 {
-                                    alpha_vec += c_vec * omega_mu * dot_bare * dot_rpa / denom;
-                                }
-                            }
-                        }
-                        for i in 0..n_grid {
-                            rhs_proj[i] -= dot_rpa * oc.psi[i];
-                        }
-                        for i in 0..n_grid {
-                            for j_idx in 0..n_grid {
-                                let sh = 50.0 * oc.psi[i] * oc.psi[j_idx];
-                                m_plus[(i, j_idx)] += sh;
-                                m_minus[(i, j_idx)] += sh;
-                            }
-                        }
-                    }
-                    let x_p = crate::linalg::lu_solve_vec(&m_plus, &rhs_proj)?;
-                    let x_m = if omega_mu.abs() < 1.0e-14 {
-                        x_p.clone()
-                    } else {
-                        crate::linalg::lu_solve_vec(&m_minus, &rhs_proj)?
-                    };
-                    let dot_p = crate::linalg::dot(rhs_proj.as_ref(), x_p.as_ref());
-                    let dot_m = crate::linalg::dot(rhs_proj.as_ref(), x_m.as_ref());
-                    alpha_val += c_scalar * (dot_p + dot_m);
-                    if omega_mu > 0.0 {
-                        alpha_vec += 0.5 * c_vec * (dot_p - dot_m);
-                    }
-                    continue;
-                }
+                let (h_ch, vpol_rho) = self.channel_hamiltonian(lp, jp)?;
+                let (ad_out, aq_out) =
+                    if vpol_rho.is_some() { (ad_pol, aq_pol) } else { (0.0, 0.0) };
+                let v_pol_b = vpol_rho.map(|rho| self.v_pol(&[r_max], rho, lp)[0]).unwrap_or(0.0);
+                let v_diag_b = if is_nonrel_coulomb {
+                    -zf / r_max + 0.5 * (lp * (lp + 1)) as f64 / (r_max * r_max)
+                } else {
+                    -z_net_f / r_max + v_pol_b
+                };
+                let zora_kap = if is_nonrel_coulomb { None } else { Some(kap) };
+                let (h_free, w_b, m_b) =
+                    self.grid.extend_hamiltonian_free_right(h_ch, zora_kap, v_diag_b, |ik, r| {
+                        let v_coul = if let Some(idx) = ik {
+                            -zf / r + self.core.v_dir[idx]
+                        } else {
+                            -z_net_f / r
+                        };
+                        let v_p = vpol_rho.map(|rho| self.v_pol(&[r], rho, lp)[0]).unwrap_or(0.0);
+                        v_coul + v_p
+                    });
 
-                // Excited lowest valence shells (`l == 1, 2`): project out occupied core orbitals
-                // with exact real-frequency Pauli blocking (scalar, vector, tensor), then sum the
-                // complete orthonormal FE-DVR bound + discretized-continuum eigenspectrum while
-                // aligning discrete cavity-bound poles to `self.level()` (smooth at all wavelengths).
+                let mut m_plus = h_free.clone();
+                let mut m_minus = h_free;
+
+                // Project out occupied core orbitals with exact real-frequency Pauli blocking
+                // across scalar, vector, and tensor multipoles, shifting core poles by +50 Ha.
                 for oc in &core_ch {
                     let mut dot_rpa = 0.0;
                     for i in 0..n_grid {
@@ -304,65 +262,110 @@ impl AlkaliAtom {
                     for i in 0..n_grid {
                         rhs_proj[i] -= dot_rpa * oc.psi[i];
                     }
+                    for col in 0..n_grid {
+                        let pc = 50.0 * oc.psi[col];
+                        for row in 0..n_grid {
+                            let sh = oc.psi[row] * pc;
+                            m_plus[(row, col)] += sh;
+                            m_minus[(row, col)] += sh;
+                        }
+                    }
                 }
 
-                let (ev_p, v_p) = self.channel_spec(lp, jp)?;
-                let proj = crate::linalg::matvec_tr(v_p, &rhs_proj);
-                let n_core = core_ch.len();
-                let deg_idx = if is_nonrel_coulomb { n.checked_sub(lp + 1) } else { None };
-                let omega2 = omega_mu * omega_mu;
-
-                for (m, &em) in ev_p.iter().enumerate().skip(n_core) {
-                    let d = proj[m];
-                    let d2 = d * d;
-                    if d2 < 1.0e-30 {
-                        continue;
-                    }
-                    // Exact analytic l-degeneracy within principal shell n for bare-nucleus Z=1
-                    // nonrelativistic Coulomb Hamiltonians: zero scalar/tensor contribution and
-                    // exact Delta = 0 vector response (-w_1 * d^2 / omega_mu).
-                    if deg_idx == Some(m) {
-                        if omega_mu > 0.0 {
-                            alpha_vec -= c_vec * d2 / omega_mu;
-                        }
-                        continue;
-                    }
-                    // For bare-nucleus atoms, align cavity-localized discrete pole energies
-                    // (`edge_w < 1e-2`) to exact nonrelativistic Coulomb / point-Dirac energies
-                    // (resolving exact Dirac 2S1/2-2P1/2 degeneracy in bare Z >= 2 ZORA ions and
-                    // cavity shifts on n = 4 poles in 1H). Multi-electron atoms keep the exact
-                    // eigenvalues of `H_{l', j'}` so energies and eigenvectors stay strictly
-                    // consistent with the Sternheimer operator `(H_{l', j'} - E_0 +- omega)^-1`.
-                    let em_use = if is_bare && self.is_cavity_localized(em, v_p, m) {
-                        let n_m = m + lp + 1;
-                        if is_nonrel_coulomb {
-                            -0.5 * z2 / ((n_m as f64) * (n_m as f64))
-                        } else {
-                            self.level(n_m, lp, jp).energy_au * mu_scale
-                        }
+                // Exact analytic degeneracy within principal shell `n` for bare-nucleus atoms:
+                // - nonrelativistic Z = 1 Coulomb: all `l' = l +- 1` partners in shell `n` (`2S-2P`, `3P-3D`);
+                // - relativistic bare ZORA (`Z >= 2`): exact Dirac same-`(n, j)` partner (`2S1/2-2P1/2`).
+                // Project out the localized degenerate partner, shift its pole by +50 Ha, and retain
+                // its exact `Delta = 0` vector response `-c_vec * d^2 / omega_mu`.
+                let deg_idx = if !is_ground && is_bare {
+                    if is_nonrel_coulomb || (jp - j).abs() < 1.0e-9 {
+                        n.checked_sub(lp + 1)
                     } else {
-                        em
-                    };
-                    let de = em_use - e0;
-                    if de.abs() < 1.0e-11 {
-                        // Exact Dirac degeneracy (e.g. 4He+ 2S1/2 - 2P1/2): zero scalar/tensor,
-                        // exact vector limit at omega > 0.
-                        if omega_mu > 0.0 {
-                            alpha_vec -= c_vec * d2 / omega_mu;
+                        None
+                    }
+                } else {
+                    None
+                };
+                if let Some(m_deg) = deg_idx {
+                    if let Some((_, v_p)) = self.low_spec.get(&(lp, kap)) {
+                        if m_deg < v_p.ncols() {
+                            let psi_deg = crate::linalg::mat_col_as_slice(v_p, m_deg);
+                            let mut d_deg = 0.0;
+                            for i in 0..n_grid {
+                                d_deg += psi_deg[i] * rhs_proj[i];
+                            }
+                            for i in 0..n_grid {
+                                rhs_proj[i] -= d_deg * psi_deg[i];
+                            }
+                            for col in 0..n_grid {
+                                let pc = 50.0 * psi_deg[col];
+                                for row in 0..n_grid {
+                                    let sh = psi_deg[row] * pc;
+                                    m_plus[(row, col)] += sh;
+                                    m_minus[(row, col)] += sh;
+                                }
+                            }
+                            if omega_mu > 0.0 {
+                                alpha_vec -= c_vec * d_deg * d_deg / omega_mu;
+                            }
                         }
-                        continue;
                     }
-                    let denom = de * de - omega2;
-                    if denom.abs() < 1.0e-14 {
-                        continue;
+                }
+
+                let mut rhs_ext = Col::<f64>::zeros(n_grid + 1);
+                for i in 0..n_grid {
+                    rhs_ext[i] = rhs_proj[i];
+                }
+                let rhs_norm2 = crate::linalg::dot(rhs_ext.as_ref(), rhs_ext.as_ref());
+                let kap_r = if is_nonrel_coulomb { 0.0 } else { (kap as f64) / r_max };
+
+                let apply_bloch = |m: &mut Mat<f64>, e_eval: f64| {
+                    for i in 0..=n_grid {
+                        m[(i, i)] -= e_eval;
                     }
-                    alpha_val += 2.0 * c_scalar * de * d2 / denom;
-                    if omega_mu > 0.0 {
-                        alpha_vec += c_vec * omega_mu * d2 / denom;
+                    let (u_b, up_b) = fugu_core::numerov::outer_boundary_uv_numerov_znet(
+                        e_eval, lp, r_max, ad_out, aq_out, z_net_f,
+                    );
+                    // Regularized Bloch boundary row `N`:
+                    //   u_b * [(H_free - E) c]_N - (m_b / (2 w_b)) * (up_b + kap_r * u_b) * c_N = 0.
+                    // Smooth and non-singular even when `u_b == 0` (outer node at `r = r_max`).
+                    for col in 0..=n_grid {
+                        m[(n_grid, col)] *= u_b;
                     }
-                    if j >= 1.0 {
-                        alpha_ten += c_ten * de * d2 / denom;
-                    }
+                    m[(n_grid, n_grid)] -= (0.5 * m_b / w_b) * (up_b + kap_r * u_b);
+                };
+
+                apply_bloch(&mut m_plus, e0 + omega_mu);
+                let Some(x_p) = crate::linalg::lu_solve_vec(&m_plus, &rhs_ext) else {
+                    return Some((f64::INFINITY, f64::INFINITY, f64::INFINITY, alpha_core));
+                };
+                let x_m = if omega_mu.abs() < 1.0e-14 {
+                    x_p.clone()
+                } else {
+                    apply_bloch(&mut m_minus, e0 - omega_mu);
+                    let Some(xm) = crate::linalg::lu_solve_vec(&m_minus, &rhs_ext) else {
+                        return Some((f64::INFINITY, f64::INFINITY, f64::INFINITY, alpha_core));
+                    };
+                    xm
+                };
+
+                let dot_p = crate::linalg::dot(rhs_ext.as_ref(), x_p.as_ref());
+                let dot_m = crate::linalg::dot(rhs_ext.as_ref(), x_m.as_ref());
+                // Detect exact floating-point-precision dipole resonance (`|E - E_pole| < 1e-14 Ha`)
+                // instead of returning roundoff-sign noise or dropping the resonant transition.
+                if !dot_p.is_finite()
+                    || !dot_m.is_finite()
+                    || (rhs_norm2 > 0.0 && dot_p.abs().max(dot_m.abs()) > 1.0e14 * rhs_norm2)
+                {
+                    return Some((f64::INFINITY, f64::INFINITY, f64::INFINITY, alpha_core));
+                }
+
+                alpha_val += c_scalar * (dot_p + dot_m);
+                if omega_mu > 0.0 {
+                    alpha_vec += 0.5 * c_vec * (dot_p - dot_m);
+                }
+                if j >= 1.0 {
+                    alpha_ten += 0.5 * c_ten * (dot_p + dot_m);
                 }
             }
         }
@@ -955,6 +958,8 @@ impl AlkaliAtom {
                     }
                 } else if self.uses_nonrel_coulomb() {
                     "sternheimer_rpa_continuum_hydrogenic_excited"
+                } else if self.core.orbitals.is_empty() {
+                    "sternheimer_rpa_continuum_zora_excited"
                 } else {
                     "sternheimer_rpa_continuum_excited"
                 };

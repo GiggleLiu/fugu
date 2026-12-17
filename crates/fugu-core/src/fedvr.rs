@@ -275,6 +275,125 @@ impl FeDvr {
         t
     }
 
+    /// Augment an `n x n` right-Dirichlet FE-DVR Hamiltonian `h_dir` (built on `self` with
+    /// `self.right_dirichlet == true`) to the `(n + 1) x (n + 1)` free-right-boundary operator
+    /// `H_free` by restoring the endpoint basis function `phi_N` at `r = r_max`.
+    ///
+    /// Returns `(h_free, w_boundary, m_boundary)`, where `w_boundary` is the Gauss-Lobatto
+    /// quadrature weight at `r = r_max` (`phi_N(r_max) = 1 / sqrt(w_boundary)`) and `m_boundary`
+    /// is the ZORA mass factor at `r = r_max` (`1.0` for nonrelativistic `zora_kappa = None`).
+    ///
+    /// When `zora_kappa = Some(kappa)`, `v_loc_at(interior_idx, r)` evaluates the local ZORA
+    /// potential on the last element's nodes (`None` for the boundary node `r = r_max`) so the
+    /// augmented matrix matches `FeDvr::new(edges, order, false).build_zora_t(...)` to machine
+    /// precision. `v_diag_boundary` is added directly to `h_free[(n, n)]` (local + centrifugal
+    /// potential at `r = r_max`).
+    pub fn extend_hamiltonian_free_right(
+        &self,
+        h_dir: &Mat<f64>,
+        zora_kappa: Option<i32>,
+        v_diag_boundary: f64,
+        v_loc_at: impl Fn(Option<usize>, f64) -> f64,
+    ) -> (Mat<f64>, f64, f64) {
+        let n = self.n();
+        debug_assert!(self.right_dirichlet);
+        debug_assert_eq!(h_dir.nrows(), n);
+        debug_assert_eq!(h_dir.ncols(), n);
+
+        let mut h_free = Mat::<f64>::zeros(n + 1, n + 1);
+        for col in 0..n {
+            for row in 0..n {
+                h_free[(row, col)] = h_dir[(row, col)];
+            }
+        }
+
+        let e = self.elem_h.len() - 1;
+        let map = &self.elem_maps[e];
+        let h = self.elem_h[e];
+        let jac = 2.0 / h;
+        let half_h = 0.5 * h;
+        let p = self.order;
+        let p1 = p + 1;
+        let w_b = half_h * self.ref_w[p];
+
+        let mut idx_free = vec![None; p1];
+        let mut w_free = vec![0.0; p1];
+        let mut r_free = vec![0.0; p1];
+        for k in 0..p1 {
+            if k == p {
+                idx_free[k] = Some(n);
+                w_free[k] = w_b;
+                r_free[k] = self.r_max;
+            } else if let Some(ik) = map[k] {
+                idx_free[k] = Some(ik);
+                w_free[k] = self.w[ik];
+                r_free[k] = self.r[ik];
+            }
+        }
+
+        if let Some(kappa) = zora_kappa {
+            let two_c2 = 2.0 * C_AU * C_AU;
+            let kf = kappa as f64;
+            let mut o_mat = vec![0.0; p1 * p1];
+            let mut w_m = vec![0.0; p1];
+            let mut m_b = 1.0;
+            for k in 0..p1 {
+                if idx_free[k].is_some() {
+                    let v_k = v_loc_at(map[k], r_free[k]);
+                    let m_k = 1.0 / (1.0 - v_k / two_c2);
+                    if k == p {
+                        m_b = m_k;
+                    }
+                    w_m[k] = half_h * self.ref_w[k] * m_k;
+                    let kr = kf / r_free[k];
+                    for a in 0..p1 {
+                        let d_val = jac * self.ref_d[(k, a)];
+                        o_mat[k * p1 + a] = if k == a { d_val + kr } else { d_val };
+                    }
+                }
+            }
+            for a in 0..p1 {
+                let Some(ia) = idx_free[a] else { continue };
+                for b in 0..p1 {
+                    let Some(ib) = idx_free[b] else { continue };
+                    let norm = (w_free[a] * w_free[b]).sqrt();
+                    if a < p && b < p {
+                        // Interior block already summed `k < p`; add only the restored `k = p` term.
+                        h_free[(ia, ib)] +=
+                            0.5 * w_m[p] * o_mat[p * p1 + a] * o_mat[p * p1 + b] / norm;
+                    } else {
+                        let mut acc = 0.0;
+                        for k in 0..p1 {
+                            if idx_free[k].is_some() {
+                                acc += w_m[k] * o_mat[k * p1 + a] * o_mat[k * p1 + b];
+                            }
+                        }
+                        h_free[(ia, ib)] += 0.5 * acc / norm;
+                    }
+                }
+            }
+            h_free[(n, n)] += v_diag_boundary;
+            (h_free, w_b, m_b)
+        } else {
+            let scale_t = 0.5 * jac;
+            for a in 0..p1 {
+                let Some(ia) = idx_free[a] else { continue };
+                let mut sum_t = 0.0;
+                for k in 0..p1 {
+                    sum_t += self.ref_w[k] * self.ref_d[(k, a)] * self.ref_d[(k, p)];
+                }
+                let val = scale_t * sum_t / (w_free[a] * w_b).sqrt();
+                if ia == n {
+                    h_free[(n, n)] = val + v_diag_boundary;
+                } else {
+                    h_free[(ia, n)] = val;
+                    h_free[(n, ia)] = val;
+                }
+            }
+            (h_free, w_b, 1.0)
+        }
+    }
+
     /// Evaluate the exact spectral derivative `u'(r_right^-)` at the right endpoint of element `e`
     /// given DVR coefficients `u_in[i] = sqrt(w_i) * u(r_i)` for `i < m` and endpoint value `u_right = u(r_m)`.
     pub fn elem_right_deriv(&self, e: usize, u_in: &[f64], u_right: f64) -> f64 {

@@ -175,13 +175,13 @@ pub struct TuneOutResult {
     pub alpha_core_at_tuneout_au: f64,
 }
 
-/// FE-DVR eigenspectrum `(eigenvalues_au, eigenvectors)` for a single `(l, kappa)` channel.
-type ChannelSpectrum = (Vec<f64>, Mat<f64>);
+/// Calibrated FE-DVR `f`-channel Hamiltonian and its DFCP core-polarization radius `rho`.
+type ChannelHam = (Mat<f64>, f64);
 
-/// Lazily initialized calibrated `f`-channel (`l = 3`) eigenspectra cached across wavelength scans
+/// Lazily initialized calibrated `f`-channel (`l = 3`) Hamiltonians cached across wavelength scans
 /// so callers that never request `D`-state polarizability pay zero cost.
 #[derive(Debug, Default)]
-struct CachedFChannels(OnceLock<BTreeMap<i32, ChannelSpectrum>>);
+struct CachedFChannels(OnceLock<BTreeMap<i32, ChannelHam>>);
 
 impl Clone for CachedFChannels {
     fn clone(&self) -> Self {
@@ -212,7 +212,7 @@ pub struct AlkaliAtom {
     h_df_by_lj: BTreeMap<(usize, i32), Mat<f64>>,
     /// Local DFCP core-polarization seed radii `rho` calibrated to `n_base` for C^1 Rydberg matching.
     rho_dfcp_by_lj: BTreeMap<(usize, i32), f64>,
-    /// Lazily cached calibrated `f`-channel (`l = 3`) eigenspectra for `D`-state polarizability.
+    /// Lazily cached calibrated `f`-channel (`l = 3`) Hamiltonians for `D`-state polarizability.
     f_spec: CachedFChannels,
     /// Whether spectroscopic low-`n` anchors calibrate `lambda_l`, fine-structure shifts, and `level()`.
     calibrate_brueckner: bool,
@@ -541,9 +541,9 @@ impl AlkaliAtom {
         Ok(atom)
     }
 
-    fn v_pol(&self, r: &[f64], rho: f64, l: usize) -> Vec<f64> {
+    pub(super) fn v_pol_params(&self) -> (f64, f64) {
         if self.core.orbitals.is_empty() {
-            return vec![0.0; r.len()];
+            return (0.0, 0.0);
         }
         let ad = self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value);
         let aq_base = if self.data.alpha_q_core_au.value > 0.0 {
@@ -552,6 +552,14 @@ impl AlkaliAtom {
             self.core.alpha_q_rpa_0
         };
         let aq_eff = (aq_base - 6.0 * self.core.beta_rpa_0).max(0.0);
+        (ad, aq_eff)
+    }
+
+    fn v_pol(&self, r: &[f64], rho: f64, l: usize) -> Vec<f64> {
+        if self.core.orbitals.is_empty() {
+            return vec![0.0; r.len()];
+        }
+        let (ad, aq_eff) = self.v_pol_params();
         let p_pow = if l <= 1 { 5.5 } else { 4.0 };
         r.iter()
             .map(|&ri| {

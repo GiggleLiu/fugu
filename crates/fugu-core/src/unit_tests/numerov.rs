@@ -55,3 +55,83 @@ fn test_bound_free_radial_dipole_signed_matches_squared_and_phase_flip() {
         "expected pi phase shift to negate dipole: signed={signed:.12}, flipped={flipped:.12}"
     );
 }
+
+#[test]
+fn test_outer_boundary_uv_and_fedvr_free_right_extension() {
+    use crate::fedvr::FeDvr;
+
+    // 1) Pure hydrogen 1s (`E = -0.5, l = 0`): u(r) = r e^-r => u'(r)/u(r) = 1/r - 1.
+    let r0 = 20.0;
+    let (u, up) = outer_boundary_uv_numerov_znet(-0.5, 0, r0, 0.0, 0.0, 1.0);
+    assert!((u * u + up * up - 1.0).abs() < 1.0e-14);
+    let expected_b = 1.0 / r0 - 1.0;
+    assert!((up / u - expected_b).abs() < 1.0e-10, "1s log-deriv {} vs exact {expected_b}", up / u);
+
+    // 2) Sweep across a node of the outer decaying solution (n = 8, l = 0 has nodes inside r0 = 55)
+    // and verify unit-normalized `(u, up)` stays finite and unit-norm everywhere.
+    for k in 0..=40 {
+        let nu = 6.5 + 0.05 * (k as f64);
+        let e = -0.5 / (nu * nu);
+        let (uk, upk) = outer_boundary_uv_numerov_znet(e, 0, 55.0, 0.0, 0.0, 1.0);
+        assert!(uk.is_finite() && upk.is_finite());
+        assert!((uk * uk + upk * upk - 1.0).abs() < 1.0e-14);
+    }
+
+    // 3) Verify `FeDvr::extend_hamiltonian_free_right` matches full `FeDvr::new(..., false)` to < 1e-13
+    // for both nonrelativistic `t_kin` and relativistic `build_zora_t`.
+    let edges = FeDvr::graded_edges(30.0, 6, 4, 0.01, 4.0, 1.3);
+    let g_dir = FeDvr::new(edges.clone(), 6, true);
+    let g_free = FeDvr::new(edges, 6, false);
+    let zf = 2.0_f64;
+
+    // Nonrelativistic Coulomb (l = 1)
+    let mut h_nr_dir = g_dir.t_kin.clone();
+    for i in 0..g_dir.n() {
+        let r = g_dir.r[i];
+        h_nr_dir[(i, i)] += -zf / r + 1.0 / (r * r);
+    }
+    let mut h_nr_ref = g_free.t_kin.clone();
+    for i in 0..g_free.n() {
+        let r = g_free.r[i];
+        h_nr_ref[(i, i)] += -zf / r + 1.0 / (r * r);
+    }
+    let (h_nr_ext, w_b, m_b) = g_dir.extend_hamiltonian_free_right(
+        &h_nr_dir,
+        None,
+        -zf / g_dir.r_max + 1.0 / (g_dir.r_max * g_dir.r_max),
+        |_, _| 0.0,
+    );
+    assert_eq!(m_b, 1.0);
+    assert!((w_b - g_free.w[g_free.n() - 1]).abs() < 1.0e-15);
+    let mut max_nr_err = 0.0_f64;
+    for col in 0..g_free.n() {
+        for row in 0..g_free.n() {
+            max_nr_err = max_nr_err.max((h_nr_ext[(row, col)] - h_nr_ref[(row, col)]).abs());
+        }
+    }
+    assert!(max_nr_err < 1.0e-13, "nonrel free-right max err = {max_nr_err:.3e}");
+
+    // Relativistic ZORA (kappa = -2)
+    let v_dir: Vec<f64> = g_dir.r.iter().map(|&r| -zf / r).collect();
+    let v_free: Vec<f64> = g_free.r.iter().map(|&r| -zf / r).collect();
+    let m_dir = FeDvr::zora_mass_factor(&v_dir);
+    let m_free = FeDvr::zora_mass_factor(&v_free);
+    let mut h_z_dir = g_dir.build_zora_t(-2, &m_dir);
+    for i in 0..g_dir.n() {
+        h_z_dir[(i, i)] += v_dir[i];
+    }
+    let mut h_z_ref = g_free.build_zora_t(-2, &m_free);
+    for i in 0..g_free.n() {
+        h_z_ref[(i, i)] += v_free[i];
+    }
+    let (h_z_ext, _, m_zb) =
+        g_dir.extend_hamiltonian_free_right(&h_z_dir, Some(-2), -zf / g_dir.r_max, |_, r| -zf / r);
+    assert!((m_zb - m_free[g_free.n() - 1]).abs() < 1.0e-15);
+    let mut max_z_err = 0.0_f64;
+    for col in 0..g_free.n() {
+        for row in 0..g_free.n() {
+            max_z_err = max_z_err.max((h_z_ext[(row, col)] - h_z_ref[(row, col)]).abs());
+        }
+    }
+    assert!(max_z_err < 1.0e-13, "ZORA free-right max err = {max_z_err:.3e}");
+}
