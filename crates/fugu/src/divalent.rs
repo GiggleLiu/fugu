@@ -924,9 +924,9 @@ impl DivalentAtom {
     /// Correlated DEA/CI tables supply the signed amplitudes for tabulated pairs. A single gauge
     /// sign `s_u in {+1, -1}` is determined per state by aligning the spin-allowed transition graph
     /// with the channel-weighted MQDT Coulomb convention and bridging disconnected singlet/triplet
-    /// components via the canonical spin-orbit `^1S_0 -> ^3P_1` mixing sign in the same `LS` gauge.
-    /// Applying `s_u s_v d_uv` uniformly preserves Hermitian reciprocity and closed-loop invariance
-    /// for both pure-DEA and mixed DEA+MQDT transition loops under arbitrary eigenstate rephasing.
+    /// components via canonical first-order spin-orbit mixing in the same `LS` gauge. Applying
+    /// `s_u s_v d_uv` uniformly preserves Hermitian reciprocity and closed-loop invariance for both
+    /// pure-DEA and mixed DEA+MQDT transition loops under arbitrary eigenstate rephasing.
     pub fn reduced_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         self.reduced_e1_with_source(lv1, lv2).0
     }
@@ -949,8 +949,11 @@ impl DivalentAtom {
                 .collect();
             let mut adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
             let mut bridge_adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
-            let is_1s0 = |lv: &DivalentLevel| lv.l == 0 && lv.s == 0 && lv.j.abs() < 1e-6;
-            let is_3p1 = |lv: &DivalentLevel| lv.l == 1 && lv.s == 1 && (lv.j - 1.0).abs() < 1e-6;
+            let so_partner = |lv: &DivalentLevel| -> Option<DivalentLevel> {
+                (lv.l >= 1 && (lv.j - lv.l as f64).abs() < 1e-6)
+                    .then(|| self.level(lv.n, lv.l, 1 - lv.s, lv.j).ok())
+                    .flatten()
+            };
             for &(i, k, d_dea) in &table.amplitudes {
                 if d_dea == 0.0 {
                     continue;
@@ -965,36 +968,36 @@ impl DivalentAtom {
                     adj[i].push((k, rel, w));
                     adj[k].push((i, rel, w));
                 } else {
-                    // Canonical spin-orbit bridge between pure-singlet and pure-triplet catalog
-                    // components: in the LS frame used by `coulomb_e1` and the Fano MQDT models,
-                    // `<^1P_1 | H_SO | ^3P_1> = +(sqrt(2)/2) zeta > 0`, so first-order mixing gives
-                    // `ls_singlet_amp / ls_triplet_amp ~ sgn(E(^3P_1) - E(^1P_1))` (`< 0` for
-                    // normal ordering `E(^3P_1) < E(^1P_1)`), fixing the sign of `<^1S_0 || d || ^3P_1>`
-                    // relative to `<^1S_0 || d || ^1P_1>`.
-                    let target = if is_1s0(lvi) && is_3p1(lvk) {
-                        self.level(lvk.n, 1, 0, 1.0).ok().and_then(|lv_1p1| {
-                            let c_ref = self.coulomb_e1(lvi, &lv_1p1);
-                            (c_ref != 0.0 && lvk.energy_cm != lv_1p1.energy_cm).then(|| {
-                                if lvk.energy_cm < lv_1p1.energy_cm {
-                                    -c_ref
-                                } else {
-                                    c_ref
-                                }
-                            })
+                    // Canonical first-order spin-orbit bridge between disconnected singlet and
+                    // triplet components: in the LS frame used by `coulomb_e1` and the Fano MQDT
+                    // models, `<^1L_L | H_SO | ^3L_L> = +(sqrt(L(L+1))/2) zeta > 0`, so mixing of
+                    // `|n, L, S, J=L>` with its opposite-spin partner `|n, L, 1-S, J=L>` carries
+                    // sign `sgn(E(S) - E(1-S))` (covering `1S0<->3P1`, `1D2<->3P2`, `1P1<->3S1`,
+                    // `1P1<->3D1`, `1D2<->3P1`, etc. uniformly for full and partial catalogs).
+                    let term_i = so_partner(lvi).and_then(|pi| {
+                        let c = self.coulomb_e1(&pi, lvk);
+                        (c != 0.0 && lvi.energy_cm != pi.energy_cm).then(|| {
+                            if lvi.energy_cm < pi.energy_cm {
+                                -c
+                            } else {
+                                c
+                            }
                         })
-                    } else if is_3p1(lvi) && is_1s0(lvk) {
-                        self.level(lvi.n, 1, 0, 1.0).ok().and_then(|lv_1p1| {
-                            let c_ref = self.coulomb_e1(&lv_1p1, lvk);
-                            (c_ref != 0.0 && lvi.energy_cm != lv_1p1.energy_cm).then(|| {
-                                if lvi.energy_cm < lv_1p1.energy_cm {
-                                    -c_ref
-                                } else {
-                                    c_ref
-                                }
-                            })
+                    });
+                    let term_k = so_partner(lvk).and_then(|pk| {
+                        let c = self.coulomb_e1(lvi, &pk);
+                        (c != 0.0 && lvk.energy_cm != pk.energy_cm).then(|| {
+                            if lvk.energy_cm < pk.energy_cm {
+                                -c
+                            } else {
+                                c
+                            }
                         })
-                    } else {
-                        None
+                    });
+                    let target = match (term_i, term_k) {
+                        (Some(t), None) | (None, Some(t)) => Some(t),
+                        (Some(ti), Some(tk)) if (ti < 0.0) == (tk < 0.0) => Some(ti + tk),
+                        _ => None,
                     };
                     if let Some(target_e1) = target {
                         let rel = if (target_e1 < 0.0) == (d_dea < 0.0) { 1.0 } else { -1.0 };

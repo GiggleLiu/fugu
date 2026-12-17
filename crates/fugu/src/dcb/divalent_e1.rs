@@ -615,16 +615,15 @@ fn solve_coreless_table(
             if levels.is_none() && evals[root] >= e_ion {
                 continue;
             }
-            let (dom_idx, dom_w) = (0..pairs.len())
-                .map(|r| (r, evecs[(r, root)].powi(2)))
-                .max_by(|a, b| a.1.total_cmp(&b.1))
-                .expect("nonempty 2p eigenstate");
-            if evecs[(dom_idx, root)] < 0.0 {
+            let vec_col: Vec<f64> = (0..pairs.len()).map(|r| evecs[(r, root)]).collect();
+            let (dom_idx, dom_w) = dominant_2p_index_and_weight(&vec_col);
+            let mut vec_col = vec_col;
+            if !pairs.is_empty() && vec_col[dom_idx] < 0.0 {
                 for r in 0..pairs.len() {
                     evecs[(r, root)] = -evecs[(r, root)];
+                    vec_col[r] = -vec_col[r];
                 }
             }
-            let vec_col: Vec<f64> = (0..pairs.len()).map(|r| evecs[(r, root)]).collect();
             let gj = if j == 0 {
                 0.0
             } else {
@@ -684,16 +683,24 @@ fn solve_coreless_table(
     })
 }
 
+/// Index and squared weight of the largest-magnitude `2p` coefficient, breaking exact ties in
+/// favor of the first configuration to match `LowNE1Table`'s documented sign convention.
+fn dominant_2p_index_and_weight(coeffs: &[f64]) -> (usize, f64) {
+    coeffs
+        .iter()
+        .enumerate()
+        .map(|(r, &c)| (r, c * c))
+        .max_by(|a, b| a.1.total_cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
+        .unwrap_or((0, 0.0))
+}
+
 fn fix_dea_root_phase(
     cs: &CoulombSpace,
     pairs: &[DeaPair],
     right: &mut [f64],
     left: &mut [f64],
 ) -> ((usize, usize), f64) {
-    let (dom_idx, dom_w) = (0..pairs.len())
-        .map(|r| (r, right[r] * right[r]))
-        .max_by(|a, b| a.1.total_cmp(&b.1))
-        .unwrap_or((0, 0.0));
+    let (dom_idx, dom_w) = dominant_2p_index_and_weight(&right[..pairs.len()]);
     if !pairs.is_empty() && right[dom_idx] < 0.0 {
         for v in right.iter_mut() {
             *v = -*v;
@@ -1063,10 +1070,7 @@ fn solve_table(
             meta.push(RootMeta { energy: root.energy, dom_l, dom_w });
         }
         for r in extra {
-            let (dom_idx, dom_w) = (0..sec.pairs.len())
-                .map(|idx| (idx, r.right[idx] * r.right[idx]))
-                .max_by(|a, b| a.1.total_cmp(&b.1))
-                .unwrap_or((0, 0.0));
+            let (dom_idx, dom_w) = dominant_2p_index_and_weight(&r.right[..sec.pairs.len()]);
             let dom_l = if let Some(pair) = sec.pairs.get(dom_idx) {
                 let (la, lb) = (cs.orbs[pair.a].l, cs.orbs[pair.b].l);
                 (la.min(lb), la.max(lb))

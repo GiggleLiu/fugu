@@ -317,3 +317,36 @@ fn test_forbidden_pairs_vanish() {
         0.0
     );
 }
+
+#[test]
+fn test_dominant_2p_phase_breaks_exact_ties_by_first_configuration() {
+    let Helium { cs, even0, .. } = helium();
+    assert!(even0.0.len() >= 2);
+    let inv_sqrt2 = std::f64::consts::FRAC_1_SQRT_2;
+
+    let (idx_pos, w_pos) = dominant_2p_index_and_weight(&[inv_sqrt2, -inv_sqrt2]);
+    assert_eq!(idx_pos, 0);
+    assert!((w_pos - 0.5).abs() < 1e-14);
+
+    // Positive first entry must stay unflipped even when an equal-weight later entry is negative.
+    let mut right_keep = vec![0.0; even0.0.len()];
+    let mut left_keep = vec![0.0; even0.0.len()];
+    right_keep[0] = inv_sqrt2;
+    right_keep[1] = -inv_sqrt2;
+    left_keep[0] = inv_sqrt2;
+    left_keep[1] = -inv_sqrt2;
+    fix_dea_root_phase(cs, &even0.0, &mut right_keep, &mut left_keep);
+    assert!(right_keep[0] > 0.0 && right_keep[1] < 0.0);
+    assert!(left_keep[0] > 0.0 && left_keep[1] < 0.0);
+
+    // Negative first entry must flip both right and left vectors so configuration #0 is positive.
+    let mut right_flip = vec![0.0; even0.0.len()];
+    let mut left_flip = vec![0.0; even0.0.len()];
+    right_flip[0] = -inv_sqrt2;
+    right_flip[1] = inv_sqrt2;
+    left_flip[0] = -inv_sqrt2;
+    left_flip[1] = inv_sqrt2;
+    fix_dea_root_phase(cs, &even0.0, &mut right_flip, &mut left_flip);
+    assert!(right_flip[0] > 0.0 && right_flip[1] < 0.0);
+    assert!(left_flip[0] > 0.0 && left_flip[1] < 0.0);
+}

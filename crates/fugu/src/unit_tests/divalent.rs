@@ -516,6 +516,58 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
         "mixed DEA+MQDT loop must be invariant under flipping the entire triplet DEA manifold: {m_a} vs {m_b}"
     );
 
+    // Partial catalog containing ONLY `{5_1D2, 6_3P2}` (no `1S0-3P1` bridge and zero Coulomb E1)
+    // must still bridge via `5_1D2 <-> 5_3D2` spin-orbit mixing so rephasing either DEA state
+    // leaves the dispatched intercombination amplitude bit-for-bit invariant.
+    let partial_table = crate::LowNE1Table {
+        z: 70,
+        mass_number: 174,
+        config: compact_dea_config(),
+        states: vec![
+            crate::LowNState {
+                label: Some("6_3P2".into()),
+                j: 2,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 19710.4,
+                e_ref_cm: Some(19710.4),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.501),
+            },
+            crate::LowNState {
+                label: Some("5_1D2".into()),
+                j: 2,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 27677.7,
+                e_ref_cm: Some(27677.7),
+                dominant_l: (0, 2),
+                dominant_weight: 0.9,
+                g_j: Some(1.003),
+            },
+        ],
+        amplitudes: vec![(0, 1, -0.253)],
+        basis_spread_rel: None,
+    };
+    let mut partial_flipped = partial_table.clone();
+    partial_flipped.amplitudes[0].2 = -partial_flipped.amplitudes[0].2;
+    let yb_p1 = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap().with_cache_dir(None);
+    yb_p1.low_n_e1.set(Ok(partial_table)).unwrap();
+    let yb_p2 = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap().with_cache_dir(None);
+    yb_p2.low_n_e1.set(Ok(partial_flipped)).unwrap();
+    let d_p1 = yb_p1.reduced_e1(&level(&yb_p1, "5_1D2"), &level(&yb_p1, "6_3P2"));
+    let d_p2 = yb_p2.reduced_e1(&level(&yb_p2, "5_1D2"), &level(&yb_p2, "6_3P2"));
+    assert!(
+        d_p1 > 0.0,
+        "expected positive aligned 5_1D2-6_3P2 E1 matching 5_3D2-6_3P2, got {d_p1}"
+    );
+    assert_eq!(
+        d_p1.to_bits(),
+        d_p2.to_bits(),
+        "partial-catalog 1D2-3P2 amplitude must be invariant under DEA eigenstate rephasing: {d_p1} vs {d_p2}"
+    );
+
     // Switching cache directories must reset `low_n_e1_phases` alongside `low_n_e1` so a newly
     // attached table cannot inherit stale gauge signs from the previous table.
     let switched = rephased
