@@ -13,7 +13,13 @@ fn test_rpa4c_quadrupole_e2_static_pol_and_hydrogen_empty_core() {
     let rpa_h = Rpa4cSolution::solve(&df_h, 1, 0.0);
     assert!(rpa_h.converged && rpa_h.channels.is_empty() && rpa_h.alpha_core_au == 0.0);
     let h_1s = df_h.lowest_valence(0, 0.5).unwrap();
-    let alpha_h = static_pol_df_rpa_4c(&df_h, &rpa_h, h_1s);
+    let mut alpha_h = 0.0;
+    for &kap in &[1i32, -2] {
+        for m in &df_h.spectrum[&kap] {
+            let d = rpa_h.reduced_matrix_element(&df_h, m, h_1s);
+            alpha_h += (1.0 / 3.0) * d * d / (m.energy_au - h_1s.energy_au);
+        }
+    }
     assert!((alpha_h - 4.5).abs() < 0.01, "1H 4c alpha_0 = {alpha_h:.5} (expected ~4.5)");
 
     // 2. Quadrupole L=2 RPA on 23Na (10-electron [Ne] core): alpha_2^core > 0 and Hermitian E2
@@ -56,8 +62,8 @@ fn test_rpa4c_quadrupole_e2_static_pol_and_hydrogen_empty_core() {
     let d_ws = rpa_ws0.reduced_matrix_element(&df_na, vp1, vs);
     assert!((d_direct - d_ws).abs() < 1.0e-11, "d_direct={d_direct} vs d_ws={d_ws}");
     let dvc_0 = rpa_e1.delta_alpha_vc_au(&df_na, vs);
-    let dvc_imag0 = rpa_ws0.delta_alpha_vc_imag_au(&df_na, vs, 0.0);
-    assert!((dvc_0 - dvc_imag0).abs() < 1.0e-11, "dvc_0={dvc_0} vs dvc_imag0={dvc_imag0}");
+    let dvc_ws0 = rpa_ws0.delta_alpha_vc_au(&df_na, vs);
+    assert!((dvc_0 - dvc_ws0).abs() < 1.0e-11, "dvc_0={dvc_0} vs dvc_ws0={dvc_ws0}");
 
     let rpa_cold = ws.solve_imag(0.35, None);
     let rpa_warm = ws.solve_imag(0.35, Some(&rpa_ws0));

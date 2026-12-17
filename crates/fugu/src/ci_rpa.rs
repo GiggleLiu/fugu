@@ -1918,7 +1918,7 @@ pub fn solve_divalent_ci_rpa(
 /// Diagnostic ablation variant of `solve_divalent_ci_rpa` allowing explicit control of the
 /// monopole `GW` Pauli self-screening factor `pauli_gamma0` (`0.5` physical vs `1.0` bare dRPA)
 /// and core-valence `MBPT` (`use_mbpt = false` yields bare `V^(N-2)` valence CI).
-pub fn solve_divalent_ci_rpa_ablation(
+fn solve_divalent_ci_rpa_ablation(
     z: f64,
     compute_magic: bool,
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,

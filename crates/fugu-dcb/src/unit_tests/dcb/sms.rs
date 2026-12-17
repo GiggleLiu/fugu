@@ -550,9 +550,42 @@ fn test_sms_two_electron_ci_helium_correlated_response_signs_and_fci_oracle() {
         kernel_rank_tol: 1.0e-13,
         ..LccsdConfig::default()
     };
-    let cs = CoulombSpace::build(&df, &lcc);
+    let mut cs = CoulombSpace::build(&df, &lcc);
     let sms_unit = NonrelSmsOperator::from_coulomb_space(&df, &cs, 1.0).unwrap();
-    let ci = TwoElectronSmsCi::new(&cs, sms_unit.clone());
+    let racah = crate::dcb::ip_ccsd::Recoupling::new(&cs);
+    let pairs_for =
+        |cs_ref: &CoulombSpace, j_tot: usize, parity: usize| -> Vec<crate::dcb::cc::dea::DeaPair> {
+            let mut out = Vec::new();
+            for (ia, &a) in cs_ref.virt_indices.iter().enumerate() {
+                for &b in &cs_ref.virt_indices[ia..] {
+                    let (oa, ob) = (&cs_ref.orbs[a], &cs_ref.orbs[b]);
+                    if (oa.l + ob.l) % 2 != parity
+                        || (oa.j - ob.j).abs() > j_tot as f64 + 1e-9
+                        || oa.j + ob.j < j_tot as f64 - 1e-9
+                    {
+                        continue;
+                    }
+                    if a == b && !j_tot.is_multiple_of(2) {
+                        continue;
+                    }
+                    out.push(crate::dcb::cc::dea::DeaPair { a, b });
+                }
+            }
+            out
+        };
+    let pairs_0e = pairs_for(&cs, 0, 0);
+    let pairs_1o = pairs_for(&cs, 1, 1);
+    let solve_2e = |cs_ref: &mut CoulombSpace,
+                    j_tot: usize,
+                    parity: usize,
+                    lam: f64|
+     -> (Vec<f64>, Mat<f64>) {
+        cs_ref.with_signed_k1((lam != 0.0).then(|| sms_unit.channel().with_coupling(lam))).unwrap();
+        let pairs = if (j_tot, parity) == (0, 0) { &pairs_0e } else { &pairs_1o };
+        let res = crate::dcb::cc::dea::bare_2p_ci_eigenstates_with(cs_ref, &racah, pairs, j_tot);
+        cs_ref.with_signed_k1(None).unwrap();
+        res
+    };
 
     // Zero coupling leaves CoulombSpace and CI matrix bit-for-bit unchanged.
     let zero_ch = sms_unit.channel().with_coupling(0.0);
@@ -564,20 +597,6 @@ fn test_sms_two_electron_ci_helium_correlated_response_signs_and_fci_oracle() {
             }
         }
     }
-
-    // Raw Hermiticity of H(lambda) and off-diagonal-only structure of H_SMS in J=0+.
-    let (csfs_0p, h_sms_0p) = ci.sms_matrix(0, 0, 1.0);
-    assert!((&h_sms_0p - h_sms_0p.transpose()).norm_max() < 1.0e-14);
-    for (i, &(a, b)) in csfs_0p.iter().enumerate() {
-        if a == b {
-            assert!(h_sms_0p[(i, i)].abs() < 1.0e-15, "diagonal (a^2|p1.p2|a^2) must vanish");
-        }
-    }
-    let max_offdiag = (0..csfs_0p.len())
-        .flat_map(|i| (i + 1..csfs_0p.len()).map(move |j| (i, j)))
-        .map(|ij| h_sms_0p[ij].abs())
-        .fold(0.0_f64, f64::max);
-    assert!(max_offdiag > 1.0e-2, "expected nonzero off-diagonal (s^2|p1.p2|p^2) coupling");
 
     // Independent unreduced Slater-determinant FCI oracle (M_tot = 0, even parity, zero 6j algebra).
     let mut sos: Vec<(usize, i32)> = Vec::new();
@@ -601,9 +620,7 @@ fn test_sms_two_electron_ci_helium_correlated_response_signs_and_fci_oracle() {
     }
 
     for lam in [-0.05_f64, 0.0_f64, 0.05_f64] {
-        let (_, h_ci) = ci.hamiltonian_matrix(0, 0, lam);
-        assert!((&h_ci - h_ci.transpose()).norm_max() < 1.0e-14, "CI H({lam}) not Hermitian");
-        let (_, evals_ci, _) = ci.solve_sector(0, 0, lam);
+        let (evals_ci, _) = solve_2e(&mut cs, 0, 0, lam);
 
         let sms_lam = sms_unit.with_lambda(lam);
         let nd = dets.len();
@@ -633,29 +650,21 @@ fn test_sms_two_electron_ci_helium_correlated_response_signs_and_fci_oracle() {
         );
     }
 
-    // Nonzero two-electron correlated response on He 1s^2 ^1S_0 + Hellmann-Feynman consistency.
-    let (_, evals0, evecs0) = ci.solve_sector(0, 0, 0.0);
-    let c0 = crate::linalg::col_from_slice(crate::linalg::mat_col_as_slice(&evecs0, 0));
-    let hc0 = crate::linalg::matvec(&h_sms_0p, &c0);
-    let k_sms_hf = crate::linalg::dot(c0.as_ref(), hc0.as_ref());
-    assert!(k_sms_hf > 0.05, "expected positive correlated He 1s^2 <p1.p2>, got {k_sms_hf}");
-
+    // Nonzero two-electron correlated response on He 1s^2 ^1S_0 + signed response order & concavity.
+    let (evals0, _) = solve_2e(&mut cs, 0, 0, 0.0);
     let delta = 1.0e-4_f64;
-    let e_minus = ci.solve_sector(0, 0, -delta).1[0];
-    let e_plus = ci.solve_sector(0, 0, delta).1[0];
+    let e_minus = solve_2e(&mut cs, 0, 0, -delta).0[0];
+    let e_plus = solve_2e(&mut cs, 0, 0, delta).0[0];
     assert!(e_minus < evals0[0] && evals0[0] < e_plus, "signed response order failed");
     let fd_slope = (e_plus - e_minus) / (2.0 * delta);
-    assert!(
-        (fd_slope - k_sms_hf).abs() < 1.0e-7,
-        "finite-field slope {fd_slope:.10} != Hellmann-Feynman {k_sms_hf:.10}"
-    );
+    assert!(fd_slope > 0.05, "expected positive correlated He 1s^2 <p1.p2>, got {fd_slope}");
     let curvature = (e_plus + e_minus - 2.0 * evals0[0]) / (delta * delta);
     assert!(curvature < 0.0, "ground-state energy must be concave in lambda, got {curvature}");
 
     // Odd-parity J=1- (1s 2p ^3P_1 lower, ^1P_1 upper) responds with opposite signs.
-    let e1_0 = ci.solve_sector(1, 1, 0.0).1;
-    let e1_m = ci.solve_sector(1, 1, -delta).1;
-    let e1_p = ci.solve_sector(1, 1, delta).1;
+    let e1_0 = solve_2e(&mut cs, 1, 1, 0.0).0;
+    let e1_m = solve_2e(&mut cs, 1, 1, -delta).0;
+    let e1_p = solve_2e(&mut cs, 1, 1, delta).0;
     assert!(e1_p[0] < e1_0[0] && e1_0[0] < e1_m[0], "1s2p ^3P_1 must decrease for lambda > 0");
     assert!(e1_m[1] < e1_0[1] && e1_0[1] < e1_p[1], "1s2p ^1P_1 must increase for lambda > 0");
 }
@@ -863,162 +872,4 @@ fn test_sms_coulomb_space_signed_hook_and_mbpt2_matches_spin_orbital_oracle() {
         "valence H_eff finite-field slope {fd_slope:.10} != analytic {hf_slope:.10}"
     );
     assert!((em - e0[0]) * (ep - e0[0]) < 0.0, "signed perturbation must shift +-delta oppositely");
-}
-
-fn build_small_he_bare_ci_fixture() -> (DiracFockAtom, CoulombSpace, NonrelSmsOperator) {
-    let mut cfg = DcbConfig::coulomb_only(2, Some(4), 2);
-    cfg.r_max = 10.0;
-    cfg.n_spans = 18;
-    cfg.order_k = 7;
-    cfg.n_gauss = 9;
-    cfg.l_max = 1;
-    let df = DiracFockAtom::solve(cfg);
-    assert!(df.core_orbitals.is_empty());
-
-    let lcc = LccsdConfig {
-        l_max: 1,
-        n_virt_per_kappa: 4,
-        k_max: 2,
-        kernel_rank_tol: 1.0e-13,
-        ..LccsdConfig::default()
-    };
-    let cs = CoulombSpace::build(&df, &lcc);
-    let sms = NonrelSmsOperator::from_coulomb_space(&df, &cs, 1.0).unwrap();
-    (df, cs, sms)
-}
-
-#[test]
-fn test_two_electron_sms_derivative_agrees_with_hellmann_feynman_and_preserves_sign() {
-    let (_df, cs, sms_unit) = build_small_he_bare_ci_fixture();
-    // Pass a non-unit negative initial coupling to verify unit operator normalization is preserved.
-    let ci = TwoElectronSmsCi::try_new(&cs, sms_unit.with_lambda(-0.25)).unwrap();
-
-    let cfg = TwoElectronSmsDerivativeConfig::with_step(1.0e-4);
-    let res_even = ci.lowest_bound_sms_derivative(0, 0, cfg).unwrap();
-    assert!(res_even.energy_0_au < -2.0);
-    assert!(res_even.spectral_gap_au.unwrap() > 0.1);
-    assert!(res_even.derivative_fine > 0.05, "expected positive He 1s^2 SMS slope");
-    assert!(res_even.hellmann_feynman > 0.05);
-    assert!(res_even.step_halving_diff < 1.0e-7);
-    assert!(res_even.hf_discrepancy < 1.0e-7);
-    assert!(res_even.min_root_overlap > 0.9999);
-
-    // Independent direct check of Hellmann-Feynman and fine central difference.
-    let (_, _, evecs0) = ci.solve_sector(0, 0, 0.0);
-    let (_, h_sms) = ci.sms_matrix(0, 0, 1.0);
-    let c0 = crate::linalg::col_from_slice(crate::linalg::mat_col_as_slice(&evecs0, 0));
-    let hc0 = crate::linalg::matvec(&h_sms, &c0);
-    let hf_direct = crate::linalg::dot(c0.as_ref(), hc0.as_ref());
-    assert!((res_even.hellmann_feynman - hf_direct).abs() < 1.0e-14);
-    let e_m = ci.solve_sector(0, 0, -0.5 * cfg.step).1[0];
-    let e_p = ci.solve_sector(0, 0, 0.5 * cfg.step).1[0];
-    let fd_direct = (e_p - e_m) / cfg.step;
-    assert!((res_even.derivative_fine - fd_direct).abs() < 1.0e-14);
-
-    // Odd-parity J=1- lowest bound state (1s 2p ^3P_1) has opposite (negative) SMS derivative.
-    let res_odd = ci.lowest_bound_sms_derivative(1, 1, cfg).unwrap();
-    assert!(res_odd.energy_0_au < -2.0);
-    assert!(res_odd.derivative_fine < -0.01, "expected negative He 1s2p ^3P_1 SMS slope");
-    assert!(res_odd.hellmann_feynman < -0.01);
-    assert!(res_odd.step_halving_diff < 1.0e-6);
-    assert!(res_odd.hf_discrepancy < 1.0e-6);
-    assert!(res_odd.min_root_overlap > 0.999);
-    assert!(res_even.derivative_fine * res_odd.derivative_fine < 0.0);
-}
-
-#[test]
-fn test_two_electron_sms_derivative_rejects_invalid_inputs_and_edge_cases() {
-    let (df_he, cs, sms_unit) = build_small_he_bare_ci_fixture();
-    let ci = TwoElectronSmsCi::try_new(&cs, sms_unit).unwrap();
-
-    // Invalid and non-finite steps.
-    for bad_step in [0.0, -1.0e-4, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::MIN_POSITIVE] {
-        assert!(matches!(
-            ci.lowest_bound_sms_derivative(
-                0,
-                0,
-                TwoElectronSmsDerivativeConfig::with_step(bad_step)
-            ),
-            Err(TwoElectronSmsDerivativeError::InvalidStep { .. })
-        ));
-    }
-    let bad_cfg = TwoElectronSmsDerivativeConfig { min_overlap: 0.2, ..Default::default() };
-    assert_eq!(
-        ci.lowest_bound_sms_derivative(0, 0, bad_cfg),
-        Err(TwoElectronSmsDerivativeError::InvalidConfig)
-    );
-
-    // Empty sectors (l_max = 1 cannot form J=4 even or J=3 odd).
-    for (j_tot, parity) in [(4, 0), (3, 1)] {
-        assert_eq!(
-            ci.lowest_bound_sms_derivative(j_tot, parity, Default::default()),
-            Err(TwoElectronSmsDerivativeError::EmptySector { j_tot, parity })
-        );
-    }
-
-    // Unbound autoionizing sector (J=2+ is p^2, strictly above the He+ 1s threshold).
-    assert!(matches!(
-        ci.lowest_bound_sms_derivative(2, 0, Default::default()),
-        Err(TwoElectronSmsDerivativeError::UnboundLowestState { .. })
-    ));
-
-    // Non-isolated / degenerate lowest state rejection.
-    let tight_gap_cfg = TwoElectronSmsDerivativeConfig { min_gap_au: 1.0, ..Default::default() };
-    assert!(matches!(
-        ci.lowest_bound_sms_derivative(1, 1, tight_gap_cfg),
-        Err(TwoElectronSmsDerivativeError::DegenerateLowestState { lambda, .. }) if lambda == 0.0
-    ));
-
-    // Root ambiguity: large step swaps He 1s2p ^3P_1 and ^1P_1 at lambda = -0.5.
-    assert!(matches!(
-        ci.lowest_bound_sms_derivative(1, 1, TwoElectronSmsDerivativeConfig::with_step(0.5)),
-        Err(TwoElectronSmsDerivativeError::RootAmbiguity { .. })
-    ));
-
-    // Catastrophic cancellation at tiny step fails step-halving or Hellmann-Feynman check.
-    assert!(matches!(
-        ci.lowest_bound_sms_derivative(0, 0, TwoElectronSmsDerivativeConfig::with_step(1.0e-15)),
-        Err(TwoElectronSmsDerivativeError::StepHalvingNotConverged { .. }
-            | TwoElectronSmsDerivativeError::HellmannFeynmanMismatch { .. })
-    ));
-
-    // Unsupported frozen-core space and orbital-space mismatch.
-    let mut li_cfg = DcbConfig::coulomb_only(3, Some(7), 1);
-    li_cfg.r_max = 20.0;
-    li_cfg.n_spans = 16;
-    li_cfg.order_k = 7;
-    li_cfg.n_gauss = 9;
-    li_cfg.l_max = 1;
-    let df_li = DiracFockAtom::solve(li_cfg);
-    assert!(!df_li.core_orbitals.is_empty());
-    let lcc_li = LccsdConfig {
-        l_max: 1,
-        n_virt_per_kappa: 2,
-        k_max: 2,
-        kernel_rank_tol: 1.0e-13,
-        ..LccsdConfig::default()
-    };
-    let cs_li = CoulombSpace::build(&df_li, &lcc_li);
-    let sms_li = NonrelSmsOperator::from_coulomb_space(&df_li, &cs_li, 1.0).unwrap();
-    assert!(matches!(
-        TwoElectronSmsCi::try_new(&cs_li, sms_li.clone()),
-        Err(TwoElectronSmsDerivativeError::UnsupportedCore { n_core: 1 })
-    ));
-    assert!(matches!(
-        TwoElectronSmsCi::try_new(&cs, sms_li),
-        Err(TwoElectronSmsDerivativeError::UnsupportedCore { n_core: 1 })
-    ));
-    let he_small_lcc = LccsdConfig {
-        l_max: 1,
-        n_virt_per_kappa: 2,
-        k_max: 2,
-        kernel_rank_tol: 1.0e-13,
-        ..LccsdConfig::default()
-    };
-    let cs_he_small = CoulombSpace::build(&df_he, &he_small_lcc);
-    let sms_he_small = NonrelSmsOperator::from_coulomb_space(&df_he, &cs_he_small, 1.0).unwrap();
-    assert!(matches!(
-        TwoElectronSmsCi::try_new(&cs, sms_he_small),
-        Err(TwoElectronSmsDerivativeError::OrbitalSpaceMismatch { .. })
-    ));
 }

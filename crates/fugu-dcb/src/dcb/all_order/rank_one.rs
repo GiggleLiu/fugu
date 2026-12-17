@@ -25,42 +25,24 @@ pub struct LccsdDipoleResult {
     pub d_sd_au: f64,
 }
 
-/// Spatial parity of a Hermitian spherical tensor of rank one.
-#[derive(Clone, Copy)]
-pub(in crate::dcb) enum OperatorParity {
-    Even,
-    Odd,
-}
-
-impl OperatorParity {
-    fn allows(self, l_a: usize, j_a: f64, l_b: usize, j_b: f64) -> bool {
-        let parity = match self {
-            Self::Even => 0,
-            Self::Odd => 1,
-        };
-        (l_a + l_b) % 2 == parity && (j_a - j_b).abs() <= 1.0 && j_a + j_b >= 1.0
-    }
+fn e1_allows(l_a: usize, j_a: f64, l_b: usize, j_b: f64) -> bool {
+    (l_a + l_b) % 2 == 1 && (j_a - j_b).abs() <= 1.0 && j_a + j_b >= 1.0
 }
 
 #[derive(Default)]
-pub(in crate::dcb) struct RankOneBlocks {
-    pub blocks: [[f64; 5]; 5],
-    pub valence_particle: f64,
-    pub valence_hole: f64,
-    pub core_particle: f64,
-    pub core_hole: f64,
+struct RankOneBlocks {
+    blocks: [[f64; 5]; 5],
+    valence_particle: f64,
+    valence_hole: f64,
+    core_particle: f64,
+    core_hole: f64,
 }
 
-/// Evaluate all 5x5 operator blocks `<X_w | D | Y_v>_{val,conn}` for `X, Y in {1, T1, T2, S1, S2}`
-/// in spherical-tensor reduced form. Both diagonal and transition elements use
-/// the reduced Hermiticity phase (−1)^(j_w−j_v). For w=v the disconnected
-/// core expectation of a rank-one tensor vanishes in the closed-shell J=0
-/// state. The disconnected core norm times z_vv is excluded in (1,1) and
-/// (2,2), while their connected Pauli-blocking terms retain m=v.
-pub(in crate::dcb) fn linked_rank_one_blocks(
+/// Evaluate all 5x5 electric-dipole operator blocks `<X_w | D | Y_v>_{val,conn}` for
+/// `X, Y in {1, T1, T2, S1, S2}` in spherical-tensor reduced form.
+fn linked_e1_blocks(
     cs: &CoulombSpace,
     reduced: &[f64],
-    parity: OperatorParity,
     core: &LccsdCore,
     val_w: &LccsdValence,
     val_v: &LccsdValence,
@@ -80,7 +62,7 @@ pub(in crate::dcb) fn linked_rank_one_blocks(
     let nv = cs.virt_indices.len();
 
     let z_df = z(w, v);
-    if !parity.allows(ow.l, jw, ov.l, jv) {
+    if !e1_allows(ow.l, jw, ov.l, jv) {
         return result;
     }
     blk[0][0] = z_df;
@@ -373,7 +355,7 @@ pub(in crate::dcb) fn linked_rank_one_blocks(
         for &kn in &kappas {
             let jn = j_from_kappa(kn);
             let ln = l_from_kappa(kn);
-            if !parity.allows(lm, jm, ln, jn) {
+            if !e1_allows(lm, jm, ln, jn) {
                 continue;
             }
             let vn = &cs.virt_pos_by_kap[&kn];
@@ -744,7 +726,7 @@ pub(super) fn lccsd_reduced_e1_blocks(
     val_w: &LccsdValence,
     val_v: &LccsdValence,
 ) -> ([[f64; 5]; 5], f64) {
-    let result = linked_rank_one_blocks(cs, &cs.z_e1, OperatorParity::Odd, core, val_w, val_v);
+    let result = linked_e1_blocks(cs, &cs.z_e1, core, val_w, val_v);
     (result.blocks, result.core_particle + result.core_hole)
 }
 
@@ -786,126 +768,6 @@ pub fn lccsd_reduced_e1(
         norm_factor,
         d_sd_au,
     }
-}
-
-/// Signed corrections in the same orbital phase convention as `<p_j || D || s>`.
-#[derive(Debug, Clone)]
-pub struct CcsdVertexLine {
-    pub z_df: f64,
-    /// Internal particle- and hole-line E1 insertions between pairs of valence or core doubles, normalized.
-    pub z_sr: f64,
-    /// Additional linked normalization of the common vertex beyond the singles orbital norm.
-    pub z_n: f64,
-    /// Ratio of full linked to external-singles normalization factors, minus one.
-    pub differential_norm: f64,
-    /// Normalized mixed/core terms whose topologies require further separation.
-    pub unresolved: f64,
-    /// CC representation of common BO and core-polarization terms, with singles normalization.
-    pub common: f64,
-    pub full: LccsdDipoleResult,
-}
-
-pub(super) fn partition_vertex(full: LccsdDipoleResult, w: &[f64], v: &[f64]) -> CcsdVertexLine {
-    let singles_norm = |s: &[f64]| 1.0 + s.iter().map(|x| x * x).sum::<f64>();
-    let orbital_factor = (singles_norm(w) * singles_norm(v)).sqrt().recip();
-    let b = &full.blocks;
-    // Keep the linear core response and its external-singles cross terms together.
-    // The CC amplitudes are not identical to a frequency-dependent TDHF response.
-    let common_raw = full.z_df
-        + full.z_core_pol
-        + full.z_brueckner
-        + b[3][3]
-        + b[3][4]
-        + b[4][3]
-        + b[1][3]
-        + b[3][1];
-    let common = orbital_factor * common_raw;
-    let differential_norm = full.norm_factor / orbital_factor - 1.0;
-    let sr_raw = b[4][4] + full.core_double_internal;
-    let z_sr = full.norm_factor * sr_raw;
-    let unresolved = full.norm_factor * (full.numerator - common_raw - sr_raw);
-    CcsdVertexLine {
-        z_df: full.z_df,
-        z_sr,
-        z_n: common * differential_norm,
-        differential_norm,
-        unresolved,
-        common,
-        full,
-    }
-}
-
-#[derive(Debug, Clone)]
-pub struct PrincipalCcsdVertex {
-    /// Principal lines in D1, D2 order.
-    pub lines: [CcsdVertexLine; 2],
-    /// Core, ns, np1/2 and np3/2 iterations and final residuals.
-    pub convergence: [(usize, f64); 4],
-    /// Linked N for ns, np1/2, np3/2; full factor is reported on each line.
-    pub linked_norms: [f64; 3],
-    /// Sum of squared valence singles for ns, np1/2, np3/2.
-    pub singles_norms: [f64; 3],
-}
-
-/// Evaluate the SD matrix-element functional with nonlinear CCSD amplitudes.
-/// The caller supplies the DF Hamiltonian and active-space/convergence configuration.
-pub fn principal_ccsd_vertex(
-    df: &DiracFockAtom,
-    cfg: &LccsdConfig,
-) -> Result<PrincipalCcsdVertex, String> {
-    if !df.scf_converged {
-        return Err("DF failed to converge".into());
-    }
-    if cfg.l_max < 1
-        || cfg.l_max > df.cfg.l_max
-        || cfg.k_max < 1
-        || cfg.n_virt_per_kappa == 0
-        || cfg.max_iters == 0
-        || !(cfg.mixing > 0.0 && cfg.mixing <= 1.0)
-        || !(cfg.kernel_rank_tol > 0.0 && cfg.kernel_rank_tol < 1.0)
-        || !(cfg.tol > 0.0 && cfg.tol.is_finite())
-    {
-        return Err("invalid CC space, iteration limit or tolerance".into());
-    }
-    let cs = CoulombSpace::build(df, cfg);
-    let get =
-        |kap| cs.lowest_valence_idx(kap).ok_or_else(|| format!("missing principal kappa={kap}"));
-    let indices = [get(-1)?, get(1)?, get(-2)?];
-    let core = solve_ccsd_core(&cs, cfg);
-    let check = |label: &str, iterations: usize, residual: f64| {
-        if residual_converged(residual, cfg.tol) {
-            Ok((iterations, residual))
-        } else {
-            Err(format!("CCSD {label} failed after {iterations} iterations, residual={residual:e}, tolerance={:e}",cfg.tol))
-        }
-    };
-    let c = check("core", core.core.iterations, core.core.final_residual)?;
-    let [s, p1, p3] = indices.map(|i| solve_ccsd_valence(&cs, &core, i, cfg));
-    let convergence = [
-        c,
-        check("s", s.iterations, s.final_residual)?,
-        check("p1", p1.iterations, p1.final_residual)?,
-        check("p3", p3.iterations, p3.final_residual)?,
-    ];
-    let linked_norms = [s.norm_n_v, p1.norm_n_v, p3.norm_n_v];
-    if linked_norms.iter().any(|n| !n.is_finite() || *n <= -1.0) {
-        return Err(format!("invalid CCSD linked norms {linked_norms:?}"));
-    }
-    let lines = [&p1, &p3]
-        .map(|p| partition_vertex(lccsd_reduced_e1(&cs, &core.core, p, &s), &p.s1, &s.s1));
-    if lines.iter().any(|l| {
-        ![l.z_df, l.z_sr, l.z_n, l.common, l.unresolved, l.differential_norm, l.full.d_sd_au]
-            .iter()
-            .all(|x| x.is_finite())
-    }) {
-        return Err("non-finite CCSD E1 vertex or normalization".into());
-    }
-    Ok(PrincipalCcsdVertex {
-        lines,
-        convergence,
-        linked_norms,
-        singles_norms: [&s, &p1, &p3].map(|q| q.s1.iter().map(|x| x * x).sum()),
-    })
 }
 
 /// Complete ab initio Tier-1 single-valence summary (DF + Breit + QED + LCCSD + RPA).

@@ -23,7 +23,6 @@ use crate::par::*;
 mod bloch_response;
 mod ccsd;
 mod lccsd;
-mod principal_dipoles;
 mod rank_one;
 mod space;
 mod triples;
@@ -44,12 +43,9 @@ pub use ccsd::{solve_ccsd_core_with_guess, solve_ccsd_valence_with_guess};
 pub use lccsd::{
     outer_core_energy_cutoff, solve_lccsd_core, solve_lccsd_valence, solve_sdpt_valence,
 };
-pub use principal_dipoles::{
-    principal_cc_dipoles, visit_principal_cc_dipoles, PrincipalCcDipoles, PrincipalCcMethod,
-};
 pub use rank_one::{
-    lccsd_reduced_e1, principal_ccsd_vertex, run_tier1_monovalent, run_tier1_monovalent_with_rpa,
-    CcsdVertexLine, LccsdDipoleResult, PrincipalCcsdVertex, Tier1MonovalentSummary,
+    lccsd_reduced_e1, run_tier1_monovalent, run_tier1_monovalent_with_rpa, LccsdDipoleResult,
+    Tier1MonovalentSummary,
 };
 pub use space::{
     residual_converged, ActiveOrb, CcsdCore, CcsdHBar, CoulombSpace, DoublesTensor, LccsdConfig,
@@ -60,7 +56,6 @@ pub use triples::{
 };
 
 pub(crate) use lccsd::outer_core_cutoff_from_energies;
-pub(super) use rank_one::{linked_rank_one_blocks, OperatorParity};
 pub(crate) use space::{PhBlock, T1CoulombFactors};
 
 use ccsd::*;

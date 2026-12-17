@@ -1,7 +1,9 @@
 //! Basis-limited helium check for the opt-in recoil operator (issue #18).
+use fugu::angular::wigner6j;
 use fugu::dcb::all_order::{CoulombSpace, LccsdConfig};
 use fugu::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
-use fugu::dcb::sms::{NonrelSmsOperator, TwoElectronSmsCi};
+use fugu::dcb::sms::NonrelSmsOperator;
+use fugu::Mat;
 
 #[test]
 fn test_helium_specific_mass_shift_finite_field() {
@@ -15,7 +17,7 @@ fn test_helium_specific_mass_shift_finite_field() {
     cfg.n_gauss = 9;
     cfg.l_max = 3;
     let df = DiracFockAtom::solve(cfg);
-    let cs = CoulombSpace::build(
+    let mut cs = CoulombSpace::build(
         &df,
         &LccsdConfig {
             l_max: 3,
@@ -26,9 +28,66 @@ fn test_helium_specific_mass_shift_finite_field() {
         },
     );
     let sms = NonrelSmsOperator::from_coulomb_space(&df, &cs, 1.0).unwrap();
-    let ci = TwoElectronSmsCi::new(&cs, sms);
-    let (pairs, _, vectors) = ci.solve_sector(0, 0, 0.0);
-    let (_, recoil) = ci.sms_matrix(0, 0, 1.0);
+    // J = 0 even pairs `(a, b)` with `a <= b`, `j_a == j_b`, and `l_a == l_b`.
+    let mut pairs = Vec::new();
+    for (ia, &a) in cs.virt_indices.iter().enumerate() {
+        for &b in &cs.virt_indices[ia..] {
+            if cs.orbs[a].kappa == cs.orbs[b].kappa {
+                pairs.push((a, b));
+            }
+        }
+    }
+    let build_j0 = |cs_eff: &CoulombSpace, only_sms: bool| -> Mat<f64> {
+        let np = pairs.len();
+        let mut h = Mat::zeros(np, np);
+        let dir = |a: usize, b: usize, c: usize, d: usize| -> f64 {
+            let (oa, ob, oc, od) =
+                (&cs_eff.orbs[a], &cs_eff.orbs[b], &cs_eff.orbs[c], &cs_eff.orbs[d]);
+            let k_lo = oa.l.abs_diff(oc.l).max(ob.l.abs_diff(od.l));
+            let k_hi = (oa.l + oc.l).min(ob.l + od.l).min(cs_eff.k_max);
+            let mut sum = 0.0;
+            for k in k_lo..=k_hi {
+                if only_sms && k != 1 {
+                    continue;
+                }
+                let w6 = wigner6j(oa.j, ob.j, 0.0, od.j, oc.j, k as f64);
+                if w6 == 0.0 {
+                    continue;
+                }
+                let ph = if ((ob.j + oc.j).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                let xk = if only_sms { sms.x_k(k, a, b, c, d) } else { cs_eff.x_k(k, a, b, c, d) };
+                sum += ph * w6 * xk;
+            }
+            sum
+        };
+        for r in 0..np {
+            let (a, b) = pairs[r];
+            let nr = if a == b { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+            for c in r..np {
+                let (p, q) = pairs[c];
+                let nc = if p == q { std::f64::consts::FRAC_1_SQRT_2 } else { 1.0 };
+                let exch =
+                    -if ((cs_eff.orbs[p].j + cs_eff.orbs[q].j).round() as i32).rem_euclid(2) == 0 {
+                        1.0
+                    } else {
+                        -1.0
+                    };
+                let mut val = nr * nc * (dir(a, b, p, q) + exch * dir(a, b, q, p));
+                if !only_sms && r == c {
+                    val += cs_eff.orbs[a].energy_au + cs_eff.orbs[b].energy_au;
+                }
+                h[(r, c)] = val;
+                h[(c, r)] = val;
+            }
+        }
+        h
+    };
+    let eig0 = build_j0(&cs, false)
+        .as_ref()
+        .self_adjoint_eigen(colmat::Side::Lower, colmat::Par::Seq)
+        .unwrap();
+    let vectors = eig0.U();
+    let recoil = build_j0(&cs, true);
     let mut expectation = 0.0;
     for i in 0..pairs.len() {
         for j in 0..pairs.len() {
@@ -36,7 +95,15 @@ fn test_helium_specific_mass_shift_finite_field() {
         }
     }
     let step = 1.0e-4;
-    let ground = |lambda| ci.solve_sector(0, 0, lambda).1[0];
+    let mut ground = |lambda: f64| {
+        cs.with_signed_k1((lambda != 0.0).then(|| sms.channel().with_coupling(lambda))).unwrap();
+        let e0 = build_j0(&cs, false)
+            .as_ref()
+            .self_adjoint_eigenvalues(colmat::Side::Lower, colmat::Par::Seq)
+            .unwrap()[0];
+        cs.with_signed_k1(None).unwrap();
+        e0
+    };
     let slope = (ground(step) - ground(-step)) / (2.0 * step);
     eprintln!("He 1s² K_SMS in a.u.  finite field {slope:.9}, expectation {expectation:.9}, reference {REFERENCE}");
     assert!((slope - expectation).abs() < 1.0e-7);

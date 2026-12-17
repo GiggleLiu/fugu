@@ -13,7 +13,8 @@ use crate::dcb::all_order::{
 };
 use crate::dcb::bspline::{kappa_from_lj, l_from_kappa, DiracSpinor};
 use crate::dcb::cc::dea::{
-    bare_2p_reduced_expectation, coherent_2p_virtual_1rdm, DeaHamiltonian, DeaRoot, DeaTensor,
+    bare_2p_reduced_expectation, coherent_2p_virtual_1rdm, DeaHamiltonian, DeaRoot,
+    DeaTransitionDensity, DressedDeaOperator,
 };
 use crate::dcb::cc::driver::{outer_closed_nl_cutoff, EA_CHANNELS};
 use crate::dcb::cc::ea::{EaHamiltonian, EaTensor};
@@ -1247,7 +1248,7 @@ fn solve_divalent_hyperfine_sector(
     let e_ion_upper = sector.first_ionization_threshold().map_err(|e| e.to_string())?;
     let principal_orbs = ScreenedPrincipalOrbitals::build(&df, &cs);
     let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
-    let t_g = DeaTensor::new(&sector, &sector, 1, &m1_g).map_err(|e| e.to_string())?;
+    let op_g = DressedDeaOperator::for_sector(&sector, 1, 0, &m1_g).map_err(|e| e.to_string())?;
 
     let jf = j_tot as f64;
     let np = sector.pairs.len();
@@ -1280,7 +1281,10 @@ fn solve_divalent_hyperfine_sector(
                 continue;
             }
             let (p2_sum, lw) = ns_nl_weights(&sector.pairs, root);
-            let gj = lande_g(jf, t_g.expectation(root));
+            let g_red = DeaTransitionDensity::between(&sector, &sector, 1, root, root)
+                .and_then(|rho| rho.expect(&op_g))
+                .map_err(|e| e.to_string())?;
+            let gj = lande_g(jf, g_red);
             if let Some(term @ (l, _)) = classify_divalent_root(j_tot, parity, gj, lw) {
                 let norm2 = p2_sum.sqrt();
                 let amps_2p: Vec<f64> = if norm2 > 0.0 {
@@ -1310,15 +1314,17 @@ fn solve_divalent_hyperfine_sector(
     let m1_point = reduced_m1_matrix(&df, &cs, point);
     let e2_hfs = q.map(|qv| (qv, reduced_e2_hfs_matrix(&df, &cs, quadrupole)));
 
-    let t_m1_ball = DeaTensor::new(&sector, &sector, 1, &m1_ball).map_err(|e| e.to_string())?;
-    let t_m1_point = DeaTensor::new(&sector, &sector, 1, &m1_point).map_err(|e| e.to_string())?;
-    let t_e2 = e2_hfs
+    let op_m1_ball =
+        DressedDeaOperator::for_sector(&sector, 1, 0, &m1_ball).map_err(|e| e.to_string())?;
+    let op_m1_point =
+        DressedDeaOperator::for_sector(&sector, 1, 0, &m1_point).map_err(|e| e.to_string())?;
+    let op_e2 = e2_hfs
         .as_ref()
         .map(|(qv, mat)| {
             Ok::<_, String>((
                 *qv,
                 mat.as_slice(),
-                DeaTensor::new(&sector, &sector, 2, mat).map_err(|e| e.to_string())?,
+                DressedDeaOperator::for_sector(&sector, 2, 0, mat).map_err(|e| e.to_string())?,
             ))
         })
         .transpose()?;
@@ -1354,17 +1360,21 @@ fn solve_divalent_hyperfine_sector(
         } else {
             vec![0.0; np]
         };
-        let a = a_mhz(t_m1_ball.expectation(root), jf, spin, mu);
+        let rho1 = DeaTransitionDensity::between(&sector, &sector, 1, root, root)
+            .map_err(|e| e.to_string())?;
+        let a = a_mhz(rho1.expect(&op_m1_ball).map_err(|e| e.to_string())?, jf, spin, mu);
         let a_bare = a_mhz(
             bare_2p_reduced_expectation(&cs, &sector.pairs, j_tot, &bare_ci_vec, 1, &m1_ball),
             jf,
             spin,
             mu,
         );
-        let a_point = a_mhz(t_m1_point.expectation(root), jf, spin, mu);
-        let (b, b_bare) = if let Some((qv, e2_mat, ref te2)) = t_e2 {
+        let a_point = a_mhz(rho1.expect(&op_m1_point).map_err(|e| e.to_string())?, jf, spin, mu);
+        let (b, b_bare) = if let Some((qv, e2_mat, ref dressed_e2)) = op_e2 {
+            let rho2 = DeaTransitionDensity::between(&sector, &sector, 2, root, root)
+                .map_err(|e| e.to_string())?;
             (
-                Some(b_mhz(jf, qv, te2.expectation(root))),
+                Some(b_mhz(jf, qv, rho2.expect(dressed_e2).map_err(|e| e.to_string())?)),
                 Some(b_mhz(
                     jf,
                     qv,

@@ -34,11 +34,3 @@ mod sigma_inf;
 mod solve;
 #[path = "library_accuracy/spectator_benchmark.rs"]
 mod spectator_benchmark;
-#[path = "library_accuracy/tuneout_budget.rs"]
-mod tuneout_budget;
-#[path = "library_accuracy/tuneout_cbs.rs"]
-mod tuneout_cbs;
-#[path = "../../data/tuneout_cbs_sweep.rs"]
-mod tuneout_cbs_sweep;
-#[path = "../../data/tuneout_support.rs"]
-mod tuneout_support;

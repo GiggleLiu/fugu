@@ -2207,7 +2207,7 @@ pub fn solve_ccsd_valence(
     v_idx: usize,
     cfg: &LccsdConfig,
 ) -> LccsdValence {
-    solve_ccsd_valence_inner(cs, core, v_idx, cfg, false, None, None)
+    solve_ccsd_valence_inner(cs, core, v_idx, cfg, false, None)
 }
 
 #[doc(hidden)]
@@ -2218,7 +2218,7 @@ pub fn solve_ccsd_valence_with_guess(
     cfg: &LccsdConfig,
     guess: Option<&LccsdValence>,
 ) -> LccsdValence {
-    solve_ccsd_valence_inner(cs, core, v_idx, cfg, false, None, guess)
+    solve_ccsd_valence_inner(cs, core, v_idx, cfg, false, guess)
 }
 
 /// Solve the self-consistent nonlinear relativistic `CCSDvT` (`CCSDpT`) valence equations:
@@ -2232,18 +2232,7 @@ pub fn solve_ccsdpt_valence(
     v_idx: usize,
     cfg: &LccsdConfig,
 ) -> LccsdValence {
-    solve_ccsd_valence_inner(cs, core, v_idx, cfg, true, None, None)
-}
-
-pub(super) fn solve_ccsd_valence_impl(
-    cs: &CoulombSpace,
-    cc_core: &CcsdCore,
-    v_idx: usize,
-    cfg: &LccsdConfig,
-    include_pt_in_s1: bool,
-    frozen_triples: Option<(&LccsdValence, &[f64])>,
-) -> LccsdValence {
-    solve_ccsd_valence_inner(cs, cc_core, v_idx, cfg, include_pt_in_s1, frozen_triples, None)
+    solve_ccsd_valence_inner(cs, core, v_idx, cfg, true, None)
 }
 
 fn solve_ccsd_valence_inner(
@@ -2252,7 +2241,6 @@ fn solve_ccsd_valence_inner(
     v_idx: usize,
     cfg: &LccsdConfig,
     include_pt_in_s1: bool,
-    frozen_triples: Option<(&LccsdValence, &[f64])>,
     initial_guess: Option<&LccsdValence>,
 ) -> LccsdValence {
     let core = &cc_core.core;
@@ -2270,7 +2258,7 @@ fn solve_ccsd_valence_inner(
     let ev = ov.energy_au;
     let two_jv_p1 = 2.0 * ov.j + 1.0;
 
-    let warm = frozen_triples.map(|(base, _)| base).or(initial_guess).filter(|g| {
+    let warm = initial_guess.filter(|g| {
         g.v_pos == v_pos && g.s1.len() == nv && g.s2.data.len() == (cs.k_max + 1) * nc * nv * nv
     });
     let (mut s1, mut s2) = if let Some(base) = warm {
@@ -2755,11 +2743,6 @@ fn solve_ccsd_valence_inner(
                 for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
                     rhs_s1_eff[pm] += rhs_pt[loc_m];
                 }
-            }
-        }
-        if let Some((_, source)) = frozen_triples {
-            for (rhs, correction) in rhs_s1_eff.iter_mut().zip(source) {
-                *rhs += correction;
             }
         }
         let delta_e_new = rhs_s1_eff[v_pos];
