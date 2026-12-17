@@ -21,7 +21,7 @@ uninstall:  ## Remove the installed binary
 	cargo uninstall fugu-cli
 
 test:  ## Run the Rust unit and integration test suite
-	cargo test --release --workspace
+	cargo test --profile fast-test --workspace
 
 fmt:  ## Format Rust sources
 	cargo fmt --all

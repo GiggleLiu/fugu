@@ -298,6 +298,8 @@ version = "0.6.0"
 dependencies = [
  "anyhow",
  "colmat",
+ "fugu-core",
+ "fugu-dcb",
  "rayon",
  "serde",
  "serde_json",
@@ -310,6 +312,29 @@ dependencies = [
  "anyhow",
  "clap",
  "fugu",
+ "rayon",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "fugu-core"
+version = "0.6.0"
+dependencies = [
+ "anyhow",
+ "colmat",
+ "rayon",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "fugu-dcb"
+version = "0.6.0"
+dependencies = [
+ "anyhow",
+ "colmat",
+ "fugu-core",
  "rayon",
  "serde",
  "serde_json",

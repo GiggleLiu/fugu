@@ -30,8 +30,8 @@ DEFAULT_BASE_URL = "https://giggleliu.github.io/fugu"
 OBSOLETE_METHODS = frozenset({"dcb_hyperfine"})
 
 
-def load_valid_method_ids(method_rs: Path = ROOT / "crates" / "fugu" / "src" / "method.rs") -> set[str]:
-    """Parse canonical `Method` snake_case identifiers from `crates/fugu/src/method.rs`."""
+def load_valid_method_ids(method_rs: Path = ROOT / "crates" / "fugu-core" / "src" / "method.rs") -> set[str]:
+    """Parse canonical `Method` snake_case identifiers from `crates/fugu-core/src/method.rs`."""
     text = method_rs.read_text(encoding="utf-8")
     ids = set(re.findall(r'=>\s*\(\s*"([a-z0-9_]+)"\s*,', text))
     if not ids:
@@ -41,7 +41,7 @@ def load_valid_method_ids(method_rs: Path = ROOT / "crates" / "fugu" / "src" / "
 
 def check_ground_truth_method_freshness(
     scores_dir: Path = ROOT / "benchmarks" / "ground_truth",
-    method_rs: Path = ROOT / "crates" / "fugu" / "src" / "method.rs",
+    method_rs: Path = ROOT / "crates" / "fugu-core" / "src" / "method.rs",
 ) -> list[str]:
     """Verify every `*.scores.json` numeric calculation has non-empty live `Method` tags."""
     valid = load_valid_method_ids(method_rs)

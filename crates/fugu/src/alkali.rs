@@ -216,7 +216,7 @@ pub fn point_dirac_binding_cm(data: &AtomData, state: &StateSpec) -> Result<f64>
     {
         bail!("one-electron levels require n > l and j = l ± 1/2");
     }
-    let energy = crate::dcb::bspline::exact_dirac_hydrogen_energy_au(
+    let energy = crate::constants::exact_dirac_hydrogen_energy_au(
         data.z_net_f(),
         state.n,
         kappa_for(state.l, state.j),

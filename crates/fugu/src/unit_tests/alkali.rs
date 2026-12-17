@@ -374,7 +374,7 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
     let ln2 = std::f64::consts::LN_2;
     let zeta3 = 1.202_056_903_159_594_2;
     let a40 = HA_TO_GHZ * ALPHA_FS.powi(3) * mu.powi(2) / (32.0 * pi);
-    let dirac = |k| mu * crate::dcb::bspline::exact_dirac_hydrogen_energy_au(1.0, 2, k);
+    let dirac = |k| mu * crate::constants::exact_dirac_hydrogen_energy_au(1.0, 2, k);
     let recoil =
         HA_TO_GHZ * (1.0 - mu) * ALPHA_FS.powi(2) * (dirac(1).powi(2) - dirac(-2).powi(2)) / 2.0;
     let me_c2_ghz = HA_TO_GHZ * C_AU * C_AU;

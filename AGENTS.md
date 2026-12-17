@@ -17,8 +17,11 @@
 
 ## Repository structure
 
-- `crates/fugu/`: Core physics library (FE-DVR, ZORA Dirac-Fock, `j`-subshell RPA, Seaton R-matrix, Numerov, Lu-Fano MQDT, external fields, pair interactions).
+- `crates/fugu-core/`: Shared math, physical constants, nuclear data/models, FE-DVR, Numerov, Seaton R-matrix, provenance, and disk cache primitives.
+- `crates/fugu-dcb/`: Four-component DKB Dirac-Coulomb-Breit, QED, 4c TDHF-RPA, CI+MBPT, and relativistic coupled-cluster (`CCSD`, `EA/EE/IP/DEA-EOM-CCSD`) engines.
+- `crates/fugu/`: High-level physics library facade (ZORA Dirac-Fock, `j`-subshell RPA, Lu-Fano MQDT, external fields, pair interactions, optional `dcb` feature re-exporting `fugu-dcb`).
 - `crates/fugu-cli/`: Primary `fugu` CLI binary and contract tests.
+- `crates/fugu-wasm/`: Zero-dependency browser WebAssembly calculator module (compiles `fugu` without `dcb`).
 - `atoms/`: Provenance-backed JSON database of 28 atoms and ions (alkali, alkaline-earth, Yb, and trapped ions) compiled into the binary.
 - `docs/`: Typst sources for the API manual (`manual.typ`), worked tutorial (`tutorial.typ`), and researcher technical note (`note/note.typ`).
 - `pages/`: GitHub Pages release site (`build.py`, `template.html`, `home.html`, `cards/` compact element cards, `calculator.html` embedded WASM workbench below each element card, `catalog.html` precomputed datasheets linked from element cards, `catalog_csv.py`, `precision.py`, `tests/`).

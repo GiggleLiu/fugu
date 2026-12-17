@@ -1,0 +1,26 @@
+[package]
+name = "fugu-dcb"
+description = "Four-component Dirac-Coulomb-Breit, QED, TDHF-RPA, CI+MBPT, and relativistic coupled-cluster engines for fugu"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+benchmark-timing = []
+
+[dependencies]
+fugu-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+colmat.workspace = true
+anyhow.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rayon.workspace = true

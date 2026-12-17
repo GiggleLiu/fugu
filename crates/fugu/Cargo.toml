@@ -29,11 +29,14 @@ name = "convergence"
 harness = false
 
 [features]
-default = ["embedded-data"]
-embedded-data = []
-benchmark-timing = []
+default = ["embedded-data", "dcb"]
+embedded-data = ["fugu-core/embedded-data"]
+dcb = ["dep:fugu-dcb"]
+benchmark-timing = ["fugu-dcb?/benchmark-timing"]
 
 [dependencies]
+fugu-core.workspace = true
+fugu-dcb = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true
 colmat.workspace = true
