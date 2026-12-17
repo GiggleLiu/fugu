@@ -1,8 +1,6 @@
 //! Atomic spectroscopy on a common spherical CCSD reference.
 
 use std::collections::BTreeMap;
-#[cfg(not(target_arch = "wasm32"))]
-use std::fs;
 use std::path::Path;
 use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
@@ -349,26 +347,12 @@ pub fn check_cc_properties_budget(
     cfg: &CcConfig,
     budget: ResourceBudget,
 ) -> Result<CcWorkspaceEstimate> {
-    let est = estimate_cc_properties_workspace(cfg)?;
-    if est.total_bytes > budget.memory_limit_bytes {
-        return Err(ResourceBudgetError::MemoryLimitExceeded {
-            estimated_bytes: est.total_bytes,
-            limit_bytes: budget.memory_limit_bytes,
-            limiting_dimension: est.limiting_dimension,
-            detail: format!(
-                "{} grid points, {} channels, {} occupied orbitals, {} retained virtuals; reduce l_max, n_fno or n_spans",
-                est.grid_points, est.channels, est.occupied_orbitals, est.retained_virtuals
-            ),
-        }
-        .into());
-    }
-    Ok(est)
+    super::dispersion::enforce_workspace_budget(estimate_cc_properties_workspace(cfg)?, budget)
 }
 
 /// Load a report for this exact configuration, or compute and cache it.
 pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) -> Result<CcReport> {
     // JSON encodes nonfinite numbers as null, which would alias absent inputs.
-    #[cfg(not(target_arch = "wasm32"))]
     let cache_dir = cache_dir.filter(|_| {
         cfg.r_max.is_none_or(f64::is_finite)
             && cfg.core_min_energy_au.is_finite()
@@ -376,30 +360,15 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
                 n.spin_i.is_finite() && n.mu_nm.is_finite() && n.q_barn.is_none_or(f64::is_finite)
             })
     });
-    #[cfg(not(target_arch = "wasm32"))]
-    if let Some(dir) = cache_dir {
-        let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg))?;
-        let hash = crate::disk_cache::fnv1a(&inputs);
-        let (z, q) = (cfg.z, cfg.ion_charge);
-        let path = dir.join(format!("cc_report_v5_z{z}_q{q}_{hash:016x}.json"));
-        if let Ok(bytes) = fs::read(&path) {
-            if let Ok(report) = serde_json::from_slice(&bytes) {
-                return Ok(report);
-            }
-        }
-        let report = compute_cc_properties(cfg)?;
-        if let Ok(bytes) = serde_json::to_vec(&report) {
-            if let Ok(cached) = serde_json::from_slice(&bytes) {
-                let _ = crate::disk_cache::write_atomic(&path, dir, &bytes);
-                // Use the same floating-point representation on a hit and a miss.
-                return Ok(cached);
-            }
-        }
-        return Ok(report);
-    }
-    #[cfg(target_arch = "wasm32")]
-    let _ = cache_dir;
-    compute_cc_properties(cfg)
+    let prefix = format!("cc_report_v5_z{}_q{}", cfg.z, cfg.ion_charge);
+    crate::disk_cache::load_or_compute_json(
+        cache_dir,
+        &prefix,
+        &(env!("CARGO_PKG_VERSION"), cfg),
+        true,
+        |_| true,
+        || compute_cc_properties(cfg),
+    )
 }
 
 #[doc(hidden)]
@@ -579,23 +548,14 @@ fn cc_reference(
     }
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
     let dea_cbs_rem = if kind == CcSectorKind::TwoValenceDea {
-        if df.cfg.l_max > cfg.l_max {
-            drop(full);
-            let cbs_cfg = LccsdConfig {
-                l_max: df.cfg.l_max,
-                k_max: 2 * df.cfg.l_max,
-                n_virt_per_kappa: 24.max(cfg.n_fno + 1),
-                core_min_energy_au: cutoff,
-                kernel_rank_tol: 1e-10,
-                ..Default::default()
-            };
-            let cs_cbs = CoulombSpace::build(&df, &cbs_cfg);
-            Some(CoreHoleMp2CbsRemainder::compute(&cs_cbs, &cs))
-        } else {
-            let rem = CoreHoleMp2CbsRemainder::compute(&full, &cs);
-            drop(full);
-            Some(rem)
-        }
+        Some(CoreHoleMp2CbsRemainder::compute_for_dea(
+            &df,
+            full,
+            &cs,
+            cfg.l_max,
+            24.max(cfg.n_fno + 1),
+            cutoff,
+        ))
     } else {
         drop(full);
         None

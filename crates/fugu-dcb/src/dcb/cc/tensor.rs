@@ -1,18 +1,7 @@
 //! Wigner-Eckart reduction of an operator acting on one constituent.
 
 use crate::angular::wigner6j;
-
-pub(crate) fn phase(n: f64) -> f64 {
-    if n.round() as i32 & 1 == 0 {
-        1.0
-    } else {
-        -1.0
-    }
-}
-
-pub(crate) fn hat(j: f64) -> f64 {
-    (2.0 * j + 1.0).sqrt()
-}
+pub(crate) use crate::angular::{hat, phase_f as phase};
 
 pub(crate) fn triangle(a: f64, b: f64, rank: f64) -> bool {
     (a - b).abs() <= rank && rank <= a + b

@@ -674,37 +674,7 @@ impl GauntSpace {
         let l_kern_max = lam_max + 1;
 
         // 1. Low-rank EVD factors `L_L` (`nq x r_L`) of `G_w[L] = L_L L_L^T`
-        let l_factors: Vec<Mat<f64>> = (0..=l_kern_max)
-            .into_par_iter()
-            .map(|l| {
-                let gl = if l < df.g_w.len() {
-                    df.g_w[l].clone()
-                } else {
-                    df.grid.weighted_coulomb_kernel(l)
-                };
-                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&gl);
-                let lam_top = eig_vals.iter().copied().fold(0.0_f64, f64::max);
-                let cut = lam_top * rank_tol;
-                let mut kept: Vec<(f64, usize)> = eig_vals
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, &v)| v > cut)
-                    .map(|(i, &v)| (v, i))
-                    .collect();
-                kept.sort_by(|a, b| b.0.total_cmp(&a.0));
-                let r_k = kept.len();
-                let mut l_mat = Mat::<f64>::zeros(nq, r_k);
-                for (col, &(ev, idx)) in kept.iter().enumerate() {
-                    let s = ev.sqrt();
-                    let src = crate::linalg::mat_col_as_slice(&eig_vecs, idx);
-                    let dst = crate::linalg::mat_col_as_slice_mut(&mut l_mat, col);
-                    for iq in 0..nq {
-                        dst[iq] = s * src[iq];
-                    }
-                }
-                l_mat
-            })
-            .collect();
+        let l_factors = df.coulomb_low_rank_factors(l_kern_max, rank_tol);
 
         // Group orbital indices by kappa
         let mut by_kap: BTreeMap<i32, Vec<usize>> = BTreeMap::new();

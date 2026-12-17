@@ -30,7 +30,6 @@
 //!    caching under `~/.cache/fugu/ci_rpa_v1_*.json`.
 
 use std::collections::BTreeMap;
-use std::f64::consts::PI;
 use std::path::Path;
 
 use crate::par::*;
@@ -149,40 +148,10 @@ fn w6_2(a2: usize, b2: usize, c2: usize, d2: usize, e2: usize, f2: usize) -> f64
     )
 }
 
-fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f64 {
-    let mut fa = f(a);
-    let fb = f(b);
-    if fa * fb > 0.0 {
-        return 0.5 * (a + b);
-    }
-    for _ in 0..80 {
-        let m = 0.5 * (a + b);
-        let fm = f(m);
-        if fm.abs() < 1.0e-14 || (b - a).abs() < tol {
-            return m;
-        }
-        if fa * fm <= 0.0 {
-            b = m;
-        } else {
-            a = m;
-            fa = fm;
-        }
-    }
-    0.5 * (a + b)
-}
+use crate::core_df::K0DynGwKernel;
 
-/// Exact `n`-point Gauss-Legendre nodes and weights on `[-1, 1]` via Golub-Welsch.
-fn gauss_legendre(n: usize) -> (Vec<f64>, Vec<f64>) {
-    let mut j = Mat::<f64>::zeros(n, n);
-    for k in 1..n {
-        let kf = k as f64;
-        let b = kf / (4.0 * kf * kf - 1.0).sqrt();
-        j[(k - 1, k)] = b;
-        j[(k, k - 1)] = b;
-    }
-    let (evals, evecs) = crate::linalg::symmetric_eigen(&j);
-    let w: Vec<f64> = (0..n).map(|col| 2.0 * evecs[(0, col)].powi(2)).collect();
-    (evals, w)
+fn brentq(f: impl FnMut(f64) -> f64, a: f64, b: f64, tol: f64) -> f64 {
+    crate::numerics::bisect(f, a, b, tol, 1.0e-14, 80)
 }
 
 fn sorted_sym_eigen(h: &Mat<f64>) -> (Vec<f64>, Mat<f64>) {
@@ -1032,68 +1001,22 @@ fn compute_k0_dyn_gw_sigma1(
     n_quad: usize,
     pauli_gamma0: f64,
 ) -> BTreeMap<ChanKey, Mat<f64>> {
-    let n = grid.n();
     let mut out = BTreeMap::new();
     if core.orbitals.is_empty() {
         return out;
     }
-    let s_scale = 2.5_f64;
-    let (xg, wg) = gauss_legendre(n_quad);
-    let omegas: Vec<f64> = xg.iter().map(|&x| s_scale * (1.0 + x) / (1.0 - x)).collect();
-    let w_om: Vec<f64> = xg
-        .iter()
-        .zip(wg.iter())
-        .map(|(&x, &w)| (2.0 * s_scale / ((1.0 - x) * (1.0 - x))) * w)
-        .collect();
-
-    struct Pi0Term {
-        fac: f64,
-        de: Vec<f64>,
-        prod: Mat<f64>,
-    }
-    let mut pi0_terms: Vec<Pi0Term> = Vec::with_capacity(core.orbitals.len());
-    for oa in &core.orbitals {
-        let ja2 = (2.0 * oa.j).round() as usize;
-        let ch = &core.channels[&(oa.l, ja2)];
-        let ck = ck_j2(oa.l, ja2, oa.l, ja2, 0);
-        let de: Vec<f64> = ch.evals_virt.iter().map(|&e| e - oa.energy_au).collect();
-        let nv = ch.evecs_virt.ncols();
-        let mut prod = Mat::<f64>::zeros(n, nv);
-        for col in 0..nv {
-            for row in 0..n {
-                prod[(row, col)] = oa.psi[row] * ch.evecs_virt[(row, col)];
-            }
-        }
-        pi0_terms.push(Pi0Term { fac: -2.0 * ck * ck, de, prod });
-    }
-
-    let g0 = &g_k[0];
-    let eye = Mat::<f64>::identity(n, n);
-
-    let eval_dw0 = |om: f64, is_real: bool| -> Mat<f64> {
-        let mut pi0 = Mat::<f64>::zeros(n, n);
-        let om2 = om * om;
-        for term in &pi0_terms {
-            let nv = term.de.len();
-            let mut pw = Mat::<f64>::zeros(n, nv);
-            for col in 0..nv {
-                let d = term.de[col];
-                let wt = if is_real { d / (d * d - om2) } else { d / (d * d + om2) };
-                for row in 0..n {
-                    pw[(row, col)] = term.prod[(row, col)] * wt;
-                }
-            }
-            crate::linalg::matmul_tr_b_add(&mut pi0, term.fac, &pw, &term.prod);
-        }
-        // Pauli spin-1/2 closed-shell monopole exchange factor 1 - 1/(2s+1) = 0.5 (default)
-        let g0_pi0 = crate::linalg::matmul(g0, &pi0);
-        let lhs = &eye - Scale(pauli_gamma0) * &g0_pi0;
-        let w0 = crate::linalg::lu_solve_mat(&lhs, g0).unwrap_or_else(|| g0.clone());
-        sym_mat(&crate::linalg::matmul(&g0_pi0, &w0))
-    };
-
-    let dw0_dyn: Vec<Mat<f64>> = omegas.par_iter().map(|&om| eval_dw0(om, false)).collect();
-    let dw0_0 = eval_dw0(0.0, false);
+    let k0_gw = K0DynGwKernel::new(
+        grid.n(),
+        &g_k[0],
+        n_quad,
+        pauli_gamma0,
+        core.orbitals.iter().map(|oa| {
+            let ja2 = (2.0 * oa.j).round() as usize;
+            let ch = &core.channels[&(oa.l, ja2)];
+            let ck = ck_j2(oa.l, ja2, oa.l, ja2, 0);
+            (oa.psi.as_slice(), oa.energy_au, ck, ch.evals_virt.as_slice(), &ch.evecs_virt)
+        }),
+    );
 
     let mut chan_keys = Vec::new();
     for l in 0..=l_max_ci {
@@ -1106,63 +1029,14 @@ fn compute_k0_dyn_gw_sigma1(
         .into_par_iter()
         .map(|(l, j2)| {
             let (ev_v, psi_v) = &active_basis[&(l, j2)];
-            let e_ref = ev_v[0];
             let ch_m = &core.channels[&(l, j2)];
-            let n_all = ch_m.evals_all.len();
-            let mut mask_cols = Vec::with_capacity(n_all);
-            let mut de_q = Vec::with_capacity(n_all);
-            for (m_idx, &em) in ch_m.evals_all.iter().enumerate() {
-                let dm = e_ref - em;
-                if dm.abs() >= 1.0e-5 {
-                    mask_cols.push(m_idx);
-                    de_q.push(dm);
-                }
-            }
-            let nq = mask_cols.len();
-            let mut vc_q = Mat::<f64>::zeros(n, nq);
-            for (c_new, &c_old) in mask_cols.iter().enumerate() {
-                vc_q.col_mut(c_new).copy_from(ch_m.evecs_all.col(c_old));
-            }
-            let mut ker = Mat::<f64>::zeros(n, n);
-            for (iw, (&om, &wi)) in omegas.iter().zip(w_om.iter()).enumerate() {
-                let om2 = om * om;
-                let mut vc_w = Mat::<f64>::zeros(n, nq);
-                for col in 0..nq {
-                    let wt = de_q[col] / (de_q[col] * de_q[col] + om2);
-                    for row in 0..n {
-                        vc_w[(row, col)] = vc_q[(row, col)] * wt;
-                    }
-                }
-                let g_om = crate::linalg::matmul_tr_b(&vc_w, &vc_q);
-                let dw = &dw0_dyn[iw];
-                let fac = -wi / PI;
-                for j in 0..n {
-                    for i in 0..n {
-                        ker[(i, j)] += fac * g_om[(i, j)] * dw[(i, j)];
-                    }
-                }
-            }
-            for m_idx in ch_m.n_occ..n_all {
-                let dm = e_ref - ch_m.evals_all[m_idx];
-                if dm.abs() < 1.0e-5 {
-                    let pm = ch_m.evecs_all.col(m_idx);
-                    for j in 0..n {
-                        for i in 0..n {
-                            ker[(i, j)] += 0.5 * pm[i] * pm[j] * dw0_0[(i, j)];
-                        }
-                    }
-                } else if dm > 1.0e-5 {
-                    let dw_r = eval_dw0(dm, true);
-                    let pm = ch_m.evecs_all.col(m_idx);
-                    for j in 0..n {
-                        for i in 0..n {
-                            ker[(i, j)] += pm[i] * pm[j] * dw_r[(i, j)];
-                        }
-                    }
-                }
-            }
-            let s_dyn =
-                sym_mat(&crate::linalg::matmul_tr_a(psi_v, &crate::linalg::matmul(&ker, psi_v)));
+            let s_dyn = k0_gw.eval_channel_sigma(
+                ev_v[0],
+                ch_m.n_occ,
+                &ch_m.evals_all,
+                &ch_m.evecs_all,
+                psi_v,
+            );
             ((l, j2), s_dyn)
         })
         .collect();

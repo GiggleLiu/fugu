@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{bail, ensure, Result};
 use serde::Serialize;
@@ -10,14 +10,220 @@ use fugu::{
     PairConfig, StateSpec,
 };
 
+use super::validate_magnetic_projection;
 use crate::{parse_field_state, refuse_f, resolve_species_and_state, Cli, Commands};
 
-fn validate_magnetic_projection(flag: &str, m: f64, j: f64) -> Result<()> {
-    ensure!(
-        m.is_finite() && m.abs() <= j + 1.0e-9 && ((j - m) - (j - m).round()).abs() < 1.0e-6,
-        "invalid magnetic projection {flag}={m} for J={j} (expected -J..=J in integer steps)"
-    );
+fn load_optional_second_alkali(
+    atom1: &AlkaliAtom,
+    species2: Option<&str>,
+    cache: Option<&Path>,
+    err_msg: &str,
+) -> Result<Option<AlkaliAtom>> {
+    let Some(sp2_name) = species2 else {
+        return Ok(None);
+    };
+    if sp2_name == atom1.data.species {
+        return Ok(None);
+    }
+    let d2 = load_atom(sp2_name)?;
+    if !d2.is_one_valence() {
+        bail!("{err_msg}");
+    }
+    Ok(Some(AlkaliAtom::new_with_cache(d2, cache)?))
+}
+
+fn resolve_one_valence_pair_inputs(
+    sp1: &StateSpec,
+    species2: Option<&str>,
+    state2: Option<&str>,
+    mj: Option<f64>,
+    mj2: Option<f64>,
+) -> Result<(StateSpec, f64, f64)> {
+    let sp2 = if let Some(s2_str) = state2 { StateSpec::parse(s2_str)? } else { sp1.clone() };
+    let mj1_v = mj.unwrap_or(sp1.j);
+    let mj2_v =
+        mj2.unwrap_or_else(|| if species2.is_none() && state2.is_none() { mj1_v } else { sp2.j });
+    validate_magnetic_projection("--mj", mj1_v, sp1.j)?;
+    validate_magnetic_projection("--mj2", mj2_v, sp2.j)?;
+    Ok((sp2, mj1_v, mj2_v))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_forster_scan(
+    cli: &Cli,
+    cache: Option<PathBuf>,
+    cmd_name: &str,
+    refuse_label: &str,
+    species: &str,
+    state: Option<&str>,
+    species2: Option<&str>,
+    state2: Option<&str>,
+    mj: Option<f64>,
+    mj2: Option<f64>,
+    theta: f64,
+    max_defect_mhz: f64,
+    dn: usize,
+    max_e_field: f64,
+    top: usize,
+    detailed_table: bool,
+) -> Result<()> {
+    let (data1, state_str) = resolve_species_and_state(cli, species, state)?;
+    let sp1 = parse_field_state(cmd_name, &state_str, &data1)?;
+    refuse_f(refuse_label, false, &[state2.unwrap_or_default()])?;
+    require_rydberg_pair_state(&data1, &sp1)?;
+    let res = if data1.is_one_valence() {
+        let (sp2, mj1_v, mj2_v) = resolve_one_valence_pair_inputs(&sp1, species2, state2, mj, mj2)?;
+        let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
+        let atom2_owned = load_optional_second_alkali(
+            &atom1,
+            species2,
+            cache.as_deref(),
+            "heteronuclear Forster scan requires an alkali or ion --species2",
+        )?;
+        let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
+        require_rydberg_pair_state(&atom2.data, &sp2)?;
+        scan_forster_resonances(
+            &atom1,
+            (sp1.n, sp1.l, sp1.j, mj1_v),
+            atom2,
+            (sp2.n, sp2.l, sp2.j, mj2_v),
+            theta,
+            max_defect_mhz,
+            dn,
+            max_e_field,
+            top,
+        )
+    } else if sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0 {
+        let hf = HyperfineMqdtAtom::new(data1)?;
+        let lv = hf.level_resolved(&sp1)?;
+        let mf_v = mj.unwrap_or(lv.f);
+        hf.scan_forster_resonances(&lv, mf_v, theta, max_defect_mhz, dn, top)?
+    } else {
+        let atom = DivalentAtom::new(data1)?.with_cache_dir(cache);
+        let mj_v = mj.unwrap_or(sp1.j);
+        atom.scan_forster_resonances(
+            (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),
+            theta,
+            max_defect_mhz,
+            dn,
+            top,
+        )?
+    };
+    let unc = forster_scan_unc(&res);
+    if cli.json {
+        #[derive(Serialize)]
+        struct ForsterWrap {
+            #[serde(flatten)]
+            result: fugu::ForsterScanResult,
+            uncertainty: fugu::uncertainty::ForsterScanUncertainty,
+        }
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&ForsterWrap { result: res, uncertainty: unc })?
+        );
+    } else {
+        println!(
+            "Forster resonance scan |{} {}, {} {}⟩  (|Δ| ≤ {:.0} MHz, θ = {:.1}°)",
+            res.species1, res.state1, res.species2, res.state2, res.max_defect_mhz, res.theta_deg
+        );
+        if detailed_table {
+            println!(
+                "──────────────────────────────────────────────────────────────────────────────"
+            );
+            println!(
+                "  {:<10} {:<10} {:>11}  {:>12}  {:>12}  {:>13}",
+                "state A", "state B", "Δ [MHz]", "C₃ [GHz·μm³]", "C₆ [GHz·μm⁶]", "E_res [mV/cm]"
+            );
+            for c in &res.candidates {
+                let e_str = match c.e_res_mv_cm {
+                    Some(v) => format!("{:.2}", v),
+                    None => "-".to_string(),
+                };
+                println!(
+                    "  {:<10} {:<10} {:>+11.2}  {:>12.4}  {:>+12.2}  {:>13}",
+                    c.state_a,
+                    c.state_b,
+                    c.defect_zero_field_mhz,
+                    c.c3_ghz_um3,
+                    c.c6_contrib_ghz_um6,
+                    e_str
+                );
+            }
+            println!("  est. 1σ: {}", unc.basis);
+        } else {
+            for c in &res.candidates {
+                println!(
+                    "  {:<10} {:<10}  Δ = {:>+9.2} MHz  C₃ = {:>9.4} GHz·μm³  C₆ = {:>+10.2} GHz·μm⁶",
+                    c.state_a,
+                    c.state_b,
+                    c.defect_zero_field_mhz,
+                    c.c3_ghz_um3,
+                    c.c6_contrib_ghz_um6
+                );
+            }
+        }
+    }
     Ok(())
+}
+
+fn print_pair_json(
+    res: fugu::PairInteractionResult,
+    unc: fugu::uncertainty::PairUncertainty,
+) -> Result<()> {
+    #[derive(Serialize)]
+    struct PairWrap {
+        #[serde(flatten)]
+        result: fugu::PairInteractionResult,
+        uncertainty: fugu::uncertainty::PairUncertainty,
+    }
+    println!("{}", serde_json::to_string_pretty(&PairWrap { result: res, uncertainty: unc })?);
+    Ok(())
+}
+
+fn print_pair_common_metrics(
+    res: &fugu::PairInteractionResult,
+    unc: &fugu::uncertainty::PairUncertainty,
+    include_unc_footer: bool,
+) {
+    if res.multipole_order >= 5 {
+        println!(
+            "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
+            res.c5_ghz_um5,
+            unc.c5_ghz_um5_unc.unwrap_or(0.0)
+        );
+    }
+    if let Some(c6_au) = res.c6_au {
+        println!(
+            "  ground-state C₆  {:.6} ± {:.6} E_h·a₀⁶   ({:.2}%)",
+            c6_au,
+            c6_au * unc.c6_rel_unc,
+            100.0 * unc.c6_rel_unc
+        );
+    }
+    println!(
+        "  asymptotic C₆    {:+.3} ± {:.3} GHz·μm⁶   ({:.1}%)",
+        res.c6_ghz_um6,
+        unc.c6_ghz_um6_unc,
+        100.0 * unc.c6_rel_unc
+    );
+    if res.multipole_order >= 4 {
+        println!(
+            "  dipole-quad C₈   {:+.3} ± {:.3} GHz·μm⁸",
+            res.c8_ghz_um8,
+            unc.c8_ghz_um8_unc.unwrap_or(0.0)
+        );
+    }
+    println!(
+        "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
+        res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
+    );
+    println!("  Le Roy R_LR      {:.3} μm", res.le_roy_radius_um);
+    if include_unc_footer {
+        println!("  est. 1σ          {}", unc.basis);
+        if let Some(ref c) = unc.caveat {
+            println!("  caveat           {c}");
+        }
+    }
 }
 
 pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
@@ -45,104 +251,24 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             max_defect_mhz,
         } => {
             if *forster {
-                let (data1, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
-                let sp1 = parse_field_state("pair", &state_str, &data1)?;
-                refuse_f("pair --forster", false, &[state2.as_deref().unwrap_or_default()])?;
-                require_rydberg_pair_state(&data1, &sp1)?;
-                let res = if data1.is_one_valence() {
-                    let sp2 = if let Some(ref s2_str) = state2 {
-                        StateSpec::parse(s2_str)?
-                    } else {
-                        sp1.clone()
-                    };
-                    let mj1_v = mj.unwrap_or(sp1.j);
-                    let mj2_v = mj2.unwrap_or_else(|| {
-                        if species2.is_none() && state2.is_none() {
-                            mj1_v
-                        } else {
-                            sp2.j
-                        }
-                    });
-                    validate_magnetic_projection("--mj", mj1_v, sp1.j)?;
-                    validate_magnetic_projection("--mj2", mj2_v, sp2.j)?;
-                    let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
-                    let atom2_owned = if let Some(ref sp2_name) = species2 {
-                        if sp2_name != &atom1.data.species {
-                            let d2 = load_atom(sp2_name)?;
-                            if !d2.is_one_valence() {
-                                bail!(
-                                    "heteronuclear Forster scan requires an alkali or ion --species2"
-                                );
-                            }
-                            Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
-                        } else {
-                            None
-                        }
-                    } else {
-                        None
-                    };
-                    let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
-                    require_rydberg_pair_state(&atom2.data, &sp2)?;
-                    scan_forster_resonances(
-                        &atom1,
-                        (sp1.n, sp1.l, sp1.j, mj1_v),
-                        atom2,
-                        (sp2.n, sp2.l, sp2.j, mj2_v),
-                        *theta,
-                        *max_defect_mhz,
-                        *dn,
-                        2.0,
-                        15,
-                    )
-                } else if sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0 {
-                    let hf = HyperfineMqdtAtom::new(data1)?;
-                    let lv = hf.level_resolved(&sp1)?;
-                    let mf_v = mj.unwrap_or(lv.f);
-                    hf.scan_forster_resonances(&lv, mf_v, *theta, *max_defect_mhz, *dn, 15)?
-                } else {
-                    let atom = DivalentAtom::new(data1)?.with_cache_dir(cache);
-                    let mj_v = mj.unwrap_or(sp1.j);
-                    atom.scan_forster_resonances(
-                        (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),
-                        *theta,
-                        *max_defect_mhz,
-                        *dn,
-                        15,
-                    )?
-                };
-                let unc = forster_scan_unc(&res);
-                if cli.json {
-                    #[derive(Serialize)]
-                    struct ForsterWrap {
-                        #[serde(flatten)]
-                        result: fugu::ForsterScanResult,
-                        uncertainty: fugu::uncertainty::ForsterScanUncertainty,
-                    }
-                    println!(
-                        "{}",
-                        serde_json::to_string_pretty(&ForsterWrap {
-                            result: res,
-                            uncertainty: unc,
-                        })?
-                    );
-                } else {
-                    println!(
-                        "Forster resonance scan |{} {}, {} {}⟩  (|Δ| ≤ {:.0} MHz, θ = {:.1}°)",
-                        res.species1,
-                        res.state1,
-                        res.species2,
-                        res.state2,
-                        res.max_defect_mhz,
-                        res.theta_deg
-                    );
-                    for c in &res.candidates {
-                        println!(
-                            "  {:<10} {:<10}  Δ = {:>+9.2} MHz  C₃ = {:>9.4} GHz·μm³  C₆ = {:>+10.2} GHz·μm⁶",
-                            c.state_a, c.state_b, c.defect_zero_field_mhz, c.c3_ghz_um3, c.c6_contrib_ghz_um6
-                        );
-                    }
-                }
-                return Ok(());
+                return run_forster_scan(
+                    cli,
+                    cache,
+                    "pair",
+                    "pair --forster",
+                    species,
+                    state.as_deref(),
+                    species2.as_deref(),
+                    state2.as_deref(),
+                    *mj,
+                    *mj2,
+                    *theta,
+                    *max_defect_mhz,
+                    *dn,
+                    2.0,
+                    15,
+                    false,
+                );
             }
             let parse_vec3 = |raw: &Option<String>,
                               z_fallback: f64,
@@ -283,16 +409,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     divalent_pair_ext_unc(&res, is_fj1 || is_fj2)
                 };
                 if cli.json {
-                    #[derive(Serialize)]
-                    struct PairWrap {
-                        #[serde(flatten)]
-                        result: fugu::PairInteractionResult,
-                        uncertainty: fugu::uncertainty::PairUncertainty,
-                    }
-                    println!(
-                        "{}",
-                        serde_json::to_string_pretty(&PairWrap { result: res, uncertainty: unc })?
-                    );
+                    print_pair_json(res, unc)?;
                 } else {
                     println!(
                         "3D/Heteronuclear Pair |{} {} (m={:+.1}), {} {} (m={:+.1})⟩  (θ = {:.1}°, φ = {:.1}°, order = R^-{}, basis = {})",
@@ -316,39 +433,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                             ev[0], ev[1], ev[2], bv[0], bv[1], bv[2]
                         );
                     }
-                    if res.multipole_order >= 5 {
-                        println!(
-                            "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
-                            res.c5_ghz_um5,
-                            unc.c5_ghz_um5_unc.unwrap_or(0.0)
-                        );
-                    }
-                    if let Some(c6_au) = res.c6_au {
-                        println!(
-                            "  ground-state C₆  {:.6} ± {:.6} E_h·a₀⁶   ({:.2}%)",
-                            c6_au,
-                            c6_au * unc.c6_rel_unc,
-                            100.0 * unc.c6_rel_unc
-                        );
-                    }
-                    println!(
-                        "  asymptotic C₆    {:+.3} ± {:.3} GHz·μm⁶   ({:.1}%)",
-                        res.c6_ghz_um6,
-                        unc.c6_ghz_um6_unc,
-                        100.0 * unc.c6_rel_unc
-                    );
-                    if res.multipole_order >= 4 {
-                        println!(
-                            "  dipole-quad C₈   {:+.3} ± {:.3} GHz·μm⁸",
-                            res.c8_ghz_um8,
-                            unc.c8_ghz_um8_unc.unwrap_or(0.0)
-                        );
-                    }
-                    println!(
-                        "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
-                        res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
-                    );
-                    println!("  Le Roy R_LR      {:.3} μm", res.le_roy_radius_um);
+                    print_pair_common_metrics(&res, &unc, false);
                     for pt in &res.curve {
                         let pv = if res.multipole_order >= 4 {
                             pt.perturbative_total_mhz
@@ -362,35 +447,20 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     }
                 }
             } else if data1.is_one_valence() {
-                let sp2 = if let Some(ref s2_str) = state2 {
-                    StateSpec::parse(s2_str)?
-                } else {
-                    sp1.clone()
-                };
-                let mj1_v = mj.unwrap_or(sp1.j);
-                let mj2_v = mj2.unwrap_or_else(|| {
-                    if species2.is_none() && state2.is_none() {
-                        mj1_v
-                    } else {
-                        sp2.j
-                    }
-                });
-                validate_magnetic_projection("--mj", mj1_v, sp1.j)?;
-                validate_magnetic_projection("--mj2", mj2_v, sp2.j)?;
+                let (sp2, mj1_v, mj2_v) = resolve_one_valence_pair_inputs(
+                    &sp1,
+                    species2.as_deref(),
+                    state2.as_deref(),
+                    *mj,
+                    *mj2,
+                )?;
                 let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
-                let atom2_owned = if let Some(ref sp2_name) = species2 {
-                    if sp2_name != &atom1.data.species {
-                        let d2 = load_atom(sp2_name)?;
-                        if !d2.is_one_valence() {
-                            bail!("heteronuclear one-valence pair requires an alkali or ion --species2");
-                        }
-                        Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
-                    } else {
-                        None
-                    }
-                } else {
-                    None
-                };
+                let atom2_owned = load_optional_second_alkali(
+                    &atom1,
+                    species2.as_deref(),
+                    cache.as_deref(),
+                    "heteronuclear one-valence pair requires an alkali or ion --species2",
+                )?;
                 let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
                 let res = compute_pair_interaction_ext(&PairConfig {
                     atom1: &atom1,
@@ -409,16 +479,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 });
                 let unc = alkali_pair_unc(sp1.l.max(sp2.l), &res);
                 if cli.json {
-                    #[derive(Serialize)]
-                    struct PairWrap {
-                        #[serde(flatten)]
-                        result: fugu::PairInteractionResult,
-                        uncertainty: fugu::uncertainty::PairUncertainty,
-                    }
-                    println!(
-                        "{}",
-                        serde_json::to_string_pretty(&PairWrap { result: res, uncertainty: unc })?
-                    );
+                    print_pair_json(res, unc)?;
                 } else {
                     let is_hetero = res.species != res.species2 || res.state != res.state2;
                     if is_hetero {
@@ -460,43 +521,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                             res.e_field_v_cm, res.b_field_gauss, res.asymptotic_field_shift_mhz
                         );
                     }
-                    if res.multipole_order >= 5 {
-                        println!(
-                            "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
-                            res.c5_ghz_um5,
-                            unc.c5_ghz_um5_unc.unwrap_or(0.0)
-                        );
-                    }
-                    if let Some(c6_au) = res.c6_au {
-                        println!(
-                            "  ground-state C₆  {:.6} ± {:.6} E_h·a₀⁶   ({:.2}%)",
-                            c6_au,
-                            c6_au * unc.c6_rel_unc,
-                            100.0 * unc.c6_rel_unc
-                        );
-                    }
-                    println!(
-                        "  asymptotic C₆    {:+.3} ± {:.3} GHz·μm⁶   ({:.1}%)",
-                        res.c6_ghz_um6,
-                        unc.c6_ghz_um6_unc,
-                        100.0 * unc.c6_rel_unc
-                    );
-                    if res.multipole_order >= 4 {
-                        println!(
-                            "  dipole-quad C₈   {:+.3} ± {:.3} GHz·μm⁸",
-                            res.c8_ghz_um8,
-                            unc.c8_ghz_um8_unc.unwrap_or(0.0)
-                        );
-                    }
-                    println!(
-                        "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
-                        res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
-                    );
-                    println!("  Le Roy R_LR      {:.3} μm", res.le_roy_radius_um);
-                    println!("  est. 1σ          {}", unc.basis);
-                    if let Some(ref c) = unc.caveat {
-                        println!("  caveat           {c}");
-                    }
+                    print_pair_common_metrics(&res, &unc, true);
                     println!("\nDominant Forster channels");
                     println!(
                         "  {:<10} {:<10} {:>11}  {:>10}  {:>13}",
@@ -576,16 +601,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 };
                 let unc = divalent_pair_ext_unc(&res, is_fj);
                 if cli.json {
-                    #[derive(Serialize)]
-                    struct PairWrap {
-                        #[serde(flatten)]
-                        result: fugu::PairInteractionResult,
-                        uncertainty: fugu::uncertainty::PairUncertainty,
-                    }
-                    println!(
-                        "{}",
-                        serde_json::to_string_pretty(&PairWrap { result: res, uncertainty: unc })?
-                    );
+                    print_pair_json(res, unc)?;
                 } else {
                     let kind_lbl = if is_fj { "Hyperfine FJ pair" } else { "Divalent MQDT pair" };
                     println!(
@@ -608,43 +624,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                             res.e_field_v_cm, res.b_field_gauss, res.asymptotic_field_shift_mhz
                         );
                     }
-                    if res.multipole_order >= 5 {
-                        println!(
-                            "  first-order C₅   {:+.4} ± {:.4} GHz·μm⁵",
-                            res.c5_ghz_um5,
-                            unc.c5_ghz_um5_unc.unwrap_or(0.0)
-                        );
-                    }
-                    if let Some(c6_au) = res.c6_au {
-                        println!(
-                            "  ground-state C₆  {:.6} ± {:.6} E_h·a₀⁶   ({:.2}%)",
-                            c6_au,
-                            c6_au * unc.c6_rel_unc,
-                            100.0 * unc.c6_rel_unc
-                        );
-                    }
-                    println!(
-                        "  asymptotic C₆    {:+.3} ± {:.3} GHz·μm⁶   ({:.1}%)",
-                        res.c6_ghz_um6,
-                        unc.c6_ghz_um6_unc,
-                        100.0 * unc.c6_rel_unc
-                    );
-                    if res.multipole_order >= 4 {
-                        println!(
-                            "  dipole-quad C₈   {:+.3} ± {:.3} GHz·μm⁸",
-                            res.c8_ghz_um8,
-                            unc.c8_ghz_um8_unc.unwrap_or(0.0)
-                        );
-                    }
-                    println!(
-                        "  blockade R_b     {:.3} ± {:.3} μm  (at Ω/2π = {:.2} MHz)",
-                        res.blockade_radius_um, unc.blockade_radius_um_unc, res.omega_mhz
-                    );
-                    println!("  Le Roy R_LR      {:.3} μm", res.le_roy_radius_um);
-                    println!("  est. 1σ          {}", unc.basis);
-                    if let Some(ref c) = unc.caveat {
-                        println!("  caveat           {c}");
-                    }
+                    print_pair_common_metrics(&res, &unc, true);
                     println!("\nDominant Forster channels");
                     println!(
                         "  {:<14} {:<14} {:>11}  {:>12}  {:>13}",
@@ -710,122 +690,24 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             max_e_field,
             top,
         } => {
-            let (data1, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
-            let sp1 = parse_field_state("forster", &state_str, &data1)?;
-            refuse_f("forster", false, &[state2.as_deref().unwrap_or_default()])?;
-            require_rydberg_pair_state(&data1, &sp1)?;
-            let res = if data1.is_one_valence() {
-                let sp2 = if let Some(ref s2_str) = state2 {
-                    StateSpec::parse(s2_str)?
-                } else {
-                    sp1.clone()
-                };
-                let mj1_v = mj.unwrap_or(sp1.j);
-                let mj2_v = mj2.unwrap_or_else(|| {
-                    if species2.is_none() && state2.is_none() {
-                        mj1_v
-                    } else {
-                        sp2.j
-                    }
-                });
-                validate_magnetic_projection("--mj", mj1_v, sp1.j)?;
-                validate_magnetic_projection("--mj2", mj2_v, sp2.j)?;
-                let atom1 = AlkaliAtom::new_with_cache(data1, cache.as_deref())?;
-                let atom2_owned = if let Some(ref sp2_name) = species2 {
-                    if sp2_name != &atom1.data.species {
-                        let d2 = load_atom(sp2_name)?;
-                        if !d2.is_one_valence() {
-                            bail!(
-                                "heteronuclear Forster scan requires an alkali or ion --species2"
-                            );
-                        }
-                        Some(AlkaliAtom::new_with_cache(d2, cache.as_deref())?)
-                    } else {
-                        None
-                    }
-                } else {
-                    None
-                };
-                let atom2 = atom2_owned.as_ref().unwrap_or(&atom1);
-                require_rydberg_pair_state(&atom2.data, &sp2)?;
-                scan_forster_resonances(
-                    &atom1,
-                    (sp1.n, sp1.l, sp1.j, mj1_v),
-                    atom2,
-                    (sp2.n, sp2.l, sp2.j, mj2_v),
-                    *theta,
-                    *max_defect_mhz,
-                    *dn,
-                    *max_e_field,
-                    *top,
-                )
-            } else if sp1.f.is_some() && data1.nuclear_spin_i.value > 0.0 {
-                let hf = HyperfineMqdtAtom::new(data1)?;
-                let lv = hf.level_resolved(&sp1)?;
-                let mf_v = mj.unwrap_or(lv.f);
-                hf.scan_forster_resonances(&lv, mf_v, *theta, *max_defect_mhz, *dn, *top)?
-            } else {
-                let atom = DivalentAtom::new(data1)?.with_cache_dir(cache);
-                let mj_v = mj.unwrap_or(sp1.j);
-                atom.scan_forster_resonances(
-                    (sp1.n, sp1.l, sp1.s.round() as usize, sp1.j, mj_v),
-                    *theta,
-                    *max_defect_mhz,
-                    *dn,
-                    *top,
-                )?
-            };
-            let unc = forster_scan_unc(&res);
-            if cli.json {
-                #[derive(Serialize)]
-                struct ForsterWrap {
-                    #[serde(flatten)]
-                    result: fugu::ForsterScanResult,
-                    uncertainty: fugu::uncertainty::ForsterScanUncertainty,
-                }
-                println!(
-                    "{}",
-                    serde_json::to_string_pretty(&ForsterWrap { result: res, uncertainty: unc })?
-                );
-            } else {
-                println!(
-                    "Forster resonance scan |{} {}, {} {}⟩  (|Δ| ≤ {:.0} MHz, θ = {:.1}°)",
-                    res.species1,
-                    res.state1,
-                    res.species2,
-                    res.state2,
-                    res.max_defect_mhz,
-                    res.theta_deg
-                );
-                println!(
-                    "──────────────────────────────────────────────────────────────────────────────"
-                );
-                println!(
-                    "  {:<10} {:<10} {:>11}  {:>12}  {:>12}  {:>13}",
-                    "state A",
-                    "state B",
-                    "Δ [MHz]",
-                    "C₃ [GHz·μm³]",
-                    "C₆ [GHz·μm⁶]",
-                    "E_res [mV/cm]"
-                );
-                for c in &res.candidates {
-                    let e_str = match c.e_res_mv_cm {
-                        Some(v) => format!("{:.2}", v),
-                        None => "-".to_string(),
-                    };
-                    println!(
-                        "  {:<10} {:<10} {:>+11.2}  {:>12.4}  {:>+12.2}  {:>13}",
-                        c.state_a,
-                        c.state_b,
-                        c.defect_zero_field_mhz,
-                        c.c3_ghz_um3,
-                        c.c6_contrib_ghz_um6,
-                        e_str
-                    );
-                }
-                println!("  est. 1σ: {}", unc.basis);
-            }
+            run_forster_scan(
+                cli,
+                cache,
+                "forster",
+                "forster",
+                species,
+                state.as_deref(),
+                species2.as_deref(),
+                state2.as_deref(),
+                *mj,
+                *mj2,
+                *theta,
+                *max_defect_mhz,
+                *dn,
+                *max_e_field,
+                *top,
+                true,
+            )?;
         }
         _ => unreachable!("run called with unrelated command"),
     }

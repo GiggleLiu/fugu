@@ -151,14 +151,7 @@ pub struct FnoBasisResult {
     pub e_mp2_val_fno_au: BTreeMap<(i32, usize), f64>,
 }
 
-#[inline]
-fn phase_int(n: i32) -> f64 {
-    if n.rem_euclid(2) == 0 {
-        1.0
-    } else {
-        -1.0
-    }
-}
+use crate::angular::phase_i32 as phase_int;
 
 /// Per-channel virtual orbital block descriptor for restricted-`l_max` MP2 1-RDM assembly.
 struct VirtChannel {
@@ -228,6 +221,51 @@ fn build_b_vh(cs: &CoulombSpace, layout: &VirtLayout, k: usize, h_idx: usize) ->
 ///
 /// Summing both `(m, r)` and `(r, m)` slots ensures exact `m <-> m'` symmetry for every
 /// individual `(h1, h2)` pair (including `h1 != h2` and core-valence `(v, a)` pairs).
+type MultipoleMats = Vec<Option<Mat<f64>>>;
+
+/// Build direct `X_dir[k] = X_k(m, r; h1, h2)` and exchange `X_ex[k] = X_k(m, r; h2, h1)`
+/// matrices for a hole pair `(h1, h2)` via one BLAS GEMM per active multipole rank `k`.
+fn build_pair_x_dir_ex(
+    cs: &CoulombSpace,
+    b_vh1: &[Mat<f64>],
+    b_vh2: &[Mat<f64>],
+    same_h: bool,
+    nv: usize,
+) -> (MultipoleMats, MultipoleMats) {
+    let k_coul_max = b_vh1.len().saturating_sub(1);
+    let mut x_dir: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
+    let mut x_ex: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
+    let negate = |m: &mut Mat<f64>| {
+        for col in 0..nv {
+            for v in crate::linalg::mat_col_as_slice_mut(m, col) {
+                *v = -*v;
+            }
+        }
+    };
+    for k in 0..=k_coul_max {
+        if cs.rank(k) == 0 {
+            continue;
+        }
+        let ph = phase_int(k as i32);
+        let mut xd = crate::linalg::matmul_tr_a(&b_vh1[k], &b_vh2[k]);
+        if ph < 0.0 {
+            negate(&mut xd);
+        }
+        if same_h {
+            x_ex[k] = Some(xd.clone());
+            x_dir[k] = Some(xd);
+        } else {
+            let mut xe = crate::linalg::matmul_tr_a(&b_vh2[k], &b_vh1[k]);
+            if ph < 0.0 {
+                negate(&mut xe);
+            }
+            x_dir[k] = Some(xd);
+            x_ex[k] = Some(xe);
+        }
+    }
+    (x_dir, x_ex)
+}
+
 fn compute_pair_rdm_and_energy(
     cs: &CoulombSpace,
     layout: &VirtLayout,
@@ -245,38 +283,8 @@ fn compute_pair_rdm_and_energy(
 
     // Compute X_dir[k] = X_k(m, r; h1, h2) and X_ex[k] = X_k(m, r; h2, h1) = X_k(r, m; h1, h2)
     // via single BLAS GEMMs per multipole k.
-    let mut x_dir: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
-    let mut x_ex: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
     let same_h = h1 == h2;
-    for k in 0..=k_coul_max {
-        if cs.rank(k) == 0 {
-            continue;
-        }
-        let ph = phase_int(k as i32);
-        let mut xd = crate::linalg::matmul_tr_a(&b_vh1[k], &b_vh2[k]);
-        if ph < 0.0 {
-            for col in 0..nv {
-                for v in crate::linalg::mat_col_as_slice_mut(&mut xd, col) {
-                    *v = -*v;
-                }
-            }
-        }
-        if same_h {
-            x_ex[k] = Some(xd.clone());
-            x_dir[k] = Some(xd);
-        } else {
-            let mut xe = crate::linalg::matmul_tr_a(&b_vh2[k], &b_vh1[k]);
-            if ph < 0.0 {
-                for col in 0..nv {
-                    for v in crate::linalg::mat_col_as_slice_mut(&mut xe, col) {
-                        *v = -*v;
-                    }
-                }
-            }
-            x_dir[k] = Some(xd);
-            x_ex[k] = Some(xe);
-        }
-    }
+    let (x_dir, x_ex) = build_pair_x_dir_ex(cs, b_vh1, b_vh2, same_h, nv);
 
     let mut d_mats: Vec<Mat<f64>> = layout
         .channels
@@ -1317,6 +1325,35 @@ impl CoreHoleMp2CbsRemainder {
         Self { delta_2p1h_removal_au, cbs_2h1p, fno_2h1p }
     }
 
+    /// Build the CBS-minus-FNO remainder for a DEA calculation, upgrading `full` to `df.cfg.l_max`
+    /// when `df.cfg.l_max > cc_l_max` and dropping `full` immediately to minimize peak RAM.
+    pub(crate) fn compute_for_dea(
+        df: &DiracFockAtom,
+        full: CoulombSpace,
+        cs_fno: &CoulombSpace,
+        cc_l_max: usize,
+        n_virt_cbs: usize,
+        core_min_energy_au: Option<f64>,
+    ) -> Self {
+        if df.cfg.l_max > cc_l_max {
+            drop(full);
+            let cbs_cfg = LccsdConfig {
+                l_max: df.cfg.l_max,
+                k_max: 2 * df.cfg.l_max,
+                n_virt_per_kappa: n_virt_cbs,
+                core_min_energy_au,
+                kernel_rank_tol: 1e-10,
+                ..Default::default()
+            };
+            let cs_cbs = CoulombSpace::build(df, &cbs_cfg);
+            Self::compute(&cs_cbs, cs_fno)
+        } else {
+            let rem = Self::compute(&full, cs_fno);
+            drop(full);
+            rem
+        }
+    }
+
     #[cfg(test)]
     pub(crate) fn shift_removal_au(&self, key: (usize, i32), eps_t: f64) -> f64 {
         let kap = key.1;
@@ -1452,38 +1489,7 @@ fn pair_mp2_energy_by_l(
     let nv = layout.n_virt;
     let n_ch = layout.channels.len();
     let same_h = h1 == h2;
-
-    let mut x_dir: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
-    let mut x_ex: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
-    for k in 0..=k_coul_max {
-        if cs.rank(k) == 0 {
-            continue;
-        }
-        let ph = phase_int(k as i32);
-        let mut xd = crate::linalg::matmul_tr_a(&b_vh1[k], &b_vh2[k]);
-        if ph < 0.0 {
-            for col in 0..nv {
-                for v in crate::linalg::mat_col_as_slice_mut(&mut xd, col) {
-                    *v = -*v;
-                }
-            }
-        }
-        if same_h {
-            x_ex[k] = Some(xd.clone());
-            x_dir[k] = Some(xd);
-        } else {
-            let mut xe = crate::linalg::matmul_tr_a(&b_vh2[k], &b_vh1[k]);
-            if ph < 0.0 {
-                for col in 0..nv {
-                    for v in crate::linalg::mat_col_as_slice_mut(&mut xe, col) {
-                        *v = -*v;
-                    }
-                }
-            }
-            x_dir[k] = Some(xd);
-            x_ex[k] = Some(xe);
-        }
-    }
+    let (x_dir, x_ex) = build_pair_x_dir_ex(cs, b_vh1, b_vh2, same_h, nv);
 
     let mut by_l = vec![0.0_f64; l_max + 1];
     for cm in 0..n_ch {

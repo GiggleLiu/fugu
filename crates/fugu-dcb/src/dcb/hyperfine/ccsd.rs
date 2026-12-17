@@ -6,6 +6,7 @@ use super::operator::{
 };
 use crate::dcb::all_order::{ActiveOrb, CoulombSpace};
 use crate::dcb::dirac_fock::DiracFockAtom;
+use crate::dcb::multipole::reduced_matrix_on_orbs;
 
 /// Bare electronic M1 tensor on the active spinors, indexed as
 /// `matrix[bra * cs.orbs.len() + ket]`. Units are inverse squared Bohr radii.
@@ -23,7 +24,11 @@ pub(crate) fn reduced_m1_on_orbs(
     model: NuclearMagnetizationModel,
 ) -> Vec<f64> {
     let field = radial_weights(df, model);
-    reduced_matrix_on_orbs(orbs, m1_angular, |a, b| radial_integral(df, &field, a, b))
+    reduced_matrix_on_orbs(
+        orbs,
+        |a, b| m1_angular(a.kappa, b.kappa),
+        |a, b| radial_integral(df, &field, a, b),
+    )
 }
 
 /// Bare electronic E2 hyperfine tensor on the active spinors, indexed as
@@ -42,28 +47,11 @@ pub(crate) fn reduced_e2_hfs_on_orbs(
     model: NuclearQuadrupoleModel,
 ) -> Vec<f64> {
     let field = quadrupole_weights(df, model);
-    reduced_matrix_on_orbs(orbs, e2_hfs_angular, |a, b| quadrupole_integral(df, &field, a, b))
-}
-
-fn reduced_matrix_on_orbs(
-    orbs: &[ActiveOrb],
-    angular: impl Fn(i32, i32) -> f64,
-    radial: impl Fn((&[f64], &[f64]), (&[f64], &[f64])) -> f64,
-) -> Vec<f64> {
-    let n = orbs.len();
-    let mut matrix = vec![0.; n * n];
-    for (i, a) in orbs.iter().enumerate() {
-        for (j, b) in orbs[..=i].iter().enumerate() {
-            let forward = angular(a.kappa, b.kappa);
-            if forward == 0. {
-                continue;
-            }
-            let r = radial((&a.p, &a.q), (&b.p, &b.q));
-            matrix[i * n + j] = forward * r;
-            matrix[j * n + i] = angular(b.kappa, a.kappa) * r;
-        }
-    }
-    matrix
+    reduced_matrix_on_orbs(
+        orbs,
+        |a, b| e2_hfs_angular(a.kappa, b.kappa),
+        |a, b| quadrupole_integral(df, &field, a, b),
+    )
 }
 
 #[cfg(test)]

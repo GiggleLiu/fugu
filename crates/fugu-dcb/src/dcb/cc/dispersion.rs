@@ -12,8 +12,12 @@ use serde::{Deserialize, Serialize};
 
 use super::{driver::closed_shell_reference, CcConfig, EeResponse};
 use crate::dcb::dirac_fock::{validate_closed_core, DcbConfig};
-use crate::dcb::sigma_inf::{casimir_polder_grid, casimir_polder_integral};
+use crate::numerics::{casimir_polder_integral, CASIMIR_POLDER_XI0_AU};
 use crate::Method;
+
+fn casimir_polder_grid(n: usize) -> (Vec<f64>, Vec<f64>) {
+    crate::numerics::casimir_polder_grid(n, CASIMIR_POLDER_XI0_AU)
+}
 
 const MIB: u64 = 1024 * 1024;
 
@@ -196,12 +200,10 @@ pub fn estimate_cc_dispersion_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
     })
 }
 
-/// Check a workspace estimate against `budget`, returning a typed [`ResourceBudgetError`] if exceeded.
-pub fn check_cc_dispersion_budget(
-    cfg: &CcConfig,
+pub(super) fn enforce_workspace_budget(
+    est: CcWorkspaceEstimate,
     budget: ResourceBudget,
 ) -> Result<CcWorkspaceEstimate> {
-    let est = estimate_cc_dispersion_workspace(cfg)?;
     if est.total_bytes > budget.memory_limit_bytes {
         return Err(ResourceBudgetError::MemoryLimitExceeded {
             estimated_bytes: est.total_bytes,
@@ -215,6 +217,14 @@ pub fn check_cc_dispersion_budget(
         .into());
     }
     Ok(est)
+}
+
+/// Check a workspace estimate against `budget`, returning a typed [`ResourceBudgetError`] if exceeded.
+pub fn check_cc_dispersion_budget(
+    cfg: &CcConfig,
+    budget: ResourceBudget,
+) -> Result<CcWorkspaceEstimate> {
+    enforce_workspace_budget(estimate_cc_dispersion_workspace(cfg)?, budget)
 }
 
 /// Coarse and nominal Casimir–Polder node counts. The rational map makes the
@@ -348,9 +358,12 @@ pub fn compute_cc_imag_curves_bounded(
 
     #[cfg(not(target_arch = "wasm32"))]
     let cache_path = if let Some(dir) = cache_dir {
-        let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg, NODE_COUNTS))?;
-        let hash = crate::disk_cache::fnv1a(&inputs);
-        let path = dir.join(format!("cc_imag_pol_v2_z{}_{hash:016x}.json", cfg.z));
+        let prefix = format!("cc_imag_pol_v2_z{}", cfg.z);
+        let path = crate::disk_cache::json_cache_path(
+            dir,
+            &prefix,
+            &(env!("CARGO_PKG_VERSION"), cfg, NODE_COUNTS),
+        )?;
         if let Ok(bytes) = std::fs::read(&path) {
             if let Some(curves) = decode_cache(&bytes) {
                 let wall_time_s = t0.elapsed().as_secs_f64();
@@ -495,9 +508,12 @@ pub fn compute_cc_imag_curves(cfg: &CcConfig, cache_dir: Option<&Path>) -> Resul
     #[cfg(not(target_arch = "wasm32"))]
     {
         let Some(dir) = cache_dir else { return solve() };
-        let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), cfg, NODE_COUNTS))?;
-        let hash = crate::disk_cache::fnv1a(&inputs);
-        let path = dir.join(format!("cc_imag_pol_v2_z{}_{hash:016x}.json", cfg.z));
+        let prefix = format!("cc_imag_pol_v2_z{}", cfg.z);
+        let path = crate::disk_cache::json_cache_path(
+            dir,
+            &prefix,
+            &(env!("CARGO_PKG_VERSION"), cfg, NODE_COUNTS),
+        )?;
         if let Ok(bytes) = std::fs::read(&path) {
             if let Some(curves) = decode_cache(&bytes) {
                 return Ok(curves);

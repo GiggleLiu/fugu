@@ -16,22 +16,13 @@
 
 use colmat::Mat;
 
-use crate::angular::{ck_j, wigner3j, wigner6j};
+use crate::angular::{ck_j, phase_i32, wigner3j, wigner6j};
 use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::breit::{reduced_nabla_matrix_element, sigma_sms_relativistic_residual_matrix};
 use crate::dcb::bspline::{
     j_from_kappa, l_bar_from_kappa, l_from_kappa, BSplineGrid, DiracSpinor, DkbChannelBasis,
 };
 use crate::dcb::dirac_fock::DiracFockAtom;
-
-#[inline]
-fn phase_i32(n: i32) -> f64 {
-    if n.rem_euclid(2) == 0 {
-        1.0
-    } else {
-        -1.0
-    }
-}
 
 /// Opt-in signed rank-one two-body channel in the `CoulombSpace::x_k` convention:
 ///   `X_1(a b; c d) = coupling * reduced[a, c] * reduced[b, d]`

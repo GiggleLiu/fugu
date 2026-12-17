@@ -55,13 +55,7 @@ pub struct IpHoleState {
 #[cfg(test)]
 type SpinAmplitude = (usize, i32, Option<(usize, i32, usize, i32)>, f64);
 
-fn phase(n: f64) -> f64 {
-    if n.round() as i32 & 1 == 0 {
-        1.0
-    } else {
-        -1.0
-    }
-}
+use crate::angular::phase_f as phase;
 
 /// Recoupling coefficient from the library's particle–hole tensor rank k to pair K.
 /// The inverse transform has the additional weight (2K+1)(2k+1).

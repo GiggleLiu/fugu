@@ -53,32 +53,10 @@ pub use decay::{
 /// Einstein-A prefactor for an E1 frequency and a reduced dipole in atomic units (rate in s^-1).
 pub(crate) use crate::constants::e1_rate_prefactor;
 
-fn wrap_half(x: f64) -> f64 {
-    (x + 0.5).rem_euclid(1.0) - 0.5
-}
+use crate::numerics::wrap_half;
 
-fn brentq(mut f: impl FnMut(f64) -> f64, mut a: f64, mut b: f64, tol: f64) -> f64 {
-    let mut fa = f(a);
-    let mut fb = f(b);
-    if fa * fb > 0.0 {
-        return 0.5 * (a + b);
-    }
-    for _ in 0..80 {
-        let m = 0.5 * (a + b);
-        let fm = f(m);
-        if fm.abs() < 1.0e-14 || (b - a).abs() < tol {
-            return m;
-        }
-        if fa * fm <= 0.0 {
-            b = m;
-            fb = fm;
-        } else {
-            a = m;
-            fa = fm;
-        }
-        let _ = fb;
-    }
-    0.5 * (a + b)
+fn brentq(f: impl FnMut(f64) -> f64, a: f64, b: f64, tol: f64) -> f64 {
+    crate::numerics::bisect(f, a, b, tol, 1.0e-14, 80)
 }
 
 /// One resolved divalent energy level with open-channel fraction `|Z_o|^2`,

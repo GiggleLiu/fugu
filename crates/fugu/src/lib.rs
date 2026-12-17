@@ -11,7 +11,7 @@ pub use fugu_core::constants;
 pub mod core_df;
 #[cfg(feature = "dcb")]
 pub mod dcb;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(any(not(target_arch = "wasm32"), feature = "dcb"))]
 pub(crate) use fugu_core::disk_cache;
 pub mod divalent;
 pub use fugu_core::fedvr;
@@ -23,6 +23,7 @@ pub(crate) use fugu_core::linalg;
 pub(crate) use fugu_core::method;
 pub mod mqdt_fit;
 pub use fugu_core::nuclear_data;
+pub(crate) use fugu_core::numerics;
 pub use fugu_core::numerov;
 pub mod pair;
 pub mod pair_3d;

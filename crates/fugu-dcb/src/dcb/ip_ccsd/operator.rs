@@ -185,41 +185,8 @@ pub(in crate::dcb::ip_ccsd) struct IpTensor {
 }
 
 impl IpTensor {
-    #[cfg(test)]
     #[allow(clippy::too_many_arguments, private_interfaces)]
     pub(crate) fn new(
-        cs: &CoulombSpace,
-        cc: &CcsdCore,
-        bra_kap: i32,
-        bra_singles: &[usize],
-        bra_pairs: &[PairState],
-        ket_kap: i32,
-        ket_singles: &[usize],
-        ket_pairs: &[PairState],
-        rank: usize,
-        z: &Mat<f64>,
-        drive: &Mat<f64>,
-    ) -> Self {
-        Self::new_inner(
-            &cs.orbs,
-            &cs.core_by_kap,
-            &cs.virt_by_kap,
-            Some((cs, cc)),
-            bra_kap,
-            bra_singles,
-            bra_pairs,
-            ket_kap,
-            ket_singles,
-            ket_pairs,
-            rank,
-            z,
-            drive,
-        )
-    }
-
-    #[cfg(not(test))]
-    #[allow(clippy::too_many_arguments)]
-    pub(in crate::dcb::ip_ccsd) fn new(
         cs: &CoulombSpace,
         cc: &CcsdCore,
         bra_kap: i32,

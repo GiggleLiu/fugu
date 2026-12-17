@@ -35,8 +35,59 @@ fn pair_legs(cs: &CoulombSpace, p: DeaPair, j: f64) -> impl Iterator<Item = (usi
 }
 
 /// Exact recoupling `[(j_pq, j_r)_{J_p}, j_i]_J -> [j_r, (j_pq, j_i)_{j_x}]_J`.
-fn recouple_pair_hole(j_pq: f64, jr: f64, jp: f64, ji: f64, jf: f64, jx: f64) -> f64 {
+pub(super) fn recouple_pair_hole(j_pq: f64, jr: f64, jp: f64, ji: f64, jf: f64, jx: f64) -> f64 {
     phase(1.0 + ji + jf - jp) * hat(jp) * hat(jx) * wigner6j(jr, j_pq, jp, ji, jf, jx)
+}
+
+/// Evaluate the exact undressed reduced one-body matrix element `<bra || O^(rank) || ket>`
+/// between two `2p` CI amplitude vectors on `cs`.
+#[allow(clippy::too_many_arguments)]
+pub(in crate::dcb) fn bare_2p_reduced_transition(
+    cs: &CoulombSpace,
+    bra_pairs: &[DeaPair],
+    bra_j: usize,
+    bra_amps: &[f64],
+    ket_pairs: &[DeaPair],
+    ket_j: usize,
+    ket_amps: &[f64],
+    rank: usize,
+    reduced: &[f64],
+) -> f64 {
+    let (jaf, jbf, kf) = (bra_j as f64, ket_j as f64, rank as f64);
+    if !triangle(jaf, jbf, kf) {
+        return 0.0;
+    }
+    let n = cs.orbs.len();
+    let mut by_spec: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
+    for (&pb, &cb) in ket_pairs.iter().zip(ket_amps) {
+        if cb == 0.0 {
+            continue;
+        }
+        for (d, spec, wb) in pair_legs(cs, pb, jbf) {
+            by_spec[spec].push((d, cb * wb));
+        }
+    }
+    let mut total = 0.0;
+    for (&pa, &ca) in bra_pairs.iter().zip(bra_amps) {
+        if ca == 0.0 {
+            continue;
+        }
+        for (a, spec, wa) in pair_legs(cs, pa, jaf) {
+            let ja_orb = cs.orbs[a].j;
+            let js_orb = cs.orbs[spec].j;
+            for &(d, coeff_b) in &by_spec[spec] {
+                let op_ad = reduced[a * n + d];
+                if op_ad != 0.0 {
+                    total += ca
+                        * wa
+                        * coeff_b
+                        * lift(ja_orb, cs.orbs[d].j, js_orb, jaf, jbf, kf)
+                        * op_ad;
+                }
+            }
+        }
+    }
+    total
 }
 
 /// Evaluate the exact undressed reduced one-body expectation value `<c || O^(rank) || c>` for a
@@ -50,35 +101,7 @@ pub fn bare_2p_reduced_expectation(
     rank: usize,
     reduced: &[f64],
 ) -> f64 {
-    let n = cs.orbs.len();
-    let jf = j_tot as f64;
-    let k = rank as f64;
-    if !triangle(jf, jf, k) {
-        return 0.0;
-    }
-    let mut by_spec: BTreeMap<usize, Vec<(usize, f64)>> = BTreeMap::new();
-    for (&pair, &amp) in pairs.iter().zip(amps) {
-        if amp == 0.0 {
-            continue;
-        }
-        for (active, spec, w) in pair_legs(cs, pair, jf) {
-            by_spec.entry(spec).or_default().push((active, amp * w));
-        }
-    }
-    let mut total = 0.0;
-    for (spec, list) in by_spec {
-        let js = cs.orbs[spec].j;
-        for &(a, wa) in &list {
-            let ja = cs.orbs[a].j;
-            for &(d, wd) in &list {
-                let op_ad = reduced[a * n + d];
-                if op_ad != 0.0 {
-                    total += wa * wd * lift(ja, cs.orbs[d].j, js, jf, jf, k) * op_ad;
-                }
-            }
-        }
-    }
-    total
+    bare_2p_reduced_transition(cs, pairs, j_tot, amps, pairs, j_tot, amps, rank, reduced)
 }
 
 /// Exact coherent one-particle density matrix per Dirac `kappa` for a `2p` state `amps`

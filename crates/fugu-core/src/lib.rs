@@ -3,6 +3,7 @@
 
 #[cfg(not(target_arch = "wasm32"))]
 pub mod par {
+    pub use rayon::join;
     pub use rayon::prelude::*;
 }
 
@@ -32,17 +33,25 @@ pub mod par {
         }
     }
     impl<I: Iterator> ParIterExt for I {}
+
+    pub fn join<A, B, RA, RB>(a: A, b: B) -> (RA, RB)
+    where
+        A: FnOnce() -> RA,
+        B: FnOnce() -> RB,
+    {
+        (a(), b())
+    }
 }
 
 pub mod angular;
 pub mod constants;
-#[cfg(not(target_arch = "wasm32"))]
 pub mod disk_cache;
 pub mod fedvr;
 pub mod linalg;
 pub mod method;
 pub mod nuclear_data;
 pub mod nucleus;
+pub mod numerics;
 pub mod numerov;
 pub mod provenance;
 pub mod seaton;

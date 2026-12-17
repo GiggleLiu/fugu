@@ -642,135 +642,477 @@ pub(super) fn compute_hh_ladder_for_hole_pair(
     h2_orb: usize,
     core_t2: &DoublesTensor,
 ) -> Vec<f64> {
-    let nc = cs.core_indices.len();
+    let (oh1, oh2) = (&cs.orbs[h1_orb], &cs.orbs[h2_orb]);
+    compute_hh_ladder_general(
+        cs,
+        oh1.j,
+        oh1.l,
+        oh2.j,
+        oh2.l,
+        core_t2,
+        |k, c, d| cs.x_k(k, c, d, h1_orb, h2_orb),
+        None,
+    )
+}
+
+/// Parity- and triangle-filtered virtual row index maps `(v_rows, row_of)` for a valence channel
+/// `(lv, jv)` across multipole ranks `k = 0..=k_max` and parities `0, 1`.
+pub(super) type ValenceRowsByK = Vec<[(Vec<usize>, Vec<usize>); 2]>;
+
+/// Build `(v_rows, row_of)` for every `(k, par)` matching `(l_v + l_m) % 2 == par` and
+/// `|j_m - j_v| <= k <= j_m + j_v`.
+pub(super) fn build_v_rows_by_k(cs: &CoulombSpace, lv: usize, jv: f64) -> ValenceRowsByK {
     let nv = cs.virt_indices.len();
-    let j1 = cs.orbs[h1_orb].j;
-    let j2 = cs.orbs[h2_orb].j;
-    let par_h = (cs.orbs[h1_orb].l + cs.orbs[h2_orb].l) % 2;
-    let j_lo = (j1 - j2).abs().round() as usize;
-    let j_hi = (j1 + j2).round() as usize;
-    let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
-
-    let mut hh_k = vec![0.0; (cs.k_max + 1) * nv * nv];
-
-    for j_tot in j_lo..=j_hi {
-        let jf = j_tot as f64;
-        let two_j_p1 = (2 * j_tot + 1) as f64;
-
-        let mut v_cd_j = Vec::new();
-        for ic in 0..nc {
-            let c = cs.core_indices[ic];
-            let jc = cs.orbs[c].j;
-            let lc = cs.orbs[c].l;
-            for id in 0..nc {
-                let d = cs.core_indices[id];
-                let jd = cs.orbs[d].j;
-                let ld = cs.orbs[d].l;
-                if (lc + ld) % 2 != par_h {
-                    continue;
-                }
-                if jf < (jc - jd).abs() - 1.0e-9 || jf > jc + jd + 1.0e-9 {
-                    continue;
-                }
-                let k_lo = lc.abs_diff(cs.orbs[h1_orb].l).max(ld.abs_diff(cs.orbs[h2_orb].l));
-                let k_hi = (lc + cs.orbs[h1_orb].l).min(ld + cs.orbs[h2_orb].l).min(cs.k_max);
-                let mut vj = 0.0;
-                for k in k_lo..=k_hi {
-                    if !(lc + cs.orbs[h1_orb].l + k).is_multiple_of(2)
-                        || !(ld + cs.orbs[h2_orb].l + k).is_multiple_of(2)
-                    {
+    (0..=cs.k_max)
+        .map(|k| {
+            let build_v = |par: usize| -> (Vec<usize>, Vec<usize>) {
+                let mut rows = Vec::new();
+                let mut row_of = vec![usize::MAX; nv];
+                for (im, slot) in row_of.iter_mut().enumerate().take(nv) {
+                    let m = cs.virt_indices[im];
+                    if (lv + cs.orbs[m].l) % 2 != par {
                         continue;
                     }
-                    let w6 = wigner6j(jc, jd, jf, j2, j1, k as f64);
-                    if w6 != 0.0 {
-                        vj +=
-                            phase_f(jd + j1 + jf + k as f64) * w6 * cs.x_k(k, c, d, h1_orb, h2_orb);
+                    let jm = cs.orbs[m].j;
+                    if (k as f64) < (jm - jv).abs() - 1.0e-9 || (k as f64) > jm + jv + 1.0e-9 {
+                        continue;
+                    }
+                    *slot = rows.len();
+                    rows.push(im);
+                }
+                (rows, row_of)
+            };
+            [build_v(0), build_v(1)]
+        })
+        .collect()
+}
+
+/// Pack core `t2_tilde` into compact `PhBlock` `(nc_act x nc_act)` matrices for fast `PH1` GEMMs.
+pub(super) fn build_t_ph_mats(cs: &CoulombSpace, core: &LccsdCore) -> Vec<[Mat<f64>; 2]> {
+    let x_tilde_ph = &core.x_tilde_ph;
+    (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let build_par = |par: usize| -> Mat<f64> {
+                let blk = &x_tilde_ph[k][par];
+                let nc_act = blk.rows.len();
+                let mut t_mat = Mat::<f64>::zeros(nc_act, nc_act);
+                for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                    for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
+                        let val = core.t2_tilde.get(k, ib, ia, ir, in_);
+                        if val != 0.0 {
+                            t_mat[(r_idx, c_idx)] = val;
+                        }
                     }
                 }
-                if vj.abs() > 1.0e-18 {
-                    v_cd_j.push((ic, id, jc, jd, vj));
+                t_mat
+            };
+            [build_par(0), build_par(1)]
+        })
+        .collect()
+}
+
+/// Build the compact parity+triangle-blocked static `PH1_k(m, n; v, a)` ring matrix for valence
+/// orbital `v_idx` using pre-packed `t_ph_mats`.
+pub(super) fn build_ph1_static_v(
+    cs: &CoulombSpace,
+    core: &LccsdCore,
+    v_idx: usize,
+    v_rows_by_k: &ValenceRowsByK,
+    t_ph_mats: &[[Mat<f64>; 2]],
+) -> Vec<[Mat<f64>; 2]> {
+    let x_tilde_ph = &core.x_tilde_ph;
+    (0..=cs.k_max)
+        .into_par_iter()
+        .map(|k| {
+            let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+            let build_par = |par: usize| -> Mat<f64> {
+                let blk = &x_tilde_ph[k][par];
+                let (v_rows, _) = &v_rows_by_k[k][par];
+                let nv_act = v_rows.len();
+                let nc_act = blk.rows.len();
+                if nv_act == 0 || nc_act == 0 {
+                    return Mat::<f64>::zeros(nv_act, nc_act);
+                }
+                let mut x_v = Mat::<f64>::zeros(nv_act, nc_act);
+                for (r_idx, &im) in v_rows.iter().enumerate() {
+                    let m = cs.virt_indices[im];
+                    for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
+                        let b = cs.core_indices[ib];
+                        let r = cs.virt_indices[ir];
+                        let xt = cs.x_tilde_k(k, m, b, v_idx, r);
+                        if xt != 0.0 {
+                            let fac =
+                                phase_f(cs.orbs[b].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
+                            x_v[(r_idx, c_idx)] = fac * xt;
+                        }
+                    }
+                }
+                crate::linalg::matmul(&x_v, &t_ph_mats[k][par])
+            };
+            [build_par(0), build_par(1)]
+        })
+        .collect()
+}
+
+/// Precompute the exact parity+triangle sparsity mask `(blk_idx, s2_idx)` per core hole `ia`
+/// and the total number of active valence doubles entries for compact DIIS.
+pub(super) fn build_val_active_masks(
+    cs: &CoulombSpace,
+    x_tilde_ph: &[[PhBlock; 2]],
+    lv: usize,
+    v_rows_by_k: &ValenceRowsByK,
+) -> (Vec<Vec<(usize, usize)>>, usize) {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let masks: Vec<Vec<(usize, usize)>> = (0..nc)
+        .into_par_iter()
+        .map(|ia| {
+            let a = cs.core_indices[ia];
+            let par_va = (lv + cs.orbs[a].l) % 2;
+            let mut entries = Vec::new();
+            for im in 0..nv {
+                let lm = cs.orbs[cs.virt_indices[im]].l;
+                let par_vm = (lv + lm) % 2;
+                for in_ in 0..nv {
+                    if (lm + cs.orbs[cs.virt_indices[in_]].l) % 2 != par_va {
+                        continue;
+                    }
+                    let col_an = ia * nv + in_;
+                    for k in 0..=cs.k_max {
+                        if v_rows_by_k[k][par_vm].1[im] != usize::MAX
+                            && x_tilde_ph[k][par_vm].row_of[col_an] != usize::MAX
+                        {
+                            let blk_idx = (k * nv + im) * nv + in_;
+                            let s2_idx = ((k * nc + ia) * nv + im) * nv + in_;
+                            entries.push((blk_idx, s2_idx));
+                        }
+                    }
+                }
+            }
+            entries
+        })
+        .collect();
+    let total_active: usize = masks.iter().map(Vec::len).sum();
+    (masks, total_active)
+}
+
+type Ph1PtPack = (Mat<f64>, Vec<Mat<f64>>);
+
+/// Precomputed `S_3 -> S_1` perturbative triples (`pT`) blocks shared by LCCSD/SDpT,
+/// CCSD/CCSDvT, and Bloch R-matrix CC response solvers.
+pub(super) struct ValencePtCache {
+    ph1_pt_data: Vec<[Option<Ph1PtPack>; 2]>,
+    hh_all_m: Vec<Vec<Vec<f64>>>,
+}
+
+impl ValencePtCache {
+    pub(super) fn empty() -> Self {
+        Self { ph1_pt_data: Vec::new(), hh_all_m: Vec::new() }
+    }
+
+    pub(super) fn build(
+        cs: &CoulombSpace,
+        core: &LccsdCore,
+        vm_list: &[(usize, usize)],
+        v_rows_by_k: &ValenceRowsByK,
+        t_ph_mats: &[[Mat<f64>; 2]],
+        precomputed_hh_v: Option<(usize, &[Vec<f64>])>,
+    ) -> Self {
+        if vm_list.is_empty() {
+            return Self::empty();
+        }
+        let nc = cs.core_indices.len();
+        let x_tilde_ph = &core.x_tilde_ph;
+        let ph1_pt_data: Vec<[Option<Ph1PtPack>; 2]> = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                let build_par = |par: usize| -> Option<Ph1PtPack> {
+                    let blk = &x_tilde_ph[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    if nv_act == 0 || nc_act == 0 {
+                        return None;
+                    }
+                    let t_mat_t = t_ph_mats[k][par].transpose().to_owned();
+                    let x_m_list: Vec<Mat<f64>> = vm_list
+                        .iter()
+                        .map(|&(_, m_orb)| {
+                            let mut xm = Mat::<f64>::zeros(nv_act, nc_act);
+                            for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                                let r_orb = cs.virt_indices[im_r];
+                                for (c_idx, &(ib, is_)) in blk.rows.iter().enumerate() {
+                                    let b = cs.core_indices[ib];
+                                    let s = cs.virt_indices[is_];
+                                    let xt = cs.x_tilde_k(k, r_orb, b, m_orb, s);
+                                    if xt != 0.0 {
+                                        let fac =
+                                            phase_f(cs.orbs[b].j + cs.orbs[s].j + (k as f64) + 1.0)
+                                                * inv_2k1;
+                                        xm[(r_idx, c_idx)] = fac * xt;
+                                    }
+                                }
+                            }
+                            xm
+                        })
+                        .collect();
+                    Some((t_mat_t, x_m_list))
+                };
+                [build_par(0), build_par(1)]
+            })
+            .collect();
+
+        let hh_all_m: Vec<Vec<Vec<f64>>> = vm_list
+            .iter()
+            .map(|&(pm, m_orb)| {
+                if let Some((v_pos, hh_v)) = precomputed_hh_v {
+                    if pm == v_pos {
+                        return hh_v.to_vec();
+                    }
+                }
+                (0..nc)
+                    .into_par_iter()
+                    .map(|ia| {
+                        compute_hh_ladder_for_hole_pair(cs, m_orb, cs.core_indices[ia], &core.t2)
+                    })
+                    .collect()
+            })
+            .collect();
+
+        Self { ph1_pt_data, hh_all_m }
+    }
+
+    pub(super) fn eval_rhs_pt_all_m(
+        &self,
+        cs: &CoulombSpace,
+        core: &LccsdCore,
+        vm_list: &[(usize, usize)],
+        two_jv_p1: f64,
+        v_rows_by_k: &ValenceRowsByK,
+        s2t: &DoublesTensor,
+    ) -> Vec<f64> {
+        if vm_list.is_empty() {
+            return Vec::new();
+        }
+        let nc = cs.core_indices.len();
+        let nv = cs.virt_indices.len();
+        let x_tilde_ph = &core.x_tilde_ph;
+        let mut rhs_pt = vec![0.0; vm_list.len()];
+        // 1. T_1 spectator partner
+        for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ea = cs.orbs[a].energy_au;
+                let ja = cs.orbs[a].j;
+                let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+                for in_ in 0..nv {
+                    let tna = core.t1[ia * nv + in_];
+                    if tna == 0.0 {
+                        continue;
+                    }
+                    let s0 = s2t.get(0, 0, ia, pm, in_);
+                    if s0 != 0.0 {
+                        let en = cs.orbs[cs.virt_indices[in_]].energy_au;
+                        rhs_pt[loc_m] += fac * (ea - en) * tna * s0;
+                    }
                 }
             }
         }
-        if v_cd_j.is_empty() {
-            continue;
+        // 2. PH1 partner via compact GEMM `s_mat * t_mat^T`
+        let ph1_add: Vec<Vec<f64>> = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                let mut acc = vec![0.0; vm_list.len()];
+                for par in 0..2 {
+                    let Some((t_mat_t, x_m_list)) = &self.ph1_pt_data[k][par] else {
+                        continue;
+                    };
+                    let blk = &x_tilde_ph[k][par];
+                    let (v_rows, _) = &v_rows_by_k[k][par];
+                    let nv_act = v_rows.len();
+                    let nc_act = blk.rows.len();
+                    let mut s_mat = Mat::<f64>::zeros(nv_act, nc_act);
+                    for (r_idx, &im_r) in v_rows.iter().enumerate() {
+                        for (c_idx, &(ia, in_s)) in blk.rows.iter().enumerate() {
+                            let val = s2t.get(k, 0, ia, im_r, in_s);
+                            if val != 0.0 {
+                                s_mat[(r_idx, c_idx)] = val;
+                            }
+                        }
+                    }
+                    let st_mat = crate::linalg::matmul(&s_mat, t_mat_t);
+                    for (loc_m, xm) in x_m_list.iter().enumerate() {
+                        acc[loc_m] += inv_den * crate::linalg::frobenius_dot(xm, &st_mat);
+                    }
+                }
+                acc
+            })
+            .collect();
+        for v_k in ph1_add {
+            for loc_m in 0..vm_list.len() {
+                rhs_pt[loc_m] += v_k[loc_m];
+            }
         }
-
-        // Channel-blocked accumulation: compute 6j weights once per (km, kn)!
-        for &km in &kappas {
-            let vm = &cs.virt_pos_by_kap[&km];
-            let lm = l_from_kappa(km);
-            let jm = j_from_kappa(km);
-            let nm = vm.len();
-            for &kn in &kappas {
-                let ln = l_from_kappa(kn);
-                if (lm + ln) % 2 != par_h {
-                    continue;
-                }
-                let jn = j_from_kappa(kn);
-                if jf < (jm - jn).abs() - 1.0e-9 || jf > jm + jn + 1.0e-9 {
-                    continue;
-                }
-                let vn = &cs.virt_pos_by_kap[&kn];
-                let nn = vn.len();
-
-                // Outgoing inverse transform weights (k, wt)
-                let k_out_lo = ((jm - j1).abs().max((jn - j2).abs())).round() as usize;
-                let k_out_hi = ((jm + j1).min(jn + j2)).round() as usize;
-                let mut out_weights: Vec<(usize, f64)> = Vec::new();
-                for k in k_out_lo..=k_out_hi.min(cs.k_max) {
-                    let w6 = wigner6j(jm, jn, jf, j2, j1, k as f64);
-                    if w6 != 0.0 {
-                        out_weights.push((
-                            k,
-                            ((2 * k + 1) as f64) * two_j_p1 * phase_f(jn + j1 + jf + k as f64) * w6,
-                        ));
+        // 3. HH partner
+        let hh_add: Vec<f64> = (0..vm_list.len())
+            .into_par_iter()
+            .map(|loc_m| {
+                let mut sum = 0.0;
+                for (ia, hh_k) in self.hh_all_m[loc_m].iter().enumerate().take(nc) {
+                    for k in 0..=cs.k_max {
+                        let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
+                        let k_off = k * nv * nv;
+                        let mut s = 0.0;
+                        for im in 0..nv {
+                            let row = k_off + im * nv;
+                            for in_ in 0..nv {
+                                let st = s2t.get(k, 0, ia, im, in_);
+                                if st != 0.0 {
+                                    s += st * hh_k[row + in_];
+                                }
+                            }
+                        }
+                        sum += inv_den * s;
                     }
                 }
-                if out_weights.is_empty() {
-                    continue;
-                }
+                sum
+            })
+            .collect();
+        for loc_m in 0..vm_list.len() {
+            rhs_pt[loc_m] += hh_add[loc_m];
+        }
+        rhs_pt
+    }
+}
 
-                // Incoming (ic, id, k, combined_weight) list
-                let mut in_terms: Vec<(usize, usize, usize, f64)> = Vec::new();
-                for &(ic, id, jc, jd, vj) in &v_cd_j {
-                    let k_lo = ((jm - jc).abs().max((jn - jd).abs())).round() as usize;
-                    let k_hi = ((jm + jc).min(jn + jd)).round() as usize;
-                    for k in k_lo..=k_hi.min(cs.k_max) {
-                        let w6 = wigner6j(jm, jn, jf, jd, jc, k as f64);
-                        if w6 != 0.0 {
-                            in_terms.push((ic, id, k, phase_f(jn + jc + jf + k as f64) * w6 * vj));
-                        }
-                    }
+/// Exact linked valence normalization `N_v = <Phi_v|(T^dagger + S_v^dagger)(T + S_v)|Phi_v>_{val,conn}`.
+pub(super) fn compute_val_norm_n_v(
+    cs: &CoulombSpace,
+    core: &LccsdCore,
+    v_pos: usize,
+    two_jv_p1: f64,
+    s1: &[f64],
+    s2: &DoublesTensor,
+    s2_tilde: &DoublesTensor,
+) -> f64 {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let mut norm_n_v = 0.0;
+    for &sv in s1 {
+        norm_n_v += sv * sv;
+    }
+    for ia in 0..nc {
+        let tva = core.t1[ia * nv + v_pos];
+        norm_n_v -= tva * tva;
+        let ja = cs.orbs[cs.core_indices[ia]].j;
+        let fac = 2.0 * ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+        for im in 0..nv {
+            let tma = core.t1[ia * nv + im];
+            if tma != 0.0 {
+                let s0 = s2_tilde.get(0, 0, ia, v_pos, im);
+                if s0 != 0.0 {
+                    norm_n_v += fac * tma * s0;
                 }
-                if in_terms.is_empty() {
-                    continue;
-                }
-
-                let mut hh_j = vec![0.0; nm * nn];
-                for &(ic, id, k, w_in) in &in_terms {
-                    for (im, &(pm, _)) in vm.iter().enumerate() {
-                        let row = im * nn;
-                        for (in_, &(pn, _)) in vn.iter().enumerate() {
-                            hh_j[row + in_] += w_in * core_t2.get(k, ic, id, pm, pn);
-                        }
-                    }
-                }
-                for &(k, w_out) in &out_weights {
-                    let k_off = k * nv;
-                    for (im, &(pm, _)) in vm.iter().enumerate() {
-                        let row = im * nn;
-                        let dst_off = (k_off + pm) * nv;
-                        for (in_, &(pn, _)) in vn.iter().enumerate() {
-                            hh_k[dst_off + pn] += w_out * hh_j[row + in_];
-                        }
+            }
+        }
+    }
+    for ia in 0..nc {
+        for im in 0..nv {
+            for in_ in 0..nv {
+                for k in 0..=cs.k_max {
+                    let r = s2.get(k, 0, ia, im, in_);
+                    if r != 0.0 {
+                        let rt = s2_tilde.get(k, 0, ia, im, in_);
+                        norm_n_v += r * rt / (two_jv_p1 * ((2 * k + 1) as f64));
                     }
                 }
             }
         }
     }
+    for ia in 0..nc {
+        for ib in 0..nc {
+            for im in 0..nv {
+                for k in 0..=cs.k_max {
+                    let r = core.t2.get(k, ia, ib, v_pos, im);
+                    if r != 0.0 {
+                        let rt = core.t2_tilde.get(k, ia, ib, v_pos, im);
+                        norm_n_v -= r * rt / (two_jv_p1 * ((2 * k + 1) as f64));
+                    }
+                }
+            }
+        }
+    }
+    norm_n_v
+}
 
-    hh_k
+/// Exact all-order perturbative valence triples (`pT`) energy shift `<S_{2v}|W_N|T_2>` plus
+/// spectator `T_1` Hermitian partner.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn compute_val_delta_e_pt(
+    cs: &CoulombSpace,
+    core: &LccsdCore,
+    v_idx: usize,
+    v_pos: usize,
+    two_jv_p1: f64,
+    v_rows_by_k: &ValenceRowsByK,
+    hh_by_a: &[Vec<f64>],
+    ph1_v: &[[Mat<f64>; 2]],
+    s2_tilde: &DoublesTensor,
+) -> f64 {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let lv = cs.orbs[v_idx].l;
+    let x_tilde_ph = &core.x_tilde_ph;
+    let mut delta_e_pt = 0.0_f64;
+    for (ia, hh_k) in hh_by_a.iter().enumerate().take(nc) {
+        let a = cs.core_indices[ia];
+        let par_va = (lv + cs.orbs[a].l) % 2;
+        for im in 0..nv {
+            let lm = cs.orbs[cs.virt_indices[im]].l;
+            let par_vm = (lv + lm) % 2;
+            for in_ in 0..nv {
+                if (lm + cs.orbs[cs.virt_indices[in_]].l) % 2 != par_va {
+                    continue;
+                }
+                let col_an = ia * nv + in_;
+                for k in 0..=cs.k_max {
+                    let r_v = v_rows_by_k[k][par_vm].1[im];
+                    let c_a = x_tilde_ph[k][par_vm].row_of[col_an];
+                    if r_v == usize::MAX || c_a == usize::MAX {
+                        continue;
+                    }
+                    let st = s2_tilde.get(k, 0, ia, im, in_);
+                    if st == 0.0 {
+                        continue;
+                    }
+                    let idx = (k * nv + im) * nv + in_;
+                    let coup = hh_k[idx] + ph1_v[k][par_vm][(r_v, c_a)];
+                    delta_e_pt += st * coup / (two_jv_p1 * ((2 * k + 1) as f64));
+                }
+            }
+        }
+    }
+    for ia in 0..nc {
+        let a = cs.core_indices[ia];
+        let ea = cs.orbs[a].energy_au;
+        let ja = cs.orbs[a].j;
+        let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
+        for im in 0..nv {
+            let tma = core.t1[ia * nv + im];
+            if tma == 0.0 {
+                continue;
+            }
+            let s0 = s2_tilde.get(0, 0, ia, v_pos, im);
+            if s0 != 0.0 {
+                let em = cs.orbs[cs.virt_indices[im]].energy_au;
+                delta_e_pt += fac * (ea - em) * tma * s0;
+            }
+        }
+    }
+    delta_e_pt
 }
 
 /// Pulay DIIS (Direct Inversion in the Iterative Subspace) accelerator for fixed-point
@@ -1455,71 +1797,10 @@ pub(super) fn solve_valence_impl(
         .collect();
 
     // 2. Ring 1: compact parity+triangle-blocked PH1_k(m, n; v, a)
-    //    For each (k, par): v_rows_of[k][par] lists virtual im with |j_m - j_v| <= k <= j_m + j_v and (l_m + l_v) % 2 == par!
     let x_tilde_ph = &core.x_tilde_ph;
-    let v_rows_by_k: Vec<[(Vec<usize>, Vec<usize>); 2]> = (0..=cs.k_max)
-        .map(|k| {
-            let build_v = |par: usize| -> (Vec<usize>, Vec<usize>) {
-                let mut rows = Vec::new();
-                let mut row_of = vec![usize::MAX; nv];
-                for (im, slot) in row_of.iter_mut().enumerate().take(nv) {
-                    let m = cs.virt_indices[im];
-                    if (ov.l + cs.orbs[m].l) % 2 != par {
-                        continue;
-                    }
-                    let jm = cs.orbs[m].j;
-                    if (k as f64) < (jm - ov.j).abs() - 1.0e-9 || (k as f64) > jm + ov.j + 1.0e-9 {
-                        continue;
-                    }
-                    *slot = rows.len();
-                    rows.push(im);
-                }
-                (rows, row_of)
-            };
-            [build_v(0), build_v(1)]
-        })
-        .collect();
-
-    let ph1_static: Vec<[Mat<f64>; 2]> = (0..=cs.k_max)
-        .into_par_iter()
-        .map(|k| {
-            let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
-            let build_par = |par: usize| -> Mat<f64> {
-                let blk = &x_tilde_ph[k][par];
-                let (v_rows, _) = &v_rows_by_k[k][par];
-                let nv_act = v_rows.len();
-                let nc_act = blk.rows.len();
-                if nv_act == 0 || nc_act == 0 {
-                    return Mat::<f64>::zeros(nv_act, nc_act);
-                }
-                let mut x_v = Mat::<f64>::zeros(nv_act, nc_act);
-                for (r_idx, &im) in v_rows.iter().enumerate() {
-                    let m = cs.virt_indices[im];
-                    for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
-                        let b = cs.core_indices[ib];
-                        let r = cs.virt_indices[ir];
-                        let xt = cs.x_tilde_k(k, m, b, v_idx, r);
-                        if xt != 0.0 {
-                            let fac =
-                                phase_f(cs.orbs[b].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
-                            x_v[(r_idx, c_idx)] = fac * xt;
-                        }
-                    }
-                }
-                let mut t_mat = Mat::<f64>::zeros(nc_act, nc_act);
-                for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
-                    for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
-                        let val = core.t2_tilde.get(k, ib, ia, ir, in_);
-                        if val != 0.0 {
-                            t_mat[(r_idx, c_idx)] = val;
-                        }
-                    }
-                }
-                crate::linalg::matmul(&x_v, &t_mat)
-            };
-            [build_par(0), build_par(1)]
-        })
-        .collect();
+    let v_rows_by_k = build_v_rows_by_k(cs, ov.l, ov.j);
+    let t_ph_mats = build_t_ph_mats(cs, core);
+    let ph1_static = build_ph1_static_v(cs, core, v_idx, &v_rows_by_k, &t_ph_mats);
 
     // 4. Static core-T contributions to valence singles/energy RHS(m) (for all m with kappa_m == kappa_v):
     let k_coul_max = cs.b_tensors.len().saturating_sub(1);
@@ -1628,202 +1909,17 @@ pub(super) fn solve_valence_impl(
         .collect();
 
     // Precompute `S_3 -> S_1` triple-to-singles operator blocks (only when `include_pt_in_s1` is true).
-    // Note: `t_mat_ph1` is already tiny (`nc_act x nc_act`), and `x_m_ph1` packs `X_tilde_k(r, b; m, t)`
-    // for every `m` in `vm_list` (`kappa_m == kappa_v`), making each iteration's `rhs_pt` evaluation
-    // take `< 5 ms` via a single small GEMM per `(k, par)`.
     let vm_list_opt = cs.virt_pos_by_kap.get(&ov.kappa);
-    let n_vm = vm_list_opt.map_or(0, Vec::len);
-    type Ph1PtPack = (Mat<f64>, Vec<Mat<f64>>); // (t_mat^T, x_m_list[loc_m])
-    let ph1_pt_data: Vec<[Option<Ph1PtPack>; 2]> = if include_pt_in_s1 && n_vm > 0 {
-        let vm_list = vm_list_opt.unwrap();
-        (0..=cs.k_max)
-            .into_par_iter()
-            .map(|k| {
-                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
-                let build_par = |par: usize| -> Option<Ph1PtPack> {
-                    let blk = &x_tilde_ph[k][par];
-                    let (v_rows, _) = &v_rows_by_k[k][par];
-                    let nv_act = v_rows.len();
-                    let nc_act = blk.rows.len();
-                    if nv_act == 0 || nc_act == 0 {
-                        return None;
-                    }
-                    let mut t_mat = Mat::<f64>::zeros(nc_act, nc_act);
-                    for (r_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
-                        for (c_idx, &(ia, in_)) in blk.rows.iter().enumerate() {
-                            let val = core.t2_tilde.get(k, ib, ia, ir, in_);
-                            if val != 0.0 {
-                                t_mat[(r_idx, c_idx)] = val;
-                            }
-                        }
-                    }
-                    let mut x_m_list = Vec::with_capacity(n_vm);
-                    for &(_, m_orb) in vm_list {
-                        let mut xm = Mat::<f64>::zeros(nv_act, nc_act);
-                        for (r_idx, &im_r) in v_rows.iter().enumerate() {
-                            let r_orb = cs.virt_indices[im_r];
-                            for (c_idx, &(ib, it)) in blk.rows.iter().enumerate() {
-                                let b = cs.core_indices[ib];
-                                let t_orb = cs.virt_indices[it];
-                                let xt = cs.x_tilde_k(k, r_orb, b, m_orb, t_orb);
-                                if xt != 0.0 {
-                                    let fac =
-                                        phase_f(cs.orbs[b].j + cs.orbs[t_orb].j + (k as f64) + 1.0)
-                                            * inv_2k1;
-                                    xm[(r_idx, c_idx)] = fac * xt;
-                                }
-                            }
-                        }
-                        x_m_list.push(xm);
-                    }
-                    Some((t_mat.transpose().to_owned(), x_m_list))
-                };
-                [build_par(0), build_par(1)]
-            })
-            .collect()
+    let vm_slice: &[(usize, usize)] = vm_list_opt.map_or(&[], Vec::as_slice);
+    let pt_cache = if include_pt_in_s1 {
+        ValencePtCache::build(cs, core, vm_slice, &v_rows_by_k, &t_ph_mats, Some((v_pos, &hh_by_a)))
     } else {
-        Vec::new()
-    };
-
-    // Precompute `HH` triples helper for all `m` in `vm_list`: for each `ia`, `hh_by_m_a[loc_m][ia]`
-    // is `compute_hh_ladder_for_hole_pair(cs, m_orb, a, &core.t2)` (parallelized across `(loc_m, ia)`).
-    let hh_all_m: Vec<Vec<Vec<f64>>> = if include_pt_in_s1 && n_vm > 0 {
-        let vm_list = vm_list_opt.unwrap();
-        vm_list
-            .par_iter()
-            .map(|&(_, m_orb)| {
-                (0..nc)
-                    .map(|ia| {
-                        let a = cs.core_indices[ia];
-                        compute_hh_ladder_for_hole_pair(cs, m_orb, a, &core.t2)
-                    })
-                    .collect()
-            })
-            .collect()
-    } else {
-        Vec::new()
-    };
-
-    let eval_rhs_pt_all_m = |s2t: &DoublesTensor| -> Vec<f64> {
-        let Some(vm_list) = vm_list_opt else {
-            return Vec::new();
-        };
-        let mut rhs_pt = vec![0.0; vm_list.len()];
-        // 1. T_1 spectator partner
-        for ia in 0..nc {
-            let a = cs.core_indices[ia];
-            let ea = cs.orbs[a].energy_au;
-            let fac = ((2.0 * cs.orbs[a].j + 1.0) / two_jv_p1).sqrt();
-            for ir in 0..nv {
-                let tra = core.t1[ia * nv + ir];
-                if tra == 0.0 {
-                    continue;
-                }
-                let er = cs.orbs[cs.virt_indices[ir]].energy_au;
-                let w = fac * (ea - er) * tra;
-                for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
-                    rhs_pt[loc_m] += w * s2t.get(0, 0, ia, pm, ir);
-                }
-            }
-        }
-        // 2. PH1 partner via compact GEMM `s_mat * t_mat^T`
-        let ph1_add: Vec<Vec<f64>> = (0..=cs.k_max)
-            .into_par_iter()
-            .map(|k| {
-                let mut acc = vec![0.0; vm_list.len()];
-                let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
-                for par in 0..2 {
-                    let Some((t_mat_t, x_m_list)) = &ph1_pt_data[k][par] else {
-                        continue;
-                    };
-                    let blk = &x_tilde_ph[k][par];
-                    let (v_rows, _) = &v_rows_by_k[k][par];
-                    let nv_act = v_rows.len();
-                    let nc_act = blk.rows.len();
-                    let mut s_mat = Mat::<f64>::zeros(nv_act, nc_act);
-                    for (r_idx, &im_r) in v_rows.iter().enumerate() {
-                        for (c_idx, &(ia, in_s)) in blk.rows.iter().enumerate() {
-                            let val = s2t.get(k, 0, ia, im_r, in_s);
-                            if val != 0.0 {
-                                s_mat[(r_idx, c_idx)] = val;
-                            }
-                        }
-                    }
-                    let st_mat = crate::linalg::matmul(&s_mat, t_mat_t);
-                    for (loc_m, xm) in x_m_list.iter().enumerate() {
-                        let dot = crate::linalg::frobenius_dot(xm, &st_mat);
-                        acc[loc_m] += inv_den * dot;
-                    }
-                }
-                acc
-            })
-            .collect();
-        for v_k in ph1_add {
-            for loc_m in 0..vm_list.len() {
-                rhs_pt[loc_m] += v_k[loc_m];
-            }
-        }
-        // 3. HH partner
-        let hh_add: Vec<f64> = (0..vm_list.len())
-            .into_par_iter()
-            .map(|loc_m| {
-                let mut sum = 0.0;
-                for (ia, hh_k) in hh_all_m[loc_m].iter().enumerate().take(nc) {
-                    for k in 0..=cs.k_max {
-                        let inv_den = 1.0 / (two_jv_p1 * ((2 * k + 1) as f64));
-                        let k_off = k * nv * nv;
-                        let mut s = 0.0;
-                        for im in 0..nv {
-                            let row = k_off + im * nv;
-                            for in_ in 0..nv {
-                                let st = s2t.get(k, 0, ia, im, in_);
-                                if st != 0.0 {
-                                    s += st * hh_k[row + in_];
-                                }
-                            }
-                        }
-                        sum += inv_den * s;
-                    }
-                }
-                sum
-            })
-            .collect();
-        for loc_m in 0..vm_list.len() {
-            rhs_pt[loc_m] += hh_add[loc_m];
-        }
-        rhs_pt
+        ValencePtCache::empty()
     };
 
     // Precompute exact fixed parity+triangle sparsity mask per core hole `ia` for compact valence DIIS
-    let val_active_masks: Vec<Vec<(usize, usize)>> = (0..nc)
-        .into_par_iter()
-        .map(|ia| {
-            let a = cs.core_indices[ia];
-            let par_va = (ov.l + cs.orbs[a].l) % 2;
-            let mut entries = Vec::new();
-            for im in 0..nv {
-                let lm = cs.orbs[cs.virt_indices[im]].l;
-                let par_vm = (ov.l + lm) % 2;
-                for in_ in 0..nv {
-                    if (lm + cs.orbs[cs.virt_indices[in_]].l) % 2 != par_va {
-                        continue;
-                    }
-                    let col_an = ia * nv + in_;
-                    for k in 0..=cs.k_max {
-                        if v_rows_by_k[k][par_vm].1[im] != usize::MAX
-                            && x_tilde_ph[k][par_vm].row_of[col_an] != usize::MAX
-                        {
-                            let blk_idx = (k * nv + im) * nv + in_;
-                            let s2_idx = ((k * nc + ia) * nv + im) * nv + in_;
-                            entries.push((blk_idx, s2_idx));
-                        }
-                    }
-                }
-            }
-            entries
-        })
-        .collect();
-    let total_active_s2: usize = val_active_masks.iter().map(Vec::len).sum();
+    let (val_active_masks, total_active_s2) =
+        build_val_active_masks(cs, x_tilde_ph, ov.l, &v_rows_by_k);
 
     let mut s2_tilde = build_val_s2_tilde(cs, v_idx, &s2);
     let mut delta_e = 0.0_f64;
@@ -1904,7 +2000,14 @@ pub(super) fn solve_valence_impl(
         let mut rhs_s1_eff = rhs_s1;
         if include_pt_in_s1 {
             if let Some(vm_list) = vm_list_opt {
-                let rhs_pt = eval_rhs_pt_all_m(&s2_tilde);
+                let rhs_pt = pt_cache.eval_rhs_pt_all_m(
+                    cs,
+                    core,
+                    vm_slice,
+                    two_jv_p1,
+                    &v_rows_by_k,
+                    &s2_tilde,
+                );
                 for (loc_m, &(pm, _)) in vm_list.iter().enumerate() {
                     rhs_s1_eff[pm] += rhs_pt[loc_m];
                 }
@@ -2080,115 +2183,18 @@ pub(super) fn solve_valence_impl(
         }
     }
 
-    // Compute exact linked valence normalization N_v = <Phi_v|(T^dagger + S_v^dagger)(T + S_v)|Phi_v>_{val,conn}:
-    // N_v = sum_{m != v} |s_m^v|^2 + (1/[jv]) sum_{m,n,a,k} (1/[k]) rho_k(mnva) * rho_tilde_k(mnva)
-    //     - sum_a |t_v^a|^2        - (1/[jv]) sum_{m,a,b,k} (1/[k]) rho_k(vmab) * rho_tilde_k(vmab)
-    //     + 2 sum_{a, m: kap_m == kap_a} t_m^a * sqrt([ja] / [jv]) * s2_tilde_0(v, m; v, a)
-    // The final term is the exact connected <Phi_v|T_1^dagger S_{2v} + S_{2v}^dagger T_1|Phi_v>
-    // overlap when one particle created by S_{2v} is the spectator valence state v.
-    let mut norm_n_v = 0.0;
-    for &sv in &s1 {
-        norm_n_v += sv * sv;
-    }
-    for ia in 0..nc {
-        let tva = core.t1[ia * nv + v_pos];
-        norm_n_v -= tva * tva;
-        let ja = cs.orbs[cs.core_indices[ia]].j;
-        let fac = 2.0 * ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
-        for im in 0..nv {
-            let tma = core.t1[ia * nv + im];
-            if tma != 0.0 {
-                let s0 = s2_tilde.get(0, 0, ia, v_pos, im);
-                if s0 != 0.0 {
-                    norm_n_v += fac * tma * s0;
-                }
-            }
-        }
-    }
-    for ia in 0..nc {
-        for im in 0..nv {
-            for in_ in 0..nv {
-                for k in 0..=cs.k_max {
-                    let r = s2.get(k, 0, ia, im, in_);
-                    if r != 0.0 {
-                        let rt = s2_tilde.get(k, 0, ia, im, in_);
-                        norm_n_v += r * rt / (two_jv_p1 * ((2 * k + 1) as f64));
-                    }
-                }
-            }
-        }
-    }
-    for ia in 0..nc {
-        for ib in 0..nc {
-            for im in 0..nv {
-                for k in 0..=cs.k_max {
-                    let r = core.t2.get(k, ia, ib, v_pos, im);
-                    if r != 0.0 {
-                        let rt = core.t2_tilde.get(k, ia, ib, v_pos, im);
-                        norm_n_v -= r * rt / (two_jv_p1 * ((2 * k + 1) as f64));
-                    }
-                }
-            }
-        }
-    }
-
-    // Exact all-order perturbative valence triples (`SDpT`) energy shift:
-    //   Delta E_v^(pT) = <S_{2v} | W_N | T_2> = sum_{k, a, m, n} s2_tilde(k; a, m, n) * (HH_k + PH1_k) / ([jv][k])
-    // This is the exact Hermitian conjugate of the `T_2 -> S_{2v} -> v` (`HH + PH1`) path,
-    // restoring the missing 3p-2h valence-triple (`S_3`) diagrams (complete 3rd-order MBPT!).
-    let mut delta_e_pt = 0.0_f64;
-    for (ia, hh_k) in hh_by_a.iter().enumerate().take(nc) {
-        let a = cs.core_indices[ia];
-        let la = cs.orbs[a].l;
-        let par_va = (ov.l + la) % 2;
-        for im in 0..nv {
-            let m = cs.virt_indices[im];
-            let lm = cs.orbs[m].l;
-            let par_vm = (ov.l + lm) % 2;
-            for in_ in 0..nv {
-                let n = cs.virt_indices[in_];
-                if (lm + cs.orbs[n].l) % 2 != par_va {
-                    continue;
-                }
-                let col_an = ia * nv + in_;
-                for k in 0..=cs.k_max {
-                    let r_v = v_rows_by_k[k][par_vm].1[im];
-                    let c_a = x_tilde_ph[k][par_vm].row_of[col_an];
-                    if r_v == usize::MAX || c_a == usize::MAX {
-                        continue;
-                    }
-                    let st = s2_tilde.get(k, 0, ia, im, in_);
-                    if st == 0.0 {
-                        continue;
-                    }
-                    let idx = (k * nv + im) * nv + in_;
-                    let coup = hh_k[idx] + ph1_static[k][par_vm][(r_v, c_a)];
-                    delta_e_pt += st * coup / (two_jv_p1 * ((2 * k + 1) as f64));
-                }
-            }
-        }
-    }
-
-    // Add exact spectator `|v m; a> <-> T_2` (`T_1` Hermitian partner) triple contribution:
-    //   sum_{a, m: kap_m == kap_a} sqrt([ja]/[jv]) * (eps_a - eps_m) * t_m^a * s2_tilde_0(v, m; v, a)
-    // At 3rd order, `(eps_a - eps_m)` cancels the denominator of `s2_tilde_0`, matching `s1_static_t1[v_pos]`!
-    for ia in 0..nc {
-        let a = cs.core_indices[ia];
-        let ea = cs.orbs[a].energy_au;
-        let ja = cs.orbs[a].j;
-        let fac = ((2.0 * ja + 1.0) / two_jv_p1).sqrt();
-        for im in 0..nv {
-            let tma = core.t1[ia * nv + im];
-            if tma == 0.0 {
-                continue;
-            }
-            let s0 = s2_tilde.get(0, 0, ia, v_pos, im);
-            if s0 != 0.0 {
-                let em = cs.orbs[cs.virt_indices[im]].energy_au;
-                delta_e_pt += fac * (ea - em) * tma * s0;
-            }
-        }
-    }
+    let norm_n_v = compute_val_norm_n_v(cs, core, v_pos, two_jv_p1, &s1, &s2, &s2_tilde);
+    let delta_e_pt = compute_val_delta_e_pt(
+        cs,
+        core,
+        v_idx,
+        v_pos,
+        two_jv_p1,
+        &v_rows_by_k,
+        &hh_by_a,
+        &ph1_static,
+        &s2_tilde,
+    );
 
     LccsdValence {
         v_idx,

@@ -195,7 +195,7 @@ fn spin_dipole_angular(ka: i32, kb: i32) -> f64 {
         * wigner6j(0.5, ja, l, jb, 0.5, 1.0)
 }
 
-fn reduced_matrix_on_orbs(
+pub(crate) fn reduced_matrix_on_orbs(
     orbs: &[ActiveOrb],
     angular: impl Fn(&ActiveOrb, &ActiveOrb) -> f64,
     radial: impl Fn(Radial<'_>, Radial<'_>) -> f64,
