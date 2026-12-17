@@ -923,9 +923,10 @@ impl DivalentAtom {
     ///
     /// Correlated DEA/CI tables supply the signed amplitudes for tabulated pairs. A single gauge
     /// sign `s_u in {+1, -1}` is determined per state by aligning the spin-allowed transition graph
-    /// with the channel-weighted MQDT Coulomb convention and applied consistently (`s_u s_v d_uv`)
-    /// to every spin-allowed and intercombination line, preserving both Hermitian reciprocity and
-    /// closed-loop phase invariance under arbitrary eigenstate rephasing.
+    /// with the channel-weighted MQDT Coulomb convention and bridging disconnected singlet/triplet
+    /// components via the canonical spin-orbit `^1S_0 -> ^3P_1` mixing sign in the same `LS` gauge.
+    /// Applying `s_u s_v d_uv` uniformly preserves Hermitian reciprocity and closed-loop invariance
+    /// for both pure-DEA and mixed DEA+MQDT transition loops under arbitrary eigenstate rephasing.
     pub fn reduced_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         self.reduced_e1_with_source(lv1, lv2).0
     }
@@ -947,6 +948,9 @@ impl DivalentAtom {
                 })
                 .collect();
             let mut adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
+            let mut bridge_adj: Vec<Vec<(usize, f64, f64)>> = vec![Vec::new(); n];
+            let is_1s0 = |lv: &DivalentLevel| lv.l == 0 && lv.s == 0 && lv.j.abs() < 1e-6;
+            let is_3p1 = |lv: &DivalentLevel| lv.l == 1 && lv.s == 1 && (lv.j - 1.0).abs() < 1e-6;
             for &(i, k, d_dea) in &table.amplitudes {
                 if d_dea == 0.0 {
                     continue;
@@ -960,26 +964,87 @@ impl DivalentAtom {
                     let w = d_dea.abs();
                     adj[i].push((k, rel, w));
                     adj[k].push((i, rel, w));
+                } else {
+                    // Canonical spin-orbit bridge between pure-singlet and pure-triplet catalog
+                    // components: in the LS frame used by `coulomb_e1` and the Fano MQDT models,
+                    // `<^1P_1 | H_SO | ^3P_1> = +(sqrt(2)/2) zeta > 0`, so first-order mixing gives
+                    // `ls_singlet_amp / ls_triplet_amp ~ sgn(E(^3P_1) - E(^1P_1))` (`< 0` for
+                    // normal ordering `E(^3P_1) < E(^1P_1)`), fixing the sign of `<^1S_0 || d || ^3P_1>`
+                    // relative to `<^1S_0 || d || ^1P_1>`.
+                    let target = if is_1s0(lvi) && is_3p1(lvk) {
+                        self.level(lvk.n, 1, 0, 1.0).ok().and_then(|lv_1p1| {
+                            let c_ref = self.coulomb_e1(lvi, &lv_1p1);
+                            (c_ref != 0.0 && lvk.energy_cm != lv_1p1.energy_cm).then(|| {
+                                if lvk.energy_cm < lv_1p1.energy_cm {
+                                    -c_ref
+                                } else {
+                                    c_ref
+                                }
+                            })
+                        })
+                    } else if is_3p1(lvi) && is_1s0(lvk) {
+                        self.level(lvi.n, 1, 0, 1.0).ok().and_then(|lv_1p1| {
+                            let c_ref = self.coulomb_e1(&lv_1p1, lvk);
+                            (c_ref != 0.0 && lvi.energy_cm != lv_1p1.energy_cm).then(|| {
+                                if lvi.energy_cm < lv_1p1.energy_cm {
+                                    -c_ref
+                                } else {
+                                    c_ref
+                                }
+                            })
+                        })
+                    } else {
+                        None
+                    };
+                    if let Some(target_e1) = target {
+                        let rel = if (target_e1 < 0.0) == (d_dea < 0.0) { 1.0 } else { -1.0 };
+                        let w = d_dea.abs();
+                        bridge_adj[i].push((k, rel, w));
+                        bridge_adj[k].push((i, rel, w));
+                    }
                 }
             }
             for nbrs in &mut adj {
                 nbrs.sort_by(|a, b| b.2.total_cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
             }
+            for nbrs in &mut bridge_adj {
+                nbrs.sort_by(|a, b| b.2.total_cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
+            }
             let mut signs = vec![0.0_f64; n];
             let mut queue = std::collections::VecDeque::new();
+            let flood_spin_allowed =
+                |signs: &mut [f64], queue: &mut std::collections::VecDeque<usize>| {
+                    while let Some(u) = queue.pop_front() {
+                        for &(v, rel, _) in &adj[u] {
+                            if signs[v] == 0.0 {
+                                signs[v] = signs[u] * rel;
+                                queue.push_back(v);
+                            }
+                        }
+                    }
+                };
             for start in 0..n {
                 if signs[start] != 0.0 || resolved[start].is_none() {
                     continue;
                 }
                 signs[start] = 1.0;
                 queue.push_back(start);
-                while let Some(u) = queue.pop_front() {
-                    for &(v, rel, _) in &adj[u] {
-                        if signs[v] == 0.0 {
-                            signs[v] = signs[u] * rel;
-                            queue.push_back(v);
-                        }
-                    }
+                flood_spin_allowed(&mut signs, &mut queue);
+                while let Some((u, v, rel, _)) = (0..n)
+                    .filter(|&u| signs[u] != 0.0)
+                    .flat_map(|u| {
+                        bridge_adj[u]
+                            .iter()
+                            .filter(|&&(v, _, _)| signs[v] == 0.0)
+                            .map(move |&(v, rel, w)| (u, v, rel, w))
+                    })
+                    .max_by(|a, b| {
+                        a.3.total_cmp(&b.3).then_with(|| b.0.cmp(&a.0)).then_with(|| b.1.cmp(&a.1))
+                    })
+                {
+                    signs[v] = signs[u] * rel;
+                    queue.push_back(v);
+                    flood_spin_allowed(&mut signs, &mut queue);
                 }
             }
             let mut phases = BTreeMap::new();

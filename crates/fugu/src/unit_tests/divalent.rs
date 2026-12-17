@@ -418,6 +418,104 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
         "closed E1 loop must be invariant under DEA eigenstate rephasing: raw={p_raw:.12e} orig={p_orig:.12e} rephased={p_rephased:.12e}"
     );
 
+    // Mixed DEA + MQDT gauge invariance: flipping the ENTIRE triplet component of a DEA table
+    // must leave mixed-model loops (two DEA legs + two Coulomb/MQDT legs through a singlet-triplet
+    // mixed Rydberg state like `174Yb 26_1D2`) bit-for-bit invariant and physically signed.
+    let yb_data = load_atom("174Yb").unwrap();
+    let yb_table = crate::LowNE1Table {
+        z: 70,
+        mass_number: 174,
+        config: compact_dea_config(),
+        states: vec![
+            crate::LowNState {
+                label: Some("6_1S0".into()),
+                j: 0,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 0.0,
+                e_ref_cm: Some(0.0),
+                dominant_l: (0, 0),
+                dominant_weight: 0.9,
+                g_j: Some(0.0),
+            },
+            crate::LowNState {
+                label: Some("6_3P1".into()),
+                j: 1,
+                parity: 1,
+                root: 0,
+                e_ci_cm: 17992.0,
+                e_ref_cm: Some(17992.0),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.493),
+            },
+            crate::LowNState {
+                label: Some("6_1P1".into()),
+                j: 1,
+                parity: 1,
+                root: 1,
+                e_ci_cm: 25068.2,
+                e_ref_cm: Some(25068.2),
+                dominant_l: (0, 1),
+                dominant_weight: 0.9,
+                g_j: Some(1.024),
+            },
+            crate::LowNState {
+                label: Some("5_3D2".into()),
+                j: 2,
+                parity: 0,
+                root: 0,
+                e_ci_cm: 24751.9,
+                e_ref_cm: Some(24751.9),
+                dominant_l: (0, 2),
+                dominant_weight: 0.9,
+                g_j: Some(1.165),
+            },
+        ],
+        amplitudes: vec![
+            (0, 1, 0.547),  // 6_1S0 -> 6_3P1
+            (0, 2, -4.370), // 6_1S0 -> 6_1P1
+            (1, 3, -4.335), // 6_3P1 -> 5_3D2
+            (2, 3, -0.329), // 6_1P1 -> 5_3D2
+        ],
+        basis_spread_rel: None,
+    };
+    let mut yb_triplet_flipped = yb_table.clone();
+    // Flip BOTH triplet states (indices 1 and 3): spin-allowed (1, 3) is unchanged, while
+    // intercombination edges (0, 1) and (2, 3) flip sign.
+    for (i, k, d) in &mut yb_triplet_flipped.amplitudes {
+        let fi = *i == 1 || *i == 3;
+        let fk = *k == 1 || *k == 3;
+        if fi ^ fk {
+            *d = -*d;
+        }
+    }
+    let yb_a = DivalentAtom::new(yb_data.clone()).unwrap().with_cache_dir(None);
+    yb_a.low_n_e1.set(Ok(yb_table)).unwrap();
+    let yb_b = DivalentAtom::new(yb_data).unwrap().with_cache_dir(None);
+    yb_b.low_n_e1.set(Ok(yb_triplet_flipped)).unwrap();
+    let mixed_loop = ["6_1S0", "6_3P1", "26_1D2", "6_1P1"];
+    let mixed_prod = |atom: &DivalentAtom| -> f64 {
+        let mut prod = 1.0_f64;
+        for w in 0..mixed_loop.len() {
+            let a = level(atom, mixed_loop[w]);
+            let b = level(atom, mixed_loop[(w + 1) % mixed_loop.len()]);
+            prod *= atom.reduced_e1(&a, &b);
+        }
+        prod
+    };
+    let m_a = mixed_prod(&yb_a);
+    let m_b = mixed_prod(&yb_b);
+    assert!(
+        m_a < -1e-4,
+        "expected negative physical 6_1S0->6_3P1->26_1D2->6_1P1->6_1S0 loop, got {m_a}"
+    );
+    assert_eq!(
+        m_a.to_bits(),
+        m_b.to_bits(),
+        "mixed DEA+MQDT loop must be invariant under flipping the entire triplet DEA manifold: {m_a} vs {m_b}"
+    );
+
     // Switching cache directories must reset `low_n_e1_phases` alongside `low_n_e1` so a newly
     // attached table cannot inherit stale gauge signs from the previous table.
     let switched = rephased
