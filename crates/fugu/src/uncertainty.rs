@@ -873,14 +873,14 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         };
     }
     if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum_hydrogenic_excited" {
-        let rel = 1.0e-3;
-        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-5);
+        let rel = 1.0e-4;
+        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-6);
         return PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: 0.0,
             rel_unc: rel,
             basis:
-                "excited-state hydrogenic FE-DVR continuum Sternheimer (0.1% finite-cavity + infinite-mass bound)"
+                "excited-state reduced-mass hydrogenic FE-DVR continuum Sternheimer (1e-4 finite-cavity bound)"
                     .to_string(),
             caveat: None,
             components: Some(UncertaintyComponents {

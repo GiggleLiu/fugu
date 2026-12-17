@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use crate::Method;
 use anyhow::{bail, Result};
@@ -174,6 +175,24 @@ pub struct TuneOutResult {
     pub alpha_core_at_tuneout_au: f64,
 }
 
+/// FE-DVR eigenspectrum `(eigenvalues_au, eigenvectors)` for a single `(l, kappa)` channel.
+type ChannelSpectrum = (Vec<f64>, Mat<f64>);
+
+/// Lazily initialized calibrated `f`-channel (`l = 3`) eigenspectra cached across wavelength scans
+/// so callers that never request `D`-state polarizability pay zero cost.
+#[derive(Debug, Default)]
+struct CachedFChannels(OnceLock<BTreeMap<i32, ChannelSpectrum>>);
+
+impl Clone for CachedFChannels {
+    fn clone(&self) -> Self {
+        let out = OnceLock::new();
+        if let Some(map) = self.0.get() {
+            let _ = out.set(map.clone());
+        }
+        Self(out)
+    }
+}
+
 /// Complete alkali-metal solver combining ab initio ZORA frozen-core Dirac-Fock,
 /// relativistic `j`-subshell RPA, continuum Sternheimer response, and calibrated spectroscopy.
 #[derive(Debug, Clone)]
@@ -193,6 +212,8 @@ pub struct AlkaliAtom {
     h_df_by_lj: BTreeMap<(usize, i32), Mat<f64>>,
     /// Local DFCP core-polarization seed radii `rho` calibrated to `n_base` for C^1 Rydberg matching.
     rho_dfcp_by_lj: BTreeMap<(usize, i32), f64>,
+    /// Lazily cached calibrated `f`-channel (`l = 3`) eigenspectra for `D`-state polarizability.
+    f_spec: CachedFChannels,
     /// Whether spectroscopic low-`n` anchors calibrate `lambda_l`, fine-structure shifts, and `level()`.
     calibrate_brueckner: bool,
 }
@@ -465,6 +486,7 @@ impl AlkaliAtom {
             h_by_lj: BTreeMap::new(),
             h_df_by_lj: BTreeMap::new(),
             rho_dfcp_by_lj: BTreeMap::new(),
+            f_spec: CachedFChannels::default(),
             calibrate_brueckner,
         };
         atom.calibrate_low_channels();
@@ -512,6 +534,7 @@ impl AlkaliAtom {
             h_by_lj: BTreeMap::new(),
             h_df_by_lj: BTreeMap::new(),
             rho_dfcp_by_lj: BTreeMap::new(),
+            f_spec: CachedFChannels::default(),
             calibrate_brueckner: true,
         };
         atom.calibrate_low_channels();
