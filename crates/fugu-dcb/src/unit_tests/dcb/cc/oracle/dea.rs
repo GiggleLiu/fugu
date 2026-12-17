@@ -288,7 +288,8 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
                         op_terms: &[(Term, f64)],
                         p_bra: &Projection,
                         p_ket: &Projection,
-                        m2: i32| {
+                        m2: i32|
+     -> Mat<f64> {
         let u_b = dea_columns_at(&o, &p_bra.dets, bra, m2);
         let u_k = dea_columns_at(&o, &p_ket.dets, ket, m2);
         let d_det = p_bra.dbar(op_terms, p_ket);
@@ -308,6 +309,7 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
         let mut max_err = 0.0_f64;
         let mut e_r = vec![0.0; nr];
         let mut e_c = vec![0.0; nc];
+        let mut red_oracle = Mat::zeros(nr, nc);
         for c in 0..nc {
             e_c[c] = 1.0;
             for r in 0..nr {
@@ -317,6 +319,7 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
                     .expect(dressed)
                     .unwrap();
                 e_r[r] = 0.0;
+                red_oracle[(r, c)] = d_oracle[(r, c)] / we;
                 let d = (we * got - d_oracle[(r, c)]).abs();
                 let br = usize::from(r >= nbp);
                 let bc = usize::from(c >= nkp);
@@ -333,20 +336,25 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
             blk[0][0], blk[0][1], blk[1][0], blk[1][1], worst.1, worst.2, worst.3, worst.4,
         );
         close(max_err, 0.0, 1e-11, &format!("DEA TDM {label}"));
+        red_oracle
     };
 
-    check_tensor("E1 0e<-1o", &s0e, &s1o, 1, &op_e1, &e1_op, &pe0, &po0, 0);
-    check_tensor("E1 1o<-0e", &s1o, &s0e, 1, &op_e1, &e1_op, &po0, &pe0, 0);
-    check_tensor("E1 1o<-2e", &s1o, &s2e, 1, &op_e1, &e1_op, &po0, &pe0, 0);
-    check_tensor("E1 2e<-1o", &s2e, &s1o, 1, &op_e1, &e1_op, &pe0, &po0, 0);
-    check_tensor("M1 1o<-1o M=1", &s1o, &s1o, 1, &op_m1, &m1_op, &po1, &po1, 2);
-    check_tensor("M1 1o<-2o M=1", &s1o, &s2o, 1, &op_m1, &m1_op, &po1, &po1, 2);
-    check_tensor("E2 0e<-2e", &s0e, &s2e, 2, &op_e2, &e2_op, &pe0, &pe0, 0);
-    check_tensor("E2 2e<-0e", &s2e, &s0e, 2, &op_e2, &e2_op, &pe0, &pe0, 0);
-    check_tensor("HFS-M1 1o<-1o M=1", &s1o, &s1o, 1, &op_hfs_m1, &hfs_m1_op, &po1, &po1, 2);
-    check_tensor("HFS-M1 2o<-2o M=1", &s2o, &s2o, 1, &op_hfs_m1, &hfs_m1_op, &po1, &po1, 2);
-    check_tensor("HFS-E2 1o<-1o M=1", &s1o, &s1o, 2, &op_hfs_e2, &hfs_e2_op, &po1, &po1, 2);
-    check_tensor("HFS-E2 2o<-2o M=1", &s2o, &s2o, 2, &op_hfs_e2, &hfs_e2_op, &po1, &po1, 2);
+    let o_e1_01 = check_tensor("E1 0e<-1o", &s0e, &s1o, 1, &op_e1, &e1_op, &pe0, &po0, 0);
+    let o_e1_10 = check_tensor("E1 1o<-0e", &s1o, &s0e, 1, &op_e1, &e1_op, &po0, &pe0, 0);
+    let o_e1_12 = check_tensor("E1 1o<-2e", &s1o, &s2e, 1, &op_e1, &e1_op, &po0, &pe0, 0);
+    let o_e1_21 = check_tensor("E1 2e<-1o", &s2e, &s1o, 1, &op_e1, &e1_op, &pe0, &po0, 0);
+    let o_m1_11 = check_tensor("M1 1o<-1o M=1", &s1o, &s1o, 1, &op_m1, &m1_op, &po1, &po1, 2);
+    let o_m1_12 = check_tensor("M1 1o<-2o M=1", &s1o, &s2o, 1, &op_m1, &m1_op, &po1, &po1, 2);
+    let o_e2_02 = check_tensor("E2 0e<-2e", &s0e, &s2e, 2, &op_e2, &e2_op, &pe0, &pe0, 0);
+    let o_e2_20 = check_tensor("E2 2e<-0e", &s2e, &s0e, 2, &op_e2, &e2_op, &pe0, &pe0, 0);
+    let o_hm1_11 =
+        check_tensor("HFS-M1 1o<-1o M=1", &s1o, &s1o, 1, &op_hfs_m1, &hfs_m1_op, &po1, &po1, 2);
+    let o_hm1_22 =
+        check_tensor("HFS-M1 2o<-2o M=1", &s2o, &s2o, 1, &op_hfs_m1, &hfs_m1_op, &po1, &po1, 2);
+    let o_he2_11 =
+        check_tensor("HFS-E2 1o<-1o M=1", &s1o, &s1o, 2, &op_hfs_e2, &hfs_e2_op, &po1, &po1, 2);
+    let o_he2_22 =
+        check_tensor("HFS-E2 2o<-2o M=1", &s2o, &s2o, 2, &op_hfs_e2, &hfs_e2_op, &po1, &po1, 2);
 
     // 3. Check biorthogonal Davidson eigensolver on `s0e` and `s1o` matches dense diagonalization!
     let lowest_dense_eigs = |mat: &Mat<f64>, count: usize| -> Vec<f64> {
@@ -388,7 +396,9 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
     assert!((solver::dot(&r1[0].left, &r1[0].right) - 1.0).abs() < 1e-12);
     assert!((solver::dot(&r1[0].left, &r1[1].right)).abs() < 1e-12);
 
-    // 4. Reject mismatched rank/parity/sector pairings on `DeaTransitionDensity` without panicking.
+    // 4. Reject mismatched rank/parity/sector pairings on `DeaTransitionDensity` without panicking,
+    //    and verify solved eigenstate contractions numerically against the independent determinant
+    //    oracle matrices `L_bra^T M_oracle R_ket` across E1, M1, E2, HFS-M1, and HFS-E2.
     let r2 = s2o.solve(1, 1e-12).unwrap();
     let r2e = s2e.solve(1, 1e-12).unwrap();
     let rho_m1_12 = DeaTransitionDensity::between(&s1o, &s2o, 1, &r1[0], &r2[0]).unwrap();
@@ -400,24 +410,40 @@ fn verify_dea_oracle(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) {
         .err()
         .expect("expected sector mismatch error");
     assert!(sector_err.to_string().contains("mismatch"), "{sector_err}");
-    assert!(rho_m1_12.expect(&op_m1).is_ok());
-    // Also verify non-trivial eigenstate expectations across E1, M1, E2, HFS-M1, HFS-E2 are finite.
-    assert!(DeaTransitionDensity::between(&s0e, &s1o, 1, &r0[0], &r1[1])
-        .unwrap()
-        .expect(&op_e1)
-        .is_ok());
-    assert!(DeaTransitionDensity::between(&s0e, &s2e, 2, &r0[0], &r2e[0])
-        .unwrap()
-        .expect(&op_e2)
-        .is_ok());
-    assert!(DeaTransitionDensity::between(&s1o, &s1o, 1, &r1[0], &r1[0])
-        .unwrap()
-        .expect(&op_hfs_m1)
-        .is_ok());
-    assert!(DeaTransitionDensity::between(&s2o, &s2o, 2, &r2[0], &r2[0])
-        .unwrap()
-        .expect(&op_hfs_e2)
-        .is_ok());
+
+    let check_tdm = |label: &str,
+                     bra: &DeaHamiltonian<'_>,
+                     ket: &DeaHamiltonian<'_>,
+                     rank: usize,
+                     dressed: &DressedDeaOperator,
+                     oracle: &Mat<f64>,
+                     b_root: &crate::dcb::cc::dea::DeaRoot,
+                     k_root: &crate::dcb::cc::dea::DeaRoot| {
+        let mut want = 0.0;
+        for (r, &bl) in b_root.left.iter().enumerate() {
+            for (c, &kr) in k_root.right.iter().enumerate() {
+                want += bl * oracle[(r, c)] * kr;
+            }
+        }
+        let got = DeaTransitionDensity::between(bra, ket, rank, b_root, k_root)
+            .unwrap()
+            .expect(dressed)
+            .unwrap();
+        assert!(got.is_finite(), "nonfinite DeaTransitionDensity {label}: {got}");
+        close(got, want, 1e-11, &format!("DeaTransitionDensity {label} vs determinant oracle"));
+    };
+    check_tdm("E1 0e<-1o", &s0e, &s1o, 1, &op_e1, &o_e1_01, &r0[0], &r1[1]);
+    check_tdm("E1 1o<-0e", &s1o, &s0e, 1, &op_e1, &o_e1_10, &r1[1], &r0[0]);
+    check_tdm("E1 1o<-2e", &s1o, &s2e, 1, &op_e1, &o_e1_12, &r1[0], &r2e[0]);
+    check_tdm("E1 2e<-1o", &s2e, &s1o, 1, &op_e1, &o_e1_21, &r2e[0], &r1[0]);
+    check_tdm("M1 1o<-1o", &s1o, &s1o, 1, &op_m1, &o_m1_11, &r1[0], &r1[0]);
+    check_tdm("M1 1o<-2o", &s1o, &s2o, 1, &op_m1, &o_m1_12, &r1[0], &r2[0]);
+    check_tdm("E2 0e<-2e", &s0e, &s2e, 2, &op_e2, &o_e2_02, &r0[0], &r2e[0]);
+    check_tdm("E2 2e<-0e", &s2e, &s0e, 2, &op_e2, &o_e2_20, &r2e[0], &r0[0]);
+    check_tdm("HFS-M1 1o<-1o", &s1o, &s1o, 1, &op_hfs_m1, &o_hm1_11, &r1[0], &r1[0]);
+    check_tdm("HFS-E2 1o<-1o", &s1o, &s1o, 2, &op_hfs_e2, &o_he2_11, &r1[0], &r1[0]);
+    check_tdm("HFS-M1 2o<-2o", &s2o, &s2o, 1, &op_hfs_m1, &o_hm1_22, &r2[0], &r2[0]);
+    check_tdm("HFS-E2 2o<-2o", &s2o, &s2o, 2, &op_hfs_e2, &o_he2_22, &r2[0], &r2[0]);
 }
 
 #[test]
