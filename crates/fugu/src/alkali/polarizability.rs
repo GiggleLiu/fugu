@@ -3,6 +3,12 @@
 use super::*;
 
 impl AlkaliAtom {
+    /// Whether `build_df_channel_hamiltonian` / `build_channel_hamiltonian` uses the exact
+    /// nonrelativistic Coulomb operator (true only for bare-nucleus Z=1 hydrogen isotopes).
+    pub(super) fn uses_nonrel_coulomb(&self) -> bool {
+        self.data.atomic_number() == 1 && self.core.orbitals.is_empty()
+    }
+
     /// Validate FE-DVR cavity and energy-threshold eligibility for lowest-valence Sternheimer
     /// polarizability, returning `(idx0, e0_mu, omega_mu, mass_scale)`.
     pub(super) fn low_n_sternheimer_state(
@@ -22,8 +28,9 @@ impl AlkaliAtom {
         if idx0 >= ev0.len() || ev0[idx0] >= 0.0 {
             return None;
         }
-        let mass_scale =
-            if self.core.orbitals.is_empty() { 1.0 } else { HA_TO_CM / self.data.hartree_mu_cm() };
+        // Always convert external frequency and HFS shift into the FE-DVR reduced-mass Hartree
+        // scale (`2 * R_mu`) so every resonance pole matches `self.level()` (including 1H H-alpha).
+        let mass_scale = HA_TO_CM / self.data.hartree_mu_cm();
         let omega_mu = omega_au * mass_scale;
         let de_hfs_mu = de_hfs_au * mass_scale;
         let e0 = ev0[idx0] + de_hfs_mu;
@@ -81,23 +88,23 @@ impl AlkaliAtom {
         mass_scale: f64,
         evals: &[f64],
     ) -> bool {
-        let is_bare_h = self.core.orbitals.is_empty();
+        let is_nonrel_coulomb = self.uses_nonrel_coulomb();
         let n_core = crate::constants::core_shells_by_l_znet(
             self.data.atomic_number(),
             self.data.z_net.max(1),
             lp,
         );
         let z2 = self.data.z_net_f().powi(2);
-        let e0_ref = if is_bare_h {
+        let e0_ref = if is_nonrel_coulomb {
             -0.5 * z2 / ((n0 as f64) * (n0 as f64))
         } else {
             self.level(n0, l0, j0).energy_au * mass_scale
         };
         let e0_shift = (e0 - e0_ref).abs();
         // Reject any pole shifted across omega or whose cavity/model gap shift exceeds tolerance
-        // near resonance (0.1% for bare hydrogenic excited states, 2% for multi-electron states).
-        let rel_tol = if is_bare_h { 1.0e-3 } else { 2.0e-2 };
-        let deg_idx = if is_bare_h { n0.checked_sub(lp + 1) } else { None };
+        // near resonance (0.1% for bare hydrogenic states, 2% for multi-electron states).
+        let rel_tol = if self.core.orbitals.is_empty() { 1.0e-3 } else { 2.0e-2 };
+        let deg_idx = if is_nonrel_coulomb { n0.checked_sub(lp + 1) } else { None };
         for (m, &em) in evals.iter().enumerate().skip(n_core) {
             if em >= -1.0e-4 {
                 break;
@@ -106,7 +113,7 @@ impl AlkaliAtom {
                 continue;
             }
             let n_m = m + lp + 1;
-            let e_ref = if is_bare_h {
+            let e_ref = if is_nonrel_coulomb {
                 -0.5 * z2 / ((n_m as f64) * (n_m as f64))
             } else {
                 self.level(n_m, lp, jp).energy_au * mass_scale
@@ -247,12 +254,14 @@ impl AlkaliAtom {
                     m_plus[(i, i)] -= e0 + omega_mu;
                     m_minus[(i, i)] -= e0 - omega_mu;
                 }
-                // Bare-nucleus nonrelativistic hydrogen has exact analytic l-degeneracy within
-                // each principal shell n (E_{n,l'} == E_{n,l}). Identify the degenerate partner by
-                // its principal quantum number m_deg = n - (lp + 1) rather than numerical energy
-                // tolerance so cavity-split manifolds (e.g. 3P-3D) never introduce spurious poles,
-                // while preserving the exact physical Delta = 0 vector response (-w_1 * d^2 / omega).
-                if self.core.orbitals.is_empty() {
+                // Exact nonrelativistic Coulomb Hamiltonians (bare-nucleus Z=1 hydrogen) have
+                // analytic l-degeneracy within each principal shell n (E_{n,l'} == E_{n,l}).
+                // Identify the degenerate partner by principal quantum number m_deg = n - (lp + 1)
+                // rather than numerical energy tolerance so cavity-split manifolds (e.g. 3P-3D)
+                // never introduce spurious poles, while preserving the exact Delta = 0 vector
+                // response (-w_1 * d^2 / omega). Bare Z >= 2 ions (e.g. He+) use ZORA with real
+                // fine-structure splitting and must NOT apply nonrelativistic degeneracy projection.
+                if self.uses_nonrel_coulomb() {
                     if let Some(m_deg) = n.checked_sub(lp + 1) {
                         if let Some((ev_p, v_p)) = self.low_spec.get(&(lp, kap)) {
                             if m_deg < ev_p.len() {
@@ -364,12 +373,15 @@ impl AlkaliAtom {
         rpa_u: &[crate::core_df::RpaResponseChannel],
     ) -> (f64, f64, f64) {
         let n_s = self.data.n_base(0);
-        let (a0, av, _, a_core) = self
-            .low_n_dynamic_pol_full_with_rpa(
-                n_s, 0, 0.5, omega_au, de_hfs_au, alpha_core, dv_rpa, rpa_u,
-            )
-            .unwrap_or((alpha_core, 0.0, 0.0, alpha_core));
-        (a0, av, a_core)
+        if let Some((a0, av, _, a_core)) = self.low_n_dynamic_pol_full_with_rpa(
+            n_s, 0, 0.5, omega_au, de_hfs_au, alpha_core, dv_rpa, rpa_u,
+        ) {
+            (a0, av, a_core)
+        } else {
+            let (a0, av, _, a_core, _, _) =
+                self.sos_polarizability(n_s, 0, 0.5, omega_au, de_hfs_au);
+            (a0, av, a_core)
+        }
     }
 
     /// Continuum-complete ground-state dynamic scalar polarizability `(alpha_0(omega), alpha_core)`
@@ -559,10 +571,15 @@ impl AlkaliAtom {
     /// `(alpha_scalar, alpha_vector, alpha_core)` in `a0^3`.
     pub fn ground_dynamic_pol_full_au(&self, omega_au: f64, de_hfs_au: f64) -> (f64, f64, f64) {
         let n_s = self.data.n_base(0);
-        let (a0, av, _, a_core) = self
-            .low_n_dynamic_pol_full_au(n_s, 0, 0.5, omega_au, de_hfs_au)
-            .unwrap_or((self.core.alpha_d_rpa_0, 0.0, 0.0, self.core.alpha_d_rpa_0));
-        (a0, av, a_core)
+        if let Some((a0, av, _, a_core)) =
+            self.low_n_dynamic_pol_full_au(n_s, 0, 0.5, omega_au, de_hfs_au)
+        {
+            (a0, av, a_core)
+        } else {
+            let (a0, av, _, a_core, _, _) =
+                self.sos_polarizability(n_s, 0, 0.5, omega_au, de_hfs_au);
+            (a0, av, a_core)
+        }
     }
 
     /// Continuum-complete ground-state dynamic polarizability `alpha_0(omega)` in `a0^3`
@@ -795,74 +812,23 @@ impl AlkaliAtom {
         })
     }
 
-    /// Compute dynamic scalar, vector, and tensor polarizabilities at `wavelength_nm`
-    /// (`wavelength_nm == 0.0` gives static DC polarizability).
-    ///
-    /// Uses continuum-complete FE-DVR Sternheimer + relativistic RPA (including exact valence-core
-    /// Pauli blocking) for the lowest valence shells `n == n_base(l)` (`l <= 2`) below the box
-    /// ionization threshold, and exact Patenotte high-frequency sum-rule subtraction
-    /// (`-1 / omega^2` free-electron ponderomotive limit plus exact `omega^-3` vector sum-rule
-    /// subtraction) for higher-`n` and Rydberg states.
-    pub fn polarizability(
+    /// Excited / Rydberg / fallback sum-over-states polarizability with Patenotte sum-rule
+    /// subtraction at optical frequencies. Shared by `polarizability()` and ground-state APIs
+    /// when cavity/pole checks fall back from FE-DVR Sternheimer.
+    fn sos_polarizability(
         &self,
         n: usize,
         l: usize,
         j: f64,
-        f_opt: Option<f64>,
-        wavelength_nm: f64,
-    ) -> PolarizabilityResult {
-        let omega_au =
-            if wavelength_nm > 0.0 { wavelength_nm_to_omega_au(wavelength_nm) } else { 0.0 };
-        let j2 = (2.0 * j).round() as i32;
-        let lbl = format!("{}{}{}/2", n, l_letter(l), j2);
-
-        if l <= 2 && n == self.data.n_base(l) {
-            let de_hfs = if l == 0 { self.ground_hfs_shift_au(f_opt) } else { 0.0 };
-            if let Some((a0, av, a2, a_core)) =
-                self.low_n_dynamic_pol_full_au(n, l, j, omega_au, de_hfs)
-            {
-                let mut methods = if l == 0 {
-                    if de_hfs != 0.0 {
-                        vec![Method::StoredCatalog, Method::AngularAlgebra]
-                    } else {
-                        Vec::new()
-                    }
-                } else {
-                    let mut m = self.sternheimer_channel_methods(l, j);
-                    for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
-                        for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
-                            if jp > 0.0 && (jp - j).abs() <= 1.0 + 1.0e-9 {
-                                Method::extend(&mut m, self.sternheimer_channel_methods(lp, jp));
-                            }
-                        }
-                    }
-                    m
-                };
-                Method::extend(&mut methods, [Method::SternheimerRpa]);
-                let method = if l == 0 {
-                    "sternheimer_rpa_continuum"
-                } else {
-                    "sternheimer_rpa_continuum_excited"
-                };
-                return PolarizabilityResult {
-                    species: self.data.species.clone(),
-                    state: lbl,
-                    wavelength_nm,
-                    omega_au,
-                    alpha_scalar_au: a0,
-                    alpha_vector_au: av,
-                    alpha_tensor_au: a2,
-                    alpha_core_au: a_core,
-                    methods,
-                    method: method.to_string(),
-                };
-            }
-        }
-
-        // Excited / Rydberg state dynamic polarizability with Patenotte sum-rule subtraction
+        omega_au: f64,
+        de_hfs_au: f64,
+    ) -> (f64, f64, f64, f64, Vec<Method>, &'static str) {
         let level = self.level(n, l, j);
-        let e0 = level.energy_au;
+        let e0 = level.energy_au + de_hfs_au;
         let mut methods = level.methods;
+        if de_hfs_au != 0.0 {
+            Method::extend(&mut methods, [Method::StoredCatalog, Method::AngularAlgebra]);
+        }
         let mut dipole_methods = Vec::new();
         let a_core = self.core.alpha_d_rpa_0;
         let mut s_val = 0.0;
@@ -910,6 +876,78 @@ impl AlkaliAtom {
             &mut methods,
             [if high_freq { Method::SumRuleSubtracted } else { Method::SumOverStates }],
         );
+        let method =
+            if high_freq { "sum_rule_subtracted_rydberg" } else { "sum_over_states_rydberg" };
+        (alpha_scalar, v_val, t_val, a_core, methods, method)
+    }
+
+    /// Compute dynamic scalar, vector, and tensor polarizabilities at `wavelength_nm`
+    /// (`wavelength_nm == 0.0` gives static DC polarizability).
+    ///
+    /// Uses continuum-complete FE-DVR Sternheimer + relativistic RPA (including exact valence-core
+    /// Pauli blocking) for the lowest valence shells `n == n_base(l)` (`l <= 2`) below the box
+    /// ionization threshold, and exact Patenotte high-frequency sum-rule subtraction
+    /// (`-1 / omega^2` free-electron ponderomotive limit plus exact `omega^-3` vector sum-rule
+    /// subtraction) for higher-`n` and Rydberg states.
+    pub fn polarizability(
+        &self,
+        n: usize,
+        l: usize,
+        j: f64,
+        f_opt: Option<f64>,
+        wavelength_nm: f64,
+    ) -> PolarizabilityResult {
+        let omega_au =
+            if wavelength_nm > 0.0 { wavelength_nm_to_omega_au(wavelength_nm) } else { 0.0 };
+        let j2 = (2.0 * j).round() as i32;
+        let lbl = format!("{}{}{}/2", n, l_letter(l), j2);
+        let de_hfs =
+            if l == 0 && n == self.data.n_base(0) { self.ground_hfs_shift_au(f_opt) } else { 0.0 };
+
+        if l <= 2 && n == self.data.n_base(l) {
+            if let Some((a0, av, a2, a_core)) =
+                self.low_n_dynamic_pol_full_au(n, l, j, omega_au, de_hfs)
+            {
+                let mut methods = if l == 0 {
+                    if de_hfs != 0.0 {
+                        vec![Method::StoredCatalog, Method::AngularAlgebra]
+                    } else {
+                        Vec::new()
+                    }
+                } else {
+                    let mut m = self.sternheimer_channel_methods(l, j);
+                    for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
+                        for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
+                            if jp > 0.0 && (jp - j).abs() <= 1.0 + 1.0e-9 {
+                                Method::extend(&mut m, self.sternheimer_channel_methods(lp, jp));
+                            }
+                        }
+                    }
+                    m
+                };
+                Method::extend(&mut methods, [Method::SternheimerRpa]);
+                let method = if l == 0 {
+                    "sternheimer_rpa_continuum"
+                } else {
+                    "sternheimer_rpa_continuum_excited"
+                };
+                return PolarizabilityResult {
+                    species: self.data.species.clone(),
+                    state: lbl,
+                    wavelength_nm,
+                    omega_au,
+                    alpha_scalar_au: a0,
+                    alpha_vector_au: av,
+                    alpha_tensor_au: a2,
+                    alpha_core_au: a_core,
+                    methods,
+                    method: method.to_string(),
+                };
+            }
+        }
+
+        let (alpha_scalar, v_val, t_val, a_core, methods, method) =
+            self.sos_polarizability(n, l, j, omega_au, de_hfs);
         PolarizabilityResult {
             species: self.data.species.clone(),
             state: lbl,
@@ -920,11 +958,7 @@ impl AlkaliAtom {
             alpha_tensor_au: t_val,
             alpha_core_au: a_core,
             methods,
-            method: if high_freq {
-                "sum_rule_subtracted_rydberg".to_string()
-            } else {
-                "sum_over_states_rydberg".to_string()
-            },
+            method: method.to_string(),
         }
     }
 

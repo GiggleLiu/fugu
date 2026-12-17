@@ -497,8 +497,11 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     assert_eq!(p3.alpha_vector_au, 0.0);
 
     // Dynamic 1H 2P3/2 at omega = 0.05 au: verify Sternheimer LU matches exact complete
-    // FE-DVR spectral sum over all bound + discretized-continuum states for scalar, vector, tensor.
+    // FE-DVR spectral sum over all bound + discretized-continuum states for scalar, vector, tensor
+    // using the same reduced-mass frequency scaling (`omega_mu = omega * HA_TO_CM / hartree_mu_cm`).
     let omega = 0.05_f64;
+    let mass_scale = HA_TO_CM / h.data.hartree_mu_cm();
+    let omega_mu = omega * mass_scale;
     let (a0_st, a1_st, a2_st, _) = h.low_n_dynamic_pol_full_au(2, 1, 1.5, omega, 0.0).unwrap();
     let (ev0, v0) = &h.low_spec[&(1, -2)];
     let e0 = ev0[0];
@@ -526,9 +529,9 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         for (m, &em) in ev_p.iter().enumerate() {
             let de = em - e0;
             let d2 = proj[m] * proj[m];
-            let denom = de * de - omega * omega;
+            let denom = de * de - omega_mu * omega_mu;
             a0_ref += (2.0 / 12.0) * de * d2 / denom;
-            a1_ref += w1 * omega * d2 / denom;
+            a1_ref += w1 * omega_mu * d2 / denom;
             a2_ref += w2 * de * d2 / denom;
         }
     }
@@ -538,7 +541,7 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
 
     // Low-frequency limit (wavelength = 1e10 nm, omega ~ 4.56e-9 au): degenerate 2S-2P
     // subspace must separate cleanly so scalar/tensor converge smoothly to 176 / -20 while
-    // retaining the exact -w1 * |<2S1/2 || d || 2P3/2>|^2 / omega vector term.
+    // retaining the exact -w1 * |<2S1/2 || d || 2P3/2>|^2 / omega_mu vector term.
     let low_f = h.polarizability(2, 1, 1.5, None, 1.0e10);
     assert_eq!(low_f.method, "sternheimer_rpa_continuum_excited");
     assert_eq!(low_f.methods, vec![Method::SternheimerRpa]);
@@ -553,14 +556,55 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         low_f.alpha_tensor_au
     );
     let d_2s_2p3 = h.reduced_e1(2, 0, 0.5, 2, 1, 1.5);
-    let expected_vec =
-        -vector_polarizability_weight(1.5, 0.5) * d_2s_2p3 * d_2s_2p3 / low_f.omega_au;
+    let expected_vec = -vector_polarizability_weight(1.5, 0.5) * d_2s_2p3 * d_2s_2p3
+        / (low_f.omega_au * mass_scale);
     assert!(
         (low_f.alpha_vector_au - expected_vec).abs() / expected_vec.abs() < 1.0e-8,
         "1H 2P3/2 low-omega vector={:.6e} vs exact {:.6e}",
         low_f.alpha_vector_au,
         expected_vec
     );
+
+    // 1H 2P3/2 across the reduced-mass H-alpha (2P3/2-3D5/2) resonance at 656.4696 nm:
+    // blue side (656.3 nm, omega > gap) must be negative; red side (656.6 nm, omega < gap) positive.
+    let ha_blue = h.polarizability(2, 1, 1.5, None, 656.3);
+    let ha_red = h.polarizability(2, 1, 1.5, None, 656.6);
+    assert!(
+        ha_blue.alpha_scalar_au < -1.0e4,
+        "1H 2P3/2 @656.3nm (blue of H-alpha) must be strongly negative, got {}",
+        ha_blue.alpha_scalar_au
+    );
+    assert!(
+        ha_red.alpha_scalar_au > 1.0e4,
+        "1H 2P3/2 @656.6nm (red of H-alpha) must be strongly positive, got {}",
+        ha_red.alpha_scalar_au
+    );
+
+    // 1H 1S1/2 at 96 nm (above 1S-4P): ground_dynamic_pol_au must fall back consistently with
+    // polarizability() rather than silently returning 0.0 when the pole guard rejects Sternheimer.
+    let w_96 = wavelength_nm_to_omega_au(96.0);
+    let p_96 = h.polarizability(1, 0, 0.5, None, 96.0);
+    let (g_96, _) = h.ground_dynamic_pol_au(w_96, 0.0);
+    assert!(
+        (g_96 - p_96.alpha_scalar_au).abs() < 1.0e-10 && g_96 < -5.0,
+        "1H 1S1/2 @96nm ground_dynamic_pol_au={g_96} vs polarizability={}",
+        p_96.alpha_scalar_au
+    );
+
+    // Bare Z >= 2 ion (4He+) uses ZORA (real 2S1/2-2P3/2 fine-structure splitting), NOT
+    // nonrelativistic Coulomb degeneracy: verify 2S1/2 is never projected out as degenerate.
+    let he_plus =
+        AlkaliAtom::new_with_cache(AtomData::ab_initio(2, 4.002_603_254, 1).unwrap(), None)
+            .unwrap();
+    assert!(!he_plus.uses_nonrel_coulomb());
+    let (ev_2s, _) = &he_plus.low_spec[&(0, -1)];
+    let (ev_2p3, _) = &he_plus.low_spec[&(1, -2)];
+    assert!(
+        (ev_2p3[0] - ev_2s[1]).abs() > 1.0e-5,
+        "expected ZORA 2S1/2-2P3/2 fine-structure splitting in 4He+"
+    );
+    let (he_a0, he_a1, _, _) = he_plus.low_n_dynamic_pol_full_au(2, 1, 1.5, 0.05, 0.0).unwrap();
+    assert!(he_a0.is_finite() && he_a1.is_finite());
 
     // 1H 3D5/2 static: degenerate 3P partner must be projected by principal quantum number
     // (never polluted by finite-cavity 3P-3D splitting) and match exact analytic
@@ -583,17 +627,24 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         crate::uncertainty::ModelDiscrepancyStatus::NumericalPlusInput
     );
 
-    // 1H 2P3/2 at 486 nm and 486.009093 nm (just above exact 2P-4S/4D resonance at 0.09375 Ha):
-    // must reject the cavity-shifted 4S/4D pole and return the physical negative scalar sign.
-    for wl in [486.0, 486.009_093] {
+    // 1H 2P3/2 across the reduced-mass H-beta (2P-4S/4D) resonance at 486.2683 nm:
+    // blue side (486.0 nm, 486.26 nm) must reject the cavity-shifted pole and stay negative;
+    // red side (486.30 nm) must be positive.
+    for wl in [486.0, 486.26] {
         let p_res = h.polarizability(2, 1, 1.5, None, wl);
         assert_ne!(p_res.method, "sternheimer_rpa_continuum_excited");
         assert!(
             p_res.alpha_scalar_au < 0.0,
-            "1H 2P3/2 @{wl}nm above 2P-4S/4D pole must be negative, got {}",
+            "1H 2P3/2 @{wl}nm above reduced-mass 2P-4S/4D pole must be negative, got {}",
             p_res.alpha_scalar_au
         );
     }
+    let hb_red = h.polarizability(2, 1, 1.5, None, 486.30);
+    assert!(
+        hb_red.alpha_scalar_au > 0.0,
+        "1H 2P3/2 @486.30nm below reduced-mass 2P-4S/4D pole must be positive, got {}",
+        hb_red.alpha_scalar_au
+    );
 }
 
 #[test]
