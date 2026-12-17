@@ -361,6 +361,7 @@ fn test_rejects_open_shell_carbon() {
     assert!(error.to_string().contains("not a supported neutral closed-shell reference"));
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn test_cc_report_cache_uses_v5_and_ignores_stale_v4() -> Result<()> {
     let dir = std::env::temp_dir().join(format!("fugu-cc-report-v5-test-{}", std::process::id()));
