@@ -1,7 +1,11 @@
 use super::*;
-use crate::{list_atoms, load_atom, low_n_e1_supported, solve_low_n_e1, StateSpec};
+#[cfg(feature = "dcb")]
+use crate::{list_atoms, low_n_e1_supported, solve_low_n_e1};
+use crate::{load_atom, StateSpec};
+#[cfg(feature = "dcb")]
 use std::collections::BTreeMap;
 
+#[cfg(feature = "dcb")]
 fn populate_ci(atom: &DivalentAtom, levels: &BTreeMap<String, f64>, config: &LowNE1Config) {
     let table = solve_low_n_e1(
         atom.data.atomic_number(),
@@ -13,6 +17,7 @@ fn populate_ci(atom: &DivalentAtom, levels: &BTreeMap<String, f64>, config: &Low
     atom.low_n_e1.set(Ok(table)).unwrap();
 }
 
+#[cfg(feature = "dcb")]
 fn compact_dea_config() -> LowNE1Config {
     LowNE1Config {
         r_max: 28.0,
@@ -27,6 +32,7 @@ fn compact_dea_config() -> LowNE1Config {
     }
 }
 
+#[cfg(feature = "dcb")]
 fn compact_validation_dea_config() -> LowNE1Config {
     LowNE1Config {
         r_max: 35.0,
@@ -42,6 +48,7 @@ fn compact_validation_dea_config() -> LowNE1Config {
     }
 }
 
+#[cfg(feature = "dcb")]
 fn sr() -> &'static DivalentAtom {
     static ATOM: OnceLock<DivalentAtom> = OnceLock::new();
     ATOM.get_or_init(|| {
@@ -125,6 +132,7 @@ fn test_divalent_series_results_preserves_errors_and_successes() {
     }
 }
 
+#[cfg(feature = "dcb")]
 #[test]
 fn test_sr_e1_dispatch_sources() {
     for (a, b, expected) in [
@@ -327,6 +335,7 @@ fn test_sr_e1_dispatch_sources() {
     );
 }
 
+#[cfg(feature = "dcb")]
 #[test]
 fn test_sr_lifetimes_include_expected_decay_channels() {
     let atom = sr();
@@ -352,6 +361,7 @@ fn test_sr_lifetimes_include_expected_decay_channels() {
     }
 }
 
+#[cfg(feature = "dcb")]
 #[test]
 fn test_ci_e1_sign_follows_coulomb_convention() {
     let sr = sr();
@@ -730,6 +740,7 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
     assert!(z_non_cat.methods.contains(&Method::DeaEomCcsd));
 }
 
+#[cfg(feature = "dcb")]
 #[test]
 fn test_coreless_helium_e1_dispatch_and_gj_report_dcb_ci() {
     let mut data = load_atom("88Sr").unwrap();
@@ -786,6 +797,7 @@ fn test_unsupported_species_e1_dispatch_uses_literature() {
     }
 }
 
+#[cfg(feature = "dcb")]
 #[test]
 #[ignore = "all-species CI solve, run with make validate-physics"]
 fn test_stored_table_has_no_entry_a_table_replaces() {
@@ -1092,6 +1104,7 @@ fn test_coupled_d2_signed_closed_channel_amplitudes_preserve_norm_and_parity() {
     }
 }
 
+#[cfg(feature = "dcb")]
 #[test]
 fn test_sr_closed_channel_perturber_radiative_decay() {
     let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
@@ -1132,4 +1145,18 @@ fn test_sr_closed_channel_perturber_radiative_decay() {
         (60.0..=115.0).contains(&tau10p_ns),
         "88Sr 10_1P1 lifetime = {tau10p_ns:.1} ns (expected 60..115 ns)"
     );
+}
+
+#[cfg(not(feature = "dcb"))]
+#[test]
+fn test_non_dcb_lifetime_rejects_closed_channel_perturber() {
+    let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    let err = sr.compute_lifetime(17, 2, 1, 2.0, 300.0).unwrap_err().to_string();
+    assert!(
+        err.contains("closed-channel") && err.contains("dcb"),
+        "expected explicit closed-channel dcb error, got: {err}"
+    );
+    // Clean Rydberg states with negligible closed-channel admixture still succeed without `dcb`.
+    let clean = sr.compute_lifetime(50, 0, 0, 0.0, 300.0).unwrap();
+    assert!(clean.tau_total_us.is_finite() && clean.tau_total_us > 0.0);
 }

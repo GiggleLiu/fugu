@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 use std::f64::consts::PI;
 use std::path::PathBuf;
+#[cfg(feature = "dcb")]
 use std::sync::{Arc, OnceLock};
 
 use crate::Method;
@@ -19,18 +20,18 @@ use crate::angular::{
     u_ls_to_jj, wigner3j,
 };
 use crate::atoms::{AtomData, MqdtCoupledD2Data, MqdtSingleSeriesData};
+use crate::constants::{closed_channel_e1_supported, low_n_e1_supported};
 use crate::constants::{
     l_letter, omega_au_to_wavelength_nm, A0_M, B_AU_GAUSS, C3_AU_TO_GHZ_UM3, C6_AU_TO_GHZ_UM6,
     CM_TO_GHZ, C_AU, C_SI, EPS0_SI, E_AU_V_PER_CM, E_CHARGE_SI, HA_TO_CM, HA_TO_GHZ, HA_TO_MHZ,
     H_SI, KB_AU_PER_K, MU_B_MHZ_PER_G, POL_AU_TO_MHZ_PER_VCM2, TIME_AU_S,
 };
+#[cfg(feature = "dcb")]
 use crate::dcb::closed_channel_e1::{
-    closed_channel_e1_supported, solve_closed_channel_e1_cached, ClosedChannelE1Config,
-    ClosedChannelE1Table, ClosedChannelKey,
+    solve_closed_channel_e1_cached, ClosedChannelE1Config, ClosedChannelE1Table, ClosedChannelKey,
 };
-use crate::dcb::divalent_e1::{
-    low_n_e1_supported, solve_low_n_e1_cached, LowNE1Config, LowNE1Table,
-};
+#[cfg(feature = "dcb")]
+use crate::dcb::divalent_e1::{solve_low_n_e1_cached, LowNE1Config, LowNE1Table};
 use crate::fields::{
     CoolingResult, CoolingTransition, DecayChannel, LifetimeResult, SinglePhotonDriveResult,
     StarkPoint, StarkResult, ZeemanPoint, ZeemanResult,
@@ -50,9 +51,7 @@ pub use decay::{
 };
 
 /// Einstein-A prefactor for an E1 frequency and a reduced dipole in atomic units (rate in s^-1).
-pub(crate) fn e1_rate_prefactor(j_upper: f64) -> f64 {
-    4.0 / (3.0 * C_AU.powi(3) * (2.0 * j_upper + 1.0) * TIME_AU_S)
-}
+pub(crate) use crate::constants::e1_rate_prefactor;
 
 fn wrap_half(x: f64) -> f64 {
     (x + 0.5).rem_euclid(1.0) - 0.5
@@ -170,8 +169,11 @@ pub struct DivalentAtom {
     /// in data-free builds (`--no-default-features`) or when constructed via [`Self::new_data_free`].
     pub allow_embedded_tables: bool,
     cache_dir: Option<PathBuf>,
+    #[cfg(feature = "dcb")]
     low_n_e1: Arc<OnceLock<Result<LowNE1Table, String>>>,
+    #[cfg(feature = "dcb")]
     low_n_e1_phases: Arc<OnceLock<BTreeMap<String, f64>>>,
+    #[cfg(feature = "dcb")]
     closed_channel_e1: Arc<OnceLock<Result<ClosedChannelE1Table, String>>>,
     single_ladders: BTreeMap<(usize, usize, i32), BTreeMap<usize, DivalentLevel>>,
     s0_fano_model: Option<crate::hyperfine_mqdt::FanoMqdtSpec>,
@@ -313,9 +315,12 @@ impl DivalentAtom {
     pub fn with_cache_dir(mut self, dir: Option<PathBuf>) -> Self {
         if self.cache_dir != dir {
             self.cache_dir = dir;
-            self.low_n_e1 = Arc::default();
-            self.low_n_e1_phases = Arc::default();
-            self.closed_channel_e1 = Arc::default();
+            #[cfg(feature = "dcb")]
+            {
+                self.low_n_e1 = Arc::default();
+                self.low_n_e1_phases = Arc::default();
+                self.closed_channel_e1 = Arc::default();
+            }
         }
         self
     }
@@ -673,8 +678,11 @@ impl DivalentAtom {
             data,
             allow_embedded_tables,
             cache_dir: None,
+            #[cfg(feature = "dcb")]
             low_n_e1: Arc::default(),
+            #[cfg(feature = "dcb")]
             low_n_e1_phases: Arc::default(),
+            #[cfg(feature = "dcb")]
             closed_channel_e1: Arc::default(),
             single_ladders,
             s0_fano_model,
@@ -931,6 +939,7 @@ impl DivalentAtom {
         self.reduced_e1_with_source(lv1, lv2).0
     }
 
+    #[cfg(feature = "dcb")]
     fn low_n_e1_state_phases(&self) -> &BTreeMap<String, f64> {
         self.low_n_e1_phases.get_or_init(|| {
             let Ok(table) = self.low_n_e1_table() else {
@@ -1103,6 +1112,7 @@ impl DivalentAtom {
     fn reduced_e1_with_source(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (f64, E1Source) {
         let (source, amplitude) = self.e1_dispatch(lv1, lv2);
         let d = match (source, amplitude) {
+            #[cfg(feature = "dcb")]
             (E1Source::DeaEomCcsd | E1Source::Ci, Some(d)) => {
                 let phases = self.low_n_e1_state_phases();
                 let s1 = phases.get(&lv1.display_label()).copied().unwrap_or(1.0);
@@ -1122,9 +1132,17 @@ impl DivalentAtom {
 
     /// Reason the low-`n` `DEA-EOM-CCSD` table was unavailable, if already requested.
     pub fn e1_table_error(&self) -> Option<&str> {
-        self.low_n_e1.get()?.as_ref().err().map(String::as_str)
+        #[cfg(feature = "dcb")]
+        {
+            self.low_n_e1.get()?.as_ref().err().map(String::as_str)
+        }
+        #[cfg(not(feature = "dcb"))]
+        {
+            None
+        }
     }
 
+    #[cfg(feature = "dcb")]
     fn low_n_e1_table(&self) -> &Result<LowNE1Table, String> {
         let levels =
             &self.data.mqdt.as_ref().expect("divalent atom requires MQDT data").low_n_levels_cm;
@@ -1157,23 +1175,34 @@ impl DivalentAtom {
         if lv.j <= 0.0 || !self.has_low_n_catalog_level(lv) {
             return Ok(());
         }
-        let label = lv.display_label();
-        let table = self.low_n_e1_table().as_ref().map_err(|err| {
-            anyhow::anyhow!(
-                "correlated Lande g_J for {} {label} unavailable: {err}",
-                self.data.species
-            )
-        })?;
-        let gj = table.lande_gj(&label).ok_or_else(|| {
-            anyhow::anyhow!(
-                "correlated Lande g_J for {} {label} missing from {} table",
+        #[cfg(feature = "dcb")]
+        {
+            let label = lv.display_label();
+            let table = self.low_n_e1_table().as_ref().map_err(|err| {
+                anyhow::anyhow!(
+                    "correlated Lande g_J for {} {label} unavailable: {err}",
+                    self.data.species
+                )
+            })?;
+            let gj = table.lande_gj(&label).ok_or_else(|| {
+                anyhow::anyhow!(
+                    "correlated Lande g_J for {} {label} missing from {} table",
+                    self.data.species,
+                    table.method().display_name()
+                )
+            })?;
+            lv.lande_gj = gj;
+            lv.field_methods.insert("lande_gj".into(), vec![table.method()]);
+            Ok(())
+        }
+        #[cfg(not(feature = "dcb"))]
+        {
+            anyhow::bail!(
+                "correlated Lande g_J for {} {} requires the `dcb` feature",
                 self.data.species,
-                table.method().display_name()
+                lv.display_label()
             )
-        })?;
-        lv.lande_gj = gj;
-        lv.field_methods.insert("lande_gj".into(), vec![table.method()]);
-        Ok(())
+        }
     }
 
     /// Conditionally resolve correlated Landé `g_J` on native builds (skipped on `wasm32` to keep
@@ -1183,11 +1212,11 @@ impl DivalentAtom {
         enabled: bool,
         lv: &mut DivalentLevel,
     ) -> Result<()> {
-        #[cfg(not(target_arch = "wasm32"))]
+        #[cfg(all(feature = "dcb", not(target_arch = "wasm32")))]
         if enabled {
             self.resolve_correlated_gj(lv)?;
         }
-        #[cfg(target_arch = "wasm32")]
+        #[cfg(not(all(feature = "dcb", not(target_arch = "wasm32"))))]
         let _ = (enabled, lv);
         Ok(())
     }
@@ -1203,6 +1232,7 @@ impl DivalentAtom {
             &self.data.mqdt.as_ref().expect("divalent atom requires MQDT data").low_n_levels_cm;
         let (a, b) = (lv1.display_label(), lv2.display_label());
         let (low_a, low_b) = (levels.contains_key(&a), levels.contains_key(&b));
+        #[cfg(feature = "dcb")]
         if low_a && low_b {
             if let Ok(table) = self.low_n_e1_table() {
                 if let Some(d) = table.amplitude(&a, &b) {
@@ -1610,7 +1640,7 @@ impl DivalentAtom {
             &mut rate_rad,
             &mut rate_bbr,
             &mut channels,
-        );
+        )?;
 
         let is_ground = n0 == self.ground_n() && l0 == 0 && s0 == 0 && j0 == 0.0;
         crate::fields::require_modeled_decay(rate_rad, is_ground)?;
@@ -2641,6 +2671,31 @@ impl DivalentAtom {
 
     /// Add first-principles ab initio radiative and BBR decay contributions from closed-channel
     /// perturber admixtures present in `lv0`.
+    #[cfg(not(feature = "dcb"))]
+    fn add_closed_channel_decay(
+        &self,
+        lv0: &DivalentLevel,
+        _temperature_k: f64,
+        _rate_rad: &mut f64,
+        _rate_bbr: &mut f64,
+        _channels: &mut Vec<DecayChannel>,
+    ) -> Result<()> {
+        let max_closed = lv0.closed_channel_fractions.iter().copied().fold(0.0_f64, f64::max);
+        if max_closed > 1.0e-5
+            && closed_channel_e1_supported(self.data.atomic_number())
+            && self.data.mqdt.is_some()
+        {
+            bail!(
+                "lifetime for {} {} requires closed-channel perturber E1 decay (max closed admixture {:.2e}), which requires the `dcb` feature",
+                self.data.species,
+                lv0.display_label(),
+                max_closed
+            );
+        }
+        Ok(())
+    }
+
+    #[cfg(feature = "dcb")]
     fn add_closed_channel_decay(
         &self,
         lv0: &DivalentLevel,
@@ -2648,15 +2703,15 @@ impl DivalentAtom {
         rate_rad: &mut f64,
         rate_bbr: &mut f64,
         channels: &mut Vec<DecayChannel>,
-    ) {
+    ) -> Result<()> {
         if lv0.closed_channel_fractions.iter().all(|&f| f <= 1.0e-5) {
-            return;
+            return Ok(());
         }
         if !closed_channel_e1_supported(self.data.atomic_number()) {
-            return;
+            return Ok(());
         }
         let Some(mqdt) = self.data.mqdt.as_ref() else {
-            return;
+            return Ok(());
         };
         let table = self.closed_channel_e1.get_or_init(|| {
             solve_closed_channel_e1_cached(
@@ -2669,7 +2724,7 @@ impl DivalentAtom {
             )
         });
         let Ok(table) = table.as_ref() else {
-            return;
+            return Ok(());
         };
 
         let ex = &self.data.excited_core_thresholds_cm;
@@ -2782,7 +2837,7 @@ impl DivalentAtom {
                             }
                         }
                     }
-                    return;
+                    return Ok(());
                 }
             }
         }
@@ -2794,10 +2849,10 @@ impl DivalentAtom {
             .values()
             .find(|s| s.l == lv0.l && s.s == lv0.s && (s.j - lv0.j).abs() < 1.0e-6);
         let Some(ser) = ser else {
-            return;
+            return Ok(());
         };
         if ser.closed_thresholds_cm.len() != lv0.closed_channel_fractions.len() {
-            return;
+            return Ok(());
         }
         for (c, &th_cm) in ser.closed_thresholds_cm.iter().enumerate() {
             let w_c = lv0.closed_channel_fractions[c];
@@ -2824,12 +2879,14 @@ impl DivalentAtom {
                 }
             }
         }
+        Ok(())
     }
 }
 
 /// Classify an MQDT closed-channel threshold energy `th_cm` against the species' ionic thresholds,
 /// returning `(core_l, resolved_kappa)` (`Some(kappa)` when fine-structure-resolved, `None` for a
 /// fine-structure average).
+#[cfg(feature = "dcb")]
 fn classify_threshold_core(th_cm: f64, ex: &BTreeMap<String, f64>) -> Option<(usize, Option<i32>)> {
     let mut d3 = None;
     let mut d5 = None;

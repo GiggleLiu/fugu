@@ -160,6 +160,8 @@ class WorkflowCacheTest(unittest.TestCase):
     def test_cache_key_covers_all_solver_sources(self):
         text = (ROOT / ".github" / "workflows" / "pages.yml").read_text()
         key = [l for l in text.splitlines() if "fugu-cache-" in l][0]
+        self.assertIn("crates/fugu-core/src/**", key)
+        self.assertIn("crates/fugu-dcb/src/**", key)
         self.assertIn("crates/fugu/src/**", key)
         self.assertIn("atoms/**", key)
 

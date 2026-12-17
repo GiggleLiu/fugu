@@ -21,9 +21,6 @@ jobs:
     name: Correctness checks
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      CARGO_PROFILE_RELEASE_LTO: "off"
-      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -31,7 +28,7 @@ jobs:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
         with:
-          key: check-no-lto
+          key: check-fast-test
       - run: make check
         env:
           FUGU_CACHE_DIR: ${{ runner.temp }}/fugu-check-cache
@@ -252,7 +249,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/fugu
-          key: fugu-cache-${{ hashFiles('crates/fugu/src/**', 'atoms/**') }}
+          key: fugu-cache-${{ hashFiles('crates/fugu-core/src/**', 'crates/fugu-dcb/src/**', 'crates/fugu/src/**', 'atoms/**') }}
       - name: Configure Pages
         if: github.event_name != 'pull_request'
         id: pages

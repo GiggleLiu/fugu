@@ -595,6 +595,19 @@ fn dispatch(req: Request) -> Result<Value> {
                             );
                         }
                     }
+                    let max_closed =
+                        lv.closed_channel_fractions.iter().copied().fold(0.0_f64, f64::max);
+                    if max_closed > 1.0e-5
+                        && fugu::constants::closed_channel_e1_supported(atom.data.atomic_number())
+                    {
+                        let lbl = lv.display_label();
+                        bail!(
+                            "Perturbed divalent Rydberg lifetime for {} {lbl} requires closed-channel 4c-CI perturber E1 decay (max closed admixture {:.2e}); run native CLI: `fugu lifetime {} {lbl} --temp {temp_k}`.",
+                            atom.data.species,
+                            max_closed,
+                            atom.data.species
+                        );
+                    }
                     let lf = atom.compute_lifetime(n, l, s_div, j_div, temp_k)?;
                     let lv_u = divalent_level_unc(&atom.data, &lv);
                     let lf_u = divalent_lifetime_unc(&lf);

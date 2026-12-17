@@ -1,5 +1,11 @@
 [workspace]
-members = ["crates/fugu", "crates/fugu-cli", "crates/fugu-wasm"]
+members = [
+    "crates/fugu-core",
+    "crates/fugu-dcb",
+    "crates/fugu",
+    "crates/fugu-cli",
+    "crates/fugu-wasm",
+]
 resolver = "2"
 
 [workspace.package]
@@ -11,6 +17,8 @@ repository = "https://github.com/GiggleLiu/fugu"
 publish = false
 
 [workspace.dependencies]
+fugu-core = { path = "crates/fugu-core", default-features = false }
+fugu-dcb = { path = "crates/fugu-dcb" }
 fugu = { path = "crates/fugu", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1" }
@@ -27,3 +35,13 @@ needless_range_loop = "allow"
 lto = true
 codegen-units = 1
 debug = false
+
+[profile.fast-test]
+inherits = "release"
+opt-level = 1
+lto = false
+codegen-units = 16
+debug = false
+
+[profile.fast-test.package."*"]
+opt-level = 2

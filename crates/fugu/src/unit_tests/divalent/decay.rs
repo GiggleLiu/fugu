@@ -852,14 +852,31 @@ fn test_invalid_data_rejected_loudly() {
 #[test]
 fn test_divalent_atom_opt_in_bridge_and_default_unavailability() {
     // 1. Perturbed 88Sr 16_1D2: default compute_lifetime preserves unavailable PI at T > 0 and
-    //    exact 0 at T == 0; from_divalent_level marks unsigned closed channels honestly.
+    //    exact 0 at T == 0 when `dcb` is enabled (and rejects incomplete closed-channel decay
+    //    without `dcb`); from_divalent_level marks unsigned closed channels honestly.
     let sr = DivalentAtom::new(crate::load_atom("88Sr").unwrap()).unwrap();
-    let sr_warm = sr.compute_lifetime(16, 2, 0, 2.0, 300.0).unwrap();
-    assert_eq!(sr_warm.rate_bbr_pi_s_inv, None);
-    assert_eq!(sr_warm.tau_total_with_pi_us, None);
-    let sr_cold = sr.compute_lifetime(16, 2, 0, 2.0, 0.0).unwrap();
-    assert_eq!(sr_cold.rate_bbr_pi_s_inv, Some(0.0));
-    assert_eq!(sr_cold.tau_total_with_pi_us, Some(sr_cold.tau_total_us));
+    #[cfg(feature = "dcb")]
+    {
+        let sr_warm = sr.compute_lifetime(16, 2, 0, 2.0, 300.0).unwrap();
+        assert_eq!(sr_warm.rate_bbr_pi_s_inv, None);
+        assert_eq!(sr_warm.tau_total_with_pi_us, None);
+        let sr_cold = sr.compute_lifetime(16, 2, 0, 2.0, 0.0).unwrap();
+        assert_eq!(sr_cold.rate_bbr_pi_s_inv, Some(0.0));
+        assert_eq!(sr_cold.tau_total_with_pi_us, Some(sr_cold.tau_total_us));
+    }
+    #[cfg(not(feature = "dcb"))]
+    {
+        let err_warm = sr.compute_lifetime(16, 2, 0, 2.0, 300.0).unwrap_err().to_string();
+        assert!(err_warm.contains("closed-channel"), "unexpected error: {err_warm}");
+        let err_cold = sr.compute_lifetime(16, 2, 0, 2.0, 0.0).unwrap_err().to_string();
+        assert!(err_cold.contains("closed-channel"), "unexpected error: {err_cold}");
+        let clean_warm = sr.compute_lifetime(50, 0, 0, 0.0, 300.0).unwrap();
+        assert_eq!(clean_warm.rate_bbr_pi_s_inv, None);
+        assert_eq!(clean_warm.tau_total_with_pi_us, None);
+        let clean_cold = sr.compute_lifetime(50, 0, 0, 0.0, 0.0).unwrap();
+        assert_eq!(clean_cold.rate_bbr_pi_s_inv, Some(0.0));
+        assert_eq!(clean_cold.tau_total_with_pi_us, Some(clean_cold.tau_total_us));
+    }
 
     let lv_16d = sr.level(16, 2, 0, 2.0).unwrap();
     assert!(lv_16d.closed_channel_fractions.iter().any(|&f| f > 0.0));

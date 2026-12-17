@@ -185,7 +185,7 @@ fn resolve_bound_qed_nucleus(data: &AtomData) -> Result<BoundQedNucleus> {
     }
     let r_rms_fm = rec
         .and_then(|r| r.r_rms_fm.as_ref().map(|v| v.value))
-        .unwrap_or_else(|| crate::dcb::nucleus::default_r_rms_fm(z, Some(a)));
+        .unwrap_or_else(|| crate::default_r_rms_fm(z, Some(a)));
     Ok(BoundQedNucleus { z, a, spin, r_rms_fm })
 }
 
@@ -642,6 +642,7 @@ pub(crate) fn bound_qed_hyperfine_a_mhz(
 
 /// Analytic bound-state QED magnetic-dipole hyperfine constant and finite-size Zemach metadata.
 #[derive(Debug, Clone, Copy)]
+#[cfg_attr(not(feature = "dcb"), allow(dead_code))]
 pub(crate) struct BoundQedHyperfineA {
     pub a_mhz: f64,
     /// Relative finite-nuclear-size shift `(A(r_rms) - A(0)) / A(0)` from the dipole-form-factor

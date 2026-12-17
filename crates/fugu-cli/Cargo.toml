@@ -34,7 +34,7 @@ name = "fugu"
 path = "src/main.rs"
 
 [dependencies]
-fugu.workspace = true
+fugu = { workspace = true, features = ["dcb"] }
 clap.workspace = true
 anyhow.workspace = true
 serde.workspace = true

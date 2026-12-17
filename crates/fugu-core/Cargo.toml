@@ -1,0 +1,25 @@
+[package]
+name = "fugu-core"
+description = "Core math, constants, nuclear tables, radial solvers, and provenance primitives for fugu"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["embedded-data"]
+embedded-data = []
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+colmat.workspace = true
+anyhow.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+rayon.workspace = true

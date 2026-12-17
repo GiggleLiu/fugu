@@ -44,7 +44,7 @@ class Refusal(ValueError):
 
 @cache
 def constant(name):
-    source = (ROOT / "crates/fugu/src/constants.rs").read_text()
+    source = (ROOT / "crates/fugu-core/src/constants.rs").read_text()
     return float(re.search(rf"^pub const {name}: f64 = ([\d.eE_+-]+);", source, re.M)[1])
 
 

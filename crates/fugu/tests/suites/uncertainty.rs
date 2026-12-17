@@ -1,10 +1,12 @@
+#[cfg(feature = "dcb")]
+use fugu::compute_dcb_convergence_ladder;
 use fugu::pair::{compute_pair_interaction_ext, PairConfig};
 use fugu::uncertainty::{
     alkali_level_unc, alkali_pair_unc, ci_rpa_magic_unc, compute_stratified_coverage,
     divalent_level_unc, propagate_ritz_level_sigma, CoverageRecord, ModelDiscrepancyStatus,
     PoleProximityStatus, ReferenceClass,
 };
-use fugu::{compute_dcb_convergence_ladder, load_atom, AlkaliAtom, CiRpaResult, DivalentAtom};
+use fugu::{load_atom, AlkaliAtom, CiRpaResult, DivalentAtom};
 
 #[test]
 fn test_correlated_ritz_propagation_and_mqdt_pole_proximity_detection() {
@@ -125,6 +127,7 @@ fn test_stratified_coverage_scoring_separates_reference_classes_and_penalizes_in
     );
 }
 
+#[cfg(feature = "dcb")]
 #[test]
 fn test_dcb_convergence_ladder_reports_numerical_sensitivity_and_nuclear_radius() {
     let ladder =

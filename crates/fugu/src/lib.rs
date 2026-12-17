@@ -1,64 +1,35 @@
 //! `fugu`: relativistic FE-DVR, `j`-subshell RPA, Seaton R-matrix, Lu-Fano MQDT,
 //! and Rydberg-array physics library for alkali and alkaline-earth atoms.
 
-#[cfg(not(target_arch = "wasm32"))]
-pub(crate) mod par {
-    pub(crate) use rayon::prelude::*;
-}
-
-#[cfg(target_arch = "wasm32")]
-pub(crate) mod par {
-    pub(crate) trait ParSliceExt<T> {
-        fn par_iter(&self) -> std::slice::Iter<'_, T>;
-    }
-    impl<T> ParSliceExt<T> for [T] {
-        fn par_iter(&self) -> std::slice::Iter<'_, T> {
-            self.iter()
-        }
-    }
-    pub(crate) trait IntoParIterExt: IntoIterator + Sized {
-        fn into_par_iter(self) -> Self::IntoIter {
-            self.into_iter()
-        }
-    }
-    impl<I: IntoIterator> IntoParIterExt for I {}
-    pub(crate) trait ParIterExt: Iterator + Sized {
-        fn flat_map_iter<U, F>(self, f: F) -> std::iter::FlatMap<Self, U, F>
-        where
-            U: IntoIterator,
-            F: FnMut(Self::Item) -> U,
-        {
-            self.flat_map(f)
-        }
-    }
-    impl<I: Iterator> ParIterExt for I {}
-}
+pub(crate) use fugu_core::par;
 
 pub mod alkali;
-pub mod angular;
+pub use fugu_core::angular;
 pub mod atoms;
 pub mod ci_rpa;
-pub mod constants;
+pub use fugu_core::constants;
 pub mod core_df;
+#[cfg(feature = "dcb")]
 pub mod dcb;
 #[cfg(not(target_arch = "wasm32"))]
-mod disk_cache;
+pub(crate) use fugu_core::disk_cache;
 pub mod divalent;
-pub mod fedvr;
+pub use fugu_core::fedvr;
 pub mod fields;
 pub mod hyperfine_a;
 pub mod hyperfine_mqdt;
 pub mod isotope_fit;
-pub(crate) mod linalg;
-mod method;
+pub(crate) use fugu_core::linalg;
+pub(crate) use fugu_core::method;
 pub mod mqdt_fit;
-pub mod nuclear_data;
-pub mod numerov;
+pub use fugu_core::nuclear_data;
+pub use fugu_core::numerov;
 pub mod pair;
 pub mod pair_3d;
 pub(crate) mod pair_collinear;
-pub mod provenance;
-pub mod seaton;
+pub use fugu_core::provenance;
+pub use fugu_core::seaton;
+#[cfg(feature = "dcb")]
 pub mod solve;
 pub mod uncertainty;
 
@@ -75,7 +46,8 @@ pub use ci_rpa::{
     CiOscillator, CiRpaResult, CiRpaTransition,
 };
 pub use colmat::{Col, Mat};
-pub use constants::StateSpec;
+pub use constants::{low_n_e1_supported, StateSpec};
+#[cfg(feature = "dcb")]
 pub use dcb::all_order::{
     eval_ea_ccsdt1b_feedback, lccsd_reduced_e1, residual_converged, run_tier1_monovalent,
     run_tier1_monovalent_with_rpa, solve_bloch_rmatrix_cc_response_batch, solve_ccsd_core,
@@ -83,11 +55,14 @@ pub use dcb::all_order::{
     CoulombSpace, EaCcsdt1bFeedback, LccsdConfig, LccsdCore, LccsdDipoleResult, LccsdValence,
     T4CoreCache, Tier1MonovalentSummary,
 };
+#[cfg(feature = "dcb")]
 pub use dcb::breit::BreitMode;
+#[cfg(feature = "dcb")]
 pub use dcb::cache::{
     DcbCacheKey, DcbCacheRecord, DcbCacheStore, PoleEntry, PoleSpectrumCache,
     DCB_CACHE_SCHEMA_VERSION,
 };
+#[cfg(feature = "dcb")]
 pub use dcb::cc::{
     check_cc_dispersion_budget, check_cc_properties_budget, compute_cc_imag_curves_bounded,
     compute_cc_properties, compute_cc_properties_bounded, compute_cc_properties_cached,
@@ -95,30 +70,38 @@ pub use dcb::cc::{
     CcReport, CcSectorKind, CcStateReport, CcTransitionReport, CcWorkspaceEstimate, NuclearMoments,
     ResourceBudget, ResourceBudgetError, ResourceUsageReport,
 };
+#[cfg(feature = "dcb")]
 pub use dcb::ci_mbpt::{
     solve_divalent_clock_4c, solve_sector_1o_with_open_core, try_solve_divalent_clock_4c,
     CiSectorSolution, CiValenceOrbital, DivalentCiConfig, DivalentCiSpace, DivalentClock4cConfig,
     DivalentClock4cResult, OpenCore3p1hCsf,
 };
+#[cfg(feature = "dcb")]
 pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
+#[cfg(feature = "dcb")]
 pub use dcb::divalent_e1::{
-    low_n_e1_supported, solve_low_n_e1, solve_low_n_e1_cached, LowNE1Config, LowNE1Table, LowNState,
+    solve_low_n_e1, solve_low_n_e1_cached, LowNE1Config, LowNE1Table, LowNState,
 };
+#[cfg(feature = "dcb")]
 pub use dcb::ip_ccsd::{
     solve_cbs_ip_ccsd_core_holes, solve_ip_eom_ccsd, CbsIpHoleConfig, CbsIpHoleState, IpHoleState,
     IpPairAmplitude,
 };
+#[cfg(feature = "dcb")]
 pub use dcb::mqdt_bloch::{
     AbInitioDivalentLevel, BlochMqdtEval, BlochMqdtSector, DivalentBlochMqdtWorkspace, MqdtChannel,
 };
-pub use dcb::nucleus::{default_r_rms_fm, default_r_rms_unc_fm, NuclearModel};
+#[cfg(feature = "dcb")]
 pub use dcb::qed::{QedConfig, QedModel};
+#[cfg(feature = "dcb")]
 pub use dcb::ritz_qdt::{
     compute_ab_initio_ritz_table_bloch_qdt, compute_ab_initio_ritz_table_direct_bloch_cc,
     try_compute_ab_initio_ritz_table_bloch_qdt, try_compute_ab_initio_ritz_table_direct_bloch_cc,
     AbInitioRitzSeries, AbInitioRitzTable, BlochQdtCbsConfig, DirectBlochCcConfig,
 };
+#[cfg(feature = "dcb")]
 pub use dcb::rpa4c::{Rpa4cSolution, Rpa4cWorkspace};
+#[cfg(feature = "dcb")]
 pub use dcb::sigma_inf::{
     c6_from_imag_curves_au, compute_dcb_ccsdpt_imag_pol_and_c6, compute_dcb_convergence_ladder,
     compute_divalent_ion_ccsdpt_lambdas, compute_nuclear_radius_sensitivity,
@@ -137,6 +120,7 @@ pub use fields::{
     CoolingTransition, DielectricEstimate, LifetimeResult, SinglePhotonDriveResult, StarkResult,
     ZeemanResult,
 };
+pub use fugu_core::nucleus::{default_r_rms_fm, default_r_rms_unc_fm, NuclearModel};
 pub use hyperfine_a::{
     hyperfine_a, hyperfine_a_qdt_scaled, hyperfine_a_with_cache, qdt_hyperfine_scale,
     ritz_qdt_state, HyperfineAOutput, HyperfineMagnetizationModel, NuclearInputs,
@@ -163,6 +147,7 @@ pub use pair_3d::{
 };
 pub use pair_collinear::require_rydberg_pair_state;
 pub use provenance::{CalculationProvenance, ElectronicDataSource, InputMode};
+#[cfg(feature = "dcb")]
 pub use solve::{
     execute_solve_problem, HyperfinePolicy, ProblemSpecies, SelfEnergyModel, SolveMode,
     SolveOutput, SolveProblem, SolveTask, SolveTaskResult, TrainingLevel,

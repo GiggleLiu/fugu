@@ -22,20 +22,7 @@ use crate::hyperfine_mqdt::HyperfineMqdtLevel;
 use crate::mqdt_fit::MqdtFitResult;
 use crate::pair::{ForsterScanResult, PairInteractionResult};
 
-/// Honest epistemic status of an uncertainty estimate (Phase 6.3).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ModelDiscrepancyStatus {
-    /// Calibrated against independent experimental holdout residuals.
-    Calibrated,
-    /// Propagated analytically from declared spectroscopic/nuclear input uncertainties only.
-    DerivedInputOnly,
-    /// Combines numerical/truncation sensitivity and input uncertainty propagation.
-    NumericalPlusInput,
-    /// Omitted physics (e.g. core-hole sectors, higher-order triples, uncalibrated QED) is not
-    /// yet quantitatively calibrated; reported sigma covers numerical/input sensitivity only.
-    ModelDiscrepancyUnquantified,
-}
+pub use crate::provenance::ModelDiscrepancyStatus;
 
 /// Root-sensitivity and pole-proximity status for multichannel MQDT levels (Phase 6.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

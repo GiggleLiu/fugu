@@ -406,6 +406,7 @@ impl AtomData {
     /// relativistic engine so downstream `AlkaliAtom` calculations (`level`, `lifetime`, `pol`,
     /// `tuneout`, `stark`, `zeeman`, `pair`, `forster`) work cleanly on any closed-core atom
     /// or singly charged ion (`Z = 3..88`).
+    #[cfg(feature = "dcb")]
     pub fn ab_initio_dcb(
         z: u32,
         mass_number: Option<u32>,
@@ -623,6 +624,20 @@ impl AtomData {
     pub fn ground_valence_n(&self) -> usize {
         let core_charge = if self.is_divalent() { 2 } else { self.z_net.max(1) };
         1 + crate::constants::core_shells_by_l_znet(self.atomic_number(), core_charge, 0)
+    }
+}
+
+impl crate::constants::StateSpecAtom for AtomData {
+    fn species_name(&self) -> &str {
+        &self.species
+    }
+
+    fn is_divalent_atom(&self) -> bool {
+        self.is_divalent()
+    }
+
+    fn nuclear_spin_i(&self) -> Option<f64> {
+        self.nuclear_record().map(|r| r.spin.value)
     }
 }
 
