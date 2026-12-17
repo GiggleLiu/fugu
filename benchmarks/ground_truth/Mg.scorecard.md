@@ -56,7 +56,7 @@ N = 10, median r = 1.89272, within 1: 2 (20.0%), within 3: 7 (70.0%), within 10:
 | mg.lifetime.3s3p_3p1.furcinitti1975 | 4.5 ms | 0.500000 | 3.61530 | -0.884697 | 1.76939 | pass |  |  |
 | mg.lifetime.3s3p_3p1.godone1992 | 5.3 ms | 0.700000 | 3.61530 | -1.68470 | 2.40671 | pass |  |  |
 | mg.lifetime.3s3p_3p1.kwong1982 | 4.8 ms | 0.800000 | 3.61530 | -1.18470 | 1.48087 | pass |  |  |
-| mg.lifetime.3s3p_3p1.mitchell1975 | 4 ms | 0.200000 | 3.61530 | -0.384697 | 1.92348 | pass |  |  |
+| mg.lifetime.3s3p_3p1.mitchell1975 | 4 ms | 0.200000 | 3.61530 | -0.384697 | 1.92349 | pass |  |  |
 | mg.lifetime.3s4s_3s1.aldenius2007 | 11.5 ns | 1.00000 | 9.63804 | -1.86196 | 1.86196 | pass |  |  |
 | mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | 9.63804 | -0.461957 | 0.577446 | pass |  |  |
 | mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | 9.63804 | -0.0619570 | 0.103262 | pass |  |  |

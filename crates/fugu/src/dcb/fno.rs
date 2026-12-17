@@ -1262,132 +1262,15 @@ pub fn build_fno_coulomb_space(df: &DiracFockAtom, cfg: &FnoConfig) -> FnoBasisR
 /// - `delta_2p1h_removal_au[c]`: `eps`-independent `2p1h` pair-correlation shift (`> 0`, raises IP)
 ///   including the asymptotic `1 / (l + 1/2)^4` partial-wave increment tail above `l_cbs`
 ///   (whose omitted sum decays as `L^{-3}`).
-/// - `poles_2h1p_cbs[c]` / `poles_2h1p_fno[c]`: exact (or Möbius-Lanczos-Stieltjes compressed to
-///   `<= 24` nodes, certified to `< 1e-13` for both `Sigma` and `-Sigma'`) positive-weight poles
-///   `(e_pole, weight)` for the `eps_T`-dependent `2h1p` relaxation remainder (`< 0`, lowers IP),
-///   vanishing identically as `FNO -> CBS`.
-#[derive(Debug, Clone)]
+/// - `cbs_2h1p` / `fno_2h1p`: exact bare MP2 `1h <-> 2h1p` parent spaces `(singles, pairs, e_q, v_pq)`
+///   providing both the `eps_T`-dependent `2h1p` relaxation remainder (`< 0`, lowers IP) and its
+///   exact one-body operator response (`O_PQ + O_QP + O_QQ`), vanishing identically as `FNO -> CBS`.
+#[derive(Clone)]
 pub(crate) struct CoreHoleMp2CbsRemainder {
     /// Keyed by `(n, kappa)` of each active core orbital.
     pub(crate) delta_2p1h_removal_au: BTreeMap<(usize, i32), f64>,
-    poles_2h1p_cbs: BTreeMap<(usize, i32), Vec<(f64, f64)>>,
-    poles_2h1p_fno: BTreeMap<(usize, i32), Vec<(f64, f64)>>,
-}
-
-/// Compress a positive-weight Stieltjes pole list `sum_p w_p / (eps - e_p)` (`w_p >= 0`, `e_p`
-/// bounded below by `e_min`) to at most `24` exact Gauss-Christoffel poles via Möbius-shifted
-/// symmetric Lanczos (`u_p = 1 / (e_p - sigma)` in `(0, 2]`), certified to `< 1e-13` relative
-/// error for both `f(eps)` and `-f'(eps)` across `[e_min - 500, e_min - 0.1]`.
-fn compress_stieltjes_poles(raw: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
-    const MAX_NODES: usize = 24;
-    if raw.len() <= MAX_NODES
-        || raw.iter().any(|&(e, w)| !e.is_finite() || !w.is_finite() || w < 0.0)
-    {
-        return raw;
-    }
-    let active: Vec<(f64, f64)> = raw.iter().copied().filter(|&(_, w)| w > 0.0).collect();
-    if active.len() <= MAX_NODES {
-        return active;
-    }
-    let e_min = active.iter().map(|&(e, _)| e).fold(f64::INFINITY, f64::min);
-    let sigma = e_min - 0.5;
-    let n = active.len();
-    let mut u = Vec::with_capacity(n);
-    let mut wt = Vec::with_capacity(n);
-    let mut w_tot = 0.0_f64;
-    for &(e, w) in &active {
-        let ui = 1.0 / (e - sigma);
-        let wi = w * ui;
-        u.push(ui);
-        wt.push(wi);
-        w_tot += wi;
-    }
-    if !(w_tot > 0.0 && w_tot.is_finite()) {
-        return raw;
-    }
-
-    let mut q_basis: Vec<Vec<f64>> = Vec::with_capacity(MAX_NODES);
-    let mut q0 = Vec::with_capacity(n);
-    for &wi in &wt {
-        q0.push((wi / w_tot).sqrt());
-    }
-    q_basis.push(q0);
-    let mut alphas = Vec::with_capacity(MAX_NODES);
-    let mut betas = Vec::with_capacity(MAX_NODES);
-    let mut r = vec![0.0_f64; n];
-    for step in 0..MAX_NODES {
-        let qk = &q_basis[step];
-        let mut alpha = 0.0_f64;
-        for i in 0..n {
-            let v = u[i] * qk[i];
-            r[i] = v;
-            alpha += qk[i] * v;
-        }
-        alphas.push(alpha);
-        if step + 1 == MAX_NODES {
-            break;
-        }
-        // Two passes of modified Gram-Schmidt against all previous Lanczos vectors.
-        for _ in 0..2 {
-            for qj in &q_basis {
-                let mut dot = 0.0_f64;
-                for i in 0..n {
-                    dot += qj[i] * r[i];
-                }
-                for i in 0..n {
-                    r[i] -= dot * qj[i];
-                }
-            }
-        }
-        let beta = r.iter().map(|&x| x * x).sum::<f64>().sqrt();
-        if !beta.is_finite() || beta <= 1e-14 {
-            break;
-        }
-        betas.push(beta);
-        q_basis.push(r.iter().map(|&x| x / beta).collect());
-    }
-    let m = alphas.len();
-    let mut tri = Mat::<f64>::zeros(m, m);
-    for i in 0..m {
-        tri[(i, i)] = alphas[i];
-        if i < betas.len() {
-            tri[(i, i + 1)] = betas[i];
-            tri[(i + 1, i)] = betas[i];
-        }
-    }
-    let (evals, evecs) = crate::linalg::symmetric_eigen(&tri);
-    let mut compressed = Vec::with_capacity(m);
-    for (k, &uk) in evals.iter().enumerate() {
-        if !(uk > 0.0 && uk.is_finite()) {
-            return raw;
-        }
-        let c0 = evecs[(0, k)];
-        let vk = w_tot * c0 * c0;
-        if vk > 0.0 {
-            compressed.push((sigma + 1.0 / uk, vk / uk));
-        }
-    }
-    let eval_sum = |list: &[(f64, f64)], eps: f64| -> (f64, f64) {
-        let (mut s, mut ds) = (0.0, 0.0);
-        for &(ep, w) in list {
-            let inv = 1.0 / (eps - ep);
-            let t = w * inv;
-            s += t;
-            ds += t * inv;
-        }
-        (s, ds)
-    };
-    for &offset in &[0.1, 0.5, 5.0, 50.0, 500.0] {
-        let eps = e_min - offset;
-        let (sr, dsr) = eval_sum(&active, eps);
-        let (sc, dsc) = eval_sum(&compressed, eps);
-        if (sc - sr).abs() > 1e-13 * (1e-12 + sr.abs())
-            || (dsc - dsr).abs() > 1e-13 * (1e-12 + dsr.abs())
-        {
-            return raw;
-        }
-    }
-    compressed
+    pub(in crate::dcb) cbs_2h1p: crate::dcb::ip_ccsd::BareMp2IpSpace,
+    pub(in crate::dcb) fno_2h1p: crate::dcb::ip_ccsd::BareMp2IpSpace,
 }
 
 impl CoreHoleMp2CbsRemainder {
@@ -1399,14 +1282,8 @@ impl CoreHoleMp2CbsRemainder {
         let l_fno = cs_fno.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
         let s2p1h_cbs = mp2_core_hole_2p1h_by_l(cs_cbs, l_cbs);
         let s2p1h_fno = mp2_core_hole_2p1h_by_l(cs_fno, l_fno);
-        let poles_2h1p_cbs = mp2_core_hole_2h1p_poles(cs_cbs)
-            .into_iter()
-            .map(|(k, v)| (k, compress_stieltjes_poles(v)))
-            .collect();
-        let poles_2h1p_fno = mp2_core_hole_2h1p_poles(cs_fno)
-            .into_iter()
-            .map(|(k, v)| (k, compress_stieltjes_poles(v)))
-            .collect();
+        let cbs_2h1p = crate::dcb::ip_ccsd::BareMp2IpSpace::build(cs_cbs);
+        let fno_2h1p = crate::dcb::ip_ccsd::BareMp2IpSpace::build(cs_fno);
 
         // Schwartz partial-wave scaling: individual MP2 2p1h shell increments decay as
         // (l + 0.5)^{-4} (so the omitted sum decays as L^{-3}), matching
@@ -1437,34 +1314,77 @@ impl CoreHoleMp2CbsRemainder {
             delta_2p1h_removal_au.insert(key, -(sum_cbs + tail - sum_fno));
         }
 
-        Self { delta_2p1h_removal_au, poles_2h1p_cbs, poles_2h1p_fno }
+        Self { delta_2p1h_removal_au, cbs_2h1p, fno_2h1p }
     }
 
     #[cfg(test)]
     pub(crate) fn shift_removal_au(&self, key: (usize, i32), eps_t: f64) -> f64 {
-        self.shift_and_overlap_2h1p_au(key, eps_t).0
+        let kap = key.1;
+        let Some(ch_f) = self.fno_2h1p.channels.get(&kap) else {
+            return 0.0;
+        };
+        let hole_keys: Vec<(usize, i32)> =
+            ch_f.singles.iter().map(|&id| (self.fno_2h1p.orbs[id].n, kap)).collect();
+        let nh = hole_keys.len();
+        let mut s = vec![0.0; nh * nh];
+        let mut ds = vec![0.0; nh * nh];
+        self.add_channel_shift_and_overlap(kap, &hole_keys, eps_t, &mut s, &mut ds)
+            .expect("matching channel keys in CoreHoleMp2CbsRemainder");
+        let idx = hole_keys.iter().position(|&k| k == key).unwrap_or(0);
+        s[idx * nh + idx]
     }
 
-    /// Evaluate BOTH the total CBS-minus-FNO MP2 removal-energy shift (`2p1h + 2h1p`) and its
-    /// negative derivative (`-d S_2h1p / d eps = sum_p w_p / (eps - e_p)^2`) in one pass.
-    pub(crate) fn shift_and_overlap_2h1p_au(&self, key: (usize, i32), eps_t: f64) -> (f64, f64) {
-        let d_2p1h = self.delta_2p1h_removal_au.get(&key).copied().unwrap_or(0.0);
-        let eval = |poles: &BTreeMap<(usize, i32), Vec<(f64, f64)>>| -> (f64, f64) {
-            poles.get(&key).map_or((0.0, 0.0), |list| {
-                let mut s = 0.0;
-                let mut ds = 0.0;
-                for &(e_pole, w) in list {
-                    let inv = 1.0 / (eps_t - e_pole);
-                    let t = w * inv;
-                    s += t;
-                    ds += t * inv;
+    /// Add the exact CBS-minus-FNO `2p1h` diagonal shift and full `n1 x n1` `2h1p` self-energy
+    /// and overlap (`-d Sigma_2h1p / d eps`) into `(sig, dsig)` for channel `kap`.
+    pub(crate) fn add_channel_shift_and_overlap(
+        &self,
+        kap: i32,
+        hole_keys: &[(usize, i32)],
+        eps_t: f64,
+        sig: &mut [f64],
+        dsig: &mut [f64],
+    ) -> Result<(), String> {
+        let nh = hole_keys.len();
+        if sig.len() != nh * nh || dsig.len() != nh * nh {
+            return Err(format!(
+                "CBS remainder matrix size mismatch for kappa={kap}: got {} vs {}x{}",
+                sig.len(),
+                nh,
+                nh
+            ));
+        }
+        for (ih, &hk) in hole_keys.iter().enumerate() {
+            sig[ih * nh + ih] += self.delta_2p1h_removal_au.get(&hk).copied().unwrap_or(0.0);
+        }
+        let add_space = |space: &crate::dcb::ip_ccsd::BareMp2IpSpace,
+                         sign: f64,
+                         sig: &mut [f64],
+                         dsig: &mut [f64]|
+         -> Result<(), String> {
+            let Some(ch) = space.channels.get(&kap) else {
+                return Ok(());
+            };
+            let n1 = ch.singles.len();
+            if n1 != nh {
+                return Err(format!(
+                    "CBS remainder core shell count mismatch for kappa={kap}: {n1} vs {nh}"
+                ));
+            }
+            for (ih, (&cid, &hk)) in ch.singles.iter().zip(hole_keys).enumerate() {
+                let oc = &space.orbs[cid];
+                if (oc.n, oc.kappa) != hk {
+                    return Err(format!(
+                        "CBS remainder core shell order mismatch at slot {ih} for kappa={kap}: ({}, {}) vs ({}, {})",
+                        oc.n, oc.kappa, hk.0, hk.1
+                    ));
                 }
-                (s, ds)
-            })
+            }
+            space.add_sigma_and_overlap_2h1p(kap, eps_t, sign, sig, dsig);
+            Ok(())
         };
-        let (sc, dsc) = eval(&self.poles_2h1p_cbs);
-        let (sf, dsf) = eval(&self.poles_2h1p_fno);
-        (d_2p1h + (sc - sf), dsc - dsf)
+        add_space(&self.cbs_2h1p, 1.0, sig, dsig)?;
+        add_space(&self.fno_2h1p, -1.0, sig, dsig)?;
+        Ok(())
     }
 }
 
@@ -1628,41 +1548,6 @@ fn pair_mp2_energy_by_l(
         }
     }
     by_l
-}
-
-/// Exact bare Goldstone MP2 `2h1p` poles `(e_pole = eps_m - eps_a - eps_b, weight >= 0)` per active
-/// core orbital `(n, kappa)`, such that the removal-energy shift is `sum weight / (eps_t - e_pole)`.
-fn mp2_core_hole_2h1p_poles(cs: &CoulombSpace) -> BTreeMap<(usize, i32), Vec<(f64, f64)>> {
-    let k_max = (2 * cs.orbs.iter().map(|o| o.l).max().unwrap_or(0)).min(cs.k_max);
-    let mut out = BTreeMap::new();
-    for &c in &cs.core_indices {
-        let oc = &cs.orbs[c];
-        let inv_2jc1 = 1.0 / (2.0 * oc.j + 1.0);
-        let mut poles = Vec::new();
-        for &a in &cs.core_indices {
-            let ea = cs.orbs[a].energy_au;
-            for &b in &cs.core_indices {
-                let eb = cs.orbs[b].energy_au;
-                for &m in &cs.virt_indices {
-                    let em = cs.orbs[m].energy_au;
-                    let mut w = 0.0;
-                    for k in 0..=k_max {
-                        let xk = cs.x_k(k, c, m, b, a);
-                        if xk == 0.0 {
-                            continue;
-                        }
-                        let xt = cs.x_tilde_k(k, c, m, b, a);
-                        w += inv_2jc1 * xk * xt / ((2 * k + 1) as f64);
-                    }
-                    if w.abs() > 1e-16 {
-                        poles.push((em - ea - eb, w));
-                    }
-                }
-            }
-        }
-        out.insert((oc.n, oc.kappa), poles);
-    }
-    out
 }
 
 #[cfg(test)]

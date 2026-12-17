@@ -613,25 +613,32 @@ impl DressedDeaOperator {
 
     /// Dress `reduced` on `sector`'s shared `RadialHBar` AND pre-project the exact folded
     /// `1h <-> 2h1p <-> 1h` IP-EOM-CCSD hole-response blocks for `DEA-EOM-CCSD(4p2h)` observables.
+    /// When `cbs_rem` is supplied, `(rem, o_cbs)` supplies the CBS-space bare reduced operator
+    /// matrix so the `2h1p` CBS-minus-FNO operator response (`O_PQ + O_QP + O_QQ`) matches the
+    /// exact derivative of the CBS-augmented effective Hamiltonian.
     pub(crate) fn for_sector_with_hole_response(
         sector: &DeaHamiltonian<'_>,
         rank: usize,
         parity: u8,
         reduced: &[f64],
         ip_tables: &BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>,
-        cbs_rem: Option<&crate::dcb::fno::CoreHoleMp2CbsRemainder>,
+        cbs_rem: Option<(&crate::dcb::fno::CoreHoleMp2CbsRemainder, &[f64])>,
     ) -> Result<Self> {
         let mut op = Self::from_hbar(&sector.hbar, rank, parity, reduced)?;
-        op.ip_op = Some(crate::dcb::ip_ccsd::DressedIpOperator::build(
-            sector.hbar.cs,
-            sector.hbar.core,
-            ip_tables,
-            cbs_rem,
-            rank,
-            parity,
-            &op.z,
-            &op.drive,
-        ));
+        op.ip_op = Some(
+            crate::dcb::ip_ccsd::DressedIpOperator::build(
+                sector.hbar.cs,
+                sector.hbar.core,
+                ip_tables,
+                cbs_rem,
+                rank,
+                parity,
+                reduced,
+                &op.z,
+                &op.drive,
+            )
+            .map_err(anyhow::Error::msg)?,
+        );
         Ok(op)
     }
 

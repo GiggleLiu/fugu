@@ -547,9 +547,11 @@ fn check_ip_operators(
                     None,
                     rank,
                     parity,
+                    &cs.z_e1,
                     dressed.z_ref(),
                     dressed.drive_ref(),
-                );
+                )
+                .unwrap();
                 let exact_op = super::operator::DressedIpOperator::build(
                     cs,
                     cc,
@@ -557,9 +559,11 @@ fn check_ip_operators(
                     None,
                     rank,
                     parity,
+                    &cs.z_e1,
                     dressed.z_ref(),
                     dressed.drive_ref(),
-                );
+                )
+                .unwrap();
                 let exact_op2 = super::operator::DressedIpOperator::build(
                     cs,
                     cc,
@@ -567,9 +571,11 @@ fn check_ip_operators(
                     None,
                     rank,
                     parity,
+                    &cs.z_e1,
                     dressed.z_ref(),
                     dressed.drive_ref(),
-                );
+                )
+                .unwrap();
                 // Direct fallback matrices must be shared via Arc across all bra/ket blocks and
                 // multiple dressed operators rather than cloned per channel pair.
                 if let super::IpHoleKernel::Direct { d, .. } = &exact_tbl[&-1].kernel {
@@ -589,9 +595,11 @@ fn check_ip_operators(
                     None,
                     rank,
                     parity,
+                    &cs.z_e1,
                     dressed.z_ref(),
                     dressed.drive_ref(),
-                );
+                )
+                .unwrap();
                 for (kb, kk, nb1, nk1) in
                     [(-1, 1, n1_s, m_p.singles.len()), (1, -1, m_p.singles.len(), n1_s)]
                 {

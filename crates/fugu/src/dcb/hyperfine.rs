@@ -6,6 +6,7 @@ mod composite;
 mod operator;
 pub use active_response::compute_hfs_a_active;
 pub use ccsd::{m1_ccsd_blocks, reduced_e2_hfs_matrix, reduced_m1_matrix, M1CcsdBlocks};
+pub(crate) use ccsd::{reduced_e2_hfs_on_orbs, reduced_m1_on_orbs};
 pub use composite::{
     compute_hfs_a_4c_ccsd, CbsHyperfineLevel, CbsHyperfineMethod, StructureRadiation,
 };

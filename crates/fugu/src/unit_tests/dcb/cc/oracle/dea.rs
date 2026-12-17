@@ -4,8 +4,12 @@
 
 use super::*;
 use crate::dcb::cc::dea::{DeaHamiltonian, DeaTensor, DeaTransitionDensity, DressedDeaOperator};
-use crate::dcb::hyperfine::{reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall};
-use crate::dcb::multipole::{reduced_e2_matrix, reduced_magnetic_dipole_matrix};
+use crate::dcb::hyperfine::{
+    reduced_e2_hfs_matrix, reduced_m1_matrix, reduced_m1_on_orbs, UniformBall,
+};
+use crate::dcb::multipole::{
+    reduced_e2_matrix, reduced_magnetic_dipole_matrix, reduced_magnetic_dipole_on_orbs,
+};
 use crate::dcb::slater_oracle::act;
 
 fn dea_fixture(
@@ -1203,4 +1207,562 @@ fn test_dea_warm_start_bounded_to_davidson_workspace() {
     );
     assert!(biorthogonal_reduced_magnitude(1, 1, 0.5, -0.5).is_err());
     assert!(biorthogonal_reduced_magnitude(0, 1, 0.5, 0.5).is_err());
+}
+
+#[test]
+fn test_dea_4p2h_cbs_remainder_matches_ward_and_finite_field_oracle() {
+    use crate::dcb::cc::tensor::{lift, phase, triangle};
+    use crate::dcb::fno::CoreHoleMp2CbsRemainder;
+    use crate::dcb::ip_ccsd::{IpHoleSelfEnergy, IpMatrix};
+    use colmat::Par;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    // Compact Mg^{2+} (`2s, 2p1/2, 2p3/2` active core): small FNO (`l=1, nv=1`) vs larger CBS
+    // (`l=2, nv=2`) gives a strictly nonzero `CoreHoleMp2CbsRemainder` across three distinct core
+    // shells whose M1 and HFS-M1 moments differ dramatically from intermediate `2h1p` states.
+    let mut radial = DcbConfig::coulomb_only(12, Some(24), 2);
+    radial.n_spans = 14;
+    radial.r_max = 20.0;
+    radial.l_max = 2;
+    let df = DiracFockAtom::solve(radial);
+    assert!(df.scf_converged);
+    let cutoff = Some(-5.0);
+    let cfg_small = LccsdConfig {
+        l_max: 1,
+        n_virt_per_kappa: 1,
+        k_max: 2,
+        kernel_rank_tol: 1e-13,
+        max_iters: 160,
+        tol: 5e-15,
+        mixing: 0.55,
+        core_min_energy_au: cutoff,
+    };
+    let cfg_big = LccsdConfig {
+        l_max: 2,
+        n_virt_per_kappa: 2,
+        k_max: 4,
+        kernel_rank_tol: 1e-13,
+        max_iters: 160,
+        tol: 5e-15,
+        mixing: 0.55,
+        core_min_energy_au: cutoff,
+    };
+    let cs = CoulombSpace::build(&df, &cfg_small);
+    let cs_big = CoulombSpace::build(&df, &cfg_big);
+    let cc = solve_ccsd_core(&cs, &cfg_small);
+    assert!(cc.core.final_residual <= cfg_small.tol);
+
+    let rem = Arc::new(CoreHoleMp2CbsRemainder::compute(&cs_big, &cs));
+    assert!(
+        rem.cbs_2h1p.channels.values().any(|ch| ch.v_proj.is_some()),
+        "expected at least one CBS bare MP2 channel to exercise certified Möbius-Lanczos compression"
+    );
+    let zero_rem = Arc::new(CoreHoleMp2CbsRemainder::compute(&cs, &cs));
+
+    let mut ip_map = BTreeMap::new();
+    let mut ip_mats = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+        ip_mats.insert(kap, IpMatrix::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ip_tables = Arc::new(ip_map);
+
+    let mut s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1 = s0.with_symmetry(1, 1).unwrap();
+    let e_ion = s0.first_ionization_threshold().unwrap();
+    let ctx =
+        Arc::new(crate::dcb::cc::dea::DeaHoleContext::new(ip_tables.clone(), Some(rem.clone())));
+    s0.set_hole_context(ctx.clone(), e_ion).unwrap();
+    s1.set_hole_context(ctx, e_ion).unwrap();
+
+    let r0_right = s0.solve_right(1, 1e-8).unwrap();
+    let r1_right = s1.solve_right(1, 1e-8).unwrap();
+    let root0 = &s0.solve_roots_consistent(&[0], &r0_right, 1e-13).unwrap()[0];
+    let root1 = &s1.solve_roots_consistent(&[0], &r1_right, 1e-13).unwrap()[0];
+
+    // Also solve the same sector with zero remainder (`cs` vs `cs`) to confirm exact vanishing.
+    let mut s1_zero = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    let mut s1_none = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    s1_zero.set_ip_hole_self_energy(ip_tables.clone(), Some(zero_rem.clone()), e_ion).unwrap();
+    s1_none.set_ip_hole_self_energy(ip_tables.clone(), None, e_ion).unwrap();
+    let root1_zero = &s1_zero
+        .solve_roots_consistent(&[0], &s1_zero.solve_right(1, 1e-8).unwrap(), 1e-13)
+        .unwrap()[0];
+    let root1_none = &s1_none
+        .solve_roots_consistent(&[0], &s1_none.solve_right(1, 1e-8).unwrap(), 1e-13)
+        .unwrap()[0];
+    close(root1_zero.energy, root1_none.energy, 1e-14, "CBS-minus-FNO vanishes identically at CBS");
+    assert!(
+        (root1.energy - root1_none.energy).abs() > 1e-7,
+        "expected nontrivial CBS energy shift, got {}",
+        (root1.energy - root1_none.energy).abs()
+    );
+
+    // 1. Exact rotational Ward identity `O = J` with nonzero `CoreHoleMp2CbsRemainder`.
+    let build_j = |orbs: &[crate::dcb::all_order::ActiveOrb]| -> Vec<f64> {
+        let n = orbs.len();
+        let mut j = vec![0.0; n * n];
+        for (p, orb) in orbs.iter().enumerate() {
+            j[p * n + p] = (orb.j * (orb.j + 1.0) * (2.0 * orb.j + 1.0)).sqrt();
+        }
+        j
+    };
+    let j_fno = build_j(&cs.orbs);
+    let j_cbs = build_j(&rem.cbs_2h1p.orbs);
+    let op_j = DressedDeaOperator::for_sector_with_hole_response(
+        &s1,
+        1,
+        0,
+        &j_fno,
+        &ip_tables,
+        Some((rem.as_ref(), &j_cbs)),
+    )
+    .unwrap();
+    let j1_norm = (1.0_f64 * 2.0 * 3.0).sqrt();
+    let ward =
+        DeaTransitionDensity::between(&s1, &s1, 1, root1, root1).unwrap().expect(&op_j).unwrap();
+    close(ward / j1_norm, 1.0, 1e-12, "DEA(4p2h)+CBS rotational Ward identity O=J");
+
+    // 2. Exact finite-field Hellmann-Feynman oracle with nonzero `CoreHoleMp2CbsRemainder` for
+    //    BOTH M1 (`g_J`) and HFS-M1, explicitly proving superiority over naive `cbs_overlap * o11`.
+    let s1_bare = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    let n_p = s1_bare.dimension();
+    let np2 = s1_bare.pairs.len();
+    let mut h_pp = Mat::zeros(n_p, n_p);
+    for c in 0..n_p {
+        let mut e = vec![0.0; n_p];
+        e[c] = 1.0;
+        let col = s1_bare.apply(&e);
+        for r in 0..n_p {
+            h_pp[(r, c)] = col[r];
+        }
+    }
+    // Group `3p1h` rows by `(triple_id, kap)` matching `DeaHamiltonian`'s hole self-energy blocks.
+    let mut by_tk: BTreeMap<(usize, i32), Vec<(usize, usize)>> = BTreeMap::new();
+    for (idx, dt) in s1.triples.iter().enumerate() {
+        let kap = cs.orbs[dt.i].kappa;
+        let h_loc = ip_mats[&kap].singles.iter().position(|&c| c == dt.i).unwrap();
+        by_tk.entry((dt.triple, kap)).or_default().push((idx, h_loc));
+    }
+    // Build `H_PP + Delta_2p1h` (energy-independent) and assemble explicit CCSD, CBS, and FNO
+    // `Q`-space blocks for each `(triple_id, kap)`.
+    let mut h_pp_with_2p1h = h_pp.clone();
+    for (&(_, kap), h_list) in &by_tk {
+        for &(t_idx, h_loc) in h_list {
+            let cid = ip_mats[&kap].singles[h_loc];
+            let oc = &cs.orbs[cid];
+            h_pp_with_2p1h[(np2 + t_idx, np2 + t_idx)] +=
+                rem.delta_2p1h_removal_au.get(&(oc.n, oc.kappa)).copied().unwrap_or(0.0);
+        }
+    }
+
+    let m1_fno = reduced_magnetic_dipole_matrix(&df, &cs);
+    let m1_cbs = reduced_magnetic_dipole_on_orbs(&df, &rem.cbs_2h1p.orbs);
+    let nuc = UniformBall::from_nuclear_model(&df.cfg.nuclear);
+    let hfs_fno = reduced_m1_matrix(&df, &cs, nuc);
+    let hfs_cbs = reduced_m1_on_orbs(&df, &rem.cbs_2h1p.orbs, nuc);
+
+    let jb = 1.0_f64;
+    let jk = 1.0_f64;
+    let rank_f = 1.0_f64;
+    let to_mat = |flat: &[f64], n: usize| Mat::from_fn(n, n, |r, c| flat[r * n + c]);
+
+    for (op_name, o_fno, o_cbs) in [("M1", &m1_fno, &m1_cbs), ("HFS-M1", &hfs_fno, &hfs_cbs)] {
+        let op_dea = DressedDeaOperator::for_sector_with_hole_response(
+            &s1,
+            1,
+            0,
+            o_fno,
+            &ip_tables,
+            Some((rem.as_ref(), o_cbs)),
+        )
+        .unwrap();
+        let got_folded = DeaTransitionDensity::between(&s1, &s1, 1, root1, root1)
+            .unwrap()
+            .expect(&op_dea)
+            .unwrap();
+
+        // Confirm zero-remainder (`cs` vs `cs`) matches `None` to machine precision.
+        let op_zero = DressedDeaOperator::for_sector_with_hole_response(
+            &s1_zero,
+            1,
+            0,
+            o_fno,
+            &ip_tables,
+            Some((zero_rem.as_ref(), o_fno)),
+        )
+        .unwrap();
+        let op_none = DressedDeaOperator::for_sector_with_hole_response(
+            &s1_none, 1, 0, o_fno, &ip_tables, None,
+        )
+        .unwrap();
+        let val_zero = DeaTransitionDensity::between(&s1_zero, &s1_zero, 1, root1_zero, root1_zero)
+            .unwrap()
+            .expect(&op_zero)
+            .unwrap();
+        let val_none = DeaTransitionDensity::between(&s1_none, &s1_none, 1, root1_none, root1_none)
+            .unwrap()
+            .expect(&op_none)
+            .unwrap();
+        close(val_zero, val_none, 1e-13, &format!("CBS-minus-FNO {op_name} vanishes at CBS"));
+
+        // Compute naive `cbs_overlap * o11` value on the same CBS root to confirm this test
+        // strongly discriminates exact `2h1p` intermediate response from diagonal hole scaling.
+        let op_no_cbs_resp =
+            DressedDeaOperator::for_sector_with_hole_response(&s1, 1, 0, o_fno, &ip_tables, None)
+                .unwrap();
+        let without_cbs_resp = DeaTransitionDensity::between(&s1, &s1, 1, root1, root1)
+            .unwrap()
+            .expect(&op_no_cbs_resp)
+            .unwrap();
+        let norm_sq = s1.folded_norm_sq(root1).unwrap();
+        let mut naive_cbs_hole = 0.0_f64;
+        for (&(tid, kap), h_list) in &by_tk {
+            let sh = s1.triples_basis[tid].shells;
+            let e_3p =
+                cs.orbs[sh[0]].energy_au + cs.orbs[sh[1]].energy_au + cs.orbs[sh[2]].energy_au;
+            let eps_t = root1.energy - e_3p;
+            let jo = crate::dcb::bspline::j_from_kappa(kap);
+            let jp = 0.5 * f64::from(s1.triples_basis[tid].j2);
+            let hole_lift = phase(jp + jo - jb + jp + jo - jk) * lift(jo, jo, jp, jb, jk, rank_f);
+            let (_, dsc) = rem.cbs_2h1p.eval_sigma_and_overlap_2h1p(kap, eps_t);
+            let (_, dsf) = rem.fno_2h1p.eval_sigma_and_overlap_2h1p(kap, eps_t);
+            let nh = ip_mats[&kap].singles.len();
+            for &(t_idx, h_loc) in h_list {
+                let cid = ip_mats[&kap].singles[h_loc];
+                let o11 = -phase(rank_f) * op_dea.z_ref()[(cid, cid)];
+                naive_cbs_hole += root1.left[np2 + t_idx]
+                    * root1.right[np2 + t_idx]
+                    * hole_lift
+                    * (dsc[h_loc * nh + h_loc] - dsf[h_loc * nh + h_loc])
+                    * o11;
+            }
+        }
+        let naive_approx = without_cbs_resp + naive_cbs_hole / norm_sq;
+
+        // Build `O_PP` and explicit perturbed Schur complements for `H_eff(omega; s)`:
+        //   H_eff(omega; s) = H_PP(s) + Delta_2p1h
+        //                     + Schur_CCSD(omega; s)
+        //                     + Schur_CBS(omega; s) - Schur_FNO(omega; s).
+        let o_pp_op = DeaTensor::new(&s1_bare, &s1_bare, 1, o_fno).unwrap();
+        let mut o_pp = Mat::zeros(n_p, n_p);
+        for c in 0..n_p {
+            let mut e = vec![0.0; n_p];
+            e[c] = 1.0;
+            let col = o_pp_op.apply(&e);
+            for r in 0..n_p {
+                o_pp[(r, c)] = col[r];
+            }
+        }
+        let m_cbs = to_mat(o_cbs, rem.cbs_2h1p.orbs.len());
+        let m_fno = to_mat(o_fno, rem.fno_2h1p.orbs.len());
+
+        struct QSpaceMats {
+            h_pq: Mat<f64>,
+            h_qp: Mat<f64>,
+            h_qq: Mat<f64>,
+            o_pq: Mat<f64>,
+            o_qp: Mat<f64>,
+            o_qq: Mat<f64>,
+        }
+
+        // Helper building explicit `(h_pq, h_qp, h_qq, o_pq, o_qp, o_qq)` for one `Q` space
+        // (CCSD, bare CBS, or bare FNO).
+        let build_q_space = |kind: usize| -> QSpaceMats {
+            let mut q_meta = Vec::new();
+            let mut n_q = 0usize;
+            for &(tid, kap) in by_tk.keys() {
+                let n2 = match kind {
+                    0 => ip_mats[&kap].pairs.len(),
+                    1 => rem.cbs_2h1p.channels[&kap].pairs.len(),
+                    _ => rem.fno_2h1p.channels[&kap].pairs.len(),
+                };
+                let sh = s1.triples_basis[tid].shells;
+                let e_3p =
+                    cs.orbs[sh[0]].energy_au + cs.orbs[sh[1]].energy_au + cs.orbs[sh[2]].energy_au;
+                q_meta.push((tid, kap, n_q, n2, e_3p));
+                n_q += n2;
+            }
+            let mut h_pq = Mat::zeros(n_p, n_q);
+            let mut h_qp = Mat::zeros(n_q, n_p);
+            let mut h_qq = Mat::zeros(n_q, n_q);
+            let mut o_pq = Mat::zeros(n_p, n_q);
+            let mut o_qp = Mat::zeros(n_q, n_p);
+            let mut o_qq = Mat::zeros(n_q, n_q);
+            for &(tid, kap, off, n2, e_3p) in &q_meta {
+                let h_list = &by_tk[&(tid, kap)];
+                match kind {
+                    0 => {
+                        let m = &ip_mats[&kap];
+                        let n1 = m.singles.len();
+                        for &(t_idx, h_loc) in h_list {
+                            for k2 in 0..n2 {
+                                h_pq[(np2 + t_idx, off + k2)] = m.h[(h_loc, n1 + k2)];
+                                h_qp[(off + k2, np2 + t_idx)] = m.h[(n1 + k2, h_loc)];
+                            }
+                        }
+                        for c2 in 0..n2 {
+                            for r2 in 0..n2 {
+                                h_qq[(off + r2, off + c2)] =
+                                    m.h[(n1 + r2, n1 + c2)] + if r2 == c2 { e_3p } else { 0.0 };
+                            }
+                        }
+                    }
+                    _ => {
+                        let sp = if kind == 1 { &rem.cbs_2h1p } else { &rem.fno_2h1p };
+                        let ch = &sp.channels[&kap];
+                        for &(t_idx, h_loc) in h_list {
+                            for k2 in 0..n2 {
+                                h_pq[(np2 + t_idx, off + k2)] = ch.v_pq[(h_loc, k2)];
+                                h_qp[(off + k2, np2 + t_idx)] = ch.v_pq[(h_loc, k2)];
+                            }
+                        }
+                        for k2 in 0..n2 {
+                            h_qq[(off + k2, off + k2)] = ch.e_q[k2] + e_3p;
+                        }
+                    }
+                }
+            }
+            // Active `2h1p` hole operator blocks (same `triple_id`).
+            for &(tid_b, kap_b, off_b, nb2, _) in &q_meta {
+                let jo = crate::dcb::bspline::j_from_kappa(kap_b);
+                let jp = 0.5 * f64::from(s1.triples_basis[tid_b].j2);
+                let h_b = &by_tk[&(tid_b, kap_b)];
+                for &(tid_k, kap_k, off_k, nk2, _) in &q_meta {
+                    if tid_b != tid_k {
+                        continue;
+                    }
+                    let ji = crate::dcb::bspline::j_from_kappa(kap_k);
+                    if !triangle(jo, ji, rank_f) {
+                        continue;
+                    }
+                    let hole_lift =
+                        phase(jp + jo - jb + jp + ji - jk) * lift(jo, ji, jp, jb, jk, rank_f);
+                    if hole_lift == 0.0 {
+                        continue;
+                    }
+                    let (nb1, nk1, ip_op) = match kind {
+                        0 => {
+                            let mb = &ip_mats[&kap_b];
+                            let mk = &ip_mats[&kap_k];
+                            let t = crate::dcb::ip_ccsd::operator::IpTensor::new(
+                                &cs,
+                                &cc,
+                                kap_b,
+                                &mb.singles,
+                                &mb.pairs,
+                                kap_k,
+                                &mk.singles,
+                                &mk.pairs,
+                                1,
+                                op_dea.z_ref(),
+                                op_dea.drive_ref(),
+                            )
+                            .to_dense();
+                            (mb.singles.len(), mk.singles.len(), t)
+                        }
+                        _ => {
+                            let (sp, omat) = if kind == 1 {
+                                (&rem.cbs_2h1p, &m_cbs)
+                            } else {
+                                (&rem.fno_2h1p, &m_fno)
+                            };
+                            let nb1 = sp.channels[&kap_b].singles.len();
+                            let nk1 = sp.channels[&kap_k].singles.len();
+                            let t = crate::dcb::ip_ccsd::operator::IpTensor::bare(
+                                sp, kap_b, kap_k, 1, omat,
+                            )
+                            .to_dense();
+                            (nb1, nk1, t)
+                        }
+                    };
+                    let h_k = &by_tk[&(tid_k, kap_k)];
+                    for &(t_idx, h_loc) in h_b {
+                        for k2 in 0..nk2 {
+                            o_pq[(np2 + t_idx, off_k + k2)] += hole_lift * ip_op[(h_loc, nk1 + k2)];
+                        }
+                    }
+                    for &(t_idx, h_loc) in h_k {
+                        for r2 in 0..nb2 {
+                            o_qp[(off_b + r2, np2 + t_idx)] += hole_lift * ip_op[(nb1 + r2, h_loc)];
+                        }
+                    }
+                    for c2 in 0..nk2 {
+                        for r2 in 0..nb2 {
+                            o_qq[(off_b + r2, off_k + c2)] +=
+                                hole_lift * ip_op[(nb1 + r2, nk1 + c2)];
+                        }
+                    }
+                }
+            }
+            // Active `3p` spectator-`2h1p` blocks (`kap_b == kap_k`, `delta_{r2, c2}`).
+            let z_mat = op_dea.z_ref();
+            for &(tid_b, kap_b, off_b, n2, _) in &q_meta {
+                let tb = &s1.triples_basis[tid_b];
+                let po = 0.5 * f64::from(tb.j2);
+                let jh = crate::dcb::bspline::j_from_kappa(kap_b);
+                for &(tid_k, kap_k, off_k, _, _) in &q_meta {
+                    if kap_b != kap_k {
+                        continue;
+                    }
+                    let tk = &s1.triples_basis[tid_k];
+                    let pi = 0.5 * f64::from(tk.j2);
+                    let outer_lift = lift(po, pi, jh, jb, jk, rank_f);
+                    if outer_lift == 0.0 {
+                        continue;
+                    }
+                    let mut v3 = 0.0;
+                    for pb in &tb.peel {
+                        let jo = cs.orbs[pb.spectator].j;
+                        for pk in &tk.peel {
+                            if pb.p != pk.p || pb.q != pk.q || pb.j != pk.j {
+                                continue;
+                            }
+                            let ji = cs.orbs[pk.spectator].j;
+                            let jpq = pb.j as f64;
+                            let sw = phase(jpq + jo - po + jpq + ji - pi);
+                            let l3 = sw * lift(jo, ji, jpq, po, pi, rank_f);
+                            v3 += pb.weight
+                                * pk.weight
+                                * outer_lift
+                                * l3
+                                * z_mat[(pb.spectator, pk.spectator)];
+                        }
+                    }
+                    if v3 != 0.0 {
+                        for k2 in 0..n2 {
+                            o_qq[(off_b + k2, off_k + k2)] += v3;
+                        }
+                    }
+                }
+            }
+            QSpaceMats { h_pq, h_qp, h_qq, o_pq, o_qp, o_qq }
+        };
+
+        let q_ccsd = build_q_space(0);
+        let q_cbs = build_q_space(1);
+        let q_fno = build_q_space(2);
+
+        let eval_lowest_cbs = |s: f64| -> f64 {
+            let h_pp_s = Mat::from_fn(n_p, n_p, |r, c| h_pp_with_2p1h[(r, c)] + s * o_pp[(r, c)]);
+            let schur = |q: &QSpaceMats, omega: f64| -> Mat<f64> {
+                let QSpaceMats { h_pq, h_qp, h_qq, o_pq, o_qp, o_qq } = q;
+                let n_q = h_qq.nrows();
+                let hpq_s = Mat::from_fn(n_p, n_q, |r, c| h_pq[(r, c)] + s * o_pq[(r, c)]);
+                let hqp_s = Mat::from_fn(n_q, n_p, |r, c| h_qp[(r, c)] + s * o_qp[(r, c)]);
+                let m_q = Mat::from_fn(n_q, n_q, |r, c| {
+                    (if r == c { omega } else { 0.0 }) - h_qq[(r, c)] - s * o_qq[(r, c)]
+                });
+                let x = crate::linalg::LuFactor::new(&m_q).solve_mat(&hqp_s).unwrap();
+                crate::linalg::matmul(&hpq_s, &x)
+            };
+            let mut omega = root1.energy;
+            for _ in 0..24 {
+                let d_cc = schur(&q_ccsd, omega);
+                let d_cbs = schur(&q_cbs, omega);
+                let d_fno = schur(&q_fno, omega);
+                let h_eff = Mat::from_fn(n_p, n_p, |r, c| {
+                    h_pp_s[(r, c)] + d_cc[(r, c)] + d_cbs[(r, c)] - d_fno[(r, c)]
+                });
+                let eig = h_eff.as_ref().eigen(Par::Seq).unwrap();
+                let e_new = (0..n_p)
+                    .filter_map(|i| {
+                        let v = eig.S()[i];
+                        (v.im.abs() < 1e-9 && v.re.is_finite()).then_some(v.re)
+                    })
+                    .fold(f64::INFINITY, f64::min);
+                let diff = (e_new - omega).abs();
+                omega = e_new;
+                if diff < 1e-14 {
+                    break;
+                }
+            }
+            omega
+        };
+        close(eval_lowest_cbs(0.0), root1.energy, 1e-12, &format!("CBS H_eff(s=0) ({op_name})"));
+        let scale = (1.0 / got_folded.abs()).clamp(1.0, 10.0);
+        let lc = 2e-5 * scale;
+        let lf = 1e-5 * scale;
+        let dc = (eval_lowest_cbs(lc) - eval_lowest_cbs(-lc)) / (2.0 * lc);
+        let df_d = (eval_lowest_cbs(lf) - eval_lowest_cbs(-lf)) / (2.0 * lf);
+        let ff = (4.0 * df_d - dc) / 3.0;
+        let rel_err = ((got_folded - ff) / ff).abs();
+        let rel_naive = ((naive_approx - ff) / ff).abs();
+        eprintln!(
+            "DEA(4p2h)+CBS {op_name}: got={got_folded:.15e} ff={ff:.15e} naive={naive_approx:.15e} rel_err={rel_err:.3e} rel_naive={rel_naive:.3e}"
+        );
+        assert!(
+            rel_err < 1e-9,
+            "DEA(4p2h)+CBS {op_name} must match finite-field derivative to 1e-9, got {rel_err:.3e}"
+        );
+        assert!(
+            rel_naive > 1e-9 && rel_naive > 50.0 * rel_err,
+            "DEA(4p2h)+CBS {op_name} test must distinguish exact intermediate 2h1p response from diagonal hole scaling (rel_naive={rel_naive:.3e}, rel_err={rel_err:.3e})"
+        );
+    }
+
+    // 3. Odd-parity `E1` transition `(0, 0) <-> (1, 1)` with nonzero `CoreHoleMp2CbsRemainder`:
+    //    verify nonzero CBS-minus-FNO response and exact agreement between fast `contract_hole_rho`
+    //    and entry-by-entry `eval_delta` at `delta_omega = E_0 - E_1 != 0`.
+    let op_e1_cbs = DressedDeaOperator::for_sector_with_hole_response(
+        &s0,
+        1,
+        1,
+        &cs.z_e1,
+        &ip_tables,
+        Some((rem.as_ref(), &rem.cbs_2h1p.z_e1)),
+    )
+    .unwrap();
+    let op_e1_none =
+        DressedDeaOperator::for_sector_with_hole_response(&s0, 1, 1, &cs.z_e1, &ip_tables, None)
+            .unwrap();
+    let e1_with = DeaTransitionDensity::between(&s0, &s1, 1, root0, root1)
+        .unwrap()
+        .expect(&op_e1_cbs)
+        .unwrap();
+    let e1_without = DeaTransitionDensity::between(&s0, &s1, 1, root0, root1)
+        .unwrap()
+        .expect(&op_e1_none)
+        .unwrap();
+    eprintln!(
+        "DEA(4p2h)+CBS E1: with={e1_with:.12e} without={e1_without:.12e} diff={:.3e}",
+        (e1_with - e1_without).abs()
+    );
+    assert!(
+        (e1_with - e1_without).abs() > 1e-11,
+        "expected measurable odd-parity E1 CBS-minus-FNO hole response on 3_1S0->3_3P1: with={e1_with} without={e1_without}"
+    );
+
+    let ip_e1 = crate::dcb::ip_ccsd::DressedIpOperator::build(
+        &cs,
+        &cc,
+        &ip_tables,
+        Some((rem.as_ref(), &rem.cbs_2h1p.z_e1)),
+        1,
+        1,
+        &cs.z_e1,
+        op_e1_cbs.z_ref(),
+        op_e1_cbs.drive_ref(),
+    )
+    .unwrap();
+    let delta_omega = root0.energy - root1.energy;
+    let mut hole_rho = BTreeMap::new();
+    let mut direct_sum = 0.0_f64;
+    for &(kb, kk) in &[(-1, 1), (-1, -2), (1, -1), (-2, -1)] {
+        let mut bucket = std::collections::HashMap::new();
+        for &(eps_k, w) in &[(-0.35_f64, 0.7_f64), (-0.15_f64, -0.4_f64)] {
+            bucket.insert(eps_k.to_bits(), crate::dcb::ip_ccsd::operator::HoleRhoBlock::Scalar(w));
+            let d = ip_e1.eval_delta(kb, kk, 1, 1, eps_k + delta_omega, eps_k).unwrap();
+            direct_sum += w * d[(0, 0)];
+        }
+        hole_rho.insert((kb, kk), bucket);
+    }
+    let fast_sum = ip_e1.contract_hole_rho(&hole_rho, delta_omega).unwrap();
+    close(
+        fast_sum,
+        direct_sum,
+        1e-13,
+        "CBS-augmented E1 contract_hole_rho vs entry-by-entry eval_delta",
+    );
 }

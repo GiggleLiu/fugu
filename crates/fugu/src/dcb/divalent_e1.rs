@@ -20,7 +20,9 @@ use super::fno::{
     operator_response_virtual_rdms, CoreHoleMp2CbsRemainder, FnoConfig,
 };
 use super::ip_ccsd::{IpHoleSelfEnergy, Recoupling};
-use super::multipole::{lande_g, reduced_magnetic_dipole_matrix_with_qed};
+use super::multipole::{
+    lande_g, reduced_magnetic_dipole_matrix_with_qed, reduced_magnetic_dipole_with_qed_on_orbs,
+};
 use super::qed::QedConfig;
 use crate::constants::{StateSpec, HA_TO_CM};
 use colmat::Mat;
@@ -376,7 +378,7 @@ pub(crate) fn low_n_e1_cache_path(
 ) -> Result<PathBuf, String> {
     let inputs = serde_json::to_vec(&(cfg, low_n_levels_cm)).map_err(|err| err.to_string())?;
     let hash = crate::disk_cache::fnv1a(&inputs);
-    Ok(dir.join(format!("divalent_low_n_e1_v7_z{z}_a{mass_number}_{hash:016x}.json")))
+    Ok(dir.join(format!("divalent_low_n_e1_v8_z{z}_a{mass_number}_{hash:016x}.json")))
 }
 
 /// Load the low-`n` E1/`g_J` table for these inputs, or solve and cache it on a miss.
@@ -881,29 +883,38 @@ fn solve_table(
     let cbs_rem = cbs_rem.map(std::sync::Arc::new);
 
     let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
+    let m1_g_cbs =
+        cbs_rem.as_deref().map(|r| reduced_magnetic_dipole_with_qed_on_orbs(&df, &r.cbs_2h1p.orbs));
     let mut s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).map_err(|e| e.to_string())?;
     let e_ion = s0.first_ionization_threshold().map_err(|e| e.to_string())?;
     let (op_g, op_e1) = if cfg.include_hole_self_energy {
-        (
+        let build_g = || {
             DressedDeaOperator::for_sector_with_hole_response(
                 &s0,
                 1,
                 0,
                 &m1_g,
                 &ip_tables,
-                cbs_rem.as_deref(),
+                cbs_rem.as_deref().zip(m1_g_cbs.as_deref()),
             )
-            .map_err(|e| e.to_string())?,
+            .map_err(|e| e.to_string())
+        };
+        let build_e1 = || {
             DressedDeaOperator::for_sector_with_hole_response(
                 &s0,
                 1,
                 1,
                 &cs.z_e1,
                 &ip_tables,
-                cbs_rem.as_deref(),
+                cbs_rem.as_deref().map(|r| (r, r.cbs_2h1p.z_e1.as_slice())),
             )
-            .map_err(|e| e.to_string())?,
-        )
+            .map_err(|e| e.to_string())
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        let (rg, re) = rayon::join(build_g, build_e1);
+        #[cfg(target_arch = "wasm32")]
+        let (rg, re) = (build_g(), build_e1());
+        (rg?, re?)
     } else {
         (
             DressedDeaOperator::for_sector(&s0, 1, 0, &m1_g).map_err(|e| e.to_string())?,

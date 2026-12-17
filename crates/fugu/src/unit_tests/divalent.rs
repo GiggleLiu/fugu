@@ -306,6 +306,25 @@ fn test_sr_e1_dispatch_sources() {
     .unwrap();
     assert!(fresh_sr.low_n_e1.get().is_none(), "zero-field 3D manifold must not build DEA table");
     assert!(m3d_b0.magnetic_methods.is_empty());
+    assert!(!m3d_b0.magnetic_ready);
+    assert!(m3d_b0.mu_red.iter().all(|&v| v == 0.0));
+    let mut cfg_b0 = crate::pair_3d::Pair3DConfig::new(
+        crate::pair_3d::FieldGeometry3D::collinear(0.0, 0.0, 0.0),
+        3,
+        5.0,
+        5.0,
+        2,
+        1.0,
+    );
+    cfg_b0.max_basis = 40;
+    assert!(crate::pair_3d::compute_pair_3d(&m3d_b0, &m3d_b0, &cfg_b0).is_ok());
+    let mut cfg_bz = cfg_b0;
+    cfg_bz.geometry.b_vec_gauss = [0.0, 0.0, 1.0];
+    let err = crate::pair_3d::compute_pair_3d(&m3d_b0, &m3d_b0, &cfg_bz).unwrap_err();
+    assert!(
+        err.to_string().contains("magnetic moments"),
+        "expected unprepared magnetic manifold error, got: {err}"
+    );
 }
 
 #[test]

@@ -68,7 +68,7 @@ N = 11, median r = 3.90761, within 1: 3 (27.3%), within 3: 4 (36.4%), within 10:
 | ca.lifetime.4s4p_3p1.drozdowski1997 | 3.4 x10^5 ns | 0.200000 | 4.16178 | 0.761783 | 3.80892 | fail |  |  |
 | ca.lifetime.4s8s_3s1.hansen1983 | 118.3 ns | 6.30000 | 200.012 | 81.7123 | 12.9702 | fail |  |  |
 | ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.64441 | 0.109413 | 3.90761 | fail | n/a | n/a |
-| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 416.178 | -8.82167 | 0.882167 | pass |  |  |
+| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 416.178 | -8.82168 | 0.882168 | pass |  |  |
 | ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 416.178 | -13.8217 | 1.38217 | pass |  |  |
 
 ## scalar_polarizability

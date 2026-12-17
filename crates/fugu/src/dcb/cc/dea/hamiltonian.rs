@@ -188,13 +188,10 @@ impl DeaHoleContext {
         }
         let (mut s, mut ds) = tbl.eval_sigma_and_overlap_diag(eps_c).map_err(anyhow::Error::msg)?;
         if let Some(rem) = self.cbs_rem.as_deref() {
-            let nh = tbl.singles.len();
-            for (ih, &cid) in tbl.singles.iter().enumerate() {
-                let oc = &cs.orbs[cid];
-                let (sc, dsc) = rem.shift_and_overlap_2h1p_au((oc.n, oc.kappa), eps_c);
-                s[ih * nh + ih] += sc;
-                ds[ih * nh + ih] += dsc;
-            }
+            let hole_keys: Vec<(usize, i32)> =
+                tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, cs.orbs[cid].kappa)).collect();
+            rem.add_channel_shift_and_overlap(kap, &hole_keys, eps_c, &mut s, &mut ds)
+                .map_err(anyhow::Error::msg)?;
         }
         let pair = if tbl.singles.len() == 1 {
             HoleSigmaPair::Scalar(s[0], ds[0])
@@ -249,11 +246,8 @@ impl DeaHoleContext {
             let (mut s, mut ds) =
                 tbl.eval_sigma_and_overlap_diag(eps_c).map_err(anyhow::Error::msg)?;
             if let Some(rem) = self.cbs_rem.as_deref() {
-                for (ih, &hk) in hole_keys.iter().enumerate() {
-                    let (sc, dsc) = rem.shift_and_overlap_2h1p_au(hk, eps_c);
-                    s[ih * nh + ih] += sc;
-                    ds[ih * nh + ih] += dsc;
-                }
+                rem.add_channel_shift_and_overlap(kap, hole_keys, eps_c, &mut s, &mut ds)
+                    .map_err(anyhow::Error::msg)?;
             }
             let pair = if nh == 1 {
                 HoleSigmaPair::Scalar(s[0], ds[0])

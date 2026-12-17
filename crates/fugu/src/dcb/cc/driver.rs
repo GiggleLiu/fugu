@@ -24,7 +24,8 @@ use super::triples::CoreTriples;
 use super::{CcGroundPolarizabilities, EeElectric, EeResponse, EeSector, EeTensor};
 use crate::constants::{l_letter, HA_TO_CM};
 use crate::dcb::all_order::{
-    residual_converged, solve_ccsd_core, solve_ccsd_valence, CcsdCore, CoulombSpace, LccsdConfig,
+    residual_converged, solve_ccsd_core, solve_ccsd_valence, ActiveOrb, CcsdCore, CoulombSpace,
+    LccsdConfig,
 };
 use crate::dcb::breit::BreitMode;
 use crate::dcb::bspline::DiracSpinor;
@@ -34,12 +35,12 @@ use crate::dcb::fno::{
     operator_response_virtual_rdms, CoreHoleMp2CbsRemainder, FnoConfig,
 };
 use crate::dcb::hyperfine::{
-    a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs_matrix, reduced_m1_matrix, UniformBall,
+    a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs_on_orbs, reduced_m1_on_orbs, UniformBall,
 };
 use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
 use crate::dcb::multipole::{
-    einstein_a_e1_s_inv, einstein_a_e2_s_inv, einstein_a_m1_s_inv, lande_g, reduced_e2_matrix,
-    reduced_magnetic_dipole_matrix, reduced_magnetic_dipole_matrix_with_qed,
+    einstein_a_e1_s_inv, einstein_a_e2_s_inv, einstein_a_m1_s_inv, lande_g, reduced_e2_on_orbs,
+    reduced_magnetic_dipole_on_orbs, reduced_magnetic_dipole_with_qed_on_orbs,
 };
 use crate::dcb::qed::QedConfig;
 use crate::Method;
@@ -725,7 +726,16 @@ fn compute_cc_properties_inner(
             ee_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
         }
         CcSectorKind::TwoValenceDea => {
-            dea_properties(cfg, &cs, &cc, dea_cbs_rem.as_ref(), &operators, limits, &mut report)?;
+            dea_properties(
+                cfg,
+                &df,
+                &cs,
+                &cc,
+                dea_cbs_rem.as_ref(),
+                &operators,
+                limits,
+                &mut report,
+            )?;
         }
     }
     let solve_time_s = solve_start.elapsed().as_secs_f64();
@@ -744,17 +754,21 @@ struct Operators {
 
 impl Operators {
     fn new(df: &DiracFockAtom, cs: &CoulombSpace) -> Self {
+        Self::on_orbs(df, &cs.orbs)
+    }
+
+    fn on_orbs(df: &DiracFockAtom, orbs: &[ActiveOrb]) -> Self {
         Self {
             m1: if df.cfg.qed.any_enabled() {
-                reduced_magnetic_dipole_matrix_with_qed(df, cs)
+                reduced_magnetic_dipole_with_qed_on_orbs(df, orbs)
             } else {
-                reduced_magnetic_dipole_matrix(df, cs)
+                reduced_magnetic_dipole_on_orbs(df, orbs)
             },
-            e2: reduced_e2_matrix(df, cs),
-            hfs_m1: reduced_m1_matrix(df, cs, UniformBall::from_nuclear_model(&df.cfg.nuclear)),
-            hfs_e2: reduced_e2_hfs_matrix(
+            e2: reduced_e2_on_orbs(df, orbs),
+            hfs_m1: reduced_m1_on_orbs(df, orbs, UniformBall::from_nuclear_model(&df.cfg.nuclear)),
+            hfs_e2: reduced_e2_hfs_on_orbs(
                 df,
-                cs,
+                orbs,
                 UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
             ),
         }
@@ -1157,8 +1171,10 @@ fn ee_properties(
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 fn dea_properties(
     cfg: &CcConfig,
+    df: &DiracFockAtom,
     cs: &CoulombSpace,
     cc: &CcsdCore,
     cbs_rem: Option<&CoreHoleMp2CbsRemainder>,
@@ -1176,6 +1192,7 @@ fn dea_properties(
     }
     let ip_tables = Arc::new(ip_tables_map);
     let cbs_rem_arc = cbs_rem.cloned().map(Arc::new);
+    let cbs_ops = cbs_rem_arc.as_deref().map(|r| Operators::on_orbs(df, &r.cbs_2h1p.orbs));
     let radiation = ops.radiation(cs);
     type DeaSectorGroup<'a> =
         (DeaHamiltonian<'a>, Vec<super::dea::DeaRoot>, Vec<f64>, Vec<CcStateReport>);
@@ -1245,7 +1262,7 @@ fn dea_properties(
                         0,
                         &ops.m1,
                         &ip_tables,
-                        cbs_rem_arc.as_deref(),
+                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.m1.as_slice())),
                     )?,
                     DressedDeaOperator::for_sector_with_hole_response(
                         &sector,
@@ -1253,7 +1270,7 @@ fn dea_properties(
                         0,
                         &ops.hfs_m1,
                         &ip_tables,
-                        cbs_rem_arc.as_deref(),
+                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.hfs_m1.as_slice())),
                     )?,
                     DressedDeaOperator::for_sector_with_hole_response(
                         &sector,
@@ -1261,7 +1278,7 @@ fn dea_properties(
                         0,
                         &ops.hfs_e2,
                         &ip_tables,
-                        cbs_rem_arc.as_deref(),
+                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.hfs_e2.as_slice())),
                     )?,
                 );
                 dressed_diag.insert(ops)
@@ -1348,14 +1365,18 @@ fn dea_properties(
     let dressed_rad: Vec<DressedDeaOperator> = if let Some((first, _, _, _)) = groups.first() {
         radiation
             .iter()
-            .map(|r| {
+            .enumerate()
+            .map(|(idx, r)| {
+                let cbs_mat = cbs_rem_arc.as_deref().zip(cbs_ops.as_ref()).map(|(rem, co)| {
+                    let mat = match idx {
+                        0 => rem.cbs_2h1p.z_e1.as_slice(),
+                        1 => co.e2.as_slice(),
+                        _ => co.m1.as_slice(),
+                    };
+                    (rem, mat)
+                });
                 DressedDeaOperator::for_sector_with_hole_response(
-                    first,
-                    r.rank,
-                    r.parity,
-                    r.matrix,
-                    &ip_tables,
-                    cbs_rem_arc.as_deref(),
+                    first, r.rank, r.parity, r.matrix, &ip_tables, cbs_mat,
                 )
             })
             .collect::<Result<_>>()?

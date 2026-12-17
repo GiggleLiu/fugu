@@ -142,6 +142,11 @@ pub struct SingleAtomManifold {
     /// Correlated magnetic-moment methods (e.g. `DeaEomCcsd`/`DcbCi` Landé `g_J`) used only when
     /// a nonzero magnetic field activates the paramagnetic coupling `mu_red`.
     pub magnetic_methods: Vec<Method>,
+    /// Whether `mu_red` was prepared with magnetic moments (including correlated low-`n` Landé
+    /// `g_J` factors for divalent species). Zero-`B` manifolds built with
+    /// `from_divalent_with_magnetic(..., false)` leave `magnetic_ready = false` and are rejected
+    /// by magnetic-field calculations.
+    pub magnetic_ready: bool,
     pub species: String,
     pub target_bare: usize,
     pub m_target: f64,
@@ -301,6 +306,7 @@ impl SingleAtomManifold {
         Ok(Self {
             energy_methods,
             magnetic_methods: Vec::new(),
+            magnetic_ready: true,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mj0,
@@ -327,6 +333,9 @@ impl SingleAtomManifold {
     /// Build a species-agnostic manifold around an even-isotope divalent MQDT state, resolving
     /// correlated low-`n` Landé `g_J` factors only when `need_magnetic` is true (skipping
     /// unnecessary four-component core solves at zero magnetic field).
+    ///
+    /// When `need_magnetic` is `false`, `mu_red` is left zeroed and `magnetic_ready` is `false`;
+    /// passing such a manifold to a nonzero-`B` `compute_pair_3d` call returns an error.
     pub fn from_divalent_with_magnetic(
         atom: &DivalentAtom,
         state: (usize, usize, usize, f64, f64),
@@ -402,8 +411,10 @@ impl SingleAtomManifold {
             let lu = &raw_levels[u];
             let r2_u = bare[u].r2_exp_a02;
             r2_iso[u * n_bare + u] = r2_u;
-            mu_red[u * n_bare + u] =
-                lu.lande_gj * (lu.j * (lu.j + 1.0) * (2.0 * lu.j + 1.0)).sqrt();
+            if need_magnetic {
+                mu_red[u * n_bare + u] =
+                    lu.lande_gj * (lu.j * (lu.j + 1.0) * (2.0 * lu.j + 1.0)).sqrt();
+            }
             if lu.j >= 1.0 - 1.0e-9 && lu.l >= 1 {
                 let ang2 =
                     lu.ls_singlet_amp * lu.ls_singlet_amp * ck_lsj(lu.l, 0.0, lu.j, lu.l, lu.j, 2)
@@ -456,7 +467,7 @@ impl SingleAtomManifold {
                 }
                 if dl == 0 || dl == 2 {
                     let dnu_uv = (lu.nu - lv.nu).abs();
-                    if dl == 0 && dj <= 1.0 + 1.0e-9 && dnu_uv <= 3.5 {
+                    if need_magnetic && dl == 0 && dj <= 1.0 + 1.0e-9 && dnu_uv <= 3.5 {
                         let m_ang = lu.ls_singlet_amp
                             * lv.ls_singlet_amp
                             * mu_red_lsj(lu.l, 0.0, lu.j, lv.j)
@@ -519,6 +530,7 @@ impl SingleAtomManifold {
         Ok(Self {
             energy_methods,
             magnetic_methods,
+            magnetic_ready: need_magnetic,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mj0,
@@ -898,6 +910,7 @@ impl SingleAtomManifold {
         Ok(Self {
             energy_methods: target.methods.clone(),
             magnetic_methods: Vec::new(),
+            magnetic_ready: true,
             species: atom.data.species.clone(),
             target_bare,
             m_target: mf,
@@ -1439,6 +1452,10 @@ pub fn solve_single_atom_3d(
     b_vec_gauss: [f64; 3],
     quantization_axis: Option<[f64; 3]>,
 ) -> SingleAtom3DResult {
+    assert!(
+        manifold.magnetic_ready,
+        "solve_single_atom_3d requires a manifold prepared with magnetic moments (use `from_divalent` or `from_divalent_with_magnetic(..., true)`)"
+    );
     let geom = FieldGeometry3D {
         e_vec_v_cm,
         b_vec_gauss,
@@ -1582,6 +1599,14 @@ pub fn compute_pair_3d(
     manifold_b: &SingleAtomManifold,
     cfg: &Pair3DConfig,
 ) -> Result<PairInteractionResult> {
+    if cfg.geometry.b_mag_gauss() / B_AU_GAUSS > 1.0e-15
+        && (!manifold_a.magnetic_ready || !manifold_b.magnetic_ready)
+    {
+        bail!(
+            "magnetic pair calculation requires manifolds prepared with magnetic moments \
+             (use `from_divalent` or `from_divalent_with_magnetic(..., true)`)"
+        );
+    }
     let order = cfg.multipole_order.clamp(3, 5);
     let need_t2 = order >= 4;
     let need_t3 = order >= 5;
