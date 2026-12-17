@@ -851,8 +851,9 @@ pub fn lifetime_unc(
 
 /// Uncertainty estimate for static or dynamic alkali polarizability.
 pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> PolarizabilityUncertainty {
-    // Exact bare-nucleus hydrogenic atoms (1H, He+, zero core electrons):
-    // ground state FE-DVR Sternheimer < 1e-9; excited states carry conservative cavity bound.
+    // Exact bare-nucleus nonrelativistic Z=1 hydrogen (zero core electrons, exact Coulomb operator):
+    // ground state FE-DVR Sternheimer < 1e-9; excited states carry conservative cavity+mass bound.
+    // Bare Z >= 2 ions (e.g. He+) use ZORA and report unquantified model discrepancy.
     if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum" {
         let rel = 1.0e-9;
         let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-10);
@@ -871,15 +872,15 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             }),
         };
     }
-    if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum_excited" {
-        let rel = 1.0e-4;
-        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-6);
+    if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum_hydrogenic_excited" {
+        let rel = 1.0e-3;
+        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-5);
         return PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: 0.0,
             rel_unc: rel,
             basis:
-                "excited-state hydrogenic FE-DVR continuum Sternheimer (1e-4 finite-cavity bound)"
+                "excited-state hydrogenic FE-DVR continuum Sternheimer (0.1% finite-cavity + infinite-mass bound)"
                     .to_string(),
             caveat: None,
             components: Some(UncertaintyComponents {
@@ -887,6 +888,28 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
                 numerical_unc: Some(scalar_unc),
                 truncation_unc: Some(0.0),
                 model_discrepancy_status: ModelDiscrepancyStatus::NumericalPlusInput,
+                pole_proximity: None,
+            }),
+        };
+    }
+    if pol.method == "sternheimer_rpa_continuum_zora" {
+        let rel = 0.004;
+        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-6);
+        return PolarizabilityUncertainty {
+            alpha_scalar_au_unc: scalar_unc,
+            alpha_core_au_unc: 0.0,
+            rel_unc: rel,
+            basis:
+                "bare-ion ZORA FE-DVR continuum Sternheimer (0.4% uncalibrated; ZORA model discrepancy unquantified)"
+                    .to_string(),
+            caveat: Some(
+                "bare-ion ZORA model discrepancy is unquantified; not exact Dirac/QED".to_string(),
+            ),
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: Some(scalar_unc),
+                truncation_unc: None,
+                model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
                 pole_proximity: None,
             }),
         };

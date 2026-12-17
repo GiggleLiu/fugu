@@ -28,9 +28,11 @@ impl AlkaliAtom {
         if idx0 >= ev0.len() || ev0[idx0] >= 0.0 {
             return None;
         }
-        // Always convert external frequency and HFS shift into the FE-DVR reduced-mass Hartree
-        // scale (`2 * R_mu`) so every resonance pole matches `self.level()` (including 1H H-alpha).
-        let mass_scale = HA_TO_CM / self.data.hartree_mu_cm();
+        // Bare-nucleus hydrogenic atoms use exact infinite-mass Hartree units (matching
+        // `ground_imag_pol_with_rpa` and the exact Casimir-Polder `1H` C6 limit); multi-electron
+        // calibrated FE-DVR Hamiltonians are calibrated in reduced-mass Hartree units (`2 * R_mu`).
+        let mass_scale =
+            if self.core.orbitals.is_empty() { 1.0 } else { HA_TO_CM / self.data.hartree_mu_cm() };
         let omega_mu = omega_au * mass_scale;
         let de_hfs_mu = de_hfs_au * mass_scale;
         let e0 = ev0[idx0] + de_hfs_mu;
@@ -94,15 +96,11 @@ impl AlkaliAtom {
             self.data.z_net.max(1),
             lp,
         );
-        let z2 = self.data.z_net_f().powi(2);
-        let e0_ref = if is_nonrel_coulomb {
-            -0.5 * z2 / ((n0 as f64) * (n0 as f64))
-        } else {
-            self.level(n0, l0, j0).energy_au * mass_scale
-        };
-        let e0_shift = (e0 - e0_ref).abs();
+        // Compare box transition gaps against `self.level()` (reduced-mass / Dirac-split energies)
+        // so excited-state poles stay sign- and detuning-consistent with `level()` and SOS fallback.
+        let e0_ref = self.level(n0, l0, j0).energy_au * mass_scale;
         // Reject any pole shifted across omega or whose cavity/model gap shift exceeds tolerance
-        // near resonance (0.1% for bare hydrogenic states, 2% for multi-electron states).
+        // near resonance or for near-degenerate small-gap transitions (including static omega == 0).
         let rel_tol = if self.core.orbitals.is_empty() { 1.0e-3 } else { 2.0e-2 };
         let deg_idx = if is_nonrel_coulomb { n0.checked_sub(lp + 1) } else { None };
         for (m, &em) in evals.iter().enumerate().skip(n_core) {
@@ -113,17 +111,15 @@ impl AlkaliAtom {
                 continue;
             }
             let n_m = m + lp + 1;
-            let e_ref = if is_nonrel_coulomb {
-                -0.5 * z2 / ((n_m as f64) * (n_m as f64))
-            } else {
-                self.level(n_m, lp, jp).energy_au * mass_scale
-            };
+            let e_ref = self.level(n_m, lp, jp).energy_au * mass_scale;
             let gap_box = em - e0;
             let gap_ref = e_ref - e0_ref;
-            let shift = (gap_box - gap_ref).abs().max(e0_shift);
+            let shift = (gap_box - gap_ref).abs();
+            let near_degenerate = gap_ref.abs() < 0.05 * e0_ref.abs();
             // High-n states far above e0 + omega form part of the discretized continuum pseudospectrum
             // whose Gauss-quadrature sum converges exponentially with r_max; reject whenever a pole
-            // crosses omega (sign flip) or approaches resonance with an unconverged gap shift.
+            // crosses omega (sign flip), is near-degenerate with an inaccurate gap (even at omega=0),
+            // or approaches resonance with an unconverged gap shift.
             for sign in [1.0_f64, -1.0_f64] {
                 let d_box = gap_box - sign * omega_mu;
                 let d_ref = gap_ref - sign * omega_mu;
@@ -131,8 +127,8 @@ impl AlkaliAtom {
                     return false;
                 }
                 let det = d_ref.abs().min(d_box.abs());
-                if omega_mu > 0.0 && det < 0.25 * gap_ref.abs().max(1.0e-6) && shift > rel_tol * det
-                {
+                let near_resonant = omega_mu > 0.0 && det < 0.25 * gap_ref.abs().max(1.0e-6);
+                if (near_resonant || near_degenerate) && shift > rel_tol * det {
                     return false;
                 }
             }
@@ -196,7 +192,10 @@ impl AlkaliAtom {
                     h_owned = self.build_channel_hamiltonian(lp, jp, rho_ch);
                     &h_owned
                 };
-                if !is_ground || (self.core.orbitals.is_empty() && omega_mu > 0.0) {
+                // Ground state (`is_ground`) always retains continuum-complete Sternheimer
+                // (never falling back to Rydberg sum-rule subtraction whose `-1/omega^2` term
+                // has the wrong sign below threshold, e.g. 1H 1S at 105 nm).
+                if !is_ground {
                     let evals_owned;
                     let evals_ch: &[f64] = if let Some((ev_p, _)) = self.low_spec.get(&(lp, kap)) {
                         ev_p
@@ -927,7 +926,13 @@ impl AlkaliAtom {
                 };
                 Method::extend(&mut methods, [Method::SternheimerRpa]);
                 let method = if l == 0 {
-                    "sternheimer_rpa_continuum"
+                    if self.core.orbitals.is_empty() && !self.uses_nonrel_coulomb() {
+                        "sternheimer_rpa_continuum_zora"
+                    } else {
+                        "sternheimer_rpa_continuum"
+                    }
+                } else if self.uses_nonrel_coulomb() {
+                    "sternheimer_rpa_continuum_hydrogenic_excited"
                 } else {
                     "sternheimer_rpa_continuum_excited"
                 };
