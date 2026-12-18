@@ -246,6 +246,21 @@ impl AlkaliAtom {
         Some((idx0, e0_use, omega_use, mu_scale, z2))
     }
 
+    /// Whether channel `(l, j)`'s FE-DVR Hamiltonian was actually calibrated against
+    /// `self.level(n_base(l), l, j)` (`low_n_anchors` for `l <= 2`, or DFCP+Bloch for `l == 3`).
+    fn channel_uses_calibrated_target(&self, l: usize, j: f64) -> bool {
+        if !self.calibrate_brueckner || self.core.orbitals.is_empty() {
+            return false;
+        }
+        if l <= 2 {
+            let n0 = self.data.n_base(l);
+            let lbl = format!("{}{}{}/2", n0, l_letter(l), (2.0 * j).round() as i32);
+            self.data.quantum_defects.as_ref().is_some_and(|qd| qd.low_n_anchors.contains_key(&lbl))
+        } else {
+            true
+        }
+    }
+
     /// Calibration and model provenance methods actually used for channel `(l, j)` in low-`n`
     /// Sternheimer polarizability.
     fn sternheimer_channel_methods(&self, l: usize, j: f64) -> Vec<Method> {
@@ -257,20 +272,7 @@ impl AlkaliAtom {
         if l > 2 {
             methods.push(Method::OneElectronModelPotential);
         }
-        if !self.calibrate_brueckner {
-            return methods;
-        }
-        if l <= 2 {
-            let lbl = format!("{}{}{}/2", n0, l_letter(l), (2.0 * j).round() as i32);
-            let has_anchor = self
-                .data
-                .quantum_defects
-                .as_ref()
-                .is_some_and(|qd| qd.low_n_anchors.contains_key(&lbl));
-            if has_anchor {
-                Method::extend(&mut methods, self.level(n0, l, j).methods);
-            }
-        } else {
+        if self.channel_uses_calibrated_target(l, j) {
             Method::extend(&mut methods, self.level(n0, l, j).methods);
         }
         methods
@@ -394,11 +396,16 @@ impl AlkaliAtom {
         let mut pole_sensitivity = 0.0_f64;
         let mut cal_energy_unc_sq = 0.0_f64;
         let mut cal_caveats: Vec<(f64, String)> = Vec::new();
-        let sigma_e0_ha = if self.calibrate_brueckner && !is_bare {
+        let (sigma_e0_ha, e0_caveat) = if self.channel_uses_calibrated_target(l, j) {
             let lv0 = self.level(n, l, j);
-            crate::uncertainty::alkali_level_unc(&self.data, &lv0).binding_energy_cm_unc / HA_TO_CM
+            let u0 = crate::uncertainty::alkali_level_unc(&self.data, &lv0);
+            let lbl0 = format!("{}{}{}/2", n, l_letter(l), (2.0 * j).round() as i32);
+            (
+                u0.binding_energy_cm_unc / HA_TO_CM,
+                u0.caveat.map(|c| format!("{lbl0} calibration target: {c}")),
+            )
         } else {
-            0.0
+            (0.0, None)
         };
 
         for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
@@ -719,13 +726,13 @@ impl AlkaliAtom {
                 cancel_scale += c_scalar * (scale_p + scale_m);
                 let ch_sens_mu = c_scalar * (d_dot_p_de + d_dot_m_de);
                 pole_sensitivity += ch_sens_mu;
-                if self.calibrate_brueckner && !is_bare {
+                if self.channel_uses_calibrated_target(lp, jp) {
                     let n_ch = self.data.n_base(lp);
                     let lv_ch = self.level(n_ch, lp, jp);
                     let u_ch = crate::uncertainty::alkali_level_unc(&self.data, &lv_ch);
                     let sigma_e_ch_ha = u_ch.binding_energy_cm_unc / HA_TO_CM;
                     let ch_sens_phys = ch_sens_mu * pol_scale * freq_scale;
-                    let ch_cal_unc = ch_sens_phys * sigma_e0_ha.hypot(sigma_e_ch_ha);
+                    let ch_cal_unc = ch_sens_phys * sigma_e_ch_ha;
                     cal_energy_unc_sq += ch_cal_unc * ch_cal_unc;
                     if let Some(cav) = u_ch.caveat {
                         let lbl_ch =
@@ -760,6 +767,16 @@ impl AlkaliAtom {
         let min_detuning_phys =
             (min_detuning_au / freq_scale).is_finite().then_some(min_detuning_au / freq_scale);
         let pole_sens_phys = pole_sensitivity * pol_scale * freq_scale;
+        // Propagate the shared initial-state energy uncertainty `sigma_e0_ha` coherently across
+        // all dipole channels (`d alpha / d E_0 = sum_{lp,jp} ch_sens_phys`), then combine in
+        // quadrature with independent intermediate-channel calibration uncertainties.
+        if sigma_e0_ha > 0.0 {
+            let e0_cal_unc = pole_sens_phys * sigma_e0_ha;
+            cal_energy_unc_sq += e0_cal_unc * e0_cal_unc;
+            if let Some(cav0) = e0_caveat {
+                cal_caveats.push((e0_cal_unc, cav0));
+            }
+        }
         let cal_unc = cal_energy_unc_sq.sqrt();
         let total_scalar = alpha_val + alpha_core;
         let resp_scale = total_scalar.abs().max(cancel_scale);

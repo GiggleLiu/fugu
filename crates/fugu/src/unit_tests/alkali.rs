@@ -867,6 +867,18 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         (an_sens - fd_sens).abs() <= 1.0e-4 * fd_sens,
         "excited 1H pole_sensitivity_au_per_ha ({an_sens:.8e}) must match physical-frequency fd ({fd_sens:.8e}) with mu_scale^4"
     );
+    // Verify coherent shared initial-state energy derivative `d alpha / d E_0 == sum_ch d alpha_ch / d E_0`
+    // against a simultaneous initial-state energy perturbation `de_hfs_au = +-1e-9` across both P channels.
+    let de0_fd = 1.0e-9;
+    let p1s_0 = h.low_n_dynamic_pol_full_au(1, 0, 0.5, 0.05, 0.0).unwrap();
+    let p1s_p = h.low_n_dynamic_pol_full_au(1, 0, 0.5, 0.05, de0_fd).unwrap();
+    let p1s_m = h.low_n_dynamic_pol_full_au(1, 0, 0.5, 0.05, -de0_fd).unwrap();
+    let fd_de0 = (p1s_p.alpha_scalar - p1s_m.alpha_scalar) / (2.0 * de0_fd);
+    let an_de0 = p1s_0.pole_sensitivity_au_per_ha.unwrap();
+    assert!(
+        (an_de0 - fd_de0).abs() <= 1.0e-5 * fd_de0,
+        "shared d alpha / d E_0 ({an_de0:.8e}) must match simultaneous initial-energy fd ({fd_de0:.8e})"
+    );
 
     // Exact ground-state 1H 1S Lyman poles (infinite-mass Hartree scale matching `1S` Sternheimer)
     // must likewise be flagged unresolved across both low-n and high-n Rydberg lines (n = 2..70).
@@ -1135,6 +1147,10 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     assert!(na_hi_a0.is_nan());
     // Excited-alkali uncertainty near a dynamic tune-out zero (opposing 3P->3S and 3P->3D/4S
     // channels) must scale with `cancellation_scale_au` rather than collapsing to `core_unc`.
+    // Also verify uncalibrated channels (without low_n_anchors) do not leak Ritz extrapolation caveats.
+    let na_3p_dc = na.polarizability(3, 1, 1.5, None, 0.0);
+    let unc_na_dc = crate::uncertainty::polarizability_unc(3, &na_3p_dc);
+    assert_eq!(unc_na_dc.components.as_ref().unwrap().pole_proximity, None);
     let na_3p_dyn = na.polarizability(3, 1, 1.5, None, 980.0);
     assert_eq!(na_3p_dyn.method, "sternheimer_rpa_continuum_excited");
     let mut na_3p_zero = na_3p_dyn.clone();
