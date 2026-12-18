@@ -902,6 +902,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
     // radial cancellations), flagging `UnresolvedNearPole` whenever pole error exceeds baseline.
     let cal_unc =
         pol.calibration_energy_unc_au.filter(|u| u.is_finite() && *u > 0.0).unwrap_or(0.0);
+    let model_pole_unc = pol.model_pole_unc_au.filter(|u| u.is_finite() && *u > 0.0).unwrap_or(0.0);
     let pole_detuning_term = |delta_e_pole_au: f64,
                               base_rel: f64,
                               base_unc: f64,
@@ -914,7 +915,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             .map(|s| delta_e_pole_au * s)
             .unwrap_or(0.0);
         let det_unc = det_opt.map_or(0.0, |det| (delta_e_pole_au / det) * scale);
-        let pole_unc = sens_unc.max(det_unc).hypot(cal_unc);
+        let pole_unc = sens_unc.max(det_unc).max(model_pole_unc).hypot(cal_unc);
         let near =
             pole_unc > base_unc || det_opt.is_some_and(|det| delta_e_pole_au / det > base_rel);
         if near {

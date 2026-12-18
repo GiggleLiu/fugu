@@ -56,6 +56,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     min_pole_detuning_au: None,
                     pole_sensitivity_au_per_ha: None,
                     calibration_energy_unc_au: None,
+                    model_pole_unc_au: None,
                     calibration_energy_caveat: None,
                     methods: vec![Method::CiRpa],
                     method: "ab_initio_two_electron_ci_mbpt_rpa".to_string(),

@@ -1370,6 +1370,17 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         let vm = am.polarizability(n_st, l_st, j_st, None, wl_nm).alpha_scalar_au;
         ((vp - vm) / (2.0 * de_ha)).abs()
     };
+    let analytic_sens_map = |atom: &AlkaliAtom,
+                             n_st: usize,
+                             l_st: usize,
+                             j_st: f64,
+                             wl_nm: f64|
+     -> BTreeMap<String, f64> {
+        let omega_au =
+            if wl_nm > 0.0 { fugu_core::constants::wavelength_nm_to_omega_au(wl_nm) } else { 0.0 };
+        let out = atom.low_n_dynamic_pol_full_au(n_st, l_st, j_st, omega_au, 0.0).unwrap();
+        out.cal_sensitivities.into_iter().collect()
+    };
 
     // Static (off-resonant), 1064 nm, near 3P3/2, and near higher radial pole 4P3/2 from 3S1/2.
     let e_3s = na.level(3, 0, 0.5).energy_au;
@@ -1387,24 +1398,30 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         ("3S1/2 static off-resonance", 0.0, false),
         ("3S1/2 @ 1064 nm off-resonance", 1064.0, false),
         ("3S1/2 near 3P3/2", wl_3p32 - 0.5, false),
-        ("3S1/2 near 4P3/2", wl_4p32 - 0.1, true),
+        ("3S1/2 near 4P3/2", wl_4p32 - 0.5, true),
     ] {
         let p = na.polarizability(3, 0, 0.5, None, wl_nm);
         let analytic = p.calibration_energy_unc_au.unwrap();
+        let sens_map = analytic_sens_map(&na, 3, 0, 0.5, wl_nm);
         let fd_3s = fd_anchor("3S1/2", 3, 0, 0.5, wl_nm);
         let fd_3p1 = fd_anchor("3P1/2", 3, 0, 0.5, wl_nm);
         let fd_3p3 = fd_anchor("3P3/2", 3, 0, 0.5, wl_nm);
+        for (k, fd_k) in [("3S1/2", fd_3s), ("3P1/2", fd_3p1), ("3P3/2", fd_3p3)] {
+            let an_k = sens_map[k];
+            let r_k = (an_k - fd_k).abs() / fd_k.max(1.0e-6);
+            assert!(
+                r_k < 0.015,
+                "{tag} anchor {k}: analytic={an_k:.6e} vs FD={fd_k:.6e} (rel={r_k:.4})"
+            );
+        }
         let fd_total =
             ((fd_3s * s_3s).powi(2) + (fd_3p1 * s_3p1).powi(2) + (fd_3p3 * s_3p3).powi(2)).sqrt();
         let rel_err = (analytic - fd_total).abs() / fd_total.max(1.0e-12);
         assert!(
             rel_err < 0.015,
-            "{tag}: analytic cal_unc={analytic:.6e} vs FD={fd_total:.6e} (rel={rel_err:.4}; fd_3s={fd_3s:.3e}, pole_sens={:.3e})",
-            p.pole_sensitivity_au_per_ha.unwrap()
+            "{tag}: analytic cal_unc={analytic:.6e} vs FD={fd_total:.6e} (rel={rel_err:.4})"
         );
         if wl_nm == 0.0 {
-            // Off-resonance at omega = 0, initial-state eigenvector response `d|psi_0>/d(e_3s)`
-            // adds a large (>15%) contribution beyond the energy-denominator derivative `pole_sens`.
             let pole_sens = p.pole_sensitivity_au_per_ha.unwrap();
             assert!(
                 fd_3s > 1.15 * pole_sens,
@@ -1412,7 +1429,6 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
             );
         }
         if require_sub_rigid {
-            // Near higher radial 4P3/2, `3P3/2` sensitivity must be strictly smaller than a rigid shift.
             let rigid_3p3 = p.pole_sensitivity_au_per_ha.unwrap();
             assert!(
                 fd_3p3 < 0.35 * rigid_3p3 && fd_3p1 > 0.0,
@@ -1421,31 +1437,34 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         }
     }
 
-    // 3P1/2 off-resonance (static) AND near 4D3/2: tests initial shared-doublet partner `3P3/2`
-    // wavefunction response (`d|psi_3P1/2>/d(e_3P3/2)`), single-channel S, and unvisited partner `3D5/2`.
+    // 3P1/2 off-resonance (static) AND near 4D3/2:
+    // verifies every individual calibrated anchor including `3P3/2` initial doublet partner,
+    // single-channel `3S1/2`, and unvisited intermediate doublet partner `3D5/2`.
     let e_3p1 = na.level(3, 1, 0.5).energy_au;
     let wl_4d32 = omega_au_to_wavelength_nm((na.level(4, 2, 1.5).energy_au - e_3p1).abs());
-    for (tag, wl_nm) in [("3P1/2 static off-resonance", 0.0), ("3P1/2 near 4D3/2", wl_4d32 - 0.1)] {
+    for (tag, wl_nm) in [("3P1/2 static off-resonance", 0.0), ("3P1/2 near 4D3/2", wl_4d32 - 0.5)] {
         let p_3p = na.polarizability(3, 1, 0.5, None, wl_nm);
         let analytic_3p = p_3p.calibration_energy_unc_au.unwrap();
-        let fd_3p3_partner = fd_anchor("3P3/2", 3, 1, 0.5, wl_nm);
-        if wl_nm == 0.0 {
+        let sens_map = analytic_sens_map(&na, 3, 1, 0.5, wl_nm);
+        let anchors_3p = [
+            ("3P1/2", sig_ha(3, 1, 0.5)),
+            ("3P3/2", sig_ha(3, 1, 1.5)),
+            ("3S1/2", sig_ha(3, 0, 0.5)),
+            ("3D3/2", sig_ha(3, 2, 1.5)),
+            ("3D5/2", sig_ha(3, 2, 2.5)),
+        ];
+        let mut fd_sq = 0.0;
+        for (k, s) in anchors_3p {
+            let fd_k = fd_anchor(k, 3, 1, 0.5, wl_nm);
+            let an_k = sens_map[k];
+            let r_k = (an_k - fd_k).abs() / fd_k.max(1.0e-3);
             assert!(
-                fd_3p3_partner > 1.0,
-                "shared-doublet initial partner 3P3/2 must shift 3P1/2 static polarizability, got {fd_3p3_partner:.3e}"
+                r_k < 0.02,
+                "{tag} anchor {k}: analytic={an_k:.6e} vs FD={fd_k:.6e} (rel={r_k:.4})"
             );
+            fd_sq += (fd_k * s).powi(2);
         }
-        let fd_3p_total = [
-            (fd_anchor("3P1/2", 3, 1, 0.5, wl_nm), sig_ha(3, 1, 0.5)),
-            (fd_3p3_partner, sig_ha(3, 1, 1.5)),
-            (fd_anchor("3S1/2", 3, 1, 0.5, wl_nm), sig_ha(3, 0, 0.5)),
-            (fd_anchor("3D3/2", 3, 1, 0.5, wl_nm), sig_ha(3, 2, 1.5)),
-            (fd_anchor("3D5/2", 3, 1, 0.5, wl_nm), sig_ha(3, 2, 2.5)),
-        ]
-        .into_iter()
-        .map(|(fd, s)| (fd * s).powi(2))
-        .sum::<f64>()
-        .sqrt();
+        let fd_3p_total = fd_sq.sqrt();
         let rel_3p = (analytic_3p - fd_3p_total).abs() / fd_3p_total.max(1.0e-12);
         assert!(
             rel_3p < 0.015,
@@ -1453,11 +1472,38 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         );
     }
 
-    // 3. 88Sr+ DFCP `l = 3` F-channel (`4D5/2` static off-resonance, `4F7/2`, `5F7/2`, and `7F7/2`),
-    // verifying complete cutoff-dependent Hamiltonian differentiation (V_pol + ZORA kinetic operator).
+    // 3. 88Sr+ heavy-ion verification:
+    //   (a) 5S1/2 between 5P and 6P (large fine-structure residual `e_fs_shift`, directly verifying
+    //       the moving fine-structure projector derivative `e_fs_shift * dP_min/dlam` per anchor!),
+    //   (b) 4D5/2 DFCP `l = 3` F-channel (complete ZORA+V_pol Hamiltonian `dh_det`).
     let sr_data = load_atom("88Sr+").unwrap();
     let sr_core = load_or_solve_core_znet(38, 2, &grid, &g_k, None).unwrap();
     let sr = rebuild_atom(sr_data.clone(), &sr_core);
+    let de_sr_cm = 2.0e-2_f64;
+    let de_sr_ha = de_sr_cm / HA_TO_CM;
+    let fd_sr_anchor = |key: &str, n_st: usize, l_st: usize, j_st: f64, wl_nm: f64| -> f64 {
+        let eval = |sign: f64| {
+            let mut d = sr_data.clone();
+            d.quantum_defects.as_mut().unwrap().low_n_anchors.get_mut(key).unwrap().0 -=
+                sign * de_sr_cm;
+            let a = rebuild_atom(d, &sr_core);
+            a.polarizability(n_st, l_st, j_st, None, wl_nm).alpha_scalar_au
+        };
+        ((eval(1.0) - eval(-1.0)) / (2.0 * de_sr_ha)).abs()
+    };
+    // Test 88Sr+ 5S1/2 at 300 nm (between 5P at 408/422 nm and 6P at 177 nm, strong 5P+6P overlap
+    // where `e_fs_shift * dP_min/dlam` contributes cleanly to individual `5P1/2` and `5P3/2` derivatives).
+    let sr_5s_sens = analytic_sens_map(&sr, 5, 0, 0.5, 300.0);
+    for key in ["5S1/2", "5P1/2", "5P3/2"] {
+        let fd_k = fd_sr_anchor(key, 5, 0, 0.5, 300.0);
+        let an_k = sr_5s_sens[key];
+        let r_k = (an_k - fd_k).abs() / fd_k.max(1.0e-3);
+        assert!(
+            r_k < 0.01,
+            "Sr+ 5S1/2 @ 300 nm anchor {key}: analytic={an_k:.6e} vs FD={fd_k:.6e} (rel={r_k:.4})"
+        );
+    }
+
     let e_4d5 = sr.level(4, 2, 2.5).energy_au;
     let wl_4f7 = omega_au_to_wavelength_nm((sr.level(4, 3, 3.5).energy_au - e_4d5).abs());
     let wl_5f7 = omega_au_to_wavelength_nm((sr.level(5, 3, 3.5).energy_au - e_4d5).abs());
@@ -1467,8 +1513,6 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         / HA_TO_CM;
 
     // Pre-build `+-de_cm` shifted `4F7/2` `AlkaliAtom`s once (reusing S/P/D channels).
-    let de_sr_cm = 2.0e-2_f64;
-    let de_sr_ha = de_sr_cm / HA_TO_CM;
     let eb_4f7_base = -sr.level(4, 3, 3.5).energy_au * HA_TO_CM;
     let make_sr_f = |sign: f64| {
         let mut a = sr.clone();
@@ -1499,7 +1543,6 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         let analytic = p.calibration_energy_unc_au.unwrap();
         let fd_4f = fd_sr_4f7(wl_nm);
         let fd_4f_unc = fd_4f * s_4f7;
-        // `4F7/2` Ritz truncation unc (~3 cm^-1) dominates all anchored 5P/4D uncertainties (>100x).
         let rel_err = (analytic - fd_4f_unc).abs() / fd_4f_unc.max(1.0e-12);
         assert!(
             rel_err < 0.02,
@@ -1528,6 +1571,85 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         off_diag_max > 0.0,
         "calibrated F-channel dh_det must include nonzero off-diagonal ZORA kinetic derivatives"
     );
+}
+
+#[test]
+fn test_excited_sternheimer_guards_unpinned_higher_shell_resonances() {
+    // Verify that unpinned higher-shell measured/Ritz resonances (`n > n_base(lp)`) are uniformly
+    // guarded without breaking TRK consistency in `H`: the exact resonance AND the wrong-sign band
+    // `det_known <= 2 * pole_offset` are explicitly rejected as `sternheimer_rpa_unresolved_pole`,
+    // while wavelengths outside `2 * pole_offset` return the guaranteed right sign with
+    // `model_pole_unc_au` propagated into `alpha_scalar_au_unc` and `UnresolvedNearPole`.
+    let data = load_atom("87Rb").unwrap();
+    let edges = FeDvr::graded_edges(55.0, 8, 6, 0.005, 6.0, 1.4);
+    let grid = FeDvr::new(edges, 7, true);
+    let g_k = grid.build_poisson_kernels(6);
+    let core = load_or_solve_core_znet(37, 1, &grid, &g_k, None).unwrap();
+    let mut rb = AlkaliAtom {
+        data,
+        grid,
+        g_k,
+        core,
+        rho_by_lj: BTreeMap::new(),
+        low_spec: BTreeMap::new(),
+        h_by_lj: BTreeMap::new(),
+        h_df_by_lj: BTreeMap::new(),
+        rho_dfcp_by_lj: BTreeMap::new(),
+        f_spec: CachedFChannels::default(),
+        calibrate_brueckner: true,
+        cache_dir: None,
+    };
+    rb.calibrate_low_channels();
+
+    // 1. Measured higher-shell anchor `87Rb 5P3/2 -> 5D5/2` (775.9788815441854 nm) and wrong-sign
+    // gap (`-0.5 nm`, between measured and model 5D5/2 poles) must both reject explicitly.
+    let e_5p3 = rb.level(5, 1, 1.5).energy_au;
+    let wl_5d5 = omega_au_to_wavelength_nm((rb.level(5, 2, 2.5).energy_au - e_5p3).abs());
+    for (lbl, wl) in [("exact 5D5/2", wl_5d5), ("wrong-sign gap", wl_5d5 - 0.5)] {
+        let p = rb.polarizability(5, 1, 1.5, None, wl);
+        assert_eq!(
+            p.method, "sternheimer_rpa_unresolved_pole",
+            "87Rb 5P3/2 @ {lbl} ({wl} nm) must reject as unresolved pole, got alpha={} det={:?}",
+            p.alpha_scalar_au, p.min_pole_detuning_au
+        );
+        assert!(p.alpha_scalar_au.is_infinite() && p.check_finite().is_err());
+    }
+
+    // Outside `2 * pole_offset` (~2.6 nm): `+3.2 nm` red / `-3.2 nm` blue are finite with honest
+    // propagated `model_pole_unc_au` flagging `UnresolvedNearPole` (and the dispersion jump across
+    // `5D5/2` keeps `p_red > p_blue`, even atop the strong positive D2 `5S1/2` background at 780 nm).
+    let p_red = rb.polarizability(5, 1, 1.5, None, wl_5d5 + 3.2);
+    let p_blue = rb.polarizability(5, 1, 1.5, None, wl_5d5 - 3.2);
+    assert!(
+        p_red.alpha_scalar_au.is_finite()
+            && p_blue.alpha_scalar_au.is_finite()
+            && p_red.alpha_scalar_au > p_blue.alpha_scalar_au + 1.0e3,
+        "5P3/2 outside 5D5/2 guard must be finite with positive red-minus-blue dispersion, got red={} blue={}",
+        p_red.alpha_scalar_au,
+        p_blue.alpha_scalar_au
+    );
+    assert!(p_red.model_pole_unc_au.is_some_and(|u| u > 0.0));
+    assert!(p_blue.model_pole_unc_au.is_some_and(|u| u > 0.0));
+    let u_red = crate::uncertainty::polarizability_unc(5, &p_red);
+    assert_eq!(
+        u_red.components.as_ref().unwrap().pole_proximity,
+        Some(crate::uncertainty::PoleProximityStatus::UnresolvedNearPole)
+    );
+    let u_blue = crate::uncertainty::polarizability_unc(5, &p_blue);
+    assert_eq!(
+        u_blue.components.as_ref().unwrap().pole_proximity,
+        Some(crate::uncertainty::PoleProximityStatus::UnresolvedNearPole)
+    );
+
+    // 2. Unpinned higher-shell Ritz resonance `87Rb 5P3/2 -> 8D5/2`: must also reject explicitly.
+    let wl_8d5 = omega_au_to_wavelength_nm((rb.level(8, 2, 2.5).energy_au - e_5p3).abs());
+    let p_8d = rb.polarizability(5, 1, 1.5, None, wl_8d5);
+    assert_eq!(
+        p_8d.method, "sternheimer_rpa_unresolved_pole",
+        "87Rb 5P3/2 @ unpinned Ritz 8D5/2 ({wl_8d5} nm) must reject as unresolved pole, got alpha={}",
+        p_8d.alpha_scalar_au
+    );
+    assert!(p_8d.alpha_scalar_au.is_infinite() && p_8d.check_finite().is_err());
 }
 
 #[test]

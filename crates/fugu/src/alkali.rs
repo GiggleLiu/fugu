@@ -137,6 +137,10 @@ pub struct PolarizabilityResult {
     /// energy uncertainties (e.g. out-of-domain Ritz extrapolations for F channels).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub calibration_energy_unc_au: Option<f64>,
+    /// Scalar polarizability uncertainty (`a0^3`) propagated from uncalibrated model-vs-catalog
+    /// pole-position offsets near unpinned higher-shell resonances.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_pole_unc_au: Option<f64>,
     /// Extrapolation or calibration-target caveat propagated from intermediate channels.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub calibration_energy_caveat: Option<String>,
