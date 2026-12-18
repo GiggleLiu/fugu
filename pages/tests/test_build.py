@@ -37,6 +37,16 @@ class HomeBuildTest(unittest.TestCase):
         self.assertEqual(self.proc.returncode, 0, self.proc.stderr)
         self.assertIn("not built", self.html)
 
+    def test_shared_header_links_to_github_and_uses_published_logo(self):
+        logo = self.out / "fugu-logo.svg"
+        self.assertEqual(logo.read_bytes(), (ROOT / "assets" / logo.name).read_bytes())
+        for page in self.out.rglob("*.html"):
+            with self.subTest(page=page):
+                header = page.read_text(encoding="utf-8").split("</header>", 1)[0]
+                self.assertIn('href="https://github.com/GiggleLiu/fugu"', header)
+                src = re.search(r'<img class="mark" src="([^"]+)"', header).group(1)
+                self.assertEqual((page.parent / src).resolve(), logo.resolve())
+
     def test_top_nav_has_two_tabs_without_catalog_or_standalone_calculator(self):
         nav = re.search(r'<nav class="site-nav"[^>]*>(.*?)</nav>', self.html, re.S).group(1)
         self.assertIn("Releases &amp; Docs", nav)
