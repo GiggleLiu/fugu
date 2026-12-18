@@ -153,4 +153,21 @@ fn test_outer_boundary_uv_and_fedvr_free_right_extension() {
         }
         assert!(max_z_err < 1.0e-13, "ZORA outer-ext max err = {max_z_err:.3e}");
     }
+
+    // Verify `outer_boundary_uv_norm_numerov_znet` exterior L^2 integral against exact analytic
+    // hydrogen 1s (`u(r) = 2 r e^{-r}`, `int_{r0}^inf u^2 dr = (2 r0^2 + 2 r0 + 1) e^{-2 r0}`).
+    let r0 = 3.5_f64;
+    let (u_b, up_b, ext_l2) = outer_boundary_uv_norm_numerov_znet(-0.5, 0, r0, 0.0, 0.0, 1.0);
+    let u_ex = 2.0 * r0 * (-r0).exp();
+    let up_ex = 2.0 * (1.0 - r0) * (-r0).exp();
+    let int_ex = (2.0 * r0 * r0 + 2.0 * r0 + 1.0) * (-2.0 * r0).exp();
+    let ext_l2_ex = int_ex / (u_ex * u_ex + up_ex * up_ex);
+    assert!(
+        (u_b.hypot(up_b) - 1.0).abs() < 1.0e-14,
+        "boundary pair not unit-normalized: ({u_b}, {up_b})"
+    );
+    assert!(
+        (ext_l2 - ext_l2_ex).abs() <= 1.0e-7 * ext_l2_ex,
+        "exterior L^2 norm {ext_l2:.10e} != exact {ext_l2_ex:.10e}"
+    );
 }

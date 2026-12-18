@@ -521,20 +521,21 @@ pub fn radial_e2_rydberg_znet(
     radial_rk_rydberg_znet(nu1, l1, nu2, l2, 2, alpha_d, z_net)
 }
 
-/// Exact inward Chawla-Numerov boundary pair `(u(r0), u'(r0))` normalized to unit Euclidean norm
-/// (`u^2 + u'^2 = 1`) at matching radius `r0` for the outer Coulomb-plus-polarization potential
-/// `V_out(r) = -z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`.
+/// Exact inward Chawla-Numerov boundary triple `(u(r0), u'(r0), ext_l2)` normalized to unit
+/// Euclidean boundary norm (`u^2 + u'^2 = 1`) at matching radius `r0` for the outer
+/// Coulomb-plus-polarization potential `V_out(r) = -z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`.
 ///
-/// Unlike a raw log-derivative `u'(r0)/u(r0)`, returning the unit-normalized pair remains smooth
-/// and finite even when the decaying outer solution has a node `u(r0) = 0`.
-pub fn outer_boundary_uv_numerov_znet(
+/// `ext_l2 = int_{r0}^{infinity} u(r)^2 dr` is the exact exterior `L^2` norm of the same
+/// unit-normalized decaying solution, enabling exact Green's-function response derivatives
+/// `d<rhs|(H-E)^-1|rhs>/dE = ||psi^(1)||_{L^2[0, inf)}^2` even across nodes `u(r0) = 0`.
+pub fn outer_boundary_uv_norm_numerov_znet(
     e_au: f64,
     l: usize,
     r0: f64,
     alpha_d: f64,
     alpha_q_eff: f64,
     z_net: f64,
-) -> (f64, f64) {
+) -> (f64, f64, f64) {
     const B1: f64 = 1.0 / 60.0;
     const BH: f64 = 4.0 / 15.0;
     const B0: f64 = 13.0 / 30.0;
@@ -572,10 +573,12 @@ pub fn outer_boundary_uv_numerov_znet(
     };
 
     let mut yp = 0.0;
-    let mut yc = 1.0e-100;
+    let mut yc = 1.0e-50;
     let mut gp = eval_g(x_max);
     let mut gc = eval_g(x_max - hx);
     let mut ghp = eval_g(x_max - 0.5 * hx);
+    let xc0 = x_max - hx;
+    let mut norm_acc = 2.0 * xc0 * xc0 * yc * yc * hx;
     let (mut y_p2, mut y_p1, mut y_0) = (0.0, 0.0, 0.0);
     let (mut g_p2, mut g_p1) = (0.0, 0.0);
 
@@ -584,17 +587,22 @@ pub fn outer_boundary_uv_numerov_znet(
         let gm = eval_g(xm);
         let ghm = eval_g(xm + 0.5 * hx);
         let mut yn = chawla_step(yp, yc, gp, gc, gm, ghp, ghm);
-        // Keep the final symmetric stencil (`x0 - 2h .. x0 + 2h`) on a single scale.
+        // Keep the final symmetric stencil (`x0 - 2h .. x0 + 2h`) on a single scale while
+        // rescaling `norm_acc` quadratically (bounded inside [1e-200, 1e200]).
         if i > 2 {
             let ay = yn.abs();
-            if ay > 1.0e100 {
-                yn *= 1.0e-100;
-                yc *= 1.0e-100;
-            } else if ay > 0.0 && ay < 1.0e-100 {
-                yn *= 1.0e100;
-                yc *= 1.0e100;
+            if ay > 1.0e50 {
+                yn *= 1.0e-50;
+                yc *= 1.0e-50;
+                norm_acc *= 1.0e-100;
+            } else if ay > 0.0 && ay < 1.0e-50 {
+                yn *= 1.0e50;
+                yc *= 1.0e50;
+                norm_acc *= 1.0e100;
             }
         }
+        let w_trap = if i == 1 { 0.5 } else { 1.0 };
+        norm_acc += w_trap * 2.0 * xm * xm * yn * yn * hx;
         if i == 2 {
             y_p2 = yc;
             g_p2 = gc;
@@ -636,16 +644,39 @@ pub fn outer_boundary_uv_numerov_znet(
     } else {
         (y_p1 - y_0) / hx
     };
+    // Euler-Maclaurin O(h^4) endpoint correction for `f(x) = 2 x^2 y(x)^2` at `x0` (`f'(x_max) = 0`).
+    let df_dx0 = 4.0 * x0 * y_0 * (y_0 + x0 * dy_dx0);
+    let norm_corr = (norm_acc + (h2 / 12.0) * df_dx0).max(0.0);
     // u(r) = sqrt(x) * y(x) => u'(r) = (0.5 / sqrt(x)) * (0.5 * y(x) / x + dy/dx).
-    // Cancel the common factor sqrt(x0) before unit normalization.
+    // Cancel the common factor sqrt(x0) before unit normalization, and divide `norm_corr` by
+    // `x0 * norm^2` to recover `int_{r0}^inf (u(r) / ||(u(r0), u'(r0))||)^2 dr`.
     let u_raw = y_0;
     let up_raw = (0.5 / x0) * (0.5 * y_0 / x0 + dy_dx0);
     let norm = u_raw.hypot(up_raw);
     if norm > 0.0 {
-        (u_raw / norm, up_raw / norm)
+        let ext_l2 = norm_corr / (x0 * norm * norm);
+        (u_raw / norm, up_raw / norm, ext_l2)
     } else {
-        (0.0, 1.0)
+        (0.0, 1.0, 0.0)
     }
+}
+
+/// Exact inward Chawla-Numerov boundary pair `(u(r0), u'(r0))` normalized to unit Euclidean norm
+/// (`u^2 + u'^2 = 1`) at matching radius `r0` for the outer Coulomb-plus-polarization potential
+/// `V_out(r) = -z_net/r - alpha_d/(2 r^4) - alpha_q/(2 r^6)`.
+///
+/// Unlike a raw log-derivative `u'(r0)/u(r0)`, returning the unit-normalized pair remains smooth
+/// and finite even when the decaying outer solution has a node `u(r0) = 0`.
+pub fn outer_boundary_uv_numerov_znet(
+    e_au: f64,
+    l: usize,
+    r0: f64,
+    alpha_d: f64,
+    alpha_q_eff: f64,
+    z_net: f64,
+) -> (f64, f64) {
+    let (u, up, _) = outer_boundary_uv_norm_numerov_znet(e_au, l, r0, alpha_d, alpha_q_eff, z_net);
+    (u, up)
 }
 
 /// Exact inward Numerov log-derivative `u'(r0) / u(r0)` at matching radius `r0` for the

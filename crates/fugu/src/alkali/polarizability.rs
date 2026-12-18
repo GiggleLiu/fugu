@@ -118,6 +118,7 @@ pub(crate) struct LowNSternheimerOut {
     pub alpha_core: f64,
     pub cancel_scale: f64,
     pub min_detuning_au: Option<f64>,
+    pub pole_sensitivity_au_per_ha: Option<f64>,
 }
 
 impl LowNSternheimerOut {
@@ -129,6 +130,7 @@ impl LowNSternheimerOut {
             alpha_core,
             cancel_scale: f64::NAN,
             min_detuning_au: None,
+            pole_sensitivity_au_per_ha: None,
         }
     }
 
@@ -140,6 +142,7 @@ impl LowNSternheimerOut {
             alpha_core,
             cancel_scale: f64::INFINITY,
             min_detuning_au: Some(0.0),
+            pole_sensitivity_au_per_ha: Some(f64::INFINITY),
         }
     }
 }
@@ -380,6 +383,7 @@ impl AlkaliAtom {
         let mut alpha_ten = 0.0;
         let mut cancel_scale = alpha_core.abs();
         let mut min_detuning_au = f64::INFINITY;
+        let mut pole_sensitivity = 0.0_f64;
 
         for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
             for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
@@ -584,13 +588,14 @@ impl AlkaliAtom {
                     }
                 }
 
-                let apply_bloch = |m: &mut Mat<f64>, e_eval: f64| {
+                let apply_bloch = |m: &mut Mat<f64>, e_eval: f64| -> (f64, f64, f64) {
                     for i in 0..n_ext {
                         m[(i, i)] -= e_eval;
                     }
-                    let (u_b, up_b) = fugu_core::numerov::outer_boundary_uv_numerov_znet(
-                        e_eval, lp, r_ext, ad_out, aq_out, z_net_f,
-                    );
+                    let (u_b, up_b, ext_l2) =
+                        fugu_core::numerov::outer_boundary_uv_norm_numerov_znet(
+                            e_eval, lp, r_ext, ad_out, aq_out, z_net_f,
+                        );
                     // Regularized Bloch boundary row `N`:
                     //   u_b * [(H_free - E) c]_N - (m_b / (2 w_b)) * (up_b + kap_r * u_b) * c_N = 0.
                     // Smooth and non-singular even when `u_b == 0` (outer node at `r = r_ext`).
@@ -598,17 +603,24 @@ impl AlkaliAtom {
                         m[(n_in, col)] *= u_b;
                     }
                     m[(n_in, n_in)] -= (0.5 * m_b / w_b) * (up_b + kap_r * u_b);
+                    (u_b, up_b, ext_l2)
                 };
 
-                // Solve `M(E) x = rhs` and test pole singularity via one inverse-power step
-                // `M(E) y = x_hat` (with `x_hat[N] = 0`, reusing LU). Inside `[0, r_ext]`,
-                // `||y[0..n_in]||_2 ~= p_in(E) / |E_pole - E|`, where the WKB interior fraction
-                // `p_in(E) ~= min(1, (2/pi) * (r_ext * |E| / z_net)^(3/2))` accounts for Rydberg
-                // states whose turning point `z_net / |E|` extends beyond `r_ext`.
-                let solve_checked = |m: &Mat<f64>, e_eval: f64| -> Option<(Col<f64>, f64)> {
+                // Solve `M(E) x = rhs`, test pole singularity via one inverse-power step
+                // `M(E) y = x_hat` (with `x_hat[N] = 0`, reusing LU), and evaluate the exact
+                // Green's-function response derivative `d(rhs^T x)/dE = ||psi^(1)||_{L^2[0, inf)}^2`
+                // (sum of interior FE-DVR norm and exact Numerov exterior tail norm, immune to
+                // same-channel radial cancellations).
+                let solve_checked = |m: &Mat<f64>,
+                                     e_eval: f64,
+                                     u_b: f64,
+                                     up_b: f64,
+                                     ext_l2: f64|
+                 -> Option<(Col<f64>, f64, f64)> {
                     let lu = crate::linalg::LuFactor::new(m);
                     let x = lu.solve_vec(&rhs_ext)?;
-                    let x_in_norm = (0..n_in).map(|i| x[i] * x[i]).sum::<f64>().sqrt();
+                    let x_in_l2: f64 = (0..n_in).map(|i| x[i] * x[i]).sum();
+                    let x_in_norm = x_in_l2.sqrt();
                     if !x_in_norm.is_finite() {
                         return None;
                     }
@@ -632,36 +644,64 @@ impl AlkaliAtom {
                             return None;
                         }
                     }
-                    Some((x, detuning_est))
+                    let amp_ext = if u_b.abs() >= up_b.abs() {
+                        x[n_in] / (w_b.sqrt() * u_b)
+                    } else {
+                        let mut r_n = -e_eval * x[n_in];
+                        for col in 0..n_ext {
+                            r_n += h_free[(n_in, col)] * x[col];
+                        }
+                        (2.0 * w_b.sqrt() / (m_b * up_b))
+                            * (r_n - (0.5 * m_b / w_b) * kap_r * x[n_in])
+                    };
+                    let d_dot_de = x_in_l2 + x[n_in] * x[n_in] + amp_ext * amp_ext * ext_l2;
+                    Some((x, detuning_est, d_dot_de))
                 };
 
                 let e_plus = e0 + omega_abs;
-                apply_bloch(&mut m_plus, e_plus);
-                let Some((x_p, det_p)) = solve_checked(&m_plus, e_plus) else {
+                let (u_p, up_p, ext_p) = apply_bloch(&mut m_plus, e_plus);
+                let Some((x_p, det_p, d_dot_p_de)) =
+                    solve_checked(&m_plus, e_plus, u_p, up_p, ext_p)
+                else {
                     return Some(LowNSternheimerOut::unresolved_pole(alpha_core));
                 };
                 min_detuning_au = min_detuning_au.min(det_p);
-                let x_m = if omega_abs < 1.0e-14 {
-                    x_p.clone()
+                let (x_m, det_m, d_dot_m_de) = if omega_abs < 1.0e-14 {
+                    (x_p.clone(), det_p, d_dot_p_de)
                 } else {
                     let e_minus = e0 - omega_abs;
-                    apply_bloch(&mut m_minus, e_minus);
-                    let Some((xm, det_m)) = solve_checked(&m_minus, e_minus) else {
+                    let (u_m, up_m, ext_m) = apply_bloch(&mut m_minus, e_minus);
+                    let Some(res_m) = solve_checked(&m_minus, e_minus, u_m, up_m, ext_m) else {
                         return Some(LowNSternheimerOut::unresolved_pole(alpha_core));
                     };
-                    min_detuning_au = min_detuning_au.min(det_m);
-                    xm
+                    min_detuning_au = min_detuning_au.min(res_m.1);
+                    res_m
                 };
 
                 let dot_p = crate::linalg::dot(rhs_ext.as_ref(), x_p.as_ref());
                 let dot_m = crate::linalg::dot(rhs_ext.as_ref(), x_m.as_ref());
-                if !dot_p.is_finite() || !dot_m.is_finite() {
+                if !dot_p.is_finite()
+                    || !dot_m.is_finite()
+                    || !d_dot_p_de.is_finite()
+                    || !d_dot_m_de.is_finite()
+                {
                     return Some(LowNSternheimerOut::unresolved_pole(alpha_core));
                 }
 
                 let ch_s = c_scalar * (dot_p + dot_m);
                 alpha_val += ch_s;
-                cancel_scale += c_scalar * (dot_p.abs() + dot_m.abs());
+                let scale_p = if det_p.is_finite() {
+                    dot_p.abs().max(d_dot_p_de * det_p)
+                } else {
+                    dot_p.abs()
+                };
+                let scale_m = if det_m.is_finite() {
+                    dot_m.abs().max(d_dot_m_de * det_m)
+                } else {
+                    dot_m.abs()
+                };
+                cancel_scale += c_scalar * (scale_p + scale_m);
+                pole_sensitivity += c_scalar * (d_dot_p_de + d_dot_m_de);
                 if omega_abs > 0.0 {
                     alpha_vec += 0.5 * c_vec * (dot_p - dot_m);
                 }
@@ -682,6 +722,7 @@ impl AlkaliAtom {
             alpha_vec *= s3;
             alpha_ten *= s3;
             cancel_scale *= s3;
+            pole_sensitivity *= s3;
         }
 
         Some(LowNSternheimerOut {
@@ -691,6 +732,7 @@ impl AlkaliAtom {
             alpha_core,
             cancel_scale,
             min_detuning_au: min_detuning_au.is_finite().then_some(min_detuning_au),
+            pole_sensitivity_au_per_ha: pole_sensitivity.is_finite().then_some(pole_sensitivity),
         })
     }
 
@@ -1301,6 +1343,7 @@ impl AlkaliAtom {
                     alpha_core_au: out.alpha_core,
                     cancellation_scale_au: out.cancel_scale,
                     min_pole_detuning_au: out.min_detuning_au,
+                    pole_sensitivity_au_per_ha: out.pole_sensitivity_au_per_ha,
                     methods,
                     method: method.to_string(),
                 };
@@ -1320,6 +1363,7 @@ impl AlkaliAtom {
             alpha_core_au: a_core,
             cancellation_scale_au: alpha_scalar.abs(),
             min_pole_detuning_au: None,
+            pole_sensitivity_au_per_ha: None,
             methods,
             method: method.to_string(),
         }

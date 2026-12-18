@@ -128,6 +128,11 @@ pub struct PolarizabilityResult {
     /// solved continuum Sternheimer channels, used to propagate near-pole numerical error.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub min_pole_detuning_au: Option<f64>,
+    /// Non-negative energy-derivative sensitivity `sum_k |d alpha_k / dE|` (`a0^3 / Ha`) from
+    /// resolvent `L^2` norms, capturing same-channel radial cancellations that cancel inside
+    /// `alpha_scalar_au`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pole_sensitivity_au_per_ha: Option<f64>,
     pub method: String,
 }
 

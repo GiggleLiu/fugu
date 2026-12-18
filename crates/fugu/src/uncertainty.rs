@@ -896,25 +896,34 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             }),
         };
     }
-    // Propagate numerical/model pole-position error `delta_e_pole_au / |E_pole - (E_0 +- omega)|`
-    // onto the scalar polarizability whenever an inverse-power detuning estimate is available,
-    // flagging `UnresolvedNearPole` if pole-position sensitivity exceeds the advertised baseline.
+    // Propagate numerical/model pole-position error onto the scalar polarizability using the
+    // exact resolvent energy-derivative sensitivity `sum_k |d alpha_k / dE| = sum_k ||psi_k||_2^2`
+    // (which captures same-channel radial cancellations) and fallback `delta_e_pole / detuning`,
+    // flagging `UnresolvedNearPole` whenever pole-position error exceeds the baseline bound.
     let pole_detuning_term = |delta_e_pole_au: f64,
                               base_rel: f64,
+                              base_unc: f64,
                               scale: f64|
      -> (f64, Option<PoleProximityStatus>, Option<String>) {
-        let Some(det) = pol.min_pole_detuning_au.filter(|d| d.is_finite() && *d > 0.0) else {
-            return (0.0, None, None);
-        };
-        let pole_rel = delta_e_pole_au / det;
-        let pole_unc = pole_rel * scale;
-        if pole_rel > base_rel {
+        let det_opt = pol.min_pole_detuning_au.filter(|d| d.is_finite() && *d > 0.0);
+        let sens_unc = pol
+            .pole_sensitivity_au_per_ha
+            .filter(|s| s.is_finite() && *s > 0.0)
+            .map(|s| delta_e_pole_au * s)
+            .unwrap_or(0.0);
+        let det_unc = det_opt.map_or(0.0, |det| (delta_e_pole_au / det) * scale);
+        let pole_unc = sens_unc.max(det_unc);
+        let near =
+            pole_unc > base_unc || det_opt.is_some_and(|det| delta_e_pole_au / det > base_rel);
+        if near {
+            let det_msg = det_opt
+                .map(|d| format!("est. detuning {d:.2e} Ha"))
+                .unwrap_or_else(|| "steep response derivative".to_string());
             (
                 pole_unc,
                 Some(PoleProximityStatus::UnresolvedNearPole),
                 Some(format!(
-                    "near dipole resonance pole (est. detuning {det:.2e} Ha); pole-position sensitivity ({:.2e} rel.) exceeds baseline bound",
-                    pole_rel
+                    "near dipole resonance pole ({det_msg}); pole-position sensitivity ({pole_unc:.2e} a0^3) exceeds baseline bound"
                 )),
             )
         } else {
@@ -945,7 +954,8 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
     if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum" {
         let rel = 1.0e-9;
         let base_unc = (rel * response_scale).max(1.0e-10);
-        let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-12, rel, response_scale);
+        let (pole_unc, pole_proximity, caveat) =
+            pole_detuning_term(1.0e-12, rel, base_unc, response_scale);
         let scalar_unc = base_unc.hypot(pole_unc);
         let rel_out = relative_unc(scalar_unc, pol.alpha_scalar_au);
         return PolarizabilityUncertainty {
@@ -974,7 +984,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         let rel = 1.0e-4;
         let scale = response_scale.max(1.0);
         let base_unc = (rel * scale).max(1.0e-5);
-        let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-14, rel, scale);
+        let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-14, rel, base_unc, scale);
         let scalar_unc = base_unc.hypot(pole_unc);
         let rel_out = relative_unc(scalar_unc, pol.alpha_scalar_au);
         return PolarizabilityUncertainty {
@@ -1001,7 +1011,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         let rel = if is_excited { 0.006 } else { 0.004 };
         let base_unc = (rel * response_scale).max(1.0e-6);
         let (pole_unc, pole_proximity, pole_caveat) =
-            pole_detuning_term(1.0e-11, rel, response_scale);
+            pole_detuning_term(1.0e-11, rel, base_unc, response_scale);
         let scalar_unc = base_unc.hypot(pole_unc);
         let rel_out = relative_unc(scalar_unc, pol.alpha_scalar_au);
         let basis = if is_excited {
@@ -1031,8 +1041,10 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
     if pol.method == "sternheimer_rpa_continuum" {
         // Benchmarked at 0.01% - 0.42% across Li, Na, K, Rb, Cs, Ca+, Sr+ with Brueckner + full RPA.
         let rel = 0.004;
-        let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-6, rel, response_scale);
-        let scalar_unc = (rel * response_scale).hypot(core_unc).hypot(pole_unc);
+        let base_unc = (rel * response_scale).hypot(core_unc);
+        let (pole_unc, pole_proximity, caveat) =
+            pole_detuning_term(1.0e-6, rel, base_unc, response_scale);
+        let scalar_unc = base_unc.hypot(pole_unc);
         PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: core_unc,
@@ -1054,9 +1066,10 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         // for D states); apply the 0.6% estimate to the cancellation-aware L1 channel scale so
         // tune-out zeros never collapse to `core_unc` alone.
         let rel = 0.006;
+        let base_unc = (rel * response_scale).hypot(core_unc);
         let (pole_unc, pole_proximity, pole_caveat) =
-            pole_detuning_term(1.0e-6, rel, response_scale);
-        let scalar_unc = (rel * response_scale).hypot(core_unc).hypot(pole_unc);
+            pole_detuning_term(1.0e-6, rel, base_unc, response_scale);
+        let scalar_unc = base_unc.hypot(pole_unc);
         PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: core_unc,

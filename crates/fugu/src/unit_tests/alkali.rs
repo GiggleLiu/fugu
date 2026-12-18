@@ -880,6 +880,31 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     let u_h1s_ez = crate::uncertainty::polarizability_unc(1, &h1s_exact_zero);
     assert!(u_h1s_ez.rel_unc.is_infinite() && u_h1s_ez.alpha_scalar_au_unc > 0.0);
 
+    // Same-channel radial cancellation near high-n Rydberg states (`1H 1S @ 91.15142049518926 nm`,
+    // between 60P and 61P): exact resolvent L^2 energy derivative `pole_sensitivity_au_per_ha`
+    // must match finite-difference `|d alpha / d omega|` and bound the 1e-12 Ha shift (~6.12e-6).
+    let wl_ryd_zero = 91.151_420_495_189_26;
+    let h1s_rz = h.polarizability(1, 0, 0.5, None, wl_ryd_zero);
+    let u_rz = crate::uncertainty::polarizability_unc(1, &h1s_rz);
+    let dw = 1.0e-12;
+    let wl_shift = omega_au_to_wavelength_nm(h1s_rz.omega_au + dw);
+    let h1s_rz_p = h.polarizability(1, 0, 0.5, None, wl_shift);
+    let fd_shift = (h1s_rz_p.alpha_scalar_au - h1s_rz.alpha_scalar_au).abs();
+    assert!(
+        u_rz.alpha_scalar_au_unc >= 0.95 * fd_shift,
+        "same-channel cancellation sigma ({:.3e}) must bound 1e-12 Ha shift ({:.3e}); sens={:?}",
+        u_rz.alpha_scalar_au_unc,
+        fd_shift,
+        h1s_rz.pole_sensitivity_au_per_ha
+    );
+    let h1s_rz_rt: PolarizabilityResult =
+        serde_json::from_str(&serde_json::to_string(&h1s_rz).unwrap()).unwrap();
+    let u_rz_rt = crate::uncertainty::polarizability_unc(1, &h1s_rz_rt);
+    assert!(
+        (u_rz_rt.alpha_scalar_au_unc - u_rz.alpha_scalar_au_unc).abs()
+            <= 1.0e-14 * u_rz.alpha_scalar_au_unc.max(1.0)
+    );
+
     // Near-threshold Rydberg accumulation band (`nu >= 70`, e0 + |omega| >= -1e-4 * z^2) and
     // photoionization continuum must be reported explicitly as unresolved (`NaN`), never falling
     // back to truncated `sum_rule_subtracted_rydberg` (`-11.99`) with a discontinuity or missed 71P pole,

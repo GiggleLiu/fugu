@@ -9,8 +9,9 @@ use fugu::uncertainty::{
     stark_unc, tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    clausius_mossotti, compute_stark_map, compute_zeeman_map, solve_divalent_ci_rpa_cached,
-    AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, Method, StateSpec, TweezerBeam,
+    clausius_mossotti, clausius_mossotti_dn_unc, compute_stark_map, compute_zeeman_map,
+    solve_divalent_ci_rpa_cached, AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, Method, StateSpec,
+    TweezerBeam,
 };
 
 use super::validate_magnetic_projection;
@@ -53,6 +54,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     alpha_core_au: ci.alpha_core_0_au,
                     cancellation_scale_au: alpha_scalar.abs(),
                     min_pole_detuning_au: None,
+                    pole_sensitivity_au_per_ha: None,
                     methods: vec![Method::CiRpa],
                     method: "ab_initio_two_electron_ci_mbpt_rpa".to_string(),
                 };
@@ -102,10 +104,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         println!("  caveat           {c}");
                     }
                     if let Some(d) = diel {
-                        let dn_unc =
-                            clausius_mossotti(unc.alpha_scalar_au_unc, d.number_density_m3)
-                                .n_minus_1
-                                .abs();
+                        let dn_unc = clausius_mossotti_dn_unc(
+                            pol.alpha_scalar_au,
+                            unc.alpha_scalar_au_unc,
+                            d.number_density_m3,
+                        );
                         println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
                         println!("  density N        {:.3e} m⁻³", d.number_density_m3);
                         println!("  ε_r              {:.12}", d.epsilon_r);
@@ -249,9 +252,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     }
                 }
                 if let Some(d) = diel {
-                    let dn_unc = clausius_mossotti(unc.alpha_scalar_au_unc, d.number_density_m3)
-                        .n_minus_1
-                        .abs();
+                    let dn_unc = clausius_mossotti_dn_unc(
+                        pol.alpha_scalar_au,
+                        unc.alpha_scalar_au_unc,
+                        d.number_density_m3,
+                    );
                     println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
                     println!("  density N        {:.3e} m⁻³", d.number_density_m3);
                     println!("  ε_r              {:.12}", d.epsilon_r);
