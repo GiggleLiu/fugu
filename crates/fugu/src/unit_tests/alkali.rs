@@ -1337,40 +1337,58 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         atom
     };
 
-    // 1 & 2. 23Na Brueckner channels (shared doublet P & D, single-channel S).
-    let na_data = load_atom("23Na").unwrap();
+    // 1 & 2. 23Na Brueckner channels (shared doublet P & D, single-channel S),
+    // tested at off-resonant static (`wl = 0`), dynamic (`1064 nm`), and near-pole wavelengths.
+    // Set `ip_cm.uncertainty = Some(1.0)` so S, P, and D anchors contribute with equal weight
+    // rather than being masked by the 50x larger D-anchor floor.
+    let mut na_data = load_atom("23Na").unwrap();
+    na_data.ip_cm.uncertainty = Some(1.0);
     let na_core = load_or_solve_core_znet(11, 1, &grid, &g_k, None).unwrap();
     let na = rebuild_atom(na_data.clone(), &na_core);
+    // Pre-build `+-de_cm` shifted `AlkaliAtom`s once per anchor so every state/wavelength
+    // finite difference is an instant Sternheimer solve.
+    let de_cm = 1.0e-2_f64;
+    let de_ha = de_cm / HA_TO_CM;
+    let shifted_na: BTreeMap<&str, (AlkaliAtom, AlkaliAtom)> =
+        ["3S1/2", "3P1/2", "3P3/2", "3D3/2", "3D5/2"]
+            .into_iter()
+            .map(|key| {
+                let make = |sign: f64| {
+                    let mut d = na_data.clone();
+                    let entry =
+                        d.quantum_defects.as_mut().unwrap().low_n_anchors.get_mut(key).unwrap();
+                    // Binding energy `eb_cm > 0` corresponds to `e_target = -eb_cm / HA_TO_CM`.
+                    entry.0 -= sign * de_cm;
+                    rebuild_atom(d, &na_core)
+                };
+                (key, (make(1.0), make(-1.0)))
+            })
+            .collect();
     let fd_anchor = |key: &str, n_st: usize, l_st: usize, j_st: f64, wl_nm: f64| -> f64 {
-        let de_cm = 1.0e-2_f64;
-        let de_ha = de_cm / HA_TO_CM;
-        let eval_shift = |sign: f64| -> f64 {
-            let mut d = na_data.clone();
-            let qd = d.quantum_defects.as_mut().unwrap();
-            let entry = qd.low_n_anchors.get_mut(key).unwrap();
-            // Binding energy `eb_cm > 0` corresponds to `e_target = -eb_cm / HA_TO_CM`.
-            entry.0 -= sign * de_cm;
-            let a = rebuild_atom(d, &na_core);
-            a.polarizability(n_st, l_st, j_st, None, wl_nm).alpha_scalar_au
-        };
-        ((eval_shift(1.0) - eval_shift(-1.0)) / (2.0 * de_ha)).abs()
+        let (ap, am) = &shifted_na[key];
+        let vp = ap.polarizability(n_st, l_st, j_st, None, wl_nm).alpha_scalar_au;
+        let vm = am.polarizability(n_st, l_st, j_st, None, wl_nm).alpha_scalar_au;
+        ((vp - vm) / (2.0 * de_ha)).abs()
     };
 
-    // Near 3P3/2 and near higher radial pole 4P3/2 from 3S1/2.
+    // Static (off-resonant), 1064 nm, near 3P3/2, and near higher radial pole 4P3/2 from 3S1/2.
     let e_3s = na.level(3, 0, 0.5).energy_au;
     let wl_3p32 = omega_au_to_wavelength_nm((na.level(3, 1, 1.5).energy_au - e_3s).abs());
     let wl_4p32 = omega_au_to_wavelength_nm((na.level(4, 1, 1.5).energy_au - e_3s).abs());
-    let sig_cm = |n_t: usize, l_t: usize, j_t: f64| -> f64 {
+    let sig_ha = |n_t: usize, l_t: usize, j_t: f64| -> f64 {
         let lv = na.level(n_t, l_t, j_t);
         crate::uncertainty::alkali_level_unc(&na.data, &lv).binding_energy_cm_unc / HA_TO_CM
     };
-    let s_3s = sig_cm(3, 0, 0.5);
-    let s_3p1 = sig_cm(3, 1, 0.5);
-    let s_3p3 = sig_cm(3, 1, 1.5);
+    let s_3s = sig_ha(3, 0, 0.5);
+    let s_3p1 = sig_ha(3, 1, 0.5);
+    let s_3p3 = sig_ha(3, 1, 1.5);
 
-    for (tag, wl_nm, require_sub_rigid) in
-        [("3S1/2 near 3P3/2", wl_3p32 - 0.5, false), ("3S1/2 near 4P3/2", wl_4p32 - 0.1, true)]
-    {
+    for (tag, wl_nm, require_sub_rigid) in [
+        ("3S1/2 static off-resonance", 0.0, false),
+        ("3S1/2 @ 1064 nm off-resonance", 1064.0, false),
+        ("3S1/2 near 3P3/2", wl_3p32 - 0.5, false),
+        ("3S1/2 near 4P3/2", wl_4p32 - 0.1, true),
+    ] {
         let p = na.polarizability(3, 0, 0.5, None, wl_nm);
         let analytic = p.calibration_energy_unc_au.unwrap();
         let fd_3s = fd_anchor("3S1/2", 3, 0, 0.5, wl_nm);
@@ -1380,9 +1398,19 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
             ((fd_3s * s_3s).powi(2) + (fd_3p1 * s_3p1).powi(2) + (fd_3p3 * s_3p3).powi(2)).sqrt();
         let rel_err = (analytic - fd_total).abs() / fd_total.max(1.0e-12);
         assert!(
-            rel_err < 0.03,
-            "{tag}: analytic cal_unc={analytic:.6e} vs FD={fd_total:.6e} (rel={rel_err:.4})"
+            rel_err < 0.015,
+            "{tag}: analytic cal_unc={analytic:.6e} vs FD={fd_total:.6e} (rel={rel_err:.4}; fd_3s={fd_3s:.3e}, pole_sens={:.3e})",
+            p.pole_sensitivity_au_per_ha.unwrap()
         );
+        if wl_nm == 0.0 {
+            // Off-resonance at omega = 0, initial-state eigenvector response `d|psi_0>/d(e_3s)`
+            // adds a large (>15%) contribution beyond the energy-denominator derivative `pole_sens`.
+            let pole_sens = p.pole_sensitivity_au_per_ha.unwrap();
+            assert!(
+                fd_3s > 1.15 * pole_sens,
+                "expected significant initial-eigenvector response at static limit: fd_3s={fd_3s:.3e} vs pole_sens={pole_sens:.3e}"
+            );
+        }
         if require_sub_rigid {
             // Near higher radial 4P3/2, `3P3/2` sensitivity must be strictly smaller than a rigid shift.
             let rigid_3p3 = p.pole_sensitivity_au_per_ha.unwrap();
@@ -1393,28 +1421,40 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         }
     }
 
-    // 3P1/2 near 4D3/2 (tests single-channel S + unvisited doublet partner 3D5/2 via shared lam_2).
+    // 3P1/2 off-resonance (static) AND near 4D3/2: tests initial shared-doublet partner `3P3/2`
+    // wavefunction response (`d|psi_3P1/2>/d(e_3P3/2)`), single-channel S, and unvisited partner `3D5/2`.
     let e_3p1 = na.level(3, 1, 0.5).energy_au;
     let wl_4d32 = omega_au_to_wavelength_nm((na.level(4, 2, 1.5).energy_au - e_3p1).abs());
-    let p_3p_4d = na.polarizability(3, 1, 0.5, None, wl_4d32 - 0.1);
-    let analytic_3p = p_3p_4d.calibration_energy_unc_au.unwrap();
-    let fd_3p_total = [
-        ("3P1/2", sig_cm(3, 1, 0.5)),
-        ("3S1/2", sig_cm(3, 0, 0.5)),
-        ("3D3/2", sig_cm(3, 2, 1.5)),
-        ("3D5/2", sig_cm(3, 2, 2.5)),
-    ]
-    .into_iter()
-    .map(|(k, s)| (fd_anchor(k, 3, 1, 0.5, wl_4d32 - 0.1) * s).powi(2))
-    .sum::<f64>()
-    .sqrt();
-    let rel_3p = (analytic_3p - fd_3p_total).abs() / fd_3p_total.max(1.0e-12);
-    assert!(
-        rel_3p < 0.03,
-        "3P1/2 near 4D3/2: analytic={analytic_3p:.6e} vs FD={fd_3p_total:.6e} (rel={rel_3p:.4})"
-    );
+    for (tag, wl_nm) in [("3P1/2 static off-resonance", 0.0), ("3P1/2 near 4D3/2", wl_4d32 - 0.1)] {
+        let p_3p = na.polarizability(3, 1, 0.5, None, wl_nm);
+        let analytic_3p = p_3p.calibration_energy_unc_au.unwrap();
+        let fd_3p3_partner = fd_anchor("3P3/2", 3, 1, 0.5, wl_nm);
+        if wl_nm == 0.0 {
+            assert!(
+                fd_3p3_partner > 1.0,
+                "shared-doublet initial partner 3P3/2 must shift 3P1/2 static polarizability, got {fd_3p3_partner:.3e}"
+            );
+        }
+        let fd_3p_total = [
+            (fd_anchor("3P1/2", 3, 1, 0.5, wl_nm), sig_ha(3, 1, 0.5)),
+            (fd_3p3_partner, sig_ha(3, 1, 1.5)),
+            (fd_anchor("3S1/2", 3, 1, 0.5, wl_nm), sig_ha(3, 0, 0.5)),
+            (fd_anchor("3D3/2", 3, 1, 0.5, wl_nm), sig_ha(3, 2, 1.5)),
+            (fd_anchor("3D5/2", 3, 1, 0.5, wl_nm), sig_ha(3, 2, 2.5)),
+        ]
+        .into_iter()
+        .map(|(fd, s)| (fd * s).powi(2))
+        .sum::<f64>()
+        .sqrt();
+        let rel_3p = (analytic_3p - fd_3p_total).abs() / fd_3p_total.max(1.0e-12);
+        assert!(
+            rel_3p < 0.015,
+            "{tag}: analytic={analytic_3p:.6e} vs FD={fd_3p_total:.6e} (rel={rel_3p:.4})"
+        );
+    }
 
-    // 3. 88Sr+ DFCP `l = 3` F-channel (`4D5/2 -> 4F7/2`, `5F7/2`, and `7F7/2`).
+    // 3. 88Sr+ DFCP `l = 3` F-channel (`4D5/2` static off-resonance, `4F7/2`, `5F7/2`, and `7F7/2`),
+    // verifying complete cutoff-dependent Hamiltonian differentiation (V_pol + ZORA kinetic operator).
     let sr_data = load_atom("88Sr+").unwrap();
     let sr_core = load_or_solve_core_znet(38, 2, &grid, &g_k, None).unwrap();
     let sr = rebuild_atom(sr_data.clone(), &sr_core);
@@ -1426,26 +1466,31 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         .binding_energy_cm_unc
         / HA_TO_CM;
 
+    // Pre-build `+-de_cm` shifted `4F7/2` `AlkaliAtom`s once (reusing S/P/D channels).
+    let de_sr_cm = 2.0e-2_f64;
+    let de_sr_ha = de_sr_cm / HA_TO_CM;
+    let eb_4f7_base = -sr.level(4, 3, 3.5).energy_au * HA_TO_CM;
+    let make_sr_f = |sign: f64| {
+        let mut a = sr.clone();
+        a.f_spec = CachedFChannels::default();
+        a.data
+            .quantum_defects
+            .as_mut()
+            .unwrap()
+            .low_n_anchors
+            .insert("4F7/2".to_string(), (eb_4f7_base - sign * de_sr_cm, "test".to_string()));
+        a
+    };
+    let sr_fp = make_sr_f(1.0);
+    let sr_fm = make_sr_f(-1.0);
     let fd_sr_4f7 = |wl_nm: f64| -> f64 {
-        let de_cm = 2.0e-2_f64;
-        let de_ha = de_cm / HA_TO_CM;
-        let eval_shift = |sign: f64| -> f64 {
-            // `4F7/2` enters only the lazily built `f_spec` channel, so clone `sr` with fresh `f_spec`.
-            let mut a = sr.clone();
-            a.f_spec = CachedFChannels::default();
-            let eb_base = -sr.level(4, 3, 3.5).energy_au * HA_TO_CM;
-            a.data
-                .quantum_defects
-                .as_mut()
-                .unwrap()
-                .low_n_anchors
-                .insert("4F7/2".to_string(), (eb_base - sign * de_cm, "test".to_string()));
-            a.polarizability(4, 2, 2.5, None, wl_nm).alpha_scalar_au
-        };
-        ((eval_shift(1.0) - eval_shift(-1.0)) / (2.0 * de_ha)).abs()
+        let vp = sr_fp.polarizability(4, 2, 2.5, None, wl_nm).alpha_scalar_au;
+        let vm = sr_fm.polarizability(4, 2, 2.5, None, wl_nm).alpha_scalar_au;
+        ((vp - vm) / (2.0 * de_sr_ha)).abs()
     };
 
     for (tag, wl_nm, max_rigid_ratio) in [
+        ("Sr+ 4D5/2 static off-resonance", 0.0, None),
         ("Sr+ 4D5/2 near 4F7/2", wl_4f7 - 1.0, None),
         ("Sr+ 4D5/2 near 5F7/2", wl_5f7 - 0.2, Some(0.85)),
         ("Sr+ 4D5/2 near 7F7/2", wl_7f7 - 0.05, Some(0.45)),
@@ -1457,7 +1502,7 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         // `4F7/2` Ritz truncation unc (~3 cm^-1) dominates all anchored 5P/4D uncertainties (>100x).
         let rel_err = (analytic - fd_4f_unc).abs() / fd_4f_unc.max(1.0e-12);
         assert!(
-            rel_err < 0.03,
+            rel_err < 0.02,
             "{tag}: analytic cal_unc={analytic:.6e} vs FD={fd_4f_unc:.6e} (rel={rel_err:.4})"
         );
         if let Some(cap) = max_rigid_ratio {
@@ -1468,6 +1513,21 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
             );
         }
     }
+    // Verify `dh_det` for calibrated `4F7/2` differentiates the non-diagonal ZORA kinetic operator too.
+    let f_entry = sr.f_spec.0.get().unwrap().get(&kappa_for(3, 3.5)).unwrap();
+    let dh = f_entry.dh_det.as_ref().expect("calibrated 88Sr+ 4F7/2 must build full dh_det matrix");
+    let mut off_diag_max = 0.0_f64;
+    for col in 0..dh.ncols() {
+        for row in 0..dh.nrows() {
+            if row != col {
+                off_diag_max = off_diag_max.max(dh[(row, col)].abs());
+            }
+        }
+    }
+    assert!(
+        off_diag_max > 0.0,
+        "calibrated F-channel dh_det must include nonzero off-diagonal ZORA kinetic derivatives"
+    );
 }
 
 #[test]

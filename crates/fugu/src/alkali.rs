@@ -242,13 +242,13 @@ pub struct TuneOutResult {
 }
 
 /// Calibrated FE-DVR `f`-channel Hamiltonian, DFCP core-polarization radius `rho`, exact
-/// diagonal Hellmann-Feynman derivative `dH / d(e_target)` (when `rho` was bracket-calibrated),
-/// and lowest valence eigenvector `psi_min`.
+/// Hellmann-Feynman operator `dH_f / d(e_target)` (including both `V_pol` and the ZORA kinetic
+/// mass-factor dependence when `rho` was bracket-calibrated), and lowest valence eigenvector `psi_min`.
 #[derive(Debug, Clone)]
 pub(super) struct FChannelCacheEntry {
     pub h: Mat<f64>,
     pub rho: f64,
-    pub dh_det_diag: Option<Vec<f64>>,
+    pub dh_det: Option<Mat<f64>>,
     pub psi_min: Vec<f64>,
 }
 
