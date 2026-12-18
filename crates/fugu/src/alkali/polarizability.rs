@@ -177,13 +177,16 @@ impl AlkaliAtom {
             let mut out = BTreeMap::new();
             for j_f in [2.5_f64, 3.5_f64] {
                 let k_f = kappa_for(3, j_f);
-                let rho_ch = if self.calibrate_brueckner && !self.core.orbitals.is_empty() {
-                    let e_target = self.level(self.data.n_base(3), 3, j_f).energy_au * mass_scale;
-                    self.calibrate_dfcp_rho(3, j_f, e_target, rho_seed)
-                } else {
-                    rho_seed
+                let e_target = (self.calibrate_brueckner && !self.core.orbitals.is_empty())
+                    .then(|| self.level(self.data.n_base(3), 3, j_f).energy_au * mass_scale);
+                let rho_ch = match e_target {
+                    Some(et) => self.calibrate_dfcp_rho(3, j_f, et, rho_seed),
+                    None => rho_seed,
                 };
-                let h_f = self.build_channel_hamiltonian(3, j_f, rho_ch);
+                let mut h_f = self.build_channel_hamiltonian(3, j_f, rho_ch);
+                if let Some(et) = e_target {
+                    self.close_bloch_channel_energy(&mut h_f, 3, j_f, et, Some(rho_ch));
+                }
                 out.insert(k_f, (h_f, rho_ch));
             }
             out
@@ -776,16 +779,17 @@ impl AlkaliAtom {
                 dv_rpa,
                 rpa_u,
             );
-            for oc in self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap) {
+            let n_core_p = self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap).count();
+            for m_core in 0..n_core_p {
+                let phi_c = crate::linalg::mat_col_as_slice(v_p, m_core);
                 let mut dot = 0.0;
                 for i in 0..n_grid {
-                    dot += oc.psi[i] * rhs_proj[i];
+                    dot += phi_c[i] * rhs_proj[i];
                 }
                 for i in 0..n_grid {
-                    rhs_proj[i] -= dot * oc.psi[i];
+                    rhs_proj[i] -= dot * phi_c[i];
                 }
             }
-            let n_core_p = self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap).count();
             let proj = crate::linalg::matvec_tr(v_p, &rhs_proj);
             // Exact real part of (1/6) * [1/(de - i xi) + 1/(de + i xi)] = (1/3) * de / (de^2 + xi^2)
             for (m, &em) in ev_p.iter().enumerate().skip(n_core_p) {
@@ -797,7 +801,7 @@ impl AlkaliAtom {
                 alpha_val += (1.0 / 3.0) * de * (dm * dm) / (de * de + xi2);
             }
             // Subtract exact valence-core Pauli-blocking counterterm delta_alpha_vc(i * xi)
-            // for core p -> valence s excitations blocked by the occupied valence s electron.
+            // using the exact occupied `low_spec` core eigenpairs (consistent with real-axis Sternheimer).
             if n_core_p > 0 {
                 let zero_dv = vec![0.0; n_grid];
                 let d_bare_vec = apply_rpa_dipole_to_vec(
@@ -824,15 +828,19 @@ impl AlkaliAtom {
                     dv_rpa,
                     rpa_u,
                 );
-                for oc in self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap) {
-                    let de = e0 - oc.energy_au;
+                for m_core in 0..n_core_p {
+                    let de = e0 - ev_p[m_core];
                     let denom = de * de + xi2;
                     if denom <= 1.0e-12 {
                         continue;
                     }
-                    let oc_v = crate::linalg::col_from_slice(&oc.psi);
-                    let db = crate::linalg::dot(oc_v.as_ref(), d_bare_vec.as_ref());
-                    let dr = crate::linalg::dot(oc_v.as_ref(), d_rpa_vec.as_ref());
+                    let phi_c = crate::linalg::mat_col_as_slice(v_p, m_core);
+                    let mut db = 0.0;
+                    let mut dr = 0.0;
+                    for i in 0..n_grid {
+                        db += phi_c[i] * d_bare_vec[i];
+                        dr += phi_c[i] * d_rpa_vec[i];
+                    }
                     alpha_val -= (1.0 / 3.0) * de * db * dr / denom;
                 }
             }
@@ -996,15 +1004,21 @@ impl AlkaliAtom {
                 &dv_rpa,
                 &rpa_u,
             );
-            for oc in self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap) {
-                let de = e_v - oc.energy_au;
+            let n_core_p = self.core.orbitals.iter().filter(|o| o.l == 1 && o.kappa == kap).count();
+            let (ev_p, v_p) = &self.low_spec[&(1, kap)];
+            for m_core in 0..n_core_p {
+                let de = e_v - ev_p[m_core];
                 let denom = de * de - omega_au * omega_au;
                 if denom.abs() < 1.0e-12 {
                     continue;
                 }
-                let oc_v = crate::linalg::col_from_slice(&oc.psi);
-                let db = crate::linalg::dot(oc_v.as_ref(), d_bare_vec.as_ref());
-                let dr = crate::linalg::dot(oc_v.as_ref(), d_rpa_vec.as_ref());
+                let phi_c = crate::linalg::mat_col_as_slice(v_p, m_core);
+                let mut db = 0.0;
+                let mut dr = 0.0;
+                for i in 0..n_grid {
+                    db += phi_c[i] * d_bare_vec[i];
+                    dr += phi_c[i] * d_rpa_vec[i];
+                }
                 // 2 / (3 * (2*j_v + 1)) = 1/3 for j_v = 1/2
                 dvc_bare -= (1.0 / 3.0) * de * db * db / denom;
                 dvc_rpa -= (1.0 / 3.0) * de * db * dr / denom;
@@ -1336,6 +1350,10 @@ impl AlkaliAtom {
         let base_pol = self.polarizability(n, l, j, None, wavelength_nm);
         let base_unc = crate::uncertainty::polarizability_unc(n, &base_pol);
         let base_pole_prox = base_unc.components.as_ref().and_then(|c| c.pole_proximity);
+        // Suppress point-dipole-only geometry warnings ("need ponderomotive averaging") on the
+        // averaged tweezer result while preserving near-pole and model-discrepancy caveats.
+        let base_tweezer_caveat =
+            base_unc.caveat.filter(|c| !c.contains("need ponderomotive averaging"));
         let lam_um = wavelength_nm * 1.0e-3;
         let z_r_um = std::f64::consts::PI * waist_um * waist_um / lam_um.max(1.0e-9);
         if !base_pol.alpha_scalar_au.is_finite() {
@@ -1351,7 +1369,7 @@ impl AlkaliAtom {
                 point_dipole_alpha_au: base_pol.alpha_scalar_au,
                 point_dipole_alpha_au_unc: None,
                 point_dipole_pole_proximity: base_pole_prox,
-                point_dipole_caveat: base_unc.caveat,
+                point_dipole_caveat: base_tweezer_caveat,
                 alpha_core_au: base_pol.alpha_core_au,
                 eta_pond_center: f64::NAN,
                 eta_pond_ring: f64::NAN,
@@ -1431,7 +1449,7 @@ impl AlkaliAtom {
                 .is_finite()
                 .then_some(base_unc.alpha_scalar_au_unc),
             point_dipole_pole_proximity: base_pole_prox,
-            point_dipole_caveat: base_unc.caveat,
+            point_dipole_caveat: base_tweezer_caveat,
             alpha_core_au: base_pol.alpha_core_au,
             eta_pond_center: eta_center,
             eta_pond_ring: eta_ring,

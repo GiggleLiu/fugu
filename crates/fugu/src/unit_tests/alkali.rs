@@ -1168,4 +1168,36 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
         pol_4d.alpha_scalar_au,
         pol_5s.alpha_scalar_au
     );
+
+    // Real-axis and imaginary-axis static polarizabilities must agree on heavy ions with deep
+    // occupied p shells (consistent low_spec core-eigenstate Pauli blocking).
+    let (sr_real0, _) = sr.ground_dynamic_pol_au(0.0, 0.0);
+    let (sr_imag0, _) = sr.ground_imag_pol_au(0.0);
+    assert!(
+        (sr_real0 - sr_imag0).abs() < 1.0e-4,
+        "88Sr+ real vs imag static polarizability mismatch: {sr_real0:.8} vs {sr_imag0:.8}"
+    );
+
+    // Calibrated D-F transition poles must match the open-boundary Bloch Hamiltonian (`4D5/2 -> 4F7/2`).
+    let sr_df_nm = omega_au_to_wavelength_nm(
+        (sr.level(4, 3, 3.5).energy_au - sr.level(4, 2, 2.5).energy_au).abs(),
+    );
+    let sr_df_pol = sr.polarizability(4, 2, 2.5, None, sr_df_nm);
+    assert_eq!(
+        sr_df_pol.method, "sternheimer_rpa_unresolved_pole",
+        "88Sr+ 4D5/2 @ 4F7/2 ({sr_df_nm} nm) must hit exact calibrated F-channel pole, got alpha={} det={:?}",
+        sr_df_pol.alpha_scalar_au, sr_df_pol.min_pole_detuning_au
+    );
+    assert!(sr_df_pol.alpha_scalar_au.is_infinite() && sr_df_pol.check_finite().is_err());
+
+    // Averaged ponderomotive tweezer uncertainty for high-n Rydberg states must not echo the
+    // point-dipole-only "need ponderomotive averaging" caveat.
+    let tw_ryd =
+        na.ponderomotive_polarizability(50, 0, 0.5, 0.5, 1064.0, 1.0, TweezerBeam::Gaussian, None);
+    let tw_ryd_unc = crate::uncertainty::tweezer_pol_unc(&tw_ryd);
+    assert!(
+        tw_ryd_unc.caveat.as_deref().is_none_or(|c| !c.contains("need ponderomotive averaging")),
+        "tweezer uncertainty must not echo point-dipole-only caveat, got {:?}",
+        tw_ryd_unc.caveat
+    );
 }

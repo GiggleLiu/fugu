@@ -740,6 +740,88 @@ impl AlkaliAtom {
         }
     }
 
+    /// Close any residual Bloch-boundary or bisection shift on the lowest calibrated valence
+    /// eigenstate of channel `(l, j)` (`l <= 3`) so the open-boundary Bloch-Whittaker Hamiltonian
+    /// pins `E_bloch(n_base(l), l, j)` to `e_target` (< 1e-14 Ha) while staying strictly orthogonal
+    /// (`1e-16`) to all core and higher-n eigenstates of `h`.
+    pub(super) fn close_bloch_channel_energy(
+        &self,
+        h: &mut Mat<f64>,
+        l: usize,
+        j: f64,
+        e_target: f64,
+        vpol_rho: Option<f64>,
+    ) -> (Vec<f64>, Mat<f64>) {
+        let (mut evals, mut evecs) = crate::linalg::symmetric_eigen(h);
+        let n0 = self.data.n_base(l);
+        let Some(idx0) = n0.checked_sub(l + 1) else {
+            return (evals, evecs);
+        };
+        if idx0 >= evals.len() {
+            return (evals, evecs);
+        }
+        let n_grid = self.grid.n();
+        let kap = kappa_for(l, j);
+        let z_net_f = self.data.z_net_f();
+        let zf = self.data.atomic_number() as f64;
+        let extra = polarizability::outer_extension_edges(e_target, z_net_f, self.grid.r_max);
+        let (ad_pol, aq_pol) = self.v_pol_params();
+        let (ad_out, aq_out) = if vpol_rho.is_some() { (ad_pol, aq_pol) } else { (0.0, 0.0) };
+        for _ in 0..5 {
+            let psi0_in = crate::linalg::mat_col_as_slice(&evecs, idx0);
+            let (grid_ext, h_free, w_b, m_b) = self.grid.extend_hamiltonian_outer(
+                h,
+                &extra,
+                false,
+                Some(kap),
+                |r| {
+                    let v_p = vpol_rho.map(|rho| self.v_pol(&[r], rho, l)[0]).unwrap_or(0.0);
+                    -z_net_f / r + v_p
+                },
+                |ik, r| {
+                    let v_coul = if let Some(idx) = ik {
+                        -zf / r + self.core.v_dir[idx]
+                    } else {
+                        -z_net_f / r
+                    };
+                    let v_p = vpol_rho.map(|rho| self.v_pol(&[r], rho, l)[0]).unwrap_or(0.0);
+                    v_coul + v_p
+                },
+            );
+            let kap_r = (kap as f64) / grid_ext.r_max;
+            let e_inf = match polarizability::refine_bloch_bound_state(
+                &h_free,
+                w_b,
+                m_b,
+                kap_r,
+                l,
+                grid_ext.r_max,
+                ad_out,
+                aq_out,
+                z_net_f,
+                evals[idx0],
+                psi0_in,
+            ) {
+                Some((e_ref, _)) => e_ref,
+                None => evals[idx0],
+            };
+            let de = e_target - e_inf;
+            if de.abs() <= 1.0e-14 {
+                break;
+            }
+            for col in 0..n_grid {
+                let dc = de * psi0_in[col];
+                for row in 0..n_grid {
+                    h[(row, col)] += psi0_in[row] * dc;
+                }
+            }
+            let (ev_next, ec_next) = crate::linalg::symmetric_eigen(h);
+            evals = ev_next;
+            evecs = ec_next;
+        }
+        (evals, evecs)
+    }
+
     fn calibrate_low_channels(&mut self) {
         let z = self.data.atomic_number();
         let z_net = self.data.z_net.max(1);
@@ -926,90 +1008,19 @@ impl AlkaliAtom {
                 self.build_channel_hamiltonian(l, j, rho_cal)
             };
 
-            let (mut evals, mut evecs) = crate::linalg::symmetric_eigen(&h);
-            // Close any residual Bloch-boundary or bisection shift on the lowest calibrated valence
-            // eigenstate so the open-boundary Bloch-Whittaker Hamiltonian pins `E_bloch(n0, l, j)`
-            // to `e_target` (< 1e-14 Ha) identically in both forward and reverse transitions, while
-            // remaining strictly orthogonal (`1e-16`) to all core and higher-n eigenstates of `h`.
-            if self.calibrate_brueckner && !self.core.orbitals.is_empty() {
+            let (evals, mut evecs) = if self.calibrate_brueckner && !self.core.orbitals.is_empty() {
                 if let Some(et) = e_target {
-                    if let Some(idx0) = n0.checked_sub(l + 1) {
-                        if idx0 < evals.len() {
-                            let z_net_f = self.data.z_net_f();
-                            let zf = z as f64;
-                            let extra =
-                                polarizability::outer_extension_edges(et, z_net_f, self.grid.r_max);
-                            let has_brueckner =
-                                self.core.brueckner.iter().any(|b| b.l == l && b.kappa == kap);
-                            let vpol_rho = if has_brueckner {
-                                None
-                            } else {
-                                self.rho_by_lj.get(&(l, kap)).copied()
-                            };
-                            let (ad_pol, aq_pol) = self.v_pol_params();
-                            let (ad_out, aq_out) =
-                                if vpol_rho.is_some() { (ad_pol, aq_pol) } else { (0.0, 0.0) };
-                            for _ in 0..3 {
-                                let psi0_in = crate::linalg::mat_col_as_slice(&evecs, idx0);
-                                let (grid_ext, h_free, w_b, m_b) =
-                                    self.grid.extend_hamiltonian_outer(
-                                        &h,
-                                        &extra,
-                                        false,
-                                        Some(kap),
-                                        |r| {
-                                            let v_p = vpol_rho
-                                                .map(|rho| self.v_pol(&[r], rho, l)[0])
-                                                .unwrap_or(0.0);
-                                            -z_net_f / r + v_p
-                                        },
-                                        |ik, r| {
-                                            let v_coul = if let Some(idx) = ik {
-                                                -zf / r + self.core.v_dir[idx]
-                                            } else {
-                                                -z_net_f / r
-                                            };
-                                            let v_p = vpol_rho
-                                                .map(|rho| self.v_pol(&[r], rho, l)[0])
-                                                .unwrap_or(0.0);
-                                            v_coul + v_p
-                                        },
-                                    );
-                                let kap_r = (kap as f64) / grid_ext.r_max;
-                                let e_inf = match polarizability::refine_bloch_bound_state(
-                                    &h_free,
-                                    w_b,
-                                    m_b,
-                                    kap_r,
-                                    l,
-                                    grid_ext.r_max,
-                                    ad_out,
-                                    aq_out,
-                                    z_net_f,
-                                    evals[idx0],
-                                    psi0_in,
-                                ) {
-                                    Some((e_ref, _)) => e_ref,
-                                    None => evals[idx0],
-                                };
-                                let de = et - e_inf;
-                                if de.abs() <= 1.0e-14 {
-                                    break;
-                                }
-                                for col in 0..n_grid {
-                                    let dc = de * psi0_in[col];
-                                    for row in 0..n_grid {
-                                        h[(row, col)] += psi0_in[row] * dc;
-                                    }
-                                }
-                                let (ev_next, ec_next) = crate::linalg::symmetric_eigen(&h);
-                                evals = ev_next;
-                                evecs = ec_next;
-                            }
-                        }
-                    }
+                    let has_brueckner =
+                        self.core.brueckner.iter().any(|b| b.l == l && b.kappa == kap);
+                    let vpol_rho =
+                        if has_brueckner { None } else { self.rho_by_lj.get(&(l, kap)).copied() };
+                    self.close_bloch_channel_energy(&mut h, l, j, et, vpol_rho)
+                } else {
+                    crate::linalg::symmetric_eigen(&h)
                 }
-            }
+            } else {
+                crate::linalg::symmetric_eigen(&h)
+            };
             for col_new in 0..n_grid {
                 let mut vec = evecs.col(col_new).to_owned();
                 let flip = vec.iter().rev().find(|&&v| v.abs() > 1.0e-3).is_some_and(|&v| v < 0.0);
