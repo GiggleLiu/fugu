@@ -183,6 +183,8 @@ impl AlkaliAtom {
             let z_net = self.data.z_net.max(1);
             let rho_seed = if z_net > 1 { 0.75 * rho_seed_for_z(z) } else { rho_seed_for_z(z) };
             let mass_scale = HA_TO_CM / self.data.hartree_mu_cm();
+            let n_grid = self.grid.n();
+            let n_core_f = crate::constants::core_shells_by_l_znet(z, z_net, 3);
             let mut out = BTreeMap::new();
             for j_f in [2.5_f64, 3.5_f64] {
                 let k_f = kappa_for(3, j_f);
@@ -193,16 +195,154 @@ impl AlkaliAtom {
                     None => rho_seed,
                 };
                 let mut h_f = self.build_channel_hamiltonian(3, j_f, rho_ch);
-                if let Some(et) = e_target {
-                    self.close_bloch_channel_energy(&mut h_f, 3, j_f, et, Some(rho_ch));
-                }
-                out.insert(k_f, (h_f, rho_ch));
+                let (_, evecs) = match e_target {
+                    Some(et) => self.close_bloch_channel_energy(&mut h_f, 3, j_f, et, Some(rho_ch)),
+                    None => crate::linalg::symmetric_eigen(&h_f),
+                };
+                let idx_min = n_core_f.min(evecs.ncols().saturating_sub(1));
+                let psi_min = crate::linalg::mat_col_as_slice(&evecs, idx_min).to_vec();
+                // Compute exact diagonal Hellmann-Feynman operator `dH_f / d(e_target)` when
+                // `rho_ch` was actively bracket-calibrated against `e_target` (not fallback).
+                let dh_det_diag = if e_target.is_some() && (rho_ch - rho_seed).abs() > 1.0e-12 {
+                    let dr = (1.0e-4 * rho_ch).max(1.0e-6);
+                    let vp = self.v_pol(&self.grid.r, rho_ch + dr, 3);
+                    let vm = self.v_pol(&self.grid.r, (rho_ch - dr).max(1.0e-4), 3);
+                    let denom_step = (rho_ch + dr) - (rho_ch - dr).max(1.0e-4);
+                    let mut dv = vec![0.0; n_grid];
+                    let mut exp_val = 0.0;
+                    for i in 0..n_grid {
+                        dv[i] = (vp[i] - vm[i]) / denom_step;
+                        exp_val += psi_min[i] * psi_min[i] * dv[i];
+                    }
+                    if exp_val.abs() > 1.0e-12 {
+                        for v in &mut dv {
+                            *v /= exp_val;
+                        }
+                        Some(dv)
+                    } else {
+                        None
+                    }
+                } else {
+                    None
+                };
+                out.insert(k_f, FChannelCacheEntry { h: h_f, rho: rho_ch, dh_det_diag, psi_min });
             }
             out
         });
-        let (h_f, rho_f) = map.get(&kap)?;
-        let vpol_rho = if self.core.orbitals.is_empty() { None } else { Some(*rho_f) };
-        Some((h_f, vpol_rho))
+        let entry = map.get(&kap)?;
+        let vpol_rho = if self.core.orbitals.is_empty() { None } else { Some(entry.rho) };
+        Some((&entry.h, vpol_rho))
+    }
+
+    /// Brueckner Hellmann-Feynman expectation tuple `(den_sig, sig_sum, rank1_sum)` for channel
+    /// `(lp <= 2, jp)`:
+    /// - `den_sig = <psi_min | Sigma | psi_min>`
+    /// - `sig_sum = <x_p | Sigma | x_p> + <x_m | Sigma | x_m>` (0 when `xs` is `None`)
+    /// - `rank1_sum = <psi_min | x_p>^2 + <psi_min | x_m>^2` (0 when `xs` is `None`).
+    fn channel_brueckner_terms(
+        &self,
+        lp: usize,
+        jp: f64,
+        xs: Option<(&Col<f64>, &Col<f64>)>,
+    ) -> Option<(f64, f64, f64)> {
+        let kap = kappa_for(lp, jp);
+        let n_grid = self.grid.n();
+        let (_, evecs) = self.low_spec.get(&(lp, kap))?;
+        let idx_min = self.data.n_base(lp).checked_sub(lp + 1)?;
+        if idx_min >= evecs.ncols() {
+            return None;
+        }
+        let bch = self.core.brueckner.iter().find(|b| b.l == lp && b.kappa == kap)?;
+        let psi_min = crate::linalg::mat_col_as_slice(evecs, idx_min);
+        let m_act = bch.m_act;
+        let v_act = crate::linalg::mat_from_col_slice(n_grid, m_act, &bch.v_act);
+        let sig_act = crate::linalg::mat_from_col_slice(m_act, m_act, &bch.sigma_act);
+        let mut w0 = vec![0.0; m_act];
+        for col in 0..m_act {
+            let mut s0 = 0.0;
+            for row in 0..n_grid {
+                s0 += v_act[(row, col)] * psi_min[row];
+            }
+            w0[col] = s0;
+        }
+        let mut den = 0.0;
+        for c in 0..m_act {
+            for r in 0..m_act {
+                den += w0[r] * sig_act[(r, c)] * w0[c];
+            }
+        }
+        if den.abs() <= 1.0e-12 {
+            return None;
+        }
+        let Some((x_p, x_m)) = xs else {
+            return Some((den, 0.0, 0.0));
+        };
+        let mut sig_sum = 0.0;
+        let mut r1_sum = 0.0;
+        let mut wx = vec![0.0; m_act];
+        for x in [x_p, x_m] {
+            let ov: f64 = (0..n_grid).map(|i| psi_min[i] * x[i]).sum();
+            r1_sum += ov * ov;
+            for col in 0..m_act {
+                let mut sx = 0.0;
+                for row in 0..n_grid {
+                    sx += v_act[(row, col)] * x[row];
+                }
+                wx[col] = sx;
+            }
+            for c in 0..m_act {
+                for r in 0..m_act {
+                    sig_sum += wx[r] * sig_act[(r, c)] * wx[c];
+                }
+            }
+        }
+        Some((den, sig_sum, r1_sum))
+    }
+
+    /// Exact Hellmann-Feynman sum `<x_p | dH / d(e_target) | x_p> + <x_m | dH / d(e_target) | x_m>`
+    /// for an independently calibrated channel `(lp, jp)` (`lp == 0`, singly-anchored `lp == 1, 2`,
+    /// or DFCP `lp == 3`), normalized so `<psi_min | dH / d(e_target) | psi_min> = 1`.
+    fn channel_cal_expectation_single(
+        &self,
+        lp: usize,
+        jp: f64,
+        x_p: &Col<f64>,
+        x_m: &Col<f64>,
+    ) -> f64 {
+        let kap = kappa_for(lp, jp);
+        let n_grid = self.grid.n();
+        if lp == 3 {
+            let Some(entry) = self.f_spec.0.get().and_then(|m| m.get(&kap)) else {
+                return 0.0;
+            };
+            if let Some(ref dv) = entry.dh_det_diag {
+                return (0..n_grid).map(|i| dv[i] * (x_p[i] * x_p[i] + x_m[i] * x_m[i])).sum();
+            }
+            let op: f64 = (0..n_grid).map(|i| entry.psi_min[i] * x_p[i]).sum();
+            let om: f64 = (0..n_grid).map(|i| entry.psi_min[i] * x_m[i]).sum();
+            return op * op + om * om;
+        }
+        let lam_active =
+            self.rho_by_lj.get(&(lp, kap)).is_some_and(|&lam| (lam - 1.0).abs() > 1.0e-12);
+        if lam_active {
+            if let Some((den, sig_sum, _)) = self.channel_brueckner_terms(lp, jp, Some((x_p, x_m)))
+            {
+                return sig_sum / den;
+            }
+        }
+        let Some((_, evecs)) = self.low_spec.get(&(lp, kap)) else {
+            return 0.0;
+        };
+        let Some(idx_min) = self.data.n_base(lp).checked_sub(lp + 1) else {
+            return 0.0;
+        };
+        if idx_min >= evecs.ncols() {
+            return 0.0;
+        }
+        let psi_min = crate::linalg::mat_col_as_slice(evecs, idx_min);
+        let op: f64 = (0..n_grid).map(|i| psi_min[i] * x_p[i]).sum();
+        let om: f64 = (0..n_grid).map(|i| psi_min[i] * x_m[i]).sum();
+        op * op + om * om
     }
 
     /// Validate FE-DVR cavity eligibility for lowest-valence Sternheimer polarizability, returning
@@ -409,7 +549,46 @@ impl AlkaliAtom {
         };
 
         for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
-            for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
+            let j_lo = lp as f64 - 0.5;
+            let j_hi = lp as f64 + 0.5;
+            // When `lp == 1, 2` shares a `(2j+1)`-weighted Brueckner scale `lam_l` across both
+            // spin-orbit channels, `dH_{jp} / d(e_t)` couples both channels through `lam_l` plus a
+            // rank-1 `|psi_min><psi_min|` fine-structure shift on `jp == t`.
+            let shared_doublet_den = if (lp == 1 || lp == 2)
+                && self.channel_uses_calibrated_target(lp, j_lo)
+                && self.channel_uses_calibrated_target(lp, j_hi)
+            {
+                let k_lo = kappa_for(lp, j_lo);
+                let k_hi = kappa_for(lp, j_hi);
+                let same_lam = self
+                    .rho_by_lj
+                    .get(&(lp, k_lo))
+                    .zip(self.rho_by_lj.get(&(lp, k_hi)))
+                    .is_some_and(|(&l1, &l2)| {
+                        (l1 - l2).abs() < 1.0e-12 && (l1 - 1.0).abs() > 1.0e-12
+                    });
+                if same_lam {
+                    match (
+                        self.channel_brueckner_terms(lp, j_lo, None),
+                        self.channel_brueckner_terms(lp, j_hi, None),
+                    ) {
+                        (Some((d_lo, _, _)), Some((d_hi, _, _))) => {
+                            let w_lo = (2.0 * j_lo + 1.0) / ((4 * lp + 2) as f64);
+                            let d_avg = w_lo * d_lo + (1.0 - w_lo) * d_hi;
+                            (d_avg.abs() > 1.0e-12).then_some(d_avg)
+                        }
+                        _ => None,
+                    }
+                } else {
+                    None
+                }
+            } else {
+                None
+            };
+            let mut shared_delta = 0.0_f64;
+            let mut rank1_by_j = [0.0_f64; 2];
+
+            for jp in [j_lo, j_hi] {
                 if jp <= 0.0 || (jp - j).abs() > 1.0 + 1.0e-9 {
                     continue;
                 }
@@ -726,13 +905,25 @@ impl AlkaliAtom {
                 cancel_scale += c_scalar * (scale_p + scale_m);
                 let ch_sens_mu = c_scalar * (d_dot_p_de + d_dot_m_de);
                 pole_sensitivity += ch_sens_mu;
-                if self.channel_uses_calibrated_target(lp, jp) {
+                if let Some(d_avg) = shared_doublet_den {
+                    if let Some((den_j, sig_sum, r1_sum)) =
+                        self.channel_brueckner_terms(lp, jp, Some((&x_p, &x_m)))
+                    {
+                        shared_delta += c_scalar * (sig_sum - den_j * r1_sum) / d_avg;
+                        let j_idx = usize::from((jp - j_hi).abs() < 1.0e-9);
+                        rank1_by_j[j_idx] = c_scalar * r1_sum;
+                    }
+                } else if self.channel_uses_calibrated_target(lp, jp) {
                     let n_ch = self.data.n_base(lp);
                     let lv_ch = self.level(n_ch, lp, jp);
                     let u_ch = crate::uncertainty::alkali_level_unc(&self.data, &lv_ch);
                     let sigma_e_ch_ha = u_ch.binding_energy_cm_unc / HA_TO_CM;
-                    let ch_sens_phys = ch_sens_mu * pol_scale * freq_scale;
-                    let ch_cal_unc = ch_sens_phys * sigma_e_ch_ha;
+                    // Exact Hellmann-Feynman derivative `|d(alpha_ch) / d(e_target_phys)|` through
+                    // the calibrated operator `H_{lp,jp}(e_target)` (not a rigid channel shift),
+                    // preventing higher radial resonances from inheriting lowest-level error.
+                    let cal_sum = self.channel_cal_expectation_single(lp, jp, &x_p, &x_m);
+                    let ch_cal_sens_phys = c_scalar * cal_sum.abs() * pol_scale * freq_scale;
+                    let ch_cal_unc = ch_cal_sens_phys * sigma_e_ch_ha;
                     cal_energy_unc_sq += ch_cal_unc * ch_cal_unc;
                     if let Some(cav) = u_ch.caveat {
                         let lbl_ch =
@@ -746,6 +937,26 @@ impl AlkaliAtom {
                 }
                 if j >= 1.0 {
                     alpha_ten += 0.5 * c_ten * (dot_p + dot_m);
+                }
+            }
+
+            if shared_doublet_den.is_some() {
+                let n_ch = self.data.n_base(lp);
+                for (j_idx, jt) in [(0usize, j_lo), (1usize, j_hi)] {
+                    let w_t = (2.0 * jt + 1.0) / ((4 * lp + 2) as f64);
+                    let ch_cal_sens_phys =
+                        (w_t * shared_delta + rank1_by_j[j_idx]).abs() * pol_scale * freq_scale;
+                    let lv_ch = self.level(n_ch, lp, jt);
+                    let u_ch = crate::uncertainty::alkali_level_unc(&self.data, &lv_ch);
+                    let sigma_e_ch_ha = u_ch.binding_energy_cm_unc / HA_TO_CM;
+                    let ch_cal_unc = ch_cal_sens_phys * sigma_e_ch_ha;
+                    cal_energy_unc_sq += ch_cal_unc * ch_cal_unc;
+                    if let Some(cav) = u_ch.caveat {
+                        let lbl_ch =
+                            format!("{}{}{}/2", n_ch, l_letter(lp), (2.0 * jt).round() as i32);
+                        cal_caveats
+                            .push((ch_cal_unc, format!("{lbl_ch} calibration target: {cav}")));
+                    }
                 }
             }
         }
@@ -1458,6 +1669,16 @@ impl AlkaliAtom {
         let base_pol = self.polarizability(n, l, j, None, wavelength_nm);
         let base_unc = crate::uncertainty::polarizability_unc(n, &base_pol);
         let base_pole_prox = base_unc.components.as_ref().and_then(|c| c.pole_proximity);
+        // Separate valence and core atomic uncertainties so `tweezer_pol_unc` propagates valence
+        // through `eta_pond` and core through `f_core` without double-counting core uncertainty.
+        let base_core_unc =
+            base_unc.alpha_core_au_unc.is_finite().then_some(base_unc.alpha_core_au_unc);
+        let base_val_unc = if base_unc.alpha_scalar_au_unc.is_finite() {
+            let c_u = base_core_unc.unwrap_or(0.0);
+            Some((base_unc.alpha_scalar_au_unc.powi(2) - c_u * c_u).max(0.0).sqrt())
+        } else {
+            None
+        };
         // Suppress point-dipole-only geometry warnings ("need ponderomotive averaging") on the
         // averaged tweezer result while preserving near-pole and model-discrepancy caveats.
         let base_tweezer_caveat =
@@ -1475,7 +1696,8 @@ impl AlkaliAtom {
                 rayleigh_range_um: z_r_um,
                 beam,
                 point_dipole_alpha_au: base_pol.alpha_scalar_au,
-                point_dipole_alpha_au_unc: None,
+                point_dipole_valence_au_unc: None,
+                point_dipole_core_au_unc: base_core_unc,
                 point_dipole_pole_proximity: base_pole_prox,
                 point_dipole_caveat: base_tweezer_caveat,
                 alpha_core_au: base_pol.alpha_core_au,
@@ -1552,10 +1774,8 @@ impl AlkaliAtom {
             rayleigh_range_um: z_r_um,
             beam,
             point_dipole_alpha_au: base_pol.alpha_scalar_au,
-            point_dipole_alpha_au_unc: base_unc
-                .alpha_scalar_au_unc
-                .is_finite()
-                .then_some(base_unc.alpha_scalar_au_unc),
+            point_dipole_valence_au_unc: base_val_unc,
+            point_dipole_core_au_unc: base_core_unc,
             point_dipole_pole_proximity: base_pole_prox,
             point_dipole_caveat: base_tweezer_caveat,
             alpha_core_au: base_pol.alpha_core_au,

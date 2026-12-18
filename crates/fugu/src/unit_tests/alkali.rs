@@ -1305,3 +1305,250 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
             <= 1.0e-14 * u_extrap.alpha_scalar_au_unc
     );
 }
+
+#[test]
+fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
+    // Verify `calibration_energy_unc_au` matches exact Hellmann-Feynman finite-difference
+    // derivatives `d(alpha) / d(e_target)` across:
+    //   1. shared-doublet Brueckner channels (`23Na 3S1/2 -> 3P/4P`, including cross-j coupling),
+    //   2. single-channel Brueckner + unvisited doublet partner (`23Na 3P1/2 -> 4S, 4D3/2`),
+    //   3. DFCP `l = 3` F-channels (`88Sr+ 4D5/2 -> 4F7/2, 5F7/2`),
+    // and does NOT spuriously inflate higher radial resonances as a rigid channel shift would.
+    let edges = FeDvr::graded_edges(45.0, 8, 6, 0.005, 5.0, 1.4);
+    let grid = FeDvr::new(edges, 7, true);
+    let g_k = grid.build_poisson_kernels(6);
+
+    let rebuild_atom = |data: AtomData, core: &RelativisticCoreData| -> AlkaliAtom {
+        let mut atom = AlkaliAtom {
+            data,
+            grid: grid.clone(),
+            g_k: g_k.clone(),
+            core: core.clone(),
+            rho_by_lj: BTreeMap::new(),
+            low_spec: BTreeMap::new(),
+            h_by_lj: BTreeMap::new(),
+            h_df_by_lj: BTreeMap::new(),
+            rho_dfcp_by_lj: BTreeMap::new(),
+            f_spec: CachedFChannels::default(),
+            calibrate_brueckner: true,
+            cache_dir: None,
+        };
+        atom.calibrate_low_channels();
+        atom
+    };
+
+    // 1 & 2. 23Na Brueckner channels (shared doublet P & D, single-channel S).
+    let na_data = load_atom("23Na").unwrap();
+    let na_core = load_or_solve_core_znet(11, 1, &grid, &g_k, None).unwrap();
+    let na = rebuild_atom(na_data.clone(), &na_core);
+    let fd_anchor = |key: &str, n_st: usize, l_st: usize, j_st: f64, wl_nm: f64| -> f64 {
+        let de_cm = 1.0e-2_f64;
+        let de_ha = de_cm / HA_TO_CM;
+        let eval_shift = |sign: f64| -> f64 {
+            let mut d = na_data.clone();
+            let qd = d.quantum_defects.as_mut().unwrap();
+            let entry = qd.low_n_anchors.get_mut(key).unwrap();
+            // Binding energy `eb_cm > 0` corresponds to `e_target = -eb_cm / HA_TO_CM`.
+            entry.0 -= sign * de_cm;
+            let a = rebuild_atom(d, &na_core);
+            a.polarizability(n_st, l_st, j_st, None, wl_nm).alpha_scalar_au
+        };
+        ((eval_shift(1.0) - eval_shift(-1.0)) / (2.0 * de_ha)).abs()
+    };
+
+    // Near 3P3/2 and near higher radial pole 4P3/2 from 3S1/2.
+    let e_3s = na.level(3, 0, 0.5).energy_au;
+    let wl_3p32 = omega_au_to_wavelength_nm((na.level(3, 1, 1.5).energy_au - e_3s).abs());
+    let wl_4p32 = omega_au_to_wavelength_nm((na.level(4, 1, 1.5).energy_au - e_3s).abs());
+    let sig_cm = |n_t: usize, l_t: usize, j_t: f64| -> f64 {
+        let lv = na.level(n_t, l_t, j_t);
+        crate::uncertainty::alkali_level_unc(&na.data, &lv).binding_energy_cm_unc / HA_TO_CM
+    };
+    let s_3s = sig_cm(3, 0, 0.5);
+    let s_3p1 = sig_cm(3, 1, 0.5);
+    let s_3p3 = sig_cm(3, 1, 1.5);
+
+    for (tag, wl_nm, require_sub_rigid) in
+        [("3S1/2 near 3P3/2", wl_3p32 - 0.5, false), ("3S1/2 near 4P3/2", wl_4p32 - 0.1, true)]
+    {
+        let p = na.polarizability(3, 0, 0.5, None, wl_nm);
+        let analytic = p.calibration_energy_unc_au.unwrap();
+        let fd_3s = fd_anchor("3S1/2", 3, 0, 0.5, wl_nm);
+        let fd_3p1 = fd_anchor("3P1/2", 3, 0, 0.5, wl_nm);
+        let fd_3p3 = fd_anchor("3P3/2", 3, 0, 0.5, wl_nm);
+        let fd_total =
+            ((fd_3s * s_3s).powi(2) + (fd_3p1 * s_3p1).powi(2) + (fd_3p3 * s_3p3).powi(2)).sqrt();
+        let rel_err = (analytic - fd_total).abs() / fd_total.max(1.0e-12);
+        assert!(
+            rel_err < 0.03,
+            "{tag}: analytic cal_unc={analytic:.6e} vs FD={fd_total:.6e} (rel={rel_err:.4})"
+        );
+        if require_sub_rigid {
+            // Near higher radial 4P3/2, `3P3/2` sensitivity must be strictly smaller than a rigid shift.
+            let rigid_3p3 = p.pole_sensitivity_au_per_ha.unwrap();
+            assert!(
+                fd_3p3 < 0.35 * rigid_3p3 && fd_3p1 > 0.0,
+                "{tag}: expected sub-rigid Brueckner derivative and nonzero cross-j coupling, got fd_3p3={fd_3p3:.3e}, fd_3p1={fd_3p1:.3e}, rigid={rigid_3p3:.3e}"
+            );
+        }
+    }
+
+    // 3P1/2 near 4D3/2 (tests single-channel S + unvisited doublet partner 3D5/2 via shared lam_2).
+    let e_3p1 = na.level(3, 1, 0.5).energy_au;
+    let wl_4d32 = omega_au_to_wavelength_nm((na.level(4, 2, 1.5).energy_au - e_3p1).abs());
+    let p_3p_4d = na.polarizability(3, 1, 0.5, None, wl_4d32 - 0.1);
+    let analytic_3p = p_3p_4d.calibration_energy_unc_au.unwrap();
+    let fd_3p_total = [
+        ("3P1/2", sig_cm(3, 1, 0.5)),
+        ("3S1/2", sig_cm(3, 0, 0.5)),
+        ("3D3/2", sig_cm(3, 2, 1.5)),
+        ("3D5/2", sig_cm(3, 2, 2.5)),
+    ]
+    .into_iter()
+    .map(|(k, s)| (fd_anchor(k, 3, 1, 0.5, wl_4d32 - 0.1) * s).powi(2))
+    .sum::<f64>()
+    .sqrt();
+    let rel_3p = (analytic_3p - fd_3p_total).abs() / fd_3p_total.max(1.0e-12);
+    assert!(
+        rel_3p < 0.03,
+        "3P1/2 near 4D3/2: analytic={analytic_3p:.6e} vs FD={fd_3p_total:.6e} (rel={rel_3p:.4})"
+    );
+
+    // 3. 88Sr+ DFCP `l = 3` F-channel (`4D5/2 -> 4F7/2`, `5F7/2`, and `7F7/2`).
+    let sr_data = load_atom("88Sr+").unwrap();
+    let sr_core = load_or_solve_core_znet(38, 2, &grid, &g_k, None).unwrap();
+    let sr = rebuild_atom(sr_data.clone(), &sr_core);
+    let e_4d5 = sr.level(4, 2, 2.5).energy_au;
+    let wl_4f7 = omega_au_to_wavelength_nm((sr.level(4, 3, 3.5).energy_au - e_4d5).abs());
+    let wl_5f7 = omega_au_to_wavelength_nm((sr.level(5, 3, 3.5).energy_au - e_4d5).abs());
+    let wl_7f7 = omega_au_to_wavelength_nm((sr.level(7, 3, 3.5).energy_au - e_4d5).abs());
+    let s_4f7 = crate::uncertainty::alkali_level_unc(&sr.data, &sr.level(4, 3, 3.5))
+        .binding_energy_cm_unc
+        / HA_TO_CM;
+
+    let fd_sr_4f7 = |wl_nm: f64| -> f64 {
+        let de_cm = 2.0e-2_f64;
+        let de_ha = de_cm / HA_TO_CM;
+        let eval_shift = |sign: f64| -> f64 {
+            // `4F7/2` enters only the lazily built `f_spec` channel, so clone `sr` with fresh `f_spec`.
+            let mut a = sr.clone();
+            a.f_spec = CachedFChannels::default();
+            let eb_base = -sr.level(4, 3, 3.5).energy_au * HA_TO_CM;
+            a.data
+                .quantum_defects
+                .as_mut()
+                .unwrap()
+                .low_n_anchors
+                .insert("4F7/2".to_string(), (eb_base - sign * de_cm, "test".to_string()));
+            a.polarizability(4, 2, 2.5, None, wl_nm).alpha_scalar_au
+        };
+        ((eval_shift(1.0) - eval_shift(-1.0)) / (2.0 * de_ha)).abs()
+    };
+
+    for (tag, wl_nm, max_rigid_ratio) in [
+        ("Sr+ 4D5/2 near 4F7/2", wl_4f7 - 1.0, None),
+        ("Sr+ 4D5/2 near 5F7/2", wl_5f7 - 0.2, Some(0.85)),
+        ("Sr+ 4D5/2 near 7F7/2", wl_7f7 - 0.05, Some(0.45)),
+    ] {
+        let p = sr.polarizability(4, 2, 2.5, None, wl_nm);
+        let analytic = p.calibration_energy_unc_au.unwrap();
+        let fd_4f = fd_sr_4f7(wl_nm);
+        let fd_4f_unc = fd_4f * s_4f7;
+        // `4F7/2` Ritz truncation unc (~3 cm^-1) dominates all anchored 5P/4D uncertainties (>100x).
+        let rel_err = (analytic - fd_4f_unc).abs() / fd_4f_unc.max(1.0e-12);
+        assert!(
+            rel_err < 0.03,
+            "{tag}: analytic cal_unc={analytic:.6e} vs FD={fd_4f_unc:.6e} (rel={rel_err:.4})"
+        );
+        if let Some(cap) = max_rigid_ratio {
+            let rigid_unc = p.pole_sensitivity_au_per_ha.unwrap() * s_4f7;
+            assert!(
+                analytic < cap * rigid_unc,
+                "{tag}: Hellmann-Feynman cal_unc={analytic:.4e} must stay below {cap:.2} * rigid shift ({rigid_unc:.4e})"
+            );
+        }
+    }
+}
+
+#[test]
+fn test_tweezer_pol_unc_separates_core_and_valence_without_double_counting() {
+    let data = load_atom("23Na").unwrap();
+    let edges = FeDvr::graded_edges(45.0, 8, 6, 0.005, 5.0, 1.4);
+    let grid = FeDvr::new(edges, 7, true);
+    let g_k = grid.build_poisson_kernels(6);
+    let core = load_or_solve_core_znet(11, 1, &grid, &g_k, None).unwrap();
+    let mut na = AlkaliAtom {
+        data,
+        grid,
+        g_k,
+        core,
+        rho_by_lj: BTreeMap::new(),
+        low_spec: BTreeMap::new(),
+        h_by_lj: BTreeMap::new(),
+        h_df_by_lj: BTreeMap::new(),
+        rho_dfcp_by_lj: BTreeMap::new(),
+        f_spec: CachedFChannels::default(),
+        calibrate_brueckner: true,
+        cache_dir: None,
+    };
+    na.calibrate_low_channels();
+
+    for (n_st, wl_nm) in [(3usize, 1064.0_f64), (50usize, 1064.0_f64)] {
+        let base_pol = na.polarizability(n_st, 0, 0.5, None, wl_nm);
+        let base_unc = crate::uncertainty::polarizability_unc(n_st, &base_pol);
+        let expected_core_unc = base_unc.alpha_core_au_unc;
+        let expected_val_unc =
+            (base_unc.alpha_scalar_au_unc.powi(2) - expected_core_unc.powi(2)).max(0.0).sqrt();
+
+        for beam in [TweezerBeam::Gaussian, TweezerBeam::Bottle] {
+            let tw = na.ponderomotive_polarizability(n_st, 0, 0.5, 0.5, wl_nm, 1.0, beam, None);
+            assert!((tw.point_dipole_core_au_unc.unwrap() - expected_core_unc).abs() < 1.0e-14);
+            assert!((tw.point_dipole_valence_au_unc.unwrap() - expected_val_unc).abs() < 1.0e-14);
+
+            let u = crate::uncertainty::tweezer_pol_unc(&tw);
+            let (f_c, f_r) = match beam {
+                TweezerBeam::Gaussian => (1.0, (-1.0_f64).exp()),
+                TweezerBeam::Bottle => (0.0, 1.0),
+            };
+            let want_c = (0.015 * tw.alpha_eff_center_au.abs())
+                .hypot(expected_core_unc * f_c)
+                .hypot(expected_val_unc * tw.eta_pond_center.abs());
+            let want_r = (0.015 * tw.alpha_eff_ring_au.abs())
+                .hypot(expected_core_unc * f_r)
+                .hypot(expected_val_unc * tw.eta_pond_ring.abs());
+            assert!(
+                (u.alpha_eff_center_au_unc - want_c).abs() <= 1.0e-12 * want_c.max(1.0),
+                "n={n_st} {beam:?} center unc mismatch: got {} vs want {want_c}",
+                u.alpha_eff_center_au_unc
+            );
+            assert!(
+                (u.alpha_eff_ring_au_unc - want_r).abs() <= 1.0e-12 * want_r.max(1.0),
+                "n={n_st} {beam:?} ring unc mismatch: got {} vs want {want_r}",
+                u.alpha_eff_ring_au_unc
+            );
+
+            // At a dark bottle-beam center for ground-state 3S1/2 (`eta_pond_center ~ 0`,
+            // `f_core_center == 0`), core uncertainty must NOT leak into center uncertainty.
+            if n_st == 3 && beam == TweezerBeam::Bottle {
+                assert!(
+                    u.alpha_eff_center_au_unc < 0.5 * expected_core_unc,
+                    "bottle center must not inherit core_unc={expected_core_unc}, got {}",
+                    u.alpha_eff_center_au_unc
+                );
+            }
+
+            // Round-trip through JSON preserves exact separated uncertainties.
+            let rt: TweezerPolarizabilityResult =
+                serde_json::from_str(&serde_json::to_string(&tw).unwrap()).unwrap();
+            let u_rt = crate::uncertainty::tweezer_pol_unc(&rt);
+            assert!(
+                (u_rt.alpha_eff_center_au_unc - u.alpha_eff_center_au_unc).abs()
+                    <= 1.0e-14 * u.alpha_eff_center_au_unc.max(1.0)
+            );
+            assert!(
+                (u_rt.alpha_eff_ring_au_unc - u.alpha_eff_ring_au_unc).abs()
+                    <= 1.0e-14 * u.alpha_eff_ring_au_unc.max(1.0)
+            );
+        }
+    }
+}

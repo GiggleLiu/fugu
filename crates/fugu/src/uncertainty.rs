@@ -1408,17 +1408,29 @@ pub fn tweezer_pol_unc(res: &TweezerPolarizabilityResult) -> TweezerUncertainty 
         };
     }
     let rel: f64 = 0.015;
-    let core_unc = (0.015 * res.alpha_core_au.abs()).max(0.005);
-    let geom_c_unc = (rel * res.alpha_eff_center_au.abs()).hypot(core_unc);
-    let geom_r_unc = (rel * res.alpha_eff_ring_au.abs()).hypot(core_unc);
-    // Propagate the underlying atomic response uncertainty (including near-pole detuning and
-    // tune-out cancellation sensitivity) through the exact beam-overlap factors `eta_pond`.
-    let atom_unc =
-        res.point_dipole_alpha_au_unc.filter(|u| u.is_finite() && *u > 0.0).unwrap_or(0.0);
-    let atom_c_unc = atom_unc * res.eta_pond_center.abs();
-    let atom_r_unc = atom_unc * res.eta_pond_ring.abs();
-    let c_unc = geom_c_unc.hypot(atom_c_unc);
-    let r_unc = geom_r_unc.hypot(atom_r_unc);
+    let (f_core_center, f_core_ring) = match res.beam {
+        crate::alkali::TweezerBeam::Gaussian => (1.0, (-1.0_f64).exp()),
+        crate::alkali::TweezerBeam::Bottle => (0.0, 1.0),
+    };
+    // Propagate core RPA uncertainty exclusively through the beam core-intensity factor `f_core`
+    // (0 at a hollow bottle-beam center) and valence atomic uncertainty exclusively through the
+    // electron-density overlap `eta_pond`, avoiding double-counting of `alpha_core_au_unc`.
+    let core_unc =
+        res.point_dipole_core_au_unc.filter(|u| u.is_finite() && *u >= 0.0).unwrap_or_else(|| {
+            if res.alpha_core_au != 0.0 {
+                (0.008 * res.alpha_core_au.abs()).max(0.002)
+            } else {
+                0.0
+            }
+        });
+    let val_unc =
+        res.point_dipole_valence_au_unc.filter(|u| u.is_finite() && *u > 0.0).unwrap_or(0.0);
+    let geom_c_unc = rel * res.alpha_eff_center_au.abs();
+    let geom_r_unc = rel * res.alpha_eff_ring_au.abs();
+    let val_c_unc = val_unc * res.eta_pond_center.abs();
+    let val_r_unc = val_unc * res.eta_pond_ring.abs();
+    let c_unc = geom_c_unc.hypot(core_unc * f_core_center).hypot(val_c_unc);
+    let r_unc = geom_r_unc.hypot(core_unc * f_core_ring).hypot(val_r_unc);
     let (scale_eff, unc_eff) = if res.alpha_eff_center_au.abs() >= res.alpha_eff_ring_au.abs() {
         (res.alpha_eff_center_au.abs(), c_unc)
     } else {
@@ -1444,8 +1456,8 @@ pub fn tweezer_pol_unc(res: &TweezerPolarizabilityResult) -> TweezerUncertainty 
     }
     let near_pole =
         res.point_dipole_pole_proximity == Some(PoleProximityStatus::UnresolvedNearPole);
-    let basis = if near_pole || atom_c_unc > geom_c_unc || atom_r_unc > geom_r_unc {
-        "paraxial 2D ponderomotive average + propagated atomic response uncertainty (1.5% beam + atomic sigma)"
+    let basis = if near_pole || val_c_unc > geom_c_unc || val_r_unc > geom_r_unc {
+        "paraxial 2D ponderomotive average + propagated valence/core atomic uncertainty (1.5% beam + atomic sigma)"
     } else {
         "paraxial 2D ponderomotive average + RPA core (1.5%)"
     };

@@ -197,10 +197,15 @@ pub struct TweezerPolarizabilityResult {
     pub rayleigh_range_um: f64,
     pub beam: TweezerBeam,
     pub point_dipole_alpha_au: f64,
-    /// Propagated 1-sigma uncertainty of the underlying atomic point-dipole polarizability (`a0^3`),
-    /// preserving near-pole detuning and tune-out cancellation sensitivity across serialization.
+    /// Propagated 1-sigma valence uncertainty (`a0^3`) of the underlying atomic polarizability
+    /// (excluding core RPA uncertainty so `tweezer_pol_unc` weights valence by `eta_pond` and
+    /// core by `f_core` without double-counting).
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub point_dipole_alpha_au_unc: Option<f64>,
+    pub point_dipole_valence_au_unc: Option<f64>,
+    /// Propagated 1-sigma core RPA uncertainty (`a0^3`) of the underlying atomic polarizability,
+    /// weighted by the core intensity factor `f_core` (`0` at a bottle-beam center).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub point_dipole_core_au_unc: Option<f64>,
     /// Pole-proximity status propagated from the underlying atomic point-dipole polarizability.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub point_dipole_pole_proximity: Option<crate::uncertainty::PoleProximityStatus>,
@@ -236,13 +241,21 @@ pub struct TuneOutResult {
     pub alpha_core_at_tuneout_au: f64,
 }
 
-/// Calibrated FE-DVR `f`-channel Hamiltonian and its DFCP core-polarization radius `rho`.
-type ChannelHam = (Mat<f64>, f64);
+/// Calibrated FE-DVR `f`-channel Hamiltonian, DFCP core-polarization radius `rho`, exact
+/// diagonal Hellmann-Feynman derivative `dH / d(e_target)` (when `rho` was bracket-calibrated),
+/// and lowest valence eigenvector `psi_min`.
+#[derive(Debug, Clone)]
+pub(super) struct FChannelCacheEntry {
+    pub h: Mat<f64>,
+    pub rho: f64,
+    pub dh_det_diag: Option<Vec<f64>>,
+    pub psi_min: Vec<f64>,
+}
 
 /// Lazily initialized calibrated `f`-channel (`l = 3`) Hamiltonians cached across wavelength scans
 /// so callers that never request `D`-state polarizability pay zero cost.
 #[derive(Debug, Default)]
-struct CachedFChannels(OnceLock<BTreeMap<i32, ChannelHam>>);
+struct CachedFChannels(OnceLock<BTreeMap<i32, FChannelCacheEntry>>);
 
 impl Clone for CachedFChannels {
     fn clone(&self) -> Self {
