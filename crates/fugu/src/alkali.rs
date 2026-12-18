@@ -122,8 +122,12 @@ pub struct PolarizabilityResult {
     pub alpha_core_au: f64,
     /// L1 sum of scalar channel/core response magnitudes (`sum_k |alpha_k|`), used to preserve
     /// honest cancellation-aware uncertainty estimates near tune-out zeros.
-    #[serde(default, skip_serializing)]
+    #[serde(default)]
     pub cancellation_scale_au: f64,
+    /// Minimum inverse-power detuning estimate `|E_pole - (E_0 +- omega)|` in Hartree across
+    /// solved continuum Sternheimer channels, used to propagate near-pole numerical error.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_pole_detuning_au: Option<f64>,
     pub method: String,
 }
 

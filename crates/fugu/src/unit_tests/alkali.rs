@@ -506,7 +506,8 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     // matches exact complete FE-DVR bound + discretized-continuum sum for scalar, vector, tensor.
     let omega = 0.05_f64;
     let omega_mu = omega * mu_scale;
-    let (a0_st, a1_st, a2_st, _, _) = h.low_n_dynamic_pol_full_au(2, 1, 1.5, omega, 0.0).unwrap();
+    let st = h.low_n_dynamic_pol_full_au(2, 1, 1.5, omega, 0.0).unwrap();
+    let (a0_st, a1_st, a2_st) = (st.alpha_scalar, st.alpha_vector, st.alpha_tensor);
     let (ev0, v0) = &h.low_spec[&(1, -2)];
     let e0 = ev0[0];
     let psi0 = crate::linalg::mat_col_as_slice(v0, 0);
@@ -681,7 +682,8 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         he_2p3_unc.components.as_ref().unwrap().model_discrepancy_status,
         crate::uncertainty::ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
     );
-    let (he_a0, he_a1, _, _, _) = he_plus.low_n_dynamic_pol_full_au(2, 1, 1.5, 0.05, 0.0).unwrap();
+    let he_st = he_plus.low_n_dynamic_pol_full_au(2, 1, 1.5, 0.05, 0.0).unwrap();
+    let (he_a0, he_a1) = (he_st.alpha_scalar, he_st.alpha_vector);
     assert!(he_a0.is_finite() && he_a1.is_finite());
 
     // 1H 3D5/2 static: outer FE-DVR extension resolves the dipole-weighted 3D tail to < 1e-14 so
@@ -732,6 +734,18 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         "cancellation-aware sigma at 1107.953nm zero must reflect cancelling channels, got {:?}",
         unc_zero
     );
+    // JSON serialization round-trip must preserve cancellation_scale_au and min_pole_detuning_au
+    // so recomputing uncertainty from a persisted PolarizabilityResult is lossless.
+    let d3_zero_rt: PolarizabilityResult =
+        serde_json::from_str(&serde_json::to_string(&d3_zero).unwrap()).unwrap();
+    assert_eq!(d3_zero_rt.cancellation_scale_au, d3_zero.cancellation_scale_au);
+    assert_eq!(d3_zero_rt.min_pole_detuning_au, d3_zero.min_pole_detuning_au);
+    let unc_zero_rt = crate::uncertainty::polarizability_unc(3, &d3_zero_rt);
+    assert!(
+        (unc_zero_rt.alpha_scalar_au_unc - unc_zero.alpha_scalar_au_unc).abs()
+            <= 1.0e-14 * unc_zero.alpha_scalar_au_unc.max(1.0)
+    );
+    assert!((unc_zero_rt.rel_unc - unc_zero.rel_unc).abs() <= 1.0e-14 * unc_zero.rel_unc.max(1.0));
     let unc_d3 = crate::uncertainty::polarizability_unc(3, &d3);
     assert_eq!(
         unc_d3.components.as_ref().unwrap().model_discrepancy_status,
@@ -802,6 +816,43 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         "micro-red H-alpha must diverge positively, got {}",
         ha_micro_red.alpha_scalar_au
     );
+    // Near-pole uncertainty must propagate the inverse-power detuning estimate rather than
+    // reporting a flat 1e-4 relative bound, and must survive JSON round-trip intact.
+    let unc_micro_blue = crate::uncertainty::polarizability_unc(2, &ha_micro_blue);
+    assert!(
+        ha_micro_blue.min_pole_detuning_au.is_some_and(|d| d > 0.0 && d < 1.0e-12),
+        "expected sub-1e-12 Ha detuning at 656.46960633nm, got {:?}",
+        ha_micro_blue.min_pole_detuning_au
+    );
+    assert!(
+        unc_micro_blue.rel_unc > 0.01,
+        "near-pole rel_unc must exceed actual ~0.36% discrepancy, got {:?}",
+        unc_micro_blue
+    );
+    assert_eq!(
+        unc_micro_blue.components.as_ref().unwrap().pole_proximity,
+        Some(crate::uncertainty::PoleProximityStatus::UnresolvedNearPole)
+    );
+    assert!(unc_micro_blue.caveat.is_some());
+    let ha_micro_rt: PolarizabilityResult =
+        serde_json::from_str(&serde_json::to_string(&ha_micro_blue).unwrap()).unwrap();
+    let unc_micro_rt = crate::uncertainty::polarizability_unc(2, &ha_micro_rt);
+    assert!(
+        (unc_micro_rt.alpha_scalar_au_unc - unc_micro_blue.alpha_scalar_au_unc).abs()
+            <= 1.0e-14 * unc_micro_blue.alpha_scalar_au_unc.max(1.0)
+    );
+    assert_eq!(
+        unc_micro_rt.components.as_ref().unwrap().pole_proximity,
+        Some(crate::uncertainty::PoleProximityStatus::UnresolvedNearPole)
+    );
+    let ha_off = h.polarizability(2, 1, 1.5, None, 656.47);
+    let unc_off = crate::uncertainty::polarizability_unc(2, &ha_off);
+    assert!(
+        unc_off.rel_unc <= 2.0e-4,
+        "off-resonance 656.47nm should stay at ~1e-4 baseline, got {:?}",
+        unc_off
+    );
+    assert_eq!(unc_off.components.as_ref().unwrap().pole_proximity, None);
 
     // Near-threshold Rydberg accumulation band (`nu >= 70`, e0 + |omega| >= -1e-4 * z^2) and
     // photoionization continuum must be reported explicitly as unresolved (`NaN`), never falling
@@ -925,8 +976,9 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     // independent-particle Slater-determinant cancellation is exact).
     let omega = 0.03_f64;
     let zero_dv = vec![0.0; na.grid.n()];
-    let (a0_st, a1_st, a2_st, _, _) =
+    let na_st =
         na.low_n_dynamic_pol_full_with_rpa(3, 1, 1.5, omega, 0.0, 0.0, &zero_dv, &[]).unwrap();
+    let (a0_st, a1_st, a2_st) = (na_st.alpha_scalar, na_st.alpha_vector, na_st.alpha_tensor);
     let mass_scale = HA_TO_CM / na.data.hartree_mu_cm();
     let omega_mu = omega * mass_scale;
     let (ev0, v0) = &na.low_spec[&(1, -2)];
@@ -1014,8 +1066,29 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     );
     // Above the near-threshold / photoionization limit (e0 + |omega| >= -1e-4 * z^2), low-n states
     // report an explicit unresolved threshold status instead of falling back to truncated SOS.
-    let (na_hi_a0, _, _, _, _) = na.low_n_dynamic_pol_full_au(3, 1, 1.5, 0.15, 0.0).unwrap();
+    let na_hi_a0 = na.low_n_dynamic_pol_full_au(3, 1, 1.5, 0.15, 0.0).unwrap().alpha_scalar;
     assert!(na_hi_a0.is_nan());
+    // Excited-alkali uncertainty near a dynamic tune-out zero (opposing 3P->3S and 3P->3D/4S
+    // channels) must scale with `cancellation_scale_au` rather than collapsing to `core_unc`.
+    let na_3p_dyn = na.polarizability(3, 1, 1.5, None, 980.0);
+    assert_eq!(na_3p_dyn.method, "sternheimer_rpa_continuum_excited");
+    let mut na_3p_zero = na_3p_dyn.clone();
+    na_3p_zero.alpha_scalar_au = 0.01;
+    na_3p_zero.cancellation_scale_au = 1_000.0;
+    let unc_na_zero = crate::uncertainty::polarizability_unc(3, &na_3p_zero);
+    assert!(
+        unc_na_zero.alpha_scalar_au_unc > 5.0
+            && unc_na_zero.alpha_scalar_au_unc > 50.0 * unc_na_zero.alpha_core_au_unc,
+        "excited alkali near tune-out zero must reflect cancellation_scale_au (~6.0), got {:?}",
+        unc_na_zero
+    );
+    let na_3p_zero_rt: PolarizabilityResult =
+        serde_json::from_str(&serde_json::to_string(&na_3p_zero).unwrap()).unwrap();
+    let unc_na_zero_rt = crate::uncertainty::polarizability_unc(3, &na_3p_zero_rt);
+    assert!(
+        (unc_na_zero_rt.alpha_scalar_au_unc - unc_na_zero.alpha_scalar_au_unc).abs()
+            <= 1.0e-14 * unc_na_zero.alpha_scalar_au_unc.max(1.0)
+    );
     let na_uv = na.polarizability(3, 1, 1.5, None, 300.0);
     assert_eq!(na_uv.method, "sternheimer_rpa_unresolved_threshold");
     assert!(na_uv.alpha_scalar_au.is_nan());

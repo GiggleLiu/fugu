@@ -894,13 +894,47 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             }),
         };
     }
+    // Propagate numerical/model pole-position error `delta_e_pole_au / |E_pole - (E_0 +- omega)|`
+    // onto the scalar polarizability whenever an inverse-power detuning estimate is available,
+    // flagging `UnresolvedNearPole` if pole-position sensitivity exceeds the advertised baseline.
+    let pole_detuning_term = |delta_e_pole_au: f64,
+                              base_rel: f64,
+                              scale: f64|
+     -> (f64, Option<PoleProximityStatus>, Option<String>) {
+        let Some(det) = pol.min_pole_detuning_au.filter(|d| d.is_finite() && *d > 0.0) else {
+            return (0.0, None, None);
+        };
+        let pole_rel = delta_e_pole_au / det;
+        let pole_unc = pole_rel * scale;
+        if pole_rel > base_rel {
+            (
+                pole_unc,
+                Some(PoleProximityStatus::UnresolvedNearPole),
+                Some(format!(
+                    "near dipole resonance pole (est. detuning {det:.2e} Ha); pole-position sensitivity ({:.2e} rel.) exceeds baseline bound",
+                    pole_rel
+                )),
+            )
+        } else {
+            (pole_unc, None, None)
+        }
+    };
+    let merge_caveats = |base: Option<&str>, extra: Option<String>| match (base, extra) {
+        (Some(b), Some(e)) => Some(format!("{b}; {e}")),
+        (Some(b), None) => Some(b.to_string()),
+        (None, Some(e)) => Some(e),
+        (None, None) => None,
+    };
+
     // Exact bare-nucleus nonrelativistic Z=1 hydrogen (zero core electrons, exact Coulomb operator):
     // ground state FE-DVR Sternheimer < 1e-9; excited states carry conservative cavity+mass bound.
     // Bare Z >= 2 ions (e.g. He+) use ZORA and report unquantified model discrepancy.
     let response_scale = pol.alpha_scalar_au.abs().max(pol.cancellation_scale_au);
     if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum" {
         let rel = 1.0e-9;
-        let scalar_unc = (rel * response_scale).max(1.0e-10);
+        let base_unc = (rel * response_scale).max(1.0e-10);
+        let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-12, rel, response_scale);
+        let scalar_unc = base_unc.hypot(pole_unc);
         let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
             scalar_unc / pol.alpha_scalar_au.abs()
         } else {
@@ -910,22 +944,30 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: 0.0,
             rel_unc: rel_out,
-            basis: "exact hydrogenic FE-DVR continuum Sternheimer (< 1e-9)".to_string(),
-            caveat: None,
+            basis: "exact hydrogenic FE-DVR continuum Sternheimer (< 1e-9 off resonance)"
+                .to_string(),
+            caveat,
             components: Some(UncertaintyComponents {
                 input_unc: Some(0.0),
                 numerical_unc: Some(scalar_unc),
                 truncation_unc: Some(0.0),
-                model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
-                pole_proximity: None,
+                model_discrepancy_status: if pole_proximity.is_some() {
+                    ModelDiscrepancyStatus::NumericalPlusInput
+                } else {
+                    ModelDiscrepancyStatus::Calibrated
+                },
+                pole_proximity,
             }),
         };
     }
     if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum_hydrogenic_excited" {
         // Scale by the L1 channel-response magnitude so cancellations near tune-out zeros never
-        // understate numerical error relative to the cancelling dipole channels.
+        // understate numerical error, and propagate LU inverse-power detuning near dipole poles.
         let rel = 1.0e-4;
-        let scalar_unc = (rel * response_scale.max(1.0)).max(1.0e-5);
+        let scale = response_scale.max(1.0);
+        let base_unc = (rel * scale).max(1.0e-5);
+        let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-14, rel, scale);
+        let scalar_unc = base_unc.hypot(pole_unc);
         let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
             scalar_unc / pol.alpha_scalar_au.abs()
         } else {
@@ -936,15 +978,15 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             alpha_core_au_unc: 0.0,
             rel_unc: rel_out,
             basis:
-                "excited-state reduced-mass hydrogenic FE-DVR Bloch-continuum Sternheimer (1e-4 channel-scale bound)"
+                "excited-state reduced-mass hydrogenic FE-DVR Bloch-continuum Sternheimer (1e-4 channel-scale bound, pole-detuning aware)"
                     .to_string(),
-            caveat: None,
+            caveat,
             components: Some(UncertaintyComponents {
                 input_unc: Some(0.0),
                 numerical_unc: Some(scalar_unc),
                 truncation_unc: Some(0.0),
                 model_discrepancy_status: ModelDiscrepancyStatus::NumericalPlusInput,
-                pole_proximity: None,
+                pole_proximity,
             }),
         };
     }
@@ -953,7 +995,10 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
     {
         let is_excited = pol.method == "sternheimer_rpa_continuum_zora_excited";
         let rel = if is_excited { 0.006 } else { 0.004 };
-        let scalar_unc = (rel * response_scale).max(1.0e-6);
+        let base_unc = (rel * response_scale).max(1.0e-6);
+        let (pole_unc, pole_proximity, pole_caveat) =
+            pole_detuning_term(1.0e-11, rel, response_scale);
+        let scalar_unc = base_unc.hypot(pole_unc);
         let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
             scalar_unc / pol.alpha_scalar_au.abs()
         } else {
@@ -969,15 +1014,16 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             alpha_core_au_unc: 0.0,
             rel_unc: rel_out,
             basis: basis.to_string(),
-            caveat: Some(
-                "bare-ion ZORA model discrepancy is unquantified; not exact Dirac/QED".to_string(),
+            caveat: merge_caveats(
+                Some("bare-ion ZORA model discrepancy is unquantified; not exact Dirac/QED"),
+                pole_caveat,
             ),
             components: Some(UncertaintyComponents {
                 input_unc: None,
                 numerical_unc: Some(scalar_unc),
                 truncation_unc: None,
                 model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
-                pole_proximity: None,
+                pole_proximity,
             }),
         };
     }
@@ -985,51 +1031,57 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
     if pol.method == "sternheimer_rpa_continuum" {
         // Benchmarked at 0.01% - 0.42% across Li, Na, K, Rb, Cs, Ca+, Sr+ with Brueckner + full RPA.
         let rel = 0.004;
-        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).hypot(core_unc);
+        let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-6, rel, response_scale);
+        let scalar_unc = (rel * response_scale).hypot(core_unc).hypot(pole_unc);
         PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: core_unc,
-            rel_unc: if pol.alpha_scalar_au.abs() > 0.0 {
+            rel_unc: if pol.alpha_scalar_au.abs() > 1.0e-12 {
                 scalar_unc / pol.alpha_scalar_au.abs()
             } else {
-                rel
+                1.0
             },
             basis:
                 "Brueckner continuum Sternheimer + full nonlocal RPA (0.4%; benchmarked 0.01-0.42%)"
                     .to_string(),
-            caveat: None,
+            caveat,
             components: Some(UncertaintyComponents {
                 input_unc: None,
-                numerical_unc: Some(core_unc),
+                numerical_unc: Some(core_unc.hypot(pole_unc)),
                 truncation_unc: None,
                 model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
-                pole_proximity: None,
+                pole_proximity,
             }),
         }
     } else if pol.method == "sternheimer_rpa_continuum_excited" {
         // Excited lowest-valence P/D states use continuum Sternheimer + RPA (plus DFCP f channels
-        // for D states); keep the 0.6% excited-state estimate without claiming ground-state calibration.
+        // for D states); apply the 0.6% estimate to the cancellation-aware L1 channel scale so
+        // tune-out zeros never collapse to `core_unc` alone.
         let rel = 0.006;
-        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).hypot(core_unc);
+        let (pole_unc, pole_proximity, pole_caveat) =
+            pole_detuning_term(1.0e-6, rel, response_scale);
+        let scalar_unc = (rel * response_scale).hypot(core_unc).hypot(pole_unc);
         PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: core_unc,
-            rel_unc: if pol.alpha_scalar_au.abs() > 0.0 {
+            rel_unc: if pol.alpha_scalar_au.abs() > 1.0e-12 {
                 scalar_unc / pol.alpha_scalar_au.abs()
             } else {
-                rel
+                1.0
             },
-            basis: "excited-state continuum Sternheimer + RPA (0.6% uncalibrated; omitted triples/f-channel discrepancy unquantified)".to_string(),
-            caveat: Some(
-                "excited-state model discrepancy is unquantified; not calibrated to the ground-state 0.4% band"
-                    .to_string(),
+            basis: "excited-state continuum Sternheimer + RPA (0.6% channel-scale uncalibrated; omitted triples/f-channel discrepancy unquantified)".to_string(),
+            caveat: merge_caveats(
+                Some(
+                    "excited-state model discrepancy is unquantified; not calibrated to the ground-state 0.4% band",
+                ),
+                pole_caveat,
             ),
             components: Some(UncertaintyComponents {
                 input_unc: None,
-                numerical_unc: Some(core_unc),
+                numerical_unc: Some(core_unc.hypot(pole_unc)),
                 truncation_unc: None,
                 model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
-                pole_proximity: None,
+                pole_proximity,
             }),
         }
     } else {
