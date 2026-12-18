@@ -6,38 +6,78 @@
 
 <p align="center">
   Atomic structure and pair interactions for Rydberg atom arrays<br>
-  <a href="https://giggleliu.github.io/fugu/cards/"><strong>Try the browser calculator</strong></a> ·
-  <a href="https://giggleliu.github.io/fugu/#install-heading">Install</a> ·
-  <a href="https://giggleliu.github.io/fugu/#manuals-heading">Documentation</a>
+  <a href="https://giggleliu.github.io/fugu/cards/"><strong>Try it in your browser</strong></a> ·
+  <a href="#installation">Installation</a> ·
+  <a href="https://giggleliu.github.io/fugu/#manuals-heading">Manual and tutorial</a> ·
+  <a href="https://github.com/GiggleLiu/fugu/blob/main/docs/public-api.md">Rust API</a>
 </p>
 
-Use the pure Rust library or CLI to calculate spectra, lifetimes, light shifts and
-blockade potentials. The built-in catalog covers **28 neutral isotopes and ions**,
-including Rb, Cs, Sr, Yb and Ca⁺.
+**fugu** is a pure Rust library and command-line tool for designing neutral-atom
+and trapped-ion experiments. Explore **28 neutral isotopes and ions** in the
+[browser calculator](https://giggleliu.github.io/fugu/cards/), including
+[Rb](https://giggleliu.github.io/fugu/cards/Rb.html),
+[Cs](https://giggleliu.github.io/fugu/cards/Cs.html),
+[Sr](https://giggleliu.github.io/fugu/cards/Sr.html),
+[Yb](https://giggleliu.github.io/fugu/cards/Yb.html) and
+[Ca⁺](https://giggleliu.github.io/fugu/cards/Ca+.html).
+
+## Features
+
+- **Spectroscopy** — calculate energy levels, quantum defects, transition frequencies and electric dipole and quadrupole matrix elements.
+- **Optical traps** — find magic and tune-out wavelengths, polarizabilities and light shifts.
+- **Lifetimes** — resolve spontaneous decay and blackbody-induced transitions at a chosen temperature.
+- **External fields** — map Stark and Zeeman shifts and follow hyperfine levels with Breit–Rabi curves.
+- **Rydberg pairs** — compute angle-dependent potentials, C₆ coefficients, Förster resonances and blockade radii for identical or mixed species.
+
+Use measured spectra and quantum defects from the catalog, or run first-principles
+calculations with the relativistic Dirac–Coulomb–Breit solver. Add `--json` to
+inspect the methods behind each result or use the output in a script.
+
+## Installation
+
+**macOS and Linux**
 
 ```sh
-fugu lifetime 87Rb 70S1/2 --temp 300
-fugu pair 87Rb 70S1/2 --json
+curl -fsSL https://giggleliu.github.io/fugu/install.sh | sh
 ```
 
-## How close are the calculations to experiment?
+**Windows PowerShell**
 
-| Quantity | Results / checks | Median absolute error |
-|---|---:|---:|
-| Transition frequency | 370 / 374 | 0.254 ppm |
-| Polarizability | 51 / 51 | 0.588% |
-| Lifetime | 176 / 177 | 2.47% |
-| ⁸⁵Rb Förster defect | 6 / 6 | 3.13 MHz |
+```powershell
+irm https://giggleliu.github.io/fugu/install.ps1 | iex
+```
 
-Medians use returned values and include calculations with spectroscopic inputs.
-Each tile shows the fraction of checks within **3σ** of the published value, using
-the reference uncertainty. Missing results count against that fraction.
+Run `fugu verify` to check the installation. You can also
+[download a binary](https://giggleliu.github.io/fugu/#install-heading) or run
+`make install` from a clone of this repository with Rust 1.89 or newer.
+
+## Example · ⁸⁷Rb blockade
+
+How far apart can two ⁸⁷Rb atoms in the 70S₁/₂ state be and still block each other?
+
+```sh
+fugu pair 87Rb 70S1/2
+fugu lifetime 87Rb 70S1/2 --temp 300
+```
+
+At Ω/2π = 2 MHz, fugu predicts a **blockade radius of 8.69 µm** for
+mⱼ = ½ and θ = 0°. At 300 K, the predicted lifetime is **145 µs** including
+blackbody photoionization.
+
+## Feature coverage at experimental precision
+
+Across **18 atoms and ions** and **17 property groups**, fugu matches experiment
+within 3σ in **1,374 of 2,534 checks**. These include 137 of 177 lifetime checks
+and 129 of 162 Stark polarizability checks.
 
 <p align="center">
-  <a href="https://github.com/GiggleLiu/fugu/blob/main/benchmarks/ground_truth/SUMMARY.md"><img src="assets/benchmarks.svg" width="620" alt="Agreement across 18 atoms and ions and 17 property groups. 1,374 of 2,534 checks fall within three reference standard deviations."></a>
+  <a href="https://github.com/GiggleLiu/fugu/blob/main/benchmarks/ground_truth/SUMMARY.md"><img src="assets/benchmarks.svg" width="440" alt="Feature coverage at experimental precision by atom or ion and property group"></a>
 </p>
+
+Darker green means a larger share of checks fall within three times the published
+uncertainty. Pink marks zero passes and white marks untested combinations.
+The counts include 17 checks without a result.
 
 [Full results](https://github.com/GiggleLiu/fugu/blob/main/benchmarks/ground_truth/SUMMARY.md) ·
 [Scoring method](https://github.com/GiggleLiu/fugu/tree/main/benchmarks/ground_truth) ·
-[Rust API and CLI](https://github.com/GiggleLiu/fugu/blob/main/docs/public-api.md) ·
 [Apache 2.0](LICENSE)
