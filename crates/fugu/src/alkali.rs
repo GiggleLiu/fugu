@@ -152,6 +152,17 @@ impl PolarizabilityResult {
     /// error for unresolved near-threshold/photoionization wavelengths (`NaN`) or exact undamped
     /// dipole resonance poles (`INFINITY`).
     pub fn check_finite(&self) -> Result<()> {
+        if self.method == "sternheimer_rpa_unresolved_model_pole_band" {
+            let detail = self.calibration_energy_caveat.as_deref().unwrap_or(
+                "wavelength lies within uncalibrated higher-shell model pole-shift band",
+            );
+            bail!(
+                "wavelength {:.9} nm lies in an unresolved higher-shell model-vs-catalog resonance band for {} {} ({detail}); detune outside the model pole-shift window",
+                self.wavelength_nm,
+                self.species,
+                self.state
+            );
+        }
         if self.alpha_scalar_au.is_nan()
             || self.alpha_vector_au.is_nan()
             || self.alpha_tensor_au.is_nan()

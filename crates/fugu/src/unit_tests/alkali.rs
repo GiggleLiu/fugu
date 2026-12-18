@@ -1601,23 +1601,41 @@ fn test_excited_sternheimer_guards_unpinned_higher_shell_resonances() {
     };
     rb.calibrate_low_channels();
 
-    // 1. Measured higher-shell anchor `87Rb 5P3/2 -> 5D5/2` (775.9788815441854 nm) and wrong-sign
-    // gap (`-0.5 nm`, between measured and model 5D5/2 poles) must both reject explicitly.
+    // 1. Exact measured higher-shell resonance `87Rb 5P3/2 -> 5D5/2` (775.9788815441854 nm)
+    // hits `sternheimer_rpa_unresolved_pole` (`inf`), whereas finite-detuning wavelengths in the
+    // model-vs-catalog disagreement band (e.g. `775.5 nm`) return the distinct status
+    // `sternheimer_rpa_unresolved_model_pole_band` (`NaN`, finite `min_pole_detuning_au`, explicit
+    // model-discrepancy diagnostic, and catalog provenance).
     let e_5p3 = rb.level(5, 1, 1.5).energy_au;
     let wl_5d5 = omega_au_to_wavelength_nm((rb.level(5, 2, 2.5).energy_au - e_5p3).abs());
-    for (lbl, wl) in [("exact 5D5/2", wl_5d5), ("wrong-sign gap", wl_5d5 - 0.5)] {
-        let p = rb.polarizability(5, 1, 1.5, None, wl);
-        assert_eq!(
-            p.method, "sternheimer_rpa_unresolved_pole",
-            "87Rb 5P3/2 @ {lbl} ({wl} nm) must reject as unresolved pole, got alpha={} det={:?}",
-            p.alpha_scalar_au, p.min_pole_detuning_au
-        );
-        assert!(p.alpha_scalar_au.is_infinite() && p.check_finite().is_err());
-    }
+    let p_exact = rb.polarizability(5, 1, 1.5, None, wl_5d5);
+    assert_eq!(p_exact.method, "sternheimer_rpa_unresolved_pole");
+    assert!(p_exact.alpha_scalar_au.is_infinite() && p_exact.check_finite().is_err());
+    assert!(p_exact.methods.contains(&Method::StoredCatalog));
 
-    // Outside `2 * pole_offset` (~2.6 nm): `+3.2 nm` red / `-3.2 nm` blue are finite with honest
-    // propagated `model_pole_unc_au` flagging `UnresolvedNearPole` (and the dispersion jump across
-    // `5D5/2` keeps `p_red > p_blue`, even atop the strong positive D2 `5S1/2` background at 780 nm).
+    let p_band = rb.polarizability(5, 1, 1.5, None, 775.5);
+    assert_eq!(
+        p_band.method, "sternheimer_rpa_unresolved_model_pole_band",
+        "87Rb 5P3/2 @ 775.5 nm (disagreement gap) must return distinct model-pole-band status, got {:?}",
+        p_band
+    );
+    assert!(p_band.alpha_scalar_au.is_nan());
+    assert!(p_band.min_pole_detuning_au.is_some_and(|d| d > 1.0e-6 && d.is_finite()));
+    let band_err = p_band.check_finite().unwrap_err().to_string();
+    assert!(
+        band_err.contains("model-vs-catalog resonance band"),
+        "expected model-band diagnostic, got: {band_err}"
+    );
+    let u_band = crate::uncertainty::polarizability_unc(5, &p_band);
+    assert!(u_band.basis.contains("model-vs-catalog resonance disagreement band"));
+    assert_eq!(
+        u_band.components.as_ref().unwrap().pole_proximity,
+        Some(crate::uncertainty::PoleProximityStatus::UnresolvedNearPole)
+    );
+
+    // Outside the disagreement band (`+3.2 nm` red / `-3.2 nm` blue): finite with honest
+    // propagated `model_pole_unc_au` flagging `UnresolvedNearPole` (and positive red-minus-blue
+    // dispersion across `5D5/2`, even atop the strong positive D2 `5S1/2` background at 780 nm).
     let p_red = rb.polarizability(5, 1, 1.5, None, wl_5d5 + 3.2);
     let p_blue = rb.polarizability(5, 1, 1.5, None, wl_5d5 - 3.2);
     assert!(
@@ -1641,7 +1659,38 @@ fn test_excited_sternheimer_guards_unpinned_higher_shell_resonances() {
         Some(crate::uncertainty::PoleProximityStatus::UnresolvedNearPole)
     );
 
-    // 2. Unpinned higher-shell Ritz resonance `87Rb 5P3/2 -> 8D5/2`: must also reject explicitly.
+    // 2. Ground-state `87Rb 5S1/2 @ 421 nm` (near uncalibrated higher-shell `6P1/2` anchor):
+    // must propagate catalog provenance (`Method::StoredCatalog`), mark model discrepancy
+    // unquantified, and keep `model_pole_unc_au` OUT of `components.numerical_unc`.
+    let p_421 = rb.polarizability(5, 0, 0.5, None, 421.0);
+    assert!(p_421.alpha_scalar_au.is_finite());
+    assert!(
+        p_421.methods.contains(&Method::StoredCatalog),
+        "ground-state higher-shell guard must record StoredCatalog provenance, got {:?}",
+        p_421.methods
+    );
+    let m_unc_421 =
+        p_421.model_pole_unc_au.expect("421 nm near 6P1/2 must report model_pole_unc_au");
+    assert!(m_unc_421 > 10.0, "expected sizable model_pole_unc_au at 421 nm, got {m_unc_421}");
+    let u_421 = crate::uncertainty::polarizability_unc(5, &p_421);
+    let c_421 = u_421.components.as_ref().unwrap();
+    assert_eq!(
+        c_421.model_discrepancy_status,
+        crate::uncertainty::ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
+    );
+    assert!(
+        c_421.numerical_unc.unwrap() < 0.25 * m_unc_421,
+        "model_pole_unc ({m_unc_421}) must not be misclassified as numerical_unc ({:?})",
+        c_421.numerical_unc
+    );
+    assert!(
+        u_421.alpha_scalar_au_unc >= m_unc_421,
+        "total alpha_scalar_au_unc ({}) must bound model_pole_unc ({m_unc_421})",
+        u_421.alpha_scalar_au_unc
+    );
+
+    // 3. Unpinned higher-shell Ritz resonance `87Rb 5P3/2 -> 8D5/2`: must reject explicitly with
+    // `Method::RitzQuantumDefect` provenance.
     let wl_8d5 = omega_au_to_wavelength_nm((rb.level(8, 2, 2.5).energy_au - e_5p3).abs());
     let p_8d = rb.polarizability(5, 1, 1.5, None, wl_8d5);
     assert_eq!(
@@ -1650,6 +1699,7 @@ fn test_excited_sternheimer_guards_unpinned_higher_shell_resonances() {
         p_8d.alpha_scalar_au
     );
     assert!(p_8d.alpha_scalar_au.is_infinite() && p_8d.check_finite().is_err());
+    assert!(p_8d.methods.contains(&Method::RitzQuantumDefect));
 }
 
 #[test]
