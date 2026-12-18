@@ -897,13 +897,19 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
     // Exact bare-nucleus nonrelativistic Z=1 hydrogen (zero core electrons, exact Coulomb operator):
     // ground state FE-DVR Sternheimer < 1e-9; excited states carry conservative cavity+mass bound.
     // Bare Z >= 2 ions (e.g. He+) use ZORA and report unquantified model discrepancy.
+    let response_scale = pol.alpha_scalar_au.abs().max(pol.cancellation_scale_au);
     if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum" {
         let rel = 1.0e-9;
-        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-10);
+        let scalar_unc = (rel * response_scale).max(1.0e-10);
+        let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
+            scalar_unc / pol.alpha_scalar_au.abs()
+        } else {
+            1.0
+        };
         return PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: 0.0,
-            rel_unc: rel,
+            rel_unc: rel_out,
             basis: "exact hydrogenic FE-DVR continuum Sternheimer (< 1e-9)".to_string(),
             caveat: None,
             components: Some(UncertaintyComponents {
@@ -916,14 +922,21 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         };
     }
     if pol.alpha_core_au == 0.0 && pol.method == "sternheimer_rpa_continuum_hydrogenic_excited" {
+        // Scale by the L1 channel-response magnitude so cancellations near tune-out zeros never
+        // understate numerical error relative to the cancelling dipole channels.
         let rel = 1.0e-4;
-        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-6);
+        let scalar_unc = (rel * response_scale.max(1.0)).max(1.0e-5);
+        let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
+            scalar_unc / pol.alpha_scalar_au.abs()
+        } else {
+            1.0
+        };
         return PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: 0.0,
-            rel_unc: rel,
+            rel_unc: rel_out,
             basis:
-                "excited-state reduced-mass hydrogenic FE-DVR Bloch-continuum Sternheimer (1e-4 bound)"
+                "excited-state reduced-mass hydrogenic FE-DVR Bloch-continuum Sternheimer (1e-4 channel-scale bound)"
                     .to_string(),
             caveat: None,
             components: Some(UncertaintyComponents {
@@ -940,7 +953,12 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
     {
         let is_excited = pol.method == "sternheimer_rpa_continuum_zora_excited";
         let rel = if is_excited { 0.006 } else { 0.004 };
-        let scalar_unc = (rel * pol.alpha_scalar_au.abs()).max(1.0e-6);
+        let scalar_unc = (rel * response_scale).max(1.0e-6);
+        let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
+            scalar_unc / pol.alpha_scalar_au.abs()
+        } else {
+            1.0
+        };
         let basis = if is_excited {
             "excited-state bare-ion ZORA FE-DVR Bloch-continuum Sternheimer (0.6% uncalibrated; ZORA model discrepancy unquantified)"
         } else {
@@ -949,7 +967,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         return PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: 0.0,
-            rel_unc: rel,
+            rel_unc: rel_out,
             basis: basis.to_string(),
             caveat: Some(
                 "bare-ion ZORA model discrepancy is unquantified; not exact Dirac/QED".to_string(),
@@ -1318,6 +1336,18 @@ pub fn zeeman_unc(res: &ZeemanResult) -> ZeemanUncertainty {
 
 /// Uncertainty estimate for finite-waist ponderomotive optical tweezer polarizability.
 pub fn tweezer_pol_unc(res: &TweezerPolarizabilityResult) -> TweezerUncertainty {
+    if !res.point_dipole_alpha_au.is_finite() || res.trap_character == "unresolved" {
+        return TweezerUncertainty {
+            alpha_eff_center_au_unc: f64::NAN,
+            alpha_eff_ring_au_unc: f64::NAN,
+            rel_unc: f64::NAN,
+            basis: "unresolved underlying atomic polarizability".to_string(),
+            caveat: Some(
+                "underlying atomic polarizability is unresolved at this wavelength (resonance pole or near-threshold/photoionization regime)"
+                    .to_string(),
+            ),
+        };
+    }
     let rel: f64 = 0.015;
     let core_unc = (0.015 * res.alpha_core_au.abs()).max(0.005);
     let c_unc = (rel * res.alpha_eff_center_au.abs()).hypot(core_unc);

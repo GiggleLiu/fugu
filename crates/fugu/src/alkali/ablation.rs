@@ -453,6 +453,9 @@ impl AlkaliAtom {
         rhos_um: &[f64],
     ) -> Vec<(f64, f64, f64)> {
         let base_pol = self.polarizability(n, l, j, None, wavelength_nm);
+        if !base_pol.alpha_scalar_au.is_finite() {
+            return rhos_um.iter().map(|&rho0| (rho0, f64::NAN, f64::NAN)).collect();
+        }
         let lv = self.level(n, l, j);
         let ad = self.data.alpha_d_core_au.value;
         let z_net = self.data.z_net_f();

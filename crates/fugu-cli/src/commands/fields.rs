@@ -51,6 +51,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     alpha_vector_au: 0.0,
                     alpha_tensor_au: 0.0,
                     alpha_core_au: ci.alpha_core_0_au,
+                    cancellation_scale_au: alpha_scalar.abs(),
                     methods: vec![Method::CiRpa],
                     method: "ab_initio_two_electron_ci_mbpt_rpa".to_string(),
                 };

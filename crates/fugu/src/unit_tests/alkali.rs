@@ -506,7 +506,7 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     // matches exact complete FE-DVR bound + discretized-continuum sum for scalar, vector, tensor.
     let omega = 0.05_f64;
     let omega_mu = omega * mu_scale;
-    let (a0_st, a1_st, a2_st, _) = h.low_n_dynamic_pol_full_au(2, 1, 1.5, omega, 0.0).unwrap();
+    let (a0_st, a1_st, a2_st, _, _) = h.low_n_dynamic_pol_full_au(2, 1, 1.5, omega, 0.0).unwrap();
     let (ev0, v0) = &h.low_spec[&(1, -2)];
     let e0 = ev0[0];
     let psi0 = crate::linalg::mat_col_as_slice(v0, 0);
@@ -681,25 +681,56 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         he_2p3_unc.components.as_ref().unwrap().model_discrepancy_status,
         crate::uncertainty::ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
     );
-    let (he_a0, he_a1, _, _) = he_plus.low_n_dynamic_pol_full_au(2, 1, 1.5, 0.05, 0.0).unwrap();
+    let (he_a0, he_a1, _, _, _) = he_plus.low_n_dynamic_pol_full_au(2, 1, 1.5, 0.05, 0.0).unwrap();
     assert!(he_a0.is_finite() && he_a1.is_finite());
 
-    // 1H 3D5/2 static: degenerate 3P partner must be projected by principal quantum number
-    // (never polluted by finite-cavity 3P-3D splitting) and match exact reduced-mass analytic
-    // alpha_0(3d) = 1863 * (m_e/mu)^3 a0^3 and alpha_2(3d5/2) = -486 * (m_e/mu)^3 a0^3.
+    // 1H 3D5/2 static: outer FE-DVR extension resolves the dipole-weighted 3D tail to < 1e-14 so
+    // static scalar and tensor match exact reduced-mass analytic 1863*(m_e/mu)^3 and -486*(m_e/mu)^3
+    // to < 1e-5, and dynamic response across the 1107.953 nm tune-out zero matches exact reduced-mass
+    // Coulomb-Sturmian Green's-function values (including sign flip and cancellation-aware sigma).
     let d3 = h.polarizability(3, 2, 2.5, None, 0.0);
     assert_eq!(d3.method, "sternheimer_rpa_continuum_hydrogenic_excited");
     assert!(
-        (d3.alpha_scalar_au - 1863.0 * s3).abs() < 5.0e-3,
-        "1H 3D5/2 static scalar={:.6} != {:.6}",
+        (d3.alpha_scalar_au - 1863.0 * s3).abs() < 1.0e-4,
+        "1H 3D5/2 static scalar={:.8} != {:.8}",
         d3.alpha_scalar_au,
         1863.0 * s3
     );
     assert!(
-        (d3.alpha_tensor_au - (-486.0 * s3)).abs() < 5.0e-3,
-        "1H 3D5/2 static tensor={:.6} != {:.6}",
+        (d3.alpha_tensor_au - (-486.0 * s3)).abs() < 1.0e-4,
+        "1H 3D5/2 static tensor={:.8} != {:.8}",
         d3.alpha_tensor_au,
         -486.0 * s3
+    );
+    let d3_1100 = h.polarizability(3, 2, 2.5, None, 1100.0);
+    assert!(
+        (d3_1100.alpha_scalar_au - 1_734.557_482_7).abs() < 5.0e-3,
+        "1H 3D5/2 @1100nm={} vs exact Coulomb-Sturmian 1734.5574827",
+        d3_1100.alpha_scalar_au
+    );
+    let d3_zero_lo = h.polarizability(3, 2, 2.5, None, 1_107.948_014_814_951_6);
+    let d3_zero = h.polarizability(3, 2, 2.5, None, 1_107.953_014_814_951_8);
+    let d3_zero_hi = h.polarizability(3, 2, 2.5, None, 1_107.958_014_814_951_9);
+    assert!(
+        (d3_zero_lo.alpha_scalar_au - 0.481_325_8).abs() < 1.0e-3,
+        "1H 3D5/2 blue of 1107.953nm zero={} vs exact +0.4813258",
+        d3_zero_lo.alpha_scalar_au
+    );
+    assert!(
+        d3_zero.alpha_scalar_au.abs() < 1.0e-3,
+        "1H 3D5/2 at 1107.953nm zero={} should vanish",
+        d3_zero.alpha_scalar_au
+    );
+    assert!(
+        (d3_zero_hi.alpha_scalar_au - (-0.481_000_3)).abs() < 1.0e-3,
+        "1H 3D5/2 red of 1107.953nm zero={} vs exact -0.4810003",
+        d3_zero_hi.alpha_scalar_au
+    );
+    let unc_zero = crate::uncertainty::polarizability_unc(3, &d3_zero);
+    assert!(
+        unc_zero.alpha_scalar_au_unc > 0.05 && unc_zero.alpha_core_au_unc == 0.0,
+        "cancellation-aware sigma at 1107.953nm zero must reflect cancelling channels, got {:?}",
+        unc_zero
     );
     let unc_d3 = crate::uncertainty::polarizability_unc(3, &d3);
     assert_eq!(
@@ -830,6 +861,37 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     assert!((ac_pos - ac_neg).abs() < 1.0e-12);
     let (a0_over, a1_over, _) = h.ground_dynamic_pol_full_au(-0.6, 0.0);
     assert!(a0_over.is_nan() && a1_over.is_nan());
+
+    // Tweezer & radial-profile APIs must propagate unresolved polarizability explicitly rather
+    // than classifying NaN as a physical "repulsive" trap.
+    let tw_unres = h.ponderomotive_polarizability(
+        2,
+        1,
+        1.5,
+        1.5,
+        300.0,
+        1.0,
+        TweezerBeam::Gaussian,
+        Some(5.0),
+    );
+    assert_eq!(tw_unres.trap_character, "unresolved");
+    assert!(tw_unres.point_dipole_alpha_au.is_nan() && tw_unres.alpha_eff_center_au.is_nan());
+    assert!(tw_unres.shift_center_mhz.is_none() && tw_unres.trap_depth_mhz.is_none());
+    let tw_unc = crate::uncertainty::tweezer_pol_unc(&tw_unres);
+    assert!(tw_unc.rel_unc.is_nan() && tw_unc.alpha_eff_center_au_unc.is_nan());
+    let prof_unres = h.ponderomotive_radial_profile(
+        2,
+        1,
+        1.5,
+        1.5,
+        300.0,
+        1.0,
+        TweezerBeam::Gaussian,
+        5.0,
+        &[0.0, 0.5],
+    );
+    assert_eq!(prof_unres.len(), 2);
+    assert!(prof_unres.iter().all(|&(_, u_pt, u_p)| u_pt.is_nan() && u_p.is_nan()));
 }
 
 #[test]
@@ -863,7 +925,7 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     // independent-particle Slater-determinant cancellation is exact).
     let omega = 0.03_f64;
     let zero_dv = vec![0.0; na.grid.n()];
-    let (a0_st, a1_st, a2_st, _) =
+    let (a0_st, a1_st, a2_st, _, _) =
         na.low_n_dynamic_pol_full_with_rpa(3, 1, 1.5, omega, 0.0, 0.0, &zero_dv, &[]).unwrap();
     let mass_scale = HA_TO_CM / na.data.hartree_mu_cm();
     let omega_mu = omega * mass_scale;
@@ -952,7 +1014,7 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     );
     // Above the near-threshold / photoionization limit (e0 + |omega| >= -1e-4 * z^2), low-n states
     // report an explicit unresolved threshold status instead of falling back to truncated SOS.
-    let (na_hi_a0, _, _, _) = na.low_n_dynamic_pol_full_au(3, 1, 1.5, 0.15, 0.0).unwrap();
+    let (na_hi_a0, _, _, _, _) = na.low_n_dynamic_pol_full_au(3, 1, 1.5, 0.15, 0.0).unwrap();
     assert!(na_hi_a0.is_nan());
     let na_uv = na.polarizability(3, 1, 1.5, None, 300.0);
     assert_eq!(na_uv.method, "sternheimer_rpa_unresolved_threshold");

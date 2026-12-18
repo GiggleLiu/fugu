@@ -120,6 +120,10 @@ pub struct PolarizabilityResult {
     pub alpha_vector_au: f64,
     pub alpha_tensor_au: f64,
     pub alpha_core_au: f64,
+    /// L1 sum of scalar channel/core response magnitudes (`sum_k |alpha_k|`), used to preserve
+    /// honest cancellation-aware uncertainty estimates near tune-out zeros.
+    #[serde(default, skip_serializing)]
+    pub cancellation_scale_au: f64,
     pub method: String,
 }
 

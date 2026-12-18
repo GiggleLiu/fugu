@@ -77,61 +77,80 @@ fn test_outer_boundary_uv_and_fedvr_free_right_extension() {
         assert!((uk * uk + upk * upk - 1.0).abs() < 1.0e-14);
     }
 
-    // 3) Verify `FeDvr::extend_hamiltonian_free_right` matches full `FeDvr::new(..., false)` to < 1e-13
-    // for both nonrelativistic `t_kin` and relativistic `build_zora_t`.
+    // 3) Verify `FeDvr::extend_hamiltonian_outer` matches full `FeDvr::new(ext_edges, ...)` to < 1e-13
+    // for both `extra_edges = &[]` and multi-element outer extensions (nonrel and ZORA).
     let edges = FeDvr::graded_edges(30.0, 6, 4, 0.01, 4.0, 1.3);
     let g_dir = FeDvr::new(edges.clone(), 6, true);
-    let g_free = FeDvr::new(edges, 6, false);
     let zf = 2.0_f64;
 
-    // Nonrelativistic Coulomb (l = 1)
     let mut h_nr_dir = g_dir.t_kin.clone();
     for i in 0..g_dir.n() {
         let r = g_dir.r[i];
         h_nr_dir[(i, i)] += -zf / r + 1.0 / (r * r);
     }
-    let mut h_nr_ref = g_free.t_kin.clone();
-    for i in 0..g_free.n() {
-        let r = g_free.r[i];
-        h_nr_ref[(i, i)] += -zf / r + 1.0 / (r * r);
-    }
-    let (h_nr_ext, w_b, m_b) = g_dir.extend_hamiltonian_free_right(
-        &h_nr_dir,
-        None,
-        -zf / g_dir.r_max + 1.0 / (g_dir.r_max * g_dir.r_max),
-        |_, _| 0.0,
-    );
-    assert_eq!(m_b, 1.0);
-    assert!((w_b - g_free.w[g_free.n() - 1]).abs() < 1.0e-15);
-    let mut max_nr_err = 0.0_f64;
-    for col in 0..g_free.n() {
-        for row in 0..g_free.n() {
-            max_nr_err = max_nr_err.max((h_nr_ext[(row, col)] - h_nr_ref[(row, col)]).abs());
-        }
-    }
-    assert!(max_nr_err < 1.0e-13, "nonrel free-right max err = {max_nr_err:.3e}");
-
-    // Relativistic ZORA (kappa = -2)
     let v_dir: Vec<f64> = g_dir.r.iter().map(|&r| -zf / r).collect();
-    let v_free: Vec<f64> = g_free.r.iter().map(|&r| -zf / r).collect();
     let m_dir = FeDvr::zora_mass_factor(&v_dir);
-    let m_free = FeDvr::zora_mass_factor(&v_free);
     let mut h_z_dir = g_dir.build_zora_t(-2, &m_dir);
     for i in 0..g_dir.n() {
         h_z_dir[(i, i)] += v_dir[i];
     }
-    let mut h_z_ref = g_free.build_zora_t(-2, &m_free);
-    for i in 0..g_free.n() {
-        h_z_ref[(i, i)] += v_free[i];
-    }
-    let (h_z_ext, _, m_zb) =
-        g_dir.extend_hamiltonian_free_right(&h_z_dir, Some(-2), -zf / g_dir.r_max, |_, r| -zf / r);
-    assert!((m_zb - m_free[g_free.n() - 1]).abs() < 1.0e-15);
-    let mut max_z_err = 0.0_f64;
-    for col in 0..g_free.n() {
-        for row in 0..g_free.n() {
-            max_z_err = max_z_err.max((h_z_ext[(row, col)] - h_z_ref[(row, col)]).abs());
+
+    for (extra, right_dir) in
+        [(&[][..], false), (&[45.0, 65.0, 90.0][..], false), (&[45.0, 65.0, 90.0][..], true)]
+    {
+        let mut ext_edges = edges.clone();
+        ext_edges.extend_from_slice(extra);
+        let g_ref = FeDvr::new(ext_edges, 6, right_dir);
+
+        let mut h_nr_ref = g_ref.t_kin.clone();
+        for i in 0..g_ref.n() {
+            let r = g_ref.r[i];
+            h_nr_ref[(i, i)] += -zf / r + 1.0 / (r * r);
         }
+        let (g_nr_ext, h_nr_ext, w_b, m_b) = g_dir.extend_hamiltonian_outer(
+            &h_nr_dir,
+            extra,
+            right_dir,
+            None,
+            |r| -zf / r + 1.0 / (r * r),
+            |_, _| 0.0,
+        );
+        assert_eq!(m_b, 1.0);
+        assert_eq!(g_nr_ext.n(), g_ref.n());
+        if !right_dir {
+            assert!((w_b - g_ref.w[g_ref.n() - 1]).abs() < 1.0e-15);
+        }
+        let mut max_nr_err = 0.0_f64;
+        for col in 0..g_ref.n() {
+            for row in 0..g_ref.n() {
+                max_nr_err = max_nr_err.max((h_nr_ext[(row, col)] - h_nr_ref[(row, col)]).abs());
+            }
+        }
+        assert!(max_nr_err < 1.0e-13, "nonrel outer-ext max err = {max_nr_err:.3e}");
+
+        let v_ref: Vec<f64> = g_ref.r.iter().map(|&r| -zf / r).collect();
+        let m_ref = FeDvr::zora_mass_factor(&v_ref);
+        let mut h_z_ref = g_ref.build_zora_t(-2, &m_ref);
+        for i in 0..g_ref.n() {
+            h_z_ref[(i, i)] += v_ref[i];
+        }
+        let (_, h_z_ext, _, m_zb) = g_dir.extend_hamiltonian_outer(
+            &h_z_dir,
+            extra,
+            right_dir,
+            Some(-2),
+            |r| -zf / r,
+            |_, r| -zf / r,
+        );
+        if !right_dir {
+            assert!((m_zb - m_ref[g_ref.n() - 1]).abs() < 1.0e-15);
+        }
+        let mut max_z_err = 0.0_f64;
+        for col in 0..g_ref.n() {
+            for row in 0..g_ref.n() {
+                max_z_err = max_z_err.max((h_z_ext[(row, col)] - h_z_ref[(row, col)]).abs());
+            }
+        }
+        assert!(max_z_err < 1.0e-13, "ZORA outer-ext max err = {max_z_err:.3e}");
     }
-    assert!(max_z_err < 1.0e-13, "ZORA free-right max err = {max_z_err:.3e}");
 }
