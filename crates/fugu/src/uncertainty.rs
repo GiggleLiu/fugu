@@ -927,6 +927,16 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         (None, Some(e)) => Some(e),
         (None, None) => None,
     };
+    let relative_unc = |abs_unc: f64, value: f64| -> f64 {
+        let abs_val = value.abs();
+        if abs_val > 0.0 {
+            abs_unc / abs_val
+        } else if abs_unc > 0.0 {
+            f64::INFINITY
+        } else {
+            0.0
+        }
+    };
 
     // Exact bare-nucleus nonrelativistic Z=1 hydrogen (zero core electrons, exact Coulomb operator):
     // ground state FE-DVR Sternheimer < 1e-9; excited states carry conservative cavity+mass bound.
@@ -937,11 +947,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         let base_unc = (rel * response_scale).max(1.0e-10);
         let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-12, rel, response_scale);
         let scalar_unc = base_unc.hypot(pole_unc);
-        let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
-            scalar_unc / pol.alpha_scalar_au.abs()
-        } else {
-            1.0
-        };
+        let rel_out = relative_unc(scalar_unc, pol.alpha_scalar_au);
         return PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: 0.0,
@@ -970,11 +976,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         let base_unc = (rel * scale).max(1.0e-5);
         let (pole_unc, pole_proximity, caveat) = pole_detuning_term(1.0e-14, rel, scale);
         let scalar_unc = base_unc.hypot(pole_unc);
-        let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
-            scalar_unc / pol.alpha_scalar_au.abs()
-        } else {
-            1.0
-        };
+        let rel_out = relative_unc(scalar_unc, pol.alpha_scalar_au);
         return PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: 0.0,
@@ -1001,11 +1003,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         let (pole_unc, pole_proximity, pole_caveat) =
             pole_detuning_term(1.0e-11, rel, response_scale);
         let scalar_unc = base_unc.hypot(pole_unc);
-        let rel_out = if pol.alpha_scalar_au.abs() > 1.0e-12 {
-            scalar_unc / pol.alpha_scalar_au.abs()
-        } else {
-            1.0
-        };
+        let rel_out = relative_unc(scalar_unc, pol.alpha_scalar_au);
         let basis = if is_excited {
             "excited-state bare-ion ZORA FE-DVR Bloch-continuum Sternheimer (0.6% uncalibrated; ZORA model discrepancy unquantified)"
         } else {
@@ -1038,11 +1036,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: core_unc,
-            rel_unc: if pol.alpha_scalar_au.abs() > 1.0e-12 {
-                scalar_unc / pol.alpha_scalar_au.abs()
-            } else {
-                1.0
-            },
+            rel_unc: relative_unc(scalar_unc, pol.alpha_scalar_au),
             basis:
                 "Brueckner continuum Sternheimer + full nonlocal RPA (0.4%; benchmarked 0.01-0.42%)"
                     .to_string(),
@@ -1066,11 +1060,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: core_unc,
-            rel_unc: if pol.alpha_scalar_au.abs() > 1.0e-12 {
-                scalar_unc / pol.alpha_scalar_au.abs()
-            } else {
-                1.0
-            },
+            rel_unc: relative_unc(scalar_unc, pol.alpha_scalar_au),
             basis: "excited-state continuum Sternheimer + RPA (0.6% channel-scale uncalibrated; omitted triples/f-channel discrepancy unquantified)".to_string(),
             caveat: merge_caveats(
                 Some(
@@ -1101,11 +1091,7 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
         PolarizabilityUncertainty {
             alpha_scalar_au_unc: scalar_unc,
             alpha_core_au_unc: core_unc,
-            rel_unc: if pol.alpha_scalar_au.abs() > 0.0 {
-                scalar_unc / pol.alpha_scalar_au.abs()
-            } else {
-                rel
-            },
+            rel_unc: relative_unc(scalar_unc, pol.alpha_scalar_au),
             basis: "Patenotte sum-rule subtraction + RPA core (0.6%)".to_string(),
             caveat,
             components: Some(UncertaintyComponents {
@@ -1420,7 +1406,13 @@ pub fn tweezer_pol_unc(res: &TweezerPolarizabilityResult) -> TweezerUncertainty 
     } else {
         (res.alpha_eff_ring_au.abs(), r_unc)
     };
-    let rel_unc = if scale_eff > 1.0e-12 { (unc_eff / scale_eff).max(rel) } else { 1.0 };
+    let rel_unc = if scale_eff > 0.0 {
+        (unc_eff / scale_eff).max(rel)
+    } else if unc_eff > 0.0 {
+        f64::INFINITY
+    } else {
+        rel
+    };
     let lam_um = res.wavelength_nm * 1.0e-3;
     let mut caveats = Vec::new();
     if res.waist_um < 0.7 * lam_um {

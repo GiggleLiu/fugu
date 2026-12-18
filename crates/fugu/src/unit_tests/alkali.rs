@@ -854,6 +854,32 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     );
     assert_eq!(unc_off.components.as_ref().unwrap().pole_proximity, None);
 
+    // Exact ground-state 1H 1S Lyman poles (infinite-mass Hartree scale matching `1S` Sternheimer)
+    // must likewise be flagged unresolved across both low-n and high-n Rydberg lines (n = 2..70).
+    for n_ly in [2usize, 5, 10, 30, 60, 70] {
+        let wl_ly = omega_au_to_wavelength_nm(0.5 * (1.0 - 1.0 / ((n_ly * n_ly) as f64)));
+        let p_ly = h.polarizability(1, 0, 0.5, None, wl_ly);
+        assert_eq!(
+            p_ly.method, "sternheimer_rpa_unresolved_pole",
+            "1H 1S->{n_ly}P @{wl_ly}nm must be rejected as exact pole, got alpha={} det={:?}",
+            p_ly.alpha_scalar_au, p_ly.min_pole_detuning_au
+        );
+        assert!(p_ly.alpha_scalar_au.is_infinite() && p_ly.check_finite().is_err());
+    }
+    // Near a tune-out zero (`|alpha| < 1e-12`), relative uncertainty must preserve `abs_unc / |alpha|`
+    // instead of capping at 1.0, and an exact floating-point zero must report `INFINITY`.
+    let h1s_near_zero = h.polarizability(1, 0, 0.5, None, 106.075_340_075_912_24);
+    let u_h1s_nz = crate::uncertainty::polarizability_unc(1, &h1s_near_zero);
+    assert!(
+        u_h1s_nz.rel_unc > 1.0e4 && u_h1s_nz.rel_unc.is_finite(),
+        "near-zero 1H 1S rel_unc must not cap at 1.0, got {:?}",
+        u_h1s_nz
+    );
+    let mut h1s_exact_zero = h1s_near_zero;
+    h1s_exact_zero.alpha_scalar_au = 0.0;
+    let u_h1s_ez = crate::uncertainty::polarizability_unc(1, &h1s_exact_zero);
+    assert!(u_h1s_ez.rel_unc.is_infinite() && u_h1s_ez.alpha_scalar_au_unc > 0.0);
+
     // Near-threshold Rydberg accumulation band (`nu >= 70`, e0 + |omega| >= -1e-4 * z^2) and
     // photoionization continuum must be reported explicitly as unresolved (`NaN`), never falling
     // back to truncated `sum_rule_subtracted_rydberg` (`-11.99`) with a discontinuity or missed 71P pole,

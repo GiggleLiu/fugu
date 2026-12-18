@@ -229,7 +229,7 @@ impl AlkaliAtom {
         let omega_use = omega_au * freq_scale;
         let de_hfs_use = de_hfs_au * freq_scale;
         let z2 = self.data.z_net_f().powi(2);
-        let e0_use = if l > 0 && self.uses_nonrel_coulomb() {
+        let e0_use = if self.uses_nonrel_coulomb() {
             -0.5 * z2 / ((n as f64) * (n as f64)) + de_hfs_use
         } else {
             ev0[idx0] + de_hfs_use
@@ -324,11 +324,7 @@ impl AlkaliAtom {
         // reverse transition poles coincide to machine precision by R-matrix domain invariance.
         let extra_edges = outer_extension_edges(e0_base, z_net_f, r_max_in);
         let de_hfs_use = e0_base
-            - if !is_ground && is_nonrel_coulomb {
-                -0.5 * z2 / ((n as f64) * (n as f64))
-            } else {
-                ev0[idx0]
-            };
+            - if is_nonrel_coulomb { -0.5 * z2 / ((n as f64) * (n as f64)) } else { ev0[idx0] };
         let (h0_ch, vpol_rho0) = self.channel_hamiltonian(l, j)?;
         let (ad_out0, aq_out0) = if vpol_rho0.is_some() { (ad_pol, aq_pol) } else { (0.0, 0.0) };
         let zora_kap0 = if is_nonrel_coulomb { None } else { Some(kap0) };
@@ -366,7 +362,7 @@ impl AlkaliAtom {
             ev0[idx0],
             psi0_inner,
         )?;
-        let e0 = if !is_ground && is_nonrel_coulomb {
+        let e0 = if is_nonrel_coulomb {
             -0.5 * z2 / ((n as f64) * (n as f64)) + de_hfs_use
         } else {
             e0_ref + de_hfs_use

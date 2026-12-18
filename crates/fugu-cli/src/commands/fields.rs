@@ -102,7 +102,10 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         println!("  caveat           {c}");
                     }
                     if let Some(d) = diel {
-                        let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
+                        let dn_unc =
+                            clausius_mossotti(unc.alpha_scalar_au_unc, d.number_density_m3)
+                                .n_minus_1
+                                .abs();
                         println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
                         println!("  density N        {:.3e} m⁻³", d.number_density_m3);
                         println!("  ε_r              {:.12}", d.epsilon_r);
@@ -187,12 +190,17 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         "  α_scalar         {:.10} ± {:.2e} a₀³   ({:.2e})",
                         pol.alpha_scalar_au, unc.alpha_scalar_au_unc, unc.rel_unc
                     );
-                } else {
+                } else if unc.rel_unc.is_finite() {
                     println!(
                         "  α_scalar         {:.4} ± {:.4} a₀³   ({:.1}%)",
                         pol.alpha_scalar_au,
                         unc.alpha_scalar_au_unc,
                         100.0 * unc.rel_unc
+                    );
+                } else {
+                    println!(
+                        "  α_scalar         {:.4} ± {:.4} a₀³   (zero crossing)",
+                        pol.alpha_scalar_au, unc.alpha_scalar_au_unc
                     );
                 }
                 println!("  α_vector         {:.4} a₀³", pol.alpha_vector_au);
@@ -241,7 +249,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     }
                 }
                 if let Some(d) = diel {
-                    let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
+                    let dn_unc = clausius_mossotti(unc.alpha_scalar_au_unc, d.number_density_m3)
+                        .n_minus_1
+                        .abs();
                     println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
                     println!("  density N        {:.3e} m⁻³", d.number_density_m3);
                     println!("  ε_r              {:.12}", d.epsilon_r);
