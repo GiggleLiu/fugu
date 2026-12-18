@@ -401,7 +401,7 @@ impl DivalentAtom {
                 let lin_au = 0.5 * lv.lande_gj * mj * b_au;
                 h[(i, i)] += (lv.energy_au() - e0) + lin_au;
             }
-            let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
+            let (_, eig_vecs) = crate::linalg::symmetric_eigen(&h);
             let mut best_col = 0usize;
             let mut best_ov = -1.0_f64;
             for c in 0..dim {
@@ -411,13 +411,18 @@ impl DivalentAtom {
                     best_col = c;
                 }
             }
-            let tot_mhz = eig_vals[best_col] * HA_TO_MHZ;
+            // The target row of H v = E v gives (E - E_linear) v_t = B² (D v)_t.
+            // Evaluate it directly so eigensolver roundoff on the scale of the
+            // full spectrum cannot swamp a small diamagnetic shift.
+            let v = eig_vecs.col(best_col);
+            let dv = (0..dim).map(|i| dia_mat[(target_idx, i)] * v[i]).sum::<f64>();
+            let dia_mhz = b_au * b_au * HA_TO_MHZ * dv / v[target_idx];
             let lin_mhz = MU_B_MHZ_PER_G * gj0 * mj * b_g;
             points.push(ZeemanPoint {
                 b_field_gauss: b_g,
                 linear_shift_mhz: lin_mhz,
-                diamagnetic_shift_mhz: tot_mhz - lin_mhz,
-                total_shift_mhz: tot_mhz,
+                diamagnetic_shift_mhz: dia_mhz,
+                total_shift_mhz: lin_mhz + dia_mhz,
                 overlap_sq: best_ov,
             });
         }
