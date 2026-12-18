@@ -6,7 +6,7 @@ use super::*;
 /// asymptotic dipole-weighted tail `r * P(r)` at `r_max` exceeds `1.5e-8` (i.e. `log(r * P) > -18`),
 /// extending the grid until `r * P(r_ext) <= 5e-15` (`log <= -33`) so the exterior dipole source
 /// beyond the Bloch matching radius is below machine precision.
-fn outer_extension_edges(e0: f64, z_net: f64, r_max: f64) -> Vec<f64> {
+pub(super) fn outer_extension_edges(e0: f64, z_net: f64, r_max: f64) -> Vec<f64> {
     let kappa0 = (-2.0 * e0).max(1.0e-12).sqrt();
     let nu0 = z_net / kappa0;
     let x = 2.0 * nu0;
@@ -28,50 +28,85 @@ fn outer_extension_edges(e0: f64, z_net: f64, r_max: f64) -> Vec<f64> {
     (1..=n_el).map(|i| r_max + dr * (i as f64)).collect()
 }
 
-/// Refine a localized bound eigenpair `(e_init, psi_init)` onto an extended Dirichlet FE-DVR
-/// Hamiltonian `h_ext_dir` via shifted inverse iteration (converges to < 1e-14 in <= 8 steps).
-fn refine_bound_state(
-    h_ext_dir: &Mat<f64>,
+/// Refine a localized bound eigenpair `(e_init, psi_init)` onto an open-boundary Bloch-Whittaker
+/// FE-DVR Hamiltonian `h_free` on `[0, r_ext]` (`n_ext = n_in + 1`) via symmetric Bloch-operator
+/// shifted inverse iteration (`H_eff(E) c = E c`, converging to `< 1e-15 Ha` in <= 4 outer updates).
+///
+/// Using the exact same Bloch boundary operator for initial states as `apply_bloch` uses for
+/// intermediate Sternheimer channels guarantees by R-matrix domain invariance that forward
+/// (`A -> B`) and reverse (`B -> A`) transition poles coincide to machine precision regardless
+/// of `r_ext`.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn refine_bloch_bound_state(
+    h_free: &Mat<f64>,
+    w_b: f64,
+    m_b: f64,
+    kap_r: f64,
+    l: usize,
+    r_ext: f64,
+    ad_out: f64,
+    aq_out: f64,
+    z_net_f: f64,
     e_init: f64,
     psi_init: &[f64],
-    z2: f64,
 ) -> Option<(f64, Vec<f64>)> {
-    let n_dir = h_ext_dir.nrows();
-    let n_in = psi_init.len();
-    let sigma = e_init - 1.0e-4 * z2;
-    let mut a = h_ext_dir.clone();
-    for i in 0..n_dir {
-        a[(i, i)] -= sigma;
-    }
-    let lu = crate::linalg::LuFactor::new(&a);
-    let mut v = Col::<f64>::zeros(n_dir);
-    for i in 0..n_in {
+    let n_ext = h_free.nrows();
+    let n_in = n_ext - 1;
+    let n_seed = psi_init.len().min(n_ext);
+    let z2 = z_net_f * z_net_f;
+    let mut e_cur = e_init;
+    let mut v = Col::<f64>::zeros(n_ext);
+    for i in 0..n_seed {
         v[i] = psi_init[i];
     }
-    for _ in 0..8 {
-        v = lu.solve_vec(&v)?;
-        let nrm = crate::linalg::dot(v.as_ref(), v.as_ref()).sqrt();
-        if !nrm.is_finite() || nrm == 0.0 {
+    for _outer in 0..4 {
+        let (u_b, up_b) = fugu_core::numerov::outer_boundary_uv_numerov_znet(
+            e_cur, l, r_ext, ad_out, aq_out, z_net_f,
+        );
+        if !u_b.is_finite() || !up_b.is_finite() || u_b.abs() < 1.0e-12 {
             return None;
         }
-        let inv = 1.0 / nrm;
-        for i in 0..n_dir {
-            v[i] *= inv;
+        let bloch_diag = -(0.5 * m_b / w_b) * (up_b / u_b + kap_r);
+        let sigma = e_cur - 1.0e-4 * z2;
+        let mut a = h_free.clone();
+        a[(n_in, n_in)] += bloch_diag;
+        for i in 0..n_ext {
+            a[(i, i)] -= sigma;
+        }
+        let lu = crate::linalg::LuFactor::new(&a);
+        for _ in 0..6 {
+            v = lu.solve_vec(&v)?;
+            let nrm = crate::linalg::dot(v.as_ref(), v.as_ref()).sqrt();
+            if !nrm.is_finite() || nrm == 0.0 {
+                return None;
+            }
+            let inv = 1.0 / nrm;
+            for i in 0..n_ext {
+                v[i] *= inv;
+            }
+        }
+        let hv = crate::linalg::matvec(h_free, &v);
+        let e_next = crate::linalg::dot(v.as_ref(), hv.as_ref()) + bloch_diag * v[n_in] * v[n_in];
+        if !e_next.is_finite() {
+            return None;
+        }
+        let de = (e_next - e_cur).abs();
+        e_cur = e_next;
+        if de < 1.0e-15 {
+            break;
         }
     }
     let mut overlap = 0.0;
-    for i in 0..n_in {
+    for i in 0..n_seed {
         overlap += v[i] * psi_init[i];
     }
     if overlap < 0.0 {
-        for i in 0..n_dir {
+        for i in 0..n_ext {
             v[i] = -v[i];
         }
     }
-    let hv = crate::linalg::matvec(h_ext_dir, &v);
-    let e_ext = crate::linalg::dot(v.as_ref(), hv.as_ref());
-    let vec_out = (0..n_dir).map(|i| v[i]).collect();
-    Some((e_ext, vec_out))
+    let vec_out = (0..n_ext).map(|i| v[i]).collect();
+    Some((e_cur, vec_out))
 }
 
 /// Output of the unified continuum-complete low-`n` Bloch-Whittaker FE-DVR Sternheimer + RPA solver.
@@ -281,10 +316,9 @@ impl AlkaliAtom {
         let r_max_in = self.grid.r_max;
         let (ad_pol, aq_pol) = self.v_pol_params();
 
-        // Automatically append outer FE-DVR elements whenever the initial state's dipole-weighted
-        // tail `r * P(r_max)` is non-negligible (> 2e-9, e.g. 1H/Li/Na/K/Rb/Cs P & D states) so
-        // both the initial wavefunction and exterior dipole source are resolved to < 1e-14 before
-        // applying the exact Bloch-Whittaker boundary condition at `r_ext`.
+        // Solve the initial state `(e0, psi0_ext)` on the exact same open-boundary Bloch-Whittaker
+        // operator `H_free + Bloch` on `[0, r_ext]` as every intermediate channel so forward and
+        // reverse transition poles coincide to machine precision by R-matrix domain invariance.
         let extra_edges = outer_extension_edges(e0_base, z_net_f, r_max_in);
         let de_hfs_use = e0_base
             - if !is_ground && is_nonrel_coulomb {
@@ -292,41 +326,47 @@ impl AlkaliAtom {
             } else {
                 ev0[idx0]
             };
-        let (e0, psi0_ext): (f64, Vec<f64>) = if extra_edges.is_empty() {
-            (e0_base, psi0_inner.to_vec())
-        } else {
-            let (h0_ch, vpol_rho0) = self.channel_hamiltonian(l, j)?;
-            let zora_kap0 = if is_nonrel_coulomb { None } else { Some(kap0) };
-            let (_, h0_ext_dir, _, _) = self.grid.extend_hamiltonian_outer(
-                h0_ch,
-                &extra_edges,
-                true,
-                zora_kap0,
-                |r| {
-                    if is_nonrel_coulomb {
-                        -zf / r + 0.5 * (l * (l + 1)) as f64 / (r * r)
-                    } else {
-                        let v_p = vpol_rho0.map(|rho| self.v_pol(&[r], rho, l)[0]).unwrap_or(0.0);
-                        -z_net_f / r + v_p
-                    }
-                },
-                |ik, r| {
-                    let v_coul = if let Some(idx) = ik {
-                        -zf / r + self.core.v_dir[idx]
-                    } else {
-                        -z_net_f / r
-                    };
+        let (h0_ch, vpol_rho0) = self.channel_hamiltonian(l, j)?;
+        let (ad_out0, aq_out0) = if vpol_rho0.is_some() { (ad_pol, aq_pol) } else { (0.0, 0.0) };
+        let zora_kap0 = if is_nonrel_coulomb { None } else { Some(kap0) };
+        let (grid0_ext, h0_free, w_b0, m_b0) = self.grid.extend_hamiltonian_outer(
+            h0_ch,
+            &extra_edges,
+            false,
+            zora_kap0,
+            |r| {
+                if is_nonrel_coulomb {
+                    -zf / r + 0.5 * (l * (l + 1)) as f64 / (r * r)
+                } else {
                     let v_p = vpol_rho0.map(|rho| self.v_pol(&[r], rho, l)[0]).unwrap_or(0.0);
-                    v_coul + v_p
-                },
-            );
-            let (e0_ref, psi0_ref) = refine_bound_state(&h0_ext_dir, ev0[idx0], psi0_inner, z2)?;
-            let e0_use = if !is_ground && is_nonrel_coulomb {
-                -0.5 * z2 / ((n as f64) * (n as f64)) + de_hfs_use
-            } else {
-                e0_ref + de_hfs_use
-            };
-            (e0_use, psi0_ref)
+                    -z_net_f / r + v_p
+                }
+            },
+            |ik, r| {
+                let v_coul =
+                    if let Some(idx) = ik { -zf / r + self.core.v_dir[idx] } else { -z_net_f / r };
+                let v_p = vpol_rho0.map(|rho| self.v_pol(&[r], rho, l)[0]).unwrap_or(0.0);
+                v_coul + v_p
+            },
+        );
+        let kap_r0 = if is_nonrel_coulomb { 0.0 } else { (kap0 as f64) / grid0_ext.r_max };
+        let (e0_ref, psi0_ext) = refine_bloch_bound_state(
+            &h0_free,
+            w_b0,
+            m_b0,
+            kap_r0,
+            l,
+            grid0_ext.r_max,
+            ad_out0,
+            aq_out0,
+            z_net_f,
+            ev0[idx0],
+            psi0_inner,
+        )?;
+        let e0 = if !is_ground && is_nonrel_coulomb {
+            -0.5 * z2 / ((n as f64) * (n as f64)) + de_hfs_use
+        } else {
+            e0_ref + de_hfs_use
         };
         if e0 + omega_abs >= -1.0e-4 * z2 {
             return Some(LowNSternheimerOut::unresolved_threshold(alpha_core));
@@ -431,21 +471,38 @@ impl AlkaliAtom {
                 }
 
                 let mut m_plus = h_free.clone();
-                let mut m_minus = h_free;
+                let mut m_minus = h_free.clone();
 
-                // Project out occupied core orbitals with exact real-frequency Pauli blocking
-                // across scalar, vector, and tensor multipoles, shifting core poles by +50 Ha.
-                for oc in &core_ch {
+                // Project out the exact occupied core eigenstates of `h_ch` with exact real-frequency
+                // Pauli blocking across scalar, vector, and tensor multipoles, shifting core poles
+                // by +50 Ha. Using `h_ch`'s exact core eigenstates (rather than unconverged SCF
+                // core vectors) guarantees `<phi_c | h_ch | psi_val> == 0` to `1e-16` so core
+                // projection introduces zero spurious shift to valence transition poles.
+                let n_core_ch = core_ch.len();
+                let owned_f_core = if n_core_ch > 0 && !self.low_spec.contains_key(&(lp, kap)) {
+                    Some(crate::linalg::symmetric_eigen(h_ch))
+                } else {
+                    None
+                };
+                for m_core in 0..n_core_ch {
+                    let (e_c, phi_c): (f64, &[f64]) =
+                        if let Some((ev_p, v_p)) = self.low_spec.get(&(lp, kap)) {
+                            (ev_p[m_core], crate::linalg::mat_col_as_slice(v_p, m_core))
+                        } else if let Some((ref ev_p, ref v_p)) = owned_f_core {
+                            (ev_p[m_core], crate::linalg::mat_col_as_slice(v_p, m_core))
+                        } else {
+                            (core_ch[m_core].energy_au, &core_ch[m_core].psi)
+                        };
                     let mut dot_rpa = 0.0;
                     for i in 0..n_grid {
-                        dot_rpa += oc.psi[i] * rhs_ext[i];
+                        dot_rpa += phi_c[i] * rhs_ext[i];
                     }
                     if let Some(ref d_bare) = d_bare_vec {
                         let mut dot_bare = 0.0;
                         for i in 0..n_grid {
-                            dot_bare += oc.psi[i] * d_bare[i];
+                            dot_bare += phi_c[i] * d_bare[i];
                         }
-                        let de = e0 - oc.energy_au;
+                        let de = e0 - e_c;
                         let denom = de * de - omega_abs * omega_abs;
                         if denom.abs() > 1.0e-12 {
                             let pauli_s = 2.0 * c_scalar * de * dot_bare * dot_rpa / denom;
@@ -460,12 +517,12 @@ impl AlkaliAtom {
                         }
                     }
                     for i in 0..n_grid {
-                        rhs_ext[i] -= dot_rpa * oc.psi[i];
+                        rhs_ext[i] -= dot_rpa * phi_c[i];
                     }
                     for col in 0..n_grid {
-                        let pc = 50.0 * oc.psi[col];
+                        let pc = 50.0 * phi_c[col];
                         for row in 0..n_grid {
-                            let sh = oc.psi[row] * pc;
+                            let sh = phi_c[row] * pc;
                             m_plus[(row, col)] += sh;
                             m_minus[(row, col)] += sh;
                         }
@@ -486,24 +543,26 @@ impl AlkaliAtom {
                 } else {
                     None
                 };
+                let kap_r = if is_nonrel_coulomb { 0.0 } else { (kap as f64) / r_ext };
                 if let Some(m_deg) = deg_idx {
                     if let Some((ev_p, v_p)) = self.low_spec.get(&(lp, kap)) {
                         if m_deg < v_p.ncols() {
                             let psi_deg_in = crate::linalg::mat_col_as_slice(v_p, m_deg);
-                            let psi_deg_ext: Vec<f64> = if extra_edges.is_empty() {
-                                psi_deg_in.to_vec()
-                            } else {
-                                let (_, h_deg_dir, _, _) = self.grid.extend_hamiltonian_outer(
-                                    h_ch,
-                                    &extra_edges,
-                                    true,
-                                    zora_kap,
-                                    v_diag_outer,
-                                    v_loc_at,
-                                );
-                                refine_bound_state(&h_deg_dir, ev_p[m_deg], psi_deg_in, z2)?.1
-                            };
-                            let n_deg = psi_deg_ext.len();
+                            let psi_deg_ext = refine_bloch_bound_state(
+                                &h_free,
+                                w_b,
+                                m_b,
+                                kap_r,
+                                lp,
+                                r_ext,
+                                ad_out,
+                                aq_out,
+                                z_net_f,
+                                ev_p[m_deg],
+                                psi_deg_in,
+                            )?
+                            .1;
+                            let n_deg = n_in.min(psi_deg_ext.len());
                             let mut d_deg = 0.0;
                             for i in 0..n_deg {
                                 d_deg += psi_deg_ext[i] * rhs_ext[i];
@@ -526,7 +585,6 @@ impl AlkaliAtom {
                     }
                 }
 
-                let kap_r = if is_nonrel_coulomb { 0.0 } else { (kap as f64) / r_ext };
                 let apply_bloch = |m: &mut Mat<f64>, e_eval: f64| {
                     for i in 0..n_ext {
                         m[(i, i)] -= e_eval;
@@ -1276,6 +1334,8 @@ impl AlkaliAtom {
         power_mw: Option<f64>,
     ) -> TweezerPolarizabilityResult {
         let base_pol = self.polarizability(n, l, j, None, wavelength_nm);
+        let base_unc = crate::uncertainty::polarizability_unc(n, &base_pol);
+        let base_pole_prox = base_unc.components.as_ref().and_then(|c| c.pole_proximity);
         let lam_um = wavelength_nm * 1.0e-3;
         let z_r_um = std::f64::consts::PI * waist_um * waist_um / lam_um.max(1.0e-9);
         if !base_pol.alpha_scalar_au.is_finite() {
@@ -1289,6 +1349,9 @@ impl AlkaliAtom {
                 rayleigh_range_um: z_r_um,
                 beam,
                 point_dipole_alpha_au: base_pol.alpha_scalar_au,
+                point_dipole_alpha_au_unc: None,
+                point_dipole_pole_proximity: base_pole_prox,
+                point_dipole_caveat: base_unc.caveat,
                 alpha_core_au: base_pol.alpha_core_au,
                 eta_pond_center: f64::NAN,
                 eta_pond_ring: f64::NAN,
@@ -1363,6 +1426,12 @@ impl AlkaliAtom {
             rayleigh_range_um: z_r_um,
             beam,
             point_dipole_alpha_au: base_pol.alpha_scalar_au,
+            point_dipole_alpha_au_unc: base_unc
+                .alpha_scalar_au_unc
+                .is_finite()
+                .then_some(base_unc.alpha_scalar_au_unc),
+            point_dipole_pole_proximity: base_pole_prox,
+            point_dipole_caveat: base_unc.caveat,
             alpha_core_au: base_pol.alpha_core_au,
             eta_pond_center: eta_center,
             eta_pond_ring: eta_ring,

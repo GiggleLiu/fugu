@@ -1092,6 +1092,66 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     let na_uv = na.polarizability(3, 1, 1.5, None, 300.0);
     assert_eq!(na_uv.method, "sternheimer_rpa_unresolved_threshold");
     assert!(na_uv.alpha_scalar_au.is_nan());
+
+    // Exact calibrated D1/D2 transition poles must coincide in BOTH forward (3S -> 3P) and reverse
+    // (3P -> 3S) directions to < 1e-13 Ha and be rejected as unresolved poles in both directions;
+    // slightly detuned wavelengths must match detuning symmetrically and propagate near-pole
+    // sensitivity into derived ponderomotive tweezer uncertainties.
+    let e_na_3s = na.level(3, 0, 0.5).energy_au;
+    let na_d1_nm = omega_au_to_wavelength_nm((na.level(3, 1, 0.5).energy_au - e_na_3s).abs());
+    let na_d2_nm = omega_au_to_wavelength_nm((na.level(3, 1, 1.5).energy_au - e_na_3s).abs());
+    for (lbl, n_st, l_st, j_st, wl) in [
+        ("3S1/2 @ D1", 3usize, 0usize, 0.5f64, na_d1_nm),
+        ("3P1/2 @ D1", 3, 1, 0.5, na_d1_nm),
+        ("3S1/2 @ D2", 3, 0, 0.5, na_d2_nm),
+        ("3P3/2 @ D2", 3, 1, 1.5, na_d2_nm),
+    ] {
+        let p_res = na.polarizability(n_st, l_st, j_st, None, wl);
+        assert_eq!(
+            p_res.method, "sternheimer_rpa_unresolved_pole",
+            "{lbl} must hit exact calibrated pole, got alpha={} det={:?}",
+            p_res.alpha_scalar_au, p_res.min_pole_detuning_au
+        );
+        assert!(p_res.alpha_scalar_au.is_infinite() && p_res.check_finite().is_err());
+    }
+    let na_d1_det = na_d1_nm - 1.0e-5;
+    let p_3s_near = na.polarizability(3, 0, 0.5, None, na_d1_det);
+    let p_3p_near = na.polarizability(3, 1, 0.5, None, na_d1_det);
+    let det_fwd = p_3s_near.min_pole_detuning_au.unwrap();
+    let det_rev = p_3p_near.min_pole_detuning_au.unwrap();
+    assert!(
+        (det_fwd - det_rev).abs() <= 1.0e-3 * det_fwd,
+        "forward/reverse D1 detuning mismatch: fwd={det_fwd:.6e} vs rev={det_rev:.6e}"
+    );
+    let tw_near = na.ponderomotive_polarizability(
+        3,
+        0,
+        0.5,
+        0.5,
+        na_d1_det,
+        1.0,
+        TweezerBeam::Gaussian,
+        None,
+    );
+    let tw_near_unc = crate::uncertainty::tweezer_pol_unc(&tw_near);
+    assert!(
+        tw_near_unc.rel_unc > 0.5,
+        "near-pole tweezer rel_unc must propagate atomic sensitivity, got {:?}",
+        tw_near_unc
+    );
+    assert_eq!(
+        tw_near_unc.pole_proximity,
+        Some(crate::uncertainty::PoleProximityStatus::UnresolvedNearPole)
+    );
+    assert!(tw_near_unc.caveat.is_some());
+    let tw_near_rt: TweezerPolarizabilityResult =
+        serde_json::from_str(&serde_json::to_string(&tw_near).unwrap()).unwrap();
+    let tw_near_rt_unc = crate::uncertainty::tweezer_pol_unc(&tw_near_rt);
+    assert!(
+        (tw_near_rt_unc.alpha_eff_center_au_unc - tw_near_unc.alpha_eff_center_au_unc).abs()
+            <= 1.0e-14 * tw_near_unc.alpha_eff_center_au_unc.max(1.0)
+    );
+    assert_eq!(tw_near_rt_unc.pole_proximity, tw_near_unc.pole_proximity);
     assert!(
         pol_4d.alpha_scalar_au > 50.0 && pol_4d.alpha_scalar_au < 75.0,
         "Sr+ 4D5/2 alpha_0 out of physical range: {}",

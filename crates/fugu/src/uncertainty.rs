@@ -208,6 +208,8 @@ pub struct TweezerUncertainty {
     pub basis: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub caveat: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pole_proximity: Option<PoleProximityStatus>,
 }
 
 /// Uncertainty estimate for a Forster resonance scan.
@@ -1394,31 +1396,56 @@ pub fn tweezer_pol_unc(res: &TweezerPolarizabilityResult) -> TweezerUncertainty 
             alpha_eff_ring_au_unc: f64::NAN,
             rel_unc: f64::NAN,
             basis: "unresolved underlying atomic polarizability".to_string(),
-            caveat: Some(
+            caveat: Some(res.point_dipole_caveat.clone().unwrap_or_else(|| {
                 "underlying atomic polarizability is unresolved at this wavelength (resonance pole or near-threshold/photoionization regime)"
-                    .to_string(),
-            ),
+                    .to_string()
+            })),
+            pole_proximity: res.point_dipole_pole_proximity,
         };
     }
     let rel: f64 = 0.015;
     let core_unc = (0.015 * res.alpha_core_au.abs()).max(0.005);
-    let c_unc = (rel * res.alpha_eff_center_au.abs()).hypot(core_unc);
-    let r_unc = (rel * res.alpha_eff_ring_au.abs()).hypot(core_unc);
+    let geom_c_unc = (rel * res.alpha_eff_center_au.abs()).hypot(core_unc);
+    let geom_r_unc = (rel * res.alpha_eff_ring_au.abs()).hypot(core_unc);
+    // Propagate the underlying atomic response uncertainty (including near-pole detuning and
+    // tune-out cancellation sensitivity) through the exact beam-overlap factors `eta_pond`.
+    let atom_unc =
+        res.point_dipole_alpha_au_unc.filter(|u| u.is_finite() && *u > 0.0).unwrap_or(0.0);
+    let atom_c_unc = atom_unc * res.eta_pond_center.abs();
+    let atom_r_unc = atom_unc * res.eta_pond_ring.abs();
+    let c_unc = geom_c_unc.hypot(atom_c_unc);
+    let r_unc = geom_r_unc.hypot(atom_r_unc);
+    let (scale_eff, unc_eff) = if res.alpha_eff_center_au.abs() >= res.alpha_eff_ring_au.abs() {
+        (res.alpha_eff_center_au.abs(), c_unc)
+    } else {
+        (res.alpha_eff_ring_au.abs(), r_unc)
+    };
+    let rel_unc = if scale_eff > 1.0e-12 { (unc_eff / scale_eff).max(rel) } else { 1.0 };
     let lam_um = res.wavelength_nm * 1.0e-3;
-    let caveat = if res.waist_um < 0.7 * lam_um {
-        Some(format!(
+    let mut caveats = Vec::new();
+    if res.waist_um < 0.7 * lam_um {
+        caveats.push(format!(
             "tight waist ({:.2} μm < 0.7 λ); non-paraxial vector-beam corrections enter",
             res.waist_um
-        ))
+        ));
+    }
+    if let Some(ref c) = res.point_dipole_caveat {
+        caveats.push(c.clone());
+    }
+    let near_pole =
+        res.point_dipole_pole_proximity == Some(PoleProximityStatus::UnresolvedNearPole);
+    let basis = if near_pole || atom_c_unc > geom_c_unc || atom_r_unc > geom_r_unc {
+        "paraxial 2D ponderomotive average + propagated atomic response uncertainty (1.5% beam + atomic sigma)"
     } else {
-        None
+        "paraxial 2D ponderomotive average + RPA core (1.5%)"
     };
     TweezerUncertainty {
         alpha_eff_center_au_unc: c_unc,
         alpha_eff_ring_au_unc: r_unc,
-        rel_unc: rel,
-        basis: "paraxial 2D ponderomotive average + RPA core (1.5%)".to_string(),
-        caveat,
+        rel_unc,
+        basis: basis.to_string(),
+        caveat: (!caveats.is_empty()).then(|| caveats.join("; ")),
+        pole_proximity: res.point_dipole_pole_proximity,
     }
 }
 
