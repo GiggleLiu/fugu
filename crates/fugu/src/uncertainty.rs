@@ -896,10 +896,12 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             }),
         };
     }
-    // Propagate numerical/model pole-position error onto the scalar polarizability using the
-    // exact resolvent energy-derivative sensitivity `sum_k |d alpha_k / dE| = sum_k ||psi_k||_2^2`
-    // (which captures same-channel radial cancellations) and fallback `delta_e_pole / detuning`,
-    // flagging `UnresolvedNearPole` whenever pole-position error exceeds the baseline bound.
+    // Propagate numerical/model pole-position error and channel calibration-target energy
+    // uncertainties onto the scalar polarizability using the exact resolvent energy-derivative
+    // sensitivity `sum_k |d alpha_k / d omega| = sum_k ||psi_k||_2^2` (which captures same-channel
+    // radial cancellations), flagging `UnresolvedNearPole` whenever pole error exceeds baseline.
+    let cal_unc =
+        pol.calibration_energy_unc_au.filter(|u| u.is_finite() && *u > 0.0).unwrap_or(0.0);
     let pole_detuning_term = |delta_e_pole_au: f64,
                               base_rel: f64,
                               base_unc: f64,
@@ -912,22 +914,23 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
             .map(|s| delta_e_pole_au * s)
             .unwrap_or(0.0);
         let det_unc = det_opt.map_or(0.0, |det| (delta_e_pole_au / det) * scale);
-        let pole_unc = sens_unc.max(det_unc);
+        let pole_unc = sens_unc.max(det_unc).hypot(cal_unc);
         let near =
             pole_unc > base_unc || det_opt.is_some_and(|det| delta_e_pole_au / det > base_rel);
         if near {
             let det_msg = det_opt
                 .map(|d| format!("est. detuning {d:.2e} Ha"))
                 .unwrap_or_else(|| "steep response derivative".to_string());
-            (
-                pole_unc,
-                Some(PoleProximityStatus::UnresolvedNearPole),
-                Some(format!(
-                    "near dipole resonance pole ({det_msg}); pole-position sensitivity ({pole_unc:.2e} a0^3) exceeds baseline bound"
-                )),
-            )
+            let mut msg = format!(
+                "near dipole resonance pole ({det_msg}); pole-position sensitivity ({pole_unc:.2e} a0^3) exceeds baseline bound"
+            );
+            if let Some(ref cc) = pol.calibration_energy_caveat {
+                msg.push_str("; ");
+                msg.push_str(cc);
+            }
+            (pole_unc, Some(PoleProximityStatus::UnresolvedNearPole), Some(msg))
         } else {
-            (pole_unc, None, None)
+            (pole_unc, None, pol.calibration_energy_caveat.clone())
         }
     };
     let merge_caveats = |base: Option<&str>, extra: Option<String>| match (base, extra) {
@@ -1054,8 +1057,10 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
                     .to_string(),
             caveat,
             components: Some(UncertaintyComponents {
-                input_unc: None,
-                numerical_unc: Some(core_unc.hypot(pole_unc)),
+                input_unc: (cal_unc > 0.0).then_some(cal_unc),
+                numerical_unc: Some(
+                    core_unc.hypot((pole_unc * pole_unc - cal_unc * cal_unc).max(0.0).sqrt()),
+                ),
                 truncation_unc: None,
                 model_discrepancy_status: ModelDiscrepancyStatus::Calibrated,
                 pole_proximity,
@@ -1082,8 +1087,8 @@ pub fn polarizability_unc(n: usize, pol: &PolarizabilityResult) -> Polarizabilit
                 pole_caveat,
             ),
             components: Some(UncertaintyComponents {
-                input_unc: None,
-                numerical_unc: Some(core_unc.hypot(pole_unc)),
+                input_unc: (cal_unc > 0.0).then_some(cal_unc),
+                numerical_unc: Some(core_unc.hypot((pole_unc * pole_unc - cal_unc * cal_unc).max(0.0).sqrt())),
                 truncation_unc: None,
                 model_discrepancy_status: ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
                 pole_proximity,

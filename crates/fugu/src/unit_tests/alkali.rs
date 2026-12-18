@@ -853,6 +853,20 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
         unc_off
     );
     assert_eq!(unc_off.components.as_ref().unwrap().pole_proximity, None);
+    // Verify physical-Hartree chain-rule scaling (`mu_scale^4` for excited 1H) by comparing
+    // `pole_sensitivity_au_per_ha` against a physical-frequency finite difference near H-alpha
+    // (where the `+omega` resonant pole dominates over `-omega`).
+    let dw_phys = 1.0e-11;
+    let ha_off_p =
+        h.polarizability(2, 1, 1.5, None, omega_au_to_wavelength_nm(ha_off.omega_au + dw_phys));
+    let ha_off_m =
+        h.polarizability(2, 1, 1.5, None, omega_au_to_wavelength_nm(ha_off.omega_au - dw_phys));
+    let fd_sens = ((ha_off_p.alpha_scalar_au - ha_off_m.alpha_scalar_au) / (2.0 * dw_phys)).abs();
+    let an_sens = ha_off.pole_sensitivity_au_per_ha.unwrap();
+    assert!(
+        (an_sens - fd_sens).abs() <= 1.0e-4 * fd_sens,
+        "excited 1H pole_sensitivity_au_per_ha ({an_sens:.8e}) must match physical-frequency fd ({fd_sens:.8e}) with mu_scale^4"
+    );
 
     // Exact ground-state 1H 1S Lyman poles (infinite-mass Hartree scale matching `1S` Sternheimer)
     // must likewise be flagged unresolved across both low-n and high-n Rydberg lines (n = 2..70).
@@ -1250,5 +1264,28 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
         tw_ryd_unc.caveat.as_deref().is_none_or(|c| !c.contains("need ponderomotive averaging")),
         "tweezer uncertainty must not echo point-dipole-only caveat, got {:?}",
         tw_ryd_unc.caveat
+    );
+
+    // Channel calibration-target energy uncertainties (e.g. extrapolated Ritz F levels) must
+    // propagate into `alpha_scalar_au_unc`, `input_unc`, `pole_proximity`, and `caveat` (and
+    // survive JSON round-trip).
+    let mut pol_extrap = pol_4d.clone();
+    pol_extrap.calibration_energy_unc_au = Some(2_500.0);
+    pol_extrap.calibration_energy_caveat =
+        Some("4F7/2 calibration target: out-of-domain Ritz extrapolation".to_string());
+    let u_extrap = crate::uncertainty::polarizability_unc(4, &pol_extrap);
+    assert!(u_extrap.alpha_scalar_au_unc >= 2_500.0);
+    assert_eq!(u_extrap.components.as_ref().unwrap().input_unc, Some(2_500.0));
+    assert_eq!(
+        u_extrap.components.as_ref().unwrap().pole_proximity,
+        Some(crate::uncertainty::PoleProximityStatus::UnresolvedNearPole)
+    );
+    assert!(u_extrap.caveat.as_deref().is_some_and(|c| c.contains("4F7/2 calibration target")));
+    let pol_extrap_rt: PolarizabilityResult =
+        serde_json::from_str(&serde_json::to_string(&pol_extrap).unwrap()).unwrap();
+    let u_extrap_rt = crate::uncertainty::polarizability_unc(4, &pol_extrap_rt);
+    assert!(
+        (u_extrap_rt.alpha_scalar_au_unc - u_extrap.alpha_scalar_au_unc).abs()
+            <= 1.0e-14 * u_extrap.alpha_scalar_au_unc
     );
 }

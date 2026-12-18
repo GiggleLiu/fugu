@@ -110,7 +110,7 @@ pub(super) fn refine_bloch_bound_state(
 }
 
 /// Output of the unified continuum-complete low-`n` Bloch-Whittaker FE-DVR Sternheimer + RPA solver.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub(crate) struct LowNSternheimerOut {
     pub alpha_scalar: f64,
     pub alpha_vector: f64,
@@ -119,6 +119,8 @@ pub(crate) struct LowNSternheimerOut {
     pub cancel_scale: f64,
     pub min_detuning_au: Option<f64>,
     pub pole_sensitivity_au_per_ha: Option<f64>,
+    pub calibration_energy_unc_au: Option<f64>,
+    pub calibration_energy_caveat: Option<String>,
 }
 
 impl LowNSternheimerOut {
@@ -131,6 +133,8 @@ impl LowNSternheimerOut {
             cancel_scale: f64::NAN,
             min_detuning_au: None,
             pole_sensitivity_au_per_ha: None,
+            calibration_energy_unc_au: None,
+            calibration_energy_caveat: None,
         }
     }
 
@@ -143,6 +147,8 @@ impl LowNSternheimerOut {
             cancel_scale: f64::INFINITY,
             min_detuning_au: Some(0.0),
             pole_sensitivity_au_per_ha: Some(f64::INFINITY),
+            calibration_energy_unc_au: None,
+            calibration_energy_caveat: None,
         }
     }
 }
@@ -316,6 +322,8 @@ impl AlkaliAtom {
         let is_ground = l == 0;
         let is_bare = self.core.orbitals.is_empty();
         let is_nonrel_coulomb = self.uses_nonrel_coulomb();
+        let freq_scale = if is_ground && is_bare { 1.0 } else { mu_scale };
+        let pol_scale = if !is_ground && is_bare { mu_scale.powi(3) } else { 1.0 };
         let zero_dv = vec![0.0; n_grid];
         let zf = self.data.atomic_number() as f64;
         let z_net_f = self.data.z_net_f();
@@ -384,6 +392,14 @@ impl AlkaliAtom {
         let mut cancel_scale = alpha_core.abs();
         let mut min_detuning_au = f64::INFINITY;
         let mut pole_sensitivity = 0.0_f64;
+        let mut cal_energy_unc_sq = 0.0_f64;
+        let mut cal_caveats: Vec<(f64, String)> = Vec::new();
+        let sigma_e0_ha = if self.calibrate_brueckner && !is_bare {
+            let lv0 = self.level(n, l, j);
+            crate::uncertainty::alkali_level_unc(&self.data, &lv0).binding_energy_cm_unc / HA_TO_CM
+        } else {
+            0.0
+        };
 
         for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
             for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
@@ -701,7 +717,23 @@ impl AlkaliAtom {
                     dot_m.abs()
                 };
                 cancel_scale += c_scalar * (scale_p + scale_m);
-                pole_sensitivity += c_scalar * (d_dot_p_de + d_dot_m_de);
+                let ch_sens_mu = c_scalar * (d_dot_p_de + d_dot_m_de);
+                pole_sensitivity += ch_sens_mu;
+                if self.calibrate_brueckner && !is_bare {
+                    let n_ch = self.data.n_base(lp);
+                    let lv_ch = self.level(n_ch, lp, jp);
+                    let u_ch = crate::uncertainty::alkali_level_unc(&self.data, &lv_ch);
+                    let sigma_e_ch_ha = u_ch.binding_energy_cm_unc / HA_TO_CM;
+                    let ch_sens_phys = ch_sens_mu * pol_scale * freq_scale;
+                    let ch_cal_unc = ch_sens_phys * sigma_e0_ha.hypot(sigma_e_ch_ha);
+                    cal_energy_unc_sq += ch_cal_unc * ch_cal_unc;
+                    if let Some(cav) = u_ch.caveat {
+                        let lbl_ch =
+                            format!("{}{}{}/2", n_ch, l_letter(lp), (2.0 * jp).round() as i32);
+                        cal_caveats
+                            .push((ch_cal_unc, format!("{lbl_ch} calibration target: {cav}")));
+                    }
+                }
                 if omega_abs > 0.0 {
                     alpha_vec += 0.5 * c_vec * (dot_p - dot_m);
                 }
@@ -716,23 +748,38 @@ impl AlkaliAtom {
         // Exact reduced-mass coordinate+energy scaling `(m_e / mu)^3` for bare-nucleus excited
         // states (dipole scales as `m_e / mu`, energy as `mu / m_e`), eliminating the 0.1635%
         // finite-mass discrepancy on 1H excited polarizabilities.
+        // Convert detuning (`1 / freq_scale`) and sensitivity (`pol_scale * freq_scale`) back to
+        // physical Hartree units so diagnostics match physical-frequency derivatives (`mu_scale^4`
+        // for bare excited hydrogen and `mu_scale` for multi-electron atoms).
         if !is_ground && is_bare {
-            let s3 = mu_scale.powi(3);
-            alpha_val *= s3;
-            alpha_vec *= s3;
-            alpha_ten *= s3;
-            cancel_scale *= s3;
-            pole_sensitivity *= s3;
+            alpha_val *= pol_scale;
+            alpha_vec *= pol_scale;
+            alpha_ten *= pol_scale;
+            cancel_scale *= pol_scale;
         }
+        let min_detuning_phys =
+            (min_detuning_au / freq_scale).is_finite().then_some(min_detuning_au / freq_scale);
+        let pole_sens_phys = pole_sensitivity * pol_scale * freq_scale;
+        let cal_unc = cal_energy_unc_sq.sqrt();
+        let total_scalar = alpha_val + alpha_core;
+        let resp_scale = total_scalar.abs().max(cancel_scale);
+        let kept_caveats: Vec<String> = cal_caveats
+            .into_iter()
+            .filter(|(u, _)| *u > 1.0e-4 * resp_scale.max(1.0))
+            .map(|(_, c)| c)
+            .collect();
+        let cal_caveat = (!kept_caveats.is_empty()).then(|| kept_caveats.join("; "));
 
         Some(LowNSternheimerOut {
-            alpha_scalar: alpha_val + alpha_core,
+            alpha_scalar: total_scalar,
             alpha_vector: alpha_vec,
             alpha_tensor: alpha_ten,
             alpha_core,
             cancel_scale,
-            min_detuning_au: min_detuning_au.is_finite().then_some(min_detuning_au),
-            pole_sensitivity_au_per_ha: pole_sensitivity.is_finite().then_some(pole_sensitivity),
+            min_detuning_au: min_detuning_phys,
+            pole_sensitivity_au_per_ha: pole_sens_phys.is_finite().then_some(pole_sens_phys),
+            calibration_energy_unc_au: (cal_unc > 0.0 && cal_unc.is_finite()).then_some(cal_unc),
+            calibration_energy_caveat: cal_caveat,
         })
     }
 
@@ -1344,6 +1391,8 @@ impl AlkaliAtom {
                     cancellation_scale_au: out.cancel_scale,
                     min_pole_detuning_au: out.min_detuning_au,
                     pole_sensitivity_au_per_ha: out.pole_sensitivity_au_per_ha,
+                    calibration_energy_unc_au: out.calibration_energy_unc_au,
+                    calibration_energy_caveat: out.calibration_energy_caveat,
                     methods,
                     method: method.to_string(),
                 };
@@ -1364,6 +1413,8 @@ impl AlkaliAtom {
             cancellation_scale_au: alpha_scalar.abs(),
             min_pole_detuning_au: None,
             pole_sensitivity_au_per_ha: None,
+            calibration_energy_unc_au: None,
+            calibration_energy_caveat: None,
             methods,
             method: method.to_string(),
         }

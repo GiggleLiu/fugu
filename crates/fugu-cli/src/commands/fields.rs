@@ -55,6 +55,8 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     cancellation_scale_au: alpha_scalar.abs(),
                     min_pole_detuning_au: None,
                     pole_sensitivity_au_per_ha: None,
+                    calibration_energy_unc_au: None,
+                    calibration_energy_caveat: None,
                     methods: vec![Method::CiRpa],
                     method: "ab_initio_two_electron_ci_mbpt_rpa".to_string(),
                 };
@@ -188,11 +190,25 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 };
                 println!("Polarizability {} {}  at {}", pol.species, sp.display_label(), wl_desc);
                 println!("──────────────────────────────────────────────────────────────────────");
+                let small_mag = pol.alpha_scalar_au.abs() < 1.0e-2
+                    || (unc.alpha_scalar_au_unc > 0.0 && unc.alpha_scalar_au_unc < 1.0e-2);
                 if unc.rel_unc < 1.0e-6 {
                     println!(
                         "  α_scalar         {:.10} ± {:.2e} a₀³   ({:.2e})",
                         pol.alpha_scalar_au, unc.alpha_scalar_au_unc, unc.rel_unc
                     );
+                } else if small_mag {
+                    if unc.rel_unc.is_finite() {
+                        println!(
+                            "  α_scalar         {:.6e} ± {:.2e} a₀³   ({:.2e} rel.)",
+                            pol.alpha_scalar_au, unc.alpha_scalar_au_unc, unc.rel_unc
+                        );
+                    } else {
+                        println!(
+                            "  α_scalar         {:.6e} ± {:.2e} a₀³   (zero crossing)",
+                            pol.alpha_scalar_au, unc.alpha_scalar_au_unc
+                        );
+                    }
                 } else if unc.rel_unc.is_finite() {
                     println!(
                         "  α_scalar         {:.4} ± {:.4} a₀³   ({:.1}%)",
