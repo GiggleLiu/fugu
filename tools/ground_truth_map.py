@@ -1746,6 +1746,8 @@ def _citation_author_year(citation):
         return None
     years = re.findall(r"\b(?:19|20)\d{2}\b", citation)
     first_author = citation.split(",")[0].strip()
+    first_author = re.sub(r"\s+et\s+al\.?$", "", first_author, flags=re.I)
+    first_author = re.split(r"\s+and\s+|\s*&\s*", first_author, maxsplit=1, flags=re.I)[0].strip()
     words = re.findall(r"[A-Za-z][A-Za-z'-]*", first_author)
     if not years or not words:
         return None
@@ -1777,9 +1779,10 @@ def _anchor_matches_row_paper(species, state, row, atom, anchor_papers):
     if not author_year:
         return False
     surname, year = author_year
-    return bool(
-        re.search(rf"\b{re.escape(surname)}\b", source_text, re.I)
-        and re.search(rf"\b{year}\b", source_text)
+    return any(
+        re.search(rf"\b{re.escape(surname)}\b", segment, re.I)
+        and re.search(rf"\b{year}\b", segment)
+        for segment in re.split(r"\s*;\s*", source_text)
     )
 
 

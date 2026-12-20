@@ -830,6 +830,10 @@ class GroundTruthMapTest(unittest.TestCase):
     def test_derived_interval_of_catalog_anchors_is_informational(self):
         paper_a = {"identifier": "doi:10.1103/example.2020", "citation": "R. Li et al., PRL 124, 063002 (2020)"}
         paper_b = {"identifier": "arXiv:1212.2220", "citation": "R. C. Brown et al., PRA 87, 032504 (2013)"}
+        paper_c = {"identifier": "arXiv:1301.9999", "citation": "J. Smith et al., PRA 88, 012345 (2013)"}
+        paper_cross = {"identifier": "arXiv:1302.9999", "citation": "C. J. Sansonetti et al., PRA 88, 022222 (2013)"}
+        self.assertEqual(rules._citation_author_year(paper_b["citation"]), ("brown", "2013"))
+        self.assertEqual(rules._citation_author_year(paper_c["citation"]), ("smith", "2013"))
         atom6 = {
             "class": "alkali", "nuclear_spin_I": 1.0,
             "quantum_defects": {"low_n_anchors": {
@@ -842,6 +846,13 @@ class GroundTruthMapTest(unittest.TestCase):
             "quantum_defects": {"low_n_anchors": {
                 "2P1/2": [28583.5, "Sansonetti et al., PRL 107 (2011); Brown et al., PRA 87 (2013)"],
                 "2P3/2": {"value": 28583.2, "source": paper_b["citation"]},
+            }},
+        }
+        atom7_base = {
+            "class": "alkali", "nuclear_spin_I": 1.5,
+            "quantum_defects": {"low_n_anchors": {
+                "2P1/2": [28583.5, "Sansonetti et al., PRL 107 (2011); Brown et al., PRA 87 (2013)"],
+                "2P3/2": [28583.2, "Sansonetti et al., PRL 107 (2011); Brown et al., PRA 87 (2013)"],
             }},
         }
         rows = [
@@ -873,3 +884,18 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(by_id["fs7-self"]["class"], "catalog_input")
         self.assertTrue(by_id["fs6-indep"]["judge"])
         self.assertTrue(by_id["fs7-quoted"]["judge"])
+
+        # Negative test on base-anchor citation matching: another `et al.` paper from the same year
+        # or a cross-segment author/year mix must remain independently judged.
+        neg_rows = [
+            row("fs7-same-year-other-author", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_c),
+            row("fs7-cross-segment", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_cross),
+        ]
+        neg_result = rules.build({"element": "Li", "rows": neg_rows}, {}, {"7Li": atom7_base}, {})
+        neg_by_id = {m["row"]: m for m in neg_result["mappings"]}
+        self.assertTrue(neg_by_id["fs7-same-year-other-author"]["judge"])
+        self.assertTrue(neg_by_id["fs7-cross-segment"]["judge"])
