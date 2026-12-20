@@ -1740,23 +1740,24 @@ def fitted_series_input(row, atom, series):
     return False
 
 
-def _citation_identity(citation):
-    """Extract (first_author_surname, volume, page, year) from one citation segment."""
+def _citation_identities(citation):
+    """Extract {(first_author_surname, volume, page, year), ...} from one citation segment."""
     if not citation:
-        return None
-    vol_page_year = re.search(
-        r"\b(\d+)\s*,\s*([A-Za-z]?\d+)\s*(?:\([A-Za-z]\)\s*)?\(((?:19|20)\d{2})\)",
-        citation,
-    )
-    if not vol_page_year:
-        return None
+        return set()
     first_author = citation.split(",")[0].strip()
     first_author = re.sub(r"\s+et\s+al\.?$", "", first_author, flags=re.I)
     first_author = re.split(r"\s+and\s+|\s*&\s*", first_author, maxsplit=1, flags=re.I)[0].strip()
     words = re.findall(r"[A-Za-z][A-Za-z'-]*", first_author)
     if not words:
-        return None
-    return words[-1].lower(), vol_page_year[1], vol_page_year[2].lower(), vol_page_year[3]
+        return set()
+    surname = words[-1].lower()
+    return {
+        (surname, match[1], match[2].lower(), match[3])
+        for match in re.finditer(
+            r"\b(\d+)\s*,\s*([A-Za-z]?\d+)\s*(?:\([A-Za-z]\)\s*)?\(((?:19|20)\d{2})\)",
+            citation,
+        )
+    }
 
 
 def _anchor_table_and_ground(atom):
@@ -1785,26 +1786,35 @@ def _anchor_source_text(entry):
 
 
 def _base_anchor_matches_citation(source_text, citation):
-    ident = _citation_identity(citation)
-    if not ident or not source_text:
+    if not source_text or not citation:
         return False
-    return any(_citation_identity(segment) == ident for segment in re.split(r"\s*;\s*", source_text))
+    row_idents = {
+        ident
+        for segment in re.split(r"\s*;\s*", citation)
+        for ident in _citation_identities(segment)
+    }
+    if not row_idents:
+        return False
+    source_idents = {
+        ident
+        for segment in re.split(r"\s*;\s*", source_text)
+        for ident in _citation_identities(segment)
+    }
+    return bool(row_idents & source_idents)
 
 
 def _anchor_matches_row_paper(species, state, row, atom, anchor_papers):
-    """True when the catalog anchor for (species, state) comes from the row's paper."""
+    """True when the catalog anchor for (species, state) comes from the row's paper or origin."""
     table, _ = _anchor_table_and_ground(atom)
     if state not in table:
         return False
     ported = anchor_papers.get((species, state))
-    if ported:
-        return source_paper(row) in ported
-    if row.get("origin"):
+    if ported and source_paper(row) in ported:
+        return True
+    if ported and not row.get("origin"):
         return False
-    return _base_anchor_matches_citation(
-        _anchor_source_text(table[state]),
-        (row.get("source") or {}).get("citation", ""),
-    )
+    citation = row.get("origin") or (row.get("source") or {}).get("citation", "")
+    return _base_anchor_matches_citation(_anchor_source_text(table[state]), citation)
 
 
 def _energy_mapping_endpoints(entry):

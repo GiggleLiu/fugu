@@ -838,9 +838,13 @@ class GroundTruthMapTest(unittest.TestCase):
             "identifier": "arXiv:1306.9999", "citation": "J. Smith, R. C. Brown, PRA 87, 032504 (2013)",
         }
         paper_cross = {"identifier": "arXiv:1302.9999", "citation": "C. J. Sansonetti et al., PRA 88, 022222 (2013)"}
-        self.assertEqual(rules._citation_identity(paper_b["citation"]), ("brown", "87", "032504", "2013"))
-        self.assertEqual(rules._citation_identity(paper_c["citation"]), ("smith", "88", "012345", "2013"))
-        self.assertIsNone(rules._citation_identity("Brown et al. (2013)"))
+        self.assertEqual(rules._citation_identities(paper_b["citation"]), {("brown", "87", "032504", "2013")})
+        self.assertEqual(rules._citation_identities(paper_c["citation"]), {("smith", "88", "012345", "2013")})
+        self.assertEqual(
+            rules._citation_identities("Sansonetti et al., PRL 107, 023001 (2011) & PRL 109, 259901(E) (2012)"),
+            {("sansonetti", "107", "023001", "2011"), ("sansonetti", "109", "259901", "2012")},
+        )
+        self.assertEqual(rules._citation_identities("Brown et al. (2013)"), set())
         atom6 = {
             "class": "alkali", "nuclear_spin_I": 1.0,
             "quantum_defects": {"low_n_anchors": {
@@ -873,9 +877,13 @@ class GroundTruthMapTest(unittest.TestCase):
                 states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
                 convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_b),
             row("fs7-quoted", species="7Li", quantity="other:fine_structure_interval",
-                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="measured",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
                 convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity",
                 source=paper_b, origin="H. Orth et al., Z. Phys. A 273, 221 (1975)"),
+            row("fs7-quoted-same", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity",
+                source=paper_c, origin="R. C. Brown et al., Phys. Rev. A 87, 032504 (2013)"),
         ]
         provenance = {"ports": [
             {"species": "6Li", "item": "anchor/2P1/2", "data": [{"row": "d1", "paper": ["identifier", paper_a["identifier"]], "scale": 1}]},
@@ -889,6 +897,8 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(by_id["fs6-self"]["class"], "catalog_input")
         self.assertFalse(by_id["fs7-self"]["judge"])
         self.assertEqual(by_id["fs7-self"]["class"], "catalog_input")
+        self.assertFalse(by_id["fs7-quoted-same"]["judge"])
+        self.assertEqual(by_id["fs7-quoted-same"]["class"], "catalog_input")
         self.assertTrue(by_id["fs6-indep"]["judge"])
         self.assertTrue(by_id["fs7-quoted"]["judge"])
 
@@ -974,6 +984,10 @@ class GroundTruthMapTest(unittest.TestCase):
                 states=["2 2S1/2", "2 2P1/2"], unit="cm^-1", kind="derived", theory_input=False,
                 convention="transition energy (wavenumber), hyperfine centre of gravity",
                 source=nasiri, origin="C. J. Sansonetti et al., Phys. Rev. Lett. 107, 023001 (2011)"),
+            row("d1-erratum", species="7Li", quantity="transition_frequency",
+                states=["2 2S1/2", "2 2P1/2"], unit="MHz", kind="measured",
+                convention="hyperfine centre of gravity",
+                source=nasiri, origin="C. J. Sansonetti et al., Phys. Rev. Lett. 109, 259901(E) (2012)"),
             row("d1-direct", species="7Li", quantity="transition_frequency",
                 states=["2 2S1/2", "2 2P1/2"], unit="MHz", kind="measured",
                 convention="hyperfine centre of gravity", source=brown),
@@ -998,6 +1012,9 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertFalse(by_id["d1-quoted"]["judge"])
         self.assertEqual(by_id["d1-quoted"]["class"], "catalog_input")
         self.assertEqual(by_id["d1-quoted"]["why_not_judge"], "this row quotes the measurement used by the catalog")
+        self.assertFalse(by_id["d1-erratum"]["judge"])
+        self.assertEqual(by_id["d1-erratum"]["class"], "catalog_input")
+        self.assertEqual(by_id["d1-erratum"]["why_not_judge"], "this row quotes the measurement used by the catalog")
         self.assertFalse(by_id["d1-direct"]["judge"])
         self.assertEqual(by_id["d1-direct"]["class"], "catalog_input")
         self.assertEqual(by_id["d1-direct"]["why_not_judge"], "this row is the source of a catalog number")
