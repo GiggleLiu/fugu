@@ -87,14 +87,16 @@ observables are `ground_alpha0_ccsd_au` and the 2P₁/₂ `lifetime_s` in ns.
 
 | L_MAX | N_VIRT | D1 (GHz) | 2P interval (GHz) | Ground α (a.u.) | 2P₁/₂ lifetime (ns) | Within 3σ |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2 | 2 | 440528.402 | 77.1631 | 167.91435 | 27.73433 | 20 |
-| 2 | 4 | 446818.784 | 12.7054 | 165.04318 | 26.81815 | 21 |
-| 2 | 6 | 447081.640 | 7.9590 | 164.59382 | 26.90719 | 22 |
-| 3 | 6 | 446812.614 | 15.7886 | 164.64408 | 26.97537 | 25 |
-| 4 | 6 | 446771.322 | 15.8541 | 164.64488 | 26.98550 | 24 |
+| 2 | 2 | 440561.654 | 9.4552 | 167.91950 | 27.72840 | 18 |
+| 2 | 4 | 446819.677 | 9.6543 | 165.04373 | 26.81822 | 22 |
+| 2 | 6 | 447079.580 | 9.6680 | 164.59135 | 26.90992 | 22 |
+| 3 | 6 | 446816.718 | 9.8007 | 164.64551 | 26.97243 | 25 |
+| 4 | 6 | 446775.472 | 9.8335 | 164.64628 | 26.98254 | 24 |
 
 The last angular extension changes the polarizability less than the last
-radial extension. The 2P interval still differs substantially from the
-measured value near 10.05 GHz, and D1 moves by tens of GHz. These results
-leave both radial and angular convergence open. The comparison keeps every
-basis size, including cases where increasing the basis increases the error.
+radial extension, and the 2P fine-structure interval converges monotonically
+toward the measured value near 10.05 GHz (remaining ~0.22 GHz below experiment
+without correlated two-body Breit, connected triples, and recoil). D1 still
+moves by tens of GHz across the last angular step, leaving radial and angular
+convergence open. The comparison keeps every basis size, including cases where
+increasing the basis increases the error.

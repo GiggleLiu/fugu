@@ -32,44 +32,44 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 8, median r = 68.3184, within 1: 0, within 3: 0, within 10: 1.
+N = 8, median r = 62.7855, within 1: 0, within 3: 0, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.127553 | 0 | 0 | 0 | 2 | 6 | — |
+| hyperfine_constant | rel 0.122339 | 0 | 0 | 0 | 2 | 6 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca43.hyperfine_constant.3d4s_1d2_a.tang2025 | -17.65 MHz | 0.00200000 | -36.9622 | -19.3122 | 9656.12 | fail |  |  |
-| ca43.hyperfine_constant.3d4s_1d2_b.tang2025 | -4.642 MHz | 0.0120000 | -3.96443 | 0.677573 | 56.4644 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998 | -15.54 MHz | 0.0300000 | -17.9452 | -2.40517 | 80.1724 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998 | -3.48 MHz | 0.130000 | -2.99473 | 0.485270 | 3.73284 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_3p1_a.tang2025 | -198.871 MHz | 0.00200000 | -185.559 | 13.3115 | 6655.77 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_3p1_b.tang2025 | 2.672 MHz | 0.0160000 | 2.36295 | -0.309047 | 19.3154 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_3p2_a.tang2025 | -171.959 MHz | 0.00200000 | -160.694 | 11.2646 | 5632.28 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_3p2_b.tang2025 | -5.275 MHz | 0.0140000 | -4.69417 | 0.580827 | 41.4876 | fail |  |  |
+| ca43.hyperfine_constant.3d4s_1d2_a.tang2025 | -17.65 MHz | 0.00200000 | -42.8526 | -25.2026 | 12601.3 | fail |  |  |
+| ca43.hyperfine_constant.3d4s_1d2_b.tang2025 | -4.642 MHz | 0.0120000 | -3.95815 | 0.683853 | 56.9877 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998 | -15.54 MHz | 0.0300000 | -17.5975 | -2.05750 | 68.5834 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998 | -3.48 MHz | 0.130000 | -2.91538 | 0.564623 | 4.34326 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p1_a.tang2025 | -198.871 MHz | 0.00200000 | -185.335 | 13.5361 | 6768.06 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p1_b.tang2025 | 2.672 MHz | 0.0160000 | 2.37199 | -0.300007 | 18.7504 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p2_a.tang2025 | -171.959 MHz | 0.00200000 | -160.402 | 11.5570 | 5778.50 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p2_b.tang2025 | -5.275 MHz | 0.0140000 | -4.71133 | 0.563672 | 40.2623 | fail |  |  |
 
 ## radiative_lifetime
 
-N = 11, median r = 3.90761, within 1: 3 (27.3%), within 3: 4 (36.4%), within 10: 6 (54.5%).
+N = 11, median r = 4.20546, within 1: 3 (27.3%), within 3: 4 (36.4%), within 10: 6 (54.5%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.176965 | 0 | 0 | 1 | 3 | 7 | — |
+| lifetime | rel 0.415198 | 0 | 0 | 2 | 2 | 7 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 2.01261 | 0.302611 | 10.0870 | fail |  |  |
-| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 2.01261 | -0.287389 | 0.574778 | pass |  |  |
+| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 3.43084 | 1.72084 | 57.3613 | fail |  |  |
+| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 3.43084 | 1.13084 | 2.26168 | pass |  |  |
 | ca.lifetime.4s4d_3d1.jonsson1984 | 13 ns | 0.500000 | 18.3976 | 5.39757 | 10.7951 | fail |  |  |
 | ca.lifetime.4s4d_3d2.jonsson1984 | 13 ns | 0.500000 | 18.4555 | 5.45545 | 10.9109 | fail |  |  |
 | ca.lifetime.4s4d_3d3.jonsson1984 | 13 ns | 0.500000 | 18.5876 | 5.58758 | 11.1752 | fail |  |  |
-| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.64441 | 0.0444130 | 0.317236 | pass |  |  |
-| ca.lifetime.4s4p_3p1.drozdowski1997 | 3.4 x10^5 ns | 0.200000 | 4.16178 | 0.761783 | 3.80892 | fail |  |  |
+| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.64011 | 0.0401133 | 0.286523 | pass |  |  |
+| ca.lifetime.4s4p_3p1.drozdowski1997 | 3.4 x10^5 ns | 0.200000 | 4.24109 | 0.841093 | 4.20546 | fail |  |  |
 | ca.lifetime.4s8s_3s1.hansen1983 | 118.3 ns | 6.30000 | 200.012 | 81.7123 | 12.9702 | fail |  |  |
-| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.64441 | 0.109413 | 3.90761 | fail | n/a | n/a |
-| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 416.178 | -8.82168 | 0.882168 | pass |  |  |
-| ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 416.178 | -13.8217 | 1.38217 | pass |  |  |
+| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.64011 | 0.105113 | 3.75405 | fail | n/a | n/a |
+| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 424.109 | -0.890739 | 0.0890739 | pass |  |  |
+| ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 424.109 | -5.89074 | 0.589074 | pass |  |  |
 
 ## scalar_polarizability
 
@@ -103,8 +103,8 @@ N = 4, median r = 14.0279, within 1: 2, within 3: 2, within 10: 2.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | c6 | 2 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| hyperfine_constant | 10 | 8 | 0 | 2 rows | rel 0.127553 | 0 | 0 | 0 | 2 | 6 | — |
-| lifetime | 17 | 11 | 0 |  | rel 0.176965 | 0 | 0 | 1 | 3 | 7 | — |
+| hyperfine_constant | 10 | 8 | 0 | 2 rows | rel 0.122339 | 0 | 0 | 0 | 2 | 6 | — |
+| lifetime | 17 | 11 | 0 |  | rel 0.415198 | 0 | 0 | 2 | 2 | 7 | — |
 | polarizability | 7 | 1 | 0 |  | rel 0.0565492 | 0 | 0 | 0 | 1 | 0 | — |
 | transition_frequency | 11 | 6 | 0 |  | rel 2.51704e-7 | 4 | 0 | 0 | 0 | 0 | — |
 

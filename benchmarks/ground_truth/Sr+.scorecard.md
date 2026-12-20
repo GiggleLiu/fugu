@@ -71,27 +71,27 @@ N = 3, median r = 33.2553, within 1: 0, within 3: 0, within 10: 1.
 
 ## hyperfine_constant
 
-N = 13, median r = 4.81396, within 1: 4 (30.8%), within 3: 6 (46.2%), within 10: 7 (53.8%).
+N = 13, median r = 5.03480, within 1: 4 (30.8%), within 3: 6 (46.2%), within 10: 7 (53.8%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0426196 | 0 | 0 | 5 | 7 | 1 | — |
+| hyperfine_constant | rel 0.0427946 | 0 | 0 | 5 | 7 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026 | -46.07 MHz | 0.0700000 | -44.1065 | 1.96348 | 28.0498 | fail |  |  |
-| sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026 | 36.4 MHz | 1.50000 | 32.3628 | -4.03716 | 2.69144 | pass |  |  |
-| sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003 | 2.1743 MHz | 0.00140000 | 2.30438 | 0.130081 | 92.9151 | fail |  |  |
-| sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026 | 2.17 MHz | 0.150000 | 2.30438 | 0.134381 | 0.895875 | pass |  |  |
-| sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003 | 49.11 MHz | 0.0600000 | 45.3262 | -3.78379 | 63.0632 | fail |  |  |
-| sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026 | 49 MHz | 4.00000 | 45.3262 | -3.67379 | 0.918447 | pass |  |  |
-| sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026 | -177.89 MHz | 0.0600000 | -176.915 | 0.975223 | 16.2537 | fail |  |  |
-| sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990 | -36 MHz | 0.400000 | -35.8129 | 0.187142 | 0.467855 | pass |  |  |
-| sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026 | -36.1 MHz | 0.200000 | -35.8129 | 0.287142 | 1.43571 | pass |  |  |
-| sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990 | 88.5 MHz | 5.40000 | 83.5116 | -4.98838 | 0.923774 | pass |  |  |
-| sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026 | 86.4 MHz | 0.600000 | 83.5116 | -2.88838 | 4.81396 | fail |  |  |
-| sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026 | -1000.51 MHz | 0.0400000 | -1004.91 | -4.39906 | 109.977 | fail |  |  |
-| sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993 | -1000.473673 MHz | 1.10000e-5 | -1004.91 | -4.43539 | 403217 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026 | -46.07 MHz | 0.0700000 | -44.0985 | 1.97155 | 28.1650 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026 | 36.4 MHz | 1.50000 | 32.2235 | -4.17646 | 2.78431 | pass |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003 | 2.1743 MHz | 0.00140000 | 2.30080 | 0.126497 | 90.3554 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026 | 2.17 MHz | 0.150000 | 2.30080 | 0.130797 | 0.871983 | pass |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003 | 49.11 MHz | 0.0600000 | 45.1345 | -3.97552 | 66.2587 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026 | 49 MHz | 4.00000 | 45.1345 | -3.86552 | 0.966381 | pass |  |  |
+| sr87+.hyperfine_constant.5p_2p1_2_a.palmes2026 | -177.89 MHz | 0.0600000 | -176.913 | 0.976588 | 16.2765 | fail |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_a.buchinger1990 | -36 MHz | 0.400000 | -35.8185 | 0.181523 | 0.453808 | pass |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026 | -36.1 MHz | 0.200000 | -35.8185 | 0.281523 | 1.40762 | pass |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990 | 88.5 MHz | 5.40000 | 83.3791 | -5.12088 | 0.948311 | pass |  |  |
+| sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026 | 86.4 MHz | 0.600000 | 83.3791 | -3.02088 | 5.03480 | fail |  |  |
+| sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026 | -1000.51 MHz | 0.0400000 | -1004.93 | -4.41722 | 110.431 | fail |  |  |
+| sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993 | -1000.473673 MHz | 1.10000e-5 | -1004.93 | -4.45355 | 404868 | fail |  |  |
 
 ## isotope_shift
 
@@ -200,7 +200,7 @@ N = 13, median r = 2.11864, within 1: 6 (46.2%), within 3: 8 (61.5%), within 10:
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | 13 | 12 | 0 |  | rel 0.0161851 | 0 | 0 | 2 | 7 | 0 | — |
 | decay_rate | 4 | 4 | 0 |  | rel 0.0128937 | 0 | 0 | 1 | 3 | 0 | — |
-| hyperfine_constant | 13 | 13 | 0 |  | rel 0.0426196 | 0 | 0 | 5 | 7 | 1 | — |
+| hyperfine_constant | 13 | 13 | 0 |  | rel 0.0427946 | 0 | 0 | 5 | 7 | 1 | — |
 | isotope_shift | 34 | 31 | 0 | 2 rows | abs 0.551502 MHz | — | — | — | — | — | 0 |
 | lifetime | 11 | 2 | 0 |  | rel 0.00671548 | 0 | 0 | 1 | 1 | 0 | — |
 | polarizability | 3 | 3 | 0 |  | rel 0.0137663 | 0 | 0 | 1 | 2 | 0 | — |

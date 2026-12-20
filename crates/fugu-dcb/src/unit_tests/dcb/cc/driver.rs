@@ -414,8 +414,8 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v4",
-            "v5",
+            "v6",
+            "v7",
         ),
         (
             CcConfig {
@@ -429,8 +429,8 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v5",
             "v6",
+            "v7",
         ),
     ];
     // Write one syntactically valid report with a bogus sentinel state under each legacy key.

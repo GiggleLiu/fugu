@@ -149,11 +149,11 @@
 <rect x="383" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Stark · No checks</title></rect>
 <rect x="415" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Magic / tune-out · No checks</title></rect>
 <rect x="447" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · g factors · No checks</title></rect>
-<rect x="479" y="317" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Fr · HFS A/B · 38/106</title></rect>
+<rect x="479" y="317" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Fr · HFS A/B · 39/106</title></rect>
 <rect x="511" y="317" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Fr · HFS splitting · 1/2</title></rect>
 <rect x="543" y="317" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Fr · Isotope shifts · 10/16</title></rect>
 <rect x="575" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Pairs · No checks</title></rect>
-<text x="683" y="335" text-anchor="end">49 / 124</text>
+<text x="683" y="335" text-anchor="end">50 / 124</text>
 <text transform="translate(708 453) rotate(90)" text-anchor="middle" fill="#496762">Ions</text>
 <text x="51" y="379" text-anchor="end" font-weight="bold">Be+</text>
 <rect x="63" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Levels · No checks</title></rect>
@@ -284,11 +284,11 @@
 <rect x="383" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Stark · No checks</title></rect>
 <rect x="415" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Magic / tune-out · No checks</title></rect>
 <rect x="447" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · g factors · No checks</title></rect>
-<rect x="479" y="565" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Mg · HFS A/B · 3/3</title></rect>
+<rect x="479" y="565" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Mg · HFS A/B · 2/3</title></rect>
 <rect x="511" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · HFS splitting · No checks</title></rect>
 <rect x="543" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Isotope shifts · No checks</title></rect>
 <rect x="575" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Pairs · No checks</title></rect>
-<text x="683" y="583" text-anchor="end">11 / 18</text>
+<text x="683" y="583" text-anchor="end">10 / 18</text>
 <text x="51" y="615" text-anchor="end" font-weight="bold">Ca</text>
 <rect x="63" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Levels · No checks</title></rect>
 <rect x="95" y="597" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ca · Transitions · 2/4</title></rect>
@@ -341,11 +341,11 @@
 <rect x="383" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Stark · No checks</title></rect>
 <rect x="415" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Magic / tune-out · No checks</title></rect>
 <rect x="447" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · g factors · No checks</title></rect>
-<rect x="479" y="661" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ba · HFS A/B · 2/4</title></rect>
+<rect x="479" y="661" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Ba · HFS A/B · 0/4</title></rect>
 <rect x="511" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · HFS splitting · No checks</title></rect>
 <rect x="543" y="661" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ba · Isotope shifts · 18/18</title></rect>
 <rect x="575" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Pairs · No checks</title></rect>
-<text x="683" y="679" text-anchor="end">40 / 42</text>
+<text x="683" y="679" text-anchor="end">38 / 42</text>
 <text x="51" y="711" text-anchor="end" font-weight="bold">Yb</text>
 <rect x="63" y="693" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Yb · Levels · 12/12</title></rect>
 <rect x="95" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Transitions · 66/94</title></rect>
@@ -365,7 +365,7 @@
 <rect x="543" y="693" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Yb · Isotope shifts · 35/71</title></rect>
 <rect x="575" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Pairs · 2/3</title></rect>
 <text x="683" y="711" text-anchor="end">339 / 476</text>
-<text x="18" y="770" font-weight="bold">1,384 / 2,531 within 3σ</text>
+<text x="18" y="770" font-weight="bold">1,382 / 2,531 within 3σ</text>
 <rect x="201" y="755" width="18" height="18" rx="3" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"/>
 <text x="225" y="769" font-size="14">No checks</text>
 <rect x="323" y="755" width="18" height="18" rx="3" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"/>

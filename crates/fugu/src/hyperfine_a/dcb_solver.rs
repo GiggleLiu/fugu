@@ -208,7 +208,7 @@ pub(super) fn hyperfine_a_inner(
         box_cfg,
         &targets,
     );
-    let prefix = format!("hyperfine_ccsd_v5_z{z}_a{}_q{charge}", nucleus.a);
+    let prefix = format!("hyperfine_ccsd_v6_z{z}_a{}_q{charge}", nucleus.a);
     let table: HyperfineTable = crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
@@ -790,7 +790,7 @@ fn divalent_hyperfine_with_cache(
             parity,
             DEA_MAX_SECTOR_ROOTS,
         );
-        let prefix = format!("hyperfine_dea_v4_z{z}_a{}_q{charge}_j{j_tot}_p{parity}", nucleus.a);
+        let prefix = format!("hyperfine_dea_v5_z{z}_a{}_q{charge}_j{j_tot}_p{parity}", nucleus.a);
         let path = crate::disk_cache::json_cache_path(dir, &prefix, &key)
             .map_err(|err| err.to_string())?;
         if let Some(table) =

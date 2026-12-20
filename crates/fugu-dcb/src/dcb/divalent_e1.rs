@@ -373,7 +373,7 @@ pub fn low_n_e1_cache_path(
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
 ) -> Result<PathBuf, String> {
-    let prefix = format!("divalent_low_n_e1_v8_z{z}_a{mass_number}");
+    let prefix = format!("divalent_low_n_e1_v9_z{z}_a{mass_number}");
     crate::disk_cache::json_cache_path(dir, &prefix, &(cfg, low_n_levels_cm))
         .map_err(|err| err.to_string())
 }
@@ -387,7 +387,7 @@ pub fn solve_low_n_e1_cached(
     cache_dir: Option<&Path>,
 ) -> Result<LowNE1Table, String> {
     validate_low_n_e1_inputs(z, mass_number, low_n_levels_cm, cfg)?;
-    let prefix = format!("divalent_low_n_e1_v8_z{z}_a{mass_number}");
+    let prefix = format!("divalent_low_n_e1_v9_z{z}_a{mass_number}");
     crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,

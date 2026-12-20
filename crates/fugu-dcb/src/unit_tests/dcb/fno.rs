@@ -362,6 +362,19 @@ fn test_valence_2p_ci_virtual_rdm_is_symmetric_psd_and_trace_normalized() {
         (spin_trace - 2.0).abs() < 1e-10,
         "expected spin-orbital trace 2.0 for state-averaged 2p CI 1-RDM, got {spin_trace}"
     );
+    // Complete-multiplet bound-state ensemble must preserve spin-orbit doublet symmetry on light
+    // Be (Z=4) across both p1/2:p3/2 and d3/2:d5/2 channels.
+    for (km, kp) in [(1, -2), (2, -3)] {
+        let mm = &rdm[&km];
+        let mp = &rdm[&kp];
+        let tr_m: f64 = (0..mm.nrows()).map(|i| mm[(i, i)]).sum();
+        let tr_p: f64 = (0..mp.nrows()).map(|i| mp[(i, i)]).sum();
+        let rel_tr = (tr_m - tr_p).abs() / tr_m.max(tr_p).max(1e-12);
+        assert!(
+            rel_tr < 5.0e-3,
+            "2p CI RDM spin-orbit trace asymmetry for ({km},{kp}): {tr_m:.6e} vs {tr_p:.6e} (rel={rel_tr:.3e})"
+        );
+    }
 }
 
 #[test]
@@ -565,4 +578,105 @@ fn test_fno_occ_threshold_doublet_symmetry_and_l_cap() {
     assert_eq!(res.cs_fno.virt_by_kap[&2].len(), res.cs_fno.virt_by_kap[&-3].len());
     assert_eq!(res.cs_fno.virt_by_kap[&3].len(), res.cs_fno.virt_by_kap[&-4].len());
     assert!(res.cs_fno.virt_by_kap[&3].len() <= 3 && res.cs_fno.virt_by_kap[&-4].len() <= 3);
+}
+
+#[test]
+fn test_fno_multiplet_weighting_preserves_spin_orbit_doublet_symmetry() {
+    // Light atom (Li, Z=3): spin-orbit effects are O((Z*alpha)^2) ~ 5e-4, so a complete
+    // valence multiplet (2S1/2, 2P1/2, 2P3/2, 3D3/2, 3D5/2) must produce nearly identical
+    // natural occupations and semi-canonical FNO energies across every (l - 1/2, l + 1/2) doublet.
+    let mut cfg = DcbConfig::coulomb_only(3, Some(7), 1);
+    cfg.r_max = 26.0;
+    cfg.n_spans = 16;
+    cfg.l_max = 3;
+    cfg.order_k = 6;
+    cfg.n_gauss = 8;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let cs_full = CoulombSpace::build(
+        &df,
+        &LccsdConfig { l_max: 3, k_max: 6, n_virt_per_kappa: 8, ..Default::default() },
+    );
+    let targets = [(-1, 0), (1, 0), (-2, 0), (2, 0), (-3, 0)];
+    let mut fno = FnoConfig::for_valence_states(&targets, 3, 4, None);
+    fno.compute_fno_mp2_diagnostics = false;
+    let res = build_fno_coulomb_space_from_full(&df, &cs_full, &fno);
+
+    for (km, kp) in [(1, -2), (2, -3), (3, -4)] {
+        let ch_m = &res.channels[&km];
+        let ch_p = &res.channels[&kp];
+        assert_eq!(ch_m.n_kept_secondary, ch_p.n_kept_secondary);
+        for k in 0..ch_m.n_kept_secondary {
+            let ev_m = ch_m.secondary_eigenvalues[k];
+            let ev_p = ch_p.secondary_eigenvalues[k];
+            let rel_ev = (ev_m - ev_p).abs() / ev_m.max(ev_p);
+            let tol = if k == 0 { 5.0e-4 } else { 2.0e-3 };
+            assert!(
+                rel_ev < tol,
+                "FNO occupation asymmetry for ({km}, {kp}) mode {k}: {ev_m:.6e} vs {ev_p:.6e} (rel={rel_ev:.3e})"
+            );
+        }
+        let tr_m = ch_m.valence_rdm_trace;
+        let tr_p = ch_p.valence_rdm_trace;
+        let rel_tr = (tr_m - tr_p).abs() / tr_m.max(tr_p);
+        assert!(
+            rel_tr < 5.0e-4,
+            "FNO valence RDM trace asymmetry for ({km}, {kp}): {tr_m:.6e} vs {tr_p:.6e} (rel={rel_tr:.3e})"
+        );
+        let ids_m = &res.cs_fno.virt_by_kap[&km];
+        let ids_p = &res.cs_fno.virt_by_kap[&kp];
+        assert_eq!(ids_m.len(), ids_p.len());
+        for (slot, (&im, &ip)) in ids_m.iter().zip(ids_p.iter()).enumerate() {
+            let em = res.cs_fno.orbs[im].energy_au;
+            let ep = res.cs_fno.orbs[ip].energy_au;
+            let rel_e = (em - ep).abs() / em.abs().max(ep.abs()).max(1e-6);
+            let tol = if slot == 0 { 1.0e-3 } else { 5.0e-3 };
+            assert!(
+                rel_e < tol,
+                "FNO orbital energy asymmetry for ({km}, {kp}) slot {slot}: {em:.6e} vs {ep:.6e} (rel={rel_e:.3e})"
+            );
+        }
+    }
+
+    // Also verify operator_response_virtual_rdms preserves spin-orbit symmetry on a system
+    // with closed p-core shells (Mg^2+, Z=12) and E1 dipole response.
+    let mut mg_cfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    mg_cfg.r_max = 22.0;
+    mg_cfg.n_spans = 14;
+    mg_cfg.l_max = 3;
+    mg_cfg.order_k = 6;
+    mg_cfg.n_gauss = 8;
+    let df_mg = DiracFockAtom::solve(mg_cfg);
+    assert!(df_mg.scf_converged);
+    let cs_mg = CoulombSpace::build(
+        &df_mg,
+        &LccsdConfig { l_max: 3, k_max: 6, n_virt_per_kappa: 8, ..Default::default() },
+    );
+    let (d_core, d_val) =
+        operator_response_virtual_rdms(&cs_mg, &cs_mg.z_e1, &targets, &BTreeMap::new());
+    for (km, kp) in [(1, -2), (2, -3), (3, -4)] {
+        let want_tr = 1.0 / ((2 * l_from_kappa(km) + 1) as f64);
+        for (tag, map) in [("core", &d_core), ("val", &d_val)] {
+            let mm = &map[&km];
+            let mp = &map[&kp];
+            let tr_m: f64 = (0..mm.nrows()).map(|i| mm[(i, i)]).sum();
+            let tr_p: f64 = (0..mp.nrows()).map(|i| mp[(i, i)]).sum();
+            if tr_m > 0.0 || tr_p > 0.0 {
+                assert!(
+                    (tr_m - want_tr).abs() < 1e-12 && (tr_p - want_tr).abs() < 1e-12,
+                    "operator_response {tag} per-sublevel trace must be {want_tr} for ({km},{kp}): {tr_m} vs {tr_p}"
+                );
+                let mut max_diff = 0.0_f64;
+                for c in 0..mm.ncols() {
+                    for r in 0..mm.nrows() {
+                        max_diff = max_diff.max((mm[(r, c)] - mp[(r, c)]).abs());
+                    }
+                }
+                assert!(
+                    max_diff < 2.0e-2 * want_tr,
+                    "operator_response {tag} spin-orbit asymmetry for ({km},{kp}): max_diff={max_diff:.3e}"
+                );
+            }
+        }
+    }
 }
