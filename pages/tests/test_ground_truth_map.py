@@ -831,9 +831,16 @@ class GroundTruthMapTest(unittest.TestCase):
         paper_a = {"identifier": "doi:10.1103/example.2020", "citation": "R. Li et al., PRL 124, 063002 (2020)"}
         paper_b = {"identifier": "arXiv:1212.2220", "citation": "R. C. Brown et al., PRA 87, 032504 (2013)"}
         paper_c = {"identifier": "arXiv:1301.9999", "citation": "J. Smith et al., PRA 88, 012345 (2013)"}
+        paper_same_author_diff_paper = {
+            "identifier": "arXiv:1305.9999", "citation": "R. C. Brown et al., PRA 88, 099999 (2013)",
+        }
+        paper_coauthor = {
+            "identifier": "arXiv:1306.9999", "citation": "J. Smith, R. C. Brown, PRA 87, 032504 (2013)",
+        }
         paper_cross = {"identifier": "arXiv:1302.9999", "citation": "C. J. Sansonetti et al., PRA 88, 022222 (2013)"}
-        self.assertEqual(rules._citation_author_year(paper_b["citation"]), ("brown", "2013"))
-        self.assertEqual(rules._citation_author_year(paper_c["citation"]), ("smith", "2013"))
+        self.assertEqual(rules._citation_identity(paper_b["citation"]), ("brown", "87", "032504", "2013"))
+        self.assertEqual(rules._citation_identity(paper_c["citation"]), ("smith", "88", "012345", "2013"))
+        self.assertIsNone(rules._citation_identity("Brown et al. (2013)"))
         atom6 = {
             "class": "alkali", "nuclear_spin_I": 1.0,
             "quantum_defects": {"low_n_anchors": {
@@ -844,15 +851,15 @@ class GroundTruthMapTest(unittest.TestCase):
         atom7 = {
             "class": "alkali", "nuclear_spin_I": 1.5,
             "quantum_defects": {"low_n_anchors": {
-                "2P1/2": [28583.5, "Sansonetti et al., PRL 107 (2011); Brown et al., PRA 87 (2013)"],
+                "2P1/2": [28583.5, "Sansonetti et al., PRL 107, 023001 (2011); Brown et al., PRA 87, 032504 (2013)"],
                 "2P3/2": {"value": 28583.2, "source": paper_b["citation"]},
             }},
         }
         atom7_base = {
             "class": "alkali", "nuclear_spin_I": 1.5,
             "quantum_defects": {"low_n_anchors": {
-                "2P1/2": [28583.5, "Sansonetti et al., PRL 107 (2011); Brown et al., PRA 87 (2013)"],
-                "2P3/2": [28583.2, "Sansonetti et al., PRL 107 (2011); Brown et al., PRA 87 (2013)"],
+                "2P1/2": [28583.5, "Sansonetti et al., PRL 107, 023001 (2011); Brown et al., PRA 87, 032504 (2013)"],
+                "2P3/2": [28583.2, "Sansonetti et al., PRL 107, 023001 (2011); Brown et al., PRA 87, 032504 (2013)"],
             }},
         }
         rows = [
@@ -868,7 +875,7 @@ class GroundTruthMapTest(unittest.TestCase):
             row("fs7-quoted", species="7Li", quantity="other:fine_structure_interval",
                 states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="measured",
                 convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity",
-                source=paper_b, origin="H. Orth et al., Z. Phys. A 273 (1975)"),
+                source=paper_b, origin="H. Orth et al., Z. Phys. A 273, 221 (1975)"),
         ]
         provenance = {"ports": [
             {"species": "6Li", "item": "anchor/2P1/2", "data": [{"row": "d1", "paper": ["identifier", paper_a["identifier"]], "scale": 1}]},
@@ -885,17 +892,51 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertTrue(by_id["fs6-indep"]["judge"])
         self.assertTrue(by_id["fs7-quoted"]["judge"])
 
-        # Negative test on base-anchor citation matching: another `et al.` paper from the same year
-        # or a cross-segment author/year mix must remain independently judged.
+        # Negative tests on base-anchor citation matching: different author, same author & year
+        # with different volume/page, coauthor-only match, or cross-segment mix all stay judged.
         neg_rows = [
             row("fs7-same-year-other-author", species="7Li", quantity="other:fine_structure_interval",
                 states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
                 convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_c),
+            row("fs7-same-author-diff-paper", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_same_author_diff_paper),
+            row("fs7-coauthor", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_coauthor),
             row("fs7-cross-segment", species="7Li", quantity="other:fine_structure_interval",
                 states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
                 convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_cross),
         ]
         neg_result = rules.build({"element": "Li", "rows": neg_rows}, {}, {"7Li": atom7_base}, {})
         neg_by_id = {m["row"]: m for m in neg_result["mappings"]}
-        self.assertTrue(neg_by_id["fs7-same-year-other-author"]["judge"])
-        self.assertTrue(neg_by_id["fs7-cross-segment"]["judge"])
+        for key in neg_by_id:
+            self.assertTrue(neg_by_id[key]["judge"], key)
+
+        # Classification must occur before divalent `batch_levels` rewrites `level` to `series`.
+        div_paper = {"identifier": "doi:10.1103/div.2024", "citation": "A. Doe et al., PRA 109, 012345 (2024)"}
+        div_atom = {
+            "class": "divalent", "nuclear_spin_I": 0.0,
+            "mqdt": {"low_n_levels_cm": {
+                "5_3P0": {"value": 14317.5, "source": div_paper["citation"]},
+                "5_3P1": {"value": 14504.3, "source": div_paper["citation"]},
+            }},
+        }
+        div_rows = [
+            row("div-interval", species="88Sr", quantity="transition_frequency",
+                states=["5s5p 3P0", "5s5p 3P1"], unit="GHz", kind="derived", theory_input=False,
+                convention="states listed [i, f]", source=div_paper),
+            row("div-extra", species="88Sr", quantity="level_energy",
+                states=["5s6p 3P0"], unit="cm^-1", kind="measured",
+                convention="energy above the 5s2 1S0 ground state", source=paper_c),
+        ]
+        div_prov = {"ports": [
+            {"species": "88Sr", "item": "anchor/5_3P0", "data": [{"row": "p0", "paper": ["identifier", div_paper["identifier"]], "scale": 1}]},
+            {"species": "88Sr", "item": "anchor/5_3P1", "data": [{"row": "p1", "paper": ["identifier", div_paper["identifier"]], "scale": 1}]},
+        ]}
+        div_res = rules.build({"element": "Sr", "rows": div_rows}, {}, {"88Sr": div_atom}, {},
+                              energy_provenance=div_prov)
+        div_by_id = {m["row"]: m for m in div_res["mappings"]}
+        self.assertFalse(div_by_id["div-interval"]["judge"])
+        self.assertEqual(div_by_id["div-interval"]["class"], "catalog_input")
+        self.assertEqual(div_by_id["div-interval"]["minus"]["cmd"][0], "series")

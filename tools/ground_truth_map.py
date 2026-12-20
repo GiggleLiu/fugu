@@ -1740,26 +1740,31 @@ def fitted_series_input(row, atom, series):
     return False
 
 
-def _citation_author_year(citation):
-    """Extract (first author surname, 4-digit year) from a citation string, if present."""
+def _citation_identity(citation):
+    """Extract (first_author_surname, volume, page, year) from one citation segment."""
     if not citation:
         return None
-    years = re.findall(r"\b(?:19|20)\d{2}\b", citation)
+    vol_page_year = re.search(
+        r"\b(\d+)\s*,\s*([A-Za-z]?\d+)\s*(?:\([A-Za-z]\)\s*)?\(((?:19|20)\d{2})\)",
+        citation,
+    )
+    if not vol_page_year:
+        return None
     first_author = citation.split(",")[0].strip()
     first_author = re.sub(r"\s+et\s+al\.?$", "", first_author, flags=re.I)
     first_author = re.split(r"\s+and\s+|\s*&\s*", first_author, maxsplit=1, flags=re.I)[0].strip()
     words = re.findall(r"[A-Za-z][A-Za-z'-]*", first_author)
-    if not years or not words:
+    if not words:
         return None
-    return words[-1].lower(), years[-1]
+    return words[-1].lower(), vol_page_year[1], vol_page_year[2].lower(), vol_page_year[3]
 
 
 def _anchor_matches_row_paper(species, state, row, atom, anchor_papers):
     """True when the catalog anchor for (species, state) comes from the row's paper."""
     table = (
-        atom.get("mqdt", {}).get("low_n_levels_cm", {})
+        (atom.get("mqdt") or {}).get("low_n_levels_cm") or {}
         if atom.get("class") == "divalent"
-        else atom.get("quantum_defects", {}).get("low_n_anchors", {})
+        else (atom.get("quantum_defects") or {}).get("low_n_anchors") or {}
     )
     if state not in table:
         return False
@@ -1775,15 +1780,10 @@ def _anchor_matches_row_paper(species, state, row, atom, anchor_papers):
         source_text = ""
     if row.get("origin") or not source_text:
         return False
-    author_year = _citation_author_year((row.get("source") or {}).get("citation", ""))
-    if not author_year:
+    row_ident = _citation_identity((row.get("source") or {}).get("citation", ""))
+    if not row_ident:
         return False
-    surname, year = author_year
-    return any(
-        re.search(rf"\b{re.escape(surname)}\b", segment, re.I)
-        and re.search(rf"\b{year}\b", segment)
-        for segment in re.split(r"\s*;\s*", source_text)
-    )
+    return any(_citation_identity(segment) == row_ident for segment in re.split(r"\s*;\s*", source_text))
 
 
 def derived_anchor_interval_input(entry, row, atoms, anchor_papers):
@@ -1997,6 +1997,13 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
             else:
                 add_mapping(row, entry, info)
 
+    # Identify derived two-anchor intervals before `batch_levels` rewrites `level` commands to `series`.
+    derived_anchor_rows = {
+        entry["row"]
+        for entry in (*handwritten, *generated)
+        if (row := references.get(entry["row"])) is not None
+        and derived_anchor_interval_input(entry, row, atoms, anchor_papers)
+    }
     batch_levels([e for e in generated if e['row'] not in reference_isotope_rows], atoms)
     entries = handwritten + sorted(generated, key=lambda e: e["id"])
     reasons = {}
@@ -2021,9 +2028,8 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
             elif mqdt_sources and mqdt_fit_input(row, mqdt_sources):
                 reasons[row_id] = "the model's parameters come from this paper"
     for entry in entries:
-        row = references.get(entry["row"])
         reason = reasons.get(entry["row"])
-        if reason is None and row is not None and derived_anchor_interval_input(entry, row, atoms, anchor_papers):
+        if reason is None and entry["row"] in derived_anchor_rows:
             reason = "this derived interval is the difference of catalog anchor inputs"
         if reason:
             if not entry.get("generated", entry.get("require_sigma", False)):
