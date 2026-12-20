@@ -508,3 +508,71 @@ fn test_sr87_5snd_asymptotic_domain_is_monotonic_and_guards_perturber() {
     let bare_err = bare.series_nu(2, 7.5, 8.0, 9.0).unwrap_err().to_string();
     assert!(bare_err.contains("4d6s perturber"), "unexpected bare error: {bare_err}");
 }
+
+#[test]
+fn test_mixed_pf_targets_reach_every_dipole_manifold_once() {
+    let atom = HyperfineMqdtAtom::new(load_atom("171Yb").unwrap()).unwrap();
+    let (lo, hi, f) = (39.1, 40.1, 1.5);
+    let mixed = atom.series_odd_parity_nu(f, lo, hi).unwrap();
+    let minority = |lv: &HyperfineMqdtLevel| -> f64 {
+        lv.open_channels
+            .iter()
+            .filter(|ch| ch.lr != lv.l)
+            .map(|ch| lv.channel_amps[ch.idx].powi(2))
+            .sum()
+    };
+    // Independent sum over all even-parity series reachable from either component.
+    let mut finals = Vec::new();
+    for l in [0, 2, 4] {
+        for fp in atom.allowed_f_for_l(l) {
+            if (fp - f).abs() <= 1.0 {
+                finals.extend(atom.series_nu(l, fp, lo, hi).unwrap());
+            }
+        }
+    }
+    for l in [1, 3] {
+        let target = mixed
+            .iter()
+            .filter(|lv| lv.l == l)
+            .max_by(|a, b| minority(a).total_cmp(&minority(b)))
+            .unwrap();
+        let key = |lv: &HyperfineMqdtLevel| (lv.l, lv.f.to_bits(), lv.nu.to_bits());
+        let mut expected: BTreeMap<_, _> = finals
+            .iter()
+            .filter_map(|lv| {
+                let d = atom.reduced_e1_fj(target, lv);
+                (d.abs() > 1e-8).then(|| (key(lv), d * d))
+            })
+            .collect();
+        for lp in [0, 2, 4] {
+            assert!(expected.keys().any(|k| k.0 == lp), "missing test channel l={lp}");
+        }
+        let actual = atom.collect_dipole_coupled_levels(target, lo, hi, 5, 1e-8, None).unwrap();
+        assert_eq!(actual.len(), expected.len(), "dominant l={l}");
+        for (lv, d) in actual {
+            assert_eq!(expected.remove(&key(&lv)), Some(d * d));
+        }
+    }
+}
+
+#[test]
+fn test_s_lifetime_counts_f_dominant_roots_in_the_odd_block() {
+    let atom = HyperfineMqdtAtom::new(load_atom("171Yb").unwrap()).unwrap();
+    let target = atom.find_level(0, 0.5, Some(29.524), 29).unwrap();
+    let mut total = 0.0;
+    let mut f_rate = 0.0;
+    for f in [0.5, 1.5] {
+        for lv in atom.series_odd_parity_nu(f, 2.2, target.nu + 12.0).unwrap() {
+            if lv.energy_au() < target.energy_au() {
+                let rate = atom.einstein_a_e1_fj(&target, &lv);
+                total += rate;
+                if lv.l == 3 {
+                    f_rate += rate;
+                }
+            }
+        }
+    }
+    let result = atom.compute_lifetime(&target, 0.0).unwrap();
+    assert!(f_rate > 1e-10 * total);
+    assert!((result.rate_radiative_s_inv / total - 1.0).abs() < 1e-12);
+}

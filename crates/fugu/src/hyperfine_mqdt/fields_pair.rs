@@ -147,102 +147,92 @@ impl HyperfineMqdtAtom {
         let mut channels: Vec<crate::fields::DecayChannel> = Vec::new();
         let mut low_n_div: Option<crate::DivalentAtom> = None;
 
-        for dl in [-1i32, 1i32] {
-            let lp_i = lv0.l as i32 + dl;
-            if !(0..=4).contains(&lp_i) {
-                continue;
-            }
-            let lp = lp_i as usize;
-            for fp in self.allowed_f_for_l(lp) {
-                if (fp - lv0.f).abs() > 1.0 + 1.0e-9 || (fp + lv0.f) < 1.0 - 1.0e-9 {
-                    continue;
-                }
-                let mut cands: Vec<(HyperfineMqdtLevel, String)> = Vec::new();
-                if let Some(min_nu) = self.series_min_nu(lp) {
-                    if nu_lo < min_nu {
-                        if lp != 2 {
-                            bail!(
+        for (lp, fp) in self.dipole_manifolds(lv0, 4) {
+            let mut cands: Vec<(HyperfineMqdtLevel, String)> = Vec::new();
+            if let Some(min_nu) = self.series_min_nu(lp) {
+                if nu_lo < min_nu {
+                    if lp != 2 {
+                        bail!(
                                 "{} l={} hyperfine MQDT decay below nu = {:.1} has no low-n divalent bridge",
                                 self.data.species,
                                 lp,
                                 min_nu
                             );
-                        }
-                        if low_n_div.is_none() {
-                            low_n_div = Some(crate::DivalentAtom::new(self.data.clone())?);
-                        }
-                        if let Some(ref div) = low_n_div {
-                            cands.extend(self.low_n_divalent_d_decay_levels(
-                                div,
-                                fp,
-                                0.0,
-                                nu_hi.min(min_nu),
-                            )?);
-                        }
                     }
-                    if nu_hi > min_nu {
-                        if let Ok(high_cands) = self.series_nu(lp, fp, nu_lo.max(min_nu), nu_hi) {
-                            cands.extend(high_cands.into_iter().map(|lv| {
-                                let lbl = lv.display_label();
-                                (lv, lbl)
-                            }));
-                        }
+                    if low_n_div.is_none() {
+                        low_n_div = Some(crate::DivalentAtom::new(self.data.clone())?);
                     }
-                } else if let Ok(all_cands) = self.series_nu(lp, fp, nu_lo, nu_hi) {
-                    cands = all_cands
-                        .into_iter()
-                        .map(|lv| {
+                    if let Some(ref div) = low_n_div {
+                        cands.extend(self.low_n_divalent_d_decay_levels(
+                            div,
+                            fp,
+                            0.0,
+                            nu_hi.min(min_nu),
+                        )?);
+                    }
+                }
+                if nu_hi > min_nu {
+                    if let Ok(high_cands) = self.dipole_series(lp, fp, nu_lo.max(min_nu), nu_hi) {
+                        cands.extend(high_cands.into_iter().map(|lv| {
                             let lbl = lv.display_label();
                             (lv, lbl)
-                        })
-                        .collect();
+                        }));
+                    }
                 }
-                for (lv_p, final_label) in &cands {
-                    let ep = lv_p.energy_au();
-                    let omega = (e0 - ep).abs();
-                    if omega < 1.0e-10 {
-                        continue;
+            } else if let Ok(all_cands) = self.dipole_series(lp, fp, nu_lo, nu_hi) {
+                cands = all_cands
+                    .into_iter()
+                    .map(|lv| {
+                        let lbl = lv.display_label();
+                        (lv, lbl)
+                    })
+                    .collect();
+            }
+            for (lv_p, final_label) in &cands {
+                let ep = lv_p.energy_au();
+                let omega = (e0 - ep).abs();
+                if omega < 1.0e-10 {
+                    continue;
+                }
+                let d = self.reduced_e1_fj(lv0, lv_p);
+                if d.abs() < 1.0e-9 {
+                    continue;
+                }
+                let a_rate = pref_a * omega.powi(3) * d * d;
+                if ep < e0 {
+                    rate_rad += a_rate;
+                    if a_rate > 0.0 {
+                        channels.push(crate::fields::DecayChannel {
+                            energy_methods: lv_p.methods.clone(),
+                            matrix_method: Some(Method::CoulombRadial),
+                            e1_source: None,
+                            final_state: final_label.clone(),
+                            frequency_ghz: omega * HA_TO_GHZ,
+                            rate_s_inv: a_rate,
+                            kind: "spontaneous".to_string(),
+                        });
                     }
-                    let d = self.reduced_e1_fj(lv0, lv_p);
-                    if d.abs() < 1.0e-9 {
-                        continue;
-                    }
-                    let a_rate = pref_a * omega.powi(3) * d * d;
-                    if ep < e0 {
-                        rate_rad += a_rate;
-                        if a_rate > 0.0 {
+                }
+                if temperature_k > 0.0 {
+                    let x = omega / (crate::constants::KB_AU_PER_K * temperature_k);
+                    if x < 50.0 {
+                        let n_bar = 1.0 / (x.exp() - 1.0);
+                        let bbr_r = a_rate * n_bar;
+                        rate_bbr += bbr_r;
+                        if bbr_r > 0.0 {
                             channels.push(crate::fields::DecayChannel {
                                 energy_methods: lv_p.methods.clone(),
                                 matrix_method: Some(Method::CoulombRadial),
                                 e1_source: None,
                                 final_state: final_label.clone(),
                                 frequency_ghz: omega * HA_TO_GHZ,
-                                rate_s_inv: a_rate,
-                                kind: "spontaneous".to_string(),
+                                rate_s_inv: bbr_r,
+                                kind: if ep > e0 {
+                                    "bbr_absorb".to_string()
+                                } else {
+                                    "bbr_stim_emit".to_string()
+                                },
                             });
-                        }
-                    }
-                    if temperature_k > 0.0 {
-                        let x = omega / (crate::constants::KB_AU_PER_K * temperature_k);
-                        if x < 50.0 {
-                            let n_bar = 1.0 / (x.exp() - 1.0);
-                            let bbr_r = a_rate * n_bar;
-                            rate_bbr += bbr_r;
-                            if bbr_r > 0.0 {
-                                channels.push(crate::fields::DecayChannel {
-                                    energy_methods: lv_p.methods.clone(),
-                                    matrix_method: Some(Method::CoulombRadial),
-                                    e1_source: None,
-                                    final_state: final_label.clone(),
-                                    frequency_ghz: omega * HA_TO_GHZ,
-                                    rate_s_inv: bbr_r,
-                                    kind: if ep > e0 {
-                                        "bbr_absorb".to_string()
-                                    } else {
-                                        "bbr_stim_emit".to_string()
-                                    },
-                                });
-                            }
                         }
                     }
                 }
@@ -287,6 +277,42 @@ impl HyperfineMqdtAtom {
         allowed.into_iter().map(|f2| 0.5 * f2 as f64).collect()
     }
 
+    /// Apply the E1 selection rules to every open channel. A mixed initial
+    /// state can reach both S and G, and a coupled final block occurs only once.
+    fn dipole_manifolds(&self, target: &HyperfineMqdtLevel, l_cap: usize) -> Vec<(usize, f64)> {
+        let mut orbitals = BTreeSet::new();
+        for ch in &target.open_channels {
+            if ch.lr > 0 && ch.lr - 1 <= l_cap {
+                orbitals.insert(ch.lr - 1);
+            }
+            if ch.lr < l_cap {
+                orbitals.insert(ch.lr + 1);
+            }
+        }
+        let mut coupled = BTreeSet::new();
+        let mut manifolds = Vec::new();
+        for l in orbitals {
+            for f in self.allowed_f_for_l(l) {
+                if (f - target.f).abs() > 1.0 + 1.0e-9 || f + target.f < 1.0 - 1.0e-9 {
+                    continue;
+                }
+                if self.has_coupled_odd_pf(l, f) && !coupled.insert((2.0 * f).round() as i32) {
+                    continue;
+                }
+                manifolds.push((l, f));
+            }
+        }
+        manifolds
+    }
+
+    fn dipole_series(&self, l: usize, f: f64, lo: f64, hi: f64) -> Result<Vec<HyperfineMqdtLevel>> {
+        if self.has_coupled_odd_pf(l, f) {
+            self.series_odd_parity_nu(f, lo, hi)
+        } else {
+            self.series_nu(l, f, lo, hi)
+        }
+    }
+
     /// Collect all dipole-coupled opposite-parity levels within `nu in [nu_lo, nu_hi]` and
     /// `|F' - target.f| <= 1`, including `p-f` mixed channels (`S <-> F`) and high-`L` (`D <-> F`,
     /// `F <-> G`, `G <-> H`).
@@ -300,58 +326,18 @@ impl HyperfineMqdtAtom {
         mf_filter: Option<f64>,
     ) -> Result<Vec<(HyperfineMqdtLevel, f64)>> {
         let mut out = Vec::new();
-        let mut visited_yb_odd_f2: Vec<i32> = Vec::new();
-        let mut l_list: Vec<usize> = Vec::new();
-        if target.l > 0 {
-            l_list.push(target.l - 1);
-        }
-        if target.l < l_cap {
-            l_list.push(target.l + 1);
-        }
-        // When odd-parity p-f mixing is present, S (l=0) couples directly to F (l=3) via p-f channels.
-        if target.l == 0
-            && 3 <= l_cap
-            && !l_list.contains(&3)
-            && self
-                .allowed_f_for_l(3)
-                .into_iter()
-                .any(|fp| (fp - target.f).abs() <= 1.0 + 1.0e-9 && self.has_coupled_odd_pf(3, fp))
-        {
-            l_list.push(3);
-        }
-
-        for lp in l_list {
-            for fp in self.allowed_f_for_l(lp) {
-                if (fp - target.f).abs() > 1.0 + 1.0e-9 {
-                    continue;
-                }
-                if let Some(mf) = mf_filter {
-                    if mf.abs() > fp + 1.0e-9 {
-                        continue;
-                    }
-                }
-                self.check_series_domain(lp, nu_lo)?;
-                let fp2 = (2.0 * fp).round() as i32;
-                let lvs = if self.has_coupled_odd_pf(lp, fp) {
-                    if visited_yb_odd_f2.contains(&fp2) {
-                        continue;
-                    }
-                    visited_yb_odd_f2.push(fp2);
-                    match self.series_odd_parity_nu(fp, nu_lo, nu_hi) {
-                        Ok(v) => v,
-                        Err(_) => continue,
-                    }
-                } else {
-                    match self.series_nu(lp, fp, nu_lo, nu_hi) {
-                        Ok(v) => v,
-                        Err(_) => continue,
-                    }
-                };
-                for lv in lvs {
-                    let d_red = self.reduced_e1_fj(target, &lv);
-                    if d_red.abs() > min_d_red {
-                        out.push((lv, d_red));
-                    }
+        for (lp, fp) in self.dipole_manifolds(target, l_cap) {
+            if mf_filter.is_some_and(|mf| mf.abs() > fp + 1.0e-9) {
+                continue;
+            }
+            self.check_series_domain(lp, nu_lo)?;
+            let Ok(levels) = self.dipole_series(lp, fp, nu_lo, nu_hi) else {
+                continue;
+            };
+            for lv in levels {
+                let d_red = self.reduced_e1_fj(target, &lv);
+                if d_red.abs() > min_d_red {
+                    out.push((lv, d_red));
                 }
             }
         }
