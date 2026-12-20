@@ -163,6 +163,18 @@ The sign is requested isotope minus reference isotope. Both states must be the l
 
 Where available, physics commands display an estimated 1-sigma $plus.minus$ uncertainty inline on the terminal using standard UTF-8 physics notation together with its physical basis and any active regime caveat, while `--json` emits the same numeric error budget under pure-ASCII keys inside an additive `"uncertainty"` object with structured `"components"` (`input_unc`, `numerical_unc`, `truncation_unc`, `model_discrepancy_status`, and optional `pole_proximity`). Calibrated alkali levels propagate per-series `series_meta` uncertainties (`sigma_mu`, `threshold_unc_cm`, and optional correlation) analytically via `propagate_ritz_level_sigma`; pair interactions propagate live discarded-space $Q$-space truncation estimates (`truncation_est_c6_ghz_um6`); divalent MQDT levels flag perturber-crossing proximity (`PoleProximityStatus`); uncalibrated frozen-core regimes and four-component convergence ladders (`compute_dcb_convergence_ladder`) mark `model_discrepancy_unquantified` explicitly rather than hiding systematic gaps inside inflated error bars.
 
+== One-valence radiative transitions and lifetimes
+
+Use `dcb --cc` to compute E1, E2 and M1 lines between the lowest bound S, P and D states in each angular channel. For a small lithium calculation, run
+
+```sh
+fugu --json dcb --cc --z 3 --mass-number 7 --l-max 2 --n-virt 2 --n-spans 24 --no-pol
+```
+
+For each line, the core responds at opposite frequencies in the two transition directions. The reported `reduced_me` is the geometric mean of the magnitudes of the two reduced matrix elements. Use `--no-relaxed` to hold core amplitudes fixed for moments and transitions. The separate `--no-pol` switch skips static polarizability.
+
+The lifetime `lifetime_s` is the reciprocal of the sum of `einstein_a_s_inv` over lines with this upper state. Multiply a line’s rate by the upper state’s lifetime for its branching fraction. A null lifetime means the report contains no positive decay rate for that state. These estimates cover only the included channels. Check basis convergence and missing decay paths before comparing with experiment.
+
 == Ground-state dispersion for identical closed-shell atoms
 
 Use the experimental `dcb --cc --c6` mode for a finite-basis CCSD response calculation. For example, to compute the ground-state helium pair coefficient, run

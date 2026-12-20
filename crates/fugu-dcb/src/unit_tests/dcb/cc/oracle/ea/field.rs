@@ -533,3 +533,31 @@ fn test_relaxed_e2_agrees_with_determinant_finite_field() {
         }
     }
 }
+
+impl FiniteField {
+    /// On-shell Floquet matrix element on the full determinant space.
+    /// Keep both commutator terms and the time derivative explicitly.
+    pub(super) fn transition_vertex(&self, left: &[f64], right: &[f64], omega: f64) -> f64 {
+        let mut a = self.jac.clone();
+        for i in 0..a.nrows() {
+            a[(i, i)] -= omega;
+        }
+        let b = Col::from_fn(self.exc.len(), |i| -self.core.d[(self.exc[i], self.reference)]);
+        let x = lu_solve_vec(&a, &b).unwrap();
+        let ea = &self.ea;
+        let mut r = vec![0.; ea.dets.len()];
+        for (&i, &v) in self.keep.iter().zip(right) {
+            r[i] = v;
+        }
+        let apply_x = |v: &[f64]| ea.direction_action(crate::linalg::col_as_slice(&x), v);
+        let xr = apply_x(&r);
+        let hxr = mul_vec(&ea.h, &xr);
+        let xhr = apply_x(&mul_vec(&ea.h, &r));
+        let dr = mul_vec(&ea.d, &r);
+        self.keep
+            .iter()
+            .zip(left)
+            .map(|(&i, &l)| l * (dr[i] + hxr[i] - xhr[i] - omega * xr[i]))
+            .sum()
+    }
+}

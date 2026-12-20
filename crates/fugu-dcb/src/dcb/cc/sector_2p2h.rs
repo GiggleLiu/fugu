@@ -52,6 +52,18 @@ impl<'a> Sector<'a> {
     pub(super) fn apply(&self, x: &[f64]) -> Vec<f64> {
         self.action(x, false)
     }
+    /// Solve (A - shift I)x = drive.
+    pub(super) fn shifted_solve(&self, drive: &[f64], shift: f64) -> Result<Vec<f64>> {
+        ensure!(shift.is_finite(), "nonfinite response frequency");
+        let diagonal: Vec<_> = self.basis.diagonal.iter().map(|&d| d - shift).collect();
+        super::solver::linear(&diagonal, drive, 1e-14, |x| {
+            let mut y = self.apply(x);
+            for (out, &v) in y.iter_mut().zip(x) {
+                *out -= shift * v;
+            }
+            y
+        })
+    }
     pub(super) fn apply_transpose(&self, x: &[f64]) -> Vec<f64> {
         self.action(x, true)
     }

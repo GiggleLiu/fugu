@@ -279,15 +279,7 @@ impl<'a> EeResponse<'a> {
     }
     pub(super) fn amplitudes(&self, shift: f64) -> Result<Vec<f64>> {
         ensure!(self.odd.symmetry == (1, 1), "polarizability requires a rank-1 odd tensor");
-        ensure!(shift.is_finite(), "nonfinite response frequency");
-        let diagonal: Vec<_> = self.odd.inner.basis.diagonal.iter().map(|&d| d - shift).collect();
-        solver::linear(&diagonal, &self.drive, 1e-14, |x| {
-            let mut y = self.odd.apply(x, false);
-            for (out, &v) in y.iter_mut().zip(x) {
-                *out -= shift * v;
-            }
-            y
-        })
+        self.odd.inner.shifted_solve(&self.drive, shift)
     }
     /// EOM sum-over-states polarizability (a₀³), using the full SD resolvent.
     pub fn eom_polarizability(&self) -> Result<f64> {
