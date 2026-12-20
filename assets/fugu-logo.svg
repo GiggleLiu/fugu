@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="512" height="512">
+  <title>fugu — jade pufferfish on a gold-rimmed coin</title>
+  <defs>
+    <linearGradient id="gold" x2="80%" y2="100%">
+      <stop stop-color="#b97a2e"/>
+      <stop offset=".20" stop-color="#fff4c0"/>
+      <stop offset=".32" stop-color="#ce954b"/>
+      <stop offset=".54" stop-color="#ffe7a4"/>
+      <stop offset=".74" stop-color="#b27b36"/>
+      <stop offset=".9" stop-color="#ffedae"/>
+      <stop offset="1" stop-color="#bf8344"/>
+    </linearGradient>
+    <radialGradient id="jade" cx=".38" cy=".22" r=".85">
+      <stop stop-color="#13725b"/>
+      <stop offset="1" stop-color="#003c30"/>
+    </radialGradient>
+    <radialGradient id="ivory">
+      <stop stop-color="#fffbef"/>
+      <stop offset=".94" stop-color="#fbefda"/>
+      <stop offset="1" stop-color="#eedcbd"/>
+    </radialGradient>
+    <linearGradient id="sea" x2=".3" y2="1">
+      <stop stop-color="#176858"/>
+      <stop offset="1" stop-color="#2a8971"/>
+    </linearGradient>
+    <path id="spine" d="M-10-140 0-167 10-140Z"/>
+    <g id="quarter">
+      <use xlink:href="#spine"/>
+      <use xlink:href="#spine" transform="rotate(15)"/>
+      <use xlink:href="#spine" transform="rotate(30)"/>
+      <use xlink:href="#spine" transform="rotate(45)"/>
+      <use xlink:href="#spine" transform="rotate(60)"/>
+      <use xlink:href="#spine" transform="rotate(75)"/>
+    </g>
+    <path id="fin" d="M279 228C247 202 235 233 235 252S248 302 279 277"/>
+    <path id="lips" d="M415 252C440 238 410 217 392 241Q385 252 392 264C410 287 440 267 415 252Z"/>
+  </defs>
+
+  <!-- Reeded edge, enamel and raised gold rims. -->
+  <circle cx="256" cy="259" r="242" fill="#98642d" stroke="#714617" stroke-width="2"/>
+  <circle cx="256" cy="259" r="237" fill="none" stroke="#edbe72" stroke-width="10" stroke-dasharray="2 3"/>
+  <g transform="translate(256 251)">
+    <circle r="242" fill="url(#gold)" stroke="#895725" stroke-width="2"/>
+    <circle r="240" fill="none" stroke="#fff4c9" stroke-width="1.5"/>
+    <circle r="231" fill="url(#jade)" stroke="#805322" stroke-width="2"/>
+    <g fill="none" stroke="#a1dfba" stroke-width="5" stroke-linecap="round">
+      <path id="ticks" d="M0-220v14M0 220v-14M-220 0h14M220 0h-14"/>
+      <use xlink:href="#ticks" transform="rotate(15)"/>
+      <use xlink:href="#ticks" transform="rotate(30)"/>
+      <use xlink:href="#ticks" transform="rotate(45)"/>
+      <use xlink:href="#ticks" transform="rotate(60)"/>
+      <use xlink:href="#ticks" transform="rotate(75)"/>
+    </g>
+    <circle r="198" fill="url(#gold)" stroke="#fff0bb" stroke-width="1.5"/>
+    <circle r="191" fill="url(#ivory)" stroke="#996829" stroke-width="2"/>
+  </g>
+
+  <!-- Pufferfish. The tail and mouth occupy the two horizontal spines. -->
+  <g fill="#073b31">
+    <path d="M135 223Q111 202 83 205Q80 230 99 252Q80 274 83 299Q111 302 135 281Z"
+          fill="url(#sea)" stroke="#073b31" stroke-width="10" stroke-linejoin="round"/>
+    <g transform="translate(262 252)">
+      <use xlink:href="#quarter"/>
+      <use xlink:href="#quarter" transform="scale(-1 1)"/>
+      <use xlink:href="#quarter" transform="scale(1 -1)"/>
+      <use xlink:href="#quarter" transform="scale(-1)"/>
+      <circle r="145"/>
+      <circle r="134" fill="url(#sea)"/>
+      <path d="M-134 0H134A134 134 0 0 1-134 0" fill="#93d5b9"/>
+      <path d="M-109 0H-38C-34 32-30 46-11 46C17 46 23 0 60 0H134C117 152-101 149-109 0" fill="#fff6e5"/>
+      <path d="M-134 0A134 134 0 0 1 134 0" fill="none" stroke="#baf3d4" stroke-opacity=".45" stroke-width="2"/>
+    </g>
+    <path d="M234 252H324C287 252 282 289 253 285Q231 281 234 252" fill="#28816b"/>
+    <g fill="none" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#fin" stroke="#7bb49a" transform="translate(0 -1.5)"/>
+      <use xlink:href="#fin" stroke="#073b31"/>
+      <use xlink:href="#lips" stroke="#073b31" fill="url(#sea)"/>
+    </g>
+    <circle cx="353" cy="219" r="21" fill="#fff8e9"/>
+    <circle cx="354" cy="219" r="14"/>
+    <circle cx="358" cy="214" r="4" fill="#fff"/>
+  </g>
+</svg>

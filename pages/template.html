@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="light dark">
   <title>__PAGE_TITLE__</title>
   <meta name="description" content="__PAGE_DESC__">
-  <link rel="icon" type="image/svg+xml" href="__ASSET_PREFIX__fugu-favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="__ASSET_PREFIX__fugu-logo.svg">
   <link rel="apple-touch-icon" href="__ASSET_PREFIX__fugu-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -243,30 +243,6 @@
 
     .brand:hover { text-decoration: none; color: var(--ink); }
 
-    .mark-wrap {
-      width: 52px;
-      height: 52px;
-      flex: none;
-      display: grid;
-      place-items: center;
-      border-radius: 13px;
-      padding: 2px;
-      background: transparent;
-      transition: background 140ms ease, border-color 140ms ease;
-    }
-
-    :root[data-theme="dark"] .mark-wrap {
-      background: #eef4f1;
-      border: 1px solid rgba(109, 212, 178, 0.35);
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) .mark-wrap {
-        background: #eef4f1;
-        border: 1px solid rgba(109, 212, 178, 0.35);
-      }
-    }
-
     .mark {
       width: 48px;
       height: 48px;
@@ -302,6 +278,13 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
+    }
+
+    .repo-link {
+      color: var(--ink-2);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      white-space: nowrap;
     }
 
     .site-nav {
@@ -516,6 +499,8 @@
 
     @media (max-width: 560px) {
       main { padding: 32px 16px 52px; }
+      .topbar-right { gap: 8px; }
+      .site-nav a { padding: 5px 7px; }
     }
 __PAGE_STYLES__
   </style>
@@ -525,9 +510,7 @@ __PAGE_STYLES__
     <header class="__HEADER_CLASS__">
       <div class="topbar">
         <a class="brand" href="__HOME_HREF__">
-          <span class="mark-wrap">
-            <img class="mark" src="__ASSET_PREFIX__fugu-logo.png" width="48" height="48" alt="fugu pufferfish logo">
-          </span>
+          <img class="mark" src="__ASSET_PREFIX__fugu-logo.svg" width="48" height="48" alt="">
           <h1>fugu</h1>
           <span class="version-pill">v__VERSION__</span>
         </a>
@@ -536,6 +519,7 @@ __PAGE_STYLES__
             <a href="__HOME_HREF__" class="__NAV_HOME_CLASS__">Releases &amp; Docs</a>
             <a href="__CARDS_HREF__" class="__NAV_CARDS_CLASS__">Elements</a>
           </nav>
+          <a class="repo-link" href="https://github.com/GiggleLiu/fugu">GitHub <span aria-hidden="true">↗</span></a>
           <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
             <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>

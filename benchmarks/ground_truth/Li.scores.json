@@ -12,14 +12,14 @@
       "status": "pass",
       "reference": 24.3,
       "s_ref": 0.5,
-      "calc": 24.332897258968266,
+      "calc": 24.332896453419185,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.097332,
-      "pull": 0.0645823,
-      "absolute_miss": 0.0328973,
-      "r": 0.0657945
+      "s_calc": 0.0973327,
+      "pull": 0.0645807,
+      "absolute_miss": 0.0328965,
+      "r": 0.0657929
     },
     {
       "id": "li.polarizability.2s1_2.molof1974.via_mitroy2010",
@@ -32,14 +32,14 @@
       "status": "pass",
       "reference": 164.0,
       "s_ref": 3.0,
-      "calc": 164.20652992626248,
+      "calc": 164.2065244901478,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.656829,
-      "pull": 0.0672503,
-      "absolute_miss": 0.20653,
-      "r": 0.0688433
+      "s_calc": 0.656834,
+      "pull": 0.0672485,
+      "absolute_miss": 0.206524,
+      "r": 0.0688415
     },
     {
       "id": "li6.fine_structure_interval.2p.brog1967.via_brown2013",
@@ -3017,14 +3017,14 @@
       "status": "pass",
       "reference": 164.3,
       "s_ref": 1.1,
-      "calc": 164.20652992626248,
+      "calc": 164.2065244901478,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.656829,
-      "pull": -0.0729562,
-      "absolute_miss": 0.0934701,
-      "r": 0.0849728
+      "s_calc": 0.656834,
+      "pull": -0.0729603,
+      "absolute_miss": 0.0934755,
+      "r": 0.0849777
     },
     {
       "id": "li7.polarizability.2s1_2.miffre2006",
@@ -3037,14 +3037,14 @@
       "status": "pass",
       "reference": 164.19,
       "s_ref": 1.08,
-      "calc": 164.20652992626248,
+      "calc": 164.2065244901478,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.656829,
-      "pull": 0.0130769,
-      "absolute_miss": 0.0165299,
-      "r": 0.0153055
+      "s_calc": 0.656834,
+      "pull": 0.0130726,
+      "absolute_miss": 0.0165245,
+      "r": 0.0153005
     },
     {
       "id": "li7.polarizability_difference.2s-2p1_2.hunter1991",
@@ -3057,15 +3057,15 @@
       "status": "fail",
       "reference": -37.146,
       "s_ref": 0.017,
-      "calc": -37.319712934872896,
+      "calc": -37.31969548839669,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.173713,
-      "r": 10.2184
+      "absolute_miss": 0.173695,
+      "r": 10.2174
     },
     {
       "id": "li7.polarizability_difference.2s-2p1_2.windholz1992",
@@ -3078,15 +3078,15 @@
       "status": "pass",
       "reference": -37.11,
       "s_ref": 0.33,
-      "calc": -37.319712934872896,
+      "calc": -37.31969548839669,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.209713,
-      "r": 0.635494
+      "absolute_miss": 0.209695,
+      "r": 0.635441
     },
     {
       "id": "li7.polarizability_difference.2s-2p3_2.windholz1992",
@@ -3099,15 +3099,15 @@
       "status": "pass",
       "reference": -37.3,
       "s_ref": 0.42,
-      "calc": -37.29898185921023,
+      "calc": -37.29896425263394,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00101814,
-      "r": 0.00242414
+      "absolute_miss": 0.00103575,
+      "r": 0.00246607
     },
     {
       "id": "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",

@@ -333,8 +333,13 @@ fn build_atom_data_from_problem(
                 let mut anchors: BTreeMap<String, (f64, String)> = BTreeMap::new();
                 let mut anchor_unc_cm: BTreeMap<String, f64> = BTreeMap::new();
                 for lv in &sp.training_levels {
-                    grouped.entry(series_key(lv.l, lv.j)).or_default().push(lv);
                     let key = state_key(lv.n, lv.l, lv.j);
+                    if anchors.contains_key(&key) {
+                        bail!(
+                            "species '{token}': duplicate (n, l, j) in training_levels for {key}"
+                        );
+                    }
+                    grouped.entry(series_key(lv.l, lv.j)).or_default().push(lv);
                     anchors.insert(
                         key.clone(),
                         (lv.binding_energy_cm, "problem_file training_level".to_string()),

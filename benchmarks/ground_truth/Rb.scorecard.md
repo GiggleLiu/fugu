@@ -488,7 +488,7 @@ N = 31, median r = 1.09967, within 1: 15 (48.4%), within 3: 24 (77.4%), within 1
 | rb.lifetime.5p3_2.volz1996 | 26.24 ns | 0.0400000 | 26.1758 | -0.0641811 | 1.60453 | pass |  |  |
 | rb.lifetime.6d3_2.safronova2011 | 256 ns | 4.00000 | 261.634 | 5.63374 | 1.40843 | pass |  |  |
 | rb.lifetime.6d3_2.vws1992 | 298 ns | 8.00000 | 261.634 | -36.3663 | 4.54578 | fail |  |  |
-| rb.lifetime.6d5_2.safronova2011 | 249 ns | 5.00000 | 250.524 | 1.52428 | 0.304856 | pass |  |  |
+| rb.lifetime.6d5_2.safronova2011 | 249 ns | 5.00000 | 250.524 | 1.52428 | 0.304857 | pass |  |  |
 | rb.lifetime.6p1_2.safronova2011 | 125 ns | 4.00000 | 123.271 | -1.72902 | 0.432255 | pass |  |  |
 | rb.lifetime.6p3_2.safronova2011 | 112 ns | 3.00000 | 113.258 | 1.25762 | 0.419206 | pass |  |  |
 | rb.lifetime.7d3_2.safronova2011 | 345 ns | 9.00000 | 338.780 | -6.22040 | 0.691155 | pass |  |  |
@@ -529,14 +529,14 @@ N = 9, median r = 0.835412, within 1: 5, within 3: 9, within 10: 9.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | rb.polarizability.10s1_2.walls2001 | 1095310 a0^3 | 640.000 | 1.09384e6 | -1471.38 | 2.29902 | pass |  |  |
-| rb.polarizability.5p1_2.gregoire2015 | 120.33 4 pi eps0 x Angstrom^3 | 0.0800000 | 120.198 | -0.132187 | 1.65234 | pass |  |  |
-| rb.polarizability.5s1_2.hallzorn1974 | 329 a0^3 | 23.0000 | 319.231 | -9.76850 | 0.424718 | pass |  |  |
-| rb.polarizability.5s1_2.molof1974 | 319 a0^3 | 6.00000 | 319.231 | 0.231496 | 0.0385827 | pass |  |  |
-| rb.polarizability.5s1_2.steck | 0.0794 h Hz/(V/cm)^2 | 0.00160000 | 0.0794350 | 3.49628e-5 | 0.0218518 | pass |  |  |
-| rb.polarizability.5s2s1_2.gregoire2015 | 47.39 4 pi eps0 x Angstrom^3 | 0.0800000 | 47.3052 | -0.0847729 | 1.05966 | pass |  |  |
-| rb.polarizability.5s2s1_2.gregoire2015-au | 320.1 a.u. | 0.600000 | 319.231 | -0.868504 | 1.44751 | pass |  |  |
+| rb.polarizability.5p1_2.gregoire2015 | 120.33 4 pi eps0 x Angstrom^3 | 0.0800000 | 120.198 | -0.131904 | 1.64881 | pass |  |  |
+| rb.polarizability.5s1_2.hallzorn1974 | 329 a0^3 | 23.0000 | 319.232 | -9.76848 | 0.424716 | pass |  |  |
+| rb.polarizability.5s1_2.molof1974 | 319 a0^3 | 6.00000 | 319.232 | 0.231523 | 0.0385872 | pass |  |  |
+| rb.polarizability.5s1_2.steck | 0.0794 h Hz/(V/cm)^2 | 0.00160000 | 0.0794350 | 3.49695e-5 | 0.0218560 | pass |  |  |
+| rb.polarizability.5s2s1_2.gregoire2015 | 47.39 4 pi eps0 x Angstrom^3 | 0.0800000 | 47.3052 | -0.0847689 | 1.05961 | pass |  |  |
+| rb.polarizability.5s2s1_2.gregoire2015-au | 320.1 a.u. | 0.600000 | 319.232 | -0.868477 | 1.44746 | pass |  |  |
 | rb.polarizability.9s1_2.walls2001 | 417040 a0^3 | 360.000 | 416739 | -300.748 | 0.835412 | pass |  |  |
-| rb.polarizability.groundstate.holmgren2010 | 47.24 x10^-24 cm^3 | 0.436800 | 47.3052 | 0.0652271 | 0.149330 | pass |  |  |
+| rb.polarizability.groundstate.holmgren2010 | 47.24 x10^-24 cm^3 | 0.436800 | 47.3052 | 0.0652311 | 0.149339 | pass |  |  |
 
 ## stark_polarizability
 
@@ -557,15 +557,15 @@ N = 6, median r = 1.75094, within 1: 2, within 3: 5, within 10: 6.
 
 ## tensor_polarizability
 
-N = 1, median r = 0.881002, within 1: 1, within 3: 1, within 10: 1.
+N = 1, median r = 0.880994, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.0173597 | 0 | 0 | 0 | 1 | 0 | — |
+| polarizability | rel 0.0173595 | 0 | 0 | 0 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.polarizability.5p3_2.steck-tensor | -0.0406 h Hz/(V/cm)^2 | 0.000800000 | -0.0413048 | -0.000704802 | 0.881002 | pass |  |  |
+| rb.polarizability.5p3_2.steck-tensor | -0.0406 h Hz/(V/cm)^2 | 0.000800000 | -0.0413048 | -0.000704795 | 0.880994 | pass |  |  |
 
 ## transition_frequency
 
@@ -625,16 +625,16 @@ N = 45, median r = 445.406, within 1: 2 (4.4%), within 3: 12 (26.7%), within 10:
 
 ## tuneout_wavelength
 
-N = 1, median r = 27.6019, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 27.6163, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| tuneout_wavelength | rel 1.11801e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| tuneout_wavelength | rel 1.11859e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883262 | 27.6019 | fail |  |  |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304738 | 0.435340 | info |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883721 | 27.6163 | fail |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304279 | 0.434684 | info |  |  |
 
 ## Coverage
 
@@ -647,12 +647,12 @@ N = 1, median r = 27.6019, within 1: 0, within 3: 0, within 10: 0.
 | ionization_energy | 11 | 3 | 0 |  | rel 2.21989e-8 | 3 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 9 | 5 | 0 | 2 rows | abs 10.2759 MHz | — | — | — | — | — | 0 |
 | lifetime | 97 | 78 | 0 |  | rel 0.0368449 | 0 | 0 | 22 | 45 | 11 | — |
-| polarizability | 22 | 10 | 0 |  | rel 0.00136205 | 0 | 0 | 8 | 2 | 0 | — |
+| polarizability | 22 | 10 | 0 |  | rel 0.00136209 | 0 | 0 | 8 | 2 | 0 | — |
 | quantum_defect | 61 | 12 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | reduced_e1 | 11 | 2 | 0 |  | rel 0.00156774 | 0 | 0 | 2 | 0 | 0 | — |
 | stark_polarizability | 20 | 6 | 0 |  | rel 0.00185796 | 0 | 0 | 4 | 2 | 0 | — |
 | transition_frequency | 191 | 46 | 0 |  | rel 6.77480e-8 | 45 | 0 | 0 | 0 | 0 | — |
-| tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11801e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11859e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 16. Unmapped measured rows: 210.
 

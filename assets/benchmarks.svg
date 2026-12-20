@@ -1,0 +1,382 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 724 798" width="724" height="798">
+<title>Agreement with experiment by atom or ion and property</title>
+<rect width="100%" height="100%" rx="16" fill="#fafcfb"/>
+<g font-family="Arial, sans-serif" font-size="15" fill="#163b37">
+<text transform="translate(75 111) rotate(-57)">Levels</text>
+<text transform="translate(107 111) rotate(-57)">Transitions</text>
+<text transform="translate(139 111) rotate(-57)">Intervals</text>
+<text transform="translate(171 111) rotate(-57)">Ionization</text>
+<text transform="translate(203 111) rotate(-57)">Defects</text>
+<text transform="translate(235 111) rotate(-57)">Lifetimes</text>
+<text transform="translate(267 111) rotate(-57)">Decay rates</text>
+<text transform="translate(299 111) rotate(-57)">E1 / E2</text>
+<text transform="translate(331 111) rotate(-57)">Branching</text>
+<text transform="translate(363 111) rotate(-57)">Polarizability</text>
+<text transform="translate(395 111) rotate(-57)">Stark</text>
+<text transform="translate(427 111) rotate(-57)">Magic / tune-out</text>
+<text transform="translate(459 111) rotate(-57)">g factors</text>
+<text transform="translate(491 111) rotate(-57)">HFS A/B</text>
+<text transform="translate(523 111) rotate(-57)">HFS splitting</text>
+<text transform="translate(555 111) rotate(-57)">Isotope shifts</text>
+<text transform="translate(587 111) rotate(-57)">Pairs</text>
+<text x="683" y="110" text-anchor="end">Pass / total</text>
+<text transform="translate(708 233) rotate(90)" text-anchor="middle" fill="#496762">H + alkalis</text>
+<text x="51" y="143" text-anchor="end" font-weight="bold">H</text>
+<rect x="63" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Levels · No checks</title></rect>
+<rect x="95" y="125" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>H · Transitions · 17/23</title></rect>
+<rect x="127" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Intervals · No checks</title></rect>
+<rect x="159" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Ionization · No checks</title></rect>
+<rect x="191" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Defects · No checks</title></rect>
+<rect x="223" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Lifetimes · No checks</title></rect>
+<rect x="255" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Decay rates · No checks</title></rect>
+<rect x="287" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · E1 / E2 · No checks</title></rect>
+<rect x="319" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Branching · No checks</title></rect>
+<rect x="351" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Polarizability · No checks</title></rect>
+<rect x="383" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Stark · No checks</title></rect>
+<rect x="415" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · g factors · No checks</title></rect>
+<rect x="479" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · HFS A/B · No checks</title></rect>
+<rect x="511" y="125" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>H · HFS splitting · 0/6</title></rect>
+<rect x="543" y="125" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>H · Isotope shifts · 0/1</title></rect>
+<rect x="575" y="125" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>H · Pairs · No checks</title></rect>
+<text x="683" y="143" text-anchor="end">17 / 30</text>
+<text x="51" y="175" text-anchor="end" font-weight="bold">Li</text>
+<rect x="63" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Levels · No checks</title></rect>
+<rect x="95" y="157" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Li · Transitions · 8/14</title></rect>
+<rect x="127" y="157" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Li · Intervals · 1/11</title></rect>
+<rect x="159" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Ionization · No checks</title></rect>
+<rect x="191" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Defects · No checks</title></rect>
+<rect x="223" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Lifetimes · No checks</title></rect>
+<rect x="255" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Decay rates · No checks</title></rect>
+<rect x="287" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · E1 / E2 · No checks</title></rect>
+<rect x="319" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Branching · No checks</title></rect>
+<rect x="351" y="157" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Li · Polarizability · 6/7</title></rect>
+<rect x="383" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Stark · No checks</title></rect>
+<rect x="415" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · g factors · No checks</title></rect>
+<rect x="479" y="157" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Li · HFS A/B · 41/90</title></rect>
+<rect x="511" y="157" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Li · HFS splitting · 0/7</title></rect>
+<rect x="543" y="157" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Li · Isotope shifts · 0/12</title></rect>
+<rect x="575" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Pairs · No checks</title></rect>
+<text x="683" y="175" text-anchor="end">56 / 141</text>
+<text x="51" y="207" text-anchor="end" font-weight="bold">Na</text>
+<rect x="63" y="189" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Na · Levels · 26/68</title></rect>
+<rect x="95" y="189" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Na · Transitions · 3/12</title></rect>
+<rect x="127" y="189" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Na · Intervals · 13/17</title></rect>
+<rect x="159" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · Ionization · No checks</title></rect>
+<rect x="191" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · Defects · No checks</title></rect>
+<rect x="223" y="189" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Na · Lifetimes · 0/3</title></rect>
+<rect x="255" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · Decay rates · No checks</title></rect>
+<rect x="287" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · E1 / E2 · No checks</title></rect>
+<rect x="319" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · Branching · No checks</title></rect>
+<rect x="351" y="189" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Na · Polarizability · 3/5</title></rect>
+<rect x="383" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · Stark · No checks</title></rect>
+<rect x="415" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="189" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Na · g factors · 2/3</title></rect>
+<rect x="479" y="189" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Na · HFS A/B · 35/68</title></rect>
+<rect x="511" y="189" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Na · HFS splitting · 0/3</title></rect>
+<rect x="543" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · Isotope shifts · No checks</title></rect>
+<rect x="575" y="189" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Na · Pairs · No checks</title></rect>
+<text x="683" y="207" text-anchor="end">82 / 179</text>
+<text x="51" y="239" text-anchor="end" font-weight="bold">K</text>
+<rect x="63" y="221" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>K · Levels · 7/37</title></rect>
+<rect x="95" y="221" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>K · Transitions · 1/2</title></rect>
+<rect x="127" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · Intervals · No checks</title></rect>
+<rect x="159" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · Ionization · No checks</title></rect>
+<rect x="191" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · Defects · No checks</title></rect>
+<rect x="223" y="221" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>K · Lifetimes · 7/8</title></rect>
+<rect x="255" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · Decay rates · No checks</title></rect>
+<rect x="287" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · E1 / E2 · No checks</title></rect>
+<rect x="319" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · Branching · No checks</title></rect>
+<rect x="351" y="221" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>K · Polarizability · 3/5</title></rect>
+<rect x="383" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · Stark · No checks</title></rect>
+<rect x="415" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="221" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>K · g factors · 0/1</title></rect>
+<rect x="479" y="221" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>K · HFS A/B · 94/107</title></rect>
+<rect x="511" y="221" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>K · HFS splitting · 0/6</title></rect>
+<rect x="543" y="221" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>K · Isotope shifts · 0/6</title></rect>
+<rect x="575" y="221" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>K · Pairs · No checks</title></rect>
+<text x="683" y="239" text-anchor="end">112 / 172</text>
+<text x="51" y="271" text-anchor="end" font-weight="bold">Rb</text>
+<rect x="63" y="253" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Rb · Levels · No checks</title></rect>
+<rect x="95" y="253" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Rb · Transitions · 12/45</title></rect>
+<rect x="127" y="253" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Rb · Intervals · No checks</title></rect>
+<rect x="159" y="253" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Rb · Ionization · 2/3</title></rect>
+<rect x="191" y="253" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Rb · Defects · No checks</title></rect>
+<rect x="223" y="253" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Rb · Lifetimes · 68/78</title></rect>
+<rect x="255" y="253" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Rb · Decay rates · No checks</title></rect>
+<rect x="287" y="253" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Rb · E1 / E2 · 1/2</title></rect>
+<rect x="319" y="253" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Rb · Branching · No checks</title></rect>
+<rect x="351" y="253" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Rb · Polarizability · 10/10</title></rect>
+<rect x="383" y="253" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Rb · Stark · 5/6</title></rect>
+<rect x="415" y="253" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Rb · Magic / tune-out · 0/1</title></rect>
+<rect x="447" y="253" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Rb · g factors · 1/2</title></rect>
+<rect x="479" y="253" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Rb · HFS A/B · 86/246</title></rect>
+<rect x="511" y="253" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Rb · HFS splitting · 5/17</title></rect>
+<rect x="543" y="253" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Rb · Isotope shifts · 0/5</title></rect>
+<rect x="575" y="253" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Rb · Pairs · 6/6</title></rect>
+<text x="683" y="271" text-anchor="end">196 / 421</text>
+<text x="51" y="303" text-anchor="end" font-weight="bold">Cs</text>
+<rect x="63" y="285" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Cs · Levels · No checks</title></rect>
+<rect x="95" y="285" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Cs · Transitions · 35/122</title></rect>
+<rect x="127" y="285" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Cs · Intervals · No checks</title></rect>
+<rect x="159" y="285" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Cs · Ionization · No checks</title></rect>
+<rect x="191" y="285" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Cs · Defects · 7/7</title></rect>
+<rect x="223" y="285" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Cs · Lifetimes · 26/33</title></rect>
+<rect x="255" y="285" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Cs · Decay rates · No checks</title></rect>
+<rect x="287" y="285" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Cs · E1 / E2 · 2/2</title></rect>
+<rect x="319" y="285" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Cs · Branching · No checks</title></rect>
+<rect x="351" y="285" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Cs · Polarizability · 10/15</title></rect>
+<rect x="383" y="285" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Cs · Stark · No checks</title></rect>
+<rect x="415" y="285" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Cs · Magic / tune-out · 0/1</title></rect>
+<rect x="447" y="285" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Cs · g factors · 2/5</title></rect>
+<rect x="479" y="285" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Cs · HFS A/B · 87/155</title></rect>
+<rect x="511" y="285" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Cs · HFS splitting · 0/3</title></rect>
+<rect x="543" y="285" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Cs · Isotope shifts · No checks</title></rect>
+<rect x="575" y="285" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Cs · Pairs · No checks</title></rect>
+<text x="683" y="303" text-anchor="end">169 / 343</text>
+<text x="51" y="335" text-anchor="end" font-weight="bold">Fr</text>
+<rect x="63" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Levels · No checks</title></rect>
+<rect x="95" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Transitions · No checks</title></rect>
+<rect x="127" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Intervals · No checks</title></rect>
+<rect x="159" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Ionization · No checks</title></rect>
+<rect x="191" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Defects · No checks</title></rect>
+<rect x="223" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Lifetimes · No checks</title></rect>
+<rect x="255" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Decay rates · No checks</title></rect>
+<rect x="287" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · E1 / E2 · No checks</title></rect>
+<rect x="319" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Branching · No checks</title></rect>
+<rect x="351" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Polarizability · No checks</title></rect>
+<rect x="383" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Stark · No checks</title></rect>
+<rect x="415" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · g factors · No checks</title></rect>
+<rect x="479" y="317" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Fr · HFS A/B · 38/106</title></rect>
+<rect x="511" y="317" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Fr · HFS splitting · 1/2</title></rect>
+<rect x="543" y="317" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Fr · Isotope shifts · 10/16</title></rect>
+<rect x="575" y="317" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Fr · Pairs · No checks</title></rect>
+<text x="683" y="335" text-anchor="end">49 / 124</text>
+<text transform="translate(708 453) rotate(90)" text-anchor="middle" fill="#496762">Ions</text>
+<text x="51" y="379" text-anchor="end" font-weight="bold">Be+</text>
+<rect x="63" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Levels · No checks</title></rect>
+<rect x="95" y="361" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Transitions · 0/1</title></rect>
+<rect x="127" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Intervals · No checks</title></rect>
+<rect x="159" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Ionization · No checks</title></rect>
+<rect x="191" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Defects · No checks</title></rect>
+<rect x="223" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Lifetimes · No checks</title></rect>
+<rect x="255" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Decay rates · No checks</title></rect>
+<rect x="287" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · E1 / E2 · No checks</title></rect>
+<rect x="319" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Branching · No checks</title></rect>
+<rect x="351" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Polarizability · No checks</title></rect>
+<rect x="383" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Stark · No checks</title></rect>
+<rect x="415" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · g factors · No checks</title></rect>
+<rect x="479" y="361" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Be+ · HFS A/B · 1/8</title></rect>
+<rect x="511" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · HFS splitting · No checks</title></rect>
+<rect x="543" y="361" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Isotope shifts · 8/8</title></rect>
+<rect x="575" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Pairs · No checks</title></rect>
+<text x="683" y="379" text-anchor="end">9 / 17</text>
+<text x="51" y="411" text-anchor="end" font-weight="bold">Mg+</text>
+<rect x="63" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Levels · No checks</title></rect>
+<rect x="95" y="393" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Transitions · 2/5</title></rect>
+<rect x="127" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Intervals · No checks</title></rect>
+<rect x="159" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Ionization · No checks</title></rect>
+<rect x="191" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Defects · No checks</title></rect>
+<rect x="223" y="393" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Lifetimes · 1/1</title></rect>
+<rect x="255" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Decay rates · No checks</title></rect>
+<rect x="287" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · E1 / E2 · No checks</title></rect>
+<rect x="319" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Branching · No checks</title></rect>
+<rect x="351" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Polarizability · No checks</title></rect>
+<rect x="383" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Stark · No checks</title></rect>
+<rect x="415" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · g factors · No checks</title></rect>
+<rect x="479" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · HFS A/B · No checks</title></rect>
+<rect x="511" y="393" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · HFS splitting · 0/1</title></rect>
+<rect x="543" y="393" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Isotope shifts · 0/2</title></rect>
+<rect x="575" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Pairs · No checks</title></rect>
+<text x="683" y="411" text-anchor="end">3 / 9</text>
+<text x="51" y="443" text-anchor="end" font-weight="bold">Ca+</text>
+<rect x="63" y="425" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Levels · 0/35</title></rect>
+<rect x="95" y="425" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Transitions · 7/13</title></rect>
+<rect x="127" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Intervals · No checks</title></rect>
+<rect x="159" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Ionization · No checks</title></rect>
+<rect x="191" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Defects · No checks</title></rect>
+<rect x="223" y="425" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Lifetimes · 2/2</title></rect>
+<rect x="255" y="425" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Decay rates · 0/3</title></rect>
+<rect x="287" y="425" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · E1 / E2 · 4/5</title></rect>
+<rect x="319" y="425" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Branching · 2/8</title></rect>
+<rect x="351" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Polarizability · No checks</title></rect>
+<rect x="383" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Stark · No checks</title></rect>
+<rect x="415" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="425" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · g factors · 1/4</title></rect>
+<rect x="479" y="425" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · HFS A/B · 12/19</title></rect>
+<rect x="511" y="425" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · HFS splitting · 0/1</title></rect>
+<rect x="543" y="425" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Isotope shifts · 7/11</title></rect>
+<rect x="575" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Pairs · No checks</title></rect>
+<text x="683" y="443" text-anchor="end">35 / 101</text>
+<text x="51" y="475" text-anchor="end" font-weight="bold">Sr+</text>
+<rect x="63" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Levels · No checks</title></rect>
+<rect x="95" y="457" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Transitions · 8/13</title></rect>
+<rect x="127" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Intervals · No checks</title></rect>
+<rect x="159" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Ionization · No checks</title></rect>
+<rect x="191" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Defects · No checks</title></rect>
+<rect x="223" y="457" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Lifetimes · 2/2</title></rect>
+<rect x="255" y="457" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Decay rates · 4/4</title></rect>
+<rect x="287" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · E1 / E2 · No checks</title></rect>
+<rect x="319" y="457" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Branching · 2/9</title></rect>
+<rect x="351" y="457" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Polarizability · 0/3</title></rect>
+<rect x="383" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Stark · No checks</title></rect>
+<rect x="415" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · g factors · No checks</title></rect>
+<rect x="479" y="457" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · HFS A/B · 6/13</title></rect>
+<rect x="511" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · HFS splitting · No checks</title></rect>
+<rect x="543" y="457" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Isotope shifts · 29/31</title></rect>
+<rect x="575" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Pairs · No checks</title></rect>
+<text x="683" y="475" text-anchor="end">51 / 75</text>
+<text x="51" y="507" text-anchor="end" font-weight="bold">Ba+</text>
+<rect x="63" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Levels · No checks</title></rect>
+<rect x="95" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Transitions · No checks</title></rect>
+<rect x="127" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Intervals · No checks</title></rect>
+<rect x="159" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Ionization · No checks</title></rect>
+<rect x="191" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Defects · No checks</title></rect>
+<rect x="223" y="489" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Lifetimes · 4/4</title></rect>
+<rect x="255" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Decay rates · No checks</title></rect>
+<rect x="287" y="489" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · E1 / E2 · 2/3</title></rect>
+<rect x="319" y="489" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Branching · 8/13</title></rect>
+<rect x="351" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Polarizability · No checks</title></rect>
+<rect x="383" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Stark · No checks</title></rect>
+<rect x="415" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · g factors · No checks</title></rect>
+<rect x="479" y="489" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · HFS A/B · 3/22</title></rect>
+<rect x="511" y="489" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · HFS splitting · 0/3</title></rect>
+<rect x="543" y="489" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Isotope shifts · 8/10</title></rect>
+<rect x="575" y="489" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba+ · Pairs · No checks</title></rect>
+<text x="683" y="507" text-anchor="end">25 / 55</text>
+<text x="51" y="539" text-anchor="end" font-weight="bold">Yb+</text>
+<rect x="63" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Levels · No checks</title></rect>
+<rect x="95" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Transitions · No checks</title></rect>
+<rect x="127" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Intervals · No checks</title></rect>
+<rect x="159" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Ionization · No checks</title></rect>
+<rect x="191" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Defects · No checks</title></rect>
+<rect x="223" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Lifetimes · No checks</title></rect>
+<rect x="255" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Decay rates · No checks</title></rect>
+<rect x="287" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · E1 / E2 · No checks</title></rect>
+<rect x="319" y="521" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Branching · 0/2</title></rect>
+<rect x="351" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Polarizability · No checks</title></rect>
+<rect x="383" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Stark · No checks</title></rect>
+<rect x="415" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · g factors · No checks</title></rect>
+<rect x="479" y="521" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · HFS A/B · 0/2</title></rect>
+<rect x="511" y="521" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · HFS splitting · 0/7</title></rect>
+<rect x="543" y="521" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Isotope shifts · 1/8</title></rect>
+<rect x="575" y="521" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb+ · Pairs · No checks</title></rect>
+<text x="683" y="539" text-anchor="end">1 / 19</text>
+<text transform="translate(708 641) rotate(90)" text-anchor="middle" fill="#496762">Divalent</text>
+<text x="51" y="583" text-anchor="end" font-weight="bold">Mg</text>
+<rect x="63" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Levels · No checks</title></rect>
+<rect x="95" y="565" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Mg · Transitions · 1/5</title></rect>
+<rect x="127" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Intervals · No checks</title></rect>
+<rect x="159" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Ionization · No checks</title></rect>
+<rect x="191" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Defects · No checks</title></rect>
+<rect x="223" y="565" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Mg · Lifetimes · 7/10</title></rect>
+<rect x="255" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Decay rates · No checks</title></rect>
+<rect x="287" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · E1 / E2 · No checks</title></rect>
+<rect x="319" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Branching · No checks</title></rect>
+<rect x="351" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Polarizability · No checks</title></rect>
+<rect x="383" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Stark · No checks</title></rect>
+<rect x="415" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · g factors · No checks</title></rect>
+<rect x="479" y="565" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Mg · HFS A/B · 3/3</title></rect>
+<rect x="511" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · HFS splitting · No checks</title></rect>
+<rect x="543" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Isotope shifts · No checks</title></rect>
+<rect x="575" y="565" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg · Pairs · No checks</title></rect>
+<text x="683" y="583" text-anchor="end">11 / 18</text>
+<text x="51" y="615" text-anchor="end" font-weight="bold">Ca</text>
+<rect x="63" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Levels · No checks</title></rect>
+<rect x="95" y="597" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ca · Transitions · 2/4</title></rect>
+<rect x="127" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Intervals · No checks</title></rect>
+<rect x="159" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Ionization · No checks</title></rect>
+<rect x="191" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Defects · No checks</title></rect>
+<rect x="223" y="597" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ca · Lifetimes · 4/11</title></rect>
+<rect x="255" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Decay rates · No checks</title></rect>
+<rect x="287" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · E1 / E2 · No checks</title></rect>
+<rect x="319" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Branching · No checks</title></rect>
+<rect x="351" y="597" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ca · Polarizability · 1/1</title></rect>
+<rect x="383" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Stark · No checks</title></rect>
+<rect x="415" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · g factors · No checks</title></rect>
+<rect x="479" y="597" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Ca · HFS A/B · 0/8</title></rect>
+<rect x="511" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · HFS splitting · No checks</title></rect>
+<rect x="543" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Isotope shifts · No checks</title></rect>
+<rect x="575" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Pairs · No checks</title></rect>
+<text x="683" y="615" text-anchor="end">7 / 24</text>
+<text x="51" y="647" text-anchor="end" font-weight="bold">Sr</text>
+<rect x="63" y="629" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr · Levels · 91/99</title></rect>
+<rect x="95" y="629" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr · Transitions · 13/32</title></rect>
+<rect x="127" y="629" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Sr · Intervals · 35/47</title></rect>
+<rect x="159" y="629" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr · Ionization · 1/1</title></rect>
+<rect x="191" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · Defects · No checks</title></rect>
+<rect x="223" y="629" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr · Lifetimes · 5/11</title></rect>
+<rect x="255" y="629" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr · Decay rates · 17/45</title></rect>
+<rect x="287" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · E1 / E2 · No checks</title></rect>
+<rect x="319" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · Branching · No checks</title></rect>
+<rect x="351" y="629" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Sr · Polarizability · 0/1</title></rect>
+<rect x="383" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · Stark · No checks</title></rect>
+<rect x="415" y="629" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Sr · Magic / tune-out · 0/4</title></rect>
+<rect x="447" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · g factors · No checks</title></rect>
+<rect x="479" y="629" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Sr · HFS A/B · 1/8</title></rect>
+<rect x="511" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · HFS splitting · No checks</title></rect>
+<rect x="543" y="629" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr · Isotope shifts · 14/39</title></rect>
+<rect x="575" y="629" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Sr · Pairs · 0/1</title></rect>
+<text x="683" y="647" text-anchor="end">177 / 288</text>
+<text x="51" y="679" text-anchor="end" font-weight="bold">Ba</text>
+<rect x="63" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Levels · No checks</title></rect>
+<rect x="95" y="661" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ba · Transitions · 1/1</title></rect>
+<rect x="127" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Intervals · No checks</title></rect>
+<rect x="159" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Ionization · No checks</title></rect>
+<rect x="191" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Defects · No checks</title></rect>
+<rect x="223" y="661" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ba · Lifetimes · 4/4</title></rect>
+<rect x="255" y="661" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ba · Decay rates · 14/14</title></rect>
+<rect x="287" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · E1 / E2 · No checks</title></rect>
+<rect x="319" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Branching · No checks</title></rect>
+<rect x="351" y="661" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ba · Polarizability · 1/1</title></rect>
+<rect x="383" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Stark · No checks</title></rect>
+<rect x="415" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Magic / tune-out · No checks</title></rect>
+<rect x="447" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · g factors · No checks</title></rect>
+<rect x="479" y="661" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ba · HFS A/B · 2/4</title></rect>
+<rect x="511" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · HFS splitting · No checks</title></rect>
+<rect x="543" y="661" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ba · Isotope shifts · 18/18</title></rect>
+<rect x="575" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Pairs · No checks</title></rect>
+<text x="683" y="679" text-anchor="end">40 / 42</text>
+<text x="51" y="711" text-anchor="end" font-weight="bold">Yb</text>
+<rect x="63" y="693" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Yb · Levels · 12/12</title></rect>
+<rect x="95" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Transitions · 66/94</title></rect>
+<rect x="127" y="693" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb · Intervals · No checks</title></rect>
+<rect x="159" y="693" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Yb · Ionization · 1/2</title></rect>
+<rect x="191" y="693" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb · Defects · No checks</title></rect>
+<rect x="223" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Lifetimes · 7/10</title></rect>
+<rect x="255" y="693" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb · Decay rates · No checks</title></rect>
+<rect x="287" y="693" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Yb · E1 / E2 · 6/6</title></rect>
+<rect x="319" y="693" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb · Branching · No checks</title></rect>
+<rect x="351" y="693" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Yb · Polarizability · 0/3</title></rect>
+<rect x="383" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Stark · 124/156</title></rect>
+<rect x="415" y="693" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Yb · Magic / tune-out · 0/2</title></rect>
+<rect x="447" y="693" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Yb · g factors · 85/94</title></rect>
+<rect x="479" y="693" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Yb · HFS A/B · 0/22</title></rect>
+<rect x="511" y="693" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Yb · HFS splitting · 1/1</title></rect>
+<rect x="543" y="693" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Yb · Isotope shifts · 35/71</title></rect>
+<rect x="575" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Pairs · 2/3</title></rect>
+<text x="683" y="711" text-anchor="end">339 / 476</text>
+<text x="18" y="770" font-weight="bold">1,379 / 2,534 within 3σ</text>
+<rect x="201" y="755" width="18" height="18" rx="3" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"/>
+<text x="225" y="769" font-size="14">No checks</text>
+<rect x="323" y="755" width="18" height="18" rx="3" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"/>
+<text x="347" y="769" font-size="14">0%</text>
+<rect x="379" y="755" width="18" height="18" rx="3" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"/>
+<text x="403" y="769" font-size="14">0–25%</text>
+<rect x="457" y="755" width="18" height="18" rx="3" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"/>
+<text x="481" y="769" font-size="14">25–55%</text>
+<rect x="541" y="755" width="18" height="18" rx="3" fill="#36968d" stroke="#163b37" stroke-opacity=".16"/>
+<text x="565" y="769" font-size="14">55–85%</text>
+<rect x="623" y="755" width="18" height="18" rx="3" fill="#075e54" stroke="#163b37" stroke-opacity=".16"/>
+<text x="647" y="769" font-size="14">≥85%</text>
+</g>
+</svg>

@@ -3409,15 +3409,15 @@
       "status": "pass",
       "reference": -0.02197,
       "s_ref": 0.0001,
-      "calc": -0.021860953646041247,
+      "calc": -0.021860960308994593,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000109046,
-      "r": 1.09046
+      "absolute_miss": 0.00010904,
+      "r": 1.0904
     },
     {
       "id": "na23.polarizability.3s1_2-3p1_2.steck",
@@ -3430,15 +3430,15 @@
       "status": "fail",
       "reference": 0.04927,
       "s_ref": 0.00015,
-      "calc": 0.04881463313421542,
+      "calc": 0.0488147323561384,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000455367,
-      "r": 3.03578
+      "absolute_miss": 0.000455268,
+      "r": 3.03512
     },
     {
       "id": "na23.polarizability.3s1_2-3p3_2.steck",
@@ -3451,15 +3451,15 @@
       "status": "fail",
       "reference": 0.04999,
       "s_ref": 0.00011,
-      "calc": 0.04925967709662273,
+      "calc": 0.04925977581912398,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000730323,
-      "r": 6.6393
+      "absolute_miss": 0.000730224,
+      "r": 6.6384
     },
     {
       "id": "na23.polarizability.3s1_2.holmgren2010",
@@ -3472,14 +3472,14 @@
       "status": "pass",
       "reference": 24.11,
       "s_ref": 0.1811,
-      "calc": 24.207169528319167,
+      "calc": 24.20716650557059,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.0968352,
-      "pull": 0.473158,
-      "absolute_miss": 0.0971695,
-      "r": 0.536552
+      "s_calc": 0.0968743,
+      "pull": 0.473101,
+      "absolute_miss": 0.0971665,
+      "r": 0.536535
     },
     {
       "id": "na23.polarizability.3s1_2.steck",
@@ -3492,14 +3492,14 @@
       "status": "pass",
       "reference": 0.04048,
       "s_ref": 0.00015,
-      "calc": 0.04064869207265432,
+      "calc": 0.04064868699685329,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.000162606,
-      "pull": 0.762535,
-      "absolute_miss": 0.000168692,
-      "r": 1.12461
+      "s_calc": 0.000162671,
+      "pull": 0.762346,
+      "absolute_miss": 0.000168687,
+      "r": 1.12458
     },
     {
       "id": "na23.transition_frequency.32s1_2-33s1_2.fabre1980",

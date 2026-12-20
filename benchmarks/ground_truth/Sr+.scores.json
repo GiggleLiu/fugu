@@ -1711,17 +1711,20 @@
       "status": "fail",
       "reference": -4.7938,
       "s_ref": 0.0071,
-      "calc": -4.741063272772902,
+      "calc": -4.764889360059025,
       "method": [
         "stored_catalog",
-        "one_electron_model_potential",
         "dirac_bloch_qdt",
+        "one_electron_model_potential",
+        "matched_radial",
+        "coulomb_radial",
+        "sum_over_states",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0527367,
-      "r": 7.42771
+      "absolute_miss": 0.0289106,
+      "r": 4.07192
     },
     {
       "id": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025",
@@ -1734,17 +1737,20 @@
       "status": "fail",
       "reference": -4.8314,
       "s_ref": 0.002,
-      "calc": -4.741063272772902,
+      "calc": -4.764889360059025,
       "method": [
         "stored_catalog",
-        "one_electron_model_potential",
         "dirac_bloch_qdt",
+        "one_electron_model_potential",
+        "matched_radial",
+        "coulomb_radial",
+        "sum_over_states",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0903367,
-      "r": 45.1684
+      "absolute_miss": 0.0665106,
+      "r": 33.2553
     },
     {
       "id": "sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025",
@@ -1757,17 +1763,20 @@
       "status": "fail",
       "reference": -29.303,
       "s_ref": 0.012,
-      "calc": -28.755025596851603,
+      "calc": -28.89953321262628,
       "method": [
         "stored_catalog",
-        "one_electron_model_potential",
         "dirac_bloch_qdt",
+        "one_electron_model_potential",
+        "matched_radial",
+        "coulomb_radial",
+        "sum_over_states",
         "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.547974,
-      "r": 45.6645
+      "absolute_miss": 0.403467,
+      "r": 33.6222
     },
     {
       "id": "sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026",

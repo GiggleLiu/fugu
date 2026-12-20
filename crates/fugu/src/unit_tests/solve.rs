@@ -1,6 +1,30 @@
 use super::*;
 
 #[test]
+fn test_solve_rejects_duplicate_training_levels() {
+    let sp: ProblemSpecies = serde_json::from_value(json!({
+        "z": 3, "mass_amu": 7.016003,
+        "training_levels": [
+            {"n": 2, "l": 0, "j": 0.5, "binding_energy_cm": 43487.15, "uncertainty_cm": 0.01},
+            {"n": 2, "l": 0, "j": 0.5, "binding_energy_cm": 43487.15}
+        ]
+    }))
+    .unwrap();
+    let err = build_atom_data_from_problem(
+        "anon_0",
+        &sp,
+        SolveMode::MeasuredAssisted,
+        HyperfinePolicy::ElectronicFactorsOnly,
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(
+        err.contains("duplicate") && err.contains("training_levels") && err.contains("2S1/2"),
+        "{err}"
+    );
+}
+
+#[test]
 fn test_solve_rejects_empirical_inputs_in_spectrum_free_mode() {
     let mut species = BTreeMap::new();
     species.insert(

@@ -21,17 +21,17 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## differential_polarizability
 
-N = 3, median r = 0.635494, within 1: 2, within 3: 2, within 10: 2.
+N = 3, median r = 0.635441, within 1: 2, within 3: 2, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.00467649 | 0 | 1 | 2 | 0 | 0 | — |
+| polarizability | rel 0.00467602 | 0 | 1 | 2 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| li7.polarizability_difference.2s-2p1_2.hunter1991 | -37.146 a.u. | 0.0170000 | -37.3197 | -0.173713 | 10.2184 | fail |  |  |
-| li7.polarizability_difference.2s-2p1_2.windholz1992 | -37.11 a.u. | 0.330000 | -37.3197 | -0.209713 | 0.635494 | pass |  |  |
-| li7.polarizability_difference.2s-2p3_2.windholz1992 | -37.3 a.u. | 0.420000 | -37.2990 | 0.00101814 | 0.00242414 | pass |  |  |
+| li7.polarizability_difference.2s-2p1_2.hunter1991 | -37.146 a.u. | 0.0170000 | -37.3197 | -0.173695 | 10.2174 | fail |  |  |
+| li7.polarizability_difference.2s-2p1_2.windholz1992 | -37.11 a.u. | 0.330000 | -37.3197 | -0.209695 | 0.635441 | pass |  |  |
+| li7.polarizability_difference.2s-2p3_2.windholz1992 | -37.3 a.u. | 0.420000 | -37.2990 | 0.00103575 | 0.00246607 | pass |  |  |
 
 ## fine_structure_interval
 
@@ -209,7 +209,7 @@ N = 12, median r = 538.458, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0
 
 ## scalar_polarizability
 
-N = 4, median r = 0.0673189, within 1: 4, within 3: 4, within 10: 4.
+N = 4, median r = 0.0673172, within 1: 4, within 3: 4, within 10: 4.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -217,10 +217,10 @@ N = 4, median r = 0.0673189, within 1: 4, within 3: 4, within 10: 4.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| li.polarizability.2s1_2.molof1974.via_miffre2006 | 24.3 x10^-30 m^3 | 0.500000 | 24.3329 | 0.0328973 | 0.0657945 | pass |  |  |
-| li.polarizability.2s1_2.molof1974.via_mitroy2010 | 164 a.u. | 3.00000 | 164.207 | 0.206530 | 0.0688433 | pass |  |  |
-| li7.polarizability.2s1_2.jacquey2008 | 164.3 a.u. | 1.10000 | 164.207 | -0.0934701 | 0.0849728 | pass | 2.44 | n/a |
-| li7.polarizability.2s1_2.miffre2006 | 164.19 a.u. | 1.08000 | 164.207 | 0.0165299 | 0.0153055 | pass | n/a | n/a |
+| li.polarizability.2s1_2.molof1974.via_miffre2006 | 24.3 x10^-30 m^3 | 0.500000 | 24.3329 | 0.0328965 | 0.0657929 | pass |  |  |
+| li.polarizability.2s1_2.molof1974.via_mitroy2010 | 164 a.u. | 3.00000 | 164.207 | 0.206524 | 0.0688415 | pass |  |  |
+| li7.polarizability.2s1_2.jacquey2008 | 164.3 a.u. | 1.10000 | 164.207 | -0.0934755 | 0.0849777 | pass | 2.44 | n/a |
+| li7.polarizability.2s1_2.miffre2006 | 164.19 a.u. | 1.08000 | 164.207 | 0.0165245 | 0.0153005 | pass | n/a | n/a |
 
 ## transition_frequency
 
@@ -257,7 +257,7 @@ N = 14, median r = 1.92396, within 1: 4 (28.6%), within 3: 8 (57.1%), within 10:
 | hyperfine_splitting | 8 | 8 | 0 |  | rel 0.0151849 | 0 | 0 | 0 | 7 | 0 | — |
 | isotope_shift | 16 | 16 | 0 |  | abs 74.3243 MHz | — | — | — | — | — | 0 |
 | other:fine_structure_interval | 14 | 14 | 0 |  | abs 9697.16 MHz | — | — | — | — | — | 0 |
-| polarizability | 7 | 7 | 0 |  | rel 0.00125933 | 0 | 1 | 6 | 0 | 0 | — |
+| polarizability | 7 | 7 | 0 |  | rel 0.00125930 | 0 | 1 | 6 | 0 | 0 | — |
 | transition_frequency | 60 | 20 | 0 |  | rel 3.68760e-8 | 8 | 6 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 10. Unmapped measured rows: 62.

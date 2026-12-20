@@ -6,6 +6,7 @@
 
 DOCS_OUT := docs/build
 SERVE_PORT ?= 8000
+CHECK_FUGU ?= $(or $(CARGO_TARGET_DIR),target)/fast-test/fugu
 PYTHON ?= $(shell for py in python3.13 python3.12 python3.11 python3.10 python3; do command -v $$py >/dev/null 2>&1 && { echo $$py; break; }; done)
 
 help:  ## List targets
@@ -33,7 +34,7 @@ clippy:
 	cargo clippy --workspace --all-targets -- -D warnings
 
 check: fmt-check clippy test pages-test check-ground-truth-consistency check-ground-truth-summary  ## Run correctness tests and check generated files
-	$(PYTHON) tools/build_isotope_shifts.py --check
+	$(PYTHON) tools/build_isotope_shifts.py --check --fugu "$(CHECK_FUGU)"
 	$(PYTHON) tools/build_catalog_energies.py --check
 	$(PYTHON) tools/build_atoms_db.py --check
 	$(PYTHON) tools/freeze_catalog.py --check
@@ -70,9 +71,11 @@ isotope-shifts:  ## Regenerate isotope-shift fits with the catalog nuclear table
 ground-truth: validate-ground-truth  ## Regenerate ground-truth scorecards, snapshots, and summary
 	FUGU_GROUND_TRUTH_OUT="$(CURDIR)/benchmarks/ground_truth" cargo test --release -p fugu-cli --test ground_truth
 	$(PYTHON) tools/ground_truth_report.py --write-summary benchmarks/ground_truth
+	$(PYTHON) tools/benchmark_mosaic.py
 
 check-ground-truth-summary:
 	$(PYTHON) tools/ground_truth_report.py --check-summary benchmarks/ground_truth
+	$(PYTHON) tools/benchmark_mosaic.py --check
 
 ground-truth-canary:  ## Run the live 12-row cross-species canary against committed ground-truth snapshots
 	cargo test --release -p fugu-cli --test ground_truth -- --ignored --exact test_ground_truth_canary --nocapture

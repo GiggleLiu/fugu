@@ -110,7 +110,10 @@ pub(super) fn refine_bloch_bound_state(
 }
 
 /// Locate the open-boundary Bloch-operator eigenvalue `E_model` of `h_base_ch` near
-/// `e_near_mu` inside `[lo_mu, hi_mu]` independently of any dipole matrix element.
+/// `e_near_mu` inside `[lo_mu, hi_mu]` independently of dipole strength.
+/// Return the energy and the line strength in the same reduced-mass coordinates as the solver.
+/// For a unit interior eigenvector v the resolvent residue is |vᵀ rhs|² / (1 + alpha_ext).
+/// The denominator restores the exterior norm through the derivative of the Bloch operator.
 ///
 /// The symmetric matrix `H_eff(E) = h_base_ch - (m_b / (2 w_b)) * (u'(E)/u(E) + kap_r) |N><N|`
 /// satisfies `d(lambda_k)/dE = -alpha(E) <= 0` (`alpha = (m_b/w_b) * (v_N/u)^2 * ext_l2`), so
@@ -137,12 +140,13 @@ pub(crate) fn find_bloch_model_pole_near(
     lo_mu: f64,
     hi_mu: f64,
     gap_mu: f64,
-) -> Option<f64> {
+    rhs: &Col<f64>,
+) -> Option<(f64, f64)> {
     if !(lo_mu.is_finite() && hi_mu.is_finite() && lo_mu < hi_mu && gap_mu > 0.0) {
         return None;
     }
 
-    let eval_phi = |e_val: f64| -> Option<(f64, f64)> {
+    let eval_phi = |e_val: f64| -> Option<(f64, f64, f64)> {
         let (u_e, up_e, ext_e) = fugu_core::numerov::outer_boundary_uv_norm_numerov_znet(
             e_val, lp, r_ext, ad_out, aq_out, z_net_f,
         );
@@ -159,13 +163,19 @@ pub(crate) fn find_bloch_model_pole_near(
             .min_by(|(_, a), (_, b)| (**a - e_val).abs().total_cmp(&(**b - e_val).abs()))?;
         let v_n = ec_e[(n_in, idx_k)];
         let alpha_ext = (m_b / w_b) * (v_n / u_e).powi(2) * ext_e.max(0.0);
-        Some((lam_k - e_val, alpha_ext))
+        let dipole = crate::linalg::dot(ec_e.col(idx_k), rhs.as_ref());
+        let strength = dipole.powi(2) / (1.0 + alpha_ext);
+        (alpha_ext.is_finite() && strength.is_finite()).then_some((
+            lam_k - e_val,
+            alpha_ext,
+            strength,
+        ))
     };
 
     // 1. Fast quadratic symmetric Bloch-Newton from `e_near_mu`.
     let mut e_cur = e_near_mu.clamp(lo_mu, hi_mu);
     for _ in 0..8 {
-        let Some((phi, alpha_ext)) = eval_phi(e_cur) else {
+        let Some((phi, alpha_ext, strength)) = eval_phi(e_cur) else {
             let nudged = (e_cur + 1.0e-5 * gap_mu).clamp(lo_mu, hi_mu);
             if (nudged - e_cur).abs() < 1.0e-13 {
                 break;
@@ -180,7 +190,7 @@ pub(crate) fn find_bloch_model_pole_near(
         if phi.abs() < 1.0e-11 || (delta_e.abs() < 1.0e-12 && phi.abs() < 1.0e-8) {
             let root = e_cur + delta_e;
             if root >= lo_mu && root <= hi_mu {
-                return Some(root);
+                return Some((root, strength));
             }
             break;
         }
@@ -199,9 +209,9 @@ pub(crate) fn find_bloch_model_pole_near(
     for k in 0..=N_SCAN {
         let frac = (k as f64) / (N_SCAN as f64);
         let e_s = lo_mu + frac * (hi_mu - lo_mu);
-        if let Some((phi_s, _)) = eval_phi(e_s) {
+        if let Some((phi_s, _, strength)) = eval_phi(e_s) {
             if phi_s.abs() < 1.0e-11 {
-                return Some(e_s);
+                return Some((e_s, strength));
             }
             samples.push((e_s, phi_s));
         }
@@ -218,17 +228,14 @@ pub(crate) fn find_bloch_model_pole_near(
         }
     }
     let (mut a, mut b, _) = best_bracket?;
-    let eval_pt = |e_try: f64| eval_phi(e_try).map(|(p, _)| (e_try, p));
+    let eval_pt = |e_try: f64| eval_phi(e_try).map(|(p, _, s)| (e_try, p, s));
     for _ in 0..48 {
         let mid = 0.5 * (a + b);
-        if b - a < 1.0e-11 * gap_mu.max(1.0) {
-            return Some(mid);
-        }
-        let (e_m, phi_m) = eval_pt(mid)
+        let (e_m, phi_m, strength) = eval_pt(mid)
             .or_else(|| eval_pt(a + 0.37 * (b - a)))
             .or_else(|| eval_pt(a + 0.63 * (b - a)))?;
         if phi_m.abs() < 1.0e-11 {
-            return Some(e_m);
+            return Some((e_m, strength));
         }
         if phi_m > 0.0 {
             a = e_m;
@@ -236,11 +243,7 @@ pub(crate) fn find_bloch_model_pole_near(
             b = e_m;
         }
     }
-    let mid = 0.5 * (a + b);
-    if b - a < 1.0e-10 * gap_mu.max(1.0) {
-        return Some(mid);
-    }
-    eval_phi(mid).and_then(|(phi_m, _)| (phi_m.abs() < 1.0e-8).then_some(mid))
+    None
 }
 
 /// Output of the unified continuum-complete low-`n` Bloch-Whittaker FE-DVR Sternheimer + RPA solver.
@@ -1441,122 +1444,110 @@ impl AlkaliAtom {
                         n_base_lp
                     };
                     let ch_suffix = format!("{}{}/2", l_letter(lp), (2.0 * jp).round() as i32);
-                    let mut explicit_anchor_ns: Vec<usize> = Vec::new();
-                    if let Some(qd) = &self.data.quantum_defects {
-                        for key in qd.low_n_anchors.keys() {
-                            if let Some(prefix) = key.strip_suffix(&ch_suffix) {
-                                if let Ok(n_u) = prefix.parse::<usize>() {
-                                    if n_u >= min_unpinned_n {
-                                        explicit_anchor_ns.push(n_u);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    let lv_base_lp = self.level(n_base_lp, lp, jp);
-                    let delta_est = n_base_lp as f64 - lv_base_lp.nu;
-                    let e_branches: [(f64, f64); 2] =
-                        [(e_plus, d_dot_p_de), (e0 - omega_abs, d_dot_m_de)];
-                    let n_branches = if omega_abs < 1.0e-14 { 1 } else { 2 };
-                    for &(e_ev, d_dot_ev) in &e_branches[..n_branches] {
-                        if e_ev >= -1.0e-4 * z_net_f * z_net_f {
-                            continue;
-                        }
-                        let e_ev_phys = e_ev / freq_scale;
+                    // Group both branches by level so each (n, lp, jp) needs just one
+                    // model-pole search and contributes one shared energy error.
+                    let mut candidates: std::collections::BTreeSet<usize> = self
+                        .data
+                        .quantum_defects
+                        .iter()
+                        .flat_map(|qd| qd.low_n_anchors.keys())
+                        .filter_map(|key| key.strip_suffix(&ch_suffix)?.parse().ok())
+                        .filter(|&n| n >= min_unpinned_n)
+                        .collect();
+                    let delta_est = n_base_lp as f64 - self.level(n_base_lp, lp, jp).nu;
+                    let branches = [e_plus / freq_scale, (e0 - omega_abs) / freq_scale];
+                    for e_ev_phys in branches {
                         let nu_ev = z_net_f / (-2.0 * e_ev_phys).sqrt();
                         let n_guess = (nu_ev + delta_est).round() as isize;
-                        let mut cand_ns = explicit_anchor_ns.clone();
-                        for n_cand in (n_guess - 1)..=(n_guess + 1) {
-                            if n_cand >= min_unpinned_n as isize {
-                                let n_u = n_cand as usize;
-                                if !cand_ns.contains(&n_u) {
-                                    cand_ns.push(n_u);
-                                }
-                            }
+                        candidates.extend(
+                            (n_guess.saturating_sub(1)..=n_guess.saturating_add(1))
+                                .filter_map(|n| usize::try_from(n).ok())
+                                .filter(|&n| n >= min_unpinned_n),
+                        );
+                    }
+
+                    for n_near in candidates {
+                        let level = self.level(n_near, lp, jp);
+                        if !level.method.starts_with("calibrated_") {
+                            continue;
                         }
-                        let mut nearest: Option<(f64, usize, f64, f64, Vec<Method>)> = None;
-                        for n_u in cand_ns {
-                            let lv_c = self.level(n_u, lp, jp);
-                            if !lv_c.method.starts_with("calibrated_") {
-                                continue;
-                            }
-                            let det_k = (e_ev_phys - lv_c.energy_au).abs();
-                            if nearest.as_ref().is_none_or(|(best_d, ..)| det_k < *best_d) {
-                                nearest = Some((det_k, n_u, lv_c.energy_au, lv_c.nu, lv_c.methods));
-                            }
+                        let e_cat = level.energy_au;
+                        let det_known = branches
+                            .iter()
+                            .map(|&e| (e - e_cat).abs())
+                            .fold(f64::INFINITY, f64::min);
+                        if det_known < 1.0e-13 {
+                            Method::extend(&mut guard_methods, level.methods);
+                            return Some(LowNSternheimerOut::unresolved_pole(
+                                alpha_core,
+                                guard_methods,
+                            ));
                         }
-                        if let Some((det_known, n_near, e_near_phys, nu_near, lv_methods)) = nearest
+                        // The band extends half an offset beyond the model pole, which
+                        // itself lies at most 0.45 local spacings from the catalog energy.
+                        let gap = z2 / level.nu.max(1.0).powi(3);
+                        let window = 0.45 * gap;
+                        let reach = 1.5 * window;
+                        if det_known > reach {
+                            continue;
+                        }
+                        Method::extend(&mut guard_methods, level.methods);
+                        min_detuning_au = min_detuning_au.min(det_known * freq_scale);
+                        let e_near_mu = e_cat * freq_scale;
+                        let lo_mu = e_near_mu - window * freq_scale;
+                        let hi_mu = (e_near_mu + window * freq_scale).min(-1.0e-4 * z2);
+                        // Defer band errors so exact poles in other levels or channels
+                        // retain precedence. Report the closest rejected detuning.
+                        let mut reject = |det: f64, reason: &str| {
+                            if model_band_reject.as_ref().is_none_or(|(d, _)| det < *d) {
+                                let cav = format!(
+                                    "detuning {det:.2e} Ha from uncalibrated {n_near}{ch_suffix}{reason}"
+                                );
+                                model_band_reject = Some((det, cav));
+                            }
+                        };
+                        let Some((em, strength)) = find_bloch_model_pole_near(
+                            h_base_ch,
+                            n_in,
+                            w_b,
+                            m_b,
+                            kap_r,
+                            lp,
+                            r_ext,
+                            ad_out,
+                            aq_out,
+                            z_net_f,
+                            e_near_mu,
+                            lo_mu,
+                            hi_mu,
+                            gap * freq_scale,
+                            &rhs_ext,
+                        ) else {
+                            reject(det_known, ": open-boundary model pole could not be established within +-0.45 level spacing");
+                            continue;
+                        };
+                        let e_model = em / freq_scale;
+                        let offset = (e_model - e_cat).abs();
+                        let band_lo = e_cat.min(e_model) - 0.5 * offset;
+                        let band_hi = e_cat.max(e_model) + 0.5 * offset;
+                        if let Some(det) = branches
+                            .into_iter()
+                            .filter(|e| (band_lo..=band_hi).contains(e))
+                            .map(|e| (e - e_cat).abs())
+                            .min_by(f64::total_cmp)
                         {
-                            if det_known < 1.0e-13 {
-                                Method::extend(&mut guard_methods, lv_methods);
-                                return Some(LowNSternheimerOut::unresolved_pole(
-                                    alpha_core,
-                                    guard_methods,
-                                ));
-                            }
-                            if det_known < 2.0e-3 * z_net_f * z_net_f {
-                                let e_near_mu = e_near_phys * freq_scale;
-                                if e_near_mu < -1.0e-4 * z_net_f * z_net_f {
-                                    Method::extend(&mut guard_methods, lv_methods);
-                                    let gap_mu =
-                                        (z_net_f * z_net_f / nu_near.max(1.0).powi(3)) * freq_scale;
-                                    let lo_mu = e_near_mu - 0.45 * gap_mu;
-                                    let hi_mu = (e_near_mu + 0.45 * gap_mu)
-                                        .min(-1.0e-4 * z_net_f * z_net_f);
-                                    min_detuning_au = min_detuning_au.min(det_known * freq_scale);
-                                    let Some(em) = find_bloch_model_pole_near(
-                                        h_base_ch, n_in, w_b, m_b, kap_r, lp, r_ext, ad_out,
-                                        aq_out, z_net_f, e_near_mu, lo_mu, hi_mu, gap_mu,
-                                    ) else {
-                                        let lbl_near = format!("{n_near}{ch_suffix}");
-                                        let cav = format!(
-                                            "detuning {det_known:.2e} Ha from uncalibrated {lbl_near}: open-boundary model pole could not be established within +-0.45 level spacing"
-                                        );
-                                        if model_band_reject
-                                            .as_ref()
-                                            .is_none_or(|(d, _)| det_known < *d)
-                                        {
-                                            model_band_reject = Some((det_known, cav));
-                                        }
-                                        continue;
-                                    };
-                                    let e_model_phys = em / freq_scale;
-                                    let pole_offset_phys = (e_model_phys - e_near_phys).abs();
-                                    let band_lo =
-                                        e_near_phys.min(e_model_phys) - 0.5 * pole_offset_phys;
-                                    let band_hi =
-                                        e_near_phys.max(e_model_phys) + 0.5 * pole_offset_phys;
-                                    if pole_offset_phys > 0.0
-                                        && e_ev_phys >= band_lo
-                                        && e_ev_phys <= band_hi
-                                    {
-                                        let lbl_near = format!("{n_near}{ch_suffix}");
-                                        let cav = format!(
-                                            "detuning {det_known:.2e} Ha from uncalibrated {lbl_near} lies within model-vs-catalog pole-shift band ({pole_offset_phys:.2e} Ha)"
-                                        );
-                                        // Defer returning `unresolved_model_pole_band` until all
-                                        // dipole channels are checked so an exact divergent pole
-                                        // in a sibling fine-structure channel (e.g. 5D5/2 when
-                                        // 5D3/2 is in a disagreement band) always takes precedence.
-                                        if model_band_reject
-                                            .as_ref()
-                                            .is_none_or(|(d, _)| det_known < *d)
-                                        {
-                                            model_band_reject = Some((det_known, cav));
-                                        }
-                                        continue;
-                                    }
-                                    let branch_mult = if n_branches == 1 { 2.0 } else { 1.0 };
-                                    let u_model = branch_mult
-                                        * c_scalar
-                                        * d_dot_ev
-                                        * pol_scale
-                                        * freq_scale
-                                        * pole_offset_phys;
-                                    model_pole_unc_sq += u_model * u_model;
-                                }
-                            }
+                            reject(det, &format!(" lies within model-vs-catalog pole-shift band ({offset:.2e} Ha)"));
+                            continue;
                         }
+                        // A shift of this pole affects both denominators coherently, even
+                        // if only one lies near the pole. The total resolvent norm would
+                        // attribute every other level's response to this shift as well.
+                        let derivative = branches
+                            .into_iter()
+                            .map(|e| strength / (em - e * freq_scale).powi(2))
+                            .sum::<f64>();
+                        let u = c_scalar * pol_scale * derivative * (em - e_near_mu).abs();
+                        model_pole_unc_sq += u * u;
                     }
                 }
 
@@ -2123,7 +2114,10 @@ impl AlkaliAtom {
         let w2 = (e_p3 - e_s).abs();
         let (w_lo, w_hi) = if w1 < w2 { (w1, w2) } else { (w2, w1) };
 
-        let span = (w_hi - w_lo).max(1.0e-15);
+        let span = w_hi - w_lo;
+        if !span.is_finite() || span <= 0.0 {
+            bail!("no distinct D1 and D2 lines for tune-out of {}", self.data.species);
+        }
         let span2 = span * span;
         let mut a = w_lo + 0.03 * span;
         let mut b = w_hi - 0.03 * span;
@@ -2141,25 +2135,31 @@ impl AlkaliAtom {
         // Multiply by (w - w_lo)*(w_hi - w)/span^2 > 0 to cancel the D1 and D2 poles:
         // the normalized pole-cleared function g(w) is smooth and nearly linear across the
         // bracket, so Illinois regula falsi converges in ~6 evaluations instead of 45.
-        let mut eval_g = |w: f64| -> (f64, f64, f64) {
+        let mut eval_g = |w: f64| -> Result<(f64, f64, f64)> {
             let (a_core, _, dv_rpa, rpa_u) = rpa_ws.solve_omega(w, Some(&last_u));
             let (alpha, _) = self.ground_dynamic_pol_with_rpa(w, de_hfs, a_core, &dv_rpa, &rpa_u);
-            last_u = rpa_u;
             let g = alpha * ((w - w_lo) * (w_hi - w) / span2);
-            (alpha, g, a_core)
+            if !alpha.is_finite() || !g.is_finite() || !a_core.is_finite() {
+                bail!(
+                    "tune-out bracket contains an unresolved resonance for {} at omega={w} Ha",
+                    self.data.species
+                );
+            }
+            last_u = rpa_u;
+            Ok((alpha, g, a_core))
         };
-        let (_, mut ga, _) = eval_g(a);
-        let (_, mut gb, _) = eval_g(b);
+        let (_, mut ga, _) = eval_g(a)?;
+        let (_, mut gb, _) = eval_g(b)?;
         if ga * gb > 0.0 {
             bail!(
                 "failed to bracket tune-out wavelength for {} between D1 and D2",
                 self.data.species
             );
         }
-        let mut last_core = 0.0;
+        let mut root_core = None;
         let mut side = 0i32;
         let tol_w = (1.0e-9 * span).min(1.0e-12);
-        for _ in 0..35 {
+        for _ in 0..64 {
             if (b - a).abs() <= tol_w {
                 break;
             }
@@ -2175,11 +2175,11 @@ impl AlkaliAtom {
             } else {
                 0.5 * (a + b)
             };
-            let (alpha_m, gm, ac) = eval_g(m);
-            last_core = ac;
-            if alpha_m.abs() < 1.0e-8 || (b - a).abs() <= tol_w {
+            let (alpha_m, gm, ac) = eval_g(m)?;
+            if alpha_m.abs() < 1.0e-8 {
                 a = m;
                 b = m;
+                root_core = Some(ac);
                 break;
             }
             if ga * gm <= 0.0 {
@@ -2199,8 +2199,11 @@ impl AlkaliAtom {
             }
         }
         let w_to = 0.5 * (a + b);
-        let a_core =
-            if last_core != 0.0 { last_core } else { self.ground_dynamic_pol_au(w_to, de_hfs).1 };
+        let a_core = match root_core {
+            Some(ac) => ac,
+            None if b - a <= tol_w => eval_g(w_to)?.2,
+            None => bail!("tune-out search did not converge for {}", self.data.species),
+        };
         let f_tag = f_opt.map(|fv| format!("_F{}", fv)).unwrap_or_default();
         let mut ground_methods = ground.methods;
         if de_hfs != 0.0 {
@@ -2299,11 +2302,11 @@ impl AlkaliAtom {
     /// Compute dynamic scalar, vector, and tensor polarizabilities at `wavelength_nm`
     /// (`wavelength_nm == 0.0` gives static DC polarizability).
     ///
-    /// Uses continuum-complete FE-DVR Sternheimer + relativistic RPA (including exact valence-core
-    /// Pauli blocking) for the lowest valence shells `n == n_base(l)` (`l <= 2`) below the box
-    /// ionization threshold, and exact Patenotte high-frequency sum-rule subtraction
-    /// (`-1 / omega^2` free-electron ponderomotive limit plus exact `omega^-3` vector sum-rule
-    /// subtraction) for higher-`n` and Rydberg states.
+    /// The lowest S and P shells use continuum Sternheimer response with RPA.
+    /// With an occupied core, D states would need F intermediates beyond the
+    /// nonlocal S/P/D correlation model. Those states retain the sum over
+    /// states, as do higher shells. See [`Self::sternheimer_polarizability`]
+    /// for the experimental D response with a local F-channel potential.
     pub fn polarizability(
         &self,
         n: usize,
@@ -2312,73 +2315,17 @@ impl AlkaliAtom {
         f_opt: Option<f64>,
         wavelength_nm: f64,
     ) -> PolarizabilityResult {
+        if l < 2 || self.core.orbitals.is_empty() {
+            if let Some(pol) = self.sternheimer_polarizability(n, l, j, f_opt, wavelength_nm) {
+                return pol;
+            }
+        }
         let omega_au =
             if wavelength_nm > 0.0 { wavelength_nm_to_omega_au(wavelength_nm) } else { 0.0 };
         let j2 = (2.0 * j).round() as i32;
         let lbl = format!("{}{}{}/2", n, l_letter(l), j2);
         let de_hfs =
             if l == 0 && n == self.data.n_base(0) { self.ground_hfs_shift_au(f_opt) } else { 0.0 };
-
-        if l <= 2 && n == self.data.n_base(l) {
-            if let Some(out) = self.low_n_dynamic_pol_full_au(n, l, j, omega_au, de_hfs) {
-                let mut methods = if l == 0 {
-                    if de_hfs != 0.0 {
-                        vec![Method::StoredCatalog, Method::AngularAlgebra]
-                    } else {
-                        Vec::new()
-                    }
-                } else {
-                    let mut m = self.sternheimer_channel_methods(l, j);
-                    for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
-                        for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
-                            if jp > 0.0 && (jp - j).abs() <= 1.0 + 1.0e-9 {
-                                Method::extend(&mut m, self.sternheimer_channel_methods(lp, jp));
-                            }
-                        }
-                    }
-                    m
-                };
-                Method::extend(&mut methods, out.guard_methods);
-                Method::extend(&mut methods, [Method::SternheimerRpa]);
-                let method = if out.is_model_pole_band {
-                    "sternheimer_rpa_unresolved_model_pole_band"
-                } else if out.alpha_scalar.is_nan() {
-                    "sternheimer_rpa_unresolved_threshold"
-                } else if out.alpha_scalar.is_infinite() {
-                    "sternheimer_rpa_unresolved_pole"
-                } else if l == 0 {
-                    if self.core.orbitals.is_empty() && !self.uses_nonrel_coulomb() {
-                        "sternheimer_rpa_continuum_zora"
-                    } else {
-                        "sternheimer_rpa_continuum"
-                    }
-                } else if self.uses_nonrel_coulomb() {
-                    "sternheimer_rpa_continuum_hydrogenic_excited"
-                } else if self.core.orbitals.is_empty() {
-                    "sternheimer_rpa_continuum_zora_excited"
-                } else {
-                    "sternheimer_rpa_continuum_excited"
-                };
-                return PolarizabilityResult {
-                    species: self.data.species.clone(),
-                    state: lbl,
-                    wavelength_nm,
-                    omega_au,
-                    alpha_scalar_au: out.alpha_scalar,
-                    alpha_vector_au: out.alpha_vector,
-                    alpha_tensor_au: out.alpha_tensor,
-                    alpha_core_au: out.alpha_core,
-                    cancellation_scale_au: out.cancel_scale,
-                    min_pole_detuning_au: out.min_detuning_au,
-                    pole_sensitivity_au_per_ha: out.pole_sensitivity_au_per_ha,
-                    calibration_energy_unc_au: out.calibration_energy_unc_au,
-                    model_pole_unc_au: out.model_pole_unc_au,
-                    calibration_energy_caveat: out.calibration_energy_caveat,
-                    methods,
-                    method: method.to_string(),
-                };
-            }
-        }
 
         let (alpha_scalar, v_val, t_val, a_core, methods, method) =
             self.sos_polarizability(n, l, j, omega_au, de_hfs);
@@ -2400,6 +2347,90 @@ impl AlkaliAtom {
             methods,
             method: method.to_string(),
         }
+    }
+
+    /// Evaluate the continuum FE-DVR response of the lowest S, P or D shell.
+    ///
+    /// For D states with an occupied core, the F channels use a local
+    /// polarization potential. Their model discrepancy is unquantified.
+    /// Returns `None` outside the supported manifold. Check the returned
+    /// [`PolarizabilityResult::check_finite`] before using a value near a
+    /// resonance or ionization threshold.
+    pub fn sternheimer_polarizability(
+        &self,
+        n: usize,
+        l: usize,
+        j: f64,
+        f_opt: Option<f64>,
+        wavelength_nm: f64,
+    ) -> Option<PolarizabilityResult> {
+        if l > 2 || n != self.data.n_base(l) {
+            return None;
+        }
+        let omega_au =
+            if wavelength_nm > 0.0 { wavelength_nm_to_omega_au(wavelength_nm) } else { 0.0 };
+        let j2 = (2.0 * j).round() as i32;
+        let lbl = format!("{}{}{}/2", n, l_letter(l), j2);
+        let de_hfs =
+            if l == 0 && n == self.data.n_base(0) { self.ground_hfs_shift_au(f_opt) } else { 0.0 };
+
+        let out = self.low_n_dynamic_pol_full_au(n, l, j, omega_au, de_hfs)?;
+        let mut methods = if l == 0 {
+            if de_hfs != 0.0 {
+                vec![Method::StoredCatalog, Method::AngularAlgebra]
+            } else {
+                Vec::new()
+            }
+        } else {
+            let mut m = self.sternheimer_channel_methods(l, j);
+            for lp in [l.checked_sub(1), l.checked_add(1)].into_iter().flatten() {
+                for jp in [lp as f64 - 0.5, lp as f64 + 0.5] {
+                    if jp > 0.0 && (jp - j).abs() <= 1.0 + 1.0e-9 {
+                        Method::extend(&mut m, self.sternheimer_channel_methods(lp, jp));
+                    }
+                }
+            }
+            m
+        };
+        Method::extend(&mut methods, out.guard_methods);
+        Method::extend(&mut methods, [Method::SternheimerRpa]);
+        let method = if out.is_model_pole_band {
+            "sternheimer_rpa_unresolved_model_pole_band"
+        } else if out.alpha_scalar.is_nan() {
+            "sternheimer_rpa_unresolved_threshold"
+        } else if out.alpha_scalar.is_infinite() {
+            "sternheimer_rpa_unresolved_pole"
+        } else if l == 0 {
+            if self.core.orbitals.is_empty() && !self.uses_nonrel_coulomb() {
+                "sternheimer_rpa_continuum_zora"
+            } else {
+                "sternheimer_rpa_continuum"
+            }
+        } else if self.uses_nonrel_coulomb() {
+            "sternheimer_rpa_continuum_hydrogenic_excited"
+        } else if self.core.orbitals.is_empty() {
+            "sternheimer_rpa_continuum_zora_excited"
+        } else {
+            "sternheimer_rpa_continuum_excited"
+        };
+        Some(PolarizabilityResult {
+            species: self.data.species.clone(),
+            state: lbl,
+            wavelength_nm,
+            omega_au,
+            alpha_scalar_au: out.alpha_scalar,
+            alpha_vector_au: out.alpha_vector,
+            alpha_tensor_au: out.alpha_tensor,
+            alpha_core_au: out.alpha_core,
+            cancellation_scale_au: out.cancel_scale,
+            min_pole_detuning_au: out.min_detuning_au,
+            pole_sensitivity_au_per_ha: out.pole_sensitivity_au_per_ha,
+            calibration_energy_unc_au: out.calibration_energy_unc_au,
+            model_pole_unc_au: out.model_pole_unc_au,
+            calibration_energy_caveat: out.calibration_energy_caveat,
+            methods,
+            method: method.to_string(),
+        })
     }
 
     /// Compute finite-waist ponderomotive dynamic polarizability and trap depth for a Rydberg state

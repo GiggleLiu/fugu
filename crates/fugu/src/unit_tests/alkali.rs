@@ -1125,7 +1125,21 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     assert!(e4f > -0.5 && e4f < -0.05, "Sr+ 4F5/2 lowest eigenvalue unphysical: {e4f}");
     let pol_5s = sr.polarizability(5, 0, 0.5, None, 0.0);
     assert!(sr.f_spec.0.get().is_none(), "S-state queries must not initialize f_spec");
-    let pol_4d = sr.polarizability(4, 2, 2.5, None, 0.0);
+    let pol_4d_default = sr.polarizability(4, 2, 2.5, None, 0.0);
+    assert!(
+        pol_4d_default.methods.contains(&Method::SumOverStates),
+        "default 4D5/2 polarizability must use Method::SumOverStates, got {:?}",
+        pol_4d_default.methods
+    );
+    assert!(
+        sr.f_spec.0.get().is_none(),
+        "default 4D5/2 SumOverStates query must leave f_spec uninitialized"
+    );
+    assert!(
+        sr.sternheimer_polarizability(5, 2, 2.5, None, 0.0).is_none(),
+        "higher 5D5/2 state must return None from explicit Sternheimer solver"
+    );
+    let pol_4d = sr.sternheimer_polarizability(4, 2, 2.5, None, 0.0).unwrap();
     assert!(sr.f_spec.0.get().is_some(), "D-state query must lazily populate f_spec cache");
     assert_eq!(pol_4d.method, "sternheimer_rpa_continuum_excited");
     assert!(
@@ -1263,7 +1277,7 @@ fn test_low_n_sternheimer_pauli_blocking_and_f_channel_regularization() {
     let sr_df_nm = omega_au_to_wavelength_nm(
         (sr.level(4, 3, 3.5).energy_au - sr.level(4, 2, 2.5).energy_au).abs(),
     );
-    let sr_df_pol = sr.polarizability(4, 2, 2.5, None, sr_df_nm);
+    let sr_df_pol = sr.sternheimer_polarizability(4, 2, 2.5, None, sr_df_nm).unwrap();
     assert_eq!(
         sr_df_pol.method, "sternheimer_rpa_unresolved_pole",
         "88Sr+ 4D5/2 @ 4F7/2 ({sr_df_nm} nm) must hit exact calibrated F-channel pole, got alpha={} det={:?}",
@@ -1529,8 +1543,8 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
     let sr_fp = make_sr_f(1.0);
     let sr_fm = make_sr_f(-1.0);
     let fd_sr_4f7 = |wl_nm: f64| -> f64 {
-        let vp = sr_fp.polarizability(4, 2, 2.5, None, wl_nm).alpha_scalar_au;
-        let vm = sr_fm.polarizability(4, 2, 2.5, None, wl_nm).alpha_scalar_au;
+        let vp = sr_fp.sternheimer_polarizability(4, 2, 2.5, None, wl_nm).unwrap().alpha_scalar_au;
+        let vm = sr_fm.sternheimer_polarizability(4, 2, 2.5, None, wl_nm).unwrap().alpha_scalar_au;
         ((vp - vm) / (2.0 * de_sr_ha)).abs()
     };
 
@@ -1540,7 +1554,7 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         ("Sr+ 4D5/2 near 5F7/2", wl_5f7 - 0.2, Some(0.85)),
         ("Sr+ 4D5/2 near 7F7/2", wl_7f7 - 0.05, Some(0.45)),
     ] {
-        let p = sr.polarizability(4, 2, 2.5, None, wl_nm);
+        let p = sr.sternheimer_polarizability(4, 2, 2.5, None, wl_nm).unwrap();
         let analytic = p.calibration_energy_unc_au.unwrap();
         let fd_4f = fd_sr_4f7(wl_nm);
         let fd_4f_unc = fd_4f * s_4f7;
@@ -1572,6 +1586,101 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
         off_diag_max > 0.0,
         "calibrated F-channel dh_det must include nonzero off-diagonal ZORA kinetic derivatives"
     );
+}
+
+#[test]
+fn test_tune_out_rejects_nonfinite_bracket() {
+    let mut li = AlkaliAtom::new_with_cache(load_atom("7Li").unwrap(), None).unwrap();
+    let d1 = li.level(2, 1, 0.5).energy_au;
+    let d2 = li.level(2, 1, 1.5).energy_au;
+    // Put an unpinned anchor inside the doublet so its disagreement with
+    // the D1 model pole covers the lower bracket endpoint.
+    let anchor = d1 + 0.1 * (d2 - d1);
+    li.data
+        .quantum_defects
+        .as_mut()
+        .unwrap()
+        .low_n_anchors
+        .insert("3P1/2".into(), (-anchor * HA_TO_CM, "synthetic bracket anchor".into()));
+    let w_lo = d1 - li.level(2, 0, 0.5).energy_au + 0.03 * (d2 - d1);
+    assert!(!li.ground_dynamic_pol_au(w_lo, 0.0).0.is_finite());
+    let err = li.find_tune_out_nm(None).unwrap_err().to_string();
+    assert!(err.contains("tune-out bracket contains an unresolved resonance"), "{err}");
+}
+
+#[test]
+fn test_sternheimer_rejects_wide_band_beyond_nearest_anchor() {
+    let mut li = AlkaliAtom::new_with_cache(load_atom("7Li").unwrap(), None).unwrap();
+    let p = li.level(3, 1, 1.5);
+    let gap = li.data.z_net_f().powi(2) / p.nu.powi(3);
+    // Keep 3P closer, but place 4P within one model search window of
+    // the 3P pole. Both catalog detunings exceed the old fixed cutoff.
+    let anchor = p.energy_au + 0.25 * gap;
+    let e_eval = p.energy_au + 0.1 * gap;
+    assert!(anchor - e_eval > e_eval - p.energy_au && e_eval - p.energy_au > 2.0e-3);
+    li.data
+        .quantum_defects
+        .as_mut()
+        .unwrap()
+        .low_n_anchors
+        .insert("4P3/2".into(), (-anchor * HA_TO_CM, "synthetic shifted anchor".into()));
+    let wl = omega_au_to_wavelength_nm(e_eval - li.level(2, 0, 0.5).energy_au);
+    let pol = li.polarizability(2, 0, 0.5, None, wl);
+    assert_eq!(pol.method, "sternheimer_rpa_unresolved_model_pole_band");
+    let reason = pol.calibration_energy_caveat.unwrap();
+    assert!(reason.contains("4P3/2") && reason.contains("pole-shift band"), "{reason}");
+}
+
+#[test]
+fn test_model_pole_uncertainty_is_continuous_at_zero_frequency() {
+    // Both branches of the 3D5/2 response probe the same unpinned 3P3/2 pole.
+    let li = AlkaliAtom::new_with_cache(load_atom("7Li").unwrap(), None).unwrap();
+    let unc = |omega| {
+        li.low_n_dynamic_pol_full_au(3, 2, 2.5, omega, 0.0).unwrap().model_pole_unc_au.unwrap()
+    };
+    let dc = unc(0.0);
+    let ac = unc(1.0e-9);
+    assert!((ac / dc - 1.0).abs() < 1.0e-3, "static {dc}, small positive frequency {ac}");
+}
+
+#[test]
+fn test_model_pole_residue_is_level_specific() {
+    let mut h = Mat::<f64>::zeros(3, 3);
+    h[(0, 0)] = -0.20;
+    h[(1, 1)] = -0.15;
+    h[(2, 2)] = 1.0;
+    let pole = |target: f64, rhs: &Col<f64>| {
+        polarizability::find_bloch_model_pole_near(
+            &h,
+            2,
+            1.0,
+            1.0,
+            0.0,
+            1,
+            45.0,
+            0.0,
+            0.0,
+            1.0,
+            target + 0.001,
+            target - 0.01,
+            target + 0.01,
+            0.04,
+            rhs,
+        )
+    };
+    let mut rhs = Col::<f64>::zeros(3);
+    rhs[0] = 2.0;
+    rhs[1] = 3.0;
+    rhs[2] = 0.0;
+    for (target, strength) in [(-0.20, 4.0), (-0.15, 9.0)] {
+        let (e, s) = pole(target, &rhs).unwrap();
+        assert!((e - target).abs() < 1.0e-10, "target {target}, pole {e}");
+        assert!((s - strength).abs() < 1.0e-10, "target {target}, strength {s}");
+    }
+    rhs[0] = 0.0;
+    let (e, s) = pole(-0.20, &rhs).unwrap();
+    assert!((e + 0.20).abs() < 1.0e-10, "first pole {e}");
+    assert!(s.abs() < 1.0e-10, "zeroed source strength {s}");
 }
 
 #[test]

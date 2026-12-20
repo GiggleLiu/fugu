@@ -57,17 +57,17 @@ N = 4, median r = 0.649291, within 1: 3, within 3: 4, within 10: 4.
 
 ## differential_polarizability
 
-N = 3, median r = 45.1684, within 1: 0, within 3: 0, within 10: 1.
+N = 3, median r = 33.2553, within 1: 0, within 3: 0, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.0186978 | 0 | 0 | 0 | 3 | 0 | — |
+| polarizability | rel 0.0137663 | 0 | 0 | 1 | 2 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.dube2014 | -4.7938 x10^-40 J m^2/V^2 | 0.00710000 | -4.74106 | 0.0527367 | 7.42771 | fail |  |  |
-| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025 | -4.8314 x10^-40 J m^2/V^2 | 0.00200000 | -4.74106 | 0.0903367 | 45.1684 | fail |  |  |
-| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025 | -29.303 au | 0.0120000 | -28.7550 | 0.547974 | 45.6645 | fail |  |  |
+| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.dube2014 | -4.7938 x10^-40 J m^2/V^2 | 0.00710000 | -4.76489 | 0.0289106 | 4.07192 | fail |  |  |
+| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static.lindvall2025 | -4.8314 x10^-40 J m^2/V^2 | 0.00200000 | -4.76489 | 0.0665106 | 33.2553 | fail |  |  |
+| sr88+.polarizability.5s_2s1_2-4d_2d5_2_diff_static_au.lindvall2025 | -29.303 au | 0.0120000 | -28.8995 | 0.403467 | 33.6222 | fail |  |  |
 
 ## hyperfine_constant
 
@@ -203,7 +203,7 @@ N = 13, median r = 2.11864, within 1: 6 (46.2%), within 3: 8 (61.5%), within 10:
 | hyperfine_constant | 13 | 13 | 0 |  | rel 0.0426196 | 0 | 0 | 5 | 7 | 1 | — |
 | isotope_shift | 34 | 31 | 0 | 2 rows | abs 0.551502 MHz | — | — | — | — | — | 0 |
 | lifetime | 11 | 2 | 0 |  | rel 0.00671548 | 0 | 0 | 1 | 1 | 0 | — |
-| polarizability | 3 | 3 | 0 |  | rel 0.0186978 | 0 | 0 | 0 | 3 | 0 | — |
+| polarizability | 3 | 3 | 0 |  | rel 0.0137663 | 0 | 0 | 1 | 2 | 0 | — |
 | transition_frequency | 40 | 37 | 0 |  | rel 2.52935e-15 | 8 | 5 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 6. Unmapped measured rows: 18.

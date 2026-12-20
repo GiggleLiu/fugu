@@ -120,6 +120,8 @@ jobs:
           cp "target/${{ matrix.target }}/release/fugu" "dist/${pkg}/fugu"
           chmod 755 "dist/${pkg}/fugu"
           cp -R atoms "dist/${pkg}/atoms"
+          mkdir -p "dist/${pkg}/assets"
+          cp assets/*.svg "dist/${pkg}/assets/"
           cp LICENSE README.md "dist/${pkg}/"
           file "dist/${pkg}/fugu"
           tar -C dist -czf "dist/${pkg}.tar.gz" "${pkg}"
@@ -138,6 +140,8 @@ jobs:
           New-Item -ItemType Directory -Path $stage -Force | Out-Null
           Copy-Item "target\${{ matrix.target }}\release\fugu.exe" (Join-Path $stage "fugu.exe")
           Copy-Item "atoms" (Join-Path $stage "atoms") -Recurse
+          New-Item -ItemType Directory -Path (Join-Path $stage "assets") | Out-Null
+          Copy-Item "assets/*.svg" (Join-Path $stage "assets")
           Copy-Item "LICENSE", "README.md" $stage
           $zip = Join-Path "dist" "$pkg.zip"
           Compress-Archive -Path $stage -DestinationPath $zip -Force
