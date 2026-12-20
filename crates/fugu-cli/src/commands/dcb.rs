@@ -1130,6 +1130,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                 series_meta,
                 series,
                 low_n_anchors,
+                low_n_anchor_unc_cm: std::collections::BTreeMap::new(),
             });
             if let Some(out_path) = out {
                 if let Some(parent) = out_path.parent() {

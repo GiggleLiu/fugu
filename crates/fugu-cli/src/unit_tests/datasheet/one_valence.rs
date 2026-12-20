@@ -66,6 +66,7 @@ fn he_ion() -> &'static Fixture {
                 .zip(energies)
                 .map(|(label, value)| (label.into(), (value, source.into())))
                 .collect(),
+            low_n_anchor_unc_cm: Default::default(),
         });
         build(data, energies.into())
     })

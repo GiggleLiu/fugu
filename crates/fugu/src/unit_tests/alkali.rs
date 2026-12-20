@@ -1343,6 +1343,7 @@ fn test_calibration_energy_sensitivity_matches_hellmann_feynman_fd() {
     // rather than being masked by the 50x larger D-anchor floor.
     let mut na_data = load_atom("23Na").unwrap();
     na_data.ip_cm.uncertainty = Some(1.0);
+    na_data.quantum_defects.as_mut().unwrap().low_n_anchor_unc_cm.clear();
     let na_core = load_or_solve_core_znet(11, 1, &grid, &g_k, None).unwrap();
     let na = rebuild_atom(na_data.clone(), &na_core);
     // Pre-build `+-de_cm` shifted `AlkaliAtom`s once per anchor so every state/wavelength
@@ -1783,4 +1784,228 @@ fn test_tweezer_pol_unc_separates_core_and_valence_without_double_counting() {
             );
         }
     }
+}
+
+#[test]
+fn test_sparse_anchor_resonance_guard_and_missing_model_pole_rejection() {
+    // 1. Sparse external atom (`87Rb` with ONLY `5S1/2` and `6P3/2` anchors, NO `series` and NO
+    // `5P3/2` base anchor): the higher-shell guard must still inspect explicit `low_n_anchors`
+    // in `(lp, jp)` independently of `n_guess +- 1`.
+    let full_rb = load_atom("87Rb").unwrap();
+    let full_qd = full_rb.quantum_defects.as_ref().unwrap();
+    let e_5s_cm = full_qd.low_n_anchors["5S1/2"].0;
+    let e_6p32_cm = full_qd.low_n_anchors["6P3/2"].0;
+
+    let mut sparse = full_rb.clone();
+    sparse.quantum_defects = Some(crate::atoms::QuantumDefectTable {
+        source: "sparse external anchor test".to_string(),
+        convention: crate::atoms::RitzConvention::IterativeNStar,
+        n_min_by_series: BTreeMap::new(),
+        series_meta: BTreeMap::new(),
+        series: BTreeMap::new(),
+        low_n_anchors: BTreeMap::from([
+            ("5S1/2".to_string(), (e_5s_cm, "sparse test".to_string())),
+            ("6P3/2".to_string(), (e_6p32_cm, "sparse test".to_string())),
+        ]),
+        low_n_anchor_unc_cm: BTreeMap::new(),
+    });
+
+    let edges = FeDvr::graded_edges(55.0, 8, 6, 0.005, 6.0, 1.4);
+    let grid = FeDvr::new(edges, 7, true);
+    let g_k = grid.build_poisson_kernels(6);
+    let core = load_or_solve_core_znet(37, 1, &grid, &g_k, None).unwrap();
+    let build_rb = |data: AtomData| {
+        let mut atom = AlkaliAtom {
+            data,
+            grid: grid.clone(),
+            g_k: g_k.clone(),
+            core: core.clone(),
+            rho_by_lj: BTreeMap::new(),
+            low_spec: BTreeMap::new(),
+            h_by_lj: BTreeMap::new(),
+            h_df_by_lj: BTreeMap::new(),
+            rho_dfcp_by_lj: BTreeMap::new(),
+            f_spec: CachedFChannels::default(),
+            calibrate_brueckner: true,
+            cache_dir: None,
+        };
+        atom.calibrate_low_channels();
+        atom
+    };
+
+    let rb_sparse = build_rb(sparse);
+    let wl_6p32 = omega_au_to_wavelength_nm(
+        (rb_sparse.level(6, 1, 1.5).energy_au - rb_sparse.level(5, 0, 0.5).energy_au).abs(),
+    );
+    let p_exact = rb_sparse.polarizability(5, 0, 0.5, None, wl_6p32);
+    assert_eq!(
+        p_exact.method, "sternheimer_rpa_unresolved_pole",
+        "sparse 87Rb with only 5S1/2 + 6P3/2 must reject exact 6P3/2 resonance ({wl_6p32} nm), got {:?}",
+        p_exact
+    );
+    assert!(p_exact.alpha_scalar_au.is_infinite() && p_exact.check_finite().is_err());
+    assert!(p_exact.methods.contains(&Method::StoredCatalog));
+
+    // 2. When an uncalibrated higher-shell anchor lies halfway between two model eigenvalues so
+    // `find_bloch_model_pole_near` cannot establish a model pole within `+-0.45` level spacing,
+    // the guard must explicitly reject as `sternheimer_rpa_unresolved_model_pole_band` rather
+    // than fabricating an approximate offset.
+    let mut shifted = full_rb.clone();
+    let e_6p_au = -e_6p32_cm / HA_TO_CM;
+    let e_7p_au = -full_qd.low_n_anchors["7P3/2"].0 / HA_TO_CM;
+    let e_mid_cm = -0.5 * (e_6p_au + e_7p_au) * HA_TO_CM;
+    shifted
+        .quantum_defects
+        .as_mut()
+        .unwrap()
+        .low_n_anchors
+        .insert("6P3/2".to_string(), (e_mid_cm, "synthetic mid-gap anchor".to_string()));
+    let rb_shifted = build_rb(shifted);
+    let e_5s_au = rb_shifted.level(5, 0, 0.5).energy_au;
+    let e_mid_au = rb_shifted.level(6, 1, 1.5).energy_au;
+    let wl_near_mid = omega_au_to_wavelength_nm((e_mid_au - e_5s_au).abs() + 1.0e-4);
+    let p_unest = rb_shifted.polarizability(5, 0, 0.5, None, wl_near_mid);
+    assert_eq!(
+        p_unest.method, "sternheimer_rpa_unresolved_model_pole_band",
+        "unestablished model pole must reject explicitly, got {:?}",
+        p_unest
+    );
+    assert!(p_unest.alpha_scalar_au.is_nan() && p_unest.check_finite().is_err());
+    assert!(
+        p_unest
+            .calibration_energy_caveat
+            .as_deref()
+            .is_some_and(|c| c.contains("open-boundary model pole could not be established")),
+        "expected explicit unestablished-pole caveat, got {:?}",
+        p_unest.calibration_energy_caveat
+    );
+}
+
+#[test]
+fn test_supplied_anchor_uncertainties_preserved_in_catalog_and_solve() {
+    // 1. Embedded catalog sourced anchor uncertainties (`133Cs 6P1/2` has `1.402e-6 cm^-1` in JSON)
+    // must be preserved in `low_n_anchor_unc_cm`, survive JSON round-trip, and be used directly
+    // by `alkali_level_unc` rather than overwritten by a coarser `1e-4 cm^-1` floor.
+    let cs_data = load_atom("133Cs").unwrap();
+    let cs_qd = cs_data.quantum_defects.as_ref().unwrap();
+    let u_6p1_stored = cs_qd
+        .low_n_anchor_unc_cm
+        .get("6P1/2")
+        .copied()
+        .expect("133Cs 6P1/2 uncertainty must be preserved from atoms/133Cs.json");
+    assert!(
+        (u_6p1_stored - 1.4022870121066046e-6).abs() < 1.0e-12,
+        "unexpected 133Cs 6P1/2 anchor unc: {u_6p1_stored}"
+    );
+    let cs_rt: AtomData = serde_json::from_str(&serde_json::to_string(&cs_data).unwrap()).unwrap();
+    assert_eq!(
+        cs_rt.quantum_defects.as_ref().unwrap().low_n_anchor_unc_cm.get("6P1/2").copied(),
+        Some(u_6p1_stored)
+    );
+    let lv_6p1 = AlkaliLevel {
+        species: "133Cs".to_string(),
+        n: 6,
+        l: 1,
+        j: 0.5,
+        energy_au: -cs_qd.low_n_anchors["6P1/2"].0 / HA_TO_CM,
+        binding_energy_cm: cs_qd.low_n_anchors["6P1/2"].0,
+        binding_energy_ghz: cs_qd.low_n_anchors["6P1/2"].0 * fugu_core::constants::CM_TO_GHZ,
+        nu: 2.329,
+        quantum_defect: 3.671,
+        hyperfine: None,
+        method: "calibrated_anchor".to_string(),
+        methods: vec![Method::StoredCatalog],
+    };
+    let u_lv = crate::uncertainty::alkali_level_unc(&cs_data, &lv_6p1);
+    assert!(
+        (u_lv.binding_energy_cm_unc - u_6p1_stored).abs() < 1.0e-12,
+        "alkali_level_unc must use supplied 133Cs 6P1/2 sigma ({u_6p1_stored}), got {}",
+        u_lv.binding_energy_cm_unc
+    );
+
+    // 2. `SolveProblem` (`measured_assisted`) must propagate `TrainingLevel.uncertainty_cm` into
+    // both `SolveTask::Level` and `SolveTask::Polarizability` (`calibration_energy_unc_au`).
+    let na_data = load_atom("23Na").unwrap();
+    let na_qd = na_data.quantum_defects.as_ref().unwrap();
+    let run_problem = |sigma_cm: f64| -> (f64, f64) {
+        let mut species = BTreeMap::new();
+        species.insert(
+            "X".to_string(),
+            crate::solve::ProblemSpecies {
+                z: 11,
+                mass_amu: na_data.mass_amu.value,
+                mass_number: Some(23),
+                charge: 0,
+                valence_electrons: 1,
+                nuclear_radius_fm: None,
+                nuclear_radius_unc_fm: None,
+                nuclear_spin_i: Some(1.5),
+                nuclear_mu_n: None,
+                nuclear_q_barn: None,
+                ip_cm: Some(na_data.ip_cm.value),
+                training_levels: vec![
+                    crate::solve::TrainingLevel {
+                        n: 3,
+                        l: 0,
+                        s: None,
+                        j: 0.5,
+                        binding_energy_cm: na_qd.low_n_anchors["3S1/2"].0,
+                        uncertainty_cm: Some(sigma_cm),
+                    },
+                    crate::solve::TrainingLevel {
+                        n: 3,
+                        l: 1,
+                        s: None,
+                        j: 0.5,
+                        binding_energy_cm: na_qd.low_n_anchors["3P1/2"].0,
+                        uncertainty_cm: Some(sigma_cm),
+                    },
+                    crate::solve::TrainingLevel {
+                        n: 3,
+                        l: 1,
+                        s: None,
+                        j: 1.5,
+                        binding_energy_cm: na_qd.low_n_anchors["3P3/2"].0,
+                        uncertainty_cm: Some(sigma_cm),
+                    },
+                ],
+                self_energy_model: crate::solve::SelfEnergyModel::ZoraBrueckner,
+            },
+        );
+        let prob = crate::solve::SolveProblem {
+            schema_version: 1,
+            mode: crate::solve::SolveMode::MeasuredAssisted,
+            hyperfine_policy: crate::solve::HyperfinePolicy::ElectronicFactorsOnly,
+            species,
+            tasks: vec![
+                crate::solve::SolveTask::Level {
+                    id: "lv_3p1".to_string(),
+                    species: "X".to_string(),
+                    n: 3,
+                    l: 1,
+                    s: None,
+                    j: 0.5,
+                },
+                crate::solve::SolveTask::Polarizability {
+                    id: "pol_3s".to_string(),
+                    species: "X".to_string(),
+                    n: 3,
+                    l: 0,
+                    j: 0.5,
+                    wavelength_nm: 590.5,
+                },
+            ],
+        };
+        let out = crate::solve::execute_solve_problem(&prob).unwrap();
+        let lv_unc = out.results[0].sigma["binding_energy_cm_unc"].as_f64().unwrap();
+        let pol_unc = out.results[1].sigma["alpha_scalar_au_unc"].as_f64().unwrap();
+        (lv_unc, pol_unc)
+    };
+    let (lv_lo, pol_lo) = run_problem(1.0e-3);
+    let (lv_hi, pol_hi) = run_problem(2.0);
+    assert!((lv_lo - 1.0e-3).abs() < 1.0e-12 && (lv_hi - 2.0).abs() < 1.0e-12);
+    assert!(
+        pol_hi > 5.0 * pol_lo,
+        "larger TrainingLevel.uncertainty_cm must propagate into near-resonance polarizability sigma: lo={pol_lo:.6e} hi={pol_hi:.6e}"
+    );
 }

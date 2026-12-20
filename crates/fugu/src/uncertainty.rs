@@ -319,17 +319,28 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
 
     let (eb_unc, basis, caveat, components) = match lv.method.as_str() {
         "calibrated_anchor" => {
-            let n_g = data.n_base(0);
-            let u = if lv.n == n_g && lv.l == 0 {
-                ip_unc.max(1.0e-5)
-            } else if lv.n == n_g && lv.l == 1 {
-                ip_unc.max(1.0e-4)
+            let lbl = format!("{}{}{}/2", lv.n, l_letter(lv.l), (2.0 * lv.j).round() as i32);
+            let supplied_u = data
+                .quantum_defects
+                .as_ref()
+                .and_then(|qd| qd.low_n_anchor_unc_cm.get(&lbl).copied())
+                .filter(|u| u.is_finite() && *u >= 0.0);
+            let (u, basis) = if let Some(u_sup) = supplied_u {
+                (u_sup, "propagated supplied spectroscopic anchor uncertainty".to_string())
             } else {
-                ip_unc.max(5.0e-3)
+                let n_g = data.n_base(0);
+                let u = if lv.n == n_g && lv.l == 0 {
+                    ip_unc.max(1.0e-5)
+                } else if lv.n == n_g && lv.l == 1 {
+                    ip_unc.max(1.0e-4)
+                } else {
+                    ip_unc.max(5.0e-3)
+                };
+                (u, "propagated NIST/Steck spectroscopic anchor uncertainty".to_string())
             };
             (
                 u,
-                "propagated NIST/Steck spectroscopic anchor uncertainty".to_string(),
+                basis,
                 None,
                 UncertaintyComponents {
                     input_unc: Some(u),

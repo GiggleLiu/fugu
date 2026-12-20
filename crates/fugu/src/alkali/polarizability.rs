@@ -109,6 +109,140 @@ pub(super) fn refine_bloch_bound_state(
     Some((e_cur, vec_out))
 }
 
+/// Locate the open-boundary Bloch-operator eigenvalue `E_model` of `h_base_ch` near
+/// `e_near_mu` inside `[lo_mu, hi_mu]` independently of any dipole matrix element.
+///
+/// The symmetric matrix `H_eff(E) = h_base_ch - (m_b / (2 w_b)) * (u'(E)/u(E) + kap_r) |N><N|`
+/// satisfies `d(lambda_k)/dE = -alpha(E) <= 0` (`alpha = (m_b/w_b) * (v_N/u)^2 * ext_l2`), so
+/// `phi(E) = lambda_nearest(E) - E` is continuously strictly decreasing with slope `-(1 + alpha) <= -1`
+/// across every true open-boundary eigenvalue (even across outer-boundary zeros `u(E) = 0`, by
+/// Cauchy interlacing of the rank-1 boundary update).
+///
+/// Runs exact Bloch-Newton first and, if that fails to converge, falls back to bracketed
+/// bisection on the continuous `phi(a) >= 0 >= phi(b)` crossing inside `[lo_mu, hi_mu]`.
+/// Returns `None` if no verified open-boundary eigenvalue exists within `[lo_mu, hi_mu]`.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn find_bloch_model_pole_near(
+    h_base_ch: &Mat<f64>,
+    n_in: usize,
+    w_b: f64,
+    m_b: f64,
+    kap_r: f64,
+    lp: usize,
+    r_ext: f64,
+    ad_out: f64,
+    aq_out: f64,
+    z_net_f: f64,
+    e_near_mu: f64,
+    lo_mu: f64,
+    hi_mu: f64,
+    gap_mu: f64,
+) -> Option<f64> {
+    if !(lo_mu.is_finite() && hi_mu.is_finite() && lo_mu < hi_mu && gap_mu > 0.0) {
+        return None;
+    }
+
+    let eval_phi = |e_val: f64| -> Option<(f64, f64)> {
+        let (u_e, up_e, ext_e) = fugu_core::numerov::outer_boundary_uv_norm_numerov_znet(
+            e_val, lp, r_ext, ad_out, aq_out, z_net_f,
+        );
+        if !u_e.is_finite() || !up_e.is_finite() || u_e.abs() < 1.0e-8 {
+            return None;
+        }
+        let mut h_eff = h_base_ch.clone();
+        h_eff[(n_in, n_in)] -= (0.5 * m_b / w_b) * (up_e / u_e + kap_r);
+        let (ev_e, ec_e) = crate::linalg::symmetric_eigen(&h_eff);
+        let (idx_k, &lam_k) = ev_e
+            .iter()
+            .enumerate()
+            .filter(|(_, &ev)| ev < 0.0)
+            .min_by(|(_, a), (_, b)| (**a - e_val).abs().total_cmp(&(**b - e_val).abs()))?;
+        let v_n = ec_e[(n_in, idx_k)];
+        let alpha_ext = (m_b / w_b) * (v_n / u_e).powi(2) * ext_e.max(0.0);
+        Some((lam_k - e_val, alpha_ext))
+    };
+
+    // 1. Fast quadratic symmetric Bloch-Newton from `e_near_mu`.
+    let mut e_cur = e_near_mu.clamp(lo_mu, hi_mu);
+    for _ in 0..8 {
+        let Some((phi, alpha_ext)) = eval_phi(e_cur) else {
+            let nudged = (e_cur + 1.0e-5 * gap_mu).clamp(lo_mu, hi_mu);
+            if (nudged - e_cur).abs() < 1.0e-13 {
+                break;
+            }
+            e_cur = nudged;
+            continue;
+        };
+        let delta_e = phi / (1.0 + alpha_ext);
+        if !delta_e.is_finite() {
+            break;
+        }
+        if phi.abs() < 1.0e-11 || (delta_e.abs() < 1.0e-12 && phi.abs() < 1.0e-8) {
+            let root = e_cur + delta_e;
+            if root >= lo_mu && root <= hi_mu {
+                return Some(root);
+            }
+            break;
+        }
+        let e_next = (e_cur + delta_e).clamp(lo_mu, hi_mu);
+        if (e_next - e_cur).abs() < 1.0e-13 {
+            break;
+        }
+        e_cur = e_next;
+    }
+
+    // 2. Guaranteed bracketed bisection fallback on `phi(a) >= 0 >= phi(b)`.
+    // Between consecutive eigenvalues `phi(E)` jumps from `< 0` to `> 0`, never from `> 0` to `< 0`,
+    // so every downward crossing `phi(a) >= 0 && phi(b) <= 0` brackets a true open-boundary root.
+    const N_SCAN: usize = 8;
+    let mut samples: Vec<(f64, f64)> = Vec::with_capacity(N_SCAN + 1);
+    for k in 0..=N_SCAN {
+        let frac = (k as f64) / (N_SCAN as f64);
+        let e_s = lo_mu + frac * (hi_mu - lo_mu);
+        if let Some((phi_s, _)) = eval_phi(e_s) {
+            if phi_s.abs() < 1.0e-11 {
+                return Some(e_s);
+            }
+            samples.push((e_s, phi_s));
+        }
+    }
+    let mut best_bracket: Option<(f64, f64, f64)> = None;
+    for w in samples.windows(2) {
+        let (e_a, phi_a) = w[0];
+        let (e_b, phi_b) = w[1];
+        if phi_a >= 0.0 && phi_b <= 0.0 {
+            let mid_dist = (0.5 * (e_a + e_b) - e_near_mu).abs();
+            if best_bracket.as_ref().is_none_or(|(_, _, d)| mid_dist < *d) {
+                best_bracket = Some((e_a, e_b, mid_dist));
+            }
+        }
+    }
+    let (mut a, mut b, _) = best_bracket?;
+    let eval_pt = |e_try: f64| eval_phi(e_try).map(|(p, _)| (e_try, p));
+    for _ in 0..48 {
+        let mid = 0.5 * (a + b);
+        if b - a < 1.0e-11 * gap_mu.max(1.0) {
+            return Some(mid);
+        }
+        let (e_m, phi_m) = eval_pt(mid)
+            .or_else(|| eval_pt(a + 0.37 * (b - a)))
+            .or_else(|| eval_pt(a + 0.63 * (b - a)))?;
+        if phi_m.abs() < 1.0e-11 {
+            return Some(e_m);
+        }
+        if phi_m > 0.0 {
+            a = e_m;
+        } else {
+            b = e_m;
+        }
+    }
+    let mid = 0.5 * (a + b);
+    if b - a < 1.0e-10 * gap_mu.max(1.0) {
+        return Some(mid);
+    }
+    eval_phi(mid).and_then(|(phi_m, _)| (phi_m.abs() < 1.0e-8).then_some(mid))
+}
+
 /// Output of the unified continuum-complete low-`n` Bloch-Whittaker FE-DVR Sternheimer + RPA solver.
 #[derive(Debug, Clone)]
 pub(crate) struct LowNSternheimerOut {
@@ -1290,15 +1424,35 @@ impl AlkaliAtom {
                     res_m
                 };
 
-                // Guard unpinned higher-shell measured/Ritz resonances (`n > n_base(lp)`) in
-                // calibrated multi-electron atoms independently of dipole strength: locate the
-                // exact open-boundary Bloch model eigenvalue `E_model(n_near)` via analytic
-                // R-matrix Newton on `M(E) z = e_{n_in}` (zero dependence on `rhs_ext`), reject
-                // exact catalog poles (`det_known < 1e-13`) as `unresolved_pole`, reject the
-                // finite-detuning model-vs-catalog disagreement band as `unresolved_model_pole_band`,
-                // and propagate `model_pole_unc_au` + catalog provenance outside that band.
+                // Guard unpinned measured/Ritz resonances (`n > n_base(lp)`, or `n >= n_base(lp)`
+                // when the base channel itself is not calibrated in `H`) independently of dipole
+                // strength: scan all explicit `low_n_anchors` in `(lp, jp)` plus the local Ritz
+                // bracket `n_guess +- 1`, locate `E_model(n_near)` via symmetric Bloch-operator
+                // Newton + bracketed bisection on `H_eff(E) = h_base_ch + bloch_diag(E) |N><N|`,
+                // reject exact catalog poles (`det_known < 1e-13`) as `unresolved_pole`, reject
+                // the finite-detuning model-vs-catalog disagreement band (or any unestablished
+                // model pole) as `unresolved_model_pole_band`, and propagate `model_pole_unc_au`
+                // + catalog provenance outside that band.
                 if let Some(ref h_base_ch) = h_core_shifted {
                     let n_base_lp = self.data.n_base(lp);
+                    let min_unpinned_n = if self.channel_uses_calibrated_target(lp, jp) {
+                        n_base_lp + 1
+                    } else {
+                        n_base_lp
+                    };
+                    let ch_suffix = format!("{}{}/2", l_letter(lp), (2.0 * jp).round() as i32);
+                    let mut explicit_anchor_ns: Vec<usize> = Vec::new();
+                    if let Some(qd) = &self.data.quantum_defects {
+                        for key in qd.low_n_anchors.keys() {
+                            if let Some(prefix) = key.strip_suffix(&ch_suffix) {
+                                if let Ok(n_u) = prefix.parse::<usize>() {
+                                    if n_u >= min_unpinned_n {
+                                        explicit_anchor_ns.push(n_u);
+                                    }
+                                }
+                            }
+                        }
+                    }
                     let lv_base_lp = self.level(n_base_lp, lp, jp);
                     let delta_est = n_base_lp as f64 - lv_base_lp.nu;
                     let e_branches: [(f64, f64); 2] =
@@ -1311,12 +1465,17 @@ impl AlkaliAtom {
                         let e_ev_phys = e_ev / freq_scale;
                         let nu_ev = z_net_f / (-2.0 * e_ev_phys).sqrt();
                         let n_guess = (nu_ev + delta_est).round() as isize;
-                        let mut nearest: Option<(f64, usize, f64, f64, Vec<Method>)> = None;
+                        let mut cand_ns = explicit_anchor_ns.clone();
                         for n_cand in (n_guess - 1)..=(n_guess + 1) {
-                            if n_cand <= n_base_lp as isize {
-                                continue;
+                            if n_cand >= min_unpinned_n as isize {
+                                let n_u = n_cand as usize;
+                                if !cand_ns.contains(&n_u) {
+                                    cand_ns.push(n_u);
+                                }
                             }
-                            let n_u = n_cand as usize;
+                        }
+                        let mut nearest: Option<(f64, usize, f64, f64, Vec<Method>)> = None;
+                        for n_u in cand_ns {
                             let lv_c = self.level(n_u, lp, jp);
                             if !lv_c.method.starts_with("calibrated_") {
                                 continue;
@@ -1339,76 +1498,30 @@ impl AlkaliAtom {
                                 let e_near_mu = e_near_phys * freq_scale;
                                 if e_near_mu < -1.0e-4 * z_net_f * z_net_f {
                                     Method::extend(&mut guard_methods, lv_methods);
-                                    // Dipole-independent exact Bloch-operator Newton search for
-                                    // the corresponding open-boundary eigenvalue `E_model(n_near)`:
-                                    // `H_eff(E) = H_free + bloch_diag(E) |N><N|` is real symmetric
-                                    // with `d(lambda_k)/dE = -alpha <= 0` (`alpha = (m_b/w_b) * (v_N/u_b)^2 * ext_l2`),
-                                    // so `E_next = E + (lambda_k(E) - E) / (1 + alpha)` has slope
-                                    // `-(1 + alpha) <= -1` and converges quadratically for both
-                                    // confined low-n and diffuse high-n states (zero dipole dependence).
                                     let gap_mu =
                                         (z_net_f * z_net_f / nu_near.max(1.0).powi(3)) * freq_scale;
                                     let lo_mu = e_near_mu - 0.45 * gap_mu;
                                     let hi_mu = (e_near_mu + 0.45 * gap_mu)
                                         .min(-1.0e-4 * z_net_f * z_net_f);
-                                    let mut e_cur = e_near_mu;
-                                    let mut e_model_mu: Option<f64> = None;
-                                    for _ in 0..8 {
-                                        let (u_e, up_e, ext_e) =
-                                            fugu_core::numerov::outer_boundary_uv_norm_numerov_znet(
-                                                e_cur, lp, r_ext, ad_out, aq_out, z_net_f,
-                                            );
-                                        if !u_e.is_finite() || !up_e.is_finite() {
-                                            break;
-                                        }
-                                        if u_e.abs() < 1.0e-8 {
-                                            e_cur = (e_cur + 1.0e-5 * gap_mu).clamp(lo_mu, hi_mu);
-                                            continue;
-                                        }
-                                        let mut h_eff = h_base_ch.clone();
-                                        h_eff[(n_in, n_in)] -=
-                                            (0.5 * m_b / w_b) * (up_e / u_e + kap_r);
-                                        let (ev_e, ec_e) = crate::linalg::symmetric_eigen(&h_eff);
-                                        let Some((idx_k, &lam_k)) = ev_e
-                                            .iter()
-                                            .enumerate()
-                                            .filter(|(_, &ev)| ev < 0.0)
-                                            .min_by(|(_, a), (_, b)| {
-                                                (**a - e_cur).abs().total_cmp(&(**b - e_cur).abs())
-                                            })
-                                        else {
-                                            break;
-                                        };
-                                        let v_n = ec_e[(n_in, idx_k)];
-                                        let alpha_ext =
-                                            (m_b / w_b) * (v_n / u_e).powi(2) * ext_e.max(0.0);
-                                        let delta_e = (lam_k - e_cur) / (1.0 + alpha_ext);
-                                        if !delta_e.is_finite() {
-                                            break;
-                                        }
-                                        if delta_e.abs() < 1.0e-12
-                                            || (lam_k - e_cur).abs() < 1.0e-12
-                                        {
-                                            e_model_mu = Some(e_cur + delta_e);
-                                            break;
-                                        }
-                                        let e_next = (e_cur + delta_e).clamp(lo_mu, hi_mu);
-                                        if (e_next - e_cur).abs() < 1.0e-13 {
-                                            break;
-                                        }
-                                        e_cur = e_next;
-                                    }
-                                    let (e_model_phys, pole_offset_phys) = match e_model_mu {
-                                        Some(em) => {
-                                            let em_p = em / freq_scale;
-                                            (em_p, (em_p - e_near_phys).abs())
-                                        }
-                                        None => {
-                                            let off = 0.05 * gap_mu / freq_scale;
-                                            (e_near_phys, off)
-                                        }
-                                    };
                                     min_detuning_au = min_detuning_au.min(det_known * freq_scale);
+                                    let Some(em) = find_bloch_model_pole_near(
+                                        h_base_ch, n_in, w_b, m_b, kap_r, lp, r_ext, ad_out,
+                                        aq_out, z_net_f, e_near_mu, lo_mu, hi_mu, gap_mu,
+                                    ) else {
+                                        let lbl_near = format!("{n_near}{ch_suffix}");
+                                        let cav = format!(
+                                            "detuning {det_known:.2e} Ha from uncalibrated {lbl_near}: open-boundary model pole could not be established within +-0.45 level spacing"
+                                        );
+                                        if model_band_reject
+                                            .as_ref()
+                                            .is_none_or(|(d, _)| det_known < *d)
+                                        {
+                                            model_band_reject = Some((det_known, cav));
+                                        }
+                                        continue;
+                                    };
+                                    let e_model_phys = em / freq_scale;
+                                    let pole_offset_phys = (e_model_phys - e_near_phys).abs();
                                     let band_lo =
                                         e_near_phys.min(e_model_phys) - 0.5 * pole_offset_phys;
                                     let band_hi =
@@ -1417,12 +1530,7 @@ impl AlkaliAtom {
                                         && e_ev_phys >= band_lo
                                         && e_ev_phys <= band_hi
                                     {
-                                        let lbl_near = format!(
-                                            "{}{}{}/2",
-                                            n_near,
-                                            l_letter(lp),
-                                            (2.0 * jp).round() as i32
-                                        );
+                                        let lbl_near = format!("{n_near}{ch_suffix}");
                                         let cav = format!(
                                             "detuning {det_known:.2e} Ha from uncalibrated {lbl_near} lies within model-vs-catalog pole-shift band ({pole_offset_phys:.2e} Ha)"
                                         );

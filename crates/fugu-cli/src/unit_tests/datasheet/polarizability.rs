@@ -29,6 +29,7 @@ fn ion_atom() -> AlkaliAtom {
                 )
             })
             .collect(),
+        low_n_anchor_unc_cm: Default::default(),
     });
     atom
 }

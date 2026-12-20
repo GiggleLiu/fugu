@@ -78,6 +78,7 @@ pub struct SeriesMeta {
 
 /// Published or computed Ritz quantum-defect series and low-`n` calibration anchors for an alkali atom or ion.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(from = "QuantumDefectTableWire")]
 pub struct QuantumDefectTable {
     pub source: String,
     #[serde(default)]
@@ -90,10 +91,13 @@ pub struct QuantumDefectTable {
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub series_meta: BTreeMap<String, SeriesMeta>,
     /// Nonempty lists of coefficients in increasing even order, starting with d0.
-    #[serde(deserialize_with = "deserialize_series")]
     pub series: BTreeMap<String, Vec<f64>>,
-    #[serde(default, deserialize_with = "deserialize_anchors")]
+    #[serde(default)]
     pub low_n_anchors: BTreeMap<String, (f64, String)>,
+    /// Optional 1-sigma binding-energy uncertainty (`cm^-1`) per `low_n_anchors` key,
+    /// preserved from sourced `atoms/*.json` anchors or `SolveProblem` training levels.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub low_n_anchor_unc_cm: BTreeMap<String, f64>,
 }
 
 // Decode provenance-bearing inputs while retaining the existing numeric API.
@@ -101,6 +105,65 @@ pub struct QuantumDefectTable {
 struct CatalogDatum {
     value: f64,
     source: String,
+    #[serde(default)]
+    uncertainty: Option<f64>,
+}
+
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum AnchorWire {
+    Legacy(f64, String),
+    Sourced(CatalogDatum),
+}
+
+#[derive(Deserialize)]
+struct QuantumDefectTableWire {
+    source: String,
+    #[serde(default)]
+    convention: RitzConvention,
+    #[serde(default)]
+    n_min_by_series: BTreeMap<String, usize>,
+    #[serde(default)]
+    series_meta: BTreeMap<String, SeriesMeta>,
+    #[serde(deserialize_with = "deserialize_series")]
+    series: BTreeMap<String, Vec<f64>>,
+    #[serde(default)]
+    low_n_anchors: BTreeMap<String, AnchorWire>,
+    #[serde(default)]
+    low_n_anchor_unc_cm: BTreeMap<String, f64>,
+}
+
+impl From<QuantumDefectTableWire> for QuantumDefectTable {
+    fn from(wire: QuantumDefectTableWire) -> Self {
+        let mut low_n_anchors = BTreeMap::new();
+        let mut low_n_anchor_unc_cm: BTreeMap<String, f64> = wire
+            .low_n_anchor_unc_cm
+            .into_iter()
+            .filter(|(_, u)| u.is_finite() && *u >= 0.0)
+            .collect();
+        for (key, anchor) in wire.low_n_anchors {
+            match anchor {
+                AnchorWire::Legacy(value, source) => {
+                    low_n_anchors.insert(key, (value, source));
+                }
+                AnchorWire::Sourced(datum) => {
+                    if let Some(u) = datum.uncertainty.filter(|u| u.is_finite() && *u >= 0.0) {
+                        low_n_anchor_unc_cm.entry(key.clone()).or_insert(u);
+                    }
+                    low_n_anchors.insert(key, (datum.value, datum.source));
+                }
+            }
+        }
+        Self {
+            source: wire.source,
+            convention: wire.convention,
+            n_min_by_series: wire.n_min_by_series,
+            series_meta: wire.series_meta,
+            series: wire.series,
+            low_n_anchors,
+            low_n_anchor_unc_cm,
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -134,29 +197,6 @@ where
             Ok((key, entries.into_iter().map(CatalogNumber::value).collect()))
         })
         .collect()
-}
-
-fn deserialize_anchors<'de, D>(deserializer: D) -> Result<BTreeMap<String, (f64, String)>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum Anchor {
-        Legacy(f64, String),
-        Sourced(CatalogDatum),
-    }
-
-    Ok(BTreeMap::<String, Anchor>::deserialize(deserializer)?
-        .into_iter()
-        .map(|(key, anchor)| {
-            let entry = match anchor {
-                Anchor::Legacy(value, source) => (value, source),
-                Anchor::Sourced(datum) => (datum.value, datum.source),
-            };
-            (key, entry)
-        })
-        .collect())
 }
 
 fn deserialize_levels<'de, D>(deserializer: D) -> Result<BTreeMap<String, f64>, D::Error>
@@ -507,6 +547,7 @@ impl AtomData {
             series_meta,
             series,
             low_n_anchors,
+            low_n_anchor_unc_cm: BTreeMap::new(),
         });
         Ok(atom)
     }
