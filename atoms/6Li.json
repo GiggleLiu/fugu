@@ -154,10 +154,12 @@
         43487.1142,
         "NIST ASD / Bushaw et al., PRA 75, 052503 (2007)"
       ],
-      "2P1/2": [
-        28583.494,
-        "NIST ASD"
-      ],
+      "2P1/2": {
+        "value": 28583.817462982024,
+        "uncertainty": 4.000000890119946e-05,
+        "source": "R. Li, Y. Wu, Y. Rui, B. Li, Y. Jiang, L. Ma, H. Wu, Phys. Rev. Lett. 124, 063002 (2020)",
+        "row": "li6.transition_frequency.2s1_2-2p1_2.cog.li2020"
+      },
       "2P3/2": {
         "value": 28583.482138322186,
         "uncertainty": 4.000003560478595e-05,

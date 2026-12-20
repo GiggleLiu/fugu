@@ -1816,29 +1816,9 @@
  },
  "Li": {
   "fail": {
-   "li6.fine_structure_interval.2p.brog1967.via_brown2013": {
-    "expected_sign": 1,
-    "max_rel_err": 0.964626216595591
-   },
-   "li6.fine_structure_interval.2p.brown2013": {
-    "expected_sign": 1,
-    "max_rel_err": 0.9646262834529132
-   },
-   "li6.fine_structure_interval.2p.das2007.via_brown2013": {
-    "expected_sign": 1,
-    "max_rel_err": 0.9646265755108837
-   },
-   "li6.fine_structure_interval.2p.li2020": {
-    "expected_sign": 1,
-    "max_rel_err": 0.9646262883792323
-   },
    "li6.fine_structure_interval.2p.noble2006.via_brown2013": {
     "expected_sign": 1,
-    "max_rel_err": 0.9646269344188931
-   },
-   "li6.fine_structure_interval.2p.sansonetti2011.via_brown2013": {
-    "expected_sign": 1,
-    "max_rel_err": 0.9646263538287688
+    "max_rel_err": 1.8263250894914078e-05
    },
    "li6.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022": {
     "expected_sign": 1,
@@ -1934,39 +1914,31 @@
    },
    "li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020": {
     "expected_sign": 1,
-    "max_rel_err": 2.1704729408280728e-05
+    "max_rel_err": 6.131856705711642e-10
    },
    "li6.transition_frequency.2s1_2_f1_2-2p1_2_f3_2.li2020": {
     "expected_sign": 1,
-    "max_rel_err": 2.170381789392872e-05
+    "max_rel_err": 2.970607249081357e-10
    },
    "li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020": {
     "expected_sign": 1,
-    "max_rel_err": 2.1704735662113195e-05
+    "max_rel_err": 6.083538652248301e-10
    },
    "li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020": {
     "expected_sign": 1,
-    "max_rel_err": 2.1703816537220876e-05
+    "max_rel_err": 3.095029041040654e-10
    },
    "li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.sansonetti2011.via_li2020": {
     "expected_sign": 1,
-    "max_rel_err": 2.170387965549236e-05
-   },
-   "li7.fine_structure_interval.2p.brown2013": {
-    "expected_sign": 1,
-    "max_rel_err": 0.05157451181179718
+    "max_rel_err": 2.463860025184069e-10
    },
    "li7.fine_structure_interval.2p.noble2006.via_brown2013": {
     "expected_sign": 1,
-    "max_rel_err": 0.05155649260121757
-   },
-   "li7.fine_structure_interval.2p.orth1975.via_brown2013": {
-    "expected_sign": 1,
-    "max_rel_err": 0.051562624870156414
+    "max_rel_err": 1.899759423066792e-05
    },
    "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013": {
     "expected_sign": 1,
-    "max_rel_err": 0.05158234193596722
+    "max_rel_err": 8.257403692943705e-06
    },
    "li7.hyperfine_constant.2p1_2.a.huang2013.via_allegrini2022": {
     "expected_sign": 1,
@@ -2151,10 +2123,6 @@
    "li7.polarizability_difference.2s-2p1_2.hunter1991": {
     "expected_sign": -1,
     "max_rel_err": 0.004676491005527187
-   },
-   "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023": {
-    "expected_sign": 1,
-    "max_rel_err": 1.1607560703483752e-06
    }
   },
   "no_answer": []

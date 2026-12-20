@@ -21,5 +21,6 @@
  "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.chwalla2009": "Contradicted by independent measurements that agree with one another: Huang 2016, Huang 2020, Guevara-Bertsch 2026 and Sokolik 2026 all give ...400 to ...402 Hz.",
  "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011": "Contradicted by Guevara-Bertsch 2026 and replaced by the same group's later measurements, Huang 2016 and Huang 2020, which agree with Guevara-Bertsch and Sokolik 2026.",
  "yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016": "Contradicted by independent measurements that agree with one another: Budick 1969 and Kleinert 2016.",
- "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014": "Contradicted by independent measurements that agree with one another: Lindvall 2025 and Steinel 2023."
+ "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.barwood2014": "Contradicted by independent measurements that agree with one another: Lindvall 2025 and Steinel 2023.",
+ "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023": "Contradicted by independent measurements that agree with one another: Li 2020 (446 789 596.1094(8) MHz), Brown 2013 D2 minus 2P fine structure (446 789 596.091(23) MHz, using Sansonetti 2011 and its 2012 erratum), and Sansonetti 2011's own F=3/2 to F'=3/2 line quoted in Li 2020 (within 0.028 MHz of Li 2020) all lie 0.13 to 0.15 MHz above Nasiri 2023's secondary wavenumber copy."
 }

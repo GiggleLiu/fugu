@@ -1740,6 +1740,146 @@ def fitted_series_input(row, atom, series):
     return False
 
 
+def _citation_identities(citation):
+    """Extract {(first_author_surname, volume, page, year), ...} from one citation segment."""
+    if not citation:
+        return set()
+    first_author = citation.split(",")[0].strip()
+    first_author = re.sub(r"\s+et\s+al\.?$", "", first_author, flags=re.I)
+    first_author = re.split(r"\s+and\s+|\s*&\s*", first_author, maxsplit=1, flags=re.I)[0].strip()
+    words = re.findall(r"[A-Za-z][A-Za-z'-]*", first_author)
+    if not words:
+        return set()
+    surname = words[-1].lower()
+    return {
+        (surname, match[1], match[2].lower(), match[3])
+        for match in re.finditer(
+            r"\b(\d+)\s*,\s*([A-Za-z]?\d+)\s*(?:\([A-Za-z]\)\s*)?\(((?:19|20)\d{2})\)",
+            citation,
+        )
+    }
+
+
+def _anchor_table_and_ground(atom):
+    """Return (anchor_table, ground_state_key) for one-valence or divalent catalog atoms."""
+    if atom.get("class") == "divalent":
+        table = (atom.get("mqdt") or {}).get("low_n_levels_cm") or {}
+        ground = next((label for label, val in table.items() if catalog_energy_value(val) == 0.0), None)
+        return table, ground
+    table = (atom.get("quantum_defects") or {}).get("low_n_anchors") or {}
+    ip = atom.get("Ip_cm")
+    ip_val = ip.get("value") if isinstance(ip, dict) else (ip[0] if isinstance(ip, list) and ip else ip)
+    ground = (
+        next((label for label, val in table.items() if abs(catalog_energy_value(val) - ip_val) < 1e-3), None)
+        if isinstance(ip_val, (int, float))
+        else None
+    )
+    return table, ground
+
+
+def _anchor_source_text(entry):
+    if isinstance(entry, dict):
+        return entry.get("source", "")
+    if isinstance(entry, list) and len(entry) > 1:
+        return entry[1]
+    return ""
+
+
+def _base_anchor_matches_citation(source_text, citation):
+    if not source_text or not citation:
+        return False
+    row_idents = {
+        ident
+        for segment in re.split(r"\s*;\s*", citation)
+        for ident in _citation_identities(segment)
+    }
+    if not row_idents:
+        return False
+    source_idents = {
+        ident
+        for segment in re.split(r"\s*;\s*", source_text)
+        for ident in _citation_identities(segment)
+    }
+    return bool(row_idents & source_idents)
+
+
+def _anchor_matches_row_paper(species, state, row, atom, anchor_papers):
+    """True when the catalog anchor for (species, state) comes from the row's paper or origin."""
+    table, _ = _anchor_table_and_ground(atom)
+    if state not in table:
+        return False
+    ported = anchor_papers.get((species, state))
+    if ported and source_paper(row) in ported:
+        return True
+    if ported and not row.get("origin"):
+        return False
+    citation = row.get("origin") or (row.get("source") or {}).get("citation", "")
+    return _base_anchor_matches_citation(_anchor_source_text(table[state]), citation)
+
+
+def _energy_mapping_endpoints(entry):
+    """Return (species, endpoints) for a single-level or two-level catalog energy mapping."""
+    cmd1 = entry.get("cmd") or []
+    minus = entry.get("minus") or {}
+    cmd2 = minus.get("cmd") or []
+    if (
+        len(cmd1) == 3 and len(cmd2) == 3
+        and cmd1[0] == "level" and cmd2[0] == "level"
+        and entry.get("value") in {"energy_cm", "binding_energy_cm"}
+        and minus.get("value") in {"energy_cm", "binding_energy_cm"}
+    ):
+        if cmd1[1] != cmd2[1]:
+            return None
+        return cmd1[1], (cmd1[2], cmd2[2])
+    if (
+        len(cmd1) == 4 and not cmd2
+        and cmd1[0] == "transition"
+        and entry.get("value") in {"frequency_ghz", "wavelength_nm"}
+    ):
+        return cmd1[1], (cmd1[2], cmd1[3])
+    if (
+        len(cmd1) == 3 and not cmd2
+        and cmd1[0] == "level"
+        and entry.get("value") in {"energy_cm", "binding_energy_cm"}
+    ):
+        return cmd1[1], (cmd1[2],)
+    return None
+
+
+def catalog_anchor_input_reason(entry, row, atoms, anchor_papers):
+    """Return catalog_input reason when a mapping echoes a base anchor or derived two-anchor difference."""
+    extracted = _energy_mapping_endpoints(entry)
+    if not extracted:
+        return None
+    species, endpoints = extracted
+    atom = atoms.get(species)
+    if atom is None:
+        return None
+    table, ground = _anchor_table_and_ground(atom)
+    if len(endpoints) == 1:
+        excited = endpoints[0] if endpoints[0] != ground else None
+    else:
+        st1, st2 = endpoints
+        excited = st2 if st1 == ground else (st1 if st2 == ground else None)
+    if excited and excited != ground and excited in table and (species, excited) not in anchor_papers:
+        origin = row.get("origin")
+        citation = origin or (row.get("source") or {}).get("citation", "")
+        if _base_anchor_matches_citation(_anchor_source_text(table[excited]), citation):
+            return (
+                "this row quotes the measurement used by the catalog"
+                if origin
+                else "this row is the source of a catalog number"
+            )
+    if len(endpoints) == 2 and row.get("kind") == "derived":
+        st1, st2 = endpoints
+        if (
+            _anchor_matches_row_paper(species, st1, row, atom, anchor_papers)
+            and _anchor_matches_row_paper(species, st2, row, atom, anchor_papers)
+        ):
+            return "this derived interval is the difference of catalog anchor inputs"
+    return None
+
+
 def catalog_input_mapping(port, datum, atom):
     species, item = port["species"], port["item"]
     category, _, key = item.partition("/")
@@ -1794,10 +1934,12 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
     direct_inputs = {}
     quoted_inputs = set()
     fitted_series = defaultdict(set)
+    anchor_papers = defaultdict(set)
     for port in (energy_provenance or {}).get("ports", []):
         if port["species"] not in atoms:
             continue
         series = port["item"].removeprefix("series/") if port["item"].startswith("series/") else None
+        anchor_state = port["item"].removeprefix("anchor/") if port["item"].startswith("anchor/") else None
         if port["item"] != "Ip_cm":
             quoted_inputs.update(port.get("aliases", []))
         for datum in port["data"]:
@@ -1805,6 +1947,8 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                 direct_inputs.setdefault(datum["row"], (port, datum))
             if series and "order" in datum:
                 fitted_series[port["species"], tuple(datum["paper"])].add(series)
+            if anchor_state:
+                anchor_papers[port["species"], anchor_state].add(tuple(datum["paper"]))
     flagged_frequencies = {}
     reference_isotope_rows = set()
     for row in database["rows"]:
@@ -1928,10 +2072,18 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
             else:
                 add_mapping(row, entry, info)
 
+    # Identify base-anchor echoes and derived two-anchor intervals before `batch_levels` rewrites `level` to `series`.
+    anchor_reasons = {}
+    for entry in (*handwritten, *generated):
+        row = references.get(entry["row"])
+        if row is not None:
+            reason = catalog_anchor_input_reason(entry, row, atoms, anchor_papers)
+            if reason is not None:
+                anchor_reasons[entry["row"]] = reason
     batch_levels([e for e in generated if e['row'] not in reference_isotope_rows], atoms)
     entries = handwritten + sorted(generated, key=lambda e: e["id"])
+    reasons = {}
     if direct_inputs or quoted_inputs or fitted_series or mqdt_sources:
-        reasons = {}
         mapped = {entry["row"] for entry in entries}
         for row_id, row in references.items():
             atom = atoms.get(row["species"])
@@ -1951,13 +2103,14 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                 reasons[row_id] = "the catalog's series parameters were fitted to this paper's levels"
             elif mqdt_sources and mqdt_fit_input(row, mqdt_sources):
                 reasons[row_id] = "the model's parameters come from this paper"
-        for entry in entries:
-            if reason := reasons.get(entry["row"]):
-                if not entry.get("generated", entry.get("require_sigma", False)):
-                    # Recover the handwritten mapping when its catalog port is reverted.
-                    entry["catalog_input_original"] = dict(entry)
-                entry["class"] = "catalog_input"
-                entry.update(basis=reason, judge=False, why_not_judge=reason)
+    for entry in entries:
+        reason = reasons.get(entry["row"]) or anchor_reasons.get(entry["row"])
+        if reason:
+            if not entry.get("generated", entry.get("require_sigma", False)):
+                # Recover the handwritten mapping when its catalog port is reverted.
+                entry["catalog_input_original"] = dict(entry)
+            entry["class"] = "catalog_input"
+            entry.update(basis=reason, judge=False, why_not_judge=reason)
     return {
         **existing,
         "schema_version": 1, "element": database["element"],

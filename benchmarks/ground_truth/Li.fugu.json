@@ -205,8 +205,8 @@
   {
    "id": "li6.fine_structure_interval.2p.li2020",
    "row": "li6.fine_structure_interval.2p.li2020",
-   "class": "fine_structure_interval",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this derived interval is the difference of catalog anchor inputs",
    "cmd": [
     "level",
     "6Li",
@@ -224,8 +224,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this derived interval is the difference of catalog anchor inputs"
   },
   {
    "id": "li6.fine_structure_interval.2p.noble2006.via_brown2013",
@@ -822,8 +823,8 @@
   {
    "id": "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
    "row": "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "6Li",
@@ -835,7 +836,7 @@
    "scale": 1000.0,
    "judge": false,
    "generated": true,
-   "why_not_judge": "disputed measurement, see known_disagreements.json"
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
@@ -1089,8 +1090,8 @@
   {
    "id": "li7.fine_structure_interval.2p.brown2013",
    "row": "li7.fine_structure_interval.2p.brown2013",
-   "class": "fine_structure_interval",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this derived interval is the difference of catalog anchor inputs",
    "cmd": [
     "level",
     "7Li",
@@ -1108,8 +1109,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this derived interval is the difference of catalog anchor inputs"
   },
   {
    "id": "li7.fine_structure_interval.2p.das2007.via_brown2013",
@@ -2625,8 +2627,8 @@
   {
    "id": "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
    "row": "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row quotes the measurement used by the catalog",
    "cmd": [
     "transition",
     "7Li",
@@ -2636,8 +2638,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row quotes the measurement used by the catalog"
   },
   {
    "id": "li7.transition_frequency.2s1_2-2p3_2.cog.brown2013",

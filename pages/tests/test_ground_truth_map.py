@@ -826,3 +826,222 @@ class GroundTruthMapTest(unittest.TestCase):
             self.assertEqual(entry["cmd"], ["transition", "2H", "1S1/2", "2S1/2", "--bound-qed"])
             self.assertIsNone(info)
             self.assertNotIn("sigma", entry)
+
+    def test_derived_interval_of_catalog_anchors_is_informational(self):
+        paper_a = {"identifier": "doi:10.1103/example.2020", "citation": "R. Li et al., PRL 124, 063002 (2020)"}
+        paper_b = {"identifier": "arXiv:1212.2220", "citation": "R. C. Brown et al., PRA 87, 032504 (2013)"}
+        paper_c = {"identifier": "arXiv:1301.9999", "citation": "J. Smith et al., PRA 88, 012345 (2013)"}
+        paper_same_author_diff_paper = {
+            "identifier": "arXiv:1305.9999", "citation": "R. C. Brown et al., PRA 88, 099999 (2013)",
+        }
+        paper_coauthor = {
+            "identifier": "arXiv:1306.9999", "citation": "J. Smith, R. C. Brown, PRA 87, 032504 (2013)",
+        }
+        paper_cross = {"identifier": "arXiv:1302.9999", "citation": "C. J. Sansonetti et al., PRA 88, 022222 (2013)"}
+        self.assertEqual(rules._citation_identities(paper_b["citation"]), {("brown", "87", "032504", "2013")})
+        self.assertEqual(rules._citation_identities(paper_c["citation"]), {("smith", "88", "012345", "2013")})
+        self.assertEqual(
+            rules._citation_identities("Sansonetti et al., PRL 107, 023001 (2011) & PRL 109, 259901(E) (2012)"),
+            {("sansonetti", "107", "023001", "2011"), ("sansonetti", "109", "259901", "2012")},
+        )
+        self.assertEqual(rules._citation_identities("Brown et al. (2013)"), set())
+        atom6 = {
+            "class": "alkali", "nuclear_spin_I": 1.0,
+            "quantum_defects": {"low_n_anchors": {
+                "2P1/2": {"value": 28583.8, "source": paper_a["citation"]},
+                "2P3/2": {"value": 28583.5, "source": paper_a["citation"]},
+            }},
+        }
+        atom7 = {
+            "class": "alkali", "nuclear_spin_I": 1.5,
+            "quantum_defects": {"low_n_anchors": {
+                "2P1/2": [28583.5, "Sansonetti et al., PRL 107, 023001 (2011); Brown et al., PRA 87, 032504 (2013)"],
+                "2P3/2": {"value": 28583.2, "source": paper_b["citation"]},
+            }},
+        }
+        atom7_base = {
+            "class": "alkali", "nuclear_spin_I": 1.5,
+            "quantum_defects": {"low_n_anchors": {
+                "2P1/2": [28583.5, "Sansonetti et al., PRL 107, 023001 (2011); Brown et al., PRA 87, 032504 (2013)"],
+                "2P3/2": [28583.2, "Sansonetti et al., PRL 107, 023001 (2011); Brown et al., PRA 87, 032504 (2013)"],
+            }},
+        }
+        rows = [
+            row("fs6-self", species="6Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_a),
+            row("fs6-indep", species="6Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_b),
+            row("fs7-self", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_b),
+            row("fs7-quoted", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity",
+                source=paper_b, origin="H. Orth et al., Z. Phys. A 273, 221 (1975)"),
+            row("fs7-quoted-same", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity",
+                source=paper_c, origin="R. C. Brown et al., Phys. Rev. A 87, 032504 (2013)"),
+        ]
+        provenance = {"ports": [
+            {"species": "6Li", "item": "anchor/2P1/2", "data": [{"row": "d1", "paper": ["identifier", paper_a["identifier"]], "scale": 1}]},
+            {"species": "6Li", "item": "anchor/2P3/2", "data": [{"row": "d2", "paper": ["identifier", paper_a["identifier"]], "scale": 1}]},
+            {"species": "7Li", "item": "anchor/2P3/2", "data": [{"row": "d2-7", "paper": ["identifier", paper_b["identifier"]], "scale": 1}]},
+        ]}
+        result = rules.build({"element": "Li", "rows": rows}, {}, {"6Li": atom6, "7Li": atom7}, {},
+                             energy_provenance=provenance)
+        by_id = {m["row"]: m for m in result["mappings"]}
+        self.assertFalse(by_id["fs6-self"]["judge"])
+        self.assertEqual(by_id["fs6-self"]["class"], "catalog_input")
+        self.assertFalse(by_id["fs7-self"]["judge"])
+        self.assertEqual(by_id["fs7-self"]["class"], "catalog_input")
+        self.assertFalse(by_id["fs7-quoted-same"]["judge"])
+        self.assertEqual(by_id["fs7-quoted-same"]["class"], "catalog_input")
+        self.assertTrue(by_id["fs6-indep"]["judge"])
+        self.assertTrue(by_id["fs7-quoted"]["judge"])
+
+        # Negative tests on base-anchor citation matching: different author, same author & year
+        # with different volume/page, coauthor-only match, or cross-segment mix all stay judged.
+        neg_rows = [
+            row("fs7-same-year-other-author", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_c),
+            row("fs7-same-author-diff-paper", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_same_author_diff_paper),
+            row("fs7-coauthor", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_coauthor),
+            row("fs7-cross-segment", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_cross),
+        ]
+        neg_result = rules.build({"element": "Li", "rows": neg_rows}, {}, {"7Li": atom7_base}, {})
+        neg_by_id = {m["row"]: m for m in neg_result["mappings"]}
+        for key in neg_by_id:
+            self.assertTrue(neg_by_id[key]["judge"], key)
+
+        # Classification must occur before divalent `batch_levels` rewrites `level` to `series`.
+        div_paper = {"identifier": "doi:10.1103/div.2024", "citation": "A. Doe et al., PRA 109, 012345 (2024)"}
+        div_atom = {
+            "class": "divalent", "nuclear_spin_I": 0.0,
+            "mqdt": {"low_n_levels_cm": {
+                "5_3P0": {"value": 14317.5, "source": div_paper["citation"]},
+                "5_3P1": {"value": 14504.3, "source": div_paper["citation"]},
+            }},
+        }
+        div_rows = [
+            row("div-interval", species="88Sr", quantity="transition_frequency",
+                states=["5s5p 3P0", "5s5p 3P1"], unit="GHz", kind="derived", theory_input=False,
+                convention="states listed [i, f]", source=div_paper),
+            row("div-unsigned", species="88Sr", quantity="transition_frequency",
+                states=["5s5p 3P0", "5s5p 3P1"], unit="GHz", kind="derived", theory_input=False,
+                convention="ordinary transition frequency", source=div_paper),
+            row("div-wavelength", species="88Sr", quantity="wavelength_vacuum",
+                states=["5s5p 3P0", "5s5p 3P1"], unit="nm", kind="derived", theory_input=False,
+                convention="vacuum wavelength", source=div_paper),
+            row("div-e1", species="88Sr", quantity="reduced_e1",
+                states=["5s5p 3P0", "5s5p 3P1"], unit="a.u.", kind="derived", theory_input=False,
+                convention="|<lj||r||l'j'>|", source=div_paper),
+            row("div-extra", species="88Sr", quantity="level_energy",
+                states=["5s6p 3P0"], unit="cm^-1", kind="measured",
+                convention="energy above the 5s2 1S0 ground state", source=paper_c),
+        ]
+        div_prov = {"ports": [
+            {"species": "88Sr", "item": "anchor/5_3P0", "data": [{"row": "p0", "paper": ["identifier", div_paper["identifier"]], "scale": 1}]},
+            {"species": "88Sr", "item": "anchor/5_3P1", "data": [{"row": "p1", "paper": ["identifier", div_paper["identifier"]], "scale": 1}]},
+        ]}
+        div_res = rules.build({"element": "Sr", "rows": div_rows}, {}, {"88Sr": div_atom}, {},
+                              energy_provenance=div_prov)
+        div_by_id = {m["row"]: m for m in div_res["mappings"]}
+        self.assertFalse(div_by_id["div-interval"]["judge"])
+        self.assertEqual(div_by_id["div-interval"]["class"], "catalog_input")
+        self.assertEqual(div_by_id["div-interval"]["minus"]["cmd"][0], "series")
+        self.assertFalse(div_by_id["div-unsigned"]["judge"])
+        self.assertEqual(div_by_id["div-unsigned"]["class"], "catalog_input")
+        self.assertEqual(div_by_id["div-unsigned"]["cmd"][0], "transition")
+        self.assertFalse(div_by_id["div-wavelength"]["judge"])
+        self.assertEqual(div_by_id["div-wavelength"]["class"], "catalog_input")
+        self.assertTrue(div_by_id["div-e1"]["judge"])
+
+    def test_base_anchor_direct_and_quoted_measurements_are_informational(self):
+        nasiri = {"identifier": "https://example.invalid/nasiri", "citation": "S. Nasiri et al., ADNDT 149, 101559 (2023)"}
+        brown = {"identifier": "arXiv:1212.2220", "citation": "R. C. Brown et al., PRA 87, 032504 (2013)"}
+        other = {"identifier": "arXiv:1301.9999", "citation": "J. Smith et al., PRA 88, 012345 (2013)"}
+        atom7 = {
+            "class": "alkali", "nuclear_spin_I": 1.5,
+            "Ip_cm": {"value": 43487.1594},
+            "quantum_defects": {"low_n_anchors": {
+                "2S1/2": [43487.1594, "NIST ASD / Bushaw et al., PRA 75, 052503 (2007)"],
+                "2P1/2": [28583.511295, "Sansonetti et al., PRL 107, 023001 (2011) & PRL 109, 259901(E) (2012); Brown et al., PRA 87, 032504 (2013)"],
+                "2P3/2": {"value": 28583.175953, "source": brown["citation"]},
+            }},
+        }
+        rows = [
+            row("d1-quoted", species="7Li", quantity="transition_frequency",
+                states=["2 2S1/2", "2 2P1/2"], unit="cm^-1", kind="derived", theory_input=False,
+                convention="transition energy (wavenumber), hyperfine centre of gravity",
+                source=nasiri, origin="C. J. Sansonetti et al., Phys. Rev. Lett. 107, 023001 (2011)"),
+            row("d1-erratum", species="7Li", quantity="transition_frequency",
+                states=["2 2S1/2", "2 2P1/2"], unit="MHz", kind="measured",
+                convention="hyperfine centre of gravity",
+                source=nasiri, origin="C. J. Sansonetti et al., Phys. Rev. Lett. 109, 259901(E) (2012)"),
+            row("d1-direct", species="7Li", quantity="transition_frequency",
+                states=["2 2S1/2", "2 2P1/2"], unit="MHz", kind="measured",
+                convention="hyperfine centre of gravity", source=brown),
+            row("d1-indep", species="7Li", quantity="transition_frequency",
+                states=["2 2S1/2", "2 2P1/2"], unit="cm^-1", kind="measured",
+                convention="hyperfine centre of gravity",
+                source=nasiri, origin="L. J. Radziemski et al., Phys. Rev. A 52, 4462 (1995)"),
+            row("d1-hf", species="7Li", quantity="transition_frequency",
+                states=["2 2S1/2 F=1", "2 2P1/2 F=1"], unit="MHz", kind="measured",
+                convention="ordinary frequency",
+                source=nasiri, origin="C. J. Sansonetti et al., Phys. Rev. Lett. 107, 023001 (2011)"),
+            row("fs-sansonetti", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="measured",
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity",
+                source=brown, origin="C. J. Sansonetti et al., Phys. Rev. Lett. 107, 023001 (2011)"),
+        ]
+        prov = {"ports": [
+            {"species": "7Li", "item": "anchor/2P3/2", "data": [{"row": "d2", "paper": ["identifier", brown["identifier"]], "scale": 1}]},
+        ]}
+        res = rules.build({"element": "Li", "rows": rows}, {}, {"7Li": atom7}, {}, energy_provenance=prov)
+        by_id = {m["row"]: m for m in res["mappings"]}
+        self.assertFalse(by_id["d1-quoted"]["judge"])
+        self.assertEqual(by_id["d1-quoted"]["class"], "catalog_input")
+        self.assertEqual(by_id["d1-quoted"]["why_not_judge"], "this row quotes the measurement used by the catalog")
+        self.assertFalse(by_id["d1-erratum"]["judge"])
+        self.assertEqual(by_id["d1-erratum"]["class"], "catalog_input")
+        self.assertEqual(by_id["d1-erratum"]["why_not_judge"], "this row quotes the measurement used by the catalog")
+        self.assertFalse(by_id["d1-direct"]["judge"])
+        self.assertEqual(by_id["d1-direct"]["class"], "catalog_input")
+        self.assertEqual(by_id["d1-direct"]["why_not_judge"], "this row is the source of a catalog number")
+        self.assertTrue(by_id["d1-indep"]["judge"])
+        self.assertTrue(by_id["d1-hf"]["judge"])
+        self.assertTrue(by_id["fs-sansonetti"]["judge"])
+
+        # Divalent single-level base anchor must be classified before `batch_levels` rewrites `level` to `series`.
+        div_atom = {
+            "class": "divalent", "nuclear_spin_I": 0.0,
+            "mqdt": {"low_n_levels_cm": {
+                "5_1S0": 0.0,
+                "5_3P0": [14317.5, "A. Doe et al., PRA 109, 012345 (2024)"],
+            }},
+        }
+        div_rows = [
+            row("div-level-quoted", species="88Sr", quantity="level_energy",
+                states=["5s5p 3P0"], unit="cm^-1", kind="measured",
+                convention="energy above the 5s2 1S0 ground state",
+                source=other, origin="A. Doe et al., Phys. Rev. A 109, 012345 (2024)"),
+            row("div-level-other", species="88Sr", quantity="level_energy",
+                states=["5s6p 3P0"], unit="cm^-1", kind="measured",
+                convention="energy above the 5s2 1S0 ground state", source=other),
+        ]
+        div_res = rules.build({"element": "Sr", "rows": div_rows}, {}, {"88Sr": div_atom}, {})
+        div_by_id = {m["row"]: m for m in div_res["mappings"]}
+        self.assertFalse(div_by_id["div-level-quoted"]["judge"])
+        self.assertEqual(div_by_id["div-level-quoted"]["class"], "catalog_input")
+        self.assertEqual(div_by_id["div-level-quoted"]["cmd"][0], "series")
+        self.assertTrue(div_by_id["div-level-other"]["judge"])

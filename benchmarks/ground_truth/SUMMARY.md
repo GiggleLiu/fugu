@@ -23,17 +23,17 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |lifetime|346|198|177|137|39|1|21|1.27596|77.8%|rel 0.0247232|0|0|64|79|33|—|
 |magic_wavelength|25|5|5|0|5|0|0|713.361|0.0%|rel 0.00466555|0|1|2|0|2|—|
 |other:blockade_radius|1|1|1|1|0|0|0|1.87045|100.0%|rel 0.187045|0|0|0|0|1|—|
-|other:fine_structure_interval|16|31|28|14|14|0|3|2.82894|50.0%|abs 6.23979 MHz|—|—|—|—|—|0|
+|other:fine_structure_interval|16|31|26|19|7|0|5|0.981818|73.1%|abs 0.572736 MHz|—|—|—|—|—|0|
 |other:level_separation|47|47|47|35|12|0|0|0.529888|74.5%|abs 6.75526 MHz|—|—|—|—|—|0|
 |other:magic_frequency|0|1|1|0|1|0|0|2530.27|0.0%|rel 6.86538e-06|0|1|0|0|0|—|
 |other:transition_energy|0|6|6|4|2|0|0|0.703197|66.7%|rel 1.89858e-07|6|0|0|0|0|—|
 |other:wavenumber_vacuum|0|6|6|4|2|0|0|0.74761|66.7%|rel 1.84346e-07|6|0|0|0|0|—|
-|polarizability|62|53|51|34|17|0|2|1.18141|66.7%|rel 0.00467602|0|1|35|14|1|—|
+|polarizability|62|53|51|34|17|0|2|1.18141|66.7%|rel 0.0046875|0|1|35|14|1|—|
 |quantum_defect|159|37|7|7|0|0|30|0|100.0%|rel 0|7|0|0|0|0|—|
 |reduced_e1|0|24|17|15|2|0|7|1.56254|88.2%|rel 0.00482262|0|0|12|4|1|—|
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
 |stark_polarizability|189|167|162|129|33|0|5|0.738398|79.6%|rel 0.0308928|0|0|36|100|26|—|
-|transition_frequency|938|568|374|168|202|4|194|4.67647|45.4%|rel 2.53977e-07|233|121|15|1|0|—|
+|transition_frequency|938|568|373|168|201|4|195|4.61699|45.5%|rel 1.87172e-07|238|115|15|1|0|—|
 |tuneout_wavelength|14|3|2|0|2|0|1|19.1405|0.0%|rel 3.03031e-06|0|2|0|0|0|—|
 
 Unmapped quantities: 137. Unmapped measured rows: 2041.
@@ -166,9 +166,9 @@ Unmapped quantities: 11. Unmapped measured rows: 134.
 |hyperfine_constant|79|92|90|41|49|0|2|7.49619|45.6%|rel 0.0159204|0|0|10|54|26|—|
 |hyperfine_splitting|8|8|7|0|7|0|1|259.789|0.0%|rel 0.0151849|0|0|0|7|0|—|
 |isotope_shift|14|16|12|0|12|0|4|538.458|0.0%|abs 74.3243 MHz|—|—|—|—|—|0|
-|other:fine_structure_interval|11|14|11|1|10|0|3|44078|9.1%|abs 9697.16 MHz|—|—|—|—|—|0|
-|polarizability|3|7|7|6|1|0|0|0.0688415|85.7%|rel 0.0012593|0|1|6|0|0|—|
-|transition_frequency|57|20|14|8|6|0|6|1.92395|57.1%|rel 3.6876e-08|8|6|0|0|0|—|
+|other:fine_structure_interval|11|14|9|6|3|0|5|2.17216|66.7%|abs 0.0830149 MHz|—|—|—|—|—|0|
+|polarizability|3|7|7|6|1|0|0|0.0688589|85.7%|rel 0.00125961|0|1|6|0|0|—|
+|transition_frequency|57|20|13|8|5|0|7|1.14333|61.5%|rel 6.13186e-10|13|0|0|0|0|—|
 
 Unmapped quantities: 10. Unmapped measured rows: 62.
 

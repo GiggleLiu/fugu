@@ -42,8 +42,8 @@
 <text x="683" y="143" text-anchor="end">17 / 30</text>
 <text x="51" y="175" text-anchor="end" font-weight="bold">Li</text>
 <rect x="63" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Levels · No checks</title></rect>
-<rect x="95" y="157" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Li · Transitions · 8/14</title></rect>
-<rect x="127" y="157" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Li · Intervals · 1/11</title></rect>
+<rect x="95" y="157" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Li · Transitions · 8/13</title></rect>
+<rect x="127" y="157" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Li · Intervals · 6/9</title></rect>
 <rect x="159" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Ionization · No checks</title></rect>
 <rect x="191" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Defects · No checks</title></rect>
 <rect x="223" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Lifetimes · No checks</title></rect>
@@ -58,7 +58,7 @@
 <rect x="511" y="157" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Li · HFS splitting · 0/7</title></rect>
 <rect x="543" y="157" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Li · Isotope shifts · 0/12</title></rect>
 <rect x="575" y="157" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Li · Pairs · No checks</title></rect>
-<text x="683" y="175" text-anchor="end">56 / 141</text>
+<text x="683" y="175" text-anchor="end">61 / 138</text>
 <text x="51" y="207" text-anchor="end" font-weight="bold">Na</text>
 <rect x="63" y="189" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Na · Levels · 26/68</title></rect>
 <rect x="95" y="189" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Na · Transitions · 3/12</title></rect>
@@ -365,7 +365,7 @@
 <rect x="543" y="693" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Yb · Isotope shifts · 35/71</title></rect>
 <rect x="575" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Pairs · 2/3</title></rect>
 <text x="683" y="711" text-anchor="end">339 / 476</text>
-<text x="18" y="770" font-weight="bold">1,379 / 2,534 within 3σ</text>
+<text x="18" y="770" font-weight="bold">1,384 / 2,531 within 3σ</text>
 <rect x="201" y="755" width="18" height="18" rx="3" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"/>
 <text x="225" y="769" font-size="14">No checks</text>
 <rect x="323" y="755" width="18" height="18" rx="3" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"/>
