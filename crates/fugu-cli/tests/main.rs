@@ -3,6 +3,8 @@ pub mod command;
 #[path = "ground_truth/mod.rs"]
 pub mod ground_truth;
 
+#[path = "suites/ab_initio.rs"]
+mod ab_initio;
 #[path = "suites/catalog.rs"]
 mod catalog;
 #[path = "suites/commands.rs"]
