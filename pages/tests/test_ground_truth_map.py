@@ -826,3 +826,50 @@ class GroundTruthMapTest(unittest.TestCase):
             self.assertEqual(entry["cmd"], ["transition", "2H", "1S1/2", "2S1/2", "--bound-qed"])
             self.assertIsNone(info)
             self.assertNotIn("sigma", entry)
+
+    def test_derived_interval_of_catalog_anchors_is_informational(self):
+        paper_a = {"identifier": "doi:10.1103/example.2020", "citation": "R. Li et al., PRL 124, 063002 (2020)"}
+        paper_b = {"identifier": "arXiv:1212.2220", "citation": "R. C. Brown et al., PRA 87, 032504 (2013)"}
+        atom6 = {
+            "class": "alkali", "nuclear_spin_I": 1.0,
+            "quantum_defects": {"low_n_anchors": {
+                "2P1/2": {"value": 28583.8, "source": paper_a["citation"]},
+                "2P3/2": {"value": 28583.5, "source": paper_a["citation"]},
+            }},
+        }
+        atom7 = {
+            "class": "alkali", "nuclear_spin_I": 1.5,
+            "quantum_defects": {"low_n_anchors": {
+                "2P1/2": [28583.5, "Sansonetti et al., PRL 107 (2011); Brown et al., PRA 87 (2013)"],
+                "2P3/2": {"value": 28583.2, "source": paper_b["citation"]},
+            }},
+        }
+        rows = [
+            row("fs6-self", species="6Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_a),
+            row("fs6-indep", species="6Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_b),
+            row("fs7-self", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="derived", theory_input=False,
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity", source=paper_b),
+            row("fs7-quoted", species="7Li", quantity="other:fine_structure_interval",
+                states=["2p 2P1/2", "2p 2P3/2"], unit="MHz", kind="measured",
+                convention="E(2P3/2) - E(2P1/2), hyperfine centres of gravity",
+                source=paper_b, origin="H. Orth et al., Z. Phys. A 273 (1975)"),
+        ]
+        provenance = {"ports": [
+            {"species": "6Li", "item": "anchor/2P1/2", "data": [{"row": "d1", "paper": ["identifier", paper_a["identifier"]], "scale": 1}]},
+            {"species": "6Li", "item": "anchor/2P3/2", "data": [{"row": "d2", "paper": ["identifier", paper_a["identifier"]], "scale": 1}]},
+            {"species": "7Li", "item": "anchor/2P3/2", "data": [{"row": "d2-7", "paper": ["identifier", paper_b["identifier"]], "scale": 1}]},
+        ]}
+        result = rules.build({"element": "Li", "rows": rows}, {}, {"6Li": atom6, "7Li": atom7}, {},
+                             energy_provenance=provenance)
+        by_id = {m["row"]: m for m in result["mappings"]}
+        self.assertFalse(by_id["fs6-self"]["judge"])
+        self.assertEqual(by_id["fs6-self"]["class"], "catalog_input")
+        self.assertFalse(by_id["fs7-self"]["judge"])
+        self.assertEqual(by_id["fs7-self"]["class"], "catalog_input")
+        self.assertTrue(by_id["fs6-indep"]["judge"])
+        self.assertTrue(by_id["fs7-quoted"]["judge"])

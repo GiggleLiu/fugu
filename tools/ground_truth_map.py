@@ -1740,6 +1740,68 @@ def fitted_series_input(row, atom, series):
     return False
 
 
+def _citation_author_year(citation):
+    """Extract (first author surname, 4-digit year) from a citation string, if present."""
+    if not citation:
+        return None
+    years = re.findall(r"\b(?:19|20)\d{2}\b", citation)
+    first_author = citation.split(",")[0].strip()
+    words = re.findall(r"[A-Za-z][A-Za-z'-]*", first_author)
+    if not years or not words:
+        return None
+    return words[-1].lower(), years[-1]
+
+
+def _anchor_matches_row_paper(species, state, row, atom, anchor_papers):
+    """True when the catalog anchor for (species, state) comes from the row's paper."""
+    table = (
+        atom.get("mqdt", {}).get("low_n_levels_cm", {})
+        if atom.get("class") == "divalent"
+        else atom.get("quantum_defects", {}).get("low_n_anchors", {})
+    )
+    if state not in table:
+        return False
+    ported = anchor_papers.get((species, state))
+    if ported:
+        return source_paper(row) in ported
+    entry = table[state]
+    if isinstance(entry, dict):
+        source_text = entry.get("source", "")
+    elif isinstance(entry, list) and len(entry) > 1:
+        source_text = entry[1]
+    else:
+        source_text = ""
+    if row.get("origin") or not source_text:
+        return False
+    author_year = _citation_author_year((row.get("source") or {}).get("citation", ""))
+    if not author_year:
+        return False
+    surname, year = author_year
+    return bool(
+        re.search(rf"\b{re.escape(surname)}\b", source_text, re.I)
+        and re.search(rf"\b{year}\b", source_text)
+    )
+
+
+def derived_anchor_interval_input(entry, row, atoms, anchor_papers):
+    """True when a derived two-level interval subtracts two catalog anchors from the row's paper."""
+    if row.get("kind") != "derived":
+        return False
+    cmd1 = entry.get("cmd") or []
+    cmd2 = (entry.get("minus") or {}).get("cmd") or []
+    if len(cmd1) < 3 or len(cmd2) < 3 or cmd1[0] != "level" or cmd2[0] != "level":
+        return False
+    sp1, st1 = cmd1[1], cmd1[2]
+    sp2, st2 = cmd2[1], cmd2[2]
+    if sp1 != sp2 or sp1 not in atoms:
+        return False
+    atom = atoms[sp1]
+    return (
+        _anchor_matches_row_paper(sp1, st1, row, atom, anchor_papers)
+        and _anchor_matches_row_paper(sp2, st2, row, atom, anchor_papers)
+    )
+
+
 def catalog_input_mapping(port, datum, atom):
     species, item = port["species"], port["item"]
     category, _, key = item.partition("/")
@@ -1794,10 +1856,12 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
     direct_inputs = {}
     quoted_inputs = set()
     fitted_series = defaultdict(set)
+    anchor_papers = defaultdict(set)
     for port in (energy_provenance or {}).get("ports", []):
         if port["species"] not in atoms:
             continue
         series = port["item"].removeprefix("series/") if port["item"].startswith("series/") else None
+        anchor_state = port["item"].removeprefix("anchor/") if port["item"].startswith("anchor/") else None
         if port["item"] != "Ip_cm":
             quoted_inputs.update(port.get("aliases", []))
         for datum in port["data"]:
@@ -1805,6 +1869,8 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                 direct_inputs.setdefault(datum["row"], (port, datum))
             if series and "order" in datum:
                 fitted_series[port["species"], tuple(datum["paper"])].add(series)
+            if anchor_state:
+                anchor_papers[port["species"], anchor_state].add(tuple(datum["paper"]))
     flagged_frequencies = {}
     reference_isotope_rows = set()
     for row in database["rows"]:
@@ -1930,8 +1996,8 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
 
     batch_levels([e for e in generated if e['row'] not in reference_isotope_rows], atoms)
     entries = handwritten + sorted(generated, key=lambda e: e["id"])
+    reasons = {}
     if direct_inputs or quoted_inputs or fitted_series or mqdt_sources:
-        reasons = {}
         mapped = {entry["row"] for entry in entries}
         for row_id, row in references.items():
             atom = atoms.get(row["species"])
@@ -1951,13 +2017,17 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                 reasons[row_id] = "the catalog's series parameters were fitted to this paper's levels"
             elif mqdt_sources and mqdt_fit_input(row, mqdt_sources):
                 reasons[row_id] = "the model's parameters come from this paper"
-        for entry in entries:
-            if reason := reasons.get(entry["row"]):
-                if not entry.get("generated", entry.get("require_sigma", False)):
-                    # Recover the handwritten mapping when its catalog port is reverted.
-                    entry["catalog_input_original"] = dict(entry)
-                entry["class"] = "catalog_input"
-                entry.update(basis=reason, judge=False, why_not_judge=reason)
+    for entry in entries:
+        row = references.get(entry["row"])
+        reason = reasons.get(entry["row"])
+        if reason is None and row is not None and derived_anchor_interval_input(entry, row, atoms, anchor_papers):
+            reason = "this derived interval is the difference of catalog anchor inputs"
+        if reason:
+            if not entry.get("generated", entry.get("require_sigma", False)):
+                # Recover the handwritten mapping when its catalog port is reverted.
+                entry["catalog_input_original"] = dict(entry)
+            entry["class"] = "catalog_input"
+            entry.update(basis=reason, judge=False, why_not_judge=reason)
     return {
         **existing,
         "schema_version": 1, "element": database["element"],

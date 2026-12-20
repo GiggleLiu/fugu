@@ -23,7 +23,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |lifetime|346|198|177|137|39|1|21|1.27596|77.8%|rel 0.0247232|0|0|64|79|33|—|
 |magic_wavelength|25|5|5|0|5|0|0|713.361|0.0%|rel 0.00466555|0|1|2|0|2|—|
 |other:blockade_radius|1|1|1|1|0|0|0|1.87045|100.0%|rel 0.187045|0|0|0|0|1|—|
-|other:fine_structure_interval|16|31|28|21|7|0|3|0.792954|75.0%|abs 0.393947 MHz|—|—|—|—|—|0|
+|other:fine_structure_interval|16|31|26|19|7|0|5|0.981818|73.1%|abs 0.572736 MHz|—|—|—|—|—|0|
 |other:level_separation|47|47|47|35|12|0|0|0.529888|74.5%|abs 6.75526 MHz|—|—|—|—|—|0|
 |other:magic_frequency|0|1|1|0|1|0|0|2530.27|0.0%|rel 6.86538e-06|0|1|0|0|0|—|
 |other:transition_energy|0|6|6|4|2|0|0|0.703197|66.7%|rel 1.89858e-07|6|0|0|0|0|—|
@@ -166,7 +166,7 @@ Unmapped quantities: 11. Unmapped measured rows: 134.
 |hyperfine_constant|79|92|90|41|49|0|2|7.49619|45.6%|rel 0.0159204|0|0|10|54|26|—|
 |hyperfine_splitting|8|8|7|0|7|0|1|259.789|0.0%|rel 0.0151849|0|0|0|7|0|—|
 |isotope_shift|14|16|12|0|12|0|4|538.458|0.0%|abs 74.3243 MHz|—|—|—|—|—|0|
-|other:fine_structure_interval|11|14|11|8|3|0|3|1.99024|72.7%|abs 0.0815998 MHz|—|—|—|—|—|0|
+|other:fine_structure_interval|11|14|9|6|3|0|5|2.17216|66.7%|abs 0.0830149 MHz|—|—|—|—|—|0|
 |polarizability|3|7|7|6|1|0|0|0.0688589|85.7%|rel 0.00125961|0|1|6|0|0|—|
 |transition_frequency|57|20|14|8|6|0|6|1.92395|57.1%|rel 6.1077e-10|14|0|0|0|0|—|
 
