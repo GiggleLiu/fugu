@@ -384,7 +384,7 @@ only with a reviewer's agreement.
 
 The catalog energy build records its inputs in `atoms/sources/energy_provenance.json`.
 The mapper scores each cited input, explicitly identified quotations of
-anchor measurements, and derived two-level intervals whose two catalog anchor
+ported or base catalog anchor measurements, and derived two-level intervals whose two catalog anchor
 endpoints both come from the row's paper as `catalog_input` for information only. It also excludes level and frequency rows of
 the same paper, isotope, and series when catalog coefficient provenance names
 that paper or the MQDT fit-source table identifies the rows. Porting an ionization

@@ -1,10 +1,10 @@
-139 judged: 61 pass, 78 fail, 0 no answer. 18 shown for information. 85 not yet mapped.
+138 judged: 61 pass, 77 fail, 0 no answer. 19 shown for information. 85 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## catalog_input
 
-Shown for information because this derived interval is the difference of catalog anchor inputs or this row is the source of a catalog number.
+Shown for information because this derived interval is the difference of catalog anchor inputs or this row is the source of a catalog number or this row quotes the measurement used by the catalog.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
@@ -20,6 +20,7 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | li6.transition_frequency.2s1_2-2p3_2.cog.li2020 | 446799648.8898 MHz | 0.00160000 | 4.46800e8 | 0.0207687 | 12.9804 | info | 6819486.72 | n/a |
 | li6.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815606727.71 MHz | 0.240000 | 8.15607e8 | 0.0192900 | 0.0803749 | info | 50981.96 | n/a |
 | li7.fine_structure_interval.2p.brown2013 | 10053.31 MHz | 0.0170000 | 10053.3 | -1.49245e-5 | 0.000877911 | info |  |  |
+| li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.6481005 cm^-1 | 2.00000e-7 | 14903.6 | 4.38378e-6 | 21.9189 | info | 45830.40 | 90821.54 |
 | li7.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446810183.163 MHz | 0.0160000 | 4.46810e8 | -5.96046e-8 | 3.72529e-6 | info | 23556.60 | 22539.80 |
 | li7.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815618181.57 MHz | 0.180000 | 8.15618e8 | 0.00000 | 0.00000 | info | 4343.40 | 4184.18 |
 
@@ -226,11 +227,11 @@ N = 4, median r = 0.0673336, within 1: 4, within 3: 4, within 10: 4.
 
 ## transition_frequency
 
-N = 14, median r = 1.92396, within 1: 4 (28.6%), within 3: 8 (57.1%), within 10: 8 (57.1%).
+N = 13, median r = 1.14333, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10: 8 (61.5%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 6.10770e-10 | 14 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 6.13186e-10 | 13 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -245,7 +246,6 @@ N = 14, median r = 1.92396, within 1: 4 (28.6%), within 3: 8 (57.1%), within 10:
 | li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020 | 446789502.6393 MHz | 0.000900000 | 4.46790e8 | 0.271806 | 302.007 | fail |  |  |
 | li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020 | 446789528.7442 MHz | 0.000900000 | 4.46790e8 | -0.138283 | 153.647 | fail |  |  |
 | li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.sansonetti2011.via_li2020 | 446789528.716 MHz | 0.0100000 | 4.46790e8 | -0.110083 | 11.0083 | fail |  |  |
-| li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.6481005 cm^-1 | 2.00000e-7 | 14903.6 | 4.38378e-6 | 21.9189 | fail | 45830.40 | 90821.54 |
 | li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815618185 MHz | 3.00000 | 8.15618e8 | -3.43000 | 1.14333 | pass | 259.46 | 249.91 |
 | li7.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815618180.5 MHz | 2.70000 | 8.15618e8 | 1.07000 | 0.396296 | pass | 289.96 | 279.34 |
 | li7.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27206.0952 cm^-1 | 0.00100000 | 27206.1 | -0.00112374 | 1.12374 | pass | 24.95 | 24.00 |
@@ -259,7 +259,7 @@ N = 14, median r = 1.92396, within 1: 4 (28.6%), within 3: 8 (57.1%), within 10:
 | isotope_shift | 16 | 16 | 0 |  | abs 74.3243 MHz | — | — | — | — | — | 0 |
 | other:fine_structure_interval | 14 | 14 | 0 |  | abs 0.0830149 MHz | — | — | — | — | — | 0 |
 | polarizability | 7 | 7 | 0 |  | rel 0.00125961 | 0 | 1 | 6 | 0 | 0 | — |
-| transition_frequency | 60 | 20 | 0 |  | rel 6.10770e-10 | 14 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | 60 | 20 | 0 |  | rel 6.13186e-10 | 13 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 10. Unmapped measured rows: 62.
 

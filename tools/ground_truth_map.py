@@ -1759,37 +1759,56 @@ def _citation_identity(citation):
     return words[-1].lower(), vol_page_year[1], vol_page_year[2].lower(), vol_page_year[3]
 
 
+def _anchor_table_and_ground(atom):
+    """Return (anchor_table, ground_state_key) for one-valence or divalent catalog atoms."""
+    if atom.get("class") == "divalent":
+        table = (atom.get("mqdt") or {}).get("low_n_levels_cm") or {}
+        ground = next((label for label, val in table.items() if catalog_energy_value(val) == 0.0), None)
+        return table, ground
+    table = (atom.get("quantum_defects") or {}).get("low_n_anchors") or {}
+    ip = atom.get("Ip_cm")
+    ip_val = ip.get("value") if isinstance(ip, dict) else (ip[0] if isinstance(ip, list) and ip else ip)
+    ground = (
+        next((label for label, val in table.items() if abs(catalog_energy_value(val) - ip_val) < 1e-3), None)
+        if isinstance(ip_val, (int, float))
+        else None
+    )
+    return table, ground
+
+
+def _anchor_source_text(entry):
+    if isinstance(entry, dict):
+        return entry.get("source", "")
+    if isinstance(entry, list) and len(entry) > 1:
+        return entry[1]
+    return ""
+
+
+def _base_anchor_matches_citation(source_text, citation):
+    ident = _citation_identity(citation)
+    if not ident or not source_text:
+        return False
+    return any(_citation_identity(segment) == ident for segment in re.split(r"\s*;\s*", source_text))
+
+
 def _anchor_matches_row_paper(species, state, row, atom, anchor_papers):
     """True when the catalog anchor for (species, state) comes from the row's paper."""
-    table = (
-        (atom.get("mqdt") or {}).get("low_n_levels_cm") or {}
-        if atom.get("class") == "divalent"
-        else (atom.get("quantum_defects") or {}).get("low_n_anchors") or {}
-    )
+    table, _ = _anchor_table_and_ground(atom)
     if state not in table:
         return False
     ported = anchor_papers.get((species, state))
     if ported:
         return source_paper(row) in ported
-    entry = table[state]
-    if isinstance(entry, dict):
-        source_text = entry.get("source", "")
-    elif isinstance(entry, list) and len(entry) > 1:
-        source_text = entry[1]
-    else:
-        source_text = ""
-    if row.get("origin") or not source_text:
+    if row.get("origin"):
         return False
-    row_ident = _citation_identity((row.get("source") or {}).get("citation", ""))
-    if not row_ident:
-        return False
-    return any(_citation_identity(segment) == row_ident for segment in re.split(r"\s*;\s*", source_text))
+    return _base_anchor_matches_citation(
+        _anchor_source_text(table[state]),
+        (row.get("source") or {}).get("citation", ""),
+    )
 
 
-def derived_anchor_interval_input(entry, row, atoms, anchor_papers):
-    """True when a derived two-level interval combines two catalog anchors from the row's paper."""
-    if row.get("kind") != "derived":
-        return False
+def _energy_mapping_endpoints(entry):
+    """Return (species, endpoints) for a single-level or two-level catalog energy mapping."""
     cmd1 = entry.get("cmd") or []
     minus = entry.get("minus") or {}
     cmd2 = minus.get("cmd") or []
@@ -1799,24 +1818,56 @@ def derived_anchor_interval_input(entry, row, atoms, anchor_papers):
         and entry.get("value") in {"energy_cm", "binding_energy_cm"}
         and minus.get("value") in {"energy_cm", "binding_energy_cm"}
     ):
-        sp1, st1, sp2, st2 = cmd1[1], cmd1[2], cmd2[1], cmd2[2]
-        if sp1 != sp2:
-            return False
-    elif (
+        if cmd1[1] != cmd2[1]:
+            return None
+        return cmd1[1], (cmd1[2], cmd2[2])
+    if (
         len(cmd1) == 4 and not cmd2
         and cmd1[0] == "transition"
         and entry.get("value") in {"frequency_ghz", "wavelength_nm"}
     ):
-        sp1, st1, st2 = cmd1[1], cmd1[2], cmd1[3]
+        return cmd1[1], (cmd1[2], cmd1[3])
+    if (
+        len(cmd1) == 3 and not cmd2
+        and cmd1[0] == "level"
+        and entry.get("value") in {"energy_cm", "binding_energy_cm"}
+    ):
+        return cmd1[1], (cmd1[2],)
+    return None
+
+
+def catalog_anchor_input_reason(entry, row, atoms, anchor_papers):
+    """Return catalog_input reason when a mapping echoes a base anchor or derived two-anchor difference."""
+    extracted = _energy_mapping_endpoints(entry)
+    if not extracted:
+        return None
+    species, endpoints = extracted
+    atom = atoms.get(species)
+    if atom is None:
+        return None
+    table, ground = _anchor_table_and_ground(atom)
+    if len(endpoints) == 1:
+        excited = endpoints[0] if endpoints[0] != ground else None
     else:
-        return False
-    if sp1 not in atoms:
-        return False
-    atom = atoms[sp1]
-    return (
-        _anchor_matches_row_paper(sp1, st1, row, atom, anchor_papers)
-        and _anchor_matches_row_paper(sp1, st2, row, atom, anchor_papers)
-    )
+        st1, st2 = endpoints
+        excited = st2 if st1 == ground else (st1 if st2 == ground else None)
+    if excited and excited != ground and excited in table and (species, excited) not in anchor_papers:
+        origin = row.get("origin")
+        citation = origin or (row.get("source") or {}).get("citation", "")
+        if _base_anchor_matches_citation(_anchor_source_text(table[excited]), citation):
+            return (
+                "this row quotes the measurement used by the catalog"
+                if origin
+                else "this row is the source of a catalog number"
+            )
+    if len(endpoints) == 2 and row.get("kind") == "derived":
+        st1, st2 = endpoints
+        if (
+            _anchor_matches_row_paper(species, st1, row, atom, anchor_papers)
+            and _anchor_matches_row_paper(species, st2, row, atom, anchor_papers)
+        ):
+            return "this derived interval is the difference of catalog anchor inputs"
+    return None
 
 
 def catalog_input_mapping(port, datum, atom):
@@ -2011,13 +2062,14 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
             else:
                 add_mapping(row, entry, info)
 
-    # Identify derived two-anchor intervals before `batch_levels` rewrites `level` commands to `series`.
-    derived_anchor_rows = {
-        entry["row"]
-        for entry in (*handwritten, *generated)
-        if (row := references.get(entry["row"])) is not None
-        and derived_anchor_interval_input(entry, row, atoms, anchor_papers)
-    }
+    # Identify base-anchor echoes and derived two-anchor intervals before `batch_levels` rewrites `level` to `series`.
+    anchor_reasons = {}
+    for entry in (*handwritten, *generated):
+        row = references.get(entry["row"])
+        if row is not None:
+            reason = catalog_anchor_input_reason(entry, row, atoms, anchor_papers)
+            if reason is not None:
+                anchor_reasons[entry["row"]] = reason
     batch_levels([e for e in generated if e['row'] not in reference_isotope_rows], atoms)
     entries = handwritten + sorted(generated, key=lambda e: e["id"])
     reasons = {}
@@ -2042,9 +2094,7 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
             elif mqdt_sources and mqdt_fit_input(row, mqdt_sources):
                 reasons[row_id] = "the model's parameters come from this paper"
     for entry in entries:
-        reason = reasons.get(entry["row"])
-        if reason is None and entry["row"] in derived_anchor_rows:
-            reason = "this derived interval is the difference of catalog anchor inputs"
+        reason = reasons.get(entry["row"]) or anchor_reasons.get(entry["row"])
         if reason:
             if not entry.get("generated", entry.get("require_sigma", False)):
                 # Recover the handwritten mapping when its catalog port is reverted.
