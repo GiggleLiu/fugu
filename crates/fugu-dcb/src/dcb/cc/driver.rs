@@ -364,11 +364,11 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
                 n.spin_i.is_finite() && n.mu_nm.is_finite() && n.q_barn.is_none_or(f64::is_finite)
             })
     });
-    // Only relaxed EA reports changed their transition and lifetime definitions.
-    let version = if cfg.include_relaxed_moments && cc_sector(cfg)? == CcSectorKind::OneValenceEa {
-        6
-    } else {
-        5
+    // One-valence EA and two-valence DEA reports depend on multiplet-weighted valence FNOs;
+    // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
+    let version = match cc_sector(cfg)? {
+        CcSectorKind::ClosedShellEe => 5,
+        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 7,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     crate::disk_cache::load_or_compute_json(

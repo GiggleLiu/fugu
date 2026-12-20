@@ -12,14 +12,14 @@
       "status": "fail",
       "reference": 874.68,
       "s_ref": 0.08,
-      "calc": 845.136020783415,
+      "calc": 845.2953663372051,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 29.544,
-      "r": 369.3
+      "absolute_miss": 29.3846,
+      "r": 367.308
     },
     {
       "id": "fr208.hyperfine_constant.7p_2p1_2.a.grossman1999",
@@ -32,14 +32,14 @@
       "status": "fail",
       "reference": 874.8,
       "s_ref": 0.3,
-      "calc": 845.136020783415,
+      "calc": 845.2953663372051,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 29.664,
-      "r": 98.8799
+      "absolute_miss": 29.5046,
+      "r": 98.3488
     },
     {
       "id": "fr208.hyperfine_constant.7p_2p3_2.a.coc1985",
@@ -52,14 +52,14 @@
       "status": "fail",
       "reference": 72.4,
       "s_ref": 0.5,
-      "calc": 70.31109397360791,
+      "calc": 70.34529102154086,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.08891,
-      "r": 4.17781
+      "absolute_miss": 2.05471,
+      "r": 4.10942
     },
     {
       "id": "fr208.hyperfine_constant.7p_2p3_2.a.liberman1980",
@@ -72,14 +72,14 @@
       "status": "fail",
       "reference": 72.8,
       "s_ref": 0.5,
-      "calc": 70.31109397360791,
+      "calc": 70.34529102154086,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.48891,
-      "r": 4.97781
+      "absolute_miss": 2.45471,
+      "r": 4.90942
     },
     {
       "id": "fr208.hyperfine_constant.7p_2p3_2.a.voss2015",
@@ -92,14 +92,14 @@
       "status": "fail",
       "reference": 71.9,
       "s_ref": 0.2,
-      "calc": 70.31109397360791,
+      "calc": 70.34529102154086,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.58891,
-      "r": 7.94453
+      "absolute_miss": 1.55471,
+      "r": 7.77354
     },
     {
       "id": "fr208.hyperfine_constant.7p_2p3_2.b.coc1985",
@@ -112,14 +112,14 @@
       "status": "pass",
       "reference": 1.0,
       "s_ref": 10.0,
-      "calc": 12.819730235235124,
+      "calc": 12.813764354667258,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 11.8197,
-      "r": 1.18197
+      "absolute_miss": 11.8138,
+      "r": 1.18138
     },
     {
       "id": "fr208.hyperfine_constant.7p_2p3_2.b.liberman1980",
@@ -132,14 +132,14 @@
       "status": "pass",
       "reference": 8.9,
       "s_ref": 7.5,
-      "calc": 12.819730235235124,
+      "calc": 12.813764354667258,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.91973,
-      "r": 0.522631
+      "absolute_miss": 3.91376,
+      "r": 0.521835
     },
     {
       "id": "fr208.hyperfine_constant.7p_2p3_2.b.voss2015",
@@ -152,14 +152,14 @@
       "status": "pass",
       "reference": 13.6,
       "s_ref": 2.9,
-      "calc": 12.819730235235124,
+      "calc": 12.813764354667258,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.78027,
-      "r": 0.269059
+      "absolute_miss": 0.786236,
+      "r": 0.271116
     },
     {
       "id": "fr208.hyperfine_constant.7s_2s1_2.a.coc1985",
@@ -172,14 +172,14 @@
       "status": "fail",
       "reference": 6650.7,
       "s_ref": 0.8,
-      "calc": 6715.854919921307,
+      "calc": 6716.138177711342,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 65.1549,
-      "r": 81.4436
+      "absolute_miss": 65.4382,
+      "r": 81.7977
     },
     {
       "id": "fr208.hyperfine_constant.7s_2s1_2.a.liberman1980",
@@ -192,14 +192,14 @@
       "status": "fail",
       "reference": 6639.7,
       "s_ref": 7.0,
-      "calc": 6715.854919921307,
+      "calc": 6716.138177711342,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 76.1549,
-      "r": 10.8793
+      "absolute_miss": 76.4382,
+      "r": 10.9197
     },
     {
       "id": "fr208.hyperfine_constant.7s_2s1_2.a.voss2015",
@@ -212,14 +212,14 @@
       "status": "fail",
       "reference": 6653.7,
       "s_ref": 0.4,
-      "calc": 6715.854919921307,
+      "calc": 6716.138177711342,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 62.1549,
-      "r": 155.387
+      "absolute_miss": 62.4382,
+      "r": 156.095
     },
     {
       "id": "fr208.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
@@ -272,14 +272,14 @@
       "status": "fail",
       "reference": -21.0,
       "s_ref": 1.0,
-      "calc": -15.712329095743096,
+      "calc": -15.709936781409922,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 5.28767,
-      "r": 5.28767
+      "absolute_miss": 5.29006,
+      "r": 5.29006
     },
     {
       "id": "fr209.hyperfine_constant.7d_2d5_2.b.agustsson2017",
@@ -292,14 +292,14 @@
       "status": "fail",
       "reference": -81.0,
       "s_ref": 22.0,
-      "calc": -8.562411703075748,
+      "calc": -8.569327940945529,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 72.4376,
-      "r": 3.29262
+      "absolute_miss": 72.4307,
+      "r": 3.2923
     },
     {
       "id": "fr209.hyperfine_constant.7p_2p1_2.a.collister2014",
@@ -312,14 +312,14 @@
       "status": "fail",
       "reference": 1127.7,
       "s_ref": 0.1,
-      "calc": 1096.8973734008885,
+      "calc": 1097.1040481130483,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 30.8026,
-      "r": 308.026
+      "absolute_miss": 30.596,
+      "r": 305.96
     },
     {
       "id": "fr209.hyperfine_constant.7p_2p1_2.a.grossman1999",
@@ -332,14 +332,14 @@
       "status": "fail",
       "reference": 1127.9,
       "s_ref": 0.2,
-      "calc": 1096.8973734008885,
+      "calc": 1097.1040481130483,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 31.0026,
-      "r": 155.013
+      "absolute_miss": 30.796,
+      "r": 153.98
     },
     {
       "id": "fr209.hyperfine_constant.7p_2p1_2.a.zhang2015",
@@ -352,14 +352,14 @@
       "status": "fail",
       "reference": 1127.67,
       "s_ref": 0.11,
-      "calc": 1096.8973734008885,
+      "calc": 1097.1040481130483,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 30.7726,
-      "r": 279.751
+      "absolute_miss": 30.566,
+      "r": 277.872
     },
     {
       "id": "fr209.hyperfine_constant.7p_2p3_2.a.coc1985",
@@ -372,14 +372,14 @@
       "status": "fail",
       "reference": 93.3,
       "s_ref": 0.5,
-      "calc": 91.25908260167228,
+      "calc": 91.30352581829462,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.04092,
-      "r": 4.08183
+      "absolute_miss": 1.99647,
+      "r": 3.99295
     },
     {
       "id": "fr209.hyperfine_constant.7p_2p3_2.a.liberman1980",
@@ -389,17 +389,17 @@
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 93.1,
       "s_ref": 0.6,
-      "calc": 91.25908260167228,
+      "calc": 91.30352581829462,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.84092,
-      "r": 3.0682
+      "absolute_miss": 1.79647,
+      "r": 2.99412
     },
     {
       "id": "fr209.hyperfine_constant.7p_2p3_2.b.coc1985",
@@ -412,14 +412,14 @@
       "status": "pass",
       "reference": -62.0,
       "s_ref": 5.0,
-      "calc": -64.10330929955646,
+      "calc": -64.07355390316147,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.10331,
-      "r": 0.420662
+      "absolute_miss": 2.07355,
+      "r": 0.414711
     },
     {
       "id": "fr209.hyperfine_constant.7p_2p3_2.b.liberman1980",
@@ -432,14 +432,14 @@
       "status": "pass",
       "reference": -61.0,
       "s_ref": 5.8,
-      "calc": -64.10330929955646,
+      "calc": -64.07355390316147,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.10331,
-      "r": 0.535053
+      "absolute_miss": 3.07355,
+      "r": 0.529923
     },
     {
       "id": "fr209.hyperfine_constant.7s_2s1_2.a.coc1985",
@@ -452,14 +452,14 @@
       "status": "fail",
       "reference": 8606.7,
       "s_ref": 0.9,
-      "calc": 8715.591027794677,
+      "calc": 8715.957944652257,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 108.891,
-      "r": 120.99
+      "absolute_miss": 109.258,
+      "r": 121.398
     },
     {
       "id": "fr209.hyperfine_constant.7s_2s1_2.a.liberman1980",
@@ -472,14 +472,14 @@
       "status": "fail",
       "reference": 8590.5,
       "s_ref": 10.5,
-      "calc": 8715.591027794677,
+      "calc": 8715.957944652257,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 125.091,
-      "r": 11.9134
+      "absolute_miss": 125.458,
+      "r": 11.9484
     },
     {
       "id": "fr209.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
@@ -532,14 +532,14 @@
       "status": "pass",
       "reference": 22.3,
       "s_ref": 0.5,
-      "calc": 21.450961680236905,
+      "calc": 21.43527308162867,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.849038,
-      "r": 1.69808
+      "absolute_miss": 0.864727,
+      "r": 1.72945
     },
     {
       "id": "fr210.hyperfine_constant.7d_2d5_2.a.grossman2000",
@@ -552,14 +552,14 @@
       "status": "fail",
       "reference": -17.8,
       "s_ref": 0.8,
-      "calc": -13.132868619690765,
+      "calc": -13.130869691838804,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.66713,
-      "r": 5.83391
+      "absolute_miss": 4.66913,
+      "r": 5.83641
     },
     {
       "id": "fr210.hyperfine_constant.7d_2d5_2.b.grossman2000",
@@ -572,14 +572,14 @@
       "status": "fail",
       "reference": 64.0,
       "s_ref": 17.0,
-      "calc": 6.915782159998667,
+      "calc": 6.921371055637436,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 57.0842,
-      "r": 3.3579
+      "absolute_miss": 57.0786,
+      "r": 3.35757
     },
     {
       "id": "fr210.hyperfine_constant.7p_2p1_2.a.coc1987",
@@ -592,14 +592,14 @@
       "status": "fail",
       "reference": 945.6,
       "s_ref": 5.8,
-      "calc": 916.8620420406974,
+      "calc": 917.0347632950766,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 28.738,
-      "r": 4.95482
+      "absolute_miss": 28.5652,
+      "r": 4.92504
     },
     {
       "id": "fr210.hyperfine_constant.7p_2p1_2.a.collister2014",
@@ -612,14 +612,14 @@
       "status": "fail",
       "reference": 946.33,
       "s_ref": 0.09,
-      "calc": 916.8620420406974,
+      "calc": 917.0347632950766,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 29.468,
-      "r": 327.422
+      "absolute_miss": 29.2952,
+      "r": 325.503
     },
     {
       "id": "fr210.hyperfine_constant.7p_2p1_2.a.grossman1999",
@@ -632,14 +632,14 @@
       "status": "fail",
       "reference": 946.3,
       "s_ref": 0.2,
-      "calc": 916.8620420406974,
+      "calc": 917.0347632950766,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 29.438,
-      "r": 147.19
+      "absolute_miss": 29.2652,
+      "r": 146.326
     },
     {
       "id": "fr210.hyperfine_constant.7p_2p3_2.a.coc1985",
@@ -652,14 +652,14 @@
       "status": "fail",
       "reference": 78.0,
       "s_ref": 0.2,
-      "calc": 76.28121197084114,
+      "calc": 76.31837407731864,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.71879,
-      "r": 8.59394
+      "absolute_miss": 1.68163,
+      "r": 8.40813
     },
     {
       "id": "fr210.hyperfine_constant.7p_2p3_2.a.liberman1980",
@@ -672,14 +672,14 @@
       "status": "fail",
       "reference": 77.9,
       "s_ref": 0.2,
-      "calc": 76.28121197084114,
+      "calc": 76.31837407731864,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.61879,
-      "r": 8.09394
+      "absolute_miss": 1.58163,
+      "r": 7.90813
     },
     {
       "id": "fr210.hyperfine_constant.7p_2p3_2.b.coc1985",
@@ -692,14 +692,14 @@
       "status": "pass",
       "reference": 51.0,
       "s_ref": 4.0,
-      "calc": 51.7767689476891,
+      "calc": 51.75275187393556,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.776769,
-      "r": 0.194192
+      "absolute_miss": 0.752752,
+      "r": 0.188188
     },
     {
       "id": "fr210.hyperfine_constant.7p_2p3_2.b.liberman1980",
@@ -712,14 +712,14 @@
       "status": "pass",
       "reference": 47.6,
       "s_ref": 2.2,
-      "calc": 51.7767689476891,
+      "calc": 51.75275187393556,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.17677,
-      "r": 1.89853
+      "absolute_miss": 4.15275,
+      "r": 1.88761
     },
     {
       "id": "fr210.hyperfine_constant.7s_2s1_2.a.coc1985",
@@ -732,14 +732,14 @@
       "status": "fail",
       "reference": 7195.1,
       "s_ref": 0.4,
-      "calc": 7284.889040408642,
+      "calc": 7285.195570970553,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 89.789,
-      "r": 224.473
+      "absolute_miss": 90.0956,
+      "r": 225.239
     },
     {
       "id": "fr210.hyperfine_constant.7s_2s1_2.a.liberman1980",
@@ -752,14 +752,14 @@
       "status": "fail",
       "reference": 7182.4,
       "s_ref": 8.1,
-      "calc": 7284.889040408642,
+      "calc": 7285.195570970553,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 102.489,
-      "r": 12.653
+      "absolute_miss": 102.796,
+      "r": 12.6908
     },
     {
       "id": "fr210.hyperfine_constant.8s_2s1_2.a.simsarian1999",
@@ -772,14 +772,14 @@
       "status": "fail",
       "reference": 1577.8,
       "s_ref": 1.1,
-      "calc": 1593.9934321286255,
+      "calc": 1593.9891604196914,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 16.1934,
-      "r": 14.7213
+      "absolute_miss": 16.1892,
+      "r": 14.7174
     },
     {
       "id": "fr210.hyperfine_constant.9s_2s1_2.a.gomez2008",
@@ -792,14 +792,14 @@
       "status": "pass",
       "reference": 622.25,
       "s_ref": 0.36,
-      "calc": 622.1043546639187,
+      "calc": 622.2092545353402,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.145645,
-      "r": 0.40457
+      "absolute_miss": 0.0407455,
+      "r": 0.113182
     },
     {
       "id": "fr210.hyperfine_constant.9s_2s1_2.a.gomez2008.table1",
@@ -812,14 +812,14 @@
       "status": "pass",
       "reference": 622.32,
       "s_ref": 0.3,
-      "calc": 622.1043546639187,
+      "calc": 622.2092545353402,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.215645,
-      "r": 0.718818
+      "absolute_miss": 0.110745,
+      "r": 0.369152
     },
     {
       "id": "fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999",
@@ -832,14 +832,14 @@
       "status": "fail",
       "reference": 10256.0,
       "s_ref": 7.0,
-      "calc": 10360.957308836067,
+      "calc": 10360.929542727994,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 104.957,
-      "r": 14.9939
+      "absolute_miss": 104.93,
+      "r": 14.9899
     },
     {
       "id": "fr210.hyperfine_splitting.9s_2s1_2.gomez2008",
@@ -852,14 +852,14 @@
       "status": "pass",
       "reference": 4044.65,
       "s_ref": 2.34,
-      "calc": 4043.6783053154713,
+      "calc": 4044.360154479711,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.971695,
-      "r": 0.415254
+      "absolute_miss": 0.289846,
+      "r": 0.123866
     },
     {
       "id": "fr210.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
@@ -912,14 +912,14 @@
       "status": "fail",
       "reference": 1142.1,
       "s_ref": 0.1,
-      "calc": 1108.007935989587,
+      "calc": 1108.216536681536,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 34.0921,
-      "r": 340.921
+      "absolute_miss": 33.8835,
+      "r": 338.835
     },
     {
       "id": "fr211.hyperfine_constant.7p_2p1_2.a.grossman1999",
@@ -932,14 +932,14 @@
       "status": "fail",
       "reference": 1142.1,
       "s_ref": 0.2,
-      "calc": 1108.007935989587,
+      "calc": 1108.216536681536,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 34.0921,
-      "r": 170.46
+      "absolute_miss": 33.8835,
+      "r": 169.417
     },
     {
       "id": "fr211.hyperfine_constant.7p_2p3_2.a.coc1985",
@@ -952,14 +952,14 @@
       "status": "fail",
       "reference": 94.9,
       "s_ref": 0.3,
-      "calc": 92.18668747907589,
+      "calc": 92.23165178155249,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.71331,
-      "r": 9.04438
+      "absolute_miss": 2.66835,
+      "r": 8.89449
     },
     {
       "id": "fr211.hyperfine_constant.7p_2p3_2.a.liberman1980",
@@ -972,14 +972,14 @@
       "status": "fail",
       "reference": 94.7,
       "s_ref": 0.2,
-      "calc": 92.18668747907589,
+      "calc": 92.23165178155249,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.51331,
-      "r": 12.5666
+      "absolute_miss": 2.46835,
+      "r": 12.3417
     },
     {
       "id": "fr211.hyperfine_constant.7p_2p3_2.b.coc1985",
@@ -992,14 +992,14 @@
       "status": "pass",
       "reference": -51.0,
       "s_ref": 7.0,
-      "calc": -51.78019523237431,
+      "calc": -51.75623220699935,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.780195,
-      "r": 0.111456
+      "absolute_miss": 0.756232,
+      "r": 0.108033
     },
     {
       "id": "fr211.hyperfine_constant.7p_2p3_2.b.liberman1980",
@@ -1012,14 +1012,14 @@
       "status": "pass",
       "reference": -55.3,
       "s_ref": 3.4,
-      "calc": -51.78019523237431,
+      "calc": -51.75623220699935,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.5198,
-      "r": 1.03524
+      "absolute_miss": 3.54377,
+      "r": 1.04228
     },
     {
       "id": "fr211.hyperfine_constant.7s_2s1_2.a.coc1985",
@@ -1032,14 +1032,14 @@
       "status": "fail",
       "reference": 8713.9,
       "s_ref": 0.8,
-      "calc": 8802.818475768325,
+      "calc": 8803.188244037023,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 88.9185,
-      "r": 111.148
+      "absolute_miss": 89.2882,
+      "r": 111.61
     },
     {
       "id": "fr211.hyperfine_constant.7s_2s1_2.a.liberman1980",
@@ -1052,14 +1052,14 @@
       "status": "fail",
       "reference": 8698.2,
       "s_ref": 10.5,
-      "calc": 8802.818475768325,
+      "calc": 8803.188244037023,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 104.618,
-      "r": 9.96366
+      "absolute_miss": 104.988,
+      "r": 9.99888
     },
     {
       "id": "fr211.hyperfine_constant.7s_2s1_2.a.lynch2014",
@@ -1072,14 +1072,14 @@
       "status": "pass",
       "reference": 8700.0,
       "s_ref": 60.0,
-      "calc": 8802.818475768325,
+      "calc": 8803.188244037023,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 102.818,
-      "r": 1.71364
+      "absolute_miss": 103.188,
+      "r": 1.7198
     },
     {
       "id": "fr211.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
@@ -1132,15 +1132,15 @@
       "status": "pass",
       "reference": 401.0,
       "s_ref": 5.0,
-      "calc": 391.50944326775783,
+      "calc": 391.5754675736626,
       "method": [
         "ea_eom_ccsd",
         "ritz_quantum_defect"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 9.49056,
-      "r": 1.89811
+      "absolute_miss": 9.42453,
+      "r": 1.88491
     },
     {
       "id": "fr212.hyperfine_constant.11s_2s1_2.a.arnold1990",
@@ -1153,15 +1153,15 @@
       "status": "pass",
       "reference": 225.0,
       "s_ref": 3.0,
-      "calc": 223.78852971046376,
+      "calc": 223.82626949579375,
       "method": [
         "ea_eom_ccsd",
         "ritz_quantum_defect"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.21147,
-      "r": 0.403823
+      "absolute_miss": 1.17373,
+      "r": 0.391244
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p1_2.a.coc1987",
@@ -1174,14 +1174,14 @@
       "status": "fail",
       "reference": 1189.1,
       "s_ref": 4.6,
-      "calc": 1152.9200163033795,
+      "calc": 1153.1370028837027,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 36.18,
-      "r": 7.86521
+      "absolute_miss": 35.963,
+      "r": 7.81804
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p1_2.a.collister2014",
@@ -1194,14 +1194,14 @@
       "status": "fail",
       "reference": 1192.2,
       "s_ref": 0.1,
-      "calc": 1152.9200163033795,
+      "calc": 1153.1370028837027,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 39.28,
-      "r": 392.8
+      "absolute_miss": 39.063,
+      "r": 390.63
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p1_2.a.duong1987",
@@ -1214,14 +1214,14 @@
       "status": "fail",
       "reference": 1187.1,
       "s_ref": 6.8,
-      "calc": 1152.9200163033795,
+      "calc": 1153.1370028837027,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 34.18,
-      "r": 5.02647
+      "absolute_miss": 33.963,
+      "r": 4.99456
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p1_2.a.grossman1999",
@@ -1234,14 +1234,14 @@
       "status": "fail",
       "reference": 1192.0,
       "s_ref": 0.2,
-      "calc": 1152.9200163033795,
+      "calc": 1153.1370028837027,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 39.08,
-      "r": 195.4
+      "absolute_miss": 38.863,
+      "r": 194.315
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p3_2.a.coc1985",
@@ -1254,14 +1254,14 @@
       "status": "fail",
       "reference": 97.2,
       "s_ref": 0.1,
-      "calc": 95.92472717738404,
+      "calc": 95.97154346340174,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.27527,
-      "r": 12.7527
+      "absolute_miss": 1.22846,
+      "r": 12.2846
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p3_2.a.duong1987",
@@ -1274,14 +1274,14 @@
       "status": "fail",
       "reference": 97.2,
       "s_ref": 0.1,
-      "calc": 95.92472717738404,
+      "calc": 95.97154346340174,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.27527,
-      "r": 12.7527
+      "absolute_miss": 1.22846,
+      "r": 12.2846
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p3_2.a.liberman1980",
@@ -1294,14 +1294,14 @@
       "status": "fail",
       "reference": 99.1,
       "s_ref": 0.9,
-      "calc": 95.92472717738404,
+      "calc": 95.97154346340174,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.17527,
-      "r": 3.52808
+      "absolute_miss": 3.12846,
+      "r": 3.47606
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p3_2.b.coc1985",
@@ -1314,14 +1314,14 @@
       "status": "pass",
       "reference": -26.0,
       "s_ref": 2.0,
-      "calc": -24.65807522040616,
+      "calc": -24.646677444671298,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.34192,
-      "r": 0.670962
+      "absolute_miss": 1.35332,
+      "r": 0.676661
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p3_2.b.duong1987",
@@ -1334,14 +1334,14 @@
       "status": "fail",
       "reference": -26.0,
       "s_ref": 0.2,
-      "calc": -24.65807522040616,
+      "calc": -24.646677444671298,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.34192,
-      "r": 6.70962
+      "absolute_miss": 1.35332,
+      "r": 6.76661
     },
     {
       "id": "fr212.hyperfine_constant.7p_2p3_2.b.liberman1980",
@@ -1354,14 +1354,14 @@
       "status": "pass",
       "reference": -35.3,
       "s_ref": 15.5,
-      "calc": -24.65807522040616,
+      "calc": -24.646677444671298,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 10.6419,
-      "r": 0.686576
+      "absolute_miss": 10.6533,
+      "r": 0.687311
     },
     {
       "id": "fr212.hyperfine_constant.7s_2s1_2.a.coc1985",
@@ -1374,14 +1374,14 @@
       "status": "fail",
       "reference": 9064.2,
       "s_ref": 0.2,
-      "calc": 9159.196927776971,
+      "calc": 9159.581326165497,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 94.9969,
-      "r": 474.985
+      "absolute_miss": 95.3813,
+      "r": 476.907
     },
     {
       "id": "fr212.hyperfine_constant.7s_2s1_2.a.duong1987",
@@ -1394,14 +1394,14 @@
       "status": "fail",
       "reference": 9064.4,
       "s_ref": 1.5,
-      "calc": 9159.196927776971,
+      "calc": 9159.581326165497,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 94.7969,
-      "r": 63.198
+      "absolute_miss": 95.1813,
+      "r": 63.4542
     },
     {
       "id": "fr212.hyperfine_constant.7s_2s1_2.a.liberman1980",
@@ -1414,14 +1414,14 @@
       "status": "fail",
       "reference": 9051.3,
       "s_ref": 9.5,
-      "calc": 9159.196927776971,
+      "calc": 9159.581326165497,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 107.897,
-      "r": 11.3576
+      "absolute_miss": 108.281,
+      "r": 11.398
     },
     {
       "id": "fr212.hyperfine_constant.8d_2d3_2.a.arnold1990",
@@ -1434,14 +1434,14 @@
       "status": "pass",
       "reference": 13.0,
       "s_ref": 0.6,
-      "calc": 12.67038573093717,
+      "calc": 12.593828196112188,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.329614,
-      "r": 0.549357
+      "absolute_miss": 0.406172,
+      "r": 0.676953
     },
     {
       "id": "fr212.hyperfine_constant.8d_2d5_2.a.arnold1990",
@@ -1454,14 +1454,14 @@
       "status": "pass",
       "reference": -7.2,
       "s_ref": 0.6,
-      "calc": -7.042580360560075,
+      "calc": -7.0489927523984335,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.15742,
-      "r": 0.262366
+      "absolute_miss": 0.151007,
+      "r": 0.251679
     },
     {
       "id": "fr212.hyperfine_constant.8p_2p1_2.a.duong1987",
@@ -1474,14 +1474,14 @@
       "status": "fail",
       "reference": 373.0,
       "s_ref": 0.1,
-      "calc": 362.3755805463484,
+      "calc": 362.3692758187525,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 10.6244,
-      "r": 106.244
+      "absolute_miss": 10.6307,
+      "r": 106.307
     },
     {
       "id": "fr212.hyperfine_constant.8p_2p3_2.a.duong1987",
@@ -1494,14 +1494,14 @@
       "status": "fail",
       "reference": 32.8,
       "s_ref": 0.1,
-      "calc": 32.14056420374654,
+      "calc": 32.160837960631206,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.659436,
-      "r": 6.59436
+      "absolute_miss": 0.639162,
+      "r": 6.39162
     },
     {
       "id": "fr212.hyperfine_constant.8p_2p3_2.b.duong1987",
@@ -1514,14 +1514,14 @@
       "status": "pass",
       "reference": -7.7,
       "s_ref": 0.9,
-      "calc": -8.347121858327444,
+      "calc": -8.357474303969132,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.647122,
-      "r": 0.719024
+      "absolute_miss": 0.657474,
+      "r": 0.730527
     },
     {
       "id": "fr212.hyperfine_constant.9d_2d3_2.a.arnold1990",
@@ -1534,15 +1534,15 @@
       "status": "pass",
       "reference": 7.1,
       "s_ref": 0.7,
-      "calc": 6.982226566973656,
+      "calc": 6.940038265456378,
       "method": [
         "ea_eom_ccsd",
         "ritz_quantum_defect"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.117773,
-      "r": 0.168248
+      "absolute_miss": 0.159962,
+      "r": 0.228517
     },
     {
       "id": "fr212.hyperfine_constant.9d_2d5_2.a.arnold1990",
@@ -1555,15 +1555,15 @@
       "status": "pass",
       "reference": -3.6,
       "s_ref": 0.4,
-      "calc": -3.8888479077782145,
+      "calc": -3.8923887713974783,
       "method": [
         "ea_eom_ccsd",
         "ritz_quantum_defect"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.288848,
-      "r": 0.72212
+      "absolute_miss": 0.292389,
+      "r": 0.730972
     },
     {
       "id": "fr212.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
@@ -1596,14 +1596,14 @@
       "status": "fail",
       "reference": 1150.5,
       "s_ref": 7.5,
-      "calc": 1113.5279908047498,
+      "calc": 1113.737436944719,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 36.972,
-      "r": 4.9296
+      "absolute_miss": 36.7626,
+      "r": 4.90168
     },
     {
       "id": "fr213.hyperfine_constant.7p_2p1_2.a.collister2014",
@@ -1616,14 +1616,14 @@
       "status": "fail",
       "reference": 1147.9,
       "s_ref": 0.1,
-      "calc": 1113.5279908047498,
+      "calc": 1113.737436944719,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 34.372,
-      "r": 343.72
+      "absolute_miss": 34.1626,
+      "r": 341.626
     },
     {
       "id": "fr213.hyperfine_constant.7p_2p1_2.a.zhang2015",
@@ -1636,14 +1636,14 @@
       "status": "fail",
       "reference": 1147.89,
       "s_ref": 0.11,
-      "calc": 1113.5279908047498,
+      "calc": 1113.737436944719,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 34.362,
-      "r": 312.382
+      "absolute_miss": 34.1526,
+      "r": 310.478
     },
     {
       "id": "fr213.hyperfine_constant.7p_2p3_2.a.coc1985",
@@ -1656,14 +1656,14 @@
       "status": "fail",
       "reference": 95.3,
       "s_ref": 0.3,
-      "calc": 92.64967561417085,
+      "calc": 92.69494574516187,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.65032,
-      "r": 8.83441
+      "absolute_miss": 2.60505,
+      "r": 8.68351
     },
     {
       "id": "fr213.hyperfine_constant.7p_2p3_2.a.duong1987",
@@ -1676,14 +1676,14 @@
       "status": "fail",
       "reference": 95.3,
       "s_ref": 0.3,
-      "calc": 92.64967561417085,
+      "calc": 92.69494574516187,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.65032,
-      "r": 8.83441
+      "absolute_miss": 2.60505,
+      "r": 8.68351
     },
     {
       "id": "fr213.hyperfine_constant.7p_2p3_2.a.liberman1980",
@@ -1696,14 +1696,14 @@
       "status": "pass",
       "reference": 94.5,
       "s_ref": 1.6,
-      "calc": 92.64967561417085,
+      "calc": 92.69494574516187,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.85032,
-      "r": 1.15645
+      "absolute_miss": 1.80505,
+      "r": 1.12816
     },
     {
       "id": "fr213.hyperfine_constant.7p_2p3_2.b.coc1985",
@@ -1716,14 +1716,14 @@
       "status": "pass",
       "reference": -36.0,
       "s_ref": 5.0,
-      "calc": -34.03031541766037,
+      "calc": -34.01462047468688,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.96968,
-      "r": 0.393937
+      "absolute_miss": 1.98538,
+      "r": 0.397076
     },
     {
       "id": "fr213.hyperfine_constant.7p_2p3_2.b.duong1987",
@@ -1736,14 +1736,14 @@
       "status": "fail",
       "reference": -36.0,
       "s_ref": 0.5,
-      "calc": -34.03031541766037,
+      "calc": -34.01462047468688,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.96968,
-      "r": 3.93937
+      "absolute_miss": 1.98538,
+      "r": 3.97076
     },
     {
       "id": "fr213.hyperfine_constant.7p_2p3_2.b.liberman1980",
@@ -1756,14 +1756,14 @@
       "status": "pass",
       "reference": -20.7,
       "s_ref": 17.0,
-      "calc": -34.03031541766037,
+      "calc": -34.01462047468688,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 13.3303,
-      "r": 0.784136
+      "absolute_miss": 13.3146,
+      "r": 0.783213
     },
     {
       "id": "fr213.hyperfine_constant.7s_2s1_2.a.coc1985",
@@ -1776,14 +1776,14 @@
       "status": "fail",
       "reference": 8759.9,
       "s_ref": 0.6,
-      "calc": 8845.46265184921,
+      "calc": 8845.833266623275,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 85.5627,
-      "r": 142.604
+      "absolute_miss": 85.9333,
+      "r": 143.222
     },
     {
       "id": "fr213.hyperfine_constant.7s_2s1_2.a.duong1987",
@@ -1796,14 +1796,14 @@
       "status": "fail",
       "reference": 8757.4,
       "s_ref": 1.9,
-      "calc": 8845.46265184921,
+      "calc": 8845.833266623275,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 88.0627,
-      "r": 46.3488
+      "absolute_miss": 88.4333,
+      "r": 46.5438
     },
     {
       "id": "fr213.hyperfine_constant.7s_2s1_2.a.liberman1980",
@@ -1816,14 +1816,14 @@
       "status": "fail",
       "reference": 8744.9,
       "s_ref": 10.5,
-      "calc": 8845.46265184921,
+      "calc": 8845.833266623275,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 100.563,
-      "r": 9.5774
+      "absolute_miss": 100.933,
+      "r": 9.61269
     },
     {
       "id": "fr213.hyperfine_constant.8p_2p3_2.a.duong1987",
@@ -1836,14 +1836,14 @@
       "status": "fail",
       "reference": 31.6,
       "s_ref": 0.1,
-      "calc": 31.043265105990265,
+      "calc": 31.06284224190116,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.556735,
-      "r": 5.56735
+      "absolute_miss": 0.537158,
+      "r": 5.37158
     },
     {
       "id": "fr213.hyperfine_constant.8p_2p3_2.b.duong1987",
@@ -1856,14 +1856,14 @@
       "status": "pass",
       "reference": -7.0,
       "s_ref": 2.5,
-      "calc": -11.518978757858507,
+      "calc": -11.533248135863946,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.51898,
-      "r": 1.80759
+      "absolute_miss": 4.53325,
+      "r": 1.8133
     },
     {
       "id": "fr213.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014",
@@ -1934,14 +1934,14 @@
       "status": "pass",
       "reference": 808.0,
       "s_ref": 12.0,
-      "calc": 788.3050845789156,
+      "calc": 788.4521473691556,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 19.6949,
-      "r": 1.64124
+      "absolute_miss": 19.5479,
+      "r": 1.62899
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p1_2.a.collister2014",
@@ -1954,14 +1954,14 @@
       "status": "fail",
       "reference": 811.5,
       "s_ref": 0.2,
-      "calc": 788.3050845789156,
+      "calc": 788.4521473691556,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 23.1949,
-      "r": 115.975
+      "absolute_miss": 23.0479,
+      "r": 115.239
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p1_2.a.lu1997",
@@ -1974,14 +1974,14 @@
       "status": "fail",
       "reference": 811.0,
       "s_ref": 1.3,
-      "calc": 788.3050845789156,
+      "calc": 788.4521473691556,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 22.6949,
-      "r": 17.4576
+      "absolute_miss": 22.5479,
+      "r": 17.3445
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p1_2.a.zhang2015",
@@ -1994,14 +1994,14 @@
       "status": "fail",
       "reference": 810.3,
       "s_ref": 1.8,
-      "calc": 788.3050845789156,
+      "calc": 788.4521473691556,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 21.9949,
-      "r": 12.2194
+      "absolute_miss": 21.8479,
+      "r": 12.1377
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p3_2.a.coc1985",
@@ -2014,14 +2014,14 @@
       "status": "pass",
       "reference": 65.5,
       "s_ref": 0.6,
-      "calc": 65.61236053539893,
+      "calc": 65.64491161305097,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.112361,
-      "r": 0.187268
+      "absolute_miss": 0.144912,
+      "r": 0.241519
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p3_2.a.coc1987",
@@ -2034,14 +2034,14 @@
       "status": "pass",
       "reference": 65.4,
       "s_ref": 2.9,
-      "calc": 65.61236053539893,
+      "calc": 65.64491161305097,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.212361,
-      "r": 0.0732278
+      "absolute_miss": 0.244912,
+      "r": 0.0844523
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p3_2.a.lu1997",
@@ -2054,14 +2054,14 @@
       "status": "pass",
       "reference": 66.5,
       "s_ref": 0.9,
-      "calc": 65.61236053539893,
+      "calc": 65.64491161305097,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.887639,
-      "r": 0.986266
+      "absolute_miss": 0.855088,
+      "r": 0.950098
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p3_2.b.coc1985",
@@ -2074,14 +2074,14 @@
       "status": "fail",
       "reference": -264.0,
       "s_ref": 3.0,
-      "calc": -251.73470940800095,
+      "calc": -251.62182468294807,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 12.2653,
-      "r": 4.08843
+      "absolute_miss": 12.3782,
+      "r": 4.12606
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p3_2.b.coc1987",
@@ -2094,14 +2094,14 @@
       "status": "pass",
       "reference": -259.0,
       "s_ref": 16.0,
-      "calc": -251.73470940800095,
+      "calc": -251.62182468294807,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 7.26529,
-      "r": 0.454081
+      "absolute_miss": 7.37818,
+      "r": 0.461136
     },
     {
       "id": "fr221.hyperfine_constant.7p_2p3_2.b.lu1997",
@@ -2114,14 +2114,14 @@
       "status": "pass",
       "reference": -260.0,
       "s_ref": 48.0,
-      "calc": -251.73470940800095,
+      "calc": -251.62182468294807,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 8.26529,
-      "r": 0.172194
+      "absolute_miss": 8.37818,
+      "r": 0.174545
     },
     {
       "id": "fr221.hyperfine_constant.7s_2s1_2.a.andreev1986",
@@ -2134,14 +2134,14 @@
       "status": "pass",
       "reference": 6100.0,
       "s_ref": 200.0,
-      "calc": 6254.692443305719,
+      "calc": 6254.948773879417,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 154.692,
-      "r": 0.773462
+      "absolute_miss": 154.949,
+      "r": 0.774744
     },
     {
       "id": "fr221.hyperfine_constant.7s_2s1_2.a.coc1985",
@@ -2154,14 +2154,14 @@
       "status": "fail",
       "reference": 6204.6,
       "s_ref": 0.8,
-      "calc": 6254.692443305719,
+      "calc": 6254.948773879417,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 50.0924,
-      "r": 62.6156
+      "absolute_miss": 50.3488,
+      "r": 62.936
     },
     {
       "id": "fr221.hyperfine_constant.7s_2s1_2.a.coc1987",
@@ -2174,14 +2174,14 @@
       "status": "fail",
       "reference": 6205.6,
       "s_ref": 1.7,
-      "calc": 6254.692443305719,
+      "calc": 6254.948773879417,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 49.0924,
-      "r": 28.8779
+      "absolute_miss": 49.3488,
+      "r": 29.0287
     },
     {
       "id": "fr221.hyperfine_constant.7s_2s1_2.a.degroote2015",
@@ -2194,14 +2194,14 @@
       "status": "fail",
       "reference": 6209.0,
       "s_ref": 1.0,
-      "calc": 6254.692443305719,
+      "calc": 6254.948773879417,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 45.6924,
-      "r": 45.6924
+      "absolute_miss": 45.9488,
+      "r": 45.9488
     },
     {
       "id": "fr221.hyperfine_constant.7s_2s1_2.a.duong1987",
@@ -2214,14 +2214,14 @@
       "status": "fail",
       "reference": 6209.9,
       "s_ref": 1.0,
-      "calc": 6254.692443305719,
+      "calc": 6254.948773879417,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 44.7924,
-      "r": 44.7924
+      "absolute_miss": 45.0488,
+      "r": 45.0488
     },
     {
       "id": "fr221.hyperfine_constant.7s_2s1_2.a.lassegues2026",
@@ -2234,14 +2234,14 @@
       "status": "fail",
       "reference": 6200.0,
       "s_ref": 16.0,
-      "calc": 6254.692443305719,
+      "calc": 6254.948773879417,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 54.6924,
-      "r": 3.41828
+      "absolute_miss": 54.9488,
+      "r": 3.4343
     },
     {
       "id": "fr221.hyperfine_constant.7s_2s1_2.a.lynch2014",
@@ -2254,14 +2254,14 @@
       "status": "pass",
       "reference": 6200.0,
       "s_ref": 30.0,
-      "calc": 6254.692443305719,
+      "calc": 6254.948773879417,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 54.6924,
-      "r": 1.82308
+      "absolute_miss": 54.9488,
+      "r": 1.83163
     },
     {
       "id": "fr221.hyperfine_constant.8p_2p3_2.a.degroote2015",
@@ -2274,14 +2274,14 @@
       "status": "pass",
       "reference": 22.3,
       "s_ref": 0.5,
-      "calc": 21.98452195054851,
+      "calc": 21.998345507739145,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.315478,
-      "r": 0.630956
+      "absolute_miss": 0.301654,
+      "r": 0.603309
     },
     {
       "id": "fr221.hyperfine_constant.8p_2p3_2.a.duong1987",
@@ -2294,14 +2294,14 @@
       "status": "fail",
       "reference": 22.4,
       "s_ref": 0.1,
-      "calc": 21.98452195054851,
+      "calc": 21.998345507739145,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.415478,
-      "r": 4.15478
+      "absolute_miss": 0.401654,
+      "r": 4.01654
     },
     {
       "id": "fr221.hyperfine_constant.8p_2p3_2.b.degroote2015",
@@ -2314,14 +2314,14 @@
       "status": "pass",
       "reference": -87.0,
       "s_ref": 2.0,
-      "calc": -85.13560876795819,
+      "calc": -85.23942362534554,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.86439,
-      "r": 0.932196
+      "absolute_miss": 1.76058,
+      "r": 0.880288
     },
     {
       "id": "fr221.hyperfine_constant.8p_2p3_2.b.duong1987",
@@ -2334,14 +2334,14 @@
       "status": "pass",
       "reference": -85.7,
       "s_ref": 0.8,
-      "calc": -85.13560876795819,
+      "calc": -85.23942362534554,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.564391,
-      "r": 0.705489
+      "absolute_miss": 0.460576,
+      "r": 0.57572
     },
     {
       "id": "fr221.isotope_shift.7s_2s1_2-7p_2p1_2.sansonetti2007",
@@ -2412,14 +2412,14 @@
       "status": "pass",
       "reference": 83.3,
       "s_ref": 0.9,
-      "calc": 80.79441191457613,
+      "calc": 80.83461663276051,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.50559,
-      "r": 2.78399
+      "absolute_miss": 2.46538,
+      "r": 2.73931
     },
     {
       "id": "fr223.hyperfine_constant.7p_2p3_2.b.coc1985",
@@ -2432,14 +2432,14 @@
       "status": "fail",
       "reference": 308.0,
       "s_ref": 3.0,
-      "calc": 291.26871391282907,
+      "calc": 291.1387960180717,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 16.7313,
-      "r": 5.5771
+      "absolute_miss": 16.8612,
+      "r": 5.6204
     },
     {
       "id": "fr223.hyperfine_constant.7s_2s1_2.a.coc1985",
@@ -2452,14 +2452,14 @@
       "status": "fail",
       "reference": 7654.0,
       "s_ref": 2.0,
-      "calc": 7699.66767239878,
+      "calc": 7699.981822139085,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 45.6677,
-      "r": 22.8338
+      "absolute_miss": 45.9818,
+      "r": 22.9909
     },
     {
       "id": "fr223.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007",

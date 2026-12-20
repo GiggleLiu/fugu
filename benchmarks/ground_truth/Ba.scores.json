@@ -12,15 +12,15 @@
       "status": "pass",
       "reference": 11.9,
       "s_ref": 0.1,
-      "calc": 11.931901991358812,
+      "calc": 11.938581360997643,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.031902,
-      "r": 0.31902,
+      "absolute_miss": 0.0385814,
+      "r": 0.385814,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -34,15 +34,15 @@
       "status": "pass",
       "reference": 1.19,
       "s_ref": 0.01,
-      "calc": 1.1931901991358813,
+      "calc": 1.1938581360997644,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0031902,
-      "r": 0.31902,
+      "absolute_miss": 0.00385814,
+      "r": 0.385814,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -56,15 +56,15 @@
       "status": "pass",
       "reference": 0.025,
       "s_ref": 0.002,
-      "calc": 0.030413567744448502,
+      "calc": 0.030260788395456647,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00541357,
-      "r": 2.70678,
+      "absolute_miss": 0.00526079,
+      "r": 2.63039,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -78,15 +78,15 @@
       "status": "pass",
       "reference": 0.0025,
       "s_ref": 0.0002,
-      "calc": 0.00304135677444485,
+      "calc": 0.003026078839545665,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000541357,
-      "r": 2.70678,
+      "absolute_miss": 0.000526079,
+      "r": 2.63039,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -100,15 +100,15 @@
       "status": "pass",
       "reference": 0.00031,
       "s_ref": 0.00005,
-      "calc": 0.00037238923134849634,
+      "calc": 0.0003710251542927133,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0000623892,
-      "r": 1.24778,
+      "absolute_miss": 0.0000610252,
+      "r": 1.2205,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -122,15 +122,15 @@
       "status": "pass",
       "reference": 0.000031,
       "s_ref": 5e-6,
-      "calc": 0.000037238923134849634,
+      "calc": 0.00003710251542927133,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 6.23892e-6,
-      "r": 1.24778,
+      "absolute_miss": 6.10252e-6,
+      "r": 1.2205,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -144,15 +144,15 @@
       "status": "pass",
       "reference": 0.011,
       "s_ref": 0.002,
-      "calc": 0.008474306006034618,
+      "calc": 0.008536816280954797,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00252569,
-      "r": 1.26285,
+      "absolute_miss": 0.00246318,
+      "r": 1.23159,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -166,15 +166,15 @@
       "status": "pass",
       "reference": 0.0011,
       "s_ref": 0.0002,
-      "calc": 0.0008474306006034619,
+      "calc": 0.0008536816280954797,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000252569,
-      "r": 1.26285,
+      "absolute_miss": 0.000246318,
+      "r": 1.23159,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -188,15 +188,15 @@
       "status": "pass",
       "reference": 0.003,
       "s_ref": 0.0003,
-      "calc": 0.0030129539528936074,
+      "calc": 0.00299107946033767,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000012954,
-      "r": 0.0431798,
+      "absolute_miss": 8.92054e-6,
+      "r": 0.0297351,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -210,15 +210,15 @@
       "status": "pass",
       "reference": 0.0299,
       "s_ref": 0.0038,
-      "calc": 0.030129539528936072,
+      "calc": 0.0299107946033767,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00022954,
-      "r": 0.0604051,
+      "absolute_miss": 0.0000107946,
+      "r": 0.00284069,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -232,15 +232,15 @@
       "status": "pass",
       "reference": 0.0012,
       "s_ref": 0.0001,
-      "calc": 0.0013206423814865892,
+      "calc": 0.0013202412532121734,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000120642,
-      "r": 1.20642,
+      "absolute_miss": 0.000120241,
+      "r": 1.20241,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -254,15 +254,15 @@
       "status": "pass",
       "reference": 0.0123,
       "s_ref": 0.0012,
-      "calc": 0.01320642381486589,
+      "calc": 0.013202412532121734,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000906424,
-      "r": 0.755353,
+      "absolute_miss": 0.000902413,
+      "r": 0.75201,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -276,15 +276,15 @@
       "status": "pass",
       "reference": 0.0032,
       "s_ref": 0.0003,
-      "calc": 0.003286597748495441,
+      "calc": 0.003289226062100846,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0000865977,
-      "r": 0.288659,
+      "absolute_miss": 0.0000892261,
+      "r": 0.29742,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -298,15 +298,15 @@
       "status": "pass",
       "reference": 0.0318,
       "s_ref": 0.0032,
-      "calc": 0.03286597748495441,
+      "calc": 0.03289226062100845,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00106598,
-      "r": 0.333118,
+      "absolute_miss": 0.00109226,
+      "r": 0.341331,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -320,15 +320,15 @@
       "status": "pass",
       "reference": 8.0,
       "s_ref": 0.5,
-      "calc": 8.353407787430232,
+      "calc": 8.348813431284876,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.353408,
-      "r": 0.706816,
+      "absolute_miss": 0.348813,
+      "r": 0.697627,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -342,15 +342,15 @@
       "status": "pass",
       "reference": 8.2,
       "s_ref": 0.2,
-      "calc": 8.353407787430232,
+      "calc": 8.348813431284876,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.153408,
-      "r": 0.767039,
+      "absolute_miss": 0.148813,
+      "r": 0.744067,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -364,15 +364,15 @@
       "status": "pass",
       "reference": 1345.0,
       "s_ref": 14.0,
-      "calc": 1311.903547437546,
+      "calc": 1315.3195323893347,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 33.0965,
-      "r": 2.36403,
+      "absolute_miss": 29.6805,
+      "r": 2.12003,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -386,15 +386,15 @@
       "status": "pass",
       "reference": 1345.0,
       "s_ref": 14.0,
-      "calc": 1311.903547437546,
+      "calc": 1315.3195323893347,
       "method": [
         "stored_catalog",
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 33.0965,
-      "r": 2.36403,
+      "absolute_miss": 29.6805,
+      "r": 2.12003,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -528,14 +528,14 @@
       "status": "fail",
       "reference": -98.3,
       "s_ref": 0.5,
-      "calc": -78.30113959509093,
+      "calc": -79.06593760554276,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 19.9989,
-      "r": 39.9977
+      "absolute_miss": 19.2341,
+      "r": 38.4681
     },
     {
       "id": "ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978",
@@ -545,17 +545,17 @@
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 32.5,
       "s_ref": 0.4,
-      "calc": 32.1963615485122,
+      "calc": 28.26385399423993,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.303638,
-      "r": 0.759096
+      "absolute_miss": 4.23615,
+      "r": 10.5904
     },
     {
       "id": "ba135.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",
@@ -748,14 +748,14 @@
       "status": "fail",
       "reference": -109.8,
       "s_ref": 0.5,
-      "calc": -87.58603191710081,
+      "calc": -88.44131393891725,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 22.214,
-      "r": 44.4279
+      "absolute_miss": 21.3587,
+      "r": 42.7174
     },
     {
       "id": "ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978",
@@ -765,17 +765,17 @@
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 49.7,
       "s_ref": 0.5,
-      "calc": 49.65883234173859,
+      "calc": 43.59548703076208,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0411677,
-      "r": 0.0823353
+      "absolute_miss": 6.10451,
+      "r": 12.209
     },
     {
       "id": "ba137.isotope_shift.6s2_1s0-5d6p_3d1.choi2024",

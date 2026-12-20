@@ -63,125 +63,125 @@ N = 9, median r = 2.17216, within 1: 3, within 3: 6, within 10: 9.
 
 ## hyperfine_constant
 
-N = 90, median r = 7.49618, within 1: 30 (33.3%), within 3: 41 (45.6%), within 10: 49 (54.4%).
+N = 90, median r = 7.49952, within 1: 30 (33.3%), within 3: 41 (45.6%), within 10: 49 (54.4%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0159204 | 0 | 0 | 10 | 54 | 26 | — |
+| hyperfine_constant | rel 0.0159311 | 0 | 0 | 10 | 54 | 26 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| li6.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022 | 17.394 MHz | 0.00400000 | 17.1299 | -0.264126 | 66.0315 | fail |  |  |
-| li6.hyperfine_constant.2p1_2.a.li2020rui2021.via_allegrini2022 | 17.4021 MHz | 0.000900000 | 17.1299 | -0.272226 | 302.473 | fail |  |  |
-| li6.hyperfine_constant.2p1_2.a.li2021.via_allegrini2022 | 17.408 MHz | 0.0130000 | 17.1299 | -0.278126 | 21.3943 | fail |  |  |
-| li6.hyperfine_constant.2p1_2.a.nagourney1978.via_allegrini2022 | 17.8 MHz | 0.300000 | 17.1299 | -0.670126 | 2.23375 | pass |  |  |
-| li6.hyperfine_constant.2p1_2.a.noble2006.via_allegrini2022 | 17.407 MHz | 0.0370000 | 17.1299 | -0.277126 | 7.48989 | fail |  |  |
-| li6.hyperfine_constant.2p1_2.a.orth1974.via_allegrini2022 | 17.375 MHz | 0.0180000 | 17.1299 | -0.245126 | 13.6181 | fail |  |  |
-| li6.hyperfine_constant.2p1_2.a.sansonetti2011.via_allegrini2022 | 17.407 MHz | 0.0100000 | 17.1299 | -0.277126 | 27.7126 | fail |  |  |
-| li6.hyperfine_constant.2p1_2.a.walls2003.via_allegrini2022 | 17.386 MHz | 0.0310000 | 17.1299 | -0.256126 | 8.26212 | fail |  |  |
-| li6.hyperfine_constant.2p1_2.a.wavg.allegrini2022 | 17.4017 MHz | 0.000900000 | 17.1299 | -0.271826 | 302.029 | fail |  |  |
-| li6.hyperfine_constant.2p1_2.a.windholz1990.via_allegrini2022 | 16.81 MHz | 0.700000 | 17.1299 | 0.319874 | 0.456963 | pass |  |  |
-| li6.hyperfine_constant.2p3_2.a.orth1974.via_allegrini2022 | -1.155 MHz | 0.00800000 | -0.920084 | 0.234916 | 29.3645 | fail |  |  |
-| li6.hyperfine_constant.2p3_2.b.orth1974.via_allegrini2022 | -0.1 MHz | 0.140000 | -0.00432264 | 0.0956774 | 0.683410 | pass |  |  |
-| li6.hyperfine_constant.2s1_2.a.arimondo1977.via_allegrini2022 | 152.1368407 MHz | 2.00000e-6 | 150.537 | -1.59987 | 799937 | fail |  |  |
-| li6.hyperfine_constant.2s1_2.a.arimondo1977.via_noertershaeuser2011 | 152.13684 MHz | 3.00000e-6 | 150.537 | -1.59987 | 533291 | fail |  |  |
-| li6.hyperfine_constant.2s1_2.a.lorenzen1982.via_allegrini2022 | 151 MHz | 3.00000 | 150.537 | -0.463033 | 0.154344 | pass |  |  |
-| li6.hyperfine_constant.2s1_2.a.noble2006.via_allegrini2022 | 152.121 MHz | 0.0570000 | 150.537 | -1.58403 | 27.7901 | fail |  |  |
-| li6.hyperfine_constant.2s1_2.a.sansonetti2011.via_allegrini2022 | 152.143 MHz | 0.0110000 | 150.537 | -1.60603 | 146.003 | fail |  |  |
-| li6.hyperfine_constant.2s1_2.a.walls2003.via_allegrini2022 | 152.109 MHz | 0.0430000 | 150.537 | -1.57203 | 36.5589 | fail |  |  |
-| li6.hyperfine_constant.2s1_2.a.windholz1990.via_allegrini2022 | 153.3 MHz | 1.10000 | 150.537 | -2.76303 | 2.51185 | pass |  |  |
-| li6.hyperfine_constant.2s1_2.a.wu2018li2020.via_allegrini2022 | 152.1343 MHz | 0.000900000 | 150.537 | -1.59733 | 1774.81 | fail |  |  |
-| li6.hyperfine_constant.3p1_2.a.nagourney1978.via_allegrini2022 | 5.3 MHz | 0.400000 | 5.17749 | -0.122508 | 0.306270 | pass |  |  |
-| li6.hyperfine_constant.3p3_2.a.isler1969.via_allegrini2022 | -0.4 MHz | 0.0200000 | -0.310926 | 0.0890742 | 4.45371 | fail |  |  |
-| li6.hyperfine_constant.3s1_2.a.bushaw2003.via_allegrini2022 | 35.263 MHz | 0.0150000 | 34.8972 | -0.365778 | 24.3852 | fail |  |  |
-| li6.hyperfine_constant.3s1_2.a.ewald2004.via_allegrini2022 | 35.283 MHz | 0.0100000 | 34.8972 | -0.385778 | 38.5778 | fail |  |  |
-| li6.hyperfine_constant.3s1_2.a.lien2011.via_allegrini2022 | 35.2 MHz | 0.200000 | 34.8972 | -0.302778 | 1.51389 | pass |  |  |
-| li6.hyperfine_constant.3s1_2.a.noertershaeuser2011 | 35.267 MHz | 0.0140000 | 34.8972 | -0.369778 | 26.4127 | fail |  |  |
-| li6.hyperfine_constant.3s1_2.a.vadla1987.via_allegrini2022 | 34 MHz | 13.0000 | 34.8972 | 0.897222 | 0.0690171 | pass |  |  |
-| li6.hyperfine_constant.3s1_2.a.wavg.allegrini2022 | 35.274 MHz | 0.00700000 | 34.8972 | -0.376778 | 53.8254 | fail |  |  |
-| li6.hyperfine_constant.4s1_2.a.degraffenreid2003.via_allegrini2022 | 13.5 MHz | 0.800000 | 13.1654 | -0.334565 | 0.418206 | pass |  |  |
-| li6.hyperfine_constant.4s1_2.a.kowalski1978.via_allegrini2022 | 13.1 MHz | 1.30000 | 13.1654 | 0.0654354 | 0.0503349 | pass |  |  |
-| li6.hyperfine_constant.4s1_2.a.lorenzen1982.via_allegrini2022 | 15 MHz | 3.00000 | 13.1654 | -1.83456 | 0.611522 | pass |  |  |
-| li6.hyperfine_constant.4s1_2.a.wavg.allegrini2022 | 13.5 MHz | 0.700000 | 13.1654 | -0.334565 | 0.477949 | pass |  |  |
-| li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022 | 46.024 MHz | 0.00300000 | 45.2406 | -0.783368 | 261.123 | info |  |  |
-| li7.hyperfine_constant.2p1_2.a.huang2013.via_allegrini2022 | 45.946 MHz | 0.00400000 | 45.2406 | -0.705368 | 176.342 | fail |  |  |
-| li7.hyperfine_constant.2p1_2.a.noble2006.via_allegrini2022 | 45.893 MHz | 0.0260000 | 45.2406 | -0.652368 | 25.0911 | fail |  |  |
-| li7.hyperfine_constant.2p1_2.a.orth1974.via_allegrini2022 | 45.914 MHz | 0.0250000 | 45.2406 | -0.673368 | 26.9347 | fail |  |  |
-| li7.hyperfine_constant.2p1_2.a.sansonetti2011.via_allegrini2022 | 45.938 MHz | 0.00500000 | 45.2406 | -0.697368 | 139.474 | fail |  |  |
-| li7.hyperfine_constant.2p1_2.a.umfer1992.via_allegrini2022 | 46.175 MHz | 2.98000 | 45.2406 | -0.934368 | 0.313546 | pass |  |  |
-| li7.hyperfine_constant.2p1_2.a.walls2003.via_allegrini2022 | 46.01 MHz | 0.0250000 | 45.2406 | -0.769368 | 30.7747 | fail |  |  |
-| li7.hyperfine_constant.2p1_2.a.wavg.allegrini2022 | 46.005 MHz | 0.0160000 | 45.2406 | -0.764368 | 47.7730 | fail |  |  |
-| li7.hyperfine_constant.2p1_2.a.windholz1990.via_allegrini2022 | 46.05 MHz | 0.300000 | 45.2406 | -0.809368 | 2.69789 | pass |  |  |
-| li7.hyperfine_constant.2p3_2.a.carlsson1989.via_allegrini2022 | -3.08 MHz | 0.0800000 | -2.42975 | 0.650248 | 8.12810 | fail |  |  |
-| li7.hyperfine_constant.2p3_2.a.nagourney1978.via_allegrini2022 | -2.95 MHz | 0.0400000 | -2.42975 | 0.520248 | 13.0062 | fail |  |  |
-| li7.hyperfine_constant.2p3_2.a.orth1975.via_allegrini2022 | -3.055 MHz | 0.0140000 | -2.42975 | 0.625248 | 44.6606 | fail |  |  |
-| li7.hyperfine_constant.2p3_2.a.shimizu1987.via_allegrini2022 | -3.08 MHz | 0.0400000 | -2.42975 | 0.650248 | 16.2562 | fail |  |  |
-| li7.hyperfine_constant.2p3_2.a.umfer1992.via_allegrini2022 | -2.96 MHz | 0.880000 | -2.42975 | 0.530248 | 0.602555 | pass |  |  |
-| li7.hyperfine_constant.2p3_2.a.wavg.allegrini2022 | -3.05 MHz | 0.0160000 | -2.42975 | 0.620248 | 38.7655 | fail |  |  |
-| li7.hyperfine_constant.2p3_2.a.windholz1990.via_allegrini2022 | -3.18 MHz | 0.100000 | -2.42975 | 0.750248 | 7.50248 | fail |  |  |
-| li7.hyperfine_constant.2p3_2.b.carlsson1989.via_allegrini2022 | -0.2 MHz | 0.270000 | -0.215044 | -0.0150442 | 0.0557192 | pass |  |  |
-| li7.hyperfine_constant.2p3_2.b.orth1975.via_allegrini2022 | -0.221 MHz | 0.0290000 | -0.215044 | 0.00595581 | 0.205373 | pass |  |  |
-| li7.hyperfine_constant.2p3_2.b.shimizu1987.via_allegrini2022 | -0.16 MHz | 0.100000 | -0.215044 | -0.0550442 | 0.550442 | pass |  |  |
-| li7.hyperfine_constant.2p3_2.b.umfer1992.via_allegrini2022 | -0.1 MHz | 0.500000 | -0.215044 | -0.115044 | 0.230088 | pass |  |  |
-| li7.hyperfine_constant.2p3_2.b.wavg.allegrini2022 | -0.22 MHz | 0.0300000 | -0.215044 | 0.00495581 | 0.165194 | pass |  |  |
-| li7.hyperfine_constant.2p3_2.b.windholz1990.via_allegrini2022 | -0.8 MHz | 0.700000 | -0.215044 | 0.584956 | 0.835651 | pass |  |  |
-| li7.hyperfine_constant.2s1_2.a.arimondo1977.via_noertershaeuser2011 | 401.752044 MHz | 3.00000e-6 | 397.562 | -4.18986 | 1.39662e6 | fail |  |  |
-| li7.hyperfine_constant.2s1_2.a.beckmann1974.via_allegrini2022 | 401.7520433 MHz | 5.00000e-7 | 397.562 | -4.18986 | 8.37972e6 | fail |  |  |
-| li7.hyperfine_constant.2s1_2.a.huang2013.via_allegrini2022 | 401.755 MHz | 0.00800000 | 397.562 | -4.19282 | 524.102 | fail |  |  |
-| li7.hyperfine_constant.2s1_2.a.lorenzen1982.via_allegrini2022 | 401 MHz | 5.00000 | 397.562 | -3.43782 | 0.687564 | pass |  |  |
-| li7.hyperfine_constant.2s1_2.a.noble2006.via_allegrini2022 | 401.772 MHz | 0.0330000 | 397.562 | -4.20982 | 127.570 | fail |  |  |
-| li7.hyperfine_constant.2s1_2.a.sansonetti2011.via_allegrini2022 | 401.747 MHz | 0.00700000 | 397.562 | -4.18482 | 597.831 | fail |  |  |
-| li7.hyperfine_constant.2s1_2.a.walls2003.via_allegrini2022 | 401.767 MHz | 0.0390000 | 397.562 | -4.20482 | 107.816 | fail |  |  |
-| li7.hyperfine_constant.2s1_2.a.windholz1990.via_allegrini2022 | 401.81 MHz | 0.250000 | 397.562 | -4.24782 | 16.9913 | fail |  |  |
-| li7.hyperfine_constant.3d3_2.a.burghardt1988.via_allegrini2022 | 0.843 MHz | 0.0410000 | 0.836857 | -0.00614279 | 0.149824 | pass |  |  |
-| li7.hyperfine_constant.3d3_2.a.otto2002.via_allegrini2022 | 1.14 MHz | 0.490000 | 0.836857 | -0.303143 | 0.618659 | pass |  |  |
-| li7.hyperfine_constant.3d5_2.a.burghardt1988.via_allegrini2022 | 0.3436 MHz | 0.00100000 | 0.344592 | 0.000991902 | 0.991902 | pass |  |  |
-| li7.hyperfine_constant.3d5_2.a.otto2002.via_allegrini2022 | 0.31 MHz | 0.130000 | 0.344592 | 0.0345919 | 0.266092 | pass |  |  |
-| li7.hyperfine_constant.3d5_2.a.wavg.allegrini2022 | 0.3426 MHz | 0.00100000 | 0.344592 | 0.00199190 | 1.99190 | pass |  |  |
-| li7.hyperfine_constant.3p1_2.a.budick1966.via_allegrini2022 | 13.5 MHz | 0.200000 | 13.6746 | 0.174592 | 0.872959 | pass |  |  |
-| li7.hyperfine_constant.3p1_2.a.nagourney1978.via_allegrini2022 | 13.7 MHz | 1.20000 | 13.6746 | -0.0254082 | 0.0211735 | pass |  |  |
-| li7.hyperfine_constant.3p3_2.a.budick1966.via_allegrini2022 | -0.96 MHz | 0.130000 | -0.821079 | 0.138921 | 1.06862 | pass |  |  |
-| li7.hyperfine_constant.3p3_2.a.isler1969.via_allegrini2022 | -0.965 MHz | 0.0200000 | -0.821079 | 0.143921 | 7.19606 | fail |  |  |
-| li7.hyperfine_constant.3p3_2.a.nagourney1978.via_allegrini2022 | -1.036 MHz | 0.0160000 | -0.821079 | 0.214921 | 13.4326 | fail |  |  |
-| li7.hyperfine_constant.3p3_2.a.wavg.allegrini2022 | -1.01 MHz | 0.0200000 | -0.821079 | 0.188921 | 9.44606 | fail |  |  |
-| li7.hyperfine_constant.3p3_2.b.isler1969.via_allegrini2022 | -0.019 MHz | 0.0220000 | -0.0657153 | -0.0467153 | 2.12342 | pass |  |  |
-| li7.hyperfine_constant.3p3_2.b.nagourney1978.via_allegrini2022 | -0.094 MHz | 0.0100000 | -0.0657153 | 0.0282847 | 2.82847 | pass |  |  |
-| li7.hyperfine_constant.3p3_2.b.wavg.allegrini2022 | -0.081 MHz | 0.0280000 | -0.0657153 | 0.0152847 | 0.545882 | pass |  |  |
-| li7.hyperfine_constant.3s1_2.a.bushaw2003.via_allegrini2022 | 93.106 MHz | 0.0110000 | 92.1625 | -0.943548 | 85.7771 | fail |  |  |
-| li7.hyperfine_constant.3s1_2.a.ewald2004.via_allegrini2022 | 93.117 MHz | 0.0250000 | 92.1625 | -0.954548 | 38.1819 | fail |  |  |
-| li7.hyperfine_constant.3s1_2.a.kumar2017 | 93.095 MHz | 0.0520000 | 92.1625 | -0.932548 | 17.9336 | fail |  |  |
-| li7.hyperfine_constant.3s1_2.a.lien2011.via_allegrini2022 | 93.13 MHz | 0.200000 | 92.1625 | -0.967548 | 4.83774 | fail |  |  |
-| li7.hyperfine_constant.3s1_2.a.noertershaeuser2011 | 93.103 MHz | 0.0110000 | 92.1625 | -0.940548 | 85.5043 | fail |  |  |
-| li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022 | 94.68 MHz | 0.220000 | 92.1625 | -2.51755 | 11.4434 | info |  |  |
-| li7.hyperfine_constant.3s1_2.a.vadla1987.via_allegrini2022 | 95 MHz | 10.0000 | 92.1625 | -2.83755 | 0.283755 | pass |  |  |
-| li7.hyperfine_constant.3s1_2.a.wavg.allegrini2022 | 93.105 MHz | 0.00700000 | 92.1625 | -0.942548 | 134.650 | fail |  |  |
-| li7.hyperfine_constant.4p3_2.a.isler1969.via_allegrini2022 | -0.41 MHz | 0.0400000 | -0.354723 | 0.0552774 | 1.38193 | pass |  |  |
-| li7.hyperfine_constant.4s1_2.a.degraffenreid2003.via_allegrini2022 | 34.9 MHz | 0.400000 | 34.7708 | -0.129153 | 0.322882 | pass |  |  |
-| li7.hyperfine_constant.4s1_2.a.kowalski1978.via_allegrini2022 | 36.4 MHz | 4.00000 | 34.7708 | -1.62915 | 0.407288 | pass |  |  |
-| li7.hyperfine_constant.4s1_2.a.lorenzen1982.via_allegrini2022 | 38 MHz | 3.00000 | 34.7708 | -3.22915 | 1.07638 | pass |  |  |
-| li7.hyperfine_constant.4s1_2.a.otto2002.via_allegrini2022 | 35.32 MHz | 0.720000 | 34.7708 | -0.549153 | 0.762712 | pass |  |  |
-| li7.hyperfine_constant.4s1_2.a.wavg.allegrini2022 | 35.05 MHz | 0.350000 | 34.7708 | -0.279153 | 0.797580 | pass |  |  |
-| li7.hyperfine_constant.6s1_2.a.otto2002.via_allegrini2022 | 38 MHz | 1.50000 | 9.23930 | -28.7607 | 19.1738 | fail |  |  |
-| li7.hyperfine_constant.7s1_2.a.otto2002.via_allegrini2022 | 9.2 MHz | 2.50000 | 5.64221 | -3.55779 | 1.42312 | pass |  |  |
+| li6.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022 | 17.394 MHz | 0.00400000 | 17.1297 | -0.264312 | 66.0781 | fail |  |  |
+| li6.hyperfine_constant.2p1_2.a.li2020rui2021.via_allegrini2022 | 17.4021 MHz | 0.000900000 | 17.1297 | -0.272412 | 302.680 | fail |  |  |
+| li6.hyperfine_constant.2p1_2.a.li2021.via_allegrini2022 | 17.408 MHz | 0.0130000 | 17.1297 | -0.278312 | 21.4086 | fail |  |  |
+| li6.hyperfine_constant.2p1_2.a.nagourney1978.via_allegrini2022 | 17.8 MHz | 0.300000 | 17.1297 | -0.670312 | 2.23437 | pass |  |  |
+| li6.hyperfine_constant.2p1_2.a.noble2006.via_allegrini2022 | 17.407 MHz | 0.0370000 | 17.1297 | -0.277312 | 7.49493 | fail |  |  |
+| li6.hyperfine_constant.2p1_2.a.orth1974.via_allegrini2022 | 17.375 MHz | 0.0180000 | 17.1297 | -0.245312 | 13.6285 | fail |  |  |
+| li6.hyperfine_constant.2p1_2.a.sansonetti2011.via_allegrini2022 | 17.407 MHz | 0.0100000 | 17.1297 | -0.277312 | 27.7312 | fail |  |  |
+| li6.hyperfine_constant.2p1_2.a.walls2003.via_allegrini2022 | 17.386 MHz | 0.0310000 | 17.1297 | -0.256312 | 8.26814 | fail |  |  |
+| li6.hyperfine_constant.2p1_2.a.wavg.allegrini2022 | 17.4017 MHz | 0.000900000 | 17.1297 | -0.272012 | 302.236 | fail |  |  |
+| li6.hyperfine_constant.2p1_2.a.windholz1990.via_allegrini2022 | 16.81 MHz | 0.700000 | 17.1297 | 0.319688 | 0.456697 | pass |  |  |
+| li6.hyperfine_constant.2p3_2.a.orth1974.via_allegrini2022 | -1.155 MHz | 0.00800000 | -0.919998 | 0.235002 | 29.3752 | fail |  |  |
+| li6.hyperfine_constant.2p3_2.b.orth1974.via_allegrini2022 | -0.1 MHz | 0.140000 | -0.00431969 | 0.0956803 | 0.683431 | pass |  |  |
+| li6.hyperfine_constant.2s1_2.a.arimondo1977.via_allegrini2022 | 152.1368407 MHz | 2.00000e-6 | 150.537 | -1.59999 | 799996 | fail |  |  |
+| li6.hyperfine_constant.2s1_2.a.arimondo1977.via_noertershaeuser2011 | 152.13684 MHz | 3.00000e-6 | 150.537 | -1.59999 | 533331 | fail |  |  |
+| li6.hyperfine_constant.2s1_2.a.lorenzen1982.via_allegrini2022 | 151 MHz | 3.00000 | 150.537 | -0.463152 | 0.154384 | pass |  |  |
+| li6.hyperfine_constant.2s1_2.a.noble2006.via_allegrini2022 | 152.121 MHz | 0.0570000 | 150.537 | -1.58415 | 27.7921 | fail |  |  |
+| li6.hyperfine_constant.2s1_2.a.sansonetti2011.via_allegrini2022 | 152.143 MHz | 0.0110000 | 150.537 | -1.60615 | 146.014 | fail |  |  |
+| li6.hyperfine_constant.2s1_2.a.walls2003.via_allegrini2022 | 152.109 MHz | 0.0430000 | 150.537 | -1.57215 | 36.5617 | fail |  |  |
+| li6.hyperfine_constant.2s1_2.a.windholz1990.via_allegrini2022 | 153.3 MHz | 1.10000 | 150.537 | -2.76315 | 2.51196 | pass |  |  |
+| li6.hyperfine_constant.2s1_2.a.wu2018li2020.via_allegrini2022 | 152.1343 MHz | 0.000900000 | 150.537 | -1.59745 | 1774.95 | fail |  |  |
+| li6.hyperfine_constant.3p1_2.a.nagourney1978.via_allegrini2022 | 5.3 MHz | 0.400000 | 5.17746 | -0.122542 | 0.306356 | pass |  |  |
+| li6.hyperfine_constant.3p3_2.a.isler1969.via_allegrini2022 | -0.4 MHz | 0.0200000 | -0.311175 | 0.0888245 | 4.44123 | fail |  |  |
+| li6.hyperfine_constant.3s1_2.a.bushaw2003.via_allegrini2022 | 35.263 MHz | 0.0150000 | 34.8972 | -0.365774 | 24.3849 | fail |  |  |
+| li6.hyperfine_constant.3s1_2.a.ewald2004.via_allegrini2022 | 35.283 MHz | 0.0100000 | 34.8972 | -0.385774 | 38.5774 | fail |  |  |
+| li6.hyperfine_constant.3s1_2.a.lien2011.via_allegrini2022 | 35.2 MHz | 0.200000 | 34.8972 | -0.302774 | 1.51387 | pass |  |  |
+| li6.hyperfine_constant.3s1_2.a.noertershaeuser2011 | 35.267 MHz | 0.0140000 | 34.8972 | -0.369774 | 26.4124 | fail |  |  |
+| li6.hyperfine_constant.3s1_2.a.vadla1987.via_allegrini2022 | 34 MHz | 13.0000 | 34.8972 | 0.897226 | 0.0690174 | pass |  |  |
+| li6.hyperfine_constant.3s1_2.a.wavg.allegrini2022 | 35.274 MHz | 0.00700000 | 34.8972 | -0.376774 | 53.8248 | fail |  |  |
+| li6.hyperfine_constant.4s1_2.a.degraffenreid2003.via_allegrini2022 | 13.5 MHz | 0.800000 | 13.1654 | -0.334583 | 0.418229 | pass |  |  |
+| li6.hyperfine_constant.4s1_2.a.kowalski1978.via_allegrini2022 | 13.1 MHz | 1.30000 | 13.1654 | 0.0654169 | 0.0503207 | pass |  |  |
+| li6.hyperfine_constant.4s1_2.a.lorenzen1982.via_allegrini2022 | 15 MHz | 3.00000 | 13.1654 | -1.83458 | 0.611528 | pass |  |  |
+| li6.hyperfine_constant.4s1_2.a.wavg.allegrini2022 | 13.5 MHz | 0.700000 | 13.1654 | -0.334583 | 0.477976 | pass |  |  |
+| li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022 | 46.024 MHz | 0.00300000 | 45.2400 | -0.784019 | 261.340 | info |  |  |
+| li7.hyperfine_constant.2p1_2.a.huang2013.via_allegrini2022 | 45.946 MHz | 0.00400000 | 45.2400 | -0.706019 | 176.505 | fail |  |  |
+| li7.hyperfine_constant.2p1_2.a.noble2006.via_allegrini2022 | 45.893 MHz | 0.0260000 | 45.2400 | -0.653019 | 25.1161 | fail |  |  |
+| li7.hyperfine_constant.2p1_2.a.orth1974.via_allegrini2022 | 45.914 MHz | 0.0250000 | 45.2400 | -0.674019 | 26.9607 | fail |  |  |
+| li7.hyperfine_constant.2p1_2.a.sansonetti2011.via_allegrini2022 | 45.938 MHz | 0.00500000 | 45.2400 | -0.698019 | 139.604 | fail |  |  |
+| li7.hyperfine_constant.2p1_2.a.umfer1992.via_allegrini2022 | 46.175 MHz | 2.98000 | 45.2400 | -0.935019 | 0.313765 | pass |  |  |
+| li7.hyperfine_constant.2p1_2.a.walls2003.via_allegrini2022 | 46.01 MHz | 0.0250000 | 45.2400 | -0.770019 | 30.8007 | fail |  |  |
+| li7.hyperfine_constant.2p1_2.a.wavg.allegrini2022 | 46.005 MHz | 0.0160000 | 45.2400 | -0.765019 | 47.8137 | fail |  |  |
+| li7.hyperfine_constant.2p1_2.a.windholz1990.via_allegrini2022 | 46.05 MHz | 0.300000 | 45.2400 | -0.810019 | 2.70006 | pass |  |  |
+| li7.hyperfine_constant.2p3_2.a.carlsson1989.via_allegrini2022 | -3.08 MHz | 0.0800000 | -2.42959 | 0.650412 | 8.13015 | fail |  |  |
+| li7.hyperfine_constant.2p3_2.a.nagourney1978.via_allegrini2022 | -2.95 MHz | 0.0400000 | -2.42959 | 0.520412 | 13.0103 | fail |  |  |
+| li7.hyperfine_constant.2p3_2.a.orth1975.via_allegrini2022 | -3.055 MHz | 0.0140000 | -2.42959 | 0.625412 | 44.6723 | fail |  |  |
+| li7.hyperfine_constant.2p3_2.a.shimizu1987.via_allegrini2022 | -3.08 MHz | 0.0400000 | -2.42959 | 0.650412 | 16.2603 | fail |  |  |
+| li7.hyperfine_constant.2p3_2.a.umfer1992.via_allegrini2022 | -2.96 MHz | 0.880000 | -2.42959 | 0.530412 | 0.602741 | pass |  |  |
+| li7.hyperfine_constant.2p3_2.a.wavg.allegrini2022 | -3.05 MHz | 0.0160000 | -2.42959 | 0.620412 | 38.7757 | fail |  |  |
+| li7.hyperfine_constant.2p3_2.a.windholz1990.via_allegrini2022 | -3.18 MHz | 0.100000 | -2.42959 | 0.750412 | 7.50412 | fail |  |  |
+| li7.hyperfine_constant.2p3_2.b.carlsson1989.via_allegrini2022 | -0.2 MHz | 0.270000 | -0.214856 | -0.0148559 | 0.0550218 | pass |  |  |
+| li7.hyperfine_constant.2p3_2.b.orth1975.via_allegrini2022 | -0.221 MHz | 0.0290000 | -0.214856 | 0.00614411 | 0.211866 | pass |  |  |
+| li7.hyperfine_constant.2p3_2.b.shimizu1987.via_allegrini2022 | -0.16 MHz | 0.100000 | -0.214856 | -0.0548559 | 0.548559 | pass |  |  |
+| li7.hyperfine_constant.2p3_2.b.umfer1992.via_allegrini2022 | -0.1 MHz | 0.500000 | -0.214856 | -0.114856 | 0.229712 | pass |  |  |
+| li7.hyperfine_constant.2p3_2.b.wavg.allegrini2022 | -0.22 MHz | 0.0300000 | -0.214856 | 0.00514411 | 0.171470 | pass |  |  |
+| li7.hyperfine_constant.2p3_2.b.windholz1990.via_allegrini2022 | -0.8 MHz | 0.700000 | -0.214856 | 0.585144 | 0.835920 | pass |  |  |
+| li7.hyperfine_constant.2s1_2.a.arimondo1977.via_noertershaeuser2011 | 401.752044 MHz | 3.00000e-6 | 397.562 | -4.19017 | 1.39672e6 | fail |  |  |
+| li7.hyperfine_constant.2s1_2.a.beckmann1974.via_allegrini2022 | 401.7520433 MHz | 5.00000e-7 | 397.562 | -4.19017 | 8.38034e6 | fail |  |  |
+| li7.hyperfine_constant.2s1_2.a.huang2013.via_allegrini2022 | 401.755 MHz | 0.00800000 | 397.562 | -4.19313 | 524.141 | fail |  |  |
+| li7.hyperfine_constant.2s1_2.a.lorenzen1982.via_allegrini2022 | 401 MHz | 5.00000 | 397.562 | -3.43813 | 0.687625 | pass |  |  |
+| li7.hyperfine_constant.2s1_2.a.noble2006.via_allegrini2022 | 401.772 MHz | 0.0330000 | 397.562 | -4.21013 | 127.580 | fail |  |  |
+| li7.hyperfine_constant.2s1_2.a.sansonetti2011.via_allegrini2022 | 401.747 MHz | 0.00700000 | 397.562 | -4.18513 | 597.875 | fail |  |  |
+| li7.hyperfine_constant.2s1_2.a.walls2003.via_allegrini2022 | 401.767 MHz | 0.0390000 | 397.562 | -4.20513 | 107.824 | fail |  |  |
+| li7.hyperfine_constant.2s1_2.a.windholz1990.via_allegrini2022 | 401.81 MHz | 0.250000 | 397.562 | -4.24813 | 16.9925 | fail |  |  |
+| li7.hyperfine_constant.3d3_2.a.burghardt1988.via_allegrini2022 | 0.843 MHz | 0.0410000 | 0.836861 | -0.00613914 | 0.149735 | pass |  |  |
+| li7.hyperfine_constant.3d3_2.a.otto2002.via_allegrini2022 | 1.14 MHz | 0.490000 | 0.836861 | -0.303139 | 0.618651 | pass |  |  |
+| li7.hyperfine_constant.3d5_2.a.burghardt1988.via_allegrini2022 | 0.3436 MHz | 0.00100000 | 0.344590 | 0.000989742 | 0.989742 | pass |  |  |
+| li7.hyperfine_constant.3d5_2.a.otto2002.via_allegrini2022 | 0.31 MHz | 0.130000 | 0.344590 | 0.0345897 | 0.266075 | pass |  |  |
+| li7.hyperfine_constant.3d5_2.a.wavg.allegrini2022 | 0.3426 MHz | 0.00100000 | 0.344590 | 0.00198974 | 1.98974 | pass |  |  |
+| li7.hyperfine_constant.3p1_2.a.budick1966.via_allegrini2022 | 13.5 MHz | 0.200000 | 13.6745 | 0.174468 | 0.872338 | pass |  |  |
+| li7.hyperfine_constant.3p1_2.a.nagourney1978.via_allegrini2022 | 13.7 MHz | 1.20000 | 13.6745 | -0.0255323 | 0.0212769 | pass |  |  |
+| li7.hyperfine_constant.3p3_2.a.budick1966.via_allegrini2022 | -0.96 MHz | 0.130000 | -0.821775 | 0.138225 | 1.06327 | pass |  |  |
+| li7.hyperfine_constant.3p3_2.a.isler1969.via_allegrini2022 | -0.965 MHz | 0.0200000 | -0.821775 | 0.143225 | 7.16125 | fail |  |  |
+| li7.hyperfine_constant.3p3_2.a.nagourney1978.via_allegrini2022 | -1.036 MHz | 0.0160000 | -0.821775 | 0.214225 | 13.3891 | fail |  |  |
+| li7.hyperfine_constant.3p3_2.a.wavg.allegrini2022 | -1.01 MHz | 0.0200000 | -0.821775 | 0.188225 | 9.41125 | fail |  |  |
+| li7.hyperfine_constant.3p3_2.b.isler1969.via_allegrini2022 | -0.019 MHz | 0.0220000 | -0.0656586 | -0.0466586 | 2.12084 | pass |  |  |
+| li7.hyperfine_constant.3p3_2.b.nagourney1978.via_allegrini2022 | -0.094 MHz | 0.0100000 | -0.0656586 | 0.0283414 | 2.83414 | pass |  |  |
+| li7.hyperfine_constant.3p3_2.b.wavg.allegrini2022 | -0.081 MHz | 0.0280000 | -0.0656586 | 0.0153414 | 0.547908 | pass |  |  |
+| li7.hyperfine_constant.3s1_2.a.bushaw2003.via_allegrini2022 | 93.106 MHz | 0.0110000 | 92.1625 | -0.943537 | 85.7761 | fail |  |  |
+| li7.hyperfine_constant.3s1_2.a.ewald2004.via_allegrini2022 | 93.117 MHz | 0.0250000 | 92.1625 | -0.954537 | 38.1815 | fail |  |  |
+| li7.hyperfine_constant.3s1_2.a.kumar2017 | 93.095 MHz | 0.0520000 | 92.1625 | -0.932537 | 17.9334 | fail |  |  |
+| li7.hyperfine_constant.3s1_2.a.lien2011.via_allegrini2022 | 93.13 MHz | 0.200000 | 92.1625 | -0.967537 | 4.83769 | fail |  |  |
+| li7.hyperfine_constant.3s1_2.a.noertershaeuser2011 | 93.103 MHz | 0.0110000 | 92.1625 | -0.940537 | 85.5034 | fail |  |  |
+| li7.hyperfine_constant.3s1_2.a.stevens1995.via_allegrini2022 | 94.68 MHz | 0.220000 | 92.1625 | -2.51754 | 11.4434 | info |  |  |
+| li7.hyperfine_constant.3s1_2.a.vadla1987.via_allegrini2022 | 95 MHz | 10.0000 | 92.1625 | -2.83754 | 0.283754 | pass |  |  |
+| li7.hyperfine_constant.3s1_2.a.wavg.allegrini2022 | 93.105 MHz | 0.00700000 | 92.1625 | -0.942537 | 134.648 | fail |  |  |
+| li7.hyperfine_constant.4p3_2.a.isler1969.via_allegrini2022 | -0.41 MHz | 0.0400000 | -0.354943 | 0.0550572 | 1.37643 | pass |  |  |
+| li7.hyperfine_constant.4s1_2.a.degraffenreid2003.via_allegrini2022 | 34.9 MHz | 0.400000 | 34.7708 | -0.129202 | 0.323004 | pass |  |  |
+| li7.hyperfine_constant.4s1_2.a.kowalski1978.via_allegrini2022 | 36.4 MHz | 4.00000 | 34.7708 | -1.62920 | 0.407300 | pass |  |  |
+| li7.hyperfine_constant.4s1_2.a.lorenzen1982.via_allegrini2022 | 38 MHz | 3.00000 | 34.7708 | -3.22920 | 1.07640 | pass |  |  |
+| li7.hyperfine_constant.4s1_2.a.otto2002.via_allegrini2022 | 35.32 MHz | 0.720000 | 34.7708 | -0.549202 | 0.762780 | pass |  |  |
+| li7.hyperfine_constant.4s1_2.a.wavg.allegrini2022 | 35.05 MHz | 0.350000 | 34.7708 | -0.279202 | 0.797719 | pass |  |  |
+| li7.hyperfine_constant.6s1_2.a.otto2002.via_allegrini2022 | 38 MHz | 1.50000 | 9.23853 | -28.7615 | 19.1743 | fail |  |  |
+| li7.hyperfine_constant.7s1_2.a.otto2002.via_allegrini2022 | 9.2 MHz | 2.50000 | 5.64174 | -3.55826 | 1.42330 | pass |  |  |
 
 ## hyperfine_splitting
 
-N = 7, median r = 259.789, within 1: 0, within 3: 0, within 10: 0.
+N = 7, median r = 260.006, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.0151849 | 0 | 0 | 0 | 7 | 0 | — |
+| hyperfine_splitting | rel 0.0151956 | 0 | 0 | 0 | 7 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| li6.hyperfine_splitting.2p1_2.das2008.via_singh2010 | 26.091 MHz | 0.00600000 | 25.6948 | -0.396189 | 66.0315 | fail |  |  |
-| li6.hyperfine_splitting.2p1_2.li2020 | 26.1031 MHz | 0.00140000 | 25.6948 | -0.408289 | 291.635 | fail |  |  |
-| li6.hyperfine_splitting.2s1_2.li2020 | 228.2015 MHz | 0.00140000 | 225.805 | -2.39605 | 1711.46 | fail |  |  |
-| li7.hyperfine_splitting.2p1_2.das2008.via_singh2010 | 92.047 MHz | 0.00600000 | 90.4813 | -1.56574 | 260.956 | fail |  |  |
-| li7.hyperfine_splitting.2p1_2.singh2010 | 92.04 MHz | 0.00600000 | 90.4813 | -1.55874 | 259.789 | fail |  |  |
-| li7.hyperfine_splitting.3s1_2.bushaw2003.via_kumar2017 | 186.212 MHz | 0.0220000 | 184.325 | -1.88710 | 85.7771 | fail |  |  |
-| li7.hyperfine_splitting.3s1_2.kumar2017 | 186.19 MHz | 0.105000 | 184.325 | -1.86510 | 17.7628 | fail |  |  |
-| li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017 | 189.36 MHz | 0.430000 | 184.325 | -5.03510 | 11.7095 | info |  |  |
+| li6.hyperfine_splitting.2p1_2.das2008.via_singh2010 | 26.091 MHz | 0.00600000 | 25.6945 | -0.396468 | 66.0781 | fail |  |  |
+| li6.hyperfine_splitting.2p1_2.li2020 | 26.1031 MHz | 0.00140000 | 25.6945 | -0.408568 | 291.835 | fail |  |  |
+| li6.hyperfine_splitting.2s1_2.li2020 | 228.2015 MHz | 0.00140000 | 225.805 | -2.39623 | 1711.59 | fail |  |  |
+| li7.hyperfine_splitting.2p1_2.das2008.via_singh2010 | 92.047 MHz | 0.00600000 | 90.4800 | -1.56704 | 261.173 | fail |  |  |
+| li7.hyperfine_splitting.2p1_2.singh2010 | 92.04 MHz | 0.00600000 | 90.4800 | -1.56004 | 260.006 | fail |  |  |
+| li7.hyperfine_splitting.3s1_2.bushaw2003.via_kumar2017 | 186.212 MHz | 0.0220000 | 184.325 | -1.88707 | 85.7761 | fail |  |  |
+| li7.hyperfine_splitting.3s1_2.kumar2017 | 186.19 MHz | 0.105000 | 184.325 | -1.86507 | 17.7626 | fail |  |  |
+| li7.hyperfine_splitting.3s1_2.stevens1995.via_kumar2017 | 189.36 MHz | 0.430000 | 184.325 | -5.03507 | 11.7095 | info |  |  |
 
 ## isotope_shift
 
@@ -231,7 +231,7 @@ N = 13, median r = 1.14333, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 6.13186e-10 | 13 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 6.13603e-10 | 13 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -241,11 +241,11 @@ N = 13, median r = 1.14333, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 | li6.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815606731 MHz | 3.00000 | 8.15607e8 | -3.27071 | 1.09024 | pass | 4077.46 | n/a |
 | li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815606726.6 MHz | 2.70000 | 8.15607e8 | 1.12929 | 0.418256 | pass | 4532.14 | n/a |
 | li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27205.7129 cm^-1 | 0.00100000 | 27205.7 | -0.000882745 | 0.882745 | pass | 407.25 | n/a |
-| li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020 | 446789730.8424 MHz | 0.00230000 | 4.46790e8 | 0.273965 | 119.115 | fail |  |  |
-| li6.transition_frequency.2s1_2_f1_2-2p1_2_f3_2.li2020 | 446789756.9439 MHz | 0.000800000 | 4.46790e8 | -0.132724 | 165.905 | fail |  |  |
-| li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020 | 446789502.6393 MHz | 0.000900000 | 4.46790e8 | 0.271806 | 302.007 | fail |  |  |
-| li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020 | 446789528.7442 MHz | 0.000900000 | 4.46790e8 | -0.138283 | 153.647 | fail |  |  |
-| li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.sansonetti2011.via_li2020 | 446789528.716 MHz | 0.0100000 | 4.46790e8 | -0.110083 | 11.0083 | fail |  |  |
+| li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020 | 446789730.8424 MHz | 0.00230000 | 4.46790e8 | 0.274152 | 119.196 | fail |  |  |
+| li6.transition_frequency.2s1_2_f1_2-2p1_2_f3_2.li2020 | 446789756.9439 MHz | 0.000800000 | 4.46790e8 | -0.132817 | 166.021 | fail |  |  |
+| li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020 | 446789502.6393 MHz | 0.000900000 | 4.46790e8 | 0.271993 | 302.214 | fail |  |  |
+| li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020 | 446789528.7442 MHz | 0.000900000 | 4.46790e8 | -0.138376 | 153.751 | fail |  |  |
+| li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.sansonetti2011.via_li2020 | 446789528.716 MHz | 0.0100000 | 4.46790e8 | -0.110176 | 11.0176 | fail |  |  |
 | li7.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815618185 MHz | 3.00000 | 8.15618e8 | -3.43000 | 1.14333 | pass | 259.46 | 249.91 |
 | li7.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815618180.5 MHz | 2.70000 | 8.15618e8 | 1.07000 | 0.396296 | pass | 289.96 | 279.34 |
 | li7.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27206.0952 cm^-1 | 0.00100000 | 27206.1 | -0.00112374 | 1.12374 | pass | 24.95 | 24.00 |
@@ -254,12 +254,12 @@ N = 13, median r = 1.14333, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | 94 | 92 | 0 |  | rel 0.0159204 | 0 | 0 | 10 | 54 | 26 | — |
-| hyperfine_splitting | 8 | 8 | 0 |  | rel 0.0151849 | 0 | 0 | 0 | 7 | 0 | — |
+| hyperfine_constant | 94 | 92 | 0 |  | rel 0.0159311 | 0 | 0 | 10 | 54 | 26 | — |
+| hyperfine_splitting | 8 | 8 | 0 |  | rel 0.0151956 | 0 | 0 | 0 | 7 | 0 | — |
 | isotope_shift | 16 | 16 | 0 |  | abs 74.3243 MHz | — | — | — | — | — | 0 |
 | other:fine_structure_interval | 14 | 14 | 0 |  | abs 0.0830149 MHz | — | — | — | — | — | 0 |
 | polarizability | 7 | 7 | 0 |  | rel 0.00125961 | 0 | 1 | 6 | 0 | 0 | — |
-| transition_frequency | 60 | 20 | 0 |  | rel 6.13186e-10 | 13 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | 60 | 20 | 0 |  | rel 6.13603e-10 | 13 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 10. Unmapped measured rows: 62.
 

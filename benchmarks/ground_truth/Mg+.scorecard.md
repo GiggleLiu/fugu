@@ -19,15 +19,15 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_splitting
 
-N = 1, median r = 1.42076e8, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 1.42079e8, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.0103255 | 0 | 0 | 0 | 1 | 0 | — |
+| hyperfine_splitting | rel 0.0103257 | 0 | 0 | 0 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| mg25+.hyperfine_splitting.2s1_2.brewer2019 | 1788762752.85 Hz | 0.130000 | 1.77029e9 | -1.84699e7 | 1.42076e8 | fail |  |  |
+| mg25+.hyperfine_splitting.2s1_2.brewer2019 | 1788762752.85 Hz | 0.130000 | 1.77029e9 | -1.84703e7 | 1.42079e8 | fail |  |  |
 
 ## isotope_shift
 
@@ -79,7 +79,7 @@ N = 5, median r = 11.9834, within 1: 1, within 3: 2, within 10: 2.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | 1 | 1 | 0 |  | rel 0.0103255 | 0 | 0 | 0 | 1 | 0 | — |
+| hyperfine_splitting | 1 | 1 | 0 |  | rel 0.0103257 | 0 | 0 | 0 | 1 | 0 | — |
 | isotope_shift | 3 | 3 | 0 |  | abs 79.4089 MHz | — | — | — | — | — | 0 |
 | lifetime | 4 | 1 | 0 |  | rel 0.00214433 | 0 | 0 | 1 | 0 | 0 | — |
 | transition_frequency | 24 | 11 | 0 |  | rel 6.26038e-7 | 4 | 0 | 1 | 0 | 0 | — |

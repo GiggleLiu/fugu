@@ -602,8 +602,10 @@ fn total_spin_orbital_trace(rdm: &BTreeMap<i32, Mat<f64>>) -> f64 {
 /// Build per-`kappa` first-order response virtual 1-RDMs `(D_core, D_val)` for a Hermitian
 /// one-body operator `reduced[p*n + q] = ⟨p‖O‖q⟩` on the secondary virtual block `n_frozen..nv`.
 ///
-/// Each channel's secondary block is normalized to unit spin-orbital trace so strong contact
-/// channels (e.g. `S1/2`) and frozen orbitals cannot starve `P`/`D` channels during FNO selection.
+/// Each active channel's secondary per-sublevel block is normalized by the shell-averaged
+/// degeneracy (`2` for `s`, `2l + 1` for `l >= 1`) so every active `kappa` channel averages unit
+/// spin-orbital trace while spin-orbit doublets `(l - 1/2, l + 1/2)` receive identical per-`m_j`
+/// density matrices in the nonrelativistic limit.
 pub fn operator_response_virtual_rdms(
     cs: &CoulombSpace,
     reduced: &[f64],
@@ -614,19 +616,32 @@ pub fn operator_response_virtual_rdms(
     let mut d_core: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
     let mut d_val: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
 
+    // Group valence targets by `(l_v, ord)` multiplet so spin-orbit doublets contribute in
+    // their exact `(2j_v + 1)` magnetic-degeneracy ratio (`|⟨a‖O‖v⟩|^2` already scales as `2j_v + 1`)
+    // while preserving each multiplet's channel-count weight across `S, P, D`.
+    let mut val_group_deg: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+    let mut val_group_count: BTreeMap<(usize, usize), usize> = BTreeMap::new();
+    for &(tkap, tord) in val_targets {
+        if let Some(&v) = cs.virt_by_kap.get(&tkap).and_then(|ids| ids.get(tord)) {
+            let key = (cs.orbs[v].l, tord);
+            *val_group_deg.entry(key).or_insert(0.0) += 2.0 * cs.orbs[v].j + 1.0;
+            *val_group_count.entry(key).or_insert(0) += 1;
+        }
+    }
+
     for (&kap, v_ids) in &cs.virt_by_kap {
         let nv = v_ids.len();
         if nv == 0 {
             continue;
         }
         let nf = frozen_by_kap.get(&kap).copied().unwrap_or(0).min(nv);
-        let deg = 2.0 * j_from_kappa(kap) + 1.0;
+        let l = l_from_kappa(kap);
+        let avg_deg_l = if l == 0 { 2.0 } else { (2 * l + 1) as f64 };
         let mut mc = Mat::<f64>::zeros(nv, nv);
         let mut mv = Mat::<f64>::zeros(nv, nv);
 
         for &c in &cs.core_indices {
             let ec = cs.orbs[c].energy_au;
-            let inv_2jc1 = 1.0 / (2.0 * cs.orbs[c].j + 1.0);
             let mut u = vec![0.0; nv];
             let mut norm2 = 0.0;
             for ia in nf..nv {
@@ -641,14 +656,14 @@ pub fn operator_response_virtual_rdms(
             if norm2 > 0.0 {
                 for b in nf..nv {
                     for a in nf..nv {
-                        mc[(a, b)] += inv_2jc1 * u[a] * u[b];
+                        mc[(a, b)] += u[a] * u[b];
                     }
                 }
             }
         }
         let tr_c: f64 = (nf..nv).map(|i| mc[(i, i)]).sum();
         if tr_c > 1.0e-30 {
-            let s = 1.0 / (tr_c * deg);
+            let s = 1.0 / (tr_c * avg_deg_l);
             for b in nf..nv {
                 for a in nf..nv {
                     mc[(a, b)] *= s;
@@ -661,7 +676,8 @@ pub fn operator_response_virtual_rdms(
                 continue;
             };
             let ev = cs.orbs[v].energy_au;
-            let inv_2jv1 = 1.0 / (2.0 * cs.orbs[v].j + 1.0);
+            let key = (cs.orbs[v].l, tord);
+            let w_val = (val_group_count[&key] as f64) / val_group_deg[&key];
             let mut u = vec![0.0; nv];
             let mut norm2 = 0.0;
             for ia in nf..nv {
@@ -679,14 +695,14 @@ pub fn operator_response_virtual_rdms(
             if norm2 > 0.0 {
                 for b in nf..nv {
                     for a in nf..nv {
-                        mv[(a, b)] += inv_2jv1 * u[a] * u[b];
+                        mv[(a, b)] += w_val * u[a] * u[b];
                     }
                 }
             }
         }
         let tr_v: f64 = (nf..nv).map(|i| mv[(i, i)]).sum();
         if tr_v > 1.0e-30 {
-            let s = 1.0 / (tr_v * deg);
+            let s = 1.0 / (tr_v * avg_deg_l);
             for b in nf..nv {
                 for a in nf..nv {
                     mv[(a, b)] *= s;
@@ -774,22 +790,41 @@ pub fn build_fno_coulomb_space_with_multipoles(
         0.0
     };
 
+    // Group valence targets by `(l, ord)` multiplet and weight each fine-structure component by
+    // its magnetic degeneracy `(2j + 1)` before optional trace normalization, while keeping each
+    // multiplet's total share proportional to its channel count (`group_count / n_val_used`).
+    // Complete spin-orbit doublets (`P1/2 + P3/2`, `D3/2 + D5/2`) therefore yield identical
+    // per-`m_j` virtual 1-RDMs across `j = l - 1/2` and `j = l + 1/2` in the nonrelativistic limit
+    // without reweighting `S` relative to `P` and `D`.
     let n_val_used = d_val_list.len();
+    let mut group_count: BTreeMap<(usize, usize), usize> = BTreeMap::new();
+    let mut group_deg: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+    let mut group_tr: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+    for ((kap, ord), dv, _) in &d_val_list {
+        let key = (l_from_kappa(*kap), *ord);
+        let deg = 2.0 * j_from_kappa(*kap) + 1.0;
+        *group_count.entry(key).or_insert(0) += 1;
+        *group_deg.entry(key).or_insert(0.0) += deg;
+        *group_tr.entry(key).or_insert(0.0) += deg * total_spin_orbital_trace(dv);
+    }
     let val_scales: Vec<f64> = d_val_list
         .iter()
-        .map(|(_, dv, _)| {
+        .map(|((kap, ord), _, _)| {
             if cfg.valence_weight <= 0.0 || n_val_used == 0 {
                 return 0.0;
             }
-            let tr = total_spin_orbital_trace(dv);
-            if tr <= 1.0e-30 {
-                return 0.0;
-            }
-            let base = cfg.valence_weight / (n_val_used as f64);
+            let key = (l_from_kappa(*kap), *ord);
+            let deg = 2.0 * j_from_kappa(*kap) + 1.0;
+            let base = cfg.valence_weight * (group_count[&key] as f64) / (n_val_used as f64);
             if cfg.normalize_components {
-                base / tr
+                let g_tr = group_tr[&key];
+                if g_tr <= 1.0e-30 {
+                    0.0
+                } else {
+                    base * deg / g_tr
+                }
             } else {
-                base
+                base * deg / group_deg[&key]
             }
         })
         .collect();
@@ -970,7 +1005,12 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let valence_rdm_trace = if n_val_used > 0 {
             d_val_list
                 .iter()
-                .map(|(_, dv, _)| dv.get(&kap).map(mat_trace).unwrap_or(0.0))
+                .map(|((tkap, tord), dv, _)| {
+                    let key = (l_from_kappa(*tkap), *tord);
+                    let deg = 2.0 * j_from_kappa(*tkap) + 1.0;
+                    ((group_count[&key] as f64) * deg / group_deg[&key])
+                        * dv.get(&kap).map(mat_trace).unwrap_or(0.0)
+                })
                 .sum::<f64>()
                 / (n_val_used as f64)
         } else {
@@ -1132,76 +1172,147 @@ pub fn build_fno_coulomb_space_with_multipoles(
     }
 }
 
-/// Compute the state-averaged bare two-valence (`2p` CI) virtual-virtual 1-RDM per Dirac `kappa`
-/// across the lowest divalent sectors (`J=0e, 0o, 1o [x2], 2o, 2e [x2]`) in `cs`.
+/// Compute the spin-orbit-balanced low-lying bare two-valence (`2p` CI) virtual-virtual 1-RDM
+/// per Dirac `kappa` in `cs`.
+///
+/// Diagonalizes all `(J, parity)` two-particle sectors spanned by the low-lying virtual orbitals
+/// (`l <= 3`, up to 8 per `kappa`) and assigns each eigenstate a smooth Fermi-Dirac occupation
+/// `f(E) = 1 / (1 + exp((E - mu) / T))` with `sum f(E) = 10` (covering the low-lying valence
+/// manifold such as `ns^2, nsnp, ns(n-1)d, ns(n+1)s`, or `(n-1)d^2`) and thermal width
+/// `T = 0.02 * (E_ion - E_0)`, weighted by magnetic degeneracy `(2J + 1)`.
+/// Because the weight depends only on `(J, E)` and spans every `J` sector without fixed per-sector
+/// root counts, complete fine-structure multiplets receive identical per-`m_j` weights in the
+/// nonrelativistic limit while high Rydberg and continuum box states are exponentially suppressed.
 ///
 /// Returned blocks are per-`m_j`-sublevel (`1 / (2j + 1)`), symmetric, and positive-semidefinite,
-/// matching the convention of [`FnoConfig::extra_virtual_rdms`]. Passing this RDM alongside core
-/// and core-valence MP2 1-RDMs yields a unified semi-canonical natural-orbital basis capturing
-/// both diffuse neutral valence relaxation (`ns^2, nsnp, nsnd`) and compact core correlation.
+/// with total spin-orbital trace `2.0`, matching the convention of
+/// [`FnoConfig::extra_virtual_rdms`].
 pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat<f64>> {
     let mut local = vec![0usize; cs.orbs.len()];
     let mut rdm: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
     let mut ci_virts = Vec::new();
     // Bound + low-lying diffuse virtuals (first 8 per kappa, up to l <= 3) fully span
-    // valence-valence 2p relaxation while keeping every 2p CI matrix tiny (< 400 x 400, < 0.1 s).
+    // valence-valence 2p relaxation while keeping every 2p CI matrix compact.
     const MAX_CI_VIRT_PER_KAP: usize = 8;
+    let mut l_ci_max = 0usize;
+    let mut e_ion = f64::INFINITY;
     for (&kap, ids) in &cs.virt_by_kap {
         for (pos, &id) in ids.iter().enumerate() {
             local[id] = pos;
+            e_ion = e_ion.min(cs.orbs[id].energy_au);
         }
-        if l_from_kappa(kap) <= 3 {
+        let l = l_from_kappa(kap);
+        if l <= 3 && !ids.is_empty() {
+            l_ci_max = l_ci_max.max(l);
             ci_virts.extend(ids.iter().take(MAX_CI_VIRT_PER_KAP).copied());
         }
         rdm.insert(kap, Mat::zeros(ids.len(), ids.len()));
     }
     let racah = crate::dcb::ip_ccsd::Recoupling::new(cs);
-    let sectors = [
-        (0usize, 0usize, 1usize),
-        (0, 1, 1),
-        (1, 1, 2),
-        (2, 1, 1),
-        (2, 0, 2),
-        (1, 0, 2),
-        (3, 0, 1),
-    ];
+    let j_max = 2 * l_ci_max + 1;
 
-    let mut total_deg = 0.0_f64;
-    for (j_tot, par, nroots) in sectors {
+    struct SectorSol {
+        j_tot: usize,
+        pairs: Vec<crate::dcb::cc::dea::DeaPair>,
+        evals: Vec<f64>,
+        evecs: Mat<f64>,
+    }
+    let mut sols = Vec::new();
+    let mut e0 = f64::INFINITY;
+    for j_tot in 0..=j_max {
         let jf = j_tot as f64;
-        let mut pairs = Vec::new();
-        for (ia, &a) in ci_virts.iter().enumerate() {
-            for &b in &ci_virts[ia..] {
-                let (oa, ob) = (&cs.orbs[a], &cs.orbs[b]);
-                if (oa.l + ob.l) % 2 != par
-                    || jf < (oa.j - ob.j).abs() - 1e-9
-                    || jf > oa.j + ob.j + 1e-9
-                {
-                    continue;
+        for par in 0usize..=1 {
+            let mut pairs = Vec::new();
+            for (ia, &a) in ci_virts.iter().enumerate() {
+                for &b in &ci_virts[ia..] {
+                    let (oa, ob) = (&cs.orbs[a], &cs.orbs[b]);
+                    if (oa.l + ob.l) % 2 != par
+                        || jf < (oa.j - ob.j).abs() - 1e-9
+                        || jf > oa.j + ob.j + 1e-9
+                    {
+                        continue;
+                    }
+                    if a == b && !j_tot.is_multiple_of(2) {
+                        continue;
+                    }
+                    pairs.push(crate::dcb::cc::dea::DeaPair { a, b });
                 }
-                if a == b && !j_tot.is_multiple_of(2) {
-                    continue;
-                }
-                pairs.push(crate::dcb::cc::dea::DeaPair { a, b });
+            }
+            if pairs.is_empty() {
+                continue;
+            }
+            let (evals, evecs) =
+                crate::dcb::cc::dea::bare_2p_ci_eigenstates_with(cs, &racah, &pairs, j_tot);
+            if let Some(&first_e) = evals.first() {
+                e0 = e0.min(first_e);
+            }
+            sols.push(SectorSol { j_tot, pairs, evals, evecs });
+        }
+    }
+    if !e0.is_finite() {
+        return rdm;
+    }
+
+    let bind = if e_ion.is_finite() && e_ion > e0 + 1.0e-6 { e_ion - e0 } else { 0.25 };
+    let temp = (0.02 * bind).max(1.0e-4);
+    const TARGET_VALENCE_LEVELS: f64 = 10.0;
+
+    let mut all_evals: Vec<f64> = sols.iter().flat_map(|s| s.evals.iter().copied()).collect();
+    all_evals.sort_by(f64::total_cmp);
+    let mu = if (all_evals.len() as f64) <= TARGET_VALENCE_LEVELS + 1.0e-9 {
+        f64::INFINITY
+    } else {
+        let mut lo = all_evals[0] - 40.0 * temp;
+        let mut hi = *all_evals.last().unwrap() + 40.0 * temp;
+        for _ in 0..80 {
+            let mid = 0.5 * (lo + hi);
+            let count: f64 = all_evals
+                .iter()
+                .map(|&e| {
+                    let z = (e - mid) / temp;
+                    if z > 40.0 {
+                        0.0
+                    } else if z < -40.0 {
+                        1.0
+                    } else {
+                        1.0 / (1.0 + z.exp())
+                    }
+                })
+                .sum();
+            if count < TARGET_VALENCE_LEVELS {
+                lo = mid;
+            } else {
+                hi = mid;
             }
         }
-        let np = pairs.len();
-        if np == 0 {
-            continue;
-        }
-        let (_, evecs) =
-            crate::dcb::cc::dea::bare_2p_ci_eigenstates_with(cs, &racah, &pairs, j_tot);
-        let k_roots = nroots.min(np);
-        // Weight each state by its exact magnetic degeneracy `(2 J + 1)` so complete fine-structure
-        // multiplets (`3P_{0,1,2} + 1P_1`, `3D_{1,2,3} + 1D_2`) receive identical per-`m_j` weight
-        // across `j = l - 1/2` and `j = l + 1/2` with zero artificial spin-orbit basis breaking.
-        let w_state = (2 * j_tot + 1) as f64;
-        total_deg += (k_roots as f64) * w_state;
-        for root in 0..k_roots {
+        0.5 * (lo + hi)
+    };
+
+    let mut total_weight = 0.0_f64;
+    for sol in &sols {
+        let deg_j = (2 * sol.j_tot + 1) as f64;
+        for (root, &energy) in sol.evals.iter().enumerate() {
+            let w_e = if mu.is_infinite() {
+                1.0
+            } else {
+                let z = (energy - mu) / temp;
+                if z > 35.0 {
+                    break;
+                } else if z < -35.0 {
+                    1.0
+                } else {
+                    1.0 / (1.0 + z.exp())
+                }
+            };
+            let w_state = deg_j * w_e;
+            if w_state <= 1.0e-15 {
+                continue;
+            }
+            total_weight += w_state;
             let mut by_spec: BTreeMap<(usize, i32), Vec<(usize, f64)>> = BTreeMap::new();
-            for (p_idx, &pair) in pairs.iter().enumerate() {
+            for (p_idx, &pair) in sol.pairs.iter().enumerate() {
                 let (a, b) = (pair.a, pair.b);
-                let amp = evecs[(p_idx, root)];
+                let amp = sol.evecs[(p_idx, root)];
                 if amp.abs() < 1e-14 {
                     continue;
                 }
@@ -1214,7 +1325,7 @@ pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat
                 } else {
                     let ka = cs.orbs[a].kappa;
                     let kb = cs.orbs[b].kappa;
-                    let swap = if (((cs.orbs[a].j + cs.orbs[b].j).round() as usize) - j_tot)
+                    let swap = if (((cs.orbs[a].j + cs.orbs[b].j).round() as usize) - sol.j_tot)
                         .is_multiple_of(2)
                     {
                         -1.0
@@ -1236,8 +1347,8 @@ pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat
             }
         }
     }
-    if total_deg > 0.0 {
-        let inv = 1.0 / total_deg;
+    if total_weight > 0.0 {
+        let inv = 1.0 / total_weight;
         for m in rdm.values_mut() {
             let n = m.nrows();
             for c in 0..n {

@@ -1,4 +1,4 @@
-18 judged: 11 pass, 7 fail, 0 no answer. 3 shown for information. 59 not yet mapped.
+18 judged: 10 pass, 8 fail, 0 no answer. 3 shown for information. 59 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -18,18 +18,18 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 3, median r = 0.787503, within 1: 2, within 3: 3, within 10: 3.
+N = 3, median r = 2.24328, within 1: 0, within 3: 2, within 10: 3.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0146740 | 0 | 0 | 0 | 3 | 0 | — |
+| hyperfine_constant | rel 0.0418003 | 0 | 0 | 0 | 3 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| mg25.hyperfine_constant.3s4s_3s1_a.crawford1949 | -322 MHz | 6.00000 | -317.275 | 4.72502 | 0.787503 | pass |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978 | -329 MHz | 6.00000 | -317.275 | 11.7250 | 1.95417 | pass |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.he2009 | -321.6 MHz | 1.50000 | -317.275 | 4.32502 | 2.88335 | info |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.novero1990 | -322 MHz | 6.00000 | -317.275 | 4.72502 | 0.787503 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.crawford1949 | -322 MHz | 6.00000 | -308.540 | 13.4597 | 2.24328 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978 | -329 MHz | 6.00000 | -308.540 | 20.4597 | 3.40995 | fail |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.he2009 | -321.6 MHz | 1.50000 | -308.540 | 13.0597 | 8.70646 | info |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.novero1990 | -322 MHz | 6.00000 | -308.540 | 13.4597 | 2.24328 | pass |  |  |
 
 ## isotope_shift
 
@@ -45,22 +45,22 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## radiative_lifetime
 
-N = 10, median r = 1.89272, within 1: 2 (20.0%), within 3: 7 (70.0%), within 10: 9 (90.0%).
+N = 10, median r = 1.43945, within 1: 4 (40.0%), within 3: 7 (70.0%), within 10: 9 (90.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.221706 | 0 | 0 | 1 | 2 | 7 | — |
+| lifetime | rel 0.139251 | 0 | 0 | 2 | 2 | 6 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| mg.lifetime.3s3p_3p1.furcinitti1975 | 4.5 ms | 0.500000 | 3.61530 | -0.884697 | 1.76939 | pass |  |  |
-| mg.lifetime.3s3p_3p1.godone1992 | 5.3 ms | 0.700000 | 3.61530 | -1.68470 | 2.40671 | pass |  |  |
-| mg.lifetime.3s3p_3p1.kwong1982 | 4.8 ms | 0.800000 | 3.61530 | -1.18470 | 1.48087 | pass |  |  |
-| mg.lifetime.3s3p_3p1.mitchell1975 | 4 ms | 0.200000 | 3.61530 | -0.384697 | 1.92349 | pass |  |  |
-| mg.lifetime.3s4s_3s1.aldenius2007 | 11.5 ns | 1.00000 | 9.63804 | -1.86196 | 1.86196 | pass |  |  |
-| mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | 9.63804 | -0.461957 | 0.577446 | pass |  |  |
-| mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | 9.63804 | -0.0619570 | 0.103262 | pass |  |  |
-| mg.lifetime.3s4s_3s1.schaefer1971 | 14.8 ns | 0.700000 | 9.63804 | -5.16196 | 7.37422 | fail |  |  |
+| mg.lifetime.3s3p_3p1.furcinitti1975 | 4.5 ms | 0.500000 | 4.54172 | 0.0417180 | 0.0834361 | pass |  |  |
+| mg.lifetime.3s3p_3p1.godone1992 | 5.3 ms | 0.700000 | 4.54172 | -0.758282 | 1.08326 | pass |  |  |
+| mg.lifetime.3s3p_3p1.kwong1982 | 4.8 ms | 0.800000 | 4.54172 | -0.258282 | 0.322852 | pass |  |  |
+| mg.lifetime.3s3p_3p1.mitchell1975 | 4 ms | 0.200000 | 4.54172 | 0.541718 | 2.70859 | pass |  |  |
+| mg.lifetime.3s4s_3s1.aldenius2007 | 11.5 ns | 1.00000 | 9.70435 | -1.79565 | 1.79565 | pass |  |  |
+| mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | 9.70435 | -0.395650 | 0.494562 | pass |  |  |
+| mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | 9.70435 | 0.00435019 | 0.00725031 | pass |  |  |
+| mg.lifetime.3s4s_3s1.schaefer1971 | 14.8 ns | 0.700000 | 9.70435 | -5.09565 | 7.27950 | fail |  |  |
 | mg.lifetime.3s5s_3s1.aldenius2007 | 29 ns | 3.00000 | 47.4997 | 18.4997 | 6.16656 | fail |  |  |
 | mg.lifetime.3s5s_3s1.schaefer1971 | 25.6 ns | 2.10000 | 47.4997 | 21.8997 | 10.4284 | fail |  |  |
 
@@ -84,9 +84,9 @@ N = 5, median r = 325889, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | 4 | 4 | 0 |  | rel 0.0146740 | 0 | 0 | 0 | 3 | 0 | — |
+| hyperfine_constant | 4 | 4 | 0 |  | rel 0.0418003 | 0 | 0 | 0 | 3 | 0 | — |
 | isotope_shift | 25 | 1 | 0 | 3 rows | abs n/a | — | — | — | — | — | 0 |
-| lifetime | 25 | 10 | 0 |  | rel 0.221706 | 0 | 0 | 1 | 2 | 7 | — |
+| lifetime | 25 | 10 | 0 |  | rel 0.139251 | 0 | 0 | 2 | 2 | 6 | — |
 | transition_frequency | 16 | 6 | 0 |  | rel 2.38801e-8 | 3 | 2 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 11. Unmapped measured rows: 118.
