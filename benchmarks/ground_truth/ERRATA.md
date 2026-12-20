@@ -59,6 +59,7 @@ and their checksums are unchanged.
 - `k39.hyperfine_constant.4s1_2_a.papuga2014`. Contradicted by independent measurements that agree with one another: six sources give 230.86 to 231.1 MHz. The review table prints 213.0(3), the digits of Touchard's 231.0(3) with two transposed. The primary paper is not in the source set.
 - `k39.hyperfine_splitting.4s1_2.arias2019`. Contradicted by independent measurements that agree with one another: Chan 1970 and Beckmann 1974 give 461.719 720 MHz. Twice the A constant of the same paper (230.859858) is 461.719 716 MHz, so the printed 461.719 748 0 also disagrees with its own source.
 - `li6.fine_structure_interval.2p.walls2003.via_brown2013`. Contradicted by independent measurements that agree with one another: Brown 2013, Das 2007, Li 2020, Noble 2006 and Sansonetti 2011.
+- `li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023`. Contradicted by independent measurements that agree with one another: Li 2020 (446 789 596.1094(8) MHz), Brown 2013 D2 minus 2P fine structure (446 789 596.091(23) MHz, using Sansonetti 2011 and its 2012 erratum), and Sansonetti 2011's own F=3/2 to F'=3/2 line quoted in Li 2020 (within 0.028 MHz of Li 2020) all lie 0.13 to 0.15 MHz above Nasiri 2023's secondary wavenumber copy.
 - `li7.fine_structure_interval.2p.das2007.via_brown2013`. Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011.
 - `li7.fine_structure_interval.2p.walls2003.via_brown2013`. Contradicted by independent measurements that agree with one another: Brown 2013, Noble 2006, Orth 1975 and Sansonetti 2011.
 - `li7.hyperfine_constant.2p1_2.a.das2008.via_allegrini2022`. Contradicted by independent measurements that agree with one another: Huang 2013, Noble 2006 and Sansonetti 2011.
@@ -93,8 +94,6 @@ and their checksums are unchanged.
 - `cs133.polarizability.7s_2s1_2.watts2769_quirk`
 - `cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.bennett1999_quirk`
 - `cs133.stark_polarizability.6s_2s1_2-7s_2s1_2.watts2769_quirk`
-- `li6.transition_frequency.2s1_2-2p1_2.cog.li2020`
-- `li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023`
 - `li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011`
 - `li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011`
 - `na23.hyperfine_constant.3p1_2.allegrini-griffith1977`

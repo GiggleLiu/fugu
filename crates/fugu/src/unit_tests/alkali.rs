@@ -2118,3 +2118,29 @@ fn test_supplied_anchor_uncertainties_preserved_in_catalog_and_solve() {
         "larger TrainingLevel.uncertainty_cm must propagate into near-resonance polarizability sigma: lo={pol_lo:.6e} hi={pol_hi:.6e}"
     );
 }
+
+#[test]
+fn test_lithium_d1_anchors_and_fine_structure_splitting() {
+    // Regression guard: 6Li and 7Li must keep distinct, sub-MHz 2P1/2 anchors (not a shared
+    // rounded NIST value that collapses the 6Li 2P fine structure to 356 MHz and shifts 7Li D1
+    // by +518 MHz).
+    for (species, want_d1_ghz, want_fs_ghz) in
+        [("6Li", 446_789.596_109_4_f64, 10.052_780_4_f64), ("7Li", 446_800.129_853_f64, 10.053_310)]
+    {
+        let data = load_atom(species).unwrap();
+        let qd = data.quantum_defects.as_ref().unwrap();
+        let e_2s = qd.low_n_anchors["2S1/2"].0;
+        let e_2p1 = qd.low_n_anchors["2P1/2"].0;
+        let e_2p3 = qd.low_n_anchors["2P3/2"].0;
+        let d1_ghz = (e_2s - e_2p1) * fugu_core::constants::CM_TO_GHZ;
+        let fs_ghz = (e_2p1 - e_2p3) * fugu_core::constants::CM_TO_GHZ;
+        assert!(
+            (d1_ghz - want_d1_ghz).abs() < 1.0e-3,
+            "{species} D1 frequency mismatch: got {d1_ghz:.6} GHz vs expected {want_d1_ghz:.6} GHz"
+        );
+        assert!(
+            (fs_ghz - want_fs_ghz).abs() < 1.0e-3,
+            "{species} 2P fine-structure mismatch: got {fs_ghz:.6} GHz vs expected {want_fs_ghz:.6} GHz"
+        );
+    }
+}

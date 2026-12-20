@@ -3,6 +3,33 @@
   "ports": [
     {
       "species": "6Li",
+      "item": "anchor/2P1/2",
+      "original": [
+        28583.494,
+        "NIST ASD"
+      ],
+      "data": [
+        {
+          "row": "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
+          "paper": [
+            "identifier",
+            "doi:10.1103/PhysRevLett.124.063002 (published PDF, faculty.ecnu.edu.cn copy)"
+          ],
+          "printed": "446 789 596.109 4(8) MHz",
+          "unit": "MHz",
+          "sigma_printed": null,
+          "value": 28583.817462982024,
+          "uncertainty": 4.000000890119946e-05,
+          "scale": 29979.2458,
+          "catalog_unit": "cm^-1",
+          "old_value": 28583.494,
+          "old_minus_new": -0.3234629820253758,
+          "old_minus_new_mhz": -9697.176245339724
+        }
+      ]
+    },
+    {
+      "species": "6Li",
       "item": "anchor/2P3/2",
       "original": [
         28583.159,
@@ -1611,13 +1638,6 @@
     {
       "species": "6Li",
       "item": "anchor/2P1/2",
-      "row": "li6.transition_frequency.2s1_2-2p1_2.cog.li2020",
-      "reason": "cannot judge",
-      "detail": "disputed with li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023"
-    },
-    {
-      "species": "6Li",
-      "item": "anchor/2P1/2",
       "row": "li6.transition_frequency.2s1_2-2p1_2.radziemski1995.via_nasiri2023",
       "reason": "refused: not stated",
       "detail": "hyperfine centroid of the excitation"
@@ -1627,7 +1647,7 @@
       "item": "anchor/2P1/2",
       "row": "li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023",
       "reason": "cannot judge",
-      "detail": "disputed with li6.transition_frequency.2s1_2-2p1_2.cog.li2020"
+      "detail": "settled: Contradicted by independent measurements that agree with one another: Li 2020 (446 789 596.1094(8) MHz), Brown 2013 D2 minus 2P fine structure (446 789 596.091(23) MHz, using Sansonetti 2011 and its 2012 erratum), and Sansonetti 2011's own F=3/2 to F'=3/2 line quoted in Li 2020 (within 0.028 MHz of Li 2020) all lie 0.13 to 0.15 MHz above Nasiri 2023's secondary wavenumber copy."
     },
     {
       "species": "6Li",
