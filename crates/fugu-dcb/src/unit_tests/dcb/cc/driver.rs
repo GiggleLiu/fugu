@@ -73,6 +73,37 @@ fn test_lithium_attachment_properties() -> Result<()> {
     assert!(ground.hfs_a_mhz.unwrap() > 0.0);
     assert_eq!(ground.hfs_b_mhz, Some(0.0));
     assert!(ground.alpha0_au.unwrap() > 0.0);
+    let methods = [Method::EaEomCcsd, Method::EaCcsdResponse];
+    for line in &report.transitions {
+        assert_eq!(line.methods, methods);
+    }
+    for state in report.states.iter().filter(|s| s.lifetime_s.is_some()) {
+        assert_eq!(state.field_methods["lifetime_s"], methods);
+    }
+    assert_lines(&report);
+    Ok(())
+}
+
+#[test]
+fn test_lithium_attachment_properties_without_relaxed_moments() -> Result<()> {
+    let report = compute_cc_properties(&CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 20,
+        r_max: Some(25.0),
+        include_relaxed_moments: false,
+        include_polarizability: false,
+        ..Default::default()
+    })?;
+    assert_eq!(report.sector_kind, CcSectorKind::OneValenceEa);
+    for line in &report.transitions {
+        assert_eq!(line.methods, [Method::EaEomCcsd]);
+    }
+    for state in &report.states {
+        assert!(!state.field_methods.contains_key("lifetime_s"));
+    }
     assert_lines(&report);
     Ok(())
 }
@@ -364,37 +395,71 @@ fn test_rejects_open_shell_carbon() {
 
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
-fn test_cc_report_cache_uses_v5_and_ignores_stale_v4() -> Result<()> {
-    let dir = std::env::temp_dir().join(format!("fugu-cc-report-v5-test-{}", std::process::id()));
+fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
+    let dir =
+        std::env::temp_dir().join(format!("fugu-cc-report-version-test-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir)?;
 
-    let cfg = CcConfig {
-        z: 4,
-        mass_number: Some(9),
-        l_max: 1,
-        n_fno: 2,
-        n_spans: 14,
-        r_max: Some(20.0),
-        include_polarizability: false,
-        use_dea: true,
-        ..Default::default()
-    };
-    let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg))?;
-    let hash = crate::disk_cache::fnv1a(&inputs);
-    let stale_v4 =
-        dir.join(format!("cc_report_v4_z{}_q{}_{hash:016x}.json", cfg.z, cfg.ion_charge));
-    let fresh_v5 =
-        dir.join(format!("cc_report_v5_z{}_q{}_{hash:016x}.json", cfg.z, cfg.ion_charge));
-    // Write a syntactically valid report with a bogus sentinel state under the legacy v4 key;
-    // the v5 cache loader must ignore it and populate the v5 cache file instead.
-    let mut bogus = compute_cc_properties(&cfg)?;
-    bogus.states[0].label = "STALE_V4_SENTINEL".into();
-    fs::write(&stale_v4, serde_json::to_vec(&bogus)?)?;
+    let cases = [
+        (
+            CcConfig {
+                z: 4,
+                mass_number: Some(9),
+                l_max: 1,
+                n_fno: 2,
+                n_spans: 14,
+                r_max: Some(20.0),
+                include_polarizability: false,
+                use_dea: true,
+                ..Default::default()
+            },
+            "v4",
+            "v5",
+        ),
+        (
+            CcConfig {
+                z: 3,
+                mass_number: Some(7),
+                l_max: 1,
+                n_fno: 2,
+                n_spans: 20,
+                r_max: Some(25.0),
+                include_polarizability: false,
+                use_dea: false,
+                ..Default::default()
+            },
+            "v5",
+            "v6",
+        ),
+    ];
+    // Write one syntactically valid report with a bogus sentinel state under each legacy key.
+    // The current cache loader must ignore it and populate the current cache file instead.
+    let mut bogus = compute_cc_properties(&cases[0].0)?;
+    bogus.states[0].label = "STALE_SENTINEL".into();
+    let sentinel = serde_json::to_vec(&bogus)?;
 
-    let loaded = compute_cc_properties_cached(&cfg, Some(&dir))?;
-    assert_ne!(loaded.states[0].label, "STALE_V4_SENTINEL");
-    assert!(fresh_v5.exists(), "expected v5 cache file to be written at {}", fresh_v5.display());
+    for (cfg, stale_version, fresh_version) in cases {
+        let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg))?;
+        let hash = crate::disk_cache::fnv1a(&inputs);
+        let stale = dir.join(format!(
+            "cc_report_{stale_version}_z{}_q{}_{hash:016x}.json",
+            cfg.z, cfg.ion_charge
+        ));
+        let fresh = dir.join(format!(
+            "cc_report_{fresh_version}_z{}_q{}_{hash:016x}.json",
+            cfg.z, cfg.ion_charge
+        ));
+        fs::write(&stale, &sentinel)?;
+
+        let loaded = compute_cc_properties_cached(&cfg, Some(&dir))?;
+        assert_ne!(loaded.states[0].label, "STALE_SENTINEL");
+        assert!(
+            fresh.exists(),
+            "expected {fresh_version} cache file to be written at {}",
+            fresh.display()
+        );
+    }
 
     let _ = fs::remove_dir_all(&dir);
     Ok(())

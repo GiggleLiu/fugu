@@ -25,15 +25,32 @@ fn test_dcb_cc_report_and_error_contract() {
     assert_eq!(report["n_fno"], 2);
     assert!(report["core_corr_au"].as_f64().unwrap() < 0.0);
     let states = report["states"].as_array().unwrap();
+    let transitions = report["transitions"].as_array().unwrap();
     let sector_method = "ea_eom_ccsd";
+    let expected_methods = serde_json::json!([sector_method, "ea_ccsd_response"]);
     assert!(states.iter().any(|state| state["method"] == serde_json::json!([sector_method])));
     assert!(states[0]["alpha0_au"].as_f64().unwrap() > 0.0);
     assert!(states.iter().any(|state| state["lifetime_s"].as_f64().is_some_and(|t| t > 0.0)));
+    for state in states {
+        let Some(lifetime) = state["lifetime_s"].as_f64() else {
+            continue;
+        };
+        assert_eq!(state["field_methods"]["lifetime_s"], expected_methods);
+        let label = state["label"].as_str().unwrap();
+        let total_rate: f64 = transitions
+            .iter()
+            .filter(|line| line["upper"].as_str() == Some(label))
+            .map(|line| line["einstein_a_s_inv"].as_f64().unwrap())
+            .sum();
+        assert!(
+            (lifetime * total_rate - 1.0).abs() <= 1e-12,
+            "{label}: lifetime {lifetime} vs rate sum {total_rate}"
+        );
+    }
     assert!(states[0]["hfs_a_per_gi_mhz"].as_f64().unwrap().is_finite());
     assert!(states[0]["hfs_b_mhz"].is_null());
-    assert!(report["transitions"]
-        .as_array()
-        .unwrap()
+    assert!(transitions.iter().all(|line| line["method"] == expected_methods));
+    assert!(transitions
         .iter()
         .any(|line| line["multipole"] == "E1" && line["einstein_a_s_inv"].as_f64().unwrap() > 0.0));
     for args in [&["dcb", "--z", "0"][..], &["dcb", "--z", "3", "--no-breit", "--gaunt-only"][..]] {

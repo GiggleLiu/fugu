@@ -459,3 +459,46 @@ fn test_li7_rank_two_core_vertices() {
     eprintln!("Li rank 2 core vertices error={error:.3e}");
     assert!(error < 1e-13);
 }
+
+#[test]
+fn test_li7_relaxed_transition_vertices_match_floquet_determinants() {
+    use crate::dcb::cc::ea::{EaHRows, EaTensor, EaTransitionResponse};
+    use crate::dcb::cc::sector_2p2h::Sector;
+    use crate::dcb::multipole::{reduced_e2_on_orbs, reduced_magnetic_dipole_on_orbs};
+    use std::rc::Rc;
+
+    let (df, cs, cc, cfg) = fixture(3, 7);
+    let o = Oracle::new(&cs, &cc);
+    let cluster = finite_field::zero_field_cluster(&cs, &o);
+    let dets = electron_determinants(&cs, &o, o.reference.count_ones() + 1, 1, None, 1);
+    let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let states = [-1, 1, -2].map(|k| {
+        let sector = base.with_symmetry(k).unwrap();
+        let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(k).unwrap(), &cfg);
+        let root = sector.root(&val).unwrap();
+        let u = coupled_columns(&o, &dets, &sector);
+        let l = mul_vec(&u, &root.left);
+        let r = mul_vec(&u, &root.right);
+        (sector, root, l, r)
+    });
+    let scalar = Sector::build(base.hbar.clone(), 0, 0);
+    let rows = Rc::new(EaHRows::new(&base.hbar));
+    let e2 = reduced_e2_on_orbs(&df, &cs.orbs);
+    let m1 = reduced_magnetic_dipole_on_orbs(&df, &cs.orbs);
+    for (rank, parity, matrix, lo) in [(1, 1, &cs.z_e1, 0), (2, 0, &e2, 1), (1, 0, &m1, 1)] {
+        let field = field::FiniteField::new(&cs, &o, &rank_tensor(&cs, &o, rank, matrix), &cluster);
+        let sector = scalar.with_symmetry(rank, parity).unwrap();
+        let response = EaTransitionResponse::new(&scalar, &sector, matrix, rows.clone());
+        for (i, j) in [(lo, 2), (2, lo)] {
+            let (w, rw, left, _) = &states[i];
+            let (v, rv, _, right) = &states[j];
+            let fixed = EaTensor::new(w, v, rank, matrix).unwrap().moment(&rw.left, &rv.right);
+            let relaxed = fixed + response.correction(w, rw, v, rv).unwrap();
+            let (jw, jv) = (j_from_kappa(w.kappa), j_from_kappa(v.kappa));
+            let angular =
+                (-1.0_f64).powi((jw - 0.5) as i32) * wigner3j(jw, rank as f64, jv, -0.5, 0., 0.5);
+            let exact = field.transition_vertex(left, right, rw.energy - rv.energy);
+            close(angular * relaxed, exact, 1e-11, "EA on-shell longitudinal transition");
+        }
+    }
+}

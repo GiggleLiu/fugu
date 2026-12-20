@@ -15,7 +15,9 @@ use super::dispersion::{
     current_peak_rss_bytes, CancelToken, CcWorkspaceEstimate, ResourceBudget, ResourceBudgetError,
     ResourceUsageReport,
 };
-use super::ea::{EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaTensor};
+use super::ea::{
+    EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaTensor, EaTransitionResponse,
+};
 use super::sector_2p2h::Sector;
 use super::tensor::triangle;
 use super::triples::CoreTriples;
@@ -80,6 +82,8 @@ pub struct CcConfig {
     pub breit: BreitMode,
     pub qed: QedConfig,
     pub nuclear_moments: Option<NuclearMoments>,
+    /// Include core response in EA diagonal moments and both directions
+    /// of every radiative transition at its signed frequency.
     pub include_relaxed_moments: bool,
     pub include_polarizability: bool,
     pub include_triples: bool,
@@ -360,7 +364,13 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
                 n.spin_i.is_finite() && n.mu_nm.is_finite() && n.q_barn.is_none_or(f64::is_finite)
             })
     });
-    let prefix = format!("cc_report_v5_z{}_q{}", cfg.z, cfg.ion_charge);
+    // Only relaxed EA reports changed their transition and lifetime definitions.
+    let version = if cfg.include_relaxed_moments && cc_sector(cfg)? == CcSectorKind::OneValenceEa {
+        6
+    } else {
+        5
+    };
+    let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
@@ -955,6 +965,50 @@ fn ea_properties(
         roots.push((sector, root, state));
     }
     roots.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
+    // Reuse the two even sectors from the moments. The E1 sector is
+    // odd, and each tensor needs only one core drive across all lines.
+    let dipole_sector = moment_sectors.as_ref().map(|_| Sector::build(base.hbar.clone(), 1, 1));
+    let radiation = ops.radiation(cs).map(|op| {
+        let response = match (&scalar, &vertices, &moment_sectors, &dipole_sector) {
+            (Some(scalar), Some(rows), Some(even), Some(odd)) => {
+                let field = if op.parity == 1 { odd } else { &even[op.rank - 1] };
+                Some(EaTransitionResponse::new(&scalar.inner, field, op.matrix, rows.clone()))
+            }
+            _ => None,
+        };
+        (op, response)
+    });
+    for (i, (upper_sector, upper_root, upper)) in roots.iter().enumerate() {
+        for (lower_sector, lower_root, lower) in &roots[..i] {
+            let omega = upper_root.energy - lower_root.energy;
+            if omega <= 0.0 {
+                continue;
+            }
+            for (op, response) in &radiation {
+                if !op.allows(lower, upper) {
+                    continue;
+                }
+                limits.check("ea_transitions")?;
+                let forward = EaTensor::new(lower_sector, upper_sector, op.rank, op.matrix)?;
+                let reverse = EaTensor::new(upper_sector, lower_sector, op.rank, op.matrix)?;
+                let mut a = forward.moment(&lower_root.left, &upper_root.right);
+                let mut b = reverse.moment(&upper_root.left, &lower_root.right);
+                if let Some(response) = response {
+                    a += response.correction(lower_sector, lower_root, upper_sector, upper_root)?;
+                    b += response.correction(upper_sector, upper_root, lower_sector, lower_root)?;
+                }
+                ensure!(a.is_finite() && b.is_finite(), "nonfinite EA {} vertex", op.name);
+                let mut line = op.line(lower, upper, omega, a.abs().sqrt() * b.abs().sqrt());
+                if response.is_some() {
+                    line.methods.push(Method::EaCcsdResponse);
+                }
+                report.transitions.push(line);
+            }
+        }
+    }
+    drop(radiation);
+    drop(dipole_sector);
+    drop(moment_sectors);
     if cfg.include_polarizability {
         if let Some((sector, root, state)) = roots.first_mut() {
             let alpha =
@@ -971,30 +1025,15 @@ fn ea_properties(
         }
     }
 
-    for (i, (upper_sector, upper_root, upper)) in roots.iter().enumerate() {
-        for (lower_sector, lower_root, lower) in &roots[..i] {
-            let omega = upper_root.energy - lower_root.energy;
-            if omega <= 0.0 {
-                continue;
-            }
-            for radiation in ops.radiation(cs).iter().filter(|r| r.allows(lower, upper)) {
-                let forward =
-                    EaTensor::new(lower_sector, upper_sector, radiation.rank, radiation.matrix)?;
-                let reverse =
-                    EaTensor::new(upper_sector, lower_sector, radiation.rank, radiation.matrix)?;
-                let a = forward.moment(&lower_root.left, &upper_root.right);
-                let b = reverse.moment(&upper_root.left, &lower_root.right);
-                report.transitions.push(radiation.line(
-                    lower,
-                    upper,
-                    omega,
-                    a.abs().sqrt() * b.abs().sqrt(),
-                ));
-            }
-        }
-    }
     report.states = roots.into_iter().map(|(_, _, state)| state).collect();
     finish_lifetimes(report);
+    if cfg.include_relaxed_moments {
+        for state in report.states.iter_mut().filter(|s| s.lifetime_s.is_some()) {
+            state
+                .field_methods
+                .insert("lifetime_s".into(), vec![Method::EaEomCcsd, Method::EaCcsdResponse]);
+        }
+    }
     Ok(())
 }
 

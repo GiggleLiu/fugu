@@ -73,6 +73,60 @@ fn adjoint(sector: &Sector<'_>, gradient: &[f64]) -> Result<Vec<f64>> {
     Ok(z)
 }
 
+/// The longitudinal component of the similarity-transformed operator
+/// acting on the closed-shell reference, in orthonormal SD coordinates.
+fn core_drive(scalar: &Sector<'_>, sector: &Sector<'_>, reduced: &[f64]) -> Vec<f64> {
+    let dressed = dipole::dressed(scalar.space(), scalar.core(), reduced);
+    dipole::vectors_with(scalar, sector, &vec![0.; scalar.basis.diagonal.len()], &dressed).0
+}
+
+/// Core contribution to an on-shell EA transition. The response frequency
+/// changes sign when the two states are exchanged.
+pub(super) struct EaTransitionResponse<'s, 'a> {
+    sector: &'s Sector<'a>,
+    drive: Vec<f64>,
+    vertices: Rc<EaHRows>,
+}
+
+impl<'s, 'a> EaTransitionResponse<'s, 'a> {
+    pub(super) fn new(
+        scalar: &Sector<'a>,
+        sector: &'s Sector<'a>,
+        reduced: &[f64],
+        vertices: Rc<EaHRows>,
+    ) -> Self {
+        Self { sector, drive: core_drive(scalar, sector, reduced), vertices }
+    }
+
+    /// For v -> w, (A - (Ew - Ev)) X = -O_bar |0>. The projected
+    /// commutator cancels against the frequency term between the two
+    /// eigenstates. Only <Lw|H_bar Q (X Rv)> remains in addition to the
+    /// fixed-amplitude vertex. This is the residue of the EA resolvent
+    /// in the dynamic response, evaluated without solving at its pole.
+    pub(super) fn correction(
+        &self,
+        bra: &EaHamiltonian<'a>,
+        w: &EaRoot,
+        ket: &EaHamiltonian<'a>,
+        v: &EaRoot,
+    ) -> Result<f64> {
+        bra.check_root(w)?;
+        ket.check_root(v)?;
+        let factor = component(self.sector.basis.k, bra.kappa, ket.kappa);
+        ensure!(factor != 0., "forbidden longitudinal EA transition");
+        let response = self.sector.shifted_solve(&self.drive, w.energy - v.energy)?;
+        let gradient = ham_products::EaHProduct::with_rows(
+            bra,
+            self.sector,
+            ket,
+            &v.right,
+            self.vertices.clone(),
+        )
+        .gradient(&w.left);
+        Ok(-solver::dot(&gradient, &response) / factor)
+    }
+}
+
 /// State-only response to a tensor symmetry, reusable for any field of that symmetry.
 pub(super) struct EaMomentResponse<'r, 'a> {
     state: &'r EaHamiltonian<'a>,
@@ -109,16 +163,7 @@ impl<'r, 'a> EaMomentResponse<'r, 'a> {
             EaTensor::new(self.state, self.state, rank, reduced)?
                 .moment(&self.root.left, &self.root.right)
         );
-        let dressed = dipole::dressed(self.state.hbar.cs, self.state.hbar.core, reduced);
-        let (col, _) = timed!(
-            "moment field drive",
-            dipole::vectors_with(
-                self.scalar,
-                self.sector,
-                &vec![0.; self.scalar.basis.diagonal.len()],
-                &dressed,
-            )
-        );
+        let col = timed!("moment field drive", core_drive(self.scalar, self.sector, reduced));
         let factor = component(rank, self.state.kappa, self.state.kappa);
         Ok((fixed, fixed + solver::dot(&self.z, &col) / factor))
     }

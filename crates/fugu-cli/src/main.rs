@@ -493,7 +493,7 @@ pub(crate) enum Commands {
         /// Skip static polarizability calculations in CC mode (automatically disabled for --dea)
         #[arg(long, requires = "cc")]
         no_pol: bool,
-        /// Use unrelaxed biorthogonal EA-EOM-CCSD moments (skip 4p3h core relaxation)
+        /// Use fixed core amplitudes for one-valence EA-EOM-CCSD moments and transition rates
         #[arg(long, requires = "cc")]
         no_relaxed: bool,
         /// Maximum orbital angular momentum l_max for DKB basis and LCCSD (2 for --cc --c6)
