@@ -1,5 +1,7 @@
 use super::rel_err;
-use fugu::{clausius_mossotti, compute_ground_c6_au, load_atom, AlkaliAtom};
+use fugu::{
+    clausius_mossotti, clausius_mossotti_dn_unc, compute_ground_c6_au, load_atom, AlkaliAtom,
+};
 
 fn alkali(species: &str) -> AlkaliAtom {
     AlkaliAtom::new(load_atom(species).unwrap()).unwrap()
@@ -11,6 +13,23 @@ fn test_clausius_mossotti_dilute_limit() {
     let cm = clausius_mossotti(318.0, 1.0e18);
     assert!(cm.n_minus_1 > 2.9e-10 && cm.n_minus_1 < 3.0e-10);
     assert!((cm.epsilon_r - (1.0 + 2.0 * cm.n_minus_1)).abs() < 1.0e-15);
+
+    // Analytic local derivative dn/d(alpha) must stay nonzero at dilute densities and match
+    // finite differences in the nonlinear Clausius-Mossotti regime.
+    let dn_u_dilute = clausius_mossotti_dn_unc(4.5, 4.5e-9, 1.0e18);
+    let cm_h = clausius_mossotti(4.5, 1.0e18);
+    assert!(
+        rel_err(dn_u_dilute, cm_h.n_minus_1 * 1.0e-9) < 1.0e-6,
+        "dilute dn_unc={dn_u_dilute:.6e} vs expected {:.6e}",
+        cm_h.n_minus_1 * 1.0e-9
+    );
+    let n_dense = 1.0e28; // x ~ 0.19 (strongly nonlinear)
+    let da = 1.0e-5;
+    let fd = (clausius_mossotti(30.0 + da, n_dense).n_minus_1
+        - clausius_mossotti(30.0 - da, n_dense).n_minus_1)
+        / (2.0 * da);
+    let an = clausius_mossotti_dn_unc(30.0, 1.0, n_dense);
+    assert!(rel_err(an, fd.abs()) < 1.0e-7, "nonlinear dn/dalpha={an:.8e} vs fd={:.8e}", fd.abs());
 }
 
 #[test]

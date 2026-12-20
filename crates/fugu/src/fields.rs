@@ -257,9 +257,25 @@ pub struct SinglePhotonDriveResult {
 pub fn clausius_mossotti(alpha_au: f64, number_density_m3: f64) -> DielectricEstimate {
     let alpha_si = alpha_au * POL_AU_TO_SI;
     let x = number_density_m3 * alpha_si / (3.0 * EPS0_SI);
-    let eps_r = (1.0 + 2.0 * x) / (1.0 - x);
-    let n_minus_1 = eps_r.max(0.0).sqrt() - 1.0;
+    let delta_eps = 3.0 * x / (1.0 - x);
+    let eps_r = 1.0 + delta_eps;
+    // Use `delta_eps / (sqrt(eps_r) + 1)` to avoid catastrophic cancellation at dilute densities.
+    let n_minus_1 = if eps_r >= 0.0 { delta_eps / (eps_r.sqrt() + 1.0) } else { -1.0 };
     DielectricEstimate { number_density_m3, epsilon_r: eps_r, n_minus_1 }
+}
+
+/// Propagate absolute scalar polarizability uncertainty `alpha_au_unc` (`a0^3`) onto the
+/// Clausius-Mossotti refractive index `n = sqrt((1 + 2x)/(1 - x))` via its exact analytic
+/// local derivative `|dn / d(alpha_au)| * alpha_au_unc`, avoiding dilute-density cancellation.
+pub fn clausius_mossotti_dn_unc(alpha_au: f64, alpha_au_unc: f64, number_density_m3: f64) -> f64 {
+    let dx_dalpha = number_density_m3 * POL_AU_TO_SI / (3.0 * EPS0_SI);
+    let x = alpha_au * dx_dalpha;
+    let eps_r = (1.0 + 2.0 * x) / (1.0 - x);
+    if !eps_r.is_finite() || eps_r <= 0.0 {
+        return f64::NAN;
+    }
+    let dn_dalpha = (1.5 / (eps_r.sqrt() * (1.0 - x) * (1.0 - x))) * dx_dalpha;
+    dn_dalpha.abs() * alpha_au_unc.abs()
 }
 
 /// Compute safe `(n_lo, n_hi, l_cap)` bounds for an alkali field basis around `n0 ± dn`.

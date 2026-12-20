@@ -331,12 +331,22 @@ fn build_atom_data_from_problem(
             if !sp.training_levels.is_empty() {
                 let mut grouped: BTreeMap<String, Vec<&TrainingLevel>> = BTreeMap::new();
                 let mut anchors: BTreeMap<String, (f64, String)> = BTreeMap::new();
+                let mut anchor_unc_cm: BTreeMap<String, f64> = BTreeMap::new();
                 for lv in &sp.training_levels {
+                    let key = state_key(lv.n, lv.l, lv.j);
+                    if anchors.contains_key(&key) {
+                        bail!(
+                            "species '{token}': duplicate (n, l, j) in training_levels for {key}"
+                        );
+                    }
                     grouped.entry(series_key(lv.l, lv.j)).or_default().push(lv);
                     anchors.insert(
-                        state_key(lv.n, lv.l, lv.j),
+                        key.clone(),
                         (lv.binding_energy_cm, "problem_file training_level".to_string()),
                     );
+                    if let Some(u) = lv.uncertainty_cm.filter(|u| u.is_finite() && *u >= 0.0) {
+                        anchor_unc_cm.insert(key, u);
+                    }
                 }
                 let mut series = BTreeMap::new();
                 let mut n_min_by_series = BTreeMap::new();
@@ -372,6 +382,7 @@ fn build_atom_data_from_problem(
                     series_meta,
                     series,
                     low_n_anchors: anchors,
+                    low_n_anchor_unc_cm: anchor_unc_cm,
                 });
             }
             Ok((atom, fit_rms_by_series))
@@ -415,9 +426,13 @@ pub fn execute_solve_problem(problem: &SolveProblem) -> Result<SolveOutput> {
                 let (sp, atom, rms_map) = get_alkali(problem, species, &mut alkali_cache)?;
                 let lv = atom.level(*n, *l, *j);
                 let sk = series_key(*l, *j);
-                let sigma_cm = if let Some(&rms_mu) = rms_map.get(&sk) {
-                    2.0 * atom.data.z_net_f().powi(2) * atom.data.r_mu_cm.value * rms_mu
-                        / lv.nu.max(1.0).powi(3)
+                let sigma_cm = if lv.method != "calibrated_anchor" {
+                    if let Some(&rms_mu) = rms_map.get(&sk) {
+                        2.0 * atom.data.z_net_f().powi(2) * atom.data.r_mu_cm.value * rms_mu
+                            / lv.nu.max(1.0).powi(3)
+                    } else {
+                        crate::uncertainty::alkali_level_unc(&atom.data, &lv).binding_energy_cm_unc
+                    }
                 } else {
                     crate::uncertainty::alkali_level_unc(&atom.data, &lv).binding_energy_cm_unc
                 };
@@ -506,6 +521,7 @@ pub fn execute_solve_problem(problem: &SolveProblem) -> Result<SolveOutput> {
             SolveTask::Polarizability { id, species, n, l, j, wavelength_nm } => {
                 let (sp, atom, _) = get_alkali(problem, species, &mut alkali_cache)?;
                 let pol = atom.polarizability(*n, *l, *j, None, *wavelength_nm);
+                pol.check_finite()?;
                 let unc = crate::uncertainty::polarizability_unc(*n, &pol);
                 let prov = match problem.mode {
                     SolveMode::SpectrumFree => CalculationProvenance::pure_ab_initio(

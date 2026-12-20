@@ -9,8 +9,9 @@ use fugu::uncertainty::{
     stark_unc, tweezer_pol_unc, zeeman_unc,
 };
 use fugu::{
-    clausius_mossotti, compute_stark_map, compute_zeeman_map, solve_divalent_ci_rpa_cached,
-    AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, Method, StateSpec, TweezerBeam,
+    clausius_mossotti, clausius_mossotti_dn_unc, compute_stark_map, compute_zeeman_map,
+    solve_divalent_ci_rpa_cached, AlkaliAtom, DivalentAtom, HyperfineMqdtAtom, Method, StateSpec,
+    TweezerBeam,
 };
 
 use super::validate_magnetic_projection;
@@ -51,6 +52,12 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     alpha_vector_au: 0.0,
                     alpha_tensor_au: 0.0,
                     alpha_core_au: ci.alpha_core_0_au,
+                    cancellation_scale_au: alpha_scalar.abs(),
+                    min_pole_detuning_au: None,
+                    pole_sensitivity_au_per_ha: None,
+                    calibration_energy_unc_au: None,
+                    model_pole_unc_au: None,
+                    calibration_energy_caveat: None,
                     methods: vec![Method::CiRpa],
                     method: "ab_initio_two_electron_ci_mbpt_rpa".to_string(),
                 };
@@ -100,7 +107,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         println!("  caveat           {c}");
                     }
                     if let Some(d) = diel {
-                        let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
+                        let dn_unc = clausius_mossotti_dn_unc(
+                            pol.alpha_scalar_au,
+                            unc.alpha_scalar_au_unc,
+                            d.number_density_m3,
+                        );
                         println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
                         println!("  density N        {:.3e} m⁻³", d.number_density_m3);
                         println!("  ε_r              {:.12}", d.epsilon_r);
@@ -111,6 +122,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             }
             let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;
             let pol = atom.polarizability(sp.n, sp.l, sp.j, sp.f, *wavelength);
+            pol.check_finite()?;
             let mut unc = polarizability_unc(sp.n, &pol);
             let diel = density.map(|n_m3| clausius_mossotti(pol.alpha_scalar_au, n_m3));
 
@@ -179,17 +191,36 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 };
                 println!("Polarizability {} {}  at {}", pol.species, sp.display_label(), wl_desc);
                 println!("──────────────────────────────────────────────────────────────────────");
+                let small_mag = pol.alpha_scalar_au.abs() < 1.0e-2
+                    || (unc.alpha_scalar_au_unc > 0.0 && unc.alpha_scalar_au_unc < 1.0e-2);
                 if unc.rel_unc < 1.0e-6 {
                     println!(
                         "  α_scalar         {:.10} ± {:.2e} a₀³   ({:.2e})",
                         pol.alpha_scalar_au, unc.alpha_scalar_au_unc, unc.rel_unc
                     );
-                } else {
+                } else if small_mag {
+                    if unc.rel_unc.is_finite() {
+                        println!(
+                            "  α_scalar         {:.6e} ± {:.2e} a₀³   ({:.2e} rel.)",
+                            pol.alpha_scalar_au, unc.alpha_scalar_au_unc, unc.rel_unc
+                        );
+                    } else {
+                        println!(
+                            "  α_scalar         {:.6e} ± {:.2e} a₀³   (zero crossing)",
+                            pol.alpha_scalar_au, unc.alpha_scalar_au_unc
+                        );
+                    }
+                } else if unc.rel_unc.is_finite() {
                     println!(
                         "  α_scalar         {:.4} ± {:.4} a₀³   ({:.1}%)",
                         pol.alpha_scalar_au,
                         unc.alpha_scalar_au_unc,
                         100.0 * unc.rel_unc
+                    );
+                } else {
+                    println!(
+                        "  α_scalar         {:.4} ± {:.4} a₀³   (zero crossing)",
+                        pol.alpha_scalar_au, unc.alpha_scalar_au_unc
                     );
                 }
                 println!("  α_vector         {:.4} a₀³", pol.alpha_vector_au);
@@ -238,7 +269,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     }
                 }
                 if let Some(d) = diel {
-                    let dn_unc = d.n_minus_1.abs() * unc.rel_unc;
+                    let dn_unc = clausius_mossotti_dn_unc(
+                        pol.alpha_scalar_au,
+                        unc.alpha_scalar_au_unc,
+                        d.number_density_m3,
+                    );
                     println!("\nDilute vapor dielectric constant (Clausius-Mossotti)");
                     println!("  density N        {:.3e} m⁻³", d.number_density_m3);
                     println!("  ε_r              {:.12}", d.epsilon_r);

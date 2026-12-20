@@ -15,34 +15,9 @@ impl AlkaliAtom {
             .map(|(eb_cm, _)| -eb_cm / h_cm);
         let z = self.data.atomic_number();
         let rho0 = if self.data.z_net > 1 { 0.75 * rho_seed_for_z(z) } else { rho_seed_for_z(z) };
-        let rho_cal = if let (Some(et), false) = (e_target, self.core.orbitals.is_empty()) {
-            let f = |rh: f64| self.lowest_valence_energy(l, j, rh) - et;
-            let mut a = 0.25_f64;
-            let mut b = 6.0_f64;
-            let mut fa = f(a);
-            let fb = f(b);
-            if fa * fb <= 0.0 {
-                for _ in 0..34 {
-                    let m = 0.5 * (a + b);
-                    let fm = f(m);
-                    if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-7 {
-                        a = m;
-                        b = m;
-                        break;
-                    }
-                    if fa * fm <= 0.0 {
-                        b = m;
-                    } else {
-                        a = m;
-                        fa = fm;
-                    }
-                }
-                0.5 * (a + b)
-            } else {
-                rho0
-            }
-        } else {
-            rho0
+        let rho_cal = match e_target {
+            Some(et) => self.calibrate_dfcp_rho(l, j, et, rho0),
+            None => rho0,
         };
         self.build_channel_hamiltonian(l, j, rho_cal)
     }
@@ -478,6 +453,9 @@ impl AlkaliAtom {
         rhos_um: &[f64],
     ) -> Vec<(f64, f64, f64)> {
         let base_pol = self.polarizability(n, l, j, None, wavelength_nm);
+        if !base_pol.alpha_scalar_au.is_finite() {
+            return rhos_um.iter().map(|&rho0| (rho0, f64::NAN, f64::NAN)).collect();
+        }
         let lv = self.level(n, l, j);
         let ad = self.data.alpha_d_core_au.value;
         let z_net = self.data.z_net_f();

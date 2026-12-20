@@ -124,7 +124,7 @@
       "status": "pass",
       "reference": 14.5,
       "s_ref": 1.2,
-      "calc": 15.437901186782936,
+      "calc": 15.437885953933163,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -134,8 +134,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.937901,
-      "r": 0.781584
+      "absolute_miss": 0.937886,
+      "r": 0.781572
     },
     {
       "id": "rb.lifetime.38d5_2.nascimento2006",
@@ -148,7 +148,7 @@
       "status": "pass",
       "reference": 30.0,
       "s_ref": 2.0,
-      "calc": 32.16412598068115,
+      "calc": 32.163944835324244,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -158,8 +158,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.16413,
-      "r": 1.08206
+      "absolute_miss": 2.16394,
+      "r": 1.08197
     },
     {
       "id": "rb.lifetime.4d3_2.safronova2011",
@@ -172,7 +172,7 @@
       "status": "pass",
       "reference": 86.0,
       "s_ref": 6.0,
-      "calc": 82.83253012413206,
+      "calc": 82.83253011298218,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -193,7 +193,7 @@
       "status": "pass",
       "reference": 94.0,
       "s_ref": 6.0,
-      "calc": 89.07106946854724,
+      "calc": 89.07106945657085,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -214,7 +214,7 @@
       "status": "pass",
       "reference": 205.0,
       "s_ref": 40.0,
-      "calc": 256.26058543980787,
+      "calc": 256.26058572016996,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -235,7 +235,7 @@
       "status": "pass",
       "reference": 27.75,
       "s_ref": 0.08,
-      "calc": 27.572757863015582,
+      "calc": 27.572757865025252,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -256,7 +256,7 @@
       "status": "pass",
       "reference": 27.64,
       "s_ref": 0.04,
-      "calc": 27.572757863015582,
+      "calc": 27.572757865025252,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -277,7 +277,7 @@
       "status": "fail",
       "reference": 27.679,
       "s_ref": 0.027,
-      "calc": 27.572757863015582,
+      "calc": 27.572757865025252,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -298,7 +298,7 @@
       "status": "fail",
       "reference": 27.7,
       "s_ref": 0.04,
-      "calc": 27.572757863015582,
+      "calc": 27.572757865025252,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -319,7 +319,7 @@
       "status": "pass",
       "reference": 26.23,
       "s_ref": 0.06,
-      "calc": 26.175818871962182,
+      "calc": 26.175818873934535,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -340,7 +340,7 @@
       "status": "pass",
       "reference": 26.23,
       "s_ref": 0.09,
-      "calc": 26.175818871962182,
+      "calc": 26.175818873934535,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -361,7 +361,7 @@
       "status": "pass",
       "reference": 26.25,
       "s_ref": 0.08,
-      "calc": 26.175818871962182,
+      "calc": 26.175818873934535,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -382,7 +382,7 @@
       "status": "pass",
       "reference": 26.2,
       "s_ref": 0.09,
-      "calc": 26.175818871962182,
+      "calc": 26.175818873934535,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -403,7 +403,7 @@
       "status": "fail",
       "reference": 26.2348,
       "s_ref": 0.0077,
-      "calc": 26.175818871962182,
+      "calc": 26.175818873934535,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -424,7 +424,7 @@
       "status": "pass",
       "reference": 26.24,
       "s_ref": 0.04,
-      "calc": 26.175818871962182,
+      "calc": 26.175818873934535,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -445,7 +445,7 @@
       "status": "pass",
       "reference": 256.0,
       "s_ref": 4.0,
-      "calc": 261.6337391075708,
+      "calc": 261.6337393413021,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -468,7 +468,7 @@
       "status": "fail",
       "reference": 298.0,
       "s_ref": 8.0,
-      "calc": 261.6337391075708,
+      "calc": 261.6337393413021,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -491,7 +491,7 @@
       "status": "pass",
       "reference": 249.0,
       "s_ref": 5.0,
-      "calc": 250.5242824072371,
+      "calc": 250.5242826208931,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -501,7 +501,7 @@
       "s_calc": 3.75786,
       "pull": 0.243701,
       "absolute_miss": 1.52428,
-      "r": 0.304856
+      "r": 0.304857
     },
     {
       "id": "rb.lifetime.6p1_2.safronova2011",
@@ -514,7 +514,7 @@
       "status": "pass",
       "reference": 125.0,
       "s_ref": 4.0,
-      "calc": 123.27098026736847,
+      "calc": 123.27098022788932,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -535,7 +535,7 @@
       "status": "pass",
       "reference": 112.0,
       "s_ref": 3.0,
-      "calc": 113.25761789851784,
+      "calc": 113.25761786337448,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -556,17 +556,17 @@
       "status": "pass",
       "reference": 345.0,
       "s_ref": 9.0,
-      "calc": 338.9029022246942,
+      "calc": 338.77960358523177,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
         "matched_radial",
         "coulomb_radial"
       ],
-      "s_calc": 5.08354,
-      "pull": -0.589863,
-      "absolute_miss": 6.0971,
-      "r": 0.677455
+      "s_calc": 5.08169,
+      "pull": -0.601845,
+      "absolute_miss": 6.2204,
+      "r": 0.691155
     },
     {
       "id": "rb.lifetime.7d5_2.safronova2011",
@@ -579,17 +579,17 @@
       "status": "pass",
       "reference": 325.0,
       "s_ref": 22.0,
-      "calc": 325.70350991263166,
+      "calc": 325.5974063429038,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
         "matched_radial",
         "coulomb_radial"
       ],
-      "s_calc": 4.88555,
-      "pull": 0.0312172,
-      "absolute_miss": 0.70351,
-      "r": 0.0319777
+      "s_calc": 4.88396,
+      "pull": 0.0265095,
+      "absolute_miss": 0.597406,
+      "r": 0.0271548
     },
     {
       "id": "rb.lifetime.7p1_2.safronova2011",
@@ -602,7 +602,7 @@
       "status": "pass",
       "reference": 272.0,
       "s_ref": 15.0,
-      "calc": 274.0418363141543,
+      "calc": 274.0418362045853,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -623,7 +623,7 @@
       "status": "pass",
       "reference": 246.0,
       "s_ref": 10.0,
-      "calc": 252.65046398220565,
+      "calc": 252.65046388085028,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -644,16 +644,17 @@
       "status": "pass",
       "reference": 515.0,
       "s_ref": 30.0,
-      "calc": 469.2284921998939,
+      "calc": 464.5156314623832,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
+        "matched_radial",
         "coulomb_radial"
       ],
-      "s_calc": 7.03843,
-      "pull": -1.48538,
-      "absolute_miss": 45.7715,
-      "r": 1.52572
+      "s_calc": 6.96773,
+      "pull": -1.63918,
+      "absolute_miss": 50.4844,
+      "r": 1.68281
     },
     {
       "id": "rb.lifetime.8d3_2.safronova2011-vws",
@@ -666,16 +667,17 @@
       "status": "fail",
       "reference": 586.0,
       "s_ref": 15.0,
-      "calc": 469.2284921998939,
+      "calc": 464.5156314623832,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
+        "matched_radial",
         "coulomb_radial"
       ],
-      "s_calc": 7.03843,
-      "pull": -7.04749,
-      "absolute_miss": 116.772,
-      "r": 7.78477
+      "s_calc": 6.96773,
+      "pull": -7.34518,
+      "absolute_miss": 121.484,
+      "r": 8.09896
     },
     {
       "id": "rb.lifetime.8d5_2.safronova2011",
@@ -688,16 +690,17 @@
       "status": "pass",
       "reference": 421.0,
       "s_ref": 25.0,
-      "calc": 454.0206088388186,
+      "calc": 448.49168918042307,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
+        "matched_radial",
         "coulomb_radial"
       ],
-      "s_calc": 6.81031,
-      "pull": 1.27439,
-      "absolute_miss": 33.0206,
-      "r": 1.32082
+      "s_calc": 6.72738,
+      "pull": 1.06189,
+      "absolute_miss": 27.4917,
+      "r": 1.09967
     },
     {
       "id": "rb.lifetime.8p3_2.safronova2011",
@@ -710,16 +713,16 @@
       "status": "pass",
       "reference": 400.0,
       "s_ref": 80.0,
-      "calc": 460.39688118932906,
+      "calc": 460.40358610218226,
       "method": [
         "stored_catalog",
         "matched_radial",
         "coulomb_radial"
       ],
-      "s_calc": 6.90595,
-      "pull": 0.752164,
-      "absolute_miss": 60.3969,
-      "r": 0.754961
+      "s_calc": 6.90605,
+      "pull": 0.752247,
+      "absolute_miss": 60.4036,
+      "r": 0.755045
     },
     {
       "id": "rb.lifetime.8s1_2.safronova2011",
@@ -732,16 +735,16 @@
       "status": "pass",
       "reference": 161.0,
       "s_ref": 3.0,
-      "calc": 159.72653519129975,
+      "calc": 159.72658132239215,
       "method": [
         "stored_catalog",
         "matched_radial",
         "coulomb_radial"
       ],
       "s_calc": 2.3959,
-      "pull": -0.331691,
-      "absolute_miss": 1.27346,
-      "r": 0.424488
+      "pull": -0.331679,
+      "absolute_miss": 1.27342,
+      "r": 0.424473
     },
     {
       "id": "rb.lifetime.9p3_2.safronova2011",
@@ -754,17 +757,17 @@
       "status": "pass",
       "reference": 665.0,
       "s_ref": 40.0,
-      "calc": 776.8364807243207,
+      "calc": 776.8397499175949,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
         "coulomb_radial",
         "matched_radial"
       ],
-      "s_calc": 11.6525,
-      "pull": 2.68433,
-      "absolute_miss": 111.836,
-      "r": 2.79591
+      "s_calc": 11.6526,
+      "pull": 2.68441,
+      "absolute_miss": 111.84,
+      "r": 2.79599
     },
     {
       "id": "rb.lifetime.9s1_2.safronova2011",
@@ -777,16 +780,16 @@
       "status": "pass",
       "reference": 253.0,
       "s_ref": 14.0,
-      "calc": 270.22978334558934,
+      "calc": 270.2296189349367,
       "method": [
         "stored_catalog",
         "matched_radial",
         "coulomb_radial"
       ],
-      "s_calc": 4.05345,
-      "pull": 1.18215,
-      "absolute_miss": 17.2298,
-      "r": 1.2307
+      "s_calc": 4.05344,
+      "pull": 1.18214,
+      "absolute_miss": 17.2296,
+      "r": 1.23069
     },
     {
       "id": "rb.polarizability.10s1_2.walls2001",
@@ -799,7 +802,7 @@
       "status": "pass",
       "reference": 1095310.0,
       "s_ref": 640.0,
-      "calc": 1093838.6240575146,
+      "calc": 1093838.6240520058,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -820,22 +823,18 @@
       "quantity": "polarizability",
       "unit": "4 pi eps0 x Angstrom^3",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 120.33,
       "s_ref": 0.08,
-      "calc": 118.28691862620204,
+      "calc": 120.19809551142114,
       "method": [
         "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "coulomb_radial",
-        "sum_over_states"
+        "sternheimer_rpa"
       ],
-      "s_calc": 0.709803,
-      "pull": -2.86027,
-      "absolute_miss": 2.04308,
-      "r": 25.5385
+      "s_calc": 0.888646,
+      "pull": -0.147835,
+      "absolute_miss": 0.131904,
+      "r": 1.64881
     },
     {
       "id": "rb.polarizability.5p3_2.steck-tensor",
@@ -848,19 +847,15 @@
       "status": "pass",
       "reference": -0.0406,
       "s_ref": 0.0008,
-      "calc": -0.040836781068011946,
+      "calc": -0.04130479488547194,
       "method": [
         "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "coulomb_radial",
-        "sum_over_states"
+        "sternheimer_rpa"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000236781,
-      "r": 0.295976
+      "absolute_miss": 0.000704795,
+      "r": 0.880994
     },
     {
       "id": "rb.polarizability.5s1_2.hallzorn1974",
@@ -873,14 +868,14 @@
       "status": "pass",
       "reference": 329.0,
       "s_ref": 23.0,
-      "calc": 319.23149610533125,
+      "calc": 319.231523013846,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 1.27899,
-      "pull": -0.424062,
-      "absolute_miss": 9.7685,
-      "r": 0.424718
+      "s_calc": 1.28256,
+      "pull": -0.424058,
+      "absolute_miss": 9.76848,
+      "r": 0.424716
     },
     {
       "id": "rb.polarizability.5s1_2.molof1974",
@@ -893,14 +888,14 @@
       "status": "pass",
       "reference": 319.0,
       "s_ref": 6.0,
-      "calc": 319.23149610533125,
+      "calc": 319.231523013846,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 1.27899,
-      "pull": 0.0377349,
-      "absolute_miss": 0.231496,
-      "r": 0.0385827
+      "s_calc": 1.28256,
+      "pull": 0.0377347,
+      "absolute_miss": 0.231523,
+      "r": 0.0385872
     },
     {
       "id": "rb.polarizability.5s1_2.steck",
@@ -913,14 +908,14 @@
       "status": "pass",
       "reference": 0.0794,
       "s_ref": 0.0016,
-      "calc": 0.07943496282459565,
+      "calc": 0.07943496952029108,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.000318253,
-      "pull": 0.0214319,
-      "absolute_miss": 0.0000349628,
-      "r": 0.0218518
+      "s_calc": 0.000319141,
+      "pull": 0.0214337,
+      "absolute_miss": 0.0000349695,
+      "r": 0.021856
     },
     {
       "id": "rb.polarizability.5s2s1_2.gregoire2015",
@@ -933,14 +928,14 @@
       "status": "pass",
       "reference": 47.39,
       "s_ref": 0.08,
-      "calc": 47.30522714319537,
+      "calc": 47.30523113062586,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.189527,
-      "pull": -0.412081,
-      "absolute_miss": 0.0847729,
-      "r": 1.05966
+      "s_calc": 0.190055,
+      "pull": -0.411088,
+      "absolute_miss": 0.0847689,
+      "r": 1.05961
     },
     {
       "id": "rb.polarizability.5s2s1_2.gregoire2015-au",
@@ -953,14 +948,14 @@
       "status": "pass",
       "reference": 320.1,
       "s_ref": 0.6,
-      "calc": 319.23149610533125,
+      "calc": 319.231523013846,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 1.27899,
-      "pull": -0.614769,
-      "absolute_miss": 0.868504,
-      "r": 1.44751
+      "s_calc": 1.28256,
+      "pull": -0.613347,
+      "absolute_miss": 0.868477,
+      "r": 1.44746
     },
     {
       "id": "rb.polarizability.9s1_2.walls2001",
@@ -973,7 +968,7 @@
       "status": "pass",
       "reference": 417040.0,
       "s_ref": 360.0,
-      "calc": 416739.25159673794,
+      "calc": 416739.2516027354,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -997,14 +992,14 @@
       "status": "pass",
       "reference": 47.24,
       "s_ref": 0.4368,
-      "calc": 47.30522714319537,
+      "calc": 47.30523113062586,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.189527,
-      "pull": 0.13699,
-      "absolute_miss": 0.0652271,
-      "r": 0.14933
+      "s_calc": 0.190055,
+      "pull": 0.136938,
+      "absolute_miss": 0.0652311,
+      "r": 0.149339
     },
     {
       "id": "rb.reduced_e1.5s1_2-5p1_2.leonard2015-expavg",
@@ -4070,7 +4065,7 @@
       "status": "fail",
       "reference": 15.2,
       "s_ref": 0.7,
-      "calc": 12.651545653890713,
+      "calc": 12.651532613340208,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4080,8 +4075,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.54845,
-      "r": 3.64065
+      "absolute_miss": 2.54847,
+      "r": 3.64067
     },
     {
       "id": "rb85.lifetime.29d5_2.branden2010",
@@ -4094,7 +4089,7 @@
       "status": "fail",
       "reference": 13.5,
       "s_ref": 0.7,
-      "calc": 15.707577827788011,
+      "calc": 15.707460531641152,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4104,8 +4099,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.20758,
-      "r": 3.15368
+      "absolute_miss": 2.20746,
+      "r": 3.15352
     },
     {
       "id": "rb85.lifetime.29s1_2.branden2010",
@@ -4118,7 +4113,7 @@
       "status": "pass",
       "reference": 14.9,
       "s_ref": 0.8,
-      "calc": 14.00465031872365,
+      "calc": 14.004636120977487,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4128,8 +4123,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.89535,
-      "r": 1.11919
+      "absolute_miss": 0.895364,
+      "r": 1.1192
     },
     {
       "id": "rb85.lifetime.30d5_2.branden2010",
@@ -4142,7 +4137,7 @@
       "status": "pass",
       "reference": 15.8,
       "s_ref": 0.5,
-      "calc": 17.206707570580775,
+      "calc": 17.20658411541544,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4152,8 +4147,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.40671,
-      "r": 2.81342
+      "absolute_miss": 1.40658,
+      "r": 2.81317
     },
     {
       "id": "rb85.lifetime.30s1_2.branden2010",
@@ -4166,7 +4161,7 @@
       "status": "fail",
       "reference": 18.9,
       "s_ref": 0.8,
-      "calc": 15.437901186782936,
+      "calc": 15.437885953933163,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4176,8 +4171,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.4621,
-      "r": 4.32762
+      "absolute_miss": 3.46211,
+      "r": 4.32764
     },
     {
       "id": "rb85.lifetime.31d5_2.branden2010",
@@ -4190,7 +4185,7 @@
       "status": "pass",
       "reference": 19.5,
       "s_ref": 1.5,
-      "calc": 18.786223233745776,
+      "calc": 18.78609305487696,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4200,8 +4195,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.713777,
-      "r": 0.475851
+      "absolute_miss": 0.713907,
+      "r": 0.475938
     },
     {
       "id": "rb85.lifetime.31s1_2.branden2010",
@@ -4214,7 +4209,7 @@
       "status": "pass",
       "reference": 17.9,
       "s_ref": 0.8,
-      "calc": 16.95224722182646,
+      "calc": 16.95223122287621,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4224,8 +4219,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.947753,
-      "r": 1.18469
+      "absolute_miss": 0.947769,
+      "r": 1.18471
     },
     {
       "id": "rb85.lifetime.32d5_2.branden2010",
@@ -4238,7 +4233,7 @@
       "status": "pass",
       "reference": 19.9,
       "s_ref": 1.2,
-      "calc": 20.44703339495865,
+      "calc": 20.446897410992992,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4248,8 +4243,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.547033,
-      "r": 0.455861
+      "absolute_miss": 0.546897,
+      "r": 0.455748
     },
     {
       "id": "rb85.lifetime.32s1_2.branden2010",
@@ -4262,7 +4257,7 @@
       "status": "pass",
       "reference": 18.1,
       "s_ref": 0.5,
-      "calc": 18.548582421783813,
+      "calc": 18.54856454159136,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4272,8 +4267,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.448582,
-      "r": 0.897165
+      "absolute_miss": 0.448565,
+      "r": 0.897129
     },
     {
       "id": "rb85.lifetime.33d5_2.branden2010",
@@ -4286,7 +4281,7 @@
       "status": "pass",
       "reference": 20.5,
       "s_ref": 2.3,
-      "calc": 22.189996558151535,
+      "calc": 22.18985309360371,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4296,8 +4291,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.69,
-      "r": 0.734781
+      "absolute_miss": 1.68985,
+      "r": 0.734719
     },
     {
       "id": "rb85.lifetime.33s1_2.branden2010",
@@ -4310,7 +4305,7 @@
       "status": "pass",
       "reference": 20.1,
       "s_ref": 0.8,
-      "calc": 20.227744608594772,
+      "calc": 20.227725052022524,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4320,8 +4315,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.127745,
-      "r": 0.159681
+      "absolute_miss": 0.127725,
+      "r": 0.159656
     },
     {
       "id": "rb85.lifetime.34d5_2.branden2010",
@@ -4334,7 +4329,7 @@
       "status": "pass",
       "reference": 24.1,
       "s_ref": 0.6,
-      "calc": 24.015924524171613,
+      "calc": 24.015773459165658,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4344,8 +4339,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0840755,
-      "r": 0.140126
+      "absolute_miss": 0.0842265,
+      "r": 0.140378
     },
     {
       "id": "rb85.lifetime.34p3_2.branden2010",
@@ -4358,7 +4353,7 @@
       "status": "pass",
       "reference": 33.2,
       "s_ref": 1.4,
-      "calc": 34.61822603090454,
+      "calc": 34.61801506229162,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4368,8 +4363,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.41823,
-      "r": 1.01302
+      "absolute_miss": 1.41802,
+      "r": 1.01287
     },
     {
       "id": "rb85.lifetime.34s1_2.branden2010",
@@ -4382,7 +4377,7 @@
       "status": "pass",
       "reference": 23.8,
       "s_ref": 1.7,
-      "calc": 21.990525992173723,
+      "calc": 21.990504879031896,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4392,8 +4387,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.80947,
-      "r": 1.0644
+      "absolute_miss": 1.8095,
+      "r": 1.06441
     },
     {
       "id": "rb85.lifetime.35d5_2.branden2010",
@@ -4406,7 +4401,7 @@
       "status": "pass",
       "reference": 25.4,
       "s_ref": 1.8,
-      "calc": 25.925586312137632,
+      "calc": 25.925428413055975,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4416,8 +4411,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.525586,
-      "r": 0.291992
+      "absolute_miss": 0.525428,
+      "r": 0.291905
     },
     {
       "id": "rb85.lifetime.35p3_2.branden2010",
@@ -4430,7 +4425,7 @@
       "status": "pass",
       "reference": 33.7,
       "s_ref": 1.5,
-      "calc": 37.19082319066149,
+      "calc": 37.1906005035881,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4440,8 +4435,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.49082,
-      "r": 2.32722
+      "absolute_miss": 3.4906,
+      "r": 2.32707
     },
     {
       "id": "rb85.lifetime.35s1_2.branden2010",
@@ -4454,7 +4449,7 @@
       "status": "pass",
       "reference": 24.4,
       "s_ref": 1.0,
-      "calc": 23.837672564122503,
+      "calc": 23.837649937614135,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4464,8 +4459,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.562327,
-      "r": 0.562327
+      "absolute_miss": 0.56235,
+      "r": 0.56235
     },
     {
       "id": "rb85.lifetime.36d5_2.branden2010",
@@ -4478,7 +4473,7 @@
       "status": "pass",
       "reference": 28.6,
       "s_ref": 1.6,
-      "calc": 27.919717379260703,
+      "calc": 27.919552179285105,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4488,8 +4483,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.680283,
-      "r": 0.425177
+      "absolute_miss": 0.680448,
+      "r": 0.42528
     },
     {
       "id": "rb85.lifetime.36p3_2.branden2010",
@@ -4502,7 +4497,7 @@
       "status": "pass",
       "reference": 39.8,
       "s_ref": 1.3,
-      "calc": 39.86059352241565,
+      "calc": 39.86035900051261,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4512,8 +4507,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0605935,
-      "r": 0.0466104
+      "absolute_miss": 0.060359,
+      "r": 0.04643
     },
     {
       "id": "rb85.lifetime.36s1_2.branden2010",
@@ -4526,7 +4521,7 @@
       "status": "pass",
       "reference": 25.7,
       "s_ref": 1.4,
-      "calc": 25.769886739751833,
+      "calc": 25.769864340249395,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4536,8 +4531,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0698867,
-      "r": 0.0499191
+      "absolute_miss": 0.0698643,
+      "r": 0.0499031
     },
     {
       "id": "rb85.lifetime.37d5_2.branden2010",
@@ -4550,7 +4545,7 @@
       "status": "pass",
       "reference": 31.5,
       "s_ref": 0.8,
-      "calc": 29.999004494849213,
+      "calc": 29.998830770765306,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4560,8 +4555,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.501,
-      "r": 1.87624
+      "absolute_miss": 1.50117,
+      "r": 1.87646
     },
     {
       "id": "rb85.lifetime.37p3_2.branden2010",
@@ -4574,7 +4569,7 @@
       "status": "pass",
       "reference": 43.5,
       "s_ref": 1.9,
-      "calc": 42.62769492414501,
+      "calc": 42.627448482950626,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4584,8 +4579,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.872305,
-      "r": 0.459108
+      "absolute_miss": 0.872552,
+      "r": 0.459238
     },
     {
       "id": "rb85.lifetime.37s1_2.branden2010",
@@ -4598,7 +4593,7 @@
       "status": "pass",
       "reference": 26.8,
       "s_ref": 1.0,
-      "calc": 27.787838030680483,
+      "calc": 27.787812770141347,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4608,8 +4603,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.987838,
-      "r": 0.987838
+      "absolute_miss": 0.987813,
+      "r": 0.987813
     },
     {
       "id": "rb85.lifetime.38d5_2.branden2010",
@@ -4622,7 +4617,7 @@
       "status": "pass",
       "reference": 32.3,
       "s_ref": 1.2,
-      "calc": 32.16412598068115,
+      "calc": 32.163944835324244,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4632,8 +4627,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.135874,
-      "r": 0.113228
+      "absolute_miss": 0.136055,
+      "r": 0.113379
     },
     {
       "id": "rb85.lifetime.38p3_2.branden2010",
@@ -4646,7 +4641,7 @@
       "status": "pass",
       "reference": 45.1,
       "s_ref": 2.0,
-      "calc": 45.492275274178645,
+      "calc": 45.49201684994228,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4656,8 +4651,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.392275,
-      "r": 0.196138
+      "absolute_miss": 0.392017,
+      "r": 0.196008
     },
     {
       "id": "rb85.lifetime.38s1_2.branden2010",
@@ -4670,7 +4665,7 @@
       "status": "pass",
       "reference": 28.6,
       "s_ref": 1.1,
-      "calc": 29.8921516322273,
+      "calc": 29.892125268563568,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4680,8 +4675,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.29215,
-      "r": 1.17468
+      "absolute_miss": 1.29213,
+      "r": 1.17466
     },
     {
       "id": "rb85.lifetime.39d5_2.branden2010",
@@ -4694,7 +4689,7 @@
       "status": "pass",
       "reference": 36.4,
       "s_ref": 1.4,
-      "calc": 34.41570505266633,
+      "calc": 34.41551541795231,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4704,8 +4699,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.98429,
-      "r": 1.41735
+      "absolute_miss": 1.98448,
+      "r": 1.41749
     },
     {
       "id": "rb85.lifetime.39p3_2.branden2010",
@@ -4718,7 +4713,7 @@
       "status": "pass",
       "reference": 45.9,
       "s_ref": 1.3,
-      "calc": 48.45447152431301,
+      "calc": 48.45420096539868,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4728,8 +4723,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.55447,
-      "r": 1.96498
+      "absolute_miss": 2.5542,
+      "r": 1.96477
     },
     {
       "id": "rb85.lifetime.39s1_2.branden2010",
@@ -4742,7 +4737,7 @@
       "status": "pass",
       "reference": 34.3,
       "s_ref": 1.5,
-      "calc": 32.083425018628205,
+      "calc": 32.083395727569275,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4752,8 +4747,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.21657,
-      "r": 1.47772
+      "absolute_miss": 2.2166,
+      "r": 1.47774
     },
     {
       "id": "rb85.lifetime.40d5_2.branden2010",
@@ -4766,7 +4761,7 @@
       "status": "pass",
       "reference": 35.0,
       "s_ref": 1.0,
-      "calc": 36.75434852695453,
+      "calc": 36.75415033234032,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4776,8 +4771,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.75435,
-      "r": 1.75435
+      "absolute_miss": 1.75415,
+      "r": 1.75415
     },
     {
       "id": "rb85.lifetime.40p3_2.branden2010",
@@ -4790,7 +4785,7 @@
       "status": "pass",
       "reference": 52.6,
       "s_ref": 1.3,
-      "calc": 51.51440014368662,
+      "calc": 51.51411912706215,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4800,8 +4795,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.0856,
-      "r": 0.835077
+      "absolute_miss": 1.08588,
+      "r": 0.835293
     },
     {
       "id": "rb85.lifetime.40s1_2.branden2010",
@@ -4814,7 +4809,7 @@
       "status": "pass",
       "reference": 34.2,
       "s_ref": 0.9,
-      "calc": 34.362219852895535,
+      "calc": 34.362189585974676,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4824,8 +4819,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.16222,
-      "r": 0.180244
+      "absolute_miss": 0.16219,
+      "r": 0.180211
     },
     {
       "id": "rb85.lifetime.41d5_2.branden2010",
@@ -4838,7 +4833,7 @@
       "status": "pass",
       "reference": 36.9,
       "s_ref": 1.8,
-      "calc": 39.18061959105627,
+      "calc": 39.18041118708894,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4848,8 +4843,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.28062,
-      "r": 1.26701
+      "absolute_miss": 2.28041,
+      "r": 1.2669
     },
     {
       "id": "rb85.lifetime.41p3_2.branden2010",
@@ -4862,7 +4857,7 @@
       "status": "pass",
       "reference": 58.7,
       "s_ref": 3.0,
-      "calc": 54.67217372477072,
+      "calc": 54.671878725780495,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4872,8 +4867,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.02783,
-      "r": 1.34261
+      "absolute_miss": 4.02812,
+      "r": 1.34271
     },
     {
       "id": "rb85.lifetime.41s1_2.branden2010",
@@ -4886,7 +4881,7 @@
       "status": "pass",
       "reference": 38.1,
       "s_ref": 2.1,
-      "calc": 36.7290741559338,
+      "calc": 36.72904098519795,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4896,8 +4891,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.37093,
-      "r": 0.652822
+      "absolute_miss": 1.37096,
+      "r": 0.652838
     },
     {
       "id": "rb85.lifetime.42d5_2.branden2010",
@@ -4910,7 +4905,7 @@
       "status": "pass",
       "reference": 38.7,
       "s_ref": 2.4,
-      "calc": 41.695064645338945,
+      "calc": 41.694847929353216,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4920,8 +4915,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.99506,
-      "r": 1.24794
+      "absolute_miss": 2.99485,
+      "r": 1.24785
     },
     {
       "id": "rb85.lifetime.42p3_2.branden2010",
@@ -4934,7 +4929,7 @@
       "status": "pass",
       "reference": 60.3,
       "s_ref": 1.7,
-      "calc": 57.92790506629914,
+      "calc": 57.927599572864054,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4944,8 +4939,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.37209,
-      "r": 1.39535
+      "absolute_miss": 2.3724,
+      "r": 1.39553
     },
     {
       "id": "rb85.lifetime.42s1_2.branden2010",
@@ -4958,7 +4953,7 @@
       "status": "pass",
       "reference": 40.9,
       "s_ref": 1.2,
-      "calc": 39.18449124037298,
+      "calc": 39.184457593690205,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4968,8 +4963,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.71551,
-      "r": 1.42959
+      "absolute_miss": 1.71554,
+      "r": 1.42962
     },
     {
       "id": "rb85.lifetime.43d5_2.branden2010",
@@ -4982,7 +4977,7 @@
       "status": "pass",
       "reference": 38.9,
       "s_ref": 3.0,
-      "calc": 44.29817978024719,
+      "calc": 44.29795492074189,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4992,8 +4987,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 5.39818,
-      "r": 1.79939
+      "absolute_miss": 5.39795,
+      "r": 1.79932
     },
     {
       "id": "rb85.lifetime.43p3_2.branden2010",
@@ -5006,7 +5001,7 @@
       "status": "pass",
       "reference": 60.2,
       "s_ref": 2.8,
-      "calc": 61.28169590295715,
+      "calc": 61.28137805249868,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -5016,8 +5011,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.0817,
-      "r": 0.38632
+      "absolute_miss": 1.08138,
+      "r": 0.386206
     },
     {
       "id": "rb85.lifetime.43s1_2.branden2010",
@@ -5030,7 +5025,7 @@
       "status": "pass",
       "reference": 40.1,
       "s_ref": 1.6,
-      "calc": 41.72895643638149,
+      "calc": 41.72892209174918,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -5040,8 +5035,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.62896,
-      "r": 1.0181
+      "absolute_miss": 1.62892,
+      "r": 1.01808
     },
     {
       "id": "rb85.lifetime.44d5_2.branden2010",
@@ -5054,7 +5049,7 @@
       "status": "pass",
       "reference": 42.0,
       "s_ref": 3.2,
-      "calc": 46.990521993084776,
+      "calc": 46.99028543454437,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -5064,8 +5059,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.99052,
-      "r": 1.55954
+      "absolute_miss": 4.99029,
+      "r": 1.55946
     },
     {
       "id": "rb85.lifetime.44p3_2.branden2010",
@@ -5078,7 +5073,7 @@
       "status": "pass",
       "reference": 64.2,
       "s_ref": 2.6,
-      "calc": 64.73363837082765,
+      "calc": 64.73330807143877,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -5088,8 +5083,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.533638,
-      "r": 0.205246
+      "absolute_miss": 0.533308,
+      "r": 0.205118
     },
     {
       "id": "rb85.lifetime.44s1_2.branden2010",
@@ -5102,7 +5097,7 @@
       "status": "pass",
       "reference": 47.0,
       "s_ref": 1.7,
-      "calc": 44.362928337667555,
+      "calc": 44.36289338794497,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -5112,8 +5107,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.63707,
-      "r": 1.55122
+      "absolute_miss": 2.63711,
+      "r": 1.55124
     },
     {
       "id": "rb85.lifetime.45s1_2.branden2010",
@@ -5126,7 +5121,7 @@
       "status": "pass",
       "reference": 50.8,
       "s_ref": 2.4,
-      "calc": 47.08684063807306,
+      "calc": 47.086802868483986,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -5136,8 +5131,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.71316,
-      "r": 1.54715
+      "absolute_miss": 3.7132,
+      "r": 1.54717
     },
     {
       "id": "rb85.lifetime.7s1_2.gomez2004",
@@ -5150,7 +5145,7 @@
       "status": "fail",
       "reference": 88.07,
       "s_ref": 0.4,
-      "calc": 86.70348435786715,
+      "calc": 86.70348435642957,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -9177,7 +9172,7 @@
       "status": "fail",
       "reference": 246.3,
       "s_ref": 1.6,
-      "calc": 256.25994831599024,
+      "calc": 256.25994888435906,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -9755,16 +9750,16 @@
       "status": "fail",
       "reference": 790.032388,
       "s_ref": 0.000032,
-      "calc": 790.031504737847,
+      "calc": 790.0315042786345,
       "method": [
         "stored_catalog",
         "angular_algebra",
         "sternheimer_rpa"
       ],
       "s_calc": 0.002,
-      "pull": -0.441575,
-      "absolute_miss": 0.000883262,
-      "r": 27.6019
+      "pull": -0.441804,
+      "absolute_miss": 0.000883721,
+      "r": 27.6163
     },
     {
       "id": "rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory",
@@ -9777,16 +9772,16 @@
       "status": "info",
       "reference": 790.0312,
       "s_ref": 0.0007,
-      "calc": 790.031504737847,
+      "calc": 790.0315042786345,
       "method": [
         "stored_catalog",
         "angular_algebra",
         "sternheimer_rpa"
       ],
       "s_calc": 0.002,
-      "pull": 0.143815,
-      "absolute_miss": 0.000304738,
-      "r": 0.43534
+      "pull": 0.143598,
+      "absolute_miss": 0.000304279,
+      "r": 0.434684
     }
   ]
 }

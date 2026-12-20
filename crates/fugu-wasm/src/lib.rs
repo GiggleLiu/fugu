@@ -340,6 +340,7 @@ fn dispatch(req: Request) -> Result<Value> {
                         (atom.data.n_base(0), 0, 0.5, None)
                     };
                     let res = atom.polarizability(n, l, j, f_opt, wl);
+                    res.check_finite()?;
                     let unc = polarizability_unc(n, &res);
                     let (shift_mhz, depth_uk) = light_shift_fields(res.alpha_scalar_au);
                     let mut out = json!({

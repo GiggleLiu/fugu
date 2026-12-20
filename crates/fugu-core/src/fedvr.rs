@@ -275,6 +275,158 @@ impl FeDvr {
         t
     }
 
+    /// Extend an `n x n` right-Dirichlet FE-DVR Hamiltonian `h_dir` (built on `self` with
+    /// `self.right_dirichlet == true`) onto a larger domain `[0, r_ext]` by appending optional
+    /// outer element right-endpoints `extra_edges` (strictly increasing above `self.r_max`) with
+    /// either Dirichlet (`right_dirichlet_outer = true`) or free Bloch-Neumann (`false`) boundary
+    /// at the outer end `r_ext`.
+    ///
+    /// Returns `(grid_ext, h_ext, w_boundary, m_boundary)`, where `grid_ext.r[0..n] == self.r`,
+    /// `w_boundary` is the Gauss-Lobatto weight at `r_ext` (`0.0` when `right_dirichlet_outer`),
+    /// and `m_boundary` is the ZORA mass factor at `r_ext` (`1.0` for `zora_kappa = None`).
+    ///
+    /// Inside `0..n`, `h_ext` preserves `h_dir` verbatim (retaining nonlocal exchange, Brueckner
+    /// self-energy, and core potentials) plus the restored bridge quadrature contribution on the
+    /// last inner element when `zora_kappa.is_some()`. On all outer nodes `n..grid_ext.n()`,
+    /// `v_diag_outer(r)` supplies the diagonal potential (local + centrifugal for nonrelativistic,
+    /// local only for ZORA) and `v_loc_at(interior_idx_opt, r)` supplies the local ZORA potential.
+    pub fn extend_hamiltonian_outer(
+        &self,
+        h_dir: &Mat<f64>,
+        extra_edges: &[f64],
+        right_dirichlet_outer: bool,
+        zora_kappa: Option<i32>,
+        v_diag_outer: impl Fn(f64) -> f64,
+        v_loc_at: impl Fn(Option<usize>, f64) -> f64,
+    ) -> (Self, Mat<f64>, f64, f64) {
+        let n = self.n();
+        debug_assert!(self.right_dirichlet);
+        debug_assert_eq!(h_dir.nrows(), n);
+        debug_assert_eq!(h_dir.ncols(), n);
+
+        let mut ext_edges = Vec::with_capacity(self.edges.len() + extra_edges.len());
+        ext_edges.extend_from_slice(&self.edges);
+        ext_edges.extend_from_slice(extra_edges);
+        let grid_ext = Self::new(ext_edges, self.order, right_dirichlet_outer);
+        let n_ext = grid_ext.n();
+
+        let mut h_ext = Mat::<f64>::zeros(n_ext, n_ext);
+        for col in 0..n {
+            for row in 0..n {
+                h_ext[(row, col)] = h_dir[(row, col)];
+            }
+        }
+
+        let p = self.order;
+        let p1 = p + 1;
+        let e_bridge = self.elem_h.len() - 1;
+        let w_b = if right_dirichlet_outer { 0.0 } else { grid_ext.w[n_ext - 1] };
+
+        if let Some(kappa) = zora_kappa {
+            let two_c2 = 2.0 * C_AU * C_AU;
+            let kf = kappa as f64;
+            let m_of =
+                |ik: Option<usize>, r: f64| -> f64 { 1.0 / (1.0 - v_loc_at(ik, r) / two_c2) };
+            let m_b = m_of(None, grid_ext.r_max);
+
+            // 1) Last inner element (`e_bridge`): interior-interior pairs (`a < p && b < p`)
+            // already summed `k < p` inside `h_dir`; add only the restored bridge quadrature point
+            // `k = p` (at `r = self.r_max`), and assemble all entries touching the bridge node `n`.
+            if n < n_ext {
+                let map = &grid_ext.elem_maps[e_bridge];
+                let h = grid_ext.elem_h[e_bridge];
+                let jac = 2.0 / h;
+                let half_h = 0.5 * h;
+                let mut o_mat = vec![0.0; p1 * p1];
+                let mut w_m = vec![0.0; p1];
+                for k in 0..p1 {
+                    if let Some(ik) = map[k] {
+                        let ik_inner = (ik < n).then_some(ik);
+                        let m_k = m_of(ik_inner, grid_ext.r[ik]);
+                        w_m[k] = half_h * grid_ext.ref_w[k] * m_k;
+                        let kr = kf / grid_ext.r[ik];
+                        for a in 0..p1 {
+                            let d_val = jac * grid_ext.ref_d[(k, a)];
+                            o_mat[k * p1 + a] = if k == a { d_val + kr } else { d_val };
+                        }
+                    }
+                }
+                for a in 0..p1 {
+                    let Some(ia) = map[a] else { continue };
+                    for b in 0..p1 {
+                        let Some(ib) = map[b] else { continue };
+                        let norm = (grid_ext.w[ia] * grid_ext.w[ib]).sqrt();
+                        if ia < n && ib < n {
+                            h_ext[(ia, ib)] +=
+                                0.5 * w_m[p] * o_mat[p * p1 + a] * o_mat[p * p1 + b] / norm;
+                        } else {
+                            let mut acc = 0.0;
+                            for k in 0..p1 {
+                                if map[k].is_some() {
+                                    acc += w_m[k] * o_mat[k * p1 + a] * o_mat[k * p1 + b];
+                                }
+                            }
+                            h_ext[(ia, ib)] += 0.5 * acc / norm;
+                        }
+                    }
+                }
+            }
+
+            // 2) Outer elements (`e > e_bridge`): every node has index `>= n`.
+            for e in (e_bridge + 1)..grid_ext.elem_h.len() {
+                let map = &grid_ext.elem_maps[e];
+                let h = grid_ext.elem_h[e];
+                let jac = 2.0 / h;
+                let half_h = 0.5 * h;
+                let mut o_mat = vec![0.0; p1 * p1];
+                let mut w_m = vec![0.0; p1];
+                for k in 0..p1 {
+                    if let Some(ik) = map[k] {
+                        let m_k = m_of(None, grid_ext.r[ik]);
+                        w_m[k] = half_h * grid_ext.ref_w[k] * m_k;
+                        let kr = kf / grid_ext.r[ik];
+                        for a in 0..p1 {
+                            let d_val = jac * grid_ext.ref_d[(k, a)];
+                            o_mat[k * p1 + a] = if k == a { d_val + kr } else { d_val };
+                        }
+                    }
+                }
+                for a in 0..p1 {
+                    let Some(ia) = map[a] else { continue };
+                    for b in 0..p1 {
+                        let Some(ib) = map[b] else { continue };
+                        let mut acc = 0.0;
+                        for k in 0..p1 {
+                            if map[k].is_some() {
+                                acc += w_m[k] * o_mat[k * p1 + a] * o_mat[k * p1 + b];
+                            }
+                        }
+                        h_ext[(ia, ib)] += 0.5 * acc / (grid_ext.w[ia] * grid_ext.w[ib]).sqrt();
+                    }
+                }
+            }
+
+            for i in n..n_ext {
+                h_ext[(i, i)] += v_diag_outer(grid_ext.r[i]);
+            }
+            (grid_ext, h_ext, w_b, m_b)
+        } else {
+            // Nonrelativistic `t_kin`: interior block `0..n x 0..n` is bit-for-bit identical;
+            // copy kinetic entries for any row/col touching `n..n_ext` and add outer diagonal.
+            for col in 0..n_ext {
+                for row in 0..n_ext {
+                    if row >= n || col >= n {
+                        h_ext[(row, col)] = grid_ext.t_kin[(row, col)];
+                    }
+                }
+            }
+            for i in n..n_ext {
+                h_ext[(i, i)] += v_diag_outer(grid_ext.r[i]);
+            }
+            (grid_ext, h_ext, w_b, 1.0)
+        }
+    }
+
     /// Evaluate the exact spectral derivative `u'(r_right^-)` at the right endpoint of element `e`
     /// given DVR coefficients `u_in[i] = sqrt(w_i) * u(r_i)` for `i < m` and endpoint value `u_right = u(r_m)`.
     pub fn elem_right_deriv(&self, e: usize, u_in: &[f64], u_right: f64) -> f64 {

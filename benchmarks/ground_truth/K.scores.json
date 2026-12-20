@@ -134,22 +134,18 @@
       "quantity": "polarizability",
       "unit": "Angstrom^3 (alpha/4 pi eps0)",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 89.92,
       "s_ref": 0.07,
-      "calc": 88.78919435418275,
+      "calc": 90.0769297164296,
       "method": [
         "stored_catalog",
-        "ritz_quantum_defect",
-        "one_electron_model_potential",
-        "matched_radial",
-        "coulomb_radial",
-        "sum_over_states"
+        "sternheimer_rpa"
       ],
-      "s_calc": 0.532774,
-      "pull": -2.1044,
-      "absolute_miss": 1.13081,
-      "r": 16.1544
+      "s_calc": 0.695048,
+      "pull": 0.224646,
+      "absolute_miss": 0.15693,
+      "r": 2.24185
     },
     {
       "id": "k.polarizability.4s.gregoire2015",
@@ -162,13 +158,13 @@
       "status": "fail",
       "reference": 42.93,
       "s_ref": 0.07,
-      "calc": 43.211695376192395,
+      "calc": 43.21169553431337,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.172968,
-      "pull": 1.50966,
-      "absolute_miss": 0.281695,
+      "s_calc": 0.173225,
+      "pull": 1.50773,
+      "absolute_miss": 0.281696,
       "r": 4.02422
     },
     {
@@ -182,13 +178,13 @@
       "status": "fail",
       "reference": 290.0,
       "s_ref": 0.5,
-      "calc": 291.6069744773227,
+      "calc": 291.6069755443759,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 1.16724,
-      "pull": 1.26551,
-      "absolute_miss": 1.60697,
+      "s_calc": 1.16898,
+      "pull": 1.26392,
+      "absolute_miss": 1.60698,
       "r": 3.21395
     },
     {
@@ -202,14 +198,14 @@
       "status": "pass",
       "reference": 43.06,
       "s_ref": 0.3585,
-      "calc": 43.211695376192395,
+      "calc": 43.21169553431337,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.172968,
-      "pull": 0.381101,
-      "absolute_miss": 0.151695,
-      "r": 0.423139
+      "s_calc": 0.173225,
+      "pull": 0.380994,
+      "absolute_miss": 0.151696,
+      "r": 0.42314
     },
     {
       "id": "k.polarizability.4s.holmgren2010.rec",
@@ -222,14 +218,14 @@
       "status": "pass",
       "reference": 43.06,
       "s_ref": 0.21,
-      "calc": 43.211695376192395,
+      "calc": 43.21169553431337,
       "method": [
         "sternheimer_rpa"
       ],
-      "s_calc": 0.172968,
-      "pull": 0.557576,
-      "absolute_miss": 0.151695,
-      "r": 0.722359
+      "s_calc": 0.173225,
+      "pull": 0.557242,
+      "absolute_miss": 0.151696,
+      "r": 0.72236
     },
     {
       "id": "k39.hyperfine_constant.10s1_2_a.belin1975a",

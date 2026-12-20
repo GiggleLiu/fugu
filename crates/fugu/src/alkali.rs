@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use crate::Method;
 use anyhow::{bail, Result};
@@ -119,7 +120,73 @@ pub struct PolarizabilityResult {
     pub alpha_vector_au: f64,
     pub alpha_tensor_au: f64,
     pub alpha_core_au: f64,
+    /// L1 sum of scalar channel/core response magnitudes (`sum_k |alpha_k|`), used to preserve
+    /// honest cancellation-aware uncertainty estimates near tune-out zeros.
+    #[serde(default)]
+    pub cancellation_scale_au: f64,
+    /// Minimum inverse-power detuning estimate `|E_pole - (E_0 +- omega)|` in Hartree across
+    /// solved continuum Sternheimer channels, used to propagate near-pole numerical error.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub min_pole_detuning_au: Option<f64>,
+    /// Non-negative physical-frequency energy-derivative sensitivity `sum_k |d alpha_k / d omega|`
+    /// (`a0^3 / Ha`) from resolvent `L^2` norms, capturing same-channel radial cancellations that
+    /// cancel inside `alpha_scalar_au`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pole_sensitivity_au_per_ha: Option<f64>,
+    /// Scalar polarizability uncertainty (`a0^3`) propagated from channel calibration-target
+    /// energy uncertainties (e.g. out-of-domain Ritz extrapolations for F channels).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calibration_energy_unc_au: Option<f64>,
+    /// Scalar polarizability uncertainty (`a0^3`) propagated from uncalibrated model-vs-catalog
+    /// pole-position offsets near unpinned higher-shell resonances.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_pole_unc_au: Option<f64>,
+    /// Extrapolation or calibration-target caveat propagated from intermediate channels.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calibration_energy_caveat: Option<String>,
     pub method: String,
+}
+
+impl PolarizabilityResult {
+    /// Validate that all polarizability multipoles are finite, returning an explicit diagnostic
+    /// error for unresolved near-threshold/photoionization wavelengths (`NaN`) or exact undamped
+    /// dipole resonance poles (`INFINITY`).
+    pub fn check_finite(&self) -> Result<()> {
+        if self.method == "sternheimer_rpa_unresolved_model_pole_band" {
+            let detail = self.calibration_energy_caveat.as_deref().unwrap_or(
+                "wavelength lies within uncalibrated higher-shell model pole-shift band",
+            );
+            bail!(
+                "wavelength {:.9} nm lies in an unresolved higher-shell model-vs-catalog resonance band for {} {} ({detail}); detune outside the model pole-shift window",
+                self.wavelength_nm,
+                self.species,
+                self.state
+            );
+        }
+        if self.alpha_scalar_au.is_nan()
+            || self.alpha_vector_au.is_nan()
+            || self.alpha_tensor_au.is_nan()
+        {
+            bail!(
+                "wavelength {:.9} nm falls in the unresolved near-threshold Rydberg accumulation band (nu >= 70) or photoionization continuum for {} {}",
+                self.wavelength_nm,
+                self.species,
+                self.state
+            );
+        }
+        if !self.alpha_scalar_au.is_finite()
+            || !self.alpha_vector_au.is_finite()
+            || !self.alpha_tensor_au.is_finite()
+        {
+            bail!(
+                "wavelength {:.9} nm hits an unresolved undamped dipole resonance pole for {} {}; detune off resonance",
+                self.wavelength_nm,
+                self.species,
+                self.state
+            );
+        }
+        Ok(())
+    }
 }
 
 /// Optical tweezer beam profile for finite-waist ponderomotive averaging.
@@ -145,6 +212,21 @@ pub struct TweezerPolarizabilityResult {
     pub rayleigh_range_um: f64,
     pub beam: TweezerBeam,
     pub point_dipole_alpha_au: f64,
+    /// Propagated 1-sigma valence uncertainty (`a0^3`) of the underlying atomic polarizability
+    /// (excluding core RPA uncertainty so `tweezer_pol_unc` weights valence by `eta_pond` and
+    /// core by `f_core` without double-counting).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub point_dipole_valence_au_unc: Option<f64>,
+    /// Propagated 1-sigma core RPA uncertainty (`a0^3`) of the underlying atomic polarizability,
+    /// weighted by the core intensity factor `f_core` (`0` at a bottle-beam center).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub point_dipole_core_au_unc: Option<f64>,
+    /// Pole-proximity status propagated from the underlying atomic point-dipole polarizability.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub point_dipole_pole_proximity: Option<crate::uncertainty::PoleProximityStatus>,
+    /// Diagnostic caveat propagated from the underlying atomic polarizability (e.g. near-pole warning).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub point_dipole_caveat: Option<String>,
     pub alpha_core_au: f64,
     pub eta_pond_center: f64,
     pub eta_pond_ring: f64,
@@ -174,6 +256,32 @@ pub struct TuneOutResult {
     pub alpha_core_at_tuneout_au: f64,
 }
 
+/// Calibrated FE-DVR `f`-channel Hamiltonian, DFCP core-polarization radius `rho`, exact
+/// Hellmann-Feynman operator `dH_f / d(e_target)` (including both `V_pol` and the ZORA kinetic
+/// mass-factor dependence when `rho` was bracket-calibrated), and lowest valence eigenvector `psi_min`.
+#[derive(Debug, Clone)]
+pub(super) struct FChannelCacheEntry {
+    pub h: Mat<f64>,
+    pub rho: f64,
+    pub dh_det: Option<Mat<f64>>,
+    pub psi_min: Vec<f64>,
+}
+
+/// Lazily initialized calibrated `f`-channel (`l = 3`) Hamiltonians cached across wavelength scans
+/// so callers that never request `D`-state polarizability pay zero cost.
+#[derive(Debug, Default)]
+struct CachedFChannels(OnceLock<BTreeMap<i32, FChannelCacheEntry>>);
+
+impl Clone for CachedFChannels {
+    fn clone(&self) -> Self {
+        let out = OnceLock::new();
+        if let Some(map) = self.0.get() {
+            let _ = out.set(map.clone());
+        }
+        Self(out)
+    }
+}
+
 /// Complete alkali-metal solver combining ab initio ZORA frozen-core Dirac-Fock,
 /// relativistic `j`-subshell RPA, continuum Sternheimer response, and calibrated spectroscopy.
 #[derive(Debug, Clone)]
@@ -193,6 +301,8 @@ pub struct AlkaliAtom {
     h_df_by_lj: BTreeMap<(usize, i32), Mat<f64>>,
     /// Local DFCP core-polarization seed radii `rho` calibrated to `n_base` for C^1 Rydberg matching.
     rho_dfcp_by_lj: BTreeMap<(usize, i32), f64>,
+    /// Lazily cached calibrated `f`-channel (`l = 3`) Hamiltonians for `D`-state polarizability.
+    f_spec: CachedFChannels,
     /// Whether spectroscopic low-`n` anchors calibrate `lambda_l`, fine-structure shifts, and `level()`.
     calibrate_brueckner: bool,
 }
@@ -465,6 +575,7 @@ impl AlkaliAtom {
             h_by_lj: BTreeMap::new(),
             h_df_by_lj: BTreeMap::new(),
             rho_dfcp_by_lj: BTreeMap::new(),
+            f_spec: CachedFChannels::default(),
             calibrate_brueckner,
         };
         atom.calibrate_low_channels();
@@ -512,15 +623,16 @@ impl AlkaliAtom {
             h_by_lj: BTreeMap::new(),
             h_df_by_lj: BTreeMap::new(),
             rho_dfcp_by_lj: BTreeMap::new(),
+            f_spec: CachedFChannels::default(),
             calibrate_brueckner: true,
         };
         atom.calibrate_low_channels();
         Ok(atom)
     }
 
-    fn v_pol(&self, r: &[f64], rho: f64, l: usize) -> Vec<f64> {
+    pub(super) fn v_pol_params(&self) -> (f64, f64) {
         if self.core.orbitals.is_empty() {
-            return vec![0.0; r.len()];
+            return (0.0, 0.0);
         }
         let ad = self.core.alpha_d_rpa_0.max(self.data.alpha_d_core_au.value);
         let aq_base = if self.data.alpha_q_core_au.value > 0.0 {
@@ -529,13 +641,25 @@ impl AlkaliAtom {
             self.core.alpha_q_rpa_0
         };
         let aq_eff = (aq_base - 6.0 * self.core.beta_rpa_0).max(0.0);
+        (ad, aq_eff)
+    }
+
+    fn v_pol(&self, r: &[f64], rho: f64, l: usize) -> Vec<f64> {
+        if self.core.orbitals.is_empty() {
+            return vec![0.0; r.len()];
+        }
+        let (ad, aq_eff) = self.v_pol_params();
         let p_pow = if l <= 1 { 5.5 } else { 4.0 };
         r.iter()
             .map(|&ri| {
-                let cut = 1.0 - (-(ri / rho).powf(p_pow)).exp();
+                let x = ri / rho;
+                let cut_d = 1.0 - (-x.powf(p_pow)).exp();
+                // Regularize the r^-6 quadrupole term with >= r^6 cutoff so it never introduces
+                // an unphysical -C/r^2 singularity at the origin (critical for heavy ions' f waves).
+                let cut_q = 1.0 - (-x.powi(6)).exp();
                 let r2 = ri * ri;
                 let r4 = r2 * r2;
-                -0.5 * ad * cut / r4 - 0.5 * aq_eff * cut / (r4 * r2)
+                -0.5 * ad * cut_d / r4 - 0.5 * aq_eff * cut_q / (r4 * r2)
             })
             .collect()
     }
@@ -592,15 +716,150 @@ impl AlkaliAtom {
         h
     }
 
-    fn lowest_valence_energy(&self, l: usize, j: f64, rho: f64) -> f64 {
-        let h = self.build_channel_hamiltonian(l, j, rho);
-        let vals = crate::linalg::symmetric_eigenvalues(&h);
+    pub(super) fn calibrate_dfcp_rho(
+        &self,
+        l: usize,
+        j: f64,
+        e_target: f64,
+        rho_fallback: f64,
+    ) -> f64 {
+        if self.core.orbitals.is_empty() {
+            return rho_fallback;
+        }
+        let n = self.grid.n();
+        let zf = self.data.atomic_number() as f64;
+        let kap = kappa_for(l, j);
         let n_core_l = crate::constants::core_shells_by_l_znet(
             self.data.atomic_number(),
             self.data.z_net.max(1),
             l,
         );
-        vals[n_core_l.min(vals.len() - 1)]
+        // Exchange is independent of the local polarization cutoff `rho`: build once.
+        let k_ex = build_fock_exchange(l, j, &self.core.orbitals, &self.g_k);
+        let f = |rh: f64| -> f64 {
+            let v_pol = self.v_pol(&self.grid.r, rh, l);
+            let v_loc: Vec<f64> = self
+                .grid
+                .r
+                .iter()
+                .enumerate()
+                .map(|(i, &r)| -zf / r + self.core.v_dir[i] + v_pol[i])
+                .collect();
+            let m_r = FeDvr::zora_mass_factor(&v_loc);
+            let mut h = self.grid.build_zora_t(kap, &m_r);
+            for i in 0..n {
+                h[(i, i)] += v_loc[i];
+            }
+            h += &k_ex;
+            let vals = crate::linalg::symmetric_eigenvalues(&h);
+            vals[n_core_l.min(vals.len() - 1)] - e_target
+        };
+        let mut a = 0.25f64;
+        let mut b = 6.0f64;
+        let mut fa = f(a);
+        let fb = f(b);
+        if fa * fb <= 0.0 {
+            for _ in 0..56 {
+                let m = 0.5 * (a + b);
+                let fm = f(m);
+                if fm.abs() < 1.0e-14 || (b - a).abs() < 1.0e-14 {
+                    a = m;
+                    b = m;
+                    break;
+                }
+                if fa * fm <= 0.0 {
+                    b = m;
+                } else {
+                    a = m;
+                    fa = fm;
+                }
+            }
+            0.5 * (a + b)
+        } else {
+            rho_fallback
+        }
+    }
+
+    /// Close any residual Bloch-boundary or bisection shift on the lowest calibrated valence
+    /// eigenstate of channel `(l, j)` (`l <= 3`) so the open-boundary Bloch-Whittaker Hamiltonian
+    /// pins `E_bloch(n_base(l), l, j)` to `e_target` (< 1e-14 Ha) while staying strictly orthogonal
+    /// (`1e-16`) to all core and higher-n eigenstates of `h`.
+    pub(super) fn close_bloch_channel_energy(
+        &self,
+        h: &mut Mat<f64>,
+        l: usize,
+        j: f64,
+        e_target: f64,
+        vpol_rho: Option<f64>,
+    ) -> (Vec<f64>, Mat<f64>) {
+        let (mut evals, mut evecs) = crate::linalg::symmetric_eigen(h);
+        let n0 = self.data.n_base(l);
+        let Some(idx0) = n0.checked_sub(l + 1) else {
+            return (evals, evecs);
+        };
+        if idx0 >= evals.len() {
+            return (evals, evecs);
+        }
+        let n_grid = self.grid.n();
+        let kap = kappa_for(l, j);
+        let z_net_f = self.data.z_net_f();
+        let zf = self.data.atomic_number() as f64;
+        let extra = polarizability::outer_extension_edges(e_target, z_net_f, self.grid.r_max);
+        let (ad_pol, aq_pol) = self.v_pol_params();
+        let (ad_out, aq_out) = if vpol_rho.is_some() { (ad_pol, aq_pol) } else { (0.0, 0.0) };
+        for _ in 0..5 {
+            let psi0_in = crate::linalg::mat_col_as_slice(&evecs, idx0);
+            let (grid_ext, h_free, w_b, m_b) = self.grid.extend_hamiltonian_outer(
+                h,
+                &extra,
+                false,
+                Some(kap),
+                |r| {
+                    let v_p = vpol_rho.map(|rho| self.v_pol(&[r], rho, l)[0]).unwrap_or(0.0);
+                    -z_net_f / r + v_p
+                },
+                |ik, r| {
+                    let v_coul = if let Some(idx) = ik {
+                        -zf / r + self.core.v_dir[idx]
+                    } else {
+                        -z_net_f / r
+                    };
+                    let v_p = vpol_rho.map(|rho| self.v_pol(&[r], rho, l)[0]).unwrap_or(0.0);
+                    v_coul + v_p
+                },
+            );
+            let kap_r = (kap as f64) / grid_ext.r_max;
+            let e_inf = match polarizability::refine_bloch_bound_state(
+                &h_free,
+                w_b,
+                m_b,
+                kap_r,
+                l,
+                grid_ext.r_max,
+                ad_out,
+                aq_out,
+                z_net_f,
+                evals[idx0],
+                psi0_in,
+            ) {
+                Some((e_ref, _)) => e_ref,
+                None => evals[idx0],
+            };
+            let de = e_target - e_inf;
+            if de.abs() <= 1.0e-14 {
+                break;
+            }
+            for col in 0..n_grid {
+                let dc = de * psi0_in[col];
+                for row in 0..n_grid {
+                    h[(row, col)] += psi0_in[row] * dc;
+                }
+            }
+            let (ev_next, ec_next) = crate::linalg::symmetric_eigen(h);
+            evals = ev_next;
+            evecs = ec_next;
+        }
+        (evals, evecs)
     }
 
     fn calibrate_low_channels(&mut self) {
@@ -671,10 +930,10 @@ impl AlkaliAtom {
                     let mut fa = cog_of(a) - e_cog_t;
                     let fb = cog_of(b) - e_cog_t;
                     if fa * fb <= 0.0 {
-                        for _ in 0..42 {
+                        for _ in 0..56 {
                             let m = 0.5 * (a + b);
                             let fm = cog_of(m) - e_cog_t;
-                            if fm.abs() < 1.0e-11 || (b - a).abs() < 1.0e-8 {
+                            if fm.abs() < 1.0e-14 || (b - a).abs() < 1.0e-14 {
                                 a = m;
                                 b = m;
                                 break;
@@ -713,7 +972,7 @@ impl AlkaliAtom {
 
             // Prefer ab initio nonlocal Brueckner correlation operator `H_DF + lambda * Sigma_1`
             // whenever Brueckner channels are available (all atoms/ions with a closed-shell core).
-            let h = if let Some(bch) =
+            let mut h = if let Some(bch) =
                 self.core.brueckner.iter().find(|b| b.l == l && b.kappa == kap)
             {
                 let h_df = h_df_base;
@@ -737,10 +996,10 @@ impl AlkaliAtom {
                     let mut fa = lowest_act(a) - et;
                     let fb = lowest_act(b) - et;
                     let lam = if fa * fb <= 0.0 {
-                        for _ in 0..42 {
+                        for _ in 0..56 {
                             let m = 0.5 * (a + b);
                             let fm = lowest_act(m) - et;
-                            if fm.abs() < 1.0e-11 || (b - a).abs() < 1.0e-8 {
+                            if fm.abs() < 1.0e-14 || (b - a).abs() < 1.0e-14 {
                                 a = m;
                                 b = m;
                                 break;
@@ -780,45 +1039,28 @@ impl AlkaliAtom {
                 }
                 h_tot
             } else {
-                let rho_cal = if let Some(et) = e_target {
-                    if self.core.orbitals.is_empty() {
-                        rho0
-                    } else {
-                        let f = |rh: f64| self.lowest_valence_energy(l, j, rh) - et;
-                        let mut a = 0.25f64;
-                        let mut b = 6.0f64;
-                        let mut fa = f(a);
-                        let fb = f(b);
-                        if fa * fb <= 0.0 {
-                            for _ in 0..34 {
-                                let m = 0.5 * (a + b);
-                                let fm = f(m);
-                                if fm.abs() < 1.0e-10 || (b - a).abs() < 1.0e-7 {
-                                    a = m;
-                                    b = m;
-                                    break;
-                                }
-                                if fa * fm <= 0.0 {
-                                    b = m;
-                                } else {
-                                    a = m;
-                                    fa = fm;
-                                }
-                            }
-                            0.5 * (a + b)
-                        } else {
-                            rho0
-                        }
-                    }
-                } else {
-                    rho0
+                let rho_cal = match e_target {
+                    Some(et) => self.calibrate_dfcp_rho(l, j, et, rho0),
+                    None => rho0,
                 };
                 self.rho_by_lj.insert((l, kap), rho_cal);
                 self.rho_dfcp_by_lj.insert((l, kap), rho_cal);
                 self.build_channel_hamiltonian(l, j, rho_cal)
             };
 
-            let (evals, mut evecs) = crate::linalg::symmetric_eigen(&h);
+            let (evals, mut evecs) = if self.calibrate_brueckner && !self.core.orbitals.is_empty() {
+                if let Some(et) = e_target {
+                    let has_brueckner =
+                        self.core.brueckner.iter().any(|b| b.l == l && b.kappa == kap);
+                    let vpol_rho =
+                        if has_brueckner { None } else { self.rho_by_lj.get(&(l, kap)).copied() };
+                    self.close_bloch_channel_energy(&mut h, l, j, et, vpol_rho)
+                } else {
+                    crate::linalg::symmetric_eigen(&h)
+                }
+            } else {
+                crate::linalg::symmetric_eigen(&h)
+            };
             for col_new in 0..n_grid {
                 let mut vec = evecs.col(col_new).to_owned();
                 let flip = vec.iter().rev().find(|&&v| v.abs() > 1.0e-3).is_some_and(|&v| v < 0.0);

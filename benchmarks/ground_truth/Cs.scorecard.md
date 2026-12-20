@@ -34,24 +34,24 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.lifetime.60d5_2.song2022 | 75.7 us | 0.700000 | 76.3686 | 0.668604 | 0.955148 | info | 1.49[^1] | 1.61[^2] |
-| cs133.lifetime.60s1_2.song2022 | 95.4 us | 2.70000 | 93.7846 | -1.61539 | 0.598292 | info | -0.54[^1] | -0.20[^2] |
-| cs133.lifetime.63d5_2.song2022 | 85.3 us | 0.300000 | 86.9084 | 1.60842 | 5.36141 | info | 6.93[^1] | 7.28[^2] |
-| cs133.lifetime.63s1_2.song2022 | 107.4 us | 2.40000 | 106.289 | -1.11090 | 0.462877 | info | -0.37[^1] | 0.05[^2] |
-| cs133.lifetime.65d5_2.song2022 | 94.6 us | 2.40000 | 94.3694 | -0.230555 | 0.0960646 | info | 0.13[^1] | 0.18[^2] |
-| cs133.lifetime.65s1_2.song2022 | 115.7 us | 1.80000 | 115.098 | -0.601789 | 0.334327 | info | -0.19[^1] | 0.41[^2] |
-| cs133.lifetime.67d5_2.song2022 | 102 us | 6.30000 | 102.182 | 0.181576 | 0.0288217 | info | 0.13[^1] | 0.15[^2] |
-| cs133.lifetime.67s1_2.song2022 | 124.4 us | 1.80000 | 124.287 | -0.112588 | 0.0625487 | info | 0.10[^1] | 0.74[^2] |
-| cs133.lifetime.70d5_2.song2022 | 115.4 us | 2.20000 | 114.564 | -0.835609 | 0.379822 | info | -0.05[^1] | 0.03[^2] |
-| cs133.lifetime.70s1_2.song2022 | 138.6 us | 2.40000 | 138.787 | 0.186829 | 0.0778456 | info | 0.23[^1] | 0.76[^2] |
-| cs133.lifetime.73d5_2.song2022 | 127 us | 2.50000 | 127.753 | 0.752807 | 0.301123 | info | 0.65[^1] | 0.73[^2] |
-| cs133.lifetime.73s1_2.song2022 | 153.5 us | 4.20000 | 154.149 | 0.648943 | 0.154510 | info | 0.26[^1] | 0.59[^2] |
-| cs133.lifetime.76d5_2.song2022 | 141.5 us | 2.70000 | 141.755 | 0.255162 | 0.0945044 | info | 0.47[^1] | 0.56[^2] |
-| cs133.lifetime.76s1_2.song2022 | 169.5 us | 2.40000 | 170.378 | 0.877734 | 0.365723 | info | 0.59[^1] | 1.21[^2] |
-| cs133.lifetime.80d5_2.song2022 | 161 us | 3.50000 | 161.704 | 0.704453 | 0.201272 | info | 0.55[^1] | 0.64[^2] |
-| cs133.lifetime.80s1_2.song2022 | 191.5 us | 4.40000 | 193.370 | 1.87037 | 0.425084 | info | 0.57[^1] | 0.95[^2] |
-| cs133.lifetime.83d5_2.song2022 | 176.6 us | 1.80000 | 177.635 | 1.03506 | 0.575033 | info | 1.35[^1] | 1.67[^2] |
-| cs133.lifetime.83s1_2.song2022 | 209.8 us | 1.00000 | 211.634 | 1.83445 | 1.83445 | info | 2.60[^1] | 4.54[^2] |
+| cs133.lifetime.60d5_2.song2022 | 75.7 us | 0.700000 | 76.3705 | 0.670548 | 0.957926 | info | 1.49[^1] | 1.61[^2] |
+| cs133.lifetime.60s1_2.song2022 | 95.4 us | 2.70000 | 93.7845 | -1.61553 | 0.598345 | info | -0.54[^1] | -0.20[^2] |
+| cs133.lifetime.63d5_2.song2022 | 85.3 us | 0.300000 | 86.9106 | 1.61059 | 5.36862 | info | 6.93[^1] | 7.28[^2] |
+| cs133.lifetime.63s1_2.song2022 | 107.4 us | 2.40000 | 106.289 | -1.11106 | 0.462943 | info | -0.37[^1] | 0.05[^2] |
+| cs133.lifetime.65d5_2.song2022 | 94.6 us | 2.40000 | 94.3718 | -0.228236 | 0.0950982 | info | 0.13[^1] | 0.18[^2] |
+| cs133.lifetime.65s1_2.song2022 | 115.7 us | 1.80000 | 115.098 | -0.601958 | 0.334421 | info | -0.19[^1] | 0.41[^2] |
+| cs133.lifetime.67d5_2.song2022 | 102 us | 6.30000 | 102.184 | 0.184051 | 0.0292145 | info | 0.13[^1] | 0.15[^2] |
+| cs133.lifetime.67s1_2.song2022 | 124.4 us | 1.80000 | 124.287 | -0.112767 | 0.0626482 | info | 0.10[^1] | 0.74[^2] |
+| cs133.lifetime.70d5_2.song2022 | 115.4 us | 2.20000 | 114.567 | -0.832890 | 0.378587 | info | -0.05[^1] | 0.03[^2] |
+| cs133.lifetime.70s1_2.song2022 | 138.6 us | 2.40000 | 138.787 | 0.186635 | 0.0777647 | info | 0.23[^1] | 0.76[^2] |
+| cs133.lifetime.73d5_2.song2022 | 127 us | 2.50000 | 127.756 | 0.755776 | 0.302310 | info | 0.65[^1] | 0.73[^2] |
+| cs133.lifetime.73s1_2.song2022 | 153.5 us | 4.20000 | 154.149 | 0.648733 | 0.154460 | info | 0.26[^1] | 0.59[^2] |
+| cs133.lifetime.76d5_2.song2022 | 141.5 us | 2.70000 | 141.758 | 0.258390 | 0.0957000 | info | 0.47[^1] | 0.56[^2] |
+| cs133.lifetime.76s1_2.song2022 | 169.5 us | 2.40000 | 170.378 | 0.877509 | 0.365629 | info | 0.59[^1] | 1.21[^2] |
+| cs133.lifetime.80d5_2.song2022 | 161 us | 3.50000 | 161.708 | 0.708041 | 0.202297 | info | 0.55[^1] | 0.64[^2] |
+| cs133.lifetime.80s1_2.song2022 | 191.5 us | 4.40000 | 193.370 | 1.87012 | 0.425028 | info | 0.57[^1] | 0.95[^2] |
+| cs133.lifetime.83d5_2.song2022 | 176.6 us | 1.80000 | 177.639 | 1.03893 | 0.577181 | info | 1.35[^1] | 1.67[^2] |
+| cs133.lifetime.83s1_2.song2022 | 209.8 us | 1.00000 | 211.634 | 1.83419 | 1.83419 | info | 2.60[^1] | 4.54[^2] |
 
 ## hyperfine_constant
 
@@ -273,34 +273,34 @@ N = 33, median r = 1.28029, within 1: 10 (30.3%), within 3: 26 (78.8%), within 1
 | cs133.lifetime.5d_2d5_2.diberardino1998_pucher | 1281 ns | 9.00000 | 1347.89 | 66.8881 | 7.43201 | fail | 6.44 | 12.07 |
 | cs133.lifetime.5d_2d5_2.hoeling1996_pucher | 1226 ns | 12.0000 | 1347.89 | 121.888 | 10.1573 | fail | 9.42 | 13.64 |
 | cs133.lifetime.5d_2d5_2.marek1977_pucher | 890 ns | 90.0000 | 1347.89 | 457.888 | 5.08765 | fail | 4.99 | 5.55 |
-| cs133.lifetime.5d_2d5_2.pucher2020 | 1353 ns | 5.00000 | 1347.89 | -5.11189 | 1.02238 | pass | -2.80 | 7.33 |
+| cs133.lifetime.5d_2d5_2.pucher2020 | 1353 ns | 5.00000 | 1347.89 | -5.11190 | 1.02238 | pass | -2.80 | 7.33 |
 | cs133.lifetime.5d_2d5_2.sasso1992_pucher | 1250 ns | 115.000 | 1347.89 | 97.8881 | 0.851201 | pass | 0.77 | 1.21 |
 | cs133.lifetime.6p_2p1_2.rafac1999 | 35.07 ns | 0.100000 | 34.8244 | -0.245620 | 2.45620 | pass | -1.76 | -1.92 |
 | cs133.lifetime.6p_2p1_2.young1994 | 34.75 ns | 0.0700000 | 34.8244 | 0.0743803 | 1.06258 | pass | 2.06 | 1.83 |
-| cs133.lifetime.6p_2p3_2.patterson2015 | 30.462 ns | 0.0460000 | 30.4272 | -0.0348056 | 0.756643 | pass | 0.26 | -0.28 |
+| cs133.lifetime.6p_2p3_2.patterson2015 | 30.462 ns | 0.0460000 | 30.4272 | -0.0348055 | 0.756642 | pass | 0.26 | -0.28 |
 | cs133.lifetime.6p_2p3_2.rafac1999 | 30.57 ns | 0.0700000 | 30.4272 | -0.142806 | 2.04008 | pass | -1.37 | -1.73 |
 | cs133.lifetime.6p_2p3_2.rafac3648_patterson | 30.57 ns | 0.0700000 | 30.4272 | -0.142806 | 2.04008 | pass | -1.37 | -1.73 |
 | cs133.lifetime.6p_2p3_2.rydberg1972 | 29.9 ns | 0.200000 | 30.4272 | 0.527194 | 2.63597 | pass | 2.87 | 2.74 |
-| cs133.lifetime.6p_2p3_2.young1994 | 30.41 ns | 0.100000 | 30.4272 | 0.0171944 | 0.171944 | pass | 0.64 | 0.39 |
-| cs133.lifetime.6p_2p3_2.young2174_patterson | 30.41 ns | 0.100000 | 30.4272 | 0.0171944 | 0.171944 | pass | 0.64 | 0.39 |
+| cs133.lifetime.6p_2p3_2.young1994 | 30.41 ns | 0.100000 | 30.4272 | 0.0171945 | 0.171945 | pass | 0.64 | 0.39 |
+| cs133.lifetime.6p_2p3_2.young2174_patterson | 30.41 ns | 0.100000 | 30.4272 | 0.0171945 | 0.171945 | pass | 0.64 | 0.39 |
 | cs133.lifetime.7p_2p1_2.campani1978_toh | 150 ns | 4.00000 | 164.336 | 14.3359 | 3.58396 | fail | 1.09 | 3.72 |
 | cs133.lifetime.7p_2p1_2.deech1977_toh | 158 ns | 3.00000 | 164.336 | 6.33586 | 2.11195 | pass | -1.21 | 2.30 |
-| cs133.lifetime.7p_2p1_2.gustavsson1977_toh | 165 ns | 6.00000 | 164.336 | -0.664142 | 0.110690 | pass | -1.77 | -0.02 |
+| cs133.lifetime.7p_2p1_2.gustavsson1977_toh | 165 ns | 6.00000 | 164.336 | -0.664143 | 0.110690 | pass | -1.77 | -0.02 |
 | cs133.lifetime.7p_2p1_2.marek1976_toh | 158 ns | 5.00000 | 164.336 | 6.33586 | 1.26717 | pass | -0.73 | 1.38 |
 | cs133.lifetime.7p_2p1_2.ortiz1981_toh | 155 ns | 4.00000 | 164.336 | 9.33586 | 2.33396 | pass | -0.16 | 2.47 |
 | cs133.lifetime.7p_2p1_2.pace1975_toh | 158 ns | 5.00000 | 164.336 | 6.33586 | 1.26717 | pass | -0.73 | 1.38 |
-| cs133.lifetime.7p_2p1_2.toh2019 | 165.21 ns | 0.190000 | 164.336 | -0.874142 | 4.60075 | fail | -57.06 | -1.70 |
+| cs133.lifetime.7p_2p1_2.toh2019 | 165.21 ns | 0.190000 | 164.336 | -0.874143 | 4.60075 | fail | -57.06 | -1.70 |
 | cs133.lifetime.7p_2p3_2.campani1978_toh | 130 ns | 4.00000 | 136.280 | 6.28029 | 1.57007 | pass | -0.06 | 1.77 |
 | cs133.lifetime.7p_2p3_2.deech1977_toh | 135 ns | 3.00000 | 136.280 | 1.28029 | 0.426762 | pass | -1.74 | 0.69 |
-| cs133.lifetime.7p_2p3_2.gustavsson1977_toh | 136 ns | 4.00000 | 136.280 | 0.280287 | 0.0700718 | pass | -1.56 | 0.27 |
+| cs133.lifetime.7p_2p3_2.gustavsson1977_toh | 136 ns | 4.00000 | 136.280 | 0.280287 | 0.0700717 | pass | -1.56 | 0.27 |
 | cs133.lifetime.7p_2p3_2.marek1976_toh | 134 ns | 3.00000 | 136.280 | 2.28029 | 0.760096 | pass | -1.41 | 1.03 |
 | cs133.lifetime.7p_2p3_2.ortiz1981_toh | 133 ns | 2.00000 | 136.280 | 3.28029 | 1.64014 | pass | -1.61 | 2.04 |
-| cs133.lifetime.7p_2p3_2.pace1975_toh | 136 ns | 4.00000 | 136.280 | 0.280287 | 0.0700718 | pass | -1.56 | 0.27 |
+| cs133.lifetime.7p_2p3_2.pace1975_toh | 136 ns | 4.00000 | 136.280 | 0.280287 | 0.0700717 | pass | -1.56 | 0.27 |
 | cs133.lifetime.7p_2p3_2.rydberg1972_toh | 135 ns | 1.00000 | 136.280 | 1.28029 | 1.28029 | pass | -5.22 | 2.08 |
 | cs133.lifetime.7p_2p3_2.schmieder1970_toh | 134.5 ns | 1.40000 | 136.280 | 1.78029 | 1.27163 | pass | -3.37 | 1.84 |
 | cs133.lifetime.7p_2p3_2.svanberg1969_toh | 135 ns | 1.00000 | 136.280 | 1.28029 | 1.28029 | pass | -5.22 | 2.08 |
 | cs133.lifetime.7p_2p3_2.toh2019 | 137.54 ns | 0.160000 | 136.280 | -1.25971 | 7.87321 | fail | -48.53 | -2.87 |
-| cs133.lifetime.7s_2s1_2.bouchiat1984_toh | 48.5 ns | 0.500000 | 48.5215 | 0.0215114 | 0.0430228 | pass | -0.17 | -0.18 |
+| cs133.lifetime.7s_2s1_2.bouchiat1984_toh | 48.5 ns | 0.500000 | 48.5215 | 0.0215114 | 0.0430227 | pass | -0.17 | -0.18 |
 | cs133.lifetime.7s_2s1_2.toh2018 | 48.28 ns | 0.0700000 | 48.5215 | 0.241511 | 3.45016 | fail | 1.96 | 1.85 |
 
 ## reduced_e1
@@ -350,27 +350,27 @@ N = 7, median r = 0.00000, within 1: 7, within 3: 7, within 10: 7.
 
 ## scalar_polarizability
 
-N = 11, median r = 1.62003, within 1: 3 (27.3%), within 3: 7 (63.6%), within 10: 9 (81.8%).
+N = 11, median r = 1.61992, within 1: 3 (27.3%), within 3: 7 (63.6%), within 10: 10 (90.9%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.00770313 | 0 | 0 | 6 | 5 | 0 | — |
+| polarizability | rel 0.00441158 | 0 | 0 | 6 | 5 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.polarizability.6p_2p1_2.gregoire2015 | 196.81 4 pi eps0 Angstrom^3 | 0.0900000 | 195.294 | -1.51605 | 16.8450 | fail | n/a | n/a |
-| cs133.polarizability.6s_2s1_2.aminigould2003_gregoire | 59.42 4 pi eps0 Angstrom^3 | 0.0800000 | 59.2837 | -0.136338 | 1.70423 | pass | -1.56 | n/a |
-| cs133.polarizability.6s_2s1_2.aminigould2003_steck | 0.09977 h Hz/(V/cm)^2 | 0.000140000 | 0.0995492 | -0.000220844 | 1.57745 | pass | -1.44 | n/a |
-| cs133.polarizability.6s_2s1_2.au.gregoire2015 | 401.2 a0^3 | 0.700000 | 400.066 | -1.13402 | 1.62003 | pass | -1.51 | n/a |
-| cs133.polarizability.6s_2s1_2.gregoire2015 | 59.39 4 pi eps0 Angstrom^3 | 0.0900000 | 59.2837 | -0.106338 | 1.18154 | pass | -1.05 | n/a |
-| cs133.polarizability.7p_2p1_2.domelunksen_toh2014 | 29.5 x10^3 a0^3 | 0.600000 | 30.0698 | 0.569763 | 0.949604 | pass |  |  |
-| cs133.polarizability.7p_2p1_2.toh2014 | 29.66 x10^3 a0^3 | 0.0500000 | 30.0698 | 0.409763 | 8.19525 | fail |  |  |
-| cs133.polarizability.7p_2p3_2.domelunksen_toh2014 | 37.8 x10^3 a0^3 | 0.800000 | 37.8799 | 0.0798870 | 0.0998588 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.toh2014 | 37.28 x10^3 a0^3 | 0.0700000 | 37.8799 | 0.599887 | 8.56981 | fail |  |  |
-| cs133.polarizability.7s_2s1_2.bennett1999_quirk | 6238 a0^3 | 6.00000 | 6291.47 | 53.4689 | 8.91149 | info | -0.35 | n/a |
-| cs133.polarizability.7s_2s1_2.hoffnagle1981_quirk | 6673 a0^3 | 386.000 | 6291.47 | -381.531 | 0.988422 | pass | -1.13 | n/a |
-| cs133.polarizability.7s_2s1_2.quirk2024 | 6207.9 a0^3 | 2.40000 | 6291.47 | 83.5689 | 34.8204 | fail | n/a | n/a |
-| cs133.polarizability.7s_2s1_2.watts2769_quirk | 6111 a0^3 | 21.0000 | 6291.47 | 180.469 | 8.59376 | info | 5.95 | n/a |
+| cs133.polarizability.6p_2p1_2.gregoire2015 | 196.81 4 pi eps0 Angstrom^3 | 0.0900000 | 197.678 | 0.868244 | 9.64715 | fail | n/a | n/a |
+| cs133.polarizability.6s_2s1_2.aminigould2003_gregoire | 59.42 4 pi eps0 Angstrom^3 | 0.0800000 | 59.2837 | -0.136327 | 1.70408 | pass | -1.56 | n/a |
+| cs133.polarizability.6s_2s1_2.aminigould2003_steck | 0.09977 h Hz/(V/cm)^2 | 0.000140000 | 0.0995492 | -0.000220824 | 1.57731 | pass | -1.44 | n/a |
+| cs133.polarizability.6s_2s1_2.au.gregoire2015 | 401.2 a0^3 | 0.700000 | 400.066 | -1.13394 | 1.61992 | pass | -1.51 | n/a |
+| cs133.polarizability.6s_2s1_2.gregoire2015 | 59.39 4 pi eps0 Angstrom^3 | 0.0900000 | 59.2837 | -0.106327 | 1.18141 | pass | -1.05 | n/a |
+| cs133.polarizability.7p_2p1_2.domelunksen_toh2014 | 29.5 x10^3 a0^3 | 0.600000 | 30.0699 | 0.569864 | 0.949773 | pass |  |  |
+| cs133.polarizability.7p_2p1_2.toh2014 | 29.66 x10^3 a0^3 | 0.0500000 | 30.0699 | 0.409864 | 8.19727 | fail |  |  |
+| cs133.polarizability.7p_2p3_2.domelunksen_toh2014 | 37.8 x10^3 a0^3 | 0.800000 | 37.8800 | 0.0799891 | 0.0999864 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.toh2014 | 37.28 x10^3 a0^3 | 0.0700000 | 37.8800 | 0.599989 | 8.57127 | fail |  |  |
+| cs133.polarizability.7s_2s1_2.bennett1999_quirk | 6238 a0^3 | 6.00000 | 6291.47 | 53.4684 | 8.91140 | info | -0.35 | n/a |
+| cs133.polarizability.7s_2s1_2.hoffnagle1981_quirk | 6673 a0^3 | 386.000 | 6291.47 | -381.532 | 0.988424 | pass | -1.13 | n/a |
+| cs133.polarizability.7s_2s1_2.quirk2024 | 6207.9 a0^3 | 2.40000 | 6291.47 | 83.5684 | 34.8202 | fail | n/a | n/a |
+| cs133.polarizability.7s_2s1_2.watts2769_quirk | 6111 a0^3 | 21.0000 | 6291.47 | 180.468 | 8.59373 | info | 5.95 | n/a |
 
 ## stark_polarizability
 
@@ -390,18 +390,18 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## tensor_polarizability
 
-N = 4, median r = 1.64664, within 1: 2, within 3: 3, within 10: 4.
+N = 4, median r = 0.967962, within 1: 2, within 3: 3, within 10: 4.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.0180764 | 0 | 0 | 1 | 2 | 1 | — |
+| polarizability | rel 0.0142312 | 0 | 0 | 2 | 1 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988 | -0.06529 h Hz/(V/cm)^2 | 0.000370000 | -0.0642641 | 0.00102588 | 2.77266 | pass | n/a | n/a |
-| cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014 | -4.42 x10^3 a0^3 | 0.120000 | -4.41851 | 0.00149482 | 0.0124568 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014 | -4.33 x10^3 a0^3 | 0.170000 | -4.41851 | -0.0885052 | 0.520619 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014 | -3.9 x10^3 a0^3 | 0.100000 | -4.41851 | -0.518505 | 5.18505 | fail |  |  |
+| cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988 | -0.06529 h Hz/(V/cm)^2 | 0.000370000 | -0.0647664 | 0.000523642 | 1.41525 | pass | n/a | n/a |
+| cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014 | -4.42 x10^3 a0^3 | 0.120000 | -4.41851 | 0.00148536 | 0.0123780 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014 | -4.33 x10^3 a0^3 | 0.170000 | -4.41851 | -0.0885146 | 0.520674 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014 | -3.9 x10^3 a0^3 | 0.100000 | -4.41851 | -0.518515 | 5.18515 | fail |  |  |
 
 ## transition_frequency
 
@@ -538,15 +538,15 @@ N = 122, median r = 25.2620, within 1: 29 (23.8%), within 3: 35 (28.7%), within 
 
 ## tuneout_wavelength
 
-N = 1, median r = 10.6638, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 10.6646, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| tuneout_wavelength | rel 4.94171e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| tuneout_wavelength | rel 4.94204e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| cs133.tuneout_wavelength.6s_2s1_2.ratkata2021 | 880.2179 nm | 0.000407900 | 880.214 | -0.00434978 | 10.6638 | fail |  |  |
+| cs133.tuneout_wavelength.6s_2s1_2.ratkata2021 | 880.2179 nm | 0.000407900 | 880.214 | -0.00435007 | 10.6646 | fail |  |  |
 
 ## Coverage
 
@@ -557,12 +557,12 @@ N = 1, median r = 10.6638, within 1: 0, within 3: 0, within 10: 0.
 | hyperfine_splitting | 3 | 3 | 0 |  | rel 0.0160927 | 0 | 0 | 0 | 3 | 0 | — |
 | ionization_energy | 24 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | lifetime | 64 | 51 | 0 |  | rel 0.00948361 | 0 | 0 | 18 | 14 | 1 | — |
-| polarizability | 34 | 17 | 0 |  | rel 0.0134617 | 0 | 0 | 7 | 7 | 1 | — |
+| polarizability | 34 | 17 | 0 |  | rel 0.00802025 | 0 | 0 | 8 | 6 | 1 | — |
 | quantum_defect | 84 | 25 | 0 |  | rel 0.00000 | 7 | 0 | 0 | 0 | 0 | — |
 | reduced_e1 | 27 | 2 | 0 |  | rel 0.000714070 | 0 | 0 | 2 | 0 | 0 | — |
 | stark_polarizability | 13 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | transition_frequency | 191 | 124 | 0 |  | rel 5.17062e-10 | 90 | 32 | 0 | 0 | 0 | — |
-| tuneout_wavelength | 3 | 1 | 0 | 2 rows | rel 4.94171e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| tuneout_wavelength | 3 | 1 | 0 | 2 rows | rel 4.94204e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 17. Unmapped measured rows: 206.
 

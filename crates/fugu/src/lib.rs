@@ -113,8 +113,8 @@ pub use dcb::sigma_inf::{
 };
 pub use divalent::{DivalentAtom, DivalentLevel, DivalentPairConfig, E1Source};
 pub use fields::{
-    clausius_mossotti, compute_breit_rabi, compute_cooling_properties, compute_lifetime,
-    compute_single_photon_drive, compute_stark_map, compute_zeeman_map,
+    clausius_mossotti, clausius_mossotti_dn_unc, compute_breit_rabi, compute_cooling_properties,
+    compute_lifetime, compute_single_photon_drive, compute_stark_map, compute_zeeman_map,
     single_atom_dressed_energy_au, BreitRabiLevel, BreitRabiPoint, BreitRabiResult, CoolingResult,
     CoolingTransition, DielectricEstimate, LifetimeResult, SinglePhotonDriveResult, StarkResult,
     ZeemanResult,

@@ -1,4 +1,4 @@
-172 judged: 111 pass, 61 fail, 0 no answer. 13 shown for information. 137 not yet mapped.
+172 judged: 112 pass, 60 fail, 0 no answer. 13 shown for information. 137 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -263,19 +263,19 @@ N = 8, median r = 2.11442, within 1: 3, within 3: 7, within 10: 8.
 
 ## scalar_polarizability
 
-N = 5, median r = 3.21395, within 1: 2, within 3: 2, within 10: 4.
+N = 5, median r = 2.24185, within 1: 2, within 3: 3, within 10: 5.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.00554129 | 0 | 0 | 4 | 1 | 0 | — |
+| polarizability | rel 0.00352289 | 0 | 0 | 5 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k.polarizability.4p1_2.gregoire2015 | 89.92 Angstrom^3 (alpha/4 pi eps0) | 0.0700000 | 88.7892 | -1.13081 | 16.1544 | fail |  |  |
-| k.polarizability.4s.gregoire2015 | 42.93 Angstrom^3 (alpha/4 pi eps0) | 0.0700000 | 43.2117 | 0.281695 | 4.02422 | fail |  |  |
-| k.polarizability.4s.gregoire2015.au | 290 a.u. (e^2 a0^2/Eh) | 0.500000 | 291.607 | 1.60697 | 3.21395 | fail |  |  |
-| k.polarizability.4s.holmgren2010.abs | 43.06 x10^-24 cm^3 | 0.358500 | 43.2117 | 0.151695 | 0.423139 | pass |  |  |
-| k.polarizability.4s.holmgren2010.rec | 43.06 x10^-24 cm^3 | 0.210000 | 43.2117 | 0.151695 | 0.722359 | pass |  |  |
+| k.polarizability.4p1_2.gregoire2015 | 89.92 Angstrom^3 (alpha/4 pi eps0) | 0.0700000 | 90.0769 | 0.156930 | 2.24185 | pass |  |  |
+| k.polarizability.4s.gregoire2015 | 42.93 Angstrom^3 (alpha/4 pi eps0) | 0.0700000 | 43.2117 | 0.281696 | 4.02422 | fail |  |  |
+| k.polarizability.4s.gregoire2015.au | 290 a.u. (e^2 a0^2/Eh) | 0.500000 | 291.607 | 1.60698 | 3.21395 | fail |  |  |
+| k.polarizability.4s.holmgren2010.abs | 43.06 x10^-24 cm^3 | 0.358500 | 43.2117 | 0.151696 | 0.423140 | pass |  |  |
+| k.polarizability.4s.holmgren2010.rec | 43.06 x10^-24 cm^3 | 0.210000 | 43.2117 | 0.151696 | 0.722360 | pass |  |  |
 
 ## transition_frequency
 
@@ -301,7 +301,7 @@ N = 2, median r = 1.93835, within 1: 1, within 3: 1, within 10: 2.
 | isotope_shift | 6 | 6 | 0 |  | abs 19.6058 MHz | — | — | — | — | — | 0 |
 | level_energy | 94 | 40 | 0 |  | rel 1.57754e-9 | 37 | 0 | 0 | 0 | 0 | — |
 | lifetime | 16 | 8 | 0 |  | rel 0.00471773 | 0 | 0 | 7 | 1 | 0 | — |
-| polarizability | 7 | 5 | 0 |  | rel 0.00554129 | 0 | 0 | 4 | 1 | 0 | — |
+| polarizability | 7 | 5 | 0 |  | rel 0.00352289 | 0 | 0 | 5 | 0 | 0 | — |
 | transition_frequency | 46 | 7 | 0 |  | rel 1.56845e-7 | 2 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 11. Unmapped measured rows: 134.
