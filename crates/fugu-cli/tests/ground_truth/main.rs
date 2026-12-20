@@ -8,6 +8,9 @@ use std::io;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
+#[path = "../support/ab_initio.rs"]
+mod ab_initio;
+
 #[path = "mod.rs"]
 pub mod ground_truth;
 
@@ -278,23 +281,166 @@ fn test_ground_truth_canary() {
     runner.report();
 }
 
+fn reference_exclusions(dir: &Path) -> ReferenceExclusions {
+    let disagreements: KnownDisagreements = serde_json::from_value(
+        read_json(&dir.join("known_disagreements.json")).unwrap_or_else(|err| panic!("{err}")),
+    )
+    .expect("invalid known_disagreements.json");
+    ReferenceExclusions {
+        disputed: disagreements.cannot_judge,
+        partial_uncertainty: serde_json::from_value(
+            read_json(&dir.join("partial_uncertainty.json")).unwrap_or_else(|err| panic!("{err}")),
+        )
+        .expect("invalid partial_uncertainty.json"),
+    }
+}
+
+#[test]
+#[ignore = "run with make score-ab-initio ELEMENT=Li"]
+fn test_ab_initio_score() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let dir = root.join("benchmarks/ground_truth");
+    let baseline = dir.join("ab_initio");
+    let mut out = root.join("target/ab-initio");
+    let manifest: BTreeMap<String, ab_initio::Targets> =
+        serde_json::from_value(read_json(&baseline.join("observables.json")).unwrap()).unwrap();
+    let elements = env::var("ELEMENT").ok();
+    let elements = elements.as_deref().map(selection).transpose().unwrap().unwrap_or_default();
+    let quantities = env::var("QUANTITY").ok();
+    let quantities = quantities.as_deref().map(selection).transpose().unwrap().unwrap_or_default();
+    let l_max = env::var("L_MAX").map_or(2, |n| n.parse::<usize>().unwrap());
+    let n_virt = env::var("N_VIRT").map_or(2, |n| n.parse::<usize>().unwrap());
+    assert!(l_max >= 2 && n_virt >= 1, "EA benchmark requires l_max >= 2 and at least one FNO");
+    let exploratory = (l_max, n_virt) != (2, 2);
+    if exploratory {
+        out.push(format!("l{l_max}-nv{n_virt}"));
+    }
+    if !quantities.is_empty() {
+        out.push("partial");
+    }
+    let preview = env::var_os("FUGU_SCORE_PLAN").is_some();
+    let exclusions = reference_exclusions(&dir);
+    let mut plans = BTreeMap::new();
+    let mut found = BTreeSet::new();
+    for name in &elements {
+        assert!(manifest.contains_key(*name), "no EA targets for {name}");
+    }
+    for (element, targets) in manifest {
+        if !elements.is_empty() && !elements.contains(element.as_str()) {
+            continue;
+        }
+        let reference = read_json(&dir.join(format!("{element}.json"))).unwrap();
+        let plan = targets.plan(&reference, &quantities, l_max, n_virt).unwrap();
+        found.extend(plan.quantities().map(str::to_owned));
+        if let Some(args) = plan.commands().first() {
+            eprintln!(
+                "{element}: {} rows, fugu --json {}",
+                plan.quantities().count(),
+                args.join(" ")
+            );
+            plans.insert(element, plan);
+        }
+    }
+    for q in &quantities {
+        assert!(found.contains(*q), "no selected EA measurement for {q}");
+    }
+    assert!(!plans.is_empty(), "empty EA selection");
+    if preview {
+        return;
+    }
+    fs::create_dir_all(&out).unwrap();
+    let mut runner = Runner::new(true).unwrap();
+    let mut cache = CommandCache::new();
+    let mut errors = Vec::new();
+    for (element, plan) in plans {
+        let scores = plan
+            .score(&exclusions, &mut cache, &mut |args| {
+                if runner.reuse {
+                    runner.run(args)
+                } else {
+                    let mut args = args.to_vec();
+                    args.push("--no-cache".into());
+                    runner.run(&args)
+                }
+            })
+            .unwrap();
+        for s in &scores {
+            assert!(
+                s.calc.is_some()
+                    && !s.method.is_empty()
+                    && s.method.iter().all(|m| matches!(
+                        m,
+                        fugu::Method::EaEomCcsd | fugu::Method::EaCcsdResponse
+                    )),
+                "{}: missing or unexpected EA result {:?} {:?}",
+                s.id,
+                s.method,
+                s.message
+            );
+        }
+        let path = format!("{element}.scores.json");
+        let snapshot = render_snapshot(&element, &scores);
+        fs::write(out.join(&path), &snapshot).unwrap();
+        let passed = scores.iter().filter(|s| s.status == Status::Pass).count();
+        let judged = scores.iter().filter(|s| s.judge).count();
+        eprintln!(
+            "{element}: {passed}/{judged} within 3 sigma, {} informational",
+            scores.len() - judged
+        );
+        let Ok(previous) = read_json(&baseline.join(&path)) else {
+            errors.push(format!("missing baseline for {element}"));
+            continue;
+        };
+        let old: BTreeMap<_, _> = previous["scores"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| (row["id"].as_str().unwrap(), row))
+            .collect();
+        if quantities.is_empty() && old.len() != scores.len() {
+            errors.push(format!("{element}: baseline coverage changed"));
+        }
+        let mut improved = 0;
+        for score in &scores {
+            let Some(row) = old.get(score.id.as_str()) else {
+                errors.push(format!("{}: missing baseline row", score.id));
+                continue;
+            };
+            if !exploratory && (row["basis"] != score.basis || row["judge"] != score.judge) {
+                errors.push(format!("{}: changed solver input or eligibility", score.id));
+            }
+            let before = row["calc"].as_f64().unwrap();
+            let after = score.calc.unwrap();
+            improved +=
+                usize::from((after - score.reference).abs() < (before - score.reference).abs());
+            if !exploratory
+                && score.judge
+                && ab_initio::regression(before, after, score.reference, score.s_ref)
+            {
+                errors.push(format!(
+                    "{}: {} -> {}, reference {}",
+                    score.id, before, after, score.reference
+                ));
+            }
+        }
+        if exploratory {
+            eprintln!(
+                "{element}: exploratory basis, {improved}/{} closer to experiment",
+                scores.len()
+            );
+        }
+    }
+    runner.report();
+    assert!(errors.is_empty(), "{}", errors.join("\n"));
+}
+
 fn check_database(element_filter: Option<String>, quantity: Option<&str>) {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../benchmarks/ground_truth");
     let expected: BTreeMap<String, OpenFailures> = serde_json::from_value(
         read_json(&dir.join("open_failures.json")).unwrap_or_else(|err| panic!("{err}")),
     )
     .expect("invalid open_failures.json");
-    let disagreements: KnownDisagreements = serde_json::from_value(
-        read_json(&dir.join("known_disagreements.json")).unwrap_or_else(|err| panic!("{err}")),
-    )
-    .expect("invalid known_disagreements.json");
-    let exclusions = ReferenceExclusions {
-        disputed: disagreements.cannot_judge,
-        partial_uncertainty: serde_json::from_value(
-            read_json(&dir.join("partial_uncertainty.json")).unwrap_or_else(|err| panic!("{err}")),
-        )
-        .expect("invalid partial_uncertainty.json"),
-    };
+    let exclusions = reference_exclusions(&dir);
     let mut databases = BTreeSet::new();
     let mut mappings = BTreeSet::new();
     for entry in fs::read_dir(&dir).expect("could not list ground-truth files") {

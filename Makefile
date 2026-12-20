@@ -1,7 +1,7 @@
 # fugu: build, test, and documentation. Run from the repository root.
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
         manual tutorial note docs docs-ci pages serve wasm catalog freeze-catalog clean compare-baselines pages-test \
-        validate validate-physics score score-plan ground-truth ground-truth-canary ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
+        validate validate-physics score score-plan score-ab-initio score-ab-initio-plan ground-truth ground-truth-canary ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
         ground-truth-consistency check-ground-truth-consistency check-ground-truth-summary isotope-shifts
 
 DOCS_OUT := docs/build
@@ -38,6 +38,13 @@ check: fmt-check clippy test pages-test check-ground-truth-consistency check-gro
 	$(PYTHON) tools/build_catalog_energies.py --check
 	$(PYTHON) tools/build_atoms_db.py --check
 	$(PYTHON) tools/freeze_catalog.py --check
+	$(PYTHON) benchmarks/ground_truth/ab_initio/summary.py --check
+
+score-ab-initio-plan: export FUGU_SCORE_PLAN=1
+score-ab-initio-plan: score-ab-initio  ## Preview the zero-catalog EA commands and row counts
+
+score-ab-initio:  ## Compare pure EA-CCSD with measurements (ELEMENT=Li QUANTITY=transition_frequency)
+	cargo test --release -p fugu-cli --test ground_truth -- --ignored --exact test_ab_initio_score --nocapture
 
 score-plan: export FUGU_SCORE_PLAN=1
 score-plan: score  ## Preview matching rows and unique commands without running solvers
