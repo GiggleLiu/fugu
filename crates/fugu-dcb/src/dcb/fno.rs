@@ -14,8 +14,9 @@ use std::collections::BTreeMap;
 
 use colmat::Mat;
 
-use crate::angular::wigner6j;
-use crate::dcb::all_order::{ActiveOrb, CoulombSpace, LccsdConfig};
+use crate::angular::{phase_i32, wigner6j};
+use crate::dcb::all_order::{signed_matmul_tr_a_add, ActiveOrb, CoulombSpace, LccsdConfig};
+use crate::dcb::breit::BreitMode;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::par::*;
@@ -151,8 +152,6 @@ pub struct FnoBasisResult {
     pub e_mp2_val_fno_au: BTreeMap<(i32, usize), f64>,
 }
 
-use crate::angular::phase_i32 as phase_int;
-
 /// Per-channel virtual orbital block descriptor for restricted-`l_max` MP2 1-RDM assembly.
 struct VirtChannel {
     kappa: i32,
@@ -195,14 +194,14 @@ impl VirtLayout {
 }
 
 /// Build low-rank Coulomb factor matrix `B^(k)_{m, h}` of shape `rk x n_virt` for hole `h_idx`.
-fn build_b_vh(cs: &CoulombSpace, layout: &VirtLayout, k: usize, h_idx: usize) -> Mat<f64> {
-    let rk = cs.rank(k);
+fn build_b_vh(cs: &CoulombSpace, layout: &VirtLayout, ch: usize, h_idx: usize) -> Mat<f64> {
+    let rk = cs.rank_ch(ch);
     let mut mat = Mat::<f64>::zeros(rk, layout.n_virt);
     if rk == 0 {
         return mat;
     }
     for (iv, &m_idx) in layout.orb_ids.iter().enumerate() {
-        if let Some(bf) = cs.b_factor(k, m_idx, h_idx) {
+        if let Some(bf) = cs.b_factor_ch(ch, m_idx, h_idx) {
             crate::linalg::mat_col_as_slice_mut(&mut mat, iv).copy_from_slice(bf);
         }
     }
@@ -224,7 +223,7 @@ fn build_b_vh(cs: &CoulombSpace, layout: &VirtLayout, k: usize, h_idx: usize) ->
 type MultipoleMats = Vec<Option<Mat<f64>>>;
 
 /// Build direct `X_dir[k] = X_k(m, r; h1, h2)` and exchange `X_ex[k] = X_k(m, r; h2, h1)`
-/// matrices for a hole pair `(h1, h2)` via one BLAS GEMM per active multipole rank `k`.
+/// matrices for a hole pair `(h1, h2)` via one BLAS GEMM per active interaction channel.
 fn build_pair_x_dir_ex(
     cs: &CoulombSpace,
     b_vh1: &[Mat<f64>],
@@ -232,37 +231,18 @@ fn build_pair_x_dir_ex(
     same_h: bool,
     nv: usize,
 ) -> (MultipoleMats, MultipoleMats) {
-    let k_coul_max = b_vh1.len().saturating_sub(1);
-    let mut x_dir: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
-    let mut x_ex: Vec<Option<Mat<f64>>> = vec![None; k_coul_max + 1];
-    let negate = |m: &mut Mat<f64>| {
-        for col in 0..nv {
-            for v in crate::linalg::mat_col_as_slice_mut(m, col) {
-                *v = -*v;
-            }
-        }
-    };
-    for k in 0..=k_coul_max {
-        if cs.rank(k) == 0 {
-            continue;
-        }
-        let ph = phase_int(k as i32);
-        let mut xd = crate::linalg::matmul_tr_a(&b_vh1[k], &b_vh2[k]);
-        if ph < 0.0 {
-            negate(&mut xd);
-        }
-        if same_h {
-            x_ex[k] = Some(xd.clone());
-            x_dir[k] = Some(xd);
-        } else {
-            let mut xe = crate::linalg::matmul_tr_a(&b_vh2[k], &b_vh1[k]);
-            if ph < 0.0 {
-                negate(&mut xe);
-            }
-            x_dir[k] = Some(xd);
-            x_ex[k] = Some(xe);
-        }
+    let k_max = cs.max_coulomb_multipole();
+    let mut x_dir: MultipoleMats = vec![None; k_max + 1];
+    for ch in cs.channels() {
+        let k = ch / 2;
+        let dst = x_dir[k].get_or_insert_with(|| Mat::zeros(nv, nv));
+        signed_matmul_tr_a_add(dst, phase_i32(k as i32), cs.rank_pos(ch), &b_vh1[ch], &b_vh2[ch]);
     }
+    let x_ex = if same_h {
+        x_dir.clone()
+    } else {
+        x_dir.iter().map(|x| x.as_ref().map(|m| m.transpose().to_owned())).collect()
+    };
     (x_dir, x_ex)
 }
 
@@ -277,12 +257,12 @@ fn compute_pair_rdm_and_energy(
     let oh1 = &cs.orbs[h1];
     let oh2 = &cs.orbs[h2];
     let eh12 = oh1.energy_au + oh2.energy_au;
-    let k_coul_max = b_vh1.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let nv = layout.n_virt;
     let n_ch = layout.channels.len();
 
     // Compute X_dir[k] = X_k(m, r; h1, h2) and X_ex[k] = X_k(m, r; h2, h1) = X_k(r, m; h1, h2)
-    // via single BLAS GEMMs per multipole k.
+    // via signed BLAS GEMMs.
     let same_h = h1 == h2;
     let (x_dir, x_ex) = build_pair_x_dir_ex(cs, b_vh1, b_vh2, same_h, nv);
 
@@ -295,14 +275,14 @@ fn compute_pair_rdm_and_energy(
 
     for (cm, d_ch) in d_mats.iter_mut().enumerate().take(n_ch) {
         let ch_m = &layout.channels[cm];
-        let (lm, jm, em_vec) = (ch_m.l, ch_m.j, &ch_m.energies);
+        let (jm, em_vec) = (ch_m.j, &ch_m.energies);
         let nm = ch_m.orb_ids.len();
         let off_m = layout.offsets[cm];
         let inv_2jm1 = 1.0 / (2.0 * jm + 1.0);
 
         for cr in 0..n_ch {
             let ch_r = &layout.channels[cr];
-            let (lr, jr, er_vec) = (ch_r.l, ch_r.j, &ch_r.energies);
+            let (jr, er_vec) = (ch_r.j, &ch_r.energies);
             let nr = ch_r.orb_ids.len();
             let off_r = layout.offsets[cr];
 
@@ -316,14 +296,17 @@ fn compute_pair_rdm_and_energy(
             }
 
             // Allowed multipoles for Term 1 (`m-h1`, `r-h2`) and Term 2 (`m-h2`, `r-h1`).
-            let k1_lo = lm.abs_diff(oh1.l).max(lr.abs_diff(oh2.l));
-            let k1_hi = (lm + oh1.l).min(lr + oh2.l).min(k_coul_max);
-            let k2_lo = lm.abs_diff(oh2.l).max(lr.abs_diff(oh1.l));
-            let k2_hi = (lm + oh2.l).min(lr + oh1.l).min(k_coul_max);
+            let m = ch_m.orb_ids[0];
+            let r = ch_r.orb_ids[0];
+            let k1 = cs.two_leg_multipoles(m, r, h1, h2, k_coul_max);
+            let (k1_lo, k1_hi) = k1.into_inner();
+            let k2 = cs.two_leg_multipoles(m, r, h2, h1, k_coul_max);
+            let (k2_lo, k2_hi) = k2.into_inner();
 
             // Term 1: X_k(m, r; h1, h2) * X_tilde_k(m', r; h1, h2)
             for (k, xd_opt) in x_dir.iter().enumerate().take(k1_hi + 1).skip(k1_lo) {
-                if !(lm + oh1.l + k).is_multiple_of(2) || !(lr + oh2.l + k).is_multiple_of(2) {
+                let ch = cs.pair_channel(k, m, h1);
+                if ch != cs.pair_channel(k, r, h2) || cs.rank_ch(ch) == 0 {
                     continue;
                 }
                 let Some(ref xd_k) = *xd_opt else { continue };
@@ -343,8 +326,8 @@ fn compute_pair_rdm_and_energy(
                     }
                 }
                 for (kp, xe_opt) in x_ex.iter().enumerate().take(k2_hi + 1).skip(k2_lo) {
-                    if !(lm + oh2.l + kp).is_multiple_of(2) || !(lr + oh1.l + kp).is_multiple_of(2)
-                    {
+                    let ch = cs.pair_channel(kp, m, h2);
+                    if ch != cs.pair_channel(kp, r, h1) || cs.rank_ch(ch) == 0 {
                         continue;
                     }
                     let w6 = wigner6j(jm, oh1.j, k as f64, jr, oh2.j, kp as f64);
@@ -391,7 +374,8 @@ fn compute_pair_rdm_and_energy(
             // Term 2: X_k(r, m; h1, h2) * X_tilde_k(r, m'; h1, h2) (identical to Term 1 when h1 == h2).
             if !same_h {
                 for (k, xe_opt) in x_ex.iter().enumerate().take(k2_hi + 1).skip(k2_lo) {
-                    if !(lm + oh2.l + k).is_multiple_of(2) || !(lr + oh1.l + k).is_multiple_of(2) {
+                    let ch = cs.pair_channel(k, m, h2);
+                    if ch != cs.pair_channel(k, r, h1) || cs.rank_ch(ch) == 0 {
                         continue;
                     }
                     let Some(ref xe_k) = *xe_opt else { continue };
@@ -411,9 +395,8 @@ fn compute_pair_rdm_and_energy(
                         }
                     }
                     for (kp, xd_opt) in x_dir.iter().enumerate().take(k1_hi + 1).skip(k1_lo) {
-                        if !(lm + oh1.l + kp).is_multiple_of(2)
-                            || !(lr + oh2.l + kp).is_multiple_of(2)
-                        {
+                        let ch = cs.pair_channel(kp, m, h1);
+                        if ch != cs.pair_channel(kp, r, h2) || cs.rank_ch(ch) == 0 {
                             continue;
                         }
                         let w6 = wigner6j(jr, oh1.j, k as f64, jm, oh2.j, kp as f64);
@@ -471,7 +454,7 @@ pub fn compute_mp2_virtual_rdm_core_subset(
     // Precompute B^(k)_{m, a} (`rk x n_virt`) per active core orbital `a`.
     let b_core: Vec<Vec<Mat<f64>>> = core_ids
         .par_iter()
-        .map(|&a| (0..=k_coul_max).map(|k| build_b_vh(cs, &layout, k, a)).collect())
+        .map(|&a| (0..2 * (k_coul_max + 1)).map(|k| build_b_vh(cs, &layout, k, a)).collect())
         .collect();
 
     let pairs: Vec<(usize, usize)> =
@@ -540,10 +523,11 @@ pub fn compute_mp2_virtual_rdm_valence_subset(
     let k_coul_max = cs.max_coulomb_multipole();
     let inv_2jv1 = 1.0 / (2.0 * cs.orbs[v_idx].j + 1.0);
 
-    let b_v: Vec<Mat<f64>> = (0..=k_coul_max).map(|k| build_b_vh(cs, &layout, k, v_idx)).collect();
+    let b_v: Vec<Mat<f64>> =
+        (0..2 * (k_coul_max + 1)).map(|k| build_b_vh(cs, &layout, k, v_idx)).collect();
     let b_core: Vec<Vec<Mat<f64>>> = core_ids
         .par_iter()
-        .map(|&a| (0..=k_coul_max).map(|k| build_b_vh(cs, &layout, k, a)).collect())
+        .map(|&a| (0..2 * (k_coul_max + 1)).map(|k| build_b_vh(cs, &layout, k, a)).collect())
         .collect();
 
     let pair_results: Vec<(Vec<Mat<f64>>, f64)> = (0..core_ids.len())
@@ -724,7 +708,12 @@ pub fn build_fno_coulomb_space_from_full(
     cs_full: &CoulombSpace,
     cfg: &FnoConfig,
 ) -> FnoBasisResult {
-    build_fno_coulomb_space_with_multipoles(df, cs_full, cfg, 2 * cfg.l_max)
+    let k_max = if cs_full.breit_mode() == BreitMode::None {
+        2 * cfg.l_max
+    } else {
+        cs_full.max_coulomb_multipole()
+    };
+    build_fno_coulomb_space_with_multipoles(df, cs_full, cfg, k_max)
 }
 
 /// Project the supplied bare multipoles onto the retained natural orbitals.
@@ -862,17 +851,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let idx = orbs.len();
         core_indices.push(idx);
         core_by_kap.entry(oc.kappa).or_default().push(idx);
-        orbs.push(ActiveOrb {
-            idx,
-            n: oc.n,
-            l: oc.l,
-            j: oc.j,
-            kappa: oc.kappa,
-            energy_au: oc.energy_au,
-            is_core: true,
-            p: oc.p.clone(),
-            q: oc.q.clone(),
-        });
+        orbs.push(ActiveOrb { idx, ..oc.clone() });
     }
 
     // When occupation-number truncation (`occ_threshold`) is active, precompute per-kappa
@@ -1102,16 +1081,16 @@ pub fn build_fno_coulomb_space_with_multipoles(
             sc_evals.iter().copied().enumerate().map(|(i, e)| (e, i)).collect();
         sc_order.sort_by(|a, b| a.0.total_cmp(&b.0));
 
-        // Assemble P_mat, Q_mat (`nq x n_sec`) and transform by `c_tot`.
-        let mut p_sec = Mat::<f64>::zeros(nq, n_sec);
-        let mut q_sec = Mat::<f64>::zeros(nq, n_sec);
-        for (col, &oid) in full_ids[n_frozen..].iter().enumerate() {
-            let o = &cs_full.orbs[oid];
-            crate::linalg::mat_col_as_slice_mut(&mut p_sec, col).copy_from_slice(&o.p);
-            crate::linalg::mat_col_as_slice_mut(&mut q_sec, col).copy_from_slice(&o.q);
-        }
-        let p_fno = crate::linalg::matmul(&p_sec, &c_tot); // nq x n_kept_sec
-        let q_fno = crate::linalg::matmul(&q_sec, &c_tot);
+        // The radial derivatives are linear within a kappa channel and use the same rotation.
+        let rotate = |radial: fn(&ActiveOrb) -> &[f64]| {
+            let canonical =
+                Mat::from_fn(nq, n_sec, |r, c| radial(&cs_full.orbs[full_ids[n_frozen + c]])[r]);
+            crate::linalg::matmul(&canonical, &c_tot)
+        };
+        let p_fno = rotate(|o| &o.p);
+        let q_fno = rotate(|o| &o.q);
+        let dp_fno = rotate(|o| &o.dp_plus);
+        let dq_fno = rotate(|o| &o.dq_minus);
 
         let base_n = if n_frozen > 0 {
             cs_full.orbs[full_ids[n_frozen - 1]].n + 1
@@ -1132,6 +1111,8 @@ pub fn build_fno_coulomb_space_with_multipoles(
                 is_core: false,
                 p: crate::linalg::mat_col_as_slice(&p_fno, col_idx).to_vec(),
                 q: crate::linalg::mat_col_as_slice(&q_fno, col_idx).to_vec(),
+                dp_plus: crate::linalg::mat_col_as_slice(&dp_fno, col_idx).to_vec(),
+                dq_minus: crate::linalg::mat_col_as_slice(&dq_fno, col_idx).to_vec(),
             });
         }
     }
@@ -1145,6 +1126,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
         virt_by_kap,
         max_coulomb_multipole,
         cfg.kernel_rank_tol,
+        cs_full.breit_mode(),
     );
 
     // Optionally compute exact truncated-space MP2 energies for MP2 remainder diagnostics.
@@ -1450,7 +1432,8 @@ impl CoreHoleMp2CbsRemainder {
             drop(full);
             let cbs_cfg = LccsdConfig {
                 l_max: df.cfg.l_max,
-                k_max: 2 * df.cfg.l_max,
+                k_max: 2 * df.cfg.l_max + usize::from(cs_fno.breit_mode() != BreitMode::None),
+                breit_mode: cs_fno.breit_mode(),
                 n_virt_per_kappa: n_virt_cbs,
                 core_min_energy_au,
                 kernel_rank_tol: 1e-10,
@@ -1545,7 +1528,7 @@ fn mp2_core_hole_2p1h_by_l(cs: &CoulombSpace, l_max: usize) -> BTreeMap<(usize, 
     let b_vh_all: Vec<Vec<Mat<f64>>> = cs
         .core_indices
         .par_iter()
-        .map(|&h| (0..=k_coul_max).map(|k| build_b_vh(cs, &layout, k, h)).collect())
+        .map(|&h| (0..2 * (k_coul_max + 1)).map(|k| build_b_vh(cs, &layout, k, h)).collect())
         .collect();
 
     let mut pairs = Vec::new();
@@ -1596,7 +1579,7 @@ fn pair_mp2_energy_by_l(
     let oh1 = &cs.orbs[h1];
     let oh2 = &cs.orbs[h2];
     let eh12 = oh1.energy_au + oh2.energy_au;
-    let k_coul_max = b_vh1.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let nv = layout.n_virt;
     let n_ch = layout.channels.len();
     let same_h = h1 == h2;
@@ -1610,18 +1593,21 @@ fn pair_mp2_energy_by_l(
         let off_m = layout.offsets[cm];
         for cr in 0..n_ch {
             let ch_r = &layout.channels[cr];
-            let (lr, jr, er_vec) = (ch_r.l, ch_r.j, &ch_r.energies);
+            let (jr, er_vec) = (ch_r.j, &ch_r.energies);
             let nr = ch_r.orb_ids.len();
             let off_r = layout.offsets[cr];
-            let lp = lm.max(lr);
+            let lp = lm.max(ch_r.l);
 
-            let k1_lo = lm.abs_diff(oh1.l).max(lr.abs_diff(oh2.l));
-            let k1_hi = (lm + oh1.l).min(lr + oh2.l).min(k_coul_max);
-            let k2_lo = lm.abs_diff(oh2.l).max(lr.abs_diff(oh1.l));
-            let k2_hi = (lm + oh2.l).min(lr + oh1.l).min(k_coul_max);
+            let m = ch_m.orb_ids[0];
+            let r = ch_r.orb_ids[0];
+            let k1 = cs.two_leg_multipoles(m, r, h1, h2, k_coul_max);
+            let (k1_lo, k1_hi) = k1.into_inner();
+            let k2 = cs.two_leg_multipoles(m, r, h2, h1, k_coul_max);
+            let (k2_lo, k2_hi) = k2.into_inner();
 
             for (k, xd_opt) in x_dir.iter().enumerate().take(k1_hi + 1).skip(k1_lo) {
-                if !(lm + oh1.l + k).is_multiple_of(2) || !(lr + oh2.l + k).is_multiple_of(2) {
+                let ch = cs.pair_channel(k, m, h1);
+                if ch != cs.pair_channel(k, r, h2) || cs.rank_ch(ch) == 0 {
                     continue;
                 }
                 let Some(ref xd_k) = *xd_opt else { continue };
@@ -1634,8 +1620,8 @@ fn pair_mp2_energy_by_l(
                     tt_col.copy_from_slice(&xd_col[off_m..off_m + nm]);
                 }
                 for (kp, xe_opt) in x_ex.iter().enumerate().take(k2_hi + 1).skip(k2_lo) {
-                    if !(lm + oh2.l + kp).is_multiple_of(2) || !(lr + oh1.l + kp).is_multiple_of(2)
-                    {
+                    let ch = cs.pair_channel(kp, m, h2);
+                    if ch != cs.pair_channel(kp, r, h1) || cs.rank_ch(ch) == 0 {
                         continue;
                     }
                     let w6 = wigner6j(jm, oh1.j, k as f64, jr, oh2.j, kp as f64);

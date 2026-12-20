@@ -26,6 +26,7 @@ fn dea_fixture(
     let df = DiracFockAtom::solve(radial);
     assert!(df.scf_converged);
     let cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max,
         n_virt_per_kappa,
         k_max: 2 * l_max,
@@ -1247,6 +1248,7 @@ fn test_dea_4p2h_cbs_remainder_matches_ward_and_finite_field_oracle() {
     assert!(df.scf_converged);
     let cutoff = Some(-5.0);
     let cfg_small = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 1,
         n_virt_per_kappa: 1,
         k_max: 2,
@@ -1257,6 +1259,7 @@ fn test_dea_4p2h_cbs_remainder_matches_ward_and_finite_field_oracle() {
         core_min_energy_au: cutoff,
     };
     let cfg_big = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 2,
         n_virt_per_kappa: 2,
         k_max: 4,
@@ -1789,5 +1792,53 @@ fn test_dea_4p2h_cbs_remainder_matches_ward_and_finite_field_oracle() {
         direct_sum,
         1e-13,
         "CBS-augmented E1 contract_hole_rho vs entry-by-entry eval_delta",
+    );
+}
+
+#[test]
+fn test_beryllium_breit_double_attachment_matches_determinants() {
+    use crate::dcb::breit::BreitMode;
+    use crate::dcb::slater_oracle::{breit_core, breit_fixture};
+    let (df, cs, cfg) = breit_fixture(4, 9, 2, 1, 2, BreitMode::FullStaticBreit);
+    let cc = breit_core(&cs, &cfg);
+    let o = Oracle::with_breit(&df, &cs, &cc);
+    let dets = electron_determinants(&cs, &o, 4, 0, Some(1), 1);
+    let p = Projection::from_determinants(&o, dets);
+    let base = DeaHamiltonian::new(&cs, &cc, 0, 1).unwrap();
+    let mut errors = [0.0_f64; 3];
+    for j in 0..=2 {
+        let sec = base.with_symmetry(j, 1).unwrap();
+        let u = dea_columns_at(&o, &p.dets, &sec, 0);
+        let mut h = matmul_tr_a(&u, &matmul(&p.h, &u));
+        for i in 0..h.nrows() {
+            h[(i, i)] -= cc.e_corr_core_au;
+        }
+        for i in 0..h.nrows() {
+            let mut unit = vec![0.0; h.nrows()];
+            unit[i] = 1.0;
+            for (r, x) in sec.apply(&unit).into_iter().enumerate() {
+                errors[0] = errors[0].max((x - h[(r, i)]).abs());
+            }
+            for (r, x) in sec.apply_transpose(&unit).into_iter().enumerate() {
+                errors[1] = errors[1].max((x - h[(i, r)]).abs());
+            }
+        }
+        // Pick the lowest attachment pole in the literal determinant projection.
+        let eig = h.eigen(Par::Seq).unwrap();
+        let want = (0..h.nrows())
+            .map(|i| eig.S()[i])
+            .filter(|e| e.im.abs() < 1e-12)
+            .map(|e| e.re)
+            .min_by(f64::total_cmp)
+            .unwrap();
+        let got = sec.solve_right(1, 2e-13).unwrap()[0].energy;
+        errors[2] = errors[2].max((got - want).abs());
+    }
+    for error in errors {
+        close(error, 0.0, 1e-10, "Be full-Breit DEA");
+    }
+    eprintln!(
+        "Be full-Breit DEA: forward {:.3e}, transpose {:.3e}, root {:.3e} Ha",
+        errors[0], errors[1], errors[2]
     );
 }

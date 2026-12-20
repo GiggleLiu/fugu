@@ -10,7 +10,7 @@ use super::*;
 pub struct T4CoreCache {
     pub(super) kappas: Vec<i32>,
     pub(super) j_pair_max: usize,
-    /// Prepacked `(n_ik1 * n_ik2) x rk` matrices of `b_k(orb1, orb2)` keyed by `[k][ik1 * n_kap + ik2]`.
+    /// Prepacked `(n_ik1 * n_ik2) x rk` matrices of `b_k(orb1, orb2)` keyed by interaction channel and pair of kappa indices.
     pub(super) b_vv: Vec<Vec<Option<Mat<f64>>>>,
     pub(super) t2_j_map: BTreeMap<(usize, usize, usize, usize, usize), Mat<f64>>,
     /// Exact `J`-coupled antisymmetrized hole-hole/particle-particle Coulomb blocks
@@ -33,34 +33,33 @@ pub(super) fn c_cyc1(j1: f64, j2: f64, j3: f64, j12: f64, j23: f64, j_tot: f64) 
 
 /// Prepack all virtual-virtual `b_k(orb1, orb2)` factors once per atom as `(n1 * n2) x rk` matrices.
 pub(super) fn prepack_b_vv(cs: &CoulombSpace, kappas: &[i32]) -> Vec<Vec<Option<Mat<f64>>>> {
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
     let n_kap = kappas.len();
-    (0..=k_coul_max)
+    (0..cs.b_tensors.len())
         .into_par_iter()
-        .map(|k| {
-            let rk = cs.rank(k);
+        .map(|ch| {
+            let rk = cs.rank_ch(ch);
             let mut out: Vec<Option<Mat<f64>>> = vec![None; n_kap * n_kap];
             if rk == 0 {
                 return out;
             }
             for ik1 in 0..n_kap {
                 let k1 = kappas[ik1];
-                let l1 = l_from_kappa(k1);
                 let v1 = &cs.virt_pos_by_kap[&k1];
                 let n1 = v1.len();
                 for ik2 in 0..n_kap {
                     let k2 = kappas[ik2];
-                    let l2 = l_from_kappa(k2);
-                    if !(l1 + l2 + k).is_multiple_of(2) || k < l1.abs_diff(l2) || k > l1 + l2 {
+                    let v2 = &cs.virt_pos_by_kap[&k2];
+                    if cs.pair_channel(ch / 2, v1[0].1, v2[0].1) != ch
+                        || !cs.pair_multipoles(v1[0].1, v2[0].1).contains(&(ch / 2))
+                    {
                         continue;
                     }
-                    let v2 = &cs.virt_pos_by_kap[&k2];
                     let n2 = v2.len();
                     let mut mat = Mat::<f64>::zeros(n1 * n2, rk);
                     let mut nz = false;
                     for (i1, &(_, o1)) in v1.iter().enumerate() {
                         for (i2, &(_, o2)) in v2.iter().enumerate() {
-                            if let Some(bf) = cs.b_factor(k, o1, o2) {
+                            if let Some(bf) = cs.b_factor_ch(ch, o1, o2) {
                                 let row = i1 * n2 + i2;
                                 for alpha in 0..rk {
                                     mat[(row, alpha)] = bf[alpha];
@@ -106,27 +105,25 @@ fn build_v_pp_linear_comb_gemm(
     let ofix = &cs.orbs[fixed_terms[0].0];
     let j_fix = ofix.j;
     let l_fix = ofix.l;
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let n_kap = kappas.len();
 
     // Prepack `b_fix_t[k][ik]`: `(rk x n_ik)` matrix of `b_k(orb_in_ik, orb_fix)^T`
-    let b_fix_t: Vec<Vec<Option<Mat<f64>>>> = (0..=k_coul_max)
-        .map(|k| {
-            let rk = cs.rank(k);
+    let b_fix_t: Vec<Vec<Option<Mat<f64>>>> = (0..cs.b_tensors.len())
+        .map(|ch| {
+            let rk = cs.rank_ch(ch);
             (0..n_kap)
                 .map(|ik| {
                     if rk == 0 {
                         return None;
                     }
                     let km = kappas[ik];
-                    let lm = l_from_kappa(km);
-                    if !(lm + l_fix + k).is_multiple_of(2)
-                        || k < lm.abs_diff(l_fix)
-                        || k > lm + l_fix
+                    let vm = &cs.virt_pos_by_kap[&km];
+                    if cs.pair_channel(ch / 2, vm[0].1, ofix.idx) != ch
+                        || !cs.pair_multipoles(vm[0].1, ofix.idx).contains(&(ch / 2))
                     {
                         return None;
                     }
-                    let vm = &cs.virt_pos_by_kap[&km];
                     let mut mat = Mat::<f64>::zeros(rk, vm.len());
                     let mut nz = false;
                     for (im, &(_, oid)) in vm.iter().enumerate() {
@@ -134,9 +131,10 @@ fn build_v_pp_linear_comb_gemm(
                             if coef == 0.0 {
                                 continue;
                             }
-                            if let Some(bf) = cs.b_factor(k, oid, orb_fix) {
+                            if let Some(bf) = cs.b_factor_ch(ch, oid, orb_fix) {
                                 for alpha in 0..rk {
-                                    mat[(alpha, im)] += coef * bf[alpha];
+                                    let sign = if alpha < cs.rank_pos(ch) { 1.0 } else { -1.0 };
+                                    mat[(alpha, im)] += sign * coef * bf[alpha];
                                 }
                                 nz = true;
                             }
@@ -150,11 +148,12 @@ fn build_v_pp_linear_comb_gemm(
 
     // Precompute `raw_k[(k, ikm, ikn, iks)]` = `[b_k(m, q1) . b_k(n, q2)]` as `(nm * nn) x ns` ONCE
     // across all `j_p`!
-    let raw_by_k: BTreeMap<(usize, usize, usize, usize), Mat<f64>> = (0..=k_coul_max)
+    let raw_by_k: BTreeMap<(usize, usize, usize, usize), Mat<f64>> = (0..cs.b_tensors.len())
         .into_par_iter()
-        .flat_map_iter(|k| {
+        .flat_map_iter(|ch| {
+            let k = ch / 2;
             let mut local = Vec::new();
-            if cs.rank(k) == 0 {
+            if cs.rank_ch(ch) == 0 {
                 return local;
             }
             for ikm in 0..n_kap {
@@ -164,8 +163,8 @@ fn build_v_pp_linear_comb_gemm(
                     for iks in 0..n_kap {
                         let ns = cs.virt_pos_by_kap[&kappas[iks]].len();
                         if fixed_is_first {
-                            let Some(bm_t) = &b_fix_t[k][ikm] else { continue };
-                            let Some(b_ns) = &b_vv[k][ikn * n_kap + iks] else { continue };
+                            let Some(bm_t) = &b_fix_t[ch][ikm] else { continue };
+                            let Some(b_ns) = &b_vv[ch][ikn * n_kap + iks] else { continue };
                             // `b_ns` [(nn * ns) x rk] * `bm_t` [rk x nm] -> `(nn * ns) x nm`
                             let prod = crate::linalg::matmul(b_ns, bm_t);
                             let mut mat = Mat::<f64>::zeros(nm * nn, ns);
@@ -180,8 +179,8 @@ fn build_v_pp_linear_comb_gemm(
                             }
                             local.push(((k, ikm, ikn, iks), mat));
                         } else {
-                            let Some(bn_t) = &b_fix_t[k][ikn] else { continue };
-                            let Some(b_ms) = &b_vv[k][ikm * n_kap + iks] else { continue };
+                            let Some(bn_t) = &b_fix_t[ch][ikn] else { continue };
+                            let Some(b_ms) = &b_vv[ch][ikm * n_kap + iks] else { continue };
                             // `b_ms` [(nm * ns) x rk] * `bn_t` [rk x nn] -> `(nm * ns) x nn`
                             let prod = crate::linalg::matmul(b_ms, bn_t);
                             let mut mat = Mat::<f64>::zeros(nm * nn, ns);
@@ -224,17 +223,15 @@ fn build_v_pp_linear_comb_gemm(
         let nm = cs.virt_pos_by_kap[&km].len();
         let nn = cs.virt_pos_by_kap[&kn].len();
         let ns = cs.virt_pos_by_kap[&ks].len();
-        let (jq1, jq2, lq1, lq2) =
-            if fixed_is_first { (j_fix, js, l_fix, ls) } else { (js, j_fix, ls, l_fix) };
-        let k_lo = lm.abs_diff(lq1).max(ln.abs_diff(lq2));
-        let k_hi = (lm + lq1).min(ln + lq2).min(k_coul_max);
+        let m = cs.virt_pos_by_kap[&km][0].1;
+        let n = cs.virt_pos_by_kap[&kn][0].1;
+        let s = cs.virt_pos_by_kap[&ks][0].1;
+        let (q1, q2) = if fixed_is_first { (ofix.idx, s) } else { (s, ofix.idx) };
+        let (jq1, jq2) = (cs.orbs[q1].j, cs.orbs[q2].j);
         let ph_base = phase_f(jn + jq1 + jf);
         let mut mat = Mat::<f64>::zeros(nm * nn, ns);
         let mut nz = false;
-        for k in k_lo..=k_hi {
-            if !(lm + lq1 + k).is_multiple_of(2) || !(ln + lq2 + k).is_multiple_of(2) {
-                continue;
-            }
+        for k in cs.two_leg_multipoles(m, n, q1, q2, k_coul_max) {
             let w6 = wigner6j(jm, jn, jf, jq2, jq1, k as f64);
             if w6 == 0.0 {
                 continue;

@@ -22,7 +22,7 @@ pub(super) fn compute_pp_ladder_and_z_cd(
 
     let j_lo = (j1 - j2).abs().round() as usize;
     let j_hi = (j1 + j2).round() as usize;
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
 
     let mut pp_k = vec![0.0; (cs.k_max + 1) * nv * nv];
@@ -132,23 +132,14 @@ pub(super) fn compute_pp_ladder_and_z_cd(
                 let lm = l_from_kappa(km);
                 let jm = j_from_kappa(km);
                 let nm = cs.virt_pos_by_kap[&km].len();
-                let k1_lo = lm.abs_diff(lr);
-                let k1_hi = (lm + lr).min(k_coul_max);
-                for k1 in k1_lo..=k1_hi {
-                    if !(lm + lr + k1).is_multiple_of(2) {
-                        continue;
-                    }
-                    let Some(b_col) = t1_coul.b_vv_col[k1].get(&(km, kr)) else {
+                for ch in cs.channels() {
+                    let k1 = ch / 2;
+                    let Some(b_col) = t1_coul.b_vv_col(ch, km, kr) else {
                         continue;
                     };
                     let mut active_kns: Vec<(usize, i32, f64)> = Vec::new();
                     for &(im_pair, kn) in kn_list {
-                        let ln = l_from_kappa(kn);
-                        if !(ln + ls + k1).is_multiple_of(2) || k1 < ln.abs_diff(ls) || k1 > ln + ls
-                        {
-                            continue;
-                        }
-                        if !t1_coul.b_vv_row[k1].contains_key(&(kn, ks)) {
+                        if t1_coul.b_vv_row(ch, kn, ks).is_none() {
                             continue;
                         }
                         let jn = j_from_kappa(kn);
@@ -160,10 +151,10 @@ pub(super) fn compute_pp_ladder_and_z_cd(
                     if active_kns.is_empty() {
                         continue;
                     }
-                    let rk = cs.rank(k1);
+                    let rk = cs.rank_ch(ch);
                     let tmp = crate::linalg::matmul_to_flat_col_major(rho_jt, b_col);
                     for (im_pair, kn, ang_fac) in active_kns {
-                        let b_row = &t1_coul.b_vv_row[k1][&(kn, ks)];
+                        let b_row = &t1_coul.b_vv_row[ch][&(kn, ks)];
                         crate::linalg::matmul_slice_into_tr_add(
                             &mut pp_j_blocks[im_pair],
                             ang_fac,
@@ -218,42 +209,41 @@ pub(super) fn compute_pp_ladder_and_z_cd(
                 }
             }
 
-            // Core-core Z_J(c, d) contraction using bare `cs.b_factor(k1, c, r)` and `cs.b_factor(k1, d, s)`
+            // Core-core Z_J(c, d) contraction using bare `cs.b_factor_ch(ch, c, r)` and `cs.b_factor_ch(ch, d, s)`
             for &(ic, id) in &core_pairs_j {
                 let c = cs.core_indices[ic];
                 let d = cs.core_indices[id];
                 let oc = &cs.orbs[c];
                 let od = &cs.orbs[d];
-                let k1_lo = oc.l.abs_diff(lr).max(od.l.abs_diff(ls));
-                let k1_hi = (oc.l + lr).min(od.l + ls).min(k_coul_max);
-                for k1 in k1_lo..=k1_hi {
-                    if !(oc.l + lr + k1).is_multiple_of(2) || !(od.l + ls + k1).is_multiple_of(2) {
-                        continue;
-                    }
+                for k1 in cs.two_leg_multipoles(c, d, vr[0].1, vs[0].1, k_coul_max) {
+                    let ch = cs.pair_channel(k1, c, vr[0].1);
                     let w6 = wigner6j(oc.j, od.j, jf, js, jr, k1 as f64);
                     if w6 == 0.0 {
                         continue;
                     }
-                    let rk = cs.rank(k1);
+                    let rk = cs.rank_ch(ch);
                     if rk == 0
-                        || cs.b_factor(k1, c, vr[0].1).is_none()
-                        || cs.b_factor(k1, d, vs[0].1).is_none()
+                        || cs.b_factor_ch(ch, c, vr[0].1).is_none()
+                        || cs.b_factor_ch(ch, d, vs[0].1).is_none()
                     {
                         continue;
                     }
                     let mut b_cr = Mat::<f64>::zeros(nr, rk);
                     for (ir, &(_, r_orb)) in vr.iter().enumerate() {
-                        let bf = cs.b_factor(k1, c, r_orb).unwrap();
-                        for alpha in 0..rk {
-                            b_cr[(ir, alpha)] = bf[alpha];
+                        if let Some(bf) = cs.b_factor_ch(ch, c, r_orb) {
+                            for alpha in 0..rk {
+                                b_cr[(ir, alpha)] = bf[alpha];
+                            }
                         }
                     }
                     let tmp_c = rho_jt * b_cr; // ns x rk
                     let mut dot = 0.0;
                     for (is_, &(_, s_orb)) in vs.iter().enumerate() {
-                        let bf = cs.b_factor(k1, d, s_orb).unwrap();
-                        for alpha in 0..rk {
-                            dot += tmp_c[(is_, alpha)] * bf[alpha];
+                        if let Some(bf) = cs.b_factor_ch(ch, d, s_orb) {
+                            for alpha in 0..rk {
+                                let sign = if alpha < cs.rank_pos(ch) { 1.0 } else { -1.0 };
+                                dot += sign * tmp_c[(is_, alpha)] * bf[alpha];
+                            }
                         }
                     }
                     z_cd[ic * nc + id] += phase_f(od.j + jr + jf) * w6 * dot;
@@ -364,13 +354,10 @@ pub(super) fn compute_hh_ladder_general(
                 if jf < (jc - jd).abs() - 1.0e-9 || jf > jc + jd + 1.0e-9 {
                     continue;
                 }
-                let k_lo = lc.abs_diff(l1).max(ld.abs_diff(l2));
-                let k_hi = (lc + l1).min(ld + l2).min(cs.k_max);
                 let mut vj = z_j_opt.map_or(0.0, |z| z[ic * nc + id]);
+                let k_lo = (jc - j1).abs().max((jd - j2).abs()) as usize;
+                let k_hi = ((jc + j1).min(jd + j2) as usize).min(cs.k_max);
                 for k in k_lo..=k_hi {
-                    if !(lc + l1 + k).is_multiple_of(2) || !(ld + l2 + k).is_multiple_of(2) {
-                        continue;
-                    }
                     let w6 = wigner6j(jc, jd, jf, j2, j1, k as f64);
                     if w6 != 0.0 {
                         vj += phase_f(jd + j1 + jf + k as f64) * w6 * x_cd(k, c, d);
@@ -472,7 +459,7 @@ pub(super) fn eval_f_t1_pair(
     let two_jp_p1 = 2.0 * op.j + 1.0;
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
 
     let mut acc = 0.0;
     for ib in 0..nc {
@@ -482,18 +469,14 @@ pub(super) fn eval_f_t1_pair(
             continue;
         };
         let two_jb_p1 = 2.0 * ob.j + 1.0;
-        let k_lo = op.l.abs_diff(ob.l);
-        let k_hi = (op.l + ob.l).min(k_coul_max);
+        let ranks = cs.two_leg_multipoles(p, b, b, q, k_coul_max);
         for &(is_, s) in vs_list {
             let tsb = t1[ib * nv + is_];
             if tsb == 0.0 {
                 continue;
             }
             let mut c_bs = (two_jb_p1 / two_jp_p1).sqrt() * t1_coul.x_k(0, p, b, q, s);
-            for k in k_lo..=k_hi {
-                if !(op.l + ob.l + k).is_multiple_of(2) {
-                    continue;
-                }
+            for k in ranks.clone() {
                 let x_ex = t1_coul.x_k(k, p, b, s, q);
                 if x_ex != 0.0 {
                     c_bs -= phase_f(op.j + ob.j + (k as f64) + 1.0) * x_ex / two_jp_p1;
@@ -515,7 +498,6 @@ pub(super) fn build_one_body_hbar(
 ) -> (Vec<f64>, Vec<f64>, Vec<f64>) {
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
 
     // 1. `f_ar[ia * nv + ir]` (only kappa_a == kappa_r)
     let mut f_ar = vec![0.0; nc * nv];
@@ -527,6 +509,8 @@ pub(super) fn build_one_body_hbar(
             }
         }
     }
+
+    let k_coul_max = cs.max_coulomb_multipole();
 
     // 2. `f_mr_bar[im * nv + ir]` (only kappa_m == kappa_r):
     //    eval_f_t1_pair(m, r) - 1/2 sum_{a, b, s} t2_tilde_{ms}^{ab} <ab||rs>
@@ -600,11 +584,9 @@ pub(super) fn build_one_body_hbar(
                 continue;
             }
             let mut acc = eval_f_t1_pair(cs, t1_coul, t1, c, a);
-            for k in 0..=k_coul_max {
-                let rk = cs.rank(k);
-                if rk == 0 {
-                    continue;
-                }
+            for ch in cs.channels() {
+                let k = ch / 2;
+                let rk = cs.rank_ch(ch);
                 let inv_dk = 1.0 / (two_jc_p1 * ((2 * k + 1) as f64));
                 let mut w_vec = vec![0.0; rk];
                 for ib in 0..nc {
@@ -613,7 +595,7 @@ pub(super) fn build_one_body_hbar(
                     let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
                         .filter_map(|is_| {
                             let s = cs.virt_indices[is_];
-                            let bs = cs.b_factor(k, b, s)?;
+                            let bs = cs.b_factor_ch(ch, b, s)?;
                             Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
                         })
                         .collect();
@@ -622,7 +604,7 @@ pub(super) fn build_one_body_hbar(
                     }
                     for ir in 0..nv {
                         let r = cs.virt_indices[ir];
-                        let Some(bcr) = cs.b_factor(k, c, r) else {
+                        let Some(bcr) = cs.b_factor_ch(ch, c, r) else {
                             continue;
                         };
                         let jr = cs.orbs[r].j;
@@ -642,10 +624,7 @@ pub(super) fn build_one_body_hbar(
                             continue;
                         }
                         let pref = phase_f(oc.j + jb + jr + 0.5 + k as f64) * inv_dk;
-                        let mut dot = 0.0;
-                        for alpha in 0..rk {
-                            dot += bcr[alpha] * w_vec[alpha];
-                        }
+                        let dot = signed_dot(cs.rank_pos(ch), bcr, &w_vec);
                         acc += pref * dot;
                     }
                 }
@@ -710,20 +689,19 @@ pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
     }
     let f64_bytes = std::mem::size_of::<f64>();
     let usize_bytes = std::mem::size_of::<usize>();
-    let n_k_coul = cs.b_tensors.len();
 
     let mut vv_dots_bytes = 0usize;
     let mut cv_dots_bytes = 0usize;
     let mut ex_tables_bytes = 0usize;
-    for k1 in 0..n_k_coul {
-        let rk = cs.rank(k1);
+    for ch in cs.channels() {
+        let rk = cs.rank_ch(ch);
         if rk == 0 {
             continue;
         }
         let mut n_vv_k1 = 0usize;
         for &m in &cs.virt_indices {
             for &r in &cs.virt_indices {
-                if cs.b_factor(k1, m, r).is_some() {
+                if cs.b_factor_ch(ch, m, r).is_some() {
                     n_vv_k1 += 1;
                 }
             }
@@ -731,7 +709,7 @@ pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
         let mut n_cv_k1 = 0usize;
         for &c in &cs.core_indices {
             for &r in &cs.virt_indices {
-                if cs.b_factor(k1, c, r).is_some() {
+                if cs.b_factor_ch(ch, c, r).is_some() {
                     n_cv_k1 += 1;
                 }
             }
@@ -739,7 +717,7 @@ pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
         let mut n_cc_k1 = 0usize;
         for &c in &cs.core_indices {
             for &a in &cs.core_indices {
-                if cs.b_factor(k1, c, a).is_some() {
+                if cs.b_factor_ch(ch, c, a).is_some() {
                     n_cc_k1 += 1;
                 }
             }
@@ -780,7 +758,7 @@ pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
     let orb_j_idx: Vec<usize> =
         cs.orbs.iter().map(|o| ((2.0 * o.j).round() as usize).saturating_sub(1) / 2).collect();
     let n_j = orb_j_idx.iter().copied().max().map(|m| m + 1).unwrap_or(0);
-    let k_coul_max = n_k_coul.saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let n_k_w6 = cs.k_max.max(k_coul_max).max(1) + 1;
     let w6_per_ch = n_j
         .saturating_mul(n_j)
@@ -861,9 +839,9 @@ pub(super) fn estimated_gemm_batch_bytes(cs: &CoulombSpace) -> usize {
         let kf = k as f64;
         ph_work_bytes = ph_work_bytes.saturating_add(w6_ph_per_k);
         if k <= k_coul_max {
-            let rk = cs.rank(k);
-            if rk > 0 {
-                for par in 0..2 {
+            for par in 0..2 {
+                let rk = cs.rank_ch(2 * k + (par + k) % 2);
+                if rk > 0 {
                     let mut na = 0usize;
                     for &a in &cs.core_indices {
                         let oa = &cs.orbs[a];
@@ -970,7 +948,7 @@ pub(super) fn build_dressed_ph_blocks(
     }
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
-    let k_coul_max = t1_coul.b_t1.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let k_lim = k_coul_max.max(usize::from(t1_coul.signed_k1.is_some()));
 
     let orb_j_idx: Vec<usize> =
@@ -978,10 +956,11 @@ pub(super) fn build_dressed_ph_blocks(
     let n_j = orb_j_idx.iter().copied().max().map(|m| m + 1).unwrap_or(0);
 
     // Precompute `(-1)^{kp} (b_t1[kp][m, r] . b_t1[kp][c, a])` for all `kp` via BLAS-3 GEMMs.
-    let ex_tables: Vec<PhExchangeTable> = (0..=k_coul_max)
+    let ex_tables: Vec<PhExchangeTable> = (0..cs.b_tensors.len())
         .into_par_iter()
-        .map(|kp| {
-            let rk = cs.rank(kp);
+        .map(|ch| {
+            let kp = ch / 2;
+            let rk = cs.rank_ch(ch);
             if rk == 0 || nc == 0 || nv == 0 {
                 return PhExchangeTable {
                     vv_row_of: Vec::new(),
@@ -995,7 +974,7 @@ pub(super) fn build_dressed_ph_blocks(
                 let m = cs.virt_indices[im];
                 for ir in 0..nv {
                     let r = cs.virt_indices[ir];
-                    if t1_coul.b_factor(kp, m, r).is_some() {
+                    if t1_coul.b_factor_ch(ch, m, r).is_some() {
                         vv_row_of[im * nv + ir] = vv_pairs.len();
                         vv_pairs.push((m, r));
                     }
@@ -1007,7 +986,7 @@ pub(super) fn build_dressed_ph_blocks(
                 let c = cs.core_indices[ic];
                 for ia in 0..nc {
                     let a = cs.core_indices[ia];
-                    if t1_coul.b_factor(kp, c, a).is_some() {
+                    if t1_coul.b_factor_ch(ch, c, a).is_some() {
                         cc_col_of[ic * nc + ia] = cc_pairs.len();
                         cc_pairs.push((c, a));
                     }
@@ -1022,7 +1001,7 @@ pub(super) fn build_dressed_ph_blocks(
             }
             let mut b_vv = Mat::<f64>::zeros(vv_pairs.len(), rk);
             for (row, &(m, r)) in vv_pairs.iter().enumerate() {
-                let bf = t1_coul.b_factor(kp, m, r).unwrap();
+                let bf = t1_coul.b_factor_ch(ch, m, r).unwrap();
                 for (alpha, &v) in bf.iter().enumerate() {
                     b_vv[(row, alpha)] = v;
                 }
@@ -1030,12 +1009,12 @@ pub(super) fn build_dressed_ph_blocks(
             let ph_kp = phase_int(kp as i32);
             let mut b_cc = Mat::<f64>::zeros(cc_pairs.len(), rk);
             for (col, &(c, a)) in cc_pairs.iter().enumerate() {
-                let bf = t1_coul.b_factor(kp, c, a).unwrap();
+                let bf = t1_coul.b_factor_ch(ch, c, a).unwrap();
                 for (alpha, &v) in bf.iter().enumerate() {
                     b_cc[(col, alpha)] = ph_kp * v;
                 }
             }
-            let values = crate::linalg::matmul_tr_b(&b_vv, &b_cc);
+            let values = signed_matmul_tr_b(cs.rank_pos(ch), &b_vv, &b_cc);
             PhExchangeTable { vv_row_of, cc_col_of, values }
         })
         .collect();
@@ -1073,26 +1052,27 @@ pub(super) fn build_dressed_ph_blocks(
                 }
 
                 // Direct Coulomb term `(-1)^k (b_t1[k][m, a] . b_t1[k][c, r])` via one GEMM.
-                let direct = if k <= k_coul_max && cs.rank(k) > 0 {
-                    let rk = cs.rank(k);
+                let ch = 2 * k + (par + k) % 2;
+                let direct = if cs.rank_ch(ch) > 0 {
+                    let rk = cs.rank_ch(ch);
                     let ph_k = phase_int(k as i32);
                     let mut b_ma = Mat::<f64>::zeros(na, rk);
                     let mut b_cr = Mat::<f64>::zeros(na, rk);
                     for (idx, &(ia, im)) in blk_ref.rows.iter().enumerate() {
                         let a = cs.core_indices[ia];
                         let m = cs.virt_indices[im];
-                        if let Some(bf) = t1_coul.b_factor(k, m, a) {
+                        if let Some(bf) = t1_coul.b_factor_ch(ch, m, a) {
                             for (alpha, &v) in bf.iter().enumerate() {
                                 b_ma[(idx, alpha)] = ph_k * v;
                             }
                         }
-                        if let Some(bf) = t1_coul.b_factor(k, a, m) {
+                        if let Some(bf) = t1_coul.b_factor_ch(ch, a, m) {
                             for (alpha, &v) in bf.iter().enumerate() {
                                 b_cr[(idx, alpha)] = v;
                             }
                         }
                     }
-                    Some(crate::linalg::matmul_tr_b(&b_ma, &b_cr))
+                    Some(signed_matmul_tr_b(cs.rank_pos(ch), &b_ma, &b_cr))
                 } else {
                     None
                 };
@@ -1112,39 +1092,30 @@ pub(super) fn build_dressed_ph_blocks(
                 for (r_idx, &(ia, im)) in blk_ref.rows.iter().enumerate() {
                     let a = cs.core_indices[ia];
                     let m = cs.virt_indices[im];
-                    let oa = &cs.orbs[a];
-                    let om = &cs.orbs[m];
                     let jm_ja_base = (orb_j_idx[m] * n_j + orb_j_idx[a]) * n_j;
                     for (c_idx, &(ic, ir)) in blk_ref.rows.iter().enumerate() {
                         let c = cs.core_indices[ic];
                         let r = cs.virt_indices[ir];
-                        let oc = &cs.orbs[c];
-                        let or_ = &cs.orbs[r];
                         let mut xt = direct.as_ref().map_or(0.0, |d| d[(r_idx, c_idx)]);
                         if k == 1 {
                             if let Some(s1) = &t1_coul.signed_k1 {
                                 xt += s1.x_k(1, m, c, a, r);
                             }
                         }
-                        let k_lo = om.l.abs_diff(or_.l).max(oc.l.abs_diff(oa.l));
-                        let k_hi = (om.l + or_.l).min(oc.l + oa.l).min(k_lim);
-                        if k_lo <= k_hi {
+                        let ranges = cs.two_leg_multipoles(m, c, r, a, k_lim);
+                        if !ranges.is_empty() {
                             let w6_base = ((jm_ja_base + orb_j_idx[c]) * n_j + orb_j_idx[r]) * n_kp;
                             let mr_flat = im * nv + ir;
                             let ca_flat = ic * nc + ia;
-                            for kp in k_lo..=k_hi {
-                                if !(om.l + or_.l + kp).is_multiple_of(2)
-                                    || !(oc.l + oa.l + kp).is_multiple_of(2)
-                                {
-                                    continue;
-                                }
+                            for kp in ranges {
+                                let ch = cs.pair_channel(kp, m, r);
                                 let w6 = w6_tbl[w6_base + kp];
                                 if w6 == 0.0 {
                                     continue;
                                 }
                                 let mut ex_val = 0.0;
                                 if kp <= k_coul_max {
-                                    let tbl = &ex_tables[kp];
+                                    let tbl = &ex_tables[ch];
                                     if !tbl.vv_row_of.is_empty() {
                                         let vr = tbl.vv_row_of[mr_flat];
                                         let cc = tbl.cc_col_of[ca_flat];

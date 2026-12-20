@@ -13,6 +13,7 @@ fn test_sodium_attachment_with_two_s_holes_and_two_radial_s_particles() {
     // The compact virtual space keeps the full eleven-electron determinant
     // oracle cheap, while the two occupied s shells mix through F_ij.
     let cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 0,
         n_virt_per_kappa: 2,
         k_max: 2,

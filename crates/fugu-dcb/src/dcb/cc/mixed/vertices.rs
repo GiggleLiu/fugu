@@ -4,8 +4,9 @@
 
 use super::super::ladders::Ladders;
 use super::{phase, Pair};
+use crate::dcb::all_order::signed_matmul_tr_b;
 use crate::dcb::all_order::{CcsdCore, CoulombSpace};
-use crate::linalg::{matmul, matmul_add, matmul_tr_a_add, matmul_tr_b};
+use crate::linalg::{matmul, matmul_add, matmul_tr_a_add};
 use colmat::Mat;
 #[cfg(not(target_arch = "wasm32"))]
 use rayon::prelude::*;
@@ -208,21 +209,29 @@ impl<'a> Vertices<'a> {
     pub(super) fn ph_matrix(&self, k: usize, rows: &[Pair], cols: &[Pair]) -> Mat<f64> {
         let cs = self.cs;
         let factors = &self.core.hbar.t1_coul;
-        let pack = |l: usize, lines: &[Pair]| {
-            Mat::from_fn(lines.len(), cs.rank(l), |r, alpha| {
+        let pack = |ch: usize, lines: &[Pair]| {
+            Mat::from_fn(lines.len(), cs.rank_ch(ch), |r, alpha| {
                 let Pair(p, q) = lines[r];
-                factors.b_factor(l, p, q).map_or(0., |v| v[alpha])
+                factors.b_factor_ch(ch, p, q).map_or(0., |v| v[alpha])
             })
         };
-        let bra = pack(k, rows);
-        let mut ket = pack(k, &cols.iter().map(|&Pair(f, n)| Pair(n, f)).collect::<Vec<_>>());
-        for (j, &Pair(f, n)) in cols.iter().enumerate() {
-            let weight = phase(cs.orbs[n].j - cs.orbs[f].j) / (2 * k + 1) as f64;
-            for alpha in 0..ket.ncols() {
-                ket[(j, alpha)] *= weight;
+        let reversed: Vec<_> = cols.iter().map(|&Pair(f, n)| Pair(n, f)).collect();
+        let mut out = Mat::zeros(rows.len(), cols.len());
+        for ch in [2 * k, 2 * k + 1] {
+            if cs.rank_ch(ch) == 0 {
+                continue;
             }
+            let bra = pack(ch, rows);
+            let mut ket = pack(ch, &reversed);
+            for (j, &Pair(f, n)) in cols.iter().enumerate() {
+                let weight = phase(cs.orbs[n].j - cs.orbs[f].j) / (2 * k + 1) as f64;
+                for alpha in 0..ket.ncols() {
+                    ket[(j, alpha)] *= weight;
+                }
+            }
+            let direct = signed_matmul_tr_b(cs.rank_pos(ch), &bra, &ket);
+            out += &direct;
         }
-        let mut out = matmul_tr_b(&bra, &ket);
         let mut by_p = BTreeMap::<usize, Vec<(usize, usize)>>::new();
         let mut by_n = BTreeMap::<usize, Vec<(usize, usize)>>::new();
         for (row, &Pair(p, r)) in rows.iter().enumerate() {
@@ -233,23 +242,24 @@ impl<'a> Vertices<'a> {
         }
         for (&p, rs) in &by_p {
             for (&n, fs) in &by_n {
-                for l in 0..=cs.max_coulomb_multipole() {
+                for ch in cs.channels() {
+                    let l = ch / 2;
                     let rn: Vec<_> = rs
                         .iter()
                         .copied()
-                        .filter(|&(_, r)| factors.b_factor(l, n, r).is_some())
+                        .filter(|&(_, r)| factors.b_factor_ch(ch, n, r).is_some())
                         .collect();
                     let fp: Vec<_> = fs
                         .iter()
                         .copied()
-                        .filter(|&(_, f)| factors.b_factor(l, p, f).is_some())
+                        .filter(|&(_, f)| factors.b_factor_ch(ch, p, f).is_some())
                         .collect();
                     if rn.is_empty() || fp.is_empty() {
                         continue;
                     }
-                    let left = pack(l, &rn.iter().map(|&(_, r)| Pair(n, r)).collect::<Vec<_>>());
-                    let right = pack(l, &fp.iter().map(|&(_, f)| Pair(p, f)).collect::<Vec<_>>());
-                    let exchange = matmul_tr_b(&left, &right);
+                    let left = pack(ch, &rn.iter().map(|&(_, r)| Pair(n, r)).collect::<Vec<_>>());
+                    let right = pack(ch, &fp.iter().map(|&(_, f)| Pair(p, f)).collect::<Vec<_>>());
+                    let exchange = signed_matmul_tr_b(cs.rank_pos(ch), &left, &right);
                     for (a, &(row, r)) in rn.iter().enumerate() {
                         let sign = phase(cs.orbs[n].j + cs.orbs[r].j);
                         for (b, &(col, f)) in fp.iter().enumerate() {

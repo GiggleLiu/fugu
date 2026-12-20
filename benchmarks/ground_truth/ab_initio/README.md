@@ -36,10 +36,10 @@ orbital angular momentum 2, two retained virtual radial functions per κ, and th
 `--core-min-ha=-5` core selection. The solver uses nuclear charge, isotope mass
 number, ionic charge and, when available, evaluated spin and moments from
 `atoms/nuclear.json`. The mass number controls the nuclear model. The electronic
-energies omit recoil and connected triples. The static Breit potential enters the
-mean field. The CC residual interaction is Coulomb. No measured optical frequency,
-quantum defect, catalog wavefunction, fitted scaling or reference answer goes into
-the calculation.
+energies omit recoil and connected triples. The static Breit potential enters both
+the mean field and the correlated two-body CC interaction. No measured optical
+frequency, quantum defect, catalog wavefunction, fitted scaling or reference answer
+goes into the calculation.
 
 `observables.json` groups frozen measurement IDs by expression. The only output
 alias, `a`, is the isotope's CC report. Its expressions are evaluated by the same
@@ -87,16 +87,16 @@ observables are `ground_alpha0_ccsd_au` and the 2P₁/₂ `lifetime_s` in ns.
 
 | L_MAX | N_VIRT | D1 (GHz) | 2P interval (GHz) | Ground α (a.u.) | 2P₁/₂ lifetime (ns) | Within 3σ |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2 | 2 | 440561.654 | 9.4552 | 167.91950 | 27.72840 | 18 |
-| 2 | 4 | 446819.677 | 9.6543 | 165.04373 | 26.81822 | 22 |
-| 2 | 6 | 447079.580 | 9.6680 | 164.59135 | 26.90992 | 22 |
-| 3 | 6 | 446816.718 | 9.8007 | 164.64551 | 26.97243 | 25 |
-| 4 | 6 | 446775.472 | 9.8335 | 164.64628 | 26.98254 | 24 |
+| 2 | 2 | 440561.732 | 9.3877 | 167.91952 | 27.72836 | 18 |
+| 2 | 4 | 446825.599 | 9.5511 | 165.04106 | 26.81712 | 24 |
+| 2 | 6 | 447086.724 | 9.6076 | 164.58779 | 26.90878 | 22 |
+| 3 | 6 | 446824.128 | 9.8785 | 164.64228 | 26.97105 | 25 |
+| 4 | 6 | 446783.295 | 9.9600 | 164.64279 | 26.98109 | 24 |
 
 The last angular extension changes the polarizability less than the last
 radial extension, and the 2P fine-structure interval converges monotonically
-toward the measured value near 10.05 GHz (remaining ~0.22 GHz below experiment
-without correlated two-body Breit, connected triples, and recoil). D1 still
-moves by tens of GHz across the last angular step, leaving radial and angular
-convergence open. The comparison keeps every basis size, including cases where
-increasing the basis increases the error.
+toward the measured value near 10.05 GHz (reaching 9.9600 GHz at `L_MAX=4`,
+~0.09 GHz below experiment without higher partial waves, connected triples,
+and recoil). D1 still moves by tens of GHz across the last angular step, leaving
+radial and angular convergence open. The comparison keeps every basis size,
+including cases where increasing the basis increases the error.

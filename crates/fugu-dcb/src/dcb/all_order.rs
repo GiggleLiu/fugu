@@ -59,7 +59,7 @@ pub use triples::{
 };
 
 pub(crate) use lccsd::outer_core_cutoff_from_energies;
-pub(crate) use space::{PhBlock, T1CoulombFactors};
+pub(crate) use space::{signed_matmul_tr_a_add, signed_matmul_tr_b, PhBlock, T1CoulombFactors};
 
 use ccsd::*;
 use ccsd_valence::*;

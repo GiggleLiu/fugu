@@ -12,7 +12,7 @@
       "status": "pass",
       "reference": 3.84,
       "s_ref": 0.1,
-      "calc": 3.831765773360741,
+      "calc": 3.8317657733613304,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -173,14 +173,14 @@
       "status": "fail",
       "reference": 1788762752.85,
       "s_ref": 0.13,
-      "calc": 1770292462.083077,
+      "calc": 1771408191.9754767,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 18470300.0,
-      "r": 142079000.0
+      "absolute_miss": 17354600.0,
+      "r": 133497000.0
     },
     {
       "id": "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009",

@@ -57,6 +57,7 @@ fn verify_fock_space_oracle(
     let df = DiracFockAtom::solve(df_cfg);
 
     let lcc_cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max,
         n_virt_per_kappa,
         k_max,
@@ -1095,6 +1096,7 @@ fn test_bitmask_fock_space_verifies_spin_orbital_ccsd_and_ea_ccsd() {
     // The outer 2p3/2 subshell supplies the four holes needed for T2 squared.
     let outer_core_energy = df.core_orbitals.iter().find(|orb| orb.kappa == -2).unwrap().energy_au;
     let lcc_cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 1,
         n_virt_per_kappa: 2,
         k_max: 2,
@@ -4393,6 +4395,7 @@ fn test_coulomb_space_excludes_the_frozen_1s_shell() {
     na_cfg.l_max = 2;
     let df_na = DiracFockAtom::solve(na_cfg);
     let lcc_na = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 2,
         n_virt_per_kappa: 12,
         k_max: 4,
@@ -4418,6 +4421,7 @@ fn test_ccsd_core_batched_gemm_matches_direct_path() {
     cfg.l_max = 2;
     let df = DiracFockAtom::solve(cfg);
     let lcc = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 2,
         n_virt_per_kappa: 2,
         k_max: 4,

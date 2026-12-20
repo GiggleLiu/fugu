@@ -434,6 +434,7 @@ fn ccsd_core_and_valence(
         });
     }
     let lccsd = LccsdConfig {
+        breit_mode: crate::dcb::breit::BreitMode::None,
         l_max: cfg.l_max,
         n_virt_per_kappa: cfg.n_virt_per_kappa,
         k_max: 2 * cfg.l_max,

@@ -167,7 +167,14 @@ pub fn estimate_cc_dispersion_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
     let orbitals = occupied_orbitals
         .saturating_add(channels.saturating_mul(retained.saturating_add(1).max(24)));
     let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
-    let radial_bytes = product(&[channels, grid_points, grid_points]);
+    let radial_kernels = match cfg.breit {
+        crate::dcb::breit::BreitMode::None => channels,
+        crate::dcb::breit::BreitMode::GauntOnly => channels.saturating_add(2),
+        crate::dcb::breit::BreitMode::FullStaticBreit => {
+            channels.saturating_mul(2).saturating_add(3)
+        }
+    };
+    let radial_bytes = product(&[radial_kernels, grid_points, grid_points]);
     let factor_bytes = product(&[channels, orbitals, orbitals, grid_points]);
     let hole_ranks = 2 * occupied_l as u64 + 2;
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
@@ -358,7 +365,7 @@ pub fn compute_cc_imag_curves_bounded(
 
     #[cfg(not(target_arch = "wasm32"))]
     let cache_path = if let Some(dir) = cache_dir {
-        let prefix = format!("cc_imag_pol_v2_z{}", cfg.z);
+        let prefix = format!("cc_imag_pol_v3_z{}", cfg.z);
         let path = crate::disk_cache::json_cache_path(
             dir,
             &prefix,
@@ -508,7 +515,7 @@ pub fn compute_cc_imag_curves(cfg: &CcConfig, cache_dir: Option<&Path>) -> Resul
     #[cfg(not(target_arch = "wasm32"))]
     {
         let Some(dir) = cache_dir else { return solve() };
-        let prefix = format!("cc_imag_pol_v2_z{}", cfg.z);
+        let prefix = format!("cc_imag_pol_v3_z{}", cfg.z);
         let path = crate::disk_cache::json_cache_path(
             dir,
             &prefix,

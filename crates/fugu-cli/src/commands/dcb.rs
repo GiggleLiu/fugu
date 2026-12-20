@@ -869,6 +869,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                 (0.0, None)
             } else {
                 let lcc_cfg = LccsdConfig {
+                    breit_mode: BreitMode::None,
                     l_max: *l_max,
                     n_virt_per_kappa: *n_virt,
                     k_max: 2 * (*l_max),

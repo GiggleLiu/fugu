@@ -67,7 +67,7 @@ blackbody photoionization.
 ## Feature coverage at experimental precision
 
 Across **18 atoms and ions** and **17 property groups**, fugu matches experiment
-within 3σ in **1,382 of 2,531 checks**. These include 137 of 177 lifetime checks
+within 3σ in **1,391 of 2,531 checks**. These include 137 of 177 lifetime checks
 and 129 of 162 Stark polarizability checks.
 
 <p align="center">

@@ -2,7 +2,13 @@
 use std::collections::BTreeMap;
 
 use super::all_order::{CcsdCore, CoulombSpace};
-use crate::angular::wigner3j;
+use crate::angular::{ck_j, wigner3j};
+use crate::dcb::{
+    all_order::{solve_ccsd_core, ActiveOrb, LccsdConfig},
+    breit::{breit_substate_integral, spinor_phase_sl, BreitMode},
+    bspline::{BSplineGrid, DiracSpinor},
+    dirac_fock::{DcbConfig, DiracFockAtom},
+};
 
 pub(super) type State = BTreeMap<u32, f64>;
 
@@ -92,7 +98,11 @@ pub(super) fn dot(left: &State, right: &State) -> f64 {
 }
 
 // Undo the particle-hole tensor coupling with the two Wigner-Eckart 3-j factors.
-fn expand(orbitals: [SpinOrbital; 4], k_max: usize, reduced: impl Fn(usize) -> f64) -> f64 {
+pub(super) fn expand(
+    orbitals: [SpinOrbital; 4],
+    k_max: usize,
+    reduced: impl Fn(usize) -> f64,
+) -> f64 {
     let [p, q, r, s] = orbitals;
     if p.m2 + q.m2 != r.m2 + s.m2 {
         return 0.0;
@@ -116,6 +126,116 @@ fn expand(orbitals: [SpinOrbital; 4], k_max: usize, reduced: impl Fn(usize) -> f
     result
 }
 
+pub(super) fn breit_fixture(
+    z: u32,
+    mass: u32,
+    n_core: u32,
+    l_max: usize,
+    n_virt: usize,
+    mode: BreitMode,
+) -> (DiracFockAtom, CoulombSpace, LccsdConfig) {
+    let mut radial = DcbConfig::coulomb_only(z, Some(mass), z - n_core);
+    radial.n_spans = 16;
+    radial.order_k = 7;
+    radial.n_gauss = 18;
+    radial.r_max = 24.0;
+    radial.l_max = l_max;
+    radial.breit_mode = mode;
+    radial.breit_in_scf = mode != BreitMode::None;
+    let df = DiracFockAtom::solve(radial);
+    assert!(df.scf_converged, "DF residual {:.3e}", df.scf_final_dv);
+    let cfg = LccsdConfig {
+        l_max,
+        n_virt_per_kappa: n_virt,
+        k_max: 2 * l_max + 1,
+        breit_mode: mode,
+        kernel_rank_tol: 1e-15,
+        max_iters: 160,
+        tol: 5e-14,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &cfg);
+    (df, cs, cfg)
+}
+
+pub(super) fn breit_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
+    let cc = solve_ccsd_core(cs, cfg);
+    assert!(cc.is_converged(), "CCSD residual {:.3e}", cc.core.final_residual);
+    cc
+}
+
+pub(super) fn radial_spinor(o: &ActiveOrb) -> DiracSpinor {
+    DiracSpinor {
+        n: o.n,
+        kappa: o.kappa,
+        l: o.l,
+        j: o.j,
+        energy_au: o.energy_au,
+        p: o.p.clone(),
+        q: o.q.clone(),
+        dp_plus: o.dp_plus.clone(),
+        dq_minus: o.dq_minus.clone(),
+        coeffs: Vec::new(),
+    }
+}
+
+/// Substate Hamiltonian of the discrete no-pair basis. The Coulomb operator is
+/// the positive spectral part of the weighted radial kernel, evaluated without
+/// active-pair compression. Gaunt and retardation use direct substate quadrature.
+pub(super) struct SubstateIntegrals<'a> {
+    grid: &'a BSplineGrid,
+    mode: BreitMode,
+    spinors: Vec<DiracSpinor>,
+    coulomb: Vec<colmat::Mat<f64>>,
+}
+
+impl<'a> SubstateIntegrals<'a> {
+    pub(super) fn new(df: &'a DiracFockAtom, cs: &CoulombSpace, spinors: Vec<DiracSpinor>) -> Self {
+        let n = spinors.len();
+        let rho = colmat::Mat::from_fn(df.grid.n_quad(), n * n, |i, pair| {
+            let (a, c) = (&spinors[pair / n], &spinors[pair % n]);
+            a.p[i] * c.p[i] + a.q[i] * c.q[i]
+        });
+        let coulomb = df
+            .coulomb_low_rank_factors(cs.k_max, 1e-15)
+            .iter()
+            .map(|kernel| crate::linalg::matmul_tr_a(kernel, &rho))
+            .collect();
+        Self { grid: &df.grid, mode: cs.breit_mode(), spinors, coulomb }
+    }
+
+    pub(super) fn integral(&self, substates: [SpinOrbital; 4]) -> f64 {
+        let [ia, ib, ic, id] = substates.map(|o| o.radial);
+        let [a, b, c, d] = substates.map(|o| &self.spinors[o.radial]);
+        let [ma, mb, mc, md] = substates.map(|o| o.m2);
+        if ma + mb != mc + md || (a.l + b.l + c.l + d.l) % 2 != 0 {
+            return 0.0;
+        }
+        let n = self.spinors.len();
+        let m = f64::from(mb - md) / 2.0;
+        let sign = (-1.0_f64).powi((a.j + b.j - f64::from(ma + mb) / 2.0 - m) as i32);
+        let mut coulomb = 0.0;
+        for k in (m.abs() as usize)..=(a.j + c.j).min(b.j + d.j) as usize {
+            let w = ck_j(a.l, a.j, c.l, c.j, k)
+                * ck_j(b.l, b.j, d.l, d.j, k)
+                * wigner3j(a.j, k as f64, c.j, -f64::from(ma) / 2.0, -m, f64::from(mc) / 2.0)
+                * wigner3j(b.j, k as f64, d.j, -f64::from(mb) / 2.0, m, f64::from(md) / 2.0);
+            if w != 0.0 {
+                let factors = &self.coulomb[k];
+                let ac = crate::linalg::mat_col_as_slice(factors, ia * n + ic);
+                let bd = crate::linalg::mat_col_as_slice(factors, ib * n + id);
+                coulomb += sign * w * ac.iter().zip(bd).map(|(x, y)| x * y).sum::<f64>();
+            }
+        }
+        if self.mode == BreitMode::None {
+            return coulomb;
+        }
+        let (g, t) = breit_substate_integral(self.grid, a, ma, b, mb, c, mc, d, md);
+        let phase = [a, b, c, d].iter().map(|o| spinor_phase_sl(o.kappa)).product::<f64>();
+        coulomb + phase * (g + if self.mode == BreitMode::FullStaticBreit { t } else { 0.0 })
+    }
+}
+
 pub(super) struct Oracle {
     pub(super) orbitals: Vec<SpinOrbital>,
     pub(super) core: Vec<usize>,
@@ -129,6 +249,29 @@ pub(super) struct Oracle {
 
 impl Oracle {
     pub(super) fn new(cs: &CoulombSpace, cc: &CcsdCore) -> Self {
+        Self::with_integrals(cs, cc, |os| {
+            let [a, b, c, d] = os.map(|o| o.radial);
+            expand(os, cs.k_max, |k| cs.x_k(k, a, b, c, d))
+        })
+    }
+
+    pub(super) fn with_breit(df: &DiracFockAtom, cs: &CoulombSpace, cc: &CcsdCore) -> Self {
+        let ints = SubstateIntegrals::new(df, cs, cs.orbs.iter().map(radial_spinor).collect());
+        // Electron interchange and Hermiticity identify equivalent real integrals.
+        let mut cache = BTreeMap::new();
+        Self::with_integrals(cs, cc, |os| {
+            let [a, b, c, d] = os.map(|o| (o.radial, o.m2));
+            let key =
+                [[a, b, c, d], [b, a, d, c], [c, d, a, b], [d, c, b, a]].into_iter().min().unwrap();
+            *cache.entry(key).or_insert_with(|| ints.integral(os))
+        })
+    }
+
+    fn with_integrals(
+        cs: &CoulombSpace,
+        cc: &CcsdCore,
+        mut integral: impl FnMut([SpinOrbital; 4]) -> f64,
+    ) -> Self {
         let mut orbitals = Vec::new();
         let mut core = Vec::new();
         let mut virtuals = Vec::new();
@@ -148,12 +291,10 @@ impl Oracle {
         let count = orbitals.len();
         assert!(count <= u32::BITS as usize);
         let reference = core.iter().fold(0, |mask, &p| mask | (1 << p));
-        let raw_g = |p: usize, q: usize, r: usize, s: usize| {
-            let os = [p, q, r, s].map(|a| orbitals[a]);
-            let [a, b, c, d] = os.map(|o| o.radial);
-            expand(os, cs.k_max, |k| cs.x_k(k, a, b, c, d))
+        let mut g = |p, q, r, s| {
+            integral([p, q, r, s].map(|a: usize| orbitals[a]))
+                - integral([p, q, s, r].map(|a: usize| orbitals[a]))
         };
-        let g = |p, q, r, s| raw_g(p, q, r, s) - raw_g(p, q, s, r);
         let raw_t = |p: usize, q: usize, r: usize, s: usize| {
             let os = [p, q, r, s].map(|a| orbitals[a]);
             let [a, b, i, j] = os.map(|o| o.position);

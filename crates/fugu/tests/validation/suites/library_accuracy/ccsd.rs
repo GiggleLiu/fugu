@@ -14,6 +14,7 @@ fn test_tier1_ab_initio_li7_matches_experiment_and_johnson2008() {
     let df = DiracFockAtom::solve(df_cfg);
 
     let lcc_cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 4,
         n_virt_per_kappa: 20,
         k_max: 8,
@@ -59,6 +60,7 @@ fn test_tier1_ion_be_plus_and_frozen_deep_core_cutoff() {
     let df_be = DiracFockAtom::solve(be_cfg);
     assert!(df_be.scf_converged);
     let lcc_be = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 3,
         n_virt_per_kappa: 16,
         k_max: 6,
@@ -92,6 +94,7 @@ fn test_tier1_ion_be_plus_and_frozen_deep_core_cutoff() {
     na_cfg.l_max = 2;
     let df_na = DiracFockAtom::solve(na_cfg);
     let lcc_na = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 2,
         n_virt_per_kappa: 12,
         k_max: 4,

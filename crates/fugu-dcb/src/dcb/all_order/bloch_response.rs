@@ -70,7 +70,7 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
     let n_orb = cs.orbs.len();
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
 
     let x_tilde_ph = &core.x_tilde_ph;
     let v_rows_by_k = build_v_rows_by_k(cs, lv, jv);
@@ -246,10 +246,11 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                     rhs_s1[pm] = acc;
                 }
 
-                let add_by_k: Vec<(Vec<f64>, Vec<f64>)> = (0..=k_coul_max)
+                let add_by_k: Vec<(Vec<f64>, Vec<f64>)> = (0..cs.b_tensors.len())
                     .into_par_iter()
-                    .map(|k| {
-                        let rk = cs.rank(k);
+                    .map(|ch| {
+                        let k = ch / 2;
+                        let rk = cs.rank_ch(ch);
                         let mut loc_rhs = vec![0.0; vm_list.len()];
                         let mut loc_g = vec![0.0; core_kap_v.len()];
                         if rk == 0 {
@@ -263,7 +264,7 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                             let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
                                 .filter_map(|is_| {
                                     let s = cs.virt_indices[is_];
-                                    let bs = t1_coul.b_factor(k, b, s)?;
+                                    let bs = t1_coul.b_factor_ch(ch, b, s)?;
                                     Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
                                 })
                                 .collect();
@@ -272,7 +273,7 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                             }
                             for ir in 0..nv {
                                 let r = cs.virt_indices[ir];
-                                if t1_coul.b_factor(k, w_rep, r).is_none() {
+                                if t1_coul.b_factor_ch(ch, w_rep, r).is_none() {
                                     continue;
                                 }
                                 let jr = cs.orbs[r].j;
@@ -293,19 +294,13 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                                 }
                                 let pref = phase_f(jv + jb + jr + 0.5 + k as f64) * inv_dk;
                                 for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
-                                    let bmr = t1_coul.b_factor(k, m, r).unwrap();
-                                    let mut dot = 0.0;
-                                    for alpha in 0..rk {
-                                        dot += bmr[alpha] * w_vec[alpha];
-                                    }
+                                    let bmr = t1_coul.b_factor_ch(ch, m, r).unwrap();
+                                    let dot = signed_dot(cs.rank_pos(ch), bmr, &w_vec);
                                     loc_rhs[loc_m] += pref * dot;
                                 }
                                 for (loc_b, &(_, c_orb)) in core_kap_v.iter().enumerate() {
-                                    let bcr = cs.b_factor(k, c_orb, r).unwrap();
-                                    let mut dot = 0.0;
-                                    for alpha in 0..rk {
-                                        dot += bcr[alpha] * w_vec[alpha];
-                                    }
+                                    let bcr = cs.b_factor_ch(ch, c_orb, r).unwrap();
+                                    let dot = signed_dot(cs.rank_pos(ch), bcr, &w_vec);
                                     loc_g[loc_b] += pref * dot;
                                 }
                             }
@@ -365,21 +360,21 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                 }
 
                 // 3. Doubles `s2` update at fixed `e_au`
-                let b_r_eff: Vec<Vec<Option<Vec<f64>>>> = (0..=k_coul_max)
+                let b_r_eff: Vec<Vec<Option<Vec<f64>>>> = (0..cs.b_tensors.len())
                     .into_par_iter()
-                    .map(|k| {
-                        let rk = cs.rank(k);
+                    .map(|ch| {
+                        let rk = cs.rank_ch(ch);
                         let mut vec_p: Vec<Option<Vec<f64>>> = vec![None; n_orb];
                         if rk == 0 {
                             return vec_p;
                         }
                         for (p, slot) in vec_p.iter_mut().enumerate().take(n_orb) {
-                            if t1_coul.b_factor(k, p, w_rep).is_none() {
+                            if t1_coul.b_factor_ch(ch, p, w_rep).is_none() {
                                 continue;
                             }
                             let mut acc = vec![0.0; rk];
                             for &(r_orb, rr) in &active_r {
-                                let bf = t1_coul.b_factor(k, p, r_orb).unwrap();
+                                let bf = t1_coul.b_factor_ch(ch, p, r_orb).unwrap();
                                 for alpha in 0..rk {
                                     acc[alpha] += rr * bf[alpha];
                                 }
@@ -391,31 +386,29 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                     .collect();
 
                 let x_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
+                    let ch = cs.pair_channel(k, p, w_rep);
                     let (Some(bpr), Some(bqs)) = (
-                        b_r_eff.get(k).and_then(|v| v[p].as_deref()),
-                        t1_coul.b_factor(k, q, s_ket),
+                        b_r_eff.get(ch).and_then(|v| v[p].as_deref()),
+                        t1_coul.b_factor_ch(ch, q, s_ket),
                     ) else {
                         return 0.0;
                     };
-                    let mut dot = 0.0;
-                    for (x, y) in bpr.iter().zip(bqs.iter()) {
-                        dot += x * y;
-                    }
-                    phase_int(k as i32) * dot
+                    phase_int(k as i32) * signed_dot(cs.rank_pos(ch), bpr, bqs)
                 };
-                // Precompute exchange contractions `ex_mr_b[kp][loc_b * nv * nv + im * nv + ir] = (-1)^kp * dot(B_kp(m, r), b_r_eff[kp][b])`
+                // Precompute exchange contractions `ex_mr_b[kp][loc_b * nv * nv + im * nv + ir] = (-1)^kp * dot(B_kp(m, r), b_r_eff[ch][b])`
                 // ONCE per iteration via BLAS-3 GEMM (`~40x` faster than recomputing dot products inside `x_tilde_k_reff`!).
-                let ex_mr_b: Vec<(Vec<usize>, Vec<f64>)> = (0..=k_coul_max)
+                let ex_mr_b: Vec<(Vec<usize>, Vec<f64>)> = (0..cs.b_tensors.len())
                     .into_par_iter()
-                    .map(|kp| {
-                        let rkp = cs.rank(kp);
+                    .map(|ch| {
+                        let kp = ch / 2;
+                        let rkp = cs.rank_ch(ch);
                         let mut b_slot = vec![usize::MAX; nc];
                         if rkp == 0 {
                             return (b_slot, Vec::new());
                         }
                         let mut act_b: Vec<(usize, &[f64])> = Vec::new();
                         for ib in 0..nc {
-                            if let Some(bv) = b_r_eff[kp][cs.core_indices[ib]].as_deref() {
+                            if let Some(bv) = b_r_eff[ch][cs.core_indices[ib]].as_deref() {
                                 b_slot[ib] = act_b.len();
                                 act_b.push((ib, bv));
                             }
@@ -428,13 +421,18 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                         for (col, &(_, bv)) in act_b.iter().enumerate() {
                             crate::linalg::mat_col_as_slice_mut(&mut b_mat, col)
                                 .copy_from_slice(bv);
+                            for x in &mut crate::linalg::mat_col_as_slice_mut(&mut b_mat, col)
+                                [cs.rank_pos(ch)..]
+                            {
+                                *x = -*x;
+                            }
                         }
                         let mut mr_pairs: Vec<(usize, usize)> = Vec::new();
                         for im in 0..nv {
                             let m = cs.virt_indices[im];
                             for ir in 0..nv {
                                 let r = cs.virt_indices[ir];
-                                if t1_coul.b_factor(kp, m, r).is_some() {
+                                if t1_coul.b_factor_ch(ch, m, r).is_some() {
                                     mr_pairs.push((im, ir));
                                 }
                             }
@@ -445,7 +443,7 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                         let mut b_mr = Mat::<f64>::zeros(rkp, mr_pairs.len());
                         for (col, &(im, ir)) in mr_pairs.iter().enumerate() {
                             let bf = t1_coul
-                                .b_factor(kp, cs.virt_indices[im], cs.virt_indices[ir])
+                                .b_factor_ch(ch, cs.virt_indices[im], cs.virt_indices[ir])
                                 .unwrap();
                             crate::linalg::mat_col_as_slice_mut(&mut b_mr, col).copy_from_slice(bf);
                         }
@@ -469,9 +467,10 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                     .map(|k| {
                         let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
                         let two_k_p1 = (2 * k + 1) as f64;
-                        let rk = if k <= k_coul_max { cs.rank(k) } else { 0 };
                         let ph_k = phase_int(k as i32);
                         let build_par = |par: usize| -> (Mat<f64>, Mat<f64>) {
+                            let ch = 2 * k + (par + k) % 2;
+                            let rk = cs.rank_ch(ch);
                             let blk = &hbar.w_ph_bar[k][par];
                             let (v_rows, _) = &v_rows_by_k[k][par];
                             let nv_act = v_rows.len();
@@ -488,7 +487,7 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                                 let mut b_m = Mat::<f64>::zeros(rk, nv_act);
                                 let mut any_m = false;
                                 for (r_idx, &im) in v_rows.iter().enumerate() {
-                                    if let Some(bm) = b_r_eff[k][cs.virt_indices[im]].as_deref() {
+                                    if let Some(bm) = b_r_eff[ch][cs.virt_indices[im]].as_deref() {
                                         crate::linalg::mat_col_as_slice_mut(&mut b_m, r_idx)
                                             .copy_from_slice(bm);
                                         any_m = true;
@@ -498,13 +497,19 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                                     let mut b_br = Mat::<f64>::zeros(rk, nc_act);
                                     let mut any_br = false;
                                     for (c_idx, &(ib, ir)) in blk.rows.iter().enumerate() {
-                                        if let Some(bf) = t1_coul.b_factor(
-                                            k,
+                                        if let Some(bf) = t1_coul.b_factor_ch(
+                                            ch,
                                             cs.core_indices[ib],
                                             cs.virt_indices[ir],
                                         ) {
                                             crate::linalg::mat_col_as_slice_mut(&mut b_br, c_idx)
                                                 .copy_from_slice(bf);
+                                            for x in &mut crate::linalg::mat_col_as_slice_mut(
+                                                &mut b_br, c_idx,
+                                            )[cs.rank_pos(ch)..]
+                                            {
+                                                *x = -*x;
+                                            }
                                             any_br = true;
                                         }
                                     }
@@ -531,13 +536,12 @@ pub fn solve_bloch_rmatrix_cc_response_batch(
                                 let fac = phase_f(ob.j + or_.j + (k as f64) + 1.0) * inv_2k1;
                                 let xcol = crate::linalg::mat_col_as_slice_mut(&mut x_v, c_idx);
                                 for (r_idx, &im) in v_rows.iter().enumerate() {
-                                    let om = &cs.orbs[cs.virt_indices[im]];
-                                    let k_lo = om.l.abs_diff(or_.l).max(ob.l.abs_diff(lv));
-                                    let k_hi = (om.l + or_.l).min(ob.l + lv).min(k_coul_max);
+                                    let m = cs.virt_indices[im];
+                                    let om = &cs.orbs[m];
                                     let mut xt = xcol[r_idx];
-                                    for (kp, (b_slot, flat)) in
-                                        ex_mr_b.iter().enumerate().take(k_hi + 1).skip(k_lo)
-                                    {
+                                    for kp in cs.two_leg_multipoles(m, b, r, w_rep, k_coul_max) {
+                                        let ch = cs.pair_channel(kp, m, r);
+                                        let (b_slot, flat) = &ex_mr_b[ch];
                                         let loc_b = b_slot[ib];
                                         if loc_b == usize::MAX || flat.is_empty() {
                                             continue;
@@ -843,7 +847,7 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
     let lv = l_from_kappa(kappa);
     let jv = j_from_kappa(kappa);
     let inv_2jv1 = 1.0 / (2.0 * jv + 1.0);
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let kappas: Vec<i32> = cs.virt_pos_by_kap.keys().copied().collect();
 
     // Enumerate all `(core_orb_a, j_tot)` sectors for clean Rayon parallelism
@@ -903,21 +907,15 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                 let vn = &cs.virt_pos_by_kap[&kn];
                 let nm = vm.len();
                 let nn = vn.len();
-                let lm = l_from_kappa(km);
-                let ln = l_from_kappa(kn);
                 let jm = j_from_kappa(km);
                 let jn = j_from_kappa(kn);
                 let mut mat = Mat::<f64>::zeros(nn, nm * n_b);
-                let k_lo = lm.abs_diff(lv).max(ln.abs_diff(oa.l));
-                let k_hi = (lm + lv).min(ln + oa.l).min(k_coul_max);
-                for k in k_lo..=k_hi {
-                    if !(lm + lv + k).is_multiple_of(2) || !(ln + oa.l + k).is_multiple_of(2) {
-                        continue;
-                    }
-                    let rk = cs.rank(k);
+                for k in cs.two_leg_multipoles(vm[0].1, vn[0].1, v_rep, a, k_coul_max) {
+                    let ch = cs.pair_channel(k, vm[0].1, v_rep);
+                    let rk = cs.rank_ch(ch);
                     if rk == 0
-                        || cs.b_factor(k, vm[0].1, v_rep).is_none()
-                        || cs.b_factor(k, vn[0].1, a).is_none()
+                        || cs.b_factor_ch(ch, vm[0].1, v_rep).is_none()
+                        || cs.b_factor_ch(ch, vn[0].1, a).is_none()
                     {
                         continue;
                     }
@@ -928,9 +926,12 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                     let ang = phase_f(jn + jv + jf) * w6;
                     let mut b_na = Mat::<f64>::zeros(rk, nn);
                     for (in_, &(_, n_orb)) in vn.iter().enumerate() {
-                        let bf = cs.b_factor(k, n_orb, a).unwrap();
-                        crate::linalg::mat_col_as_slice_mut(&mut b_na, in_)
-                            .copy_from_slice(&bf[..rk]);
+                        let bf = cs.b_factor_ch(ch, n_orb, a).unwrap();
+                        let dst = crate::linalg::mat_col_as_slice_mut(&mut b_na, in_);
+                        dst.copy_from_slice(bf);
+                        for x in &mut dst[cs.rank_pos(ch)..] {
+                            *x = -*x;
+                        }
                     }
                     let mut b_mv = Mat::<f64>::zeros(rk, nm * n_b);
                     for (ib, combo) in combos.iter().enumerate() {
@@ -940,7 +941,7 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                                 if coef == 0.0 {
                                     continue;
                                 }
-                                let bf = cs.b_factor(k, m_orb, v_orb).unwrap();
+                                let bf = cs.b_factor_ch(ch, m_orb, v_orb).unwrap();
                                 for (d, &s) in dst.iter_mut().zip(bf[..rk].iter()) {
                                     *d += coef * s;
                                 }
@@ -1007,30 +1008,22 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                 let mut t_acc: Vec<f64> = Vec::new();
 
                 for (km, kn_list) in &by_km {
-                    let lm = l_from_kappa(*km);
                     let jm = j_from_kappa(*km);
                     let nm = cs.virt_pos_by_kap[km].len();
 
                     for (&ks, kr_list) in &by_ks {
-                        let ls = l_from_kappa(ks);
                         let js = j_from_kappa(ks);
                         let ns = cs.virt_pos_by_kap[&ks].len();
 
-                        for k1 in 0..=k_coul_max {
-                            let rk = cs.ranks_vv[k1];
+                        for ch in cs.channels() {
+                            let k1 = ch / 2;
+                            let rk = cs.ranks_vv[ch];
                             if rk == 0 {
                                 continue;
                             }
                             let mut active_kns: Vec<(usize, i32, f64)> = Vec::new();
                             for &(im_pair, kn) in kn_list {
-                                let ln = l_from_kappa(kn);
-                                if !(ln + ls + k1).is_multiple_of(2)
-                                    || k1 < ln.abs_diff(ls)
-                                    || k1 > ln + ls
-                                {
-                                    continue;
-                                }
-                                if cs.b_vv_row[k1].contains_key(&(kn, ks)) {
+                                if cs.b_vv_row[ch].contains_key(&(kn, ks)) {
                                     active_kns.push((im_pair, kn, j_from_kappa(kn)));
                                 }
                             }
@@ -1040,14 +1033,7 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
 
                             let mut active_krs: Vec<(usize, i32, f64)> = Vec::new();
                             for &(ir_pair, kr) in kr_list {
-                                let lr = l_from_kappa(kr);
-                                if !(lm + lr + k1).is_multiple_of(2)
-                                    || k1 < lm.abs_diff(lr)
-                                    || k1 > lm + lr
-                                {
-                                    continue;
-                                }
-                                if cs.b_vv_col[k1].contains_key(&(*km, kr)) {
+                                if cs.b_vv_col[ch].contains_key(&(*km, kr)) {
                                     active_krs.push((ir_pair, kr, j_from_kappa(kr)));
                                 }
                             }
@@ -1082,7 +1068,7 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                                 if buf.len() < tot_len {
                                     buf.resize(tot_len, 0.0);
                                 }
-                                let b_col = &cs.b_vv_col[k1][&(*km, kr)];
+                                let b_col = &cs.b_vv_col[ch][&(*km, kr)];
                                 let nr = cs.virt_pos_by_kap[&kr].len();
                                 let x_mat = &x_t[ir_pair];
                                 let mut tmp_m = Mat::<f64>::zeros(ns, nr);
@@ -1099,7 +1085,7 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                                 if terms.is_empty() {
                                     continue;
                                 }
-                                let b_row = &cs.b_vv_row[k1][&(kn, ks)];
+                                let b_row = &cs.b_vv_row[ch][&(kn, ks)];
                                 if terms.len() == 1 {
                                     let (i_kr, ang) = terms[0];
                                     crate::linalg::matmul_mat_slice_subcols_add(

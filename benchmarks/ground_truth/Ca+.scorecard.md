@@ -52,45 +52,45 @@ N = 3, median r = 12.1148, within 1: 0, within 3: 0, within 10: 1.
 
 ## hyperfine_constant
 
-N = 19, median r = 0.982414, within 1: 10 (52.6%), within 3: 12 (63.2%), within 10: 16 (84.2%).
+N = 19, median r = 1.26655, within 1: 9 (47.4%), within 3: 12 (63.2%), within 10: 16 (84.2%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0473823 | 0 | 0 | 3 | 12 | 4 | — |
+| hyperfine_constant | rel 0.0459101 | 0 | 0 | 4 | 11 | 4 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca43+.hyperfine_constant.3d_2d3_2_a.kurth1995 | -48.3 MHz | 1.60000 | -46.0114 | 2.28856 | 1.43035 | pass |  |  |
-| ca43+.hyperfine_constant.3d_2d3_2_a.nortershauser1998 | -47.3 MHz | 0.200000 | -46.0114 | 1.28856 | 6.44282 | fail |  |  |
-| ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998 | -3.7 MHz | 1.90000 | -2.43099 | 1.26901 | 0.667902 | pass |  |  |
-| ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007 | -3.8931 MHz | 0.000200000 | -3.62940 | 0.263701 | 1318.51 | fail |  |  |
-| ca43+.hyperfine_constant.3d_2d5_2_a.nortershauser1998 | -3.8 MHz | 0.600000 | -3.62940 | 0.170601 | 0.284335 | pass |  |  |
-| ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007 | -4.241 MHz | 0.00400000 | -3.45580 | 0.785195 | 196.299 | fail |  |  |
-| ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998 | -3.9 MHz | 6.00000 | -3.45580 | 0.444195 | 0.0740325 | pass |  |  |
-| ca43+.hyperfine_constant.4p_2p1_2_a.goble1990 | -158 MHz | 3.30000 | -146.482 | 11.5176 | 3.49018 | fail |  |  |
-| ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995 | -142 MHz | 8.00000 | -146.482 | -4.48241 | 0.560302 | pass |  |  |
-| ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998 | 145.4 MHz | 0.100000 | -146.482 | -291.882 | 2918.82 | fail |  |  |
-| ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991 | -145.5 MHz | 1.00000 | -146.482 | -0.982414 | 0.982414 | pass |  |  |
-| ca43+.hyperfine_constant.4p_2p3_2_a.goble1990 | -29.7 MHz | 1.60000 | -31.1191 | -1.41914 | 0.886962 | pass |  |  |
-| ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998 | -31 MHz | 0.200000 | -31.1191 | -0.119140 | 0.595698 | pass |  |  |
-| ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991 | -31.9 MHz | 0.200000 | -31.1191 | 0.780860 | 3.90430 | fail |  |  |
-| ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998 | -6.9 MHz | 1.70000 | -6.21731 | 0.682689 | 0.401582 | pass |  |  |
-| ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991 | -6.7 MHz | 1.40000 | -6.21731 | 0.482689 | 0.344778 | pass |  |  |
-| ca43+.hyperfine_constant.4s_2s1_2_a.goble1990 | -797.5 MHz | 2.40000 | -808.550 | -11.0500 | 4.60415 | fail |  |  |
-| ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954 | -817 MHz | 15.0000 | -808.550 | 8.45003 | 0.563335 | pass |  |  |
-| ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991 | -805 MHz | 2.00000 | -808.550 | -3.54997 | 1.77498 | pass |  |  |
+| ca43+.hyperfine_constant.3d_2d3_2_a.kurth1995 | -48.3 MHz | 1.60000 | -46.0825 | 2.21746 | 1.38591 | pass |  |  |
+| ca43+.hyperfine_constant.3d_2d3_2_a.nortershauser1998 | -47.3 MHz | 0.200000 | -46.0825 | 1.21746 | 6.08730 | fail |  |  |
+| ca43+.hyperfine_constant.3d_2d3_2_b.nortershauser1998 | -3.7 MHz | 1.90000 | -2.43112 | 1.26888 | 0.667834 | pass |  |  |
+| ca43+.hyperfine_constant.3d_2d5_2_a.benhelm2007 | -3.8931 MHz | 0.000200000 | -3.64920 | 0.243905 | 1219.52 | fail |  |  |
+| ca43+.hyperfine_constant.3d_2d5_2_a.nortershauser1998 | -3.8 MHz | 0.600000 | -3.64920 | 0.150805 | 0.251341 | pass |  |  |
+| ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007 | -4.241 MHz | 0.00400000 | -3.45624 | 0.784757 | 196.189 | fail |  |  |
+| ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998 | -3.9 MHz | 6.00000 | -3.45624 | 0.443757 | 0.0739595 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.goble1990 | -158 MHz | 3.30000 | -146.767 | 11.2335 | 3.40408 | fail |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995 | -142 MHz | 8.00000 | -146.767 | -4.76655 | 0.595818 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998 | 145.4 MHz | 0.100000 | -146.767 | -292.167 | 2921.67 | fail |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991 | -145.5 MHz | 1.00000 | -146.767 | -1.26655 | 1.26655 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_a.goble1990 | -29.7 MHz | 1.60000 | -31.1655 | -1.46550 | 0.915939 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998 | -31 MHz | 0.200000 | -31.1655 | -0.165502 | 0.827509 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991 | -31.9 MHz | 0.200000 | -31.1655 | 0.734498 | 3.67249 | fail |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998 | -6.9 MHz | 1.70000 | -6.21808 | 0.681924 | 0.401132 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991 | -6.7 MHz | 1.40000 | -6.21808 | 0.481924 | 0.344231 | pass |  |  |
+| ca43+.hyperfine_constant.4s_2s1_2_a.goble1990 | -797.5 MHz | 2.40000 | -809.380 | -11.8795 | 4.94981 | fail |  |  |
+| ca43+.hyperfine_constant.4s_2s1_2_a.kelly1954 | -817 MHz | 15.0000 | -809.380 | 7.62046 | 0.508031 | pass |  |  |
+| ca43+.hyperfine_constant.4s_2s1_2_a.silverans1991 | -805 MHz | 2.00000 | -809.380 | -4.37954 | 2.18977 | pass |  |  |
 
 ## hyperfine_splitting
 
-N = 1, median r = 2.86386e7, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 3.96996e7, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.00266356 | 0 | 0 | 1 | 0 | 0 | — |
+| hyperfine_splitting | rel 0.00369229 | 0 | 0 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca43+.hyperfine_splitting.4s_2s1_2.arbes1992 | 3225608286.4 Hz | 0.300000 | 3.23420e9 | 8.59159e6 | 2.86386e7 | fail |  |  |
+| ca43+.hyperfine_splitting.4s_2s1_2.arbes1992 | 3225608286.4 Hz | 0.300000 | 3.23752e9 | 1.19099e7 | 3.96996e7 | fail |  |  |
 
 ## ionization_energy
 
@@ -267,8 +267,8 @@ N = 13, median r = 1.63043, within 1: 3 (23.1%), within 3: 7 (53.8%), within 10:
 | branching_ratio | 9 | 8 | 0 |  | rel 0.00860405 | 0 | 0 | 4 | 4 | 0 | — |
 | decay_rate | 7 | 3 | 0 |  | rel 0.0534548 | 0 | 0 | 0 | 3 | 0 | — |
 | g_factor | 6 | 4 | 0 |  | rel 0.000110270 | 0 | 1 | 3 | 0 | 0 | — |
-| hyperfine_constant | 19 | 19 | 0 |  | rel 0.0473823 | 0 | 0 | 3 | 12 | 4 | — |
-| hyperfine_splitting | 1 | 1 | 0 |  | rel 0.00266356 | 0 | 0 | 1 | 0 | 0 | — |
+| hyperfine_constant | 19 | 19 | 0 |  | rel 0.0459101 | 0 | 0 | 4 | 11 | 4 | — |
+| hyperfine_splitting | 1 | 1 | 0 |  | rel 0.00369229 | 0 | 0 | 1 | 0 | 0 | — |
 | ionization_energy | 9 | 6 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 14 | 11 | 0 |  | abs 0.0722761 MHz | — | — | — | — | — | 0 |
 | level_energy | 36 | 35 | 0 |  | rel 2.33589e-6 | 0 | 34 | 1 | 0 | 0 | — |

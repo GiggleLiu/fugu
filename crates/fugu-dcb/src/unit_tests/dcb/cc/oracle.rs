@@ -613,6 +613,7 @@ fn atom_space(
         0.5 * (orbital(0) + orbital(1))
     });
     let cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max,
         n_virt_per_kappa: if fno_radial_test { 4 } else { 1 },
         k_max: 2 * l_max,
@@ -837,4 +838,92 @@ fn test_imaginary_response_matches_eom_poles_and_decreases() {
         assert!(current.ccsd > 0.0 && current.ccsd < previous.ccsd);
         previous = current;
     }
+}
+
+fn helium_breit_ccsd_and_ee_match_determinants(mode: crate::dcb::breit::BreitMode) {
+    use crate::dcb::slater_oracle::{breit_core, breit_fixture};
+    let (df, cs, cfg) = breit_fixture(2, 4, 2, 1, 2, mode);
+    let cc = breit_core(&cs, &cfg);
+    let o = Oracle::with_breit(&df, &cs, &cc);
+    let even = determinants(&cs, &o, 0, 0, 2);
+    let odd = determinants(&cs, &o, 0, 1, 2);
+    // Construct the one-electron Hamiltonian directly in the converged DKB spinors.
+    // The two-electron strings come from direct radial and substate quadrature.
+    let h1: std::collections::BTreeMap<_, _> = df
+        .bases
+        .iter()
+        .map(|(&k, b)| (k, &b.h_free + b.build_local_potential(&df.grid, &df.v_nuc)))
+        .collect();
+    let mut terms: Vec<_> =
+        o.hn.iter().copied().filter(|(term, _)| matches!(term, Term::Two(..))).collect();
+    let spinors: Vec<_> = cs
+        .orbs
+        .iter()
+        .map(|p| {
+            if p.is_core {
+                df.core_orbitals.iter().find(|o| o.n == p.n && o.kappa == p.kappa).unwrap()
+            } else {
+                &df.spectrum[&p.kappa][p.n - p.l - 1]
+            }
+        })
+        .collect();
+    for (p, a) in o.orbitals.iter().enumerate() {
+        for (q, b) in o.orbitals.iter().enumerate() {
+            let (a, b) = (spinors[a.radial], spinors[b.radial]);
+            if a.kappa == b.kappa && o.orbitals[p].m2 == o.orbitals[q].m2 {
+                let x = crate::linalg::col_from_slice(&a.coeffs);
+                let y = crate::linalg::col_from_slice(&b.coeffs);
+                let value = crate::linalg::dot(
+                    x.as_ref(),
+                    crate::linalg::matvec(&h1[&a.kappa], &y).as_ref(),
+                );
+                terms.push((Term::One(p, q), value));
+            }
+        }
+    }
+    let even_h = bare_matrix(&even, &even, &terms, 0.0);
+    let (e_even, _) = symmetric_eigen(&even_h);
+    let refr = even.binary_search(&o.reference).unwrap();
+    let e_cc = even_h[(refr, refr)] + cc.e_corr_core_au;
+    let ground_error = (e_cc - e_even[0]).abs();
+    close(ground_error, 0.0, 1e-10, "He absolute CCSD / FCI ground energy");
+
+    // EE uses the canonical Fock energies of its reference. Reconstruct that
+    // normal-ordered determinant operator with the same independent interactions.
+    let (ee_even, _) = symmetric_eigen(&normal_hamiltonian(&cs, &o, &even));
+    let (ee_odd, _) = symmetric_eigen(&normal_hamiltonian(&cs, &o, &odd));
+    let mut ee_error = 0.0_f64;
+    for (parity, expected) in [(0, &ee_even[1..]), (1, &ee_odd[..])] {
+        let mut energies = Vec::new();
+        for j in 0..=3 {
+            let sector = EeSector::new(&cs, &cc, j, parity).unwrap();
+            if sector.dimension() > 0 {
+                energies.extend(
+                    sector
+                        .solve_right(sector.dimension(), 2e-13)
+                        .unwrap()
+                        .into_iter()
+                        .map(|r| r.omega),
+                );
+            }
+        }
+        energies.sort_by(f64::total_cmp);
+        assert_eq!(energies.len(), expected.len());
+        for (got, &want) in energies.iter().zip(expected) {
+            ee_error = ee_error.max((got - (want - ee_even[0])).abs());
+        }
+    }
+    close(ee_error, 0.0, 1e-10, "He EE / FCI excitation energies");
+    eprintln!("He {mode:?}: DF {:.14} Ha, CCSD {e_cc:.14} Ha, FCI {:.14} Ha, ground error {ground_error:.3e} Ha, EE max error {ee_error:.3e} Ha",
+            even_h[(refr, refr)], e_even[0]);
+}
+
+#[test]
+fn test_helium_breit_ccsd_and_ee_match_determinants_gaunt() {
+    helium_breit_ccsd_and_ee_match_determinants(crate::dcb::breit::BreitMode::GauntOnly);
+}
+
+#[test]
+fn test_helium_breit_ccsd_and_ee_match_determinants_full_static() {
+    helium_breit_ccsd_and_ee_match_determinants(crate::dcb::breit::BreitMode::FullStaticBreit);
 }

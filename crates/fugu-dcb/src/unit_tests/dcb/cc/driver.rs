@@ -414,8 +414,8 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v6",
             "v7",
+            "v8",
         ),
         (
             CcConfig {
@@ -429,8 +429,22 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v6",
             "v7",
+            "v8",
+        ),
+        (
+            CcConfig {
+                z: 2,
+                mass_number: Some(4),
+                l_max: 1,
+                n_fno: 2,
+                n_spans: 14,
+                r_max: Some(20.0),
+                include_polarizability: false,
+                ..Default::default()
+            },
+            "v5",
+            "v6",
         ),
     ];
     // Write one syntactically valid report with a bogus sentinel state under each legacy key.
@@ -462,5 +476,112 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
     }
 
     let _ = fs::remove_dir_all(&dir);
+    Ok(())
+}
+
+fn fine_structure_config(z: u32, mass: u32, use_dea: bool) -> CcConfig {
+    CcConfig {
+        z,
+        mass_number: Some(mass),
+        l_max: 2,
+        n_fno: 6,
+        n_spans: 28,
+        r_max: Some(32.0),
+        core_min_energy_au: -50.0,
+        breit: BreitMode::FullStaticBreit,
+        qed: QedConfig::none(),
+        include_polarizability: false,
+        use_dea,
+        ..Default::default()
+    }
+}
+
+// The ablation keeps the Dirac–Fock and FNO spinors and Fock energies fixed.
+fn without_correlated_breit(
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+    cfg: &LccsdConfig,
+) -> (CoulombSpace, CcsdCore) {
+    let coulomb = CoulombSpace::build_from_parts(
+        df,
+        cs.orbs.clone(),
+        cs.core_indices.clone(),
+        cs.virt_indices.clone(),
+        cs.core_by_kap.clone(),
+        cs.virt_by_kap.clone(),
+        cfg.k_max,
+        cfg.kernel_rank_tol,
+        BreitMode::None,
+    );
+    let cc = solve_ccsd_core(&coulomb, cfg);
+    assert!(cc.is_converged());
+    (coulomb, cc)
+}
+
+#[test]
+fn test_correlated_breit_lithium_fine_structure() -> Result<()> {
+    let cfg = fine_structure_config(3, 7, false);
+    let (df, cs, cc, solver, _) = cc_reference(&cfg, CcSectorKind::OneValenceEa)?;
+    let (coulomb, cc_coulomb) = without_correlated_breit(&df, &cs, &solver);
+    let split = |cs: &CoulombSpace, cc: &CcsdCore| {
+        let energy = |kappa| {
+            let v = cs.lowest_valence_idx(kappa).unwrap();
+            let state = solve_ccsd_valence(cs, cc, v, &solver);
+            assert!(state.final_residual <= solver.tol);
+            cs.orbs[v].energy_au + state.delta_e_au
+        };
+        HA_TO_CM * (energy(-2) - energy(1))
+    };
+    let (before, after) = (split(&coulomb, &cc_coulomb), split(&cs, &cc));
+    // Sansonetti et al., Phys. Rev. Lett. 107, 023001 (2011).
+    let experiment = 0.33534;
+    eprintln!("Li 2P interval (cm^-1): {before:.8} -> {after:.8}, experiment {experiment}");
+    assert!(0.0 < after && after < before);
+    Ok(())
+}
+
+#[test]
+fn test_correlated_breit_beryllium_fine_structure() -> Result<()> {
+    let cfg = fine_structure_config(4, 9, true);
+    let (df, cs, cc, solver, cbs) = cc_reference(&cfg, CcSectorKind::TwoValenceDea)?;
+    let (coulomb, cc_coulomb) = without_correlated_breit(&df, &cs, &solver);
+    let full_coulomb = CoulombSpace::build(
+        &df,
+        &LccsdConfig { breit_mode: BreitMode::None, n_virt_per_kappa: 24, ..solver.clone() },
+    );
+    let cbs_coulomb = CoreHoleMp2CbsRemainder::compute(&full_coulomb, &coulomb);
+    let split =
+        |cs: &CoulombSpace, cc: &CcsdCore, cbs: CoreHoleMp2CbsRemainder| -> Result<[f64; 2]> {
+            let sector = DeaHamiltonian::new(cs, cc, 0, 1)?;
+            let ip = Arc::new(
+                cs.core_by_kap
+                    .iter()
+                    .map(|(&kap, ids)| {
+                        IpHoleSelfEnergy::build(cs, cc, ids[0])
+                            .map(|table| (kap, table))
+                            .map_err(anyhow::Error::msg)
+                    })
+                    .collect::<Result<_>>()?,
+            );
+            let cbs = Arc::new(cbs);
+            let threshold = sector.first_ionization_threshold()?;
+            let mut e = [0.0; 3];
+            for (j, energy) in e.iter_mut().enumerate() {
+                let mut sec = sector.with_symmetry(j, 1)?;
+                sec.set_ip_hole_self_energy(Arc::clone(&ip), Some(Arc::clone(&cbs)), threshold)?;
+                let roots = sec.solve_right(1, 1e-10)?;
+                *energy = sec.solve_roots_consistent(&[0], &roots, 1e-10)?[0].energy;
+            }
+            Ok([HA_TO_CM * (e[1] - e[0]), HA_TO_CM * (e[2] - e[1])])
+        };
+    let before = split(&coulomb, &cc_coulomb, cbs_coulomb)?;
+    let after = split(&cs, &cc, cbs.unwrap())?;
+    // NIST Be I 2s2p 3P levels (https://physics.nist.gov/PhysRefData/Handbook/Tables/berylliumtable5_a.htm).
+    let experiment = [0.645, 2.345];
+    eprintln!("Be 2s2p 3P intervals (cm^-1): {before:?} -> {after:?}, experiment {experiment:?}");
+    for i in 0..2 {
+        assert!(after[i] < before[i]);
+        assert!((after[i] - experiment[i]).abs() < (before[i] - experiment[i]).abs());
+    }
     Ok(())
 }

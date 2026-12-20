@@ -392,6 +392,7 @@ fn make_fixture(z: u32, mass: u32, omitted_virtual: i32) -> (CoulombSpace, CcsdC
         0.5 * (orbital(0) + orbital(1))
     });
     let cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 1,
         n_virt_per_kappa: 1,
         k_max: 2,
