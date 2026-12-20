@@ -1787,21 +1787,35 @@ def _anchor_matches_row_paper(species, state, row, atom, anchor_papers):
 
 
 def derived_anchor_interval_input(entry, row, atoms, anchor_papers):
-    """True when a derived two-level interval subtracts two catalog anchors from the row's paper."""
+    """True when a derived two-level interval combines two catalog anchors from the row's paper."""
     if row.get("kind") != "derived":
         return False
     cmd1 = entry.get("cmd") or []
-    cmd2 = (entry.get("minus") or {}).get("cmd") or []
-    if len(cmd1) < 3 or len(cmd2) < 3 or cmd1[0] != "level" or cmd2[0] != "level":
+    minus = entry.get("minus") or {}
+    cmd2 = minus.get("cmd") or []
+    if (
+        len(cmd1) == 3 and len(cmd2) == 3
+        and cmd1[0] == "level" and cmd2[0] == "level"
+        and entry.get("value") in {"energy_cm", "binding_energy_cm"}
+        and minus.get("value") in {"energy_cm", "binding_energy_cm"}
+    ):
+        sp1, st1, sp2, st2 = cmd1[1], cmd1[2], cmd2[1], cmd2[2]
+        if sp1 != sp2:
+            return False
+    elif (
+        len(cmd1) == 4 and not cmd2
+        and cmd1[0] == "transition"
+        and entry.get("value") in {"frequency_ghz", "wavelength_nm"}
+    ):
+        sp1, st1, st2 = cmd1[1], cmd1[2], cmd1[3]
+    else:
         return False
-    sp1, st1 = cmd1[1], cmd1[2]
-    sp2, st2 = cmd2[1], cmd2[2]
-    if sp1 != sp2 or sp1 not in atoms:
+    if sp1 not in atoms:
         return False
     atom = atoms[sp1]
     return (
         _anchor_matches_row_paper(sp1, st1, row, atom, anchor_papers)
-        and _anchor_matches_row_paper(sp2, st2, row, atom, anchor_papers)
+        and _anchor_matches_row_paper(sp1, st2, row, atom, anchor_papers)
     )
 
 

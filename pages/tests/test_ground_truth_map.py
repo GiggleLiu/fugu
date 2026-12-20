@@ -926,6 +926,15 @@ class GroundTruthMapTest(unittest.TestCase):
             row("div-interval", species="88Sr", quantity="transition_frequency",
                 states=["5s5p 3P0", "5s5p 3P1"], unit="GHz", kind="derived", theory_input=False,
                 convention="states listed [i, f]", source=div_paper),
+            row("div-unsigned", species="88Sr", quantity="transition_frequency",
+                states=["5s5p 3P0", "5s5p 3P1"], unit="GHz", kind="derived", theory_input=False,
+                convention="ordinary transition frequency", source=div_paper),
+            row("div-wavelength", species="88Sr", quantity="wavelength_vacuum",
+                states=["5s5p 3P0", "5s5p 3P1"], unit="nm", kind="derived", theory_input=False,
+                convention="vacuum wavelength", source=div_paper),
+            row("div-e1", species="88Sr", quantity="reduced_e1",
+                states=["5s5p 3P0", "5s5p 3P1"], unit="a.u.", kind="derived", theory_input=False,
+                convention="|<lj||r||l'j'>|", source=div_paper),
             row("div-extra", species="88Sr", quantity="level_energy",
                 states=["5s6p 3P0"], unit="cm^-1", kind="measured",
                 convention="energy above the 5s2 1S0 ground state", source=paper_c),
@@ -940,3 +949,9 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertFalse(div_by_id["div-interval"]["judge"])
         self.assertEqual(div_by_id["div-interval"]["class"], "catalog_input")
         self.assertEqual(div_by_id["div-interval"]["minus"]["cmd"][0], "series")
+        self.assertFalse(div_by_id["div-unsigned"]["judge"])
+        self.assertEqual(div_by_id["div-unsigned"]["class"], "catalog_input")
+        self.assertEqual(div_by_id["div-unsigned"]["cmd"][0], "transition")
+        self.assertFalse(div_by_id["div-wavelength"]["judge"])
+        self.assertEqual(div_by_id["div-wavelength"]["class"], "catalog_input")
+        self.assertTrue(div_by_id["div-e1"]["judge"])
