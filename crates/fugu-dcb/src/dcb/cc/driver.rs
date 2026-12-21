@@ -385,10 +385,12 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
         CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 9,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
+    let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
+        .then(|| crate::dcb::dirac_fock::resolved_nuclear_mass_amu(cfg.z, cfg.mass_number));
     crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
-        &(env!("CARGO_PKG_VERSION"), cfg),
+        &(env!("CARGO_PKG_VERSION"), cfg, recoil_mass_amu),
         true,
         |_| true,
         || compute_cc_properties(cfg),

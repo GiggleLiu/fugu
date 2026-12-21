@@ -454,14 +454,18 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
     let sentinel = serde_json::to_vec(&bogus)?;
 
     for (cfg, stale_version, fresh_version) in cases {
-        let inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg))?;
-        let hash = crate::disk_cache::fnv1a(&inputs);
+        let stale_inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg))?;
+        let stale_hash = crate::disk_cache::fnv1a(&stale_inputs);
+        let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
+            .then(|| crate::dcb::dirac_fock::resolved_nuclear_mass_amu(cfg.z, cfg.mass_number));
+        let fresh_inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg, recoil_mass_amu))?;
+        let fresh_hash = crate::disk_cache::fnv1a(&fresh_inputs);
         let stale = dir.join(format!(
-            "cc_report_{stale_version}_z{}_q{}_{hash:016x}.json",
+            "cc_report_{stale_version}_z{}_q{}_{stale_hash:016x}.json",
             cfg.z, cfg.ion_charge
         ));
         let fresh = dir.join(format!(
-            "cc_report_{fresh_version}_z{}_q{}_{hash:016x}.json",
+            "cc_report_{fresh_version}_z{}_q{}_{fresh_hash:016x}.json",
             cfg.z, cfg.ion_charge
         ));
         fs::write(&stale, &sentinel)?;

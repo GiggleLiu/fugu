@@ -58,10 +58,21 @@ fn test_dcb_cache_key_invalidates_on_isotope_basis_method_domain_and_external_fi
     basis_cfg.l_max += 1;
     assert_ne!(DcbCacheKey::from_dcb_config(&basis_cfg, Some(87), None).hash_hex(), base_hash);
 
-    // Method (Breit/QED/tag) and validity domain changes invalidate key.
+    // Method (Breit/recoil/QED/tag) and validity domain changes invalidate key.
     let mut method_cfg = base_cfg.clone();
     method_cfg.breit_mode = BreitMode::None;
     assert_ne!(DcbCacheKey::from_dcb_config(&method_cfg, Some(87), None).hash_hex(), base_hash);
+    let mut recoil_cfg = base_cfg.clone();
+    recoil_cfg.recoil_mode = crate::dcb::sms::RecoilMode::RelativisticShabaev;
+    recoil_cfg.recoil_in_scf = true;
+    let recoil_hash = DcbCacheKey::from_dcb_config(&recoil_cfg, Some(87), None).hash_hex();
+    assert_ne!(recoil_hash, base_hash);
+    let mut recoil_mass_cfg = recoil_cfg.clone();
+    recoil_mass_cfg.nuclear_mass_amu += 0.5;
+    assert_ne!(
+        DcbCacheKey::from_dcb_config(&recoil_mass_cfg, Some(87), None).hash_hex(),
+        recoil_hash
+    );
     let mut qed_cfg = base_cfg.clone();
     qed_cfg.qed = QedConfig::none();
     assert_ne!(DcbCacheKey::from_dcb_config(&qed_cfg, Some(87), None).hash_hex(), base_hash);

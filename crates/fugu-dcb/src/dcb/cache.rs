@@ -18,7 +18,7 @@ use crate::dcb::dirac_fock::DcbConfig;
 use crate::provenance::CalculationProvenance;
 
 /// On-disk schema version for 4c DCB intermediate cache records.
-pub const DCB_CACHE_SCHEMA_VERSION: u32 = 2;
+pub const DCB_CACHE_SCHEMA_VERSION: u32 = 3;
 
 /// Deterministic input key identifying a 4c DCB + Brueckner + RPA intermediate state.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -31,6 +31,10 @@ pub struct DcbCacheKey {
     pub n_spans: usize,
     pub l_max: usize,
     pub breit_mode: String,
+    #[serde(default)]
+    pub recoil_mode: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recoil_mass_amu: Option<f64>,
     pub qed_model: String,
     pub nuclear_r_rms_fm: f64,
     /// Solver method identifier (e.g. `dcb_brueckner_rpa4c`, `dcb_ccsdpt_rpa4c`).
@@ -59,6 +63,9 @@ impl DcbCacheKey {
             crate::dcb::nucleus::NuclearModel::Point => 0.0,
             crate::dcb::nucleus::NuclearModel::Fermi { r_rms_fm, .. } => r_rms_fm,
         };
+        let (eff_recoil, _) = cfg.correlated_recoil();
+        let recoil_mass_amu =
+            (eff_recoil != crate::dcb::sms::RecoilMode::None).then_some(cfg.nuclear_mass_amu);
         Self {
             solver_version: format!(
                 "{}-dcb-v{}",
@@ -72,6 +79,8 @@ impl DcbCacheKey {
             n_spans: cfg.n_spans,
             l_max: cfg.l_max,
             breit_mode: format!("{:?}", cfg.breit_mode),
+            recoil_mode: format!("{eff_recoil:?}"),
+            recoil_mass_amu,
             qed_model: format!("{:?}", cfg.qed),
             nuclear_r_rms_fm: r_rms,
             method: if measured_energies_au.is_some() {
@@ -124,6 +133,14 @@ impl DcbCacheKey {
         feed(&mut h, &(self.n_spans as u64).to_le_bytes());
         feed(&mut h, &(self.l_max as u64).to_le_bytes());
         feed(&mut h, self.breit_mode.as_bytes());
+        feed(&mut h, &[0xfd]);
+        feed(&mut h, self.recoil_mode.as_bytes());
+        if let Some(m) = self.recoil_mass_amu {
+            feed(&mut h, &[1]);
+            feed(&mut h, &m.to_bits().to_le_bytes());
+        } else {
+            feed(&mut h, &[0]);
+        }
         feed(&mut h, self.qed_model.as_bytes());
         feed(&mut h, &self.nuclear_r_rms_fm.to_bits().to_le_bytes());
         feed(&mut h, &[0xff]);

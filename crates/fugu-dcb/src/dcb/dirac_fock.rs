@@ -56,6 +56,12 @@ pub struct DcbConfig {
     pub qed_in_scf: bool,
 }
 
+/// Resolve the neutral atomic mass in `u` from `atoms/nuclear.json` when available, else `A`.
+pub(crate) fn resolved_nuclear_mass_amu(z: u32, mass_number_a: Option<u32>) -> f64 {
+    let a = mass_number_a.unwrap_or_else(|| crate::dcb::nucleus::default_mass_number(z));
+    crate::nuclear_data::NuclearData::get(z, a).map_or(a as f64, |r| r.mass_u.value)
+}
+
 impl DcbConfig {
     pub const COMMAND_L_MAX: usize = 4;
     pub const COMMAND_N_SPANS: usize = 32;
@@ -76,9 +82,7 @@ impl DcbConfig {
     /// fully relaxed in core SCF) for atomic number `z`, isotope `mass_number_a`, and net charge `z_net`.
     pub fn standard(z: u32, mass_number_a: Option<u32>, z_net: u32) -> Self {
         let nuclear = NuclearModel::standard_fermi(z, mass_number_a);
-        let a = mass_number_a.unwrap_or_else(|| crate::dcb::nucleus::default_mass_number(z));
-        let nuclear_mass_amu =
-            crate::nuclear_data::NuclearData::get(z, a).map_or(a as f64, |r| r.mass_u.value);
+        let nuclear_mass_amu = resolved_nuclear_mass_amu(z, mass_number_a);
         Self {
             z,
             z_net,
@@ -98,7 +102,7 @@ impl DcbConfig {
         }
     }
 
-    fn correlated_recoil(&self) -> (RecoilMode, f64) {
+    pub(crate) fn correlated_recoil(&self) -> (RecoilMode, f64) {
         if self.recoil_in_scf && self.recoil_mode != RecoilMode::None {
             assert!(
                 self.nuclear_mass_amu.is_finite() && self.nuclear_mass_amu > 0.0,
