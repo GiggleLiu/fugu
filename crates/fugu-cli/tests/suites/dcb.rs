@@ -111,6 +111,7 @@ fn test_dcb_cc_c6_budget_failure_and_recovery() {
     assert_error(&[base, &["--c6-timeout-ms", "1"]].concat(), "time budget exceeded");
     let report = run_json(base);
     assert_eq!(report["method"], serde_json::json!(["ccsd", "ccsd_response", "casimir_polder"]));
+    assert_eq!(report["basis"]["recoil"], "RelativisticShabaev");
     assert_eq!(report["atom1"], report["atom2"]);
     let atom = &report["atom1"];
     // For two electrons EE-EOM and CCSD response agree in the same basis.
@@ -122,6 +123,9 @@ fn test_dcb_cc_c6_budget_failure_and_recovery() {
     let coarse = report["c6_coarse_au"].as_f64().unwrap();
     let spread = report["quadrature_spread_au"].as_f64().unwrap();
     assert!(fine > 0. && coarse > 0. && (spread - (fine - coarse).abs()).abs() < 1e-14);
+    let no_recoil = run_json(&[base, &["--no-recoil"]].concat());
+    assert_eq!(no_recoil["basis"]["recoil"], "None");
+    assert_ne!(no_recoil["c6_au"], report["c6_au"]);
     assert_eq!(report["uncertainty_status"], "unavailable");
     assert_eq!(report["model_discrepancy_status"], "model_discrepancy_unquantified");
     let usage = &report["resources"];

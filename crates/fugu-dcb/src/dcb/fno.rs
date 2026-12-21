@@ -708,8 +708,9 @@ pub fn build_fno_coulomb_space_from_full(
     cs_full: &CoulombSpace,
     cfg: &FnoConfig,
 ) -> FnoBasisResult {
+    let active_l = cs_full.core_indices.iter().map(|&i| cs_full.orbs[i].l).max().unwrap_or(0);
     let k_max = if cs_full.breit_mode() == BreitMode::None {
-        2 * cfg.l_max
+        2 * cfg.l_max.max(active_l)
     } else {
         cs_full.max_coulomb_multipole()
     };
@@ -1369,7 +1370,7 @@ pub fn build_fno_coulomb_space(df: &DiracFockAtom, cfg: &FnoConfig) -> FnoBasisR
         ..LccsdConfig::default()
     };
     let cs_full = CoulombSpace::build(df, &full_lcc_cfg);
-    build_fno_coulomb_space_from_full(df, &cs_full, cfg)
+    build_fno_coulomb_space_with_multipoles(df, &cs_full, cfg, full_lcc_cfg.k_max)
 }
 
 /// Exact bare Goldstone MP2 core-hole basis-set remainder (`CBS - FNO`) for every active core
