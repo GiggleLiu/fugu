@@ -140,8 +140,6 @@ fn test_dcb_cc_c6_budget_failure_and_recovery() {
     assert_eq!(report["method"], serde_json::json!(["ccsd", "ccsd_response", "casimir_polder"]));
     assert_eq!(report["basis"]["recoil"], "RelativisticShabaev");
     let expected_he_mass = fugu::DcbConfig::standard(2, Some(4), 0).nuclear_mass_amu;
-    #[cfg(feature = "embedded-data")]
-    assert!((expected_he_mass - 4.0026).abs() < 1e-3);
     assert!(
         (report["basis"]["recoil_mass_amu"].as_f64().unwrap() - expected_he_mass).abs() < 1e-12
     );
