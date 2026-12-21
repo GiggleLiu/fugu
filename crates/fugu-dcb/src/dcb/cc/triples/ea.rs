@@ -1,5 +1,7 @@
 //! Connected perturbative triples for one-valence attachment.
-use super::{connected, magnetic, CoreTriples};
+#[cfg(test)]
+use super::{connected, magnetic};
+use super::{ea_spherical, spin_orbitals, CoreTriples};
 use crate::dcb::cc::ea::{EaHamiltonian, EaRoot};
 use crate::dcb::cc::solver;
 use anyhow::{ensure, Result};
@@ -17,7 +19,7 @@ pub struct EaTriples {
     pub total: f64,
 }
 
-impl EaHamiltonian<'_> {
+impl<'a> EaHamiltonian<'a> {
     /// First-order connected triples for a biorthogonal root of this sector.
     pub fn triples(&self, root: &EaRoot) -> Result<EaTriples> {
         self.check_root(root)?;
@@ -27,7 +29,7 @@ impl EaHamiltonian<'_> {
     pub(in crate::dcb::cc) fn triples_with_core(
         &self,
         root: &EaRoot,
-        core: &CoreTriples,
+        core: &CoreTriples<'a>,
     ) -> Result<EaTriples> {
         self.check_root(root)?;
         ensure!(core.key == self.hbar.key, "triples belong to another CCSD reference");
@@ -35,10 +37,24 @@ impl EaHamiltonian<'_> {
             (solver::dot(&root.left, &root.right) - 1.).abs() < 1e-8,
             "root is not biorthonormal"
         );
-        if core.particles.is_empty() {
+        let cs = self.hbar.cs;
+        if spin_orbitals(cs, &cs.virt_indices) < 3 || spin_orbitals(cs, &cs.core_indices) < 2 {
             return Ok(EaTriples::default());
         }
+        let ea_core = core.ea_state(&self.hbar)?;
+        let relax = ea_core.has_core_triples.then(|| core.ea_relax(&self.hbar));
+        ea_spherical::eval_ea_triples(self, ea_core, relax, root)
+    }
 
+    #[cfg(test)]
+    pub(in crate::dcb::cc) fn triples_magnetic_oracle(
+        &self,
+        root: &EaRoot,
+        core: &CoreTriples<'a>,
+    ) -> Result<EaTriples> {
+        self.check_root(root)?;
+        ensure!(core.key == self.hbar.key, "triples belong to another CCSD reference");
+        let core = core.state(&self.hbar)?;
         let k = 2 * self.kappa.abs() - 1;
         let c = core.contractions.get_or_init(|| connected::Contractions::new(&self.hbar, core));
         let m = &c.magnetic;

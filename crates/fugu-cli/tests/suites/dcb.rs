@@ -205,3 +205,51 @@ fn test_dcb_cc_dea_and_divalent_hyperfine_cli_contract() {
     assert_error(&["hyperfine", "87Sr", "5_3P0"], "J = 0");
     assert_error(&["hyperfine", "87Sr", "5S1/2"], "integer-J LSJ state");
 }
+
+#[test]
+fn test_dcb_cc_cbs_report_and_flag_conflicts() {
+    let args = [
+        "dcb",
+        "--z",
+        "3",
+        "--mass-number",
+        "7",
+        "--cc",
+        "--cbs",
+        "--triples",
+        "--no-pol",
+        "--no-relaxed",
+        "--l-max",
+        "3",
+        "--n-virt",
+        "2",
+        "--n-spans",
+        "18",
+        "--r-max",
+        "25",
+    ];
+    let report = run_json(&args);
+    assert_eq!(report["cbs_l_pair"], serde_json::json!([2, 3]));
+    assert_eq!(report["qed_model"], "FlambaumGinges2005");
+    assert!(report["core_corr_cbs_au"].is_number());
+    let state = &report["states"][0];
+    assert!(state["cbs_energy_cm"].is_number());
+    assert!(state["triples_cbs_shift_cm"].is_number());
+    assert_eq!(
+        state["field_methods"]["cbs_energy_cm"],
+        serde_json::json!(["ea_eom_ccsd", "ea_eom_ccsd_triples", "cbs_extrapolation"])
+    );
+    let text = run_raw(&args);
+    assert!(text.status.success());
+    let table = String::from_utf8(text.stdout).unwrap();
+    for label in ["Core correlation (CBS l=2,3)", "Δ_CBS cm⁻¹", "Δ_CBS(T) cm⁻¹", "E_CBS cm⁻¹"]
+    {
+        assert!(table.contains(label), "{table}");
+    }
+
+    let base = ["dcb", "--z", "3", "--cc", "--cbs"];
+    assert_error(&[&base[..], &["--l-max", "2"]].concat(), "requires l_max >= 3");
+    for flag in ["--dea", "--c6"] {
+        assert_error(&[&base[..], &[flag]].concat(), "cannot be used with");
+    }
+}

@@ -31,9 +31,9 @@ use super::{dipole, sector_2p2h::Sector, solver};
 use crate::angular::wigner3j;
 use crate::dcb::bspline::j_from_kappa;
 use anyhow::{ensure, Result};
-use std::rc::Rc;
+use std::sync::Arc;
 
-pub(super) use ham_products::EaHRows;
+pub(super) use ham_products::{EaHProduct, EaHRows};
 
 // Coefficient for coupling the longitudinal component of a tensor to the
 // standard EA component. Arguments and output use doubled angular momenta.
@@ -85,7 +85,7 @@ fn core_drive(scalar: &Sector<'_>, sector: &Sector<'_>, reduced: &[f64]) -> Vec<
 pub(super) struct EaTransitionResponse<'s, 'a> {
     sector: &'s Sector<'a>,
     drive: Vec<f64>,
-    vertices: Rc<EaHRows>,
+    vertices: Arc<EaHRows>,
 }
 
 impl<'s, 'a> EaTransitionResponse<'s, 'a> {
@@ -93,7 +93,7 @@ impl<'s, 'a> EaTransitionResponse<'s, 'a> {
         scalar: &Sector<'a>,
         sector: &'s Sector<'a>,
         reduced: &[f64],
-        vertices: Rc<EaHRows>,
+        vertices: Arc<EaHRows>,
     ) -> Self {
         Self { sector, drive: core_drive(scalar, sector, reduced), vertices }
     }
@@ -143,7 +143,7 @@ impl<'r, 'a> EaMomentResponse<'r, 'a> {
         root: &'r EaRoot,
         sector: &'r Sector<'a>,
         scalar: &'r Sector<'a>,
-        vertices: Rc<EaHRows>,
+        vertices: Arc<EaHRows>,
     ) -> Result<Self> {
         // In an eigenstate the two projected terms of [Hbar, X] cancel.
         // The surviving bra lies in the 3p2h and 4p3h spaces.
@@ -208,7 +208,7 @@ impl EaHamiltonian<'_> {
         }
         let sector = timed!("moment sector build", Sector::build(self.hbar.clone(), rank, parity));
         let scalar = timed!("moment scalar sector build", sector.with_symmetry(0, 0)?);
-        let vertices = Rc::new(EaHRows::new(&self.hbar));
+        let vertices = Arc::new(EaHRows::new(&self.hbar));
         let response = EaMomentResponse::new(self, root, &sector, &scalar, vertices)?;
         let (fixed, relaxed) = response.evaluate(reduced)?;
         Ok(EaMoment { fixed, relaxed, gradient: response.gradient, z: response.z })

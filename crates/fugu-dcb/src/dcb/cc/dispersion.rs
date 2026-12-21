@@ -207,6 +207,10 @@ pub fn estimate_cc_dispersion_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         electrons > 0 && electrons.is_multiple_of(2),
         "CCSD dispersion requires a closed-shell reference"
     );
+    ensure!(
+        !cfg.include_cbs,
+        "CBS partial-wave extrapolation is not supported for CCSD dispersion"
+    );
     let occupied = validate_closed_core(cfg.z, cfg.ion_charge).map_err(anyhow::Error::msg)?;
     ensure!(
         cfg.l_max >= 1 && cfg.n_fno >= 1 && cfg.n_spans >= 4,

@@ -116,6 +116,8 @@ methods! {
     DeaEomCcsd => ("dea_eom_ccsd", "DEA-EOM-CCSD"),
     /// Computes excitation energies and properties of the similarity-transformed four-component CCSD Hamiltonian.
     EeEomCcsd => ("ee_eom_ccsd", "EE-EOM-CCSD"),
+    /// Extrapolates correlated energies to the complete basis set limit using the two-point (l + 1/2)^{-3} partial-wave law.
+    CbsExtrapolation => ("cbs_extrapolation", "Partial-wave CBS extrapolation"),
     /// Computes the perturbative connected triples correction to an electron-attachment root.
     EaEomCcsdTriples => ("ea_eom_ccsd_triples", "EA-EOM-CCSD with connected triples"),
     /// Computes the perturbative connected triples correction to an excitation root.

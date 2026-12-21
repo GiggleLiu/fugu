@@ -12,9 +12,9 @@ pub use dispersion::{
 };
 pub mod driver;
 pub use driver::{
-    check_cc_properties_budget, compute_cc_properties, compute_cc_properties_bounded,
-    compute_cc_properties_cached, estimate_cc_properties_workspace, CcConfig, CcReport,
-    CcSectorKind, CcStateReport, CcTransitionReport, NuclearMoments,
+    cbs_partial_wave_weight, check_cc_properties_budget, compute_cc_properties,
+    compute_cc_properties_bounded, compute_cc_properties_cached, estimate_cc_properties_workspace,
+    CcConfig, CcReport, CcSectorKind, CcStateReport, CcTransitionReport, NuclearMoments,
 };
 pub mod dea;
 pub mod ea;

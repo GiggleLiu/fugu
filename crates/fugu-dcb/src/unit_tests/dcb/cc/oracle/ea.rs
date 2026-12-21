@@ -467,7 +467,7 @@ fn test_li7_relaxed_transition_vertices_match_floquet_determinants() {
     use crate::dcb::cc::ea::{EaHRows, EaTensor, EaTransitionResponse};
     use crate::dcb::cc::sector_2p2h::Sector;
     use crate::dcb::multipole::{reduced_e2_on_orbs, reduced_magnetic_dipole_on_orbs};
-    use std::rc::Rc;
+    use std::sync::Arc;
 
     let (df, cs, cc, cfg) = fixture(3, 7);
     let o = Oracle::new(&cs, &cc);
@@ -484,7 +484,7 @@ fn test_li7_relaxed_transition_vertices_match_floquet_determinants() {
         (sector, root, l, r)
     });
     let scalar = Sector::build(base.hbar.clone(), 0, 0);
-    let rows = Rc::new(EaHRows::new(&base.hbar));
+    let rows = Arc::new(EaHRows::new(&base.hbar));
     let e2 = reduced_e2_on_orbs(&df, &cs.orbs);
     let m1 = reduced_magnetic_dipole_on_orbs(&df, &cs.orbs);
     for (rank, parity, matrix, lo) in [(1, 1, &cs.z_e1, 0), (2, 0, &e2, 1), (1, 0, &m1, 1)] {

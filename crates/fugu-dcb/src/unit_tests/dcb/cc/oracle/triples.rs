@@ -357,7 +357,7 @@ fn compare_sector(
             let (k, overlap) = partners[index].expect("each SD root needs one real SDT partner");
             let a = ground.term_a(&l, r, root.omega);
             let direct = inner(&l, &mul_vec(&response.direct, r));
-            let relax = inner(&l, &mul_vec(&response.relax, r));
+            let relax = inner(&l, &mul_vec(&response.relax, r)) - response.energy_change;
             Comparison {
                 j: sector.inner.basis.k,
                 index,
@@ -743,12 +743,18 @@ fn compare_attachment_triples(z: u32, mass: u32, active_electrons: u32) {
             .map(|i| hl[i] * hr[i] / (root.energy - block.gap[i]))
             .sum();
         let direct = inner(&l, &mul_vec(&commutator(&h, &block.cluster(&t3)), &r));
-        let relax = inner(&l, &mul_vec(&commutator(&h, &block.cluster(&dt)), &r));
+        let relax_even = commutator(&ground.even_hbar, &ground.even.cluster(&dt));
+        let ground_change = relax_even[(ground.ref_row, ground.ref_row)];
+        let core_relax = core.ea_core_energy_relax(&base.hbar).unwrap();
+        assert!(
+            (core_relax - ground_change).abs() < 1e-14,
+            "core_energy_relax mismatch: {core_relax:.15e} vs {ground_change:.15e}"
+        );
+        let relax = inner(&l, &mul_vec(&commutator(&h, &block.cluster(&dt)), &r)) - ground_change;
         let radial = sector.triples_with_core(&root, &core).unwrap();
         let actual = [radial.star, radial.ground_direct, radial.ground_relax, radial.total];
         let expected = [star, direct, relax, star + direct + relax];
         let errors = std::array::from_fn::<_, 4, _>(|i| (actual[i] - expected[i]).abs());
-        eprintln!("EA TRIPLES Z={z} kappa={kappa} shifts={actual:?} residuals={errors:?}");
         assert!(errors.iter().all(|&e| e < 1e-14), "{errors:?}");
         assert!(star.abs() > 1e-12);
         if active_electrons == 2 {
@@ -777,4 +783,145 @@ fn test_li7_attachment_triples_match_literal_determinants() {
 #[test]
 fn test_na23_attachment_triples_match_literal_determinants() {
     compare_attachment_triples(11, 23, 4);
+}
+
+#[test]
+fn test_spherical_core_dt_matches_triple_basis_oracle() {
+    use crate::dcb::cc::ea::EaHamiltonian;
+    use crate::dcb::cc::triples::CoreTriples;
+
+    let (_, cs, cc, _) = super::ea::fixture(11, 23);
+    let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let core = CoreTriples::new(base.hbar.clone()).unwrap();
+    let got = core.ea_core_dt(&base.hbar).unwrap();
+    let want = core.state_dt(&base.hbar).unwrap();
+    assert_eq!(got.len(), want.len());
+    let max_err = got.iter().zip(&want).map(|(a, b)| (a - b).abs()).fold(0.0_f64, f64::max);
+    assert!(max_err < 1e-14, "core dT mismatch: max_err={max_err:.3e}");
+}
+
+#[test]
+fn test_spherical_ea_triples_matches_magnetic_with_breit_recoil_qed() {
+    use crate::dcb::all_order::{outer_core_energy_cutoff, solve_ccsd_valence};
+    use crate::dcb::breit::BreitMode;
+    use crate::dcb::cc::ea::EaHamiltonian;
+    use crate::dcb::cc::triples::CoreTriples;
+    use crate::dcb::qed::QedConfig;
+    use crate::dcb::sms::RecoilMode;
+
+    for (l_max, n_fno) in [(1usize, 0usize), (1usize, 2usize), (2usize, 1usize)] {
+        let mut radial = DcbConfig::coulomb_only(11, Some(23), 1);
+        radial.n_spans = 20;
+        radial.r_max = 30.0;
+        radial.l_max = l_max;
+        radial.breit_mode = BreitMode::FullStaticBreit;
+        radial.breit_in_scf = true;
+        radial.recoil_mode = RecoilMode::RelativisticShabaev;
+        radial.recoil_in_scf = true;
+        radial.qed = QedConfig::default();
+        radial.qed_in_scf = true;
+        let df = DiracFockAtom::solve(radial);
+        assert!(df.scf_converged);
+        let (recoil_mode, recoil_mass_me) = df.correlated_recoil();
+        let cfg = LccsdConfig {
+            breit_mode: BreitMode::FullStaticBreit,
+            recoil_mode,
+            recoil_mass_me,
+            l_max,
+            n_virt_per_kappa: 1,
+            k_max: 2 * l_max,
+            kernel_rank_tol: 1e-13,
+            max_iters: 160,
+            tol: 1e-13,
+            mixing: 0.55,
+            core_min_energy_au: outer_core_energy_cutoff(&df, 1),
+        };
+        let cs = if n_fno > 0 {
+            let fno = crate::dcb::fno::FnoConfig {
+                l_max,
+                n_virt_full_per_kappa: n_fno + 1,
+                n_virt_keep_per_kappa: n_fno,
+                core_min_energy_au: cfg.core_min_energy_au,
+                kernel_rank_tol: cfg.kernel_rank_tol,
+                compute_fno_mp2_diagnostics: false,
+                ..Default::default()
+            };
+            crate::dcb::fno::build_fno_coulomb_space(&df, &fno).cs_fno
+        } else {
+            CoulombSpace::build(&df, &cfg)
+        };
+        let cc = solve_ccsd_core(&cs, &cfg);
+        assert!(cc.core.final_residual <= cfg.tol);
+        let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+        let core = CoreTriples::new(base.hbar.clone()).unwrap();
+        for kappa in [-1, 1, -2] {
+            let sector = base.with_symmetry(kappa).unwrap();
+            let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(kappa).unwrap(), &cfg);
+            let root = sector.root(&val).unwrap();
+            let got = sector.triples_with_core(&root, &core).unwrap();
+            let want = sector.triples_magnetic_oracle(&root, &core).unwrap();
+            let actual = [got.star, got.ground_direct, got.ground_relax, got.total];
+            let expected = [want.star, want.ground_direct, want.ground_relax, want.total];
+            let errs = std::array::from_fn::<_, 4, _>(|i| (actual[i] - expected[i]).abs());
+            assert!(
+                errs.iter().all(|&e| e < 1e-13),
+                "l_max={l_max} kappa={kappa} actual={actual:?} expected={expected:?} errs={errs:?}"
+            );
+            assert!(want.star.abs() > 1e-12);
+            assert!(want.ground_direct.abs() > 1e-12);
+            assert!(want.ground_relax.abs() > 1e-12);
+        }
+    }
+}
+
+#[test]
+fn test_spherical_ea_triples_matches_magnetic_with_sms() {
+    use crate::dcb::all_order::solve_ccsd_valence;
+    use crate::dcb::cc::ea::EaHamiltonian;
+    use crate::dcb::cc::triples::CoreTriples;
+
+    let (df, cs_bare, cc_bare, cfg) = super::ea::fixture(11, 23);
+    let bare_totals: Vec<f64> = {
+        let base_bare = EaHamiltonian::new(&cs_bare, &cc_bare, -1).unwrap();
+        let core_bare = CoreTriples::new(base_bare.hbar.clone()).unwrap();
+        [-1, 1, -2]
+            .into_iter()
+            .map(|kappa| {
+                let sector_bare = base_bare.with_symmetry(kappa).unwrap();
+                let val_bare = solve_ccsd_valence(
+                    &cs_bare,
+                    &cc_bare,
+                    cs_bare.lowest_valence_idx(kappa).unwrap(),
+                    &cfg,
+                );
+                let root_bare = sector_bare.root(&val_bare).unwrap();
+                sector_bare.triples_with_core(&root_bare, &core_bare).unwrap().total
+            })
+            .collect()
+    };
+    let cs = cs_bare.with_sms(&df, 0.05).unwrap();
+    let cc = solve_ccsd_core(&cs, &cfg);
+    assert!(cc.core.final_residual <= cfg.tol);
+    let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let core = CoreTriples::new(base.hbar.clone()).unwrap();
+    let mut shifted = false;
+    for (kappa, bare_total) in [-1, 1, -2].into_iter().zip(bare_totals) {
+        let sector = base.with_symmetry(kappa).unwrap();
+        let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(kappa).unwrap(), &cfg);
+        let root = sector.root(&val).unwrap();
+        let got = sector.triples_with_core(&root, &core).unwrap();
+        let want = sector.triples_magnetic_oracle(&root, &core).unwrap();
+        let actual = [got.star, got.ground_direct, got.ground_relax, got.total];
+        let expected = [want.star, want.ground_direct, want.ground_relax, want.total];
+        let errs = std::array::from_fn::<_, 4, _>(|i| (actual[i] - expected[i]).abs());
+        assert!(
+            errs.iter().all(|&e| e < 1e-13),
+            "SMS kappa={kappa} actual={actual:?} expected={expected:?} errs={errs:?}"
+        );
+        if (got.total - bare_total).abs() > 1e-8 {
+            shifted = true;
+        }
+        eprintln!("SMS kappa={kappa} d_total={:+.3e} errs={errs:?}", got.total - bare_total);
+    }
+    assert!(shifted);
 }

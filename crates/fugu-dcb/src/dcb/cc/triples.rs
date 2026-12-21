@@ -2,14 +2,17 @@
 pub(super) mod basis;
 mod connected;
 mod ea;
+mod ea_spherical;
 mod magnetic;
 pub(super) mod moments;
 mod wick;
 
-use super::{basis::Basis, hbar::RadialHBar, sector_2p2h::Sector, solver, EeRoot, EeSector};
+use super::{
+    basis::Basis, ea::EaHRows, hbar::RadialHBar, sector_2p2h::Sector, solver, EeRoot, EeSector,
+};
 use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::cc::tensor::hat;
-use anyhow::{ensure, Result};
+use anyhow::{anyhow, ensure, Result};
 use basis::{triples, Triple};
 pub use ea::EaTriples;
 use moments::{Deexcitation, GroundMoments, LeftMoments};
@@ -17,8 +20,8 @@ use moments::{Deexcitation, GroundMoments, LeftMoments};
 use rayon::prelude::*;
 use std::sync::{Arc, OnceLock};
 
-/// Additive excitation-energy corrections in Hartree, using the literal
-/// commutators with the second-order ground triples and relaxed SD amplitudes.
+/// Additive excitation-energy corrections in Hartree, using the normal-ordered
+/// connected commutators with the second-order ground triples and relaxed SD amplitudes.
 #[derive(Debug, Default, Clone, Copy)]
 pub struct EeTriples {
     /// Excited-state triples contribution.
@@ -31,17 +34,46 @@ pub struct EeTriples {
     pub total: f64,
 }
 
-/// State-independent scalar amplitudes in radial coordinates.
-pub(super) struct CoreTriples {
+/// Lazily prepared triples data shared by roots of one CCSD reference.
+pub(super) struct CoreTriples<'a> {
     key: u64,
+    ea_state: OnceLock<Result<ea_spherical::EaCoreTriples>>,
+    ea_relax: OnceLock<(Sector<'a>, Arc<EaHRows>)>,
+    state: OnceLock<Result<CoreTriplesState>>,
+}
+
+/// State-independent scalar amplitudes in radial coordinates.
+struct CoreTriplesState {
     particles: Vec<Triple>,
     particles_energies: Vec<(usize, f64)>,
     holes: Vec<Triple>,
     scalar: Basis,
     t3: Vec<Vec<(usize, f64)>>,
     dt: Vec<f64>,
+    core_energy_relax: f64,
     t2: Vec<f64>,
     contractions: OnceLock<connected::Contractions>,
+}
+
+/// Disconnected closed-shell core triples energy shift `⟨0|H̄ δT|0⟩` in Hartree.
+pub(super) fn core_energy_relax(h: &RadialHBar<'_>, scalar: &Basis, dt: &[f64]) -> f64 {
+    if dt.is_empty() {
+        return 0.0;
+    }
+    let ns = scalar.singles.len();
+    let s: f64 = scalar
+        .singles
+        .iter()
+        .zip(&dt[..ns])
+        .map(|(s, &v)| hat(h.cs.orbs[s.i].j) * h.f(s.i, s.a) * v)
+        .sum();
+    let d: f64 = scalar
+        .doubles
+        .iter()
+        .zip(&dt[ns..])
+        .map(|(d, &v)| hat(d.jh as f64) * h.ladders.oovv(d.jh, d.i, d.j, d.a, d.b) * v)
+        .sum();
+    s + d
 }
 
 fn parity_energy(cs: &CoulombSpace, t: &Triple) -> (usize, f64) {
@@ -51,18 +83,73 @@ fn parity_energy(cs: &CoulombSpace, t: &Triple) -> (usize, f64) {
     )
 }
 
-impl CoreTriples {
-    pub(super) fn new(h: Arc<RadialHBar<'_>>) -> Result<Self> {
+impl<'a> CoreTriples<'a> {
+    pub(super) fn new(h: Arc<RadialHBar<'a>>) -> Result<Self> {
+        Ok(Self {
+            key: h.key,
+            ea_state: OnceLock::new(),
+            ea_relax: OnceLock::new(),
+            state: OnceLock::new(),
+        })
+    }
+
+    fn ea_state<'c>(&'c self, h: &Arc<RadialHBar<'a>>) -> Result<&'c ea_spherical::EaCoreTriples> {
+        ensure!(self.key == h.key, "triples belong to another CCSD reference");
+        self.ea_state
+            .get_or_init(|| ea_spherical::EaCoreTriples::new(h))
+            .as_ref()
+            .map_err(|err| anyhow!("{err:#}"))
+    }
+
+    fn ea_relax<'c>(&'c self, h: &Arc<RadialHBar<'a>>) -> &'c (Sector<'a>, Arc<EaHRows>) {
+        self.ea_relax.get_or_init(|| (Sector::build(h.clone(), 0, 0), Arc::new(EaHRows::new(h))))
+    }
+
+    #[cfg(test)]
+    pub(in crate::dcb::cc) fn ea_core_dt(&self, h: &Arc<RadialHBar<'a>>) -> Result<Vec<f64>> {
+        Ok(self.ea_state(h)?.dt.clone())
+    }
+
+    #[cfg(test)]
+    pub(in crate::dcb::cc) fn ea_core_energy_relax(&self, h: &Arc<RadialHBar<'a>>) -> Result<f64> {
+        Ok(self.ea_state(h)?.core_energy_relax)
+    }
+
+    #[cfg(test)]
+    pub(in crate::dcb::cc) fn state_dt(&self, h: &Arc<RadialHBar<'a>>) -> Result<Vec<f64>> {
+        Ok(self.state(h)?.dt.clone())
+    }
+
+    #[cfg_attr(not(test), allow(dead_code))]
+    fn state<'c>(&'c self, h: &Arc<RadialHBar<'a>>) -> Result<&'c CoreTriplesState> {
+        ensure!(self.key == h.key, "triples belong to another CCSD reference");
+        self.state
+            .get_or_init(|| CoreTriplesState::new(h))
+            .as_ref()
+            .map_err(|err| anyhow!("{err:#}"))
+    }
+}
+
+fn spin_orbitals(cs: &CoulombSpace, indices: &[usize]) -> usize {
+    indices.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum()
+}
+
+impl CoreTriplesState {
+    fn new(h: &Arc<RadialHBar<'_>>) -> Result<Self> {
         let cs = h.cs;
-        let holes = triples(cs, &cs.core_indices);
-        let particles = triples(cs, &cs.virt_indices);
+        let holes = if spin_orbitals(cs, &cs.core_indices) >= 3 {
+            triples(cs, &cs.core_indices)
+        } else {
+            Vec::new()
+        };
+        let particles = if holes.is_empty() { Vec::new() } else { triples(cs, &cs.virt_indices) };
         let particles_energies: Vec<_> = particles.iter().map(|p| parity_energy(cs, p)).collect();
         let (scalar, t3, dt) = if holes.is_empty() || particles.is_empty() {
             (Basis::new(cs, 0, 0), Vec::new(), Vec::new())
         } else {
             let even = Sector::build(h.clone(), 0, 0);
-            let ground = GroundMoments::new(&h);
-            let deexc = Deexcitation::new(&h, &even.basis);
+            let ground = GroundMoments::new(h);
+            let deexc = Deexcitation::new(h, &even.basis);
             let groups: Vec<_> = holes.chunk_by(|a, b| a.shells == b.shells).collect();
             // Accumulate shell groups in their enumeration order on native and WASM.
             #[cfg(not(target_arch = "wasm32"))]
@@ -111,26 +198,27 @@ impl CoreTriples {
             let dt = solver::linear(&even.basis.diagonal, &rhs, 1e-14, |x| even.apply(x))?;
             (even.basis, t3, dt)
         };
+        let core_energy_relax = core_energy_relax(h, &scalar, &dt);
         let mut t2 = Vec::with_capacity(scalar.doubles.len());
         for d in &scalar.doubles {
             let fac = hat(d.jp as f64);
             t2.push(fac * h.ladders.t2(d.jp, d.a, d.b, d.i, d.j));
         }
         Ok(Self {
-            key: h.key,
             particles,
             particles_energies,
             holes,
             scalar,
             t3,
             dt,
+            core_energy_relax,
             t2,
             contractions: OnceLock::new(),
         })
     }
 }
 
-impl EeSector<'_> {
+impl<'a> EeSector<'a> {
     /// First-order triples shifts for a biorthogonal root outside 0⁺.
     ///
     /// The input must come from this sector and reference. As with
@@ -155,11 +243,15 @@ impl EeSector<'_> {
         Ok(())
     }
 
-    pub(super) fn triples_with_core(&self, root: &EeRoot, core: &CoreTriples) -> Result<EeTriples> {
+    pub(super) fn triples_with_core(
+        &self,
+        root: &EeRoot,
+        core: &CoreTriples<'a>,
+    ) -> Result<EeTriples> {
         self.check_triples_root(root)?;
         let b = &self.inner.basis;
         let h = &self.inner.hbar;
-        ensure!(core.key == h.key, "triples belong to another CCSD reference");
+        let core = core.state(h)?;
         if core.holes.is_empty() || core.particles.is_empty() {
             return Ok(EeTriples::default());
         }

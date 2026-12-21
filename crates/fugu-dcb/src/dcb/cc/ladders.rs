@@ -680,6 +680,82 @@ impl<'a> Ladders<'a> {
         for c in &p.coulomb {
             c.apply(&input, &mut output, count, transpose, &mut scratch);
         }
+        if let Some(term) = self.cc.hbar.t1_coul.signed_k1().filter(|t| !t.is_zero()) {
+            for (dst_idx, dst) in p.ordered.iter().enumerate() {
+                let ms = &self.cs.virt_by_kap[&dst.first];
+                let ns = &self.cs.virt_by_kap[&dst.second];
+                let (lm, ln) = (self.cs.orbs[ms[0]].l, self.cs.orbs[ns[0]].l);
+                for (src_idx, src) in p.ordered.iter().enumerate() {
+                    let rs = &self.cs.virt_by_kap[&src.first];
+                    let ss = &self.cs.virt_by_kap[&src.second];
+                    if (lm + self.cs.orbs[rs[0]].l).is_multiple_of(2)
+                        || (ln + self.cs.orbs[ss[0]].l).is_multiple_of(2)
+                    {
+                        continue;
+                    }
+                    let Some(&w) = self
+                        .racah
+                        .coefficients(self.cs, [ms[0], ns[0], rs[0], ss[0]], p.particles.j)
+                        .get(1)
+                    else {
+                        continue;
+                    };
+                    let scale = w * term.coupling;
+                    if scale == 0.0 {
+                        continue;
+                    }
+                    let u_mr =
+                        Mat::from_fn(rs.len(), ms.len(), |r, m| term.reduced_me(ms[m], rs[r]));
+                    let u_ns =
+                        Mat::from_fn(ns.len(), ss.len(), |n, s| term.reduced_me(ns[n], ss[s]));
+                    if !transpose {
+                        let x_blk = &input[src_idx];
+                        let y_blk = &mut output[dst_idx];
+                        for h in 0..count {
+                            let mut mid = Mat::zeros(ns.len(), rs.len());
+                            gemm(
+                                mid.as_mut(),
+                                Accum::Replace,
+                                u_ns.as_ref(),
+                                x_blk.as_ref().subcols(h * src.nr, src.nr),
+                                1.0,
+                                Par::Seq,
+                            );
+                            gemm(
+                                y_blk.as_mut().subcols_mut(h * dst.nr, dst.nr),
+                                Accum::Add,
+                                mid.as_ref(),
+                                u_mr.as_ref(),
+                                scale,
+                                Par::Seq,
+                            );
+                        }
+                    } else {
+                        let x_blk = &input[dst_idx];
+                        let y_blk = &mut output[src_idx];
+                        for h in 0..count {
+                            let mut mid = Mat::zeros(ss.len(), ms.len());
+                            gemm(
+                                mid.as_mut(),
+                                Accum::Replace,
+                                u_ns.as_ref().transpose(),
+                                x_blk.as_ref().subcols(h * dst.nr, dst.nr),
+                                1.0,
+                                Par::Seq,
+                            );
+                            gemm(
+                                y_blk.as_mut().subcols_mut(h * src.nr, src.nr),
+                                Accum::Add,
+                                mid.as_ref(),
+                                u_mr.as_ref().transpose(),
+                                scale,
+                                Par::Seq,
+                            );
+                        }
+                    }
+                }
+            }
+        }
         for (b, block) in p.ordered.iter().zip(output) {
             for &(pair, flat, w) in &b.map {
                 let (r, s) = (flat / b.ns, flat % b.ns);
