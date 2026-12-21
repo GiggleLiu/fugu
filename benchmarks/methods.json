@@ -228,5 +228,15 @@
     "display_name": "CCSD linear response",
     "description": "Computes the response of the closed-shell coupled-cluster ground state including amplitude relaxation.",
     "role": "method"
+  },
+  "time_domain_schrodinger": {
+    "display_name": "Time-domain Schrödinger propagator",
+    "description": "Integrates the time-dependent few-level Schrödinger equation for coherent atom-laser pulse evolution.",
+    "role": "method"
+  },
+  "lindblad_master_equation": {
+    "display_name": "Lindblad master equation",
+    "description": "Integrates the Gorini–Kossakowski–Sudarshan–Lindblad master equation with spontaneous decay, blackbody leakage, and pure dephasing.",
+    "role": "method"
   }
 }

@@ -199,6 +199,8 @@ jobs:
               const tH = call({ op: "transition", species: "1H", state1: "1S1/2", state2: "2P3/2", intensity_w_cm2: 10.0 });
               const tSrRyd = call({ op: "transition", species: "88Sr", state1: "5_3P1", state2: "50_3S1" });
               const tSrLow = call({ op: "transition", species: "88Sr", state1: "5_1S0", state2: "5_1P1" });
+              const pPulse = call({ op: "pulse", species: "87Sr", lower: "5_1S0", upper: "5_3P0", omega_mhz: 0.1, duration_us: 5.0, samples: 21 });
+              const pPulseBlk = call({ op: "pulse", species: "88Sr", lower: "5_3P1", upper: "70_3S1", n_atoms: 2, r_um: 5.0, omega_mhz: 2.0, duration_us: 0.1768, include_decay: true, samples: 21 });
               const badOp = call({ op: "coherence", species: "87Sr" });
               const badSurf = call({ op: "pair", species: "87Rb", n: 70, l: 0, j: 0.5, steps: 3, surface_z_um: 5.0 });
               if (
@@ -208,10 +210,12 @@ jobs:
                 !r.ok || Math.abs(r.level.energy_cm - 50390.58279) >= 0.005 ||
                 !tH.ok || Math.abs(tH.result.wavelength_nm - 121.567) >= 0.05 ||
                 !tSrRyd.ok || !(tSrRyd.result.wavelength_nm > 300.0) ||
+                !pPulse.ok || !(pPulse.result.final_populations[1] > 0.999) ||
+                !pPulseBlk.ok || !(pPulseBlk.result.two_atom.bell_w_fidelity > 0.99) ||
                 tSrLow.ok !== false ||
                 badOp.ok !== false || badSurf.ok !== false
               ) {
-                console.error("WASM smoke failed:", { a, p, p3, r, tH, tSrRyd, tSrLow, badOp, badSurf });
+                console.error("WASM smoke failed:", { a, p, p3, r, tH, tSrRyd, tSrLow, pPulse, pPulseBlk, badOp, badSurf });
                 process.exit(1);
               }
               console.log("WASM smoke OK: 28 isotopes, 87Sr alpha(813.427 nm) =", p.result.alpha_scalar_au.toFixed(2), "a0^3, 1H Ly-a =", tH.result.wavelength_nm.toFixed(3), "nm");

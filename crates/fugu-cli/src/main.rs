@@ -606,6 +606,75 @@ pub(crate) enum Commands {
         #[arg(long)]
         output: Option<PathBuf>,
     },
+    /// Time-domain 1-2 atom Schrödinger or Lindblad laser pulse dynamics simulator
+    Pulse {
+        /// Isotope name (e.g. 87Rb, 87Sr); omitted when using --pulse-json
+        species: Option<String>,
+        /// Lower single-atom state (e.g. 5S1/2, 5_1S0)
+        lower: Option<String>,
+        /// Upper single-atom state (e.g. 5P3/2, 70S1/2, 5_3P0)
+        upper: Option<String>,
+        /// Number of atoms (1 or 2)
+        #[arg(long, default_value_t = 1)]
+        atoms: usize,
+        /// Interatomic separation R in um for 2-atom Rydberg interaction V(R)
+        #[arg(long)]
+        r: Option<f64>,
+        /// Explicit two-atom interaction shift V_rr/h in MHz (overrides pair solver)
+        #[arg(long, allow_hyphen_values = true)]
+        v_rr: Option<f64>,
+        /// Peak Rabi frequency Omega / (2 pi) in MHz
+        #[arg(long)]
+        omega: Option<f64>,
+        /// Laser intensity in W/cm^2 (alternative to --omega)
+        #[arg(long)]
+        intensity: Option<f64>,
+        /// Static upper-state detuning Delta / (2 pi) in MHz
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
+        detuning: f64,
+        /// Linear frequency chirp in MHz / us
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
+        chirp: f64,
+        /// Initial optical phase in radians
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
+        phase: f64,
+        /// Relative phase of the second Ramsey pulse in radians
+        #[arg(long, default_value_t = 0.0, allow_hyphen_values = true)]
+        phase2: f64,
+        /// Pulse envelope: square, gaussian, blackman, or sin2
+        #[arg(long, default_value = "square")]
+        envelope: String,
+        /// Pulse duration in us (per pulse for Ramsey; ignored for CZ)
+        #[arg(long, default_value_t = 1.0)]
+        duration: f64,
+        /// Sequence preset: single, ramsey, or cz
+        #[arg(long, default_value = "single")]
+        sequence: String,
+        /// Free-evolution wait time in us for --sequence ramsey
+        #[arg(long)]
+        wait: Option<f64>,
+        /// Include spontaneous and BBR decay from compute_lifetime
+        #[arg(long)]
+        decay: bool,
+        /// Blackbody temperature in K when --decay is enabled
+        #[arg(long, default_value_t = 300.0)]
+        temp: f64,
+        /// Pure dephasing rate gamma_phi in us^-1 (T2* = 1 / gamma_phi)
+        #[arg(long, default_value_t = 0.0)]
+        dephasing: f64,
+        /// Explicit upper-state decay/leakage rate in us^-1 (overrides lifetime lookup)
+        #[arg(long)]
+        gamma_decay: Option<f64>,
+        /// Number of output time samples (>= 2)
+        #[arg(long, default_value_t = 101)]
+        samples: usize,
+        /// Propagator mode: auto, schrodinger, or lindblad
+        #[arg(long, default_value = "auto")]
+        mode: String,
+        /// Path to a custom PulseProblem JSON schedule
+        #[arg(long)]
+        pulse_json: Option<PathBuf>,
+    },
     /// Emit machine-readable CLI contract metadata for manual generation
     Reference,
 }
@@ -796,6 +865,7 @@ fn main() -> Result<()> {
         | Commands::Stark { .. }
         | Commands::Zeeman { .. } => commands::fields::run(&cli, cache),
         Commands::Pair { .. } | Commands::Forster { .. } => commands::pair::run(&cli, cache),
+        Commands::Pulse { .. } => commands::pulse::run(&cli, cache),
         Commands::Dcb { .. } | Commands::Ritz { .. } | Commands::Solve { .. } => {
             commands::dcb::run(&cli)
         }
