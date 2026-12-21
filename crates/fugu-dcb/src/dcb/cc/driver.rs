@@ -175,6 +175,10 @@ pub struct CcReport {
     pub field_methods: BTreeMap<String, Vec<Method>>,
     pub z: u32,
     pub mass_number: Option<u32>,
+    #[serde(default)]
+    pub recoil_mode: RecoilMode,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recoil_mass_amu: Option<f64>,
     pub ion_charge: u32,
     pub sector_kind: CcSectorKind,
     pub active_core_electrons: usize,
@@ -392,7 +396,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
         &prefix,
         &(env!("CARGO_PKG_VERSION"), cfg, recoil_mass_amu),
         true,
-        |_| true,
+        |r: &CcReport| r.recoil_mode == cfg.recoil && r.recoil_mass_amu == recoil_mass_amu,
         || compute_cc_properties(cfg),
     )
 }
@@ -690,11 +694,15 @@ fn compute_cc_properties_inner(
                 w, df.cfg.r_max, CC_BOX_WARN_EDGE_WEIGHT
             )
         });
+    let (recoil_mode, _) = df.correlated_recoil();
+    let recoil_mass_amu = (recoil_mode != RecoilMode::None).then_some(df.cfg.nuclear_mass_amu);
     let mut report = CcReport {
         methods: vec![Method::Ccsd],
         field_methods: BTreeMap::new(),
         z: cfg.z,
         mass_number: cfg.mass_number,
+        recoil_mode,
+        recoil_mass_amu,
         ion_charge: cfg.ion_charge,
         sector_kind,
         active_core_electrons: cs

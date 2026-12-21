@@ -22,7 +22,31 @@ fn test_dcb_cc_report_and_error_contract() {
     assert_eq!(report["sector_kind"], sector);
     assert_eq!(report["method"], serde_json::json!(["ccsd"]));
     assert_eq!(report["mass_number"].as_u64(), Some(mass.parse().unwrap()));
+    assert_eq!(report["recoil_mode"], "RelativisticShabaev");
+    assert!((report["recoil_mass_amu"].as_f64().unwrap() - 7.016_003_434).abs() < 1e-5);
     assert_eq!(report["n_fno"], 2);
+    let no_recoil_cc = run_json(&[
+        "dcb",
+        "--z",
+        z,
+        "--mass-number",
+        mass,
+        "--cc",
+        "--no-recoil",
+        "--no-pol",
+        "--no-relaxed",
+        "--l-max",
+        l,
+        "--n-virt",
+        "2",
+        "--n-spans",
+        "20",
+        "--r-max",
+        radius,
+    ]);
+    assert_eq!(no_recoil_cc["recoil_mode"], "None");
+    assert!(no_recoil_cc["recoil_mass_amu"].is_null());
+    assert_ne!(no_recoil_cc["states"][0]["energy_au"], report["states"][0]["energy_au"]);
     assert!(report["core_corr_au"].as_f64().unwrap() < 0.0);
     let states = report["states"].as_array().unwrap();
     let transitions = report["transitions"].as_array().unwrap();
@@ -112,6 +136,7 @@ fn test_dcb_cc_c6_budget_failure_and_recovery() {
     let report = run_json(base);
     assert_eq!(report["method"], serde_json::json!(["ccsd", "ccsd_response", "casimir_polder"]));
     assert_eq!(report["basis"]["recoil"], "RelativisticShabaev");
+    assert!((report["basis"]["recoil_mass_amu"].as_f64().unwrap() - 4.0026).abs() < 1e-3);
     assert_eq!(report["atom1"], report["atom2"]);
     let atom = &report["atom1"];
     // For two electrons EE-EOM and CCSD response agree in the same basis.
@@ -125,6 +150,7 @@ fn test_dcb_cc_c6_budget_failure_and_recovery() {
     assert!(fine > 0. && coarse > 0. && (spread - (fine - coarse).abs()).abs() < 1e-14);
     let no_recoil = run_json(&[base, &["--no-recoil"]].concat());
     assert_eq!(no_recoil["basis"]["recoil"], "None");
+    assert!(no_recoil["basis"]["recoil_mass_amu"].is_null());
     assert_ne!(no_recoil["c6_au"], report["c6_au"]);
     assert_eq!(report["uncertainty_status"], "unavailable");
     assert_eq!(report["model_discrepancy_status"], "model_discrepancy_unquantified");
