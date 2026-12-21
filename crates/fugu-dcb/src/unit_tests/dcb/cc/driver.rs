@@ -524,8 +524,8 @@ fn test_correlated_breit_driver_propagation_and_workspace_estimates() -> Result<
         }
     }
 
-    // 1b. Large-grid Coulomb-only preflight must still bound the 5 `nq x nq` matrices per kappa
-    //     in `KapDensityGram` (~114 MiB alone for He l_max=1, n_spans=100) and reject a 100 MiB budget.
+    // 1b. Large-grid Coulomb-only preflight must bound retained DF radial tables, `KapDensityGram`,
+    //     and concurrent per-multipole EVD matrices (~350 MiB for He l_max=1, n_spans=100).
     let he_large_grid = CcConfig {
         z: 2,
         mass_number: Some(4),
@@ -536,12 +536,12 @@ fn test_correlated_breit_driver_propagation_and_workspace_estimates() -> Result<
         ..Default::default()
     };
     let tight_budget =
-        ResourceBudget { memory_limit_bytes: 100 * 1024 * 1024, wall_timeout_ms: None };
+        ResourceBudget { memory_limit_bytes: 300 * 1024 * 1024, wall_timeout_ms: None };
     let props_large = estimate_cc_properties_workspace(&he_large_grid)?;
     let disp_large = estimate_cc_dispersion_workspace(&he_large_grid)?;
     assert!(
-        props_large.total_bytes > 150 * 1024 * 1024 && disp_large.total_bytes > 150 * 1024 * 1024,
-        "expected Coulomb-only large-grid preflight > 150 MiB, got props={} MiB disp={} MiB",
+        props_large.total_bytes > 350 * 1024 * 1024 && disp_large.total_bytes > 350 * 1024 * 1024,
+        "expected Coulomb-only large-grid preflight > 350 MiB, got props={} MiB disp={} MiB",
         props_large.total_bytes / (1024 * 1024),
         disp_large.total_bytes / (1024 * 1024)
     );

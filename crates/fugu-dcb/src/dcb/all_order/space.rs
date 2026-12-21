@@ -4,7 +4,7 @@ use super::*;
 use crate::dcb::breit::{gaunt_reduced_spinor_ang, spinor_phase_sl, BreitMode};
 use crate::linalg::{
     mat_col_as_slice, mat_col_as_slice_mut, matmul, matmul_tr_a, matmul_tr_a_add, matmul_tr_b,
-    matmul_tr_b_add, symmetric_eigen,
+    matmul_tr_b_add, symmetric_eigen_presym, symmetrize_in_place,
 };
 
 type BFactorTable = Vec<Option<Vec<f64>>>;
@@ -78,15 +78,18 @@ fn normalize_columns_in_place(mat: &mut Mat<f64>) {
     }
 }
 
-fn basis_from_gram(gram: &Mat<f64>, tol: f64) -> Mat<f64> {
-    if gram.nrows() == 0 {
+fn basis_from_gram(mut gram: Mat<f64>, tol: f64) -> Mat<f64> {
+    let n = gram.nrows();
+    if n == 0 {
         return Mat::zeros(0, 0);
     }
-    let (eig, vecs) = symmetric_eigen(gram);
+    symmetrize_in_place(&mut gram);
+    let (eig, vecs) = symmetric_eigen_presym(&gram);
+    drop(gram);
     let cutoff = eig.iter().copied().fold(0.0_f64, f64::max) * tol;
     let mut kept: Vec<_> = (0..eig.len()).filter(|&i| eig[i] > cutoff).collect();
     kept.sort_by(|&a, &b| eig[b].total_cmp(&eig[a]));
-    Mat::from_fn(gram.nrows(), kept.len(), |r, c| vecs[(r, kept[c])])
+    Mat::from_fn(n, kept.len(), |r, c| vecs[(r, kept[c])])
 }
 
 fn project_pair_rows(factors: &Mat<f64>, tol: f64, normalize: bool) -> Mat<f64> {
@@ -96,8 +99,10 @@ fn project_pair_rows(factors: &Mat<f64>, tol: f64, normalize: bool) -> Mat<f64> 
     // For small active spaces the pair Gram is substantially smaller than the radial Gram.
     let pair_gram = !normalize && factors.ncols() < factors.nrows();
     if pair_gram {
-        let gram = matmul_tr_a(factors, factors);
-        let (eig, vecs) = symmetric_eigen(&gram);
+        let mut gram = matmul_tr_a(factors, factors);
+        symmetrize_in_place(&mut gram);
+        let (eig, vecs) = symmetric_eigen_presym(&gram);
+        drop(gram);
         let cutoff = eig.iter().copied().fold(0.0_f64, f64::max) * tol;
         let mut kept: Vec<_> = (0..eig.len()).filter(|&i| eig[i] > cutoff).collect();
         kept.sort_by(|&a, &b| eig[b].total_cmp(&eig[a]));
@@ -121,7 +126,7 @@ fn project_pair_rows(factors: &Mat<f64>, tol: f64, normalize: bool) -> Mat<f64> 
     } else {
         matmul_tr_b(factors, factors)
     };
-    let basis = basis_from_gram(&gram, tol);
+    let basis = basis_from_gram(gram, tol);
     if basis.ncols() == 0 {
         return Mat::zeros(0, factors.ncols());
     }
@@ -265,10 +270,8 @@ fn breit_pair_factors(
         }
     }
 
-    let basis_pos = basis_from_gram(&gram_pos, rank_tol);
-    let basis_neg = basis_from_gram(&gram_neg, rank_tol);
-    drop(gram_pos);
-    drop(gram_neg);
+    let basis_pos = basis_from_gram(gram_pos, rank_tol);
+    let basis_neg = basis_from_gram(gram_neg, rank_tol);
     let (r_pos, r_neg) = (basis_pos.ncols(), basis_neg.ncols());
     if r_pos + r_neg == 0 {
         return (table, 0, 0);
@@ -701,10 +704,15 @@ impl CoulombSpace {
                     return (table, 0usize);
                 }
 
-                // Exact Gram matrix `G = L_k^T S_R L_k` -> optimal pair-density subspace `Q_kept`
+                // Exact Gram matrix `G = L_k^T S_R L_k` -> optimal pair-density subspace `Q_kept`.
+                // Drop each dense intermediate immediately so peak memory stays bounded by one EVD.
                 let sr_l = crate::linalg::matmul(&s_r, l_mat);
-                let g_raw = crate::linalg::matmul_tr_a(l_mat, &sr_l);
-                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&g_raw);
+                drop(s_r);
+                let mut g_raw = crate::linalg::matmul_tr_a(l_mat, &sr_l);
+                drop(sr_l);
+                symmetrize_in_place(&mut g_raw);
+                let (eig_vals, eig_vecs) = symmetric_eigen_presym(&g_raw);
+                drop(g_raw);
                 let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
                 let cut = lam_max * (kernel_rank_tol * 1.0e-2);
                 let mut kept: Vec<(f64, usize)> = eig_vals
@@ -724,7 +732,9 @@ impl CoulombSpace {
                         q_kept[(row, col)] = eig_vecs[(row, ev_idx)];
                     }
                 }
+                drop(eig_vecs);
                 let p_eff = crate::linalg::matmul(l_mat, &q_kept); // nq x r_eff
+                drop(q_kept);
 
                 // Project each allowed channel pair `(c1, c2)` in cache-sized blocks (`nq x nb`)
                 for (c1, c2, ck) in active_blocks {

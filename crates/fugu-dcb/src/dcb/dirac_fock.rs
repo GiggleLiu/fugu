@@ -848,13 +848,15 @@ impl DiracFockAtom {
         (0..=k_max)
             .into_par_iter()
             .map(|k| {
-                let kernel = self
-                    .b_w
-                    .get(k)
-                    .cloned()
-                    .unwrap_or_else(|| self.grid.weighted_breit_retardation_kernel(k));
-                let scaled = Mat::from_fn(nq, nq, |i, j| kernel[(i, j)] / (scale[i] * scale[j]));
-                let (eig, vecs) = crate::linalg::symmetric_eigen(&scaled);
+                let mut scaled = if let Some(kernel) = self.b_w.get(k) {
+                    Mat::from_fn(nq, nq, |i, j| kernel[(i, j)] / (scale[i] * scale[j]))
+                } else {
+                    let kernel = self.grid.weighted_breit_retardation_kernel(k);
+                    Mat::from_fn(nq, nq, |i, j| kernel[(i, j)] / (scale[i] * scale[j]))
+                };
+                crate::linalg::symmetrize_in_place(&mut scaled);
+                let (eig, vecs) = crate::linalg::symmetric_eigen_presym(&scaled);
+                drop(scaled);
                 let cutoff = eig.iter().map(|x| x.abs()).fold(0.0_f64, f64::max) * rank_tol;
                 let factors = |sign: f64| {
                     let kept: Vec<_> =
@@ -890,13 +892,15 @@ impl DiracFockAtom {
         (0..=k_max)
             .into_par_iter()
             .map(|k| {
-                let gk = if k < self.g_w.len() {
-                    self.g_w[k].clone()
+                let mut scaled = if let Some(gk) = self.g_w.get(k) {
+                    Mat::from_fn(nq, nq, |i, j| gk[(i, j)] / (scale[i] * scale[j]))
                 } else {
-                    self.grid.weighted_coulomb_kernel(k)
+                    let gk = self.grid.weighted_coulomb_kernel(k);
+                    Mat::from_fn(nq, nq, |i, j| gk[(i, j)] / (scale[i] * scale[j]))
                 };
-                let scaled = Mat::from_fn(nq, nq, |i, j| gk[(i, j)] / (scale[i] * scale[j]));
-                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&scaled);
+                crate::linalg::symmetrize_in_place(&mut scaled);
+                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen_presym(&scaled);
+                drop(scaled);
                 let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
                 let cut = lam_max * rank_tol;
                 let mut kept: Vec<(f64, usize)> = eig_vals

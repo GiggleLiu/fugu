@@ -144,12 +144,15 @@ pub fn current_peak_rss_bytes() -> Option<u64> {
 
 /// Estimate radial-kernel and orbital-factor peak workspace bytes for `CoulombSpace::build`.
 ///
-/// Accounts for retained factor storage plus the peak temporary projection workspace across the
-/// two sequential phases of `CoulombSpace::build_from_parts`:
+/// Accounts for retained Dirac-Fock radial data (`g_w`, `b_w`, positive-energy spinor tables, and
+/// low-rank radial factors), retained `b_tensors` factor storage, and the peak temporary projection
+/// workspace across the two sequential phases of `CoulombSpace::build_from_parts`:
 /// 1. Pure-Coulomb construction: per-`kappa` `KapDensityGram` (`5 * channels * nq^2`), concurrent
-///    multipole `S_R`/EVD buffers (`2 * channels * nq^2`), and pair-block buffers (`r_blk`).
+///    multipole EVD (`g_raw`, `SelfAdjointEigen::U`, and eigenvector copy = `3 * channels * nq^2`
+///    after dropping `s_r` and `sr_l` and symmetrizing in place), plus pair-block buffers (`r_blk`).
 /// 2. Correlated static Breit projection (after `kap_grams` is dropped): concurrent streaming
-///    pair-block buffers and `O(rank^2)` radial Gram + eigensolver workspaces in `breit_pair_factors`.
+///    pair-block buffers and in-place `basis_from_gram` EVD workspaces (`3 * rank^2` per multipole:
+///    `gram`, `SelfAdjointEigen::U`, and eigenvector copy).
 pub(super) fn estimate_radial_and_factor_bytes(
     breit: crate::dcb::breit::BreitMode,
     channels: u64,
@@ -161,28 +164,32 @@ pub(super) fn estimate_radial_and_factor_bytes(
     let breit_multipoles = channels.saturating_add(1);
     let max_per_kap = orbitals.div_ceil(channels.max(1));
     let (radial_kernels, factor_num, factor_den, breit_block_mult, breit_gram_mult) = match breit {
-        // With lazy bare `b_vv` packing, CC spaces only hold `b_tensors` (parity-allowed pairs
-        // ~ orbitals^2 / 2, compressed rank <= grid_points / 2; 1/2 gives a conservative 2x bound).
-        BreitMode::None => (channels, 1u64, 2u64, 0u64, 0u64),
-        // GauntOnly: both parities populate `b_tensors` (~5/9 * orbs^2 * nq) plus streaming
-        // pair-block buffers (<= 3*nq) and Gram + eigenvectors = 2 * (2*nq)^2 = 8*nq^2 per multipole.
-        BreitMode::GauntOnly => (channels.saturating_add(2), 5u64, 9u64, 3u64, 8u64),
-        // FullStaticBreit: both parities + retardation in `b_tensors` (~3/5 * orbs^2 * nq) plus
-        // streaming pair-block buffers (<= 4*nq) and Gram + eigenvectors = 20*nq^2 per multipole.
+        // Retained DF `g_w` (channels) + spinor spectrum (~3*channels) + `l_factors` (channels).
+        // With lazy bare `b_vv` packing, CC spaces only retain `b_tensors` (parity/triangle-filtered
+        // pairs with compressed rank <= nq/2).
+        BreitMode::None => (channels.saturating_mul(5), 2u64, 5u64, 0u64, 0u64),
+        // GauntOnly: adds `l_factors` up to `k_max_int + 1` (`+2`), both parities in `b_tensors`,
+        // streaming pair-block buffers (<= 3*nq), and `3 * (2*nq)^2 = 12*nq^2` EVD per multipole.
+        BreitMode::GauntOnly => {
+            (channels.saturating_mul(5).saturating_add(2), 4u64, 9u64, 3u64, 12u64)
+        }
+        // FullStaticBreit: adds `b_w` + retardation factors (`+2*channels + 1`), both parities +
+        // retardation in `b_tensors`, streaming block buffers (<= 4*nq), and worst-case EVD
+        // `3 * (2*nq + p)^2 + m^2 <= 27*nq^2` (`p + m <= nq`) per multipole.
         BreitMode::FullStaticBreit => {
-            (channels.saturating_mul(2).saturating_add(3), 3u64, 5u64, 4u64, 20u64)
+            (channels.saturating_mul(7).saturating_add(3), 1u64, 2u64, 4u64, 27u64)
         }
     };
     let radial_bytes = product(&[radial_kernels, grid_points, grid_points]);
     let factor_storage_bytes = product(&[channels, orbitals, orbitals, grid_points])
         .saturating_mul(factor_num)
         / factor_den;
-    // Phase 1 (pure-Coulomb): 5 `nq x nq` matrices per kappa in `KapDensityGram`, plus ~2 `nq x nq`
-    // (`s_r`, `sr_l`/`g_raw`/`eig_vecs`) and pair-block buffer `r_blk` per concurrent multipole.
+    // Phase 1 (pure-Coulomb): 5 `nq x nq` matrices per kappa in `KapDensityGram`, plus 3 `nq x nq`
+    // (`g_raw` + `SelfAdjointEigen::U` + `eig_vecs` after dropping `s_r`/`sr_l`) and `r_blk` per k.
     let coulomb_block_bytes = product(&[channels, max_per_kap, max_per_kap, grid_points]);
-    let coulomb_gram_bytes = product(&[channels, 7, grid_points, grid_points]);
+    let coulomb_gram_bytes = product(&[channels, 8, grid_points, grid_points]);
     let coulomb_proj_bytes = coulomb_block_bytes.saturating_add(coulomb_gram_bytes);
-    // Phase 2 (Breit, after `kap_grams` is dropped): streaming block and radial Gram workspaces.
+    // Phase 2 (Breit, after `kap_grams` is dropped): streaming block and radial Gram EVD workspaces.
     let breit_block_bytes =
         product(&[breit_multipoles, breit_block_mult, max_per_kap, max_per_kap, grid_points]);
     let breit_gram_bytes = product(&[breit_multipoles, breit_gram_mult, grid_points, grid_points]);
