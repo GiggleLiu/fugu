@@ -240,7 +240,7 @@ fn test_helium_excited_fci_finite_field() {
     let mut max_error: f64 = 0.0;
     for &(j, parity, index, name) in &LEVELS[..3] {
         let sector = seed.with_symmetry(j, parity).unwrap();
-        let roots = sector.solve(index + 1, 1e-13).unwrap();
+        let roots = sector.solve(index + 1, 1e-14).unwrap();
         let root = &roots[index];
         let electric = EeElectric::new(&sector, root).unwrap();
         for (m, (even, energies, d)) in fci.iter().enumerate().take(j + 1) {

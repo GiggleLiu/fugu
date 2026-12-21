@@ -260,8 +260,12 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
     let orbitals = occupied_orbitals
         .saturating_add(channels.saturating_mul(retained.saturating_add(1).max(24)));
     let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
-    let radial_bytes = product(&[channels, grid_points, grid_points]);
-    let factor_bytes = product(&[channels, orbitals, orbitals, grid_points]);
+    let (radial_bytes, factor_bytes) = super::dispersion::estimate_radial_and_factor_bytes(
+        cfg.breit,
+        channels,
+        grid_points,
+        orbitals,
+    );
     let retained_virtuals = active_channels.saturating_mul(retained);
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
     let hole_ranks = 2 * occupied_l as u64 + 2;
@@ -367,8 +371,8 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // One-valence EA and two-valence DEA reports depend on multiplet-weighted valence FNOs;
     // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
     let version = match cc_sector(cfg)? {
-        CcSectorKind::ClosedShellEe => 5,
-        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 7,
+        CcSectorKind::ClosedShellEe => 6,
+        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 8,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     crate::disk_cache::load_or_compute_json(
@@ -513,7 +517,9 @@ fn cc_reference(
         .unwrap_or(0);
     let mut solver_cfg = LccsdConfig {
         l_max: cfg.l_max,
-        k_max: 2 * cfg.l_max.max(active_l),
+        k_max: 2 * cfg.l_max.max(active_l)
+            + usize::from(df.correlated_breit_mode() != crate::dcb::breit::BreitMode::None),
+        breit_mode: df.correlated_breit_mode(),
         n_virt_per_kappa: 24.max(cfg.n_fno + 1),
         core_min_energy_au: cutoff,
         kernel_rank_tol: 1e-12,

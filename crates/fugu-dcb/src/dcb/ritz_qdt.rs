@@ -1241,6 +1241,7 @@ pub fn compute_ab_initio_ritz_table_direct_bloch_cc(
     let l_cc = cfg.l_cc.min(l_full);
     let n_virt_cc = cfg.n_virt_cc.min(n_virt_full);
     let lcc_cfg = LccsdConfig {
+        breit_mode: crate::dcb::breit::BreitMode::None,
         l_max: l_cc,
         n_virt_per_kappa: n_virt_cc,
         k_max: 2 * l_cc,

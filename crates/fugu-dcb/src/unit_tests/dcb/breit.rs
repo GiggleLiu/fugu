@@ -525,3 +525,242 @@ fn test_retardation_angular_weights_are_invariant_under_kappa_reversal() {
         }
     }
 }
+
+fn correlated_breit_integrals_match_substates(mode: BreitMode) {
+    use crate::dcb::fno::{build_fno_coulomb_space_from_full, FnoConfig};
+    use crate::dcb::slater_oracle::{
+        breit_fixture, expand, radial_spinor, SpinOrbital, SubstateIntegrals,
+    };
+
+    let (df, canonical, _) = breit_fixture(3, 7, 2, 2, 3, mode);
+    let fno = build_fno_coulomb_space_from_full(
+        &df,
+        &canonical,
+        &FnoConfig {
+            l_max: 2,
+            n_virt_keep_per_kappa: 2,
+            kernel_rank_tol: 1e-15,
+            frozen_valence_by_kappa: BTreeMap::new(),
+            ..FnoConfig::default()
+        },
+    );
+    assert_eq!(fno.cs_fno.breit_mode(), mode);
+    let mixed = &fno.cs_fno.orbs[fno.cs_fno.lowest_valence_idx(-1).unwrap()];
+    let first = &canonical.orbs[canonical.lowest_valence_idx(-1).unwrap()];
+    assert!((mixed.energy_au - first.energy_au).abs() > 1e-8);
+
+    for (name, cs) in [("canonical", &canonical), ("FNO", &fno.cs_fno)] {
+        let mut spinors: Vec<_> = cs.orbs.iter().map(radial_spinor).collect();
+        if name == "FNO" {
+            for o in spinors.iter_mut().skip(cs.core_indices.len()) {
+                // Recover the rotation from scalar overlaps, independently of the derivative
+                // arrays produced by the FNO builder.
+                o.dp_plus.fill(0.0);
+                o.dq_minus.fill(0.0);
+                for &p in &canonical.virt_by_kap[&o.kappa] {
+                    let c = &canonical.orbs[p];
+                    let overlap: f64 = (0..df.grid.n_quad())
+                        .map(|i| df.grid.w[i] * (c.p[i] * o.p[i] + c.q[i] * o.q[i]))
+                        .sum();
+                    for i in 0..df.grid.n_quad() {
+                        o.dp_plus[i] += overlap * c.dp_plus[i];
+                        o.dq_minus[i] += overlap * c.dq_minus[i];
+                    }
+                }
+            }
+        }
+        let oracle = SubstateIntegrals::new(&df, cs, spinors);
+        let mut errors = [0.0_f64; 2];
+        let mut n_checked = 0;
+        for (ka, kc) in [(-1, -1), (-1, 1), (-1, -2), (1, -2), (-2, -2), (2, -3)] {
+            let a = cs.virt_by_kap[&ka][0];
+            let c = cs.virt_by_kap[&kc][1];
+            let b = cs.virt_by_kap[&kc][0];
+            let d = cs.virt_by_kap[&ka][1];
+            for [a, b, c, d] in [[a, b, c, d], [c, b, a, d], [c, d, a, b]] {
+                let ids = [a, b, c, d];
+                let [ja, jb, jc, jd] = ids.map(|i| (2.0 * cs.orbs[i].j) as i32);
+                for ma in [-ja, 1] {
+                    for mb in (-jb..=jb).step_by(2) {
+                        for mc in (-jc..=jc).step_by(2) {
+                            let md = ma + mb - mc;
+                            if md.abs() > jd {
+                                continue;
+                            }
+                            let [p, q, r, s] = std::array::from_fn(|i| SpinOrbital {
+                                radial: ids[i],
+                                position: 0,
+                                j: cs.orbs[ids[i]].j,
+                                m2: [ma, mb, mc, md][i],
+                            });
+                            let raw = |order| oracle.integral(order);
+                            let direct = raw([p, q, r, s]);
+                            let expected = [direct, direct - raw([p, q, s, r])];
+                            let actual = [
+                                expand([p, q, r, s], cs.k_max, |k| cs.x_k(k, a, b, c, d)),
+                                expand([p, q, r, s], cs.k_max, |k| cs.x_tilde_k(k, a, b, c, d)),
+                            ];
+                            for i in 0..2 {
+                                let error = (actual[i] - expected[i]).abs();
+                                errors[i] = errors[i].max(error);
+                                assert!(error < 1e-11,
+                                        "{mode:?} {name} {ids:?} m={:?} component={i}: {} vs {} (error {error:.3e})",
+                                        [ma,mb,mc,md], actual[i], expected[i]);
+                            }
+                            n_checked += 1;
+                        }
+                    }
+                }
+            }
+        }
+        let s = cs.virt_by_kap[&-1][0];
+        let p = cs.virt_by_kap[&-2][0];
+        assert!(cs.x_k(1, s, s, s, s).abs() > 1e-8);
+        assert!(cs.x_k(3, p, p, p, p).abs() > 1e-8);
+        eprintln!(
+            "{mode:?} {name}, {n_checked} substates: direct {:.3e}, antisymmetrized {:.3e}",
+            errors[0], errors[1]
+        );
+    }
+}
+
+#[test]
+fn test_correlated_breit_integrals_match_substates_gaunt() {
+    correlated_breit_integrals_match_substates(BreitMode::GauntOnly);
+}
+
+#[test]
+fn test_correlated_breit_integrals_match_substates_full_static() {
+    correlated_breit_integrals_match_substates(BreitMode::FullStaticBreit);
+}
+
+#[test]
+fn test_correlated_breit_heavy_atom_valence_accuracy() {
+    use crate::dcb::all_order::{CoulombSpace, LccsdConfig};
+    use crate::dcb::breit::{breit_substate_integral, spinor_phase_sl};
+    use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
+    use crate::dcb::slater_oracle::{expand, radial_spinor, SpinOrbital};
+
+    // Heavy atom (Cs, Z=55) with full core (including 1s) and high-energy B-spline virtuals
+    // (n_virt=16): verifies that nuclear/deep-core pair norms do not truncate valence Breit modes
+    // and that retardation scaling preserves inner-core modes.
+    let mut cfg = DcbConfig::standard(55, Some(133), 1);
+    cfg.n_spans = 18;
+    cfg.r_max = 45.0;
+    cfg.l_max = 2;
+    cfg.breit_mode = BreitMode::FullStaticBreit;
+    cfg.breit_in_scf = true;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+
+    let lcc_cfg = LccsdConfig {
+        l_max: 2,
+        n_virt_per_kappa: 14,
+        k_max: 5,
+        breit_mode: BreitMode::FullStaticBreit,
+        core_min_energy_au: None,
+        kernel_rank_tol: 1e-12,
+        ..LccsdConfig::default()
+    };
+    let cs_full = CoulombSpace::build(&df, &lcc_cfg);
+    let cs_coul = CoulombSpace::build(&df, &LccsdConfig { breit_mode: BreitMode::None, ..lcc_cfg });
+    let spinors: Vec<_> = cs_full.orbs.iter().map(radial_spinor).collect();
+
+    let s1 = cs_full.core_by_kap[&-1][0];
+    let s6 = cs_full.virt_by_kap[&-1][0];
+    let p1 = cs_full.virt_by_kap[&1][0];
+    let p3 = cs_full.virt_by_kap[&-2][0];
+    let d3 = cs_full.virt_by_kap[&2][0];
+    let d5 = cs_full.virt_by_kap[&-3][0];
+    let quartets = [
+        [s1, s1, s1, s1],
+        [s1, s6, s1, s6],
+        [s1, p1, s1, p1],
+        [s1, d5, s1, d5],
+        [s6, s6, s6, s6],
+        [p1, p1, p1, p1],
+        [p1, p3, p1, p3],
+        [p1, s6, p1, s6],
+        [p1, d5, s6, p1],
+        [p3, d5, p1, d5],
+        [p1, d3, s6, p1],
+        [d3, d5, d3, d5],
+    ];
+
+    let mut max_rel_err = 0.0_f64;
+    let mut max_abs_err = 0.0_f64;
+    for ids in quartets {
+        let [a, b, c, d] = ids;
+        let [oa, ob, oc, od] = ids.map(|i| &spinors[i]);
+        let (ma, mb, mc) = (1_i32, 1_i32, 1_i32);
+        let md = ma + mb - mc;
+        let [p, q, r, s] = std::array::from_fn(|i| SpinOrbital {
+            radial: ids[i],
+            position: 0,
+            j: cs_full.orbs[ids[i]].j,
+            m2: [ma, mb, mc, md][i],
+        });
+        let breit_from_cs = expand([p, q, r, s], cs_full.k_max, |k| cs_full.x_k(k, a, b, c, d))
+            - expand([p, q, r, s], cs_coul.k_max, |k| cs_coul.x_k(k, a, b, c, d));
+        let (g, t) = breit_substate_integral(&df.grid, oa, ma, ob, mb, oc, mc, od, md);
+        let phase = [oa, ob, oc, od].iter().map(|o| spinor_phase_sl(o.kappa)).product::<f64>();
+        let exact = phase * (g + t);
+        let abs_err = (breit_from_cs - exact).abs();
+        let rel_err = if exact.abs() > 1e-10 { abs_err / exact.abs() } else { 0.0 };
+        max_abs_err = max_abs_err.max(abs_err);
+        max_rel_err = max_rel_err.max(rel_err);
+    }
+    let ch_ranks: Vec<(usize, usize)> = (0..2 * (cs_full.max_coulomb_multipole() + 1))
+        .map(|ch| (cs_full.rank_pos(ch), cs_full.rank_ch(ch) - cs_full.rank_pos(ch)))
+        .collect();
+    eprintln!(
+        "Cs heavy-atom full-core n_virt=14: max_abs={max_abs_err:.3e}, max_rel={max_rel_err:.3e}, ranks={ch_ranks:?}"
+    );
+    assert!(
+        max_rel_err < 1e-7 && max_abs_err < 1e-9,
+        "heavy-atom Breit error too large: max_abs={max_abs_err:.3e}, max_rel={max_rel_err:.3e}"
+    );
+}
+
+#[test]
+fn test_coulomb_only_b_factor_and_sigma_inf_guard() {
+    use crate::dcb::all_order::{CoulombSpace, LccsdConfig};
+    use crate::dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
+    use crate::dcb::slater_oracle::breit_fixture;
+
+    let (df, cs_breit, cfg) = breit_fixture(3, 7, 2, 2, 5, BreitMode::FullStaticBreit);
+    let cs_coul = CoulombSpace::build(
+        &df,
+        &LccsdConfig { breit_mode: BreitMode::None, k_max: 4, ..cfg.clone() },
+    );
+    // `rank(k)` and `b_factor(k, p, q)` must expose strictly pure-Coulomb factors (never signed Breit).
+    for k in 0..=4 {
+        assert_eq!(cs_breit.rank(k), cs_coul.rank(k));
+        for a in 0..cs_breit.orbs.len() {
+            for c in 0..cs_breit.orbs.len() {
+                assert_eq!(
+                    cs_breit.b_factor(k, a, c).is_some(),
+                    cs_coul.b_factor(k, a, c).is_some()
+                );
+                if let (Some(ub), Some(uc)) =
+                    (cs_breit.b_factor(k, a, c), cs_coul.b_factor(k, a, c))
+                {
+                    assert_eq!(ub.len(), cs_coul.rank(k));
+                    let dot_b: f64 = ub.iter().zip(ub).map(|(x, y)| x * y).sum();
+                    let dot_c: f64 = uc.iter().zip(uc).map(|(x, y)| x * y).sum();
+                    assert!(
+                        (dot_b - dot_c).abs() < 1e-12,
+                        "k={k} ({a},{c}): b_factor dot {dot_b} != Coulomb {dot_c}"
+                    );
+                }
+            }
+        }
+    }
+    assert_eq!(cs_breit.rank(5), 0);
+
+    // Screening consumers that assume positive-definite Coulomb-only spaces must reject Breit spaces.
+    let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _ = SigmaInfEngine::build_from_cs(&df, cs_breit, SigmaInfConfig::default());
+    }));
+    assert!(res.is_err(), "SigmaInfEngine::build_from_cs must reject Breit-enabled CoulombSpace");
+}

@@ -208,7 +208,7 @@ pub(super) fn hyperfine_a_inner(
         box_cfg,
         &targets,
     );
-    let prefix = format!("hyperfine_ccsd_v6_z{z}_a{}_q{charge}", nucleus.a);
+    let prefix = format!("hyperfine_ccsd_v7_z{z}_a{}_q{charge}", nucleus.a);
     let table: HyperfineTable = crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
@@ -494,7 +494,9 @@ fn solve_hyperfine_table(
     let extra_spans = df.cfg.n_spans.saturating_sub(DcbConfig::COMMAND_N_SPANS);
     let mut solver_cfg = LccsdConfig {
         l_max,
-        k_max: 2 * l_max.max(occupied_l),
+        k_max: 2 * l_max.max(occupied_l)
+            + usize::from(df.correlated_breit_mode() != crate::dcb::breit::BreitMode::None),
+        breit_mode: df.correlated_breit_mode(),
         n_virt_per_kappa: (24 + extra_spans / 2).min(40).max(ordinal + 12),
         core_min_energy_au: None,
         kernel_rank_tol: 1e-12,
@@ -790,7 +792,7 @@ fn divalent_hyperfine_with_cache(
             parity,
             DEA_MAX_SECTOR_ROOTS,
         );
-        let prefix = format!("hyperfine_dea_v5_z{z}_a{}_q{charge}_j{j_tot}_p{parity}", nucleus.a);
+        let prefix = format!("hyperfine_dea_v6_z{z}_a{}_q{charge}_j{j_tot}_p{parity}", nucleus.a);
         let path = crate::disk_cache::json_cache_path(dir, &prefix, &key)
             .map_err(|err| err.to_string())?;
         if let Some(table) =
@@ -1110,7 +1112,9 @@ fn solve_divalent_hyperfine_sector(
         .unwrap_or(0);
     let mut solver_cfg = LccsdConfig {
         l_max,
-        k_max: 2 * l_max.max(active_l),
+        k_max: 2 * l_max.max(active_l)
+            + usize::from(df.correlated_breit_mode() != crate::dcb::breit::BreitMode::None),
+        breit_mode: df.correlated_breit_mode(),
         n_virt_per_kappa: 24.max(n_fno + 2),
         core_min_energy_au: cutoff,
         kernel_rank_tol: 1e-11,

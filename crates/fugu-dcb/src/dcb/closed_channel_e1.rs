@@ -712,7 +712,7 @@ pub fn solve_closed_channel_e1_cached(
     cfg: &ClosedChannelE1Config,
     cache_dir: Option<&Path>,
 ) -> Result<ClosedChannelE1Table, String> {
-    let prefix = format!("divalent_closed_e1_v1_z{z}_a{mass_number}");
+    let prefix = format!("divalent_closed_e1_v2_z{z}_a{mass_number}");
     crate::disk_cache::load_or_compute_json(
         cache_dir.filter(|_| closed_channel_e1_supported(z)),
         &prefix,

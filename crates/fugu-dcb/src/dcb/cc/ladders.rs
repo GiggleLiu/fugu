@@ -143,7 +143,8 @@ impl<'a> Contraction<'a> {
         let mut plans = Vec::new();
         for (&km, ms) in &cs.virt_by_kap {
             for (&ks, ss) in &cs.virt_by_kap {
-                for k in 0..=cs.max_coulomb_multipole() {
+                for ch in cs.channels() {
+                    let k = ch / 2;
                     let first: Vec<_> = blocks
                         .iter()
                         .enumerate()
@@ -151,7 +152,7 @@ impl<'a> Contraction<'a> {
                             if x.second != ks {
                                 return None;
                             }
-                            Some(FirstLeg { block, factors: coul.b_vv_col(k, km, x.first)? })
+                            Some(FirstLeg { block, factors: coul.b_vv_col(ch, km, x.first)? })
                         })
                         .collect();
                     if first.is_empty() {
@@ -159,7 +160,7 @@ impl<'a> Contraction<'a> {
                     }
                     let mut second = Vec::new();
                     for (block, y) in blocks.iter().enumerate().filter(|(_, y)| y.first == km) {
-                        let Some(factors) = coul.b_vv_row(k, y.second, ks) else {
+                        let Some(factors) = coul.b_vv_row(ch, y.second, ks) else {
                             continue;
                         };
                         let n = cs.virt_by_kap[&y.second][0];
@@ -184,7 +185,7 @@ impl<'a> Contraction<'a> {
                             second,
                             ns: ss.len(),
                             nm: ms.len(),
-                            rank: cs.rank(k),
+                            rank: cs.rank_ch(ch),
                         });
                     }
                 }

@@ -410,6 +410,18 @@ pub fn solve_lower_triangular_mat(l_lower: &Mat<f64>, rhs: &Mat<f64>) -> Option<
     Some(x)
 }
 
+/// Symmetrize `h` in place to `0.5 * (h + h^T)` without allocating a second matrix.
+pub fn symmetrize_in_place(h: &mut Mat<f64>) {
+    let n = h.nrows();
+    for col in 0..n {
+        for row in (col + 1)..n {
+            let v = 0.5 * (h[(row, col)] + h[(col, row)]);
+            h[(row, col)] = v;
+            h[(col, row)] = v;
+        }
+    }
+}
+
 /// Symmetrize `h` into a fresh matrix `0.5 * (h + h^T)`.
 pub fn symmetrize(h: &Mat<f64>) -> Mat<f64> {
     let n = h.nrows();

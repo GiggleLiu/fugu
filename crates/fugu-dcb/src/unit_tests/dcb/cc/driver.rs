@@ -414,8 +414,8 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v6",
             "v7",
+            "v8",
         ),
         (
             CcConfig {
@@ -429,8 +429,22 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v6",
             "v7",
+            "v8",
+        ),
+        (
+            CcConfig {
+                z: 2,
+                mass_number: Some(4),
+                l_max: 1,
+                n_fno: 2,
+                n_spans: 14,
+                r_max: Some(20.0),
+                include_polarizability: false,
+                ..Default::default()
+            },
+            "v5",
+            "v6",
         ),
     ];
     // Write one syntactically valid report with a bogus sentinel state under each legacy key.
@@ -462,5 +476,122 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
     }
 
     let _ = fs::remove_dir_all(&dir);
+    Ok(())
+}
+
+#[test]
+fn test_correlated_breit_driver_propagation_and_workspace_estimates() -> Result<()> {
+    use super::super::dispersion::{
+        check_cc_dispersion_budget, estimate_cc_dispersion_workspace, ResourceBudget,
+    };
+
+    // 1. Both properties and dispersion preflight estimates must account for Breit radial kernels,
+    //    streaming block buffers, and radial Gram/eigensolver workspaces (None < GauntOnly < FullStaticBreit).
+    for (z, mass, use_dea) in [(4, 9, false), (4, 9, true)] {
+        let mk = |breit| CcConfig {
+            z,
+            mass_number: Some(mass),
+            l_max: 2,
+            n_fno: 4,
+            n_spans: 24,
+            breit,
+            use_dea,
+            ..Default::default()
+        };
+        let p_none = estimate_cc_properties_workspace(&mk(BreitMode::None))?;
+        let p_gaunt = estimate_cc_properties_workspace(&mk(BreitMode::GauntOnly))?;
+        let p_full = estimate_cc_properties_workspace(&mk(BreitMode::FullStaticBreit))?;
+        assert!(
+            p_none.radial_bytes < p_gaunt.radial_bytes
+                && p_gaunt.radial_bytes < p_full.radial_bytes
+        );
+        assert!(
+            p_none.factor_bytes < p_gaunt.factor_bytes
+                && p_gaunt.factor_bytes < p_full.factor_bytes
+        );
+        if !use_dea {
+            let d_none = estimate_cc_dispersion_workspace(&mk(BreitMode::None))?;
+            let d_gaunt = estimate_cc_dispersion_workspace(&mk(BreitMode::GauntOnly))?;
+            let d_full = estimate_cc_dispersion_workspace(&mk(BreitMode::FullStaticBreit))?;
+            assert!(
+                d_none.radial_bytes < d_gaunt.radial_bytes
+                    && d_gaunt.radial_bytes < d_full.radial_bytes
+            );
+            assert!(
+                d_none.factor_bytes < d_gaunt.factor_bytes
+                    && d_gaunt.factor_bytes < d_full.factor_bytes
+            );
+        }
+    }
+
+    // 1b. Large-grid Coulomb-only preflight must bound retained DF radial tables, `KapDensityGram`,
+    //     and concurrent per-multipole EVD matrices (~350 MiB for He l_max=1, n_spans=100).
+    let he_large_grid = CcConfig {
+        z: 2,
+        mass_number: Some(4),
+        l_max: 1,
+        n_fno: 1,
+        n_spans: 100,
+        breit: BreitMode::None,
+        ..Default::default()
+    };
+    let tight_budget =
+        ResourceBudget { memory_limit_bytes: 300 * 1024 * 1024, wall_timeout_ms: None };
+    let props_large = estimate_cc_properties_workspace(&he_large_grid)?;
+    let disp_large = estimate_cc_dispersion_workspace(&he_large_grid)?;
+    assert!(
+        props_large.total_bytes > 350 * 1024 * 1024 && disp_large.total_bytes > 350 * 1024 * 1024,
+        "expected Coulomb-only large-grid preflight > 350 MiB, got props={} MiB disp={} MiB",
+        props_large.total_bytes / (1024 * 1024),
+        disp_large.total_bytes / (1024 * 1024)
+    );
+    assert!(check_cc_properties_budget(&he_large_grid, tight_budget).is_err());
+    assert!(check_cc_dispersion_budget(&he_large_grid, tight_budget).is_err());
+
+    // 2. cc_reference propagates Breit mode into the active CoulombSpace and produces a smooth,
+    //    nonzero two-body correlated Breit shift at fixed DF/FNO spinors.
+    let cfg = CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 16,
+        r_max: Some(28.0),
+        core_min_energy_au: -50.0,
+        breit: BreitMode::FullStaticBreit,
+        qed: QedConfig::none(),
+        include_polarizability: false,
+        use_dea: false,
+        ..Default::default()
+    };
+    let (df, cs, cc, solver, _) = cc_reference(&cfg, CcSectorKind::OneValenceEa)?;
+    assert_eq!(cs.breit_mode(), BreitMode::FullStaticBreit);
+    let coulomb = CoulombSpace::build_from_parts(
+        &df,
+        cs.orbs.clone(),
+        cs.core_indices.clone(),
+        cs.virt_indices.clone(),
+        cs.core_by_kap.clone(),
+        cs.virt_by_kap.clone(),
+        solver.k_max,
+        solver.kernel_rank_tol,
+        BreitMode::None,
+    );
+    let cc_coulomb = solve_ccsd_core(&coulomb, &solver);
+    assert!(cc_coulomb.is_converged());
+    assert!((cc.e_corr_core_au - cc_coulomb.e_corr_core_au).abs() > 1e-7);
+
+    let split = |space: &CoulombSpace, core: &CcsdCore| {
+        let energy = |kappa| {
+            let v = space.lowest_valence_idx(kappa).unwrap();
+            let state = solve_ccsd_valence(space, core, v, &solver);
+            assert!(state.final_residual <= solver.tol);
+            space.orbs[v].energy_au + state.delta_e_au
+        };
+        HA_TO_CM * (energy(-2) - energy(1))
+    };
+    let before = split(&coulomb, &cc_coulomb);
+    let after = split(&cs, &cc);
+    assert!(after.is_finite() && (after - before).abs() > 1e-4);
     Ok(())
 }

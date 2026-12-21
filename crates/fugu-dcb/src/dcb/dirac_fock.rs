@@ -833,19 +833,74 @@ impl DiracFockAtom {
         c1 * self.radial_dipole_4c(a, b)
     }
 
-    /// Low-rank symmetric eigendecomposition factors `L_k` (`nq x r_k`) of the weighted Coulomb
-    /// kernels `G_w[k] = L_k L_k^T` for `k = 0..=k_max`, retaining modes above `lam_max * rank_tol`.
-    pub(crate) fn coulomb_low_rank_factors(&self, k_max: usize, rank_tol: f64) -> Vec<Mat<f64>> {
+    /// Signed spectral factors of half the weighted static Breit retardation kernel.
+    ///
+    /// Uses `L^2(dr)` scale-invariant congruence scaling `d_i = sqrt(w_i) * r_i` so `K = D S D`
+    /// preserves Gauss-Legendre element weights while keeping `S_ii ~ (w_i / r_i) B_k(1) = O(h)`
+    /// across the full logarithmic radial grid (instead of spanning `r^3 ~ 10^20`).
+    pub fn breit_retardation_low_rank_factors(
+        &self,
+        k_max: usize,
+        rank_tol: f64,
+    ) -> Vec<(Mat<f64>, Mat<f64>)> {
         let nq = self.grid.n_quad();
+        let scale: Vec<f64> = (0..nq).map(|i| self.grid.w[i].sqrt() * self.grid.r[i]).collect();
         (0..=k_max)
             .into_par_iter()
             .map(|k| {
-                let gk = if k < self.g_w.len() {
-                    self.g_w[k].clone()
+                let mut scaled = if let Some(kernel) = self.b_w.get(k) {
+                    Mat::from_fn(nq, nq, |i, j| kernel[(i, j)] / (scale[i] * scale[j]))
                 } else {
-                    self.grid.weighted_coulomb_kernel(k)
+                    let kernel = self.grid.weighted_breit_retardation_kernel(k);
+                    Mat::from_fn(nq, nq, |i, j| kernel[(i, j)] / (scale[i] * scale[j]))
                 };
-                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&gk);
+                crate::linalg::symmetrize_in_place(&mut scaled);
+                let (eig, vecs) = crate::linalg::symmetric_eigen_presym(&scaled);
+                drop(scaled);
+                let cutoff = eig.iter().map(|x| x.abs()).fold(0.0_f64, f64::max) * rank_tol;
+                let factors = |sign: f64| {
+                    let kept: Vec<_> =
+                        eig.iter().enumerate().filter(|&(_, &x)| sign * x > cutoff).collect();
+                    Mat::from_fn(nq, kept.len(), |row, col| {
+                        let (i, &x) = kept[col];
+                        scale[row] * vecs[(row, i)] * (0.5 * x.abs()).sqrt()
+                    })
+                };
+                (factors(1.0), factors(-1.0))
+            })
+            .collect()
+    }
+
+    /// Two-body Breit mode consistent with the self-consistent reference.
+    pub fn correlated_breit_mode(&self) -> BreitMode {
+        if self.cfg.breit_in_scf {
+            self.cfg.breit_mode
+        } else {
+            BreitMode::None
+        }
+    }
+
+    /// Low-rank symmetric eigendecomposition factors `L_k` (`nq x r_k`) of the weighted Coulomb
+    /// kernels `G_w[k] = L_k L_k^T` for `k = 0..=k_max`, retaining modes above `lam_max * rank_tol`.
+    ///
+    /// Uses `L^2(dr)` quadrature congruence scaling `d_i = sqrt(w_i)` so `S_ij = sqrt(w_i w_j) r_<^k / r_>^{k+1}`
+    /// preserves Gauss-Legendre element weights with uniform `O(w_i / r_i)` scale across nuclear and
+    /// asymptotic radii.
+    pub(crate) fn coulomb_low_rank_factors(&self, k_max: usize, rank_tol: f64) -> Vec<Mat<f64>> {
+        let nq = self.grid.n_quad();
+        let scale: Vec<f64> = (0..nq).map(|i| self.grid.w[i].sqrt()).collect();
+        (0..=k_max)
+            .into_par_iter()
+            .map(|k| {
+                let mut scaled = if let Some(gk) = self.g_w.get(k) {
+                    Mat::from_fn(nq, nq, |i, j| gk[(i, j)] / (scale[i] * scale[j]))
+                } else {
+                    let gk = self.grid.weighted_coulomb_kernel(k);
+                    Mat::from_fn(nq, nq, |i, j| gk[(i, j)] / (scale[i] * scale[j]))
+                };
+                crate::linalg::symmetrize_in_place(&mut scaled);
+                let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen_presym(&scaled);
+                drop(scaled);
                 let lam_max = eig_vals.iter().copied().fold(0.0_f64, f64::max);
                 let cut = lam_max * rank_tol;
                 let mut kept: Vec<(f64, usize)> = eig_vals
@@ -860,8 +915,8 @@ impl DiracFockAtom {
                     let s = lam.sqrt();
                     let src = crate::linalg::mat_col_as_slice(&eig_vecs, ev_idx);
                     let dst = crate::linalg::mat_col_as_slice_mut(&mut l_mat, col);
-                    for (d, &v) in dst.iter_mut().zip(src.iter()) {
-                        *d = s * v;
+                    for ((d, &v), &sc) in dst.iter_mut().zip(src.iter()).zip(scale.iter()) {
+                        *d = sc * s * v;
                     }
                 }
                 l_mat

@@ -589,6 +589,7 @@ pub(super) fn solve_cbs_ccsdpt_states_detailed(
     let core_cut = outer_core_energy_cutoff(df, max_outer_shells);
     let l_eff = l_cc.min(l_full);
     let lcc_cc_cfg = LccsdConfig {
+        breit_mode: crate::dcb::breit::BreitMode::None,
         l_max: l_eff,
         n_virt_per_kappa: n_virt_cc,
         k_max: 2 * l_eff,

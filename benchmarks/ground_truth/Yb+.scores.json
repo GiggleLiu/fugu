@@ -134,14 +134,14 @@
       "status": "fail",
       "reference": -63.6,
       "s_ref": 0.7,
-      "calc": -79.73584809603214,
+      "calc": -79.4741218624679,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 16.1358,
-      "r": 23.0512
+      "absolute_miss": 15.8741,
+      "r": 22.6773
     },
     {
       "id": "yb171+.hyperfine_constant.2d5_2.a.tan2021",
@@ -154,14 +154,14 @@
       "status": "fail",
       "reference": -63.368,
       "s_ref": 0.001,
-      "calc": -79.73584809603214,
+      "calc": -79.4741218624679,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 16.3678,
-      "r": 16367.8
+      "absolute_miss": 16.1061,
+      "r": 16106.1
     },
     {
       "id": "yb171+.hyperfine_splitting.2d5_2.tan2021",
@@ -174,14 +174,14 @@
       "status": "fail",
       "reference": -190.104,
       "s_ref": 0.003,
-      "calc": -239.20754428809641,
+      "calc": -238.4223655874037,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 49.1035,
-      "r": 16367.8
+      "absolute_miss": 48.3184,
+      "r": 16106.1
     },
     {
       "id": "yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023",
@@ -194,14 +194,14 @@
       "status": "fail",
       "reference": 12642812118466.0,
       "s_ref": 2.0,
-      "calc": 12520275084862.656,
+      "calc": 12556637553447.28,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 122537000000.0,
-      "r": 61268500000.0
+      "absolute_miss": 86174600000.0,
+      "r": 43087300000.0
     },
     {
       "id": "yb171+.hyperfine_splitting.2s1_2.han2023",
@@ -214,14 +214,14 @@
       "status": "fail",
       "reference": 12642812118468.9,
       "s_ref": 0.8,
-      "calc": 12520275084862.656,
+      "calc": 12556637553447.28,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 122537000000.0,
-      "r": 153171000000.0
+      "absolute_miss": 86174600000.0,
+      "r": 107718000000.0
     },
     {
       "id": "yb171+.hyperfine_splitting.2s1_2.phoonthong2014.via_han2023",
@@ -234,14 +234,14 @@
       "status": "fail",
       "reference": 12642812118468.2,
       "s_ref": 0.4,
-      "calc": 12520275084862.656,
+      "calc": 12556637553447.28,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 122537000000.0,
-      "r": 306343000000.0
+      "absolute_miss": 86174600000.0,
+      "r": 215436000000.0
     },
     {
       "id": "yb171+.hyperfine_splitting.2s1_2.sellars1995.via_han2023",
@@ -254,14 +254,14 @@
       "status": "fail",
       "reference": 12642812118468.0,
       "s_ref": 16.0,
-      "calc": 12520275084862.656,
+      "calc": 12556637553447.28,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 122537000000.0,
-      "r": 7658560000.0
+      "absolute_miss": 86174600000.0,
+      "r": 5385910000.0
     },
     {
       "id": "yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023",
@@ -274,14 +274,14 @@
       "status": "fail",
       "reference": 12642812118471.0,
       "s_ref": 9.0,
-      "calc": 12520275084862.656,
+      "calc": 12556637553447.28,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 122537000000.0,
-      "r": 13615200000.0
+      "absolute_miss": 86174600000.0,
+      "r": 9574950000.0
     },
     {
       "id": "yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023",
@@ -294,14 +294,14 @@
       "status": "fail",
       "reference": 12642812118468.5,
       "s_ref": 0.9,
-      "calc": 12520275084862.656,
+      "calc": 12556637553447.28,
       "method": [
         "ea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 122537000000.0,
-      "r": 136152000000.0
+      "absolute_miss": 86174600000.0,
+      "r": 95749500000.0
     },
     {
       "id": "yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021",

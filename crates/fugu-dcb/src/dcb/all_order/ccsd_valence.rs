@@ -52,7 +52,7 @@ fn solve_ccsd_valence_inner(
     let t1_coul = &hbar.t1_coul;
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let v_pos = cs
         .virt_indices
         .iter()
@@ -170,10 +170,11 @@ fn solve_ccsd_valence_inner(
             }
 
             // 1b. Factorized `1/2 sum_{a,r,s} <m_tilde a || r s> s2_tilde_{rs}^{va}` AND `G_bv` in one pass!
-            let add_by_k: Vec<(Vec<f64>, Vec<f64>)> = (0..=k_coul_max)
+            let add_by_k: Vec<(Vec<f64>, Vec<f64>)> = (0..cs.b_tensors.len())
                 .into_par_iter()
-                .map(|k| {
-                    let rk = cs.rank(k);
+                .map(|ch| {
+                    let k = ch / 2;
+                    let rk = cs.rank_ch(ch);
                     let mut loc_rhs = vec![0.0; vm_list.len()];
                     let mut loc_g = vec![0.0; core_kap_v.len()];
                     if rk == 0 {
@@ -187,7 +188,7 @@ fn solve_ccsd_valence_inner(
                         let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
                             .filter_map(|is_| {
                                 let s = cs.virt_indices[is_];
-                                let bs = t1_coul.b_factor(k, b, s)?;
+                                let bs = t1_coul.b_factor_ch(ch, b, s)?;
                                 Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
                             })
                             .collect();
@@ -196,7 +197,7 @@ fn solve_ccsd_valence_inner(
                         }
                         for ir in 0..nv {
                             let r = cs.virt_indices[ir];
-                            if t1_coul.b_factor(k, vm_list[0].1, r).is_none() {
+                            if t1_coul.b_factor_ch(ch, vm_list[0].1, r).is_none() {
                                 continue;
                             }
                             let jr = cs.orbs[r].j;
@@ -217,19 +218,13 @@ fn solve_ccsd_valence_inner(
                             }
                             let pref = phase_f(ov.j + jb + jr + 0.5 + k as f64) * inv_dk;
                             for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
-                                let bmr = t1_coul.b_factor(k, m, r).unwrap();
-                                let mut dot = 0.0;
-                                for alpha in 0..rk {
-                                    dot += bmr[alpha] * w_vec[alpha];
-                                }
+                                let bmr = t1_coul.b_factor_ch(ch, m, r).unwrap();
+                                let dot = signed_dot(cs.rank_pos(ch), bmr, &w_vec);
                                 loc_rhs[loc_m] += pref * dot;
                             }
                             for (loc_b, &(_, c_orb)) in core_kap_v.iter().enumerate() {
-                                let bcr = cs.b_factor(k, c_orb, r).unwrap();
-                                let mut dot = 0.0;
-                                for alpha in 0..rk {
-                                    dot += bcr[alpha] * w_vec[alpha];
-                                }
+                                let bcr = cs.b_factor_ch(ch, c_orb, r).unwrap();
+                                let dot = signed_dot(cs.rank_pos(ch), bcr, &w_vec);
                                 loc_g[loc_b] += pref * dot;
                             }
                         }
@@ -333,21 +328,21 @@ fn solve_ccsd_valence_inner(
         } else {
             vec![(v_idx, 1.0)]
         };
-        let b_r_eff: Vec<Vec<Option<Vec<f64>>>> = (0..=k_coul_max)
+        let b_r_eff: Vec<Vec<Option<Vec<f64>>>> = (0..cs.b_tensors.len())
             .into_par_iter()
-            .map(|k| {
-                let rk = cs.rank(k);
+            .map(|ch| {
+                let rk = cs.rank_ch(ch);
                 let mut vec_p: Vec<Option<Vec<f64>>> = vec![None; n_orb];
                 if rk == 0 {
                     return vec_p;
                 }
                 for (p, slot) in vec_p.iter_mut().enumerate().take(n_orb) {
-                    if t1_coul.b_factor(k, p, v_idx).is_none() {
+                    if t1_coul.b_factor_ch(ch, p, v_idx).is_none() {
                         continue;
                     }
                     let mut acc = vec![0.0; rk];
                     for &(r_orb, rr) in &active_r {
-                        let bf = t1_coul.b_factor(k, p, r_orb).unwrap();
+                        let bf = t1_coul.b_factor_ch(ch, p, r_orb).unwrap();
                         for alpha in 0..rk {
                             acc[alpha] += rr * bf[alpha];
                         }
@@ -366,16 +361,13 @@ fn solve_ccsd_valence_inner(
 
         // Helper closure: X_k^{T1}(p, q; r_eff, s_ket)
         let x_k_reff = |k: usize, p: usize, q: usize, s_ket: usize| -> f64 {
-            let mut val = if let (Some(bpr), Some(bqs)) =
-                (b_r_eff.get(k).and_then(|v| v[p].as_deref()), t1_coul.b_factor(k, q, s_ket))
-            {
-                let mut dot = 0.0;
-                for (x, y) in bpr.iter().zip(bqs.iter()) {
-                    dot += x * y;
-                }
-                phase_int(k as i32) * dot
-            } else {
-                0.0
+            let ch = cs.pair_channel(k, p, v_idx);
+            let mut val = match (
+                b_r_eff.get(ch).and_then(|v| v[p].as_deref()),
+                t1_coul.b_factor_ch(ch, q, s_ket),
+            ) {
+                (Some(u), Some(v)) => phase_int(k as i32) * signed_dot(cs.rank_pos(ch), u, v),
+                _ => 0.0,
             };
             if k == 1 {
                 if let (Some(s1), Some(ur)) = (&t1_coul.signed_k1, &u_r_eff) {
@@ -390,28 +382,20 @@ fn solve_ccsd_valence_inner(
             let oq = &cs.orbs[q];
             let os = &cs.orbs[s_ket];
             let k_lim = k_coul_max.max(usize::from(t1_coul.signed_k1.is_some()));
-            let k_lo = op.l.abs_diff(os.l).max(oq.l.abs_diff(ov.l));
-            let k_hi = (op.l + os.l).min(oq.l + ov.l).min(k_lim);
             let two_k_p1 = (2 * k + 1) as f64;
-            for kp in k_lo..=k_hi {
-                if !(op.l + os.l + kp).is_multiple_of(2) || !(oq.l + ov.l + kp).is_multiple_of(2) {
-                    continue;
-                }
+            for kp in cs.two_leg_multipoles(p, q, s_ket, v_idx, k_lim) {
                 let w6 = wigner6j(op.j, ov.j, k as f64, oq.j, os.j, kp as f64);
                 if w6 == 0.0 {
                     continue;
                 }
                 // Exchange term: `X_{kp}^{T1}(p, q; s_ket, r_eff) = (-1)^{kp} b_t1(p, s_ket) . b_r_eff(q)`
-                let mut x_ex = if let (Some(bps), Some(bqr)) =
-                    (t1_coul.b_factor(kp, p, s_ket), b_r_eff.get(kp).and_then(|v| v[q].as_deref()))
-                {
-                    let mut dot = 0.0;
-                    for (x, y) in bps.iter().zip(bqr.iter()) {
-                        dot += x * y;
-                    }
-                    phase_int(kp as i32) * dot
-                } else {
-                    0.0
+                let ch = cs.pair_channel(kp, p, s_ket);
+                let mut x_ex = match (
+                    t1_coul.b_factor_ch(ch, p, s_ket),
+                    b_r_eff.get(ch).and_then(|v| v[q].as_deref()),
+                ) {
+                    (Some(u), Some(v)) => phase_int(kp as i32) * signed_dot(cs.rank_pos(ch), u, v),
+                    _ => 0.0,
                 };
                 if kp == 1 {
                     if let (Some(s1), Some(ur)) = (&t1_coul.signed_k1, &u_r_eff) {
@@ -665,19 +649,14 @@ pub fn eval_b33_core_relaxation(cs: &CoulombSpace, core: &LccsdCore, v_idx: usiz
     let ov = &cs.orbs[v_idx];
     let jv = ov.j;
     let two_jv_p1 = 2.0 * jv + 1.0;
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
 
     // Helper: <v p || v q> summed over mu_p = mu_q for kappa_p == kappa_q (normalized per mu_v)
     let v_mat_el = |p: usize, q: usize| -> f64 {
         let op = &cs.orbs[p];
         let two_jp_p1 = 2.0 * op.j + 1.0;
         let mut c = (two_jp_p1 / two_jv_p1).sqrt() * cs.x_k(0, v_idx, p, v_idx, q);
-        let k_lo = ov.l.abs_diff(op.l);
-        let k_hi = (ov.l + op.l).min(k_coul_max);
-        for k in k_lo..=k_hi {
-            if !(ov.l + op.l + k).is_multiple_of(2) {
-                continue;
-            }
+        for k in cs.two_leg_multipoles(v_idx, p, q, v_idx, k_coul_max) {
             let x_ex = cs.x_k(k, v_idx, p, q, v_idx);
             if x_ex != 0.0 {
                 c -= phase_f(jv + op.j + (k as f64) + 1.0) * x_ex / two_jv_p1;

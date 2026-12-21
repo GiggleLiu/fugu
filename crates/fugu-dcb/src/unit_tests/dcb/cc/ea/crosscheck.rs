@@ -47,6 +47,7 @@ fn test_outer_core_na_dense_exterior_products() {
     let df = DiracFockAtom::solve(cfg);
     assert!(df.scf_converged);
     let model = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 1,
         n_virt_per_kappa: 1,
         k_max: 2,

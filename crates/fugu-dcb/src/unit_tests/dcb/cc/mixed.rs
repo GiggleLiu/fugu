@@ -40,6 +40,7 @@ fn test_factorized_particle_and_hole_traces_match_antisymmetrized_multipoles() {
     atom.l_max = 1;
     let df = DiracFockAtom::solve(atom);
     let cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 1,
         n_virt_per_kappa: 2,
         k_max: 2,

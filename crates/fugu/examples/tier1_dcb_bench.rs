@@ -367,6 +367,7 @@ fn main() {
         let d2_rpa_au = rpa0.reduced_matrix_element(&df, vp3_df, vs_df).abs();
 
         let lcc_cfg = LccsdConfig {
+            breit_mode: Default::default(),
             l_max: 4,
             // Take the lowest 20 virtual orbitals per kappa (covering E = -0.2..+2e4 Ha,
             // stopping before ultra-high-energy nuclear-surface splines E > 1e5 Ha).

@@ -373,7 +373,7 @@ pub fn low_n_e1_cache_path(
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
 ) -> Result<PathBuf, String> {
-    let prefix = format!("divalent_low_n_e1_v9_z{z}_a{mass_number}");
+    let prefix = format!("divalent_low_n_e1_v10_z{z}_a{mass_number}");
     crate::disk_cache::json_cache_path(dir, &prefix, &(cfg, low_n_levels_cm))
         .map_err(|err| err.to_string())
 }
@@ -387,7 +387,7 @@ pub fn solve_low_n_e1_cached(
     cache_dir: Option<&Path>,
 ) -> Result<LowNE1Table, String> {
     validate_low_n_e1_inputs(z, mass_number, low_n_levels_cm, cfg)?;
-    let prefix = format!("divalent_low_n_e1_v9_z{z}_a{mass_number}");
+    let prefix = format!("divalent_low_n_e1_v10_z{z}_a{mass_number}");
     crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
@@ -507,7 +507,9 @@ fn solve_coreless_table(
 ) -> Result<LowNE1Table, String> {
     let lcc_cfg = LccsdConfig {
         l_max: cfg.l_max,
-        k_max: 2 * cfg.l_max,
+        k_max: 2 * cfg.l_max
+            + usize::from(df.correlated_breit_mode() != crate::dcb::breit::BreitMode::None),
+        breit_mode: df.correlated_breit_mode(),
         n_virt_per_kappa: cfg.n_orb_per_kappa,
         core_min_energy_au: None,
         kernel_rank_tol: 1e-12,
@@ -723,7 +725,9 @@ fn solve_table(
         .unwrap_or(0);
     let mut solver_cfg = LccsdConfig {
         l_max: cfg.l_max,
-        k_max: 2 * cfg.l_max.max(active_l),
+        k_max: 2 * cfg.l_max.max(active_l)
+            + usize::from(df.correlated_breit_mode() != crate::dcb::breit::BreitMode::None),
+        breit_mode: df.correlated_breit_mode(),
         n_virt_per_kappa: 24.max(cfg.n_orb_per_kappa + 2),
         core_min_energy_au: cutoff,
         kernel_rank_tol: 1e-12,

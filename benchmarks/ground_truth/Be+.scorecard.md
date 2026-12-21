@@ -18,22 +18,22 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 8, median r = 60981.7, within 1: 1, within 3: 1, within 10: 1.
+N = 8, median r = 59152.0, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.00601953 | 0 | 0 | 7 | 1 | 0 | — |
+| hyperfine_constant | rel 0.00583892 | 0 | 0 | 7 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009 | -118.6 MHz | 3.60000 | -116.998 | 1.60175 | 0.444930 | pass |  |  |
-| be9+.hyperfine_constant.2p1_2.a.nortershauser2009 | -118 MHz | 0.0400000 | -116.998 | 1.00175 | 25.0437 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.ao2026 | -625.00884 MHz | 3.50000e-5 | -621.247 | 3.76226 | 107493 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026 | -625.00883523 MHz | 7.50000e-7 | -621.247 | 3.76226 | 5.01634e6 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.nortershauser2009 | -624.97 MHz | 0.0400000 | -621.247 | 3.72342 | 93.0855 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026 | -625.00882 MHz | 0.000260000 | -621.247 | 3.76224 | 14470.2 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026 | -625.008837048 MHz | 1.00000e-8 | -621.247 | 3.76226 | 3.76226e8 | fail |  |  |
-| be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011 | -625008837.044 Hz | 0.0120000 | -6.21247e8 | 3.76226e6 | 3.13522e8 | fail |  |  |
+| be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009 | -118.6 MHz | 3.60000 | -117.028 | 1.57209 | 0.436693 | pass |  |  |
+| be9+.hyperfine_constant.2p1_2.a.nortershauser2009 | -118 MHz | 0.0400000 | -117.028 | 0.972095 | 24.3024 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.ao2026 | -625.00884 MHz | 3.50000e-5 | -621.359 | 3.64938 | 104268 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026 | -625.00883523 MHz | 7.50000e-7 | -621.359 | 3.64938 | 4.86583e6 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.nortershauser2009 | -624.97 MHz | 0.0400000 | -621.359 | 3.61054 | 90.2635 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026 | -625.00882 MHz | 0.000260000 | -621.359 | 3.64936 | 14036.0 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026 | -625.008837048 MHz | 1.00000e-8 | -621.359 | 3.64938 | 3.64938e8 | fail |  |  |
+| be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011 | -625008837.044 Hz | 0.0120000 | -6.21359e8 | 3.64938e6 | 3.04115e8 | fail |  |  |
 
 ## isotope_shift
 
@@ -80,7 +80,7 @@ N = 1, median r = 93.2659, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | 10 | 8 | 0 | 1 row | rel 0.00601953 | 0 | 0 | 7 | 1 | 0 | — |
+| hyperfine_constant | 10 | 8 | 0 | 1 row | rel 0.00583892 | 0 | 0 | 7 | 1 | 0 | — |
 | isotope_shift | 8 | 8 | 0 |  | abs 1.06846 MHz | — | — | — | — | — | 0 |
 | transition_frequency | 20 | 12 | 0 |  | rel 1.99898e-7 | 1 | 0 | 0 | 0 | 0 | — |
 

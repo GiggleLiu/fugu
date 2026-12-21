@@ -15,6 +15,7 @@ fn test_mixed_curvature_matches_unprojected_exterior_products() {
     let df = DiracFockAtom::solve(cfg);
     let orbital = |l| df.core_orbitals.iter().find(|o| o.n == 2 && o.l == l).unwrap().energy_au;
     let config = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 1,
         n_virt_per_kappa: 1,
         k_max: 2,

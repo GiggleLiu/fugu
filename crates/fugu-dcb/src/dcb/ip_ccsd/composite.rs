@@ -96,6 +96,7 @@ fn canonical_subset(df: &DiracFockAtom, cs: &CoulombSpace, cfg: &LccsdConfig) ->
         virt_by_kap,
         cfg.k_max,
         cfg.kernel_rank_tol,
+        cs.breit_mode(),
     )
 }
 
@@ -163,6 +164,7 @@ fn solve_with_full_holes(
         l_max: cfg.l_ip,
         n_virt_per_kappa: cfg.n_virt_ip,
         k_max: cs_full.max_coulomb_multipole(),
+        breit_mode: cs_full.breit_mode(),
         kernel_rank_tol: eng_full.cfg.kernel_rank_tol,
         core_min_energy_au: core_cut,
         max_iters: cfg.max_cc_iters,

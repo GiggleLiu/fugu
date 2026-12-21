@@ -17,34 +17,34 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 2, median r = 8195.45, within 1: 0, within 3: 0, within 10: 0.
+N = 2, median r = 8064.40, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.256003 | 0 | 0 | 0 | 0 | 2 | — |
+| hyperfine_constant | rel 0.251881 | 0 | 0 | 0 | 0 | 2 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171+.hyperfine_constant.2d5_2.a.roberts1999.via_tan2021 | -63.6 MHz | 0.700000 | -79.7358 | -16.1358 | 23.0512 | fail |  |  |
-| yb171+.hyperfine_constant.2d5_2.a.tan2021 | -63.368 MHz | 0.00100000 | -79.7358 | -16.3678 | 16367.8 | fail |  |  |
+| yb171+.hyperfine_constant.2d5_2.a.roberts1999.via_tan2021 | -63.6 MHz | 0.700000 | -79.4741 | -15.8741 | 22.6773 | fail |  |  |
+| yb171+.hyperfine_constant.2d5_2.a.tan2021 | -63.368 MHz | 0.00100000 | -79.4741 | -16.1061 | 16106.1 | fail |  |  |
 
 ## hyperfine_splitting
 
-N = 7, median r = 6.12685e10, within 1: 0, within 3: 0, within 10: 0.
+N = 7, median r = 4.30873e10, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.00969223 | 0 | 0 | 6 | 0 | 1 | — |
+| hyperfine_splitting | rel 0.00681609 | 0 | 0 | 6 | 0 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171+.hyperfine_splitting.2d5_2.tan2021 | -190.104 MHz | 0.00300000 | -239.208 | -49.1035 | 16367.8 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023 | 12642812118466 mHz | 2.00000 | 1.25203e13 | -1.22537e11 | 6.12685e10 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.han2023 | 12642812118468.9 mHz | 0.800000 | 1.25203e13 | -1.22537e11 | 1.53171e11 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.phoonthong2014.via_han2023 | 12642812118468.2 mHz | 0.400000 | 1.25203e13 | -1.22537e11 | 3.06343e11 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.sellars1995.via_han2023 | 12642812118468 mHz | 16.0000 | 1.25203e13 | -1.22537e11 | 7.65856e9 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023 | 12642812118471 mHz | 9.00000 | 1.25203e13 | -1.22537e11 | 1.36152e10 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023 | 12642812118468.5 mHz | 0.900000 | 1.25203e13 | -1.22537e11 | 1.36152e11 | fail |  |  |
+| yb171+.hyperfine_splitting.2d5_2.tan2021 | -190.104 MHz | 0.00300000 | -238.422 | -48.3184 | 16106.1 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023 | 12642812118466 mHz | 2.00000 | 1.25566e13 | -8.61746e10 | 4.30873e10 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.han2023 | 12642812118468.9 mHz | 0.800000 | 1.25566e13 | -8.61746e10 | 1.07718e11 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.phoonthong2014.via_han2023 | 12642812118468.2 mHz | 0.400000 | 1.25566e13 | -8.61746e10 | 2.15436e11 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.sellars1995.via_han2023 | 12642812118468 mHz | 16.0000 | 1.25566e13 | -8.61746e10 | 5.38591e9 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023 | 12642812118471 mHz | 9.00000 | 1.25566e13 | -8.61746e10 | 9.57495e9 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023 | 12642812118468.5 mHz | 0.900000 | 1.25566e13 | -8.61746e10 | 9.57495e10 | fail |  |  |
 
 ## isotope_shift
 
@@ -86,8 +86,8 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | 7 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| hyperfine_constant | 2 | 2 | 0 |  | rel 0.256003 | 0 | 0 | 0 | 0 | 2 | — |
-| hyperfine_splitting | 14 | 7 | 1 | 4 rows | rel 0.00969223 | 0 | 0 | 6 | 0 | 1 | — |
+| hyperfine_constant | 2 | 2 | 0 |  | rel 0.251881 | 0 | 0 | 0 | 0 | 2 | — |
+| hyperfine_splitting | 14 | 7 | 1 | 4 rows | rel 0.00681609 | 0 | 0 | 6 | 0 | 1 | — |
 | isotope_shift | 14 | 8 | 0 | 6 rows | abs 0.00123893 MHz | — | — | — | — | — | 0 |
 | transition_frequency | 43 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 

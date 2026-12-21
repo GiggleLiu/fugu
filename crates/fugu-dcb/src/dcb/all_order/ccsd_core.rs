@@ -37,7 +37,7 @@ impl CoreJChannels {
     fn build(cs: &CoulombSpace, unique_pairs: &[(usize, usize)]) -> Self {
         let nc = cs.core_indices.len();
         let nv = cs.virt_indices.len();
-        let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+        let k_coul_max = cs.max_coulomb_multipole();
         let orb_j_idx: Vec<usize> =
             cs.orbs.iter().map(|o| ((2.0 * o.j).round() as usize).saturating_sub(1) / 2).collect();
         let n_j = orb_j_idx.iter().copied().max().map(|m| m + 1).unwrap_or(0);
@@ -58,10 +58,10 @@ impl CoreJChannels {
         }
 
         // Precompute bare `b_bare[k1][c, r] . b_bare[k1][d, s]` (raw dot product, no (-1)^k1).
-        let bare_cv_dots: Vec<(Vec<usize>, Mat<f64>)> = (0..=k_coul_max)
+        let bare_cv_dots: Vec<(Vec<usize>, Mat<f64>)> = (0..cs.b_tensors.len())
             .into_par_iter()
-            .map(|k1| {
-                let rk = cs.rank(k1);
+            .map(|ch| {
+                let rk = cs.rank_ch(ch);
                 if rk == 0 {
                     return (Vec::new(), Mat::<f64>::zeros(0, 0));
                 }
@@ -71,7 +71,7 @@ impl CoreJChannels {
                     let c = cs.core_indices[ic];
                     for ir in 0..nv {
                         let r = cs.virt_indices[ir];
-                        if cs.b_factor(k1, c, r).is_some() {
+                        if cs.b_factor_ch(ch, c, r).is_some() {
                             row_of[ic * nv + ir] = pairs.len();
                             pairs.push((c, r));
                         }
@@ -82,12 +82,12 @@ impl CoreJChannels {
                 }
                 let mut b_cv = Mat::<f64>::zeros(pairs.len(), rk);
                 for (row, &(c, r)) in pairs.iter().enumerate() {
-                    let bf = cs.b_factor(k1, c, r).unwrap();
+                    let bf = cs.b_factor_ch(ch, c, r).unwrap();
                     for (alpha, &v) in bf.iter().enumerate() {
                         b_cv[(row, alpha)] = v;
                     }
                 }
-                let dots = crate::linalg::matmul_tr_b(&b_cv, &b_cv);
+                let dots = signed_matmul_tr_b(cs.rank_pos(ch), &b_cv, &b_cv);
                 (row_of, dots)
             })
             .collect();
@@ -179,23 +179,18 @@ impl CoreJChannels {
                         let js_i = orb_j_idx[s];
                         let ph = phase_f(od.j + or_.j + jf);
                         let w6_base = (((jc_i * n_j + jd_i) * n_j + jr_i) * n_j + js_i) * n_k;
-                        let k1_lo = oc.l.abs_diff(or_.l).max(od.l.abs_diff(os.l));
-                        let k1_hi = (oc.l + or_.l).min(od.l + os.l).min(k_coul_max);
+                        let ranks = cs.two_leg_multipoles(c, d, r, s, k_coul_max);
                         let mut acc = 0.0;
-                        if k1_lo <= k1_hi {
+                        if !ranks.is_empty() {
                             let cr_flat = ic * nv + ir;
                             let ds_flat = id * nv + is_;
-                            for k1 in k1_lo..=k1_hi {
-                                if !(oc.l + or_.l + k1).is_multiple_of(2)
-                                    || !(od.l + os.l + k1).is_multiple_of(2)
-                                {
-                                    continue;
-                                }
+                            for k1 in ranks {
+                                let ch_idx = cs.pair_channel(k1, c, r);
                                 let w6 = w6_j[w6_base + k1];
                                 if w6 == 0.0 {
                                     continue;
                                 }
-                                let (ref row_of, ref dots) = bare_cv_dots[k1];
+                                let (ref row_of, ref dots) = bare_cv_dots[ch_idx];
                                 if !row_of.is_empty() {
                                     let i1 = row_of[cr_flat];
                                     let i2 = row_of[ds_flat];
@@ -251,13 +246,13 @@ impl CoreJChannels {
         t2: &DoublesTensor,
     ) -> Vec<Mat<f64>> {
         let nv = cs.virt_indices.len();
-        let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+        let k_coul_max = cs.max_coulomb_multipole();
 
         // Precompute `b_t1[k1][m, r] . b_t1[k1][n, s]` via one symmetric GEMM per `k1`.
-        let vv_dots: Vec<(Vec<usize>, Mat<f64>)> = (0..=k_coul_max)
+        let vv_dots: Vec<(Vec<usize>, Mat<f64>)> = (0..cs.b_tensors.len())
             .into_par_iter()
-            .map(|k1| {
-                let rk = cs.rank(k1);
+            .map(|ch| {
+                let rk = cs.rank_ch(ch);
                 if rk == 0 {
                     return (Vec::new(), Mat::<f64>::zeros(0, 0));
                 }
@@ -267,7 +262,7 @@ impl CoreJChannels {
                     let m = cs.virt_indices[im];
                     for ir in 0..nv {
                         let r = cs.virt_indices[ir];
-                        if t1_coul.b_factor(k1, m, r).is_some() {
+                        if t1_coul.b_factor_ch(ch, m, r).is_some() {
                             row_of[im * nv + ir] = pairs.len();
                             pairs.push((m, r));
                         }
@@ -278,12 +273,12 @@ impl CoreJChannels {
                 }
                 let mut b_vv = Mat::<f64>::zeros(pairs.len(), rk);
                 for (row, &(m, r)) in pairs.iter().enumerate() {
-                    let bf = t1_coul.b_factor(k1, m, r).unwrap();
+                    let bf = t1_coul.b_factor_ch(ch, m, r).unwrap();
                     for (alpha, &v) in bf.iter().enumerate() {
                         b_vv[(row, alpha)] = v;
                     }
                 }
-                let dots = crate::linalg::matmul_tr_b(&b_vv, &b_vv);
+                let dots = signed_matmul_tr_b(cs.rank_pos(ch), &b_vv, &b_vv);
                 (row_of, dots)
             })
             .collect();
@@ -354,23 +349,18 @@ impl CoreJChannels {
                         let jr_i = self.orb_j_idx[r];
                         let js_i = self.orb_j_idx[s];
                         let ph = phase_f(on.j + or_.j + jf);
-                        let k1_lo = om.l.abs_diff(or_.l).max(on.l.abs_diff(os.l));
-                        let k1_hi = (om.l + or_.l).min(on.l + os.l).min(k_coul_max);
+                        let ranks = cs.two_leg_multipoles(m, n, r, s, k_coul_max);
                         let mut acc = 0.0;
-                        if k1_lo <= k1_hi {
+                        if !ranks.is_empty() {
                             let mr_flat = im * nv + ir;
                             let ns_flat = in_ * nv + is_;
-                            for k1 in k1_lo..=k1_hi {
-                                if !(om.l + or_.l + k1).is_multiple_of(2)
-                                    || !(on.l + os.l + k1).is_multiple_of(2)
-                                {
-                                    continue;
-                                }
+                            for k1 in ranks {
+                                let ch_idx = cs.pair_channel(k1, m, r);
                                 let w6 = ch.w6(jm_i, jn_i, jr_i, js_i, k1);
                                 if w6 == 0.0 {
                                     continue;
                                 }
-                                let (ref row_of, ref dots) = vv_dots[k1];
+                                let (ref row_of, ref dots) = vv_dots[ch_idx];
                                 if !row_of.is_empty() {
                                     let i1 = row_of[mr_flat];
                                     let i2 = row_of[ns_flat];
@@ -409,7 +399,6 @@ impl CoreJChannels {
                 for (r_cd, &(ic, id)) in ch.cc_pairs.iter().enumerate() {
                     let c = cs.core_indices[ic];
                     let d = cs.core_indices[id];
-                    let oc = &cs.orbs[c];
                     let od = &cs.orbs[d];
                     let jc_i = self.orb_j_idx[c];
                     let jd_i = self.orb_j_idx[d];
@@ -417,21 +406,10 @@ impl CoreJChannels {
                         let a = cs.core_indices[ia];
                         let b = cs.core_indices[ib];
                         let oa = &cs.orbs[a];
-                        let ob = &cs.orbs[b];
-                        let k_lo = oc.l.abs_diff(oa.l).max(od.l.abs_diff(ob.l));
-                        let k_hi = (oc.l + oa.l).min(od.l + ob.l).min(cs.k_max);
-                        if k_lo > k_hi {
-                            continue;
-                        }
                         let ja_i = self.orb_j_idx[a];
                         let jb_i = self.orb_j_idx[b];
                         let mut vj = 0.0;
-                        for k in k_lo..=k_hi {
-                            if !(oc.l + oa.l + k).is_multiple_of(2)
-                                || !(od.l + ob.l + k).is_multiple_of(2)
-                            {
-                                continue;
-                            }
+                        for k in cs.two_leg_multipoles(c, d, a, b, cs.k_max) {
                             let w6 = ch.w6(jc_i, jd_i, ja_i, jb_i, k);
                             if w6 != 0.0 {
                                 vj += phase_f(od.j + oa.j + jf + k as f64)
@@ -575,7 +553,7 @@ pub(super) fn solve_ccsd_core_impl(
     let mut final_res = 1.0_f64;
     let mut iters_done = 0usize;
     let mut diis = DiisMixer::new(6);
-    let k_coul_max = cs.b_tensors.len().saturating_sub(1);
+    let k_coul_max = cs.max_coulomb_multipole();
     let unique_pairs: Vec<(usize, usize)> =
         (0..nc).flat_map(|ia| (ia..nc).map(move |ib| (ia, ib))).collect();
     let core_j_channels = use_gemm.then(|| CoreJChannels::build(cs, &unique_pairs));
@@ -620,11 +598,9 @@ pub(super) fn solve_ccsd_core_impl(
 
                 // 1b. T1-dressed S_2 (`+1/2 sum_{b, r, s} <m_tilde b || r s> t2_tilde_{rs}^{ab}`):
                 //     automatically includes `-sum_c t_m^c F_{ca}^{(T_2)}`!
-                for k in 0..=k_coul_max {
-                    let rk = cs.rank(k);
-                    if rk == 0 {
-                        continue;
-                    }
+                for ch in cs.channels() {
+                    let k = ch / 2;
+                    let rk = cs.rank_ch(ch);
                     let inv_dk = 1.0 / (two_ja_p1 * ((2 * k + 1) as f64));
                     let mut w_vec = vec![0.0; rk];
                     for ib in 0..nc {
@@ -633,7 +609,7 @@ pub(super) fn solve_ccsd_core_impl(
                         let s_active: Vec<(usize, f64, &[f64])> = (0..nv)
                             .filter_map(|is_| {
                                 let s = cs.virt_indices[is_];
-                                let bs = t1_coul.b_factor(k, b, s)?;
+                                let bs = t1_coul.b_factor_ch(ch, b, s)?;
                                 Some((is_, phase_f(cs.orbs[s].j - 0.5), bs))
                             })
                             .collect();
@@ -643,7 +619,7 @@ pub(super) fn solve_ccsd_core_impl(
                         for ir in 0..nv {
                             let r = cs.virt_indices[ir];
                             let jr = cs.orbs[r].j;
-                            if t1_coul.b_factor(k, vm_list[0].1, r).is_none() {
+                            if t1_coul.b_factor_ch(ch, vm_list[0].1, r).is_none() {
                                 continue;
                             }
                             w_vec.fill(0.0);
@@ -663,11 +639,8 @@ pub(super) fn solve_ccsd_core_impl(
                             }
                             let pref = phase_f(oa.j + jb + jr + 0.5 + k as f64) * inv_dk;
                             for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
-                                let bmr = t1_coul.b_factor(k, m, r).unwrap();
-                                let mut dot = 0.0;
-                                for alpha in 0..rk {
-                                    dot += bmr[alpha] * w_vec[alpha];
-                                }
+                                let bmr = t1_coul.b_factor_ch(ch, m, r).unwrap();
+                                let dot = signed_dot(cs.rank_pos(ch), bmr, &w_vec);
                                 rhs_m[loc_m] += pref * dot;
                             }
                         }

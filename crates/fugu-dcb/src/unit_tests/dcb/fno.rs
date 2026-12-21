@@ -1,4 +1,5 @@
 use super::*;
+use crate::angular::phase_i32 as phase_int;
 use crate::angular::wigner3j;
 use crate::dcb::all_order::{solve_ccsd_core, solve_ccsd_valence};
 use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
@@ -230,6 +231,7 @@ fn test_fno_basis_preserves_orthonormality_and_unitary_invariance() {
     let states = [(-1, 0), (1, 0), (-2, 0)];
     let n_full = 5;
     let lcc_cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 1,
         n_virt_per_kappa: n_full,
         k_max: 2,

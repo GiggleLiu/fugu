@@ -23,6 +23,7 @@ fn fixture_with_l(
     let df = DiracFockAtom::solve(radial);
     assert!(df.scf_converged);
     let cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max,
         n_virt_per_kappa: 1,
         k_max: 2 * l_max,
@@ -501,4 +502,48 @@ fn test_li7_relaxed_transition_vertices_match_floquet_determinants() {
             close(angular * relaxed, exact, 1e-11, "EA on-shell longitudinal transition");
         }
     }
+}
+
+#[test]
+fn test_lithium_breit_attachment_matches_determinants() {
+    use crate::dcb::breit::BreitMode;
+    use crate::dcb::slater_oracle::{breit_core, breit_fixture};
+    let (df, cs, cfg) = breit_fixture(3, 7, 2, 1, 2, BreitMode::FullStaticBreit);
+    let cc = breit_core(&cs, &cfg);
+    let o = Oracle::with_breit(&df, &cs, &cc);
+    let d = electron_determinants(&cs, &o, 3, 1, None, 1);
+    let p = Projection::from_determinants(&o, d);
+    let mut errors = [0.0_f64; 3];
+    for kappa in [-1, 1, -2] {
+        let sec = EaHamiltonian::new(&cs, &cc, kappa).unwrap();
+        let u = coupled_columns(&o, &p.dets, &sec);
+        let mut h = projected(&u, &p.h, &u);
+        for i in 0..h.nrows() {
+            h[(i, i)] -= cc.e_corr_core_au;
+        }
+        for i in 0..h.nrows() {
+            let mut unit = vec![0.0; h.nrows()];
+            unit[i] = 1.0;
+            for (j, x) in sec.apply(&unit).into_iter().enumerate() {
+                errors[0] = errors[0].max((x - h[(j, i)]).abs());
+            }
+            for (j, x) in sec.apply_transpose(&unit).into_iter().enumerate() {
+                errors[1] = errors[1].max((x - h[(i, j)]).abs());
+            }
+        }
+        let v = cs.lowest_valence_idx(kappa).unwrap();
+        let valence = solve_ccsd_valence(&cs, &cc, v, &cfg);
+        assert!(valence.final_residual <= cfg.tol);
+        let target = sec.singles.iter().position(|&a| a == v).unwrap();
+        let got = sec.root(&valence).unwrap().energy;
+        let want = independent_root(&h, target).0;
+        errors[2] = errors[2].max((got - want).abs());
+    }
+    for error in errors {
+        close(error, 0.0, 1e-10, "Li full-Breit EA");
+    }
+    eprintln!(
+        "Li full-Breit EA: forward {:.3e}, transpose {:.3e}, root {:.3e} Ha",
+        errors[0], errors[1], errors[2]
+    );
 }

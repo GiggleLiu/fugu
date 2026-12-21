@@ -434,6 +434,7 @@ fn ccsd_core_and_valence(
         });
     }
     let lccsd = LccsdConfig {
+        breit_mode: crate::dcb::breit::BreitMode::None,
         l_max: cfg.l_max,
         n_virt_per_kappa: cfg.n_virt_per_kappa,
         k_max: 2 * cfg.l_max,
@@ -843,7 +844,7 @@ pub fn ccsd_isotope_shift_cached(
         basis.core_min_energy_au,
     );
     let prefix = format!(
-        "ccsd_isotope_v3_z{}_aref{reference_a}_q{}",
+        "ccsd_isotope_v4_z{}_aref{reference_a}_q{}",
         nucleus.z,
         data.z_net.saturating_sub(1),
     );

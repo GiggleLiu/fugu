@@ -676,6 +676,7 @@ fn check_atom(z: u32, mass: u32, charge: u32, virtual_shells: usize, targets: &[
     let df = DiracFockAtom::solve(cfg);
     assert!(df.scf_converged);
     let cfg = LccsdConfig {
+        breit_mode: Default::default(),
         l_max: 1,
         n_virt_per_kappa: virtual_shells,
         k_max: 2,
@@ -890,5 +891,17 @@ fn test_bare_mp2_op_block_chunked_and_direct_fallback_match_projected() {
                 );
             }
         }
+    }
+}
+
+#[test]
+fn test_beryllium_breit_ionization_matches_determinants() {
+    use crate::dcb::breit::BreitMode;
+    use crate::dcb::slater_oracle::{breit_core, breit_fixture};
+    let (df, cs, cfg) = breit_fixture(4, 9, 4, 1, 2, BreitMode::FullStaticBreit);
+    let cc = breit_core(&cs, &cfg);
+    let o = Oracle::with_breit(&df, &cs, &cc);
+    for &c in &cs.core_indices {
+        check_sector(&cs, &cc, &o, c, cc.e_corr_core_au);
     }
 }

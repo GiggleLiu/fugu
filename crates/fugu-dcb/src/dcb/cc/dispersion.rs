@@ -142,6 +142,63 @@ pub fn current_peak_rss_bytes() -> Option<u64> {
     }
 }
 
+/// Estimate radial-kernel and orbital-factor peak workspace bytes for `CoulombSpace::build`.
+///
+/// Accounts for retained Dirac-Fock radial data (`g_w`, `b_w`, positive-energy spinor tables, and
+/// low-rank radial factors), retained `b_tensors` factor storage, and the peak temporary projection
+/// workspace across the two sequential phases of `CoulombSpace::build_from_parts`:
+/// 1. Pure-Coulomb construction: per-`kappa` `KapDensityGram` (`5 * channels * nq^2`), concurrent
+///    multipole EVD (`g_raw`, `SelfAdjointEigen::U`, and eigenvector copy = `3 * channels * nq^2`
+///    after dropping `s_r` and `sr_l` and symmetrizing in place), plus pair-block buffers (`r_blk`).
+/// 2. Correlated static Breit projection (after `kap_grams` is dropped): concurrent streaming
+///    pair-block buffers and in-place `basis_from_gram` EVD workspaces (`3 * rank^2` per multipole:
+///    `gram`, `SelfAdjointEigen::U`, and eigenvector copy).
+pub(super) fn estimate_radial_and_factor_bytes(
+    breit: crate::dcb::breit::BreitMode,
+    channels: u64,
+    grid_points: u64,
+    orbitals: u64,
+) -> (u64, u64) {
+    use crate::dcb::breit::BreitMode;
+    let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
+    let breit_multipoles = channels.saturating_add(1);
+    let max_per_kap = orbitals.div_ceil(channels.max(1));
+    let (radial_kernels, factor_num, factor_den, breit_block_mult, breit_gram_mult) = match breit {
+        // Retained DF `g_w` (channels) + spinor spectrum (~3*channels) + `l_factors` (channels).
+        // With lazy bare `b_vv` packing, CC spaces only retain `b_tensors` (parity/triangle-filtered
+        // pairs with compressed rank <= nq/2).
+        BreitMode::None => (channels.saturating_mul(5), 2u64, 5u64, 0u64, 0u64),
+        // GauntOnly: adds `l_factors` up to `k_max_int + 1` (`+2`), both parities in `b_tensors`,
+        // streaming pair-block buffers (<= 3*nq), and `3 * (2*nq)^2 = 12*nq^2` EVD per multipole.
+        BreitMode::GauntOnly => {
+            (channels.saturating_mul(5).saturating_add(2), 4u64, 9u64, 3u64, 12u64)
+        }
+        // FullStaticBreit: adds `b_w` + retardation factors (`+2*channels + 1`), both parities +
+        // retardation in `b_tensors`, streaming block buffers (<= 4*nq), and worst-case EVD
+        // `3 * (2*nq + p)^2 + m^2 <= 27*nq^2` (`p + m <= nq`) per multipole.
+        BreitMode::FullStaticBreit => {
+            (channels.saturating_mul(7).saturating_add(3), 1u64, 2u64, 4u64, 27u64)
+        }
+    };
+    let radial_bytes = product(&[radial_kernels, grid_points, grid_points]);
+    let factor_storage_bytes = product(&[channels, orbitals, orbitals, grid_points])
+        .saturating_mul(factor_num)
+        / factor_den;
+    // Phase 1 (pure-Coulomb): 5 `nq x nq` matrices per kappa in `KapDensityGram`, plus 3 `nq x nq`
+    // (`g_raw` + `SelfAdjointEigen::U` + `eig_vecs` after dropping `s_r`/`sr_l`) and `r_blk` per k.
+    let coulomb_block_bytes = product(&[channels, max_per_kap, max_per_kap, grid_points]);
+    let coulomb_gram_bytes = product(&[channels, 8, grid_points, grid_points]);
+    let coulomb_proj_bytes = coulomb_block_bytes.saturating_add(coulomb_gram_bytes);
+    // Phase 2 (Breit, after `kap_grams` is dropped): streaming block and radial Gram EVD workspaces.
+    let breit_block_bytes =
+        product(&[breit_multipoles, breit_block_mult, max_per_kap, max_per_kap, grid_points]);
+    let breit_gram_bytes = product(&[breit_multipoles, breit_gram_mult, grid_points, grid_points]);
+    let breit_proj_bytes = breit_block_bytes.saturating_add(breit_gram_bytes);
+    let factor_bytes =
+        factor_storage_bytes.saturating_add(coulomb_proj_bytes.max(breit_proj_bytes));
+    (radial_bytes, factor_bytes)
+}
+
 /// Estimate dominant workspace allocations for closed-shell CCSD imaginary-frequency dispersion
 /// using checked/saturating arithmetic before any large allocation occurs.
 pub fn estimate_cc_dispersion_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEstimate> {
@@ -167,8 +224,8 @@ pub fn estimate_cc_dispersion_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
     let orbitals = occupied_orbitals
         .saturating_add(channels.saturating_mul(retained.saturating_add(1).max(24)));
     let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
-    let radial_bytes = product(&[channels, grid_points, grid_points]);
-    let factor_bytes = product(&[channels, orbitals, orbitals, grid_points]);
+    let (radial_bytes, factor_bytes) =
+        estimate_radial_and_factor_bytes(cfg.breit, channels, grid_points, orbitals);
     let hole_ranks = 2 * occupied_l as u64 + 2;
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
     let retained_virtuals = channels.saturating_mul(retained);
@@ -358,7 +415,7 @@ pub fn compute_cc_imag_curves_bounded(
 
     #[cfg(not(target_arch = "wasm32"))]
     let cache_path = if let Some(dir) = cache_dir {
-        let prefix = format!("cc_imag_pol_v2_z{}", cfg.z);
+        let prefix = format!("cc_imag_pol_v3_z{}", cfg.z);
         let path = crate::disk_cache::json_cache_path(
             dir,
             &prefix,
@@ -508,7 +565,7 @@ pub fn compute_cc_imag_curves(cfg: &CcConfig, cache_dir: Option<&Path>) -> Resul
     #[cfg(not(target_arch = "wasm32"))]
     {
         let Some(dir) = cache_dir else { return solve() };
-        let prefix = format!("cc_imag_pol_v2_z{}", cfg.z);
+        let prefix = format!("cc_imag_pol_v3_z{}", cfg.z);
         let path = crate::disk_cache::json_cache_path(
             dir,
             &prefix,
