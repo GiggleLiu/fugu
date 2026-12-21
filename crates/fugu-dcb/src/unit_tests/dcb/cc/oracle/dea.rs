@@ -2045,3 +2045,101 @@ fn test_dea_consistent_multi_root_persistent_davidson_matches_fresh_solve() {
         );
     }
 }
+
+#[test]
+fn test_dea_transition_between_differently_pruned_sectors_matches_unpruned() {
+    use crate::dcb::cc::dea::{biorthogonal_reduced_magnitude, DeaHoleContext};
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let (_df, cs, cc) = dea_fixture(4, 9, 1, 3, None);
+    let mut s0_p = DeaHamiltonian::new_for_max_j(&cs, &cc, 0, 0, 0).unwrap();
+    let mut s1_p = s0_p.with_symmetry(1, 1).unwrap();
+    let mut s0_u = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1_u = s0_u.with_symmetry(1, 1).unwrap();
+    assert!(
+        s0_p.triples_basis.len() < s1_p.triples_basis.len(),
+        "expected rebuilt triples_basis beyond max_j=0 ({} vs {})",
+        s0_p.triples_basis.len(),
+        s1_p.triples_basis.len()
+    );
+
+    // Without folded hole self-energy.
+    let op_bare_p = DressedDeaOperator::for_sector(&s0_p, 1, 1, &cs.z_e1).unwrap();
+    let op_bare_u = DressedDeaOperator::for_sector(&s0_u, 1, 1, &cs.z_e1).unwrap();
+    let r0_p = s0_p.solve(1, 1e-12).unwrap();
+    let r1_p = s1_p.solve(1, 1e-12).unwrap();
+    let r0_u = s0_u.solve(1, 1e-12).unwrap();
+    let r1_u = s1_u.solve(1, 1e-12).unwrap();
+    let ab_p = DeaTransitionDensity::between(&s0_p, &s1_p, 1, &r0_p[0], &r1_p[0])
+        .unwrap()
+        .expect(&op_bare_p)
+        .unwrap();
+    let ba_p = DeaTransitionDensity::between(&s1_p, &s0_p, 1, &r1_p[0], &r0_p[0])
+        .unwrap()
+        .expect(&op_bare_p)
+        .unwrap();
+    let ab_u = DeaTransitionDensity::between(&s0_u, &s1_u, 1, &r0_u[0], &r1_u[0])
+        .unwrap()
+        .expect(&op_bare_u)
+        .unwrap();
+    let ba_u = DeaTransitionDensity::between(&s1_u, &s0_u, 1, &r1_u[0], &r0_u[0])
+        .unwrap()
+        .expect(&op_bare_u)
+        .unwrap();
+    close(ab_p.abs(), ab_u.abs(), 1e-12, "bare pruned |<0||D||1>|");
+    close(ba_p.abs(), ba_u.abs(), 1e-12, "bare pruned |<1||D||0>|");
+    close(
+        biorthogonal_reduced_magnitude(0, 1, ab_p, ba_p).unwrap(),
+        biorthogonal_reduced_magnitude(0, 1, ab_u, ba_u).unwrap(),
+        1e-12,
+        "bare pruned biorthogonal E1 magnitude",
+    );
+
+    // With folded IP-CCSD 4p2h hole self-energy.
+    let mut ip_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ip_tables = Arc::new(ip_map);
+    let ctx = Arc::new(DeaHoleContext::new(ip_tables.clone(), None));
+    let op_h_p =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_p, 1, 1, &cs.z_e1, &ip_tables, None)
+            .unwrap();
+    let op_h_u =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_u, 1, 1, &cs.z_e1, &ip_tables, None)
+            .unwrap();
+    s0_p.set_hole_context(ctx.clone(), -0.9).unwrap();
+    s1_p.set_hole_context(ctx.clone(), -0.7).unwrap();
+    s0_u.set_hole_context(ctx.clone(), -0.9).unwrap();
+    s1_u.set_hole_context(ctx, -0.7).unwrap();
+    let r0_hp = s0_p.solve(1, 1e-12).unwrap();
+    let r1_hp = s1_p.solve(1, 1e-12).unwrap();
+    let r0_hu = s0_u.solve(1, 1e-12).unwrap();
+    let r1_hu = s1_u.solve(1, 1e-12).unwrap();
+    let ab_hp = DeaTransitionDensity::between(&s0_p, &s1_p, 1, &r0_hp[0], &r1_hp[0])
+        .unwrap()
+        .expect(&op_h_p)
+        .unwrap();
+    let ba_hp = DeaTransitionDensity::between(&s1_p, &s0_p, 1, &r1_hp[0], &r0_hp[0])
+        .unwrap()
+        .expect(&op_h_p)
+        .unwrap();
+    let ab_hu = DeaTransitionDensity::between(&s0_u, &s1_u, 1, &r0_hu[0], &r1_hu[0])
+        .unwrap()
+        .expect(&op_h_u)
+        .unwrap();
+    let ba_hu = DeaTransitionDensity::between(&s1_u, &s0_u, 1, &r1_hu[0], &r0_hu[0])
+        .unwrap()
+        .expect(&op_h_u)
+        .unwrap();
+    close(ab_hp.abs(), ab_hu.abs(), 1e-12, "hole-SE pruned |<0||D||1>|");
+    close(ba_hp.abs(), ba_hu.abs(), 1e-12, "hole-SE pruned |<1||D||0>|");
+    close(
+        biorthogonal_reduced_magnitude(0, 1, ab_hp, ba_hp).unwrap(),
+        biorthogonal_reduced_magnitude(0, 1, ab_hu, ba_hu).unwrap(),
+        1e-12,
+        "hole-SE pruned biorthogonal E1 magnitude",
+    );
+}

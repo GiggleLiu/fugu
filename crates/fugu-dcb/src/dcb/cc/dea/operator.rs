@@ -676,9 +676,7 @@ impl DeaTransitionDensity {
                 TripleSpec::Particle { j_pq, hole, .. } => {
                     TripleGeom::Particle { j_pq, hole_kap: cs.orbs[hole].kappa }
                 }
-                TripleSpec::Hole { triple } => {
-                    TripleGeom::Hole { j2_p: bra.triples_basis[triple].j2 }
-                }
+                TripleSpec::Hole { j2, .. } => TripleGeom::Hole { j2_p: j2 },
             };
             if let TripleGeom::Particle { j_pq, hole_kap } = geom {
                 bg4.build(b_axes, &cs.virt_by_kap, lb3);
@@ -827,8 +825,7 @@ impl DeaTransitionDensity {
                 continue;
             }
             let hole_eps_bits =
-                if let (Some((_, wk)), TripleSpec::Hole { triple }) = (hole_omegas, spec) {
-                    let s = bra.triples_basis[triple].shells;
+                if let (Some((_, wk)), TripleSpec::Hole { shells: s, .. }) = (hole_omegas, spec) {
                     let e_3p =
                         cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
                     Some((wk - e_3p).to_bits())
@@ -1430,7 +1427,7 @@ impl DeaTransitionDensity {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 enum TripleSpec {
     Particle { p: usize, q: usize, j_pq: usize, hole: usize },
-    Hole { triple: usize },
+    Hole { shells: [usize; 3], j2: i32, mult: u32 },
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -1538,7 +1535,7 @@ pub(super) fn build_triple_spec_index(sector: &DeaHamiltonian<'_>) -> TripleSpec
             let axis = TripleAxis { kappa: cs.orbs[orb].kappa, j2_p: t.j2 };
             flat.push((spec, axis, Leg { index, radial: local[orb], weight }));
         };
-        push(TripleSpec::Hole { triple: dt.triple }, dt.i, 1.0);
+        push(TripleSpec::Hole { shells: t.shells, j2: t.j2, mult: t.mult }, dt.i, 1.0);
         for peel in &t.peel {
             push(
                 TripleSpec::Particle { p: peel.p, q: peel.q, j_pq: peel.j, hole: dt.i },

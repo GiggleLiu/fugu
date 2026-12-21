@@ -661,7 +661,9 @@ impl<'a> DeaHamiltonian<'a> {
 
     pub(in crate::dcb) fn warm_triple_indices(&self) {
         let _ = self.triple_groups();
-        let _ = self.triple_particle_q_groups();
+        if self.hole_ctx.is_some() {
+            let _ = self.triple_particle_q_groups();
+        }
     }
 
     pub(super) fn hole_context(&self) -> Option<&DeaHoleContext> {
@@ -1467,17 +1469,44 @@ impl<'a> DeaHamiltonian<'a> {
 
             #[cfg(not(target_arch = "wasm32"))]
             {
-                let nb = rayon::current_num_threads().max(1);
-                let partials: Vec<Vec<Vec<f64>>> = (0..nb)
-                    .into_par_iter()
-                    .map(|b| {
-                        let mut acc = vec![vec![0.0_f64; nt]; k];
-                        run_bucket(&mut acc, b, nb);
-                        acc
-                    })
-                    .collect();
-                for part in partials {
-                    for (y, pv) in ys.iter_mut().zip(part) {
+                const MAX_ACC_BYTES: usize = 128 * 1024 * 1024;
+                let max_work = self
+                    .ladders
+                    .len()
+                    .max(self.rings.len())
+                    .max(self.fock_sub.len())
+                    .max(self.three_body.len())
+                    .max(self.triple_hole_groups.len())
+                    .max(1);
+                let acc_bytes = k.saturating_mul(nt).saturating_mul(std::mem::size_of::<f64>());
+                let max_by_mem = (MAX_ACC_BYTES / acc_bytes.max(1)).max(1);
+                let nb = rayon::current_num_threads().min(max_by_mem).min(max_work).max(1);
+                if nb == 1 {
+                    let mut acc = vec![vec![0.0_f64; nt]; k];
+                    run_bucket(&mut acc, 0, 1);
+                    for (y, pv) in ys.iter_mut().zip(acc) {
+                        for (dst, src) in y[np..].iter_mut().zip(pv) {
+                            *dst += src;
+                        }
+                    }
+                } else {
+                    let merged = (0..nb)
+                        .into_par_iter()
+                        .map(|b| {
+                            let mut acc = vec![vec![0.0_f64; nt]; k];
+                            run_bucket(&mut acc, b, nb);
+                            acc
+                        })
+                        .reduce_with(|mut a, b| {
+                            for (av, bv) in a.iter_mut().zip(b) {
+                                for (dst, src) in av.iter_mut().zip(bv) {
+                                    *dst += src;
+                                }
+                            }
+                            a
+                        })
+                        .expect("nb >= 2");
+                    for (y, pv) in ys.iter_mut().zip(merged) {
                         for (dst, src) in y[np..].iter_mut().zip(pv) {
                             *dst += src;
                         }

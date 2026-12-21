@@ -22,6 +22,8 @@ pub(in crate::dcb::cc) struct Peel {
 pub(in crate::dcb::cc) struct Triple {
     pub shells: [usize; 3],
     pub j2: i32,
+    /// Pruning-independent 0-based multiplicity index within `(shells, j2)`.
+    pub mult: u32,
     pub peel: Vec<Peel>,
 }
 
@@ -102,14 +104,14 @@ fn shell_triples(shells: [usize; 3], j2: [i32; 3], max_j2: i32) -> Vec<Triple> {
             };
             orthonormalize(candidates, rank, 3.)
         };
-        for weights in basis {
+        for (mult, weights) in basis.into_iter().enumerate() {
             let peel = channels
                 .iter()
                 .zip(weights)
                 .filter(|(_, w)| *w != 0.)
                 .map(|(p, weight)| Peel { weight, ..*p })
                 .collect();
-            states.push(Triple { shells, j2: total, peel });
+            states.push(Triple { shells, j2: total, mult: mult as u32, peel });
         }
     }
     states
@@ -180,7 +182,7 @@ pub(in crate::dcb::cc) fn triples_max_j2(
                             ..*p
                         })
                         .collect();
-                    states.push(Triple { shells, j2: t.j2, peel });
+                    states.push(Triple { shells, j2: t.j2, mult: t.mult, peel });
                 }
             }
         }

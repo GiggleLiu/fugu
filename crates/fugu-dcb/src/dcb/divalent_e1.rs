@@ -1236,9 +1236,12 @@ fn solve_table(
     #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
     mark("norms");
 
-    // Pre-build spectator indices concurrently across sectors so `gj`/`e1` threads do not stall on
-    // lazy `OnceLock` initialization.
-    let sector_refs: Vec<&DeaHamiltonian<'_>> = solved.values().map(|(sec, _)| sec).collect();
+    // Pre-build spectator indices concurrently across sectors with retained states so `gj`/`e1`
+    // threads do not stall on lazy `OnceLock` initialization.
+    let active_sectors: std::collections::BTreeSet<(usize, usize)> =
+        states.iter().map(|s| (s.j, s.parity)).collect();
+    let sector_refs: Vec<&DeaHamiltonian<'_>> =
+        active_sectors.iter().filter_map(|key| solved.get(key).map(|(sec, _)| sec)).collect();
     sector_refs.par_iter().for_each(|sec| {
         sec.warm_triple_indices();
     });
