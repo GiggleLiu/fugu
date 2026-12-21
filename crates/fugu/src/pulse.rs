@@ -1328,13 +1328,27 @@ fn collect_breakpoints(t0: f64, t1: f64, drives: &[PulseDrive]) -> Vec<f64> {
         if b > t0 && b < t1 {
             pts.push(b);
         }
-        if let PulseEnvelope::Piecewise { ref points } = drv.envelope {
-            for &(u, _) in points {
-                let tk = drv.start_us + u * drv.duration_us;
-                if tk > t0 && tk < t1 {
-                    pts.push(tk);
+        match drv.envelope {
+            PulseEnvelope::Piecewise { ref points } => {
+                for &(u, _) in points {
+                    let tk = drv.start_us + u * drv.duration_us;
+                    if tk > t0 && tk < t1 {
+                        pts.push(tk);
+                    }
                 }
             }
+            PulseEnvelope::Gaussian { sigma_frac } => {
+                let s = sigma_frac.unwrap_or(DEFAULT_GAUSSIAN_SIGMA_FRAC);
+                let t_mid = drv.start_us + 0.5 * drv.duration_us;
+                let sigma_us = s * drv.duration_us;
+                for &k in &[-4.0_f64, -2.0, -1.0, 0.0, 1.0, 2.0, 4.0] {
+                    let tk = t_mid + k * sigma_us;
+                    if tk > t0 && tk < t1 {
+                        pts.push(tk);
+                    }
+                }
+            }
+            _ => {}
         }
     }
     pts.sort_by(f64::total_cmp);
@@ -1357,8 +1371,9 @@ fn basis_labels(n_atoms: usize, levels: &[PulseLevel]) -> Vec<String> {
 }
 
 /// Evaluate exact 2-atom 3-level `{|0>, |1>, |r>}` Rydberg CZ gate fidelity by evolving the
-/// decoupled `|01>` (1-atom `{|1>, |r>}`) and `|11>` (2-atom `{|11>, |1r>, |r1>, |rr>}`) subspaces
-/// under `problem`'s exact drives, detunings, `V_rr`, and optional decay channels.
+/// computational basis under `problem`'s exact two-atom Hamiltonian (preserving atom addressing
+/// and level-0 drives) and, under Lindblad dissipation, computing the exact computational-subspace
+/// quantum-channel entanglement and average gate fidelities from the evolved `|i><j|` basis.
 pub fn evaluate_cz_gate_fidelity(problem: &PulseProblem) -> Result<CzGateDiagnostics> {
     let (d, _dim, use_lindblad) = validate_problem(problem)?;
     ensure!(
@@ -1366,131 +1381,121 @@ pub fn evaluate_cz_gate_fidelity(problem: &PulseProblem) -> Result<CzGateDiagnos
         "CZ gate fidelity requires n_atoms == 2 with 3 levels [|0>, |1>, |r>]"
     );
 
-    // 1-atom `{|1>, |r>}` problem gives `c_01` (amplitude on |1> starting from |1>).
-    let remap_1 = |idx: usize| match idx {
-        1 => Some(0),
-        2 => Some(1),
-        _ => None,
-    };
-    let p01 = PulseProblem {
-        n_atoms: 1,
-        levels: vec![problem.levels[1].clone(), problem.levels[2].clone()],
-        initial_state: 0,
-        target: None,
-        drives: problem
-            .drives
-            .iter()
-            .filter_map(|drv| {
-                Some(PulseDrive {
-                    lower: remap_1(drv.lower)?,
-                    upper: remap_1(drv.upper)?,
-                    atom_mask: AtomMask::Both,
-                    ..drv.clone()
-                })
-            })
-            .collect(),
-        pair_shifts: Vec::new(),
-        pair_exchanges: Vec::new(),
-        decays: problem
-            .decays
-            .iter()
-            .filter_map(|dec| match *dec {
-                DecaySpec::Jump { from, to, rate_us_inv } => match (remap_1(from), remap_1(to)) {
-                    (Some(f), Some(t)) => Some(DecaySpec::Jump { from: f, to: t, rate_us_inv }),
-                    (Some(f), None) => Some(DecaySpec::Leakage { from: f, rate_us_inv }),
-                    _ => None,
-                },
-                DecaySpec::Leakage { from, rate_us_inv } => {
-                    remap_1(from).map(|f| DecaySpec::Leakage { from: f, rate_us_inv })
-                }
-                DecaySpec::Dephasing { state, rate_us_inv } => {
-                    remap_1(state).map(|s| DecaySpec::Dephasing { state: s, rate_us_inv })
-                }
-            })
-            .collect(),
-        duration_us: problem.duration_us,
-        samples: 2,
-        mode: if use_lindblad { EvolutionMode::Lindblad } else { EvolutionMode::Schrodinger },
-    };
-
-    // Full 2-atom problem starting from |11> (index 1*3 + 1 = 4) gives `c_11` and `|rr>` leakage.
-    let mut p11 = problem.clone();
-    p11.initial_state = 4;
-    p11.target = None;
-    p11.samples = 2;
-    p11.mode = p01.mode;
+    let comp = [0usize, 1, 3, 4]; // |00>, |01>, |10>, |11>
+    let mut p_eval = problem.clone();
+    p_eval.target = None;
+    p_eval.samples = 2;
+    p_eval.mode = if use_lindblad { EvolutionMode::Lindblad } else { EvolutionMode::Schrodinger };
 
     if !use_lindblad {
-        let psi01 = evolve_final_schrodinger(&p01)?;
-        let psi11 = evolve_final_schrodinger(&p11)?;
-        let c01 = psi01[0];
-        let c11 = psi11[4];
-        let theta_z = -c01.arg();
+        // Evolve all 4 actual computational basis states under the full 2-atom Hamiltonian so
+        // `Atom1`/`Atom2`-addressed drives, level-0 drives, and asymmetries are exact.
+        let mut c_diag = [C64::zero(); 4];
+        for (idx, &basis_state) in comp.iter().enumerate() {
+            p_eval.initial_state = basis_state;
+            let psi = evolve_final_schrodinger(&p_eval)?;
+            c_diag[idx] = psi[basis_state];
+        }
+        let g0 = if c_diag[0].norm_sqr() > 1.0e-30 {
+            C64::from_polar(1.0, -c_diag[0].arg())
+        } else {
+            C64::one()
+        };
+        let c00 = c_diag[0].mul(g0);
+        let c01 = c_diag[1].mul(g0);
+        let c10 = c_diag[2].mul(g0);
+        let c11 = c_diag[3].mul(g0);
+        let s1 = c01.add(c10);
+        let theta_z = if s1.norm_sqr() > 1.0e-30 { -s1.arg() } else { 0.0 };
         let phi_ctrl = (c11.arg() + 2.0 * theta_z).rem_euclid(TWO_PI);
-        // Optimal single-qubit Z-corrected computational matrix M = U_target^† U_actual:
-        // U_target = CZ = diag(1, 1, 1, -1).
+        // Optimal symmetric single-qubit Z-corrected computational matrix M = U_target^† U_actual:
+        // U_target = diag(1, e^{-i θ_z}, e^{-i θ_z}, -e^{-2i θ_z}).
         let m = [
-            C64::one(),
+            c00,
             c01.mul(C64::from_polar(1.0, theta_z)),
-            c01.mul(C64::from_polar(1.0, theta_z)),
+            c10.mul(C64::from_polar(1.0, theta_z)),
             c11.mul(C64::from_polar(1.0, 2.0 * theta_z)).scale(-1.0),
         ];
         let tr_m_dag_m: f64 = m.iter().map(|z| z.norm_sqr()).sum();
         let tr_m: C64 = m.iter().fold(C64::zero(), |a, &b| a.add(b));
         let avg_gate_fidelity = (tr_m_dag_m + tr_m.norm_sqr()) / 20.0;
         let bell_fidelity = tr_m.norm_sqr() / 16.0;
-        let ryd_leak = 0.25 * (2.0 * psi01[1].norm_sqr() + (1.0 - c11.norm_sqr()));
+        let ryd_leak = (1.0 - 0.25 * tr_m_dag_m).max(0.0);
         Ok(CzGateDiagnostics {
-            avg_gate_fidelity,
-            bell_fidelity,
+            avg_gate_fidelity: avg_gate_fidelity.clamp(0.0, 1.0),
+            bell_fidelity: bell_fidelity.clamp(0.0, 1.0),
             single_qubit_phase_rad: theta_z,
             controlled_phase_rad: phi_ctrl,
-            rydberg_leakage: ryd_leak.max(0.0),
+            rydberg_leakage: ryd_leak,
         })
     } else {
-        // Under Lindblad dissipation, evolve |++> = 0.5(|00> + |01> + |10> + |11>) directly and
-        // optimize the global single-qubit Z rotation `theta_z` maximizing `<Ψ_CZ|ρ|Ψ_CZ>`.
-        let mut p_pp = problem.clone();
-        p_pp.samples = 2;
-        p_pp.mode = EvolutionMode::Lindblad;
-        let model = CompiledModel::new(&p_pp, 3, 9);
-        let mut rho = vec![C64::zero(); 81];
-        let comp = [0usize, 1, 3, 4]; // |00>, |01>, |10>, |11>
-        for &r in &comp {
-            for &c in &comp {
-                rho[r * 9 + c] = C64::new(0.25, 0.0);
-            }
-        }
+        // Under Lindblad dissipation, evolve the 10 unique upper-triangle computational-basis
+        // operators `|i><j|` (`i <= j`) via the exact linear GKSL generator and compute the
+        // Choi / entanglement fidelity `F_e` and average gate fidelity `(4 F_e + T_bar) / 5`.
+        let model = CompiledModel::new(&p_eval, 3, 9);
+        let segs = collect_breakpoints(0.0, p_eval.duration_us, &p_eval.drives);
         let mut h_buf = vec![C64::zero(); 81];
-        let segs = collect_breakpoints(0.0, p_pp.duration_us, &p_pp.drives);
-        let mut h_step = (p_pp.duration_us / 64.0).max(1.0e-5);
-        for win in segs.windows(2) {
-            h_step = integrate_dopri5(&mut rho, win[0], win[1], h_step, |t, y, dy| {
-                model.rhs_lindblad(t, y, dy, &mut h_buf);
-            })?;
-        }
-        symmetrize_hermitian(&mut rho, 9);
-        let theta_z = -rho[9].arg(); // arg(ρ_{01,00})
-        let mut psi_t = [C64::zero(); 9];
-        psi_t[0] = C64::new(0.5, 0.0);
-        psi_t[1] = C64::from_polar(0.5, -theta_z);
-        psi_t[3] = C64::from_polar(0.5, -theta_z);
-        psi_t[4] = C64::from_polar(-0.5, -2.0 * theta_z);
-        let mut bell_fid = 0.0;
-        for &r in &comp {
-            for &c in &comp {
-                bell_fid += psi_t[r].conj().mul(rho[r * 9 + c]).mul(psi_t[c]).re;
+        let mut bar_t = 0.0_f64;
+        // Store the 4x4 computational block of E(|i><j|) for all i, j in 0..4.
+        let mut chan = vec![[C64::zero(); 16]; 16];
+        for (ia, &ra) in comp.iter().enumerate() {
+            for (ib, &rb) in comp.iter().enumerate().skip(ia) {
+                let mut rho = vec![C64::zero(); 81];
+                rho[ra * 9 + rb] = C64::one();
+                let mut h_step = (p_eval.duration_us / 64.0).max(1.0e-5);
+                for win in segs.windows(2) {
+                    h_step = integrate_dopri5(&mut rho, win[0], win[1], h_step, |t, y, dy| {
+                        model.rhs_lindblad(t, y, dy, &mut h_buf);
+                    })?;
+                }
+                if ia == ib {
+                    symmetrize_hermitian(&mut rho, 9);
+                    for &rk in &comp {
+                        bar_t += 0.25 * rho[rk * 9 + rk].re;
+                    }
+                }
+                let mut blk = [C64::zero(); 16];
+                let mut blk_adj = [C64::zero(); 16];
+                for (r_loc, &r_full) in comp.iter().enumerate() {
+                    for (c_loc, &c_full) in comp.iter().enumerate() {
+                        let v = rho[r_full * 9 + c_full];
+                        blk[r_loc * 4 + c_loc] = v;
+                        if ia != ib {
+                            blk_adj[c_loc * 4 + r_loc] = v.conj();
+                        }
+                    }
+                }
+                chan[ia * 4 + ib] = blk;
+                if ia != ib {
+                    chan[ib * 4 + ia] = blk_adj;
+                }
             }
         }
-        let phi_ctrl = (rho[36].arg() + 2.0 * theta_z).rem_euclid(TWO_PI);
-        let tr_comp: f64 = comp.iter().map(|&i| rho[i * 9 + i].re).sum();
-        let avg_gate_fidelity = (4.0 * bell_fid + tr_comp) / 5.0;
+        // Extract symmetric single-qubit Z rotation from E(|01><00|)_{01,00} + E(|10><00|)_{10,00}.
+        let s1 = chan[4][4].add(chan[8][8]);
+        let theta_z = if s1.norm_sqr() > 1.0e-30 { -s1.arg() } else { 0.0 };
+        let u_tgt = [
+            C64::one(),
+            C64::from_polar(1.0, -theta_z),
+            C64::from_polar(1.0, -theta_z),
+            C64::from_polar(-1.0, -2.0 * theta_z),
+        ];
+        let mut fe_sum = 0.0_f64;
+        for ia in 0..4 {
+            for ib in 0..4 {
+                let entry = chan[ia * 4 + ib][ia * 4 + ib];
+                fe_sum += u_tgt[ia].conj().mul(entry).mul(u_tgt[ib]).re;
+            }
+        }
+        let bell_fid = fe_sum / 16.0;
+        let phi_ctrl = (chan[12][12].arg() + 2.0 * theta_z).rem_euclid(TWO_PI);
+        let avg_gate_fidelity = (4.0 * bell_fid + bar_t) / 5.0;
         Ok(CzGateDiagnostics {
             avg_gate_fidelity: avg_gate_fidelity.clamp(0.0, 1.0),
             bell_fidelity: bell_fid.clamp(0.0, 1.0),
             single_qubit_phase_rad: theta_z,
             controlled_phase_rad: phi_ctrl,
-            rydberg_leakage: (1.0 - tr_comp).max(0.0),
+            rydberg_leakage: (1.0 - bar_t).max(0.0),
         })
     }
 }
@@ -2139,12 +2144,18 @@ pub fn simulate_alkali_pulse(
         let rate_in_basis_s_inv = lf
             .top_channels
             .iter()
-            .filter(|ch| ch.kind.starts_with("spontaneous") && ch.final_state == lo_lbl)
+            .filter(|ch| {
+                (ch.kind.starts_with("spontaneous") || ch.kind == "bbr_stim_emit")
+                    && ch.final_state == lo_lbl
+            })
             .map(|ch| ch.rate_s_inv)
             .sum::<f64>()
             .min(rate_tot_s_inv);
         let rate_leak_s_inv = (rate_tot_s_inv - rate_in_basis_s_inv).max(0.0);
-        Method::extend(&mut methods, lf.rate_methods(true, spec.temp_k > 0.0, false));
+        Method::extend(
+            &mut methods,
+            lf.rate_methods(true, spec.temp_k > 0.0, lf.rate_bbr_pi_s_inv.is_some()),
+        );
         (rate_in_basis_s_inv * 1.0e-6, rate_leak_s_inv * 1.0e-6)
     } else {
         (0.0, 0.0)
@@ -2272,12 +2283,18 @@ pub fn simulate_divalent_pulse(
         let rate_in_basis_s_inv = lf
             .top_channels
             .iter()
-            .filter(|ch| ch.kind.starts_with("spontaneous") && ch.final_state == lbl1)
+            .filter(|ch| {
+                (ch.kind.starts_with("spontaneous") || ch.kind == "bbr_stim_emit")
+                    && ch.final_state == lbl1
+            })
             .map(|ch| ch.rate_s_inv)
             .sum::<f64>()
             .min(rate_tot_s_inv);
         let rate_leak_s_inv = (rate_tot_s_inv - rate_in_basis_s_inv).max(0.0);
-        Method::extend(&mut methods, lf.rate_methods(true, spec.temp_k > 0.0, false));
+        Method::extend(
+            &mut methods,
+            lf.rate_methods(true, spec.temp_k > 0.0, lf.rate_bbr_pi_s_inv.is_some()),
+        );
         (rate_in_basis_s_inv * 1.0e-6, rate_leak_s_inv * 1.0e-6)
     } else {
         (0.0, 0.0)

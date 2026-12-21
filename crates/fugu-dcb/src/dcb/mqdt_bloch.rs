@@ -35,7 +35,7 @@ use crate::dcb::dirac_fock::{all_kappas_up_to_l, DcbConfig, DiracFockAtom};
 use crate::dcb::ritz_qdt::{wrap_half, BlochQdtCbsConfig};
 use crate::dcb::rpa4c::Rpa4cSolution;
 use crate::dcb::sigma_inf::{solve_cbs_ccsdpt_states_with_eng, SigmaInfConfig, SigmaInfEngine};
-use crate::numerov::outer_logderiv_numerov_znet;
+use crate::numerov::{outer_boundary_uv_norm_numerov_znet, outer_logderiv_numerov_znet};
 use crate::seaton::SeatonInterpolator;
 
 /// One coupled ionization channel `alpha = (target ionic orbital t, outer electron kappa)`.
@@ -1340,6 +1340,221 @@ fn jj_pair_lande_gj(l1: usize, j1: f64, l2: usize, j2: f64, j_tot: usize) -> f64
     g1 * c1 + g2 * c2
 }
 
+/// Compute exact per-channel outer `[r_0, inf)` bound-state `L^2` norms `int_{r_0}^{inf} u_alpha(r)^2 dr`
+/// using the coupled real-symmetric 4th-order Manolopoulos inward propagator on `[r_0, r_1_safe]`
+/// followed by exact Chawla-Numerov exterior tails on `[r_1_safe, inf)`.
+#[allow(clippy::too_many_arguments)]
+fn compute_coupled_outer_channel_norms(
+    r0: f64,
+    r1: f64,
+    e_eval: f64,
+    channel_ls: &[usize],
+    channel_thresholds: &[f64],
+    n_open: usize,
+    a1: &Mat<f64>,
+    a2: &Mat<f64>,
+    alpha_d_rem: &[f64],
+    alpha_d_outer_au: f64,
+    u0: &Col<f64>,
+) -> Option<Vec<f64>> {
+    let n_ch = channel_ls.len();
+    let eps_ch: Vec<f64> = channel_thresholds.iter().map(|&et| e_eval - et).collect();
+    let ll_ch: Vec<f64> = channel_ls.iter().map(|&l| (l * (l + 1)) as f64).collect();
+
+    // Pick a node-free matching radius `r1_safe >= r1` for every open (and closed) channel tail.
+    let mut r1_safe = r1;
+    let mut best_min_u = -1.0_f64;
+    let mut best_r1 = r1;
+    for shift in 0..10 {
+        let rc = r1 + 0.5 * (shift as f64);
+        let mut min_u = f64::INFINITY;
+        for (a, &l_a) in channel_ls.iter().enumerate() {
+            let is_open = a < n_open;
+            let eps_a = if is_open { eps_ch[a] } else { eps_ch[a].min(-1.0e-5) };
+            let alpha_a = if is_open { alpha_d_outer_au } else { alpha_d_rem[a] };
+            let (u_n, _, _) =
+                outer_boundary_uv_norm_numerov_znet(eps_a, l_a, rc, alpha_a, 0.0, 1.0);
+            min_u = min_u.min(u_n.abs());
+        }
+        if min_u > best_min_u {
+            best_min_u = min_u;
+            best_r1 = rc;
+        }
+        if min_u >= 0.05 {
+            r1_safe = rc;
+            break;
+        }
+    }
+    if best_min_u < 0.05 {
+        r1_safe = best_r1;
+    }
+
+    let fill_w = |r: f64, w: &mut Mat<f64>| {
+        let inv_r = 1.0 / r;
+        let inv_r2 = inv_r * inv_r;
+        let inv_r3 = inv_r2 * inv_r;
+        let inv_r4 = inv_r2 * inv_r2;
+        for a in 0..n_ch {
+            let diag_base =
+                ll_ch[a] * inv_r2 - 2.0 * inv_r - alpha_d_rem[a] * inv_r4 - 2.0 * eps_ch[a];
+            w[(a, a)] = diag_base + 2.0 * a1[(a, a)] * inv_r2 + 2.0 * a2[(a, a)] * inv_r3;
+            for b in (a + 1)..n_ch {
+                let v = 2.0 * a1[(a, b)] * inv_r2 + 2.0 * a2[(a, b)] * inv_r3;
+                w[(a, b)] = v;
+                w[(b, a)] = v;
+            }
+        }
+    };
+
+    let mut r_edges = vec![r0];
+    let mut r_cur = r0;
+    while r_cur < r1_safe - 1.0e-12 {
+        let inv_r = 1.0 / r_cur;
+        let inv_r2 = inv_r * inv_r;
+        let inv_r3 = inv_r2 * inv_r;
+        let inv_r4 = inv_r2 * inv_r2;
+        let mut w_abs_max = 0.01_f64;
+        for a in 0..n_ch {
+            let wa = (ll_ch[a] * inv_r2 - 2.0 * inv_r - alpha_d_rem[a] * inv_r4 - 2.0 * eps_ch[a]
+                + 2.0 * a1[(a, a)] * inv_r2
+                + 2.0 * a2[(a, a)] * inv_r3)
+                .abs();
+            if wa > w_abs_max {
+                w_abs_max = wa;
+            }
+        }
+        let kappa_max = w_abs_max.sqrt();
+        let h = (0.15 / kappa_max.max(0.1)).min(0.012 * r_cur).clamp(0.04, 0.8);
+        let dr = 2.0 * h;
+        let rem = r1_safe - r_cur;
+        if rem <= dr {
+            r_edges.push(r1_safe);
+            break;
+        } else if rem <= 1.3 * dr {
+            r_edges.push(r_cur + 0.5 * rem);
+            r_edges.push(r1_safe);
+            break;
+        } else {
+            r_cur += dr;
+            r_edges.push(r_cur);
+        }
+    }
+
+    let mut z_end_diag = vec![0.0_f64; n_ch];
+    let mut ext_l2_ch = vec![0.0_f64; n_ch];
+    let mut z_mat = Mat::<f64>::zeros(n_ch, n_ch);
+    for (a, &l_a) in channel_ls.iter().enumerate() {
+        let is_open = a < n_open;
+        let eps_a = if is_open { eps_ch[a] } else { eps_ch[a].min(-1.0e-5) };
+        let alpha_a = if is_open { alpha_d_outer_au } else { alpha_d_rem[a] };
+        let (u_n, up_n, ext_l2) =
+            outer_boundary_uv_norm_numerov_znet(eps_a, l_a, r1_safe, alpha_a, 0.0, 1.0);
+        if u_n.abs() < 1.0e-12 {
+            return None;
+        }
+        let z_val = -up_n / u_n;
+        z_end_diag[a] = z_val;
+        ext_l2_ch[a] = ext_l2;
+        z_mat[(a, a)] = z_val;
+    }
+
+    let mut w_a = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut w_c = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut w_b = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut y1 = vec![0.0_f64; n_ch];
+    let mut y2 = vec![0.0_f64; n_ch];
+    let mut mat_sys = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut rhs_y2 = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut eye_m_uc = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut steps_rev: Vec<(f64, Mat<f64>, Mat<f64>)> = Vec::with_capacity(r_edges.len());
+
+    for m in (0..(r_edges.len() - 1)).rev() {
+        let a = r_edges[m];
+        let b = r_edges[m + 1];
+        let c = 0.5 * (a + b);
+        let h = 0.5 * (b - a);
+        fill_w(a, &mut w_a);
+        fill_w(c, &mut w_c);
+        fill_w(b, &mut w_b);
+        for i in 0..n_ch {
+            let wr = w_c[(i, i)];
+            let (yy1, yy2) = manolopoulos_ref_y1_y2(wr, h);
+            y1[i] = yy1;
+            y2[i] = yy2;
+            w_a[(i, i)] -= wr;
+            w_c[(i, i)] = 0.0;
+            w_b[(i, i)] -= wr;
+        }
+        let h3 = h / 3.0;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)] += h3 * w_b[(i, j)];
+                mat_sys[(i, j)] = z_mat[(i, j)] + if i == j { y1[i] } else { 0.0 };
+                rhs_y2[(i, j)] = if i == j { y2[i] } else { 0.0 };
+            }
+        }
+        let x1 = crate::linalg::lu_solve_mat(&mat_sys, &rhs_y2)?;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)] = (if i == j { y1[i] } else { 0.0 }) - y2[i] * x1[(i, j)];
+            }
+        }
+        let h2_6 = (h * h) / 6.0;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                eye_m_uc[(i, j)] = (if i == j { 1.0 } else { 0.0 }) - h2_6 * w_c[(i, j)];
+            }
+        }
+        let q_c = crate::linalg::lu_solve_mat(&eye_m_uc, &w_c)?;
+        let h4_3 = (4.0 * h) / 3.0;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)] += h4_3 * q_c[(i, j)];
+                mat_sys[(i, j)] = z_mat[(i, j)] + if i == j { y1[i] } else { 0.0 };
+            }
+        }
+        let x2 = crate::linalg::lu_solve_mat(&mat_sys, &rhs_y2)?;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)] = (if i == j { y1[i] } else { 0.0 }) - y2[i] * x2[(i, j)];
+            }
+        }
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)] += h3 * w_a[(i, j)];
+            }
+        }
+        for i in 0..n_ch {
+            for j in (i + 1)..n_ch {
+                let avg = 0.5 * (z_mat[(i, j)] + z_mat[(j, i)]);
+                z_mat[(i, j)] = avg;
+                z_mat[(j, i)] = avg;
+            }
+        }
+        steps_rev.push((h, x1, x2));
+    }
+
+    // Forward sweep using inward-stabilized step maps `u(c) = -X2 u(a)`, `u(b) = -X1 u(c)`
+    // and Simpson quadrature on `[r0, r1_safe]`, then add exact `[r1_safe, inf)` tails.
+    let mut norms = vec![0.0_f64; n_ch];
+    let mut u_a = u0.clone();
+    for (h, x1, x2) in steps_rev.into_iter().rev() {
+        let u_c = -crate::linalg::matvec(&x2, &u_a);
+        let u_b = -crate::linalg::matvec(&x1, &u_c);
+        let h3 = h / 3.0;
+        for a in 0..n_ch {
+            norms[a] += h3 * (u_a[a] * u_a[a] + 4.0 * u_c[a] * u_c[a] + u_b[a] * u_b[a]);
+        }
+        u_a = u_b;
+    }
+    for a in 0..n_ch {
+        let ua = u_a[a];
+        let upa = -z_end_diag[a] * ua;
+        norms[a] += (ua * ua + upa * upa) * ext_l2_ch[a];
+    }
+    Some(norms)
+}
+
 enum BoundaryKind {
     Uncoupled { x_co: Option<Mat<f64>>, m1: Mat<f64>, m2: Mat<f64> },
     Coupled { x_plus: Mat<c64>, k_raw: Mat<f64>, k_asymmetry: f64 },
@@ -1710,76 +1925,115 @@ impl BlochMqdtSector {
             }
         };
 
-        // Exact outer `[r_0, inf)` open-channel norm via non-singular Wronskian Green's identity:
-        //   `int_{r_0}^{inf} u_o(r)^2 dr = (1/2) * (u_o(r_0) * du'_o/dE - u'_o(r_0) * du_o/dE)`
-        // avoiding double-counting `[0, r_0]` (already counted in `n_in_open`) and remaining
-        // non-singular even at radial nodes where `u_o(r_0) = 0`.
-        let mut n_out_open = 0.0_f64;
-        let h_open = (1.0e-5 * bs.eps0.abs()).max(1.0e-9).min(0.25 * bs.eps0.abs());
-        let eps_m = bs.eps0 - h_open;
-        let eps_p = bs.eps0 + h_open;
-        let (sin_m, cos_m) = (PI / (-2.0 * eps_m).sqrt()).sin_cos();
-        let (sin_p2, cos_p2) = (PI / (-2.0 * eps_p).sqrt()).sin_cos();
-        for (o, &zo) in z_open.iter().enumerate().take(no) {
-            if zo.abs() < 1.0e-15 {
-                continue;
-            }
-            let l_o = self.channels[o].outer_l;
-            let (f0, fp0, g0, gp0) = self.eval_rotated_fg(bs.eps0, l_o);
-            let (fm, fpm, gm, gpm) = self.eval_rotated_fg(eps_m, l_o);
-            let (fp_e, fpp_e, gp_e, gpp_e) = self.eval_rotated_fg(eps_p, l_o);
-            let u0 = f0 * cos_p + g0 * sin_p;
-            let up0 = fp0 * cos_p + gp0 * sin_p;
-            let um = fm * cos_m + gm * sin_m;
-            let upm = fpm * cos_m + gpm * sin_m;
-            let up_e = fp_e * cos_p2 + gp_e * sin_p2;
-            let upp_e = fpp_e * cos_p2 + gpp_e * sin_p2;
-            let du_de = (up_e - um) / (2.0 * h_open);
-            let dup_de = (upp_e - upm) / (2.0 * h_open);
-            let wronsk_e = (u0 * dup_de - up0 * du_de).max(0.0);
-            n_out_open += 0.5 * zo * zo * wronsk_e;
-        }
-
-        // Exact outer `[r_0, inf)` closed-channel norm via Green's identity `N_{out, c} = (1/2) P_c(r0)^2 dL/dE`
+        // Compute exact outer `[r_0, inf)` open- and closed-channel norms:
+        // - In the coupled branch, propagate the coupled real bound-state wavefunction across
+        //   `[r_0, r_1_safe]` and add exact Chawla-Numerov exterior tails on `[r_1_safe, inf)`.
+        // - In the uncoupled branch, use the exact per-channel Wronskian Green's identities at `r_0`.
         let p_vec = crate::linalg::matvec(&bs.p_mat, &x_full);
-        let mut n_out_closed = 0.0_f64;
-        let mut gj_closed_out_num = 0.0_f64;
-        for c in no..n_ch {
-            let ch = &self.channels[c];
-            let pc = p_vec[c];
-            if pc.abs() < 1.0e-15 {
-                continue;
+        let coupled_norms = if matches!(&bs.kind, BoundaryKind::Coupled { .. }) {
+            let r_turn = 2.0 * nu_eval * nu_eval;
+            let r1 = (r_turn + 3.0 * nu_eval).clamp(self.r0, self.outer_r_match);
+            let ch_ls: Vec<usize> = self.channels.iter().map(|c| c.outer_l).collect();
+            let ch_th: Vec<f64> = self.channels.iter().map(|c| c.threshold_au).collect();
+            compute_coupled_outer_channel_norms(
+                self.r0,
+                r1,
+                bs.e_eval,
+                &ch_ls,
+                &ch_th,
+                no,
+                &self.outer_dipole_mat,
+                &self.outer_quadrupole_mat,
+                &self.alpha_d_rem_au,
+                self.alpha_d_outer_au,
+                &p_vec,
+            )
+        } else {
+            None
+        };
+        let (n_out_open, n_out_closed, gj_closed_out_num) = if let Some(cn) = coupled_norms {
+            let n_o: f64 = cn[..no].iter().sum();
+            let mut n_c = 0.0_f64;
+            let mut gj_c = 0.0_f64;
+            for (c, &nc_norm) in cn.iter().enumerate().skip(no) {
+                let ch = &self.channels[c];
+                n_c += nc_norm;
+                gj_c += nc_norm
+                    * jj_pair_lande_gj(
+                        l_from_kappa(ch.target_kappa),
+                        j_from_kappa(ch.target_kappa),
+                        ch.outer_l,
+                        ch.outer_j,
+                        self.j_tot,
+                    );
             }
-            let eps_c = (bs.e_eval - ch.threshold_au).min(-1.0e-5);
-            let h = (1.0e-4 * eps_c.abs()).max(1.0e-6);
-            let l_plus = outer_logderiv_numerov_znet(
-                (eps_c + h).min(-1.0e-6),
-                ch.outer_l,
-                self.r0,
-                self.alpha_d_rem_au[c],
-                0.0,
-                1.0,
-            );
-            let l_minus = outer_logderiv_numerov_znet(
-                eps_c - h,
-                ch.outer_l,
-                self.r0,
-                self.alpha_d_rem_au[c],
-                0.0,
-                1.0,
-            );
-            let dlde = ((l_plus - l_minus) / (2.0 * h)).max(0.0);
-            let nc_norm = 0.5 * pc * pc * dlde;
-            n_out_closed += nc_norm;
-            gj_closed_out_num += nc_norm
-                * jj_pair_lande_gj(
-                    l_from_kappa(ch.target_kappa),
-                    j_from_kappa(ch.target_kappa),
+            (n_o, n_c, gj_c)
+        } else {
+            let mut n_o = 0.0_f64;
+            let h_open = (1.0e-5 * bs.eps0.abs()).max(1.0e-9).min(0.25 * bs.eps0.abs());
+            let eps_m = bs.eps0 - h_open;
+            let eps_p = bs.eps0 + h_open;
+            let (sin_m, cos_m) = (PI / (-2.0 * eps_m).sqrt()).sin_cos();
+            let (sin_p2, cos_p2) = (PI / (-2.0 * eps_p).sqrt()).sin_cos();
+            for (o, &zo) in z_open.iter().enumerate().take(no) {
+                if zo.abs() < 1.0e-15 {
+                    continue;
+                }
+                let l_o = self.channels[o].outer_l;
+                let (f0, fp0, g0, gp0) = self.eval_rotated_fg(bs.eps0, l_o);
+                let (fm, fpm, gm, gpm) = self.eval_rotated_fg(eps_m, l_o);
+                let (fp_e, fpp_e, gp_e, gpp_e) = self.eval_rotated_fg(eps_p, l_o);
+                let u0 = f0 * cos_p + g0 * sin_p;
+                let up0 = fp0 * cos_p + gp0 * sin_p;
+                let um = fm * cos_m + gm * sin_m;
+                let upm = fpm * cos_m + gpm * sin_m;
+                let up_e = fp_e * cos_p2 + gp_e * sin_p2;
+                let upp_e = fpp_e * cos_p2 + gpp_e * sin_p2;
+                let du_de = (up_e - um) / (2.0 * h_open);
+                let dup_de = (upp_e - upm) / (2.0 * h_open);
+                let wronsk_e = (u0 * dup_de - up0 * du_de).max(0.0);
+                n_o += 0.5 * zo * zo * wronsk_e;
+            }
+            let mut n_c = 0.0_f64;
+            let mut gj_c = 0.0_f64;
+            for c in no..n_ch {
+                let ch = &self.channels[c];
+                let pc = p_vec[c];
+                if pc.abs() < 1.0e-15 {
+                    continue;
+                }
+                let eps_c = (bs.e_eval - ch.threshold_au).min(-1.0e-5);
+                let h = (1.0e-4 * eps_c.abs()).max(1.0e-6);
+                let l_plus = outer_logderiv_numerov_znet(
+                    (eps_c + h).min(-1.0e-6),
                     ch.outer_l,
-                    ch.outer_j,
-                    self.j_tot,
+                    self.r0,
+                    self.alpha_d_rem_au[c],
+                    0.0,
+                    1.0,
                 );
-        }
+                let l_minus = outer_logderiv_numerov_znet(
+                    eps_c - h,
+                    ch.outer_l,
+                    self.r0,
+                    self.alpha_d_rem_au[c],
+                    0.0,
+                    1.0,
+                );
+                let dlde = ((l_plus - l_minus) / (2.0 * h)).max(0.0);
+                let nc_norm = 0.5 * pc * pc * dlde;
+                n_c += nc_norm;
+                gj_c += nc_norm
+                    * jj_pair_lande_gj(
+                        l_from_kappa(ch.target_kappa),
+                        j_from_kappa(ch.target_kappa),
+                        ch.outer_l,
+                        ch.outer_j,
+                        self.j_tot,
+                    );
+            }
+            (n_o, n_c, gj_c)
+        };
 
         // Exact coherent inner-sphere `[0, r_0]` CI norm split into open vs closed CSFs
         let n_ci = self.ci_energies_au.len();

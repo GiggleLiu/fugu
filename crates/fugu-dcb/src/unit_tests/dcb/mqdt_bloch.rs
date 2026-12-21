@@ -474,6 +474,16 @@ fn test_outer_propagator_zero_coupling_matches_r0_matching_to_1e_11() {
             "He {lbl} zero-coupling outer match residual: {:.3e}",
             ev_on.outer_match_residual
         );
+        // Verify coupled bound-state outer norms match exact uncoupled Green's identity.
+        let z0 = [ev_off.eigen_vecs[(0, 0)], ev_off.eigen_vecs[(1, 0)]];
+        let (of_off, cf_off, _, _, gj_off) = sec_off.eval_bound_observables(12.5, &z0);
+        let (of_on, cf_on, _, _, gj_on) = sec_on.eval_bound_observables(12.5, &z0);
+        assert!(
+            (of_on - of_off).abs() < 1.0e-3
+                && (cf_on - cf_off).abs() < 1.0e-3
+                && (gj_on - gj_off).abs() < 1.0e-3,
+            "He {lbl} zero-coupling norm mismatch: off=({of_off:.5},{cf_off:.5},{gj_off:.5}) vs on=({of_on:.5},{cf_on:.5},{gj_on:.5})"
+        );
     }
 }
 

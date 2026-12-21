@@ -356,4 +356,11 @@ fn test_wasm_pulse_rabi_blockade_sr_clock_custom_and_guards() {
     .unwrap();
     assert_eq!(low_sr_decay["ok"], false);
     assert!(low_sr_decay["error"].as_str().unwrap().contains("gamma_decay_us_inv"));
+
+    let low_sr_intensity: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pulse","species":"88Sr","lower":"5_1S0","upper":"5_1P1","intensity_w_cm2":10.0,"duration_us":0.1,"include_decay":false,"samples":5}"#,
+    ))
+    .unwrap();
+    assert_eq!(low_sr_intensity["ok"], false);
+    assert!(low_sr_intensity["error"].as_str().unwrap().contains("DEA-EOM-CCSD"));
 }

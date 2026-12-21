@@ -590,3 +590,150 @@ fn test_pulse_rejects_invalid_inputs_and_mode_mismatch() {
     p_neg.levels[1].detuning_mhz = f64::NAN;
     assert!(solve_pulse(&p_neg).is_err());
 }
+
+#[test]
+fn test_pulse_review_regressions_narrow_gaussian_cz_channel_and_bbr_methods() {
+    // 1. Narrow Gaussian pi-pulse must be resolved independently of `samples = 2`.
+    let env = PulseEnvelope::Gaussian { sigma_frac: Some(0.001) };
+    let omega_pi = 0.5 / env.area_factor();
+    let p_g = PulseProblem {
+        n_atoms: 1,
+        levels: vec![
+            PulseLevel { label: "g".into(), detuning_mhz: 0.0 },
+            PulseLevel { label: "e".into(), detuning_mhz: 0.0 },
+        ],
+        initial_state: 0,
+        target: Some(TargetSpec::BasisIndex(1)),
+        drives: vec![PulseDrive {
+            lower: 0,
+            upper: 1,
+            atom_mask: AtomMask::Both,
+            omega_mhz: omega_pi,
+            detuning_mhz: 0.0,
+            chirp_mhz_per_us: 0.0,
+            phase_rad: 0.0,
+            envelope: env,
+            start_us: 0.0,
+            duration_us: 1.0,
+        }],
+        pair_shifts: Vec::new(),
+        pair_exchanges: Vec::new(),
+        decays: Vec::new(),
+        duration_us: 1.0,
+        samples: 2,
+        mode: EvolutionMode::Schrodinger,
+    };
+    let out_g = solve_pulse(&p_g).unwrap();
+    assert!(
+        out_g.final_populations[1] > 0.9999,
+        "narrow Gaussian pi-pulse missed: P1={:.6}",
+        out_g.final_populations[1]
+    );
+
+    // 2. Dissipative CZ reset |1> -> |0>: exact Choi average gate fidelity is 0.25 (not 0.4).
+    let p_reset = PulseProblem {
+        n_atoms: 2,
+        levels: vec![
+            PulseLevel { label: "0".into(), detuning_mhz: 0.0 },
+            PulseLevel { label: "1".into(), detuning_mhz: 0.0 },
+            PulseLevel { label: "r".into(), detuning_mhz: 0.0 },
+        ],
+        initial_state: 0,
+        target: None,
+        drives: Vec::new(),
+        pair_shifts: Vec::new(),
+        pair_exchanges: Vec::new(),
+        decays: vec![DecaySpec::Jump { from: 1, to: 0, rate_us_inv: 100.0 }],
+        duration_us: 1.0,
+        samples: 2,
+        mode: EvolutionMode::Lindblad,
+    };
+    let cz_reset = evaluate_cz_gate_fidelity(&p_reset).unwrap();
+    assert!(
+        (cz_reset.avg_gate_fidelity - 0.25).abs() < 1.0e-3
+            && (cz_reset.bell_fidelity - 0.0625).abs() < 1.0e-3,
+        "reset channel CZ fidelity wrong: avg={:.6}, bell={:.6}",
+        cz_reset.avg_gate_fidelity,
+        cz_reset.bell_fidelity
+    );
+
+    // 3. Atom1-only resonant pi pulse |1> <-> |r>: |01> stays untouched, |10> transfers out.
+    let p_asym = PulseProblem {
+        n_atoms: 2,
+        levels: vec![
+            PulseLevel { label: "0".into(), detuning_mhz: 0.0 },
+            PulseLevel { label: "1".into(), detuning_mhz: 0.0 },
+            PulseLevel { label: "r".into(), detuning_mhz: 0.0 },
+        ],
+        initial_state: 0,
+        target: None,
+        drives: vec![PulseDrive {
+            lower: 1,
+            upper: 2,
+            atom_mask: AtomMask::Atom1,
+            omega_mhz: 1.0,
+            detuning_mhz: 0.0,
+            chirp_mhz_per_us: 0.0,
+            phase_rad: 0.0,
+            envelope: PulseEnvelope::Square,
+            start_us: 0.0,
+            duration_us: 0.5,
+        }],
+        pair_shifts: Vec::new(),
+        pair_exchanges: Vec::new(),
+        decays: Vec::new(),
+        duration_us: 0.5,
+        samples: 2,
+        mode: EvolutionMode::Schrodinger,
+    };
+    let cz_asym = evaluate_cz_gate_fidelity(&p_asym).unwrap();
+    // |00>, |01> stay in comp space; |10>, |11> leave comp space => leakage = 0.5, M = diag(1,1,0,0).
+    assert!(
+        (cz_asym.rydberg_leakage - 0.5).abs() < 1.0e-6
+            && (cz_asym.avg_gate_fidelity - 0.3).abs() < 1.0e-6,
+        "Atom1-addressed CZ wrong: leak={:.6}, avg={:.6}",
+        cz_asym.rydberg_leakage,
+        cz_asym.avg_gate_fidelity
+    );
+
+    // 4. Finite-T alkali Rydberg decay attributes photoionization method when included.
+    let h = AlkaliAtom::new_with_cache(load_atom("1H").unwrap(), None).unwrap();
+    let h_pi = simulate_alkali_pulse(
+        &h,
+        &AtomicPulseSpec {
+            lower: "1S1/2".into(),
+            upper: "30P3/2".into(),
+            n_atoms: 1,
+            r_um: None,
+            v_rr_mhz: None,
+            omega_mhz: Some(1.0),
+            intensity_w_cm2: None,
+            detuning_mhz: 0.0,
+            chirp_mhz_per_us: 0.0,
+            phase_rad: 0.0,
+            envelope: PulseEnvelope::Square,
+            duration_us: 0.5,
+            sequence: PulseSequence::Single,
+            include_decay: true,
+            temp_k: 300.0,
+            gamma_decay_us_inv: None,
+            dephasing_us_inv: 0.0,
+            samples: 5,
+            mode: EvolutionMode::Auto,
+            theta_deg: 0.0,
+            b_field_gauss: 0.0,
+            e_field_v_cm: 0.0,
+        },
+    )
+    .unwrap();
+    let lf = compute_lifetime(&h, 30, 1, 1.5, 300.0);
+    if lf.rate_bbr_pi_s_inv.is_some() {
+        for m in &lf.pi_methods {
+            assert!(
+                h_pi.methods.contains(m),
+                "missing PI method {m:?} in pulse outcome methods: {:?}",
+                h_pi.methods
+            );
+        }
+    }
+}

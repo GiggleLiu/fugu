@@ -958,18 +958,28 @@ fn dispatch(req: Request) -> Result<Value> {
                 })
             } else {
                 with_divalent(sp_name, |atom| {
-                    if include_decay
-                        && gamma_decay_us_inv.is_none()
-                        && low_n_e1_supported(atom.data.atomic_number())
-                    {
+                    if low_n_e1_supported(atom.data.atomic_number()) {
+                        let sp1 = StateSpec::parse_for_atom(lo_name, &atom.data)?;
                         let sp2 = StateSpec::parse_for_atom(hi_name, &atom.data)?;
+                        let lv1 = atom.level(sp1.n, sp1.l, sp1.s.round() as usize, sp1.j)?;
                         let lv2 = atom.level(sp2.n, sp2.l, sp2.s.round() as usize, sp2.j)?;
+                        let lbl1 = lv1.display_label();
                         let lbl2 = lv2.display_label();
-                        if atom
-                            .data
-                            .mqdt
-                            .as_ref()
-                            .is_some_and(|m| m.low_n_levels_cm.contains_key(&lbl2))
+                        let low_levels = atom.data.mqdt.as_ref().map(|m| &m.low_n_levels_cm);
+                        if intensity_w_cm2.is_some()
+                            && sp1.l.abs_diff(sp2.l) == 1
+                            && low_levels
+                                .is_some_and(|m| m.contains_key(&lbl1) && m.contains_key(&lbl2))
+                        {
+                            bail!(
+                                "Low-lying divalent DEA-EOM-CCSD E1 drive for {} {lbl1} <-> {lbl2} requires native CLI: run `fugu pulse {} {lbl1} {lbl2} --intensity ...` (or supply explicit omega_mhz).",
+                                atom.data.species,
+                                atom.data.species
+                            );
+                        }
+                        if include_decay
+                            && gamma_decay_us_inv.is_none()
+                            && low_levels.is_some_and(|m| m.contains_key(&lbl2))
                         {
                             bail!(
                                 "Low-lying divalent decay for {} {lbl2} requires native CLI: run `fugu pulse {} {lo_name} {lbl2} --decay` (or supply explicit gamma_decay_us_inv).",
