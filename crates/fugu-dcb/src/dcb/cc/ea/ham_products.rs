@@ -14,7 +14,7 @@ use crate::dcb::cc::tensor::{hat, pair_norm};
 use crate::linalg::matvec;
 use colmat::{Col, Mat};
 use diagrams::{Diagram, Vertex};
-use std::{collections::HashMap, rc::Rc};
+use std::{collections::HashMap, sync::Arc};
 
 type Rows = [Vec<Row>; 2];
 
@@ -69,12 +69,13 @@ fn mixed_rows(h: &RadialHBar<'_>, hole: bool) -> Vec<Row> {
                         }
                         let ji = cs.orbs[i].j;
                         let low = (ja - jb).abs().max((jd - ji).abs()) as usize;
-                        let high = ((ja + jb).min(jd + ji) as usize).min(cs.k_max);
+                        let high = (ja + jb).min(jd + ji) as usize;
                         for p in (low..=high).filter(|p| a != b || p.is_multiple_of(2)) {
-                            let g = if hole {
-                                h.mixed.g_hh_vo(p, a, b, i, d)
-                            } else {
-                                -h.mixed.g_ov_vv(p, i, d, a, b)
+                            let g = match (hole, p > cs.k_max) {
+                                (true, false) => h.mixed.g_hh_vo(p, a, b, i, d),
+                                (true, true) => h.ladders.g(p, a, b, i, d),
+                                (false, false) => -h.mixed.g_ov_vv(p, i, d, a, b),
+                                (false, true) => -h.ladders.g(p, i, d, a, b),
                             };
                             if g == 0. {
                                 continue;
@@ -135,8 +136,8 @@ const FIELD: usize = 1;
 const RIGHT: usize = 2;
 const H: usize = 3;
 
-pub(super) struct EaHProduct {
-    h: Rc<EaHRows>,
+pub(in crate::dcb::cc) struct EaHProduct {
+    h: Arc<EaHRows>,
     left: Rows,
     core: Rows,
     ket: Rows,
@@ -154,15 +155,15 @@ impl EaHProduct {
         ket: &EaHamiltonian<'_>,
         right: &[f64],
     ) -> Self {
-        Self::with_rows(bra, core, ket, right, Rc::new(EaHRows::new(&bra.hbar)))
+        Self::with_rows(bra, core, ket, right, Arc::new(EaHRows::new(&bra.hbar)))
     }
 
-    pub(super) fn with_rows(
+    pub(in crate::dcb::cc) fn with_rows(
         bra: &EaHamiltonian<'_>,
         core: &Sector<'_>,
         ket: &EaHamiltonian<'_>,
         right: &[f64],
-        h: Rc<EaHRows>,
+        h: Arc<EaHRows>,
     ) -> Self {
         debug_assert_eq!(bra.hbar.key, core.hbar.key);
         debug_assert_eq!(bra.hbar.key, ket.hbar.key);
@@ -225,7 +226,7 @@ impl EaHProduct {
         }
     }
 
-    pub(super) fn gradient(&self, left: &[f64]) -> Vec<f64> {
+    pub(in crate::dcb::cc) fn gradient(&self, left: &[f64]) -> Vec<f64> {
         assert_eq!(left.len(), self.dims[LEFT]);
         assert!(self.fixed_ket || self.dims[RIGHT] == 0);
         let bra = weighted(&self.left, left);

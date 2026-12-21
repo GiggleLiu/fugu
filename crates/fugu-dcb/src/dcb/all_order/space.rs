@@ -1520,6 +1520,12 @@ pub(crate) struct T1CoulombFactors {
     pub(super) signed_k1: Option<crate::dcb::sms::SignedRankOneChannel>,
 }
 
+impl T1CoulombFactors {
+    pub(crate) fn signed_k1(&self) -> Option<&crate::dcb::sms::SignedRankOneChannel> {
+        self.signed_k1.as_ref()
+    }
+}
+
 /// Converged core similarity-transformed Hamiltonian $\bar{H} = e^{-T} H_N e^T$ intermediates
 /// shared across all valence EA-CCSD / `CCSDvT` channels.
 #[derive(Debug, Clone)]

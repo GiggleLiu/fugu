@@ -64,11 +64,12 @@ pub use dcb::cache::{
 };
 #[cfg(feature = "dcb")]
 pub use dcb::cc::{
-    check_cc_dispersion_budget, check_cc_properties_budget, compute_cc_imag_curves_bounded,
-    compute_cc_properties, compute_cc_properties_bounded, compute_cc_properties_cached,
-    estimate_cc_dispersion_workspace, estimate_cc_properties_workspace, CancelToken, CcConfig,
-    CcReport, CcSectorKind, CcStateReport, CcTransitionReport, CcWorkspaceEstimate, NuclearMoments,
-    ResourceBudget, ResourceBudgetError, ResourceUsageReport,
+    cbs_partial_wave_weight, check_cc_dispersion_budget, check_cc_properties_budget,
+    compute_cc_imag_curves_bounded, compute_cc_properties, compute_cc_properties_bounded,
+    compute_cc_properties_cached, estimate_cc_dispersion_workspace,
+    estimate_cc_properties_workspace, CancelToken, CcConfig, CcReport, CcSectorKind, CcStateReport,
+    CcTransitionReport, CcWorkspaceEstimate, NuclearMoments, ResourceBudget, ResourceBudgetError,
+    ResourceUsageReport,
 };
 #[cfg(feature = "dcb")]
 pub use dcb::ci_mbpt::{

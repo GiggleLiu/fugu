@@ -493,6 +493,9 @@ pub(crate) enum Commands {
         /// Include perturbative connected triples shifts in CC mode (EA and EE)
         #[arg(long, requires = "cc")]
         triples: bool,
+        /// Extrapolate correlated CC energies to the CBS limit via two-point (l + 1/2)^{-3} from (l_max - 1, l_max)
+        #[arg(long, requires = "cc", conflicts_with_all = ["c6", "dea"])]
+        cbs: bool,
         /// Skip static polarizability calculations in CC mode (automatically disabled for --dea)
         #[arg(long, requires = "cc")]
         no_pol: bool,

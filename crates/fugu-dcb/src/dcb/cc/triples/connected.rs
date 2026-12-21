@@ -1,7 +1,7 @@
 //! Connected right moments and core-response overlaps for both sectors.
 use super::magnetic::{accumulate, coupled, coupling, Magnetic, Multiplet};
 use super::wick::{self, Amplitudes, Cuts, Lines, Terms, Vertex};
-use super::{parity_energy, CoreTriples};
+use super::{parity_energy, CoreTriplesState};
 use crate::dcb::cc::hbar::RadialHBar;
 use anyhow::{ensure, Result};
 #[cfg(not(target_arch = "wasm32"))]
@@ -26,7 +26,9 @@ pub(super) struct Contractions {
     t2: Terms,
     t3: Terms,
     dt: Sd,
+    core_energy_relax: f64,
     g: Terms,
+    #[cfg(test)]
     f: Vec<Vertex>,
     down: Vec<Vertex>,
     up: Vec<Vertex>,
@@ -43,7 +45,7 @@ fn vertices(m: &Magnetic, h: &RadialHBar<'_>, destroy: usize) -> Vec<Vertex> {
 }
 
 impl Contractions {
-    pub fn new(h: &RadialHBar<'_>, core: &CoreTriples) -> Self {
+    pub fn new(h: &RadialHBar<'_>, core: &CoreTriplesState) -> Self {
         let magnetic = Magnetic::new(h);
         let particles: Vec<_> = core.particles.iter().map(|p| magnetic.triple(p)).collect();
         let holes: Vec<_> = core.holes.iter().map(|q| magnetic.triple(q)).collect();
@@ -67,6 +69,7 @@ impl Contractions {
             }
         }
         let g = vertices(&magnetic, h, 4).into_iter().map(|v| (v.destroy, v.value)).collect();
+        #[cfg(test)]
         let f = magnetic.pair_deexcitation(h);
         let down = vertices(&magnetic, h, 3);
         let up = vertices(&magnetic, h, 1);
@@ -77,7 +80,9 @@ impl Contractions {
             t2: wick::ordered(t2),
             t3: wick::ordered(t3),
             dt,
+            core_energy_relax: core.core_energy_relax,
             g,
+            #[cfg(test)]
             f,
             down,
             up,
@@ -141,6 +146,7 @@ impl Contractions {
 
     /// Apply the transpose of the rank-lowering blocks. Their vertices are
     /// direct fractional-parentage contractions in magnetic coordinates.
+    #[cfg(test)]
     pub fn left(&self, l: &Sd) -> Amplitudes {
         let single = wick::ordered(l.single.clone());
         let double = wick::ordered(l.double.clone());
@@ -166,6 +172,9 @@ impl Contractions {
     }
 
     pub fn shift_ground(&self, r: &Sd, l: &Sd) -> (f64, f64) {
+        if self.t3.is_empty() && self.dt.double.is_empty() {
+            return (0., 0.);
+        }
         let np = self.magnetic.np;
         let l2 = wick::ordered(l.double.clone());
         (
@@ -199,6 +208,7 @@ impl Contractions {
 /// The EA numerator and denominator are block diagonal in the external
 /// radial shells. Completeness at fixed M allows the Schur sum to be evaluated
 /// directly in magnetic components, including the projection onto total J.
+#[cfg(test)]
 pub(super) fn ea_shifts(
     h: &RadialHBar<'_>,
     c: &Contractions,
@@ -234,7 +244,7 @@ pub(super) fn ea_shifts(
 
 /// Project the EE right moment and ground response into each coupled channel.
 pub(super) fn ee_shifts(
-    core: &CoreTriples,
+    core: &CoreTriplesState,
     h: &RadialHBar<'_>,
     c: &Contractions,
     r: &Sd,
@@ -317,7 +327,7 @@ impl Contractions {
             star += x;
             relax += y;
         }
-        relax += relax_four;
+        relax += relax_four - self.core_energy_relax;
         ensure!((star + direct + relax).is_finite(), "nonfinite connected triples shift");
         Ok((star, direct, relax))
     }
@@ -334,7 +344,7 @@ pub(super) struct HoleRow<'a> {
 
 pub(super) fn ee_holes<'a>(
     h: &RadialHBar<'_>,
-    core: &'a CoreTriples,
+    core: &'a CoreTriplesState,
     c: &'a Contractions,
 ) -> Vec<HoleRow<'a>> {
     core.holes

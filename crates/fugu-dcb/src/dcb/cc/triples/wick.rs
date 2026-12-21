@@ -27,6 +27,7 @@ impl Lines {
         .map(|x| x as u16)
     }
 
+    #[cfg(test)]
     pub fn tail(self, skip: usize) -> Self {
         Self(self.0 >> (16 * skip))
     }

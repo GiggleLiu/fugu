@@ -35,6 +35,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             nuclear_mu,
             nuclear_q,
             triples,
+            cbs,
             no_pol,
             no_relaxed,
             l_max,
@@ -96,6 +97,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     nuclear_moments,
                     include_relaxed_moments: !*no_relaxed,
                     include_triples: *triples,
+                    include_cbs: *cbs,
                     include_polarizability: !*no_pol && !*dea,
                     use_dea: *dea,
                 };
@@ -1248,6 +1250,12 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         report.wall_time_s
     );
     println!("Core correlation {:+.9} Ha", report.core_corr_au);
+    if let Some(((lo, hi), corr)) = report.cbs_l_pair.zip(report.core_corr_cbs_au) {
+        println!("Core correlation (CBS l={lo},{hi}) {corr:+.9} Ha");
+    }
+    let show_cbs = report.cbs_l_pair.is_some();
+    let show_triples_cbs =
+        show_cbs && report.states.iter().any(|s| s.triples_cbs_shift_cm.is_some());
     let fmt = |x: Option<f64>| x.map_or_else(|| "—".into(), |x| format!("{x:.6e}"));
     if report.sector_kind == CcSectorKind::TwoValenceDea {
         println!("Ground α₀ (a₀³)  unsupported in DEA-EOM-CCSD");
@@ -1258,7 +1266,7 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
             fmt(report.ground_alpha0_ccsd_au)
         );
     }
-    println!(
+    print!(
         "\n{:<17} {:>16} {:>13} {:>13} {:>13} {:>13} {:>13} {:>13}",
         "State",
         format!("{energy} cm⁻¹"),
@@ -1269,8 +1277,16 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         "τ s",
         "Δ(T) cm⁻¹"
     );
+    if show_cbs {
+        print!(" {:>16}", "Δ_CBS cm⁻¹");
+        if show_triples_cbs {
+            print!(" {:>16}", "Δ_CBS(T) cm⁻¹");
+        }
+        print!(" {:>16}", "E_CBS cm⁻¹");
+    }
+    println!();
     for s in &report.states {
-        println!(
+        print!(
             "{:<17} {:>16.5} {:>13} {:>13} {:>13} {:>13} {:>13} {:>13}",
             s.label,
             s.energy_cm,
@@ -1281,6 +1297,14 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
             fmt(s.lifetime_s),
             fmt(s.triples_shift_cm)
         );
+        if show_cbs {
+            print!(" {:>16}", fmt(s.cbs_shift_cm));
+            if show_triples_cbs {
+                print!(" {:>16}", fmt(s.triples_cbs_shift_cm));
+            }
+            print!(" {:>16}", fmt(s.cbs_energy_cm));
+        }
+        println!();
     }
     println!(
         "\n{:<17} {:>13} {:>13} {:>13} {:>13} {:>13} {:>13}",

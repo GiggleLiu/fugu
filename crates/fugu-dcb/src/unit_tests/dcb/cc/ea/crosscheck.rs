@@ -11,7 +11,7 @@ use crate::dcb::{
     cc::sector_2p2h::Sector,
     dirac_fock::{DcbConfig, DiracFockAtom},
 };
-use std::rc::Rc;
+use std::sync::Arc;
 
 fn dense(n: usize, seed: f64) -> Vec<f64> {
     (0..n)
@@ -63,7 +63,7 @@ fn test_outer_core_na_dense_exterior_products() {
     let g = EaHamiltonian::new(&cs, &cc, -1).unwrap();
     let (even, odd) = (Sector::build(g.hbar.clone(), 0, 0), Sector::build(g.hbar.clone(), 1, 1));
     let h = HExterior::new(&g.hbar);
-    let hrows = Rc::new(EaHRows::new(&g.hbar));
+    let hrows = Arc::new(EaHRows::new(&g.hbar));
     let left = dense(g.dimension(), 0.83);
     let right = dense(g.dimension(), 2.37);
     let x = dense(odd.basis.diagonal.len(), 0.613);

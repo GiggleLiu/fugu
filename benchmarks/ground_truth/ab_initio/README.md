@@ -101,3 +101,29 @@ toward the measured value near 10.05 GHz (reaching 9.9619 GHz at `L_MAX=4`,
 D1 still moves by tens of GHz across the last angular step, leaving radial and
 angular convergence open. The comparison keeps every basis size, including
 cases where increasing the basis increases the error.
+
+## Partial-wave CBS and connected triples
+
+Cold, uncached runs of unified spherical `J`-coupled `EA-EOM-CCSD(T)(a)*`
+(with size-intensive normal-ordered core relaxation
+`⟨L|[H̄, δT]_N|R⟩`) and two-point `(l + 1/2)^{-3}` partial-wave CBS
+extrapolation use `FullStaticBreit`, `RelativisticShabaev` recoil, and
+`FlambaumGinges2005` QED:
+
+```sh
+fugu --json dcb --z <Z> --mass-number <A> --cc --cbs --triples \
+  --l-max <L_HI> --n-virt <N_VIRT> --no-pol --no-relaxed \
+  --n-spans 24 --core-min-ha=-5 --no-cache
+```
+
+| Species | CBS `(l_lo, l_hi)` | `N_VIRT` | Ground IP CCSD (cm⁻¹) | `Δ(T)` (cm⁻¹) | `Δ_CBS` (cm⁻¹) | `Δ_CBS(T)` (cm⁻¹) | Ground IP CBS+T (cm⁻¹) | D1 CBS+T (GHz) | nP FS CBS+T (GHz) | Wall (s) | Peak RSS (MiB) |
+| --- | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ⁷Li | (3, 4) | 6 | 43475.8124 | +2.0568 | +1.4796 | +0.1166 | 43479.4653 | 446688.109 | 10.0346 | 42.9 | 393 |
+| ⁷Li | (3, 4) | 8 | 43477.0764 | +2.0075 | +1.5038 | +0.1159 | 43480.7037 | 446700.224 | 10.0939 | 27.9 | 612 |
+| ²³Na | (3, 4) | 4 | 41296.4052 | +78.5140 | +17.3762 | +0.1197 | 41392.4151 | 507405.538 | 510.8930 | 55.0 | 530 |
+| ¹³³Cs | (2, 3) | 4 | 31104.5045 | -180.8698 | +261.1845 | -20.0810 | 31164.7382 | 329192.753 | 16472.4046 | 138.1 | 503 |
+
+Normal-ordered core relaxation keeps the ²³Na `3D₅/₂` connected-triples shift
+at `+2.5987 cm⁻¹` (`E_CBS = 12276.5483 cm⁻¹`), while ¹³³Cs shows the expected
+negative connected-triples shift on `6S₁/₂` (`-180.87 cm⁻¹`) partially offset
+by positive partial-wave CBS (`+261.18 cm⁻¹`).

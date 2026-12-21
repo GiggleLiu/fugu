@@ -204,6 +204,11 @@
     "description": "Computes excitation energies and properties of the similarity-transformed four-component CCSD Hamiltonian.",
     "role": "method"
   },
+  "cbs_extrapolation": {
+    "display_name": "Partial-wave CBS extrapolation",
+    "description": "Extrapolates correlated energies to the complete basis set limit using the two-point (l + 1/2)^{-3} partial-wave law.",
+    "role": "step"
+  },
   "ea_eom_ccsd_triples": {
     "display_name": "EA-EOM-CCSD with connected triples",
     "description": "Computes the perturbative connected triples correction to an electron-attachment root.",

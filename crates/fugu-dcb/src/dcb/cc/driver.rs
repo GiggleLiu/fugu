@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::Arc;
 #[cfg(not(target_arch = "wasm32"))]
 use std::time::Duration;
-use std::{rc::Rc, time::Instant};
+use std::time::Instant;
 
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
@@ -16,7 +16,7 @@ use super::dispersion::{
     ResourceUsageReport,
 };
 use super::ea::{
-    EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaTensor, EaTransitionResponse,
+    EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaRoot, EaTensor, EaTransitionResponse,
 };
 use super::sector_2p2h::Sector;
 use super::tensor::triangle;
@@ -42,8 +42,11 @@ use crate::dcb::multipole::{
     einstein_a_e1_s_inv, einstein_a_e2_s_inv, einstein_a_m1_s_inv, lande_g, reduced_e2_on_orbs,
     reduced_magnetic_dipole_on_orbs, reduced_magnetic_dipole_with_qed_on_orbs,
 };
-use crate::dcb::qed::QedConfig;
+use crate::dcb::qed::{QedConfig, QedModel};
+
+mod cbs;
 use crate::{Method, RecoilMode};
+use cbs::LowRung;
 
 #[doc(hidden)]
 pub const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
@@ -89,6 +92,9 @@ pub struct CcConfig {
     pub include_relaxed_moments: bool,
     pub include_polarizability: bool,
     pub include_triples: bool,
+    /// Extrapolate energies using the two highest virtual partial-wave cutoffs.
+    #[serde(default)]
+    pub include_cbs: bool,
     /// Use double-electron-attachment (`DEA-EOM-CCSD`, `2p + 3p1h` on the `X^{2+}` core) instead of
     /// closed-shell `EE-EOM-CCSD` for even-electron two-valence systems (`Be, Mg, Ca, Sr, Ba, Yb, Ra`).
     /// Requires `include_polarizability = false` and `include_triples = false`.
@@ -118,6 +124,7 @@ impl Default for CcConfig {
             include_relaxed_moments: true,
             include_polarizability: true,
             include_triples: false,
+            include_cbs: false,
             use_dea: false,
         }
     }
@@ -139,6 +146,12 @@ pub struct CcStateReport {
     pub energy_cm: f64,
     /// Additive connected triples shift to `energy_cm`.
     pub triples_shift_cm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cbs_shift_cm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub triples_cbs_shift_cm: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cbs_energy_cm: Option<f64>,
     pub g_j: Option<f64>,
     pub g_j_relaxed: Option<f64>,
     pub hfs_a_per_gi_mhz: Option<f64>,
@@ -179,6 +192,12 @@ pub struct CcReport {
     pub recoil_mode: RecoilMode,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub recoil_mass_amu: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub qed_model: Option<QedModel>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cbs_l_pair: Option<(usize, usize)>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub core_corr_cbs_au: Option<f64>,
     pub ion_charge: u32,
     pub sector_kind: CcSectorKind,
     pub active_core_electrons: usize,
@@ -217,6 +236,16 @@ struct PropertiesLimits<'a> {
 }
 
 impl PropertiesLimits<'_> {
+    fn unbounded() -> Self {
+        Self {
+            cancel: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            deadline: None,
+            #[cfg(not(target_arch = "wasm32"))]
+            timeout_ms: 0,
+        }
+    }
+
     fn check(&self, stage: &'static str) -> Result<()> {
         if self.cancel.is_some_and(CancelToken::is_cancelled) {
             return Err(ResourceBudgetError::Cancelled { stage }.into());
@@ -244,6 +273,7 @@ fn setup_df_l_max(cfg: &CcConfig, kind: CcSectorKind, occupied_l: usize) -> usiz
 /// Checked preflight workspace estimate for `compute_cc_properties` (EA, EE, or DEA) before allocation.
 pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEstimate> {
     let kind = cc_sector(cfg)?;
+    validate_cbs_options(cfg, kind)?;
     let z_net = cfg.ion_charge
         + match kind {
             CcSectorKind::OneValenceEa => 1,
@@ -289,10 +319,68 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         .saturating_mul(3);
     let triples_factor: u64 = if cfg.include_triples { 8 } else { 1 };
     let response_bytes = match kind {
-        CcSectorKind::OneValenceEa => product(&[
-            occupied_orbitals.saturating_mul(retained_virtuals).saturating_add(doubles),
-            64u64.saturating_mul(triples_factor),
-        ]),
+        CcSectorKind::OneValenceEa => {
+            let sd_dim =
+                occupied_orbitals.saturating_mul(retained_virtuals).saturating_add(doubles);
+            let base = product(&[sd_dim, 64u64.saturating_mul(triples_factor)]);
+            if cfg.include_triples {
+                #[cfg(not(target_arch = "wasm32"))]
+                let workers = rayon::current_num_threads().max(1) as u64;
+                #[cfg(target_arch = "wasm32")]
+                let workers = 1u64;
+                let mut hole_groups = 0u64;
+                let mut hole_triples = 0u64;
+                for (ia, oa) in occupied.iter().enumerate() {
+                    let ja = 2 * oa.3.unsigned_abs() as i32 - 1; // 2*j_a
+                    for (ib, ob) in occupied.iter().enumerate().skip(ia) {
+                        let jb = 2 * ob.3.unsigned_abs() as i32 - 1; // 2*j_b
+                        let jh_lo = (ja - jb).abs() / 2;
+                        let jh_hi = (ja + jb) / 2;
+                        for j_h in jh_lo..=jh_hi {
+                            if ia == ib && j_h % 2 != 0 {
+                                continue;
+                            }
+                            hole_groups = hole_groups.saturating_add(1);
+                            for oc in occupied.iter().skip(ib) {
+                                let jc = 2 * oc.3.unsigned_abs() as i32 - 1; // 2*j_c
+                                let jt2_lo = (2 * j_h - jc).abs();
+                                let jt2_hi = 2 * j_h + jc;
+                                hole_triples =
+                                    hole_triples.saturating_add(((jt2_hi - jt2_lo) / 2 + 1) as u64);
+                            }
+                        }
+                    }
+                }
+                let ea_workers = workers.min(hole_groups.max(1));
+                let vpp_words = hole_ranks
+                    .saturating_mul(pairs(active_channels))
+                    .saturating_mul(active_channels)
+                    .saturating_mul(retained)
+                    .saturating_mul(retained)
+                    .saturating_mul(retained);
+                // `down_pp_a` + `up_pp_a` (per occupied orbital), `i_pp` (per valence root), and
+                // concurrent per-worker `u_r` + `u_l` triple-block maps scale cubically in virtuals.
+                let ea_3p2h_bytes = product(&[
+                    occupied_orbitals
+                        .saturating_mul(2)
+                        .saturating_add(1)
+                        .saturating_add(ea_workers.saturating_mul(2).saturating_mul(hole_ranks)),
+                    vpp_words,
+                ]);
+                let core_spin_orbitals: u64 =
+                    occupied.iter().map(|o| 2u64.saturating_mul(o.3.unsigned_abs() as u64)).sum();
+                let core_3p3h_bytes = if core_spin_orbitals >= 3 {
+                    let core_workers = workers.min(hole_triples.max(1));
+                    let y2_words = occupied_orbitals.saturating_mul(vpp_words);
+                    product(&[core_workers.saturating_add(1), sd_dim.saturating_add(y2_words)])
+                } else {
+                    0
+                };
+                base.saturating_add(ea_3p2h_bytes).saturating_add(core_3p3h_bytes)
+            } else {
+                base
+            }
+        }
         CcSectorKind::ClosedShellEe => product(&[
             occupied_orbitals.saturating_mul(retained_virtuals).saturating_add(doubles),
             128u64.saturating_mul(triples_factor),
@@ -385,20 +473,35 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // One-valence EA and two-valence DEA reports depend on multiplet-weighted valence FNOs;
     // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
     let version = match cc_sector(cfg)? {
-        CcSectorKind::ClosedShellEe => 7,
-        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 9,
+        CcSectorKind::ClosedShellEe => 8,
+        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 10,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
         .then(|| crate::dcb::dirac_fock::resolved_nuclear_mass_amu(cfg.z, cfg.mass_number));
+    let expected_qed_model = cfg.qed.any_enabled().then_some(cfg.qed.model);
     crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
         &(env!("CARGO_PKG_VERSION"), cfg, recoil_mass_amu),
         true,
-        |r: &CcReport| r.recoil_mode == cfg.recoil && r.recoil_mass_amu == recoil_mass_amu,
+        |r: &CcReport| cc_report_cache_matches(r, cfg, recoil_mass_amu, expected_qed_model),
         || compute_cc_properties(cfg),
     )
+}
+
+fn cc_report_cache_matches(
+    r: &CcReport,
+    cfg: &CcConfig,
+    recoil_mass_amu: Option<f64>,
+    expected_qed_model: Option<QedModel>,
+) -> bool {
+    let expected_cbs =
+        if cfg.include_cbs { cfg.l_max.checked_sub(1).map(|lo| (lo, cfg.l_max)) } else { None };
+    r.recoil_mode == cfg.recoil
+        && r.recoil_mass_amu == recoil_mass_amu
+        && r.qed_model == expected_qed_model
+        && r.cbs_l_pair == expected_cbs
 }
 
 #[doc(hidden)]
@@ -474,14 +577,28 @@ fn cc_sector(cfg: &CcConfig) -> Result<CcSectorKind> {
 pub(super) fn closed_shell_reference(cfg: &CcConfig) -> Result<(CoulombSpace, CcsdCore)> {
     let kind = cc_sector(cfg)?;
     ensure!(kind == CcSectorKind::ClosedShellEe, "dispersion requires a closed-shell CC reference");
-    let (_, cs, cc, _, _) = cc_reference(cfg, kind)?;
+    ensure!(
+        !cfg.include_cbs,
+        "CBS partial-wave extrapolation is not supported for CCSD dispersion"
+    );
+    let (_, cs, cc, _, _, _) = cc_reference(cfg, kind, PropertiesLimits::unbounded())?;
     Ok((cs, cc))
 }
+
+type CcReference = (
+    DiracFockAtom,
+    CoulombSpace,
+    CcsdCore,
+    LccsdConfig,
+    Option<CoreHoleMp2CbsRemainder>,
+    Option<(LowRung, f64)>,
+);
 
 fn cc_reference(
     cfg: &CcConfig,
     kind: CcSectorKind,
-) -> Result<(DiracFockAtom, CoulombSpace, CcsdCore, LccsdConfig, Option<CoreHoleMp2CbsRemainder>)> {
+    limits: PropertiesLimits<'_>,
+) -> Result<CcReference> {
     let z_net = cfg.ion_charge
         + match kind {
             CcSectorKind::OneValenceEa => 1,
@@ -586,6 +703,25 @@ fn cc_reference(
             fno.extra_virtual_rdms.push((0.25, d_e1_val));
         }
     }
+    let (low, low_solve_time_s) = if cfg.include_cbs {
+        limits.check("cbs_low_setup")?;
+        let l_max = cfg.l_max - 1;
+        let k_max =
+            2 * l_max.max(active_l) + usize::from(df.correlated_breit_mode() != BreitMode::None);
+        let mut fno_lo = fno.clone();
+        fno_lo.l_max = l_max;
+        let cs_lo = build_fno_coulomb_space_with_multipoles(&df, &full, &fno_lo, k_max).cs_fno;
+        let solver_lo =
+            LccsdConfig { l_max, k_max, n_virt_per_kappa: cfg.n_fno, ..solver_cfg.clone() };
+        let cc_lo = solve_ccsd_core(&cs_lo, &solver_lo);
+        ensure!(cc_lo.is_converged(), "CBS low-rung CCSD residual {:e}", cc_lo.core.final_residual);
+        let low_start = Instant::now();
+        let rung = LowRung::solve(cfg, kind, &cs_lo, &cc_lo, &solver_lo, limits)?;
+        (Some(rung), low_start.elapsed().as_secs_f64())
+    } else {
+        (None, 0.0)
+    };
+    limits.check("cbs_high_setup")?;
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
     let dea_cbs_rem = if kind == CcSectorKind::TwoValenceDea {
         Some(CoreHoleMp2CbsRemainder::compute_for_dea(
@@ -604,19 +740,12 @@ fn cc_reference(
     let cc = solve_ccsd_core(&cs, &solver_cfg);
     ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
 
-    Ok((df, cs, cc, solver_cfg, dea_cbs_rem))
+    Ok((df, cs, cc, solver_cfg, dea_cbs_rem, low.map(|rung| (rung, low_solve_time_s))))
 }
 
 /// Solve DF and nonlinear CCSD, then evaluate atomic properties in the EA or EE sector.
 pub fn compute_cc_properties(cfg: &CcConfig) -> Result<CcReport> {
-    let limits = PropertiesLimits {
-        cancel: None,
-        #[cfg(not(target_arch = "wasm32"))]
-        deadline: None,
-        #[cfg(not(target_arch = "wasm32"))]
-        timeout_ms: 0,
-    };
-    Ok(compute_cc_properties_inner(cfg, limits)?.0)
+    Ok(compute_cc_properties_inner(cfg, PropertiesLimits::unbounded())?.0)
 }
 
 /// Bounded version of [`compute_cc_properties`] enforcing checked workspace preflight,
@@ -656,7 +785,34 @@ pub fn compute_cc_properties_bounded(
     Ok((report, usage))
 }
 
+/// Two-point partial-wave complete-basis-set (CBS) extrapolation weight for `E(L) = E_inf + A (L + 1/2)^{-3}`.
+///
+/// Returns `w = (l_low + 1/2)^3 / ((l_high + 1/2)^3 - (l_low + 1/2)^3)` so that
+/// `E_cbs = E(l_high) + w * (E(l_high) - E(l_low))`.
+pub fn cbs_partial_wave_weight(l_low: usize, l_high: usize) -> f64 {
+    assert!(l_high > l_low, "CBS extrapolation requires l_high > l_low (got {l_low}, {l_high})");
+    let lo3 = ((l_low as f64) + 0.5).powi(3);
+    let hi3 = ((l_high as f64) + 0.5).powi(3);
+    lo3 / (hi3 - lo3)
+}
+
+fn validate_cbs_options(cfg: &CcConfig, kind: CcSectorKind) -> Result<()> {
+    if cfg.include_cbs {
+        ensure!(
+            cfg.l_max >= 3,
+            "CBS partial-wave extrapolation requires l_max >= 3 (got {})",
+            cfg.l_max
+        );
+        ensure!(
+            kind != CcSectorKind::TwoValenceDea,
+            "CBS partial-wave extrapolation is not yet implemented for DEA-EOM-CCSD"
+        );
+    }
+    Ok(())
+}
+
 fn validate_cc_sector_options(cfg: &CcConfig, sector_kind: CcSectorKind) -> Result<()> {
+    validate_cbs_options(cfg, sector_kind)?;
     if sector_kind == CcSectorKind::TwoValenceDea {
         ensure!(!cfg.include_triples, "connected triples are not yet implemented for DEA-EOM-CCSD");
         ensure!(
@@ -675,8 +831,12 @@ fn compute_cc_properties_inner(
     limits.check("setup")?;
     let sector_kind = cc_sector(cfg)?;
     validate_cc_sector_options(cfg, sector_kind)?;
-    let (df, cs, cc, solver_cfg, dea_cbs_rem) = cc_reference(cfg, sector_kind)?;
-    let setup_time_s = start.elapsed().as_secs_f64();
+    let (df, cs, cc, solver_cfg, dea_cbs_rem, low) = cc_reference(cfg, sector_kind, limits)?;
+    let (low, low_solve_time_s) = match low {
+        Some((rung, dt)) => (Some(rung), dt),
+        None => (None, 0.0),
+    };
+    let setup_time_s = (start.elapsed().as_secs_f64() - low_solve_time_s).max(0.0);
     limits.check("cc_reference")?;
     let max_valence_edge_weight = EA_CHANNELS
         .into_iter()
@@ -703,6 +863,9 @@ fn compute_cc_properties_inner(
         mass_number: cfg.mass_number,
         recoil_mode,
         recoil_mass_amu,
+        qed_model: cfg.qed.any_enabled().then_some(cfg.qed.model),
+        cbs_l_pair: None,
+        core_corr_cbs_au: None,
         ion_charge: cfg.ion_charge,
         sector_kind,
         active_core_electrons: cs
@@ -737,7 +900,8 @@ fn compute_cc_properties_inner(
             ea_properties(cfg, &cs, &cc, &solver_cfg, &operators, limits, &mut report)?;
         }
         CcSectorKind::ClosedShellEe => {
-            ee_properties(cfg, &cs, &cc, &operators, limits, &mut report)?;
+            let matching = low.as_ref().map(|lo| lo.ee_matching(&cs, &df.grid.w, cfg.l_max));
+            ee_properties(cfg, &cs, &cc, &operators, limits, &mut report, matching.as_ref())?;
         }
         CcSectorKind::TwoValenceDea => {
             dea_properties(
@@ -752,7 +916,10 @@ fn compute_cc_properties_inner(
             )?;
         }
     }
-    let solve_time_s = solve_start.elapsed().as_secs_f64();
+    if let Some(lo) = low {
+        lo.apply(&mut report);
+    }
+    let solve_time_s = solve_start.elapsed().as_secs_f64() + low_solve_time_s;
     report.solve_time_s = Some(solve_time_s);
     report.wall_time_s = start.elapsed().as_secs_f64();
     report.peak_rss_bytes = current_peak_rss_bytes();
@@ -889,6 +1056,27 @@ fn finish_lifetimes(report: &mut CcReport) {
     }
 }
 
+fn ea_root(
+    sector: &EaHamiltonian<'_>,
+    cc: &CcsdCore,
+    i: usize,
+    solver_cfg: &LccsdConfig,
+) -> Result<EaRoot> {
+    let cs = sector.hbar.cs;
+    let kappa = cs.orbs[i].kappa;
+    let val = solve_ccsd_valence(cs, cc, i, solver_cfg);
+    ensure!(
+        residual_converged(val.final_residual, solver_cfg.tol),
+        "EA kappa={kappa} residual {:e}",
+        val.final_residual
+    );
+    sector.root(&val).with_context(|| format!("EA kappa={kappa}"))
+}
+
+fn ea_label(orb: &ActiveOrb) -> String {
+    format!("{}{}{}/2", orb.n, l_letter(orb.l).to_uppercase(), (2.0 * orb.j) as usize)
+}
+
 fn ea_properties(
     cfg: &CcConfig,
     cs: &CoulombSpace,
@@ -903,7 +1091,7 @@ fn ea_properties(
     let triples = cfg.include_triples.then(|| CoreTriples::new(base.hbar.clone())).transpose()?;
     let scalar = (cfg.include_relaxed_moments || cfg.include_polarizability)
         .then(|| EeSector::from_inner(Sector::build(base.hbar.clone(), 0, 0)));
-    let vertices = scalar.as_ref().map(|_| Rc::new(EaHRows::new(&base.hbar)));
+    let vertices = scalar.as_ref().map(|_| Arc::new(EaHRows::new(&base.hbar)));
     let moment_sectors = cfg
         .include_relaxed_moments
         .then(|| [1, 2].map(|rank| Sector::build(base.hbar.clone(), rank, 0)));
@@ -913,13 +1101,7 @@ fn ea_properties(
         let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
         let orb = &cs.orbs[i];
         let sector = base.with_symmetry(kappa)?;
-        let val = solve_ccsd_valence(cs, cc, i, solver_cfg);
-        ensure!(
-            residual_converged(val.final_residual, solver_cfg.tol),
-            "EA kappa={kappa} residual {:e}",
-            val.final_residual
-        );
-        let root = sector.root(&val).with_context(|| format!("EA kappa={kappa}"))?;
+        let root = ea_root(&sector, cc, i, solver_cfg)?;
         // Skip unbound finite-cavity continuum states.
         if root.energy >= 0.0 {
             continue;
@@ -927,12 +1109,7 @@ fn ea_properties(
         let binding = -root.energy;
         let mut state = CcStateReport {
             methods: vec![Method::EaEomCcsd],
-            label: format!(
-                "{}{}{}/2",
-                orb.n,
-                l_letter(orb.l).to_uppercase(),
-                (2.0 * orb.j) as usize
-            ),
+            label: ea_label(orb),
             j: orb.j,
             parity: (orb.l % 2) as u8,
             energy_au: binding,
@@ -1078,6 +1255,7 @@ fn ee_properties(
     ops: &Operators,
     limits: PropertiesLimits<'_>,
     report: &mut CcReport,
+    matching: Option<&cbs::EeMatching<'_>>,
 ) -> Result<()> {
     limits.check("ee_setup")?;
     let base = EeSector::new(cs, cc, 1, 1)?;
@@ -1174,6 +1352,10 @@ fn ee_properties(
                 ));
             }
             states.push(state);
+        }
+        if let Some(matching) = matching {
+            limits.check("ee_cbs")?;
+            matching.apply(&sector, &roots, &mut states);
         }
         groups.push((sector, roots, states));
     }

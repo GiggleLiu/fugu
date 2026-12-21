@@ -270,6 +270,24 @@ impl<'a> Vertices<'a> {
                 }
             }
         }
+        if let Some(term) = factors.signed_k1().filter(|t| !t.is_zero()) {
+            for (row, &Pair(p, r)) in rows.iter().enumerate() {
+                for (col, &Pair(f, n)) in cols.iter().enumerate() {
+                    if k == 1 {
+                        let dir1 = -term.x_k(1, p, n, r, f);
+                        if dir1 != 0.0 {
+                            out[(row, col)] += dir1 * phase(cs.orbs[n].j - cs.orbs[f].j) / 3.0;
+                        }
+                    }
+                    let ex1 = -term.x_k(1, n, p, r, f);
+                    if ex1 != 0.0 {
+                        if let Some(&w) = self.ladders.coefficients([p, r, f, n], k).get(1) {
+                            out[(row, col)] += phase(cs.orbs[n].j + cs.orbs[r].j) * w * ex1;
+                        }
+                    }
+                }
+            }
+        }
         out
     }
 

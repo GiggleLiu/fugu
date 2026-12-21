@@ -31,6 +31,7 @@ pub(super) struct Magnetic {
     pub np: u16,
     offsets: Vec<u16>,
     ranks: Vec<i32>,
+    #[cfg(test)]
     energies: Vec<f64>,
 }
 
@@ -48,16 +49,25 @@ impl Magnetic {
             offsets[i] = next;
             next += (ranks[i] + 1) as u16;
         }
+        #[cfg(test)]
         let mut energies = vec![0.; usize::from(next)];
+        #[cfg(test)]
         for &i in h.cs.virt_indices.iter().chain(&h.cs.core_indices) {
             let begin = usize::from(offsets[i]);
             let end = begin + (ranks[i] + 1) as usize;
             let energy = h.cs.orbs[i].energy_au;
             energies[begin..end].fill(if h.cs.orbs[i].is_core { -energy } else { energy });
         }
-        Self { np, offsets, ranks, energies }
+        Self {
+            np,
+            offsets,
+            ranks,
+            #[cfg(test)]
+            energies,
+        }
     }
 
+    #[cfg(test)]
     pub fn gap(&self, lines: Lines) -> f64 {
         lines.iter().map(|i| self.energies[usize::from(i)]).sum()
     }
@@ -67,6 +77,7 @@ impl Magnetic {
         (self.offsets[i]..).zip((-j..=j).step_by(2))
     }
 
+    #[cfg(test)]
     pub fn empty(&self) -> Multiplet {
         Multiplet {
             j: 0,
@@ -123,6 +134,7 @@ impl Magnetic {
         Multiplet { j: t.j2, components }
     }
 
+    #[cfg(test)]
     pub fn pair_deexcitation(&self, h: &RadialHBar<'_>) -> Vec<Vertex> {
         let mut terms = Vec::new();
         for &i in &h.cs.core_indices {

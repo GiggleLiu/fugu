@@ -414,8 +414,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v8",
             "v9",
+            "v10",
         ),
         (
             CcConfig {
@@ -429,8 +429,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v8",
             "v9",
+            "v10",
         ),
         (
             CcConfig {
@@ -443,8 +443,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 include_polarizability: false,
                 ..Default::default()
             },
-            "v6",
             "v7",
+            "v8",
         ),
     ];
     // Write one syntactically valid report with a bogus sentinel state under each legacy key.
@@ -454,14 +454,12 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
     let sentinel = serde_json::to_vec(&bogus)?;
 
     for (cfg, stale_version, fresh_version) in cases {
-        let stale_inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg))?;
-        let stale_hash = crate::disk_cache::fnv1a(&stale_inputs);
         let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
             .then(|| crate::dcb::dirac_fock::resolved_nuclear_mass_amu(cfg.z, cfg.mass_number));
         let fresh_inputs = serde_json::to_vec(&(env!("CARGO_PKG_VERSION"), &cfg, recoil_mass_amu))?;
         let fresh_hash = crate::disk_cache::fnv1a(&fresh_inputs);
         let stale = dir.join(format!(
-            "cc_report_{stale_version}_z{}_q{}_{stale_hash:016x}.json",
+            "cc_report_{stale_version}_z{}_q{}_{fresh_hash:016x}.json",
             cfg.z, cfg.ion_charge
         ));
         let fresh = dir.join(format!(
@@ -478,6 +476,41 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
             fresh.display()
         );
     }
+
+    let cfg = CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        n_fno: 2,
+        n_spans: 18,
+        r_max: Some(25.0),
+        include_cbs: true,
+        include_relaxed_moments: false,
+        include_polarizability: false,
+        qed: QedConfig { model: QedModel::GingesBerengut2016, ..Default::default() },
+        ..Default::default()
+    };
+    let recoil = Some(crate::dcb::dirac_fock::resolved_nuclear_mass_amu(cfg.z, cfg.mass_number));
+    let mut cached = bogus;
+    cached.recoil_mode = cfg.recoil;
+    cached.recoil_mass_amu = recoil;
+    cached.qed_model = Some(QedModel::GingesBerengut2016);
+    cached.cbs_l_pair = Some((2, 3));
+    assert!(cc_report_cache_matches(&cached, &cfg, recoil, Some(QedModel::GingesBerengut2016)));
+    for (model, pair) in [
+        (Some(QedModel::FlambaumGinges2005), Some((2, 3))),
+        (cached.qed_model, None),
+        (cached.qed_model, Some((3, 4))),
+        (None, Some((2, 3))),
+    ] {
+        let mut wrong = cached.clone();
+        wrong.qed_model = model;
+        wrong.cbs_l_pair = pair;
+        assert!(!cc_report_cache_matches(&wrong, &cfg, recoil, Some(QedModel::GingesBerengut2016)));
+    }
+    let no_qed_cfg = CcConfig { qed: QedConfig::none(), ..cfg };
+    assert!(!cc_report_cache_matches(&cached, &no_qed_cfg, recoil, None));
+    cached.qed_model = None;
+    assert!(cc_report_cache_matches(&cached, &no_qed_cfg, recoil, None));
 
     let _ = fs::remove_dir_all(&dir);
     Ok(())
@@ -568,7 +601,8 @@ fn test_correlated_breit_driver_propagation_and_workspace_estimates() -> Result<
         use_dea: false,
         ..Default::default()
     };
-    let (df, cs, cc, solver, _) = cc_reference(&cfg, CcSectorKind::OneValenceEa)?;
+    let (df, cs, cc, solver, _, _) =
+        cc_reference(&cfg, CcSectorKind::OneValenceEa, PropertiesLimits::unbounded())?;
     assert_eq!(cs.breit_mode(), BreitMode::FullStaticBreit);
     let coulomb = CoulombSpace::build_from_parts(
         &df,
@@ -624,12 +658,14 @@ fn test_cc_reference_recoil_shifts_lithium_binding_and_d1() -> Result<()> {
             cs.orbs[v].energy_au + state.delta_e_au
         })
     };
-    let (df, cs, core, solver, _) = cc_reference(&cfg, CcSectorKind::OneValenceEa)?;
+    let (df, cs, core, solver, _, _) =
+        cc_reference(&cfg, CcSectorKind::OneValenceEa, PropertiesLimits::unbounded())?;
     assert_eq!(cs.recoil_mode(), RecoilMode::RelativisticShabaev);
     assert_eq!((cs.recoil_mode(), cs.recoil_mass_me()), df.correlated_recoil());
     let with = energies(&cs, &core, &solver);
     let bare_cfg = CcConfig { recoil: RecoilMode::None, ..cfg };
-    let (bare, cs0, core0, solver0, _) = cc_reference(&bare_cfg, CcSectorKind::OneValenceEa)?;
+    let (bare, cs0, core0, solver0, _, _) =
+        cc_reference(&bare_cfg, CcSectorKind::OneValenceEa, PropertiesLimits::unbounded())?;
     let without = energies(&cs0, &core0, &solver0);
     let binding = (without[0] - with[0]) * HA_TO_GHZ;
     let d1 = ((with[1] - with[0]) - (without[1] - without[0])) * HA_TO_GHZ;
@@ -698,4 +734,126 @@ fn test_cc_reference_recoil_shifts_lithium_binding_and_d1() -> Result<()> {
     let bad_he = CcConfig { z: 2, mass_number: Some(1), l_max: 1, n_fno: 2, ..Default::default() };
     assert!(super::super::dispersion::estimate_cc_dispersion_workspace(&bad_he).is_err());
     Ok(())
+}
+
+#[test]
+fn test_cbs_partial_wave_weight_exact_asymptotic_recovery() {
+    let limit = -0.247;
+    let energy = |l: usize| limit + 1.8 / (l as f64 + 0.5).powi(3);
+    for (lo, hi) in [(2, 3), (3, 4), (4, 5)] {
+        let result = energy(hi) + cbs_partial_wave_weight(lo, hi) * (energy(hi) - energy(lo));
+        assert!((result - limit).abs() < f64::EPSILON);
+    }
+}
+
+fn cbs_li_fixture() -> CcConfig {
+    CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 3,
+        n_fno: 2,
+        n_spans: 16,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        include_relaxed_moments: false,
+        ..Default::default()
+    }
+}
+
+fn assert_cc_cbs_matches_standalone_rungs(cfg: CcConfig) -> Result<()> {
+    fn close(actual: f64, expected: f64) {
+        let tol = 1e-10 * expected.abs().max(1.0);
+        assert!((actual - expected).abs() < tol, "{actual:.15e} vs {expected:.15e}");
+    }
+
+    let w = cbs_partial_wave_weight(2, 3);
+    let lo = compute_cc_properties(&CcConfig { l_max: 2, ..cfg.clone() })?;
+    let hi = compute_cc_properties(&cfg)?;
+    let cbs = compute_cc_properties(&CcConfig { include_cbs: true, ..cfg })?;
+    assert_eq!(cbs.cbs_l_pair, Some((2, 3)));
+    assert_eq!(cbs.qed_model, Some(QedModel::FlambaumGinges2005));
+    close(
+        cbs.core_corr_cbs_au.unwrap() * HA_TO_CM,
+        (hi.core_corr_au + w * (hi.core_corr_au - lo.core_corr_au)) * HA_TO_CM,
+    );
+    let mut matched = 0;
+    for state in &cbs.states {
+        if state.label == "1S0" {
+            assert_eq!(state.cbs_shift_cm, Some(0.0));
+            assert_eq!(state.cbs_energy_cm, Some(0.0));
+            continue;
+        }
+        let hi = hi.states.iter().find(|r| r.label == state.label).unwrap();
+        let Some(cbs_shift) = state.cbs_shift_cm else {
+            assert!(state.cbs_energy_cm.is_none());
+            continue;
+        };
+        matched += 1;
+        let lo = lo.states.iter().find(|r| r.label == state.label).unwrap();
+        let shift = w * (hi.energy_au - lo.energy_au) * HA_TO_CM;
+        close(cbs_shift, shift);
+        let mut expected = hi.energy_cm + shift;
+        if let Some((hi, lo)) = hi.triples_shift_cm.zip(lo.triples_shift_cm) {
+            let triples = w * (hi - lo);
+            close(state.triples_cbs_shift_cm.unwrap(), triples);
+            expected += hi + triples;
+        } else {
+            assert!(state.triples_cbs_shift_cm.is_none());
+        }
+        close(state.cbs_energy_cm.unwrap(), expected);
+    }
+    assert!(matched > 0);
+    Ok(())
+}
+
+#[test]
+fn test_cc_cbs_li_matches_standalone_rungs() -> Result<()> {
+    assert_cc_cbs_matches_standalone_rungs(cbs_li_fixture())
+}
+
+#[test]
+fn test_cc_cbs_li_triples_matches_standalone_rungs() -> Result<()> {
+    assert_cc_cbs_matches_standalone_rungs(CcConfig { include_triples: true, ..cbs_li_fixture() })
+}
+
+#[test]
+fn test_cc_cbs_he_matches_standalone_rungs() -> Result<()> {
+    assert_cc_cbs_matches_standalone_rungs(CcConfig {
+        z: 2,
+        mass_number: Some(4),
+        n_spans: 14,
+        r_max: Some(20.0),
+        ..cbs_li_fixture()
+    })
+}
+
+#[test]
+fn test_ee_assignment_prefers_maximum_matching() {
+    let scores = vec![vec![0.70, 0.65], vec![0.64, 0.45]];
+    assert_eq!(cbs::best_ee_assignment(&scores, 0.5), vec![(0, 1), (1, 0)]);
+
+    let tie = vec![vec![0.60, 0.80], vec![0.75, 0.90]];
+    assert_eq!(cbs::best_ee_assignment(&tie, 0.5), vec![(0, 1), (1, 0)]);
+}
+
+#[test]
+fn test_cc_cbs_validates_options() {
+    let li = cbs_li_fixture();
+    for (cfg, error) in [
+        (CcConfig { l_max: 2, include_cbs: true, ..li.clone() }, "requires l_max >= 3"),
+        (
+            CcConfig { z: 4, mass_number: Some(9), include_cbs: true, use_dea: true, ..li.clone() },
+            "not yet implemented for DEA",
+        ),
+    ] {
+        assert!(compute_cc_properties(&cfg).unwrap_err().to_string().contains(error));
+        assert!(estimate_cc_properties_workspace(&cfg).unwrap_err().to_string().contains(error));
+    }
+    let bad_disp = CcConfig { z: 2, mass_number: Some(4), include_cbs: true, ..li };
+    let disp_err = super::super::dispersion::estimate_cc_dispersion_workspace(&bad_disp)
+        .unwrap_err()
+        .to_string();
+    assert!(disp_err.contains("not supported for CCSD dispersion"), "{disp_err}");
+    let closed_err = closed_shell_reference(&bad_disp).err().unwrap().to_string();
+    assert!(closed_err.contains("not supported for CCSD dispersion"), "{closed_err}");
 }
