@@ -212,6 +212,9 @@ pub fn estimate_cc_dispersion_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         cfg.l_max >= 1 && cfg.n_fno >= 1 && cfg.n_spans >= 4,
         "CCSD dispersion needs l-max >= 1, n-virt >= 1 and n-spans >= 4"
     );
+    if let Some(a) = cfg.mass_number {
+        ensure!(a >= cfg.z, "isotope mass number A={a} must be >= Z={}", cfg.z);
+    }
     let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
     let l = cfg.l_max.max(occupied_l) as u64;
     let channels = l.saturating_mul(2).saturating_add(1);

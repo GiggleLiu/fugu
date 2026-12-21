@@ -680,5 +680,18 @@ fn test_cc_reference_recoil_shifts_lithium_binding_and_d1() -> Result<()> {
         eprintln!("7Li SMS-only slope {signed_slope:+.9e} Ha, error {err:.3e} Ha");
         assert!(err < 1e-7);
     }
+
+    // Reject impossible isotope mass numbers A < Z before building a finite-mass reference.
+    for bad_a in [0u32, 2] {
+        let bad = CcConfig {
+            mass_number: Some(bad_a),
+            recoil: RecoilMode::RelativisticShabaev,
+            ..bare_cfg.clone()
+        };
+        assert!(estimate_cc_properties_workspace(&bad).is_err());
+        assert!(compute_cc_properties(&bad).is_err());
+    }
+    let bad_he = CcConfig { z: 2, mass_number: Some(1), l_max: 1, n_fno: 2, ..Default::default() };
+    assert!(super::super::dispersion::estimate_cc_dispersion_workspace(&bad_he).is_err());
     Ok(())
 }

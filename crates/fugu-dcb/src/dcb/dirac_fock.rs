@@ -100,6 +100,12 @@ impl DcbConfig {
 
     fn correlated_recoil(&self) -> (RecoilMode, f64) {
         if self.recoil_in_scf && self.recoil_mode != RecoilMode::None {
+            assert!(
+                self.nuclear_mass_amu.is_finite() && self.nuclear_mass_amu > 0.0,
+                "recoil_mode {:?} requires finite positive nuclear_mass_amu, got {}",
+                self.recoil_mode,
+                self.nuclear_mass_amu
+            );
             (self.recoil_mode, sms_nuclear_mass_me(self.nuclear_mass_amu, self.z))
         } else {
             (RecoilMode::None, 0.0)

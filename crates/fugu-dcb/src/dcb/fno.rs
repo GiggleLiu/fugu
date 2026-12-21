@@ -1348,10 +1348,22 @@ pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat
 /// Build a semi-canonical relativistic Frozen Natural Orbital (FNO) [`CoulombSpace`] directly from
 /// a converged [`DiracFockAtom`].
 pub fn build_fno_coulomb_space(df: &DiracFockAtom, cfg: &FnoConfig) -> FnoBasisResult {
+    let breit_mode = df.correlated_breit_mode();
+    let (recoil_mode, recoil_mass_me) = df.correlated_recoil();
+    let active_l = df
+        .core_orbitals
+        .iter()
+        .filter(|o| cfg.core_min_energy_au.is_none_or(|min| o.energy_au >= min))
+        .map(|o| o.l)
+        .max()
+        .unwrap_or(0);
     let full_lcc_cfg = LccsdConfig {
         l_max: cfg.l_max,
         n_virt_per_kappa: cfg.n_virt_full_per_kappa,
-        k_max: 2 * cfg.l_max,
+        k_max: 2 * cfg.l_max.max(active_l) + usize::from(breit_mode != BreitMode::None),
+        breit_mode,
+        recoil_mode,
+        recoil_mass_me,
         kernel_rank_tol: cfg.kernel_rank_tol,
         core_min_energy_au: cfg.core_min_energy_au,
         ..LccsdConfig::default()

@@ -4520,7 +4520,7 @@ fn test_ccsd_gemm_batching_respects_memory_budget() {
 #[test]
 fn test_correlated_recoil_integrals_match_substates_and_fno() {
     use crate::dcb::breit::BreitMode;
-    use crate::dcb::fno::{build_fno_coulomb_space_from_full, FnoConfig};
+    use crate::dcb::fno::{build_fno_coulomb_space, build_fno_coulomb_space_from_full, FnoConfig};
     use crate::dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
     use crate::dcb::slater_oracle::{
         breit_fixture, expand, radial_spinor, RecoilIntegrals, SpinOrbital,
@@ -4645,5 +4645,32 @@ fn test_correlated_recoil_integrals_match_substates_and_fno() {
                 assert!(result.is_err());
             }
         }
+    }
+
+    // Direct `build_fno_coulomb_space` must propagate both Breit and recoil from `df`.
+    let (df_rec, full_rec, cfg_rec) =
+        breit_fixture(3, 7, 2, 1, 3, BreitMode::FullStaticBreit, RecoilMode::RelativisticShabaev);
+    let fno_cfg = FnoConfig {
+        l_max: 1,
+        n_virt_full_per_kappa: 3,
+        n_virt_keep_per_kappa: 2,
+        kernel_rank_tol: cfg_rec.kernel_rank_tol,
+        compute_fno_mp2_diagnostics: false,
+        ..Default::default()
+    };
+    let direct_fno = build_fno_coulomb_space(&df_rec, &fno_cfg).cs_fno;
+    let from_full_fno = build_fno_coulomb_space_from_full(&df_rec, &full_rec, &fno_cfg).cs_fno;
+    assert_eq!(direct_fno.breit_mode(), BreitMode::FullStaticBreit);
+    assert_eq!((direct_fno.recoil_mode(), direct_fno.recoil_mass_me()), df_rec.correlated_recoil());
+    assert_eq!(direct_fno.reference_key(), from_full_fno.reference_key());
+
+    // Enabled recoil must reject zero, negative, or nonfinite nuclear mass.
+    for bad_mass in [0.0, -100.0, f64::NAN] {
+        let bad_cfg = LccsdConfig {
+            recoil_mode: RecoilMode::RelativisticShabaev,
+            recoil_mass_me: bad_mass,
+            ..cfg_rec.clone()
+        };
+        assert!(std::panic::catch_unwind(|| CoulombSpace::build(&df_rec, &bad_cfg)).is_err());
     }
 }

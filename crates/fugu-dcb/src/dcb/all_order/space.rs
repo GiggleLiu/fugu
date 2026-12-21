@@ -876,7 +876,16 @@ impl CoulombSpace {
         // Electric dipole channel. Since X_1 has a minus phase, the negative row
         // gives +(p-D/2)(p-D/2)/M and the positive row cancels +DD/(4M).
         let (mut recoil_pos_ch2, mut recoil_neg_ch2) = (0, 0);
-        if recoil_mode != RecoilMode::None && recoil_mass_me > 0.0 {
+        let recoil_mass_me = if recoil_mode == RecoilMode::None {
+            0.0
+        } else {
+            assert!(
+                recoil_mass_me.is_finite() && recoil_mass_me > 0.0,
+                "recoil_mode {recoil_mode:?} requires finite positive recoil_mass_me, got {recoil_mass_me}"
+            );
+            recoil_mass_me
+        };
+        if recoil_mode != RecoilMode::None {
             if let Some((table, _, r_pos, r_neg)) = channels.get_mut(2) {
                 let rel = recoil_mode == RecoilMode::RelativisticShabaev;
                 let inv_sqrt_m = recoil_mass_me.sqrt().recip();

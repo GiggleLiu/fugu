@@ -57,6 +57,7 @@ fn test_dcb_cc_report_and_error_contract() {
         &["dcb", "--z", "0"][..],
         &["dcb", "--z", "3", "--no-breit", "--gaunt-only"][..],
         &["dcb", "--z", "3", "--no-recoil"][..],
+        &["dcb", "--cc", "--z", "3", "--mass-number", "0"][..],
     ] {
         let output = run_raw(args);
         assert!(!output.status.success(), "{args:?}");

@@ -254,6 +254,9 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         cfg.l_max >= 1 && cfg.n_fno >= 1 && cfg.n_spans >= 4,
         "CC properties need l-max >= 1, n-virt >= 1 and n-spans >= 4"
     );
+    if let Some(a) = cfg.mass_number {
+        ensure!(a >= cfg.z, "isotope mass number A={a} must be >= Z={}", cfg.z);
+    }
     let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
     let active_l = cfg.l_max.max(occupied_l) as u64;
     let setup_l = setup_df_l_max(cfg, kind, occupied_l) as u64;
@@ -486,6 +489,9 @@ fn cc_reference(
     ensure!(cfg.n_fno > 0, "FNO count must be positive");
     ensure!(cfg.n_spans >= 4, "at least four B-spline spans are required");
     ensure!(cfg.l_max >= 1, "l_max must be at least one");
+    if let Some(a) = cfg.mass_number {
+        ensure!(a >= cfg.z, "isotope mass number A={a} must be >= Z={}", cfg.z);
+    }
     ensure!(cfg.core_min_energy_au.is_finite(), "core energy cutoff must be finite");
     if let Some(n) = &cfg.nuclear_moments {
         ensure!(
