@@ -23,10 +23,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 
-use colmat::{Col, Mat};
+use colmat::linalg::solvers::{PartialPivLu, Solve};
+use colmat::{c64, Accum, Col, Mat, Par};
 use serde::Serialize;
 
-use crate::angular::{lande_gj, lande_gj_ls, wigner6j, wigner9j};
+use crate::angular::{ck_j, lande_gj, lande_gj_ls, wigner6j, wigner9j};
 use crate::constants::{C_AU, G_S};
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa, DiracSpinor};
 use crate::dcb::ci_mbpt::{phase_f, CiSectorSolution, DivalentCiConfig, DivalentCiSpace};
@@ -66,6 +67,19 @@ pub struct BlochMqdtSector {
     /// Residual outer ionic dipole polarizability `alpha_d_outer` (`a0^3`) applied for `r > r_0`
     /// on open channels (`-1/r - alpha_d_outer / (2 r^4)`).
     pub alpha_d_outer_au: f64,
+    /// Exact symmetric outer-region electric-dipole coupling matrix `a^(1)_{alpha, beta}` entering
+    /// `V_{alpha, beta}(r) = a^(1)_{alpha, beta} / r^2` for `r > r_0`.
+    pub outer_dipole_mat: Mat<f64>,
+    /// Exact symmetric outer-region electric-quadrupole coupling matrix `a^(2)_{alpha, beta}`
+    /// entering `V_{alpha, beta}(r) = a^(2)_{alpha, beta} / r^3` for `r > r_0`.
+    pub outer_quadrupole_mat: Mat<f64>,
+    /// Non-double-counted per-channel residual static dipole polarizability (`a0^3`) applied over
+    /// `r_0 < r <= r_1` when outer-region multi-channel coupling is active.
+    pub alpha_d_rem_au: Vec<f64>,
+    /// Asymptotic outer matching radius (`a0`) when outer-region multi-channel coupling is active.
+    pub outer_r_match: f64,
+    /// Enable 4th-order Manolopoulos outer-region multi-channel propagation (`r_0 -> r_1`).
+    pub use_outer_channel_coupling: bool,
     /// Ordered channels: open channels first, followed by closed perturber channels.
     pub channels: Vec<MqdtChannel>,
     /// Number of open channels (`1` for `0+, 0-`; `2` for `1-, 2+`).
@@ -163,6 +177,9 @@ pub struct BlochMqdtEval {
     pub k_eff: Mat<f64>,
     /// Pre-symmetrization asymmetry `max_{i,j} |K_raw[i,j] - K_raw[j,i]|` (diagnostic of exact Wronskian/Bloch reciprocity).
     pub k_asymmetry: f64,
+    /// Relative least-squares outer-region matching residual `||Q^H S - R_-||_F / ||R_-||_F`
+    /// (`0.0` when uncoupled `r_0` matching is used).
+    pub outer_match_residual: f64,
     /// Eigen-quantum-defects `mu_rho(E) = atan(lambda_rho) / pi` in `(-0.5, 0.5]`, sorted descending.
     pub eigen_mus: Vec<f64>,
     /// Columns are the normalized open-channel eigenvectors of `K_eff(E)` (mixing amplitudes!).
@@ -205,6 +222,12 @@ pub struct DivalentBlochMqdtWorkspace {
     pub alpha_d_core_au: f64,
     /// Full ab initio `Ion+` (`ns1/2`) static dipole polarizability (`a0^3`, e.g. `Sr+ ~ 91`, `He+ = 0.281`).
     pub alpha_d_ion_au: f64,
+    /// Precomputed 4c RPA-screened reduced electric-dipole matrix elements `<t_a || T_RPA^(1) || t_b>`
+    /// between `ord = 0` ionic target orbitals in `ci`.
+    pub(crate) target_e1_me: BTreeMap<(usize, usize), f64>,
+    /// Precomputed 4c RPA-screened reduced electric-quadrupole matrix elements `<t_a || T_RPA^(2) || t_b>`
+    /// between `ord = 0` ionic target orbitals in `ci`.
+    pub(crate) target_e2_me: BTreeMap<(usize, usize), f64>,
 }
 
 impl DivalentBlochMqdtWorkspace {
@@ -243,6 +266,7 @@ impl DivalentBlochMqdtWorkspace {
         let df_r0 = DiracFockAtom::solve(dcfg);
 
         let rpa1 = Rpa4cSolution::solve(&df_r0, 1, 0.0);
+        let rpa2 = Rpa4cSolution::solve(&df_r0, 2, 0.0);
         let alpha_d_core_au = rpa1.alpha_core_au;
 
         let (df_bloch, u_r0_map) = df_r0.to_bloch_basis();
@@ -278,8 +302,21 @@ impl DivalentBlochMqdtWorkspace {
         // Compute pure ab initio 4c RPA-screened `Ion+` (`ns1/2`) static dipole polarizability:
         //   `alpha_d(Ion+) = alpha_d(core) + (1/3) sum_{p in p1/2, p3/2} |<ns || d_RPA || p>|^2 / (E_p - E_ns)`
         let alpha_d_ion_au = compute_ion_plus_alpha_d(&df_bloch, &rpa1, &ci);
+        let (target_e1_me, target_e2_me) =
+            compute_target_multipole_tables(&df_bloch, &rpa1, &rpa2, &ci);
 
-        Self { z, r0, df_bloch, u_r0_map, eng_bloch, ci, alpha_d_core_au, alpha_d_ion_au }
+        Self {
+            z,
+            r0,
+            df_bloch,
+            u_r0_map,
+            eng_bloch,
+            ci,
+            alpha_d_core_au,
+            alpha_d_ion_au,
+            target_e1_me,
+            target_e2_me,
+        }
     }
 
     /// Default coupled ionic target subshells for divalent atoms of nuclear charge `z`:
@@ -331,7 +368,7 @@ impl DivalentBlochMqdtWorkspace {
 
     /// Build a multi-channel Dirac-Bloch MQDT sector with explicit ablation toggles
     /// (`include_v12 = false` for the non-interacting single-electron oracle;
-    /// `include_outer_pol = false` to omit outer `r > r_0` dipole polarization).
+    /// `include_outer_pol = false` to omit outer `r > r_0` dipole polarization and coupling).
     pub fn build_sector_with_options(
         &self,
         j_tot: usize,
@@ -341,7 +378,12 @@ impl DivalentBlochMqdtWorkspace {
         include_outer_pol: bool,
     ) -> BlochMqdtSector {
         let sector = self.ci.solve_sector_with_v12(j_tot, parity, include_v12);
-        self.build_sector_from_ci(&sector, target_kappas, include_outer_pol)
+        self.build_sector_from_ci_with_coupling(
+            &sector,
+            target_kappas,
+            include_outer_pol,
+            include_outer_pol && include_v12,
+        )
     }
 
     /// Build a [`BlochMqdtSector`] from a pre-solved [`CiSectorSolution`].
@@ -350,6 +392,21 @@ impl DivalentBlochMqdtWorkspace {
         sector: &CiSectorSolution,
         target_kappas: &[i32],
         include_outer_pol: bool,
+    ) -> BlochMqdtSector {
+        self.build_sector_from_ci_with_coupling(
+            sector,
+            target_kappas,
+            include_outer_pol,
+            include_outer_pol,
+        )
+    }
+
+    fn build_sector_from_ci_with_coupling(
+        &self,
+        sector: &CiSectorSolution,
+        target_kappas: &[i32],
+        include_outer_pol: bool,
+        include_outer_coupling: bool,
     ) -> BlochMqdtSector {
         assert!(
             !target_kappas.is_empty(),
@@ -462,6 +519,68 @@ impl DivalentBlochMqdtWorkspace {
         let seaton = SeatonInterpolator::new_znet(self.r0, max_l, 1.0);
         let alpha_d_outer_au = if include_outer_pol { self.alpha_d_ion_au } else { 0.0 };
 
+        let (outer_dipole_mat, outer_quadrupole_mat, alpha_d_rem_au, has_coupling) =
+            if include_outer_coupling {
+                let (mut a1, mut a2) =
+                    (Mat::<f64>::zeros(n_ch, n_ch), Mat::<f64>::zeros(n_ch, n_ch));
+                let mut any_nz = false;
+                for alpha in 0..n_ch {
+                    let ca = &channels[alpha];
+                    let j_ta = self.ci.orbs[ca.target_orb_id].j;
+                    for beta in alpha..n_ch {
+                        let cb = &channels[beta];
+                        let j_tb = self.ci.orbs[cb.target_orb_id].j;
+                        if let Some(&t1) =
+                            self.target_e1_me.get(&(ca.target_orb_id, cb.target_orb_id))
+                        {
+                            let c1 = ck_j(ca.outer_l, ca.outer_j, cb.outer_l, cb.outer_j, 1);
+                            if c1 != 0.0 {
+                                let w6 = wigner6j(j_ta, ca.outer_j, jf, cb.outer_j, j_tb, 1.0);
+                                let val = phase_f(ca.outer_j + j_tb + jf) * w6 * t1 * c1;
+                                if val.abs() > 1.0e-14 {
+                                    any_nz = true;
+                                }
+                                a1[(alpha, beta)] = val;
+                                a1[(beta, alpha)] = val;
+                            }
+                        }
+                        if let Some(&t2) =
+                            self.target_e2_me.get(&(ca.target_orb_id, cb.target_orb_id))
+                        {
+                            let c2 = ck_j(ca.outer_l, ca.outer_j, cb.outer_l, cb.outer_j, 2);
+                            if c2 != 0.0 {
+                                let w6 = wigner6j(j_ta, ca.outer_j, jf, cb.outer_j, j_tb, 2.0);
+                                let val = phase_f(ca.outer_j + j_tb + jf) * w6 * t2 * c2;
+                                if val.abs() > 1.0e-14 {
+                                    any_nz = true;
+                                }
+                                a2[(alpha, beta)] = val;
+                                a2[(beta, alpha)] = val;
+                            }
+                        }
+                    }
+                }
+                let mut alpha_rem = vec![self.alpha_d_core_au; n_ch];
+                for alpha in 0..n_open {
+                    let mut alpha_explicit = 0.0_f64;
+                    for beta in 0..n_ch {
+                        let de = channels[beta].threshold_au - channels[alpha].threshold_au;
+                        if de > 1.0e-6 {
+                            let v = a1[(alpha, beta)];
+                            alpha_explicit += 2.0 * v * v / de;
+                        }
+                    }
+                    alpha_rem[alpha] =
+                        (self.alpha_d_ion_au - alpha_explicit).max(self.alpha_d_core_au);
+                }
+                (a1, a2, alpha_rem, any_nz)
+            } else {
+                (Mat::zeros(n_ch, n_ch), Mat::zeros(n_ch, n_ch), vec![0.0; n_ch], false)
+            };
+        let use_outer_channel_coupling = include_outer_coupling && has_coupling;
+        let outer_r_match =
+            if use_outer_channel_coupling { (self.r0 + 66.0).max(90.0) } else { self.r0 };
+
         let ci_csf_is_open: Vec<bool> = sector
             .csfs
             .iter()
@@ -475,6 +594,11 @@ impl DivalentBlochMqdtWorkspace {
             r0: self.r0,
             threshold0_au,
             alpha_d_outer_au,
+            outer_dipole_mat,
+            outer_quadrupole_mat,
+            alpha_d_rem_au,
+            outer_r_match,
+            use_outer_channel_coupling,
             channels,
             n_open,
             ci_energies_au: sector.energies_au.clone(),
@@ -710,6 +834,498 @@ fn compute_ion_plus_alpha_d(
     alpha_d_core_au + alpha_val
 }
 
+type TargetMultipoleMap = BTreeMap<(usize, usize), f64>;
+
+/// Precompute 4c RPA-screened reduced electric-dipole (`k = 1`) and electric-quadrupole (`k = 2`)
+/// matrix elements between all `ord = 0` ionic target orbitals in [`DivalentCiSpace`].
+fn compute_target_multipole_tables(
+    df_bloch: &DiracFockAtom,
+    rpa1: &Rpa4cSolution,
+    rpa2: &Rpa4cSolution,
+    ci: &DivalentCiSpace,
+) -> (TargetMultipoleMap, TargetMultipoleMap) {
+    let mut e1_map = BTreeMap::new();
+    let mut e2_map = BTreeMap::new();
+    let targets: Vec<_> = ci
+        .orbs
+        .iter()
+        .filter(|o| o.ord == 0)
+        .filter_map(|o| build_brueckner_spinor(df_bloch, o).map(|sp| (o, sp)))
+        .collect();
+    for i in 0..targets.len() {
+        let (oa, sa) = &targets[i];
+        for (ob, sb) in targets.iter().skip(i) {
+            let ph = phase_f(oa.j - ob.j);
+            if oa.l.abs_diff(ob.l) == 1 && (oa.j - ob.j).abs() <= 1.0 + 1.0e-9 {
+                let d = rpa1.reduced_matrix_element(df_bloch, sa, sb);
+                e1_map.insert((oa.id, ob.id), d);
+                if oa.id != ob.id {
+                    e1_map.insert((ob.id, oa.id), ph * d);
+                }
+            }
+            if (oa.l + ob.l).is_multiple_of(2)
+                && oa.l.abs_diff(ob.l) <= 2
+                && oa.l + ob.l >= 2
+                && (oa.j - ob.j).abs() <= 2.0 + 1.0e-9
+                && oa.j + ob.j >= 2.0 - 1.0e-9
+            {
+                let q = rpa2.reduced_matrix_element(df_bloch, sa, sb);
+                e2_map.insert((oa.id, ob.id), q);
+                if oa.id != ob.id {
+                    e2_map.insert((ob.id, oa.id), ph * q);
+                }
+            }
+        }
+    }
+    (e1_map, e2_map)
+}
+
+#[inline]
+fn cmat_mul(a: &Mat<c64>, b: &Mat<c64>) -> Mat<c64> {
+    let (m, n) = (a.nrows(), b.ncols());
+    let mut c = Mat::<c64>::zeros(m, n);
+    if m == 0 || n == 0 || a.ncols() == 0 {
+        return c;
+    }
+    colmat::linalg::matmul::matmul(
+        c.as_mut(),
+        Accum::Replace,
+        a.as_ref(),
+        b.as_ref(),
+        c64::new(1.0, 0.0),
+        Par::Seq,
+    );
+    c
+}
+
+#[inline]
+fn cmat_solve(a: &Mat<c64>, b: &Mat<c64>) -> Option<Mat<c64>> {
+    let lu = PartialPivLu::new(a.as_ref(), Par::Seq);
+    let u = lu.U();
+    let n = u.nrows().min(u.ncols());
+    for i in 0..n {
+        let d = u[(i, i)];
+        if !d.re.is_finite() || !d.im.is_finite() || (d.re == 0.0 && d.im == 0.0) {
+            return None;
+        }
+    }
+    let mut x = b.clone();
+    if x.nrows() == 0 || x.ncols() == 0 {
+        return Some(x);
+    }
+    lu.solve_in_place(x.as_mut(), Par::Seq);
+    for col in 0..x.ncols() {
+        for row in 0..x.nrows() {
+            let v = x[(row, col)];
+            if !v.re.is_finite() || !v.im.is_finite() {
+                return None;
+            }
+        }
+    }
+    Some(x)
+}
+
+#[inline]
+fn manolopoulos_ref_y1_y2(w_ref: f64, h: f64) -> (f64, f64) {
+    let z = w_ref * h * h;
+    if z.abs() < 1.0e-4 {
+        let z2 = z * z;
+        let z3 = z2 * z;
+        let z4 = z2 * z2;
+        let y1 = (1.0 + z / 3.0 - z2 / 45.0 + 2.0 * z3 / 945.0 - z4 / 4725.0) / h;
+        let y2 =
+            -(1.0 - z / 6.0 + 7.0 * z2 / 360.0 - 31.0 * z3 / 15120.0 + 127.0 * z4 / 604800.0) / h;
+        (y1, y2)
+    } else if w_ref > 0.0 {
+        let kappa = w_ref.sqrt();
+        let x = kappa * h;
+        if x > 35.0 {
+            (kappa, 0.0)
+        } else {
+            let sh = x.sinh();
+            (kappa * x.cosh() / sh, -kappa / sh)
+        }
+    } else {
+        let k = (-w_ref).sqrt();
+        let x = k * h;
+        let sn = x.sin();
+        (k * x.cos() / sn, -k / sn)
+    }
+}
+
+/// Propagate pure-Coulomb 1D regular/irregular pair `(f, fp, g, gp)` outward across `r_edges`
+/// via the symplectic 4th-order Manolopoulos sector map (`W(f, g)` preserved to machine precision).
+fn propagate_coulomb_1d(
+    mut f: f64,
+    mut fp: f64,
+    mut g: f64,
+    mut gp: f64,
+    l: usize,
+    eps0: f64,
+    r_edges: &[f64],
+) -> (f64, f64, f64, f64) {
+    let ll = (l * (l + 1)) as f64;
+    let w_fn = |r: f64| ll / (r * r) - 2.0 / r - 2.0 * eps0;
+    for win in r_edges.windows(2) {
+        let (a, b) = (win[0], win[1]);
+        let dr = b - a;
+        let h = 0.5 * dr;
+        let c = 0.5 * (a + b);
+        let w_ref = w_fn(c);
+        let u_a = w_fn(a) - w_ref;
+        let u_b = w_fn(b) - w_ref;
+        // Endpoint kick at a
+        fp += (h / 3.0) * u_a * f;
+        gp += (h / 3.0) * u_a * g;
+        // Exact constant-potential transfer across dr = 2*h
+        let z = w_ref * dr * dr;
+        let (c0, s0, sp) = if z.abs() < 1.0e-4 {
+            let z2 = z * z;
+            let z3 = z2 * z;
+            let c0 = 1.0 + z / 2.0 + z2 / 24.0 + z3 / 720.0;
+            let s0 = dr * (1.0 + z / 6.0 + z2 / 120.0 + z3 / 5040.0);
+            (c0, s0, w_ref * s0)
+        } else if w_ref > 0.0 {
+            let k = w_ref.sqrt();
+            let x = k * dr;
+            let sh = x.sinh();
+            (x.cosh(), sh / k, k * sh)
+        } else {
+            let k = (-w_ref).sqrt();
+            let x = k * dr;
+            let sn = x.sin();
+            (x.cos(), sn / k, -k * sn)
+        };
+        let fn_ = c0 * f + s0 * fp;
+        let fpn = sp * f + c0 * fp;
+        let gn = c0 * g + s0 * gp;
+        let gpn = sp * g + c0 * gp;
+        f = fn_;
+        fp = fpn;
+        g = gn;
+        gp = gpn;
+        // Endpoint kick at b
+        fp += (h / 3.0) * u_b * f;
+        gp += (h / 3.0) * u_b * g;
+    }
+    (f, fp, g, gp)
+}
+
+struct OuterCoupledResult {
+    x_plus: Mat<c64>,
+    k_raw: Mat<f64>,
+    k_asymmetry: f64,
+    wronsk: Vec<f64>,
+    outer_match_residual: f64,
+}
+
+/// Exact 4th-order Manolopoulos (1986) inward complex-outgoing-wave propagator across `[r0, r1]`
+/// with multi-channel dipole (`a1 / r^2`), quadrupole (`a2 / r^3`), and non-double-counted
+/// residual polarization (`-alpha_d_rem / (2 r^4)`).
+#[allow(clippy::too_many_arguments)]
+fn propagate_outer_coupled(
+    seaton: &SeatonInterpolator,
+    r0: f64,
+    r1: f64,
+    e_eval: f64,
+    threshold0_au: f64,
+    channel_ls: &[usize],
+    channel_thresholds: &[f64],
+    n_open: usize,
+    a1: &Mat<f64>,
+    a2: &Mat<f64>,
+    alpha_d_rem: &[f64],
+    alpha_d_outer_au: f64,
+    p_mat: &Mat<f64>,
+    dp_mat: &Mat<f64>,
+) -> Option<OuterCoupledResult> {
+    let n_ch = channel_ls.len();
+    let eps0 = e_eval - threshold0_au;
+    let eps_ch: Vec<f64> = channel_thresholds.iter().map(|&et| e_eval - et).collect();
+    let ll_ch: Vec<f64> = channel_ls.iter().map(|&l| (l * (l + 1)) as f64).collect();
+
+    let fill_w = |r: f64, w: &mut Mat<f64>| {
+        let inv_r = 1.0 / r;
+        let inv_r2 = inv_r * inv_r;
+        let inv_r3 = inv_r2 * inv_r;
+        let inv_r4 = inv_r2 * inv_r2;
+        for a in 0..n_ch {
+            let diag_base =
+                ll_ch[a] * inv_r2 - 2.0 * inv_r - alpha_d_rem[a] * inv_r4 - 2.0 * eps_ch[a];
+            w[(a, a)] = diag_base + 2.0 * a1[(a, a)] * inv_r2 + 2.0 * a2[(a, a)] * inv_r3;
+            for b in (a + 1)..n_ch {
+                let v = 2.0 * a1[(a, b)] * inv_r2 + 2.0 * a2[(a, b)] * inv_r3;
+                w[(a, b)] = v;
+                w[(b, a)] = v;
+            }
+        }
+    };
+
+    // Adaptive sector edges on [r0, r1] resolving local wavelength and multipole curvature.
+    let mut r_edges = vec![r0];
+    let mut r_cur = r0;
+    while r_cur < r1 - 1.0e-12 {
+        let inv_r = 1.0 / r_cur;
+        let inv_r2 = inv_r * inv_r;
+        let inv_r3 = inv_r2 * inv_r;
+        let inv_r4 = inv_r2 * inv_r2;
+        let mut w_abs_max = 0.01_f64;
+        for a in 0..n_ch {
+            let wa = (ll_ch[a] * inv_r2 - 2.0 * inv_r - alpha_d_rem[a] * inv_r4 - 2.0 * eps_ch[a]
+                + 2.0 * a1[(a, a)] * inv_r2
+                + 2.0 * a2[(a, a)] * inv_r3)
+                .abs();
+            if wa > w_abs_max {
+                w_abs_max = wa;
+            }
+        }
+        let kappa_max = w_abs_max.sqrt();
+        let h = (0.15 / kappa_max.max(0.1)).min(0.012 * r_cur).clamp(0.04, 0.8);
+        let dr = 2.0 * h;
+        let rem = r1 - r_cur;
+        if rem <= dr {
+            r_edges.push(r1);
+            break;
+        } else if rem <= 1.3 * dr {
+            r_edges.push(r_cur + 0.5 * rem);
+            r_edges.push(r1);
+            break;
+        } else {
+            r_cur += dr;
+            r_edges.push(r_cur);
+        }
+    }
+
+    // Exact 1D pure-Coulomb outgoing waves h_plus(r1) for open channels.
+    let mut wronsk = Vec::with_capacity(n_open);
+    let mut signs = Vec::with_capacity(n_open);
+    let mut sqrt_abs_w = Vec::with_capacity(n_open);
+    let mut h_plus = Vec::with_capacity(n_open);
+    let mut hp_plus = Vec::with_capacity(n_open);
+    for &l_o in channel_ls.iter().take(n_open) {
+        let (f0, fp0, g0, gp0) = seaton.eval_fg(eps0, l_o);
+        let w_o = f0 * gp0 - fp0 * g0;
+        let s_o = if w_o >= 0.0 { 1.0 } else { -1.0 };
+        let saw = w_o.abs().sqrt();
+        let inv_saw = 1.0 / saw;
+        let (mut f1, mut fp1, mut g1, mut gp1) =
+            propagate_coulomb_1d(f0, fp0, g0, gp0, l_o, eps0, &r_edges);
+        if alpha_d_outer_au > 0.0 {
+            let l_pol = outer_logderiv_numerov_znet(eps0, l_o, r1, alpha_d_outer_au, 0.0, 1.0);
+            let l_coul = outer_logderiv_numerov_znet(eps0, l_o, r1, 0.0, 0.0, 1.0);
+            let mu_pol = (f1 * l_pol - fp1).atan2(g1 * l_pol - gp1) / PI;
+            let mu_coul = (f1 * l_coul - fp1).atan2(g1 * l_coul - gp1) / PI;
+            let dmu = wrap_half(mu_coul - mu_pol);
+            let (s, c) = (PI * dmu).sin_cos();
+            let (fn_, fpn) = (c * f1 + s * g1, c * fp1 + s * gp1);
+            let (gn, gpn) = (-s * f1 + c * g1, -s * fp1 + c * gp1);
+            f1 = fn_;
+            fp1 = fpn;
+            g1 = gn;
+            gp1 = gpn;
+        }
+        wronsk.push(w_o);
+        signs.push(s_o);
+        sqrt_abs_w.push(saw);
+        h_plus.push(c64::new(f1 * inv_saw, s_o * g1 * inv_saw));
+        hp_plus.push(c64::new(fp1 * inv_saw, s_o * gp1 * inv_saw));
+    }
+
+    // Initialize Z(r1) = -u'/u and transmission matrix G(r1) = [I_open, 0].
+    let mut z_mat = Mat::<c64>::zeros(n_ch, n_ch);
+    for o in 0..n_open {
+        z_mat[(o, o)] = -hp_plus[o] / h_plus[o];
+    }
+    for c in n_open..n_ch {
+        let eps_c = eps_ch[c].min(-1.0e-5);
+        let l_out_c =
+            outer_logderiv_numerov_znet(eps_c, channel_ls[c], r1, alpha_d_rem[c], 0.0, 1.0);
+        z_mat[(c, c)] = c64::new(-l_out_c, 0.0);
+    }
+    let mut g_mat = Mat::<c64>::zeros(n_open, n_ch);
+    for o in 0..n_open {
+        g_mat[(o, o)] = c64::new(1.0, 0.0);
+    }
+
+    // Inward 4th-order Manolopoulos propagation from r1 -> r0.
+    let mut w_a = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut w_c = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut w_b = Mat::<f64>::zeros(n_ch, n_ch);
+    let mut y1 = vec![0.0_f64; n_ch];
+    let mut y2 = vec![0.0_f64; n_ch];
+    let mut mat_sys = Mat::<c64>::zeros(n_ch, n_ch);
+    let mut rhs_y2 = Mat::<c64>::zeros(n_ch, n_ch);
+    let mut eye_m_uc = Mat::<f64>::zeros(n_ch, n_ch);
+
+    for m in (0..(r_edges.len() - 1)).rev() {
+        let a = r_edges[m];
+        let b = r_edges[m + 1];
+        let c = 0.5 * (a + b);
+        let h = 0.5 * (b - a);
+
+        fill_w(a, &mut w_a);
+        fill_w(c, &mut w_c);
+        fill_w(b, &mut w_b);
+
+        for i in 0..n_ch {
+            let wr = w_c[(i, i)];
+            let (yy1, yy2) = manolopoulos_ref_y1_y2(wr, h);
+            y1[i] = yy1;
+            y2[i] = yy2;
+            w_a[(i, i)] -= wr;
+            w_c[(i, i)] = 0.0;
+            w_b[(i, i)] -= wr;
+        }
+
+        // Step 1: endpoint kick at b
+        let h3 = h / 3.0;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)].re += h3 * w_b[(i, j)];
+            }
+        }
+
+        // Step 2: half-step b -> c
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                mat_sys[(i, j)] =
+                    z_mat[(i, j)] + if i == j { c64::new(y1[i], 0.0) } else { c64::new(0.0, 0.0) };
+                rhs_y2[(i, j)] = if i == j { c64::new(y2[i], 0.0) } else { c64::new(0.0, 0.0) };
+            }
+        }
+        let x1 = cmat_solve(&mat_sys, &rhs_y2)?;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)] = (if i == j { c64::new(y1[i], 0.0) } else { c64::new(0.0, 0.0) })
+                    - c64::new(y2[i], 0.0) * x1[(i, j)];
+            }
+        }
+        g_mat = -cmat_mul(&g_mat, &x1);
+
+        // Step 3: midpoint kick Q_c = (4h/3) (I - (h^2/6) U(c))^{-1} U(c)
+        let h2_6 = (h * h) / 6.0;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                eye_m_uc[(i, j)] = (if i == j { 1.0 } else { 0.0 }) - h2_6 * w_c[(i, j)];
+            }
+        }
+        let q_c = crate::linalg::lu_solve_mat(&eye_m_uc, &w_c)?;
+        let h4_3 = (4.0 * h) / 3.0;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)].re += h4_3 * q_c[(i, j)];
+            }
+        }
+
+        // Step 4: half-step c -> a
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                mat_sys[(i, j)] =
+                    z_mat[(i, j)] + if i == j { c64::new(y1[i], 0.0) } else { c64::new(0.0, 0.0) };
+            }
+        }
+        let x2 = cmat_solve(&mat_sys, &rhs_y2)?;
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)] = (if i == j { c64::new(y1[i], 0.0) } else { c64::new(0.0, 0.0) })
+                    - c64::new(y2[i], 0.0) * x2[(i, j)];
+            }
+        }
+        g_mat = -cmat_mul(&g_mat, &x2);
+
+        // Step 5: endpoint kick at a
+        for i in 0..n_ch {
+            for j in 0..n_ch {
+                z_mat[(i, j)].re += h3 * w_a[(i, j)];
+            }
+        }
+
+        // Enforce exact complex symmetry Z = 0.5 * (Z + Z^T).
+        for i in 0..n_ch {
+            for j in (i + 1)..n_ch {
+                let avg = c64::new(
+                    0.5 * (z_mat[(i, j)].re + z_mat[(j, i)].re),
+                    0.5 * (z_mat[(i, j)].im + z_mat[(j, i)].im),
+                );
+                z_mat[(i, j)] = avg;
+                z_mat[(j, i)] = avg;
+            }
+        }
+    }
+
+    // Form Q = diag(h_plus(r1))^{-1} G(r0), M_+ = P' + Z P, M_- = M_+^*.
+    let mut q_mat = Mat::<c64>::zeros(n_open, n_ch);
+    let mut q_tr = Mat::<c64>::zeros(n_ch, n_open);
+    let mut q_adj = Mat::<c64>::zeros(n_ch, n_open);
+    for o in 0..n_open {
+        let inv_hp = c64::new(1.0, 0.0) / h_plus[o];
+        for a in 0..n_ch {
+            let v = g_mat[(o, a)] * inv_hp;
+            q_mat[(o, a)] = v;
+            q_tr[(a, o)] = v;
+            q_adj[(a, o)] = c64::new(v.re, -v.im);
+        }
+    }
+
+    let p_c = Mat::<c64>::from_fn(n_ch, n_ch, |i, j| c64::new(p_mat[(i, j)], 0.0));
+    let mut m_plus = cmat_mul(&z_mat, &p_c);
+    for i in 0..n_ch {
+        for j in 0..n_ch {
+            m_plus[(i, j)].re += dp_mat[(i, j)];
+        }
+    }
+    let m_minus =
+        Mat::<c64>::from_fn(n_ch, n_ch, |i, j| c64::new(m_plus[(i, j)].re, -m_plus[(i, j)].im));
+
+    let x_plus = cmat_solve(&m_plus, &q_tr)?;
+    let r_minus = -cmat_mul(&m_minus, &x_plus);
+
+    // Normal equations: (Q Q^H) S_cay = Q R_-
+    let gram = cmat_mul(&q_mat, &q_adj);
+    let rhs_s = cmat_mul(&q_mat, &r_minus);
+    let s_cay = cmat_solve(&gram, &rhs_s)?;
+
+    // Relative matching residual ||Q^H S_cay - R_-||_F / ||R_-||_F
+    let qh_s = cmat_mul(&q_adj, &s_cay);
+    let mut res_sq = 0.0_f64;
+    let mut ref_sq = 0.0_f64;
+    for a in 0..n_ch {
+        for o in 0..n_open {
+            let d = qh_s[(a, o)] - r_minus[(a, o)];
+            res_sq += d.re * d.re + d.im * d.im;
+            let rv = r_minus[(a, o)];
+            ref_sq += rv.re * rv.re + rv.im * rv.im;
+        }
+    }
+    let outer_match_residual = if ref_sq > 0.0 { (res_sq / ref_sq).sqrt() } else { 0.0 };
+
+    // Cayley transform K_hat = -i (S_cay - I) (S_cay + I)^{-1}
+    let mut s_m_i = s_cay.clone();
+    let mut s_p_i = s_cay;
+    for o in 0..n_open {
+        s_m_i[(o, o)].re -= 1.0;
+        s_p_i[(o, o)].re += 1.0;
+    }
+    let sp_inv_sm = cmat_solve(&s_p_i, &Mat::<c64>::identity(n_open, n_open))?;
+    let k_ratio = cmat_mul(&s_m_i, &sp_inv_sm);
+    let neg_i = c64::new(0.0, -1.0);
+    let mut k_raw = Mat::<f64>::zeros(n_open, n_open);
+    for i in 0..n_open {
+        for j in 0..n_open {
+            let k_hat = neg_i * k_ratio[(i, j)];
+            k_raw[(i, j)] = signs[i] * (sqrt_abs_w[j] / sqrt_abs_w[i]) * k_hat.re;
+        }
+    }
+    let mut k_asymmetry = 0.0_f64;
+    for i in 0..n_open {
+        for j in (i + 1)..n_open {
+            k_asymmetry = k_asymmetry.max((k_raw[(i, j)] - k_raw[(j, i)]).abs());
+        }
+    }
+
+    Some(OuterCoupledResult { x_plus, k_raw, k_asymmetry, wronsk, outer_match_residual })
+}
+
 /// Exact `jj`-coupled two-electron Landé `g_J` factor for `(l1, j1)` and `(l2, j2)` coupled to `J`.
 fn jj_pair_lande_gj(l1: usize, j1: f64, l2: usize, j2: f64, j_tot: usize) -> f64 {
     if j_tot == 0 {
@@ -724,14 +1340,18 @@ fn jj_pair_lande_gj(l1: usize, j1: f64, l2: usize, j2: f64, j_tot: usize) -> f64
     g1 * c1 + g2 * c2
 }
 
+enum BoundaryKind {
+    Uncoupled { x_co: Option<Mat<f64>>, m1: Mat<f64>, m2: Mat<f64> },
+    Coupled { x_plus: Mat<c64>, k_raw: Mat<f64>, k_asymmetry: f64 },
+}
+
 struct BoundarySystem {
     e_eval: f64,
     eps0: f64,
     p_mat: Mat<f64>,
-    x_co: Option<Mat<f64>>,
-    m1: Mat<f64>,
-    m2: Mat<f64>,
     wronsk: Vec<f64>,
+    outer_match_residual: f64,
+    kind: BoundaryKind,
 }
 
 /// Match eigenchannels between two adjacent `nu` steps (`v0` -> `v1`) by maximizing eigenvector
@@ -776,6 +1396,13 @@ fn match_eigenchannels(v0: &Mat<f64>, v1: &Mat<f64>) -> Vec<usize> {
 }
 
 impl BlochMqdtSector {
+    /// Toggle 4th-order Manolopoulos outer-region multi-channel propagation (`r_0 -> r_1`)
+    /// for controlled ablation tests.
+    pub fn with_outer_channel_coupling(mut self, enabled: bool) -> Self {
+        self.use_outer_channel_coupling = enabled;
+        self
+    }
+
     /// Project an open-channel `jj`-coupled eigenvector `z_open` onto the exact `LS`-coupled
     /// singlet (`S = 0`) and triplet (`S = 1`) basis via Wigner 9j recoupling when the open
     /// target is an `s_{1/2}` (`kappa = -1`) threshold, returning
@@ -890,6 +1517,9 @@ impl BlochMqdtSector {
         if eps0 >= -1.0e-10 {
             return None;
         }
+        let nu_eval = 1.0 / (-2.0 * eps0).sqrt();
+        let r_turn = 2.0 * nu_eval * nu_eval;
+        let r1 = (r_turn + 3.0 * nu_eval).clamp(self.r0, self.outer_r_match);
 
         let r_rel = self.eval_r_rel_matrix(e_eval, true);
 
@@ -907,6 +1537,39 @@ impl BlochMqdtSector {
             }
         }
 
+        if self.use_outer_channel_coupling && r1 > self.r0 + 0.5 {
+            let ch_ls: Vec<usize> = self.channels.iter().map(|c| c.outer_l).collect();
+            let ch_th: Vec<f64> = self.channels.iter().map(|c| c.threshold_au).collect();
+            let outer = propagate_outer_coupled(
+                &self.seaton,
+                self.r0,
+                r1,
+                e_eval,
+                self.threshold0_au,
+                &ch_ls,
+                &ch_th,
+                no,
+                &self.outer_dipole_mat,
+                &self.outer_quadrupole_mat,
+                &self.alpha_d_rem_au,
+                self.alpha_d_outer_au,
+                &p_mat,
+                &dp_mat,
+            )?;
+            return Some(BoundarySystem {
+                e_eval,
+                eps0,
+                p_mat,
+                wronsk: outer.wronsk,
+                outer_match_residual: outer.outer_match_residual,
+                kind: BoundaryKind::Coupled {
+                    x_plus: outer.x_plus,
+                    k_raw: outer.k_raw,
+                    k_asymmetry: outer.k_asymmetry,
+                },
+            });
+        }
+
         // Exact Schur elimination of closed channels (`c = no..n_ch`) via inward Numerov log-derivatives
         let (p_eff, dp_eff, x_co) = if n_ch > no {
             let nc = n_ch - no;
@@ -916,8 +1579,14 @@ impl BlochMqdtSector {
                 let a = no + ic;
                 let ch = &self.channels[a];
                 let eps_c = (e_eval - ch.threshold_au).min(-1.0e-5);
-                let l_out_c =
-                    outer_logderiv_numerov_znet(eps_c, ch.outer_l, self.r0, 0.0, 0.0, 1.0);
+                let l_out_c = outer_logderiv_numerov_znet(
+                    eps_c,
+                    ch.outer_l,
+                    self.r0,
+                    self.alpha_d_rem_au[a],
+                    0.0,
+                    1.0,
+                );
                 for j in 0..no {
                     m_co[(ic, j)] = dp_mat[(a, j)] - l_out_c * p_mat[(a, j)];
                 }
@@ -952,7 +1621,14 @@ impl BlochMqdtSector {
             }
         }
 
-        Some(BoundarySystem { e_eval, eps0, p_mat, x_co, m1, m2, wronsk })
+        Some(BoundarySystem {
+            e_eval,
+            eps0,
+            p_mat,
+            wronsk,
+            outer_match_residual: 0.0,
+            kind: BoundaryKind::Uncoupled { x_co, m1, m2 },
+        })
     }
 
     /// Evaluate the exact inner-sphere two-electron Landé `g_J` expectation
@@ -985,33 +1661,54 @@ impl BlochMqdtSector {
             return (1.0, 0.0, ls_s, ls_t, gj_open);
         };
 
-        // Recover boundary vector `x_o` without singularity at any `nu_root`
+        // Recover boundary vector `x_full` without singularity at any `nu_root`
         let nu_eval = 1.0 / (-2.0 * bs.eps0).sqrt();
         let (sin_p, cos_p) = (PI * nu_eval).sin_cos();
-        let x_o = if cos_p.abs() >= sin_p.abs() {
-            let rhs = Col::from_fn(no, |o| -bs.wronsk[o] * cos_p * z_open[o]);
-            match crate::linalg::lu_solve_vec(&bs.m1, &rhs) {
-                Some(v) => v,
-                None => return (1.0, 0.0, ls_s, ls_t, gj_open),
+        let x_full = match &bs.kind {
+            BoundaryKind::Uncoupled { x_co, m1, m2 } => {
+                let x_o = if cos_p.abs() >= sin_p.abs() {
+                    let rhs = Col::from_fn(no, |o| -bs.wronsk[o] * cos_p * z_open[o]);
+                    match crate::linalg::lu_solve_vec(m1, &rhs) {
+                        Some(v) => v,
+                        None => return (1.0, 0.0, ls_s, ls_t, gj_open),
+                    }
+                } else {
+                    let rhs = Col::from_fn(no, |o| bs.wronsk[o] * sin_p * z_open[o]);
+                    match crate::linalg::lu_solve_vec(m2, &rhs) {
+                        Some(v) => v,
+                        None => return (1.0, 0.0, ls_s, ls_t, gj_open),
+                    }
+                };
+                let mut xf = Col::<f64>::zeros(n_ch);
+                for o in 0..no {
+                    xf[o] = x_o[o];
+                }
+                if let Some(x_co) = x_co {
+                    let x_c = crate::linalg::matvec(x_co, &x_o);
+                    for ic in 0..(n_ch - no) {
+                        xf[no + ic] = -x_c[ic];
+                    }
+                }
+                xf
             }
-        } else {
-            let rhs = Col::from_fn(no, |o| bs.wronsk[o] * sin_p * z_open[o]);
-            match crate::linalg::lu_solve_vec(&bs.m2, &rhs) {
-                Some(v) => v,
-                None => return (1.0, 0.0, ls_s, ls_t, gj_open),
+            BoundaryKind::Coupled { x_plus, .. } => {
+                let mut a_vec = Vec::with_capacity(no);
+                for (o, &zo) in z_open.iter().enumerate().take(no) {
+                    let s_o = if bs.wronsk[o] >= 0.0 { 1.0 } else { -1.0 };
+                    let (sn, cs) = (s_o * PI * nu_eval).sin_cos();
+                    let amp = 0.5 * bs.wronsk[o].abs().sqrt() * zo;
+                    a_vec.push(c64::new(amp * cs, amp * sn));
+                }
+                let neg_2i = c64::new(0.0, -2.0);
+                Col::from_fn(n_ch, |alpha| {
+                    let mut sum = c64::new(0.0, 0.0);
+                    for (o, &ao) in a_vec.iter().enumerate() {
+                        sum += x_plus[(alpha, o)] * ao;
+                    }
+                    (neg_2i * sum).re
+                })
             }
         };
-
-        let mut x_full = Col::<f64>::zeros(n_ch);
-        for o in 0..no {
-            x_full[o] = x_o[o];
-        }
-        if let Some(x_co) = &bs.x_co {
-            let x_c = crate::linalg::matvec(x_co, &x_o);
-            for ic in 0..(n_ch - no) {
-                x_full[no + ic] = -x_c[ic];
-            }
-        }
 
         // Exact outer `[r_0, inf)` open-channel norm via non-singular Wronskian Green's identity:
         //   `int_{r_0}^{inf} u_o(r)^2 dr = (1/2) * (u_o(r_0) * du'_o/dE - u'_o(r_0) * du_o/dE)`
@@ -1059,12 +1756,18 @@ impl BlochMqdtSector {
                 (eps_c + h).min(-1.0e-6),
                 ch.outer_l,
                 self.r0,
-                0.0,
+                self.alpha_d_rem_au[c],
                 0.0,
                 1.0,
             );
-            let l_minus =
-                outer_logderiv_numerov_znet(eps_c - h, ch.outer_l, self.r0, 0.0, 0.0, 1.0);
+            let l_minus = outer_logderiv_numerov_znet(
+                eps_c - h,
+                ch.outer_l,
+                self.r0,
+                self.alpha_d_rem_au[c],
+                0.0,
+                1.0,
+            );
             let dlde = ((l_plus - l_minus) / (2.0 * h)).max(0.0);
             let nc_norm = 0.5 * pc * pc * dlde;
             n_out_closed += nc_norm;
@@ -1175,20 +1878,27 @@ impl BlochMqdtSector {
         let eps0 = e_tot_au - self.threshold0_au;
         let nu = 1.0 / (-2.0 * eps0).sqrt();
 
-        // `K_raw = W^{-1} * M2 * M1^{-1} * W`
-        let m1_inv = crate::linalg::lu_try_inverse(&bs.m1)?;
-        let mut k_raw = crate::linalg::matmul(&bs.m2, &m1_inv);
-        for i in 0..no {
-            for j in 0..no {
-                k_raw[(i, j)] *= bs.wronsk[j] / bs.wronsk[i];
+        let (k_raw, k_asymmetry) = match &bs.kind {
+            BoundaryKind::Uncoupled { m1, m2, .. } => {
+                // `K_raw = W^{-1} * M2 * M1^{-1} * W`
+                let m1_inv = crate::linalg::lu_try_inverse(m1)?;
+                let mut k_raw = crate::linalg::matmul(m2, &m1_inv);
+                for i in 0..no {
+                    for j in 0..no {
+                        k_raw[(i, j)] *= bs.wronsk[j] / bs.wronsk[i];
+                    }
+                }
+                let mut asym = 0.0_f64;
+                for i in 0..no {
+                    for j in (i + 1)..no {
+                        asym = asym.max((k_raw[(i, j)] - k_raw[(j, i)]).abs());
+                    }
+                }
+                (k_raw, asym)
             }
-        }
-        let mut k_asymmetry = 0.0_f64;
-        for i in 0..no {
-            for j in (i + 1)..no {
-                k_asymmetry = k_asymmetry.max((k_raw[(i, j)] - k_raw[(j, i)]).abs());
-            }
-        }
+            BoundaryKind::Coupled { k_raw, k_asymmetry, .. } => (k_raw.clone(), *k_asymmetry),
+        };
+        let outer_match_residual = bs.outer_match_residual;
         let k_eff = crate::linalg::symmetrize(&k_raw);
 
         let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&k_eff);
@@ -1204,7 +1914,15 @@ impl BlochMqdtSector {
             }
         }
 
-        Some(BlochMqdtEval { eps_au: eps0, nu, k_eff, k_asymmetry, eigen_mus, eigen_vecs })
+        Some(BlochMqdtEval {
+            eps_au: eps0,
+            nu,
+            k_eff,
+            k_asymmetry,
+            outer_match_residual,
+            eigen_mus,
+            eigen_vecs,
+        })
     }
 
     /// Find all bound Rydberg states in effective quantum-number window `[nu_min, nu_max]` by

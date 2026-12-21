@@ -305,6 +305,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     mass_number: Option<u32>,
                     r0_a0: f64,
                     ccsdpt_targets: bool,
+                    outer_channel_coupling: bool,
                     alpha_d_core_au: f64,
                     alpha_d_ion_au: f64,
                     sectors: Vec<MqdtSectorJson>,
@@ -333,11 +334,13 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                         });
                     }
                 }
+                let outer_channel_coupling = secs.values().any(|s| s.use_outer_channel_coupling);
                 let out = BlochMqdtJson {
                     z: *z,
                     mass_number: *mass_number,
                     r0_a0: r0,
                     ccsdpt_targets: *ccsdpt,
+                    outer_channel_coupling,
                     alpha_d_core_au: ws.alpha_d_core_au,
                     alpha_d_ion_au: ws.alpha_d_ion_au,
                     sectors: sec_rows,
