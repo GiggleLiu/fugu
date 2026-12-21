@@ -12,7 +12,8 @@ publish.workspace = true
 workspace = true
 
 [features]
-default = []
+default = ["embedded-data"]
+embedded-data = ["fugu-core/embedded-data"]
 benchmark-timing = []
 
 [dependencies]

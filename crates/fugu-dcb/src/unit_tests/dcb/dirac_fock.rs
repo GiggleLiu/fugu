@@ -96,3 +96,15 @@ fn test_semi_separable_coulomb_and_breit_match_dense_kernels_to_1e_12() {
         );
     }
 }
+
+#[test]
+fn test_dcb_config_uses_evaluated_isotope_mass_when_embedded_data_enabled() {
+    let mass = DcbConfig::standard(3, Some(7), 1).nuclear_mass_amu;
+    #[cfg(feature = "embedded-data")]
+    assert!(
+        (mass - 7.016_003_434).abs() < 1.0e-5,
+        "expected evaluated 7Li atomic mass (~7.016003 u), got {mass}"
+    );
+    #[cfg(not(feature = "embedded-data"))]
+    assert_eq!(mass, 7.0);
+}
