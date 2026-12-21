@@ -20,20 +20,31 @@ fn test_factorized_virtual_ladder_matches_the_dressed_pair_matrix_and_transpose(
     let matrices = ladders.virtual_matrices.get().unwrap();
     let mut asymmetry = 0.0_f64;
     let mut max_error = 0.0_f64;
-    for (p, expected) in ladders.channels.iter().zip(matrices) {
+    for (ch, p) in ladders.channels.iter().enumerate() {
         let pairs = &p.particles;
         let n = pairs.ids.len();
+        let expected = &matrices[ch];
         for transpose in [false, true] {
             let x = Mat::from_fn(n, n, |i, j| f64::from(i == j));
             let mut y = Mat::zeros(n, n);
+            if !p.holes.ids.is_empty() {
+                if transpose {
+                    matmul_tr_a_add(&mut y, 1.0, &p.oovv, &matmul_tr_a(&p.t, &x));
+                } else {
+                    matmul_add(&mut y, 1.0, &p.t, &matmul(&p.oovv, &x));
+                }
+            }
             for start in (0..n).step_by(3) {
                 ladders.virtual_ladder(p, &x, &mut y, start, 3.min(n - start), transpose);
             }
+            let mut y_fast = Mat::zeros(n, n);
+            ladders.particle_action(ch, &x, &mut y_fast, transpose);
             for u in 0..n {
                 for v in 0..n {
                     asymmetry = asymmetry.max((expected[(u, v)] - expected[(v, u)]).abs());
                     let want = if transpose { expected[(v, u)] } else { expected[(u, v)] };
-                    max_error = max_error.max((y[(u, v)] - want).abs());
+                    max_error =
+                        max_error.max((y[(u, v)] - want).abs()).max((y_fast[(u, v)] - want).abs());
                 }
             }
         }

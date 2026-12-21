@@ -685,6 +685,22 @@ fn solve_table(
     levels: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
 ) -> Result<LowNE1Table, String> {
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    let timing = std::env::var_os("FUGU_DEA_TIMING").is_some().then(std::time::Instant::now);
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    let mut t_stage = timing;
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    let mut mark = |label: &str| {
+        if let (Some(t0), Some(tp)) = (timing, t_stage.as_mut()) {
+            let now = std::time::Instant::now();
+            eprintln!(
+                "[DEA_TIMING] {label}: {:.3} s (total {:.3} s)",
+                now.duration_since(*tp).as_secs_f64(),
+                now.duration_since(t0).as_secs_f64()
+            );
+            *tp = now;
+        }
+    };
     let occupied = validate_closed_core(z, 2)?;
     let occupied_l = occupied.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
     let sectors_req = requested_sectors(levels, cfg.n_roots_per_sector)?;
@@ -710,6 +726,8 @@ fn solve_table(
             df.scf_final_dv
         ));
     }
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("df");
 
     if df.core_orbitals.is_empty() {
         return solve_coreless_table(z, mass_number, levels, cfg, &df, &sectors_req);
@@ -770,6 +788,8 @@ fn solve_table(
     fno.extra_virtual_rdms.push((0.25, d_e1_core));
     fno.extra_virtual_rdms.push((0.25, d_e1_val));
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark(&format!("full_cs_and_fno (nc={}, nv={})", cs.core_indices.len(), cs.virt_indices.len()));
 
     let cbs_rem = if cfg.include_hole_self_energy {
         Some(CoreHoleMp2CbsRemainder::compute_for_dea(
@@ -784,12 +804,16 @@ fn solve_table(
         drop(full);
         None
     };
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("cbs_rem");
 
     solver_cfg.n_virt_per_kappa = cfg.n_orb_per_kappa;
     let cc = solve_ccsd_core(&cs, &solver_cfg);
     if !cc.is_converged() {
         return Err(format!("CCSD core failed to converge ({:e})", cc.core.final_residual));
     }
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("ccsd_core");
 
     let ip_tables: BTreeMap<i32, IpHoleSelfEnergy> = if cfg.include_hole_self_energy {
         let pairs: Vec<(i32, usize)> =
@@ -801,6 +825,8 @@ fn solve_table(
     } else {
         BTreeMap::new()
     };
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("ip_tables");
 
     let ip_tables = std::sync::Arc::new(ip_tables);
     let cbs_rem = cbs_rem.map(std::sync::Arc::new);
@@ -808,8 +834,16 @@ fn solve_table(
     let m1_g = reduced_magnetic_dipole_matrix_with_qed(&df, &cs);
     let m1_g_cbs =
         cbs_rem.as_deref().map(|r| reduced_magnetic_dipole_with_qed_on_orbs(&df, &r.cbs_2h1p.orbs));
-    let mut s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).map_err(|e| e.to_string())?;
+    let max_j = sectors_req.iter().map(|r| r.j).max().unwrap_or(0);
+    let mut s0 = DeaHamiltonian::new_for_max_j(&cs, &cc, 0, 0, max_j).map_err(|e| e.to_string())?;
     let e_ion = s0.first_ionization_threshold().map_err(|e| e.to_string())?;
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark(&format!(
+        "s0_build_and_e_ion (dim={}, np={}, nt={})",
+        s0.dimension(),
+        s0.n_pairs(),
+        s0.n_triples()
+    ));
     let (op_g, op_e1) = if cfg.include_hole_self_energy {
         let build_g = || {
             DressedDeaOperator::for_sector_with_hole_response(
@@ -841,6 +875,8 @@ fn solve_table(
             DressedDeaOperator::for_sector(&s0, 1, 1, &cs.z_e1).map_err(|e| e.to_string())?,
         )
     };
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("dressed_ops");
 
     let ground_2p = s0.pair_eigenvalues().first().copied().unwrap_or(0.0);
     let initial_roots_for = |sec: &DeaHamiltonian<'_>, req: &SectorRequest| -> usize {
@@ -1063,12 +1099,28 @@ fn solve_table(
     if right0.is_empty() {
         return Err("empty DEA ground sector".into());
     }
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    let t_g0 = std::time::Instant::now();
     let (roots0, meta0) =
         finish_sector(&mut s0, right0, None, &ground_req.ref_energies_cm, cap0, 1)?;
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    if let Some(t0) = timing {
+        eprintln!(
+            "[DEA_TIMING] ground_sector consistent: {:.3} s (total {:.3} s)",
+            t_g0.elapsed().as_secs_f64(),
+            t0.elapsed().as_secs_f64()
+        );
+    }
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("ground_sector");
     let ground = roots0.first().ok_or("missing converged DEA ground root")?.energy;
 
     let solve_other = |req: &SectorRequest| -> Result<_, String> {
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let t_sec = std::time::Instant::now();
         let mut sec = s0.with_symmetry(req.j, req.parity as u8).map_err(|e| e.to_string())?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let dt_build = t_sec.elapsed().as_secs_f64();
         let omega_disc = if !req.ref_energies_cm.is_empty() {
             let mid_cm =
                 0.5 * (req.ref_energies_cm[0] + req.ref_energies_cm[req.ref_energies_cm.len() - 1]);
@@ -1085,11 +1137,29 @@ fn solve_table(
             return Ok(None);
         }
         let horizon = guard_horizon_for(ground, &req.ref_energies_cm);
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let (dim, np, nt) = (sec.dimension(), sec.n_pairs(), sec.n_triples());
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let t_disc = std::time::Instant::now();
         let right = sec
             .solve_right_with_horizon(nr, discovery_tol, horizon, &[])
             .map_err(|e| e.to_string())?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let dt_disc = t_disc.elapsed().as_secs_f64();
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let t_cons = std::time::Instant::now();
         let (roots, meta) =
             finish_sector(&mut sec, right, Some(ground), &req.ref_energies_cm, cap, 0)?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        if let Some(t0) = timing {
+            eprintln!(
+                "[DEA_TIMING] sector (J={}, p={}): dim={dim} (np={np}, nt={nt}) build={dt_build:.3} s discovery={dt_disc:.3} s consistent={:.3} s (total {:.3} s)",
+                req.j,
+                req.parity,
+                t_cons.elapsed().as_secs_f64(),
+                t0.elapsed().as_secs_f64()
+            );
+        }
         Ok(Some((req.j, req.parity, sec, roots, meta)))
     };
 
@@ -1118,6 +1188,8 @@ fn solve_table(
         sector_results.push(solve_other(req)?);
     }
     sector_results.push(Some((0usize, 0usize, s0, roots0, meta0)));
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("all_sectors");
 
     let mut solved: BTreeMap<(usize, usize), (DeaHamiltonian<'_>, Vec<DeaRoot>)> = BTreeMap::new();
     let mut states = Vec::new();
@@ -1161,6 +1233,20 @@ fn solve_table(
     };
     let state_norms: Vec<f64> =
         states.par_iter().map(eval_norm).collect::<Result<Vec<_>, String>>()?;
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("norms");
+
+    // Pre-build spectator indices concurrently across sectors with retained states so `gj`/`e1`
+    // threads do not stall on lazy `OnceLock` initialization.
+    let active_sectors: std::collections::BTreeSet<(usize, usize)> =
+        states.iter().map(|s| (s.j, s.parity)).collect();
+    let sector_refs: Vec<&DeaHamiltonian<'_>> =
+        active_sectors.iter().filter_map(|key| solved.get(key).map(|(sec, _)| sec)).collect();
+    sector_refs.par_iter().for_each(|sec| {
+        sec.warm_triple_indices();
+    });
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("triple_indices");
 
     let eval_gj = |(idx, s): (usize, &LowNState)| -> Result<f64, String> {
         if s.j == 0 {
@@ -1185,6 +1271,8 @@ fn solve_table(
     for (s, gj) in states.iter_mut().zip(g_values) {
         s.g_j = Some(gj);
     }
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("gj");
 
     let mut e1_pairs = Vec::new();
     for (i, a) in states.iter().enumerate() {
@@ -1231,6 +1319,8 @@ fn solve_table(
     };
     let amplitudes: Vec<(usize, usize, f64)> =
         e1_pairs.into_par_iter().map(eval_e1_pair).collect::<Result<Vec<_>, String>>()?;
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    mark("e1");
 
     Ok(LowNE1Table {
         z,

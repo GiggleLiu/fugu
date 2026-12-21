@@ -1165,7 +1165,8 @@ fn solve_divalent_hyperfine_sector(
     let expected = expected_divalent_sector_terms(j_tot, parity).ok_or_else(|| {
         format!("unsupported divalent hyperfine sector (J={j_tot}, parity={parity})")
     })?;
-    let mut sector = DeaHamiltonian::new(&cs, &cc, j_tot, parity).map_err(|e| e.to_string())?;
+    let mut sector =
+        DeaHamiltonian::new_for_max_j(&cs, &cc, j_tot, parity, j_tot).map_err(|e| e.to_string())?;
     let max_roots = max_sector_roots.min(sector.dimension());
     if max_roots == 0 {
         return Err(format!("empty DEA sector (J={j_tot}, parity={parity})"));

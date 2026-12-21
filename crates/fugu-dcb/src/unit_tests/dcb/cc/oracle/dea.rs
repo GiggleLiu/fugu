@@ -1890,3 +1890,256 @@ fn test_beryllium_recoil_double_attachment_matches_fci() {
     eprintln!("Be recoil odd DEA vs FCI max error {error:.3e} Ha");
     assert!(error < 1e-13);
 }
+
+#[test]
+fn test_dea_batch_action_and_max_j_pruning_match_single_vector() {
+    use crate::dcb::cc::dea::DeaHoleContext;
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let (_df, cs, cc) = dea_fixture(4, 9, 1, 3, None);
+    let sec_full = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    let mut sec_pruned = DeaHamiltonian::new_for_max_j(&cs, &cc, 1, 1, 1).unwrap();
+    let dim = sec_full.dimension();
+    assert_eq!(sec_pruned.dimension(), dim);
+    assert!(dim >= 5, "expected Be (1, 1) DEA dimension >= 5, got {dim}");
+
+    let make_probes = |n_vecs: usize| -> Vec<Vec<f64>> {
+        (0..n_vecs)
+            .map(|k| {
+                let mut v: Vec<f64> = (0..dim)
+                    .map(|i| (((i + 1) * (k + 3)) as f64 * 0.37 + (k as f64) * 1.13).sin())
+                    .collect();
+                let nrm = v.iter().map(|x| x * x).sum::<f64>().sqrt();
+                v.iter_mut().for_each(|x| *x /= nrm);
+                v
+            })
+            .collect()
+    };
+    let probes = make_probes(5);
+    let max_diff = |a: &[f64], b: &[f64]| -> f64 {
+        a.iter().zip(b).fold(0.0_f64, |acc, (x, y)| acc.max((x - y).abs()))
+    };
+
+    // Pruned `max_j = 1` sector must match unpruned `DeaHamiltonian::new` on action and root.
+    let single_fwd: Vec<Vec<f64>> = probes.iter().map(|v| sec_full.apply(v)).collect();
+    let single_trn: Vec<Vec<f64>> = probes.iter().map(|v| sec_full.apply_transpose(v)).collect();
+    for (k, v) in probes.iter().enumerate() {
+        assert!(
+            max_diff(&sec_pruned.apply(v), &single_fwd[k]) < 1e-13,
+            "new_for_max_j forward mismatch on probe {k}"
+        );
+        assert!(
+            max_diff(&sec_pruned.apply_transpose(v), &single_trn[k]) < 1e-13,
+            "new_for_max_j transpose mismatch on probe {k}"
+        );
+    }
+    let e_full = sec_full.solve_right(1, 1e-12).unwrap()[0].energy;
+    let e_pruned = sec_pruned.solve_right(1, 1e-12).unwrap()[0].energy;
+    close(e_full, e_pruned, 1e-13, "new_for_max_j lowest eigenvalue");
+
+    // Batch sizes 1, 2, 4, 5 (spanning MAX_BATCH = 4) must match single-vector action,
+    // both without and with attached `DeaHoleContext`.
+    for batch_len in [1usize, 2, 4, 5] {
+        let refs: Vec<&[f64]> = probes[..batch_len].iter().map(Vec::as_slice).collect();
+        let b_fwd = sec_full.apply_batch(&refs);
+        let b_trn = sec_full.apply_transpose_batch(&refs);
+        assert_eq!(b_fwd.len(), batch_len);
+        assert_eq!(b_trn.len(), batch_len);
+        for k in 0..batch_len {
+            assert!(
+                max_diff(&b_fwd[k], &single_fwd[k]) < 1e-13,
+                "base apply_batch(k={batch_len}) mismatch at {k}"
+            );
+            assert!(
+                max_diff(&b_trn[k], &single_trn[k]) < 1e-13,
+                "base apply_transpose_batch(k={batch_len}) mismatch at {k}"
+            );
+        }
+    }
+
+    let mut ip_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ctx = Arc::new(DeaHoleContext::new(Arc::new(ip_map), None));
+    sec_pruned.set_hole_context(ctx, -0.7).unwrap();
+    let h_fwd: Vec<Vec<f64>> = probes.iter().map(|v| sec_pruned.apply(v)).collect();
+    let h_trn: Vec<Vec<f64>> = probes.iter().map(|v| sec_pruned.apply_transpose(v)).collect();
+    for batch_len in [1usize, 2, 4, 5] {
+        let refs: Vec<&[f64]> = probes[..batch_len].iter().map(Vec::as_slice).collect();
+        let b_fwd = sec_pruned.apply_batch(&refs);
+        let b_trn = sec_pruned.apply_transpose_batch(&refs);
+        for k in 0..batch_len {
+            assert!(
+                max_diff(&b_fwd[k], &h_fwd[k]) < 1e-13,
+                "hole-SE apply_batch(k={batch_len}) mismatch at {k}"
+            );
+            assert!(
+                max_diff(&b_trn[k], &h_trn[k]) < 1e-13,
+                "hole-SE apply_transpose_batch(k={batch_len}) mismatch at {k}"
+            );
+        }
+    }
+}
+
+#[test]
+fn test_dea_consistent_multi_root_persistent_davidson_matches_fresh_solve() {
+    use crate::dcb::cc::dea::DeaHoleContext;
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let (_df, cs, cc) = dea_fixture(4, 9, 1, 3, None);
+    let mut ip_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ctx = Arc::new(DeaHoleContext::new(Arc::new(ip_map), None));
+
+    let mut sec = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    sec.set_hole_context(ctx.clone(), -0.7).unwrap();
+    let initial_right = sec.solve_right_with_horizon(2, 1e-4, None, &[]).unwrap();
+    let roots = sec.solve_roots_consistent(&[0, 1], &initial_right, 1e-9).unwrap();
+    assert_eq!(roots.len(), 2);
+
+    let vec_norm = |v: &[f64]| v.iter().map(|x| x * x).sum::<f64>().sqrt();
+    let mut fresh = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    fresh.set_hole_context(ctx, -0.7).unwrap();
+    for (idx, root) in roots.iter().enumerate() {
+        let w = root.hole_omega().expect("consistent root must record hole_omega");
+        assert!(
+            (w - root.energy).abs() <= 1e-8 * (1.0 + root.energy.abs()),
+            "root #{idx} hole_omega={w} != energy={}",
+            root.energy
+        );
+        let lr: f64 = root.left.iter().zip(&root.right).map(|(a, b)| a * b).sum();
+        close(lr, 1.0, 1e-10, &format!("root #{idx} biorthogonal L^T R"));
+
+        fresh.set_hole_energy(w).unwrap();
+        let hr = fresh.apply(&root.right);
+        let ht_l = fresh.apply_transpose(&root.left);
+        let r_res = hr
+            .iter()
+            .zip(&root.right)
+            .map(|(a, b)| (a - root.energy * b).powi(2))
+            .sum::<f64>()
+            .sqrt();
+        let l_res = ht_l
+            .iter()
+            .zip(&root.left)
+            .map(|(a, b)| (a - root.energy * b).powi(2))
+            .sum::<f64>()
+            .sqrt()
+            / vec_norm(&root.left);
+        assert!(r_res < 1e-8, "root #{idx} right residual {r_res:e}");
+        assert!(l_res < 1e-8, "root #{idx} left residual {l_res:e}");
+
+        let ref_roots = fresh.solve_right(idx + 1, 1e-9).unwrap();
+        close(
+            root.energy,
+            ref_roots[idx].energy,
+            1e-8,
+            &format!("root #{idx} consistent energy vs fresh H(w) solve"),
+        );
+    }
+}
+
+#[test]
+fn test_dea_transition_between_differently_pruned_sectors_matches_unpruned() {
+    use crate::dcb::cc::dea::{biorthogonal_reduced_magnitude, DeaHoleContext};
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let (_df, cs, cc) = dea_fixture(4, 9, 1, 3, None);
+    let mut s0_p = DeaHamiltonian::new_for_max_j(&cs, &cc, 0, 0, 0).unwrap();
+    let mut s1_p = s0_p.with_symmetry(1, 1).unwrap();
+    let mut s0_u = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1_u = s0_u.with_symmetry(1, 1).unwrap();
+    assert!(
+        s0_p.triples_basis.len() < s1_p.triples_basis.len(),
+        "expected rebuilt triples_basis beyond max_j=0 ({} vs {})",
+        s0_p.triples_basis.len(),
+        s1_p.triples_basis.len()
+    );
+
+    // Without folded hole self-energy.
+    let op_bare_p = DressedDeaOperator::for_sector(&s0_p, 1, 1, &cs.z_e1).unwrap();
+    let op_bare_u = DressedDeaOperator::for_sector(&s0_u, 1, 1, &cs.z_e1).unwrap();
+    let r0_p = s0_p.solve(1, 1e-12).unwrap();
+    let r1_p = s1_p.solve(1, 1e-12).unwrap();
+    let r0_u = s0_u.solve(1, 1e-12).unwrap();
+    let r1_u = s1_u.solve(1, 1e-12).unwrap();
+    let ab_p = DeaTransitionDensity::between(&s0_p, &s1_p, 1, &r0_p[0], &r1_p[0])
+        .unwrap()
+        .expect(&op_bare_p)
+        .unwrap();
+    let ba_p = DeaTransitionDensity::between(&s1_p, &s0_p, 1, &r1_p[0], &r0_p[0])
+        .unwrap()
+        .expect(&op_bare_p)
+        .unwrap();
+    let ab_u = DeaTransitionDensity::between(&s0_u, &s1_u, 1, &r0_u[0], &r1_u[0])
+        .unwrap()
+        .expect(&op_bare_u)
+        .unwrap();
+    let ba_u = DeaTransitionDensity::between(&s1_u, &s0_u, 1, &r1_u[0], &r0_u[0])
+        .unwrap()
+        .expect(&op_bare_u)
+        .unwrap();
+    close(ab_p.abs(), ab_u.abs(), 1e-12, "bare pruned |<0||D||1>|");
+    close(ba_p.abs(), ba_u.abs(), 1e-12, "bare pruned |<1||D||0>|");
+    close(
+        biorthogonal_reduced_magnitude(0, 1, ab_p, ba_p).unwrap(),
+        biorthogonal_reduced_magnitude(0, 1, ab_u, ba_u).unwrap(),
+        1e-12,
+        "bare pruned biorthogonal E1 magnitude",
+    );
+
+    // With folded IP-CCSD 4p2h hole self-energy.
+    let mut ip_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ip_tables = Arc::new(ip_map);
+    let ctx = Arc::new(DeaHoleContext::new(ip_tables.clone(), None));
+    let op_h_p =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_p, 1, 1, &cs.z_e1, &ip_tables, None)
+            .unwrap();
+    let op_h_u =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_u, 1, 1, &cs.z_e1, &ip_tables, None)
+            .unwrap();
+    s0_p.set_hole_context(ctx.clone(), -0.9).unwrap();
+    s1_p.set_hole_context(ctx.clone(), -0.7).unwrap();
+    s0_u.set_hole_context(ctx.clone(), -0.9).unwrap();
+    s1_u.set_hole_context(ctx, -0.7).unwrap();
+    let r0_hp = s0_p.solve(1, 1e-12).unwrap();
+    let r1_hp = s1_p.solve(1, 1e-12).unwrap();
+    let r0_hu = s0_u.solve(1, 1e-12).unwrap();
+    let r1_hu = s1_u.solve(1, 1e-12).unwrap();
+    let ab_hp = DeaTransitionDensity::between(&s0_p, &s1_p, 1, &r0_hp[0], &r1_hp[0])
+        .unwrap()
+        .expect(&op_h_p)
+        .unwrap();
+    let ba_hp = DeaTransitionDensity::between(&s1_p, &s0_p, 1, &r1_hp[0], &r0_hp[0])
+        .unwrap()
+        .expect(&op_h_p)
+        .unwrap();
+    let ab_hu = DeaTransitionDensity::between(&s0_u, &s1_u, 1, &r0_hu[0], &r1_hu[0])
+        .unwrap()
+        .expect(&op_h_u)
+        .unwrap();
+    let ba_hu = DeaTransitionDensity::between(&s1_u, &s0_u, 1, &r1_hu[0], &r0_hu[0])
+        .unwrap()
+        .expect(&op_h_u)
+        .unwrap();
+    close(ab_hp.abs(), ab_hu.abs(), 1e-12, "hole-SE pruned |<0||D||1>|");
+    close(ba_hp.abs(), ba_hu.abs(), 1e-12, "hole-SE pruned |<1||D||0>|");
+    close(
+        biorthogonal_reduced_magnitude(0, 1, ab_hp, ba_hp).unwrap(),
+        biorthogonal_reduced_magnitude(0, 1, ab_hu, ba_hu).unwrap(),
+        1e-12,
+        "hole-SE pruned biorthogonal E1 magnitude",
+    );
+}

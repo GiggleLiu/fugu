@@ -8,7 +8,7 @@ use crate::dcb::cc::{
     hbar::RadialHBar,
     solver,
     tensor::{hat, pair_norm, phase, triangle},
-    triples::basis::{triples, Triple},
+    triples::basis::{triples_max_j2, Triple},
 };
 use crate::linalg::matmul;
 use anyhow::{ensure, Context, Result};
@@ -43,6 +43,9 @@ pub struct DeaRightRoot {
     pub two_particle_weight: f64,
     pub(super) sector: (usize, u8),
     pub(super) basis_key: u64,
+    /// Optional cached `omega`-independent action `H_base * right` for zero-matvec seeding of
+    /// `solve_roots_consistent`.
+    pub(super) base_image: Option<Vec<f64>>,
 }
 
 /// Biorthogonal `DEA-EOM-CCSD` eigenstate (`L^T R = 1`) with unit-norm right vector.
@@ -52,6 +55,13 @@ pub struct DeaRoot {
     pub left: Vec<f64>,
     /// Evaluation energy `omega` (Ha) used for the folded `4p2h` hole self-energy when active.
     pub(super) hole_omega: Option<f64>,
+}
+
+impl DeaRoot {
+    #[cfg(test)]
+    pub(in crate::dcb) fn hole_omega(&self) -> Option<f64> {
+        self.hole_omega
+    }
 }
 
 impl std::ops::Deref for DeaRoot {
@@ -156,7 +166,7 @@ pub(in crate::dcb) struct DeaHoleContext {
 impl DeaHoleContext {
     /// Upper bound on cached `(Sigma, -d Sigma / d eps)` entries retained per `kappa` channel so
     /// shared contexts keep converged root energies warm without unbounded memory growth.
-    const MAX_CACHE_ENTRIES_PER_KAP: usize = 65_536;
+    const MAX_CACHE_ENTRIES_PER_KAP: usize = 524_288;
 
     pub(in crate::dcb) fn new(
         ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
@@ -167,46 +177,34 @@ impl DeaHoleContext {
         Self { ip_tables, cbs_rem, cache }
     }
 
-    pub(in crate::dcb) fn get_or_eval(
+    pub(in crate::dcb) fn read_cache(
         &self,
-        cs: &CoulombSpace,
         kap: i32,
-        eps_t: f64,
-    ) -> Result<HoleSigmaPair> {
-        let tbl = self
-            .ip_tables
+    ) -> Result<std::sync::RwLockReadGuard<'_, HashMap<u64, HoleSigmaPair>>> {
+        let lock = self
+            .cache
             .get(&kap)
-            .ok_or_else(|| anyhow::anyhow!("missing IP hole self-energy for kappa={kap}"))?;
-        let eps_c = eps_t.min(tbl.eps_max);
-        let bits = eps_c.to_bits();
-        if let Some(lock) = self.cache.get(&kap) {
-            if let Ok(guard) = lock.read() {
-                if let Some(val) = guard.get(&bits) {
-                    return Ok(val.clone());
-                }
-            }
-        }
+            .ok_or_else(|| anyhow::anyhow!("missing IP hole cache for kappa={kap}"))?;
+        lock.read().map_err(|e| anyhow::anyhow!("hole cache read lock: {e}"))
+    }
+
+    pub(in crate::dcb) fn eval_uncached(
+        &self,
+        kap: i32,
+        hole_keys: &[(usize, i32)],
+        tbl: &crate::dcb::ip_ccsd::IpHoleSelfEnergy,
+        eps_c: f64,
+    ) -> Result<HoleSigmaPair> {
         let (mut s, mut ds) = tbl.eval_sigma_and_overlap_diag(eps_c).map_err(anyhow::Error::msg)?;
         if let Some(rem) = self.cbs_rem.as_deref() {
-            let hole_keys: Vec<(usize, i32)> =
-                tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, cs.orbs[cid].kappa)).collect();
-            rem.add_channel_shift_and_overlap(kap, &hole_keys, eps_c, &mut s, &mut ds)
+            rem.add_channel_shift_and_overlap(kap, hole_keys, eps_c, &mut s, &mut ds)
                 .map_err(anyhow::Error::msg)?;
         }
-        let pair = if tbl.singles.len() == 1 {
+        Ok(if tbl.singles.len() == 1 {
             HoleSigmaPair::Scalar(s[0], ds[0])
         } else {
             HoleSigmaPair::Dense { sig: Arc::from(s), dsig: Arc::from(ds) }
-        };
-        if let Some(lock) = self.cache.get(&kap) {
-            if let Ok(mut guard) = lock.write() {
-                if guard.len() >= Self::MAX_CACHE_ENTRIES_PER_KAP && !guard.contains_key(&bits) {
-                    guard.clear();
-                }
-                guard.entry(bits).or_insert_with(|| pair.clone());
-            }
-        }
-        Ok(pair)
+        })
     }
 
     /// Look up or evaluate a sorted, deduplicated batch of clamped `eps_c.to_bits()` keys for
@@ -288,11 +286,11 @@ pub struct DeaHamiltonian<'a> {
     pub(in crate::dcb::cc) hbar: Arc<RadialHBar<'a>>,
     pub j_tot: usize,
     pub parity: u8,
+    max_j: usize,
     pub pairs: Vec<DeaPair>,
     pub(in crate::dcb::cc) triples_basis: Arc<Vec<Triple>>,
     pub triples: Vec<DeaTriple>,
     pub diagonal: Vec<f64>,
-    pair_channel: Option<(usize, Vec<(usize, usize)>)>,
     pair_block: Mat<f64>,
     /// Hole Fock `-F_oo(i, j)` in `cs.core_indices` order, grouped by `triple_idx`.
     hole_fock: Mat<f64>,
@@ -315,15 +313,46 @@ pub struct DeaHamiltonian<'a> {
 impl<'a> DeaHamiltonian<'a> {
     /// Build a `DEA-EOM-CCSD` sector `(j_tot, parity)` on the converged closed-shell `X^{2+}` core.
     pub fn new(cs: &'a CoulombSpace, core: &'a CcsdCore, j_tot: usize, parity: u8) -> Result<Self> {
-        let hbar = RadialHBar::checked(cs, core)?;
-        let triples_basis = Arc::new(triples(cs, &cs.virt_indices));
-        Self::from_shared(hbar, triples_basis, j_tot, parity)
+        Self::new_for_max_j(cs, core, j_tot, parity, j_tot.max(3))
     }
 
-    /// Build another `(j_tot, parity)` sector reusing both `RadialHBar` and the shared 3-particle
-    /// parentage basis.
+    /// Build a `DEA-EOM-CCSD` sector pruning the shared 3-particle parentage basis to angular
+    /// momenta reachable from sectors with `J <= max_j.max(j_tot)`.
+    #[doc(hidden)]
+    pub fn new_for_max_j(
+        cs: &'a CoulombSpace,
+        core: &'a CcsdCore,
+        j_tot: usize,
+        parity: u8,
+        max_j: usize,
+    ) -> Result<Self> {
+        let hbar = RadialHBar::checked(cs, core)?;
+        let max_j_eff = max_j.max(j_tot);
+        let max_core_j2 =
+            cs.core_indices.iter().map(|&c| (2.0 * cs.orbs[c].j).round() as i32).max().unwrap_or(0);
+        let max_j2 = 2 * (max_j_eff as i32) + max_core_j2;
+        let triples_basis = Arc::new(triples_max_j2(cs, &cs.virt_indices, max_j2));
+        Self::from_shared(hbar, triples_basis, j_tot, parity, max_j_eff)
+    }
+
+    /// Build another `(j_tot, parity)` sector reusing `RadialHBar` and (when `j_tot <= max_j`)
+    /// the shared 3-particle parentage basis.
     pub fn with_symmetry(&self, j_tot: usize, parity: u8) -> Result<Self> {
-        Self::from_shared(self.hbar.clone(), self.triples_basis.clone(), j_tot, parity)
+        let (triples_basis, max_j) = if j_tot <= self.max_j {
+            (self.triples_basis.clone(), self.max_j)
+        } else {
+            let max_core_j2 = self
+                .hbar
+                .cs
+                .core_indices
+                .iter()
+                .map(|&c| (2.0 * self.hbar.cs.orbs[c].j).round() as i32)
+                .max()
+                .unwrap_or(0);
+            let max_j2 = 2 * (j_tot as i32) + max_core_j2;
+            (Arc::new(triples_max_j2(self.hbar.cs, &self.hbar.cs.virt_indices, max_j2)), j_tot)
+        };
+        Self::from_shared(self.hbar.clone(), triples_basis, j_tot, parity, max_j)
     }
 
     pub(in crate::dcb::cc) fn from_shared(
@@ -331,6 +360,7 @@ impl<'a> DeaHamiltonian<'a> {
         triples_basis: Arc<Vec<Triple>>,
         j_tot: usize,
         parity: u8,
+        max_j: usize,
     ) -> Result<Self> {
         ensure!(parity <= 1, "parity must be 0 or 1");
         // Precompute dense per-channel dressed pair matrices once on the shared `RadialHBar` so
@@ -343,7 +373,6 @@ impl<'a> DeaHamiltonian<'a> {
 
         // 1. Enumerate canonical `2p` states `|(a b)_J>` (`a <= b`).
         let mut pairs = Vec::new();
-        let mut pair_index: HashMap<(usize, usize), usize> = HashMap::new();
         for (ia, &a) in cs.virt_indices.iter().enumerate() {
             for &b in &cs.virt_indices[ia..] {
                 let (oa, ob) = (&cs.orbs[a], &cs.orbs[b]);
@@ -353,7 +382,6 @@ impl<'a> DeaHamiltonian<'a> {
                 if a == b && !j_tot.is_multiple_of(2) {
                     continue;
                 }
-                pair_index.insert((a, b), pairs.len());
                 pairs.push(DeaPair { a, b });
             }
         }
@@ -386,8 +414,8 @@ impl<'a> DeaHamiltonian<'a> {
 
         // 4. Exact dense `2p -> 2p` block (via `hbar.ladders.particle_action`, which includes both
         //    virtual Fock lines and the full dressed `W_vvvv + T_2 g_oovv` particle ladder).
-        let (pair_channel, pair_block) = if pairs.is_empty() {
-            (None, Mat::zeros(0, 0))
+        let pair_block = if pairs.is_empty() {
+            Mat::zeros(0, 0)
         } else {
             let (ch, _, rows) = hbar.ladders.particle_row(j_tot, pairs[0].a, pairs[0].b);
             let mut map = Vec::with_capacity(pairs.len());
@@ -396,17 +424,21 @@ impl<'a> DeaHamiltonian<'a> {
                 debug_assert_eq!(c2, ch);
                 map.push((idx, row));
             }
-            let mut eye = Mat::zeros(rows, pairs.len());
-            for &(idx, row) in &map {
-                eye[(row, idx)] = 1.0;
-            }
-            let mut out = Mat::zeros(rows, pairs.len());
-            hbar.ladders.particle_action(ch, &eye, &mut out, false);
-            let block = Mat::from_fn(pairs.len(), pairs.len(), |r, c| out[(map[r].1, c)]);
+            let block = if let Some(mat) = hbar.ladders.virtual_matrix(ch) {
+                Mat::from_fn(pairs.len(), pairs.len(), |r, c| mat[(map[r].1, map[c].1)])
+            } else {
+                let mut eye = Mat::zeros(rows, pairs.len());
+                for &(idx, row) in &map {
+                    eye[(row, idx)] = 1.0;
+                }
+                let mut out = Mat::zeros(rows, pairs.len());
+                hbar.ladders.particle_action(ch, &eye, &mut out, false);
+                Mat::from_fn(pairs.len(), pairs.len(), |r, c| out[(map[r].1, c)])
+            };
             for i in 0..pairs.len() {
                 diagonal[i] = block[(i, i)];
             }
-            (Some((ch, map)), block)
+            block
         };
 
         // 5. Hole Fock `-F_oo` grouped by `triple` index.
@@ -422,29 +454,28 @@ impl<'a> DeaHamiltonian<'a> {
         // 6-10. Precompute `3p1h` contraction plans and `2p <-> 3p1h` couplings (parallel on native).
         #[cfg(not(target_arch = "wasm32"))]
         let (ladders, fock_sub, rings, three_body, coupling) = {
-            let ((ladders, (fock_sub, three_body)), (rings, coupling)) = rayon::join(
+            let ((rings, fock_sub), (coupling, (ladders, three_body))) = rayon::join(
                 || {
                     rayon::join(
-                        || plan_ladders(&hbar, &triples_basis, &triples_vec),
-                        || {
-                            rayon::join(
-                                || plan_fock_sub(&hbar, &triples_basis, &triples_vec),
-                                || plan_three_body(&hbar, &triples_basis, &triples_vec, jf),
-                            )
-                        },
+                        || plan_rings(&hbar, &triples_basis, &triples_vec, jf),
+                        || plan_fock_sub(&hbar, &triples_basis, &triples_vec),
                     )
                 },
                 || {
                     rayon::join(
-                        || plan_rings(&hbar, &triples_basis, &triples_vec, jf),
                         || {
                             plan_coupling_2p_3p1h(
                                 &hbar,
                                 &pairs,
-                                &pair_index,
                                 &triples_basis,
                                 &triples_vec,
                                 j_tot,
+                            )
+                        },
+                        || {
+                            rayon::join(
+                                || plan_ladders(&hbar, &triples_basis, &triples_vec),
+                                || plan_three_body(&hbar, &triples_basis, &triples_vec, jf),
                             )
                         },
                     )
@@ -458,18 +489,18 @@ impl<'a> DeaHamiltonian<'a> {
             plan_fock_sub(&hbar, &triples_basis, &triples_vec),
             plan_rings(&hbar, &triples_basis, &triples_vec, jf),
             plan_three_body(&hbar, &triples_basis, &triples_vec, jf),
-            plan_coupling_2p_3p1h(&hbar, &pairs, &pair_index, &triples_basis, &triples_vec, j_tot),
+            plan_coupling_2p_3p1h(&hbar, &pairs, &triples_basis, &triples_vec, j_tot),
         );
 
         let mut ham = Self {
             hbar,
             j_tot,
             parity,
+            max_j,
             pairs,
             triples_basis,
             triples: triples_vec,
             diagonal,
-            pair_channel,
             pair_block,
             hole_fock,
             triple_hole_groups,
@@ -550,17 +581,21 @@ impl<'a> DeaHamiltonian<'a> {
             let mut scratch = Vec::new();
             let mut lad_mats: HashMap<usize, Mat<f64>> = HashMap::new();
             for g in &self.ladders {
-                let mat = lad_mats.entry(g.channel).or_insert_with(|| {
-                    let rows = g.rows;
-                    let mut eye = Mat::<f64>::zeros(rows, rows);
-                    for r in 0..rows {
-                        eye[(r, r)] = 1.0;
-                    }
-                    let mut m = Mat::<f64>::zeros(rows, rows);
-                    self.hbar.ladders.particle_action(g.channel, &eye, &mut m, false);
-                    m
-                });
-                accum_panel(&mut out, &mut scratch, &g.panel, mat, 1.0);
+                if let Some(mat) = self.hbar.ladders.virtual_matrix(g.channel) {
+                    accum_panel(&mut out, &mut scratch, &g.panel, mat, 1.0);
+                } else {
+                    let mat = lad_mats.entry(g.channel).or_insert_with(|| {
+                        let rows = g.rows;
+                        let mut eye = Mat::<f64>::zeros(rows, rows);
+                        for r in 0..rows {
+                            eye[(r, r)] = 1.0;
+                        }
+                        let mut m = Mat::<f64>::zeros(rows, rows);
+                        self.hbar.ladders.particle_action(g.channel, &eye, &mut m, false);
+                        m
+                    });
+                    accum_panel(&mut out, &mut scratch, &g.panel, mat, 1.0);
+                }
             }
             for g in &self.fock_sub {
                 accum_panel(&mut out, &mut scratch, &g.panel, &g.fvv, -1.0);
@@ -624,6 +659,13 @@ impl<'a> DeaHamiltonian<'a> {
             .get_or_init(|| super::operator::build_triple_particle_q_index(self))
     }
 
+    pub(in crate::dcb) fn warm_triple_indices(&self) {
+        let _ = self.triple_groups();
+        if self.hole_ctx.is_some() {
+            let _ = self.triple_particle_q_groups();
+        }
+    }
+
     pub(super) fn hole_context(&self) -> Option<&DeaHoleContext> {
         self.hole_ctx.as_deref()
     }
@@ -652,8 +694,11 @@ impl<'a> DeaHamiltonian<'a> {
         let l3 = &root.left[np..];
         let r3 = &root.state.right[np..];
         let cs = self.hbar.cs;
-        let mut q_norm = 0.0_f64;
-        let mut group_items: Vec<(i32, usize, usize)> = Vec::new();
+        // Pass 1: collect unique clamped `eps_t.to_bits()` keys per `kappa` channel so the shared
+        // cache is resolved with a single batched call per channel instead of per-group locking.
+        type ActiveHoleGroup = (f64, Vec<(i32, usize, usize)>);
+        let mut reqs_by_kap: BTreeMap<i32, Vec<u64>> = BTreeMap::new();
+        let mut active_groups: Vec<ActiveHoleGroup> = Vec::new();
         for group in &self.triple_hole_groups {
             if group.is_empty() {
                 continue;
@@ -667,13 +712,14 @@ impl<'a> DeaHamiltonian<'a> {
             let s = self.triples_basis[triple_id].shells;
             let e_3p = cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
             let eps_t = omega - e_3p;
-            group_items.clear();
+            let mut group_items: Vec<(i32, usize, usize)> = Vec::with_capacity(group.len());
             for &(idx, _) in group {
                 let cid = self.triples[idx].i;
                 group_items.push((cs.orbs[cid].kappa, idx, cid));
             }
             group_items.sort_unstable_by_key(|&(kap, _, _)| kap);
             let mut start = 0usize;
+            let mut any_kept = false;
             while start < group_items.len() {
                 let kap = group_items[start].0;
                 let mut end = start + 1;
@@ -693,7 +739,49 @@ impl<'a> DeaHamiltonian<'a> {
                 {
                     continue;
                 }
-                match ctx.get_or_eval(cs, kap, eps_t)? {
+                reqs_by_kap.entry(kap).or_default().push(eps_t.to_bits());
+                any_kept = true;
+            }
+            if any_kept {
+                active_groups.push((eps_t, group_items));
+            }
+        }
+        let mut resolved_by_kap: BTreeMap<i32, HashMap<u64, HoleSigmaPair>> = BTreeMap::new();
+        let mut batch_out: Vec<(u64, HoleSigmaPair)> = Vec::new();
+        for (kap, mut bits) in reqs_by_kap {
+            let tbl = &ctx.ip_tables[&kap];
+            let hole_keys: Vec<(usize, i32)> =
+                tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, kap)).collect();
+            bits.sort_unstable();
+            bits.dedup();
+            batch_out.clear();
+            ctx.batch_lookup_or_eval(kap, &hole_keys, tbl, &bits, true, &mut batch_out)?;
+            let map: HashMap<u64, HoleSigmaPair> = batch_out.drain(..).collect();
+            resolved_by_kap.insert(kap, map);
+        }
+        // Pass 2: accumulate `q_norm` lock-free from the local resolved maps.
+        let mut q_norm = 0.0_f64;
+        for (eps_t, group_items) in active_groups {
+            let bits = eps_t.to_bits();
+            let mut start = 0usize;
+            while start < group_items.len() {
+                let kap = group_items[start].0;
+                let mut end = start + 1;
+                while end < group_items.len() && group_items[end].0 == kap {
+                    end += 1;
+                }
+                let list = &group_items[start..end];
+                start = end;
+                let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
+                if eps_t > tbl.eps_max {
+                    continue;
+                }
+                if list.iter().all(|&(_, idx, _)| l3[idx] == 0.0)
+                    || list.iter().all(|&(_, idx, _)| r3[idx] == 0.0)
+                {
+                    continue;
+                }
+                match &resolved_by_kap[&kap][&bits] {
                     HoleSigmaPair::Scalar(_, w00) => {
                         let c_target = tbl.singles[0];
                         for &(_, idx_a, ca) in list {
@@ -706,7 +794,7 @@ impl<'a> DeaHamiltonian<'a> {
                             }
                             for &(_, idx_b, cb) in list {
                                 if cb == c_target {
-                                    q_norm += la * w00 * r3[idx_b];
+                                    q_norm += la * (*w00) * r3[idx_b];
                                 }
                             }
                         }
@@ -963,345 +1051,481 @@ impl<'a> DeaHamiltonian<'a> {
     }
 
     pub fn apply(&self, x: &[f64]) -> Vec<f64> {
-        self.action(x, false)
+        self.action_batch(&[x], false).pop().unwrap()
     }
 
     pub fn apply_transpose(&self, x: &[f64]) -> Vec<f64> {
-        self.action(x, true)
+        self.action_batch(&[x], true).pop().unwrap()
     }
 
-    fn action(&self, x: &[f64], transpose: bool) -> Vec<f64> {
-        assert_eq!(x.len(), self.dimension());
+    pub fn apply_batch(&self, xs: &[&[f64]]) -> Vec<Vec<f64>> {
+        self.action_batch(xs, false)
+    }
+
+    pub fn apply_transpose_batch(&self, xs: &[&[f64]]) -> Vec<Vec<f64>> {
+        self.action_batch(xs, true)
+    }
+
+    fn action_batch(&self, xs: &[&[f64]], transpose: bool) -> Vec<Vec<f64>> {
+        let mut ys = self.action_base_batch(xs, transpose);
+        self.add_hole_self_energy_batch(xs, &mut ys, transpose);
+        ys
+    }
+
+    fn add_hole_self_energy_batch(&self, xs: &[&[f64]], ys: &mut [Vec<f64>], transpose: bool) {
+        if self.hole_self_energy.is_empty() || xs.is_empty() {
+            return;
+        }
         let np = self.pairs.len();
-        let nt = self.triples.len();
-        let (xp, xt) = x.split_at(np);
-        let mut y = vec![0.0; np + nt];
-
-        // 1. `2p -> 2p`
-        if np > 0 {
-            let x_col = MatRef::from_column_major_slice(xp, np, 1);
-            let y_col = MatMut::from_column_major_slice_mut(&mut y[..np], np, 1);
-            let block = self.pair_block.as_ref();
-            gemm(
-                y_col,
-                Accum::Replace,
-                if transpose { block.transpose() } else { block },
-                x_col,
-                1.0,
-                Par::Seq,
-            );
-        }
-
-        if nt == 0 {
-            return y;
-        }
-
-        let (yp_slice, yt_slice) = y.split_at_mut(np);
-
-        // 2. `2p <-> 3p1h` 1-body + 2-body + 3-body couplings
-        let (to_3p, from_3p) = if transpose {
-            (&self.coupling.dexc_cols, &self.coupling.exc_cols)
+        if !transpose {
+            for (x, y) in xs.iter().zip(ys.iter_mut()) {
+                let xt = &x[np..];
+                let yt = &mut y[np..];
+                for &(r, c, v) in &self.hole_self_energy {
+                    yt[r] += v * xt[c];
+                }
+            }
         } else {
-            (&self.coupling.exc_cols, &self.coupling.dexc_cols)
-        };
-        for (p_idx, col) in to_3p.iter().enumerate() {
-            let v = xp[p_idx];
-            if v != 0.0 {
-                for &(t_idx, w) in col {
-                    yt_slice[t_idx] += w * v;
+            for (x, y) in xs.iter().zip(ys.iter_mut()) {
+                let xt = &x[np..];
+                let yt = &mut y[np..];
+                for &(r, c, v) in &self.hole_self_energy {
+                    yt[c] += v * xt[r];
                 }
             }
         }
-        for (p_idx, col) in from_3p.iter().enumerate() {
-            let mut acc = 0.0;
-            for &(t_idx, w) in col {
-                acc += w * xt[t_idx];
-            }
-            yp_slice[p_idx] += acc;
+    }
+
+    fn hole_self_energy_3p_batch(&self, xs: &[&[f64]], transpose: bool) -> Vec<Vec<f64>> {
+        let np = self.pairs.len();
+        let nt = self.triples.len();
+        let mut out = vec![vec![0.0; nt]; xs.len()];
+        if self.hole_self_energy.is_empty() || xs.is_empty() {
+            return out;
         }
-        // 3-body `2p -> 3p1h` (or `3p1h -> 2p` under transpose)
-        let n_mr = self.coupling.t_mr_cols.len();
-        if n_mr > 0 && np > 0 {
-            if !transpose {
-                let mut x_mr = vec![0.0; n_mr];
-                let x_col = MatRef::from_column_major_slice(xp, np, 1);
-                let out_mr = MatMut::from_column_major_slice_mut(&mut x_mr, n_mr, 1);
-                gemm(out_mr, Accum::Replace, self.coupling.g_mr_2p.as_ref(), x_col, 1.0, Par::Seq);
-                for (mr, col) in self.coupling.t_mr_cols.iter().enumerate() {
-                    let v = x_mr[mr];
-                    if v != 0.0 {
+        if !transpose {
+            for (x, yt) in xs.iter().zip(out.iter_mut()) {
+                let xt = &x[np..];
+                for &(r, c, v) in &self.hole_self_energy {
+                    yt[r] += v * xt[c];
+                }
+            }
+        } else {
+            for (x, yt) in xs.iter().zip(out.iter_mut()) {
+                let xt = &x[np..];
+                for &(r, c, v) in &self.hole_self_energy {
+                    yt[c] += v * xt[r];
+                }
+            }
+        }
+        out
+    }
+
+    fn action_base_batch(&self, xs: &[&[f64]], transpose: bool) -> Vec<Vec<f64>> {
+        let dim = self.dimension();
+        if xs.is_empty() {
+            return Vec::new();
+        }
+        for x in xs {
+            assert_eq!(x.len(), dim);
+        }
+        let np = self.pairs.len();
+        let nt = self.triples.len();
+        const MAX_BATCH: usize = 4;
+        let mut out = Vec::with_capacity(xs.len());
+        for chunk in xs.chunks(MAX_BATCH) {
+            let k = chunk.len();
+            let mut ys = vec![vec![0.0; dim]; k];
+
+            // 1. `2p -> 2p` (single BLAS-3 GEMM across the micro-batch).
+            if np > 0 {
+                let mut x_2p = vec![0.0; np * k];
+                let mut y_2p = vec![0.0; np * k];
+                for (v, x) in chunk.iter().enumerate() {
+                    x_2p[v * np..(v + 1) * np].copy_from_slice(&x[..np]);
+                }
+                let x_mat = MatRef::from_column_major_slice(&x_2p, np, k);
+                let y_mat = MatMut::from_column_major_slice_mut(&mut y_2p, np, k);
+                let block = self.pair_block.as_ref();
+                gemm(
+                    y_mat,
+                    Accum::Replace,
+                    if transpose { block.transpose() } else { block },
+                    x_mat,
+                    1.0,
+                    Par::Seq,
+                );
+                for (v, y) in ys.iter_mut().enumerate() {
+                    y[..np].copy_from_slice(&y_2p[v * np..(v + 1) * np]);
+                }
+            }
+
+            if nt == 0 {
+                out.extend(ys);
+                continue;
+            }
+
+            // 2. `2p <-> 3p1h` 1-body + 2-body + 3-body couplings (direct access, zero transpose).
+            let (to_3p, from_3p) = if transpose {
+                (&self.coupling.dexc_cols, &self.coupling.exc_cols)
+            } else {
+                (&self.coupling.exc_cols, &self.coupling.dexc_cols)
+            };
+            for (x, y) in chunk.iter().zip(ys.iter_mut()) {
+                let (xp, xt) = x.split_at(np);
+                let (yp, yt) = y.split_at_mut(np);
+                for (p_idx, col) in to_3p.iter().enumerate() {
+                    let xv = xp[p_idx];
+                    if xv != 0.0 {
                         for &(t_idx, w) in col {
-                            yt_slice[t_idx] += w * v;
+                            yt[t_idx] += w * xv;
                         }
                     }
                 }
-            } else {
-                let mut x_mr = vec![0.0; n_mr];
-                for (mr, col) in self.coupling.t_mr_cols.iter().enumerate() {
+                for (p_idx, col) in from_3p.iter().enumerate() {
                     let mut acc = 0.0;
                     for &(t_idx, w) in col {
                         acc += w * xt[t_idx];
                     }
-                    x_mr[mr] = acc;
+                    yp[p_idx] += acc;
                 }
-                let x_mr_col = MatRef::from_column_major_slice(&x_mr, n_mr, 1);
-                let y_2p_col = MatMut::from_column_major_slice_mut(yp_slice, np, 1);
-                gemm(
-                    y_2p_col,
-                    Accum::Add,
-                    self.coupling.g_mr_2p.as_ref().transpose(),
-                    x_mr_col,
-                    1.0,
-                    Par::Seq,
-                );
             }
-        }
-
-        // 3. `3p1h -> 3p1h` hole Fock `-F_oo` (plus optional `4p2h` hole self-energy `Sigma_IP`):
-        //    non-transpose: `y[(T, h_out)] += (-F(h_in, h_out)) * x[(T, h_in)]`
-        //    transpose:     `y[(T, h_in)]  += (-F(h_in, h_out)) * x[(T, h_out)]`
-        for group in &self.triple_hole_groups {
-            for &(idx_a, ha) in group {
-                let mut acc = 0.0;
-                for &(idx_b, hb) in group {
-                    let f =
-                        if transpose { self.hole_fock[(ha, hb)] } else { self.hole_fock[(hb, ha)] };
-                    if f != 0.0 {
-                        acc += f * xt[idx_b];
+            let n_mr = self.coupling.t_mr_cols.len();
+            if n_mr > 0 && np > 0 {
+                if !transpose {
+                    let mut x_2p = vec![0.0; np * k];
+                    for (v, x) in chunk.iter().enumerate() {
+                        x_2p[v * np..(v + 1) * np].copy_from_slice(&x[..np]);
+                    }
+                    let mut x_mr = vec![0.0; n_mr * k];
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut x_mr, n_mr, k),
+                        Accum::Replace,
+                        self.coupling.g_mr_2p.as_ref(),
+                        MatRef::from_column_major_slice(&x_2p, np, k),
+                        1.0,
+                        Par::Seq,
+                    );
+                    for v in 0..k {
+                        let yt = &mut ys[v][np..];
+                        let xm = &x_mr[v * n_mr..(v + 1) * n_mr];
+                        for (mr, col) in self.coupling.t_mr_cols.iter().enumerate() {
+                            let xv = xm[mr];
+                            if xv != 0.0 {
+                                for &(t_idx, w) in col {
+                                    yt[t_idx] += w * xv;
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    let mut x_mr = vec![0.0; n_mr * k];
+                    for v in 0..k {
+                        let xt = &chunk[v][np..];
+                        let xm = &mut x_mr[v * n_mr..(v + 1) * n_mr];
+                        for (mr, col) in self.coupling.t_mr_cols.iter().enumerate() {
+                            let mut acc = 0.0;
+                            for &(t_idx, w) in col {
+                                acc += w * xt[t_idx];
+                            }
+                            xm[mr] = acc;
+                        }
+                    }
+                    let mut y_2p = vec![0.0; np * k];
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut y_2p, np, k),
+                        Accum::Replace,
+                        self.coupling.g_mr_2p.as_ref().transpose(),
+                        MatRef::from_column_major_slice(&x_mr, n_mr, k),
+                        1.0,
+                        Par::Seq,
+                    );
+                    for (v, y) in ys.iter_mut().enumerate() {
+                        for p_idx in 0..np {
+                            y[p_idx] += y_2p[v * np + p_idx];
+                        }
                     }
                 }
-                yt_slice[idx_a] += acc;
             }
-        }
-        if !self.hole_self_energy.is_empty() {
-            if !transpose {
-                for &(r, c, v) in &self.hole_self_energy {
-                    yt_slice[r] += v * xt[c];
-                }
-            } else {
-                for &(r, c, v) in &self.hole_self_energy {
-                    yt_slice[c] += v * xt[r];
-                }
-            }
-        }
 
-        // 4. `3p1h -> 3p1h` particle-particle ladders + 2*F_vv (chunked L2-resident CSR panels,
-        //    zero-allocation per-worker scratch buffers).
-        let apply_ladder_chunk = |acc: &mut [f64],
-                                  panel_buf: &mut Vec<f64>,
-                                  out_buf: &mut Vec<f64>,
-                                  tmp_buf: &mut Vec<f64>,
-                                  g: &LadderChunk| {
-            let rows = g.rows;
-            let ncols = g.panel.ncols();
-            let need = rows * ncols;
-            if panel_buf.len() < need {
-                panel_buf.resize(need, 0.0);
-            }
-            if out_buf.len() < need {
-                out_buf.resize(need, 0.0);
-            }
-            panel_buf[..need].fill(0.0);
-            for c in 0..ncols {
-                let base = c * rows;
-                for leg in g.panel.col(c) {
-                    panel_buf[base + leg.row] += leg.weight * xt[leg.index];
-                }
-            }
-            let x_view = MatRef::from_column_major_slice(&panel_buf[..need], rows, ncols);
-            let y_view = MatMut::from_column_major_slice_mut(&mut out_buf[..need], rows, ncols);
-            self.hbar
-                .ladders
-                .particle_action_replace(g.channel, x_view, y_view, tmp_buf, transpose);
-            for c in 0..ncols {
-                let base = c * rows;
-                for leg in g.panel.col(c) {
-                    acc[leg.index] += leg.weight * out_buf[base + leg.row];
-                }
-            }
-        };
-        #[cfg(not(target_arch = "wasm32"))]
-        if !self.ladders.is_empty() {
-            let stride = (self.ladders.len() / (2 * rayon::current_num_threads()).max(1)).max(1);
-            let lad_sum: Vec<f64> = self
-                .ladders
-                .par_chunks(stride)
-                .map(|batch| {
-                    let mut acc = vec![0.0; nt];
-                    let mut panel_buf = Vec::new();
-                    let mut out_buf = Vec::new();
-                    let mut tmp_buf = Vec::new();
-                    for g in batch {
-                        apply_ladder_chunk(&mut acc, &mut panel_buf, &mut out_buf, &mut tmp_buf, g);
+            // 3–7. Unified single-pass round-robin parallel `3p1h -> 3p1h` (`ladders`, `rings`,
+            //      `fock_sub`, `three_body`, and `hole_fock`) with column-major `[rows, ncols * k]`
+            //      packing (`v` outer, `c` inner) directly from `&chunk[v][np..]`.
+            let col_step = (256 / k).max(1);
+            let run_bucket = |acc: &mut [Vec<f64>], b: usize, nb: usize| {
+                let mut panel_buf = Vec::<f64>::new();
+                let mut out_buf = Vec::<f64>::new();
+                let mut tmp_buf = Vec::<f64>::new();
+
+                // Particle-particle ladders (+ 2*F_vv + T_2*g_oovv)
+                for g in self.ladders.iter().skip(b).step_by(nb) {
+                    let rows = g.rows;
+                    let total_cols = g.panel.ncols();
+                    for start in (0..total_cols).step_by(col_step) {
+                        let ncols = col_step.min(total_cols - start);
+                        let gcols = ncols * k;
+                        let need = rows * gcols;
+                        if panel_buf.len() < need {
+                            panel_buf.resize(need, 0.0);
+                        }
+                        if out_buf.len() < need {
+                            out_buf.resize(need, 0.0);
+                        }
+                        panel_buf[..need].fill(0.0);
+                        for v in 0..k {
+                            let xv = &chunk[v][np..];
+                            let v_base = v * ncols * rows;
+                            for c in 0..ncols {
+                                let base = v_base + c * rows;
+                                for leg in g.panel.col(start + c) {
+                                    panel_buf[base + leg.row] += leg.weight * xv[leg.index];
+                                }
+                            }
+                        }
+                        let x_view =
+                            MatRef::from_column_major_slice(&panel_buf[..need], rows, gcols);
+                        let y_view =
+                            MatMut::from_column_major_slice_mut(&mut out_buf[..need], rows, gcols);
+                        self.hbar
+                            .ladders
+                            .particle_action_replace(g.channel, x_view, y_view, transpose);
+                        for v in 0..k {
+                            let av = &mut acc[v];
+                            let v_base = v * ncols * rows;
+                            for c in 0..ncols {
+                                let base = v_base + c * rows;
+                                for leg in g.panel.col(start + c) {
+                                    av[leg.index] += leg.weight * out_buf[base + leg.row];
+                                }
+                            }
+                        }
                     }
-                    acc
-                })
-                .reduce(
-                    || vec![0.0; nt],
-                    |mut a, b| {
-                        for (dst, src) in a.iter_mut().zip(b) {
+                }
+
+                // Particle-hole rings
+                for chunk_r in self.rings.iter().skip(b).step_by(nb) {
+                    let ph = &self.hbar.core.hbar.w_ph_bar[chunk_r.rank][chunk_r.parity];
+                    let w_mat = ph.mat().as_ref();
+                    let w_op = if transpose { w_mat.transpose() } else { w_mat };
+                    let rows = ph.rows().len();
+                    let total_cols = chunk_r.panel.ncols();
+                    for start in (0..total_cols).step_by(col_step) {
+                        let ncols = col_step.min(total_cols - start);
+                        let gcols = ncols * k;
+                        let need = rows * gcols;
+                        if panel_buf.len() < need {
+                            panel_buf.resize(need, 0.0);
+                        }
+                        if out_buf.len() < need {
+                            out_buf.resize(need, 0.0);
+                        }
+                        panel_buf[..need].fill(0.0);
+                        for v in 0..k {
+                            let xv = &chunk[v][np..];
+                            let v_base = v * ncols * rows;
+                            for c in 0..ncols {
+                                let base = v_base + c * rows;
+                                for leg in chunk_r.panel.col(start + c) {
+                                    panel_buf[base + leg.row] += leg.weight * xv[leg.index];
+                                }
+                            }
+                        }
+                        let x_view =
+                            MatRef::from_column_major_slice(&panel_buf[..need], rows, gcols);
+                        let y_view =
+                            MatMut::from_column_major_slice_mut(&mut out_buf[..need], rows, gcols);
+                        gemm(y_view, Accum::Replace, w_op, x_view, 1.0, Par::Seq);
+                        for v in 0..k {
+                            let av = &mut acc[v];
+                            let v_base = v * ncols * rows;
+                            for c in 0..ncols {
+                                let base = v_base + c * rows;
+                                for leg in chunk_r.panel.col(start + c) {
+                                    av[leg.index] += leg.weight * out_buf[base + leg.row];
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Subtract 1*F_vv on spectator `r`
+                for g in self.fock_sub.iter().skip(b).step_by(nb) {
+                    let nr = g.fvv.nrows();
+                    let total_cols = g.panel.ncols();
+                    let fvv = g.fvv.as_ref();
+                    let f_op = if transpose { fvv.transpose() } else { fvv };
+                    for start in (0..total_cols).step_by(col_step) {
+                        let ncols = col_step.min(total_cols - start);
+                        let gcols = ncols * k;
+                        let need = nr * gcols;
+                        if panel_buf.len() < need {
+                            panel_buf.resize(need, 0.0);
+                        }
+                        if out_buf.len() < need {
+                            out_buf.resize(need, 0.0);
+                        }
+                        panel_buf[..need].fill(0.0);
+                        for v in 0..k {
+                            let xv = &chunk[v][np..];
+                            let v_base = v * ncols * nr;
+                            for c in 0..ncols {
+                                let base = v_base + c * nr;
+                                for leg in g.panel.col(start + c) {
+                                    panel_buf[base + leg.row] += leg.weight * xv[leg.index];
+                                }
+                            }
+                        }
+                        let x_view = MatRef::from_column_major_slice(&panel_buf[..need], nr, gcols);
+                        let y_view =
+                            MatMut::from_column_major_slice_mut(&mut out_buf[..need], nr, gcols);
+                        gemm(y_view, Accum::Replace, f_op, x_view, 1.0, Par::Seq);
+                        for v in 0..k {
+                            let av = &mut acc[v];
+                            let v_base = v * ncols * nr;
+                            for c in 0..ncols {
+                                let base = v_base + c * nr;
+                                for leg in g.panel.col(start + c) {
+                                    av[leg.index] -= leg.weight * out_buf[base + leg.row];
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 3-body spectator contraction `-T_2(pq, hi) g(hj, p'q')`
+                for g in self.three_body.iter().skip(b).step_by(nb) {
+                    let m = g.entries.len();
+                    if m == 0 {
+                        continue;
+                    }
+                    let (left, right) =
+                        if transpose { (&g.hole_g, &g.hole_t) } else { (&g.hole_t, &g.hole_g) };
+                    let nh = right.ncols();
+                    let need_x = m * k;
+                    let need_mid = nh * k;
+                    if panel_buf.len() < need_x {
+                        panel_buf.resize(need_x, 0.0);
+                    }
+                    if out_buf.len() < need_x {
+                        out_buf.resize(need_x, 0.0);
+                    }
+                    if tmp_buf.len() < need_mid {
+                        tmp_buf.resize(need_mid, 0.0);
+                    }
+                    for v in 0..k {
+                        let xv = &chunk[v][np..];
+                        let base = v * m;
+                        for (row, &idx) in g.entries.iter().enumerate() {
+                            panel_buf[base + row] = xv[idx];
+                        }
+                    }
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut tmp_buf[..need_mid], nh, k),
+                        Accum::Replace,
+                        right.as_ref().transpose(),
+                        MatRef::from_column_major_slice(&panel_buf[..need_x], m, k),
+                        1.0,
+                        Par::Seq,
+                    );
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut out_buf[..need_x], m, k),
+                        Accum::Replace,
+                        left.as_ref(),
+                        MatRef::from_column_major_slice(&tmp_buf[..need_mid], nh, k),
+                        1.0,
+                        Par::Seq,
+                    );
+                    for v in 0..k {
+                        let av = &mut acc[v];
+                        let base = v * m;
+                        for (row, &idx) in g.entries.iter().enumerate() {
+                            av[idx] -= out_buf[base + row];
+                        }
+                    }
+                }
+
+                // Hole Fock `-F_oo`
+                for group in self.triple_hole_groups.iter().skip(b).step_by(nb) {
+                    for v in 0..k {
+                        let xv = &chunk[v][np..];
+                        let av = &mut acc[v];
+                        for &(idx_a, ha) in group {
+                            let mut sum = 0.0;
+                            for &(idx_b, hb) in group {
+                                let f = if transpose {
+                                    self.hole_fock[(ha, hb)]
+                                } else {
+                                    self.hole_fock[(hb, ha)]
+                                };
+                                if f != 0.0 {
+                                    sum += f * xv[idx_b];
+                                }
+                            }
+                            av[idx_a] += sum;
+                        }
+                    }
+                }
+            };
+
+            #[cfg(not(target_arch = "wasm32"))]
+            {
+                const MAX_ACC_BYTES: usize = 128 * 1024 * 1024;
+                let max_work = self
+                    .ladders
+                    .len()
+                    .max(self.rings.len())
+                    .max(self.fock_sub.len())
+                    .max(self.three_body.len())
+                    .max(self.triple_hole_groups.len())
+                    .max(1);
+                let acc_bytes = k.saturating_mul(nt).saturating_mul(std::mem::size_of::<f64>());
+                let max_by_mem = (MAX_ACC_BYTES / acc_bytes.max(1)).max(1);
+                let nb = rayon::current_num_threads().min(max_by_mem).min(max_work).max(1);
+                if nb == 1 {
+                    let mut acc = vec![vec![0.0_f64; nt]; k];
+                    run_bucket(&mut acc, 0, 1);
+                    for (y, pv) in ys.iter_mut().zip(acc) {
+                        for (dst, src) in y[np..].iter_mut().zip(pv) {
                             *dst += src;
                         }
-                        a
-                    },
-                );
-            for (dst, src) in yt_slice.iter_mut().zip(lad_sum) {
-                *dst += src;
-            }
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            let mut panel_buf = Vec::new();
-            let mut out_buf = Vec::new();
-            let mut tmp_buf = Vec::new();
-            for g in &self.ladders {
-                apply_ladder_chunk(yt_slice, &mut panel_buf, &mut out_buf, &mut tmp_buf, g);
-            }
-        }
-
-        // 5. `3p1h -> 3p1h` subtract 1*F_vv on spectator `r` (chunked 64-column panels, zero alloc).
-        {
-            let mut panel_buf = Vec::new();
-            let mut out_buf = Vec::new();
-            for g in &self.fock_sub {
-                let nr = g.fvv.nrows();
-                let total_cols = g.panel.ncols();
-                let fvv = g.fvv.as_ref();
-                let f_op = if transpose { fvv.transpose() } else { fvv };
-                for start in (0..total_cols).step_by(64) {
-                    let ncols = 64.min(total_cols - start);
-                    let need = nr * ncols;
-                    if panel_buf.len() < need {
-                        panel_buf.resize(need, 0.0);
                     }
-                    if out_buf.len() < need {
-                        out_buf.resize(need, 0.0);
-                    }
-                    panel_buf[..need].fill(0.0);
-                    for c in 0..ncols {
-                        let base = c * nr;
-                        for leg in g.panel.col(start + c) {
-                            panel_buf[base + leg.row] += leg.weight * xt[leg.index];
-                        }
-                    }
-                    let x_view = MatRef::from_column_major_slice(&panel_buf[..need], nr, ncols);
-                    let y_view =
-                        MatMut::from_column_major_slice_mut(&mut out_buf[..need], nr, ncols);
-                    gemm(y_view, Accum::Replace, f_op, x_view, 1.0, Par::Seq);
-                    for c in 0..ncols {
-                        let base = c * nr;
-                        for leg in g.panel.col(start + c) {
-                            yt_slice[leg.index] -= leg.weight * out_buf[base + leg.row];
-                        }
-                    }
-                }
-            }
-        }
-
-        // 6. `3p1h -> 3p1h` particle-hole rings (chunked CSR panels, zero-allocation per-worker scratch).
-        let apply_ring_chunk = |acc: &mut [f64],
-                                panel_buf: &mut Vec<f64>,
-                                out_buf: &mut Vec<f64>,
-                                chunk: &RingChunk| {
-            let ph = &self.hbar.core.hbar.w_ph_bar[chunk.rank][chunk.parity];
-            let w = ph.mat().as_ref();
-            let rows = ph.rows().len();
-            let ncols = chunk.panel.ncols();
-            let need = rows * ncols;
-            if panel_buf.len() < need {
-                panel_buf.resize(need, 0.0);
-            }
-            if out_buf.len() < need {
-                out_buf.resize(need, 0.0);
-            }
-            panel_buf[..need].fill(0.0);
-            for c in 0..ncols {
-                let base = c * rows;
-                for leg in chunk.panel.col(c) {
-                    panel_buf[base + leg.row] += leg.weight * xt[leg.index];
-                }
-            }
-            let x_view = MatRef::from_column_major_slice(&panel_buf[..need], rows, ncols);
-            let y_view = MatMut::from_column_major_slice_mut(&mut out_buf[..need], rows, ncols);
-            gemm(
-                y_view,
-                Accum::Replace,
-                if transpose { w.transpose() } else { w },
-                x_view,
-                1.0,
-                Par::Seq,
-            );
-            for c in 0..ncols {
-                let base = c * rows;
-                for leg in chunk.panel.col(c) {
-                    acc[leg.index] += leg.weight * out_buf[base + leg.row];
-                }
-            }
-        };
-        #[cfg(not(target_arch = "wasm32"))]
-        if !self.rings.is_empty() {
-            let stride = (self.rings.len() / (2 * rayon::current_num_threads()).max(1)).max(1);
-            let ring_sum: Vec<f64> = self
-                .rings
-                .par_chunks(stride)
-                .map(|batch| {
-                    let mut acc = vec![0.0; nt];
-                    let mut panel_buf = Vec::new();
-                    let mut out_buf = Vec::new();
-                    for chunk in batch {
-                        apply_ring_chunk(&mut acc, &mut panel_buf, &mut out_buf, chunk);
-                    }
-                    acc
-                })
-                .reduce(
-                    || vec![0.0; nt],
-                    |mut a, b| {
-                        for (dst, src) in a.iter_mut().zip(b) {
+                } else {
+                    let merged = (0..nb)
+                        .into_par_iter()
+                        .map(|b| {
+                            let mut acc = vec![vec![0.0_f64; nt]; k];
+                            run_bucket(&mut acc, b, nb);
+                            acc
+                        })
+                        .reduce_with(|mut a, b| {
+                            for (av, bv) in a.iter_mut().zip(b) {
+                                for (dst, src) in av.iter_mut().zip(bv) {
+                                    *dst += src;
+                                }
+                            }
+                            a
+                        })
+                        .expect("nb >= 2");
+                    for (y, pv) in ys.iter_mut().zip(merged) {
+                        for (dst, src) in y[np..].iter_mut().zip(pv) {
                             *dst += src;
                         }
-                        a
-                    },
-                );
-            for (dst, src) in yt_slice.iter_mut().zip(ring_sum) {
-                *dst += src;
-            }
-        }
-        #[cfg(target_arch = "wasm32")]
-        {
-            let mut panel_buf = Vec::new();
-            let mut out_buf = Vec::new();
-            for chunk in &self.rings {
-                apply_ring_chunk(yt_slice, &mut panel_buf, &mut out_buf, chunk);
-            }
-        }
-
-        // 7. `3p1h -> 3p1h` 3-body spectator contraction `-T_2(pq, hi) g(hj, p'q')` (allocation-free).
-        let mut mid = Vec::new();
-        for g in &self.three_body {
-            let (left, right) =
-                if transpose { (&g.hole_g, &g.hole_t) } else { (&g.hole_t, &g.hole_g) };
-            let nh = right.ncols();
-            mid.clear();
-            mid.resize(nh, 0.0);
-            for (row, &idx) in g.entries.iter().enumerate() {
-                let xv = xt[idx];
-                if xv != 0.0 {
-                    for (h, slot) in mid.iter_mut().enumerate() {
-                        *slot += right[(row, h)] * xv;
                     }
                 }
             }
-            for (row, &idx) in g.entries.iter().enumerate() {
-                let mut acc = 0.0;
-                for (h, &mv) in mid.iter().enumerate() {
-                    acc += left[(row, h)] * mv;
+            #[cfg(target_arch = "wasm32")]
+            {
+                let mut acc = vec![vec![0.0_f64; nt]; k];
+                run_bucket(&mut acc, 0, 1);
+                for (y, pv) in ys.iter_mut().zip(acc) {
+                    for (dst, src) in y[np..].iter_mut().zip(pv) {
+                        *dst += src;
+                    }
                 }
-                yt_slice[idx] -= acc;
             }
+            out.extend(ys);
         }
-
-        let _ = &self.pair_channel;
-        y
+        out
     }
 
     /// Bare `2p`-block eigenvalues (`H_{2p,2p}` symmetrized) in ascending order (Ha).
@@ -1486,7 +1710,7 @@ impl<'a> DeaHamiltonian<'a> {
         }
         let seeds: Vec<_> = guesses.iter().map(Vec::as_slice).collect();
         let extra_unit = seeds.len() < nroots;
-        let roots = solver::davidson_preconditioned_targeted(
+        let roots = solver::davidson_preconditioned_targeted_batch(
             &self.diagonal,
             nroots,
             tol,
@@ -1495,14 +1719,32 @@ impl<'a> DeaHamiltonian<'a> {
             &seeds,
             extra_unit,
             |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
-            |x| self.apply(x),
+            |xs| self.apply_batch(xs),
         )?;
         Ok(roots
             .into_iter()
             .map(|r| {
                 let mut right = r.vector;
                 let norm = solver::dot(&right, &right).sqrt();
-                right.iter_mut().for_each(|v| *v /= norm);
+                let inv_norm = 1.0 / norm;
+                right.iter_mut().for_each(|v| *v *= inv_norm);
+                let base_image = if !self.hole_self_energy.is_empty() {
+                    let mut hole_img = vec![0.0; self.dimension()];
+                    self.add_hole_self_energy_batch(
+                        &[right.as_slice()],
+                        std::slice::from_mut(&mut hole_img),
+                        false,
+                    );
+                    let mut bi = r.image;
+                    for (b, h) in bi.iter_mut().zip(&hole_img) {
+                        *b = (*b) * inv_norm - h;
+                    }
+                    Some(bi)
+                } else {
+                    let mut bi = r.image;
+                    bi.iter_mut().for_each(|b| *b *= inv_norm);
+                    Some(bi)
+                };
                 let p2 = &right[..np];
                 DeaRightRoot {
                     energy: r.omega,
@@ -1510,6 +1752,7 @@ impl<'a> DeaHamiltonian<'a> {
                     right,
                     sector: (self.j_tot, self.parity),
                     basis_key: self.hbar.key,
+                    base_image,
                 }
             })
             .collect())
@@ -1557,14 +1800,16 @@ impl<'a> DeaHamiltonian<'a> {
                     .unwrap_or(r.right.as_slice())
             })
             .collect();
-        let left = solver::davidson_preconditioned(
+        let left = solver::davidson_preconditioned_targeted_batch(
             &self.diagonal,
             nroots,
             tol,
+            None,
+            None,
             &guesses,
             false,
             |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
-            |x| self.apply_transpose(x),
+            |xs| self.apply_transpose_batch(xs),
         )?;
         self.biorthogonalize_left_roots(right, &left, tol)
     }
@@ -1614,49 +1859,6 @@ impl<'a> DeaHamiltonian<'a> {
         Ok(roots)
     }
 
-    #[allow(clippy::too_many_arguments)]
-    fn solve_left_targeted(
-        &self,
-        right: &[DeaRightRoot],
-        m_lo: usize,
-        m_hi: usize,
-        warm_left: &[Vec<f64>],
-        tol: f64,
-        evals_2p: &[f64],
-        evecs_2p: &Mat<f64>,
-    ) -> Result<Vec<DeaRoot>> {
-        let nroots = m_hi;
-        ensure!(m_lo < m_hi && m_hi <= right.len(), "invalid DEA left multiplet range");
-        self.validate_right_roots(&right[..nroots])?;
-        ensure!(nroots <= self.dimension(), "invalid DEA root count");
-        let guesses: Vec<&[f64]> = right[..nroots]
-            .iter()
-            .enumerate()
-            .map(|(i, r)| {
-                warm_left
-                    .get(i)
-                    .filter(|v| v.len() == self.dimension())
-                    .map(Vec::as_slice)
-                    .unwrap_or(r.right.as_slice())
-            })
-            .collect();
-        let defl_tol = 1e-3_f64.max(tol);
-        let root_tols: Vec<f64> =
-            (0..nroots).map(|k| if k >= m_lo { tol } else { defl_tol }).collect();
-        let left = solver::davidson_preconditioned_targeted(
-            &self.diagonal,
-            nroots,
-            tol,
-            None,
-            Some(&root_tols),
-            &guesses,
-            false,
-            |omega, r| self.precondition_block(evals_2p, evecs_2p, omega, r),
-            |x| self.apply_transpose(x),
-        )?;
-        self.biorthogonalize_left_roots(right[m_lo..m_hi].to_vec(), &left[m_lo..m_hi], tol)
-    }
-
     /// Polish each requested root index `idx` in `target_indices` to an exact root-consistent
     /// eigenpair `(L_idx, R_idx)` of `H_eff(omega = E_idx)` (matching the parent `(2p + 3p1h + 4p2h)`
     /// Hamiltonian eigenproblem when folded hole self-energy is active) using `initial_right` as
@@ -1676,6 +1878,8 @@ impl<'a> DeaHamiltonian<'a> {
             ensure!(idx < initial_right.len(), "DEA target root index {idx} out of range");
         }
         let (evals_2p, evecs_2p) = self.pair_eigen();
+        let mut right_cache = PersistentDavidson::new(false);
+        let mut left_cache = PersistentDavidson::new(true);
         let multiplet_range = |roots: &[DeaRightRoot], idx: usize| -> (usize, usize) {
             let mut lo = idx;
             while lo > 0 && (roots[lo].energy - roots[lo - 1].energy).abs() < 1e-4 {
@@ -1716,9 +1920,30 @@ impl<'a> DeaHamiltonian<'a> {
         let mut warm_left: Vec<Vec<f64>> = Vec::new();
         let mut out = Vec::with_capacity(target_indices.len());
         let defl_tol = 1e-3_f64.max(tol);
+        let mut seeded_right = false;
+        let dim = self.dimension();
+        fn right_guess_pair(r: &DeaRightRoot, dim: usize) -> (&[f64], Option<&[f64]>) {
+            let bi = r
+                .base_image
+                .as_deref()
+                .filter(|v| v.len() == dim && v.iter().all(|x| x.is_finite()));
+            (r.right.as_slice(), bi)
+        }
         for &idx in target_indices {
             let (m_lo, m_hi) = multiplet_range(initial_right, idx);
             let n_solve = m_hi;
+            if !seeded_right {
+                let guesses: Vec<(&[f64], Option<&[f64]>)> =
+                    initial_right.iter().map(|r| right_guess_pair(r, dim)).collect();
+                right_cache.seed(&guesses, n_solve, dim);
+                seeded_right = true;
+            } else {
+                let target_guesses: Vec<(&[f64], Option<&[f64]>)> =
+                    initial_right[m_lo..m_hi].iter().map(|r| right_guess_pair(r, dim)).collect();
+                let reset_guesses: Vec<(&[f64], Option<&[f64]>)> =
+                    initial_right[..n_solve].iter().map(|r| right_guess_pair(r, dim)).collect();
+                right_cache.seed_target(&target_guesses, &reset_guesses, n_solve, dim);
+            }
             let mut work_right: Vec<DeaRightRoot> = initial_right[..n_solve].to_vec();
 
             // Zero-matvec first-order Rayleigh-Schrödinger + secant prediction of the
@@ -1759,16 +1984,31 @@ impl<'a> DeaHamiltonian<'a> {
                 };
                 let root_tols: Vec<f64> =
                     (0..n_solve).map(|k| if k >= m_lo { step_tol } else { defl_tol }).collect();
-                work_right = self.solve_right_with_pair_eigen(
+                let ritz = right_cache.solve(
+                    self,
                     n_solve,
                     step_tol,
-                    None,
                     Some(&root_tols),
-                    &work_right,
-                    false,
                     &evals_2p,
                     &evecs_2p,
                 )?;
+                work_right = ritz
+                    .into_iter()
+                    .map(|r| {
+                        let mut right = r.vector;
+                        let norm = solver::dot(&right, &right).sqrt();
+                        right.iter_mut().for_each(|v| *v /= norm);
+                        let p2 = &right[..np];
+                        DeaRightRoot {
+                            energy: r.omega,
+                            two_particle_weight: solver::dot(p2, p2),
+                            right,
+                            sector: (self.j_tot, self.parity),
+                            basis_key: self.hbar.key,
+                            base_image: None,
+                        }
+                    })
+                    .collect();
                 let next = work_right[idx].energy;
                 let f = omega - next;
                 if step_tol <= tol && f.abs() <= tol * (1.0 + next.abs()) {
@@ -1811,14 +2051,27 @@ impl<'a> DeaHamiltonian<'a> {
                 converged,
                 "self-consistent DEA(4p2h) root #{idx} failed to converge at {omega:.8} Ha"
             );
-            let left_block = self.solve_left_targeted(
-                &work_right,
-                m_lo,
-                m_hi,
-                &warm_left,
+            let left_guesses: Vec<(&[f64], Option<&[f64]>)> = work_right[..n_solve]
+                .iter()
+                .enumerate()
+                .map(|(i, r)| {
+                    let g = warm_left
+                        .get(i)
+                        .filter(|v| v.len() == dim)
+                        .map(Vec::as_slice)
+                        .unwrap_or(r.right.as_slice());
+                    (g, None)
+                })
+                .collect();
+            left_cache.seed_target(&left_guesses[m_lo..m_hi], &left_guesses, n_solve, dim);
+            let left_tols: Vec<f64> =
+                (0..n_solve).map(|k| if k >= m_lo { tol } else { defl_tol }).collect();
+            let left_ritz =
+                left_cache.solve(self, n_solve, tol, Some(&left_tols), &evals_2p, &evecs_2p)?;
+            let left_block = self.biorthogonalize_left_roots(
+                work_right[m_lo..m_hi].to_vec(),
+                &left_ritz[m_lo..m_hi],
                 tol,
-                &evals_2p,
-                &evecs_2p,
             )?;
             if warm_left.len() < m_hi {
                 warm_left.resize_with(m_hi, Vec::new);
@@ -1848,11 +2101,415 @@ impl<'a> DeaHamiltonian<'a> {
     }
 }
 
-fn push_csr_chunks<K1: Copy + Ord, K2: Copy + Ord, Out>(
+/// Persistent Davidson Krylov subspace caching `base_images[j] = H_base * basis[j]` across
+/// `omega` updates in `solve_roots_consistent`.
+struct PersistentDavidson {
+    basis: Vec<Vec<f64>>,
+    base_images: Vec<Vec<f64>>,
+    projected_base: Mat<f64>,
+    filled_base: usize,
+    transpose: bool,
+    restarts: usize,
+}
+
+impl PersistentDavidson {
+    fn new(transpose: bool) -> Self {
+        Self {
+            basis: Vec::new(),
+            base_images: Vec::new(),
+            projected_base: Mat::zeros(0, 0),
+            filled_base: 0,
+            transpose,
+            restarts: 0,
+        }
+    }
+
+    fn max_subspace(nroots: usize, dim: usize) -> usize {
+        (3 * nroots + 12).max(28).min(dim)
+    }
+
+    fn seed(&mut self, guesses: &[(&[f64], Option<&[f64]>)], nroots: usize, dim: usize) {
+        let max_subspace = Self::max_subspace(nroots, dim);
+        self.seed_inner(guesses, max_subspace, 1e-13);
+    }
+
+    fn seed_target(
+        &mut self,
+        targets: &[(&[f64], Option<&[f64]>)],
+        reset_guesses: &[(&[f64], Option<&[f64]>)],
+        nroots: usize,
+        dim: usize,
+    ) {
+        let max_subspace = Self::max_subspace(nroots, dim);
+        let min_rel = if self.basis.len() >= nroots { 1e-8 } else { 1e-13 };
+        let missing = self.count_unspanned(targets, min_rel);
+        if missing == 0 {
+            return;
+        }
+        if self.basis.len() + missing > max_subspace {
+            self.basis.clear();
+            self.base_images.clear();
+            self.filled_base = 0;
+            self.restarts = 0;
+            self.seed_inner(reset_guesses, max_subspace, 1e-13);
+            return;
+        }
+        self.seed_inner(targets, max_subspace, min_rel);
+    }
+
+    fn count_unspanned(&self, guesses: &[(&[f64], Option<&[f64]>)], min_rel: f64) -> usize {
+        let mut temp: Vec<Vec<f64>> = Vec::new();
+        for &(v, _) in guesses {
+            let mut q = v.to_vec();
+            let initial = solver::norm(&q);
+            if !initial.is_finite() || initial == 0.0 {
+                continue;
+            }
+            for _ in 0..2 {
+                for u in self.basis.iter().chain(&temp) {
+                    let w = solver::dot(&q, u);
+                    solver::axpy(&mut q, -w, u);
+                }
+            }
+            let len = solver::norm(&q);
+            if len.is_finite() && len > min_rel * initial {
+                let inv = 1.0 / len;
+                q.iter_mut().for_each(|x| *x *= inv);
+                temp.push(q);
+            }
+        }
+        temp.len()
+    }
+
+    fn seed_inner(
+        &mut self,
+        guesses: &[(&[f64], Option<&[f64]>)],
+        max_subspace: usize,
+        min_rel: f64,
+    ) {
+        let mut fallback: Vec<Vec<f64>> = Vec::new();
+        for &(v, bi_opt) in guesses {
+            if self.basis.len() + fallback.len() >= max_subspace {
+                break;
+            }
+            if let (Some(bi), true) = (bi_opt, self.base_images.len() == self.basis.len()) {
+                let mut q = v.to_vec();
+                let mut bq = bi.to_vec();
+                let initial = solver::norm(&q);
+                if !initial.is_finite() || initial == 0.0 {
+                    continue;
+                }
+                for _ in 0..2 {
+                    for (u, bu) in self.basis.iter().zip(&self.base_images) {
+                        let w = solver::dot(&q, u);
+                        solver::axpy(&mut q, -w, u);
+                        solver::axpy(&mut bq, -w, bu);
+                    }
+                }
+                let len = solver::norm(&q);
+                if !len.is_finite() || len <= min_rel * initial {
+                    continue;
+                }
+                let inv = 1.0 / len;
+                q.iter_mut().for_each(|x| *x *= inv);
+                if len >= 0.05 * initial {
+                    bq.iter_mut().for_each(|x| *x *= inv);
+                    self.basis.push(q);
+                    self.base_images.push(bq);
+                } else {
+                    fallback.push(q);
+                }
+            } else {
+                fallback.push(v.to_vec());
+            }
+        }
+        for v in fallback {
+            if self.basis.len() >= max_subspace {
+                break;
+            }
+            if let Some(q) = ortho_vec_tol(v, &self.basis, min_rel) {
+                self.basis.push(q);
+            }
+        }
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn solve(
+        &mut self,
+        ham: &DeaHamiltonian<'_>,
+        nroots: usize,
+        tol: f64,
+        root_tols: Option<&[f64]>,
+        evals_2p: &[f64],
+        evecs_2p: &Mat<f64>,
+    ) -> Result<Vec<crate::dcb::davidson::Ritz>> {
+        let dim = ham.dimension();
+        let np = ham.pairs.len();
+        let max_subspace = Self::max_subspace(nroots, dim);
+        if self.basis.len() < nroots {
+            let mut order: Vec<usize> = (0..dim).collect();
+            order.sort_by(|&a, &b| ham.diagonal[a].total_cmp(&ham.diagonal[b]));
+            for &k in &order {
+                if self.basis.len() >= nroots.min(max_subspace) {
+                    break;
+                }
+                let mut u = vec![0.0; dim];
+                u[k] = 1.0;
+                if let Some(q) = ortho_vec(u, &self.basis) {
+                    self.basis.push(q);
+                }
+            }
+        }
+
+        let has_sigma = !ham.hole_self_energy.is_empty();
+        // Store only the `3p1h` slice `Sigma(omega) * basis[j][np..]` locally during this solve so
+        // full-dimension `images` are never duplicated across `right_cache` and `left_cache`.
+        let mut sigma_images: Vec<Vec<f64>> = Vec::new();
+        let mut projected = Mat::<f64>::zeros(max_subspace, max_subspace);
+        let mut filled = 0usize;
+        let mut last = f64::INFINITY;
+        let mut checked_drift = false;
+
+        let combine = |vecs: &[Vec<f64>], coeff: &[f64]| -> Vec<f64> {
+            let mut out = vec![0.0; dim];
+            for (b, &c) in vecs.iter().zip(coeff) {
+                solver::axpy(&mut out, c, b);
+            }
+            out
+        };
+
+        for _ in 0..200 {
+            if self.base_images.len() < self.basis.len() {
+                let pending: Vec<&[f64]> =
+                    self.basis[self.base_images.len()..].iter().map(Vec::as_slice).collect();
+                let mut new_base = ham.action_base_batch(&pending, self.transpose);
+                self.base_images.append(&mut new_base);
+            }
+            let m = self.basis.len();
+            if m > self.projected_base.nrows() {
+                let new_cap = m.max(max_subspace);
+                let mut grown = Mat::<f64>::zeros(new_cap, new_cap);
+                for j in 0..self.filled_base {
+                    for i in 0..self.filled_base {
+                        grown[(i, j)] = self.projected_base[(i, j)];
+                    }
+                }
+                self.projected_base = grown;
+            }
+            for j in 0..m {
+                let start = if j < self.filled_base { self.filled_base } else { 0 };
+                for i in start..m {
+                    self.projected_base[(i, j)] = solver::dot(&self.basis[i], &self.base_images[j]);
+                }
+            }
+            self.filled_base = m;
+
+            if has_sigma && sigma_images.len() < m {
+                let pending: Vec<&[f64]> =
+                    self.basis[sigma_images.len()..m].iter().map(Vec::as_slice).collect();
+                let mut new_sig = ham.hole_self_energy_3p_batch(&pending, self.transpose);
+                sigma_images.append(&mut new_sig);
+            }
+
+            if m > projected.nrows() {
+                let mut grown = Mat::<f64>::zeros(m, m);
+                for j in 0..filled {
+                    for i in 0..filled {
+                        grown[(i, j)] = projected[(i, j)];
+                    }
+                }
+                projected = grown;
+            }
+            for j in 0..m {
+                let start = if j < filled { filled } else { 0 };
+                for i in start..m {
+                    let mut v = self.projected_base[(i, j)];
+                    if has_sigma {
+                        v += solver::dot(&self.basis[i][np..], &sigma_images[j]);
+                    }
+                    projected[(i, j)] = v;
+                }
+            }
+            filled = m;
+            let matrix = projected.submatrix(0, 0, m, m);
+            ensure!(
+                (0..m).all(|i| (0..m).all(|j| matrix[(i, j)].is_finite())),
+                "nonfinite persistent DEA Davidson projection"
+            );
+            let eig = matrix
+                .eigen(Par::Seq)
+                .map_err(|e| anyhow::anyhow!("DEA Ritz diagonalization failed: {e:?}"))?;
+            let mut ids: Vec<usize> = (0..m)
+                .filter(|&j| eig.S()[j].im.abs() < tol.max(1e-12) && eig.S()[j].re.is_finite())
+                .collect();
+            ids.sort_by(|&a, &b| eig.S()[a].re.total_cmp(&eig.S()[b].re));
+
+            let mut roots = Vec::with_capacity(nroots);
+            let mut corrections = Vec::new();
+            let mut coefficients = Vec::new();
+            last = 0.0;
+            let mut all_converged = true;
+            for (idx, k) in ids.into_iter().take(nroots).enumerate() {
+                let omega = eig.S()[k].re;
+                let col = eig.U().col(k);
+                let pivot = (0..m)
+                    .max_by(|&a, &b| col[a].norm_sqr().total_cmp(&col[b].norm_sqr()))
+                    .unwrap();
+                let phase = col[pivot].conj() / col[pivot].norm();
+                let coeff: Vec<f64> = (0..m).map(|i| (col[i] * phase).re).collect();
+                let vector = combine(&self.basis, &coeff);
+                let mut image = combine(&self.base_images, &coeff);
+                if has_sigma {
+                    let img_3p = &mut image[np..];
+                    for (sb, &c) in sigma_images.iter().zip(&coeff) {
+                        solver::axpy(img_3p, c, sb);
+                    }
+                }
+                let mut residual = image.clone();
+                solver::axpy(&mut residual, -omega, &vector);
+                let err = solver::norm(&residual);
+                ensure!(err.is_finite(), "nonfinite persistent DEA Ritz residual");
+                let root_tol = root_tols.and_then(|t| t.get(idx).copied()).unwrap_or(tol);
+                last = last.max(err);
+                coefficients.push(coeff);
+                if err > root_tol {
+                    all_converged = false;
+                    ham.precondition_block(evals_2p, evecs_2p, omega, &mut residual);
+                    corrections.push(residual);
+                }
+                roots.push(crate::dcb::davidson::Ritz { omega, vector, image });
+            }
+            if roots.len() == nroots && all_converged {
+                // Verify true full-operator residuals once if cached base images were rotated.
+                if self.restarts > 0 && !checked_drift {
+                    let vec_refs: Vec<&[f64]> = roots.iter().map(|r| r.vector.as_slice()).collect();
+                    let true_imgs = ham.action_batch(&vec_refs, self.transpose);
+                    let mut drifted = false;
+                    for (idx, (r, t_img)) in roots.iter().zip(&true_imgs).enumerate() {
+                        let mut res = t_img.clone();
+                        solver::axpy(&mut res, -r.omega, &r.vector);
+                        let err = solver::norm(&res);
+                        let root_tol = root_tols.and_then(|t| t.get(idx).copied()).unwrap_or(tol);
+                        if err > root_tol {
+                            drifted = true;
+                            break;
+                        }
+                    }
+                    if drifted {
+                        let mut fresh: Vec<Vec<f64>> = Vec::with_capacity(roots.len());
+                        for r in roots {
+                            if let Some(q) = ortho_vec(r.vector, &fresh) {
+                                fresh.push(q);
+                            }
+                        }
+                        if fresh.len() < nroots {
+                            let mut order: Vec<usize> = (0..dim).collect();
+                            order.sort_by(|&a, &b| ham.diagonal[a].total_cmp(&ham.diagonal[b]));
+                            for &k in &order {
+                                if fresh.len() >= nroots.min(max_subspace) {
+                                    break;
+                                }
+                                let mut u = vec![0.0; dim];
+                                u[k] = 1.0;
+                                if let Some(q) = ortho_vec(u, &fresh) {
+                                    fresh.push(q);
+                                }
+                            }
+                        }
+                        self.basis = fresh;
+                        self.base_images.clear();
+                        self.filled_base = 0;
+                        sigma_images.clear();
+                        filled = 0;
+                        self.restarts = 0;
+                        checked_drift = true;
+                        continue;
+                    }
+                }
+                return Ok(roots);
+            }
+            if m == dim {
+                anyhow::bail!(
+                    "persistent DEA Davidson has {} real roots, requested {nroots}, residual {last:e}",
+                    roots.len()
+                );
+            }
+            if m + corrections.len() > max_subspace || m >= max_subspace {
+                let mut rotation: Vec<Vec<f64>> = Vec::new();
+                for c in coefficients {
+                    if let Some(v) = ortho_vec(c, &rotation) {
+                        rotation.push(v);
+                    }
+                }
+                let new_basis: Vec<Vec<f64>> =
+                    rotation.iter().map(|v| combine(&self.basis, v)).collect();
+                let new_base: Vec<Vec<f64>> =
+                    rotation.iter().map(|v| combine(&self.base_images, v)).collect();
+                self.basis = new_basis;
+                self.base_images = new_base;
+                self.filled_base = 0;
+                sigma_images.clear();
+                filled = 0;
+                self.restarts += 1;
+            }
+            let before = self.basis.len();
+            for c in corrections {
+                if let Some(v) = ortho_vec(c, &self.basis) {
+                    self.basis.push(v);
+                }
+                if self.basis.len() >= max_subspace {
+                    break;
+                }
+            }
+            if before == self.basis.len() {
+                let mut order: Vec<usize> = (0..dim).collect();
+                order.sort_by(|&a, &b| ham.diagonal[a].total_cmp(&ham.diagonal[b]));
+                if let Some(v) = order.into_iter().find_map(|k| {
+                    let mut u = vec![0.0; dim];
+                    u[k] = 1.0;
+                    ortho_vec(u, &self.basis)
+                }) {
+                    self.basis.push(v);
+                } else {
+                    anyhow::bail!("persistent DEA Davidson stagnated at residual {last:e}");
+                }
+            }
+        }
+        anyhow::bail!("persistent DEA Davidson exceeded 200 iterations, residual {last:e}")
+    }
+}
+
+fn ortho_vec(x: Vec<f64>, basis: &[Vec<f64>]) -> Option<Vec<f64>> {
+    ortho_vec_tol(x, basis, 1e-13)
+}
+
+fn ortho_vec_tol(mut x: Vec<f64>, basis: &[Vec<f64>], min_rel: f64) -> Option<Vec<f64>> {
+    let initial = solver::norm(&x);
+    if !initial.is_finite() || initial == 0.0 {
+        return None;
+    }
+    for _ in 0..2 {
+        for b in basis {
+            let w = solver::dot(&x, b);
+            solver::axpy(&mut x, -w, b);
+        }
+    }
+    let len = solver::norm(&x);
+    if !len.is_finite() || len <= min_rel * initial {
+        return None;
+    }
+    x.iter_mut().for_each(|v| *v /= len);
+    Some(x)
+}
+
+fn push_csr_chunks<K1: Copy + Ord + Send, K2: Copy + Ord + Send, Out>(
     mut flat: Vec<(K1, K2, PanelLeg)>,
     max_cols: usize,
     mut emit: impl FnMut(K1, CsrPanel) -> Out,
 ) -> Vec<Out> {
+    #[cfg(not(target_arch = "wasm32"))]
+    flat.par_sort_unstable_by_key(|&(k1, k2, _)| (k1, k2));
+    #[cfg(target_arch = "wasm32")]
     flat.sort_unstable_by_key(|&(k1, k2, _)| (k1, k2));
     let mut out = Vec::new();
     let mut i = 0;
@@ -2099,7 +2756,6 @@ fn plan_three_body(
 fn plan_coupling_2p_3p1h(
     h: &RadialHBar<'_>,
     pairs: &[DeaPair],
-    pair_index: &HashMap<(usize, usize), usize>,
     triples_basis: &[Triple],
     triples_vec: &[DeaTriple],
     j_tot: usize,
@@ -2107,6 +2763,12 @@ fn plan_coupling_2p_3p1h(
     let cs = h.cs;
     let jf = j_tot as f64;
     let np = pairs.len();
+    let n_orb = cs.orbs.len();
+    let mut pair_lut = vec![usize::MAX; n_orb * n_orb];
+    for (idx, p) in pairs.iter().enumerate() {
+        pair_lut[p.a * n_orb + p.b] = idx;
+    }
+    let mut rec_cache: HashMap<(usize, usize, i32, usize, usize), f64> = HashMap::new();
     let mut exc_cols: Vec<Vec<(usize, f64)>> = vec![Vec::new(); np];
     let mut dexc_cols: Vec<Vec<(usize, f64)>> = vec![Vec::new(); np];
 
@@ -2116,17 +2778,20 @@ fn plan_coupling_2p_3p1h(
         let jp = 0.5 * f64::from(t.j2);
         let oi = &cs.orbs[dt.i];
         let ji = oi.j;
+        let ji2 = (2.0 * ji).round() as usize;
         for peel in &t.peel {
             let r = peel.spectator;
             let or = &cs.orbs[r];
             let jr = or.j;
+            let jr2 = (2.0 * jr).round() as usize;
             let j_pq = peel.j as f64;
 
             // (a) 1-body `F(i, r)` (`3p1h -> 2p`): requires `kappa_r == kappa_i` and `j_pq == J`.
             if peel.j == j_tot && or.kappa == oi.kappa {
                 let f_ir = h.f(dt.i, r);
                 if f_ir != 0.0 {
-                    if let Some(&p_idx) = pair_index.get(&(peel.p, peel.q)) {
+                    let p_idx = pair_lut[peel.p * n_orb + peel.q];
+                    if p_idx != usize::MAX {
                         let c1 = phase(jf + jr - jp) * hat(jp) / hat(jf);
                         push_sorted_acc(&mut dexc_cols[p_idx], t_idx, peel.weight * c1 * f_ir);
                     }
@@ -2142,10 +2807,13 @@ fn plan_coupling_2p_3p1h(
                     continue;
                 }
                 let jx = ox0.j;
+                let jx2 = (2.0 * jx).round() as usize;
                 if !triangle(j_pq, ji, jx) || !triangle(jr, jx, jf) {
                     continue;
                 }
-                let rec = recouple_pair_hole(j_pq, jr, jp, ji, jf, jx);
+                let rec = *rec_cache
+                    .entry((peel.j, jr2, t.j2, ji2, jx2))
+                    .or_insert_with(|| recouple_pair_hole(j_pq, jr, jp, ji, jf, jx));
                 if rec.abs() < 1e-16 {
                     continue;
                 }
@@ -2162,9 +2830,10 @@ fn plan_coupling_2p_3p1h(
                     } else {
                         (x, r, -phase(jr + jx - jf))
                     };
-                    let Some(&p_idx) = pair_index.get(&(a, b)) else {
+                    let p_idx = pair_lut[a * n_orb + b];
+                    if p_idx == usize::MAX {
                         continue;
-                    };
+                    }
                     let (exc_v, _) = h.mixed.attachment(peel.j, peel.p, peel.q, dt.i, x);
                     let dexc_v = h.mixed.g_ov_vv(peel.j, dt.i, x, peel.p, peel.q);
                     let w = base_w * pair_w;
@@ -2187,13 +2856,13 @@ fn plan_coupling_2p_3p1h(
 
     // 2. 3-body `2p -> 3p1h`: `-\sum_m T_2(pq, im) g_ov_vv(J, m, r, d, e)` factored through `(m, r)`.
     let mut mr_list: Vec<(usize, usize)> = Vec::new();
-    let mut mr_index: HashMap<(usize, usize), usize> = HashMap::new();
+    let mut mr_lut = vec![usize::MAX; n_orb * n_orb];
     let par_j = pairs.first().map_or(0, |p| (cs.orbs[p.a].l + cs.orbs[p.b].l) % 2);
     for &m in &cs.core_indices {
         for &r in &cs.virt_indices {
             let (om, or) = (&cs.orbs[m], &cs.orbs[r]);
             if (om.l + or.l) % 2 == par_j && triangle(om.j, or.j, jf) {
-                mr_index.insert((m, r), mr_list.len());
+                mr_lut[m * n_orb + r] = mr_list.len();
                 mr_list.push((m, r));
             }
         }
@@ -2208,14 +2877,17 @@ fn plan_coupling_2p_3p1h(
         let t = &triples_basis[dt.triple];
         let jp = 0.5 * f64::from(t.j2);
         let ji = cs.orbs[dt.i].j;
+        let ji2 = (2.0 * ji).round() as usize;
         for peel in &t.peel {
             let r = peel.spectator;
             let jr = cs.orbs[r].j;
+            let jr2 = (2.0 * jr).round() as usize;
             let j_pq = peel.j as f64;
             for &m in &cs.core_indices {
-                let Some(&mr) = mr_index.get(&(m, r)) else {
+                let mr = mr_lut[m * n_orb + r];
+                if mr == usize::MAX {
                     continue;
-                };
+                }
                 let jm = cs.orbs[m].j;
                 if !triangle(ji, jm, j_pq)
                     || (cs.orbs[dt.i].l + cs.orbs[m].l) % 2
@@ -2227,7 +2899,10 @@ fn plan_coupling_2p_3p1h(
                 if t2 == 0.0 {
                     continue;
                 }
-                let rec = recouple_pair_hole(j_pq, jr, jp, ji, jf, jm);
+                let jm2 = (2.0 * jm).round() as usize;
+                let rec = *rec_cache
+                    .entry((peel.j, jr2, t.j2, ji2, jm2))
+                    .or_insert_with(|| recouple_pair_hole(j_pq, jr, jp, ji, jf, jm));
                 let ea_fac = phase(j_pq + ji - jm + 1.0) * hat(j_pq) / hat(jm);
                 let swap_rm = -phase(jm + jr - jf);
                 let swap_mi = -phase(ji + jm - j_pq);
