@@ -23,7 +23,10 @@ fn test_dcb_cc_report_and_error_contract() {
     assert_eq!(report["method"], serde_json::json!(["ccsd"]));
     assert_eq!(report["mass_number"].as_u64(), Some(mass.parse().unwrap()));
     assert_eq!(report["recoil_mode"], "RelativisticShabaev");
-    assert!((report["recoil_mass_amu"].as_f64().unwrap() - 7.016_003_434).abs() < 1e-5);
+    let expected_li_mass = fugu::DcbConfig::standard(3, Some(7), 1).nuclear_mass_amu;
+    #[cfg(feature = "embedded-data")]
+    assert!((expected_li_mass - 7.016_003_434).abs() < 1e-5);
+    assert!((report["recoil_mass_amu"].as_f64().unwrap() - expected_li_mass).abs() < 1e-12);
     assert_eq!(report["n_fno"], 2);
     let no_recoil_cc = run_json(&[
         "dcb",
@@ -136,7 +139,12 @@ fn test_dcb_cc_c6_budget_failure_and_recovery() {
     let report = run_json(base);
     assert_eq!(report["method"], serde_json::json!(["ccsd", "ccsd_response", "casimir_polder"]));
     assert_eq!(report["basis"]["recoil"], "RelativisticShabaev");
-    assert!((report["basis"]["recoil_mass_amu"].as_f64().unwrap() - 4.0026).abs() < 1e-3);
+    let expected_he_mass = fugu::DcbConfig::standard(2, Some(4), 0).nuclear_mass_amu;
+    #[cfg(feature = "embedded-data")]
+    assert!((expected_he_mass - 4.0026).abs() < 1e-3);
+    assert!(
+        (report["basis"]["recoil_mass_amu"].as_f64().unwrap() - expected_he_mass).abs() < 1e-12
+    );
     assert_eq!(report["atom1"], report["atom2"]);
     let atom = &report["atom1"];
     // For two electrons EE-EOM and CCSD response agree in the same basis.
