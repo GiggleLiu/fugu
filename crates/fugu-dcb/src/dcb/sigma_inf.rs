@@ -628,6 +628,11 @@ impl SigmaInfEngine {
 
     /// Build the Feynman all-order screening engine reusing an already-constructed `CoulombSpace`.
     pub fn build_from_cs(df: &DiracFockAtom, cs: CoulombSpace, cfg: SigmaInfConfig) -> Self {
+        assert_eq!(
+            cs.breit_mode(),
+            crate::dcb::breit::BreitMode::None,
+            "SigmaInfEngine screening requires a Coulomb-only CoulombSpace (BreitMode::None)"
+        );
         let max_l_present = cs.orbs.iter().map(|o| o.l).max().unwrap_or(0);
         let k_coul_max = (2 * max_l_present).min(cs.k_max);
 

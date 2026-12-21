@@ -119,3 +119,55 @@ fn test_tier1_ion_be_plus_and_frozen_deep_core_cutoff() {
         "23Na (frozen 1s) I(3s) = {i_s_na:.2} cm^-1 (NIST 41449.45)"
     );
 }
+
+#[test]
+fn test_beryllium_correlated_breit_fine_structure_matches_nist() {
+    use fugu::dcb::breit::BreitMode;
+    use fugu::dcb::qed::QedConfig;
+    use fugu::{compute_cc_properties, CcConfig};
+
+    let make_cfg = |breit| CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 2,
+        n_fno: 6,
+        n_spans: 28,
+        r_max: Some(32.0),
+        core_min_energy_au: -50.0,
+        breit,
+        qed: QedConfig::none(),
+        include_polarizability: false,
+        use_dea: true,
+        ..Default::default()
+    };
+    let intervals = |breit| -> [f64; 2] {
+        let rep = compute_cc_properties(&make_cfg(breit)).expect("Be DEA-CCSD");
+        let energy = |j: f64| {
+            rep.states
+                .iter()
+                .find(|s| s.parity == 1 && (s.j - j).abs() < 1e-6 && s.root_index == 0)
+                .expect("3P_J root")
+                .energy_cm
+        };
+        [energy(1.0) - energy(0.0), energy(2.0) - energy(1.0)]
+    };
+
+    let coulomb = intervals(BreitMode::None);
+    let full = intervals(BreitMode::FullStaticBreit);
+    // NIST Be I 2s2p 3P intervals: 3P1-3P0 = 0.645 cm^-1, 3P2-3P1 = 2.345 cm^-1 (ratio 3.636).
+    let experiment = [0.645, 2.345];
+    for i in 0..2 {
+        assert!(
+            (full[i] - experiment[i]).abs() < (coulomb[i] - experiment[i]).abs(),
+            "interval {i}: full Breit {:.4} should improve on Coulomb {:.4} (NIST {:.4})",
+            full[i],
+            coulomb[i],
+            experiment[i]
+        );
+    }
+    let ratio = full[1] / full[0];
+    assert!(
+        (ratio - 3.636).abs() < 0.35,
+        "Be 2s2p 3P non-Lande ratio = {ratio:.3} (NIST 3.636, pure Lande 2.000)"
+    );
+}

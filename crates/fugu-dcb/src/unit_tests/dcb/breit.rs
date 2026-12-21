@@ -721,3 +721,46 @@ fn test_correlated_breit_heavy_atom_valence_accuracy() {
         "heavy-atom Breit error too large: max_abs={max_abs_err:.3e}, max_rel={max_rel_err:.3e}"
     );
 }
+
+#[test]
+fn test_coulomb_only_b_factor_and_sigma_inf_guard() {
+    use crate::dcb::all_order::{CoulombSpace, LccsdConfig};
+    use crate::dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
+    use crate::dcb::slater_oracle::breit_fixture;
+
+    let (df, cs_breit, cfg) = breit_fixture(3, 7, 2, 2, 5, BreitMode::FullStaticBreit);
+    let cs_coul = CoulombSpace::build(
+        &df,
+        &LccsdConfig { breit_mode: BreitMode::None, k_max: 4, ..cfg.clone() },
+    );
+    // `rank(k)` and `b_factor(k, p, q)` must expose strictly pure-Coulomb factors (never signed Breit).
+    for k in 0..=4 {
+        assert_eq!(cs_breit.rank(k), cs_coul.rank(k));
+        for a in 0..cs_breit.orbs.len() {
+            for c in 0..cs_breit.orbs.len() {
+                assert_eq!(
+                    cs_breit.b_factor(k, a, c).is_some(),
+                    cs_coul.b_factor(k, a, c).is_some()
+                );
+                if let (Some(ub), Some(uc)) =
+                    (cs_breit.b_factor(k, a, c), cs_coul.b_factor(k, a, c))
+                {
+                    assert_eq!(ub.len(), cs_coul.rank(k));
+                    let dot_b: f64 = ub.iter().zip(ub).map(|(x, y)| x * y).sum();
+                    let dot_c: f64 = uc.iter().zip(uc).map(|(x, y)| x * y).sum();
+                    assert!(
+                        (dot_b - dot_c).abs() < 1e-12,
+                        "k={k} ({a},{c}): b_factor dot {dot_b} != Coulomb {dot_c}"
+                    );
+                }
+            }
+        }
+    }
+    assert_eq!(cs_breit.rank(5), 0);
+
+    // Screening consumers that assume positive-definite Coulomb-only spaces must reject Breit spaces.
+    let res = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _ = SigmaInfEngine::build_from_cs(&df, cs_breit, SigmaInfConfig::default());
+    }));
+    assert!(res.is_err(), "SigmaInfEngine::build_from_cs must reject Breit-enabled CoulombSpace");
+}

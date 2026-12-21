@@ -260,13 +260,12 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
     let orbitals = occupied_orbitals
         .saturating_add(channels.saturating_mul(retained.saturating_add(1).max(24)));
     let product = |dims: &[u64]| dims.iter().copied().fold(8u64, u64::saturating_mul);
-    let radial_kernels = match cfg.breit {
-        BreitMode::None => channels,
-        BreitMode::GauntOnly => channels.saturating_add(2),
-        BreitMode::FullStaticBreit => channels.saturating_mul(2).saturating_add(3),
-    };
-    let radial_bytes = product(&[radial_kernels, grid_points, grid_points]);
-    let factor_bytes = product(&[channels, orbitals, orbitals, grid_points]);
+    let (radial_bytes, factor_bytes) = super::dispersion::estimate_radial_and_factor_bytes(
+        cfg.breit,
+        channels,
+        grid_points,
+        orbitals,
+    );
     let retained_virtuals = active_channels.saturating_mul(retained);
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
     let hole_ranks = 2 * occupied_l as u64 + 2;

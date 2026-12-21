@@ -3,10 +3,21 @@
 use super::*;
 use crate::dcb::breit::{gaunt_reduced_spinor_ang, spinor_phase_sl, BreitMode};
 use crate::linalg::{
-    mat_col_as_slice, mat_col_as_slice_mut, matmul_tr_a, matmul_tr_b, symmetric_eigen,
+    mat_col_as_slice, mat_col_as_slice_mut, matmul, matmul_tr_a, matmul_tr_a_add, matmul_tr_b,
+    matmul_tr_b_add, symmetric_eigen,
 };
 
 type BFactorTable = Vec<Option<Vec<f64>>>;
+type KappaBlockMap = BTreeMap<(i32, i32), Mat<f64>>;
+
+/// Lazily-constructed virtual-virtual compressed factor matrices for bare LCCSD / Bloch PP ladders.
+/// Nonlinear CCSD builds its own `T1CoulombFactors` and FNO/CBS spaces never read bare `b_vv`,
+/// so deferring this avoids allocating hundreds of MB of unused VV matrices on uncontracted spaces.
+pub(super) struct VvPacked {
+    pub(super) ranks_vv: Vec<usize>,
+    pub(super) b_vv_col: Vec<KappaBlockMap>,
+    pub(super) b_vv_row: Vec<KappaBlockMap>,
+}
 
 #[inline]
 pub(crate) fn signed_dot(r_pos: usize, u: &[f64], v: &[f64]) -> f64 {
@@ -53,49 +64,76 @@ pub(crate) fn signed_matmul_tr_a_add(
     }
 }
 
+fn normalize_columns_in_place(mat: &mut Mat<f64>) {
+    for c in 0..mat.ncols() {
+        let col = mat_col_as_slice_mut(mat, c);
+        let norm = col.iter().map(|x| x * x).sum::<f64>().sqrt();
+        if norm > 1.0e-30 {
+            for x in col {
+                *x /= norm;
+            }
+        } else {
+            col.fill(0.0);
+        }
+    }
+}
+
+fn basis_from_gram(gram: &Mat<f64>, tol: f64) -> Mat<f64> {
+    if gram.nrows() == 0 {
+        return Mat::zeros(0, 0);
+    }
+    let (eig, vecs) = symmetric_eigen(gram);
+    let cutoff = eig.iter().copied().fold(0.0_f64, f64::max) * tol;
+    let mut kept: Vec<_> = (0..eig.len()).filter(|&i| eig[i] > cutoff).collect();
+    kept.sort_by(|&a, &b| eig[b].total_cmp(&eig[a]));
+    Mat::from_fn(gram.nrows(), kept.len(), |r, c| vecs[(r, kept[c])])
+}
+
 fn project_pair_rows(factors: &Mat<f64>, tol: f64, normalize: bool) -> Mat<f64> {
     if factors.nrows() == 0 || factors.ncols() == 0 {
         return Mat::zeros(0, factors.ncols());
     }
     // For small active spaces the pair Gram is substantially smaller than the radial Gram.
     let pair_gram = !normalize && factors.ncols() < factors.nrows();
-    let gram = if pair_gram {
-        matmul_tr_a(factors, factors)
-    } else if normalize {
-        let mut normalized = factors.clone();
-        for c in 0..normalized.ncols() {
-            let col = mat_col_as_slice_mut(&mut normalized, c);
-            let norm = col.iter().map(|x| x * x).sum::<f64>().sqrt();
-            if norm > 1.0e-30 {
-                for x in col {
-                    *x /= norm;
-                }
-            } else {
-                col.fill(0.0);
-            }
-        }
-        matmul_tr_b(&normalized, &normalized)
-    } else {
-        matmul_tr_b(factors, factors)
-    };
-    let (eig, vecs) = symmetric_eigen(&gram);
-    let cutoff = eig.iter().copied().fold(0.0_f64, f64::max) * tol;
-    let mut kept: Vec<_> = (0..eig.len()).filter(|&i| eig[i] > cutoff).collect();
-    kept.sort_by(|&a, &b| eig[b].total_cmp(&eig[a]));
-    if kept.is_empty() {
-        return Mat::zeros(0, factors.ncols());
-    }
     if pair_gram {
+        let gram = matmul_tr_a(factors, factors);
+        let (eig, vecs) = symmetric_eigen(&gram);
+        let cutoff = eig.iter().copied().fold(0.0_f64, f64::max) * tol;
+        let mut kept: Vec<_> = (0..eig.len()).filter(|&i| eig[i] > cutoff).collect();
+        kept.sort_by(|&a, &b| eig[b].total_cmp(&eig[a]));
         return Mat::from_fn(kept.len(), factors.ncols(), |r, c| {
             vecs[(c, kept[r])] * eig[kept[r]].sqrt()
         });
     }
-    let basis = Mat::from_fn(factors.nrows(), kept.len(), |r, c| vecs[(r, kept[c])]);
+    let gram = if normalize {
+        // Stream column-normalized Gram accumulation in cache-sized chunks to avoid cloning `factors`.
+        const CHUNK: usize = 256;
+        let mut g = Mat::<f64>::zeros(factors.nrows(), factors.nrows());
+        let mut start = 0;
+        while start < factors.ncols() {
+            let len = (factors.ncols() - start).min(CHUNK);
+            let mut blk = Mat::from_fn(factors.nrows(), len, |r, c| factors[(r, start + c)]);
+            normalize_columns_in_place(&mut blk);
+            matmul_tr_b_add(&mut g, 1.0, &blk, &blk);
+            start += len;
+        }
+        g
+    } else {
+        matmul_tr_b(factors, factors)
+    };
+    let basis = basis_from_gram(&gram, tol);
+    if basis.ncols() == 0 {
+        return Mat::zeros(0, factors.ncols());
+    }
     matmul_tr_a(&basis, factors)
 }
 
 /// Project one Gaunt parity and both signs of the retardation kernel onto active pairs.
-/// Only one orientation is projected. The reverse leg uses the tensor's own swap phase.
+///
+/// Streams in two block passes (matching the pure-Coulomb Gram/projector construction) so peak
+/// memory scales only with the radial Gram `O(rank^2)` rather than allocating full `rank x n_pairs`
+/// intermediate matrices across concurrent multipoles. Only one orientation is projected; the
+/// reverse leg uses the tensor's own swap phase.
 fn breit_pair_factors(
     orbs: &[ActiveOrb],
     groups: &[&[usize]],
@@ -157,61 +195,135 @@ fn breit_pair_factors(
             }
         }
     }
+    if blocks.is_empty() || (pos_rank == 0 && neg_rank == 0) {
+        return (table, 0, 0);
+    }
 
-    let mut pos = Mat::zeros(pos_rank, pairs.len());
-    let mut neg = Mat::zeros(neg_rank, pairs.len());
     let nq = gaunt[0].nrows();
-    for (range, angular, ck) in blocks {
+    let build_gaunt_rho = |block: &[(usize, usize)], pq: f64, qp: f64| {
+        Mat::from_fn(nq, block.len(), |r, c| {
+            let (a, c) = block[c];
+            if parity == 0 && a == c {
+                0.0
+            } else {
+                pq * orbs[a].p[r] * orbs[c].q[r] - qp * orbs[a].q[r] * orbs[c].p[r]
+            }
+        })
+    };
+    let build_ret_rho = |block: &[(usize, usize)], ck: f64| {
+        Mat::from_fn(nq, block.len(), |r, c| {
+            let (a, c) = block[c];
+            let (a, c) = (&orbs[a], &orbs[c]);
+            ck * (-a.p[r] * c.dq_minus[r] + a.dq_minus[r] * c.p[r] + a.q[r] * c.dp_plus[r]
+                - a.dp_plus[r] * c.q[r])
+        })
+    };
+
+    // Pass 1: accumulate column-normalized radial Gram matrices block-by-block so deep-core and
+    // nuclear B-spline pairs cannot truncate long-range valence Breit modes, with zero O(rank*n_pairs) storage.
+    let mut gram_pos = Mat::<f64>::zeros(pos_rank, pos_rank);
+    let mut gram_neg = Mat::<f64>::zeros(neg_rank, neg_rank);
+    for (range, angular, ck) in &blocks {
         let block = &pairs[range.clone()];
+        let nb = block.len();
+        let mut pos_blk = Mat::<f64>::zeros(pos_rank, nb);
+        let mut neg_blk = Mat::<f64>::zeros(neg_rank, nb);
         let mut offset = 0;
-        for ((_, kernel), (pq, qp)) in gaunt_kernels.iter().zip(angular) {
+        for ((_, kernel), &(pq, qp)) in gaunt_kernels.iter().zip(angular.iter()) {
             if pq != 0.0 || qp != 0.0 {
-                let rho = Mat::from_fn(nq, block.len(), |r, c| {
-                    let (a, c) = block[c];
-                    if parity == 0 && a == c {
-                        0.0
-                    } else {
-                        pq * orbs[a].p[r] * orbs[c].q[r] - qp * orbs[a].q[r] * orbs[c].p[r]
-                    }
-                });
+                let rho = build_gaunt_rho(block, pq, qp);
                 let projection = matmul_tr_a(kernel, &rho);
-                let dst = if parity == 0 { &mut pos } else { &mut neg };
-                for (local, c) in range.clone().enumerate() {
-                    mat_col_as_slice_mut(dst, c)[offset..offset + kernel.ncols()]
+                let dst = if parity == 0 { &mut pos_blk } else { &mut neg_blk };
+                for local in 0..nb {
+                    mat_col_as_slice_mut(dst, local)[offset..offset + kernel.ncols()]
                         .copy_from_slice(mat_col_as_slice(&projection, local));
                 }
             }
             offset += kernel.ncols();
         }
-        if ck != 0.0 {
-            let rho = Mat::from_fn(nq, block.len(), |r, c| {
-                let (a, c) = block[c];
-                let (a, c) = (&orbs[a], &orbs[c]);
-                ck * (-a.p[r] * c.dq_minus[r] + a.dq_minus[r] * c.p[r] + a.q[r] * c.dp_plus[r]
-                    - a.dp_plus[r] * c.q[r])
-            });
-            for (kernel, dst, offset) in [(ret_pos, &mut pos, offset), (ret_neg, &mut neg, 0)] {
+        if *ck != 0.0 {
+            let rho = build_ret_rho(block, *ck);
+            for (kernel, dst, off) in [(ret_pos, &mut pos_blk, offset), (ret_neg, &mut neg_blk, 0)]
+            {
                 let kernel = kernel.unwrap();
                 if kernel.ncols() != 0 {
                     let projection = matmul_tr_a(kernel, &rho);
-                    for (local, c) in range.clone().enumerate() {
-                        mat_col_as_slice_mut(dst, c)[offset..offset + kernel.ncols()]
+                    for local in 0..nb {
+                        mat_col_as_slice_mut(dst, local)[off..off + kernel.ncols()]
                             .copy_from_slice(mat_col_as_slice(&projection, local));
                     }
                 }
             }
         }
+        if pos_rank > 0 {
+            normalize_columns_in_place(&mut pos_blk);
+            matmul_tr_b_add(&mut gram_pos, 1.0, &pos_blk, &pos_blk);
+        }
+        if neg_rank > 0 {
+            normalize_columns_in_place(&mut neg_blk);
+            matmul_tr_b_add(&mut gram_neg, 1.0, &neg_blk, &neg_blk);
+        }
     }
-    // Normalize active pair columns during subspace discovery so deep-core and
-    // high-energy nuclear B-spline pairs cannot truncate long-range valence Breit modes.
-    let pos = project_pair_rows(&pos, rank_tol, true);
-    let neg = project_pair_rows(&neg, rank_tol, true);
-    let (r_pos, r_neg) = (pos.nrows(), neg.nrows());
-    if r_pos + r_neg > 0 {
-        for (i, (a, c)) in pairs.into_iter().enumerate() {
-            let pos = (0..r_pos).map(|r| pos[(r, i)]);
-            let neg = (0..r_neg).map(|r| neg[(r, i)]);
-            let values: Vec<_> = pos.chain(neg).collect();
+
+    let basis_pos = basis_from_gram(&gram_pos, rank_tol);
+    let basis_neg = basis_from_gram(&gram_neg, rank_tol);
+    drop(gram_pos);
+    drop(gram_neg);
+    let (r_pos, r_neg) = (basis_pos.ncols(), basis_neg.ncols());
+    if r_pos + r_neg == 0 {
+        return (table, 0, 0);
+    }
+
+    // Collapse optimal radial projectors P_eff = L * Q_slice (`nq x r_eff`) once per kernel.
+    let collapse = |kernel: &Mat<f64>, basis: &Mat<f64>, off: usize| -> Option<Mat<f64>> {
+        if kernel.ncols() == 0 || basis.ncols() == 0 {
+            return None;
+        }
+        let slice = Mat::from_fn(kernel.ncols(), basis.ncols(), |r, c| basis[(off + r, c)]);
+        Some(matmul(kernel, &slice))
+    };
+    let mut p_eff_gaunt = Vec::with_capacity(gaunt_kernels.len());
+    let mut offset = 0;
+    for &(_, kernel) in &gaunt_kernels {
+        let basis = if parity == 0 { &basis_pos } else { &basis_neg };
+        p_eff_gaunt.push(collapse(kernel, basis, offset));
+        offset += kernel.ncols();
+    }
+    let p_eff_ret_pos = ret_pos.and_then(|k_mat| collapse(k_mat, &basis_pos, offset));
+    let p_eff_ret_neg = ret_neg.and_then(|k_mat| collapse(k_mat, &basis_neg, 0));
+
+    // Pass 2: project each kappa-pair block directly onto the collapsed radial projectors.
+    for (range, angular, ck) in blocks {
+        let block = &pairs[range];
+        let nb = block.len();
+        let mut pos_out = Mat::<f64>::zeros(r_pos, nb);
+        let mut neg_out = Mat::<f64>::zeros(r_neg, nb);
+        for (p_eff, (pq, qp)) in p_eff_gaunt.iter().zip(angular) {
+            if let Some(p_eff) = p_eff {
+                if pq != 0.0 || qp != 0.0 {
+                    let rho = build_gaunt_rho(block, pq, qp);
+                    let dst = if parity == 0 { &mut pos_out } else { &mut neg_out };
+                    matmul_tr_a_add(dst, 1.0, p_eff, &rho);
+                }
+            }
+        }
+        if ck != 0.0 && (p_eff_ret_pos.is_some() || p_eff_ret_neg.is_some()) {
+            let rho = build_ret_rho(block, ck);
+            if let Some(p_eff) = &p_eff_ret_pos {
+                matmul_tr_a_add(&mut pos_out, 1.0, p_eff, &rho);
+            }
+            if let Some(p_eff) = &p_eff_ret_neg {
+                matmul_tr_a_add(&mut neg_out, 1.0, p_eff, &rho);
+            }
+        }
+        for (local, &(a, c)) in block.iter().enumerate() {
+            let mut values = Vec::with_capacity(r_pos + r_neg);
+            if r_pos > 0 {
+                values.extend_from_slice(mat_col_as_slice(&pos_out, local));
+            }
+            if r_neg > 0 {
+                values.extend_from_slice(mat_col_as_slice(&neg_out, local));
+            }
             if a != c {
                 let ph = phase_f(orbs[a].j - orbs[c].j) * if parity == 0 { -1.0 } else { 1.0 };
                 table[c * n + a] = Some(values.iter().map(|x| ph * x).collect());
@@ -318,15 +430,14 @@ pub struct CoulombSpace {
     /// Map `kappa` to core orbital indices in `orbs`.
     pub core_by_kap: BTreeMap<i32, Vec<usize>>,
     breit_mode: BreitMode,
+    kernel_rank_tol: f64,
+    ranks_coul: Vec<usize>,
     pub(super) ranks_pos: Vec<usize>,
     ranks_neg: Vec<usize>,
-    /// Virtual-virtual compressed ranks per interaction channel for PP ladders.
-    pub(super) ranks_vv: Vec<usize>,
     /// Per channel `2 * k + parity`, flattened ordered pairs with positive modes first.
     pub(super) b_tensors: Vec<BFactorTable>,
-    /// Packed virtual factors for PP GEMMs, with the metric applied to the row blocks.
-    pub(super) b_vv_col: Vec<BTreeMap<(i32, i32), Mat<f64>>>,
-    pub(super) b_vv_row: Vec<BTreeMap<(i32, i32), Mat<f64>>>,
+    /// Lazily-packed virtual factors for bare LCCSD/Bloch PP GEMMs, with metric applied to rows.
+    vv_packed: std::sync::OnceLock<VvPacked>,
     /// Bare reduced E1 dipole matrix `z_e1[p * n_orb + q] = <p || r C^(1) || q>`.
     pub z_e1: Vec<f64>,
     /// Optional opt-in signed rank-one two-body channel (e.g. `lambda * p_i . p_j` SMS).
@@ -757,126 +868,6 @@ impl CoulombSpace {
             virt_pos_by_kap.entry(orbs[oid].kappa).or_default().push((pos, oid));
         }
 
-        // Pre-pack virtual-virtual B matrices compressed onto the exact virtual-virtual Gram
-        // subspace (`G_vv[k] = sum_{m,r in virt} B_k(m,r) B_k(m,r)^T`, eliminating core-only short-range
-        // modes from PP-ladder GEMMs with zero accuracy loss at `cfg.kernel_rank_tol`).
-        type KappaBlockMap = BTreeMap<(i32, i32), Mat<f64>>;
-        let kappas: Vec<i32> = virt_pos_by_kap.keys().copied().collect();
-        let vv_packed: Vec<(usize, KappaBlockMap, KappaBlockMap)> = (0..b_tensors.len())
-            .into_par_iter()
-            .map(|ch| {
-                let r_pos = ranks_pos[ch];
-                let r_neg = ranks_neg[ch];
-                let rk = r_pos + r_neg;
-                let mut col_map = BTreeMap::new();
-                let mut row_map = BTreeMap::new();
-                if rk == 0 {
-                    return (0usize, col_map, row_map);
-                }
-
-                // Collect all allowed virtual-virtual pair vectors into `b_vv_all` (`rk x n_pairs`)
-                let mut pair_blocks: Vec<(i32, i32)> = Vec::new();
-                let mut n_vv_pairs = 0usize;
-                for &km in &kappas {
-                    let vm = &virt_pos_by_kap[&km];
-                    let nm = vm.len();
-                    for &kr in &kappas {
-                        let vr = &virt_pos_by_kap[&kr];
-                        if !vm.iter().any(|&(_, m)| {
-                            vr.iter().any(|&(_, r)| b_tensors[ch][m * n_orb + r].is_some())
-                        }) {
-                            continue;
-                        }
-                        pair_blocks.push((km, kr));
-                        n_vv_pairs += nm * virt_pos_by_kap[&kr].len();
-                    }
-                }
-                if n_vv_pairs == 0 {
-                    return (0usize, col_map, row_map);
-                }
-
-                let mut b_vv_all = Mat::<f64>::zeros(rk, n_vv_pairs);
-                let mut col_idx = 0usize;
-                for &(km, kr) in &pair_blocks {
-                    let vm = &virt_pos_by_kap[&km];
-                    let vr = &virt_pos_by_kap[&kr];
-                    for &(_, om) in vm {
-                        for &(_, or_) in vr {
-                            if let Some(bf) = &b_tensors[ch][om * n_orb + or_] {
-                                mat_col_as_slice_mut(&mut b_vv_all, col_idx).copy_from_slice(bf);
-                            }
-                            col_idx += 1;
-                        }
-                    }
-                }
-
-                // Preserve the indefinite metric and prevent O(1) Coulomb from drowning out
-                // O(alpha^2) Breit_pos by compressing each block independently.
-                let r_coul = ranks_coul[ch];
-                let r_bpos = r_pos - r_coul;
-                let vv_tol = kernel_rank_tol * 1.0e-2;
-                let breit_vv_tol = (kernel_rank_tol * 1.0e4).min(1.0e-8);
-                let project = |start, rows, tol| {
-                    if rows == 0 {
-                        return Mat::zeros(0, n_vv_pairs);
-                    }
-                    let part = Mat::from_fn(rows, n_vv_pairs, |r, c| b_vv_all[(start + r, c)]);
-                    project_pair_rows(&part, tol, true)
-                };
-                let (coul_vv, bpos_vv, neg) = if r_bpos == 0 && r_neg == 0 {
-                    (
-                        project_pair_rows(&b_vv_all, vv_tol, true),
-                        Mat::zeros(0, n_vv_pairs),
-                        Mat::zeros(0, n_vv_pairs),
-                    )
-                } else {
-                    (
-                        project(0, r_coul, vv_tol),
-                        project(r_coul, r_bpos, breit_vv_tol),
-                        project(r_pos, r_neg, breit_vv_tol),
-                    )
-                };
-                let r_vv = coul_vv.nrows() + bpos_vv.nrows() + neg.nrows();
-                if r_vv == 0 {
-                    return (0, col_map, row_map);
-                }
-
-                let mut p_off = 0usize;
-                for &(km, kr) in &pair_blocks {
-                    let vm = &virt_pos_by_kap[&km];
-                    let vr = &virt_pos_by_kap[&kr];
-                    let nm = vm.len();
-                    let nr = vr.len();
-                    let mut mc = Mat::<f64>::zeros(nr, r_vv * nm);
-                    let mut mr = Mat::<f64>::zeros(nm, nr * r_vv);
-                    for im in 0..nm {
-                        for ir in 0..nr {
-                            let factors = (0..coul_vv.nrows())
-                                .map(|r| (coul_vv[(r, p_off)], 1.0))
-                                .chain((0..bpos_vv.nrows()).map(|r| (bpos_vv[(r, p_off)], 1.0)))
-                                .chain((0..neg.nrows()).map(|r| (neg[(r, p_off)], -1.0)));
-                            for (alpha, (val, sign)) in factors.enumerate() {
-                                mc[(ir, im * r_vv + alpha)] = val;
-                                mr[(im, ir + nr * alpha)] = sign * val;
-                            }
-                            p_off += 1;
-                        }
-                    }
-                    col_map.insert((km, kr), mc);
-                    row_map.insert((km, kr), mr);
-                }
-                (r_vv, col_map, row_map)
-            })
-            .collect();
-        let mut ranks_vv = Vec::with_capacity(vv_packed.len());
-        let mut b_vv_col = Vec::with_capacity(vv_packed.len());
-        let mut b_vv_row = Vec::with_capacity(vv_packed.len());
-        for (rv, cm, rm) in vv_packed {
-            ranks_vv.push(rv);
-            b_vv_col.push(cm);
-            b_vv_row.push(rm);
-        }
-
         Self {
             orbs,
             core_indices,
@@ -886,15 +877,149 @@ impl CoulombSpace {
             virt_pos_by_kap,
             core_by_kap,
             breit_mode,
+            kernel_rank_tol,
+            ranks_coul,
             ranks_pos,
             ranks_neg,
-            ranks_vv,
             b_tensors,
-            b_vv_col,
-            b_vv_row,
+            vv_packed: std::sync::OnceLock::new(),
             z_e1,
             signed_k1: None,
         }
+    }
+
+    /// Whether channel `ch` has any nonzero virtual-virtual factor between `(km, kr)`.
+    #[inline]
+    pub(super) fn has_vv_channel_block(&self, ch: usize, km: i32, kr: i32) -> bool {
+        if self.rank_ch(ch) == 0 {
+            return false;
+        }
+        let n_orb = self.orbs.len();
+        let (Some(vm), Some(vr)) = (self.virt_pos_by_kap.get(&km), self.virt_pos_by_kap.get(&kr))
+        else {
+            return false;
+        };
+        vm.iter()
+            .any(|&(_, m)| vr.iter().any(|&(_, r)| self.b_tensors[ch][m * n_orb + r].is_some()))
+    }
+
+    /// Lazily pack and cache compressed virtual-virtual B matrices for bare PP-ladder GEMMs.
+    pub(super) fn vv_packed(&self) -> &VvPacked {
+        self.vv_packed.get_or_init(|| {
+            let n_orb = self.orbs.len();
+            let kappas: Vec<i32> = self.virt_pos_by_kap.keys().copied().collect();
+            let packed: Vec<(usize, KappaBlockMap, KappaBlockMap)> = (0..self.b_tensors.len())
+                .into_par_iter()
+                .map(|ch| {
+                    let r_pos = self.ranks_pos[ch];
+                    let r_neg = self.ranks_neg[ch];
+                    let rk = r_pos + r_neg;
+                    let mut col_map = BTreeMap::new();
+                    let mut row_map = BTreeMap::new();
+                    if rk == 0 {
+                        return (0usize, col_map, row_map);
+                    }
+
+                    let mut pair_blocks: Vec<(i32, i32)> = Vec::new();
+                    let mut n_vv_pairs = 0usize;
+                    for &km in &kappas {
+                        let nm = self.virt_pos_by_kap[&km].len();
+                        for &kr in &kappas {
+                            if !self.has_vv_channel_block(ch, km, kr) {
+                                continue;
+                            }
+                            pair_blocks.push((km, kr));
+                            n_vv_pairs += nm * self.virt_pos_by_kap[&kr].len();
+                        }
+                    }
+                    if n_vv_pairs == 0 {
+                        return (0usize, col_map, row_map);
+                    }
+
+                    let mut b_vv_all = Mat::<f64>::zeros(rk, n_vv_pairs);
+                    let mut col_idx = 0usize;
+                    for &(km, kr) in &pair_blocks {
+                        let vm = &self.virt_pos_by_kap[&km];
+                        let vr = &self.virt_pos_by_kap[&kr];
+                        for &(_, om) in vm {
+                            for &(_, or_) in vr {
+                                if let Some(bf) = &self.b_tensors[ch][om * n_orb + or_] {
+                                    mat_col_as_slice_mut(&mut b_vv_all, col_idx)
+                                        .copy_from_slice(bf);
+                                }
+                                col_idx += 1;
+                            }
+                        }
+                    }
+
+                    // Preserve the indefinite metric and prevent O(1) Coulomb from drowning out
+                    // O(alpha^2) Breit_pos by compressing each block independently.
+                    let r_coul = self.ranks_coul[ch];
+                    let r_bpos = r_pos - r_coul;
+                    let vv_tol = self.kernel_rank_tol * 1.0e-2;
+                    let breit_vv_tol = (self.kernel_rank_tol * 1.0e4).min(1.0e-8);
+                    let project = |start, rows, tol| {
+                        if rows == 0 {
+                            return Mat::zeros(0, n_vv_pairs);
+                        }
+                        let part = Mat::from_fn(rows, n_vv_pairs, |r, c| b_vv_all[(start + r, c)]);
+                        project_pair_rows(&part, tol, true)
+                    };
+                    let (coul_vv, bpos_vv, neg) = if r_bpos == 0 && r_neg == 0 {
+                        (
+                            project_pair_rows(&b_vv_all, vv_tol, true),
+                            Mat::zeros(0, n_vv_pairs),
+                            Mat::zeros(0, n_vv_pairs),
+                        )
+                    } else {
+                        (
+                            project(0, r_coul, vv_tol),
+                            project(r_coul, r_bpos, breit_vv_tol),
+                            project(r_pos, r_neg, breit_vv_tol),
+                        )
+                    };
+                    let r_vv = coul_vv.nrows() + bpos_vv.nrows() + neg.nrows();
+                    if r_vv == 0 {
+                        return (0, col_map, row_map);
+                    }
+
+                    let mut p_off = 0usize;
+                    for &(km, kr) in &pair_blocks {
+                        let vm = &self.virt_pos_by_kap[&km];
+                        let vr = &self.virt_pos_by_kap[&kr];
+                        let nm = vm.len();
+                        let nr = vr.len();
+                        let mut mc = Mat::<f64>::zeros(nr, r_vv * nm);
+                        let mut mr = Mat::<f64>::zeros(nm, nr * r_vv);
+                        for im in 0..nm {
+                            for ir in 0..nr {
+                                let factors = (0..coul_vv.nrows())
+                                    .map(|r| (coul_vv[(r, p_off)], 1.0))
+                                    .chain((0..bpos_vv.nrows()).map(|r| (bpos_vv[(r, p_off)], 1.0)))
+                                    .chain((0..neg.nrows()).map(|r| (neg[(r, p_off)], -1.0)));
+                                for (alpha, (val, sign)) in factors.enumerate() {
+                                    mc[(ir, im * r_vv + alpha)] = val;
+                                    mr[(im, ir + nr * alpha)] = sign * val;
+                                }
+                                p_off += 1;
+                            }
+                        }
+                        col_map.insert((km, kr), mc);
+                        row_map.insert((km, kr), mr);
+                    }
+                    (r_vv, col_map, row_map)
+                })
+                .collect();
+            let mut ranks_vv = Vec::with_capacity(packed.len());
+            let mut b_vv_col = Vec::with_capacity(packed.len());
+            let mut b_vv_row = Vec::with_capacity(packed.len());
+            for (rv, cm, rm) in packed {
+                ranks_vv.push(rv);
+                b_vv_col.push(cm);
+                b_vv_row.push(rm);
+            }
+            VvPacked { ranks_vv, b_vv_col, b_vv_row }
+        })
     }
 
     #[inline]
@@ -1112,10 +1237,23 @@ impl CoulombSpace {
         self.b_factor_ch(self.pair_channel(k, p, q), p, q).is_some()
     }
 
-    /// Electric factors at multipole `k`. Use `b_factor_ch` to select either parity.
+    /// Positive-definite Coulomb-only low-rank factors at multipole `k`.
+    ///
+    /// Always excludes any signed Breit modes even on a Breit-enabled `CoulombSpace`, preserving
+    /// the positive-dot-product contract for Coulomb-only screening and CI consumers (`sigma_inf`,
+    /// `ci_mbpt`, perturbative `sigma_gaunt_2b_matrix`). Correlated signed-metric consumers use
+    /// [`Self::b_factor_ch`].
     #[inline]
     pub fn b_factor(&self, k: usize, p: usize, q: usize) -> Option<&[f64]> {
-        self.b_factor_ch(2 * k, p, q)
+        let rc = self.rank(k);
+        if rc == 0 {
+            return None;
+        }
+        let (op, oq) = (&self.orbs[p], &self.orbs[q]);
+        if !(op.l + oq.l + k).is_multiple_of(2) || k < op.l.abs_diff(oq.l) || k > op.l + oq.l {
+            return None;
+        }
+        self.b_factor_ch(2 * k, p, q).map(|v| &v[..rc])
     }
 
     #[inline]
@@ -1123,9 +1261,10 @@ impl CoulombSpace {
         self.b_tensors.get(ch)?.get(p * self.orbs.len() + q)?.as_deref()
     }
 
+    /// Coulomb-only positive-definite rank at multipole `k`.
     #[inline]
     pub fn rank(&self, k: usize) -> usize {
-        self.rank_ch(2 * k)
+        self.ranks_coul.get(2 * k).copied().unwrap_or(0)
     }
 
     #[inline]

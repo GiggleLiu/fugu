@@ -318,6 +318,7 @@ pub(super) fn compute_pp_ladder_batched(
                 .map(|&(_, kn)| Mat::<f64>::zeros(cs.virt_pos_by_kap[&kn].len(), nm * nh))
                 .collect();
 
+            let vv = cs.vv_packed();
             PP_SCRATCH.with(|cell| {
                 let mut guard = cell.borrow_mut();
                 let (t_kr_pool, t_acc) = &mut *guard;
@@ -328,14 +329,14 @@ pub(super) fn compute_pp_ladder_batched(
 
                     for ch in cs.channels() {
                         let k1 = ch / 2;
-                        let rk = cs.ranks_vv[ch];
+                        let rk = vv.ranks_vv[ch];
                         if rk == 0 {
                             continue;
                         }
                         // Active outgoing `kn` channels for `(ks, k1)`
                         let mut active_kns: Vec<(usize, i32, f64)> = Vec::new();
                         for (loc_kn, &(_, kn)) in kn_list.iter().enumerate() {
-                            if cs.b_vv_row[ch].contains_key(&(kn, ks)) {
+                            if vv.b_vv_row[ch].contains_key(&(kn, ks)) {
                                 active_kns.push((loc_kn, kn, j_from_kappa(kn)));
                             }
                         }
@@ -350,7 +351,7 @@ pub(super) fn compute_pp_ladder_batched(
                                 continue;
                             }
 
-                            if cs.b_vv_col[ch].contains_key(&(km, kr)) {
+                            if vv.b_vv_col[ch].contains_key(&(km, kr)) {
                                 active_krs.push((ir_pair, kr, j_from_kappa(kr)));
                             }
                         }
@@ -395,7 +396,7 @@ pub(super) fn compute_pp_ladder_batched(
                                     buf.resize(tot_len, 0.0);
                                 }
                                 let per_h = sec.rho_jt_by_h[ir_pair].as_ref().unwrap();
-                                let b_col = &cs.b_vv_col[ch][&(km, kr)];
+                                let b_col = &vv.b_vv_col[ch][&(km, kr)];
                                 for (loc_h, rho_opt) in per_h[h_start..h_end].iter().enumerate() {
                                     let slice = &mut buf[loc_h * blk_len..(loc_h + 1) * blk_len];
                                     if let Some(rho_jt) = rho_opt {
@@ -412,7 +413,7 @@ pub(super) fn compute_pp_ladder_batched(
                                 if terms.is_empty() {
                                     continue;
                                 }
-                                let b_row = &cs.b_vv_row[ch][&(kn, ks)]; // nn x (ns * rk)
+                                let b_row = &vv.b_vv_row[ch][&(kn, ks)]; // nn x (ns * rk)
                                 if terms.len() == 1 {
                                     let (i_kr, ang) = terms[0];
                                     crate::linalg::matmul_mat_slice_subcols_add(
@@ -2292,7 +2293,7 @@ impl T1CoulombFactors {
                     let vm = &cs.virt_pos_by_kap[&km];
                     let nm = vm.len();
                     for &kr in &kappas {
-                        if !cs.b_vv_col[ch].contains_key(&(km, kr)) {
+                        if !cs.has_vv_channel_block(ch, km, kr) {
                             continue;
                         }
                         let vr = &cs.virt_pos_by_kap[&kr];

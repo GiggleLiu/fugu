@@ -1015,15 +1015,16 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                         let js = j_from_kappa(ks);
                         let ns = cs.virt_pos_by_kap[&ks].len();
 
+                        let vv = cs.vv_packed();
                         for ch in cs.channels() {
                             let k1 = ch / 2;
-                            let rk = cs.ranks_vv[ch];
+                            let rk = vv.ranks_vv[ch];
                             if rk == 0 {
                                 continue;
                             }
                             let mut active_kns: Vec<(usize, i32, f64)> = Vec::new();
                             for &(im_pair, kn) in kn_list {
-                                if cs.b_vv_row[ch].contains_key(&(kn, ks)) {
+                                if vv.b_vv_row[ch].contains_key(&(kn, ks)) {
                                     active_kns.push((im_pair, kn, j_from_kappa(kn)));
                                 }
                             }
@@ -1033,7 +1034,7 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
 
                             let mut active_krs: Vec<(usize, i32, f64)> = Vec::new();
                             for &(ir_pair, kr) in kr_list {
-                                if cs.b_vv_col[ch].contains_key(&(*km, kr)) {
+                                if vv.b_vv_col[ch].contains_key(&(*km, kr)) {
                                     active_krs.push((ir_pair, kr, j_from_kappa(kr)));
                                 }
                             }
@@ -1068,7 +1069,7 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                                 if buf.len() < tot_len {
                                     buf.resize(tot_len, 0.0);
                                 }
-                                let b_col = &cs.b_vv_col[ch][&(*km, kr)];
+                                let b_col = &vv.b_vv_col[ch][&(*km, kr)];
                                 let nr = cs.virt_pos_by_kap[&kr].len();
                                 let x_mat = &x_t[ir_pair];
                                 let mut tmp_m = Mat::<f64>::zeros(ns, nr);
@@ -1085,7 +1086,7 @@ pub fn sigma_pp_ladder_beyond_mbpt2_combos(
                                 if terms.is_empty() {
                                     continue;
                                 }
-                                let b_row = &cs.b_vv_row[ch][&(kn, ks)];
+                                let b_row = &vv.b_vv_row[ch][&(kn, ks)];
                                 if terms.len() == 1 {
                                     let (i_kr, ang) = terms[0];
                                     crate::linalg::matmul_mat_slice_subcols_add(
