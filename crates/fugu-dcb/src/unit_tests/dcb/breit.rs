@@ -532,7 +532,7 @@ fn correlated_breit_integrals_match_substates(mode: BreitMode) {
         breit_fixture, expand, radial_spinor, SpinOrbital, SubstateIntegrals,
     };
 
-    let (df, canonical, _) = breit_fixture(3, 7, 2, 2, 3, mode);
+    let (df, canonical, _) = breit_fixture(3, 7, 2, 2, 3, mode, crate::dcb::RecoilMode::None);
     let fno = build_fno_coulomb_space_from_full(
         &df,
         &canonical,
@@ -728,7 +728,8 @@ fn test_coulomb_only_b_factor_and_sigma_inf_guard() {
     use crate::dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
     use crate::dcb::slater_oracle::breit_fixture;
 
-    let (df, cs_breit, cfg) = breit_fixture(3, 7, 2, 2, 5, BreitMode::FullStaticBreit);
+    let (df, cs_breit, cfg) =
+        breit_fixture(3, 7, 2, 2, 5, BreitMode::FullStaticBreit, crate::dcb::RecoilMode::None);
     let cs_coul = CoulombSpace::build(
         &df,
         &LccsdConfig { breit_mode: BreitMode::None, k_max: 4, ..cfg.clone() },

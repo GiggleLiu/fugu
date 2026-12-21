@@ -1250,6 +1250,7 @@ pub fn compute_ab_initio_ritz_table_direct_bloch_cc(
         max_iters: 40,
         tol: 1.0e-7,
         mixing: 0.65,
+        ..Default::default()
     };
     let cs_cc = CoulombSpace::build(&df_bloch, &lcc_cfg);
     let cc_core = solve_ccsd_core(&cs_cc, &lcc_cfg);

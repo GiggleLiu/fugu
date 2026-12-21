@@ -240,6 +240,7 @@ fn test_fno_basis_preserves_orthonormality_and_unitary_invariance() {
         tol: 1.0e-10,
         mixing: 0.65,
         core_min_energy_au: Some(-8.0),
+        ..Default::default()
     };
     let cs_can = CoulombSpace::build(&df, &lcc_cfg);
 

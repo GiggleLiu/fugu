@@ -1,4 +1,4 @@
-//! Opt-in signed nonrelativistic Specific Mass Shift (SMS) finite-field operator
+//! Finite-nuclear-mass recoil and opt-in signed nonrelativistic Specific Mass Shift (SMS) finite-field operator
 //! `H_SMS(lambda) = lambda * sum_{i < j} p_i . p_j` (`p = -i nabla`) on four-component DKB spinors.
 //!
 //! Design invariants:
@@ -11,18 +11,105 @@
 //! - Separates nonrelativistic `p_i . p_j` from the relativistic Shabaev recoil residual
 //!   (`breit::sigma_sms_relativistic_residual_matrix`) so there is no double counting with
 //!   `breit::sigma_sms_matrix`.
-//! - Keeps zero coupling (`lambda == 0.0`) strictly unchanged. Only explicit finite-field
-//!   calculations perturb the Dirac–Fock equations.
 
 use colmat::Mat;
 
 use crate::angular::{ck_j, phase_i32, wigner3j, wigner6j};
+use crate::constants::C_AU;
 use crate::dcb::all_order::CoulombSpace;
-use crate::dcb::breit::{reduced_nabla_matrix_element, sigma_sms_relativistic_residual_matrix};
+use crate::dcb::breit::{
+    reduced_nabla_matrix_element, reduced_nabla_slices, reduced_shabaev_d_slices,
+    sigma_sms_relativistic_residual_matrix, RecoilSpinor,
+};
 use crate::dcb::bspline::{
     j_from_kappa, l_bar_from_kappa, l_from_kappa, BSplineGrid, DiracSpinor, DkbChannelBasis,
 };
 use crate::dcb::dirac_fock::DiracFockAtom;
+
+/// Finite-nuclear-mass recoil included in the no-pair Hamiltonian.
+#[derive(
+    Debug, Clone, Copy, Default, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize,
+)]
+pub enum RecoilMode {
+    #[default]
+    None,
+    Nonrelativistic,
+    RelativisticShabaev,
+}
+
+/// One-body normal mass shift in a DKB channel, with the Shabaev term symmetrized
+/// in the radial quadrature. The derivative Gram matrix is the weak form of p².
+pub fn build_nms_channel_matrix(
+    grid: &BSplineGrid,
+    basis: &DkbChannelBasis,
+    z: u32,
+    m_nuc_me: f64,
+    mode: RecoilMode,
+) -> Mat<f64> {
+    let n = basis.n_dim;
+    let mut out = Mat::zeros(n, n);
+    if mode == RecoilMode::None || m_nuc_me <= 0.0 {
+        return out;
+    }
+    let pref = 0.5 / m_nuc_me;
+    let rel = mode == RecoilMode::RelativisticShabaev;
+    let alpha_z = z as f64 / C_AU;
+    let kappa = basis.kappa as f64;
+    for (span, cols) in basis.span_active_cols.iter().enumerate() {
+        let start = span * grid.n_gauss;
+        for (pos, &i) in cols.iter().enumerate() {
+            for &j in &cols[pos..] {
+                let mut sum = 0.0;
+                for q in start..start + grid.n_gauss {
+                    let dpi = basis.dp_plus_col[i][q];
+                    let dqi = basis.dq_minus_col[i][q];
+                    let dpj = basis.dp_plus_col[j][q];
+                    let dqj = basis.dq_minus_col[j][q];
+                    let mut integrand = dpi * dpj + dqi * dqj;
+                    if rel {
+                        let inv_r = 1.0 / grid.r[q];
+                        let pi = basis.p_col[i][q];
+                        let qi = basis.q_col[i][q];
+                        let pj = basis.p_col[j][q];
+                        let qj = basis.q_col[j][q];
+                        let tij = -pi * (2.0 * dqj + (kappa - 1.0) * inv_r * qj)
+                            + qi * (2.0 * dpj - (kappa + 1.0) * inv_r * pj);
+                        let tji = -pj * (2.0 * dqi + (kappa - 1.0) * inv_r * qi)
+                            + qj * (2.0 * dpi - (kappa + 1.0) * inv_r * pi);
+                        integrand -= 0.5 * alpha_z * inv_r * (tij + tji);
+                    }
+                    sum += grid.w[q] * integrand;
+                }
+                out[(i, j)] += pref * sum;
+            }
+        }
+    }
+    for i in 0..n {
+        for j in i + 1..n {
+            out[(j, i)] = out[(i, j)];
+        }
+    }
+    out
+}
+
+/// Closed-shell specific mass shift exchange in a DKB channel. Rank-one odd
+/// parity makes the direct contraction vanish.
+pub fn build_closed_shell_recoil_exchange(
+    grid: &BSplineGrid,
+    basis: &DkbChannelBasis,
+    core_orbitals: &[DiracSpinor],
+    z: u32,
+    m_nuc_me: f64,
+    mode: RecoilMode,
+) -> Mat<f64> {
+    if mode == RecoilMode::None || m_nuc_me <= 0.0 || core_orbitals.is_empty() {
+        return Mat::zeros(basis.n_dim, basis.n_dim);
+    }
+    if mode == RecoilMode::Nonrelativistic {
+        return build_closed_shell_sms_exchange(grid, basis, core_orbitals, 1.0 / m_nuc_me);
+    }
+    recoil_exchange(grid, basis, core_orbitals, 1.0 / m_nuc_me, Some(z))
+}
 
 /// Opt-in signed rank-one two-body channel in the `CoulombSpace::x_k` convention:
 ///   `X_1(a b; c d) = coupling * reduced[a, c] * reduced[b, d]`
@@ -112,52 +199,47 @@ pub fn build_closed_shell_sms_exchange(
     core_orbitals: &[DiracSpinor],
     lambda: f64,
 ) -> Mat<f64> {
+    recoil_exchange(grid, basis, core_orbitals, lambda, None)
+}
+
+fn recoil_exchange(
+    grid: &BSplineGrid,
+    basis: &DkbChannelBasis,
+    core_orbitals: &[DiracSpinor],
+    lambda: f64,
+    z_rel: Option<u32>,
+) -> Mat<f64> {
     let n = basis.n_dim;
-    let mut out = Mat::<f64>::zeros(n, n);
-    if n == 0 || lambda == 0.0 || core_orbitals.is_empty() {
+    let mut out = Mat::zeros(n, n);
+    if lambda == 0.0 {
         return out;
     }
-    let nq = grid.n_quad();
     let pref = -lambda / (2.0 * basis.j + 1.0);
-    let lba = l_bar_from_kappa(basis.kappa);
-
-    for orb in core_orbitals {
-        let c_up = ck_j(basis.l, basis.j, orb.l, orb.j, 1);
-        let lbb = l_bar_from_kappa(orb.kappa);
-        let c_lo = ck_j(lba, basis.j, lbb, orb.j, 1);
-        if c_up.abs() < 1.0e-15 && c_lo.abs() < 1.0e-15 {
+    for core in core_orbitals {
+        if ck_j(basis.l, basis.j, core.l, core.j, 1).abs() < 1.0e-15 {
             continue;
         }
-        let ang_up = 0.5 * ((orb.l * (orb.l + 1)) as f64 - (basis.l * (basis.l + 1)) as f64);
-        let ang_lo = 0.5 * ((lbb * (lbb + 1)) as f64 - (lba * (lba + 1)) as f64);
-        let kb = orb.kappa as f64;
-
-        let mut rad_p = vec![0.0_f64; nq];
-        let mut rad_q = vec![0.0_f64; nq];
-        for iq in 0..nq {
-            let w = grid.w[iq];
-            let inv_r = 1.0 / grid.r[iq];
-            let pb_p = orb.dp_plus[iq] - kb * inv_r * orb.p[iq];
-            let qb_p = orb.dq_minus[iq] + kb * inv_r * orb.q[iq];
-            rad_p[iq] = c_up * w * (pb_p + ang_up * inv_r * orb.p[iq]);
-            rad_q[iq] = c_lo * w * (qb_p + ang_lo * inv_r * orb.q[iq]);
-        }
-
-        let mut g = vec![0.0_f64; n];
-        for col in 0..n {
-            let px = &basis.p_col[col];
-            let qx = &basis.q_col[col];
-            let mut acc = 0.0;
-            for iq in 0..nq {
-                acc += px[iq] * rad_p[iq] + qx[iq] * rad_q[iq];
-            }
-            g[col] = acc;
-        }
-
+        let (p, d): (Vec<_>, Vec<_>) = (0..n)
+            .map(|col| {
+                let a = RecoilSpinor {
+                    l: basis.l,
+                    j: basis.j,
+                    kappa: basis.kappa,
+                    p: &basis.p_col[col],
+                    q: &basis.q_col[col],
+                    dp_plus: &basis.dp_plus_col[col],
+                    dq_minus: &basis.dq_minus_col[col],
+                };
+                let b = core.into();
+                (
+                    reduced_nabla_slices(grid, a, b),
+                    z_rel.map_or(0.0, |z| reduced_shabaev_d_slices(grid, z, a, b)),
+                )
+            })
+            .unzip();
         for i in 0..n {
-            let gi = pref * g[i];
             for j in i..n {
-                let val = gi * g[j];
+                let val = pref * (p[i] * p[j] - 0.5 * (d[i] * p[j] + p[i] * d[j]));
                 out[(i, j)] += val;
                 if j != i {
                     out[(j, i)] += val;
@@ -165,7 +247,6 @@ pub fn build_closed_shell_sms_exchange(
             }
         }
     }
-
     out
 }
 

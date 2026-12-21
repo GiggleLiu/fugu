@@ -34,9 +34,10 @@ does not demonstrate convergence.
 The common reference calculation uses `fugu --json dcb --cc`, 24 knot spans, maximum
 orbital angular momentum 2, two retained virtual radial functions per κ, and the
 `--core-min-ha=-5` core selection. The solver uses nuclear charge, isotope mass
-number, ionic charge and, when available, evaluated spin and moments from
-`atoms/nuclear.json`. The mass number controls the nuclear model. The electronic
-energies omit recoil and connected triples. The static Breit potential enters both
+number, ionic charge and, when available, evaluated atomic mass, spin and moments
+from `atoms/nuclear.json`. The mass number selects the nuclear charge model and
+finite-nuclear-mass relativistic Shabaev recoil (`H_NMS + H_SMS`). Connected triples
+are omitted. The static Breit potential and relativistic Shabaev recoil enter both
 the mean field and the correlated two-body CC interaction. No measured optical
 frequency, quantum defect, catalog wavefunction, fitted scaling or reference answer
 goes into the calculation.
@@ -87,16 +88,16 @@ observables are `ground_alpha0_ccsd_au` and the 2P₁/₂ `lifetime_s` in ns.
 
 | L_MAX | N_VIRT | D1 (GHz) | 2P interval (GHz) | Ground α (a.u.) | 2P₁/₂ lifetime (ns) | Within 3σ |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2 | 2 | 440561.732 | 9.3877 | 167.91952 | 27.72836 | 18 |
-| 2 | 4 | 446825.599 | 9.5511 | 165.04106 | 26.81712 | 24 |
-| 2 | 6 | 447086.724 | 9.6076 | 164.58779 | 26.90878 | 22 |
-| 3 | 6 | 446824.128 | 9.8785 | 164.64228 | 26.97105 | 25 |
-| 4 | 6 | 446783.295 | 9.9600 | 164.64279 | 26.98109 | 24 |
+| 2 | 2 | 440500.331 | 9.3855 | 167.96675 | 27.73601 | 18 |
+| 2 | 4 | 446763.168 | 9.5499 | 165.08777 | 26.82456 | 24 |
+| 2 | 6 | 447024.106 | 9.6052 | 164.63571 | 26.91656 | 22 |
+| 3 | 6 | 446761.402 | 9.8803 | 164.68956 | 26.97860 | 25 |
+| 4 | 6 | 446720.541 | 9.9619 | 164.69006 | 26.98866 | 24 |
 
 The last angular extension changes the polarizability less than the last
 radial extension, and the 2P fine-structure interval converges monotonically
-toward the measured value near 10.05 GHz (reaching 9.9600 GHz at `L_MAX=4`,
-~0.09 GHz below experiment without higher partial waves, connected triples,
-and recoil). D1 still moves by tens of GHz across the last angular step, leaving
-radial and angular convergence open. The comparison keeps every basis size,
-including cases where increasing the basis increases the error.
+toward the measured value near 10.05 GHz (reaching 9.9619 GHz at `L_MAX=4`,
+~0.09 GHz below experiment without higher partial waves and connected triples).
+D1 still moves by tens of GHz across the last angular step, leaving radial and
+angular convergence open. The comparison keeps every basis size, including
+cases where increasing the basis increases the error.

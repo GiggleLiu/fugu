@@ -53,7 +53,11 @@ fn test_dcb_cc_report_and_error_contract() {
     assert!(transitions
         .iter()
         .any(|line| line["multipole"] == "E1" && line["einstein_a_s_inv"].as_f64().unwrap() > 0.0));
-    for args in [&["dcb", "--z", "0"][..], &["dcb", "--z", "3", "--no-breit", "--gaunt-only"][..]] {
+    for args in [
+        &["dcb", "--z", "0"][..],
+        &["dcb", "--z", "3", "--no-breit", "--gaunt-only"][..],
+        &["dcb", "--z", "3", "--no-recoil"][..],
+    ] {
         let output = run_raw(args);
         assert!(!output.status.success(), "{args:?}");
         let stderr = String::from_utf8_lossy(&output.stderr);

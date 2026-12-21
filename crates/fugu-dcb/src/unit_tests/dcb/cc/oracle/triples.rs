@@ -401,6 +401,7 @@ fn make_fixture(z: u32, mass: u32, omitted_virtual: i32) -> (CoulombSpace, CcsdC
         tol: 1e-14,
         mixing: 0.6,
         core_min_energy_au: freeze,
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &cfg);
     let cc = solve_ccsd_core(&cs, &cfg);

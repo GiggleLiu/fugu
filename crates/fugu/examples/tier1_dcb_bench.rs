@@ -378,6 +378,7 @@ fn main() {
             tol: 1.0e-6,
             mixing: 0.65,
             core_min_energy_au: Some(-50.0),
+            ..Default::default()
         };
         let t1 = Instant::now();
         let sum = run_tier1_monovalent_with_rpa(&df, &rpa0, &lcc_cfg);

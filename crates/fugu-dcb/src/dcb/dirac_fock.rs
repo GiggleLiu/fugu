@@ -7,14 +7,16 @@ use crate::par::*;
 use colmat::{Col, Mat, Scale};
 
 use crate::angular::c_rel_exchange;
-use crate::constants::core_config_for_z_net;
-use crate::dcb::breit::{build_closed_shell_breit_exchange_fast, BreitMode};
+use crate::constants::{core_config_for_z_net, C_AU};
+use crate::dcb::breit::{build_closed_shell_breit_exchange_fast, sms_nuclear_mass_me, BreitMode};
 use crate::dcb::bspline::{
     kappa_from_lj, l_bar_from_kappa, BSplineGrid, BreitRetardationKernel, DiracSpinor,
     DkbChannelBasis, ExchangeWorkspace, SemiSepKernel,
 };
 use crate::dcb::nucleus::NuclearModel;
 use crate::dcb::qed::{QedConfig, QedPotentialsOnGrid};
+use crate::dcb::sms::{build_closed_shell_recoil_exchange, build_nms_channel_matrix, RecoilMode};
+use crate::linalg::{matmul, matmul_tr_a, matmul_tr_b};
 
 /// Configuration for the four-component Dirac-Coulomb-Breit-QED cavity solver.
 #[derive(Debug, Clone)]
@@ -26,6 +28,12 @@ pub struct DcbConfig {
     pub z_net: u32,
     /// Spherical nuclear charge model (two-parameter Fermi or point).
     pub nuclear: NuclearModel,
+    /// Isotope mass in atomic mass units, including the electrons of the neutral atom.
+    pub nuclear_mass_amu: f64,
+    /// One- and two-body finite-nuclear-mass recoil.
+    pub recoil_mode: RecoilMode,
+    /// Include recoil in the relaxed core and frozen-core spectrum.
+    pub recoil_in_scf: bool,
     /// Cavity radius `R` in Bohr radii (typically `45..60 a0`).
     pub r_max: f64,
     /// Number of sinh knot spans `M` (typically `44..60`).
@@ -68,10 +76,16 @@ impl DcbConfig {
     /// fully relaxed in core SCF) for atomic number `z`, isotope `mass_number_a`, and net charge `z_net`.
     pub fn standard(z: u32, mass_number_a: Option<u32>, z_net: u32) -> Self {
         let nuclear = NuclearModel::standard_fermi(z, mass_number_a);
+        let a = mass_number_a.unwrap_or_else(|| crate::dcb::nucleus::default_mass_number(z));
+        let nuclear_mass_amu =
+            crate::nuclear_data::NuclearData::get(z, a).map_or(a as f64, |r| r.mass_u.value);
         Self {
             z,
             z_net,
             nuclear,
+            nuclear_mass_amu,
+            recoil_mode: RecoilMode::None,
+            recoil_in_scf: false,
             r_max: 50.0,
             n_spans: 48,
             order_k: 8,
@@ -81,6 +95,14 @@ impl DcbConfig {
             breit_in_scf: true,
             qed: QedConfig::default(),
             qed_in_scf: true,
+        }
+    }
+
+    fn correlated_recoil(&self) -> (RecoilMode, f64) {
+        if self.recoil_in_scf && self.recoil_mode != RecoilMode::None {
+            (self.recoil_mode, sms_nuclear_mass_me(self.nuclear_mass_amu, self.z))
+        } else {
+            (RecoilMode::None, 0.0)
         }
     }
 
@@ -302,6 +324,18 @@ pub fn build_coulomb_exchange_4c_kernels(
     k_mat
 }
 
+/// Recoil is defined on the no-pair space. The quadratic kinetic term would
+/// lift sufficiently high-momentum negative-energy states into the electron
+/// spectrum if added to the full Dirac matrix before projecting.
+fn add_no_pair_recoil(basis: &DkbChannelBasis, fock: &mut Mat<f64>, recoil: &Mat<f64>) {
+    let (energies, coeffs) = basis.solve_eigen(fock);
+    let first = energies.partition_point(|&energy| energy <= -C_AU * C_AU);
+    let electron = coeffs.submatrix(0, first, coeffs.nrows(), coeffs.ncols() - first).to_owned();
+    let electronic_recoil = matmul_tr_a(&electron, &matmul(recoil, &electron));
+    let dual = matmul(&basis.overlap, &electron);
+    *fock += matmul_tr_b(&matmul(&dual, &electronic_recoil), &dual);
+}
+
 impl DiracFockAtom {
     /// Solve the self-consistent four-component frozen-core Dirac-Coulomb-Breit-QED equations
     /// and construct complete positive-energy no-pair spectra for all `l <= cfg.l_max`.
@@ -321,6 +355,11 @@ impl DiracFockAtom {
     /// Include exchange in both the relaxed core and final valence operator.
     #[doc(hidden)]
     pub fn solve_on_grid_with_sms(cfg: DcbConfig, grid: BSplineGrid, lambda: f64) -> Self {
+        assert!(
+            !(cfg.recoil_in_scf && cfg.recoil_mode != RecoilMode::None && lambda != 0.0),
+            "cannot combine recoil_in_scf with explicit finite-field SMS lambda"
+        );
+        let (recoil_mode, recoil_mass_me) = cfg.correlated_recoil();
         let subshells = validate_closed_core(cfg.z, cfg.z_net)
             .unwrap_or_else(|e| panic!("invalid DiracFockAtom configuration: {e}"));
         let v_nuc = cfg.nuclear.potential_on_grid(cfg.z, &grid.r);
@@ -374,6 +413,39 @@ impl DiracFockAtom {
                 (kap, h1)
             })
             .collect();
+
+        let nms_by_kap: BTreeMap<i32, Mat<f64>> = if recoil_mode == RecoilMode::None {
+            BTreeMap::new()
+        } else {
+            all_kappas
+                .par_iter()
+                .map(|&kap| {
+                    let nms = build_nms_channel_matrix(
+                        &grid,
+                        &bases[&kap],
+                        cfg.z,
+                        recoil_mass_me,
+                        recoil_mode,
+                    );
+                    (kap, nms)
+                })
+                .collect()
+        };
+        let add_recoil = |kap: i32, core: &[DiracSpinor], fock: &mut Mat<f64>| {
+            if let Some(nms) = nms_by_kap.get(&kap) {
+                let basis = &bases[&kap];
+                let recoil = nms
+                    + build_closed_shell_recoil_exchange(
+                        &grid,
+                        basis,
+                        core,
+                        cfg.z,
+                        recoil_mass_me,
+                        recoil_mode,
+                    );
+                add_no_pair_recoil(basis, fock, &recoil);
+            }
+        };
 
         // Group occupied core shells by kappa
         let mut core_by_kap: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
@@ -458,6 +530,7 @@ impl DiracFockAtom {
                                 );
                             }
                         }
+                        add_recoil(kap, &core_orbitals, &mut h);
                         h
                     })
                     .collect();
@@ -641,6 +714,7 @@ impl DiracFockAtom {
                         );
                     }
                 }
+                add_recoil(kap, &core_orbitals, &mut h);
                 let (evals, evecs) = bas.solve_eigen(&h);
                 let elec = bas.extract_electron_spectrum(&evals, &evecs);
                 (kap, h, elec)
@@ -705,6 +779,19 @@ impl DiracFockAtom {
                     self.cfg.breit_mode,
                 );
             }
+        }
+        let (mode, mass) = self.correlated_recoil();
+        if mode != RecoilMode::None {
+            let mut recoil = build_nms_channel_matrix(&self.grid, &bas, self.cfg.z, mass, mode);
+            recoil += build_closed_shell_recoil_exchange(
+                &self.grid,
+                &bas,
+                &self.core_orbitals,
+                self.cfg.z,
+                mass,
+                mode,
+            );
+            add_no_pair_recoil(&bas, &mut h, &recoil);
         }
         let h_sym = crate::linalg::symmetrize(&h);
         (bas, h_sym, u_r0)
@@ -869,6 +956,11 @@ impl DiracFockAtom {
                 (factors(1.0), factors(-1.0))
             })
             .collect()
+    }
+
+    /// Two-body recoil mode and nuclear mass consistent with the self-consistent reference.
+    pub fn correlated_recoil(&self) -> (RecoilMode, f64) {
+        self.cfg.correlated_recoil()
     }
 
     /// Two-body Breit mode consistent with the self-consistent reference.

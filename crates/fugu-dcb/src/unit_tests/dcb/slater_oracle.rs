@@ -2,12 +2,16 @@
 use std::collections::BTreeMap;
 
 use super::all_order::{CcsdCore, CoulombSpace};
-use crate::angular::{ck_j, wigner3j};
+use crate::angular::{ck_j, phase_f, wigner3j};
 use crate::dcb::{
     all_order::{solve_ccsd_core, ActiveOrb, LccsdConfig},
-    breit::{breit_substate_integral, spinor_phase_sl, BreitMode},
+    breit::{
+        breit_substate_integral, reduced_nabla_matrix_element, reduced_shabaev_recoil_d,
+        spinor_phase_sl, BreitMode,
+    },
     bspline::{BSplineGrid, DiracSpinor},
     dirac_fock::{DcbConfig, DiracFockAtom},
+    RecoilMode,
 };
 
 pub(super) type State = BTreeMap<u32, f64>;
@@ -133,6 +137,7 @@ pub(super) fn breit_fixture(
     l_max: usize,
     n_virt: usize,
     mode: BreitMode,
+    recoil: RecoilMode,
 ) -> (DiracFockAtom, CoulombSpace, LccsdConfig) {
     let mut radial = DcbConfig::coulomb_only(z, Some(mass), z - n_core);
     radial.n_spans = 16;
@@ -142,13 +147,18 @@ pub(super) fn breit_fixture(
     radial.l_max = l_max;
     radial.breit_mode = mode;
     radial.breit_in_scf = mode != BreitMode::None;
+    radial.recoil_mode = recoil;
+    radial.recoil_in_scf = recoil != RecoilMode::None;
     let df = DiracFockAtom::solve(radial);
+    let (recoil_mode, recoil_mass_me) = df.correlated_recoil();
     assert!(df.scf_converged, "DF residual {:.3e}", df.scf_final_dv);
     let cfg = LccsdConfig {
         l_max,
         n_virt_per_kappa: n_virt,
         k_max: 2 * l_max + 1,
         breit_mode: mode,
+        recoil_mode,
+        recoil_mass_me,
         kernel_rank_tol: 1e-15,
         max_iters: 160,
         tol: 5e-14,
@@ -181,12 +191,67 @@ pub(super) fn radial_spinor(o: &ActiveOrb) -> DiracSpinor {
 
 /// Substate Hamiltonian of the discrete no-pair basis. The Coulomb operator is
 /// the positive spectral part of the weighted radial kernel, evaluated without
-/// active-pair compression. Gaunt and retardation use direct substate quadrature.
+/// active-pair compression. Gaunt and retardation use direct substate quadrature,
+/// and recoil contracts the two rank-one tensor operators in magnetic substates.
 pub(super) struct SubstateIntegrals<'a> {
     grid: &'a BSplineGrid,
     mode: BreitMode,
     spinors: Vec<DiracSpinor>,
     coulomb: Vec<colmat::Mat<f64>>,
+    recoil: Option<RecoilIntegrals>,
+}
+
+pub(super) struct RecoilIntegrals {
+    p: colmat::Mat<f64>,
+    d: colmat::Mat<f64>,
+    inverse_mass: f64,
+}
+
+impl RecoilIntegrals {
+    pub(super) fn new(df: &DiracFockAtom, cs: &CoulombSpace, spinors: &[DiracSpinor]) -> Self {
+        let n = spinors.len();
+        let matrix = |reduced: &dyn Fn(&DiracSpinor, &DiracSpinor) -> f64| {
+            colmat::Mat::from_fn(n, n, |a, c| {
+                let (a, c) = (&spinors[a], &spinors[c]);
+                0.5 * (reduced(a, c) - phase_f(a.j - c.j) * reduced(c, a))
+            })
+        };
+        let p = matrix(&|a, c| reduced_nabla_matrix_element(&df.grid, a, c));
+        let d = if cs.recoil_mode() == RecoilMode::RelativisticShabaev {
+            matrix(&|a, c| reduced_shabaev_recoil_d(&df.grid, df.cfg.z, a, c))
+        } else {
+            colmat::Mat::zeros(n, n)
+        };
+        Self { p, d, inverse_mass: cs.recoil_mass_me().recip() }
+    }
+
+    pub(super) fn x1(&self, [a, b, c, d]: [usize; 4]) -> f64 {
+        let (ac, bd) = ((a, c), (b, d));
+        self.inverse_mass
+            * (self.p[ac] * self.p[bd] - 0.5 * (self.d[ac] * self.p[bd] + self.p[ac] * self.d[bd]))
+    }
+
+    pub(super) fn substate(&self, [a, b, c, d]: [SpinOrbital; 4]) -> f64 {
+        let angular = |l: SpinOrbital, r: SpinOrbital, m: i32| {
+            phase_f(l.j - 0.5 * f64::from(l.m2))
+                * wigner3j(
+                    l.j,
+                    1.0,
+                    r.j,
+                    -0.5 * f64::from(l.m2),
+                    f64::from(m),
+                    0.5 * f64::from(r.m2),
+                )
+        };
+        let m = (b.m2 - d.m2) / 2;
+        if a.m2 + b.m2 != c.m2 + d.m2 || m.abs() > 1 {
+            return 0.0;
+        }
+        -phase_f(f64::from(m))
+            * angular(a, c, -m)
+            * angular(b, d, m)
+            * self.x1([a.radial, b.radial, c.radial, d.radial])
+    }
 }
 
 impl<'a> SubstateIntegrals<'a> {
@@ -201,7 +266,9 @@ impl<'a> SubstateIntegrals<'a> {
             .iter()
             .map(|kernel| crate::linalg::matmul_tr_a(kernel, &rho))
             .collect();
-        Self { grid: &df.grid, mode: cs.breit_mode(), spinors, coulomb }
+        let recoil = (cs.recoil_mode() != RecoilMode::None && cs.recoil_mass_me() > 0.0)
+            .then(|| RecoilIntegrals::new(df, cs, &spinors));
+        Self { grid: &df.grid, mode: cs.breit_mode(), spinors, coulomb, recoil }
     }
 
     pub(super) fn integral(&self, substates: [SpinOrbital; 4]) -> f64 {
@@ -227,12 +294,15 @@ impl<'a> SubstateIntegrals<'a> {
                 coulomb += sign * w * ac.iter().zip(bd).map(|(x, y)| x * y).sum::<f64>();
             }
         }
+        let recoil = self.recoil.as_ref().map_or(0.0, |r| r.substate(substates));
         if self.mode == BreitMode::None {
-            return coulomb;
+            return coulomb + recoil;
         }
         let (g, t) = breit_substate_integral(self.grid, a, ma, b, mb, c, mc, d, md);
         let phase = [a, b, c, d].iter().map(|o| spinor_phase_sl(o.kappa)).product::<f64>();
-        coulomb + phase * (g + if self.mode == BreitMode::FullStaticBreit { t } else { 0.0 })
+        coulomb
+            + recoil
+            + phase * (g + if self.mode == BreitMode::FullStaticBreit { t } else { 0.0 })
     }
 }
 

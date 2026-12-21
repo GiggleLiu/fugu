@@ -32,6 +32,7 @@ fn fixture_with_l(
         tol: 5e-16,
         mixing: 0.55,
         core_min_energy_au: outer_core_energy_cutoff(&df, 1),
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &cfg);
     let cc = solve_ccsd_core(&cs, &cfg);
@@ -505,10 +506,18 @@ fn test_li7_relaxed_transition_vertices_match_floquet_determinants() {
 }
 
 #[test]
-fn test_lithium_breit_attachment_matches_determinants() {
+fn test_lithium_breit_and_recoil_attachment_matches_determinants() {
     use crate::dcb::breit::BreitMode;
     use crate::dcb::slater_oracle::{breit_core, breit_fixture};
-    let (df, cs, cfg) = breit_fixture(3, 7, 2, 1, 2, BreitMode::FullStaticBreit);
+    let (df, cs, cfg) = breit_fixture(
+        3,
+        7,
+        2,
+        1,
+        2,
+        BreitMode::FullStaticBreit,
+        crate::dcb::RecoilMode::RelativisticShabaev,
+    );
     let cc = breit_core(&cs, &cfg);
     let o = Oracle::with_breit(&df, &cs, &cc);
     let d = electron_determinants(&cs, &o, 3, 1, None, 1);
@@ -540,10 +549,41 @@ fn test_lithium_breit_attachment_matches_determinants() {
         errors[2] = errors[2].max((got - want).abs());
     }
     for error in errors {
-        close(error, 0.0, 1e-10, "Li full-Breit EA");
+        close(error, 0.0, 1e-13, "Li full-Breit and recoil EA");
     }
     eprintln!(
         "Li full-Breit EA: forward {:.3e}, transpose {:.3e}, root {:.3e} Ha",
         errors[0], errors[1], errors[2]
     );
+}
+
+#[test]
+fn test_lithium_recoil_attachment_matches_fci() {
+    use crate::dcb::breit::BreitMode;
+    use crate::dcb::slater_oracle::{breit_core, breit_fixture};
+    let (mut df, _, cfg) = breit_fixture(
+        3,
+        7,
+        2,
+        1,
+        1,
+        BreitMode::FullStaticBreit,
+        crate::dcb::RecoilMode::RelativisticShabaev,
+    );
+    // Keep one p1/2 doublet. With two virtual substates, 3p2h determinants cannot occur.
+    df.spectrum.retain(|&kappa, _| kappa == 1);
+    let cs = CoulombSpace::build(&df, &cfg);
+    let cc = breit_core(&cs, &cfg);
+    let o = Oracle::with_breit(&df, &cs, &cc);
+    let dets = electron_determinants(&cs, &o, 3, 1, Some(1), 2);
+    let (fci, _) = symmetric_eigen(&normal_hamiltonian(&cs, &o, &dets));
+    let sec = EaHamiltonian::new(&cs, &cc, 1).unwrap();
+    assert_eq!(sec.dimension(), dets.len());
+    let v = cs.lowest_valence_idx(1).unwrap();
+    let state = solve_ccsd_valence(&cs, &cc, v, &cfg);
+    assert!(state.final_residual <= cfg.tol);
+    let ee = sec.root(&state).unwrap().energy;
+    let error = (ee - (fci[0] - cc.e_corr_core_au)).abs();
+    eprintln!("Li recoil EA vs FCI {error:.3e} Ha");
+    assert!(error < 1e-13);
 }

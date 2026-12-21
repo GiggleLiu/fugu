@@ -22,6 +22,7 @@ fn test_sodium_attachment_with_two_s_holes_and_two_radial_s_particles() {
         tol: 1e-14,
         mixing: 0.55,
         core_min_energy_au: None,
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &cfg);
     let cc = solve_ccsd_core(&cs, &cfg);

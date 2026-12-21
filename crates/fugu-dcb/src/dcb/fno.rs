@@ -1127,6 +1127,8 @@ pub fn build_fno_coulomb_space_with_multipoles(
         max_coulomb_multipole,
         cfg.kernel_rank_tol,
         cs_full.breit_mode(),
+        cs_full.recoil_mode(),
+        cs_full.recoil_mass_me(),
     );
 
     // Optionally compute exact truncated-space MP2 energies for MP2 remainder diagnostics.
@@ -1434,6 +1436,8 @@ impl CoreHoleMp2CbsRemainder {
                 l_max: df.cfg.l_max,
                 k_max: 2 * df.cfg.l_max + usize::from(cs_fno.breit_mode() != BreitMode::None),
                 breit_mode: cs_fno.breit_mode(),
+                recoil_mode: cs_fno.recoil_mode(),
+                recoil_mass_me: cs_fno.recoil_mass_me(),
                 n_virt_per_kappa: n_virt_cbs,
                 core_min_energy_au,
                 kernel_rank_tol: 1e-10,

@@ -43,7 +43,7 @@ use crate::dcb::multipole::{
     reduced_magnetic_dipole_on_orbs, reduced_magnetic_dipole_with_qed_on_orbs,
 };
 use crate::dcb::qed::QedConfig;
-use crate::Method;
+use crate::{Method, RecoilMode};
 
 #[doc(hidden)]
 pub const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
@@ -80,6 +80,8 @@ pub struct CcConfig {
     /// Keep occupied shells at or above this energy. Zero correlates all shells.
     pub core_min_energy_au: f64,
     pub breit: BreitMode,
+    #[serde(default = "default_cc_recoil")]
+    pub recoil: RecoilMode,
     pub qed: QedConfig,
     pub nuclear_moments: Option<NuclearMoments>,
     /// Include core response in EA diagonal moments and both directions
@@ -94,6 +96,10 @@ pub struct CcConfig {
     pub use_dea: bool,
 }
 
+fn default_cc_recoil() -> RecoilMode {
+    RecoilMode::RelativisticShabaev
+}
+
 impl Default for CcConfig {
     fn default() -> Self {
         Self {
@@ -106,6 +112,7 @@ impl Default for CcConfig {
             r_max: None,
             core_min_energy_au: -5.0,
             breit: BreitMode::FullStaticBreit,
+            recoil: default_cc_recoil(),
             qed: QedConfig::default(),
             nuclear_moments: None,
             include_relaxed_moments: true,
@@ -371,8 +378,8 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // One-valence EA and two-valence DEA reports depend on multiplet-weighted valence FNOs;
     // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
     let version = match cc_sector(cfg)? {
-        CcSectorKind::ClosedShellEe => 6,
-        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 8,
+        CcSectorKind::ClosedShellEe => 7,
+        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 9,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     crate::disk_cache::load_or_compute_json(
@@ -502,6 +509,8 @@ fn cc_reference(
     df_cfg.n_gauss = df_cfg.order_k + 2;
     df_cfg.breit_mode = cfg.breit;
     df_cfg.breit_in_scf = cfg.breit != BreitMode::None;
+    df_cfg.recoil_mode = cfg.recoil;
+    df_cfg.recoil_in_scf = cfg.recoil != RecoilMode::None;
     df_cfg.qed = cfg.qed;
     df_cfg.qed_in_scf = cfg.qed.any_enabled();
     let df = DiracFockAtom::solve(df_cfg);
@@ -515,11 +524,14 @@ fn cc_reference(
         .map(|o| o.l)
         .max()
         .unwrap_or(0);
+    let (recoil_mode, recoil_mass_me) = df.correlated_recoil();
     let mut solver_cfg = LccsdConfig {
         l_max: cfg.l_max,
         k_max: 2 * cfg.l_max.max(active_l)
             + usize::from(df.correlated_breit_mode() != crate::dcb::breit::BreitMode::None),
         breit_mode: df.correlated_breit_mode(),
+        recoil_mode,
+        recoil_mass_me,
         n_virt_per_kappa: 24.max(cfg.n_fno + 1),
         core_min_energy_au: cutoff,
         kernel_rank_tol: 1e-12,

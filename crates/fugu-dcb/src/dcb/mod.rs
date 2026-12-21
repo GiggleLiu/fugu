@@ -25,3 +25,4 @@ pub mod sigma_inf;
 #[path = "../unit_tests/dcb/slater_oracle.rs"]
 mod slater_oracle;
 pub mod sms;
+pub use sms::RecoilMode;

@@ -395,7 +395,7 @@ fn test_rejects_open_shell_carbon() {
 
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
-fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
+fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
     let dir =
         std::env::temp_dir().join(format!("fugu-cc-report-version-test-{}", std::process::id()));
     let _ = fs::remove_dir_all(&dir);
@@ -414,8 +414,8 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v7",
             "v8",
+            "v9",
         ),
         (
             CcConfig {
@@ -429,8 +429,8 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v7",
             "v8",
+            "v9",
         ),
         (
             CcConfig {
@@ -443,8 +443,8 @@ fn test_cc_report_cache_ignores_stale_sector_versions() -> Result<()> {
                 include_polarizability: false,
                 ..Default::default()
             },
-            "v5",
             "v6",
+            "v7",
         ),
     ];
     // Write one syntactically valid report with a bogus sentinel state under each legacy key.
@@ -576,6 +576,8 @@ fn test_correlated_breit_driver_propagation_and_workspace_estimates() -> Result<
         solver.k_max,
         solver.kernel_rank_tol,
         BreitMode::None,
+        cs.recoil_mode(),
+        cs.recoil_mass_me(),
     );
     let cc_coulomb = solve_ccsd_core(&coulomb, &solver);
     assert!(cc_coulomb.is_converged());
@@ -593,5 +595,90 @@ fn test_correlated_breit_driver_propagation_and_workspace_estimates() -> Result<
     let before = split(&coulomb, &cc_coulomb);
     let after = split(&cs, &cc);
     assert!(after.is_finite() && (after - before).abs() > 1e-4);
+    Ok(())
+}
+
+#[test]
+fn test_cc_reference_recoil_shifts_lithium_binding_and_d1() -> Result<()> {
+    use crate::constants::HA_TO_GHZ;
+    use crate::dcb::sms::NonrelSmsOperator;
+
+    let cfg = CcConfig {
+        mass_number: Some(7),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 16,
+        include_polarizability: false,
+        include_relaxed_moments: false,
+        ..Default::default()
+    };
+    let energies = |cs: &CoulombSpace, core: &CcsdCore, solver: &LccsdConfig| {
+        [-1, 1].map(|kappa| {
+            let v = cs.lowest_valence_idx(kappa).unwrap();
+            let state = solve_ccsd_valence(cs, core, v, solver);
+            assert!(state.final_residual <= solver.tol);
+            cs.orbs[v].energy_au + state.delta_e_au
+        })
+    };
+    let (df, cs, core, solver, _) = cc_reference(&cfg, CcSectorKind::OneValenceEa)?;
+    assert_eq!(cs.recoil_mode(), RecoilMode::RelativisticShabaev);
+    assert_eq!((cs.recoil_mode(), cs.recoil_mass_me()), df.correlated_recoil());
+    let with = energies(&cs, &core, &solver);
+    let bare_cfg = CcConfig { recoil: RecoilMode::None, ..cfg };
+    let (bare, cs0, core0, solver0, _) = cc_reference(&bare_cfg, CcSectorKind::OneValenceEa)?;
+    let without = energies(&cs0, &core0, &solver0);
+    let binding = (without[0] - with[0]) * HA_TO_GHZ;
+    let d1 = ((with[1] - with[0]) - (without[1] - without[0])) * HA_TO_GHZ;
+    eprintln!("7Li recoil shifts: 2S binding {binding:+.6} GHz, D1 {d1:+.6} GHz");
+    assert!((-150.0..-20.0).contains(&binding));
+    assert!((-150.0..-20.0).contains(&d1));
+
+    // Use identical relaxed finite-field spinors and retain only the SMS interaction.
+    // Compare the positive low-rank Hamiltonian embedding with the signed central slope.
+    let finite_energies = |lambda: f64, embed: bool| -> Result<[f64; 2]> {
+        let df = DiracFockAtom::solve_on_grid_with_sms(bare.cfg.clone(), bare.grid.clone(), lambda);
+        assert!(df.scf_converged);
+        let mut cfg = LccsdConfig {
+            l_max: 1,
+            n_virt_per_kappa: 2,
+            k_max: 2,
+            max_iters: 160,
+            tol: 1e-14,
+            ..Default::default()
+        };
+        if embed {
+            cfg.recoil_mode = RecoilMode::Nonrelativistic;
+            cfg.recoil_mass_me = lambda.recip();
+        }
+        let mut cs = CoulombSpace::build(&df, &cfg);
+        if !embed {
+            let op = NonrelSmsOperator::from_coulomb_space(&df, &cs, lambda).unwrap();
+            cs.with_signed_k1(Some(op.channel().clone()))?;
+        }
+        let cc = solve_ccsd_core(&cs, &cfg);
+        assert!(cc.is_converged());
+        Ok(energies(&cs, &cc, &cfg))
+    };
+    let step = 8e-4;
+    let signed_plus = finite_energies(step, false)?;
+    let signed_minus = finite_energies(-step, false)?;
+    let signed_half_plus = finite_energies(0.5 * step, false)?;
+    let signed_half_minus = finite_energies(-0.5 * step, false)?;
+    let zero = finite_energies(0.0, false)?;
+    let embedded = finite_energies(step, true)?;
+    let half = finite_energies(0.5 * step, true)?;
+    let quarter = finite_energies(0.25 * step, true)?;
+    for i in 0..2 {
+        assert!((embedded[i] - signed_plus[i]).abs() < 1e-13);
+        let coarse = (signed_plus[i] - signed_minus[i]) / (2.0 * step);
+        let fine = (signed_half_plus[i] - signed_half_minus[i]) / step;
+        let signed_slope = (4.0 * fine - coarse) / 3.0;
+        let embedded_slope =
+            (32.0 * (quarter[i] - zero[i]) - 12.0 * (half[i] - zero[i]) + embedded[i] - zero[i])
+                / (3.0 * step);
+        let err = (signed_slope - embedded_slope).abs();
+        eprintln!("7Li SMS-only slope {signed_slope:+.9e} Ha, error {err:.3e} Ha");
+        assert!(err < 1e-7);
+    }
     Ok(())
 }

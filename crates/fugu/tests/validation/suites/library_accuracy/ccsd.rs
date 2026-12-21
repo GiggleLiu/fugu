@@ -23,6 +23,7 @@ fn test_tier1_ab_initio_li7_matches_experiment_and_johnson2008() {
         tol: 1.0e-6,
         mixing: 0.65,
         core_min_energy_au: None,
+        ..Default::default()
     };
     let sum = run_tier1_monovalent(&df, &lcc_cfg);
 
@@ -69,6 +70,7 @@ fn test_tier1_ion_be_plus_and_frozen_deep_core_cutoff() {
         tol: 1.0e-6,
         mixing: 0.65,
         core_min_energy_au: None,
+        ..Default::default()
     };
     let sum_be = run_tier1_monovalent(&df_be, &lcc_be);
     assert!(sum_be.lccsd_converged);
@@ -103,6 +105,7 @@ fn test_tier1_ion_be_plus_and_frozen_deep_core_cutoff() {
         tol: 1.0e-6,
         mixing: 0.65,
         core_min_energy_au: Some(-10.0),
+        ..Default::default()
     };
     let cs_na = CoulombSpace::build(&df_na, &lcc_na);
     assert_eq!(

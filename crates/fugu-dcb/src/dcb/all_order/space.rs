@@ -2,6 +2,8 @@
 
 use super::*;
 use crate::dcb::breit::{gaunt_reduced_spinor_ang, spinor_phase_sl, BreitMode};
+use crate::dcb::breit::{reduced_nabla_slices, reduced_shabaev_d_slices, RecoilSpinor};
+use crate::dcb::sms::RecoilMode;
 use crate::linalg::{
     mat_col_as_slice, mat_col_as_slice_mut, matmul, matmul_tr_a, matmul_tr_a_add, matmul_tr_b,
     matmul_tr_b_add, symmetric_eigen_presym, symmetrize_in_place,
@@ -375,6 +377,10 @@ pub struct LccsdConfig {
     pub k_max: usize,
     /// Static two-body interaction included in correlation.
     pub breit_mode: BreitMode,
+    /// Two-body specific mass shift included in correlation.
+    pub recoil_mode: RecoilMode,
+    /// Nuclear mass in electron masses.
+    pub recoil_mass_me: f64,
     /// Relative spectral tolerance for low-rank factorization of `G_w[k]` (`1e-12`).
     pub kernel_rank_tol: f64,
     /// Maximum SCF-like iterations for core `T` and valence `S_v`.
@@ -395,6 +401,8 @@ impl Default for LccsdConfig {
             n_virt_per_kappa: 28,
             k_max: 11,
             breit_mode: BreitMode::None,
+            recoil_mode: RecoilMode::None,
+            recoil_mass_me: 0.0,
             kernel_rank_tol: 1.0e-12,
             max_iters: 40,
             tol: 1.0e-7,
@@ -420,7 +428,21 @@ pub struct ActiveOrb {
     pub dq_minus: Vec<f64>,
 }
 
-/// Signed low-rank Coulomb and static Breit factors in the reduced multipole convention.
+impl<'a> From<&'a ActiveOrb> for RecoilSpinor<'a> {
+    fn from(orb: &'a ActiveOrb) -> Self {
+        Self {
+            l: orb.l,
+            j: orb.j,
+            kappa: orb.kappa,
+            p: &orb.p,
+            q: &orb.q,
+            dp_plus: &orb.dp_plus,
+            dq_minus: &orb.dq_minus,
+        }
+    }
+}
+
+/// Signed low-rank Coulomb, static Breit and recoil factors in the reduced multipole convention.
 pub struct CoulombSpace {
     pub orbs: Vec<ActiveOrb>,
     pub core_indices: Vec<usize>,
@@ -433,6 +455,10 @@ pub struct CoulombSpace {
     /// Map `kappa` to core orbital indices in `orbs`.
     pub core_by_kap: BTreeMap<i32, Vec<usize>>,
     breit_mode: BreitMode,
+    recoil_mode: RecoilMode,
+    recoil_mass_me: f64,
+    recoil_pos_ch2: usize,
+    recoil_neg_ch2: usize,
     kernel_rank_tol: f64,
     ranks_coul: Vec<usize>,
     pub(super) ranks_pos: Vec<usize>,
@@ -455,6 +481,8 @@ impl CoulombSpace {
         let mut h = std::collections::hash_map::DefaultHasher::new();
         self.k_max.hash(&mut h);
         self.breit_mode.hash(&mut h);
+        self.recoil_mode.hash(&mut h);
+        self.recoil_mass_me.to_bits().hash(&mut h);
         self.ranks_pos.hash(&mut h);
         self.ranks_neg.hash(&mut h);
         self.core_indices.hash(&mut h);
@@ -559,6 +587,8 @@ impl CoulombSpace {
             cfg.k_max,
             cfg.kernel_rank_tol,
             cfg.breit_mode,
+            cfg.recoil_mode,
+            cfg.recoil_mass_me,
         )
     }
 
@@ -575,6 +605,8 @@ impl CoulombSpace {
         k_max_cfg: usize,
         kernel_rank_tol: f64,
         breit_mode: BreitMode,
+        recoil_mode: RecoilMode,
+        recoil_mass_me: f64,
     ) -> Self {
         let n_orb = orbs.len();
         let nq = df.grid.n_quad();
@@ -784,7 +816,7 @@ impl CoulombSpace {
             Vec::new()
         };
         let groups: Vec<_> = group_ids.iter().map(Vec::as_slice).collect();
-        let channels: Vec<_> = if breit_mode == BreitMode::None {
+        let mut channels: Vec<_> = if breit_mode == BreitMode::None {
             coulomb
                 .into_iter()
                 .zip(coulomb_ranks)
@@ -841,6 +873,53 @@ impl CoulombSpace {
         };
         drop(l_factors);
         drop(retardation);
+        // Electric dipole channel. Since X_1 has a minus phase, the negative row
+        // gives +(p-D/2)(p-D/2)/M and the positive row cancels +DD/(4M).
+        let (mut recoil_pos_ch2, mut recoil_neg_ch2) = (0, 0);
+        if recoil_mode != RecoilMode::None && recoil_mass_me > 0.0 {
+            if let Some((table, _, r_pos, r_neg)) = channels.get_mut(2) {
+                let rel = recoil_mode == RecoilMode::RelativisticShabaev;
+                let inv_sqrt_m = recoil_mass_me.sqrt().recip();
+                let old_rank = *r_pos + *r_neg;
+                let mut recoil = vec![(0.0, 0.0); n_orb * n_orb];
+                for (a, oa) in orbs.iter().enumerate() {
+                    for (c, oc) in orbs.iter().enumerate().skip(a + 1) {
+                        if (oa.l + oc.l).is_multiple_of(2) || !j_multipoles(oa, oc).contains(&1) {
+                            continue;
+                        }
+                        let ph = phase_f(oa.j - oc.j);
+                        let (oa, oc) = (oa.into(), oc.into());
+                        let p = 0.5
+                            * (reduced_nabla_slices(&df.grid, oa, oc)
+                                - ph * reduced_nabla_slices(&df.grid, oc, oa));
+                        let half_d = if rel {
+                            0.25 * (reduced_shabaev_d_slices(&df.grid, df.cfg.z, oa, oc)
+                                - ph * reduced_shabaev_d_slices(&df.grid, df.cfg.z, oc, oa))
+                        } else {
+                            0.0
+                        };
+                        let pos = inv_sqrt_m * half_d;
+                        let neg = inv_sqrt_m * (p - half_d);
+                        recoil[a * n_orb + c] = (pos, neg);
+                        recoil[c * n_orb + a] = (-ph * pos, -ph * neg);
+                    }
+                }
+                for (slot, (pos, neg)) in table.iter_mut().zip(recoil) {
+                    if slot.is_none() && pos == 0.0 && neg == 0.0 {
+                        continue;
+                    }
+                    let factors = slot.get_or_insert_with(|| vec![0.0; old_rank]);
+                    if rel {
+                        factors.insert(*r_pos, pos);
+                    }
+                    factors.push(neg);
+                }
+                recoil_pos_ch2 = usize::from(rel);
+                recoil_neg_ch2 = 1;
+                *r_pos += recoil_pos_ch2;
+                *r_neg += recoil_neg_ch2;
+            }
+        }
         let mut b_tensors = Vec::with_capacity(channels.len());
         let mut ranks_coul = Vec::with_capacity(channels.len());
         let mut ranks_pos = Vec::with_capacity(channels.len());
@@ -887,6 +966,10 @@ impl CoulombSpace {
             virt_pos_by_kap,
             core_by_kap,
             breit_mode,
+            recoil_mode,
+            recoil_mass_me,
+            recoil_pos_ch2,
+            recoil_neg_ch2,
             kernel_rank_tol,
             ranks_coul,
             ranks_pos,
@@ -965,7 +1048,10 @@ impl CoulombSpace {
                     // Preserve the indefinite metric and prevent O(1) Coulomb from drowning out
                     // O(alpha^2) Breit_pos by compressing each block independently.
                     let r_coul = self.ranks_coul[ch];
-                    let r_bpos = r_pos - r_coul;
+                    let r_rec_pos = if ch == 2 { self.recoil_pos_ch2 } else { 0 };
+                    let r_rec_neg = if ch == 2 { self.recoil_neg_ch2 } else { 0 };
+                    let r_bpos = r_pos - r_coul - r_rec_pos;
+                    let r_bneg = r_neg - r_rec_neg;
                     let vv_tol = self.kernel_rank_tol * 1.0e-2;
                     let breit_vv_tol = (self.kernel_rank_tol * 1.0e4).min(1.0e-8);
                     let project = |start, rows, tol| {
@@ -975,7 +1061,7 @@ impl CoulombSpace {
                         let part = Mat::from_fn(rows, n_vv_pairs, |r, c| b_vv_all[(start + r, c)]);
                         project_pair_rows(&part, tol, true)
                     };
-                    let (coul_vv, bpos_vv, neg) = if r_bpos == 0 && r_neg == 0 {
+                    let (coul_vv, bpos_vv, neg) = if r_pos == r_coul && r_neg == 0 {
                         (
                             project_pair_rows(&b_vv_all, vv_tol, true),
                             Mat::zeros(0, n_vv_pairs),
@@ -985,10 +1071,12 @@ impl CoulombSpace {
                         (
                             project(0, r_coul, vv_tol),
                             project(r_coul, r_bpos, breit_vv_tol),
-                            project(r_pos, r_neg, breit_vv_tol),
+                            project(r_pos, r_bneg, breit_vv_tol),
                         )
                     };
-                    let r_vv = coul_vv.nrows() + bpos_vv.nrows() + neg.nrows();
+                    // Preserve the recoil rows exactly, independent of the Breit cutoff.
+                    let r_vv =
+                        coul_vv.nrows() + bpos_vv.nrows() + neg.nrows() + r_rec_pos + r_rec_neg;
                     if r_vv == 0 {
                         return (0, col_map, row_map);
                     }
@@ -1006,7 +1094,14 @@ impl CoulombSpace {
                                 let factors = (0..coul_vv.nrows())
                                     .map(|r| (coul_vv[(r, p_off)], 1.0))
                                     .chain((0..bpos_vv.nrows()).map(|r| (bpos_vv[(r, p_off)], 1.0)))
-                                    .chain((0..neg.nrows()).map(|r| (neg[(r, p_off)], -1.0)));
+                                    .chain(
+                                        (r_pos - r_rec_pos..r_pos)
+                                            .map(|r| (b_vv_all[(r, p_off)], 1.0)),
+                                    )
+                                    .chain((0..neg.nrows()).map(|r| (neg[(r, p_off)], -1.0)))
+                                    .chain(
+                                        (rk - r_rec_neg..rk).map(|r| (b_vv_all[(r, p_off)], -1.0)),
+                                    );
                                 for (alpha, (val, sign)) in factors.enumerate() {
                                     mc[(ir, im * r_vv + alpha)] = val;
                                     mr[(im, ir + nr * alpha)] = sign * val;
@@ -1207,6 +1302,14 @@ impl CoulombSpace {
             }
         }
         val
+    }
+
+    pub fn recoil_mode(&self) -> RecoilMode {
+        self.recoil_mode
+    }
+
+    pub fn recoil_mass_me(&self) -> f64 {
+        self.recoil_mass_me
     }
 
     pub fn breit_mode(&self) -> BreitMode {

@@ -49,6 +49,7 @@ fn test_factorized_particle_and_hole_traces_match_antisymmetrized_multipoles() {
         tol: 2e-14,
         mixing: 0.55,
         core_min_energy_au: outer_core_energy_cutoff(&df, 2),
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &cfg);
     let core = solve_ccsd_core(&cs, &cfg);

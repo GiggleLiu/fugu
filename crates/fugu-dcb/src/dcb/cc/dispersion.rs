@@ -415,7 +415,7 @@ pub fn compute_cc_imag_curves_bounded(
 
     #[cfg(not(target_arch = "wasm32"))]
     let cache_path = if let Some(dir) = cache_dir {
-        let prefix = format!("cc_imag_pol_v3_z{}", cfg.z);
+        let prefix = format!("cc_imag_pol_v4_z{}", cfg.z);
         let path = crate::disk_cache::json_cache_path(
             dir,
             &prefix,
@@ -565,7 +565,7 @@ pub fn compute_cc_imag_curves(cfg: &CcConfig, cache_dir: Option<&Path>) -> Resul
     #[cfg(not(target_arch = "wasm32"))]
     {
         let Some(dir) = cache_dir else { return solve() };
-        let prefix = format!("cc_imag_pol_v3_z{}", cfg.z);
+        let prefix = format!("cc_imag_pol_v4_z{}", cfg.z);
         let path = crate::disk_cache::json_cache_path(
             dir,
             &prefix,

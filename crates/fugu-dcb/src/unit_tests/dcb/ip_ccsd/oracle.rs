@@ -66,6 +66,7 @@ fn determinant_vector(
 }
 
 fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_corr: f64) {
+    let tol = if cs.recoil_mode() == crate::dcb::RecoilMode::None { 1e-11 } else { 1e-13 };
     let j2 = (cs.orbs[c].j * 2.0).round() as i32;
     let parity = cs.orbs[c].l % 2;
     let basis = oracle.basis(cs, j2, parity);
@@ -93,7 +94,7 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
             let exact: f64 = (0..basis.len()).map(|k| h[(row, k)] * angular[(k, col)]).sum();
             let production: f64 = (0..n).map(|k| angular[(row, k)] * coupled.h[(k, col)]).sum();
             max_action_err = max_action_err.max((exact - production).abs());
-            assert!((exact - production).abs() < 1e-11,
+            assert!((exact - production).abs() < tol,
                 "kappa={} column {col} determinant {:#x}: oracle {exact:.15e}, production {production:.15e}",
                 cs.orbs[c].kappa, basis[row]);
         }
@@ -144,7 +145,7 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
     );
     assert!(omega.im.abs() < 1e-12 && weights[root] > 0.5);
     assert!(
-        energy_err < 1e-11,
+        energy_err < tol,
         "kappa={} oracle {:.15e} production {:.15e}",
         cs.orbs[c].kappa,
         omega.re,
@@ -685,6 +686,7 @@ fn check_atom(z: u32, mass: u32, charge: u32, virtual_shells: usize, targets: &[
         tol: 1e-13,
         mixing: 0.55,
         core_min_energy_au: None,
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &cfg);
     let cc = solve_ccsd_core(&cs, &cfg);
@@ -895,13 +897,59 @@ fn test_bare_mp2_op_block_chunked_and_direct_fallback_match_projected() {
 }
 
 #[test]
-fn test_beryllium_breit_ionization_matches_determinants() {
+fn test_beryllium_breit_and_recoil_ionization_matches_determinants() {
     use crate::dcb::breit::BreitMode;
     use crate::dcb::slater_oracle::{breit_core, breit_fixture};
-    let (df, cs, cfg) = breit_fixture(4, 9, 4, 1, 2, BreitMode::FullStaticBreit);
+    let (df, cs, cfg) = breit_fixture(
+        4,
+        9,
+        4,
+        1,
+        2,
+        BreitMode::FullStaticBreit,
+        crate::dcb::RecoilMode::RelativisticShabaev,
+    );
     let cc = breit_core(&cs, &cfg);
     let o = Oracle::with_breit(&df, &cs, &cc);
     for &c in &cs.core_indices {
         check_sector(&cs, &cc, &o, c, cc.e_corr_core_au);
     }
+}
+
+#[test]
+fn test_beryllium_recoil_ionization_matches_fci() {
+    use crate::dcb::breit::BreitMode;
+    use crate::dcb::slater_oracle::{breit_core, breit_fixture};
+    let (df, cs, cfg) = breit_fixture(
+        4,
+        9,
+        2,
+        1,
+        2,
+        BreitMode::FullStaticBreit,
+        crate::dcb::RecoilMode::RelativisticShabaev,
+    );
+    let cc = breit_core(&cs, &cfg);
+    let o = Oracle::with_breit(&df, &cs, &cc);
+    let c = cs.core_indices[0];
+    // Ionizing the two-electron parent leaves one electron. The 1h and 2h1p IP
+    // determinants span all remaining one-electron states in this symmetry.
+    let basis = o.basis(&cs, 1, 0);
+    let bare = Mat::from_fn(basis.len(), basis.len(), |i, j| {
+        let constant = if i == j { o.constant } else { 0.0 };
+        constant
+            + o.hn
+                .iter()
+                .filter_map(|&(op, coefficient)| {
+                    op.apply(basis[j])
+                        .filter(|&(det, _)| det == basis[i])
+                        .map(|(_, sign)| sign * coefficient)
+                })
+                .sum::<f64>()
+    });
+    let fci = crate::linalg::symmetric_eigenvalues(&bare);
+    let solved = solve_ip_eom_ccsd(&cs, &cc, c).unwrap();
+    let error = (solved.omega_au - (fci[0] - cc.e_corr_core_au)).abs();
+    eprintln!("Be ion recoil IP vs FCI {error:.3e} Ha");
+    assert!(error < 1e-13);
 }
