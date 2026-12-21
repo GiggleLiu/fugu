@@ -1268,9 +1268,39 @@ pub fn sigma_gaunt_2b_matrix(
     crate::linalg::symmetrize(&total)
 }
 
+/// Borrowed radial components in the DKB phase convention.
+#[derive(Clone, Copy)]
+pub(super) struct RecoilSpinor<'a> {
+    pub l: usize,
+    pub j: f64,
+    pub kappa: i32,
+    pub p: &'a [f64],
+    pub q: &'a [f64],
+    pub dp_plus: &'a [f64],
+    pub dq_minus: &'a [f64],
+}
+
+impl<'a> From<&'a DiracSpinor> for RecoilSpinor<'a> {
+    fn from(orb: &'a DiracSpinor) -> Self {
+        Self {
+            l: orb.l,
+            j: orb.j,
+            kappa: orb.kappa,
+            p: &orb.p,
+            q: &orb.q,
+            dp_plus: &orb.dp_plus,
+            dq_minus: &orb.dq_minus,
+        }
+    }
+}
+
 /// Exact reduced gradient matrix element `<a || nabla || b>` for two four-component Dirac spinors
 /// (anti-symmetric up to `(-1)^{j_a - j_b}` because `p = -i nabla` is Hermitian!).
 pub fn reduced_nabla_matrix_element(grid: &BSplineGrid, a: &DiracSpinor, b: &DiracSpinor) -> f64 {
+    reduced_nabla_slices(grid, a.into(), b.into())
+}
+
+pub(super) fn reduced_nabla_slices(grid: &BSplineGrid, a: RecoilSpinor, b: RecoilSpinor) -> f64 {
     let c_up = ck_j(a.l, a.j, b.l, b.j, 1);
     let lba = l_bar_from_kappa(a.kappa);
     let lbb = l_bar_from_kappa(b.kappa);
@@ -1303,6 +1333,15 @@ pub fn reduced_shabaev_recoil_d(
     z: u32,
     a: &DiracSpinor,
     b: &DiracSpinor,
+) -> f64 {
+    reduced_shabaev_d_slices(grid, z, a.into(), b.into())
+}
+
+pub(super) fn reduced_shabaev_d_slices(
+    grid: &BSplineGrid,
+    z: u32,
+    a: RecoilSpinor,
+    b: RecoilSpinor,
 ) -> f64 {
     let ph_ab = spinor_phase_sl(a.kappa) * spinor_phase_sl(b.kappa);
     let r_pq = ph_ab * gaunt_reduced_spinor_ang(a.kappa, -b.kappa, 0, 1);

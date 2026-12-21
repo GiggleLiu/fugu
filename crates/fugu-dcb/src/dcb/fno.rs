@@ -708,8 +708,9 @@ pub fn build_fno_coulomb_space_from_full(
     cs_full: &CoulombSpace,
     cfg: &FnoConfig,
 ) -> FnoBasisResult {
+    let active_l = cs_full.core_indices.iter().map(|&i| cs_full.orbs[i].l).max().unwrap_or(0);
     let k_max = if cs_full.breit_mode() == BreitMode::None {
-        2 * cfg.l_max
+        2 * cfg.l_max.max(active_l)
     } else {
         cs_full.max_coulomb_multipole()
     };
@@ -1127,6 +1128,8 @@ pub fn build_fno_coulomb_space_with_multipoles(
         max_coulomb_multipole,
         cfg.kernel_rank_tol,
         cs_full.breit_mode(),
+        cs_full.recoil_mode(),
+        cs_full.recoil_mass_me(),
     );
 
     // Optionally compute exact truncated-space MP2 energies for MP2 remainder diagnostics.
@@ -1346,16 +1349,28 @@ pub fn compute_valence_2p_ci_virtual_rdm(cs: &CoulombSpace) -> BTreeMap<i32, Mat
 /// Build a semi-canonical relativistic Frozen Natural Orbital (FNO) [`CoulombSpace`] directly from
 /// a converged [`DiracFockAtom`].
 pub fn build_fno_coulomb_space(df: &DiracFockAtom, cfg: &FnoConfig) -> FnoBasisResult {
+    let breit_mode = df.correlated_breit_mode();
+    let (recoil_mode, recoil_mass_me) = df.correlated_recoil();
+    let active_l = df
+        .core_orbitals
+        .iter()
+        .filter(|o| cfg.core_min_energy_au.is_none_or(|min| o.energy_au >= min))
+        .map(|o| o.l)
+        .max()
+        .unwrap_or(0);
     let full_lcc_cfg = LccsdConfig {
         l_max: cfg.l_max,
         n_virt_per_kappa: cfg.n_virt_full_per_kappa,
-        k_max: 2 * cfg.l_max,
+        k_max: 2 * cfg.l_max.max(active_l) + usize::from(breit_mode != BreitMode::None),
+        breit_mode,
+        recoil_mode,
+        recoil_mass_me,
         kernel_rank_tol: cfg.kernel_rank_tol,
         core_min_energy_au: cfg.core_min_energy_au,
         ..LccsdConfig::default()
     };
     let cs_full = CoulombSpace::build(df, &full_lcc_cfg);
-    build_fno_coulomb_space_from_full(df, &cs_full, cfg)
+    build_fno_coulomb_space_with_multipoles(df, &cs_full, cfg, full_lcc_cfg.k_max)
 }
 
 /// Exact bare Goldstone MP2 core-hole basis-set remainder (`CBS - FNO`) for every active core
@@ -1434,6 +1449,8 @@ impl CoreHoleMp2CbsRemainder {
                 l_max: df.cfg.l_max,
                 k_max: 2 * df.cfg.l_max + usize::from(cs_fno.breit_mode() != BreitMode::None),
                 breit_mode: cs_fno.breit_mode(),
+                recoil_mode: cs_fno.recoil_mode(),
+                recoil_mass_me: cs_fno.recoil_mass_me(),
                 n_virt_per_kappa: n_virt_cbs,
                 core_min_energy_au,
                 kernel_rank_tol: 1e-10,

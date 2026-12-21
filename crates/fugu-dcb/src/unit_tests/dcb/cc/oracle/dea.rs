@@ -35,6 +35,7 @@ fn dea_fixture(
         tol: 5e-15,
         mixing: 0.55,
         core_min_energy_au,
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &cfg);
     let cc = solve_ccsd_core(&cs, &cfg);
@@ -1257,6 +1258,7 @@ fn test_dea_4p2h_cbs_remainder_matches_ward_and_finite_field_oracle() {
         tol: 5e-15,
         mixing: 0.55,
         core_min_energy_au: cutoff,
+        ..Default::default()
     };
     let cfg_big = LccsdConfig {
         breit_mode: Default::default(),
@@ -1268,6 +1270,7 @@ fn test_dea_4p2h_cbs_remainder_matches_ward_and_finite_field_oracle() {
         tol: 5e-15,
         mixing: 0.55,
         core_min_energy_au: cutoff,
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &cfg_small);
     let cs_big = CoulombSpace::build(&df, &cfg_big);
@@ -1796,10 +1799,18 @@ fn test_dea_4p2h_cbs_remainder_matches_ward_and_finite_field_oracle() {
 }
 
 #[test]
-fn test_beryllium_breit_double_attachment_matches_determinants() {
+fn test_beryllium_breit_and_recoil_double_attachment_matches_determinants() {
     use crate::dcb::breit::BreitMode;
     use crate::dcb::slater_oracle::{breit_core, breit_fixture};
-    let (df, cs, cfg) = breit_fixture(4, 9, 2, 1, 2, BreitMode::FullStaticBreit);
+    let (df, cs, cfg) = breit_fixture(
+        4,
+        9,
+        2,
+        1,
+        2,
+        BreitMode::FullStaticBreit,
+        crate::dcb::RecoilMode::RelativisticShabaev,
+    );
     let cc = breit_core(&cs, &cfg);
     let o = Oracle::with_breit(&df, &cs, &cc);
     let dets = electron_determinants(&cs, &o, 4, 0, Some(1), 1);
@@ -1835,10 +1846,47 @@ fn test_beryllium_breit_double_attachment_matches_determinants() {
         errors[2] = errors[2].max((got - want).abs());
     }
     for error in errors {
-        close(error, 0.0, 1e-10, "Be full-Breit DEA");
+        close(error, 0.0, 1e-13, "Be full-Breit and recoil DEA");
     }
     eprintln!(
         "Be full-Breit DEA: forward {:.3e}, transpose {:.3e}, root {:.3e} Ha",
         errors[0], errors[1], errors[2]
     );
+}
+
+#[test]
+fn test_beryllium_recoil_double_attachment_matches_fci() {
+    use crate::dcb::breit::BreitMode;
+    use crate::dcb::slater_oracle::{breit_core, breit_fixture};
+    let (mut df, _, cfg) = breit_fixture(
+        4,
+        9,
+        2,
+        1,
+        1,
+        BreitMode::FullStaticBreit,
+        crate::dcb::RecoilMode::RelativisticShabaev,
+    );
+    // The only 4p2h determinant fills the s1/2 and p1/2 doublets and has even parity.
+    df.spectrum.remove(&-2);
+    let cs = CoulombSpace::build(&df, &cfg);
+    let cc = breit_core(&cs, &cfg);
+    let o = Oracle::with_breit(&df, &cs, &cc);
+    let dets = electron_determinants(&cs, &o, 4, 0, Some(1), 2);
+    let (fci, _) = symmetric_eigen(&normal_hamiltonian(&cs, &o, &dets));
+    let mut energies = Vec::new();
+    for j in 0..=1 {
+        let sector = DeaHamiltonian::new(&cs, &cc, j, 1).unwrap();
+        energies.extend(
+            sector.solve_right(sector.dimension(), 1e-14).unwrap().iter().map(|r| r.energy),
+        );
+    }
+    energies.sort_by(f64::total_cmp);
+    assert_eq!(energies.len(), fci.len());
+    let error = energies
+        .iter()
+        .zip(fci)
+        .fold(0.0_f64, |err, (ccsd, exact)| err.max((ccsd - (exact - cc.e_corr_core_au)).abs()));
+    eprintln!("Be recoil odd DEA vs FCI max error {error:.3e} Ha");
+    assert!(error < 1e-13);
 }

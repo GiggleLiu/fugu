@@ -56,6 +56,7 @@ fn test_outer_core_na_dense_exterior_products() {
         tol: 1e-11,
         mixing: 0.55,
         core_min_energy_au: Some(-8.0),
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &model);
     let cc = solve_ccsd_core(&cs, &model);

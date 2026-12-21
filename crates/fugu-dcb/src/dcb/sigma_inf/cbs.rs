@@ -598,6 +598,7 @@ pub(super) fn solve_cbs_ccsdpt_states_detailed(
         tol: cc_tol,
         mixing: 0.60,
         core_min_energy_au: core_cut,
+        ..Default::default()
     };
     let cs_cc = if let Some(fc) = fno_cfg {
         let mut fc_eff = fc.clone();

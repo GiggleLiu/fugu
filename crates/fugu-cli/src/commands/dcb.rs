@@ -11,8 +11,8 @@ use fugu::{
     try_run_tier1_monovalent_ccsdpt_with_rpa, validate_closed_core, BlochQdtCbsConfig, BreitMode,
     CcConfig, CcReport, CcSectorKind, DcbConfig, DiracFockAtom, DirectBlochCcConfig,
     DivalentBlochMqdtWorkspace, DivalentCiConfig, DivalentClock4cConfig, LccsdConfig, Method,
-    NuclearModel, NuclearMoments, NuclearRadiusSensitivity, QedConfig, QedModel, Rpa4cSolution,
-    SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
+    NuclearModel, NuclearMoments, NuclearRadiusSensitivity, QedConfig, QedModel, RecoilMode,
+    Rpa4cSolution, SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig,
 };
 
 use crate::{default_mass_for_z, load_species, with_methods, Cli, Commands};
@@ -29,6 +29,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             qed_model,
             df_only,
             cc,
+            no_recoil,
             dea,
             nuclear_spin,
             nuclear_mu,
@@ -81,6 +82,11 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                         BreitMode::GauntOnly
                     } else {
                         BreitMode::FullStaticBreit
+                    },
+                    recoil: if *no_recoil {
+                        RecoilMode::None
+                    } else {
+                        RecoilMode::RelativisticShabaev
                     },
                     qed: if *no_qed {
                         QedConfig::none()
@@ -878,6 +884,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     tol: 1.0e-6,
                     mixing: 0.65,
                     core_min_energy_au: if *core_min_ha < 0.0 { Some(*core_min_ha) } else { None },
+                    ..Default::default()
                 };
                 let t1 = std::time::Instant::now();
                 let s = run_tier1_monovalent_with_rpa(&df, &rpa0, &lcc_cfg);

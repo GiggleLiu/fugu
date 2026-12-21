@@ -66,6 +66,7 @@ fn verify_fock_space_oracle(
         tol: 1.0e-13,
         mixing: 0.50,
         core_min_energy_au: None,
+        ..Default::default()
     };
 
     let cs = CoulombSpace::build(&df, &lcc_cfg);
@@ -1105,6 +1106,7 @@ fn test_bitmask_fock_space_verifies_spin_orbital_ccsd_and_ea_ccsd() {
         tol: 1.0e-12,
         mixing: 0.55,
         core_min_energy_au: Some(outer_core_energy),
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &lcc_cfg);
 
@@ -4404,6 +4406,7 @@ fn test_coulomb_space_excludes_the_frozen_1s_shell() {
         tol: 1.0e-6,
         mixing: 0.65,
         core_min_energy_au: Some(-10.0),
+        ..Default::default()
     };
     let cs_na = CoulombSpace::build(&df_na, &lcc_na);
     assert_eq!(
@@ -4430,6 +4433,7 @@ fn test_ccsd_core_batched_gemm_matches_direct_path() {
         tol: 1.0e-12,
         mixing: 0.6,
         core_min_energy_au: None,
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &lcc);
     let direct = ccsd::solve_ccsd_core_impl(&cs, &lcc, None, false);
@@ -4511,4 +4515,162 @@ fn test_ccsd_gemm_batching_respects_memory_budget() {
         !ccsd::should_use_gemm_batching(&cs_large),
         "large virtual space ({est_large} B) must fall back to the direct low-rank path"
     );
+}
+
+#[test]
+fn test_correlated_recoil_integrals_match_substates_and_fno() {
+    use crate::dcb::breit::BreitMode;
+    use crate::dcb::fno::{build_fno_coulomb_space, build_fno_coulomb_space_from_full, FnoConfig};
+    use crate::dcb::sigma_inf::{SigmaInfConfig, SigmaInfEngine};
+    use crate::dcb::slater_oracle::{
+        breit_fixture, expand, radial_spinor, RecoilIntegrals, SpinOrbital,
+    };
+    use crate::dcb::RecoilMode;
+
+    for breit in [BreitMode::None, BreitMode::FullStaticBreit] {
+        let (df, canonical, cfg) = breit_fixture(3, 7, 2, 1, 3, breit, RecoilMode::None);
+        for mode in [RecoilMode::Nonrelativistic, RecoilMode::RelativisticShabaev] {
+            let active = CoulombSpace::build(
+                &df,
+                &LccsdConfig {
+                    recoil_mode: mode,
+                    recoil_mass_me: crate::dcb::breit::sms_nuclear_mass_me(
+                        df.cfg.nuclear_mass_amu,
+                        df.cfg.z,
+                    ),
+                    ..cfg.clone()
+                },
+            );
+            let fno = build_fno_coulomb_space_from_full(
+                &df,
+                &active,
+                &FnoConfig {
+                    l_max: 1,
+                    n_virt_keep_per_kappa: 2,
+                    kernel_rank_tol: cfg.kernel_rank_tol,
+                    compute_fno_mp2_diagnostics: false,
+                    ..Default::default()
+                },
+            );
+            let rotated = &fno.cs_fno;
+            assert_ne!(
+                rotated.orbs[rotated.virt_by_kap[&-1][1]].p,
+                canonical.orbs[canonical.virt_by_kap[&-1][1]].p
+            );
+            let rotated_control = CoulombSpace::build_from_parts(
+                &df,
+                rotated.orbs.clone(),
+                rotated.core_indices.clone(),
+                rotated.virt_indices.clone(),
+                rotated.core_by_kap.clone(),
+                rotated.virt_by_kap.clone(),
+                cfg.k_max,
+                cfg.kernel_rank_tol,
+                breit,
+                RecoilMode::None,
+                0.0,
+            );
+            for (cs, control) in [(&active, &canonical), (rotated, &rotated_control)] {
+                assert_eq!(cs.recoil_mode(), mode);
+                assert_eq!(cs.recoil_mass_me(), active.recoil_mass_me());
+                assert_ne!(cs.reference_key(), control.reference_key());
+                assert_eq!(cs.rank(1), control.rank(1));
+                let spinors: Vec<_> = cs.orbs.iter().map(radial_spinor).collect();
+                let direct = RecoilIntegrals::new(&df, cs, &spinors);
+                let mut errors = [0.0_f64; 4];
+                let packed_x1 = |space: &CoulombSpace, [a, b, c, d]: [usize; 4]| {
+                    let vv = space.vv_packed();
+                    let kappa = |i: usize| space.orbs[i].kappa;
+                    let idx = |i: usize| {
+                        space.virt_by_kap[&kappa(i)].iter().position(|&x| x == i).unwrap()
+                    };
+                    let Some(col) = vv.b_vv_col[2].get(&(kappa(a), kappa(c))) else { return 0.0 };
+                    let Some(row) = vv.b_vv_row[2].get(&(kappa(b), kappa(d))) else { return 0.0 };
+                    let rank = vv.ranks_vv[2];
+                    let nr = space.virt_by_kap[&kappa(d)].len();
+                    -(0..rank)
+                        .map(|i| col[(idx(c), idx(a) * rank + i)] * row[(idx(b), idx(d) + nr * i)])
+                        .sum::<f64>()
+                };
+                for a in 0..cs.n_orb() {
+                    for b in 0..cs.n_orb() {
+                        for c in 0..cs.n_orb() {
+                            for d in 0..cs.n_orb() {
+                                let ids = [a, b, c, d];
+                                let actual = cs.x_k(1, a, b, c, d) - control.x_k(1, a, b, c, d);
+                                let want = direct.x1(ids);
+                                errors[0] = errors[0].max((actual - want).abs());
+                                let subs = ids.map(|radial| SpinOrbital {
+                                    radial,
+                                    position: 0,
+                                    j: cs.orbs[radial].j,
+                                    m2: 1,
+                                });
+                                errors[1] = errors[1].max(
+                                    (expand(subs, 1, |k| if k == 1 { actual } else { 0.0 })
+                                        - direct.substate(subs))
+                                    .abs(),
+                                );
+                                let [ja, jb, jc, jd] = ids.map(|i| cs.orbs[i].j);
+                                let recoupled =
+                                    cs.x_tilde_k(1, a, b, c, d) - control.x_tilde_k(1, a, b, c, d);
+                                let want_recoupled = want
+                                    + 3.0
+                                        * wigner6j(ja, jc, 1.0, jb, jd, 1.0)
+                                        * direct.x1([a, b, d, c]);
+                                errors[3] = errors[3].max((recoupled - want_recoupled).abs());
+                                if ids.iter().all(|&i| !cs.orbs[i].is_core) {
+                                    errors[2] = errors[2].max(
+                                        (packed_x1(cs, ids) - packed_x1(control, ids) - want).abs(),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+                eprintln!(
+                    "{breit:?} {mode:?}, {} orbitals: x1 {:.3e}, substate {:.3e}, packed {:.3e}, antisymmetrized {:.3e} Ha",
+                    cs.n_orb(),
+                    errors[0],
+                    errors[1],
+                    errors[2],
+                    errors[3]
+                );
+                assert!(errors.into_iter().all(|e| e < 1e-13));
+            }
+            if breit == BreitMode::None {
+                let result = std::panic::catch_unwind(|| {
+                    SigmaInfEngine::build_from_cs(&df, active, SigmaInfConfig::default())
+                });
+                assert!(result.is_err());
+            }
+        }
+    }
+
+    // Direct `build_fno_coulomb_space` must propagate both Breit and recoil from `df`.
+    let (df_rec, full_rec, cfg_rec) =
+        breit_fixture(3, 7, 2, 1, 3, BreitMode::FullStaticBreit, RecoilMode::RelativisticShabaev);
+    let fno_cfg = FnoConfig {
+        l_max: 1,
+        n_virt_full_per_kappa: 3,
+        n_virt_keep_per_kappa: 2,
+        kernel_rank_tol: cfg_rec.kernel_rank_tol,
+        compute_fno_mp2_diagnostics: false,
+        ..Default::default()
+    };
+    let direct_fno = build_fno_coulomb_space(&df_rec, &fno_cfg).cs_fno;
+    let from_full_fno = build_fno_coulomb_space_from_full(&df_rec, &full_rec, &fno_cfg).cs_fno;
+    assert_eq!(direct_fno.breit_mode(), BreitMode::FullStaticBreit);
+    assert_eq!((direct_fno.recoil_mode(), direct_fno.recoil_mass_me()), df_rec.correlated_recoil());
+    assert_eq!(direct_fno.reference_key(), from_full_fno.reference_key());
+
+    // Enabled recoil must reject zero, negative, or nonfinite nuclear mass.
+    for bad_mass in [0.0, -100.0, f64::NAN] {
+        let bad_cfg = LccsdConfig {
+            recoil_mode: RecoilMode::RelativisticShabaev,
+            recoil_mass_me: bad_mass,
+            ..cfg_rec.clone()
+        };
+        assert!(std::panic::catch_unwind(|| CoulombSpace::build(&df_rec, &bad_cfg)).is_err());
+    }
 }

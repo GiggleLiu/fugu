@@ -212,6 +212,9 @@ pub fn estimate_cc_dispersion_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         cfg.l_max >= 1 && cfg.n_fno >= 1 && cfg.n_spans >= 4,
         "CCSD dispersion needs l-max >= 1, n-virt >= 1 and n-spans >= 4"
     );
+    if let Some(a) = cfg.mass_number {
+        ensure!(a >= cfg.z, "isotope mass number A={a} must be >= Z={}", cfg.z);
+    }
     let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
     let l = cfg.l_max.max(occupied_l) as u64;
     let channels = l.saturating_mul(2).saturating_add(1);
@@ -415,11 +418,13 @@ pub fn compute_cc_imag_curves_bounded(
 
     #[cfg(not(target_arch = "wasm32"))]
     let cache_path = if let Some(dir) = cache_dir {
-        let prefix = format!("cc_imag_pol_v3_z{}", cfg.z);
+        let prefix = format!("cc_imag_pol_v4_z{}", cfg.z);
+        let recoil_mass_amu = (cfg.recoil != crate::dcb::sms::RecoilMode::None)
+            .then(|| crate::dcb::dirac_fock::resolved_nuclear_mass_amu(cfg.z, cfg.mass_number));
         let path = crate::disk_cache::json_cache_path(
             dir,
             &prefix,
-            &(env!("CARGO_PKG_VERSION"), cfg, NODE_COUNTS),
+            &(env!("CARGO_PKG_VERSION"), cfg, recoil_mass_amu, NODE_COUNTS),
         )?;
         if let Ok(bytes) = std::fs::read(&path) {
             if let Some(curves) = decode_cache(&bytes) {
@@ -565,11 +570,13 @@ pub fn compute_cc_imag_curves(cfg: &CcConfig, cache_dir: Option<&Path>) -> Resul
     #[cfg(not(target_arch = "wasm32"))]
     {
         let Some(dir) = cache_dir else { return solve() };
-        let prefix = format!("cc_imag_pol_v3_z{}", cfg.z);
+        let prefix = format!("cc_imag_pol_v4_z{}", cfg.z);
+        let recoil_mass_amu = (cfg.recoil != crate::dcb::sms::RecoilMode::None)
+            .then(|| crate::dcb::dirac_fock::resolved_nuclear_mass_amu(cfg.z, cfg.mass_number));
         let path = crate::disk_cache::json_cache_path(
             dir,
             &prefix,
-            &(env!("CARGO_PKG_VERSION"), cfg, NODE_COUNTS),
+            &(env!("CARGO_PKG_VERSION"), cfg, recoil_mass_amu, NODE_COUNTS),
         )?;
         if let Ok(bytes) = std::fs::read(&path) {
             if let Some(curves) = decode_cache(&bytes) {

@@ -43,7 +43,7 @@ use crate::dcb::multipole::{
     reduced_magnetic_dipole_on_orbs, reduced_magnetic_dipole_with_qed_on_orbs,
 };
 use crate::dcb::qed::QedConfig;
-use crate::Method;
+use crate::{Method, RecoilMode};
 
 #[doc(hidden)]
 pub const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
@@ -80,6 +80,8 @@ pub struct CcConfig {
     /// Keep occupied shells at or above this energy. Zero correlates all shells.
     pub core_min_energy_au: f64,
     pub breit: BreitMode,
+    #[serde(default = "default_cc_recoil")]
+    pub recoil: RecoilMode,
     pub qed: QedConfig,
     pub nuclear_moments: Option<NuclearMoments>,
     /// Include core response in EA diagonal moments and both directions
@@ -94,6 +96,10 @@ pub struct CcConfig {
     pub use_dea: bool,
 }
 
+fn default_cc_recoil() -> RecoilMode {
+    RecoilMode::RelativisticShabaev
+}
+
 impl Default for CcConfig {
     fn default() -> Self {
         Self {
@@ -106,6 +112,7 @@ impl Default for CcConfig {
             r_max: None,
             core_min_energy_au: -5.0,
             breit: BreitMode::FullStaticBreit,
+            recoil: default_cc_recoil(),
             qed: QedConfig::default(),
             nuclear_moments: None,
             include_relaxed_moments: true,
@@ -168,6 +175,10 @@ pub struct CcReport {
     pub field_methods: BTreeMap<String, Vec<Method>>,
     pub z: u32,
     pub mass_number: Option<u32>,
+    #[serde(default)]
+    pub recoil_mode: RecoilMode,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recoil_mass_amu: Option<f64>,
     pub ion_charge: u32,
     pub sector_kind: CcSectorKind,
     pub active_core_electrons: usize,
@@ -247,6 +258,9 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         cfg.l_max >= 1 && cfg.n_fno >= 1 && cfg.n_spans >= 4,
         "CC properties need l-max >= 1, n-virt >= 1 and n-spans >= 4"
     );
+    if let Some(a) = cfg.mass_number {
+        ensure!(a >= cfg.z, "isotope mass number A={a} must be >= Z={}", cfg.z);
+    }
     let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
     let active_l = cfg.l_max.max(occupied_l) as u64;
     let setup_l = setup_df_l_max(cfg, kind, occupied_l) as u64;
@@ -371,16 +385,18 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // One-valence EA and two-valence DEA reports depend on multiplet-weighted valence FNOs;
     // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
     let version = match cc_sector(cfg)? {
-        CcSectorKind::ClosedShellEe => 6,
-        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 8,
+        CcSectorKind::ClosedShellEe => 7,
+        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 9,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
+    let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
+        .then(|| crate::dcb::dirac_fock::resolved_nuclear_mass_amu(cfg.z, cfg.mass_number));
     crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
-        &(env!("CARGO_PKG_VERSION"), cfg),
+        &(env!("CARGO_PKG_VERSION"), cfg, recoil_mass_amu),
         true,
-        |_| true,
+        |r: &CcReport| r.recoil_mode == cfg.recoil && r.recoil_mass_amu == recoil_mass_amu,
         || compute_cc_properties(cfg),
     )
 }
@@ -479,6 +495,9 @@ fn cc_reference(
     ensure!(cfg.n_fno > 0, "FNO count must be positive");
     ensure!(cfg.n_spans >= 4, "at least four B-spline spans are required");
     ensure!(cfg.l_max >= 1, "l_max must be at least one");
+    if let Some(a) = cfg.mass_number {
+        ensure!(a >= cfg.z, "isotope mass number A={a} must be >= Z={}", cfg.z);
+    }
     ensure!(cfg.core_min_energy_au.is_finite(), "core energy cutoff must be finite");
     if let Some(n) = &cfg.nuclear_moments {
         ensure!(
@@ -502,6 +521,8 @@ fn cc_reference(
     df_cfg.n_gauss = df_cfg.order_k + 2;
     df_cfg.breit_mode = cfg.breit;
     df_cfg.breit_in_scf = cfg.breit != BreitMode::None;
+    df_cfg.recoil_mode = cfg.recoil;
+    df_cfg.recoil_in_scf = cfg.recoil != RecoilMode::None;
     df_cfg.qed = cfg.qed;
     df_cfg.qed_in_scf = cfg.qed.any_enabled();
     let df = DiracFockAtom::solve(df_cfg);
@@ -515,11 +536,14 @@ fn cc_reference(
         .map(|o| o.l)
         .max()
         .unwrap_or(0);
+    let (recoil_mode, recoil_mass_me) = df.correlated_recoil();
     let mut solver_cfg = LccsdConfig {
         l_max: cfg.l_max,
         k_max: 2 * cfg.l_max.max(active_l)
             + usize::from(df.correlated_breit_mode() != crate::dcb::breit::BreitMode::None),
         breit_mode: df.correlated_breit_mode(),
+        recoil_mode,
+        recoil_mass_me,
         n_virt_per_kappa: 24.max(cfg.n_fno + 1),
         core_min_energy_au: cutoff,
         kernel_rank_tol: 1e-12,
@@ -670,11 +694,15 @@ fn compute_cc_properties_inner(
                 w, df.cfg.r_max, CC_BOX_WARN_EDGE_WEIGHT
             )
         });
+    let (recoil_mode, _) = df.correlated_recoil();
+    let recoil_mass_amu = (recoil_mode != RecoilMode::None).then_some(df.cfg.nuclear_mass_amu);
     let mut report = CcReport {
         methods: vec![Method::Ccsd],
         field_methods: BTreeMap::new(),
         z: cfg.z,
         mass_number: cfg.mass_number,
+        recoil_mode,
+        recoil_mass_amu,
         ion_charge: cfg.ion_charge,
         sector_kind,
         active_core_electrons: cs

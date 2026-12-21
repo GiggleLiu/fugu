@@ -111,6 +111,8 @@ pub use dcb::sigma_inf::{
     ConvergenceLadderStep, DcbConvergenceLadder, DcbImagPolCurve, NuclearRadiusSensitivity,
     SigmaInfConfig, SigmaInfEngine, Tier1CcsdptConfig, Tier1CcsdptSummary,
 };
+#[cfg(feature = "dcb")]
+pub use dcb::RecoilMode;
 pub use divalent::{DivalentAtom, DivalentLevel, DivalentPairConfig, E1Source};
 pub use fields::{
     clausius_mossotti, clausius_mossotti_dn_unc, compute_breit_rabi, compute_cooling_properties,

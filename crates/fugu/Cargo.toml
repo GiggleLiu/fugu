@@ -38,7 +38,7 @@ required-features = ["dcb"]
 
 [features]
 default = ["embedded-data", "dcb"]
-embedded-data = ["fugu-core/embedded-data"]
+embedded-data = ["fugu-core/embedded-data", "fugu-dcb?/embedded-data"]
 dcb = ["dep:fugu-dcb"]
 benchmark-timing = ["fugu-dcb?/benchmark-timing"]
 

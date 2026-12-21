@@ -24,6 +24,7 @@ fn test_mixed_curvature_matches_unprojected_exterior_products() {
         tol: 1e-14,
         mixing: 0.6,
         core_min_energy_au: Some(0.5 * (orbital(0) + orbital(1))),
+        ..Default::default()
     };
     let cs = CoulombSpace::build(&df, &config);
     let cc = solve_ccsd_core(&cs, &config);

@@ -622,6 +622,7 @@ fn atom_space(
         tol: 1e-14,
         mixing: 0.6,
         core_min_energy_au: freeze,
+        ..Default::default()
     };
     let cs = if fno_radial_test {
         // Two radial orbitals in each of s1/2, p1/2, p3/2 and d3/2.
@@ -840,9 +841,12 @@ fn test_imaginary_response_matches_eom_poles_and_decreases() {
     }
 }
 
-fn helium_breit_ccsd_and_ee_match_determinants(mode: crate::dcb::breit::BreitMode) {
+fn helium_breit_ccsd_and_ee_match_determinants(
+    mode: crate::dcb::breit::BreitMode,
+    recoil: crate::dcb::RecoilMode,
+) {
     use crate::dcb::slater_oracle::{breit_core, breit_fixture};
-    let (df, cs, cfg) = breit_fixture(2, 4, 2, 1, 2, mode);
+    let (df, cs, cfg) = breit_fixture(2, 4, 2, 1, 2, mode, recoil);
     let cc = breit_core(&cs, &cfg);
     let o = Oracle::with_breit(&df, &cs, &cc);
     let even = determinants(&cs, &o, 0, 0, 2);
@@ -852,7 +856,17 @@ fn helium_breit_ccsd_and_ee_match_determinants(mode: crate::dcb::breit::BreitMod
     let h1: std::collections::BTreeMap<_, _> = df
         .bases
         .iter()
-        .map(|(&k, b)| (k, &b.h_free + b.build_local_potential(&df.grid, &df.v_nuc)))
+        .map(|(&k, b)| {
+            let mut h = &b.h_free + b.build_local_potential(&df.grid, &df.v_nuc);
+            h += crate::dcb::sms::build_nms_channel_matrix(
+                &df.grid,
+                b,
+                df.cfg.z,
+                cs.recoil_mass_me(),
+                recoil,
+            );
+            (k, h)
+        })
         .collect();
     let mut terms: Vec<_> =
         o.hn.iter().copied().filter(|(term, _)| matches!(term, Term::Two(..))).collect();
@@ -886,7 +900,8 @@ fn helium_breit_ccsd_and_ee_match_determinants(mode: crate::dcb::breit::BreitMod
     let refr = even.binary_search(&o.reference).unwrap();
     let e_cc = even_h[(refr, refr)] + cc.e_corr_core_au;
     let ground_error = (e_cc - e_even[0]).abs();
-    close(ground_error, 0.0, 1e-10, "He absolute CCSD / FCI ground energy");
+    let tol = if recoil == crate::dcb::RecoilMode::None { 1e-10 } else { 1e-13 };
+    close(ground_error, 0.0, tol, "He absolute CCSD / FCI ground energy");
 
     // EE uses the canonical Fock energies of its reference. Reconstruct that
     // normal-ordered determinant operator with the same independent interactions.
@@ -900,7 +915,7 @@ fn helium_breit_ccsd_and_ee_match_determinants(mode: crate::dcb::breit::BreitMod
             if sector.dimension() > 0 {
                 energies.extend(
                     sector
-                        .solve_right(sector.dimension(), 2e-13)
+                        .solve_right(sector.dimension(), 1e-14)
                         .unwrap()
                         .into_iter()
                         .map(|r| r.omega),
@@ -913,17 +928,31 @@ fn helium_breit_ccsd_and_ee_match_determinants(mode: crate::dcb::breit::BreitMod
             ee_error = ee_error.max((got - (want - ee_even[0])).abs());
         }
     }
-    close(ee_error, 0.0, 1e-10, "He EE / FCI excitation energies");
-    eprintln!("He {mode:?}: DF {:.14} Ha, CCSD {e_cc:.14} Ha, FCI {:.14} Ha, ground error {ground_error:.3e} Ha, EE max error {ee_error:.3e} Ha",
+    close(ee_error, 0.0, tol, "He EE / FCI excitation energies");
+    eprintln!("He {mode:?} / {recoil:?}: DF {:.14} Ha, CCSD {e_cc:.14} Ha, FCI {:.14} Ha, ground error {ground_error:.3e} Ha, EE max error {ee_error:.3e} Ha",
             even_h[(refr, refr)], e_even[0]);
 }
 
 #[test]
 fn test_helium_breit_ccsd_and_ee_match_determinants_gaunt() {
-    helium_breit_ccsd_and_ee_match_determinants(crate::dcb::breit::BreitMode::GauntOnly);
+    helium_breit_ccsd_and_ee_match_determinants(
+        crate::dcb::breit::BreitMode::GauntOnly,
+        crate::dcb::RecoilMode::None,
+    );
 }
 
 #[test]
 fn test_helium_breit_ccsd_and_ee_match_determinants_full_static() {
-    helium_breit_ccsd_and_ee_match_determinants(crate::dcb::breit::BreitMode::FullStaticBreit);
+    helium_breit_ccsd_and_ee_match_determinants(
+        crate::dcb::breit::BreitMode::FullStaticBreit,
+        crate::dcb::RecoilMode::None,
+    );
+}
+
+#[test]
+fn test_helium_recoil_ccsd_and_ee_match_fci() {
+    helium_breit_ccsd_and_ee_match_determinants(
+        crate::dcb::breit::BreitMode::FullStaticBreit,
+        crate::dcb::RecoilMode::RelativisticShabaev,
+    );
 }

@@ -443,6 +443,7 @@ fn ccsd_core_and_valence(
         tol: 1.0e-12,
         mixing: 0.65,
         core_min_energy_au: cfg.core_min_energy_au,
+        ..Default::default()
     };
     let cs = CoulombSpace::build(atom, &lccsd).with_sms(atom, lambda)?;
     let min_continuum = min_continuum_virtuals(&cs);

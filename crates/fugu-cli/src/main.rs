@@ -457,7 +457,7 @@ pub(crate) enum Commands {
         /// Ionic charge (0 for neutral alkali Z_net=1; 1 for singly charged ion Z_net=2; overrides global --charge)
         #[arg(long, default_value_t = 0)]
         ion_charge: u32,
-        /// Disable static Breit interaction (Dirac-Coulomb only)
+        /// Disable the static Breit interaction
         #[arg(long, conflicts_with = "gaunt_only")]
         no_breit: bool,
         /// Use Gaunt magnetic interaction only (omit retardation)
@@ -475,6 +475,9 @@ pub(crate) enum Commands {
         /// Run nonlinear CCSD atomic properties with automatic EA/EE sector selection
         #[arg(long, conflicts_with_all = ["df_only", "ccsdpt", "divalent_clock", "frozen_core", "bloch_qdt", "bloch_mqdt"])]
         cc: bool,
+        /// Disable finite-nuclear-mass recoil in the coupled-cluster Hamiltonian
+        #[arg(long, requires = "cc")]
+        no_recoil: bool,
         /// Use double-electron-attachment DEA-EOM-CCSD (2p + 3p1h on X^2+ core) for divalent atoms (triples and static polarizabilities are unsupported)
         #[arg(long, requires = "cc", conflicts_with_all = ["c6", "triples"])]
         dea: bool,

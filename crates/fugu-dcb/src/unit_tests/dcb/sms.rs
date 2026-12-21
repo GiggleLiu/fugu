@@ -873,3 +873,194 @@ fn test_sms_coulomb_space_signed_hook_and_mbpt2_matches_spin_orbital_oracle() {
     );
     assert!((em - e0[0]) * (ep - e0[0]) < 0.0, "signed perturbation must shift +-delta oppositely");
 }
+
+#[test]
+fn test_recoil_exchange_matches_sigma_sms_matrix() {
+    let mut cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+    cfg.n_spans = 16;
+    cfg.l_max = 2;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let mass = df.cfg.nuclear_mass_amu;
+    let mass_me = sms_nuclear_mass_me(mass, df.cfg.z);
+    let mut max_error = 0.0_f64;
+    for (&kappa, basis) in &df.bases {
+        let mat = build_closed_shell_recoil_exchange(
+            &df.grid,
+            basis,
+            &df.core_orbitals,
+            df.cfg.z,
+            mass_me,
+            RecoilMode::RelativisticShabaev,
+        );
+        let expected = sigma_sms_matrix(&df, kappa, 3, mass);
+        let offset = df.n_core_by_kappa[&kappa];
+        let spinors = &df.spectrum[&kappa][offset..offset + 3];
+        let coeffs = Mat::from_fn(basis.n_dim, 3, |i, j| spinors[j].coeffs[i]);
+        let actual = crate::linalg::matmul_tr_a(&coeffs, &crate::linalg::matmul(&mat, &coeffs));
+        max_error = max_error.max((&actual - &expected).norm_max());
+    }
+    eprintln!("DKB Shabaev SMS exchange max error {max_error:.3e} Ha");
+    assert!(max_error < 1e-13);
+}
+
+/// Point-Coulomb radial polynomials for n - |kappa| = 0 or 1, from the
+/// two coupled first-order Dirac equations in x = lambda r.
+fn point_coulomb_polynomials(z: f64, n: usize, kappa: i32, eps: f64) -> (f64, [[f64; 2]; 2]) {
+    let k = f64::from(kappa);
+    let az = z / C_AU;
+    let gamma = (k * k - az * az).sqrt();
+    let (p0, q0) = (az, gamma + k);
+    let mut pq = [[p0, 0.0], [q0, 0.0]];
+    if n > kappa.unsigned_abs() as usize {
+        let lambda = (-eps * (2.0 + eps / C_AU.powi(2))).sqrt();
+        let pq_coupling = (2.0 * C_AU.powi(2) + eps) / (C_AU * lambda);
+        let p1 = (p0 + pq_coupling * q0) / (gamma + k + 1.0 + az / pq_coupling);
+        pq[0][1] = p1;
+        pq[1][1] = -p1 / pq_coupling;
+    }
+    (gamma, pq)
+}
+
+#[test]
+fn test_nms_matches_exact_shabaev_one_electron_theorem() {
+    use crate::dcb::bspline::exact_dirac_hydrogen_energy_au;
+    use crate::linalg::symmetric_eigenvalues;
+
+    let mut max_expectation = 0.0_f64;
+    let mut max_difference = 0.0_f64;
+    let mut max_nr = 0.0_f64;
+    for (z, a) in [(1, 1), (20, 40), (55, 133), (92, 238)] {
+        let mass = sms_nuclear_mass_me(DcbConfig::standard(z, Some(a), z).nuclear_mass_amu, z);
+        let zf = f64::from(z);
+        let coordinate_grid = BSplineGrid::new_with_eta(1.9, 24, 6, 20, 1.0);
+        let mut grid = coordinate_grid.clone();
+        // r = u^8/Z resolves the integrable Coulomb singularity in the separate p²
+        // and relativistic contributions, including the uranium s1/2 states.
+        for (r, w) in grid.r.iter_mut().zip(&mut grid.w) {
+            *w *= 8.0 * r.powi(7) / zf;
+            *r = r.powi(8) / zf;
+        }
+
+        for (kappa, states) in [(-1, &[1, 2][..]), (1, &[2][..]), (-2, &[2][..])] {
+            let mut basis = DkbChannelBasis::build(&coordinate_grid, kappa);
+            // Supply the exact Dirac eigenfunctions as columns to test the operator
+            // independently of the polynomial basis error at a point nucleus.
+            basis.n_dim = states.len();
+            for cols in &mut basis.span_active_cols {
+                *cols = (0..states.len()).collect();
+            }
+            let k = f64::from(kappa);
+            let mut energies = Vec::new();
+            let mut expected_nr = Vec::new();
+            for (i, &n) in states.iter().enumerate() {
+                let eps = exact_dirac_hydrogen_energy_au(zf, n, kappa);
+                let lambda = (-eps * (2.0 + eps / C_AU.powi(2))).sqrt();
+                energies.push(eps);
+                let (gamma, [[p0, p1], [q0, q1]]) = point_coulomb_polynomials(zf, n, kappa, eps);
+                let ratio = |shift| match shift {
+                    -2 => 2.0 / (gamma * (2.0 * gamma - 1.0)),
+                    -1 => gamma.recip(),
+                    0 => 1.0,
+                    1 => gamma + 0.5,
+                    2 => (gamma + 0.5) * (gamma + 1.0),
+                    _ => unreachable!(),
+                };
+                let moment = |p: &[f64], offset| {
+                    p.iter()
+                        .enumerate()
+                        .map(|(i, &a)| {
+                            p.iter()
+                                .enumerate()
+                                .map(|(j, &b)| a * b * ratio((i + j) as i32 + offset))
+                                .sum::<f64>()
+                        })
+                        .sum::<f64>()
+                };
+                let norm = moment(&[p0, p1], 0) + moment(&[q0, q1], 0);
+                let dp = [(gamma + k) * p0, (gamma + k + 1.0) * p1 - p0, -p1];
+                let dq = [(gamma - k) * q0, (gamma - k + 1.0) * q1 - q0, -q1];
+                expected_nr.push(
+                    lambda * lambda * (moment(&dp, -2) + moment(&dq, -2)) / (2.0 * mass * norm),
+                );
+
+                let mut norm_quad = 0.0;
+                for (iq, (&r, &w)) in grid.r.iter().zip(&grid.w).enumerate() {
+                    let x = lambda * r;
+                    let envelope = x.powf(gamma) * (-x).exp();
+                    let p = envelope * (p0 + p1 * x);
+                    let q = envelope * (q0 + q1 * x);
+                    basis.p_col[i][iq] = p;
+                    basis.q_col[i][iq] = q;
+                    basis.dp_plus_col[i][iq] = lambda * envelope * (dp[0] / x + dp[1] + dp[2] * x);
+                    basis.dq_minus_col[i][iq] = lambda * envelope * (dq[0] / x + dq[1] + dq[2] * x);
+                    norm_quad += w * (p * p + q * q);
+                }
+                let inv_norm = norm_quad.sqrt().recip();
+                for col in [
+                    &mut basis.p_col[i],
+                    &mut basis.q_col[i],
+                    &mut basis.dp_plus_col[i],
+                    &mut basis.dq_minus_col[i],
+                ] {
+                    for value in col {
+                        *value *= inv_norm;
+                    }
+                }
+            }
+            let rel =
+                build_nms_channel_matrix(&grid, &basis, z, mass, RecoilMode::RelativisticShabaev);
+            let nr = build_nms_channel_matrix(&grid, &basis, z, mass, RecoilMode::Nonrelativistic);
+            for (i, &eps) in energies.iter().enumerate() {
+                let exact = -eps / mass * (1.0 + eps / (2.0 * C_AU * C_AU));
+                let err = (rel[(i, i)] / exact - 1.0).abs();
+                let nr_err = (nr[(i, i)] / expected_nr[i] - 1.0).abs();
+                max_expectation = max_expectation.max(err);
+                max_nr = max_nr.max(nr_err);
+
+                // Center the Hamiltonian at the target energy and extrapolate the
+                // finite-mass eigenvalue differences to first order in 1/M.
+                let difference = |step: f64| {
+                    let h = Mat::from_fn(rel.nrows(), rel.ncols(), |a, b| {
+                        step * rel[(a, b)] + if a == b { energies[a] - eps } else { 0.0 }
+                    });
+                    symmetric_eigenvalues(&h)[i] / step
+                };
+                let slope =
+                    (8.0 * difference(0.25) - 6.0 * difference(0.5) + difference(1.0)) / 3.0;
+                let diff_err = (slope / exact - 1.0).abs();
+                max_difference = max_difference.max(diff_err);
+                eprintln!("Z={z} n={} kappa={kappa} NMS expectation={err:.3e}, finite difference={diff_err:.3e}, p² excess={:.3e}", states[i], nr[(i, i)] / exact - 1.0);
+                assert!(err < 1e-8 && diff_err < 1e-8 && nr_err < 1e-8);
+                if z == 92 {
+                    let correction = expected_nr[i] - exact;
+                    assert!(correction > 0.1 * exact);
+                    assert!(((nr[(i, i)] - rel[(i, i)]) / correction - 1.0).abs() < 1e-8);
+                }
+            }
+        }
+    }
+    eprintln!("Shabaev NMS max relative errors {max_expectation:.3e}, {max_difference:.3e}, p² {max_nr:.3e}");
+}
+
+#[test]
+fn test_recoil_preserves_dkb_electron_branch_on_fine_grid() {
+    let mut cfg = DcbConfig::coulomb_only(1, Some(1), 1);
+    cfg.nuclear = crate::dcb::nucleus::NuclearModel::Point;
+    cfg.l_max = 1;
+    let grid = BSplineGrid::new_sinh(40.0, 32, 8, 14, 2e-7);
+    let bare = DiracFockAtom::solve_on_grid(cfg.clone(), grid.clone());
+    cfg.recoil_mode = RecoilMode::RelativisticShabaev;
+    cfg.recoil_in_scf = true;
+    let finite = DiracFockAtom::solve_on_grid(cfg, grid);
+    for (&kappa, spectrum) in &bare.spectrum {
+        assert_eq!(finite.spectrum[&kappa].len(), spectrum.len());
+        assert!(finite.spectrum[&kappa][0].energy_au > spectrum[0].energy_au);
+        let (basis_bare, h_bare, _) = bare.build_bloch_fock_channel(kappa);
+        let (basis_finite, h_finite, _) = finite.build_bloch_fock_channel(kappa);
+        let count = |basis: &DkbChannelBasis, h: &Mat<f64>| {
+            basis.solve_eigen(h).0.into_iter().filter(|&e| e > -C_AU * C_AU).count()
+        };
+        assert_eq!(count(&basis_finite, &h_finite), count(&basis_bare, &h_bare));
+    }
+}

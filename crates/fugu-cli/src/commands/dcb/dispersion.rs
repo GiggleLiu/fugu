@@ -61,11 +61,15 @@ pub(super) fn run(json: bool, cfg: CcConfig, timeout_ms: u64, memory_mib: u64) -
             result,
             &[Method::Ccsd, Method::CcsdResponse, Method::CasimirPolder],
         )?;
+        let recoil_mass_amu = (cfg.recoil != fugu::RecoilMode::None).then(|| {
+            fugu::DcbConfig::standard(cfg.z, cfg.mass_number, cfg.ion_charge).nuclear_mass_amu
+        });
         out["basis"] = serde_json::json!({
             "z": cfg.z, "mass_number": cfg.mass_number, "ion_charge": cfg.ion_charge,
             "l_max": cfg.l_max, "n_virt": cfg.n_fno, "n_spans": cfg.n_spans,
             "r_max": cfg.r_max.unwrap_or(30.), "core_min_ha": cfg.core_min_energy_au,
-            "breit": cfg.breit, "qed": cfg.qed,
+            "breit": cfg.breit, "recoil": cfg.recoil, "recoil_mass_amu": recoil_mass_amu,
+            "qed": cfg.qed,
         });
         out["resources"] = serde_json::json!({
             "setup_time_s": usage.setup_time_s,
