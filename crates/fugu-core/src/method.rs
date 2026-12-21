@@ -126,6 +126,10 @@ methods! {
     EaCcsdResponse => ("ea_ccsd_response", "Relaxed EA-CCSD response"),
     /// Computes the response of the closed-shell coupled-cluster ground state including amplitude relaxation.
     CcsdResponse => ("ccsd_response", "CCSD linear response"),
+    /// Integrates the time-dependent few-level Schrödinger equation for coherent atom-laser pulse evolution.
+    TimeDomainSchrodinger => ("time_domain_schrodinger", "Time-domain Schrödinger propagator"),
+    /// Integrates the Gorini–Kossakowski–Sudarshan–Lindblad master equation with spontaneous decay, blackbody leakage, and pure dephasing.
+    LindbladMasterEquation => ("lindblad_master_equation", "Lindblad master equation"),
 }
 
 impl Method {

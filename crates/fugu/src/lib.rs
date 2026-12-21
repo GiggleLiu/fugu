@@ -29,6 +29,7 @@ pub mod pair;
 pub mod pair_3d;
 pub(crate) mod pair_collinear;
 pub use fugu_core::provenance;
+pub mod pulse;
 pub use fugu_core::seaton;
 #[cfg(feature = "dcb")]
 pub mod solve;
@@ -149,6 +150,14 @@ pub use pair_3d::{
 };
 pub use pair_collinear::require_rydberg_pair_state;
 pub use provenance::{CalculationProvenance, ElectronicDataSource, InputMode};
+pub use pulse::{
+    evaluate_cz_gate_fidelity, levine_pichler_cz_drives, simulate_alkali_pulse,
+    simulate_divalent_pulse, solve_pulse, AtomMask, AtomicPulseOutcome, AtomicPulseSpec,
+    CzGateDiagnostics, DecaySpec, EvolutionMode, PairExchange, PairShift, PulseDrive,
+    PulseEnvelope, PulseLevel, PulseProblem, PulseResult, PulseSequence, TargetSpec,
+    TwoAtomDiagnostics, LEVINE_PICHLER_DELTA_OVER_OMEGA, LEVINE_PICHLER_OMEGA_TAU,
+    LEVINE_PICHLER_PHASE_JUMP_RAD, MAX_HILBERT_DIM, WASM_MAX_HILBERT_DIM,
+};
 #[cfg(feature = "dcb")]
 pub use solve::{
     execute_solve_problem, HyperfinePolicy, ProblemSpecies, SelfEnergyModel, SolveMode,

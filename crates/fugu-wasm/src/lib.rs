@@ -20,8 +20,13 @@ use fugu::uncertainty::{
 };
 use fugu::{
     compute_breit_rabi, compute_lifetime, compute_pair_interaction_ext,
-    compute_single_photon_drive, list_atoms, load_atom, low_n_e1_supported, AlkaliAtom,
-    DivalentAtom, DivalentPairConfig, PairConfig, StateSpec,
+    compute_single_photon_drive, list_atoms, load_atom, low_n_e1_supported,
+    pulse::{
+        evaluate_cz_gate_fidelity, simulate_alkali_pulse, simulate_divalent_pulse, solve_pulse,
+        AtomicPulseSpec, EvolutionMode, PulseEnvelope, PulseProblem, PulseSequence,
+        WASM_MAX_HILBERT_DIM,
+    },
+    AlkaliAtom, DivalentAtom, DivalentPairConfig, PairConfig, StateSpec,
 };
 
 thread_local! {
@@ -157,6 +162,70 @@ enum Request {
         #[serde(default = "default_omega_mhz")]
         omega_mhz: f64,
     },
+    Pulse {
+        #[serde(default)]
+        species: Option<String>,
+        #[serde(default)]
+        lower: Option<String>,
+        #[serde(default)]
+        upper: Option<String>,
+        #[serde(default = "default_one_usize")]
+        n_atoms: usize,
+        #[serde(default)]
+        r_um: Option<f64>,
+        #[serde(default)]
+        v_rr_mhz: Option<f64>,
+        #[serde(default)]
+        omega_mhz: Option<f64>,
+        #[serde(default)]
+        intensity_w_cm2: Option<f64>,
+        #[serde(default)]
+        detuning_mhz: f64,
+        #[serde(default)]
+        chirp_mhz_per_us: f64,
+        #[serde(default)]
+        phase_rad: f64,
+        #[serde(default)]
+        phase2_rad: f64,
+        #[serde(default)]
+        envelope: PulseEnvelope,
+        #[serde(default = "default_pulse_duration_us")]
+        duration_us: f64,
+        #[serde(default)]
+        sequence: Option<String>,
+        #[serde(default)]
+        wait_us: Option<f64>,
+        #[serde(default)]
+        include_decay: bool,
+        #[serde(default = "default_temp_k")]
+        temp_k: f64,
+        #[serde(default)]
+        gamma_decay_us_inv: Option<f64>,
+        #[serde(default)]
+        dephasing_us_inv: f64,
+        #[serde(default = "default_pulse_samples")]
+        samples: usize,
+        #[serde(default)]
+        mode: EvolutionMode,
+        #[serde(default)]
+        theta_deg: f64,
+        #[serde(default)]
+        b_field_gauss: f64,
+        #[serde(default)]
+        e_field_v_cm: f64,
+        #[serde(default)]
+        custom: Option<PulseProblem>,
+    },
+}
+
+fn default_one_usize() -> usize {
+    1
+}
+fn default_pulse_duration_us() -> f64 {
+    1.0
+}
+fn default_pulse_samples() -> usize {
+    101
 }
 
 fn default_j() -> f64 {
@@ -767,6 +836,164 @@ fn dispatch(req: Request) -> Result<Value> {
                         "kind": "divalent",
                         "result": res,
                         "uncertainty": unc,
+                    }))
+                })
+            }
+        }
+        Request::Pulse {
+            species,
+            lower,
+            upper,
+            n_atoms,
+            r_um,
+            v_rr_mhz,
+            omega_mhz,
+            intensity_w_cm2,
+            detuning_mhz,
+            chirp_mhz_per_us,
+            phase_rad,
+            phase2_rad,
+            envelope,
+            duration_us,
+            sequence,
+            wait_us,
+            include_decay,
+            temp_k,
+            gamma_decay_us_inv,
+            dephasing_us_inv,
+            samples,
+            mode,
+            theta_deg,
+            b_field_gauss,
+            e_field_v_cm,
+            custom,
+        } => {
+            if let Some(problem) = custom {
+                if !(2..=401).contains(&problem.samples) {
+                    bail!(
+                        "browser WASM pulse samples must be in 2..=401 (got {})",
+                        problem.samples
+                    );
+                }
+                if problem.drives.len() > 16 {
+                    bail!(
+                        "browser WASM pulse supports at most 16 drives (got {})",
+                        problem.drives.len()
+                    );
+                }
+                let d = problem.levels.len();
+                let dim = if problem.n_atoms == 2 { d.saturating_mul(d) } else { d };
+                if dim > WASM_MAX_HILBERT_DIM {
+                    bail!(
+                        "browser WASM pulse Hilbert dimension {dim} exceeds browser limit {WASM_MAX_HILBERT_DIM}; use native `fugu pulse --pulse-json`"
+                    );
+                }
+                let mut res = solve_pulse(&problem)?;
+                if sequence.as_deref().is_some_and(|s| s.eq_ignore_ascii_case("cz")) {
+                    let cz = evaluate_cz_gate_fidelity(&problem)?;
+                    if let Some(ref mut two) = res.two_atom {
+                        two.cz_gate = Some(cz);
+                    }
+                }
+                return Ok(json!({ "ok": true, "kind": "custom", "result": res }));
+            }
+
+            if !(2..=401).contains(&samples) {
+                bail!("browser WASM pulse samples must be in 2..=401 (got {samples})");
+            }
+            if !matches!(n_atoms, 1 | 2) {
+                bail!("n_atoms must be 1 or 2 (got {n_atoms})");
+            }
+            let seq = match sequence.as_deref().unwrap_or("single").to_ascii_lowercase().as_str() {
+                "single" => PulseSequence::Single,
+                "ramsey" => PulseSequence::Ramsey { wait_us: wait_us.unwrap_or(0.5), phase2_rad },
+                "cz" => PulseSequence::Cz,
+                other => {
+                    bail!("unsupported pulse sequence '{other}' (expected single, ramsey, or cz)")
+                }
+            };
+            let sp_name = species
+                .as_deref()
+                .ok_or_else(|| anyhow::anyhow!("pulse op requires species (or custom problem)"))?;
+            let lo_name =
+                lower.as_deref().ok_or_else(|| anyhow::anyhow!("pulse op requires lower state"))?;
+            let hi_name =
+                upper.as_deref().ok_or_else(|| anyhow::anyhow!("pulse op requires upper state"))?;
+
+            let spec = AtomicPulseSpec {
+                lower: lo_name.to_string(),
+                upper: hi_name.to_string(),
+                n_atoms,
+                r_um,
+                v_rr_mhz,
+                omega_mhz,
+                intensity_w_cm2,
+                detuning_mhz,
+                chirp_mhz_per_us,
+                phase_rad,
+                envelope,
+                duration_us,
+                sequence: seq,
+                include_decay,
+                temp_k,
+                gamma_decay_us_inv,
+                dephasing_us_inv,
+                samples,
+                mode,
+                theta_deg,
+                b_field_gauss,
+                e_field_v_cm,
+            };
+
+            let data = load_atom(sp_name)?;
+            if data.is_one_valence() {
+                with_alkali(sp_name, |atom| {
+                    let out = simulate_alkali_pulse(atom, &spec)?;
+                    Ok(json!({
+                        "ok": true,
+                        "kind": "alkali",
+                        "outcome": out,
+                        "result": out.result,
+                    }))
+                })
+            } else {
+                with_divalent(sp_name, |atom| {
+                    if low_n_e1_supported(atom.data.atomic_number()) {
+                        let sp1 = StateSpec::parse_for_atom(lo_name, &atom.data)?;
+                        let sp2 = StateSpec::parse_for_atom(hi_name, &atom.data)?;
+                        let lv1 = atom.level(sp1.n, sp1.l, sp1.s.round() as usize, sp1.j)?;
+                        let lv2 = atom.level(sp2.n, sp2.l, sp2.s.round() as usize, sp2.j)?;
+                        let lbl1 = lv1.display_label();
+                        let lbl2 = lv2.display_label();
+                        let low_levels = atom.data.mqdt.as_ref().map(|m| &m.low_n_levels_cm);
+                        if intensity_w_cm2.is_some()
+                            && sp1.l.abs_diff(sp2.l) == 1
+                            && low_levels
+                                .is_some_and(|m| m.contains_key(&lbl1) && m.contains_key(&lbl2))
+                        {
+                            bail!(
+                                "Low-lying divalent DEA-EOM-CCSD E1 drive for {} {lbl1} <-> {lbl2} requires native CLI: run `fugu pulse {} {lbl1} {lbl2} --intensity ...` (or supply explicit omega_mhz).",
+                                atom.data.species,
+                                atom.data.species
+                            );
+                        }
+                        if include_decay
+                            && gamma_decay_us_inv.is_none()
+                            && low_levels.is_some_and(|m| m.contains_key(&lbl2))
+                        {
+                            bail!(
+                                "Low-lying divalent decay for {} {lbl2} requires native CLI: run `fugu pulse {} {lo_name} {lbl2} --decay` (or supply explicit gamma_decay_us_inv).",
+                                atom.data.species,
+                                atom.data.species
+                            );
+                        }
+                    }
+                    let out = simulate_divalent_pulse(atom, &spec)?;
+                    Ok(json!({
+                        "ok": true,
+                        "kind": "divalent",
+                        "outcome": out,
+                        "result": out.result,
                     }))
                 })
             }

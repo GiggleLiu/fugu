@@ -257,6 +257,51 @@
 
     svg.plot { width: 100%; height: auto; display: block; max-width: 560px; }
 
+    .plot-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: var(--text-xs);
+      color: var(--ink-2);
+    }
+    .plot-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .plot-swatch {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      font-family: var(--sans);
+      font-size: var(--text-xs);
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background: var(--surface);
+    }
+
     .raw-json-wrap { margin-top: 8px; }
     .raw-json-wrap summary {
       cursor: pointer;
@@ -297,6 +342,7 @@
         <button class="fn-tab" type="button" role="tab" data-fn="rydberg_state">Rydberg</button>
         <button class="fn-tab" type="button" role="tab" data-fn="pair">Pair V(R)</button>
         <button class="fn-tab" type="button" role="tab" data-fn="breit_rabi">Breit-Rabi</button>
+        <button class="fn-tab" type="button" role="tab" data-fn="pulse">Pulse designer</button>
       </div>
 
       <div id="fn-form"></div>
@@ -398,7 +444,72 @@ function buildRpcRequest(fn, f) {
       steps: Math.round(f.steps || 25),
     };
   }
+  if (fn === "pulse") {
+    const nAtoms = Math.round(f.n_atoms || 1);
+    const req = {
+      op: "pulse",
+      species: f.species,
+      lower: String(f.lower || "").trim(),
+      upper: String(f.upper || "").trim(),
+      n_atoms: nAtoms,
+      detuning_mhz: Number.isFinite(f.detuning_mhz) ? f.detuning_mhz : 0,
+      chirp_mhz_per_us: Number.isFinite(f.chirp_mhz_per_us) ? f.chirp_mhz_per_us : 0,
+      phase_rad: Number.isFinite(f.phase_rad) ? f.phase_rad : 0,
+      phase2_rad: Number.isFinite(f.phase2_rad) ? f.phase2_rad : 0,
+      envelope: { kind: f.envelope || "square" },
+      duration_us: Number.isFinite(f.duration_us) ? f.duration_us : 1.0,
+      sequence: f.sequence || "single",
+      include_decay: Boolean(f.include_decay),
+      temp_k: Number.isFinite(f.temp_k) ? f.temp_k : 300,
+      dephasing_us_inv: Number.isFinite(f.dephasing_us_inv) ? f.dephasing_us_inv : 0,
+      samples: Math.min(401, Math.max(2, Math.round(f.samples || 101))),
+    };
+    if (Number.isFinite(f.intensity_w_cm2) && f.intensity_w_cm2 > 0) {
+      req.intensity_w_cm2 = f.intensity_w_cm2;
+    } else if (Number.isFinite(f.omega_mhz)) {
+      req.omega_mhz = f.omega_mhz;
+    }
+    if (nAtoms === 2 && Number.isFinite(f.r_um)) req.r_um = f.r_um;
+    if (nAtoms === 2 && Number.isFinite(f.v_rr_mhz)) req.v_rr_mhz = f.v_rr_mhz;
+    if (f.sequence === "ramsey" && Number.isFinite(f.wait_us)) req.wait_us = f.wait_us;
+    if (Number.isFinite(f.gamma_decay_us_inv)) req.gamma_decay_us_inv = f.gamma_decay_us_inv;
+    return req;
+  }
   throw new Error("unknown calculator function: " + fn);
+}
+
+function pulsePresetsFor(sm) {
+  const sp = sm && sm.species ? sm.species : "87Rb";
+  const isDiv = sm && sm.class === "divalent";
+  const neutral = !sm || sm.z_net <= 1;
+  const ns = (sm && sm.n_s) || 5;
+  const np = (sm && sm.n_p) || ns;
+  if (sp === "87Rb") {
+    return [
+      { id: "rb_rabi", label: "87Rb Rabi flop", species: "87Rb", lower: "5S1/2", upper: "5P3/2", n_atoms: 1, omega_mhz: 20, detuning_mhz: 0, duration_us: 0.25, sequence: "single", envelope: "square", include_decay: true, temp_k: 300 },
+      { id: "rb_blockade", label: "87Rb 2-atom blockade", species: "87Rb", lower: "5S1/2", upper: "70S1/2", n_atoms: 2, r_um: 5.0, omega_mhz: 2.0, detuning_mhz: 0, duration_us: 0.1768, sequence: "single", envelope: "square", include_decay: true, temp_k: 300 },
+      { id: "rb_ramsey", label: "Ramsey fringes", species: "87Rb", lower: "5S1/2", upper: "70S1/2", n_atoms: 1, omega_mhz: 20, detuning_mhz: 1.0, duration_us: 0.0125, sequence: "ramsey", wait_us: 1.0, envelope: "square", include_decay: false, temp_k: 300 },
+    ];
+  }
+  if (sp === "87Sr" || sp === "88Sr") {
+    return [
+      { id: "sr_clock", label: `${sp} clock π-pulse`, species: sp, lower: "5_1S0", upper: "5_3P0", n_atoms: 1, omega_mhz: 0.1, detuning_mhz: 0, duration_us: 5.0, sequence: "single", envelope: "square", include_decay: false, temp_k: 300 },
+      { id: "sr_blockade", label: `${sp} 2-atom blockade`, species: sp, lower: "5_3P1", upper: "50_3S1", n_atoms: 2, r_um: 5.0, omega_mhz: 2.0, detuning_mhz: 0, duration_us: 0.1768, sequence: "single", envelope: "square", include_decay: true, temp_k: 300 },
+      { id: "sr_ramsey", label: "Clock Ramsey", species: sp, lower: "5_1S0", upper: "5_3P0", n_atoms: 1, omega_mhz: 1.0, detuning_mhz: 0.5, duration_us: 0.25, sequence: "ramsey", wait_us: 2.0, envelope: "square", include_decay: false, temp_k: 300 },
+    ];
+  }
+  const lower = isDiv ? `${ns}_1S0` : `${ns}S1/2`;
+  const upper = isDiv ? `${np}_3P0` : `${np}P3/2`;
+  const list = [
+    { id: "rabi", label: "Rabi π-pulse", species: sp, lower, upper, n_atoms: 1, omega_mhz: 1.0, detuning_mhz: 0, duration_us: 0.5, sequence: "single", envelope: "square", include_decay: !isDiv, temp_k: 300 },
+  ];
+  if (neutral) {
+    const ryd = isDiv ? "50_3S1" : "70S1/2";
+    const rLow = isDiv ? `${np}_3P1` : lower;
+    list.push({ id: "blockade", label: "2-atom blockade", species: sp, lower: rLow, upper: ryd, n_atoms: 2, r_um: 5.0, omega_mhz: 2.0, detuning_mhz: 0, duration_us: 0.1768, sequence: "single", envelope: "square", include_decay: true, temp_k: 300 });
+  }
+  list.push({ id: "ramsey", label: "Ramsey fringes", species: sp, lower, upper, n_atoms: 1, omega_mhz: 2.0, detuning_mhz: 0.5, duration_us: 0.125, sequence: "ramsey", wait_us: 2.0, envelope: "square", include_decay: false, temp_k: 300 });
+  return list;
 }
 
 function formatStateForCli(isDivalent, n, l, s, j) {
@@ -454,6 +565,29 @@ function buildCliCommand(fn, f) {
   }
   if (fn === "breit_rabi") {
     return `fugu breit-rabi ${f.species} --b-min ${f.b_min} --b-max ${f.b_max} --steps ${Math.round(f.steps || 25)}`;
+  }
+  if (fn === "pulse") {
+    const nAtoms = Math.round(f.n_atoms || 1);
+    let cmd = `fugu pulse ${f.species} ${String(f.lower || "").trim()} ${String(f.upper || "").trim()}`;
+    if (nAtoms === 2) cmd += ` --atoms 2`;
+    if (nAtoms === 2 && Number.isFinite(f.r_um)) cmd += ` --r ${f.r_um}`;
+    if (nAtoms === 2 && Number.isFinite(f.v_rr_mhz)) cmd += ` --v-rr ${f.v_rr_mhz}`;
+    if (Number.isFinite(f.intensity_w_cm2) && f.intensity_w_cm2 > 0) {
+      cmd += ` --intensity ${f.intensity_w_cm2}`;
+    } else if (Number.isFinite(f.omega_mhz)) {
+      cmd += ` --omega ${f.omega_mhz}`;
+    }
+    if (f.detuning_mhz) cmd += ` --detuning ${f.detuning_mhz}`;
+    if (f.chirp_mhz_per_us) cmd += ` --chirp ${f.chirp_mhz_per_us}`;
+    if (f.envelope && f.envelope !== "square") cmd += ` --envelope ${f.envelope}`;
+    if (f.sequence && f.sequence !== "single") cmd += ` --sequence ${f.sequence}`;
+    if (f.sequence === "ramsey" && Number.isFinite(f.wait_us)) cmd += ` --wait ${f.wait_us}`;
+    if (f.phase2_rad) cmd += ` --phase2 ${f.phase2_rad}`;
+    cmd += ` --duration ${Number.isFinite(f.duration_us) ? f.duration_us : 1.0}`;
+    if (f.include_decay) cmd += ` --decay --temp ${Number.isFinite(f.temp_k) ? f.temp_k : 300}`;
+    if (Number.isFinite(f.gamma_decay_us_inv)) cmd += ` --gamma-decay ${f.gamma_decay_us_inv}`;
+    if (f.dephasing_us_inv) cmd += ` --dephasing ${f.dephasing_us_inv}`;
+    return cmd;
   }
   return "";
 }
@@ -704,6 +838,74 @@ function renderMultiLinePlot(seriesList, xLabel, yLabel) {
         <div class="field"><label for="in-bmax">B_max [G]</label><input id="in-bmax" type="number" step="10" min="0.1" value="200"></div>
         <div class="field"><label for="in-steps">Steps</label><input id="in-steps" type="number" min="5" max="101" value="31"></div>
       </div>`;
+    } else if (activeFn === "pulse") {
+      const pList = pulsePresetsFor(sm);
+      const p0 = pList[0];
+      const pBtns = pList.map(p => `<button type="button" class="preset-btn" data-preset="${esc(p.id)}">${esc(p.label)}</button>`).join("");
+      fnForm.innerHTML = `<datalist id="pulse-presets">${dlOpts}</datalist>
+        <div class="preset-row">${pBtns}</div>
+        <div class="form-grid">
+          <div class="field"><label for="in-p-atoms">Atoms</label>
+            <select id="in-p-atoms"><option value="1" ${p0.n_atoms === 1 ? "selected" : ""}>1 atom</option><option value="2" ${p0.n_atoms === 2 ? "selected" : ""}>2 atoms</option></select>
+          </div>
+          <div class="field" id="wrap-p-r" ${p0.n_atoms === 2 ? "" : "hidden"}><label for="in-p-r">Separation R [&mu;m]</label><input id="in-p-r" type="number" step="0.5" min="0.5" value="${p0.r_um || 5.0}"></div>
+          <div class="field"><label for="in-p-lo">Lower state</label><input id="in-p-lo" list="pulse-presets" value="${esc(p0.lower)}"></div>
+          <div class="field"><label for="in-p-hi">Upper state</label><input id="in-p-hi" list="pulse-presets" value="${esc(p0.upper)}"></div>
+          <div class="field"><label for="in-p-seq">Sequence</label>
+            <select id="in-p-seq"><option value="single">Single pulse</option><option value="ramsey">Ramsey (2 pulses)</option><option value="cz">Levine–Pichler CZ</option></select>
+          </div>
+          <div class="field"><label for="in-p-env">Envelope</label>
+            <select id="in-p-env"><option value="square">Square</option><option value="gaussian">Gaussian</option><option value="blackman">Blackman</option><option value="sin2">sin²</option></select>
+          </div>
+          <div class="field"><label for="in-p-om">&Omega;/2&pi; [MHz]</label><input id="in-p-om" type="number" step="any" min="0" value="${p0.omega_mhz}"></div>
+          <div class="field"><label for="in-p-det">&Delta;/2&pi; [MHz]</label><input id="in-p-det" type="number" step="any" value="${p0.detuning_mhz || 0}"></div>
+          <div class="field"><label for="in-p-dur">Duration T [&mu;s]</label><input id="in-p-dur" type="number" step="any" min="0.0001" value="${p0.duration_us}"></div>
+        </div>
+        <details class="calc-extra">
+          <summary>Advanced pulse, decay &amp; interaction options</summary>
+          <div class="form-grid">
+            <div class="field"><label for="in-p-int">Or intensity I [W/cm²]</label><input id="in-p-int" type="number" step="any" min="0" placeholder="overrides Ω"></div>
+            <div class="field"><label for="in-p-chirp">Chirp [MHz/&mu;s]</label><input id="in-p-chirp" type="number" step="any" value="0"></div>
+            <div class="field"><label for="in-p-wait">Ramsey wait [&mu;s]</label><input id="in-p-wait" type="number" step="any" min="0" value="1.0"></div>
+            <div class="field"><label for="in-p-phi2">Ramsey &phi;₂ [rad]</label><input id="in-p-phi2" type="number" step="any" value="0"></div>
+            <div class="field"><label for="in-p-vrr">Explicit V_rr/h [MHz]</label><input id="in-p-vrr" type="number" step="any" placeholder="auto from R"></div>
+            <div class="field"><label for="in-p-decay">Include decay</label>
+              <select id="in-p-decay"><option value="false" ${!p0.include_decay ? "selected" : ""}>No (coherent)</option><option value="true" ${p0.include_decay ? "selected" : ""}>Yes (Lindblad)</option></select>
+            </div>
+            <div class="field"><label for="in-p-tk">T_BBR [K]</label><input id="in-p-tk" type="number" step="10" min="0" value="${p0.temp_k || 300}"></div>
+            <div class="field"><label for="in-p-deph">&gamma;_&phi; [us⁻¹]</label><input id="in-p-deph" type="number" step="any" min="0" value="0"></div>
+            <div class="field"><label for="in-p-gdec">Explicit &Gamma; [us⁻¹]</label><input id="in-p-gdec" type="number" step="any" min="0" placeholder="from lifetime"></div>
+          </div>
+        </details>`;
+      const atomsSel = fnForm.querySelector("#in-p-atoms");
+      const wrapR = fnForm.querySelector("#wrap-p-r");
+      atomsSel.addEventListener("change", () => {
+        wrapR.hidden = atomsSel.value !== "2";
+        updateCli();
+      });
+      fnForm.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const p = pList.find(x => x.id === btn.dataset.preset);
+          if (!p) return;
+          fnForm.querySelector("#in-p-atoms").value = String(p.n_atoms);
+          wrapR.hidden = p.n_atoms !== 2;
+          if (p.r_um != null) fnForm.querySelector("#in-p-r").value = String(p.r_um);
+          fnForm.querySelector("#in-p-lo").value = p.lower;
+          fnForm.querySelector("#in-p-hi").value = p.upper;
+          fnForm.querySelector("#in-p-seq").value = p.sequence || "single";
+          fnForm.querySelector("#in-p-env").value = p.envelope || "square";
+          fnForm.querySelector("#in-p-om").value = String(p.omega_mhz);
+          fnForm.querySelector("#in-p-det").value = String(p.detuning_mhz || 0);
+          fnForm.querySelector("#in-p-dur").value = String(p.duration_us);
+          fnForm.querySelector("#in-p-int").value = "";
+          fnForm.querySelector("#in-p-vrr").value = "";
+          fnForm.querySelector("#in-p-gdec").value = "";
+          if (p.wait_us != null) fnForm.querySelector("#in-p-wait").value = String(p.wait_us);
+          fnForm.querySelector("#in-p-decay").value = p.include_decay ? "true" : "false";
+          fnForm.querySelector("#in-p-tk").value = String(p.temp_k || 300);
+          updateCli();
+        });
+      });
     }
 
     fnForm.querySelectorAll("input, select").forEach(el => el.addEventListener("input", updateCli));
@@ -742,6 +944,26 @@ function renderMultiLinePlot(seriesList, xLabel, yLabel) {
     } else if (activeFn === "breit_rabi") {
       f.b_min = Number(val("in-bmin") || 0); f.b_max = Number(val("in-bmax") || 200);
       f.steps = Number(val("in-steps") || 31);
+    } else if (activeFn === "pulse") {
+      f.n_atoms = Number(val("in-p-atoms") || 1);
+      f.r_um = numOpt("in-p-r");
+      f.lower = val("in-p-lo");
+      f.upper = val("in-p-hi");
+      f.sequence = val("in-p-seq") || "single";
+      f.envelope = val("in-p-env") || "square";
+      f.omega_mhz = numOpt("in-p-om");
+      f.intensity_w_cm2 = numOpt("in-p-int");
+      f.detuning_mhz = Number(val("in-p-det") || 0);
+      f.chirp_mhz_per_us = Number(val("in-p-chirp") || 0);
+      f.duration_us = Number(val("in-p-dur") || 1.0);
+      f.wait_us = numOpt("in-p-wait");
+      f.phase2_rad = Number(val("in-p-phi2") || 0);
+      f.v_rr_mhz = numOpt("in-p-vrr");
+      f.include_decay = val("in-p-decay") === "true";
+      f.temp_k = Number(val("in-p-tk") || 300);
+      f.dephasing_us_inv = Number(val("in-p-deph") || 0);
+      f.gamma_decay_us_inv = numOpt("in-p-gdec");
+      f.samples = 101;
     }
     return f;
   }
@@ -863,6 +1085,39 @@ function renderMultiLinePlot(seriesList, xLabel, yLabel) {
           ${last ? `<tr><th>Clock d&nu;/dB at ${fmt(last.b_field_gauss, 4)} G</th><td class="num">${fmt(last.clock_df_db_hz_per_g)} Hz/G</td></tr>` : ""}
         </tbody></table></div>
         <div class="res-panel"><h4>Breit-Rabi sublevels</h4>${renderMultiLinePlot(Array.from(bySub.values()), "B (Gauss)", "Energy (GHz)")}</div>
+      </div>`;
+    } else if (fn === "pulse" && res.result) {
+      const r = res.result;
+      const o = res.outcome || {};
+      const palette = ["var(--plot-1)", "var(--plot-2)", "var(--plot-3)", "var(--plot-4)", "var(--plot-5)", "var(--plot-6)"];
+      const series = (r.populations || []).map((ys, idx) => ({
+        name: `|${(r.basis_labels && r.basis_labels[idx]) || idx}⟩`,
+        color: palette[idx % palette.length],
+        points: (r.times_us || []).map((t, k) => ({ x: t, y: ys[k] })),
+      }));
+      if (Array.isArray(r.leakage) && r.leakage.some(v => v > 1e-4)) {
+        series.push({
+          name: "Leakage",
+          color: "var(--ink-3)",
+          points: (r.times_us || []).map((t, k) => ({ x: t, y: r.leakage[k] })),
+        });
+      }
+      const legend = series.map(s => `<span class="plot-legend-item"><span class="plot-swatch" style="background:${s.color}"></span>${esc(s.name)}</span>`).join("");
+      const two = r.two_atom || {};
+      const cz = two.cz_gate;
+      summary = `<div class="res-grid">
+        <div class="res-panel"><h4>Pulse summary (${esc(r.mode_used)})</h4><table class="res-table"><tbody>
+          ${o.omega_mhz != null ? `<tr><th>&Omega;/2&pi;</th><td class="num">${fmt(o.omega_mhz, 5)} MHz</td></tr>` : ""}
+          ${o.v_rr_mhz != null ? `<tr><th>V_rr/h</th><td class="num">${fmt(o.v_rr_mhz, 5)} MHz</td></tr>` : ""}
+          ${r.target_fidelity != null ? `<tr><th>Target fidelity</th><td class="num">${fmt(r.target_fidelity, 6)}</td></tr>` : ""}
+          ${two.bell_w_fidelity != null ? `<tr><th>Bell |W⟩ fidelity</th><td class="num">${fmt(two.bell_w_fidelity, 6)}</td></tr>` : ""}
+          ${two.concurrence != null ? `<tr><th>Concurrence</th><td class="num">${fmt(two.concurrence, 6)}</td></tr>` : ""}
+          ${cz ? `<tr><th>CZ avg fidelity</th><td class="num">${fmt(cz.avg_gate_fidelity, 6)}</td></tr>` : ""}
+          <tr><th>Final leakage</th><td class="num">${fmt(r.final_leakage, 4)}</td></tr>
+          <tr><th>Final purity</th><td class="num">${fmt(r.final_purity, 6)}</td></tr>
+          <tr><th>Max trace error</th><td class="num">${fmt(r.max_trace_error, 3)}</td></tr>
+        </tbody></table></div>
+        <div class="res-panel"><h4>State populations vs. time</h4>${renderMultiLinePlot(series, "t (µs)", "Population")}<div class="plot-legend">${legend}</div></div>
       </div>`;
     }
     outEl.innerHTML = `${summary}<details class="raw-json-wrap"><summary>Raw JSON response</summary><pre class="raw-json">${esc(JSON.stringify(res, null, 2))}</pre></details>`;

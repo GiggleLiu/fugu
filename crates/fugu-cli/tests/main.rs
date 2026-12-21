@@ -25,6 +25,8 @@ mod methods;
 mod mqdt;
 #[path = "suites/pair.rs"]
 mod pair;
+#[path = "suites/pulse.rs"]
+mod pulse;
 #[path = "suites/ground_truth.rs"]
 mod scoring;
 #[path = "suites/solve.rs"]

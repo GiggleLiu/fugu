@@ -306,3 +306,61 @@ fn test_wasm_transition_validation_and_pair_j2_asymmetry() {
     assert_eq!(sym["kind"], "alkali");
     assert_ne!(asym["result"]["c6_ghz_um6"], sym["result"]["c6_ghz_um6"]);
 }
+
+#[test]
+fn test_wasm_pulse_rabi_blockade_sr_clock_custom_and_guards() {
+    // 1. 1H damped Rabi flop
+    let h: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pulse","species":"1H","lower":"1S1/2","upper":"2P3/2","intensity_w_cm2":10.0,"duration_us":0.05,"include_decay":true,"samples":11}"#,
+    ))
+    .unwrap();
+    assert_eq!(h["ok"], true, "got: {h}");
+    assert_eq!(h["result"]["mode_used"], "lindblad");
+
+    // 2. 88Sr 2-atom Rydberg blockade at R = 5 um (fast in WASM without uncached alkali core)
+    let sr_blk: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pulse","species":"88Sr","lower":"5_3P1","upper":"70_3S1","n_atoms":2,"r_um":5.0,"omega_mhz":2.0,"duration_us":0.1767767,"include_decay":true,"samples":11}"#,
+    ))
+    .unwrap();
+    assert_eq!(sr_blk["ok"], true, "got: {sr_blk}");
+    assert!(sr_blk["outcome"]["v_rr_mhz"].as_f64().unwrap().abs() > 10.0);
+    assert!(sr_blk["result"]["two_atom"]["bell_w_fidelity"].as_f64().unwrap() > 0.99);
+
+    // 3. 87Sr clock pi-pulse
+    let sr: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pulse","species":"87Sr","lower":"5_1S0","upper":"5_3P0","omega_mhz":0.1,"duration_us":5.0,"samples":11}"#,
+    ))
+    .unwrap();
+    assert_eq!(sr["ok"], true, "got: {sr}");
+    assert!(sr["result"]["final_populations"][1].as_f64().unwrap() > 0.9999);
+
+    // 4. Custom 2-level Blackman pi-pulse
+    let custom: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pulse","custom":{"n_atoms":1,"levels":[{"label":"g"},{"label":"e"}],"drives":[{"lower":0,"upper":1,"omega_mhz":1.19047619,"duration_us":1.0,"envelope":{"kind":"blackman"}}],"duration_us":1.0,"samples":11}}"#,
+    ))
+    .unwrap();
+    assert_eq!(custom["ok"], true, "got: {custom}");
+    assert!(custom["result"]["final_populations"][1].as_f64().unwrap() > 0.999);
+
+    // 5. Reject Hilbert dim > 16 (5^2 = 25) and unmodeled low-n divalent decay
+    let too_big: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pulse","custom":{"n_atoms":2,"levels":[{"label":"0"},{"label":"1"},{"label":"2"},{"label":"3"},{"label":"4"}],"duration_us":1.0,"samples":5}}"#,
+    ))
+    .unwrap();
+    assert_eq!(too_big["ok"], false);
+    assert!(too_big["error"].as_str().unwrap().contains("16"));
+
+    let low_sr_decay: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pulse","species":"87Sr","lower":"5_1S0","upper":"5_3P0","omega_mhz":0.1,"duration_us":5.0,"include_decay":true,"samples":5}"#,
+    ))
+    .unwrap();
+    assert_eq!(low_sr_decay["ok"], false);
+    assert!(low_sr_decay["error"].as_str().unwrap().contains("gamma_decay_us_inv"));
+
+    let low_sr_intensity: Value = serde_json::from_str(&eval_json(
+        r#"{"op":"pulse","species":"88Sr","lower":"5_1S0","upper":"5_1P1","intensity_w_cm2":10.0,"duration_us":0.1,"include_decay":false,"samples":5}"#,
+    ))
+    .unwrap();
+    assert_eq!(low_sr_intensity["ok"], false);
+    assert!(low_sr_intensity["error"].as_str().unwrap().contains("DEA-EOM-CCSD"));
+}

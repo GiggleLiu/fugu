@@ -128,6 +128,37 @@ class CalculatorHelpersTest(unittest.TestCase):
         self.assertIn("<svg", svg)
         self.assertEqual(svg.count("<path"), 2)
 
+    def test_pulse_rpc_cli_and_presets(self):
+        req = json.loads(
+            run_calc_js(
+                "JSON.stringify(buildRpcRequest('pulse', {species:'87Rb', lower:'5S1/2', upper:'70S1/2', n_atoms:2, r_um:5, omega_mhz:2, duration_us:0.3536, sequence:'single', envelope:'blackman', include_decay:true, temp_k:300, samples:101}))"
+            )
+        )
+        self.assertEqual(req["op"], "pulse")
+        self.assertEqual(req["n_atoms"], 2)
+        self.assertEqual(req["envelope"], {"kind": "blackman"})
+        self.assertEqual(req["r_um"], 5)
+
+        cmd = run_calc_js(
+            "buildCliCommand('pulse', {species:'87Rb', lower:'5S1/2', upper:'70S1/2', n_atoms:2, r_um:5, omega_mhz:2, duration_us:0.3536, sequence:'single', envelope:'blackman', include_decay:true, temp_k:300})"
+        )
+        self.assertEqual(
+            cmd,
+            "fugu pulse 87Rb 5S1/2 70S1/2 --atoms 2 --r 5 --omega 2 --envelope blackman --duration 0.3536 --decay --temp 300",
+        )
+
+        rb_presets = json.loads(run_calc_js("JSON.stringify(pulsePresetsFor({species:'87Rb', class:'alkali', z_net:1, n_s:5, n_p:5}))"))
+        self.assertTrue(any(p["id"] == "rb_rabi" for p in rb_presets))
+        self.assertTrue(any(p["id"] == "rb_blockade" for p in rb_presets))
+        sr_presets = json.loads(run_calc_js("JSON.stringify(pulsePresetsFor({species:'87Sr', class:'divalent', z_net:1, n_s:5, n_p:5}))"))
+        self.assertTrue(any(p["id"] == "sr_clock" for p in sr_presets))
+
+        svg = run_calc_js(
+            "renderMultiLinePlot([{name:'|g>', points:[{x:0,y:1},{x:0.5,y:0}]}, {name:'|e>', points:[{x:0,y:0},{x:0.5,y:1}]}], 't (µs)', 'Population')"
+        )
+        self.assertIn("<svg", svg)
+        self.assertEqual(svg.count("<path"), 2)
+
 
 if __name__ == "__main__":
     unittest.main()
