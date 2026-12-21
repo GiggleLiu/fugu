@@ -792,14 +792,20 @@ impl CoulombSpace {
                         }
                     }
                     let v_comp = crate::linalg::matmul_tr_a(&p_eff, &r_blk); // r_eff x nb
+                    let recoil_extra = if k == 1 && recoil_mode != RecoilMode::None {
+                        usize::from(recoil_mode == RecoilMode::RelativisticShabaev) + 1
+                    } else {
+                        0
+                    };
                     for (col, &(p, q)) in pairs_blk.iter().enumerate() {
-                        let mut v = Vec::with_capacity(r_eff);
+                        let mut v = Vec::with_capacity(r_eff + recoil_extra);
                         for a in 0..r_eff {
                             v.push(v_comp[(a, col)]);
                         }
                         if p != q {
                             let ph = phase_f(orbs[p].j - orbs[q].j);
-                            let v_qp: Vec<f64> = v.iter().map(|&x| ph * x).collect();
+                            let mut v_qp = Vec::with_capacity(r_eff + recoil_extra);
+                            v_qp.extend(v.iter().map(|&x| ph * x));
                             table[q * n_orb + p] = Some(v_qp);
                         }
                         table[p * n_orb + q] = Some(v);
@@ -913,11 +919,17 @@ impl CoulombSpace {
                         recoil[c * n_orb + a] = (-ph * pos, -ph * neg);
                     }
                 }
+                let recoil_extra = usize::from(rel) + 1;
                 for (slot, (pos, neg)) in table.iter_mut().zip(recoil) {
                     if slot.is_none() && pos == 0.0 && neg == 0.0 {
                         continue;
                     }
-                    let factors = slot.get_or_insert_with(|| vec![0.0; old_rank]);
+                    let factors = slot.get_or_insert_with(|| {
+                        let mut v = Vec::with_capacity(old_rank + recoil_extra);
+                        v.resize(old_rank, 0.0);
+                        v
+                    });
+                    factors.reserve_exact(recoil_extra);
                     if rel {
                         factors.insert(*r_pos, pos);
                     }
