@@ -144,9 +144,12 @@ pub fn current_peak_rss_bytes() -> Option<u64> {
 
 /// Estimate radial-kernel and orbital-factor peak workspace bytes for `CoulombSpace::build`.
 ///
-/// Accounts for pure-Coulomb factor storage plus, when correlated static Breit is active, the
-/// additional radial kernels, concurrent streaming pair-block buffers, and `O(rank^2)` radial
-/// Gram + eigensolver workspaces across multipoles in `breit_pair_factors`.
+/// Accounts for retained factor storage plus the peak temporary projection workspace across the
+/// two sequential phases of `CoulombSpace::build_from_parts`:
+/// 1. Pure-Coulomb construction: per-`kappa` `KapDensityGram` (`5 * channels * nq^2`), concurrent
+///    multipole `S_R`/EVD buffers (`2 * channels * nq^2`), and pair-block buffers (`r_blk`).
+/// 2. Correlated static Breit projection (after `kap_grams` is dropped): concurrent streaming
+///    pair-block buffers and `O(rank^2)` radial Gram + eigensolver workspaces in `breit_pair_factors`.
 pub(super) fn estimate_radial_and_factor_bytes(
     breit: crate::dcb::breit::BreitMode,
     channels: u64,
@@ -174,11 +177,18 @@ pub(super) fn estimate_radial_and_factor_bytes(
     let factor_storage_bytes = product(&[channels, orbitals, orbitals, grid_points])
         .saturating_mul(factor_num)
         / factor_den;
+    // Phase 1 (pure-Coulomb): 5 `nq x nq` matrices per kappa in `KapDensityGram`, plus ~2 `nq x nq`
+    // (`s_r`, `sr_l`/`g_raw`/`eig_vecs`) and pair-block buffer `r_blk` per concurrent multipole.
+    let coulomb_block_bytes = product(&[channels, max_per_kap, max_per_kap, grid_points]);
+    let coulomb_gram_bytes = product(&[channels, 7, grid_points, grid_points]);
+    let coulomb_proj_bytes = coulomb_block_bytes.saturating_add(coulomb_gram_bytes);
+    // Phase 2 (Breit, after `kap_grams` is dropped): streaming block and radial Gram workspaces.
     let breit_block_bytes =
         product(&[breit_multipoles, breit_block_mult, max_per_kap, max_per_kap, grid_points]);
     let breit_gram_bytes = product(&[breit_multipoles, breit_gram_mult, grid_points, grid_points]);
+    let breit_proj_bytes = breit_block_bytes.saturating_add(breit_gram_bytes);
     let factor_bytes =
-        factor_storage_bytes.saturating_add(breit_block_bytes).saturating_add(breit_gram_bytes);
+        factor_storage_bytes.saturating_add(coulomb_proj_bytes.max(breit_proj_bytes));
     (radial_bytes, factor_bytes)
 }
 
