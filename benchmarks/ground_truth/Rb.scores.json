@@ -52,7 +52,7 @@
       "status": "fail",
       "reference": 77.586,
       "s_ref": 0.07,
-      "calc": 67.31005408538992,
+      "calc": 67.31005401525672,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -76,7 +76,7 @@
       "status": "fail",
       "reference": 77.94,
       "s_ref": 0.05,
-      "calc": 64.11624438336524,
+      "calc": 64.11624433575776,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -100,7 +100,7 @@
       "status": "fail",
       "reference": 131533.2,
       "s_ref": 14.79,
-      "calc": 121724.34655107389,
+      "calc": 121724.34658749404,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -9124,7 +9124,7 @@
       "status": "fail",
       "reference": 77.583,
       "s_ref": 0.012,
-      "calc": 67.31005408538992,
+      "calc": 67.31005401525672,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -9148,7 +9148,7 @@
       "status": "fail",
       "reference": 78.095,
       "s_ref": 0.012,
-      "calc": 64.11624438336524,
+      "calc": 64.11624433575776,
       "method": [
         "dirac_fock",
         "ccsd",

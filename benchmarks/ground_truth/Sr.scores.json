@@ -1187,7 +1187,7 @@
       "status": "pass",
       "reference": 880.0,
       "s_ref": 30.0,
-      "calc": 899.297401694339,
+      "calc": 899.299251925637,
       "method": [
         "two_electron_mqdt",
         "dcb_ci",
@@ -1197,8 +1197,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 19.2974,
-      "r": 0.643247,
+      "absolute_miss": 19.2993,
+      "r": 0.643308,
       "e1_source": "ci, coulomb, coulomb_low_level"
     },
     {
@@ -1212,7 +1212,7 @@
       "status": "fail",
       "reference": 3.1,
       "s_ref": 0.1,
-      "calc": 4.560368421778913,
+      "calc": 4.5603685092462145,
       "method": [
         "two_electron_mqdt",
         "stored_catalog",

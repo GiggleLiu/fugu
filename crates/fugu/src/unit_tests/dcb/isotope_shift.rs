@@ -683,7 +683,7 @@ fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
     let cache_files: Vec<_> = std::fs::read_dir(&dir)
         .unwrap()
         .filter_map(|e| e.ok())
-        .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v3_"))
+        .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v4_"))
         .collect();
     assert_eq!(cache_files.len(), 1, "expected one species CCSD isotope cache file");
 

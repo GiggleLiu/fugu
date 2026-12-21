@@ -775,7 +775,7 @@
       "status": "pass",
       "reference": 0.154,
       "s_ref": 0.025,
-      "calc": 0.09029134929685936,
+      "calc": 0.09029134929687872,
       "method": [
         "stored_catalog",
         "one_electron_model_potential",
@@ -797,7 +797,7 @@
       "status": "pass",
       "reference": 0.846,
       "s_ref": 0.02532,
-      "calc": 0.9097086507031406,
+      "calc": 0.9097086507031213,
       "method": [
         "stored_catalog",
         "one_electron_model_potential",

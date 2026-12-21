@@ -489,7 +489,7 @@ N = 3, median r = 6.52197, within 1: 1, within 3: 1, within 10: 2.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rydberg_lifetime.19_1D2 | 880 ns | 30.0000 | 899.297 | 19.2974 | 0.643247 | pass | n/a | 239.67 |
+| rydberg_lifetime.19_1D2 | 880 ns | 30.0000 | 899.299 | 19.2993 | 0.643308 | pass | n/a | 239.67 |
 | rydberg_lifetime.20_1S0 | 3.1 us | 0.100000 | 4.56037 | 1.46037 | 14.6037 | fail | -18.53 | 10.49 |
 | rydberg_lifetime.35_3S1 | 7.5 us | 4.40000 | 21.8209 | 14.3209 | 3.25475 | info | -1.11 | 2.41 |
 | rydberg_lifetime.84Sr.38_3S1 | 21 us | 1.00000 | 27.5220 | 6.52197 | 6.52197 | fail | n/a | n/a |

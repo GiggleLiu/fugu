@@ -12,7 +12,7 @@
       "status": "pass",
       "reference": 3.84,
       "s_ref": 0.1,
-      "calc": 3.8317657733613304,
+      "calc": 3.831765773360741,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -211,7 +211,7 @@
       "status": "fail",
       "reference": 3084.905,
       "s_ref": 0.093,
-      "calc": 3013.1873215879627,
+      "calc": 3013.1873241809903,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -235,7 +235,7 @@
       "status": "fail",
       "reference": 3087.56,
       "s_ref": 0.087,
-      "calc": 3000.459894063872,
+      "calc": 3000.4598966744893,
       "method": [
         "dirac_fock",
         "ccsd",

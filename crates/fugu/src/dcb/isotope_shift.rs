@@ -844,7 +844,7 @@ pub fn ccsd_isotope_shift_cached(
         basis.core_min_energy_au,
     );
     let prefix = format!(
-        "ccsd_isotope_v3_z{}_aref{reference_a}_q{}",
+        "ccsd_isotope_v4_z{}_aref{reference_a}_q{}",
         nucleus.z,
         data.z_net.saturating_sub(1),
     );
