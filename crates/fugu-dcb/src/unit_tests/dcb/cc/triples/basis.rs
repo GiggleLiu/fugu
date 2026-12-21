@@ -47,7 +47,7 @@ fn dot(a: &Determinants, b: &Determinants) -> f64 {
 
 #[test]
 fn test_highly_degenerate_shell_has_the_correct_pauli_rank() {
-    let states = shell_triples([0; 3], [33; 3]);
+    let states = shell_triples([0; 3], [33; 3], i32::MAX);
     assert_eq!(states.iter().map(|t| t.j2 + 1).sum::<i32>(), 34 * 33 * 32 / 6);
 }
 
@@ -62,7 +62,7 @@ fn test_radial_triple_parentage_reconstructs_orthonormal_determinants() {
         ([0, 0, 0], [9; 3], 120),
         ([0, 0, 0], [1; 3], 0),
     ] {
-        let states = shell_triples(shells, j2);
+        let states = shell_triples(shells, j2, i32::MAX);
         assert_eq!(states.iter().map(|s| s.j2 + 1).sum::<i32>(), dimension);
         let mut expanded = Vec::new();
         for state in states {

@@ -69,11 +69,11 @@ fn parent_overlap(shells: [usize; 3], js: [f64; 3], x: usize, total: f64, out: &
     sum * pair_norm(shells[0], shells[1]) / pair_norm(out.p, out.q)
 }
 
-fn shell_triples(shells: [usize; 3], j2: [i32; 3]) -> Vec<Triple> {
+fn shell_triples(shells: [usize; 3], j2: [i32; 3], max_j2: i32) -> Vec<Triple> {
     let [a, b, c] = j2;
     let js = j2.map(|v| f64::from(v) * 0.5);
     let mut states = Vec::new();
-    for total in (1..=a + b + c).step_by(2) {
+    for total in (1..=(a + b + c).min(max_j2)).step_by(2) {
         let channels = parents(shells, j2, total);
         let seed_ranks: Vec<_> = pair_ranks(a, b, c, total)
             .filter(|j| shells[0] != shells[1] || j.is_multiple_of(2))
@@ -146,6 +146,15 @@ fn orthonormalize(mut candidates: Vec<Vec<f64>>, rank: usize, n: f64) -> Vec<Vec
 /// All radial occupations with the same angular momenta and coincidence
 /// pattern share a single calculation of their parentage coefficients.
 pub(in crate::dcb::cc) fn triples(cs: &CoulombSpace, indices: &[usize]) -> Vec<Triple> {
+    triples_max_j2(cs, indices, i32::MAX)
+}
+
+/// Enumerate each radial occupation and each independent total-J multiplet with `2*J <= max_j2`.
+pub(in crate::dcb::cc) fn triples_max_j2(
+    cs: &CoulombSpace,
+    indices: &[usize],
+    max_j2: i32,
+) -> Vec<Triple> {
     let mut indices = indices.to_vec();
     indices.sort_unstable();
     let mut cached = HashMap::new();
@@ -157,8 +166,9 @@ pub(in crate::dcb::cc) fn triples(cs: &CoulombSpace, indices: &[usize]) -> Vec<T
                 let j2 = shells.map(|s| (2. * cs.orbs[s].j).round() as i32);
                 let pattern =
                     [0, usize::from(a != b), if b == c { usize::from(a != b) } else { 2 }];
-                let template =
-                    cached.entry((j2, pattern)).or_insert_with(|| shell_triples(pattern, j2));
+                let template = cached
+                    .entry((j2, pattern))
+                    .or_insert_with(|| shell_triples(pattern, j2, max_j2));
                 for t in template.iter() {
                     let peel = t
                         .peel

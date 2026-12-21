@@ -64,25 +64,9 @@ pub(super) fn davidson(
     solve(diagonal, count, tol, None, None, guesses, true, pre, apply)
 }
 
-/// Block Davidson with a custom shift-dependent preconditioner `pre(omega, &mut residual)`.
-/// When `extra_unit_seeds` is `false` and `guesses` already provides at least `count` vectors,
-/// skips appending low-diagonal unit vectors to avoid redundant initial matvecs.
-pub(super) fn davidson_preconditioned(
-    diagonal: &[f64],
-    count: usize,
-    tol: f64,
-    guesses: &[&[f64]],
-    extra_unit_seeds: bool,
-    pre: impl Fn(f64, &mut [f64]),
-    apply: impl Fn(&[f64]) -> Vec<f64>,
-) -> Result<Vec<Ritz>> {
-    solve(diagonal, count, tol, None, None, guesses, extra_unit_seeds, pre, apply)
-}
-
-/// Block Davidson with explicit per-root tolerances `root_tols` (length `<= count`; missing entries
-/// default to `tol`) and an optional upper-energy guard horizon `(cutoff, loose_tol)`.
+/// Block Davidson evaluating newly generated basis vectors in a single batch call `apply_batch`.
 #[allow(clippy::too_many_arguments)]
-pub(super) fn davidson_preconditioned_targeted(
+pub(super) fn davidson_preconditioned_targeted_batch(
     diagonal: &[f64],
     count: usize,
     tol: f64,
@@ -91,9 +75,19 @@ pub(super) fn davidson_preconditioned_targeted(
     guesses: &[&[f64]],
     extra_unit_seeds: bool,
     pre: impl Fn(f64, &mut [f64]),
-    apply: impl Fn(&[f64]) -> Vec<f64>,
+    apply_batch: impl Fn(&[&[f64]]) -> Vec<Vec<f64>>,
 ) -> Result<Vec<Ritz>> {
-    solve(diagonal, count, tol, horizon, root_tols, guesses, extra_unit_seeds, pre, apply)
+    solve_batch(
+        diagonal,
+        count,
+        tol,
+        horizon,
+        root_tols,
+        guesses,
+        extra_unit_seeds,
+        pre,
+        apply_batch,
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -107,6 +101,23 @@ fn solve(
     extra_unit_seeds: bool,
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<Ritz>> {
+    solve_batch(diagonal, count, tol, horizon, root_tols, guesses, extra_unit_seeds, pre, |xs| {
+        xs.iter().map(|x| apply(x)).collect()
+    })
+}
+
+#[allow(clippy::too_many_arguments)]
+fn solve_batch(
+    diagonal: &[f64],
+    count: usize,
+    tol: f64,
+    horizon: Option<(f64, f64)>,
+    root_tols: Option<&[f64]>,
+    guesses: &[&[f64]],
+    extra_unit_seeds: bool,
+    pre: impl Fn(f64, &mut [f64]),
+    apply_batch: impl Fn(&[&[f64]]) -> Vec<Vec<f64>>,
 ) -> Result<Vec<Ritz>> {
     let n = diagonal.len();
     ensure!(count > 0 && count <= n, "requested {count} roots in dimension {n}");
@@ -163,12 +174,16 @@ fn solve(
     #[cfg(any(test, feature = "benchmark-timing"))]
     let mut profile = profile;
     for _ in 0..200 {
-        for b in &basis[images.len()..] {
-            images.push(apply(b));
+        if images.len() < basis.len() {
+            let pending: Vec<&[f64]> = basis[images.len()..].iter().map(Vec::as_slice).collect();
+            let batch_images = apply_batch(&pending);
+            ensure!(batch_images.len() == pending.len(), "Davidson batch image count mismatch");
+            images.extend(batch_images);
             #[cfg(any(test, feature = "benchmark-timing"))]
             if let Some((start, count)) = profile.as_mut() {
-                *count += 1;
-                if *count == 1 || count.is_multiple_of(10) {
+                let prev = *count;
+                *count += pending.len();
+                if prev == 0 || *count / 10 != prev / 10 {
                     eprintln!(
                         "Davidson: dimension {n}, actions {count}, elapsed {:.2} s",
                         start.elapsed().as_secs_f64()

@@ -1890,3 +1890,158 @@ fn test_beryllium_recoil_double_attachment_matches_fci() {
     eprintln!("Be recoil odd DEA vs FCI max error {error:.3e} Ha");
     assert!(error < 1e-13);
 }
+
+#[test]
+fn test_dea_batch_action_and_max_j_pruning_match_single_vector() {
+    use crate::dcb::cc::dea::DeaHoleContext;
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let (_df, cs, cc) = dea_fixture(4, 9, 1, 3, None);
+    let sec_full = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    let mut sec_pruned = DeaHamiltonian::new_for_max_j(&cs, &cc, 1, 1, 1).unwrap();
+    let dim = sec_full.dimension();
+    assert_eq!(sec_pruned.dimension(), dim);
+    assert!(dim >= 5, "expected Be (1, 1) DEA dimension >= 5, got {dim}");
+
+    let make_probes = |n_vecs: usize| -> Vec<Vec<f64>> {
+        (0..n_vecs)
+            .map(|k| {
+                let mut v: Vec<f64> = (0..dim)
+                    .map(|i| (((i + 1) * (k + 3)) as f64 * 0.37 + (k as f64) * 1.13).sin())
+                    .collect();
+                let nrm = v.iter().map(|x| x * x).sum::<f64>().sqrt();
+                v.iter_mut().for_each(|x| *x /= nrm);
+                v
+            })
+            .collect()
+    };
+    let probes = make_probes(5);
+    let max_diff = |a: &[f64], b: &[f64]| -> f64 {
+        a.iter().zip(b).fold(0.0_f64, |acc, (x, y)| acc.max((x - y).abs()))
+    };
+
+    // Pruned `max_j = 1` sector must match unpruned `DeaHamiltonian::new` on action and root.
+    let single_fwd: Vec<Vec<f64>> = probes.iter().map(|v| sec_full.apply(v)).collect();
+    let single_trn: Vec<Vec<f64>> = probes.iter().map(|v| sec_full.apply_transpose(v)).collect();
+    for (k, v) in probes.iter().enumerate() {
+        assert!(
+            max_diff(&sec_pruned.apply(v), &single_fwd[k]) < 1e-13,
+            "new_for_max_j forward mismatch on probe {k}"
+        );
+        assert!(
+            max_diff(&sec_pruned.apply_transpose(v), &single_trn[k]) < 1e-13,
+            "new_for_max_j transpose mismatch on probe {k}"
+        );
+    }
+    let e_full = sec_full.solve_right(1, 1e-12).unwrap()[0].energy;
+    let e_pruned = sec_pruned.solve_right(1, 1e-12).unwrap()[0].energy;
+    close(e_full, e_pruned, 1e-13, "new_for_max_j lowest eigenvalue");
+
+    // Batch sizes 1, 2, 4, 5 (spanning MAX_BATCH = 4) must match single-vector action,
+    // both without and with attached `DeaHoleContext`.
+    for batch_len in [1usize, 2, 4, 5] {
+        let refs: Vec<&[f64]> = probes[..batch_len].iter().map(Vec::as_slice).collect();
+        let b_fwd = sec_full.apply_batch(&refs);
+        let b_trn = sec_full.apply_transpose_batch(&refs);
+        assert_eq!(b_fwd.len(), batch_len);
+        assert_eq!(b_trn.len(), batch_len);
+        for k in 0..batch_len {
+            assert!(
+                max_diff(&b_fwd[k], &single_fwd[k]) < 1e-13,
+                "base apply_batch(k={batch_len}) mismatch at {k}"
+            );
+            assert!(
+                max_diff(&b_trn[k], &single_trn[k]) < 1e-13,
+                "base apply_transpose_batch(k={batch_len}) mismatch at {k}"
+            );
+        }
+    }
+
+    let mut ip_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ctx = Arc::new(DeaHoleContext::new(Arc::new(ip_map), None));
+    sec_pruned.set_hole_context(ctx, -0.7).unwrap();
+    let h_fwd: Vec<Vec<f64>> = probes.iter().map(|v| sec_pruned.apply(v)).collect();
+    let h_trn: Vec<Vec<f64>> = probes.iter().map(|v| sec_pruned.apply_transpose(v)).collect();
+    for batch_len in [1usize, 2, 4, 5] {
+        let refs: Vec<&[f64]> = probes[..batch_len].iter().map(Vec::as_slice).collect();
+        let b_fwd = sec_pruned.apply_batch(&refs);
+        let b_trn = sec_pruned.apply_transpose_batch(&refs);
+        for k in 0..batch_len {
+            assert!(
+                max_diff(&b_fwd[k], &h_fwd[k]) < 1e-13,
+                "hole-SE apply_batch(k={batch_len}) mismatch at {k}"
+            );
+            assert!(
+                max_diff(&b_trn[k], &h_trn[k]) < 1e-13,
+                "hole-SE apply_transpose_batch(k={batch_len}) mismatch at {k}"
+            );
+        }
+    }
+}
+
+#[test]
+fn test_dea_consistent_multi_root_persistent_davidson_matches_fresh_solve() {
+    use crate::dcb::cc::dea::DeaHoleContext;
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let (_df, cs, cc) = dea_fixture(4, 9, 1, 3, None);
+    let mut ip_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ctx = Arc::new(DeaHoleContext::new(Arc::new(ip_map), None));
+
+    let mut sec = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    sec.set_hole_context(ctx.clone(), -0.7).unwrap();
+    let initial_right = sec.solve_right_with_horizon(2, 1e-4, None, &[]).unwrap();
+    let roots = sec.solve_roots_consistent(&[0, 1], &initial_right, 1e-9).unwrap();
+    assert_eq!(roots.len(), 2);
+
+    let vec_norm = |v: &[f64]| v.iter().map(|x| x * x).sum::<f64>().sqrt();
+    let mut fresh = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    fresh.set_hole_context(ctx, -0.7).unwrap();
+    for (idx, root) in roots.iter().enumerate() {
+        let w = root.hole_omega().expect("consistent root must record hole_omega");
+        assert!(
+            (w - root.energy).abs() <= 1e-8 * (1.0 + root.energy.abs()),
+            "root #{idx} hole_omega={w} != energy={}",
+            root.energy
+        );
+        let lr: f64 = root.left.iter().zip(&root.right).map(|(a, b)| a * b).sum();
+        close(lr, 1.0, 1e-10, &format!("root #{idx} biorthogonal L^T R"));
+
+        fresh.set_hole_energy(w).unwrap();
+        let hr = fresh.apply(&root.right);
+        let ht_l = fresh.apply_transpose(&root.left);
+        let r_res = hr
+            .iter()
+            .zip(&root.right)
+            .map(|(a, b)| (a - root.energy * b).powi(2))
+            .sum::<f64>()
+            .sqrt();
+        let l_res = ht_l
+            .iter()
+            .zip(&root.left)
+            .map(|(a, b)| (a - root.energy * b).powi(2))
+            .sum::<f64>()
+            .sqrt()
+            / vec_norm(&root.left);
+        assert!(r_res < 1e-8, "root #{idx} right residual {r_res:e}");
+        assert!(l_res < 1e-8, "root #{idx} left residual {l_res:e}");
+
+        let ref_roots = fresh.solve_right(idx + 1, 1e-9).unwrap();
+        close(
+            root.energy,
+            ref_roots[idx].energy,
+            1e-8,
+            &format!("root #{idx} consistent energy vs fresh H(w) solve"),
+        );
+    }
+}

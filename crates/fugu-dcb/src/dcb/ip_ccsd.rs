@@ -380,31 +380,41 @@ impl IpMatrix {
             }
         }
 
-        // Particle line, both hole lines and the dressed HH ladder.
-        let mut hh = BTreeMap::new();
+        // Particle line, both hole lines and the dressed HH ladder (grouped to avoid O(n2^2)).
+        let mut by_ij_pair: BTreeMap<(usize, usize, usize), Vec<usize>> = BTreeMap::new();
+        let mut by_p_pair: BTreeMap<(usize, usize), Vec<usize>> = BTreeMap::new();
         for (a, s) in pairs.iter().enumerate() {
-            let PairState { i, j, p, pair, norm } = *s;
-            for (b, t) in pairs.iter().enumerate() {
-                if pair != t.pair {
-                    continue;
+            by_ij_pair.entry((s.i, s.j, s.pair)).or_default().push(a);
+            by_p_pair.entry((s.p, s.pair)).or_default().push(a);
+        }
+        for group in by_ij_pair.values() {
+            for &a in group {
+                let p = pairs[a].p;
+                for &b in group {
+                    let tp = pairs[b].p;
+                    let f = v.f(p, tp);
+                    if f != 0.0 {
+                        h[(n1 + a, n1 + b)] += f;
+                    }
                 }
-                let (k, l) = (t.i, t.j);
-                let entry = &mut h[(n1 + a, n1 + b)];
-                if i == k && j == l {
-                    *entry += v.f(p, t.p);
+            }
+        }
+        let mut hh = BTreeMap::new();
+        for (&(_, pair), group) in &by_p_pair {
+            for &a in group {
+                let PairState { i, j, norm, .. } = pairs[a];
+                for &b in group {
+                    let PairState { i: k, j: l, norm: t_norm, .. } = pairs[b];
+                    let w = hh.entry((pair, k, l, i, j)).or_insert_with(|| {
+                        let one_body = |i, j| {
+                            (if l == j { v.f(k, i) } else { 0.0 })
+                                + (if k == i { v.f(l, j) } else { 0.0 })
+                        };
+                        v.coul(k, l, i, j, pair) + ladder_at(pair, k, l, i, j) - one_body(i, j)
+                            + v.exchange(i, j, pair) * one_body(j, i)
+                    });
+                    h[(n1 + a, n1 + b)] += norm / t_norm * (*w) / if k == l { 2.0 } else { 1.0 };
                 }
-                if p != t.p {
-                    continue;
-                }
-                let w = hh.entry((pair, k, l, i, j)).or_insert_with(|| {
-                    let one_body = |i, j| {
-                        (if l == j { v.f(k, i) } else { 0.0 })
-                            + (if k == i { v.f(l, j) } else { 0.0 })
-                    };
-                    v.coul(k, l, i, j, pair) + ladder_at(pair, k, l, i, j) - one_body(i, j)
-                        + v.exchange(i, j, pair) * one_body(j, i)
-                });
-                *entry += norm / t.norm * (*w) / if k == l { 2.0 } else { 1.0 };
             }
         }
 
@@ -1626,59 +1636,68 @@ impl BareMp2IpSpace {
             direct(i, j) - ex * direct(j, i)
         };
 
-        let mut channels = BTreeMap::new();
-        for (&kap, singles) in &cs.core_by_kap {
-            let Some(&c_ref) = singles.first() else {
-                continue;
-            };
-            let deg = 2.0 * cs.orbs[c_ref].j + 1.0;
-            let mut pairs = Vec::new();
-            for (a, &i) in cs.core_indices.iter().enumerate() {
-                for &j in &cs.core_indices[a..] {
-                    for &p in &cs.virt_indices {
-                        if parity(i, j) != parity(p, c_ref) {
-                            continue;
-                        }
-                        for pair in 0..w.nk {
-                            if pair_allowed(i, j, pair) && pair_allowed(p, c_ref, pair) {
-                                let norm = (((2 * pair + 1) as f64)
-                                    / (deg * if i == j { 2.0 } else { 1.0 }))
-                                .sqrt();
-                                pairs.push(PairState { i, j, p, pair, norm });
+        let build_channel =
+            |(&kap, singles): (&i32, &Vec<usize>)| -> Option<(i32, BareMp2IpChannel)> {
+                let &c_ref = singles.first()?;
+                let deg = 2.0 * cs.orbs[c_ref].j + 1.0;
+                let mut pairs = Vec::new();
+                for (a, &i) in cs.core_indices.iter().enumerate() {
+                    for &j in &cs.core_indices[a..] {
+                        for &p in &cs.virt_indices {
+                            if parity(i, j) != parity(p, c_ref) {
+                                continue;
+                            }
+                            for pair in 0..w.nk {
+                                if pair_allowed(i, j, pair) && pair_allowed(p, c_ref, pair) {
+                                    let norm = (((2 * pair + 1) as f64)
+                                        / (deg * if i == j { 2.0 } else { 1.0 }))
+                                    .sqrt();
+                                    pairs.push(PairState { i, j, p, pair, norm });
+                                }
                             }
                         }
                     }
                 }
-            }
-            let n1 = singles.len();
-            let n2 = pairs.len();
-            let mut e_q = Vec::with_capacity(n2);
-            let mut v_pq = Mat::<f64>::zeros(n1, n2);
-            for (a, &s) in pairs.iter().enumerate() {
-                e_q.push(cs.orbs[s.p].energy_au - cs.orbs[s.i].energy_au - cs.orbs[s.j].energy_au);
-                for (r, &x) in singles.iter().enumerate() {
-                    v_pq[(r, a)] = s.norm * bare_coul(s.i, s.j, s.p, x, s.pair);
+                let n1 = singles.len();
+                let n2 = pairs.len();
+                let mut e_q = Vec::with_capacity(n2);
+                let mut v_pq = Mat::<f64>::zeros(n1, n2);
+                for (a, &s) in pairs.iter().enumerate() {
+                    e_q.push(
+                        cs.orbs[s.p].energy_au - cs.orbs[s.i].energy_au - cs.orbs[s.j].energy_au,
+                    );
+                    for (r, &x) in singles.iter().enumerate() {
+                        v_pq[(r, a)] = s.norm * bare_coul(s.i, s.j, s.p, x, s.pair);
+                    }
                 }
-            }
-            let (poles, b_tilde, v_proj) = match compress_bare_mp2_channel(&e_q, &v_pq) {
-                Some((poles, b_tilde, v_proj)) => (poles, b_tilde, Some(v_proj)),
-                None => (e_q.clone(), v_pq.clone(), None),
+                let (poles, b_tilde, v_proj) = match compress_bare_mp2_channel(&e_q, &v_pq) {
+                    Some((poles, b_tilde, v_proj)) => (poles, b_tilde, Some(v_proj)),
+                    None => (e_q.clone(), v_pq.clone(), None),
+                };
+                Some((
+                    kap,
+                    BareMp2IpChannel {
+                        singles: singles.clone(),
+                        pairs,
+                        poles,
+                        b_tilde,
+                        v_proj,
+                        #[cfg(test)]
+                        e_q,
+                        #[cfg(test)]
+                        v_pq,
+                    },
+                ))
             };
-            channels.insert(
-                kap,
-                BareMp2IpChannel {
-                    singles: singles.clone(),
-                    pairs,
-                    poles,
-                    b_tilde,
-                    v_proj,
-                    #[cfg(test)]
-                    e_q,
-                    #[cfg(test)]
-                    v_pq,
-                },
-            );
-        }
+        #[cfg(not(target_arch = "wasm32"))]
+        let channels: BTreeMap<i32, BareMp2IpChannel> = {
+            use rayon::prelude::*;
+            let entries: Vec<_> = cs.core_by_kap.iter().collect();
+            entries.into_par_iter().filter_map(build_channel).collect()
+        };
+        #[cfg(target_arch = "wasm32")]
+        let channels: BTreeMap<i32, BareMp2IpChannel> =
+            cs.core_by_kap.iter().filter_map(build_channel).collect();
 
         Self {
             orbs: cs.orbs.clone(),

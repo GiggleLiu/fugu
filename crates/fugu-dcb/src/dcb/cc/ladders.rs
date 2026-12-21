@@ -502,10 +502,17 @@ impl<'a> Ladders<'a> {
                                 * (f(r, s) + exchange(self.cs, r, s, pairs.j) * f(s, r));
                         }
                     }
+                    if !channel.holes.ids.is_empty() {
+                        matmul_add(&mut matrix, 1.0, &channel.t, &channel.oovv);
+                    }
                     matrix
                 })
                 .collect()
         });
+    }
+
+    pub(super) fn virtual_matrix(&self, channel: usize) -> Option<&Mat<f64>> {
+        self.virtual_matrices.get().map(|mats| &mats[channel])
     }
 
     /// Add the dressed particle ladder and both virtual Fock lines, with
@@ -517,12 +524,6 @@ impl<'a> Ladders<'a> {
         y: &mut Mat<f64>,
         transpose: bool,
     ) {
-        let p = &self.channels[channel];
-        if transpose {
-            matmul_tr_a_add(y, 1.0, &p.oovv, &matmul_tr_a(&p.t, x));
-        } else {
-            matmul_add(y, 1.0, &p.t, &matmul(&p.oovv, x));
-        }
         if let Some(matrices) = self.virtual_matrices.get() {
             if transpose {
                 matmul_tr_a_add(y, 1.0, &matrices[channel], x);
@@ -531,22 +532,26 @@ impl<'a> Ladders<'a> {
             }
             return;
         }
+        let p = &self.channels[channel];
+        if transpose {
+            matmul_tr_a_add(y, 1.0, &p.oovv, &matmul_tr_a(&p.t, x));
+        } else {
+            matmul_add(y, 1.0, &p.t, &matmul(&p.oovv, x));
+        }
         for start in (0..x.ncols()).step_by(8) {
             self.virtual_ladder(p, x, y, start, 8.min(x.ncols() - start), transpose);
         }
     }
 
     /// Replace `y` with the dressed particle ladder and both virtual Fock lines acting on `x`,
-    /// reusing `tmp` for the low-rank `T_2 g_oovv` intermediate when dense pair matrices are ready.
+    /// reusing the precomputed full `W_vvvv + F_vv(1) + F_vv(2) + T_2 g_oovv` matrix when ready.
     pub(super) fn particle_action_replace(
         &self,
         channel: usize,
         x: MatRef<'_, f64>,
         mut y: MatMut<'_, f64>,
-        tmp: &mut Vec<f64>,
         transpose: bool,
     ) {
-        let p = &self.channels[channel];
         let ncols = x.ncols();
         if let Some(matrices) = self.virtual_matrices.get() {
             let m = matrices[channel].as_ref();
@@ -558,28 +563,6 @@ impl<'a> Ladders<'a> {
                 1.0,
                 Par::Seq,
             );
-            let nh = p.holes.ids.len();
-            if nh > 0 {
-                let need = nh * ncols;
-                if tmp.len() < need {
-                    tmp.resize(need, 0.0);
-                }
-                let mut mid = MatMut::from_column_major_slice_mut(&mut tmp[..need], nh, ncols);
-                if transpose {
-                    gemm(mid.as_mut(), Accum::Replace, p.t.as_ref().transpose(), x, 1.0, Par::Seq);
-                    gemm(
-                        y.as_mut(),
-                        Accum::Add,
-                        p.oovv.as_ref().transpose(),
-                        mid.as_ref(),
-                        1.0,
-                        Par::Seq,
-                    );
-                } else {
-                    gemm(mid.as_mut(), Accum::Replace, p.oovv.as_ref(), x, 1.0, Par::Seq);
-                    gemm(y.as_mut(), Accum::Add, p.t.as_ref(), mid.as_ref(), 1.0, Par::Seq);
-                }
-            }
             return;
         }
         let x_owned = x.to_owned();
