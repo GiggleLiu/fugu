@@ -11,8 +11,8 @@ use crate::ground_truth::{ScorePlan, OPEN_FAILURE_RATCHET_FACTOR};
 
 pub const DEFAULT_EA_L_MAX: usize = 3;
 pub const DEFAULT_EA_N_VIRT: usize = 3;
-pub const DEFAULT_DEA_L_MAX: usize = 3;
-pub const DEFAULT_DEA_N_VIRT: usize = 3;
+pub const DEFAULT_DEA_L_MAX: usize = 4;
+pub const DEFAULT_DEA_N_VIRT: usize = 4;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -89,6 +89,9 @@ pub fn command_for(
         }
         SolverKind::Dea => {
             cmd.push_str(" --dea");
+            if l_max >= 3 {
+                cmd.push_str(" --cbs");
+            }
         }
         SolverKind::Hydrogen => {
             panic!("hydrogen uses explicit per-observable zero-catalog commands");
@@ -132,11 +135,12 @@ impl Targets {
                 });
                 let cmd = command_for(self.solver, &self.isotope, pol, l_max, n_virt);
                 for (expr, ids) in &self.observables {
-                    let mapped_expr = if matches!(self.solver, SolverKind::Ea) && l_max < 3 {
-                        expr.replace(".cbs_energy_cm", ".energy_cm")
-                    } else {
-                        expr.clone()
-                    };
+                    let mapped_expr =
+                        if matches!(self.solver, SolverKind::Ea | SolverKind::Dea) && l_max < 3 {
+                            expr.replace(".cbs_energy_cm", ".energy_cm")
+                        } else {
+                            expr.clone()
+                        };
                     for id in ids {
                         if !seen.insert(id.as_str()) {
                             return Err(format!("duplicate ab initio reference: {id}"));

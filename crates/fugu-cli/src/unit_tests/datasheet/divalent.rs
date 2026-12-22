@@ -201,7 +201,7 @@ fn test_dea_low_n_lifetime_reports_no_sigma_and_never_brackets() {
         amplitudes: vec![(0, 1, 0.150)],
         basis_spread_rel: None,
     };
-    let name = format!("divalent_low_n_e1_v10_z38_a88_{hash:016x}.json");
+    let name = format!("divalent_low_n_e1_v11_z38_a88_{hash:016x}.json");
     std::fs::write(cache.join(name), serde_json::to_vec(&table).unwrap()).unwrap();
 
     let refs = RefTable::embedded().unwrap();

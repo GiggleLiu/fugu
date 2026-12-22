@@ -207,6 +207,8 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
                 c_mat: std::sync::Arc::new(c_mat.clone()),
                 d: std::sync::Arc::new(d.clone()),
             },
+            sigma_static: None,
+            triples_3h2p: None,
         };
         for &offset in &[-0.25, 0.0, 0.05, 0.35, 1.5, 8.0] {
             let eps = common_eps_max - offset;
@@ -253,6 +255,8 @@ fn check_sector(cs: &CoulombSpace, cc: &CcsdCore, oracle: &Oracle, c: usize, e_c
                 c_mat: std::sync::Arc::new(colmat::Mat::from_fn(1, 1, |_, _| 1.0)),
                 d: std::sync::Arc::new(colmat::Mat::from_fn(1, 1, |_, _| -1.0)),
             },
+            sigma_static: None,
+            triples_3h2p: None,
         };
         assert!(
             singular.eval(-1.0).is_err(),
@@ -486,6 +490,8 @@ fn check_ip_operators(
                             c_mat: std::sync::Arc::new(c_mat),
                             d: std::sync::Arc::new(d),
                         },
+                        sigma_static: None,
+                        triples_3h2p: None,
                     }
                 };
                 let n1_s = m_s.singles.len();
@@ -510,6 +516,8 @@ fn check_ip_operators(
                         u_mat: spec.u_mat,
                         u_inv: spec.u_inv,
                     },
+                    sigma_static: None,
+                    triples_3h2p: None,
                 };
                 // Also construct a strictly compressed `m < n2_s` Krylov subspace so `V H_m V^T`
                 // would have a nontrivial `n2_s - m` nullspace (singular at `eps = 0.0`), and
@@ -534,6 +542,8 @@ fn check_ip_operators(
                         u_mat: spec_sub.u_mat,
                         u_inv: spec_sub.u_inv,
                     },
+                    sigma_static: None,
+                    triples_3h2p: None,
                 };
                 let mixed_tbl =
                     std::collections::BTreeMap::from([(-1, arnoldi_s), (1, to_direct(m_p))]);
@@ -952,4 +962,690 @@ fn test_beryllium_recoil_ionization_matches_fci() {
     let error = (solved.omega_au - (fci[0] - cc.e_corr_core_au)).abs();
     eprintln!("Be ion recoil IP vs FCI {error:.3e} Ha");
     assert!(error < 1e-13);
+}
+
+#[test]
+fn test_ip_eom_ccsd_triples_and_ta_match_bitmask_determinant_oracle() {
+    use crate::dcb::cc::triples::ip_spherical::{
+        eval_ip_triples_star_mat, solve_ip_core_triples, IpTriples3h2pTable, IpTriplesVertices,
+    };
+
+    for (label, z, mass, charge) in [("Ne", 10u32, 20u32, 0u32), ("Mg2+", 12, 24, 2)] {
+        let mut dcb_cfg = DcbConfig::coulomb_only(z, Some(mass), charge);
+        dcb_cfg.l_max = 1;
+        dcb_cfg.n_spans = 18;
+        dcb_cfg.r_max = 6.0;
+        let df = DiracFockAtom::solve(dcb_cfg);
+        assert!(df.scf_converged);
+        let cfg = LccsdConfig {
+            l_max: 1,
+            n_virt_per_kappa: 1,
+            k_max: 2,
+            kernel_rank_tol: 1e-13,
+            max_iters: 120,
+            tol: 1e-13,
+            mixing: 0.55,
+            core_min_energy_au: Some(-5.0),
+            ..Default::default()
+        };
+        let cs = CoulombSpace::build(&df, &cfg);
+        let cc = solve_ccsd_core(&cs, &cfg);
+        assert!(cc.is_converged(), "{label} CCSD residual {}", cc.core.final_residual);
+        let oracle = Oracle::new(&cs, &cc);
+        assert!(oracle.orbitals.len() <= u32::BITS as usize);
+        let e_corr =
+            dot(&oracle.dressed_bra(oracle.reference), &oracle.dressed_ket(oracle.reference));
+
+        // 1. Solve core triples relaxation + IP Routing 1 and dress CCSD core.
+        let ct = solve_ip_core_triples(&cs, &cc)
+            .unwrap()
+            .expect("Ne/Mg2+ with 2s^2 2p^6 active has 8 core spin-orbitals >= 3");
+        let cc_ta = cc.with_triples_dressing(&cs, &ct.scalar_basis, &ct.dt);
+        let verts = IpTriplesVertices::new(&cs, &cc);
+
+        // Build exact determinant T_3^(2) from `[H_N, T_2] |0> / (e_i+e_j+e_k-e_p-e_q-e_r)`.
+        let t2_only: Vec<(Term, f64)> =
+            oracle.cluster.iter().copied().filter(|(op, _)| matches!(op, Term::Two(..))).collect();
+        let ref_state = State::from([(oracle.reference, 1.0)]);
+        let hn_t2 = apply(&oracle.hn, &apply(&t2_only, &ref_state));
+        let t2_hn = apply(&t2_only, &apply(&oracle.hn, &ref_state));
+        let eps_so = |s: usize| cs.orbs[oracle.orbitals[s].radial].energy_au;
+        let mut t3_list: Vec<([usize; 3], [usize; 3], f64)> = Vec::new();
+        for (a_p, &a) in oracle.virtuals.iter().enumerate() {
+            for (b_p, &b) in oracle.virtuals.iter().enumerate().skip(a_p + 1) {
+                for &c_v in &oracle.virtuals[b_p + 1..] {
+                    let e_p = eps_so(a) + eps_so(b) + eps_so(c_v);
+                    for (i_p, &i) in oracle.core.iter().enumerate() {
+                        for (j_p, &j) in oracle.core.iter().enumerate().skip(i_p + 1) {
+                            for &k in &oracle.core[j_p + 1..] {
+                                let e_h = eps_so(i) + eps_so(j) + eps_so(k);
+                                if let Some((det, sgn)) = act(
+                                    oracle.reference,
+                                    [
+                                        (k, false),
+                                        (j, false),
+                                        (i, false),
+                                        (c_v, true),
+                                        (b, true),
+                                        (a, true),
+                                    ],
+                                ) {
+                                    let num = sgn
+                                        * (hn_t2.get(&det).copied().unwrap_or(0.0)
+                                            - t2_hn.get(&det).copied().unwrap_or(0.0));
+                                    if num.abs() > 1e-16 {
+                                        t3_list.push(([a, b, c_v], [i, j, k], num / (e_h - e_p)));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(!t3_list.is_empty(), "{label}: expected nonzero T_3^(2) amplitudes");
+        let apply_t3 = |st: &State| -> State {
+            let mut out = State::new();
+            for (&mask, &amp) in st {
+                for &([a, b, c_v], [i, j, k], val) in &t3_list {
+                    if let Some((d, sgn)) = act(
+                        mask,
+                        [(k, false), (j, false), (i, false), (c_v, true), (b, true), (a, true)],
+                    ) {
+                        *out.entry(d).or_default() += amp * val * sgn;
+                    }
+                }
+            }
+            out
+        };
+
+        // 2. Linearized CCSD(T)(a) check on `2s1/2, 2p1/2, 2p3/2`!
+        let make_scaled_cc = |lam: f64| -> CcsdCore {
+            let dt_s: Vec<f64> = ct.dt.iter().map(|&x| lam * x).collect();
+            cc.with_triples_dressing(&cs, &ct.scalar_basis, &dt_s)
+        };
+        let lam_c = 2e-3_f64;
+        let lam_f = 1e-3_f64;
+        let cc_pc = make_scaled_cc(lam_c);
+        let cc_mc = make_scaled_cc(-lam_c);
+        let cc_pf = make_scaled_cc(lam_f);
+        let cc_mf = make_scaled_cc(-lam_f);
+        let o_pc = Oracle::new(&cs, &cc_pc);
+        let o_mc = Oracle::new(&cs, &cc_mc);
+        let o_pf = Oracle::new(&cs, &cc_pf);
+        let o_mf = Oracle::new(&cs, &cc_mf);
+
+        let richardson = |pc: &Mat<f64>, mc: &Mat<f64>, pf: &Mat<f64>, mf: &Mat<f64>| -> Mat<f64> {
+            Mat::from_fn(pc.nrows(), pc.ncols(), |r, c| {
+                let dc = (pc[(r, c)] - mc[(r, c)]) / (2.0 * lam_c);
+                let df = (pf[(r, c)] - mf[(r, c)]) / (2.0 * lam_f);
+                (4.0 * df - dc) / 3.0
+            })
+        };
+
+        for &(n_tgt, kap) in &[(2usize, -1i32), (2, 1), (2, -2)] {
+            let c_orb = *cs
+                .core_indices
+                .iter()
+                .find(|&&i| cs.orbs[i].n == n_tgt && cs.orbs[i].kappa == kap)
+                .unwrap();
+            let j2 = (2.0 * cs.orbs[c_orb].j).round() as i32;
+            let parity = cs.orbs[c_orb].l % 2;
+            let basis_sd = oracle.basis(&cs, j2, parity);
+            let coupled = super::IpMatrix::build(&cs, &cc, c_orb).unwrap();
+            let n1 = coupled.singles.len();
+            let n2 = coupled.pairs.len();
+            let dim = n1 + n2;
+            let u_sd = ip_columns_at(&cs, &oracle, &basis_sd, &coupled, j2);
+
+            // (a) Linearized CCSD(T)(a) + Routing 1 vs exact determinant `dH/dlam + [H_N, T_3^(2)]`.
+            let m_pc = super::IpMatrix::build(&cs, &cc_pc, c_orb).unwrap().h;
+            let m_mc = super::IpMatrix::build(&cs, &cc_mc, c_orb).unwrap().h;
+            let m_pf = super::IpMatrix::build(&cs, &cc_pf, c_orb).unwrap().h;
+            let m_mf = super::IpMatrix::build(&cs, &cc_mf, c_orb).unwrap().h;
+            let mut d_prod = richardson(&m_pc, &m_mc, &m_pf, &m_mf);
+            ct.add_ip_direct_r1(&coupled.singles, &coupled.pairs, &mut d_prod);
+
+            let proj_det = |oo: &Oracle| -> Mat<f64> {
+                let ec = dot(&oo.dressed_bra(oo.reference), &oo.dressed_ket(oo.reference));
+                let mat = oo.projected(&basis_sd, ec);
+                crate::linalg::matmul_tr_a(&u_sd, &crate::linalg::matmul(&mat, &u_sd))
+            };
+            let d_det_t =
+                richardson(&proj_det(&o_pc), &proj_det(&o_mc), &proj_det(&o_pf), &proj_det(&o_mf));
+            // Compute `<SD | [H_N, T_3^(2)] | SD>` directly in determinants.
+            let mut comm_det = Mat::<f64>::zeros(basis_sd.len(), basis_sd.len());
+            for (col, &d_ket) in basis_sd.iter().enumerate() {
+                let kst = State::from([(d_ket, 1.0)]);
+                let h_t3 = apply(&oracle.hn, &apply_t3(&kst));
+                let t3_h = apply_t3(&apply(&oracle.hn, &kst));
+                for (row, &d_bra) in basis_sd.iter().enumerate() {
+                    comm_det[(row, col)] = h_t3.get(&d_bra).copied().unwrap_or(0.0)
+                        - t3_h.get(&d_bra).copied().unwrap_or(0.0);
+                }
+            }
+            let comm_j =
+                crate::linalg::matmul_tr_a(&u_sd, &crate::linalg::matmul(&comm_det, &u_sd));
+            let max_comm_j = (0..dim)
+                .flat_map(|r| (0..dim).map(move |c| (r, c)))
+                .map(|(r, c)| comm_j[(r, c)].abs())
+                .fold(0.0_f64, f64::max);
+            assert!(
+                max_comm_j > 1e-6,
+                "{label} ({n_tgt}, kap={kap}) comm_j too small ({max_comm_j:.3e})"
+            );
+            let mut ta_blk_err = [[0.0_f64; 2]; 2];
+            for c in 0..dim {
+                for r in 0..dim {
+                    let want = d_det_t[(r, c)] + comm_j[(r, c)];
+                    let got = d_prod[(r, c)];
+                    let err = (got - want).abs();
+                    ta_blk_err[usize::from(r >= n1)][usize::from(c >= n1)] =
+                        ta_blk_err[usize::from(r >= n1)][usize::from(c >= n1)].max(err);
+                }
+            }
+            eprintln!(
+                "{label} ({n_tgt}, kap={kap}) CCSD(T)(a) linearized err: 1h-1h={:.3e} 1h-2h1p={:.3e} 2h1p-1h={:.3e} 2h1p-2h1p={:.3e} (max_comm={max_comm_j:.3e})",
+                ta_blk_err[0][0], ta_blk_err[0][1], ta_blk_err[1][0], ta_blk_err[1][1]
+            );
+            assert!(
+                ta_blk_err.iter().flatten().all(|&e| e < 1e-11),
+                "{label} ({n_tgt}, kap={kap}) CCSD(T)(a) linearized mismatch: {ta_blk_err:?}"
+            );
+
+            // (b) Exact `3h2p` determinant basis & `eval_ip_triples_star_mat` oracle.
+            let mut basis_3h2p: Vec<u32> = Vec::new();
+            let l_rad = |p: usize| cs.orbs[oracle.orbitals[p].radial].l;
+            for (p_i, &i) in oracle.core.iter().enumerate() {
+                for (p_j, &j) in oracle.core.iter().enumerate().skip(p_i + 1) {
+                    for &k in &oracle.core[p_j + 1..] {
+                        for (p_a, &a) in oracle.virtuals.iter().enumerate() {
+                            for &b in &oracle.virtuals[p_a + 1..] {
+                                let m2 = oracle.orbitals[a].m2 + oracle.orbitals[b].m2
+                                    - oracle.orbitals[i].m2
+                                    - oracle.orbitals[j].m2
+                                    - oracle.orbitals[k].m2;
+                                let par =
+                                    (l_rad(i) + l_rad(j) + l_rad(k) + l_rad(a) + l_rad(b)) % 2;
+                                if m2 == j2 && par == parity {
+                                    basis_3h2p.push(
+                                        oracle.reference
+                                            ^ (1 << i)
+                                            ^ (1 << j)
+                                            ^ (1 << k)
+                                            ^ (1 << a)
+                                            ^ (1 << b),
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            let d3_diag: Vec<f64> = basis_3h2p
+                .iter()
+                .map(|&det| {
+                    let removed = oracle.reference & !det;
+                    let added = det & !oracle.reference;
+                    let mut e = 0.0;
+                    for p in 0..oracle.orbitals.len() {
+                        if (added >> p) & 1 == 1 {
+                            e += eps_so(p);
+                        }
+                        if (removed >> p) & 1 == 1 {
+                            e -= eps_so(p);
+                        }
+                    }
+                    e
+                })
+                .collect();
+            let sd_bras: Vec<State> = basis_sd
+                .iter()
+                .map(|&d| {
+                    let b = exponential(
+                        &oracle.minus_adjoint,
+                        &State::from([(d, 1.0)]),
+                        oracle.reference,
+                        3,
+                    );
+                    let mut hb = apply(&oracle.hn, &b);
+                    for (&dd, &vv) in &b {
+                        *hb.entry(dd).or_default() += (oracle.constant - e_corr) * vv;
+                    }
+                    hb
+                })
+                .collect();
+            let t3_kets: Vec<State> = basis_3h2p
+                .iter()
+                .map(|&d| {
+                    exponential(&oracle.cluster, &State::from([(d, 1.0)]), oracle.reference, 5)
+                })
+                .collect();
+            let t3_bras: Vec<State> = basis_3h2p
+                .iter()
+                .map(|&d| {
+                    let b = exponential(
+                        &oracle.minus_adjoint,
+                        &State::from([(d, 1.0)]),
+                        oracle.reference,
+                        3,
+                    );
+                    let mut hb = apply(&oracle.hn, &b);
+                    for (&dd, &vv) in &b {
+                        *hb.entry(dd).or_default() += (oracle.constant - e_corr) * vv;
+                    }
+                    hb
+                })
+                .collect();
+            let sd_kets: Vec<State> = basis_sd
+                .iter()
+                .map(|&d| {
+                    exponential(&oracle.cluster, &State::from([(d, 1.0)]), oracle.reference, 5)
+                })
+                .collect();
+            let h_sd3 = Mat::from_fn(basis_sd.len(), basis_3h2p.len(), |r, c| {
+                dot(&sd_bras[r], &t3_kets[c])
+            });
+            let h_3sd = Mat::from_fn(basis_3h2p.len(), basis_sd.len(), |r, c| {
+                dot(&t3_bras[r], &sd_kets[c])
+            });
+            let h_j3 = crate::linalg::matmul_tr_a(&u_sd, &h_sd3);
+            let h_3j = crate::linalg::matmul(&h_3sd, &u_sd);
+
+            // Check both off-shell (full `n1 x n1` `L(eps) H_{SD,3} (eps - D_3)^{-1} H_{3,SD} R(eps)`)
+            // and Chebyshev-Lobatto table accuracy!
+            let tbl = super::IpHoleSelfEnergy::build(&cs, &cc, c_orb).unwrap();
+            let t3_tbl = IpTriples3h2pTable::build(&verts, kap, &tbl).unwrap();
+            for &offset in &[0.5_f64, 3.0_f64] {
+                let eps = tbl.eps_max - offset;
+                let (r_2h1p, _) = tbl.eval_right_resolvent(eps).unwrap();
+                let l_2h1p = tbl.eval_left_b_resolvent(eps).unwrap();
+                let mut l_vecs = Vec::with_capacity(n1);
+                let mut r_vecs = Vec::with_capacity(n1);
+                for a in 0..n1 {
+                    let mut lv = vec![0.0; dim];
+                    lv[a] = 1.0;
+                    for c in 0..n2 {
+                        lv[n1 + c] = l_2h1p[(a, c)];
+                    }
+                    l_vecs.push(lv);
+                    let mut rv = vec![0.0; dim];
+                    rv[a] = 1.0;
+                    for r in 0..n2 {
+                        rv[n1 + r] = r_2h1p[(r, a)];
+                    }
+                    r_vecs.push(rv);
+                }
+                let l_refs: Vec<&[f64]> = l_vecs.iter().map(Vec::as_slice).collect();
+                let r_refs: Vec<&[f64]> = r_vecs.iter().map(Vec::as_slice).collect();
+                let got = eval_ip_triples_star_mat(
+                    &verts,
+                    kap,
+                    &tbl.singles,
+                    &tbl.pairs,
+                    &l_refs,
+                    &r_refs,
+                    eps,
+                )
+                .unwrap();
+                let mut want = Mat::<f64>::zeros(n1, n1);
+                for a in 0..n1 {
+                    for b in 0..n1 {
+                        let mut acc = 0.0;
+                        for (mu, &d3) in d3_diag.iter().enumerate() {
+                            let l_mu: f64 = (0..dim).map(|r| l_vecs[a][r] * h_j3[(r, mu)]).sum();
+                            let r_mu: f64 = (0..dim).map(|r| h_3j[(mu, r)] * r_vecs[b][r]).sum();
+                            acc += l_mu * r_mu / (eps - d3);
+                        }
+                        want[(a, b)] = acc;
+                    }
+                }
+                let max_err = (0..n1)
+                    .flat_map(|a| (0..n1).map(move |b| (a, b)))
+                    .map(|(a, b)| (got[(a, b)] - want[(a, b)]).abs())
+                    .fold(0.0_f64, f64::max);
+                let max_mag = (0..n1)
+                    .flat_map(|a| (0..n1).map(move |b| (a, b)))
+                    .map(|(a, b)| want[(a, b)].abs())
+                    .fold(0.0_f64, f64::max);
+                eprintln!(
+                    "{label} ({n_tgt}, kap={kap}) 3h2p off-shell eps={eps:.3}: max_mag={max_mag:.6e} max_err={max_err:.3e}"
+                );
+                assert!(max_mag > 1e-6, "expected nonzero 3h2p shift on {label} kap={kap}");
+                assert!(
+                    max_err < 1e-12,
+                    "{label} ({n_tgt}, kap={kap}) 3h2p off-shell mismatch: {max_err:.3e}"
+                );
+            }
+            let m_ta_prod =
+                super::IpMatrix::build_with_triples_r1(&cs, &cc_ta, c_orb, Some(&ct)).unwrap();
+            let o_ta = Oracle::new(&cs, &cc_ta);
+            let ec_ta = dot(&o_ta.dressed_bra(o_ta.reference), &o_ta.dressed_ket(o_ta.reference));
+            let mut h_ta_det = crate::linalg::matmul_tr_a(
+                &u_sd,
+                &crate::linalg::matmul(&o_ta.projected(&basis_sd, ec_ta), &u_sd),
+            );
+            for c in 0..dim {
+                for r in 0..dim {
+                    h_ta_det[(r, c)] += comm_j[(r, c)];
+                }
+            }
+            let mut max_ta_err = 0.0_f64;
+            let mut ta_worst = (0usize, 0usize);
+            for c in 0..dim {
+                for r in 0..dim {
+                    let e = (m_ta_prod.h[(r, c)] - h_ta_det[(r, c)]).abs();
+                    if e > max_ta_err {
+                        max_ta_err = e;
+                        ta_worst = (r, c);
+                    }
+                }
+            }
+            // Finite-`dt` consistency check: differs from determinant `H(T+dt) + [H_N, T_3^(2)]`
+            // by `O(dt^2)` in `2h1p <- 1h` from the linearized `f_vo` / `y1_core` cancellation
+            // (exact first-order equality is asserted above to `< 1e-11`).
+            eprintln!(
+                "{label} ({n_tgt}, kap={kap}) IpMatrix(T+dt)+R1 vs det (finite-dt O(dt^2)): max_err={max_ta_err:.3e} at {ta_worst:?} (n1={n1})"
+            );
+            assert!(
+                max_ta_err < 1e-6,
+                "{label} ({n_tgt}, kap={kap}) IpMatrix(T+dt)+R1 vs det mismatch: {max_ta_err:.3e}"
+            );
+
+            // Check on-shell IP root `L^T H_{SD,3} (E - D_3)^{-1} H_{3,SD} R` as well.
+            let eig_r = coupled.h.as_ref().eigen(colmat::Par::Seq).unwrap();
+            let s_r = eig_r.S();
+            let u_r = eig_r.U();
+            let root_idx = (0..dim)
+                .filter(|&k| s_r.column_vector()[k].im.abs() < 1e-9)
+                .max_by(|&a, &b| {
+                    let wa = (0..n1).map(|r| u_r[(r, a)].re.powi(2)).sum::<f64>();
+                    let wb = (0..n1).map(|r| u_r[(r, b)].re.powi(2)).sum::<f64>();
+                    wa.partial_cmp(&wb).unwrap()
+                })
+                .unwrap();
+            let e_root = s_r.column_vector()[root_idx].re;
+            let r_root: Vec<f64> = (0..dim).map(|r| u_r[(r, root_idx)].re).collect();
+            let eig_l = coupled.h.transpose().to_owned().as_ref().eigen(colmat::Par::Seq).unwrap();
+            let s_l = eig_l.S();
+            let u_l = eig_l.U();
+            let l_idx = (0..dim)
+                .filter(|&k| s_l.column_vector()[k].im.abs() < 1e-9)
+                .min_by(|&a, &b| {
+                    (s_l.column_vector()[a].re - e_root)
+                        .abs()
+                        .partial_cmp(&(s_l.column_vector()[b].re - e_root).abs())
+                        .unwrap()
+                })
+                .unwrap();
+            assert!((s_l.column_vector()[l_idx].re - e_root).abs() < 1e-9);
+            let l_root: Vec<f64> = (0..dim).map(|r| u_l[(r, l_idx)].re).collect();
+            let lr_norm: f64 = l_root.iter().zip(&r_root).map(|(a, b)| a * b).sum();
+            let l_root_n: Vec<f64> = l_root.iter().map(|v| v / lr_norm).collect();
+            let got_on = eval_ip_triples_star_mat(
+                &verts,
+                kap,
+                &coupled.singles,
+                &coupled.pairs,
+                &[l_root_n.as_slice()],
+                &[r_root.as_slice()],
+                e_root,
+            )
+            .unwrap()[(0, 0)];
+            let mut want_on = 0.0;
+            for (mu, &d3) in d3_diag.iter().enumerate() {
+                let l_mu: f64 = (0..dim).map(|r| l_root_n[r] * h_j3[(r, mu)]).sum();
+                let r_mu: f64 = (0..dim).map(|r| h_3j[(mu, r)] * r_root[r]).sum();
+                want_on += l_mu * r_mu / (e_root - d3);
+            }
+            let err_on = (got_on - want_on).abs();
+            eprintln!(
+                "{label} ({n_tgt}, kap={kap}) 3h2p on-shell E={e_root:.6}: got={got_on:.8e} want={want_on:.8e} err={err_on:.3e}"
+            );
+            assert!(
+                err_on < 1e-12,
+                "{label} ({n_tgt}, kap={kap}) 3h2p on-shell mismatch: {err_on:.3e}"
+            );
+
+            for &offset in &[0.0_f64, 0.25, 1.0, 5.0, 25.0] {
+                let eps = tbl.eps_max - offset;
+                let (r_2h1p, _) = tbl.eval_right_resolvent(eps).unwrap();
+                let l_2h1p = tbl.eval_left_b_resolvent(eps).unwrap();
+                let mut l_vecs = Vec::with_capacity(n1);
+                let mut r_vecs = Vec::with_capacity(n1);
+                for a in 0..n1 {
+                    let mut lv = vec![0.0; dim];
+                    lv[a] = 1.0;
+                    for c in 0..n2 {
+                        lv[n1 + c] = l_2h1p[(a, c)];
+                    }
+                    l_vecs.push(lv);
+                    let mut rv = vec![0.0; dim];
+                    rv[a] = 1.0;
+                    for r in 0..n2 {
+                        rv[n1 + r] = r_2h1p[(r, a)];
+                    }
+                    r_vecs.push(rv);
+                }
+                let l_refs: Vec<&[f64]> = l_vecs.iter().map(Vec::as_slice).collect();
+                let r_refs: Vec<&[f64]> = r_vecs.iter().map(Vec::as_slice).collect();
+                let exact = eval_ip_triples_star_mat(
+                    &verts,
+                    kap,
+                    &tbl.singles,
+                    &tbl.pairs,
+                    &l_refs,
+                    &r_refs,
+                    eps,
+                )
+                .unwrap();
+                let interp = t3_tbl.eval(eps);
+                let err = (0..n1)
+                    .flat_map(|a| (0..n1).map(move |b| (a, b)))
+                    .map(|(a, b)| (interp[(a, b)] - exact[(a, b)]).abs())
+                    .fold(0.0_f64, f64::max);
+                assert!(
+                    err < 1e-8,
+                    "{label} ({n_tgt}, kap={kap}) Chebyshev table err={err:.3e} at eps={eps:.3}"
+                );
+            }
+        }
+        let _ = cc_ta;
+    }
+}
+
+#[test]
+fn test_empty_arnoldi_is_zero_and_single_virtual_subshell_3h2p_matches_determinants() {
+    use crate::dcb::cc::triples::ip_spherical::{eval_ip_triples_star_mat, IpTriplesVertices};
+
+    // 1. Vanishing (B, C) coupling on n2 > 64 must yield IpHoleKernel::Zero (no div-by-zero).
+    let n1 = 1usize;
+    let n2 = 70usize;
+    let mut h_zero = Mat::zeros(n1 + n2, n1 + n2);
+    h_zero[(0, 0)] = -1.0;
+    for i in 0..n2 {
+        h_zero[(n1 + i, n1 + i)] = 2.0 + 0.05 * i as f64;
+    }
+    let m_zero = super::IpMatrix {
+        singles: vec![0],
+        pairs: (0..n2).map(|k| super::PairState { i: 0, j: 0, p: k, pair: 0, norm: 1.0 }).collect(),
+        reference: 0,
+        j2: vec![1],
+        h: h_zero,
+    };
+    let tbl_zero = super::IpHoleSelfEnergy::from_matrix(m_zero).unwrap();
+    assert!(tbl_zero.is_zero(), "zero (B, C) coupling must produce is_zero() == true");
+    assert!(tbl_zero.spectral_basis().is_none());
+    assert!(tbl_zero.spectral_poles_and_c_tilde().is_none());
+
+    // 2. Single virtual subshell (nv == 1, equivalent (3s, 3s)_{J=0} virtual pair) must match
+    //    the exact bitmask determinant 3h2p Schur complement to < 1e-12 and be nonzero.
+    let mut dcb_cfg = DcbConfig::coulomb_only(12, Some(24), 2);
+    dcb_cfg.l_max = 0;
+    dcb_cfg.n_spans = 16;
+    dcb_cfg.r_max = 6.0;
+    let df = DiracFockAtom::solve(dcb_cfg);
+    assert!(df.scf_converged);
+    let cfg = LccsdConfig {
+        l_max: 0,
+        n_virt_per_kappa: 1,
+        k_max: 2,
+        kernel_rank_tol: 1e-13,
+        max_iters: 120,
+        tol: 1e-13,
+        mixing: 0.55,
+        core_min_energy_au: Some(-5.0),
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &cfg);
+    assert_eq!(cs.virt_indices.len(), 1, "expected exactly 1 virtual radial subshell");
+    let cc = solve_ccsd_core(&cs, &cfg);
+    assert!(cc.is_converged());
+    let oracle = Oracle::new(&cs, &cc);
+    let e_corr = dot(&oracle.dressed_bra(oracle.reference), &oracle.dressed_ket(oracle.reference));
+    let verts = IpTriplesVertices::new(&cs, &cc);
+
+    let c_orb = cs.core_by_kap[&-1][0];
+    let kap = -1;
+    let j2 = 1i32;
+    let parity = 0usize;
+    let tbl = super::IpHoleSelfEnergy::build(&cs, &cc, c_orb).unwrap();
+    let m_ip = super::IpMatrix::build(&cs, &cc, c_orb).unwrap();
+    let (n1_s, n2_s) = (tbl.singles.len(), tbl.pairs.len());
+    let dim = n1_s + n2_s;
+    let basis_sd = oracle.basis(&cs, j2, parity);
+    let u_sd = ip_columns_at(&cs, &oracle, &basis_sd, &m_ip, j2);
+    let eps_so = |p: usize| cs.orbs[oracle.orbitals[p].radial].energy_au;
+    let l_rad = |p: usize| cs.orbs[oracle.orbitals[p].radial].l;
+    let mut basis_3h2p: Vec<u32> = Vec::new();
+    for (p_i, &i) in oracle.core.iter().enumerate() {
+        for (p_j, &j) in oracle.core.iter().enumerate().skip(p_i + 1) {
+            for &k in &oracle.core[p_j + 1..] {
+                for (p_a, &a) in oracle.virtuals.iter().enumerate() {
+                    for &b in &oracle.virtuals[p_a + 1..] {
+                        let m2 = oracle.orbitals[a].m2 + oracle.orbitals[b].m2
+                            - oracle.orbitals[i].m2
+                            - oracle.orbitals[j].m2
+                            - oracle.orbitals[k].m2;
+                        let par = (l_rad(i) + l_rad(j) + l_rad(k) + l_rad(a) + l_rad(b)) % 2;
+                        if m2 == j2 && par == parity {
+                            basis_3h2p.push(
+                                oracle.reference
+                                    ^ (1 << i)
+                                    ^ (1 << j)
+                                    ^ (1 << k)
+                                    ^ (1 << a)
+                                    ^ (1 << b),
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(!basis_3h2p.is_empty(), "expected nonzero 3h2p determinant space for nv=1");
+    let d3_diag: Vec<f64> = basis_3h2p
+        .iter()
+        .map(|&det| {
+            let removed = oracle.reference & !det;
+            let added = det & !oracle.reference;
+            let mut e = 0.0;
+            for p in 0..oracle.orbitals.len() {
+                if (added >> p) & 1 == 1 {
+                    e += eps_so(p);
+                }
+                if (removed >> p) & 1 == 1 {
+                    e -= eps_so(p);
+                }
+            }
+            e
+        })
+        .collect();
+    let sd_bras: Vec<State> = basis_sd
+        .iter()
+        .map(|&d| {
+            let b =
+                exponential(&oracle.minus_adjoint, &State::from([(d, 1.0)]), oracle.reference, 3);
+            let mut hb = apply(&oracle.hn, &b);
+            for (&dd, &vv) in &b {
+                *hb.entry(dd).or_default() += (oracle.constant - e_corr) * vv;
+            }
+            hb
+        })
+        .collect();
+    let t3_kets: Vec<State> = basis_3h2p
+        .iter()
+        .map(|&d| exponential(&oracle.cluster, &State::from([(d, 1.0)]), oracle.reference, 5))
+        .collect();
+    let t3_bras: Vec<State> = basis_3h2p
+        .iter()
+        .map(|&d| {
+            let b =
+                exponential(&oracle.minus_adjoint, &State::from([(d, 1.0)]), oracle.reference, 3);
+            let mut hb = apply(&oracle.hn, &b);
+            for (&dd, &vv) in &b {
+                *hb.entry(dd).or_default() += (oracle.constant - e_corr) * vv;
+            }
+            hb
+        })
+        .collect();
+    let sd_kets: Vec<State> = basis_sd
+        .iter()
+        .map(|&d| exponential(&oracle.cluster, &State::from([(d, 1.0)]), oracle.reference, 5))
+        .collect();
+    let n3 = basis_3h2p.len();
+    let mut h_sd_3_det = Mat::<f64>::zeros(basis_sd.len(), n3);
+    let mut h_3_sd_det = Mat::<f64>::zeros(n3, basis_sd.len());
+    for (c, ket) in t3_kets.iter().enumerate() {
+        for (r, bra) in sd_bras.iter().enumerate() {
+            h_sd_3_det[(r, c)] = dot(bra, ket);
+        }
+    }
+    for (r, bra) in t3_bras.iter().enumerate() {
+        for (c, ket) in sd_kets.iter().enumerate() {
+            h_3_sd_det[(r, c)] = dot(bra, ket);
+        }
+    }
+    let h_j3 = crate::linalg::matmul_tr_a(&u_sd, &h_sd_3_det);
+    let h_3j = crate::linalg::matmul(&h_3_sd_det, &u_sd);
+    let eps = tbl.eps_max - 1.0;
+    let (r_2h1p, _) = tbl.eval_right_resolvent(eps).unwrap();
+    let l_2h1p = tbl.eval_left_b_resolvent(eps).unwrap();
+    let mut l_vecs = Vec::with_capacity(n1_s);
+    let mut r_vecs = Vec::with_capacity(n1_s);
+    for a in 0..n1_s {
+        let mut lv = vec![0.0; dim];
+        lv[a] = 1.0;
+        for c in 0..n2_s {
+            lv[n1_s + c] = l_2h1p[(a, c)];
+        }
+        l_vecs.push(lv);
+        let mut rv = vec![0.0; dim];
+        rv[a] = 1.0;
+        for r in 0..n2_s {
+            rv[n1_s + r] = r_2h1p[(r, a)];
+        }
+        r_vecs.push(rv);
+    }
+    let l_refs: Vec<&[f64]> = l_vecs.iter().map(Vec::as_slice).collect();
+    let r_refs: Vec<&[f64]> = r_vecs.iter().map(Vec::as_slice).collect();
+    let got =
+        eval_ip_triples_star_mat(&verts, kap, &tbl.singles, &tbl.pairs, &l_refs, &r_refs, eps)
+            .unwrap();
+    let mut max_mag = 0.0_f64;
+    let mut max_err = 0.0_f64;
+    for a in 0..n1_s {
+        for b in 0..n1_s {
+            let mut want = 0.0_f64;
+            for (mu, &d3) in d3_diag.iter().enumerate() {
+                let l_mu: f64 = (0..dim).map(|r| l_vecs[a][r] * h_j3[(r, mu)]).sum();
+                let r_mu: f64 = (0..dim).map(|r| h_3j[(mu, r)] * r_vecs[b][r]).sum();
+                want += l_mu * r_mu / (eps - d3);
+            }
+            max_mag = max_mag.max(want.abs());
+            max_err = max_err.max((got[(a, b)] - want).abs());
+        }
+    }
+    assert!(max_mag > 1e-6, "expected nonzero single-virtual-subshell 3h2p shift, got {max_mag:e}");
+    assert!(max_err < 1e-12, "single-virtual-subshell 3h2p mismatch: {max_err:.3e}");
 }

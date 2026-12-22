@@ -249,7 +249,6 @@ fn test_dcb_cc_cbs_report_and_flag_conflicts() {
 
     let base = ["dcb", "--z", "3", "--cc", "--cbs"];
     assert_error(&[&base[..], &["--l-max", "2"]].concat(), "requires l_max >= 3");
-    for flag in ["--dea", "--c6"] {
-        assert_error(&[&base[..], &[flag]].concat(), "cannot be used with");
-    }
+    assert_error(&[&base[..], &["--c6"]].concat(), "cannot be used with");
+    assert_error(&[&base[..], &["--dea"]].concat(), "even-electron");
 }

@@ -62,7 +62,7 @@ pub struct EaMoment {
 
 fn adjoint(sector: &Sector<'_>, gradient: &[f64]) -> Result<Vec<f64>> {
     let rhs: Vec<_> = gradient.iter().map(|v| -v).collect();
-    let z = solver::linear(&sector.basis.diagonal, &rhs, 2e-15, |x| sector.apply_transpose(x))?;
+    let z = solver::linear(&sector.basis.diagonal, &rhs, 1e-13, |x| sector.apply_transpose(x))?;
     let residual = sector
         .apply_transpose(&z)
         .iter()

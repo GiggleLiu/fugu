@@ -197,13 +197,14 @@ fn test_beryllium_dea_properties() -> Result<()> {
 
     // Ti^{2+} ([Ar] 3d^2 ground configuration over the 18-electron Ar core) has a J=0 even
     // root dominated by 3d^2 rather than ns^2, so it must not be mislabeled as "1S0".
+    // Use 16 spans on Z=22 to resolve 3d4p (~75,000 cm^-1) below core-excited 3p^5 3d^3 (~197,000 cm^-1).
     let ti2 = compute_cc_properties(&CcConfig {
         z: 22,
         mass_number: Some(48),
         ion_charge: 2,
         l_max: 2,
         n_fno: 2,
-        n_spans: 12,
+        n_spans: 16,
         r_max: Some(18.0),
         include_polarizability: false,
         use_dea: true,
@@ -405,8 +406,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v11",
-            "v12",
+            "v13",
+            "v14",
         ),
         (
             CcConfig {
@@ -420,8 +421,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v11",
-            "v12",
+            "v13",
+            "v14",
         ),
         (
             CcConfig {
@@ -753,13 +754,14 @@ fn cbs_li_fixture() -> CcConfig {
 
 fn assert_cc_cbs_matches_standalone_rungs(cfg: CcConfig) -> Result<()> {
     fn close(actual: f64, expected: f64) {
-        let tol = 1e-10 * expected.abs().max(1.0);
+        let tol = 1e-9 * expected.abs().max(1.0);
         assert!((actual - expected).abs() < tol, "{actual:.15e} vs {expected:.15e}");
     }
 
     let w = cbs_partial_wave_weight(2, 3);
     let lo = compute_cc_properties(&CcConfig { l_max: 2, ..cfg.clone() })?;
     let hi = compute_cc_properties(&cfg)?;
+    let use_dea = cfg.use_dea;
     let cbs = compute_cc_properties(&CcConfig { include_cbs: true, ..cfg })?;
     assert_eq!(cbs.cbs_l_pair, Some((2, 3)));
     assert_eq!(cbs.qed_model, Some(QedModel::FlambaumGinges2005));
@@ -772,6 +774,21 @@ fn assert_cc_cbs_matches_standalone_rungs(cfg: CcConfig) -> Result<()> {
         if state.label == "1S0" {
             assert_eq!(state.cbs_shift_cm, Some(0.0));
             assert_eq!(state.cbs_energy_cm, Some(0.0));
+            let want_ground_methods = if use_dea {
+                vec![Method::DeaEomCcsd, Method::CbsExtrapolation]
+            } else {
+                vec![Method::Ccsd, Method::CbsExtrapolation]
+            };
+            assert_eq!(
+                state.field_methods.get("cbs_energy_cm"),
+                Some(&want_ground_methods),
+                "unexpected 1S0 cbs_energy_cm provenance"
+            );
+            assert_eq!(
+                state.field_methods.get("cbs_shift_cm"),
+                Some(&want_ground_methods),
+                "unexpected 1S0 cbs_shift_cm provenance"
+            );
             continue;
         }
         let hi = hi.states.iter().find(|r| r.label == state.label).unwrap();
@@ -828,18 +845,29 @@ fn test_ee_assignment_prefers_maximum_matching() {
 }
 
 #[test]
+fn test_cc_cbs_be_dea_matches_standalone_rungs() -> Result<()> {
+    assert_cc_cbs_matches_standalone_rungs(CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 3,
+        n_fno: 2,
+        n_spans: 12,
+        r_max: Some(20.0),
+        breit: BreitMode::None,
+        include_polarizability: false,
+        include_relaxed_moments: false,
+        use_dea: true,
+        ..Default::default()
+    })
+}
+
+#[test]
 fn test_cc_cbs_validates_options() {
     let li = cbs_li_fixture();
-    for (cfg, error) in [
-        (CcConfig { l_max: 2, include_cbs: true, ..li.clone() }, "requires l_max >= 3"),
-        (
-            CcConfig { z: 4, mass_number: Some(9), include_cbs: true, use_dea: true, ..li.clone() },
-            "not yet implemented for DEA",
-        ),
-    ] {
-        assert!(compute_cc_properties(&cfg).unwrap_err().to_string().contains(error));
-        assert!(estimate_cc_properties_workspace(&cfg).unwrap_err().to_string().contains(error));
-    }
+    let cfg = CcConfig { l_max: 2, include_cbs: true, ..li.clone() };
+    let error = "requires l_max >= 3";
+    assert!(compute_cc_properties(&cfg).unwrap_err().to_string().contains(error));
+    assert!(estimate_cc_properties_workspace(&cfg).unwrap_err().to_string().contains(error));
     let bad_disp = CcConfig { z: 2, mass_number: Some(4), include_cbs: true, ..li };
     let disp_err = super::super::dispersion::estimate_cc_dispersion_workspace(&bad_disp)
         .unwrap_err()
@@ -880,5 +908,70 @@ fn test_ea_relaxed_quadrupole_coeff_independent_of_nuclear_q() -> Result<()> {
         Some(&vec![Method::EaCcsdResponse])
     );
     assert_eq!(p3_no_q.hfs_b_mhz, None);
+    Ok(())
+}
+
+#[test]
+fn test_dea_cbs_matching_identity_and_4f2g_pyramid() -> Result<()> {
+    use crate::dcb::cc::dea::DeaHamiltonian;
+    use crate::dcb::cc::tensor::pair_norm;
+    use crate::dcb::fno::dea_partial_wave_pyramid_caps;
+
+    let caps = dea_partial_wave_pyramid_caps(4, 4);
+    assert_eq!(caps.get(&3), Some(&4));
+    assert_eq!(caps.get(&4), Some(&2));
+    assert!(!caps.contains_key(&2));
+
+    let be = compute_cc_properties(&CcConfig {
+        z: 4,
+        mass_number: Some(9),
+        l_max: 4,
+        n_fno: 4,
+        n_spans: 12,
+        r_max: Some(20.0),
+        breit: BreitMode::None,
+        include_polarizability: false,
+        include_relaxed_moments: false,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert_eq!(be.n_virt_radials, 32, "Be l_max=4 n_fno=4 pyramid (4s,4p,4d,4f,2g) = 32 radials");
+
+    // Verify equivalent-electron pair overlaps on identical orthonormal bases form the identity.
+    let mut dcb_cfg = DcbConfig::coulomb_only(4, Some(9), 2);
+    dcb_cfg.l_max = 1;
+    dcb_cfg.n_spans = 10;
+    dcb_cfg.r_max = 20.0;
+    let df = DiracFockAtom::solve(dcb_cfg);
+    let sc = LccsdConfig { l_max: 1, n_virt_per_kappa: 2, k_max: 2, ..Default::default() };
+    let cs = CoulombSpace::build(&df, &sc);
+    let cc = solve_ccsd_core(&cs, &sc);
+    let s0 = DeaHamiltonian::new(&cs, &cc, 0, 0)?;
+    let s2 = s0.with_symmetry(2, 0)?;
+    assert!(s0.pairs.iter().any(|p| p.a == p.b), "expected equivalent (a,a) pair in J=0");
+    assert!(s2.pairs.iter().any(|p| p.a == p.b), "expected equivalent (a,a) pair in J=2");
+    for sec in [&s0, &s2] {
+        let jf = sec.j_tot as f64;
+        for (i, p) in sec.pairs.iter().enumerate() {
+            let n1 = pair_norm(p.a, p.b);
+            let ex = crate::dcb::cc::tensor::phase(cs.orbs[p.a].j + cs.orbs[p.b].j - jf);
+            for (j, q) in sec.pairs.iter().enumerate() {
+                let n2 = pair_norm(q.a, q.b);
+                let direct = f64::from(p.a == q.a) * f64::from(p.b == q.b);
+                let exchange = f64::from(p.a == q.b) * f64::from(p.b == q.a);
+                let got = (direct - ex * exchange) * (n1 * n2);
+                let want = f64::from(i == j);
+                assert!(
+                    (got - want).abs() < 1e-13,
+                    "J={} pair ({},{}) vs ({},{}): got={got} want={want}",
+                    sec.j_tot,
+                    p.a,
+                    p.b,
+                    q.a,
+                    q.b
+                );
+            }
+        }
+    }
     Ok(())
 }

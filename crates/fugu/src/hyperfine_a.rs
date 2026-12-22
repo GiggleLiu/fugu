@@ -5,7 +5,7 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use crate::atoms::{load_atom, AtomData, RitzConvention};
-use crate::constants::StateSpec;
+use crate::constants::{l_letter, StateSpec};
 use crate::nuclear_data::{NuclearData, NuclearRecord};
 use crate::Method;
 
@@ -82,6 +82,12 @@ pub struct QdtHyperfineScaling {
     pub anchor_qdt: QdtState,
     pub target_qdt: QdtState,
     pub scale_factor: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ritz_coefficients: Option<Vec<f64>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ritz_convention: Option<RitzConvention>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ritz_source: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -285,6 +291,162 @@ pub fn hyperfine_a_qdt_scaled(
         qdt_method,
         cache_dir,
         true,
+        None,
+        None,
+        None,
+    )
+}
+
+/// Like [`hyperfine_a_qdt_scaled`], additionally recording the Ritz series coefficients,
+/// convention, and provenance source in `qdt_scaling`.
+#[allow(clippy::too_many_arguments)]
+pub fn hyperfine_a_qdt_scaled_with_ritz(
+    species: &str,
+    target_state: &str,
+    anchor_state: &str,
+    anchor_qdt: QdtState,
+    target_qdt: QdtState,
+    qdt_method: Method,
+    cache_dir: Option<&Path>,
+    ritz_coefficients: Option<Vec<f64>>,
+    ritz_convention: Option<RitzConvention>,
+    ritz_source: Option<String>,
+) -> Result<HyperfineAOutput, String> {
+    hyperfine_a_qdt_scaled_inner(
+        species,
+        target_state,
+        anchor_state,
+        anchor_qdt,
+        target_qdt,
+        qdt_method,
+        cache_dir,
+        true,
+        ritz_coefficients,
+        ritz_convention,
+        ritz_source,
+    )
+}
+
+/// Compute hyperfine constants using explicit automatic QDT scaling resolved from the
+/// built-in atom catalog's `quantum_defects.series` and declared `series_meta` convention.
+///
+/// When `explicit_anchor` is `None`, attempts the direct radial-basis solver first and falls
+/// through to the catalog series only if the state is outside the radial box basis or
+/// wall-compressed (`box_edge_weight > WARN_EDGE_WEIGHT`). Returns a clear error when no
+/// suitable Ritz series exists in the catalog rather than fabricating a value.
+pub fn hyperfine_a_auto_qdt(
+    species: &str,
+    target_state: &str,
+    explicit_anchor: Option<&str>,
+    cache_dir: Option<&Path>,
+) -> Result<HyperfineAOutput, String> {
+    let target = parse_fine_structure_state(target_state)?;
+    let target_label = target.display_label();
+    let (nucleus, charge) = NuclearData::for_species(species)
+        .ok_or_else(|| format!("no evaluated nuclear data for {species:?}"))?;
+    let suffix = if charge == 1 { "+" } else { "" };
+    let species_name = format!("{}{suffix}", nucleus.isotope);
+
+    if explicit_anchor.is_none() {
+        match hyperfine_a_inner(species, &target_label, cache_dir, true) {
+            Ok(direct) if direct.box_edge_weight <= WARN_EDGE_WEIGHT => return Ok(direct),
+            Ok(_) => {}
+            Err(err) if err.contains("outside the radial box basis") => {}
+            Err(err) => return Err(err),
+        }
+    }
+
+    let atom = load_atom(&species_name).map_err(|err| {
+        format!(
+            "cannot auto-select QDT scaling for {species_name} {target_label}: \
+             no built-in atom catalog entry ({err})"
+        )
+    })?;
+    let qd = atom.quantum_defects.as_ref().ok_or_else(|| {
+        format!("no Ritz quantum-defect table for {species_name} in built-in catalog")
+    })?;
+    let ch =
+        format!("{}{}/2", l_letter(target.l).to_uppercase(), (2.0 * target.j).round() as usize);
+    let coefs = qd
+        .series
+        .get(&ch)
+        .filter(|c| !c.is_empty())
+        .ok_or_else(|| {
+            format!("no Ritz quantum-defect series for {species_name} {ch} in built-in catalog")
+        })?
+        .clone();
+    let meta = atom.series_meta(&ch);
+    let n_min = atom.n_min_for_series(&ch);
+    let n_max = meta.and_then(|m| m.n_max);
+    let conv = meta.map_or(qd.convention, |m| m.convention);
+    let ritz_source = meta.map(|m| match m.source {
+        crate::atoms::SeriesSource::Measured => "measured".to_owned(),
+        crate::atoms::SeriesSource::Computed => "computed".to_owned(),
+        crate::atoms::SeriesSource::Analytic => "analytic".to_owned(),
+        crate::atoms::SeriesSource::Multichannel => "multichannel".to_owned(),
+    });
+    let check_domain = |n: usize, role: &str| -> Result<(), String> {
+        if let Some(lo) = n_min {
+            if n < lo {
+                return Err(format!(
+                    "{role} n={n} is below the validated Ritz domain for {species_name} {ch} (n_min={lo}); \
+                     pass explicit --qdt-anchor with --ritz-mu or --anchor-nu to extrapolate manually"
+                ));
+            }
+        }
+        if let Some(hi) = n_max {
+            if n > hi {
+                return Err(format!(
+                    "{role} n={n} is above the validated Ritz domain for {species_name} {ch} (n_max={hi}); \
+                     pass explicit --qdt-anchor with --ritz-mu or --anchor-nu to extrapolate manually"
+                ));
+            }
+        }
+        Ok(())
+    };
+    check_domain(target.n, &format!("target {target_label}"))?;
+
+    let anchor_spec = if let Some(anchor) = explicit_anchor {
+        let parsed = parse_fine_structure_state(anchor)?;
+        if parsed.l != target.l || (parsed.j - target.j).abs() > 1e-9 {
+            return Err(format!(
+                "QDT hyperfine scaling requires the same (l, j) channel: target {target_label} vs anchor {}",
+                parsed.display_label()
+            ));
+        }
+        check_domain(parsed.n, &format!("anchor {}", parsed.display_label()))?;
+        parsed
+    } else {
+        if target.l > 3 {
+            return Err(format!(
+                "no direct radial-basis anchor for {species_name} {target_label} (maximum L = 3)"
+            ));
+        }
+        let n_anchor = n_min.map_or(atom.n_base(target.l), |lo| lo.max(atom.n_base(target.l)));
+        if n_anchor >= target.n || n_max.is_some_and(|hi| n_anchor > hi) {
+            return Err(format!(
+                "cannot auto-select an in-domain lower-n anchor for {species_name} {target_label} \
+                 (anchor n = {n_anchor}, domain = {:?}..={:?})",
+                n_min, n_max
+            ));
+        }
+        let anchor_label = format!("{n_anchor}{ch}");
+        parse_fine_structure_state(&anchor_label)?
+    };
+    let anchor_label = anchor_spec.display_label();
+    let anchor_qdt = ritz_qdt_state(anchor_spec.n, &coefs, conv)?;
+    let target_qdt = ritz_qdt_state(target.n, &coefs, conv)?;
+    hyperfine_a_qdt_scaled_with_ritz(
+        species,
+        &target_label,
+        &anchor_label,
+        anchor_qdt,
+        target_qdt,
+        Method::RitzQuantumDefect,
+        cache_dir,
+        Some(coefs),
+        Some(conv),
+        ritz_source,
     )
 }
 
@@ -307,6 +469,9 @@ pub(crate) fn hyperfine_a_qdt_scaled_for_level(
         qdt_method,
         cache_dir,
         false,
+        None,
+        None,
+        None,
     )
 }
 
@@ -320,6 +485,9 @@ fn hyperfine_a_qdt_scaled_inner(
     qdt_method: Method,
     cache_dir: Option<&Path>,
     include_df_baseline: bool,
+    ritz_coefficients: Option<Vec<f64>>,
+    ritz_convention: Option<RitzConvention>,
+    ritz_source: Option<String>,
 ) -> Result<HyperfineAOutput, String> {
     let target = parse_fine_structure_state(target_state)?;
     let anchor = parse_fine_structure_state(anchor_state)?;
@@ -375,6 +543,9 @@ fn hyperfine_a_qdt_scaled_inner(
             anchor_qdt,
             target_qdt,
             scale_factor: scale,
+            ritz_coefficients,
+            ritz_convention,
+            ritz_source,
         }),
     })
 }

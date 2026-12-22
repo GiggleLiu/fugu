@@ -125,9 +125,9 @@ pub use fields::{
 };
 pub use fugu_core::nucleus::{default_r_rms_fm, default_r_rms_unc_fm, NuclearModel};
 pub use hyperfine_a::{
-    hyperfine_a, hyperfine_a_qdt_scaled, hyperfine_a_with_cache, qdt_hyperfine_scale,
-    ritz_qdt_state, HyperfineAOutput, HyperfineMagnetizationModel, NuclearInputs,
-    QdtHyperfineScaling, QdtState, StoredHyperfine,
+    hyperfine_a, hyperfine_a_auto_qdt, hyperfine_a_qdt_scaled, hyperfine_a_qdt_scaled_with_ritz,
+    hyperfine_a_with_cache, qdt_hyperfine_scale, ritz_qdt_state, HyperfineAOutput,
+    HyperfineMagnetizationModel, NuclearInputs, QdtHyperfineScaling, QdtState, StoredHyperfine,
 };
 pub use hyperfine_mqdt::{
     core_polarization_mu_poly, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,

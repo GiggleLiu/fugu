@@ -9,12 +9,14 @@ use super::super::dipole;
 use super::super::hbar::RadialHBar;
 use super::super::tensor::{hat, lift, pair_norm, phase, triangle};
 use super::hamiltonian::{DeaHamiltonian, DeaPair, DeaRoot, HoleSigmaPair};
+use super::FastMap;
 use crate::angular::wigner6j;
 use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::bspline::j_from_kappa;
-use crate::dcb::ip_ccsd::operator::HoleRhoBlock;
+use crate::dcb::ip_ccsd::operator::{HoleRho2pBlock, HoleRhoBlock};
 use anyhow::{ensure, Result};
-use colmat::Mat;
+use colmat::linalg::matmul::matmul as gemm;
+use colmat::{Accum, Mat, MatMut, MatRef, Par};
 use std::collections::{BTreeMap, HashMap};
 use std::sync::Arc;
 
@@ -281,7 +283,7 @@ impl DressedDeaOperator {
         omega_ket: Option<f64>,
         ket_right: &[f64],
     ) -> Result<Vec<f64>> {
-        self.apply_inner(bra, ket, omega_bra, omega_ket, ket_right, false)
+        self.apply_inner(bra, ket, omega_bra, omega_ket, ket_right, false, None)
     }
 
     /// Exact transposed matrix-vector action `y_ket = Obar^(rank)(omega_bra, omega_ket)^T * x_bra`
@@ -294,7 +296,20 @@ impl DressedDeaOperator {
         omega_ket: Option<f64>,
         bra_left: &[f64],
     ) -> Result<Vec<f64>> {
-        self.apply_inner(bra, ket, omega_bra, omega_ket, bra_left, true)
+        self.apply_inner(bra, ket, omega_bra, omega_ket, bra_left, true, None)
+    }
+
+    /// Transposed matrix-vector action reusing an immutable `BraFoldedCache` for `bra_left`.
+    pub(crate) fn apply_transpose_with_bra_cache(
+        &self,
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        omega_bra: Option<f64>,
+        omega_ket: Option<f64>,
+        bra_left: &[f64],
+        shared_bra_cache: Option<&BraFoldedCache>,
+    ) -> Result<Vec<f64>> {
+        self.apply_inner(bra, ket, omega_bra, omega_ket, bra_left, true, shared_bra_cache)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -306,6 +321,7 @@ impl DressedDeaOperator {
         omega_ket: Option<f64>,
         vec_in: &[f64],
         transpose: bool,
+        shared_bra_cache: Option<&BraFoldedCache>,
     ) -> Result<Vec<f64>> {
         let hbar = &bra.hbar;
         let cs = hbar.cs;
@@ -419,10 +435,14 @@ impl DressedDeaOperator {
             }
         }
 
-        let bra_p2_idx: HashMap<(usize, usize), usize> =
-            bra.pairs.iter().enumerate().map(|(i, p)| ((p.a, p.b), i)).collect();
-        let ket_p2_idx: HashMap<(usize, usize), usize> =
-            ket.pairs.iter().enumerate().map(|(i, p)| ((p.a, p.b), i)).collect();
+        let mut bra_pair_lut = vec![usize::MAX; n * n];
+        for (i, p) in bra.pairs.iter().enumerate() {
+            bra_pair_lut[p.a * n + p.b] = i;
+        }
+        let mut ket_pair_lut = vec![usize::MAX; n * n];
+        for (i, p) in ket.pairs.iter().enumerate() {
+            ket_pair_lut[p.a * n + p.b] = i;
+        }
 
         // 2. `bra 2p <- ket 3p1h`
         for (kt_idx, dt) in ket.triples.iter().enumerate() {
@@ -447,9 +467,10 @@ impl DressedDeaOperator {
                 if zv == 0.0 {
                     continue;
                 }
-                let Some(&bp_idx) = bra_p2_idx.get(&(peel.p, peel.q)) else {
+                let bp_idx = bra_pair_lut[peel.p * n + peel.q];
+                if bp_idx == usize::MAX {
                     continue;
-                };
+                }
                 let jr = or.j;
                 let coeff = phase(jb + jr + ji + jk)
                     * phase(jb - jk)
@@ -472,11 +493,18 @@ impl DressedDeaOperator {
         }
 
         // 3. `bra 3p1h <- ket 2p` (drive + hole substitution)
-        let mut holes_by_kap: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
+        let mut holes_map: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
         for &hc in &cs.core_indices {
-            holes_by_kap.entry(cs.orbs[hc].kappa).or_default().push(hc);
+            holes_map.entry(cs.orbs[hc].kappa).or_default().push(hc);
         }
-        let mut step3_ang: HashMap<(usize, usize, i32, usize, i32), f64> = HashMap::new();
+        let holes_by_kap: Vec<(i32, usize, f64, Vec<usize>)> = holes_map
+            .into_iter()
+            .map(|(kap_h, h_list)| {
+                let oh0 = &cs.orbs[h_list[0]];
+                (kap_h, oh0.l % 2, oh0.j, h_list)
+            })
+            .collect();
+        let mut step3_ang: FastMap<(usize, usize, i32, usize, i32), f64> = FastMap::default();
         if !transpose {
             // Precompute `w_rh[(r, hc)] = sum_x z[(hc, x)] * rk * pair_w * swaps * lift`.
             let mut w_rh = Mat::<f64>::zeros(n, n);
@@ -497,9 +525,10 @@ impl DressedDeaOperator {
                     } else {
                         (x, r, -phase(jr + jx - jk))
                     };
-                    let Some(&kp_idx) = ket_p2_idx.get(&(a, b)) else {
+                    let kp_idx = ket_pair_lut[a * n + b];
+                    if kp_idx == usize::MAX {
                         continue;
-                    };
+                    }
                     let rk = in2[kp_idx];
                     if rk == 0.0 {
                         continue;
@@ -535,7 +564,8 @@ impl DressedDeaOperator {
                     if peel.j == ket.j_tot && (oi.l + or.l) % 2 == op_par {
                         let dv = self.drive[(r, dt.i)];
                         if dv != 0.0 {
-                            if let Some(&kp_idx) = ket_p2_idx.get(&(peel.p, peel.q)) {
+                            let kp_idx = ket_pair_lut[peel.p * n + peel.q];
+                            if kp_idx != usize::MAX {
                                 let rk = in2[kp_idx];
                                 if rk != 0.0 {
                                     let coeff = phase(jk + jr + ji + jb)
@@ -548,12 +578,10 @@ impl DressedDeaOperator {
                         }
                     }
                     let par_2p1h = (cs.orbs[peel.p].l + cs.orbs[peel.q].l + oi.l) % 2;
-                    for (&kap_h, h_list) in &holes_by_kap {
-                        let oh0 = &cs.orbs[h_list[0]];
-                        if oh0.l % 2 != par_2p1h {
+                    for &(kap_h, h_par, jh, ref h_list) in &holes_by_kap {
+                        if h_par != par_2p1h {
                             continue;
                         }
-                        let jh = oh0.j;
                         let ang = *step3_ang.entry((peel.j, jr2, t.j2, ji2, kap_h)).or_insert_with(
                             || {
                                 if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jb) {
@@ -607,7 +635,8 @@ impl DressedDeaOperator {
                     if peel.j == ket.j_tot && (oi.l + or.l) % 2 == op_par {
                         let dv = self.drive[(r, dt.i)];
                         if dv != 0.0 {
-                            if let Some(&kp_idx) = ket_p2_idx.get(&(peel.p, peel.q)) {
+                            let kp_idx = ket_pair_lut[peel.p * n + peel.q];
+                            if kp_idx != usize::MAX {
                                 let coeff = phase(jk + jr + ji + jb)
                                     * hat(jp)
                                     * hat(jb)
@@ -617,12 +646,10 @@ impl DressedDeaOperator {
                         }
                     }
                     let par_2p1h = (cs.orbs[peel.p].l + cs.orbs[peel.q].l + oi.l) % 2;
-                    for (&kap_h, h_list) in &holes_by_kap {
-                        let oh0 = &cs.orbs[h_list[0]];
-                        if oh0.l % 2 != par_2p1h {
+                    for &(kap_h, h_par, jh, ref h_list) in &holes_by_kap {
+                        if h_par != par_2p1h {
                             continue;
                         }
-                        let jh = oh0.j;
                         let ang = *step3_ang.entry((peel.j, jr2, t.j2, ji2, kap_h)).or_insert_with(
                             || {
                                 if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jb) {
@@ -675,9 +702,10 @@ impl DressedDeaOperator {
                         } else {
                             (x, r, -phase(jr + jx - jk))
                         };
-                        let Some(&kp_idx) = ket_p2_idx.get(&(a, b)) else {
+                        let kp_idx = ket_pair_lut[a * n + b];
+                        if kp_idx == usize::MAX {
                             continue;
-                        };
+                        }
                         let swaps = phase(jr + jh - jb + jr + jx - jk);
                         let lf = lift(jh, jx, jr, jb, jk, k);
                         out2[kp_idx] += u * zv * pair_w * swaps * lf;
@@ -689,13 +717,91 @@ impl DressedDeaOperator {
         // 4. `bra 3p1h <-> ket 3p1h` (particle + hole + folded IP delta)
         let bra_groups = bra.triple_groups();
         let ket_groups = ket.triple_groups();
-        let mut factor_cache: HashMap<(TripleGeom, TripleAxis, TripleAxis), f64> = HashMap::new();
+        let mut factor_cache: FastMap<(TripleGeom, TripleAxis, TripleAxis), f64> =
+            FastMap::default();
         let mut vb_buf = Vec::<f64>::new();
         let mut vk_buf = Vec::<f64>::new();
         let mut f_buf = Vec::<f64>::new();
         let mut t_buf = Vec::<f64>::new();
         let b_list = &bra_groups.entries;
         let k_list = &ket_groups.entries;
+        // Pre-pass for Section 4-Hole: deduplicate `(kap_b, kap_k, e_3p)` across active nonzero
+        // triples and evaluate via BLAS-3 `eval_delta_batch` once per `(kap_b, kap_k)`.
+        let mut delta_ip_cache: HashMap<(i32, i32, u64), Mat<f64>> = HashMap::new();
+        if let (Some(ip_op), Some((wb, wk))) = (&self.ip_op, hole_omegas) {
+            let channels = &cs.core_by_kap;
+            let mut reqs_by_kap: BTreeMap<(i32, i32), Vec<u64>> = BTreeMap::new();
+            let (mut pbi, mut pki) = (0usize, 0usize);
+            while pbi < b_list.len() && pki < k_list.len() {
+                match b_list[pbi].0.cmp(&k_list[pki].0) {
+                    std::cmp::Ordering::Less => {
+                        pbi += 1;
+                        continue;
+                    }
+                    std::cmp::Ordering::Greater => {
+                        pki += 1;
+                        continue;
+                    }
+                    std::cmp::Ordering::Equal => {}
+                }
+                let spec = b_list[pbi].0;
+                let b_axes = &b_list[pbi].1;
+                let k_axes = &k_list[pki].1;
+                pbi += 1;
+                pki += 1;
+                let TripleSpec::Hole { shells: s, j2, .. } = spec else {
+                    continue;
+                };
+                let e_3p =
+                    cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+                let e_bits = e_3p.to_bits();
+                let jp = 0.5 * f64::from(j2);
+                for &(ba, ref b_col) in b_axes {
+                    let b_any =
+                        !transpose || b_col.iter().any(|leg| leg.weight * in3[leg.index] != 0.0);
+                    if !b_any {
+                        continue;
+                    }
+                    let jo = j_from_kappa(ba.kappa);
+                    for &(ka, ref k_col) in k_axes {
+                        let k_any =
+                            transpose || k_col.iter().any(|leg| leg.weight * in3[leg.index] != 0.0);
+                        if !k_any {
+                            continue;
+                        }
+                        let ji = j_from_kappa(ka.kappa);
+                        if !triangle(jo, ji, k) {
+                            continue;
+                        }
+                        let hole_lift =
+                            phase(jp + jo - jb + jp + ji - jk) * lift(jo, ji, jp, jb, jk, k);
+                        if hole_lift == 0.0 {
+                            continue;
+                        }
+                        reqs_by_kap.entry((ba.kappa, ka.kappa)).or_default().push(e_bits);
+                    }
+                }
+            }
+            for ((kap_b, kap_k), mut bits_list) in reqs_by_kap {
+                bits_list.sort_unstable();
+                bits_list.dedup();
+                let b_dim = channels[&kap_b].len();
+                let k_dim = channels[&kap_k].len();
+                let eps_pairs: Vec<(f64, f64)> = bits_list
+                    .iter()
+                    .map(|&b| {
+                        let e_3p = f64::from_bits(b);
+                        (wb - e_3p, wk - e_3p)
+                    })
+                    .collect();
+                let mats = ip_op
+                    .eval_delta_batch(kap_b, kap_k, b_dim, k_dim, &eps_pairs)
+                    .map_err(anyhow::Error::msg)?;
+                for (b, mat) in bits_list.into_iter().zip(mats) {
+                    delta_ip_cache.insert((kap_b, kap_k, b), mat);
+                }
+            }
+        }
         let (mut bi, mut ki) = (0usize, 0usize);
         while bi < b_list.len() && ki < k_list.len() {
             match b_list[bi].0.cmp(&k_list[ki].0) {
@@ -904,21 +1010,7 @@ impl DressedDeaOperator {
                                 continue;
                             }
                             let hole_fac = -hole_lift * phase(jo - ji + k);
-                            let delta_ip = match (&self.ip_op, hole_omegas) {
-                                (Some(ip_op), Some((wb, wk))) => Some(
-                                    ip_op
-                                        .eval_delta(
-                                            ba.kappa,
-                                            ka.kappa,
-                                            b_dim,
-                                            k_dim,
-                                            wb - e_3p,
-                                            wk - e_3p,
-                                        )
-                                        .map_err(anyhow::Error::msg)?,
-                                ),
-                                _ => None,
-                            };
+                            let e_bits = e_3p.to_bits();
                             if !transpose {
                                 vk_buf.clear();
                                 vk_buf.resize(k_dim, 0.0);
@@ -933,15 +1025,14 @@ impl DressedDeaOperator {
                                 if !any {
                                     continue;
                                 }
+                                let delta_ip = delta_ip_cache.get(&(ba.kappa, ka.kappa, e_bits));
                                 vb_buf.clear();
                                 vb_buf.resize(b_dim, 0.0);
                                 for (r, &rb) in b_orbs.iter().enumerate() {
                                     let mut acc = 0.0;
                                     for (c, &ck) in k_orbs.iter().enumerate() {
                                         let m_rc = hole_fac * self.z[(ck, rb)]
-                                            + delta_ip
-                                                .as_ref()
-                                                .map_or(0.0, |d| hole_lift * d[(r, c)]);
+                                            + delta_ip.map_or(0.0, |d| hole_lift * d[(r, c)]);
                                         acc += m_rc * vk_buf[c];
                                     }
                                     vb_buf[r] = acc;
@@ -966,6 +1057,7 @@ impl DressedDeaOperator {
                                 if !any {
                                     continue;
                                 }
+                                let delta_ip = delta_ip_cache.get(&(ba.kappa, ka.kappa, e_bits));
                                 vk_buf.clear();
                                 vk_buf.resize(k_dim, 0.0);
                                 for (r, &rb) in b_orbs.iter().enumerate() {
@@ -975,9 +1067,7 @@ impl DressedDeaOperator {
                                     }
                                     for (c, &ck) in k_orbs.iter().enumerate() {
                                         let m_rc = hole_fac * self.z[(ck, rb)]
-                                            + delta_ip
-                                                .as_ref()
-                                                .map_or(0.0, |d| hole_lift * d[(r, c)]);
+                                            + delta_ip.map_or(0.0, |d| hole_lift * d[(r, c)]);
                                         vk_buf[c] += vb * m_rc;
                                     }
                                 }
@@ -1013,17 +1103,18 @@ impl DressedDeaOperator {
             type SigmaCacheEntry<'c> = (
                 &'c crate::dcb::ip_ccsd::IpHoleSelfEnergy,
                 Vec<(usize, i32)>,
-                std::sync::RwLockReadGuard<'c, HashMap<u64, HoleSigmaPair>>,
-                HashMap<u64, HoleSigmaPair>,
+                std::sync::RwLockReadGuard<'c, FastMap<u64, HoleSigmaPair>>,
+                FastMap<u64, HoleSigmaPair>,
                 usize,
             );
-            let mut caches: HashMap<i32, SigmaCacheEntry<'_>> =
-                HashMap::with_capacity(hctx.ip_tables.len());
+            let mut caches: FastMap<i32, SigmaCacheEntry<'_>> =
+                FastMap::with_capacity_and_hasher(hctx.ip_tables.len(), Default::default());
             for (&hkap, tbl) in hctx.ip_tables.iter() {
                 let hole_keys: Vec<(usize, i32)> =
                     tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, hkap)).collect();
                 let nh = tbl.singles.len();
-                caches.insert(hkap, (tbl, hole_keys, hctx.read_cache(hkap)?, HashMap::new(), nh));
+                caches
+                    .insert(hkap, (tbl, hole_keys, hctx.read_cache(hkap)?, FastMap::default(), nh));
             }
             let get_sigma = |entry: &mut SigmaCacheEntry<'_>, e_c: f64| -> Result<HoleSigmaPair> {
                 let bits = e_c.to_bits();
@@ -1331,7 +1422,1464 @@ impl DressedDeaOperator {
             }
         }
 
+        // 6. Folded `L_{Q, b}^{(2p)}` contributions (Terms 1, 2: `O_QP`, `O_QQ^{IP}`; Term 3: `O_QQ^{3p}`).
+        if let (Some(hctx), Some((wb, wk))) = (hole_ctx, hole_omegas) {
+            let ip_op = self.ip_op.as_ref().unwrap();
+            let q_indices = hctx.q_indices(hbar);
+            let canonical_e3p = |p: usize, q: usize, r: usize| -> f64 {
+                let (mut a, mut b, mut c) = (p, q, r);
+                if a > b {
+                    std::mem::swap(&mut a, &mut b);
+                }
+                if b > c {
+                    std::mem::swap(&mut b, &mut c);
+                }
+                if a > b {
+                    std::mem::swap(&mut a, &mut b);
+                }
+                cs.orbs[a].energy_au + cs.orbs[b].energy_au + cs.orbs[c].energy_au
+            };
+            let bra_pair_lut = if !bra.pairs.is_empty() {
+                let mut lut = vec![usize::MAX; n * n];
+                for (idx, p) in bra.pairs.iter().enumerate() {
+                    lut[p.a * n + p.b] = idx;
+                }
+                lut
+            } else {
+                Vec::new()
+            };
+
+            if !transpose {
+                let mut v_tilde_by_tb: HashMap<(usize, i32), Vec<colmat::c64>> = HashMap::new();
+                let mut w_q_by_tb: HashMap<(usize, i32), Vec<f64>> = HashMap::new();
+                let mut r_q_dir_cache: HashMap<(usize, i32), Option<Vec<f64>>> = HashMap::new();
+                type FwdSpecReq = (usize, usize, Option<u64>, f64);
+                let mut fwd_vk_arena: Vec<Vec<f64>> = Vec::new();
+                let mut fwd_spec_reqs: BTreeMap<(i32, i32), Vec<FwdSpecReq>> = BTreeMap::new();
+
+                // Terms 1 & 2 (same `TripleSpec::Hole { shells, j2, mult }`)
+                let (mut bi, mut ki) = (0usize, 0usize);
+                while bi < b_list.len() && ki < k_list.len() {
+                    match b_list[bi].0.cmp(&k_list[ki].0) {
+                        std::cmp::Ordering::Less => {
+                            bi += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Greater => {
+                            ki += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Equal => {}
+                    }
+                    let spec = b_list[bi].0;
+                    let b_axes = &b_list[bi].1;
+                    let k_axes = &k_list[ki].1;
+                    bi += 1;
+                    ki += 1;
+                    let TripleSpec::Hole { shells: s, j2, .. } = spec else {
+                        continue;
+                    };
+                    let e_3p =
+                        cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+                    let eb = wb - e_3p;
+                    let ek = wk - e_3p;
+                    let jp = 0.5 * f64::from(j2);
+                    let mut active_k: Vec<(i32, usize, usize)> = Vec::new();
+                    for &(ka, ref k_col) in k_axes {
+                        let k_orbs = &cs.core_by_kap[&ka.kappa];
+                        let mut vk = vec![0.0_f64; k_orbs.len()];
+                        let mut any = false;
+                        for leg in k_col.iter() {
+                            let v = leg.weight * in3[leg.index];
+                            if v != 0.0 {
+                                vk[leg.radial] += v;
+                                any = true;
+                            }
+                        }
+                        if any {
+                            let k_tid = ket.triples[k_col[0].index].triple;
+                            let vk_idx = fwd_vk_arena.len();
+                            fwd_vk_arena.push(vk);
+                            active_k.push((ka.kappa, k_tid, vk_idx));
+                        }
+                    }
+                    if active_k.is_empty() {
+                        continue;
+                    }
+                    for &(ba, ref b_col) in b_axes {
+                        let kap_b = ba.kappa;
+                        let Some(tbl_b) = hctx.ip_tables.get(&kap_b) else { continue };
+                        if tbl_b.is_zero() {
+                            continue;
+                        }
+                        let jo = j_from_kappa(kap_b);
+                        let b_tid = bra.triples[b_col[0].index].triple;
+                        for &(kap_k, k_tid, vk_idx) in &active_k {
+                            let ji = j_from_kappa(kap_k);
+                            if !triangle(jo, ji, k) {
+                                continue;
+                            }
+                            let hole_lift =
+                                phase(jp + jo - jb + jp + ji - jk) * lift(jo, ji, jp, jb, jk, k);
+                            if hole_lift == 0.0 {
+                                continue;
+                            }
+                            let Some(tbl_k) = hctx.ip_tables.get(&kap_k) else { continue };
+                            let include_qq = eb <= tbl_b.eps_max && ek <= tbl_k.eps_max;
+                            if tbl_b.spectral_basis().is_some() && tbl_k.spectral_basis().is_some()
+                            {
+                                let ek_opt = include_qq.then(|| ek.to_bits());
+                                fwd_spec_reqs
+                                    .entry((kap_b, kap_k))
+                                    .or_default()
+                                    .push((b_tid, vk_idx, ek_opt, hole_lift));
+                            } else {
+                                let vk = &fwd_vk_arena[vk_idx];
+                                let r_q = if include_qq {
+                                    if let std::collections::hash_map::Entry::Vacant(e) =
+                                        r_q_dir_cache.entry((k_tid, kap_k))
+                                    {
+                                        let rv = tbl_k
+                                            .eval_direct_right_vec(vk, ek)
+                                            .map_err(anyhow::Error::msg)?;
+                                        e.insert(Some(rv));
+                                    }
+                                    r_q_dir_cache[&(k_tid, kap_k)].as_deref()
+                                } else {
+                                    None
+                                };
+                                let w_dst = w_q_by_tb
+                                    .entry((b_tid, kap_b))
+                                    .or_insert_with(|| vec![0.0_f64; tbl_b.pairs.len()]);
+                                ip_op.add_2p_ip_direct_forward(
+                                    kap_b, kap_k, vk, r_q, hole_lift, w_dst,
+                                );
+                            }
+                        }
+                    }
+                }
+                for ((kap_b, kap_k), reqs) in fwd_spec_reqs {
+                    let mut uniq_bits: Vec<u64> =
+                        reqs.iter().filter_map(|&(_, _, ek_opt, _)| ek_opt).collect();
+                    uniq_bits.sort_unstable();
+                    uniq_bits.dedup();
+                    let slot_map: HashMap<u64, usize> =
+                        uniq_bits.iter().enumerate().map(|(i, &b)| (b, i)).collect();
+                    let ek_list: Vec<f64> = uniq_bits.iter().map(|&b| f64::from_bits(b)).collect();
+                    let Some((o_qp, q_e)) =
+                        ip_op.eval_2p_ip_forward_qq_by_eps(kap_b, kap_k, &ek_list)
+                    else {
+                        continue;
+                    };
+                    let mb = o_qp.nrows();
+                    let n1_k = o_qp.ncols();
+                    for (b_tid, vk_idx, ek_opt, hole_lift) in reqs {
+                        let vk = &fwd_vk_arena[vk_idx];
+                        let v_dst = v_tilde_by_tb
+                            .entry((b_tid, kap_b))
+                            .or_insert_with(|| vec![colmat::c64::new(0.0, 0.0); mb]);
+                        for (c, &rc) in vk.iter().enumerate().take(n1_k) {
+                            if rc == 0.0 {
+                                continue;
+                            }
+                            let w = colmat::c64::new(hole_lift * rc, 0.0);
+                            if let Some(eb) = ek_opt {
+                                let q_col = slot_map[&eb] * n1_k + c;
+                                for nu in 0..mb {
+                                    v_dst[nu] += w * (o_qp[(nu, c)] + q_e[(nu, q_col)]);
+                                }
+                            } else {
+                                for nu in 0..mb {
+                                    v_dst[nu] += w * o_qp[(nu, c)];
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Term 3 (`O_QQ^{3p}` spectator-`2h1p`)
+                let mut direct_r_cache: std::collections::HashMap<(i32, u64), Mat<f64>> =
+                    std::collections::HashMap::new();
+                let mut vr_buf: Vec<f64> = Vec::new();
+                let mut vr_nz: Vec<bool> = Vec::new();
+                let mut vr_touched: Vec<usize> = Vec::new();
+                let mut p_buf: Vec<f64> = Vec::new();
+                let mut w_mat_buf: Vec<f64> = Vec::new();
+                let mut dv_buf: Vec<f64> = Vec::new();
+                let mut k_col_map: FastMap<(usize, usize), usize> = FastMap::default();
+                let mut b_tid_row = vec![u32::MAX; bra.triples_basis.len()];
+                let mut b_tid_touched: Vec<usize> = Vec::new();
+                let mut p_cache: FastMap<(i32, usize, u64), usize> = FastMap::default();
+                let mut p_cache_data: Vec<f64> = Vec::new();
+                let b_q = bra.triple_particle_q_groups();
+                let k_q = ket.triple_particle_q_groups();
+                let (mut bqi, mut kqi) = (0usize, 0usize);
+                while bqi < b_q.entries.len() && kqi < k_q.entries.len() {
+                    match b_q.entries[bqi].0.cmp(&k_q.entries[kqi].0) {
+                        std::cmp::Ordering::Less => {
+                            bqi += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Greater => {
+                            kqi += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Equal => {}
+                    }
+                    let qspec = b_q.entries[bqi].0;
+                    let b_axes = &b_q.entries[bqi].1;
+                    let k_axes = &k_q.entries[kqi].1;
+                    bqi += 1;
+                    kqi += 1;
+                    let hkap = qspec.hole_kap;
+                    let Some(tbl) = hctx.ip_tables.get(&hkap) else { continue };
+                    if tbl.is_zero() {
+                        continue;
+                    }
+                    let jp = qspec.j_pq as f64;
+                    let jh = j_from_kappa(hkap);
+                    let geom = TripleGeom::Particle { j_pq: qspec.j_pq, hole_kap: hkap };
+                    let eps_max = tbl.eps_max;
+                    let nh = tbl.singles.len();
+                    let n2 = tbl.pairs.len();
+
+                    if let Some((poles, c_tilde)) = tbl.spectral_poles_and_c_tilde() {
+                        let m = poles.len();
+                        if m == 0 {
+                            continue;
+                        }
+                        let m2 = 2 * m;
+                        p_buf.clear();
+                        k_col_map.clear();
+                        let mut active_k_axes: Term3AxisItems = Vec::new();
+                        for &(ka, ref k_col) in k_axes {
+                            let k_orbs = &cs.virt_by_kap[&ka.kappa];
+                            let nvr = k_orbs.len();
+                            let need = nvr * nh;
+                            if vr_buf.len() < need {
+                                vr_buf.resize(need, 0.0);
+                            }
+                            if vr_nz.len() < nvr {
+                                vr_nz.resize(nvr, false);
+                            }
+                            vr_touched.clear();
+                            for k_leg in k_col.iter() {
+                                let k_val = k_leg.weight * in3[k_leg.index];
+                                if k_val == 0.0 {
+                                    continue;
+                                }
+                                let vr = k_leg.virt_radial;
+                                let ck = k_orbs[vr];
+                                if wk - canonical_e3p(qspec.p, qspec.q, ck) > eps_max {
+                                    continue;
+                                }
+                                if !vr_nz[vr] {
+                                    vr_nz[vr] = true;
+                                    vr_touched.push(vr);
+                                }
+                                vr_buf[vr * nh + k_leg.hole_radial] += k_val;
+                            }
+                            if vr_touched.is_empty() {
+                                continue;
+                            }
+                            let mut k_items = Vec::with_capacity(vr_touched.len());
+                            for &vr in &vr_touched {
+                                let ck = k_orbs[vr];
+                                let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                                let ec = colmat::c64::new(e_k, 0.0);
+                                let base = vr * nh;
+                                for h_rad in 0..nh {
+                                    let kv = vr_buf[base + h_rad];
+                                    if kv != 0.0 {
+                                        let p_col = match k_col_map.get(&(ck, h_rad)) {
+                                            Some(&c) => c,
+                                            None => {
+                                                let e_bits = e_k.to_bits();
+                                                let src_off = match p_cache
+                                                    .get(&(hkap, h_rad, e_bits))
+                                                {
+                                                    Some(&o) => o,
+                                                    None => {
+                                                        let o = p_cache_data.len();
+                                                        p_cache_data.resize(o + m2, 0.0);
+                                                        for nu in 0..m {
+                                                            let pv = c_tilde[(nu, h_rad)]
+                                                                / (ec - poles[nu]);
+                                                            p_cache_data[o + nu] = pv.re;
+                                                            p_cache_data[o + m + nu] = pv.im;
+                                                        }
+                                                        p_cache.insert((hkap, h_rad, e_bits), o);
+                                                        o
+                                                    }
+                                                };
+                                                let c = p_buf.len() / m2;
+                                                p_buf.extend_from_slice(
+                                                    &p_cache_data[src_off..src_off + m2],
+                                                );
+                                                k_col_map.insert((ck, h_rad), c);
+                                                c
+                                            }
+                                        };
+                                        k_items.push((ck, p_col, kv));
+                                        vr_buf[base + h_rad] = 0.0;
+                                    }
+                                }
+                                vr_nz[vr] = false;
+                            }
+                            if !k_items.is_empty() {
+                                active_k_axes.push((ka, k_items));
+                            }
+                        }
+                        if active_k_axes.is_empty() {
+                            continue;
+                        }
+                        let n_pcols = p_buf.len() / m2;
+                        for &tid in &b_tid_touched {
+                            b_tid_row[tid] = u32::MAX;
+                        }
+                        b_tid_touched.clear();
+                        let mut b_row_tids: Vec<usize> = Vec::new();
+                        let mut active_b_axes: Term3AxisItems = Vec::new();
+                        for &(ba, ref b_col) in b_axes {
+                            let jo = j_from_kappa(ba.kappa);
+                            if !active_k_axes
+                                .iter()
+                                .any(|&(ka, _)| triangle(jo, j_from_kappa(ka.kappa), k))
+                            {
+                                continue;
+                            }
+                            let b_orbs = &cs.virt_by_kap[&ba.kappa];
+                            let mut b_items = Vec::new();
+                            for b_leg in b_col.iter() {
+                                if b_leg.hole_radial != 0 {
+                                    continue;
+                                }
+                                let rb = b_orbs[b_leg.virt_radial];
+                                if wb - canonical_e3p(qspec.p, qspec.q, rb) > eps_max {
+                                    continue;
+                                }
+                                let b_tid = bra.triples[b_leg.index].triple;
+                                let mut b_row = b_tid_row[b_tid];
+                                if b_row == u32::MAX {
+                                    b_row = b_row_tids.len() as u32;
+                                    b_tid_row[b_tid] = b_row;
+                                    b_tid_touched.push(b_tid);
+                                    b_row_tids.push(b_tid);
+                                }
+                                b_items.push((rb, b_row as usize, b_leg.weight));
+                            }
+                            if !b_items.is_empty() {
+                                active_b_axes.push((ba, b_items));
+                            }
+                        }
+                        let n_brows = b_row_tids.len();
+                        if n_brows == 0 {
+                            continue;
+                        }
+                        let w_len = n_pcols * n_brows;
+                        if w_mat_buf.len() < w_len {
+                            w_mat_buf.resize(w_len, 0.0);
+                        }
+                        w_mat_buf[..w_len].fill(0.0);
+                        let mut any_w = false;
+                        for (ba, b_items) in &active_b_axes {
+                            let jo = j_from_kappa(ba.kappa);
+                            let po = 0.5 * f64::from(ba.j2_p);
+                            for (ka, k_items) in &active_k_axes {
+                                let ji = j_from_kappa(ka.kappa);
+                                if !triangle(jo, ji, k) {
+                                    continue;
+                                }
+                                let pi = 0.5 * f64::from(ka.j2_p);
+                                let fac =
+                                    *factor_cache.entry((geom, *ba, *ka)).or_insert_with(|| {
+                                        phase(jp + jo - po + jp + ji - pi)
+                                            * lift(jo, ji, jp, po, pi, k)
+                                            * lift(po, pi, jh, jb, jk, k)
+                                    });
+                                if fac == 0.0 {
+                                    continue;
+                                }
+                                for &(rb, b_row, bw) in b_items {
+                                    let fb = fac * bw;
+                                    let col_off = b_row * n_pcols;
+                                    for &(ck, p_col, kv) in k_items {
+                                        let zv = self.z[(rb, ck)];
+                                        if zv != 0.0 {
+                                            w_mat_buf[col_off + p_col] += fb * zv * kv;
+                                            any_w = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        if !any_w {
+                            continue;
+                        }
+                        let dv_len = m2 * n_brows;
+                        if dv_buf.len() < dv_len {
+                            dv_buf.resize(dv_len, 0.0);
+                        }
+                        gemm(
+                            MatMut::from_column_major_slice_mut(&mut dv_buf[..dv_len], m2, n_brows),
+                            Accum::Replace,
+                            MatRef::from_column_major_slice(&p_buf, m2, n_pcols),
+                            MatRef::from_column_major_slice(&w_mat_buf[..w_len], n_pcols, n_brows),
+                            1.0,
+                            Par::Seq,
+                        );
+                        for (b_row, b_tid) in b_row_tids.into_iter().enumerate() {
+                            let off = b_row * m2;
+                            let v_dst = v_tilde_by_tb
+                                .entry((b_tid, hkap))
+                                .or_insert_with(|| vec![colmat::c64::new(0.0, 0.0); m]);
+                            for nu in 0..m {
+                                v_dst[nu] +=
+                                    colmat::c64::new(dv_buf[off + nu], dv_buf[off + m + nu]);
+                            }
+                        }
+                        continue;
+                    }
+
+                    // Direct fallback: collapse `k_axes` once per `qspec` outside `for ba`.
+                    let mut active_k_axes: Term3DirectAxisItems = Vec::new();
+                    for &(ka, ref k_col) in k_axes {
+                        let k_orbs = &cs.virt_by_kap[&ka.kappa];
+                        let mut by_vr: HashMap<usize, Vec<f64>> = HashMap::new();
+                        for k_leg in k_col.iter() {
+                            let k_val = k_leg.weight * in3[k_leg.index];
+                            if k_val == 0.0 {
+                                continue;
+                            }
+                            let ck = k_orbs[k_leg.virt_radial];
+                            let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                            if e_k > eps_max {
+                                continue;
+                            }
+                            by_vr.entry(k_leg.virt_radial).or_insert_with(|| vec![0.0_f64; nh])
+                                [k_leg.hole_radial] += k_val;
+                        }
+                        if by_vr.is_empty() {
+                            continue;
+                        }
+                        let mut k_items = Vec::with_capacity(by_vr.len());
+                        for (vr, r_vec) in by_vr {
+                            let ck = k_orbs[vr];
+                            let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                            let key = (hkap, e_k.min(eps_max).to_bits());
+                            if let std::collections::hash_map::Entry::Vacant(e) =
+                                direct_r_cache.entry(key)
+                            {
+                                let (rm, _) =
+                                    tbl.eval_right_resolvent(e_k).map_err(anyhow::Error::msg)?;
+                                e.insert(rm);
+                            }
+                            let rm = &direct_r_cache[&key];
+                            let mut rq = vec![0.0_f64; n2];
+                            for (col, &rv) in r_vec.iter().enumerate() {
+                                if rv != 0.0 {
+                                    for (r, dst) in rq.iter_mut().enumerate() {
+                                        *dst += rv * rm[(r, col)];
+                                    }
+                                }
+                            }
+                            k_items.push((ck, rq));
+                        }
+                        if !k_items.is_empty() {
+                            active_k_axes.push((ka, k_items));
+                        }
+                    }
+                    if active_k_axes.is_empty() {
+                        continue;
+                    }
+                    for &(ba, ref b_col) in b_axes {
+                        let jo = j_from_kappa(ba.kappa);
+                        let b_orbs = &cs.virt_by_kap[&ba.kappa];
+                        let po = 0.5 * f64::from(ba.j2_p);
+                        for &(ka, ref k_items) in &active_k_axes {
+                            let ji = j_from_kappa(ka.kappa);
+                            if !triangle(jo, ji, k) {
+                                continue;
+                            }
+                            let pi = 0.5 * f64::from(ka.j2_p);
+                            let fac = *factor_cache.entry((geom, ba, ka)).or_insert_with(|| {
+                                phase(jp + jo - po + jp + ji - pi)
+                                    * lift(jo, ji, jp, po, pi, k)
+                                    * lift(po, pi, jh, jb, jk, k)
+                            });
+                            if fac == 0.0 {
+                                continue;
+                            }
+                            for b_leg in b_col.iter() {
+                                if b_leg.hole_radial != 0 {
+                                    continue;
+                                }
+                                let rb = b_orbs[b_leg.virt_radial];
+                                let e_b = wb - canonical_e3p(qspec.p, qspec.q, rb);
+                                if e_b > eps_max {
+                                    continue;
+                                }
+                                let b_tid = bra.triples[b_leg.index].triple;
+                                let fb = fac * b_leg.weight;
+                                for (ck, rq) in k_items {
+                                    let zv = self.z[(rb, *ck)];
+                                    if zv == 0.0 {
+                                        continue;
+                                    }
+                                    let w = fb * zv;
+                                    let w_dst = w_q_by_tb
+                                        .entry((b_tid, hkap))
+                                        .or_insert_with(|| vec![0.0_f64; n2]);
+                                    for (dst, &src) in w_dst.iter_mut().zip(rq) {
+                                        *dst += w * src;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if !bra_pair_lut.is_empty() {
+                    let mut v_by_kap: BTreeMap<i32, Vec<(usize, Vec<colmat::c64>)>> =
+                        BTreeMap::new();
+                    for ((b_tid, kap_b), v_tilde) in v_tilde_by_tb {
+                        v_by_kap.entry(kap_b).or_default().push((b_tid, v_tilde));
+                    }
+                    let mut w_by_kap: BTreeMap<i32, Vec<(usize, Vec<f64>)>> = BTreeMap::new();
+                    for (kap_b, list) in v_by_kap {
+                        let tbl_b = &hctx.ip_tables[&kap_b];
+                        let v_refs: Vec<&[colmat::c64]> =
+                            list.iter().map(|(_, v)| v.as_slice()).collect();
+                        let eps_list: Vec<f64> = list
+                            .iter()
+                            .map(|&(b_tid, _)| {
+                                let s = bra.triples_basis[b_tid].shells;
+                                wb - (cs.orbs[s[0]].energy_au
+                                    + cs.orbs[s[1]].energy_au
+                                    + cs.orbs[s[2]].energy_au)
+                            })
+                            .collect();
+                        if let Some(w_batch) =
+                            tbl_b.eval_spectral_left_adjoint_m_batch(&v_refs, &eps_list)
+                        {
+                            for ((b_tid, _), w_m) in list.into_iter().zip(w_batch) {
+                                if w_m.iter().any(|&x| x != 0.0) {
+                                    w_by_kap.entry(kap_b).or_default().push((b_tid, w_m));
+                                }
+                            }
+                        }
+                    }
+                    for (kap_b, list) in w_by_kap {
+                        let q_idx_b = &q_indices[&kap_b];
+                        if q_idx_b.spec_m() > 0 {
+                            let refs: Vec<(usize, &[f64])> =
+                                list.iter().map(|(tid, w)| (*tid, w.as_slice())).collect();
+                            let tbl_b = &hctx.ip_tables[&kap_b];
+                            if let Some(ch) = bra.spectral_hole_channel(kap_b) {
+                                ch.apply_q_proj_forward_batch(tbl_b, q_idx_b, &refs, out2);
+                            } else {
+                                super::hole_coupling::apply_h2p_q_proj_forward(
+                                    hbar,
+                                    bra.j_tot,
+                                    &bra_pair_lut,
+                                    &bra.triples_basis,
+                                    kap_b,
+                                    q_idx_b,
+                                    &refs,
+                                    out2,
+                                );
+                            }
+                        } else {
+                            let tbl_b = &hctx.ip_tables[&kap_b];
+                            for (b_tid, w_m) in list {
+                                super::hole_coupling::scatter_q_proj_to_2p(
+                                    hbar,
+                                    bra.j_tot,
+                                    &bra_pair_lut,
+                                    &bra.triples_basis[b_tid],
+                                    kap_b,
+                                    q_idx_b,
+                                    tbl_b,
+                                    &w_m,
+                                    out2,
+                                );
+                            }
+                        }
+                    }
+                    for ((b_tid, kap_b), w_q) in w_q_by_tb {
+                        if w_q.iter().all(|&x| x == 0.0) {
+                            continue;
+                        }
+                        let tbl_b = &hctx.ip_tables[&kap_b];
+                        let q_idx_b = &q_indices[&kap_b];
+                        let s = bra.triples_basis[b_tid].shells;
+                        let eb = wb
+                            - (cs.orbs[s[0]].energy_au
+                                + cs.orbs[s[1]].energy_au
+                                + cs.orbs[s[2]].energy_au);
+                        let l_q = tbl_b
+                            .eval_right_resolvent_proj_m(&w_q, eb)
+                            .map_err(anyhow::Error::msg)?;
+                        super::hole_coupling::scatter_q_proj_to_2p(
+                            hbar,
+                            bra.j_tot,
+                            &bra_pair_lut,
+                            &bra.triples_basis[b_tid],
+                            kap_b,
+                            q_idx_b,
+                            tbl_b,
+                            &l_q,
+                            out2,
+                        );
+                    }
+                }
+            } else if in2.iter().any(|&v| v != 0.0) {
+                let mut bra_cache = match shared_bra_cache {
+                    Some(pre) => ActiveBraCache::Shared(pre),
+                    None => ActiveBraCache::Local(Box::new(Bra2pQCache::new(
+                        bra, hctx, q_indices, in2, wb,
+                    ))),
+                };
+
+                // Terms 1 & 2
+                type TrSpecReq<'l> = (usize, f64, bool, f64, &'l Column);
+                let mut tr_spec_reqs: BTreeMap<(i32, i32), Vec<TrSpecReq<'_>>> = BTreeMap::new();
+                let (mut bi, mut ki) = (0usize, 0usize);
+                while bi < b_list.len() && ki < k_list.len() {
+                    match b_list[bi].0.cmp(&k_list[ki].0) {
+                        std::cmp::Ordering::Less => {
+                            bi += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Greater => {
+                            ki += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Equal => {}
+                    }
+                    let spec = b_list[bi].0;
+                    let b_axes = &b_list[bi].1;
+                    let k_axes = &k_list[ki].1;
+                    bi += 1;
+                    ki += 1;
+                    let TripleSpec::Hole { shells: s, j2, .. } = spec else {
+                        continue;
+                    };
+                    let e_3p =
+                        cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+                    let eb = wb - e_3p;
+                    let ek = wk - e_3p;
+                    let jp = 0.5 * f64::from(j2);
+                    for &(ba, ref b_col) in b_axes {
+                        let kap_b = ba.kappa;
+                        let Some(tbl_b) = hctx.ip_tables.get(&kap_b) else { continue };
+                        if tbl_b.is_zero() {
+                            continue;
+                        }
+                        let b_tid = bra.triples[b_col[0].index].triple;
+                        let jo = j_from_kappa(kap_b);
+                        let is_spec_b = tbl_b.spectral_basis().is_some();
+                        for &(ka, ref k_col) in k_axes {
+                            let kap_k = ka.kappa;
+                            let ji = j_from_kappa(kap_k);
+                            if !triangle(jo, ji, k) {
+                                continue;
+                            }
+                            let hole_lift =
+                                phase(jp + jo - jb + jp + ji - jk) * lift(jo, ji, jp, jb, jk, k);
+                            if hole_lift == 0.0 {
+                                continue;
+                            }
+                            let Some(tbl_k) = hctx.ip_tables.get(&kap_k) else { continue };
+                            let include_qq = eb <= tbl_b.eps_max && ek <= tbl_k.eps_max;
+                            if is_spec_b && tbl_k.spectral_basis().is_some() {
+                                if bra_cache.get_l_tilde(b_tid, kap_b, false).is_some() {
+                                    tr_spec_reqs
+                                        .entry((kap_b, kap_k))
+                                        .or_default()
+                                        .push((b_tid, ek, include_qq, hole_lift, k_col));
+                                }
+                            } else {
+                                let n1_k = cs.core_by_kap[&kap_k].len();
+                                let mut vk_out = vec![0.0_f64; n1_k];
+                                let Some(lq) = bra_cache.get_l_q_dir(b_tid, kap_b, tbl_b, false)?
+                                else {
+                                    continue;
+                                };
+                                let mut w_q_k =
+                                    include_qq.then(|| vec![0.0_f64; tbl_k.pairs.len()]);
+                                ip_op.add_2p_ip_direct_transpose(
+                                    kap_b,
+                                    kap_k,
+                                    &lq,
+                                    hole_lift,
+                                    &mut vk_out,
+                                    w_q_k.as_deref_mut(),
+                                );
+                                if let Some(wk_vec) = w_q_k {
+                                    let lw = tbl_k
+                                        .eval_left_resolvent_row(&wk_vec, ek)
+                                        .map_err(anyhow::Error::msg)?;
+                                    let ct = tbl_k.eval_direct_c_transpose_vec(&lw);
+                                    for (dst, src) in vk_out.iter_mut().zip(ct) {
+                                        *dst += src;
+                                    }
+                                }
+                                for leg in k_col.iter() {
+                                    let v = vk_out[leg.radial];
+                                    if v != 0.0 {
+                                        out3[leg.index] += leg.weight * v;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                for ((kap_b, kap_k), reqs) in tr_spec_reqs {
+                    let rows: Vec<(&[colmat::c64], f64, bool, f64)> = reqs
+                        .iter()
+                        .map(|&(b_tid, ek, include_qq, hole_lift, _)| {
+                            let lt = bra_cache.get_l_tilde_ref(b_tid, kap_b).unwrap();
+                            (lt, ek, include_qq, hole_lift)
+                        })
+                        .collect();
+                    if let Some(batch) = ip_op.eval_2p_ip_transpose_1h_batch(kap_b, kap_k, &rows) {
+                        for ((_, _, _, _, k_col), vk_out) in reqs.into_iter().zip(batch) {
+                            for leg in k_col.iter() {
+                                let v = vk_out[leg.radial];
+                                if v != 0.0 {
+                                    out3[leg.index] += leg.weight * v;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Term 3 (`O_QQ^{3p}` spectator-`2h1p`)
+                let b_q = bra.triple_particle_q_groups();
+                let k_q = ket.triple_particle_q_groups();
+                let mut w_q_by_kidx: HashMap<usize, (i32, f64, usize, Vec<f64>)> = HashMap::new();
+                let mut l_buf: Vec<f64> = Vec::new();
+                let mut p_buf: Vec<f64> = Vec::new();
+                let mut g_buf: Vec<f64> = Vec::new();
+                let mut b_tid_row = vec![u32::MAX; bra.triples_basis.len()];
+                let mut b_tid_touched: Vec<usize> = Vec::new();
+                let mut k_col_map: FastMap<(usize, usize), usize> = FastMap::default();
+                let mut p_cache: FastMap<(i32, usize, u64), usize> = FastMap::default();
+                let mut p_cache_data: Vec<f64> = Vec::new();
+                let (mut bqi, mut kqi) = (0usize, 0usize);
+                while bqi < b_q.entries.len() && kqi < k_q.entries.len() {
+                    match b_q.entries[bqi].0.cmp(&k_q.entries[kqi].0) {
+                        std::cmp::Ordering::Less => {
+                            bqi += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Greater => {
+                            kqi += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Equal => {}
+                    }
+                    let qspec = b_q.entries[bqi].0;
+                    let b_axes = &b_q.entries[bqi].1;
+                    let k_axes = &k_q.entries[kqi].1;
+                    bqi += 1;
+                    kqi += 1;
+                    let hkap = qspec.hole_kap;
+                    let Some(tbl) = hctx.ip_tables.get(&hkap) else { continue };
+                    if tbl.is_zero() {
+                        continue;
+                    }
+                    let jp = qspec.j_pq as f64;
+                    let jh = j_from_kappa(hkap);
+                    let geom = TripleGeom::Particle { j_pq: qspec.j_pq, hole_kap: hkap };
+                    let eps_max = tbl.eps_max;
+                    if let Some((poles, c_tilde)) = tbl.spectral_poles_and_c_tilde() {
+                        let m = poles.len();
+                        if m == 0 {
+                            continue;
+                        }
+                        let m2 = 2 * m;
+                        p_buf.clear();
+                        k_col_map.clear();
+                        let mut active_k_axes: Term3TrAxisItems = Vec::new();
+                        for &(ka, ref k_col) in k_axes {
+                            let k_orbs = &cs.virt_by_kap[&ka.kappa];
+                            let mut k_items = Vec::new();
+                            for k_leg in k_col.iter() {
+                                let ck = k_orbs[k_leg.virt_radial];
+                                let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                                if e_k > eps_max {
+                                    continue;
+                                }
+                                let h_rad = k_leg.hole_radial;
+                                let p_col = match k_col_map.get(&(ck, h_rad)) {
+                                    Some(&c) => c,
+                                    None => {
+                                        let e_bits = e_k.to_bits();
+                                        let src_off = match p_cache.get(&(hkap, h_rad, e_bits)) {
+                                            Some(&o) => o,
+                                            None => {
+                                                let o = p_cache_data.len();
+                                                p_cache_data.resize(o + m2, 0.0);
+                                                let ec = colmat::c64::new(e_k, 0.0);
+                                                for nu in 0..m {
+                                                    let pv =
+                                                        c_tilde[(nu, h_rad)] / (ec - poles[nu]);
+                                                    p_cache_data[o + nu] = pv.re;
+                                                    p_cache_data[o + m + nu] = pv.im;
+                                                }
+                                                p_cache.insert((hkap, h_rad, e_bits), o);
+                                                o
+                                            }
+                                        };
+                                        let c = p_buf.len() / m2;
+                                        p_buf.extend_from_slice(
+                                            &p_cache_data[src_off..src_off + m2],
+                                        );
+                                        k_col_map.insert((ck, h_rad), c);
+                                        c
+                                    }
+                                };
+                                k_items.push((k_leg.index, ck, p_col, k_leg.weight));
+                            }
+                            if !k_items.is_empty() {
+                                active_k_axes.push((ka, k_items));
+                            }
+                        }
+                        if active_k_axes.is_empty() {
+                            continue;
+                        }
+                        let n_pcols = p_buf.len() / m2;
+                        l_buf.clear();
+                        for &tid in &b_tid_touched {
+                            b_tid_row[tid] = u32::MAX;
+                        }
+                        b_tid_touched.clear();
+                        let shared_kap = match &bra_cache {
+                            ActiveBraCache::Shared(sc) => sc.find_kap(hkap),
+                            ActiveBraCache::Local(_) => None,
+                        };
+                        let mut active_b_axes: Term3AxisItems = Vec::new();
+                        for &(ba, ref b_col) in b_axes {
+                            let jo = j_from_kappa(ba.kappa);
+                            if !active_k_axes
+                                .iter()
+                                .any(|&(ka, _)| triangle(jo, j_from_kappa(ka.kappa), k))
+                            {
+                                continue;
+                            }
+                            let b_orbs = &cs.virt_by_kap[&ba.kappa];
+                            let mut b_items = Vec::new();
+                            for b_leg in b_col.iter() {
+                                if b_leg.hole_radial != 0 {
+                                    continue;
+                                }
+                                let rb = b_orbs[b_leg.virt_radial];
+                                if wb - canonical_e3p(qspec.p, qspec.q, rb) > eps_max {
+                                    continue;
+                                }
+                                let b_tid = bra.triples[b_leg.index].triple;
+                                let mut b_row = b_tid_row[b_tid];
+                                if b_row == u32::MAX {
+                                    let lt_opt = match shared_kap {
+                                        Some(kc) => kc.get(b_tid),
+                                        None => bra_cache.get_l_tilde(b_tid, hkap, true),
+                                    };
+                                    b_row = match lt_opt {
+                                        Some(lt) => {
+                                            let r = (l_buf.len() / m2) as u32;
+                                            let off = l_buf.len();
+                                            l_buf.resize(off + m2, 0.0);
+                                            for nu in 0..m {
+                                                l_buf[off + nu] = lt[nu].re;
+                                                l_buf[off + m + nu] = -lt[nu].im;
+                                            }
+                                            r
+                                        }
+                                        None => u32::MAX - 1,
+                                    };
+                                    b_tid_row[b_tid] = b_row;
+                                    b_tid_touched.push(b_tid);
+                                }
+                                if b_row < u32::MAX - 1 {
+                                    b_items.push((rb, b_row as usize, b_leg.weight));
+                                }
+                            }
+                            if !b_items.is_empty() {
+                                active_b_axes.push((ba, b_items));
+                            }
+                        }
+                        let n_brows = l_buf.len() / m2;
+                        if n_brows == 0 {
+                            continue;
+                        }
+                        let g_len = n_brows * n_pcols;
+                        if g_buf.len() < g_len {
+                            g_buf.resize(g_len, 0.0);
+                        }
+                        gemm(
+                            MatMut::from_column_major_slice_mut(
+                                &mut g_buf[..g_len],
+                                n_brows,
+                                n_pcols,
+                            ),
+                            Accum::Replace,
+                            MatRef::from_column_major_slice(&l_buf, m2, n_brows).transpose(),
+                            MatRef::from_column_major_slice(&p_buf, m2, n_pcols),
+                            1.0,
+                            Par::Seq,
+                        );
+                        for (ba, b_items) in &active_b_axes {
+                            let jo = j_from_kappa(ba.kappa);
+                            let po = 0.5 * f64::from(ba.j2_p);
+                            for (ka, k_items) in &active_k_axes {
+                                let ji = j_from_kappa(ka.kappa);
+                                if !triangle(jo, ji, k) {
+                                    continue;
+                                }
+                                let pi = 0.5 * f64::from(ka.j2_p);
+                                let fac =
+                                    *factor_cache.entry((geom, *ba, *ka)).or_insert_with(|| {
+                                        phase(jp + jo - po + jp + ji - pi)
+                                            * lift(jo, ji, jp, po, pi, k)
+                                            * lift(po, pi, jh, jb, jk, k)
+                                    });
+                                if fac == 0.0 {
+                                    continue;
+                                }
+                                for &(rb, b_row, bw) in b_items {
+                                    let fb = fac * bw;
+                                    for &(k_idx, ck, p_col, kw) in k_items {
+                                        let zv = self.z[(rb, ck)];
+                                        if zv != 0.0 {
+                                            out3[k_idx] +=
+                                                fb * zv * kw * g_buf[p_col * n_brows + b_row];
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        continue;
+                    }
+                    for &(ba, ref b_col) in b_axes {
+                        let jo = j_from_kappa(ba.kappa);
+                        let b_orbs = &cs.virt_by_kap[&ba.kappa];
+                        let po = 0.5 * f64::from(ba.j2_p);
+                        for &(ka, ref k_col) in k_axes {
+                            let ji = j_from_kappa(ka.kappa);
+                            if !triangle(jo, ji, k) {
+                                continue;
+                            }
+                            let k_orbs = &cs.virt_by_kap[&ka.kappa];
+                            let pi = 0.5 * f64::from(ka.j2_p);
+                            let fac = *factor_cache.entry((geom, ba, ka)).or_insert_with(|| {
+                                phase(jp + jo - po + jp + ji - pi)
+                                    * lift(jo, ji, jp, po, pi, k)
+                                    * lift(po, pi, jh, jb, jk, k)
+                            });
+                            if fac == 0.0 {
+                                continue;
+                            }
+                            for b_leg in b_col.iter() {
+                                if b_leg.hole_radial != 0 {
+                                    continue;
+                                }
+                                let rb = b_orbs[b_leg.virt_radial];
+                                let e_b = wb - canonical_e3p(qspec.p, qspec.q, rb);
+                                if e_b > eps_max {
+                                    continue;
+                                }
+                                let b_tid = bra.triples[b_leg.index].triple;
+                                let Some(lq) = bra_cache.get_l_q_dir(b_tid, hkap, tbl, true)?
+                                else {
+                                    continue;
+                                };
+                                for k_leg in k_col.iter() {
+                                    let ck = k_orbs[k_leg.virt_radial];
+                                    let zv = self.z[(rb, ck)];
+                                    if zv == 0.0 {
+                                        continue;
+                                    }
+                                    let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                                    if e_k > eps_max {
+                                        continue;
+                                    }
+                                    let w = fac * zv * b_leg.weight * k_leg.weight;
+                                    let entry =
+                                        w_q_by_kidx.entry(k_leg.index).or_insert_with(|| {
+                                            (
+                                                hkap,
+                                                e_k,
+                                                k_leg.hole_radial,
+                                                vec![0.0_f64; tbl.pairs.len()],
+                                            )
+                                        });
+                                    for (dst, &src) in entry.3.iter_mut().zip(lq.iter()) {
+                                        *dst += w * src;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                for (k_idx, (hkap, e_k, h_rad, w_q)) in w_q_by_kidx {
+                    let tbl = &hctx.ip_tables[&hkap];
+                    let lw = tbl.eval_left_resolvent_row(&w_q, e_k).map_err(anyhow::Error::msg)?;
+                    let ct = tbl.eval_direct_c_transpose_vec(&lw);
+                    out3[k_idx] += ct[h_rad];
+                }
+            }
+        }
+
         Ok(out)
+    }
+}
+
+/// Cached lazy evaluations of `u_proj = lb2^T H_{2p, Q}(T, kap) V_m` and
+/// `L_tilde / L_Q_dir` across folded `2p <- 4p2h` operator Terms 1, 2, and 3.
+struct Bra2pQCache<'a, 'b> {
+    hbar: &'a RadialHBar<'b>,
+    bra: &'a DeaHamiltonian<'b>,
+    hctx: &'a super::hamiltonian::DeaHoleContext,
+    q_indices: &'a BTreeMap<i32, super::hole_coupling::ChannelQIndex>,
+    pair_lut: Vec<usize>,
+    lb2: &'a [f64],
+    wb: f64,
+    has_lb2: bool,
+    u_proj: HashMap<(usize, i32), Vec<f64>>,
+    l_tilde: HashMap<(usize, i32), Option<Vec<colmat::c64>>>,
+    l_q_dir: HashMap<(usize, i32), Option<Vec<f64>>>,
+    scratch: super::hole_coupling::Bra2pQScratch,
+}
+
+impl<'a, 'b> Bra2pQCache<'a, 'b> {
+    fn new(
+        bra: &'a DeaHamiltonian<'b>,
+        hctx: &'a super::hamiltonian::DeaHoleContext,
+        q_indices: &'a BTreeMap<i32, super::hole_coupling::ChannelQIndex>,
+        lb2: &'a [f64],
+        wb: f64,
+    ) -> Self {
+        let has_lb2 = lb2.iter().any(|&v| v != 0.0);
+        let n_orb = bra.hbar.cs.orbs.len();
+        let pair_lut = if has_lb2 && !bra.pairs.is_empty() {
+            let mut lut = vec![usize::MAX; n_orb * n_orb];
+            for (idx, p) in bra.pairs.iter().enumerate() {
+                lut[p.a * n_orb + p.b] = idx;
+            }
+            lut
+        } else {
+            Vec::new()
+        };
+        Self {
+            hbar: &bra.hbar,
+            bra,
+            hctx,
+            q_indices,
+            pair_lut,
+            lb2,
+            wb,
+            has_lb2,
+            u_proj: HashMap::new(),
+            l_tilde: HashMap::new(),
+            l_q_dir: HashMap::new(),
+            scratch: super::hole_coupling::Bra2pQScratch::default(),
+        }
+    }
+
+    fn triple_e3p(&self, triple_id: usize) -> f64 {
+        let cs = self.hbar.cs;
+        let s = self.bra.triples_basis[triple_id].shells;
+        cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au
+    }
+
+    fn get_u_proj(&mut self, triple_id: usize, kap: i32) -> Option<&[f64]> {
+        if !self.has_lb2 || self.pair_lut.is_empty() {
+            return None;
+        }
+        let tbl = self.hctx.ip_tables.get(&kap)?;
+        let q_idx_tbl = self.q_indices.get(&kap)?;
+        let key = (triple_id, kap);
+        if !self.u_proj.contains_key(&key) {
+            let u = super::hole_coupling::eval_bra_2p_to_q_proj_into(
+                self.hbar,
+                self.bra.j_tot,
+                &self.pair_lut,
+                self.lb2,
+                &self.bra.triples_basis[triple_id],
+                kap,
+                q_idx_tbl,
+                tbl,
+                &mut self.scratch,
+            );
+            self.u_proj.insert(key, u);
+        }
+        let v = self.u_proj.get(&key).unwrap();
+        v.iter().any(|&x| x != 0.0).then_some(v.as_slice())
+    }
+
+    fn prefetch_l_tilde(&mut self, kap: i32, triple_ids: &[usize], unclamped_only: bool) {
+        if !self.has_lb2 || self.pair_lut.is_empty() || triple_ids.is_empty() {
+            return;
+        }
+        let Some(tbl) = self.hctx.ip_tables.get(&kap) else { return };
+        if tbl.spectral_basis().is_none() {
+            return;
+        }
+        let mut missing: Vec<(usize, f64)> = Vec::new();
+        for &tid in triple_ids {
+            let key = (tid, kap);
+            if self.l_tilde.contains_key(&key) {
+                continue;
+            }
+            let eps_b = self.wb - self.triple_e3p(tid);
+            if unclamped_only && eps_b > tbl.eps_max {
+                continue;
+            }
+            if !self.u_proj.contains_key(&key) {
+                if let Some(q_idx_tbl) = self.q_indices.get(&kap) {
+                    let u = super::hole_coupling::eval_bra_2p_to_q_proj_into(
+                        self.hbar,
+                        self.bra.j_tot,
+                        &self.pair_lut,
+                        self.lb2,
+                        &self.bra.triples_basis[tid],
+                        kap,
+                        q_idx_tbl,
+                        tbl,
+                        &mut self.scratch,
+                    );
+                    self.u_proj.insert(key, u);
+                }
+            }
+            let nonzero = self.u_proj.get(&key).is_some_and(|v| v.iter().any(|&x| x != 0.0));
+            if nonzero {
+                missing.push((tid, eps_b));
+            } else {
+                self.l_tilde.insert(key, None);
+            }
+        }
+        if missing.is_empty() {
+            return;
+        }
+        let u_refs: Vec<&[f64]> =
+            missing.iter().map(|&(tid, _)| self.u_proj[&(tid, kap)].as_slice()).collect();
+        let eps_list: Vec<f64> = missing.iter().map(|&(_, eps)| eps).collect();
+        if let Some(batch) = tbl.eval_spectral_left_tilde_batch(&u_refs, &eps_list) {
+            for ((tid, _), lt) in missing.into_iter().zip(batch) {
+                self.l_tilde.insert((tid, kap), Some(lt));
+            }
+        }
+    }
+
+    fn get_l_tilde(
+        &mut self,
+        triple_id: usize,
+        kap: i32,
+        unclamped_only: bool,
+    ) -> Option<&[colmat::c64]> {
+        let tbl = self.hctx.ip_tables.get(&kap)?;
+        let eps_b = self.wb - self.triple_e3p(triple_id);
+        if unclamped_only && eps_b > tbl.eps_max {
+            return None;
+        }
+        let key = (triple_id, kap);
+        if !self.l_tilde.contains_key(&key) {
+            let val = self
+                .get_u_proj(triple_id, kap)
+                .and_then(|u| tbl.eval_spectral_left_tilde(u, eps_b));
+            self.l_tilde.insert(key, val);
+        }
+        self.l_tilde.get(&key).and_then(|o| o.as_deref())
+    }
+
+    fn get_l_q_dir(
+        &mut self,
+        triple_id: usize,
+        kap: i32,
+        unclamped_only: bool,
+    ) -> Result<Option<&[f64]>> {
+        let Some(tbl) = self.hctx.ip_tables.get(&kap) else { return Ok(None) };
+        let eps_b = self.wb - self.triple_e3p(triple_id);
+        if unclamped_only && eps_b > tbl.eps_max {
+            return Ok(None);
+        }
+        let key = (triple_id, kap);
+        if !self.l_q_dir.contains_key(&key) {
+            let val = if tbl.spectral_basis().is_some() {
+                self.get_l_tilde(triple_id, kap, unclamped_only)
+                    .map(|lt| tbl.lift_spectral_left_tilde_to_q(lt))
+            } else {
+                match self.get_u_proj(triple_id, kap) {
+                    Some(u) => {
+                        Some(tbl.eval_left_resolvent_row(u, eps_b).map_err(anyhow::Error::msg)?)
+                    }
+                    None => None,
+                }
+            };
+            self.l_q_dir.insert(key, val);
+        }
+        Ok(self.l_q_dir.get(&key).and_then(|o| o.as_deref()))
+    }
+}
+
+struct KapLTilde {
+    kap: i32,
+    m: usize,
+    eps_max: f64,
+    slot_by_tid: Vec<u32>,
+    data: Vec<colmat::c64>,
+}
+
+impl KapLTilde {
+    #[inline]
+    fn get(&self, triple_id: usize) -> Option<&[colmat::c64]> {
+        let slot = *self.slot_by_tid.get(triple_id)?;
+        if slot == u32::MAX {
+            return None;
+        }
+        let off = (slot as usize) * self.m;
+        Some(&self.data[off..off + self.m])
+    }
+}
+
+/// Immutable, `Sync` precomputed folded bra cache (`L_tilde` / `L_Q_dir`) for one DEA bra root,
+/// reused across `folded_norm_sq`, diagonal `g_J` / HFS, and all outgoing transition densities.
+pub(crate) struct BraFoldedCache {
+    wb: f64,
+    e3p_by_tid: Vec<f64>,
+    eps_max_by_kap: FastMap<i32, f64>,
+    kap_l_tilde: Vec<KapLTilde>,
+    l_q_dir: HashMap<(usize, i32), Vec<f64>>,
+}
+
+impl BraFoldedCache {
+    pub(crate) fn build_for_root(bra: &DeaHamiltonian<'_>, root: &DeaRoot) -> Result<Option<Self>> {
+        let Some(hctx) = bra.hole_context() else {
+            return Ok(None);
+        };
+        let Some(wb) = root.hole_omega.or_else(|| bra.hole_omega()) else {
+            return Ok(None);
+        };
+        if bra.pairs.is_empty() || bra.triples.is_empty() {
+            return Ok(None);
+        }
+        let lb2 = &root.left[..bra.pairs.len()];
+        if lb2.iter().all(|&v| v == 0.0) {
+            return Ok(None);
+        }
+        let hbar = &bra.hbar;
+        let cs = hbar.cs;
+        let n_orb = cs.orbs.len();
+        let mut pair_lut = vec![usize::MAX; n_orb * n_orb];
+        for (idx, p) in bra.pairs.iter().enumerate() {
+            pair_lut[p.a * n_orb + p.b] = idx;
+        }
+        let e3p_by_tid: Vec<f64> = bra
+            .triples_basis
+            .iter()
+            .map(|t| {
+                let s = t.shells;
+                cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au
+            })
+            .collect();
+        let mut tids: Vec<usize> = bra.triples.iter().map(|dt| dt.triple).collect();
+        tids.sort_unstable();
+        tids.dedup();
+
+        let q_indices = hctx.q_indices(hbar);
+        let mut eps_max_by_kap =
+            FastMap::with_capacity_and_hasher(hctx.ip_tables.len(), Default::default());
+        let mut kap_l_tilde: Vec<KapLTilde> = Vec::with_capacity(hctx.ip_tables.len());
+        let mut l_q_dir = HashMap::new();
+
+        for (&kap, tbl) in hctx.ip_tables.iter() {
+            eps_max_by_kap.insert(kap, tbl.eps_max);
+            if tbl.is_zero() {
+                continue;
+            }
+            let Some(q_idx_tbl) = q_indices.get(&kap) else {
+                continue;
+            };
+            let u_nz: Vec<(usize, Vec<f64>)> = if q_idx_tbl.spec_m() > 0 {
+                super::hole_coupling::eval_bra_2p_to_q_proj_batch(
+                    hbar,
+                    bra.j_tot,
+                    &pair_lut,
+                    lb2,
+                    &bra.triples_basis,
+                    &tids,
+                    kap,
+                    q_idx_tbl,
+                )
+            } else {
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    use rayon::prelude::*;
+                    tids.par_iter()
+                        .map_init(super::hole_coupling::Bra2pQScratch::default, |scratch, &tid| {
+                            let u = super::hole_coupling::eval_bra_2p_to_q_proj_into(
+                                hbar,
+                                bra.j_tot,
+                                &pair_lut,
+                                lb2,
+                                &bra.triples_basis[tid],
+                                kap,
+                                q_idx_tbl,
+                                tbl,
+                                scratch,
+                            );
+                            u.iter().any(|&x| x != 0.0).then_some((tid, u))
+                        })
+                        .flatten()
+                        .collect()
+                }
+                #[cfg(target_arch = "wasm32")]
+                {
+                    let mut scratch = super::hole_coupling::Bra2pQScratch::default();
+                    tids.iter()
+                        .filter_map(|&tid| {
+                            let u = super::hole_coupling::eval_bra_2p_to_q_proj_into(
+                                hbar,
+                                bra.j_tot,
+                                &pair_lut,
+                                lb2,
+                                &bra.triples_basis[tid],
+                                kap,
+                                q_idx_tbl,
+                                tbl,
+                                &mut scratch,
+                            );
+                            u.iter().any(|&x| x != 0.0).then_some((tid, u))
+                        })
+                        .collect()
+                }
+            };
+            if u_nz.is_empty() {
+                continue;
+            }
+            if let Some((m, _)) = tbl.spectral_basis() {
+                let u_refs: Vec<&[f64]> = u_nz.iter().map(|(_, u)| u.as_slice()).collect();
+                let eps_list: Vec<f64> =
+                    u_nz.iter().map(|(tid, _)| wb - e3p_by_tid[*tid]).collect();
+                if let Some(batch) = tbl.eval_spectral_left_tilde_batch(&u_refs, &eps_list) {
+                    let mut slot_by_tid = vec![u32::MAX; bra.triples_basis.len()];
+                    let mut data = Vec::with_capacity(batch.len() * m);
+                    for (slot, ((tid, _), lt)) in u_nz.into_iter().zip(batch).enumerate() {
+                        slot_by_tid[tid] = slot as u32;
+                        data.extend_from_slice(&lt);
+                    }
+                    kap_l_tilde.push(KapLTilde { kap, m, eps_max: tbl.eps_max, slot_by_tid, data });
+                }
+            } else {
+                for (tid, u) in u_nz {
+                    let eps_b = wb - e3p_by_tid[tid];
+                    let lq = tbl.eval_left_resolvent_row(&u, eps_b).map_err(anyhow::Error::msg)?;
+                    l_q_dir.insert((tid, kap), lq);
+                }
+            }
+        }
+        Ok(Some(Self { wb, e3p_by_tid, eps_max_by_kap, kap_l_tilde, l_q_dir }))
+    }
+
+    #[inline]
+    fn find_kap(&self, kap: i32) -> Option<&KapLTilde> {
+        self.kap_l_tilde.iter().find(|k| k.kap == kap)
+    }
+
+    #[inline]
+    pub(crate) fn get_l_tilde(
+        &self,
+        triple_id: usize,
+        kap: i32,
+        unclamped_only: bool,
+    ) -> Option<&[colmat::c64]> {
+        let kc = self.find_kap(kap)?;
+        if unclamped_only && self.wb - self.e3p_by_tid[triple_id] > kc.eps_max {
+            return None;
+        }
+        kc.get(triple_id)
+    }
+
+    #[inline]
+    #[allow(dead_code)]
+    pub(crate) fn get_l_q_dir(
+        &self,
+        triple_id: usize,
+        kap: i32,
+        unclamped_only: bool,
+    ) -> Option<&[f64]> {
+        if unclamped_only {
+            let eps_max = *self.eps_max_by_kap.get(&kap)?;
+            if self.wb - self.e3p_by_tid[triple_id] > eps_max {
+                return None;
+            }
+        }
+        self.l_q_dir.get(&(triple_id, kap)).map(Vec::as_slice)
+    }
+}
+
+enum ActiveBraCache<'a, 'b> {
+    Shared(&'a BraFoldedCache),
+    Local(Box<Bra2pQCache<'a, 'b>>),
+}
+
+impl ActiveBraCache<'_, '_> {
+    #[inline]
+    fn is_shared(&self) -> bool {
+        matches!(self, Self::Shared(_))
+    }
+    fn prefetch_l_tilde(&mut self, kap: i32, triple_ids: &[usize], unclamped_only: bool) {
+        if let Self::Local(c) = self {
+            c.prefetch_l_tilde(kap, triple_ids, unclamped_only);
+        }
+    }
+    #[inline]
+    fn get_l_tilde(
+        &mut self,
+        triple_id: usize,
+        kap: i32,
+        unclamped_only: bool,
+    ) -> Option<&[colmat::c64]> {
+        match self {
+            Self::Shared(c) => c.get_l_tilde(triple_id, kap, unclamped_only),
+            Self::Local(c) => c.get_l_tilde(triple_id, kap, unclamped_only),
+        }
+    }
+    #[inline]
+    fn get_l_tilde_ref(&self, triple_id: usize, kap: i32) -> Option<&[colmat::c64]> {
+        match self {
+            Self::Shared(c) => c.find_kap(kap).and_then(|kc| kc.get(triple_id)),
+            Self::Local(c) => c.l_tilde.get(&(triple_id, kap)).and_then(|o| o.as_deref()),
+        }
+    }
+    #[inline]
+    fn get_l_q_dir(
+        &mut self,
+        triple_id: usize,
+        kap: i32,
+        tbl: &crate::dcb::ip_ccsd::IpHoleSelfEnergy,
+        unclamped_only: bool,
+    ) -> Result<Option<std::borrow::Cow<'_, [f64]>>> {
+        match self {
+            Self::Shared(c) => {
+                if let Some(lq) = c.get_l_q_dir(triple_id, kap, unclamped_only) {
+                    return Ok(Some(std::borrow::Cow::Borrowed(lq)));
+                }
+                if tbl.spectral_basis().is_some() {
+                    if let Some(lt) = c.get_l_tilde(triple_id, kap, unclamped_only) {
+                        return Ok(Some(std::borrow::Cow::Owned(
+                            tbl.lift_spectral_left_tilde_to_q(lt),
+                        )));
+                    }
+                }
+                Ok(None)
+            }
+            Self::Local(c) => {
+                Ok(c.get_l_q_dir(triple_id, kap, unclamped_only)?.map(std::borrow::Cow::Borrowed))
+            }
+        }
     }
 }
 
@@ -1342,6 +2890,7 @@ pub struct DeaTransitionDensity {
     gamma_z: Mat<f64>,
     gamma_drive: Mat<f64>,
     hole_rho: BTreeMap<(i32, i32), HashMap<u64, HoleRhoBlock>>,
+    hole_rho_2p: BTreeMap<(i32, i32), HoleRho2pBlock>,
     delta_omega: f64,
     requires_hole_response: bool,
     inv_norm: f64,
@@ -1369,9 +2918,11 @@ impl DeaTransitionDensity {
             ket_right,
             bra.hole_omega(),
             ket.hole_omega(),
+            None,
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn from_vectors_with_omegas(
         bra: &DeaHamiltonian<'_>,
         ket: &DeaHamiltonian<'_>,
@@ -1380,6 +2931,7 @@ impl DeaTransitionDensity {
         ket_right: &[f64],
         omega_bra: Option<f64>,
         omega_ket: Option<f64>,
+        shared_bra_cache: Option<&BraFoldedCache>,
     ) -> Result<Self> {
         ensure!(matches!(rank, 1 | 2), "expected tensor rank 1 or 2");
         let hbar = &bra.hbar;
@@ -1419,11 +2971,13 @@ impl DeaTransitionDensity {
         };
         let requires_hole_response = hole_ctx.is_some();
         let mut hole_rho: BTreeMap<(i32, i32), HashMap<u64, HoleRhoBlock>> = BTreeMap::new();
+        let mut hole_rho_2p: BTreeMap<(i32, i32), HoleRho2pBlock> = BTreeMap::new();
         if !triangle(jb, jk, k) {
             return Ok(Self {
                 gamma_z,
                 gamma_drive,
                 hole_rho,
+                hole_rho_2p,
                 delta_omega,
                 requires_hole_response,
                 inv_norm: 1.0,
@@ -1467,10 +3021,14 @@ impl DeaTransitionDensity {
             }
         }
 
-        let bra_p2_idx: HashMap<(usize, usize), usize> =
-            bra.pairs.iter().enumerate().map(|(i, p)| ((p.a, p.b), i)).collect();
-        let ket_p2_idx: HashMap<(usize, usize), usize> =
-            ket.pairs.iter().enumerate().map(|(i, p)| ((p.a, p.b), i)).collect();
+        let mut bra_pair_lut = vec![usize::MAX; n * n];
+        for (i, p) in bra.pairs.iter().enumerate() {
+            bra_pair_lut[p.a * n + p.b] = i;
+        }
+        let mut ket_pair_lut = vec![usize::MAX; n * n];
+        for (i, p) in ket.pairs.iter().enumerate() {
+            ket_pair_lut[p.a * n + p.b] = i;
+        }
 
         // 2. `bra 2p <- ket 3p1h`: contributes to `gamma_z[(i, r)]`.
         for (kt_idx, dt) in ket.triples.iter().enumerate() {
@@ -1491,9 +3049,10 @@ impl DeaTransitionDensity {
                 if (oi.l + or.l) % 2 != op_par {
                     continue;
                 }
-                let Some(&bp_idx) = bra_p2_idx.get(&(peel.p, peel.q)) else {
+                let bp_idx = bra_pair_lut[peel.p * n + peel.q];
+                if bp_idx == usize::MAX {
                     continue;
-                };
+                }
                 let lb = lb2[bp_idx];
                 if lb == 0.0 {
                     continue;
@@ -1514,11 +3073,18 @@ impl DeaTransitionDensity {
         // 3. `bra 3p1h <- ket 2p`:
         //    (a) Direct + `[z, T_2]` -> `gamma_drive[(r, i)]`
         //    (b) Hole-substitution factored through `u_rh[(r, hc)]` -> `gamma_z[(hc, x)]`
-        let mut holes_by_kap: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
+        let mut holes_map: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
         for &hc in &cs.core_indices {
-            holes_by_kap.entry(cs.orbs[hc].kappa).or_default().push(hc);
+            holes_map.entry(cs.orbs[hc].kappa).or_default().push(hc);
         }
-        let mut step3_ang: HashMap<(usize, usize, i32, usize, i32), f64> = HashMap::new();
+        let holes_by_kap: Vec<(i32, usize, f64, Vec<usize>)> = holes_map
+            .into_iter()
+            .map(|(kap_h, h_list)| {
+                let oh0 = &cs.orbs[h_list[0]];
+                (kap_h, oh0.l % 2, oh0.j, h_list)
+            })
+            .collect();
+        let mut step3_ang: FastMap<(usize, usize, i32, usize, i32), f64> = FastMap::default();
         let mut u_rh = Mat::<f64>::zeros(n, n);
         for (bt_idx, dt) in bra.triples.iter().enumerate() {
             let lb = lb3[bt_idx];
@@ -1538,7 +3104,8 @@ impl DeaTransitionDensity {
                 let j_pq = peel.j as f64;
 
                 if peel.j == ket.j_tot && (oi.l + or.l) % 2 == op_par {
-                    if let Some(&kp_idx) = ket_p2_idx.get(&(peel.p, peel.q)) {
+                    let kp_idx = ket_pair_lut[peel.p * n + peel.q];
+                    if kp_idx != usize::MAX {
                         let rk = rk2[kp_idx];
                         if rk != 0.0 {
                             let coeff = phase(jk + jr + ji + jb)
@@ -1553,12 +3120,10 @@ impl DeaTransitionDensity {
                 }
 
                 let par_2p1h = (cs.orbs[peel.p].l + cs.orbs[peel.q].l + oi.l) % 2;
-                for (&kap_h, h_list) in &holes_by_kap {
-                    let oh0 = &cs.orbs[h_list[0]];
-                    if oh0.l % 2 != par_2p1h {
+                for &(kap_h, h_par, jh, ref h_list) in &holes_by_kap {
+                    if h_par != par_2p1h {
                         continue;
                     }
-                    let jh = oh0.j;
                     let ang =
                         *step3_ang.entry((peel.j, jr2, t.j2, ji2, kap_h)).or_insert_with(|| {
                             if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jb) {
@@ -1606,9 +3171,10 @@ impl DeaTransitionDensity {
                     } else {
                         (x, r, -phase(jr + jx - jk))
                     };
-                    let Some(&kp_idx) = ket_p2_idx.get(&(a, b)) else {
+                    let kp_idx = ket_pair_lut[a * n + b];
+                    if kp_idx == usize::MAX {
                         continue;
-                    };
+                    }
                     let rk = rk2[kp_idx];
                     if rk == 0.0 {
                         continue;
@@ -1625,7 +3191,8 @@ impl DeaTransitionDensity {
         //    are grouped so `gamma_z[(rb, ck)]` is accumulated ONCE per `(rb, ck)` pair.
         let bra_groups = bra.triple_groups();
         let ket_groups = ket.triple_groups();
-        let mut factor_cache: HashMap<(TripleGeom, TripleAxis, TripleAxis), f64> = HashMap::new();
+        let mut factor_cache: FastMap<(TripleGeom, TripleAxis, TripleAxis), f64> =
+            FastMap::default();
         let mut vb_buf = Vec::<f64>::new();
         let mut vk_buf = Vec::<f64>::new();
         #[derive(Default)]
@@ -1988,10 +3555,10 @@ impl DeaTransitionDensity {
                 kap: i32,
                 tbl: &'a crate::dcb::ip_ccsd::IpHoleSelfEnergy,
                 hole_keys: Vec<(usize, i32)>,
-                guard: std::sync::RwLockReadGuard<'a, HashMap<u64, HoleSigmaPair>>,
+                guard: std::sync::RwLockReadGuard<'a, FastMap<u64, HoleSigmaPair>>,
                 nh: usize,
                 nn: usize,
-                local_idx: HashMap<u64, usize>,
+                local_idx: FastMap<u64, usize>,
                 scalars: Vec<(f64, f64)>,
                 dense_sig: Vec<f64>,
                 dense_dsig: Vec<f64>,
@@ -2041,8 +3608,8 @@ impl DeaTransitionDensity {
                 }
             }
 
-            let mut local_caches: HashMap<i32, HoleSigmaLocal<'_>> =
-                HashMap::with_capacity(hctx.ip_tables.len());
+            let mut local_caches: FastMap<i32, HoleSigmaLocal<'_>> =
+                FastMap::with_capacity_and_hasher(hctx.ip_tables.len(), Default::default());
             for (&hkap, tbl) in hctx.ip_tables.iter() {
                 ensure!(
                     cs.core_by_kap.get(&hkap).is_some_and(|ids| ids == &tbl.singles),
@@ -2061,7 +3628,7 @@ impl DeaTransitionDensity {
                         guard: hctx.read_cache(hkap)?,
                         nh,
                         nn: nh * nh,
-                        local_idx: HashMap::new(),
+                        local_idx: FastMap::default(),
                         scalars: Vec::new(),
                         dense_sig: Vec::new(),
                         dense_dsig: Vec::new(),
@@ -2399,10 +3966,690 @@ impl DeaTransitionDensity {
             }
         }
 
+        // 6. Folded `L_{Q, b}^{(2p)}` transition densities (Terms 1, 2 -> `hole_rho_2p`,
+        //    Term 3 -> `gamma_z`).
+        if let (Some(hctx), Some((wb, wk))) = (hole_ctx, hole_omegas) {
+            if lb2.iter().any(|&v| v != 0.0) && rk3.iter().any(|&v| v != 0.0) {
+                let q_indices = hctx.q_indices(hbar);
+                let mut bra_cache = match shared_bra_cache {
+                    Some(pre) => ActiveBraCache::Shared(pre),
+                    None => ActiveBraCache::Local(Box::new(Bra2pQCache::new(
+                        bra, hctx, q_indices, lb2, wb,
+                    ))),
+                };
+                let mut r_q_dir_cache: HashMap<(usize, i32), Option<Vec<f64>>> = HashMap::new();
+                let canonical_e3p = |p: usize, q: usize, r: usize| -> f64 {
+                    let (mut a, mut b, mut c) = (p, q, r);
+                    if a > b {
+                        std::mem::swap(&mut a, &mut b);
+                    }
+                    if b > c {
+                        std::mem::swap(&mut b, &mut c);
+                    }
+                    if a > b {
+                        std::mem::swap(&mut a, &mut b);
+                    }
+                    cs.orbs[a].energy_au + cs.orbs[b].energy_au + cs.orbs[c].energy_au
+                };
+
+                // Terms 1 & 2 (`O_QP`, `O_QQ^{IP}`): pre-collect active `(kap_b, b_tid)` for
+                // batched `L_tilde` evaluation (when using a local cache), then accumulate
+                // `rho_qq` via chunked `matmul_c64`.
+                if !bra_cache.is_shared() {
+                    let mut prefetch_12: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
+                    let (mut bi2, mut ki2) = (0usize, 0usize);
+                    while bi2 < b_list.len() && ki2 < k_list.len() {
+                        match b_list[bi2].0.cmp(&k_list[ki2].0) {
+                            std::cmp::Ordering::Less => {
+                                bi2 += 1;
+                                continue;
+                            }
+                            std::cmp::Ordering::Greater => {
+                                ki2 += 1;
+                                continue;
+                            }
+                            std::cmp::Ordering::Equal => {}
+                        }
+                        let spec = b_list[bi2].0;
+                        let b_axes = &b_list[bi2].1;
+                        let k_axes = &k_list[ki2].1;
+                        bi2 += 1;
+                        ki2 += 1;
+                        let TripleSpec::Hole { .. } = spec else { continue };
+                        let has_k = k_axes.iter().any(|(_, k_col)| {
+                            k_col.iter().any(|leg| leg.weight * rk3[leg.index] != 0.0)
+                        });
+                        if !has_k {
+                            continue;
+                        }
+                        for &(ba, ref b_col) in b_axes {
+                            let kap_b = ba.kappa;
+                            if hctx
+                                .ip_tables
+                                .get(&kap_b)
+                                .is_some_and(|t| !t.is_zero() && t.spectral_basis().is_some())
+                            {
+                                let b_tid = bra.triples[b_col[0].index].triple;
+                                prefetch_12.entry(kap_b).or_default().push(b_tid);
+                            }
+                        }
+                    }
+                    for (kap_b, mut ids) in prefetch_12 {
+                        ids.sort_unstable();
+                        ids.dedup();
+                        bra_cache.prefetch_l_tilde(kap_b, &ids, false);
+                    }
+                }
+
+                type QqByEBucket = (FastMap<u64, usize>, Vec<u64>, Vec<colmat::c64>);
+                let mut qq_by_e: BTreeMap<(i32, i32, usize), QqByEBucket> = BTreeMap::new();
+                let mut active_k: Vec<(i32, usize, usize, usize)> = Vec::new();
+                let mut vk_arena: Vec<f64> = Vec::new();
+
+                let (mut bi2, mut ki2) = (0usize, 0usize);
+                while bi2 < b_list.len() && ki2 < k_list.len() {
+                    match b_list[bi2].0.cmp(&k_list[ki2].0) {
+                        std::cmp::Ordering::Less => {
+                            bi2 += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Greater => {
+                            ki2 += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Equal => {}
+                    }
+                    let spec = b_list[bi2].0;
+                    let b_axes = &b_list[bi2].1;
+                    let k_axes = &k_list[ki2].1;
+                    bi2 += 1;
+                    ki2 += 1;
+                    let TripleSpec::Hole { shells: s, j2, .. } = spec else {
+                        continue;
+                    };
+                    let e_3p =
+                        cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+                    let eb = wb - e_3p;
+                    let ek = wk - e_3p;
+                    let jp = 0.5 * f64::from(j2);
+                    active_k.clear();
+                    vk_arena.clear();
+                    for &(ka, ref k_col) in k_axes {
+                        let k_len = cs.core_by_kap[&ka.kappa].len();
+                        let off = vk_arena.len();
+                        vk_arena.resize(off + k_len, 0.0);
+                        let mut any = false;
+                        for leg in k_col.iter() {
+                            let v = leg.weight * rk3[leg.index];
+                            if v != 0.0 {
+                                vk_arena[off + leg.radial] += v;
+                                any = true;
+                            }
+                        }
+                        if any {
+                            let k_tid = ket.triples[k_col[0].index].triple;
+                            active_k.push((ka.kappa, k_tid, off, k_len));
+                        } else {
+                            vk_arena.truncate(off);
+                        }
+                    }
+                    if active_k.is_empty() {
+                        continue;
+                    }
+                    for &(ba, ref b_col) in b_axes {
+                        let kap_b = ba.kappa;
+                        let Some(tbl_b) = hctx.ip_tables.get(&kap_b) else { continue };
+                        if tbl_b.is_zero() {
+                            continue;
+                        }
+                        let jo = j_from_kappa(kap_b);
+                        let b_tid = bra.triples[b_col[0].index].triple;
+                        let is_spec_b = tbl_b.spectral_basis();
+                        for &(kap_k, k_tid, vk_off, vk_len) in &active_k {
+                            let vk = &vk_arena[vk_off..vk_off + vk_len];
+                            let ji = j_from_kappa(kap_k);
+                            if !triangle(jo, ji, k) {
+                                continue;
+                            }
+                            let hole_lift =
+                                phase(jp + jo - jb + jp + ji - jk) * lift(jo, ji, jp, jb, jk, k);
+                            if hole_lift == 0.0 {
+                                continue;
+                            }
+                            let Some(tbl_k) = hctx.ip_tables.get(&kap_k) else { continue };
+                            let include_qq = eb <= tbl_b.eps_max && ek <= tbl_k.eps_max;
+                            if let (Some((mb, _)), Some((mk, _))) =
+                                (is_spec_b, tbl_k.spectral_basis())
+                            {
+                                let Some(lt) = bra_cache.get_l_tilde(b_tid, kap_b, false) else {
+                                    continue;
+                                };
+                                let entry =
+                                    hole_rho_2p.entry((kap_b, kap_k)).or_insert_with(|| {
+                                        HoleRho2pBlock::Spectral {
+                                            rho_qp: Mat::zeros(mb, vk.len()),
+                                            rho_qq: Mat::zeros(mb, mk),
+                                        }
+                                    });
+                                if let HoleRho2pBlock::Spectral { rho_qp, .. } = entry {
+                                    let hc = colmat::c64::new(hole_lift, 0.0);
+                                    let ek_bits = ek.to_bits();
+                                    for (c, &rc) in vk.iter().enumerate() {
+                                        if rc != 0.0 {
+                                            let w = hc * colmat::c64::new(rc, 0.0);
+                                            for nu in 0..mb {
+                                                rho_qp[(nu, c)] += lt[nu] * w;
+                                            }
+                                            if include_qq {
+                                                let (e_idx, e_bits_vec, arena) =
+                                                    qq_by_e.entry((kap_b, kap_k, c)).or_default();
+                                                let off = match e_idx.get(&ek_bits) {
+                                                    Some(&o) => o,
+                                                    None => {
+                                                        let o = arena.len();
+                                                        arena.resize(
+                                                            o + mb,
+                                                            colmat::c64::new(0.0, 0.0),
+                                                        );
+                                                        e_idx.insert(ek_bits, o);
+                                                        e_bits_vec.push(ek_bits);
+                                                        o
+                                                    }
+                                                };
+                                                let acc = &mut arena[off..off + mb];
+                                                for nu in 0..mb {
+                                                    acc[nu] += w * lt[nu];
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                let Some(lq) = bra_cache.get_l_q_dir(b_tid, kap_b, tbl_b, false)?
+                                else {
+                                    continue;
+                                };
+                                let rq_opt = if include_qq {
+                                    if let std::collections::hash_map::Entry::Vacant(e) =
+                                        r_q_dir_cache.entry((k_tid, kap_k))
+                                    {
+                                        let rv = tbl_k
+                                            .eval_direct_right_vec(vk, ek)
+                                            .map_err(anyhow::Error::msg)?;
+                                        e.insert(Some(rv));
+                                    }
+                                    r_q_dir_cache[&(k_tid, kap_k)].clone()
+                                } else {
+                                    None
+                                };
+                                let entry =
+                                    hole_rho_2p.entry((kap_b, kap_k)).or_insert_with(|| {
+                                        HoleRho2pBlock::Direct { terms: Vec::new() }
+                                    });
+                                if let HoleRho2pBlock::Direct { terms } = entry {
+                                    terms.push((hole_lift, lq.into_owned(), vk.to_vec(), rq_opt));
+                                }
+                            }
+                        }
+                    }
+                }
+                for ((kap_b, kap_k, c), (_, e_bits_vec, arena)) in qq_by_e {
+                    let Some((poles_k, c_tilde_k)) =
+                        hctx.ip_tables[&kap_k].spectral_poles_and_c_tilde()
+                    else {
+                        continue;
+                    };
+                    let Some(HoleRho2pBlock::Spectral { rho_qq, .. }) =
+                        hole_rho_2p.get_mut(&(kap_b, kap_k))
+                    else {
+                        continue;
+                    };
+                    let mb = rho_qq.nrows();
+                    let mk = poles_k.len();
+                    let mut e_order: Vec<(u64, usize)> = e_bits_vec
+                        .into_iter()
+                        .enumerate()
+                        .map(|(slot, bits)| (bits, slot * mb))
+                        .collect();
+                    e_order.sort_unstable_by_key(|&(b, _)| b);
+                    const E_CHUNK: usize = 256;
+                    for start in (0..e_order.len()).step_by(E_CHUNK) {
+                        let end = (start + E_CHUNK).min(e_order.len());
+                        let k_e = end - start;
+                        let l_mat = Mat::from_fn(mb, k_e, |nu, j| arena[e_order[start + j].1 + nu]);
+                        let inv_mat = Mat::from_fn(k_e, mk, |j, mu| {
+                            let ek_c = colmat::c64::new(f64::from_bits(e_order[start + j].0), 0.0);
+                            c_tilde_k[(mu, c)] / (ek_c - poles_k[mu])
+                        });
+                        let prod = crate::linalg::matmul_c64(&l_mat, &inv_mat);
+                        for mu in 0..mk {
+                            for nu in 0..mb {
+                                rho_qq[(nu, mu)] += prod[(nu, mu)];
+                            }
+                        }
+                    }
+                }
+
+                // Term 3 (`O_QQ^{3p}` spectator-`2h1p` -> `gamma_z`): collapse `k_axes` outside
+                // `for ba`, batch-prefetch Term 3 `L_tilde` rows per `hkap`, and contract each
+                // `Spectral` `qspec` via ONE real BLAS-3 GEMM (`G = L^T * P`).
+                struct ActiveSpectralQSpec<'c> {
+                    qspec: TripleParticleQSpec,
+                    b_axes: &'c ParticleQAxisLegs,
+                    active_k_axes: Term3AxisItems,
+                    p_src_offs: Vec<usize>,
+                    m: usize,
+                }
+                struct ActiveDirectQSpec<'c> {
+                    qspec: TripleParticleQSpec,
+                    b_axes: &'c ParticleQAxisLegs,
+                    active_k_axes: Term3DirectAxisItems,
+                }
+                let b_q = bra.triple_particle_q_groups();
+                let k_q = ket.triple_particle_q_groups();
+                let mut spec_qspecs: Vec<ActiveSpectralQSpec<'_>> = Vec::new();
+                let mut dir_qspecs: Vec<ActiveDirectQSpec<'_>> = Vec::new();
+                let mut prefetch_3: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
+                let mut vr_buf: Vec<f64> = Vec::new();
+                let mut vr_nz: Vec<bool> = Vec::new();
+                let mut vr_touched: Vec<usize> = Vec::new();
+                let mut k_col_map: FastMap<(usize, usize), usize> = FastMap::default();
+                let mut p_cache: FastMap<(i32, usize, u64), usize> = FastMap::default();
+                let mut p_cache_data: Vec<f64> = Vec::new();
+                let (mut bqi, mut kqi) = (0usize, 0usize);
+                while bqi < b_q.entries.len() && kqi < k_q.entries.len() {
+                    match b_q.entries[bqi].0.cmp(&k_q.entries[kqi].0) {
+                        std::cmp::Ordering::Less => {
+                            bqi += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Greater => {
+                            kqi += 1;
+                            continue;
+                        }
+                        std::cmp::Ordering::Equal => {}
+                    }
+                    let qspec = b_q.entries[bqi].0;
+                    let b_axes = &b_q.entries[bqi].1;
+                    let k_axes = &k_q.entries[kqi].1;
+                    bqi += 1;
+                    kqi += 1;
+                    let hkap = qspec.hole_kap;
+                    let Some(tbl) = hctx.ip_tables.get(&hkap) else { continue };
+                    if tbl.is_zero() {
+                        continue;
+                    }
+                    let eps_max = tbl.eps_max;
+                    let nh = tbl.singles.len();
+                    let n2 = tbl.pairs.len();
+                    if let Some((poles, c_tilde)) = tbl.spectral_poles_and_c_tilde() {
+                        let m = poles.len();
+                        if m == 0 {
+                            continue;
+                        }
+                        let m2 = 2 * m;
+                        let mut p_src_offs: Vec<usize> = Vec::new();
+                        k_col_map.clear();
+                        let mut active_k_axes: Term3AxisItems = Vec::new();
+                        for &(ka, ref k_col) in k_axes {
+                            let k_orbs = &cs.virt_by_kap[&ka.kappa];
+                            let nvr = k_orbs.len();
+                            let need = nvr * nh;
+                            if vr_buf.len() < need {
+                                vr_buf.resize(need, 0.0);
+                            }
+                            if vr_nz.len() < nvr {
+                                vr_nz.resize(nvr, false);
+                            }
+                            vr_touched.clear();
+                            for k_leg in k_col.iter() {
+                                let k_val = k_leg.weight * rk3[k_leg.index];
+                                if k_val == 0.0 {
+                                    continue;
+                                }
+                                let vr = k_leg.virt_radial;
+                                let ck = k_orbs[vr];
+                                if wk - canonical_e3p(qspec.p, qspec.q, ck) > eps_max {
+                                    continue;
+                                }
+                                if !vr_nz[vr] {
+                                    vr_nz[vr] = true;
+                                    vr_touched.push(vr);
+                                }
+                                vr_buf[vr * nh + k_leg.hole_radial] += k_val;
+                            }
+                            if vr_touched.is_empty() {
+                                continue;
+                            }
+                            let mut k_items = Vec::with_capacity(vr_touched.len());
+                            for &vr in &vr_touched {
+                                let ck = k_orbs[vr];
+                                let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                                let ec = colmat::c64::new(e_k, 0.0);
+                                let base = vr * nh;
+                                for h_rad in 0..nh {
+                                    let kv = vr_buf[base + h_rad];
+                                    if kv != 0.0 {
+                                        let p_col = match k_col_map.get(&(ck, h_rad)) {
+                                            Some(&c) => c,
+                                            None => {
+                                                let e_bits = e_k.to_bits();
+                                                let src_off = match p_cache
+                                                    .get(&(hkap, h_rad, e_bits))
+                                                {
+                                                    Some(&o) => o,
+                                                    None => {
+                                                        let o = p_cache_data.len();
+                                                        p_cache_data.resize(o + m2, 0.0);
+                                                        for nu in 0..m {
+                                                            let pv = c_tilde[(nu, h_rad)]
+                                                                / (ec - poles[nu]);
+                                                            p_cache_data[o + nu] = pv.re;
+                                                            p_cache_data[o + m + nu] = pv.im;
+                                                        }
+                                                        p_cache.insert((hkap, h_rad, e_bits), o);
+                                                        o
+                                                    }
+                                                };
+                                                let c = p_src_offs.len();
+                                                p_src_offs.push(src_off);
+                                                k_col_map.insert((ck, h_rad), c);
+                                                c
+                                            }
+                                        };
+                                        k_items.push((ck, p_col, kv));
+                                        vr_buf[base + h_rad] = 0.0;
+                                    }
+                                }
+                                vr_nz[vr] = false;
+                            }
+                            if !k_items.is_empty() {
+                                active_k_axes.push((ka, k_items));
+                            }
+                        }
+                        if active_k_axes.is_empty() {
+                            continue;
+                        }
+                        if !bra_cache.is_shared() {
+                            let dst = prefetch_3.entry(hkap).or_default();
+                            for &(ba, ref b_col) in b_axes {
+                                let b_orbs = &cs.virt_by_kap[&ba.kappa];
+                                for b_leg in b_col.iter() {
+                                    if b_leg.hole_radial != 0 {
+                                        continue;
+                                    }
+                                    let rb = b_orbs[b_leg.virt_radial];
+                                    if wb - canonical_e3p(qspec.p, qspec.q, rb) <= eps_max {
+                                        dst.push(bra.triples[b_leg.index].triple);
+                                    }
+                                }
+                            }
+                        }
+                        spec_qspecs.push(ActiveSpectralQSpec {
+                            qspec,
+                            b_axes,
+                            active_k_axes,
+                            p_src_offs,
+                            m,
+                        });
+                    } else {
+                        let mut direct_r_cache: std::collections::HashMap<u64, Mat<f64>> =
+                            std::collections::HashMap::new();
+                        let mut active_k_axes: Term3DirectAxisItems = Vec::new();
+                        for &(ka, ref k_col) in k_axes {
+                            let k_orbs = &cs.virt_by_kap[&ka.kappa];
+                            let nvr = k_orbs.len();
+                            let need = nvr * nh;
+                            if vr_buf.len() < need {
+                                vr_buf.resize(need, 0.0);
+                            }
+                            if vr_nz.len() < nvr {
+                                vr_nz.resize(nvr, false);
+                            }
+                            vr_touched.clear();
+                            for k_leg in k_col.iter() {
+                                let k_val = k_leg.weight * rk3[k_leg.index];
+                                if k_val == 0.0 {
+                                    continue;
+                                }
+                                let vr = k_leg.virt_radial;
+                                let ck = k_orbs[vr];
+                                if wk - canonical_e3p(qspec.p, qspec.q, ck) > eps_max {
+                                    continue;
+                                }
+                                if !vr_nz[vr] {
+                                    vr_nz[vr] = true;
+                                    vr_touched.push(vr);
+                                }
+                                vr_buf[vr * nh + k_leg.hole_radial] += k_val;
+                            }
+                            if vr_touched.is_empty() {
+                                continue;
+                            }
+                            let mut k_items = Vec::with_capacity(vr_touched.len());
+                            for &vr in &vr_touched {
+                                let r_vec = &vr_buf[vr * nh..(vr + 1) * nh];
+                                let ck = k_orbs[vr];
+                                let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                                let key = e_k.min(eps_max).to_bits();
+                                if let std::collections::hash_map::Entry::Vacant(e) =
+                                    direct_r_cache.entry(key)
+                                {
+                                    let (rm, _) = tbl
+                                        .eval_right_resolvent(e_k)
+                                        .map_err(anyhow::Error::msg)?;
+                                    e.insert(rm);
+                                }
+                                let rm = &direct_r_cache[&key];
+                                let mut rq = vec![0.0_f64; n2];
+                                for (col, &rv) in r_vec.iter().enumerate() {
+                                    if rv != 0.0 {
+                                        for (r, dst) in rq.iter_mut().enumerate() {
+                                            *dst += rv * rm[(r, col)];
+                                        }
+                                    }
+                                }
+                                k_items.push((ck, rq));
+                                vr_buf[vr * nh..(vr + 1) * nh].fill(0.0);
+                                vr_nz[vr] = false;
+                            }
+                            if !k_items.is_empty() {
+                                active_k_axes.push((ka, k_items));
+                            }
+                        }
+                        if !active_k_axes.is_empty() {
+                            dir_qspecs.push(ActiveDirectQSpec { qspec, b_axes, active_k_axes });
+                        }
+                    }
+                }
+                if !bra_cache.is_shared() {
+                    for (hkap, mut ids) in prefetch_3 {
+                        ids.sort_unstable();
+                        ids.dedup();
+                        bra_cache.prefetch_l_tilde(hkap, &ids, true);
+                    }
+                }
+
+                let mut p_buf: Vec<f64> = Vec::new();
+                let mut l_buf: Vec<f64> = Vec::new();
+                let mut g_buf: Vec<f64> = Vec::new();
+                let mut b_tid_row = vec![u32::MAX; bra.triples_basis.len()];
+                let mut b_tid_touched: Vec<usize> = Vec::new();
+                for aq in spec_qspecs {
+                    let qspec = aq.qspec;
+                    let hkap = qspec.hole_kap;
+                    let tbl = &hctx.ip_tables[&hkap];
+                    let jp = qspec.j_pq as f64;
+                    let jh = j_from_kappa(hkap);
+                    let geom = TripleGeom::Particle { j_pq: qspec.j_pq, hole_kap: hkap };
+                    let eps_max = tbl.eps_max;
+                    let m = aq.m;
+                    let m2 = 2 * m;
+                    let n_pcols = aq.p_src_offs.len();
+                    l_buf.clear();
+                    for &tid in &b_tid_touched {
+                        b_tid_row[tid] = u32::MAX;
+                    }
+                    b_tid_touched.clear();
+                    let shared_kap = match &bra_cache {
+                        ActiveBraCache::Shared(sc) => sc.find_kap(hkap),
+                        ActiveBraCache::Local(_) => None,
+                    };
+                    let mut active_b_axes: Term3AxisItems = Vec::new();
+                    for &(ba, ref b_col) in aq.b_axes {
+                        let jo = j_from_kappa(ba.kappa);
+                        if !aq
+                            .active_k_axes
+                            .iter()
+                            .any(|&(ka, _)| triangle(jo, j_from_kappa(ka.kappa), k))
+                        {
+                            continue;
+                        }
+                        let b_orbs = &cs.virt_by_kap[&ba.kappa];
+                        let mut b_items = Vec::new();
+                        for b_leg in b_col.iter() {
+                            if b_leg.hole_radial != 0 {
+                                continue;
+                            }
+                            let rb = b_orbs[b_leg.virt_radial];
+                            if wb - canonical_e3p(qspec.p, qspec.q, rb) > eps_max {
+                                continue;
+                            }
+                            let b_tid = bra.triples[b_leg.index].triple;
+                            let mut b_row = b_tid_row[b_tid];
+                            if b_row == u32::MAX {
+                                let lt_opt = match shared_kap {
+                                    Some(kc) => kc.get(b_tid),
+                                    None => bra_cache.get_l_tilde(b_tid, hkap, true),
+                                };
+                                b_row = match lt_opt {
+                                    Some(lt) => {
+                                        let r = (l_buf.len() / m2) as u32;
+                                        let off = l_buf.len();
+                                        l_buf.resize(off + m2, 0.0);
+                                        for nu in 0..m {
+                                            l_buf[off + nu] = lt[nu].re;
+                                            l_buf[off + m + nu] = -lt[nu].im;
+                                        }
+                                        r
+                                    }
+                                    None => u32::MAX - 1,
+                                };
+                                b_tid_row[b_tid] = b_row;
+                                b_tid_touched.push(b_tid);
+                            }
+                            if b_row < u32::MAX - 1 {
+                                b_items.push((rb, b_row as usize, b_leg.weight));
+                            }
+                        }
+                        if !b_items.is_empty() {
+                            active_b_axes.push((ba, b_items));
+                        }
+                    }
+                    let n_brows = l_buf.len() / m2;
+                    if n_brows == 0 {
+                        continue;
+                    }
+                    let g_len = n_brows * n_pcols;
+                    if g_buf.len() < g_len {
+                        g_buf.resize(g_len, 0.0);
+                    }
+                    p_buf.clear();
+                    for &src_off in &aq.p_src_offs {
+                        p_buf.extend_from_slice(&p_cache_data[src_off..src_off + m2]);
+                    }
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut g_buf[..g_len], n_brows, n_pcols),
+                        Accum::Replace,
+                        MatRef::from_column_major_slice(&l_buf, m2, n_brows).transpose(),
+                        MatRef::from_column_major_slice(&p_buf, m2, n_pcols),
+                        1.0,
+                        Par::Seq,
+                    );
+                    for (ba, b_items) in &active_b_axes {
+                        let jo = j_from_kappa(ba.kappa);
+                        let po = 0.5 * f64::from(ba.j2_p);
+                        for (ka, k_items) in &aq.active_k_axes {
+                            let ji = j_from_kappa(ka.kappa);
+                            if !triangle(jo, ji, k) {
+                                continue;
+                            }
+                            let pi = 0.5 * f64::from(ka.j2_p);
+                            let fac = *factor_cache.entry((geom, *ba, *ka)).or_insert_with(|| {
+                                phase(jp + jo - po + jp + ji - pi)
+                                    * lift(jo, ji, jp, po, pi, k)
+                                    * lift(po, pi, jh, jb, jk, k)
+                            });
+                            if fac == 0.0 {
+                                continue;
+                            }
+                            for &(rb, b_row, bw) in b_items {
+                                let fb = fac * bw;
+                                for &(ck, p_col, kv) in k_items {
+                                    gamma_z[(rb, ck)] += fb * kv * g_buf[p_col * n_brows + b_row];
+                                }
+                            }
+                        }
+                    }
+                }
+
+                for aq in dir_qspecs {
+                    let qspec = aq.qspec;
+                    let hkap = qspec.hole_kap;
+                    let tbl = &hctx.ip_tables[&hkap];
+                    let jp = qspec.j_pq as f64;
+                    let jh = j_from_kappa(hkap);
+                    let geom = TripleGeom::Particle { j_pq: qspec.j_pq, hole_kap: hkap };
+                    let eps_max = tbl.eps_max;
+                    for &(ba, ref b_col) in aq.b_axes {
+                        let jo = j_from_kappa(ba.kappa);
+                        let b_orbs = &cs.virt_by_kap[&ba.kappa];
+                        let po = 0.5 * f64::from(ba.j2_p);
+                        for &(ka, ref k_items) in &aq.active_k_axes {
+                            let fac = *factor_cache.entry((geom, ba, ka)).or_insert_with(|| {
+                                let ji = j_from_kappa(ka.kappa);
+                                if !triangle(jo, ji, k) {
+                                    return 0.0;
+                                }
+                                let pi = 0.5 * f64::from(ka.j2_p);
+                                phase(jp + jo - po + jp + ji - pi)
+                                    * lift(jo, ji, jp, po, pi, k)
+                                    * lift(po, pi, jh, jb, jk, k)
+                            });
+                            if fac == 0.0 {
+                                continue;
+                            }
+                            for b_leg in b_col.iter() {
+                                if b_leg.hole_radial != 0 {
+                                    continue;
+                                }
+                                let rb = b_orbs[b_leg.virt_radial];
+                                let e_b = wb - canonical_e3p(qspec.p, qspec.q, rb);
+                                if e_b > eps_max {
+                                    continue;
+                                }
+                                let b_tid = bra.triples[b_leg.index].triple;
+                                let fw = fac * b_leg.weight;
+                                let Some(lq) = bra_cache.get_l_q_dir(b_tid, hkap, tbl, true)?
+                                else {
+                                    continue;
+                                };
+                                for (ck, rq) in k_items {
+                                    let ov = lq.iter().zip(rq).map(|(&a, &b)| a * b).sum::<f64>();
+                                    gamma_z[(rb, *ck)] += fw * ov;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         Ok(Self {
             gamma_z,
             gamma_drive,
             hole_rho,
+            hole_rho_2p,
             delta_omega,
             requires_hole_response,
             inv_norm: 1.0,
@@ -2437,11 +4684,51 @@ impl DeaTransitionDensity {
         norm_bra_sq: f64,
         norm_ket_sq: f64,
     ) -> Result<Self> {
+        Self::between_with_bra_cache(
+            bra,
+            ket,
+            rank,
+            bra_root,
+            ket_root,
+            norm_bra_sq,
+            norm_ket_sq,
+            None,
+        )
+    }
+
+    /// Checked transition density reusing an immutable precomputed `BraFoldedCache` for `bra_root`.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn between_with_bra_cache(
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        rank: usize,
+        bra_root: &DeaRoot,
+        ket_root: &DeaRoot,
+        norm_bra_sq: f64,
+        norm_ket_sq: f64,
+        bra_cache: Option<&BraFoldedCache>,
+    ) -> Result<Self> {
+        let mut rho = Self::between_unnormalized_with_bra_cache(
+            bra, ket, rank, bra_root, ket_root, bra_cache,
+        )?;
+        rho.inv_norm = 1.0 / (norm_bra_sq * norm_ket_sq).sqrt();
+        Ok(rho)
+    }
+
+    /// Unnormalized checked transition density reusing an immutable `BraFoldedCache` for `bra_root`.
+    pub(crate) fn between_unnormalized_with_bra_cache(
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        rank: usize,
+        bra_root: &DeaRoot,
+        ket_root: &DeaRoot,
+        bra_cache: Option<&BraFoldedCache>,
+    ) -> Result<Self> {
         ensure!(bra_root.sector == (bra.j_tot, bra.parity), "DEA bra sector mismatch");
         ensure!(ket_root.sector == (ket.j_tot, ket.parity), "DEA ket sector mismatch");
         ensure!(bra_root.basis_key == bra.hbar.key, "DEA bra reference mismatch");
         ensure!(ket_root.basis_key == ket.hbar.key, "DEA ket reference mismatch");
-        let mut rho = Self::from_vectors_with_omegas(
+        Self::from_vectors_with_omegas(
             bra,
             ket,
             rank,
@@ -2449,9 +4736,8 @@ impl DeaTransitionDensity {
             &ket_root.right,
             bra_root.hole_omega,
             ket_root.hole_omega,
-        )?;
-        rho.inv_norm = 1.0 / (norm_bra_sq * norm_ket_sq).sqrt();
-        Ok(rho)
+            bra_cache,
+        )
     }
 
     /// Evaluate `<L_bra || Obar^(rank) || R_ket>` against a pre-dressed one-body operator.
@@ -2483,6 +4769,10 @@ impl DeaTransitionDensity {
             total += ip_op
                 .contract_hole_rho(&self.hole_rho, self.delta_omega)
                 .map_err(anyhow::Error::msg)?;
+            if !self.hole_rho_2p.is_empty() {
+                total +=
+                    ip_op.contract_hole_rho_2p(&self.hole_rho_2p).map_err(anyhow::Error::msg)?;
+            }
         }
         Ok(total * self.inv_norm)
     }
@@ -2523,6 +4813,9 @@ struct ParticleQLeg {
 }
 
 type ParticleQAxisLegs = Vec<(TripleAxis, Arc<[ParticleQLeg]>)>;
+type Term3AxisItems = Vec<(TripleAxis, Vec<(usize, usize, f64)>)>;
+type Term3DirectAxisItems = Vec<(TripleAxis, Vec<(usize, Vec<f64>)>)>;
+type Term3TrAxisItems = Vec<(TripleAxis, Vec<(usize, usize, usize, f64)>)>;
 
 /// Cached sorted per-sector `3p1h` particle-active index grouped by spectator `(p, q, j_pq, hole_kap)`
 /// for folded `Q-Q` (`4p2h`) active-`3p` spectator-`2h1p` overlaps.

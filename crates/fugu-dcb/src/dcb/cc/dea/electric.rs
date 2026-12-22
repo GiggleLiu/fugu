@@ -44,10 +44,50 @@ pub struct DeaElectric<'r, 'a> {
     right: Vec<f64>,
     /// Intermediate E1-allowed sectors `(J_int, sector)` with parity `pi_state ^ 1`.
     intermediates: Vec<(usize, DeaHamiltonian<'a>)>,
+    /// Precomputed `2p`-block eigendecompositions for shifted GMRES preconditioning.
+    int_pair_eigs: Vec<(Vec<f64>, colmat::Mat<f64>)>,
+    /// Last converged GMRES solutions per `(int_idx, sign_slot)` for warm-starting scans.
+    warm_x: Vec<[Option<Vec<f64>>; 2]>,
     /// Precomputed `omega`-independent `rhs` and `lhs` when `hole_context` is inactive.
     static_drives: Option<Vec<(Vec<f64>, Vec<f64>)>>,
     /// Dressed E1 operator (`rank = 1, parity = 1`) for `hole_context`-active evaluations.
     dipole_op: &'r DressedDeaOperator,
+    /// Immutable precomputed folded bra cache reused across all `omega_int` evaluations.
+    bra_cache: Option<super::operator::BraFoldedCache>,
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    timing: Option<DeaElectricTiming>,
+}
+
+#[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+#[derive(Default)]
+struct DeaElectricTiming {
+    j_state: usize,
+    n_calls: usize,
+    t_hole_s: f64,
+    t_apply_s: f64,
+    t_apply_t_s: f64,
+    t_gmres_s: f64,
+    total_matvecs: usize,
+}
+
+#[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+impl Drop for DeaElectric<'_, '_> {
+    fn drop(&mut self) {
+        if let Some(tm) = &self.timing {
+            if tm.n_calls > 0 {
+                eprintln!(
+                    "[DEA_TIMING] DeaElectric(J={}): calls={} matvecs={} hole={:.3}s apply={:.3}s apply_t={:.3}s gmres={:.3}s",
+                    tm.j_state,
+                    tm.n_calls,
+                    tm.total_matvecs,
+                    tm.t_hole_s,
+                    tm.t_apply_s,
+                    tm.t_apply_t_s,
+                    tm.t_gmres_s
+                );
+            }
+        }
+    }
 }
 
 impl<'r, 'a> DeaElectric<'r, 'a> {
@@ -65,7 +105,8 @@ impl<'r, 'a> DeaElectric<'r, 'a> {
             "DEA root sector mismatch"
         );
         ensure!(root.basis_key == state_sector.hbar.key, "DEA root reference mismatch");
-        let norm_sq = state_sector.folded_norm_sq(root)?;
+        let bra_cache = super::operator::BraFoldedCache::build_for_root(state_sector, root)?;
+        let norm_sq = state_sector.folded_norm_sq_with_bra_cache(root, bra_cache.as_ref())?;
         ensure!(norm_sq.is_finite() && norm_sq > 0.0, "invalid DEA folded norm squared {norm_sq}");
         let j_state = state_sector.j_tot;
         let pi_int = state_sector.parity ^ 1;
@@ -99,6 +140,10 @@ impl<'r, 'a> DeaElectric<'r, 'a> {
             None
         };
 
+        let int_pair_eigs: Vec<_> = intermediates.iter().map(|(_, sec)| sec.pair_eigen()).collect();
+        let warm_x: Vec<[Option<Vec<f64>>; 2]> =
+            (0..intermediates.len()).map(|_| [None, None]).collect();
+
         Ok(Self {
             e_state: root.energy,
             hole_omega: root.hole_omega,
@@ -107,8 +152,15 @@ impl<'r, 'a> DeaElectric<'r, 'a> {
             left: root.left.clone(),
             right: root.right.clone(),
             intermediates,
+            int_pair_eigs,
+            warm_x,
             static_drives,
             dipole_op,
+            bra_cache,
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            timing: std::env::var_os("FUGU_DEA_TIMING")
+                .is_some()
+                .then_some(DeaElectricTiming { j_state, ..Default::default() }),
         })
     }
 
@@ -125,7 +177,8 @@ impl<'r, 'a> DeaElectric<'r, 'a> {
             "DEA root sector mismatch"
         );
         ensure!(root.basis_key == state_sector.hbar.key, "DEA root reference mismatch");
-        let norm_sq = state_sector.folded_norm_sq(root)?;
+        let bra_cache = super::operator::BraFoldedCache::build_for_root(state_sector, root)?;
+        let norm_sq = state_sector.folded_norm_sq_with_bra_cache(root, bra_cache.as_ref())?;
         ensure!(norm_sq.is_finite() && norm_sq > 0.0, "invalid DEA folded norm squared {norm_sq}");
         let static_drives = if state_sector.hole_context().is_none() {
             let mut drives = Vec::with_capacity(intermediates.len());
@@ -139,16 +192,27 @@ impl<'r, 'a> DeaElectric<'r, 'a> {
         } else {
             None
         };
+        let int_pair_eigs: Vec<_> = intermediates.iter().map(|(_, sec)| sec.pair_eigen()).collect();
+        let warm_x: Vec<[Option<Vec<f64>>; 2]> =
+            (0..intermediates.len()).map(|_| [None, None]).collect();
+        let j_state = state_sector.j_tot;
         Ok(Self {
             e_state: root.energy,
             hole_omega: root.hole_omega,
             norm_sq,
-            j_state: state_sector.j_tot,
+            j_state,
             left: root.left.clone(),
             right: root.right.clone(),
             intermediates,
+            int_pair_eigs,
+            warm_x,
             static_drives,
             dipole_op,
+            bra_cache,
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            timing: std::env::var_os("FUGU_DEA_TIMING")
+                .is_some()
+                .then_some(DeaElectricTiming { j_state, ..Default::default() }),
         })
     }
 
@@ -166,40 +230,147 @@ impl<'r, 'a> DeaElectric<'r, 'a> {
         ensure!(omega.is_finite(), "non-finite frequency {omega}");
         let omega_int = self.e_state + sign * omega;
         let has_hole = self.hole_omega.is_some();
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let mut t_hole = 0.0_f64;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let mut t_apply = 0.0_f64;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let mut t_apply_t = 0.0_f64;
         let (rhs, lhs) = if let Some(drives) = &self.static_drives {
             (drives[int_idx].0.clone(), drives[int_idx].1.clone())
         } else {
-            let (_, int_sec) = &mut self.intermediates[int_idx];
             if has_hole {
-                int_sec.set_hole_energy(omega_int)?;
+                #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+                let t0 = self.timing.is_some().then(std::time::Instant::now);
+                self.intermediates[int_idx].1.set_hole_energy(omega_int)?;
+                #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+                if let Some(t0) = t0 {
+                    t_hole = t0.elapsed().as_secs_f64();
+                }
             }
-            let rhs = self.dipole_op.apply(
-                int_sec,
-                state_sector,
-                Some(omega_int),
-                self.hole_omega,
-                &self.right,
-            )?;
-            let lhs = self.dipole_op.apply_transpose(
-                state_sector,
-                int_sec,
-                self.hole_omega,
-                Some(omega_int),
-                &self.left,
-            )?;
+            let (_, int_sec) = &self.intermediates[int_idx];
+            #[cfg(not(target_arch = "wasm32"))]
+            let (rhs, lhs) = {
+                let (r_res, l_res) = rayon::join(
+                    || {
+                        #[cfg(any(test, feature = "benchmark-timing"))]
+                        let t0 = self.timing.is_some().then(std::time::Instant::now);
+                        let res = self.dipole_op.apply(
+                            int_sec,
+                            state_sector,
+                            Some(omega_int),
+                            self.hole_omega,
+                            &self.right,
+                        );
+                        #[cfg(any(test, feature = "benchmark-timing"))]
+                        let dt = t0.map_or(0.0, |t| t.elapsed().as_secs_f64());
+                        #[cfg(any(test, feature = "benchmark-timing"))]
+                        {
+                            (res, dt)
+                        }
+                        #[cfg(not(any(test, feature = "benchmark-timing")))]
+                        {
+                            res
+                        }
+                    },
+                    || {
+                        #[cfg(any(test, feature = "benchmark-timing"))]
+                        let t0 = self.timing.is_some().then(std::time::Instant::now);
+                        let res = self.dipole_op.apply_transpose_with_bra_cache(
+                            state_sector,
+                            int_sec,
+                            self.hole_omega,
+                            Some(omega_int),
+                            &self.left,
+                            self.bra_cache.as_ref(),
+                        );
+                        #[cfg(any(test, feature = "benchmark-timing"))]
+                        let dt = t0.map_or(0.0, |t| t.elapsed().as_secs_f64());
+                        #[cfg(any(test, feature = "benchmark-timing"))]
+                        {
+                            (res, dt)
+                        }
+                        #[cfg(not(any(test, feature = "benchmark-timing")))]
+                        {
+                            res
+                        }
+                    },
+                );
+                #[cfg(any(test, feature = "benchmark-timing"))]
+                {
+                    t_apply = r_res.1;
+                    t_apply_t = l_res.1;
+                    (r_res.0?, l_res.0?)
+                }
+                #[cfg(not(any(test, feature = "benchmark-timing")))]
+                {
+                    (r_res?, l_res?)
+                }
+            };
+            #[cfg(target_arch = "wasm32")]
+            let (rhs, lhs) = {
+                let rhs = self.dipole_op.apply(
+                    int_sec,
+                    state_sector,
+                    Some(omega_int),
+                    self.hole_omega,
+                    &self.right,
+                )?;
+                let lhs = self.dipole_op.apply_transpose_with_bra_cache(
+                    state_sector,
+                    int_sec,
+                    self.hole_omega,
+                    Some(omega_int),
+                    &self.left,
+                    self.bra_cache.as_ref(),
+                )?;
+                (rhs, lhs)
+            };
             (rhs, lhs)
         };
         let (_, int_sec) = &self.intermediates[int_idx];
-        let diag: Vec<f64> = int_sec.diagonal.iter().map(|&d| d - omega_int).collect();
+        let (evals_2p, evecs_2p) = &self.int_pair_eigs[int_idx];
+        let max_diag = int_sec
+            .diagonal
+            .iter()
+            .map(|&d| (d - omega_int).abs())
+            .fold(1.0_f64, f64::max)
+            .max(evals_2p.iter().map(|&d| (d - omega_int).abs()).fold(1.0_f64, f64::max));
         let neg_rhs: Vec<f64> = rhs.iter().map(|&v| -v).collect();
-        let x = solver::linear(&diag, &neg_rhs, tol, |v| {
-            let mut y = int_sec.apply(v);
-            for (yi, &vi) in y.iter_mut().zip(v) {
-                *yi -= omega_int * vi;
-            }
-            y
-        })?;
-        Ok(-solver::dot(&lhs, &x) / self.norm_sq)
+        let sign_slot = usize::from(sign >= 0.0);
+        let warm_guess = self.warm_x[int_idx][sign_slot].as_deref();
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let matvecs = std::cell::Cell::new(0usize);
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let t_gmres_0 = self.timing.is_some().then(std::time::Instant::now);
+        let x = solver::linear_preconditioned_with_guess(
+            &neg_rhs,
+            warm_guess,
+            tol,
+            max_diag,
+            |v| int_sec.precondition_shifted(evals_2p, evecs_2p, omega_int, v),
+            |v| {
+                #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+                matvecs.set(matvecs.get() + 1);
+                let mut y = int_sec.apply(v);
+                for (yi, &vi) in y.iter_mut().zip(v) {
+                    *yi -= omega_int * vi;
+                }
+                y
+            },
+        )?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        if let (Some(tm), Some(t0)) = (self.timing.as_mut(), t_gmres_0) {
+            tm.n_calls += 1;
+            tm.t_hole_s += t_hole;
+            tm.t_apply_s += t_apply;
+            tm.t_apply_t_s += t_apply_t;
+            tm.t_gmres_s += t0.elapsed().as_secs_f64();
+            tm.total_matvecs += matvecs.get();
+        }
+        let val = -solver::dot(&lhs, &x) / self.norm_sq;
+        self.warm_x[int_idx][sign_slot] = Some(x);
+        Ok(val)
     }
 
     /// Evaluate dynamic scalar (`alpha_0`) and tensor (`alpha_2`) polarizabilities in atomic units

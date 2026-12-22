@@ -102,11 +102,11 @@ impl Recoupling {
 
 #[derive(Clone, Copy)]
 pub(crate) struct PairState {
-    pub(in crate::dcb::ip_ccsd) i: usize,
-    pub(in crate::dcb::ip_ccsd) j: usize,
-    pub(in crate::dcb::ip_ccsd) p: usize,
-    pub(in crate::dcb::ip_ccsd) pair: usize,
-    pub(in crate::dcb::ip_ccsd) norm: f64,
+    pub(in crate::dcb) i: usize,
+    pub(in crate::dcb) j: usize,
+    pub(in crate::dcb) p: usize,
+    pub(in crate::dcb) pair: usize,
+    pub(in crate::dcb) norm: f64,
 }
 
 pub(in crate::dcb::ip_ccsd) struct Vertices<'a> {
@@ -292,6 +292,19 @@ impl IpMatrix {
     #[cfg(not(test))]
     fn build(cs: &CoulombSpace, cc: &CcsdCore, c: usize) -> Result<Self, String> {
         Self::build_inner(cs, cc, c)
+    }
+
+    pub(crate) fn build_with_triples_r1(
+        cs: &CoulombSpace,
+        cc_ta: &CcsdCore,
+        c: usize,
+        core_triples: Option<&crate::dcb::cc::triples::ip_spherical::IpCoreTriplesData>,
+    ) -> Result<Self, String> {
+        let mut mat = Self::build_inner(cs, cc_ta, c)?;
+        if let Some(ct) = core_triples {
+            ct.add_ip_direct_r1(&mat.singles, &mat.pairs, &mut mat.h);
+        }
+        Ok(mat)
     }
 
     fn build_inner(cs: &CoulombSpace, cc: &CcsdCore, c: usize) -> Result<Self, String> {
@@ -671,10 +684,14 @@ pub(crate) struct IpHoleSelfEnergy {
     /// Core orbital ids in this `kappa` channel (matching rows/cols of returned `n1 x n1` matrices).
     pub(crate) singles: Vec<usize>,
     /// `2h1p` CSF basis of this `kappa` channel for exact folded operator projections.
-    pub(in crate::dcb::ip_ccsd) pairs: Vec<PairState>,
+    pub(in crate::dcb) pairs: Vec<PairState>,
     /// Safe upper energy bound `eps_max` below the `2h1p` continuum threshold.
     pub(crate) eps_max: f64,
     pub(in crate::dcb::ip_ccsd) kernel: IpHoleKernel,
+    /// Static `H_{1h,1h}^{(T)(a)} - H_{1h,1h}^{(CCSD)}` shift (`None` for plain IP-CCSD).
+    sigma_static: Option<Mat<f64>>,
+    /// Interpolated `3h2p` `IP-EOM-CCSD(T)*` self-energy (`None` for plain IP-CCSD).
+    triples_3h2p: Option<crate::dcb::cc::triples::ip_spherical::IpTriples3h2pTable>,
 }
 
 #[allow(clippy::large_enum_variant)]
@@ -1303,9 +1320,8 @@ pub(in crate::dcb::ip_ccsd) fn build_arnoldi_self_energy(
 }
 
 impl IpHoleSelfEnergy {
-    /// Build the exact `1h -> 2h1p -> 1h` self-energy for the `kappa` channel of core orbital `c`.
-    pub(crate) fn build(cs: &CoulombSpace, cc: &CcsdCore, c: usize) -> Result<Self, String> {
-        let matrix = IpMatrix::build(cs, cc, c)?;
+    /// Build the exact `1h -> 2h1p -> 1h` self-energy from an assembled `IpMatrix`.
+    fn from_matrix(matrix: IpMatrix) -> Result<Self, String> {
         let n1 = matrix.singles.len();
         let dim = matrix.h.nrows();
         let n2 = dim - n1;
@@ -1315,6 +1331,8 @@ impl IpHoleSelfEnergy {
                 pairs: matrix.pairs,
                 eps_max: f64::INFINITY,
                 kernel: IpHoleKernel::Zero,
+                sigma_static: None,
+                triples_3h2p: None,
             });
         }
         let b = matrix.h.submatrix(0, n1, n1, n2).to_owned();
@@ -1328,6 +1346,16 @@ impl IpHoleSelfEnergy {
             if let Some((arn_eps_max, v_mat, spec)) =
                 build_arnoldi_self_energy(&b, &c_mat, &d, eps_max)
             {
+                if spec.poles.is_empty() {
+                    return Ok(Self {
+                        singles: matrix.singles,
+                        pairs: matrix.pairs,
+                        eps_max: arn_eps_max,
+                        kernel: IpHoleKernel::Zero,
+                        sigma_static: None,
+                        triples_3h2p: None,
+                    });
+                }
                 return Ok(Self {
                     singles: matrix.singles,
                     pairs: matrix.pairs,
@@ -1341,6 +1369,8 @@ impl IpHoleSelfEnergy {
                         u_mat: spec.u_mat,
                         u_inv: spec.u_inv,
                     },
+                    sigma_static: None,
+                    triples_3h2p: None,
                 });
             }
         }
@@ -1363,6 +1393,8 @@ impl IpHoleSelfEnergy {
                             u_mat: spec.u_mat,
                             u_inv: spec.u_inv,
                         },
+                        sigma_static: None,
+                        triples_3h2p: None,
                     });
                 }
             }
@@ -1372,7 +1404,247 @@ impl IpHoleSelfEnergy {
             pairs: matrix.pairs,
             eps_max,
             kernel: IpHoleKernel::Direct { b: Arc::new(b), c_mat: Arc::new(c_mat), d: Arc::new(d) },
+            sigma_static: None,
+            triples_3h2p: None,
         })
+    }
+
+    /// Build the exact `1h -> 2h1p -> 1h` self-energy for the `kappa` channel of core orbital `c`.
+    pub(crate) fn build(cs: &CoulombSpace, cc: &CcsdCore, c: usize) -> Result<Self, String> {
+        Self::from_matrix(IpMatrix::build_inner(cs, cc, c)?)
+    }
+
+    /// Build `IP-EOM-CCSD(T)(a)*` self-energies for every active core `kappa` channel uniformly.
+    /// Falls back transparently to plain `IpHoleSelfEnergy::build` when `< 3` active core
+    /// spin-orbitals are present (e.g. `Be^{2+}` `1s^2`).
+    #[cfg(test)]
+    pub(crate) fn build_all_with_triples(
+        cs: &CoulombSpace,
+        cc: &CcsdCore,
+    ) -> Result<BTreeMap<i32, Self>, String> {
+        Self::build_all_with_triples_checked(cs, cc, &|| Ok(())).map_err(|e| e.to_string())
+    }
+
+    /// Cancellation-aware variant of `build_all_with_triples`, invoking `check_cancel` before
+    /// core triples setup and before each core `kappa` channel.
+    pub(crate) fn build_all_with_triples_checked(
+        cs: &CoulombSpace,
+        cc: &CcsdCore,
+        check_cancel: &(dyn Fn() -> anyhow::Result<()> + Sync),
+    ) -> anyhow::Result<BTreeMap<i32, Self>> {
+        use crate::dcb::cc::triples::ip_spherical::{
+            solve_ip_core_triples, IpTriples3h2pTable, IpTriplesVertices,
+        };
+        check_cancel()?;
+        let core_so: usize =
+            cs.core_indices.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum();
+        if core_so < 3 {
+            let mut out = BTreeMap::new();
+            for (&kap, ids) in &cs.core_by_kap {
+                check_cancel()?;
+                out.insert(kap, Self::build(cs, cc, ids[0]).map_err(anyhow::Error::msg)?);
+            }
+            return Ok(out);
+        }
+        let core_triples = solve_ip_core_triples(cs, cc)
+            .map_err(anyhow::Error::msg)?
+            .expect("core_so >= 3 must produce IpCoreTriplesData");
+        check_cancel()?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let t0 = std::env::var_os("FUGU_DEA_TIMING").is_some().then(std::time::Instant::now);
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let mut t_mark = t0;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        if t0.is_some() {
+            eprintln!("[DEA_TIMING] ip_triples: solve_ip_core_triples done");
+        }
+        let cc_ta = cc.with_triples_dressing(cs, &core_triples.scalar_basis, &core_triples.dt);
+        let verts = IpTriplesVertices::new(cs, &cc_ta);
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        if let Some(tp) = t_mark.as_mut() {
+            let now = std::time::Instant::now();
+            eprintln!(
+                "[DEA_TIMING] ip_triples: with_triples_dressing + IpTriplesVertices: {:.3} s",
+                now.duration_since(*tp).as_secs_f64()
+            );
+            *tp = now;
+        }
+
+        let build_one = |(&kap, ids): (&i32, &Vec<usize>)| -> anyhow::Result<(i32, Self)> {
+            check_cancel()?;
+            let c0 = ids[0];
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            let t_ch = std::time::Instant::now();
+            let m_ta = IpMatrix::build_with_triples_r1(cs, &cc_ta, c0, Some(&core_triples))
+                .map_err(anyhow::Error::msg)?;
+            let n1 = m_ta.singles.len();
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            let (n2, dt_mat) = (m_ta.pairs.len(), t_ch.elapsed().as_secs_f64());
+            // Compute static `H_{1h,1h}^{(T)(a)} - H_{1h,1h}^{(CCSD)}` shift using exact
+            // `f_ca_bar` differences (zero cost).
+            let mut pos = vec![0usize; cs.orbs.len()];
+            for (idx, &cid) in cs.core_indices.iter().enumerate() {
+                pos[cid] = idx;
+            }
+            let nc = cs.core_indices.len();
+            let sigma_static = Mat::from_fn(n1, n1, |r, c| {
+                let (i, x) = (m_ta.singles[r], m_ta.singles[c]);
+                let f_cc = cc.hbar.f_ca_bar[pos[x] * nc + pos[i]]
+                    + if x == i { cs.orbs[x].energy_au } else { 0.0 };
+                m_ta.h[(r, c)] - (-f_cc)
+            });
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            let t_fm = std::time::Instant::now();
+            let mut tbl = Self::from_matrix(m_ta).map_err(anyhow::Error::msg)?;
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            let dt_fm = t_fm.elapsed().as_secs_f64();
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            let t_3h = std::time::Instant::now();
+            let t3_tbl =
+                IpTriples3h2pTable::build(&verts, kap, &tbl).map_err(anyhow::Error::msg)?;
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            if t0.is_some() {
+                let kind = match tbl.spectral_basis() {
+                    Some((m, _)) => format!("Spectral({m})"),
+                    None if tbl.is_zero() => "Zero".to_string(),
+                    None => "Direct".to_string(),
+                };
+                eprintln!(
+                    "[DEA_TIMING] ip_triples ch kap={kap} n1={n1} n2={n2} {kind}: mat={dt_mat:.3}s from_mat={dt_fm:.3}s t3h2p={:.3}s",
+                    t_3h.elapsed().as_secs_f64()
+                );
+            }
+            tbl.sigma_static = Some(sigma_static);
+            tbl.triples_3h2p = Some(t3_tbl);
+            Ok((kap, tbl))
+        };
+
+        // Iterate channels sequentially so `eval_ip_triples_star_batch`'s inner
+        // `virt_groups.par_iter()` saturates all cores without nested rayon contention.
+        let out: anyhow::Result<BTreeMap<i32, Self>> =
+            cs.core_by_kap.iter().map(build_one).collect();
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        if let Some(tp) = t_mark {
+            eprintln!(
+                "[DEA_TIMING] ip_triples: IpMatrix + IpTriples3h2pTable ({} channels): {:.3} s",
+                cs.core_by_kap.len(),
+                tp.elapsed().as_secs_f64()
+            );
+        }
+        out
+    }
+
+    pub(crate) fn has_triples(&self) -> bool {
+        self.sigma_static.is_some() || self.triples_3h2p.is_some()
+    }
+
+    /// Evaluate the omega-independent `IP-EOM-CCSD(T)(a)*` shift (`sigma_static + triples_3h2p(eps_ref)`)
+    /// or `None` for plain `IP-EOM-CCSD`.
+    pub(crate) fn eval_static_triples_shift(&self, eps_ref: f64) -> Option<Mat<f64>> {
+        if !self.has_triples() {
+            return None;
+        }
+        let n1 = self.singles.len();
+        let mut out = self.sigma_static.clone().unwrap_or_else(|| Mat::zeros(n1, n1));
+        if let Some(t3) = &self.triples_3h2p {
+            let s3 = t3.eval(eps_ref);
+            for c in 0..n1 {
+                for r in 0..n1 {
+                    out[(r, c)] += s3[(r, c)];
+                }
+            }
+        }
+        Some(out)
+    }
+
+    /// Evaluate `L(eps_c) = B (eps_c I - D)^{-1}` (`n1 x n2`, real) for `IpTriples3h2pTable`.
+    pub(in crate::dcb) fn eval_left_b_resolvent(&self, eps: f64) -> Result<Mat<f64>, String> {
+        if !eps.is_finite() {
+            return Err(format!("non-finite IP left B resolvent evaluation point eps={eps}"));
+        }
+        let n1 = self.singles.len();
+        let n2 = self.pairs.len();
+        let eps_c = eps.min(self.eps_max);
+        match &self.kernel {
+            IpHoleKernel::Zero => Ok(Mat::zeros(n1, n2)),
+            IpHoleKernel::Spectral { poles, b_tilde, v_basis, u_inv, .. } => {
+                let m = poles.len();
+                let ec = colmat::c64::new(eps_c, 0.0);
+                let lb_tilde = Mat::from_fn(n1, m, |r, k| b_tilde[(r, k)] / (ec - poles[k]));
+                let l_m = crate::linalg::matmul_c64(&lb_tilde, u_inv);
+                let l_re = Mat::from_fn(n1, m, |r, c| l_m[(r, c)].re);
+                Ok(match v_basis {
+                    Some(v) => crate::linalg::matmul_tr_b(&l_re, v),
+                    None => l_re,
+                })
+            }
+            IpHoleKernel::Direct { b, d, .. } => direct_ip_resolvent_left(b, d, eps_c)
+                .ok_or_else(|| format!("direct IP left B resolvent failed at eps={eps_c:.6} Ha")),
+        }
+    }
+
+    #[cfg(test)]
+    pub(in crate::dcb) fn from_arnoldi_for_test(
+        cs: &CoulombSpace,
+        cc: &CcsdCore,
+        c: usize,
+    ) -> Result<Self, String> {
+        let matrix = IpMatrix::build_inner(cs, cc, c)?;
+        let n1 = matrix.singles.len();
+        let dim = matrix.h.nrows();
+        let n2 = dim - n1;
+        if n2 == 0 {
+            return Ok(Self {
+                singles: matrix.singles,
+                pairs: matrix.pairs,
+                eps_max: f64::INFINITY,
+                kernel: IpHoleKernel::Zero,
+                sigma_static: None,
+                triples_3h2p: None,
+            });
+        }
+        let b = matrix.h.submatrix(0, n1, n1, n2).to_owned();
+        let c_mat = matrix.h.submatrix(n1, 0, n2, n1).to_owned();
+        let d = matrix.h.submatrix(n1, n1, n2, n2).to_owned();
+        let max_1h_diag = (0..n1).map(|i| matrix.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+        let eps_max = ip_resolvent_eps_max(max_1h_diag, &d)?;
+        let (arn_eps_max, v_mat, spec) = build_arnoldi_self_energy(&b, &c_mat, &d, eps_max)
+            .ok_or_else(|| "Block-Arnoldi did not converge in from_arnoldi_for_test".to_string())?;
+        Ok(Self {
+            singles: matrix.singles,
+            pairs: matrix.pairs,
+            eps_max: arn_eps_max,
+            kernel: IpHoleKernel::Spectral {
+                poles: spec.poles,
+                residues: spec.residues,
+                b_tilde: spec.b_tilde,
+                c_tilde: spec.c_tilde,
+                v_basis: Some(v_mat),
+                u_mat: spec.u_mat,
+                u_inv: spec.u_inv,
+            },
+            sigma_static: None,
+            triples_3h2p: None,
+        })
+    }
+
+    #[cfg(test)]
+    pub(in crate::dcb) fn from_direct(
+        singles: Vec<usize>,
+        pairs: Vec<PairState>,
+        eps_max: f64,
+        b: Mat<f64>,
+        c_mat: Mat<f64>,
+        d: Mat<f64>,
+    ) -> Self {
+        Self {
+            singles,
+            pairs,
+            eps_max,
+            kernel: IpHoleKernel::Direct { b: Arc::new(b), c_mat: Arc::new(c_mat), d: Arc::new(d) },
+            sigma_static: None,
+            triples_3h2p: None,
+        }
     }
 
     /// Evaluate the `n1 x n1` hole self-energy matrix `Sigma_kappa(eps)`.
@@ -1466,6 +1738,657 @@ impl IpHoleSelfEnergy {
             ));
         }
         Ok((sig, dsig))
+    }
+
+    /// Evaluate the right `2h1p` resolvent `R = (eps_c I - D)^{-1} C` and its negative derivative
+    /// `dR = (eps_c I - D)^{-2} C` (each `n2 x n1`, real) at the clamped point
+    /// `eps_c = eps.min(self.eps_max)`.
+    pub(in crate::dcb) fn eval_right_resolvent(
+        &self,
+        eps: f64,
+    ) -> Result<(Mat<f64>, Mat<f64>), String> {
+        if !eps.is_finite() {
+            return Err(format!("non-finite IP resolvent evaluation point eps={eps}"));
+        }
+        let n1 = self.singles.len();
+        let n2 = self.pairs.len();
+        let eps_c = eps.min(self.eps_max);
+        let (r_mat, dr_mat) =
+            match &self.kernel {
+                IpHoleKernel::Zero => (Mat::zeros(n2, n1), Mat::zeros(n2, n1)),
+                IpHoleKernel::Spectral { poles, c_tilde, v_basis, u_mat, .. } => {
+                    let m = poles.len();
+                    let ec = colmat::c64::new(eps_c, 0.0);
+                    let rc_tilde = Mat::from_fn(m, n1, |k, c| c_tilde[(k, c)] / (ec - poles[k]));
+                    let drc_tilde = Mat::from_fn(m, n1, |k, c| {
+                        c_tilde[(k, c)] / ((ec - poles[k]) * (ec - poles[k]))
+                    });
+                    let rc_m = crate::linalg::matmul_c64(u_mat, &rc_tilde);
+                    let drc_m = crate::linalg::matmul_c64(u_mat, &drc_tilde);
+                    let r_re = Mat::from_fn(m, n1, |r, c| rc_m[(r, c)].re);
+                    let dr_re = Mat::from_fn(m, n1, |r, c| drc_m[(r, c)].re);
+                    match v_basis {
+                        Some(v) => {
+                            (crate::linalg::matmul(v, &r_re), crate::linalg::matmul(v, &dr_re))
+                        }
+                        None => (r_re, dr_re),
+                    }
+                }
+                IpHoleKernel::Direct { c_mat, d, .. } => {
+                    let shifted = Mat::from_fn(n2, n2, |r, col| {
+                        if r == col {
+                            eps_c - d[(r, col)]
+                        } else {
+                            -d[(r, col)]
+                        }
+                    });
+                    let lu = crate::linalg::LuFactor::new(&shifted);
+                    let x = lu.solve_mat(c_mat).ok_or_else(|| {
+                        format!("direct IP right resolvent failed at eps={eps_c:.6} Ha")
+                    })?;
+                    let y = lu.solve_mat(&x).ok_or_else(|| {
+                        format!("direct IP right resolvent^2 failed at eps={eps_c:.6} Ha")
+                    })?;
+                    (x, y)
+                }
+            };
+        Ok((r_mat, dr_mat))
+    }
+
+    /// Evaluate the exact `O(m)` spectral/Arnoldi projection `L_Q = l_q * (eps_c I - D)^{-1}`
+    /// (length `n2`) for a row vector `l_q` of length `n2` in `2h1p` coordinates at
+    /// `eps_c = eps.min(self.eps_max)`.
+    pub(in crate::dcb) fn eval_left_resolvent_row(
+        &self,
+        l_q: &[f64],
+        eps: f64,
+    ) -> Result<Vec<f64>, String> {
+        if !eps.is_finite() {
+            return Err(format!("non-finite IP left resolvent evaluation point eps={eps}"));
+        }
+        let n2 = self.pairs.len();
+        if l_q.len() != n2 {
+            return Err(format!(
+                "eval_left_resolvent_row dimension mismatch: got {}, expected {n2}",
+                l_q.len()
+            ));
+        }
+        let eps_c = eps.min(self.eps_max);
+        let out = match &self.kernel {
+            IpHoleKernel::Zero => vec![0.0; n2],
+            IpHoleKernel::Spectral { poles, v_basis, u_mat, u_inv, .. } => {
+                let m = poles.len();
+                let l_m = match v_basis {
+                    Some(v) => {
+                        let mut projected = vec![0.0; m];
+                        for col in 0..m {
+                            let mut s = 0.0;
+                            for r in 0..n2 {
+                                s += l_q[r] * v[(r, col)];
+                            }
+                            projected[col] = s;
+                        }
+                        projected
+                    }
+                    None => l_q.to_vec(),
+                };
+                let mut l_u = vec![colmat::c64::new(0.0, 0.0); m];
+                for k in 0..m {
+                    let mut s = colmat::c64::new(0.0, 0.0);
+                    for r in 0..m {
+                        s += colmat::c64::new(l_m[r], 0.0) * u_mat[(r, k)];
+                    }
+                    l_u[k] = s / (colmat::c64::new(eps_c, 0.0) - poles[k]);
+                }
+                let mut out_m = vec![0.0; m];
+                for c in 0..m {
+                    let mut s = colmat::c64::new(0.0, 0.0);
+                    for k in 0..m {
+                        s += l_u[k] * u_inv[(k, c)];
+                    }
+                    out_m[c] = s.re;
+                }
+                match v_basis {
+                    Some(v) => {
+                        let mut full = vec![0.0; n2];
+                        for col in 0..m {
+                            let wc = out_m[col];
+                            if wc != 0.0 {
+                                for r in 0..n2 {
+                                    full[r] += v[(r, col)] * wc;
+                                }
+                            }
+                        }
+                        full
+                    }
+                    None => out_m,
+                }
+            }
+            IpHoleKernel::Direct { d, .. } => {
+                let b = Mat::from_fn(1, n2, |_, c| l_q[c]);
+                let x = direct_ip_resolvent_left(&b, d, eps_c).ok_or_else(|| {
+                    format!("direct IP left resolvent failed at eps={eps_c:.6} Ha")
+                })?;
+                (0..n2).map(|c| x[(0, c)]).collect()
+            }
+        };
+        Ok(out)
+    }
+
+    pub(in crate::dcb) fn is_zero(&self) -> bool {
+        match &self.kernel {
+            IpHoleKernel::Zero => true,
+            IpHoleKernel::Spectral { poles, .. } => poles.is_empty(),
+            IpHoleKernel::Direct { .. } => false,
+        }
+    }
+
+    /// Return `(m, v_basis)` for `IpHoleKernel::Spectral`, or `None` for `Zero` / `Direct`.
+    pub(in crate::dcb) fn spectral_basis(&self) -> Option<(usize, Option<&Mat<f64>>)> {
+        match &self.kernel {
+            IpHoleKernel::Spectral { poles, v_basis, .. } if !poles.is_empty() => {
+                Some((poles.len(), v_basis.as_ref()))
+            }
+            _ => None,
+        }
+    }
+
+    /// Return `(poles, c_tilde)` for `IpHoleKernel::Spectral`, or `None` for `Zero` / `Direct`.
+    pub(in crate::dcb) fn spectral_poles_and_c_tilde(
+        &self,
+    ) -> Option<(&[colmat::c64], &Mat<colmat::c64>)> {
+        match &self.kernel {
+            IpHoleKernel::Spectral { poles, c_tilde, .. } if !poles.is_empty() => {
+                Some((poles.as_slice(), c_tilde))
+            }
+            _ => None,
+        }
+    }
+
+    /// Lift a spectral left eigenbasis row `lt` (`L_tilde`, length `m`) back to full `2h1p`
+    /// coordinates (`L_Q = Re[lt * U^{-1}] * V^T`, length `n2`).
+    pub(in crate::dcb) fn lift_spectral_left_tilde_to_q(&self, lt: &[colmat::c64]) -> Vec<f64> {
+        let n2 = self.pairs.len();
+        match &self.kernel {
+            IpHoleKernel::Spectral { v_basis, u_inv, .. } => {
+                let m = u_inv.nrows();
+                debug_assert_eq!(lt.len(), m);
+                let mut out_m = vec![0.0_f64; m];
+                for c in 0..m {
+                    let mut s = colmat::c64::new(0.0, 0.0);
+                    for k in 0..m {
+                        s += lt[k] * u_inv[(k, c)];
+                    }
+                    out_m[c] = s.re;
+                }
+                match v_basis {
+                    Some(v) => {
+                        let mut full = vec![0.0_f64; n2];
+                        for col in 0..m {
+                            let wc = out_m[col];
+                            if wc != 0.0 {
+                                for r in 0..n2 {
+                                    full[r] += v[(r, col)] * wc;
+                                }
+                            }
+                        }
+                        full
+                    }
+                    None => out_m,
+                }
+            }
+            _ => vec![0.0_f64; n2],
+        }
+    }
+
+    /// Compute the real Krylov-projected right resolvent batch `R_m` (`m x (eps_list.len() * n1)`)
+    /// where block `j` equals `Re[ U_m * (C_tilde / (eps_c[j] - poles)) ]`.
+    pub(in crate::dcb) fn eval_spectral_right_batch_m(&self, eps_list: &[f64]) -> Option<Mat<f64>> {
+        let IpHoleKernel::Spectral { poles, c_tilde, u_mat, .. } = &self.kernel else {
+            return None;
+        };
+        let m = poles.len();
+        let n1 = self.singles.len();
+        let k_eps = eps_list.len();
+        if m == 0 || k_eps == 0 {
+            return Some(Mat::zeros(m, k_eps * n1));
+        }
+        let mut rhs = Mat::<colmat::c64>::zeros(m, k_eps * n1);
+        for (j, &eps) in eps_list.iter().enumerate() {
+            let ec = colmat::c64::new(eps.min(self.eps_max), 0.0);
+            let off = j * n1;
+            for mu in 0..m {
+                let inv = colmat::c64::new(1.0, 0.0) / (ec - poles[mu]);
+                for c in 0..n1 {
+                    rhs[(mu, off + c)] = c_tilde[(mu, c)] * inv;
+                }
+            }
+        }
+        let prod = crate::linalg::matmul_c64(u_mat, &rhs);
+        Some(Mat::from_fn(m, k_eps * n1, |r, c| prod[(r, c)].re))
+    }
+
+    /// Compute `L_tilde[nu] = (u_m * U_m)[nu] / (eps.min(eps_max) - poles[nu])` for `Spectral`.
+    pub(in crate::dcb) fn eval_spectral_left_tilde(
+        &self,
+        u_m: &[f64],
+        eps: f64,
+    ) -> Option<Vec<colmat::c64>> {
+        let IpHoleKernel::Spectral { poles, u_mat, .. } = &self.kernel else {
+            return None;
+        };
+        let m = poles.len();
+        let ec = colmat::c64::new(eps.min(self.eps_max), 0.0);
+        let mut out = vec![colmat::c64::new(0.0, 0.0); m];
+        for nu in 0..m {
+            let mut s = colmat::c64::new(0.0, 0.0);
+            for r in 0..m {
+                let ur = u_m[r];
+                if ur != 0.0 {
+                    s += colmat::c64::new(ur, 0.0) * u_mat[(r, nu)];
+                }
+            }
+            out[nu] = s / (ec - poles[nu]);
+        }
+        Some(out)
+    }
+
+    /// Batched `eval_spectral_left_tilde` evaluated via `matmul_c64` in chunks of 256 rows.
+    pub(in crate::dcb) fn eval_spectral_left_tilde_batch(
+        &self,
+        u_rows: &[&[f64]],
+        eps_list: &[f64],
+    ) -> Option<Vec<Vec<colmat::c64>>> {
+        let IpHoleKernel::Spectral { poles, u_mat, .. } = &self.kernel else {
+            return None;
+        };
+        if u_rows.is_empty() {
+            return Some(Vec::new());
+        }
+        debug_assert_eq!(u_rows.len(), eps_list.len());
+        let m = poles.len();
+        let mut out = Vec::with_capacity(u_rows.len());
+        const CHUNK: usize = 256;
+        for start in (0..u_rows.len()).step_by(CHUNK) {
+            let end = (start + CHUNK).min(u_rows.len());
+            let k = end - start;
+            let u_c = Mat::from_fn(k, m, |r, c| colmat::c64::new(u_rows[start + r][c], 0.0));
+            let prod = crate::linalg::matmul_c64(&u_c, u_mat);
+            for r in 0..k {
+                let ec = colmat::c64::new(eps_list[start + r].min(self.eps_max), 0.0);
+                let mut row = Vec::with_capacity(m);
+                for nu in 0..m {
+                    row.push(prod[(r, nu)] / (ec - poles[nu]));
+                }
+                out.push(row);
+            }
+        }
+        Some(out)
+    }
+
+    /// Compute `R_tilde[mu] = (C_tilde * r3_local)[mu] / (eps.min(eps_max) - poles[mu])` for `Spectral`.
+    pub(in crate::dcb) fn eval_spectral_right_tilde(
+        &self,
+        r3_local: &[f64],
+        eps: f64,
+    ) -> Option<Vec<colmat::c64>> {
+        let IpHoleKernel::Spectral { poles, c_tilde, .. } = &self.kernel else {
+            return None;
+        };
+        let m = poles.len();
+        let n1 = r3_local.len();
+        let ec = colmat::c64::new(eps.min(self.eps_max), 0.0);
+        let mut out = vec![colmat::c64::new(0.0, 0.0); m];
+        for mu in 0..m {
+            let mut s = colmat::c64::new(0.0, 0.0);
+            for c in 0..n1 {
+                let rc = r3_local[c];
+                if rc != 0.0 {
+                    s += c_tilde[(mu, c)] * colmat::c64::new(rc, 0.0);
+                }
+            }
+            out[mu] = s / (ec - poles[mu]);
+        }
+        Some(out)
+    }
+
+    /// Compute `Re[ sum_nu (u_m * U_m)[nu] * (C_tilde * r3_local)[nu] / (eps - poles[nu])^2 ]`.
+    pub(in crate::dcb) fn eval_spectral_overlap_m(
+        &self,
+        u_m: &[f64],
+        r3_local: &[f64],
+        eps: f64,
+    ) -> Option<f64> {
+        let IpHoleKernel::Spectral { poles, c_tilde, u_mat, .. } = &self.kernel else {
+            return None;
+        };
+        let m = poles.len();
+        let n1 = r3_local.len();
+        let ec = colmat::c64::new(eps, 0.0);
+        let mut total = 0.0_f64;
+        for nu in 0..m {
+            let mut lu = colmat::c64::new(0.0, 0.0);
+            for r in 0..m {
+                let ur = u_m[r];
+                if ur != 0.0 {
+                    lu += colmat::c64::new(ur, 0.0) * u_mat[(r, nu)];
+                }
+            }
+            let mut cr = colmat::c64::new(0.0, 0.0);
+            for c in 0..n1 {
+                let rc = r3_local[c];
+                if rc != 0.0 {
+                    cr += c_tilde[(nu, c)] * colmat::c64::new(rc, 0.0);
+                }
+            }
+            let inv = colmat::c64::new(1.0, 0.0) / (ec - poles[nu]);
+            total += (lu * cr * inv * inv).re;
+        }
+        Some(total)
+    }
+
+    /// Map a batch of complex `L_tilde` adjoint vectors `v_rows` (len `m`) back to real `w_m`
+    /// vectors in the `V_m` basis such that `dot(u_m, w_m) == Re[ sum_nu (u_m * U_m)[nu] * v_tilde[nu] / (eps_c - poles[nu]) ]`,
+    /// evaluated via `matmul_c64` in chunks of 256 columns.
+    pub(in crate::dcb) fn eval_spectral_left_adjoint_m_batch(
+        &self,
+        v_rows: &[&[colmat::c64]],
+        eps_list: &[f64],
+    ) -> Option<Vec<Vec<f64>>> {
+        let IpHoleKernel::Spectral { poles, u_mat, .. } = &self.kernel else {
+            return None;
+        };
+        if v_rows.is_empty() {
+            return Some(Vec::new());
+        }
+        debug_assert_eq!(v_rows.len(), eps_list.len());
+        let m = poles.len();
+        let mut out = Vec::with_capacity(v_rows.len());
+        const CHUNK: usize = 256;
+        for start in (0..v_rows.len()).step_by(CHUNK) {
+            let end = (start + CHUNK).min(v_rows.len());
+            let k = end - start;
+            let mut scaled = Mat::<colmat::c64>::zeros(m, k);
+            for c in 0..k {
+                let ec = colmat::c64::new(eps_list[start + c].min(self.eps_max), 0.0);
+                let v = v_rows[start + c];
+                for nu in 0..m {
+                    scaled[(nu, c)] = v[nu] / (ec - poles[nu]);
+                }
+            }
+            let prod = crate::linalg::matmul_c64(u_mat, &scaled);
+            for c in 0..k {
+                let mut row = Vec::with_capacity(m);
+                for r in 0..m {
+                    row.push(prod[(r, c)].re);
+                }
+                out.push(row);
+            }
+        }
+        Some(out)
+    }
+
+    /// Evaluate the full right `2h1p` vector `R_Q = (eps_c I - D)^{-1} C * r3_local` (for `Direct`).
+    pub(in crate::dcb) fn eval_direct_right_vec(
+        &self,
+        r3_local: &[f64],
+        eps: f64,
+    ) -> Result<Vec<f64>, String> {
+        let (r_mat, _) = self.eval_right_resolvent(eps)?;
+        let n2 = r_mat.nrows();
+        let n1 = r_mat.ncols();
+        let mut out = vec![0.0_f64; n2];
+        for c in 0..n1 {
+            let rc = r3_local[c];
+            if rc != 0.0 {
+                for r in 0..n2 {
+                    out[r] += r_mat[(r, c)] * rc;
+                }
+            }
+        }
+        Ok(out)
+    }
+
+    /// Solve `(eps_c I - D) x = w_q` (column resolvent for `Direct` and mixed `Spectral` adjoints).
+    pub(in crate::dcb) fn eval_right_resolvent_col(
+        &self,
+        w_q: &[f64],
+        eps: f64,
+    ) -> Result<Vec<f64>, String> {
+        if !eps.is_finite() {
+            return Err(format!("non-finite IP right resolvent evaluation point eps={eps}"));
+        }
+        let n2 = self.pairs.len();
+        if w_q.len() != n2 {
+            return Err(format!(
+                "eval_right_resolvent_col dimension mismatch: got {}, expected {n2}",
+                w_q.len()
+            ));
+        }
+        let eps_c = eps.min(self.eps_max);
+        let out =
+            match &self.kernel {
+                IpHoleKernel::Zero => vec![0.0; n2],
+                IpHoleKernel::Spectral { poles, v_basis, u_mat, u_inv, .. } => {
+                    let m = poles.len();
+                    let w_m = match v_basis {
+                        Some(v) => {
+                            let mut proj = vec![0.0; m];
+                            for col in 0..m {
+                                let mut s = 0.0;
+                                for r in 0..n2 {
+                                    let wr = w_q[r];
+                                    if wr != 0.0 {
+                                        s += v[(r, col)] * wr;
+                                    }
+                                }
+                                proj[col] = s;
+                            }
+                            proj
+                        }
+                        None => w_q.to_vec(),
+                    };
+                    let ec = colmat::c64::new(eps_c, 0.0);
+                    let mut u_inv_w = vec![colmat::c64::new(0.0, 0.0); m];
+                    for k in 0..m {
+                        let mut s = colmat::c64::new(0.0, 0.0);
+                        for c in 0..m {
+                            let wc = w_m[c];
+                            if wc != 0.0 {
+                                s += u_inv[(k, c)] * colmat::c64::new(wc, 0.0);
+                            }
+                        }
+                        u_inv_w[k] = s / (ec - poles[k]);
+                    }
+                    let mut out_m = vec![0.0; m];
+                    for r in 0..m {
+                        let mut s = colmat::c64::new(0.0, 0.0);
+                        for k in 0..m {
+                            s += u_mat[(r, k)] * u_inv_w[k];
+                        }
+                        out_m[r] = s.re;
+                    }
+                    match v_basis {
+                        Some(v) => {
+                            let mut full = vec![0.0; n2];
+                            for col in 0..m {
+                                let wc = out_m[col];
+                                if wc != 0.0 {
+                                    for r in 0..n2 {
+                                        full[r] += v[(r, col)] * wc;
+                                    }
+                                }
+                            }
+                            full
+                        }
+                        None => out_m,
+                    }
+                }
+                IpHoleKernel::Direct { d, .. } => {
+                    let shifted = Mat::from_fn(n2, n2, |r, col| {
+                        if r == col {
+                            eps_c - d[(r, col)]
+                        } else {
+                            -d[(r, col)]
+                        }
+                    });
+                    let rhs = colmat::Col::from_fn(n2, |r| w_q[r]);
+                    let x = crate::linalg::LuFactor::new(&shifted).solve_vec(&rhs).ok_or_else(
+                        || format!("direct IP right resolvent col failed at eps={eps_c:.6} Ha"),
+                    )?;
+                    (0..n2).map(|r| x[r]).collect()
+                }
+            };
+        Ok(out)
+    }
+
+    /// Solve `(eps_c I - D) x = w_q` in the projected `m`-dimensional eigenbasis for `Spectral`
+    /// kernels (returning length `m` for `scatter_q_proj_to_2p`), or full `n2` for `Direct`.
+    pub(in crate::dcb) fn eval_right_resolvent_proj_m(
+        &self,
+        w_q: &[f64],
+        eps: f64,
+    ) -> Result<Vec<f64>, String> {
+        if !eps.is_finite() {
+            return Err(format!("non-finite IP right resolvent evaluation point eps={eps}"));
+        }
+        let n2 = self.pairs.len();
+        if w_q.len() != n2 {
+            return Err(format!(
+                "eval_right_resolvent_proj_m dimension mismatch: got {}, expected {n2}",
+                w_q.len()
+            ));
+        }
+        let eps_c = eps.min(self.eps_max);
+        match &self.kernel {
+            IpHoleKernel::Zero => Ok(Vec::new()),
+            IpHoleKernel::Spectral { poles, v_basis, u_mat, u_inv, .. } => {
+                let m = poles.len();
+                let w_m = match v_basis {
+                    Some(v) => {
+                        let mut proj = vec![0.0_f64; m];
+                        for col in 0..m {
+                            let mut s = 0.0;
+                            for r in 0..n2 {
+                                let wr = w_q[r];
+                                if wr != 0.0 {
+                                    s += v[(r, col)] * wr;
+                                }
+                            }
+                            proj[col] = s;
+                        }
+                        proj
+                    }
+                    None => w_q.to_vec(),
+                };
+                let ec = colmat::c64::new(eps_c, 0.0);
+                let mut u_inv_w = vec![colmat::c64::new(0.0, 0.0); m];
+                for k in 0..m {
+                    let mut s = colmat::c64::new(0.0, 0.0);
+                    for c in 0..m {
+                        let wc = w_m[c];
+                        if wc != 0.0 {
+                            s += u_inv[(k, c)] * colmat::c64::new(wc, 0.0);
+                        }
+                    }
+                    u_inv_w[k] = s / (ec - poles[k]);
+                }
+                let mut out_m = vec![0.0_f64; m];
+                for r in 0..m {
+                    let mut s = colmat::c64::new(0.0, 0.0);
+                    for k in 0..m {
+                        s += u_mat[(r, k)] * u_inv_w[k];
+                    }
+                    out_m[r] = s.re;
+                }
+                Ok(out_m)
+            }
+            IpHoleKernel::Direct { .. } => self.eval_right_resolvent_col(w_q, eps),
+        }
+    }
+
+    /// Evaluate `c_vec = C^T * w_q` (for `Direct` and mixed `Spectral` transpose of `R_Q = (eps - D)^{-1} C * r3`).
+    pub(in crate::dcb) fn eval_direct_c_transpose_vec(&self, w_q: &[f64]) -> Vec<f64> {
+        let n1 = self.singles.len();
+        match &self.kernel {
+            IpHoleKernel::Direct { c_mat, .. } => {
+                let n2 = c_mat.nrows();
+                let mut out = vec![0.0_f64; n1];
+                for c in 0..n1 {
+                    let mut s = 0.0;
+                    for r in 0..n2 {
+                        s += c_mat[(r, c)] * w_q[r];
+                    }
+                    out[c] = s;
+                }
+                out
+            }
+            IpHoleKernel::Spectral { c_tilde, v_basis, u_mat, .. } => {
+                // C = V_m * Re[U_m * C_tilde] => C^T * w_q = Re[C_tilde^T * (U_m^T * (V_m^T * w_q))]
+                let m = u_mat.nrows();
+                let n2 = self.pairs.len();
+                let w_m = match v_basis {
+                    Some(v) => {
+                        let mut proj = vec![0.0; m];
+                        for col in 0..m {
+                            let mut s = 0.0;
+                            for r in 0..n2 {
+                                let wr = w_q[r];
+                                if wr != 0.0 {
+                                    s += v[(r, col)] * wr;
+                                }
+                            }
+                            proj[col] = s;
+                        }
+                        proj
+                    }
+                    None => w_q.to_vec(),
+                };
+                let mut u_t_w = vec![colmat::c64::new(0.0, 0.0); m];
+                for k in 0..m {
+                    let mut s = colmat::c64::new(0.0, 0.0);
+                    for r in 0..m {
+                        let wr = w_m[r];
+                        if wr != 0.0 {
+                            s += u_mat[(r, k)] * colmat::c64::new(wr, 0.0);
+                        }
+                    }
+                    u_t_w[k] = s;
+                }
+                let mut out = vec![0.0_f64; n1];
+                for c in 0..n1 {
+                    let mut s = colmat::c64::new(0.0, 0.0);
+                    for k in 0..m {
+                        s += c_tilde[(k, c)] * u_t_w[k];
+                    }
+                    out[c] = s.re;
+                }
+                out
+            }
+            IpHoleKernel::Zero => vec![0.0; n1],
+        }
+    }
+
+    /// Map a real `w_m` vector (len `m`) to full `2h1p` space `w_q = V_m * w_m` (or copy if `v_basis` is `None`).
+    pub(in crate::dcb) fn lift_spectral_to_q(&self, w_m: &[f64]) -> Vec<f64> {
+        match &self.kernel {
+            IpHoleKernel::Spectral { v_basis: Some(v), .. } => {
+                let n2 = v.nrows();
+                let m = v.ncols();
+                let mut out = vec![0.0_f64; n2];
+                for col in 0..m {
+                    let wc = w_m[col];
+                    if wc != 0.0 {
+                        for r in 0..n2 {
+                            out[r] += v[(r, col)] * wc;
+                        }
+                    }
+                }
+                out
+            }
+            IpHoleKernel::Spectral { v_basis: None, .. } => w_m.to_vec(),
+            _ => w_m.to_vec(),
+        }
     }
 }
 

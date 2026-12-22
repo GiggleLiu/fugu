@@ -31,13 +31,15 @@ places exploratory runs in `l<L_MAX>-nv<N_VIRT>/`. Quantity filters add `partial
 | --- | --- | --- |
 | `hydrogen` | `H` (`1H`, `2H`) | `transition <iso> ... --bound-qed`, `hyperfine 1H ...` |
 | `ea` (12) | `Li, Na, K, Rb, Cs, Fr, Be+, Mg+, Ca+, Sr+, Ba+, Yb+` | `dcb --cc --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples` (+ nuclear moments; `--no-pol` when no ground scalar target exists) |
-| `dea` (5) | `Mg, Ca, Sr, Ba, Yb` | `dcb --cc --dea --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5` (with linear-response `DeaElectric` polarizabilities and clock magic wavelengths) |
+| `dea` (5) | `Mg, Ca, Sr, Ba, Yb` | `dcb --cc --dea --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --cbs` (with linear-response `DeaElectric` polarizabilities and clock magic wavelengths) |
 
 All EA and DEA calculations use `FullStaticBreit`, `RelativisticShabaev` recoil, and
 `FlambaumGinges2005` QED. Energy observables on EA elements use `cbs_energy_cm`
 (`EA-EOM-CCSD(T)(a)*` + two-point `(l + 1/2)^{-3}` partial-wave CBS extrapolation);
-EA hyperfine moments include exact analytic `EA-EOM-CCSD(T)(a)*` triples relaxation
-(`EaTriplesRelaxation`).
+EA hyperfine moments include exact analytic `EA-EOM-CCSD(T)(a)*` triples relaxation (`EaTriplesRelaxation`). Energy observables on DEA elements use
+`cbs_energy_cm` (`DEA-EOM-CCSD(2p+3p1h)+(4p2h)` with exact folded `2p <-> 4p2h` coupling,
+spherical `J`-coupled `IP-EOM-CCSD(T)(a)*` core-hole triples, and partial-wave CBS
+extrapolation).
 
 ## Strict method allowlist
 

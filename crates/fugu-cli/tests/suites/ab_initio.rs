@@ -118,7 +118,7 @@ fn test_command_builds_isotope_flags_without_catalog_data() {
 
     assert_eq!(
         command_for(SolverKind::Dea, "40Ca", false, 3, 3),
-        "dcb --cc --z 20 --mass-number 40 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea --no-pol"
+        "dcb --cc --z 20 --mass-number 40 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea --cbs --no-pol"
     );
 }
 

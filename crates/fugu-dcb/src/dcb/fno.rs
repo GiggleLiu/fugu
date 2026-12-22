@@ -21,6 +21,23 @@ use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::par::*;
 
+/// Standard DEA partial-wave FNO correlation pyramid: full `n_virt` on valence waves (`l <= 2`),
+/// capped at `min(n_virt, 4)` for `f`-waves (`l = 3`) and `min(n_virt, 2)` for `g`-waves and higher
+/// (`l >= 4`).
+pub(in crate::dcb) fn dea_partial_wave_pyramid_caps(
+    l_max: usize,
+    n_virt: usize,
+) -> BTreeMap<usize, usize> {
+    let mut caps = BTreeMap::new();
+    if l_max >= 3 {
+        caps.insert(3, n_virt.min(4));
+    }
+    for l in 4..=l_max {
+        caps.insert(l, n_virt.min(2));
+    }
+    caps
+}
+
 /// Configuration for building relativistic Frozen Natural Orbitals (FNO) per `kappa`.
 #[derive(Debug, Clone)]
 pub struct FnoConfig {
@@ -583,6 +600,13 @@ fn total_spin_orbital_trace(rdm: &BTreeMap<i32, Mat<f64>>) -> f64 {
     rdm.iter().map(|(&kap, m)| (2.0 * j_from_kappa(kap) + 1.0) * mat_trace(m)).sum()
 }
 
+fn total_spin_orbital_trace_up_to(rdm: &BTreeMap<i32, Mat<f64>>, l_max: usize) -> f64 {
+    rdm.iter()
+        .filter(|(&kap, _)| l_from_kappa(kap) <= l_max)
+        .map(|(&kap, m)| (2.0 * j_from_kappa(kap) + 1.0) * mat_trace(m))
+        .sum()
+}
+
 /// Build per-`kappa` first-order response virtual 1-RDMs `(D_core, D_val)` for a Hermitian
 /// one-body operator `reduced[p*n + q] = ⟨p‖O‖q⟩` on the secondary virtual block `n_frozen..nv`.
 ///
@@ -826,7 +850,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
             if *w <= 0.0 {
                 return 0.0;
             }
-            let tr = total_spin_orbital_trace(dm);
+            let tr = total_spin_orbital_trace_up_to(dm, cfg.l_max);
             if tr <= 1.0e-30 {
                 return 0.0;
             }
@@ -1395,10 +1419,19 @@ impl CoreHoleMp2CbsRemainder {
     /// `cs_fno`.
     pub(crate) fn compute(cs_cbs: &CoulombSpace, cs_fno: &CoulombSpace) -> Self {
         let l_cbs = cs_cbs.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
-        let l_fno = cs_fno.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
         let s2p1h_cbs = mp2_core_hole_2p1h_by_l(cs_cbs, l_cbs);
-        let s2p1h_fno = mp2_core_hole_2p1h_by_l(cs_fno, l_fno);
         let cbs_2h1p = crate::dcb::ip_ccsd::BareMp2IpSpace::build(cs_cbs);
+        Self::from_cbs_parts(l_cbs, &s2p1h_cbs, cbs_2h1p, cs_fno)
+    }
+
+    fn from_cbs_parts(
+        l_cbs: usize,
+        s2p1h_cbs: &BTreeMap<(usize, i32), Vec<f64>>,
+        cbs_2h1p: crate::dcb::ip_ccsd::BareMp2IpSpace,
+        cs_fno: &CoulombSpace,
+    ) -> Self {
+        let l_fno = cs_fno.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
+        let s2p1h_fno = mp2_core_hole_2p1h_by_l(cs_fno, l_fno);
         let fno_2h1p = crate::dcb::ip_ccsd::BareMp2IpSpace::build(cs_fno);
 
         // Schwartz partial-wave scaling: individual MP2 2p1h shell increments decay as
@@ -1431,6 +1464,47 @@ impl CoreHoleMp2CbsRemainder {
         }
 
         Self { delta_2p1h_removal_au, cbs_2h1p, fno_2h1p }
+    }
+
+    /// Build a shared CBS-minus-FNO pair `(rem_lo, rem_hi)` for `TwoValenceDea` partial-wave CBS,
+    /// constructing `cs_cbs`, `s2p1h_cbs`, and `cbs_2h1p` only once.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn compute_for_dea_pair(
+        df: &DiracFockAtom,
+        full_hi: CoulombSpace,
+        cs_lo: &CoulombSpace,
+        cs_hi: &CoulombSpace,
+        cc_l_max_hi: usize,
+        n_virt_cbs: usize,
+        core_min_energy_au: Option<f64>,
+    ) -> (Self, Self) {
+        let cs_cbs_owned;
+        let cs_cbs = if df.cfg.l_max > cc_l_max_hi {
+            drop(full_hi);
+            let cbs_cfg = LccsdConfig {
+                l_max: df.cfg.l_max,
+                k_max: 2 * df.cfg.l_max + usize::from(cs_hi.breit_mode() != BreitMode::None),
+                breit_mode: cs_hi.breit_mode(),
+                recoil_mode: cs_hi.recoil_mode(),
+                recoil_mass_me: cs_hi.recoil_mass_me(),
+                n_virt_per_kappa: n_virt_cbs,
+                core_min_energy_au,
+                kernel_rank_tol: 1e-10,
+                ..Default::default()
+            };
+            cs_cbs_owned = CoulombSpace::build(df, &cbs_cfg);
+            &cs_cbs_owned
+        } else {
+            cs_cbs_owned = full_hi;
+            &cs_cbs_owned
+        };
+        let l_cbs = cs_cbs.virt_by_kap.keys().map(|&k| l_from_kappa(k)).max().unwrap_or(0);
+        let s2p1h_cbs = mp2_core_hole_2p1h_by_l(cs_cbs, l_cbs);
+        let cbs_2h1p = crate::dcb::ip_ccsd::BareMp2IpSpace::build(cs_cbs);
+        drop(cs_cbs_owned);
+        let rem_lo = Self::from_cbs_parts(l_cbs, &s2p1h_cbs, cbs_2h1p.clone(), cs_lo);
+        let rem_hi = Self::from_cbs_parts(l_cbs, &s2p1h_cbs, cbs_2h1p, cs_hi);
+        (rem_lo, rem_hi)
     }
 
     /// Build the CBS-minus-FNO remainder for a DEA calculation, upgrading `full` to `df.cfg.l_max`

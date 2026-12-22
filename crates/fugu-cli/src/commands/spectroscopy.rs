@@ -344,6 +344,7 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
         Commands::Hyperfine {
             species,
             state,
+            auto_qdt,
             qdt_anchor,
             ritz_mu,
             ritz_convention,
@@ -358,16 +359,27 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 || target_nu.is_some()
                 || anchor_dnu_dn.is_some()
                 || target_dnu_dn.is_some();
-            let hfs = if let Some(anchor) = qdt_anchor.as_deref() {
+            let hfs = if *auto_qdt {
+                ensure!(
+                    !any_qdt_input,
+                    "--auto-qdt cannot be combined with --ritz-mu, --ritz-convention, --anchor-nu, --target-nu, --anchor-dnu-dn, or --target-dnu-dn"
+                );
+                fugu::hyperfine_a_auto_qdt(species, state, qdt_anchor.as_deref(), cache.as_deref())
+                    .map_err(anyhow::Error::msg)?
+            } else if let Some(anchor) = qdt_anchor.as_deref() {
                 let any_explicit_nu = anchor_nu.is_some()
                     || target_nu.is_some()
                     || anchor_dnu_dn.is_some()
                     || target_dnu_dn.is_some();
-                let (anchor_qdt, target_qdt) = if let Some(raw_mu) = ritz_mu.as_deref() {
+                let (anchor_qdt, target_qdt, ritz_coefs, ritz_conv, ritz_src) = if let Some(
+                    raw_mu,
+                ) =
+                    ritz_mu.as_deref()
+                {
                     ensure!(
-                        !any_explicit_nu,
-                        "--ritz-mu cannot be combined with --anchor-nu, --target-nu, --anchor-dnu-dn, or --target-dnu-dn"
-                    );
+                            !any_explicit_nu,
+                            "--ritz-mu cannot be combined with --anchor-nu, --target-nu, --anchor-dnu-dn, or --target-dnu-dn"
+                        );
                     let coefs: Vec<f64> = raw_mu
                         .split(',')
                         .map(|tok| {
@@ -377,34 +389,39 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         })
                         .collect::<Result<Vec<_>>>()?;
                     let conv = match ritz_convention.as_deref().unwrap_or("iterative") {
-                        "iterative" | "iterative_n_star" => fugu::RitzConvention::IterativeNStar,
-                        "fixed" | "fixed_n_minus_delta0" => {
-                            fugu::RitzConvention::FixedNMinusDelta0
-                        }
-                        other => bail!(
-                            "unsupported --ritz-convention {other:?}; expected 'iterative' or 'fixed'"
-                        ),
-                    };
+                            "iterative" | "iterative_n_star" => {
+                                fugu::RitzConvention::IterativeNStar
+                            }
+                            "fixed" | "fixed_n_minus_delta0" => {
+                                fugu::RitzConvention::FixedNMinusDelta0
+                            }
+                            other => bail!(
+                                "unsupported --ritz-convention {other:?}; expected 'iterative' or 'fixed'"
+                            ),
+                        };
                     let anchor_spec = StateSpec::parse(anchor)?;
                     let target_spec = StateSpec::parse(state)?;
                     let anchor_qdt = fugu::ritz_qdt_state(anchor_spec.n, &coefs, conv)
                         .map_err(anyhow::Error::msg)?;
                     let target_qdt = fugu::ritz_qdt_state(target_spec.n, &coefs, conv)
                         .map_err(anyhow::Error::msg)?;
-                    (anchor_qdt, target_qdt)
+                    (anchor_qdt, target_qdt, Some(coefs), Some(conv), Some("explicit".into()))
                 } else {
                     ensure!(ritz_convention.is_none(), "--ritz-convention requires --ritz-mu");
                     let (Some(a_nu), Some(t_nu)) = (*anchor_nu, *target_nu) else {
                         bail!(
-                            "--qdt-anchor requires either --ritz-mu <δ₀,δ₂,...> or both --anchor-nu and --target-nu"
-                        );
+                                "--qdt-anchor requires either --ritz-mu <δ₀,δ₂,...> or both --anchor-nu and --target-nu"
+                            );
                     };
                     (
                         fugu::QdtState { nu: a_nu, dnu_dn: anchor_dnu_dn.unwrap_or(1.0) },
                         fugu::QdtState { nu: t_nu, dnu_dn: target_dnu_dn.unwrap_or(1.0) },
+                        None,
+                        None,
+                        None,
                     )
                 };
-                fugu::hyperfine_a_qdt_scaled(
+                fugu::hyperfine_a_qdt_scaled_with_ritz(
                     species,
                     state,
                     anchor,
@@ -412,6 +429,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     target_qdt,
                     Method::RitzQuantumDefect,
                     cache.as_deref(),
+                    ritz_coefs,
+                    ritz_conv,
+                    ritz_src,
                 )
                 .map_err(anyhow::Error::msg)?
             } else {
@@ -517,6 +537,11 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         scaling.target_qdt.dnu_dn,
                         scaling.scale_factor
                     );
+                    if let Some(coefs) = scaling.ritz_coefficients {
+                        let list =
+                            coefs.iter().map(|c| format!("{c}")).collect::<Vec<_>>().join(", ");
+                        println!("  Ritz coeffs   [{list}]");
+                    }
                 }
                 if method == Method::EaEomCcsd || hfs.methods.contains(&Method::BoundStateQed) {
                     let df_note = match hfs.df_box_edge_weight {
