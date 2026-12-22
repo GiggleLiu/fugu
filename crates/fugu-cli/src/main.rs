@@ -142,6 +142,9 @@ pub(crate) enum Commands {
         species: String,
         /// Fine-structure state (e.g. 5S1/2)
         state: String,
+        /// Automatically resolve the built-in anchor and Ritz series when outside the radial box
+        #[arg(long)]
+        auto_qdt: bool,
         /// Localized ab initio anchor state in the same (l, j) channel for explicit QDT scaling (e.g. 7S1/2)
         #[arg(long)]
         qdt_anchor: Option<String>,
@@ -478,7 +481,7 @@ pub(crate) enum Commands {
         /// Disable finite-nuclear-mass recoil in the coupled-cluster Hamiltonian
         #[arg(long, requires = "cc")]
         no_recoil: bool,
-        /// Use double-electron-attachment DEA-EOM-CCSD (2p + 3p1h on X^2+ core) for divalent atoms (triples and static polarizabilities are unsupported)
+        /// Use double-electron-attachment DEA-EOM-CCSD (2p + 3p1h on X^2+ core) for divalent atoms (triples are unsupported)
         #[arg(long, requires = "cc", conflicts_with_all = ["c6", "triples"])]
         dea: bool,
         /// Nuclear spin I for the signed magnetic hyperfine constant
@@ -494,18 +497,19 @@ pub(crate) enum Commands {
         #[arg(long, requires = "cc")]
         triples: bool,
         /// Extrapolate correlated CC energies to the CBS limit via two-point (l + 1/2)^{-3} from (l_max - 1, l_max)
-        #[arg(long, requires = "cc", conflicts_with_all = ["c6", "dea"])]
+        #[arg(long, requires = "cc", conflicts_with_all = ["c6"])]
         cbs: bool,
-        /// Skip static polarizability calculations in CC mode (automatically disabled for --dea)
+        /// Skip static polarizability calculations in CC mode
         #[arg(long, requires = "cc")]
         no_pol: bool,
         /// Use fixed core amplitudes for one-valence EA-EOM-CCSD moments and transition rates
         #[arg(long, requires = "cc")]
         no_relaxed: bool,
-        /// Maximum orbital angular momentum l_max for DKB basis and LCCSD (2 for --cc --c6)
+        /// Maximum orbital angular momentum l_max for DKB basis and LCCSD (2 for --cc --c6, 3 for --cc, 4 for --cc --dea)
         #[arg(long, default_value_t = DcbConfig::COMMAND_L_MAX,
             default_value_if("ccsdpt", "true", "4"),
             default_value_if("c6", "true", "2"),
+            default_value_if("dea", "true", "4"),
             default_value_if("cc", "true", "3"),
             default_value_if("divalent_e1", "true", "4"))]
         l_max: usize,

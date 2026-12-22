@@ -220,3 +220,55 @@ fn test_hyperfine_explicit_qdt_scaling_cli_and_validation() {
         "not cleanly localized",
     );
 }
+
+#[test]
+fn test_hyperfine_auto_qdt_matches_explicit_and_rejects_missing_series() {
+    let li = fugu::load_atom("7Li").unwrap();
+    let qd = li.quantum_defects.as_ref().unwrap();
+    let coefs = qd.series.get("S1/2").unwrap();
+    let mu_arg = coefs.iter().map(|c| c.to_string()).collect::<Vec<_>>().join(",");
+    let auto = run_json(&["hyperfine", "7Li", "60S1/2", "--auto-qdt"]);
+    let explicit = run_json(&[
+        "hyperfine",
+        "7Li",
+        "60S1/2",
+        "--qdt-anchor",
+        "6S1/2",
+        "--ritz-mu",
+        &mu_arg,
+        "--ritz-convention",
+        "iterative",
+    ]);
+    assert_eq!(auto["qdt_scaling"]["anchor_state"], "6S1/2");
+    assert_eq!(
+        auto["qdt_scaling"]["ritz_coefficients"],
+        explicit["qdt_scaling"]["ritz_coefficients"]
+    );
+    assert_eq!(auto["qdt_scaling"]["ritz_convention"], explicit["qdt_scaling"]["ritz_convention"]);
+    assert_eq!(auto["method"], serde_json::json!(["ea_eom_ccsd", "ritz_quantum_defect"]));
+    let a_auto = auto["a_mhz"].as_f64().unwrap();
+    let a_exp = explicit["a_mhz"].as_f64().unwrap();
+    assert!((a_auto - a_exp).abs() / a_exp.abs() < 1e-12, "auto={a_auto} explicit={a_exp}");
+
+    // Explicit in-domain --qdt-anchor combined with --auto-qdt uses the requested anchor.
+    let auto_7s = run_json(&["hyperfine", "7Li", "60S1/2", "--auto-qdt", "--qdt-anchor", "7S1/2"]);
+    assert_eq!(auto_7s["qdt_scaling"]["anchor_state"], "7S1/2");
+    // Out-of-domain anchor below n_min=6 is rejected clearly.
+    assert_error(
+        &["hyperfine", "7Li", "60S1/2", "--auto-qdt", "--qdt-anchor", "3S1/2", "--json"],
+        "below the validated Ritz domain",
+    );
+    // Unrelated solver errors (e.g. zero nuclear spin) propagate unchanged.
+    assert_error(&["hyperfine", "40Ca+", "4S1/2", "--auto-qdt", "--json"], "nuclear spin is zero");
+
+    // Negative controls: no silent fallback, missing G-series fails clearly, override rejected.
+    assert_error(&["hyperfine", "87Rb", "60S1/2", "--json"], "outside the radial box basis");
+    assert_error(
+        &["hyperfine", "87Rb", "60G9/2", "--auto-qdt", "--json"],
+        "no Ritz quantum-defect series",
+    );
+    assert_error(
+        &["hyperfine", "7Li", "60S1/2", "--auto-qdt", "--ritz-mu", "0.4", "--json"],
+        "cannot be combined",
+    );
+}

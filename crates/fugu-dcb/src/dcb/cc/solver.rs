@@ -43,10 +43,44 @@ pub(super) fn linear_preconditioned_checked(
     apply: impl Fn(&[f64]) -> Vec<f64>,
     check_cancel: &(dyn Fn() -> Result<()> + Sync),
 ) -> Result<Vec<f64>> {
+    linear_preconditioned_with_guess_checked(b, None, tol, max_diag, pre, apply, check_cancel)
+}
+
+pub(super) fn linear_preconditioned_with_guess(
+    b: &[f64],
+    x0: Option<&[f64]>,
+    tol: f64,
+    max_diag: f64,
+    pre: impl Fn(&mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<f64>> {
+    linear_preconditioned_with_guess_checked(b, x0, tol, max_diag, pre, apply, &|| Ok(()))
+}
+
+fn linear_preconditioned_with_guess_checked(
+    b: &[f64],
+    x0: Option<&[f64]>,
+    tol: f64,
+    max_diag: f64,
+    pre: impl Fn(&mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+    check_cancel: &(dyn Fn() -> Result<()> + Sync),
+) -> Result<Vec<f64>> {
     let n = b.len();
-    let mut x = vec![0.0; n];
-    let mut r = b.to_vec();
-    let scale = tol * norm(b).max(1.0);
+    let b_norm = norm(b);
+    let (mut x, mut r) = match x0 {
+        Some(guess) if guess.len() == n && guess.iter().any(|&v| v != 0.0) => {
+            let mut r0 = b.to_vec();
+            axpy(&mut r0, -1.0, &apply(guess));
+            if norm(&r0).is_finite() && norm(&r0) < b_norm {
+                (guess.to_vec(), r0)
+            } else {
+                (vec![0.0; n], b.to_vec())
+            }
+        }
+        _ => (vec![0.0; n], b.to_vec()),
+    };
+    let scale = tol * b_norm.max(1.0);
     let converged =
         |r: &[f64], x: &[f64]| norm(r) <= scale.max(32.0 * f64::EPSILON * max_diag * norm(x));
     let preconditioned_tol = scale / max_diag;

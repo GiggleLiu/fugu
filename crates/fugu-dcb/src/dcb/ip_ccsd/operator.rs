@@ -162,6 +162,40 @@ impl IpPairBlock {
         }
         let _ = nrows;
     }
+
+    fn apply_transpose_mat(&self, x: &Mat<f64>, y: &mut Mat<f64>) {
+        let nvec = x.ncols();
+        if nvec == 0 {
+            return;
+        }
+        let nrows = self.matrix.nrows();
+        let ncols = self.matrix.ncols();
+        let mt = self.matrix.transpose().to_owned();
+        for columns in self.columns.chunks(64) {
+            let batch = columns.len();
+            let mut input = Mat::<f64>::zeros(nrows, batch * nvec);
+            for (c, (bra, _)) in columns.iter().enumerate() {
+                for leg in bra.iter() {
+                    let row = leg.radial;
+                    let w = leg.weight;
+                    for v in 0..nvec {
+                        input[(row, c * nvec + v)] += w * x[(leg.index, v)];
+                    }
+                }
+            }
+            let output = matmul(&mt, &input);
+            for (c, (_, ket)) in columns.iter().enumerate() {
+                for leg in ket.iter() {
+                    let row = leg.radial;
+                    let w = leg.weight;
+                    for v in 0..nvec {
+                        y[(leg.index, v)] += w * output[(row, c * nvec + v)];
+                    }
+                }
+            }
+        }
+        let _ = ncols;
+    }
 }
 
 /// Exact reduced one-body operator `P_IP exp(-T) O^(K) exp(T) P_IP` between two spherical
@@ -182,6 +216,7 @@ pub(in crate::dcb::ip_ccsd) struct IpTensor {
     pub(crate) pair_one: Mat<f64>,
     pair_blocks: Vec<IpPairBlock>,
     n_bra_pairs: usize,
+    n_ket_pairs: usize,
 }
 
 impl IpTensor {
@@ -280,7 +315,6 @@ impl IpTensor {
                 pair_one: Mat::zeros(nb2, nk1),
                 pair_blocks: Vec::new(),
                 n_bra_pairs: nb2,
-                #[cfg(test)]
                 n_ket_pairs: nk2,
             };
         }
@@ -399,7 +433,6 @@ impl IpTensor {
             pair_one,
             pair_blocks: blocks.into_values().collect(),
             n_bra_pairs: nb2,
-            #[cfg(test)]
             n_ket_pairs: nk2,
         }
     }
@@ -408,6 +441,14 @@ impl IpTensor {
         let mut y = Mat::<f64>::zeros(self.n_bra_pairs, x.ncols());
         for blk in &self.pair_blocks {
             blk.apply_mat(x, &mut y);
+        }
+        y
+    }
+
+    pub(crate) fn apply_pair_pair_transpose_mat(&self, x: &Mat<f64>) -> Mat<f64> {
+        let mut y = Mat::<f64>::zeros(self.n_ket_pairs, x.ncols());
+        for blk in &self.pair_blocks {
+            blk.apply_transpose_mat(x, &mut y);
         }
         y
     }
@@ -598,6 +639,16 @@ enum ProjectedIpOpBlock {
 pub(in crate::dcb) enum HoleRhoBlock {
     Scalar(f64),
     Dense(Mat<f64>),
+}
+
+/// Tuples `(hole_lift, l_q_dir, r3_local, r_q_dir_opt)` where `r_q_dir_opt` is `Some`
+/// only when both bra and ket triples are unclamped (`eps_b <= eps_max_b && eps_k <= eps_max_k`).
+type DirectBareMp2Term = (f64, Vec<f64>, Vec<f64>, Option<Vec<f64>>);
+
+/// Accumulated folded `L_{Q, b}^{(2p)}` transition densities for one `(kap_b, kap_k)` pair.
+pub(in crate::dcb) enum HoleRho2pBlock {
+    Spectral { rho_qp: Mat<c64>, rho_qq: Mat<c64> },
+    Direct { terms: Vec<DirectBareMp2Term> },
 }
 
 /// Cap on `mb * mk` entries stored in a dense projected `O_QQ` block (`262_144` entries = `2 MiB`).
@@ -846,6 +897,101 @@ impl BareMp2OpBlock {
                     }
                 }
                 acc
+            }
+        }
+    }
+
+    pub(super) fn eval_delta_batch(
+        &self,
+        n1_b: usize,
+        n1_k: usize,
+        eps_pairs: &[(f64, f64)],
+        out: &mut [Mat<f64>],
+    ) {
+        if eps_pairs.is_empty() {
+            return;
+        }
+        match self {
+            Self::Projected {
+                poles_b,
+                b_tilde_b,
+                poles_k,
+                b_tilde_k,
+                o_pq,
+                o_qp,
+                o_qq,
+                eps_max_b,
+                eps_max_k,
+                sign,
+            } => {
+                let (mb, mk) = (poles_b.len(), poles_k.len());
+                const CHUNK: usize = 256;
+                for start in (0..eps_pairs.len()).step_by(CHUNK) {
+                    let end = (start + CHUNK).min(eps_pairs.len());
+                    let k = end - start;
+                    let mut any_qq = false;
+                    let mut r_mat = Mat::<f64>::zeros(mk, k * n1_k);
+                    let mut l_mat = Mat::<f64>::zeros(k * n1_b, mb);
+                    for j in 0..k {
+                        let (eb_t, ek_t) = eps_pairs[start + j];
+                        if eb_t <= *eps_max_b && ek_t <= *eps_max_k {
+                            any_qq = true;
+                        }
+                        let eb = eb_t.min(*eps_max_b);
+                        let ek = ek_t.min(*eps_max_k);
+                        let c_off = j * n1_k;
+                        for mu in 0..mk {
+                            let inv = 1.0 / (ek - poles_k[mu]);
+                            for c in 0..n1_k {
+                                r_mat[(mu, c_off + c)] = b_tilde_k[(c, mu)] * inv;
+                            }
+                        }
+                        let r_off = j * n1_b;
+                        for nu in 0..mb {
+                            let inv = 1.0 / (eb - poles_b[nu]);
+                            for r in 0..n1_b {
+                                l_mat[(r_off + r, nu)] = b_tilde_b[(r, nu)] * inv;
+                            }
+                        }
+                    }
+                    let pq = (mk > 0).then(|| matmul(o_pq, &r_mat));
+                    let qp = (mb > 0).then(|| matmul(&l_mat, o_qp));
+                    let oqq_r = (any_qq && mb > 0 && mk > 0).then(|| matmul(o_qq, &r_mat));
+                    let sgn = *sign;
+                    for j in 0..k {
+                        let (eb_t, ek_t) = eps_pairs[start + j];
+                        let include_qq = eb_t <= *eps_max_b && ek_t <= *eps_max_k;
+                        let dst = &mut out[start + j];
+                        let r_off = j * n1_b;
+                        let c_off = j * n1_k;
+                        for c in 0..n1_k {
+                            for r in 0..n1_b {
+                                let mut v = 0.0_f64;
+                                if let Some(m) = &pq {
+                                    v += m[(r, c_off + c)];
+                                }
+                                if let Some(m) = &qp {
+                                    v += m[(r_off + r, c)];
+                                }
+                                if include_qq {
+                                    if let Some(m) = &oqq_r {
+                                        let mut q_dot = 0.0_f64;
+                                        for nu in 0..mb {
+                                            q_dot += l_mat[(r_off + r, nu)] * m[(nu, c_off + c)];
+                                        }
+                                        v += q_dot;
+                                    }
+                                }
+                                dst[(r, c)] += sgn * v;
+                            }
+                        }
+                    }
+                }
+            }
+            Self::Direct { .. } => {
+                for (j, &(eb_t, ek_t)) in eps_pairs.iter().enumerate() {
+                    out[j] += self.eval_delta(n1_b, n1_k, eb_t, ek_t);
+                }
             }
         }
     }
@@ -1366,6 +1512,7 @@ impl DressedIpOperator {
 
     /// Evaluate the `n1_b x n1_k` folded `1h <-> 2h1p <-> 1h` effective operator response
     /// `Delta O_IP(kap_b, kap_k; eps_b_t, eps_k_t)` at bra/ket spectator energies `(eps_b_t, eps_k_t)`.
+    #[cfg(test)]
     pub(crate) fn eval_delta(
         &self,
         kap_b: i32,
@@ -1401,7 +1548,122 @@ impl DressedIpOperator {
         Ok(out)
     }
 
-    /// Contract a full map of per-`(kap_b, kap_k)` -> `eps_k_bits -> HoleRhoBlock` hole transition
+    /// Batched `eval_delta` over multiple `(eps_b_t, eps_k_t)` evaluation points for one
+    /// `(kap_b, kap_k)` pair, using BLAS-3 GEMM on `Spectral` and `Projected` CBS blocks.
+    pub(crate) fn eval_delta_batch(
+        &self,
+        kap_b: i32,
+        kap_k: i32,
+        n1_b: usize,
+        n1_k: usize,
+        eps_pairs: &[(f64, f64)],
+    ) -> Result<Vec<Mat<f64>>, String> {
+        if eps_pairs.is_empty() {
+            return Ok(Vec::new());
+        }
+        for &(eb_t, ek_t) in eps_pairs {
+            if !eb_t.is_finite() || !ek_t.is_finite() {
+                return Err(format!(
+                    "non-finite IP operator evaluation points eps_b={eb_t}, eps_k={ek_t}"
+                ));
+            }
+        }
+        let mut out: Vec<Mat<f64>> = (0..eps_pairs.len()).map(|_| Mat::zeros(n1_b, n1_k)).collect();
+        if let Some(blk) = self.blocks.get(&(kap_b, kap_k)) {
+            match blk {
+                ProjectedIpOpBlock::Zero => {}
+                ProjectedIpOpBlock::Spectral {
+                    eps_max_b,
+                    eps_max_k,
+                    poles_b,
+                    poles_k,
+                    b_tilde_b,
+                    c_tilde_k,
+                    o_pq,
+                    o_qp,
+                    o_qq,
+                } => {
+                    let mb = poles_b.len();
+                    let mk = poles_k.len();
+                    const CHUNK: usize = 256;
+                    for start in (0..eps_pairs.len()).step_by(CHUNK) {
+                        let end = (start + CHUNK).min(eps_pairs.len());
+                        let k = end - start;
+                        let mut any_qq = false;
+                        let mut r_mat = Mat::<c64>::zeros(mk, k * n1_k);
+                        let mut l_mat = Mat::<c64>::zeros(k * n1_b, mb);
+                        for j in 0..k {
+                            let (eb_t, ek_t) = eps_pairs[start + j];
+                            if eb_t <= *eps_max_b && ek_t <= *eps_max_k {
+                                any_qq = true;
+                            }
+                            let eb = eb_t.min(*eps_max_b);
+                            let ek = ek_t.min(*eps_max_k);
+                            let c_off = j * n1_k;
+                            for mu in 0..mk {
+                                let inv = c64::new(1.0, 0.0) / (c64::new(ek, 0.0) - poles_k[mu]);
+                                for c in 0..n1_k {
+                                    r_mat[(mu, c_off + c)] = c_tilde_k[(mu, c)] * inv;
+                                }
+                            }
+                            let r_off = j * n1_b;
+                            for nu in 0..mb {
+                                let inv = c64::new(1.0, 0.0) / (c64::new(eb, 0.0) - poles_b[nu]);
+                                for r in 0..n1_b {
+                                    l_mat[(r_off + r, nu)] = b_tilde_b[(r, nu)] * inv;
+                                }
+                            }
+                        }
+                        let pq = matmul_c64(o_pq, &r_mat);
+                        let qp = matmul_c64(&l_mat, o_qp);
+                        let oqq_r = any_qq.then(|| matmul_c64(o_qq, &r_mat));
+                        for j in 0..k {
+                            let (eb_t, ek_t) = eps_pairs[start + j];
+                            let include_qq = eb_t <= *eps_max_b && ek_t <= *eps_max_k;
+                            let dst = &mut out[start + j];
+                            let r_off = j * n1_b;
+                            let c_off = j * n1_k;
+                            for c in 0..n1_k {
+                                for r in 0..n1_b {
+                                    let mut v = pq[(r, c_off + c)] + qp[(r_off + r, c)];
+                                    if include_qq {
+                                        if let Some(m) = &oqq_r {
+                                            for nu in 0..mb {
+                                                v += l_mat[(r_off + r, nu)] * m[(nu, c_off + c)];
+                                            }
+                                        }
+                                    }
+                                    dst[(r, c)] += v.re;
+                                }
+                            }
+                        }
+                    }
+                }
+                ProjectedIpOpBlock::Direct { .. } => {
+                    for (j, &(eb_t, ek_t)) in eps_pairs.iter().enumerate() {
+                        out[j] += Self::eval_ccsd_delta(blk, n1_b, n1_k, eb_t, ek_t)?;
+                    }
+                }
+            }
+        }
+        if let Some((blk_cbs, blk_fno)) = self.cbs_blocks.get(&(kap_b, kap_k)) {
+            blk_cbs.eval_delta_batch(n1_b, n1_k, eps_pairs, &mut out);
+            blk_fno.eval_delta_batch(n1_b, n1_k, eps_pairs, &mut out);
+        }
+        for (j, mat) in out.iter().enumerate() {
+            let (eb_t, ek_t) = eps_pairs[j];
+            for c in 0..n1_k {
+                for r in 0..n1_b {
+                    if !mat[(r, c)].is_finite() {
+                        return Err(format!(
+                            "non-finite folded IP operator response at ({r}, {c}), eps=({eb_t:.6}, {ek_t:.6}) Ha"
+                        ));
+                    }
+                }
+            }
+        }
+        Ok(out)
+    }
     /// densities against the folded `1h <-> 2h1p <-> 1h` effective operator response with bra
     /// spectator energy `eps_b = eps_k + delta_omega`.
     ///
@@ -1745,5 +2007,231 @@ impl DressedIpOperator {
             return Err("non-finite total folded IP operator response".to_string());
         }
         Ok(total)
+    }
+
+    /// Contract accumulated folded `L_{Q, b}^{(2p)}` transition densities (`Term 1: O_QP` and
+    /// `Term 2: O_QQ^{IP}`) for all `(kap_b, kap_k)` pairs.
+    pub(in crate::dcb) fn contract_hole_rho_2p(
+        &self,
+        hole_rho_2p: &BTreeMap<(i32, i32), HoleRho2pBlock>,
+    ) -> Result<f64, String> {
+        let mut total = 0.0_f64;
+        for (&(kap_b, kap_k), rho) in hole_rho_2p {
+            let Some(blk) = self.blocks.get(&(kap_b, kap_k)) else {
+                continue;
+            };
+            match (blk, rho) {
+                (ProjectedIpOpBlock::Zero, _) => {}
+                (
+                    ProjectedIpOpBlock::Spectral { o_qp, o_qq, .. },
+                    HoleRho2pBlock::Spectral { rho_qp, rho_qq },
+                ) => {
+                    let (mb, n1_k) = (o_qp.nrows(), o_qp.ncols());
+                    let mk = o_qq.ncols();
+                    for c in 0..n1_k {
+                        for nu in 0..mb {
+                            total += (rho_qp[(nu, c)] * o_qp[(nu, c)]).re;
+                        }
+                    }
+                    for mu in 0..mk {
+                        for nu in 0..mb {
+                            total += (rho_qq[(nu, mu)] * o_qq[(nu, mu)]).re;
+                        }
+                    }
+                }
+                (ProjectedIpOpBlock::Direct { tensor, .. }, HoleRho2pBlock::Direct { terms }) => {
+                    for (hole_lift, l_q, r3_loc, r_q_opt) in terms {
+                        let nb2 = l_q.len();
+                        let nk1 = r3_loc.len();
+                        let r3_col = Mat::from_fn(nk1, 1, |r, _| r3_loc[r]);
+                        let op_r3 = matmul(&tensor.pair_one, &r3_col);
+                        let mut acc = 0.0_f64;
+                        for r in 0..nb2 {
+                            acc += l_q[r] * op_r3[(r, 0)];
+                        }
+                        if let Some(r_q) = r_q_opt {
+                            let r_col = Mat::from_fn(r_q.len(), 1, |r, _| r_q[r]);
+                            let o_r = tensor.apply_pair_pair_mat(&r_col);
+                            for r in 0..nb2 {
+                                acc += l_q[r] * o_r[(r, 0)];
+                            }
+                        }
+                        total += hole_lift * acc;
+                    }
+                }
+                _ => {
+                    return Err(format!(
+                        "mismatched HoleRho2pBlock backend for ({kap_b}, {kap_k})"
+                    ));
+                }
+            }
+        }
+        if !total.is_finite() {
+            return Err("non-finite folded 2p IP operator contraction".to_string());
+        }
+        Ok(total)
+    }
+
+    /// For one `Spectral` `(kap_b, kap_k)` pair and unclamped `ek_list`, return `(o_qp, q_e)` where
+    /// `q_e` (`mb x (ek_list.len() * n1_k)`) holds `O_QQ * (C_tilde_k[:, c] / (ek_list[slot] - poles_k))`.
+    pub(in crate::dcb) fn eval_2p_ip_forward_qq_by_eps(
+        &self,
+        kap_b: i32,
+        kap_k: i32,
+        ek_list: &[f64],
+    ) -> Option<(&Mat<c64>, Mat<c64>)> {
+        let Some(ProjectedIpOpBlock::Spectral { poles_k, c_tilde_k, o_qp, o_qq, .. }) =
+            self.blocks.get(&(kap_b, kap_k))
+        else {
+            return None;
+        };
+        let mb = o_qp.nrows();
+        let n1_k = o_qp.ncols();
+        if ek_list.is_empty() {
+            return Some((o_qp, Mat::zeros(mb, 0)));
+        }
+        let mk = poles_k.len();
+        let mut p_mat = Mat::<c64>::zeros(mk, ek_list.len() * n1_k);
+        for (slot, &ek) in ek_list.iter().enumerate() {
+            let ek_c = c64::new(ek, 0.0);
+            let off = slot * n1_k;
+            for mu in 0..mk {
+                let inv = c64::new(1.0, 0.0) / (ek_c - poles_k[mu]);
+                for c in 0..n1_k {
+                    p_mat[(mu, off + c)] = c_tilde_k[(mu, c)] * inv;
+                }
+            }
+        }
+        let q_e = matmul_c64(o_qq, &p_mat);
+        Some((o_qp, q_e))
+    }
+
+    /// Compute transposed `O_QP` and `O_QQ` action over rows
+    /// `(l_tilde_b, eps_k_t, include_qq, hole_lift)` for one `Spectral` `(kap_b, kap_k)` pair.
+    /// `include_qq` must be `true` iff both bra and ket triples are unclamped.
+    pub(in crate::dcb) fn eval_2p_ip_transpose_1h_batch(
+        &self,
+        kap_b: i32,
+        kap_k: i32,
+        rows: &[(&[c64], f64, bool, f64)],
+    ) -> Option<Vec<Vec<f64>>> {
+        let Some(ProjectedIpOpBlock::Spectral {
+            eps_max_k, poles_k, c_tilde_k, o_qp, o_qq, ..
+        }) = self.blocks.get(&(kap_b, kap_k))
+        else {
+            return None;
+        };
+        if rows.is_empty() {
+            return Some(Vec::new());
+        }
+        let mb = o_qp.nrows();
+        let n1_k = o_qp.ncols();
+        let mk = poles_k.len();
+        let mut out: Vec<Vec<f64>> = vec![vec![0.0_f64; n1_k]; rows.len()];
+        const CHUNK: usize = 256;
+        for start in (0..rows.len()).step_by(CHUNK) {
+            let end = (start + CHUNK).min(rows.len());
+            let k = end - start;
+            let mut l_mat = Mat::<c64>::zeros(k, mb);
+            let mut qq_pos: Vec<(usize, &[c64], f64, f64)> = Vec::new();
+            for j in 0..k {
+                let (lt, ek, include_qq, hole_lift) = rows[start + j];
+                let hc = c64::new(hole_lift, 0.0);
+                for (nu, &v) in lt.iter().enumerate().take(mb) {
+                    l_mat[(j, nu)] = hc * v;
+                }
+                if include_qq && ek <= *eps_max_k {
+                    qq_pos.push((j, lt, ek, hole_lift));
+                }
+            }
+            let qp = matmul_c64(&l_mat, o_qp);
+            for j in 0..k {
+                let dst = &mut out[start + j];
+                for (c, d) in dst.iter_mut().enumerate().take(n1_k) {
+                    *d += qp[(j, c)].re;
+                }
+            }
+            if !qq_pos.is_empty() {
+                let k_qq = qq_pos.len();
+                let mut l_qq = Mat::<c64>::zeros(k_qq, mb);
+                for (q, &(_, lt, _, hole_lift)) in qq_pos.iter().enumerate() {
+                    let hc = c64::new(hole_lift, 0.0);
+                    for (nu, &v) in lt.iter().enumerate().take(mb) {
+                        l_qq[(q, nu)] = hc * v;
+                    }
+                }
+                let mut u = matmul_c64(&l_qq, o_qq);
+                for (q, &(_, _, ek, _)) in qq_pos.iter().enumerate() {
+                    let ek_c = c64::new(ek, 0.0);
+                    for mu in 0..mk {
+                        u[(q, mu)] /= ek_c - poles_k[mu];
+                    }
+                }
+                let qq = matmul_c64(&u, c_tilde_k);
+                for (q, &(j, _, _, _)) in qq_pos.iter().enumerate() {
+                    let dst = &mut out[start + j];
+                    for (c, d) in dst.iter_mut().enumerate().take(n1_k) {
+                        *d += qq[(q, c)].re;
+                    }
+                }
+            }
+        }
+        Some(out)
+    }
+
+    /// Accumulate `Direct` forward `hole_lift * (O_QP * r3_k + O_QQ * r_q_opt)` into `w_q_b`.
+    pub(in crate::dcb) fn add_2p_ip_direct_forward(
+        &self,
+        kap_b: i32,
+        kap_k: i32,
+        r3_k: &[f64],
+        r_q_opt: Option<&[f64]>,
+        hole_lift: f64,
+        w_q_b: &mut [f64],
+    ) {
+        let Some(ProjectedIpOpBlock::Direct { tensor, .. }) = self.blocks.get(&(kap_b, kap_k))
+        else {
+            return;
+        };
+        let r3_col = Mat::from_fn(r3_k.len(), 1, |r, _| r3_k[r]);
+        let op_r3 = matmul(&tensor.pair_one, &r3_col);
+        for (r, dst) in w_q_b.iter_mut().enumerate() {
+            *dst += hole_lift * op_r3[(r, 0)];
+        }
+        if let Some(r_q) = r_q_opt {
+            let r_col = Mat::from_fn(r_q.len(), 1, |r, _| r_q[r]);
+            let o_r = tensor.apply_pair_pair_mat(&r_col);
+            for (r, dst) in w_q_b.iter_mut().enumerate() {
+                *dst += hole_lift * o_r[(r, 0)];
+            }
+        }
+    }
+
+    /// Accumulate `Direct` transpose `hole_lift * O_QP^T * l_q_b` into `out3_k` and optionally
+    /// `hole_lift * O_QQ^T * l_q_b` into `w_q_k`.
+    pub(in crate::dcb) fn add_2p_ip_direct_transpose(
+        &self,
+        kap_b: i32,
+        kap_k: i32,
+        l_q_b: &[f64],
+        hole_lift: f64,
+        out3_k: &mut [f64],
+        w_q_k: Option<&mut [f64]>,
+    ) {
+        let Some(ProjectedIpOpBlock::Direct { tensor, .. }) = self.blocks.get(&(kap_b, kap_k))
+        else {
+            return;
+        };
+        let l_col = Mat::from_fn(l_q_b.len(), 1, |r, _| l_q_b[r]);
+        let p_t = matmul_tr_a(&tensor.pair_one, &l_col);
+        for (c, dst) in out3_k.iter_mut().enumerate() {
+            *dst += hole_lift * p_t[(c, 0)];
+        }
+        if let Some(wk) = w_q_k {
+            let ot_l = tensor.apply_pair_pair_transpose_mat(&l_col);
+            for (c, dst) in wk.iter_mut().enumerate() {
+                *dst += hole_lift * ot_l[(c, 0)];
+            }
+        }
     }
 }

@@ -265,7 +265,7 @@ impl PropertiesLimits<'_> {
 }
 
 fn setup_df_l_max(cfg: &CcConfig, kind: CcSectorKind, occupied_l: usize) -> usize {
-    if kind == CcSectorKind::TwoValenceDea && cfg.l_max >= 3 {
+    if kind == CcSectorKind::TwoValenceDea && cfg.l_max >= 2 {
         cfg.l_max.max(occupied_l).max(6)
     } else {
         cfg.l_max.max(occupied_l)
@@ -360,15 +360,18 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                     .saturating_mul(retained)
                     .saturating_mul(retained)
                     .saturating_mul(retained);
-                // `down_pp_a` + `up_pp_a` (per occupied orbital), `i_pp` (per valence root), and
-                // concurrent per-worker `u_r` + `u_l` triple-block maps scale cubically in virtuals.
+                // `down_pp_a` + `up_pp_a` (per occupied orbital), `i_pp` (per valence root),
+                // concurrent per-worker `u_r` + `u_l` triple-block maps, and retained canonical
+                // `(t_l, t_r)` blocks across `hole_groups` (roughly `vpp_words / 6` for `m <= n <= r`).
+                let canonical_words = (vpp_words / 6).max(1);
                 let ea_3p2h_bytes = product(&[
                     occupied_orbitals
                         .saturating_mul(2)
                         .saturating_add(1)
                         .saturating_add(ea_workers.saturating_mul(2).saturating_mul(hole_ranks)),
                     vpp_words,
-                ]);
+                ])
+                .saturating_add(product(&[hole_groups.saturating_mul(2), canonical_words]));
                 let core_spin_orbitals: u64 =
                     occupied.iter().map(|o| 2u64.saturating_mul(o.3.unsigned_abs() as u64)).sum();
                 let core_3p3h_bytes = if core_spin_orbitals >= 3 {
@@ -476,7 +479,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
     let version = match cc_sector(cfg)? {
         CcSectorKind::ClosedShellEe => 8,
-        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 12,
+        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 14,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
@@ -700,29 +703,101 @@ fn cc_reference(
             fno.frozen_valence_by_kappa.clear();
             fno.core_weight = 0.25;
             fno.valence_weight = 0.50;
+            fno.max_virt_keep_by_l =
+                crate::dcb::fno::dea_partial_wave_pyramid_caps(cfg.l_max, cfg.n_fno);
             fno.extra_virtual_rdms.push((4.0, d_2p));
             fno.extra_virtual_rdms.push((0.25, d_e1_core));
             fno.extra_virtual_rdms.push((0.25, d_e1_val));
         }
     }
-    let (low, low_solve_time_s) = if cfg.include_cbs {
+    if cfg.include_cbs {
         limits.check("cbs_low_setup")?;
         let l_max = cfg.l_max - 1;
         let k_max =
             2 * l_max.max(active_l) + usize::from(df.correlated_breit_mode() != BreitMode::None);
         let mut fno_lo = fno.clone();
         fno_lo.l_max = l_max;
-        let cs_lo = build_fno_coulomb_space_with_multipoles(&df, &full, &fno_lo, k_max).cs_fno;
+        if kind == CcSectorKind::TwoValenceDea {
+            fno_lo.max_virt_keep_by_l =
+                crate::dcb::fno::dea_partial_wave_pyramid_caps(l_max, cfg.n_fno);
+        }
         let solver_lo =
             LccsdConfig { l_max, k_max, n_virt_per_kappa: cfg.n_fno, ..solver_cfg.clone() };
+        let (cs_lo, cs_hi_opt, dea_rem_lo, dea_rem_hi) = if kind == CcSectorKind::TwoValenceDea {
+            let full_lo = CoulombSpace::build(
+                &df,
+                &LccsdConfig {
+                    l_max,
+                    k_max,
+                    n_virt_per_kappa: solver_cfg.n_virt_per_kappa,
+                    ..solver_cfg.clone()
+                },
+            );
+            let targets_lo: Vec<_> = EA_CHANNELS
+                .into_iter()
+                .filter(|k| full_lo.lowest_valence_idx(*k).is_some())
+                .map(|k| (k, 0))
+                .collect();
+            let d_2p_lo = compute_valence_2p_ci_virtual_rdm(&full_lo);
+            let empty_frz = BTreeMap::new();
+            let (d_e1_core_lo, d_e1_val_lo) =
+                operator_response_virtual_rdms(&full_lo, &full_lo.z_e1, &targets_lo, &empty_frz);
+            fno_lo.valence_states = targets_lo;
+            fno_lo.extra_virtual_rdms.clear();
+            fno_lo.extra_virtual_rdms.push((4.0, d_2p_lo));
+            fno_lo.extra_virtual_rdms.push((0.25, d_e1_core_lo));
+            fno_lo.extra_virtual_rdms.push((0.25, d_e1_val_lo));
+            let cs_lo =
+                build_fno_coulomb_space_with_multipoles(&df, &full_lo, &fno_lo, k_max).cs_fno;
+            drop(full_lo);
+            let cs_hi =
+                build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
+            let (rem_lo, rem_hi) = CoreHoleMp2CbsRemainder::compute_for_dea_pair(
+                &df,
+                full,
+                &cs_lo,
+                &cs_hi,
+                cfg.l_max,
+                24.max(cfg.n_fno + 1),
+                cutoff,
+            );
+            (cs_lo, Some(cs_hi), Some(rem_lo), Some(rem_hi))
+        } else {
+            let cs_lo = build_fno_coulomb_space_with_multipoles(&df, &full, &fno_lo, k_max).cs_fno;
+            let cs_hi =
+                build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
+            drop(full);
+            (cs_lo, Some(cs_hi), None, None)
+        };
         let cc_lo = solve_ccsd_core(&cs_lo, &solver_lo);
         ensure!(cc_lo.is_converged(), "CBS low-rung CCSD residual {:e}", cc_lo.core.final_residual);
         let low_start = Instant::now();
-        let rung = LowRung::solve(cfg, kind, &cs_lo, &cc_lo, &solver_lo, limits)?;
-        (Some(rung), low_start.elapsed().as_secs_f64())
-    } else {
-        (None, 0.0)
-    };
+        let rung = LowRung::solve(
+            cfg,
+            kind,
+            &df,
+            &cs_lo,
+            &cc_lo,
+            &solver_lo,
+            dea_rem_lo.as_ref(),
+            limits,
+        )?;
+        drop(dea_rem_lo);
+        let dt = low_start.elapsed().as_secs_f64();
+        let cs = match cs_hi_opt {
+            Some(c) => c,
+            None => {
+                limits.check("cbs_high_setup")?;
+                let full_hi = CoulombSpace::build(&df, &solver_cfg);
+                build_fno_coulomb_space_with_multipoles(&df, &full_hi, &fno, solver_cfg.k_max)
+                    .cs_fno
+            }
+        };
+        solver_cfg.n_virt_per_kappa = cfg.n_fno;
+        let cc = solve_ccsd_core(&cs, &solver_cfg);
+        ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
+        return Ok((df, cs, cc, solver_cfg, dea_rem_hi, Some((rung, dt))));
+    }
     limits.check("cbs_high_setup")?;
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
     let dea_cbs_rem = if kind == CcSectorKind::TwoValenceDea {
@@ -742,7 +817,7 @@ fn cc_reference(
     let cc = solve_ccsd_core(&cs, &solver_cfg);
     ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
 
-    Ok((df, cs, cc, solver_cfg, dea_cbs_rem, low.map(|rung| (rung, low_solve_time_s))))
+    Ok((df, cs, cc, solver_cfg, dea_cbs_rem, None))
 }
 
 /// Solve DF and nonlinear CCSD, then evaluate atomic properties in the EA or EE sector.
@@ -798,16 +873,12 @@ pub fn cbs_partial_wave_weight(l_low: usize, l_high: usize) -> f64 {
     lo3 / (hi3 - lo3)
 }
 
-fn validate_cbs_options(cfg: &CcConfig, kind: CcSectorKind) -> Result<()> {
+fn validate_cbs_options(cfg: &CcConfig, _kind: CcSectorKind) -> Result<()> {
     if cfg.include_cbs {
         ensure!(
             cfg.l_max >= 3,
             "CBS partial-wave extrapolation requires l_max >= 3 (got {})",
             cfg.l_max
-        );
-        ensure!(
-            kind != CcSectorKind::TwoValenceDea,
-            "CBS partial-wave extrapolation is not yet implemented for DEA-EOM-CCSD"
         );
     }
     Ok(())
@@ -903,6 +974,7 @@ fn compute_cc_properties_inner(
             ee_properties(cfg, &cs, &cc, &operators, limits, &mut report, matching.as_ref())?;
         }
         CcSectorKind::TwoValenceDea => {
+            let matching = low.as_ref().map(|lo| lo.dea_matching(&cs, &df.grid.w, cfg.l_max));
             dea_properties(
                 cfg,
                 &df,
@@ -912,6 +984,7 @@ fn compute_cc_properties_inner(
                 &operators,
                 limits,
                 &mut report,
+                matching.as_ref(),
             )?;
         }
     }
@@ -1226,8 +1299,10 @@ fn ea_properties(
                 limits.check("ea_transitions")?;
                 let forward = EaTensor::new(lower_sector, upper_sector, op.rank, op.matrix)?;
                 let reverse = EaTensor::new(upper_sector, lower_sector, op.rank, op.matrix)?;
-                let mut a = forward.moment(&lower_root.left, &upper_root.right);
-                let mut b = reverse.moment(&upper_root.left, &lower_root.right);
+                let a_fixed = forward.moment(&lower_root.left, &upper_root.right);
+                let b_fixed = reverse.moment(&upper_root.left, &lower_root.right);
+                let mut a = a_fixed;
+                let mut b = b_fixed;
                 if let Some(response) = response {
                     a += response.correction(lower_sector, lower_root, upper_sector, upper_root)?;
                     b += response.correction(upper_sector, upper_root, lower_sector, lower_root)?;
@@ -1430,16 +1505,28 @@ fn dea_properties(
     ops: &Operators,
     limits: PropertiesLimits<'_>,
     report: &mut CcReport,
+    matching: Option<&cbs::DeaMatching<'_>>,
 ) -> Result<()> {
     validate_cc_sector_options(cfg, CcSectorKind::TwoValenceDea)?;
     limits.check("dea_setup")?;
-    let mut ip_tables_map: BTreeMap<i32, IpHoleSelfEnergy> = BTreeMap::new();
-    for (&kap, ids) in &cs.core_by_kap {
-        limits.check("dea_hole_response")?;
-        let tbl = IpHoleSelfEnergy::build(cs, cc, ids[0]).map_err(anyhow::Error::msg)?;
-        ip_tables_map.insert(kap, tbl);
+    limits.check("dea_hole_response")?;
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    let dea_t0 = std::env::var_os("FUGU_DEA_TIMING").is_some().then(std::time::Instant::now);
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    let mut dea_t_prev = dea_t0;
+    let ip_tables = Arc::new(IpHoleSelfEnergy::build_all_with_triples_checked(cs, cc, &|| {
+        limits.check("dea_hole_response")
+    })?);
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    if let (Some(t0), Some(prev)) = (dea_t0, dea_t_prev) {
+        let now = std::time::Instant::now();
+        eprintln!(
+            "[DEA_TIMING] dea_properties ip_tables: {:.3} s (total {:.3} s)",
+            now.duration_since(prev).as_secs_f64(),
+            now.duration_since(t0).as_secs_f64()
+        );
+        dea_t_prev = Some(now);
     }
-    let ip_tables = Arc::new(ip_tables_map);
     let cbs_rem_arc = cbs_rem.cloned().map(Arc::new);
     let cbs_ops = cbs_rem_arc.as_deref().map(|r| Operators::on_orbs(df, &r.cbs_2h1p.orbs));
     let radiation = ops.radiation(cs);
@@ -1453,6 +1540,8 @@ fn dea_properties(
 
     for (j, parity, count) in DEA_SECTORS {
         limits.check("dea_sector")?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let sec_t0 = dea_t0.map(|_| std::time::Instant::now());
         let mut sector = match groups.first() {
             None => DeaHamiltonian::new(cs, cc, j, parity)?,
             Some((first, _, _, _)) => first.with_symmetry(j, parity)?,
@@ -1467,7 +1556,11 @@ fn dea_properties(
         };
         let ctx = shared_ctx
             .get_or_insert_with(|| {
-                Arc::new(super::dea::DeaHoleContext::new(ip_tables.clone(), cbs_rem_arc.clone()))
+                Arc::new(super::dea::DeaHoleContext::with_triples_ref_omega(
+                    ip_tables.clone(),
+                    cbs_rem_arc.clone(),
+                    threshold,
+                ))
             })
             .clone();
         sector.set_hole_context(ctx, threshold)?;
@@ -1475,8 +1568,12 @@ fn dea_properties(
         if n == 0 {
             continue;
         }
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let disc_t0 = dea_t0.map(|_| std::time::Instant::now());
         let right =
             sector.solve_right(n, 1e-6).with_context(|| format!("DEA J={j}, parity={parity}"))?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let disc_s = disc_t0.map_or(0.0, |t| t.elapsed().as_secs_f64());
         // Refine bound states plus near-threshold candidates (within 0.02 Ha of the correlated
         // EA-EOM-CCSD X+ threshold) at their own self-consistent root energy `omega = E_a`, then
         // classify bound states strictly on the converged energies.
@@ -1490,15 +1587,19 @@ fn dea_properties(
             continue;
         }
         limits.check("dea_roots")?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let cons_t0 = dea_t0.map(|_| std::time::Instant::now());
         let bound_roots: Vec<_> = sector
             .solve_roots_consistent(&bound_indices, &right, 1e-8)
             .with_context(|| format!("DEA(4p2h) self-consistent J={j}, parity={parity}"))?
             .into_iter()
             .filter(|root| root.energy < threshold)
             .collect();
-        if !cfg.include_polarizability {
-            sector.release_action_plans();
-        }
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let cons_s = cons_t0.map_or(0.0, |t| t.elapsed().as_secs_f64());
+        let (_sec_dim, _sec_np, _sec_nt) =
+            (sector.dimension(), sector.pairs.len(), sector.triples.len());
+        sector.release_action_plans();
         if bound_roots.is_empty() {
             continue;
         }
@@ -1535,25 +1636,40 @@ fn dea_properties(
                 dressed_diag.insert(ops)
             }
         };
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let diag_t0 = dea_t0.map(|_| std::time::Instant::now());
         let parity_name = if parity == 0 { "even" } else { "odd" };
         let mut root_norms = Vec::with_capacity(bound_roots.len());
-        for root in &bound_roots {
-            root_norms.push(sector.folded_norm_sq(root)?);
-        }
         let mut states = Vec::new();
         for (index, root) in bound_roots.iter().enumerate() {
-            let nsq = root_norms[index];
+            let bra_cache = super::dea::BraFoldedCache::build_for_root(&sector, root)?;
+            let nsq = sector.folded_norm_sq_with_bra_cache(root, bra_cache.as_ref())?;
+            root_norms.push(nsq);
             let (m1_val, hfs_a_val) = if j * 2 >= 1 {
-                let rho1 = DeaTransitionDensity::between_with_norms(
-                    &sector, &sector, 1, root, root, nsq, nsq,
+                let rho1 = DeaTransitionDensity::between_with_bra_cache(
+                    &sector,
+                    &sector,
+                    1,
+                    root,
+                    root,
+                    nsq,
+                    nsq,
+                    bra_cache.as_ref(),
                 )?;
                 (rho1.expect(op_m1)?, rho1.expect(op_hfs_m1)?)
             } else {
                 (0.0, 0.0)
             };
             let hfs_b_val = if j * 2 >= 2 {
-                let rho2 = DeaTransitionDensity::between_with_norms(
-                    &sector, &sector, 2, root, root, nsq, nsq,
+                let rho2 = DeaTransitionDensity::between_with_bra_cache(
+                    &sector,
+                    &sector,
+                    2,
+                    root,
+                    root,
+                    nsq,
+                    nsq,
+                    bra_cache.as_ref(),
                 )?;
                 rho2.expect(op_hfs_e2)?
             } else {
@@ -1592,6 +1708,17 @@ fn dea_properties(
             set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), hfs_a_val, hfs_b_val, None);
             states.push(state);
         }
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        if let (Some(t0), Some(st), Some(dt)) = (dea_t0, sec_t0, diag_t0) {
+            let now = std::time::Instant::now();
+            eprintln!(
+                "[DEA_TIMING] dea_properties sector (J={j}, p={parity}) dim={_sec_dim} (np={_sec_np}, nt={_sec_nt}): disc={disc_s:.3}s cons={cons_s:.3}s diag={:.3}s sec={:.3}s (total {:.3} s)",
+                now.duration_since(dt).as_secs_f64(),
+                now.duration_since(st).as_secs_f64(),
+                now.duration_since(t0).as_secs_f64()
+            );
+            dea_t_prev = Some(now);
+        }
         groups.push((sector, bound_roots, root_norms, states));
     }
 
@@ -1602,7 +1729,7 @@ fn dea_properties(
         .map(|root| root.energy)
         .reduce(f64::min)
         .context("no bound DEA states found below first ionization threshold")?;
-    for (_, roots, _, states) in &mut groups {
+    for (sector, roots, _, states) in &mut groups {
         for (root, state) in roots.iter().zip(states.iter_mut()) {
             let omega = (root.energy - e0).max(0.0);
             state.energy_au = omega;
@@ -1610,6 +1737,9 @@ fn dea_properties(
             if state.label == "1S0" && omega > 1e-12 {
                 state.label = format!("J={} even #{}", state.j as usize, state.root_index);
             }
+        }
+        if let Some(m) = matching {
+            m.apply(sector, roots, states);
         }
     }
 
@@ -1635,20 +1765,35 @@ fn dea_properties(
         Vec::new()
     };
 
-    for (i, (a_sector, a_roots, a_norms, a_states)) in groups.iter().enumerate() {
-        for (b_sector, b_roots, b_norms, b_states) in &groups[..=i] {
-            for (op, dressed_op) in radiation
-                .iter()
-                .zip(&dressed_rad)
-                .filter(|(r, _)| r.allows(&a_states[0], &b_states[0]))
+    // Collect all requested directed transition matrix elements grouped by bra state so
+    // `BraFoldedCache` is built ONCE per state and dropped immediately after its outgoing row.
+    type TransKey = (usize, usize, usize, usize, usize); // (op_idx, ga, ra, gb, rb)
+    let mut needed: Vec<Vec<(usize, usize, usize, usize)>> = Vec::new();
+    let mut offsets: Vec<Vec<usize>> = Vec::with_capacity(groups.len());
+    let mut total_states = 0usize;
+    for (_, roots, _, _) in &groups {
+        let mut row = Vec::with_capacity(roots.len());
+        for _ in roots {
+            row.push(total_states);
+            needed.push(Vec::new());
+            total_states += 1;
+        }
+        offsets.push(row);
+    }
+    type LineSpec = (usize, usize, usize, usize, usize, f64); // (op_idx, gi, ra, gj, rb, omega)
+    let mut line_specs: Vec<LineSpec> = Vec::new();
+    for (gi, (_, a_roots, _, a_states)) in groups.iter().enumerate() {
+        for (gj, (_, b_roots, _, b_states)) in groups[..=gi].iter().enumerate() {
+            let same = gi == gj;
+            for (op_idx, op) in
+                radiation.iter().enumerate().filter(|(_, r)| r.allows(&a_states[0], &b_states[0]))
             {
                 limits.check("dea_transitions")?;
-                let same = std::ptr::eq(a_sector, b_sector);
                 if same && a_states.len() < 2 {
                     continue;
                 }
-                for ((a_root, &na), a) in a_roots.iter().zip(a_norms).zip(a_states) {
-                    for ((b_root, &nb), b) in b_roots.iter().zip(b_norms).zip(b_states) {
+                for (ra, (_, a)) in a_roots.iter().zip(a_states).enumerate() {
+                    for (rb, (_, b)) in b_roots.iter().zip(b_states).enumerate() {
                         if a.energy_au >= b.energy_au && same {
                             continue;
                         }
@@ -1656,40 +1801,93 @@ fn dea_properties(
                         if omega == 0.0 {
                             continue;
                         }
-                        let (lower, upper) =
-                            if a.energy_au < b.energy_au { (a, b) } else { (b, a) };
-                        let ab = DeaTransitionDensity::between_with_norms(
-                            a_sector, b_sector, op.rank, a_root, b_root, na, nb,
-                        )?
-                        .expect(dressed_op)?;
-                        let ba = DeaTransitionDensity::between_with_norms(
-                            b_sector, a_sector, op.rank, b_root, a_root, nb, na,
-                        )?
-                        .expect(dressed_op)?;
-                        let sign = if a_sector.j_tot.abs_diff(b_sector.j_tot).is_multiple_of(2) {
-                            1.0
-                        } else {
-                            -1.0
-                        };
-                        let strength = sign * ab * ba;
-                        let reduced = if strength < 0.0 && -strength <= 1.0e-8 {
-                            // Biorthogonal truncation asymmetry can flip the sign of nearly
-                            // forbidden (|r| <= 1e-4) lines between non-Hermitian roots (e.g.
-                            // Sc+ J=1 even M1/E2 at small n_fno).
-                            0.0
-                        } else {
-                            super::dea::biorthogonal_reduced_magnitude(
-                                a_sector.j_tot,
-                                b_sector.j_tot,
-                                ab,
-                                ba,
-                            )?
-                        };
-                        report.transitions.push(op.line(lower, upper, omega, reduced));
+                        let sa = offsets[gi][ra];
+                        let sb = offsets[gj][rb];
+                        needed[sa].push((op_idx, op.rank, gj, rb));
+                        needed[sb].push((op_idx, op.rank, gi, ra));
+                        line_specs.push((op_idx, gi, ra, gj, rb, omega));
                     }
                 }
             }
         }
+    }
+    let mut raw_me: std::collections::HashMap<TransKey, f64> =
+        std::collections::HashMap::with_capacity(line_specs.len() * 2);
+    for (gi, (a_sector, a_roots, a_norms, _)) in groups.iter().enumerate() {
+        for (ra, (a_root, &na)) in a_roots.iter().zip(a_norms).enumerate() {
+            let sa = offsets[gi][ra];
+            if needed[sa].is_empty() {
+                continue;
+            }
+            limits.check("dea_transitions")?;
+            let bra_cache = super::dea::BraFoldedCache::build_for_root(a_sector, a_root)?;
+            let mut reqs: Vec<(usize, usize, usize, usize)> = Vec::new();
+            let mut seen_keys = std::collections::HashSet::with_capacity(needed[sa].len());
+            for &(op_idx, op_rank, gj, rb) in &needed[sa] {
+                let key = (op_idx, gi, ra, gj, rb);
+                if !raw_me.contains_key(&key) && seen_keys.insert(key) {
+                    reqs.push((op_idx, op_rank, gj, rb));
+                }
+            }
+            let eval_req = |&(op_idx, op_rank, gj, rb): &(usize, usize, usize, usize)| -> Result<(TransKey, f64)> {
+                limits.check("dea_transitions")?;
+                let (b_sector, b_roots, b_norms, _) = &groups[gj];
+                let val = DeaTransitionDensity::between_with_bra_cache(
+                    a_sector,
+                    b_sector,
+                    op_rank,
+                    a_root,
+                    &b_roots[rb],
+                    na,
+                    b_norms[rb],
+                    bra_cache.as_ref(),
+                )?
+                .expect(&dressed_rad[op_idx])?;
+                Ok(((op_idx, gi, ra, gj, rb), val))
+            };
+            #[cfg(not(target_arch = "wasm32"))]
+            let results: Vec<(TransKey, f64)> = {
+                use rayon::prelude::*;
+                reqs.par_iter().map(eval_req).collect::<Result<Vec<_>>>()?
+            };
+            #[cfg(target_arch = "wasm32")]
+            let results: Vec<(TransKey, f64)> =
+                reqs.iter().map(eval_req).collect::<Result<Vec<_>>>()?;
+            for (key, val) in results {
+                raw_me.insert(key, val);
+            }
+        }
+    }
+    for (op_idx, gi, ra, gj, rb, omega) in line_specs {
+        let a_sector = &groups[gi].0;
+        let b_sector = &groups[gj].0;
+        let a = &groups[gi].3[ra];
+        let b = &groups[gj].3[rb];
+        let (lower, upper) = if a.energy_au < b.energy_au { (a, b) } else { (b, a) };
+        let ab = raw_me[&(op_idx, gi, ra, gj, rb)];
+        let ba = raw_me[&(op_idx, gj, rb, gi, ra)];
+        let sign =
+            if a_sector.j_tot.abs_diff(b_sector.j_tot).is_multiple_of(2) { 1.0 } else { -1.0 };
+        let strength = sign * ab * ba;
+        let reduced = if strength < 0.0 && -strength <= 1.0e-8 {
+            // Biorthogonal truncation asymmetry can flip the sign of nearly
+            // forbidden (|r| <= 1e-4) lines between non-Hermitian roots (e.g.
+            // Sc+ J=1 even M1/E2 at small n_fno).
+            0.0
+        } else {
+            super::dea::biorthogonal_reduced_magnitude(a_sector.j_tot, b_sector.j_tot, ab, ba)?
+        };
+        report.transitions.push(radiation[op_idx].line(lower, upper, omega, reduced));
+    }
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    if let (Some(t0), Some(prev)) = (dea_t0, dea_t_prev) {
+        let now = std::time::Instant::now();
+        eprintln!(
+            "[DEA_TIMING] dea_properties transitions: {:.3} s (total {:.3} s)",
+            now.duration_since(prev).as_secs_f64(),
+            now.duration_since(t0).as_secs_f64()
+        );
+        dea_t_prev = Some(now);
     }
 
     if cfg.include_polarizability {
@@ -1704,14 +1902,25 @@ fn dea_properties(
             let mut poles_1e: Vec<(f64, String)> = Vec::new();
             let mut pol_updates: Vec<(usize, usize, f64, f64, bool)> = Vec::new();
 
+            // Evaluate `3P1` static polarizability first and drop its 3 intermediate sectors
+            // before holding `1S0` and `3P0` open for the magic-wavelength scan (peak 3 vs 5).
             for (gi, (sector, roots, _, states)) in groups.iter().enumerate() {
                 if sector.j_tot == 1 && sector.parity == 1 {
                     poles_1o
                         .extend(roots.iter().zip(states).map(|(r, s)| (r.energy, s.label.clone())));
+                    if let (Some(root), Some(_)) = (roots.first(), states.first()) {
+                        limits.check("dea_polarizability")?;
+                        let mut elec = DeaElectric::new(sector, root, dipole_op)?;
+                        let pol = elec.polarizability(sector, 0.0)?;
+                        pol_updates.push((gi, 0, pol.alpha0, pol.alpha2, true));
+                    }
                 } else if sector.j_tot == 1 && sector.parity == 0 {
                     poles_1e
                         .extend(roots.iter().zip(states).map(|(r, s)| (r.energy, s.label.clone())));
                 }
+            }
+
+            for (gi, (sector, roots, _, states)) in groups.iter().enumerate() {
                 for (si, (root, state)) in roots.iter().zip(states.iter()).enumerate() {
                     let is_1s0 = state.label == "1S0";
                     let is_3p0 = sector.j_tot == 0 && sector.parity == 1 && si == 0;
@@ -1721,29 +1930,36 @@ fn dea_properties(
                     } else if is_3p0 {
                         e_3p0 = root.energy;
                         label_3p0 = state.label.clone();
-                    }
-                    let want =
-                        is_1s0 || is_3p0 || (sector.j_tot == 1 && sector.parity == 1 && si == 0);
-                    if !want {
+                    } else {
                         continue;
                     }
                     limits.check("dea_polarizability")?;
                     let mut elec = DeaElectric::new(sector, root, dipole_op)?;
                     let pol = elec.polarizability(sector, 0.0)?;
-                    pol_updates.push((gi, si, pol.alpha0, pol.alpha2, sector.j_tot >= 1));
+                    pol_updates.push((gi, si, pol.alpha0, pol.alpha2, false));
                     if is_1s0 {
                         report.ground_alpha0_ccsd_au = Some(pol.alpha0);
                         report
                             .field_methods
                             .insert("ground_alpha0_ccsd_au".into(), vec![Method::DeaEomCcsd]);
                         elec_1s0 = Some((gi, elec));
-                    } else if is_3p0 {
+                    } else {
                         elec_3p0 = Some((gi, elec));
                     }
                 }
             }
 
             if let (Some((g_1s0, mut e0)), Some((g_3p0, mut e1))) = (elec_1s0, elec_3p0) {
+                #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+                if let (Some(t0), Some(prev)) = (dea_t0, dea_t_prev) {
+                    let now = std::time::Instant::now();
+                    eprintln!(
+                        "[DEA_TIMING] dea_properties polarizability: {:.3} s (total {:.3} s)",
+                        now.duration_since(prev).as_secs_f64(),
+                        now.duration_since(t0).as_secs_f64()
+                    );
+                    dea_t_prev = Some(now);
+                }
                 let (w_lo, w_hi, step) = (0.025_f64, 0.14_f64, 0.006_f64);
                 let e1_strength = |a: &str, b: &str| -> Option<f64> {
                     report.transitions.iter().find_map(|t| {
@@ -1842,13 +2058,19 @@ fn dea_properties(
                     state.field_methods.insert("alpha2_au".into(), vec![Method::DeaEomCcsd]);
                 }
             }
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            if let (Some(t0), Some(prev)) = (dea_t0, dea_t_prev) {
+                let now = std::time::Instant::now();
+                eprintln!(
+                    "[DEA_TIMING] dea_properties magic_wavelength: {:.3} s (total {:.3} s)",
+                    now.duration_since(prev).as_secs_f64(),
+                    now.duration_since(t0).as_secs_f64()
+                );
+            }
         }
     }
 
     limits.check("dea_finish")?;
-    for (sector, _, _, _) in &mut groups {
-        sector.release_action_plans();
-    }
     report.states.extend(groups.into_iter().flat_map(|(_, _, _, states)| states));
     finish_lifetimes(report);
     Ok(())

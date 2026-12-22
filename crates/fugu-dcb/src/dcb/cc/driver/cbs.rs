@@ -2,14 +2,19 @@
 
 use super::{
     cbs_partial_wave_weight, ea_label, ea_root, CcConfig, CcReport, CcSectorKind, CcStateReport,
-    CcsdCore, CoreTriples, CoulombSpace, EaHamiltonian, EeSector, LccsdConfig, PropertiesLimits,
-    EA_CHANNELS, EE_SECTORS, HA_TO_CM,
+    CcsdCore, CoreHoleMp2CbsRemainder, CoreTriples, CoulombSpace, DeaHamiltonian, EaHamiltonian,
+    EeSector, IpHoleSelfEnergy, LccsdConfig, PropertiesLimits, DEA_SECTORS, EA_CHANNELS,
+    EE_SECTORS, HA_TO_CM,
 };
 use crate::dcb::cc::basis::Single;
+use crate::dcb::cc::dea::{DeaHoleContext, DeaPair, DeaRoot};
+use crate::dcb::cc::tensor::{pair_norm, phase};
 use crate::dcb::cc::EeRoot;
+use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::Method;
 use anyhow::{Context, Result};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 type Energy = (f64, Option<f64>);
 
@@ -25,12 +30,22 @@ struct VirtualSpinor {
     q: Vec<f64>,
 }
 
+struct DeaGroup {
+    pairs: Vec<DeaPair>,
+    j_orbs: Vec<f64>,
+    roots: Vec<(f64, Vec<f64>)>,
+}
+
 enum States {
     Ea(BTreeMap<String, Energy>),
     Ee {
         core: Vec<(usize, usize, i32)>,
         virtuals: Vec<VirtualSpinor>,
         groups: BTreeMap<(usize, u8), EeGroup>,
+    },
+    Dea {
+        virtuals: Vec<VirtualSpinor>,
+        groups: BTreeMap<(usize, u8), DeaGroup>,
     },
 }
 
@@ -39,13 +54,19 @@ pub(super) struct LowRung {
     states: States,
 }
 
+type DeaSolvedGroup =
+    ((usize, u8), Vec<DeaPair>, Vec<crate::dcb::cc::dea::hamiltonian::DeaRightRoot>);
+
 impl LowRung {
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn solve(
         cfg: &CcConfig,
         kind: CcSectorKind,
+        _df: &DiracFockAtom,
         cs: &CoulombSpace,
         cc: &CcsdCore,
         solver: &LccsdConfig,
+        dea_cbs_rem: Option<&CoreHoleMp2CbsRemainder>,
         limits: PropertiesLimits<'_>,
     ) -> Result<Self> {
         let states = match kind {
@@ -120,7 +141,107 @@ impl LowRung {
                     .collect();
                 States::Ee { core, virtuals, groups }
             }
-            CcSectorKind::TwoValenceDea => unreachable!("validated CBS sector"),
+            CcSectorKind::TwoValenceDea => {
+                limits.check("cbs_low_dea_hole_response")?;
+                let ip_tables =
+                    Arc::new(IpHoleSelfEnergy::build_all_with_triples_checked(cs, cc, &|| {
+                        limits.check("cbs_low_dea_hole_response")
+                    })?);
+                let mut first_sector: Option<DeaHamiltonian<'_>> = None;
+                let mut threshold: Option<f64> = None;
+                let mut shared_ctx: Option<Arc<DeaHoleContext>> = None;
+                let mut solved_groups: Vec<DeaSolvedGroup> = Vec::new();
+                let mut e0 = f64::INFINITY;
+                for (j, parity, count) in DEA_SECTORS {
+                    limits.check("cbs_low_dea")?;
+                    let mut sector = match &first_sector {
+                        None => DeaHamiltonian::new(cs, cc, j, parity)?,
+                        Some(first) => first.with_symmetry(j, parity)?,
+                    };
+                    let thr = match threshold {
+                        Some(v) => v,
+                        None => {
+                            let v = sector.first_ionization_threshold()?;
+                            threshold = Some(v);
+                            v
+                        }
+                    };
+                    let ctx = shared_ctx
+                        .get_or_insert_with(|| {
+                            Arc::new(DeaHoleContext::with_triples_ref_omega(
+                                ip_tables.clone(),
+                                dea_cbs_rem.cloned().map(Arc::new),
+                                thr,
+                            ))
+                        })
+                        .clone();
+                    sector.set_hole_context(ctx, thr)?;
+                    let n = count.min(sector.dimension());
+                    if n == 0 {
+                        if first_sector.is_none() {
+                            sector.release_action_plans();
+                            first_sector = Some(sector);
+                        }
+                        continue;
+                    }
+                    let right = sector
+                        .solve_right(n, 1e-6)
+                        .with_context(|| format!("CBS low-rung DEA J={j}, parity={parity}"))?;
+                    let bound_indices: Vec<usize> = right
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, root)| root.energy < thr + 0.02)
+                        .map(|(idx, _)| idx)
+                        .collect();
+                    let bound_roots: Vec<_> = if bound_indices.is_empty() {
+                        Vec::new()
+                    } else {
+                        sector
+                            .solve_right_roots_consistent(&bound_indices, &right, 1e-8)
+                            .with_context(|| {
+                                format!("CBS low-rung DEA(4p2h) J={j}, parity={parity}")
+                            })?
+                            .into_iter()
+                            .filter(|root| root.energy < thr)
+                            .collect()
+                    };
+                    for root in &bound_roots {
+                        e0 = e0.min(root.energy);
+                    }
+                    let pairs = sector.pairs.clone();
+                    if first_sector.is_none() {
+                        sector.release_action_plans();
+                        first_sector = Some(sector);
+                    }
+                    if !bound_roots.is_empty() {
+                        solved_groups.push(((j, parity), pairs, bound_roots));
+                    }
+                }
+                let j_orbs: Vec<f64> = cs.orbs.iter().map(|o| o.j).collect();
+                let mut groups = BTreeMap::new();
+                for ((j, parity), pairs, bound_roots) in solved_groups {
+                    let np = pairs.len();
+                    let roots = bound_roots
+                        .into_iter()
+                        .map(|r| ((r.energy - e0).max(0.0), r.right[..np].to_vec()))
+                        .collect();
+                    groups.insert((j, parity), DeaGroup { pairs, j_orbs: j_orbs.clone(), roots });
+                }
+                let virtuals = cs
+                    .virt_indices
+                    .iter()
+                    .map(|&a| {
+                        let orb = &cs.orbs[a];
+                        VirtualSpinor {
+                            index: a,
+                            kappa: orb.kappa,
+                            p: orb.p.clone(),
+                            q: orb.q.clone(),
+                        }
+                    })
+                    .collect();
+                States::Dea { virtuals, groups }
+            }
         };
         Ok(Self { core_corr_au: cc.e_corr_core_au, states })
     }
@@ -143,10 +264,38 @@ impl LowRung {
                 }
             }
             States::Ee { .. } => {
-                let ground = &mut report.states[0];
-                extrapolate(ground, (0., None), w, Method::Ccsd, Method::EeEomCcsdTriples);
+                if let Some(ground) = report.states.first_mut() {
+                    if ground.label == "1S0" {
+                        extrapolate(ground, (0., None), w, Method::Ccsd, Method::EeEomCcsdTriples);
+                    }
+                }
+            }
+            States::Dea { .. } => {}
+        }
+    }
+
+    pub(super) fn dea_matching(
+        &self,
+        cs: &CoulombSpace,
+        weights: &[f64],
+        l_max: usize,
+    ) -> DeaMatching<'_> {
+        let States::Dea { virtuals, groups } = &self.states else {
+            unreachable!("DEA pair overlap requires a DEA low rung");
+        };
+        let mut radial = BTreeMap::new();
+        for left in virtuals {
+            for &b in &cs.virt_indices {
+                let right = &cs.orbs[b];
+                if left.kappa == right.kappa {
+                    let overlap = (0..weights.len())
+                        .map(|r| weights[r] * (left.p[r] * right.p[r] + left.q[r] * right.q[r]))
+                        .sum::<f64>();
+                    radial.insert((left.index, b), overlap);
+                }
             }
         }
+        DeaMatching { radial, groups, weight: cbs_partial_wave_weight(l_max - 1, l_max) }
     }
 
     pub(super) fn ee_matching(
@@ -188,6 +337,70 @@ pub(super) struct EeMatching<'a> {
     radial: BTreeMap<(usize, usize), f64>,
     groups: &'a BTreeMap<(usize, u8), EeGroup>,
     weight: f64,
+}
+
+pub(super) struct DeaMatching<'a> {
+    radial: BTreeMap<(usize, usize), f64>,
+    groups: &'a BTreeMap<(usize, u8), DeaGroup>,
+    weight: f64,
+}
+
+impl DeaMatching<'_> {
+    pub(super) fn apply(
+        &self,
+        sector: &DeaHamiltonian<'_>,
+        high: &[DeaRoot],
+        states: &mut [CcStateReport],
+    ) {
+        let Some(low) = self.groups.get(&(sector.j_tot, sector.parity)) else { return };
+        let j_tot = sector.j_tot as f64;
+        let ov = |a, b| self.radial.get(&(a, b)).copied().unwrap_or(0.0);
+        let overlaps: Vec<Vec<f64>> = low
+            .pairs
+            .iter()
+            .map(|p| {
+                let n1 = pair_norm(p.a, p.b);
+                let ex = phase(low.j_orbs[p.a] + low.j_orbs[p.b] - j_tot);
+                sector
+                    .pairs
+                    .iter()
+                    .map(|q| {
+                        let n2 = pair_norm(q.a, q.b);
+                        let direct = ov(p.a, q.a) * ov(p.b, q.b);
+                        let exchange = ov(p.a, q.b) * ov(p.b, q.a);
+                        (direct - ex * exchange) * (n1 * n2)
+                    })
+                    .collect()
+            })
+            .collect();
+        let scores: Vec<Vec<f64>> = low
+            .roots
+            .iter()
+            .map(|(_, left)| {
+                high.iter()
+                    .map(|right| {
+                        overlaps
+                            .iter()
+                            .zip(left)
+                            .map(|(row, l)| {
+                                l * row.iter().zip(&right.right).map(|(s, r)| s * r).sum::<f64>()
+                            })
+                            .sum::<f64>()
+                            .abs()
+                    })
+                    .collect()
+            })
+            .collect();
+        for (i, j) in best_ee_assignment(&scores, 0.5) {
+            extrapolate(
+                &mut states[j],
+                (low.roots[i].0, None),
+                self.weight,
+                Method::DeaEomCcsd,
+                Method::DeaEomCcsd,
+            );
+        }
+    }
 }
 
 impl EeMatching<'_> {

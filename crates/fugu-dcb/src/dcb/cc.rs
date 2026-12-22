@@ -1,6 +1,6 @@
 //! Neutral excitations and electric response of a spherical CCSD core.
 
-mod basis;
+pub(in crate::dcb) mod basis;
 mod curvature;
 mod dipole;
 mod dispersion;
@@ -28,7 +28,7 @@ mod sector_2p2h;
 mod solver;
 pub(super) mod tensor;
 mod traces;
-mod triples;
+pub(in crate::dcb) mod triples;
 pub use ee::{
     EeElectric, EeMagicWavelength, EePolarizabilities, EeResponse, EeRightRoot, EeRoot, EeSector,
     EeStatePolarizability, EeTensor,

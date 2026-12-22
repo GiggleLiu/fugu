@@ -38,10 +38,10 @@ pub(super) fn c_cyc1(j1: f64, j2: f64, j3: f64, j12: f64, j23: f64, j_tot: f64) 
 pub(super) type VppMap = BTreeMap<(usize, usize, usize, usize), Mat<f64>>;
 
 /// Pair-coupled 2-body tensor `A_J[(ih1, ih2, j_pair, ik1, ik2)]` -> `Mat(n1, n2)`.
-type PairMatMap = BTreeMap<(usize, usize, usize, usize, usize), Mat<f64>>;
+pub(super) type PairMatMap = BTreeMap<(usize, usize, usize, usize, usize), Mat<f64>>;
 
 /// One-body-fixed pair tensor `A_J[(ih1, ih2, j_h, ikm, ic)]` -> `Vec<f64>(nm)`.
-type HcVecMap = BTreeMap<(usize, usize, usize, usize, usize), Vec<f64>>;
+pub(super) type HcVecMap = BTreeMap<(usize, usize, usize, usize, usize), Vec<f64>>;
 
 /// Valence-fixed pair tensor `A_J[(ib, j2, ik1, ik2)]` -> `Mat(n1, n2)`.
 pub(super) type ValPairMap = BTreeMap<(usize, usize, usize, usize), Mat<f64>>;
@@ -61,7 +61,7 @@ pub(super) struct FlatVpp {
 }
 
 impl FlatVpp {
-    fn from_map(map: VppMap, j_pair_max: usize, n_kap: usize) -> Self {
+    pub(super) fn from_map(map: VppMap, j_pair_max: usize, n_kap: usize) -> Self {
         let j_len = j_pair_max + 1;
         let total = j_len * n_kap * n_kap * n_kap;
         let mut data: Vec<Option<Mat<f64>>> = (0..total).map(|_| None).collect();
@@ -91,7 +91,7 @@ pub(super) struct FlatPairMat {
 }
 
 impl FlatPairMat {
-    fn from_map(map: PairMatMap, nc: usize, j_pair_max: usize, n_kap: usize) -> Self {
+    pub(super) fn from_map(map: PairMatMap, nc: usize, j_pair_max: usize, n_kap: usize) -> Self {
         let j_len = j_pair_max + 1;
         let total = nc * nc * j_len * n_kap * n_kap;
         let mut data: Vec<Option<Mat<f64>>> = (0..total).map(|_| None).collect();
@@ -129,7 +129,7 @@ pub(super) struct FlatHcVec {
 }
 
 impl FlatHcVec {
-    fn from_map(map: HcVecMap, nc: usize, j_pair_max: usize, n_kap: usize) -> Self {
+    pub(super) fn from_map(map: HcVecMap, nc: usize, j_pair_max: usize, n_kap: usize) -> Self {
         let j_len = j_pair_max + 1;
         let total = nc * nc * j_len * n_kap * nc;
         let mut data: Vec<Option<Vec<f64>>> = (0..total).map(|_| None).collect();
@@ -178,7 +178,7 @@ impl FlatTripleBlocks {
     }
 
     #[inline]
-    fn is_empty(&self) -> bool {
+    pub(super) fn is_empty(&self) -> bool {
         self.active.is_empty()
     }
 
@@ -255,7 +255,14 @@ pub(super) struct EaCoreTriples {
 }
 
 #[inline]
-fn unnorm_t2(h: &RadialHBar<'_>, j: usize, s: usize, r: usize, a: usize, b: usize) -> f64 {
+pub(super) fn unnorm_t2(
+    h: &RadialHBar<'_>,
+    j: usize,
+    s: usize,
+    r: usize,
+    a: usize,
+    b: usize,
+) -> f64 {
     let v = h.ladders.t2(j, s, r, a, b);
     if v == 0.0 {
         0.0
@@ -282,7 +289,14 @@ pub(super) fn unnorm_oovv(
 }
 
 /// Extract un-normalized antisymmetrized bare `X_tilde_J(p, q; r, s)` from `h`.
-fn unnorm_bare(h: &RadialHBar<'_>, j: usize, p: usize, q: usize, r: usize, s: usize) -> f64 {
+pub(super) fn unnorm_bare(
+    h: &RadialHBar<'_>,
+    j: usize,
+    p: usize,
+    q: usize,
+    r: usize,
+    s: usize,
+) -> f64 {
     let v = super::moments::bare(h, j, [p, q, r, s]);
     if v == 0.0 {
         0.0
@@ -292,7 +306,14 @@ fn unnorm_bare(h: &RadialHBar<'_>, j: usize, p: usize, q: usize, r: usize, s: us
 }
 
 /// Extract un-normalized `g_ov_vv_J(m, n; s, a)` = `<a s || g || m n>` (lowering block `<ov|g|vv>`).
-fn unnorm_down_pp(h: &RadialHBar<'_>, j: usize, m: usize, n: usize, s: usize, a: usize) -> f64 {
+pub(super) fn unnorm_down_pp(
+    h: &RadialHBar<'_>,
+    j: usize,
+    m: usize,
+    n: usize,
+    s: usize,
+    a: usize,
+) -> f64 {
     let cs = h.cs;
     let (om, on, os, oa) = (&cs.orbs[m], &cs.orbs[n], &cs.orbs[s], &cs.orbs[a]);
     let jf = j as f64;
@@ -317,7 +338,14 @@ fn unnorm_down_pp(h: &RadialHBar<'_>, j: usize, m: usize, n: usize, s: usize, a:
 }
 
 /// Extract un-normalized `g_hh_vo_J(m, c; a, b)` = `<a b || g || m c>` (lowering block `<hh|g|vo>`).
-fn unnorm_down_hc(h: &RadialHBar<'_>, j: usize, m: usize, c: usize, a: usize, b: usize) -> f64 {
+pub(super) fn unnorm_down_hc(
+    h: &RadialHBar<'_>,
+    j: usize,
+    m: usize,
+    c: usize,
+    a: usize,
+    b: usize,
+) -> f64 {
     let cs = h.cs;
     let (om, oc, oa, ob) = (&cs.orbs[m], &cs.orbs[c], &cs.orbs[a], &cs.orbs[b]);
     let jf = j as f64;
@@ -343,7 +371,14 @@ fn unnorm_down_hc(h: &RadialHBar<'_>, j: usize, m: usize, c: usize, a: usize, b:
 }
 
 /// Extract un-normalized dressed `W_vv_ov_J(m, n; s, a)` = `<m n || W || s a>`.
-fn unnorm_up_pp(h: &RadialHBar<'_>, j: usize, m: usize, n: usize, s: usize, a: usize) -> f64 {
+pub(super) fn unnorm_up_pp(
+    h: &RadialHBar<'_>,
+    j: usize,
+    m: usize,
+    n: usize,
+    s: usize,
+    a: usize,
+) -> f64 {
     let cs = h.cs;
     let (om, on, os, oa) = (&cs.orbs[m], &cs.orbs[n], &cs.orbs[s], &cs.orbs[a]);
     let jf = j as f64;
@@ -372,7 +407,14 @@ fn unnorm_up_pp(h: &RadialHBar<'_>, j: usize, m: usize, n: usize, s: usize, a: u
 }
 
 /// Extract un-normalized dressed `W_ov_hh_J(m, c; a, b)` = `<m c || W || a b>`.
-fn unnorm_up_hc(h: &RadialHBar<'_>, j: usize, m: usize, c: usize, a: usize, b: usize) -> f64 {
+pub(super) fn unnorm_up_hc(
+    h: &RadialHBar<'_>,
+    j: usize,
+    m: usize,
+    c: usize,
+    a: usize,
+    b: usize,
+) -> f64 {
     let cs = h.cs;
     let (om, oc, oa, ob) = (&cs.orbs[m], &cs.orbs[c], &cs.orbs[a], &cs.orbs[b]);
     let jf = j as f64;
@@ -418,7 +460,7 @@ pub(super) fn unnorm_g(
 }
 
 /// Prepack virtual-virtual `b_factor` matrices `[ch][ik1 * n_kap + ik2]` of shape `(n1 * n2) x rk`.
-fn prepack_b_vv(
+pub(super) fn prepack_b_vv(
     cs: &CoulombSpace,
     t1_dressed: Option<&T1CoulombFactors>,
     kappas: &[i32],
@@ -753,7 +795,7 @@ pub(super) fn build_v_pp_linear_comb_gemm(
 }
 
 /// Build a `VppMap` for a fixed core orbital `a` via an arbitrary `f(j_p, m, n, s, a)`.
-fn build_v_pp_from_fn(
+pub(super) fn build_v_pp_from_fn(
     cs: &CoulombSpace,
     kappas: &[i32],
     j_pair_max: usize,
@@ -836,7 +878,7 @@ fn build_v_pp_from_fn(
 }
 
 /// Build an `HcVecMap` `(ia, ib, j_h, ikm, ic)` -> `Vec<f64>(nm)` via `f(j_h, m, c, a, b)`.
-fn build_hc_from_fn(
+pub(super) fn build_hc_from_fn(
     cs: &CoulombSpace,
     kappas: &[i32],
     f: impl Fn(usize, usize, usize, usize, usize) -> f64 + Sync,
@@ -899,7 +941,7 @@ fn build_hc_from_fn(
 }
 
 /// Build a `PairMatMap` `(ia, ib, j_pair, ik1, ik2)` -> `Mat(n1, n2)` via `f(j_pair, p1, p2, a, b)`.
-fn build_pair_mat_from_fn(
+pub(super) fn build_pair_mat_from_fn(
     cs: &CoulombSpace,
     kappas: &[i32],
     f: impl Fn(usize, usize, usize, usize, usize) -> f64 + Sync,
@@ -968,9 +1010,9 @@ fn build_pair_mat_from_fn(
 /// Returns `(b1_holes, b2_holes)`:
 /// - `b1_holes`: `(h_s, h_p1, h_p2, J_2, weight)` matching `V_pp_a[h_s]` and `T2_J[h_p1, h_p2, J_2]`
 /// - `b2_holes`: `(h_p1, h_p2, h_s, J_2, weight)` matching `V_hc_ab[h_p1, h_p2, J_2]` and `T2_J[d, h_s, J_p]`
-type HoleRecoupling = (usize, usize, usize, usize, f64);
+pub(super) type HoleRecoupling = (usize, usize, usize, usize, f64);
 
-fn core_hole_recouplings(
+pub(super) fn core_hole_recouplings(
     cs: &CoulombSpace,
     ia: usize,
     ib: usize,
@@ -1140,7 +1182,7 @@ impl EaCoreTriples {
 /// Evaluate exact core `(V_N T2)_conn` numerator block `W(ikm, ikn, j_p, ikr)` for hole triple
 /// `(ia <= ib, ic, j_h, j_tot)` using flat dense tables and hoisted `wigner6j` couplings.
 #[allow(clippy::too_many_arguments)]
-fn eval_core_vt2_raw(
+pub(super) fn eval_core_vt2_raw(
     cs: &CoulombSpace,
     kappas: &[i32],
     kap_energies: &[Vec<f64>],
@@ -1320,7 +1362,7 @@ fn eval_core_vt2_raw(
 /// Antisymmetrize a raw `(ikm, ikn, j_p, ikr)` block map for canonical `(ikm <= ikn <= ikr, j_p)`
 /// at fixed `j_tot` and invoke `f(ikm, ikn, ikr, j_p, w_mnr_slice)`.
 #[allow(clippy::too_many_arguments)]
-fn visit_antisym_triples(
+pub(super) fn visit_antisym_triples(
     kappas: &[i32],
     kap_energies: &[Vec<f64>],
     par_tot: usize,
@@ -1413,7 +1455,9 @@ fn visit_antisym_triples(
 }
 
 /// Enumerate all canonical `(ia <= ib <= ic, j_h, jt2)` hole triples.
-fn enumerate_hole_triples(cs: &CoulombSpace) -> Vec<(usize, usize, usize, usize, usize)> {
+pub(super) fn enumerate_hole_triples(
+    cs: &CoulombSpace,
+) -> Vec<(usize, usize, usize, usize, usize)> {
     let nc = cs.core_indices.len();
     let mut out = Vec::new();
     for ia in 0..nc {
@@ -1447,7 +1491,7 @@ type TripleBlock = (usize, usize, usize, usize, Vec<f64>);
 
 /// Build an antisymmetrized `T3(ikm, ikn, j_p, ikr)` block list (canonical `(ikm, ikn, ikr)`).
 #[allow(clippy::too_many_arguments)]
-fn expand_core_t3_permutations(
+pub(super) fn expand_core_t3_permutations(
     kappas: &[i32],
     kap_energies: &[Vec<f64>],
     par_tot: usize,

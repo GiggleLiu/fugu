@@ -149,8 +149,10 @@ fn test_excited_energies_are_independent_of_ground_catalog_label() {
     let t_without = solve_low_n_e1(38, 88, Some(&without_ground), &cfg).unwrap();
     let e_with = t_with.state("5_1P1").unwrap().e_ci_cm;
     let e_without = t_without.state("5_1P1").unwrap().e_ci_cm;
+    // The solver converges self-consistent roots to `1e-7 Ha` (~`2.2e-2 cm^-1`), so comparing
+    // `nr0 = 2` (with ground label) vs `nr0 = 1` (without) can differ at the `~1e-5 cm^-1` level.
     assert!(
-        (e_with - e_without).abs() < 1e-6,
+        (e_with - e_without).abs() < 1e-4,
         "ground convergence must not depend on ground label in catalog: with={e_with:.9} without={e_without:.9}"
     );
     assert_eq!(t_with.method(), fugu::Method::DeaEomCcsd);

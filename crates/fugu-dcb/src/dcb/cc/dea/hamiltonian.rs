@@ -2,6 +2,7 @@
 //! orthonormal spherical-tensor `2p + 3p1h` basis for a given total angular momentum `J` and
 //! parity.
 
+use super::FastMap;
 use crate::angular::wigner6j;
 use crate::dcb::all_order::{CcsdCore, CoulombSpace};
 use crate::dcb::cc::{
@@ -61,6 +62,29 @@ impl DeaRoot {
     #[cfg(test)]
     pub(in crate::dcb) fn hole_omega(&self) -> Option<f64> {
         self.hole_omega
+    }
+
+    #[cfg(test)]
+    pub(in crate::dcb::cc) fn for_test(
+        sector: (usize, u8),
+        basis_key: u64,
+        energy: f64,
+        left: Vec<f64>,
+        right: Vec<f64>,
+        hole_omega: Option<f64>,
+    ) -> Self {
+        Self {
+            state: DeaRightRoot {
+                energy,
+                right,
+                two_particle_weight: 0.0,
+                sector,
+                basis_key,
+                base_image: None,
+            },
+            left,
+            hole_omega,
+        }
     }
 }
 
@@ -160,27 +184,56 @@ pub(in crate::dcb) enum HoleSigmaPair {
 pub(in crate::dcb) struct DeaHoleContext {
     pub(in crate::dcb) ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
     pub(in crate::dcb) cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
-    cache: BTreeMap<i32, std::sync::RwLock<HashMap<u64, HoleSigmaPair>>>,
+    pub(in crate::dcb) triples_ref_omega: Option<f64>,
+    cache: BTreeMap<i32, std::sync::RwLock<FastMap<u64, HoleSigmaPair>>>,
+    q_indices: OnceLock<BTreeMap<i32, super::hole_coupling::ChannelQIndex>>,
 }
 
 impl DeaHoleContext {
     /// Upper bound on cached `(Sigma, -d Sigma / d eps)` entries retained per `kappa` channel so
     /// shared contexts keep converged root energies warm without unbounded memory growth.
-    const MAX_CACHE_ENTRIES_PER_KAP: usize = 524_288;
+    const MAX_CACHE_ENTRIES_PER_KAP: usize = 1_048_576;
 
     pub(in crate::dcb) fn new(
         ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
         cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
     ) -> Self {
-        let cache =
-            ip_tables.keys().map(|&kap| (kap, std::sync::RwLock::new(HashMap::new()))).collect();
-        Self { ip_tables, cbs_rem, cache }
+        let cache = ip_tables
+            .keys()
+            .map(|&kap| (kap, std::sync::RwLock::new(FastMap::default())))
+            .collect();
+        Self { ip_tables, cbs_rem, triples_ref_omega: None, cache, q_indices: OnceLock::new() }
+    }
+
+    pub(in crate::dcb) fn with_triples_ref_omega(
+        ip_tables: Arc<BTreeMap<i32, crate::dcb::ip_ccsd::IpHoleSelfEnergy>>,
+        cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
+        ref_omega: f64,
+    ) -> Self {
+        let mut ctx = Self::new(ip_tables, cbs_rem);
+        ctx.triples_ref_omega = Some(ref_omega);
+        ctx
+    }
+
+    pub(in crate::dcb::cc) fn q_indices(
+        &self,
+        hbar: &RadialHBar<'_>,
+    ) -> &BTreeMap<i32, super::hole_coupling::ChannelQIndex> {
+        self.q_indices.get_or_init(|| {
+            let mut map = BTreeMap::new();
+            for (&kap, tbl) in self.ip_tables.iter() {
+                if !tbl.is_zero() {
+                    map.insert(kap, super::hole_coupling::ChannelQIndex::build(hbar, kap, tbl));
+                }
+            }
+            map
+        })
     }
 
     pub(in crate::dcb) fn read_cache(
         &self,
         kap: i32,
-    ) -> Result<std::sync::RwLockReadGuard<'_, HashMap<u64, HoleSigmaPair>>> {
+    ) -> Result<std::sync::RwLockReadGuard<'_, FastMap<u64, HoleSigmaPair>>> {
         let lock = self
             .cache
             .get(&kap)
@@ -298,6 +351,16 @@ pub struct DeaHamiltonian<'a> {
     /// Optional per-`3p1h` hole-relaxation self-energy matrix entries `(idx_out, idx_in, val)`
     /// from the exact `1h -> 2h1p -> 1h` (`3p1h -> 4p2h -> 3p1h`) IP-EOM-CCSD resolvent.
     hole_self_energy: Vec<(usize, usize, f64)>,
+    /// Optional folded off-diagonal `2p <- 4p2h <- 3p1h` coupling entries `(p_idx_2p, t_idx_3p1h, val)`
+    /// for non-`Spectral` (`Direct`) IP channels.
+    hole_coupling_2p_3p1h: Vec<(usize, usize, f64)>,
+    /// Static compact plans for `Spectral` IP channels assembling `hole_coupling_dense`.
+    hole_coupling_spectral: Vec<super::hole_coupling::SpectralHoleCouplingChannel>,
+    /// Column-major dense `np x nt` folded `2p <- 4p2h <- 3p1h` coupling matrix for `Spectral`
+    /// IP channels at the current `omega_ref`, applied via BLAS-3 GEMM.
+    hole_coupling_dense: Vec<f64>,
+    /// Per-column owner `(ch_idx, gi, h_loc)` in `hole_coupling_spectral`, or `(u16::MAX, 0, 0)`.
+    hole_coupling_col_owner: Vec<(u16, u32, u16)>,
     hole_ctx: Option<Arc<DeaHoleContext>>,
     hole_omega: Option<f64>,
     base_triple_diagonal: Vec<f64>,
@@ -505,6 +568,10 @@ impl<'a> DeaHamiltonian<'a> {
             hole_fock,
             triple_hole_groups,
             hole_self_energy: Vec::new(),
+            hole_coupling_2p_3p1h: Vec::new(),
+            hole_coupling_spectral: Vec::new(),
+            hole_coupling_dense: Vec::new(),
+            hole_coupling_col_owner: Vec::new(),
             hole_ctx: None,
             hole_omega: None,
             base_triple_diagonal: Vec::new(),
@@ -681,6 +748,14 @@ impl<'a> DeaHamiltonian<'a> {
     /// Exact biorthogonal norm squared `1 + <L_Q | R_Q>` of the folded `(2p + 3p1h) + 4p2h`
     /// eigenstate (`1.0` when IP hole self-energy is disabled).
     pub(crate) fn folded_norm_sq(&self, root: &DeaRoot) -> Result<f64> {
+        self.folded_norm_sq_with_bra_cache(root, None)
+    }
+
+    pub(crate) fn folded_norm_sq_with_bra_cache(
+        &self,
+        root: &DeaRoot,
+        bra_cache: Option<&super::operator::BraFoldedCache>,
+    ) -> Result<f64> {
         ensure!(root.sector == (self.j_tot, self.parity), "DEA root sector mismatch");
         ensure!(root.basis_key == self.hbar.key, "DEA root reference mismatch");
         ensure!(
@@ -695,6 +770,8 @@ impl<'a> DeaHamiltonian<'a> {
         })?;
         ensure!(omega.is_finite(), "non-finite DEA(4p2h) evaluation energy {omega}");
         let np = self.pairs.len();
+        let l2 = &root.left[..np];
+        let has_l2 = l2.iter().any(|&v| v != 0.0);
         let l3 = &root.left[np..];
         let r3 = &root.state.right[np..];
         let cs = self.hbar.cs;
@@ -707,8 +784,8 @@ impl<'a> DeaHamiltonian<'a> {
             if group.is_empty() {
                 continue;
             }
-            if group.iter().all(|&(idx, _)| l3[idx] == 0.0)
-                || group.iter().all(|&(idx, _)| r3[idx] == 0.0)
+            if group.iter().all(|&(idx, _)| r3[idx] == 0.0)
+                || (!has_l2 && group.iter().all(|&(idx, _)| l3[idx] == 0.0))
             {
                 continue;
             }
@@ -738,12 +815,14 @@ impl<'a> DeaHamiltonian<'a> {
                 if eps_t > tbl.eps_max {
                     continue;
                 }
-                if list.iter().all(|&(_, idx, _)| l3[idx] == 0.0)
-                    || list.iter().all(|&(_, idx, _)| r3[idx] == 0.0)
-                {
+                let has_r_list = list.iter().any(|&(_, idx, _)| r3[idx] != 0.0);
+                let has_l3_list = list.iter().any(|&(_, idx, _)| l3[idx] != 0.0);
+                if !has_r_list || (!has_l2 && !has_l3_list) {
                     continue;
                 }
-                reqs_by_kap.entry(kap).or_default().push(eps_t.to_bits());
+                if has_l3_list {
+                    reqs_by_kap.entry(kap).or_default().push(eps_t.to_bits());
+                }
                 any_kept = true;
             }
             if any_kept {
@@ -765,6 +844,17 @@ impl<'a> DeaHamiltonian<'a> {
         }
         // Pass 2: accumulate `q_norm` lock-free from the local resolved maps.
         let mut q_norm = 0.0_f64;
+        let pair_lut = if has_l2 {
+            let n_orb = cs.orbs.len();
+            let mut lut = vec![usize::MAX; n_orb * n_orb];
+            for (idx, p) in self.pairs.iter().enumerate() {
+                lut[p.a * n_orb + p.b] = idx;
+            }
+            Some(lut)
+        } else {
+            None
+        };
+        let q_indices = has_l2.then(|| ctx.q_indices(&self.hbar));
         for (eps_t, group_items) in active_groups {
             let bits = eps_t.to_bits();
             let mut start = 0usize;
@@ -780,44 +870,107 @@ impl<'a> DeaHamiltonian<'a> {
                 if eps_t > tbl.eps_max {
                     continue;
                 }
-                if list.iter().all(|&(_, idx, _)| l3[idx] == 0.0)
-                    || list.iter().all(|&(_, idx, _)| r3[idx] == 0.0)
-                {
+                let has_r = list.iter().any(|&(_, idx, _)| r3[idx] != 0.0);
+                if !has_r {
                     continue;
                 }
-                match &resolved_by_kap[&kap][&bits] {
-                    HoleSigmaPair::Scalar(_, w00) => {
-                        let c_target = tbl.singles[0];
-                        for &(_, idx_a, ca) in list {
-                            if ca != c_target {
-                                continue;
+                if list.iter().any(|&(_, idx, _)| l3[idx] != 0.0) {
+                    match &resolved_by_kap[&kap][&bits] {
+                        HoleSigmaPair::Scalar(_, w00) => {
+                            let c_target = tbl.singles[0];
+                            for &(_, idx_a, ca) in list {
+                                if ca != c_target {
+                                    continue;
+                                }
+                                let la = l3[idx_a];
+                                if la == 0.0 {
+                                    continue;
+                                }
+                                for &(_, idx_b, cb) in list {
+                                    if cb == c_target {
+                                        q_norm += la * (*w00) * r3[idx_b];
+                                    }
+                                }
                             }
-                            let la = l3[idx_a];
-                            if la == 0.0 {
-                                continue;
-                            }
-                            for &(_, idx_b, cb) in list {
-                                if cb == c_target {
-                                    q_norm += la * (*w00) * r3[idx_b];
+                        }
+                        HoleSigmaPair::Dense { dsig, .. } => {
+                            let nh = tbl.singles.len();
+                            for &(_, idx_a, ca) in list {
+                                let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
+                                    continue;
+                                };
+                                let la = l3[idx_a];
+                                if la == 0.0 {
+                                    continue;
+                                }
+                                for &(_, idx_b, cb) in list {
+                                    let Some(rb) = tbl.singles.iter().position(|&id| id == cb)
+                                    else {
+                                        continue;
+                                    };
+                                    q_norm += la * dsig[ra * nh + rb] * r3[idx_b];
                                 }
                             }
                         }
                     }
-                    HoleSigmaPair::Dense { dsig, .. } => {
-                        let nh = tbl.singles.len();
-                        for &(_, idx_a, ca) in list {
-                            let Some(ra) = tbl.singles.iter().position(|&id| id == ca) else {
-                                continue;
-                            };
-                            let la = l3[idx_a];
-                            if la == 0.0 {
+                }
+                if let (Some(lut), Some(q_map)) = (pair_lut.as_deref(), q_indices) {
+                    if let Some(q_idx_tbl) = q_map.get(&kap) {
+                        let triple_id = self.triples[list[0].1].triple;
+                        if let Some(pre) = bra_cache {
+                            if tbl.spectral_basis().is_some() {
+                                if let Some(lt) = pre.get_l_tilde(triple_id, kap, true) {
+                                    let mut r3_loc = vec![0.0_f64; tbl.singles.len()];
+                                    for &(_, idx_b, cb) in list {
+                                        if let Some(rb) =
+                                            tbl.singles.iter().position(|&id| id == cb)
+                                        {
+                                            r3_loc[rb] += r3[idx_b];
+                                        }
+                                    }
+                                    if let Some(rt) = tbl.eval_spectral_right_tilde(&r3_loc, eps_t)
+                                    {
+                                        q_norm += lt
+                                            .iter()
+                                            .zip(&rt)
+                                            .map(|(&a, &b)| (a * b).re)
+                                            .sum::<f64>();
+                                    }
+                                }
                                 continue;
                             }
+                        }
+                        let u_proj = super::hole_coupling::eval_bra_2p_to_q_proj(
+                            &self.hbar,
+                            self.j_tot,
+                            lut,
+                            l2,
+                            &self.triples_basis[triple_id],
+                            kap,
+                            q_idx_tbl,
+                            tbl,
+                        );
+                        if u_proj.iter().any(|&v| v != 0.0) {
+                            let mut r3_loc = vec![0.0_f64; tbl.singles.len()];
                             for &(_, idx_b, cb) in list {
-                                let Some(rb) = tbl.singles.iter().position(|&id| id == cb) else {
-                                    continue;
-                                };
-                                q_norm += la * dsig[ra * nh + rb] * r3[idx_b];
+                                if let Some(rb) = tbl.singles.iter().position(|&id| id == cb) {
+                                    r3_loc[rb] += r3[idx_b];
+                                }
+                            }
+                            if let Some(ov) = tbl.eval_spectral_overlap_m(&u_proj, &r3_loc, eps_t) {
+                                q_norm += ov;
+                            } else {
+                                let (_, dr) =
+                                    tbl.eval_right_resolvent(eps_t).map_err(anyhow::Error::msg)?;
+                                for (r, &uv) in u_proj.iter().enumerate() {
+                                    if uv != 0.0 {
+                                        let mut s = 0.0;
+                                        for (c, &rc) in r3_loc.iter().enumerate() {
+                                            s += dr[(r, c)] * rc;
+                                        }
+                                        q_norm += uv * s;
+                                    }
+                                }
                             }
                         }
                     }
@@ -863,6 +1016,55 @@ impl<'a> DeaHamiltonian<'a> {
         ctx: Arc<DeaHoleContext>,
         omega_ref: f64,
     ) -> Result<()> {
+        let cs = self.hbar.cs;
+        self.hole_coupling_spectral.clear();
+        self.hole_coupling_dense.clear();
+        self.hole_coupling_col_owner.clear();
+        let np = self.pairs.len();
+        let nt = self.triples.len();
+        if np > 0 && nt > 0 {
+            let n_orb = cs.orbs.len();
+            let mut pair_lut = vec![usize::MAX; n_orb * n_orb];
+            for (idx, p) in self.pairs.iter().enumerate() {
+                pair_lut[p.a * n_orb + p.b] = idx;
+            }
+            let q_indices = ctx.q_indices(&self.hbar);
+            for (&kap_x, tbl) in ctx.ip_tables.iter() {
+                let Some(q_idx_tbl) = q_indices.get(&kap_x) else {
+                    continue;
+                };
+                if let Some(ch) = super::hole_coupling::SpectralHoleCouplingChannel::build_static(
+                    &self.hbar,
+                    self.j_tot,
+                    np,
+                    &pair_lut,
+                    &self.triples_basis,
+                    &self.triples,
+                    &self.triple_hole_groups,
+                    kap_x,
+                    q_idx_tbl,
+                    tbl,
+                ) {
+                    self.hole_coupling_spectral.push(ch);
+                }
+            }
+            if !self.hole_coupling_spectral.is_empty() {
+                let mut owners = vec![(u16::MAX, 0u32, 0u16); nt];
+                for (ch_idx, ch) in self.hole_coupling_spectral.iter().enumerate() {
+                    let ch_u16 = u16::try_from(ch_idx).expect("ch_idx fits in u16");
+                    for (gi, (_, _, holes)) in ch.groups.iter().enumerate() {
+                        let gi_u32 = u32::try_from(gi).expect("gi fits in u32");
+                        for &(t_idx, h_loc) in holes {
+                            debug_assert_eq!(owners[t_idx].0, u16::MAX);
+                            owners[t_idx] =
+                                (ch_u16, gi_u32, u16::try_from(h_loc).expect("h_loc fits in u16"));
+                        }
+                    }
+                }
+                self.hole_coupling_col_owner = owners;
+                self.hole_coupling_dense = vec![0.0_f64; np * nt];
+            }
+        }
         self.hole_ctx = Some(ctx);
         self.set_hole_energy(omega_ref)
     }
@@ -873,6 +1075,42 @@ impl<'a> DeaHamiltonian<'a> {
         self.set_hole_energy_inner(omega_ref, true)
     }
 
+    /// Populate the shared `DeaHoleContext` cache for every clamped `(omega_ref - E_3p)` key of
+    /// this sector without rebuilding `hole_self_energy` or `hole_coupling_dense`.
+    fn warm_hole_cache_for_omega(&self, omega_ref: f64) -> Result<()> {
+        let Some(ctx) = self.hole_ctx.as_ref() else {
+            return Ok(());
+        };
+        let cs = self.hbar.cs;
+        let mut req_by_kap: BTreeMap<i32, Vec<u64>> = BTreeMap::new();
+        for group in &self.triple_hole_groups {
+            if group.is_empty() {
+                continue;
+            }
+            let triple_id = self.triples[group[0].0].triple;
+            let s = self.triples_basis[triple_id].shells;
+            let e_3p = cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+            let eps_t = omega_ref - e_3p;
+            for &(idx, _) in group {
+                let kap = cs.orbs[self.triples[idx].i].kappa;
+                if let Some(tbl) = ctx.ip_tables.get(&kap) {
+                    req_by_kap.entry(kap).or_default().push(eps_t.min(tbl.eps_max).to_bits());
+                }
+            }
+        }
+        let mut resolved: Vec<(u64, HoleSigmaPair)> = Vec::new();
+        for (kap, mut bits) in req_by_kap {
+            let tbl = &ctx.ip_tables[&kap];
+            bits.sort_unstable();
+            bits.dedup();
+            let hole_keys: Vec<(usize, i32)> =
+                tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, kap)).collect();
+            resolved.clear();
+            ctx.batch_lookup_or_eval(kap, &hole_keys, tbl, &bits, true, &mut resolved)?;
+        }
+        Ok(())
+    }
+
     fn set_hole_energy_inner(&mut self, omega_ref: f64, cache_entries: bool) -> Result<()> {
         ensure!(omega_ref.is_finite(), "non-finite DEA(4p2h) evaluation energy {omega_ref}");
         let ctx = self
@@ -880,12 +1118,19 @@ impl<'a> DeaHamiltonian<'a> {
             .as_ref()
             .ok_or_else(|| anyhow::anyhow!("set_hole_energy requires an attached DeaHoleContext"))?
             .clone();
+        if ctx.ip_tables.values().any(|t| t.has_triples()) {
+            ensure!(
+                ctx.triples_ref_omega.is_some(),
+                "DEA(4p2h)+IP(T)(a)* requires triples_ref_omega on DeaHoleContext"
+            );
+        }
         let cs = self.hbar.cs;
         let np = self.pairs.len();
         if !self.base_triple_diagonal.is_empty() {
             self.diagonal[np..].copy_from_slice(&self.base_triple_diagonal);
         }
         self.hole_self_energy.clear();
+        self.hole_coupling_2p_3p1h.clear();
 
         let mut req_by_kap: BTreeMap<i32, Vec<u64>> = BTreeMap::new();
         for group in &self.triple_hole_groups {
@@ -947,9 +1192,12 @@ impl<'a> DeaHamiltonian<'a> {
                 start = end;
                 let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
                 let bits = eps_t.min(tbl.eps_max).to_bits();
+                let static_shift = ctx
+                    .triples_ref_omega
+                    .and_then(|w_ref| tbl.eval_static_triples_shift(w_ref - e_3p));
                 match &local_by_kap[&kap][&bits] {
                     HoleSigmaPair::Scalar(val, _) => {
-                        let val = *val;
+                        let val = *val + static_shift.as_ref().map_or(0.0, |m| m[(0, 0)]);
                         if val.abs() > 1e-16 {
                             let c_target = tbl.singles[0];
                             for &(_, idx_a, ca) in list {
@@ -978,7 +1226,8 @@ impl<'a> DeaHamiltonian<'a> {
                                 else {
                                     continue;
                                 };
-                                let val = sig[ra * nh + cb_pos];
+                                let val = sig[ra * nh + cb_pos]
+                                    + static_shift.as_ref().map_or(0.0, |m| m[(ra, cb_pos)]);
                                 if val.abs() > 1e-16 {
                                     self.hole_self_energy.push((idx_a, idx_b, val));
                                     if idx_a == idx_b {
@@ -989,6 +1238,85 @@ impl<'a> DeaHamiltonian<'a> {
                         }
                     }
                 }
+            }
+        }
+        if !self.pairs.is_empty() && !self.triples.is_empty() {
+            let nt = self.triples.len();
+            if !self.hole_coupling_spectral.is_empty() {
+                if self.hole_coupling_dense.len() != np * nt {
+                    self.hole_coupling_dense.resize(np * nt, 0.0);
+                }
+                let q_indices = ctx.q_indices(&self.hbar);
+                let owners = &self.hole_coupling_col_owner;
+                for (ch_idx, ch) in self.hole_coupling_spectral.iter_mut().enumerate() {
+                    let tbl = &ctx.ip_tables[&ch.kap_x];
+                    let q_idx_tbl = &q_indices[&ch.kap_x];
+                    let (r_q, t2_mat) = ch.eval_resolvents(tbl, q_idx_tbl, omega_ref);
+                    if r_q.ncols() == 0 {
+                        continue;
+                    }
+                    let ch_u16 = ch_idx as u16;
+                    let max_n_ij = ch.max_n_ij;
+                    #[cfg(not(target_arch = "wasm32"))]
+                    {
+                        self.hole_coupling_dense
+                            .par_chunks_exact_mut(np)
+                            .enumerate()
+                            .for_each_init(
+                                || vec![0.0_f64; max_n_ij],
+                                |wg_buf, (t_idx, col)| {
+                                    let (oc, gi, h_loc) = owners[t_idx];
+                                    if oc == ch_u16 {
+                                        ch.fill_column(
+                                            gi as usize,
+                                            h_loc as usize,
+                                            &r_q,
+                                            &t2_mat,
+                                            wg_buf,
+                                            col,
+                                        );
+                                    }
+                                },
+                            );
+                    }
+                    #[cfg(target_arch = "wasm32")]
+                    {
+                        let mut wg_buf = vec![0.0_f64; max_n_ij];
+                        for (t_idx, col) in
+                            self.hole_coupling_dense.chunks_exact_mut(np).enumerate()
+                        {
+                            let (oc, gi, h_loc) = owners[t_idx];
+                            if oc == ch_u16 {
+                                ch.fill_column(
+                                    gi as usize,
+                                    h_loc as usize,
+                                    &r_q,
+                                    &t2_mat,
+                                    &mut wg_buf,
+                                    col,
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            if ctx.ip_tables.values().any(|t| !t.is_zero() && t.spectral_basis().is_none()) {
+                let n_orb = cs.orbs.len();
+                let mut pair_lut = vec![usize::MAX; n_orb * n_orb];
+                for (idx, p) in self.pairs.iter().enumerate() {
+                    pair_lut[p.a * n_orb + p.b] = idx;
+                }
+                self.hole_coupling_2p_3p1h = super::hole_coupling::eval_m_2p_3p1h_direct_only(
+                    &self.hbar,
+                    self.j_tot,
+                    self.pairs.len(),
+                    &pair_lut,
+                    &self.triples_basis,
+                    &self.triples,
+                    &self.triple_hole_groups,
+                    &ctx,
+                    omega_ref,
+                )?;
             }
         }
         self.hole_omega = Some(omega_ref);
@@ -1003,6 +1331,10 @@ impl<'a> DeaHamiltonian<'a> {
         self.pair_block = Mat::zeros(0, 0);
         self.hole_fock = Mat::zeros(0, 0);
         self.hole_self_energy = Vec::new();
+        self.hole_coupling_2p_3p1h = Vec::new();
+        self.hole_coupling_spectral = Vec::new();
+        self.hole_coupling_dense = Vec::new();
+        self.hole_coupling_col_owner = Vec::new();
         self.ladders = Vec::new();
         self.fock_sub = Vec::new();
         self.rings = Vec::new();
@@ -1076,53 +1408,243 @@ impl<'a> DeaHamiltonian<'a> {
         ys
     }
 
+    fn hole_expect_current(&self, rvec: &[f64]) -> f64 {
+        let np = self.pairs.len();
+        let nt = self.triples.len();
+        let (r2, r3) = rvec.split_at(np);
+        let mut sum = self.hole_self_energy.iter().map(|&(r, c, v)| r3[r] * v * r3[c]).sum::<f64>()
+            + self.hole_coupling_2p_3p1h.iter().map(|&(p, t, v)| r2[p] * v * r3[t]).sum::<f64>();
+        if !self.hole_coupling_dense.is_empty() {
+            let mut yp = vec![0.0_f64; np];
+            let m_ref = MatRef::from_column_major_slice(&self.hole_coupling_dense, np, nt);
+            gemm(
+                MatMut::from_column_major_slice_mut(&mut yp, np, 1),
+                Accum::Replace,
+                m_ref,
+                MatRef::from_column_major_slice(r3, nt, 1),
+                1.0,
+                Par::Seq,
+            );
+            for (&a, &b) in r2.iter().zip(&yp) {
+                sum += a * b;
+            }
+        }
+        sum
+    }
+
     fn add_hole_self_energy_batch(&self, xs: &[&[f64]], ys: &mut [Vec<f64>], transpose: bool) {
-        if self.hole_self_energy.is_empty() || xs.is_empty() {
+        let has_dense = !self.hole_coupling_dense.is_empty();
+        if (self.hole_self_energy.is_empty() && self.hole_coupling_2p_3p1h.is_empty() && !has_dense)
+            || xs.is_empty()
+        {
             return;
         }
         let np = self.pairs.len();
+        let nt = self.triples.len();
+        let k = xs.len();
         if !transpose {
             for (x, y) in xs.iter().zip(ys.iter_mut()) {
                 let xt = &x[np..];
-                let yt = &mut y[np..];
+                let (yp, yt) = y.split_at_mut(np);
                 for &(r, c, v) in &self.hole_self_energy {
                     yt[r] += v * xt[c];
+                }
+                for &(p_idx, t_idx, v) in &self.hole_coupling_2p_3p1h {
+                    yp[p_idx] += v * xt[t_idx];
+                }
+            }
+            if has_dense {
+                let m_ref = MatRef::from_column_major_slice(&self.hole_coupling_dense, np, nt);
+                if k == 1 {
+                    let xt = &xs[0][np..];
+                    let yp = &mut ys[0][..np];
+                    gemm(
+                        MatMut::from_column_major_slice_mut(yp, np, 1),
+                        Accum::Add,
+                        m_ref,
+                        MatRef::from_column_major_slice(xt, nt, 1),
+                        1.0,
+                        Par::Seq,
+                    );
+                } else {
+                    let mut x_3p = vec![0.0_f64; nt * k];
+                    let mut y_2p = vec![0.0_f64; np * k];
+                    for (v, x) in xs.iter().enumerate() {
+                        x_3p[v * nt..(v + 1) * nt].copy_from_slice(&x[np..]);
+                    }
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut y_2p, np, k),
+                        Accum::Replace,
+                        m_ref,
+                        MatRef::from_column_major_slice(&x_3p, nt, k),
+                        1.0,
+                        Par::Seq,
+                    );
+                    for (v, y) in ys.iter_mut().enumerate() {
+                        let yp = &mut y[..np];
+                        let src = &y_2p[v * np..(v + 1) * np];
+                        for (dst, &s) in yp.iter_mut().zip(src) {
+                            *dst += s;
+                        }
+                    }
                 }
             }
         } else {
             for (x, y) in xs.iter().zip(ys.iter_mut()) {
-                let xt = &x[np..];
+                let (xp, xt) = x.split_at(np);
                 let yt = &mut y[np..];
                 for &(r, c, v) in &self.hole_self_energy {
                     yt[c] += v * xt[r];
+                }
+                for &(p_idx, t_idx, v) in &self.hole_coupling_2p_3p1h {
+                    yt[t_idx] += v * xp[p_idx];
+                }
+            }
+            if has_dense {
+                let m_ref = MatRef::from_column_major_slice(&self.hole_coupling_dense, np, nt);
+                if k == 1 {
+                    let xp = &xs[0][..np];
+                    let yt = &mut ys[0][np..];
+                    gemm(
+                        MatMut::from_column_major_slice_mut(yt, nt, 1),
+                        Accum::Add,
+                        m_ref.transpose(),
+                        MatRef::from_column_major_slice(xp, np, 1),
+                        1.0,
+                        Par::Seq,
+                    );
+                } else {
+                    let mut x_2p = vec![0.0_f64; np * k];
+                    let mut y_3p = vec![0.0_f64; nt * k];
+                    for (v, x) in xs.iter().enumerate() {
+                        x_2p[v * np..(v + 1) * np].copy_from_slice(&x[..np]);
+                    }
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut y_3p, nt, k),
+                        Accum::Replace,
+                        m_ref.transpose(),
+                        MatRef::from_column_major_slice(&x_2p, np, k),
+                        1.0,
+                        Par::Seq,
+                    );
+                    for (v, y) in ys.iter_mut().enumerate() {
+                        let yt = &mut y[np..];
+                        let src = &y_3p[v * nt..(v + 1) * nt];
+                        for (dst, &s) in yt.iter_mut().zip(src) {
+                            *dst += s;
+                        }
+                    }
                 }
             }
         }
     }
 
-    fn hole_self_energy_3p_batch(&self, xs: &[&[f64]], transpose: bool) -> Vec<Vec<f64>> {
+    fn hole_self_energy_split_batch(
+        &self,
+        xs: &[&[f64]],
+        transpose: bool,
+    ) -> (Vec<Vec<f64>>, Vec<Vec<f64>>) {
         let np = self.pairs.len();
         let nt = self.triples.len();
-        let mut out = vec![vec![0.0; nt]; xs.len()];
-        if self.hole_self_energy.is_empty() || xs.is_empty() {
-            return out;
+        let k = xs.len();
+        let mut out_2p = vec![vec![0.0; np]; k];
+        let mut out_3p = vec![vec![0.0; nt]; k];
+        let has_dense = !self.hole_coupling_dense.is_empty();
+        if (self.hole_self_energy.is_empty() && self.hole_coupling_2p_3p1h.is_empty() && !has_dense)
+            || k == 0
+        {
+            return (out_2p, out_3p);
         }
         if !transpose {
-            for (x, yt) in xs.iter().zip(out.iter_mut()) {
+            for ((x, yp), yt) in xs.iter().zip(out_2p.iter_mut()).zip(out_3p.iter_mut()) {
                 let xt = &x[np..];
                 for &(r, c, v) in &self.hole_self_energy {
                     yt[r] += v * xt[c];
                 }
+                for &(p_idx, t_idx, v) in &self.hole_coupling_2p_3p1h {
+                    yp[p_idx] += v * xt[t_idx];
+                }
+            }
+            if has_dense {
+                let m_ref = MatRef::from_column_major_slice(&self.hole_coupling_dense, np, nt);
+                if k == 1 {
+                    let xt = &xs[0][np..];
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut out_2p[0], np, 1),
+                        Accum::Add,
+                        m_ref,
+                        MatRef::from_column_major_slice(xt, nt, 1),
+                        1.0,
+                        Par::Seq,
+                    );
+                } else {
+                    let mut x_3p = vec![0.0_f64; nt * k];
+                    let mut y_2p = vec![0.0_f64; np * k];
+                    for (v, x) in xs.iter().enumerate() {
+                        x_3p[v * nt..(v + 1) * nt].copy_from_slice(&x[np..]);
+                    }
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut y_2p, np, k),
+                        Accum::Replace,
+                        m_ref,
+                        MatRef::from_column_major_slice(&x_3p, nt, k),
+                        1.0,
+                        Par::Seq,
+                    );
+                    for (v, yp) in out_2p.iter_mut().enumerate() {
+                        let src = &y_2p[v * np..(v + 1) * np];
+                        for (dst, &s) in yp.iter_mut().zip(src) {
+                            *dst += s;
+                        }
+                    }
+                }
             }
         } else {
-            for (x, yt) in xs.iter().zip(out.iter_mut()) {
-                let xt = &x[np..];
+            for (x, yt) in xs.iter().zip(out_3p.iter_mut()) {
+                let (xp, xt) = x.split_at(np);
                 for &(r, c, v) in &self.hole_self_energy {
                     yt[c] += v * xt[r];
                 }
+                for &(p_idx, t_idx, v) in &self.hole_coupling_2p_3p1h {
+                    yt[t_idx] += v * xp[p_idx];
+                }
+            }
+            if has_dense {
+                let m_ref = MatRef::from_column_major_slice(&self.hole_coupling_dense, np, nt);
+                if k == 1 {
+                    let xp = &xs[0][..np];
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut out_3p[0], nt, 1),
+                        Accum::Add,
+                        m_ref.transpose(),
+                        MatRef::from_column_major_slice(xp, np, 1),
+                        1.0,
+                        Par::Seq,
+                    );
+                } else {
+                    let mut x_2p = vec![0.0_f64; np * k];
+                    let mut y_3p = vec![0.0_f64; nt * k];
+                    for (v, x) in xs.iter().enumerate() {
+                        x_2p[v * np..(v + 1) * np].copy_from_slice(&x[..np]);
+                    }
+                    gemm(
+                        MatMut::from_column_major_slice_mut(&mut y_3p, nt, k),
+                        Accum::Replace,
+                        m_ref.transpose(),
+                        MatRef::from_column_major_slice(&x_2p, np, k),
+                        1.0,
+                        Par::Seq,
+                    );
+                    for (v, yt) in out_3p.iter_mut().enumerate() {
+                        let src = &y_3p[v * nt..(v + 1) * nt];
+                        for (dst, &s) in yt.iter_mut().zip(src) {
+                            *dst += s;
+                        }
+                    }
+                }
             }
         }
-        out
+        (out_2p, out_3p)
     }
 
     fn action_base_batch(&self, xs: &[&[f64]], transpose: bool) -> Vec<Vec<f64>> {
@@ -1537,12 +2059,55 @@ impl<'a> DeaHamiltonian<'a> {
         self.pair_eigen().0
     }
 
-    fn pair_eigen(&self) -> (Vec<f64>, Mat<f64>) {
+    pub(super) fn spectral_hole_channel(
+        &self,
+        kap_x: i32,
+    ) -> Option<&super::hole_coupling::SpectralHoleCouplingChannel> {
+        self.hole_coupling_spectral.iter().find(|ch| ch.kap_x == kap_x)
+    }
+
+    pub(super) fn pair_eigen(&self) -> (Vec<f64>, Mat<f64>) {
         if self.pairs.is_empty() {
             (Vec::new(), Mat::zeros(0, 0))
         } else {
             let sym = crate::linalg::symmetrize(&self.pair_block);
             crate::linalg::symmetric_eigen(&sym)
+        }
+    }
+
+    /// Shifted `2p`-block + `3p1h`-diagonal preconditioner for `(H - omega_int I)^{-1} r`.
+    pub(super) fn precondition_shifted(
+        &self,
+        evals_2p: &[f64],
+        evecs_2p: &Mat<f64>,
+        omega_int: f64,
+        r: &mut [f64],
+    ) {
+        let np = evals_2p.len();
+        if np > 0 {
+            let mut proj = vec![0.0; np];
+            for (k, slot) in proj.iter_mut().enumerate() {
+                let mut acc = 0.0;
+                for (i, &ri) in r[..np].iter().enumerate() {
+                    acc += evecs_2p[(i, k)] * ri;
+                }
+                let denom = evals_2p[k] - omega_int;
+                *slot =
+                    if denom.abs() > 1e-4 { acc / denom } else { acc / 1e-4_f64.copysign(denom) };
+            }
+            for (i, ri) in r[..np].iter_mut().enumerate() {
+                let mut acc = 0.0;
+                for (k, &pk) in proj.iter().enumerate() {
+                    acc += evecs_2p[(i, k)] * pk;
+                }
+                *ri = acc;
+            }
+        }
+        for (ri, &d) in r[np..].iter_mut().zip(&self.diagonal[np..]) {
+            let denom = d - omega_int;
+            if denom.abs() > 1e-8 {
+                *ri /= denom;
+            }
         }
     }
 
@@ -1732,7 +2297,10 @@ impl<'a> DeaHamiltonian<'a> {
                 let norm = solver::dot(&right, &right).sqrt();
                 let inv_norm = 1.0 / norm;
                 right.iter_mut().for_each(|v| *v *= inv_norm);
-                let base_image = if !self.hole_self_energy.is_empty() {
+                let base_image = if !self.hole_self_energy.is_empty()
+                    || !self.hole_coupling_2p_3p1h.is_empty()
+                    || !self.hole_coupling_dense.is_empty()
+                {
                     let mut hole_img = vec![0.0; self.dimension()];
                     self.add_hole_self_energy_batch(
                         &[right.as_slice()],
@@ -1873,10 +2441,33 @@ impl<'a> DeaHamiltonian<'a> {
         initial_right: &[DeaRightRoot],
         tol: f64,
     ) -> Result<Vec<DeaRoot>> {
+        let (_, full) =
+            self.solve_roots_consistent_inner(target_indices, initial_right, tol, true)?;
+        Ok(full)
+    }
+
+    pub(in crate::dcb) fn solve_right_roots_consistent(
+        &mut self,
+        target_indices: &[usize],
+        initial_right: &[DeaRightRoot],
+        tol: f64,
+    ) -> Result<Vec<DeaRightRoot>> {
+        let (right, _) =
+            self.solve_roots_consistent_inner(target_indices, initial_right, tol, false)?;
+        Ok(right)
+    }
+
+    fn solve_roots_consistent_inner(
+        &mut self,
+        target_indices: &[usize],
+        initial_right: &[DeaRightRoot],
+        tol: f64,
+        need_left: bool,
+    ) -> Result<(Vec<DeaRightRoot>, Vec<DeaRoot>)> {
         ensure!(tol.is_finite() && tol > 0.0, "invalid DEA tolerance");
         self.validate_right_roots(initial_right)?;
         if target_indices.is_empty() {
-            return Ok(Vec::new());
+            return Ok((Vec::new(), Vec::new()));
         }
         for &idx in target_indices {
             ensure!(idx < initial_right.len(), "DEA target root index {idx} out of range");
@@ -1911,18 +2502,22 @@ impl<'a> DeaHamiltonian<'a> {
                 &evals_2p,
                 &evecs_2p,
             )?;
+            if !need_left {
+                let picked = target_indices.iter().map(|&idx| right[idx].clone()).collect();
+                return Ok((picked, Vec::new()));
+            }
             let left = self.solve_left_with_pair_eigen(right, &[], tol, &evals_2p, &evecs_2p)?;
-            return Ok(target_indices.iter().map(|&idx| left[idx].clone()).collect());
+            let picked = target_indices.iter().map(|&idx| left[idx].clone()).collect();
+            return Ok((Vec::new(), picked));
         }
 
         let np = self.pairs.len();
         let init_omega = self.hole_omega;
-        let init_hole_se = self.hole_self_energy.clone();
-        let hole_expect = |entries: &[(usize, usize, f64)], r3: &[f64]| -> f64 {
-            entries.iter().map(|&(r, c, v)| r3[r] * v * r3[c]).sum()
-        };
+        let init_hole_expects: Vec<f64> =
+            initial_right.iter().map(|r| self.hole_expect_current(&r.right)).collect();
         let mut warm_left: Vec<Vec<f64>> = Vec::new();
-        let mut out = Vec::with_capacity(target_indices.len());
+        let mut out_right = Vec::with_capacity(if need_left { 0 } else { target_indices.len() });
+        let mut out = Vec::with_capacity(if need_left { target_indices.len() } else { 0 });
         let defl_tol = 1e-3_f64.max(tol);
         let mut seeded_right = false;
         let dim = self.dimension();
@@ -1953,9 +2548,9 @@ impl<'a> DeaHamiltonian<'a> {
             // Zero-matvec first-order Rayleigh-Schrödinger + secant prediction of the
             // self-consistent root energy `E_idx` (`f(omega) = omega - E(omega) = 0`).
             let e0 = work_right[idx].energy;
-            let s_init = hole_expect(&init_hole_se, &work_right[idx].right[np..]);
+            let s_init = init_hole_expects[idx];
             self.set_hole_energy_inner(e0, false)?;
-            let s_e0 = hole_expect(&self.hole_self_energy, &work_right[idx].right[np..]);
+            let s_e0 = self.hole_expect_current(&work_right[idx].right);
             let ds = s_e0 - s_init;
             let slope_est = if let Some(w0) = init_omega {
                 let dw = e0 - w0;
@@ -2055,6 +2650,11 @@ impl<'a> DeaHamiltonian<'a> {
                 converged,
                 "self-consistent DEA(4p2h) root #{idx} failed to converge at {omega:.8} Ha"
             );
+            self.warm_hole_cache_for_omega(omega)?;
+            if !need_left {
+                out_right.push(work_right[idx].clone());
+                continue;
+            }
             let left_guesses: Vec<(&[f64], Option<&[f64]>)> = work_right[..n_solve]
                 .iter()
                 .enumerate()
@@ -2085,7 +2685,7 @@ impl<'a> DeaHamiltonian<'a> {
             }
             out.push(left_block[idx - m_lo].clone());
         }
-        Ok(out)
+        Ok((out_right, out))
     }
 
     /// Solve the lowest `nroots` biorthogonal `(L_k, R_k)` eigenstates (`L^T R = I`).
@@ -2265,10 +2865,12 @@ impl PersistentDavidson {
             }
         }
 
-        let has_sigma = !ham.hole_self_energy.is_empty();
-        // Store only the `3p1h` slice `Sigma(omega) * basis[j][np..]` locally during this solve so
-        // full-dimension `images` are never duplicated across `right_cache` and `left_cache`.
-        let mut sigma_images: Vec<Vec<f64>> = Vec::new();
+        let has_sigma = !ham.hole_self_energy.is_empty()
+            || !ham.hole_coupling_2p_3p1h.is_empty()
+            || !ham.hole_coupling_dense.is_empty();
+        // Store only the `(2p, 3p1h)` slices `Sigma(omega) * basis[j]` locally during this solve.
+        let mut sigma_images_2p: Vec<Vec<f64>> = Vec::new();
+        let mut sigma_images_3p: Vec<Vec<f64>> = Vec::new();
         let mut projected = Mat::<f64>::zeros(max_subspace, max_subspace);
         let mut filled = 0usize;
         let mut last = f64::INFINITY;
@@ -2308,11 +2910,13 @@ impl PersistentDavidson {
             }
             self.filled_base = m;
 
-            if has_sigma && sigma_images.len() < m {
+            if has_sigma && sigma_images_3p.len() < m {
                 let pending: Vec<&[f64]> =
-                    self.basis[sigma_images.len()..m].iter().map(Vec::as_slice).collect();
-                let mut new_sig = ham.hole_self_energy_3p_batch(&pending, self.transpose);
-                sigma_images.append(&mut new_sig);
+                    self.basis[sigma_images_3p.len()..m].iter().map(Vec::as_slice).collect();
+                let (mut new_2p, mut new_3p) =
+                    ham.hole_self_energy_split_batch(&pending, self.transpose);
+                sigma_images_2p.append(&mut new_2p);
+                sigma_images_3p.append(&mut new_3p);
             }
 
             if m > projected.nrows() {
@@ -2329,7 +2933,8 @@ impl PersistentDavidson {
                 for i in start..m {
                     let mut v = self.projected_base[(i, j)];
                     if has_sigma {
-                        v += solver::dot(&self.basis[i][np..], &sigma_images[j]);
+                        v += solver::dot(&self.basis[i][..np], &sigma_images_2p[j])
+                            + solver::dot(&self.basis[i][np..], &sigma_images_3p[j]);
                     }
                     projected[(i, j)] = v;
                 }
@@ -2364,8 +2969,11 @@ impl PersistentDavidson {
                 let vector = combine(&self.basis, &coeff);
                 let mut image = combine(&self.base_images, &coeff);
                 if has_sigma {
-                    let img_3p = &mut image[np..];
-                    for (sb, &c) in sigma_images.iter().zip(&coeff) {
+                    let (img_2p, img_3p) = image.split_at_mut(np);
+                    for (sb, &c) in sigma_images_2p.iter().zip(&coeff) {
+                        solver::axpy(img_2p, c, sb);
+                    }
+                    for (sb, &c) in sigma_images_3p.iter().zip(&coeff) {
                         solver::axpy(img_3p, c, sb);
                     }
                 }
@@ -2423,7 +3031,8 @@ impl PersistentDavidson {
                         self.basis = fresh;
                         self.base_images.clear();
                         self.filled_base = 0;
-                        sigma_images.clear();
+                        sigma_images_2p.clear();
+                        sigma_images_3p.clear();
                         filled = 0;
                         self.restarts = 0;
                         checked_drift = true;
@@ -2452,7 +3061,8 @@ impl PersistentDavidson {
                 self.basis = new_basis;
                 self.base_images = new_base;
                 self.filled_base = 0;
-                sigma_images.clear();
+                sigma_images_2p.clear();
+                sigma_images_3p.clear();
                 filled = 0;
                 self.restarts += 1;
             }

@@ -983,3 +983,158 @@ pub(super) fn solve_ccsd_core_impl(
         e_corr_core_au: e_corr,
     }
 }
+
+impl CcsdCore {
+    /// Return a copy of this converged CCSD reference with scalar `0+` ground-state triples
+    /// relaxation amplitudes `dt` (`A dt = -Hbar_{SD,3} T_3^(2)`) folded into `(T_1, T_2)` and all
+    /// similarity-transformed `Hbar` intermediates rebuilt consistently (`f_ar, f_mr_bar, f_ca_bar,
+    /// w_ph_bar, t1_coul, e_corr_core_au`).
+    pub(crate) fn with_triples_dressing(
+        &self,
+        cs: &CoulombSpace,
+        scalar_basis: &crate::dcb::cc::basis::Basis,
+        dt: &[f64],
+    ) -> Self {
+        if dt.is_empty() {
+            return self.clone();
+        }
+        use crate::dcb::cc::tensor::{hat, pair_norm};
+        let nc = cs.core_indices.len();
+        let nv = cs.virt_indices.len();
+        let mut t1 = self.core.t1.clone();
+        let mut t2 = self.core.t2.clone();
+        let mut t2_tilde = self.core.t2_tilde.clone();
+        let mut pos = vec![0usize; cs.orbs.len()];
+        for ids in [&cs.core_indices, &cs.virt_indices] {
+            for (idx, &orb) in ids.iter().enumerate() {
+                pos[orb] = idx;
+            }
+        }
+        let ns = scalar_basis.singles.len();
+        debug_assert_eq!(dt.len(), ns + scalar_basis.doubles.len());
+        for (idx, s) in scalar_basis.singles.iter().enumerate() {
+            let v = dt[idx];
+            if v != 0.0 {
+                t1[pos[s.i] * nv + pos[s.a]] += v / hat(cs.orbs[s.i].j);
+            }
+        }
+        let racah = crate::dcb::ip_ccsd::Recoupling::new(cs);
+        for (idx, d) in scalar_basis.doubles.iter().enumerate() {
+            let v = dt[ns + idx];
+            if v == 0.0 || d.jp != d.jh {
+                continue;
+            }
+            let j = d.jp;
+            let jf = j as f64;
+            let u_j = v / (hat(jf) * pair_norm(d.a, d.b) * pair_norm(d.i, d.j));
+            let p_legs: [(usize, usize, f64); 2] =
+                [(d.a, d.b, 1.0), (d.b, d.a, -phase_f(cs.orbs[d.a].j + cs.orbs[d.b].j - jf))];
+            let h_legs: [(usize, usize, f64); 2] =
+                [(d.i, d.j, 1.0), (d.j, d.i, -phase_f(cs.orbs[d.i].j + cs.orbs[d.j].j - jf))];
+            let n_p = if d.a == d.b { 1 } else { 2 };
+            let n_h = if d.i == d.j { 1 } else { 2 };
+            let two_j_p1 = (2 * j + 1) as f64;
+            for &(p, q, sp) in &p_legs[..n_p] {
+                for &(h1, h2, sh) in &h_legs[..n_h] {
+                    let val_j = sp * sh * u_j;
+                    let ws = racah.coefficients(cs, [p, q, h1, h2], j);
+                    let (ih1, ih2, ip, iq) = (pos[h1], pos[h2], pos[p], pos[q]);
+                    for (k, &w) in ws.iter().enumerate().take(cs.k_max + 1) {
+                        if w != 0.0 {
+                            let dtt = ((2 * k + 1) as f64) * two_j_p1 * w * val_j;
+                            t2_tilde.add(k, ih1, ih2, ip, iq, dtt);
+                            t2.add(k, ih1, ih2, ip, iq, 0.5 * dtt);
+                        }
+                    }
+                }
+            }
+        }
+        let use_gemm = should_use_gemm_batching(cs);
+        let t1_coul = T1CoulombFactors::build(cs, &t1);
+        let (f_ar, f_mr_bar, f_ca_bar) = build_one_body_hbar(cs, &t1_coul, &t1, &t2_tilde);
+        let c_ph_ccvv: Vec<[Mat<f64>; 2]> = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                let build_par = |par: usize| -> Mat<f64> {
+                    let blk = &self.core.x_tilde_ph[k][par];
+                    let na = blk.rows.len();
+                    let mut c_mat = Mat::<f64>::zeros(na, na);
+                    for (r_idx, &(ia, im)) in blk.rows.iter().enumerate() {
+                        let a = cs.core_indices[ia];
+                        let m = cs.virt_indices[im];
+                        let ph_r =
+                            phase_f(cs.orbs[a].j + cs.orbs[m].j + (k as f64) + 1.0) * inv_2k1;
+                        for (c_idx, &(ic, ir)) in blk.rows.iter().enumerate() {
+                            let c = cs.core_indices[ic];
+                            let r = cs.virt_indices[ir];
+                            let ph_c =
+                                phase_f(cs.orbs[c].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
+                            let x_ccvv = cs.x_tilde_k(k, c, a, r, m);
+                            if x_ccvv != 0.0 {
+                                c_mat[(r_idx, c_idx)] = ph_r * ph_c * x_ccvv;
+                            }
+                        }
+                    }
+                    c_mat
+                };
+                [build_par(0), build_par(1)]
+            })
+            .collect();
+        let (w_ph_bar, _) = build_dressed_ph_blocks(
+            cs,
+            &t1_coul,
+            &self.core.x_tilde_ph,
+            &c_ph_ccvv,
+            &t2_tilde,
+            1.0,
+            use_gemm,
+        );
+        let mut e_corr = 0.0_f64;
+        for ia in 0..nc {
+            let a = cs.core_indices[ia];
+            let two_ja_p1 = 2.0 * cs.orbs[a].j + 1.0;
+            for im in 0..nv {
+                let tma = t1[ia * nv + im];
+                if tma != 0.0 {
+                    e_corr += 0.5 * two_ja_p1 * f_ar[ia * nv + im] * tma;
+                }
+            }
+            for ib in 0..nc {
+                let b = cs.core_indices[ib];
+                for im in 0..nv {
+                    let m = cs.virt_indices[im];
+                    for in_ in 0..nv {
+                        let n = cs.virt_indices[in_];
+                        for k in 0..=cs.k_max {
+                            let tt = t2_tilde.get(k, ia, ib, im, in_);
+                            if tt != 0.0 {
+                                e_corr += 0.5 * cs.x_k(k, m, n, a, b) * tt / ((2 * k + 1) as f64);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Self {
+            core: LccsdCore {
+                t1,
+                t2,
+                t2_tilde,
+                x_tilde_ph: self.core.x_tilde_ph.clone(),
+                iterations: self.core.iterations,
+                final_residual: self.core.final_residual,
+            },
+            hbar: CcsdHBar {
+                reference_key: self.hbar.reference_key,
+                convergence_tolerance: self.hbar.convergence_tolerance,
+                f_ar,
+                f_mr_bar,
+                f_ca_bar,
+                w_ph_bar,
+                t1_coul,
+            },
+            e_corr_core_au: e_corr,
+        }
+    }
+}

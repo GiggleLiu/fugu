@@ -373,7 +373,7 @@ pub fn low_n_e1_cache_path(
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
 ) -> Result<PathBuf, String> {
-    let prefix = format!("divalent_low_n_e1_v10_z{z}_a{mass_number}");
+    let prefix = format!("divalent_low_n_e1_v11_z{z}_a{mass_number}");
     crate::disk_cache::json_cache_path(dir, &prefix, &(cfg, low_n_levels_cm))
         .map_err(|err| err.to_string())
 }
@@ -387,7 +387,7 @@ pub fn solve_low_n_e1_cached(
     cache_dir: Option<&Path>,
 ) -> Result<LowNE1Table, String> {
     validate_low_n_e1_inputs(z, mass_number, low_n_levels_cm, cfg)?;
-    let prefix = format!("divalent_low_n_e1_v10_z{z}_a{mass_number}");
+    let prefix = format!("divalent_low_n_e1_v11_z{z}_a{mass_number}");
     crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
@@ -764,15 +764,8 @@ fn solve_table(
     let (d_e1_core, d_e1_val) =
         operator_response_virtual_rdms(&full, &full.z_e1, &targets, &empty_frz);
 
-    // Standard partial-wave correlation pyramid: full `n_orb_per_kappa` on valence waves (`l <= 2`),
-    // capped at `min(n, 4)` for `f`-waves (`l = 3`) and `min(n, 2)` for `g`-waves (`l >= 4`).
-    let mut max_virt_keep_by_l = BTreeMap::new();
-    if cfg.l_max >= 3 {
-        max_virt_keep_by_l.insert(3, cfg.n_orb_per_kappa.min(4));
-    }
-    for l in 4..=cfg.l_max {
-        max_virt_keep_by_l.insert(l, cfg.n_orb_per_kappa.min(2));
-    }
+    let max_virt_keep_by_l =
+        crate::dcb::fno::dea_partial_wave_pyramid_caps(cfg.l_max, cfg.n_orb_per_kappa);
     let mut fno = FnoConfig {
         compute_fno_mp2_diagnostics: false,
         kernel_rank_tol: solver_cfg.kernel_rank_tol,
@@ -816,12 +809,8 @@ fn solve_table(
     mark("ccsd_core");
 
     let ip_tables: BTreeMap<i32, IpHoleSelfEnergy> = if cfg.include_hole_self_energy {
-        let pairs: Vec<(i32, usize)> =
-            cs.core_by_kap.iter().map(|(&kap, ids)| (kap, ids[0])).collect();
-        pairs
-            .into_par_iter()
-            .map(|(kap, c)| Ok((kap, IpHoleSelfEnergy::build(&cs, &cc, c)?)))
-            .collect::<Result<BTreeMap<_, _>, String>>()?
+        IpHoleSelfEnergy::build_all_with_triples_checked(&cs, &cc, &|| Ok(()))
+            .map_err(|e| e.to_string())?
     } else {
         BTreeMap::new()
     };
@@ -895,9 +884,13 @@ fn solve_table(
             .count();
         req.min_roots.max(n_2p).saturating_add(1).min(cap).max(req.min_roots.min(cap))
     };
-    let hole_ctx = cfg
-        .include_hole_self_energy
-        .then(|| std::sync::Arc::new(DeaHoleContext::new(ip_tables.clone(), cbs_rem.clone())));
+    let hole_ctx = cfg.include_hole_self_energy.then(|| {
+        std::sync::Arc::new(DeaHoleContext::with_triples_ref_omega(
+            ip_tables.clone(),
+            cbs_rem.clone(),
+            e_ion,
+        ))
+    });
     // Discovery pass at each sector's midpoint energy locates candidate roots and guard boundaries;
     // every retained root and potential identification competitor is then converged to `1e-7` at
     // its own self-consistent energy `omega = E_a`.
@@ -1219,23 +1212,6 @@ fn solve_table(
     }
     states.sort_by(|a, b| a.e_ci_cm.total_cmp(&b.e_ci_cm));
 
-    // Precompute exact `1 + <L_Q|R_Q>` norms once per retained state, then evaluate `g_J` and
-    // transition amplitudes concurrently using those cached norms.
-    let eval_norm = |s: &LowNState| -> Result<f64, String> {
-        let (sec, roots) = &solved[&(s.j, s.parity)];
-        let root = roots.get(s.root).ok_or_else(|| {
-            format!(
-                "missing converged DEA root #{} in sector (J={}, parity={})",
-                s.root, s.j, s.parity
-            )
-        })?;
-        sec.folded_norm_sq(root).map_err(|e| e.to_string())
-    };
-    let state_norms: Vec<f64> =
-        states.par_iter().map(eval_norm).collect::<Result<Vec<_>, String>>()?;
-    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
-    mark("norms");
-
     // Pre-build spectator indices concurrently across sectors with retained states so `gj`/`e1`
     // threads do not stall on lazy `OnceLock` initialization.
     let active_sectors: std::collections::BTreeSet<(usize, usize)> =
@@ -1248,79 +1224,139 @@ fn solve_table(
     #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
     mark("triple_indices");
 
-    let eval_gj = |(idx, s): (usize, &LowNState)| -> Result<f64, String> {
-        if s.j == 0 {
-            return Ok(0.0);
+    let mut e1_pairs = Vec::new();
+    let mut outgoing: Vec<Vec<usize>> = vec![Vec::new(); states.len()];
+    for (i, a) in states.iter().enumerate() {
+        for (k, b) in states.iter().enumerate().skip(i + 1) {
+            if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
+                e1_pairs.push((i, k));
+                outgoing[i].push(k);
+                outgoing[k].push(i);
+            }
         }
-        let (sec, roots) = &solved[&(s.j, s.parity)];
-        let root = roots.get(s.root).ok_or_else(|| {
+    }
+
+    // Process one bra state at a time so `BraFoldedCache` is built ONCE per state (reused across
+    // `folded_norm_sq`, diagonal `g_J`, and all outgoing E1 matrix elements) and dropped
+    // immediately afterwards.
+    let mut state_norms = vec![1.0_f64; states.len()];
+    let mut g_values = vec![0.0_f64; states.len()];
+    let mut raw_e1: std::collections::HashMap<(usize, usize), f64> =
+        std::collections::HashMap::with_capacity(e1_pairs.len() * 2);
+    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+    let (mut dt_cache, mut dt_norm, mut dt_gj, mut dt_e1) = (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64);
+
+    for (i, s) in states.iter().enumerate() {
+        let (sec_i, roots_i) = &solved[&(s.j, s.parity)];
+        let root_i = roots_i.get(s.root).ok_or_else(|| {
             format!(
                 "missing converged DEA root #{} in sector (J={}, parity={})",
                 s.root, s.j, s.parity
             )
         })?;
-        let norm_sq = state_norms[idx];
-        let m1_val =
-            DeaTransitionDensity::between_with_norms(sec, sec, 1, root, root, norm_sq, norm_sq)
-                .and_then(|rho| rho.expect(&op_g))
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let t_c = std::time::Instant::now();
+        let bra_cache = crate::dcb::cc::dea::BraFoldedCache::build_for_root(sec_i, root_i)
+            .map_err(|e| e.to_string())?;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        {
+            dt_cache += t_c.elapsed().as_secs_f64();
+        }
+
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let t_n = std::time::Instant::now();
+        let nsq = sec_i
+            .folded_norm_sq_with_bra_cache(root_i, bra_cache.as_ref())
+            .map_err(|e| e.to_string())?;
+        state_norms[i] = nsq;
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        {
+            dt_norm += t_n.elapsed().as_secs_f64();
+        }
+
+        if s.j > 0 {
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            let t_g = std::time::Instant::now();
+            let m1_val = DeaTransitionDensity::between_with_bra_cache(
+                sec_i,
+                sec_i,
+                1,
+                root_i,
+                root_i,
+                nsq,
+                nsq,
+                bra_cache.as_ref(),
+            )
+            .and_then(|rho| rho.expect(&op_g))
+            .map_err(|e| e.to_string())?;
+            g_values[i] = lande_g(s.j as f64, m1_val);
+            #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+            {
+                dt_gj += t_g.elapsed().as_secs_f64();
+            }
+        }
+
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        let t_e = std::time::Instant::now();
+        let cache_ref = bra_cache.as_ref();
+        let row_res: Vec<(usize, f64)> = outgoing[i]
+            .par_iter()
+            .map(|&k| -> Result<(usize, f64), String> {
+                let b = &states[k];
+                let (sec_k, roots_k) = &solved[&(b.j, b.parity)];
+                let root_k = roots_k.get(b.root).ok_or_else(|| {
+                    format!(
+                        "missing converged DEA root #{} in sector (J={}, parity={})",
+                        b.root, b.j, b.parity
+                    )
+                })?;
+                let val = DeaTransitionDensity::between_unnormalized_with_bra_cache(
+                    sec_i, sec_k, 1, root_i, root_k, cache_ref,
+                )
+                .and_then(|rho| rho.expect(&op_e1))
                 .map_err(|e| e.to_string())?;
-        Ok(lande_g(s.j as f64, m1_val))
-    };
-    let g_values: Vec<f64> =
-        states.par_iter().enumerate().map(eval_gj).collect::<Result<Vec<_>, String>>()?;
+                Ok((k, val))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        for (k, val) in row_res {
+            raw_e1.insert((i, k), val);
+        }
+        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
+        {
+            dt_e1 += t_e.elapsed().as_secs_f64();
+        }
+    }
+
     for (s, gj) in states.iter_mut().zip(g_values) {
         s.g_j = Some(gj);
     }
-    #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
-    mark("gj");
-
-    let mut e1_pairs = Vec::new();
-    for (i, a) in states.iter().enumerate() {
-        for (k, b) in states.iter().enumerate().skip(i + 1) {
-            if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
-                e1_pairs.push((i, k));
-            }
-        }
-    }
-    let eval_e1_pair = |(i, k): (usize, usize)| -> Result<(usize, usize, f64), String> {
-        let a = &states[i];
-        let b = &states[k];
-        let (sa, ra_list) = &solved[&(a.j, a.parity)];
-        let (sb, rb_list) = &solved[&(b.j, b.parity)];
-        let ra = ra_list.get(a.root).ok_or_else(|| {
-            format!(
-                "missing converged DEA root #{} in sector (J={}, parity={})",
-                a.root, a.j, a.parity
+    let amplitudes: Vec<(usize, usize, f64)> = e1_pairs
+        .into_iter()
+        .map(|(i, k)| {
+            let inv_norm = 1.0 / (state_norms[i] * state_norms[k]).sqrt();
+            let ab = raw_e1[&(i, k)] * inv_norm;
+            let ba = raw_e1[&(k, i)] * inv_norm;
+            let mag = crate::dcb::cc::dea::biorthogonal_reduced_magnitude(
+                states[i].j,
+                states[k].j,
+                ab,
+                ba,
             )
-        })?;
-        let rb = rb_list.get(b.root).ok_or_else(|| {
-            format!(
-                "missing converged DEA root #{} in sector (J={}, parity={})",
-                b.root, b.j, b.parity
-            )
-        })?;
-        let (na, nb) = (state_norms[i], state_norms[k]);
-        let ab = DeaTransitionDensity::between_with_norms(sa, sb, 1, ra, rb, na, nb)
-            .and_then(|rho| rho.expect(&op_e1))
             .map_err(|e| e.to_string())?;
-        let ba = DeaTransitionDensity::between_with_norms(sb, sa, 1, rb, ra, nb, na)
-            .and_then(|rho| rho.expect(&op_e1))
-            .map_err(|e| e.to_string())?;
-        let mag = crate::dcb::cc::dea::biorthogonal_reduced_magnitude(a.j, b.j, ab, ba)
-            .map_err(|e| e.to_string())?;
-        let d = if mag == 0.0 {
-            0.0
-        } else if ab < 0.0 {
-            -mag
-        } else {
-            mag
-        };
-        Ok((i, k, d))
-    };
-    let amplitudes: Vec<(usize, usize, f64)> =
-        e1_pairs.into_par_iter().map(eval_e1_pair).collect::<Result<Vec<_>, String>>()?;
+            let d = if mag == 0.0 {
+                0.0
+            } else if ab < 0.0 {
+                -mag
+            } else {
+                mag
+            };
+            Ok((i, k, d))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
     #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
-    mark("e1");
+    mark(&format!(
+        "norms_gj_e1 (cache={dt_cache:.3}s norm={dt_norm:.3}s gj={dt_gj:.3}s e1={dt_e1:.3}s)"
+    ));
 
     Ok(LowNE1Table {
         z,

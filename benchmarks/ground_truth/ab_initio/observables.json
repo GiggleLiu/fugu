@@ -1048,25 +1048,25 @@
     "isotope": "24Mg",
     "solver": "dea",
     "observables": {
-      "a.states[label=J=0 odd #0].energy_cm * 29979245.8": [
+      "a.states[label=J=0 odd #0].cbs_energy_cm * 29979245.8": [
         "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008"
       ],
-      "a.states[label=J=0 odd #0].energy_cm * 29979245800": [
+      "a.states[label=J=0 odd #0].cbs_energy_cm * 29979245800": [
         "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011"
       ],
-      "a.states[label=J=1 odd #0].energy_cm": [
+      "a.states[label=J=1 odd #0].cbs_energy_cm": [
         "mg24.level_energy.3s3p_3p1.risberg1965.friebe2008"
       ],
-      "a.states[label=J=1 odd #0].energy_cm * 29979245.8": [
+      "a.states[label=J=1 odd #0].cbs_energy_cm * 29979245.8": [
         "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008"
       ],
-      "a.states[label=J=1 odd #0].energy_cm * 29979245800": [
+      "a.states[label=J=1 odd #0].cbs_energy_cm * 29979245800": [
         "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011"
       ],
-      "(a.states[label=J=1 odd #0].energy_cm - a.states[label=J=0 odd #0].energy_cm) * 29979245800": [
+      "(a.states[label=J=1 odd #0].cbs_energy_cm - a.states[label=J=0 odd #0].cbs_energy_cm) * 29979245800": [
         "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015"
       ],
-      "(a.states[label=J=0 odd #0].energy_cm - a.states[label=J=1 odd #0].energy_cm) * 29979245800": [
+      "(a.states[label=J=0 odd #0].cbs_energy_cm - a.states[label=J=1 odd #0].cbs_energy_cm) * 29979245800": [
         "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008"
       ],
       "a.transitions[upper=J=2 even #0&lower=J=1 odd #0&multipole=E1].einstein_a_s_inv + a.transitions[upper=J=2 even #0&lower=J=2 odd #0&multipole=E1].einstein_a_s_inv": [
@@ -1087,7 +1087,7 @@
     "isotope": "40Ca",
     "solver": "dea",
     "observables": {
-      "a.states[label=J=1 odd #1].energy_cm": [
+      "a.states[label=J=1 odd #1].cbs_energy_cm": [
         "ca40.level_energy.4s4p_1p1.salumbides2011",
         "ca.level_energy.4s4p_1p1_cg.salumbides2011",
         "ca.level_energy.4s4p_1p1_cg.risberg1968"
@@ -1099,7 +1099,7 @@
       "(1 / a.states[label=J=1 odd #1].lifetime_s) / (6.283185307179586 * 1000000)": [
         "ca40.linewidth.1s0-1p1.salumbides2011"
       ],
-      "a.states[label=J=1 odd #0].energy_cm * 29979245800": [
+      "a.states[label=J=1 odd #0].cbs_energy_cm * 29979245800": [
         "ca40.transition_frequency.1s0-3p1.degenhardt2005",
         "ca40.transition_frequency.1s0-3p1.wilpers2007",
         "ca40.transition_frequency.1s0-3p1.udem2001",
@@ -1144,16 +1144,16 @@
     "isotope": "88Sr",
     "solver": "dea",
     "observables": {
-      "a.states[label=J=0 odd #0].energy_cm * 0.0299792458": [
+      "a.states[label=J=0 odd #0].cbs_energy_cm * 0.0299792458": [
         "sr88.transition_frequency.5s2_1s0-5s5p_3p0"
       ],
-      "a.states[label=J=1 odd #0].energy_cm * 0.0299792458": [
+      "a.states[label=J=1 odd #0].cbs_energy_cm * 0.0299792458": [
         "sr88.transition_frequency.5s2_1s0-5s5p_3p1"
       ],
-      "a.states[label=J=2 odd #0].energy_cm * 0.0299792458": [
+      "a.states[label=J=2 odd #0].cbs_energy_cm * 0.0299792458": [
         "sr88.transition_frequency.5s2_1s0-5s5p_3p2"
       ],
-      "a.states[label=J=1 odd #1].energy_cm * 0.0299792458": [
+      "a.states[label=J=1 odd #1].cbs_energy_cm * 0.0299792458": [
         "sr88.transition_frequency.5s2_1s0-5s5p_1p1"
       ],
       "a.states[label=J=1 odd #1].lifetime_s * 1000000000": [
@@ -1215,11 +1215,11 @@
     "isotope": "174Yb",
     "solver": "dea",
     "observables": {
-      "a.states[label=J=0 odd #0].energy_cm * 29979245800": [
+      "a.states[label=J=0 odd #0].cbs_energy_cm * 29979245800": [
         "yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
         "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022"
       ],
-      "a.states[label=J=1 odd #1].energy_cm * 29979.2458": [
+      "a.states[label=J=1 odd #1].cbs_energy_cm * 29979.2458": [
         "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
         "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016"
       ],

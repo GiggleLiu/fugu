@@ -934,6 +934,11 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
     // 2. Build 1-destroy `R`-side intermediates
     let (i_pp, i_ph) = build_ea_intermediates(h, core, sector.kappa, &r1_active, &r2_j);
 
+    type SparseCanonBlocks = Vec<((u16, u16, u16, u16), Vec<f64>)>;
+    type CanonHhEntry = (usize, SparseCanonBlocks, SparseCanonBlocks);
+    type AntisymOut = (f64, f64, Vec<FlatTripleBlocks>, Vec<FlatTripleBlocks>, Vec<CanonHhEntry>);
+    type HhByJtEntry<'b> = (usize, usize, f64, &'b SparseCanonBlocks, &'b SparseCanonBlocks);
+
     // 3. Helper to evaluate `(u_l, u_r)` and canonical `(t_l, t_r)` for a single `(ia, ib, j_h)`.
     struct HoleGroupOut {
         star: f64,
@@ -945,6 +950,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
         gamma_pp: [Vec<f64>; 2],
         gamma_ov: [Vec<f64>; 2],
         gamma_vo: [Vec<f64>; 2],
+        canon_by_pair: BTreeMap<(usize, usize, usize), Vec<CanonHhEntry>>,
     }
 
     let build_ul_ur = |ia: usize,
@@ -1245,7 +1251,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
         (u_l, u_r)
     };
 
-    // Build antisymmetrized `t_l_full`, `t_r_full` for a hole pair `(ia, ib, j_h)`
+    // Build antisymmetrized `t_l_full`, `t_r_full` and retain canonical `(tl_c, tr_c)` for `gamma_hh`.
     let antisym_t = |ia: usize,
                      ib: usize,
                      _j_h: usize,
@@ -1253,7 +1259,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
                      jtot_list: &[f64],
                      u_l: &[FlatTripleBlocks],
                      u_r: &[FlatTripleBlocks]|
-     -> Result<(f64, f64, Vec<FlatTripleBlocks>, Vec<FlatTripleBlocks>)> {
+     -> Result<AntisymOut> {
         let oa = &cs.orbs[cs.core_indices[ia]];
         let ob = &cs.orbs[cs.core_indices[ib]];
         let par_tot = (oa.l + ob.l + lv) % 2;
@@ -1264,12 +1270,16 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
             (0..n_jt).map(|_| FlatTripleBlocks::new(n_kap, core.j_pair_max)).collect();
         let mut t_r_all: Vec<FlatTripleBlocks> =
             (0..n_jt).map(|_| FlatTripleBlocks::new(n_kap, core.j_pair_max)).collect();
+        let mut canon_hh: Vec<CanonHhEntry> = Vec::with_capacity(n_jt);
         let mut star = 0.0_f64;
         let mut norm_3 = 0.0_f64;
 
         for (i_jt, &jt2) in jt2_list.iter().enumerate() {
             let j_tot = jtot_list[i_jt];
             let sec_wt = sym_ab * (jt2 as f64 + 1.0) / (12.0 * two_jv_p1);
+            let mut tl_c: SparseCanonBlocks = Vec::new();
+            let mut tr_c: SparseCanonBlocks = Vec::new();
+            let mut any_canon = false;
             let mut l_blk = Vec::new();
             let mut r_blk = Vec::new();
             for ikm in 0..n_kap {
@@ -1399,6 +1409,9 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
                                     &tl,
                                     &mut t_l_all[i_jt],
                                 );
+                                let key = (ikm as u16, ikn as u16, ikr as u16, j_p as u16);
+                                tl_c.push((key, tl));
+                                any_canon = true;
                             }
                             if has_r {
                                 scatter_t3_all_perms(
@@ -1412,13 +1425,19 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
                                     &tr,
                                     &mut t_r_all[i_jt],
                                 );
+                                let key = (ikm as u16, ikn as u16, ikr as u16, j_p as u16);
+                                tr_c.push((key, tr));
+                                any_canon = true;
                             }
                         }
                     }
                 }
             }
+            if any_canon {
+                canon_hh.push((jt2, tl_c, tr_c));
+            }
         }
-        Ok((star, norm_3, t_l_all, t_r_all))
+        Ok((star, norm_3, t_l_all, t_r_all, canon_hh))
     };
 
     // 4. Enumerate `ia <= ib, j_h` for `star, norm_3, rhs_r, rhs_l, gamma_pp, gamma_ov, gamma_vo`
@@ -1459,7 +1478,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
         let jtot_list: Vec<f64> = jt2_list.iter().map(|&x| 0.5 * (x as f64)).collect();
 
         let (u_l, u_r) = build_ul_ur(ia, ib, j_h, &jt2_list, &jtot_list);
-        let (star, norm_3, t_l_all, t_r_all) =
+        let (star, norm_3, t_l_all, t_r_all, canon_hh) =
             antisym_t(ia, ib, j_h, &jt2_list, &jtot_list, &u_l, &u_r)?;
 
         let mut rhs_r_star = vec![0.0_f64; dim];
@@ -1843,6 +1862,10 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
             &adj_l2_j,
             &mut rhs_r_star,
         );
+        let mut canon_by_pair = BTreeMap::new();
+        if !canon_hh.is_empty() {
+            canon_by_pair.insert((ia, ib, j_h), canon_hh);
+        }
         Ok(HoleGroupOut {
             star,
             norm_3,
@@ -1853,6 +1876,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
             gamma_pp,
             gamma_ov,
             gamma_vo,
+            canon_by_pair,
         })
     };
 
@@ -1866,6 +1890,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
         gamma_pp: [vec![0.0_f64; n_orbs * n_orbs], vec![0.0_f64; n_orbs * n_orbs]],
         gamma_ov: [vec![0.0_f64; n_orbs * n_orbs], vec![0.0_f64; n_orbs * n_orbs]],
         gamma_vo: [vec![0.0_f64; n_orbs * n_orbs], vec![0.0_f64; n_orbs * n_orbs]],
+        canon_by_pair: BTreeMap::new(),
     };
     let merge_acc = |mut acc: HoleGroupOut, g: HoleGroupOut| -> HoleGroupOut {
         acc.star += g.star;
@@ -1898,6 +1923,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
                 *d += *s;
             }
         }
+        acc.canon_by_pair.extend(g.canon_by_pair);
         acc
     };
 
@@ -1912,6 +1938,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
         gamma_pp: gamma_3p2h_pp,
         gamma_ov: gamma_3p2h_ov,
         gamma_vo: gamma_3p2h_vo,
+        canon_by_pair,
     } = hole_groups
         .par_iter()
         .try_fold(new_acc, |acc, grp| Ok::<_, anyhow::Error>(merge_acc(acc, eval_group(grp)?)))
@@ -1927,6 +1954,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
         gamma_pp: gamma_3p2h_pp,
         gamma_ov: gamma_3p2h_ov,
         gamma_vo: gamma_3p2h_vo,
+        canon_by_pair,
     } = hole_groups
         .iter()
         .try_fold(new_acc(), |acc, grp| Ok::<_, anyhow::Error>(merge_acc(acc, eval_group(grp)?)))?;
@@ -1935,133 +1963,26 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
     adj_ea_intermediates(sector, core, &adj_i_pp, &adj_i_ph, &mut rhs_l_star, &mut adj_r2_j);
     pack_ea_doubles(cs, kappas, &core.kap_orbs, &core.core_pos, sector, &adj_r2_j, &mut rhs_l_star);
 
-    // 5. Outer loop over spectator hole `ib` for `gamma_3p2h_hh` (compact RAM, parallel over `ib`!)
+    // 5. Outer loop over spectator hole `ib` for `gamma_3p2h_hh` reusing canonical Step 4 blocks.
     let eval_hh_ib = |ib: usize| -> [Vec<f64>; 2] {
         let mut local_hh = [vec![0.0_f64; n_orbs * n_orbs], vec![0.0_f64; n_orbs * n_orbs]];
         let ob = &cs.orbs[cs.core_indices[ib]];
-        // Store compact canonical `(tl, tr)` per `(ia, j_h, jt2)` for this fixed spectator `ib`.
-        let mut by_jt: BTreeMap<usize, Vec<(usize, usize, FlatTripleBlocks, FlatTripleBlocks)>> =
-            BTreeMap::new();
+        let mut by_jt: BTreeMap<usize, Vec<HhByJtEntry<'_>>> = BTreeMap::new();
         for ia in 0..nc {
             let oa = &cs.orbs[cs.core_indices[ia]];
             let jh_lo = (oa.j - ob.j).abs().round() as usize;
             let jh_hi = (oa.j + ob.j).round() as usize;
             let (h0, h1) = if ia <= ib { (ia, ib) } else { (ib, ia) };
-            let ex_ab = if ia <= ib { 1.0 } else { -phase_f(oa.j + ob.j - 0.0) };
-            let _ = (h0, h1, ex_ab);
             for j_h in jh_lo..=jh_hi {
                 if ia == ib && !j_h.is_multiple_of(2) {
                     continue;
                 }
-                let jhf = j_h as f64;
-                let jt2_lo = ((jhf - jv).abs() * 2.0).round() as usize;
-                let jt2_hi = ((jhf + jv) * 2.0).round() as usize;
-                let mut jt2_list = Vec::new();
-                let mut jt2 = jt2_lo;
-                while jt2 <= jt2_hi {
-                    jt2_list.push(jt2);
-                    jt2 += 2;
-                }
-                let jtot_list: Vec<f64> = jt2_list.iter().map(|&x| 0.5 * (x as f64)).collect();
-                let (u_l, u_r) = build_ul_ur(ia, ib, j_h, &jt2_list, &jtot_list);
-                // Store only canonical `(ikm <= ikn <= ikr)` divided by `d` (6x smaller than `t_full`!)
-                let par_tot = (oa.l + ob.l + lv) % 2;
-                let e_hole = root.energy + oa.energy_au + ob.energy_au;
-                for (i_jt, &jt2) in jt2_list.iter().enumerate() {
-                    let j_tot = jtot_list[i_jt];
-                    let mut tl_c = FlatTripleBlocks::new(n_kap, core.j_pair_max);
-                    let mut tr_c = FlatTripleBlocks::new(n_kap, core.j_pair_max);
-                    let mut any = false;
-                    for ikm in 0..n_kap {
-                        let (lm, jm) = (l_from_kappa(kappas[ikm]), j_from_kappa(kappas[ikm]));
-                        let em_v = &core.kap_energies[ikm];
-                        let nm = em_v.len();
-                        for ikn in ikm..n_kap {
-                            let (ln, jn) = (l_from_kappa(kappas[ikn]), j_from_kappa(kappas[ikn]));
-                            let en_v = &core.kap_energies[ikn];
-                            let nn = en_v.len();
-                            let jp_lo = (jm - jn).abs().round() as usize;
-                            let jp_hi = (jm + jn).round() as usize;
-                            for ikr in ikn..n_kap {
-                                if (lm + ln + l_from_kappa(kappas[ikr])) % 2 != par_tot {
-                                    continue;
-                                }
-                                let jr = j_from_kappa(kappas[ikr]);
-                                let er_v = &core.kap_energies[ikr];
-                                let nr = er_v.len();
-                                let jp1_lo = (jn - jr).abs().round() as usize;
-                                let jp1_hi = (jn + jr).round() as usize;
-                                let jp2_lo = (jr - jm).abs().round() as usize;
-                                let jp2_hi = (jr + jm).round() as usize;
-                                for j_p in jp_lo..=jp_hi {
-                                    let jpf = j_p as f64;
-                                    if j_tot < (jpf - jr).abs() - 1.0e-9
-                                        || j_tot > jpf + jr + 1.0e-9
-                                    {
-                                        continue;
-                                    }
-                                    let gather_one = |u: &FlatTripleBlocks| -> Option<Vec<f64>> {
-                                        let u0 = u.get(ikm, ikn, j_p, ikr);
-                                        let mut c1: Vec<(f64, &[f64])> = Vec::new();
-                                        for j1 in jp1_lo..=jp1_hi {
-                                            if let Some(v) = u.get(ikn, ikr, j1, ikm) {
-                                                let c = c_cyc1(jm, jn, jr, jpf, j1 as f64, j_tot);
-                                                if c != 0.0 {
-                                                    c1.push((c, v));
-                                                }
-                                            }
-                                        }
-                                        let mut c2: Vec<(f64, &[f64])> = Vec::new();
-                                        for j2 in jp2_lo..=jp2_hi {
-                                            if let Some(v) = u.get(ikr, ikm, j2, ikn) {
-                                                let c = c_cyc1(jr, jm, jn, j2 as f64, jpf, j_tot);
-                                                if c != 0.0 {
-                                                    c2.push((c, v));
-                                                }
-                                            }
-                                        }
-                                        if u0.is_none() && c1.is_empty() && c2.is_empty() {
-                                            return None;
-                                        }
-                                        let mut out = vec![0.0_f64; nm * nn * nr];
-                                        for (im, &em) in em_v.iter().enumerate() {
-                                            for (in_, &en) in en_v.iter().enumerate() {
-                                                let emn = e_hole - em - en;
-                                                let base0 = (im * nn + in_) * nr;
-                                                for (ir, &er) in er_v.iter().enumerate() {
-                                                    let i0 = base0 + ir;
-                                                    let i1 = (in_ * nr + ir) * nm + im;
-                                                    let i2 = (ir * nm + im) * nn + in_;
-                                                    let mut w = u0.map_or(0.0, |v| v[i0]);
-                                                    for &(c, v) in &c1 {
-                                                        w += c * v[i1];
-                                                    }
-                                                    for &(c, v) in &c2 {
-                                                        w += c * v[i2];
-                                                    }
-                                                    if w != 0.0 {
-                                                        out[i0] = w / (emn - er);
-                                                    }
-                                                }
-                                            }
-                                        }
-                                        Some(out)
-                                    };
-                                    if let Some(v) = gather_one(&u_l[i_jt]) {
-                                        tl_c.insert(ikm, ikn, j_p, ikr, v);
-                                        any = true;
-                                    }
-                                    if let Some(v) = gather_one(&u_r[i_jt]) {
-                                        tr_c.insert(ikm, ikn, j_p, ikr, v);
-                                        any = true;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if any {
-                        by_jt.entry(jt2).or_default().push((ia, j_h, tl_c, tr_c));
-                    }
+                let Some(entries) = canon_by_pair.get(&(h0, h1, j_h)) else {
+                    continue;
+                };
+                let sgn = if ia <= ib { 1.0 } else { -phase_f(oa.j + ob.j - j_h as f64) };
+                for (jt2, tl_c, tr_c) in entries {
+                    by_jt.entry(*jt2).or_default().push((ia, j_h, sgn, tl_c, tr_c));
                 }
             }
         }
@@ -2070,12 +1991,12 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
         for (jt2, entries) in by_jt {
             let jt = 0.5 * (jt2 as f64);
             let jt_fac = (jt2 as f64 + 1.0) / (6.0 * two_jv_p1);
-            for (ia_l, jh_l, tl_c, _) in &entries {
+            for (ia_l, jh_l, sgn_l, tl_c, _) in &entries {
                 let id_l = cs.core_indices[*ia_l];
                 let oa_l = &cs.orbs[id_l];
                 let ja_l = oa_l.j;
                 let jhl_f = *jh_l as f64;
-                for (ia_r, jh_r, _, tr_c) in &entries {
+                for (ia_r, jh_r, sgn_r, _, tr_c) in &entries {
                     let id_r = cs.core_indices[*ia_r];
                     let oa_r = &cs.orbs[id_r];
                     if oa_l.l % 2 != oa_r.l % 2 {
@@ -2087,21 +2008,33 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
                         continue;
                     }
                     let mut s_hh = 0.0_f64;
-                    for (ikm, ikn, j_p, ikr, tl_blk) in tl_c.iter() {
-                        let Some(tr_blk) = tr_c.get(ikm, ikn, j_p, ikr) else { continue };
-                        let perm = if ikm == ikn && ikn == ikr {
-                            1.0
-                        } else if ikm == ikn || ikn == ikr {
-                            3.0
-                        } else {
-                            6.0
-                        };
-                        let mut d = 0.0;
-                        for (a, b) in tl_blk.iter().zip(tr_blk.iter()) {
-                            d += a * b;
+                    let (mut il, mut ir) = (0usize, 0usize);
+                    while il < tl_c.len() && ir < tr_c.len() {
+                        let (kl, ref tl_blk) = tl_c[il];
+                        let (kr, ref tr_blk) = tr_c[ir];
+                        match kl.cmp(&kr) {
+                            std::cmp::Ordering::Less => il += 1,
+                            std::cmp::Ordering::Greater => ir += 1,
+                            std::cmp::Ordering::Equal => {
+                                let (ikm, ikn, ikr, _) = kl;
+                                let perm = if ikm == ikn && ikn == ikr {
+                                    1.0
+                                } else if ikm == ikn || ikn == ikr {
+                                    3.0
+                                } else {
+                                    6.0
+                                };
+                                let mut d = 0.0;
+                                for (a, b) in tl_blk.iter().zip(tr_blk.iter()) {
+                                    d += a * b;
+                                }
+                                s_hh += perm * d;
+                                il += 1;
+                                ir += 1;
+                            }
                         }
-                        s_hh += perm * d;
                     }
+                    s_hh *= sgn_l * sgn_r;
                     if s_hh == 0.0 {
                         continue;
                     }
@@ -2139,6 +2072,7 @@ pub(in crate::dcb::cc) fn eval_ea_triples_relax<'a>(
         .reduce(new_hh, merge_hh);
     #[cfg(target_arch = "wasm32")]
     let gamma_3p2h_hh = (0..nc).fold(new_hh(), |acc, ib| merge_hh(acc, eval_hh_ib(ib)));
+    drop(canon_by_pair);
 
     // 6. Ground-direct and ground-relax SD Lagrange gradients
     let (rhs_r_direct, rhs_l_direct) = if core.has_core_triples {

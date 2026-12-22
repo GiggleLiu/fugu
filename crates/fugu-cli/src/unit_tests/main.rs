@@ -12,6 +12,7 @@ fn test_dcb_dispersion_defaults_preserve_other_modes() {
     assert_eq!(basis(&["--ccsdpt"]), standard);
     assert_eq!(basis(&["--ccsdpt", "--c6"]), standard);
     assert_eq!(basis(&["--cc"]), (3, 4));
+    assert_eq!(basis(&["--cc", "--dea"]), (4, 4));
     assert_eq!(basis(&["--cc", "--c6"]), (2, 12));
     assert_eq!(basis(&["--cc", "--c6", "--l-max", "3", "--n-virt", "4"]), (3, 4));
 }

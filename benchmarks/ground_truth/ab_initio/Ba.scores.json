@@ -5,201 +5,201 @@
       "id": "ba.branching_ratio.6s6p_1p1-6s5d_3d1.de2009",
       "row": "ba.branching_ratio.6s6p_1p1-6s5d_3d1.de2009",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "branching_ratio",
       "unit": "x10^-5",
       "judge": true,
       "status": "fail",
       "reference": 4.2,
       "s_ref": 0.4,
-      "calc": 2.5265061405148628,
+      "calc": 1.5956665503980727,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.67349,
-      "r": 4.18373
+      "absolute_miss": 2.60433,
+      "r": 6.51083
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009",
       "row": "ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 1.19,
       "s_ref": 0.01,
-      "calc": 1.1621843339346436,
+      "calc": 1.1203546211474678,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0278157,
-      "r": 2.78157
+      "absolute_miss": 0.0696454,
+      "r": 6.96454
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009",
       "row": "ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.0025,
       "s_ref": 0.0002,
-      "calc": 0.0018663528871849665,
+      "calc": 0.0020517893185503003,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000633647,
-      "r": 3.16824
+      "absolute_miss": 0.000448211,
+      "r": 2.24105
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009",
       "row": "ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
       "status": "pass",
       "reference": 0.000031,
       "s_ref": 5e-6,
-      "calc": 0.000029429541650805445,
+      "calc": 0.00001793128984244394,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.57046e-6,
-      "r": 0.314092
+      "absolute_miss": 0.0000130687,
+      "r": 2.61374
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009",
       "row": "ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "decay_rate",
       "unit": "10^8 s^-1",
       "judge": true,
       "status": "pass",
       "reference": 0.0011,
       "s_ref": 0.0002,
-      "calc": 0.0007514730772609691,
+      "calc": 0.001324841764563991,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000348527,
-      "r": 1.74263
+      "absolute_miss": 0.000224842,
+      "r": 1.12421
     },
     {
       "id": "ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015",
       "row": "ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "pass",
       "reference": 8.0,
       "s_ref": 0.5,
-      "calc": 8.584932006393366,
+      "calc": 8.898782878524884,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.584932,
-      "r": 1.16986
+      "absolute_miss": 0.898783,
+      "r": 1.79757
     },
     {
       "id": "ba.lifetime.6s6p_1p1.lurio.dammalapati2009",
       "row": "ba.lifetime.6s6p_1p1.lurio.dammalapati2009",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
-      "status": "pass",
+      "status": "fail",
       "reference": 8.2,
       "s_ref": 0.2,
-      "calc": 8.584932006393366,
+      "calc": 8.898782878524884,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.384932,
-      "r": 1.92466
+      "absolute_miss": 0.698783,
+      "r": 3.49391
     },
     {
       "id": "ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009",
       "row": "ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "fail",
       "reference": 1345.0,
       "s_ref": 14.0,
-      "calc": 1986.9775806658633,
+      "calc": 1125.220806359977,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 641.978,
-      "r": 45.8555
+      "absolute_miss": 219.779,
+      "r": 15.6985
     },
     {
       "id": "ba.lifetime.6s6p_3p1.scielzo2006.de2015",
       "row": "ba.lifetime.6s6p_3p1.scielzo2006.de2015",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "fail",
       "reference": 1345.0,
       "s_ref": 14.0,
-      "calc": 1986.9775806658633,
+      "calc": 1125.220806359977,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 641.978,
-      "r": 45.8555
+      "absolute_miss": 219.779,
+      "r": 15.6985
     },
     {
       "id": "ba.polarizability.6s2_1s0.schwartz1974",
       "row": "ba.polarizability.6s2_1s0.schwartz1974",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 0 --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --dea --cbs",
       "quantity": "polarizability",
       "unit": "a.u.",
       "judge": true,
       "status": "pass",
       "reference": 268.0,
       "s_ref": 22.0,
-      "calc": 287.5001035249828,
+      "calc": 279.58511640270785,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 19.5001,
-      "r": 0.886368
+      "absolute_miss": 11.5851,
+      "r": 0.526596
     }
   ]
 }

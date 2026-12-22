@@ -587,6 +587,16 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
                 h_parent[(n_p + off + k2, np2 + t_idx)] = m_ip.h[(n1 + k2, h_loc)];
             }
         }
+        for (p_idx, q_idx, val) in crate::dcb::cc::dea::hole_coupling::h2p_q_block_entries(
+            &s1o.hbar,
+            1,
+            &s1o.pairs,
+            &s1o.triples_basis[triple_id],
+            kap,
+            &m_ip.pairs,
+        ) {
+            h_parent[(p_idx, n_p + off + q_idx)] += val;
+        }
         for c2 in 0..n2 {
             for r2 in 0..n2 {
                 h_parent[(n_p + off + r2, n_p + off + c2)] =
@@ -708,6 +718,22 @@ fn test_dea_4p2h_hole_response_matches_ward_identity_and_finite_field_parent_ora
         for &(ia, ha) in hole_list {
             for &(ib, hb) in hole_list {
                 naive_clamped_norm += l3_c[ia] * dsig[ha * nh + hb] * r3_c[ib];
+            }
+        }
+        let (_, dr_c) = tbl.eval_right_resolvent(eps_c).unwrap();
+        for (p_idx, q_idx, val) in crate::dcb::cc::dea::hole_coupling::h2p_q_block_entries(
+            &s1o_clamp.hbar,
+            1,
+            &s1o_clamp.pairs,
+            &s1o_clamp.triples_basis[tid],
+            kap,
+            &tbl.pairs,
+        ) {
+            let lv = root_clamp.left[p_idx];
+            if lv != 0.0 {
+                for &(ib, hb) in hole_list {
+                    naive_clamped_norm += lv * val * dr_c[(q_idx, hb)] * r3_c[ib];
+                }
             }
         }
     }
@@ -1533,6 +1559,18 @@ fn test_dea_4p2h_cbs_remainder_matches_ward_and_finite_field_oracle() {
                                 h_qp[(off + k2, np2 + t_idx)] = m.h[(n1 + k2, h_loc)];
                             }
                         }
+                        for (p_idx, q_idx, val) in
+                            crate::dcb::cc::dea::hole_coupling::h2p_q_block_entries(
+                                &s1.hbar,
+                                1,
+                                &s1.pairs,
+                                &s1.triples_basis[tid],
+                                kap,
+                                &m.pairs,
+                            )
+                        {
+                            h_pq[(p_idx, off + q_idx)] += val;
+                        }
                         for c2 in 0..n2 {
                             for r2 in 0..n2 {
                                 h_qq[(off + r2, off + c2)] =
@@ -2151,10 +2189,11 @@ fn test_dea_operator_apply_and_transpose_match_expect() {
     use std::collections::BTreeMap;
     use std::sync::Arc;
 
-    // Include `core_min_energy_au = None` on Be (1s^2) and Mg (Ne core -> 2s, 2p, n_core > 1)
-    // to exercise BOTH scalar and dense HoleRhoBlock paths across wb == wk and wb != wk!
+    // Include `core_min_energy_au = None` on Be (1s^2) and Mg (Ne core -> 1s, 2s, 2p, nh=2 in kap=-1)
+    // plus Some(-5.0) on Mg to exercise scalar, dense, and multi-shell nh>1 HoleRhoBlock paths
+    // across wb == wk and wb != wk!
     for (z, mass, l_max, nv, core_min) in
-        [(4u32, 9u32, 1usize, 1usize, None), (12, 24, 1, 1, Some(-5.0))]
+        [(4u32, 9u32, 1usize, 1usize, None), (12, 24, 1, 1, Some(-5.0)), (12, 24, 1, 1, None)]
     {
         let (df, cs, cc) = dea_fixture(z, mass, l_max, nv, core_min);
         let mut s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
@@ -2228,6 +2267,40 @@ fn test_dea_operator_apply_and_transpose_match_expect() {
                 let got_t = inner(&y_k, &rk);
                 close(got_f, expected, 1e-13, &format!("Z={z} wb={wb} wk={wk} {label} apply"));
                 close(got_t, expected, 1e-13, &format!("Z={z} wb={wb} wk={wk} {label} apply_t"));
+                // Also verify pure `lb3 == 0, lb2 != 0` in `folded_norm_sq` matches `-d/dω <lb|H(ω)|rk>`.
+                if bra_w.j_tot == ket_w.j_tot
+                    && bra_w.parity == ket_w.parity
+                    && (wb - wk).abs() < 1e-12
+                    && label == "M1 2e<-2e"
+                {
+                    let mut lb2_only = vec![0.0; bra_w.dimension()];
+                    lb2_only[..bra_w.pairs.len()].copy_from_slice(&lb[..bra_w.pairs.len()]);
+                    let mut rk3_only = vec![0.0; ket_w.dimension()];
+                    rk3_only[ket_w.pairs.len()..].copy_from_slice(&rk[ket_w.pairs.len()..]);
+                    let fake_root = crate::dcb::cc::dea::DeaRoot::for_test(
+                        (bra_w.j_tot, bra_w.parity),
+                        bra_w.hbar.key,
+                        wb,
+                        lb2_only.clone(),
+                        rk3_only.clone(),
+                        Some(wb),
+                    );
+                    let nsq_got = bra_w.folded_norm_sq(&fake_root).unwrap();
+                    let dw = 1e-5;
+                    let mut h_p = bra_w.with_symmetry(bra_w.j_tot, bra_w.parity).unwrap();
+                    let mut h_m = bra_w.with_symmetry(bra_w.j_tot, bra_w.parity).unwrap();
+                    h_p.set_hole_context(ctx.clone(), wb + dw).unwrap();
+                    h_m.set_hole_context(ctx.clone(), wb - dw).unwrap();
+                    let e_p = inner(&lb2_only, &h_p.apply(&rk3_only));
+                    let e_m = inner(&lb2_only, &h_m.apply(&rk3_only));
+                    let nsq_fd = 1.0 - (e_p - e_m) / (2.0 * dw);
+                    close(
+                        nsq_got,
+                        nsq_fd,
+                        1e-8,
+                        &format!("Z={z} core_min={core_min:?} lb2-only folded_norm_sq vs FD"),
+                    );
+                }
             }
         }
     }
@@ -2448,4 +2521,677 @@ fn test_dea_electric_folded_pole_residue_matches_transition_density() {
         "folded pole residue (1P1): got={got_res:+.10e} want={want_res:+.10e} rel_err={rel_err:.2e}"
     );
     assert!(rel_err < 1e-8, "folded pole residue mismatch: got={got_res} want={want_res}");
+}
+
+#[test]
+fn test_dea_h2p_q_matches_bitmask_determinant_oracle() {
+    use crate::dcb::cc::dea::hole_coupling::h2p_q_block_entries;
+    use crate::dcb::cc::tensor::triangle;
+    use crate::dcb::ip_ccsd::{IpHoleSelfEnergy, IpMatrix};
+    use std::collections::BTreeMap;
+
+    // Test both Be^{2+} (1s^2 core: i == j, K = 0) and Mg^{2+} (2s^2 2p^6 active: i != j,
+    // K = 0,1,2,3, j_x = 1/2, 3/2).
+    for (label, z, mass, l_max, n_virt, core_min) in
+        [("Be", 4u32, 9u32, 1usize, 2usize, None), ("Mg", 12, 24, 1, 1, Some(-5.0))]
+    {
+        let (_, cs, cc) = dea_fixture(z, mass, l_max, n_virt, core_min);
+        let o = Oracle::new(&cs, &cc);
+        let n_elec = o.reference.count_ones() + 2;
+        let half = |x: i32| 0.5 * f64::from(x);
+
+        let ip_mats: BTreeMap<i32, IpMatrix> = cs
+            .core_by_kap
+            .iter()
+            .map(|(&kap, ids)| (kap, IpMatrix::build(&cs, &cc, ids[0]).unwrap()))
+            .collect();
+        let ip_tables: BTreeMap<i32, IpHoleSelfEnergy> = cs
+            .core_by_kap
+            .iter()
+            .map(|(&kap, ids)| (kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap()))
+            .collect();
+
+        // Build exact (N_core + 2)-electron Slater-determinant matrix `U_2p` and `U_Q` at `M = 0`.
+        for (j_tot, parity) in [(0usize, 0u8), (1, 1), (2, 0)] {
+            let dets = electron_determinants(&cs, &o, n_elec, 0, Some(parity), 2);
+            let proj = Projection::from_determinants(&o, dets);
+            let sec = DeaHamiltonian::new(&cs, &cc, j_tot, parity).unwrap();
+            let jf = j_tot as f64;
+            let np = sec.pairs.len();
+
+            // Build `U_2p[det, p_idx]`
+            let mut u_2p = Mat::<f64>::zeros(proj.dets.len(), np);
+            for (col, p) in sec.pairs.iter().enumerate() {
+                for (idx, &a) in o.virtuals.iter().enumerate() {
+                    let pa = o.orbitals[a];
+                    if pa.radial != p.a {
+                        continue;
+                    }
+                    for &b in &o.virtuals[idx + 1..] {
+                        let pb = o.orbitals[b];
+                        if pb.radial != p.b || pa.m2 + pb.m2 != 0 {
+                            continue;
+                        }
+                        let (det, sgn) = act(o.reference, [(b, true), (a, true)]).unwrap();
+                        let norm = if p.a == p.b { std::f64::consts::SQRT_2 } else { 1.0 };
+                        let cg = clebsch_gordan(pa.j, half(pa.m2), pb.j, half(pb.m2), jf, 0.0);
+                        if cg != 0.0 {
+                            u_2p[(proj.dets.binary_search(&det).unwrap(), col)] += norm * sgn * cg;
+                        }
+                    }
+                }
+            }
+
+            let mut max_err = 0.0_f64;
+            let mut n_checked = 0usize;
+            let mut max_mag = 0.0_f64;
+            for (t_idx, t) in sec.triples_basis.iter().enumerate() {
+                let t_par =
+                    (cs.orbs[t.shells[0]].l + cs.orbs[t.shells[1]].l + cs.orbs[t.shells[2]].l) % 2;
+                let jp = half(t.j2);
+                for (&kap_x, tbl) in &ip_tables {
+                    let m_ip = &ip_mats[&kap_x];
+                    let x_orb = m_ip.singles[0];
+                    let ox = &cs.orbs[x_orb];
+                    if (t_par + ox.l) % 2 != parity as usize || !triangle(jp, ox.j, jf) {
+                        continue;
+                    }
+                    let n2 = tbl.pairs.len();
+                    if n2 == 0 {
+                        continue;
+                    }
+                    let mut u_q = Mat::<f64>::zeros(proj.dets.len(), n2);
+                    for (q_idx, q) in tbl.pairs.iter().enumerate() {
+                        let kf = q.pair as f64;
+                        // Expand `|T(J_p) \otimes |q_IP(κ_x)>; J M=0>` directly in determinants.
+                        for &si in &o.core {
+                            let oi = o.orbitals[si];
+                            if oi.radial != q.i {
+                                continue;
+                            }
+                            for &sj in &o.core {
+                                if sj == si {
+                                    continue;
+                                }
+                                let oj = o.orbitals[sj];
+                                if oj.radial != q.j {
+                                    continue;
+                                }
+                                if q.i == q.j && si > sj {
+                                    continue;
+                                }
+                                let mk2 = oi.m2 + oj.m2;
+                                if mk2.abs() > 2 * (q.pair as i32) {
+                                    continue;
+                                }
+                                let cg_ij = clebsch_gordan(
+                                    oi.j,
+                                    half(oi.m2),
+                                    oj.j,
+                                    half(oj.m2),
+                                    kf,
+                                    half(mk2),
+                                );
+                                if cg_ij == 0.0 {
+                                    continue;
+                                }
+                                for &ss in &o.virtuals {
+                                    let os = o.orbitals[ss];
+                                    if os.radial != q.p {
+                                        continue;
+                                    }
+                                    let mx2 = mk2 - os.m2;
+                                    if mx2.abs() > (2.0 * ox.j).round() as i32 {
+                                        continue;
+                                    }
+                                    let mp2 = mx2;
+                                    if mp2.abs() > t.j2 {
+                                        continue;
+                                    }
+                                    let hole_phase =
+                                        (-1.0_f64).powi((ox.j - half(mx2)).round() as i32);
+                                    let cg_sx = clebsch_gordan(
+                                        os.j,
+                                        half(os.m2),
+                                        ox.j,
+                                        half(mx2),
+                                        kf,
+                                        half(mk2),
+                                    );
+                                    let cg_outer =
+                                        clebsch_gordan(jp, half(mp2), ox.j, -half(mx2), jf, 0.0);
+                                    if cg_sx == 0.0 || cg_outer == 0.0 {
+                                        continue;
+                                    }
+                                    let ip_w = hole_phase * cg_outer * (cg_ij * cg_sx / q.norm);
+                                    for peel in &t.peel {
+                                        let j_pq = peel.j as f64;
+                                        let pair_scale = if peel.p == peel.q {
+                                            std::f64::consts::FRAC_1_SQRT_2
+                                        } else {
+                                            1.0
+                                        };
+                                        for &sp in &o.virtuals {
+                                            if sp == ss {
+                                                continue;
+                                            }
+                                            let op = o.orbitals[sp];
+                                            if op.radial != peel.p {
+                                                continue;
+                                            }
+                                            for &sq in &o.virtuals {
+                                                if sq == sp || sq == ss {
+                                                    continue;
+                                                }
+                                                let oq = o.orbitals[sq];
+                                                if oq.radial != peel.q {
+                                                    continue;
+                                                }
+                                                let mr2 = mp2 - op.m2 - oq.m2;
+                                                let Some(sr) =
+                                                    o.virtuals.iter().copied().find(|&u| {
+                                                        let oo = o.orbitals[u];
+                                                        oo.radial == peel.spectator && oo.m2 == mr2
+                                                    })
+                                                else {
+                                                    continue;
+                                                };
+                                                if sr == sp || sr == sq || sr == ss {
+                                                    continue;
+                                                }
+                                                let or_so = o.orbitals[sr];
+                                                let cg1 = clebsch_gordan(
+                                                    op.j,
+                                                    half(op.m2),
+                                                    oq.j,
+                                                    half(oq.m2),
+                                                    j_pq,
+                                                    half(op.m2 + oq.m2),
+                                                );
+                                                let cg2 = clebsch_gordan(
+                                                    j_pq,
+                                                    half(op.m2 + oq.m2),
+                                                    or_so.j,
+                                                    half(mr2),
+                                                    jp,
+                                                    half(mp2),
+                                                );
+                                                if cg1 == 0.0 || cg2 == 0.0 {
+                                                    continue;
+                                                }
+                                                let (det, sgn) = act(
+                                                    o.reference,
+                                                    [
+                                                        (si, false),
+                                                        (sj, false),
+                                                        (ss, true),
+                                                        (sr, true),
+                                                        (sq, true),
+                                                        (sp, true),
+                                                    ],
+                                                )
+                                                .unwrap();
+                                                let w = (peel.weight / 3.0)
+                                                    * pair_scale
+                                                    * ip_w
+                                                    * cg1
+                                                    * cg2
+                                                    * sgn;
+                                                u_q[(
+                                                    proj.dets.binary_search(&det).unwrap(),
+                                                    q_idx,
+                                                )] += w;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    let h_oracle = matmul_tr_a(&u_2p, &matmul(&proj.h, &u_q));
+                    let mut h_prod = Mat::<f64>::zeros(np, n2);
+                    for (p_idx, q_idx, val) in
+                        h2p_q_block_entries(&sec.hbar, j_tot, &sec.pairs, t, kap_x, &tbl.pairs)
+                    {
+                        h_prod[(p_idx, q_idx)] += val;
+                    }
+                    for c in 0..n2 {
+                        for r in 0..np {
+                            let exact = h_oracle[(r, c)];
+                            let got = h_prod[(r, c)];
+                            max_mag = max_mag.max(exact.abs());
+                            let err = (got - exact).abs();
+                            if err > 1e-12 {
+                                let t_s = t.shells;
+                                let q_s = &tbl.pairs[c];
+                                let p_s = sec.pairs[r];
+                                eprintln!(
+                                    "MISMATCH {label} J={j_tot} pi={parity} t={t_idx}(s={t_s:?},j2={}) kap={kap_x} p={r}({},{}) q={c}(i={},j={},s={},K={}): got={got:+.12e} exact={exact:+.12e} ratio={:.6}",
+                                    t.j2,
+                                    p_s.a,
+                                    p_s.b,
+                                    q_s.i,
+                                    q_s.j,
+                                    q_s.p,
+                                    q_s.pair,
+                                    if got.abs() > 1e-14 { exact / got } else { 0.0 }
+                                );
+                            }
+                            max_err = max_err.max(err);
+                            n_checked += 1;
+                        }
+                    }
+                }
+            }
+            eprintln!(
+                "H_{{2p,Q}} oracle {label} J={j_tot} pi={parity}: checked={n_checked} max_mag={max_mag:.6e} max_err={max_err:.3e}"
+            );
+            assert!(max_mag > 1e-3, "expected nonzero H_{{2p,Q}} coupling on {label}");
+            assert!(max_err < 1e-12, "H_{{2p,Q}} oracle mismatch on {label}: {max_err:.3e}");
+        }
+    }
+}
+
+#[test]
+fn test_dea_2p_4p2h_arnoldi_matches_direct_on_mg() {
+    use crate::dcb::cc::dea::DeaHoleContext;
+    use crate::dcb::ip_ccsd::{IpHoleSelfEnergy, IpMatrix};
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    // Mg^{2+} (`1s^2 2s^2 2p^6` active) with `l_max=1, n_virt=2`: force Block-Arnoldi
+    // (`v_basis = Some(V_m)`) via `from_arnoldi_for_test` so we compare Arnoldi vs exact
+    // full-space `Direct` for eigenvalues, `folded_norm_sq`, Ward `O = J`, and M1/E1 transitions
+    // in under 2 s.
+    let (df, cs, cc) = dea_fixture(12, 24, 1, 2, None);
+    let mut ip_arn = BTreeMap::new();
+    let mut ip_dir = BTreeMap::new();
+    let mut saw_arnoldi = false;
+    for (&kap, ids) in &cs.core_by_kap {
+        let tbl_a = IpHoleSelfEnergy::from_arnoldi_for_test(&cs, &cc, ids[0]).unwrap();
+        let is_arn = matches!(tbl_a.spectral_basis(), Some((_, Some(_))));
+        eprintln!(
+            "Mg Arnoldi check: kap={kap} n1={} n2={} spectral={:?} is_arn={is_arn}",
+            tbl_a.singles.len(),
+            tbl_a.pairs.len(),
+            tbl_a.spectral_basis().map(|(m, v)| (m, v.is_some()))
+        );
+        if is_arn {
+            saw_arnoldi = true;
+        }
+        let m = IpMatrix::build(&cs, &cc, ids[0]).unwrap();
+        let n1 = m.singles.len();
+        let n2 = m.pairs.len();
+        let tbl_d = IpHoleSelfEnergy::from_direct(
+            m.singles.clone(),
+            m.pairs.clone(),
+            tbl_a.eps_max,
+            m.h.submatrix(0, n1, n1, n2).to_owned(),
+            m.h.submatrix(n1, 0, n2, n1).to_owned(),
+            m.h.submatrix(n1, n1, n2, n2).to_owned(),
+        );
+        ip_arn.insert(kap, tbl_a);
+        ip_dir.insert(kap, tbl_d);
+    }
+    assert!(saw_arnoldi, "expected Block-Arnoldi channel on Mg l_max=1, n_virt=2");
+    let ip_arn = Arc::new(ip_arn);
+    let ip_dir = Arc::new(ip_dir);
+    let ctx_arn = Arc::new(DeaHoleContext::new(ip_arn.clone(), None));
+    let ctx_dir = Arc::new(DeaHoleContext::new(ip_dir.clone(), None));
+
+    let mut s0_a = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1_a = s0_a.with_symmetry(1, 1).unwrap();
+    let mut s0_d = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1_d = s0_d.with_symmetry(1, 1).unwrap();
+    let thresh = s0_a.first_ionization_threshold().unwrap();
+    s0_a.set_hole_context(ctx_arn.clone(), thresh).unwrap();
+    s1_a.set_hole_context(ctx_arn, thresh).unwrap();
+    s0_d.set_hole_context(ctx_dir.clone(), thresh).unwrap();
+    s1_d.set_hole_context(ctx_dir, thresh).unwrap();
+
+    let r0_a =
+        s0_a.solve_roots_consistent(&[0], &s0_a.solve_right(1, 1e-7).unwrap(), 1e-11).unwrap();
+    let r1_a =
+        s1_a.solve_roots_consistent(&[0], &s1_a.solve_right(1, 1e-7).unwrap(), 1e-11).unwrap();
+    let r0_d =
+        s0_d.solve_roots_consistent(&[0], &s0_d.solve_right(1, 1e-7).unwrap(), 1e-11).unwrap();
+    let r1_d =
+        s1_d.solve_roots_consistent(&[0], &s1_d.solve_right(1, 1e-7).unwrap(), 1e-11).unwrap();
+
+    let n0_a = s0_a.folded_norm_sq(&r0_a[0]).unwrap();
+    let n1_a = s1_a.folded_norm_sq(&r1_a[0]).unwrap();
+    let n0_d = s0_d.folded_norm_sq(&r0_d[0]).unwrap();
+    let n1_d = s1_d.folded_norm_sq(&r1_d[0]).unwrap();
+    eprintln!(
+        "Mg Arnoldi vs Direct: dE0={:.3e} dE1={:.3e} dN0={:.3e} dN1={:.3e}",
+        (r0_a[0].energy - r0_d[0].energy).abs(),
+        (r1_a[0].energy - r1_d[0].energy).abs(),
+        (n0_a - n0_d).abs(),
+        (n1_a - n1_d).abs(),
+    );
+    close(r0_a[0].energy, r0_d[0].energy, 1e-10, "Mg 1S0 Arnoldi vs Direct energy");
+    close(r1_a[0].energy, r1_d[0].energy, 1e-10, "Mg 3P1 Arnoldi vs Direct energy");
+    close(n0_a, n0_d, 1e-10, "Mg 1S0 Arnoldi vs Direct folded_norm_sq");
+    close(n1_a, n1_d, 1e-10, "Mg 3P1 Arnoldi vs Direct folded_norm_sq");
+
+    let n = cs.orbs.len();
+    let mut j_red = vec![0.0; n * n];
+    for (p, orb) in cs.orbs.iter().enumerate() {
+        j_red[p * n + p] = (orb.j * (orb.j + 1.0) * (2.0 * orb.j + 1.0)).sqrt();
+    }
+    let m1_red = reduced_magnetic_dipole_matrix(&df, &cs);
+    let j1_norm = (1.0_f64 * 2.0 * 3.0).sqrt();
+
+    let op_j_a =
+        DressedDeaOperator::for_sector_with_hole_response(&s1_a, 1, 0, &j_red, &ip_arn, None)
+            .unwrap();
+    let op_j_d =
+        DressedDeaOperator::for_sector_with_hole_response(&s1_d, 1, 0, &j_red, &ip_dir, None)
+            .unwrap();
+    let w_a = DeaTransitionDensity::between(&s1_a, &s1_a, 1, &r1_a[0], &r1_a[0])
+        .unwrap()
+        .expect(&op_j_a)
+        .unwrap();
+    let w_d = DeaTransitionDensity::between(&s1_d, &s1_d, 1, &r1_d[0], &r1_d[0])
+        .unwrap()
+        .expect(&op_j_d)
+        .unwrap();
+    close(w_a / j1_norm, 1.0, 1e-12, "Mg Arnoldi Ward O=J");
+    close(w_d / j1_norm, 1.0, 1e-12, "Mg Direct Ward O=J");
+
+    let op_m1_a =
+        DressedDeaOperator::for_sector_with_hole_response(&s1_a, 1, 0, &m1_red, &ip_arn, None)
+            .unwrap();
+    let op_m1_d =
+        DressedDeaOperator::for_sector_with_hole_response(&s1_d, 1, 0, &m1_red, &ip_dir, None)
+            .unwrap();
+    let m1_a = DeaTransitionDensity::between(&s1_a, &s1_a, 1, &r1_a[0], &r1_a[0])
+        .unwrap()
+        .expect(&op_m1_a)
+        .unwrap();
+    let m1_d = DeaTransitionDensity::between(&s1_d, &s1_d, 1, &r1_d[0], &r1_d[0])
+        .unwrap()
+        .expect(&op_m1_d)
+        .unwrap();
+
+    let op_e1_a =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_a, 1, 1, &cs.z_e1, &ip_arn, None)
+            .unwrap();
+    let op_e1_d =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_d, 1, 1, &cs.z_e1, &ip_dir, None)
+            .unwrap();
+    let e1_a = DeaTransitionDensity::between(&s0_a, &s1_a, 1, &r0_a[0], &r1_a[0])
+        .unwrap()
+        .expect(&op_e1_a)
+        .unwrap();
+    let e1_d = DeaTransitionDensity::between(&s0_d, &s1_d, 1, &r0_d[0], &r1_d[0])
+        .unwrap()
+        .expect(&op_e1_d)
+        .unwrap();
+
+    // Also verify `Direct` `apply` and `apply_transpose` match `expect` to 1e-12.
+    let y_fwd = op_e1_d
+        .apply(&s0_d, &s1_d, r0_d[0].hole_omega(), r1_d[0].hole_omega(), &r1_d[0].right)
+        .unwrap();
+    let y_trn = op_e1_d
+        .apply_transpose(&s0_d, &s1_d, r0_d[0].hole_omega(), r1_d[0].hole_omega(), &r0_d[0].left)
+        .unwrap();
+    let norm_fac = (n0_d * n1_d).sqrt();
+    close(inner(&r0_d[0].left, &y_fwd) / norm_fac, e1_d, 1e-12, "Mg Direct E1 apply vs expect");
+    close(inner(&y_trn, &r1_d[0].right) / norm_fac, e1_d, 1e-12, "Mg Direct E1 apply_t vs expect");
+
+    let rel_m1 = (m1_a - m1_d).abs() / m1_d.abs().max(1e-12);
+    let rel_e1 = (e1_a.abs() - e1_d.abs()).abs() / e1_d.abs().max(1e-12);
+    eprintln!(
+        "Mg Arnoldi vs Direct: M1 arn={m1_a:.12e} dir={m1_d:.12e} rel={rel_m1:.3e} | E1 arn={e1_a:.12e} dir={e1_d:.12e} rel={rel_e1:.3e}"
+    );
+    assert!(rel_m1 < 1e-3, "Arnoldi vs Direct M1 rel diff {rel_m1:.3e}");
+    assert!(rel_e1 < 1e-3, "Arnoldi vs Direct E1 rel diff {rel_e1:.3e}");
+}
+
+#[test]
+fn test_dea_ip_triples_preserves_ward_identity_and_pole_residue_on_mg() {
+    use crate::dcb::cc::dea::{DeaElectric, DeaHoleContext};
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let mut radial = DcbConfig::coulomb_only(12, Some(24), 2);
+    radial.n_spans = 18;
+    radial.r_max = 12.0;
+    radial.l_max = 1;
+    let df = DiracFockAtom::solve(radial);
+    assert!(df.scf_converged);
+    let cfg = LccsdConfig {
+        breit_mode: Default::default(),
+        l_max: 1,
+        n_virt_per_kappa: 2,
+        k_max: 2,
+        kernel_rank_tol: 1e-13,
+        max_iters: 160,
+        tol: 5e-15,
+        mixing: 0.55,
+        core_min_energy_au: Some(-5.0),
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &cfg);
+    let cc = solve_ccsd_core(&cs, &cfg);
+    assert!(cc.is_converged());
+    let mut ip_plain = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_plain.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ip_plain = Arc::new(ip_plain);
+    let ip_t = Arc::new(IpHoleSelfEnergy::build_all_with_triples(&cs, &cc).unwrap());
+    assert!(
+        ip_t.values().any(|t| t.has_triples()),
+        "expected IP-EOM-CCSD(T)(a)* triples active on Mg 2s^2 2p^6"
+    );
+
+    let mut s0_p = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1_p = s0_p.with_symmetry(1, 1).unwrap();
+    let thresh = s0_p.first_ionization_threshold().unwrap();
+    let ctx_p = Arc::new(DeaHoleContext::new(ip_plain.clone(), None));
+    s0_p.set_hole_context(ctx_p.clone(), thresh).unwrap();
+    s1_p.set_hole_context(ctx_p, thresh).unwrap();
+    let r0_p =
+        s0_p.solve_roots_consistent(&[0], &s0_p.solve_right(1, 1e-10).unwrap(), 1e-11).unwrap();
+    let r1_p =
+        s1_p.solve_roots_consistent(&[0, 1], &s1_p.solve_right(2, 1e-10).unwrap(), 1e-11).unwrap();
+
+    let mut s0_t = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1_t = s0_t.with_symmetry(1, 1).unwrap();
+    let ctx_t = Arc::new(DeaHoleContext::with_triples_ref_omega(ip_t.clone(), None, thresh));
+    s0_t.set_hole_context(ctx_t.clone(), thresh).unwrap();
+    s1_t.set_hole_context(ctx_t, thresh).unwrap();
+    let r0_t =
+        s0_t.solve_roots_consistent(&[0], &s0_t.solve_right(1, 1e-10).unwrap(), 1e-11).unwrap();
+    let r1_t =
+        s1_t.solve_roots_consistent(&[0, 1], &s1_t.solve_right(2, 1e-10).unwrap(), 1e-11).unwrap();
+
+    let core_shift = ip_t
+        .values()
+        .filter_map(|t| t.eval_static_triples_shift(thresh))
+        .map(|m| m.norm_max())
+        .fold(0.0_f64, f64::max);
+    let de0 = (r0_t[0].energy - r0_p[0].energy).abs();
+    let de1 = (r1_t[0].energy - r1_p[0].energy).abs();
+    eprintln!(
+        "Mg DEA IP(T)(a)* shifts: core_max={core_shift:.3e} Ha |dE(1S0)|={de0:.3e} Ha |dE(3P1)|={de1:.3e} Ha"
+    );
+    assert!(core_shift > 1e-4, "expected measurable IP(T)(a)* core shift on Mg: {core_shift:.3e}");
+    assert!(de0 > 1e-8 && de1 > 1e-8, "expected measurable IP(T)(a)* shifts on Mg");
+
+    let n = cs.orbs.len();
+    let mut j_red = vec![0.0; n * n];
+    for (p, orb) in cs.orbs.iter().enumerate() {
+        j_red[p * n + p] = (orb.j * (orb.j + 1.0) * (2.0 * orb.j + 1.0)).sqrt();
+    }
+    let op_j = DressedDeaOperator::for_sector_with_hole_response(&s1_t, 1, 0, &j_red, &ip_t, None)
+        .unwrap();
+    let got_j = DeaTransitionDensity::between(&s1_t, &s1_t, 1, &r1_t[0], &r1_t[0])
+        .unwrap()
+        .expect(&op_j)
+        .unwrap();
+    close(got_j / 6.0_f64.sqrt(), 1.0, 1e-12, "Mg IP(T)(a)* Ward O=J");
+
+    let op_e1 =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_t, 1, 1, &cs.z_e1, &ip_t, None)
+            .unwrap();
+    let n0 = s0_t.folded_norm_sq(&r0_t[0]).unwrap();
+    let n1 = s1_t.folded_norm_sq(&r1_t[1]).unwrap();
+    let ab = DeaTransitionDensity::between_with_norms(&s0_t, &s1_t, 1, &r0_t[0], &r1_t[1], n0, n1)
+        .unwrap()
+        .expect(&op_e1)
+        .unwrap();
+    let ba = DeaTransitionDensity::between_with_norms(&s1_t, &s0_t, 1, &r1_t[1], &r0_t[0], n1, n0)
+        .unwrap()
+        .expect(&op_e1)
+        .unwrap();
+    let want_res = ab * ba;
+    let omega_pole = r1_t[1].energy - r0_t[0].energy;
+    let mut elec0 = DeaElectric::new(&s0_t, &r0_t[0], &op_e1).unwrap();
+    let delta = 1e-5;
+    let t_plus = elec0.resolvent_term(&s0_t, 0, omega_pole - delta, 1.0, 1e-12).unwrap();
+    let t_minus = elec0.resolvent_term(&s0_t, 0, omega_pole + delta, 1.0, 1e-12).unwrap();
+    let got_res = 0.5 * (delta * t_plus - delta * t_minus);
+    let rel_err = (got_res - want_res).abs() / want_res.abs();
+    eprintln!(
+        "Mg IP(T)(a)* pole residue (1P1): got={got_res:+.10e} want={want_res:+.10e} rel_err={rel_err:.2e}"
+    );
+    assert!(rel_err < 1e-8, "Mg IP(T)(a)* pole residue mismatch: {rel_err:.3e}");
+}
+
+#[test]
+fn test_dea_mixed_arnoldi_and_direct_ip_channels_match_direct() {
+    use crate::dcb::cc::dea::{BraFoldedCache, DeaHoleContext};
+    use crate::dcb::ip_ccsd::{IpHoleSelfEnergy, IpMatrix};
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    // Mg^{2+} (2s^2 2p^6 active) with l_max=1, nv=2 gives n2 > 64 on kap=-2 (so Arnoldi compresses
+    // m < n2) while we force Direct on kap=-1 and kap=1 to exercise mixed (Spectral, Direct) and
+    // (Direct, Spectral) paths with and without BraFoldedCache.
+    let (_df, cs, cc) = dea_fixture(12, 24, 1, 2, Some(-5.0));
+    let mut ip_mixed = BTreeMap::new();
+    let mut ip_direct = BTreeMap::new();
+    let mut arnoldi_kap = None;
+    for (&kap, ids) in &cs.core_by_kap {
+        let m_ip = IpMatrix::build(&cs, &cc, ids[0]).unwrap();
+        let n1 = m_ip.singles.len();
+        let n2 = m_ip.pairs.len();
+        let b = m_ip.h.submatrix(0, n1, n1, n2).to_owned();
+        let c = m_ip.h.submatrix(n1, 0, n2, n1).to_owned();
+        let d = m_ip.h.submatrix(n1, n1, n2, n2).to_owned();
+        let max_1h = (0..n1).map(|i| m_ip.h[(i, i)]).fold(f64::NEG_INFINITY, f64::max);
+        let dir = IpHoleSelfEnergy::from_direct(
+            m_ip.singles.clone(),
+            m_ip.pairs.clone(),
+            max_1h.min(2.0),
+            b.clone(),
+            c.clone(),
+            d.clone(),
+        );
+        if kap == -2 && n2 > 0 {
+            let mut arn = IpHoleSelfEnergy::from_arnoldi_for_test(&cs, &cc, ids[0]).unwrap();
+            arn.eps_max = dir.eps_max;
+            if let Some((m, _)) = arn.spectral_basis() {
+                assert!(m > 0 && m <= n2, "expected valid Arnoldi basis 0 < {m} <= {n2}");
+                arnoldi_kap = Some(kap);
+            }
+            ip_mixed.insert(kap, arn);
+        } else {
+            ip_mixed.insert(
+                kap,
+                IpHoleSelfEnergy::from_direct(
+                    m_ip.singles.clone(),
+                    m_ip.pairs.clone(),
+                    dir.eps_max,
+                    b,
+                    c,
+                    d,
+                ),
+            );
+        }
+        ip_direct.insert(kap, dir);
+    }
+    assert!(arnoldi_kap.is_some(), "fixture must produce at least one Spectral/Arnoldi channel");
+    let ip_m = Arc::new(ip_mixed);
+    let ip_d = Arc::new(ip_direct);
+    let ctx_m = Arc::new(DeaHoleContext::new(ip_m.clone(), None));
+    let ctx_d = Arc::new(DeaHoleContext::new(ip_d.clone(), None));
+
+    let mut s0_m = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1_m = s0_m.with_symmetry(1, 1).unwrap();
+    let mut s0_d = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1_d = s0_d.with_symmetry(1, 1).unwrap();
+    s0_m.set_hole_context(ctx_m.clone(), -0.8).unwrap();
+    s1_m.set_hole_context(ctx_m, -0.6).unwrap();
+    s0_d.set_hole_context(ctx_d.clone(), -0.8).unwrap();
+    s1_d.set_hole_context(ctx_d, -0.6).unwrap();
+
+    let op_m =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_m, 1, 1, &cs.z_e1, &ip_m, None)
+            .unwrap();
+    let op_d =
+        DressedDeaOperator::for_sector_with_hole_response(&s0_d, 1, 1, &cs.z_e1, &ip_d, None)
+            .unwrap();
+
+    let mk_vec = |dim: usize, seed: f64| -> Vec<f64> {
+        (0..dim).map(|i| ((i as f64 + 1.0) * seed).sin() * 0.1).collect()
+    };
+    let l0 = mk_vec(s0_m.dimension(), 0.71);
+    let r0 = mk_vec(s0_m.dimension(), 1.13);
+    let l1 = mk_vec(s1_m.dimension(), 0.59);
+    let r1 = mk_vec(s1_m.dimension(), 1.37);
+    let root0 = crate::dcb::cc::dea::DeaRoot::for_test(
+        (0, 0),
+        s0_m.hbar.key,
+        -0.8,
+        l0.clone(),
+        r0.clone(),
+        Some(-0.8),
+    );
+    let root1 = crate::dcb::cc::dea::DeaRoot::for_test(
+        (1, 1),
+        s1_m.hbar.key,
+        -0.6,
+        l1.clone(),
+        r1.clone(),
+        Some(-0.6),
+    );
+    let bc0 = BraFoldedCache::build_for_root(&s0_m, &root0).unwrap();
+    let bc1 = BraFoldedCache::build_for_root(&s1_m, &root1).unwrap();
+
+    for (lbl, bra_m, ket_m, bra_d, ket_d, br, kr, bc, lb, rk, wb, wk) in [
+        ("0e<-1o", &s0_m, &s1_m, &s0_d, &s1_d, &root0, &root1, bc0.as_ref(), &l0, &r1, -0.8, -0.6),
+        ("1o<-0e", &s1_m, &s0_m, &s1_d, &s0_d, &root1, &root0, bc1.as_ref(), &l1, &r0, -0.6, -0.8),
+    ] {
+        let exp_nocache =
+            DeaTransitionDensity::between_with_norms(bra_m, ket_m, 1, br, kr, 1.0, 1.0)
+                .unwrap()
+                .expect(&op_m)
+                .unwrap();
+        let exp_cache =
+            DeaTransitionDensity::between_with_bra_cache(bra_m, ket_m, 1, br, kr, 1.0, 1.0, bc)
+                .unwrap()
+                .expect(&op_m)
+                .unwrap();
+        let y_fwd = op_m.apply(bra_m, ket_m, Some(wb), Some(wk), rk).unwrap();
+        let y_tr = op_m.apply_transpose(bra_m, ket_m, Some(wb), Some(wk), lb).unwrap();
+        let y_tr_c =
+            op_m.apply_transpose_with_bra_cache(bra_m, ket_m, Some(wb), Some(wk), lb, bc).unwrap();
+        let val_fwd = inner(lb, &y_fwd);
+        let val_tr = inner(&y_tr, rk);
+        let val_tr_c = inner(&y_tr_c, rk);
+        let want_d = DeaTransitionDensity::from_vectors(bra_d, ket_d, 1, lb, rk)
+            .unwrap()
+            .expect(&op_d)
+            .unwrap();
+        close(exp_cache, exp_nocache, 1e-11, &format!("mixed {lbl} cache vs nocache"));
+        close(val_fwd, exp_nocache, 1e-11, &format!("mixed {lbl} apply vs expect"));
+        close(val_tr, exp_nocache, 1e-11, &format!("mixed {lbl} apply_t vs expect"));
+        close(val_tr_c, exp_nocache, 1e-11, &format!("mixed {lbl} apply_t_cache vs expect"));
+        close(exp_nocache, want_d, 1e-8, &format!("mixed {lbl} vs all-Direct"));
+    }
 }
