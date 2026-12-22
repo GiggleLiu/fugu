@@ -7,10 +7,10 @@ Relative errors omit zero references. Informational rows do not determine a pass
 
 | Solver | Rows | Within 3σ | Outside 3σ | Info | Median absolute relative error (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| dea | 69 | 10 | 59 | 0 | 10.433 |
+| dea | 69 | 10 | 59 | 0 | 7.276 |
 | ea | 391 | 66 | 325 | 0 | 6.855 |
 | hydrogen | 30 | 16 | 14 | 0 | 0.000 |
-| Total | 490 | 92 | 398 | 0 | 5.786 |
+| Total | 490 | 92 | 398 | 0 | 5.480 |
 
 | Element | Rows | Within 3σ | Outside 3σ | Info | Median absolute relative error (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -24,15 +24,15 @@ Relative errors omit zero references. Informational rows do not determine a pass
 | H | 30 | 16 | 14 | 0 | 0.000 |
 | K | 36 | 1 | 35 | 0 | 12.215 |
 | Li | 45 | 18 | 27 | 0 | 5.152 |
-| Mg | 11 | 1 | 10 | 0 | 5.107 |
+| Mg | 11 | 1 | 10 | 0 | 5.103 |
 | Mg+ | 14 | 5 | 9 | 0 | 1.441 |
 | Na | 57 | 13 | 44 | 0 | 4.876 |
 | Rb | 43 | 1 | 42 | 0 | 18.144 |
 | Sr | 11 | 0 | 11 | 0 | 3.720 |
 | Sr+ | 30 | 5 | 25 | 0 | 6.855 |
-| Yb | 14 | 0 | 14 | 0 | 13.138 |
+| Yb | 14 | 0 | 14 | 0 | 10.757 |
 | Yb+ | 12 | 0 | 12 | 0 | 15.196 |
-| Total | 490 | 92 | 398 | 0 | 5.786 |
+| Total | 490 | 92 | 398 | 0 | 5.480 |
 
 | Quantity | Rows | Within 3σ | Outside 3σ | Info | Median absolute relative error (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -52,4 +52,4 @@ Relative errors omit zero references. Informational rows do not determine a pass
 | reduced_e1 | 17 | 0 | 17 | 0 | 8.015 |
 | reduced_e2 | 2 | 0 | 2 | 0 | 12.791 |
 | transition_frequency | 100 | 16 | 84 | 0 | 0.467 |
-| Total | 490 | 92 | 398 | 0 | 5.786 |
+| Total | 490 | 92 | 398 | 0 | 5.480 |

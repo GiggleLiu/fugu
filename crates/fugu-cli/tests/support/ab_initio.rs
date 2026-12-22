@@ -132,13 +132,18 @@ impl Targets {
                 });
                 let cmd = command_for(self.solver, &self.isotope, pol, l_max, n_virt);
                 for (expr, ids) in &self.observables {
+                    let mapped_expr = if matches!(self.solver, SolverKind::Ea) && l_max < 3 {
+                        expr.replace(".cbs_energy_cm", ".energy_cm")
+                    } else {
+                        expr.clone()
+                    };
                     for id in ids {
                         if !seen.insert(id.as_str()) {
                             return Err(format!("duplicate ab initio reference: {id}"));
                         }
                         mappings.push(json!({
                             "id": id, "row": id, "class": "ab_initio", "basis": cmd, "judge": true,
-                            "cmds": {"a": cmd}, "expr": expr,
+                            "cmds": {"a": cmd}, "expr": mapped_expr,
                         }));
                     }
                 }

@@ -53,6 +53,7 @@ fn test_pure_ab_initio_method_allowlist_rejects_empirical_methods() {
         Method::DiracBlochQdt,
         Method::NormalMassShift,
         Method::SpecificMassShift,
+        Method::AngularAlgebra,
     ] {
         assert!(is_pure_ab_initio_method(allowed), "{allowed:?} should be allowed");
     }
@@ -119,4 +120,70 @@ fn test_command_builds_isotope_flags_without_catalog_data() {
         command_for(SolverKind::Dea, "40Ca", false, 3, 3),
         "dcb --cc --z 20 --mass-number 40 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea --no-pol"
     );
+}
+
+#[test]
+fn test_ab_initio_plan_maps_ea_energy_field_at_l_max_2() {
+    let dir =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../benchmarks/ground_truth");
+    let targets: BTreeMap<String, Targets> =
+        serde_json::from_slice(&std::fs::read(dir.join("ab_initio/observables.json")).unwrap())
+            .unwrap();
+    let reference: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(dir.join("Li.json")).unwrap()).unwrap();
+    let quantities = BTreeSet::from(["transition_frequency"]);
+
+    let plan = targets["Li"].plan(&reference, &quantities, 2, 2).unwrap();
+    let cmds = plan.commands();
+    assert_eq!(cmds.len(), 1);
+    let cmd = cmds.iter().next().unwrap();
+    assert!(!cmd.iter().any(|tok| tok == "--cbs"), "unexpected --cbs in {cmd:?}");
+    let mock_non_cbs = serde_json::json!({
+        "method": ["ea_eom_ccsd"],
+        "states": [
+            {"label": "2S1/2", "energy_cm": 43487.0},
+            {"label": "2P1/2", "energy_cm": 28583.0},
+            {"label": "2P3/2", "energy_cm": 28582.0}
+        ]
+    });
+    let scores = plan
+        .score(
+            &crate::ground_truth::ReferenceExclusions::default(),
+            &mut crate::ground_truth::CommandCache::new(),
+            &mut |_| Ok(mock_non_cbs.clone()),
+        )
+        .unwrap();
+    assert!(!scores.is_empty());
+    assert!(scores.iter().all(|s| s.calc.is_some()));
+    let d1 = scores
+        .iter()
+        .find(|s| s.id == "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023")
+        .unwrap();
+    assert!((d1.calc.unwrap() - 14904.0).abs() < 1e-9);
+
+    let cbs_plan = targets["Li"].plan(&reference, &quantities, 3, 3).unwrap();
+    let cbs_cmds = cbs_plan.commands();
+    assert_eq!(cbs_cmds.len(), 1);
+    let cbs_cmd = cbs_cmds.iter().next().unwrap();
+    assert!(cbs_cmd.iter().any(|tok| tok == "--cbs"), "missing --cbs in {cbs_cmd:?}");
+    let mock_cbs = serde_json::json!({
+        "method": ["ea_eom_ccsd"],
+        "states": [
+            {"label": "2S1/2", "energy_cm": 43487.0, "cbs_energy_cm": 43500.0},
+            {"label": "2P1/2", "energy_cm": 28583.0, "cbs_energy_cm": 28590.0},
+            {"label": "2P3/2", "energy_cm": 28582.0, "cbs_energy_cm": 28589.0}
+        ]
+    });
+    let cbs_scores = cbs_plan
+        .score(
+            &crate::ground_truth::ReferenceExclusions::default(),
+            &mut crate::ground_truth::CommandCache::new(),
+            &mut |_| Ok(mock_cbs.clone()),
+        )
+        .unwrap();
+    let d1_cbs = cbs_scores
+        .iter()
+        .find(|s| s.id == "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023")
+        .unwrap();
+    assert!((d1_cbs.calc.unwrap() - 14910.0).abs() < 1e-9);
 }

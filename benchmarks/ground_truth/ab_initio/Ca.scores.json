@@ -72,14 +72,14 @@
       "status": "fail",
       "reference": 3.4,
       "s_ref": 0.2,
-      "calc": 517151.40224800335,
+      "calc": 5.171514022480034,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 517148.0,
-      "r": 2585740.0
+      "absolute_miss": 1.77151,
+      "r": 8.85757
     },
     {
       "id": "ca.polarizability.1s0-3p1_dalpha_avg.sterr2004",

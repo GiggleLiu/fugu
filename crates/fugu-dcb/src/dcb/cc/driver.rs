@@ -1156,9 +1156,8 @@ fn ea_properties(
                 _ => Ok(None),
             }
         };
-        let want_rank2 = cfg.nuclear_moments.as_ref().is_none_or(|n| n.q_barn.is_some());
         let rank_one = response(1)?;
-        let rank_two = if want_rank2 { response(2)? } else { None };
+        let rank_two = response(2)?;
         let moment = |rank, response: Option<&EaMomentResponse<'_, '_>>, matrix: &[f64]| {
             if let Some(response) = response {
                 response.evaluate(matrix)
@@ -1188,18 +1187,13 @@ fn ea_properties(
             } else {
                 vec![Method::EaCcsdResponse]
             };
-            for field in ["g_j_relaxed", "hfs_a_per_gi_mhz"] {
+            for field in ["g_j_relaxed", "hfs_a_per_gi_mhz", "hfs_b_per_q_mhz_per_barn"] {
                 state.field_methods.insert(field.into(), moment_methods.clone());
-            }
-            if want_rank2 {
-                state
-                    .field_methods
-                    .insert("hfs_b_per_q_mhz_per_barn".into(), moment_methods.clone());
             }
             if state.hfs_a_mhz.is_some() {
                 state.field_methods.insert("hfs_a_mhz".into(), moment_methods.clone());
             }
-            if state.hfs_b_mhz.is_some() && want_rank2 {
+            if state.hfs_b_mhz.is_some() {
                 state.field_methods.insert("hfs_b_mhz".into(), moment_methods);
             }
         }

@@ -1048,7 +1048,7 @@
     "isotope": "24Mg",
     "solver": "dea",
     "observables": {
-      "a.states[label=J=0 odd #0].energy_cm * 29.9792458": [
+      "a.states[label=J=0 odd #0].energy_cm * 29979245.8": [
         "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008"
       ],
       "a.states[label=J=0 odd #0].energy_cm * 29979245800": [
@@ -1057,7 +1057,7 @@
       "a.states[label=J=1 odd #0].energy_cm": [
         "mg24.level_energy.3s3p_3p1.risberg1965.friebe2008"
       ],
-      "a.states[label=J=1 odd #0].energy_cm * 29.9792458": [
+      "a.states[label=J=1 odd #0].energy_cm * 29979245.8": [
         "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008"
       ],
       "a.states[label=J=1 odd #0].energy_cm * 29979245800": [
@@ -1111,7 +1111,7 @@
         "ca40.lifetime.4s4p_3p1.degenhardt2005",
         "ca40.lifetime.4s4p_3p1.degenhardt2005_fig15"
       ],
-      "a.states[label=J=1 odd #0].lifetime_s * 1000000000": [
+      "a.states[label=J=1 odd #0].lifetime_s * 10000": [
         "ca.lifetime.4s4p_3p1.drozdowski1997"
       ],
       "(1 / a.states[label=J=1 odd #0].lifetime_s) / 6.283185307179586": [
@@ -1203,7 +1203,7 @@
       "a.transitions[upper=J=1 odd #1&lower=J=1 even #0&multipole=E1].einstein_a_s_inv * 1e-08": [
         "ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009"
       ],
-      "a.transitions[upper=J=1 odd #1&lower=J=1 even #0&multipole=E1].einstein_a_s_inv / (1 / a.states[label=J=1 odd #1].lifetime_s)": [
+      "(a.transitions[upper=J=1 odd #1&lower=J=1 even #0&multipole=E1].einstein_a_s_inv / (1 / a.states[label=J=1 odd #1].lifetime_s)) * 100000": [
         "ba.branching_ratio.6s6p_1p1-6s5d_3d1.de2009"
       ],
       "a.ground_alpha0_ccsd_au": [
@@ -1219,7 +1219,7 @@
         "yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
         "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022"
       ],
-      "a.states[label=J=1 odd #1].energy_cm * 29.9792458": [
+      "a.states[label=J=1 odd #1].energy_cm * 29979.2458": [
         "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
         "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016"
       ],

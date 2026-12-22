@@ -112,14 +112,14 @@
       "status": "fail",
       "reference": 655058646681.7,
       "s_ref": 1.6,
-      "calc": 621606.5164332079,
+      "calc": 621606516433.2079,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 655058000000.0,
-      "r": 409411000000.0
+      "absolute_miss": 33452100000.0,
+      "r": 20907600000.0
     },
     {
       "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011",
@@ -152,14 +152,14 @@
       "status": "fail",
       "reference": 655659923839.6,
       "s_ref": 1.6,
-      "calc": 622200.0227437519,
+      "calc": 622200022743.7518,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 655659000000.0,
-      "r": 409787000000.0
+      "absolute_miss": 33459900000.0,
+      "r": 20912400000.0
     },
     {
       "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011",

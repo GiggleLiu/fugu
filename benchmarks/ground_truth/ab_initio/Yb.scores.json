@@ -212,14 +212,14 @@
       "status": "fail",
       "reference": 751526533.49,
       "s_ref": 0.33,
-      "calc": 750535.399607522,
+      "calc": 750535399.6075219,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 750776000.0,
-      "r": 2275080000.0
+      "absolute_miss": 991134.0,
+      "r": 3003440.0
     },
     {
       "id": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016",
@@ -232,14 +232,14 @@
       "status": "fail",
       "reference": 751526650.0,
       "s_ref": 60.0,
-      "calc": 750535.399607522,
+      "calc": 750535399.6075219,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 750776000.0,
-      "r": 12512900.0
+      "absolute_miss": 991250.0,
+      "r": 16520.8
     },
     {
       "id": "yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",

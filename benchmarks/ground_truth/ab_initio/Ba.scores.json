@@ -12,14 +12,14 @@
       "status": "fail",
       "reference": 4.2,
       "s_ref": 0.4,
-      "calc": 0.000025265061405148628,
+      "calc": 2.5265061405148628,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.19997,
-      "r": 10.4999
+      "absolute_miss": 1.67349,
+      "r": 4.18373
     },
     {
       "id": "ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009",

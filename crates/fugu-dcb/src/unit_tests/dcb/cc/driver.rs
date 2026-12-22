@@ -848,3 +848,37 @@ fn test_cc_cbs_validates_options() {
     let closed_err = closed_shell_reference(&bad_disp).err().unwrap().to_string();
     assert!(closed_err.contains("not supported for CCSD dispersion"), "{closed_err}");
 }
+
+#[test]
+fn test_ea_relaxed_quadrupole_coeff_independent_of_nuclear_q() -> Result<()> {
+    let base = CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 20,
+        r_max: Some(25.0),
+        include_polarizability: false,
+        ..Default::default()
+    };
+    let with_q = compute_cc_properties(&CcConfig {
+        nuclear_moments: Some(NuclearMoments { spin_i: 1.5, mu_nm: 3.256427, q_barn: Some(-0.04) }),
+        ..base.clone()
+    })?;
+    let without_q = compute_cc_properties(&CcConfig {
+        nuclear_moments: Some(NuclearMoments { spin_i: 1.5, mu_nm: 3.256427, q_barn: None }),
+        ..base
+    })?;
+    let p3_q = with_q.states.iter().find(|s| s.label == "2P3/2").unwrap();
+    let p3_no_q = without_q.states.iter().find(|s| s.label == "2P3/2").unwrap();
+    let b_q = p3_q.hfs_b_per_q_mhz_per_barn.unwrap();
+    let b_no_q = p3_no_q.hfs_b_per_q_mhz_per_barn.unwrap();
+    assert!(b_q.abs() > 0.0);
+    assert!((b_no_q - b_q).abs() < 1e-12, "b_no_q={b_no_q} b_q={b_q}");
+    assert_eq!(
+        p3_no_q.field_methods.get("hfs_b_per_q_mhz_per_barn"),
+        Some(&vec![Method::EaCcsdResponse])
+    );
+    assert_eq!(p3_no_q.hfs_b_mhz, None);
+    Ok(())
+}
