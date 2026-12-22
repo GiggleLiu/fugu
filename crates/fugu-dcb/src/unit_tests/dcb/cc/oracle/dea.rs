@@ -2143,3 +2143,309 @@ fn test_dea_transition_between_differently_pruned_sectors_matches_unpruned() {
         "hole-SE pruned biorthogonal E1 magnitude",
     );
 }
+
+#[test]
+fn test_dea_operator_apply_and_transpose_match_expect() {
+    use crate::dcb::cc::dea::DeaHoleContext;
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    // Include `core_min_energy_au = None` on Be (1s^2) and Mg (Ne core -> 2s, 2p, n_core > 1)
+    // to exercise BOTH scalar and dense HoleRhoBlock paths across wb == wk and wb != wk!
+    for (z, mass, l_max, nv, core_min) in
+        [(4u32, 9u32, 1usize, 1usize, None), (12, 24, 1, 1, Some(-5.0))]
+    {
+        let (df, cs, cc) = dea_fixture(z, mass, l_max, nv, core_min);
+        let mut s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+        let mut s1 = s0.with_symmetry(1, 1).unwrap();
+        let mut s2 = s0.with_symmetry(2, 0).unwrap();
+        let m1 = reduced_m1_matrix(&df, &cs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+        let e2 = reduced_e2_matrix(&df, &cs);
+
+        // Deterministic non-sparse test vectors so all 5 blocks are exercised.
+        let mk_vec = |dim: usize, seed: f64| -> Vec<f64> {
+            (0..dim).map(|i| ((i as f64 + 1.0) * seed).sin() * 0.1).collect()
+        };
+
+        // 1. Without hole context (E1, M1, E2)
+        for (bra, ket, rank, par, mat, label) in [
+            (&s1, &s0, 1usize, 1u8, cs.z_e1.as_slice(), "E1 1o<-0e"),
+            (&s0, &s1, 1, 1, cs.z_e1.as_slice(), "E1 0e<-1o"),
+            (&s2, &s1, 1, 1, cs.z_e1.as_slice(), "E1 2e<-1o"),
+            (&s2, &s2, 1, 0, m1.as_slice(), "M1 2e<-2e"),
+            (&s2, &s0, 2, 0, e2.as_slice(), "E2 2e<-0e"),
+        ] {
+            let op = DressedDeaOperator::for_sector(bra, rank, par, mat).unwrap();
+            let lb = mk_vec(bra.dimension(), 0.73 + rank as f64);
+            let rk = mk_vec(ket.dimension(), 1.19 + par as f64);
+            let expected = DeaTransitionDensity::from_vectors(bra, ket, rank, &lb, &rk)
+                .unwrap()
+                .expect(&op)
+                .unwrap();
+            let y_b = op.apply(bra, ket, None, None, &rk).unwrap();
+            let y_k = op.apply_transpose(bra, ket, None, None, &lb).unwrap();
+            let got_f = inner(&lb, &y_b);
+            let got_t = inner(&y_k, &rk);
+            close(got_f, expected, 1e-13, &format!("Z={z} bare {label} apply"));
+            close(got_t, expected, 1e-13, &format!("Z={z} bare {label} apply_transpose"));
+        }
+
+        // 2. With folded 4p2h hole context, both wb == wk and wb != wk!
+        let mut ip_map = BTreeMap::new();
+        for (&kap, ids) in &cs.core_by_kap {
+            ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+        }
+        let ip_tables = Arc::new(ip_map);
+        let ctx = Arc::new(DeaHoleContext::new(ip_tables.clone(), None));
+        s0.set_hole_context(ctx.clone(), -0.85).unwrap();
+        s1.set_hole_context(ctx.clone(), -0.85).unwrap();
+        s2.set_hole_context(ctx.clone(), -0.75).unwrap();
+        for (wb, wk) in [(-0.85, -0.85), (-0.85, -0.62)] {
+            for (bra, ket, rank, par, mat, label) in [
+                (&s1, &s0, 1usize, 1u8, cs.z_e1.as_slice(), "E1 1o<-0e"),
+                (&s2, &s1, 1, 1, cs.z_e1.as_slice(), "E1 2e<-1o"),
+                (&s2, &s2, 1, 0, m1.as_slice(), "M1 2e<-2e"),
+                (&s2, &s0, 2, 0, e2.as_slice(), "E2 2e<-0e"),
+            ] {
+                let mut bra_w = bra.with_symmetry(bra.j_tot, bra.parity).unwrap();
+                let mut ket_w = ket.with_symmetry(ket.j_tot, ket.parity).unwrap();
+                bra_w.set_hole_context(ctx.clone(), wb).unwrap();
+                ket_w.set_hole_context(ctx.clone(), wk).unwrap();
+                let op = DressedDeaOperator::for_sector_with_hole_response(
+                    &bra_w, rank, par, mat, &ip_tables, None,
+                )
+                .unwrap();
+                let lb = mk_vec(bra_w.dimension(), 0.57 + rank as f64);
+                let rk = mk_vec(ket_w.dimension(), 1.41 + par as f64);
+                let expected = DeaTransitionDensity::from_vectors(&bra_w, &ket_w, rank, &lb, &rk)
+                    .unwrap()
+                    .expect(&op)
+                    .unwrap();
+                let y_b = op.apply(&bra_w, &ket_w, Some(wb), Some(wk), &rk).unwrap();
+                let y_k = op.apply_transpose(&bra_w, &ket_w, Some(wb), Some(wk), &lb).unwrap();
+                let got_f = inner(&lb, &y_b);
+                let got_t = inner(&y_k, &rk);
+                close(got_f, expected, 1e-13, &format!("Z={z} wb={wb} wk={wk} {label} apply"));
+                close(got_t, expected, 1e-13, &format!("Z={z} wb={wb} wk={wk} {label} apply_t"));
+            }
+        }
+    }
+}
+
+#[test]
+fn test_dea_electric_matches_dense_sos_and_finite_field() {
+    use crate::dcb::cc::dea::DeaElectric;
+
+    let (_, cs, cc) = dea_fixture(4, 9, 1, 1, None);
+    let s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let s1o = s0.with_symmetry(1, 1).unwrap();
+    let s2o = s0.with_symmetry(2, 1).unwrap();
+    let s1e = s0.with_symmetry(1, 0).unwrap();
+    let s2e = s0.with_symmetry(2, 0).unwrap();
+    let s3e = s0.with_symmetry(3, 0).unwrap();
+    let op_e1 = DressedDeaOperator::for_sector(&s0, 1, 1, &cs.z_e1).unwrap();
+
+    // Helper: build full dense matrix of a DEA sector.
+    let dense_h = |sec: &DeaHamiltonian<'_>| -> Mat<f64> {
+        let n = sec.dimension();
+        let mut h = Mat::zeros(n, n);
+        let mut e = vec![0.0; n];
+        for j in 0..n {
+            e[j] = 1.0;
+            let col = sec.apply(&e);
+            e[j] = 0.0;
+            for i in 0..n {
+                h[(i, j)] = col[i];
+            }
+        }
+        h
+    };
+    let dense_op = |bra: &DeaHamiltonian<'_>, ket: &DeaHamiltonian<'_>| -> Mat<f64> {
+        let (nb, nk) = (bra.dimension(), ket.dimension());
+        let mut m = Mat::zeros(nb, nk);
+        let mut e = vec![0.0; nk];
+        for j in 0..nk {
+            e[j] = 1.0;
+            let col = op_e1.apply(bra, ket, None, None, &e).unwrap();
+            e[j] = 0.0;
+            for i in 0..nb {
+                m[(i, j)] = col[i];
+            }
+        }
+        m
+    };
+
+    // 1. `1S0` (`J=0, even`) dense SOS + finite-field E-field check.
+    let r0 = s0.solve(1, 1e-13).unwrap();
+    let mut elec0 = DeaElectric::new(&s0, &r0[0], &op_e1).unwrap();
+    let h1o = dense_h(&s1o);
+    let d10 = dense_op(&s1o, &s0);
+    let d01 = dense_op(&s0, &s1o);
+    let rhs1 = mul_vec(&d10, &r0[0].right);
+    let lhs1 = mul_vec(&d01.transpose().to_owned(), &r0[0].left);
+    for omega in [0.0, 0.05] {
+        let got = elec0.polarizability_with_tol(&s0, omega, 1e-12).unwrap();
+        let mut sos_term = 0.0;
+        for &sgn in &[1.0_f64, -1.0] {
+            let mut a = h1o.clone();
+            for i in 0..a.nrows() {
+                a[(i, i)] -= r0[0].energy + sgn * omega;
+            }
+            let rhs_col = colmat::Col::from_fn(rhs1.len(), |i| -rhs1[i]);
+            let x_col = crate::linalg::LuFactor::new(&a).solve_vec(&rhs_col).unwrap();
+            let x: Vec<f64> = (0..x_col.nrows()).map(|i| x_col[i]).collect();
+            sos_term += -inner(&lhs1, &x);
+        }
+        let want_a0 = -sos_term / 3.0;
+        close(got.alpha0, want_a0, 1e-11, &format!("1S0 alpha0 omega={omega}"));
+        close(got.alpha2, 0.0, 1e-15, "1S0 alpha2");
+    }
+
+    // Bitmask fixed-T finite-field E-field check for `1S0` static polarizability:
+    // H(eps) = [H_0e, -eps * d01 / sqrt(3); -eps * d10 / sqrt(3), H_1o]
+    let (n0, n1) = (s0.dimension(), s1o.dimension());
+    let h0e = dense_h(&s0);
+    let eval_ff = |eps: f64| -> f64 {
+        let mut h = Mat::zeros(n0 + n1, n0 + n1);
+        for i in 0..n0 {
+            for j in 0..n0 {
+                h[(i, j)] = h0e[(i, j)];
+            }
+        }
+        for i in 0..n1 {
+            for j in 0..n1 {
+                h[(n0 + i, n0 + j)] = h1o[(i, j)];
+            }
+        }
+        let scale = eps / 3.0_f64.sqrt();
+        for i in 0..n0 {
+            for j in 0..n1 {
+                h[(i, n0 + j)] = scale * d01[(i, j)];
+            }
+        }
+        for i in 0..n1 {
+            for j in 0..n0 {
+                h[(n0 + i, j)] = -scale * d10[(i, j)];
+            }
+        }
+        // Inverse iteration around `r0[0].energy` to get shifted ground eigenvalue.
+        let mut v = vec![0.0; n0 + n1];
+        v[..n0].copy_from_slice(&r0[0].right);
+        let mut e = r0[0].energy;
+        for _ in 0..25 {
+            let mut a = h.clone();
+            for i in 0..n0 + n1 {
+                a[(i, i)] -= e + 1e-9;
+            }
+            let vc = colmat::Col::from_fn(n0 + n1, |i| v[i]);
+            let nc = crate::linalg::LuFactor::new(&a).solve_vec(&vc).unwrap();
+            let nv: Vec<f64> = (0..n0 + n1).map(|i| nc[i]).collect();
+            let nm = inner(&nv, &nv).sqrt();
+            v = nv.iter().map(|x| x / nm).collect();
+            let e_new = inner(&v, &mul_vec(&h, &v));
+            if (e_new - e).abs() < 1e-15 {
+                e = e_new;
+                break;
+            }
+            e = e_new;
+        }
+        e
+    };
+    let eps = 2e-4;
+    let e_0 = eval_ff(0.0);
+    let e_p = eval_ff(eps);
+    let e_m = eval_ff(-eps);
+    let alpha0_ff = -(e_p + e_m - 2.0 * e_0) / (eps * eps);
+    let got0 = elec0.polarizability_with_tol(&s0, 0.0, 1e-12).unwrap().alpha0;
+    assert!(
+        ((got0 - alpha0_ff) / alpha0_ff).abs() < 1e-6,
+        "1S0 static FF mismatch: got={got0} ff={alpha0_ff}"
+    );
+
+    // 2. `3P2` (`J=2, odd`) dense SOS verifying BOTH `alpha0` and `alpha2` (static & dynamic).
+    let r2 = s2o.solve(1, 1e-13).unwrap();
+    let mut elec2 = DeaElectric::new(&s2o, &r2[0], &op_e1).unwrap();
+    let int_secs = [(&s1e, 1usize), (&s2e, 2), (&s3e, 3)];
+    let j2 = 2.0_f64;
+    let pre = (40.0 * j2 * (2.0 * j2 - 1.0)
+        / (3.0 * (j2 + 1.0) * (2.0 * j2 + 1.0) * (2.0 * j2 + 3.0)))
+        .sqrt();
+    for omega in [0.0, 0.04] {
+        let got = elec2.polarizability_with_tol(&s2o, omega, 1e-12).unwrap();
+        let (mut w_a0, mut w_a2) = (0.0, 0.0);
+        for &(sec, j_int) in &int_secs {
+            let h = dense_h(sec);
+            let d_up = dense_op(sec, &s2o);
+            let d_dn = dense_op(&s2o, sec);
+            let rhs = mul_vec(&d_up, &r2[0].right);
+            let lhs = mul_vec(&d_dn.transpose().to_owned(), &r2[0].left);
+            let mut t = 0.0;
+            for &sgn in &[1.0_f64, -1.0] {
+                let mut a = h.clone();
+                for i in 0..a.nrows() {
+                    a[(i, i)] -= r2[0].energy + sgn * omega;
+                }
+                let rc = colmat::Col::from_fn(rhs.len(), |i| -rhs[i]);
+                let xc = crate::linalg::LuFactor::new(&a).solve_vec(&rc).unwrap();
+                let x: Vec<f64> = (0..xc.nrows()).map(|i| xc[i]).collect();
+                t += -inner(&lhs, &x);
+            }
+            let sgn_j = if 2usize.abs_diff(j_int) % 2 == 0 { 1.0 } else { -1.0 };
+            w_a0 += (sgn_j / (3.0 * (2.0 * j2 + 1.0))) * t;
+            w_a2 += 0.5 * pre * crate::angular::wigner6j(1.0, 1.0, 2.0, j2, j2, j_int as f64) * t;
+        }
+        close(got.alpha0, w_a0, 1e-11, &format!("3P2 alpha0 omega={omega}"));
+        close(got.alpha2, w_a2, 1e-11, &format!("3P2 alpha2 omega={omega}"));
+    }
+}
+
+#[test]
+fn test_dea_electric_folded_pole_residue_matches_transition_density() {
+    use crate::dcb::cc::dea::{DeaElectric, DeaHoleContext};
+    use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
+    use std::collections::BTreeMap;
+    use std::sync::Arc;
+
+    let (_, cs, cc) = dea_fixture(4, 9, 1, 1, None);
+    let mut ip_map = BTreeMap::new();
+    for (&kap, ids) in &cs.core_by_kap {
+        ip_map.insert(kap, IpHoleSelfEnergy::build(&cs, &cc, ids[0]).unwrap());
+    }
+    let ip_tables = Arc::new(ip_map);
+    let ctx = Arc::new(DeaHoleContext::new(ip_tables.clone(), None));
+    let mut s0 = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let mut s1o = s0.with_symmetry(1, 1).unwrap();
+    let thresh = s0.first_ionization_threshold().unwrap();
+    s0.set_hole_context(ctx.clone(), thresh).unwrap();
+    s1o.set_hole_context(ctx, thresh).unwrap();
+    let op_e1 =
+        DressedDeaOperator::for_sector_with_hole_response(&s0, 1, 1, &cs.z_e1, &ip_tables, None)
+            .unwrap();
+    let r0_init = s0.solve_right(1, 1e-10).unwrap();
+    let r0 = s0.solve_roots_consistent(&[0], &r0_init, 1e-11).unwrap();
+    let r1_init = s1o.solve_right(2, 1e-10).unwrap();
+    let r1 = s1o.solve_roots_consistent(&[0, 1], &r1_init, 1e-11).unwrap();
+    let n0 = s0.folded_norm_sq(&r0[0]).unwrap();
+    let n1 = s1o.folded_norm_sq(&r1[1]).unwrap();
+    let ab = DeaTransitionDensity::between_with_norms(&s0, &s1o, 1, &r0[0], &r1[1], n0, n1)
+        .unwrap()
+        .expect(&op_e1)
+        .unwrap();
+    let ba = DeaTransitionDensity::between_with_norms(&s1o, &s0, 1, &r1[1], &r0[0], n1, n0)
+        .unwrap()
+        .expect(&op_e1)
+        .unwrap();
+    let want_res = ab * ba;
+    let omega_pole = r1[1].energy - r0[0].energy;
+    let mut elec0 = DeaElectric::new(&s0, &r0[0], &op_e1).unwrap();
+    let delta = 1e-5;
+    let t_plus = elec0.resolvent_term(&s0, 0, omega_pole - delta, 1.0, 1e-12).unwrap();
+    let t_minus = elec0.resolvent_term(&s0, 0, omega_pole + delta, 1.0, 1e-12).unwrap();
+    let got_res = 0.5 * (delta * t_plus - delta * t_minus);
+    let rel_err = (got_res - want_res).abs() / want_res.abs();
+    eprintln!(
+        "folded pole residue (1P1): got={got_res:+.10e} want={want_res:+.10e} rel_err={rel_err:.2e}"
+    );
+    assert!(rel_err < 1e-8, "folded pole residue mismatch: got={got_res} want={want_res}");
+}

@@ -2,6 +2,7 @@
 pub(super) mod basis;
 mod connected;
 mod ea;
+mod ea_relax;
 mod ea_spherical;
 mod magnetic;
 pub(super) mod moments;
@@ -15,6 +16,7 @@ use crate::dcb::cc::tensor::hat;
 use anyhow::{anyhow, ensure, Result};
 use basis::{triples, Triple};
 pub use ea::EaTriples;
+pub(in crate::dcb::cc) use ea_relax::EaTriplesRelaxation;
 use moments::{Deexcitation, GroundMoments, LeftMoments};
 #[cfg(not(target_arch = "wasm32"))]
 use rayon::prelude::*;

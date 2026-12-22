@@ -1,0 +1,225 @@
+{
+  "element": "Mg",
+  "scores": [
+    {
+      "id": "mg.polarizability.3s2_1s0-3s3p_3p1_m0.rieger1996",
+      "row": "mg.polarizability.3s2_1s0-3s3p_3p1_m0.rieger1996",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "polarizability",
+      "unit": "kHz (cm/kV)^2",
+      "judge": true,
+      "status": "fail",
+      "reference": 3.9,
+      "s_ref": 0.1,
+      "calc": 4.501678412773213,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.601678,
+      "r": 6.01678
+    },
+    {
+      "id": "mg.polarizability.3s2_1s0.ma2015",
+      "row": "mg.polarizability.3s2_1s0.ma2015",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "polarizability",
+      "unit": "a.u.",
+      "judge": true,
+      "status": "pass",
+      "reference": 59.0,
+      "s_ref": 15.0,
+      "calc": 69.50592972097473,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 10.5059,
+      "r": 0.700395
+    },
+    {
+      "id": "mg24.decay_rate.3s3d_1d2-3s3p_3p12.therkildsen2009",
+      "row": "mg24.decay_rate.3s3d_1d2-3s3p_3p12.therkildsen2009",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "decay_rate",
+      "unit": "s^-1",
+      "judge": true,
+      "status": "fail",
+      "reference": 196.0,
+      "s_ref": 10.0,
+      "calc": 124.11343201897613,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 71.8866,
+      "r": 7.18866
+    },
+    {
+      "id": "mg24.level_energy.3s3p_3p1.risberg1965.friebe2008",
+      "row": "mg24.level_energy.3s3p_3p1.risberg1965.friebe2008",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "level_energy",
+      "unit": "cm^-1",
+      "judge": true,
+      "status": "fail",
+      "reference": 21870.464,
+      "s_ref": 0.02,
+      "calc": 20754.35876187892,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 1116.11,
+      "r": 55805.3
+    },
+    {
+      "id": "mg24.magic_wavelength.3s2_1s0-3s3p_3p0.kulosa2015",
+      "row": "mg24.magic_wavelength.3s2_1s0-3s3p_3p0.kulosa2015",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "magic_wavelength",
+      "unit": "nm",
+      "judge": true,
+      "status": "fail",
+      "reference": 468.463,
+      "s_ref": 0.207,
+      "calc": 480.1904242999517,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 11.7274,
+      "r": 56.6542
+    },
+    {
+      "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008",
+      "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "transition_frequency",
+      "unit": "kHz",
+      "judge": true,
+      "status": "fail",
+      "reference": 655058646681.7,
+      "s_ref": 1.6,
+      "calc": 621606.5164332079,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 655058000000.0,
+      "r": 409411000000.0
+    },
+    {
+      "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011",
+      "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "transition_frequency",
+      "unit": "Hz",
+      "judge": true,
+      "status": "fail",
+      "reference": 655058646681861.0,
+      "s_ref": 48.0,
+      "calc": 621606516433207.9,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 33452100000000.0,
+      "r": 696919000000.0
+    },
+    {
+      "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008",
+      "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "transition_frequency",
+      "unit": "kHz",
+      "judge": true,
+      "status": "fail",
+      "reference": 655659923839.6,
+      "s_ref": 1.6,
+      "calc": 622200.0227437519,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 655659000000.0,
+      "r": 409787000000.0
+    },
+    {
+      "id": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011",
+      "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "transition_frequency",
+      "unit": "Hz",
+      "judge": true,
+      "status": "fail",
+      "reference": 655659923839730.0,
+      "s_ref": 48.0,
+      "calc": 622200022743751.9,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 33459900000000.0,
+      "r": 697081000000.0
+    },
+    {
+      "id": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",
+      "row": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "transition_frequency",
+      "unit": "Hz",
+      "judge": true,
+      "status": "fail",
+      "reference": -601277157869.1,
+      "s_ref": 0.6,
+      "calc": -593506310544.01,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 7770850000.0,
+      "r": 12951400000.0
+    },
+    {
+      "id": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015",
+      "row": "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015",
+      "class": "ab_initio",
+      "basis": "dcb --cc --z 12 --mass-number 24 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea",
+      "quantity": "transition_frequency",
+      "unit": "Hz",
+      "judge": true,
+      "status": "fail",
+      "reference": 601277157870.0,
+      "s_ref": 0.1,
+      "calc": 593506310544.01,
+      "method": [
+        "dea_eom_ccsd"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 7770850000.0,
+      "r": 77708500000.0
+    }
+  ]
+}

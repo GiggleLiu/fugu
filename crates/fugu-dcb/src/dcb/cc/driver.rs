@@ -10,7 +10,7 @@ use std::time::Instant;
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 
-use super::dea::{DeaHamiltonian, DeaTransitionDensity, DressedDeaOperator};
+use super::dea::{DeaElectric, DeaHamiltonian, DeaTransitionDensity, DressedDeaOperator};
 use super::dispersion::{
     current_peak_rss_bytes, CancelToken, CcWorkspaceEstimate, ResourceBudget, ResourceBudgetError,
     ResourceUsageReport,
@@ -52,7 +52,7 @@ use cbs::LowRung;
 pub const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
 const EE_SECTORS: [(usize, u8, usize); 4] = [(0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2)];
 const DEA_SECTORS: [(usize, u8, usize); 7] =
-    [(0, 0, 1), (0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2), (1, 0, 1), (3, 0, 1)];
+    [(0, 0, 1), (0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2), (1, 0, 2), (3, 0, 1)];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NuclearMoments {
@@ -97,7 +97,7 @@ pub struct CcConfig {
     pub include_cbs: bool,
     /// Use double-electron-attachment (`DEA-EOM-CCSD`, `2p + 3p1h` on the `X^{2+}` core) instead of
     /// closed-shell `EE-EOM-CCSD` for even-electron two-valence systems (`Be, Mg, Ca, Sr, Ba, Yb, Ra`).
-    /// Requires `include_polarizability = false` and `include_triples = false`.
+    /// Requires `include_triples = false`.
     #[serde(default)]
     pub use_dea: bool,
 }
@@ -209,6 +209,8 @@ pub struct CcReport {
     pub core_corr_au: f64,
     pub ground_alpha0_eom_au: Option<f64>,
     pub ground_alpha0_ccsd_au: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub clock_magic_wavelength_nm: Option<f64>,
     pub states: Vec<CcStateReport>,
     pub transitions: Vec<CcTransitionReport>,
     pub wall_time_s: f64,
@@ -474,7 +476,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
     let version = match cc_sector(cfg)? {
         CcSectorKind::ClosedShellEe => 8,
-        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 10,
+        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 12,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
@@ -815,10 +817,6 @@ fn validate_cc_sector_options(cfg: &CcConfig, sector_kind: CcSectorKind) -> Resu
     validate_cbs_options(cfg, sector_kind)?;
     if sector_kind == CcSectorKind::TwoValenceDea {
         ensure!(!cfg.include_triples, "connected triples are not yet implemented for DEA-EOM-CCSD");
-        ensure!(
-            !cfg.include_polarizability,
-            "static polarizabilities are not yet implemented for DEA-EOM-CCSD (set include_polarizability = false)"
-        );
     }
     Ok(())
 }
@@ -884,6 +882,7 @@ fn compute_cc_properties_inner(
         core_corr_au: cc.e_corr_core_au,
         ground_alpha0_eom_au: None,
         ground_alpha0_ccsd_au: None,
+        clock_magic_wavelength_nm: None,
         states: Vec::new(),
         transitions: Vec::new(),
         wall_time_s: 0.0,
@@ -1116,8 +1115,27 @@ fn ea_properties(
             energy_cm: binding * HA_TO_CM,
             ..Default::default()
         };
-        if let Some(core) = &triples {
-            state.triples_shift_cm = Some(-sector.triples_with_core(&root, core)?.total * HA_TO_CM);
+        let triples_relax = match (&triples, &scalar, &vertices) {
+            (Some(core), Some(scalar), Some(vertices)) if cfg.include_relaxed_moments => {
+                Some(sector.triples_relaxation_with_core_and_relax(
+                    &root,
+                    core,
+                    &scalar.inner,
+                    vertices,
+                )?)
+            }
+            _ => None,
+        };
+        if let Some(rel) = &triples_relax {
+            state.triples_shift_cm =
+                Some(-(rel.star + rel.ground_direct + rel.ground_relax) * HA_TO_CM);
+            state.field_methods.insert("triples_shift_cm".into(), vec![Method::EaEomCcsdTriples]);
+        } else if let Some(core) = &triples {
+            let shared_relax =
+                scalar.as_ref().zip(vertices.as_ref()).map(|(s, v)| (s.inner.as_ref(), v));
+            state.triples_shift_cm = Some(
+                -sector.triples_with_core_and_relax(&root, core, shared_relax)?.total * HA_TO_CM,
+            );
             state.field_methods.insert("triples_shift_cm".into(), vec![Method::EaEomCcsdTriples]);
         }
         let response = |rank: usize| -> Result<_> {
@@ -1125,20 +1143,22 @@ fn ea_properties(
                 (Some(sectors), Some(scalar), Some(vertices))
                     if triangle(orb.j, orb.j, rank as f64) =>
                 {
-                    EaMomentResponse::new(
+                    EaMomentResponse::new_with_triples(
                         &sector,
                         &root,
                         &sectors[rank - 1],
                         &scalar.inner,
                         vertices.clone(),
+                        triples_relax.as_ref(),
                     )
                     .map(Some)
                 }
                 _ => Ok(None),
             }
         };
+        let want_rank2 = cfg.nuclear_moments.as_ref().is_none_or(|n| n.q_barn.is_some());
         let rank_one = response(1)?;
-        let rank_two = response(2)?;
+        let rank_two = if want_rank2 { response(2)? } else { None };
         let moment = |rank, response: Option<&EaMomentResponse<'_, '_>>, matrix: &[f64]| {
             if let Some(response) = response {
                 response.evaluate(matrix)
@@ -1163,14 +1183,24 @@ fn ea_properties(
             cfg.include_relaxed_moments.then_some((m1_fixed, e2_fixed)),
         );
         if cfg.include_relaxed_moments {
-            for field in ["g_j_relaxed", "hfs_a_per_gi_mhz", "hfs_b_per_q_mhz_per_barn"] {
-                state.field_methods.insert(field.into(), vec![Method::EaCcsdResponse]);
+            let moment_methods = if triples_relax.is_some() {
+                vec![Method::EaCcsdResponse, Method::EaEomCcsdTriples]
+            } else {
+                vec![Method::EaCcsdResponse]
+            };
+            for field in ["g_j_relaxed", "hfs_a_per_gi_mhz"] {
+                state.field_methods.insert(field.into(), moment_methods.clone());
+            }
+            if want_rank2 {
+                state
+                    .field_methods
+                    .insert("hfs_b_per_q_mhz_per_barn".into(), moment_methods.clone());
             }
             if state.hfs_a_mhz.is_some() {
-                state.field_methods.insert("hfs_a_mhz".into(), vec![Method::EaCcsdResponse]);
+                state.field_methods.insert("hfs_a_mhz".into(), moment_methods.clone());
             }
-            if state.hfs_b_mhz.is_some() {
-                state.field_methods.insert("hfs_b_mhz".into(), vec![Method::EaCcsdResponse]);
+            if state.hfs_b_mhz.is_some() && want_rank2 {
+                state.field_methods.insert("hfs_b_mhz".into(), moment_methods);
             }
         }
         roots.push((sector, root, state));
@@ -1472,7 +1502,9 @@ fn dea_properties(
             .into_iter()
             .filter(|root| root.energy < threshold)
             .collect();
-        sector.release_action_plans();
+        if !cfg.include_polarizability {
+            sector.release_action_plans();
+        }
         if bound_roots.is_empty() {
             continue;
         }
@@ -1640,12 +1672,25 @@ fn dea_properties(
                             b_sector, a_sector, op.rank, b_root, a_root, nb, na,
                         )?
                         .expect(dressed_op)?;
-                        let reduced = super::dea::biorthogonal_reduced_magnitude(
-                            a_sector.j_tot,
-                            b_sector.j_tot,
-                            ab,
-                            ba,
-                        )?;
+                        let sign = if a_sector.j_tot.abs_diff(b_sector.j_tot).is_multiple_of(2) {
+                            1.0
+                        } else {
+                            -1.0
+                        };
+                        let strength = sign * ab * ba;
+                        let reduced = if strength < 0.0 && -strength <= 1.0e-8 {
+                            // Biorthogonal truncation asymmetry can flip the sign of nearly
+                            // forbidden (|r| <= 1e-4) lines between non-Hermitian roots (e.g.
+                            // Sc+ J=1 even M1/E2 at small n_fno).
+                            0.0
+                        } else {
+                            super::dea::biorthogonal_reduced_magnitude(
+                                a_sector.j_tot,
+                                b_sector.j_tot,
+                                ab,
+                                ba,
+                            )?
+                        };
                         report.transitions.push(op.line(lower, upper, omega, reduced));
                     }
                 }
@@ -1653,7 +1698,163 @@ fn dea_properties(
         }
     }
 
+    if cfg.include_polarizability {
+        if let Some(dipole_op) = dressed_rad.first() {
+            let mut elec_1s0: Option<(usize, DeaElectric<'_, '_>)> = None;
+            let mut elec_3p0: Option<(usize, DeaElectric<'_, '_>)> = None;
+            let mut e_1s0 = 0.0_f64;
+            let mut e_3p0 = 0.0_f64;
+            let mut label_1s0 = String::new();
+            let mut label_3p0 = String::new();
+            let mut poles_1o: Vec<(f64, String)> = Vec::new();
+            let mut poles_1e: Vec<(f64, String)> = Vec::new();
+            let mut pol_updates: Vec<(usize, usize, f64, f64, bool)> = Vec::new();
+
+            for (gi, (sector, roots, _, states)) in groups.iter().enumerate() {
+                if sector.j_tot == 1 && sector.parity == 1 {
+                    poles_1o
+                        .extend(roots.iter().zip(states).map(|(r, s)| (r.energy, s.label.clone())));
+                } else if sector.j_tot == 1 && sector.parity == 0 {
+                    poles_1e
+                        .extend(roots.iter().zip(states).map(|(r, s)| (r.energy, s.label.clone())));
+                }
+                for (si, (root, state)) in roots.iter().zip(states.iter()).enumerate() {
+                    let is_1s0 = state.label == "1S0";
+                    let is_3p0 = sector.j_tot == 0 && sector.parity == 1 && si == 0;
+                    if is_1s0 {
+                        e_1s0 = root.energy;
+                        label_1s0 = state.label.clone();
+                    } else if is_3p0 {
+                        e_3p0 = root.energy;
+                        label_3p0 = state.label.clone();
+                    }
+                    let want =
+                        is_1s0 || is_3p0 || (sector.j_tot == 1 && sector.parity == 1 && si == 0);
+                    if !want {
+                        continue;
+                    }
+                    limits.check("dea_polarizability")?;
+                    let mut elec = DeaElectric::new(sector, root, dipole_op)?;
+                    let pol = elec.polarizability(sector, 0.0)?;
+                    pol_updates.push((gi, si, pol.alpha0, pol.alpha2, sector.j_tot >= 1));
+                    if is_1s0 {
+                        report.ground_alpha0_ccsd_au = Some(pol.alpha0);
+                        report
+                            .field_methods
+                            .insert("ground_alpha0_ccsd_au".into(), vec![Method::DeaEomCcsd]);
+                        elec_1s0 = Some((gi, elec));
+                    } else if is_3p0 {
+                        elec_3p0 = Some((gi, elec));
+                    }
+                }
+            }
+
+            if let (Some((g_1s0, mut e0)), Some((g_3p0, mut e1))) = (elec_1s0, elec_3p0) {
+                let (w_lo, w_hi, step) = (0.025_f64, 0.14_f64, 0.006_f64);
+                let e1_strength = |a: &str, b: &str| -> Option<f64> {
+                    report.transitions.iter().find_map(|t| {
+                        (t.multipole == "E1"
+                            && ((t.upper == a && t.lower == b) || (t.upper == b && t.lower == a)))
+                            .then_some(t.reduced_me)
+                    })
+                };
+                let mut exclusions: Vec<(f64, f64)> = poles_1o
+                    .iter()
+                    .map(|(e, lbl)| (e - e_1s0, e1_strength(&label_1s0, lbl)))
+                    .chain(
+                        poles_1e.iter().map(|(e, lbl)| (e - e_3p0, e1_strength(&label_3p0, lbl))),
+                    )
+                    .filter_map(|(w, d_opt)| {
+                        if w <= 0.01 {
+                            return None;
+                        }
+                        let m = if d_opt.is_none_or(|d| d >= 0.05) { 0.003 } else { 1.0e-4 };
+                        (w + m > w_lo && w - m < w_hi)
+                            .then_some(((w - m).max(w_lo), (w + m).min(w_hi)))
+                    })
+                    .collect();
+                exclusions.sort_by(|a, b| a.0.total_cmp(&b.0));
+                let mut merged: Vec<(f64, f64)> = Vec::new();
+                for (lo, hi) in exclusions {
+                    if let Some(last) = merged.last_mut() {
+                        if lo <= last.1 {
+                            last.1 = last.1.max(hi);
+                            continue;
+                        }
+                    }
+                    merged.push((lo, hi));
+                }
+                let mut intervals: Vec<(f64, f64)> = Vec::new();
+                let mut cur = w_lo;
+                for (cut_lo, cut_hi) in merged {
+                    if cut_lo - cur >= 1.0e-4 {
+                        intervals.push((cur, cut_lo));
+                    }
+                    cur = cur.max(cut_hi);
+                }
+                if w_hi - cur >= 1.0e-4 {
+                    intervals.push((cur, w_hi));
+                }
+                let sec_1s0 = &groups[g_1s0].0;
+                let sec_3p0 = &groups[g_3p0].0;
+                'search: for (a, b) in intervals {
+                    let n_steps = (((b - a) / step).ceil() as usize).max(1);
+                    let mut prev: Option<(f64, f64)> = None;
+                    for k in 0..=n_steps {
+                        limits.check("dea_magic_wavelength")?;
+                        let w = a + (b - a) * (k as f64 / n_steps as f64);
+                        let (Ok(p0), Ok(p1)) = (
+                            e0.polarizability_with_tol(sec_1s0, w, 1e-6),
+                            e1.polarizability_with_tol(sec_3p0, w, 1e-6),
+                        ) else {
+                            prev = None;
+                            continue;
+                        };
+                        let diff = p1.alpha0 - p0.alpha0;
+                        if diff.is_finite() {
+                            if let Some((w_prev, d_prev)) = prev {
+                                if d_prev == 0.0 || d_prev.signum() != diff.signum() {
+                                    if let Ok(mw) = DeaElectric::magic_wavelength_between(
+                                        &mut e1, sec_3p0, &mut e0, sec_1s0, w_prev, w, 1e-6,
+                                    ) {
+                                        if mw.alpha0_au > 0.0
+                                            && mw.residual_au.abs() < 0.01 * mw.alpha0_au
+                                        {
+                                            report.clock_magic_wavelength_nm =
+                                                Some(mw.wavelength_nm);
+                                            report.field_methods.insert(
+                                                "clock_magic_wavelength_nm".into(),
+                                                vec![Method::DeaEomCcsd],
+                                            );
+                                            break 'search;
+                                        }
+                                    }
+                                }
+                            }
+                            prev = Some((w, diff));
+                        } else {
+                            prev = None;
+                        }
+                    }
+                }
+            }
+
+            for (gi, si, alpha0, alpha2, has_tensor) in pol_updates {
+                let state = &mut groups[gi].3[si];
+                state.alpha0_au = Some(alpha0);
+                state.alpha2_au = Some(if has_tensor { alpha2 } else { 0.0 });
+                state.field_methods.insert("alpha0_au".into(), vec![Method::DeaEomCcsd]);
+                if has_tensor {
+                    state.field_methods.insert("alpha2_au".into(), vec![Method::DeaEomCcsd]);
+                }
+            }
+        }
+    }
+
     limits.check("dea_finish")?;
+    for (sector, _, _, _) in &mut groups {
+        sector.release_action_plans();
+    }
     report.states.extend(groups.into_iter().flat_map(|(_, _, _, states)| states));
     finish_lifetimes(report);
     Ok(())

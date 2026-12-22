@@ -98,7 +98,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     include_relaxed_moments: !*no_relaxed,
                     include_triples: *triples,
                     include_cbs: *cbs,
-                    include_polarizability: !*no_pol && !*dea,
+                    include_polarizability: !*no_pol,
                     use_dea: *dea,
                 };
                 if *c6 {
@@ -1261,7 +1261,10 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         show_cbs && report.states.iter().any(|s| s.triples_cbs_shift_cm.is_some());
     let fmt = |x: Option<f64>| x.map_or_else(|| "—".into(), |x| format!("{x:.6e}"));
     if report.sector_kind == CcSectorKind::TwoValenceDea {
-        println!("Ground α₀ (a₀³)  unsupported in DEA-EOM-CCSD");
+        println!("Ground α₀ (a₀³)  DEA {}", fmt(report.ground_alpha0_ccsd_au));
+        if let Some(lambda_nm) = report.clock_magic_wavelength_nm {
+            println!("Clock magic λ (nm)  {lambda_nm:.4}");
+        }
     } else {
         println!(
             "Ground α₀ (a₀³)  EOM {}  CCSD {}",

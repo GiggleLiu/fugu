@@ -1366,7 +1366,6 @@ impl DressedIpOperator {
 
     /// Evaluate the `n1_b x n1_k` folded `1h <-> 2h1p <-> 1h` effective operator response
     /// `Delta O_IP(kap_b, kap_k; eps_b_t, eps_k_t)` at bra/ket spectator energies `(eps_b_t, eps_k_t)`.
-    #[cfg(test)]
     pub(crate) fn eval_delta(
         &self,
         kap_b: i32,

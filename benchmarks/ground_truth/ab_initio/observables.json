@@ -1,8 +1,9 @@
 {
   "Li": {
     "isotope": "7Li",
+    "solver": "ea",
     "observables": {
-      "(a.states[label=2P1/2].energy_cm - a.states[label=2P3/2].energy_cm) * 29979.2458": [
+      "(a.states[label=2P1/2].cbs_energy_cm - a.states[label=2P3/2].cbs_energy_cm) * 29979.2458": [
         "li7.fine_structure_interval.2p.brown2013",
         "li7.fine_structure_interval.2p.sansonetti2011.via_brown2013",
         "li7.fine_structure_interval.2p.orth1975.via_brown2013",
@@ -43,7 +44,7 @@
         "li7.hyperfine_constant.2p3_2.b.umfer1992.via_allegrini2022",
         "li7.hyperfine_constant.2p3_2.b.wavg.allegrini2022"
       ],
-      "a.states[label=2S1/2].energy_cm": [
+      "a.states[label=2S1/2].cbs_energy_cm": [
         "li7.ionization_energy.bushaw2007.via_oxley2010"
       ],
       "a.states[label=2S1/2].hfs_a_mhz": [
@@ -65,27 +66,28 @@
         "li7.hyperfine_constant.3d5_2.a.otto2002.via_allegrini2022",
         "li7.hyperfine_constant.3d5_2.a.wavg.allegrini2022"
       ],
-      "abs(a.states[label=2S1/2].energy_cm - a.states[label=2P1/2].energy_cm)": [
+      "abs(a.states[label=2S1/2].cbs_energy_cm - a.states[label=2P1/2].cbs_energy_cm)": [
         "li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023"
       ],
-      "abs(a.states[label=2S1/2].energy_cm - a.states[label=2P3/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=2S1/2].cbs_energy_cm - a.states[label=2P3/2].cbs_energy_cm) * 29979.2458": [
         "li7.transition_frequency.2s1_2-2p3_2.cog.brown2013"
       ]
     }
   },
   "Na": {
     "isotope": "23Na",
+    "solver": "ea",
     "observables": {
-      "(a.states[label=3S1/2].energy_cm - a.states[label=3D3/2].energy_cm)": [
+      "(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3D3/2].cbs_energy_cm)": [
         "na23.level_energy.3d2d3_2.sansonetti2008"
       ],
-      "(a.states[label=3S1/2].energy_cm - a.states[label=3D5/2].energy_cm)": [
+      "(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3D5/2].cbs_energy_cm)": [
         "na23.level_energy.3d2d5_2.sansonetti2008"
       ],
-      "(a.states[label=3S1/2].energy_cm - a.states[label=3P1/2].energy_cm)": [
+      "(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P1/2].cbs_energy_cm)": [
         "na23.level_energy.3p2p1_2.sansonetti2008"
       ],
-      "(a.states[label=3S1/2].energy_cm - a.states[label=3P3/2].energy_cm)": [
+      "(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P3/2].cbs_energy_cm)": [
         "na23.level_energy.3p2p3_2.sansonetti2008"
       ],
       "a.ground_alpha0_ccsd_au * 0.000248831847088127": [
@@ -144,7 +146,7 @@
         "na23.lifetime.3p3_2.steck",
         "na23.lifetime.3p3_2.steck-volz"
       ],
-      "a.states[label=3S1/2].energy_cm": [
+      "a.states[label=3S1/2].cbs_energy_cm": [
         "na23.ionization_energy.3s1_2.steck",
         "na23.ionization_energy.3s2s1_2.sansonetti2008"
       ],
@@ -155,38 +157,39 @@
         "na23.hyperfine_constant.3s1_2.allegrini-kasevich1989",
         "na23.hyperfine_constant.3s1_2.allegrini-rec"
       ],
-      "abs(a.states[label=3S1/2].energy_cm - a.states[label=3P1/2].energy_cm)": [
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P1/2].cbs_energy_cm)": [
         "na23.transition_frequency.3s1_2-3p1_2.steck.2",
         "na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014"
       ],
-      "abs(a.states[label=3S1/2].energy_cm - a.states[label=3P1/2].energy_cm) * 0.0299792458": [
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P1/2].cbs_energy_cm) * 0.0299792458": [
         "na23.transition_frequency.3s1_2-3p1_2.steck"
       ],
-      "abs(a.states[label=3S1/2].energy_cm - a.states[label=3P1/2].energy_cm) * 29.9792458": [
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P1/2].cbs_energy_cm) * 29.9792458": [
         "na23.transition_frequency.3s1_2-3p1_2.mashburn2026"
       ],
-      "abs(a.states[label=3S1/2].energy_cm - a.states[label=3P3/2].energy_cm)": [
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P3/2].cbs_energy_cm)": [
         "na23.transition_frequency.3s1_2-3p3_2.steck.2",
         "na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014"
       ],
-      "abs(a.states[label=3S1/2].energy_cm - a.states[label=3P3/2].energy_cm) * 0.0299792458": [
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P3/2].cbs_energy_cm) * 0.0299792458": [
         "na23.transition_frequency.3s1_2-3p3_2.steck"
       ],
-      "abs(a.states[label=3S1/2].energy_cm - a.states[label=3P3/2].energy_cm) * 29.9792458": [
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P3/2].cbs_energy_cm) * 29.9792458": [
         "na23.transition_frequency.3s1_2-3p3_2.mashburn2026"
       ]
     }
   },
   "K": {
     "isotope": "39K",
+    "solver": "ea",
     "observables": {
-      "(a.states[label=4P1/2].energy_cm - a.states[label=4P3/2].energy_cm)": [
+      "(a.states[label=4P1/2].cbs_energy_cm - a.states[label=4P3/2].cbs_energy_cm)": [
         "k39.level_energy.4p_fs.banerjee2002"
       ],
-      "(a.states[label=4S1/2].energy_cm - a.states[label=4P1/2].energy_cm)": [
+      "(a.states[label=4S1/2].cbs_energy_cm - a.states[label=4P1/2].cbs_energy_cm)": [
         "k39.level_energy.4p1_2.falke2006"
       ],
-      "(a.states[label=4S1/2].energy_cm - a.states[label=4P3/2].energy_cm)": [
+      "(a.states[label=4S1/2].cbs_energy_cm - a.states[label=4P3/2].cbs_energy_cm)": [
         "k39.level_energy.4p3_2.falke2006"
       ],
       "a.ground_alpha0_ccsd_au": [
@@ -223,7 +226,7 @@
         "k39.lifetime.4p3_2.tiecke",
         "k.lifetime.4p3_2.volz1996"
       ],
-      "a.states[label=4S1/2].energy_cm": [
+      "a.states[label=4S1/2].cbs_energy_cm": [
         "k39.ionization_energy.4s1_2.peper2019",
         "k39.ionization_energy.4s1_2.lorenzen1981"
       ],
@@ -244,16 +247,17 @@
       "abs(a.states[label=3D5/2].hfs_a_mhz) * -1": [
         "k39.hyperfine_constant.3d5_2_a.sieradzan1997"
       ],
-      "abs(a.states[label=4S1/2].energy_cm - a.states[label=4P1/2].energy_cm) * 0.0299792458": [
+      "abs(a.states[label=4S1/2].cbs_energy_cm - a.states[label=4P1/2].cbs_energy_cm) * 0.0299792458": [
         "k39.transition_frequency.4s1_2-4p1_2.tiecke"
       ],
-      "abs(a.states[label=4S1/2].energy_cm - a.states[label=4P3/2].energy_cm) * 0.0299792458": [
+      "abs(a.states[label=4S1/2].cbs_energy_cm - a.states[label=4P3/2].cbs_energy_cm) * 0.0299792458": [
         "k39.transition_frequency.4s1_2-4p3_2.tiecke"
       ]
     }
   },
   "Ca+": {
     "isotope": "40Ca+",
+    "solver": "ea",
     "observables": {
       "a.states[label=4P1/2].lifetime_s * 1000000000": [
         "ca40+.lifetime.4p_2p1_2.hettrich2015"
@@ -292,10 +296,10 @@
       "a.transitions[upper=4P3/2&lower=4S1/2&multipole=E1].einstein_a_s_inv / (a.transitions[upper=4P3/2&lower=3D3/2&multipole=E1].einstein_a_s_inv + a.transitions[upper=4P3/2&lower=3D5/2&multipole=E1].einstein_a_s_inv)": [
         "ca40+.branching_ratio.4p_2p3_2-s_over_d.gerritsma2008"
       ],
-      "abs(a.states[label=3D3/2].energy_cm - a.states[label=4P1/2].energy_cm) * 29979245.8": [
+      "abs(a.states[label=3D3/2].cbs_energy_cm - a.states[label=4P1/2].cbs_energy_cm) * 29979245.8": [
         "ca40+.transition_frequency.3d_2d3_2-4p_2p1_2.gebert2015"
       ],
-      "abs(a.states[label=4S1/2].energy_cm - a.states[label=3D5/2].energy_cm) * 29979245800": [
+      "abs(a.states[label=4S1/2].cbs_energy_cm - a.states[label=3D5/2].cbs_energy_cm) * 29979245800": [
         "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2008",
         "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023",
         "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.guevarabertsch2026",
@@ -306,16 +310,16 @@
         "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_a",
         "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2020_b"
       ],
-      "abs(a.states[label=4S1/2].energy_cm - a.states[label=4P1/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=4S1/2].cbs_energy_cm - a.states[label=4P1/2].cbs_energy_cm) * 29979.2458": [
         "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008"
       ],
-      "abs(a.states[label=4S1/2].energy_cm - a.states[label=4P1/2].energy_cm) * 29979245.8": [
+      "abs(a.states[label=4S1/2].cbs_energy_cm - a.states[label=4P1/2].cbs_energy_cm) * 29979245.8": [
         "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014"
       ],
-      "abs(a.states[label=4S1/2].energy_cm - a.states[label=4P3/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=4S1/2].cbs_energy_cm - a.states[label=4P3/2].cbs_energy_cm) * 29979.2458": [
         "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.wolf2009"
       ],
-      "abs(a.states[label=4S1/2].energy_cm - a.states[label=4P3/2].energy_cm) * 29979245.8": [
+      "abs(a.states[label=4S1/2].cbs_energy_cm - a.states[label=4P3/2].cbs_energy_cm) * 29979245.8": [
         "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017"
       ],
       "abs(a.transitions[upper=3D5/2&lower=4S1/2&multipole=E2].reduced_me)": [
@@ -337,8 +341,9 @@
   },
   "Rb": {
     "isotope": "87Rb",
+    "solver": "ea",
     "observables": {
-      "(a.states[label=5P1/2].energy_cm - a.states[label=5P3/2].energy_cm) * 29979.2458": [
+      "(a.states[label=5P1/2].cbs_energy_cm - a.states[label=5P3/2].cbs_energy_cm) * 29979.2458": [
         "rb87.other-fine_structure_interval.5p1_2-5p3_2.banerjee2002"
       ],
       "a.states[label=4D3/2].hfs_a_mhz": [
@@ -386,7 +391,7 @@
         "rb87.hyperfine_constant.5p3_2.allegrini-chang17-b",
         "rb87.hyperfine_constant.5p3_2.allegrini-wa-b"
       ],
-      "a.states[label=5S1/2].energy_cm": [
+      "a.states[label=5S1/2].cbs_energy_cm": [
         "rb87.ionization_energy.5s1_2.steck"
       ],
       "a.states[label=5S1/2].hfs_a_mhz": [
@@ -401,16 +406,17 @@
       "a.states[label=5S1/2].hfs_a_mhz * 0.001": [
         "rb87.hyperfine_constant.5s1_2.steck"
       ],
-      "abs(a.states[label=5S1/2].energy_cm - a.states[label=5P1/2].energy_cm) * 0.0299792458": [
+      "abs(a.states[label=5S1/2].cbs_energy_cm - a.states[label=5P1/2].cbs_energy_cm) * 0.0299792458": [
         "rb87.transition_frequency.5s1_2-5p1_2.steck"
       ],
-      "abs(a.states[label=5S1/2].energy_cm - a.states[label=5P3/2].energy_cm) * 0.0299792458": [
+      "abs(a.states[label=5S1/2].cbs_energy_cm - a.states[label=5P3/2].cbs_energy_cm) * 0.0299792458": [
         "rb87.transition_frequency.5s1_2-5p3_2.steck"
       ]
     }
   },
   "Sr+": {
     "isotope": "88Sr+",
+    "solver": "ea",
     "observables": {
       "a.states[label=5P1/2].lifetime_s * 1000000000": [
         "sr+.lifetime.5p_2p1_2.kuske1978"
@@ -453,23 +459,23 @@
       "a.transitions[upper=5P3/2&lower=5S1/2&multipole=E1].einstein_a_s_inv / (1 / a.states[label=5P3/2].lifetime_s)": [
         "sr88+.branching_ratio.5p_2p3_2-5s_2s1_2_fraction.zhang2016"
       ],
-      "abs(a.states[label=4D3/2].energy_cm - a.states[label=5P1/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=4D3/2].cbs_energy_cm - a.states[label=5P1/2].cbs_energy_cm) * 29979.2458": [
         "sr88+.transition_frequency.4d_2d3_2-5p_2p1_2.palmes2026"
       ],
-      "abs(a.states[label=4D3/2].energy_cm - a.states[label=5P3/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=4D3/2].cbs_energy_cm - a.states[label=5P3/2].cbs_energy_cm) * 29979.2458": [
         "sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026"
       ],
-      "abs(a.states[label=4D5/2].energy_cm - a.states[label=5P3/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=4D5/2].cbs_energy_cm - a.states[label=5P3/2].cbs_energy_cm) * 29979.2458": [
         "sr88+.transition_frequency.4d_2d5_2-5p_2p3_2.palmes2026"
       ],
-      "abs(a.states[label=5S1/2].energy_cm - a.states[label=4D3/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=5S1/2].cbs_energy_cm - a.states[label=4D3/2].cbs_energy_cm) * 29979.2458": [
         "sr88+.transition_frequency.5s_2s1_2-4d_2d3_2.palmes2026"
       ],
-      "abs(a.states[label=5S1/2].energy_cm - a.states[label=4D5/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=5S1/2].cbs_energy_cm - a.states[label=4D5/2].cbs_energy_cm) * 29979.2458": [
         "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
         "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.jian2023"
       ],
-      "abs(a.states[label=5S1/2].energy_cm - a.states[label=4D5/2].energy_cm) * 29979245800": [
+      "abs(a.states[label=5S1/2].cbs_energy_cm - a.states[label=4D5/2].cbs_energy_cm) * 29979245800": [
         "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_cs",
         "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.lindvall2025_tai",
         "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023",
@@ -478,16 +484,17 @@
         "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.madej2012",
         "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2017"
       ],
-      "abs(a.states[label=5S1/2].energy_cm - a.states[label=5P1/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=5S1/2].cbs_energy_cm - a.states[label=5P1/2].cbs_energy_cm) * 29979.2458": [
         "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026"
       ],
-      "abs(a.states[label=5S1/2].energy_cm - a.states[label=5P3/2].energy_cm) * 29979.2458": [
+      "abs(a.states[label=5S1/2].cbs_energy_cm - a.states[label=5P3/2].cbs_energy_cm) * 29979.2458": [
         "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026"
       ]
     }
   },
   "Cs": {
     "isotope": "133Cs",
+    "solver": "ea",
     "observables": {
       "a.ground_alpha0_ccsd_au": [
         "cs133.polarizability.6s_2s1_2.au.gregoire2015"
@@ -559,7 +566,7 @@
         "cs133.lifetime.6p_2p3_2.rafac3648_patterson",
         "cs133.lifetime.6p_2p3_2.young2174_patterson"
       ],
-      "a.states[label=6S1/2].energy_cm": [
+      "a.states[label=6S1/2].cbs_energy_cm": [
         "cs133.ionization_energy.6s_2s1_2.deiglmayr2016",
         "cs133.ionization_energy.6s_2s1_2.weber1987_deiglmayr",
         "cs133.ionization_energy.6s1_2.deiglmayr2016",
@@ -585,13 +592,13 @@
         "cs133.ionization_energy.6s1_2.from_nf7_2.shen2025",
         "cs133.ionization_energy.6s1_2.from_nf5_2.weber1987.via_shen2025"
       ],
-      "abs(a.states[label=6S1/2].energy_cm - a.states[label=6P1/2].energy_cm) * 0.0299792458": [
+      "abs(a.states[label=6S1/2].cbs_energy_cm - a.states[label=6P1/2].cbs_energy_cm) * 0.0299792458": [
         "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.udem1999"
       ],
-      "abs(a.states[label=6S1/2].energy_cm - a.states[label=6P1/2].energy_cm) * 29979245.8": [
+      "abs(a.states[label=6S1/2].cbs_energy_cm - a.states[label=6P1/2].cbs_energy_cm) * 29979245.8": [
         "cs133.transition_frequency.6s_2s1_2-6p_2p1_2.gerginov2006"
       ],
-      "abs(a.states[label=6S1/2].energy_cm - a.states[label=6P3/2].energy_cm) * 0.0299792458": [
+      "abs(a.states[label=6S1/2].cbs_energy_cm - a.states[label=6P3/2].cbs_energy_cm) * 0.0299792458": [
         "cs133.transition_frequency.6s_2s1_2-6p_2p3_2.udem2000"
       ],
       "abs(a.transitions[upper=6P1/2&lower=6S1/2&multipole=E1].reduced_me)": [
@@ -604,6 +611,7 @@
   },
   "Ba+": {
     "isotope": "138Ba+",
+    "solver": "ea",
     "observables": {
       "(a.transitions[upper=5D5/2&lower=5D3/2&multipole=E2].einstein_a_s_inv + a.transitions[upper=5D5/2&lower=5D3/2&multipole=M1].einstein_a_s_inv) / (1 / a.states[label=5D5/2].lifetime_s)": [
         "ba138+.branching_ratio.5d_5_2-5d_3_2.auchter2014"
@@ -646,6 +654,598 @@
       ],
       "abs(a.transitions[upper=6P3/2&lower=6S1/2&multipole=E1].reduced_me)": [
         "ba138+.reduced_e1.6s_1_2-6p_3_2.dutta2016"
+      ]
+    }
+  },
+  "Be+": {
+    "isotope": "9Be+",
+    "solver": "ea",
+    "observables": {
+      "abs(a.states[label=2S1/2].cbs_energy_cm - a.states[label=2P1/2].cbs_energy_cm) * 29979.2458": [
+        "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016",
+        "be9+.transition_frequency.2s_2s1_2-2p_1_2.run2.krieger2016",
+        "be9+.transition_frequency.2s_2s1_2-2p_1_2.bollinger1985.via_krieger2016"
+      ],
+      "abs(a.states[label=2S1/2].cbs_energy_cm - a.states[label=2P3/2].cbs_energy_cm) * 29979.2458": [
+        "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016",
+        "be9+.transition_frequency.2s_2s1_2-2p_3_2.bollinger1985.via_krieger2016"
+      ],
+      "abs(a.states[label=2P1/2].cbs_energy_cm - a.states[label=2P3/2].cbs_energy_cm) * 29979.2458": [
+        "be9+.transition_frequency.2p_1_2-2p_3_2.krieger2016"
+      ],
+      "a.states[label=2S1/2].hfs_a_mhz": [
+        "be9+.hyperfine_constant.2s1_2.a.nortershauser2009",
+        "be9+.hyperfine_constant.2s1_2.a.ao2026",
+        "be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026",
+        "be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026",
+        "be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026"
+      ],
+      "a.states[label=2S1/2].hfs_a_mhz * 1000000": [
+        "be9+.hyperfine_constant.2s_2s1_2.a.b4p46t.shiga2011",
+        "be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011"
+      ],
+      "a.states[label=2P1/2].hfs_a_mhz": [
+        "be9+.hyperfine_constant.2p1_2.a.nortershauser2009",
+        "be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009"
+      ],
+      "a.states[label=2S1/2].g_j_relaxed": [
+        "be9+.g_factor.2s_2s1_2.wineland1983.via_shiga2011"
+      ]
+    }
+  },
+  "Mg+": {
+    "isotope": "25Mg+",
+    "solver": "ea",
+    "observables": {
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P1/2].cbs_energy_cm) * 0.0299792458": [
+        "mg25+.transition_frequency.3s1_2-3p1_2.centroid.clos2014"
+      ],
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3P3/2].cbs_energy_cm) * 0.0299792458": [
+        "mg25+.transition_frequency.3s1_2-3p3_2.centroid.clos2014"
+      ],
+      "abs(a.states[label=3S1/2].cbs_energy_cm - a.states[label=3D5/2].cbs_energy_cm) * 0.0299792458": [
+        "mg25+.transition_frequency.3s1_2-3d5_2.centroid.clos2014",
+        "mg25+.transition_frequency.3s1_2-3d5_2.centroid.martin.via_clos2014",
+        "mg25+.transition_frequency.3s1_2-3d5_2.centroid.goorvitch.via_clos2014"
+      ],
+      "a.states[label=3P1/2].lifetime_s * 1000000000": [
+        "mg+.lifetime.3p1_2.ansbacher1989.via_kaur2020"
+      ],
+      "a.states[label=3P3/2].lifetime_s * 1000000000": [
+        "mg+.lifetime.3p3_2.ansbacher1989.via_kaur2020",
+        "mg+.lifetime.3p3_2.smith1966.via_kaur2020"
+      ],
+      "(1 / a.states[label=3P3/2].lifetime_s) / (6.283185307179586 * 1000000)": [
+        "mg+.linewidth.3p3_2.ansbacher1989.via_clos2014.a"
+      ],
+      "(1 / a.states[label=3P1/2].lifetime_s) / (6.283185307179586 * 1000000)": [
+        "mg+.linewidth.3p1_2.ansbacher1989.via_clos2014.b"
+      ],
+      "a.states[label=3S1/2].hfs_a_mhz * 1000000": [
+        "mg25+.hyperfine_constant.2s1_2.a.brewer2019",
+        "mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019",
+        "mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019"
+      ],
+      "abs(a.states[label=3S1/2].hfs_a_mhz) * 3000000": [
+        "mg25+.hyperfine_splitting.2s1_2.brewer2019"
+      ]
+    }
+  },
+  "Fr": {
+    "isotope": "210Fr",
+    "solver": "ea",
+    "observables": {
+      "a.states[label=7S1/2].hfs_a_mhz": [
+        "fr210.hyperfine_constant.7s_2s1_2.a.liberman1980",
+        "fr210.hyperfine_constant.7s_2s1_2.a.coc1985"
+      ],
+      "a.states[label=7P1/2].hfs_a_mhz": [
+        "fr210.hyperfine_constant.7p_2p1_2.a.coc1987",
+        "fr210.hyperfine_constant.7p_2p1_2.a.grossman1999",
+        "fr210.hyperfine_constant.7p_2p1_2.a.collister2014"
+      ],
+      "a.states[label=7P3/2].hfs_a_mhz": [
+        "fr210.hyperfine_constant.7p_2p3_2.a.liberman1980",
+        "fr210.hyperfine_constant.7p_2p3_2.a.coc1985"
+      ],
+      "a.states[label=7P3/2].hfs_b_mhz": [
+        "fr210.hyperfine_constant.7p_2p3_2.b.liberman1980",
+        "fr210.hyperfine_constant.7p_2p3_2.b.coc1985"
+      ],
+      "a.states[label=7P1/2].lifetime_s * 1000000000": [
+        "fr210.lifetime.7p_2p1_2.simsarian1998"
+      ],
+      "a.states[label=7P3/2].lifetime_s * 1000000000": [
+        "fr210.lifetime.7p_2p3_2.simsarian1998"
+      ],
+      "abs(a.transitions[upper=7P1/2&lower=7S1/2&multipole=E1].reduced_me)": [
+        "fr210.reduced_e1.7s_2s1_2-7p_2p1_2.simsarian1998"
+      ],
+      "abs(a.transitions[upper=7P3/2&lower=7S1/2&multipole=E1].reduced_me)": [
+        "fr210.reduced_e1.7s_2s1_2-7p_2p3_2.simsarian1998"
+      ]
+    }
+  },
+  "Yb+": {
+    "isotope": "171Yb+",
+    "solver": "ea",
+    "observables": {
+      "abs(a.states[label=6S1/2].hfs_a_mhz) * 1000000000": [
+        "yb171+.hyperfine_splitting.2s1_2.han2023",
+        "yb171+.hyperfine_splitting.2s1_2.phoonthong2014.via_han2023",
+        "yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023",
+        "yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023",
+        "yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023",
+        "yb171+.hyperfine_splitting.2s1_2.sellars1995.via_han2023"
+      ],
+      "abs(a.states[label=5D3/2].hfs_a_mhz) * 2": [
+        "yb171+.hyperfine_splitting.2d3_2.f1_f2.tamm2014"
+      ],
+      "a.states[label=5D5/2].hfs_a_mhz": [
+        "yb171+.hyperfine_constant.2d5_2.a.tan2021",
+        "yb171+.hyperfine_constant.2d5_2.a.roberts1999.via_tan2021"
+      ],
+      "a.states[label=5D5/2].hfs_a_mhz * 3": [
+        "yb171+.hyperfine_splitting.2d5_2.tan2021"
+      ],
+      "a.states[label=6P1/2].lifetime_s * 1000000000": [
+        "yb+.lifetime.2p1_2.pinnington1997.via_olmschenk2007"
+      ],
+      "abs(a.transitions[upper=5D5/2&lower=6S1/2&multipole=E2].reduced_me)": [
+        "yb171+.reduced_e2.2s1_2-2d5_2.tan2021"
+      ]
+    }
+  },
+  "H": {
+    "isotope": "1H",
+    "solver": "hydrogen",
+    "hydrogen": [
+      {
+        "id": "h1.hyperfine_splitting.1s_1_2.ramsey1993",
+        "cmds": {
+          "a": "hyperfine 1H 1S1/2"
+        },
+        "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06"
+      },
+      {
+        "id": "h1.hyperfine_splitting.2s_1_2.bullis2023",
+        "cmds": {
+          "a": "hyperfine 1H 2S1/2"
+        },
+        "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06"
+      },
+      {
+        "id": "h1.hyperfine_splitting.2s_1_2.heberle1956",
+        "cmds": {
+          "a": "hyperfine 1H 2S1/2"
+        },
+        "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06"
+      },
+      {
+        "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2004",
+        "cmds": {
+          "a": "hyperfine 1H 2S1/2"
+        },
+        "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06"
+      },
+      {
+        "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2009",
+        "cmds": {
+          "a": "hyperfine 1H 2S1/2"
+        },
+        "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06"
+      },
+      {
+        "id": "h1.hyperfine_splitting.2s_1_2.rothery2000",
+        "cmds": {
+          "a": "hyperfine 1H 2S1/2"
+        },
+        "expr": "(0.5 + 0.5) * a.a_mhz / 1e-06"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2-2s_1_2.matveev2013",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 2S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 2S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011.primary",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 2S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 3S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.mean",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 3S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 3S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 3S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2-3s_1_2.grinin2020",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 3S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020",
+        "cmds": {
+          "a": "level 1H 1S1/2 --bound-qed",
+          "b": "level 1H 3S1/2 --bound-qed",
+          "ha": "hyperfine 1H 1S1/2",
+          "hb": "hyperfine 1H 3S1/2"
+        },
+        "expr": "abs((a.binding_energy_ghz - (0.25) * ha.a_mhz * 0.001) - (b.binding_energy_ghz - (0.25) * hb.a_mhz * 0.001)) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019",
+        "cmds": {
+          "a": "level 1H 2P1/2 --bound-qed",
+          "b": "level 1H 2S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981",
+        "cmds": {
+          "a": "level 1H 2P1/2 --bound-qed",
+          "b": "level 1H 2S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2p_1_2-2s_1_2.newton1979",
+        "cmds": {
+          "a": "level 1H 2P1/2 --bound-qed",
+          "b": "level 1H 2S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2-12d_3_2.schwob1999",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 12D3/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2-12d_5_2.schwob1999",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 12D5/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2-2p_3_2.hagley1994",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 2P3/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2-8d_3_2.debeauvoir1997",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 8D3/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 8D5/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 8D5/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 8D5/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 8S1/2 --bound-qed"
+        },
+        "expr": "abs(a.binding_energy_ghz - b.binding_energy_ghz) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 2P1/2 --bound-qed",
+          "ha": "hyperfine 1H 2S1/2",
+          "hb": "hyperfine 1H 2P1/2"
+        },
+        "expr": "abs((a.binding_energy_ghz - (-0.75) * ha.a_mhz * 0.001) - (b.binding_energy_ghz - (0.25) * hb.a_mhz * 0.001)) * 1000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 4P1/2 --bound-qed",
+          "ha": "hyperfine 1H 2S1/2",
+          "hb": "hyperfine 1H 4P1/2"
+        },
+        "expr": "abs((a.binding_energy_ghz - (-0.75) * ha.a_mhz * 0.001) - (b.binding_energy_ghz - (0.25) * hb.a_mhz * 0.001)) * 1000000.0"
+      },
+      {
+        "id": "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017",
+        "cmds": {
+          "a": "level 1H 2S1/2 --bound-qed",
+          "b": "level 1H 4P3/2 --bound-qed",
+          "ha": "hyperfine 1H 2S1/2",
+          "hb": "hyperfine 1H 4P3/2"
+        },
+        "expr": "abs((a.binding_energy_ghz - (-0.75) * ha.a_mhz * 0.001) - (b.binding_energy_ghz - (-1.25) * hb.a_mhz * 0.001)) * 1000000.0"
+      },
+      {
+        "id": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
+        "cmds": {
+          "a": "transition 2H 1S1/2 2S1/2 --bound-qed",
+          "b": "transition 1H 1S1/2 2S1/2 --bound-qed"
+        },
+        "expr": "(a.frequency_ghz - b.frequency_ghz) * 1000000.0"
+      }
+    ]
+  },
+  "Mg": {
+    "isotope": "24Mg",
+    "solver": "dea",
+    "observables": {
+      "a.states[label=J=0 odd #0].energy_cm * 29.9792458": [
+        "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008"
+      ],
+      "a.states[label=J=0 odd #0].energy_cm * 29979245800": [
+        "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011"
+      ],
+      "a.states[label=J=1 odd #0].energy_cm": [
+        "mg24.level_energy.3s3p_3p1.risberg1965.friebe2008"
+      ],
+      "a.states[label=J=1 odd #0].energy_cm * 29.9792458": [
+        "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008"
+      ],
+      "a.states[label=J=1 odd #0].energy_cm * 29979245800": [
+        "mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2011"
+      ],
+      "(a.states[label=J=1 odd #0].energy_cm - a.states[label=J=0 odd #0].energy_cm) * 29979245800": [
+        "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015"
+      ],
+      "(a.states[label=J=0 odd #0].energy_cm - a.states[label=J=1 odd #0].energy_cm) * 29979245800": [
+        "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008"
+      ],
+      "a.transitions[upper=J=2 even #0&lower=J=1 odd #0&multipole=E1].einstein_a_s_inv + a.transitions[upper=J=2 even #0&lower=J=2 odd #0&multipole=E1].einstein_a_s_inv": [
+        "mg24.decay_rate.3s3d_1d2-3s3p_3p12.therkildsen2009"
+      ],
+      "a.ground_alpha0_ccsd_au": [
+        "mg.polarizability.3s2_1s0.ma2015"
+      ],
+      "((a.states[label=J=1 odd #0].alpha0_au - 2 * a.states[label=J=1 odd #0].alpha2_au) - a.ground_alpha0_ccsd_au) * 0.248831847087": [
+        "mg.polarizability.3s2_1s0-3s3p_3p1_m0.rieger1996"
+      ],
+      "a.clock_magic_wavelength_nm": [
+        "mg24.magic_wavelength.3s2_1s0-3s3p_3p0.kulosa2015"
+      ]
+    }
+  },
+  "Ca": {
+    "isotope": "40Ca",
+    "solver": "dea",
+    "observables": {
+      "a.states[label=J=1 odd #1].energy_cm": [
+        "ca40.level_energy.4s4p_1p1.salumbides2011",
+        "ca.level_energy.4s4p_1p1_cg.salumbides2011",
+        "ca.level_energy.4s4p_1p1_cg.risberg1968"
+      ],
+      "a.states[label=J=1 odd #1].lifetime_s * 1000000000": [
+        "ca.lifetime.4s4p_1p1.salumbides2011_mean",
+        "ca40.lifetime.4s4p_1p1.zinner2000"
+      ],
+      "(1 / a.states[label=J=1 odd #1].lifetime_s) / (6.283185307179586 * 1000000)": [
+        "ca40.linewidth.1s0-1p1.salumbides2011"
+      ],
+      "a.states[label=J=1 odd #0].energy_cm * 29979245800": [
+        "ca40.transition_frequency.1s0-3p1.degenhardt2005",
+        "ca40.transition_frequency.1s0-3p1.wilpers2007",
+        "ca40.transition_frequency.1s0-3p1.udem2001",
+        "ca40.transition_frequency.1s0-3p1.udem2001_hggap",
+        "ca.transition_frequency.1s0-3p1.stenger2000",
+        "ca40.transition_frequency.1s0-3p1.sterr2004_mean"
+      ],
+      "a.states[label=J=1 odd #0].lifetime_s * 1000000": [
+        "ca40.lifetime.4s4p_3p1.degenhardt2005",
+        "ca40.lifetime.4s4p_3p1.degenhardt2005_fig15"
+      ],
+      "a.states[label=J=1 odd #0].lifetime_s * 1000000000": [
+        "ca.lifetime.4s4p_3p1.drozdowski1997"
+      ],
+      "(1 / a.states[label=J=1 odd #0].lifetime_s) / 6.283185307179586": [
+        "ca40.linewidth.1s0-3p1.degenhardt2005"
+      ],
+      "a.ground_alpha0_ccsd_au * 0.248831847087": [
+        "ca.polarizability.4s2_1s0.miller1976"
+      ],
+      "(a.states[label=J=1 odd #0].alpha0_au - 2 * a.states[label=J=1 odd #0].alpha2_au) * 0.248831847087": [
+        "ca40.polarizability.4s4p_3p1_a0m2a2.li1996"
+      ],
+      "(a.states[label=J=1 odd #0].alpha0_au - a.ground_alpha0_ccsd_au) * 0.248831847087": [
+        "ca40.polarizability.1s0-3p1_dalpha_scal.li1996_yanagimachi"
+      ],
+      "a.states[label=J=1 odd #0].alpha2_au * 0.248831847087": [
+        "ca.polarizability.4s4p_3p1_tensor.yanagimachi2002"
+      ],
+      "((a.states[label=J=1 odd #0].alpha0_au + a.states[label=J=1 odd #0].alpha2_au) - a.ground_alpha0_ccsd_au) * 0.0248831847087": [
+        "ca.polarizability.1s0-3p1_dalpha_perp.zeiske1995"
+      ],
+      "((a.states[label=J=1 odd #0].alpha0_au - 2 * a.states[label=J=1 odd #0].alpha2_au) - a.ground_alpha0_ccsd_au) * 0.0248831847087": [
+        "ca.polarizability.1s0-3p1_dalpha_par.zeiske1995"
+      ],
+      "(a.states[label=J=1 odd #0].alpha0_au - a.ground_alpha0_ccsd_au) * 0.0248831847087": [
+        "ca.polarizability.1s0-3p1_dalpha_avg.sterr2004"
+      ]
+    }
+  },
+  "Sr": {
+    "isotope": "88Sr",
+    "solver": "dea",
+    "observables": {
+      "a.states[label=J=0 odd #0].energy_cm * 0.0299792458": [
+        "sr88.transition_frequency.5s2_1s0-5s5p_3p0"
+      ],
+      "a.states[label=J=1 odd #0].energy_cm * 0.0299792458": [
+        "sr88.transition_frequency.5s2_1s0-5s5p_3p1"
+      ],
+      "a.states[label=J=2 odd #0].energy_cm * 0.0299792458": [
+        "sr88.transition_frequency.5s2_1s0-5s5p_3p2"
+      ],
+      "a.states[label=J=1 odd #1].energy_cm * 0.0299792458": [
+        "sr88.transition_frequency.5s2_1s0-5s5p_1p1"
+      ],
+      "a.states[label=J=1 odd #1].lifetime_s * 1000000000": [
+        "sr88.lifetime.5s5p_1p1.table6"
+      ],
+      "a.states[label=J=1 odd #0].lifetime_s * 1000000": [
+        "sr88.lifetime.5s5p_3p1.table7"
+      ],
+      "a.transitions[upper=J=1 odd #1&lower=1S0&multipole=E1].einstein_a_s_inv * 1e-06": [
+        "sr88.decay_rate.5s5p_1p1.table6"
+      ],
+      "a.transitions[upper=J=1 odd #0&lower=1S0&multipole=E1].einstein_a_s_inv * 1e-03": [
+        "sr88.decay_rate.5s5p_3p1.table7"
+      ],
+      "a.states[label=J=0 odd #0].alpha0_au - a.ground_alpha0_ccsd_au": [
+        "sr.polarizability.clock_differential_static.middelmann_au"
+      ],
+      "(a.states[label=J=0 odd #0].alpha0_au - a.ground_alpha0_ccsd_au) * 0.0164877727436": [
+        "sr88.polarizability.clock_differential_static.middelmann2012"
+      ],
+      "a.clock_magic_wavelength_nm": [
+        "sr.magic_wavelength.5s2_1s0-5s5p_3p0-3p1_3p2.813nm"
+      ]
+    }
+  },
+  "Ba": {
+    "isotope": "138Ba",
+    "solver": "dea",
+    "observables": {
+      "a.states[label=J=1 odd #1].lifetime_s * 1000000000": [
+        "ba.lifetime.6s6p_1p1.lurio.dammalapati2009",
+        "ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015"
+      ],
+      "a.states[label=J=1 odd #0].lifetime_s * 1000000000": [
+        "ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009",
+        "ba.lifetime.6s6p_3p1.scielzo2006.de2015"
+      ],
+      "a.transitions[upper=J=1 odd #1&lower=1S0&multipole=E1].einstein_a_s_inv * 1e-08": [
+        "ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009"
+      ],
+      "a.transitions[upper=J=1 odd #1&lower=J=2 even #1&multipole=E1].einstein_a_s_inv * 1e-08": [
+        "ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009"
+      ],
+      "a.transitions[upper=J=1 odd #1&lower=J=2 even #0&multipole=E1].einstein_a_s_inv * 1e-08": [
+        "ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009"
+      ],
+      "a.transitions[upper=J=1 odd #1&lower=J=1 even #0&multipole=E1].einstein_a_s_inv * 1e-08": [
+        "ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009"
+      ],
+      "a.transitions[upper=J=1 odd #1&lower=J=1 even #0&multipole=E1].einstein_a_s_inv / (1 / a.states[label=J=1 odd #1].lifetime_s)": [
+        "ba.branching_ratio.6s6p_1p1-6s5d_3d1.de2009"
+      ],
+      "a.ground_alpha0_ccsd_au": [
+        "ba.polarizability.6s2_1s0.schwartz1974"
+      ]
+    }
+  },
+  "Yb": {
+    "isotope": "174Yb",
+    "solver": "dea",
+    "observables": {
+      "a.states[label=J=0 odd #0].energy_cm * 29979245800": [
+        "yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022",
+        "yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022"
+      ],
+      "a.states[label=J=1 odd #1].energy_cm * 29.9792458": [
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016",
+        "yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016"
+      ],
+      "a.states[label=J=1 odd #1].lifetime_s * 1000000000": [
+        "yb.lifetime.6s6p_1p1.kroeze2025"
+      ],
+      "a.states[label=J=1 odd #0].lifetime_s * 1000000000": [
+        "yb.lifetime.6s6p_3p1.kroeze2025"
+      ],
+      "a.states[label=J=1 even #0].lifetime_s * 1000000000": [
+        "yb.lifetime.5d6s_3d1.kroeze2025"
+      ],
+      "abs(a.transitions[upper=J=1 odd #1&lower=1S0&multipole=E1].reduced_me)": [
+        "yb.reduced_e1.6s2_1s0-6s6p_1p1.takasu2004.beloy2012",
+        "yb.reduced_e1.6s2_1s0-6s6p_1p1.baumann1966.porsev1999"
+      ],
+      "abs(a.transitions[upper=J=1 odd #0&lower=1S0&multipole=E1].reduced_me)": [
+        "yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1996",
+        "yb.reduced_e1.6s2_1s0-6s6p_3p1.bowers1998.porsev1999",
+        "yb.reduced_e1.6s2_1s0-6s6p_3p1.baumann1966.porsev1999"
+      ],
+      "abs(a.transitions[upper=J=1 even #0&lower=J=1 odd #0&multipole=E1].reduced_me)": [
+        "yb.reduced_e1.6s6p_3p1-5d6s_3d1.bowers1996.porsev1999"
+      ],
+      "299792458000 / a.clock_magic_wavelength_nm": [
+        "yb174.magic_wavelength.6s2_1s0-6s6p_3p0.barber2008"
       ]
     }
   }

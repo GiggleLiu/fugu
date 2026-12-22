@@ -6,9 +6,11 @@
 //! eigenstates of a single similarity-transformed Hamiltonian `Hbar = exp(-T) H exp(T)`, with
 //! E1, E2, M1, and Lande `g_J` matrix elements evaluated consistently via `Obar = exp(-T) O exp(T)`.
 
+mod electric;
 pub(super) mod hamiltonian;
 mod operator;
 
+pub use electric::{DeaElectric, DeaMagicWavelength, DeaStatePolarizability};
 pub(in crate::dcb) use hamiltonian::{bare_2p_ci_eigenstates_with, DeaHoleContext};
 pub use hamiltonian::{DeaHamiltonian, DeaPair, DeaRightRoot, DeaRoot, DeaTriple};
 pub(in crate::dcb) use operator::bare_2p_reduced_transition;

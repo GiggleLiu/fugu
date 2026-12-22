@@ -31,6 +31,18 @@ impl<'a> EaHamiltonian<'a> {
         root: &EaRoot,
         core: &CoreTriples<'a>,
     ) -> Result<EaTriples> {
+        self.triples_with_core_and_relax(root, core, None)
+    }
+
+    pub(in crate::dcb::cc) fn triples_with_core_and_relax(
+        &self,
+        root: &EaRoot,
+        core: &CoreTriples<'a>,
+        shared_relax: Option<(
+            &crate::dcb::cc::sector_2p2h::Sector<'a>,
+            &std::sync::Arc<super::EaHRows>,
+        )>,
+    ) -> Result<EaTriples> {
         self.check_root(root)?;
         ensure!(core.key == self.hbar.key, "triples belong to another CCSD reference");
         ensure!(
@@ -42,8 +54,34 @@ impl<'a> EaHamiltonian<'a> {
             return Ok(EaTriples::default());
         }
         let ea_core = core.ea_state(&self.hbar)?;
-        let relax = ea_core.has_core_triples.then(|| core.ea_relax(&self.hbar));
+        let relax = if ea_core.has_core_triples {
+            if let Some((scalar, rows)) = shared_relax {
+                Some((scalar, rows))
+            } else {
+                let (scalar, rows) = core.ea_relax(&self.hbar);
+                Some((scalar, rows))
+            }
+        } else {
+            None
+        };
         ea_spherical::eval_ea_triples(self, ea_core, relax, root)
+    }
+
+    pub(in crate::dcb::cc) fn triples_relaxation_with_core_and_relax(
+        &self,
+        root: &EaRoot,
+        core: &CoreTriples<'a>,
+        scalar: &crate::dcb::cc::sector_2p2h::Sector<'a>,
+        ea_rows: &std::sync::Arc<super::EaHRows>,
+    ) -> Result<super::ea_relax::EaTriplesRelaxation> {
+        self.check_root(root)?;
+        ensure!(core.key == self.hbar.key, "triples belong to another CCSD reference");
+        ensure!(
+            (solver::dot(&root.left, &root.right) - 1.).abs() < 1e-8,
+            "root is not biorthonormal"
+        );
+        let ea_core = core.ea_state(&self.hbar)?;
+        super::ea_relax::eval_ea_triples_relax(self, ea_core, scalar, ea_rows, root)
     }
 
     #[cfg(test)]

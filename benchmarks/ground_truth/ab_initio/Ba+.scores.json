@@ -5,421 +5,421 @@
       "id": "ba+.lifetime.6p_1_2.kuske1978.via_demunshi2015",
       "row": "ba+.lifetime.6p_1_2.kuske1978.via_demunshi2015",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 7.92,
       "s_ref": 0.08,
-      "calc": 9.60421181119849,
+      "calc": 7.903537769023247,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.68421,
-      "r": 21.0526
+      "absolute_miss": 0.0164622,
+      "r": 0.205778
     },
     {
       "id": "ba+.lifetime.6p_3_2.andra1973.via_dutta2016",
       "row": "ba+.lifetime.6p_3_2.andra1973.via_dutta2016",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 6.21,
       "s_ref": 0.06,
-      "calc": 7.5453470334719785,
+      "calc": 6.292230062845636,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.33535,
-      "r": 22.2558
+      "absolute_miss": 0.0822301,
+      "r": 1.3705
     },
     {
       "id": "ba+.lifetime.6p_3_2.pinnington1995.via_kurz2008",
       "row": "ba+.lifetime.6p_3_2.pinnington1995.via_kurz2008",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 6.32,
       "s_ref": 0.1,
-      "calc": 7.5453470334719785,
+      "calc": 6.292230062845636,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.22535,
-      "r": 12.2535
+      "absolute_miss": 0.0277699,
+      "r": 0.277699
     },
     {
       "id": "ba138+.branching_ratio.5d_5_2-5d_3_2.auchter2014",
       "row": "ba138+.branching_ratio.5d_5_2-5d_3_2.auchter2014",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.154,
       "s_ref": 0.025,
-      "calc": 0.0071869755422120166,
+      "calc": 0.12301842039947966,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.146813,
-      "r": 5.87252
+      "absolute_miss": 0.0309816,
+      "r": 1.23926
     },
     {
       "id": "ba138+.branching_ratio.5d_5_2-6s_1_2.auchter2014",
       "row": "ba138+.branching_ratio.5d_5_2-6s_1_2.auchter2014",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.846,
       "s_ref": 0.02532,
-      "calc": 0.9928130244577879,
+      "calc": 0.8769815796005205,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.146813,
-      "r": 5.7983
+      "absolute_miss": 0.0309816,
+      "r": 1.2236
     },
     {
       "id": "ba138+.branching_ratio.6p_1_2-5d_3_2.demunshi2015",
       "row": "ba138+.branching_ratio.6p_1_2-5d_3_2.demunshi2015",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
       "status": "fail",
       "reference": 0.2696,
       "s_ref": 0.0004,
-      "calc": 0.12503816481114388,
+      "calc": 0.26603680760791865,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.144562,
-      "r": 361.405
+      "absolute_miss": 0.00356319,
+      "r": 8.90798
     },
     {
       "id": "ba138+.branching_ratio.6p_1_2-6s_1_2.demunshi2015",
       "row": "ba138+.branching_ratio.6p_1_2-6s_1_2.demunshi2015",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
       "status": "fail",
       "reference": 0.7304,
       "s_ref": 0.0004,
-      "calc": 0.8749618351888563,
+      "calc": 0.7339631923920813,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.144562,
-      "r": 361.405
+      "absolute_miss": 0.00356319,
+      "r": 8.90798
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.dutta2016",
       "row": "ba138+.branching_ratio.6p_3_2-5d_3_2.dutta2016",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.02862,
       "s_ref": 0.00017,
-      "calc": 0.014539017010375754,
+      "calc": 0.028121888293986316,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.014081,
-      "r": 82.8293
+      "absolute_miss": 0.000498112,
+      "r": 2.93007
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.kurz2008",
       "row": "ba138+.branching_ratio.6p_3_2-5d_3_2.kurz2008",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.029,
       "s_ref": 0.0015,
-      "calc": 0.014539017010375754,
+      "calc": 0.028121888293986316,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.014461,
-      "r": 9.64066
+      "absolute_miss": 0.000878112,
+      "r": 0.585408
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.zhang2020",
       "row": "ba138+.branching_ratio.6p_3_2-5d_3_2.zhang2020",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
       "status": "fail",
       "reference": 0.028031,
       "s_ref": 0.000023,
-      "calc": 0.014539017010375754,
+      "calc": 0.028121888293986316,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.013492,
-      "r": 586.608
+      "absolute_miss": 0.0000908883,
+      "r": 3.95166
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.dutta2016",
       "row": "ba138+.branching_ratio.6p_3_2-5d_5_2.dutta2016",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
       "status": "fail",
       "reference": 0.2333,
       "s_ref": 0.0015,
-      "calc": 0.11464510312801122,
+      "calc": 0.22839349916129267,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.118655,
-      "r": 79.1033
+      "absolute_miss": 0.0049065,
+      "r": 3.271
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.kurz2008",
       "row": "ba138+.branching_ratio.6p_3_2-5d_5_2.kurz2008",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.215,
       "s_ref": 0.0064,
-      "calc": 0.11464510312801122,
+      "calc": 0.22839349916129267,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.100355,
-      "r": 15.6805
+      "absolute_miss": 0.0133935,
+      "r": 2.09273
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.zhang2020",
       "row": "ba138+.branching_ratio.6p_3_2-5d_5_2.zhang2020",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
       "status": "fail",
       "reference": 0.230253,
       "s_ref": 0.000062,
-      "calc": 0.11464510312801122,
+      "calc": 0.22839349916129267,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.115608,
-      "r": 1864.64
+      "absolute_miss": 0.0018595,
+      "r": 29.9919
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.dutta2016",
       "row": "ba138+.branching_ratio.6p_3_2-6s_1_2.dutta2016",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
       "status": "fail",
       "reference": 0.738,
       "s_ref": 0.0017,
-      "calc": 0.8708158795789174,
+      "calc": 0.7434846122794934,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.132816,
-      "r": 78.127
+      "absolute_miss": 0.00548461,
+      "r": 3.22624
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.kurz2008",
       "row": "ba138+.branching_ratio.6p_3_2-6s_1_2.kurz2008",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
       "status": "pass",
       "reference": 0.756,
       "s_ref": 0.046,
-      "calc": 0.8708158795789174,
+      "calc": 0.7434846122794934,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.114816,
-      "r": 2.496
+      "absolute_miss": 0.0125154,
+      "r": 0.272074
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.zhang2020",
       "row": "ba138+.branching_ratio.6p_3_2-6s_1_2.zhang2020",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
       "status": "fail",
       "reference": 0.741717,
       "s_ref": 0.000071,
-      "calc": 0.8708158795789174,
+      "calc": 0.7434846122794934,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.129099,
-      "r": 1818.29
+      "absolute_miss": 0.00176761,
+      "r": 24.8959
     },
     {
       "id": "ba138+.lifetime.6p_3_2.zhang2020",
       "row": "ba138+.lifetime.6p_3_2.zhang2020",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "fail",
       "reference": 6.2615,
       "s_ref": 0.0072,
-      "calc": 7.5453470334719785,
+      "calc": 6.292230062845636,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.28385,
-      "r": 178.312
+      "absolute_miss": 0.0307301,
+      "r": 4.26806
     },
     {
       "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.dutta2016",
       "row": "ba138+.reduced_e1.5d_3_2-6p_3_2.dutta2016",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "reduced_e1",
       "unit": "a.u.",
       "judge": true,
       "status": "fail",
       "reference": 1.3517,
       "s_ref": 0.0077,
-      "calc": 1.471140598916217,
+      "calc": 1.4127861065492644,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.119441,
-      "r": 15.5118
+      "absolute_miss": 0.0610861,
+      "r": 7.93326
     },
     {
       "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.zhang2020",
       "row": "ba138+.reduced_e1.5d_3_2-6p_3_2.zhang2020",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "reduced_e1",
       "unit": "a.u.",
       "judge": true,
       "status": "fail",
       "reference": 1.33199,
       "s_ref": 0.00096,
-      "calc": 1.471140598916217,
+      "calc": 1.4127861065492644,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.139151,
-      "r": 144.949
+      "absolute_miss": 0.0807961,
+      "r": 84.1626
     },
     {
       "id": "ba138+.reduced_e1.6s_1_2-6p_3_2.dutta2016",
       "row": "ba138+.reduced_e1.6s_1_2-6p_3_2.dutta2016",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --no-pol",
+      "basis": "dcb --cc --z 56 --mass-number 138 --ion-charge 1 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --no-pol",
       "quantity": "reduced_e1",
       "unit": "a.u.",
       "judge": true,
       "status": "fail",
       "reference": 4.709,
       "s_ref": 0.033,
-      "calc": 4.949529731683982,
+      "calc": 4.8513477424739895,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.24053,
-      "r": 7.28878
+      "absolute_miss": 0.142348,
+      "r": 4.31357
     }
   ]
 }

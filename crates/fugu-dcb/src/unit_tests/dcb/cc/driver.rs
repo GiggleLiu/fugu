@@ -150,7 +150,7 @@ fn test_beryllium_dea_properties() -> Result<()> {
         n_fno: 3,
         n_spans: 16,
         r_max: Some(25.0),
-        include_polarizability: false,
+        include_polarizability: true,
         use_dea: true,
         nuclear_moments: Some(NuclearMoments {
             spin_i: 1.5,
@@ -163,6 +163,10 @@ fn test_beryllium_dea_properties() -> Result<()> {
     assert_eq!(report.states[0].label, "1S0");
     assert_eq!(report.states[0].energy_au, 0.0);
     assert_eq!(report.states[0].methods, [Method::DeaEomCcsd]);
+    let ground_a0 = report.ground_alpha0_ccsd_au.expect("DEA 1S0 ground_alpha0_ccsd_au");
+    assert!(ground_a0.is_finite() && ground_a0 > 0.0, "invalid Be DEA alpha0: {ground_a0}");
+    assert_eq!(report.states[0].alpha0_au, Some(ground_a0));
+    assert_eq!(report.states[0].alpha2_au, Some(0.0));
     assert!(
         report.states.iter().all(|s| s.energy_cm < 80_000.0),
         "unbound continuum cavity state leaked into DEA report: {:?}",
@@ -190,19 +194,6 @@ fn test_beryllium_dea_properties() -> Result<()> {
     })
     .unwrap_err();
     assert!(err.to_string().contains("triples"), "{err}");
-
-    let pol_err = compute_cc_properties(&CcConfig {
-        z: 4,
-        mass_number: Some(9),
-        l_max: 1,
-        n_fno: 2,
-        n_spans: 14,
-        include_polarizability: true,
-        use_dea: true,
-        ..Default::default()
-    })
-    .unwrap_err();
-    assert!(pol_err.to_string().contains("polarizabilit"), "{pol_err}");
 
     // Ti^{2+} ([Ar] 3d^2 ground configuration over the 18-electron Ar core) has a J=0 even
     // root dominated by 3d^2 rather than ns^2, so it must not be mislabeled as "1S0".
@@ -414,8 +405,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v9",
-            "v10",
+            "v11",
+            "v12",
         ),
         (
             CcConfig {
@@ -429,8 +420,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v9",
-            "v10",
+            "v11",
+            "v12",
         ),
         (
             CcConfig {

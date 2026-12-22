@@ -670,6 +670,10 @@ impl<'a> DeaHamiltonian<'a> {
         self.hole_ctx.as_deref()
     }
 
+    pub(super) fn hole_context_arc(&self) -> Option<Arc<DeaHoleContext>> {
+        self.hole_ctx.clone()
+    }
+
     pub(in crate::dcb) fn hole_omega(&self) -> Option<f64> {
         self.hole_omega
     }

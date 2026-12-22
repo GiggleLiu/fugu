@@ -1,11 +1,15 @@
 //! The routine suite checks the scorer without launching CC calculations.
 #[path = "../support/ab_initio.rs"]
 mod support;
+use fugu::Method;
 use std::collections::{BTreeMap, BTreeSet};
-use support::{command, regression, Targets};
+use support::{
+    command_for, is_pure_ab_initio_method, regression, SolverKind, Targets, DEFAULT_DEA_L_MAX,
+    DEFAULT_DEA_N_VIRT, DEFAULT_EA_L_MAX, DEFAULT_EA_N_VIRT,
+};
 
 #[test]
-fn test_ab_initio_plans_use_one_solver_per_isotope() {
+fn test_ab_initio_plans_use_zero_catalog_solvers_for_all_elements() {
     let dir =
         std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../benchmarks/ground_truth");
     let table: BTreeMap<String, Targets> =
@@ -16,9 +20,52 @@ fn test_ab_initio_plans_use_one_solver_per_isotope() {
         let reference =
             serde_json::from_slice(&std::fs::read(dir.join(format!("{element}.json"))).unwrap())
                 .unwrap();
-        let plan = targets.plan(&reference, &BTreeSet::new(), 2, 2).unwrap();
-        assert_eq!(plan.commands().len(), 1);
+        let (l_max, n_virt) = match targets.solver {
+            SolverKind::Ea | SolverKind::Hydrogen => (DEFAULT_EA_L_MAX, DEFAULT_EA_N_VIRT),
+            SolverKind::Dea => (DEFAULT_DEA_L_MAX, DEFAULT_DEA_N_VIRT),
+        };
+        let plan = targets.plan(&reference, &BTreeSet::new(), l_max, n_virt).unwrap();
+        match targets.solver {
+            SolverKind::Ea | SolverKind::Dea => assert_eq!(plan.commands().len(), 1),
+            SolverKind::Hydrogen => assert!(!plan.commands().is_empty()),
+        }
         assert!(targets.isotope.ends_with(&element));
+    }
+}
+
+#[test]
+fn test_pure_ab_initio_method_allowlist_rejects_empirical_methods() {
+    for allowed in [
+        Method::HydrogenAnalytic,
+        Method::BoundStateQed,
+        Method::DiracFock,
+        Method::DiracFockRpa,
+        Method::Ccsd,
+        Method::CcsdResponse,
+        Method::CcsdPerturbativeTriples,
+        Method::EaEomCcsd,
+        Method::EaCcsdResponse,
+        Method::EaEomCcsdTriples,
+        Method::EeEomCcsd,
+        Method::EeEomCcsdTriples,
+        Method::DeaEomCcsd,
+        Method::CbsExtrapolation,
+        Method::DiracBlochQdt,
+        Method::NormalMassShift,
+        Method::SpecificMassShift,
+    ] {
+        assert!(is_pure_ab_initio_method(allowed), "{allowed:?} should be allowed");
+    }
+    for denied in [
+        Method::StoredCatalog,
+        Method::RitzQuantumDefect,
+        Method::MqdtFit,
+        Method::IsotopeFit,
+        Method::OneElectronModelPotential,
+        Method::SumOverStates,
+        Method::CiRpa,
+    ] {
+        assert!(!is_pure_ab_initio_method(denied), "{denied:?} must be denied");
     }
 }
 
@@ -48,18 +95,28 @@ fn test_regression_failing_result_tracks_absolute_error_growth() {
 #[test]
 fn test_command_builds_isotope_flags_without_catalog_data() {
     assert_eq!(
-        command("7Li", true, 2, 2),
+        command_for(SolverKind::Ea, "7Li", true, 2, 2),
         "dcb --cc --z 3 --mass-number 7 --ion-charge 0 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --nuclear-spin=1.5 --nuclear-mu=3.256407 --nuclear-q=-0.04"
     );
 
-    let no_pol = command("7Li", false, 2, 2);
+    assert_eq!(
+        command_for(SolverKind::Ea, "7Li", true, 3, 3),
+        "dcb --cc --z 3 --mass-number 7 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=3.256407 --nuclear-q=-0.04"
+    );
+
+    let no_pol = command_for(SolverKind::Ea, "7Li", false, 2, 2);
     assert_eq!(no_pol.matches("--no-pol").count(), 1);
     assert!(no_pol.split_whitespace().any(|token| token == "--no-pol"));
 
-    let ca_ion = command("40Ca+", true, 2, 2);
+    let ca_ion = command_for(SolverKind::Ea, "40Ca+", true, 2, 2);
     assert_eq!(
         ca_ion,
         "dcb --cc --z 20 --mass-number 40 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5"
     );
     assert!(!ca_ion.contains("--nuclear"));
+
+    assert_eq!(
+        command_for(SolverKind::Dea, "40Ca", false, 3, 3),
+        "dcb --cc --z 20 --mass-number 40 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --dea --no-pol"
+    );
 }

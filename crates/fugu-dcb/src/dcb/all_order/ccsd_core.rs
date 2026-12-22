@@ -210,10 +210,7 @@ impl CoreJChannels {
                             {
                                 let w6 = w6_j[w6_base + 1];
                                 if w6 != 0.0 {
-                                    acc += -s1.coupling
-                                        * w6
-                                        * s1.reduced_me(c, r)
-                                        * s1.reduced_me(d, s);
+                                    acc += -w6 * s1.x_k(1, c, d, r, s);
                                 }
                             }
                         }
@@ -380,10 +377,7 @@ impl CoreJChannels {
                             {
                                 let w6 = ch.w6(jm_i, jn_i, jr_i, js_i, 1);
                                 if w6 != 0.0 {
-                                    acc += -s1.coupling
-                                        * w6
-                                        * s1.reduced_me(m, r)
-                                        * s1.reduced_me(n, s);
+                                    acc += -w6 * s1.x_k(1, m, n, r, s);
                                 }
                             }
                         }
@@ -648,32 +642,37 @@ pub(super) fn solve_ccsd_core_impl(
                 }
                 if let Some(s1) = &t1_coul.signed_k1 {
                     let inv_d1 = 1.0 / (two_ja_p1 * 3.0);
-                    for ib in 0..nc {
-                        let b = cs.core_indices[ib];
-                        let jb = cs.orbs[b].j;
-                        for ir in 0..nv {
-                            let r = cs.virt_indices[ir];
-                            let jr = cs.orbs[r].j;
-                            let mut w_s = 0.0;
-                            for is_ in 0..nv {
-                                let s = cs.virt_indices[is_];
-                                let ubs = s1.reduced_me(b, s);
-                                if ubs != 0.0 {
-                                    let tt = t2_tilde.get(1, ia, ib, ir, is_);
-                                    if tt != 0.0 {
-                                        w_s += phase_f(cs.orbs[s].j - 0.5) * tt * ubs;
+                    let n_orb = cs.n_orb();
+                    for (coup, u_s) in s1.terms() {
+                        if coup == 0.0 {
+                            continue;
+                        }
+                        for ib in 0..nc {
+                            let b = cs.core_indices[ib];
+                            let jb = cs.orbs[b].j;
+                            for ir in 0..nv {
+                                let r = cs.virt_indices[ir];
+                                let jr = cs.orbs[r].j;
+                                let mut w_s = 0.0;
+                                for is_ in 0..nv {
+                                    let s = cs.virt_indices[is_];
+                                    let ubs = u_s[b * n_orb + s];
+                                    if ubs != 0.0 {
+                                        let tt = t2_tilde.get(1, ia, ib, ir, is_);
+                                        if tt != 0.0 {
+                                            w_s += phase_f(cs.orbs[s].j - 0.5) * tt * ubs;
+                                        }
                                     }
                                 }
-                            }
-                            if w_s == 0.0 {
-                                continue;
-                            }
-                            let pref =
-                                phase_f(oa.j + jb + jr + 1.5) * inv_d1 * (-s1.coupling) * w_s;
-                            for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
-                                let umr = s1.reduced_me(m, r);
-                                if umr != 0.0 {
-                                    rhs_m[loc_m] += pref * umr;
+                                if w_s == 0.0 {
+                                    continue;
+                                }
+                                let pref = phase_f(oa.j + jb + jr + 1.5) * inv_d1 * (-coup) * w_s;
+                                for (loc_m, &(_, m)) in vm_list.iter().enumerate() {
+                                    let umr = u_s[m * n_orb + r];
+                                    if umr != 0.0 {
+                                        rhs_m[loc_m] += pref * umr;
+                                    }
                                 }
                             }
                         }

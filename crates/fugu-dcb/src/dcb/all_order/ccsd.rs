@@ -165,43 +165,49 @@ pub(super) fn compute_pp_ladder_and_z_cd(
                         );
                     }
                 }
-                // Optional signed rank-one channel (k1 = 1): -coupling * u_t1(m, r) * u_t1(n, s)
+                // Optional signed rank-one channel (k1 = 1): -sum_t c_t * u_t(m, r) * u_t(n, s)
                 if let Some(s1) = &t1_coul.signed_k1 {
                     if lm.abs_diff(lr) <= 1 && 1 <= lm + lr && (lm + lr + 1).is_multiple_of(2) {
                         let vm = &cs.virt_pos_by_kap[&km];
-                        let mut tmp_s = Mat::<f64>::zeros(ns, nm);
-                        for (im, &(_, om)) in vm.iter().enumerate() {
-                            for (is_, _) in vs.iter().enumerate() {
-                                let mut acc = 0.0;
-                                for (ir, &(_, or_)) in vr.iter().enumerate() {
-                                    acc += rho_jt[(is_, ir)] * s1.reduced_me(om, or_);
-                                }
-                                tmp_s[(is_, im)] = acc;
-                            }
-                        }
-                        for &(im_pair, kn) in kn_list {
-                            let ln = l_from_kappa(kn);
-                            if ln.abs_diff(ls) > 1
-                                || 1 > ln + ls
-                                || !(ln + ls + 1).is_multiple_of(2)
-                            {
+                        let n_orb = cs.n_orb();
+                        for (coup, u_s) in s1.terms() {
+                            if coup == 0.0 {
                                 continue;
                             }
-                            let jn = j_from_kappa(kn);
-                            let w6 = wigner6j(jm, jn, jf, js, jr, 1.0);
-                            if w6 == 0.0 {
-                                continue;
-                            }
-                            let scale = -s1.coupling * phase_f(jn + jr + jf) * w6;
-                            let vn = &cs.virt_pos_by_kap[&kn];
-                            let pp_j = &mut pp_j_blocks[im_pair];
-                            for (in_, &(_, on)) in vn.iter().enumerate() {
-                                for (im, _) in vm.iter().enumerate() {
-                                    let mut dot = 0.0;
-                                    for (is_, &(_, os)) in vs.iter().enumerate() {
-                                        dot += s1.reduced_me(on, os) * tmp_s[(is_, im)];
+                            let mut tmp_s = Mat::<f64>::zeros(ns, nm);
+                            for (im, &(_, om)) in vm.iter().enumerate() {
+                                for (is_, _) in vs.iter().enumerate() {
+                                    let mut acc = 0.0;
+                                    for (ir, &(_, or_)) in vr.iter().enumerate() {
+                                        acc += rho_jt[(is_, ir)] * u_s[om * n_orb + or_];
                                     }
-                                    pp_j[(im, in_)] += scale * dot;
+                                    tmp_s[(is_, im)] = acc;
+                                }
+                            }
+                            for &(im_pair, kn) in kn_list {
+                                let ln = l_from_kappa(kn);
+                                if ln.abs_diff(ls) > 1
+                                    || 1 > ln + ls
+                                    || !(ln + ls + 1).is_multiple_of(2)
+                                {
+                                    continue;
+                                }
+                                let jn = j_from_kappa(kn);
+                                let w6 = wigner6j(jm, jn, jf, js, jr, 1.0);
+                                if w6 == 0.0 {
+                                    continue;
+                                }
+                                let scale = -coup * phase_f(jn + jr + jf) * w6;
+                                let vn = &cs.virt_pos_by_kap[&kn];
+                                let pp_j = &mut pp_j_blocks[im_pair];
+                                for (in_, &(_, on)) in vn.iter().enumerate() {
+                                    for (im, _) in vm.iter().enumerate() {
+                                        let mut dot = 0.0;
+                                        for (is_, &(_, os)) in vs.iter().enumerate() {
+                                            dot += u_s[on * n_orb + os] * tmp_s[(is_, im)];
+                                        }
+                                        pp_j[(im, in_)] += scale * dot;
+                                    }
                                 }
                             }
                         }
@@ -258,19 +264,25 @@ pub(super) fn compute_pp_ladder_and_z_cd(
                     {
                         let w6 = wigner6j(oc.j, od.j, jf, js, jr, 1.0);
                         if w6 != 0.0 {
-                            let mut dot = 0.0;
-                            for (is_, &(_, s_orb)) in vs.iter().enumerate() {
-                                let uds = s1.reduced_me(d, s_orb);
-                                if uds == 0.0 {
+                            let n_orb = cs.n_orb();
+                            for (coup, u_s) in s1.terms() {
+                                if coup == 0.0 {
                                     continue;
                                 }
-                                let mut row_sum = 0.0;
-                                for (ir, &(_, r_orb)) in vr.iter().enumerate() {
-                                    row_sum += rho_jt[(is_, ir)] * s1.reduced_me(c, r_orb);
+                                let mut dot = 0.0;
+                                for (is_, &(_, s_orb)) in vs.iter().enumerate() {
+                                    let uds = u_s[d * n_orb + s_orb];
+                                    if uds == 0.0 {
+                                        continue;
+                                    }
+                                    let mut row_sum = 0.0;
+                                    for (ir, &(_, r_orb)) in vr.iter().enumerate() {
+                                        row_sum += rho_jt[(is_, ir)] * u_s[c * n_orb + r_orb];
+                                    }
+                                    dot += uds * row_sum;
                                 }
-                                dot += uds * row_sum;
+                                z_cd[ic * nc + id] += -coup * phase_f(od.j + jr + jf) * w6 * dot;
                             }
-                            z_cd[ic * nc + id] += -s1.coupling * phase_f(od.j + jr + jf) * w6 * dot;
                         }
                     }
                 }
@@ -631,30 +643,36 @@ pub(super) fn build_one_body_hbar(
             }
             if let Some(s1) = &cs.signed_k1 {
                 let inv_d1 = 1.0 / (two_jc_p1 * 3.0);
-                for ib in 0..nc {
-                    let b = cs.core_indices[ib];
-                    let jb = cs.orbs[b].j;
-                    for ir in 0..nv {
-                        let r = cs.virt_indices[ir];
-                        let ucr = s1.reduced_me(c, r);
-                        if ucr == 0.0 {
-                            continue;
-                        }
-                        let jr = cs.orbs[r].j;
-                        let mut w_s = 0.0;
-                        for is_ in 0..nv {
-                            let s = cs.virt_indices[is_];
-                            let ubs = s1.reduced_me(b, s);
-                            if ubs != 0.0 {
-                                let tt = t2_tilde.get(1, ia, ib, ir, is_);
-                                if tt != 0.0 {
-                                    w_s += phase_f(cs.orbs[s].j - 0.5) * tt * ubs;
+                let n_orb = cs.n_orb();
+                for (coup, u_s) in s1.terms() {
+                    if coup == 0.0 {
+                        continue;
+                    }
+                    for ib in 0..nc {
+                        let b = cs.core_indices[ib];
+                        let jb = cs.orbs[b].j;
+                        for ir in 0..nv {
+                            let r = cs.virt_indices[ir];
+                            let ucr = u_s[c * n_orb + r];
+                            if ucr == 0.0 {
+                                continue;
+                            }
+                            let jr = cs.orbs[r].j;
+                            let mut w_s = 0.0;
+                            for is_ in 0..nv {
+                                let s = cs.virt_indices[is_];
+                                let ubs = u_s[b * n_orb + s];
+                                if ubs != 0.0 {
+                                    let tt = t2_tilde.get(1, ia, ib, ir, is_);
+                                    if tt != 0.0 {
+                                        w_s += phase_f(cs.orbs[s].j - 0.5) * tt * ubs;
+                                    }
                                 }
                             }
-                        }
-                        if w_s != 0.0 {
-                            let pref = phase_f(oc.j + jb + jr + 1.5) * inv_d1;
-                            acc += pref * (-s1.coupling) * ucr * w_s;
+                            if w_s != 0.0 {
+                                let pref = phase_f(oc.j + jb + jr + 1.5) * inv_d1;
+                                acc += pref * (-coup) * ucr * w_s;
+                            }
                         }
                     }
                 }

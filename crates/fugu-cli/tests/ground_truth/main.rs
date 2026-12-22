@@ -308,12 +308,21 @@ fn test_ab_initio_score() {
     let elements = elements.as_deref().map(selection).transpose().unwrap().unwrap_or_default();
     let quantities = env::var("QUANTITY").ok();
     let quantities = quantities.as_deref().map(selection).transpose().unwrap().unwrap_or_default();
-    let l_max = env::var("L_MAX").map_or(2, |n| n.parse::<usize>().unwrap());
-    let n_virt = env::var("N_VIRT").map_or(2, |n| n.parse::<usize>().unwrap());
-    assert!(l_max >= 2 && n_virt >= 1, "EA benchmark requires l_max >= 2 and at least one FNO");
-    let exploratory = (l_max, n_virt) != (2, 2);
-    if exploratory {
+    let l_max_override = env::var("L_MAX").ok().map(|n| n.parse::<usize>().unwrap());
+    let n_virt_override = env::var("N_VIRT").ok().map(|n| n.parse::<usize>().unwrap());
+    let exploratory_override = l_max_override.is_some() || n_virt_override.is_some();
+    if let (Some(l_max), Some(n_virt)) = (l_max_override, n_virt_override) {
+        assert!(
+            l_max >= 2 && n_virt >= 1,
+            "ab initio benchmark requires l_max >= 2 and n_virt >= 1"
+        );
         out.push(format!("l{l_max}-nv{n_virt}"));
+    } else if exploratory_override {
+        out.push(format!(
+            "l{}-nv{}",
+            l_max_override.unwrap_or(ab_initio::DEFAULT_EA_L_MAX),
+            n_virt_override.unwrap_or(ab_initio::DEFAULT_EA_N_VIRT)
+        ));
     }
     if !quantities.is_empty() {
         out.push("partial");
@@ -323,28 +332,45 @@ fn test_ab_initio_score() {
     let mut plans = BTreeMap::new();
     let mut found = BTreeSet::new();
     for name in &elements {
-        assert!(manifest.contains_key(*name), "no EA targets for {name}");
+        assert!(manifest.contains_key(*name), "no ab initio targets for {name}");
     }
     for (element, targets) in manifest {
         if !elements.is_empty() && !elements.contains(element.as_str()) {
             continue;
         }
+        let (def_l, def_nv) = match targets.solver {
+            ab_initio::SolverKind::Ea | ab_initio::SolverKind::Hydrogen => {
+                (ab_initio::DEFAULT_EA_L_MAX, ab_initio::DEFAULT_EA_N_VIRT)
+            }
+            ab_initio::SolverKind::Dea => {
+                (ab_initio::DEFAULT_DEA_L_MAX, ab_initio::DEFAULT_DEA_N_VIRT)
+            }
+        };
+        let l_max = l_max_override.unwrap_or(def_l);
+        let n_virt = n_virt_override.unwrap_or(def_nv);
+        assert!(
+            l_max >= 2 && n_virt >= 1,
+            "ab initio benchmark requires l_max >= 2 and n_virt >= 1"
+        );
+        let exploratory = (l_max, n_virt) != (def_l, def_nv);
         let reference = read_json(&dir.join(format!("{element}.json"))).unwrap();
         let plan = targets.plan(&reference, &quantities, l_max, n_virt).unwrap();
         found.extend(plan.quantities().map(str::to_owned));
         if let Some(args) = plan.commands().first() {
+            let n_cmds = plan.commands().len();
             eprintln!(
-                "{element}: {} rows, fugu --json {}",
+                "{element} ({:?}): {} rows, {n_cmds} cmd(s), e.g. fugu --json {}",
+                targets.solver,
                 plan.quantities().count(),
                 args.join(" ")
             );
-            plans.insert(element, plan);
+            plans.insert(element, (plan, exploratory));
         }
     }
     for q in &quantities {
-        assert!(found.contains(*q), "no selected EA measurement for {q}");
+        assert!(found.contains(*q), "no selected ab initio measurement for {q}");
     }
-    assert!(!plans.is_empty(), "empty EA selection");
+    assert!(!plans.is_empty(), "empty ab initio selection");
     if preview {
         return;
     }
@@ -352,10 +378,10 @@ fn test_ab_initio_score() {
     let mut runner = Runner::new(true).unwrap();
     let mut cache = CommandCache::new();
     let mut errors = Vec::new();
-    for (element, plan) in plans {
+    for (element, (plan, exploratory)) in plans {
         let scores = plan
             .score(&exclusions, &mut cache, &mut |args| {
-                if runner.reuse {
+                if runner.reuse || args.first().map(String::as_str) != Some("dcb") {
                     runner.run(args)
                 } else {
                     let mut args = args.to_vec();
@@ -368,13 +394,12 @@ fn test_ab_initio_score() {
             assert!(
                 s.calc.is_some()
                     && !s.method.is_empty()
-                    && s.method.iter().all(|m| matches!(
-                        m,
-                        fugu::Method::EaEomCcsd | fugu::Method::EaCcsdResponse
-                    )),
-                "{}: missing or unexpected EA result {:?} {:?}",
+                    && s.e1_source.as_deref() != Some("stored_literature")
+                    && s.method.iter().all(|&m| ab_initio::is_pure_ab_initio_method(m)),
+                "{}: missing or non-ab-initio result {:?} e1_source={:?} {:?}",
                 s.id,
                 s.method,
+                s.e1_source,
                 s.message
             );
         }
