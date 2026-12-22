@@ -233,18 +233,31 @@ impl EaHProduct {
         self.vector(&bra, &self.core, FIELD)
     }
 
+    /// Stream `⟨L_i|H̄ Q(X_α R)⟩` for a single field vector without allocating a dense map.
+    pub(in crate::dcb::cc) fn apply_drive(&self, x: &[f64]) -> Vec<f64> {
+        assert_eq!(x.len(), self.dims[FIELD]);
+        assert!(self.fixed_ket || self.dims[RIGHT] == 0);
+        self.vector(&self.left, &weighted(&self.core, x), LEFT)
+    }
+
+    /// Stream `⟨L|H̄ Q(X_α R_i)⟩` for a fixed bra and single field vector without allocating a dense map.
+    pub(in crate::dcb::cc) fn apply_ket(&self, left: &[f64], x: &[f64]) -> Vec<f64> {
+        assert_eq!(left.len(), self.dims[LEFT]);
+        assert_eq!(x.len(), self.dims[FIELD]);
+        assert!(!self.fixed_ket);
+        let bra = weighted(&self.left, left);
+        self.vector(&bra, &weighted(&self.core, x), RIGHT)
+    }
+
     fn vector(&self, left: &Rows, field: &Rows, out: usize) -> Vec<f64> {
         let mut result = vec![0.; self.dims[out]];
         self.terms(left, field, &self.ket, |groups, d, b, k| {
             let values = timed!(
                 format_args!("ham panel {d:?}"),
-                if out == FIELD
-                    && d == (Diagram { vertex: Vertex::Scalar(1), left: 1, field: 1, right: 1 })
-                {
-                    quadruples::gradient(
+                if d == (Diagram { vertex: Vertex::Scalar(1), left: 1, field: 1, right: 1 }) {
+                    quadruples::apply(
                         [&left[1], &field[1], &self.ket[1], &self.h.scalar[1]],
-                        b,
-                        k,
+                        out,
                         result.len(),
                     )
                 } else {
@@ -259,14 +272,14 @@ impl EaHProduct {
     }
 
     /// ⟨L_i|H̄ Q(X_α R)⟩, reusable for either signed field at each frequency.
-    pub(super) fn into_drive(self) -> LinearMap {
+    pub(in crate::dcb::cc) fn into_drive(self) -> LinearMap {
         assert!(self.fixed_ket || self.dims[RIGHT] == 0);
         self.into_map(LEFT)
     }
 
     /// ⟨L|H̄ Q(X_α R_i)⟩ for a fixed bra. This orientation multiplies a
     /// driven attachment ket in the mixed derivative of the total energy.
-    pub(super) fn into_ket(mut self, left: &[f64]) -> LinearMap {
+    pub(in crate::dcb::cc) fn into_ket(mut self, left: &[f64]) -> LinearMap {
         assert_eq!(left.len(), self.dims[LEFT]);
         assert!(!self.fixed_ket);
         self.left = weighted(&self.left, left);
@@ -286,8 +299,14 @@ impl EaHProduct {
         if dims[0].saturating_mul(dims[1]) > cache_bytes / size_of::<f64>() {
             return LinearMap::Streaming(Box::new(self), ea);
         }
+        let quad_diag = Diagram { vertex: Vertex::Scalar(1), left: 1, field: 1, right: 1 };
+        let mut has_quad = false;
         let mut matrix = Mat::zeros(dims[0], dims[1]);
         self.terms(&self.left, &self.core, &self.ket, |groups, d, b, k| {
+            if d == quad_diag {
+                has_quad = true;
+                return;
+            }
             let rows = [&self.left[d.left], &self.core[d.field], &self.ket[d.right]];
             // A diagram occupies a rectangle of singles or doubles on each
             // open axis. Allocate and reduce only its active rectangle.
@@ -299,21 +318,37 @@ impl EaHProduct {
                 matrix.as_mut().submatrix_mut(offsets[0], offsets[1], shape[0], shape[1]);
             block += contribution * colmat::Scale(self.component);
         });
-        LinearMap::Dense(matrix)
+        let quad = has_quad.then(|| {
+            Box::new(quadruples::QuadrupleMap::new(
+                self.left,
+                self.core,
+                self.ket,
+                self.h.scalar.clone(),
+                ea,
+                dims[0],
+                self.component,
+            ))
+        });
+        LinearMap::Dense(matrix, quad)
     }
 }
 
-pub(super) enum LinearMap {
-    Dense(Mat<f64>),
+pub(in crate::dcb::cc) enum LinearMap {
+    Dense(Mat<f64>, Option<Box<quadruples::QuadrupleMap>>),
     Streaming(Box<EaHProduct>, usize),
 }
 
 impl LinearMap {
-    pub(super) fn apply(&self, x: &[f64]) -> Vec<f64> {
+    pub(in crate::dcb::cc) fn apply(&self, x: &[f64]) -> Vec<f64> {
         match self {
-            Self::Dense(m) => {
+            Self::Dense(m, quad) => {
                 assert_eq!(m.ncols(), x.len());
-                matvec(m, &Col::from_fn(x.len(), |i| x[i])).iter().copied().collect()
+                let mut out: Vec<f64> =
+                    matvec(m, &Col::from_fn(x.len(), |i| x[i])).iter().copied().collect();
+                if let Some(q) = quad {
+                    q.apply(x, &mut out);
+                }
+                out
             }
             Self::Streaming(p, ea) => {
                 assert_eq!(p.dims[FIELD], x.len());

@@ -2318,42 +2318,43 @@ impl T1CoulombFactors {
             })
             .unzip();
 
-        // Optional T1-dressed signed rank-one channel (e.g. lambda * p_i . p_j SMS)
+        // Optional T1-dressed signed rank-one channel (e.g. nonrel SMS or relativistic Shabaev recoil)
         let signed_k1 = cs.signed_k1.as_ref().map(|src| {
-            let mut u1 = vec![0.0; n_orb * n_orb];
-            for p in 0..n_orb {
-                for q in 0..n_orb {
-                    u1[p * n_orb + q] = src.reduced_me(p, q);
-                }
-            }
-            for &m in &cs.virt_indices {
-                let pairs = &t1_by_virt[m];
-                if pairs.is_empty() {
-                    continue;
-                }
-                for q in 0..n_orb {
-                    let mut val = u1[m * n_orb + q];
-                    for &(c, tmc) in pairs {
-                        val -= tmc * src.reduced_me(c, q);
+            let terms: Vec<(f64, Vec<f64>)> = src
+                .terms()
+                .map(|(coup, u_src)| {
+                    let mut u1 = u_src.to_vec();
+                    for &m in &cs.virt_indices {
+                        let pairs = &t1_by_virt[m];
+                        if pairs.is_empty() {
+                            continue;
+                        }
+                        for q in 0..n_orb {
+                            let mut val = u1[m * n_orb + q];
+                            for &(c, tmc) in pairs {
+                                val -= tmc * u_src[c * n_orb + q];
+                            }
+                            u1[m * n_orb + q] = val;
+                        }
                     }
-                    u1[m * n_orb + q] = val;
-                }
-            }
-            let mut u2 = u1.clone();
-            for p in 0..n_orb {
-                for &a in &cs.core_indices {
-                    let pairs = &t1_by_core[a];
-                    if pairs.is_empty() {
-                        continue;
+                    let mut u2 = u1.clone();
+                    for p in 0..n_orb {
+                        for &a in &cs.core_indices {
+                            let pairs = &t1_by_core[a];
+                            if pairs.is_empty() {
+                                continue;
+                            }
+                            let mut val = u2[p * n_orb + a];
+                            for &(r, tra) in pairs {
+                                val += tra * u1[p * n_orb + r];
+                            }
+                            u2[p * n_orb + a] = val;
+                        }
                     }
-                    let mut val = u2[p * n_orb + a];
-                    for &(r, tra) in pairs {
-                        val += tra * u1[p * n_orb + r];
-                    }
-                    u2[p * n_orb + a] = val;
-                }
-            }
-            crate::dcb::sms::SignedRankOneChannel::new(src.coupling, n_orb, u2)
+                    (coup, u2)
+                })
+                .collect();
+            crate::dcb::sms::SignedRankOneChannel::from_terms(n_orb, terms)
         });
 
         Self {

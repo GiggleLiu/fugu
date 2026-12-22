@@ -46,12 +46,27 @@ pub fn build_nms_channel_matrix(
     m_nuc_me: f64,
     mode: RecoilMode,
 ) -> Mat<f64> {
+    if m_nuc_me <= 0.0 {
+        return Mat::zeros(basis.n_dim, basis.n_dim);
+    }
+    build_nms_channel_matrix_with_lambda(grid, basis, z, 1.0 / m_nuc_me, mode)
+}
+
+/// Signed-coupling variant of [`build_nms_channel_matrix`] with `lambda = 1 / M_nuc_me`
+/// (supports negative `lambda` for central finite-field mass-shift derivatives).
+pub fn build_nms_channel_matrix_with_lambda(
+    grid: &BSplineGrid,
+    basis: &DkbChannelBasis,
+    z: u32,
+    lambda: f64,
+    mode: RecoilMode,
+) -> Mat<f64> {
     let n = basis.n_dim;
     let mut out = Mat::zeros(n, n);
-    if mode == RecoilMode::None || m_nuc_me <= 0.0 {
+    if mode == RecoilMode::None || lambda == 0.0 {
         return out;
     }
-    let pref = 0.5 / m_nuc_me;
+    let pref = 0.5 * lambda;
     let rel = mode == RecoilMode::RelativisticShabaev;
     let alpha_z = z as f64 / C_AU;
     let kappa = basis.kappa as f64;
@@ -102,75 +117,202 @@ pub fn build_closed_shell_recoil_exchange(
     m_nuc_me: f64,
     mode: RecoilMode,
 ) -> Mat<f64> {
-    if mode == RecoilMode::None || m_nuc_me <= 0.0 || core_orbitals.is_empty() {
+    if m_nuc_me <= 0.0 {
+        return Mat::zeros(basis.n_dim, basis.n_dim);
+    }
+    build_closed_shell_recoil_exchange_with_lambda(
+        grid,
+        basis,
+        core_orbitals,
+        z,
+        1.0 / m_nuc_me,
+        mode,
+    )
+}
+
+/// Signed-coupling variant of [`build_closed_shell_recoil_exchange`] with `lambda = 1 / M_nuc_me`
+/// (supports negative `lambda` for central finite-field mass-shift derivatives).
+pub fn build_closed_shell_recoil_exchange_with_lambda(
+    grid: &BSplineGrid,
+    basis: &DkbChannelBasis,
+    core_orbitals: &[DiracSpinor],
+    z: u32,
+    lambda: f64,
+    mode: RecoilMode,
+) -> Mat<f64> {
+    if mode == RecoilMode::None || lambda == 0.0 || core_orbitals.is_empty() {
         return Mat::zeros(basis.n_dim, basis.n_dim);
     }
     if mode == RecoilMode::Nonrelativistic {
-        return build_closed_shell_sms_exchange(grid, basis, core_orbitals, 1.0 / m_nuc_me);
+        return build_closed_shell_sms_exchange(grid, basis, core_orbitals, lambda);
     }
-    recoil_exchange(grid, basis, core_orbitals, 1.0 / m_nuc_me, Some(z))
+    recoil_exchange(grid, basis, core_orbitals, lambda, Some(z))
 }
 
 /// Opt-in signed rank-one two-body channel in the `CoulombSpace::x_k` convention:
-///   `X_1(a b; c d) = coupling * reduced[a, c] * reduced[b, d]`
-///   `Y_1(a b; c d) = -coupling * reduced[a, c] * reduced[b, d]`
+///   `X_1(a b; c d) = sum_t coupling_t * reduced_t[a, c] * reduced_t[b, d]`
+///   `Y_1(a b; c d) = -X_1(a b; c d)`
 ///
-/// Storing `coupling` as an explicit signed scalar keeps negative couplings intact, respects
-/// anti-Hermitian factors (`<c || nabla || a> = -(-1)^{j_a - j_c} <a || nabla || c>`), and leaves
-/// bare Coulomb integrals unchanged when `coupling == 0.0`.
+/// Storing each `coupling_t` as an explicit signed scalar keeps negative couplings intact,
+/// respects anti-Hermitian factors (`<c || u || a> = -(-1)^{j_a - j_c} <a || u || c>`), supports
+/// multi-term relativistic Shabaev recoil without touching `CoulombSpace::b_tensors`, and leaves
+/// bare Coulomb integrals unchanged when empty or all couplings are zero.
 #[derive(Debug, Clone)]
 pub struct SignedRankOneChannel {
-    /// Signed coupling scalar (`0.0` disables the channel identically).
+    /// Signed coupling scalar of the primary term (`0.0` disables the primary term).
     pub coupling: f64,
     /// Number of orbitals `n_orb` matching `CoulombSpace::n_orb()`.
     pub(super) n_orb: usize,
-    /// Flat `n_orb * n_orb` reduced rank-1 matrix elements `u[a * n_orb + c]`.
+    /// Flat `n_orb * n_orb` reduced rank-1 matrix elements `u[a * n_orb + c]` of the primary term.
     reduced: std::sync::Arc<[f64]>,
+    /// Optional additional signed rank-1 terms (e.g. relativistic Shabaev `D/2` subtraction).
+    extra: Vec<(f64, std::sync::Arc<[f64]>)>,
 }
 
 impl SignedRankOneChannel {
-    /// Construct a signed rank-one channel from a flat `n_orb * n_orb` reduced matrix-element table.
+    /// Construct a single-term signed rank-one channel from a flat `n_orb * n_orb` table.
     pub fn new(coupling: f64, n_orb: usize, reduced: Vec<f64>) -> Self {
         assert_eq!(reduced.len(), n_orb * n_orb, "reduced table length must be n_orb * n_orb");
-        Self { coupling, n_orb, reduced: reduced.into() }
+        Self { coupling, n_orb, reduced: reduced.into(), extra: Vec::new() }
     }
 
-    /// Return a copy of this channel with a new signed `coupling` (reusing `reduced`).
+    /// Construct a multi-term signed rank-one channel (must contain at least one term).
+    pub fn from_terms(n_orb: usize, mut terms: Vec<(f64, Vec<f64>)>) -> Self {
+        assert!(!terms.is_empty(), "SignedRankOneChannel::from_terms requires at least one term");
+        for (_, u) in &terms {
+            assert_eq!(u.len(), n_orb * n_orb, "reduced table length must be n_orb * n_orb");
+        }
+        let (coupling, first) = terms.remove(0);
+        let extra = terms.into_iter().map(|(c, u)| (c, u.into())).collect();
+        Self { coupling, n_orb, reduced: first.into(), extra }
+    }
+
+    /// Iterate over every `(coupling_t, reduced_t)` term in this channel.
+    #[inline]
+    pub fn terms(&self) -> impl Iterator<Item = (f64, &[f64])> {
+        std::iter::once((self.coupling, &*self.reduced))
+            .chain(self.extra.iter().map(|(c, u)| (*c, &**u)))
+    }
+
+    /// Return a copy of this channel with all term couplings scaled by `new_coupling / self.coupling`,
+    /// or replacing the primary term coupling directly for single-term channels.
     pub fn with_coupling(&self, coupling: f64) -> Self {
-        Self { coupling, n_orb: self.n_orb, reduced: self.reduced.clone() }
+        if self.extra.is_empty() {
+            return Self {
+                coupling,
+                n_orb: self.n_orb,
+                reduced: self.reduced.clone(),
+                extra: Vec::new(),
+            };
+        }
+        assert!(self.coupling != 0.0, "cannot rescale multi-term channel with zero base coupling");
+        let scale = coupling / self.coupling;
+        Self {
+            coupling,
+            n_orb: self.n_orb,
+            reduced: self.reduced.clone(),
+            extra: self.extra.iter().map(|(c, u)| (c * scale, u.clone())).collect(),
+        }
     }
 
-    /// True iff the signed coupling is identically zero.
+    /// True iff every signed coupling in this channel is identically zero.
     #[inline]
     pub fn is_zero(&self) -> bool {
-        self.coupling == 0.0
+        self.coupling == 0.0 && self.extra.iter().all(|(c, _)| *c == 0.0)
     }
 
-    /// Stored reduced rank-one matrix element `u(a, c)`.
+    /// Stored reduced rank-one matrix element `u(a, c)` of the primary term.
     #[inline]
     pub fn reduced_me(&self, a: usize, c: usize) -> f64 {
         self.reduced[a * self.n_orb + c]
     }
 
     /// Reduced multipole integral `X_k(a b; c d)` in the `CoulombSpace::x_k` convention
-    /// (nonzero only for `k == 1` and `coupling != 0.0`).
+    /// (nonzero only for `k == 1` and non-zero coupling).
     #[inline]
     pub fn x_k(&self, k: usize, a: usize, b: usize, c: usize, d: usize) -> f64 {
-        if k != 1 || self.coupling == 0.0 {
+        if k != 1 || self.is_zero() {
             return 0.0;
         }
-        self.coupling * self.reduced_me(a, c) * self.reduced_me(b, d)
+        let n = self.n_orb;
+        let ac = a * n + c;
+        let bd = b * n + d;
+        self.terms().map(|(coup, u)| coup * u[ac] * u[bd]).sum()
     }
 
     /// Reduced multipole integral `Y_1(a b; c d) = (-1)^1 X_1(a b; c d)` in the `GauntSpace` /
     /// `jj`-coupled convention.
     #[inline]
     pub fn y_1(&self, a: usize, b: usize, c: usize, d: usize) -> f64 {
-        if self.coupling == 0.0 {
-            return 0.0;
-        }
-        -self.coupling * self.reduced_me(a, c) * self.reduced_me(b, d)
+        -self.x_k(1, a, b, c, d)
     }
+}
+
+/// Build the exact signed two-body rank-one recoil channel matching `CoulombSpace`'s
+/// `RecoilMode::Nonrelativistic` or `RecoilMode::RelativisticShabaev` convention:
+///   - `Nonrelativistic`: `X_1 = +lambda * p_{ac} p_{bd}`
+///   - `RelativisticShabaev`: `X_1 = +lambda * (p - D/2)_{ac}(p - D/2)_{bd} - lambda * (D/2)_{ac}(D/2)_{bd}`
+pub fn build_signed_recoil_channel(
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+    mode: RecoilMode,
+    lambda: f64,
+) -> Option<SignedRankOneChannel> {
+    if mode == RecoilMode::None || lambda == 0.0 {
+        return None;
+    }
+    let n_orb = cs.orbs.len();
+    let mut spinors = Vec::with_capacity(n_orb);
+    for o in &cs.orbs {
+        let spinor = if o.is_core {
+            df.core_orbitals.iter().find(|c| c.n == o.n && c.kappa == o.kappa)?
+        } else {
+            df.spectrum.get(&o.kappa)?.iter().find(|s| s.n == o.n)?
+        };
+        if spinor.p != o.p || spinor.q != o.q {
+            return None;
+        }
+        spinors.push(spinor);
+    }
+    let rel = mode == RecoilMode::RelativisticShabaev;
+    let mut u_neg = vec![0.0_f64; n_orb * n_orb];
+    let mut u_pos = if rel { vec![0.0_f64; n_orb * n_orb] } else { Vec::new() };
+    for a in 0..n_orb {
+        let oa = &cs.orbs[a];
+        let sa: RecoilSpinor<'_> = spinors[a].into();
+        for c in (a + 1)..n_orb {
+            let oc = &cs.orbs[c];
+            if (oa.l + oc.l).is_multiple_of(2)
+                || (oa.j - oc.j).abs() > 1.0 + 1e-9
+                || oa.j + oc.j < 1.0 - 1e-9
+            {
+                continue;
+            }
+            let sc: RecoilSpinor<'_> = spinors[c].into();
+            let ph = crate::angular::phase_f(oa.j - oc.j);
+            let p = 0.5
+                * (reduced_nabla_slices(&df.grid, sa, sc)
+                    - ph * reduced_nabla_slices(&df.grid, sc, sa));
+            let half_d = if rel {
+                0.25 * (reduced_shabaev_d_slices(&df.grid, df.cfg.z, sa, sc)
+                    - ph * reduced_shabaev_d_slices(&df.grid, df.cfg.z, sc, sa))
+            } else {
+                0.0
+            };
+            let neg = p - half_d;
+            u_neg[a * n_orb + c] = neg;
+            u_neg[c * n_orb + a] = -ph * neg;
+            if rel {
+                u_pos[a * n_orb + c] = half_d;
+                u_pos[c * n_orb + a] = -ph * half_d;
+            }
+        }
+    }
+    let mut terms = vec![(lambda, u_neg)];
+    if rel {
+        terms.push((-lambda, u_pos));
+    }
+    Some(SignedRankOneChannel::from_terms(n_orb, terms))
 }
 
 /// One-body closed-shell SMS exchange selection preventing double counting between the signed

@@ -1064,3 +1064,148 @@ fn test_recoil_preserves_dkb_electron_branch_on_fine_grid() {
         assert_eq!(count(&basis_finite, &h_finite), count(&basis_bare, &h_bare));
     }
 }
+
+#[test]
+fn test_signed_relativistic_shabaev_recoil_matches_positive_mass_space() {
+    use crate::dcb::all_order::{solve_ccsd_core, solve_ccsd_valence};
+    use crate::dcb::cc::ea::EaHamiltonian;
+
+    // 1. Positive-mass equivalence at exact nuclear mass `lambda = 1 / M_nuc_me`.
+    let mut cfg_pos = DcbConfig::coulomb_only(3, Some(7), 1);
+    cfg_pos.r_max = 24.0;
+    cfg_pos.n_spans = 16;
+    cfg_pos.l_max = 1;
+    cfg_pos.recoil_mode = RecoilMode::RelativisticShabaev;
+    cfg_pos.recoil_in_scf = true;
+    let m_me = sms_nuclear_mass_me(cfg_pos.nuclear_mass_amu, cfg_pos.z);
+    let lam = 1.0 / m_me;
+
+    let mut cfg_base = cfg_pos.clone();
+    cfg_base.recoil_mode = RecoilMode::None;
+    cfg_base.recoil_in_scf = false;
+
+    let first_knot = (0.3 * cfg_pos.nuclear.radius_scale_bohr()).clamp(1.0e-6, 1.0e-3);
+    let grid = BSplineGrid::new_sinh(
+        cfg_pos.r_max,
+        cfg_pos.n_spans,
+        cfg_pos.order_k,
+        cfg_pos.n_gauss,
+        first_knot,
+    );
+    let df_pos = DiracFockAtom::solve_on_grid(cfg_pos, grid.clone());
+    let df_sgn = DiracFockAtom::solve_on_grid_with_recoil(
+        cfg_base.clone(),
+        grid.clone(),
+        RecoilMode::RelativisticShabaev,
+        lam,
+    );
+    assert!(df_pos.scf_converged && df_sgn.scf_converged);
+
+    for (a, b) in df_pos.core_orbitals.iter().zip(&df_sgn.core_orbitals) {
+        assert!((a.energy_au - b.energy_au).abs() < 1e-13, "core DF eps mismatch");
+    }
+    for (&kap, sp_pos) in &df_pos.spectrum {
+        let sp_sgn = &df_sgn.spectrum[&kap];
+        for (a, b) in sp_pos.iter().zip(sp_sgn).take(6) {
+            assert!((a.energy_au - b.energy_au).abs() < 1e-12, "virt DF eps mismatch kap={kap}");
+        }
+    }
+
+    let lcc = LccsdConfig {
+        l_max: 1,
+        n_virt_per_kappa: 4,
+        k_max: 2,
+        kernel_rank_tol: 1e-12,
+        max_iters: 120,
+        tol: 1e-12,
+        ..Default::default()
+    };
+    let lcc_pos = LccsdConfig {
+        recoil_mode: RecoilMode::RelativisticShabaev,
+        recoil_mass_me: m_me,
+        ..lcc.clone()
+    };
+    let cs_pos = CoulombSpace::build(&df_pos, &lcc_pos);
+    let cs_sgn = CoulombSpace::build(&df_sgn, &lcc)
+        .with_recoil(&df_sgn, RecoilMode::RelativisticShabaev, lam)
+        .unwrap();
+
+    // Check reduced two-body integrals X_1 match identically.
+    let n_orb = cs_pos.n_orb();
+    let mut max_x1 = 0.0_f64;
+    for a in 0..n_orb {
+        for b in 0..n_orb {
+            for c in 0..n_orb {
+                for d in 0..n_orb {
+                    let diff = (cs_pos.x_k(1, a, b, c, d) - cs_sgn.x_k(1, a, b, c, d)).abs();
+                    max_x1 = max_x1.max(diff);
+                }
+            }
+        }
+    }
+    assert!(max_x1 < 1e-12, "Shabaev X_1 mismatch {max_x1:e}");
+
+    let cc_pos = solve_ccsd_core(&cs_pos, &lcc);
+    let cc_sgn = solve_ccsd_core(&cs_sgn, &lcc);
+    assert!(cc_pos.is_converged() && cc_sgn.is_converged());
+    assert!(
+        (cc_pos.e_corr_core_au - cc_sgn.e_corr_core_au).abs() < 1e-11,
+        "core corr mismatch: {} vs {}",
+        cc_pos.e_corr_core_au,
+        cc_sgn.e_corr_core_au
+    );
+
+    let ea_pos = EaHamiltonian::new(&cs_pos, &cc_pos, -1).unwrap();
+    let ea_sgn = EaHamiltonian::new(&cs_sgn, &cc_sgn, -1).unwrap();
+    for kap in [-1i32, 1] {
+        let i_pos = cs_pos.lowest_valence_idx(kap).unwrap();
+        let i_sgn = cs_sgn.lowest_valence_idx(kap).unwrap();
+        let v_pos = solve_ccsd_valence(&cs_pos, &cc_pos, i_pos, &lcc);
+        let v_sgn = solve_ccsd_valence(&cs_sgn, &cc_sgn, i_sgn, &lcc);
+        let r_pos = ea_pos.with_symmetry(kap).unwrap().root(&v_pos).unwrap();
+        let r_sgn = ea_sgn.with_symmetry(kap).unwrap().root(&v_sgn).unwrap();
+        assert!(
+            (r_pos.energy - r_sgn.energy).abs() < 1e-11,
+            "EA root kap={kap} mismatch: {} vs {}",
+            r_pos.energy,
+            r_sgn.energy
+        );
+    }
+
+    // 2. Central finite-field smoothness across ±h and ±h/2.
+    let eval_2s_2p = |l_val: f64| -> f64 {
+        let df = DiracFockAtom::solve_on_grid_with_recoil(
+            cfg_base.clone(),
+            grid.clone(),
+            RecoilMode::RelativisticShabaev,
+            l_val,
+        );
+        let cs = CoulombSpace::build(&df, &lcc)
+            .with_recoil(&df, RecoilMode::RelativisticShabaev, l_val)
+            .unwrap();
+        let cc = solve_ccsd_core(&cs, &lcc);
+        let i_s = cs.lowest_valence_idx(-1).unwrap();
+        let i_p = cs.lowest_valence_idx(1).unwrap();
+        let vs = solve_ccsd_valence(&cs, &cc, i_s, &lcc);
+        let vp = solve_ccsd_valence(&cs, &cc, i_p, &lcc);
+        let ea = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+        let es = ea.root(&vs).unwrap().energy;
+        let ep = ea.with_symmetry(1).unwrap().root(&vp).unwrap().energy;
+        ep - es
+    };
+    let h = 1.0e-4;
+    let e0 = eval_2s_2p(0.0);
+    let ep = eval_2s_2p(h);
+    let em = eval_2s_2p(-h);
+    let ehp = eval_2s_2p(0.5 * h);
+    let ehm = eval_2s_2p(-0.5 * h);
+    let slope_full = (ep - em) / (2.0 * h);
+    let slope_half = (ehp - ehm) / h;
+    let rel_step = (slope_full - slope_half).abs() / slope_full.abs();
+    // Direct eigenvalue subtraction with `kernel_rank_tol = 1e-12` introduces ~5e-5 step noise
+    // at `h = 1e-4`, well below `isotope_shift::check_step_halving`'s 1e-2 gate.
+    assert!(rel_step < 1e-4, "central FF slope mismatch {rel_step:e}");
+    let parity_err = ((ep + em - 2.0 * e0).abs()) / (ep - em).abs();
+    assert!(parity_err < 1e-4, "unexpected quadratic/parity asymmetry {parity_err:e}");
+    assert!(slope_full < 0.0, "expected negative d(E_2p - E_2s)/d(lambda), got {slope_full}");
+}

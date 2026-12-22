@@ -925,3 +925,441 @@ fn test_spherical_ea_triples_matches_magnetic_with_sms() {
     }
     assert!(shifted);
 }
+
+fn check_ea_triples_relax_oracle(z: u32, mass: u32, active_electrons: u32) {
+    use crate::dcb::all_order::solve_ccsd_valence;
+    use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
+    use crate::dcb::cc::ea::{EaHRows, EaHamiltonian};
+    use crate::dcb::cc::sector_2p2h::Sector;
+    use crate::dcb::cc::triples::CoreTriples;
+    use crate::dcb::hyperfine::{
+        reduced_e2_hfs_matrix, reduced_m1_matrix, NuclearMagnetizationModel, NuclearQuadrupoleModel,
+    };
+
+    let (df, cs, cc, cfg) = super::ea::fixture(z, mass);
+    let o = Oracle::new(&cs, &cc);
+    assert_eq!(o.reference.count_ones(), active_electrons);
+    let ground = Ground::new(&cs, &o);
+    let ops: Vec<_> =
+        ground.sdt.iter().map(|&i| StringOp::new(o.reference, ground.even.dets[i])).collect();
+    let (t3, dt) = ground.ground_amplitudes();
+    let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let core = CoreTriples::new(base.hbar.clone()).unwrap();
+    let scalar = Sector::build(base.hbar.clone(), 0, 0);
+    let ea_rows = std::sync::Arc::new(EaHRows::new(&base.hbar));
+    let m1 = reduced_m1_matrix(&df, &cs, NuclearMagnetizationModel::Point);
+    let e2 = reduced_e2_hfs_matrix(&df, &cs, NuclearQuadrupoleModel::Point);
+
+    let mut failures = Vec::new();
+    for kappa in [-1, 1, -2] {
+        let sector = base.with_symmetry(kappa).unwrap();
+        let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(kappa).unwrap(), &cfg);
+        let root = sector.root(&val).unwrap();
+        let parity = (l_from_kappa(kappa) % 2) as u8;
+        let dets = electron_determinants(&cs, &o, active_electrons + 1, 1, Some(parity), u32::MAX);
+        let block = DeterminantBlock::new(&cs, &o, dets, &ops);
+        let h = block.similarity(&ground.ccsd);
+        let u = super::ea::coupled_columns(&o, &block.dets, &sector);
+        let l = mul_vec(&u, &root.left);
+        let r = mul_vec(&u, &root.right);
+        let hl = mul_vec(&h.transpose().to_owned(), &l);
+        let hr = mul_vec(&h, &r);
+        let n_det = block.dets.len();
+
+        let mut star_ref = 0.0;
+        let mut norm3_ref = 0.0;
+        let mut l3 = vec![0.0; n_det];
+        let mut r3 = vec![0.0; n_det];
+        for i in 0..n_det {
+            if block.rank[i] == 2 {
+                let d = root.energy - block.gap[i];
+                l3[i] = hl[i] / d;
+                r3[i] = hr[i] / d;
+                star_ref += hl[i] * r3[i];
+                norm3_ref += l3[i] * r3[i];
+            }
+        }
+        let h_r3 = mul_vec(&h, &r3);
+        let ht_l3 = mul_vec(&h.transpose().to_owned(), &l3);
+        let rhs_r_star_ref = mul_vec(&u.transpose().to_owned(), &h_r3);
+        let rhs_l_star_ref = mul_vec(&u.transpose().to_owned(), &ht_l3);
+        let comm_t3 = commutator(&h, &block.cluster(&t3));
+        let comm_dt = commutator(&h, &block.cluster(&dt));
+        let rhs_r_direct_ref = mul_vec(&u.transpose().to_owned(), &mul_vec(&comm_t3, &r));
+        let rhs_l_direct_ref =
+            mul_vec(&u.transpose().to_owned(), &mul_vec(&comm_t3.transpose().to_owned(), &l));
+        let rhs_r_relax_ref = mul_vec(&u.transpose().to_owned(), &mul_vec(&comm_dt, &r));
+        let rhs_l_relax_ref =
+            mul_vec(&u.transpose().to_owned(), &mul_vec(&comm_dt.transpose().to_owned(), &l));
+
+        let rel =
+            sector.triples_relaxation_with_core_and_relax(&root, &core, &scalar, &ea_rows).unwrap();
+        let max_err = |a: &[f64], b: &[f64]| {
+            a.iter().zip(b).map(|(x, y)| (x - y).abs()).fold(0.0_f64, f64::max)
+        };
+        let e_star = (rel.star - star_ref).abs();
+        let e_norm3 = (rel.norm_3 - norm3_ref).abs();
+        let e_rr_s = max_err(&rel.rhs_r_star, &rhs_r_star_ref);
+        let e_rl_s = max_err(&rel.rhs_l_star, &rhs_l_star_ref);
+        let e_rr_d = max_err(&rel.rhs_r_direct, &rhs_r_direct_ref);
+        let e_rl_d = max_err(&rel.rhs_l_direct, &rhs_l_direct_ref);
+        let e_rr_x = max_err(&rel.rhs_r_relax, &rhs_r_relax_ref);
+        let e_rl_x = max_err(&rel.rhs_l_relax, &rhs_l_relax_ref);
+        let check_res = |got: &[f64], rhs: &[f64], transpose: bool| -> f64 {
+            let proj = |x: &[f64]| -> Vec<f64> {
+                let (ket, bra) =
+                    if transpose { (&root.left, &root.right) } else { (&root.right, &root.left) };
+                let ov = x.iter().zip(bra).map(|(a, b)| a * b).sum::<f64>();
+                x.iter().zip(ket).map(|(a, b)| a - ov * b).collect()
+            };
+            let mut hv = if transpose { sector.apply_transpose(got) } else { sector.apply(got) };
+            for (y, &x) in hv.iter_mut().zip(got) {
+                *y -= root.energy * x;
+            }
+            let lhs = proj(&hv);
+            let target = proj(rhs);
+            lhs.iter().zip(&target).map(|(a, b)| (a + b).abs()).fold(0.0_f64, f64::max)
+        };
+        let rhs_r_tot: Vec<f64> = rel
+            .rhs_r_star
+            .iter()
+            .zip(&rel.rhs_r_direct)
+            .zip(&rel.rhs_r_relax)
+            .map(|((a, b), c)| a + b + c)
+            .collect();
+        let rhs_l_tot: Vec<f64> = rel
+            .rhs_l_star
+            .iter()
+            .zip(&rel.rhs_l_direct)
+            .zip(&rel.rhs_l_relax)
+            .map(|((a, b), c)| a + b + c)
+            .collect();
+        let e_dr = check_res(&rel.delta_r, &rhs_r_tot, false);
+        let e_dl = check_res(&rel.delta_l, &rhs_l_tot, true);
+        eprintln!(
+            "Z={z} kap={kappa}: star={e_star:.2e} norm3={e_norm3:.2e} (ref={norm3_ref:.4e}) rr=[{e_rr_s:.2e},{e_rr_d:.2e},{e_rr_x:.2e}] rl=[{e_rl_s:.2e},{e_rl_d:.2e},{e_rl_x:.2e}] res=[{e_dr:.2e},{e_dl:.2e}]"
+        );
+        for (lbl, e, tol) in [
+            ("star", e_star, 1e-13),
+            ("norm3", e_norm3, 1e-13),
+            ("rr_star", e_rr_s, 1e-12),
+            ("rl_star", e_rl_s, 1e-12),
+            ("rr_direct", e_rr_d, 1e-12),
+            ("rl_direct", e_rl_d, 1e-12),
+            ("rr_relax", e_rr_x, 1e-12),
+            ("rl_relax", e_rl_x, 1e-12),
+            ("res_r", e_dr, 1e-11),
+            ("res_l", e_dl, 1e-11),
+        ] {
+            if e > tol {
+                failures.push(format!("Z={z} kap={kappa} {lbl}={e:.3e}"));
+            }
+        }
+
+        let j = j_from_kappa(kappa);
+        for (rank, mat, name) in [(1usize, &m1, "M1"), (2usize, &e2, "E2")] {
+            if rank == 2 && j < 1.0 {
+                continue;
+            }
+            let factor = (-1.0_f64).powi((j - 0.5).round() as i32)
+                * crate::angular::wigner3j(j, rank as f64, j, -0.5, 0.0, 0.5);
+            let o_z = rank_tensor(&cs, &o, rank, mat);
+            let o_det = bare_matrix(&block.dets, &block.dets, &o_z, 0.0);
+            let obar_from_t = |t_vec: &[f64]| {
+                let t = block.cluster(t_vec);
+                let n = block.dets.len();
+                let mut pos = Mat::identity(n, n);
+                let mut neg = pos.clone();
+                let mut pow = pos.clone();
+                let mut fact = 1.0;
+                for kk in 1..=*block.rank.iter().max().unwrap() {
+                    pow = matmul(&pow, &t);
+                    fact *= f64::from(kk);
+                    axpy_mat(&mut pos, 1.0 / fact, &pow);
+                    axpy_mat(&mut neg, (-1.0_f64).powi(kk as i32) / fact, &pow);
+                }
+                matmul(&neg, &matmul(&o_det, &pos))
+            };
+            let obar_det = obar_from_t(&ground.ccsd);
+            let t1_only: Vec<f64> = ground
+                .ccsd
+                .iter()
+                .zip(&ground.sdt)
+                .map(|(&v, &idx)| if ground.even.rank[idx] == 1 { v } else { 0.0 })
+                .collect();
+            let obar_t1_det = obar_from_t(&t1_only);
+            let z_op = crate::dcb::cc::dipole::dressed(&cs, &cc, mat);
+            let l2_det: Vec<f64> =
+                (0..n_det).map(|i| if block.rank[i] == 1 { l[i] } else { 0.0 }).collect();
+            let r2_det: Vec<f64> =
+                (0..n_det).map(|i| if block.rank[i] == 1 { r[i] } else { 0.0 }).collect();
+            let o_pp: Vec<_> = o_z
+                .iter()
+                .filter(|(t, _)| {
+                    matches!(t, Term::One(p, q) if !cs.orbs[o.orbitals[*p].radial].is_core && !cs.orbs[o.orbitals[*q].radial].is_core)
+                })
+                .cloned()
+                .collect();
+            let o_hh: Vec<_> = o_z
+                .iter()
+                .filter(|(t, _)| {
+                    matches!(t, Term::One(p, q) if cs.orbs[o.orbitals[*p].radial].is_core && cs.orbs[o.orbitals[*q].radial].is_core)
+                })
+                .cloned()
+                .collect();
+            let d_pp =
+                inner(&l3, &mul_vec(&bare_matrix(&block.dets, &block.dets, &o_pp, 0.0), &r3))
+                    / factor;
+            let d_hh =
+                inner(&l3, &mul_vec(&bare_matrix(&block.dets, &block.dets, &o_hh, 0.0), &r3))
+                    / factor;
+            let d_ov = inner(&l2_det, &mul_vec(&obar_det, &r3)) / factor;
+            let d_vo_t1 = inner(&l3, &mul_vec(&obar_t1_det, &r2_det)) / factor;
+            let d_vo_full = inner(&l3, &mul_vec(&obar_det, &r2_det)) / factor;
+            let n_o = cs.orbs.len();
+            let got_pp: f64 =
+                rel.gamma_3p2h_pp[rank - 1].iter().zip(mat.iter()).map(|(a, b)| a * b).sum();
+            let got_hh: f64 =
+                rel.gamma_3p2h_hh[rank - 1].iter().zip(mat.iter()).map(|(a, b)| a * b).sum();
+            let mut got_ov = 0.0;
+            let mut got_vo = 0.0;
+            for p in 0..n_o {
+                for q in 0..n_o {
+                    let zv = z_op[(p, q)];
+                    got_ov += rel.gamma_3p2h_ov[rank - 1][p * n_o + q] * zv;
+                    got_vo += rel.gamma_3p2h_vo[rank - 1][p * n_o + q] * zv;
+                }
+            }
+            eprintln!(
+                "  {name}: pp err={:.2e} | hh err={:.2e} | ov ref={d_ov:+.6e} got={got_ov:+.6e} err={:.2e} | vo_t1 ref={d_vo_t1:+.6e} got={got_vo:+.6e} err={:.2e} (full-t1={:.2e})",
+                (got_pp - d_pp).abs(),
+                (got_hh - d_hh).abs(),
+                (got_ov - d_ov).abs(),
+                (got_vo - d_vo_t1).abs(),
+                (d_vo_full - d_vo_t1).abs(),
+            );
+            for (lbl, g, rf) in [
+                ("pp", got_pp, d_pp),
+                ("hh", got_hh, d_hh),
+                ("ov", got_ov, d_ov),
+                ("vo", got_vo, d_vo_t1),
+            ] {
+                if (g - rf).abs() > 1e-12 {
+                    failures
+                        .push(format!("Z={z} kap={kappa} {name} {lbl} ref={rf:.6e} got={g:.6e}"));
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "EaTriplesRelaxation oracle failures:\n{}", failures.join("\n"));
+}
+
+#[test]
+fn test_li7_ea_triples_relaxation_matches_determinants() {
+    check_ea_triples_relax_oracle(3, 7, 2);
+}
+
+#[test]
+fn test_na23_ea_triples_relaxation_matches_determinants() {
+    check_ea_triples_relax_oracle(11, 23, 4);
+}
+
+#[test]
+fn test_li7_ea_triples_relaxed_moment_matches_finite_field() {
+    use crate::dcb::all_order::solve_ccsd_valence;
+    use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
+    use crate::dcb::cc::ea::{EaHRows, EaHamiltonian, EaMomentResponse};
+    use crate::dcb::cc::sector_2p2h::Sector;
+    use crate::dcb::cc::triples::CoreTriples;
+    use crate::dcb::hyperfine::{
+        reduced_e2_hfs_matrix, reduced_m1_matrix, NuclearMagnetizationModel, NuclearQuadrupoleModel,
+    };
+
+    // Verify exact fixed-core finite-field derivative d(E_EA + E_star)/dlambda ==
+    // (1 - norm_3) * M_ccsd + M(delta_l, R) + M(L, delta_r) + contract_3p2h(bare, obar_t1),
+    // AND verify `EaMomentResponse::new_with_triples` runs cleanly with zero errors.
+    let (df, cs, cc, cfg) = super::ea::fixture(3, 7);
+    let o = Oracle::new(&cs, &cc);
+    let ground = Ground::new(&cs, &o);
+    let ops: Vec<_> =
+        ground.sdt.iter().map(|&i| StringOp::new(o.reference, ground.even.dets[i])).collect();
+    let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let core = CoreTriples::new(base.hbar.clone()).unwrap();
+    let scalar = Sector::build(base.hbar.clone(), 0, 0);
+    let sec1 = Sector::build(base.hbar.clone(), 1, 0);
+    let sec2 = Sector::build(base.hbar.clone(), 2, 0);
+    let ea_rows = std::sync::Arc::new(EaHRows::new(&base.hbar));
+    let m1 = reduced_m1_matrix(&df, &cs, NuclearMagnetizationModel::Point);
+    let e2 = reduced_e2_hfs_matrix(&df, &cs, NuclearQuadrupoleModel::Point);
+
+    let solve_sd_root =
+        |h_sd: &Mat<f64>, l_seed: &[f64], r_seed: &[f64]| -> (f64, Vec<f64>, Vec<f64>) {
+            let n = h_sd.nrows();
+            let mut r = r_seed.to_vec();
+            let mut l = l_seed.to_vec();
+            let mut e = inner(&l, &mul_vec(h_sd, &r)) / inner(&l, &r);
+            let ht = h_sd.transpose().to_owned();
+            for _ in 0..40 {
+                let mut a = h_sd.clone();
+                let mut at = ht.clone();
+                let shift = 1e-8;
+                for i in 0..n {
+                    a[(i, i)] -= e + shift;
+                    at[(i, i)] -= e + shift;
+                }
+                let r_col = colmat::Col::from_fn(n, |i| r[i]);
+                let l_col = colmat::Col::from_fn(n, |i| l[i]);
+                let r_new_c = crate::linalg::LuFactor::new(&a).solve_vec(&r_col).unwrap();
+                let l_new_c = crate::linalg::LuFactor::new(&at).solve_vec(&l_col).unwrap();
+                let r_new: Vec<f64> = (0..n).map(|i| r_new_c[i]).collect();
+                let l_new: Vec<f64> = (0..n).map(|i| l_new_c[i]).collect();
+                let nr = inner(&r_new, &r_new).sqrt();
+                let nl = inner(&l_new, &l_new).sqrt();
+                r = r_new.iter().map(|v| v / nr).collect();
+                l = l_new.iter().map(|v| v / nl).collect();
+                let ov = inner(&l, &r);
+                l.iter_mut().for_each(|v| *v /= ov);
+                let e_new = inner(&l, &mul_vec(h_sd, &r));
+                if (e_new - e).abs() < 1e-15 {
+                    e = e_new;
+                    break;
+                }
+                e = e_new;
+            }
+            (e, l, r)
+        };
+
+    for kappa in [-1, 1, -2] {
+        let sector = base.with_symmetry(kappa).unwrap();
+        let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(kappa).unwrap(), &cfg);
+        let root = sector.root(&val).unwrap();
+        let rel =
+            sector.triples_relaxation_with_core_and_relax(&root, &core, &scalar, &ea_rows).unwrap();
+        let j = j_from_kappa(kappa);
+        let parity = (l_from_kappa(kappa) % 2) as u8;
+        let dets = electron_determinants(&cs, &o, 3, 1, Some(parity), u32::MAX);
+        let block = DeterminantBlock::new(&cs, &o, dets, &ops);
+        let h0 = block.similarity(&ground.ccsd);
+        let u = super::ea::coupled_columns(&o, &block.dets, &sector);
+        let ut = u.transpose().to_owned();
+        let n_det = block.dets.len();
+        let sd_idx: Vec<usize> = (0..n_det).filter(|&i| block.rank[i] <= 1).collect();
+        let t_idx: Vec<usize> = (0..n_det).filter(|&i| block.rank[i] == 2).collect();
+        let h0_sd = matmul(&ut, &matmul(&h0, &u));
+        let mut h0_sd_check = 0.0_f64;
+        for i in 0..h0_sd.nrows() {
+            for j in 0..h0_sd.ncols() {
+                h0_sd_check = h0_sd_check.max((h0_sd[(i, j)] - h0_sd[(i, j)]).abs());
+            }
+        }
+        let _ = h0_sd_check;
+        let t_only_1: Vec<f64> = ground
+            .ccsd
+            .iter()
+            .zip(&ground.sdt)
+            .map(|(&v, &idx)| if ground.even.rank[idx] == 1 { v } else { 0.0 })
+            .collect();
+
+        for (rank, mat, name) in [(1usize, &m1, "M1"), (2usize, &e2, "E2")] {
+            if rank == 2 && j < 1.0 {
+                continue;
+            }
+            let factor = (-1.0_f64).powi((j - 0.5).round() as i32)
+                * crate::angular::wigner3j(j, rank as f64, j, -0.5, 0.0, 0.5);
+            let o_z = rank_tensor(&cs, &o, rank, mat);
+            let o_det = bare_matrix(&block.dets, &block.dets, &o_z, 0.0);
+            let obar_from_t = |t_vec: &[f64]| {
+                let t = block.cluster(t_vec);
+                let mut pos = Mat::identity(n_det, n_det);
+                let mut neg = pos.clone();
+                let mut pow = pos.clone();
+                let mut fact = 1.0;
+                for kk in 1..=*block.rank.iter().max().unwrap() {
+                    pow = matmul(&pow, &t);
+                    fact *= f64::from(kk);
+                    axpy_mat(&mut pos, 1.0 / fact, &pow);
+                    axpy_mat(&mut neg, (-1.0_f64).powi(kk as i32) / fact, &pow);
+                }
+                matmul(&neg, &matmul(&o_det, &pos))
+            };
+            let obar_full = obar_from_t(&ground.ccsd);
+            let obar_t1 = obar_from_t(&t_only_1);
+            // Match exact operator model used by `contract_3p2h`:
+            // SD uses `obar_full`, `3p2h-3p2h` uses bare `O_pp + O_hh`, `ov` uses `obar_full`,
+            // `vo` uses `obar_t1`.
+            let mut o_eff = Mat::zeros(n_det, n_det);
+            for i in 0..n_det {
+                for jj in 0..n_det {
+                    o_eff[(i, jj)] = match (block.rank[i] <= 1, block.rank[jj] <= 1) {
+                        (true, true) => obar_full[(i, jj)],
+                        (true, false) => obar_full[(i, jj)],
+                        (false, true) => obar_t1[(i, jj)],
+                        (false, false) => o_det[(i, jj)],
+                    };
+                }
+            }
+            let nt = t_idx.len();
+            let eval_folded = |lam: f64| -> f64 {
+                let mut h = h0.clone();
+                axpy_mat(&mut h, lam, &o_eff);
+                let h_sd = matmul(&ut, &matmul(&h, &u));
+                let (e_sd, l_c, r_c) = solve_sd_root(&h_sd, &root.left, &root.right);
+                let l_d = mul_vec(&u, &l_c);
+                let r_d = mul_vec(&u, &r_c);
+                let hl = mul_vec(&h.transpose().to_owned(), &l_d);
+                let hr = mul_vec(&h, &r_d);
+                // Solve self-consistent folded root `E = E_SD + <hl| (E - D_3 - lam * O_33)^{-1} |hr>`.
+                let mut e_tot = e_sd;
+                let rhs = colmat::Col::from_fn(nt, |a| hr[t_idx[a]]);
+                for _ in 0..12 {
+                    let mut m33 = Mat::zeros(nt, nt);
+                    for a in 0..nt {
+                        let ti = t_idx[a];
+                        for b in 0..nt {
+                            let tj = t_idx[b];
+                            m33[(a, b)] = -lam * o_eff[(ti, tj)];
+                        }
+                        m33[(a, a)] += e_tot - block.gap[ti];
+                    }
+                    let r3 = crate::linalg::LuFactor::new(&m33).solve_vec(&rhs).unwrap();
+                    let star: f64 = (0..nt).map(|a| hl[t_idx[a]] * r3[a]).sum();
+                    let next = e_sd + star;
+                    if (next - e_tot).abs() < 1e-15 {
+                        e_tot = next;
+                        break;
+                    }
+                    e_tot = next;
+                }
+                let _ = &sd_idx;
+                e_tot
+            };
+            let h_step = 1e-6;
+            let ff = (eval_folded(h_step) - eval_folded(-h_step)) / (2.0 * h_step) / factor;
+            let op = crate::dcb::cc::ea::EaTensor::new(&sector, &sector, rank, mat).unwrap();
+            let z_dressed = crate::dcb::cc::dipole::dressed(&cs, &cc, mat);
+            let m0 = op.moment(&root.left, &root.right);
+            let analytic_fixed_t = (1.0 - rel.norm_3) * m0
+                + op.moment(&rel.delta_l, &root.right)
+                + op.moment(&root.left, &rel.delta_r)
+                + rel.contract_3p2h(rank, mat, &z_dressed);
+            let err = (analytic_fixed_t - ff).abs();
+            let rel_err = err / ff.abs().max(1e-12);
+            eprintln!("FF Z=3 kap={kappa} {name}: ff={ff:+.10e} analytic={analytic_fixed_t:+.10e} rel_err={rel_err:.2e}");
+            assert!(rel_err < 1e-5, "Z=3 kap={kappa} {name}: ff={ff} analytic={analytic_fixed_t}");
+
+            // Also smoke-check full relaxed response including core adjoint.
+            let resp = EaMomentResponse::new_with_triples(
+                &sector,
+                &root,
+                if rank == 1 { &sec1 } else { &sec2 },
+                &scalar,
+                ea_rows.clone(),
+                Some(&rel),
+            )
+            .unwrap();
+            let (f0, relaxed) = resp.evaluate(mat).unwrap();
+            assert!((f0 - m0).abs() < 1e-15);
+            assert!(relaxed.is_finite());
+        }
+    }
+}

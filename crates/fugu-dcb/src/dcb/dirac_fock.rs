@@ -365,11 +365,45 @@ impl DiracFockAtom {
     /// Include exchange in both the relaxed core and final valence operator.
     #[doc(hidden)]
     pub fn solve_on_grid_with_sms(cfg: DcbConfig, grid: BSplineGrid, lambda: f64) -> Self {
+        Self::solve_on_grid_inner(cfg, grid, lambda, None)
+    }
+
+    /// Signed finite-field coupling `lambda = 1 / M_nuc_me` for full nuclear recoil (`NMS + SMS`)
+    /// under `mode` (supports negative `lambda` for central finite-field mass-shift derivatives).
+    #[doc(hidden)]
+    pub fn solve_on_grid_with_recoil(
+        cfg: DcbConfig,
+        grid: BSplineGrid,
+        mode: RecoilMode,
+        lambda: f64,
+    ) -> Self {
+        Self::solve_on_grid_inner(cfg, grid, 0.0, Some((mode, lambda)))
+    }
+
+    fn solve_on_grid_inner(
+        cfg: DcbConfig,
+        grid: BSplineGrid,
+        lambda: f64,
+        signed_recoil: Option<(RecoilMode, f64)>,
+    ) -> Self {
         assert!(
             !(cfg.recoil_in_scf && cfg.recoil_mode != RecoilMode::None && lambda != 0.0),
             "cannot combine recoil_in_scf with explicit finite-field SMS lambda"
         );
-        let (recoil_mode, recoil_mass_me) = cfg.correlated_recoil();
+        assert!(
+            !(cfg.recoil_in_scf
+                && cfg.recoil_mode != RecoilMode::None
+                && signed_recoil.is_some_and(|(m, l)| m != RecoilMode::None && l != 0.0)),
+            "cannot combine recoil_in_scf with explicit finite-field signed recoil"
+        );
+        let (recoil_mode, recoil_lambda) = match signed_recoil {
+            Some((mode, lam)) => (mode, lam),
+            None => {
+                let (m, mass) = cfg.correlated_recoil();
+                let lam = if m == RecoilMode::None || mass <= 0.0 { 0.0 } else { 1.0 / mass };
+                (m, lam)
+            }
+        };
         let subshells = validate_closed_core(cfg.z, cfg.z_net)
             .unwrap_or_else(|e| panic!("invalid DiracFockAtom configuration: {e}"));
         let v_nuc = cfg.nuclear.potential_on_grid(cfg.z, &grid.r);
@@ -424,33 +458,34 @@ impl DiracFockAtom {
             })
             .collect();
 
-        let nms_by_kap: BTreeMap<i32, Mat<f64>> = if recoil_mode == RecoilMode::None {
-            BTreeMap::new()
-        } else {
-            all_kappas
-                .par_iter()
-                .map(|&kap| {
-                    let nms = build_nms_channel_matrix(
-                        &grid,
-                        &bases[&kap],
-                        cfg.z,
-                        recoil_mass_me,
-                        recoil_mode,
-                    );
-                    (kap, nms)
-                })
-                .collect()
-        };
+        let nms_by_kap: BTreeMap<i32, Mat<f64>> =
+            if recoil_mode == RecoilMode::None || recoil_lambda == 0.0 {
+                BTreeMap::new()
+            } else {
+                all_kappas
+                    .par_iter()
+                    .map(|&kap| {
+                        let nms = super::sms::build_nms_channel_matrix_with_lambda(
+                            &grid,
+                            &bases[&kap],
+                            cfg.z,
+                            recoil_lambda,
+                            recoil_mode,
+                        );
+                        (kap, nms)
+                    })
+                    .collect()
+            };
         let add_recoil = |kap: i32, core: &[DiracSpinor], fock: &mut Mat<f64>| {
             if let Some(nms) = nms_by_kap.get(&kap) {
                 let basis = &bases[&kap];
                 let recoil = nms
-                    + build_closed_shell_recoil_exchange(
+                    + super::sms::build_closed_shell_recoil_exchange_with_lambda(
                         &grid,
                         basis,
                         core,
                         cfg.z,
-                        recoil_mass_me,
+                        recoil_lambda,
                         recoil_mode,
                     );
                 add_no_pair_recoil(basis, fock, &recoil);

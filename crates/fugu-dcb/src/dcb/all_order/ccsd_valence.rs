@@ -243,37 +243,43 @@ fn solve_ccsd_valence_inner(
             if let Some(s1_t1) = &t1_coul.signed_k1 {
                 let s1_bare = cs.signed_k1.as_ref().unwrap_or(s1_t1);
                 let inv_d1 = 1.0 / (two_jv_p1 * 3.0);
-                for ib in 0..nc {
-                    let b = cs.core_indices[ib];
-                    let jb = cs.orbs[b].j;
-                    for ir in 0..nv {
-                        let r = cs.virt_indices[ir];
-                        let jr = cs.orbs[r].j;
-                        let mut w_s = 0.0;
-                        for is_ in 0..nv {
-                            let s = cs.virt_indices[is_];
-                            let ubs = s1_t1.reduced_me(b, s);
-                            if ubs != 0.0 {
-                                let st = s2_tilde.get(1, 0, ib, ir, is_);
-                                if st != 0.0 {
-                                    w_s += phase_f(cs.orbs[s].j - 0.5) * st * ubs;
+                let n_orb = cs.n_orb();
+                for ((coup, u_t1), (_, u_bare)) in s1_t1.terms().zip(s1_bare.terms()) {
+                    if coup == 0.0 {
+                        continue;
+                    }
+                    for ib in 0..nc {
+                        let b = cs.core_indices[ib];
+                        let jb = cs.orbs[b].j;
+                        for ir in 0..nv {
+                            let r = cs.virt_indices[ir];
+                            let jr = cs.orbs[r].j;
+                            let mut w_s = 0.0;
+                            for is_ in 0..nv {
+                                let s = cs.virt_indices[is_];
+                                let ubs = u_t1[b * n_orb + s];
+                                if ubs != 0.0 {
+                                    let st = s2_tilde.get(1, 0, ib, ir, is_);
+                                    if st != 0.0 {
+                                        w_s += phase_f(cs.orbs[s].j - 0.5) * st * ubs;
+                                    }
                                 }
                             }
-                        }
-                        if w_s == 0.0 {
-                            continue;
-                        }
-                        let pref = phase_f(ov.j + jb + jr + 1.5) * inv_d1 * (-s1_t1.coupling) * w_s;
-                        for &(pm, m) in vm_list {
-                            let umr = s1_t1.reduced_me(m, r);
-                            if umr != 0.0 {
-                                rhs_s1[pm] += pref * umr;
+                            if w_s == 0.0 {
+                                continue;
                             }
-                        }
-                        for &(ib_c, c_orb) in &core_kap_v {
-                            let ucr = s1_bare.reduced_me(c_orb, r);
-                            if ucr != 0.0 {
-                                g_bv[ib_c] += pref * ucr;
+                            let pref = phase_f(ov.j + jb + jr + 1.5) * inv_d1 * (-coup) * w_s;
+                            for &(pm, m) in vm_list {
+                                let umr = u_t1[m * n_orb + r];
+                                if umr != 0.0 {
+                                    rhs_s1[pm] += pref * umr;
+                                }
+                            }
+                            for &(ib_c, c_orb) in &core_kap_v {
+                                let ucr = u_bare[c_orb * n_orb + r];
+                                if ucr != 0.0 {
+                                    g_bv[ib_c] += pref * ucr;
+                                }
                             }
                         }
                     }
@@ -353,9 +359,17 @@ fn solve_ccsd_valence_inner(
             })
             .collect();
 
-        let u_r_eff: Option<Vec<f64>> = t1_coul.signed_k1.as_ref().map(|s1| {
-            (0..n_orb)
-                .map(|p| active_r.iter().map(|&(r_orb, rr)| rr * s1.reduced_me(p, r_orb)).sum())
+        type SignedTerm<'a> = (f64, Vec<f64>, &'a [f64]);
+        let u_r_eff: Option<Vec<SignedTerm<'_>>> = t1_coul.signed_k1.as_ref().map(|s1| {
+            s1.terms()
+                .map(|(coup, u_s)| {
+                    let ur = (0..n_orb)
+                        .map(|p| {
+                            active_r.iter().map(|&(r_orb, rr)| rr * u_s[p * n_orb + r_orb]).sum()
+                        })
+                        .collect();
+                    (coup, ur, u_s)
+                })
                 .collect()
         });
 
@@ -370,8 +384,10 @@ fn solve_ccsd_valence_inner(
                 _ => 0.0,
             };
             if k == 1 {
-                if let (Some(s1), Some(ur)) = (&t1_coul.signed_k1, &u_r_eff) {
-                    val += s1.coupling * ur[p] * s1.reduced_me(q, s_ket);
+                if let Some(terms) = &u_r_eff {
+                    for (coup, ur, u_s) in terms {
+                        val += coup * ur[p] * u_s[q * n_orb + s_ket];
+                    }
                 }
             }
             val
@@ -398,8 +414,10 @@ fn solve_ccsd_valence_inner(
                     _ => 0.0,
                 };
                 if kp == 1 {
-                    if let (Some(s1), Some(ur)) = (&t1_coul.signed_k1, &u_r_eff) {
-                        x_ex += s1.coupling * s1.reduced_me(p, s_ket) * ur[q];
+                    if let Some(terms) = &u_r_eff {
+                        for (coup, ur, u_s) in terms {
+                            x_ex += coup * u_s[p * n_orb + s_ket] * ur[q];
+                        }
                     }
                 }
                 val += two_k_p1 * w6 * x_ex;

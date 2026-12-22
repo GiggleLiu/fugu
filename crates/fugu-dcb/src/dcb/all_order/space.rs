@@ -1201,6 +1201,30 @@ impl CoulombSpace {
         Ok(self)
     }
 
+    /// Return this canonical `CoulombSpace` augmented with the signed two-body recoil operator
+    /// (`Nonrelativistic` or `RelativisticShabaev`) at coupling `lambda = 1 / M_nuc_me`.
+    pub fn with_recoil(
+        mut self,
+        df: &DiracFockAtom,
+        mode: RecoilMode,
+        lambda: f64,
+    ) -> anyhow::Result<Self> {
+        anyhow::ensure!(lambda.is_finite(), "nonfinite recoil coupling");
+        if mode == RecoilMode::None || lambda == 0.0 {
+            self.signed_k1 = None;
+            return Ok(self);
+        }
+        anyhow::ensure!(
+            self.recoil_mode == RecoilMode::None,
+            "cannot combine CoulombSpace::with_recoil with an existing positive-mass recoil channel"
+        );
+        let ch = crate::dcb::sms::build_signed_recoil_channel(df, &self, mode, lambda).ok_or_else(
+            || anyhow::anyhow!("recoil requires canonical orbitals matching DiracFockAtom"),
+        )?;
+        self.with_signed_k1(Some(ch))?;
+        Ok(self)
+    }
+
     /// Borrow the active signed rank-one channel, if any.
     #[inline]
     pub fn signed_k1(&self) -> Option<&crate::dcb::sms::SignedRankOneChannel> {

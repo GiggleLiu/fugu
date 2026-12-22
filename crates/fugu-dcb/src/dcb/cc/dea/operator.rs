@@ -269,6 +269,1070 @@ impl DressedDeaOperator {
         }
         Ok(Self { z, drive, ip_op: None, rank, parity, basis_key: hbar.key })
     }
+
+    /// Exact matrix-vector action `y_bra = Obar^(rank)(omega_bra, omega_ket) * x_ket` matching
+    /// `DeaTransitionDensity::expect` (`<L_bra | apply(x_ket)> == expect`) across all 5 blocks
+    /// (including folded `4p2h` hole-response and `Q-Q` self-energy terms when active).
+    pub(crate) fn apply(
+        &self,
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        omega_bra: Option<f64>,
+        omega_ket: Option<f64>,
+        ket_right: &[f64],
+    ) -> Result<Vec<f64>> {
+        self.apply_inner(bra, ket, omega_bra, omega_ket, ket_right, false)
+    }
+
+    /// Exact transposed matrix-vector action `y_ket = Obar^(rank)(omega_bra, omega_ket)^T * x_bra`
+    /// matching `DeaTransitionDensity::expect` (`<apply_transpose(x_bra) | R_ket> == expect`).
+    pub(crate) fn apply_transpose(
+        &self,
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        omega_bra: Option<f64>,
+        omega_ket: Option<f64>,
+        bra_left: &[f64],
+    ) -> Result<Vec<f64>> {
+        self.apply_inner(bra, ket, omega_bra, omega_ket, bra_left, true)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn apply_inner(
+        &self,
+        bra: &DeaHamiltonian<'_>,
+        ket: &DeaHamiltonian<'_>,
+        omega_bra: Option<f64>,
+        omega_ket: Option<f64>,
+        vec_in: &[f64],
+        transpose: bool,
+    ) -> Result<Vec<f64>> {
+        let hbar = &bra.hbar;
+        let cs = hbar.cs;
+        ensure!(
+            hbar.key == ket.hbar.key && hbar.key == self.basis_key,
+            "DEA operator/sector reference mismatch"
+        );
+        ensure!((bra.parity ^ ket.parity) == self.parity, "DEA operator parity mismatch");
+        let (in_dim, out_dim) = if transpose {
+            (bra.dimension(), ket.dimension())
+        } else {
+            (ket.dimension(), bra.dimension())
+        };
+        ensure!(vec_in.len() == in_dim, "DEA operator input vector length mismatch");
+        let hole_ctx = match (bra.hole_context(), ket.hole_context()) {
+            (None, None) => None,
+            (Some(hb), Some(_)) => Some(hb),
+            _ => anyhow::bail!("DEA bra and ket sectors disagree on IP hole self-energy state"),
+        };
+        let hole_omegas = if hole_ctx.is_some() {
+            ensure!(
+                self.ip_op.is_some(),
+                "DEA(4p2h) operator apply requires a DressedDeaOperator built with hole response"
+            );
+            let wb = omega_bra
+                .or_else(|| bra.hole_omega())
+                .ok_or_else(|| anyhow::anyhow!("missing DEA(4p2h) bra evaluation energy"))?;
+            let wk = omega_ket
+                .or_else(|| ket.hole_omega())
+                .ok_or_else(|| anyhow::anyhow!("missing DEA(4p2h) ket evaluation energy"))?;
+            ensure!(
+                wb.is_finite() && wk.is_finite(),
+                "non-finite DEA(4p2h) evaluation energies ({wb}, {wk})"
+            );
+            Some((wb, wk))
+        } else {
+            None
+        };
+
+        let mut out = vec![0.0_f64; out_dim];
+        let jb = bra.j_tot as f64;
+        let jk = ket.j_tot as f64;
+        let k = self.rank as f64;
+        if !triangle(jb, jk, k) {
+            return Ok(out);
+        }
+        let n = cs.orbs.len();
+        let op_par = usize::from(self.parity);
+        let bp_len = bra.pairs.len();
+        let kp_len = ket.pairs.len();
+        let (in2, in3) = if transpose { vec_in.split_at(bp_len) } else { vec_in.split_at(kp_len) };
+        let (out2, out3) =
+            if transpose { out.split_at_mut(kp_len) } else { out.split_at_mut(bp_len) };
+
+        // 1. `2p <-> 2p`
+        if !transpose {
+            let mut ket_by_spec: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
+            for (c, &pk) in ket.pairs.iter().enumerate() {
+                let rk = in2[c];
+                if rk == 0.0 {
+                    continue;
+                }
+                for (d, spec_k, wk) in pair_legs(cs, pk, jk) {
+                    ket_by_spec[spec_k].push((d, rk * wk));
+                }
+            }
+            for (r, &pb) in bra.pairs.iter().enumerate() {
+                let mut acc = 0.0;
+                for (a, spec_b, wb) in pair_legs(cs, pb, jb) {
+                    let list = &ket_by_spec[spec_b];
+                    if list.is_empty() {
+                        continue;
+                    }
+                    let (ja, js) = (cs.orbs[a].j, cs.orbs[spec_b].j);
+                    for &(d, rk_wk) in list {
+                        let zv = self.z[(a, d)];
+                        if zv != 0.0 {
+                            acc += wb * rk_wk * lift(ja, cs.orbs[d].j, js, jb, jk, k) * zv;
+                        }
+                    }
+                }
+                out2[r] += acc;
+            }
+        } else {
+            let mut bra_by_spec: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n];
+            for (r, &pb) in bra.pairs.iter().enumerate() {
+                let lb = in2[r];
+                if lb == 0.0 {
+                    continue;
+                }
+                for (a, spec_b, wb) in pair_legs(cs, pb, jb) {
+                    bra_by_spec[spec_b].push((a, lb * wb));
+                }
+            }
+            for (c, &pk) in ket.pairs.iter().enumerate() {
+                let mut acc = 0.0;
+                for (d, spec_k, wk) in pair_legs(cs, pk, jk) {
+                    let list = &bra_by_spec[spec_k];
+                    if list.is_empty() {
+                        continue;
+                    }
+                    let (jd, js) = (cs.orbs[d].j, cs.orbs[spec_k].j);
+                    for &(a, lb_wb) in list {
+                        let zv = self.z[(a, d)];
+                        if zv != 0.0 {
+                            acc += wk * lb_wb * lift(cs.orbs[a].j, jd, js, jb, jk, k) * zv;
+                        }
+                    }
+                }
+                out2[c] += acc;
+            }
+        }
+
+        let bra_p2_idx: HashMap<(usize, usize), usize> =
+            bra.pairs.iter().enumerate().map(|(i, p)| ((p.a, p.b), i)).collect();
+        let ket_p2_idx: HashMap<(usize, usize), usize> =
+            ket.pairs.iter().enumerate().map(|(i, p)| ((p.a, p.b), i)).collect();
+
+        // 2. `bra 2p <- ket 3p1h`
+        for (kt_idx, dt) in ket.triples.iter().enumerate() {
+            let t = &ket.triples_basis[dt.triple];
+            let jp = 0.5 * f64::from(t.j2);
+            let oi = &cs.orbs[dt.i];
+            let ji = oi.j;
+            if !transpose && in3[kt_idx] == 0.0 {
+                continue;
+            }
+            let mut acc_t = 0.0;
+            for peel in &t.peel {
+                if peel.j != bra.j_tot {
+                    continue;
+                }
+                let r = peel.spectator;
+                let or = &cs.orbs[r];
+                if (oi.l + or.l) % 2 != op_par {
+                    continue;
+                }
+                let zv = self.z[(dt.i, r)];
+                if zv == 0.0 {
+                    continue;
+                }
+                let Some(&bp_idx) = bra_p2_idx.get(&(peel.p, peel.q)) else {
+                    continue;
+                };
+                let jr = or.j;
+                let coeff = phase(jb + jr + ji + jk)
+                    * phase(jb - jk)
+                    * phase(jr - ji)
+                    * hat(jp)
+                    * hat(jk)
+                    * wigner6j(jb, jr, jp, ji, jk, k);
+                if coeff != 0.0 {
+                    let w = peel.weight * coeff * zv;
+                    if !transpose {
+                        out2[bp_idx] += in3[kt_idx] * w;
+                    } else {
+                        acc_t += in2[bp_idx] * w;
+                    }
+                }
+            }
+            if transpose && acc_t != 0.0 {
+                out3[kt_idx] += acc_t;
+            }
+        }
+
+        // 3. `bra 3p1h <- ket 2p` (drive + hole substitution)
+        let mut holes_by_kap: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
+        for &hc in &cs.core_indices {
+            holes_by_kap.entry(cs.orbs[hc].kappa).or_default().push(hc);
+        }
+        let mut step3_ang: HashMap<(usize, usize, i32, usize, i32), f64> = HashMap::new();
+        if !transpose {
+            // Precompute `w_rh[(r, hc)] = sum_x z[(hc, x)] * rk * pair_w * swaps * lift`.
+            let mut w_rh = Mat::<f64>::zeros(n, n);
+            for &r in &cs.virt_indices {
+                let jr = cs.orbs[r].j;
+                for &x in &cs.virt_indices {
+                    let jx = cs.orbs[x].j;
+                    if !triangle(jr, jx, jk) {
+                        continue;
+                    }
+                    let (a, b, pair_w) = if r == x {
+                        if !ket.j_tot.is_multiple_of(2) {
+                            continue;
+                        }
+                        (r, r, std::f64::consts::SQRT_2)
+                    } else if r < x {
+                        (r, x, 1.0)
+                    } else {
+                        (x, r, -phase(jr + jx - jk))
+                    };
+                    let Some(&kp_idx) = ket_p2_idx.get(&(a, b)) else {
+                        continue;
+                    };
+                    let rk = in2[kp_idx];
+                    if rk == 0.0 {
+                        continue;
+                    }
+                    for &hc in &cs.core_indices {
+                        let zv = self.z[(hc, x)];
+                        if zv == 0.0 {
+                            continue;
+                        }
+                        let jh = cs.orbs[hc].j;
+                        if !triangle(jh, jx, k) {
+                            continue;
+                        }
+                        let swaps = phase(jr + jh - jb + jr + jx - jk);
+                        let lf = lift(jh, jx, jr, jb, jk, k);
+                        w_rh[(r, hc)] += zv * rk * pair_w * swaps * lf;
+                    }
+                }
+            }
+            for (bt_idx, dt) in bra.triples.iter().enumerate() {
+                let t = &bra.triples_basis[dt.triple];
+                let jp = 0.5 * f64::from(t.j2);
+                let oi = &cs.orbs[dt.i];
+                let ji = oi.j;
+                let ji2 = (2.0 * ji).round() as usize;
+                let mut acc = 0.0;
+                for peel in &t.peel {
+                    let r = peel.spectator;
+                    let or = &cs.orbs[r];
+                    let jr = or.j;
+                    let jr2 = (2.0 * jr).round() as usize;
+                    let j_pq = peel.j as f64;
+                    if peel.j == ket.j_tot && (oi.l + or.l) % 2 == op_par {
+                        let dv = self.drive[(r, dt.i)];
+                        if dv != 0.0 {
+                            if let Some(&kp_idx) = ket_p2_idx.get(&(peel.p, peel.q)) {
+                                let rk = in2[kp_idx];
+                                if rk != 0.0 {
+                                    let coeff = phase(jk + jr + ji + jb)
+                                        * hat(jp)
+                                        * hat(jb)
+                                        * wigner6j(jk, jr, jp, ji, jb, k);
+                                    acc += rk * peel.weight * coeff * dv;
+                                }
+                            }
+                        }
+                    }
+                    let par_2p1h = (cs.orbs[peel.p].l + cs.orbs[peel.q].l + oi.l) % 2;
+                    for (&kap_h, h_list) in &holes_by_kap {
+                        let oh0 = &cs.orbs[h_list[0]];
+                        if oh0.l % 2 != par_2p1h {
+                            continue;
+                        }
+                        let jh = oh0.j;
+                        let ang = *step3_ang.entry((peel.j, jr2, t.j2, ji2, kap_h)).or_insert_with(
+                            || {
+                                if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jb) {
+                                    return 0.0;
+                                }
+                                let rec = recouple_pair_hole(j_pq, jr, jp, ji, jb, jh);
+                                if rec.abs() < 1e-16 {
+                                    return 0.0;
+                                }
+                                rec * phase(j_pq + ji - jh + 1.0) * hat(j_pq) / hat(jh)
+                            },
+                        );
+                        if ang == 0.0 {
+                            continue;
+                        }
+                        let base = -peel.weight * ang;
+                        for &hc in h_list {
+                            let wrh = w_rh[(r, hc)];
+                            if wrh == 0.0 {
+                                continue;
+                            }
+                            let t2 = hbar.ladders.t2(peel.j, peel.p, peel.q, hc, dt.i);
+                            if t2 != 0.0 {
+                                acc += base * (t2 / pair_norm(hc, dt.i)) * wrh;
+                            }
+                        }
+                    }
+                }
+                if acc != 0.0 {
+                    out3[bt_idx] += acc;
+                }
+            }
+        } else {
+            let mut u_rh = Mat::<f64>::zeros(n, n);
+            for (bt_idx, dt) in bra.triples.iter().enumerate() {
+                let lb = in3[bt_idx];
+                if lb == 0.0 {
+                    continue;
+                }
+                let t = &bra.triples_basis[dt.triple];
+                let jp = 0.5 * f64::from(t.j2);
+                let oi = &cs.orbs[dt.i];
+                let ji = oi.j;
+                let ji2 = (2.0 * ji).round() as usize;
+                for peel in &t.peel {
+                    let r = peel.spectator;
+                    let or = &cs.orbs[r];
+                    let jr = or.j;
+                    let jr2 = (2.0 * jr).round() as usize;
+                    let j_pq = peel.j as f64;
+                    if peel.j == ket.j_tot && (oi.l + or.l) % 2 == op_par {
+                        let dv = self.drive[(r, dt.i)];
+                        if dv != 0.0 {
+                            if let Some(&kp_idx) = ket_p2_idx.get(&(peel.p, peel.q)) {
+                                let coeff = phase(jk + jr + ji + jb)
+                                    * hat(jp)
+                                    * hat(jb)
+                                    * wigner6j(jk, jr, jp, ji, jb, k);
+                                out2[kp_idx] += lb * peel.weight * coeff * dv;
+                            }
+                        }
+                    }
+                    let par_2p1h = (cs.orbs[peel.p].l + cs.orbs[peel.q].l + oi.l) % 2;
+                    for (&kap_h, h_list) in &holes_by_kap {
+                        let oh0 = &cs.orbs[h_list[0]];
+                        if oh0.l % 2 != par_2p1h {
+                            continue;
+                        }
+                        let jh = oh0.j;
+                        let ang = *step3_ang.entry((peel.j, jr2, t.j2, ji2, kap_h)).or_insert_with(
+                            || {
+                                if !triangle(j_pq, ji, jh) || !triangle(jr, jh, jb) {
+                                    return 0.0;
+                                }
+                                let rec = recouple_pair_hole(j_pq, jr, jp, ji, jb, jh);
+                                if rec.abs() < 1e-16 {
+                                    return 0.0;
+                                }
+                                rec * phase(j_pq + ji - jh + 1.0) * hat(j_pq) / hat(jh)
+                            },
+                        );
+                        if ang == 0.0 {
+                            continue;
+                        }
+                        let base = -lb * peel.weight * ang;
+                        for &hc in h_list {
+                            let t2 = hbar.ladders.t2(peel.j, peel.p, peel.q, hc, dt.i);
+                            if t2 != 0.0 {
+                                u_rh[(r, hc)] += base * t2 / pair_norm(hc, dt.i);
+                            }
+                        }
+                    }
+                }
+            }
+            for &r in &cs.virt_indices {
+                let jr = cs.orbs[r].j;
+                for &hc in &cs.core_indices {
+                    let u = u_rh[(r, hc)];
+                    if u == 0.0 {
+                        continue;
+                    }
+                    let jh = cs.orbs[hc].j;
+                    for &x in &cs.virt_indices {
+                        let zv = self.z[(hc, x)];
+                        if zv == 0.0 {
+                            continue;
+                        }
+                        let jx = cs.orbs[x].j;
+                        if !triangle(jh, jx, k) || !triangle(jr, jx, jk) {
+                            continue;
+                        }
+                        let (a, b, pair_w) = if r == x {
+                            if !ket.j_tot.is_multiple_of(2) {
+                                continue;
+                            }
+                            (r, r, std::f64::consts::SQRT_2)
+                        } else if r < x {
+                            (r, x, 1.0)
+                        } else {
+                            (x, r, -phase(jr + jx - jk))
+                        };
+                        let Some(&kp_idx) = ket_p2_idx.get(&(a, b)) else {
+                            continue;
+                        };
+                        let swaps = phase(jr + jh - jb + jr + jx - jk);
+                        let lf = lift(jh, jx, jr, jb, jk, k);
+                        out2[kp_idx] += u * zv * pair_w * swaps * lf;
+                    }
+                }
+            }
+        }
+
+        // 4. `bra 3p1h <-> ket 3p1h` (particle + hole + folded IP delta)
+        let bra_groups = bra.triple_groups();
+        let ket_groups = ket.triple_groups();
+        let mut factor_cache: HashMap<(TripleGeom, TripleAxis, TripleAxis), f64> = HashMap::new();
+        let mut vb_buf = Vec::<f64>::new();
+        let mut vk_buf = Vec::<f64>::new();
+        let mut f_buf = Vec::<f64>::new();
+        let mut t_buf = Vec::<f64>::new();
+        let b_list = &bra_groups.entries;
+        let k_list = &ket_groups.entries;
+        let (mut bi, mut ki) = (0usize, 0usize);
+        while bi < b_list.len() && ki < k_list.len() {
+            match b_list[bi].0.cmp(&k_list[ki].0) {
+                std::cmp::Ordering::Less => {
+                    bi += 1;
+                    continue;
+                }
+                std::cmp::Ordering::Greater => {
+                    ki += 1;
+                    continue;
+                }
+                std::cmp::Ordering::Equal => {}
+            }
+            let spec = b_list[bi].0;
+            let b_axes = &b_list[bi].1;
+            let k_axes = &k_list[ki].1;
+            bi += 1;
+            ki += 1;
+            match spec {
+                TripleSpec::Particle { j_pq, hole, .. } => {
+                    let geom = TripleGeom::Particle { j_pq, hole_kap: cs.orbs[hole].kappa };
+                    let jp = j_pq as f64;
+                    let jh = j_from_kappa(cs.orbs[hole].kappa);
+                    // Partition `b_axes` and `k_axes` by contiguous `kappa`.
+                    let mut b_i = 0;
+                    while b_i < b_axes.len() {
+                        let kap_b = b_axes[b_i].0.kappa;
+                        let b_s = b_i;
+                        while b_i < b_axes.len() && b_axes[b_i].0.kappa == kap_b {
+                            b_i += 1;
+                        }
+                        let jo = j_from_kappa(kap_b);
+                        let b_orbs = &cs.virt_by_kap[&kap_b];
+                        let nb = b_orbs.len();
+                        let mb = b_i - b_s;
+                        let mut k_i = 0;
+                        while k_i < k_axes.len() {
+                            let kap_k = k_axes[k_i].0.kappa;
+                            let k_s = k_i;
+                            while k_i < k_axes.len() && k_axes[k_i].0.kappa == kap_k {
+                                k_i += 1;
+                            }
+                            let ji = j_from_kappa(kap_k);
+                            if !triangle(jo, ji, k) {
+                                continue;
+                            }
+                            let k_orbs = &cs.virt_by_kap[&kap_k];
+                            let nk = k_orbs.len();
+                            let mk = k_i - k_s;
+                            f_buf.clear();
+                            f_buf.resize(mb * mk, 0.0);
+                            let mut f_any = false;
+                            for a in 0..mb {
+                                let ba = b_axes[b_s + a].0;
+                                for b in 0..mk {
+                                    let ka = k_axes[k_s + b].0;
+                                    let fac =
+                                        *factor_cache.entry((geom, ba, ka)).or_insert_with(|| {
+                                            let (po, pi) = (
+                                                0.5 * f64::from(ba.j2_p),
+                                                0.5 * f64::from(ka.j2_p),
+                                            );
+                                            let swaps = phase(jp + jo - po + jp + ji - pi);
+                                            swaps
+                                                * lift(jo, ji, jp, po, pi, k)
+                                                * lift(po, pi, jh, jb, jk, k)
+                                        });
+                                    if fac != 0.0 {
+                                        f_buf[a * mk + b] = fac;
+                                        f_any = true;
+                                    }
+                                }
+                            }
+                            if !f_any {
+                                continue;
+                            }
+                            if !transpose {
+                                vk_buf.clear();
+                                vk_buf.resize(mk * nk, 0.0);
+                                let mut any = false;
+                                for b in 0..mk {
+                                    let base = b * nk;
+                                    for leg in k_axes[k_s + b].1.iter() {
+                                        let v = leg.weight * in3[leg.index];
+                                        if v != 0.0 {
+                                            vk_buf[base + leg.radial] += v;
+                                            any = true;
+                                        }
+                                    }
+                                }
+                                if !any {
+                                    continue;
+                                }
+                                // `t_buf[a * nk + c] = sum_b f_buf[a * mk + b] * vk_buf[b * nk + c]`
+                                t_buf.clear();
+                                t_buf.resize(mb * nk, 0.0);
+                                for a in 0..mb {
+                                    for b in 0..mk {
+                                        let fv = f_buf[a * mk + b];
+                                        if fv != 0.0 {
+                                            let dst = &mut t_buf[a * nk..(a + 1) * nk];
+                                            let src = &vk_buf[b * nk..(b + 1) * nk];
+                                            for c in 0..nk {
+                                                dst[c] += fv * src[c];
+                                            }
+                                        }
+                                    }
+                                }
+                                vb_buf.clear();
+                                vb_buf.resize(mb * nb, 0.0);
+                                for (r, &rb) in b_orbs.iter().enumerate() {
+                                    for (c, &ck) in k_orbs.iter().enumerate() {
+                                        let zv = self.z[(rb, ck)];
+                                        if zv != 0.0 {
+                                            for a in 0..mb {
+                                                vb_buf[a * nb + r] += t_buf[a * nk + c] * zv;
+                                            }
+                                        }
+                                    }
+                                }
+                                for a in 0..mb {
+                                    let base = a * nb;
+                                    for leg in b_axes[b_s + a].1.iter() {
+                                        let v = vb_buf[base + leg.radial];
+                                        if v != 0.0 {
+                                            out3[leg.index] += leg.weight * v;
+                                        }
+                                    }
+                                }
+                            } else {
+                                vb_buf.clear();
+                                vb_buf.resize(mb * nb, 0.0);
+                                let mut any = false;
+                                for a in 0..mb {
+                                    let base = a * nb;
+                                    for leg in b_axes[b_s + a].1.iter() {
+                                        let v = leg.weight * in3[leg.index];
+                                        if v != 0.0 {
+                                            vb_buf[base + leg.radial] += v;
+                                            any = true;
+                                        }
+                                    }
+                                }
+                                if !any {
+                                    continue;
+                                }
+                                t_buf.clear();
+                                t_buf.resize(mb * nk, 0.0);
+                                for (r, &rb) in b_orbs.iter().enumerate() {
+                                    for (c, &ck) in k_orbs.iter().enumerate() {
+                                        let zv = self.z[(rb, ck)];
+                                        if zv != 0.0 {
+                                            for a in 0..mb {
+                                                t_buf[a * nk + c] += vb_buf[a * nb + r] * zv;
+                                            }
+                                        }
+                                    }
+                                }
+                                vk_buf.clear();
+                                vk_buf.resize(mk * nk, 0.0);
+                                for a in 0..mb {
+                                    for b in 0..mk {
+                                        let fv = f_buf[a * mk + b];
+                                        if fv != 0.0 {
+                                            let src = &t_buf[a * nk..(a + 1) * nk];
+                                            let dst = &mut vk_buf[b * nk..(b + 1) * nk];
+                                            for c in 0..nk {
+                                                dst[c] += fv * src[c];
+                                            }
+                                        }
+                                    }
+                                }
+                                for b in 0..mk {
+                                    let base = b * nk;
+                                    for leg in k_axes[k_s + b].1.iter() {
+                                        let v = vk_buf[base + leg.radial];
+                                        if v != 0.0 {
+                                            out3[leg.index] += leg.weight * v;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                TripleSpec::Hole { shells: s, j2, .. } => {
+                    let geom = TripleGeom::Hole { j2_p: j2 };
+                    let e_3p =
+                        cs.orbs[s[0]].energy_au + cs.orbs[s[1]].energy_au + cs.orbs[s[2]].energy_au;
+                    let channels = &cs.core_by_kap;
+                    for &(ba, ref b_col) in b_axes {
+                        let b_orbs = &channels[&ba.kappa];
+                        let b_dim = b_orbs.len();
+                        let jo = j_from_kappa(ba.kappa);
+                        for &(ka, ref k_col) in k_axes {
+                            let ji = j_from_kappa(ka.kappa);
+                            if !triangle(jo, ji, k) {
+                                continue;
+                            }
+                            let k_orbs = &channels[&ka.kappa];
+                            let k_dim = k_orbs.len();
+                            let jp = 0.5 * f64::from(j2);
+                            let hole_lift =
+                                phase(jp + jo - jb + jp + ji - jk) * lift(jo, ji, jp, jb, jk, k);
+                            if hole_lift == 0.0 {
+                                continue;
+                            }
+                            let hole_fac = -hole_lift * phase(jo - ji + k);
+                            let delta_ip = match (&self.ip_op, hole_omegas) {
+                                (Some(ip_op), Some((wb, wk))) => Some(
+                                    ip_op
+                                        .eval_delta(
+                                            ba.kappa,
+                                            ka.kappa,
+                                            b_dim,
+                                            k_dim,
+                                            wb - e_3p,
+                                            wk - e_3p,
+                                        )
+                                        .map_err(anyhow::Error::msg)?,
+                                ),
+                                _ => None,
+                            };
+                            if !transpose {
+                                vk_buf.clear();
+                                vk_buf.resize(k_dim, 0.0);
+                                let mut any = false;
+                                for leg in k_col.iter() {
+                                    let v = leg.weight * in3[leg.index];
+                                    if v != 0.0 {
+                                        vk_buf[leg.radial] += v;
+                                        any = true;
+                                    }
+                                }
+                                if !any {
+                                    continue;
+                                }
+                                vb_buf.clear();
+                                vb_buf.resize(b_dim, 0.0);
+                                for (r, &rb) in b_orbs.iter().enumerate() {
+                                    let mut acc = 0.0;
+                                    for (c, &ck) in k_orbs.iter().enumerate() {
+                                        let m_rc = hole_fac * self.z[(ck, rb)]
+                                            + delta_ip
+                                                .as_ref()
+                                                .map_or(0.0, |d| hole_lift * d[(r, c)]);
+                                        acc += m_rc * vk_buf[c];
+                                    }
+                                    vb_buf[r] = acc;
+                                }
+                                for leg in b_col.iter() {
+                                    let v = vb_buf[leg.radial];
+                                    if v != 0.0 {
+                                        out3[leg.index] += leg.weight * v;
+                                    }
+                                }
+                            } else {
+                                vb_buf.clear();
+                                vb_buf.resize(b_dim, 0.0);
+                                let mut any = false;
+                                for leg in b_col.iter() {
+                                    let v = leg.weight * in3[leg.index];
+                                    if v != 0.0 {
+                                        vb_buf[leg.radial] += v;
+                                        any = true;
+                                    }
+                                }
+                                if !any {
+                                    continue;
+                                }
+                                vk_buf.clear();
+                                vk_buf.resize(k_dim, 0.0);
+                                for (r, &rb) in b_orbs.iter().enumerate() {
+                                    let vb = vb_buf[r];
+                                    if vb == 0.0 {
+                                        continue;
+                                    }
+                                    for (c, &ck) in k_orbs.iter().enumerate() {
+                                        let m_rc = hole_fac * self.z[(ck, rb)]
+                                            + delta_ip
+                                                .as_ref()
+                                                .map_or(0.0, |d| hole_lift * d[(r, c)]);
+                                        vk_buf[c] += vb * m_rc;
+                                    }
+                                }
+                                for leg in k_col.iter() {
+                                    let v = vk_buf[leg.radial];
+                                    if v != 0.0 {
+                                        out3[leg.index] += leg.weight * v;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    let _ = geom;
+                }
+            }
+        }
+
+        // 5. Folded `Q-Q` active-`3p` spectator-`2h1p` contribution (`hole_context == Some`)
+        if let (Some(hctx), Some((wb, wk))) = (hole_ctx, hole_omegas) {
+            let canonical_e3p = |p: usize, q: usize, r: usize| -> f64 {
+                let (mut a, mut b, mut c) = (p, q, r);
+                if a > b {
+                    std::mem::swap(&mut a, &mut b);
+                }
+                if b > c {
+                    std::mem::swap(&mut b, &mut c);
+                }
+                if a > b {
+                    std::mem::swap(&mut a, &mut b);
+                }
+                cs.orbs[a].energy_au + cs.orbs[b].energy_au + cs.orbs[c].energy_au
+            };
+            type SigmaCacheEntry<'c> = (
+                &'c crate::dcb::ip_ccsd::IpHoleSelfEnergy,
+                Vec<(usize, i32)>,
+                std::sync::RwLockReadGuard<'c, HashMap<u64, HoleSigmaPair>>,
+                HashMap<u64, HoleSigmaPair>,
+                usize,
+            );
+            let mut caches: HashMap<i32, SigmaCacheEntry<'_>> =
+                HashMap::with_capacity(hctx.ip_tables.len());
+            for (&hkap, tbl) in hctx.ip_tables.iter() {
+                let hole_keys: Vec<(usize, i32)> =
+                    tbl.singles.iter().map(|&cid| (cs.orbs[cid].n, hkap)).collect();
+                let nh = tbl.singles.len();
+                caches.insert(hkap, (tbl, hole_keys, hctx.read_cache(hkap)?, HashMap::new(), nh));
+            }
+            let get_sigma = |entry: &mut SigmaCacheEntry<'_>, e_c: f64| -> Result<HoleSigmaPair> {
+                let bits = e_c.to_bits();
+                if let Some(p) = entry.2.get(&bits) {
+                    return Ok(p.clone());
+                }
+                if let Some(p) = entry.3.get(&bits) {
+                    return Ok(p.clone());
+                }
+                let p = hctx.eval_uncached(entry.1[0].1, &entry.1, entry.0, e_c)?;
+                entry.3.insert(bits, p.clone());
+                Ok(p)
+            };
+
+            let b_q = bra.triple_particle_q_groups();
+            let k_q = ket.triple_particle_q_groups();
+            let (mut bqi, mut kqi) = (0usize, 0usize);
+            while bqi < b_q.entries.len() && kqi < k_q.entries.len() {
+                match b_q.entries[bqi].0.cmp(&k_q.entries[kqi].0) {
+                    std::cmp::Ordering::Less => {
+                        bqi += 1;
+                        continue;
+                    }
+                    std::cmp::Ordering::Greater => {
+                        kqi += 1;
+                        continue;
+                    }
+                    std::cmp::Ordering::Equal => {}
+                }
+                let qspec = b_q.entries[bqi].0;
+                let b_axes = &b_q.entries[bqi].1;
+                let k_axes = &k_q.entries[kqi].1;
+                bqi += 1;
+                kqi += 1;
+                let Some(cache) = caches.get_mut(&qspec.hole_kap) else {
+                    continue;
+                };
+                let eps_max = cache.0.eps_max;
+                let nh = cache.4;
+                let jp = qspec.j_pq as f64;
+                let jh = j_from_kappa(qspec.hole_kap);
+                let geom = TripleGeom::Particle { j_pq: qspec.j_pq, hole_kap: qspec.hole_kap };
+
+                let mut b_i = 0;
+                while b_i < b_axes.len() {
+                    let kap_b = b_axes[b_i].0.kappa;
+                    let b_s = b_i;
+                    while b_i < b_axes.len() && b_axes[b_i].0.kappa == kap_b {
+                        b_i += 1;
+                    }
+                    let jo = j_from_kappa(kap_b);
+                    let b_orbs = &cs.virt_by_kap[&kap_b];
+                    let nb = b_orbs.len();
+                    let mb = b_i - b_s;
+                    let mut k_i = 0;
+                    while k_i < k_axes.len() {
+                        let kap_k = k_axes[k_i].0.kappa;
+                        let k_s = k_i;
+                        while k_i < k_axes.len() && k_axes[k_i].0.kappa == kap_k {
+                            k_i += 1;
+                        }
+                        let ji = j_from_kappa(kap_k);
+                        if !triangle(jo, ji, k) {
+                            continue;
+                        }
+                        let k_orbs = &cs.virt_by_kap[&kap_k];
+                        let nk = k_orbs.len();
+                        let mk = k_i - k_s;
+                        f_buf.clear();
+                        f_buf.resize(mb * mk, 0.0);
+                        let mut f_any = false;
+                        for a in 0..mb {
+                            let ba = b_axes[b_s + a].0;
+                            for b in 0..mk {
+                                let ka = k_axes[k_s + b].0;
+                                let fac =
+                                    *factor_cache.entry((geom, ba, ka)).or_insert_with(|| {
+                                        let (po, pi) =
+                                            (0.5 * f64::from(ba.j2_p), 0.5 * f64::from(ka.j2_p));
+                                        let swaps = phase(jp + jo - po + jp + ji - pi);
+                                        swaps
+                                            * lift(jo, ji, jp, po, pi, k)
+                                            * lift(po, pi, jh, jb, jk, k)
+                                    });
+                                if fac != 0.0 {
+                                    f_buf[a * mk + b] = fac;
+                                    f_any = true;
+                                }
+                            }
+                        }
+                        if !f_any {
+                            continue;
+                        }
+                        let mut b_eps_list = vec![0.0_f64; nb];
+                        let mut b_sig_list: Vec<Option<HoleSigmaPair>> = vec![None; nb];
+                        let mut k_eps_list = vec![0.0_f64; nk];
+                        let mut k_sig_list: Vec<Option<HoleSigmaPair>> = vec![None; nk];
+                        let mut in_any = false;
+                        if !transpose {
+                            vk_buf.clear();
+                            vk_buf.resize(mk * nk * nh, 0.0);
+                            for b in 0..mk {
+                                let b_off = b * nk;
+                                for leg in k_axes[k_s + b].1.iter() {
+                                    let v = leg.weight * in3[leg.index];
+                                    if v != 0.0 {
+                                        vk_buf[(b_off + leg.virt_radial) * nh + leg.hole_radial] +=
+                                            v;
+                                        in_any = true;
+                                    }
+                                }
+                            }
+                            if !in_any {
+                                continue;
+                            }
+                            for (c, &ck) in k_orbs.iter().enumerate() {
+                                let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                                if e_k <= eps_max {
+                                    k_eps_list[c] = e_k;
+                                    k_sig_list[c] = Some(get_sigma(cache, e_k)?);
+                                }
+                            }
+                            vb_buf.clear();
+                            vb_buf.resize(mb * nb * nh, 0.0);
+                            for (r, &rb) in b_orbs.iter().enumerate() {
+                                let e_b = wb - canonical_e3p(qspec.p, qspec.q, rb);
+                                if e_b > eps_max {
+                                    continue;
+                                }
+                                let mut sig_b_opt: Option<HoleSigmaPair> = None;
+                                for (c, &ck) in k_orbs.iter().enumerate() {
+                                    let zv = self.z[(rb, ck)];
+                                    if zv == 0.0 {
+                                        continue;
+                                    }
+                                    let Some(sig_k) = k_sig_list[c].as_ref() else { continue };
+                                    let sig_b = match sig_b_opt.as_ref() {
+                                        Some(s) => s,
+                                        None => {
+                                            sig_b_opt = Some(get_sigma(cache, e_b)?);
+                                            sig_b_opt.as_ref().unwrap()
+                                        }
+                                    };
+                                    let diff = e_b - k_eps_list[c];
+                                    // `w` is an `nh x nh` matrix (`w[ib * nh + ik]`).
+                                    for a in 0..mb {
+                                        for b in 0..mk {
+                                            let fv = f_buf[a * mk + b] * zv;
+                                            if fv == 0.0 {
+                                                continue;
+                                            }
+                                            let k_off = (b * nk + c) * nh;
+                                            let b_off = (a * nb + r) * nh;
+                                            match (sig_b, sig_k) {
+                                                (
+                                                    HoleSigmaPair::Scalar(sb, dsb),
+                                                    HoleSigmaPair::Scalar(sk, dsk),
+                                                ) => {
+                                                    let w = if diff.abs() > 1e-5 {
+                                                        -(sb - sk) / diff
+                                                    } else {
+                                                        0.5 * (dsb + dsk)
+                                                    };
+                                                    vb_buf[b_off] += fv * w * vk_buf[k_off];
+                                                }
+                                                (
+                                                    HoleSigmaPair::Dense { sig: sb, dsig: dsb },
+                                                    HoleSigmaPair::Dense { sig: sk, dsig: dsk },
+                                                ) => {
+                                                    for ib in 0..nh {
+                                                        let mut sum = 0.0;
+                                                        for ik in 0..nh {
+                                                            let idx = ib * nh + ik;
+                                                            let w = if diff.abs() > 1e-5 {
+                                                                -(sb[idx] - sk[idx]) / diff
+                                                            } else {
+                                                                0.5 * (dsb[idx] + dsk[idx])
+                                                            };
+                                                            sum += w * vk_buf[k_off + ik];
+                                                        }
+                                                        vb_buf[b_off + ib] += fv * sum;
+                                                    }
+                                                }
+                                                _ => unreachable!("mismatched HoleSigmaPair"),
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            for a in 0..mb {
+                                let a_off = a * nb;
+                                for leg in b_axes[b_s + a].1.iter() {
+                                    let v =
+                                        vb_buf[(a_off + leg.virt_radial) * nh + leg.hole_radial];
+                                    if v != 0.0 {
+                                        out3[leg.index] += leg.weight * v;
+                                    }
+                                }
+                            }
+                        } else {
+                            vb_buf.clear();
+                            vb_buf.resize(mb * nb * nh, 0.0);
+                            for a in 0..mb {
+                                let a_off = a * nb;
+                                for leg in b_axes[b_s + a].1.iter() {
+                                    let v = leg.weight * in3[leg.index];
+                                    if v != 0.0 {
+                                        vb_buf[(a_off + leg.virt_radial) * nh + leg.hole_radial] +=
+                                            v;
+                                        in_any = true;
+                                    }
+                                }
+                            }
+                            if !in_any {
+                                continue;
+                            }
+                            for (r, &rb) in b_orbs.iter().enumerate() {
+                                let e_b = wb - canonical_e3p(qspec.p, qspec.q, rb);
+                                if e_b <= eps_max {
+                                    b_eps_list[r] = e_b;
+                                    b_sig_list[r] = Some(get_sigma(cache, e_b)?);
+                                }
+                            }
+                            vk_buf.clear();
+                            vk_buf.resize(mk * nk * nh, 0.0);
+                            for (c, &ck) in k_orbs.iter().enumerate() {
+                                let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
+                                if e_k > eps_max {
+                                    continue;
+                                }
+                                let mut sig_k_opt: Option<HoleSigmaPair> = None;
+                                for (r, &rb) in b_orbs.iter().enumerate() {
+                                    let zv = self.z[(rb, ck)];
+                                    if zv == 0.0 {
+                                        continue;
+                                    }
+                                    let Some(sig_b) = b_sig_list[r].as_ref() else { continue };
+                                    let sig_k = match sig_k_opt.as_ref() {
+                                        Some(s) => s,
+                                        None => {
+                                            sig_k_opt = Some(get_sigma(cache, e_k)?);
+                                            sig_k_opt.as_ref().unwrap()
+                                        }
+                                    };
+                                    let diff = b_eps_list[r] - e_k;
+                                    for a in 0..mb {
+                                        for b in 0..mk {
+                                            let fv = f_buf[a * mk + b] * zv;
+                                            if fv == 0.0 {
+                                                continue;
+                                            }
+                                            let b_off = (a * nb + r) * nh;
+                                            let k_off = (b * nk + c) * nh;
+                                            match (sig_b, sig_k) {
+                                                (
+                                                    HoleSigmaPair::Scalar(sb, dsb),
+                                                    HoleSigmaPair::Scalar(sk, dsk),
+                                                ) => {
+                                                    let w = if diff.abs() > 1e-5 {
+                                                        -(sb - sk) / diff
+                                                    } else {
+                                                        0.5 * (dsb + dsk)
+                                                    };
+                                                    vk_buf[k_off] += fv * w * vb_buf[b_off];
+                                                }
+                                                (
+                                                    HoleSigmaPair::Dense { sig: sb, dsig: dsb },
+                                                    HoleSigmaPair::Dense { sig: sk, dsig: dsk },
+                                                ) => {
+                                                    for ib in 0..nh {
+                                                        let vb = fv * vb_buf[b_off + ib];
+                                                        if vb == 0.0 {
+                                                            continue;
+                                                        }
+                                                        for ik in 0..nh {
+                                                            let idx = ib * nh + ik;
+                                                            let w = if diff.abs() > 1e-5 {
+                                                                -(sb[idx] - sk[idx]) / diff
+                                                            } else {
+                                                                0.5 * (dsb[idx] + dsk[idx])
+                                                            };
+                                                            vk_buf[k_off + ik] += vb * w;
+                                                        }
+                                                    }
+                                                }
+                                                _ => unreachable!("mismatched HoleSigmaPair"),
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                            for b in 0..mk {
+                                let b_off = b * nk;
+                                for leg in k_axes[k_s + b].1.iter() {
+                                    let v =
+                                        vk_buf[(b_off + leg.virt_radial) * nh + leg.hole_radial];
+                                    if v != 0.0 {
+                                        out3[leg.index] += leg.weight * v;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(out)
+    }
 }
 
 /// Exact biorthogonal `DEA-EOM-CCSD` reduced transition one-particle density matrix

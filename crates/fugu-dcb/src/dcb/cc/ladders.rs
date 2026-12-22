@@ -664,6 +664,7 @@ impl<'a> Ladders<'a> {
             c.apply(&input, &mut output, count, transpose, &mut scratch);
         }
         if let Some(term) = self.cc.hbar.t1_coul.signed_k1().filter(|t| !t.is_zero()) {
+            let n_orb = self.cs.n_orb();
             for (dst_idx, dst) in p.ordered.iter().enumerate() {
                 let ms = &self.cs.virt_by_kap[&dst.first];
                 let ns = &self.cs.virt_by_kap[&dst.second];
@@ -683,57 +684,59 @@ impl<'a> Ladders<'a> {
                     else {
                         continue;
                     };
-                    let scale = w * term.coupling;
-                    if scale == 0.0 {
-                        continue;
-                    }
-                    let u_mr =
-                        Mat::from_fn(rs.len(), ms.len(), |r, m| term.reduced_me(ms[m], rs[r]));
-                    let u_ns =
-                        Mat::from_fn(ns.len(), ss.len(), |n, s| term.reduced_me(ns[n], ss[s]));
-                    if !transpose {
-                        let x_blk = &input[src_idx];
-                        let y_blk = &mut output[dst_idx];
-                        for h in 0..count {
-                            let mut mid = Mat::zeros(ns.len(), rs.len());
-                            gemm(
-                                mid.as_mut(),
-                                Accum::Replace,
-                                u_ns.as_ref(),
-                                x_blk.as_ref().subcols(h * src.nr, src.nr),
-                                1.0,
-                                Par::Seq,
-                            );
-                            gemm(
-                                y_blk.as_mut().subcols_mut(h * dst.nr, dst.nr),
-                                Accum::Add,
-                                mid.as_ref(),
-                                u_mr.as_ref(),
-                                scale,
-                                Par::Seq,
-                            );
+                    for (coup, u_s) in term.terms() {
+                        let scale = w * coup;
+                        if scale == 0.0 {
+                            continue;
                         }
-                    } else {
-                        let x_blk = &input[dst_idx];
-                        let y_blk = &mut output[src_idx];
-                        for h in 0..count {
-                            let mut mid = Mat::zeros(ss.len(), ms.len());
-                            gemm(
-                                mid.as_mut(),
-                                Accum::Replace,
-                                u_ns.as_ref().transpose(),
-                                x_blk.as_ref().subcols(h * dst.nr, dst.nr),
-                                1.0,
-                                Par::Seq,
-                            );
-                            gemm(
-                                y_blk.as_mut().subcols_mut(h * src.nr, src.nr),
-                                Accum::Add,
-                                mid.as_ref(),
-                                u_mr.as_ref().transpose(),
-                                scale,
-                                Par::Seq,
-                            );
+                        let u_mr =
+                            Mat::from_fn(rs.len(), ms.len(), |r, m| u_s[ms[m] * n_orb + rs[r]]);
+                        let u_ns =
+                            Mat::from_fn(ns.len(), ss.len(), |n, s| u_s[ns[n] * n_orb + ss[s]]);
+                        if !transpose {
+                            let x_blk = &input[src_idx];
+                            let y_blk = &mut output[dst_idx];
+                            for h in 0..count {
+                                let mut mid = Mat::zeros(ns.len(), rs.len());
+                                gemm(
+                                    mid.as_mut(),
+                                    Accum::Replace,
+                                    u_ns.as_ref(),
+                                    x_blk.as_ref().subcols(h * src.nr, src.nr),
+                                    1.0,
+                                    Par::Seq,
+                                );
+                                gemm(
+                                    y_blk.as_mut().subcols_mut(h * dst.nr, dst.nr),
+                                    Accum::Add,
+                                    mid.as_ref(),
+                                    u_mr.as_ref(),
+                                    scale,
+                                    Par::Seq,
+                                );
+                            }
+                        } else {
+                            let x_blk = &input[dst_idx];
+                            let y_blk = &mut output[src_idx];
+                            for h in 0..count {
+                                let mut mid = Mat::zeros(ss.len(), ms.len());
+                                gemm(
+                                    mid.as_mut(),
+                                    Accum::Replace,
+                                    u_ns.as_ref().transpose(),
+                                    x_blk.as_ref().subcols(h * dst.nr, dst.nr),
+                                    1.0,
+                                    Par::Seq,
+                                );
+                                gemm(
+                                    y_blk.as_mut().subcols_mut(h * src.nr, src.nr),
+                                    Accum::Add,
+                                    mid.as_ref(),
+                                    u_mr.as_ref().transpose(),
+                                    scale,
+                                    Par::Seq,
+                                );
+                            }
                         }
                     }
                 }

@@ -37,17 +37,17 @@ pub struct EaTensor {
 }
 
 // Recouple [x (a i)K]J to [(x a)p i]J.
-pub(super) struct Creation {
+pub(in crate::dcb::cc) struct Creation {
     rank: f64,
     recouplings: HashMap<[usize; 5], f64>,
 }
 
 impl Creation {
-    pub(super) fn new(rank: usize) -> Self {
+    pub(in crate::dcb::cc) fn new(rank: usize) -> Self {
         Self { rank: rank as f64, recouplings: HashMap::new() }
     }
 
-    pub(super) fn element(
+    pub(in crate::dcb::cc) fn element(
         &mut self,
         cs: &CoulombSpace,
         total: f64,

@@ -33,7 +33,8 @@ use crate::dcb::bspline::j_from_kappa;
 use anyhow::{ensure, Result};
 use std::sync::Arc;
 
-pub(super) use ham_products::{EaHProduct, EaHRows};
+pub(in crate::dcb::cc) use ham_products::{EaHProduct, EaHRows};
+pub(in crate::dcb::cc) use operator::Creation;
 
 // Coefficient for coupling the longitudinal component of a tensor to the
 // standard EA component. Arguments and output use doubled angular momenta.
@@ -133,6 +134,7 @@ pub(super) struct EaMomentResponse<'r, 'a> {
     root: &'r EaRoot,
     sector: &'r Sector<'a>,
     scalar: &'r Sector<'a>,
+    triples: Option<&'r super::triples::EaTriplesRelaxation>,
     gradient: Vec<f64>,
     z: Vec<f64>,
 }
@@ -145,27 +147,71 @@ impl<'r, 'a> EaMomentResponse<'r, 'a> {
         scalar: &'r Sector<'a>,
         vertices: Arc<EaHRows>,
     ) -> Result<Self> {
+        Self::new_with_triples(state, root, sector, scalar, vertices, None)
+    }
+
+    pub(super) fn new_with_triples(
+        state: &'r EaHamiltonian<'a>,
+        root: &'r EaRoot,
+        sector: &'r Sector<'a>,
+        scalar: &'r Sector<'a>,
+        vertices: Arc<EaHRows>,
+        triples: Option<&'r super::triples::EaTriplesRelaxation>,
+    ) -> Result<Self> {
         // In an eigenstate the two projected terms of [Hbar, X] cancel.
         // The surviving bra lies in the 3p2h and 4p3h spaces.
-        let gradient = timed!(
-            format_args!("rank {} ham_products", sector.basis.k),
-            ham_products::EaHProduct::with_rows(state, sector, state, &root.right, vertices)
-                .gradient(&root.left)
-        );
+        // With triples relaxation, combine `(1 - norm_3) * L + delta_l` by bilinearity (2 gradient
+        // calls instead of 3).
+        let gradient = timed!(format_args!("rank {} ham_products", sector.basis.k), {
+            if let Some(rel) = triples {
+                let scale = 1.0 - rel.norm_3;
+                let bra_eff: Vec<f64> =
+                    root.left.iter().zip(&rel.delta_l).map(|(&l, &dl)| scale * l + dl).collect();
+                let mut g = ham_products::EaHProduct::with_rows(
+                    state,
+                    sector,
+                    state,
+                    &root.right,
+                    vertices.clone(),
+                )
+                .gradient(&bra_eff);
+                let grad_dr = ham_products::EaHProduct::with_rows(
+                    state,
+                    sector,
+                    state,
+                    &rel.delta_r,
+                    vertices,
+                )
+                .gradient(&root.left);
+                for (gi, gd) in g.iter_mut().zip(grad_dr) {
+                    *gi += gd;
+                }
+                g
+            } else {
+                ham_products::EaHProduct::with_rows(state, sector, state, &root.right, vertices)
+                    .gradient(&root.left)
+            }
+        });
         let z = timed!("moment adjoint", adjoint(sector, &gradient)?);
-        Ok(Self { state, root, sector, scalar, gradient, z })
+        Ok(Self { state, root, sector, scalar, triples, gradient, z })
     }
 
     pub(super) fn evaluate(&self, reduced: &[f64]) -> Result<(f64, f64)> {
         let rank = self.sector.basis.k;
-        let fixed = timed!(
-            "moment fixed",
-            EaTensor::new(self.state, self.state, rank, reduced)?
-                .moment(&self.root.left, &self.root.right)
-        );
+        let op = EaTensor::new(self.state, self.state, rank, reduced)?;
+        let fixed = timed!("moment fixed", op.moment(&self.root.left, &self.root.right));
+        let direct = if let Some(rel) = self.triples {
+            let z_dressed = dipole::dressed(self.scalar.space(), self.scalar.core(), reduced);
+            (1.0 - rel.norm_3) * fixed
+                + op.moment(&rel.delta_l, &self.root.right)
+                + op.moment(&self.root.left, &rel.delta_r)
+                + rel.contract_3p2h(rank, reduced, &z_dressed)
+        } else {
+            fixed
+        };
         let col = timed!("moment field drive", core_drive(self.scalar, self.sector, reduced));
         let factor = component(rank, self.state.kappa, self.state.kappa);
-        Ok((fixed, fixed + solver::dot(&self.z, &col) / factor))
+        Ok((fixed, direct + solver::dot(&self.z, &col) / factor))
     }
 }
 
