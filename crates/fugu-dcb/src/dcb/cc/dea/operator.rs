@@ -157,21 +157,7 @@ pub(crate) fn biorthogonal_reduced_magnitude(
     ab: f64,
     ba: f64,
 ) -> Result<f64> {
-    ensure!(
-        ab.is_finite() && ba.is_finite(),
-        "non-finite biorthogonal transition matrix elements (ab={ab}, ba={ba})"
-    );
-    let sign = if (j_a.abs_diff(j_b) & 1) == 0 { 1.0 } else { -1.0 };
-    let strength = sign * ab * ba;
-    if strength >= 0.0 {
-        Ok(strength.sqrt())
-    } else if -strength <= 1e-20 {
-        Ok(0.0)
-    } else {
-        anyhow::bail!(
-            "negative biorthogonal transition strength S = {strength:.6e} (J_a={j_a}, J_b={j_b}, ab={ab:.6e}, ba={ba:.6e})"
-        )
-    }
+    crate::dcb::cc::tensor::biorthogonal_reduced_magnitude_two_j(2 * j_a, 2 * j_b, ab, ba)
 }
 
 /// Similarity-transformed single-particle operator blocks `(z, drive)` precomputed once per

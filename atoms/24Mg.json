@@ -26,9 +26,9 @@
     "uncertainty": 0.01
   },
   "R_mu_cm": {
-    "value": 109734.80579700533,
+    "value": 109734.80579697544,
     "unit": "cm^-1",
-    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+    "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
   },
   "alpha_d_core_au": {
     "value": 35.04,

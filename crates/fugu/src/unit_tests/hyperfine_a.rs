@@ -298,7 +298,7 @@ fn test_hyperfine_a_qdt_scaled_hydrogen_and_validation() {
 fn test_one_electron_bound_qed_hyperfine_and_fallback() {
     let h1s = hyperfine_a_with_cache("1H", "1S1/2", None).unwrap();
     assert_eq!(h1s.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
-    assert!((h1s.a_mhz - 1420.3953).abs() < 0.005, "1H 1S1/2 A = {} MHz", h1s.a_mhz);
+    assert!((h1s.a_mhz - 1_420.402_8).abs() < 0.005, "1H 1S1/2 A = {} MHz", h1s.a_mhz);
     assert!(
         h1s.a_df_mhz.is_some_and(|df| (df - 1420.339).abs() < 0.02),
         "1H 1S1/2 DF baseline = {:?}",
@@ -333,7 +333,7 @@ fn test_one_electron_bound_qed_hyperfine_and_fallback() {
 
     let h2s = hyperfine_a_with_cache("1H", "2S1/2", None).unwrap();
     assert_eq!(h2s.methods, vec![Method::HydrogenAnalytic, Method::BoundStateQed]);
-    assert!((h2s.a_mhz - 177.5556).abs() < 0.001, "1H 2S1/2 A = {} MHz", h2s.a_mhz);
+    assert!((h2s.a_mhz - 177.5565).abs() < 0.001, "1H 2S1/2 A = {} MHz", h2s.a_mhz);
 
     // Untabulated nS (no N(5S) entry in CODATA Table X) gracefully falls back to Dirac-Fock.
     let h5s = hyperfine_a_with_cache("1H", "5S1/2", None).unwrap();

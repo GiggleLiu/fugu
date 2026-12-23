@@ -406,8 +406,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v13",
             "v14",
+            "v15",
         ),
         (
             CcConfig {
@@ -421,8 +421,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v13",
             "v14",
+            "v15",
         ),
         (
             CcConfig {
@@ -435,8 +435,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 include_polarizability: false,
                 ..Default::default()
             },
-            "v7",
             "v8",
+            "v9",
         ),
     ];
     // Write one syntactically valid report with a bogus sentinel state under each legacy key.
@@ -973,5 +973,126 @@ fn test_dea_cbs_matching_identity_and_4f2g_pyramid() -> Result<()> {
             }
         }
     }
+    Ok(())
+}
+
+#[test]
+fn test_biorthogonal_reduced_magnitude_two_j_signs_and_rejection() -> Result<()> {
+    use crate::dcb::cc::tensor::biorthogonal_reduced_magnitude_two_j;
+
+    // Half-integer J sign rule: (-1)^(J_a - J_b).
+    assert!((biorthogonal_reduced_magnitude_two_j(1, 1, 2.0, 4.5)? - 3.0).abs() < 1e-14);
+    assert!((biorthogonal_reduced_magnitude_two_j(1, 3, 2.0, -4.5)? - 3.0).abs() < 1e-14);
+    assert!((biorthogonal_reduced_magnitude_two_j(3, 5, -2.0, 4.5)? - 3.0).abs() < 1e-14);
+    assert!((biorthogonal_reduced_magnitude_two_j(1, 5, 2.0, 4.5)? - 3.0).abs() < 1e-14);
+
+    // Numerical roundoff below 1e-20 clamps to zero.
+    assert_eq!(biorthogonal_reduced_magnitude_two_j(1, 1, 1e-11, -5e-11)?, 0.0);
+    // Extreme finite inputs must not overflow `ab * ba` to infinity.
+    assert!((biorthogonal_reduced_magnitude_two_j(1, 1, 1e200, 1e200)? - 1e200).abs() < 1e186);
+    assert!((biorthogonal_reduced_magnitude_two_j(1, 1, 1e-200, 1e-200)? - 1e-200).abs() < 1e-214);
+    assert_eq!(biorthogonal_reduced_magnitude_two_j(1, 1, 0.0, 1e200)?, 0.0);
+
+    // Unphysical negative biorthogonal strength must be rejected, not abs()'d.
+    assert!(biorthogonal_reduced_magnitude_two_j(1, 1, 1e-2, -1e-2).is_err());
+    assert!(biorthogonal_reduced_magnitude_two_j(1, 3, 1e-2, 1e-2).is_err());
+    assert!(biorthogonal_reduced_magnitude_two_j(1, 2, 1.0, 1.0).is_err());
+    Ok(())
+}
+
+#[test]
+fn test_estimate_cc_properties_workspace_pyramid_and_monotonic() -> Result<()> {
+    let ea_small = estimate_cc_properties_workspace(&CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 2,
+        n_fno: 3,
+        n_spans: 16,
+        include_triples: false,
+        ..Default::default()
+    })?;
+    let ea_large = estimate_cc_properties_workspace(&CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 3,
+        n_fno: 4,
+        n_spans: 16,
+        include_triples: false,
+        ..Default::default()
+    })?;
+    assert!(ea_large.total_bytes > ea_small.total_bytes);
+
+    let dea_sr = estimate_cc_properties_workspace(&CcConfig {
+        z: 38,
+        mass_number: Some(88),
+        l_max: 4,
+        n_fno: 4,
+        n_spans: 24,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    // Pyramid (4s, 4p, 4d, 4f, 2g) = 4 + 8 + 8 + 8 + 4 = 32 radials, NOT 9 * 4 = 36.
+    assert_eq!(dea_sr.retained_virtuals, 32);
+
+    // Occupied d-shell must NOT inflate virtual channels past `cfg.l_max = 1`.
+    let dea_sr_l1 = estimate_cc_properties_workspace(&CcConfig {
+        z: 38,
+        mass_number: Some(88),
+        l_max: 1,
+        n_fno: 4,
+        n_spans: 24,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    // l = 0 (1 kappa * 4) + l = 1 (2 kappas * 4) = 12, NOT 20.
+    assert_eq!(dea_sr_l1.retained_virtuals, 12);
+
+    // Same-configuration EA with triples must add only the explicit triples terms (not 8x SD base).
+    let ea_no_t = estimate_cc_properties_workspace(&CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 2,
+        n_fno: 4,
+        n_spans: 20,
+        include_triples: false,
+        ..Default::default()
+    })?;
+    let ea_with_t = estimate_cc_properties_workspace(&CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 2,
+        n_fno: 4,
+        n_spans: 20,
+        include_triples: true,
+        ..Default::default()
+    })?;
+    let delta = ea_with_t.total_bytes - ea_no_t.total_bytes;
+    let max_sd_base_bump = 7 * ea_no_t.response_bytes;
+    assert!(ea_with_t.total_bytes > ea_no_t.total_bytes);
+    assert!(
+        delta != max_sd_base_bump,
+        "triples delta must reflect explicit triples workspace, not 8x SD base"
+    );
+    // Compute exact expected explicit EA triples workspace (for Li: nc=1, nv=20, 0 core 3p3h).
+    assert!(ea_with_t.response_bytes > ea_no_t.response_bytes);
+
+    // Extreme `l_max` must saturate without panicking or allocating a giant cap map.
+    let extreme = estimate_cc_properties_workspace(&CcConfig {
+        z: 38,
+        mass_number: Some(88),
+        l_max: 1_000_000,
+        n_fno: 4,
+        n_spans: 24,
+        use_dea: true,
+        ..Default::default()
+    })?;
+    assert_eq!(extreme.retained_virtuals, 4 + 16 + 8 + 2 * (1_000_000 - 3) * 2);
+
+    // Artificially tiny budget must fail cleanly before allocation.
+    assert!(check_cc_properties_budget(
+        &CcConfig { z: 3, mass_number: Some(7), l_max: 2, n_fno: 3, ..Default::default() },
+        ResourceBudget { memory_limit_bytes: 1024, ..Default::default() },
+    )
+    .is_err());
     Ok(())
 }

@@ -16,7 +16,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |forster_defect|0|6|6|6|0|0|0|1.56586|100.0%|abs 3.13171 MHz|—|—|—|—|—|0|
 |g_factor|168|109|109|91|18|0|0|0.904259|83.5%|rel 0.0114702|1|9|39|59|1|—|
 |hyperfine_constant|832|924|881|416|465|0|43|3.50856|47.2%|rel 0.023025|0|2|203|429|245|—|
-|hyperfine_splitting|78|68|57|7|50|0|11|191.577|12.3%|rel 0.00913814|0|6|26|24|1|—|
+|hyperfine_splitting|78|68|57|7|50|0|11|170.956|12.3%|rel 0.00913814|0|6|26|24|1|—|
 |ionization_energy|48|16|6|4|2|0|10|1.76879|66.7%|rel 1.4539e-08|5|1|0|0|0|—|
 |isotope_shift|330|249|238|130|100|8|11|2.16711|56.5%|abs 1.12251 MHz|—|—|—|—|—|0|
 |level_energy|456|298|251|136|115|0|47|2.43439|54.2%|rel 9.59605e-08|191|55|5|0|0|—|
@@ -137,9 +137,9 @@ Unmapped quantities: 9. Unmapped measured rows: 107.
 
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-|hyperfine_splitting|6|6|6|0|6|0|0|139.431|0.0%|rel 7.30642e-06|0|6|0|0|0|—|
-|isotope_shift|1|1|1|0|1|0|0|3.85025|0.0%|abs 5.77538e-05 MHz|—|—|—|—|—|0|
-|transition_frequency|25|23|23|17|6|0|0|1.41476|73.9%|rel 6.87676e-12|20|3|0|0|0|—|
+|hyperfine_splitting|6|6|6|0|6|0|0|40.0343|0.0%|rel 2.06374e-06|0|6|0|0|0|—|
+|isotope_shift|1|1|1|0|1|0|0|4.59531|0.0%|abs 6.89297e-05 MHz|—|—|—|—|—|0|
+|transition_frequency|25|23|23|17|6|0|0|1.41498|73.9%|rel 7.15506e-12|20|3|0|0|0|—|
 
 Unmapped quantities: 3. Unmapped measured rows: 9.
 

@@ -412,7 +412,7 @@ impl AtomData {
             r_mu_cm: Quantity {
                 value: r_mu,
                 unit: "cm^-1".to_string(),
-                source: "CODATA 2018 R_inf / (1 + m_e / m_core)".to_string(),
+                source: "CODATA 2022 R_inf / (1 + m_e / m_core)".to_string(),
                 uncertainty: None,
             },
             alpha_d_core_au: Quantity {

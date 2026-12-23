@@ -1,17 +1,19 @@
-//! Fundamental physical constants (CODATA 2018/2022), unit conversions,
+//! Fundamental physical constants (CODATA 2022), unit conversions,
 //! generic Madelung closed-shell core generator, and state-label parsing.
 
 use anyhow::{bail, Result};
 use serde::{Deserialize, Serialize};
 
-/// Speed of light in atomic units (`1 / alpha`).
-pub const C_AU: f64 = 137.035_999_084;
+/// Speed of light in atomic units (`1 / alpha`, CODATA 2022).
+pub const C_AU: f64 = 137.035_999_177;
 /// Fine-structure constant.
 pub const ALPHA_FS: f64 = 1.0 / C_AU;
-/// Electron-to-proton mass ratio, CODATA 2018 (nuclear magneton / Bohr magneton).
-pub const M_E_OVER_M_P: f64 = 5.446_170_214_87e-4;
-/// Infinite-mass Rydberg constant in cm^-1.
-pub const R_INF_CM: f64 = 109_737.315_681_60;
+/// Electron-to-proton mass ratio, CODATA 2022 (nuclear magneton / Bohr magneton).
+pub const M_E_OVER_M_P: f64 = 5.446_170_214_889e-4;
+/// Electron-to-deuteron mass ratio, CODATA 2022.
+pub const M_E_OVER_M_D: f64 = 2.724_437_107_629e-4;
+/// Infinite-mass Rydberg constant in cm^-1 (CODATA 2022).
+pub const R_INF_CM: f64 = 109_737.315_681_57;
 /// Hartree energy in cm^-1 (`2 * R_inf`).
 pub const HA_TO_CM: f64 = 2.0 * R_INF_CM;
 /// Conversion from cm^-1 to GHz (`c_SI * 100 / 1e9`).
@@ -22,20 +24,20 @@ pub const HA_TO_GHZ: f64 = HA_TO_CM * CM_TO_GHZ;
 pub const HA_TO_MHZ: f64 = HA_TO_GHZ * 1.0e3;
 /// Conversion from Hartree to Hz.
 pub const HA_TO_HZ: f64 = HA_TO_GHZ * 1.0e9;
-/// Bohr radius in meters.
-pub const A0_M: f64 = 5.291_772_109_03e-11;
+/// Bohr radius in meters (CODATA 2022).
+pub const A0_M: f64 = 5.291_772_105_44e-11;
 /// Bohr radius in micrometers.
 pub const A0_UM: f64 = A0_M * 1.0e6;
-/// Atomic unit of electric field (`E_h / (e a0)`) in V/cm.
-pub const E_AU_V_PER_CM: f64 = 5.142_206_747_63e9;
-/// Atomic unit of magnetic flux density (`hbar / (e a0^2)`) in Gauss.
-pub const B_AU_GAUSS: f64 = 2.350_517_567_58e9;
-/// Bohr magneton in MHz / Gauss (`mu_B / h`).
-pub const MU_B_MHZ_PER_G: f64 = 1.399_624_493_61;
-/// Electron spin g-factor magnitude (`|g_s|`).
-pub const G_S: f64 = 2.002_319_304_362_56;
-/// Boltzmann constant in Hartree / K.
-pub const KB_AU_PER_K: f64 = 3.166_811_563_455_6e-6;
+/// Atomic unit of electric field (`E_h / (e a0)`) in V/cm (CODATA 2022).
+pub const E_AU_V_PER_CM: f64 = 5.142_206_751_12e9;
+/// Atomic unit of magnetic flux density (`hbar / (e a0^2)`) in Gauss (CODATA 2022).
+pub const B_AU_GAUSS: f64 = 2.350_517_570_77e9;
+/// Bohr magneton in MHz / Gauss (`mu_B / h`, CODATA 2022).
+pub const MU_B_MHZ_PER_G: f64 = 1.399_624_491_71;
+/// Electron spin g-factor magnitude (`|g_s|`, CODATA 2022).
+pub const G_S: f64 = 2.002_319_304_360_92;
+/// Boltzmann constant in Hartree / K (exact SI k_B / CODATA 2022 E_h).
+pub const KB_AU_PER_K: f64 = 1.380_649e-23 / HA_TO_J;
 /// Atomic unit of dipole polarizability in MHz / (V/cm)^2 (`0.5 * alpha_au * factor`).
 /// Specifically: `Delta_nu(MHz) = -0.5 * alpha_au * (E / E_au)^2 * HA_TO_MHZ`.
 pub const POL_AU_TO_MHZ_PER_VCM2: f64 = HA_TO_MHZ / (E_AU_V_PER_CM * E_AU_V_PER_CM);
@@ -47,23 +49,23 @@ pub const C5_AU_TO_GHZ_UM5: f64 = HA_TO_GHZ * A0_UM * A0_UM * A0_UM * A0_UM * A0
 pub const C6_AU_TO_GHZ_UM6: f64 = HA_TO_GHZ * A0_UM * A0_UM * A0_UM * A0_UM * A0_UM * A0_UM;
 /// Atomic unit of `C8` (`E_h * a0^8`) to `GHz * um^8`.
 pub const C8_AU_TO_GHZ_UM8: f64 = C6_AU_TO_GHZ_UM6 * A0_UM * A0_UM;
-/// Atomic unit of time (`hbar / E_h`) in seconds.
-pub const TIME_AU_S: f64 = 2.418_884_326_585_7e-17;
-/// Vacuum permittivity `epsilon_0` in SI (F/m).
-pub const EPS0_SI: f64 = 8.854_187_812_8e-12;
+/// Atomic unit of time (`hbar / E_h`) in seconds (CODATA 2022).
+pub const TIME_AU_S: f64 = 2.418_884_326_586_4e-17;
+/// Vacuum permittivity `epsilon_0` in SI (F/m, CODATA 2022).
+pub const EPS0_SI: f64 = 8.854_187_818_8e-12;
 /// Speed of light in SI (m/s).
 pub const C_SI: f64 = 299_792_458.0;
 /// Planck constant in SI (J s).
 pub const H_SI: f64 = 6.626_070_15e-34;
 /// Elementary charge in SI (C).
 pub const E_CHARGE_SI: f64 = 1.602_176_634e-19;
-/// Hartree energy in Joules.
-pub const HA_TO_J: f64 = 4.359_744_722_207_1e-18;
-/// Atomic unit of polarizability in SI (`C m^2 / V = 4 pi eps0 a0^3`).
-pub const POL_AU_TO_SI: f64 = 1.648_777_274_36e-41;
+/// Hartree energy in Joules (CODATA 2022).
+pub const HA_TO_J: f64 = 4.359_744_722_206_0e-18;
+/// Atomic unit of polarizability in SI (`C m^2 / V = 4 pi eps0 a0^3`, CODATA 2022).
+pub const POL_AU_TO_SI: f64 = 1.648_777_272_12e-41;
 
-/// Electron mass in unified atomic mass units (CODATA 2018).
-pub const M_E_AMU: f64 = 5.485_799_090_65e-4;
+/// Electron mass in unified atomic mass units (CODATA 2022).
+pub const M_E_AMU: f64 = 5.485_799_090_441e-4;
 
 /// Exact reduced-mass Rydberg constant `R_mu = R_inf / (1 + m_e / m_core)` in `cm^-1`,
 /// where `m_core = mass_amu - z_net * m_e` for a species with neutral atomic mass `mass_amu`
@@ -78,6 +80,16 @@ pub fn reduced_rydberg_cm(mass_amu: f64, z_net: usize) -> f64 {
 /// total neutral-atom electronic binding mass defect `B_e / c^2` (`13.6057 eV` for `Z = 1`,
 /// `79.005154 eV = 2.90338583 Ha` for neutral `He` at `Z = 2`).
 pub fn bare_nucleus_rydberg_cm(mass_amu: f64, z: u32) -> f64 {
+    if z == 1 {
+        // Use NIST CODATA 2022 direct mass ratios for 1H and 2H to avoid the ~1.7e-11 u
+        // AME2020 neutral-mass reconstruction offset relative to Penning-trap ratios.
+        if (mass_amu - 1.007_825_031_898).abs() <= 1.0e-8 {
+            return R_INF_CM / (1.0 + M_E_OVER_M_P);
+        }
+        if (mass_amu - 2.014_101_777_844).abs() <= 1.0e-8 {
+            return R_INF_CM / (1.0 + M_E_OVER_M_D);
+        }
+    }
     let zf = f64::from(z);
     let m_bare_approx = (mass_amu - zf * M_E_AMU).max(0.5);
     let binding_mass_u = match z {
@@ -526,3 +538,7 @@ pub fn low_n_e1_supported(z: u32) -> bool {
 pub fn closed_channel_e1_supported(z: u32) -> bool {
     matches!(z, 2 | 12 | 20 | 38 | 56)
 }
+
+#[cfg(test)]
+#[path = "unit_tests/constants.rs"]
+mod tests;

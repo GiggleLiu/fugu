@@ -424,8 +424,9 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
     assert!(s2_f0.methods.contains(&Method::AngularAlgebra));
     assert!(!s2_f0.methods.contains(&Method::DiracFock));
 
-    // Normalized QED hyperfine difference D_21 = 8 A(2S) - A(1S) includes exact Breit (+47.222 kHz)
-    // plus additive state-dependent α(Zα)²/π SE (+1.936 kHz) and VP (-0.058 kHz) = +49.100 kHz,
+    // Normalized QED hyperfine difference D_21 = 8 A(2S) - A(1S) includes Breit (+47.222 kHz),
+    // additive state-dependent α(Zα)²/π SE (+1.936 kHz) and VP (-0.058 kHz), and state-dependent
+    // (Zα)²(m_e/m_N) recoil (-0.1629 kHz; Karshenboim & Ivanov, EPJD 19, 13 (2002), Eqs. 11–12),
     // without a spurious a_e * (Zα)² cross term (+55 Hz).
     let nuc = h.nuclear_record().unwrap();
     let a1s =
@@ -433,13 +434,149 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
     let a2s =
         spectrum::bound_qed_hyperfine_a_mhz(&h, &StateSpec::parse("2S1/2").unwrap(), nuc).unwrap();
     let d21_khz = (8.0 * a2s - a1s) * 1.0e3;
-    assert!((d21_khz - 49.100).abs() < 0.015, "D_21 = {d21_khz:.4} kHz vs expected 49.100 kHz");
+    assert!(
+        (d21_khz - 48.943).abs() < 0.020,
+        "1H D_21 = {d21_khz:.4} kHz vs expected ~48.943 kHz (exp 48.959 kHz)"
+    );
+    // 1H 1S relative residual vs experiment (1420.405751768 MHz) drops from -7.36 ppm to ~ -2 ppm
+    // after including spin-1/2 elastic + static Bodwin–Yennie recoil, point μVP, and rad Zemach.
+    let rel_1s_ppm = (a1s - 1_420.405_751_768) / 1_420.405_751_768 * 1.0e6;
+    assert!(
+        rel_1s_ppm.abs() < 3.5,
+        "1H 1S relative residual = {rel_1s_ppm:.3} ppm (expected within ±3.5 ppm)"
+    );
 
     // Non-S hyperfine includes Breit–Pauli nuclear spin-orbit recoil μ³[1 + (m_e/m_N)(g_N-1)/g_N],
     // shifting 1H 2P1/2 by -2.88 kHz below the naive μ² orbital scaling to 59.1720 MHz.
     let a2p1 =
         spectrum::bound_qed_hyperfine_a_mhz(&h, &StateSpec::parse("2P1/2").unwrap(), nuc).unwrap();
     assert!((a2p1 - 59.172_003).abs() < 5.0e-4, "1H 2P1/2 A = {a2p1:.6} MHz vs 59.172003 MHz");
+
+    // Spin-1 deuterium (2H, I=1): state-dependent D_21 recoil (-9.38 Hz) applies, while the
+    // spin-1/2 elastic/static Bodwin–Yennie recoil and rad Zemach must NOT be applied.
+    let d_nuc = crate::nuclear_data::NuclearData::get(1, 2).unwrap();
+    let d_atom = AtomData::ab_initio(1, d_nuc.mass_u.value, 0).unwrap();
+    let d_a1s =
+        spectrum::bound_qed_hyperfine_a_mhz(&d_atom, &StateSpec::parse("1S1/2").unwrap(), d_nuc)
+            .unwrap();
+    let d_a2s =
+        spectrum::bound_qed_hyperfine_a_mhz(&d_atom, &StateSpec::parse("2S1/2").unwrap(), d_nuc)
+            .unwrap();
+    // Compare absolute 2H A(1S) against an independent no-spin-1/2-recoil Fermi+Dirac+QED+Zemach
+    // expression (tight 0.05 ppm bound) AND confirm the spin-1/2 terms exceed 1 ppm.
+    let mu_d = d_atom.hartree_mu_cm() / HA_TO_CM;
+    let eta_d = (1.0 - mu_d) / mu_d;
+    let za = ALPHA_FS;
+    let g_d = d_nuc.mu_n.as_ref().unwrap().value / d_nuc.spin.value;
+    let kappa_d = 0.5 * g_d - 1.0;
+    let r_d_fm = d_nuc.r_rms_fm.as_ref().unwrap().value;
+    let a0_fm = crate::constants::A0_M * 1.0e15;
+    let lambda_d = 12.0_f64.sqrt() / (r_d_fm / (za * a0_fm));
+    let spin_half_leak =
+        spectrum::spin_half_elastic_recoil_delta5(za, mu_d, eta_d, kappa_d, lambda_d, 64)
+            + spectrum::spin_half_bodwin_yennie_delta6(za, eta_d, kappa_d);
+    assert!(
+        spin_half_leak.abs() > 1.0e-6,
+        "spin-1/2 recoil leak probe too small for 2H: {spin_half_leak:.3e}"
+    );
+    let mu_n_d = d_nuc.mu_n.as_ref().unwrap().value;
+    let i_d = d_nuc.spin.value;
+    let pref_d_mhz =
+        za * za * crate::constants::M_E_OVER_M_P * (mu_n_d / i_d) * HA_TO_MHZ * mu_d.powi(3);
+    let a_e = 0.5 * (crate::constants::G_S - 2.0);
+    let gam = (1.0 - za * za).sqrt();
+    let dirac_1s = -(2.0 * (-gam) - 1.0) / (0.75 * gam * (4.0 * gam * gam - 1.0));
+    let ln2 = std::f64::consts::LN_2;
+    let log_za = -2.0 * za.ln();
+    let c21_1s = 281.0 / 360.0 - 8.0 / 3.0 * ln2;
+    let c20_se_1s = 17.122_338_75 + 71.0 / 48.0 - 79.0 / 72.0 - 55.0 / 144.0;
+    let c20_vp_1s = 34.0 / 225.0 - 8.0 / 15.0 * ln2;
+    let qed_1s = a_e
+        + za * za * (ln2 - 2.5)
+        + (za.powi(3) / std::f64::consts::PI)
+            * (-2.0 / 3.0 * log_za * log_za + c21_1s * log_za + c20_se_1s + c20_vp_1s)
+        + 0.7718 * (za.powi(3) / std::f64::consts::PI)
+        + 0.75 * za * za / 206.768_282_7;
+    let zemach_d = -2.0 * mu_d * (35.0 / (8.0 * 12.0_f64.sqrt())) * r_d_fm / a0_fm;
+    let nr_rel = 4.0 / 3.0;
+    let d_a1s_no_sh = pref_d_mhz * (dirac_1s + nr_rel * (qed_1s + zemach_d));
+    let d_a1s_rel_diff = (d_a1s - d_a1s_no_sh).abs() / d_a1s_no_sh;
+    assert!(
+        d_a1s_rel_diff < 1.0e-12,
+        "2H A(1S) = {d_a1s:.12} MHz deviated by {d_a1s_rel_diff:.3e} from spin-1 no-spin-1/2-recoil baseline {d_a1s_no_sh:.12} MHz (leak={:.3} ppm)",
+        spin_half_leak * 1.0e6
+    );
+    let d_d21_khz = (8.0 * d_a2s - d_a1s) * 1.5 * 1.0e3;
+    // 2H D_21 (interval = 3/2 * A) ≈ 11.3069 kHz; tight 2 Hz bound catches missing -9.38 Hz recoil.
+    assert!(
+        (d_d21_khz - 11.306_9).abs() < 0.002,
+        "2H D_21 = {d_d21_khz:.6} kHz vs expected 11.3069 kHz"
+    );
+
+    // Spin-0 4He+ (I=0): must refuse to construct a nonzero magnetic hyperfine constant.
+    let he4_nuc = crate::nuclear_data::NuclearRecord {
+        isotope: "4He".into(),
+        z: 2,
+        a: 4,
+        mass_u: crate::nuclear_data::NuclearValue {
+            value: 4.002_603_254_13,
+            sigma: None,
+            printed: "4.00260325413".into(),
+            source: "AME2020".into(),
+            locator: "test".into(),
+        },
+        spin: crate::nuclear_data::NuclearValue {
+            value: 0.0,
+            sigma: None,
+            printed: "0".into(),
+            source: "NNDC".into(),
+            locator: "test".into(),
+        },
+        parity: "+".into(),
+        mu_n: None,
+        q_barn: None,
+        r_rms_fm: None,
+        abundance_percent: None,
+    };
+    assert!(spectrum::bound_qed_hyperfine_a_with_mu(
+        2.0,
+        crate::constants::bare_nucleus_rydberg_cm(he4_nuc.mass_u.value, 2)
+            / crate::constants::R_INF_CM,
+        &StateSpec::parse("1S1/2").unwrap(),
+        &he4_nuc,
+    )
+    .is_err());
+
+    // Direct numerical checks for spin-1/2 equal-dipole elastic recoil Δ_rec^(5) and static
+    // Bodwin–Yennie recoil Δ_BY^(6) on 1H (r_rms = 0.84075 fm), plus GL64 vs GL128 convergence.
+    let za = ALPHA_FS;
+    let mu_h = h.hartree_mu_cm() / HA_TO_CM;
+    let eta_h = (1.0 - mu_h) / mu_h;
+    let g_p = (nuc.mu_n.as_ref().unwrap().value / 0.5) * (crate::constants::M_E_OVER_M_P / eta_h);
+    let kappa_p = 0.5 * g_p - 1.0;
+    let r_p_fm = nuc.r_rms_fm.as_ref().unwrap().value;
+    let lbar_c_fm = ALPHA_FS * crate::constants::A0_M * 1.0e15;
+    let lambda_me = 12.0_f64.sqrt() / (r_p_fm / lbar_c_fm);
+    let rec5_64 =
+        spectrum::spin_half_elastic_recoil_delta5(za, mu_h, eta_h, kappa_p, lambda_me, 64);
+    let rec5_128 =
+        spectrum::spin_half_elastic_recoil_delta5(za, mu_h, eta_h, kappa_p, lambda_me, 128);
+    let by6 = spectrum::spin_half_bodwin_yennie_delta6(za, eta_h, kappa_p);
+    assert!(
+        (rec5_64 - 5.262e-6).abs() < 0.01e-6,
+        "1H Δ_rec^(5) = {:.6} ppm vs expected +5.262 ppm",
+        rec5_64 * 1.0e6
+    );
+    assert!(
+        (rec5_64 - rec5_128).abs() < 1.0e-13,
+        "1H Δ_rec^(5) GL64 vs GL128 diff = {:.3e}",
+        (rec5_64 - rec5_128).abs()
+    );
+    assert!(
+        (by6 - 0.46442e-6).abs() < 0.001e-6,
+        "1H Δ_BY^(6) = {:.6} ppm vs expected +0.46442 ppm",
+        by6 * 1.0e6
+    );
 }
 
 #[test]
@@ -894,7 +1031,13 @@ fn test_low_n_sternheimer_hydrogen_2p_exact_scalar_and_tensor() {
     }
     // Near a tune-out zero (`|alpha| < 1e-12`), relative uncertainty must preserve `abs_unc / |alpha|`
     // instead of capping at 1.0, and an exact floating-point zero must report `INFINITY`.
-    let h1s_near_zero = h.polarizability(1, 0, 0.5, None, 106.075_340_075_912_24);
+    let wl_near_zero = omega_au_to_wavelength_nm(0.429_537_652_167_904_5);
+    let h1s_near_zero = h.polarizability(1, 0, 0.5, None, wl_near_zero);
+    assert!(
+        h1s_near_zero.alpha_scalar_au.abs() < 1.0e-12,
+        "expected near-zero alpha, got {}",
+        h1s_near_zero.alpha_scalar_au
+    );
     let u_h1s_nz = crate::uncertainty::polarizability_unc(1, &h1s_near_zero);
     assert!(
         u_h1s_nz.rel_unc > 1.0e4 && u_h1s_nz.rel_unc.is_finite(),

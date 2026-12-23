@@ -30,9 +30,9 @@
         "uncertainty": 1e-08
       },
       "R_mu_cm": {
-        "value": 109677.58340280129,
+        "value": 109677.58340277309,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_p)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_p)"
       },
       "alpha_d_core_au": {
         "value": 0.0,
@@ -184,9 +184,9 @@
         "source": "NIST ASD / Bushaw et al., PRA 75, 052503 (2007)"
       },
       "R_mu_cm": {
-        "value": 109727.3076255781,
+        "value": 109727.30762557809,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 0.1923,
@@ -378,9 +378,9 @@
         "source": "NIST ASD / Bushaw et al., PRA 75, 052503 (2007)"
       },
       "R_mu_cm": {
-        "value": 109728.735342749,
+        "value": 109728.73534274899,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 0.1923,
@@ -570,9 +570,9 @@
         "source": "NIST ASD / Ciocca et al., PRA 46, 7094 (1992)"
       },
       "R_mu_cm": {
-        "value": 109734.6971391255,
+        "value": 109734.69713912545,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 0.9448,
@@ -755,9 +755,9 @@
         "unit": "cm^-1"
       },
       "R_mu_cm": {
-        "value": 109735.7706620612,
+        "value": 109735.77066206124,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 5.331,
@@ -951,9 +951,9 @@
         "uncertainty": 0.0001
       },
       "R_mu_cm": {
-        "value": 109735.80933365133,
+        "value": 109735.80933362141,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 5.331,
@@ -1143,9 +1143,9 @@
         "source": "NIST ASD / Lorenzen et al., Phys. Scr. 24, 300 (1981)"
       },
       "R_mu_cm": {
-        "value": 109735.8460281482,
+        "value": 109735.84602814817,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 5.331,
@@ -1335,9 +1335,9 @@
         "source": "Li et al., PRA 67, 052502 (2003); NIST ASD"
       },
       "R_mu_cm": {
-        "value": 109736.6067142188,
+        "value": 109736.60671421881,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 9.076,
@@ -1618,9 +1618,9 @@
         "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] (5S1/2 cog; F=1 limit = 33690.94644(1) cm^-1)"
       },
       "R_mu_cm": {
-        "value": 109736.6230080654,
+        "value": 109736.62300806545,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 9.076,
@@ -1904,9 +1904,9 @@
         "unit": "cm^-1"
       },
       "R_mu_cm": {
-        "value": 109736.8627303497,
+        "value": 109736.86273034966,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 15.729,
@@ -2119,9 +2119,9 @@
         "source": "Arnold et al., JPB 23, 3511 (1990)"
       },
       "R_mu_cm": {
-        "value": 109737.046,
+        "value": 109737.04575170747,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 20.38,
@@ -2288,9 +2288,9 @@
         "uncertainty": 0.01
       },
       "R_mu_cm": {
-        "value": 109734.80579700533,
+        "value": 109734.80579697544,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 35.04,
@@ -2715,9 +2715,9 @@
         "uncertainty": 0.01
       },
       "R_mu_cm": {
-        "value": 109735.80928060453,
+        "value": 109735.80928057458,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 76.1,
@@ -3148,9 +3148,9 @@
         "source": "Vaillant, Jones & Potvliege, JPB 57 (2024) [arXiv:2403.08742]"
       },
       "R_mu_cm": {
-        "value": 109736.59827921903,
+        "value": 109736.59827918907,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 91.3,
@@ -3906,9 +3906,9 @@
         "source": "Vaillant, Jones & Potvliege, JPB 57 (2024) [arXiv:2403.08742]"
       },
       "R_mu_cm": {
-        "value": 109736.61494589181,
+        "value": 109736.61494586185,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 91.3,
@@ -4664,9 +4664,9 @@
         "source": "Hummel et al., PRA 110, 042821 (2024) [arXiv:2408.00195]"
       },
       "R_mu_cm": {
-        "value": 109736.6230056503,
+        "value": 109736.62300565027,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 91.3,
@@ -5433,9 +5433,9 @@
         "unit": "cm^-1"
       },
       "R_mu_cm": {
-        "value": 109736.6308596918,
+        "value": 109736.63085969182,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 91.3,
@@ -6207,9 +6207,9 @@
         "uncertainty": 0.01
       },
       "R_mu_cm": {
-        "value": 109736.87915225854,
+        "value": 109736.87915222855,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 123.9,
@@ -6631,9 +6631,9 @@
         "unit": "cm^-1"
       },
       "R_mu_cm": {
-        "value": 109736.963505493,
+        "value": 109736.96350549295,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 62.0,
@@ -7530,9 +7530,9 @@
         "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482]"
       },
       "R_mu_cm": {
-        "value": 109736.96555391829,
+        "value": 109736.9655538883,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 62.0,
@@ -8413,9 +8413,9 @@
         "source": "Center-of-gravity limit interpolated from 174Yb and 171Yb (Peper et al., PRX 15, 011009 (2025))"
       },
       "R_mu_cm": {
-        "value": 109736.9675822044,
+        "value": 109736.96758217442,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 62.0,
@@ -9307,9 +9307,9 @@
         "source": "Peper et al., PRX 15, 011009 (2025) [arXiv:2406.01482]"
       },
       "R_mu_cm": {
-        "value": 109736.9695847608,
+        "value": 109736.96958476081,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 62.0,
@@ -10201,9 +10201,9 @@
         "uncertainty": 0.05
       },
       "R_mu_cm": {
-        "value": 109730.63546318265,
+        "value": 109730.63546315291,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 0.052,
@@ -10367,9 +10367,9 @@
         "uncertainty": 0.05
       },
       "R_mu_cm": {
-        "value": 109734.80573959857,
+        "value": 109734.80573956868,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 0.489,
@@ -10533,9 +10533,9 @@
         "uncertainty": 0.05
       },
       "R_mu_cm": {
-        "value": 109735.80925992537,
+        "value": 109735.80925989544,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 3.26,
@@ -10705,9 +10705,9 @@
         "uncertainty": 0.05
       },
       "R_mu_cm": {
-        "value": 109736.6308554481,
+        "value": 109736.63085541813,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 5.813,
@@ -10873,9 +10873,9 @@
         "uncertainty": 0.05
       },
       "R_mu_cm": {
-        "value": 109736.87915052204,
+        "value": 109736.87915049205,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 10.61,
@@ -11037,9 +11037,9 @@
         "uncertainty": 0.05
       },
       "R_mu_cm": {
-        "value": 109736.96350438094,
+        "value": 109736.96350435098,
         "unit": "cm^-1",
-        "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+        "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
       },
       "alpha_d_core_au": {
         "value": 6.39,

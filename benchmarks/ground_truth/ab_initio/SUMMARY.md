@@ -9,8 +9,8 @@ Relative errors omit zero references. Informational rows do not determine a pass
 | --- | ---: | ---: | ---: | ---: | ---: |
 | dea | 69 | 23 | 46 | 0 | 1.093 |
 | ea | 391 | 66 | 325 | 0 | 6.855 |
-| hydrogen | 30 | 16 | 14 | 0 | 0.000 |
-| Total | 490 | 105 | 385 | 0 | 4.631 |
+| hydrogen | 30 | 17 | 13 | 0 | 0.000 |
+| Total | 490 | 106 | 384 | 0 | 4.631 |
 
 | Element | Rows | Within 3σ | Outside 3σ | Info | Median absolute relative error (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -21,7 +21,7 @@ Relative errors omit zero references. Informational rows do not determine a pass
 | Ca+ | 32 | 3 | 29 | 0 | 3.039 |
 | Cs | 73 | 6 | 67 | 0 | 5.354 |
 | Fr | 13 | 4 | 9 | 0 | 16.665 |
-| H | 30 | 16 | 14 | 0 | 0.000 |
+| H | 30 | 17 | 13 | 0 | 0.000 |
 | K | 36 | 1 | 35 | 0 | 12.215 |
 | Li | 45 | 18 | 27 | 0 | 5.152 |
 | Mg | 11 | 1 | 10 | 0 | 1.093 |
@@ -32,7 +32,7 @@ Relative errors omit zero references. Informational rows do not determine a pass
 | Sr+ | 30 | 5 | 25 | 0 | 6.855 |
 | Yb | 14 | 3 | 11 | 0 | 3.070 |
 | Yb+ | 12 | 0 | 12 | 0 | 15.196 |
-| Total | 490 | 105 | 385 | 0 | 4.631 |
+| Total | 490 | 106 | 384 | 0 | 4.631 |
 
 | Quantity | Rows | Within 3σ | Outside 3σ | Info | Median absolute relative error (%) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -51,5 +51,5 @@ Relative errors omit zero references. Informational rows do not determine a pass
 | polarizability | 26 | 11 | 15 | 0 | 5.361 |
 | reduced_e1 | 17 | 2 | 15 | 0 | 5.844 |
 | reduced_e2 | 2 | 0 | 2 | 0 | 12.791 |
-| transition_frequency | 100 | 16 | 84 | 0 | 0.238 |
-| Total | 490 | 105 | 385 | 0 | 4.631 |
+| transition_frequency | 100 | 17 | 83 | 0 | 0.238 |
+| Total | 490 | 106 | 384 | 0 | 4.631 |
