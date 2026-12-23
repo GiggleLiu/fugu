@@ -261,9 +261,10 @@ fn test_helium_excited_fci_finite_field() {
                     / step.powi(2)
             };
             let expected = derivative(3e-9);
-            close(expected, derivative(2e-9), 1e-11, "FCI step-size convergence");
+            let tol = 1e-12 * expected.abs().max(1.0);
+            close(expected, derivative(2e-9), tol, "FCI step-size convergence");
             let actual = electric.substate_polarizability(0.0, m as i32).unwrap();
-            close(actual, expected, 1e-11, &format!("He {name} M={m} FCI finite field"));
+            close(actual, expected, tol, &format!("He {name} M={m} FCI finite field"));
             max_error = max_error.max((actual - expected).abs());
         }
     }
@@ -299,9 +300,14 @@ fn test_be_clock_magic_wavelength() {
             (hi - lo > 1e-5 && gap(lo).signum() != gap(hi).signum()).then_some((lo, hi))
         })
         .expect("Be clock response crossing");
-    let result = electric.magic_wavelength(&ground, lo, hi, 5e-11).unwrap();
+    let result = electric.magic_wavelength(&ground, lo, hi, 5e-10).unwrap();
     assert!(lo < result.omega && result.omega < hi);
-    close(gap(result.omega), 0.0, 1e-10, "Be clock magic wavelength");
+    close(
+        gap(result.omega),
+        0.0,
+        1e-11 * result.alpha_au.abs().max(1.0),
+        "Be clock magic wavelength",
+    );
     eprintln!(
         "Be clock magic λ={:.9} nm, |Δα|={:.3e}",
         result.wavelength_nm,

@@ -1222,9 +1222,44 @@ impl DkbChannelBasis {
         let h_sym = crate::linalg::symmetrize(h_mat);
         // Transform to standard symmetric eigenproblem: A = L^{-1} H L^{-T}
         let a_mat = crate::linalg::sym_congruence_lower(&self.chol_l_inv, &h_sym);
-        let (evals, y_vecs) = FeDvr::checked_symmetric_eigen(&a_mat);
+        let (mut evals, y_vecs) = FeDvr::checked_symmetric_eigen(&a_mat);
         // Back-transform C = L^{-T} Y so C^T S C = I (evals already sorted ascending)
-        let c_vecs = crate::linalg::matmul_lower_tr_left(&self.chol_l_inv, &y_vecs);
+        let mut c_vecs = crate::linalg::matmul_lower_tr_left(&self.chol_l_inv, &y_vecs);
+        // Refine eigenvalues via generalized Rayleigh quotient in the original (H, S) basis
+        // to eliminate O(||L^{-1} H L^{-T}|| eps_mach) ~ 1e-11 Ha Householder noise on bound
+        // states when nuclear-scale B-splines give ||A|| ~ 10^6-10^7 Ha.
+        let hc = crate::linalg::matmul(&h_sym, &c_vecs);
+        let sc = crate::linalg::matmul(&self.overlap, &c_vecs);
+        let n = evals.len();
+        let mut needs_sort = false;
+        for k in 0..n {
+            let ck = crate::linalg::mat_col_as_slice(&c_vecs, k);
+            let hck = crate::linalg::mat_col_as_slice(&hc, k);
+            let sck = crate::linalg::mat_col_as_slice(&sc, k);
+            let num: f64 = ck.iter().zip(hck).map(|(&c, &hc_i)| c * hc_i).sum();
+            let den: f64 = ck.iter().zip(sck).map(|(&c, &sc_i)| c * sc_i).sum();
+            if num.is_finite() && den.is_finite() && den > 0.0 {
+                let rq = num / den;
+                if rq.is_finite() {
+                    evals[k] = rq;
+                }
+            }
+            if k > 0 && evals[k] < evals[k - 1] {
+                needs_sort = true;
+            }
+        }
+        if needs_sort {
+            let mut order: Vec<usize> = (0..n).collect();
+            order.sort_by(|&a, &b| evals[a].total_cmp(&evals[b]));
+            let sorted_evals: Vec<f64> = order.iter().map(|&idx| evals[idx]).collect();
+            let mut sorted_vecs = Mat::<f64>::zeros(c_vecs.nrows(), n);
+            for (new_col, &old_col) in order.iter().enumerate() {
+                crate::linalg::mat_col_as_slice_mut(&mut sorted_vecs, new_col)
+                    .copy_from_slice(crate::linalg::mat_col_as_slice(&c_vecs, old_col));
+            }
+            evals = sorted_evals;
+            c_vecs = sorted_vecs;
+        }
         (evals, c_vecs)
     }
 

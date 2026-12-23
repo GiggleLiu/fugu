@@ -26,9 +26,9 @@
     "unit": "cm^-1"
   },
   "R_mu_cm": {
-    "value": 109736.963505493,
+    "value": 109736.96350549295,
     "unit": "cm^-1",
-    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+    "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
   },
   "alpha_d_core_au": {
     "value": 62.0,

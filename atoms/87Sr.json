@@ -25,9 +25,9 @@
     "source": "Hummel et al., PRA 110, 042821 (2024) [arXiv:2408.00195]"
   },
   "R_mu_cm": {
-    "value": 109736.6230056503,
+    "value": 109736.62300565027,
     "unit": "cm^-1",
-    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+    "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
   },
   "alpha_d_core_au": {
     "value": 91.3,

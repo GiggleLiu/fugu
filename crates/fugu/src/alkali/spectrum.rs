@@ -45,7 +45,7 @@ impl HydrogenSpectrum {
     pub fn limits(self) -> &'static str {
         match self {
             Self::PointDirac => POINT_DIRAC_LIMITS,
-            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for evaluated hydrogen isotopes (1H, 2H) and Yerokhin–Shabaev n=1,2 tables for 4He+. When F is requested, catalog ground-state 1S uses the stored experimental HFS interval when present (tagged stored_catalog) while other F levels use analytic relativistic QED hyperfine shifts. Uncomputed higher-order QED and hadronic recoil/polarizability remain (~1.6 kHz on 1H 1S). Matrix elements are unchanged. Model uncertainty is unquantified.",
+            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for evaluated hydrogen isotopes (1H, 2H) and Yerokhin–Shabaev n=1,2 tables for 4He+. When F is requested, catalog ground-state 1S uses the stored experimental HFS interval when present (tagged stored_catalog) while other F levels use analytic relativistic QED hyperfine shifts including state-dependent D_21 recoil (2S vs 1S), point muonic VP, and for spin-1/2 nuclei equal-dipole radiative Zemach, elastic recoil, and static Bodwin–Yennie recoil. Uncomputed higher-order QED (~1.6 kHz on 1H 1S-2S), proton inelastic polarizability (~1.1(3) ppm on 1H 1S HFS), hadronic VP, and nuclear magnetic-moment input uncertainty (~4.6 Hz on 1H 1S HFS) remain. Matrix elements are unchanged. Model uncertainty is unquantified.",
         }
     }
 
@@ -626,7 +626,11 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
 /// scaling (`μ³` spin/contact, `μ²` orbital), Schwinger/QED electron anomaly `a_e`,
 /// Kroll–Pollock `α(Zα)`, exact state-dependent `α(Zα)²/π` self-energy & vacuum-polarization
 /// terms for `nS` (Karshenboim & Ivanov 2002; Jentschura & Yerokhin, PRA 73, 062503, 2006),
-/// two-loop `α²(Zα)/π`, and exponential-dipole Zemach finite-size shift from `r_rms`.
+/// two-loop `α²(Zα)/π`, state-dependent `(Zα)²(m_e/m_N)` recoil for `2S` relative to `1S`
+/// (Karshenboim & Ivanov, EPJD 19, 13, 2002, Eqs. 11–12), point-source muonic vacuum
+/// polarization, and for spin-1/2 nuclei (`I = 1/2`) equal-dipole Zemach finite size,
+/// leading radiative Zemach, elastic recoil integral (Antognini, Hagelstein & Pascalutsa
+/// 2022, Supplement Eqs. 34–37), and static `O(α² m_e/m_N)` Bodwin–Yennie recoil.
 pub(crate) fn bound_qed_hyperfine_a_mhz(
     data: &AtomData,
     state: &StateSpec,
@@ -652,6 +656,85 @@ pub(crate) struct BoundQedHyperfineA {
     pub r_zemach_bohr: Option<f64>,
 }
 
+/// Leading spin-1/2 elastic two-photon-exchange recoil correction `Δ_rec^(5)` for an
+/// equal-dipole nuclear form factor `G_E(Q²) = G_M(Q²)/(1 + κ_n) = (1 + Q²/Λ²)⁻²`
+/// (Antognini, Hagelstein & Pascalutsa 2022, Supplement Eqs. 34–37), in units of `m_e`.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn spin_half_elastic_recoil_delta5(
+    za: f64,
+    mu: f64,
+    eta: f64,
+    kappa_n: f64,
+    lambda_me: f64,
+    n_quad: usize,
+) -> f64 {
+    let m_nuc = 1.0 / eta;
+    let (nodes, weights) = gauss_legendre_nodes_weights(n_quad);
+    let log_scale = (2.0 * m_nuc).ln();
+    let log_lam = lambda_me.ln();
+    // Integrate in u = ln(Q) (dQ/Q = du) split across the physical scales m_e, Λ, and 2 m_N
+    // so both low-Q cancellations and the dipole tail resolve to machine precision.
+    let mut knots = [
+        -34.0_f64,
+        -18.0_f64,
+        -6.0_f64,
+        2.0_f64.ln(),
+        4.0_f64,
+        log_lam,
+        log_scale,
+        log_scale + 18.0_f64,
+    ];
+    knots.sort_by(f64::total_cmp);
+    let mut integral = 0.0;
+    for pair in knots.windows(2) {
+        let a = pair[0];
+        let b = pair[1];
+        if (b - a).abs() < 1e-12 {
+            continue;
+        }
+        let half = 0.5 * (b - a);
+        let mid = 0.5 * (a + b);
+        for (&x, &w) in nodes.iter().zip(&weights) {
+            let q = (mid + half * x).exp();
+            let q2 = q * q;
+            let g_e = 1.0 / (1.0 + q2 / (lambda_me * lambda_me)).powi(2);
+            let g_m = (1.0 + kappa_n) * g_e;
+            let tau = q2 / (4.0 * m_nuc * m_nuc);
+            let f1 = (g_e + tau * g_m) / (1.0 + tau);
+            let f2 = (g_m - g_e) / (1.0 + tau);
+            let s_m = (q2 + 4.0).sqrt();
+            let s_n = (q2 + 4.0 * m_nuc * m_nuc).sqrt();
+            let denom_s = s_m + s_n;
+            // Cancel `1/Q` analytically using `f1 - g_e = tau * f2` and `s - 2m = Q² / (s + 2m)`.
+            let term_cancel = 8.0
+                * g_m
+                * q
+                * (-mu * g_e * (1.0 / (s_m + 2.0) + 1.0 / (s_n + 2.0 * m_nuc))
+                    + f2 / (2.0 * m_nuc))
+                / denom_s;
+            let term_spin =
+                8.0 * m_nuc * g_m * q * (f1 + 3.0 * f2) / (denom_s * (q + s_m) * (q + s_n));
+            let term_pauli = -eta * f2 * f2 * q * (5.0 * q + 4.0 * s_m) / ((q + s_m) * (q + s_m));
+            let integrand = term_cancel + term_spin + term_pauli;
+            integral += half * w * integrand;
+        }
+    }
+    (za / (PI * (1.0 + kappa_n))) * integral
+}
+
+/// Static-limit Bodwin–Yennie recoil correction `Δ_BY^(6)` of relative order `(Zα)² (m_e / m_N)`
+/// for a spin-1/2 nucleus (Carlson, Nazaryan & Griffioen 2008, Eq. 22).
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) fn spin_half_bodwin_yennie_delta6(za: f64, eta: f64, kappa_n: f64) -> f64 {
+    let l_by = -(2.0 * za).ln();
+    za * za
+        * eta
+        * (2.0 * l_by - 6.0 * LN_2
+            + 65.0 / 18.0
+            + kappa_n * (1.75 * l_by - LN_2 + 31.0 / 36.0)
+            + (kappa_n / (1.0 + kappa_n)) * (-1.75 * l_by + 4.0 * LN_2 - 31.0 / 8.0))
+}
+
 /// Analytic relativistic bound-state QED magnetic-dipole hyperfine constant `A` (MHz) for a
 /// bare-nucleus one-electron atom/ion of charge `z` and reduced mass ratio `mu = m_r / m_e`.
 pub(crate) fn bound_qed_hyperfine_a_with_mu(
@@ -670,6 +753,8 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
         })?
         .value;
     let za = z * ALPHA_FS;
+    let eta = (1.0 - mu) / mu;
+    let g_n = (mu_n / i) * (M_E_OVER_M_P / (z * eta));
     let kappa_i = kappa_for(state.l, state.j);
     let kap = kappa_i as f64;
     let ak = kappa_i.unsigned_abs() as f64;
@@ -695,23 +780,56 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
                 + 107.0 / 36.0 * psig_minus_ln
                 - 8.0 / 3.0 * LN_2 * delta_n;
         let c20_vp = 34.0 / 225.0 - 8.0 / 15.0 * LN_2 - 8.0 / 15.0 * delta_n;
+        // Point-source muonic vacuum polarization: (3/4) α (Zα) (m_e / m_μ).
+        let delta_mu_vp = 0.75 * ALPHA_FS * za * ME_OVER_MMU;
+        // State-dependent (Zα)² (m_e / m_N) recoil for 2S relative to 1S (Karshenboim & Ivanov,
+        // EPJD 19, 13 (2002), Eqs. 11–12; Sternheim 1963). Exact at n = 1; n >= 3 is omitted
+        // here rather than extrapolated without the general-n expression.
+        let delta_state_rec = if state.n == 2 {
+            za * za
+                * eta
+                * (-9.0 / 8.0 + (0.5 * LN_2 - 7.0 / 32.0) * (1.0 - 1.0 / g_n)
+                    - (145.0 / 128.0 - 7.0 / 8.0 * LN_2) * g_n)
+        } else {
+            0.0
+        };
         let qed = ELECTRON_ANOMALY_AE
             + ALPHA_FS * za * (LN_2 - 2.5)
             + (ALPHA_FS * za * za / PI)
                 * (-2.0 / 3.0 * log_za * log_za + c21 * log_za + c20_se + c20_vp)
-            + 0.7718 * (ALPHA_FS * ALPHA_FS * za / PI);
+            + 0.7718 * (ALPHA_FS * ALPHA_FS * za / PI)
+            + delta_mu_vp
+            + delta_state_rec;
         // Dipole nuclear form factor Zemach radius r_Z = 35 / (8 sqrt(12)) r_rms.
         let r_rms_fm = nucleus.r_rms_fm.as_ref().map_or(0.0, |r| r.value);
         let r_z_fm = (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm;
         let r_z_bohr = r_z_fm / A0_FM;
         let zemach = -2.0 * z * mu * r_z_bohr;
+        // Leading radiative Zemach correction and elastic/static Bodwin–Yennie recoil assume a
+        // spin-1/2 nuclear current; never apply them to spin-1 (e.g. 2H) or higher-spin nuclei.
+        let (delta_z_rad, delta_rec) = if r_rms_fm > 0.0 && (i - 0.5).abs() < 1.0e-6 {
+            let lambda_me = 12.0_f64.sqrt() / (r_rms_fm / LBAR_C_FM);
+            let z_rad = zemach
+                * (ALPHA_FS / (3.0 * PI))
+                * (2.0 * (lambda_me * lambda_me).ln() - 4111.0 / 420.0);
+            let kappa_n = 0.5 * g_n - 1.0;
+            let rec5 = spin_half_elastic_recoil_delta5(za, mu, eta, kappa_n, lambda_me, 64);
+            let by6 = spin_half_bodwin_yennie_delta6(za, eta, kappa_n);
+            (z_rad, rec5 + by6)
+        } else if (i - 0.5).abs() < 1.0e-6 {
+            let kappa_n = 0.5 * g_n - 1.0;
+            (0.0, spin_half_bodwin_yennie_delta6(za, eta, kappa_n))
+        } else {
+            (0.0, 0.0)
+        };
         // Karshenboim–Ivanov Q_QED is additive relative to the nonrelativistic Fermi
         // energy (nr_rel = 4 / (3 n^3)), avoiding a spurious a_e * (Z alpha)^2 cross term.
         let nr_rel = 4.0 / (3.0 * n.powi(3));
-        let point_term = dirac_rel + nr_rel * qed;
-        let a_mhz = pref * mu.powi(3) * (point_term + nr_rel * zemach);
+        let point_term = dirac_rel + nr_rel * (qed + delta_rec);
+        let finite_size_term = nr_rel * (zemach + delta_z_rad);
+        let a_mhz = pref * mu.powi(3) * (point_term + finite_size_term);
         let finite_size_rel_shift =
-            if point_term != 0.0 { (nr_rel * zemach) / point_term } else { 0.0 };
+            if point_term != 0.0 { finite_size_term / point_term } else { 0.0 };
         Ok(BoundQedHyperfineA {
             a_mhz,
             finite_size_rel_shift,
@@ -721,8 +839,6 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
         // Brodsky & Parsons, Phys. Rev. 163, 134 (1967), Eq. 5: orbital magnetic interaction
         // includes nuclear spin-orbit (Thomas) recoil μ³ [1 + (m_e/m_N)(g_N - 1)/g_N],
         // where g_N = (μ_N / I)(m_N / (Z m_p)) is the g-factor in nuclear own magnetons.
-        let eta = (1.0 - mu) / mu;
-        let g_n = (mu_n / i) * (M_E_OVER_M_P / (z * eta));
         let orb_factor = mu.powi(3) * (1.0 + eta * (g_n - 1.0) / g_n);
         let spin_factor = mu.powi(3) * (1.0 + ELECTRON_ANOMALY_AE);
         let spin_frac = 1.0 / (2.0 * kap);

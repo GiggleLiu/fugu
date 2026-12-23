@@ -720,6 +720,7 @@ fn compare_attachment_triples(z: u32, mass: u32, active_electrons: u32) {
     let o = Oracle::new(&cs, &cc);
     assert_eq!(o.reference.count_ones(), active_electrons);
     let ground = Ground::new(&cs, &o);
+    let _ = ground.even.dets.len();
     let ops: Vec<_> =
         ground.sdt.iter().map(|&i| StringOp::new(o.reference, ground.even.dets[i])).collect();
     let (t3, dt) = ground.ground_amplitudes();
@@ -940,6 +941,7 @@ fn check_ea_triples_relax_oracle(z: u32, mass: u32, active_electrons: u32) {
     let o = Oracle::new(&cs, &cc);
     assert_eq!(o.reference.count_ones(), active_electrons);
     let ground = Ground::new(&cs, &o);
+    let _ = ground.even.dets.len();
     let ops: Vec<_> =
         ground.sdt.iter().map(|&i| StringOp::new(o.reference, ground.even.dets[i])).collect();
     let (t3, dt) = ground.ground_amplitudes();
@@ -1164,6 +1166,58 @@ fn test_na23_ea_triples_relaxation_matches_determinants() {
     check_ea_triples_relax_oracle(11, 23, 4);
 }
 
+/// Checked biorthogonal inverse-iteration eigensolver shared by the EA triples finite-field tests.
+fn solve_sd_root_checked(
+    h_sd: &Mat<f64>,
+    l_seed: &[f64],
+    r_seed: &[f64],
+) -> (f64, Vec<f64>, Vec<f64>) {
+    let n = h_sd.nrows();
+    let mut r = r_seed.to_vec();
+    let mut l = l_seed.to_vec();
+    let ov0 = inner(&l, &r);
+    assert!(ov0.is_finite() && ov0.abs() > 1e-12, "degenerate seed overlap {ov0:.3e}");
+    let mut e = inner(&l, &mul_vec(h_sd, &r)) / ov0;
+    let ht = h_sd.transpose().to_owned();
+    let mut res_r = f64::INFINITY;
+    let mut res_l = f64::INFINITY;
+    for _ in 0..40 {
+        let mut a = h_sd.clone();
+        let mut at = ht.clone();
+        let shift = 1e-8;
+        for i in 0..n {
+            a[(i, i)] -= e + shift;
+            at[(i, i)] -= e + shift;
+        }
+        let r_col = colmat::Col::from_fn(n, |i| r[i]);
+        let l_col = colmat::Col::from_fn(n, |i| l[i]);
+        let r_new_c = crate::linalg::LuFactor::new(&a).solve_vec(&r_col).unwrap();
+        let l_new_c = crate::linalg::LuFactor::new(&at).solve_vec(&l_col).unwrap();
+        let r_new: Vec<f64> = (0..n).map(|i| r_new_c[i]).collect();
+        let l_new: Vec<f64> = (0..n).map(|i| l_new_c[i]).collect();
+        let nr = inner(&r_new, &r_new).sqrt();
+        let nl = inner(&l_new, &l_new).sqrt();
+        assert!(nr.is_finite() && nr > 0.0, "invalid right eigenvector norm {nr:.3e}");
+        assert!(nl.is_finite() && nl > 0.0, "invalid left eigenvector norm {nl:.3e}");
+        r = r_new.iter().map(|v| v / nr).collect();
+        l = l_new.iter().map(|v| v / nl).collect();
+        let ov = inner(&l, &r);
+        assert!(ov.is_finite() && ov.abs() > 1e-12, "degenerate biorthogonal overlap {ov:.3e}");
+        l.iter_mut().for_each(|v| *v /= ov);
+        let e_new = inner(&l, &mul_vec(h_sd, &r));
+        assert!(e_new.is_finite(), "nonfinite eigenvalue in inverse iteration");
+        let hr = mul_vec(h_sd, &r);
+        let htl = mul_vec(&ht, &l);
+        res_r = hr.iter().zip(&r).map(|(y, x)| (y - e_new * x).abs()).fold(0.0_f64, f64::max);
+        res_l = htl.iter().zip(&l).map(|(y, x)| (y - e_new * x).abs()).fold(0.0_f64, f64::max);
+        e = e_new;
+        if res_r < 1e-14 && res_l < 1e-14 {
+            return (e, l, r);
+        }
+    }
+    panic!("solve_sd_root_checked failed to converge in 40 iterations: res_r={res_r:.3e}, res_l={res_l:.3e}");
+}
+
 #[test]
 fn test_li7_ea_triples_relaxed_moment_matches_finite_field() {
     use crate::dcb::all_order::solve_ccsd_valence;
@@ -1181,6 +1235,12 @@ fn test_li7_ea_triples_relaxed_moment_matches_finite_field() {
     let (df, cs, cc, cfg) = super::ea::fixture(3, 7);
     let o = Oracle::new(&cs, &cc);
     let ground = Ground::new(&cs, &o);
+    let e_corr_ground = ground.even_hbar[(ground.ref_row, ground.ref_row)];
+    assert!(
+        (e_corr_ground - cc.e_corr_core_au).abs() < 1e-12,
+        "ground E_corr mismatch: {e_corr_ground} vs {}",
+        cc.e_corr_core_au
+    );
     let ops: Vec<_> =
         ground.sdt.iter().map(|&i| StringOp::new(o.reference, ground.even.dets[i])).collect();
     let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
@@ -1192,46 +1252,10 @@ fn test_li7_ea_triples_relaxed_moment_matches_finite_field() {
     let m1 = reduced_m1_matrix(&df, &cs, NuclearMagnetizationModel::Point);
     let e2 = reduced_e2_hfs_matrix(&df, &cs, NuclearQuadrupoleModel::Point);
 
-    let solve_sd_root =
-        |h_sd: &Mat<f64>, l_seed: &[f64], r_seed: &[f64]| -> (f64, Vec<f64>, Vec<f64>) {
-            let n = h_sd.nrows();
-            let mut r = r_seed.to_vec();
-            let mut l = l_seed.to_vec();
-            let mut e = inner(&l, &mul_vec(h_sd, &r)) / inner(&l, &r);
-            let ht = h_sd.transpose().to_owned();
-            for _ in 0..40 {
-                let mut a = h_sd.clone();
-                let mut at = ht.clone();
-                let shift = 1e-8;
-                for i in 0..n {
-                    a[(i, i)] -= e + shift;
-                    at[(i, i)] -= e + shift;
-                }
-                let r_col = colmat::Col::from_fn(n, |i| r[i]);
-                let l_col = colmat::Col::from_fn(n, |i| l[i]);
-                let r_new_c = crate::linalg::LuFactor::new(&a).solve_vec(&r_col).unwrap();
-                let l_new_c = crate::linalg::LuFactor::new(&at).solve_vec(&l_col).unwrap();
-                let r_new: Vec<f64> = (0..n).map(|i| r_new_c[i]).collect();
-                let l_new: Vec<f64> = (0..n).map(|i| l_new_c[i]).collect();
-                let nr = inner(&r_new, &r_new).sqrt();
-                let nl = inner(&l_new, &l_new).sqrt();
-                r = r_new.iter().map(|v| v / nr).collect();
-                l = l_new.iter().map(|v| v / nl).collect();
-                let ov = inner(&l, &r);
-                l.iter_mut().for_each(|v| *v /= ov);
-                let e_new = inner(&l, &mul_vec(h_sd, &r));
-                if (e_new - e).abs() < 1e-15 {
-                    e = e_new;
-                    break;
-                }
-                e = e_new;
-            }
-            (e, l, r)
-        };
-
+    let val_cfg = crate::dcb::all_order::LccsdConfig { max_iters: 500, ..cfg.clone() };
     for kappa in [-1, 1, -2] {
         let sector = base.with_symmetry(kappa).unwrap();
-        let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(kappa).unwrap(), &cfg);
+        let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(kappa).unwrap(), &val_cfg);
         let root = sector.root(&val).unwrap();
         let rel =
             sector.triples_relaxation_with_core_and_relax(&root, &core, &scalar, &ea_rows).unwrap();
@@ -1243,16 +1267,13 @@ fn test_li7_ea_triples_relaxed_moment_matches_finite_field() {
         let u = super::ea::coupled_columns(&o, &block.dets, &sector);
         let ut = u.transpose().to_owned();
         let n_det = block.dets.len();
-        let sd_idx: Vec<usize> = (0..n_det).filter(|&i| block.rank[i] <= 1).collect();
         let t_idx: Vec<usize> = (0..n_det).filter(|&i| block.rank[i] == 2).collect();
         let h0_sd = matmul(&ut, &matmul(&h0, &u));
-        let mut h0_sd_check = 0.0_f64;
-        for i in 0..h0_sd.nrows() {
-            for j in 0..h0_sd.ncols() {
-                h0_sd_check = h0_sd_check.max((h0_sd[(i, j)] - h0_sd[(i, j)]).abs());
-            }
-        }
-        let _ = h0_sd_check;
+        let (e_sd0, _, _) = solve_sd_root_checked(&h0_sd, &root.left, &root.right);
+        assert!(
+            (e_sd0 - e_corr_ground - root.energy).abs() < 1e-13,
+            "Z=3 kap={kappa}: e_sd0 - e_corr_ground != root.energy"
+        );
         let t_only_1: Vec<f64> = ground
             .ccsd
             .iter()
@@ -1299,42 +1320,42 @@ fn test_li7_ea_triples_relaxed_moment_matches_finite_field() {
                 }
             }
             let nt = t_idx.len();
-            let eval_folded = |lam: f64| -> f64 {
+            // Exact non-iterated perturbative energy matching production:
+            // `E(lam) = E_SD(lam) + <L(lam)| H(lam) Q (E_EA(lam) - D_3 - lam O_33)^(-1) Q H(lam) |R(lam)>`.
+            let eval_perturbative = |lam: f64| -> f64 {
                 let mut h = h0.clone();
                 axpy_mat(&mut h, lam, &o_eff);
                 let h_sd = matmul(&ut, &matmul(&h, &u));
-                let (e_sd, l_c, r_c) = solve_sd_root(&h_sd, &root.left, &root.right);
+                let (e_sd, l_c, r_c) = solve_sd_root_checked(&h_sd, &root.left, &root.right);
+                let e_ea = e_sd - e_corr_ground;
                 let l_d = mul_vec(&u, &l_c);
                 let r_d = mul_vec(&u, &r_c);
                 let hl = mul_vec(&h.transpose().to_owned(), &l_d);
                 let hr = mul_vec(&h, &r_d);
-                // Solve self-consistent folded root `E = E_SD + <hl| (E - D_3 - lam * O_33)^{-1} |hr>`.
-                let mut e_tot = e_sd;
                 let rhs = colmat::Col::from_fn(nt, |a| hr[t_idx[a]]);
-                for _ in 0..12 {
-                    let mut m33 = Mat::zeros(nt, nt);
-                    for a in 0..nt {
-                        let ti = t_idx[a];
-                        for b in 0..nt {
-                            let tj = t_idx[b];
-                            m33[(a, b)] = -lam * o_eff[(ti, tj)];
-                        }
-                        m33[(a, a)] += e_tot - block.gap[ti];
+                let mut m33 = Mat::zeros(nt, nt);
+                for a in 0..nt {
+                    let ti = t_idx[a];
+                    for b in 0..nt {
+                        let tj = t_idx[b];
+                        m33[(a, b)] = -lam * o_eff[(ti, tj)];
                     }
-                    let r3 = crate::linalg::LuFactor::new(&m33).solve_vec(&rhs).unwrap();
-                    let star: f64 = (0..nt).map(|a| hl[t_idx[a]] * r3[a]).sum();
-                    let next = e_sd + star;
-                    if (next - e_tot).abs() < 1e-15 {
-                        e_tot = next;
-                        break;
-                    }
-                    e_tot = next;
+                    m33[(a, a)] += e_ea - block.gap[ti];
                 }
-                let _ = &sd_idx;
-                e_tot
+                let r3 = crate::linalg::LuFactor::new(&m33).solve_vec(&rhs).unwrap();
+                let star: f64 = (0..nt).map(|a| hl[t_idx[a]] * r3[a]).sum();
+                e_sd + star
             };
-            let h_step = 1e-6;
-            let ff = (eval_folded(h_step) - eval_folded(-h_step)) / (2.0 * h_step) / factor;
+            let h1 = 1e-3;
+            let h2 = 5e-4;
+            let ff1 = (eval_perturbative(h1) - eval_perturbative(-h1)) / (2.0 * h1) / factor;
+            let ff2 = (eval_perturbative(h2) - eval_perturbative(-h2)) / (2.0 * h2) / factor;
+            let ff = (4.0 * ff2 - ff1) / 3.0;
+            let step_conv = (ff2 - ff1).abs() / ff.abs().max(1e-12);
+            assert!(
+                step_conv < 1e-5,
+                "Z=3 kap={kappa} {name}: poor Richardson convergence {step_conv:.3e}"
+            );
             let op = crate::dcb::cc::ea::EaTensor::new(&sector, &sector, rank, mat).unwrap();
             let z_dressed = crate::dcb::cc::dipole::dressed(&cs, &cc, mat);
             let m0 = op.moment(&root.left, &root.right);
@@ -1344,10 +1365,13 @@ fn test_li7_ea_triples_relaxed_moment_matches_finite_field() {
                 + rel.contract_3p2h(rank, mat, &z_dressed);
             let err = (analytic_fixed_t - ff).abs();
             let rel_err = err / ff.abs().max(1e-12);
-            eprintln!("FF Z=3 kap={kappa} {name}: ff={ff:+.10e} analytic={analytic_fixed_t:+.10e} rel_err={rel_err:.2e}");
-            assert!(rel_err < 1e-5, "Z=3 kap={kappa} {name}: ff={ff} analytic={analytic_fixed_t}");
+            eprintln!("FF-PERT Z=3 kap={kappa} {name}: ff1={ff1:+.12e} ff2={ff2:+.12e} rich={ff:+.12e} analytic={analytic_fixed_t:+.12e} rel_err={rel_err:.2e}");
+            assert!(
+                rel_err < 1e-9,
+                "Z=3 kap={kappa} {name}: ff={ff} analytic={analytic_fixed_t} rel_err={rel_err:.3e}"
+            );
 
-            // Also smoke-check full relaxed response including core adjoint.
+            // Also verify `EaMomentResponse::new_with_triples` evaluates cleanly and preserves `f0`.
             let resp = EaMomentResponse::new_with_triples(
                 &sector,
                 &root,
@@ -1362,4 +1386,261 @@ fn test_li7_ea_triples_relaxed_moment_matches_finite_field() {
             assert!(relaxed.is_finite());
         }
     }
+}
+
+/// Independent full-core-relaxed finite-field audit for `EaMomentResponse::new_with_triples`
+/// on both `Li` (2 active core electrons, `T_3 == 0`) and `Na` (4 active core electrons, `T_3 != 0`).
+/// Re-solves core `T_1, T_2(lam)`, `T_3^(2)(lam)`, `delta T_SD(lam)`, and `E_EA^(T)(lam)`
+/// in the fixed zero-field DF/FNO orbital basis under `H_0 + lam * O_z`, documenting the exact
+/// discrepancy between the current SD-adjoint + fixed-`T` triples relaxation and the true
+/// full-core-relaxed derivative.
+fn audit_full_core_relaxed_ea_triples_ff(z: u32, mass: u32, active_electrons: u32) {
+    use crate::dcb::all_order::solve_ccsd_valence;
+    use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
+    use crate::dcb::cc::ea::{EaHRows, EaHamiltonian, EaMomentResponse};
+    use crate::dcb::cc::sector_2p2h::Sector;
+    use crate::dcb::cc::triples::CoreTriples;
+    use crate::dcb::hyperfine::{reduced_m1_matrix, NuclearMagnetizationModel};
+
+    let (df, cs, cc, cfg) = super::ea::fixture(z, mass);
+    let o = Oracle::new(&cs, &cc);
+    assert_eq!(o.reference.count_ones(), active_electrons);
+    let ground = Ground::new(&cs, &o);
+    let ref_row = ground.ref_row;
+    let ops: Vec<_> =
+        ground.sdt.iter().map(|&i| StringOp::new(o.reference, ground.even.dets[i])).collect();
+    let n_sdt = ground.sdt.len();
+    let sd_keep: Vec<usize> =
+        (0..n_sdt).filter(|&k| ground.even.rank[ground.sdt[k]] <= 2).collect();
+    let t3_keep: Vec<usize> =
+        (0..n_sdt).filter(|&k| ground.even.rank[ground.sdt[k]] == 3).collect();
+    let n_ev = ground.even.dets.len();
+    let n_sd = sd_keep.len();
+    let n_t3 = t3_keep.len();
+    let (t3_ref, dt_ref) = ground.ground_amplitudes();
+    let g_ref = ground.ground_triples();
+
+    // Solve field-dependent core CCSD (strictly ranks 1–2), perturbative T_3^(2)(lam) from
+    // connected V_N T_2(lam), and linearized SD relaxation delta_T(lam) via Ground::jacobian.
+    let solve_core_at =
+        |o_ev: &Mat<f64>, lam: f64, seed: &[f64]| -> (Vec<f64>, Vec<f64>, Vec<f64>, f64, f64) {
+            let mut h_bare = ground.even.h.clone();
+            axpy_mat(&mut h_bare, lam, o_ev);
+            let mut t = vec![0.0_f64; n_sdt];
+            for &k in &sd_keep {
+                t[k] = seed[k];
+            }
+            let max_rank = *ground.even.rank.iter().max().unwrap();
+            for _ in 0..120 {
+                let mut m = Mat::identity(n_ev, n_ev);
+                let mut neg = Mat::identity(n_ev, n_ev);
+                let tm = ground.even.cluster(&t);
+                let mut pow = Mat::identity(n_ev, n_ev);
+                let mut fact = 1.0;
+                for kk in 1..=max_rank {
+                    pow = matmul(&pow, &tm);
+                    fact *= f64::from(kk);
+                    axpy_mat(&mut m, 1.0 / fact, &pow);
+                    axpy_mat(&mut neg, (-1.0_f64).powi(kk as i32) / fact, &pow);
+                }
+                let hbar = matmul(&neg, &matmul(&h_bare, &m));
+                let mut max_r = 0.0_f64;
+                for &k in &sd_keep {
+                    let det_i = ground.sdt[k];
+                    let r = hbar[(det_i, ref_row)];
+                    max_r = max_r.max(r.abs());
+                    t[k] += r / (0.0 - ground.even.gap[det_i]);
+                }
+                if max_r < 1e-13 {
+                    let e_corr_ground = hbar[(ref_row, ref_row)];
+                    let mut t3 = vec![0.0_f64; n_sdt];
+                    let mut dt = vec![0.0_f64; n_sdt];
+                    let mut e_relax_ground = 0.0_f64;
+                    if n_t3 > 0 {
+                        // Connected V_N T_2(lam) numerator matching `Ground::ground_numerator`.
+                        let mut doubles = vec![0.0_f64; n_ev];
+                        for &k in &sd_keep {
+                            let di = ground.sdt[k];
+                            if ground.even.rank[di] == 2 {
+                                doubles[di] = t[k];
+                            }
+                        }
+                        let vt2 = mul_vec(&ground.even.h, &doubles);
+                        let mut m33 = Mat::zeros(n_t3, n_t3);
+                        let rhs3 = colmat::Col::from_fn(n_t3, |a| -vt2[ground.sdt[t3_keep[a]]]);
+                        for a in 0..n_t3 {
+                            let di = ground.sdt[t3_keep[a]];
+                            for b in 0..n_t3 {
+                                let dj = ground.sdt[t3_keep[b]];
+                                m33[(a, b)] = lam * o_ev[(di, dj)];
+                            }
+                            m33[(a, a)] += ground.even.gap[di];
+                        }
+                        let t3_sol = crate::linalg::LuFactor::new(&m33).solve_vec(&rhs3).unwrap();
+                        for (a, &k) in t3_keep.iter().enumerate() {
+                            t3[k] = t3_sol[a];
+                        }
+                        // Linearized SD relaxation with exact commutator-subtracted Jacobian.
+                        let source = commutator(&hbar, &ground.even.cluster(&t3));
+                        let rhs_sd = colmat::Col::from_fn(n_sd, |i| {
+                            -source[(ground.sdt[sd_keep[i]], ref_row)]
+                        });
+                        let jac = ground.jacobian(&hbar, &sd_keep);
+                        let relax = crate::linalg::LuFactor::new(&jac).solve_vec(&rhs_sd).unwrap();
+                        for (i, &k) in sd_keep.iter().enumerate() {
+                            dt[k] = relax[i];
+                        }
+                        let relax_even = commutator(&hbar, &ground.even.cluster(&dt));
+                        e_relax_ground = relax_even[(ref_row, ref_row)];
+                    }
+                    return (t, t3, dt, e_corr_ground, e_relax_ground);
+                }
+            }
+            panic!("core CCSD(lam={lam}) failed to converge for Z={z}");
+        };
+
+    let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let core = CoreTriples::new(base.hbar.clone()).unwrap();
+    let scalar = Sector::build(base.hbar.clone(), 0, 0);
+    let sec1 = Sector::build(base.hbar.clone(), 1, 0);
+    let ea_rows = std::sync::Arc::new(EaHRows::new(&base.hbar));
+    let m1 = reduced_m1_matrix(&df, &cs, NuclearMagnetizationModel::Point);
+
+    let kappa = -1;
+    let sector = base.with_symmetry(kappa).unwrap();
+    let val = solve_ccsd_valence(&cs, &cc, cs.lowest_valence_idx(kappa).unwrap(), &cfg);
+    let root = sector.root(&val).unwrap();
+    let rel =
+        sector.triples_relaxation_with_core_and_relax(&root, &core, &scalar, &ea_rows).unwrap();
+    let j = j_from_kappa(kappa);
+    let parity = (l_from_kappa(kappa) % 2) as u8;
+    let dets = electron_determinants(&cs, &o, active_electrons + 1, 1, Some(parity), u32::MAX);
+    let block = DeterminantBlock::new(&cs, &o, dets, &ops);
+    let u = super::ea::coupled_columns(&o, &block.dets, &sector);
+    let ut = u.transpose().to_owned();
+    let n_det = block.dets.len();
+    let t_idx: Vec<usize> = (0..n_det).filter(|&i| block.rank[i] == 2).collect();
+    let nt = t_idx.len();
+
+    let (rank, mat, name) = (1usize, &m1, "M1");
+    let factor = (-1.0_f64).powi((j - 0.5).round() as i32)
+        * crate::angular::wigner3j(j, rank as f64, j, -0.5, 0.0, 0.5);
+    let o_z = rank_tensor(&cs, &o, rank, mat);
+    let o_ev = bare_matrix(&ground.even.dets, &ground.even.dets, &o_z, 0.0);
+    let o_det = bare_matrix(&block.dets, &block.dets, &o_z, 0.0);
+
+    // Zero-field exactness gate: CCSD amplitudes, T_3^(2), delta_T_SD, and E_relax must match
+    // the established determinant oracle before computing finite-field derivatives.
+    let (t_sd0, t3_0, dt_0, e_corr0, e_relax0) = solve_core_at(&o_ev, 0.0, &ground.ccsd);
+    for (k, (&a, &b)) in t_sd0.iter().zip(&ground.ccsd).enumerate() {
+        assert!((a - b).abs() < 1e-12, "Z={z} zero-field t_sd[{k}] mismatch: {a} vs {b}");
+    }
+    for (k, (&a, &b)) in t3_0.iter().zip(&t3_ref).enumerate() {
+        assert!((a - b).abs() < 1e-12, "Z={z} zero-field t3[{k}] mismatch: {a} vs {b}");
+    }
+    for (k, (&a, &b)) in dt_0.iter().zip(&dt_ref).enumerate() {
+        assert!((a - b).abs() < 1e-12, "Z={z} zero-field dt[{k}] mismatch: {a} vs {b}");
+    }
+    assert!(
+        (e_corr0 - cc.e_corr_core_au).abs() < 1e-12,
+        "Z={z} zero-field E_corr mismatch: {e_corr0} vs {}",
+        cc.e_corr_core_au
+    );
+    assert!(
+        (e_relax0 - g_ref.energy_change).abs() < 1e-12,
+        "Z={z} zero-field E_relax mismatch: {e_relax0} vs {}",
+        g_ref.energy_change
+    );
+
+    let eval_full_ea = |lam: f64| -> f64 {
+        let (t_sd, t3_ev, dt_sd, e_corr_ground, e_relax_ground) =
+            solve_core_at(&o_ev, lam, &ground.ccsd);
+        let mut h_bare = block.h.clone();
+        axpy_mat(&mut h_bare, lam, &o_det);
+        // Similarity transform H(lam) with the relaxed CCSD T(lam).
+        let tm = block.cluster(&t_sd);
+        let mut pos = Mat::identity(n_det, n_det);
+        let mut neg = pos.clone();
+        let mut pow = pos.clone();
+        let mut fact = 1.0;
+        for kk in 1..=*block.rank.iter().max().unwrap() {
+            pow = matmul(&pow, &tm);
+            fact *= f64::from(kk);
+            axpy_mat(&mut pos, 1.0 / fact, &pow);
+            axpy_mat(&mut neg, (-1.0_f64).powi(kk as i32) / fact, &pow);
+        }
+        let hbar = matmul(&neg, &matmul(&h_bare, &pos));
+        let h_sd = matmul(&ut, &matmul(&hbar, &u));
+        let (e_sd, l_c, r_c) = solve_sd_root_checked(&h_sd, &root.left, &root.right);
+        let e_ea = e_sd - e_corr_ground;
+        let l_d = mul_vec(&u, &l_c);
+        let r_d = mul_vec(&u, &r_c);
+        let hl = mul_vec(&hbar.transpose().to_owned(), &l_d);
+        let hr = mul_vec(&hbar, &r_d);
+        let rhs = colmat::Col::from_fn(nt, |a| hr[t_idx[a]]);
+        let mut m33 = Mat::zeros(nt, nt);
+        for a in 0..nt {
+            let ti = t_idx[a];
+            for b in 0..nt {
+                let tj = t_idx[b];
+                m33[(a, b)] = -lam * o_det[(ti, tj)];
+            }
+            m33[(a, a)] += e_ea - block.gap[ti];
+        }
+        let r3 = crate::linalg::LuFactor::new(&m33).solve_vec(&rhs).unwrap();
+        let star: f64 = (0..nt).map(|a| hl[t_idx[a]] * r3[a]).sum();
+        let mut g_shift = 0.0;
+        if n_t3 > 0 {
+            let c_t3 = commutator(&hbar, &block.cluster(&t3_ev));
+            let c_dt = commutator(&hbar, &block.cluster(&dt_sd));
+            g_shift = inner(&l_d, &mul_vec(&c_t3, &r_d)) + inner(&l_d, &mul_vec(&c_dt, &r_d));
+        }
+        e_ea + star + g_shift - e_relax_ground
+    };
+    let e0 = eval_full_ea(0.0);
+    let rel_total = rel.star + rel.ground_direct + rel.ground_relax;
+    assert!(
+        (e0 - (root.energy + rel_total)).abs() < 1e-12,
+        "Z={z} ({active_electrons}e) zero-field EA(T) mismatch: {e0} vs {}",
+        root.energy + rel_total
+    );
+
+    let h1 = 2e-6;
+    let h2 = 1e-6;
+    let ff1 = (eval_full_ea(h1) - eval_full_ea(-h1)) / (2.0 * h1) / factor;
+    let ff2 = (eval_full_ea(h2) - eval_full_ea(-h2)) / (2.0 * h2) / factor;
+    let ff_rich = (4.0 * ff2 - ff1) / 3.0;
+    let resp = EaMomentResponse::new_with_triples(
+        &sector,
+        &root,
+        &sec1,
+        &scalar,
+        ea_rows.clone(),
+        Some(&rel),
+    )
+    .unwrap();
+    let (_f0, analytic_relaxed) = resp.evaluate(mat).unwrap();
+    let diff = analytic_relaxed - ff_rich;
+    let rel_diff = diff.abs() / ff_rich.abs().max(1e-12);
+    let step_conv = (ff2 - ff1).abs() / ff_rich.abs().max(1e-12);
+    eprintln!(
+        "FULL-CORE-AUDIT Z={z} ({active_electrons}e) kap={kappa} {name}: ff1={ff1:+.12e} ff2={ff2:+.12e} rich={ff_rich:+.12e} analytic={analytic_relaxed:+.12e} diff={diff:+.3e} rel_err={rel_diff:.3e} step_conv={step_conv:.3e}"
+    );
+    assert!(ff_rich.is_finite() && analytic_relaxed.is_finite());
+    assert!(step_conv < 1e-6, "Z={z} poor full-core FF step convergence: {step_conv:.3e}");
+    let audit_bound = 1e-4;
+    assert!(
+        rel_diff < audit_bound,
+        "Z={z} ({active_electrons}e) full-core audit residual {rel_diff:.3e} exceeded {audit_bound:.1e}"
+    );
+}
+
+#[test]
+fn test_li7_ea_triples_full_core_relaxed_finite_field_audit() {
+    audit_full_core_relaxed_ea_triples_ff(3, 7, 2);
+}
+
+#[test]
+fn test_na23_ea_triples_full_core_relaxed_finite_field_audit() {
+    audit_full_core_relaxed_ea_triples_ff(11, 23, 4);
 }

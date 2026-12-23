@@ -197,3 +197,27 @@ fn test_exchange_blocks_match_dense_products_on_irregular_support() {
         assert_eq!(actual, before);
     }
 }
+
+#[test]
+fn test_dkb_solve_eigen_rayleigh_quotient_smooth_linear_pencil() {
+    let grid = BSplineGrid::new_sinh(40.0, 16, 8, 10, 1.0e-5);
+    let bas = DkbChannelBasis::build(&grid, 1);
+    let v_nuc: Vec<f64> = grid.r.iter().map(|&r| -3.0 / r).collect();
+    let v_pert_vals: Vec<f64> = grid.r.iter().map(|&r| (-r).exp()).collect();
+    let h0 = &bas.h_free + bas.build_local_potential(&grid, &v_nuc);
+    let v_pert = bas.build_local_potential(&grid, &v_pert_vals);
+
+    let lowest_electron = |lambda: f64| -> f64 {
+        let h = &h0 + colmat::Scale(lambda) * &v_pert;
+        let (evals, _) = bas.solve_eigen(&h);
+        evals.into_iter().find(|&e| e > -C_AU * C_AU).expect("expected electron eigenvalue")
+    };
+    let h = 4.0e-4;
+    let e_m2 = lowest_electron(-2.0 * h);
+    let e_m1 = lowest_electron(-h);
+    let e_0 = lowest_electron(0.0);
+    let e_p1 = lowest_electron(h);
+    let e_p2 = lowest_electron(2.0 * h);
+    let d4 = (e_p2 - 4.0 * e_p1 + 6.0 * e_0 - 4.0 * e_m1 + e_m2).abs();
+    assert!(d4 < 1.0e-13, "expected smooth 4th difference < 1e-13 Ha, got {d4:.3e} Ha");
+}

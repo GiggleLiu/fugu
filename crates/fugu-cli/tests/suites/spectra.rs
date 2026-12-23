@@ -78,7 +78,7 @@ fn test_transition_frozen_atom_matches_reference_json() {
         "wavelength_nm": 1602700.8724236158,
         "reduced_e1_ea0": 109.95464927459031,
         "max_m_coupling_au": 63.482346357335615,
-        "einstein_a_s_inv": 5.950266472436262,
+        "einstein_a_s_inv": 5.950266460325141,
         "uncertainty": {
             "frequency_ghz_unc": 0.12726548091808948,
             "wavelength_nm_unc": 1090.4226568787403,

@@ -25,9 +25,9 @@
     "source": "NIST ASD / Bushaw et al., PRA 75, 052503 (2007)"
   },
   "R_mu_cm": {
-    "value": 109727.3076255781,
+    "value": 109727.30762557809,
     "unit": "cm^-1",
-    "source": "CODATA 2018 R_inf / (1 + m_e / m_core)"
+    "source": "CODATA 2022 R_inf / (1 + m_e / m_core)"
   },
   "alpha_d_core_au": {
     "value": 0.1923,

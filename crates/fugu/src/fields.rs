@@ -876,7 +876,7 @@ pub fn compute_lifetime(
             let ep = lvp.energy_au;
             if ep < e0 - 1.0e-10 {
                 let omega = e0 - ep;
-                let gs_minus_1 = 2.00231930436256 - 1.0;
+                let gs_minus_1 = crate::constants::G_S - 1.0;
                 let lf = l0 as f64;
                 let s_m1 = gs_minus_1 * gs_minus_1 * lf * (lf + 1.0) / (2.0 * lf + 1.0);
                 let a_m1 =

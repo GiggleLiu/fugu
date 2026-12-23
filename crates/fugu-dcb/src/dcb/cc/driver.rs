@@ -175,7 +175,8 @@ pub struct CcTransitionReport {
     pub multipole: String,
     pub omega_cm: f64,
     pub wavelength_nm: f64,
-    /// Geometric mean of the magnitudes of the two directed reduced vertices.
+    /// Reduced transition magnitude. EA and DEA validate the signed biorthogonal product
+    /// `sqrt((-1)^{J_a - J_b} M_{ab} M_{ba})`; closed-shell EE uses absolute reduced products.
     pub reduced_me: f64,
     pub units: String,
     pub einstein_a_s_inv: f64,
@@ -295,8 +296,10 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
     }
     let occupied_l = occupied.iter().map(|o| o.1).max().unwrap_or(0);
     let active_l = cfg.l_max.max(occupied_l) as u64;
-    let setup_l = setup_df_l_max(cfg, kind, occupied_l) as u64;
     let active_channels = active_l.saturating_mul(2).saturating_add(1);
+    let virt_l = cfg.l_max as u64;
+    let virt_channels = virt_l.saturating_mul(2).saturating_add(1);
+    let setup_l = setup_df_l_max(cfg, kind, occupied_l) as u64;
     let channels = setup_l.saturating_mul(2).saturating_add(1);
     let order = DcbConfig::standard(cfg.z, cfg.mass_number, z_net).order_k as u64;
     let grid_points =
@@ -312,7 +315,17 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         grid_points,
         orbitals,
     );
-    let retained_virtuals = active_channels.saturating_mul(retained);
+    // FNO retention stops at `cfg.l_max`; keep `occupied_l` separate for integral/setup ranks.
+    let retained_virtuals = if kind == CcSectorKind::TwoValenceDea {
+        let l_low = virt_l.min(2); // l = 1..=min(l_max, 2), two kappa channels each
+        let s_orbs = retained;
+        let low_orbs = l_low.saturating_mul(2).saturating_mul(retained);
+        let f_orbs = if virt_l >= 3 { 2u64.saturating_mul(retained.min(4)) } else { 0 };
+        let hi_orbs = virt_l.saturating_sub(3).saturating_mul(2).saturating_mul(retained.min(2));
+        s_orbs.saturating_add(low_orbs).saturating_add(f_orbs).saturating_add(hi_orbs)
+    } else {
+        virt_channels.saturating_mul(retained)
+    };
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
     let hole_ranks = 2 * occupied_l as u64 + 2;
     let doubles = pairs(occupied_orbitals)
@@ -324,7 +337,9 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         CcSectorKind::OneValenceEa => {
             let sd_dim =
                 occupied_orbitals.saturating_mul(retained_virtuals).saturating_add(doubles);
-            let base = product(&[sd_dim, 64u64.saturating_mul(triples_factor)]);
+            // `ea_3p2h_bytes` and `core_3p3h_bytes` are accounted explicitly below, so keep
+            // `base` scoped to SD Krylov/response vectors instead of multiplying by `triples_factor`.
+            let base = product(&[sd_dim, 64]);
             if cfg.include_triples {
                 #[cfg(not(target_arch = "wasm32"))]
                 let workers = rayon::current_num_threads().max(1) as u64;
@@ -478,8 +493,8 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // One-valence EA and two-valence DEA reports depend on multiplet-weighted valence FNOs;
     // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
     let version = match cc_sector(cfg)? {
-        CcSectorKind::ClosedShellEe => 8,
-        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 14,
+        CcSectorKind::ClosedShellEe => 9,
+        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 15,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
@@ -1308,7 +1323,11 @@ fn ea_properties(
                     b += response.correction(upper_sector, upper_root, lower_sector, lower_root)?;
                 }
                 ensure!(a.is_finite() && b.is_finite(), "nonfinite EA {} vertex", op.name);
-                let mut line = op.line(lower, upper, omega, a.abs().sqrt() * b.abs().sqrt());
+                let two_j_lo = (2.0 * lower.j).round() as usize;
+                let two_j_hi = (2.0 * upper.j).round() as usize;
+                let reduced =
+                    super::tensor::biorthogonal_reduced_magnitude_two_j(two_j_lo, two_j_hi, a, b)?;
+                let mut line = op.line(lower, upper, omega, reduced);
                 if response.is_some() {
                     line.methods.push(Method::EaCcsdResponse);
                 }

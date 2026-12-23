@@ -12,15 +12,15 @@
       "status": "fail",
       "reference": 1420405751.768,
       "s_ref": 0.001,
-      "calc": 1420395300.3097775,
+      "calc": 1420402828.640001,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 10451.5,
-      "r": 10451500.0
+      "absolute_miss": 2923.13,
+      "r": 2923130.0
     },
     {
       "id": "h1.hyperfine_splitting.2s_1_2.bullis2023",
@@ -33,15 +33,15 @@
       "status": "fail",
       "reference": 177556838.87,
       "s_ref": 0.85,
-      "calc": 177555550.73687765,
+      "calc": 177556471.4102882,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1288.13,
-      "r": 1515.45
+      "absolute_miss": 367.46,
+      "r": 432.306
     },
     {
       "id": "h1.hyperfine_splitting.2s_1_2.heberle1956",
@@ -54,15 +54,15 @@
       "status": "fail",
       "reference": 177556860.0,
       "s_ref": 50.0,
-      "calc": 177555550.73687765,
+      "calc": 177556471.4102882,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1309.26,
-      "r": 26.1853
+      "absolute_miss": 388.59,
+      "r": 7.77179
     },
     {
       "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2004",
@@ -75,15 +75,15 @@
       "status": "fail",
       "reference": 177556860.0,
       "s_ref": 15.0,
-      "calc": 177555550.73687765,
+      "calc": 177556471.4102882,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1309.26,
-      "r": 87.2842
+      "absolute_miss": 388.59,
+      "r": 25.906
     },
     {
       "id": "h1.hyperfine_splitting.2s_1_2.kolachevsky2009",
@@ -96,15 +96,15 @@
       "status": "fail",
       "reference": 177556834.3,
       "s_ref": 6.7,
-      "calc": 177555550.73687765,
+      "calc": 177556471.4102882,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1283.56,
-      "r": 191.577
+      "absolute_miss": 362.89,
+      "r": 54.1626
     },
     {
       "id": "h1.hyperfine_splitting.2s_1_2.rothery2000",
@@ -117,15 +117,15 @@
       "status": "fail",
       "reference": 177556785.0,
       "s_ref": 29.0,
-      "calc": 177555550.73687765,
+      "calc": 177556471.4102882,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1234.26,
-      "r": 42.5608
+      "absolute_miss": 313.59,
+      "r": 10.8134
     },
     {
       "id": "h1.transition_frequency.1s_1_2-2s_1_2.matveev2013",
@@ -138,15 +138,15 @@
       "status": "fail",
       "reference": 2466061413187.018,
       "s_ref": 0.011,
-      "calc": 2466061413188.407,
+      "calc": 2466061413187.746,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.38916,
-      "r": 126.287
+      "absolute_miss": 0.728027,
+      "r": 66.1843
     },
     {
       "id": "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011",
@@ -159,15 +159,15 @@
       "status": "fail",
       "reference": 2466061413187.035,
       "s_ref": 0.01,
-      "calc": 2466061413188.407,
+      "calc": 2466061413187.746,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.37207,
-      "r": 137.207
+      "absolute_miss": 0.710938,
+      "r": 71.0938
     },
     {
       "id": "h1.transition_frequency.1s_1_2-2s_1_2.parthey2011.primary",
@@ -180,15 +180,15 @@
       "status": "fail",
       "reference": 2466061413187035.0,
       "s_ref": 10.0,
-      "calc": 2466061413188407.0,
+      "calc": 2466061413187746.0,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1372.0,
-      "r": 137.2
+      "absolute_miss": 711.0,
+      "r": 71.1
     },
     {
       "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018",
@@ -201,15 +201,15 @@
       "status": "pass",
       "reference": 2922743278671.5,
       "s_ref": 2.6,
-      "calc": 2922743278666.0034,
+      "calc": 2922743278665.2134,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 5.49658,
-      "r": 2.11407
+      "absolute_miss": 6.28662,
+      "r": 2.41793
     },
     {
       "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.mean",
@@ -222,15 +222,15 @@
       "status": "pass",
       "reference": 2922743278671.5,
       "s_ref": 2.6,
-      "calc": 2922743278666.0034,
+      "calc": 2922743278665.2134,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 5.49658,
-      "r": 2.11407
+      "absolute_miss": 6.28662,
+      "r": 2.41793
     },
     {
       "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013",
@@ -243,15 +243,15 @@
       "status": "pass",
       "reference": 2922743278671.6,
       "s_ref": 2.8,
-      "calc": 2922743278666.0034,
+      "calc": 2922743278665.2134,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 5.59668,
-      "r": 1.99881
+      "absolute_miss": 6.38672,
+      "r": 2.28097
     },
     {
       "id": "h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017",
@@ -264,15 +264,15 @@
       "status": "pass",
       "reference": 2922743278671.0,
       "s_ref": 4.9,
-      "calc": 2922743278666.0034,
+      "calc": 2922743278665.2134,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.99658,
-      "r": 1.01971
+      "absolute_miss": 5.78662,
+      "r": 1.18094
     },
     {
       "id": "h1.transition_frequency.1s_1_2-3s_1_2.grinin2020",
@@ -285,15 +285,15 @@
       "status": "pass",
       "reference": 2922743278665.79,
       "s_ref": 0.72,
-      "calc": 2922743278666.0034,
+      "calc": 2922743278665.2134,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.213379,
-      "r": 0.29636
+      "absolute_miss": 0.57666,
+      "r": 0.800917
     },
     {
       "id": "h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020",
@@ -303,18 +303,18 @@
       "quantity": "transition_frequency",
       "unit": "kHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 2922742936716.72,
       "s_ref": 0.72,
-      "calc": 2922742936719.452,
+      "calc": 2922742936716.8496,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.73193,
-      "r": 3.79435
+      "absolute_miss": 0.129395,
+      "r": 0.179715
     },
     {
       "id": "h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019",
@@ -327,15 +327,15 @@
       "status": "pass",
       "reference": 1057829.8,
       "s_ref": 3.2,
-      "calc": 1057832.2671353817,
+      "calc": 1057832.2651563212,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.46714,
-      "r": 0.77098
+      "absolute_miss": 2.46516,
+      "r": 0.770361
     },
     {
       "id": "h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981",
@@ -348,15 +348,15 @@
       "status": "pass",
       "reference": 1057845.0,
       "s_ref": 9.0,
-      "calc": 1057832.2671353817,
+      "calc": 1057832.2651563212,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 12.7329,
-      "r": 1.41476
+      "absolute_miss": 12.7348,
+      "r": 1.41498
     },
     {
       "id": "h1.transition_frequency.2p_1_2-2s_1_2.newton1979",
@@ -369,15 +369,15 @@
       "status": "pass",
       "reference": 1057862.0,
       "s_ref": 20.0,
-      "calc": 1057832.2671353817,
+      "calc": 1057832.2651563212,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 29.7329,
-      "r": 1.48664
+      "absolute_miss": 29.7348,
+      "r": 1.48674
     },
     {
       "id": "h1.transition_frequency.2s_1_2-12d_3_2.schwob1999",
@@ -390,15 +390,15 @@
       "status": "pass",
       "reference": 799191710472.7,
       "s_ref": 9.4,
-      "calc": 799191710467.2041,
+      "calc": 799191710466.9817,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 5.49585,
-      "r": 0.584665
+      "absolute_miss": 5.71826,
+      "r": 0.608326
     },
     {
       "id": "h1.transition_frequency.2s_1_2-12d_5_2.schwob1999",
@@ -411,15 +411,15 @@
       "status": "pass",
       "reference": 799191727403.7,
       "s_ref": 7.0,
-      "calc": 799191727394.348,
+      "calc": 799191727394.1256,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 9.35193,
-      "r": 1.33599
+      "absolute_miss": 9.57434,
+      "r": 1.36776
     },
     {
       "id": "h1.transition_frequency.2s_1_2-2p_3_2.hagley1994",
@@ -432,15 +432,15 @@
       "status": "pass",
       "reference": 9911200.0,
       "s_ref": 12.0,
-      "calc": 9911209.262209013,
+      "calc": 9911209.249286912,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 9.26221,
-      "r": 0.771851
+      "absolute_miss": 9.24929,
+      "r": 0.770774
     },
     {
       "id": "h1.transition_frequency.2s_1_2-8d_3_2.debeauvoir1997",
@@ -453,15 +453,15 @@
       "status": "pass",
       "reference": 770649504450.0,
       "s_ref": 8.3,
-      "calc": 770649504435.3026,
+      "calc": 770649504435.0876,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 14.6974,
-      "r": 1.77077
+      "absolute_miss": 14.9124,
+      "r": 1.79667
     },
     {
       "id": "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022",
@@ -474,15 +474,15 @@
       "status": "fail",
       "reference": 770649561570.9,
       "s_ref": 2.0,
-      "calc": 770649561564.4531,
+      "calc": 770649561564.2382,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 6.4469,
-      "r": 3.22345
+      "absolute_miss": 6.66187,
+      "r": 3.33093
     },
     {
       "id": "h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary",
@@ -495,15 +495,15 @@
       "status": "fail",
       "reference": 770649561570.9,
       "s_ref": 2.0,
-      "calc": 770649561564.4531,
+      "calc": 770649561564.2382,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 6.4469,
-      "r": 3.22345
+      "absolute_miss": 6.66187,
+      "r": 3.33093
     },
     {
       "id": "h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997",
@@ -516,15 +516,15 @@
       "status": "fail",
       "reference": 770649561584.2,
       "s_ref": 6.4,
-      "calc": 770649561564.4531,
+      "calc": 770649561564.2382,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 19.7468,
-      "r": 3.08544
+      "absolute_miss": 19.9618,
+      "r": 3.11903
     },
     {
       "id": "h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997",
@@ -537,15 +537,15 @@
       "status": "pass",
       "reference": 770649350012.0,
       "s_ref": 8.6,
-      "calc": 770649350002.1489,
+      "calc": 770649350001.9342,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 9.85107,
-      "r": 1.14547
+      "absolute_miss": 10.0658,
+      "r": 1.17044
     },
     {
       "id": "h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019",
@@ -558,15 +558,15 @@
       "status": "pass",
       "reference": 909.8717,
       "s_ref": 0.0032,
-      "calc": 909.8726034862921,
+      "calc": 909.8719109315425,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000903486,
-      "r": 0.282339
+      "absolute_miss": 0.000210932,
+      "r": 0.0659161
     },
     {
       "id": "h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017",
@@ -579,15 +579,15 @@
       "status": "pass",
       "reference": 616520152555.1,
       "s_ref": 3.0,
-      "calc": 616520152558.208,
+      "calc": 616520152558.7263,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.10803,
-      "r": 1.03601
+      "absolute_miss": 3.62634,
+      "r": 1.20878
     },
     {
       "id": "h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017",
@@ -600,15 +600,15 @@
       "status": "pass",
       "reference": 616521519990.8,
       "s_ref": 3.0,
-      "calc": 616521519990.9097,
+      "calc": 616521519991.4259,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.109619,
-      "r": 0.0365397
+      "absolute_miss": 0.625854,
+      "r": 0.208618
     },
     {
       "id": "h2.isotope_shift.1s_1_2-2s_1_2.d_minus_h.parthey2010",
@@ -621,15 +621,15 @@
       "status": "fail",
       "reference": 670994334.606,
       "s_ref": 0.015,
-      "calc": 670994334.5482461,
+      "calc": 670994334.5370703,
       "method": [
         "hydrogen_analytic",
         "bound_state_qed"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0577538,
-      "r": 3.85025
+      "absolute_miss": 0.0689297,
+      "r": 4.59531
     }
   ]
 }
