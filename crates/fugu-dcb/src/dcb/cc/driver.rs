@@ -1249,7 +1249,7 @@ fn set_hyperfine(
     state.hfs_a_per_gi_mhz = Some(a(m1));
     state.hfs_b_per_q_mhz_per_barn = Some(b(e2));
     if let Some(n) = nuclear {
-        let gi = (n.spin_i > 0.0).then(|| n.mu_nm / n.spin_i);
+        let gi = if n.spin_i > 0.0 { Some(n.mu_nm / n.spin_i) } else { None };
         state.hfs_a_mhz = gi.map(|g| g * a(m1));
         state.hfs_b_mhz = n.q_barn.map(|q| q * b(e2));
         if let Some((mf, qf)) = ea_fixed {
