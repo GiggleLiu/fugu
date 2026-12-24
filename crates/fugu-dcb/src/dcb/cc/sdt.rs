@@ -20,6 +20,7 @@ pub(in crate::dcb::cc) fn sdt_prof() -> bool {
     *ENABLED.get_or_init(|| std::env::var_os("FUGU_PROFILE_SDT").is_some())
 }
 
+pub(in crate::dcb::cc) use basis::MAX_ACTIVE_TRIPLES_CORE_ELECTRONS;
 #[cfg(test)]
 pub(in crate::dcb::cc) use basis::{CoreT3Basis, Ea3p2hBasis};
 pub(in crate::dcb::cc) use core::solve_ccsdt_core_from_ccsd;

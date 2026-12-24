@@ -70,6 +70,8 @@ fn test_lithium_attachment_properties() -> Result<()> {
     assert!(report.states.iter().all(|s| s.triples_shift_cm.is_none()));
     let ground = &report.states[0];
     assert_eq!(ground.label, "2S1/2");
+    assert_eq!(report.triples_core_electrons, Some(2));
+    assert_eq!(report.triples_core_shells, Some(vec!["1s".to_string()]));
     assert!((ground.g_j.unwrap() - 2.0).abs() < 0.01);
     assert!(ground.g_j_relaxed.unwrap().is_finite());
     assert!(ground.hfs_a_mhz.unwrap() > 0.0);
@@ -297,6 +299,30 @@ fn test_beryllium_dea_properties() -> Result<()> {
         be_v6_est.total_bytes > 500 * 1024 * 1024,
         "expected conservative Be (l=3, nv=6) DEA workspace estimate > 500 MiB, got {} MiB",
         be_v6_est.total_bytes / (1024 * 1024)
+    );
+    // Iterative EA-EOM-CCSDT preflight must conservatively bound measured Na RSS (~440 MiB).
+    let na_sdt_cfg = CcConfig {
+        z: 11,
+        mass_number: Some(23),
+        l_max: 2,
+        n_fno: 3,
+        n_spans: 16,
+        core_min_energy_au: -5.0,
+        breit: BreitMode::None,
+        include_triples: true,
+        ..Default::default()
+    };
+    let na_sdt_est = estimate_cc_properties_workspace(&na_sdt_cfg)?;
+    assert!(
+        na_sdt_est.total_bytes >= 440 * 1024 * 1024,
+        "expected Na iterative SDT workspace estimate >= 440 MiB, got {} MiB",
+        na_sdt_est.total_bytes / (1024 * 1024)
+    );
+    let budget_100 =
+        ResourceBudget { memory_limit_bytes: 100 * 1024 * 1024, ..ResourceBudget::default() };
+    assert!(
+        compute_cc_properties_bounded(&na_sdt_cfg, budget_100, None).is_err(),
+        "expected Na iterative SDT to be rejected under a 100 MiB budget"
     );
     // For TwoValenceDea at l_max=3..5, setup DF/CBS builds through l=6 (13 channels) plus IP 2h1p
     // workspaces; verify small-n_fno DEA reflects the expanded setup channels and factor storage.

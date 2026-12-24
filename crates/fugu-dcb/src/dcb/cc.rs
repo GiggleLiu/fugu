@@ -18,8 +18,6 @@ pub use driver::{
 };
 pub mod dea;
 pub mod ea;
-mod ea_hyperfine;
-pub use ea_hyperfine::{compute_ea_hyperfine_table, EaHyperfineConfig, EaHyperfineEntry};
 pub mod ee;
 mod hbar;
 mod ladders;

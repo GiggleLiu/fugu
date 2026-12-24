@@ -496,7 +496,7 @@ pub(crate) enum Commands {
         /// Include connected triples in CC mode (`EA-EOM-CCSDT` for EA, perturbative for EE)
         #[arg(long, requires = "cc")]
         triples: bool,
-        /// Number of outermost complete `(n, l)` closed core shells correlated with `EA-EOM-CCSDT` triples (`0` = all active core shells)
+        /// Number of outermost complete `(n, l)` closed core shells correlated with `EA-EOM-CCSDT` triples (positive values capped at 14 electrons, always keeping the outermost shell; `0` = all active core shells; effective shells are reported in `CcReport`)
         #[arg(long, default_value_t = 3, requires = "triples")]
         triples_core_nl: usize,
         /// Extrapolate correlated CC energies to the CBS limit via two-point (l + 1/2)^{-3} from (l_max - 1, l_max)

@@ -720,7 +720,7 @@ fn test_fno_protected_electronic_subspace_and_operator_augmentation() {
         ("M1_hfs", &hfs_m1[..]),
         ("E2_hfs", &hfs_e2[..]),
     ] {
-        let (dc, dv) = operator_response_virtual_rdms(&full, mat, &targets, &frozen);
+        let (dc, dv) = operator_response_virtual_rdms_by_shell(&full, mat, &targets, &frozen);
         aug_rdms.push((format!("{name}_core"), dc));
         aug_rdms.push((format!("{name}_val"), dv));
     }
@@ -891,7 +891,7 @@ fn test_operator_response_core_rdm_equalizes_shells_and_preserves_doublet_symmet
     op[s_core[0] * n + v_s[1]] = 100.0;
     op[v_s[2] * n + s_core[1]] = 1.0;
     op[s_core[1] * n + v_s[2]] = 1.0;
-    let (d_core, _) = operator_response_virtual_rdms(&cs, &op, &[(-1, 0)], &frozen);
+    let (d_core, _) = operator_response_virtual_rdms_by_shell(&cs, &op, &[(-1, 0)], &frozen);
     let m_s = &d_core[&-1];
     assert!(
         (m_s[(1, 1)] - m_s[(2, 2)]).abs() < 1e-13,
@@ -912,7 +912,7 @@ fn test_operator_response_core_rdm_equalizes_shells_and_preserves_doublet_symmet
         crate::dcb::hyperfine::UniformBall::from_nuclear_model(&df.cfg.nuclear),
     );
     let (d_m1_core, _) =
-        operator_response_virtual_rdms(&cs, &m1, &[(-1, 0), (1, 0), (-2, 0)], &frozen);
+        operator_response_virtual_rdms_by_shell(&cs, &m1, &[(-1, 0), (1, 0), (-2, 0)], &frozen);
     let tr_p1: f64 = (1..6).map(|i| d_m1_core[&1][(i, i)]).sum();
     let tr_p3: f64 = (1..6).map(|i| d_m1_core[&-2][(i, i)]).sum();
     assert!(
@@ -953,7 +953,7 @@ fn test_operator_response_rdm_excludes_ultrarelativistic_and_protects_small_fno(
         &full.orbs,
         crate::dcb::hyperfine::UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
     );
-    let (dc, dv) = operator_response_virtual_rdms(&full, &hfs_e2, &targets, &frozen);
+    let (dc, dv) = operator_response_virtual_rdms_by_shell(&full, &hfs_e2, &targets, &frozen);
     for (&kap, v_ids) in &full.virt_by_kap {
         let mc = &dc[&kap];
         let mv = &dv[&kap];
@@ -1021,4 +1021,31 @@ fn test_operator_response_rdm_excludes_ultrarelativistic_and_protects_small_fno(
             );
         }
     }
+
+    // At n_fno = 5 (augmentation active on s/p/d), `retained_trace_fraction` must reflect the
+    // final augmented `u_keep` projector and stay strictly below the unaugmented top-k sum
+    // whenever response augmentation displaces a leading electronic NO.
+    let mut fno_base_5 = fno_base;
+    fno_base_5.n_virt_keep_per_kappa = 5;
+    let mut fno_aug_5 = fno_aug;
+    fno_aug_5.n_virt_keep_per_kappa = 5;
+    let res_base_5 = build_fno_coulomb_space_from_full(&df, &full, &fno_base_5);
+    let res_aug_5 = build_fno_coulomb_space_from_full(&df, &full, &fno_aug_5);
+    let mut saw_displacement = false;
+    for (&kap, ch_aug) in &res_aug_5.channels {
+        let ch_base = &res_base_5.channels[&kap];
+        assert!(
+            ch_aug.retained_trace_fraction <= ch_base.retained_trace_fraction + 1e-12,
+            "kap={kap}: augmented retained_trace_fraction {} exceeded unaugmented {}",
+            ch_aug.retained_trace_fraction,
+            ch_base.retained_trace_fraction
+        );
+        if ch_aug.retained_trace_fraction + 1e-9 < ch_base.retained_trace_fraction {
+            saw_displacement = true;
+        }
+    }
+    assert!(
+        saw_displacement,
+        "expected response augmentation at n_fno=5 to lower retained_trace_fraction below top-k electronic sum"
+    );
 }

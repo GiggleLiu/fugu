@@ -36,6 +36,9 @@ places exploratory runs in `l<L_MAX>-nv<N_VIRT>/`. Quantity filters add `partial
 All EA and DEA calculations use `FullStaticBreit`, `RelativisticShabaev` recoil, and
 `FlambaumGinges2005` QED. Energy observables on EA elements use `cbs_energy_cm`
 (projected active-space `EA-EOM-CCSDT` with `--triples`, default `--triples-core-nl 3`,
+which retains complete outermost `(n, l)` shells up to 14 core electrons — always keeping
+at least the outermost shell; `0` correlates all active core shells without cap — and
+records the exact effective space in `CcReport::{triples_core_shells, triples_core_electrons}`,
 + two-point `(l + 1/2)^{-3}` partial-wave CBS extrapolation);
 EA hyperfine moments, radiative transitions, and static electric polarizabilities use exact
 biorthogonal `EA-EOM-CCSDT` response (`EaSdtMomentResponse`, `EaSdtTransitionResponse`,

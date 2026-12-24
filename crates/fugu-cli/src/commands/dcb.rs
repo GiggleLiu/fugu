@@ -1258,6 +1258,11 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         report.wall_time_s
     );
     println!("Core correlation {:+.9} Ha", report.core_corr_au);
+    if let (Some(ne), Some(shells)) =
+        (report.triples_core_electrons, report.triples_core_shells.as_deref())
+    {
+        println!("Triples core: {ne} active electrons ({})", shells.join(", "));
+    }
     if let Some(((lo, hi), corr)) = report.cbs_l_pair.zip(report.core_corr_cbs_au) {
         println!("Core correlation (CBS l={lo},{hi}) {corr:+.9} Ha");
     }

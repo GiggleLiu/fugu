@@ -472,6 +472,20 @@ impl<'a> EaSdtHamiltonian<'a> {
                 p.f32_t3_ms
             );
         }
+        ensure!(
+            right.len() == nroots && left.len() == nroots,
+            "EA-CCSDT returned {} right and {} left roots for {nroots} requested",
+            right.len(),
+            left.len()
+        );
+        for (r, l) in right.iter().zip(&left) {
+            ensure!(
+                (r.omega - l.omega).abs() <= 20.0 * tol.max(1e-14) * (1.0 + r.omega.abs()),
+                "unmatched left EA-CCSDT root at {} Ha (left {} Ha)",
+                r.omega,
+                l.omega
+            );
+        }
         let overlap = colmat::Mat::from_fn(nroots, nroots, |i, j| {
             solver::dot(&left[i].vector, &right[j].vector)
         });
@@ -488,6 +502,11 @@ impl<'a> EaSdtHamiltonian<'a> {
                 *u = *u / rn - r.omega * x;
             }
             let rres = solver::norm(&rres_v);
+            ensure!(
+                rres.is_finite() && rres <= (10.0 * tol).max(1e-10 * (1.0 + r.omega.abs())),
+                "EA-CCSDT right residual {rres:e} at {} Ha",
+                r.omega
+            );
 
             let mut lv = vec![0.0; dim];
             let mut lres_v = vec![0.0; dim];
@@ -502,6 +521,11 @@ impl<'a> EaSdtHamiltonian<'a> {
             }
             let ln = solver::norm(&lv).max(1e-30);
             let lres = solver::norm(&lres_v) / ln;
+            ensure!(
+                lres.is_finite() && lres <= (50.0 * tol).max(1e-10 * (1.0 + r.omega.abs())),
+                "biorthogonal EA-CCSDT left residual {lres:e} at {} Ha",
+                r.omega
+            );
             out.push(EaSdtRoot {
                 energy: r.omega,
                 right: rv,
@@ -510,6 +534,16 @@ impl<'a> EaSdtHamiltonian<'a> {
                 right_residual: rres,
                 kappa: self.ea_sd.kappa,
             });
+        }
+        for (i, li) in out.iter().enumerate() {
+            for (j, rj) in out.iter().enumerate() {
+                let want = if i == j { 1.0 } else { 0.0 };
+                let got = solver::dot(&li.left, &rj.right);
+                ensure!(
+                    (got - want).abs() < 1e-10,
+                    "EA-CCSDT biorthogonalization failed at ({i},{j}): {got} vs {want}"
+                );
+            }
         }
         Ok(out)
     }

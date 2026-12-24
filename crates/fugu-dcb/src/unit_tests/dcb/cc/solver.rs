@@ -205,3 +205,37 @@ fn test_linear_bounded_shifted_subspace_singular_rhs_preconditioned_accuracy() {
         assert!(err_sub < 1e-10, "subspace shift={shift} rel_err={err_sub:e}");
     }
 }
+
+#[test]
+fn test_shifted_subspace_verifies_recycled_solution_against_operator() {
+    let diag = [1.0_f64, 3.0];
+    let b = [1.0_f64, 1.0];
+    let apply = |v: &[f64]| vec![diag[0] * v[0], diag[1] * v[1]];
+    let mut ss = ShiftedSubspace::new(8);
+    for shift in [0.0_f64, 1e-10, 0.5] {
+        let x = linear_bounded_shifted_subspace(&diag, &b, shift, 1e-11, 8, apply, Some(&mut ss))
+            .expect("shifted diagonal solve should converge");
+        let mut r = b.to_vec();
+        axpy(&mut r, -1.0, &apply(&x));
+        axpy(&mut r, shift, &x);
+        assert!(norm(&r) <= 1e-10, "shift={shift} true residual {:e} exceeded tolerance", norm(&r));
+    }
+}
+
+#[test]
+fn test_shifted_solver_rejects_stagnated_unconverged_system() {
+    let n = 49;
+    let diag = vec![1.0_f64; n];
+    let mut b = vec![0.0_f64; n];
+    b[0] = 1.0;
+    let apply = |v: &[f64]| {
+        let mut out = vec![0.0; n];
+        for i in 0..n {
+            out[(i + 1) % n] = v[i];
+        }
+        out
+    };
+    let err = linear_bounded_shifted_subspace(&diag, &b, 0.0, 1e-11, 48, apply, None)
+        .expect_err("stagnated 49-dim cyclic permutation with krylov=48 must fail");
+    assert!(err.to_string().contains("stagnated"), "unexpected error: {err}");
+}

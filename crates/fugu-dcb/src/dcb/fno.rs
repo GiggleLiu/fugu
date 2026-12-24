@@ -638,6 +638,27 @@ pub fn operator_response_virtual_rdms(
     val_targets: &[(i32, usize)],
     frozen_by_kap: &BTreeMap<i32, usize>,
 ) -> (BTreeMap<i32, Mat<f64>>, BTreeMap<i32, Mat<f64>>) {
+    operator_response_virtual_rdms_impl(cs, reduced, val_targets, frozen_by_kap, false)
+}
+
+/// Variant of [`operator_response_virtual_rdms`] applying two-pass `(n, l)` multiplet
+/// normalization and the non-ultra-relativistic virtual energy ceiling `0.5 * c^2`.
+pub fn operator_response_virtual_rdms_by_shell(
+    cs: &CoulombSpace,
+    reduced: &[f64],
+    val_targets: &[(i32, usize)],
+    frozen_by_kap: &BTreeMap<i32, usize>,
+) -> (BTreeMap<i32, Mat<f64>>, BTreeMap<i32, Mat<f64>>) {
+    operator_response_virtual_rdms_impl(cs, reduced, val_targets, frozen_by_kap, true)
+}
+
+fn operator_response_virtual_rdms_impl(
+    cs: &CoulombSpace,
+    reduced: &[f64],
+    val_targets: &[(i32, usize)],
+    frozen_by_kap: &BTreeMap<i32, usize>,
+    normalize_nl_shells: bool,
+) -> (BTreeMap<i32, Mat<f64>>, BTreeMap<i32, Mat<f64>>) {
     // Non-ultra-relativistic no-pair ceiling (p <= m_e c, r >= lambda_C): retains all atomic
     // core shells through Fr 1s while excluding nuclear-interior B-spline grid modes whose
     // r^-3 quadrupole tail pollutes low-energy augmented FNO orbitals.
@@ -670,40 +691,64 @@ pub fn operator_response_virtual_rdms(
         let mut mc = Mat::<f64>::zeros(nv, nv);
         let mut mv = Mat::<f64>::zeros(nv, nv);
 
-        // Two-pass (n, l) multiplet normalization so inner shells (e.g. 1s ~ Z^2) do not swamp
-        // outer shells while preserving exact NR spin-orbit doublet symmetry.
-        let mut core_vecs: Vec<(usize, usize, Vec<f64>)> = Vec::new();
-        let mut core_group_norm2: BTreeMap<(usize, usize), f64> = BTreeMap::new();
-        for &c in &cs.core_indices {
-            let oc = &cs.orbs[c];
-            let ec = oc.energy_au;
-            let mut u = vec![0.0; nv];
-            let mut norm2 = 0.0;
-            for ia in nf..nv {
-                let a = v_ids[ia];
-                let ea = cs.orbs[a].energy_au;
-                if ea > MAX_RESPONSE_VIRT_ENERGY_AU {
-                    continue;
+        if normalize_nl_shells {
+            // Two-pass (n, l) multiplet normalization so inner shells (e.g. 1s ~ Z^2) do not swamp
+            // outer shells while preserving exact NR spin-orbit doublet symmetry.
+            let mut core_vecs: Vec<(usize, usize, Vec<f64>)> = Vec::new();
+            let mut core_group_norm2: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+            for &c in &cs.core_indices {
+                let oc = &cs.orbs[c];
+                let ec = oc.energy_au;
+                let mut u = vec![0.0; nv];
+                let mut norm2 = 0.0;
+                for ia in nf..nv {
+                    let a = v_ids[ia];
+                    let ea = cs.orbs[a].energy_au;
+                    if ea > MAX_RESPONSE_VIRT_ENERGY_AU {
+                        continue;
+                    }
+                    let mat_el = reduced[a * n_orbs + c];
+                    if mat_el != 0.0 {
+                        let val = mat_el / (ec - ea);
+                        u[ia] = val;
+                        norm2 += val * val;
+                    }
                 }
-                let mat_el = reduced[a * n_orbs + c];
-                if mat_el != 0.0 {
-                    let val = mat_el / (ec - ea);
-                    u[ia] = val;
-                    norm2 += val * val;
+                if norm2 > 1.0e-30 {
+                    *core_group_norm2.entry((oc.n, oc.l)).or_insert(0.0) += norm2;
+                    core_vecs.push((oc.n, oc.l, u));
                 }
             }
-            if norm2 > 1.0e-30 {
-                *core_group_norm2.entry((oc.n, oc.l)).or_insert(0.0) += norm2;
-                core_vecs.push((oc.n, oc.l, u));
+            for (n_c, l_c, u) in core_vecs {
+                let g_norm2 = core_group_norm2[&(n_c, l_c)];
+                if g_norm2 > 1.0e-30 {
+                    let inv = 1.0 / g_norm2;
+                    for b in nf..nv {
+                        for a in nf..nv {
+                            mc[(a, b)] += inv * u[a] * u[b];
+                        }
+                    }
+                }
             }
-        }
-        for (n_c, l_c, u) in core_vecs {
-            let g_norm2 = core_group_norm2[&(n_c, l_c)];
-            if g_norm2 > 1.0e-30 {
-                let inv = 1.0 / g_norm2;
-                for b in nf..nv {
-                    for a in nf..nv {
-                        mc[(a, b)] += inv * u[a] * u[b];
+        } else {
+            for &c in &cs.core_indices {
+                let ec = cs.orbs[c].energy_au;
+                let mut u = vec![0.0; nv];
+                let mut norm2 = 0.0;
+                for ia in nf..nv {
+                    let a = v_ids[ia];
+                    let mat_el = reduced[a * n_orbs + c];
+                    if mat_el != 0.0 {
+                        let val = mat_el / (ec - cs.orbs[a].energy_au);
+                        u[ia] = val;
+                        norm2 += val * val;
+                    }
+                }
+                if norm2 > 0.0 {
+                    for b in nf..nv {
+                        for a in nf..nv {
+                            mc[(a, b)] += u[a] * u[b];
+                        }
                     }
                 }
             }
@@ -730,7 +775,7 @@ pub fn operator_response_virtual_rdms(
             for ia in nf..nv {
                 let a = v_ids[ia];
                 let ea = cs.orbs[a].energy_au;
-                if ea > MAX_RESPONSE_VIRT_ENERGY_AU {
+                if normalize_nl_shells && ea > MAX_RESPONSE_VIRT_ENERGY_AU {
                     continue;
                 }
                 let mat_el = reduced[a * n_orbs + v];
@@ -1121,15 +1166,14 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let n_kept_sec = synced_sec_keep[&kap];
 
         let tot_sec_tr: f64 = secondary_eigenvalues.iter().map(|&v| v.max(0.0)).sum();
-        let kept_sec_tr: f64 =
-            secondary_eigenvalues[..n_kept_sec].iter().map(|&v| v.max(0.0)).sum();
-        let retained_trace_fraction =
-            if tot_sec_tr > 1.0e-30 { kept_sec_tr / tot_sec_tr } else { 1.0 };
 
         // A full-rank secondary projector is the identity. The canonical Fock
         // eigenvectors are already semicanonical; diagonalizing them again mixes
         // roundoff from the high-energy continuum into the low-energy orbitals.
         if n_kept_sec == n_sec {
+            let kept_sec_tr = tot_sec_tr;
+            let retained_trace_fraction =
+                if tot_sec_tr > 1.0e-30 { (kept_sec_tr / tot_sec_tr).clamp(0.0, 1.0) } else { 1.0 };
             let mut operator_omitted_trace = BTreeMap::new();
             for (name, _) in &cfg.response_aug_rdms {
                 operator_omitted_trace.insert(name.clone(), 0.0);
@@ -1285,6 +1329,24 @@ pub fn build_fno_coulomb_space_with_multipoles(
 
         let mut operator_omitted_trace = BTreeMap::new();
         let n_cols = u_keep.ncols();
+        let kept_sec_tr = if aug_budget == 0 {
+            secondary_eigenvalues[..n_cols].iter().map(|&v| v.max(0.0)).sum()
+        } else {
+            let mut tr = 0.0;
+            for c in 0..n_cols {
+                let uc = crate::linalg::mat_col_as_slice(&u_keep, c);
+                for &(ev, ev_idx) in &order {
+                    if ev > 0.0 {
+                        let vc = crate::linalg::mat_col_as_slice(&evecs, ev_idx);
+                        let ov: f64 = uc.iter().zip(vc).map(|(a, b)| a * b).sum();
+                        tr += ev * ov * ov;
+                    }
+                }
+            }
+            tr
+        };
+        let retained_trace_fraction =
+            if tot_sec_tr > 1.0e-30 { (kept_sec_tr / tot_sec_tr).clamp(0.0, 1.0) } else { 1.0 };
         for (name, dm) in &cfg.response_aug_rdms {
             let omitted = if let Some(m) = dm.get(&kap) {
                 let tr_tot: f64 = (0..n_sec).map(|i| m[(n_frozen + i, n_frozen + i)]).sum();

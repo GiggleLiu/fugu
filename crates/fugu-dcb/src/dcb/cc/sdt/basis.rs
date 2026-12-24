@@ -21,12 +21,16 @@ pub(crate) struct ActiveTriplesSpace {
     pub(crate) is_full_core: bool,
 }
 
+/// Maximum active core electron count retained when `triples_core_nl > 0`
+/// (always keeping at least the outermost complete `(n, l)` shell).
+pub(crate) const MAX_ACTIVE_TRIPLES_CORE_ELECTRONS: usize = 14;
+
 impl ActiveTriplesSpace {
     /// Select up to `triples_core_nl` least-bound complete `(n, l)` shells from `cs.core_indices`,
-    /// capped at 14 core electrons (always keeping at least the outermost complete `(n, l)` shell).
-    /// Passing `triples_core_nl == 0` retains every active core orbital in `cs.core_indices`.
+    /// capped at [`MAX_ACTIVE_TRIPLES_CORE_ELECTRONS`] core electrons (always keeping at least the
+    /// outermost complete `(n, l)` shell). Passing `triples_core_nl == 0` retains every active core
+    /// orbital in `cs.core_indices` without cap.
     pub(crate) fn new(cs: &CoulombSpace, triples_core_nl: usize) -> Self {
-        const MAX_ACTIVE_TRIPLES_CORE_ELECTRONS: usize = 14;
         let mut core_ids = cs.core_indices.clone();
         core_ids.sort_unstable();
         if triples_core_nl == 0 || core_ids.is_empty() {
@@ -76,6 +80,20 @@ impl ActiveTriplesSpace {
 
     pub(crate) fn spin_orbital_count(&self, cs: &CoulombSpace) -> usize {
         self.active_core_ids.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum()
+    }
+
+    /// Sorted unique `(n, l)` shell labels (e.g. `["4s", "4p"]`) retained in this triples space.
+    pub(crate) fn nl_shell_labels(&self, cs: &CoulombSpace) -> Vec<String> {
+        let mut shells: std::collections::BTreeSet<(usize, usize)> =
+            std::collections::BTreeSet::new();
+        for &cid in &self.active_core_ids {
+            let o = &cs.orbs[cid];
+            shells.insert((o.n, o.l));
+        }
+        shells
+            .into_iter()
+            .map(|(n, l)| format!("{n}{}", crate::constants::l_letter(l).to_ascii_lowercase()))
+            .collect()
     }
 }
 

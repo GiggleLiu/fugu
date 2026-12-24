@@ -34,7 +34,8 @@ use crate::dcb::bspline::DiracSpinor;
 use crate::dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 use crate::dcb::fno::{
     build_fno_coulomb_space_with_multipoles, compute_valence_2p_ci_virtual_rdm,
-    operator_response_virtual_rdms, CoreHoleMp2CbsRemainder, FnoConfig,
+    operator_response_virtual_rdms, operator_response_virtual_rdms_by_shell,
+    CoreHoleMp2CbsRemainder, FnoConfig,
 };
 use crate::dcb::hyperfine::{
     a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs_on_orbs, reduced_m1_on_orbs, UniformBall,
@@ -96,7 +97,11 @@ pub struct CcConfig {
     pub include_polarizability: bool,
     pub include_triples: bool,
     /// Number of outermost complete `(n, l)` closed core shells correlated with iterative
-    /// `CCSDT`/`EA-EOM-CCSDT` triples when `include_triples` is true (`0` = all active core shells).
+    /// `CCSDT`/`EA-EOM-CCSDT` triples when `include_triples` is true (`0` = all active core shells
+    /// without cap). Positive values stop before exceeding
+    /// `ActiveTriplesSpace::MAX_ACTIVE_TRIPLES_CORE_ELECTRONS` (14 electrons, always retaining at
+    /// least the outermost complete `(n, l)` shell); the effective active triples space is
+    /// reported in `CcReport::{triples_core_shells, triples_core_electrons}`.
     #[serde(default = "default_triples_core_nl")]
     pub triples_core_nl: usize,
     /// Extrapolate energies using the two highest virtual partial-wave cutoffs.
@@ -216,6 +221,13 @@ pub struct CcReport {
     pub active_core_electrons: usize,
     /// Occupied active Dirac subshells as (n, kappa).
     pub active_core_shells: Vec<(usize, i32)>,
+    /// Effective core electron count correlated with iterative `CCSDT`/`EA-EOM-CCSDT` triples.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub triples_core_electrons: Option<usize>,
+    /// Effective complete `(n, l)` closed core shell labels (e.g. `["4s", "4p"]`) correlated with
+    /// iterative `CCSDT`/`EA-EOM-CCSDT` triples.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub triples_core_shells: Option<Vec<String>>,
     pub n_virt_radials: usize,
     pub l_max: usize,
     pub n_fno: usize,
@@ -355,25 +367,34 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
             // `base` scoped to SD Krylov/response vectors instead of multiplying by `triples_factor`.
             let base = product(&[sd_dim, 64]);
             if cfg.include_triples {
-                #[cfg(not(target_arch = "wasm32"))]
-                let workers = rayon::current_num_threads().max(1) as u64;
-                #[cfg(target_arch = "wasm32")]
-                let workers = 1u64;
                 // Scope iterative CCSDT/EA-EOM-CCSDT triples workspace to the outermost
-                // `cfg.triples_core_nl` complete `(n, l)` closed core shells (`0` = all active).
+                // `cfg.triples_core_nl` complete `(n, l)` closed core shells (`0` = all active),
+                // matching `ActiveTriplesSpace::new` including its 14-electron cap for positive values.
                 let triples_occupied: Vec<_> = if cfg.triples_core_nl == 0 {
                     occupied.clone()
                 } else {
-                    let mut shells: Vec<(usize, usize)> =
-                        occupied.iter().map(|o| (o.0, o.1)).collect();
-                    shells.sort_unstable();
-                    shells.dedup();
-                    shells.sort_by_key(|a| std::cmp::Reverse((a.0 + a.1, a.0)));
-                    let keep: std::collections::BTreeSet<(usize, usize)> =
-                        shells.into_iter().take(cfg.triples_core_nl).collect();
+                    let mut shells: std::collections::BTreeMap<(usize, usize), usize> =
+                        std::collections::BTreeMap::new();
+                    for o in &occupied {
+                        let deg = 2 * o.3.unsigned_abs() as usize;
+                        *shells.entry((o.0, o.1)).or_insert(0) += deg;
+                    }
+                    let mut by_energy: Vec<((usize, usize), usize)> = shells.into_iter().collect();
+                    by_energy.sort_by_key(|&((n, l), _)| std::cmp::Reverse((n + l, n)));
+                    let mut keep: std::collections::BTreeSet<(usize, usize)> =
+                        std::collections::BTreeSet::new();
+                    let mut used_e = 0usize;
+                    for (nl, shell_e) in by_energy.into_iter().take(cfg.triples_core_nl) {
+                        if !keep.is_empty()
+                            && used_e + shell_e > super::sdt::MAX_ACTIVE_TRIPLES_CORE_ELECTRONS
+                        {
+                            break;
+                        }
+                        keep.insert(nl);
+                        used_e += shell_e;
+                    }
                     occupied.iter().copied().filter(|o| keep.contains(&(o.0, o.1))).collect()
                 };
-                let triples_occ_count = triples_occupied.len() as u64;
                 let mut hole_groups = 0u64;
                 let mut hole_triples = 0u64;
                 for (ia, oa) in triples_occupied.iter().enumerate() {
@@ -397,34 +418,35 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                         }
                     }
                 }
-                let ea_workers = workers.min(hole_groups.max(1));
-                let vpp_words = hole_ranks
-                    .saturating_mul(pairs(active_channels))
-                    .saturating_mul(active_channels)
-                    .saturating_mul(retained)
-                    .saturating_mul(retained)
-                    .saturating_mul(retained);
-                let canonical_words = (vpp_words / 6).max(1);
-                let ea_3p2h_bytes = product(&[
-                    triples_occ_count
-                        .saturating_mul(2)
-                        .saturating_add(1)
-                        .saturating_add(ea_workers.saturating_mul(2).saturating_mul(hole_ranks)),
-                    vpp_words,
-                ])
-                .saturating_add(product(&[hole_groups.saturating_mul(2), canonical_words]));
                 let core_spin_orbitals: u64 = triples_occupied
                     .iter()
                     .map(|o| 2u64.saturating_mul(o.3.unsigned_abs() as u64))
                     .sum();
-                let core_3p3h_bytes = if core_spin_orbitals >= 3 {
-                    let core_workers = workers.min(hole_triples.max(1));
-                    let y2_words = triples_occ_count.saturating_mul(vpp_words);
-                    product(&[core_workers.saturating_add(1), sd_dim.saturating_add(y2_words)])
+                let ch_denom = active_channels.max(1);
+                let p_triples = retained_virtuals
+                    .saturating_mul(retained_virtuals.saturating_add(1))
+                    .saturating_mul(retained_virtuals.saturating_add(2))
+                    / 6;
+                let p_triples = p_triples.saturating_mul(active_channels);
+                let ea_t3_dim = p_triples.saturating_mul(hole_groups) / ch_denom;
+                let core_t3_k0 = if core_spin_orbitals >= 3 {
+                    p_triples.saturating_mul(hole_triples) / (2u64.saturating_mul(ch_denom))
                 } else {
                     0
                 };
-                base.saturating_add(ea_3p2h_bytes).saturating_add(core_3p3h_bytes)
+                let core_t3_resp = if cfg.include_relaxed_moments || cfg.include_polarizability {
+                    core_t3_k0.saturating_mul(5)
+                } else {
+                    0
+                };
+                // Iterative CCSDT (`Core33Plan`), EA-EOM-CCSDT (Davidson + `EaActionPlan` +
+                // `ket_cache`), and response `SdtSector` (`Core33Plan` shared hits + Krylov).
+                let core_3p3h_bytes = core_t3_k0.saturating_mul(4096);
+                let ea_3p2h_bytes = ea_t3_dim.saturating_mul(4096);
+                let resp_bytes = core_t3_resp.saturating_mul(12_288);
+                base.saturating_add(core_3p3h_bytes)
+                    .saturating_add(ea_3p2h_bytes)
+                    .saturating_add(resp_bytes)
             } else {
                 base
             }
@@ -656,7 +678,8 @@ pub(in crate::dcb) fn build_ea_fno_config(
         ("M1_hfs", &hfs_m1[..]),
         ("E2_hfs", &hfs_e2[..]),
     ] {
-        let (d_core, d_val) = operator_response_virtual_rdms(full, mat, targets, frozen_by_kap);
+        let (d_core, d_val) =
+            operator_response_virtual_rdms_by_shell(full, mat, targets, frozen_by_kap);
         response_aug_rdms.push((format!("{name}_core"), d_core));
         response_aug_rdms.push((format!("{name}_val"), d_val));
     }
@@ -1065,6 +1088,8 @@ fn compute_cc_properties_inner(
             .iter()
             .map(|&i| (cs.orbs[i].n, cs.orbs[i].kappa))
             .collect(),
+        triples_core_electrons: None,
+        triples_core_shells: None,
         n_virt_radials: cs.virt_indices.len(),
         l_max: cfg.l_max,
         n_fno: cfg.n_fno,
@@ -1303,6 +1328,8 @@ fn ea_properties_ccsdt(
     ensure!(ccsdt.is_converged(), "CCSDT residual {:e}", ccsdt.final_residual);
     report.methods = vec![Method::Ccsdt];
     report.core_corr_au = ccsdt.e_corr_core_au;
+    report.triples_core_electrons = Some(ccsdt.active.spin_orbital_count(cs));
+    report.triples_core_shells = Some(ccsdt.active.nl_shell_labels(cs));
     let core_ms = t_core.elapsed().as_secs_f64() * 1e3;
 
     let t_setup = std::time::Instant::now();
@@ -1427,9 +1454,9 @@ fn ea_properties_ccsdt(
             if sector.dimension() == 0 {
                 continue;
             }
-            let Ok(mut sd_solved) = sector.ea_sd.solve(1, 1e-9) else { continue };
+            let mut sd_solved = sector.ea_sd.solve(1, 1e-9)?;
             let Some(sd_seed) = sd_solved.pop() else { continue };
-            let Ok(mut solved) = sector.solve(1, 1e-9, &[sd_seed]) else { continue };
+            let mut solved = sector.solve(1, 1e-9, &[sd_seed])?;
             let Some(root) = solved.pop() else { continue };
             if root.energy >= 0.0 {
                 continue;
@@ -1803,7 +1830,7 @@ fn ea_properties_ccsd(
             if sector.dimension() == 0 {
                 continue;
             }
-            let Ok(mut solved) = sector.solve(1, 1e-9) else { continue };
+            let mut solved = sector.solve(1, 1e-9)?;
             let Some(root) = solved.pop() else { continue };
             if root.energy >= 0.0 {
                 continue;

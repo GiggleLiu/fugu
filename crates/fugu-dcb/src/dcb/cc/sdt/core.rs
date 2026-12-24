@@ -365,13 +365,18 @@ pub(crate) fn solve_ccsdt_core_from_ccsd(
             }
         }
 
-        let max_res = r1
-            .iter()
-            .chain(r2.data.iter())
-            .chain(r3.iter())
-            .map(|v| v.abs())
-            .fold(0.0_f64, f64::max);
+        let max_res = r1.iter().chain(r2.data.iter()).chain(r3.iter()).fold(0.0_f64, |acc, &v| {
+            let a = v.abs();
+            if acc.is_nan() || a.is_nan() {
+                f64::NAN
+            } else {
+                acc.max(a)
+            }
+        });
         final_res = max_res;
+        if !max_res.is_finite() {
+            break;
+        }
         if residual_converged(max_res, cfg.tol) {
             t1 = t1_new;
             t2 = t2_new;

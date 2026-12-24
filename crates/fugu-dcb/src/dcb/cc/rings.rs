@@ -13,8 +13,8 @@ use rayon::prelude::*;
 use std::collections::{BTreeMap, HashMap};
 
 struct Leg {
-    index: usize,
-    row: usize,
+    index: u32,
+    row: u32,
     weight: f64,
 }
 struct RingBlock {
@@ -31,6 +31,7 @@ impl Rings {
     pub(super) fn new(h: &RadialHBar<'_>, basis: &Basis) -> Self {
         let cs = h.cs;
         let nv = cs.virt_indices.len();
+        assert!(basis.doubles.len() <= u32::MAX as usize);
         let mut blocks = Columns::new();
         let mut angular = HashMap::new();
         let k = basis.k;
@@ -46,6 +47,7 @@ impl Rings {
                     let par = (cs.orbs[a].l + cs.orbs[i].l) % 2;
                     for r in (ja - ji).abs() as usize..=(ja + ji) as usize {
                         let row = h.core.hbar.w_ph_bar[r][par].row_of()[h.pos[i] * nv + h.pos[a]];
+                        assert!(row <= u32::MAX as usize);
                         for s in ((jb - jj).abs() as usize).max(r.abs_diff(k))
                             ..=((jb + jj) as usize).min(r + k)
                         {
@@ -65,7 +67,11 @@ impl Rings {
                                     .or_default()
                                     .entry((b, j, s))
                                     .or_default()
-                                    .push(Leg { index, row, weight: norm * wp * wh * w });
+                                    .push(Leg {
+                                        index: index as u32,
+                                        row: row as u32,
+                                        weight: norm * wp * wh * w,
+                                    });
                             }
                         }
                     }
@@ -80,6 +86,7 @@ impl Rings {
     pub(super) fn attachment(h: &RadialHBar<'_>, pairs: &[EaPair], jv: f64) -> Self {
         let cs = h.cs;
         let nv = cs.virt_indices.len();
+        assert!(pairs.len() <= u32::MAX as usize);
         let mut blocks = Columns::new();
         let mut angular = HashMap::new();
         for (index, &d) in pairs.iter().enumerate() {
@@ -101,10 +108,11 @@ impl Rings {
                     if recouple != 0. {
                         let ph = &h.core.hbar.w_ph_bar[k][par];
                         let row = ph.row_of()[h.pos[d.i] * nv + h.pos[b]];
+                        assert!(row <= u32::MAX as usize);
                         let weight = pair_norm(a, b) * exchange * sign * recouple;
                         blocks.entry((k, par)).or_default().entry(a).or_default().push(Leg {
-                            index,
-                            row,
+                            index: index as u32,
+                            row: row as u32,
                             weight,
                         });
                     }
@@ -121,40 +129,64 @@ impl Rings {
                 .map(|((rank, parity), cols)| RingBlock {
                     rank,
                     parity,
-                    columns: cols.into_values().collect(),
+                    columns: cols
+                        .into_values()
+                        .map(|mut col| {
+                            col.shrink_to_fit();
+                            col
+                        })
+                        .collect(),
                 })
                 .collect(),
         )
     }
     pub(super) fn apply(&self, h: &RadialHBar<'_>, x: &[f64], y: &mut [f64], transpose: bool) {
-        let run_block = |block: &RingBlock| -> Vec<(usize, f64)> {
+        let apply_block = |block: &RingBlock, acc: &mut [f64]| {
             let ph = &h.core.hbar.w_ph_bar[block.rank][block.parity];
             let w = ph.mat();
-            let mut out = Vec::new();
             for columns in block.columns.chunks(64) {
                 let mut panel = Mat::zeros(ph.rows().len(), columns.len());
                 for (c, col) in columns.iter().enumerate() {
                     for leg in col {
-                        panel[(leg.row, c)] += leg.weight * x[leg.index];
+                        panel[(leg.row as usize, c)] += leg.weight * x[leg.index as usize];
                     }
                 }
                 let panel = if transpose { matmul_tr_a(w, &panel) } else { matmul(w, &panel) };
                 for (c, col) in columns.iter().enumerate() {
                     for leg in col {
-                        out.push((leg.index, leg.weight * panel[(leg.row, c)]));
+                        acc[leg.index as usize] += leg.weight * panel[(leg.row as usize, c)];
                     }
                 }
             }
-            out
         };
         #[cfg(not(target_arch = "wasm32"))]
-        let partials: Vec<_> = self.0.par_iter().map(run_block).collect();
-        #[cfg(target_arch = "wasm32")]
-        let partials: Vec<_> = self.0.iter().map(run_block).collect();
-        for part in partials {
-            for (idx, val) in part {
-                y[idx] += val;
+        {
+            let total = self
+                .0
+                .par_iter()
+                .fold(
+                    || vec![0.0_f64; y.len()],
+                    |mut acc, block| {
+                        apply_block(block, &mut acc);
+                        acc
+                    },
+                )
+                .reduce(
+                    || vec![0.0_f64; y.len()],
+                    |mut a, b| {
+                        for (ai, bi) in a.iter_mut().zip(b) {
+                            *ai += bi;
+                        }
+                        a
+                    },
+                );
+            for (yi, ti) in y.iter_mut().zip(total) {
+                *yi += ti;
             }
+        }
+        #[cfg(target_arch = "wasm32")]
+        for block in &self.0 {
+            apply_block(block, y);
         }
     }
 }

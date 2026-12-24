@@ -104,9 +104,9 @@ impl LowRung {
                         if sector.dimension() == 0 {
                             continue;
                         }
-                        let Ok(mut sd_solved) = sector.ea_sd.solve(1, 1e-9) else { continue };
+                        let mut sd_solved = sector.ea_sd.solve(1, 1e-9)?;
                         let Some(sd_seed) = sd_solved.pop() else { continue };
-                        let Ok(mut solved) = sector.solve(1, 1e-9, &[sd_seed]) else { continue };
+                        let mut solved = sector.solve(1, 1e-9, &[sd_seed])?;
                         let Some(root) = solved.pop() else { continue };
                         if root.energy < 0.0 {
                             let label = sector.dominant_label(&root);
@@ -135,7 +135,7 @@ impl LowRung {
                         if sector.dimension() == 0 {
                             continue;
                         }
-                        let Ok(mut solved) = sector.solve(1, 1e-9) else { continue };
+                        let mut solved = sector.solve(1, 1e-9)?;
                         let Some(root) = solved.pop() else { continue };
                         if root.energy < 0.0 {
                             let label = sector.dominant_label(&root);

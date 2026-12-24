@@ -62,7 +62,15 @@ pub struct EaMoment {
 
 fn adjoint(sector: &Sector<'_>, gradient: &[f64]) -> Result<Vec<f64>> {
     let rhs: Vec<_> = gradient.iter().map(|v| -v).collect();
-    let z = solver::linear(&sector.basis.diagonal, &rhs, 1e-13, |x| sector.apply_transpose(x))?;
+    let z = solver::linear_bounded_shifted_subspace(
+        &sector.basis.diagonal,
+        &rhs,
+        0.0,
+        1e-13,
+        32,
+        |x| sector.apply_transpose(x),
+        None,
+    )?;
     let residual = sector
         .apply_transpose(&z)
         .iter()
@@ -76,9 +84,18 @@ fn adjoint(sector: &Sector<'_>, gradient: &[f64]) -> Result<Vec<f64>> {
 
 /// The longitudinal component of the similarity-transformed operator
 /// acting on the closed-shell reference, in orthonormal SD coordinates.
+fn core_drive_from_basis(
+    hbar: &super::hbar::RadialHBar<'_>,
+    scalar_basis: &Basis,
+    sector: &Sector<'_>,
+    reduced: &[f64],
+) -> Vec<f64> {
+    let dressed = dipole::dressed(hbar.cs, hbar.core, reduced);
+    dipole::core_drive_with(hbar, scalar_basis, &sector.basis, &dressed)
+}
+
 fn core_drive(scalar: &Sector<'_>, sector: &Sector<'_>, reduced: &[f64]) -> Vec<f64> {
-    let dressed = dipole::dressed(scalar.space(), scalar.core(), reduced);
-    dipole::vectors_with(scalar, sector, &vec![0.; scalar.basis.diagonal.len()], &dressed).0
+    core_drive_from_basis(&scalar.hbar, &scalar.basis, sector, reduced)
 }
 
 /// Core contribution to an on-shell EA transition. The response frequency
@@ -172,11 +189,22 @@ pub(super) struct EaCoreFieldResponse {
 
 impl EaCoreFieldResponse {
     pub(super) fn new(scalar: &Sector<'_>, sector: &Sector<'_>, reduced: &[f64]) -> Result<Self> {
-        let drive = timed!("core field drive", core_drive(scalar, sector, reduced));
+        let drive = timed!(
+            "core field drive",
+            core_drive_from_basis(&sector.hbar, &scalar.basis, sector, reduced)
+        );
         let rhs: Vec<_> = drive.iter().map(|v| -v).collect();
         let x = timed!(
             "core field linear",
-            solver::linear(&sector.basis.diagonal, &rhs, 1e-13, |v| sector.apply(v))?
+            solver::linear_bounded_shifted_subspace(
+                &sector.basis.diagonal,
+                &rhs,
+                0.0,
+                1e-13,
+                32,
+                |v| sector.apply(v),
+                None,
+            )?
         );
         let residual =
             sector.apply(&x).iter().zip(&drive).map(|(v, d)| (v + d).abs()).fold(0., f64::max);
@@ -215,13 +243,14 @@ pub(super) struct EaMomentResponse<'r, 'a> {
     state: &'r EaHamiltonian<'a>,
     root: &'r EaRoot,
     sector: &'r Sector<'a>,
-    scalar: &'r Sector<'a>,
+    scalar_basis: &'r Basis,
     triples: Option<&'r super::triples::EaTriplesRelaxation>,
     gradient: Vec<f64>,
     z: Vec<f64>,
 }
 
 impl<'r, 'a> EaMomentResponse<'r, 'a> {
+    #[cfg(test)]
     pub(super) fn new(
         state: &'r EaHamiltonian<'a>,
         root: &'r EaRoot,
@@ -232,6 +261,19 @@ impl<'r, 'a> EaMomentResponse<'r, 'a> {
         Self::new_with_triples(state, root, sector, scalar, vertices, None)
     }
 
+    pub(super) fn new_from_basis(
+        state: &'r EaHamiltonian<'a>,
+        root: &'r EaRoot,
+        sector: &'r Sector<'a>,
+        scalar_basis: &'r Basis,
+        vertices: Arc<EaHRows>,
+    ) -> Result<Self> {
+        let gradient = ea_moment_gradient(state, root, sector, vertices, None);
+        let z = timed!("moment adjoint", adjoint(sector, &gradient)?);
+        Ok(Self { state, root, sector, scalar_basis, triples: None, gradient, z })
+    }
+
+    #[cfg(test)]
     pub(super) fn new_with_triples(
         state: &'r EaHamiltonian<'a>,
         root: &'r EaRoot,
@@ -246,7 +288,7 @@ impl<'r, 'a> EaMomentResponse<'r, 'a> {
         // calls instead of 3).
         let gradient = ea_moment_gradient(state, root, sector, vertices, triples);
         let z = timed!("moment adjoint", adjoint(sector, &gradient)?);
-        Ok(Self { state, root, sector, scalar, triples, gradient, z })
+        Ok(Self { state, root, sector, scalar_basis: &scalar.basis, triples, gradient, z })
     }
 
     pub(super) fn evaluate(&self, reduced: &[f64]) -> Result<(f64, f64)> {
@@ -254,7 +296,7 @@ impl<'r, 'a> EaMomentResponse<'r, 'a> {
         let op = EaTensor::new(self.state, self.state, rank, reduced)?;
         let fixed = timed!("moment fixed", op.moment(&self.root.left, &self.root.right));
         let direct = if let Some(rel) = self.triples {
-            let z_dressed = dipole::dressed(self.scalar.space(), self.scalar.core(), reduced);
+            let z_dressed = dipole::dressed(self.sector.space(), self.sector.core(), reduced);
             (1.0 - rel.norm_3) * fixed
                 + op.moment(&rel.delta_l, &self.root.right)
                 + op.moment(&self.root.left, &rel.delta_r)
@@ -262,7 +304,10 @@ impl<'r, 'a> EaMomentResponse<'r, 'a> {
         } else {
             fixed
         };
-        let col = timed!("moment field drive", core_drive(self.scalar, self.sector, reduced));
+        let col = timed!(
+            "moment field drive",
+            core_drive_from_basis(&self.sector.hbar, self.scalar_basis, self.sector, reduced)
+        );
         let factor = component(rank, self.state.kappa, self.state.kappa);
         Ok((fixed, direct + solver::dot(&self.z, &col) / factor))
     }
@@ -306,9 +351,10 @@ impl EaHamiltonian<'_> {
             return Ok(EaMoment { fixed: 0., relaxed: 0., gradient: zero.clone(), z: zero });
         }
         let sector = timed!("moment sector build", Sector::build(self.hbar.clone(), rank, parity));
-        let scalar = timed!("moment scalar sector build", sector.with_symmetry(0, 0)?);
+        let scalar_basis = Basis::new(cs, 0, 0);
         let vertices = Arc::new(EaHRows::new(&self.hbar));
-        let response = EaMomentResponse::new(self, root, &sector, &scalar, vertices)?;
+        let response =
+            EaMomentResponse::new_from_basis(self, root, &sector, &scalar_basis, vertices)?;
         let (fixed, relaxed) = response.evaluate(reduced)?;
         Ok(EaMoment { fixed, relaxed, gradient: response.gradient, z: response.z })
     }
