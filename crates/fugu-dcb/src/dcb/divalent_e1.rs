@@ -765,7 +765,7 @@ fn solve_table(
         operator_response_virtual_rdms(&full, &full.z_e1, &targets, &empty_frz);
 
     let max_virt_keep_by_l =
-        crate::dcb::fno::dea_partial_wave_pyramid_caps(cfg.l_max, cfg.n_orb_per_kappa);
+        crate::dcb::fno::partial_wave_pyramid_caps(cfg.l_max, cfg.n_orb_per_kappa);
     let mut fno = FnoConfig {
         compute_fno_mp2_diagnostics: false,
         kernel_rank_tol: solver_cfg.kernel_rank_tol,

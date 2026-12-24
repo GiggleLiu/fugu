@@ -64,8 +64,10 @@ fn test_lithium_attachment_properties() -> Result<()> {
     })?;
     eprintln!("Li CC {:.3} s", report.wall_time_s);
     assert_eq!(report.sector_kind, CcSectorKind::OneValenceEa);
+    assert_eq!(report.methods, [Method::Ccsdt]);
     assert!(report.states.iter().all(|s| s.energy_au > 0.0));
-    assert!(report.states.iter().all(|s| s.triples_shift_cm.unwrap().abs() > 0.));
+    assert!(report.states.iter().all(|s| s.methods == [Method::EaEomCcsdt]));
+    assert!(report.states.iter().all(|s| s.triples_shift_cm.is_none()));
     let ground = &report.states[0];
     assert_eq!(ground.label, "2S1/2");
     assert!((ground.g_j.unwrap() - 2.0).abs() < 0.01);
@@ -73,7 +75,7 @@ fn test_lithium_attachment_properties() -> Result<()> {
     assert!(ground.hfs_a_mhz.unwrap() > 0.0);
     assert_eq!(ground.hfs_b_mhz, Some(0.0));
     assert!(ground.alpha0_au.unwrap() > 0.0);
-    let methods = [Method::EaEomCcsd, Method::EaCcsdResponse];
+    let methods = [Method::EaEomCcsdt, Method::EaCcsdtResponse];
     for line in &report.transitions {
         assert_eq!(line.methods, methods);
     }
@@ -421,8 +423,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v14",
-            "v15",
+            "v16",
+            "v17",
         ),
         (
             CcConfig {
@@ -915,9 +917,9 @@ fn test_ea_relaxed_quadrupole_coeff_independent_of_nuclear_q() -> Result<()> {
 fn test_dea_cbs_matching_identity_and_4f2g_pyramid() -> Result<()> {
     use crate::dcb::cc::dea::DeaHamiltonian;
     use crate::dcb::cc::tensor::pair_norm;
-    use crate::dcb::fno::dea_partial_wave_pyramid_caps;
+    use crate::dcb::fno::partial_wave_pyramid_caps;
 
-    let caps = dea_partial_wave_pyramid_caps(4, 4);
+    let caps = partial_wave_pyramid_caps(4, 4);
     assert_eq!(caps.get(&3), Some(&4));
     assert_eq!(caps.get(&4), Some(&2));
     assert!(!caps.contains_key(&2));

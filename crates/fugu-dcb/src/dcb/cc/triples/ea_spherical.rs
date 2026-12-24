@@ -26,7 +26,7 @@ use super::{spin_orbitals, EaTriples};
 
 /// Exact cyclic recoupling `<((j1 j2) J12, j3) J | ((j2 j3) J23, j1) J>`.
 #[inline]
-pub(super) fn c_cyc1(j1: f64, j2: f64, j3: f64, j12: f64, j23: f64, j_tot: f64) -> f64 {
+pub(in crate::dcb::cc) fn c_cyc1(j1: f64, j2: f64, j3: f64, j12: f64, j23: f64, j_tot: f64) -> f64 {
     let w6 = wigner6j(j1, j2, j12, j3, j_tot, j23);
     if w6 == 0.0 {
         return 0.0;
@@ -35,33 +35,33 @@ pub(super) fn c_cyc1(j1: f64, j2: f64, j3: f64, j12: f64, j23: f64, j_tot: f64) 
 }
 
 /// Antisymmetrized pair block map keyed by `(j_p, ikm, ikn, iks)` -> `Mat(nm * nn, ns)`.
-pub(super) type VppMap = BTreeMap<(usize, usize, usize, usize), Mat<f64>>;
+pub(in crate::dcb::cc) type VppMap = BTreeMap<(usize, usize, usize, usize), Mat<f64>>;
 
 /// Pair-coupled 2-body tensor `A_J[(ih1, ih2, j_pair, ik1, ik2)]` -> `Mat(n1, n2)`.
-pub(super) type PairMatMap = BTreeMap<(usize, usize, usize, usize, usize), Mat<f64>>;
+pub(in crate::dcb::cc) type PairMatMap = BTreeMap<(usize, usize, usize, usize, usize), Mat<f64>>;
 
 /// One-body-fixed pair tensor `A_J[(ih1, ih2, j_h, ikm, ic)]` -> `Vec<f64>(nm)`.
-pub(super) type HcVecMap = BTreeMap<(usize, usize, usize, usize, usize), Vec<f64>>;
+pub(in crate::dcb::cc) type HcVecMap = BTreeMap<(usize, usize, usize, usize, usize), Vec<f64>>;
 
 /// Valence-fixed pair tensor `A_J[(ib, j2, ik1, ik2)]` -> `Mat(n1, n2)`.
-pub(super) type ValPairMap = BTreeMap<(usize, usize, usize, usize), Mat<f64>>;
+pub(in crate::dcb::cc) type ValPairMap = BTreeMap<(usize, usize, usize, usize), Mat<f64>>;
 
 /// Valence-fixed vector map `A_J[(ia, j2, ikm, ic)]` -> `Vec<f64>(nm)`.
-pub(super) type ValHcVecMap = BTreeMap<(usize, usize, usize, usize), Vec<f64>>;
+pub(in crate::dcb::cc) type ValHcVecMap = BTreeMap<(usize, usize, usize, usize), Vec<f64>>;
 
 /// Pre-contracted core direct-triples tensor `(G_oovv . T_3^(2))` keyed by
 /// `(ih3, j_p, ikm, ikn, ikv)` with `ikm <= ikn` -> `Vec<f64>(nm * nn * nv)`.
 pub(super) type DirectValMap = BTreeMap<(usize, usize, usize, usize, usize), Vec<f64>>;
 
 /// Flat dense lookup table for `Vpp` keyed by `(j_p, ikm, ikn, iks)` -> `Mat(nm * nn, ns)`.
-pub(super) struct FlatVpp {
+pub(in crate::dcb::cc) struct FlatVpp {
     j_len: usize,
     n_kap: usize,
     data: Vec<Option<Mat<f64>>>,
 }
 
 impl FlatVpp {
-    pub(super) fn from_map(map: VppMap, j_pair_max: usize, n_kap: usize) -> Self {
+    pub(in crate::dcb::cc) fn from_map(map: VppMap, j_pair_max: usize, n_kap: usize) -> Self {
         let j_len = j_pair_max + 1;
         let total = j_len * n_kap * n_kap * n_kap;
         let mut data: Vec<Option<Mat<f64>>> = (0..total).map(|_| None).collect();
@@ -73,7 +73,13 @@ impl FlatVpp {
     }
 
     #[inline]
-    pub(super) fn get(&self, j_p: usize, ikm: usize, ikn: usize, iks: usize) -> Option<&Mat<f64>> {
+    pub(in crate::dcb::cc) fn get(
+        &self,
+        j_p: usize,
+        ikm: usize,
+        ikn: usize,
+        iks: usize,
+    ) -> Option<&Mat<f64>> {
         if j_p >= self.j_len {
             return None;
         }
@@ -83,7 +89,7 @@ impl FlatVpp {
 }
 
 /// Flat dense lookup table for pair-coupled 2-body tensors keyed by `(ih1, ih2, j_pair, ik1, ik2)`.
-pub(super) struct FlatPairMat {
+pub(in crate::dcb::cc) struct FlatPairMat {
     nc: usize,
     j_len: usize,
     n_kap: usize,
@@ -91,7 +97,12 @@ pub(super) struct FlatPairMat {
 }
 
 impl FlatPairMat {
-    pub(super) fn from_map(map: PairMatMap, nc: usize, j_pair_max: usize, n_kap: usize) -> Self {
+    pub(in crate::dcb::cc) fn from_map(
+        map: PairMatMap,
+        nc: usize,
+        j_pair_max: usize,
+        n_kap: usize,
+    ) -> Self {
         let j_len = j_pair_max + 1;
         let total = nc * nc * j_len * n_kap * n_kap;
         let mut data: Vec<Option<Mat<f64>>> = (0..total).map(|_| None).collect();
@@ -103,7 +114,7 @@ impl FlatPairMat {
     }
 
     #[inline]
-    pub(super) fn get(
+    pub(in crate::dcb::cc) fn get(
         &self,
         ih1: usize,
         ih2: usize,
@@ -121,7 +132,7 @@ impl FlatPairMat {
 }
 
 /// Flat dense lookup table for one-body-fixed pair tensors keyed by `(ih1, ih2, j_h, ikm, ic)`.
-pub(super) struct FlatHcVec {
+pub(in crate::dcb::cc) struct FlatHcVec {
     nc: usize,
     j_len: usize,
     n_kap: usize,
@@ -129,7 +140,12 @@ pub(super) struct FlatHcVec {
 }
 
 impl FlatHcVec {
-    pub(super) fn from_map(map: HcVecMap, nc: usize, j_pair_max: usize, n_kap: usize) -> Self {
+    pub(in crate::dcb::cc) fn from_map(
+        map: HcVecMap,
+        nc: usize,
+        j_pair_max: usize,
+        n_kap: usize,
+    ) -> Self {
         let j_len = j_pair_max + 1;
         let total = nc * nc * j_len * n_kap * nc;
         let mut data: Vec<Option<Vec<f64>>> = (0..total).map(|_| None).collect();
@@ -141,7 +157,7 @@ impl FlatHcVec {
     }
 
     #[inline]
-    pub(super) fn get(
+    pub(in crate::dcb::cc) fn get(
         &self,
         ih1: usize,
         ih2: usize,
@@ -255,7 +271,7 @@ pub(super) struct EaCoreTriples {
 }
 
 #[inline]
-pub(super) fn unnorm_t2(
+pub(in crate::dcb::cc) fn unnorm_t2(
     h: &RadialHBar<'_>,
     j: usize,
     s: usize,
@@ -272,7 +288,7 @@ pub(super) fn unnorm_t2(
 }
 
 /// Extract un-normalized antisymmetrized `g_oovv_J(a, b; m, n)` from `Ladders`.
-pub(super) fn unnorm_oovv(
+pub(in crate::dcb::cc) fn unnorm_oovv(
     h: &RadialHBar<'_>,
     j: usize,
     a: usize,
@@ -306,7 +322,7 @@ pub(super) fn unnorm_bare(
 }
 
 /// Extract un-normalized `g_ov_vv_J(m, n; s, a)` = `<a s || g || m n>` (lowering block `<ov|g|vv>`).
-pub(super) fn unnorm_down_pp(
+pub(in crate::dcb::cc) fn unnorm_down_pp(
     h: &RadialHBar<'_>,
     j: usize,
     m: usize,
@@ -338,7 +354,7 @@ pub(super) fn unnorm_down_pp(
 }
 
 /// Extract un-normalized `g_hh_vo_J(m, c; a, b)` = `<a b || g || m c>` (lowering block `<hh|g|vo>`).
-pub(super) fn unnorm_down_hc(
+pub(in crate::dcb::cc) fn unnorm_down_hc(
     h: &RadialHBar<'_>,
     j: usize,
     m: usize,
@@ -443,7 +459,7 @@ pub(super) fn unnorm_up_hc(
 }
 
 /// Extract un-normalized dressed `W_vv_vv` or `W_ov_ov` via `Ladders::g`.
-pub(super) fn unnorm_g(
+pub(in crate::dcb::cc) fn unnorm_g(
     h: &RadialHBar<'_>,
     j: usize,
     p: usize,
@@ -460,7 +476,7 @@ pub(super) fn unnorm_g(
 }
 
 /// Prepack virtual-virtual `b_factor` matrices `[ch][ik1 * n_kap + ik2]` of shape `(n1 * n2) x rk`.
-pub(super) fn prepack_b_vv(
+pub(in crate::dcb::cc) fn prepack_b_vv(
     cs: &CoulombSpace,
     t1_dressed: Option<&T1CoulombFactors>,
     kappas: &[i32],
@@ -520,7 +536,7 @@ pub(super) fn prepack_b_vv(
 
 /// Fast low-rank `b_factor` GEMM builder for antisymmetrized `J`-coupled blocks
 /// `A_J(m, n; q1, q2)` with one leg contracted against `fixed_terms = sum (orb, coef)`.
-pub(super) fn build_v_pp_linear_comb_gemm(
+pub(in crate::dcb::cc) fn build_v_pp_linear_comb_gemm(
     cs: &CoulombSpace,
     t1_dressed: Option<&T1CoulombFactors>,
     kappas: &[i32],
@@ -795,7 +811,7 @@ pub(super) fn build_v_pp_linear_comb_gemm(
 }
 
 /// Build a `VppMap` for a fixed core orbital `a` via an arbitrary `f(j_p, m, n, s, a)`.
-pub(super) fn build_v_pp_from_fn(
+pub(in crate::dcb::cc) fn build_v_pp_from_fn(
     cs: &CoulombSpace,
     kappas: &[i32],
     j_pair_max: usize,
@@ -878,7 +894,7 @@ pub(super) fn build_v_pp_from_fn(
 }
 
 /// Build an `HcVecMap` `(ia, ib, j_h, ikm, ic)` -> `Vec<f64>(nm)` via `f(j_h, m, c, a, b)`.
-pub(super) fn build_hc_from_fn(
+pub(in crate::dcb::cc) fn build_hc_from_fn(
     cs: &CoulombSpace,
     kappas: &[i32],
     f: impl Fn(usize, usize, usize, usize, usize) -> f64 + Sync,
@@ -941,7 +957,7 @@ pub(super) fn build_hc_from_fn(
 }
 
 /// Build a `PairMatMap` `(ia, ib, j_pair, ik1, ik2)` -> `Mat(n1, n2)` via `f(j_pair, p1, p2, a, b)`.
-pub(super) fn build_pair_mat_from_fn(
+pub(in crate::dcb::cc) fn build_pair_mat_from_fn(
     cs: &CoulombSpace,
     kappas: &[i32],
     f: impl Fn(usize, usize, usize, usize, usize) -> f64 + Sync,
@@ -1992,7 +2008,7 @@ fn solve_core_relaxation(
 }
 
 /// Convert `EaRoot` doubles into un-normalized `S2_J[(ib, j_pair, iks, ikr)]` -> `Mat(ns, nr)`.
-pub(super) fn unpack_ea_doubles(
+pub(in crate::dcb::cc) fn unpack_ea_doubles(
     cs: &CoulombSpace,
     kappas: &[i32],
     kap_orbs: &[Vec<usize>],

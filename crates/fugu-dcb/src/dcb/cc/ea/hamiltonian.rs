@@ -98,6 +98,17 @@ pub struct EaHamiltonian<'a> {
     rings: Rings,
 }
 
+/// Unit-norm right EA eigenstate produced by multiroot Davidson.
+#[derive(Clone, Debug)]
+pub struct EaRightRoot {
+    pub energy: f64,
+    pub right: Vec<f64>,
+    pub singles_weight: f64,
+    pub right_residual: f64,
+    basis_key: u64,
+    kappa: i32,
+}
+
 /// Biorthogonal EA eigenstate with energies and infinity-norm residuals in Hartree.
 #[derive(Clone, Debug)]
 pub struct EaRoot {
@@ -237,6 +248,20 @@ impl<'a> EaHamiltonian<'a> {
         y
     }
 
+    pub(in crate::dcb::cc) fn apply_1_from_2(&self, d: &[f64]) -> Vec<f64> {
+        assert_eq!(d.len(), self.pairs.len());
+        let dm = Mat::from_fn(d.len(), 1, |i, _| d[i]);
+        let ys = matmul_tr_a(&self.deexcitation, &dm);
+        (0..self.singles.len()).map(|i| ys[(i, 0)]).collect()
+    }
+
+    pub(in crate::dcb::cc) fn apply_1_from_2_transpose(&self, s: &[f64]) -> Vec<f64> {
+        assert_eq!(s.len(), self.singles.len());
+        let sm = Mat::from_fn(s.len(), 1, |i, _| s[i]);
+        let yd = matmul(&self.deexcitation, &sm);
+        (0..self.pairs.len()).map(|i| yd[(i, 0)]).collect()
+    }
+
     pub(in crate::dcb::cc) fn check_root(&self, root: &EaRoot) -> Result<()> {
         ensure!(
             root.basis_key == self.hbar.key
@@ -339,5 +364,212 @@ impl<'a> EaHamiltonian<'a> {
             basis_key: h.key,
             kappa: self.kappa,
         })
+    }
+
+    /// Fraction of the right eigenvector norm in the one-particle (`1p`) sector.
+    pub fn singles_weight(&self, root: &EaRoot) -> f64 {
+        let n1 = self.singles.len();
+        let s2 = solver::dot(&root.right[..n1], &root.right[..n1]);
+        let t2 = solver::dot(&root.right, &root.right);
+        if t2 > 0.0 {
+            s2 / t2
+        } else {
+            0.0
+        }
+    }
+
+    /// Canonical spectroscopic label for an EA root, handling both `1p`-dominated valence states
+    /// (`"6S1/2"`, `"5D5/2"`) and `2p1h`-dominated inner-shell hole states (`"4f13_6s2_2F7/2"`).
+    pub fn dominant_label(&self, root: &EaRoot) -> String {
+        self.dominant_label_with_weight(self.singles_weight(root), &root.right)
+    }
+
+    pub(in crate::dcb::cc) fn dominant_label_with_weight(
+        &self,
+        singles_weight: f64,
+        right: &[f64],
+    ) -> String {
+        let cs = self.hbar.cs;
+        let n1 = self.singles.len();
+        let lv = l_from_kappa(self.kappa);
+        let two_jv = 2 * self.kappa.abs() - 1;
+        if singles_weight >= 0.5 && n1 > 0 {
+            let best_s =
+                (0..n1).max_by(|&a, &b| right[a].abs().total_cmp(&right[b].abs())).unwrap_or(0);
+            let orb = &cs.orbs[self.singles[best_s]];
+            return format!(
+                "{}{}{}/2",
+                orb.n,
+                crate::constants::l_letter(orb.l).to_uppercase(),
+                (2.0 * orb.j).round() as usize
+            );
+        }
+        let np = self.pairs.len();
+        if np == 0 {
+            return format!("{}2{}/2", crate::constants::l_letter(lv).to_uppercase(), two_jv);
+        }
+        let best_p = (0..np)
+            .max_by(|&a, &b| right[n1 + a].abs().total_cmp(&right[n1 + b].abs()))
+            .unwrap_or(0);
+        let p = self.pairs[best_p];
+        let oi = &cs.orbs[p.i];
+        let oa = &cs.orbs[p.a];
+        let ob = &cs.orbs[p.b];
+        if p.a == p.b {
+            format!(
+                "{}{}{}_{}{}2_2{}{}/2",
+                oi.n,
+                crate::constants::l_letter(oi.l).to_lowercase(),
+                4 * oi.l + 1,
+                oa.n,
+                crate::constants::l_letter(oa.l).to_lowercase(),
+                crate::constants::l_letter(lv).to_uppercase(),
+                two_jv
+            )
+        } else {
+            let par = if lv % 2 == 1 { "o" } else { "e" };
+            format!(
+                "{}{}-1_{}{}_{}{}_{}/2{}",
+                oi.n,
+                crate::constants::l_letter(oi.l).to_lowercase(),
+                oa.n,
+                crate::constants::l_letter(oa.l).to_lowercase(),
+                ob.n,
+                crate::constants::l_letter(ob.l).to_lowercase(),
+                two_jv,
+                par
+            )
+        }
+    }
+
+    /// Compute the lowest `nroots` right EA eigenstates by block Davidson, seeded with both the
+    /// lowest `1p` (`fvv`) eigenvectors and lowest-diagonal `2p1h` (`pairs`) configurations so
+    /// inner-shell hole states such as `Yb+ 4f13 6s2 2F7/2` are captured immediately.
+    pub fn solve_right(&self, nroots: usize, tol: f64) -> Result<Vec<EaRightRoot>> {
+        let dim = self.dimension();
+        ensure!(nroots > 0 && nroots <= dim, "requested {nroots} EA roots in dimension {dim}");
+        let n1 = self.singles.len();
+        let mut guesses = Vec::new();
+        if n1 > 0 {
+            let fvv_sym = Mat::from_fn(n1, n1, |i, j| 0.5 * (self.fvv[(i, j)] + self.fvv[(j, i)]));
+            let (_, evecs) = crate::linalg::symmetric_eigen(&fvv_sym);
+            for r in 0..nroots.min(n1) {
+                let mut v = vec![0.0; dim];
+                for i in 0..n1 {
+                    v[i] = evecs[(i, r)];
+                }
+                guesses.push(v);
+            }
+        }
+        if !self.pairs.is_empty() {
+            let mut p_order: Vec<usize> = (n1..dim).collect();
+            p_order.sort_by(|&a, &b| self.diagonal[a].total_cmp(&self.diagonal[b]));
+            for &idx in p_order.iter().take(nroots.max(2)) {
+                let mut v = vec![0.0; dim];
+                v[idx] = 1.0;
+                guesses.push(v);
+            }
+        }
+        let seeds: Vec<&[f64]> = guesses.iter().map(Vec::as_slice).collect();
+        let ritz = solver::davidson_bounded(
+            &self.diagonal,
+            nroots,
+            tol,
+            48.max(4 * nroots),
+            &seeds,
+            |x| self.apply(x),
+        )?;
+        Ok(ritz
+            .into_iter()
+            .map(|r| {
+                let mut right = r.vector;
+                let nrm = solver::norm(&right);
+                right.iter_mut().for_each(|v| *v /= nrm);
+                let mut res = r.image;
+                for (rv, &xv) in res.iter_mut().zip(&right) {
+                    *rv = *rv / nrm - r.omega * xv;
+                }
+                let singles_weight = solver::dot(&right[..n1], &right[..n1]);
+                EaRightRoot {
+                    energy: r.omega,
+                    right,
+                    singles_weight,
+                    right_residual: solver::norm(&res),
+                    basis_key: self.hbar.key,
+                    kappa: self.kappa,
+                }
+            })
+            .collect())
+    }
+
+    /// Compute the lowest `nroots` biorthogonal EA eigenstates (`L_i^T R_j = delta_ij`) using
+    /// multiroot right and transpose block Davidson.
+    pub fn solve(&self, nroots: usize, tol: f64) -> Result<Vec<EaRoot>> {
+        let right = self.solve_right(nroots, tol)?;
+        let guesses: Vec<&[f64]> = right.iter().map(|r| r.right.as_slice()).collect();
+        let left = solver::davidson_bounded(
+            &self.diagonal,
+            nroots,
+            tol,
+            48.max(4 * nroots),
+            &guesses,
+            |x| self.apply_transpose(x),
+        )?;
+        for (r, l) in right.iter().zip(&left) {
+            ensure!(
+                (r.energy - l.omega).abs() <= 20.0 * tol.max(1e-14) * (1.0 + r.energy.abs()),
+                "unmatched left EA root at {} Ha (left {} Ha)",
+                r.energy,
+                l.omega
+            );
+        }
+        let overlap = colmat::Mat::from_fn(nroots, nroots, |i, j| {
+            solver::dot(&left[i].vector, &right[j].right)
+        });
+        let inverse = crate::linalg::LuFactor::new(&overlap)
+            .try_inverse()
+            .ok_or_else(|| anyhow::anyhow!("defective EA eigenspace"))?;
+        let dim = self.dimension();
+        let mut roots = Vec::with_capacity(nroots);
+        for (i, state) in right.into_iter().enumerate() {
+            let mut vector = vec![0.0; dim];
+            let mut residual_vec = vec![0.0; dim];
+            for (j, l) in left.iter().enumerate() {
+                let w = inverse[(i, j)];
+                for (u, &v) in vector.iter_mut().zip(&l.vector) {
+                    *u += w * v;
+                }
+                for ((u, &av), &v) in residual_vec.iter_mut().zip(&l.image).zip(&l.vector) {
+                    *u += w * (av - state.energy * v);
+                }
+            }
+            let nrm = solver::norm(&vector);
+            let residual = solver::norm(&residual_vec) / nrm.max(1e-30);
+            ensure!(
+                residual <= (8.0 * tol).max(1e-10 * (1.0 + state.energy.abs())),
+                "biorthogonal EA left residual {residual:e} at {} Ha",
+                state.energy
+            );
+            roots.push(EaRoot {
+                energy: state.energy,
+                right: state.right,
+                left: vector,
+                residual,
+                right_residual: state.right_residual,
+                basis_key: state.basis_key,
+                kappa: state.kappa,
+            });
+        }
+        for (i, li) in roots.iter().enumerate() {
+            for (j, rj) in roots.iter().enumerate() {
+                let want = if i == j { 1.0 } else { 0.0 };
+                let got = solver::dot(&li.left, &rj.right);
+                ensure!(
+                    (got - want).abs() < 1e-11,
+                    "EA biorthogonalization failed at ({i},{j}): {got} vs {want}"
+                );
+            }
+        }
+        Ok(roots)
     }
 }

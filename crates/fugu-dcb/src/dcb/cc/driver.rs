@@ -15,8 +15,10 @@ use super::dispersion::{
     current_peak_rss_bytes, CancelToken, CcWorkspaceEstimate, ResourceBudget, ResourceBudgetError,
     ResourceUsageReport,
 };
-use super::ea::{
-    EaElectric, EaHRows, EaHamiltonian, EaMomentResponse, EaRoot, EaTensor, EaTransitionResponse,
+use super::ea::{EaElectric, EaHRows, EaHamiltonian, EaRoot, EaTensor, EaTransitionResponse};
+use super::sdt::{
+    solve_ccsdt_core_from_ccsd, EaKetDriveCache, EaSdtCoreFieldResponse, EaSdtElectric,
+    EaSdtHamiltonian, EaSdtTensor, EaSdtTransitionResponse, SdtSector, SdtStateCoreDerivative,
 };
 use super::sector_2p2h::Sector;
 use super::tensor::triangle;
@@ -50,6 +52,7 @@ use cbs::LowRung;
 
 #[doc(hidden)]
 pub const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
+const EA_F_CHANNELS: [i32; 2] = [3, -4];
 const EE_SECTORS: [(usize, u8, usize); 4] = [(0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2)];
 const DEA_SECTORS: [(usize, u8, usize); 7] =
     [(0, 0, 1), (0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2), (1, 0, 2), (3, 0, 1)];
@@ -92,6 +95,10 @@ pub struct CcConfig {
     pub include_relaxed_moments: bool,
     pub include_polarizability: bool,
     pub include_triples: bool,
+    /// Number of outermost complete `(n, l)` closed core shells correlated with iterative
+    /// `CCSDT`/`EA-EOM-CCSDT` triples when `include_triples` is true (`0` = all active core shells).
+    #[serde(default = "default_triples_core_nl")]
+    pub triples_core_nl: usize,
     /// Extrapolate energies using the two highest virtual partial-wave cutoffs.
     #[serde(default)]
     pub include_cbs: bool,
@@ -100,6 +107,10 @@ pub struct CcConfig {
     /// Requires `include_triples = false`.
     #[serde(default)]
     pub use_dea: bool,
+}
+
+fn default_triples_core_nl() -> usize {
+    3
 }
 
 fn default_cc_recoil() -> RecoilMode {
@@ -124,6 +135,7 @@ impl Default for CcConfig {
             include_relaxed_moments: true,
             include_polarizability: true,
             include_triples: false,
+            triples_core_nl: default_triples_core_nl(),
             include_cbs: false,
             use_dea: false,
         }
@@ -316,16 +328,18 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
         orbitals,
     );
     // FNO retention stops at `cfg.l_max`; keep `occupied_l` separate for integral/setup ranks.
-    let retained_virtuals = if kind == CcSectorKind::TwoValenceDea {
-        let l_low = virt_l.min(2); // l = 1..=min(l_max, 2), two kappa channels each
-        let s_orbs = retained;
-        let low_orbs = l_low.saturating_mul(2).saturating_mul(retained);
-        let f_orbs = if virt_l >= 3 { 2u64.saturating_mul(retained.min(4)) } else { 0 };
-        let hi_orbs = virt_l.saturating_sub(3).saturating_mul(2).saturating_mul(retained.min(2));
-        s_orbs.saturating_add(low_orbs).saturating_add(f_orbs).saturating_add(hi_orbs)
-    } else {
-        virt_channels.saturating_mul(retained)
-    };
+    let retained_virtuals =
+        if matches!(kind, CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea) {
+            let l_low = virt_l.min(2); // l = 1..=min(l_max, 2), two kappa channels each
+            let s_orbs = retained;
+            let low_orbs = l_low.saturating_mul(2).saturating_mul(retained);
+            let f_orbs = if virt_l >= 3 { 2u64.saturating_mul(retained.min(4)) } else { 0 };
+            let hi_orbs =
+                virt_l.saturating_sub(3).saturating_mul(2).saturating_mul(retained.min(2));
+            s_orbs.saturating_add(low_orbs).saturating_add(f_orbs).saturating_add(hi_orbs)
+        } else {
+            virt_channels.saturating_mul(retained)
+        };
     let pairs = |n: u64| n.saturating_mul(n.saturating_add(1)) / 2;
     let hole_ranks = 2 * occupied_l as u64 + 2;
     let doubles = pairs(occupied_orbitals)
@@ -345,11 +359,26 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                 let workers = rayon::current_num_threads().max(1) as u64;
                 #[cfg(target_arch = "wasm32")]
                 let workers = 1u64;
+                // Scope iterative CCSDT/EA-EOM-CCSDT triples workspace to the outermost
+                // `cfg.triples_core_nl` complete `(n, l)` closed core shells (`0` = all active).
+                let triples_occupied: Vec<_> = if cfg.triples_core_nl == 0 {
+                    occupied.clone()
+                } else {
+                    let mut shells: Vec<(usize, usize)> =
+                        occupied.iter().map(|o| (o.0, o.1)).collect();
+                    shells.sort_unstable();
+                    shells.dedup();
+                    shells.sort_by_key(|a| std::cmp::Reverse((a.0 + a.1, a.0)));
+                    let keep: std::collections::BTreeSet<(usize, usize)> =
+                        shells.into_iter().take(cfg.triples_core_nl).collect();
+                    occupied.iter().copied().filter(|o| keep.contains(&(o.0, o.1))).collect()
+                };
+                let triples_occ_count = triples_occupied.len() as u64;
                 let mut hole_groups = 0u64;
                 let mut hole_triples = 0u64;
-                for (ia, oa) in occupied.iter().enumerate() {
+                for (ia, oa) in triples_occupied.iter().enumerate() {
                     let ja = 2 * oa.3.unsigned_abs() as i32 - 1; // 2*j_a
-                    for (ib, ob) in occupied.iter().enumerate().skip(ia) {
+                    for (ib, ob) in triples_occupied.iter().enumerate().skip(ia) {
                         let jb = 2 * ob.3.unsigned_abs() as i32 - 1; // 2*j_b
                         let jh_lo = (ja - jb).abs() / 2;
                         let jh_hi = (ja + jb) / 2;
@@ -358,7 +387,7 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                                 continue;
                             }
                             hole_groups = hole_groups.saturating_add(1);
-                            for oc in occupied.iter().skip(ib) {
+                            for oc in triples_occupied.iter().skip(ib) {
                                 let jc = 2 * oc.3.unsigned_abs() as i32 - 1; // 2*j_c
                                 let jt2_lo = (2 * j_h - jc).abs();
                                 let jt2_hi = 2 * j_h + jc;
@@ -375,23 +404,22 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                     .saturating_mul(retained)
                     .saturating_mul(retained)
                     .saturating_mul(retained);
-                // `down_pp_a` + `up_pp_a` (per occupied orbital), `i_pp` (per valence root),
-                // concurrent per-worker `u_r` + `u_l` triple-block maps, and retained canonical
-                // `(t_l, t_r)` blocks across `hole_groups` (roughly `vpp_words / 6` for `m <= n <= r`).
                 let canonical_words = (vpp_words / 6).max(1);
                 let ea_3p2h_bytes = product(&[
-                    occupied_orbitals
+                    triples_occ_count
                         .saturating_mul(2)
                         .saturating_add(1)
                         .saturating_add(ea_workers.saturating_mul(2).saturating_mul(hole_ranks)),
                     vpp_words,
                 ])
                 .saturating_add(product(&[hole_groups.saturating_mul(2), canonical_words]));
-                let core_spin_orbitals: u64 =
-                    occupied.iter().map(|o| 2u64.saturating_mul(o.3.unsigned_abs() as u64)).sum();
+                let core_spin_orbitals: u64 = triples_occupied
+                    .iter()
+                    .map(|o| 2u64.saturating_mul(o.3.unsigned_abs() as u64))
+                    .sum();
                 let core_3p3h_bytes = if core_spin_orbitals >= 3 {
                     let core_workers = workers.min(hole_triples.max(1));
-                    let y2_words = occupied_orbitals.saturating_mul(vpp_words);
+                    let y2_words = triples_occ_count.saturating_mul(vpp_words);
                     product(&[core_workers.saturating_add(1), sd_dim.saturating_add(y2_words)])
                 } else {
                     0
@@ -490,11 +518,12 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
                 n.spin_i.is_finite() && n.mu_nm.is_finite() && n.q_barn.is_none_or(f64::is_finite)
             })
     });
-    // One-valence EA and two-valence DEA reports depend on multiplet-weighted valence FNOs;
-    // closed-shell EE uses core-only FNOs (`valence_weight = 0`).
+    // One-valence EA uses protected response FNOs with the partial-wave pyramid;
+    // two-valence DEA uses multiplet-weighted valence FNOs; closed-shell EE uses core-only FNOs.
     let version = match cc_sector(cfg)? {
         CcSectorKind::ClosedShellEe => 9,
-        CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea => 15,
+        CcSectorKind::TwoValenceDea => 15,
+        CcSectorKind::OneValenceEa => 17,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
@@ -592,6 +621,68 @@ fn cc_sector(cfg: &CcConfig) -> Result<CcSectorKind> {
         return Ok(CcSectorKind::TwoValenceDea);
     }
     Ok(if electrons % 2 == 1 { CcSectorKind::OneValenceEa } else { CcSectorKind::ClosedShellEe })
+}
+
+/// Shared protected-response FNO configuration for one-valence EA calculations.
+///
+/// Retains the leading electronic MP2 natural orbitals (`P_el`) and augments the orthogonal
+/// complement (`Q_el = I - P_el`) with equal-weight `{E1, E2_rad, M1_hfs, E2_hfs}` core and
+/// valence first-order response RDMs on `l <= 3` while protecting `g`-wave (`l >= 4`) correlation
+/// orbitals via `response_aug_max_by_l`.
+#[allow(clippy::too_many_arguments)]
+pub(in crate::dcb) fn build_ea_fno_config(
+    df: &DiracFockAtom,
+    full: &CoulombSpace,
+    targets: &[(i32, usize)],
+    frozen_by_kap: &BTreeMap<i32, usize>,
+    l_max: usize,
+    n_fno: usize,
+    cutoff: Option<f64>,
+    kernel_rank_tol: f64,
+    min_secondary_by_l: BTreeMap<usize, usize>,
+) -> FnoConfig {
+    let e2_rad = reduced_e2_on_orbs(df, &full.orbs);
+    let hfs_m1 =
+        reduced_m1_on_orbs(df, &full.orbs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let hfs_e2 = reduced_e2_hfs_on_orbs(
+        df,
+        &full.orbs,
+        UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
+    );
+    let mut response_aug_rdms = Vec::with_capacity(8);
+    for (name, mat) in [
+        ("E1", &full.z_e1[..]),
+        ("E2_rad", &e2_rad[..]),
+        ("M1_hfs", &hfs_m1[..]),
+        ("E2_hfs", &hfs_e2[..]),
+    ] {
+        let (d_core, d_val) = operator_response_virtual_rdms(full, mat, targets, frozen_by_kap);
+        response_aug_rdms.push((format!("{name}_core"), d_core));
+        response_aug_rdms.push((format!("{name}_val"), d_val));
+    }
+    let mut response_aug_max_by_l = BTreeMap::new();
+    response_aug_max_by_l.insert(0, 4);
+    response_aug_max_by_l.insert(1, 3);
+    response_aug_max_by_l.insert(2, 2);
+    response_aug_max_by_l.insert(3, 2);
+    for l in 4..=l_max {
+        response_aug_max_by_l.insert(l, 0);
+    }
+    FnoConfig {
+        l_max,
+        n_virt_keep_per_kappa: n_fno,
+        max_virt_keep_by_l: crate::dcb::fno::partial_wave_pyramid_caps(l_max, n_fno),
+        min_secondary_by_l,
+        frozen_valence_by_kappa: frozen_by_kap.clone(),
+        valence_states: targets.to_vec(),
+        response_aug_rdms,
+        response_aug_max_per_kappa: 2,
+        response_aug_max_by_l,
+        core_min_energy_au: cutoff,
+        kernel_rank_tol,
+        compute_fno_mp2_diagnostics: false,
+        ..FnoConfig::default()
+    }
 }
 
 pub(super) fn closed_shell_reference(cfg: &CcConfig) -> Result<(CoulombSpace, CcsdCore)> {
@@ -700,7 +791,19 @@ fn cc_reference(
         ..FnoConfig::for_valence_states(&targets, cfg.l_max, cfg.n_fno, cutoff)
     };
     match kind {
-        CcSectorKind::OneValenceEa => {}
+        CcSectorKind::OneValenceEa => {
+            fno = build_ea_fno_config(
+                &df,
+                &full,
+                &targets,
+                &fno.frozen_valence_by_kappa,
+                cfg.l_max,
+                cfg.n_fno,
+                cutoff,
+                solver_cfg.kernel_rank_tol,
+                BTreeMap::new(),
+            );
+        }
         CcSectorKind::ClosedShellEe => {
             fno.core_weight = 1.0;
             fno.valence_weight = 0.0;
@@ -719,7 +822,7 @@ fn cc_reference(
             fno.core_weight = 0.25;
             fno.valence_weight = 0.50;
             fno.max_virt_keep_by_l =
-                crate::dcb::fno::dea_partial_wave_pyramid_caps(cfg.l_max, cfg.n_fno);
+                crate::dcb::fno::partial_wave_pyramid_caps(cfg.l_max, cfg.n_fno);
             fno.extra_virtual_rdms.push((4.0, d_2p));
             fno.extra_virtual_rdms.push((0.25, d_e1_core));
             fno.extra_virtual_rdms.push((0.25, d_e1_val));
@@ -732,9 +835,9 @@ fn cc_reference(
             2 * l_max.max(active_l) + usize::from(df.correlated_breit_mode() != BreitMode::None);
         let mut fno_lo = fno.clone();
         fno_lo.l_max = l_max;
-        if kind == CcSectorKind::TwoValenceDea {
+        if matches!(kind, CcSectorKind::OneValenceEa | CcSectorKind::TwoValenceDea) {
             fno_lo.max_virt_keep_by_l =
-                crate::dcb::fno::dea_partial_wave_pyramid_caps(l_max, cfg.n_fno);
+                crate::dcb::fno::partial_wave_pyramid_caps(l_max, cfg.n_fno);
         }
         let solver_lo =
             LccsdConfig { l_max, k_max, n_virt_per_kappa: cfg.n_fno, ..solver_cfg.clone() };
@@ -982,7 +1085,7 @@ fn compute_cc_properties_inner(
     let operators = Operators::new(&df, &cs);
     match sector_kind {
         CcSectorKind::OneValenceEa => {
-            ea_properties(cfg, &cs, &cc, &solver_cfg, &operators, limits, &mut report)?;
+            ea_properties(cfg, &df, &cs, &cc, &solver_cfg, &operators, limits, &mut report)?;
         }
         CcSectorKind::ClosedShellEe => {
             let matching = low.as_ref().map(|lo| lo.ee_matching(&cs, &df.grid.w, cfg.l_max));
@@ -1164,8 +1267,487 @@ fn ea_label(orb: &ActiveOrb) -> String {
     format!("{}{}{}/2", orb.n, l_letter(orb.l).to_uppercase(), (2.0 * orb.j) as usize)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn ea_properties(
     cfg: &CcConfig,
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+    cc: &CcsdCore,
+    solver_cfg: &LccsdConfig,
+    ops: &Operators,
+    limits: PropertiesLimits<'_>,
+    report: &mut CcReport,
+) -> Result<()> {
+    if cfg.include_triples {
+        ea_properties_ccsdt(cfg, df, cs, cc, solver_cfg, ops, limits, report)
+    } else {
+        ea_properties_ccsd(cfg, df, cs, cc, solver_cfg, ops, limits, report)
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn ea_properties_ccsdt(
+    cfg: &CcConfig,
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+    cc: &CcsdCore,
+    solver_cfg: &LccsdConfig,
+    ops: &Operators,
+    limits: PropertiesLimits<'_>,
+    report: &mut CcReport,
+) -> Result<()> {
+    let prof = super::sdt::sdt_prof();
+    let t_core = std::time::Instant::now();
+    limits.check("ea_ccsdt_core")?;
+    let ccsdt = solve_ccsdt_core_from_ccsd(cs, cc, solver_cfg, cfg.triples_core_nl)?;
+    ensure!(ccsdt.is_converged(), "CCSDT residual {:e}", ccsdt.final_residual);
+    report.methods = vec![Method::Ccsdt];
+    report.core_corr_au = ccsdt.e_corr_core_au;
+    let core_ms = t_core.elapsed().as_secs_f64() * 1e3;
+
+    let t_setup = std::time::Instant::now();
+    limits.check("ea_ccsdt_setup")?;
+    let mut base = Some(EaSdtHamiltonian::new(&ccsdt, cs, -1)?);
+    let even = (cfg.include_relaxed_moments || cfg.include_polarizability)
+        .then(|| {
+            let b = base.as_ref().unwrap();
+            SdtSector::from_shared_hbar3(
+                b.ea_sd.hbar.clone(),
+                b.h3.clone(),
+                ccsdt.active.clone(),
+                b.core_t3_basis.clone(),
+                b.t3.clone(),
+                b.t3_v.clone(),
+                0,
+                0,
+            )
+        })
+        .transpose()?;
+    let vertices =
+        even.as_ref().map(|_| Arc::new(EaHRows::new(&base.as_ref().unwrap().ea_sd.hbar)));
+    let moment_sectors = even
+        .as_ref()
+        .filter(|_| cfg.include_relaxed_moments)
+        .map(|e| Ok::<_, anyhow::Error>([e.with_symmetry(1, 0)?, e.with_symmetry(2, 0)?]))
+        .transpose()?;
+    let mut saved_k1_plan = None;
+    let mut saved_k2_plan = None;
+    const MAX_CACHED_SECTOR_T3: usize = 100_000;
+    let field_responses = match (&moment_sectors, &even) {
+        (Some(sectors), Some(even)) => {
+            let tp1 = prof.then(std::time::Instant::now);
+            let plan_k1 = (!sectors[0].t3_basis.is_empty()).then(|| sectors[0].build_plan());
+            if let Some(t) = tp1 {
+                eprintln!("[sdt-prof] plan_k1 ms={:.1}", t.elapsed().as_secs_f64() * 1e3);
+            }
+            let f_g = EaSdtCoreFieldResponse::new_with_plan(
+                &even.sd,
+                &sectors[0],
+                &ops.m1,
+                plan_k1.as_ref(),
+            )?;
+            let f_m1 = EaSdtCoreFieldResponse::new_with_plan(
+                &even.sd,
+                &sectors[0],
+                &ops.hfs_m1,
+                plan_k1.as_ref(),
+            )?;
+            if sectors[0].t3_basis.len() <= MAX_CACHED_SECTOR_T3
+                && sectors[1].t3_basis.len() <= MAX_CACHED_SECTOR_T3
+            {
+                saved_k1_plan = plan_k1;
+            } else {
+                drop(plan_k1);
+            }
+            let needs_e2 = cfg.l_max >= 3
+                || EA_CHANNELS.into_iter().any(|k| {
+                    crate::dcb::bspline::j_from_kappa(k) >= 1.0
+                        && cs.lowest_valence_idx(k).is_some()
+                });
+            let f_e2 = if needs_e2 {
+                let tp2 = prof.then(std::time::Instant::now);
+                let plan_k2 = (!sectors[1].t3_basis.is_empty()).then(|| sectors[1].build_plan());
+                if let Some(t) = tp2 {
+                    eprintln!("[sdt-prof] plan_k2 ms={:.1}", t.elapsed().as_secs_f64() * 1e3);
+                }
+                let r = EaSdtCoreFieldResponse::new_with_plan(
+                    &even.sd,
+                    &sectors[1],
+                    &ops.hfs_e2,
+                    plan_k2.as_ref(),
+                )?;
+                if sectors[1].t3_basis.len() <= MAX_CACHED_SECTOR_T3 {
+                    saved_k2_plan = plan_k2;
+                } else {
+                    drop(plan_k2);
+                }
+                Some(r)
+            } else {
+                None
+            };
+            Some((f_g, f_m1, f_e2))
+        }
+        _ => None,
+    };
+    if prof {
+        eprintln!(
+            "[sdt-prof] driver l_max={} core_ms={core_ms:.1} setup_ms={:.1}",
+            cfg.l_max,
+            t_setup.elapsed().as_secs_f64() * 1e3
+        );
+    }
+
+    let mut roots = Vec::new();
+    // Place `kappa = -1` last so we move `base` directly without rebuilding it.
+    let mut ea_channels: Vec<(i32, bool)> =
+        EA_CHANNELS.into_iter().filter(|&k| k != -1).map(|k| (k, false)).collect();
+    if cfg.l_max >= 3 {
+        ea_channels.extend(EA_F_CHANNELS.into_iter().map(|k| (k, true)));
+    }
+    ea_channels.push((-1, false));
+    for (kappa, is_f_channel) in ea_channels {
+        let t_ch = std::time::Instant::now();
+        limits.check("ea_ccsdt_channel")?;
+        let sector = if kappa == -1 {
+            base.take().expect("base kappa=-1 sector consumed once")
+        } else {
+            base.as_ref().expect("base available").with_symmetry(kappa, &ccsdt.active)?
+        };
+        let (root, label, j, parity) = if !is_f_channel {
+            let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
+            let orb = &cs.orbs[i];
+            let sd_seed = ea_root(&sector.ea_sd, &ccsdt.ccsd, i, solver_cfg)?;
+            let mut solved = sector.solve(1, 1e-9, &[sd_seed])?;
+            let Some(root) = solved.pop() else { continue };
+            if root.energy >= 0.0 {
+                continue;
+            }
+            (root, ea_label(orb), orb.j, (orb.l % 2) as u8)
+        } else {
+            if sector.dimension() == 0 {
+                continue;
+            }
+            let Ok(mut sd_solved) = sector.ea_sd.solve(1, 1e-9) else { continue };
+            let Some(sd_seed) = sd_solved.pop() else { continue };
+            let Ok(mut solved) = sector.solve(1, 1e-9, &[sd_seed]) else { continue };
+            let Some(root) = solved.pop() else { continue };
+            if root.energy >= 0.0 {
+                continue;
+            }
+            let sw = sector.singles_weight(&root);
+            if sw >= 0.5 {
+                let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
+                let orb = &cs.orbs[i];
+                let occ = df.n_core_by_kappa.get(&kappa).copied().unwrap_or(0);
+                let localized = df
+                    .spectrum
+                    .get(&kappa)
+                    .and_then(|v| v.get(occ))
+                    .is_some_and(|sp| orbital_box_edge_weight(df, sp) <= 1.0e-3);
+                if !localized {
+                    continue;
+                }
+                (root, ea_label(orb), orb.j, (orb.l % 2) as u8)
+            } else {
+                let label = sector.dominant_label(&root);
+                let j = crate::dcb::bspline::j_from_kappa(kappa);
+                let parity = (crate::dcb::bspline::l_from_kappa(kappa) % 2) as u8;
+                (root, label, j, parity)
+            }
+        };
+        let solve_ms = t_ch.elapsed().as_secs_f64() * 1e3;
+        let t_mom = std::time::Instant::now();
+        let binding = -root.energy;
+        let mut state = CcStateReport {
+            methods: vec![Method::EaEomCcsdt],
+            label,
+            j,
+            parity,
+            energy_au: binding,
+            energy_cm: binding * HA_TO_CM,
+            triples_shift_cm: None,
+            ..Default::default()
+        };
+        let deriv1 = match (&moment_sectors, &vertices) {
+            (Some(sectors), Some(vertices)) if triangle(j, j, 1.0) => {
+                Some(SdtStateCoreDerivative::new(&sector, &sectors[0], &sector, vertices.clone()))
+            }
+            _ => None,
+        };
+        let deriv2 = match (&moment_sectors, &vertices) {
+            (Some(sectors), Some(vertices)) if j >= 1.0 && triangle(j, j, 2.0) => {
+                Some(SdtStateCoreDerivative::new(&sector, &sectors[1], &sector, vertices.clone()))
+            }
+            _ => None,
+        };
+        let ket_cache = moment_sectors
+            .as_ref()
+            .filter(|_| field_responses.is_some())
+            .map(|sectors| EaKetDriveCache::new(&sectors[0], &sector, &root.right));
+        let eval_field = |rank,
+                          field: Option<&EaSdtCoreFieldResponse>,
+                          deriv: Option<&SdtStateCoreDerivative<'_, '_>>,
+                          matrix: &[f64]|
+         -> Result<(f64, f64)> {
+            match (field, deriv) {
+                (Some(f), Some(d)) => {
+                    f.evaluate_with_drive_cached(&sector, &root, matrix, d, ket_cache.as_ref())
+                }
+                _ if triangle(j, j, rank as f64) => {
+                    let fixed = EaSdtTensor::moment_direct(
+                        &sector,
+                        &sector,
+                        &sector.core_t3_basis,
+                        &sector.t3,
+                        rank,
+                        matrix,
+                        &root.left,
+                        &root.right,
+                    )?;
+                    Ok((fixed, fixed))
+                }
+                _ => Ok((0.0, 0.0)),
+            }
+        };
+        let (f_g, f_m1, f_e2) = match &field_responses {
+            Some((fg, fm, fe)) => (Some(fg), Some(fm), fe.as_ref()),
+            None => (None, None, None),
+        };
+        let (g_fixed, g_relaxed) = eval_field(1, f_g, deriv1.as_ref(), &ops.m1)?;
+        let (m1_fixed, m1) = eval_field(1, f_m1, deriv1.as_ref(), &ops.hfs_m1)?;
+        let (e2_fixed, e2) = eval_field(2, f_e2, deriv2.as_ref(), &ops.hfs_e2)?;
+        state.g_j = Some(lande_g(j, g_fixed));
+        state.g_j_relaxed = cfg.include_relaxed_moments.then(|| lande_g(j, g_relaxed));
+        set_hyperfine(
+            &mut state,
+            cfg.nuclear_moments.as_ref(),
+            m1,
+            e2,
+            cfg.include_relaxed_moments.then_some((m1_fixed, e2_fixed)),
+        );
+        if cfg.include_relaxed_moments {
+            let moment_methods = vec![Method::EaCcsdtResponse];
+            for field in ["g_j_relaxed", "hfs_a_per_gi_mhz", "hfs_b_per_q_mhz_per_barn"] {
+                state.field_methods.insert(field.into(), moment_methods.clone());
+            }
+            if state.hfs_a_mhz.is_some() {
+                state.field_methods.insert("hfs_a_mhz".into(), moment_methods.clone());
+            }
+            if state.hfs_b_mhz.is_some() {
+                state.field_methods.insert("hfs_b_mhz".into(), moment_methods);
+            }
+        }
+        if prof {
+            eprintln!(
+                "[sdt-prof] channel kap={kappa} label={} solve_ms={solve_ms:.1} moments_ms={:.1}",
+                state.label,
+                t_mom.elapsed().as_secs_f64() * 1e3
+            );
+        }
+        roots.push((sector, root, state, ket_cache));
+    }
+    roots.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
+    let t_tr = std::time::Instant::now();
+    let mut tr_fixed_ms = 0.0;
+    let mut tr_resp_ms = 0.0;
+    let mut tr_count = 0usize;
+    let dipole_sector = even
+        .as_ref()
+        .filter(|_| cfg.include_relaxed_moments || cfg.include_polarizability)
+        .map(|e| e.with_symmetry(1, 1))
+        .transpose()?;
+    let radiation = ops.radiation(cs).map(|op| {
+        let response = match (&even, &vertices, &moment_sectors, &dipole_sector) {
+            (Some(even), Some(rows), Some(mom), Some(odd)) => {
+                let field = if op.parity == 1 { odd } else { &mom[op.rank - 1] };
+                Some(EaSdtTransitionResponse::new(&even.sd, field, op.matrix, rows.clone()))
+            }
+            _ => None,
+        };
+        (op, response)
+    });
+    let mut pending_lines = Vec::new();
+    let mut saved_e1_plan = None;
+    let mut saved_e1_subspace = None;
+    // Reverse order runs M1 (consumes k=1 plan), E2 (consumes k=2 plan), then E1
+    // so k=1/k=2 plans are dropped before building the E1 plan; `pending_lines` is sorted below.
+    for (op_idx, (op, response)) in radiation.iter().enumerate().rev() {
+        let mut op_plan = None;
+        let mut op_subspace: Option<super::solver::ShiftedSubspace> = None;
+        for (i, (upper_sector, upper_root, upper, upper_cache)) in roots.iter().enumerate() {
+            for (j, (lower_sector, lower_root, lower, lower_cache)) in roots[..i].iter().enumerate()
+            {
+                let omega = upper_root.energy - lower_root.energy;
+                if omega <= 0.0 || !op.allows(lower, upper) {
+                    continue;
+                }
+                limits.check("ea_ccsdt_transitions")?;
+                let tf0 = std::time::Instant::now();
+                let a_fixed = EaSdtTensor::moment_direct(
+                    lower_sector,
+                    upper_sector,
+                    &lower_sector.core_t3_basis,
+                    &lower_sector.t3,
+                    op.rank,
+                    op.matrix,
+                    &lower_root.left,
+                    &upper_root.right,
+                )?;
+                let b_fixed = EaSdtTensor::moment_direct(
+                    upper_sector,
+                    lower_sector,
+                    &upper_sector.core_t3_basis,
+                    &upper_sector.t3,
+                    op.rank,
+                    op.matrix,
+                    &upper_root.left,
+                    &lower_root.right,
+                )?;
+                tr_fixed_ms += tf0.elapsed().as_secs_f64() * 1e3;
+                tr_count += 1;
+                let mut a = a_fixed;
+                let mut b = b_fixed;
+                if let Some(response) = response {
+                    if op_plan.is_none() {
+                        let reused = if op.rank == 1 && op.parity == 0 {
+                            saved_k1_plan.take()
+                        } else if op.rank == 2 && op.parity == 0 {
+                            saved_k2_plan.take()
+                        } else {
+                            None
+                        };
+                        op_plan = Some(reused.or_else(|| response.build_sector_plan()));
+                    }
+                    if op_subspace.is_none() {
+                        let is_m1 = op.rank == 1
+                            && op.parity == 0
+                            && std::ptr::eq(op.matrix, ops.m1.as_slice());
+                        let vec_bytes =
+                            response.drive().len().saturating_mul(std::mem::size_of::<f64>());
+                        let max_basis = if vec_bytes > 4_000_000 { 24 } else { 32 };
+                        let mut ss = super::solver::ShiftedSubspace::new(max_basis);
+                        if is_m1 {
+                            if let Some((f_g, _, _)) = &field_responses {
+                                let neg_x: Vec<f64> = f_g.response().iter().map(|&v| -v).collect();
+                                ss.push(&neg_x, response.drive());
+                            }
+                        }
+                        op_subspace = Some(ss);
+                    }
+                    let p_ref = op_plan.as_ref().and_then(Option::as_ref);
+                    let tr0 = std::time::Instant::now();
+                    a += response.correction_with_plan_and_subspace(
+                        lower_sector,
+                        lower_root,
+                        upper_sector,
+                        upper_root,
+                        p_ref,
+                        op_subspace.as_mut(),
+                        upper_cache.as_ref(),
+                    )?;
+                    b += response.correction_with_plan_and_subspace(
+                        upper_sector,
+                        upper_root,
+                        lower_sector,
+                        lower_root,
+                        p_ref,
+                        op_subspace.as_mut(),
+                        lower_cache.as_ref(),
+                    )?;
+                    tr_resp_ms += tr0.elapsed().as_secs_f64() * 1e3;
+                }
+                ensure!(a.is_finite() && b.is_finite(), "nonfinite EA-CCSDT {} vertex", op.name);
+                let two_j_lo = (2.0 * lower.j).round() as usize;
+                let two_j_hi = (2.0 * upper.j).round() as usize;
+                let reduced =
+                    super::tensor::biorthogonal_reduced_magnitude_two_j(two_j_lo, two_j_hi, a, b)?;
+                let mut line = op.line(lower, upper, omega, reduced);
+                if response.is_some() {
+                    line.methods.push(Method::EaCcsdtResponse);
+                }
+                pending_lines.push((i, j, op_idx, line));
+            }
+        }
+        if op.parity == 1 && cfg.include_polarizability {
+            saved_e1_plan = op_plan.flatten();
+            saved_e1_subspace = op_subspace;
+        } else {
+            drop(op_plan);
+        }
+    }
+    drop(saved_k1_plan);
+    drop(saved_k2_plan);
+    pending_lines.sort_by_key(|&(i, j, op_idx, _)| (i, j, op_idx));
+    for (_, _, _, line) in pending_lines {
+        report.transitions.push(line);
+    }
+    if prof {
+        eprintln!(
+            "[sdt-prof] transitions count={tr_count} fixed_ms={tr_fixed_ms:.1} resp_ms={tr_resp_ms:.1} total_ms={:.1}",
+            t_tr.elapsed().as_secs_f64() * 1e3
+        );
+    }
+    for (_, _, _, kc) in roots.iter_mut().skip(1) {
+        *kc = None;
+    }
+    drop(radiation);
+    drop(moment_sectors);
+    if cfg.include_polarizability {
+        if let (
+            Some((sector, root, state, ground_ket_cache)),
+            Some(even),
+            Some(odd),
+            Some(vertices),
+        ) = (roots.first_mut(), even, dipole_sector, vertices)
+        {
+            let t_pol = std::time::Instant::now();
+            limits.check("ea_ccsdt_polarizability")?;
+            let alpha = EaSdtElectric::with_sectors_and_cache(
+                sector,
+                root,
+                &ccsdt.active,
+                even,
+                odd,
+                vertices,
+                saved_e1_plan,
+                saved_e1_subspace,
+                ground_ket_cache.take(),
+            )?
+            .polarizability(0.0)?;
+            if prof {
+                eprintln!(
+                    "[sdt-prof] polarizability_ms={:.1}",
+                    t_pol.elapsed().as_secs_f64() * 1e3
+                );
+            }
+            state.alpha0_au = Some(alpha.total);
+            if state.j < 1.0 {
+                state.alpha2_au = Some(0.0);
+            }
+            report.ground_alpha0_ccsd_au = Some(alpha.total);
+            report
+                .field_methods
+                .insert("ground_alpha0_ccsd_au".into(), vec![Method::EaCcsdtResponse]);
+            state.field_methods.insert("alpha0_au".into(), vec![Method::EaCcsdtResponse]);
+        }
+    }
+
+    report.states = roots.into_iter().map(|(_, _, state, _)| state).collect();
+    finish_lifetimes(report);
+    if cfg.include_relaxed_moments {
+        for state in report.states.iter_mut().filter(|s| s.lifetime_s.is_some()) {
+            state
+                .field_methods
+                .insert("lifetime_s".into(), vec![Method::EaEomCcsdt, Method::EaCcsdtResponse]);
+        }
+    }
+    Ok(())
+}
+
+#[allow(clippy::too_many_arguments)]
+fn ea_properties_ccsd(
+    cfg: &CcConfig,
+    df: &DiracFockAtom,
     cs: &CoulombSpace,
     cc: &CcsdCore,
     solver_cfg: &LccsdConfig,
@@ -1182,23 +1764,77 @@ fn ea_properties(
     let moment_sectors = cfg
         .include_relaxed_moments
         .then(|| [1, 2].map(|rank| Sector::build(base.hbar.clone(), rank, 0)));
-    let mut roots = Vec::new();
-    for kappa in EA_CHANNELS {
-        limits.check("ea_channel")?;
-        let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
-        let orb = &cs.orbs[i];
-        let sector = base.with_symmetry(kappa)?;
-        let root = ea_root(&sector, cc, i, solver_cfg)?;
-        // Skip unbound finite-cavity continuum states.
-        if root.energy >= 0.0 {
-            continue;
+    let field_responses = match (&moment_sectors, &scalar) {
+        (Some(sectors), Some(scalar)) => {
+            let f_g = super::ea::EaCoreFieldResponse::new(&scalar.inner, &sectors[0], &ops.m1)?;
+            let f_m1 =
+                super::ea::EaCoreFieldResponse::new(&scalar.inner, &sectors[0], &ops.hfs_m1)?;
+            let needs_e2 = cfg.l_max >= 3
+                || EA_CHANNELS.into_iter().any(|k| {
+                    crate::dcb::bspline::j_from_kappa(k) >= 1.0
+                        && cs.lowest_valence_idx(k).is_some()
+                });
+            let f_e2 = if needs_e2 {
+                Some(super::ea::EaCoreFieldResponse::new(&scalar.inner, &sectors[1], &ops.hfs_e2)?)
+            } else {
+                None
+            };
+            Some((f_g, f_m1, f_e2))
         }
+        _ => None,
+    };
+    let mut roots = Vec::new();
+    let mut ea_channels: Vec<(i32, bool)> = EA_CHANNELS.into_iter().map(|k| (k, false)).collect();
+    if cfg.l_max >= 3 {
+        ea_channels.extend(EA_F_CHANNELS.into_iter().map(|k| (k, true)));
+    }
+    for (kappa, is_f_channel) in ea_channels {
+        limits.check("ea_channel")?;
+        let sector = base.with_symmetry(kappa)?;
+        let (root, label, j, parity) = if !is_f_channel {
+            let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
+            let orb = &cs.orbs[i];
+            let root = ea_root(&sector, cc, i, solver_cfg)?;
+            if root.energy >= 0.0 {
+                continue;
+            }
+            (root, ea_label(orb), orb.j, (orb.l % 2) as u8)
+        } else {
+            if sector.dimension() == 0 {
+                continue;
+            }
+            let Ok(mut solved) = sector.solve(1, 1e-9) else { continue };
+            let Some(root) = solved.pop() else { continue };
+            if root.energy >= 0.0 {
+                continue;
+            }
+            let sw = sector.singles_weight(&root);
+            if sw >= 0.5 {
+                let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
+                let orb = &cs.orbs[i];
+                let occ = df.n_core_by_kappa.get(&kappa).copied().unwrap_or(0);
+                let localized = df
+                    .spectrum
+                    .get(&kappa)
+                    .and_then(|v| v.get(occ))
+                    .is_some_and(|sp| orbital_box_edge_weight(df, sp) <= 1.0e-3);
+                if !localized {
+                    continue;
+                }
+                (root, ea_label(orb), orb.j, (orb.l % 2) as u8)
+            } else {
+                let label = sector.dominant_label(&root);
+                let j = crate::dcb::bspline::j_from_kappa(kappa);
+                let parity = (crate::dcb::bspline::l_from_kappa(kappa) % 2) as u8;
+                (root, label, j, parity)
+            }
+        };
         let binding = -root.energy;
         let mut state = CcStateReport {
             methods: vec![Method::EaEomCcsd],
-            label: ea_label(orb),
-            j: orb.j,
-            parity: (orb.l % 2) as u8,
+            label,
+            j,
+            parity,
             energy_au: binding,
             energy_cm: binding * HA_TO_CM,
             ..Default::default()
@@ -1226,42 +1862,61 @@ fn ea_properties(
             );
             state.field_methods.insert("triples_shift_cm".into(), vec![Method::EaEomCcsdTriples]);
         }
-        let response = |rank: usize| -> Result<_> {
-            match (&moment_sectors, &scalar, &vertices) {
-                (Some(sectors), Some(scalar), Some(vertices))
-                    if triangle(orb.j, orb.j, rank as f64) =>
-                {
-                    EaMomentResponse::new_with_triples(
-                        &sector,
-                        &root,
-                        &sectors[rank - 1],
-                        &scalar.inner,
-                        vertices.clone(),
-                        triples_relax.as_ref(),
-                    )
-                    .map(Some)
+        let grad1 = match (&moment_sectors, &vertices) {
+            (Some(sectors), Some(vertices)) if triangle(j, j, 1.0) => {
+                Some(super::ea::ea_moment_gradient(
+                    &sector,
+                    &root,
+                    &sectors[0],
+                    vertices.clone(),
+                    triples_relax.as_ref(),
+                ))
+            }
+            _ => None,
+        };
+        let grad2 = match (&moment_sectors, &vertices) {
+            (Some(sectors), Some(vertices)) if j >= 1.0 && triangle(j, j, 2.0) => {
+                Some(super::ea::ea_moment_gradient(
+                    &sector,
+                    &root,
+                    &sectors[1],
+                    vertices.clone(),
+                    triples_relax.as_ref(),
+                ))
+            }
+            _ => None,
+        };
+        let eval_field = |rank,
+                          field: Option<&super::ea::EaCoreFieldResponse>,
+                          grad: Option<&[f64]>,
+                          matrix: &[f64]|
+         -> Result<(f64, f64)> {
+            match (field, grad, &scalar) {
+                (Some(f), Some(g), Some(sc)) => f.evaluate_with_gradient(
+                    &sector,
+                    &root,
+                    &sc.inner,
+                    matrix,
+                    g,
+                    triples_relax.as_ref(),
+                ),
+                _ if triangle(j, j, rank as f64) => {
+                    let fixed = EaTensor::new(&sector, &sector, rank, matrix)?
+                        .moment(&root.left, &root.right);
+                    Ok((fixed, fixed))
                 }
-                _ => Ok(None),
+                _ => Ok((0.0, 0.0)),
             }
         };
-        let rank_one = response(1)?;
-        let rank_two = response(2)?;
-        let moment = |rank, response: Option<&EaMomentResponse<'_, '_>>, matrix: &[f64]| {
-            if let Some(response) = response {
-                response.evaluate(matrix)
-            } else if triangle(orb.j, orb.j, rank as f64) {
-                let fixed =
-                    EaTensor::new(&sector, &sector, rank, matrix)?.moment(&root.left, &root.right);
-                Ok((fixed, fixed))
-            } else {
-                Ok((0.0, 0.0))
-            }
+        let (f_g, f_m1, f_e2) = match &field_responses {
+            Some((fg, fm, fe)) => (Some(fg), Some(fm), fe.as_ref()),
+            None => (None, None, None),
         };
-        let (g_fixed, g_relaxed) = moment(1, rank_one.as_ref(), &ops.m1)?;
-        let (m1_fixed, m1) = moment(1, rank_one.as_ref(), &ops.hfs_m1)?;
-        let (e2_fixed, e2) = moment(2, rank_two.as_ref(), &ops.hfs_e2)?;
-        state.g_j = Some(lande_g(orb.j, g_fixed));
-        state.g_j_relaxed = cfg.include_relaxed_moments.then(|| lande_g(orb.j, g_relaxed));
+        let (g_fixed, g_relaxed) = eval_field(1, f_g, grad1.as_deref(), &ops.m1)?;
+        let (m1_fixed, m1) = eval_field(1, f_m1, grad1.as_deref(), &ops.hfs_m1)?;
+        let (e2_fixed, e2) = eval_field(2, f_e2, grad2.as_deref(), &ops.hfs_e2)?;
+        state.g_j = Some(lande_g(j, g_fixed));
+        state.g_j_relaxed = cfg.include_relaxed_moments.then(|| lande_g(j, g_relaxed));
         set_hyperfine(
             &mut state,
             cfg.nuclear_moments.as_ref(),

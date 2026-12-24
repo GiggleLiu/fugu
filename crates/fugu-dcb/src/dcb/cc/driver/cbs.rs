@@ -8,6 +8,7 @@ use super::{
 };
 use crate::dcb::cc::basis::Single;
 use crate::dcb::cc::dea::{DeaHoleContext, DeaPair, DeaRoot};
+use crate::dcb::cc::sdt::{solve_ccsdt_core_from_ccsd, EaSdtHamiltonian};
 use crate::dcb::cc::tensor::{pair_norm, phase};
 use crate::dcb::cc::EeRoot;
 use crate::dcb::dirac_fock::DiracFockAtom;
@@ -37,7 +38,10 @@ struct DeaGroup {
 }
 
 enum States {
-    Ea(BTreeMap<String, Energy>),
+    Ea {
+        states: BTreeMap<String, Energy>,
+        is_sdt: bool,
+    },
     Ee {
         core: Vec<(usize, usize, i32)>,
         virtuals: Vec<VirtualSpinor>,
@@ -69,11 +73,51 @@ impl LowRung {
         dea_cbs_rem: Option<&CoreHoleMp2CbsRemainder>,
         limits: PropertiesLimits<'_>,
     ) -> Result<Self> {
+        let mut core_corr_au = cc.e_corr_core_au;
         let states = match kind {
+            CcSectorKind::OneValenceEa if cfg.include_triples => {
+                limits.check("cbs_low_ea_ccsdt")?;
+                let ccsdt = solve_ccsdt_core_from_ccsd(cs, cc, solver, cfg.triples_core_nl)?;
+                anyhow::ensure!(
+                    ccsdt.is_converged(),
+                    "CBS low-rung CCSDT residual {:e}",
+                    ccsdt.final_residual
+                );
+                core_corr_au = ccsdt.e_corr_core_au;
+                let base = EaSdtHamiltonian::new(&ccsdt, cs, -1)?;
+                let mut states = BTreeMap::new();
+                for kappa in EA_CHANNELS {
+                    limits.check("cbs_low_ea_sdt")?;
+                    let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
+                    let sector = base.with_symmetry(kappa, &ccsdt.active)?;
+                    let sd_seed = ea_root(&sector.ea_sd, &ccsdt.ccsd, i, solver)?;
+                    let mut solved = sector.solve(1, 1e-9, &[sd_seed])?;
+                    let Some(root) = solved.pop() else { continue };
+                    if root.energy < 0.0 {
+                        states.insert(ea_label(&cs.orbs[i]), (-root.energy, None));
+                    }
+                }
+                if cfg.l_max > 3 {
+                    for kappa in super::EA_F_CHANNELS {
+                        limits.check("cbs_low_ea_sdt")?;
+                        let sector = base.with_symmetry(kappa, &ccsdt.active)?;
+                        if sector.dimension() == 0 {
+                            continue;
+                        }
+                        let Ok(mut sd_solved) = sector.ea_sd.solve(1, 1e-9) else { continue };
+                        let Some(sd_seed) = sd_solved.pop() else { continue };
+                        let Ok(mut solved) = sector.solve(1, 1e-9, &[sd_seed]) else { continue };
+                        let Some(root) = solved.pop() else { continue };
+                        if root.energy < 0.0 {
+                            let label = sector.dominant_label(&root);
+                            states.insert(label, (-root.energy, None));
+                        }
+                    }
+                }
+                States::Ea { states, is_sdt: true }
+            }
             CcSectorKind::OneValenceEa => {
                 let base = EaHamiltonian::new(cs, cc, -1)?;
-                let triples =
-                    cfg.include_triples.then(|| CoreTriples::new(base.hbar.clone())).transpose()?;
                 let mut states = BTreeMap::new();
                 for kappa in EA_CHANNELS {
                     limits.check("cbs_low_ea")?;
@@ -81,17 +125,25 @@ impl LowRung {
                     let sector = base.with_symmetry(kappa)?;
                     let root = ea_root(&sector, cc, i, solver)?;
                     if root.energy < 0.0 {
-                        let shift = triples
-                            .as_ref()
-                            .map(|core| {
-                                limits.check("cbs_low_ea_triples")?;
-                                sector.triples_with_core(&root, core).map(|t| -t.total)
-                            })
-                            .transpose()?;
-                        states.insert(ea_label(&cs.orbs[i]), (-root.energy, shift));
+                        states.insert(ea_label(&cs.orbs[i]), (-root.energy, None));
                     }
                 }
-                States::Ea(states)
+                if cfg.l_max > 3 {
+                    for kappa in super::EA_F_CHANNELS {
+                        limits.check("cbs_low_ea")?;
+                        let sector = base.with_symmetry(kappa)?;
+                        if sector.dimension() == 0 {
+                            continue;
+                        }
+                        let Ok(mut solved) = sector.solve(1, 1e-9) else { continue };
+                        let Some(root) = solved.pop() else { continue };
+                        if root.energy < 0.0 {
+                            let label = sector.dominant_label(&root);
+                            states.insert(label, (-root.energy, None));
+                        }
+                    }
+                }
+                States::Ea { states, is_sdt: false }
             }
             CcSectorKind::ClosedShellEe => {
                 let base = EeSector::new(cs, cc, 1, 1)?;
@@ -243,7 +295,7 @@ impl LowRung {
                 States::Dea { virtuals, groups }
             }
         };
-        Ok(Self { core_corr_au: cc.e_corr_core_au, states })
+        Ok(Self { core_corr_au, states })
     }
 
     pub(super) fn apply(self, report: &mut CcReport) {
@@ -252,14 +304,22 @@ impl LowRung {
         report.cbs_l_pair = Some(pair);
         report.core_corr_cbs_au =
             Some(report.core_corr_au + w * (report.core_corr_au - self.core_corr_au));
+        let core_method = if matches!(self.states, States::Ea { is_sdt: true, .. }) {
+            Method::Ccsdt
+        } else {
+            Method::Ccsd
+        };
         report
             .field_methods
-            .insert("core_corr_cbs_au".into(), vec![Method::Ccsd, Method::CbsExtrapolation]);
+            .insert("core_corr_cbs_au".into(), vec![core_method, Method::CbsExtrapolation]);
         match self.states {
-            States::Ea(energies) => {
+            States::Ea { states: energies, is_sdt } => {
+                let ea_method = if is_sdt { Method::EaEomCcsdt } else { Method::EaEomCcsd };
+                let triples_method =
+                    if is_sdt { Method::EaEomCcsdt } else { Method::EaEomCcsdTriples };
                 for state in &mut report.states {
                     if let Some(&low) = energies.get(&state.label) {
-                        extrapolate(state, low, w, Method::EaEomCcsd, Method::EaEomCcsdTriples);
+                        extrapolate(state, low, w, ea_method, triples_method);
                     }
                 }
             }

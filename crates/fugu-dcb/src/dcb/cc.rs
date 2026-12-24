@@ -18,12 +18,15 @@ pub use driver::{
 };
 pub mod dea;
 pub mod ea;
+mod ea_hyperfine;
+pub use ea_hyperfine::{compute_ea_hyperfine_table, EaHyperfineConfig, EaHyperfineEntry};
 pub mod ee;
 mod hbar;
 mod ladders;
 mod lambda;
 mod mixed;
 mod rings;
+pub(crate) mod sdt;
 mod sector_2p2h;
 mod solver;
 pub(super) mod tensor;

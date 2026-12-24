@@ -35,8 +35,11 @@ places exploratory runs in `l<L_MAX>-nv<N_VIRT>/`. Quantity filters add `partial
 
 All EA and DEA calculations use `FullStaticBreit`, `RelativisticShabaev` recoil, and
 `FlambaumGinges2005` QED. Energy observables on EA elements use `cbs_energy_cm`
-(`EA-EOM-CCSD(T)(a)*` + two-point `(l + 1/2)^{-3}` partial-wave CBS extrapolation);
-EA hyperfine moments include exact analytic `EA-EOM-CCSD(T)(a)*` triples relaxation (`EaTriplesRelaxation`). Energy observables on DEA elements use
+(projected active-space `EA-EOM-CCSDT` with `--triples`, default `--triples-core-nl 3`,
++ two-point `(l + 1/2)^{-3}` partial-wave CBS extrapolation);
+EA hyperfine moments, radiative transitions, and static electric polarizabilities use exact
+biorthogonal `EA-EOM-CCSDT` response (`EaSdtMomentResponse`, `EaSdtTransitionResponse`,
+`EaSdtElectric`). Energy observables on DEA elements use
 `cbs_energy_cm` (`DEA-EOM-CCSD(2p+3p1h)+(4p2h)` with exact folded `2p <-> 4p2h` coupling,
 spherical `J`-coupled `IP-EOM-CCSD(T)(a)*` core-hole triples, and partial-wave CBS
 extrapolation).
@@ -47,11 +50,11 @@ Every scored row must return a finite value, `e1_source != "stored_literature"`,
 methods drawn exclusively from the pure-ab-initio allowlist enforced in both
 `crates/fugu-cli/tests/support/ab_initio.rs` and `summary.py`:
 
-`hydrogen_analytic`, `bound_state_qed`, `dirac_fock`, `dirac_fock_rpa`, `ccsd`,
-`ccsd_response`, `ccsd_perturbative_triples`, `ea_eom_ccsd`, `ea_ccsd_response`,
-`ea_eom_ccsd_triples`, `ee_eom_ccsd`, `ee_eom_ccsd_triples`, `dea_eom_ccsd`,
-`cbs_extrapolation`, `dirac_bloch_qdt`, `normal_mass_shift`, `specific_mass_shift`,
-`angular_algebra`.
+`hydrogen_analytic`, `bound_state_qed`, `dirac_fock`, `dirac_fock_rpa`, `ccsd`, `ccsdt`,
+`ccsd_response`, `ccsd_perturbative_triples`, `ea_eom_ccsd`, `ea_eom_ccsdt`,
+`ea_ccsd_response`, `ea_ccsdt_response`, `ea_eom_ccsd_triples`, `ee_eom_ccsd`,
+`ee_eom_ccsd_triples`, `dea_eom_ccsd`, `cbs_extrapolation`, `dirac_bloch_qdt`,
+`normal_mass_shift`, `specific_mass_shift`, `angular_algebra`.
 
 Rows returning `stored_catalog`, `ritz_quantum_defect`, `mqdt_fit`, `isotope_fit`,
 `one_electron_model_potential`, `sum_over_states`, or `ci_rpa` are rejected.

@@ -23,6 +23,8 @@ mod ee_electric;
 mod ee_tensor;
 #[path = "oracle/finite_field.rs"]
 mod finite_field;
+#[path = "oracle/sdt.rs"]
+mod sdt;
 #[path = "oracle/triples.rs"]
 mod triples;
 

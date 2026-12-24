@@ -168,3 +168,124 @@ fn test_outer_core_na_rank_two_quadruples_gradient() {
     assert!(expected.iter().any(|g| g.abs() > 1e-8));
     assert!(error < 1e-13);
 }
+
+#[test]
+fn test_replace_matches_panels_all_orientations() {
+    let mut cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+    cfg.n_spans = 20;
+    cfg.r_max = 30.;
+    cfg.l_max = 1;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+    let model = LccsdConfig {
+        breit_mode: Default::default(),
+        l_max: 1,
+        n_virt_per_kappa: 1,
+        k_max: 2,
+        kernel_rank_tol: 1e-13,
+        max_iters: 160,
+        tol: 1e-11,
+        mixing: 0.55,
+        core_min_energy_au: Some(-8.0),
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &model);
+    let cc = solve_ccsd_core(&cs, &model);
+    let bra = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let hrows = Arc::new(EaHRows::new(&bra.hbar));
+    for (k, par, ket_kap) in [(0, 0, -1), (1, 1, 1), (1, 1, -2), (2, 1, -2)] {
+        let ket = EaHamiltonian::new(&cs, &cc, ket_kap).unwrap();
+        let sec = Sector::build(bra.hbar.clone(), k, par);
+        let prod = EaHProduct::with_rows(&bra, &sec, &ket, &[], hrows.clone());
+        let left = dense(bra.dimension(), 0.71);
+        let right = dense(ket.dimension(), 1.93);
+        let field = dense(sec.basis.diagonal.len(), 0.57);
+        let ones_l = vec![1.0; bra.dimension()];
+        let ones_f = vec![1.0; sec.basis.diagonal.len()];
+        let prod_fixed = EaHProduct::with_rows(&bra, &sec, &ket, &right, hrows.clone());
+        for is_vh in [false, true] {
+            for field_order in [0usize, 1] {
+                let kind = if is_vh { "vh" } else { "vp" };
+                // LEFT (fixed right)
+                let got_l = prod_fixed.vector_replace_only(&ones_l, &field, 0, is_vh, field_order);
+                let want_l =
+                    prod_fixed.vector_panels_replace_only(&ones_l, &field, 0, is_vh, field_order);
+                let sl = compare_max(&got_l, &want_l);
+                // FIELD (fixed right)
+                let got_f = prod_fixed.vector_replace_only(&left, &ones_f, 1, is_vh, field_order);
+                let want_f =
+                    prod_fixed.vector_panels_replace_only(&left, &ones_f, 1, is_vh, field_order);
+                let sf = compare_max(&got_f, &want_f);
+                // RIGHT (free right)
+                let got_r = prod.vector_replace_only(&left, &field, 2, is_vh, field_order);
+                let want_r = prod.vector_panels_replace_only(&left, &field, 2, is_vh, field_order);
+                let sr = compare_max(&got_r, &want_r);
+                eprintln!(
+                    "k={k} par={par} {kind} f={field_order}: L=({:.2e}/{:.2e}) F=({:.2e}/{:.2e}) R=({:.2e}/{:.2e})",
+                    sl.0, sl.1, sf.0, sf.1, sr.0, sr.1
+                );
+            }
+        }
+    }
+    let mut bad = 0usize;
+    for (k, par, ket_kap) in [(0, 0, -1), (1, 1, 1), (1, 1, -2), (2, 1, -2)] {
+        let ket = EaHamiltonian::new(&cs, &cc, ket_kap).unwrap();
+        let sec = Sector::build(bra.hbar.clone(), k, par);
+        let prod = EaHProduct::with_rows(&bra, &sec, &ket, &[], hrows.clone());
+        let left = dense(bra.dimension(), 0.71);
+        let right = dense(ket.dimension(), 1.93);
+        let field = dense(sec.basis.diagonal.len(), 0.57);
+        let ones_l = vec![1.0; bra.dimension()];
+        let ones_f = vec![1.0; sec.basis.diagonal.len()];
+        let prod_fixed = EaHProduct::with_rows(&bra, &sec, &ket, &right, hrows.clone());
+        for is_vh in [false, true] {
+            for field_order in [0usize, 1] {
+                for (name, got, want) in [
+                    (
+                        "LEFT",
+                        prod_fixed.vector_replace_only(&ones_l, &field, 0, is_vh, field_order),
+                        prod_fixed.vector_panels_replace_only(
+                            &ones_l,
+                            &field,
+                            0,
+                            is_vh,
+                            field_order,
+                        ),
+                    ),
+                    (
+                        "FIELD",
+                        prod_fixed.vector_replace_only(&left, &ones_f, 1, is_vh, field_order),
+                        prod_fixed.vector_panels_replace_only(
+                            &left,
+                            &ones_f,
+                            1,
+                            is_vh,
+                            field_order,
+                        ),
+                    ),
+                    (
+                        "RIGHT",
+                        prod.vector_replace_only(&left, &field, 2, is_vh, field_order),
+                        prod.vector_panels_replace_only(&left, &field, 2, is_vh, field_order),
+                    ),
+                ] {
+                    let (e, s) = compare_max(&got, &want);
+                    if e > 2e-12 * (1.0 + s) {
+                        bad += 1;
+                        eprintln!(
+                            "FAIL k={k} par={par} {} f={field_order} {name}: err={e:.3e} scale={s:.3e}",
+                            if is_vh { "vh" } else { "vp" }
+                        );
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(bad, 0, "{bad} replace/panels checks failed");
+}
+
+fn compare_max(got: &[f64], want: &[f64]) -> (f64, f64) {
+    let scale = want.iter().copied().map(f64::abs).fold(0., f64::max);
+    let err = got.iter().zip(want).map(|(a, b)| (a - b).abs()).fold(0., f64::max);
+    (err, scale)
+}

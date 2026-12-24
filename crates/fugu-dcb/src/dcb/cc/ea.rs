@@ -19,9 +19,9 @@ macro_rules! timed {
 pub(super) mod hamiltonian;
 mod operator;
 pub use super::triples::EaTriples;
-pub use hamiltonian::{EaHamiltonian, EaRoot};
+pub use hamiltonian::{EaHamiltonian, EaRightRoot, EaRoot};
 pub use operator::{EaRankOne, EaTensor};
-mod field_products;
+pub(in crate::dcb::cc) mod field_products;
 mod ham_products;
 mod panels;
 
@@ -128,6 +128,88 @@ impl<'s, 'a> EaTransitionResponse<'s, 'a> {
     }
 }
 
+/// Compute the core-coordinate energy gradient `dE_v / d(T_1, T_2)` for an EA root.
+pub(super) fn ea_moment_gradient(
+    state: &EaHamiltonian<'_>,
+    root: &EaRoot,
+    sector: &Sector<'_>,
+    vertices: Arc<EaHRows>,
+    triples: Option<&super::triples::EaTriplesRelaxation>,
+) -> Vec<f64> {
+    timed!(format_args!("rank {} ham_products", sector.basis.k), {
+        if let Some(rel) = triples {
+            let scale = 1.0 - rel.norm_3;
+            let bra_eff: Vec<f64> =
+                root.left.iter().zip(&rel.delta_l).map(|(&l, &dl)| scale * l + dl).collect();
+            let mut g = ham_products::EaHProduct::with_rows(
+                state,
+                sector,
+                state,
+                &root.right,
+                vertices.clone(),
+            )
+            .gradient(&bra_eff);
+            let grad_dr =
+                ham_products::EaHProduct::with_rows(state, sector, state, &rel.delta_r, vertices)
+                    .gradient(&root.left);
+            for (gi, gd) in g.iter_mut().zip(grad_dr) {
+                *gi += gd;
+            }
+            g
+        } else {
+            ham_products::EaHProduct::with_rows(state, sector, state, &root.right, vertices)
+                .gradient(&root.left)
+        }
+    })
+}
+
+/// Forward core-field response `A x = -O_bar |0>` reusable across many EA states for the same
+/// one-body operator (cuts `N_states` adjoint GMRES solves down to `N_operators`).
+pub(super) struct EaCoreFieldResponse {
+    rank: usize,
+    x: Vec<f64>,
+}
+
+impl EaCoreFieldResponse {
+    pub(super) fn new(scalar: &Sector<'_>, sector: &Sector<'_>, reduced: &[f64]) -> Result<Self> {
+        let drive = timed!("core field drive", core_drive(scalar, sector, reduced));
+        let rhs: Vec<_> = drive.iter().map(|v| -v).collect();
+        let x = timed!(
+            "core field linear",
+            solver::linear(&sector.basis.diagonal, &rhs, 1e-13, |v| sector.apply(v))?
+        );
+        let residual =
+            sector.apply(&x).iter().zip(&drive).map(|(v, d)| (v + d).abs()).fold(0., f64::max);
+        let scale = rhs.iter().map(|v| v.abs()).fold(1., f64::max);
+        ensure!(residual <= 2e-12 * scale, "EA core-field residual {residual:e} Ha");
+        Ok(Self { rank: sector.basis.k, x })
+    }
+
+    pub(super) fn evaluate_with_gradient(
+        &self,
+        state: &EaHamiltonian<'_>,
+        root: &EaRoot,
+        scalar: &Sector<'_>,
+        reduced: &[f64],
+        gradient: &[f64],
+        triples: Option<&super::triples::EaTriplesRelaxation>,
+    ) -> Result<(f64, f64)> {
+        let op = EaTensor::new(state, state, self.rank, reduced)?;
+        let fixed = timed!("moment fixed", op.moment(&root.left, &root.right));
+        let direct = if let Some(rel) = triples {
+            let z_dressed = dipole::dressed(scalar.space(), scalar.core(), reduced);
+            (1.0 - rel.norm_3) * fixed
+                + op.moment(&rel.delta_l, &root.right)
+                + op.moment(&root.left, &rel.delta_r)
+                + rel.contract_3p2h(self.rank, reduced, &z_dressed)
+        } else {
+            fixed
+        };
+        let factor = component(self.rank, state.kappa, state.kappa);
+        Ok((fixed, direct + solver::dot(gradient, &self.x) / factor))
+    }
+}
+
 /// State-only response to a tensor symmetry, reusable for any field of that symmetry.
 pub(super) struct EaMomentResponse<'r, 'a> {
     state: &'r EaHamiltonian<'a>,
@@ -162,36 +244,7 @@ impl<'r, 'a> EaMomentResponse<'r, 'a> {
         // The surviving bra lies in the 3p2h and 4p3h spaces.
         // With triples relaxation, combine `(1 - norm_3) * L + delta_l` by bilinearity (2 gradient
         // calls instead of 3).
-        let gradient = timed!(format_args!("rank {} ham_products", sector.basis.k), {
-            if let Some(rel) = triples {
-                let scale = 1.0 - rel.norm_3;
-                let bra_eff: Vec<f64> =
-                    root.left.iter().zip(&rel.delta_l).map(|(&l, &dl)| scale * l + dl).collect();
-                let mut g = ham_products::EaHProduct::with_rows(
-                    state,
-                    sector,
-                    state,
-                    &root.right,
-                    vertices.clone(),
-                )
-                .gradient(&bra_eff);
-                let grad_dr = ham_products::EaHProduct::with_rows(
-                    state,
-                    sector,
-                    state,
-                    &rel.delta_r,
-                    vertices,
-                )
-                .gradient(&root.left);
-                for (gi, gd) in g.iter_mut().zip(grad_dr) {
-                    *gi += gd;
-                }
-                g
-            } else {
-                ham_products::EaHProduct::with_rows(state, sector, state, &root.right, vertices)
-                    .gradient(&root.left)
-            }
-        });
+        let gradient = ea_moment_gradient(state, root, sector, vertices, triples);
         let z = timed!("moment adjoint", adjoint(sector, &gradient)?);
         Ok(Self { state, root, sector, scalar, triples, gradient, z })
     }
@@ -261,7 +314,7 @@ impl EaHamiltonian<'_> {
     }
 }
 
-mod electric;
+pub(in crate::dcb::cc) mod electric;
 pub use electric::{EaElectric, EaPolarizability, EaTuneOut};
 
 #[cfg(test)]

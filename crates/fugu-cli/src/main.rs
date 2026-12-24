@@ -493,9 +493,12 @@ pub(crate) enum Commands {
         /// Electric quadrupole moment in barns
         #[arg(long, requires = "cc", allow_negative_numbers = true)]
         nuclear_q: Option<f64>,
-        /// Include perturbative connected triples shifts in CC mode (EA and EE)
+        /// Include connected triples in CC mode (`EA-EOM-CCSDT` for EA, perturbative for EE)
         #[arg(long, requires = "cc")]
         triples: bool,
+        /// Number of outermost complete `(n, l)` closed core shells correlated with `EA-EOM-CCSDT` triples (`0` = all active core shells)
+        #[arg(long, default_value_t = 3, requires = "triples")]
+        triples_core_nl: usize,
         /// Extrapolate correlated CC energies to the CBS limit via two-point (l + 1/2)^{-3} from (l_max - 1, l_max)
         #[arg(long, requires = "cc", conflicts_with_all = ["c6"])]
         cbs: bool,

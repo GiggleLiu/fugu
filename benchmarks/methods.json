@@ -189,9 +189,19 @@
     "description": "Solves nonlinear coupled-cluster singles and doubles on a four-component Dirac–Fock reference.",
     "role": "method"
   },
+  "ccsdt": {
+    "display_name": "Projected active-space CCSDT",
+    "description": "Solves symmetry-projected active-space iterative coupled-cluster singles, doubles, and triples.",
+    "role": "method"
+  },
   "ea_eom_ccsd": {
     "display_name": "EA-EOM-CCSD",
     "description": "Computes electron-attachment roots and properties of the similarity-transformed four-component CCSD Hamiltonian.",
+    "role": "method"
+  },
+  "ea_eom_ccsdt": {
+    "display_name": "Projected active-space EA-EOM-CCSDT",
+    "description": "Computes electron-attachment roots and properties of the projected active-space CCSDT Hamiltonian.",
     "role": "method"
   },
   "dea_eom_ccsd": {
@@ -222,6 +232,11 @@
   "ea_ccsd_response": {
     "display_name": "Relaxed EA-CCSD response",
     "description": "Differentiates the electron-attachment energy including the response of the coupled-cluster core.",
+    "role": "method"
+  },
+  "ea_ccsdt_response": {
+    "display_name": "Relaxed EA-CCSDT response",
+    "description": "Differentiates the projected active-space EA-EOM-CCSDT energy including full core response.",
     "role": "method"
   },
   "ccsd_response": {

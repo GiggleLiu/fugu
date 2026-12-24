@@ -53,10 +53,13 @@ pub fn is_pure_ab_initio_method(method: Method) -> bool {
             | Method::DiracFock
             | Method::DiracFockRpa
             | Method::Ccsd
+            | Method::Ccsdt
             | Method::CcsdResponse
             | Method::CcsdPerturbativeTriples
             | Method::EaEomCcsd
+            | Method::EaEomCcsdt
             | Method::EaCcsdResponse
+            | Method::EaCcsdtResponse
             | Method::EaEomCcsdTriples
             | Method::EeEomCcsd
             | Method::EeEomCcsdTriples

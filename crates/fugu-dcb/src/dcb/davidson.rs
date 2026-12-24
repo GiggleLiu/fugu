@@ -61,7 +61,29 @@ pub(super) fn davidson(
             }
         }
     };
-    solve(diagonal, count, tol, None, None, guesses, true, pre, apply)
+    let max_subspace = (4 * count + 12).max(48).min(diagonal.len());
+    solve(diagonal, count, tol, max_subspace, None, None, guesses, true, pre, apply)
+}
+
+/// Memory-bounded block Davidson with an explicit cap on Krylov subspace vectors.
+pub(super) fn davidson_bounded(
+    diagonal: &[f64],
+    count: usize,
+    tol: f64,
+    max_subspace: usize,
+    guesses: &[&[f64]],
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<Ritz>> {
+    let pre = |omega: f64, r: &mut [f64]| {
+        for (v, &d) in r.iter_mut().zip(diagonal) {
+            let denom = omega - d;
+            if denom.abs() > 1e-8 {
+                *v /= denom;
+            }
+        }
+    };
+    let cap = max_subspace.max(count + 2).min(diagonal.len());
+    solve(diagonal, count, tol, cap, None, None, guesses, true, pre, apply)
 }
 
 /// Block Davidson evaluating newly generated basis vectors in a single batch call `apply_batch`.
@@ -77,10 +99,12 @@ pub(super) fn davidson_preconditioned_targeted_batch(
     pre: impl Fn(f64, &mut [f64]),
     apply_batch: impl Fn(&[&[f64]]) -> Vec<Vec<f64>>,
 ) -> Result<Vec<Ritz>> {
+    let max_subspace = (4 * count + 12).max(48).min(diagonal.len());
     solve_batch(
         diagonal,
         count,
         tol,
+        max_subspace,
         horizon,
         root_tols,
         guesses,
@@ -95,6 +119,7 @@ fn solve(
     diagonal: &[f64],
     count: usize,
     tol: f64,
+    max_subspace: usize,
     horizon: Option<(f64, f64)>,
     root_tols: Option<&[f64]>,
     guesses: &[&[f64]],
@@ -102,9 +127,18 @@ fn solve(
     pre: impl Fn(f64, &mut [f64]),
     apply: impl Fn(&[f64]) -> Vec<f64>,
 ) -> Result<Vec<Ritz>> {
-    solve_batch(diagonal, count, tol, horizon, root_tols, guesses, extra_unit_seeds, pre, |xs| {
-        xs.iter().map(|x| apply(x)).collect()
-    })
+    solve_batch(
+        diagonal,
+        count,
+        tol,
+        max_subspace,
+        horizon,
+        root_tols,
+        guesses,
+        extra_unit_seeds,
+        pre,
+        |xs| xs.iter().map(|x| apply(x)).collect(),
+    )
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -112,6 +146,7 @@ fn solve_batch(
     diagonal: &[f64],
     count: usize,
     tol: f64,
+    max_subspace: usize,
     horizon: Option<(f64, f64)>,
     root_tols: Option<&[f64]>,
     guesses: &[&[f64]],
@@ -141,7 +176,7 @@ fn solve_batch(
         v[k] = 1.0;
         v
     };
-    let max_subspace = (4 * count + 12).max(48).min(n);
+    let max_subspace = max_subspace.max(count + 1).min(n);
     let mut basis = Vec::new();
     for &v in guesses {
         if basis.len() == max_subspace {

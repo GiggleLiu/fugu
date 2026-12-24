@@ -1,7 +1,7 @@
 //! Coupled-cluster response solvers.
 
 pub(super) use crate::dcb::davidson::{
-    axpy, davidson, davidson_preconditioned_targeted_batch, dot, norm,
+    axpy, davidson, davidson_bounded, davidson_preconditioned_targeted_batch, dot, norm,
 };
 use anyhow::{bail, ensure, Result};
 use colmat::{Mat, Par};
@@ -23,6 +23,34 @@ pub(super) fn linear(
     };
     let max_diag = diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
     linear_preconditioned(b, tol, max_diag, pre, apply)
+}
+
+/// Solve A x = b using a restarted Arnoldi basis bounded to `max_krylov` vectors.
+pub(super) fn linear_bounded(
+    diag: &[f64],
+    b: &[f64],
+    tol: f64,
+    max_krylov: usize,
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<f64>> {
+    let pre = |v: &mut [f64]| {
+        for (w, d) in v.iter_mut().zip(diag) {
+            if d.abs() > 1e-8 {
+                *w /= d;
+            }
+        }
+    };
+    let max_diag = diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
+    linear_preconditioned_with_guess_checked_cap(
+        b,
+        None,
+        tol,
+        max_diag,
+        max_krylov.max(2),
+        pre,
+        apply,
+        &|| Ok(()),
+    )
 }
 
 pub(super) fn linear_preconditioned(
@@ -66,6 +94,20 @@ fn linear_preconditioned_with_guess_checked(
     apply: impl Fn(&[f64]) -> Vec<f64>,
     check_cancel: &(dyn Fn() -> Result<()> + Sync),
 ) -> Result<Vec<f64>> {
+    linear_preconditioned_with_guess_checked_cap(b, x0, tol, max_diag, 48, pre, apply, check_cancel)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn linear_preconditioned_with_guess_checked_cap(
+    b: &[f64],
+    x0: Option<&[f64]>,
+    tol: f64,
+    max_diag: f64,
+    max_krylov: usize,
+    pre: impl Fn(&mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+    check_cancel: &(dyn Fn() -> Result<()> + Sync),
+) -> Result<Vec<f64>> {
     let n = b.len();
     let b_norm = norm(b);
     let (mut x, mut r) = match x0 {
@@ -94,7 +136,7 @@ fn linear_preconditioned_with_guess_checked(
         ensure!(beta.is_finite() && beta > 0.0, "invalid CC response residual");
         r.iter_mut().for_each(|v| *v /= beta);
         let mut basis = vec![r];
-        let m = n.min(48);
+        let m = n.min(max_krylov.max(1));
         let mut h = Mat::zeros(m + 1, m);
         let mut g = vec![0.0; m + 1];
         g[0] = beta;
@@ -140,6 +182,378 @@ fn linear_preconditioned_with_guess_checked(
         r = b.to_vec();
         axpy(&mut r, -1.0, &apply(&x));
         if converged(&r, &x) || norm(&dx) <= 4.0 * f64::EPSILON * norm(&x).max(1.0) {
+            return Ok(x);
+        }
+    }
+    bail!("CC response failed to converge, residual {:e}", norm(&r))
+}
+
+/// Reusable unshifted Krylov subspace `{Q, A Q}` for solving `(A - shift I) x = b` across
+/// multiple shifts sharing the same operator `A` and right-hand side `b`.
+pub(super) struct ShiftedSubspace {
+    q: Vec<Vec<f64>>,
+    w: Vec<Vec<f64>>,
+    max_basis: usize,
+}
+
+#[inline]
+fn inv_scale(v: f64, d: f64) -> f64 {
+    if d.abs() > 1e-8 {
+        v / d
+    } else {
+        v
+    }
+}
+
+impl ShiftedSubspace {
+    pub(super) fn new(max_basis: usize) -> Self {
+        Self { q: Vec::new(), w: Vec::new(), max_basis }
+    }
+
+    pub(super) fn len(&self) -> usize {
+        self.q.len()
+    }
+
+    pub(super) fn push(&mut self, v: &[f64], av: &[f64]) {
+        if self.q.len() >= self.max_basis || self.max_basis == 0 {
+            return;
+        }
+        let v_norm = norm(v);
+        if !v_norm.is_finite() || v_norm == 0.0 {
+            return;
+        }
+        let mut u = v.to_vec();
+        let mut au = av.to_vec();
+        for _ in 0..2 {
+            for (qi, wi) in self.q.iter().zip(&self.w) {
+                let c = dot(qi, &u);
+                if c != 0.0 {
+                    axpy(&mut u, -c, qi);
+                    axpy(&mut au, -c, wi);
+                }
+            }
+        }
+        let nrm = norm(&u);
+        if !nrm.is_finite() || nrm <= 1e-12 * v_norm.max(1.0) {
+            return;
+        }
+        let inv = 1.0 / nrm;
+        u.iter_mut().for_each(|x| *x *= inv);
+        au.iter_mut().for_each(|x| *x *= inv);
+        self.q.push(u);
+        self.w.push(au);
+    }
+
+    #[allow(clippy::type_complexity)]
+    fn project(
+        &self,
+        diag_shifted: &[f64],
+        b: &[f64],
+        shift: f64,
+    ) -> Option<(Vec<f64>, Vec<f64>, Vec<f64>, f64, f64)> {
+        let k = self.q.len();
+        if k == 0 {
+            return None;
+        }
+        let n = b.len();
+        let b_pre: Vec<f64> =
+            b.iter().zip(diag_shifted).map(|(&bv, &d)| inv_scale(bv, d)).collect();
+        let pre_b_norm = norm(&b_pre);
+        if !pre_b_norm.is_finite() || pre_b_norm == 0.0 {
+            return None;
+        }
+
+        let mut active_cols: Vec<usize> = Vec::with_capacity(k);
+        let mut v_cols: Vec<Vec<f64>> = Vec::with_capacity(k);
+        let mut r_cols: Vec<Vec<f64>> = Vec::with_capacity(k);
+        let mut min_diag_r = f64::INFINITY;
+        let mut max_diag_r = 0.0_f64;
+        for j in 0..k {
+            let mut u: Vec<f64> = self.w[j]
+                .iter()
+                .zip(&self.q[j])
+                .zip(diag_shifted)
+                .map(|((&wv, &qv), &d)| inv_scale(wv - shift * qv, d))
+                .collect();
+            let u_norm = norm(&u);
+            if !u_norm.is_finite() || u_norm == 0.0 {
+                continue;
+            }
+            let col = v_cols.len();
+            let mut r_col = vec![0.0; col + 1];
+            for _ in 0..2 {
+                for (i, vi) in v_cols.iter().enumerate() {
+                    let c = dot(vi, &u);
+                    r_col[i] += c;
+                    axpy(&mut u, -c, vi);
+                }
+            }
+            let diag_r = norm(&u);
+            if !diag_r.is_finite() || diag_r <= 1e-13 * u_norm {
+                continue;
+            }
+            min_diag_r = min_diag_r.min(diag_r);
+            max_diag_r = max_diag_r.max(diag_r);
+            let inv = 1.0 / diag_r;
+            u.iter_mut().for_each(|x| *x *= inv);
+            r_col[col] = diag_r;
+            active_cols.push(j);
+            v_cols.push(u);
+            r_cols.push(r_col);
+        }
+
+        let m = active_cols.len();
+        if m == 0 {
+            return None;
+        }
+        let r_cond = max_diag_r / min_diag_r.max(1e-300);
+        let rhs_q: Vec<f64> = v_cols.iter().map(|vi| dot(vi, &b_pre)).collect();
+        let mut y_act = vec![0.0; m];
+        for i in (0..m).rev() {
+            let s: f64 = (i + 1..m).map(|c| r_cols[c][i] * y_act[c]).sum();
+            y_act[i] = (rhs_q[i] - s) / r_cols[i][i];
+        }
+        if y_act.iter().any(|v| !v.is_finite()) {
+            return None;
+        }
+
+        let mut x0 = vec![0.0; n];
+        let mut ax0 = vec![0.0; n];
+        for (idx, &orig_j) in active_cols.iter().enumerate() {
+            let yi = y_act[idx];
+            if yi != 0.0 {
+                axpy(&mut x0, yi, &self.q[orig_j]);
+                axpy(&mut ax0, yi, &self.w[orig_j]);
+            }
+        }
+        let mut r0 = b.to_vec();
+        axpy(&mut r0, -1.0, &ax0);
+        axpy(&mut r0, shift, &x0);
+        let pre_r0_norm = r0
+            .iter()
+            .zip(diag_shifted)
+            .map(|(&rv, &d)| {
+                let v = inv_scale(rv, d);
+                v * v
+            })
+            .sum::<f64>()
+            .sqrt();
+        (pre_r0_norm.is_finite() && pre_r0_norm < pre_b_norm).then_some((
+            x0,
+            r0,
+            ax0,
+            r_cond,
+            pre_r0_norm,
+        ))
+    }
+}
+
+/// Solve `(A - shift I) x = b` using restarted Arnoldi/Givens while optionally seeding from
+/// and expanding a shared unshifted [`ShiftedSubspace`]. Always verifies the returned solution
+/// against the exact unshifted operator `apply_unshifted`.
+pub(super) fn linear_bounded_shifted_subspace(
+    diag_unshifted: &[f64],
+    b: &[f64],
+    shift: f64,
+    tol: f64,
+    max_krylov: usize,
+    apply_unshifted: impl Fn(&[f64]) -> Vec<f64>,
+    mut subspace: Option<&mut ShiftedSubspace>,
+) -> Result<Vec<f64>> {
+    let n = b.len();
+    let diag: Vec<f64> = diag_unshifted.iter().map(|&d| d - shift).collect();
+    let pre = |v: &mut [f64]| {
+        for (w, &d) in v.iter_mut().zip(&diag) {
+            if d.abs() > 1e-8 {
+                *w /= d;
+            }
+        }
+    };
+    let max_diag = diag.iter().map(|x| x.abs()).fold(1.0, f64::max);
+    let b_norm = norm(b);
+    let b_inf = b.iter().map(|v| v.abs()).fold(0.0_f64, f64::max);
+    let pre_norm = |v: &[f64]| -> f64 {
+        v.iter()
+            .zip(&diag)
+            .map(|(&vi, &d)| {
+                let s = inv_scale(vi, d);
+                s * s
+            })
+            .sum::<f64>()
+            .sqrt()
+    };
+    let pre_b_norm = pre_norm(b);
+    let pre_converged =
+        |r: &[f64], x: &[f64]| pre_norm(r) <= (tol * pre_b_norm).max(32.0 * f64::EPSILON * norm(x));
+    let scale = tol * b_norm.max(1.0);
+    let inf_tol = (2.0 * tol).max(1e-12) * b_inf.max(1.0);
+    let diag_x_norm = |v: &[f64]| -> f64 {
+        diag.iter()
+            .zip(v)
+            .map(|(&d, &vi)| {
+                let dv = d * vi;
+                dv * dv
+            })
+            .sum::<f64>()
+            .sqrt()
+    };
+    let converged =
+        |r: &[f64], x: &[f64]| norm(r) <= scale.max(32.0 * f64::EPSILON * diag_x_norm(x));
+    let inf_ok = |r: &[f64]| r.iter().map(|v| v.abs()).fold(0.0_f64, f64::max) <= inf_tol;
+    let preconditioned_tol = scale / max_diag;
+    let base_tol = (0.1 * tol * pre_b_norm)
+        .max(1e-14 * pre_b_norm)
+        .min(preconditioned_tol.max(1e-14 * pre_b_norm));
+    let max_k = max_krylov.max(2);
+
+    let (mut x, mut r, mut ax, mut ax_is_exact) =
+        match subspace.as_deref().and_then(|ss| ss.project(&diag, b, shift)) {
+            Some((x0, r0, ax0, r_cond, pre_r0_norm)) => {
+                let tol_x0 = scale.max(32.0 * f64::EPSILON * diag_x_norm(&x0));
+                let pre_tol_x0 = (tol * pre_b_norm).max(32.0 * f64::EPSILON * norm(&x0));
+                if norm(&r0) <= 0.5 * tol_x0
+                    && pre_r0_norm <= 0.5 * pre_tol_x0
+                    && inf_ok(&r0)
+                    && r_cond <= 1e8
+                {
+                    return Ok(x0);
+                } else if converged(&r0, &x0) && pre_r0_norm <= pre_tol_x0 && inf_ok(&r0) {
+                    let ax_exact = apply_unshifted(&x0);
+                    let mut r_exact = b.to_vec();
+                    axpy(&mut r_exact, -1.0, &ax_exact);
+                    axpy(&mut r_exact, shift, &x0);
+                    if converged(&r_exact, &x0) && pre_converged(&r_exact, &x0) && inf_ok(&r_exact)
+                    {
+                        return Ok(x0);
+                    }
+                    (x0, r_exact, ax_exact, true)
+                } else {
+                    (x0, r0, ax0, r_cond <= 1e8)
+                }
+            }
+            None => (vec![0.0; n], b.to_vec(), vec![0.0; n], true),
+        };
+
+    for outer in 0..100 {
+        if converged(&r, &x) && pre_converged(&r, &x) && inf_ok(&r) {
+            return Ok(x);
+        }
+        pre(&mut r);
+        let beta = norm(&r);
+        ensure!(beta.is_finite() && beta > 0.0, "invalid CC response residual");
+        let inner_tol = if outer == 0 && beta > 10.0 * base_tol {
+            base_tol
+        } else {
+            (1e-14 * beta).max(preconditioned_tol)
+        };
+        r.iter_mut().for_each(|v| *v /= beta);
+        let mut basis = vec![r];
+        let m = n.min(max_k);
+        let keep_az =
+            max_k.saturating_mul(n).saturating_mul(std::mem::size_of::<f64>()) <= 64_000_000;
+        let mut az_basis: Vec<Vec<f64>> = Vec::with_capacity(if keep_az { m } else { 0 });
+        let trial_thresh = (2.0 * tol * pre_b_norm).max(1e-10 * pre_b_norm);
+        let mut h = Mat::zeros(m + 1, m);
+        let mut g = vec![0.0; m + 1];
+        g[0] = beta;
+        let mut rotations: Vec<(f64, f64)> = Vec::new();
+        for j in 0..m {
+            let az = apply_unshifted(&basis[j]);
+            let mut w = if keep_az {
+                let w_copy = az.clone();
+                az_basis.push(az);
+                w_copy
+            } else {
+                az
+            };
+            axpy(&mut w, -shift, &basis[j]);
+            pre(&mut w);
+            for _ in 0..2 {
+                for i in 0..=j {
+                    let a = dot(&basis[i], &w);
+                    h[(i, j)] += a;
+                    axpy(&mut w, -a, &basis[i]);
+                }
+            }
+            let len = norm(&w);
+            h[(j + 1, j)] = len;
+            for (i, &(c, s)) in rotations.iter().enumerate() {
+                let (a, b_val) = (h[(i, j)], h[(i + 1, j)]);
+                h[(i, j)] = c * a + s * b_val;
+                h[(i + 1, j)] = -s * a + c * b_val;
+            }
+            let hyp = h[(j, j)].hypot(h[(j + 1, j)]);
+            ensure!(hyp.is_finite() && hyp > 1e-24, "singular CC response operator");
+            let (c, s) = (h[(j, j)] / hyp, h[(j + 1, j)] / hyp);
+            rotations.push((c, s));
+            h[(j, j)] = hyp;
+            g[j + 1] = -s * g[j];
+            g[j] *= c;
+            if keep_az && ax_is_exact && g[j + 1].abs() <= trial_thresh {
+                let mut y_cur = g[..=j].to_vec();
+                for i in (0..=j).rev() {
+                    let s_sum: f64 = (i + 1..=j).map(|kk| h[(i, kk)] * y_cur[kk]).sum();
+                    y_cur[i] = (y_cur[i] - s_sum) / h[(i, i)];
+                }
+                if y_cur.iter().all(|v| v.is_finite()) {
+                    let mut x_trial = x.clone();
+                    let mut dax = vec![0.0; n];
+                    for (i, &yi) in y_cur.iter().enumerate() {
+                        axpy(&mut x_trial, yi, &basis[i]);
+                        axpy(&mut dax, yi, &az_basis[i]);
+                    }
+                    let mut ax_trial = ax.clone();
+                    axpy(&mut ax_trial, 1.0, &dax);
+                    let mut r_trial = b.to_vec();
+                    axpy(&mut r_trial, -1.0, &ax_trial);
+                    axpy(&mut r_trial, shift, &x_trial);
+                    let r_tr_norm = norm(&r_trial);
+                    let dxn = diag_x_norm(&x_trial);
+                    let tol_tr = scale.max(32.0 * f64::EPSILON * dxn);
+                    let pre_tol_tr = (tol * pre_b_norm).max(32.0 * f64::EPSILON * norm(&x_trial));
+                    if g[j + 1].abs() <= pre_tol_tr
+                        && (r_tr_norm <= 0.5 * tol_tr || r_tr_norm <= 32.0 * f64::EPSILON * dxn)
+                        && inf_ok(&r_trial)
+                    {
+                        if let Some(ss) = subspace.as_deref_mut() {
+                            ss.push(&x_trial, &ax_trial);
+                        }
+                        return Ok(x_trial);
+                    }
+                }
+            }
+            if len <= 1e-15 || g[j + 1].abs() < inner_tol {
+                break;
+            }
+            w.iter_mut().for_each(|v| *v /= len);
+            basis.push(w);
+        }
+        let m_used = rotations.len();
+        let mut dx = vec![0.0; n];
+        for j in (0..m_used).rev() {
+            g[j] = (g[j] - (j + 1..m_used).map(|k| h[(j, k)] * g[k]).sum::<f64>()) / h[(j, j)];
+            axpy(&mut dx, g[j], &basis[j]);
+        }
+        axpy(&mut x, 1.0, &dx);
+        if keep_az && ax_is_exact && outer == 0 {
+            let mut dax = vec![0.0; n];
+            for j in 0..m_used {
+                axpy(&mut dax, g[j], &az_basis[j]);
+            }
+            axpy(&mut ax, 1.0, &dax);
+        } else {
+            ax = apply_unshifted(&x);
+            ax_is_exact = true;
+        }
+        r = b.to_vec();
+        axpy(&mut r, -1.0, &ax);
+        axpy(&mut r, shift, &x);
+        if (converged(&r, &x) && pre_converged(&r, &x) && inf_ok(&r))
+            || norm(&dx) <= 4.0 * f64::EPSILON * norm(&x).max(1.0)
+        {
+            if let Some(ss) = subspace.as_deref_mut() {
+                ss.push(&x, &ax);
+            }
             return Ok(x);
         }
     }

@@ -4,6 +4,7 @@
 
 mod diagrams;
 mod quadruples;
+pub(super) mod replace;
 
 use super::field_products::{core_rows, ea_rows, scalar_rows};
 use super::panels::{self, group, Group, Row, Shape, Tree};
@@ -25,6 +26,8 @@ pub(in crate::dcb::cc) struct EaHRows {
     // orbital on the last axis of each vertex.
     mixed: Rows,
     diagrams: Vec<Diagram>,
+    quad_cache: Option<quadruples::QuadCache>,
+    mixed_cache: Option<replace::MixedCache>,
 }
 
 impl EaHRows {
@@ -41,7 +44,12 @@ impl EaHRows {
         } else {
             [mixed_rows(h, false), mixed_rows(h, true)]
         };
-        Self { scalar: scalar_rows(h), mixed, diagrams }
+        let mixed_cache = (!diagrams.is_empty()).then(|| replace::MixedCache::new(h));
+        let scalar = scalar_rows(h);
+        let quad_diag = Diagram { vertex: Vertex::Scalar(1), left: 1, field: 1, right: 1 };
+        let quad_cache =
+            diagrams.contains(&quad_diag).then(|| quadruples::QuadCache::new(h, &scalar[1]));
+        Self { scalar, mixed, diagrams, quad_cache, mixed_cache }
     }
 }
 
@@ -251,21 +259,176 @@ impl EaHProduct {
 
     fn vector(&self, left: &Rows, field: &Rows, out: usize) -> Vec<f64> {
         let mut result = vec![0.; self.dims[out]];
-        self.terms(left, field, &self.ket, |groups, d, b, k| {
+        if self.component == 0. {
+            return result;
+        }
+        let k_val = (self.out as usize) / 2;
+        let _ = k_val;
+        // Extract tensor rank `K` from `core` (or `self.core` rows).
+        let rank_k = self.core[0]
+            .first()
+            .map(|r| match r.angular {
+                Shape::Coupled(_, j2) => (j2 / 2) as usize,
+                _ => 0,
+            })
+            .or_else(|| {
+                self.core[1].first().map(|r| match r.angular {
+                    Shape::Coupled(_, j2) => (j2 / 2) as usize,
+                    _ => 0,
+                })
+            })
+            .unwrap_or(0);
+        let ket_tree = Tree::pair(Tree::factor(FIELD), Tree::factor(RIGHT), self.out);
+        let mut scalar_groups: Option<[Vec<Group<'_>>; 2]> = None;
+        let mut left_groups: Option<[Vec<Group<'_>>; 2]> = None;
+        let mut field_groups: Option<[Vec<Group<'_>>; 2]> = None;
+        let mut right_groups: Option<[Vec<Group<'_>>; 2]> = None;
+        for &d in &self.h.diagrams {
+            if left[d.left].is_empty() || field[d.field].is_empty() || self.ket[d.right].is_empty()
+            {
+                continue;
+            }
             let values = timed!(
                 format_args!("ham panel {d:?}"),
-                if d == (Diagram { vertex: Vertex::Scalar(1), left: 1, field: 1, right: 1 }) {
-                    quadruples::apply(
-                        [&left[1], &field[1], &self.ket[1], &self.h.scalar[1]],
-                        out,
-                        result.len(),
-                    )
-                } else {
-                    panels::contract_groups(&groups, b, k, out, result.len())
+                match d.vertex {
+                    Vertex::Scalar(1) if d.left == 1 && d.field == 1 && d.right == 1 => {
+                        quadruples::apply(
+                            [&left[1], &field[1], &self.ket[1], &self.h.scalar[1]],
+                            out,
+                            result.len(),
+                            self.h.quad_cache.as_ref(),
+                        )
+                    }
+                    Vertex::Replace(0) => {
+                        if let Some(mc) = self.h.mixed_cache.as_ref() {
+                            replace::apply_vp(
+                                mc,
+                                &left[d.left],
+                                &field[d.field],
+                                &self.ket[d.right],
+                                d.field,
+                                rank_k,
+                                out,
+                                result.len(),
+                            )
+                        } else {
+                            continue;
+                        }
+                    }
+                    Vertex::Replace(1) => continue,
+                    Vertex::Replace(2) => {
+                        if let Some(mc) = self.h.mixed_cache.as_ref() {
+                            replace::apply_vh(
+                                mc,
+                                &left[d.left],
+                                &field[d.field],
+                                &self.ket[d.right],
+                                d.field,
+                                rank_k,
+                                out,
+                                result.len(),
+                            )
+                        } else {
+                            continue;
+                        }
+                    }
+                    Vertex::Scalar(k) => {
+                        let sc = scalar_groups
+                            .get_or_insert_with(|| self.h.scalar.each_ref().map(|r| group(r)));
+                        if sc[k].is_empty() {
+                            continue;
+                        }
+                        let lg =
+                            left_groups.get_or_insert_with(|| left.each_ref().map(|r| group(r)));
+                        let fg =
+                            field_groups.get_or_insert_with(|| field.each_ref().map(|r| group(r)));
+                        let rg = right_groups
+                            .get_or_insert_with(|| self.ket.each_ref().map(|r| group(r)));
+                        let bra_tree = Tree::pair(Tree::factor(H), Tree::factor(LEFT), self.out);
+                        let factors =
+                            [&lg[d.left][..], &fg[d.field][..], &rg[d.right][..], &sc[k][..]];
+                        panels::contract_groups(&factors, &bra_tree, &ket_tree, out, result.len())
+                    }
+                    Vertex::Replace(_) => unreachable!(),
                 }
             );
             for (y, v) in result.iter_mut().zip(values) {
                 *y += self.component * v;
+            }
+        }
+        result
+    }
+
+    #[cfg(test)]
+    pub(super) fn vector_replace_only(
+        &self,
+        left_amps: &[f64],
+        field_amps: &[f64],
+        out: usize,
+        is_vh: bool,
+        field_order: usize,
+    ) -> Vec<f64> {
+        let left = weighted(&self.left, left_amps);
+        let field = weighted(&self.core, field_amps);
+        let mc = self.h.mixed_cache.as_ref().expect("mixed_cache present");
+        let rank_k = self.core[0]
+            .first()
+            .map(|r| match r.angular {
+                Shape::Coupled(_, j2) => (j2 / 2) as usize,
+                _ => 0,
+            })
+            .or_else(|| {
+                self.core[1].first().map(|r| match r.angular {
+                    Shape::Coupled(_, j2) => (j2 / 2) as usize,
+                    _ => 0,
+                })
+            })
+            .unwrap_or(0);
+        if is_vh {
+            replace::apply_vh(
+                mc,
+                &left[1],
+                &field[field_order],
+                &self.ket[1 - field_order],
+                field_order,
+                rank_k,
+                out,
+                self.dims[out],
+            )
+        } else {
+            replace::apply_vp(
+                mc,
+                &left[1],
+                &field[field_order],
+                &self.ket[1 - field_order],
+                field_order,
+                rank_k,
+                out,
+                self.dims[out],
+            )
+        }
+    }
+
+    #[cfg(test)]
+    pub(super) fn vector_panels_replace_only(
+        &self,
+        left_amps: &[f64],
+        field_amps: &[f64],
+        out: usize,
+        is_vh: bool,
+        field_order: usize,
+    ) -> Vec<f64> {
+        let left = weighted(&self.left, left_amps);
+        let field = weighted(&self.core, field_amps);
+        let mut result = vec![0.; self.dims[out]];
+        self.terms(&left, &field, &self.ket, |groups, d, b, k| {
+            if let Vertex::Replace(slot) = d.vertex {
+                if d.field == field_order && ((is_vh && slot == 2) || (!is_vh && slot < 2)) {
+                    let vals = panels::contract_groups(&groups, b, k, out, result.len());
+                    for (y, v) in result.iter_mut().zip(vals) {
+                        *y += v;
+                    }
+                }
             }
         });
         result
@@ -323,7 +486,7 @@ impl EaHProduct {
                 self.left,
                 self.core,
                 self.ket,
-                self.h.scalar.clone(),
+                self.h.clone(),
                 ea,
                 dims[0],
                 self.component,

@@ -6,7 +6,7 @@ use crate::command::{assert_error, run_json};
 fn test_hyperfine_reports_theory_and_stored_measurement() {
     let result = run_json(&["hyperfine", "7Li", "2S1/2"]);
     let levels = result["levels_of_theory"].as_object().unwrap();
-    assert_eq!(result["method"], serde_json::json!(["ea_eom_ccsd"]));
+    assert_eq!(result["method"], serde_json::json!(["ea_eom_ccsd", "ea_ccsd_response"]));
     assert_eq!(levels.len(), 2);
     for name in ["a_df_mhz", "a_ccsd_mhz"] {
         assert!(levels[name].as_f64().unwrap().is_finite());
@@ -160,7 +160,10 @@ fn test_hyperfine_explicit_qdt_scaling_cli_and_validation() {
         "--ritz-convention",
         "iterative",
     ]);
-    assert_eq!(scaled["method"], serde_json::json!(["ea_eom_ccsd", "ritz_quantum_defect"]));
+    assert_eq!(
+        scaled["method"],
+        serde_json::json!(["ea_eom_ccsd", "ea_ccsd_response", "ritz_quantum_defect"])
+    );
     let qdt = &scaled["qdt_scaling"];
     assert_eq!(qdt["anchor_state"], "3S1/2");
     let scale = qdt["scale_factor"].as_f64().unwrap();
@@ -245,7 +248,10 @@ fn test_hyperfine_auto_qdt_matches_explicit_and_rejects_missing_series() {
         explicit["qdt_scaling"]["ritz_coefficients"]
     );
     assert_eq!(auto["qdt_scaling"]["ritz_convention"], explicit["qdt_scaling"]["ritz_convention"]);
-    assert_eq!(auto["method"], serde_json::json!(["ea_eom_ccsd", "ritz_quantum_defect"]));
+    assert_eq!(
+        auto["method"],
+        serde_json::json!(["ea_eom_ccsd", "ea_ccsd_response", "ritz_quantum_defect"])
+    );
     let a_auto = auto["a_mhz"].as_f64().unwrap();
     let a_exp = explicit["a_mhz"].as_f64().unwrap();
     assert!((a_auto - a_exp).abs() / a_exp.abs() < 1e-12, "auto={a_auto} explicit={a_exp}");

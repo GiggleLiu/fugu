@@ -683,3 +683,342 @@ fn test_fno_multiplet_weighting_preserves_spin_orbit_doublet_symmetry() {
         }
     }
 }
+
+#[test]
+fn test_fno_protected_electronic_subspace_and_operator_augmentation() {
+    use crate::dcb::hyperfine::{reduced_e2_hfs_on_orbs, reduced_m1_on_orbs, UniformBall};
+    use crate::dcb::multipole::reduced_e2_on_orbs;
+
+    let mut cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+    cfg.r_max = 24.0;
+    cfg.n_spans = 16;
+    cfg.l_max = 4;
+    cfg.order_k = 7;
+    cfg.n_gauss = 9;
+    let df = DiracFockAtom::solve(cfg);
+    assert!(df.scf_converged);
+
+    let lcc = LccsdConfig { l_max: 4, k_max: 8, n_virt_per_kappa: 10, ..Default::default() };
+    let full = CoulombSpace::build(&df, &lcc);
+    let targets = vec![(-1, 0), (1, 0), (-2, 0), (2, 0), (-3, 0)];
+    let mut frozen = BTreeMap::new();
+    for &(k, o) in &targets {
+        frozen.insert(k, o + 1);
+    }
+    let e2_rad = reduced_e2_on_orbs(&df, &full.orbs);
+    let hfs_m1 =
+        reduced_m1_on_orbs(&df, &full.orbs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let hfs_e2 = reduced_e2_hfs_on_orbs(
+        &df,
+        &full.orbs,
+        UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
+    );
+    let mut aug_rdms = Vec::new();
+    for (name, mat) in [
+        ("E1", &full.z_e1[..]),
+        ("E2_rad", &e2_rad[..]),
+        ("M1_hfs", &hfs_m1[..]),
+        ("E2_hfs", &hfs_e2[..]),
+    ] {
+        let (dc, dv) = operator_response_virtual_rdms(&full, mat, &targets, &frozen);
+        aug_rdms.push((format!("{name}_core"), dc));
+        aug_rdms.push((format!("{name}_val"), dv));
+    }
+
+    // Baseline pure electronic FNO with 5s/5p/5d/4f/2g pyramid and per-l secondary floor.
+    let mut min_sec_by_l = BTreeMap::new();
+    min_sec_by_l.insert(0, 2);
+    min_sec_by_l.insert(1, 2);
+    min_sec_by_l.insert(2, 2);
+    let mut frozen_exc = frozen.clone();
+    frozen_exc.insert(-1, 3); // freeze 3 s orbitals to test that g-waves stay capped at 2
+    let fno_el_cfg = FnoConfig {
+        l_max: 4,
+        n_virt_keep_per_kappa: 5,
+        max_virt_keep_by_l: partial_wave_pyramid_caps(4, 5),
+        min_secondary_by_l: min_sec_by_l.clone(),
+        frozen_valence_by_kappa: frozen_exc.clone(),
+        valence_states: targets.clone(),
+        compute_fno_mp2_diagnostics: false,
+        ..Default::default()
+    };
+    let res_el = build_fno_coulomb_space_from_full(&df, &full, &fno_el_cfg);
+    assert_eq!(res_el.channels[&-1].n_kept_total, 5);
+    assert_eq!(res_el.channels[&4].n_kept_total, 2);
+    assert_eq!(res_el.channels[&-5].n_kept_total, 2);
+
+    // Augmented FNO with equal-weight {E1, E2_rad, M1_hfs, E2_hfs} on Q_el = I - P_el.
+    let mut aug_max_by_l = BTreeMap::new();
+    aug_max_by_l.insert(4, 0);
+    let fno_aug_cfg = FnoConfig {
+        response_aug_rdms: aug_rdms.clone(),
+        response_aug_max_per_kappa: 2,
+        response_aug_max_by_l: aug_max_by_l.clone(),
+        ..fno_el_cfg.clone()
+    };
+    let res_aug = build_fno_coulomb_space_from_full(&df, &full, &fno_aug_cfg);
+
+    // Verify g-waves stay strictly capped at 2 and s/p/d/f are orthonormal & Fock-diagonal.
+    assert_eq!(res_aug.channels[&4].n_kept_total, 2);
+    assert_eq!(res_aug.channels[&-5].n_kept_total, 2);
+    for (&kap, ids) in &res_aug.cs_fno.virt_by_kap {
+        for (i, &oi) in ids.iter().enumerate() {
+            for (j, &oj) in ids.iter().enumerate() {
+                let ov: f64 = df
+                    .grid
+                    .w
+                    .iter()
+                    .enumerate()
+                    .map(|(q, &w)| {
+                        w * (res_aug.cs_fno.orbs[oi].p[q] * res_aug.cs_fno.orbs[oj].p[q]
+                            + res_aug.cs_fno.orbs[oi].q[q] * res_aug.cs_fno.orbs[oj].q[q])
+                    })
+                    .sum();
+                let want = if i == j { 1.0 } else { 0.0 };
+                assert!((ov - want).abs() < 1e-12, "kap={kap} ({i},{j}) overlap={ov}");
+            }
+        }
+    }
+
+    // Check protected electronic subspace inclusion: the leading n_el_base electronic NOs
+    // of a smaller pure-electronic basis (n_keep = 3 on p) must lie inside the augmented
+    // n_keep = 5 basis (`||U_el - P_aug U_el||_max < 1e-12`).
+    let fno_base_p = FnoConfig {
+        l_max: 1,
+        n_virt_keep_per_kappa: 3,
+        frozen_valence_by_kappa: frozen.clone(),
+        valence_states: targets.clone(),
+        compute_fno_mp2_diagnostics: false,
+        ..Default::default()
+    };
+    let res_base_p = build_fno_coulomb_space_from_full(&df, &full, &fno_base_p);
+    let fno_aug_p = FnoConfig {
+        l_max: 1,
+        n_virt_keep_per_kappa: 5,
+        frozen_valence_by_kappa: frozen.clone(),
+        valence_states: targets.clone(),
+        response_aug_rdms: aug_rdms.clone(),
+        response_aug_max_per_kappa: 2,
+        compute_fno_mp2_diagnostics: false,
+        ..Default::default()
+    };
+    let res_aug_p = build_fno_coulomb_space_from_full(&df, &full, &fno_aug_p);
+    for kap in [-1, 1, -2] {
+        let base_ids = &res_base_p.cs_fno.virt_by_kap[&kap];
+        let aug_ids = &res_aug_p.cs_fno.virt_by_kap[&kap];
+        for &bi in base_ids {
+            let ob = &res_base_p.cs_fno.orbs[bi];
+            let proj_norm2: f64 = aug_ids
+                .iter()
+                .map(|&ai| {
+                    let oa = &res_aug_p.cs_fno.orbs[ai];
+                    let ov: f64 = df
+                        .grid
+                        .w
+                        .iter()
+                        .enumerate()
+                        .map(|(q, &w)| w * (ob.p[q] * oa.p[q] + ob.q[q] * oa.q[q]))
+                        .sum();
+                    ov * ov
+                })
+                .sum();
+            assert!(
+                (proj_norm2 - 1.0).abs() < 1e-11,
+                "protected electronic NO kap={kap} bi={bi} escaped augmented span: proj_norm2={proj_norm2}"
+            );
+        }
+    }
+
+    // Check omitted operator trace hits 0.0 at full rank and is strictly reported on all 8 RDMs.
+    let fno_full_cfg = FnoConfig {
+        l_max: 1,
+        n_virt_keep_per_kappa: 10,
+        frozen_valence_by_kappa: frozen,
+        valence_states: targets,
+        response_aug_rdms: aug_rdms,
+        response_aug_max_per_kappa: 2,
+        compute_fno_mp2_diagnostics: false,
+        ..Default::default()
+    };
+    let res_full = build_fno_coulomb_space_from_full(&df, &full, &fno_full_cfg);
+    assert_eq!(res_aug.channels[&1].operator_omitted_trace.len(), 8);
+    for (op, &eps_full) in &res_full.channels[&1].operator_omitted_trace {
+        assert_eq!(eps_full, 0.0, "full-rank omitted trace for {op} must be 0.0");
+    }
+    // Check nonrelativistic spin-orbit doublet symmetry of omitted trace on light Na (p1/2 vs p3/2).
+    for (op, &eps_m) in &res_aug_p.channels[&1].operator_omitted_trace {
+        let eps_p = res_aug_p.channels[&-2].operator_omitted_trace[op];
+        assert!(
+            (eps_m - eps_p).abs() < 0.05,
+            "spin-orbit omitted-trace asymmetry for {op}: p1/2={eps_m:.4e} p3/2={eps_p:.4e}"
+        );
+    }
+}
+
+#[test]
+fn test_operator_response_core_rdm_equalizes_shells_and_preserves_doublet_symmetry() {
+    let mut dcb = DcbConfig::coulomb_only(11, Some(23), 1);
+    dcb.l_max = 1;
+    dcb.n_spans = 12;
+    dcb.r_max = 24.0;
+    dcb.order_k = 5;
+    dcb.n_gauss = 7;
+    let df = DiracFockAtom::solve(dcb);
+    assert!(df.scf_converged);
+    let lcc = LccsdConfig {
+        l_max: 1,
+        k_max: 2,
+        n_virt_per_kappa: 6,
+        core_min_energy_au: None,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let n = cs.orbs.len();
+    let mut frozen = BTreeMap::new();
+    frozen.insert(-1, 1);
+    frozen.insert(1, 1);
+    frozen.insert(-2, 1);
+
+    // Construct a synthetic radial operator coupling ONLY 2s (outer s core) with strength 1.0
+    // and 1s (deep s core) with strength 100.0; multiplet normalization must weight both
+    // shells equally (unit trace each -> total secondary trace 2.0 on s1/2 before avg_deg_l).
+    let s_core: Vec<usize> = cs.core_by_kap[&-1].clone();
+    assert_eq!(s_core.len(), 2, "Na+ core should have 1s and 2s");
+    let mut op = vec![0.0; n * n];
+    let v_s = cs.virt_by_kap[&-1].clone();
+    // Pick orthogonal directions: 1s -> v_s[1], 2s -> v_s[2]
+    op[v_s[1] * n + s_core[0]] = 100.0;
+    op[s_core[0] * n + v_s[1]] = 100.0;
+    op[v_s[2] * n + s_core[1]] = 1.0;
+    op[s_core[1] * n + v_s[2]] = 1.0;
+    let (d_core, _) = operator_response_virtual_rdms(&cs, &op, &[(-1, 0)], &frozen);
+    let m_s = &d_core[&-1];
+    assert!(
+        (m_s[(1, 1)] - m_s[(2, 2)]).abs() < 1e-13,
+        "1s and 2s must receive equal normalized weight: d[1,1]={} vs d[2,2]={}",
+        m_s[(1, 1)],
+        m_s[(2, 2)]
+    );
+    assert!(
+        (m_s[(1, 1)] - 0.25).abs() < 1e-13,
+        "each s shell should have weight 1/(2*2)=0.25, got {}",
+        m_s[(1, 1)]
+    );
+
+    // Check real M1_hfs NR spin-orbit doublet symmetry between p1/2 and p3/2.
+    let m1 = crate::dcb::hyperfine::reduced_m1_on_orbs(
+        &df,
+        &cs.orbs,
+        crate::dcb::hyperfine::UniformBall::from_nuclear_model(&df.cfg.nuclear),
+    );
+    let (d_m1_core, _) =
+        operator_response_virtual_rdms(&cs, &m1, &[(-1, 0), (1, 0), (-2, 0)], &frozen);
+    let tr_p1: f64 = (1..6).map(|i| d_m1_core[&1][(i, i)]).sum();
+    let tr_p3: f64 = (1..6).map(|i| d_m1_core[&-2][(i, i)]).sum();
+    assert!(
+        (tr_p1 - tr_p3).abs() / tr_p1.max(tr_p3).max(1e-12) < 1e-12,
+        "p1/2 vs p3/2 core M1 trace mismatch: {tr_p1} vs {tr_p3}"
+    );
+}
+
+#[test]
+fn test_operator_response_rdm_excludes_ultrarelativistic_and_protects_small_fno() {
+    let mut dcb = DcbConfig::standard(3, Some(7), 1);
+    dcb.l_max = 2;
+    dcb.n_spans = 24;
+    dcb.r_max = 40.0;
+    dcb.order_k = 7;
+    dcb.n_gauss = 9;
+    let df = DiracFockAtom::solve(dcb);
+    assert!(df.scf_converged);
+    let lcc = LccsdConfig {
+        l_max: 2,
+        k_max: 4,
+        n_virt_per_kappa: 24,
+        core_min_energy_au: None,
+        ..Default::default()
+    };
+    let full = CoulombSpace::build(&df, &lcc);
+    let ceil = 0.5 * crate::constants::C_AU * crate::constants::C_AU;
+    let has_ultra_rel = full.virt_indices.iter().any(|&v| full.orbs[v].energy_au > ceil);
+    assert!(has_ultra_rel, "expected at least one nuclear-grid virtual above 0.5 * c^2");
+
+    let targets = vec![(-1, 0), (1, 0), (-2, 0)];
+    let mut frozen = BTreeMap::new();
+    for &(k, o) in &targets {
+        frozen.insert(k, o + 1);
+    }
+    let hfs_e2 = crate::dcb::hyperfine::reduced_e2_hfs_on_orbs(
+        &df,
+        &full.orbs,
+        crate::dcb::hyperfine::UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
+    );
+    let (dc, dv) = operator_response_virtual_rdms(&full, &hfs_e2, &targets, &frozen);
+    for (&kap, v_ids) in &full.virt_by_kap {
+        let mc = &dc[&kap];
+        let mv = &dv[&kap];
+        let nv = v_ids.len();
+        for (i, &vi) in v_ids.iter().enumerate() {
+            if full.orbs[vi].energy_au > ceil {
+                for j in 0..nv {
+                    assert_eq!(
+                        mc[(i, j)],
+                        0.0,
+                        "kap={kap} core RDM leaked into ultra-rel virt {vi}"
+                    );
+                    assert_eq!(
+                        mc[(j, i)],
+                        0.0,
+                        "kap={kap} core RDM leaked into ultra-rel virt {vi}"
+                    );
+                    assert_eq!(
+                        mv[(i, j)],
+                        0.0,
+                        "kap={kap} val RDM leaked into ultra-rel virt {vi}"
+                    );
+                    assert_eq!(
+                        mv[(j, i)],
+                        0.0,
+                        "kap={kap} val RDM leaked into ultra-rel virt {vi}"
+                    );
+                }
+            }
+        }
+    }
+
+    // At n_fno = 3 (both n_frozen=1, n_kept_sec=2 on s/p and n_frozen=0, n_kept_sec=3 on d),
+    // response augmentation must leave the protected electronic basis completely untouched.
+    let aug_rdms = vec![("E2_hfs_core".to_string(), dc), ("E2_hfs_val".to_string(), dv)];
+    let mut aug_max_by_l = BTreeMap::new();
+    aug_max_by_l.insert(0, 4);
+    aug_max_by_l.insert(1, 3);
+    aug_max_by_l.insert(2, 2);
+    let fno_base = FnoConfig {
+        l_max: 2,
+        n_virt_keep_per_kappa: 3,
+        frozen_valence_by_kappa: frozen.clone(),
+        valence_states: targets.clone(),
+        compute_fno_mp2_diagnostics: false,
+        ..Default::default()
+    };
+    let fno_aug = FnoConfig {
+        response_aug_rdms: aug_rdms,
+        response_aug_max_per_kappa: 2,
+        response_aug_max_by_l: aug_max_by_l,
+        ..fno_base.clone()
+    };
+    let res_base = build_fno_coulomb_space_from_full(&df, &full, &fno_base);
+    let res_aug = build_fno_coulomb_space_from_full(&df, &full, &fno_aug);
+    for (&kap, base_ids) in &res_base.cs_fno.virt_by_kap {
+        let aug_ids = &res_aug.cs_fno.virt_by_kap[&kap];
+        assert_eq!(base_ids.len(), aug_ids.len());
+        for (&bi, &ai) in base_ids.iter().zip(aug_ids.iter()) {
+            let eb = res_base.cs_fno.orbs[bi].energy_au;
+            let ea = res_aug.cs_fno.orbs[ai].energy_au;
+            assert!(
+                (eb - ea).abs() < 1e-12,
+                "n_fno=3 aug altered kap={kap} orbital energy: base={eb} aug={ea}"
+            );
+        }
+    }
+}
