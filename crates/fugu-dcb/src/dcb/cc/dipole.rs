@@ -299,3 +299,56 @@ pub(super) fn vectors_with(
     }
     (drive, left)
 }
+
+/// Right-hand drive vector `O_bar |0>` in orthonormal SD coordinates of `target_basis`,
+/// skipping all left/Lambda work performed by [`vectors_with`].
+pub(super) fn core_drive_with(
+    hbar: &RadialHBar<'_>,
+    scalar_basis: &Basis,
+    target_basis: &Basis,
+    z: &Mat<f64>,
+) -> Vec<f64> {
+    let rank = target_basis.k;
+    let mut angular = Angular::new(rank);
+    let cs = hbar.cs;
+    let j = |p: usize| cs.orbs[p].j;
+    let mut drive = singles_with(hbar, &target_basis.singles, &scalar_basis.doubles, rank, z);
+    drive.resize(target_basis.diagonal.len(), 0.0);
+
+    type TGroups = BTreeMap<(usize, usize, usize, usize), Vec<(usize, f64)>>;
+    let mut particles = TGroups::new();
+    let mut holes = TGroups::new();
+    for d in &scalar_basis.doubles {
+        let t = hat(d.jp) * hbar.ladders.t2(d.jp, d.a, d.b, d.i, d.j);
+        for (a, b, w) in legs(cs, d.a, d.b, d.jp) {
+            particles.entry((d.i, d.j, b, d.jh)).or_default().push((a, w * t));
+        }
+        for (i, j, w) in legs(cs, d.i, d.j, d.jh) {
+            holes.entry((d.a, d.b, j, d.jp)).or_default().push((i, w * t));
+        }
+    }
+
+    let n_singles = target_basis.singles.len();
+    for (ix, d) in target_basis.doubles.iter().enumerate() {
+        let ix = ix + n_singles;
+        for (a, s, w) in legs(cs, d.a, d.b, d.jp) {
+            if let Some(row) = particles.get(&(d.i, d.j, s, d.jh)) {
+                for &(b, vt) in row {
+                    let f = w * angular.pair_factor(j(a), j(s), j(b), d.jp, d.jh)
+                        / (hat(rank) * hat(d.jh));
+                    drive[ix] += f * z[(a, b)] * vt;
+                }
+            }
+        }
+        for (i, s, w) in legs(cs, d.i, d.j, d.jh) {
+            if let Some(row) = holes.get(&(d.a, d.b, s, d.jp)) {
+                for &(h, vt) in row {
+                    let f = -w * angular.pair_factor(j(h), j(s), j(i), d.jp, d.jh)
+                        / (hat(rank) * hat(d.jp));
+                    drive[ix] += f * z[(h, i)] * vt;
+                }
+            }
+        }
+    }
+    drive
+}

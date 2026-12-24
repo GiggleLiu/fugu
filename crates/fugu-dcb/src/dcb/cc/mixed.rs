@@ -38,8 +38,8 @@ impl Pair {
 }
 
 struct Panel {
-    doubles: Vec<(usize, usize)>,
-    singles: Vec<(usize, usize, f64)>,
+    doubles: Vec<(u32, u32)>,
+    singles: Vec<(u32, u32, f64)>,
 }
 
 struct Group {
@@ -47,8 +47,6 @@ struct Group {
     channel: usize,
     panels: Vec<Panel>,
 }
-
-type PairDelta = (Vec<(usize, f64)>, Vec<(usize, f64)>);
 
 struct SingleTrace {
     pairs: Vec<(usize, usize)>,
@@ -106,7 +104,15 @@ impl<'a> Mixed<'a> {
                     .into_iter()
                     .map(|((fixed, j), mut doubles)| {
                         doubles.sort_unstable_by_key(|&(row, _)| row);
-                        let mut singles = Vec::new();
+                        let mut doubles: Vec<(u32, u32)> = doubles
+                            .into_iter()
+                            .map(|(row, d)| {
+                                assert!(row <= u32::MAX as usize && d <= u32::MAX as usize);
+                                (row as u32, d as u32)
+                            })
+                            .collect();
+                        doubles.shrink_to_fit();
+                        let mut singles: Vec<(u32, u32, f64)> = Vec::new();
                         for (s, &mixed) in ch.ov.iter().enumerate() {
                             // The hole-spectator operator is +W R. The particle-
                             // spectator contribution is −R W in the EE commutator.
@@ -129,15 +135,17 @@ impl<'a> Mixed<'a> {
                                         lift(ja, ji, ju, p as f64, h as f64, k as f64)
                                     });
                                     if w != 0. {
+                                        assert!(s <= u32::MAX as usize && col <= u32::MAX as usize);
                                         singles.push((
-                                            s,
-                                            col,
+                                            s as u32,
+                                            col as u32,
                                             sign * out.norm() * input.norm() * wa * wi * w,
                                         ));
                                     }
                                 }
                             }
                         }
+                        singles.shrink_to_fit();
                         Panel { doubles, singles }
                     })
                     .collect();
@@ -187,24 +195,40 @@ impl<'a> Mixed<'a> {
         let (xs, xd) = x.split_at(ns);
         let (ys, yd) = y.split_at_mut(ns);
         #[cfg(not(target_arch = "wasm32"))]
-        let partials: Vec<_> = self
-            .groups
-            .par_iter()
-            .map(|group| self.pair_action_delta(group, xs, xd, transpose))
-            .collect();
+        {
+            let nd = yd.len();
+            let (s_tot, d_tot) = self
+                .groups
+                .par_iter()
+                .fold(
+                    || (vec![0.0_f64; ns], vec![0.0_f64; nd]),
+                    |mut acc, group| {
+                        self.pair_action_into(group, xs, xd, transpose, &mut acc.0, &mut acc.1);
+                        acc
+                    },
+                )
+                .reduce(
+                    || (vec![0.0_f64; ns], vec![0.0_f64; nd]),
+                    |mut a, b| {
+                        for (ai, bi) in a.0.iter_mut().zip(b.0) {
+                            *ai += bi;
+                        }
+                        for (ai, bi) in a.1.iter_mut().zip(b.1) {
+                            *ai += bi;
+                        }
+                        a
+                    },
+                );
+            for (yi, ti) in ys.iter_mut().zip(s_tot) {
+                *yi += ti;
+            }
+            for (yi, ti) in yd.iter_mut().zip(d_tot) {
+                *yi += ti;
+            }
+        }
         #[cfg(target_arch = "wasm32")]
-        let partials: Vec<_> = self
-            .groups
-            .iter()
-            .map(|group| self.pair_action_delta(group, xs, xd, transpose))
-            .collect();
-        for (s_delta, d_delta) in partials {
-            for (i, v) in s_delta {
-                ys[i] += v;
-            }
-            for (d, v) in d_delta {
-                yd[d] += v;
-            }
+        for group in &self.groups {
+            self.pair_action_into(group, xs, xd, transpose, ys, yd);
         }
         let (mut zp, mut zh) = if transpose {
             traces.one_body_adjoint(xd)
@@ -222,46 +246,45 @@ impl<'a> Mixed<'a> {
         }
     }
 
-    fn pair_action_delta(&self, g: &Group, xs: &[f64], xd: &[f64], tr: bool) -> PairDelta {
+    fn pair_action_into(
+        &self,
+        g: &Group,
+        xs: &[f64],
+        xd: &[f64],
+        tr: bool,
+        ys: &mut [f64],
+        yd: &mut [f64],
+    ) {
         let ch = &self.v.channels[g.channel];
         let (ds, sd) =
             if g.particle_pair { (&ch.vv_ov, &ch.ov_vv) } else { (&ch.ov_hh_tr, &ch.hh_ov) };
         let (right, left) = if tr { (sd, ds) } else { (ds, sd) };
         let rows = right.nrows();
         let columns = if g.particle_pair { g.panels.len().max(1) } else { 64 };
-        let mut s_out = Vec::new();
-        let mut d_out = Vec::new();
         for panels in g.panels.chunks(columns) {
             let n = panels.len();
             let mut sr = Mat::zeros(ch.ov.len(), n);
             for (col, p) in panels.iter().enumerate() {
                 for &(row, s, w) in &p.singles {
-                    sr[(row, col)] += w * xs[s];
+                    sr[(row as usize, col)] += w * xs[s as usize];
                 }
             }
             let dl = matmul(right, &sr);
             let mut dr = Mat::zeros(rows, n);
             for (col, p) in panels.iter().enumerate() {
                 for &(row, d) in &p.doubles {
-                    dr[(row, col)] = xd[d];
-                    let val = dl[(row, col)];
-                    if val != 0.0 {
-                        d_out.push((d, val));
-                    }
+                    dr[(row as usize, col)] = xd[d as usize];
+                    yd[d as usize] += dl[(row as usize, col)];
                 }
             }
             let mut sl = Mat::zeros(ch.ov.len(), n);
             matmul_tr_a_add(&mut sl, 1., left, &dr);
             for (col, p) in panels.iter().enumerate() {
                 for &(row, s, w) in &p.singles {
-                    let val = w * sl[(row, col)];
-                    if val != 0.0 {
-                        s_out.push((s, val));
-                    }
+                    ys[s as usize] += w * sl[(row as usize, col)];
                 }
             }
         }
-        (s_out, d_out)
     }
 
     fn apply_single_trace(

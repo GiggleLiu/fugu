@@ -35,6 +35,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             nuclear_mu,
             nuclear_q,
             triples,
+            triples_core_nl,
             cbs,
             no_pol,
             no_relaxed,
@@ -97,6 +98,7 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     nuclear_moments,
                     include_relaxed_moments: !*no_relaxed,
                     include_triples: *triples,
+                    triples_core_nl: *triples_core_nl,
                     include_cbs: *cbs,
                     include_polarizability: !*no_pol,
                     use_dea: *dea,
@@ -1240,6 +1242,9 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         return Ok(());
     }
     let (method, energy) = match report.sector_kind {
+        CcSectorKind::OneValenceEa if report.methods.contains(&Method::Ccsdt) => {
+            ("EA-EOM-CCSDT", "Binding")
+        }
         CcSectorKind::OneValenceEa => ("EA-EOM-CCSD", "Binding"),
         CcSectorKind::ClosedShellEe => ("EE-EOM-CCSD", "Excitation"),
         CcSectorKind::TwoValenceDea => ("DEA-EOM-CCSD", "Excitation"),
@@ -1253,6 +1258,11 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         report.wall_time_s
     );
     println!("Core correlation {:+.9} Ha", report.core_corr_au);
+    if let (Some(ne), Some(shells)) =
+        (report.triples_core_electrons, report.triples_core_shells.as_deref())
+    {
+        println!("Triples core: {ne} active electrons ({})", shells.join(", "));
+    }
     if let Some(((lo, hi), corr)) = report.cbs_l_pair.zip(report.core_corr_cbs_au) {
         println!("Core correlation (CBS l={lo},{hi}) {corr:+.9} Ha");
     }

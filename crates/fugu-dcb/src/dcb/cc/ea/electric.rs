@@ -289,7 +289,7 @@ impl<'s, 'a> EaElectric<'s, 'a> {
     }
 }
 
-fn interdoublet_zero(
+pub(in crate::dcb::cc) fn interdoublet_zero(
     poles: [f64; 2],
     mut alpha: impl FnMut(f64) -> Result<f64>,
 ) -> Result<EaTuneOut> {

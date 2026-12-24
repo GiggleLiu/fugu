@@ -49,6 +49,26 @@ impl<'a> Sector<'a> {
         ensure!(parity <= 1, "parity must be 0 (even) or 1 (odd)");
         Ok(Self::build(self.hbar.clone(), k, parity))
     }
+    pub(in crate::dcb::cc) fn apply_1_from_2(&self, x2: &[f64]) -> Vec<f64> {
+        let ns = self.basis.singles.len();
+        assert_eq!(x2.len(), self.basis.doubles.len());
+        let mut x = vec![0.0; ns + x2.len()];
+        x[ns..].copy_from_slice(x2);
+        let mut y = vec![0.0; x.len()];
+        self.mixed.apply(&self.traces, &x, &mut y, false);
+        y.truncate(ns);
+        y
+    }
+    pub(in crate::dcb::cc) fn apply_1_from_2_transpose(&self, y1: &[f64]) -> Vec<f64> {
+        let ns = self.basis.singles.len();
+        let nd = self.basis.doubles.len();
+        assert_eq!(y1.len(), ns);
+        let mut x = vec![0.0; ns + nd];
+        x[..ns].copy_from_slice(y1);
+        let mut y = vec![0.0; ns + nd];
+        self.mixed.apply(&self.traces, &x, &mut y, true);
+        y.split_off(ns)
+    }
     pub(super) fn apply(&self, x: &[f64]) -> Vec<f64> {
         self.action(x, false)
     }

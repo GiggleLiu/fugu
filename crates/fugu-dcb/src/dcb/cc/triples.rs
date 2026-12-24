@@ -3,7 +3,7 @@ pub(super) mod basis;
 mod connected;
 mod ea;
 mod ea_relax;
-mod ea_spherical;
+pub(in crate::dcb::cc) mod ea_spherical;
 pub(in crate::dcb) mod ip_spherical;
 mod magnetic;
 pub(super) mod moments;

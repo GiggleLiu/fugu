@@ -129,7 +129,12 @@ fn orderings(
 
 /// The scalar double projection of X₁Y₁. Moving the first hole past the
 /// second particle cancels the minus sign in the normalized core double.
-pub(super) fn sd(even: &Sector<'_>, odd: &Sector<'_>, x: &[f64], y: &[f64]) -> Vec<f64> {
+pub(in crate::dcb::cc) fn sd(
+    even: &Sector<'_>,
+    odd: &Sector<'_>,
+    x: &[f64],
+    y: &[f64],
+) -> Vec<f64> {
     let cs = even.space();
     let (x, y) = (singles_table(odd, x), singles_table(odd, y));
     let mut result = vec![0.; even.basis.diagonal.len()];
@@ -160,7 +165,7 @@ pub(super) fn sd(even: &Sector<'_>, odd: &Sector<'_>, x: &[f64], y: &[f64]) -> V
 
 /// P_EA X R has support only in 2p1h. The rank-one creation matrix
 /// element is the same 1p → 2p1h vertex as for the bare core dipole.
-pub(super) fn projected(
+pub(in crate::dcb::cc) fn projected(
     channel: &EaHamiltonian<'_>,
     odd: &Sector<'_>,
     x: &[f64],
@@ -313,14 +318,14 @@ enum Mixed {
 }
 
 /// Exterior dipole row and bilinear Hamiltonian form for one intermediate J.
-pub(super) struct FieldProducts {
+pub(in crate::dcb::cc) struct FieldProducts {
     dipole: Vec<f64>,
     mixed: Mixed,
     mixed_coupling: f64,
 }
 
 impl FieldProducts {
-    pub(super) fn new(
+    pub(in crate::dcb::cc) fn new(
         ground: &EaHamiltonian<'_>,
         left: &[f64],
         channel: &EaHamiltonian<'_>,
@@ -362,12 +367,12 @@ impl FieldProducts {
         Self { dipole, mixed, mixed_coupling }
     }
 
-    pub(super) fn dipole(&self, x: &[f64]) -> f64 {
+    pub(in crate::dcb::cc) fn dipole(&self, x: &[f64]) -> f64 {
         solver::dot(&self.dipole, x)
     }
 
     /// ⟨L| H̄ Y Q(XR)⟩, retaining the specified intermediate J.
-    pub(super) fn mixed(&self, x: &[f64], y: &[f64]) -> f64 {
+    pub(in crate::dcb::cc) fn mixed(&self, x: &[f64], y: &[f64]) -> f64 {
         let value = match &self.mixed {
             Mixed::Zero => 0.,
             Mixed::Stream(f) => f.apply(x, y),

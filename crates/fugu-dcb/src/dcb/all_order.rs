@@ -58,7 +58,9 @@ pub use triples::{
     eval_ea_ccsd_t4_cached, eval_ea_ccsdt1b_feedback, EaCcsdt1bFeedback, T4CoreCache,
 };
 
+pub(in crate::dcb) use ccsd_core::CcsdCoreWorkspace;
 pub(crate) use lccsd::outer_core_cutoff_from_energies;
+pub(in crate::dcb) use lccsd::{build_core_t2_tilde, DiisMixer};
 pub(crate) use space::{signed_matmul_tr_a_add, signed_matmul_tr_b, PhBlock, T1CoulombFactors};
 
 use ccsd::*;

@@ -64,16 +64,20 @@ fn test_lithium_attachment_properties() -> Result<()> {
     })?;
     eprintln!("Li CC {:.3} s", report.wall_time_s);
     assert_eq!(report.sector_kind, CcSectorKind::OneValenceEa);
+    assert_eq!(report.methods, [Method::Ccsdt]);
     assert!(report.states.iter().all(|s| s.energy_au > 0.0));
-    assert!(report.states.iter().all(|s| s.triples_shift_cm.unwrap().abs() > 0.));
+    assert!(report.states.iter().all(|s| s.methods == [Method::EaEomCcsdt]));
+    assert!(report.states.iter().all(|s| s.triples_shift_cm.is_none()));
     let ground = &report.states[0];
     assert_eq!(ground.label, "2S1/2");
+    assert_eq!(report.triples_core_electrons, Some(2));
+    assert_eq!(report.triples_core_shells, Some(vec!["1s".to_string()]));
     assert!((ground.g_j.unwrap() - 2.0).abs() < 0.01);
     assert!(ground.g_j_relaxed.unwrap().is_finite());
     assert!(ground.hfs_a_mhz.unwrap() > 0.0);
     assert_eq!(ground.hfs_b_mhz, Some(0.0));
     assert!(ground.alpha0_au.unwrap() > 0.0);
-    let methods = [Method::EaEomCcsd, Method::EaCcsdResponse];
+    let methods = [Method::EaEomCcsdt, Method::EaCcsdtResponse];
     for line in &report.transitions {
         assert_eq!(line.methods, methods);
     }
@@ -296,6 +300,30 @@ fn test_beryllium_dea_properties() -> Result<()> {
         "expected conservative Be (l=3, nv=6) DEA workspace estimate > 500 MiB, got {} MiB",
         be_v6_est.total_bytes / (1024 * 1024)
     );
+    // Iterative EA-EOM-CCSDT preflight must conservatively bound measured Na RSS (~440 MiB).
+    let na_sdt_cfg = CcConfig {
+        z: 11,
+        mass_number: Some(23),
+        l_max: 2,
+        n_fno: 3,
+        n_spans: 16,
+        core_min_energy_au: -5.0,
+        breit: BreitMode::None,
+        include_triples: true,
+        ..Default::default()
+    };
+    let na_sdt_est = estimate_cc_properties_workspace(&na_sdt_cfg)?;
+    assert!(
+        na_sdt_est.total_bytes >= 440 * 1024 * 1024,
+        "expected Na iterative SDT workspace estimate >= 440 MiB, got {} MiB",
+        na_sdt_est.total_bytes / (1024 * 1024)
+    );
+    let budget_100 =
+        ResourceBudget { memory_limit_bytes: 100 * 1024 * 1024, ..ResourceBudget::default() };
+    assert!(
+        compute_cc_properties_bounded(&na_sdt_cfg, budget_100, None).is_err(),
+        "expected Na iterative SDT to be rejected under a 100 MiB budget"
+    );
     // For TwoValenceDea at l_max=3..5, setup DF/CBS builds through l=6 (13 channels) plus IP 2h1p
     // workspaces; verify small-n_fno DEA reflects the expanded setup channels and factor storage.
     let ea_l3_v1 = estimate_cc_properties_workspace(&CcConfig {
@@ -421,8 +449,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v14",
-            "v15",
+            "v16",
+            "v17",
         ),
         (
             CcConfig {
@@ -915,9 +943,9 @@ fn test_ea_relaxed_quadrupole_coeff_independent_of_nuclear_q() -> Result<()> {
 fn test_dea_cbs_matching_identity_and_4f2g_pyramid() -> Result<()> {
     use crate::dcb::cc::dea::DeaHamiltonian;
     use crate::dcb::cc::tensor::pair_norm;
-    use crate::dcb::fno::dea_partial_wave_pyramid_caps;
+    use crate::dcb::fno::partial_wave_pyramid_caps;
 
-    let caps = dea_partial_wave_pyramid_caps(4, 4);
+    let caps = partial_wave_pyramid_caps(4, 4);
     assert_eq!(caps.get(&3), Some(&4));
     assert_eq!(caps.get(&4), Some(&2));
     assert!(!caps.contains_key(&2));

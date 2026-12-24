@@ -154,6 +154,25 @@ impl Batch<'_> {
     }
 }
 
+pub(in crate::dcb::cc) fn doubles_quadruples(
+    even: &Sector<'_>,
+    odd: &Sector<'_>,
+    lambda: &[f64],
+    x: &[f64],
+    y: &[f64],
+) -> f64 {
+    let cs = even.space();
+    let capacity =
+        |ids: &[usize]| ids.iter().map(|&i| (2.0 * cs.orbs[i].j + 1.0) as usize).sum::<usize>();
+    if capacity(&cs.core_indices).min(capacity(&cs.virt_indices)) < 4 {
+        return 0.0;
+    }
+    let mut batch = Batch { inputs: &[[x, y]], product: Product::Cross, sums: vec![0.0] };
+    let mut racah = Racah::default();
+    quadruples::evaluate(even, odd, lambda, &mut batch, &mut racah);
+    batch.sums[0]
+}
+
 pub(super) fn corrections(
     even: &Sector<'_>,
     odd: &Sector<'_>,
@@ -175,17 +194,22 @@ pub(super) fn corrections(
     mixed::evaluate(even, odd, lambda, &mut batch, &mut racah, cache);
     #[cfg(test)]
     if odd.basis.doubles.len() < 100 {
+        let norm = |v: &[f64]| v.iter().map(|a| a * a).sum::<f64>().sqrt();
+        let lam_n = norm(lambda);
         for (&[x, y], &total) in inputs.iter().zip(&batch.sums) {
-            let direct = match product {
-                Product::Cross => reference::triples(even, odd, lambda, x, y),
-                Product::SumOfSquares => {
+            let (direct, xy_scale) = match product {
+                Product::Cross => (reference::triples(even, odd, lambda, x, y), norm(x) * norm(y)),
+                Product::SumOfSquares => (
                     reference::triples(even, odd, lambda, x, x)
-                        + reference::triples(even, odd, lambda, y, y)
-                }
+                        + reference::triples(even, odd, lambda, y, y),
+                    norm(x).powi(2) + norm(y).powi(2),
+                ),
             };
+            let scale = 1.0 + lam_n * xy_scale;
             assert!(
-                (total - direct).abs() < 1e-13,
-                "factorized triples {total:e}, direct {direct:e}"
+                (total - direct).abs() < 1e-14 * scale,
+                "factorized triples {total:e}, direct {direct:e}, scale {scale:e}, rel {:.3e}",
+                (total - direct).abs() / scale
             );
         }
     }

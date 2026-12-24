@@ -108,10 +108,14 @@ methods! {
     ZoraRpa => ("zora_rpa", "ZORA Dirac–Fock + RPA"),
     /// Includes leading iterative triples feedback in the coupled-cluster amplitudes.
     Ccsdt1b => ("ccsdt_1b", "CCSDT-1b"),
+    /// Solves symmetry-projected active-space iterative coupled-cluster singles, doubles, and triples.
+    Ccsdt => ("ccsdt", "Projected active-space CCSDT"),
     /// Solves nonlinear coupled-cluster singles and doubles on a four-component Dirac–Fock reference.
     Ccsd => ("ccsd", "Nonlinear CCSD"),
     /// Computes electron-attachment roots and properties of the similarity-transformed four-component CCSD Hamiltonian.
     EaEomCcsd => ("ea_eom_ccsd", "EA-EOM-CCSD"),
+    /// Computes electron-attachment roots and properties of the projected active-space CCSDT Hamiltonian.
+    EaEomCcsdt => ("ea_eom_ccsdt", "Projected active-space EA-EOM-CCSDT"),
     /// Computes double-electron-attachment roots and properties of the similarity-transformed four-component CCSD Hamiltonian.
     DeaEomCcsd => ("dea_eom_ccsd", "DEA-EOM-CCSD"),
     /// Computes excitation energies and properties of the similarity-transformed four-component CCSD Hamiltonian.
@@ -124,6 +128,8 @@ methods! {
     EeEomCcsdTriples => ("ee_eom_ccsd_triples", "EE-EOM-CCSD(T)(a)*"),
     /// Differentiates the electron-attachment energy including the response of the coupled-cluster core.
     EaCcsdResponse => ("ea_ccsd_response", "Relaxed EA-CCSD response"),
+    /// Differentiates the projected active-space EA-EOM-CCSDT energy including full core response.
+    EaCcsdtResponse => ("ea_ccsdt_response", "Relaxed EA-CCSDT response"),
     /// Computes the response of the closed-shell coupled-cluster ground state including amplitude relaxation.
     CcsdResponse => ("ccsd_response", "CCSD linear response"),
     /// Integrates the time-dependent few-level Schrödinger equation for coherent atom-laser pulse evolution.

@@ -51,7 +51,7 @@ pub(super) fn coupled_columns(o: &Oracle, dets: &[u32], s: &EaHamiltonian<'_>) -
     coupled_columns_at(o, dets, s, 1)
 }
 
-fn coupled_columns_at(
+pub(super) fn coupled_columns_at(
     o: &Oracle,
     dets: &[u32],
     s: &EaHamiltonian<'_>,

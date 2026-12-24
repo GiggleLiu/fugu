@@ -1,6 +1,8 @@
 //! Exact Racah-Wigner angular momentum algebra (3j, 6j, 9j, spherical tensors,
 //! E1/E2 couplings, Lande g, and LS -> jj -> FJ frame transformations).
 
+use std::sync::OnceLock;
+
 use colmat::Mat;
 
 use crate::constants::G_S;
@@ -59,21 +61,56 @@ pub fn kappa_from_lj(l: usize, j: f64) -> i32 {
     }
 }
 
+const FACT_35: [f64; 35] = {
+    let mut tbl = [1.0_f64; 35];
+    let mut k = 2;
+    while k < 35 {
+        tbl[k] = tbl[k - 1] * (k as f64);
+        k += 1;
+    }
+    tbl
+};
+
+fn ln_fact_table() -> &'static [f64; 170] {
+    static TBL: OnceLock<[f64; 170]> = OnceLock::new();
+    TBL.get_or_init(|| {
+        let mut tbl = [0.0_f64; 170];
+        for k in 2..170 {
+            tbl[k] = tbl[k - 1] + (k as f64).ln();
+        }
+        tbl
+    })
+}
+
 fn ln_fact(n: i32) -> f64 {
     if n <= 1 {
         return 0.0;
     }
-    // Exact sum for small n avoids Stirling error completely
     if n < 170 {
-        let mut s = 0.0;
-        for k in 2..=n {
-            s += (k as f64).ln();
-        }
-        s
-    } else {
-        let x = (n + 1) as f64;
-        0.5 * (2.0 * std::f64::consts::PI / x).ln() + x * (x.ln() - 1.0) + 1.0 / (12.0 * x)
+        return ln_fact_table()[n as usize];
     }
+    let x = (n + 1) as f64;
+    0.5 * (2.0 * std::f64::consts::PI / x).ln() + x * (x.ln() - 1.0) + 1.0 / (12.0 * x)
+}
+
+#[inline]
+fn tri_valid(a2: i32, b2: i32, c2: i32) -> bool {
+    if (a2 + b2 + c2) % 2 != 0 {
+        return false;
+    }
+    let x1 = (a2 + b2 - c2) / 2;
+    let x2 = (a2 - b2 + c2) / 2;
+    let x3 = (-a2 + b2 + c2) / 2;
+    x1 >= 0 && x2 >= 0 && x3 >= 0
+}
+
+#[inline]
+fn tri_sq_small(a2: i32, b2: i32, c2: i32) -> f64 {
+    let x1 = ((a2 + b2 - c2) / 2) as usize;
+    let x2 = ((a2 - b2 + c2) / 2) as usize;
+    let x3 = ((-a2 + b2 + c2) / 2) as usize;
+    let s = ((a2 + b2 + c2) / 2 + 1) as usize;
+    (FACT_35[x1] * FACT_35[x2]) * (FACT_35[x3] / FACT_35[s])
 }
 
 fn tri_log(a2: i32, b2: i32, c2: i32) -> Option<f64> {
@@ -108,9 +145,9 @@ pub fn wigner3j(j1: f64, j2: f64, j3: f64, m1: f64, m2: f64, m3: f64) -> f64 {
     if (j1_2 + m1_2) % 2 != 0 || (j2_2 + m2_2) % 2 != 0 || (j3_2 + m3_2) % 2 != 0 {
         return 0.0;
     }
-    let Some(tl) = tri_log(j1_2, j2_2, j3_2) else {
+    if !tri_valid(j1_2, j2_2, j3_2) {
         return 0.0;
-    };
+    }
 
     let c1 = (j1_2 + j2_2 - j3_2) / 2;
     let c2 = (j1_2 - m1_2) / 2;
@@ -123,6 +160,37 @@ pub fn wigner3j(j1: f64, j2: f64, j3: f64, m1: f64, m2: f64, m3: f64) -> f64 {
     if t_min > t_max {
         return 0.0;
     }
+
+    let s = ((j1_2 + j2_2 + j3_2) / 2 + 1) as usize;
+    if s <= 25 {
+        let pref_sq = tri_sq_small(j1_2, j2_2, j3_2)
+            * (FACT_35[((j1_2 + m1_2) / 2) as usize] * FACT_35[c2 as usize] * FACT_35[c3 as usize])
+            * (FACT_35[((j2_2 - m2_2) / 2) as usize]
+                * FACT_35[((j3_2 + m3_2) / 2) as usize]
+                * FACT_35[((j3_2 - m3_2) / 2) as usize]);
+        let pref = pref_sq.sqrt();
+        let mut total = 0.0;
+        for t in t_min..=t_max {
+            let denom = FACT_35[t as usize]
+                * FACT_35[(c1 - t) as usize]
+                * FACT_35[(c2 - t) as usize]
+                * FACT_35[(c3 - t) as usize]
+                * FACT_35[(c4 + t) as usize]
+                * FACT_35[(c5 + t) as usize];
+            let term = 1.0 / denom;
+            if t % 2 == 0 {
+                total += term;
+            } else {
+                total -= term;
+            }
+        }
+        let phase = if ((j1_2 - j2_2 - m3_2) / 2).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        return phase * pref * total;
+    }
+
+    let Some(tl) = tri_log(j1_2, j2_2, j3_2) else {
+        return 0.0;
+    };
 
     let pref = tl
         + 0.5
@@ -156,12 +224,13 @@ pub fn wigner6j(j1: f64, j2: f64, j3: f64, l1: f64, l2: f64, l3: f64) -> f64 {
     let d = (2.0 * l1).round() as i32;
     let e = (2.0 * l2).round() as i32;
     let f = (2.0 * l3).round() as i32;
+    wigner6j_2(a, b, c, d, e, f)
+}
 
-    let (Some(t1), Some(t2), Some(t3), Some(t4)) =
-        (tri_log(a, b, c), tri_log(a, e, f), tri_log(d, b, f), tri_log(d, e, c))
-    else {
+fn wigner6j_2(a: i32, b: i32, c: i32, d: i32, e: i32, f: i32) -> f64 {
+    if !tri_valid(a, b, c) || !tri_valid(a, e, f) || !tri_valid(d, b, f) || !tri_valid(d, e, c) {
         return 0.0;
-    };
+    }
 
     let s1 = (a + b + c) / 2;
     let s2 = (a + e + f) / 2;
@@ -177,6 +246,34 @@ pub fn wigner6j(j1: f64, j2: f64, j3: f64, l1: f64, l2: f64, l3: f64) -> f64 {
         return 0.0;
     }
 
+    if t_max <= 30 {
+        let pref = ((tri_sq_small(a, b, c) * tri_sq_small(a, e, f))
+            * (tri_sq_small(d, b, f) * tri_sq_small(d, e, c)))
+        .sqrt();
+        let mut total = 0.0;
+        for t in t_min..=t_max {
+            let denom = FACT_35[(t - s1) as usize]
+                * FACT_35[(t - s2) as usize]
+                * FACT_35[(t - s3) as usize]
+                * FACT_35[(t - s4) as usize]
+                * FACT_35[(p1 - t) as usize]
+                * FACT_35[(p2 - t) as usize]
+                * FACT_35[(p3 - t) as usize];
+            let term = FACT_35[(t + 1) as usize] / denom;
+            if t % 2 == 0 {
+                total += term;
+            } else {
+                total -= term;
+            }
+        }
+        return pref * total;
+    }
+
+    let (Some(t1), Some(t2), Some(t3), Some(t4)) =
+        (tri_log(a, b, c), tri_log(a, e, f), tri_log(d, b, f), tri_log(d, e, c))
+    else {
+        return 0.0;
+    };
     let pref = t1 + t2 + t3 + t4;
     let mut total = 0.0;
     for t in t_min..=t_max {
@@ -428,12 +525,12 @@ pub fn wigner9j(
     let h = (2.0 * j8).round() as i32;
     let i = (2.0 * j9).round() as i32;
 
-    if tri_log(a, b, c).is_none()
-        || tri_log(d, e, f).is_none()
-        || tri_log(g, h, i).is_none()
-        || tri_log(a, d, g).is_none()
-        || tri_log(b, e, h).is_none()
-        || tri_log(c, f, i).is_none()
+    if !tri_valid(a, b, c)
+        || !tri_valid(d, e, f)
+        || !tri_valid(g, h, i)
+        || !tri_valid(a, d, g)
+        || !tri_valid(b, e, h)
+        || !tri_valid(c, f, i)
     {
         return 0.0;
     }
@@ -445,23 +542,20 @@ pub fn wigner9j(
     }
 
     let mut total = 0.0;
-    let mut x2 = x_min;
+    let mut x2 = if (x_min + a + i).rem_euclid(2) == 0 { x_min } else { x_min + 1 };
     while x2 <= x_max {
-        if (x2 + a + i) % 2 == 0 {
-            let x = 0.5 * (x2 as f64);
-            let s1 = wigner6j(j1, j4, j7, j8, j9, x);
-            if s1 != 0.0 {
-                let s2 = wigner6j(j2, j5, j8, j4, x, j6);
-                if s2 != 0.0 {
-                    let s3 = wigner6j(j3, j6, j9, x, j1, j2);
-                    if s3 != 0.0 {
-                        let sign = if x2.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-                        total += sign * (x2 as f64 + 1.0) * s1 * s2 * s3;
-                    }
+        let s1 = wigner6j_2(a, d, g, h, i, x2);
+        if s1 != 0.0 {
+            let s2 = wigner6j_2(b, e, h, d, x2, f);
+            if s2 != 0.0 {
+                let s3 = wigner6j_2(c, f, i, x2, a, b);
+                if s3 != 0.0 {
+                    let sign = if x2.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+                    total += sign * (x2 as f64 + 1.0) * s1 * s2 * s3;
                 }
             }
         }
-        x2 += 1;
+        x2 += 2;
     }
     total
 }
@@ -920,3 +1014,7 @@ pub fn mu_z_matrix_elem_fj(
     sm * wigner3j(f1, 1.0, f2, -m_f, 0.0, m_f)
         * mu_red_fj(i_nuc, jc, lr, fc1, jr1, f1, fc2, jr2, f2)
 }
+
+#[cfg(test)]
+#[path = "unit_tests/angular.rs"]
+mod tests;

@@ -234,15 +234,16 @@ fn test_dcb_cc_cbs_report_and_flag_conflicts() {
     assert!(report["core_corr_cbs_au"].is_number());
     let state = &report["states"][0];
     assert!(state["cbs_energy_cm"].is_number());
-    assert!(state["triples_cbs_shift_cm"].is_number());
+    assert!(state["triples_shift_cm"].is_null());
+    assert!(state["triples_cbs_shift_cm"].is_null());
     assert_eq!(
         state["field_methods"]["cbs_energy_cm"],
-        serde_json::json!(["ea_eom_ccsd", "ea_eom_ccsd_triples", "cbs_extrapolation"])
+        serde_json::json!(["ea_eom_ccsdt", "cbs_extrapolation"])
     );
     let text = run_raw(&args);
     assert!(text.status.success());
     let table = String::from_utf8(text.stdout).unwrap();
-    for label in ["Core correlation (CBS l=2,3)", "Δ_CBS cm⁻¹", "Δ_CBS(T) cm⁻¹", "E_CBS cm⁻¹"]
+    for label in ["EA-EOM-CCSDT", "Core correlation (CBS l=2,3)", "Δ_CBS cm⁻¹", "E_CBS cm⁻¹"]
     {
         assert!(table.contains(label), "{table}");
     }

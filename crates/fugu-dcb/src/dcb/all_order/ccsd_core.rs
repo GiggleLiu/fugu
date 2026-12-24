@@ -423,143 +423,105 @@ impl CoreJChannels {
     }
 }
 
-/// Solve the full nonlinear closed-core relativistic CCSD equations
-/// `<Phi | e^{-T} H_N e^T | 0> = 0` (`T = T_1 + T_2`) in spherical-tensor Pandya dual-scheme
-/// using the $T_1$-transformed low-rank Coulomb representation $\tilde{H} = e^{-T_1} H_N e^{T_1}$,
-/// returning both the converged amplitudes and the $\bar{H} = e^{-T} H_N e^T$ intermediates for EA-CCSD / `CCSDvT`.
-pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
-    solve_ccsd_core_with_guess(cs, cfg, None)
-}
-
-#[doc(hidden)]
-pub fn solve_ccsd_core_with_guess(
-    cs: &CoulombSpace,
-    cfg: &LccsdConfig,
-    guess: Option<&CcsdCore>,
-) -> CcsdCore {
-    let use_gemm = should_use_gemm_batching(cs);
-    solve_ccsd_core_impl(cs, cfg, guess, use_gemm)
-}
-
-pub(super) fn solve_ccsd_core_impl(
-    cs: &CoulombSpace,
-    cfg: &LccsdConfig,
-    guess: Option<&CcsdCore>,
+/// Reusable precomputed PH and `J`-channel ladder workspace for closed-shell CCSD/CCSDT residuals.
+pub(in crate::dcb) struct CcsdCoreWorkspace {
+    x_tilde_ph: Vec<[PhBlock; 2]>,
+    c_ph_ccvv: Vec<[Mat<f64>; 2]>,
+    unique_pairs: Vec<(usize, usize)>,
+    core_j_channels: Option<CoreJChannels>,
     use_gemm: bool,
-) -> CcsdCore {
-    let nc = cs.core_indices.len();
-    let nv = cs.virt_indices.len();
-    let (mut t1, mut t2) = match guess {
-        Some(g)
-            if g.core.t1.len() == nc * nv
-                && g.core.t2.data.len() == (cs.k_max + 1) * nc * nc * nv * nv =>
-        {
-            (g.core.t1.clone(), g.core.t2.clone())
-        }
-        _ => {
-            let mut t2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
-            // Initialize t2^{(1)} = X_k(mn; ab) / (ea + eb - em - en)
-            for ia in 0..nc {
-                let a = cs.core_indices[ia];
-                let ea = cs.orbs[a].energy_au;
-                for ib in 0..nc {
-                    let b = cs.core_indices[ib];
-                    let eb = cs.orbs[b].energy_au;
-                    for im in 0..nv {
+}
+
+impl CcsdCoreWorkspace {
+    pub(in crate::dcb) fn new(cs: &CoulombSpace) -> Self {
+        let use_gemm = should_use_gemm_batching(cs);
+        Self::with_gemm(cs, use_gemm)
+    }
+
+    fn with_gemm(cs: &CoulombSpace, use_gemm: bool) -> Self {
+        let nc = cs.core_indices.len();
+        let nv = cs.virt_indices.len();
+        let ph_size = nc * nv;
+        let (x_tilde_ph, c_ph_ccvv): (Vec<[PhBlock; 2]>, Vec<[Mat<f64>; 2]>) = (0..=cs.k_max)
+            .into_par_iter()
+            .map(|k| {
+                let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
+                let build_par = |par: usize| -> (PhBlock, Mat<f64>) {
+                    let mut rows = Vec::new();
+                    let mut row_of = vec![usize::MAX; ph_size];
+                    for ia in 0..nc {
+                        let a = cs.core_indices[ia];
+                        let ja = cs.orbs[a].j;
+                        let la = cs.orbs[a].l;
+                        for im in 0..nv {
+                            let m = cs.virt_indices[im];
+                            if (la + cs.orbs[m].l) % 2 != par {
+                                continue;
+                            }
+                            let jm = cs.orbs[m].j;
+                            if (k as f64) < (jm - ja).abs() - 1.0e-9
+                                || (k as f64) > jm + ja + 1.0e-9
+                            {
+                                continue;
+                            }
+                            row_of[ia * nv + im] = rows.len();
+                            rows.push((ia, im));
+                        }
+                    }
+                    let na = rows.len();
+                    let mut mat = Mat::<f64>::zeros(na, na);
+                    let mut c_mat = Mat::<f64>::zeros(na, na);
+                    for (r_idx, &(ia, im)) in rows.iter().enumerate() {
+                        let a = cs.core_indices[ia];
                         let m = cs.virt_indices[im];
-                        let em = cs.orbs[m].energy_au;
-                        for in_ in 0..nv {
-                            let n = cs.virt_indices[in_];
-                            let en = cs.orbs[n].energy_au;
-                            let denom = ea + eb - em - en;
-                            for k in 0..=cs.k_max {
-                                let x = cs.x_k(k, m, n, a, b);
-                                if x != 0.0 {
-                                    t2.set(k, ia, ib, im, in_, x / denom);
-                                }
+                        let ph_r =
+                            phase_f(cs.orbs[a].j + cs.orbs[m].j + (k as f64) + 1.0) * inv_2k1;
+                        for (c_idx, &(ic, ir)) in rows.iter().enumerate() {
+                            let c = cs.core_indices[ic];
+                            let r = cs.virt_indices[ir];
+                            let ph_c =
+                                phase_f(cs.orbs[c].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
+                            let xt = cs.x_tilde_k(k, m, c, a, r);
+                            if xt != 0.0 {
+                                mat[(r_idx, c_idx)] = ph_c * xt;
+                            }
+                            // `C_PH[(d, s), (c, r)] = ph_d * ph_c * X_tilde_k(c, d; r, s)`
+                            let x_ccvv = cs.x_tilde_k(k, c, a, r, m);
+                            if x_ccvv != 0.0 {
+                                c_mat[(r_idx, c_idx)] = ph_r * ph_c * x_ccvv;
                             }
                         }
                     }
-                }
-            }
-            (vec![0.0; nc * nv], t2)
-        }
-    };
+                    (PhBlock { rows, row_of, mat }, c_mat)
+                };
+                let (b0, c0) = build_par(0);
+                let (b1, c1) = build_par(1);
+                ([b0, b1], [c0, c1])
+            })
+            .unzip();
+        let unique_pairs: Vec<(usize, usize)> =
+            (0..nc).flat_map(|ia| (ia..nc).map(move |ib| (ia, ib))).collect();
+        let core_j_channels = use_gemm.then(|| CoreJChannels::build(cs, &unique_pairs));
+        Self { x_tilde_ph, c_ph_ccvv, unique_pairs, core_j_channels, use_gemm }
+    }
 
-    // Precompute compact parity+triangle-blocked PH operators `x_tilde_ph` and `c_ph_ccvv`
-    let ph_size = nc * nv;
-    let (x_tilde_ph, c_ph_ccvv): (Vec<[PhBlock; 2]>, Vec<[Mat<f64>; 2]>) = (0..=cs.k_max)
-        .into_par_iter()
-        .map(|k| {
-            let inv_2k1 = 1.0 / ((2 * k + 1) as f64);
-            let build_par = |par: usize| -> (PhBlock, Mat<f64>) {
-                let mut rows = Vec::new();
-                let mut row_of = vec![usize::MAX; ph_size];
-                for ia in 0..nc {
-                    let a = cs.core_indices[ia];
-                    let ja = cs.orbs[a].j;
-                    let la = cs.orbs[a].l;
-                    for im in 0..nv {
-                        let m = cs.virt_indices[im];
-                        if (la + cs.orbs[m].l) % 2 != par {
-                            continue;
-                        }
-                        let jm = cs.orbs[m].j;
-                        if (k as f64) < (jm - ja).abs() - 1.0e-9 || (k as f64) > jm + ja + 1.0e-9 {
-                            continue;
-                        }
-                        row_of[ia * nv + im] = rows.len();
-                        rows.push((ia, im));
-                    }
-                }
-                let na = rows.len();
-                let mut mat = Mat::<f64>::zeros(na, na);
-                let mut c_mat = Mat::<f64>::zeros(na, na);
-                for (r_idx, &(ia, im)) in rows.iter().enumerate() {
-                    let a = cs.core_indices[ia];
-                    let m = cs.virt_indices[im];
-                    let ph_r = phase_f(cs.orbs[a].j + cs.orbs[m].j + (k as f64) + 1.0) * inv_2k1;
-                    for (c_idx, &(ic, ir)) in rows.iter().enumerate() {
-                        let c = cs.core_indices[ic];
-                        let r = cs.virt_indices[ir];
-                        let ph_c =
-                            phase_f(cs.orbs[c].j + cs.orbs[r].j + (k as f64) + 1.0) * inv_2k1;
-                        let xt = cs.x_tilde_k(k, m, c, a, r);
-                        if xt != 0.0 {
-                            mat[(r_idx, c_idx)] = ph_c * xt;
-                        }
-                        // `C_PH[(d, s), (c, r)] = ph_d * ph_c * X_tilde_k(c, d; r, s)`
-                        let x_ccvv = cs.x_tilde_k(k, c, a, r, m);
-                        if x_ccvv != 0.0 {
-                            c_mat[(r_idx, c_idx)] = ph_r * ph_c * x_ccvv;
-                        }
-                    }
-                }
-                (PhBlock { rows, row_of, mat }, c_mat)
-            };
-            let (b0, c0) = build_par(0);
-            let (b1, c1) = build_par(1);
-            ([b0, b1], [c0, c1])
-        })
-        .unzip();
+    /// Evaluate raw pre-denominator closed-shell CCSD right-hand sides `(rhs_1, rhs_2)` before
+    /// adding the orbital energy diagonal `(eps_m - eps_a) t1` and `(eps_m + eps_n - eps_a - eps_b) t2`.
+    fn ccsd_core_rhs(
+        &self,
+        cs: &CoulombSpace,
+        t1: &[f64],
+        t2: &DoublesTensor,
+        t2_tilde: &DoublesTensor,
+    ) -> (Vec<f64>, DoublesTensor) {
+        let nc = cs.core_indices.len();
+        let nv = cs.virt_indices.len();
+        let k_coul_max = cs.max_coulomb_multipole();
+        let t1_coul = T1CoulombFactors::build(cs, t1);
+        let (f_ar, f_mr_bar, f_ca_bar) = build_one_body_hbar(cs, &t1_coul, t1, t2_tilde);
 
-    let mut t2_tilde = build_core_t2_tilde(cs, &t2);
-    let mut final_res = 1.0_f64;
-    let mut iters_done = 0usize;
-    let mut diis = DiisMixer::new(6);
-    let k_coul_max = cs.max_coulomb_multipole();
-    let unique_pairs: Vec<(usize, usize)> =
-        (0..nc).flat_map(|ia| (ia..nc).map(move |ib| (ia, ib))).collect();
-    let core_j_channels = use_gemm.then(|| CoreJChannels::build(cs, &unique_pairs));
-
-    for iter in 0..cfg.max_iters {
-        iters_done = iter + 1;
-
-        let t1_coul = T1CoulombFactors::build(cs, &t1);
-        let (f_ar, f_mr_bar, f_ca_bar) = build_one_body_hbar(cs, &t1_coul, &t1, &t2_tilde);
-
-        // 1. Update core singles `t1_new[ia, im]` using T1-transformed `S_1 + S_2 + S_3 + T2*F_ar`
-        let t1_new_by_a: Vec<(usize, Vec<(usize, f64)>)> = (0..nc)
+        // 1. Singles residual `R_1[ia, im]`.
+        let r1_by_a: Vec<(usize, Vec<(usize, f64)>)> = (0..nc)
             .into_par_iter()
             .map(|ia| {
                 let a = cs.core_indices[ia];
@@ -570,9 +532,9 @@ pub(super) fn solve_ccsd_core_impl(
                 };
                 let mut rhs_m = vec![0.0; vm_list.len()];
 
-                // 1a. All T1, T1^2, T1^3 terms collapsed into `eval_f_t1_pair(m, a)` + `sum_{c,r} t2_tilde(0; ac, mr) F_cr`
+                // 1a. All T1, T1^2, T1^3 terms + `sum_{c,r} t2_tilde(0; ac, mr) F_cr`
                 for (loc_m, &(pm, m)) in vm_list.iter().enumerate() {
-                    let mut acc = eval_f_t1_pair(cs, &t1_coul, &t1, m, a);
+                    let mut acc = eval_f_t1_pair(cs, &t1_coul, t1, m, a);
                     for ic in 0..nc {
                         let c = cs.core_indices[ic];
                         let oc = &cs.orbs[c];
@@ -590,8 +552,7 @@ pub(super) fn solve_ccsd_core_impl(
                     rhs_m[loc_m] += acc;
                 }
 
-                // 1b. T1-dressed S_2 (`+1/2 sum_{b, r, s} <m_tilde b || r s> t2_tilde_{rs}^{ab}`):
-                //     automatically includes `-sum_c t_m^c F_{ca}^{(T_2)}`!
+                // 1b. T1-dressed S_2 (`+1/2 sum_{b, r, s} <m_tilde b || r s> t2_tilde_{rs}^{ab}`)
                 for ch in cs.channels() {
                     let k = ch / 2;
                     let rk = cs.rank_ch(ch);
@@ -679,8 +640,7 @@ pub(super) fn solve_ccsd_core_impl(
                     }
                 }
 
-                // 1c. T1-dressed S_3 (`-1/2 sum_{b, c, r} <b c || a_tilde r> t2_tilde_{mr}^{bc}`):
-                //     automatically includes `+sum_s t_s^a F_{ms}^{(T_2)}`!
+                // 1c. T1-dressed S_3 (`-1/2 sum_{b, c, r} <b c || a_tilde r> t2_tilde_{mr}^{bc}`)
                 for ib in 0..nc {
                     let b = cs.core_indices[ib];
                     let jb = cs.orbs[b].j;
@@ -708,17 +668,15 @@ pub(super) fn solve_ccsd_core_impl(
                 let updates: Vec<(usize, f64)> = vm_list
                     .iter()
                     .enumerate()
-                    .map(|(loc_m, &(pm, m))| {
-                        (pm, rhs_m[loc_m] / (oa.energy_au - cs.orbs[m].energy_au))
-                    })
+                    .map(|(loc_m, &(pm, _))| (pm, rhs_m[loc_m]))
                     .collect();
                 (ia, updates)
             })
             .collect();
-        let mut t1_new = vec![0.0; nc * nv];
-        for (ia, updates) in t1_new_by_a {
+        let mut r1 = vec![0.0; nc * nv];
+        for (ia, updates) in r1_by_a {
             for (pm, val) in updates {
-                t1_new[ia * nv + pm] = val;
+                r1[ia * nv + pm] = val;
             }
         }
 
@@ -726,11 +684,11 @@ pub(super) fn solve_ccsd_core_impl(
         let (w_ph_core, t_mats) = build_dressed_ph_blocks(
             cs,
             &t1_coul,
-            &x_tilde_ph,
-            &c_ph_ccvv,
-            &t2_tilde,
+            &self.x_tilde_ph,
+            &self.c_ph_ccvv,
+            t2_tilde,
             0.5,
-            use_gemm,
+            self.use_gemm,
         );
         let ph1_by_k: Vec<[Mat<f64>; 2]> = (0..=cs.k_max)
             .into_par_iter()
@@ -742,10 +700,13 @@ pub(super) fn solve_ccsd_core_impl(
             })
             .collect();
 
-        // 3. Update core doubles `t2_new[k, ia, ib, im, in_]` in parallel over `ia <= ib`
-        let ladders_j =
-            core_j_channels.as_ref().map(|channels| channels.compute_ladders_j(cs, &t1_coul, &t2));
-        let pair_updates: Vec<(usize, usize, Vec<f64>)> = unique_pairs
+        // 3. Doubles residual `R_2[k, ia, ib, im, in_]` in parallel over `ia <= ib`
+        let ladders_j = self
+            .core_j_channels
+            .as_ref()
+            .map(|channels| channels.compute_ladders_j(cs, &t1_coul, t2));
+        let pair_updates: Vec<(usize, usize, Vec<f64>)> = self
+            .unique_pairs
             .par_iter()
             .enumerate()
             .map(|(ab_idx, &(ia, ib))| {
@@ -756,7 +717,7 @@ pub(super) fn solve_ccsd_core_impl(
                 let par_ab = (oa.l + ob.l) % 2;
 
                 let (pp_k, hh_k) = if let (Some(channels), Some(ladders)) =
-                    (core_j_channels.as_ref(), ladders_j.as_ref())
+                    (self.core_j_channels.as_ref(), ladders_j.as_ref())
                 {
                     let ja_i = channels.orb_j_idx[a];
                     let jb_i = channels.orb_j_idx[b];
@@ -798,19 +759,17 @@ pub(super) fn solve_ccsd_core_impl(
                     }
                     (ladder_k, None)
                 } else {
-                    // T1-dressed PP ladder + Z_cd_J(c, d; a, b) = sum_{r,s} V_J(cd; rs) t2_J(rs; ab)
                     let (pp_k, z_cd_by_j) =
                         compute_pp_ladder_and_z_cd(cs, &t1_coul, a, b, |k, ir, is_| {
                             t2.get(k, ia, ib, ir, is_)
                         });
-                    // T1-dressed HH ladder + nonlinear Z_cd_J
                     let hh_k = compute_hh_ladder_general(
                         cs,
                         oa.j,
                         oa.l,
                         ob.j,
                         ob.l,
-                        &t2,
+                        t2,
                         |k, c, d| t1_coul.x_k(k, c, d, a, b),
                         Some(&z_cd_by_j),
                     );
@@ -830,24 +789,21 @@ pub(super) fn solve_ccsd_core_impl(
                             continue;
                         }
                         let vr_n = cs.virt_pos_by_kap.get(&on.kappa);
-                        let denom = oa.energy_au + ob.energy_au - om.energy_au - on.energy_au;
                         let row_am = ia * nv + im;
                         let col_bn = ib * nv + in_;
                         for k in 0..=cs.k_max {
-                            let r_c = x_tilde_ph[k][par_am].row_of[row_am];
-                            let c_c = x_tilde_ph[k][par_am].row_of[col_bn];
+                            let r_c = self.x_tilde_ph[k][par_am].row_of[row_am];
+                            let c_c = self.x_tilde_ph[k][par_am].row_of[col_bn];
                             if r_c == usize::MAX || c_c == usize::MAX {
                                 continue;
                             }
                             let idx = (k * nv + im) * nv + in_;
-                            // T1-dressed driving X_k^{T1}(m, n; a, b) includes ALL T1, T1^2, T1^3, T1^4!
                             let mut rhs = t1_coul.x_k(k, m, n, a, b)
                                 + pp_k[idx]
                                 + hh_k.as_ref().map_or(0.0, |h| h[idx])
                                 + ph1_by_k[k][par_am][(r_c, c_c)]
                                 + ph1_by_k[k][par_am][(c_c, r_c)];
 
-                            // External-leg 1-body F_bar insertions (preserve k identically!)
                             if let Some(list_m) = vr_m {
                                 for &(ir, _) in list_m {
                                     let fmr = f_mr_bar[im * nv + ir];
@@ -874,7 +830,7 @@ pub(super) fn solve_ccsd_core_impl(
                                     rhs -= fcb * t2.get(k, ia, ic, im, in_);
                                 }
                             }
-                            blk[idx] = rhs / denom;
+                            blk[idx] = rhs;
                         }
                     }
                 }
@@ -882,15 +838,260 @@ pub(super) fn solve_ccsd_core_impl(
             })
             .collect();
 
-        let mut t2_new = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
+        let mut r2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
         for (ia, ib, blk) in pair_updates {
             for k in 0..=cs.k_max {
                 for im in 0..nv {
                     for in_ in 0..nv {
-                        let new_val = blk[(k * nv + im) * nv + in_];
-                        t2_new.set(k, ia, ib, im, in_, new_val);
+                        let val = blk[(k * nv + im) * nv + in_];
+                        r2.set(k, ia, ib, im, in_, val);
                         if ia != ib {
-                            t2_new.set(k, ib, ia, in_, im, new_val);
+                            r2.set(k, ib, ia, in_, im, val);
+                        }
+                    }
+                }
+            }
+        }
+        (r1, r2)
+    }
+
+    /// Evaluate exact pre-denominator closed-shell CCSD residuals `(R_1, R_2)` where
+    /// `R_1[ia, im] = <Phi_a^m | e^{-T} H_N e^T | 0>` and
+    /// `R_2[k, ia, ib, im, in_] = <Phi_{ab}^{mn} | e^{-T} H_N e^T | 0>_k`.
+    pub(in crate::dcb) fn ccsd_core_residual(
+        &self,
+        cs: &CoulombSpace,
+        t1: &[f64],
+        t2: &DoublesTensor,
+        t2_tilde: &DoublesTensor,
+    ) -> (Vec<f64>, DoublesTensor) {
+        let nc = cs.core_indices.len();
+        let nv = cs.virt_indices.len();
+        let (mut r1, rhs2) = self.ccsd_core_rhs(cs, t1, t2, t2_tilde);
+        for ia in 0..nc {
+            let oa = &cs.orbs[cs.core_indices[ia]];
+            for im in 0..nv {
+                let om = &cs.orbs[cs.virt_indices[im]];
+                if om.kappa == oa.kappa {
+                    let idx = ia * nv + im;
+                    r1[idx] += (om.energy_au - oa.energy_au) * t1[idx];
+                }
+            }
+        }
+        let mut r2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
+        for ia in 0..nc {
+            let ea = cs.orbs[cs.core_indices[ia]].energy_au;
+            for ib in ia..nc {
+                let eb = cs.orbs[cs.core_indices[ib]].energy_au;
+                for im in 0..nv {
+                    let em = cs.orbs[cs.virt_indices[im]].energy_au;
+                    for in_ in 0..nv {
+                        let en = cs.orbs[cs.virt_indices[in_]].energy_au;
+                        let delta_e = em + en - ea - eb;
+                        for k in 0..=cs.k_max {
+                            let val =
+                                rhs2.get(k, ia, ib, im, in_) + delta_e * t2.get(k, ia, ib, im, in_);
+                            r2.set(k, ia, ib, im, in_, val);
+                            if ia != ib {
+                                r2.set(k, ib, ia, in_, im, val);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        (r1, r2)
+    }
+
+    /// Build a complete `CcsdCore` (with all `H_bar` intermediates and `e_corr_core_au`) from
+    /// arbitrary `(t1, t2)` amplitudes, reusing this workspace's `x_tilde_ph` and `c_ph_ccvv`.
+    pub(in crate::dcb) fn build_ccsd_core_from_amplitudes(
+        &self,
+        cs: &CoulombSpace,
+        t1: Vec<f64>,
+        t2: DoublesTensor,
+        iterations: usize,
+        final_residual: f64,
+        tol: f64,
+    ) -> CcsdCore {
+        let t2_tilde = build_core_t2_tilde(cs, &t2);
+        let t1_coul = T1CoulombFactors::build(cs, &t1);
+        let (f_ar, f_mr_bar, f_ca_bar) = build_one_body_hbar(cs, &t1_coul, &t1, &t2_tilde);
+        let (w_ph_bar, _) = build_dressed_ph_blocks(
+            cs,
+            &t1_coul,
+            &self.x_tilde_ph,
+            &self.c_ph_ccvv,
+            &t2_tilde,
+            1.0,
+            self.use_gemm,
+        );
+        let e_corr = compute_ccsd_core_energy(cs, &t1, &t2_tilde, &f_ar);
+        CcsdCore {
+            core: LccsdCore {
+                t1,
+                t2,
+                t2_tilde,
+                x_tilde_ph: self.x_tilde_ph.clone(),
+                iterations,
+                final_residual,
+            },
+            hbar: CcsdHBar {
+                reference_key: cs.reference_key(),
+                convergence_tolerance: tol,
+                f_ar,
+                f_mr_bar,
+                f_ca_bar,
+                w_ph_bar,
+                t1_coul,
+            },
+            e_corr_core_au: e_corr,
+        }
+    }
+}
+
+/// Exact closed-core CCSD correlation energy from `(t1, t2_tilde, f_ar)`.
+fn compute_ccsd_core_energy(
+    cs: &CoulombSpace,
+    t1: &[f64],
+    t2_tilde: &DoublesTensor,
+    f_ar: &[f64],
+) -> f64 {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let mut e_corr = 0.0_f64;
+    for ia in 0..nc {
+        let a = cs.core_indices[ia];
+        let two_ja_p1 = 2.0 * cs.orbs[a].j + 1.0;
+        for im in 0..nv {
+            let tma = t1[ia * nv + im];
+            if tma != 0.0 {
+                e_corr += 0.5 * two_ja_p1 * f_ar[ia * nv + im] * tma;
+            }
+        }
+        for ib in 0..nc {
+            let b = cs.core_indices[ib];
+            for im in 0..nv {
+                let m = cs.virt_indices[im];
+                for in_ in 0..nv {
+                    let n = cs.virt_indices[in_];
+                    for k in 0..=cs.k_max {
+                        let tt = t2_tilde.get(k, ia, ib, im, in_);
+                        if tt != 0.0 {
+                            e_corr += 0.5 * cs.x_k(k, m, n, a, b) * tt / ((2 * k + 1) as f64);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    e_corr
+}
+
+/// Solve the full nonlinear closed-core relativistic CCSD equations
+/// `<Phi | e^{-T} H_N e^T | 0> = 0` (`T = T_1 + T_2`) in spherical-tensor Pandya dual-scheme
+/// using the $T_1$-transformed low-rank Coulomb representation $\tilde{H} = e^{-T_1} H_N e^{T_1}$,
+/// returning both the converged amplitudes and the $\bar{H} = e^{-T} H_N e^T$ intermediates for EA-CCSD / `CCSDvT`.
+pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
+    solve_ccsd_core_with_guess(cs, cfg, None)
+}
+
+#[doc(hidden)]
+pub fn solve_ccsd_core_with_guess(
+    cs: &CoulombSpace,
+    cfg: &LccsdConfig,
+    guess: Option<&CcsdCore>,
+) -> CcsdCore {
+    let use_gemm = should_use_gemm_batching(cs);
+    solve_ccsd_core_impl(cs, cfg, guess, use_gemm)
+}
+
+pub(super) fn solve_ccsd_core_impl(
+    cs: &CoulombSpace,
+    cfg: &LccsdConfig,
+    guess: Option<&CcsdCore>,
+    use_gemm: bool,
+) -> CcsdCore {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let (mut t1, mut t2) = match guess {
+        Some(g)
+            if g.core.t1.len() == nc * nv
+                && g.core.t2.data.len() == (cs.k_max + 1) * nc * nc * nv * nv =>
+        {
+            (g.core.t1.clone(), g.core.t2.clone())
+        }
+        _ => {
+            let mut t2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
+            // Initialize t2^{(1)} = X_k(mn; ab) / (ea + eb - em - en)
+            for ia in 0..nc {
+                let a = cs.core_indices[ia];
+                let ea = cs.orbs[a].energy_au;
+                for ib in 0..nc {
+                    let b = cs.core_indices[ib];
+                    let eb = cs.orbs[b].energy_au;
+                    for im in 0..nv {
+                        let m = cs.virt_indices[im];
+                        let em = cs.orbs[m].energy_au;
+                        for in_ in 0..nv {
+                            let n = cs.virt_indices[in_];
+                            let en = cs.orbs[n].energy_au;
+                            let denom = ea + eb - em - en;
+                            for k in 0..=cs.k_max {
+                                let x = cs.x_k(k, m, n, a, b);
+                                if x != 0.0 {
+                                    t2.set(k, ia, ib, im, in_, x / denom);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            (vec![0.0; nc * nv], t2)
+        }
+    };
+
+    let ws = CcsdCoreWorkspace::with_gemm(cs, use_gemm);
+    let mut t2_tilde = build_core_t2_tilde(cs, &t2);
+    let mut final_res = 1.0_f64;
+    let mut iters_done = 0usize;
+    let mut diis = DiisMixer::new(6);
+
+    for iter in 0..cfg.max_iters {
+        iters_done = iter + 1;
+
+        let (rhs1, rhs2) = ws.ccsd_core_rhs(cs, &t1, &t2, &t2_tilde);
+
+        let mut t1_new = vec![0.0; nc * nv];
+        for ia in 0..nc {
+            let oa = &cs.orbs[cs.core_indices[ia]];
+            let ea = oa.energy_au;
+            for im in 0..nv {
+                let om = &cs.orbs[cs.virt_indices[im]];
+                if om.kappa == oa.kappa {
+                    let idx = ia * nv + im;
+                    t1_new[idx] = rhs1[idx] / (ea - om.energy_au);
+                }
+            }
+        }
+        let mut t2_new = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
+        for ia in 0..nc {
+            let ea = cs.orbs[cs.core_indices[ia]].energy_au;
+            for ib in ia..nc {
+                let eb = cs.orbs[cs.core_indices[ib]].energy_au;
+                for im in 0..nv {
+                    let em = cs.orbs[cs.virt_indices[im]].energy_au;
+                    for in_ in 0..nv {
+                        let en = cs.orbs[cs.virt_indices[in_]].energy_au;
+                        let denom = ea + eb - em - en;
+                        for k in 0..=cs.k_max {
+                            let val = rhs2.get(k, ia, ib, im, in_) / denom;
+                            if val != 0.0 {
+                                t2_new.set(k, ia, ib, im, in_, val);
+                                if ia != ib {
+                                    t2_new.set(k, ib, ia, in_, im, val);
+                                }
+                            }
                         }
                     }
                 }
@@ -926,62 +1127,7 @@ pub(super) fn solve_ccsd_core_impl(
         }
     }
 
-    // Build final converged H_bar intermediates (with full `1.0 * T_2` in `w_ph_bar` for EA-CCSD!)
-    let t1_coul = T1CoulombFactors::build(cs, &t1);
-    let (f_ar, f_mr_bar, f_ca_bar) = build_one_body_hbar(cs, &t1_coul, &t1, &t2_tilde);
-    let (w_ph_bar, _) =
-        build_dressed_ph_blocks(cs, &t1_coul, &x_tilde_ph, &c_ph_ccvv, &t2_tilde, 1.0, use_gemm);
-
-    // Exact closed-core CCSD correlation energy:
-    //   E_corr = 1/2 sum_{k, a, b, m, n} X_k(m, n; a, b) t2_tilde(k, a, b, m, n) / (2k + 1)
-    //          + 1/2 sum_{a, m} (2 j_a + 1) f_ar[a, m] t1[a, m]
-    let mut e_corr = 0.0_f64;
-    for ia in 0..nc {
-        let a = cs.core_indices[ia];
-        let two_ja_p1 = 2.0 * cs.orbs[a].j + 1.0;
-        for im in 0..nv {
-            let tma = t1[ia * nv + im];
-            if tma != 0.0 {
-                e_corr += 0.5 * two_ja_p1 * f_ar[ia * nv + im] * tma;
-            }
-        }
-        for ib in 0..nc {
-            let b = cs.core_indices[ib];
-            for im in 0..nv {
-                let m = cs.virt_indices[im];
-                for in_ in 0..nv {
-                    let n = cs.virt_indices[in_];
-                    for k in 0..=cs.k_max {
-                        let tt = t2_tilde.get(k, ia, ib, im, in_);
-                        if tt != 0.0 {
-                            e_corr += 0.5 * cs.x_k(k, m, n, a, b) * tt / ((2 * k + 1) as f64);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    CcsdCore {
-        core: LccsdCore {
-            t1,
-            t2,
-            t2_tilde,
-            x_tilde_ph,
-            iterations: iters_done,
-            final_residual: final_res,
-        },
-        hbar: CcsdHBar {
-            reference_key: cs.reference_key(),
-            convergence_tolerance: cfg.tol,
-            f_ar,
-            f_mr_bar,
-            f_ca_bar,
-            w_ph_bar,
-            t1_coul,
-        },
-        e_corr_core_au: e_corr,
-    }
+    ws.build_ccsd_core_from_amplitudes(cs, t1, t2, iters_done, final_res, cfg.tol)
 }
 
 impl CcsdCore {

@@ -12,15 +12,15 @@
       "status": "pass",
       "reference": 7.92,
       "s_ref": 0.08,
-      "calc": 7.903537769023247,
+      "calc": 7.971851445455215,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0164622,
-      "r": 0.205778
+      "absolute_miss": 0.0518514,
+      "r": 0.648143
     },
     {
       "id": "ba+.lifetime.6p_3_2.andra1973.via_dutta2016",
@@ -33,15 +33,15 @@
       "status": "pass",
       "reference": 6.21,
       "s_ref": 0.06,
-      "calc": 6.292230062845636,
+      "calc": 6.3443765997234385,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0822301,
-      "r": 1.3705
+      "absolute_miss": 0.134377,
+      "r": 2.23961
     },
     {
       "id": "ba+.lifetime.6p_3_2.pinnington1995.via_kurz2008",
@@ -54,15 +54,15 @@
       "status": "pass",
       "reference": 6.32,
       "s_ref": 0.1,
-      "calc": 6.292230062845636,
+      "calc": 6.3443765997234385,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0277699,
-      "r": 0.277699
+      "absolute_miss": 0.0243766,
+      "r": 0.243766
     },
     {
       "id": "ba138+.branching_ratio.5d_5_2-5d_3_2.auchter2014",
@@ -75,15 +75,15 @@
       "status": "pass",
       "reference": 0.154,
       "s_ref": 0.025,
-      "calc": 0.12301842039947966,
+      "calc": 0.12552057327362323,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0309816,
-      "r": 1.23926
+      "absolute_miss": 0.0284794,
+      "r": 1.13918
     },
     {
       "id": "ba138+.branching_ratio.5d_5_2-6s_1_2.auchter2014",
@@ -96,15 +96,15 @@
       "status": "pass",
       "reference": 0.846,
       "s_ref": 0.02532,
-      "calc": 0.8769815796005205,
+      "calc": 0.8744794267263767,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0309816,
-      "r": 1.2236
+      "absolute_miss": 0.0284794,
+      "r": 1.12478
     },
     {
       "id": "ba138+.branching_ratio.6p_1_2-5d_3_2.demunshi2015",
@@ -117,15 +117,15 @@
       "status": "fail",
       "reference": 0.2696,
       "s_ref": 0.0004,
-      "calc": 0.26603680760791865,
+      "calc": 0.26708866837183465,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00356319,
-      "r": 8.90798
+      "absolute_miss": 0.00251133,
+      "r": 6.27833
     },
     {
       "id": "ba138+.branching_ratio.6p_1_2-6s_1_2.demunshi2015",
@@ -138,15 +138,15 @@
       "status": "fail",
       "reference": 0.7304,
       "s_ref": 0.0004,
-      "calc": 0.7339631923920813,
+      "calc": 0.7329113316281655,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00356319,
-      "r": 8.90798
+      "absolute_miss": 0.00251133,
+      "r": 6.27833
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.dutta2016",
@@ -159,15 +159,15 @@
       "status": "pass",
       "reference": 0.02862,
       "s_ref": 0.00017,
-      "calc": 0.028121888293986316,
+      "calc": 0.02820625742810499,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000498112,
-      "r": 2.93007
+      "absolute_miss": 0.000413743,
+      "r": 2.43378
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.kurz2008",
@@ -180,15 +180,15 @@
       "status": "pass",
       "reference": 0.029,
       "s_ref": 0.0015,
-      "calc": 0.028121888293986316,
+      "calc": 0.02820625742810499,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.000878112,
-      "r": 0.585408
+      "absolute_miss": 0.000793743,
+      "r": 0.529162
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_3_2.zhang2020",
@@ -201,15 +201,15 @@
       "status": "fail",
       "reference": 0.028031,
       "s_ref": 0.000023,
-      "calc": 0.028121888293986316,
+      "calc": 0.02820625742810499,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0000908883,
-      "r": 3.95166
+      "absolute_miss": 0.000175257,
+      "r": 7.61989
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.dutta2016",
@@ -219,18 +219,18 @@
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.2333,
       "s_ref": 0.0015,
-      "calc": 0.22839349916129267,
+      "calc": 0.22953142584256814,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0049065,
-      "r": 3.271
+      "absolute_miss": 0.00376857,
+      "r": 2.51238
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.kurz2008",
@@ -243,15 +243,15 @@
       "status": "pass",
       "reference": 0.215,
       "s_ref": 0.0064,
-      "calc": 0.22839349916129267,
+      "calc": 0.22953142584256814,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0133935,
-      "r": 2.09273
+      "absolute_miss": 0.0145314,
+      "r": 2.27054
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-5d_5_2.zhang2020",
@@ -264,15 +264,15 @@
       "status": "fail",
       "reference": 0.230253,
       "s_ref": 0.000062,
-      "calc": 0.22839349916129267,
+      "calc": 0.22953142584256814,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0018595,
-      "r": 29.9919
+      "absolute_miss": 0.000721574,
+      "r": 11.6383
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.dutta2016",
@@ -282,18 +282,18 @@
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 0.738,
       "s_ref": 0.0017,
-      "calc": 0.7434846122794934,
+      "calc": 0.7422623164631655,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00548461,
-      "r": 3.22624
+      "absolute_miss": 0.00426232,
+      "r": 2.50724
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.kurz2008",
@@ -306,15 +306,15 @@
       "status": "pass",
       "reference": 0.756,
       "s_ref": 0.046,
-      "calc": 0.7434846122794934,
+      "calc": 0.7422623164631655,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0125154,
-      "r": 0.272074
+      "absolute_miss": 0.0137377,
+      "r": 0.298645
     },
     {
       "id": "ba138+.branching_ratio.6p_3_2-6s_1_2.zhang2020",
@@ -327,15 +327,15 @@
       "status": "fail",
       "reference": 0.741717,
       "s_ref": 0.000071,
-      "calc": 0.7434846122794934,
+      "calc": 0.7422623164631655,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00176761,
-      "r": 24.8959
+      "absolute_miss": 0.000545316,
+      "r": 7.68051
     },
     {
       "id": "ba138+.lifetime.6p_3_2.zhang2020",
@@ -348,15 +348,15 @@
       "status": "fail",
       "reference": 6.2615,
       "s_ref": 0.0072,
-      "calc": 6.292230062845636,
+      "calc": 6.3443765997234385,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0307301,
-      "r": 4.26806
+      "absolute_miss": 0.0828766,
+      "r": 11.5106
     },
     {
       "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.dutta2016",
@@ -369,15 +369,15 @@
       "status": "fail",
       "reference": 1.3517,
       "s_ref": 0.0077,
-      "calc": 1.4127861065492644,
+      "calc": 1.4060103284293628,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0610861,
-      "r": 7.93326
+      "absolute_miss": 0.0543103,
+      "r": 7.05329
     },
     {
       "id": "ba138+.reduced_e1.5d_3_2-6p_3_2.zhang2020",
@@ -390,15 +390,15 @@
       "status": "fail",
       "reference": 1.33199,
       "s_ref": 0.00096,
-      "calc": 1.4127861065492644,
+      "calc": 1.4060103284293628,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0807961,
-      "r": 84.1626
+      "absolute_miss": 0.0740203,
+      "r": 77.1045
     },
     {
       "id": "ba138+.reduced_e1.6s_1_2-6p_3_2.dutta2016",
@@ -411,15 +411,15 @@
       "status": "fail",
       "reference": 4.709,
       "s_ref": 0.033,
-      "calc": 4.8513477424739895,
+      "calc": 4.833851634173254,
       "method": [
-        "ea_eom_ccsd",
-        "ea_ccsd_response"
+        "ea_eom_ccsdt",
+        "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.142348,
-      "r": 4.31357
+      "absolute_miss": 0.124852,
+      "r": 3.78338
     }
   ]
 }

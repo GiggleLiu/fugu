@@ -21,10 +21,10 @@ use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::par::*;
 
-/// Standard DEA partial-wave FNO correlation pyramid: full `n_virt` on valence waves (`l <= 2`),
+/// Standard partial-wave FNO correlation pyramid: full `n_virt` on valence waves (`l <= 2`),
 /// capped at `min(n_virt, 4)` for `f`-waves (`l = 3`) and `min(n_virt, 2)` for `g`-waves and higher
 /// (`l >= 4`).
-pub(in crate::dcb) fn dea_partial_wave_pyramid_caps(
+pub(in crate::dcb) fn partial_wave_pyramid_caps(
     l_max: usize,
     n_virt: usize,
 ) -> BTreeMap<usize, usize> {
@@ -60,6 +60,9 @@ pub struct FnoConfig {
     /// Minimum secondary natural orbitals kept per `kappa` beyond `n_frozen` even when
     /// `n_frozen` approaches or exceeds `n_virt_keep_per_kappa` (default `0`).
     pub min_secondary_per_kappa: usize,
+    /// Optional per-angular-momentum override for `min_secondary_per_kappa` (e.g. keep `2`
+    /// secondary orbitals on `l <= 2` while keeping `0` on `f/g` so pyramid caps stay strict).
+    pub min_secondary_by_l: BTreeMap<usize, usize>,
     /// Number of lowest canonical virtual orbitals per `kappa` frozen unmixed (typically `ord + 1`
     /// for each target valence state `(kappa, ord)`).
     pub frozen_valence_by_kappa: BTreeMap<i32, usize>,
@@ -74,6 +77,14 @@ pub struct FnoConfig {
     /// Optional per-`kappa` property-response virtual 1-RDMs (e.g. first-order M1/E2 hyperfine
     /// response) added to the FNO density matrix so short-range property virtuals are retained.
     pub extra_virtual_rdms: Vec<(f64, BTreeMap<i32, Mat<f64>>)>,
+    /// Named operator-response virtual 1-RDMs used to augment the orthogonal complement
+    /// `Q_el = I - P_el` without displacing the protected leading electronic NOs.
+    pub response_aug_rdms: Vec<(String, BTreeMap<i32, Mat<f64>>)>,
+    /// Maximum number of orthogonal-complement operator-response NOs appended per `kappa`
+    /// (clamped to `n_kept_sec / 2` so at least half of secondary NOs stay pure electronic).
+    pub response_aug_max_per_kappa: usize,
+    /// Optional per-angular-momentum override for `response_aug_max_per_kappa`.
+    pub response_aug_max_by_l: BTreeMap<usize, usize>,
     /// If true, normalize `D_core` and each `D_val(v)` by their total trace across all virtual
     /// channels before combining with `core_weight` and `valence_weight`. This prevents heavy
     /// multi-shell cores from starving diffuse valence polarization orbitals.
@@ -98,11 +109,15 @@ impl Default for FnoConfig {
             occ_threshold: None,
             min_fno_per_kappa: 4,
             min_secondary_per_kappa: 0,
+            min_secondary_by_l: BTreeMap::new(),
             frozen_valence_by_kappa: BTreeMap::new(),
             valence_states: Vec::new(),
             core_weight: 0.25,
             valence_weight: 0.75,
             extra_virtual_rdms: Vec::new(),
+            response_aug_rdms: Vec::new(),
+            response_aug_max_per_kappa: 0,
+            response_aug_max_by_l: BTreeMap::new(),
             normalize_components: true,
             core_min_energy_au: None,
             kernel_rank_tol: 1.0e-10,
@@ -156,6 +171,9 @@ pub struct FnoChannelReport {
     pub core_rdm_trace: f64,
     /// Per-sublevel trace of the unnormalized averaged valence MP2 1-RDM on the full channel.
     pub valence_rdm_trace: f64,
+    /// Omitted secondary trace fraction `1 - Tr(P_sec D_{O,sec}) / Tr(D_{O,sec})` per named
+    /// operator in `FnoConfig::response_aug_rdms`.
+    pub operator_omitted_trace: BTreeMap<String, f64>,
 }
 
 /// Output of FNO basis construction: the semi-canonical compressed [`CoulombSpace`],
@@ -620,6 +638,31 @@ pub fn operator_response_virtual_rdms(
     val_targets: &[(i32, usize)],
     frozen_by_kap: &BTreeMap<i32, usize>,
 ) -> (BTreeMap<i32, Mat<f64>>, BTreeMap<i32, Mat<f64>>) {
+    operator_response_virtual_rdms_impl(cs, reduced, val_targets, frozen_by_kap, false)
+}
+
+/// Variant of [`operator_response_virtual_rdms`] applying two-pass `(n, l)` multiplet
+/// normalization and the non-ultra-relativistic virtual energy ceiling `0.5 * c^2`.
+pub fn operator_response_virtual_rdms_by_shell(
+    cs: &CoulombSpace,
+    reduced: &[f64],
+    val_targets: &[(i32, usize)],
+    frozen_by_kap: &BTreeMap<i32, usize>,
+) -> (BTreeMap<i32, Mat<f64>>, BTreeMap<i32, Mat<f64>>) {
+    operator_response_virtual_rdms_impl(cs, reduced, val_targets, frozen_by_kap, true)
+}
+
+fn operator_response_virtual_rdms_impl(
+    cs: &CoulombSpace,
+    reduced: &[f64],
+    val_targets: &[(i32, usize)],
+    frozen_by_kap: &BTreeMap<i32, usize>,
+    normalize_nl_shells: bool,
+) -> (BTreeMap<i32, Mat<f64>>, BTreeMap<i32, Mat<f64>>) {
+    // Non-ultra-relativistic no-pair ceiling (p <= m_e c, r >= lambda_C): retains all atomic
+    // core shells through Fr 1s while excluding nuclear-interior B-spline grid modes whose
+    // r^-3 quadrupole tail pollutes low-energy augmented FNO orbitals.
+    const MAX_RESPONSE_VIRT_ENERGY_AU: f64 = 0.5 * crate::constants::C_AU * crate::constants::C_AU;
     let n_orbs = cs.orbs.len();
     let mut d_core: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
     let mut d_val: BTreeMap<i32, Mat<f64>> = BTreeMap::new();
@@ -648,23 +691,64 @@ pub fn operator_response_virtual_rdms(
         let mut mc = Mat::<f64>::zeros(nv, nv);
         let mut mv = Mat::<f64>::zeros(nv, nv);
 
-        for &c in &cs.core_indices {
-            let ec = cs.orbs[c].energy_au;
-            let mut u = vec![0.0; nv];
-            let mut norm2 = 0.0;
-            for ia in nf..nv {
-                let a = v_ids[ia];
-                let mat_el = reduced[a * n_orbs + c];
-                if mat_el != 0.0 {
-                    let val = mat_el / (ec - cs.orbs[a].energy_au);
-                    u[ia] = val;
-                    norm2 += val * val;
+        if normalize_nl_shells {
+            // Two-pass (n, l) multiplet normalization so inner shells (e.g. 1s ~ Z^2) do not swamp
+            // outer shells while preserving exact NR spin-orbit doublet symmetry.
+            let mut core_vecs: Vec<(usize, usize, Vec<f64>)> = Vec::new();
+            let mut core_group_norm2: BTreeMap<(usize, usize), f64> = BTreeMap::new();
+            for &c in &cs.core_indices {
+                let oc = &cs.orbs[c];
+                let ec = oc.energy_au;
+                let mut u = vec![0.0; nv];
+                let mut norm2 = 0.0;
+                for ia in nf..nv {
+                    let a = v_ids[ia];
+                    let ea = cs.orbs[a].energy_au;
+                    if ea > MAX_RESPONSE_VIRT_ENERGY_AU {
+                        continue;
+                    }
+                    let mat_el = reduced[a * n_orbs + c];
+                    if mat_el != 0.0 {
+                        let val = mat_el / (ec - ea);
+                        u[ia] = val;
+                        norm2 += val * val;
+                    }
+                }
+                if norm2 > 1.0e-30 {
+                    *core_group_norm2.entry((oc.n, oc.l)).or_insert(0.0) += norm2;
+                    core_vecs.push((oc.n, oc.l, u));
                 }
             }
-            if norm2 > 0.0 {
-                for b in nf..nv {
-                    for a in nf..nv {
-                        mc[(a, b)] += u[a] * u[b];
+            for (n_c, l_c, u) in core_vecs {
+                let g_norm2 = core_group_norm2[&(n_c, l_c)];
+                if g_norm2 > 1.0e-30 {
+                    let inv = 1.0 / g_norm2;
+                    for b in nf..nv {
+                        for a in nf..nv {
+                            mc[(a, b)] += inv * u[a] * u[b];
+                        }
+                    }
+                }
+            }
+        } else {
+            for &c in &cs.core_indices {
+                let ec = cs.orbs[c].energy_au;
+                let mut u = vec![0.0; nv];
+                let mut norm2 = 0.0;
+                for ia in nf..nv {
+                    let a = v_ids[ia];
+                    let mat_el = reduced[a * n_orbs + c];
+                    if mat_el != 0.0 {
+                        let val = mat_el / (ec - cs.orbs[a].energy_au);
+                        u[ia] = val;
+                        norm2 += val * val;
+                    }
+                }
+                if norm2 > 0.0 {
+                    for b in nf..nv {
+                        for a in nf..nv {
+                            mc[(a, b)] += u[a] * u[b];
+                        }
                     }
                 }
             }
@@ -690,9 +774,13 @@ pub fn operator_response_virtual_rdms(
             let mut norm2 = 0.0;
             for ia in nf..nv {
                 let a = v_ids[ia];
+                let ea = cs.orbs[a].energy_au;
+                if normalize_nl_shells && ea > MAX_RESPONSE_VIRT_ENERGY_AU {
+                    continue;
+                }
                 let mat_el = reduced[a * n_orbs + v];
                 if mat_el != 0.0 {
-                    let de = ev - cs.orbs[a].energy_au;
+                    let de = ev - ea;
                     if de.abs() > 1.0e-8 {
                         let val = mat_el / de;
                         u[ia] = val;
@@ -879,6 +967,28 @@ pub fn build_fno_coulomb_space_with_multipoles(
         orbs.push(ActiveOrb { idx, ..oc.clone() });
     }
 
+    // Precompute trace normalization weights for named orthogonal-complement response RDMs.
+    let aug_scales: Vec<f64> = cfg
+        .response_aug_rdms
+        .iter()
+        .map(|(_, dm)| {
+            let tr = total_spin_orbital_trace_up_to(dm, cfg.l_max);
+            if tr > 1.0e-30 {
+                1.0 / tr
+            } else {
+                0.0
+            }
+        })
+        .collect();
+    let n_aug_nz = aug_scales.iter().filter(|&&s| s > 0.0).count();
+
+    let min_sec_for_l = |l: usize| -> usize {
+        cfg.min_secondary_by_l.get(&l).copied().unwrap_or(cfg.min_secondary_per_kappa)
+    };
+    let aug_cap_for_l = |l: usize| -> usize {
+        cfg.response_aug_max_by_l.get(&l).copied().unwrap_or(cfg.response_aug_max_per_kappa)
+    };
+
     // When occupation-number truncation (`occ_threshold`) is active, precompute per-kappa
     // secondary eigenvalue counts and synchronize spin-orbit doublets `(l - 1/2, l + 1/2)` to
     // the same retained total count so `3P` fine-structure splittings and intercombination E1
@@ -897,8 +1007,8 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let n_full = full_ids.len();
         let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
         let cap_l = cfg.max_virt_keep_by_l.get(&l).copied().unwrap_or(cfg.n_virt_keep_per_kappa);
-        let n_keep_total =
-            cap_l.max(n_frozen.saturating_add(cfg.min_secondary_per_kappa)).min(n_full);
+        let min_sec_l = min_sec_for_l(l);
+        let n_keep_total = cap_l.max(n_frozen.saturating_add(min_sec_l)).min(n_full);
         let n_sec = n_full - n_frozen;
         let max_sec_keep = n_keep_total - n_frozen;
         if n_sec == 0 || max_sec_keep == 0 {
@@ -952,7 +1062,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
         order.sort_by(|a, b| b.0.total_cmp(&a.0));
         let n_kept_sec = if let Some(tau) = cfg.occ_threshold {
             let above = order.iter().take_while(|&&(v, _)| v >= tau).count();
-            let min_sec = cfg.min_fno_per_kappa.max(cfg.min_secondary_per_kappa).min(max_sec_keep);
+            let min_sec = cfg.min_fno_per_kappa.max(min_sec_l).min(max_sec_keep);
             above.clamp(min_sec, max_sec_keep)
         } else {
             max_sec_keep
@@ -976,8 +1086,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
             let cap_l =
                 cfg.max_virt_keep_by_l.get(&l).copied().unwrap_or(cfg.n_virt_keep_per_kappa);
             let max_sec_keep =
-                cap_l.max(n_frozen.saturating_add(cfg.min_secondary_per_kappa)).min(n_full)
-                    - n_frozen;
+                cap_l.max(n_frozen.saturating_add(min_sec_for_l(l))).min(n_full) - n_frozen;
             let want = max_total_by_l[&l].saturating_sub(n_frozen);
             *n_sec_keep = want.min(max_sec_keep);
         }
@@ -992,8 +1101,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let n_full = full_ids.len();
         let n_frozen = cfg.frozen_valence_by_kappa.get(&kap).copied().unwrap_or(0).min(n_full);
         let cap_l = cfg.max_virt_keep_by_l.get(&l).copied().unwrap_or(cfg.n_virt_keep_per_kappa);
-        let n_keep_total =
-            cap_l.max(n_frozen.saturating_add(cfg.min_secondary_per_kappa)).min(n_full);
+        let n_keep_total = cap_l.max(n_frozen.saturating_add(min_sec_for_l(l))).min(n_full);
 
         let mut append_canonical = |ids: &[usize]| {
             for &id in ids {
@@ -1024,6 +1132,14 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let n_sec = n_full - n_frozen;
         let max_sec_keep = n_keep_total - n_frozen;
         if n_sec == 0 || max_sec_keep == 0 {
+            let mut operator_omitted_trace = BTreeMap::new();
+            for (name, dm) in &cfg.response_aug_rdms {
+                let tr = dm
+                    .get(&kap)
+                    .map(|m| (n_frozen..n_full).map(|i| m[(i, i)]).sum::<f64>())
+                    .unwrap_or(0.0);
+                operator_omitted_trace.insert(name.clone(), if tr > 1.0e-30 { 1.0 } else { 0.0 });
+            }
             channels.insert(
                 kap,
                 FnoChannelReport {
@@ -1038,6 +1154,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
                     retained_trace_fraction: 1.0,
                     core_rdm_trace,
                     valence_rdm_trace,
+                    operator_omitted_trace,
                 },
             );
             continue;
@@ -1049,10 +1166,215 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let n_kept_sec = synced_sec_keep[&kap];
 
         let tot_sec_tr: f64 = secondary_eigenvalues.iter().map(|&v| v.max(0.0)).sum();
-        let kept_sec_tr: f64 =
-            secondary_eigenvalues[..n_kept_sec].iter().map(|&v| v.max(0.0)).sum();
+
+        // A full-rank secondary projector is the identity. The canonical Fock
+        // eigenvectors are already semicanonical; diagonalizing them again mixes
+        // roundoff from the high-energy continuum into the low-energy orbitals.
+        if n_kept_sec == n_sec {
+            let kept_sec_tr = tot_sec_tr;
+            let retained_trace_fraction =
+                if tot_sec_tr > 1.0e-30 { (kept_sec_tr / tot_sec_tr).clamp(0.0, 1.0) } else { 1.0 };
+            let mut operator_omitted_trace = BTreeMap::new();
+            for (name, _) in &cfg.response_aug_rdms {
+                operator_omitted_trace.insert(name.clone(), 0.0);
+            }
+            channels.insert(
+                kap,
+                FnoChannelReport {
+                    kappa: kap,
+                    l,
+                    j,
+                    n_full,
+                    n_frozen,
+                    n_kept_secondary: n_kept_sec,
+                    n_kept_total: n_frozen + n_kept_sec,
+                    secondary_eigenvalues,
+                    retained_trace_fraction,
+                    core_rdm_trace,
+                    valence_rdm_trace,
+                    operator_omitted_trace,
+                },
+            );
+            append_canonical(&full_ids[n_frozen..]);
+            continue;
+        }
+
+        // Retain top electronic natural orbitals `U_el` and optionally augment the orthogonal
+        // complement `Q_el = I - U_el U_el^T` with equal-weight operator-response directions
+        // without displacing the protected electronic subspace.
+        let aug_cap = aug_cap_for_l(l);
+        // Protect the leading electronic correlation subspace (at least 2 secondary electronic NOs
+        // and at least 3 total electronic virtuals `n_frozen + n_el_base >= 3`) before spending
+        // slots on orthogonal-complement `Q_el` operator-response augmentation.
+        let min_el_sec = 3usize.saturating_sub(n_frozen).max(2);
+        let aug_budget = if n_aug_nz > 0 && aug_cap > 0 {
+            aug_cap.min(n_kept_sec.saturating_sub(min_el_sec)).min(n_kept_sec / 2)
+        } else {
+            0
+        };
+        let u_keep = if aug_budget == 0 {
+            let mut u = Mat::<f64>::zeros(n_sec, n_kept_sec);
+            for (col, &(_, ev_idx)) in order[..n_kept_sec].iter().enumerate() {
+                let src = crate::linalg::mat_col_as_slice(&evecs, ev_idx);
+                crate::linalg::mat_col_as_slice_mut(&mut u, col).copy_from_slice(src);
+            }
+            u
+        } else {
+            let n_el_base = n_kept_sec - aug_budget;
+            let mut u_el = Mat::<f64>::zeros(n_sec, n_el_base);
+            for (col, &(_, ev_idx)) in order[..n_el_base].iter().enumerate() {
+                let src = crate::linalg::mat_col_as_slice(&evecs, ev_idx);
+                crate::linalg::mat_col_as_slice_mut(&mut u_el, col).copy_from_slice(src);
+            }
+            // Form equal-weight `D_aug` on the secondary block.
+            let inv_n_aug = 1.0 / (n_aug_nz as f64);
+            let mut d_aug = Mat::<f64>::zeros(n_sec, n_sec);
+            for ((_, dm), &scale) in cfg.response_aug_rdms.iter().zip(&aug_scales) {
+                if scale <= 0.0 {
+                    continue;
+                }
+                if let Some(m) = dm.get(&kap) {
+                    let w = scale * inv_n_aug;
+                    for c in 0..n_sec {
+                        for r in 0..n_sec {
+                            d_aug[(r, c)] += w * m[(n_frozen + r, n_frozen + c)];
+                        }
+                    }
+                }
+            }
+            for c in 0..n_sec {
+                for r in (c + 1)..n_sec {
+                    let avg = 0.5 * (d_aug[(r, c)] + d_aug[(c, r)]);
+                    d_aug[(r, c)] = avg;
+                    d_aug[(c, r)] = avg;
+                }
+            }
+            // Project `Q_el D_aug Q_el` where `Q_el = I - U_el U_el^T`.
+            let project_q = |mat: &Mat<f64>| -> Mat<f64> {
+                let u_t_m = crate::linalg::matmul_tr_a(&u_el, mat);
+                let mut out = mat.clone();
+                crate::linalg::matmul_add(&mut out, -1.0, &u_el, &u_t_m);
+                out
+            };
+            let qd = project_q(&d_aug);
+            let mut d_aug_q = project_q(&qd.transpose().to_owned()).transpose().to_owned();
+            for c in 0..n_sec {
+                for r in (c + 1)..n_sec {
+                    let avg = 0.5 * (d_aug_q[(r, c)] + d_aug_q[(c, r)]);
+                    d_aug_q[(r, c)] = avg;
+                    d_aug_q[(c, r)] = avg;
+                }
+            }
+            let (aug_evals, aug_evecs) = crate::linalg::symmetric_eigen(&d_aug_q);
+            let mut aug_order: Vec<(f64, usize)> =
+                aug_evals.iter().copied().enumerate().map(|(i, v)| (v, i)).collect();
+            aug_order.sort_by(|a, b| b.0.total_cmp(&a.0));
+            let max_aug_ev = aug_order.first().map_or(0.0, |&(v, _)| v.max(0.0));
+            let ev_cutoff = (1.0e-12 * max_aug_ev).max(1.0e-30);
+            let mut cols: Vec<Vec<f64>> = (0..n_el_base)
+                .map(|c| crate::linalg::mat_col_as_slice(&u_el, c).to_vec())
+                .collect();
+            let mut n_aug_actual = 0usize;
+            for &(ev, idx) in &aug_order {
+                if n_aug_actual == aug_budget || ev <= ev_cutoff {
+                    break;
+                }
+                let mut v = crate::linalg::mat_col_as_slice(&aug_evecs, idx).to_vec();
+                // Two-pass Modified Gram-Schmidt against `U_el` and accepted `U_aug` vectors.
+                for _ in 0..2 {
+                    for basis_col in &cols {
+                        let ov: f64 = v.iter().zip(basis_col).map(|(a, b)| a * b).sum();
+                        for (vi, &bi) in v.iter_mut().zip(basis_col) {
+                            *vi -= ov * bi;
+                        }
+                    }
+                }
+                let norm = v.iter().map(|x| x * x).sum::<f64>().sqrt();
+                if norm > 1.0e-10 {
+                    for vi in &mut v {
+                        *vi /= norm;
+                    }
+                    cols.push(v);
+                    n_aug_actual += 1;
+                }
+            }
+            // Backfill any unused augmentation slots with the next electronic NOs.
+            for &(_, ev_idx) in &order[n_el_base..n_kept_sec] {
+                if cols.len() == n_kept_sec {
+                    break;
+                }
+                let mut v = crate::linalg::mat_col_as_slice(&evecs, ev_idx).to_vec();
+                for _ in 0..2 {
+                    for basis_col in &cols {
+                        let ov: f64 = v.iter().zip(basis_col).map(|(a, b)| a * b).sum();
+                        for (vi, &bi) in v.iter_mut().zip(basis_col) {
+                            *vi -= ov * bi;
+                        }
+                    }
+                }
+                let norm = v.iter().map(|x| x * x).sum::<f64>().sqrt();
+                if norm > 1.0e-10 {
+                    for vi in &mut v {
+                        *vi /= norm;
+                    }
+                    cols.push(v);
+                }
+            }
+            let mut u = Mat::<f64>::zeros(n_sec, cols.len());
+            for (c, col) in cols.iter().enumerate() {
+                crate::linalg::mat_col_as_slice_mut(&mut u, c).copy_from_slice(col);
+            }
+            u
+        };
+
+        let mut operator_omitted_trace = BTreeMap::new();
+        let n_cols = u_keep.ncols();
+        let kept_sec_tr = if aug_budget == 0 {
+            secondary_eigenvalues[..n_cols].iter().map(|&v| v.max(0.0)).sum()
+        } else {
+            let mut tr = 0.0;
+            for c in 0..n_cols {
+                let uc = crate::linalg::mat_col_as_slice(&u_keep, c);
+                for &(ev, ev_idx) in &order {
+                    if ev > 0.0 {
+                        let vc = crate::linalg::mat_col_as_slice(&evecs, ev_idx);
+                        let ov: f64 = uc.iter().zip(vc).map(|(a, b)| a * b).sum();
+                        tr += ev * ov * ov;
+                    }
+                }
+            }
+            tr
+        };
         let retained_trace_fraction =
-            if tot_sec_tr > 1.0e-30 { kept_sec_tr / tot_sec_tr } else { 1.0 };
+            if tot_sec_tr > 1.0e-30 { (kept_sec_tr / tot_sec_tr).clamp(0.0, 1.0) } else { 1.0 };
+        for (name, dm) in &cfg.response_aug_rdms {
+            let omitted = if let Some(m) = dm.get(&kap) {
+                let tr_tot: f64 = (0..n_sec).map(|i| m[(n_frozen + i, n_frozen + i)]).sum();
+                if tr_tot <= 1.0e-30 {
+                    0.0
+                } else {
+                    let mut tr_kept = 0.0;
+                    for c in 0..n_cols {
+                        let uc = crate::linalg::mat_col_as_slice(&u_keep, c);
+                        for r in 0..n_sec {
+                            let ur = uc[r];
+                            if ur == 0.0 {
+                                continue;
+                            }
+                            let mut s = 0.0;
+                            for k in 0..n_sec {
+                                s += m[(n_frozen + r, n_frozen + k)] * uc[k];
+                            }
+                            tr_kept += ur * s;
+                        }
+                    }
+                    (1.0 - tr_kept / tr_tot).clamp(0.0, 1.0)
+                }
+            } else {
+                0.0
+            };
+            operator_omitted_trace.insert(name.clone(), omitted);
+        }
 
         channels.insert(
             kap,
@@ -1062,30 +1384,19 @@ pub fn build_fno_coulomb_space_with_multipoles(
                 j,
                 n_full,
                 n_frozen,
-                n_kept_secondary: n_kept_sec,
-                n_kept_total: n_frozen + n_kept_sec,
+                n_kept_secondary: n_cols,
+                n_kept_total: n_frozen + n_cols,
                 secondary_eigenvalues,
                 retained_trace_fraction,
                 core_rdm_trace,
                 valence_rdm_trace,
+                operator_omitted_trace,
             },
         );
 
-        // A full-rank secondary projector is the identity. The canonical Fock
-        // eigenvectors are already semicanonical; diagonalizing them again mixes
-        // roundoff from the high-energy continuum into the low-energy orbitals.
-        if n_kept_sec == n_sec {
-            append_canonical(&full_ids[n_frozen..]);
-            continue;
-        }
+        let n_kept_sec = n_cols;
 
-        // Retain top `n_kept_sec` natural orbitals `U_keep` (`n_sec x n_kept_sec`) and
-        // semi-canonicalize the projected canonical Fock matrix `F_tilde = U_keep^T diag(eps) U_keep`.
-        let mut u_keep = Mat::<f64>::zeros(n_sec, n_kept_sec);
-        for (col, &(_, ev_idx)) in order[..n_kept_sec].iter().enumerate() {
-            let src = crate::linalg::mat_col_as_slice(&evecs, ev_idx);
-            crate::linalg::mat_col_as_slice_mut(&mut u_keep, col).copy_from_slice(src);
-        }
+        // Semi-canonicalize the projected canonical Fock matrix `F_tilde = U_keep^T diag(eps) U_keep`.
 
         let sec_energies: Vec<f64> =
             full_ids[n_frozen..].iter().map(|&oid| cs_full.orbs[oid].energy_au).collect();

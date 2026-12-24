@@ -4,7 +4,7 @@ use super::*;
 
 /// Compute antisymmetrized core doubles `t2_tilde[k, a, b, m, n]` from `t2` (channel-blocked so
 /// `wigner6j` is evaluated once per `(kap_m, kap_n, k, kp)` rather than per radial pair).
-pub(super) fn build_core_t2_tilde(cs: &CoulombSpace, t2: &DoublesTensor) -> DoublesTensor {
+pub(in crate::dcb) fn build_core_t2_tilde(cs: &CoulombSpace, t2: &DoublesTensor) -> DoublesTensor {
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
     let mut out = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
@@ -1104,19 +1104,19 @@ pub(super) fn compute_val_delta_e_pt(
 /// Pulay DIIS (Direct Inversion in the Iterative Subspace) accelerator for fixed-point
 /// LCCSD amplitude iterations (`x_{k+1} = F(x_k)`). Falls back to linear damping when the
 /// subspace is small or ill-conditioned.
-pub(super) struct DiisMixer {
+pub(in crate::dcb) struct DiisMixer {
     pub(super) max_hist: usize,
     pub(super) xs: Vec<Vec<f64>>,
     pub(super) rs: Vec<Vec<f64>>,
 }
 
 impl DiisMixer {
-    pub(super) fn new(max_hist: usize) -> Self {
+    pub(in crate::dcb) fn new(max_hist: usize) -> Self {
         Self { max_hist: max_hist.max(2), xs: Vec::new(), rs: Vec::new() }
     }
 
     /// Push `(x_new, residual = x_new - x_old)` and return the extrapolated next iterate.
-    pub(super) fn extrapolate(
+    pub(in crate::dcb) fn extrapolate(
         &mut self,
         x_old: &[f64],
         x_new: &[f64],
