@@ -776,7 +776,11 @@ fn score_mapping(
     score.s_calc = sigma;
     score.pull = score.s_calc.and_then(|s_calc| {
         let combined_sigma = s_calc.hypot(score.s_ref.unwrap_or(0.0));
-        (combined_sigma > 0.0).then(|| (calc - score.reference) / combined_sigma)
+        if combined_sigma > 0.0 {
+            Some((calc - score.reference) / combined_sigma)
+        } else {
+            None
+        }
     });
     score.r = distance(score.calc, score.reference, score.s_ref);
     if let (true, Some(r)) = (score.judge, score.r) {
