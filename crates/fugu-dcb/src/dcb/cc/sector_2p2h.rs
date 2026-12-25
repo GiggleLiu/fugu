@@ -72,17 +72,32 @@ impl<'a> Sector<'a> {
     pub(super) fn apply(&self, x: &[f64]) -> Vec<f64> {
         self.action(x, false)
     }
-    /// Solve (A - shift I)x = drive.
-    pub(super) fn shifted_solve(&self, drive: &[f64], shift: f64) -> Result<Vec<f64>> {
+    /// Solve `(A - shift I) x = drive`, optionally reusing a shared unshifted Krylov subspace.
+    pub(super) fn shifted_solve_with_subspace(
+        &self,
+        drive: &[f64],
+        shift: f64,
+        subspace: Option<&mut super::solver::ShiftedSubspace>,
+    ) -> Result<Vec<f64>> {
         ensure!(shift.is_finite(), "nonfinite response frequency");
-        let diagonal: Vec<_> = self.basis.diagonal.iter().map(|&d| d - shift).collect();
-        super::solver::linear(&diagonal, drive, 1e-14, |x| {
-            let mut y = self.apply(x);
-            for (out, &v) in y.iter_mut().zip(x) {
-                *out -= shift * v;
-            }
-            y
-        })
+        let x = super::solver::linear_bounded_shifted_subspace(
+            &self.basis.diagonal,
+            drive,
+            shift,
+            1e-13,
+            32,
+            |v| self.apply(v),
+            subspace,
+        )?;
+        let residual = self
+            .apply(&x)
+            .iter()
+            .zip(x.iter().zip(drive))
+            .map(|(av, (&xi, &d))| (av - shift * xi - d).abs())
+            .fold(0., f64::max);
+        let scale = drive.iter().map(|v| v.abs()).fold(1., f64::max);
+        ensure!(residual <= 2e-12 * scale, "CCSD shifted response residual {residual:e} Ha");
+        Ok(x)
     }
     pub(super) fn apply_transpose(&self, x: &[f64]) -> Vec<f64> {
         self.action(x, true)

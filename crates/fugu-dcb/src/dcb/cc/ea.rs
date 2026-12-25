@@ -116,11 +116,16 @@ impl<'s, 'a> EaTransitionResponse<'s, 'a> {
         Self { sector, drive: core_drive(scalar, sector, reduced), vertices }
     }
 
+    pub(super) fn drive(&self) -> &[f64] {
+        &self.drive
+    }
+
     /// For v -> w, (A - (Ew - Ev)) X = -O_bar |0>. The projected
     /// commutator cancels against the frequency term between the two
     /// eigenstates. Only <Lw|H_bar Q (X Rv)> remains in addition to the
     /// fixed-amplitude vertex. This is the residue of the EA resolvent
     /// in the dynamic response, evaluated without solving at its pole.
+    #[cfg(test)]
     pub(super) fn correction(
         &self,
         bra: &EaHamiltonian<'a>,
@@ -128,20 +133,32 @@ impl<'s, 'a> EaTransitionResponse<'s, 'a> {
         ket: &EaHamiltonian<'a>,
         v: &EaRoot,
     ) -> Result<f64> {
+        self.correction_with_subspace(bra, w, ket, v, None)
+    }
+
+    pub(super) fn correction_with_subspace(
+        &self,
+        bra: &EaHamiltonian<'a>,
+        w: &EaRoot,
+        ket: &EaHamiltonian<'a>,
+        v: &EaRoot,
+        subspace: Option<&mut solver::ShiftedSubspace>,
+    ) -> Result<f64> {
         bra.check_root(w)?;
         ket.check_root(v)?;
         let factor = component(self.sector.basis.k, bra.kappa, ket.kappa);
         ensure!(factor != 0., "forbidden longitudinal EA transition");
-        let response = self.sector.shifted_solve(&self.drive, w.energy - v.energy)?;
-        let gradient = ham_products::EaHProduct::with_rows(
+        let response =
+            self.sector.shifted_solve_with_subspace(&self.drive, w.energy - v.energy, subspace)?;
+        let drive = ham_products::EaHProduct::with_rows(
             bra,
             self.sector,
             ket,
             &v.right,
             self.vertices.clone(),
         )
-        .gradient(&w.left);
-        Ok(-solver::dot(&gradient, &response) / factor)
+        .apply_drive(&response);
+        Ok(-solver::dot(&w.left, &drive) / factor)
     }
 }
 
@@ -213,15 +230,18 @@ impl EaCoreFieldResponse {
         Ok(Self { rank: sector.basis.k, x })
     }
 
-    pub(super) fn evaluate_with_gradient(
+    pub(super) fn response(&self) -> &[f64] {
+        &self.x
+    }
+
+    fn direct_moment(
         &self,
         state: &EaHamiltonian<'_>,
         root: &EaRoot,
         scalar: &Sector<'_>,
         reduced: &[f64],
-        gradient: &[f64],
         triples: Option<&super::triples::EaTriplesRelaxation>,
-    ) -> Result<(f64, f64)> {
+    ) -> Result<(f64, f64, f64)> {
         let op = EaTensor::new(state, state, self.rank, reduced)?;
         let fixed = timed!("moment fixed", op.moment(&root.left, &root.right));
         let direct = if let Some(rel) = triples {
@@ -234,7 +254,57 @@ impl EaCoreFieldResponse {
             fixed
         };
         let factor = component(self.rank, state.kappa, state.kappa);
+        Ok((fixed, direct, factor))
+    }
+
+    pub(super) fn evaluate_with_gradient(
+        &self,
+        state: &EaHamiltonian<'_>,
+        root: &EaRoot,
+        scalar: &Sector<'_>,
+        reduced: &[f64],
+        gradient: &[f64],
+        triples: Option<&super::triples::EaTriplesRelaxation>,
+    ) -> Result<(f64, f64)> {
+        let (fixed, direct, factor) = self.direct_moment(state, root, scalar, reduced, triples)?;
         Ok((fixed, direct + solver::dot(gradient, &self.x) / factor))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn evaluate_with_drive(
+        &self,
+        state: &EaHamiltonian<'_>,
+        root: &EaRoot,
+        sector: &Sector<'_>,
+        scalar: &Sector<'_>,
+        vertices: Arc<EaHRows>,
+        reduced: &[f64],
+        triples: Option<&super::triples::EaTriplesRelaxation>,
+    ) -> Result<(f64, f64)> {
+        let (fixed, direct, factor) = self.direct_moment(state, root, scalar, reduced, triples)?;
+        let relax = if let Some(rel) = triples {
+            let scale = 1.0 - rel.norm_3;
+            let bra_eff: Vec<f64> =
+                root.left.iter().zip(&rel.delta_l).map(|(&l, &dl)| scale * l + dl).collect();
+            let d_r = ham_products::EaHProduct::with_rows(
+                state,
+                sector,
+                state,
+                &root.right,
+                vertices.clone(),
+            )
+            .apply_drive(&self.x);
+            let d_dr =
+                ham_products::EaHProduct::with_rows(state, sector, state, &rel.delta_r, vertices)
+                    .apply_drive(&self.x);
+            solver::dot(&bra_eff, &d_r) + solver::dot(&root.left, &d_dr)
+        } else {
+            let drive =
+                ham_products::EaHProduct::with_rows(state, sector, state, &root.right, vertices)
+                    .apply_drive(&self.x);
+            solver::dot(&root.left, &drive)
+        };
+        Ok((fixed, direct + relax / factor))
     }
 }
 

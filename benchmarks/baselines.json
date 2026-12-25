@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "run_date": "2026-12-06",
-  "python": "3.11.8",
+  "run_date": "2026-12-25",
+  "python": "3.11.15",
   "tools": {
     "arc": {
       "version": "3.10.2"
@@ -17,7 +17,7 @@
     "PairInteraction divalent model": "MQDT where the database has the state, otherwise SQDT (rule fixed before running)",
     "MQDT level assignment": "singlet/triplet-mixed MQDT states are matched to the nearest J=2 state with the same n label",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
-    "Held-out levels": "tools are scored with their shipped parameters, which may have been fitted to data that includes the held-out levels"
+    "Held-out levels": "tools are scored with their shipped parameters, which may have been fitted to data that includes the held-out levels; cells with unverified training overlap are labelled and never highlighted as best"
   },
   "rows": {
     "rb87_tuneout_f2": {
@@ -42,7 +42,7 @@
     },
     "k39_tuneout": {
       "arc": {
-        "value": 768.9627595578427,
+        "value": 768.9627595602271,
         "basis": "fine-structure tune-out, nmax=30"
       },
       "pairinteraction": {
@@ -52,7 +52,7 @@
     },
     "li7_alpha0": {
       "arc": {
-        "value": 166.9861481082027,
+        "value": 166.98758780443188,
         "basis": "DynamicPolarizability nmax=52, incl. core"
       },
       "pairinteraction": {
@@ -62,7 +62,7 @@
     },
     "na23_alpha0": {
       "arc": {
-        "value": 163.03455138286833,
+        "value": 163.0346134513332,
         "basis": "DynamicPolarizability nmax=28, incl. core"
       },
       "pairinteraction": {
@@ -72,7 +72,7 @@
     },
     "rb87_alpha0": {
       "arc": {
-        "value": 318.7722827079021,
+        "value": 318.7724629320245,
         "basis": "DynamicPolarizability nmax=40, incl. core"
       },
       "pairinteraction": {
@@ -117,7 +117,9 @@
     "rb87_d1_gamma": {
       "arc": {
         "value": 5.7478018450837185,
-        "basis": "getStateLifetime, T=0"
+        "basis": "getStateLifetime, T=0",
+        "lookup": true,
+        "reason": "ARC computes 5P lifetime from its tabulated literature D-line dipole (derived from the measured lifetime)"
       },
       "pairinteraction": {
         "value": 5.7712864508016875,
@@ -127,7 +129,9 @@
     "rb87_d2_gamma": {
       "arc": {
         "value": 6.06589782145594,
-        "basis": "getStateLifetime, T=0"
+        "basis": "getStateLifetime, T=0",
+        "lookup": true,
+        "reason": "ARC computes 5P lifetime from its tabulated literature D-line dipole (derived from the measured lifetime)"
       },
       "pairinteraction": {
         "value": 6.080693301543936,
@@ -156,12 +160,12 @@
     },
     "rydberg_dc_pol": {
       "arc": {
-        "value": 534.182105041223,
-        "basis": "StarkMap n=70±10, lmax=20, F<=0.5 V/cm"
+        "value": 523.7157085947554,
+        "basis": "StarkMap n=70±8, lmax=20, F<=0.05 V/cm"
       },
       "pairinteraction": {
-        "value": 527.1189212799071,
-        "basis": "SystemAtom n=70±10, l<=20, F=0.1-0.3 V/cm"
+        "value": 523.6637314160665,
+        "basis": "SystemAtom n=70±8, l<=20, F=0.02-0.05 V/cm"
       }
     },
     "sr88_1d2_holdout": {
@@ -184,6 +188,7 @@
           "18_1D2": 45492.326270521495
         },
         "reason": "shipped parameters may include the held-out levels",
+        "overlap_unverified": true,
         "basis": "KetAtom.get_energy, model=sqdt"
       }
     },
@@ -207,6 +212,7 @@
           "18_3D2": 45476.992165672
         },
         "reason": "shipped parameters may include the held-out levels",
+        "overlap_unverified": true,
         "basis": "KetAtom.get_energy, model=sqdt"
       }
     },
@@ -244,6 +250,7 @@
           "34_3D2": 50330.71035810404
         },
         "reason": "shipped parameters may include the held-out levels",
+        "overlap_unverified": true,
         "basis": "KetAtom.get_energy, model=mqdt, nearest J=2 state with the same n label"
       }
     },

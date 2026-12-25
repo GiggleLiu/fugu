@@ -281,6 +281,42 @@ pub(super) struct QuadCache {
     ph_len: [usize; 2],
     h_unpacked: Vec<DoubleEntry>,
     h_ph: Vec<[Option<Mat<f64>>; 2]>,
+    h_by_p_legs: PairLookup,
+    h_by_p_holes: HoleLookup,
+    h_by_h_legs: HByHpLookup,
+}
+
+fn build_h_by_p_legs(h_rows: &[DoubleEntry], js: &[f64]) -> PairLookup {
+    let mut h_by_p: PairLookup = HashMap::new();
+    for h in h_rows {
+        let hlegs = pair_legs(h.i, h.j, h.jh, h.w, js);
+        let cnt = pair_leg_count(h.i, h.j);
+        let e = h_by_p.entry((h.a, h.b, h.jp)).or_default();
+        for &(h2_id, h3_id, hw) in &hlegs[..cnt] {
+            e.push((h2_id, h3_id, hw));
+        }
+    }
+    h_by_p
+}
+
+fn build_h_by_p_holes(h_rows: &[DoubleEntry]) -> HoleLookup {
+    let mut h_by_p: HoleLookup = HashMap::new();
+    for h in h_rows {
+        h_by_p.entry((h.a, h.b, h.jp)).or_default().push((h.i, h.j, h.jh, h.w));
+    }
+    h_by_p
+}
+
+fn build_h_by_h_legs(h_rows: &[DoubleEntry], js: &[f64]) -> HByHpLookup {
+    let mut h_by_h: HByHpLookup = HashMap::new();
+    for h in h_rows {
+        let plegs = pair_legs(h.a, h.b, h.jp, h.w, js);
+        let cnt = pair_leg_count(h.a, h.b);
+        for &(p0, p1, hw) in &plegs[..cnt] {
+            h_by_h.entry((h.i, h.j, h.jh, p0)).or_default().push((p1, hw));
+        }
+    }
+    h_by_h
 }
 
 impl QuadCache {
@@ -346,7 +382,24 @@ impl QuadCache {
                 }
             }
         }
-        Self { nv, nc, orb_pos, orb_j, orb_par, virt_j, ph_idx, ph_len, h_unpacked, h_ph }
+        let h_by_p_legs = build_h_by_p_legs(&h_unpacked, &orb_j);
+        let h_by_p_holes = build_h_by_p_holes(&h_unpacked);
+        let h_by_h_legs = build_h_by_h_legs(&h_unpacked, &orb_j);
+        Self {
+            nv,
+            nc,
+            orb_pos,
+            orb_j,
+            orb_par,
+            virt_j,
+            ph_idx,
+            ph_len,
+            h_unpacked,
+            h_ph,
+            h_by_p_legs,
+            h_by_p_holes,
+            h_by_h_legs,
+        }
     }
 }
 
@@ -393,13 +446,13 @@ pub(super) fn apply(
     }
     let run_topo = |id: u8, dst: &mut [f64]| match id {
         // 2. P=[0,1,4,5], H=[2,6,3] (sig=-1, wt=1/4)
-        2 => run_t2(&l_rows, &x_rows, &r_rows, h_rows, &info, k_val, out, dst),
+        2 => run_t2(&l_rows, &x_rows, &r_rows, h_rows, &info, k_val, out, dst, cache),
         // 3. P=[4,5,0,1], H=[2,3,6] (sig=+1, wt=1/8)
-        3 => run_t3(&l_rows, &x_rows, &r_rows, h_rows, &info, k_val, out, dst),
+        3 => run_t3(&l_rows, &x_rows, &r_rows, h_rows, &info, k_val, out, dst, cache),
         // 4. P=[4,5,0,1], H=[2,6,3] (sig=-1, wt=1/4)
         4 => run_t4(&l_rows, &x_rows, &r_rows, h_rows, &info, k_val, out, dst),
         // 5. P=[0,4,1,5], H=[2,3,6] (sig=-1, wt=1/2)
-        5 => run_t5(&l_rows, &x_rows, &r_rows, h_rows, &info, k_val, out, dst),
+        5 => run_t5(&l_rows, &x_rows, &r_rows, h_rows, &info, k_val, out, dst, cache),
         // 6. P=[0,4,1,5], H=[2,6,3] (sig=+1, wt=1)
         _ => run_t6(&l_rows, &x_rows, &r_rows, h_rows, &info, k_val, out, dst, cache),
     };
@@ -546,9 +599,18 @@ fn run_t2(
     k_val: usize,
     out: usize,
     result: &mut [f64],
+    cache: Option<&QuadCache>,
 ) {
     let kf = k_val as f64;
     let js = info.js;
+    let owned_h_by_p;
+    let h_by_p = match cache {
+        Some(c) => &c.h_by_p_legs,
+        None => {
+            owned_h_by_p = build_h_by_p_legs(h_rows, js);
+            &owned_h_by_p
+        }
+    };
     // Key: (p4, p5, jp) -> R rows? Better: (h6, h3) -> M_hh
     match out {
         FIELD => {
@@ -574,15 +636,6 @@ fn run_t2(
                 return;
             }
             // Contract M_hh(h6, h3) with H(p0,p1,jh; h2,h3) -> hx(p0,p1,jh; h2,h6)
-            let mut h_by_p: PairLookup = HashMap::new();
-            for h in h_rows {
-                let hlegs = pair_legs(h.i, h.j, h.jh, h.w, js);
-                let cnt = pair_leg_count(h.i, h.j);
-                let e = h_by_p.entry((h.a, h.b, h.jp)).or_default();
-                for &(h2_id, h3_id, hw) in &hlegs[..cnt] {
-                    e.push((h2_id, h3_id, hw));
-                }
-            }
             for x in x_rows {
                 let Some(hs) = h_by_p.get(&(x.a, x.b, x.jp)) else { continue };
                 let jhf = x.jp as f64;
@@ -609,15 +662,6 @@ fn run_t2(
         }
         LEFT | RIGHT => {
             // Contract H(p0,p1,jh; h2,h3) with X(p0,p1,jh; h2,h6, jxh) -> m_hh_x(h6, h3)
-            let mut h_by_p: PairLookup = HashMap::new();
-            for h in h_rows {
-                let hlegs = pair_legs(h.i, h.j, h.jh, h.w, js);
-                let cnt = pair_leg_count(h.i, h.j);
-                let e = h_by_p.entry((h.a, h.b, h.jp)).or_default();
-                for &(h2_id, h3_id, hw) in &hlegs[..cnt] {
-                    e.push((h2_id, h3_id, hw));
-                }
-            }
             let mut m_hh_x: HashMap<(usize, usize), f64> = HashMap::new();
             for x in x_rows {
                 let Some(hs) = h_by_p.get(&(x.a, x.b, x.jp)) else { continue };
@@ -707,6 +751,7 @@ fn run_t3(
     k_val: usize,
     out: usize,
     result: &mut [f64],
+    cache: Option<&QuadCache>,
 ) {
     let kf = k_val as f64;
     let js = info.js;
@@ -799,10 +844,14 @@ fn run_t3(
             if m_lx.is_empty() {
                 return;
             }
-            let mut h_by_p: HoleLookup = HashMap::new();
-            for h in h_rows {
-                h_by_p.entry((h.a, h.b, h.jp)).or_default().push((h.i, h.j, h.jh, h.w));
-            }
+            let owned_h_by_p;
+            let h_by_p = match cache {
+                Some(c) => &c.h_by_p_holes,
+                None => {
+                    owned_h_by_p = build_h_by_p_holes(h_rows);
+                    &owned_h_by_p
+                }
+            };
             for r in r_rows {
                 let Some(hs) = h_by_p.get(&(r.a, r.b, r.jp)) else { continue };
                 let mut acc = 0.0;
@@ -1042,9 +1091,18 @@ fn run_t5(
     k_val: usize,
     out: usize,
     result: &mut [f64],
+    cache: Option<&QuadCache>,
 ) {
     let kf = k_val as f64;
     let js = info.js;
+    let owned_h_by_h;
+    let h_by_h = match cache {
+        Some(c) => &c.h_by_h_legs,
+        None => {
+            owned_h_by_h = build_h_by_h_legs(h_rows, js);
+            &owned_h_by_h
+        }
+    };
     // Key `(p5, h6, x)` -> Vec<(p_id, w_rec)>
     let recouple_ea =
         |entries: &[EaEntry], jtot: f64| -> HashMap<(usize, usize, usize), Vec<(usize, f64)>> {
@@ -1093,14 +1151,6 @@ fn run_t5(
                 return;
             }
             // Key H by (h2, h3, jh, p0) -> Vec<(p1, hw)>
-            let mut h_by_h: HByHpLookup = HashMap::new();
-            for h in h_rows {
-                let plegs = pair_legs(h.a, h.b, h.jp, h.w, js);
-                let cnt = pair_leg_count(h.a, h.b);
-                for &(p0, p1, hw) in &plegs[..cnt] {
-                    h_by_h.entry((h.i, h.j, h.jh, p0)).or_default().push((p1, hw));
-                }
-            }
             for x in x_rows {
                 let jhf = x.jh as f64;
                 let jpf = x.jp as f64;
@@ -1122,14 +1172,6 @@ fn run_t5(
         }
         LEFT | RIGHT => {
             // Contract H with X over (h2, h3, jh, p0) -> m_pp_x(p4, p1)
-            let mut h_by_h: HByHpLookup = HashMap::new();
-            for h in h_rows {
-                let plegs = pair_legs(h.a, h.b, h.jp, h.w, js);
-                let cnt = pair_leg_count(h.a, h.b);
-                for &(p0, p1, hw) in &plegs[..cnt] {
-                    h_by_h.entry((h.i, h.j, h.jh, p0)).or_default().push((p1, hw));
-                }
-            }
             let mut m_pp_x: HashMap<(usize, usize), f64> = HashMap::new();
             for x in x_rows {
                 let jhf = x.jh as f64;

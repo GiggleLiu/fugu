@@ -11,6 +11,7 @@ import json
 import platform
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tarfile
@@ -127,6 +128,81 @@ COPY_ICON = (
     '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/>'
     '<path d="M10.5 5.5V3.75A1.25 1.25 0 0 0 9.25 2.5h-5.5A1.25 1.25 0 0 0 2.5 3.75v5.5a1.25 1.25 0 0 0 1.25 1.25H5.5"/></svg>'
 )
+
+
+def compute_ground_truth_stats(
+    scores_dir: Path,
+    ab_initio_dir: Path | None = None,
+) -> dict | None:
+    """Aggregate live experimental scorecard stats for the homepage summary."""
+    paths = sorted(scores_dir.glob("*.scores.json"))
+    if not paths:
+        return None
+    passed = 0
+    total = 0
+    quantities: dict[str, list[int]] = {}
+    groups_seen: set[str] = set()
+    for path in paths:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        for entry in doc.get("scores", []):
+            if not entry.get("judge"):
+                continue
+            total += 1
+            is_pass = entry.get("status") == "pass"
+            if is_pass:
+                passed += 1
+            q = entry.get("quantity")
+            if isinstance(q, str) and q:
+                groups_seen.add(q)
+                slot = quantities.setdefault(q, [0, 0])
+                slot[1] += 1
+                if is_pass:
+                    slot[0] += 1
+    tools_dir = str(ROOT / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    from benchmark_mosaic import COLUMNS as MOSAIC_COLUMNS
+
+    col_map = {q: col for col, qs in MOSAIC_COLUMNS.items() for q in qs.split()}
+    n_groups = len({col_map[q] for q in groups_seen if q in col_map}) or len(groups_seen)
+    out: dict = {
+        "passed": passed,
+        "total": total,
+        "n_elements": len(paths),
+        "n_groups": n_groups,
+        "quantities": {k: (v[0], v[1]) for k, v in quantities.items()},
+    }
+    if ab_initio_dir is not None and ab_initio_dir.is_dir():
+        ai_paths = sorted(ab_initio_dir.glob("*.scores.json"))
+        if ai_paths:
+            ai_rows = 0
+            ai_pass = 0
+            rel_errs: list[float] = []
+            for path in ai_paths:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                for entry in doc.get("scores", []):
+                    if not entry.get("judge"):
+                        continue
+                    ai_rows += 1
+                    if entry.get("status") == "pass":
+                        ai_pass += 1
+                    ref = entry.get("reference")
+                    calc = entry.get("calc")
+                    if (
+                        isinstance(ref, (int, float))
+                        and not isinstance(ref, bool)
+                        and isinstance(calc, (int, float))
+                        and not isinstance(calc, bool)
+                        and ref != 0
+                    ):
+                        rel_errs.append(abs(calc - ref) / abs(ref) * 100.0)
+            out["ab_initio_rows"] = ai_rows
+            out["ab_initio_pass"] = ai_pass
+            out["ab_initio_elements"] = len(ai_paths)
+            out["ab_initio_median_rel_pct"] = (
+                statistics.median(rel_errs) if rel_errs else None
+            )
+    return out
 
 
 def render_task_cards(fugu_bin: Path | None) -> str:
@@ -751,6 +827,10 @@ def main() -> int:
     assets_dir = ROOT / "assets"
     for asset_name in ("fugu-logo.png", "fugu-logo.svg"):
         shutil.copy2(assets_dir / asset_name, out_dir / asset_name)
+    mosaic_src = assets_dir / "benchmarks.svg"
+    has_mosaic = mosaic_src.is_file()
+    if has_mosaic:
+        shutil.copy2(mosaic_src, out_dir / "benchmarks.svg")
 
     base_tpl = (PAGES_DIR / "template.html").read_text(encoding="utf-8")
 
@@ -767,7 +847,17 @@ def main() -> int:
     if args.require_releases and any(": fugu" in w for w in warnings_list):
         print("error: fugu failed on precision rows in a release build", file=sys.stderr)
         return 1
-    precision_html = render_precision_table(rows, fugu_cells, snapshot, fugu_version=version, commit=commit)
+    gt_stats = compute_ground_truth_stats(args.scores_dir, args.scores_dir / "ab_initio")
+    if gt_stats is not None:
+        gt_stats["has_mosaic"] = has_mosaic
+    precision_html = render_precision_table(
+        rows,
+        fugu_cells,
+        snapshot,
+        fugu_version=version,
+        commit=commit,
+        ground_truth_stats=gt_stats,
+    )
     task_cards_html = render_task_cards(fugu_bin)
 
     home_styles, home_content, home_scripts = parse_fragment(PAGES_DIR / "home.html")

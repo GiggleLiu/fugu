@@ -219,7 +219,10 @@ impl<'a> EeResponse<'a> {
         Self::from_dipole_and_scalar(odd, None)
     }
 
-    fn from_dipole_and_scalar(odd: EeSector<'a>, scalar: Option<EeSector<'a>>) -> Result<Self> {
+    pub(super) fn from_dipole_and_scalar(
+        odd: EeSector<'a>,
+        scalar: Option<EeSector<'a>>,
+    ) -> Result<Self> {
         ensure!(odd.symmetry == (1, 1), "electric response requires J=1 and odd parity");
         let z = dipole::dressed(odd.inner.space(), odd.inner.core(), &odd.inner.space().z_e1);
         Self::with_dressed(odd, &z, scalar)
@@ -278,8 +281,15 @@ impl<'a> EeResponse<'a> {
         Ok(left.abs().sqrt() * right.abs().sqrt())
     }
     pub(super) fn amplitudes(&self, shift: f64) -> Result<Vec<f64>> {
+        self.amplitudes_with_subspace(shift, None)
+    }
+    pub(super) fn amplitudes_with_subspace(
+        &self,
+        shift: f64,
+        subspace: Option<&mut super::solver::ShiftedSubspace>,
+    ) -> Result<Vec<f64>> {
         ensure!(self.odd.symmetry == (1, 1), "polarizability requires a rank-1 odd tensor");
-        self.odd.inner.shifted_solve(&self.drive, shift)
+        self.odd.inner.shifted_solve_with_subspace(&self.drive, shift, subspace)
     }
     /// EOM sum-over-states polarizability (a₀³), using the full SD resolvent.
     pub fn eom_polarizability(&self) -> Result<f64> {

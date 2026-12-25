@@ -506,6 +506,26 @@ impl<'a> EaHamiltonian<'a> {
     /// multiroot right and transpose block Davidson.
     pub fn solve(&self, nroots: usize, tol: f64) -> Result<Vec<EaRoot>> {
         let right = self.solve_right(nroots, tol)?;
+        self.solve_left_from_right(right, tol)
+    }
+
+    /// Solve the transpose block Davidson left eigenproblem for pre-selected lowest right roots
+    /// from this sector and biorthogonalize them (`L_i^T R_j = delta_ij`).
+    pub(in crate::dcb::cc) fn solve_left_from_right(
+        &self,
+        right: Vec<EaRightRoot>,
+        tol: f64,
+    ) -> Result<Vec<EaRoot>> {
+        let nroots = right.len();
+        ensure!(nroots > 0, "requested 0 EA roots");
+        for r in &right {
+            ensure!(
+                r.basis_key == self.hbar.key
+                    && r.kappa == self.kappa
+                    && r.right.len() == self.dimension(),
+                "EA right root belongs to another sector or reference"
+            );
+        }
         let guesses: Vec<&[f64]> = right.iter().map(|r| r.right.as_slice()).collect();
         let left = solver::davidson_bounded(
             &self.diagonal,

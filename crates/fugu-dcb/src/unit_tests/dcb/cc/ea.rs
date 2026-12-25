@@ -1,6 +1,12 @@
 use super::*;
 
 #[test]
+fn test_ea_electric_is_sync() {
+    fn assert_sync<T: Sync>() {}
+    assert_sync::<EaElectric<'_, '_>>();
+}
+
+#[test]
 fn test_longitudinal_agrees_with_clebsch_gordan() {
     for k in [0, 2, 4] {
         for j in 0..=11 {
@@ -205,11 +211,18 @@ fn test_ea_core_field_response_matches_adjoint_response() {
             let g2 = ea_moment_gradient(&sector, &root, &sec2, rows.clone(), None);
             let (bf2, br2) =
                 f2.evaluate_with_gradient(&sector, &root, &scalar, &e2, &g2, None).unwrap();
+            let (df2, dr2) = f2
+                .evaluate_with_drive(&sector, &root, &sec2, &scalar, rows.clone(), &e2, None)
+                .unwrap();
             let r2 = EaMomentResponse::new(&sector, &root, &sec2, &scalar, rows.clone()).unwrap();
             let (af2, ar2) = r2.evaluate(&e2).unwrap();
             assert!(
                 (bf2 - af2).abs() < 1e-13 && (br2 - ar2).abs() < 1e-12 * ar2.abs().max(1.0),
                 "kap={kap} rank-2 mismatch: fwd=({bf2},{br2}) adj=({af2},{ar2})"
+            );
+            assert!(
+                (df2 - bf2).abs() < 1e-13 && (dr2 - br2).abs() < 1e-12 * br2.abs().max(1.0),
+                "kap={kap} rank-2 drive vs gradient mismatch: drive=({df2},{dr2}) grad=({bf2},{br2})"
             );
         }
     }

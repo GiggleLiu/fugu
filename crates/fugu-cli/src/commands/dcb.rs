@@ -36,6 +36,9 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             nuclear_q,
             triples,
             triples_core_nl,
+            triples_l_max,
+            triples_n_virt,
+            triples_core_min_ha,
             cbs,
             no_pol,
             no_relaxed,
@@ -99,6 +102,9 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     include_relaxed_moments: !*no_relaxed,
                     include_triples: *triples,
                     triples_core_nl: *triples_core_nl,
+                    triples_l_max: *triples_l_max,
+                    triples_n_fno: *triples_n_virt,
+                    triples_core_min_energy_au: *triples_core_min_ha,
                     include_cbs: *cbs,
                     include_polarizability: !*no_pol,
                     use_dea: *dea,
@@ -1241,7 +1247,12 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         println!("{}", serde_json::to_string_pretty(report)?);
         return Ok(());
     }
+    let is_composite = report.sector_kind == CcSectorKind::OneValenceEa
+        && (report.triples_l_max.is_some() || report.triples_n_fno.is_some());
     let (method, energy) = match report.sector_kind {
+        CcSectorKind::OneValenceEa if is_composite => {
+            ("EA-EOM-CCSD + ΔCCSDT (composite)", "Binding")
+        }
         CcSectorKind::OneValenceEa if report.methods.contains(&Method::Ccsdt) => {
             ("EA-EOM-CCSDT", "Binding")
         }
@@ -1262,6 +1273,11 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         (report.triples_core_electrons, report.triples_core_shells.as_deref())
     {
         println!("Triples core: {ne} active electrons ({})", shells.join(", "));
+    }
+    if let (Some(tl), Some(tn), Some(tv)) =
+        (report.triples_l_max, report.triples_n_fno, report.triples_n_virt_radials)
+    {
+        println!("Triples active basis: l_max={tl}  n_fno={tn}  {tv} virtual radials");
     }
     if let Some(((lo, hi), corr)) = report.cbs_l_pair.zip(report.core_corr_cbs_au) {
         println!("Core correlation (CBS l={lo},{hi}) {corr:+.9} Ha");

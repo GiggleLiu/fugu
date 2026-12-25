@@ -499,6 +499,15 @@ pub(crate) enum Commands {
         /// Number of outermost complete `(n, l)` closed core shells correlated with `EA-EOM-CCSDT` triples (positive values capped at 14 electrons, always keeping the outermost shell; `0` = all active core shells; effective shells are reported in `CcReport`)
         #[arg(long, default_value_t = 3, requires = "triples")]
         triples_core_nl: usize,
+        /// Active-space l_max override for composite focal-point EA CCSD(big) + ΔCCSDT(act)
+        #[arg(long, requires = "triples")]
+        triples_l_max: Option<usize>,
+        /// Active-space n_virt override for composite focal-point EA CCSD(big) + ΔCCSDT(act)
+        #[arg(long, requires = "triples")]
+        triples_n_virt: Option<usize>,
+        /// Active-space core energy cutoff (Ha) override for composite focal-point EA CCSD(big) + ΔCCSDT(act)
+        #[arg(long, allow_hyphen_values = true, requires = "triples")]
+        triples_core_min_ha: Option<f64>,
         /// Extrapolate correlated CC energies to the CBS limit via two-point (l + 1/2)^{-3} from (l_max - 1, l_max)
         #[arg(long, requires = "cc", conflicts_with_all = ["c6"])]
         cbs: bool,
