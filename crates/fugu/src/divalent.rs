@@ -4,7 +4,7 @@
 //! non-perturbative pair curves `V(R, theta, E, B)`, Forster resonance scanning,
 //! and clock magic wavelengths.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 use std::path::PathBuf;
 #[cfg(feature = "dcb")]
@@ -158,6 +158,9 @@ pub struct DivalentAtom {
     #[cfg(feature = "dcb")]
     closed_channel_e1: Arc<OnceLock<Result<ClosedChannelE1Table, String>>>,
     single_ladders: BTreeMap<(usize, usize, i32), BTreeMap<usize, DivalentLevel>>,
+    yb_single_channel_ritz: BTreeMap<(usize, usize, i32), (f64, Vec<f64>)>,
+    yb_fano_overridden_single: BTreeSet<(usize, usize, i32)>,
+    yb_d2_from_fano: bool,
     s0_fano_model: Option<crate::hyperfine_mqdt::FanoMqdtSpec>,
     s0_singlet: BTreeMap<usize, DivalentLevel>,
     d2_singlet: BTreeMap<usize, DivalentLevel>,
@@ -333,6 +336,10 @@ impl DivalentAtom {
         // For Yb (Z = 70), unify all even-isotope S, P, D, F, and G series on the published
         // Peper 2025 (Tables S1-S6, App. D) and Kuroda 2025 (Tables S1-S8) Fano MQDT models.
         let mut s0_fano_model: Option<crate::hyperfine_mqdt::FanoMqdtSpec> = None;
+        let mut yb_single_channel_ritz: BTreeMap<(usize, usize, i32), (f64, Vec<f64>)> =
+            BTreeMap::new();
+        let mut yb_fano_overridden_single: BTreeSet<(usize, usize, i32)> = BTreeSet::new();
+        let mut yb_d2_from_fano = false;
         let mut s0_singlet = BTreeMap::new();
         let mut p1_singlet = BTreeMap::new();
         let mut p1_triplet = BTreeMap::new();
@@ -371,7 +378,9 @@ impl DivalentAtom {
                 (2usize, 1usize, 3.0_f64, 2.0_f64, 28usize),
             ] {
                 if let Some(model) = build_yb174_fano_model(rmu, l, s, j) {
-                    let ladder = single_ladders.entry((l, s, j.round() as i32)).or_default();
+                    let key = (l, s, j.round() as i32);
+                    yb_single_channel_ritz.insert(key, (mu_int, model.mu_polys[0].clone()));
+                    let ladder = single_ladders.entry(key).or_default();
                     let gj = lande_gj_ls(l, s as f64, j);
                     for n in n_min..=120 {
                         let Some((nu, mu)) =
@@ -424,7 +433,9 @@ impl DivalentAtom {
                         .unwrap_or_default();
                     let tracked = track_series_roots(candidates, |c| c.2.nu, &anchors);
                     if let Some(&max_n) = tracked.labeled.keys().next_back() {
-                        let ladder = single_ladders.entry((1, 1, ji)).or_default();
+                        let key = (1, 1, ji);
+                        yb_fano_overridden_single.insert(key);
+                        let ladder = single_ladders.entry(key).or_default();
                         ladder.retain(|&n, _| n < 16 || n <= max_n);
                         for (n, (a_s1, zo2, lv)) in tracked.labeled {
                             if n < 16 {
@@ -506,6 +517,7 @@ impl DivalentAtom {
                 }
             }
             if let Some(d2_model) = build_yb174_fano_model(rmu, 2, 0, 2.0) {
+                yb_d2_from_fano = true;
                 // Peper 2025 Table S2 / Kuroda 2025 Table S6 channel g-factors
                 let g_ch = [1.0, lande_gj_ls(2, 1.0, 2.0), 1.1846, 0.9390, 1.2376];
                 let d2_roots = d2_model.solve_range(&data.species, 12.0, 78.0, 0.004);
@@ -667,6 +679,9 @@ impl DivalentAtom {
             #[cfg(feature = "dcb")]
             closed_channel_e1: Arc::default(),
             single_ladders,
+            yb_single_channel_ritz,
+            yb_fano_overridden_single,
+            yb_d2_from_fano,
             s0_fano_model,
             s0_singlet,
             d2_singlet,
@@ -763,14 +778,40 @@ impl DivalentAtom {
                             &lv,
                         ));
                     }
+                    if let Some(last) = self.s0_singlet.values().last() {
+                        if n > last.n {
+                            return Ok(self.asymptotic_continuation(last, n));
+                        }
+                    }
                 }
             }
         }
         // Check coupled 1D2 / 3D2 first
         if l == 2 && (j - 2.0).abs() < 1.0e-6 {
             let map = if s == 0 { &self.d2_singlet } else { &self.d2_triplet };
-            if let Some(lv) = self.lookup_or_continue(map, n) {
-                return Ok(lv);
+            if let Some(lv) = map.get(&n) {
+                return Ok(lv.clone());
+            }
+            if let Some(last) = map.values().last() {
+                if n > last.n {
+                    if !self.yb_d2_from_fano {
+                        if let Some(cd) =
+                            self.data.mqdt.as_ref().and_then(|m| m.coupled_d2.as_ref())
+                        {
+                            if let Some(lv) = solve_coupled_d2_high_n(
+                                self.data.ip_cm.value,
+                                self.data.r_mu_cm.value,
+                                cd,
+                                n,
+                                s,
+                                last,
+                            ) {
+                                return Ok(lv);
+                            }
+                        }
+                    }
+                    return Ok(self.asymptotic_continuation(last, n));
+                }
             }
         }
         // Check coupled 1P1 / 3P1 (Peper 2025 Table S3 for Yb)
@@ -823,8 +864,57 @@ impl DivalentAtom {
         }
         let key = (l, s, j.round() as i32);
         if let Some(map) = self.single_ladders.get(&key) {
-            if let Some(lv) = self.lookup_or_continue(map, n) {
-                return Ok(lv);
+            if let Some(lv) = map.get(&n) {
+                return Ok(lv.clone());
+            }
+            if let Some(last) = map.values().last() {
+                if n > last.n {
+                    if let Some((mu_int, poly)) = self.yb_single_channel_ritz.get(&key) {
+                        if let Some((nu, mu)) =
+                            solve_single_channel_rydberg_ritz(n, l, *mu_int, poly)
+                        {
+                            let eb = self.data.r_mu_cm.value / (nu * nu);
+                            let (a_s0, a_s1) = if s == 0 { (1.0, 0.0) } else { (0.0, 1.0) };
+                            return Ok(DivalentLevel {
+                                methods: vec![Method::TwoElectronMqdt],
+                                n,
+                                l,
+                                s,
+                                j,
+                                energy_cm: self.data.ip_cm.value - eb,
+                                binding_energy_cm: eb,
+                                nu,
+                                quantum_defect: mu,
+                                open_channel_fraction: 1.0,
+                                closed_channel_fractions: vec![],
+                                closed_channel_amps: vec![],
+                                ls_singlet_amp: a_s0,
+                                ls_triplet_amp: a_s1,
+                                lande_gj: lande_gj_ls(l, s as f64, j),
+                                field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])]
+                                    .into(),
+                            });
+                        }
+                    } else if !self.yb_fano_overridden_single.contains(&key) {
+                        if let Some(mqdt) = self.data.mqdt.as_ref() {
+                            let skey = format!("{}{}{}", 2 * s + 1, l_letter(l), j.round() as i32);
+                            if let Some(ser) = mqdt.single_series.get(&skey) {
+                                let use_eip = mqdt.energy_scale == "e_ip";
+                                if let Some(lv) = solve_single_series_high_n(
+                                    self.data.ip_cm.value,
+                                    self.data.r_mu_cm.value,
+                                    use_eip,
+                                    ser,
+                                    n,
+                                    last,
+                                ) {
+                                    return Ok(lv);
+                                }
+                            }
+                        }
+                    }
+                    return Ok(self.asymptotic_continuation(last, n));
+                }
             }
         }
         // High-L spectroscopic models & core-polarization fallback for l >= 3
@@ -1139,7 +1229,7 @@ impl DivalentAtom {
         })
     }
 
-    pub(crate) fn has_low_n_catalog_level(&self, lv: &DivalentLevel) -> bool {
+    pub fn has_low_n_catalog_level(&self, lv: &DivalentLevel) -> bool {
         low_n_e1_supported(self.data.atomic_number())
             && self
                 .data
@@ -1259,14 +1349,36 @@ impl DivalentAtom {
         self.equiv_electron_factor(lv1, lv2) * ang_tot * rad
     }
 
-    /// Channel-weighted MQDT reduced E2 quadrupole matrix element `<lv1 || Q || lv2>` in `e a0^2`.
+    /// Channel-weighted MQDT reduced E2 quadrupole matrix element `<lv1 || Q || lv2>` in `e a0^2`,
+    /// dispatching to the correlated `DEA-EOM-CCSD`/CI table for tabulated low-`n` catalog pairs.
     pub fn reduced_e2(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
+        self.reduced_e2_with_method(lv1, lv2).0
+    }
+
+    /// Reduced E2 quadrupole matrix element `<lv1 || Q || lv2>` in `e a0^2` paired with its method.
+    pub fn reduced_e2_with_method(
+        &self,
+        lv1: &DivalentLevel,
+        lv2: &DivalentLevel,
+    ) -> (f64, Method) {
+        #[cfg(feature = "dcb")]
+        if self.has_low_n_catalog_level(lv1) && self.has_low_n_catalog_level(lv2) {
+            if let Ok(table) = self.low_n_e1_table() {
+                let (l1, l2) = (lv1.display_label(), lv2.display_label());
+                if let Some(q) = table.e2_amplitude(&l1, &l2) {
+                    let phases = self.low_n_e1_state_phases();
+                    let s1 = phases.get(&l1).copied().unwrap_or(1.0);
+                    let s2 = phases.get(&l2).copied().unwrap_or(1.0);
+                    return (s1 * s2 * q, table.method());
+                }
+            }
+        }
         let dl = lv1.l.abs_diff(lv2.l);
         if (dl != 0 && dl != 2)
             || (lv1.l == 0 && lv2.l == 0)
             || (lv1.j - lv2.j).abs() > 2.0 + 1.0e-9
         {
-            return 0.0;
+            return (0.0, Method::CoulombRadial);
         }
         let ang_s0 =
             lv1.ls_singlet_amp * lv2.ls_singlet_amp * ck_lsj(lv1.l, 0.0, lv1.j, lv2.l, lv2.j, 2);
@@ -1274,10 +1386,10 @@ impl DivalentAtom {
             lv1.ls_triplet_amp * lv2.ls_triplet_amp * ck_lsj(lv1.l, 1.0, lv1.j, lv2.l, lv2.j, 2);
         let ang_tot = ang_s0 + ang_s1;
         if ang_tot.abs() < 1.0e-12 {
-            return 0.0;
+            return (0.0, Method::CoulombRadial);
         }
         let rad = radial_e2_rydberg(lv1.nu, lv1.l, lv2.nu, lv2.l, 0.0);
-        self.equiv_electron_factor(lv1, lv2) * ang_tot * rad
+        (self.equiv_electron_factor(lv1, lv2) * ang_tot * rad, Method::CoulombRadial)
     }
 
     fn low_lying_resonance_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> Option<f64> {
@@ -1437,11 +1549,11 @@ impl DivalentAtom {
         let k_rank = if is_e2 { 2usize } else { 1usize };
 
         let (reduced_me_au, reduced_me_unit, einstein_a_s_inv, matrix_method) = if is_e2 {
-            let q = self.reduced_e2(lv1, lv2);
+            let (q, matrix_method) = self.reduced_e2_with_method(lv1, lv2);
             let a = (omega_au.powi(5) / (15.0 * C_AU.powi(5) * (2.0 * j_upper + 1.0) * TIME_AU_S))
                 * q
                 * q;
-            (q, "e a0^2".to_string(), a, Method::CoulombRadial)
+            (q, "e a0^2".to_string(), a, matrix_method)
         } else {
             let (d, source) = self.reduced_e1_with_source(lv1, lv2);
             let a = (4.0 / (3.0 * C_AU.powi(3) * (2.0 * j_upper + 1.0) * TIME_AU_S))

@@ -636,6 +636,8 @@ fn run_t2(
                 return;
             }
             // Contract M_hh(h6, h3) with H(p0,p1,jh; h2,h3) -> hx(p0,p1,jh; h2,h6)
+            let mut f6_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::new();
+            let j2_u8 = |j: f64| (2.0 * j).round() as u8;
             for x in x_rows {
                 let Some(hs) = h_by_p.get(&(x.a, x.b, x.jp)) else { continue };
                 let jhf = x.jp as f64;
@@ -653,7 +655,11 @@ fn run_t2(
                         }
                         if let Some(&mv) = m_hh.get(&(xj, h3_id)) {
                             let j6 = js[xj];
-                            acc += hw * xw * mv * f6(jhf, j2, j6, kf, j3, jxh);
+                            let key = (x.jp as u8, j2_u8(j2), j2_u8(j6), j2_u8(j3), x.jh as u8);
+                            let cf = *f6_cache
+                                .entry(key)
+                                .or_insert_with(|| f6(jhf, j2, j6, kf, j3, jxh));
+                            acc += hw * xw * mv * cf;
                         }
                     }
                 }
@@ -663,6 +669,8 @@ fn run_t2(
         LEFT | RIGHT => {
             // Contract H(p0,p1,jh; h2,h3) with X(p0,p1,jh; h2,h6, jxh) -> m_hh_x(h6, h3)
             let mut m_hh_x: HashMap<(usize, usize), f64> = HashMap::new();
+            let mut f6_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::new();
+            let j2_u8 = |j: f64| (2.0 * j).round() as u8;
             for x in x_rows {
                 let Some(hs) = h_by_p.get(&(x.a, x.b, x.jp)) else { continue };
                 let jhf = x.jp as f64;
@@ -678,7 +686,9 @@ fn run_t2(
                             continue;
                         }
                         let j6 = js[xj];
-                        let cf = f6(jhf, j2, j6, kf, j3, jxh);
+                        let key = (x.jp as u8, j2_u8(j2), j2_u8(j6), j2_u8(j3), x.jh as u8);
+                        let cf =
+                            *f6_cache.entry(key).or_insert_with(|| f6(jhf, j2, j6, kf, j3, jxh));
                         if cf != 0.0 {
                             *m_hh_x.entry((xj, h3_id)).or_default() -= mult * hw * xw * cf;
                         }
@@ -1095,6 +1105,7 @@ fn run_t5(
 ) {
     let kf = k_val as f64;
     let js = info.js;
+    let par = info.par;
     let owned_h_by_h;
     let h_by_h = match cache {
         Some(c) => &c.h_by_h_legs,
@@ -1102,6 +1113,20 @@ fn run_t5(
             owned_h_by_h = build_h_by_h_legs(h_rows, js);
             &owned_h_by_h
         }
+    };
+    let owned_pos: Vec<usize>;
+    let (pos, nv): (&[usize], usize) = match cache {
+        Some(c) => (&c.orb_pos, c.nv),
+        None => {
+            owned_pos = (0..js.len()).collect();
+            (&owned_pos, js.len())
+        }
+    };
+    let j2_u8 = |j: f64| (2.0 * j).round() as u8;
+    let x_par = if x_rows.is_empty() {
+        return;
+    } else {
+        par[x_rows[0].a] ^ par[x_rows[0].b] ^ par[x_rows[0].i] ^ par[x_rows[0].j]
     };
     // Key `(p5, h6, x)` -> Vec<(p_id, w_rec)>
     let recouple_ea =
@@ -1132,24 +1157,33 @@ fn run_t5(
         FIELD => {
             let l_rec = recouple_ea(l_rows, info.jb);
             let r_rec = recouple_ea(r_rows, info.jk);
-            let mut m_pp: HashMap<(usize, usize), f64> = HashMap::new();
+            let mut m_pp = vec![0.0_f64; nv * nv];
+            let mut any_m = false;
             for (&(p5, h6, x), ls) in &l_rec {
                 let Some(rs) = r_rec.get(&(p5, h6, x)) else { continue };
                 let xf = x as f64;
                 for &(p4, lw) in ls {
                     let j4 = js[p4];
+                    let p4p = pos[p4];
+                    let p4_par = par[p4];
+                    let row = p4p * nv;
                     for &(p1, rw) in rs {
                         let j1 = js[p1];
+                        if par[p1] != (p4_par ^ x_par) || (j4 - j1).abs() > kf + 1e-9 {
+                            continue;
+                        }
                         let c = t5_m_factor(j1, j4, xf, kf, info.jb, info.jk);
                         if c != 0.0 {
-                            *m_pp.entry((p4, p1)).or_default() -= lw * rw * c;
+                            m_pp[row + pos[p1]] -= lw * rw * c;
+                            any_m = true;
                         }
                     }
                 }
             }
-            if m_pp.is_empty() {
+            if !any_m {
                 return;
             }
+            let mut t5_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::new();
             // Key H by (h2, h3, jh, p0) -> Vec<(p1, hw)>
             for x in x_rows {
                 let jhf = x.jh as f64;
@@ -1161,10 +1195,24 @@ fn run_t5(
                     let Some(hs) = h_by_h.get(&(x.i, x.j, x.jh, xp0)) else { continue };
                     let j0 = js[xp0];
                     let j4 = js[xp4];
+                    let j0_2 = j2_u8(j0);
+                    let j4_2 = j2_u8(j4);
+                    let p4_par = par[xp4];
+                    let row = pos[xp4] * nv;
                     for &(p1, hw) in hs {
-                        if let Some(&mv) = m_pp.get(&(xp4, p1)) {
-                            acc += hw * xw * mv * t5_pp_factor(j0, js[p1], j4, jhf, jpf, kf);
+                        let j1 = js[p1];
+                        if par[p1] != (p4_par ^ x_par) || (j4 - j1).abs() > kf + 1e-9 {
+                            continue;
                         }
+                        let mv = m_pp[row + pos[p1]];
+                        if mv == 0.0 {
+                            continue;
+                        }
+                        let key = (j0_2, j2_u8(j1), j4_2, x.jh as u8, x.jp as u8);
+                        let c = *t5_cache
+                            .entry(key)
+                            .or_insert_with(|| t5_pp_factor(j0, j1, j4, jhf, jpf, kf));
+                        acc += hw * xw * mv * c;
                     }
                 }
                 result[x.index] += intact_mult(x.i, x.j) * acc;
@@ -1172,7 +1220,9 @@ fn run_t5(
         }
         LEFT | RIGHT => {
             // Contract H with X over (h2, h3, jh, p0) -> m_pp_x(p4, p1)
-            let mut m_pp_x: HashMap<(usize, usize), f64> = HashMap::new();
+            let mut m_pp_x = vec![0.0_f64; nv * nv];
+            let mut any_m = false;
+            let mut t5_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::new();
             for x in x_rows {
                 let jhf = x.jh as f64;
                 let jpf = x.jp as f64;
@@ -1183,15 +1233,27 @@ fn run_t5(
                     let Some(hs) = h_by_h.get(&(x.i, x.j, x.jh, xp0)) else { continue };
                     let j0 = js[xp0];
                     let j4 = js[xp4];
+                    let j0_2 = j2_u8(j0);
+                    let j4_2 = j2_u8(j4);
+                    let p4_par = par[xp4];
+                    let row = pos[xp4] * nv;
                     for &(p1, hw) in hs {
-                        let c = t5_pp_factor(j0, js[p1], j4, jhf, jpf, kf);
+                        let j1 = js[p1];
+                        if par[p1] != (p4_par ^ x_par) || (j4 - j1).abs() > kf + 1e-9 {
+                            continue;
+                        }
+                        let key = (j0_2, j2_u8(j1), j4_2, x.jh as u8, x.jp as u8);
+                        let c = *t5_cache
+                            .entry(key)
+                            .or_insert_with(|| t5_pp_factor(j0, j1, j4, jhf, jpf, kf));
                         if c != 0.0 {
-                            *m_pp_x.entry((xp4, p1)).or_default() -= mult * hw * xw * c;
+                            m_pp_x[row + pos[p1]] -= mult * hw * xw * c;
+                            any_m = true;
                         }
                     }
                 }
             }
-            if m_pp_x.is_empty() {
+            if !any_m {
                 return;
             }
             if out == LEFT {
@@ -1205,6 +1267,8 @@ fn run_t5(
                     for &(p4, p5, lw) in &legs[..cnt] {
                         let j4 = js[p4];
                         let j5 = js[p5];
+                        let p4_par = par[p4];
+                        let row = pos[p4] * nv;
                         let x_lo = (j5 - h6).abs().round() as usize;
                         let x_hi = (j5 + h6).round() as usize;
                         for x in x_lo..=x_hi {
@@ -1215,8 +1279,13 @@ fn run_t5(
                                 continue;
                             }
                             for &(p1, rw) in rs {
-                                if let Some(&mv) = m_pp_x.get(&(p4, p1)) {
-                                    let c = t5_m_factor(js[p1], j4, xf, kf, info.jb, info.jk);
+                                let j1 = js[p1];
+                                if par[p1] != (p4_par ^ x_par) || (j4 - j1).abs() > kf + 1e-9 {
+                                    continue;
+                                }
+                                let mv = m_pp_x[row + pos[p1]];
+                                if mv != 0.0 {
+                                    let c = t5_m_factor(j1, j4, xf, kf, info.jb, info.jk);
                                     acc += lw * cl * rw * mv * c;
                                 }
                             }
@@ -1235,6 +1304,8 @@ fn run_t5(
                     for &(p1, p5, rw) in &legs[..cnt] {
                         let j1 = js[p1];
                         let j5 = js[p5];
+                        let p1_par = par[p1];
+                        let p1p = pos[p1];
                         let x_lo = (j5 - h6).abs().round() as usize;
                         let x_hi = (j5 + h6).round() as usize;
                         for x in x_lo..=x_hi {
@@ -1245,8 +1316,13 @@ fn run_t5(
                                 continue;
                             }
                             for &(p4, lw) in ls {
-                                if let Some(&mv) = m_pp_x.get(&(p4, p1)) {
-                                    let c = t5_m_factor(j1, js[p4], xf, kf, info.jb, info.jk);
+                                let j4 = js[p4];
+                                if par[p4] != (p1_par ^ x_par) || (j4 - j1).abs() > kf + 1e-9 {
+                                    continue;
+                                }
+                                let mv = m_pp_x[pos[p4] * nv + p1p];
+                                if mv != 0.0 {
+                                    let c = t5_m_factor(j1, j4, xf, kf, info.jb, info.jk);
                                     acc += rw * cr * lw * mv * c;
                                 }
                             }
@@ -1442,7 +1518,8 @@ fn run_t6_gemm(
             let r_mats = build_ea_ph_mats(r_rows, info.jk, cache, q_len);
             let l_mats = build_ea_ph_mats(l_rows, info.jb, cache, q_len);
             let w_mats = build_w_mats(&r_mats);
-            let mut g_mats: HashMap<(usize, usize, usize), Mat<f64>> = HashMap::new();
+            let mut g_mats: Vec<Option<Mat<f64>>> = vec![None; q_len * q_len * 2];
+            let mut any_g = false;
             for q in 0..q_len {
                 for pq in 0..2 {
                     let Some(wm) = &w_mats[q][pq] else { continue };
@@ -1462,11 +1539,12 @@ fn run_t6_gemm(
                                 }
                             }
                         }
-                        g_mats.insert((q, r, pq), matmul_tr_b(&l_scaled, wm));
+                        g_mats[(q * q_len + r) * 2 + pq] = Some(matmul_tr_b(&l_scaled, wm));
+                        any_g = true;
                     }
                 }
             }
-            if g_mats.is_empty() {
+            if !any_g {
                 return;
             }
             let mut w9_cache: HashMap<u64, f64> = HashMap::new();
@@ -1496,8 +1574,9 @@ fn run_t6_gemm(
                         for q in q_lo..=q_hi.min(q_len - 1) {
                             let lo = r_lo.max(q.abs_diff(k_val));
                             let hi = r_hi.min(q + k_val).min(q_len - 1);
+                            let q_base = q * q_len;
                             for r in lo..=hi {
-                                let Some(gm) = g_mats.get(&(q, r, pq)) else { continue };
+                                let Some(gm) = &g_mats[(q_base + r) * 2 + pq] else { continue };
                                 let key = u64::from_ne_bytes([
                                     j0_2, j4_2, x.jp as u8, j2_2, j6_2, x.jh as u8, q as u8,
                                     r as u8,
@@ -1522,7 +1601,8 @@ fn run_t6_gemm(
         LEFT => {
             let r_mats = build_ea_ph_mats(r_rows, info.jk, cache, q_len);
             let w_mats = build_w_mats(&r_mats);
-            let mut x_mats: HashMap<(usize, usize, usize), Mat<f64>> = HashMap::new();
+            let mut x_mats: Vec<Option<Mat<f64>>> = vec![None; q_len * q_len * 2];
+            let mut any_x = false;
             let mut w9_cache: HashMap<u64, f64> = HashMap::new();
             for x in x_rows {
                 let plegs = pair_legs(x.a, x.b, x.jp, x.w, js);
@@ -1552,6 +1632,7 @@ fn run_t6_gemm(
                             }
                             let lo = r_lo.max(q.abs_diff(k_val));
                             let hi = r_hi.min(q + k_val).min(q_len - 1);
+                            let q_base = q * q_len;
                             for r in lo..=hi {
                                 let key = u64::from_ne_bytes([
                                     j0_2, j4_2, x.jp as u8, j2_2, j6_2, x.jh as u8, q as u8,
@@ -1565,32 +1646,40 @@ fn run_t6_gemm(
                                         * wigner9j(j0, j4, jpf, j2, j6, jhf, q as f64, r as f64, kf)
                                 });
                                 if c9 != 0.0 {
-                                    let xm = x_mats.entry((q, r, pq)).or_insert_with(|| {
-                                        Mat::zeros(cache.ph_len[pr], cache.ph_len[pq])
-                                    });
+                                    let xm =
+                                        x_mats[(q_base + r) * 2 + pq].get_or_insert_with(|| {
+                                            Mat::zeros(cache.ph_len[pr], cache.ph_len[pq])
+                                        });
                                     xm[(r_row, q_col)] += xw * c9;
+                                    any_x = true;
                                 }
                             }
                         }
                     }
                 }
             }
-            if x_mats.is_empty() {
+            if !any_x {
                 return;
             }
             let mut g_l: Vec<[Option<Mat<f64>>; 2]> = (0..q_len).map(|_| [None, None]).collect();
-            for ((q, r, pq), xm) in x_mats {
-                let Some(wm) = &w_mats[q][pq] else { continue };
-                let pr = pq ^ x_par;
-                let m = matmul(&xm, wm);
-                let scales = t6_col_scale(&mut t6_w6, q, r);
-                let nr = m.nrows();
-                let dst = g_l[r][pr].get_or_insert_with(|| Mat::zeros(nr, nv));
-                for c in 0..nv {
-                    let s = scales[c];
-                    if s != 0.0 {
-                        for ri in 0..nr {
-                            dst[(ri, c)] += m[(ri, c)] * s;
+            for q in 0..q_len {
+                let q_base = q * q_len;
+                for r in 0..q_len {
+                    for pq in 0..2 {
+                        let Some(xm) = x_mats[(q_base + r) * 2 + pq].take() else { continue };
+                        let Some(wm) = &w_mats[q][pq] else { continue };
+                        let pr = pq ^ x_par;
+                        let m = matmul(&xm, wm);
+                        let scales = t6_col_scale(&mut t6_w6, q, r);
+                        let nr = m.nrows();
+                        let dst = g_l[r][pr].get_or_insert_with(|| Mat::zeros(nr, nv));
+                        for c in 0..nv {
+                            let s = scales[c];
+                            if s != 0.0 {
+                                for ri in 0..nr {
+                                    dst[(ri, c)] += m[(ri, c)] * s;
+                                }
+                            }
                         }
                     }
                 }
@@ -1627,7 +1716,8 @@ fn run_t6_gemm(
         }
         RIGHT => {
             let l_mats = build_ea_ph_mats(l_rows, info.jb, cache, q_len);
-            let mut x_mats: HashMap<(usize, usize, usize), Mat<f64>> = HashMap::new();
+            let mut x_mats: Vec<Option<Mat<f64>>> = vec![None; q_len * q_len * 2];
+            let mut any_x = false;
             let mut w9_cache: HashMap<u64, f64> = HashMap::new();
             for x in x_rows {
                 let plegs = pair_legs(x.a, x.b, x.jp, x.w, js);
@@ -1673,36 +1763,45 @@ fn run_t6_gemm(
                                         * wigner9j(j0, j4, jpf, j2, j6, jhf, q as f64, r as f64, kf)
                                 });
                                 if c9 != 0.0 {
-                                    let xm = x_mats.entry((q, r, pq)).or_insert_with(|| {
-                                        Mat::zeros(cache.ph_len[pr], cache.ph_len[pq])
-                                    });
+                                    let xm =
+                                        x_mats[(q * q_len + r) * 2 + pq].get_or_insert_with(|| {
+                                            Mat::zeros(cache.ph_len[pr], cache.ph_len[pq])
+                                        });
                                     xm[(r_row, q_col)] += xw * c9;
+                                    any_x = true;
                                 }
                             }
                         }
                     }
                 }
             }
-            if x_mats.is_empty() {
+            if !any_x {
                 return;
             }
             let mut w_adj: Vec<[Option<Mat<f64>>; 2]> = (0..q_len).map(|_| [None, None]).collect();
-            for ((q, r, pq), xm) in x_mats {
-                let pr = pq ^ x_par;
-                let Some(lm) = &l_mats[r][pr] else { continue };
-                let scales = t6_col_scale(&mut t6_w6, q, r);
-                let nr = lm.nrows();
-                let mut l_scaled = Mat::<f64>::zeros(nr, nv);
-                for c in 0..nv {
-                    let s = scales[c];
-                    if s != 0.0 {
-                        for ri in 0..nr {
-                            l_scaled[(ri, c)] = lm[(ri, c)] * s;
+            for q in 0..q_len {
+                let q_base = q * q_len;
+                for r in 0..q_len {
+                    for pq in 0..2 {
+                        let Some(xm) = x_mats[(q_base + r) * 2 + pq].take() else { continue };
+                        let pr = pq ^ x_par;
+                        let Some(lm) = &l_mats[r][pr] else { continue };
+                        let scales = t6_col_scale(&mut t6_w6, q, r);
+                        let nr = lm.nrows();
+                        let mut l_scaled = Mat::<f64>::zeros(nr, nv);
+                        for c in 0..nv {
+                            let s = scales[c];
+                            if s != 0.0 {
+                                for ri in 0..nr {
+                                    l_scaled[(ri, c)] = lm[(ri, c)] * s;
+                                }
+                            }
                         }
+                        let dst =
+                            w_adj[q][pq].get_or_insert_with(|| Mat::zeros(cache.ph_len[pq], nv));
+                        matmul_tr_a_add(dst, 1.0, &xm, &l_scaled);
                     }
                 }
-                let dst = w_adj[q][pq].get_or_insert_with(|| Mat::zeros(cache.ph_len[pq], nv));
-                matmul_tr_a_add(dst, 1.0, &xm, &l_scaled);
             }
             let mut g_r: Vec<[Option<Mat<f64>>; 2]> = (0..q_len).map(|_| [None, None]).collect();
             for q in 0..q_len {

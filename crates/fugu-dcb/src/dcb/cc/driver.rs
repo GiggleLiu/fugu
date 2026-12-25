@@ -2238,9 +2238,21 @@ fn ea_properties_ccsd(
         .then(|| [1, 2].map(|rank| Sector::build(base.hbar.clone(), rank, 0)));
     let field_responses = match (&moment_sectors, &scalar) {
         (Some(sectors), Some(scalar)) => {
-            let f_g = super::ea::EaCoreFieldResponse::new(&scalar.inner, &sectors[0], &ops.m1)?;
-            let f_m1 =
-                super::ea::EaCoreFieldResponse::new(&scalar.inner, &sectors[0], &ops.hfs_m1)?;
+            let mut k1_subspace = super::solver::ShiftedSubspace::new(32);
+            let f_g = super::ea::EaCoreFieldResponse::new_from_basis(
+                &scalar.inner.basis,
+                &sectors[0],
+                &ops.m1,
+                1e-13,
+                Some(&mut k1_subspace),
+            )?;
+            let f_m1 = super::ea::EaCoreFieldResponse::new_from_basis(
+                &scalar.inner.basis,
+                &sectors[0],
+                &ops.hfs_m1,
+                1e-13,
+                Some(&mut k1_subspace),
+            )?;
             let needs_e2 = cfg.l_max >= 3
                 || EA_CHANNELS.into_iter().any(|k| {
                     crate::dcb::bspline::j_from_kappa(k) >= 1.0
@@ -2354,15 +2366,10 @@ fn ea_properties_ccsd(
                           grad: Option<&[f64]>,
                           matrix: &[f64]|
          -> Result<(f64, f64)> {
-            match (field, grad, &scalar) {
-                (Some(f), Some(g), Some(sc)) => f.evaluate_with_gradient(
-                    &sector,
-                    &root,
-                    &sc.inner,
-                    matrix,
-                    g,
-                    triples_relax.as_ref(),
-                ),
+            match (field, grad) {
+                (Some(f), Some(g)) => {
+                    f.evaluate_with_gradient(&sector, &root, matrix, g, triples_relax.as_ref())
+                }
                 _ if triangle(j, j, rank as f64) => {
                     let fixed = EaTensor::new(&sector, &sector, rank, matrix)?
                         .moment(&root.left, &root.right);
@@ -2377,13 +2384,12 @@ fn ea_properties_ccsd(
         };
         let (g_fixed, g_relaxed) = eval_field(1, f_g, grad1.as_deref(), &ops.m1)?;
         let (m1_fixed, m1) = eval_field(1, f_m1, grad1.as_deref(), &ops.hfs_m1)?;
-        let (e2_fixed, e2) = match (f_e2, &moment_sectors, &vertices, &scalar) {
-            (Some(f), Some(sectors), Some(verts), Some(sc)) if j >= 1.0 && triangle(j, j, 2.0) => f
+        let (e2_fixed, e2) = match (f_e2, &moment_sectors, &vertices) {
+            (Some(f), Some(sectors), Some(verts)) if j >= 1.0 && triangle(j, j, 2.0) => f
                 .evaluate_with_drive(
                     &sector,
                     &root,
                     &sectors[1],
-                    &sc.inner,
                     verts.clone(),
                     &ops.hfs_e2,
                     triples_relax.as_ref(),

@@ -443,12 +443,31 @@ impl RpaDipoleWorkspace {
         g_k: &[Mat<f64>],
         omega_au: f64,
     ) -> (f64, Vec<f64>, Vec<RpaChannelItem>) {
+        self.solve_with_w2(core, grid, g_k, omega_au * omega_au)
+    }
+
+    pub(super) fn solve_imag(
+        &mut self,
+        core: &Vn2Core,
+        grid: &FeDvr,
+        g_k: &[Mat<f64>],
+        xi_au: f64,
+    ) -> (f64, Vec<f64>, Vec<RpaChannelItem>) {
+        self.solve_with_w2(core, grid, g_k, -xi_au * xi_au)
+    }
+
+    fn solve_with_w2(
+        &mut self,
+        core: &Vn2Core,
+        grid: &FeDvr,
+        g_k: &[Mat<f64>],
+        w2: f64,
+    ) -> (f64, Vec<f64>, Vec<RpaChannelItem>) {
         let n = grid.n();
         if self.pairs.is_empty() {
             return (0.0, vec![0.0; n], vec![]);
         }
         let orbitals = &core.orbitals;
-        let w2 = omega_au * omega_au;
         let n_pairs = self.pairs.len();
         let mut diis_u: Vec<Vec<Col<f64>>> = Vec::new();
         let mut diis_r: Vec<Vec<Col<f64>>> = Vec::new();

@@ -7,12 +7,14 @@
 
 #![allow(clippy::type_complexity)]
 
+use colmat::Mat;
 use std::collections::HashMap;
 
 use super::{Row, FIELD, LEFT, RIGHT};
 use crate::angular::{hat, wigner6j, wigner9j};
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::tensor::{pair_norm, phase};
+use crate::linalg::{matmul, matmul_tr_a, matmul_tr_a_add, matmul_tr_b_add};
 
 /// Compact nonzero mixed Coulomb vertex (`g_ovvv` for `vp`, `g_hhvo` for `vh`).
 #[derive(Clone, Copy)]
@@ -31,8 +33,14 @@ pub(super) struct MixedCache {
     nc: usize,
     orb_pos: Vec<usize>,
     orb_j: Vec<f64>,
+    orb_par: Vec<u8>,
     virt_orbs: Vec<usize>,
     core_orbs: Vec<usize>,
+    nv_p: [usize; 2],
+    v_par_slot: Vec<usize>,
+    vc_len: [usize; 2],
+    vc_slot: Vec<usize>,
+    j2_max: usize,
     vp: Vec<MixedEntry>,
     vh: Vec<MixedEntry>,
 }
@@ -44,8 +52,28 @@ impl MixedCache {
         let nc = cs.core_indices.len();
         let orb_pos = h.pos.clone();
         let orb_j: Vec<f64> = cs.orbs.iter().map(|o| o.j).collect();
+        let orb_par: Vec<u8> = cs.orbs.iter().map(|o| (o.l & 1) as u8).collect();
         let virt_orbs = cs.virt_indices.clone();
         let core_orbs = cs.core_indices.clone();
+
+        let mut nv_p = [0usize; 2];
+        let mut v_par_slot = vec![0usize; nv];
+        for (vp, &vo) in virt_orbs.iter().enumerate() {
+            let p = orb_par[vo] as usize;
+            v_par_slot[vp] = nv_p[p];
+            nv_p[p] += 1;
+        }
+        let mut vc_len = [0usize; 2];
+        let mut vc_slot = vec![0usize; nv * nc];
+        for (vp, &vo) in virt_orbs.iter().enumerate() {
+            let pv = orb_par[vo] as usize;
+            for (cp, &co) in core_orbs.iter().enumerate() {
+                let p = pv ^ (orb_par[co] as usize);
+                vc_slot[vp * nc + cp] = vc_len[p];
+                vc_len[p] += 1;
+            }
+        }
+        let j2_max = orb_j.iter().map(|&j| (2.0 * j).round() as usize).max().unwrap_or(0);
 
         let build = |hole: bool| -> Vec<MixedEntry> {
             let (same, other) = if hole {
@@ -96,7 +124,22 @@ impl MixedCache {
             }
             out
         };
-        Self { nv, nc, orb_pos, orb_j, virt_orbs, core_orbs, vp: build(false), vh: build(true) }
+        Self {
+            nv,
+            nc,
+            orb_pos,
+            orb_j,
+            orb_par,
+            virt_orbs,
+            core_orbs,
+            nv_p,
+            v_par_slot,
+            vc_len,
+            vc_slot,
+            j2_max,
+            vp: build(false),
+            vh: build(true),
+        }
     }
 }
 
@@ -376,15 +419,13 @@ fn apply_vp_x1_r2(
     }
 
     let mut r_intact: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
-    let mut r_split_by_a: Vec<Vec<(usize, usize, usize, f64)>> = vec![Vec::new(); nv];
-    let mut r_split_by_an: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+    let mut r_split_by_bn: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
     for r in &r_rows {
         r_intact.entry((r.a, r.b, r.jp)).or_default().push((r.i, r.w));
         let legs = pair_legs(r.a, r.b, r.jp, r.w, js);
         let cnt = pair_leg_count(r.a, r.b);
         for &(ap, bp, rw) in &legs[..cnt] {
-            r_split_by_a[pos[ap]].push((bp, r.i, r.jp, rw));
-            r_split_by_an.entry((ap, r.i)).or_default().push((bp, r.jp, rw));
+            r_split_by_bn.entry((bp, r.i)).or_default().push((ap, r.jp, rw));
         }
     }
 
@@ -630,24 +671,18 @@ fn apply_vp_x1_r2(
                     let jn = js[n_orb];
                     let mut acc = 0.0;
                     for &(d_orb, bp_orb, lw) in &legs[..cnt] {
+                        let Some(rs) = r_split_by_bn.get(&(bp_orb, n_orb)) else { continue };
                         let (jd, jbp) = (js[d_orb], js[bp_orb]);
                         let dp = pos[d_orb];
-                        for (ap_pos, &ap_orb) in cache.virt_orbs.iter().enumerate() {
-                            let wv = w_da[dp * nv + ap_pos];
+                        for &(ap_orb, jr, rw) in rs {
+                            let wv = w_da[dp * nv + pos[ap_orb]];
                             if wv == 0.0 {
                                 continue;
                             }
-                            let Some(rs) = r_split_by_an.get(&(ap_orb, n_orb)) else { continue };
-                            let jap = js[ap_orb];
-                            for &(rb, jr, rw) in rs {
-                                if rb != bp_orb {
-                                    continue;
-                                }
-                                let jrf = jr as f64;
-                                let c = ang.f6(kf, jap, jbp, jl, jd, jrf)
-                                    * ang.f6(kf, jrf, jn, jb, jl, jk);
-                                acc += lw * wv * rw * c;
-                            }
+                            let (jap, jrf) = (js[ap_orb], jr as f64);
+                            let c =
+                                ang.f6(kf, jap, jbp, jl, jd, jrf) * ang.f6(kf, jrf, jn, jb, jl, jk);
+                            acc += lw * wv * rw * c;
                         }
                     }
                     result[l.index] += acc;
@@ -694,22 +729,13 @@ fn apply_vp_x1_r2(
                 let n_orb = l.i;
                 let jn = js[n_orb];
                 for &(d_orb, bp_orb, lw) in &legs[..cnt] {
+                    let Some(rs) = r_split_by_bn.get(&(bp_orb, n_orb)) else { continue };
                     let (jd, jbp) = (js[d_orb], js[bp_orb]);
                     let dp = pos[d_orb];
-                    for (ap_pos, &ap_orb) in cache.virt_orbs.iter().enumerate() {
-                        let Some(rs) = r_split_by_an.get(&(ap_orb, n_orb)) else { continue };
-                        let jap = js[ap_orb];
-                        let mut s = 0.0;
-                        for &(rb, jr, rw) in rs {
-                            if rb != bp_orb {
-                                continue;
-                            }
-                            let jrf = jr as f64;
-                            s += rw
-                                * ang.f6(kf, jap, jbp, jl, jd, jrf)
-                                * ang.f6(kf, jrf, jn, jb, jl, jk);
-                        }
-                        lr_da[dp * nv + ap_pos] += lw * s;
+                    for &(ap_orb, jr, rw) in rs {
+                        let (jap, jrf) = (js[ap_orb], jr as f64);
+                        let c = ang.f6(kf, jap, jbp, jl, jd, jrf) * ang.f6(kf, jrf, jn, jb, jl, jk);
+                        lr_da[dp * nv + pos[ap_orb]] += lw * rw * c;
                     }
                 }
             }
@@ -742,85 +768,162 @@ fn apply_vp_x1_r2(
     }
 
     // 1B-ex: split `(c0,c1)=(e,a')`, `sp=b'`, `k=n`, `i=m`.
+    // Parity-split BLAS factorization over `(a', n)` and `x`.
+    let par = &cache.orb_par;
+    let r_par = (par[r_rows[0].a] ^ par[r_rows[0].b] ^ par[r_rows[0].i]) as usize;
+    let x_par = (par[x_rows[0].a] ^ par[x_rows[0].i]) as usize;
+    let l_par = (par[l_rows[0].a] ^ par[l_rows[0].b] ^ par[l_rows[0].i]) as usize;
+    if l_par != (x_par ^ r_par) {
+        return;
+    }
+    let x_max = cache.j2_max;
+    let x_len = x_max + 1;
+    let mut active_e = vec![false; nv];
+    let mut active_e_by_m: Vec<[Vec<(usize, usize, f64, usize)>; 2]> =
+        (0..nc).map(|_| [Vec::new(), Vec::new()]).collect();
+    for x in &x_rows {
+        let ep = pos[x.a];
+        let mp = pos[x.i];
+        active_e[ep] = true;
+        active_e_by_m[mp][par[x.a] as usize].push((x.a, ep, x.w, x.index));
+    }
+    let v_par_slot = &cache.v_par_slot;
+    let vc_slot = &cache.vc_slot;
+    let nv_p = cache.nv_p;
+    let vc_len = cache.vc_len;
+
     match out {
         LEFT | FIELD => {
-            // `r_ex[(ap, n)] -> Vec<(bp, x, rw_ang)>`
-            let mut r_ex: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+            // `r_ex_mats[x * 2 + p_an]` of shape `(vc_len[p_an], nv_p[p_an ^ r_par])`.
+            let mut r_ex_mats: Vec<Option<Mat<f64>>> = (0..x_len * 2).map(|_| None).collect();
             for r in &r_rows {
                 let legs = pair_legs(r.a, r.b, r.jp, r.w, js);
                 let cnt = pair_leg_count(r.a, r.b);
                 let jr = r.jp as f64;
-                let jn = js[r.i];
+                let n_orb = r.i;
+                let jn = js[n_orb];
+                let np = pos[n_orb];
+                let p_n = par[n_orb] as usize;
                 for &(ap_orb, bp_orb, rw) in &legs[..cnt] {
                     let (jap, jbp) = (js[ap_orb], js[bp_orb]);
-                    let x_lo = (jap - jn).abs().round() as usize;
-                    let x_hi = (jap + jn).round() as usize;
-                    let e = r_ex.entry((ap_orb, r.i)).or_default();
-                    for x in x_lo..=x_hi {
+                    let p_an = (par[ap_orb] as usize) ^ p_n;
+                    let an_row = vc_slot[pos[ap_orb] * nc + np];
+                    let bp_col = v_par_slot[pos[bp_orb]];
+                    let x_lo = (jap - jn).abs().max((jbp - jk).abs()).round() as usize;
+                    let x_hi = (jap + jn).min(jbp + jk).round() as usize;
+                    for x in x_lo..=x_hi.min(x_max) {
                         let xf = x as f64;
                         let c = -phase(jap + jbp - jr)
                             * phase(jbp + xf - jk)
                             * ang.f6(jbp, jap, jn, jk, jr, xf);
                         if c != 0.0 {
-                            if let Some((_, _, sum)) =
-                                e.iter_mut().find(|(b, xx, _)| *b == bp_orb && *xx == x)
-                            {
-                                *sum += rw * c;
-                            } else {
-                                e.push((bp_orb, x, rw * c));
-                            }
+                            let rm = r_ex_mats[x * 2 + p_an].get_or_insert_with(|| {
+                                Mat::zeros(vc_len[p_an], nv_p[p_an ^ r_par])
+                            });
+                            rm[(an_row, bp_col)] += rw * c;
                         }
                     }
                 }
             }
-            let mut m_ex: HashMap<(usize, usize), HashMap<(usize, usize), f64>> = HashMap::new();
-            for vp in &cache.vp {
-                let (c0, c1, p, n_orb, d_orb) =
-                    (vp.a as usize, vp.b as usize, vp.p as usize, vp.k as usize, vp.d as usize);
-                let (pf, jd, jn) = (p as f64, js[d_orb], js[n_orb]);
-                let legs = pair_legs(c0, c1, p, vp.w, js);
-                let cnt = pair_leg_count(c0, c1);
-                for &(e_orb, ap_orb, vw) in &legs[..cnt] {
-                    let Some(rs) = r_ex.get(&(ap_orb, n_orb)) else { continue };
-                    let (je, jap) = (js[e_orb], js[ap_orb]);
-                    for &(bp_orb, x, rv) in rs {
-                        let c = ang.f6(je, jap, jn, jd, pf, x as f64);
-                        if c != 0.0 {
-                            *m_ex
-                                .entry((d_orb, bp_orb))
-                                .or_default()
-                                .entry((e_orb, x))
-                                .or_insert(0.0) += vw * rv * c;
+            if r_ex_mats.iter().any(Option::is_some) {
+                // `a_mats[(e_pos * x_len + x) * 2 + p_an]` of shape `(nv_p[p_e ^ p_an], vc_len[p_an])`.
+                let mut a_mats: Vec<Option<Mat<f64>>> = (0..nv * x_len * 2).map(|_| None).collect();
+                for vp in &cache.vp {
+                    let (c0, c1, p, n_orb, d_orb) =
+                        (vp.a as usize, vp.b as usize, vp.p as usize, vp.k as usize, vp.d as usize);
+                    let (pf, jd, jn) = (p as f64, js[d_orb], js[n_orb]);
+                    let np = pos[n_orb];
+                    let p_n = par[n_orb] as usize;
+                    let d_row = v_par_slot[pos[d_orb]];
+                    let legs = pair_legs(c0, c1, p, vp.w, js);
+                    let cnt = pair_leg_count(c0, c1);
+                    for &(e_orb, ap_orb, vw) in &legs[..cnt] {
+                        let ep = pos[e_orb];
+                        if !active_e[ep] {
+                            continue;
                         }
-                    }
-                }
-            }
-            if !m_ex.is_empty() {
-                for l in &l_rows {
-                    let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
-                    let cnt = pair_leg_count(l.a, l.b);
-                    let jl = l.jp as f64;
-                    let m_orb = l.i;
-                    let jm = js[m_orb];
-                    let mp = pos[m_orb];
-                    for &(d_orb, bp_orb, lw) in &legs[..cnt] {
-                        let Some(ex_map) = m_ex.get(&(d_orb, bp_orb)) else { continue };
-                        let (jd, jbp) = (js[d_orb], js[bp_orb]);
-                        for (&(e_orb, x), &mv) in ex_map {
-                            let slot = pos[e_orb] * nc + mp;
-                            let xv = x1_mat[slot];
-                            if xv == 0.0 {
+                        let p_an = (par[ap_orb] as usize) ^ p_n;
+                        let an_col = vc_slot[pos[ap_orb] * nc + np];
+                        let (je, jap) = (js[e_orb], js[ap_orb]);
+                        let x_lo = (je - jd).abs().max((jap - jn).abs()).round() as usize;
+                        let x_hi = (je + jd).min(jap + jn).round() as usize;
+                        let p_d = (par[e_orb] as usize) ^ p_an;
+                        for x in x_lo..=x_hi.min(x_max) {
+                            if r_ex_mats[x * 2 + p_an].is_none() {
                                 continue;
                             }
-                            let je = js[e_orb];
-                            let c = -phase(je + jk - jl)
-                                * phase(jk + kf - jb)
-                                * ang.f6(je, x as f64, jbp, jl, jd, jk)
-                                * ang.f6(jk, je, jm, jb, jl, kf);
-                            if out == LEFT {
-                                result[l.index] += lw * xv * mv * c;
-                            } else {
-                                result[x1_idx[slot]] += lw * mv * c;
+                            let c = ang.f6(je, jap, jn, jd, pf, x as f64);
+                            if c != 0.0 {
+                                let am = a_mats[(ep * x_len + x) * 2 + p_an]
+                                    .get_or_insert_with(|| Mat::zeros(nv_p[p_d], vc_len[p_an]));
+                                am[(d_row, an_col)] += vw * c;
+                            }
+                        }
+                    }
+                }
+                let mut m_ex_mats: Vec<Option<Mat<f64>>> =
+                    (0..nv * x_len * 2).map(|_| None).collect();
+                let mut any_m = false;
+                for ep in 0..nv {
+                    for x in 0..x_len {
+                        for p_an in 0..2 {
+                            let idx = (ep * x_len + x) * 2 + p_an;
+                            if let (Some(am), Some(rm)) =
+                                (a_mats[idx].take(), r_ex_mats[x * 2 + p_an].as_ref())
+                            {
+                                m_ex_mats[idx] = Some(matmul(&am, rm));
+                                any_m = true;
+                            }
+                        }
+                    }
+                }
+                drop(a_mats);
+                drop(r_ex_mats);
+                if any_m {
+                    for l in &l_rows {
+                        let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
+                        let cnt = pair_leg_count(l.a, l.b);
+                        let jl = l.jp as f64;
+                        let m_orb = l.i;
+                        let jm = js[m_orb];
+                        let mp = pos[m_orb];
+                        for &(d_orb, bp_orb, lw) in &legs[..cnt] {
+                            let p_an = (par[bp_orb] as usize) ^ r_par;
+                            let e_par = (par[d_orb] as usize) ^ p_an;
+                            let e_list = &active_e_by_m[mp][e_par];
+                            if e_list.is_empty() {
+                                continue;
+                            }
+                            let (jd, jbp) = (js[d_orb], js[bp_orb]);
+                            let d_row = v_par_slot[pos[d_orb]];
+                            let bp_col = v_par_slot[pos[bp_orb]];
+                            for &(e_orb, ep, xv, xi) in e_list {
+                                let je = js[e_orb];
+                                let f_jb = -phase(je + jk - jl)
+                                    * phase(jk + kf - jb)
+                                    * ang.f6(jk, je, jm, jb, jl, kf);
+                                if f_jb == 0.0 {
+                                    continue;
+                                }
+                                let x_lo = (je - jd).abs().max((jbp - jk).abs()).round() as usize;
+                                let x_hi = (je + jd).min(jbp + jk).round() as usize;
+                                let mut s = 0.0;
+                                for x in x_lo..=x_hi.min(x_max) {
+                                    let Some(mm) = &m_ex_mats[(ep * x_len + x) * 2 + p_an] else {
+                                        continue;
+                                    };
+                                    let mv = mm[(d_row, bp_col)];
+                                    if mv != 0.0 {
+                                        s += mv * ang.f6(je, x as f64, jbp, jl, jd, jk);
+                                    }
+                                }
+                                if s != 0.0 {
+                                    if out == LEFT {
+                                        result[l.index] += lw * xv * f_jb * s;
+                                    } else {
+                                        result[xi] += lw * f_jb * s;
+                                    }
+                                }
                             }
                         }
                     }
@@ -828,7 +931,9 @@ fn apply_vp_x1_r2(
             }
         }
         RIGHT => {
-            let mut lx_ex: HashMap<(usize, usize), HashMap<(usize, usize), f64>> = HashMap::new(); // (d, e) -> (bp, x)
+            // `lx_ex_mats[(e_pos * x_len + x) * 2 + p_an]` of shape `(nv_p[p_e ^ p_an], nv_p[p_an ^ r_par])`.
+            let mut lx_ex_mats: Vec<Option<Mat<f64>>> = (0..nv * x_len * 2).map(|_| None).collect();
+            let mut any_lx = false;
             for l in &l_rows {
                 let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
                 let cnt = pair_leg_count(l.a, l.b);
@@ -837,63 +942,113 @@ fn apply_vp_x1_r2(
                 let jm = js[m_orb];
                 let mp = pos[m_orb];
                 for &(d_orb, bp_orb, lw) in &legs[..cnt] {
+                    let p_an = (par[bp_orb] as usize) ^ r_par;
+                    let e_par = (par[d_orb] as usize) ^ p_an;
+                    let e_list = &active_e_by_m[mp][e_par];
+                    if e_list.is_empty() {
+                        continue;
+                    }
                     let (jd, jbp) = (js[d_orb], js[bp_orb]);
-                    for &e_orb in &cache.virt_orbs {
-                        let xv = x1_mat[pos[e_orb] * nc + mp];
-                        if xv == 0.0 {
-                            continue;
-                        }
+                    let d_row = v_par_slot[pos[d_orb]];
+                    let bp_col = v_par_slot[pos[bp_orb]];
+                    let p_d = par[d_orb] as usize;
+                    let p_bp = par[bp_orb] as usize;
+                    for &(e_orb, ep, xv, _) in e_list {
                         let je = js[e_orb];
-                        let x_lo = (je - jd).abs().max((jbp - jk).abs()).round() as usize;
-                        let x_hi = (je + jd).min(jbp + jk).round() as usize;
                         let f_jb = -phase(je + jk - jl)
                             * phase(jk + kf - jb)
                             * ang.f6(jk, je, jm, jb, jl, kf);
                         if f_jb == 0.0 {
                             continue;
                         }
-                        let e_map = lx_ex.entry((d_orb, e_orb)).or_default();
-                        for x in x_lo..=x_hi {
+                        let x_lo = (je - jd).abs().max((jbp - jk).abs()).round() as usize;
+                        let x_hi = (je + jd).min(jbp + jk).round() as usize;
+                        for x in x_lo..=x_hi.min(x_max) {
                             let c = f_jb * ang.f6(je, x as f64, jbp, jl, jd, jk);
                             if c != 0.0 {
-                                *e_map.entry((bp_orb, x)).or_insert(0.0) += lw * xv * c;
+                                let lxm = lx_ex_mats[(ep * x_len + x) * 2 + p_an]
+                                    .get_or_insert_with(|| Mat::zeros(nv_p[p_d], nv_p[p_bp]));
+                                lxm[(d_row, bp_col)] += lw * xv * c;
+                                any_lx = true;
                             }
                         }
                     }
                 }
             }
-            if !lx_ex.is_empty() {
-                let mut v_ex: HashMap<(usize, usize), HashMap<(usize, usize), f64>> =
-                    HashMap::new(); // (ap, n) -> (bp, x)
+            if any_lx {
+                let mut a_mats: Vec<Option<Mat<f64>>> = (0..nv * x_len * 2).map(|_| None).collect();
                 for vp in &cache.vp {
                     let (c0, c1, p, n_orb, d_orb) =
                         (vp.a as usize, vp.b as usize, vp.p as usize, vp.k as usize, vp.d as usize);
                     let (pf, jd, jn) = (p as f64, js[d_orb], js[n_orb]);
+                    let np = pos[n_orb];
+                    let p_n = par[n_orb] as usize;
+                    let d_row = v_par_slot[pos[d_orb]];
                     let legs = pair_legs(c0, c1, p, vp.w, js);
                     let cnt = pair_leg_count(c0, c1);
                     for &(e_orb, ap_orb, vw) in &legs[..cnt] {
-                        let Some(bx_map) = lx_ex.get(&(d_orb, e_orb)) else { continue };
+                        let ep = pos[e_orb];
+                        if !active_e[ep] {
+                            continue;
+                        }
+                        let p_an = (par[ap_orb] as usize) ^ p_n;
+                        let an_col = vc_slot[pos[ap_orb] * nc + np];
                         let (je, jap) = (js[e_orb], js[ap_orb]);
-                        let dst = v_ex.entry((ap_orb, n_orb)).or_default();
-                        for (&(bp_orb, x), &lxv) in bx_map {
+                        let x_lo = (je - jd).abs().max((jap - jn).abs()).round() as usize;
+                        let x_hi = (je + jd).min(jap + jn).round() as usize;
+                        let p_d = (par[e_orb] as usize) ^ p_an;
+                        for x in x_lo..=x_hi.min(x_max) {
+                            let idx = (ep * x_len + x) * 2 + p_an;
+                            if lx_ex_mats[idx].is_none() {
+                                continue;
+                            }
                             let c = ang.f6(je, jap, jn, jd, pf, x as f64);
                             if c != 0.0 {
-                                *dst.entry((bp_orb, x)).or_insert(0.0) += vw * lxv * c;
+                                let am = a_mats[idx]
+                                    .get_or_insert_with(|| Mat::zeros(nv_p[p_d], vc_len[p_an]));
+                                am[(d_row, an_col)] += vw * c;
                             }
                         }
                     }
                 }
+                let mut v_ex_mats: Vec<Option<Mat<f64>>> = (0..x_len * 2).map(|_| None).collect();
+                for ep in 0..nv {
+                    for x in 0..x_len {
+                        for p_an in 0..2 {
+                            let idx = (ep * x_len + x) * 2 + p_an;
+                            if let (Some(am), Some(lxm)) =
+                                (a_mats[idx].take(), lx_ex_mats[idx].take())
+                            {
+                                let dst = v_ex_mats[x * 2 + p_an].get_or_insert_with(|| {
+                                    Mat::zeros(vc_len[p_an], nv_p[p_an ^ r_par])
+                                });
+                                matmul_tr_a_add(dst, 1.0, &am, &lxm);
+                            }
+                        }
+                    }
+                }
+                drop(a_mats);
+                drop(lx_ex_mats);
                 for r in &r_rows {
                     let legs = pair_legs(r.a, r.b, r.jp, r.w, js);
                     let cnt = pair_leg_count(r.a, r.b);
                     let jr = r.jp as f64;
-                    let jn = js[r.i];
+                    let n_orb = r.i;
+                    let jn = js[n_orb];
+                    let np = pos[n_orb];
+                    let p_n = par[n_orb] as usize;
                     let mut acc = 0.0;
                     for &(ap_orb, bp_orb, rw) in &legs[..cnt] {
-                        let Some(bx_map) = v_ex.get(&(ap_orb, r.i)) else { continue };
+                        let p_an = (par[ap_orb] as usize) ^ p_n;
+                        let an_row = vc_slot[pos[ap_orb] * nc + np];
+                        let bp_col = v_par_slot[pos[bp_orb]];
                         let (jap, jbp) = (js[ap_orb], js[bp_orb]);
-                        for (&(bb, x), &vv) in bx_map {
-                            if bb != bp_orb {
+                        let x_lo = (jap - jn).abs().max((jbp - jk).abs()).round() as usize;
+                        let x_hi = (jap + jn).min(jbp + jk).round() as usize;
+                        for x in x_lo..=x_hi.min(x_max) {
+                            let Some(vm) = &v_ex_mats[x * 2 + p_an] else { continue };
+                            let vv = vm[(an_row, bp_col)];
+                            if vv == 0.0 {
                                 continue;
                             }
                             let xf = x as f64;
@@ -1327,196 +1482,449 @@ fn apply_vp_x2_r1(
     }
 
     // 3B: split `(c0,c1)=(v,e)`, `(e,f)` in `X_2`, `(k,i)` in `X_2`, `sp=f` in `L`.
-    // Contract over `(e, k)`:
-    //   `G_v(d, x; e, k) = sum_{v, p} R_1(v) * V_p_split(p, k, d, v, e) * f6(Jk, je, jk, jd, p, x)`
-    //   `X_rec(f, i, x, y; e, k) = sum_{Jp, Jh} X_2_split(e, f, Jp; k, i, Jh) * (-phase(je+jk-x)*phase(jk+Jp-y)*f6(jk, je, jf, y, x, Jp)*f6(Jp, jk, ji, K, y, Jh))`
-    //   `M_3b(d, f, i, x, y) = sum_{e, k} G_v * X_rec`
-    //   `f_L = phase(Jk+K-Jb) * f6(Jk, y, ji, Jb, JL, K) * f6(Jk, x, jf, JL, jd, y)`
-    // Note: `2*x` is odd (half-int `x`), `y` is int.
-    let mut x_split_by_ek: HashMap<(usize, usize), Vec<(usize, usize, usize, usize, usize, f64)>> =
-        HashMap::new(); // (e, k) -> (f, i, Jp, Jh, x_idx, xw_pf_ph)
-    for x in &x_rows {
-        let plegs = pair_legs(x.a, x.b, x.jp, x.w, js);
-        let pcnt = pair_leg_count(x.a, x.b);
-        let hlegs = pair_legs(x.i, x.j, x.jh, 1.0, js);
-        let hcnt = pair_leg_count(x.i, x.j);
-        for &(e_orb, f_orb, pw) in &plegs[..pcnt] {
-            for &(k_orb, i_orb, hw) in &hlegs[..hcnt] {
-                x_split_by_ek.entry((e_orb, k_orb)).or_default().push((
-                    f_orb,
-                    i_orb,
-                    x.jp,
-                    x.jh,
-                    x.index,
-                    pw * hw,
-                ));
-            }
-        }
+    // Parity-split BLAS factorization over `d` and `(e, k), (f, i)`.
+    // Note: `x` is integer (`0..=j2_max`, `x2 = 2*x`), `y` is half-integer (`y2 = 2*y_idx + 1`).
+    let par = &cache.orb_par;
+    let r_par = par[r_rows[0].p] as usize;
+    let x_par =
+        (par[x_rows[0].a] ^ par[x_rows[0].b] ^ par[x_rows[0].i] ^ par[x_rows[0].j]) as usize;
+    let l_par = (par[l_rows[0].a] ^ par[l_rows[0].b] ^ par[l_rows[0].i]) as usize;
+    if l_par != (x_par ^ r_par) {
+        return;
     }
-    match out {
-        LEFT | RIGHT => {
-            // `g_by_ek[(e, k)] -> Vec<(d, x2, gw)>` (for LEFT); for RIGHT keep `v_orb` too!
-            let mut g_ek: HashMap<(usize, usize), Vec<(usize, u8, usize, f64)>> = HashMap::new();
-            for vp in &cache.vp {
-                let (c0, c1, p, k_orb, d_orb) =
-                    (vp.a as usize, vp.b as usize, vp.p as usize, vp.k as usize, vp.d as usize);
-                let (pf, jk_o, jd) = (p as f64, js[k_orb], js[d_orb]);
-                let legs = pair_legs(c0, c1, p, vp.w, js);
-                let cnt = pair_leg_count(c0, c1);
-                for &(v_orb, e_orb, vw) in &legs[..cnt] {
-                    let rv = r1_vec[pos[v_orb]];
-                    if rv == 0.0 && out == LEFT {
-                        continue;
-                    }
-                    if r1_idx[pos[v_orb]] == usize::MAX {
-                        continue;
-                    }
-                    if !x_split_by_ek.contains_key(&(e_orb, k_orb)) {
-                        continue;
-                    }
-                    let je = js[e_orb];
-                    let x2_lo = ((je - jk_o).abs() * 2.0).round() as usize;
-                    let x2_hi = ((je + jk_o) * 2.0).round() as usize;
-                    let dst = g_ek.entry((e_orb, k_orb)).or_default();
-                    for x2 in (x2_lo..=x2_hi).step_by(2) {
-                        let xf = 0.5 * x2 as f64;
-                        let c = ang.f6(jk, je, jk_o, jd, pf, xf);
-                        if c != 0.0 {
-                            let val = if out == LEFT { vw * rv * c } else { vw * c };
-                            let v_tag = if out == LEFT { 0 } else { v_orb };
-                            if let Some((_, _, _, sum)) = dst.iter_mut().find(|(dd, xx, vv, _)| {
-                                *dd == d_orb && *xx == x2 as u8 && *vv == v_tag
-                            }) {
-                                *sum += val;
-                            } else {
-                                dst.push((d_orb, x2 as u8, v_tag, val));
-                            }
-                        }
+    let j2_max = cache.j2_max;
+    let x_len = j2_max + 1;
+    let y2_max = j2_max + 2 * k_val;
+    let y_len = y2_max.div_ceil(2);
+    let nv_p = cache.nv_p;
+    let v_par_slot = &cache.v_par_slot;
+    let vc_len = cache.vc_len;
+    let vc_slot = &cache.vc_slot;
+
+    let build_g_mats = |ang: &mut AngCache| -> Vec<Option<Mat<f64>>> {
+        let mut g_mats: Vec<Option<Mat<f64>>> = (0..x_len * 2).map(|_| None).collect();
+        for vp in &cache.vp {
+            let (c0, c1, p, k_orb, d_orb) =
+                (vp.a as usize, vp.b as usize, vp.p as usize, vp.k as usize, vp.d as usize);
+            let (pf, jk_o, jd) = (p as f64, js[k_orb], js[d_orb]);
+            let kp = pos[k_orb];
+            let p_k = par[k_orb] as usize;
+            let d_col = v_par_slot[pos[d_orb]];
+            let legs = pair_legs(c0, c1, p, vp.w, js);
+            let cnt = pair_leg_count(c0, c1);
+            for &(v_orb, e_orb, vw) in &legs[..cnt] {
+                let rv = r1_vec[pos[v_orb]];
+                if rv == 0.0 {
+                    continue;
+                }
+                let je = js[e_orb];
+                let p_ek = (par[e_orb] as usize) ^ p_k;
+                let ek_row = vc_slot[pos[e_orb] * nc + kp];
+                let x_lo = (je - jk_o).abs().max((jk - jd).abs()).round() as usize;
+                let x_hi = (je + jk_o).min(jk + jd).round() as usize;
+                let p_d = p_ek ^ r_par;
+                for x in x_lo..=x_hi.min(j2_max) {
+                    let c = ang.f6(jk, je, jk_o, jd, pf, x as f64);
+                    if c != 0.0 {
+                        let gm = g_mats[x * 2 + p_ek]
+                            .get_or_insert_with(|| Mat::zeros(vc_len[p_ek], nv_p[p_d]));
+                        gm[(ek_row, d_col)] += vw * rv * c;
                     }
                 }
             }
-            // Accumulate `M_3b[(d, f, i)] -> Vec<(x2, y2, v_tag, val)>` via `(e, k)`.
-            let mut m_dfi: HashMap<(usize, usize, usize), HashMap<(u8, u8, usize), f64>> =
-                HashMap::new();
-            for ((e_orb, k_orb), gs) in g_ek {
-                let Some(xs) = x_split_by_ek.get(&(e_orb, k_orb)) else { continue };
-                let (je, jk_o) = (js[e_orb], js[k_orb]);
-                for &(f_orb, i_orb, jp, jh, _, xw) in xs {
-                    let (jf, ji, jpf, jhf) = (js[f_orb], js[i_orb], jp as f64, jh as f64);
-                    let y2_lo = ((ji - kf).abs() * 2.0).round() as usize;
-                    let y2_hi = ((ji + kf) * 2.0).round() as usize;
-                    for &(d_orb, x2, v_tag, gv) in &gs {
-                        let xf = 0.5 * f64::from(x2);
-                        let ph1 = -phase(je + jk_o - xf);
-                        for y2 in (y2_lo..=y2_hi).step_by(2) {
-                            let yf = 0.5 * y2 as f64;
-                            let c = ph1
-                                * phase(jk_o + jpf - yf)
-                                * ang.f6(jk_o, je, jf, yf, xf, jpf)
-                                * ang.f6(jpf, jk_o, ji, kf, yf, jhf);
-                            if c != 0.0 {
-                                *m_dfi
-                                    .entry((d_orb, f_orb, i_orb))
-                                    .or_default()
-                                    .entry((x2, y2 as u8, v_tag))
-                                    .or_insert(0.0) += gv * xw * c;
-                            }
-                        }
+        }
+        g_mats
+    };
+
+    let build_l_mats = |ang: &mut AngCache, g_active: Option<&[bool]>| -> Vec<Option<Mat<f64>>> {
+        let mut l_mats: Vec<Option<Mat<f64>>> = (0..x_len * y_len * 2).map(|_| None).collect();
+        for l in &l_rows {
+            let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
+            let cnt = pair_leg_count(l.a, l.b);
+            let (jl, ji) = (l.jp as f64, js[l.i]);
+            let ip = pos[l.i];
+            let p_i = par[l.i] as usize;
+            let y2_lo = ((ji - kf).abs().max((jk - jl).abs()) * 2.0).round() as usize;
+            let y2_hi = ((ji + kf).min(jk + jl) * 2.0).round() as usize;
+            debug_assert!(y2_lo % 2 == 1);
+            for &(d_orb, f_orb, lw) in &legs[..cnt] {
+                let (jd, jf) = (js[d_orb], js[f_orb]);
+                let p_d = par[d_orb] as usize;
+                let p_ek = p_d ^ r_par;
+                let p_fi = p_ek ^ x_par;
+                debug_assert_eq!(p_fi, (par[f_orb] as usize) ^ p_i);
+                let d_row = v_par_slot[pos[d_orb]];
+                let fi_col = vc_slot[pos[f_orb] * nc + ip];
+                for y2 in (y2_lo..=y2_hi.min(y2_max)).step_by(2) {
+                    let y_idx = y2 / 2;
+                    let yf = 0.5 * y2 as f64;
+                    let c1 = phase(jk + kf - jb) * ang.f6(jk, yf, ji, jb, jl, kf);
+                    if c1 == 0.0 {
+                        continue;
                     }
-                }
-            }
-            if !m_dfi.is_empty() {
-                for l in &l_rows {
-                    let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
-                    let cnt = pair_leg_count(l.a, l.b);
-                    let (jl, ji) = (l.jp as f64, js[l.i]);
-                    for &(d_orb, f_orb, lw) in &legs[..cnt] {
-                        let Some(xyv) = m_dfi.get(&(d_orb, f_orb, l.i)) else { continue };
-                        let (jd, jf) = (js[d_orb], js[f_orb]);
-                        for (&(x2, y2, v_tag), &mv) in xyv {
-                            let xf = 0.5 * f64::from(x2);
-                            let yf = 0.5 * f64::from(y2);
-                            let c = phase(jk + kf - jb)
-                                * ang.f6(jk, yf, ji, jb, jl, kf)
-                                * ang.f6(jk, xf, jf, jl, jd, yf);
-                            if out == LEFT {
-                                result[l.index] += lw * mv * c;
-                            } else {
-                                result[r1_idx[pos[v_tag]]] += lw * mv * c;
-                            }
+                    let x_lo = (jk - jd).abs().max((jf - yf).abs()).round() as usize;
+                    let x_hi = (jk + jd).min(jf + yf).round() as usize;
+                    for x in x_lo..=x_hi.min(j2_max) {
+                        if g_active.is_some_and(|a| !a[x * 2 + p_ek]) {
+                            continue;
+                        }
+                        let c2 = ang.f6(jk, x as f64, jf, jl, jd, yf);
+                        if c2 != 0.0 {
+                            let lm = l_mats[(x * y_len + y_idx) * 2 + p_ek]
+                                .get_or_insert_with(|| Mat::zeros(nv_p[p_d], vc_len[p_fi]));
+                            lm[(d_row, fi_col)] += lw * c1 * c2;
                         }
                     }
                 }
             }
         }
+        l_mats
+    };
+
+    let mut cx_cache: HashMap<u64, f64> = HashMap::new();
+    let cx_val = |cache: &mut HashMap<u64, f64>,
+                  ang: &mut AngCache,
+                  je: f64,
+                  jk_o: f64,
+                  jf: f64,
+                  ji: f64,
+                  jp: usize,
+                  jh: usize,
+                  x: usize,
+                  y2: usize|
+     -> f64 {
+        let key = u64::from_ne_bytes([
+            j2_u8(je),
+            j2_u8(jk_o),
+            j2_u8(jf),
+            j2_u8(ji),
+            jp as u8,
+            jh as u8,
+            x as u8,
+            y2 as u8,
+        ]);
+        *cache.entry(key).or_insert_with(|| {
+            let (xf, yf, jpf, jhf) = (x as f64, 0.5 * y2 as f64, jp as f64, jh as f64);
+            -phase(je + jk_o - xf)
+                * phase(jk_o + jpf - yf)
+                * ang.f6(jk_o, je, jf, yf, xf, jpf)
+                * ang.f6(jpf, jk_o, ji, kf, yf, jhf)
+        })
+    };
+
+    match out {
         FIELD => {
-            // `lx_di[(d, f, i)] -> Vec<(x2, y, w)>`
-            let mut l_dfi: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+            let g_mats = build_g_mats(&mut ang);
+            let g_active: Vec<bool> = g_mats.iter().map(Option::is_some).collect();
+            if !g_active.iter().any(|&a| a) {
+                return;
+            }
+            let l_mats = build_l_mats(&mut ang, Some(&g_active));
+            let mut m_mats: Vec<Option<Mat<f64>>> = (0..x_len * y_len * 2).map(|_| None).collect();
+            let mut any_m = false;
+            for x in 0..x_len {
+                for y_idx in 0..y_len {
+                    for p_ek in 0..2 {
+                        let idx = (x * y_len + y_idx) * 2 + p_ek;
+                        if let (Some(gm), Some(lm)) =
+                            (g_mats[x * 2 + p_ek].as_ref(), l_mats[idx].as_ref())
+                        {
+                            m_mats[idx] = Some(matmul(gm, lm));
+                            any_m = true;
+                        }
+                    }
+                }
+            }
+            drop(g_mats);
+            drop(l_mats);
+            if !any_m {
+                return;
+            }
+            for x_row in &x_rows {
+                let plegs = pair_legs(x_row.a, x_row.b, x_row.jp, x_row.w, js);
+                let pcnt = pair_leg_count(x_row.a, x_row.b);
+                let hlegs = pair_legs(x_row.i, x_row.j, x_row.jh, 1.0, js);
+                let hcnt = pair_leg_count(x_row.i, x_row.j);
+                let jpf = x_row.jp as f64;
+                let mut acc = 0.0;
+                for &(e_orb, f_orb, pw) in &plegs[..pcnt] {
+                    let (je, jf) = (js[e_orb], js[f_orb]);
+                    let (ep, fp) = (pos[e_orb], pos[f_orb]);
+                    let (pe, pf_par) = (par[e_orb] as usize, par[f_orb] as usize);
+                    for &(k_orb, i_orb, hw) in &hlegs[..hcnt] {
+                        let (jk_o, ji) = (js[k_orb], js[i_orb]);
+                        let p_ek = pe ^ (par[k_orb] as usize);
+                        let ek_row = vc_slot[ep * nc + pos[k_orb]];
+                        let fi_col = vc_slot[fp * nc + pos[i_orb]];
+                        debug_assert_eq!(p_ek ^ x_par, pf_par ^ (par[i_orb] as usize));
+                        let x_lo = (je - jk_o).abs().round() as usize;
+                        let x_hi = (je + jk_o).round() as usize;
+                        let y2_base_lo =
+                            ((ji - kf).abs().max((jk_o - jpf).abs()) * 2.0).round() as usize;
+                        let y2_base_hi = ((ji + kf).min(jk_o + jpf) * 2.0).round() as usize;
+                        debug_assert!(y2_base_lo % 2 == 1);
+                        let xw = pw * hw;
+                        for x in x_lo..=x_hi.min(j2_max) {
+                            let xf = x as f64;
+                            let y2_lo = y2_base_lo.max(((jf - xf).abs() * 2.0).round() as usize);
+                            let y2_hi = y2_base_hi.min(((jf + xf) * 2.0).round() as usize);
+                            for y2 in (y2_lo..=y2_hi.min(y2_max)).step_by(2) {
+                                let y_idx = y2 / 2;
+                                let Some(mm) = &m_mats[(x * y_len + y_idx) * 2 + p_ek] else {
+                                    continue;
+                                };
+                                let mv = mm[(ek_row, fi_col)];
+                                if mv != 0.0 {
+                                    let cx = cx_val(
+                                        &mut cx_cache,
+                                        &mut ang,
+                                        je,
+                                        jk_o,
+                                        jf,
+                                        ji,
+                                        x_row.jp,
+                                        x_row.jh,
+                                        x,
+                                        y2,
+                                    );
+                                    acc += xw * mv * cx;
+                                }
+                            }
+                        }
+                    }
+                }
+                result[x_row.index] += acc;
+            }
+        }
+        LEFT => {
+            let g_mats = build_g_mats(&mut ang);
+            let g_active: Vec<bool> = g_mats.iter().map(Option::is_some).collect();
+            if !g_active.iter().any(|&a| a) {
+                return;
+            }
+            let mut x_mats: Vec<Option<Mat<f64>>> = (0..x_len * y_len * 2).map(|_| None).collect();
+            let mut any_x = false;
+            for x_row in &x_rows {
+                let plegs = pair_legs(x_row.a, x_row.b, x_row.jp, x_row.w, js);
+                let pcnt = pair_leg_count(x_row.a, x_row.b);
+                let hlegs = pair_legs(x_row.i, x_row.j, x_row.jh, 1.0, js);
+                let hcnt = pair_leg_count(x_row.i, x_row.j);
+                let jpf = x_row.jp as f64;
+                for &(e_orb, f_orb, pw) in &plegs[..pcnt] {
+                    let (je, jf) = (js[e_orb], js[f_orb]);
+                    let (ep, fp) = (pos[e_orb], pos[f_orb]);
+                    let pe = par[e_orb] as usize;
+                    for &(k_orb, i_orb, hw) in &hlegs[..hcnt] {
+                        let (jk_o, ji) = (js[k_orb], js[i_orb]);
+                        let p_ek = pe ^ (par[k_orb] as usize);
+                        let p_fi = p_ek ^ x_par;
+                        let ek_row = vc_slot[ep * nc + pos[k_orb]];
+                        let fi_col = vc_slot[fp * nc + pos[i_orb]];
+                        let x_lo = (je - jk_o).abs().round() as usize;
+                        let x_hi = (je + jk_o).round() as usize;
+                        let y2_base_lo =
+                            ((ji - kf).abs().max((jk_o - jpf).abs()) * 2.0).round() as usize;
+                        let y2_base_hi = ((ji + kf).min(jk_o + jpf) * 2.0).round() as usize;
+                        let xw = pw * hw;
+                        for x in x_lo..=x_hi.min(j2_max) {
+                            if !g_active[x * 2 + p_ek] {
+                                continue;
+                            }
+                            let xf = x as f64;
+                            let y2_lo = y2_base_lo.max(((jf - xf).abs() * 2.0).round() as usize);
+                            let y2_hi = y2_base_hi.min(((jf + xf) * 2.0).round() as usize);
+                            for y2 in (y2_lo..=y2_hi.min(y2_max)).step_by(2) {
+                                let cx = cx_val(
+                                    &mut cx_cache,
+                                    &mut ang,
+                                    je,
+                                    jk_o,
+                                    jf,
+                                    ji,
+                                    x_row.jp,
+                                    x_row.jh,
+                                    x,
+                                    y2,
+                                );
+                                if cx != 0.0 {
+                                    let y_idx = y2 / 2;
+                                    let xm = x_mats[(x * y_len + y_idx) * 2 + p_ek]
+                                        .get_or_insert_with(|| {
+                                            Mat::zeros(vc_len[p_ek], vc_len[p_fi])
+                                        });
+                                    xm[(ek_row, fi_col)] += xw * cx;
+                                    any_x = true;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if !any_x {
+                return;
+            }
+            let mut m_left: Vec<Option<Mat<f64>>> = (0..x_len * y_len * 2).map(|_| None).collect();
+            for x in 0..x_len {
+                for y_idx in 0..y_len {
+                    for p_ek in 0..2 {
+                        let idx = (x * y_len + y_idx) * 2 + p_ek;
+                        if let (Some(gm), Some(xm)) =
+                            (g_mats[x * 2 + p_ek].as_ref(), x_mats[idx].take())
+                        {
+                            m_left[idx] = Some(matmul_tr_a(gm, &xm));
+                        }
+                    }
+                }
+            }
+            drop(g_mats);
+            drop(x_mats);
             for l in &l_rows {
                 let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
                 let cnt = pair_leg_count(l.a, l.b);
+                let (jl, ji) = (l.jp as f64, js[l.i]);
+                let ip = pos[l.i];
+                let y2_lo = ((ji - kf).abs().max((jk - jl).abs()) * 2.0).round() as usize;
+                let y2_hi = ((ji + kf).min(jk + jl) * 2.0).round() as usize;
+                let mut acc = 0.0;
                 for &(d_orb, f_orb, lw) in &legs[..cnt] {
-                    l_dfi.entry((d_orb, f_orb, l.i)).or_default().push((l.jp, lw));
+                    let (jd, jf) = (js[d_orb], js[f_orb]);
+                    let p_ek = (par[d_orb] as usize) ^ r_par;
+                    let d_row = v_par_slot[pos[d_orb]];
+                    let fi_col = vc_slot[pos[f_orb] * nc + ip];
+                    for y2 in (y2_lo..=y2_hi.min(y2_max)).step_by(2) {
+                        let y_idx = y2 / 2;
+                        let yf = 0.5 * y2 as f64;
+                        let c1 = phase(jk + kf - jb) * ang.f6(jk, yf, ji, jb, jl, kf);
+                        if c1 == 0.0 {
+                            continue;
+                        }
+                        let x_lo = (jk - jd).abs().max((jf - yf).abs()).round() as usize;
+                        let x_hi = (jk + jd).min(jf + yf).round() as usize;
+                        for x in x_lo..=x_hi.min(j2_max) {
+                            let Some(ml) = &m_left[(x * y_len + y_idx) * 2 + p_ek] else {
+                                continue;
+                            };
+                            let mv = ml[(d_row, fi_col)];
+                            if mv != 0.0 {
+                                let c2 = ang.f6(jk, x as f64, jf, jl, jd, yf);
+                                acc += lw * c1 * c2 * mv;
+                            }
+                        }
+                    }
+                }
+                result[l.index] += acc;
+            }
+        }
+        RIGHT => {
+            let l_mats = build_l_mats(&mut ang, None);
+            if !l_mats.iter().any(Option::is_some) {
+                return;
+            }
+            let mut x_mats: Vec<Option<Mat<f64>>> = (0..x_len * y_len * 2).map(|_| None).collect();
+            let mut any_x = false;
+            for x_row in &x_rows {
+                let plegs = pair_legs(x_row.a, x_row.b, x_row.jp, x_row.w, js);
+                let pcnt = pair_leg_count(x_row.a, x_row.b);
+                let hlegs = pair_legs(x_row.i, x_row.j, x_row.jh, 1.0, js);
+                let hcnt = pair_leg_count(x_row.i, x_row.j);
+                let jpf = x_row.jp as f64;
+                for &(e_orb, f_orb, pw) in &plegs[..pcnt] {
+                    let (je, jf) = (js[e_orb], js[f_orb]);
+                    let (ep, fp) = (pos[e_orb], pos[f_orb]);
+                    let pe = par[e_orb] as usize;
+                    for &(k_orb, i_orb, hw) in &hlegs[..hcnt] {
+                        let (jk_o, ji) = (js[k_orb], js[i_orb]);
+                        let p_ek = pe ^ (par[k_orb] as usize);
+                        let p_fi = p_ek ^ x_par;
+                        let ek_row = vc_slot[ep * nc + pos[k_orb]];
+                        let fi_col = vc_slot[fp * nc + pos[i_orb]];
+                        let x_lo = (je - jk_o).abs().round() as usize;
+                        let x_hi = (je + jk_o).round() as usize;
+                        let y2_base_lo =
+                            ((ji - kf).abs().max((jk_o - jpf).abs()) * 2.0).round() as usize;
+                        let y2_base_hi = ((ji + kf).min(jk_o + jpf) * 2.0).round() as usize;
+                        let xw = pw * hw;
+                        for x in x_lo..=x_hi.min(j2_max) {
+                            let xf = x as f64;
+                            let y2_lo = y2_base_lo.max(((jf - xf).abs() * 2.0).round() as usize);
+                            let y2_hi = y2_base_hi.min(((jf + xf) * 2.0).round() as usize);
+                            for y2 in (y2_lo..=y2_hi.min(y2_max)).step_by(2) {
+                                let y_idx = y2 / 2;
+                                let idx = (x * y_len + y_idx) * 2 + p_ek;
+                                if l_mats[idx].is_none() {
+                                    continue;
+                                }
+                                let cx = cx_val(
+                                    &mut cx_cache,
+                                    &mut ang,
+                                    je,
+                                    jk_o,
+                                    jf,
+                                    ji,
+                                    x_row.jp,
+                                    x_row.jh,
+                                    x,
+                                    y2,
+                                );
+                                if cx != 0.0 {
+                                    let xm = x_mats[idx].get_or_insert_with(|| {
+                                        Mat::zeros(vc_len[p_ek], vc_len[p_fi])
+                                    });
+                                    xm[(ek_row, fi_col)] += xw * cx;
+                                    any_x = true;
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            let mut g_ek: HashMap<(usize, usize), Vec<(usize, u8, f64)>> = HashMap::new();
+            if !any_x {
+                return;
+            }
+            let mut w_ek: Vec<Option<Mat<f64>>> = (0..x_len * 2).map(|_| None).collect();
+            for x in 0..x_len {
+                for y_idx in 0..y_len {
+                    for p_ek in 0..2 {
+                        let idx = (x * y_len + y_idx) * 2 + p_ek;
+                        if let (Some(xm), Some(lm)) = (x_mats[idx].take(), l_mats[idx].as_ref()) {
+                            let p_d = p_ek ^ r_par;
+                            let dst = w_ek[x * 2 + p_ek]
+                                .get_or_insert_with(|| Mat::zeros(vc_len[p_ek], nv_p[p_d]));
+                            matmul_tr_b_add(dst, 1.0, &xm, lm);
+                        }
+                    }
+                }
+            }
+            drop(x_mats);
+            drop(l_mats);
             for vp in &cache.vp {
                 let (c0, c1, p, k_orb, d_orb) =
                     (vp.a as usize, vp.b as usize, vp.p as usize, vp.k as usize, vp.d as usize);
                 let (pf, jk_o, jd) = (p as f64, js[k_orb], js[d_orb]);
+                let kp = pos[k_orb];
+                let p_k = par[k_orb] as usize;
+                let d_col = v_par_slot[pos[d_orb]];
                 let legs = pair_legs(c0, c1, p, vp.w, js);
                 let cnt = pair_leg_count(c0, c1);
                 for &(v_orb, e_orb, vw) in &legs[..cnt] {
-                    let rv = r1_vec[pos[v_orb]];
-                    if rv == 0.0 || !x_split_by_ek.contains_key(&(e_orb, k_orb)) {
+                    let ri = r1_idx[pos[v_orb]];
+                    if ri == usize::MAX {
                         continue;
                     }
                     let je = js[e_orb];
-                    let x2_lo = ((je - jk_o).abs() * 2.0).round() as usize;
-                    let x2_hi = ((je + jk_o) * 2.0).round() as usize;
-                    let dst = g_ek.entry((e_orb, k_orb)).or_default();
-                    for x2 in (x2_lo..=x2_hi).step_by(2) {
-                        let c = ang.f6(jk, je, jk_o, jd, pf, 0.5 * x2 as f64);
-                        if c != 0.0 {
-                            if let Some((_, _, sum)) =
-                                dst.iter_mut().find(|(dd, xx, _)| *dd == d_orb && *xx == x2 as u8)
-                            {
-                                *sum += vw * rv * c;
-                            } else {
-                                dst.push((d_orb, x2 as u8, vw * rv * c));
-                            }
-                        }
-                    }
-                }
-            }
-            for ((e_orb, k_orb), gs) in g_ek {
-                let Some(xs) = x_split_by_ek.get(&(e_orb, k_orb)) else { continue };
-                let (je, jk_o) = (js[e_orb], js[k_orb]);
-                for &(f_orb, i_orb, jp, jh, xi, xw) in xs {
-                    let (jf, ji, jpf, jhf) = (js[f_orb], js[i_orb], jp as f64, jh as f64);
+                    let p_ek = (par[e_orb] as usize) ^ p_k;
+                    let ek_row = vc_slot[pos[e_orb] * nc + kp];
+                    let x_lo = (je - jk_o).abs().max((jk - jd).abs()).round() as usize;
+                    let x_hi = (je + jk_o).min(jk + jd).round() as usize;
                     let mut acc = 0.0;
-                    for &(d_orb, x2, gv) in &gs {
-                        let Some(ls) = l_dfi.get(&(d_orb, f_orb, i_orb)) else { continue };
-                        let (jd, xf) = (js[d_orb], 0.5 * f64::from(x2));
-                        let ph1 = -phase(je + jk_o - xf);
-                        for &(jl, lw) in ls {
-                            let jlf = jl as f64;
-                            let y2_lo = ((ji - kf).abs() * 2.0).round() as usize;
-                            let y2_hi = ((ji + kf) * 2.0).round() as usize;
-                            for y2 in (y2_lo..=y2_hi).step_by(2) {
-                                let yf = 0.5 * y2 as f64;
-                                let c = ph1
-                                    * phase(jk_o + jpf - yf)
-                                    * phase(jk + kf - jb)
-                                    * ang.f6(jk_o, je, jf, yf, xf, jpf)
-                                    * ang.f6(jpf, jk_o, ji, kf, yf, jhf)
-                                    * ang.f6(jk, yf, ji, jb, jlf, kf)
-                                    * ang.f6(jk, xf, jf, jlf, jd, yf);
-                                acc += gv * xw * lw * c;
-                            }
+                    for x in x_lo..=x_hi.min(j2_max) {
+                        let Some(wm) = &w_ek[x * 2 + p_ek] else { continue };
+                        let wv = wm[(ek_row, d_col)];
+                        if wv != 0.0 {
+                            acc += vw * ang.f6(jk, je, jk_o, jd, pf, x as f64) * wv;
                         }
                     }
-                    result[xi] += acc;
+                    result[ri] += acc;
                 }
             }
         }

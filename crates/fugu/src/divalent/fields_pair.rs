@@ -116,6 +116,142 @@ impl DivalentAtom {
             &mut channels,
         )?;
 
+        // Spontaneous E2 and M1 decay between catalog low-n states (e.g. metastable 40Ca 3_1D2 ->
+        // 4_1S0, 88Sr 4_1D2 -> 5_1S0, and 88Sr 5_3P2 -> 5_3P1) from the correlated DEA-EOM-CCSD table.
+        #[cfg(feature = "dcb")]
+        if self.has_low_n_catalog_level(&lv0) {
+            if let Ok(table) = self.low_n_e1_table() {
+                let src = match table.method() {
+                    Method::DcbCi => E1Source::Ci,
+                    _ => E1Source::DeaEomCcsd,
+                };
+                let src_label = lv0.display_label();
+                if !table.e2_amplitudes.is_empty() {
+                    for other in &table.states {
+                        let Some(dst_label) = other.label.as_deref() else { continue };
+                        if dst_label == src_label
+                            || other.parity != (l0 % 2)
+                            || other.j.abs_diff(j0.round() as usize) > 2
+                            || (other.j as f64) + j0 < 2.0 - 1.0e-9
+                        {
+                            continue;
+                        }
+                        let Some(q_red) = table.e2_amplitude(&src_label, dst_label) else {
+                            continue;
+                        };
+                        if q_red.abs() < 1.0e-8 {
+                            continue;
+                        }
+                        let Ok(spec) = crate::constants::StateSpec::parse(dst_label) else {
+                            continue;
+                        };
+                        let Ok(lvp) = self.level(spec.n, spec.l, spec.s as usize, spec.j) else {
+                            continue;
+                        };
+                        let ep = lvp.energy_au();
+                        if ep >= e0 {
+                            continue;
+                        }
+                        let omega = e0 - ep;
+                        let a_e2 = crate::dcb::multipole::einstein_a_e2_s_inv(omega, j0, q_red);
+                        if a_e2 > 0.0 && a_e2.is_finite() {
+                            rate_rad += a_e2;
+                            channels.push(DecayChannel {
+                                energy_methods: Method::combine(&lv0.methods, &lvp.methods),
+                                matrix_method: Some(table.method()),
+                                e1_source: Some(src),
+                                final_state: dst_label.to_owned(),
+                                frequency_ghz: omega * HA_TO_GHZ,
+                                rate_s_inv: a_e2,
+                                kind: "spontaneous_e2".to_string(),
+                            });
+                        }
+                    }
+                }
+                if !table.m1_amplitudes.is_empty() {
+                    for other in &table.states {
+                        let Some(dst_label) = other.label.as_deref() else { continue };
+                        if dst_label == src_label
+                            || other.parity != (l0 % 2)
+                            || other.j.abs_diff(j0.round() as usize) > 1
+                            || (other.j as f64) + j0 < 1.0 - 1.0e-9
+                        {
+                            continue;
+                        }
+                        let Some(m1_red) = table.m1_amplitude(&src_label, dst_label) else {
+                            continue;
+                        };
+                        if m1_red.abs() < 1.0e-8 {
+                            continue;
+                        }
+                        let Ok(spec) = crate::constants::StateSpec::parse(dst_label) else {
+                            continue;
+                        };
+                        let Ok(lvp) = self.level(spec.n, spec.l, spec.s as usize, spec.j) else {
+                            continue;
+                        };
+                        let ep = lvp.energy_au();
+                        if ep >= e0 {
+                            continue;
+                        }
+                        let omega = e0 - ep;
+                        let a_m1 = crate::dcb::multipole::einstein_a_m1_s_inv(omega, j0, m1_red);
+                        if a_m1 > 0.0 && a_m1.is_finite() {
+                            rate_rad += a_m1;
+                            channels.push(DecayChannel {
+                                energy_methods: Method::combine(&lv0.methods, &lvp.methods),
+                                matrix_method: Some(table.method()),
+                                e1_source: Some(src),
+                                final_state: dst_label.to_owned(),
+                                frequency_ghz: omega * HA_TO_GHZ,
+                                rate_s_inv: a_m1,
+                                kind: "spontaneous_m1".to_string(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        // Hyperfine-induced E1 quenching for metastable `n_g s n_g p ^3P_0 -> n_g s^2 ^1S_0`
+        // optical clock states of odd isotopes (`I > 0`, Boyd et al., PRA 76, 022510 (2007)).
+        #[cfg(feature = "dcb")]
+        if n0 == self.ground_n()
+            && l0 == 1
+            && s0 == 1
+            && j0 == 0.0
+            && self.data.nuclear_spin_i.value > 0.0
+        {
+            if let Some(nuc) = self.data.nuclear_record() {
+                if let Some(mu_n) = nuc.mu_n.as_ref().map(|m| m.value) {
+                    if let Ok(table) = self.low_n_e1_table() {
+                        let g_label = format!("{}_1S0", self.ground_n());
+                        let c_label = lv0.display_label();
+                        if let Some(a_hfs) = table.hyperfine_induced_clock_rate_s_inv(
+                            &c_label,
+                            &g_label,
+                            nuc.spin.value,
+                            mu_n,
+                        ) {
+                            let omega_clk = (lv0.energy_au()
+                                - self.level(self.ground_n(), 0, 0, 0.0)?.energy_au())
+                            .abs();
+                            rate_rad += a_hfs;
+                            channels.push(DecayChannel {
+                                energy_methods: lv0.methods.clone(),
+                                matrix_method: Some(table.method()),
+                                e1_source: Some(E1Source::DeaEomCcsd),
+                                final_state: g_label,
+                                frequency_ghz: omega_clk * HA_TO_GHZ,
+                                rate_s_inv: a_hfs,
+                                kind: "spontaneous_hfs_e1".to_string(),
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
         let is_ground = n0 == self.ground_n() && l0 == 0 && s0 == 0 && j0 == 0.0;
         crate::fields::require_modeled_decay(rate_rad, is_ground)?;
         channels.sort_by(|a, b| b.rate_s_inv.total_cmp(&a.rate_s_inv));
@@ -954,6 +1090,108 @@ impl DivalentAtom {
         let res =
             self.compute_pair_interaction((n, 0, 0, 0.0, 0.0), 0.0, 0.0, 5.0, 12.0, 2, 2.0, 5)?;
         Ok(res.c6_ghz_um6)
+    }
+
+    /// Compute closed-shell ground-state `ns^2 1S0 + n's^2 1S0` dispersion via exact
+    /// imaginary-frequency Casimir-Polder quadrature using two-electron `CI+MBPT(GW)+TDHF-RPA`.
+    pub fn compute_ground_pair_interaction(
+        &self,
+        other: &DivalentAtom,
+        r_min_um: f64,
+        r_max_um: f64,
+        steps: usize,
+        omega_mhz: f64,
+    ) -> Result<PairInteractionResult> {
+        anyhow::ensure!(
+            r_min_um.is_finite() && r_min_um > 0.0,
+            "pair separation r_min_um must be finite and positive (got {r_min_um})"
+        );
+        anyhow::ensure!(
+            r_max_um.is_finite() && r_max_um >= r_min_um,
+            "pair separation r_max_um must be finite and >= r_min_um (got {r_max_um} < {r_min_um})"
+        );
+        anyhow::ensure!(
+            omega_mhz.is_finite() && omega_mhz > 0.0,
+            "Rabi frequency omega_mhz must be finite and positive (got {omega_mhz})"
+        );
+        let ra = self.ab_initio_ci_rpa(false, false, self.cache_dir.as_deref())?;
+        let rb = if (other.data.z.value - self.data.z.value).abs() < 1.0e-6 {
+            ra.clone()
+        } else {
+            other.ab_initio_ci_rpa(false, false, other.cache_dir.as_deref())?
+        };
+        let c6_disp_au = crate::ci_rpa::compute_divalent_ground_c6_au(&ra, &rb)?;
+        let c6_ghz_um6 = -c6_disp_au * C6_AU_TO_GHZ_UM6;
+        let omega_ghz = omega_mhz * 1.0e-3;
+        let blockade_radius_um = (c6_ghz_um6.abs() / omega_ghz).powf(1.0 / 6.0);
+        let ga = self.level(self.ground_n(), 0, 0, 0.0)?;
+        let gb = other.level(other.ground_n(), 0, 0, 0.0)?;
+        let r2_a = 0.5 * ga.nu * ga.nu * (5.0 * ga.nu * ga.nu + 1.0);
+        let r2_b = 0.5 * gb.nu * gb.nu * (5.0 * gb.nu * gb.nu + 1.0);
+        let le_roy_radius_um = 2.0 * (r2_a.sqrt() + r2_b.sqrt()) * A0_M * 1.0e6;
+        let n_steps = steps.max(2);
+        let mut curve = Vec::with_capacity(n_steps);
+        for i in 0..n_steps {
+            let frac = i as f64 / (n_steps - 1) as f64;
+            let r_um = r_min_um + frac * (r_max_um - r_min_um);
+            let e_mhz = c6_ghz_um6 * 1000.0 / r_um.powi(6);
+            curve.push(crate::pair::PairCurvePoint {
+                methods: vec![Method::CiRpa, Method::CasimirPolder],
+                field_methods: Default::default(),
+                r_um,
+                energy_shift_mhz: e_mhz,
+                perturbative_c6_mhz: e_mhz,
+                perturbative_total_mhz: e_mhz,
+                target_overlap_sq: 1.0,
+                dominant_admixture: "continuum Casimir-Polder".to_string(),
+                open_channel_fraction: 1.0,
+                nearest_intruder_mhz: None,
+                beyond_le_roy: r_um <= le_roy_radius_um,
+            });
+        }
+        let mut short_range_warnings = Vec::new();
+        if r_min_um <= le_roy_radius_um {
+            short_range_warnings.push(format!(
+                "r_min ({:.3} um) <= Le Roy radius R_LR ({:.3} um): electronic overlap invalidates multipole expansion",
+                r_min_um, le_roy_radius_um
+            ));
+        }
+        let methods = vec![Method::CiRpa, Method::CasimirPolder];
+        Ok(PairInteractionResult {
+            methods: methods.clone(),
+            field_methods: crate::pair::pair_field_methods(&methods),
+            species: self.data.species.clone(),
+            state: ga.display_label(),
+            mj: 0.0,
+            species2: other.data.species.clone(),
+            state2: gb.display_label(),
+            mj2: 0.0,
+            theta_deg: 0.0,
+            phi_deg: None,
+            e_field_v_cm: 0.0,
+            b_field_gauss: 0.0,
+            e_vec_v_cm: None,
+            b_vec_gauss: None,
+            multipole_order: 3,
+            single_atom_shift_a_mhz: 0.0,
+            single_atom_shift_b_mhz: 0.0,
+            asymptotic_field_shift_mhz: 0.0,
+            c5_ghz_um5: 0.0,
+            c6_ghz_um6,
+            c6_au: Some(c6_disp_au),
+            c8_ghz_um8: 0.0,
+            forster_cancellation_factor: 1.0,
+            blockade_radius_um,
+            le_roy_radius_um,
+            omega_mhz,
+            basis_size: ra.osc_1s0.len(),
+            top_forster_channels: Vec::new(),
+            curve,
+            spaghetti_spectrum: Vec::new(),
+            short_range_warnings,
+            truncation_est_c6_ghz_um6: None,
+            truncation_est_rel: None,
+        })
     }
 }
 

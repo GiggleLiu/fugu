@@ -199,7 +199,7 @@ fn test_ea_core_field_response_matches_adjoint_response() {
         let root = sector.root(&val).unwrap();
 
         let g1 = ea_moment_gradient(&sector, &root, &sec1, rows.clone(), None);
-        let (bf, br) = f1.evaluate_with_gradient(&sector, &root, &scalar, &m1, &g1, None).unwrap();
+        let (bf, br) = f1.evaluate_with_gradient(&sector, &root, &m1, &g1, None).unwrap();
         let r1 = EaMomentResponse::new(&sector, &root, &sec1, &scalar, rows.clone()).unwrap();
         let (af, ar) = r1.evaluate(&m1).unwrap();
         assert!(
@@ -209,11 +209,9 @@ fn test_ea_core_field_response_matches_adjoint_response() {
 
         if kap == -2 {
             let g2 = ea_moment_gradient(&sector, &root, &sec2, rows.clone(), None);
-            let (bf2, br2) =
-                f2.evaluate_with_gradient(&sector, &root, &scalar, &e2, &g2, None).unwrap();
-            let (df2, dr2) = f2
-                .evaluate_with_drive(&sector, &root, &sec2, &scalar, rows.clone(), &e2, None)
-                .unwrap();
+            let (bf2, br2) = f2.evaluate_with_gradient(&sector, &root, &e2, &g2, None).unwrap();
+            let (df2, dr2) =
+                f2.evaluate_with_drive(&sector, &root, &sec2, rows.clone(), &e2, None).unwrap();
             let r2 = EaMomentResponse::new(&sector, &root, &sec2, &scalar, rows.clone()).unwrap();
             let (af2, ar2) = r2.evaluate(&e2).unwrap();
             assert!(

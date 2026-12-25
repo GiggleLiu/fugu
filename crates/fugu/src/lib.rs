@@ -82,7 +82,8 @@ pub use dcb::ci_mbpt::{
 pub use dcb::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 #[cfg(feature = "dcb")]
 pub use dcb::divalent_e1::{
-    solve_low_n_e1, solve_low_n_e1_cached, LowNE1Config, LowNE1Table, LowNState,
+    solve_low_n_e1, solve_low_n_e1_cached, ClockQuenchCoupling, LowNE1Config, LowNE1Table,
+    LowNState,
 };
 #[cfg(feature = "dcb")]
 pub use dcb::ip_ccsd::{

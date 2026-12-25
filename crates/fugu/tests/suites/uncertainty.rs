@@ -197,6 +197,7 @@ fn test_derived_pair_truncation_and_unquantified_discrepancy_labeling() {
         top_3p0_transitions: vec![],
         osc_1s0: vec![],
         osc_3p0: vec![],
+        imag_pol_1s0_au: vec![],
         delta_alpha_vc_3p0_0: 0.0,
     };
     let u_yb = ci_rpa_magic_unc(&yb_ci, false);

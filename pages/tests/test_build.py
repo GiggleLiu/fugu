@@ -113,9 +113,12 @@ class HomeBuildTest(unittest.TestCase):
     def test_home_has_precision_table_before_install(self):
         self.assertLess(self.html.index('id="precision-heading"'), self.html.index('id="install-heading"'))
 
-    def test_home_copies_benchmarks_svg_and_renders_kpi_and_coverage_card(self):
+    def test_home_copies_benchmarks_svg_and_renders_coverage_card_without_hype_kpis(self):
         self.assertTrue((self.out / "benchmarks.svg").is_file())
-        self.assertIn('class="precision-kpis"', self.html)
+        self.assertNotIn('class="precision-kpis"', self.html)
+        self.assertNotIn('class="cap-matrix"', self.html)
+        self.assertNotIn("Fixed-row coverage", self.html)
+        self.assertNotIn("Fair comparisons", self.html)
         self.assertIn('class="coverage-card"', self.html)
         self.assertIn('src="benchmarks.svg"', self.html)
 

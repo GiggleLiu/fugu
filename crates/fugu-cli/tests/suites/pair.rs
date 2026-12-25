@@ -26,6 +26,15 @@ fn test_pair_curve_and_invalid_options() {
         &["--json", "pair", "85Rb", "41S1/2", "--mj", "1.5", "--e-field", "0.1"],
         "invalid magnetic projection",
     );
+    assert_error(
+        &["--json", "pair", "88Sr", "5_1S0", "--r-min", "0"],
+        "r_min_um must be finite and positive",
+    );
+    assert_error(
+        &["--json", "pair", "88Sr", "5_1S0", "--omega-mhz", "0"],
+        "omega_mhz must be finite and positive",
+    );
+    assert_error(&["--json", "pair", "88Sr", "5_1S0", "--mj", "1"], "invalid magnetic projection");
 }
 
 #[test]

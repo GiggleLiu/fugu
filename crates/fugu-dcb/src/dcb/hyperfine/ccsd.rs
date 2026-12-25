@@ -18,7 +18,8 @@ pub fn reduced_m1_matrix(
     reduced_m1_on_orbs(df, &cs.orbs, model)
 }
 
-pub(crate) fn reduced_m1_on_orbs(
+#[doc(hidden)]
+pub fn reduced_m1_on_orbs(
     df: &DiracFockAtom,
     orbs: &[ActiveOrb],
     model: NuclearMagnetizationModel,
@@ -41,7 +42,8 @@ pub fn reduced_e2_hfs_matrix(
     reduced_e2_hfs_on_orbs(df, &cs.orbs, model)
 }
 
-pub(crate) fn reduced_e2_hfs_on_orbs(
+#[doc(hidden)]
+pub fn reduced_e2_hfs_on_orbs(
     df: &DiracFockAtom,
     orbs: &[ActiveOrb],
     model: NuclearQuadrupoleModel,

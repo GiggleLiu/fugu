@@ -312,6 +312,9 @@ fn test_catalog_rates_use_measured_order_and_splitting() {
         config: LowNE1Config::default(),
         states: vec![state("5_1S0", 0, 10.0, 20.0), state("5_1P1", 1, 20.0, 10.0)],
         amplitudes: vec![(0, 1, -1.0)],
+        e2_amplitudes: Vec::new(),
+        m1_amplitudes: Vec::new(),
+        clock_quench_couplings: Vec::new(),
         basis_spread_rel: None,
     };
     let rates = t.catalog_rates();

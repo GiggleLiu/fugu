@@ -1747,14 +1747,32 @@ pub fn divalent_single_photon_drive_unc(
     };
     let rel = 0.05;
     if res.multipole == "E2" {
-        TransitionUncertainty {
-            frequency_ghz_unc: freq_unc,
-            wavelength_nm_unc: wl_unc,
-            reduced_e1_ea0_unc: None,
-            reduced_e2_ea02_unc: Some(res.reduced_me_au.abs() * rel),
-            omega_rabi_mhz_unc: res.omega_rabi_mhz.map(|w| w.abs() * rel),
-            basis: "MQDT level quadrature + channel-weighted Numerov E2 (5%)".to_string(),
-            caveat: u1.caveat.or(u2.caveat),
+        if res
+            .matrix_methods
+            .iter()
+            .any(|m| matches!(m, crate::Method::DeaEomCcsd | crate::Method::DcbCi))
+        {
+            TransitionUncertainty {
+                frequency_ghz_unc: freq_unc,
+                wavelength_nm_unc: wl_unc,
+                reduced_e1_ea0_unc: None,
+                reduced_e2_ea02_unc: None,
+                omega_rabi_mhz_unc: None,
+                basis:
+                    "MQDT level quadrature (correlated DEA-EOM-CCSD/CI E2 uncertainty unquantified)"
+                        .to_string(),
+                caveat: u1.caveat.or(u2.caveat),
+            }
+        } else {
+            TransitionUncertainty {
+                frequency_ghz_unc: freq_unc,
+                wavelength_nm_unc: wl_unc,
+                reduced_e1_ea0_unc: None,
+                reduced_e2_ea02_unc: Some(res.reduced_me_au.abs() * rel),
+                omega_rabi_mhz_unc: res.omega_rabi_mhz.map(|w| w.abs() * rel),
+                basis: "MQDT level quadrature + channel-weighted Numerov E2 (5%)".to_string(),
+                caveat: u1.caveat.or(u2.caveat),
+            }
         }
     } else {
         TransitionUncertainty {
@@ -1800,6 +1818,56 @@ pub fn divalent_e1_lifetime_unc(res: &LifetimeResult) -> Option<LifetimeUncertai
 
 /// Uncertainty estimate for a divalent or FJ hyperfine pair interaction result.
 pub fn divalent_pair_ext_unc(res: &PairInteractionResult, is_fj: bool) -> PairUncertainty {
+    if res.c6_au.is_some() {
+        let is_he = res.species.ends_with("He") && res.species2.ends_with("He");
+        let is_yb = res.species.ends_with("Yb") || res.species2.ends_with("Yb");
+        let (rel, basis, status, cp_caveat) = if is_he {
+            (
+                0.002,
+                "two-electron CI+MBPT(GW)+TDHF-RPA Casimir-Polder quadrature (0.2%; 2x alpha_0)"
+                    .to_string(),
+                ModelDiscrepancyStatus::Calibrated,
+                None,
+            )
+        } else if is_yb {
+            (
+                0.10,
+                "two-electron CI+MBPT(GW)+TDHF-RPA Casimir-Polder quadrature (10%; frozen-4f¹⁴ model discrepancy unquantified)".to_string(),
+                ModelDiscrepancyStatus::ModelDiscrepancyUnquantified,
+                Some("frozen-4f¹⁴ two-valence Casimir-Polder omits 4f¹³5d6s² core-excited mixing; model discrepancy unquantified".to_string()),
+            )
+        } else {
+            (
+                0.03,
+                "two-electron CI+MBPT(GW)+TDHF-RPA Casimir-Polder quadrature (3.0%; 2x closed-p-shell alpha_0)".to_string(),
+                ModelDiscrepancyStatus::NumericalPlusInput,
+                None,
+            )
+        };
+        let c6_unc = res.c6_ghz_um6.abs() * rel;
+        let rb_unc = res.blockade_radius_um * (rel / 6.0);
+        let mut warnings = res.short_range_warnings.clone();
+        if let Some(c) = cp_caveat {
+            warnings.push(c);
+        }
+        let caveat = (!warnings.is_empty()).then(|| warnings.join(" | "));
+        return PairUncertainty {
+            c6_ghz_um6_unc: c6_unc,
+            blockade_radius_um_unc: rb_unc,
+            c6_rel_unc: rel,
+            c5_ghz_um5_unc: None,
+            c8_ghz_um8_unc: None,
+            basis,
+            caveat,
+            components: Some(UncertaintyComponents {
+                input_unc: None,
+                numerical_unc: Some(c6_unc),
+                truncation_unc: None,
+                model_discrepancy_status: status,
+                pole_proximity: None,
+            }),
+        };
+    }
     let rel = if is_fj { 0.08 } else { 0.06 };
     let min_ov = res.curve.iter().map(|p| p.target_overlap_sq).fold(1.0_f64, f64::min);
     let caveat = if !res.short_range_warnings.is_empty() {
