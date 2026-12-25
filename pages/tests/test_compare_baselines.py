@@ -78,6 +78,18 @@ class SnapshotTest(unittest.TestCase):
         finally:
             builtins.__import__ = real_import
 
+    def test_committed_baselines_marks_lookups_and_overlap_unverified(self):
+        import json
+
+        data = json.loads((ROOT / "benchmarks" / "baselines.json").read_text(encoding="utf-8"))
+        rows = data["rows"]
+        for rid in ("rb87_d1_gamma", "rb87_d2_gamma"):
+            self.assertTrue(rows[rid]["arc"].get("lookup"), f"{rid} arc should be lookup")
+            self.assertTrue(rows[rid]["arc"].get("reason"), f"{rid} arc should state lookup reason")
+        for rid in ("sr88_1d2_holdout", "sr88_3d2_holdout", "yb174_holdout"):
+            self.assertTrue(rows[rid]["pairinteraction"].get("overlap_unverified"),
+                            f"{rid} PI should be overlap_unverified")
+
 
 if __name__ == "__main__":
     unittest.main()

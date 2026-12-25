@@ -49,7 +49,7 @@ PROTOCOL = {
     "PairInteraction divalent model": "MQDT where the database has the state, otherwise SQDT (rule fixed before running)",
     "MQDT level assignment": "singlet/triplet-mixed MQDT states are matched to the nearest J=2 state with the same n label",
     "Table lookups": "a cell that returns the tool's stored copy of the reference is labelled as such and never highlighted as best",
-    "Held-out levels": "tools are scored with their shipped parameters, which may have been fitted to data that includes the held-out levels",
+    "Held-out levels": "tools are scored with their shipped parameters, which may have been fitted to data that includes the held-out levels; cells with unverified training overlap are labelled and never highlighted as best",
 }
 
 CM_PER_EV = 8065.543937
@@ -163,8 +163,15 @@ def arc_adapters() -> dict[str, Adapter]:
 
     def rb_gamma(j: float) -> Adapter:
         def run(row: Row) -> Cell:
-            tau = _quiet(arc.Rubidium87().getStateLifetime, 5, 1, j)
-            return {"value": 1.0 / (2 * math.pi * tau) / 1e6, "basis": "getStateLifetime, T=0"}
+            rb = arc.Rubidium87()
+            tau = _quiet(rb.getStateLifetime, 5, 1, j)
+            cell = {"value": 1.0 / (2 * math.pi * tau) / 1e6, "basis": "getStateLifetime, T=0"}
+            if rb.getLiteratureDME(5, 0, 0.5, 5, 1, j)[0] != 0:
+                cell.update(
+                    lookup=True,
+                    reason="ARC computes 5P lifetime from its tabulated literature D-line dipole (derived from the measured lifetime)",
+                )
+            return cell
         return run
 
     def no_c3(row: Row) -> Cell:
@@ -180,11 +187,11 @@ def arc_adapters() -> dict[str, Adapter]:
         def at(dn: int) -> float:
             sm = StarkMap(atom)
             _quiet(sm.defineBasis, 70, 0, 0.5, 0.5, 70 - dn, 70 + dn, 20, Bz=0, progressOutput=False)
-            _quiet(sm.diagonalise, np.linspace(0.0, 50.0, 11), progressOutput=False)  # 0-0.5 V/cm
+            _quiet(sm.diagonalise, np.linspace(0.0, 5.0, 11), progressOutput=False)  # 0-0.05 V/cm
             return float(_quiet(sm.getPolarizability, showPlot=False, minStateContribution=0.9))
 
         v, dn = _converge(at, [4, 6, 8, 10], _tol(row))
-        return {"value": v, "basis": f"StarkMap n=70±{dn}, lmax=20, F<=0.5 V/cm"}
+        return {"value": v, "basis": f"StarkMap n=70±{dn}, lmax=20, F<=0.05 V/cm"}
 
     def divalent_levels(species_cls, ids_for: Callable[[Row], list[str]]) -> Adapter:
         def run(row: Row) -> Cell:
@@ -198,6 +205,8 @@ def arc_adapters() -> dict[str, Adapter]:
             cell = {"value": None, "levels": levels, "reason": HOLDOUT_NOTE, "basis": "getEnergy"}
             if _is_lookup(levels, _measured_anchors(row.holdout.species)):
                 cell.update(lookup=True, reason="ARC returns its tabulated measured levels here, not a prediction")
+            else:
+                cell["overlap_unverified"] = True
             return cell
         return run
 
@@ -299,7 +308,7 @@ def pi_adapters(db_dir: Path) -> dict[str, Adapter]:
 
     def rb70_dc(row: Row) -> Cell:
         target = ket(species="Rb", n=70, l=0, j=0.5, m=0.5)
-        fields = [0.1, 0.2, 0.3]  # V/cm
+        fields = [0.02, 0.04, 0.05]  # V/cm
 
         def at(dn: int) -> float:
             basis = pi.BasisAtom("Rb", n=(70 - dn, 70 + dn), l=(0, 20), m=(0.5, 0.5), database=db)
@@ -314,7 +323,7 @@ def pi_adapters(db_dir: Path) -> dict[str, Adapter]:
             return float(np.mean(alphas))
 
         v, dn = _converge(at, [4, 6, 8, 10], _tol(row))
-        return {"value": v, "basis": f"SystemAtom n=70±{dn}, l<=20, F=0.1-0.3 V/cm"}
+        return {"value": v, "basis": f"SystemAtom n=70±{dn}, l<=20, F=0.02-0.05 V/cm"}
 
     def divalent_ket(species_base: str, n: int, l: int, s: int, j: int):
         for model in ("mqdt", "sqdt"):
@@ -333,7 +342,7 @@ def pi_adapters(db_dir: Path) -> dict[str, Adapter]:
                 k, model = divalent_ket(species_base, int(n_str), 2, s, 2)
                 levels[lid] = float(k.get_energy(unit="1/cm"))
                 models.add(model)
-            return {"value": None, "levels": levels, "reason": HOLDOUT_NOTE,
+            return {"value": None, "levels": levels, "reason": HOLDOUT_NOTE, "overlap_unverified": True,
                     "basis": f"KetAtom.get_energy, model={'/'.join(sorted(models))}"}
         return run
 
@@ -350,7 +359,7 @@ def pi_adapters(db_dir: Path) -> dict[str, Adapter]:
                 if not energies:
                     raise ValueError(f"no {species} MQDT J=2 states with n={n}")
                 levels[lid] = min(energies, key=lambda e: abs(e - measured[lid]))
-            return {"value": None, "levels": levels, "reason": HOLDOUT_NOTE,
+            return {"value": None, "levels": levels, "reason": HOLDOUT_NOTE, "overlap_unverified": True,
                     "basis": "KetAtom.get_energy, model=mqdt, nearest J=2 state with the same n label"}
         return run
 

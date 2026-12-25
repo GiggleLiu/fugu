@@ -6,6 +6,7 @@ use super::{
     EeSector, IpHoleSelfEnergy, LccsdConfig, PropertiesLimits, DEA_SECTORS, EA_CHANNELS,
     EE_SECTORS, HA_TO_CM,
 };
+use crate::dcb::all_order::{residual_converged, solve_ccsd_valence};
 use crate::dcb::cc::basis::Single;
 use crate::dcb::cc::dea::{DeaHoleContext, DeaPair, DeaRoot};
 use crate::dcb::cc::sdt::{solve_ccsdt_core_from_ccsd, EaSdtHamiltonian};
@@ -117,28 +118,35 @@ impl LowRung {
                 States::Ea { states, is_sdt: true }
             }
             CcSectorKind::OneValenceEa => {
-                let base = EaHamiltonian::new(cs, cc, -1)?;
                 let mut states = BTreeMap::new();
                 for kappa in EA_CHANNELS {
                     limits.check("cbs_low_ea")?;
                     let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
-                    let sector = base.with_symmetry(kappa)?;
-                    let root = ea_root(&sector, cc, i, solver)?;
-                    if root.energy < 0.0 {
-                        states.insert(ea_label(&cs.orbs[i]), (-root.energy, None));
+                    let val = solve_ccsd_valence(cs, cc, i, solver);
+                    anyhow::ensure!(
+                        residual_converged(val.final_residual, solver.tol),
+                        "CBS low-rung EA kappa={kappa} residual {:e}",
+                        val.final_residual
+                    );
+                    let energy = cs.orbs[i].energy_au + val.delta_e_au;
+                    if energy < 0.0 {
+                        states.insert(ea_label(&cs.orbs[i]), (-energy, None));
                     }
                 }
                 if cfg.l_max > 3 {
+                    let base = EaHamiltonian::new(cs, cc, -1)?;
+                    base.hbar.ladders.prepare_virtual_matrices();
                     for kappa in super::EA_F_CHANNELS {
                         limits.check("cbs_low_ea")?;
                         let sector = base.with_symmetry(kappa)?;
                         if sector.dimension() == 0 {
                             continue;
                         }
-                        let mut solved = sector.solve(1, 1e-9)?;
+                        let mut solved = sector.solve_right(1, 1e-9)?;
                         let Some(root) = solved.pop() else { continue };
                         if root.energy < 0.0 {
-                            let label = sector.dominant_label(&root);
+                            let label =
+                                sector.dominant_label_with_weight(root.singles_weight, &root.right);
                             states.insert(label, (-root.energy, None));
                         }
                     }

@@ -684,6 +684,14 @@ fn unpack_params(
     }
 }
 
+fn clamp_safe(v: f64, lo: f64, hi: f64) -> f64 {
+    if lo <= hi {
+        v.clamp(lo, hi)
+    } else {
+        0.5 * (lo + hi)
+    }
+}
+
 fn detect_pole_candidates(
     train_levels: &[MqdtLevelPoint],
     ip_cm: f64,
@@ -707,9 +715,13 @@ fn detect_pole_candidates(
         let wl = known_windows.iter().map(|w| w[0]).fold(f64::INFINITY, f64::min).max(e_global_lo);
         let wh =
             known_windows.iter().map(|w| w[1]).fold(f64::NEG_INFINITY, f64::max).min(e_global_hi);
-        (wl, wh)
+        if wh > wl {
+            (wl, wh)
+        } else {
+            (e_global_lo, e_global_hi)
+        }
     } else {
-        (e_global_lo, e_max_tr.min(e_global_hi))
+        (e_global_lo, e_global_hi)
     };
 
     let mut by_s: BTreeMap<usize, Vec<(usize, f64, f64, f64)>> = BTreeMap::new();
@@ -721,11 +733,20 @@ fn detect_pole_candidates(
 
     let mut spikes: Vec<(f64, f64)> = Vec::new();
     let mut has_low_edge_bend = false;
+    let mut has_high_edge_bend = false;
     for arr in by_s.values_mut() {
         arr.sort_by_key(|x| x.0);
         if arr.len() >= 3 && (arr[1].2 - arr[0].2).abs() > 3.0 * (arr[2].2 - arr[1].2).abs() + 0.015
         {
             has_low_edge_bend = true;
+        }
+        if arr.len() >= 3 {
+            let m = arr.len();
+            let s_top = (arr[m - 1].2 - arr[m - 2].2) / (arr[m - 1].1 - arr[m - 2].1).max(1.0);
+            let s_prev = (arr[m - 2].2 - arr[m - 3].2) / (arr[m - 2].1 - arr[m - 3].1).max(1.0);
+            if (arr[m - 1].2 - arr[m - 2].2) > 0.015 && s_top > 1.35 * s_prev.max(0.0) {
+                has_high_edge_bend = true;
+            }
         }
         for k in 0..arr.len().saturating_sub(1) {
             let (n0, e0, mu0, tm0) = arr[k];
@@ -769,6 +790,14 @@ fn detect_pole_candidates(
         let e_ext = (e_min_tr - 1000.0).max(w_lo + 50.0);
         if cands.iter().all(|&prev| (e_ext - prev).abs() > 50.0) {
             cands.insert(0, e_ext);
+        }
+    }
+    if known_windows.is_empty() && has_high_edge_bend && (w_hi - e_max_tr) > 100.0 {
+        for frac in [0.88, 0.55] {
+            let e_ext = clamp_safe(e_max_tr + frac * (w_hi - e_max_tr), w_lo + 50.0, w_hi - 5.0);
+            if cands.iter().all(|&prev| (e_ext - prev).abs() > 50.0) {
+                cands.insert(0, e_ext);
+            }
         }
     }
     if cands.is_empty() {
@@ -957,20 +986,22 @@ fn fit_single_tier(
             } else {
                 w_lo + ((idx + 1) as f64 / (multi_start + 1) as f64) * (w_hi - w_lo)
             };
-            pole_seed_sets.push(vec![(ep0.clamp(w_lo + 0.5, w_hi - 0.5), w_lo, w_hi)]);
+            pole_seed_sets.push(vec![(clamp_safe(ep0, w_lo + 0.5, w_hi - 0.5), w_lo, w_hi)]);
         }
     } else if known_windows.len() >= 2 {
         let mut ws = [known_windows[0], known_windows[1]];
         ws.sort_by(|a, b| a[0].total_cmp(&b[0]));
-        let b0 = (ws[0][0].max(w_lo), ws[0][1].min(w_hi));
-        let b1 = (ws[1][0].max(w_lo), ws[1][1].min(w_hi));
+        let raw_b0 = (ws[0][0].max(w_lo), ws[0][1].min(w_hi));
+        let raw_b1 = (ws[1][0].max(w_lo), ws[1][1].min(w_hi));
+        let b0 = if raw_b0.0 < raw_b0.1 { raw_b0 } else { (w_lo, w_hi) };
+        let b1 = if raw_b1.0 < raw_b1.1 { raw_b1 } else { (w_lo, w_hi) };
         for idx in 0..multi_start {
             if idx == 0 && cands.len() >= 2 {
                 let mut cs = [cands[0], cands[1]];
                 cs.sort_by(|a, b| a.total_cmp(b));
                 pole_seed_sets.push(vec![
-                    (cs[0].clamp(b0.0 + 0.5, b0.1 - 0.5), b0.0, b0.1),
-                    (cs[1].clamp(b1.0 + 0.5, b1.1 - 0.5), b1.0, b1.1),
+                    (clamp_safe(cs[0], b0.0 + 0.5, b0.1 - 0.5), b0.0, b0.1),
+                    (clamp_safe(cs[1], b1.0 + 0.5, b1.1 - 0.5), b1.0, b1.1),
                 ]);
             } else {
                 let f = 0.25 + 0.5 * (idx as f64 / (multi_start.saturating_sub(1).max(1) as f64));
@@ -997,12 +1028,12 @@ fn fit_single_tier(
         }
         pairs.push([w_lo + 0.35 * (w_hi - w_lo), w_lo + 0.72 * (w_hi - w_lo)]);
         pairs.push([w_lo + 0.55 * (w_hi - w_lo), w_lo + 0.85 * (w_hi - w_lo)]);
-        pairs.push([cands[0], (cands[0] - 250.0).clamp(w_lo + 5.0, w_hi - 5.0)]);
+        pairs.push([cands[0], clamp_safe(cands[0] - 250.0, w_lo + 5.0, w_hi - 5.0)]);
         for idx in 0..multi_start {
             let [e1, e2] = pairs[idx % pairs.len()];
             pole_seed_sets.push(vec![
-                (e1.clamp(w_lo + 0.5, w_hi - 0.5), w_lo, w_hi),
-                (e2.clamp(w_lo + 0.5, w_hi - 0.5), w_lo, w_hi),
+                (clamp_safe(e1, w_lo + 0.5, w_hi - 0.5), w_lo, w_hi),
+                (clamp_safe(e2, w_lo + 0.5, w_hi - 0.5), w_lo, w_hi),
             ]);
         }
     }
@@ -1676,20 +1707,30 @@ pub fn fit_mqdt_pole_safe(input: &MqdtFitInput) -> MqdtFitResult {
     let mut ns_sorted: Vec<usize> = input.train_levels.iter().map(|lv| lv.n).collect();
     ns_sorted.sort_unstable();
     ns_sorted.dedup();
-    let ns_cv: &[usize] = if ns_sorted.len() >= 7 { &ns_sorted[1..] } else { &ns_sorted[..] };
-    let n_folds = (ns_cv.len() / 3).clamp(2, 4);
-    let mut fold_blocks: Vec<BTreeSet<usize>> =
-        (0..n_folds).map(|k| ns_cv.iter().skip(k).step_by(n_folds).copied().collect()).collect();
-    if ns_sorted.len() >= 6 {
-        let mid = ns_sorted.len() / 2;
-        let lo_i = mid.saturating_sub(1).max(1);
-        let hi_i = (mid + 2).min(ns_sorted.len() - 1);
-        if hi_i > lo_i {
-            fold_blocks.push(ns_sorted[lo_i..hi_i].iter().copied().collect());
+    let (fold_blocks, min_tr) = if ns_sorted.len() <= 8 {
+        let blocks: Vec<BTreeSet<usize>> = if ns_sorted.len() >= 3 {
+            ns_sorted[1..ns_sorted.len() - 1].iter().map(|&n| BTreeSet::from([n])).collect()
+        } else {
+            vec![]
+        };
+        (blocks, if n_open == 1 { 4 } else { 6 })
+    } else {
+        let ns_cv: &[usize] = if ns_sorted.len() >= 7 { &ns_sorted[1..] } else { &ns_sorted[..] };
+        let n_folds = (ns_cv.len() / 3).clamp(2, 4);
+        let mut blocks: Vec<BTreeSet<usize>> = (0..n_folds)
+            .map(|k| ns_cv.iter().skip(k).step_by(n_folds).copied().collect())
+            .collect();
+        if ns_sorted.len() >= 6 {
+            let mid = ns_sorted.len() / 2;
+            let lo_i = mid.saturating_sub(1).max(1);
+            let hi_i = (mid + 2).min(ns_sorted.len() - 1);
+            if hi_i > lo_i {
+                blocks.push(ns_sorted[lo_i..hi_i].iter().copied().collect());
+            }
         }
-    }
+        (blocks, if n_open == 1 { 4 } else { 7 })
+    };
 
-    let min_tr = if n_open == 1 { 4 } else { 7 };
     let mut fold_batches: Vec<(TrainingBatch, TrainingBatch)> = Vec::new();
     for val_ns in &fold_blocks {
         let tr_f: Vec<MqdtLevelPoint> =
@@ -1697,9 +1738,12 @@ pub fn fit_mqdt_pole_safe(input: &MqdtFitInput) -> MqdtFitResult {
         let va_f: Vec<MqdtLevelPoint> =
             input.train_levels.iter().filter(|lv| val_ns.contains(&lv.n)).cloned().collect();
         if !va_f.is_empty() && tr_f.len() >= min_tr {
+            let mu_ref_f = asymptotic_mu_ref(&tr_f, input.ip_cm, input.r_mu_cm);
+            let e_min_f = tr_f.iter().map(|lv| lv.energy_cm).fold(f64::INFINITY, f64::min);
+            let e_scale_f = ((e_min_f - input.ip_cm).abs() / input.r_mu_cm).max(1.0e-4);
             fold_batches.push((
-                TrainingBatch::new(tr_f, input.ip_cm, input.r_mu_cm, n_open, mu_ref, e_scale),
-                TrainingBatch::new(va_f, input.ip_cm, input.r_mu_cm, n_open, mu_ref, e_scale),
+                TrainingBatch::new(tr_f, input.ip_cm, input.r_mu_cm, n_open, mu_ref_f, e_scale_f),
+                TrainingBatch::new(va_f, input.ip_cm, input.r_mu_cm, n_open, mu_ref_f, e_scale_f),
             ));
         }
     }
@@ -1714,8 +1758,9 @@ pub fn fit_mqdt_pole_safe(input: &MqdtFitInput) -> MqdtFitResult {
 
     let max_poles = input.closed_thresholds_cm.len().min(2);
     let mut tiers: Vec<(&str, usize, bool, f64)> = vec![("p0_lin", 0, false, 1.0e-5)];
-    if max_poles >= 1 && n_train >= if n_open == 1 { 6 } else { 10 } {
-        tiers.push(("p1_lin", 1, false, 1.0e-5));
+    if max_poles >= 1 && n_train >= if n_open == 1 { 6 } else { 8 } {
+        let p1_rlam = if n_open == 2 && n_train < 10 { 1.0 } else { 1.0e-5 };
+        tiers.push(("p1_lin", 1, false, p1_rlam));
     }
     if max_poles >= 2 && n_train >= if n_open == 1 { 9 } else { 13 } {
         if n_open == 2 {
@@ -1785,8 +1830,12 @@ pub fn fit_mqdt_pole_safe(input: &MqdtFitInput) -> MqdtFitResult {
     );
 
     let raw_res = fast_residuals_batch(&model0, &full_batch, 0.0, 3);
-    let dof = n_train.saturating_sub(model0.n_params).max(1) as f64;
-    let raw_chi2_red = raw_res.iter().map(|r| r * r).sum::<f64>() / dof;
+    let saturated = n_train <= model0.n_params;
+    let raw_chi2_red = if saturated {
+        0.0
+    } else {
+        raw_res.iter().map(|r| r * r).sum::<f64>() / ((n_train - model0.n_params) as f64)
+    };
     let mut mu_excess: Vec<f64> = raw_res
         .iter()
         .enumerate()
@@ -1800,10 +1849,11 @@ pub fn fit_mqdt_pole_safe(input: &MqdtFitInput) -> MqdtFitResult {
     mu_excess.sort_by(|a, b| a.total_cmp(b));
     let p68_idx = ((0.68 * (mu_excess.len().saturating_sub(1)) as f64).round() as usize)
         .min(mu_excess.len().saturating_sub(1));
-    let sigma_mu_est = if raw_chi2_red <= 1.25 { 0.0 } else { mu_excess[p68_idx] };
+    let sigma_mu_est = if !saturated && raw_chi2_red <= 1.25 { 0.0 } else { mu_excess[p68_idx] };
 
-    let refine_floor = if raw_chi2_red <= 1.5 { 0.0 } else { sigma_mu_est.clamp(1.0e-6, 1.0e-3) };
-    let refine_ridge = if raw_chi2_red <= 1.5 { 0.0 } else { rlam * 0.25 };
+    let refine_floor =
+        if !saturated && raw_chi2_red <= 1.5 { 0.0 } else { sigma_mu_est.clamp(1.0e-6, 1.0e-3) };
+    let refine_ridge = if !saturated && raw_chi2_red <= 1.5 { 0.0 } else { rlam * 0.25 };
     let (model, theta, _) = fit_single_tier(
         &full_batch,
         input.kind,
@@ -1827,7 +1877,9 @@ pub fn fit_mqdt_pole_safe(input: &MqdtFitInput) -> MqdtFitResult {
         uk01,
         refine_floor.max(1.0e-6),
     );
-    if npoles == 0 && (cond > 1.0e8 || eff_rank < (model.n_params as f64) - 0.5) {
+    let ill_cond = (npoles == 0 && (cond > 1.0e8 || eff_rank < (model.n_params as f64) - 0.5))
+        || (saturated && (cond > 1.0e10 || eff_rank < (model.n_params as f64) - 1.5));
+    if ill_cond {
         return MqdtFitResult {
             species: input.species.clone(),
             series: input.series.clone(),
@@ -1856,7 +1908,11 @@ pub fn fit_mqdt_pole_safe(input: &MqdtFitInput) -> MqdtFitResult {
     }
 
     let final_raw = fast_residuals_batch(&model, &full_batch, 0.0, 3);
-    let train_chi2_red = final_raw.iter().map(|r| r * r).sum::<f64>() / dof;
+    let train_chi2_red = if n_train <= model.n_params {
+        0.0
+    } else {
+        final_raw.iter().map(|r| r * r).sum::<f64>() / ((n_train - model.n_params) as f64)
+    };
     let train_rms_cm = (final_raw
         .iter()
         .enumerate()

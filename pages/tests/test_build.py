@@ -113,6 +113,12 @@ class HomeBuildTest(unittest.TestCase):
     def test_home_has_precision_table_before_install(self):
         self.assertLess(self.html.index('id="precision-heading"'), self.html.index('id="install-heading"'))
 
+    def test_home_copies_benchmarks_svg_and_renders_kpi_and_coverage_card(self):
+        self.assertTrue((self.out / "benchmarks.svg").is_file())
+        self.assertIn('class="precision-kpis"', self.html)
+        self.assertIn('class="coverage-card"', self.html)
+        self.assertIn('src="benchmarks.svg"', self.html)
+
     def test_task_cards_after_install_with_copy_buttons(self):
         self.assertLess(self.html.index('id="install-heading"'), self.html.index('id="tasks-heading"'))
         self.assertIn('data-copy="task-cmd-0"', self.html)
@@ -213,6 +219,33 @@ class GroundTruthMethodFreshnessTest(unittest.TestCase):
             proc, _, _ = build("--no-fugu", "--scores-dir", tmp)
             self.assertNotEqual(proc.returncode, 0)
             self.assertIn("missing score snapshot", proc.stderr)
+
+    def test_compute_ground_truth_stats_reads_ab_initio_reference_key(self):
+        from pages import build as site_build
+
+        with tempfile.TemporaryDirectory() as tmp:
+            gt_dir = Path(tmp) / "gt"
+            ai_dir = Path(tmp) / "ai"
+            gt_dir.mkdir()
+            ai_dir.mkdir()
+            (gt_dir / "Li.scores.json").write_text(json.dumps({
+                "element": "Li",
+                "scores": [{"id": "r1", "judge": True, "status": "pass", "quantity": "lifetime"}],
+            }), encoding="utf-8")
+            (ai_dir / "Li.scores.json").write_text(json.dumps({
+                "element": "Li",
+                "scores": [{"id": "r1", "judge": True, "status": "fail", "reference": 100.0, "calc": 105.0}],
+            }), encoding="utf-8")
+            stats = site_build.compute_ground_truth_stats(gt_dir, ai_dir)
+            self.assertAlmostEqual(stats["ab_initio_median_rel_pct"], 5.0)
+            self.assertEqual(stats["n_groups"], 1)
+            real_stats = site_build.compute_ground_truth_stats(
+                ROOT / "benchmarks" / "ground_truth",
+                ROOT / "benchmarks" / "ground_truth" / "ab_initio",
+            )
+            self.assertEqual(real_stats["n_groups"], 17)
+            self.assertGreater(real_stats["ab_initio_median_rel_pct"], 4.0)
+            self.assertLess(real_stats["ab_initio_median_rel_pct"], 4.3)
 
 
 if __name__ == "__main__":

@@ -890,6 +890,195 @@ fn test_cc_cbs_be_dea_matches_standalone_rungs() -> Result<()> {
 }
 
 #[test]
+fn test_composite_ea_triples_identity_and_validation() -> Result<()> {
+    let base = CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 2,
+        n_fno: 2,
+        n_spans: 16,
+        r_max: Some(25.0),
+        include_triples: true,
+        include_relaxed_moments: true,
+        include_polarizability: true,
+        nuclear_moments: Some(NuclearMoments { spin_i: 1.5, mu_nm: 3.256427, q_barn: Some(-0.04) }),
+        ..Default::default()
+    };
+    let direct = compute_cc_properties(&base)?;
+    let identity = compute_cc_properties(&CcConfig {
+        triples_l_max: Some(2),
+        triples_n_fno: Some(2),
+        triples_core_min_energy_au: Some(base.core_min_energy_au),
+        ..base.clone()
+    })?;
+    let close = |a: f64, b: f64, msg: &str| {
+        let tol = 1e-12 * b.abs().max(1.0);
+        assert!((a - b).abs() < tol, "{msg}: {a:.15e} vs {b:.15e}");
+    };
+    close(identity.core_corr_au, direct.core_corr_au, "core_corr_au");
+    close(
+        identity.ground_alpha0_ccsd_au.unwrap(),
+        direct.ground_alpha0_ccsd_au.unwrap(),
+        "ground_alpha0_ccsd_au",
+    );
+    assert_eq!(identity.states.len(), direct.states.len());
+    for (a, b) in identity.states.iter().zip(&direct.states) {
+        assert_eq!(a.label, b.label);
+        close(a.energy_cm, b.energy_cm, &format!("{} energy_cm", a.label));
+        if let (Some(xa), Some(xb)) = (a.hfs_a_mhz, b.hfs_a_mhz) {
+            close(xa, xb, &format!("{} hfs_a_mhz", a.label));
+        }
+        if let (Some(xa), Some(xb)) = (a.g_j_relaxed, b.g_j_relaxed) {
+            close(xa, xb, &format!("{} g_j_relaxed", a.label));
+        }
+        if let (Some(xa), Some(xb)) = (a.lifetime_s, b.lifetime_s) {
+            close(xa, xb, &format!("{} lifetime_s", a.label));
+        }
+    }
+    assert_eq!(identity.transitions.len(), direct.transitions.len());
+    for (ta, tb) in identity.transitions.iter().zip(&direct.transitions) {
+        close(ta.reduced_me, tb.reduced_me, &format!("{}->{} reduced_me", ta.upper, ta.lower));
+        close(
+            ta.einstein_a_s_inv,
+            tb.einstein_a_s_inv,
+            &format!("{}->{} einstein_a_s_inv", ta.upper, ta.lower),
+        );
+    }
+
+    // Distinct active/big bases with CBS must populate cbs_energy_cm and update transition omega_cm.
+    let comp = compute_cc_properties(&CcConfig {
+        l_max: 3,
+        n_fno: 3,
+        core_min_energy_au: -50.0,
+        include_cbs: true,
+        include_polarizability: false,
+        triples_l_max: Some(2),
+        triples_n_fno: Some(2),
+        triples_core_min_energy_au: Some(-5.0),
+        ..base.clone()
+    })?;
+    assert!(comp.states.iter().all(|s| s.cbs_energy_cm.is_some() && s.triples_shift_cm.is_some()));
+    for tr in &comp.transitions {
+        let e_lo = comp.states.iter().find(|s| s.label == tr.lower).unwrap().energy_cm;
+        let e_hi = comp.states.iter().find(|s| s.label == tr.upper).unwrap().energy_cm;
+        close(tr.omega_cm, e_lo - e_hi, &format!("{}->{} composite omega_cm", tr.upper, tr.lower));
+    }
+
+    // Validation rejections.
+    for bad in [
+        CcConfig { triples_l_max: Some(3), ..base.clone() },
+        CcConfig { triples_n_fno: Some(3), ..base.clone() },
+        CcConfig { include_triples: false, triples_l_max: Some(2), ..base.clone() },
+        CcConfig { z: 4, mass_number: Some(9), use_dea: true, triples_l_max: Some(2), ..base },
+    ] {
+        assert!(compute_cc_properties(&bad).is_err());
+        assert!(estimate_cc_properties_workspace(&bad).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn test_composite_ea_delta_handles_level_crossing_and_ground_mismatch() {
+    let mk_state = |label: &str, j: f64, e_cm: f64, alpha0: Option<f64>| CcStateReport {
+        methods: vec![Method::EaEomCcsd],
+        label: label.into(),
+        j,
+        energy_au: e_cm / HA_TO_CM,
+        energy_cm: e_cm,
+        alpha0_au: alpha0,
+        ..Default::default()
+    };
+    let mk_tr = |upper: &str, lower: &str, omega_cm: f64, rme: f64| CcTransitionReport {
+        methods: vec![Method::EaEomCcsd],
+        upper: upper.into(),
+        lower: lower.into(),
+        multipole: "E1".into(),
+        omega_cm,
+        wavelength_nm: 1e7 / omega_cm,
+        reduced_me: rme,
+        units: "e a0".into(),
+        einstein_a_s_inv: 1.0,
+    };
+    let mut big = CcReport {
+        methods: vec![Method::Ccsd],
+        field_methods: BTreeMap::new(),
+        z: 38,
+        mass_number: Some(88),
+        recoil_mode: RecoilMode::None,
+        recoil_mass_amu: None,
+        qed_model: None,
+        cbs_l_pair: None,
+        core_corr_cbs_au: Some(-0.5),
+        ion_charge: 1,
+        sector_kind: CcSectorKind::OneValenceEa,
+        active_core_electrons: 8,
+        active_core_shells: vec![],
+        triples_core_electrons: None,
+        triples_core_shells: None,
+        triples_l_max: None,
+        triples_n_fno: None,
+        triples_n_virt_radials: None,
+        n_virt_radials: 30,
+        l_max: 3,
+        n_fno: 5,
+        core_corr_au: -0.5,
+        ground_alpha0_eom_au: None,
+        ground_alpha0_ccsd_au: Some(100.0),
+        clock_magic_wavelength_nm: None,
+        states: vec![
+            mk_state("5S1/2", 0.5, 1000.0, Some(100.0)),
+            mk_state("4D3/2", 1.5, 990.0, None),
+            mk_state("4D5/2", 2.5, 980.0, None),
+        ],
+        transitions: vec![mk_tr("4D3/2", "5S1/2", 10.0, 2.0), mk_tr("4D5/2", "4D3/2", 10.0, 1.5)],
+        wall_time_s: 1.0,
+        setup_time_s: None,
+        solve_time_s: None,
+        peak_rss_bytes: None,
+        max_valence_edge_weight: None,
+        box_warning: None,
+    };
+    let mut act_sd = big.clone();
+    act_sd.l_max = 2;
+    act_sd.n_fno = 3;
+    act_sd.n_virt_radials = 18;
+    // Different ground ordering in active SD must not produce a mismatched ground alpha0 delta.
+    act_sd.states = vec![
+        mk_state("4D3/2", 1.5, 995.0, None),
+        mk_state("5S1/2", 0.5, 990.0, Some(90.0)),
+        mk_state("4D5/2", 2.5, 980.0, None),
+    ];
+    act_sd.ground_alpha0_ccsd_au = Some(12.0);
+    let mut act_sdt = act_sd.clone();
+    act_sdt.triples_core_electrons = Some(8);
+    act_sdt.triples_core_shells = Some(vec!["4s".into(), "4p".into()]);
+    // Shift 4D3/2 above 5S1/2 by +20 cm^-1 (inverts transition) and make 4D5/2 degenerate with 5S1/2.
+    act_sdt.states = vec![
+        mk_state("4D3/2", 1.5, 1015.0, None),
+        mk_state("5S1/2", 0.5, 990.0, Some(95.0)),
+        mk_state("4D5/2", 2.5, 990.0, None),
+    ];
+    act_sdt.ground_alpha0_ccsd_au = Some(15.0);
+
+    apply_composite_ea_delta(&mut big, &act_sd, &act_sdt, true);
+    assert_eq!(big.states[0].label, "4D3/2");
+    assert_eq!(big.triples_l_max, Some(2));
+    assert_eq!(big.triples_n_fno, Some(3));
+    assert_eq!(big.triples_n_virt_radials, Some(18));
+    // Ground state switched to 4D3/2 (no alpha0), so ground_alpha0_ccsd_au must be cleared.
+    assert!(big.ground_alpha0_ccsd_au.is_none());
+    // Inverted 4D3/2 <-> 5S1/2 line must swap endpoints (5S1/2 is now upper, omega = 10 cm^-1).
+    let inv = big.transitions.iter().find(|t| t.upper == "5S1/2" && t.lower == "4D3/2").unwrap();
+    assert!((inv.omega_cm - 10.0).abs() < 1e-10);
+    let expected_a = einstein_a_e1_s_inv(10.0 / HA_TO_CM, 0.5, inv.reduced_me);
+    assert!((inv.einstein_a_s_inv - expected_a).abs() < 1e-12 * expected_a.max(1.0));
+    assert!(big.field_methods["core_corr_cbs_au"].contains(&Method::Ccsdt));
+    let gs_life = big.states.iter().find(|s| s.label == "5S1/2").unwrap();
+    assert!(gs_life.lifetime_s.is_some());
+    assert!(gs_life.field_methods["lifetime_s"].contains(&Method::EaEomCcsdt));
+}
+
+#[test]
 fn test_cc_cbs_validates_options() {
     let li = cbs_li_fixture();
     let cfg = CcConfig { l_max: 2, include_cbs: true, ..li.clone() };

@@ -85,6 +85,7 @@ pub struct EaElectric<'s, 'a> {
     core: EeResponse<'a>,
     adjoint: CoreAdjoint,
     channels: Vec<Channel<'a>>,
+    odd_subspace: Option<std::sync::Mutex<solver::ShiftedSubspace>>,
 }
 
 impl<'s, 'a> EaElectric<'s, 'a> {
@@ -98,9 +99,26 @@ impl<'s, 'a> EaElectric<'s, 'a> {
         scalar: Option<EeSector<'a>>,
         vertices: Option<Arc<EaHRows>>,
     ) -> Result<Self> {
+        Self::with_sectors(ground, root, scalar, None, vertices, None)
+    }
+
+    pub(in crate::dcb::cc) fn with_sectors(
+        ground: &'s EaHamiltonian<'a>,
+        root: &'s EaRoot,
+        scalar: Option<EeSector<'a>>,
+        odd: Option<EeSector<'a>>,
+        vertices: Option<Arc<EaHRows>>,
+        odd_subspace: Option<solver::ShiftedSubspace>,
+    ) -> Result<Self> {
         ground.check_root(root)?;
         let h = &ground.hbar;
-        let core = timed!("EE response setup", EeResponse::from_hbar(h.clone(), scalar)?);
+        let core = timed!(
+            "EE response setup",
+            match odd {
+                Some(odd) => EeResponse::from_dipole_and_scalar(odd, scalar)?,
+                None => EeResponse::from_hbar(h.clone(), scalar)?,
+            }
+        );
         let vertices = vertices.unwrap_or_else(|| Arc::new(timed!("EaHRows", EaHRows::new(h))));
         let gradient = timed!(
             "scalar ham_products",
@@ -163,7 +181,14 @@ impl<'s, 'a> EaElectric<'s, 'a> {
                 scalar_weight,
             });
         }
-        Ok(Self { ground, root, core, adjoint, channels })
+        Ok(Self {
+            ground,
+            root,
+            core,
+            adjoint,
+            channels,
+            odd_subspace: odd_subspace.map(std::sync::Mutex::new),
+        })
     }
 
     /// Frequency-dependent polarizability including both signs of the real
@@ -188,11 +213,19 @@ impl<'s, 'a> EaElectric<'s, 'a> {
 
     fn core_directions(&self, omega: f64) -> Result<[Vec<f64>; 2]> {
         ensure!(omega.is_finite(), "nonfinite EA response frequency");
-        let plus = timed!("Sector(1,1) +omega", self.core.amplitudes(omega)?);
+        let mut ss =
+            self.odd_subspace.as_ref().map(|m| m.lock().unwrap_or_else(|e| e.into_inner()));
+        let plus = timed!(
+            "Sector(1,1) +omega",
+            self.core.amplitudes_with_subspace(omega, ss.as_deref_mut())?
+        );
         let minus = if omega == 0. {
             plus.clone()
         } else {
-            timed!("Sector(1,1) -omega", self.core.amplitudes(-omega)?)
+            timed!(
+                "Sector(1,1) -omega",
+                self.core.amplitudes_with_subspace(-omega, ss.as_deref_mut())?
+            )
         };
         Ok([plus, minus])
     }
