@@ -74,11 +74,11 @@ pub struct LowNE1Config {
 impl Default for LowNE1Config {
     fn default() -> Self {
         Self {
-            r_max: 40.0,
-            n_spans: 32,
+            r_max: 45.0,
+            n_spans: 36,
             l_max: 4,
             n_orb_per_kappa: 6,
-            n_roots_per_sector: 4,
+            n_roots_per_sector: 7,
             occ_threshold: default_occ_threshold(),
             core_min_energy_au: default_core_min_energy_au(),
             include_hole_self_energy: true,
@@ -110,6 +110,24 @@ fn default_legacy_method() -> crate::Method {
     crate::Method::DcbCi
 }
 
+/// Directional biorthogonal couplings for hyperfine-induced clock quenching
+/// (`J=0^- -> J=0^+` via intermediate `J=1^-` states), symmetrically normalized by
+/// `1 / sqrt(N_a * N_b)`.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+pub struct ClockQuenchCoupling {
+    pub clock_idx: usize,
+    pub ground_idx: usize,
+    pub k_idx: usize,
+    /// `<L_ground || D^(1) || R_k>` in `e a0`.
+    pub d_gk: f64,
+    /// `<L_k || D^(1) || R_ground>` in `e a0`.
+    pub d_kg: f64,
+    /// `<L_k || T_M1^(1) || R_clock>` in `a0^-2` per unit `g_I mu_N`.
+    pub t_kc: f64,
+    /// `<L_clock || T_M1^(1) || R_k>` in `a0^-2` per unit `g_I mu_N`.
+    pub t_ck: f64,
+}
+
 /// Signed low-lying reduced E1 amplitudes and correlated Landé `g_J` factors. The largest-magnitude
 /// `2p` coefficient of each eigenvector is positive (first configuration in case of a tie).
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -127,6 +145,15 @@ pub struct LowNE1Table {
     pub states: Vec<LowNState>,
     /// (lower state index, upper state index, `<lower || D || upper>` in e a0).
     pub amplitudes: Vec<(usize, usize, f64)>,
+    /// (lower state index, upper state index, `<lower || Q || upper>` in e a0^2).
+    #[serde(default)]
+    pub e2_amplitudes: Vec<(usize, usize, f64)>,
+    /// (lower state index, upper state index, `<lower || M1 || upper>` in mu_B).
+    #[serde(default)]
+    pub m1_amplitudes: Vec<(usize, usize, f64)>,
+    /// Directional biorthogonal couplings for hyperfine-induced clock quenching (`^3P_0 -> ^1S_0`).
+    #[serde(default)]
+    pub clock_quench_couplings: Vec<ClockQuenchCoupling>,
     /// Maximum change in a labelled |d| relative to its magnitude in the comparison basis.
     /// None if the estimate was not requested or there are no labelled lines.
     pub basis_spread_rel: Option<f64>,
@@ -176,8 +203,96 @@ impl LowNE1Table {
         Some(if a > b && self.states[a].j != self.states[b].j { -d } else { d })
     }
 
+    /// Signed `<a || Q || b>` in e a0^2, or None for an unknown label or E2-forbidden pair.
+    pub fn e2_amplitude(&self, label_a: &str, label_b: &str) -> Option<f64> {
+        let index = |label| self.states.iter().position(|s| s.label.as_deref() == Some(label));
+        let (a, b) = (index(label_a)?, index(label_b)?);
+        let pair = (a.min(b), a.max(b));
+        let &(_, _, q) = self.e2_amplitudes.iter().find(|&&(i, j, _)| (i, j) == pair)?;
+        let dj = self.states[a].j.abs_diff(self.states[b].j);
+        Some(if a > b && !dj.is_multiple_of(2) { -q } else { q })
+    }
+
+    /// Signed `<a || M1 || b>` in mu_B, or None for an unknown label or M1-forbidden pair.
+    pub fn m1_amplitude(&self, label_a: &str, label_b: &str) -> Option<f64> {
+        let index = |label| self.states.iter().position(|s| s.label.as_deref() == Some(label));
+        let (a, b) = (index(label_a)?, index(label_b)?);
+        let pair = (a.min(b), a.max(b));
+        let &(_, _, m) = self.m1_amplitudes.iter().find(|&&(i, j, _)| (i, j) == pair)?;
+        Some(if a > b && self.states[a].j != self.states[b].j { -m } else { m })
+    }
+
     pub fn state(&self, label: &str) -> Option<&LowNState> {
         self.states.iter().find(|s| s.label.as_deref() == Some(label))
+    }
+
+    /// Hyperfine-induced spontaneous E1 decay rate `A_HFS` (in `s^-1`) from a `J=0^-` clock state
+    /// (e.g. `5_3P0` or `6_3P0`) to `ground_label` (e.g. `5_1S0` or `6_1S0`) for a nucleus with spin
+    /// `nuclear_spin_i > 0` and magnetic moment `nuclear_mu_nm` (in nuclear magnetons), using the
+    /// coherent biorthogonal second-order sum over all `J=1^-` states in this table
+    /// (Boyd et al., PRA 76, 022510).
+    pub fn hyperfine_induced_clock_rate_s_inv(
+        &self,
+        clock_label: &str,
+        ground_label: &str,
+        nuclear_spin_i: f64,
+        nuclear_mu_nm: f64,
+    ) -> Option<f64> {
+        if nuclear_spin_i <= 0.0 || nuclear_mu_nm == 0.0 || self.clock_quench_couplings.is_empty() {
+            return None;
+        }
+        let i_clock = self.states.iter().position(|s| s.label.as_deref() == Some(clock_label))?;
+        let i_ground = self.states.iter().position(|s| s.label.as_deref() == Some(ground_label))?;
+        let s_clock = &self.states[i_clock];
+        let s_ground = &self.states[i_ground];
+        if s_clock.j != 0 || s_clock.parity != 1 || s_ground.j != 0 || s_ground.parity != 0 {
+            return None;
+        }
+        let e_clock_cm = s_clock.e_ref_cm.unwrap_or(s_clock.e_ci_cm);
+        let e_ground_cm = s_ground.e_ref_cm.unwrap_or(s_ground.e_ci_cm);
+        let omega_clock_au = (e_clock_cm - e_ground_cm) / HA_TO_CM;
+        if omega_clock_au <= 0.0 {
+            return None;
+        }
+        let g_i = nuclear_mu_nm / nuclear_spin_i;
+        let h_pref = (nuclear_spin_i * (nuclear_spin_i + 1.0) / 3.0).sqrt()
+            * (0.5 * crate::constants::ALPHA_FS * crate::constants::M_E_OVER_M_P)
+            * g_i;
+        let mut d_right = 0.0_f64;
+        let mut d_left = 0.0_f64;
+        let mut used = 0usize;
+        for c in &self.clock_quench_couplings {
+            if c.clock_idx != i_clock || c.ground_idx != i_ground {
+                continue;
+            }
+            let Some(s_k) = self.states.get(c.k_idx) else {
+                continue;
+            };
+            if !c.d_gk.is_finite()
+                || !c.d_kg.is_finite()
+                || !c.t_kc.is_finite()
+                || !c.t_ck.is_finite()
+            {
+                return None;
+            }
+            let e_k_cm = s_k.e_ref_cm.unwrap_or(s_k.e_ci_cm);
+            let denom_au = (e_clock_cm - e_k_cm) / HA_TO_CM;
+            if denom_au.abs() < 1.0e-10 {
+                continue;
+            }
+            d_right += c.d_gk * (h_pref * c.t_kc) / denom_au;
+            d_left += (h_pref * c.t_ck) * c.d_kg / denom_au;
+            used += 1;
+        }
+        if used == 0 {
+            return None;
+        }
+        let strength = d_right * d_left;
+        if !strength.is_finite() || strength <= 0.0 {
+            return None;
+        }
+        let rate = crate::constants::e1_rate_prefactor(1.0) * omega_clock_au.powi(3) * strength;
+        (rate.is_finite() && rate > 0.0).then_some(rate)
     }
 
     /// Correlated Landé `g_J` factor for a catalog-labelled state, if available.
@@ -215,10 +330,20 @@ fn parse_catalog_levels(
     Ok(parsed)
 }
 
+#[cfg(test)]
 fn identify(
     states: &mut [LowNState],
     levels: &BTreeMap<String, f64>,
     tolerance: f64,
+) -> Result<(), String> {
+    identify_with_gj(states, levels, tolerance, |s| s.g_j)
+}
+
+fn identify_with_gj(
+    states: &mut [LowNState],
+    levels: &BTreeMap<String, f64>,
+    tolerance: f64,
+    mut g_j_of: impl FnMut(&LowNState) -> Option<f64>,
 ) -> Result<(), String> {
     for (label, term, energy) in parse_catalog_levels(levels)? {
         let error = |reason: &str| format!("state identification failed for {label}: {reason}");
@@ -238,10 +363,23 @@ fn identify(
         }
         if let Some(&(other, next)) = candidates.get(1) {
             if next <= tolerance && (next == distance || next < 2.0 * distance) {
-                return Err(error(&format!(
-                    "ambiguous DEA roots at {:.3} and {:.3} cm^-1",
-                    states[i].e_ci_cm, states[other].e_ci_cm
-                )));
+                let disambiguated = if term.j > 0.0 {
+                    let g_target = crate::angular::lande_gj_ls(term.l, term.s, term.j);
+                    match (g_j_of(&states[i]), g_j_of(&states[other])) {
+                        (Some(gi), Some(go)) => {
+                            (gi - g_target).abs() <= 0.15 && (go - g_target).abs() >= 0.30
+                        }
+                        _ => false,
+                    }
+                } else {
+                    false
+                };
+                if !disambiguated {
+                    return Err(error(&format!(
+                        "ambiguous DEA roots at {:.3} and {:.3} cm^-1",
+                        states[i].e_ci_cm, states[other].e_ci_cm
+                    )));
+                }
             }
         }
         if let Some(previous) = &states[i].label {
@@ -373,9 +511,28 @@ pub fn low_n_e1_cache_path(
     low_n_levels_cm: Option<&BTreeMap<String, f64>>,
     cfg: &LowNE1Config,
 ) -> Result<PathBuf, String> {
-    let prefix = format!("divalent_low_n_e1_v11_z{z}_a{mass_number}");
+    let prefix = format!("divalent_low_n_e1_v14_z{z}_a{mass_number}");
     crate::disk_cache::json_cache_path(dir, &prefix, &(cfg, low_n_levels_cm))
         .map_err(|err| err.to_string())
+}
+
+fn low_n_e1_table_is_valid(table: &LowNE1Table, z: u32, mass_number: u32) -> bool {
+    let n = table.states.len();
+    table.z == z
+        && table.mass_number == mass_number
+        && table.method == expected_low_n_e1_method(z)
+        && table.amplitudes.iter().all(|&(a, b, v)| a < b && b < n && v.is_finite())
+        && table.e2_amplitudes.iter().all(|&(a, b, v)| a < b && b < n && v.is_finite())
+        && table.m1_amplitudes.iter().all(|&(a, b, v)| a < b && b < n && v.is_finite())
+        && table.clock_quench_couplings.iter().all(|c| {
+            c.clock_idx < n
+                && c.ground_idx < n
+                && c.k_idx < n
+                && c.d_gk.is_finite()
+                && c.d_kg.is_finite()
+                && c.t_kc.is_finite()
+                && c.t_ck.is_finite()
+        })
 }
 
 /// Load the low-`n` E1/`g_J` table for these inputs, or solve and cache it on a miss.
@@ -387,18 +544,13 @@ pub fn solve_low_n_e1_cached(
     cache_dir: Option<&Path>,
 ) -> Result<LowNE1Table, String> {
     validate_low_n_e1_inputs(z, mass_number, low_n_levels_cm, cfg)?;
-    let prefix = format!("divalent_low_n_e1_v11_z{z}_a{mass_number}");
+    let prefix = format!("divalent_low_n_e1_v14_z{z}_a{mass_number}");
     crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
         &(cfg, low_n_levels_cm),
         true,
-        |table: &LowNE1Table| {
-            table.z == z
-                && table.mass_number == mass_number
-                && table.method == expected_low_n_e1_method(z)
-                && table.amplitudes.iter().all(|&(a, b, _)| a < b && b < table.states.len())
-        },
+        |table: &LowNE1Table| low_n_e1_table_is_valid(table, z, mass_number),
         || {
             if cfg.estimate_spread && low_n_levels_cm.is_some() {
                 let base_cfg = LowNE1Config { estimate_spread: false, ..cfg.clone() };
@@ -608,12 +760,15 @@ fn solve_coreless_table(
     }
 
     if let Some(levels) = levels {
-        identify(&mut states, levels, cfg.id_tolerance_cm)?;
+        identify_with_gj(&mut states, levels, cfg.id_tolerance_cm, |s| s.g_j)?;
         states.retain(|s| s.label.is_some());
     }
     states.sort_by(|a, b| a.e_ci_cm.total_cmp(&b.e_ci_cm));
 
     let mut amplitudes = Vec::new();
+    let mut e2_amplitudes = Vec::new();
+    let mut m1_amplitudes = Vec::new();
+    let e2_mat = crate::dcb::multipole::reduced_e2_on_orbs(df, &cs.orbs);
     for (i, a) in states.iter().enumerate() {
         for (k, b) in states.iter().enumerate().skip(i + 1) {
             if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
@@ -629,6 +784,43 @@ fn solve_coreless_table(
                     &cs.z_e1,
                 );
                 amplitudes.push((i, k, d));
+            } else if a.label.is_some()
+                && b.label.is_some()
+                && a.parity == b.parity
+                && a.j.abs_diff(b.j) <= 2
+                && a.j + b.j >= 2
+            {
+                let sa = &solved[&(a.j, a.parity)];
+                let sb = &solved[&(b.j, b.parity)];
+                let va: Vec<f64> = (0..sa.pairs.len()).map(|r| sa.evecs[(r, a.root)]).collect();
+                let vb: Vec<f64> = (0..sb.pairs.len()).map(|r| sb.evecs[(r, b.root)]).collect();
+                let q = reduced_2p_operator(
+                    &cs,
+                    Bare2pState { pairs: &sa.pairs, j: a.j, coeffs: &va },
+                    Bare2pState { pairs: &sb.pairs, j: b.j, coeffs: &vb },
+                    2,
+                    &e2_mat,
+                );
+                e2_amplitudes.push((i, k, q));
+            }
+            if a.label.is_some()
+                && b.label.is_some()
+                && a.parity == b.parity
+                && a.j.abs_diff(b.j) <= 1
+                && a.j + b.j >= 1
+            {
+                let sa = &solved[&(a.j, a.parity)];
+                let sb = &solved[&(b.j, b.parity)];
+                let va: Vec<f64> = (0..sa.pairs.len()).map(|r| sa.evecs[(r, a.root)]).collect();
+                let vb: Vec<f64> = (0..sb.pairs.len()).map(|r| sb.evecs[(r, b.root)]).collect();
+                let m = reduced_2p_operator(
+                    &cs,
+                    Bare2pState { pairs: &sa.pairs, j: a.j, coeffs: &va },
+                    Bare2pState { pairs: &sb.pairs, j: b.j, coeffs: &vb },
+                    1,
+                    &m1_g,
+                );
+                m1_amplitudes.push((i, k, m));
             }
         }
     }
@@ -640,6 +832,9 @@ fn solve_coreless_table(
         config: cfg.clone(),
         states,
         amplitudes,
+        e2_amplitudes,
+        m1_amplitudes,
+        clock_quench_couplings: Vec::new(),
         basis_spread_rel: None,
     })
 }
@@ -1207,7 +1402,24 @@ fn solve_table(
     }
 
     if let Some(levels) = levels {
-        identify(&mut states, levels, cfg.id_tolerance_cm)?;
+        let mut gj_cache: std::collections::HashMap<(usize, usize, usize), Option<f64>> =
+            std::collections::HashMap::new();
+        identify_with_gj(&mut states, levels, cfg.id_tolerance_cm, |s| {
+            if s.j == 0 {
+                return Some(0.0);
+            }
+            if let Some(g) = s.g_j {
+                return Some(g);
+            }
+            *gj_cache.entry((s.j, s.parity, s.root)).or_insert_with(|| {
+                let (sec, roots) = solved.get(&(s.j, s.parity))?;
+                let root = roots.get(s.root)?;
+                let m1_val = DeaTransitionDensity::between(sec, sec, 1, root, root)
+                    .and_then(|rho| rho.expect(&op_g))
+                    .ok()?;
+                Some(lande_g(s.j as f64, m1_val))
+            })
+        })?;
         states.retain(|s| s.label.is_some());
     }
     states.sort_by(|a, b| a.e_ci_cm.total_cmp(&b.e_ci_cm));
@@ -1226,23 +1438,114 @@ fn solve_table(
 
     let mut e1_pairs = Vec::new();
     let mut outgoing: Vec<Vec<usize>> = vec![Vec::new(); states.len()];
+    let mut e2_pairs = Vec::new();
+    let mut outgoing_e2: Vec<Vec<usize>> = vec![Vec::new(); states.len()];
+    let mut m1_pairs = Vec::new();
+    let mut outgoing_m1: Vec<Vec<usize>> = vec![Vec::new(); states.len()];
+    let mut hfs_pairs = Vec::new();
+    let mut outgoing_hfs: Vec<Vec<usize>> = vec![Vec::new(); states.len()];
     for (i, a) in states.iter().enumerate() {
         for (k, b) in states.iter().enumerate().skip(i + 1) {
             if a.parity != b.parity && a.j.abs_diff(b.j) <= 1 && a.j + b.j != 0 {
                 e1_pairs.push((i, k));
                 outgoing[i].push(k);
                 outgoing[k].push(i);
+            } else if a.label.is_some()
+                && b.label.is_some()
+                && a.parity == b.parity
+                && a.j.abs_diff(b.j) <= 2
+                && a.j + b.j >= 2
+            {
+                e2_pairs.push((i, k));
+                outgoing_e2[i].push(k);
+                outgoing_e2[k].push(i);
+            }
+            if a.label.is_some()
+                && b.label.is_some()
+                && a.parity == b.parity
+                && a.j.abs_diff(b.j) <= 1
+                && a.j + b.j >= 1
+            {
+                m1_pairs.push((i, k));
+                outgoing_m1[i].push(k);
+                outgoing_m1[k].push(i);
+            }
+            if a.label.is_some()
+                && b.label.is_some()
+                && a.parity == 1
+                && b.parity == 1
+                && ((a.j == 0 && b.j == 1) || (a.j == 1 && b.j == 0))
+            {
+                let (i0, i1) = if a.j == 0 { (i, k) } else { (k, i) };
+                hfs_pairs.push((i0, i1));
+                outgoing_hfs[i].push(k);
+                outgoing_hfs[k].push(i);
             }
         }
     }
 
+    let op_e2: Option<DressedDeaOperator> = if !e2_pairs.is_empty() {
+        let e2_mat = crate::dcb::multipole::reduced_e2_on_orbs(&df, &cs.orbs);
+        let first_sec = &solved.values().next().expect("nonempty solved sectors").0;
+        let res = if cfg.include_hole_self_energy {
+            let e2_cbs = cbs_rem
+                .as_deref()
+                .map(|r| crate::dcb::multipole::reduced_e2_on_orbs(&df, &r.cbs_2h1p.orbs));
+            DressedDeaOperator::for_sector_with_hole_response(
+                first_sec,
+                2,
+                0,
+                &e2_mat,
+                &ip_tables,
+                cbs_rem.as_deref().zip(e2_cbs.as_deref()),
+            )
+        } else {
+            DressedDeaOperator::for_sector(first_sec, 2, 0, &e2_mat)
+        };
+        Some(res.map_err(|e| format!("failed to build dressed E2 operator: {e}"))?)
+    } else {
+        None
+    };
+
+    let op_m1_hfs: Option<DressedDeaOperator> = if !hfs_pairs.is_empty() {
+        let (sec_j1, _) = solved
+            .get(&(1, 1))
+            .ok_or_else(|| "missing (J=1, parity=1) sector for HFS M1 operator".to_string())?;
+        let ball = crate::dcb::hyperfine::UniformBall::from_nuclear_model(&df.cfg.nuclear);
+        let m1_ball = crate::dcb::hyperfine::reduced_m1_matrix(&df, &cs, ball);
+        let res = if cfg.include_hole_self_energy {
+            let m1_ball_cbs = cbs_rem
+                .as_deref()
+                .map(|r| crate::dcb::hyperfine::reduced_m1_on_orbs(&df, &r.cbs_2h1p.orbs, ball));
+            DressedDeaOperator::for_sector_with_hole_response(
+                sec_j1,
+                1,
+                0,
+                &m1_ball,
+                &ip_tables,
+                cbs_rem.as_deref().zip(m1_ball_cbs.as_deref()),
+            )
+        } else {
+            DressedDeaOperator::for_sector(sec_j1, 1, 0, &m1_ball)
+        };
+        Some(res.map_err(|e| format!("failed to build dressed HFS M1 operator: {e}"))?)
+    } else {
+        None
+    };
+
     // Process one bra state at a time so `BraFoldedCache` is built ONCE per state (reused across
-    // `folded_norm_sq`, diagonal `g_J`, and all outgoing E1 matrix elements) and dropped
-    // immediately afterwards.
+    // `folded_norm_sq`, diagonal `g_J`, and all outgoing E1, E2, M1, and HFS-M1 matrix elements)
+    // and dropped immediately afterwards.
     let mut state_norms = vec![1.0_f64; states.len()];
     let mut g_values = vec![0.0_f64; states.len()];
     let mut raw_e1: std::collections::HashMap<(usize, usize), f64> =
         std::collections::HashMap::with_capacity(e1_pairs.len() * 2);
+    let mut raw_e2: std::collections::HashMap<(usize, usize), f64> =
+        std::collections::HashMap::with_capacity(e2_pairs.len() * 2);
+    let mut raw_m1: std::collections::HashMap<(usize, usize), f64> =
+        std::collections::HashMap::with_capacity(m1_pairs.len() * 2);
+    let mut raw_hfs: std::collections::HashMap<(usize, usize), f64> =
+        std::collections::HashMap::with_capacity(hfs_pairs.len() * 2);
     #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
     let (mut dt_cache, mut dt_norm, mut dt_gj, mut dt_e1) = (0.0_f64, 0.0_f64, 0.0_f64, 0.0_f64);
 
@@ -1321,6 +1624,78 @@ fn solve_table(
         for (k, val) in row_res {
             raw_e1.insert((i, k), val);
         }
+        if let Some(ref op2) = op_e2 {
+            let e2_row: Vec<(usize, f64)> = outgoing_e2[i]
+                .par_iter()
+                .map(|&k| -> Result<(usize, f64), String> {
+                    let b = &states[k];
+                    let (sec_k, roots_k) = &solved[&(b.j, b.parity)];
+                    let root_k = roots_k.get(b.root).ok_or_else(|| {
+                        format!(
+                            "missing converged DEA root #{} in sector (J={}, parity={})",
+                            b.root, b.j, b.parity
+                        )
+                    })?;
+                    let val = DeaTransitionDensity::between_unnormalized_with_bra_cache(
+                        sec_i, sec_k, 2, root_i, root_k, cache_ref,
+                    )
+                    .and_then(|rho| rho.expect(op2))
+                    .map_err(|e| format!("failed to evaluate E2 ({i}->{k}): {e}"))?;
+                    Ok((k, val))
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            for (k, val) in e2_row {
+                raw_e2.insert((i, k), val);
+            }
+        }
+        if !outgoing_m1[i].is_empty() {
+            let m1_row: Vec<(usize, f64)> = outgoing_m1[i]
+                .par_iter()
+                .map(|&k| -> Result<(usize, f64), String> {
+                    let b = &states[k];
+                    let (sec_k, roots_k) = &solved[&(b.j, b.parity)];
+                    let root_k = roots_k.get(b.root).ok_or_else(|| {
+                        format!(
+                            "missing converged DEA root #{} in sector (J={}, parity={})",
+                            b.root, b.j, b.parity
+                        )
+                    })?;
+                    let val = DeaTransitionDensity::between_unnormalized_with_bra_cache(
+                        sec_i, sec_k, 1, root_i, root_k, cache_ref,
+                    )
+                    .and_then(|rho| rho.expect(&op_g))
+                    .map_err(|e| format!("failed to evaluate M1 ({i}->{k}): {e}"))?;
+                    Ok((k, val))
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            for (k, val) in m1_row {
+                raw_m1.insert((i, k), val);
+            }
+        }
+        if let Some(ref opm) = op_m1_hfs {
+            let hfs_row: Vec<(usize, f64)> = outgoing_hfs[i]
+                .par_iter()
+                .map(|&k| -> Result<(usize, f64), String> {
+                    let b = &states[k];
+                    let (sec_k, roots_k) = &solved[&(b.j, b.parity)];
+                    let root_k = roots_k.get(b.root).ok_or_else(|| {
+                        format!(
+                            "missing converged DEA root #{} in sector (J={}, parity={})",
+                            b.root, b.j, b.parity
+                        )
+                    })?;
+                    let val = DeaTransitionDensity::between_unnormalized_with_bra_cache(
+                        sec_i, sec_k, 1, root_i, root_k, cache_ref,
+                    )
+                    .and_then(|rho| rho.expect(opm))
+                    .map_err(|e| format!("failed to evaluate HFS M1 ({i}->{k}): {e}"))?;
+                    Ok((k, val))
+                })
+                .collect::<Result<Vec<_>, String>>()?;
+            for (k, val) in hfs_row {
+                raw_hfs.insert((i, k), val);
+            }
+        }
         #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
         {
             dt_e1 += t_e.elapsed().as_secs_f64();
@@ -1358,6 +1733,109 @@ fn solve_table(
         "norms_gj_e1 (cache={dt_cache:.3}s norm={dt_norm:.3}s gj={dt_gj:.3}s e1={dt_e1:.3}s)"
     ));
 
+    // Directional biorthogonal couplings for hyperfine-induced clock-state quenching
+    // (`^3P_0 -> ^1S_0`, Boyd et al., PRA 76, 022510). Keeping forward and reverse amplitudes
+    // separate guarantees exact `(sum_k L_k)(sum_k R_k)` combination rather than `(sum sqrt|L_k R_k|)^2`.
+    let ground_indices: Vec<usize> = states
+        .iter()
+        .enumerate()
+        .filter_map(|(idx, st)| (st.j == 0 && st.parity == 0).then_some(idx))
+        .collect();
+    let mut clock_quench_couplings: Vec<ClockQuenchCoupling> = Vec::new();
+    for (i0, i1) in hfs_pairs {
+        let t_kc_raw = *raw_hfs
+            .get(&(i1, i0))
+            .ok_or_else(|| format!("missing HFS M1 amplitude ({i1}->{i0})"))?;
+        let t_ck_raw = *raw_hfs
+            .get(&(i0, i1))
+            .ok_or_else(|| format!("missing HFS M1 amplitude ({i0}->{i1})"))?;
+        let inv_hfs = 1.0 / (state_norms[i1] * state_norms[i0]).sqrt();
+        let (t_kc, t_ck) = (t_kc_raw * inv_hfs, t_ck_raw * inv_hfs);
+        if !t_kc.is_finite() || !t_ck.is_finite() {
+            return Err(format!(
+                "non-finite HFS M1 coupling between states ({i0}, {i1}): t_kc={t_kc}, t_ck={t_ck}"
+            ));
+        }
+        for &g_idx in &ground_indices {
+            let d_gk_raw = *raw_e1
+                .get(&(g_idx, i1))
+                .ok_or_else(|| format!("missing E1 amplitude ({g_idx}->{i1}) for clock quench"))?;
+            let d_kg_raw = *raw_e1
+                .get(&(i1, g_idx))
+                .ok_or_else(|| format!("missing E1 amplitude ({i1}->{g_idx}) for clock quench"))?;
+            let inv_e1 = 1.0 / (state_norms[g_idx] * state_norms[i1]).sqrt();
+            let (d_gk, d_kg) = (d_gk_raw * inv_e1, d_kg_raw * inv_e1);
+            if !d_gk.is_finite() || !d_kg.is_finite() {
+                return Err(format!(
+                    "non-finite E1 coupling between states ({g_idx}, {i1}) for clock quench"
+                ));
+            }
+            clock_quench_couplings.push(ClockQuenchCoupling {
+                clock_idx: i0,
+                ground_idx: g_idx,
+                k_idx: i1,
+                d_gk,
+                d_kg,
+                t_kc,
+                t_ck,
+            });
+        }
+    }
+
+    let e2_amplitudes: Vec<(usize, usize, f64)> = e2_pairs
+        .into_iter()
+        .map(|(i, k)| {
+            let ab_raw =
+                *raw_e2.get(&(i, k)).ok_or_else(|| format!("missing E2 amplitude ({i}->{k})"))?;
+            let ba_raw =
+                *raw_e2.get(&(k, i)).ok_or_else(|| format!("missing E2 amplitude ({k}->{i})"))?;
+            let inv_norm = 1.0 / (state_norms[i] * state_norms[k]).sqrt();
+            let (ab, ba) = (ab_raw * inv_norm, ba_raw * inv_norm);
+            let mag = crate::dcb::cc::dea::biorthogonal_reduced_magnitude(
+                states[i].j,
+                states[k].j,
+                ab,
+                ba,
+            )
+            .map_err(|e| format!("invalid E2 amplitude ({i}->{k}): {e}"))?;
+            let q = if mag == 0.0 {
+                0.0
+            } else if ab < 0.0 {
+                -mag
+            } else {
+                mag
+            };
+            Ok((i, k, q))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+
+    let m1_amplitudes: Vec<(usize, usize, f64)> = m1_pairs
+        .into_iter()
+        .map(|(i, k)| {
+            let ab_raw =
+                *raw_m1.get(&(i, k)).ok_or_else(|| format!("missing M1 amplitude ({i}->{k})"))?;
+            let ba_raw =
+                *raw_m1.get(&(k, i)).ok_or_else(|| format!("missing M1 amplitude ({k}->{i})"))?;
+            let inv_norm = 1.0 / (state_norms[i] * state_norms[k]).sqrt();
+            let (ab, ba) = (ab_raw * inv_norm, ba_raw * inv_norm);
+            let mag = crate::dcb::cc::dea::biorthogonal_reduced_magnitude(
+                states[i].j,
+                states[k].j,
+                ab,
+                ba,
+            )
+            .map_err(|e| format!("invalid M1 amplitude ({i}->{k}): {e}"))?;
+            let m = if mag == 0.0 {
+                0.0
+            } else if ab < 0.0 {
+                -mag
+            } else {
+                mag
+            };
+            Ok((i, k, m))
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+
     Ok(LowNE1Table {
         z,
         mass_number,
@@ -1365,6 +1843,9 @@ fn solve_table(
         config: cfg.clone(),
         states,
         amplitudes,
+        e2_amplitudes,
+        m1_amplitudes,
+        clock_quench_couplings,
         basis_spread_rel: None,
     })
 }

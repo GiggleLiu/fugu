@@ -4,28 +4,28 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 
 ## decay_rate
 
-N = 14, median r = 0.980543, within 1: 7 (50.0%), within 3: 14 (100.0%), within 10: 14 (100.0%).
+N = 14, median r = 0.441619, within 1: 12 (85.7%), within 3: 14 (100.0%), within 10: 14 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| decay_rate | rel 0.0870831 | 0 | 1 | 3 | 3 | 7 | — |
+| decay_rate | rel 0.0638694 | 0 | 0 | 2 | 8 | 4 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ba.decay_rate.6s6p_1p1-6s2_1s0.bizzarri1990.de2015 | 11.9 10^7 s^-1 | 0.100000 | 11.9406 | 0.0406328 | 0.406328 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009 | 1.19 10^8 s^-1 | 0.0100000 | 1.19406 | 0.00406328 | 0.406328 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_1d2.bizzarri1990.de2015 | 0.025 10^7 s^-1 | 0.00200000 | 0.0302639 | 0.00526392 | 2.63196 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009 | 0.0025 10^8 s^-1 | 0.000200000 | 0.00302639 | 0.000526392 | 2.63196 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_3d1.bizzarri1990.de2015 | 0.00031 10^7 s^-1 | 5.00000e-5 | 0.000371211 | 6.12112e-5 | 1.22422 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009 | 0.000031 10^8 s^-1 | 5.00000e-6 | 3.71211e-5 | 6.12112e-6 | 1.22422 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_3d2.bizzarri1990.de2015 | 0.011 10^7 s^-1 | 0.00200000 | 0.00852921 | -0.00247079 | 1.23540 | pass |  |  |
-| ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009 | 0.0011 10^8 s^-1 | 0.000200000 | 0.000852921 | -0.000247079 | 1.23540 | pass |  |  |
-| ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.dammalapati2009 | 0.003 10^8 s^-1 | 0.000300000 | 0.00298974 | -1.02624e-5 | 0.0342079 | pass |  |  |
-| ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.de2015 | 0.0299 10^7 s^-1 | 0.00380000 | 0.0298974 | -2.62365e-6 | 0.000690434 | pass |  |  |
-| ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.dammalapati2009 | 0.0012 10^8 s^-1 | 0.000100000 | 0.00132060 | 0.000120605 | 1.20605 | pass |  |  |
-| ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015 | 0.0123 10^7 s^-1 | 0.00120000 | 0.0132060 | 0.000906047 | 0.755039 | pass |  |  |
-| ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009 | 0.0032 10^8 s^-1 | 0.000300000 | 0.00329019 | 9.01873e-5 | 0.300624 | pass |  |  |
-| ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015 | 0.0318 10^7 s^-1 | 0.00320000 | 0.0329019 | 0.00110187 | 0.344335 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s2_1s0.bizzarri1990.de2015 | 11.9 10^7 s^-1 | 0.100000 | 11.9085 | 0.00849471 | 0.0849471 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s2_1s0.niggli_bizzarri.de2009 | 1.19 10^8 s^-1 | 0.0100000 | 1.19085 | 0.000849471 | 0.0849471 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_1d2.bizzarri1990.de2015 | 0.025 10^7 s^-1 | 0.00200000 | 0.0290950 | 0.00409498 | 2.04749 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_1d2.niggli_bizzarri.de2009 | 0.0025 10^8 s^-1 | 0.000200000 | 0.00290950 | 0.000409498 | 2.04749 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_3d1.bizzarri1990.de2015 | 0.00031 10^7 s^-1 | 5.00000e-5 | 0.000332081 | 2.20809e-5 | 0.441619 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_3d1.niggli_bizzarri.de2009 | 0.000031 10^8 s^-1 | 5.00000e-6 | 3.32081e-5 | 2.20809e-6 | 0.441619 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_3d2.bizzarri1990.de2015 | 0.011 10^7 s^-1 | 0.00200000 | 0.00913705 | -0.00186295 | 0.931474 | pass |  |  |
+| ba.decay_rate.6s6p_1p1-6s5d_3d2.niggli_bizzarri.de2009 | 0.0011 10^8 s^-1 | 0.000200000 | 0.000913705 | -0.000186295 | 0.931474 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.dammalapati2009 | 0.003 10^8 s^-1 | 0.000300000 | 0.00311661 | 0.000116609 | 0.388696 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s2_1s0.brust1995.de2015 | 0.0299 10^7 s^-1 | 0.00380000 | 0.0311661 | 0.00126609 | 0.333181 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.dammalapati2009 | 0.0012 10^8 s^-1 | 0.000100000 | 0.00129951 | 9.95072e-5 | 0.995072 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s5d_3d1.brust1995.de2015 | 0.0123 10^7 s^-1 | 0.00120000 | 0.0129951 | 0.000695072 | 0.579226 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.dammalapati2009 | 0.0032 10^8 s^-1 | 0.000300000 | 0.00323251 | 3.25116e-5 | 0.108372 | pass |  |  |
+| ba.decay_rate.6s6p_3p1-6s5d_3d2.brust1995.de2015 | 0.0318 10^7 s^-1 | 0.00320000 | 0.0323251 | 0.000525116 | 0.164099 | pass |  |  |
 
 ## hyperfine_constant
 
@@ -73,18 +73,18 @@ N = 18, median r = 1.18438, within 1: 8 (44.4%), within 3: 18 (100.0%), within 1
 
 ## radiative_lifetime
 
-N = 4, median r = 1.42838, within 1: 2, within 3: 4, within 10: 4.
+N = 4, median r = 1.78089, within 1: 2, within 3: 4, within 10: 4.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.0220651 | 0 | 0 | 0 | 4 | 0 | — |
+| lifetime | rel 0.0282132 | 0 | 0 | 0 | 4 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015 | 8 ns | 0.500000 | 8.34739 | 0.347387 | 0.694774 | pass |  |  |
-| ba.lifetime.6s6p_1p1.lurio.dammalapati2009 | 8.2 ns | 0.200000 | 8.34739 | 0.147387 | 0.736934 | pass |  |  |
-| ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009 | 1345 ns | 14.0000 | 1315.32 | -29.6776 | 2.11983 | pass |  |  |
-| ba.lifetime.6s6p_3p1.scielzo2006.de2015 | 1345 ns | 14.0000 | 1315.32 | -29.6776 | 2.11983 | pass |  |  |
+| ba.lifetime.6s6p_1p1.dammalapati2006thesis.de2015 | 8 ns | 0.500000 | 8.37026 | 0.370261 | 0.740522 | pass |  |  |
+| ba.lifetime.6s6p_1p1.lurio.dammalapati2009 | 8.2 ns | 0.200000 | 8.37026 | 0.170261 | 0.851305 | pass |  |  |
+| ba.lifetime.6s6p_3p1.scielzo2006.dammalapati2009 | 1345 ns | 14.0000 | 1307.05 | -37.9467 | 2.71048 | pass |  |  |
+| ba.lifetime.6s6p_3p1.scielzo2006.de2015 | 1345 ns | 14.0000 | 1307.05 | -37.9467 | 2.71048 | pass |  |  |
 
 ## scalar_polarizability
 
@@ -114,10 +114,10 @@ N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| decay_rate | 30 | 14 | 0 |  | rel 0.0870831 | 0 | 1 | 3 | 3 | 7 | — |
+| decay_rate | 30 | 14 | 0 |  | rel 0.0638694 | 0 | 0 | 2 | 8 | 4 | — |
 | hyperfine_constant | 8 | 4 | 0 | 4 rows | rel 0.162466 | 0 | 0 | 0 | 0 | 4 | — |
 | isotope_shift | 47 | 18 | 0 | 11 rows | abs 1.00459 MHz | — | — | — | — | — | 0 |
-| lifetime | 6 | 4 | 0 |  | rel 0.0220651 | 0 | 0 | 0 | 4 | 0 | — |
+| lifetime | 6 | 4 | 0 |  | rel 0.0282132 | 0 | 0 | 0 | 4 | 0 | — |
 | polarizability | 1 | 1 | 0 |  | rel 0.0266331 | 0 | 0 | 0 | 1 | 0 | — |
 | transition_frequency | 2 | 1 | 0 |  | rel 0.00928492 | 0 | 0 | 1 | 0 | 0 | — |
 

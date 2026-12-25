@@ -257,25 +257,22 @@ class ReviewFixTest(unittest.TestCase):
         self.assertNotIn("is-best", html)
         self.assertIn("overlap unverified", html)
         self.assertIn("table lookup", html)
-        self.assertIn("out-of-sample", html)
+        self.assertNotIn("out-of-sample", html)
 
-    def test_kpi_tie_not_win_missing_snapshot_not_exclusive_and_zero_dev_no_ratio(self):
+    def test_large_ppm_deviation_includes_percent(self):
+        r = mkrow(ref_value=813.428, dev_unit="ppm")
+        sc = score(r, {"value": 814.366}, None)
+        self.assertIn("ppm", sc.label)
+        self.assertIn("%", sc.label)
+
+    def test_best_cell_highlighted_without_ratio_pill(self):
         r = mkrow(ref_value=100.0, dev_unit="%")
-        # Tie must not be counted as a win.
-        s_tie = snap({"r": {"arc": {"value": 101.0}, "pairinteraction": {"value": None, "reason": "x"}}})
-        html_tie = self.render([r], {"r": {"value": 101.0}}, s_tie)
-        self.assertIn("0 / 1 wins", html_tie)
-        # Missing snapshot must not count as exclusive.
-        html_nosnap = self.render([r], {"r": {"value": 100.5}}, None)
-        self.assertIn("+ 0 exclusive", html_nosnap)
-        self.assertNotIn("is-exclusive", html_nosnap)
-        # Exact zero deviation must not emit an artificial ratio pill.
-        s_zero = snap({"r": {"arc": {"value": 105.0}, "pairinteraction": {"value": None, "reason": "x"}}})
-        html_zero = self.render([r], {"r": {"value": 100.0}}, s_zero)
-        self.assertIn("1 / 1 wins", html_zero)
-        self.assertNotIn("× closer", html_zero)
+        s = snap({"r": {"arc": {"value": 110.0}, "pairinteraction": {"value": None, "reason": "x"}}})
+        html = self.render([r], {"r": {"value": 100.5}}, s)
+        self.assertIn('class="tool is-best"', html)
+        self.assertNotIn("× closer", html)
 
-    def test_exclusive_fugu_row_gets_exclusive_class_not_is_best(self):
+    def test_single_tool_row_has_no_exclusive_badge_but_keeps_na_reasons(self):
         r = mkrow()
         s = snap({"r": {
             "arc": {"value": None, "reason": "ARC polarizability is fine-structure resolved; no hyperfine (F) tune-out"},
@@ -283,30 +280,27 @@ class ReviewFixTest(unittest.TestCase):
         }})
         html = self.render([r], {"r": {"value": 790.0331}}, s)
         self.assertNotIn("is-best", html)
-        self.assertIn('class="tool is-exclusive"', html)
-        self.assertIn("fugu only", html)
+        self.assertNotIn("is-exclusive", html)
+        self.assertNotIn("fugu only", html)
         self.assertIn("no hyperfine", html)
         self.assertIn("no ground α₀", html)
 
-    def test_win_margin_badge_and_large_ppm_percent_label(self):
-        r = mkrow(ref_value=813.428, dev_unit="ppm")
-        sc = score(r, {"value": 814.366}, None)
-        self.assertIn("ppm", sc.label)
-        self.assertIn("%", sc.label)
-        r2 = mkrow(ref_value=100.0, dev_unit="%")
-        s = snap({"r": {"arc": {"value": 110.0}, "pairinteraction": {"value": None, "reason": "x"}}})
-        html = self.render([r2], {"r": {"value": 100.5}}, s)
-        self.assertIn('class="tool is-best"', html)
-        self.assertIn("20× closer", html)
-
-    def test_kpi_strip_and_capability_matrix_render(self):
+    def test_no_hype_kpis_or_cap_matrix_but_keeps_coverage_card(self):
         r = mkrow(ref_value=100.0, dev_unit="%")
         s = snap({"r": {"arc": {"value": 110.0}, "pairinteraction": {"value": None, "reason": "x"}}})
-        gt = {"passed": 1391, "total": 2531, "n_elements": 18, "n_groups": 17, "has_mosaic": False}
+        gt = {"passed": 1391, "total": 2531, "n_elements": 18, "n_groups": 17, "has_mosaic": True}
         html = render_precision_table([r], {"r": {"value": 100.5}}, s,
                                       fugu_version="0.6.0", commit="abc1234",
                                       ground_truth_stats=gt)
-        self.assertIn('class="precision-kpis"', html)
+        for banned in (
+            'class="precision-kpis"',
+            "Fixed-row coverage",
+            "Fair comparisons",
+            "Peak accuracy gain",
+            "cap-matrix",
+            "× closer",
+            "fugu only",
+        ):
+            self.assertNotIn(banned, html)
+        self.assertIn('class="coverage-card"', html)
         self.assertIn("1,391 / 2,531", html)
-        self.assertIn('class="cap-matrix"', html)
-        self.assertIn("First-principles relativistic solver", html)

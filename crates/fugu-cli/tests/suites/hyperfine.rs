@@ -272,3 +272,36 @@ fn test_hyperfine_auto_qdt_matches_explicit_and_rejects_missing_series() {
         "cannot be combined",
     );
 }
+
+#[test]
+fn test_hyperfine_atom_file_and_shorthand_and_derived_isotope() {
+    // 1) --atom-file overrides embedded 171Yb clock transition energy instead of reloading isotope fit.
+    let mut yb171 = fugu::load_atom("171Yb").unwrap();
+    yb171.mqdt.as_mut().unwrap().low_n_levels_cm.insert("6_3P0".to_string(), 18_000.0);
+    let tmp = std::env::temp_dir().join(format!("fugu_test_171yb_{}.json", std::process::id()));
+    std::fs::write(&tmp, serde_json::to_vec(&yb171).unwrap()).unwrap();
+    let tr = run_json(&[
+        "--atom-file",
+        tmp.to_str().unwrap(),
+        "transition",
+        "171Yb",
+        "6_1S0_F1/2",
+        "6_3P0_F1/2",
+    ]);
+    let _ = std::fs::remove_file(&tmp);
+    let expected_ghz = 18_000.0 * fugu::constants::CM_TO_GHZ;
+    let got_ghz = tr["frequency_ghz"].as_f64().unwrap();
+    assert!(
+        (got_ghz - expected_ghz).abs() < 1e-3,
+        "external atom-file energy ignored: got {got_ghz}, expected {expected_ghz}"
+    );
+
+    // 2) Effective-nu FJ shorthand must not match low-n catalog levels.
+    assert_error(
+        &["transition", "171Yb", "6.1_S_F1/2", "6_3P0_F1/2", "--json"],
+        "no FJ MQDT level found",
+    );
+
+    // 3) Derived isotopes without catalog files must not silently return unshifted sibling energies.
+    assert_error(&["level", "176Yb", "6_3P0", "--json"], "unknown");
+}

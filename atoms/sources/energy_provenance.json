@@ -8494,6 +8494,13 @@
     },
     {
       "species": "24Mg",
+      "item": "anchor/5_3S1",
+      "row": "mg.level_energy.3s5s_3s1.martin1980",
+      "reason": "refused: not stated",
+      "detail": "isotope"
+    },
+    {
+      "species": "24Mg",
       "item": "series/1D2",
       "row": "mg.quantum_defect.3snd_1d2.macadam2012",
       "reason": "refused: not stated",

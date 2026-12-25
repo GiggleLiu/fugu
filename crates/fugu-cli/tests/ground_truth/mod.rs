@@ -628,10 +628,13 @@ fn legacy_answer(
                     | "uncertainty.tau_total_us_unc"
                     | "uncertainty.rel_unc"
             );
+        let unmodeled_hfs = json["uncertainty_note"].as_str()
+            == Some("DEA-EOM-CCSD hyperfine A/B uncertainty is unquantified")
+            && path == "uncertainty.frequency_ghz_unc";
         match number_at(json, path) {
             Ok(Number::Value(value)) => Ok(Some(value)),
             Ok(Number::Null | Number::Unmatched) => Ok(None),
-            Err(_) if unmodeled_e1 => Ok(None),
+            Err(_) if unmodeled_e1 || unmodeled_hfs => Ok(None),
             Err(err) => Err(Invalid(err)),
         }
     };

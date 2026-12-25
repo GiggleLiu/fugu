@@ -193,7 +193,8 @@ fn test_replace_matches_panels_all_orientations() {
     let cc = solve_ccsd_core(&cs, &model);
     let bra = EaHamiltonian::new(&cs, &cc, -1).unwrap();
     let hrows = Arc::new(EaHRows::new(&bra.hbar));
-    for (k, par, ket_kap) in [(0, 0, -1), (1, 1, 1), (1, 1, -2), (2, 1, -2)] {
+    for (k, par, ket_kap) in [(0, 0, -1), (1, 0, -1), (1, 1, 1), (1, 1, -2), (2, 0, -2), (2, 1, -2)]
+    {
         let ket = EaHamiltonian::new(&cs, &cc, ket_kap).unwrap();
         let sec = Sector::build(bra.hbar.clone(), k, par);
         let prod = EaHProduct::with_rows(&bra, &sec, &ket, &[], hrows.clone());
@@ -228,7 +229,8 @@ fn test_replace_matches_panels_all_orientations() {
         }
     }
     let mut bad = 0usize;
-    for (k, par, ket_kap) in [(0, 0, -1), (1, 1, 1), (1, 1, -2), (2, 1, -2)] {
+    for (k, par, ket_kap) in [(0, 0, -1), (1, 0, -1), (1, 1, 1), (1, 1, -2), (2, 0, -2), (2, 1, -2)]
+    {
         let ket = EaHamiltonian::new(&cs, &cc, ket_kap).unwrap();
         let sec = Sector::build(bra.hbar.clone(), k, par);
         let prod = EaHProduct::with_rows(&bra, &sec, &ket, &[], hrows.clone());

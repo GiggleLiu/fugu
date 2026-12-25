@@ -1,4 +1,4 @@
-288 judged: 177 pass, 105 fail, 6 no answer. 34 shown for information. 246 not yet mapped.
+288 judged: 188 pass, 96 fail, 4 no answer. 34 shown for information. 246 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -12,31 +12,31 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr88.branching_ratio.5s2_1s0-5s5p_1p1 | 0.99994948 dimensionless | 9.60000e-7 | 0.999949 | -3.94359e-7 | 0.410790 | info |  |  |
+| sr88.branching_ratio.5s2_1s0-5s5p_1p1 | 0.99994948 dimensionless | 9.60000e-7 | 0.999949 | -6.58506e-8 | 0.0685944 | info |  |  |
 | sr88.branching_ratio.5s2_1s0-5s5p_3p2 | 0.08 dimensionless | 0.0500000 | n/a | n/a | n/a | info |  |  |
-| sr88.branching_ratio.5s4d_1d2-5s5p_3p1 | 0.82 | 0.0400000 | 0.818605 | -0.00139530 | 0.0348824 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018 | 20500 1:N (branching ratio printed as 1 : 20 500(900)) | 900.000 | 20358.2 | -141.822 | 0.157580 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018_theory | 20500 | 900.000 | 20358.2 | -141.822 | 0.157580 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025 | 3.6 10^4 (printed as 1 : 3.6(3) x 10^4) | 0.300000 | 2.03582 | -1.56418 | 5.21394 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.theory | 20538 1:N (branching ratio printed as 1 : 20 538(342)) | 342.000 | 20359.2 | -178.785 | 0.522764 | info |  |  |
-| sr88.branching_ratio.5s5p_1p1-5s6s_3s1 | 1.31 x10^-4 | 0.220000 | 1.21446 | -0.0955410 | 0.434277 | info |  |  |
-| sr88.branching_ratio.5s5p_3p0-5s6s_3s1 | 0.1161 dimensionless | 0.00100000 | 0.116298 | 0.000198132 | 0.198132 | info |  |  |
-| sr88.branching_ratio.5s5p_3p1-5s4d_1d2 | 80.4 % | 5.60000 | 81.8605 | 1.46047 | 0.260798 | info |  |  |
-| sr88.branching_ratio.5s5p_3p1-5s6s_3s1 | 0.3405 dimensionless | 0.00240000 | 0.340867 | 0.000366871 | 0.152863 | info |  |  |
-| sr88.branching_ratio.5s5p_3p2-5s4d_1d2 | 19.6 % | 5.60000 | 18.1395 | -1.46047 | 0.260798 | info |  |  |
-| sr88.branching_ratio.5s5p_3p2-5s6s_3s1 | 0.5432 dimensionless | 0.00250000 | 0.542714 | -0.000486448 | 0.194579 | info |  |  |
+| sr88.branching_ratio.5s4d_1d2-5s5p_3p1 | 0.82 | 0.0400000 | 0.798310 | -0.0216898 | 0.542245 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018 | 20500 1:N (branching ratio printed as 1 : 20 500(900)) | 900.000 | 20508.9 | 8.89802 | 0.00988669 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.cooper2018_theory | 20500 | 900.000 | 20508.9 | 8.89802 | 0.00988669 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.okamoto2025 | 3.6 10^4 (printed as 1 : 3.6(3) x 10^4) | 0.300000 | 2.05089 | -1.54911 | 5.16370 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s4d_1d2.theory | 20538 1:N (branching ratio printed as 1 : 20 538(342)) | 342.000 | 20509.9 | -28.0645 | 0.0820598 | info |  |  |
+| sr88.branching_ratio.5s5p_1p1-5s6s_3s1 | 1.31 x10^-4 | 0.220000 | 1.23639 | -0.0736100 | 0.334591 | info |  |  |
+| sr88.branching_ratio.5s5p_3p0-5s6s_3s1 | 0.1161 dimensionless | 0.00100000 | 0.116228 | 0.000128030 | 0.128030 | info |  |  |
+| sr88.branching_ratio.5s5p_3p1-5s4d_1d2 | 80.4 % | 5.60000 | 79.8310 | -0.568981 | 0.101604 | info |  |  |
+| sr88.branching_ratio.5s5p_3p1-5s6s_3s1 | 0.3405 dimensionless | 0.00240000 | 0.340753 | 0.000253482 | 0.105617 | info |  |  |
+| sr88.branching_ratio.5s5p_3p2-5s4d_1d2 | 19.6 % | 5.60000 | 18.2881 | -1.31186 | 0.234261 | info |  |  |
+| sr88.branching_ratio.5s5p_3p2-5s6s_3s1 | 0.5432 dimensionless | 0.00250000 | 0.542895 | -0.000305230 | 0.122092 | info |  |  |
 
 ## c6
 
-N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 0.164414, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| c6 | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| c6 | rel 0.00355315 | 0 | 0 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr.c6.x1sigmag_ground.stein2010_free | 1.527 10^7 cm^-1 A^6 | 0.0330000 | n/a | n/a | n/a | no_answer |  |  |
+| sr.c6.x1sigmag_ground.stein2010_free | 1.527 10^7 cm^-1 A^6 | 0.0330000 | 1.53243 | 0.00542566 | 0.164414 | pass |  |  |
 
 ## catalog_input
 
@@ -74,11 +74,11 @@ N = 1, median r = 1231.54, within 1: 0, within 3: 0, within 10: 0.
 
 ## decay_rate
 
-N = 44, median r = 4.46627, within 1: 11 (25.0%), within 3: 17 (38.6%), within 10: 34 (77.3%).
+N = 44, median r = 2.37686, within 1: 12 (27.3%), within 3: 25 (56.8%), within 10: 38 (86.4%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| decay_rate | rel 0.521790 | 0 | 0 | 0 | 11 | 33 | — |
+| decay_rate | rel 0.397464 | 0 | 0 | 0 | 11 | 33 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -93,38 +93,38 @@ N = 44, median r = 4.46627, within 1: 11 (25.0%), within 3: 17 (38.6%), within 1
 | sr.decay_rate.5s2_1s0-5s18p_1p1.nist2010 | 4.2 x10^5 s^-1 | 0.500000 | 3.78048 | -0.419519 | 0.839037 | pass |  |  |
 | sr.decay_rate.5s2_1s0-5s19p_1p1.nist2010 | 3.2 x10^5 s^-1 | 0.400000 | 3.06870 | -0.131299 | 0.328246 | pass |  |  |
 | sr.decay_rate.5s2_1s0-5s20p_1p1.nist2010 | 2.56 x10^5 s^-1 | 0.150000 | 2.52762 | -0.0323773 | 0.215849 | pass |  |  |
-| sr.decay_rate.5s2_1s0-5s6p_1p1.nist2010 | 1.9 x10^6 s^-1 | 0.300000 | 5.13554 | 3.23554 | 10.7851 | fail |  |  |
+| sr.decay_rate.5s2_1s0-5s6p_1p1.nist2010 | 1.9 x10^6 s^-1 | 0.300000 | 1.24831 | -0.651690 | 2.17230 | pass |  |  |
 | sr.decay_rate.5s2_1s0-5s7p_1p1.nist2010 | 5.3 x10^6 s^-1 | 0.600000 | 0.619606 | -4.68039 | 7.80066 | fail |  |  |
 | sr.decay_rate.5s2_1s0-5s8p_1p1.nist2010 | 1.8 x10^7 s^-1 | 0.300000 | 1.03445 | -0.765551 | 2.55184 | pass |  |  |
 | sr.decay_rate.5s2_1s0-5s9p_1p1.nist2010 | 1.15 x10^7 s^-1 | 0.170000 | 0.810097 | -0.339903 | 1.99943 | pass |  |  |
-| sr.decay_rate.5s4d_1d2-5s6p_1p1.nist2010 | 9.4 x10^6 s^-1 | 1.90000 | 35.9377 | 26.5377 | 13.9672 | fail |  |  |
-| sr.decay_rate.5s4d_1d2-5s6p_3p1.nist2010 | 1.6 x10^6 s^-1 | 0.300000 | 0.00000 | -1.60000 | 5.33333 | fail |  |  |
-| sr.decay_rate.5s4d_1d2-5s6p_3p2.nist2010 | 6 x10^6 s^-1 | 1.20000 | 0.00000 | -6.00000 | 5.00000 | fail |  |  |
+| sr.decay_rate.5s4d_1d2-5s6p_1p1.nist2010 | 9.4 x10^6 s^-1 | 1.90000 | 10.4233 | 1.02331 | 0.538583 | pass |  |  |
+| sr.decay_rate.5s4d_1d2-5s6p_3p1.nist2010 | 1.6 x10^6 s^-1 | 0.300000 | 0.944520 | -0.655480 | 2.18493 | pass |  |  |
+| sr.decay_rate.5s4d_1d2-5s6p_3p2.nist2010 | 6 x10^6 s^-1 | 1.20000 | 2.10077 | -3.89923 | 3.24936 | fail |  |  |
 | sr.decay_rate.5s4d_1d2-5s7p_1p1.nist2010 | 1.7 x10^7 s^-1 | 0.300000 | 2.73287 | 1.03287 | 3.44289 | fail |  |  |
 | sr.decay_rate.5s4d_1d2-5s8p_1p1.nist2010 | 1.9 x10^7 s^-1 | 0.400000 | 0.193653 | -1.70635 | 4.26587 | fail |  |  |
 | sr.decay_rate.5s4d_1d2-5s9p_1p1.nist2010 | 1.3 x10^7 s^-1 | 0.400000 | 0.000153263 | -1.29985 | 3.24962 | fail |  |  |
 | sr.decay_rate.5s4d_3d1-5s4f_3f2.nist2010 | 2.63 x10^7 s^-1 | 0.180000 | 4.70182 | 2.07182 | 11.5101 | fail |  |  |
-| sr.decay_rate.5s4d_3d1-5s6p_1p1.nist2010 | 1.4 x10^4 s^-1 | 0.300000 | 0.00000 | -1.40000 | 4.66667 | fail |  |  |
-| sr.decay_rate.5s4d_3d1-5s6p_3p0.nist2010 | 1.8 x10^7 s^-1 | 0.400000 | 5.35441 | 3.55441 | 8.88603 | fail |  |  |
-| sr.decay_rate.5s4d_3d1-5s6p_3p1.nist2010 | 3.7 x10^6 s^-1 | 0.800000 | 13.2963 | 9.59628 | 11.9953 | fail |  |  |
+| sr.decay_rate.5s4d_3d1-5s6p_1p1.nist2010 | 1.4 x10^4 s^-1 | 0.300000 | 35.2716 | 33.8716 | 112.905 | fail |  |  |
+| sr.decay_rate.5s4d_3d1-5s6p_3p0.nist2010 | 1.8 x10^7 s^-1 | 0.400000 | 0.896884 | -0.903116 | 2.25779 | pass |  |  |
+| sr.decay_rate.5s4d_3d1-5s6p_3p1.nist2010 | 3.7 x10^6 s^-1 | 0.800000 | 1.78847 | -1.91153 | 2.38941 | pass |  |  |
 | sr.decay_rate.5s4d_3d2-5s4f_3f2.nist2010 | 7.5 x10^6 s^-1 | 0.500000 | 8.68215 | 1.18215 | 2.36430 | pass |  |  |
 | sr.decay_rate.5s4d_3d2-5s4f_3f3.nist2010 | 3.4 x10^7 s^-1 | 0.200000 | 5.41421 | 2.01421 | 10.0710 | fail |  |  |
-| sr.decay_rate.5s4d_3d2-5s6p_3p1.nist2010 | 1.4 x10^7 s^-1 | 0.300000 | 3.96683 | 2.56683 | 8.55610 | fail |  |  |
-| sr.decay_rate.5s4d_3d2-5s6p_3p2.nist2010 | 2.1 x10^6 s^-1 | 0.400000 | 7.47670 | 5.37670 | 13.4418 | fail |  |  |
+| sr.decay_rate.5s4d_3d2-5s6p_3p1.nist2010 | 1.4 x10^7 s^-1 | 0.300000 | 0.675025 | -0.724975 | 2.41658 | pass |  |  |
+| sr.decay_rate.5s4d_3d2-5s6p_3p2.nist2010 | 2.1 x10^6 s^-1 | 0.400000 | 1.26647 | -0.833532 | 2.08383 | pass |  |  |
 | sr.decay_rate.5s4d_3d3-5s4f_3f3.nist2010 | 4.3 x10^6 s^-1 | 0.300000 | 6.73262 | 2.43262 | 8.10875 | fail |  |  |
 | sr.decay_rate.5s4d_3d3-5s4f_3f4.nist2010 | 3.8 x10^7 s^-1 | 0.400000 | 5.02286 | 1.22286 | 3.05714 | fail |  |  |
-| sr.decay_rate.5s4d_3d3-5s6p_3p2.nist2010 | 1.1 x10^7 s^-1 | 0.200000 | 4.14980 | 3.04980 | 15.2490 | fail |  |  |
+| sr.decay_rate.5s4d_3d3-5s6p_3p2.nist2010 | 1.1 x10^7 s^-1 | 0.200000 | 0.682462 | -0.417538 | 2.08769 | pass |  |  |
 | sr.decay_rate.5s5p_3p0-5s5d_3d1.nist2010 | 3.3 x10^7 s^-1 | 0.200000 | 1.81321 | -1.48679 | 7.43393 | fail |  |  |
-| sr.decay_rate.5s5p_3p0-5s6s_3s1.nist2010 | 8.9 x10^6 s^-1 | 0.800000 | 8.36108 | -0.538919 | 0.673649 | pass |  |  |
+| sr.decay_rate.5s5p_3p0-5s6s_3s1.nist2010 | 8.9 x10^6 s^-1 | 0.800000 | 8.38347 | -0.516535 | 0.645669 | pass |  |  |
 | sr.decay_rate.5s5p_3p0-5s7s_3s1.nist2010 | 3.1 x10^6 s^-1 | 0.200000 | 1.17767 | -1.92233 | 9.61165 | fail |  |  |
 | sr.decay_rate.5s5p_3p1-5s5d_3d1.nist2010 | 2.63 x10^7 s^-1 | 0.180000 | 1.37325 | -1.25675 | 6.98197 | fail |  |  |
 | sr.decay_rate.5s5p_3p1-5s5d_3d2.nist2010 | 4.8 x10^7 s^-1 | 0.300000 | 0.688839 | -4.11116 | 13.7039 | fail |  |  |
-| sr.decay_rate.5s5p_3p1-5s6s_3s1.nist2010 | 2.7 x10^7 s^-1 | 0.200000 | 2.45061 | -0.249388 | 1.24694 | pass |  |  |
+| sr.decay_rate.5s5p_3p1-5s6s_3s1.nist2010 | 2.7 x10^7 s^-1 | 0.200000 | 2.45784 | -0.242164 | 1.21082 | pass |  |  |
 | sr.decay_rate.5s5p_3p1-5s7s_3s1.nist2010 | 9.7 x10^6 s^-1 | 0.800000 | 3.53772 | -6.16228 | 7.70284 | fail |  |  |
 | sr.decay_rate.5s5p_3p2-5s5d_3d1.nist2010 | 1.3 x10^6 s^-1 | 0.100000 | 0.935762 | -0.364238 | 3.64238 | fail |  |  |
 | sr.decay_rate.5s5p_3p2-5s5d_3d2.nist2010 | 1.28 x10^7 s^-1 | 0.0900000 | 0.238392 | -1.04161 | 11.5734 | fail |  |  |
 | sr.decay_rate.5s5p_3p2-5s5d_3d3.nist2010 | 6.14 x10^7 s^-1 | 0.0900000 | 3.69623 | -2.44377 | 27.1530 | fail |  |  |
-| sr.decay_rate.5s5p_3p2-5s6s_3s1.nist2010 | 4.2 x10^7 s^-1 | 0.400000 | 3.90176 | -0.298242 | 0.745605 | pass |  |  |
+| sr.decay_rate.5s5p_3p2-5s6s_3s1.nist2010 | 4.2 x10^7 s^-1 | 0.400000 | 3.91587 | -0.284129 | 0.710323 | pass |  |  |
 | sr.decay_rate.5s5p_3p2-5s7s_3s1.nist2010 | 1.55 x10^7 s^-1 | 0.120000 | 0.591202 | -0.958798 | 7.98998 | fail |  |  |
 
 ## hyperfine_constant
@@ -336,7 +336,7 @@ N = 47, median r = 0.529888, within 1: 28 (59.6%), within 3: 35 (74.5%), within 
 | sr87.level_separation.5s90s_3s1_f11_2-3s1_f9_2.ding2018 | 0.57 GHz | 0.0800000 | 0.562788 | -0.00721175 | 0.0901469 | pass |  |  |
 | sr87.level_separation.5s94s_3s1_f11_2-1s0_f9_2.ding2018 | 5.4 GHz | 0.0800000 | 5.39145 | -0.00855249 | 0.106906 | pass |  |  |
 | sr87.level_separation.5s94s_3s1_f11_2-3s1_f9_2.ding2018 | 0.52 GHz | 0.0900000 | 0.507245 | -0.0127545 | 0.141717 | pass |  |  |
-| sr87.level_separation.5s97d_1d2_f11_2.ding2018 | 3785 MHz | 4.00000 | 3785.64 | 0.637074 | 0.159268 | pass |  |  |
+| sr87.level_separation.5s97d_1d2_f11_2.ding2018 | 3785 MHz | 4.00000 | 3785.64 | 0.637074 | 0.159269 | pass |  |  |
 | sr87.level_separation.5s97d_1d2_f13_2.ding2018 | 3850 MHz | 4.00000 | 3856.72 | 6.71847 | 1.67962 | pass |  |  |
 | sr87.level_separation.5s97d_1d2_f9_2.ding2018 | 3701 MHz | 4.00000 | 3696.71 | -4.29003 | 1.07251 | pass |  |  |
 | sr87.level_separation.5s97d_3d1_f11_2.ding2018 | 2707.6 MHz | 3.50000 | 2716.02 | 8.42136 | 2.40610 | pass |  |  |
@@ -353,23 +353,23 @@ N = 47, median r = 0.529888, within 1: 28 (59.6%), within 3: 35 (74.5%), within 
 
 ## low_decay
 
-N = 1, median r = 41.6756, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 42.4122, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| decay_rate | rel 0.175846 | 0 | 0 | 0 | 0 | 1 | — |
+| decay_rate | rel 0.178955 | 0 | 0 | 0 | 0 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| branching.4_1D2-5_3P2 | 0.177 | 0.00400000 | 0.181395 | 0.00439530 | 1.09882 | info | n/a | n/a |
-| rate.4_1D2-5_3P1 | 1.95 10^3 s^-1 | 0.100000 | 2.28125 | 0.331252 | 3.31252 | info | n/a | n/a |
-| rate.4_1D2-5_3P2 | 418 s^-1 | 9.00000 | 505.504 | 87.5044 | 9.72272 | info | n/a | n/a |
-| rate.4_1D2.total | 2.37 10^3 s^-1 | 0.0100000 | 2.78676 | 0.416756 | 41.6756 | fail | n/a | n/a |
-| rate.5_1P1-4_1D2.hunter | 3.9 10^3 s^-1 | 1.50000 | 9.40906 | 5.50906 | 3.67271 | info | -1.86 | 32.70 |
-| rate.5_1P1-4_1D2.okamoto | 5.3 10^3 s^-1 | 0.500000 | 9.40906 | 4.10906 | 8.21812 | info | -8.37 | 95.31 |
-| rate.5_1P1-4_3D1 | 66 s^-1 | 6.00000 | 109.111 | 43.1115 | 7.18525 | info | n/a | n/a |
-| rate.5_1P1-4_3D2 | 2.4 10^2 s^-1 | 0.200000 | 2.35038 | -0.0496225 | 0.248113 | info | n/a | n/a |
+| branching.4_1D2-5_3P2 | 0.177 | 0.00400000 | 0.182881 | 0.00588139 | 1.47035 | info | n/a | n/a |
+| rate.4_1D2-5_3P1 | 1.95 10^3 s^-1 | 0.100000 | 2.23058 | 0.280576 | 2.80576 | info | n/a | n/a |
+| rate.4_1D2-5_3P2 | 418 s^-1 | 9.00000 | 510.993 | 92.9930 | 10.3326 | info | n/a | n/a |
+| rate.4_1D2.total | 2.37 10^3 s^-1 | 0.0100000 | 2.79412 | 0.424122 | 42.4122 | fail | n/a | n/a |
+| rate.5_1P1-4_1D2.hunter | 3.9 10^3 s^-1 | 1.50000 | 9.29730 | 5.39730 | 3.59820 | info | -1.86 | 32.70 |
+| rate.5_1P1-4_1D2.okamoto | 5.3 10^3 s^-1 | 0.500000 | 9.29730 | 3.99730 | 7.99460 | info | -8.37 | 95.31 |
+| rate.5_1P1-4_3D1 | 66 s^-1 | 6.00000 | 108.100 | 42.1000 | 7.01667 | info | n/a | n/a |
+| rate.5_1P1-4_3D2 | 2.4 10^2 s^-1 | 0.200000 | 2.40645 | 0.00645239 | 0.0322619 | info | n/a | n/a |
 
 ## low_e1
 
@@ -381,30 +381,30 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| e1.5_1S0-5_1P1 | 5.252 e a0 | 0.00600000 | 5.26898 | 0.0169830 | 2.83050 | info | -246.34 | 88.71 |
-| e1.5_1S0-5_3P1 | 0.15102 e a0 | 0.000150000 | 0.148991 | -0.00202927 | 13.5285 | info | n/a | n/a |
-| e1.5_3P0-6_3S1 | 1.97 e a0 | 0.0170000 | 1.96988 | -0.000115400 | 0.00678824 | info | -30.73 | -21.94 |
-| e1.5_3P1-6_3S1 | 3.439 e a0 | 0.0290000 | 3.43769 | -0.00130513 | 0.0450046 | info | -30.53 | -21.69 |
-| e1.5_3P2-6_3S1 | 4.526 e a0 | 0.0360000 | 4.52036 | -0.00564006 | 0.156668 | info | -30.55 | -21.54 |
+| e1.5_1S0-5_1P1 | 5.252 e a0 | 0.00600000 | 5.25695 | 0.00494897 | 0.824829 | info | -246.34 | 88.71 |
+| e1.5_1S0-5_3P1 | 0.15102 e a0 | 0.000150000 | 0.150536 | -0.000484362 | 3.22908 | info | n/a | n/a |
+| e1.5_3P0-6_3S1 | 1.97 e a0 | 0.0170000 | 1.97252 | 0.00251973 | 0.148220 | info | -30.73 | -21.94 |
+| e1.5_3P1-6_3S1 | 3.439 e a0 | 0.0290000 | 3.44276 | 0.00375868 | 0.129610 | info | -30.53 | -21.69 |
+| e1.5_3P2-6_3S1 | 4.526 e a0 | 0.0360000 | 4.52853 | 0.00252757 | 0.0702102 | info | -30.55 | -21.54 |
 
 ## low_lifetime
 
-N = 5, median r = 5.31598, within 1: 1, within 3: 2, within 10: 4.
+N = 6, median r = 2.97945, within 1: 2, within 3: 3, within 10: 5.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.0272372 | 0 | 0 | 2 | 2 | 1 | — |
+| lifetime | rel 0.00915822 | 0 | 0 | 3 | 1 | 2 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| lifetime.4_1D2 | 412 us | 10.0000 | 358.840 | -53.1598 | 5.31598 | fail | n/a | n/a |
-| lifetime.5_1P1 | 5.255 ns | 0.0120000 | 5.22027 | -0.0347338 | 2.89448 | pass | 8333333333333332673684845357956843714982713516862561211908096.00 | -77.02 |
-| lifetime.5_3P1 | 21.28 us | 0.0400000 | 21.8596 | 0.579607 | 14.4902 | fail | n/a | n/a |
-| lifetime.5_3P2 | 520 s | 310.000 | n/a | n/a | n/a | info | n/a | n/a |
-| lifetime.6_3S1 | 13.89 ns | 0.210000 | 13.9095 | 0.0194615 | 0.0926738 | pass | 66.35 | 31.58 |
-| lifetime.87Sr.4_3D1 | 2.18 us | 0.0100000 | 2.11431 | -0.0656862 | 6.56862 | fail | n/a | n/a |
-| lifetime.87Sr.5_3P0.dorscher | 330 s | 140.000 | n/a | n/a | n/a | info | n/a | n/a |
-| lifetime.87Sr.5_3P0.muniz | 118 s | 3.00000 | n/a | n/a | n/a | no_answer | n/a | n/a |
+| lifetime.4_1D2 | 412 us | 10.0000 | 357.894 | -54.1058 | 5.41058 | fail | n/a | n/a |
+| lifetime.5_1P1 | 5.255 ns | 0.0120000 | 5.24420 | -0.0108046 | 0.900381 | pass | 8333333333333332673684845357956843714982713516862561211908096.00 | -77.02 |
+| lifetime.5_3P1 | 21.28 us | 0.0400000 | 21.4132 | 0.133231 | 3.33078 | fail | n/a | n/a |
+| lifetime.5_3P2 | 520 s | 310.000 | 1204.76 | 684.764 | 2.20891 | info | n/a | n/a |
+| lifetime.6_3S1 | 13.89 ns | 0.210000 | 13.8640 | -0.0260395 | 0.123998 | pass | 66.35 | 31.58 |
+| lifetime.87Sr.4_3D1 | 2.18 us | 0.0100000 | 2.15372 | -0.0262812 | 2.62812 | pass | n/a | n/a |
+| lifetime.87Sr.5_3P0.dorscher | 330 s | 140.000 | 169.384 | -160.616 | 1.14725 | info | n/a | n/a |
+| lifetime.87Sr.5_3P0.muniz | 118 s | 3.00000 | 169.384 | 51.3844 | 17.1281 | fail | n/a | n/a |
 
 ## low_n_series_level
 
@@ -443,16 +443,16 @@ N = 4, median r = 6154.23, within 1: 0, within 3: 0, within 10: 0.
 
 ## radiative_lifetime
 
-N = 2, median r = 0.499955, within 1: 2, within 3: 2, within 10: 2.
+N = 2, median r = 2.24188, within 1: 0, within 3: 2, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.00129806 | 0 | 0 | 2 | 0 | 0 | — |
+| lifetime | rel 0.00588791 | 0 | 0 | 2 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr.lifetime.5s5p_1p1.puljic2025 | 5.216 ns | 0.0143200 | 5.22027 | 0.00426625 | 0.297922 | pass |  |  |
-| sr.lifetime.5s5p_1p1_zero_density.puljic2025 | 5.211 ns | 0.0132000 | 5.22027 | 0.00926625 | 0.701989 | pass |  |  |
+| sr.lifetime.5s5p_1p1.puljic2025 | 5.216 ns | 0.0143200 | 5.24420 | 0.0281954 | 1.96895 | pass |  |  |
+| sr.lifetime.5s5p_1p1_zero_density.puljic2025 | 5.211 ns | 0.0132000 | 5.24420 | 0.0331954 | 2.51481 | pass |  |  |
 
 ## rydberg_level
 
@@ -489,56 +489,56 @@ N = 3, median r = 6.52197, within 1: 1, within 3: 1, within 10: 2.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rydberg_lifetime.19_1D2 | 880 ns | 30.0000 | 899.299 | 19.2993 | 0.643308 | pass | n/a | 239.67 |
-| rydberg_lifetime.20_1S0 | 3.1 us | 0.100000 | 4.56037 | 1.46037 | 14.6037 | fail | -18.53 | 10.49 |
-| rydberg_lifetime.35_3S1 | 7.5 us | 4.40000 | 21.8209 | 14.3209 | 3.25475 | info | -1.11 | 2.41 |
+| rydberg_lifetime.19_1D2 | 880 ns | 30.0000 | 897.473 | 17.4728 | 0.582428 | pass | n/a | 239.67 |
+| rydberg_lifetime.20_1S0 | 3.1 us | 0.100000 | 4.43833 | 1.33833 | 13.3833 | fail | -18.53 | 10.49 |
+| rydberg_lifetime.35_3S1 | 7.5 us | 4.40000 | 21.6876 | 14.1876 | 3.22445 | info | -1.11 | 2.41 |
 | rydberg_lifetime.84Sr.38_3S1 | 21 us | 1.00000 | 27.5220 | 6.52197 | 6.52197 | fail | n/a | n/a |
 
 ## transition_frequency
 
-N = 20, median r = 0.870086, within 1: 12 (60.0%), within 3: 12 (60.0%), within 10: 13 (65.0%).
+N = 20, median r = 1.66698, within 1: 7 (35.0%), within 3: 13 (65.0%), within 10: 16 (80.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | other:transition_energy | rel 1.89858e-7 | 6 | 0 | 0 | 0 | 0 | — |
 | other:wavenumber_vacuum | rel 1.84346e-7 | 6 | 0 | 0 | 0 | 0 | — |
-| transition_frequency | rel 0.00167395 | 0 | 1 | 7 | 0 | 0 | — |
+| transition_frequency | rel 0.000490633 | 0 | 0 | 8 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | sr88.other_transition_energy.5s2_1s0-5s5p_1p1 | 2.6902662 eV | 1.20000e-6 | 2.69027 | -1.02154e-6 | 0.851282 | pass | 0.08 | -0.85 |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p0 | 1.7751446488980402 eV | 4.00000e-16 | 1.77514 | -2.22045e-16 | 0.555112 | pass | -50045408.37 | -41549111.37 |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p1 | 1.79830875068 eV | 4.00000e-11 | 1.79831 | -5.82201e-13 | 0.0145550 | pass | -13149.01 | -13367.63 |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p2 | 1.847184573571 eV | 8.00000e-12 | 1.84718 | 4.46310e-14 | 0.00557887 | pass | -51750.63 | -51062.43 |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p0 | 1.7751446488980402 eV | 4.00000e-16 | 1.77514 | -4.44089e-16 | 1.11022 | pass | -50045408.37 | -41549111.37 |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p1 | 1.79830875068 eV | 4.00000e-11 | 1.79831 | -5.82867e-13 | 0.0145717 | pass | -13149.01 | -13367.63 |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p2 | 1.847184573571 eV | 8.00000e-12 | 1.84718 | 4.32987e-14 | 0.00541234 | pass | -51750.63 | -51062.43 |
 | sr88.other_transition_energy.5s5p_3p0-5s6s_3s1 | 1.825205603 eV | 3.00000e-9 | 1.82520 | -1.25801e-6 | 419.336 | fail | -412.72 | -414.90 |
 | sr88.other_transition_energy.5s5p_3p1-5s6s_3s1 | 1.802041505 eV | 2.00000e-9 | 1.80204 | -1.26179e-6 | 630.895 | fail | -367.99 | -365.19 |
 | sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_1p1 | 21698.46 cm^-1 | 0.00900000 | 21698.5 | -0.00800000 | 0.888889 | pass | 0.11 | -0.88 |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0 | 14317.507160837482 cm^-1 | 3.00000e-12 | 14317.5 | 1.81899e-12 | 0.606330 | pass | -53819125.24 | -44682157.75 |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1 | 14504.3382415 cm^-1 | 3.00000e-7 | 14504.3 | 2.44145e-8 | 0.0813816 | pass | -14140.43 | -14375.53 |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2 | 14898.54833853 cm^-1 | 7.00000e-8 | 14898.5 | 9.29504e-10 | 0.0132786 | pass | -47702.50 | -47068.14 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0 | 14317.507160837482 cm^-1 | 3.00000e-12 | 14317.5 | 0.00000 | 0.00000 | pass | -53819125.24 | -44682157.75 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1 | 14504.3382415 cm^-1 | 3.00000e-7 | 14504.3 | 2.44108e-8 | 0.0813695 | pass | -14140.43 | -14375.53 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2 | 14898.54833853 cm^-1 | 7.00000e-8 | 14898.5 | 9.18590e-10 | 0.0131227 | pass | -47702.50 | -47068.14 |
 | sr88.other_wavenumber_vacuum.5s5p_3p0-5s6s_3s1 | 14721.27599 cm^-1 | 2.00000e-5 | 14721.3 | -0.0101508 | 507.542 | fail | -499.53 | -502.17 |
 | sr88.other_wavenumber_vacuum.5s5p_3p1-5s6s_3s1 | 14534.444933 cm^-1 | 1.70000e-5 | 14534.4 | -0.0101745 | 598.501 | fail | -349.04 | -346.38 |
-| sr88.transition_frequency.5s123f_1f3-5s126d_1d2.fields2021 | 2486.8 MHz | 1.00000 | 2504.47 | 17.6679 | 17.6679 | fail | 3.40 | n/a |
-| sr88.transition_frequency.5s125p_1p1-5s125f_1f3.fields2021 | 9216.5 MHz | 1.00000 | 9217.04 | 0.537370 | 0.537370 | pass | -37.29 | n/a |
-| sr88.transition_frequency.5s137f_1f3-5s141d_1d2.fields2021 | 4297 MHz | 1.00000 | 4310.52 | 13.5233 | 13.5233 | fail | 2.25 | n/a |
-| sr88.transition_frequency.5s137p_1p1-5s137f_1f3.fields2021 | 6979 MHz | 1.00000 | 6979.78 | 0.784294 | 0.784294 | pass | -27.79 | n/a |
-| sr88.transition_frequency.5s148f_1f3-5s152d_1d2.fields2021 | 3412 MHz | 1.00000 | 3423.28 | 11.2794 | 11.2794 | fail | 1.73 | n/a |
-| sr88.transition_frequency.5s150p_1p1-5s150f_1f3.fields2021 | 5302.5 MHz | 1.00000 | 5303.26 | 0.758860 | 0.758860 | pass | -20.90 | n/a |
-| sr88.transition_frequency.5s160f_1f3-5s164d_1d2.fields2021 | 2704 MHz | 1.00000 | 2712.49 | 8.49254 | 8.49254 | fail | 0.51 | n/a |
-| sr88.transition_frequency.5s160p_1p1-5s160f_1f3.fields2021 | 4361 MHz | 1.00000 | 4361.90 | 0.903440 | 0.903440 | pass | -16.89 | n/a |
+| sr88.transition_frequency.5s123f_1f3-5s126d_1d2.fields2021 | 2486.8 MHz | 1.00000 | 2492.56 | 5.76430 | 5.76430 | fail | 3.40 | n/a |
+| sr88.transition_frequency.5s125p_1p1-5s125f_1f3.fields2021 | 9216.5 MHz | 1.00000 | 9218.32 | 1.81845 | 1.81845 | pass | -37.29 | n/a |
+| sr88.transition_frequency.5s137f_1f3-5s141d_1d2.fields2021 | 4297 MHz | 1.00000 | 4300.87 | 3.86918 | 3.86918 | fail | 2.25 | n/a |
+| sr88.transition_frequency.5s137p_1p1-5s137f_1f3.fields2021 | 6979 MHz | 1.00000 | 6980.87 | 1.87162 | 1.87162 | pass | -27.79 | n/a |
+| sr88.transition_frequency.5s148f_1f3-5s152d_1d2.fields2021 | 3412 MHz | 1.00000 | 3415.07 | 3.06977 | 3.06977 | fail | 1.73 | n/a |
+| sr88.transition_frequency.5s150p_1p1-5s150f_1f3.fields2021 | 5302.5 MHz | 1.00000 | 5304.16 | 1.65675 | 1.65675 | pass | -20.90 | n/a |
+| sr88.transition_frequency.5s160f_1f3-5s164d_1d2.fields2021 | 2704 MHz | 1.00000 | 2705.61 | 1.61340 | 1.61340 | pass | 0.51 | n/a |
+| sr88.transition_frequency.5s160p_1p1-5s160f_1f3.fields2021 | 4361 MHz | 1.00000 | 4362.68 | 1.67722 | 1.67722 | pass | -16.89 | n/a |
 
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | 4 | 4 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| c6 | 2 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| decay_rate | 70 | 51 | 12 |  | rel 0.477853 | 0 | 0 | 0 | 11 | 34 | — |
+| c6 | 2 | 1 | 0 |  | rel 0.00355315 | 0 | 0 | 1 | 0 | 0 | — |
+| decay_rate | 70 | 51 | 12 |  | rel 0.396920 | 0 | 0 | 0 | 11 | 34 | — |
 | hyperfine_constant | 30 | 8 | 0 | 14 rows | rel 0.149677 | 0 | 0 | 0 | 3 | 5 | — |
 | ionization_energy | 3 | 2 | 1 |  | rel 2.39997e-6 | 0 | 1 | 0 | 0 | 0 | — |
 | isotope_shift | 44 | 40 | 0 | 1 row | abs 7.09074 MHz | — | — | — | — | — | 0 |
 | level_energy | 233 | 99 | 0 |  | rel 8.82063e-8 | 99 | 0 | 0 | 0 | 0 | — |
-| lifetime | 41 | 14 | 4 | 18 rows | rel 0.0245830 | 0 | 0 | 4 | 3 | 3 | — |
+| lifetime | 41 | 14 | 4 | 18 rows | rel 0.0120556 | 0 | 0 | 5 | 2 | 4 | — |
 | magic_wavelength | 11 | 1 | 10 |  | rel 0.00115402 | 0 | 1 | 2 | 0 | 0 | — |
 | other:level_separation | 47 | 47 | 0 |  | abs 6.75526 MHz | — | — | — | — | — | 0 |
 | other:magic_frequency | 1 | 1 | 0 |  | rel 6.86538e-6 | 0 | 1 | 0 | 0 | 0 | — |
@@ -546,7 +546,7 @@ N = 20, median r = 0.870086, within 1: 12 (60.0%), within 3: 12 (60.0%), within 
 | other:wavenumber_vacuum | 7 | 6 | 0 |  | rel 1.84346e-7 | 6 | 0 | 0 | 0 | 0 | — |
 | polarizability | 7 | 1 | 1 |  | rel 0.0348492 | 0 | 0 | 0 | 1 | 0 | — |
 | reduced_e1 | 5 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| transition_frequency | 89 | 24 | 2 |  | rel 0.000349449 | 4 | 3 | 12 | 1 | 0 | — |
+| transition_frequency | 89 | 24 | 2 |  | rel 0.000438164 | 4 | 2 | 13 | 1 | 0 | — |
 
 Unmapped quantities: 58. Unmapped measured rows: 261.
 
@@ -650,13 +650,9 @@ Unmapped quantities: 58. Unmapped measured rows: 261.
 
 ## No answer reasons
 
-- `lifetime.5_3P2`. Error: no decay channel in the model for this state
-- `lifetime.87Sr.5_3P0.dorscher`. Error: no decay channel in the model for this state
-- `lifetime.87Sr.5_3P0.muniz`. Error: no decay channel in the model for this state
-- `sr.c6.x1sigmag_ground.stein2010_free`. Error: pair interaction not available for 88Sr 5_1S0. This state is outside the Rydberg model domain, and there is no applicable imaginary-frequency polarizability method for this pair.
 - `sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026`. Error: Sr level Sr+ core 5s1/2 nl is not connected to ground 5_1S0 by retained transitions
 - `sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026`. Error: Sr level Sr+ core 5s1/2 nl is not connected to ground 5_1S0 by retained transitions
 - `sr84.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
 - `sr86.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
 - `sr87.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
-- `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. Error: no decay channel in the model for this state
+- `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. no matching element at "top_channels[final_state=5_1S0].rate_s_inv"

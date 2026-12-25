@@ -24,8 +24,14 @@ fn test_divalent_high_n_asymptotic_continuation_invariants() {
             "binding energy mismatch: {} vs {eb_expected}",
             lv98.binding_energy_cm
         );
-        let norm = lv98.ls_singlet_amp.hypot(lv98.ls_triplet_amp);
-        assert!((norm - 1.0).abs() < 1.0e-12, "open LS amplitudes must be unit-normalized: {norm}");
+        let open_norm2 = lv98.ls_singlet_amp.powi(2) + lv98.ls_triplet_amp.powi(2);
+        let closed_sum: f64 = lv98.closed_channel_fractions.iter().sum();
+        assert!(
+            (open_norm2 - lv98.open_channel_fraction).abs() < 1.0e-12
+                && (open_norm2 + closed_sum - 1.0).abs() < 1.0e-12,
+            "MQDT channel amplitudes must conserve total probability: open={open_norm2}, Z_o^2={}, closed={closed_sum}",
+            lv98.open_channel_fraction
+        );
     }
 }
 

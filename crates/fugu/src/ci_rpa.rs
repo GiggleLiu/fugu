@@ -27,7 +27,7 @@
 //!    Exact analytical derivative `dSigma_1/dE` gives `Z_v = (I - dSigma_1/dE)^{-1/2}`
 //!    renormalizing `d_eff -> Z^{1/2} d_eff Z^{1/2}`.
 //! 5. **Optional NIST energy calibration** (energies only, zero dipole tables) and disk
-//!    caching under `~/.cache/fugu/ci_rpa_v1_*.json`.
+//!    caching under `~/.cache/fugu/ci_rpa_v2_*.json`.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -94,6 +94,26 @@ pub struct CiRpaResult {
     pub osc_3p0: Vec<CiOscillator>,
     #[serde(default, skip_serializing)]
     pub delta_alpha_vc_3p0_0: f64,
+    #[serde(default, skip_serializing)]
+    pub imag_pol_1s0_au: Vec<f64>,
+}
+
+/// Number of rational-mapped Gauss-Legendre imaginary-frequency nodes for closed-shell divalent `C6`.
+pub const DIVALENT_C6_GRID_N: usize = 24;
+
+/// Compute closed-shell ground-state van der Waals `C6` in atomic units (`E_h * a0^6`)
+/// from two `CiRpaResult` imaginary-frequency polarizability curves.
+pub fn compute_divalent_ground_c6_au(a: &CiRpaResult, b: &CiRpaResult) -> Result<f64> {
+    anyhow::ensure!(
+        a.imag_pol_1s0_au.len() == DIVALENT_C6_GRID_N
+            && b.imag_pol_1s0_au.len() == DIVALENT_C6_GRID_N,
+        "missing imaginary-frequency polarizability curve for divalent ground-state C6"
+    );
+    let (_, weights) = crate::numerics::casimir_polder_grid(
+        DIVALENT_C6_GRID_N,
+        crate::numerics::CASIMIR_POLDER_XI0_AU,
+    );
+    Ok(crate::numerics::casimir_polder_integral(&weights, &a.imag_pol_1s0_au, &b.imag_pol_1s0_au))
 }
 
 impl CiRpaResult {
@@ -199,12 +219,13 @@ pub fn solve_divalent_ci_rpa_cached(
         _ => "zs".to_string(),
     };
     let cache_path = cache_dir.map(|d| {
-        d.join(format!("ci_rpa_v1_z{}_m{}_{}.json", z_milli, usize::from(compute_magic), cal_tag))
+        d.join(format!("ci_rpa_v2_z{}_m{}_{}.json", z_milli, usize::from(compute_magic), cal_tag))
     });
     if let Some(ref p) = cache_path {
         if let Ok(raw) = std::fs::read_to_string(p) {
             if let Ok(cached) = serde_json::from_str::<CiRpaResult>(&raw) {
-                if !cached.osc_1s0.is_empty() {
+                if !cached.osc_1s0.is_empty() && cached.imag_pol_1s0_au.len() == DIVALENT_C6_GRID_N
+                {
                     return Ok(cached);
                 }
             }
@@ -224,12 +245,14 @@ pub fn solve_divalent_ci_rpa_cached(
                 pub osc_1s0: &'a [CiOscillator],
                 pub osc_3p0: &'a [CiOscillator],
                 pub delta_alpha_vc_3p0_0: f64,
+                pub imag_pol_1s0_au: &'a [f64],
             }
             let wrap = CacheWrap {
                 inner: &res,
                 osc_1s0: &res.osc_1s0,
                 osc_3p0: &res.osc_3p0,
                 delta_alpha_vc_3p0_0: res.delta_alpha_vc_3p0_0,
+                imag_pol_1s0_au: &res.imag_pol_1s0_au,
             };
             if let Ok(bytes) = serde_json::to_vec(&wrap) {
                 let _ = crate::disk_cache::write_atomic(p, parent, &bytes);
@@ -768,12 +791,11 @@ fn solve_divalent_ci_rpa_ablation(
         })
         .collect();
 
-    let delta_alpha_vc =
-        |occ: &[f64], dv_dir: &[f64], rpa_u: &[RpaChannelItem], omega_au: f64| -> f64 {
+    let delta_alpha_vc_w2 =
+        |occ: &[f64], dv_dir: &[f64], rpa_u: &[RpaChannelItem], w2: f64| -> f64 {
             if core.orbitals.is_empty() {
                 return 0.0;
             }
-            let w2 = omega_au * omega_au;
             let mut tot = 0.0;
             for vk in &vc_kernels {
                 let max_occ = occ[vk.off..vk.off + vk.mv].iter().copied().fold(0.0_f64, f64::max);
@@ -796,6 +818,39 @@ fn solve_divalent_ci_rpa_ablation(
             }
             tot
         };
+    let delta_alpha_vc =
+        |occ: &[f64], dv_dir: &[f64], rpa_u: &[RpaChannelItem], omega_au: f64| -> f64 {
+            delta_alpha_vc_w2(occ, dv_dir, rpa_u, omega_au * omega_au)
+        };
+
+    // Exact imaginary-frequency scalar polarizability alpha_{1S0}(i xi) on the Casimir-Polder
+    // rational Gauss-Legendre grid using full core TDHF-RPA + valence CI+MBPT(GW)+TDHF-RPA.
+    let (xi_nodes, _) = crate::numerics::casimir_polder_grid(
+        DIVALENT_C6_GRID_N,
+        crate::numerics::CASIMIR_POLDER_XI0_AU,
+    );
+    let imag_pol_1s0_au: Vec<f64> = {
+        let mut rpa_im = RpaDipoleWorkspace::new(&core, &grid, &g_k);
+        let mut out = Vec::with_capacity(xi_nodes.len());
+        for &xi in &xi_nodes {
+            let xi2 = xi * xi;
+            let (ac_xi, dv_xi, ru_xi) = rpa_im.solve_imag(&core, &grid, &g_k, xi);
+            let d1_xi = build_d1_matrix(&dv_xi, &ru_xi);
+            let dvec_xi = crate::linalg::matvec_tr(
+                &vec_1o,
+                &build_two_elec_dipole_vec(&csf_1o, &csf_0e, &psi_1s0, &d1_xi),
+            );
+            let a_val: f64 = (0..ev_1o.len())
+                .map(|k| {
+                    let de = ev_1o[k] - e_1s0;
+                    (2.0 / 3.0) * de * dvec_xi[k] * dvec_xi[k] / (de * de + xi2)
+                })
+                .sum();
+            let dvc_xi = delta_alpha_vc_w2(&occ_1s0, &dv_xi, &ru_xi, -xi2);
+            out.push((a_val + ac_xi + dvc_xi).max(0.0));
+        }
+        out
+    };
 
     let d1_0 = build_d1_matrix(&dv_dir_0, &rpa_u_0);
     let dvec_1s0_0 = crate::linalg::matvec_tr(
@@ -845,6 +900,7 @@ fn solve_divalent_ci_rpa_ablation(
             osc_1s0,
             osc_3p0: vec![],
             delta_alpha_vc_3p0_0: 0.0,
+            imag_pol_1s0_au,
         };
     }
 
@@ -1071,5 +1127,6 @@ fn solve_divalent_ci_rpa_ablation(
         osc_1s0,
         osc_3p0,
         delta_alpha_vc_3p0_0: dvc_3p0_0,
+        imag_pol_1s0_au,
     }
 }

@@ -12,8 +12,8 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40.c6.1s0_1s0.allard | 1.0023 x10^7 cm^-1 A^6 | n/a | n/a | n/a | n/a | info |  |  |
-| ca40.c6.1s0_1s0.pachomow2017 | 1.0348 x10^7 cm^-1 A^6 | n/a | n/a | n/a | n/a | info |  |  |
+| ca40.c6.1s0_1s0.allard | 1.0023 x10^7 cm^-1 A^6 | n/a | 1.03942 | 0.0371186 | n/a | info |  |  |
+| ca40.c6.1s0_1s0.pachomow2017 | 1.0348 x10^7 cm^-1 A^6 | n/a | 1.03942 | 0.00461860 | n/a | info |  |  |
 
 ## catalog_input
 
@@ -28,7 +28,7 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ca40.transition_frequency.1s0-1p1.salumbides2011 | 709078373.01 MHz | 0.350000 | 7.09078e8 | 1.19209e-7 | 3.40598e-7 | info | -393.40 | n/a |
-| ca40.transition_frequency.1s0-3p1.wilpers2007 | 455986240494135.8 Hz | 3.40000 | 4.55986e14 | 0.0625000 | 0.0183824 | info | -6824527.37 | n/a |
+| ca40.transition_frequency.1s0-3p1.wilpers2007 | 455986240494135.8 Hz | 3.40000 | 4.55986e14 | 0.187500 | 0.0551471 | info | -6824527.37 | n/a |
 
 ## hyperfine_constant
 
@@ -51,25 +51,25 @@ N = 8, median r = 63.0518, within 1: 0, within 3: 0, within 10: 1.
 
 ## radiative_lifetime
 
-N = 11, median r = 4.19452, within 1: 3 (27.3%), within 3: 4 (36.4%), within 10: 6 (54.5%).
+N = 11, median r = 4.59251, within 1: 1 (9.1%), within 3: 4 (36.4%), within 10: 6 (54.5%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| lifetime | rel 0.415198 | 0 | 0 | 2 | 2 | 7 | — |
+| lifetime | rel 0.306006 | 0 | 0 | 0 | 4 | 7 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 3.39292 | 1.68292 | 56.0975 | fail |  |  |
-| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 3.39292 | 1.09292 | 2.18585 | pass |  |  |
+| ca.lifetime.3d4s_1d2.husain1986 | 1.71 x10^6 ns | 0.0300000 | 3.00381 | 1.29381 | 43.1271 | fail |  |  |
+| ca.lifetime.3d4s_1d2.pasternack1980 | 2.3 x10^6 ns | 0.500000 | 3.00381 | 0.703813 | 1.40763 | pass |  |  |
 | ca.lifetime.4s4d_3d1.jonsson1984 | 13 ns | 0.500000 | 18.3976 | 5.39757 | 10.7951 | fail |  |  |
 | ca.lifetime.4s4d_3d2.jonsson1984 | 13 ns | 0.500000 | 18.4555 | 5.45545 | 10.9109 | fail |  |  |
 | ca.lifetime.4s4d_3d3.jonsson1984 | 13 ns | 0.500000 | 18.5876 | 5.58758 | 11.1752 | fail |  |  |
-| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.64000 | 0.0400025 | 0.285732 | pass |  |  |
-| ca.lifetime.4s4p_3p1.drozdowski1997 | 3.4 x10^5 ns | 0.200000 | 4.23890 | 0.838903 | 4.19452 | fail |  |  |
+| ca.lifetime.4s4p_1p1.salumbides2011_mean | 4.6 ns | 0.140000 | 4.66359 | 0.0635904 | 0.454217 | pass |  |  |
+| ca.lifetime.4s4p_3p1.drozdowski1997 | 3.4 x10^5 ns | 0.200000 | 4.12858 | 0.728576 | 3.64288 | fail |  |  |
 | ca.lifetime.4s8s_3s1.hansen1983 | 118.3 ns | 6.30000 | 200.012 | 81.7123 | 12.9702 | fail |  |  |
-| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.64000 | 0.105003 | 3.75009 | fail | n/a | n/a |
-| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 423.890 | -1.10970 | 0.110970 | pass |  |  |
-| ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 423.890 | -6.10970 | 0.610970 | pass |  |  |
+| ca40.lifetime.4s4p_1p1.zinner2000 | 4.535 ns | 0.0280000 | 4.66359 | 0.128590 | 4.59251 | fail | n/a | n/a |
+| ca40.lifetime.4s4p_3p1.degenhardt2005 | 425 us | 10.0000 | 412.858 | -12.1424 | 1.21424 | pass |  |  |
+| ca40.lifetime.4s4p_3p1.degenhardt2005_fig15 | 430 us | 10.0000 | 412.858 | -17.1424 | 1.71424 | pass |  |  |
 
 ## scalar_polarizability
 
@@ -85,7 +85,7 @@ N = 1, median r = 0.564146, within 1: 1, within 3: 1, within 10: 1.
 
 ## transition_frequency
 
-N = 4, median r = 14.0279, within 1: 2, within 3: 2, within 10: 2.
+N = 4, median r = 14.0255, within 1: 2, within 3: 2, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -93,8 +93,8 @@ N = 4, median r = 14.0279, within 1: 2, within 3: 2, within 10: 2.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40.transition_frequency.1s0-3p1.udem2001 | 455986240494158 Hz | 26.0000 | 4.55986e14 | -22.1250 | 0.850962 | pass | -892439.05 | n/a |
-| ca40.transition_frequency.1s0-3p1.udem2001_hggap | 455986240494143 Hz | 40.0000 | 4.55986e14 | -7.12500 | 0.178125 | pass | -580085.01 | n/a |
+| ca40.transition_frequency.1s0-3p1.udem2001 | 455986240494158 Hz | 26.0000 | 4.55986e14 | -22.0000 | 0.846154 | pass | -892439.05 | n/a |
+| ca40.transition_frequency.1s0-3p1.udem2001_hggap | 455986240494143 Hz | 40.0000 | 4.55986e14 | -7.00000 | 0.175000 | pass | -580085.01 | n/a |
 | ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007 | 489544285713 kHz | 56.0000 | 4.89544e11 | -253194 | 4521.33 | fail | -4107.71 | n/a |
 | ca40.transition_frequency.4s4p_3p2-4s5s_3s1.stalnaker2007 | 486370098 MHz | 9.00000 | 4.86370e8 | -244.843 | 27.2048 | fail | -27.21 | n/a |
 
@@ -104,7 +104,7 @@ N = 4, median r = 14.0279, within 1: 2, within 3: 2, within 10: 2.
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | c6 | 2 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | hyperfine_constant | 10 | 8 | 0 | 2 rows | rel 0.122813 | 0 | 0 | 0 | 2 | 6 | — |
-| lifetime | 17 | 11 | 0 |  | rel 0.415198 | 0 | 0 | 2 | 2 | 7 | — |
+| lifetime | 17 | 11 | 0 |  | rel 0.306006 | 0 | 0 | 0 | 4 | 7 | — |
 | polarizability | 7 | 1 | 0 |  | rel 0.0565492 | 0 | 0 | 0 | 1 | 0 | — |
 | transition_frequency | 11 | 6 | 0 |  | rel 2.51704e-7 | 4 | 0 | 0 | 0 | 0 | — |
 
@@ -117,8 +117,3 @@ Unmapped quantities: 14. Unmapped measured rows: 66.
 
 - `ca43.hyperfine_constant.4s5p_1p1_a.mortensen2004`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
 - `ca43.hyperfine_constant.4s5p_1p1_b.mortensen2004`. Divalent hyperfine currently supports principal valence states (ns np, ns (n-1)d/nd, ns (n+1)s)
-
-## No answer reasons
-
-- `ca40.c6.1s0_1s0.allard`. Error: pair interaction not available for 40Ca 4_1S0. This state is outside the Rydberg model domain, and there is no applicable imaginary-frequency polarizability method for this pair.
-- `ca40.c6.1s0_1s0.pachomow2017`. Error: pair interaction not available for 40Ca 4_1S0. This state is outside the Rydberg model domain, and there is no applicable imaginary-frequency polarizability method for this pair.

@@ -49,15 +49,32 @@ fn compact_validation_dea_config() -> LowNE1Config {
 }
 
 #[cfg(feature = "dcb")]
+const COMPACT_SR_LABELS: &[&str] = &[
+    "5_1S0", "5_3P0", "5_3P1", "5_3P2", "4_3D1", "4_3D2", "4_3D3", "4_1D2", "5_1P1", "6_3S1",
+    "6_1S0",
+];
+
+#[cfg(feature = "dcb")]
+fn compact_sr_data() -> crate::atoms::AtomData {
+    let mut data = load_atom("88Sr").unwrap();
+    data.mqdt
+        .as_mut()
+        .unwrap()
+        .low_n_levels_cm
+        .retain(|label, _| COMPACT_SR_LABELS.contains(&label.as_str()));
+    data
+}
+
+#[cfg(feature = "dcb")]
 fn sr() -> &'static DivalentAtom {
     static ATOM: OnceLock<DivalentAtom> = OnceLock::new();
     ATOM.get_or_init(|| {
-        let atom = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+        let atom = DivalentAtom::new(compact_sr_data()).unwrap();
         let cfg = compact_dea_config();
         let mut table = solve_low_n_e1(38, 88, None, &cfg).unwrap();
-        // Match each 88Sr `5s nl` catalog label to the ordered singly-excited `(0, l)` root in its
-        // `(J, parity)` sector (skipping doubly-excited `4d^2`/`5p^2` intruders in the compact basis)
-        // so fast unit tests exercise real four-component DEA dispatch, signs, and g_J.
+        // Match the lowest 11 `5s nl` catalog labels to the ordered singly-excited `(0, l)` roots
+        // in the compact 28 a0 test cavity (skipping doubly-excited `4d^2`/`5p^2` intruders and
+        // higher levels added for full 45 a0 production tables).
         let mut by_sector: BTreeMap<(usize, usize, usize), Vec<(String, f64)>> = BTreeMap::new();
         for (label, &e_cm) in &atom.data.mqdt.as_ref().unwrap().low_n_levels_cm {
             let sp = StateSpec::parse(label).unwrap();
@@ -224,9 +241,8 @@ fn test_sr_e1_dispatch_sources() {
     .unwrap();
     std::fs::write(&cache_path, serde_json::to_vec(compact_table).unwrap()).unwrap();
 
-    let fresh_sr = DivalentAtom::new(load_atom("88Sr").unwrap())
-        .unwrap()
-        .with_cache_dir(Some(cache_dir.clone()));
+    let fresh_sr =
+        DivalentAtom::new(compact_sr_data()).unwrap().with_cache_dir(Some(cache_dir.clone()));
     assert!(fresh_sr.low_n_e1.get().is_none());
     let z_fresh = fresh_sr.compute_zeeman_map(7, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 2).unwrap();
     assert!(fresh_sr.low_n_e1.get().is_some());
@@ -238,11 +254,11 @@ fn test_sr_e1_dispatch_sources() {
         assert_eq!(a.diamagnetic_shift_mhz.to_bits(), b.diamagnetic_shift_mhz.to_bits());
     }
 
-    let fresh_mj0 = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    let fresh_mj0 = DivalentAtom::new(compact_sr_data()).unwrap().with_cache_dir(None);
     let _ = fresh_mj0.compute_zeeman_map(7, 1, 1, 1.0, 0.0, 0.0, 100.0, 3, 2).unwrap();
     assert!(fresh_mj0.low_n_e1.get().is_none());
 
-    let fresh_ryd = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap().with_cache_dir(None);
+    let fresh_ryd = DivalentAtom::new(compact_sr_data()).unwrap().with_cache_dir(None);
     let _ = fresh_ryd.compute_zeeman_map(12, 1, 1, 1.0, 1.0, 0.0, 100.0, 3, 1).unwrap();
     assert!(fresh_ryd.low_n_e1.get().is_none());
     let _ = std::fs::remove_dir_all(&cache_dir);
@@ -508,6 +524,9 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
             (1, 3, -4.335), // 6_3P1 -> 5_3D2
             (2, 3, -0.329), // 6_1P1 -> 5_3D2
         ],
+        e2_amplitudes: Vec::new(),
+        m1_amplitudes: Vec::new(),
+        clock_quench_couplings: Vec::new(),
         basis_spread_rel: None,
     };
     let mut yb_triplet_flipped = yb_table.clone();
@@ -579,6 +598,9 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
             },
         ],
         amplitudes: vec![(0, 1, -0.253)],
+        e2_amplitudes: Vec::new(),
+        m1_amplitudes: Vec::new(),
+        clock_quench_couplings: Vec::new(),
         basis_spread_rel: None,
     };
     let mut partial_flipped = partial_table.clone();
@@ -637,6 +659,9 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
             },
         ],
         amplitudes: vec![(0, 1, 0.150)],
+        e2_amplitudes: Vec::new(),
+        m1_amplitudes: Vec::new(),
+        clock_quench_couplings: Vec::new(),
         basis_spread_rel: None,
     };
     let mut stripped_flipped = stripped_table.clone();
@@ -694,6 +719,9 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
             },
         ],
         amplitudes: vec![(0, 1, 0.088)],
+        e2_amplitudes: Vec::new(),
+        m1_amplitudes: Vec::new(),
+        clock_quench_couplings: Vec::new(),
         basis_spread_rel: None,
     };
     let mut opp_flipped = opp_table.clone();
@@ -733,10 +761,10 @@ fn test_ci_e1_sign_follows_coulomb_convention() {
     switched.low_n_e1.set(Ok(orig_table.clone())).unwrap();
     assert!((loop_prod(&switched) - p_raw).abs() < 1e-12);
 
-    // Non-catalog Zeeman target (`7_3S1`, outside `low_n_levels_cm`) with `mj != 0` and `dn = 2`
+    // Non-catalog Zeeman target (`8_3S1`, outside `low_n_levels_cm`) with `mj != 0` and `dn = 2`
     // includes catalog basis levels (`6_3S1`, `4_3D1`, ...) and must resolve their correlated g_J
     // independently of target eligibility.
-    let z_non_cat = sr.compute_zeeman_map(7, 0, 1, 1.0, 1.0, 0.0, 1000.0, 2, 2).unwrap();
+    let z_non_cat = sr.compute_zeeman_map(8, 0, 1, 1.0, 1.0, 0.0, 1000.0, 2, 2).unwrap();
     assert!(z_non_cat.methods.contains(&Method::DeaEomCcsd));
 }
 
@@ -1159,4 +1187,99 @@ fn test_non_dcb_lifetime_rejects_closed_channel_perturber() {
     // Clean Rydberg states with negligible closed-channel admixture still succeed without `dcb`.
     let clean = sr.compute_lifetime(50, 0, 0, 0.0, 300.0).unwrap();
     assert!(clean.tau_total_us.is_finite() && clean.tau_total_us > 0.0);
+}
+
+#[test]
+fn test_divalent_high_n_mqdt_exact_continuation() {
+    let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    let d126 = sr.level(126, 2, 0, 2.0).unwrap();
+    assert!(
+        (d126.quantum_defect - 2.378171).abs() < 1.0e-5,
+        "88Sr 126_1D2 mu = {:.6}, expected ~2.378171 (not frozen at 2.374605)",
+        d126.quantum_defect
+    );
+    let f160 = sr.level(160, 3, 0, 3.0).unwrap();
+    let d164 = sr.level(164, 2, 0, 2.0).unwrap();
+    let freq_mhz = (d164.energy_cm - f160.energy_cm) * CM_TO_GHZ * 1000.0;
+    assert!(
+        (freq_mhz - 2704.0).abs() < 3.0,
+        "88Sr 160_1F3 -> 164_1D2 = {freq_mhz:.2} MHz, expected 2704(1) MHz"
+    );
+}
+
+#[test]
+fn test_yb174_high_n_continuation_continuity() {
+    let yb = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
+    let cases = [
+        ("1S0", 0usize, 0usize, 0.0_f64, 88usize),
+        ("3S1", 0, 1, 1.0, 120),
+        ("3P0", 1, 1, 0.0, 90),
+        ("3P1", 1, 1, 1.0, 80),
+        ("1P1", 1, 0, 1.0, 80),
+        ("3P2", 1, 1, 2.0, 90),
+        ("3D1", 2, 1, 1.0, 120),
+        ("1D2", 2, 0, 2.0, 78),
+        ("3D2", 2, 1, 2.0, 78),
+        ("3D3", 2, 1, 3.0, 120),
+    ];
+    for (name, l, s, j, n_edge) in cases {
+        let lo = yb.level(n_edge, l, s, j).unwrap();
+        let hi = yb.level(n_edge + 1, l, s, j).unwrap();
+        let dmu = (hi.quantum_defect - lo.quantum_defect).abs();
+        assert!(
+            hi.energy_cm > lo.energy_cm && dmu < 0.01,
+            "174Yb {name} discontinuity at n={n_edge}->{}: mu {:.6} -> {:.6} (dmu={dmu:.6})",
+            n_edge + 1,
+            lo.quantum_defect,
+            hi.quantum_defect
+        );
+    }
+}
+
+#[test]
+fn test_divalent_ground_pair_input_validation_and_uncertainty() {
+    let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+    assert!(sr.compute_ground_pair_interaction(&sr, 0.0, 5.0, 2, 1.0).is_err());
+    assert!(sr.compute_ground_pair_interaction(&sr, 5.0, 2.0, 2, 1.0).is_err());
+    assert!(sr.compute_ground_pair_interaction(&sr, 1.0, 5.0, 2, 0.0).is_err());
+
+    let mock = crate::pair::PairInteractionResult {
+        methods: vec![Method::CiRpa, Method::CasimirPolder],
+        field_methods: Default::default(),
+        species: "88Sr".into(),
+        state: "5_1S0".into(),
+        mj: 0.0,
+        species2: "88Sr".into(),
+        state2: "5_1S0".into(),
+        mj2: 0.0,
+        theta_deg: 0.0,
+        phi_deg: None,
+        e_field_v_cm: 0.0,
+        b_field_gauss: 0.0,
+        e_vec_v_cm: None,
+        b_vec_gauss: None,
+        multipole_order: 3,
+        single_atom_shift_a_mhz: 0.0,
+        single_atom_shift_b_mhz: 0.0,
+        asymptotic_field_shift_mhz: 0.0,
+        c5_ghz_um5: 0.0,
+        c6_ghz_um6: -1.0e-12,
+        c6_au: Some(3100.0),
+        c8_ghz_um8: 0.0,
+        forster_cancellation_factor: 1.0,
+        blockade_radius_um: 0.01,
+        le_roy_radius_um: 0.002,
+        omega_mhz: 1.0,
+        basis_size: 100,
+        top_forster_channels: Vec::new(),
+        curve: Vec::new(),
+        spaghetti_spectrum: Vec::new(),
+        short_range_warnings: Vec::new(),
+        truncation_est_c6_ghz_um6: None,
+        truncation_est_rel: None,
+    };
+    let unc = crate::uncertainty::divalent_pair_ext_unc(&mock, false);
+    assert!(unc.basis.contains("Casimir-Polder"), "unexpected basis: {}", unc.basis);
+    assert!(!unc.basis.contains("MQDT"), "must not misattribute MQDT basis: {}", unc.basis);
+    assert!((unc.c6_rel_unc - 0.03).abs() < 1e-12);
 }

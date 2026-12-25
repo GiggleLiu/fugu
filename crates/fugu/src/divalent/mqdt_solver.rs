@@ -812,3 +812,192 @@ pub(super) fn solve_coupled_d2(
     }
     (m1, m3)
 }
+
+/// Evaluate an exact local root of a single-series MQDT model at `n > last.n` instead of freezing
+/// the quantum defect at `nu_max = 80`.
+pub(super) fn solve_single_series_high_n(
+    ip: f64,
+    rmu: f64,
+    use_eip: bool,
+    ser: &MqdtSingleSeriesData,
+    n: usize,
+    last: &DivalentLevel,
+) -> Option<DivalentLevel> {
+    if n <= last.n {
+        return None;
+    }
+    let mu_int = last.quantum_defect.floor();
+    let mu_hint_frac = last.quantum_defect - mu_int;
+    let mut nu_est = (n as f64 - last.quantum_defect).max(last.nu + 0.5);
+    for _ in 0..8 {
+        let e_cm = ip - rmu / (nu_est * nu_est);
+        let (keff, _, _, _) = eval_single_keff(ip, rmu, use_eip, ser, e_cm, nu_est);
+        let mu_frac = (keff.atan() / PI).rem_euclid(1.0);
+        let dmu = wrap_half(mu_frac - mu_hint_frac);
+        let next = n as f64 - (mu_int + mu_hint_frac + dmu);
+        if (next - nu_est).abs() < 1.0e-9 {
+            nu_est = next;
+            break;
+        }
+        nu_est = 0.5 * (nu_est + next);
+    }
+    let lo = (nu_est - 0.15).max(last.nu + 0.5);
+    let hi = nu_est + 0.15;
+    if hi <= lo {
+        return None;
+    }
+    let f_ex = |nu_v: f64| -> f64 {
+        let ev = ip - rmu / (nu_v * nu_v);
+        let (ke, _, _, _) = eval_single_keff(ip, rmu, use_eip, ser, ev, nu_v);
+        (PI * (nu_v + ke.atan() / PI)).sin()
+    };
+    let mut a = lo;
+    let mut b = hi;
+    let fa = f_ex(a);
+    let fb = f_ex(b);
+    if fa * fb > 0.0 {
+        let n_sub = 24usize;
+        let step = (hi - lo) / (n_sub as f64);
+        let mut found = false;
+        let mut prev_x = lo;
+        let mut prev_f = fa;
+        for i in 1..=n_sub {
+            let x = lo + step * (i as f64);
+            let fx = f_ex(x);
+            if prev_f * fx <= 0.0 {
+                a = prev_x;
+                b = x;
+                found = true;
+                break;
+            }
+            prev_x = x;
+            prev_f = fx;
+        }
+        if !found {
+            return None;
+        }
+    }
+    let nu_r = brentq(f_ex, a, b, 1.0e-12);
+    if !nu_r.is_finite() || f_ex(nu_r).abs() > 1.0e-4 {
+        return None;
+    }
+    let e_r = ip - rmu / (nu_r * nu_r);
+    let (_, zo2, zc2, zc_amps) = eval_single_keff(ip, rmu, use_eip, ser, e_r, nu_r);
+    let a_open = zo2.max(0.0).sqrt();
+    let (a_s0, a_s1) = if ser.s == 0 { (a_open, 0.0) } else { (0.0, a_open) };
+    let gj = if ser.j <= 0.0 { 0.0 } else { lande_gj_ls(ser.l, ser.s as f64, ser.j) };
+    Some(DivalentLevel {
+        methods: vec![Method::TwoElectronMqdt],
+        n,
+        l: ser.l,
+        s: ser.s,
+        j: ser.j,
+        energy_cm: e_r,
+        binding_energy_cm: ip - e_r,
+        nu: nu_r,
+        quantum_defect: (n as f64) - nu_r,
+        open_channel_fraction: zo2,
+        closed_channel_fractions: zc2,
+        closed_channel_amps: zc_amps,
+        ls_singlet_amp: a_s0,
+        ls_triplet_amp: a_s1,
+        lande_gj: gj,
+        field_methods: Default::default(),
+    })
+}
+
+/// Evaluate an exact local root of the coupled `1D2/3D2` MQDT model at `n > last.n` instead of
+/// freezing the quantum defect at `nu_max = 80`.
+pub(super) fn solve_coupled_d2_high_n(
+    ip: f64,
+    rmu: f64,
+    cd: &MqdtCoupledD2Data,
+    n: usize,
+    s: usize,
+    last: &DivalentLevel,
+) -> Option<DivalentLevel> {
+    if n <= last.n {
+        return None;
+    }
+    let mu_int = last.quantum_defect.floor();
+    let mu_hint_frac = last.quantum_defect - mu_int;
+    let pick_mu = |nu_v: f64| -> f64 {
+        let ev = ip - rmu / (nu_v * nu_v);
+        let (kv, _, _, _) = eval_k_coupled_d2(ip, rmu, cd, ev);
+        let (wv, _) = eigh_2x2(kv);
+        let m0 = wv[0].atan() / PI;
+        let m1 = wv[1].atan() / PI;
+        if wrap_half(m0 - mu_hint_frac).abs() <= wrap_half(m1 - mu_hint_frac).abs() {
+            m0
+        } else {
+            m1
+        }
+    };
+    let mut nu_est = (n as f64 - last.quantum_defect).max(last.nu + 0.5);
+    for _ in 0..10 {
+        let m_sel = pick_mu(nu_est);
+        let dmu = wrap_half(m_sel - mu_hint_frac);
+        let next = n as f64 - (mu_int + mu_hint_frac + dmu);
+        if (next - nu_est).abs() < 1.0e-9 {
+            nu_est = next;
+            break;
+        }
+        nu_est = 0.5 * (nu_est + next);
+    }
+    let lo = (nu_est - 0.15).max(last.nu + 0.5);
+    let hi = nu_est + 0.15;
+    if hi <= lo {
+        return None;
+    }
+    let f_ex = |nu_v: f64| -> f64 { (PI * (nu_v + pick_mu(nu_v))).sin() };
+    let mut a = lo;
+    let mut b = hi;
+    let fa = f_ex(a);
+    let fb = f_ex(b);
+    if fa * fb > 0.0 {
+        let n_sub = 24usize;
+        let step = (hi - lo) / (n_sub as f64);
+        let mut found = false;
+        let mut prev_x = lo;
+        let mut prev_f = fa;
+        for i in 1..=n_sub {
+            let x = lo + step * (i as f64);
+            let fx = f_ex(x);
+            if prev_f * fx <= 0.0 {
+                a = prev_x;
+                b = x;
+                found = true;
+                break;
+            }
+            prev_x = x;
+            prev_f = fx;
+        }
+        if !found {
+            return None;
+        }
+    }
+    let nu_r = brentq(f_ex, a, b, 1.0e-12);
+    if !nu_r.is_finite() || f_ex(nu_r).abs() > 1.0e-4 {
+        return None;
+    }
+    let e_r = ip - rmu / (nu_r * nu_r);
+    let (zo2, zc2, zc_amps, a_1d2, a_3d2, lande_gj) = coupled_d2_channel_state(ip, rmu, cd, nu_r);
+    Some(DivalentLevel {
+        methods: vec![Method::TwoElectronMqdt],
+        n,
+        l: 2,
+        s,
+        j: 2.0,
+        energy_cm: e_r,
+        binding_energy_cm: ip - e_r,
+        nu: nu_r,
+        quantum_defect: (n as f64) - nu_r,
+        open_channel_fraction: zo2,
+        closed_channel_fractions: zc2,
+        closed_channel_amps: zc_amps,
+        ls_singlet_amp: a_1d2,
+        ls_triplet_amp: a_3d2,
+        lande_gj,
+        field_methods: Default::default(),
+    })
+}

@@ -317,16 +317,31 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
             } else {
                 parse_field_state("pair", &state_str, &data2)?
             };
-            let is_isotropic_ground_ss = data1.is_one_valence()
-                && data2.is_one_valence()
-                && sp1.l == 0
-                && sp1.n == data1.ground_valence_n()
-                && sp2_parsed.l == 0
-                && sp2_parsed.n == data2.ground_valence_n()
-                && geom_3d.e_mag_v_cm() < 1.0e-12
+            let is_zero_field = geom_3d.e_mag_v_cm() < 1.0e-12
                 && geom_3d.b_mag_gauss() < 1.0e-12
                 && e_field.abs() < 1.0e-12
                 && b_field.abs() < 1.0e-12;
+            let is_divalent_ground_ss = !data1.is_one_valence()
+                && !data2.is_one_valence()
+                && sp1.l == 0
+                && sp1.s == 0.0
+                && sp1.j == 0.0
+                && sp1.n == data1.ground_valence_n()
+                && sp2_parsed.l == 0
+                && sp2_parsed.s == 0.0
+                && sp2_parsed.j == 0.0
+                && sp2_parsed.n == data2.ground_valence_n()
+                && sp1.f.is_none()
+                && sp2_parsed.f.is_none()
+                && is_zero_field;
+            let is_isotropic_ground_ss = is_divalent_ground_ss
+                || (data1.is_one_valence()
+                    && data2.is_one_valence()
+                    && sp1.l == 0
+                    && sp1.n == data1.ground_valence_n()
+                    && sp2_parsed.l == 0
+                    && sp2_parsed.n == data2.ground_valence_n()
+                    && is_zero_field);
             let is_hetero_species = data1.species != data2.species;
             let use_pair_3d = !is_isotropic_ground_ss
                 && (is_non_collinear
@@ -341,7 +356,42 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 require_rydberg_pair_state(&data1, &sp1)?;
                 require_rydberg_pair_state(&data2, &sp2_parsed)?;
             }
-            if use_pair_3d {
+            if is_divalent_ground_ss {
+                for (name, val) in [("--mj", mj), ("--mj2", mj2)] {
+                    if let Some(m) = *val {
+                        ensure!(
+                            m.is_finite() && m.abs() <= 1.0e-9,
+                            "invalid magnetic projection {name}={m} for J=0 ground state"
+                        );
+                    }
+                }
+                let atom1 = DivalentAtom::new(data1)?.with_cache_dir(cache.clone());
+                let atom2 = if data2.species == atom1.data.species {
+                    None
+                } else {
+                    Some(DivalentAtom::new(data2)?.with_cache_dir(cache.clone()))
+                };
+                let res = atom1.compute_ground_pair_interaction(
+                    atom2.as_ref().unwrap_or(&atom1),
+                    *r_min,
+                    *r_max,
+                    *steps,
+                    *omega_mhz,
+                )?;
+                let unc = divalent_pair_ext_unc(&res, false);
+                if cli.json {
+                    print_pair_json(res, unc)?;
+                } else {
+                    println!(
+                        "Pair interaction |{} {}, {} {}⟩  (ground Casimir-Polder)",
+                        res.species, res.state, res.species2, res.state2
+                    );
+                    println!(
+                        "──────────────────────────────────────────────────────────────────────"
+                    );
+                    print_pair_common_metrics(&res, &unc, true);
+                }
+            } else if use_pair_3d {
                 let sp2 = sp2_parsed;
                 let order = (*multipole_order).clamp(3, 5);
                 let need_d2 = order >= 4 || geom_3d.b_mag_gauss() > 1.0e-12;

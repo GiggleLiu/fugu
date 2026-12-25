@@ -412,7 +412,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
                 && args.e_field_v_m.is_none(),
             &[label1, label2],
         )?;
-        return resolved_frequency(cli, data, label1, label2, args.bound_qed);
+        return resolved_frequency(cli, data, dataset, label1, label2, args.bound_qed);
     }
 
     let parsed = if args.isotope_shift_only {
@@ -689,12 +689,14 @@ fn print_normal_mass_shift(
 fn resolved_frequency(
     cli: &Cli,
     data: AtomData,
+    dataset: Option<&IsotopeShiftData>,
     label1: &str,
     label2: &str,
     bound_qed: bool,
 ) -> Result<()> {
     let s1 = StateSpec::parse_for_atom(label1, &data)?;
     let s2 = StateSpec::parse_for_atom(label2, &data)?;
+    let mut extra_uncertainty_note: Option<&'static str> = None;
     let (
         frequency,
         sigma,
@@ -773,35 +775,159 @@ fn resolved_frequency(
             qdt_map,
         )
     } else {
-        let hf = HyperfineMqdtAtom::new(data.clone())?;
-        let level = |state: &StateSpec| -> Result<(f64, f64, Vec<Method>)> {
-            if state.f.is_some() {
-                let lv = hf.level_resolved(state)?;
-                Ok((lv.energy_cm, hyperfine_level_unc(&lv).binding_energy_ghz_unc, lv.methods))
-            } else {
-                let atom = DivalentAtom::new(data.clone())?;
-                let lv = atom.level(state.n, state.l, state.s.round() as usize, state.j)?;
-                Ok((
-                    lv.energy_cm,
-                    divalent_level_unc(&atom.data, &lv).binding_energy_ghz_unc,
-                    lv.methods,
-                ))
-            }
+        let cache = crate::cache_dir_for(cli);
+        let div = DivalentAtom::new(data.clone())?.with_cache_dir(cache.clone());
+        let is_low_n = |st: &StateSpec| {
+            st.nu_target.is_none()
+                && div.has_low_n_catalog_level(&fugu::DivalentLevel {
+                    methods: Vec::new(),
+                    n: st.n,
+                    l: st.l,
+                    s: st.s.round() as usize,
+                    j: st.j,
+                    energy_cm: 0.0,
+                    binding_energy_cm: 0.0,
+                    nu: 0.0,
+                    quantum_defect: 0.0,
+                    open_channel_fraction: 1.0,
+                    closed_channel_fractions: Vec::new(),
+                    closed_channel_amps: Vec::new(),
+                    ls_singlet_amp: 0.0,
+                    ls_triplet_amp: 0.0,
+                    lande_gj: 0.0,
+                    field_methods: Default::default(),
+                })
         };
-        let (energy1, sigma1, method1) = level(&s1)?;
-        let (energy2, sigma2, method2) = level(&s2)?;
-        (
-            (energy2 - energy1).abs() * CM_TO_GHZ,
-            Some(sigma1.hypot(sigma2)),
-            Method::combine(&method1, &method2),
-            None,
-            None,
-            None,
-            None,
-        )
+        if is_low_n(&s1) && is_low_n(&s2) {
+            let i_nuc = data.nuclear_spin_i.value;
+            let validate_f = |st: &StateSpec| -> Result<()> {
+                if let Some(f) = st.f {
+                    ensure!(
+                        i_nuc > 0.0,
+                        "hyperfine state {} requires nonzero nuclear spin for {}",
+                        st.display_label(),
+                        data.species
+                    );
+                    ensure!(
+                        f >= (i_nuc - st.j).abs() - 1.0e-9
+                            && f <= i_nuc + st.j + 1.0e-9
+                            && ((i_nuc + st.j - f) - (i_nuc + st.j - f).round()).abs() < 1.0e-6,
+                        "invalid hyperfine angular momentum F={f} for J={} and I={i_nuc}",
+                        st.j
+                    );
+                }
+                Ok(())
+            };
+            validate_f(&s1)?;
+            validate_f(&s2)?;
+            let elec_label = |st: &StateSpec| {
+                format!(
+                    "{}_{}{}{}",
+                    st.n,
+                    (2.0 * st.s).round() as usize + 1,
+                    fugu::constants::l_letter(st.l),
+                    st.j.round() as i32
+                )
+            };
+            let (e1_lbl, e2_lbl) = (elec_label(&s1), elec_label(&s2));
+            let same_electronic = e1_lbl == e2_lbl;
+            let correction = (!same_electronic).then_some(dataset).flatten().and_then(|ds| {
+                prediction(&data, ds, (&e1_lbl, &e2_lbl), None, &cli.holdout)
+                    .ok()
+                    .and_then(|(_, corr)| corr)
+            });
+            let base_div = match &correction {
+                Some(corr) => DivalentAtom::new(corr.atom.clone())?.with_cache_dir(cache.clone()),
+                None => div,
+            };
+            let lv1 = base_div.level(s1.n, s1.l, s1.s.round() as usize, s1.j)?;
+            let lv2 = base_div.level(s2.n, s2.l, s2.s.round() as usize, s2.j)?;
+            let mut methods = Method::combine(&lv1.methods, &lv2.methods);
+            let (mut signed_freq_ghz, mut centroid_sigma_ghz) = if same_electronic {
+                (0.0, 0.0)
+            } else {
+                let s = divalent_level_unc(&base_div.data, &lv1)
+                    .binding_energy_ghz_unc
+                    .hypot(divalent_level_unc(&base_div.data, &lv2).binding_energy_ghz_unc);
+                ((lv2.energy_cm - lv1.energy_cm) * CM_TO_GHZ, s)
+            };
+            if let Some(corr) = &correction {
+                signed_freq_ghz += corr.mhz * 1.0e-3;
+                centroid_sigma_ghz = centroid_sigma_ghz.hypot(corr.sigma_mhz * 1.0e-3);
+                Method::extend(&mut methods, [Method::IsotopeFit]);
+            }
+            let mut hfs_shift_mhz = |st: &StateSpec, label: &str| -> Result<f64> {
+                let Some(f) = st.f else { return Ok(0.0) };
+                if st.j <= 0.0 {
+                    return Ok(0.0);
+                }
+                ensure!(
+                    cli.atom_file.is_none() && cli.ab_initio_z.is_none(),
+                    "low-n divalent hyperfine A/B shifts do not support --atom-file or --ab-initio-z"
+                );
+                let hfs = fugu::hyperfine_a::hyperfine_a_with_cache(
+                    &data.species,
+                    label,
+                    cache.as_deref(),
+                )
+                .map_err(anyhow::Error::msg)?;
+                Method::extend(&mut methods, hfs.methods);
+                let k = f * (f + 1.0) - i_nuc * (i_nuc + 1.0) - st.j * (st.j + 1.0);
+                let mut shift = 0.5 * hfs.a_mhz * k;
+                if let Some(b_mhz) = hfs.b_mhz {
+                    if st.j >= 1.0 && i_nuc >= 1.0 {
+                        shift += b_mhz
+                            * (1.5 * k * (k + 1.0)
+                                - 2.0 * i_nuc * (i_nuc + 1.0) * st.j * (st.j + 1.0))
+                            / (2.0 * i_nuc * (2.0 * i_nuc - 1.0) * 2.0 * st.j * (2.0 * st.j - 1.0));
+                    }
+                }
+                Ok(shift)
+            };
+            let sh1 = hfs_shift_mhz(&s1, &e1_lbl)?;
+            let sh2 = hfs_shift_mhz(&s2, &e2_lbl)?;
+            signed_freq_ghz += (sh2 - sh1) * 1.0e-3;
+            let has_hfs_shift = (s1.f.is_some() && s1.j > 0.0) || (s2.f.is_some() && s2.j > 0.0);
+            let sigma = if has_hfs_shift {
+                extra_uncertainty_note =
+                    Some("DEA-EOM-CCSD hyperfine A/B uncertainty is unquantified");
+                None
+            } else {
+                Some(centroid_sigma_ghz)
+            };
+            (signed_freq_ghz.abs(), sigma, methods, None, None, None, None)
+        } else {
+            let hf = HyperfineMqdtAtom::new(data.clone())?;
+            let level = |state: &StateSpec| -> Result<(f64, f64, Vec<Method>)> {
+                if state.f.is_some() {
+                    let lv = hf.level_resolved(state)?;
+                    Ok((lv.energy_cm, hyperfine_level_unc(&lv).binding_energy_ghz_unc, lv.methods))
+                } else {
+                    let lv = div.level(state.n, state.l, state.s.round() as usize, state.j)?;
+                    Ok((
+                        lv.energy_cm,
+                        divalent_level_unc(&div.data, &lv).binding_energy_ghz_unc,
+                        lv.methods,
+                    ))
+                }
+            };
+            let (energy1, sigma1, method1) = level(&s1)?;
+            let (energy2, sigma2, method2) = level(&s2)?;
+            (
+                (energy2 - energy1).abs() * CM_TO_GHZ,
+                Some(sigma1.hypot(sigma2)),
+                Method::combine(&method1, &method2),
+                None,
+                None,
+                None,
+                None,
+            )
+        }
     };
     let wavelength = (frequency > 0.0).then(|| omega_au_to_wavelength_nm(frequency / HA_TO_GHZ));
-    let uncertainty_note = bound_qed.then_some(fugu::alkali::HydrogenSpectrum::BoundQed.limits());
+    let uncertainty_note = bound_qed
+        .then_some(fugu::alkali::HydrogenSpectrum::BoundQed.limits())
+        .or(extra_uncertainty_note);
     if cli.json {
         let mut out = serde_json::json!({
             "species": data.species,

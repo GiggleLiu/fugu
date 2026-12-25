@@ -19,6 +19,7 @@ fn write_ci_fixture(cache: &Path, z: u32, clock: bool, magic: bool) {
         "e_1p1_cm": 20_000.0,
         "d_1s0_1p1_au": oscillator,
         "osc_1s0": [{"de_au": 0.1, "d_au": oscillator}],
+        "imag_pol_1s0_au": vec![0.0; fugu::ci_rpa::DIVALENT_C6_GRID_N],
     });
     if clock {
         ci["alpha0_3p0_au"] = json!(12.0);
@@ -28,7 +29,7 @@ fn write_ci_fixture(cache: &Path, z: u32, clock: bool, magic: bool) {
             ci["magic_wavelength_zero_shot_nm"] = json!(810.0);
         }
     }
-    let name = format!("ci_rpa_v1_z{}_m{}_zs.json", 1000 * z, usize::from(clock));
+    let name = format!("ci_rpa_v2_z{}_m{}_zs.json", 1000 * z, usize::from(clock));
     std::fs::write(cache.join(name), serde_json::to_vec(&ci).unwrap()).unwrap();
 }
 
@@ -199,9 +200,12 @@ fn test_dea_low_n_lifetime_reports_no_sigma_and_never_brackets() {
             },
         ],
         amplitudes: vec![(0, 1, 0.150)],
+        e2_amplitudes: Vec::new(),
+        m1_amplitudes: Vec::new(),
+        clock_quench_couplings: Vec::new(),
         basis_spread_rel: None,
     };
-    let name = format!("divalent_low_n_e1_v11_z38_a88_{hash:016x}.json");
+    let name = format!("divalent_low_n_e1_v14_z38_a88_{hash:016x}.json");
     std::fs::write(cache.join(name), serde_json::to_vec(&table).unwrap()).unwrap();
 
     let refs = RefTable::embedded().unwrap();

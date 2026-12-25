@@ -206,9 +206,19 @@ pub(super) struct EaCoreFieldResponse {
 
 impl EaCoreFieldResponse {
     pub(super) fn new(scalar: &Sector<'_>, sector: &Sector<'_>, reduced: &[f64]) -> Result<Self> {
+        Self::new_from_basis(&scalar.basis, sector, reduced, 1e-13, None)
+    }
+
+    pub(super) fn new_from_basis(
+        scalar_basis: &Basis,
+        sector: &Sector<'_>,
+        reduced: &[f64],
+        tol: f64,
+        subspace: Option<&mut solver::ShiftedSubspace>,
+    ) -> Result<Self> {
         let drive = timed!(
             "core field drive",
-            core_drive_from_basis(&sector.hbar, &scalar.basis, sector, reduced)
+            core_drive_from_basis(&sector.hbar, scalar_basis, sector, reduced)
         );
         let rhs: Vec<_> = drive.iter().map(|v| -v).collect();
         let x = timed!(
@@ -217,16 +227,19 @@ impl EaCoreFieldResponse {
                 &sector.basis.diagonal,
                 &rhs,
                 0.0,
-                1e-13,
+                tol,
                 32,
                 |v| sector.apply(v),
-                None,
+                subspace,
             )?
         );
         let residual =
             sector.apply(&x).iter().zip(&drive).map(|(v, d)| (v + d).abs()).fold(0., f64::max);
         let scale = rhs.iter().map(|v| v.abs()).fold(1., f64::max);
-        ensure!(residual <= 2e-12 * scale, "EA core-field residual {residual:e} Ha");
+        ensure!(
+            residual <= (20.0 * tol).max(2e-12) * scale,
+            "EA core-field residual {residual:e} Ha"
+        );
         Ok(Self { rank: sector.basis.k, x })
     }
 
@@ -238,14 +251,13 @@ impl EaCoreFieldResponse {
         &self,
         state: &EaHamiltonian<'_>,
         root: &EaRoot,
-        scalar: &Sector<'_>,
         reduced: &[f64],
         triples: Option<&super::triples::EaTriplesRelaxation>,
     ) -> Result<(f64, f64, f64)> {
         let op = EaTensor::new(state, state, self.rank, reduced)?;
         let fixed = timed!("moment fixed", op.moment(&root.left, &root.right));
         let direct = if let Some(rel) = triples {
-            let z_dressed = dipole::dressed(scalar.space(), scalar.core(), reduced);
+            let z_dressed = dipole::dressed(state.hbar.cs, state.hbar.core, reduced);
             (1.0 - rel.norm_3) * fixed
                 + op.moment(&rel.delta_l, &root.right)
                 + op.moment(&root.left, &rel.delta_r)
@@ -261,12 +273,11 @@ impl EaCoreFieldResponse {
         &self,
         state: &EaHamiltonian<'_>,
         root: &EaRoot,
-        scalar: &Sector<'_>,
         reduced: &[f64],
         gradient: &[f64],
         triples: Option<&super::triples::EaTriplesRelaxation>,
     ) -> Result<(f64, f64)> {
-        let (fixed, direct, factor) = self.direct_moment(state, root, scalar, reduced, triples)?;
+        let (fixed, direct, factor) = self.direct_moment(state, root, reduced, triples)?;
         Ok((fixed, direct + solver::dot(gradient, &self.x) / factor))
     }
 
@@ -276,12 +287,11 @@ impl EaCoreFieldResponse {
         state: &EaHamiltonian<'_>,
         root: &EaRoot,
         sector: &Sector<'_>,
-        scalar: &Sector<'_>,
         vertices: Arc<EaHRows>,
         reduced: &[f64],
         triples: Option<&super::triples::EaTriplesRelaxation>,
     ) -> Result<(f64, f64)> {
-        let (fixed, direct, factor) = self.direct_moment(state, root, scalar, reduced, triples)?;
+        let (fixed, direct, factor) = self.direct_moment(state, root, reduced, triples)?;
         let relax = if let Some(rel) = triples {
             let scale = 1.0 - rel.norm_3;
             let bra_eff: Vec<f64> =

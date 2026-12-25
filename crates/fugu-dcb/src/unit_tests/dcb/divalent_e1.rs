@@ -405,3 +405,153 @@ fn test_low_n_e1_table_preserves_legacy_method_provenance() {
     let roundtrip: LowNE1Table = serde_json::from_value(dea_cli).unwrap();
     assert_eq!(roundtrip.method(), crate::Method::DeaEomCcsd);
 }
+
+#[test]
+fn test_clock_quench_biorthogonal_two_intermediate_states() {
+    let make_state = |label: &str, j: usize, parity: usize, e_cm: f64| LowNState {
+        label: Some(label.to_string()),
+        j,
+        parity,
+        root: 0,
+        e_ci_cm: e_cm,
+        e_ref_cm: Some(e_cm),
+        dominant_l: (0, parity),
+        dominant_weight: 0.9,
+        g_j: Some(0.0),
+    };
+    let e_clock = 17_288.439;
+    let e_k1 = 17_992.007;
+    let e_k2 = 25_068.222;
+    let c1 = ClockQuenchCoupling {
+        clock_idx: 1,
+        ground_idx: 0,
+        k_idx: 2,
+        d_gk: 0.6,
+        d_kg: -2.4,
+        t_kc: 1.5,
+        t_ck: -0.375,
+    };
+    let c2 = ClockQuenchCoupling {
+        clock_idx: 1,
+        ground_idx: 0,
+        k_idx: 3,
+        d_gk: -4.0,
+        d_kg: 1.0,
+        t_kc: 0.2,
+        t_ck: -0.8,
+    };
+    let table = LowNE1Table {
+        z: 70,
+        mass_number: 171,
+        method: crate::Method::DeaEomCcsd,
+        config: LowNE1Config::default(),
+        states: vec![
+            make_state("6_1S0", 0, 0, 0.0),
+            make_state("6_3P0", 0, 1, e_clock),
+            make_state("6_3P1", 1, 1, e_k1),
+            make_state("6_1P1", 1, 1, e_k2),
+        ],
+        amplitudes: Vec::new(),
+        e2_amplitudes: Vec::new(),
+        m1_amplitudes: Vec::new(),
+        clock_quench_couplings: vec![c1, c2],
+        basis_spread_rel: None,
+    };
+    let spin_i = 0.5_f64;
+    let mu_n = 0.49367_f64;
+    let g_i = mu_n / spin_i;
+    let h_pref = (spin_i * (spin_i + 1.0) / 3.0).sqrt()
+        * (0.5 * crate::constants::ALPHA_FS * crate::constants::M_E_OVER_M_P)
+        * g_i;
+    let d1 = (e_clock - e_k1) / HA_TO_CM;
+    let d2 = (e_clock - e_k2) / HA_TO_CM;
+    let d_right = c1.d_gk * (h_pref * c1.t_kc) / d1 + c2.d_gk * (h_pref * c2.t_kc) / d2;
+    let d_left = (h_pref * c1.t_ck) * c1.d_kg / d1 + (h_pref * c2.t_ck) * c2.d_kg / d2;
+    let omega = e_clock / HA_TO_CM;
+    let expected = crate::constants::e1_rate_prefactor(1.0) * omega.powi(3) * (d_right * d_left);
+    let geom_mean_wrong = crate::constants::e1_rate_prefactor(1.0)
+        * omega.powi(3)
+        * ((c1.d_gk * c1.d_kg * c1.t_kc * c1.t_ck).abs().powf(0.25) * h_pref / d1.abs()
+            + (c2.d_gk * c2.d_kg * c2.t_kc * c2.t_ck).abs().powf(0.25) * h_pref / d2.abs())
+        .powi(2);
+    assert!((expected - geom_mean_wrong).abs() / expected > 1e-2);
+
+    let got = table.hyperfine_induced_clock_rate_s_inv("6_3P0", "6_1S0", spin_i, mu_n).unwrap();
+    assert!((got - expected).abs() / expected < 1e-13, "got={got:.12e} expected={expected:.12e}");
+
+    // Gauge invariance under independent biorthogonal rescaling of g, c, k1, k2.
+    let (sg, sc, sk1, sk2) = (3.7_f64, 0.42_f64, 2.3_f64, 5.1_f64);
+    let mut rescaled = table.clone();
+    rescaled.clock_quench_couplings[0] = ClockQuenchCoupling {
+        d_gk: c1.d_gk * sk1 / sg,
+        d_kg: c1.d_kg * sg / sk1,
+        t_kc: c1.t_kc * sc / sk1,
+        t_ck: c1.t_ck * sk1 / sc,
+        ..c1
+    };
+    rescaled.clock_quench_couplings[1] = ClockQuenchCoupling {
+        d_gk: c2.d_gk * sk2 / sg,
+        d_kg: c2.d_kg * sg / sk2,
+        t_kc: c2.t_kc * sc / sk2,
+        t_ck: c2.t_ck * sk2 / sc,
+        ..c2
+    };
+    let got_rescaled =
+        rescaled.hyperfine_induced_clock_rate_s_inv("6_3P0", "6_1S0", spin_i, mu_n).unwrap();
+    assert!((got_rescaled - expected).abs() / expected < 1e-13);
+
+    // Out-of-bounds k_idx must not panic; negative strength must return None.
+    let mut bad = table.clone();
+    bad.clock_quench_couplings = vec![ClockQuenchCoupling { k_idx: 99, ..c1 }];
+    assert!(bad.hyperfine_induced_clock_rate_s_inv("6_3P0", "6_1S0", spin_i, mu_n).is_none());
+    let mut neg = table;
+    neg.clock_quench_couplings = vec![ClockQuenchCoupling { t_ck: -c1.t_ck, ..c1 }];
+    assert!(neg.hyperfine_induced_clock_rate_s_inv("6_3P0", "6_1S0", spin_i, mu_n).is_none());
+}
+
+#[test]
+fn test_low_n_e1_cache_rejects_invalid_e2_m1_and_clock_indices() {
+    let base = LowNE1Table {
+        z: 38,
+        mass_number: 88,
+        method: crate::Method::DeaEomCcsd,
+        config: LowNE1Config::default(),
+        states: vec![LowNState {
+            label: Some("5_1S0".into()),
+            j: 0,
+            parity: 0,
+            root: 0,
+            e_ci_cm: 0.0,
+            e_ref_cm: Some(0.0),
+            dominant_l: (0, 0),
+            dominant_weight: 0.95,
+            g_j: Some(0.0),
+        }],
+        amplitudes: Vec::new(),
+        e2_amplitudes: Vec::new(),
+        m1_amplitudes: Vec::new(),
+        clock_quench_couplings: Vec::new(),
+        basis_spread_rel: None,
+    };
+    assert!(low_n_e1_table_is_valid(&base, 38, 88));
+
+    let mut bad_e2 = base.clone();
+    bad_e2.e2_amplitudes.push((0, 5, 1.0));
+    assert!(!low_n_e1_table_is_valid(&bad_e2, 38, 88));
+
+    let mut bad_m1 = base.clone();
+    bad_m1.m1_amplitudes.push((0, 0, f64::NAN));
+    assert!(!low_n_e1_table_is_valid(&bad_m1, 38, 88));
+
+    let mut bad_q = base;
+    bad_q.clock_quench_couplings.push(ClockQuenchCoupling {
+        clock_idx: 0,
+        ground_idx: 0,
+        k_idx: 3,
+        d_gk: 1.0,
+        d_kg: -1.0,
+        t_kc: 1.0,
+        t_ck: -1.0,
+    });
+    assert!(!low_n_e1_table_is_valid(&bad_q, 38, 88));
+}
