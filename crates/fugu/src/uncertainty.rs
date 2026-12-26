@@ -187,6 +187,10 @@ pub struct TransitionUncertainty {
 pub const E1_UNCERTAINTY_UNAVAILABLE: &str =
     "uncertainty not available: no tested error model for this method";
 
+/// Explanation for an omitted calculated one-valence hyperfine transition uncertainty.
+pub const ONE_VALENCE_HFS_UNCERTAINTY_UNAVAILABLE: &str =
+    "calculated one-valence hyperfine A/B uncertainty is unquantified";
+
 impl TransitionUncertainty {
     /// Keep the frequency and wavelength estimates when the E1 source has no error model.
     pub fn with_divalent_e1_source(mut self, source: E1Source) -> Self {
@@ -754,15 +758,54 @@ pub fn alkali_transition_unc(
 }
 
 /// Uncertainty estimate for a single-photon E1 (optical/microwave) or E2 transition drive.
+/// Decompose one-valence binding-energy uncertainty (`cm^-1`) into its shared ionization-limit
+/// component and independent component so transitions between levels sharing `Ip_cm` cancel the
+/// common threshold offset rather than double-counting it.
+fn alkali_level_ip_and_indep_unc_cm(data: &AtomData, lv: &AlkaliLevel) -> (f64, f64) {
+    let u = alkali_level_unc(data, lv).binding_energy_cm_unc;
+    let ip_unc = data.ip_cm.uncertainty.unwrap_or(1.0e-3);
+    if lv.method == "calibrated_anchor" {
+        let n_g = data.n_base(0);
+        let lbl = format!("{}{}{}/2", lv.n, l_letter(lv.l), (2.0 * lv.j).round() as i32);
+        let has_supplied_u = data
+            .quantum_defects
+            .as_ref()
+            .and_then(|qd| qd.low_n_anchor_unc_cm.get(&lbl).copied())
+            .is_some_and(|s| s.is_finite() && s >= 0.0);
+        if (lv.n == n_g && lv.l == 0) || has_supplied_u {
+            let ip_share = ip_unc.min(u);
+            let indep = (u * u - ip_share * ip_share).max(0.0).sqrt();
+            return (ip_share, indep);
+        }
+    }
+    (0.0, u)
+}
+
+/// Covariance-aware 1-sigma electronic transition frequency uncertainty (`GHz`) between two
+/// one-valence levels, cancelling the shared `Ip_cm` uncertainty for anchored transitions and
+/// returning `0.0` for identical electronic states.
+pub fn alkali_transition_freq_unc_ghz(
+    data: &AtomData,
+    lv1: &AlkaliLevel,
+    lv2: &AlkaliLevel,
+) -> f64 {
+    if (lv1.n, lv1.l, lv1.j) == (lv2.n, lv2.l, lv2.j) {
+        return 0.0;
+    }
+    let (ip1, ind1) = alkali_level_ip_and_indep_unc_cm(data, lv1);
+    let (ip2, ind2) = alkali_level_ip_and_indep_unc_cm(data, lv2);
+    (ip1 - ip2).hypot(ind1).hypot(ind2) * CM_TO_GHZ
+}
+
 pub fn single_photon_drive_unc(
     atom: &AlkaliAtom,
     s1: (usize, usize, f64),
     s2: (usize, usize, f64),
     res: &SinglePhotonDriveResult,
 ) -> TransitionUncertainty {
-    let u1 = alkali_level_unc(&atom.data, &atom.level(s1.0, s1.1, s1.2));
-    let u2 = alkali_level_unc(&atom.data, &atom.level(s2.0, s2.1, s2.2));
-    let freq_unc = u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc);
+    let lv1 = atom.level(s1.0, s1.1, s1.2);
+    let lv2 = atom.level(s2.0, s2.1, s2.2);
+    let freq_unc = alkali_transition_freq_unc_ghz(&atom.data, &lv1, &lv2);
     let wl_unc = if res.frequency_ghz > 0.0 && res.wavelength_nm.is_finite() {
         res.wavelength_nm * (freq_unc / res.frequency_ghz)
     } else {

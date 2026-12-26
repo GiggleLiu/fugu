@@ -16,13 +16,13 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | li6.fine_structure_interval.2p.li2020 | 10052.7804 MHz | 0.00180000 | 10052.8 | 1.96231e-7 | 0.000109017 | info |  |  |
-| li6.transition_frequency.2s1_2-2p1_2.cog.li2020 | 446789596.1094 MHz | 0.000800000 | 4.46790e8 | -0.405240 | 506.551 | info | 13510505.43 | n/a |
-| li6.transition_frequency.2s1_2-2p3_2.cog.li2020 | 446799648.8898 MHz | 0.00160000 | 4.46800e8 | 0.0207687 | 12.9804 | info | 6819486.72 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815606727.71 MHz | 0.240000 | 8.15607e8 | 0.0192900 | 0.0803749 | info | 50981.96 | n/a |
+| li6.transition_frequency.2s1_2-2p1_2.cog.li2020 | 446789596.1094 MHz | 0.000800000 | 4.46790e8 | 0.00000 | 0.00000 | info | 13510505.43 | n/a |
+| li6.transition_frequency.2s1_2-2p3_2.cog.li2020 | 446799648.8898 MHz | 0.00160000 | 4.46800e8 | 2.38419e-7 | 0.000149012 | info | 6819486.72 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815606727.71 MHz | 0.240000 | 8.15607e8 | 0.00000 | 0.00000 | info | 50981.96 | n/a |
 | li7.fine_structure_interval.2p.brown2013 | 10053.31 MHz | 0.0170000 | 10053.3 | -1.49245e-5 | 0.000877911 | info |  |  |
-| li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.6481005 cm^-1 | 2.00000e-7 | 14903.6 | 4.38378e-6 | 21.9189 | info | 45830.40 | 90821.54 |
+| li7.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.6481005 cm^-1 | 2.00000e-7 | 14903.6 | 4.38377e-6 | 21.9189 | info | 45830.40 | 90821.54 |
 | li7.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446810183.163 MHz | 0.0160000 | 4.46810e8 | -5.96046e-8 | 3.72529e-6 | info | 23556.60 | 22539.80 |
-| li7.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815618181.57 MHz | 0.180000 | 8.15618e8 | 0.00000 | 0.00000 | info | 4343.40 | 4184.18 |
+| li7.transition_frequency.2s1_2-3s1_2.sanchez2009 | 815618181.57 MHz | 0.180000 | 8.15618e8 | 1.19209e-7 | 6.62274e-7 | info | 4343.40 | 4184.18 |
 
 ## differential_polarizability
 
@@ -185,30 +185,30 @@ N = 7, median r = 257.835, within 1: 0, within 3: 0, within 10: 0.
 
 ## isotope_shift
 
-N = 12, median r = 538.458, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
+N = 12, median r = 538.484, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 74.3243 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 74.3278 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011 | 10534.215 MHz | 0.0320000 | 10459.9 | -74.3395 | 2323.11 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011 | 10534.039 MHz | 0.0700000 | 10459.9 | -74.1635 | 1059.48 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011 | 10532.9 MHz | 0.600000 | 10459.9 | -73.0245 | 121.708 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011 | 10533.13 MHz | 0.150000 | 10459.9 | -73.2545 | 488.364 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011 | 10534.26 MHz | 0.130000 | 10459.9 | -74.3845 | 572.189 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p3_2.brown2013 | 10534.293 MHz | 0.0220000 | 10459.2 | -75.1020 | 3413.73 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013 | 10533.352 MHz | 0.0680000 | 10459.2 | -74.1610 | 1090.60 | info |  |  |
-| li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013 | 10534.194 MHz | 0.104000 | 10459.2 | -75.0030 | 721.183 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011 | 10533.5 MHz | 0.500000 | 10459.2 | -74.3090 | 148.618 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013 | 10534.357 MHz | 0.0290000 | 10459.2 | -75.1660 | 2591.93 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011 | 10534.9 MHz | 0.150000 | 10459.2 | -75.7090 | 504.727 | fail |  |  |
-| li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013 | 10533.59 MHz | 0.140000 | 10459.2 | -74.3990 | 531.421 | info |  |  |
-| li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011 | 11453734 kHz | 30.0000 | 1.14014e7 | -52286.1 | 1742.87 | info |  |  |
-| li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011 | 11453950 kHz | 130.000 | 1.14014e7 | -52502.1 | 403.862 | fail |  |  |
-| li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011 | 11453970 kHz | 34.0000 | 1.14014e7 | -52522.1 | 1544.77 | info |  |  |
-| li7.isotope_shift.2s1_2-3s1_2.sanchez2009 | 11453.85 MHz | 0.190000 | 11401.4 | -52.4021 | 275.800 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.das2007.via_noertershaeuser2011 | 10534.215 MHz | 0.0320000 | 10459.9 | -74.3443 | 2323.26 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.noble2006.via_noertershaeuser2011 | 10534.039 MHz | 0.0700000 | 10459.9 | -74.1683 | 1059.55 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.sansonetti1995.via_noertershaeuser2011 | 10532.9 MHz | 0.600000 | 10459.9 | -73.0293 | 121.716 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.scherf1996.via_noertershaeuser2011 | 10533.13 MHz | 0.150000 | 10459.9 | -73.2593 | 488.395 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p1_2.walls2003.via_noertershaeuser2011 | 10534.26 MHz | 0.130000 | 10459.9 | -74.3893 | 572.225 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.brown2013 | 10534.293 MHz | 0.0220000 | 10459.2 | -75.1043 | 3413.83 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.das2007.via_brown2013 | 10533.352 MHz | 0.0680000 | 10459.2 | -74.1633 | 1090.64 | info |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.noble2006.via_brown2013 | 10534.194 MHz | 0.104000 | 10459.2 | -75.0053 | 721.205 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.sansonetti1995.via_noertershaeuser2011 | 10533.5 MHz | 0.500000 | 10459.2 | -74.3113 | 148.623 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.sansonetti2011.via_brown2013 | 10534.357 MHz | 0.0290000 | 10459.2 | -75.1683 | 2592.01 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.scherf1996.via_noertershaeuser2011 | 10534.9 MHz | 0.150000 | 10459.2 | -75.7113 | 504.742 | fail |  |  |
+| li7.isotope_shift.2s1_2-2p3_2.walls2003.via_brown2013 | 10533.59 MHz | 0.140000 | 10459.2 | -74.4013 | 531.438 | info |  |  |
+| li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011 | 11453734 kHz | 30.0000 | 1.14014e7 | -52288.3 | 1742.94 | info |  |  |
+| li7.isotope_shift.2s1_2-3s1_2.gsi2003.via_noertershaeuser2011 | 11453950 kHz | 130.000 | 1.14014e7 | -52504.3 | 403.879 | fail |  |  |
+| li7.isotope_shift.2s1_2-3s1_2.noertershaeuser2011 | 11453970 kHz | 34.0000 | 1.14014e7 | -52524.3 | 1544.83 | info |  |  |
+| li7.isotope_shift.2s1_2-3s1_2.sanchez2009 | 11453.85 MHz | 0.190000 | 11401.4 | -52.4043 | 275.812 | fail |  |  |
 
 ## scalar_polarizability
 
@@ -231,17 +231,17 @@ N = 13, median r = 1.14333, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 6.08080e-10 | 13 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 6.08081e-10 | 13 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.296732 cm^-1 | 2.00000e-7 | 14903.3 | -8.49939e-6 | 42.4969 | info | 1802672.90 | n/a |
-| li6.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446799648.87 MHz | 0.0150000 | 4.46800e8 | 0.0405687 | 2.70458 | pass | 727413.24 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009 | 815606727.59 MHz | 0.180000 | 8.15607e8 | 0.139290 | 0.773833 | pass | 67976.62 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815606731 MHz | 3.00000 | 8.15607e8 | -3.27071 | 1.09024 | pass | 4077.46 | n/a |
-| li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815606726.6 MHz | 2.70000 | 8.15607e8 | 1.12929 | 0.418256 | pass | 4532.14 | n/a |
+| li6.transition_frequency.2s1_2-2p1_2.sansonetti2011.via_nasiri2023 | 14903.296732 cm^-1 | 2.00000e-7 | 14903.3 | 5.01798e-6 | 25.0899 | info | 1802672.90 | n/a |
+| li6.transition_frequency.2s1_2-2p3_2.cog.brown2013 | 446799648.87 MHz | 0.0150000 | 4.46800e8 | 0.0198002 | 1.32002 | pass | 727413.24 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.7li_plus_is.sanchez2009 | 815606727.59 MHz | 0.180000 | 8.15607e8 | 0.120000 | 0.666667 | pass | 67976.62 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.bushaw2003.via_sanchez2009 | 815606731 MHz | 3.00000 | 8.15607e8 | -3.29000 | 1.09667 | pass | 4077.46 | n/a |
+| li6.transition_frequency.2s1_2-3s1_2.i2line2004.via_sanchez2009 | 815606726.6 MHz | 2.70000 | 8.15607e8 | 1.11000 | 0.411111 | pass | 4532.14 | n/a |
 | li6.transition_frequency.2s1_2-3s1_2.radziemski1995.via_sanchez2009 | 27205.7129 cm^-1 | 0.00100000 | 27205.7 | -0.000882745 | 0.882745 | pass | 407.25 | n/a |
-| li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020 | 446789730.8424 MHz | 0.00230000 | 4.46790e8 | 0.271684 | 118.123 | fail |  |  |
+| li6.transition_frequency.2s1_2_f1_2-2p1_2_f1_2.li2020 | 446789730.8424 MHz | 0.00230000 | 4.46790e8 | 0.271684 | 118.124 | fail |  |  |
 | li6.transition_frequency.2s1_2_f1_2-2p1_2_f3_2.li2020 | 446789756.9439 MHz | 0.000800000 | 4.46790e8 | -0.131583 | 164.479 | fail |  |  |
 | li6.transition_frequency.2s1_2_f3_2-2p1_2_f1_2.li2020 | 446789502.6393 MHz | 0.000900000 | 4.46790e8 | 0.269525 | 299.472 | fail |  |  |
 | li6.transition_frequency.2s1_2_f3_2-2p1_2_f3_2.li2020 | 446789528.7442 MHz | 0.000900000 | 4.46790e8 | -0.137142 | 152.380 | fail |  |  |
@@ -256,10 +256,10 @@ N = 13, median r = 1.14333, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | hyperfine_constant | 94 | 92 | 0 |  | rel 0.0157893 | 0 | 0 | 13 | 51 | 26 | — |
 | hyperfine_splitting | 8 | 8 | 0 |  | rel 0.0150537 | 0 | 0 | 1 | 6 | 0 | — |
-| isotope_shift | 16 | 16 | 0 |  | abs 74.3243 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 16 | 16 | 0 |  | abs 74.3278 MHz | — | — | — | — | — | 0 |
 | other:fine_structure_interval | 14 | 14 | 0 |  | abs 0.0830149 MHz | — | — | — | — | — | 0 |
 | polarizability | 7 | 7 | 0 |  | rel 0.00125961 | 0 | 1 | 6 | 0 | 0 | — |
-| transition_frequency | 60 | 20 | 0 |  | rel 6.08080e-10 | 13 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | 60 | 20 | 0 |  | rel 6.08081e-10 | 13 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 10. Unmapped measured rows: 62.
 

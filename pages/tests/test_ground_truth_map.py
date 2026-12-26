@@ -1045,3 +1045,71 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(div_by_id["div-level-quoted"]["class"], "catalog_input")
         self.assertEqual(div_by_id["div-level-quoted"]["cmd"][0], "series")
         self.assertTrue(div_by_id["div-level-other"]["judge"])
+
+    def test_base_series_meta_origin_and_same_paper_isotope_holdout(self):
+        na_atom = {
+            "class": "alkali",
+            "nuclear_spin_I": 1.5,
+            "Ip_cm": {"value": 41449.451},
+            "quantum_defects": {
+                "series_meta": {
+                    "S1/2": {"citation": "Lorenzen & Niemax 1983; Ciocca et al., PRA 45, 4720 (1992)"},
+                },
+                "low_n_anchors": {"3S1/2": [41449.451, "NIST ASD"]},
+            },
+        }
+        sansonetti = {"identifier": "JPCRD2008", "citation": "J. E. Sansonetti (2008)"}
+        na_rows = [
+            row("na-11s", species="23Na", quantity="level_energy", states=["11s 2S1/2"],
+                unit="cm^-1", kind="measured", convention="energy above 3s 2S1/2",
+                source=sansonetti, origin="M. Ciocca et al., Phys. Rev. A 45, 4720 (1992)"),
+            row("na-10s", species="23Na", quantity="level_energy", states=["10s 2S1/2"],
+                unit="cm^-1", kind="measured", convention="energy above 3s 2S1/2",
+                source=sansonetti, origin="P. Risberg, Ark. Fys. 10, 583 (1956)"),
+        ]
+        na_res = rules.build({"element": "Na", "rows": na_rows}, {}, {"23Na": na_atom}, {})
+        na_by_id = {m["row"]: m for m in na_res["mappings"]}
+        self.assertFalse(na_by_id["na-11s"]["judge"])
+        self.assertEqual(na_by_id["na-11s"]["class"], "catalog_input")
+        self.assertTrue(na_by_id["na-10s"]["judge"])
+
+        rb85_atom = {
+            "class": "alkali",
+            "nuclear_spin_I": 2.5,
+            "Ip_cm": {"value": 33690.7989},
+            "quantum_defects": {
+                "low_n_anchors": {
+                    "5S1/2": [33690.7989, "Li 2003"],
+                    "5P1/2": [21111.8479, "Sansonetti 2006"],
+                },
+            },
+        }
+        banerjee = {"identifier": "arXiv:physics/0209019v1", "citation": "Banerjee et al. (2002)"}
+        other = {"identifier": "arXiv:2001.00001v1", "citation": "Other (2020)"}
+        rb_rows = [
+            row("rb85-d1-ban", species="85Rb", quantity="transition_frequency",
+                states=["5S1/2 F=3", "5P1/2 F'=3"], unit="MHz", kind="measured",
+                convention=None, source=banerjee),
+            row("rb85-d1-other", species="85Rb", quantity="transition_frequency",
+                states=["5S1/2 F=3", "5P1/2 F'=3"], unit="MHz", kind="measured",
+                convention=None, source=other),
+            row("rb-is-ban", species="Rb", quantity="isotope_shift",
+                states=["5S1/2", "5P1/2"], unit="MHz", kind="derived",
+                convention="nu(87Rb) - nu(85Rb)", source=banerjee),
+        ]
+        rb_fits = {
+            "fit": {"reference": 87, "information_only": True},
+            "rows": [{
+                "id": "rb-is-ban", "species": "Rb", "lower": "5S1/2", "upper": "5P1/2",
+                "iso_a": 85, "iso_b": 87, "mhz": 77.586, "sigma_mhz": 0.07,
+            }],
+            "excluded": {},
+        }
+        nuclear = {"85Rb": {"A": 85, "spin": {"value": "5/2"}}}
+        rb_res = rules.build(
+            {"element": "Rb", "rows": rb_rows}, {}, {"85Rb": rb85_atom}, {},
+            nuclear=nuclear, isotope_fits=rb_fits,
+        )
+        rb_by_id = {m["row"]: m for m in rb_res["mappings"]}
+        self.assertEqual(rb_by_id["rb85-d1-ban"]["cmd"][-2:], ["--holdout", "rb-is-ban"])
+        self.assertNotIn("--holdout", rb_by_id["rb85-d1-other"]["cmd"])

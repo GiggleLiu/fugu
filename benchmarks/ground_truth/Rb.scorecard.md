@@ -27,7 +27,7 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | rb87.quantum_defect.nd5_2.delta2.mack2011 | -0.594 dimensionless | 0.000400000 | -0.594000 | 0.00000 | 0.00000 | info |  |  |
 | rb87.quantum_defect.ns1_2.delta0.mack2011 | 3.1311807 dimensionless | 8.00000e-7 | 3.13118 | 0.00000 | 0.00000 | info |  |  |
 | rb87.quantum_defect.ns1_2.delta2.mack2011 | 0.1787 dimensionless | 0.000200000 | 0.178700 | 0.00000 | 0.00000 | info |  |  |
-| rb87.transition_frequency.5s1_2-5p3_2.steck | 384.2304844685 THz | 6.20000e-9 | 384.230 | 1.13687e-13 | 1.83366e-5 | info | -21171.39 | n/a |
+| rb87.transition_frequency.5s1_2-5p3_2.steck | 384.2304844685 THz | 6.20000e-9 | 384.230 | 5.68434e-14 | 9.16829e-6 | info | -21171.39 | n/a |
 
 ## effective_lifetime
 
@@ -40,7 +40,7 @@ N = 47, median r = 1.06441, within 1: 21 (44.7%), within 3: 44 (93.6%), within 1
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | rb.lifetime.30s1_2.nascimento2006 | 14.5 µs | 1.20000 | 15.4379 | 0.937886 | 0.781572 | pass |  |  |
-| rb.lifetime.38d5_2.nascimento2006 | 30 µs | 2.00000 | 32.1639 | 2.16394 | 1.08197 | pass |  |  |
+| rb.lifetime.38d5_2.nascimento2006 | 30 µs | 2.00000 | 32.1639 | 2.16395 | 1.08197 | pass |  |  |
 | rb85.lifetime.28s1_2.branden2010 | 15.2 µs | 0.700000 | 12.6515 | -2.54847 | 3.64067 | fail | -3.61[^1] | -3.46[^1] |
 | rb85.lifetime.29d5_2.branden2010 | 13.5 µs | 0.700000 | 15.7075 | 2.20746 | 3.15352 | fail | 4.08[^2] | 3.25[^1] |
 | rb85.lifetime.29s1_2.branden2010 | 14.9 µs | 0.800000 | 14.0046 | -0.895364 | 1.11920 | pass | -1.09[^1] | -0.94[^1] |
@@ -52,7 +52,7 @@ N = 47, median r = 1.06441, within 1: 21 (44.7%), within 3: 44 (93.6%), within 1
 | rb85.lifetime.32s1_2.branden2010 | 18.1 µs | 0.500000 | 18.5486 | 0.448565 | 0.897129 | pass | 0.98[^1] | 1.28[^1] |
 | rb85.lifetime.33d5_2.branden2010 | 20.5 µs | 2.30000 | 22.1899 | 1.68985 | 0.734719 | pass | 1.13[^2] | 0.79[^1] |
 | rb85.lifetime.33s1_2.branden2010 | 20.1 µs | 0.800000 | 20.2277 | 0.127725 | 0.159656 | pass | 0.22[^2] | 0.42[^1] |
-| rb85.lifetime.34d5_2.branden2010 | 24.1 µs | 0.600000 | 24.0158 | -0.0842265 | 0.140378 | pass | 1.50[^2] | 0.12[^1] |
+| rb85.lifetime.34d5_2.branden2010 | 24.1 µs | 0.600000 | 24.0158 | -0.0842265 | 0.140377 | pass | 1.50[^2] | 0.12[^1] |
 | rb85.lifetime.34p3_2.branden2010 | 33.2 µs | 1.40000 | 34.6180 | 1.41802 | 1.01287 | pass | 0.80[^2] | 1.18[^1] |
 | rb85.lifetime.34s1_2.branden2010 | 23.8 µs | 1.70000 | 21.9905 | -1.80950 | 1.06441 | pass | -1.03[^2] | -0.93[^1] |
 | rb85.lifetime.35d5_2.branden2010 | 25.4 µs | 1.80000 | 25.9254 | 0.525428 | 0.291905 | pass | 0.88[^2] | 0.39[^1] |
@@ -60,9 +60,9 @@ N = 47, median r = 1.06441, within 1: 21 (44.7%), within 3: 44 (93.6%), within 1
 | rb85.lifetime.35s1_2.branden2010 | 24.4 µs | 1.00000 | 23.8376 | -0.562350 | 0.562350 | pass | -0.50[^2] | -0.31[^1] |
 | rb85.lifetime.36d5_2.branden2010 | 28.6 µs | 1.60000 | 27.9196 | -0.680448 | 0.425280 | pass | 0.29[^2] | -0.29[^1] |
 | rb85.lifetime.36p3_2.branden2010 | 39.8 µs | 1.30000 | 39.8604 | 0.0603590 | 0.0464300 | pass | -0.18[^2] | 0.28[^1] |
-| rb85.lifetime.36s1_2.branden2010 | 25.7 µs | 1.40000 | 25.7699 | 0.0698643 | 0.0499031 | pass | 0.10[^2] | 0.24[^1] |
+| rb85.lifetime.36s1_2.branden2010 | 25.7 µs | 1.40000 | 25.7699 | 0.0698644 | 0.0499031 | pass | 0.10[^2] | 0.24[^1] |
 | rb85.lifetime.37d5_2.branden2010 | 31.5 µs | 0.800000 | 29.9988 | -1.50117 | 1.87646 | pass | -0.35[^2] | -1.58[^1] |
-| rb85.lifetime.37p3_2.branden2010 | 43.5 µs | 1.90000 | 42.6274 | -0.872552 | 0.459238 | pass | -0.61[^2] | -0.28[^1] |
+| rb85.lifetime.37p3_2.branden2010 | 43.5 µs | 1.90000 | 42.6274 | -0.872551 | 0.459238 | pass | -0.61[^2] | -0.28[^1] |
 | rb85.lifetime.37s1_2.branden2010 | 26.8 µs | 1.00000 | 27.7878 | 0.987813 | 0.987813 | pass | 1.07[^2] | 1.28[^1] |
 | rb85.lifetime.38d5_2.branden2010 | 32.3 µs | 1.20000 | 32.1639 | -0.136055 | 0.113379 | pass | 0.98[^2] | 0.11[^1] |
 | rb85.lifetime.38p3_2.branden2010 | 45.1 µs | 2.00000 | 45.4920 | 0.392017 | 0.196008 | pass | 0.05[^2] | 0.38[^1] |
@@ -79,11 +79,11 @@ N = 47, median r = 1.06441, within 1: 21 (44.7%), within 3: 44 (93.6%), within 1
 | rb85.lifetime.42d5_2.branden2010 | 38.7 µs | 2.40000 | 41.6948 | 2.99485 | 1.24785 | pass | 1.95[^2] | 1.42[^1] |
 | rb85.lifetime.42p3_2.branden2010 | 60.3 µs | 1.70000 | 57.9276 | -2.37240 | 1.39553 | pass | -1.55[^2] | -1.09[^1] |
 | rb85.lifetime.42s1_2.branden2010 | 40.9 µs | 1.20000 | 39.1845 | -1.71554 | 1.42962 | pass | -1.31[^2] | -1.07[^1] |
-| rb85.lifetime.43d5_2.branden2010 | 38.9 µs | 3.00000 | 44.2980 | 5.39795 | 1.79932 | pass | 2.39[^2] | 1.95[^1] |
+| rb85.lifetime.43d5_2.branden2010 | 38.9 µs | 3.00000 | 44.2980 | 5.39796 | 1.79932 | pass | 2.39[^2] | 1.95[^1] |
 | rb85.lifetime.43p3_2.branden2010 | 60.2 µs | 2.80000 | 61.2814 | 1.08138 | 0.386206 | pass | 0.30[^2] | 0.59[^1] |
 | rb85.lifetime.43s1_2.branden2010 | 40.1 µs | 1.60000 | 41.7289 | 1.62892 | 1.01808 | pass | 1.12[^2] | 1.31[^1] |
 | rb85.lifetime.44d5_2.branden2010 | 42 µs | 3.20000 | 46.9903 | 4.99029 | 1.55946 | pass | 2.15[^2] | 1.71[^1] |
-| rb85.lifetime.44p3_2.branden2010 | 64.2 µs | 2.60000 | 64.7333 | 0.533308 | 0.205118 | pass | 0.11[^2] | 0.44[^1] |
+| rb85.lifetime.44p3_2.branden2010 | 64.2 µs | 2.60000 | 64.7333 | 0.533308 | 0.205119 | pass | 0.11[^2] | 0.44[^1] |
 | rb85.lifetime.44s1_2.branden2010 | 47 µs | 1.70000 | 44.3629 | -2.63711 | 1.55124 | pass | -1.45[^2] | -1.26[^1] |
 | rb85.lifetime.45s1_2.branden2010 | 50.8 µs | 2.40000 | 47.0868 | -3.71320 | 1.54717 | pass | -1.47[^2] | -1.33[^1] |
 
@@ -436,19 +436,19 @@ N = 3, median r = 2.80268, within 1: 1, within 3: 2, within 10: 3.
 
 ## isotope_shift
 
-N = 5, median r = 663.208, within 1: 0, within 3: 0, within 10: 0.
+N = 5, median r = 663.179, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 10.2759 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 10.2754 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.0700000 | 67.3101 | -10.2759 | 146.799 | fail |  |  |
-| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.0500000 | 64.1162 | -13.8238 | 276.475 | fail |  |  |
-| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | 121724 | -9808.85 | 663.208 | fail |  |  |
-| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.0120000 | 67.3101 | -10.2729 | 856.079 | fail |  |  |
-| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.0120000 | 64.1162 | -13.9788 | 1164.90 | fail |  |  |
+| rb.isotope_shift.5s1_2-5p1_2.banerjee2002 | 77.586 MHz | 0.0700000 | 67.3106 | -10.2754 | 146.791 | fail |  |  |
+| rb.isotope_shift.5s1_2-5p3_2.banerjee2002 | 77.94 MHz | 0.0500000 | 64.1167 | -13.8233 | 276.466 | fail |  |  |
+| rb.isotope_shift.7s1_2.barmes2013 | 131533.2 kHz | 14.7900 | 121725 | -9808.41 | 663.179 | fail |  |  |
+| rb87.isotope_shift.5s1_2-5p1_2.steck | 77.583 MHz | 0.0120000 | 67.3106 | -10.2724 | 856.029 | fail |  |  |
+| rb87.isotope_shift.5s1_2-5p3_2.steck | 78.095 MHz | 0.0120000 | 64.1167 | -13.9783 | 1164.86 | fail |  |  |
 
 ## lande_g_factor
 
@@ -480,11 +480,11 @@ N = 31, median r = 1.09967, within 1: 15 (48.4%), within 3: 24 (77.4%), within 1
 | rb.lifetime.5p1_2.simsarian1998 | 27.64 ns | 0.0400000 | 27.5728 | -0.0672421 | 1.68105 | pass |  |  |
 | rb.lifetime.5p1_2.steck | 27.679 ns | 0.0270000 | 27.5728 | -0.106242 | 3.93489 | fail |  |  |
 | rb.lifetime.5p1_2.volz1996 | 27.7 ns | 0.0400000 | 27.5728 | -0.127242 | 3.18105 | fail |  |  |
-| rb.lifetime.5p3_2.boesten1997 | 26.23 ns | 0.0600000 | 26.1758 | -0.0541811 | 0.903019 | pass |  |  |
-| rb.lifetime.5p3_2.gomez2005-avg | 26.23 ns | 0.0900000 | 26.1758 | -0.0541811 | 0.602013 | pass |  |  |
-| rb.lifetime.5p3_2.gutterres2002 | 26.25 ns | 0.0800000 | 26.1758 | -0.0741811 | 0.927264 | pass |  |  |
+| rb.lifetime.5p3_2.boesten1997 | 26.23 ns | 0.0600000 | 26.1758 | -0.0541811 | 0.903018 | pass |  |  |
+| rb.lifetime.5p3_2.gomez2005-avg | 26.23 ns | 0.0900000 | 26.1758 | -0.0541811 | 0.602012 | pass |  |  |
+| rb.lifetime.5p3_2.gutterres2002 | 26.25 ns | 0.0800000 | 26.1758 | -0.0741811 | 0.927263 | pass |  |  |
 | rb.lifetime.5p3_2.simsarian1998 | 26.2 ns | 0.0900000 | 26.1758 | -0.0241811 | 0.268679 | pass |  |  |
-| rb.lifetime.5p3_2.steck | 26.2348 ns | 0.00770000 | 26.1758 | -0.0589811 | 7.65989 | fail |  |  |
+| rb.lifetime.5p3_2.steck | 26.2348 ns | 0.00770000 | 26.1758 | -0.0589811 | 7.65988 | fail |  |  |
 | rb.lifetime.5p3_2.volz1996 | 26.24 ns | 0.0400000 | 26.1758 | -0.0641811 | 1.60453 | pass |  |  |
 | rb.lifetime.6d3_2.safronova2011 | 256 ns | 4.00000 | 261.634 | 5.63374 | 1.40843 | pass |  |  |
 | rb.lifetime.6d3_2.vws1992 | 298 ns | 8.00000 | 261.634 | -36.3663 | 4.54578 | fail |  |  |
@@ -492,7 +492,7 @@ N = 31, median r = 1.09967, within 1: 15 (48.4%), within 3: 24 (77.4%), within 1
 | rb.lifetime.6p1_2.safronova2011 | 125 ns | 4.00000 | 123.271 | -1.72902 | 0.432255 | pass |  |  |
 | rb.lifetime.6p3_2.safronova2011 | 112 ns | 3.00000 | 113.258 | 1.25762 | 0.419206 | pass |  |  |
 | rb.lifetime.7d3_2.safronova2011 | 345 ns | 9.00000 | 338.780 | -6.22040 | 0.691155 | pass |  |  |
-| rb.lifetime.7d5_2.safronova2011 | 325 ns | 22.0000 | 325.597 | 0.597406 | 0.0271548 | pass |  |  |
+| rb.lifetime.7d5_2.safronova2011 | 325 ns | 22.0000 | 325.597 | 0.597407 | 0.0271549 | pass |  |  |
 | rb.lifetime.7p1_2.safronova2011 | 272 ns | 15.0000 | 274.042 | 2.04184 | 0.136122 | pass |  |  |
 | rb.lifetime.7p3_2.safronova2011 | 246 ns | 10.0000 | 252.650 | 6.65046 | 0.665046 | pass |  |  |
 | rb.lifetime.8d3_2.safronova2011 | 515 ns | 30.0000 | 464.516 | -50.4844 | 1.68281 | pass |  |  |
@@ -549,9 +549,9 @@ N = 6, median r = 1.75094, within 1: 2, within 3: 5, within 10: 6.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | rb.stark_polarizability.10s1_2.alpha0.fredriksson1977 | 280 MHz/(kV/cm)^2 | 25.0000 | 272.049 | -7.95140 | 0.318056 | pass |  |  |
-| rb.stark_polarizability.10s1_2.alpha0.walls2001 | 272.54 MHz/(kV/cm)^2 | 0.160000 | 272.049 | -0.491396 | 3.07122 | fail |  |  |
+| rb.stark_polarizability.10s1_2.alpha0.walls2001 | 272.54 MHz/(kV/cm)^2 | 0.160000 | 272.049 | -0.491396 | 3.07123 | fail |  |  |
 | rb.stark_polarizability.9s1_2.alpha0.fredriksson1977 | 102 MHz/(kV/cm)^2 | 9.00000 | 103.641 | 1.64062 | 0.182291 | pass |  |  |
-| rb.stark_polarizability.9s1_2.alpha0.walls2001 | 103.77 MHz/(kV/cm)^2 | 0.0900000 | 103.641 | -0.129380 | 1.43756 | pass |  |  |
+| rb.stark_polarizability.9s1_2.alpha0.walls2001 | 103.77 MHz/(kV/cm)^2 | 0.0900000 | 103.641 | -0.129381 | 1.43756 | pass |  |  |
 | rb85.stark_polarizability.10s1_2.alpha0.walls2001 | 272.57 MHz/(kV/cm)^2 | 0.220000 | 272.049 | -0.521396 | 2.36998 | pass |  |  |
 | rb87.stark_polarizability.10s1_2.alpha0.walls2001 | 272.5 MHz/(kV/cm)^2 | 0.230000 | 272.025 | -0.474794 | 2.06432 | pass |  |  |
 
@@ -587,7 +587,7 @@ N = 45, median r = 451.110, within 1: 2 (4.4%), within 3: 12 (26.7%), within 10:
 | rb85.transition_frequency.5s1_2-50f7_2.johnson2010 | 1008707917 MHz | 8.00000 | 1.00871e9 | 26.7075 | 3.33844 | fail | -1.84 | n/a |
 | rb85.transition_frequency.5s1_2-55f7_2.johnson2010 | 1008936522 MHz | 8.00000 | 1.00894e9 | 21.9625 | 2.74531 | pass | -2.44 | n/a |
 | rb85.transition_frequency.5s1_2-5p1_2.steck | 377.10738569 THz | 4.60000e-8 | 377.107 | 2.12381e-7 | 4.61699 | fail | 1033.76 | n/a |
-| rb85.transition_frequency.5s1_2-5p3_2.steck | 384.230406373 THz | 1.40000e-8 | 384.230 | 8.94181e-9 | 0.638701 | pass | -3797.65 | n/a |
+| rb85.transition_frequency.5s1_2-5p3_2.steck | 384.230406373 THz | 1.40000e-8 | 384.230 | 8.94170e-9 | 0.638693 | pass | -3797.65 | n/a |
 | rb85.transition_frequency.5s1_2-60f7_2.johnson2010 | 1009110376 MHz | 8.00000 | 1.00911e9 | 22.9140 | 2.86425 | pass | -2.32 | n/a |
 | rb85.transition_frequency.5s1_2-65f7_2.johnson2010 | 1009245673 MHz | 8.00000 | 1.00925e9 | 16.6055 | 2.07568 | pass | -3.11 | n/a |
 | rb85.transition_frequency.5s1_2-70f7_2.johnson2010 | 1009353011 MHz | 8.00000 | 1.00935e9 | 21.3136 | 2.66419 | pass | -2.52 | n/a |
@@ -604,7 +604,7 @@ N = 45, median r = 451.110, within 1: 2 (4.4%), within 3: 12 (26.7%), within 10:
 | rb85.transition_frequency.5s1_2f3-6p3_2f2.glaser2019 | 713.282822529 THz | 1.60000e-8 | 713.283 | -0.000180621 | 11288.8 | fail |  |  |
 | rb85.transition_frequency.5s1_2f3-6p3_2f3.glaser2019 | 713.282843436 THz | 1.60000e-8 | 713.283 | -0.000180844 | 11302.8 | fail |  |  |
 | rb85.transition_frequency.5s1_2f3-6p3_2f4.glaser2019 | 713.282882547 THz | 1.60000e-8 | 713.283 | -0.000181405 | 11337.8 | fail |  |  |
-| rb87.transition_frequency.5s1_2-5p1_2.steck | 377.10746338 THz | 1.10000e-8 | 377.107 | 1.05467e-7 | 9.58791 | fail | -2739.74 | n/a |
+| rb87.transition_frequency.5s1_2-5p1_2.steck | 377.10746338 THz | 1.10000e-8 | 377.107 | 1.05467e-7 | 9.58790 | fail | -2739.74 | n/a |
 | rb87.transition_frequency.5s1_2f1-6p1_2f1.glaser2019 | 710.9648073 THz | 4.50000e-7 | 710.964 | -0.000456163 | 1013.69 | fail |  |  |
 | rb87.transition_frequency.5s1_2f1-6p1_2f2.glaser2019 | 710.96507276 THz | 4.50000e-7 | 710.965 | -0.000458896 | 1019.77 | fail |  |  |
 | rb87.transition_frequency.5s1_2f1-6p3_2f0.glaser2019 | 713.288419955 THz | 2.00000e-8 | 713.288 | -0.000311094 | 15554.7 | fail |  |  |
@@ -625,16 +625,16 @@ N = 45, median r = 451.110, within 1: 2 (4.4%), within 3: 12 (26.7%), within 10:
 
 ## tuneout_wavelength
 
-N = 1, median r = 27.6163, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 27.6167, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| tuneout_wavelength | rel 1.11859e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| tuneout_wavelength | rel 1.11860e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883721 | 27.6163 | fail |  |  |
-| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304279 | 0.434684 | info |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015 | 790.032388 nm | 3.20000e-5 | 790.032 | -0.000883733 | 27.6167 | fail |  |  |
+| rb87.tuneout_wavelength.5s1_2f2.leonard2015-theory | 790.0312 nm | 0.000700000 | 790.032 | 0.000304267 | 0.434667 | info |  |  |
 
 ## Coverage
 
@@ -645,14 +645,14 @@ N = 1, median r = 27.6163, within 1: 0, within 3: 0, within 10: 0.
 | hyperfine_constant | 272 | 268 | 0 |  | rel 0.0466386 | 0 | 0 | 57 | 101 | 88 | — |
 | hyperfine_splitting | 32 | 26 | 0 |  | rel 0.0116311 | 0 | 0 | 7 | 10 | 0 | — |
 | ionization_energy | 11 | 3 | 0 |  | rel 2.21989e-8 | 3 | 0 | 0 | 0 | 0 | — |
-| isotope_shift | 9 | 5 | 0 | 2 rows | abs 10.2759 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 9 | 5 | 0 | 2 rows | abs 10.2754 MHz | — | — | — | — | — | 0 |
 | lifetime | 97 | 78 | 0 |  | rel 0.0368449 | 0 | 0 | 22 | 45 | 11 | — |
 | polarizability | 22 | 10 | 0 |  | rel 0.00136209 | 0 | 0 | 8 | 2 | 0 | — |
 | quantum_defect | 61 | 12 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | reduced_e1 | 11 | 2 | 0 |  | rel 0.00156774 | 0 | 0 | 2 | 0 | 0 | — |
 | stark_polarizability | 20 | 6 | 0 |  | rel 0.00185796 | 0 | 0 | 4 | 2 | 0 | — |
 | transition_frequency | 191 | 46 | 0 |  | rel 6.72187e-8 | 45 | 0 | 0 | 0 | 0 | — |
-| tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11859e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| tuneout_wavelength | 5 | 1 | 0 | 3 rows | rel 1.11860e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 16. Unmapped measured rows: 210.
 

@@ -2103,6 +2103,25 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                 reasons[row_id] = "the catalog's series parameters were fitted to this paper's levels"
             elif mqdt_sources and mqdt_fit_input(row, mqdt_sources):
                 reasons[row_id] = "the model's parameters come from this paper"
+    # Exclude quoted origins that match base catalog series_meta citations.
+    for row_id, row in references.items():
+        origin = row.get("origin")
+        if not origin or row["quantity"] not in {"level_energy", "transition_frequency"}:
+            continue
+        atom = atoms.get(row["species"])
+        if not atom or atom.get("class") == "divalent":
+            continue
+        series_meta = (atom.get("quantum_defects") or {}).get("series_meta") or {}
+        matched_series = {
+            s
+            for s, meta in series_meta.items()
+            if _base_anchor_matches_citation(meta.get("citation", ""), origin)
+        }
+        if matched_series and fitted_series_input(row, atom, matched_series):
+            reasons.setdefault(
+                row_id,
+                "the catalog's series parameters were fitted to this paper's levels",
+            )
     for entry in entries:
         reason = reasons.get(entry["row"]) or anchor_reasons.get(entry["row"])
         if reason:
@@ -2111,6 +2130,46 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                 entry["catalog_input_original"] = dict(entry)
             entry["class"] = "catalog_input"
             entry.update(basis=reason, judge=False, why_not_judge=reason)
+    # Hold out same-paper isotope-shift rows on catalog-isotope transition mappings.
+    iso_fit = (isotope_fits or {}).get("fit")
+    iso_rows = (isotope_fits or {}).get("rows") or []
+    fit_ref = iso_fit.get("reference") if iso_fit else None
+    if fit_ref is not None and iso_rows:
+        excluded_flags = {
+            "--isotope-shift-only",
+            "--cc-isotope-shift",
+            "--df-isotope-shift",
+            "--field-shift-only",
+            "--normal-mass-shift-only",
+            "--bound-qed",
+            "--holdout",
+        }
+        for entry in entries:
+            cmd = entry.get("cmd") or []
+            if len(cmd) < 4 or cmd[0] != "transition" or any(fl in cmd for fl in excluded_flags):
+                continue
+            sp = cmd[1]
+            if sp not in atoms:
+                continue
+            nuc = nuclear.get(sp.removesuffix("+"))
+            row = references.get(entry["row"])
+            if not nuc or row is None or row["quantity"] != "transition_frequency":
+                continue
+            mass = nuc["A"]
+            e1, e2 = cmd[2].partition("_F")[0], cmd[3].partition("_F")[0]
+            if mass == fit_ref or e1 == e2:
+                continue
+            row_paper = source_paper(row)
+            shared_ids = sorted({
+                item["id"]
+                for item in iso_rows
+                if item["id"] in references
+                and {e1, e2} == {item["lower"], item["upper"]}
+                and mass in (item["iso_a"], item["iso_b"])
+                and row_paper == source_paper(references[item["id"]])
+            })
+            if shared_ids:
+                entry["cmd"] = [*cmd, "--holdout", ",".join(shared_ids)]
     return {
         **existing,
         "schema_version": 1, "element": database["element"],

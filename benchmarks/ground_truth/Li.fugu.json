@@ -865,7 +865,9 @@
     "transition",
     "6Li",
     "2S1/2",
-    "2P3/2"
+    "2P3/2",
+    "--holdout",
+    "li7.isotope_shift.2s1_2-2p3_2.brown2013"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -900,7 +902,9 @@
     "transition",
     "6Li",
     "2S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--holdout",
+    "li7.isotope_shift.2s1_2-3s1_2.sanchez2009"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -917,7 +921,9 @@
     "transition",
     "6Li",
     "2S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--holdout",
+    "li7.isotope_shift.2s1_2-3s1_2.bushaw2003.via_noertershaeuser2011"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -934,7 +940,9 @@
     "transition",
     "6Li",
     "2S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--holdout",
+    "li7.isotope_shift.2s1_2-3s1_2.sanchez2009"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -968,7 +976,9 @@
     "transition",
     "6Li",
     "2S1/2",
-    "3S1/2"
+    "3S1/2",
+    "--holdout",
+    "li7.isotope_shift.2s1_2-3s1_2.sanchez2009"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",

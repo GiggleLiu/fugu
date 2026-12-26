@@ -22,7 +22,7 @@
     "value": 41449.451,
     "unit": "cm^-1",
     "uncertainty": 0.002,
-    "source": "NIST ASD / Ciocca et al., PRA 46, 7094 (1992)"
+    "source": "NIST ASD / Ciocca et al., PRA 45, 4720 (1992)"
   },
   "R_mu_cm": {
     "value": 109734.69713912545,
@@ -45,7 +45,7 @@
     "source": "Steck, Sodium D Line Data"
   },
   "quantum_defects": {
-    "source": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+    "source": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 45, 4720 (1992)",
     "convention": "iterative_n_star",
     "series_meta": {
       "D3/2": {
@@ -54,7 +54,7 @@
         "sigma_mu": 5e-05,
         "n_min": 6,
         "threshold_cm": 41449.451,
-        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 45, 4720 (1992)",
         "threshold_unc_cm": 0.002
       },
       "D5/2": {
@@ -63,7 +63,7 @@
         "sigma_mu": 5e-05,
         "n_min": 6,
         "threshold_cm": 41449.451,
-        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 45, 4720 (1992)",
         "threshold_unc_cm": 0.002
       },
       "F5/2": {
@@ -72,7 +72,7 @@
         "sigma_mu": 0.0001,
         "n_min": 5,
         "threshold_cm": 41449.451,
-        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 45, 4720 (1992)",
         "threshold_unc_cm": 0.002
       },
       "F7/2": {
@@ -81,7 +81,7 @@
         "sigma_mu": 0.0001,
         "n_min": 5,
         "threshold_cm": 41449.451,
-        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 45, 4720 (1992)",
         "threshold_unc_cm": 0.002
       },
       "P1/2": {
@@ -90,7 +90,7 @@
         "sigma_mu": 2e-05,
         "n_min": 7,
         "threshold_cm": 41449.451,
-        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 45, 4720 (1992)",
         "threshold_unc_cm": 0.002
       },
       "P3/2": {
@@ -99,7 +99,7 @@
         "sigma_mu": 2e-05,
         "n_min": 7,
         "threshold_cm": 41449.451,
-        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 45, 4720 (1992)",
         "threshold_unc_cm": 0.002
       },
       "S1/2": {
@@ -108,35 +108,38 @@
         "sigma_mu": 2e-05,
         "n_min": 7,
         "threshold_cm": 41449.451,
-        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 46, 7094 (1992)",
+        "citation": "Lorenzen & Niemax, Phys. Scr. 27, 300 (1983); Ciocca et al., PRA 45, 4720 (1992)",
         "threshold_unc_cm": 0.002
       }
     },
     "series": {
       "S1/2": [
-        1.347964,
-        0.06067,
-        0.0
+        1.34796938,
+        0.0609892,
+        0.0196743,
+        -0.001045
       ],
       "P1/2": [
-        0.85538,
-        0.11363,
-        0.0
+        0.85544081,
+        0.1122869,
+        0.047895,
+        0.119926
       ],
       "P3/2": [
-        0.854565,
-        0.11419,
-        0.0
+        0.85462299,
+        0.1129312,
+        0.044272,
+        0.132633
       ],
       "D3/2": [
-        0.015543,
-        -0.08535,
-        0.0
+        0.014899502,
+        -0.042319146,
+        0.00859
       ],
       "D5/2": [
-        0.015543,
-        -0.08535,
-        0.0
+        0.014914332,
+        -0.042397236,
+        0.00859
       ],
       "F5/2": [
         0.00145,
@@ -152,7 +155,7 @@
     "low_n_anchors": {
       "3S1/2": [
         41449.451,
-        "NIST ASD / Ciocca et al., PRA 46, 7094 (1992)"
+        "NIST ASD / Ciocca et al., PRA 45, 4720 (1992)"
       ],
       "3P1/2": {
         "value": 24493.28220938953,

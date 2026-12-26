@@ -382,6 +382,14 @@ or if its error regresses by more than 10% above the recorded bound. When a fix 
 pass, remove its ID by hand. Also remove IDs whose scores become informational. Add an ID
 only with a reviewer's agreement.
 
+Four `23Na` bracketed `Sansonetti 2008` `nD` bounds (`11d2d3_2`, `11d2d5_2`, `12d2d3_2`,
+`12d2d5_2`) were raised by 5.3–8.4× when replacing the truncated `Lorenzen & Niemax 1983`
+coefficients with the published `Ciocca et al., Phys. Rev. A 45, 4720 (1992)` Ritz series.
+The primary microwave measurements of `Dyubko et al., Phys. Rev. A 52, 514 (1995)` confirm
+`δ₂ ≈ −0.0422` in agreement with `Ciocca 1992` and all measured `3D–10D` rows, whereas the
+bracketed `11D–19D` entries in `Sansonetti 2008` Table 2 match a flat `δ₂ = 0`. The frozen
+`Na.json` reference is kept unchanged.
+
 The catalog energy build records its inputs in `atoms/sources/energy_provenance.json`.
 The mapper scores each cited input, explicitly identified quotations of
 ported or base catalog anchor measurements, and derived two-level intervals whose two catalog anchor
