@@ -1283,3 +1283,27 @@ fn test_divalent_ground_pair_input_validation_and_uncertainty() {
     assert!(!unc.basis.contains("MQDT"), "must not misattribute MQDT basis: {}", unc.basis);
     assert!((unc.c6_rel_unc - 0.03).abs() < 1e-12);
 }
+
+#[test]
+fn test_mg24_3p0_anchor_matches_kulosa_2015() {
+    let data = load_atom("24Mg").unwrap();
+    let mqdt = data.mqdt.as_ref().unwrap();
+    let e_3p0_khz = mqdt.low_n_levels_cm["3_3P0"] * fugu_core::constants::CM_TO_GHZ * 1.0e6;
+    assert!(
+        (e_3p0_khz - 655_058_646_691.0).abs() < 1.0,
+        "24Mg 3_3P0 anchor mismatch: got {e_3p0_khz:.3} kHz"
+    );
+    let u_khz = mqdt.low_n_level_unc_cm["3_3P0"] * fugu_core::constants::CM_TO_GHZ * 1.0e6;
+    assert!((u_khz - 101.0).abs() < 1.0e-3, "24Mg 3_3P0 unc mismatch: got {u_khz:.4} kHz");
+    assert!(
+        mqdt.low_n_level_sources["3_3P0"].contains("Kulosa"),
+        "expected Kulosa source, got {:?}",
+        mqdt.low_n_level_sources.get("3_3P0")
+    );
+    let atom = DivalentAtom::new(data).unwrap();
+    let lv1 = atom.level(3, 0, 0, 0.0).unwrap();
+    let lv2 = atom.level(3, 1, 1, 0.0).unwrap();
+    let tr_u_khz =
+        crate::uncertainty::divalent_transition_freq_unc_ghz(&atom.data, &lv1, &lv2) * 1.0e6;
+    assert!((tr_u_khz - 101.0).abs() < 1.0e-3, "24Mg clock unc mismatch: got {tr_u_khz:.4} kHz");
+}

@@ -67,7 +67,7 @@ blackbody photoionization.
 ## Feature coverage at experimental precision
 
 Across **18 atoms and ions** and **17 property groups**, fugu matches experiment
-within 3σ in **1,391 of 2,531 checks**. These include 137 of 177 lifetime checks
+within 3σ in **1,424 of 2,500 checks**. These include 140 of 177 lifetime checks
 and 129 of 162 Stark polarizability checks.
 
 <p align="center">
@@ -76,7 +76,7 @@ and 129 of 162 Stark polarizability checks.
 
 Darker green means a larger share of checks fall within three times the published
 uncertainty. Pink marks zero passes and white marks untested combinations.
-The counts include 17 checks without a result.
+The counts include 5 checks without a result.
 
 [Full results](https://github.com/GiggleLiu/fugu/blob/main/benchmarks/ground_truth/SUMMARY.md) ·
 [Scoring method](https://github.com/GiggleLiu/fugu/tree/main/benchmarks/ground_truth) ·

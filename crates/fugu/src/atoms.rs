@@ -199,16 +199,6 @@ where
         .collect()
 }
 
-fn deserialize_levels<'de, D>(deserializer: D) -> Result<BTreeMap<String, f64>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    Ok(BTreeMap::<String, CatalogNumber>::deserialize(deserializer)?
-        .into_iter()
-        .map(|(key, value)| (key, value.value()))
-        .collect())
-}
-
 /// Single-series Lu-Fano MQDT reaction-matrix parameters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MqdtSingleSeriesData {
@@ -273,6 +263,7 @@ pub struct ClockPolarizabilityTable {
 
 /// Complete MQDT database block for a divalent species.
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(from = "MqdtTableWire")]
 pub struct MqdtTable {
     pub source: String,
     pub energy_scale: String,
@@ -280,8 +271,13 @@ pub struct MqdtTable {
     pub coupled_d2: Option<MqdtCoupledD2Data>,
     /// Low-lying NIST valence states below the Rydberg MQDT ladder (e.g. `5_1S0`, `5_3P1`, `5_1P1`)
     /// in `cm^-1` for radiative decay and two-photon excitation ladders.
-    #[serde(default, deserialize_with = "deserialize_levels")]
     pub low_n_levels_cm: BTreeMap<String, f64>,
+    /// Optional 1-sigma uncertainties (`cm^-1`) for sourced `low_n_levels_cm` entries.
+    #[serde(skip)]
+    pub low_n_level_unc_cm: BTreeMap<String, f64>,
+    /// Optional citation strings for sourced `low_n_levels_cm` entries.
+    #[serde(skip)]
+    pub low_n_level_sources: BTreeMap<String, String>,
     /// Single-channel Rydberg-Ritz defect series for high-`L` (`F`/`G`) states (keyed e.g. `"3F2"`).
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub high_l_ritz: BTreeMap<String, MqdtHighLRitzData>,
@@ -291,6 +287,58 @@ pub struct MqdtTable {
     /// Published `1S0`/`3P0` dynamic polarizability sum table for clock-magic reference checks.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub clock_polarizability: Option<ClockPolarizabilityTable>,
+}
+
+#[derive(Deserialize)]
+struct MqdtTableWire {
+    source: String,
+    energy_scale: String,
+    single_series: BTreeMap<String, MqdtSingleSeriesData>,
+    coupled_d2: Option<MqdtCoupledD2Data>,
+    #[serde(default)]
+    low_n_levels_cm: BTreeMap<String, CatalogNumber>,
+    #[serde(default)]
+    high_l_ritz: BTreeMap<String, MqdtHighLRitzData>,
+    #[serde(default)]
+    low_n_e1_au: BTreeMap<String, f64>,
+    #[serde(default)]
+    clock_polarizability: Option<ClockPolarizabilityTable>,
+}
+
+impl From<MqdtTableWire> for MqdtTable {
+    fn from(wire: MqdtTableWire) -> Self {
+        let mut low_n_levels_cm = BTreeMap::new();
+        let mut low_n_level_unc_cm = BTreeMap::new();
+        let mut low_n_level_sources = BTreeMap::new();
+        for (key, entry) in wire.low_n_levels_cm {
+            match entry {
+                CatalogNumber::Legacy(value) => {
+                    low_n_levels_cm.insert(key, value);
+                }
+                CatalogNumber::Sourced(datum) => {
+                    if let Some(u) = datum.uncertainty.filter(|u| u.is_finite() && *u >= 0.0) {
+                        low_n_level_unc_cm.insert(key.clone(), u);
+                    }
+                    if !datum.source.is_empty() {
+                        low_n_level_sources.insert(key.clone(), datum.source);
+                    }
+                    low_n_levels_cm.insert(key, datum.value);
+                }
+            }
+        }
+        Self {
+            source: wire.source,
+            energy_scale: wire.energy_scale,
+            single_series: wire.single_series,
+            coupled_d2: wire.coupled_d2,
+            low_n_levels_cm,
+            low_n_level_unc_cm,
+            low_n_level_sources,
+            high_l_ritz: wire.high_l_ritz,
+            low_n_e1_au: wire.low_n_e1_au,
+            clock_polarizability: wire.clock_polarizability,
+        }
+    }
 }
 
 fn default_z_net() -> u32 {

@@ -2287,3 +2287,19 @@ fn test_lithium_d1_anchors_and_fine_structure_splitting() {
         );
     }
 }
+
+#[test]
+fn test_be9_plus_2p3_2_anchor_matches_fairbank_2023() {
+    let data = load_atom("9Be+").unwrap();
+    let qd = data.quantum_defects.as_ref().unwrap();
+    let e_2s = qd.low_n_anchors["2S1/2"].0;
+    let e_2p3 = qd.low_n_anchors["2P3/2"].0;
+    let d2_mhz = (e_2s - e_2p3) * fugu_core::constants::CM_TO_GHZ * 1000.0;
+    assert!((d2_mhz - 957_396_617.40).abs() < 0.1, "9Be+ D2 anchor mismatch: got {d2_mhz:.4} MHz");
+    let atom = AlkaliAtom::new(data).unwrap();
+    let lv1 = atom.level(2, 0, 0.5);
+    let lv2 = atom.level(2, 1, 1.5);
+    let unc_mhz =
+        crate::uncertainty::alkali_transition_freq_unc_ghz(&atom.data, &lv1, &lv2) * 1000.0;
+    assert!((unc_mhz - 0.05).abs() < 1.0e-4, "9Be+ D2 unc mismatch: got {unc_mhz:.6} MHz");
+}

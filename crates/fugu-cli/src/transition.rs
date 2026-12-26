@@ -8,8 +8,9 @@ use fugu::constants::{omega_au_to_wavelength_nm, CM_TO_GHZ, HA_TO_GHZ};
 use fugu::isotope_fit::IsotopeShiftData;
 use fugu::uncertainty::{
     alkali_level_unc, alkali_transition_freq_unc_ghz, divalent_level_unc,
-    divalent_single_photon_drive_unc, hyperfine_level_unc, single_photon_drive_unc,
-    TransitionUncertainty, E1_UNCERTAINTY_UNAVAILABLE, ONE_VALENCE_HFS_UNCERTAINTY_UNAVAILABLE,
+    divalent_single_photon_drive_unc, divalent_transition_freq_unc_ghz, hyperfine_level_unc,
+    single_photon_drive_unc, TransitionUncertainty, E1_UNCERTAINTY_UNAVAILABLE,
+    ONE_VALENCE_HFS_UNCERTAINTY_UNAVAILABLE,
 };
 use fugu::{
     compute_single_photon_drive, AlkaliAtom, AtomData, DivalentAtom, E1Source, HyperfineMqdtAtom,
@@ -993,9 +994,7 @@ fn resolved_frequency(
             let (mut signed_freq_ghz, mut centroid_sigma_ghz) = if same_electronic {
                 (0.0, 0.0)
             } else {
-                let s = divalent_level_unc(&base_div.data, &lv1)
-                    .binding_energy_ghz_unc
-                    .hypot(divalent_level_unc(&base_div.data, &lv2).binding_energy_ghz_unc);
+                let s = divalent_transition_freq_unc_ghz(&base_div.data, &lv1, &lv2);
                 ((lv2.energy_cm - lv1.energy_cm) * CM_TO_GHZ, s)
             };
             if let Some(corr) = &correction {

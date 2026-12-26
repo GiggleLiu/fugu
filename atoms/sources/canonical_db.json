@@ -2325,7 +2325,12 @@
         "energy_scale": "e_ip",
         "low_n_levels_cm": {
           "3_1S0": 0.0,
-          "3_3P0": 21850.405,
+          "3_3P0": {
+            "value": 21850.404478520937,
+            "uncertainty": 3.368997361501336e-06,
+            "source": "A. P. Kulosa et al., Phys. Rev. Lett. 115, 240801 (2015), DOI: 10.1103/PhysRevLett.115.240801 (direct 24Mg 1S0-3P0 optical lattice clock measurement, 655 058 646 691(101) kHz)",
+            "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.kulosa2015"
+          },
           "3_3P1": {
             "value": 21870.460925328884,
             "uncertainty": 1.60110765695113e-09,
@@ -10346,10 +10351,11 @@
             "source": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
             "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016"
           },
-          "2P3/2": [
-            114947.52,
-            "NIST ASD Be II"
-          ],
+          "2P3/2": {
+            "value": 114947.52635711976,
+            "uncertainty": 0.05000000002781625,
+            "source": "D. M. Fairbank, A. L. Banducci, R. W. Gunkelman, J. B. VanArsdale, M. L. Vildibill, and S. M. Brewer, Phys. Rev. Lett. 131, 093001 (2023), DOI: 10.1103/PhysRevLett.131.093001 (single-ion 9Be+ D2 centroid = 957 396 617.40(5) MHz = 31935.3136429 cm^-1)"
+          },
           "3D3/2": [
             48828.29,
             "NIST ASD Be II"

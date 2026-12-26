@@ -157,7 +157,7 @@
 <text transform="translate(708 453) rotate(90)" text-anchor="middle" fill="#496762">Ions</text>
 <text x="51" y="379" text-anchor="end" font-weight="bold">Be+</text>
 <rect x="63" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Levels · No checks</title></rect>
-<rect x="95" y="361" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Transitions · 0/1</title></rect>
+<rect x="95" y="361" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Transitions · 1/1</title></rect>
 <rect x="127" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Intervals · No checks</title></rect>
 <rect x="159" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Ionization · No checks</title></rect>
 <rect x="191" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Defects · No checks</title></rect>
@@ -173,7 +173,7 @@
 <rect x="511" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · HFS splitting · No checks</title></rect>
 <rect x="543" y="361" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Isotope shifts · 8/8</title></rect>
 <rect x="575" y="361" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Be+ · Pairs · No checks</title></rect>
-<text x="683" y="379" text-anchor="end">9 / 17</text>
+<text x="683" y="379" text-anchor="end">10 / 17</text>
 <text x="51" y="411" text-anchor="end" font-weight="bold">Mg+</text>
 <rect x="63" y="393" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Levels · No checks</title></rect>
 <rect x="95" y="393" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Mg+ · Transitions · 2/5</title></rect>
@@ -365,7 +365,7 @@
 <rect x="543" y="693" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Yb · Isotope shifts · 35/71</title></rect>
 <rect x="575" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Pairs · 2/3</title></rect>
 <text x="683" y="711" text-anchor="end">322 / 448</text>
-<text x="18" y="770" font-weight="bold">1,423 / 2,500 within 3σ</text>
+<text x="18" y="770" font-weight="bold">1,424 / 2,500 within 3σ</text>
 <rect x="201" y="755" width="18" height="18" rx="3" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"/>
 <text x="225" y="769" font-size="14">No checks</text>
 <rect x="323" y="755" width="18" height="18" rx="3" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"/>

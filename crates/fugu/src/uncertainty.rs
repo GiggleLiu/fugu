@@ -23,6 +23,7 @@ use crate::mqdt_fit::MqdtFitResult;
 use crate::pair::{ForsterScanResult, PairInteractionResult};
 
 pub use crate::provenance::ModelDiscrepancyStatus;
+use crate::Method;
 
 /// Root-sensitivity and pole-proximity status for multichannel MQDT levels (Phase 6.2).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -582,20 +583,46 @@ pub fn alkali_level_unc(data: &AtomData, lv: &AlkaliLevel) -> LevelUncertainty {
     }
 }
 
+/// Extract the stored excitation-energy uncertainty (`cm^-1`) and optional citation string for a
+/// divalent low-`n` catalog anchor level.
+fn divalent_stored_anchor_unc_cm<'a>(
+    data: &'a AtomData,
+    lv: &DivalentLevel,
+) -> Option<(f64, Option<&'a str>)> {
+    if lv.methods.as_slice() != [Method::StoredCatalog] {
+        return None;
+    }
+    let mqdt = data.mqdt.as_ref()?;
+    let lbl = format!("{}_{}{}{}", lv.n, 2 * lv.s + 1, l_letter(lv.l), lv.j.round() as i32);
+    if !mqdt.low_n_levels_cm.contains_key(&lbl) {
+        return None;
+    }
+    let u_exc = if lv.energy_cm == 0.0 {
+        0.0
+    } else if let Some(&u) = mqdt.low_n_level_unc_cm.get(&lbl) {
+        u
+    } else {
+        0.003
+    };
+    let src = mqdt.low_n_level_sources.get(&lbl).map(String::as_str);
+    Some((u_exc, src))
+}
+
 /// Estimate 1-sigma energy uncertainty for a divalent MQDT level, including explicit closed-channel
 /// perturber pole-proximity detection (`PoleProximityStatus`).
 pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertainty {
     let eb = lv.binding_energy_cm.abs();
     let ip_unc = data.ip_cm.uncertainty.unwrap_or(1.0e-3);
+    let is_odd_isotope = data.nuclear_spin_i.value > 0.0;
+    let stored_anchor = divalent_stored_anchor_unc_cm(data, lv);
     let closed_mix = (1.0 - lv.open_channel_fraction).clamp(0.0, 1.0);
-    let pole_proximity = if closed_mix >= 0.25 {
+    let mut pole_proximity = if closed_mix >= 0.25 {
         PoleProximityStatus::UnresolvedNearPole
     } else if closed_mix >= 0.05 {
         PoleProximityStatus::NearPerturberCrossing
     } else {
         PoleProximityStatus::Clear
     };
-    let is_odd_isotope = data.nuclear_spin_i.value > 0.0;
     let is_coupled_d2 = lv.l == 2 && (lv.j - 2.0).abs() < 1.0e-6;
     let high_l_key =
         format!("{}{}{}", 2 * lv.s + 1, crate::constants::l_letter(lv.l), lv.j.round() as i32);
@@ -605,7 +632,6 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
 
     // Local MQDT sensitivity scales with dE/dmu = 2 R_mu / nu^3 and closed-channel perturber mixing.
     let de_dmu_cm = 2.0 * data.r_mu_cm.value / lv.nu.max(4.0).powi(3);
-    let pert_unc = (0.025 * closed_mix).hypot(if is_coupled_d2 { 0.004 } else { 0.002 });
     let low_n_coupled_cut = data
         .mqdt
         .as_ref()
@@ -613,48 +639,69 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
         .and_then(|c| c.fit_n_range)
         .map(|[lo, _]| lo)
         .unwrap_or(10);
-    let mut eb_unc = if is_coupled_d2 {
-        if lv.n < low_n_coupled_cut {
-            0.05
+    let (mut eb_unc, mut basis, input_unc, numerical_unc, mut status) = if let Some((u_exc, src)) =
+        stored_anchor
+    {
+        pole_proximity = PoleProximityStatus::Clear;
+        let basis = match src {
+            Some(s) => format!("stored catalog anchor ({s})"),
+            None if lv.energy_cm == 0.0 => {
+                "stored catalog anchor (ground state reference)".to_string()
+            }
+            None => "stored catalog anchor (NIST ASD)".to_string(),
+        };
+        (
+            ip_unc.hypot(u_exc),
+            basis,
+            Some(u_exc),
+            Some(0.0),
+            ModelDiscrepancyStatus::NumericalPlusInput,
+        )
+    } else {
+        let pert_unc = (0.025 * closed_mix).hypot(if is_coupled_d2 { 0.004 } else { 0.002 });
+        let eb_unc = if is_coupled_d2 {
+            if lv.n < low_n_coupled_cut {
+                0.05
+            } else {
+                (0.003 + 0.018 * closed_mix).hypot(ip_unc)
+            }
+        } else if is_high_l_calibrated {
+            (0.0005 + 0.005 * closed_mix).hypot(ip_unc)
+        } else if is_non_pen_pol {
+            let pol_cm = de_dmu_cm * lv.quantum_defect.abs();
+            (0.10 * pol_cm).max(2.0e-4).hypot(ip_unc)
         } else {
-            (0.003 + 0.018 * closed_mix).hypot(ip_unc)
-        }
-    } else if is_high_l_calibrated {
-        (0.0005 + 0.005 * closed_mix).hypot(ip_unc)
-    } else if is_non_pen_pol {
-        let pol_cm = de_dmu_cm * lv.quantum_defect.abs();
-        (0.10 * pol_cm).max(2.0e-4).hypot(ip_unc)
-    } else {
-        (0.003 + 0.01 * closed_mix).hypot(ip_unc)
-    };
-
-    let is_multichannel_1s0_fano = lv.l == 0 && lv.s == 0 && lv.closed_channel_fractions.len() == 5;
-    let mut basis = if let Some(spec) = high_l_entry.filter(|_| lv.l >= 3) {
-        let src = spec.source.as_deref().unwrap_or("calibrated high-L Rydberg-Ritz");
-        format!("{src} high-L Rydberg-Ritz / Fano MQDT")
-    } else if is_multichannel_1s0_fano {
-        "6-channel Fano MQDT model (ns 1S0)".to_string()
-    } else if is_non_pen_pol {
-        "adiabatic core-polarization + hydrogenic fine-structure non-penetrating model (~10% of defect)"
-            .to_string()
-    } else if is_coupled_d2 {
-        "coupled MQDT reaction matrix (~50-150 MHz near avoided crossings)".to_string()
-    } else {
-        "single-series Lu-Fano MQDT reaction matrix".to_string()
+            (0.003 + 0.01 * closed_mix).hypot(ip_unc)
+        };
+        let is_multichannel_1s0_fano =
+            lv.l == 0 && lv.s == 0 && lv.closed_channel_fractions.len() == 5;
+        let basis = if let Some(spec) = high_l_entry.filter(|_| lv.l >= 3) {
+            let src = spec.source.as_deref().unwrap_or("calibrated high-L Rydberg-Ritz");
+            format!("{src} high-L Rydberg-Ritz / Fano MQDT")
+        } else if is_multichannel_1s0_fano {
+            "6-channel Fano MQDT model (ns 1S0)".to_string()
+        } else if is_non_pen_pol {
+            "adiabatic core-polarization + hydrogenic fine-structure non-penetrating model (~10% of defect)"
+                    .to_string()
+        } else if is_coupled_d2 {
+            "coupled MQDT reaction matrix (~50-150 MHz near avoided crossings)".to_string()
+        } else {
+            "single-series Lu-Fano MQDT reaction matrix".to_string()
+        };
+        let status = if pole_proximity == PoleProximityStatus::UnresolvedNearPole {
+            ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
+        } else {
+            ModelDiscrepancyStatus::NumericalPlusInput
+        };
+        (eb_unc, basis, Some(ip_unc), Some(pert_unc), status)
     };
     let mut caveats = Vec::new();
-    if pole_proximity == PoleProximityStatus::UnresolvedNearPole {
+    if stored_anchor.is_none() && pole_proximity == PoleProximityStatus::UnresolvedNearPole {
         caveats.push(format!(
             "strong closed-channel perturber pole proximity (closed_mix={:.1}%); local root sensitivity elevated near tangent crossing",
             100.0 * closed_mix
         ));
     }
-
-    let mut status = if pole_proximity == PoleProximityStatus::UnresolvedNearPole {
-        ModelDiscrepancyStatus::ModelDiscrepancyUnquantified
-    } else {
-        ModelDiscrepancyStatus::NumericalPlusInput
-    };
 
     if is_odd_isotope {
         // Odd isotopes (87Sr I=9/2, 171Yb I=1/2) have large core HFS (1-12.6 GHz) mixing S=0/1.
@@ -678,8 +725,8 @@ pub fn divalent_level_unc(data: &AtomData, lv: &DivalentLevel) -> LevelUncertain
         basis,
         caveat,
         components: Some(UncertaintyComponents {
-            input_unc: Some(ip_unc),
-            numerical_unc: Some(pert_unc),
+            input_unc,
+            numerical_unc,
             truncation_unc: None,
             model_discrepancy_status: status,
             pole_proximity: Some(pole_proximity),
@@ -843,6 +890,32 @@ pub fn single_photon_drive_unc(
     }
 }
 
+/// Covariance-aware 1-sigma electronic transition frequency uncertainty (`GHz`) between two
+/// divalent levels, cancelling the shared `Ip_cm` uncertainty when both endpoints are stored
+/// catalog anchors and returning `0.0` for identical electronic states.
+pub fn divalent_transition_freq_unc_ghz(
+    data: &AtomData,
+    lv1: &DivalentLevel,
+    lv2: &DivalentLevel,
+) -> f64 {
+    if (lv1.n, lv1.l, lv1.s, lv1.j) == (lv2.n, lv2.l, lv2.s, lv2.j) {
+        return 0.0;
+    }
+    if let (Some((u1, _)), Some((u2, _))) =
+        (divalent_stored_anchor_unc_cm(data, lv1), divalent_stored_anchor_unc_cm(data, lv2))
+    {
+        let hfs_extra = if data.nuclear_spin_i.value > 0.0 {
+            0.15 * data.core_hfs_ghz.as_ref().map(|c| c.value).unwrap_or(1.0) / CM_TO_GHZ
+        } else {
+            0.0
+        };
+        return u1.hypot(hfs_extra).hypot(u2.hypot(hfs_extra)) * CM_TO_GHZ;
+    }
+    let u1 = divalent_level_unc(data, lv1);
+    let u2 = divalent_level_unc(data, lv2);
+    u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)
+}
+
 /// Uncertainty estimate for a divalent MQDT transition.
 pub fn divalent_transition_unc(
     data: &AtomData,
@@ -853,7 +926,7 @@ pub fn divalent_transition_unc(
 ) -> TransitionUncertainty {
     let u1 = divalent_level_unc(data, lv1);
     let u2 = divalent_level_unc(data, lv2);
-    let freq_unc = u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc);
+    let freq_unc = divalent_transition_freq_unc_ghz(data, lv1, lv2);
     let wl_unc =
         if freq_ghz > 0.0 && wl_nm.is_finite() { wl_nm * (freq_unc / freq_ghz) } else { 0.0 };
     TransitionUncertainty {
@@ -1782,7 +1855,7 @@ pub fn divalent_single_photon_drive_unc(
 ) -> TransitionUncertainty {
     let u1 = divalent_level_unc(data, lv1);
     let u2 = divalent_level_unc(data, lv2);
-    let freq_unc = u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc);
+    let freq_unc = divalent_transition_freq_unc_ghz(data, lv1, lv2);
     let wl_unc = if res.frequency_ghz > 0.0 && res.wavelength_nm.is_finite() {
         res.wavelength_nm * (freq_unc / res.frequency_ghz)
     } else {
