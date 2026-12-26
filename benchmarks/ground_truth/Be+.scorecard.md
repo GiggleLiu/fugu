@@ -1,4 +1,4 @@
-17 judged: 9 pass, 8 fail, 0 no answer. 11 shown for information. 9 not yet mapped.
+17 judged: 10 pass, 7 fail, 0 no answer. 11 shown for information. 9 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -14,7 +14,7 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957199553.28 MHz | 0.533700 | 9.57200e8 | -5.96046e-7 | 1.11682e-6 | info | n/a | n/a |
+| be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957199553.28 MHz | 0.533700 | 9.57200e8 | 0.00000 | 0.00000 | info | n/a | n/a |
 
 ## hyperfine_constant
 
@@ -56,25 +56,25 @@ N = 8, median r = 0.994710, within 1: 4, within 3: 8, within 10: 8.
 
 ## transition_frequency
 
-N = 1, median r = 93.2659, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 0.389864, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 1.99898e-7 | 1 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 8.35600e-10 | 1 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016 | 197065.3 MHz | 0.900000 | 197257 | 191.410 | 212.677 | info |  |  |
+| be10+.transition_frequency.2p_1_2-2p_3_2.krieger2016 | 197065.3 MHz | 0.900000 | 197066 | 0.828089 | 0.920099 | info |  |  |
 | be10+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957216876.85 MHz | 0.782300 | 9.57217e8 | 0.219406 | 0.280463 | info |  |  |
-| be10+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957413942.74 MHz | 0.801600 | 9.57414e8 | 191.039 | 238.322 | info |  |  |
-| be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957231118.11 MHz | 0.529500 | 9.57231e8 | 0.153919 | 0.290687 | info |  |  |
-| be11+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957428185.2 MHz | 2.19300 | 9.57428e8 | 191.493 | 87.3203 | info |  |  |
-| be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016 | 197068.7 MHz | 0.900000 | 197260 | 191.147 | 212.385 | info |  |  |
-| be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957242944.86 MHz | 0.693500 | 9.57243e8 | 0.0548644 | 0.0791123 | info |  |  |
-| be12+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957440013.6 MHz | 0.644000 | 9.57440e8 | 191.161 | 296.835 | info |  |  |
-| be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957150316.2 MHz | 1.20400 | 9.57150e8 | 0.436001 | 0.362127 | info |  |  |
-| be7+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957347374.5 MHz | 1.42100 | 9.57348e8 | 191.049 | 134.447 | info |  |  |
-| be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957396616.6 MHz | 2.05200 | 9.57397e8 | 191.382 | 93.2659 | fail | n/a | n/a |
+| be10+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957413942.74 MHz | 0.801600 | 9.57414e8 | 0.457496 | 0.570729 | info |  |  |
+| be11+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957231118.11 MHz | 0.529500 | 9.57231e8 | 0.153919 | 0.290688 | info |  |  |
+| be11+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957428185.2 MHz | 2.19300 | 9.57428e8 | 0.911826 | 0.415789 | info |  |  |
+| be12+.transition_frequency.2p_1_2-2p_3_2.krieger2016 | 197068.7 MHz | 0.900000 | 197069 | 0.564940 | 0.627711 | info |  |  |
+| be12+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957242944.86 MHz | 0.693500 | 9.57243e8 | 0.0548651 | 0.0791134 | info |  |  |
+| be12+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957440013.6 MHz | 0.644000 | 9.57440e8 | 0.579805 | 0.900319 | info |  |  |
+| be7+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016 | 957150316.2 MHz | 1.20400 | 9.57150e8 | 0.436002 | 0.362128 | info |  |  |
+| be7+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957347374.5 MHz | 1.42100 | 9.57347e8 | 0.467683 | 0.329122 | info |  |  |
+| be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016 | 957396616.6 MHz | 2.05200 | 9.57397e8 | 0.800000 | 0.389864 | pass | n/a | n/a |
 
 ## Coverage
 
@@ -82,7 +82,7 @@ N = 1, median r = 93.2659, within 1: 0, within 3: 0, within 10: 0.
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | hyperfine_constant | 10 | 8 | 0 | 1 row | rel 0.00583892 | 0 | 0 | 7 | 1 | 0 | — |
 | isotope_shift | 8 | 8 | 0 |  | abs 1.06846 MHz | — | — | — | — | — | 0 |
-| transition_frequency | 20 | 12 | 0 |  | rel 1.99898e-7 | 1 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | 20 | 12 | 0 |  | rel 8.35600e-10 | 1 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 3. Unmapped measured rows: 5.
 

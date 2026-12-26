@@ -33,7 +33,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |reduced_e1|0|24|17|14|3|0|7|1.56255|82.4%|rel 0.00482262|0|0|12|4|1|—|
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
 |stark_polarizability|189|167|162|129|33|0|5|0.745314|79.6%|rel 0.0295628|0|0|37|99|26|—|
-|transition_frequency|938|568|344|166|178|0|224|3.32352|48.3%|rel 2.45465e-08|237|91|15|1|0|—|
+|transition_frequency|938|568|344|167|177|0|224|3.29472|48.5%|rel 2.22376e-08|239|89|15|1|0|—|
 |tuneout_wavelength|14|3|2|0|2|0|1|19.1407|0.0%|rel 3.03032e-06|0|2|0|0|0|—|
 
 Unmapped quantities: 137. Unmapped measured rows: 2041.
@@ -70,7 +70,7 @@ Unmapped quantities: 11. Unmapped measured rows: 46.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |hyperfine_constant|8|8|8|1|7|0|0|59152|12.5%|rel 0.00583892|0|0|7|1|0|—|
 |isotope_shift|0|8|8|8|0|0|0|0.994709|100.0%|abs 1.06846 MHz|—|—|—|—|—|0|
-|transition_frequency|13|12|1|0|1|0|11|93.2659|0.0%|rel 1.99898e-07|1|0|0|0|0|—|
+|transition_frequency|13|12|1|1|0|0|11|0.389864|100.0%|rel 8.356e-10|1|0|0|0|0|—|
 
 Unmapped quantities: 3. Unmapped measured rows: 5.
 
@@ -178,8 +178,8 @@ Unmapped quantities: 10. Unmapped measured rows: 62.
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |hyperfine_constant|4|4|3|2|1|0|1|2.21087|66.7%|rel 0.0411963|0|0|0|3|0|—|
 |isotope_shift|25|1|0|0|0|0|1|n/a|n/a|abs n/a|—|—|—|—|—|0|
-|lifetime|25|10|10|9|1|0|0|0.7511|90.0%|rel 0.0861284|0|0|2|3|5|—|
-|transition_frequency|12|6|5|1|4|0|1|325889|20.0%|rel 2.38801e-08|3|2|0|0|0|—|
+|lifetime|25|10|10|9|1|0|0|0.751101|90.0%|rel 0.0861284|0|0|2|3|5|—|
+|transition_frequency|12|6|5|1|4|0|1|190.398|20.0%|rel 1.41975e-11|5|0|0|0|0|—|
 
 Unmapped quantities: 11. Unmapped measured rows: 118.
 

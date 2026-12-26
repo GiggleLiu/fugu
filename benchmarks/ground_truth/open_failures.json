@@ -162,10 +162,6 @@
       "be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011": {
         "expected_sign": -1,
         "max_rel_err": 0.005838922105061836
-      },
-      "be9+.transition_frequency.2s_2s1_2-2p_3_2.krieger2016": {
-        "expected_sign": 1,
-        "max_rel_err": 1.9989798611728758e-07
       }
     },
     "no_answer": []
@@ -2095,19 +2091,19 @@
       },
       "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008": {
         "expected_sign": 1,
-        "max_rel_err": 2.388007387765107e-08
+        "max_rel_err": 1.4197462998998552e-11
       },
       "mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011": {
         "expected_sign": 1,
-        "max_rel_err": 2.3879828095143218e-08
+        "max_rel_err": 1.3951613410941742e-11
       },
       "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008": {
         "expected_sign": -1,
-        "max_rel_err": 2.6015769621346003e-05
+        "max_rel_err": 1.519939142106842e-08
       },
       "mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015": {
         "expected_sign": 1,
-        "max_rel_err": 2.6015771287884913e-05
+        "max_rel_err": 1.5201438252318928e-08
       },
       "mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978": {
         "expected_sign": -1,

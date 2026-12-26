@@ -58,27 +58,27 @@ N = 10, median r = 0.751102, within 1: 5 (50.0%), within 3: 9 (90.0%), within 10
 | mg.lifetime.3s3p_3p1.kwong1982 | 4.8 ms | 0.800000 | 4.47560 | -0.324400 | 0.405500 | pass |  |  |
 | mg.lifetime.3s3p_3p1.mitchell1975 | 4 ms | 0.200000 | 4.47560 | 0.475600 | 2.37800 | pass |  |  |
 | mg.lifetime.3s4s_3s1.aldenius2007 | 11.5 ns | 1.00000 | 9.70771 | -1.79229 | 1.79229 | pass |  |  |
-| mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | 9.70771 | -0.392288 | 0.490360 | pass |  |  |
-| mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | 9.70771 | 0.00771160 | 0.0128527 | pass |  |  |
+| mg.lifetime.3s4s_3s1.andersen1972 | 10.1 ns | 0.800000 | 9.70771 | -0.392288 | 0.490361 | pass |  |  |
+| mg.lifetime.3s4s_3s1.kwiatkowski1980 | 9.7 ns | 0.600000 | 9.70771 | 0.00771152 | 0.0128525 | pass |  |  |
 | mg.lifetime.3s4s_3s1.schaefer1971 | 14.8 ns | 0.700000 | 9.70771 | -5.09229 | 7.27470 | fail |  |  |
 | mg.lifetime.3s5s_3s1.aldenius2007 | 29 ns | 3.00000 | 25.9645 | -3.03553 | 1.01184 | pass |  |  |
 | mg.lifetime.3s5s_3s1.schaefer1971 | 25.6 ns | 2.10000 | 25.9645 | 0.364467 | 0.173556 | pass |  |  |
 
 ## transition_frequency
 
-N = 5, median r = 325889, within 1: 1, within 3: 1, within 10: 1.
+N = 5, median r = 190.398, within 1: 1, within 3: 1, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 2.38801e-8 | 3 | 2 | 0 | 0 | 0 | — |
+| transition_frequency | rel 1.41975e-11 | 5 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008 | 655058646681.7 kHz | 1.60000 | 6.55059e11 | 15642.8 | 9776.78 | fail | n/a | n/a |
-| mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011 | 655058646681861 Hz | 48.0000 | 6.55059e14 | 1.56427e7 | 325889 | fail | n/a | n/a |
+| mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2008 | 655058646681.7 kHz | 1.60000 | 6.55059e11 | 9.30017 | 5.81261 | fail | n/a | n/a |
+| mg24.transition_frequency.3s2_1s0-3s3p_3p0.friebe2011 | 655058646681861 Hz | 48.0000 | 6.55059e14 | 9139.12 | 190.398 | fail | n/a | n/a |
 | mg24.transition_frequency.3s2_1s0-3s3p_3p1.friebe2008 | 655659923839.6 kHz | 1.60000 | 6.55660e11 | 0.129883 | 0.0811768 | pass | n/a | n/a |
-| mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008 | -601277157869.1 Hz | 0.600000 | -6.01262e11 | 1.56427e7 | 2.60711e7 | fail | n/a | n/a |
-| mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015 | 601277157870 Hz | 0.100000 | 6.01262e11 | -1.56427e7 | 1.56427e8 | fail | n/a | n/a |
+| mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.friebe2008 | -601277157869.1 Hz | 0.600000 | -6.01277e11 | 9139.05 | 15231.7 | fail | n/a | n/a |
+| mg24.transition_frequency.3s3p_3p0-3s3p_3p1.godone.kulosa2015 | 601277157870 Hz | 0.100000 | 6.01277e11 | -9140.28 | 91402.8 | fail | n/a | n/a |
 
 ## Coverage
 
@@ -87,7 +87,7 @@ N = 5, median r = 325889, within 1: 1, within 3: 1, within 10: 1.
 | hyperfine_constant | 4 | 4 | 0 |  | rel 0.0411963 | 0 | 0 | 0 | 3 | 0 | — |
 | isotope_shift | 25 | 1 | 0 | 3 rows | abs n/a | — | — | — | — | — | 0 |
 | lifetime | 25 | 10 | 0 |  | rel 0.0861284 | 0 | 0 | 2 | 3 | 5 | — |
-| transition_frequency | 16 | 6 | 0 |  | rel 2.38801e-8 | 3 | 2 | 0 | 0 | 0 | — |
+| transition_frequency | 16 | 6 | 0 |  | rel 1.41975e-11 | 5 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 11. Unmapped measured rows: 118.
 

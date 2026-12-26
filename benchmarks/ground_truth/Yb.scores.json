@@ -663,8 +663,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209000.0,
-      "pull": 7.86109e-9,
+      "s_calc": 32.7341,
+      "pull": 0.0303559,
       "absolute_miss": 1.0,
       "r": 0.27027,
       "e1_source": "coulomb"
@@ -985,8 +985,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209000.0,
-      "pull": 8.84373e-9,
+      "s_calc": 21.4063,
+      "pull": 0.052046,
       "absolute_miss": 1.125,
       "r": 0.375,
       "e1_source": "coulomb"
@@ -6292,8 +6292,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 0.000127209,
-      "pull": 0.0225073,
+      "s_calc": 4.26078e-7,
+      "pull": 3.1589,
       "absolute_miss": 2.8632e-6,
       "r": 3.579,
       "e1_source": "dea_eom_ccsd"
@@ -6358,8 +6358,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209000.0,
-      "pull": 2.45659e-9,
+      "s_calc": 9.47722,
+      "pull": 0.0329573,
       "absolute_miss": 0.3125,
       "r": 1.04167,
       "e1_source": "coulomb"
@@ -6380,8 +6380,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209000.0,
-      "pull": 3.93054e-9,
+      "s_calc": 9.47722,
+      "pull": 0.0527524,
       "absolute_miss": 0.5,
       "r": 3.57143,
       "e1_source": "coulomb"
@@ -6402,8 +6402,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209.0,
-      "pull": -0.0000183649,
+      "s_calc": 0.00947722,
+      "pull": -0.530949,
       "absolute_miss": 2.33618,
       "r": 0.53095
     },
@@ -6423,8 +6423,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209000.0,
-      "pull": -9.82636e-9,
+      "s_calc": 9.47722,
+      "pull": -0.131537,
       "absolute_miss": 1.25,
       "r": 1.78571,
       "e1_source": "coulomb"
@@ -6445,8 +6445,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 0.000127209,
-      "pull": 1.56621,
+      "s_calc": 0.0000899384,
+      "pull": 2.21526,
       "absolute_miss": 0.000199237,
       "r": 1660.31,
       "e1_source": "dea_eom_ccsd"
@@ -8007,8 +8007,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209000.0,
-      "pull": 0.0000811672,
+      "s_calc": 2484.19,
+      "pull": 4.15636,
       "absolute_miss": 10325.2,
       "r": 3330.71,
       "e1_source": "coulomb"
@@ -8269,8 +8269,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209000.0,
-      "pull": 0.00306944,
+      "s_calc": 177541.0,
+      "pull": 2.19927,
       "absolute_miss": 390461.0,
       "r": 39046.1,
       "e1_source": "coulomb"
@@ -8291,8 +8291,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209.0,
-      "pull": 0.00303224,
+      "s_calc": 177.541,
+      "pull": 2.17195,
       "absolute_miss": 385.729,
       "r": 87.6656
     },
@@ -10348,8 +10348,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 127.209,
-      "pull": 4.29002,
+      "s_calc": 0.33,
+      "pull": 1627.05,
       "absolute_miss": 545.729,
       "r": 9095.48,
       "e1_source": "dea_eom_ccsd"
@@ -10369,8 +10369,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 127.209,
-      "pull": 9.37112e-10,
+      "s_calc": 0.33,
+      "pull": 2.55435e-7,
       "absolute_miss": 1.19209e-7,
       "r": 3.6124e-7,
       "e1_source": "dea_eom_ccsd"
@@ -10390,8 +10390,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 127.209,
-      "pull": -0.828375,
+      "s_calc": 0.33,
+      "pull": -1.9418,
       "absolute_miss": 116.51,
       "r": 1.94183,
       "e1_source": "dea_eom_ccsd"
@@ -10411,8 +10411,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 127209000.0,
-      "pull": 9.82636e-9,
+      "s_calc": 0.9,
+      "pull": 0.50611,
       "absolute_miss": 1.25,
       "r": 0.543478,
       "e1_source": "coulomb"
@@ -10432,8 +10432,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 127209000.0,
-      "pull": 2.45659e-9,
+      "s_calc": 0.9,
+      "pull": 0.245523,
       "absolute_miss": 0.3125,
       "r": 0.347222,
       "e1_source": "coulomb"
@@ -13325,8 +13325,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209000.0,
-      "pull": 2.26006e-8,
+      "s_calc": 32.6551,
+      "pull": 0.0874817,
       "absolute_miss": 2.875,
       "r": 0.777027,
       "e1_source": "coulomb"
@@ -13347,8 +13347,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 127209.0,
-      "pull": 1.57401,
+      "s_calc": 89937.9,
+      "pull": 2.22629,
       "absolute_miss": 200228.0,
       "r": 2301.47,
       "e1_source": "dea_eom_ccsd"

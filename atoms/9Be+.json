@@ -149,10 +149,11 @@
         "source": "Krieger et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6579-5",
         "row": "be9+.transition_frequency.2s_2s1_2-2p_1_2.krieger2016"
       },
-      "2P3/2": [
-        114947.52,
-        "NIST ASD Be II"
-      ],
+      "2P3/2": {
+        "value": 114947.52635711976,
+        "uncertainty": 0.05000000002781625,
+        "source": "D. M. Fairbank, A. L. Banducci, R. W. Gunkelman, J. B. VanArsdale, M. L. Vildibill, and S. M. Brewer, Phys. Rev. Lett. 131, 093001 (2023), DOI: 10.1103/PhysRevLett.131.093001 (single-ion 9Be+ D2 centroid = 957 396 617.40(5) MHz = 31935.3136429 cm^-1)"
+      },
       "3D3/2": [
         48828.29,
         "NIST ASD Be II"

@@ -50,7 +50,12 @@
     "energy_scale": "e_ip",
     "low_n_levels_cm": {
       "3_1S0": 0.0,
-      "3_3P0": 21850.405,
+      "3_3P0": {
+        "value": 21850.404478520937,
+        "uncertainty": 3.368997361501336e-06,
+        "source": "A. P. Kulosa et al., Phys. Rev. Lett. 115, 240801 (2015), DOI: 10.1103/PhysRevLett.115.240801 (direct 24Mg 1S0-3P0 optical lattice clock measurement, 655 058 646 691(101) kHz)",
+        "row": "mg24.transition_frequency.3s2_1s0-3s3p_3p0.kulosa2015"
+      },
       "3_3P1": {
         "value": 21870.460925328884,
         "uncertainty": 1.60110765695113e-09,

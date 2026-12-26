@@ -76,12 +76,19 @@ pub fn divalent_sections(
     let ground = format!("{n0}_1S0");
     let p1 = format!("{n0}_1P1");
     let p0 = format!("{n0}_3P0");
-    let levels_in = data.mqdt.as_ref().map(|m| m.low_n_levels_cm.clone()).unwrap_or_default();
+    let mqdt = data.mqdt.as_ref();
+    let levels_in = mqdt.map(|m| m.low_n_levels_cm.clone()).unwrap_or_default();
     let nist = |label: &str| {
         levels_in.get(label).map(|&v| Reference {
             value: v,
-            unc: Some(NIST_SIGMA_CM),
-            citation: "NIST ASD".into(),
+            unc: Some(
+                mqdt.and_then(|m| m.low_n_level_unc_cm.get(label).copied())
+                    .unwrap_or(NIST_SIGMA_CM),
+            ),
+            citation: mqdt
+                .and_then(|m| m.low_n_level_sources.get(label))
+                .cloned()
+                .unwrap_or_else(|| "NIST ASD".into()),
         })
     };
 

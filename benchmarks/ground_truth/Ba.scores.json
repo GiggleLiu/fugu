@@ -872,8 +872,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 442.638,
-      "pull": -0.0128162,
+      "s_calc": 89.9377,
+      "pull": -0.0630429,
       "absolute_miss": 5.67309,
       "r": 1.89103,
       "e1_source": "dea_eom_ccsd"
