@@ -305,3 +305,113 @@ fn test_hyperfine_atom_file_and_shorthand_and_derived_isotope() {
     // 3) Derived isotopes without catalog files must not silently return unshifted sibling energies.
     assert_error(&["level", "176Yb", "6_3P0", "--json"], "unknown");
 }
+
+#[test]
+fn test_one_valence_resolved_transition_isotope_fit_selection_and_reversal() {
+    let anchor_d1_ghz = |species: &str, s_lbl: &str, p_lbl: &str| {
+        let data = fugu::load_atom(species).unwrap();
+        let anchors = &data.quantum_defects.as_ref().unwrap().low_n_anchors;
+        (anchors[s_lbl].0 - anchors[p_lbl].0) * fugu::constants::CM_TO_GHZ
+    };
+    let ground_f_shift_ghz = |species: &str, f: f64| {
+        let data = fugu::load_atom(species).unwrap();
+        let i = data.nuclear_spin_i.value;
+        let split = data.ground_hfs_ghz.as_ref().unwrap().value;
+        let moment = data.nuclear_record().unwrap().mu_n.as_ref().unwrap().value;
+        let a_ghz = (split / (i + 0.5)).copysign(moment);
+        0.5 * a_ghz * (f * (f + 1.0) - i * (i + 1.0) - 0.75)
+    };
+
+    let rb85_fwd = run_json(&["transition", "85Rb", "5S1/2_F3", "5P1/2"]);
+    let rb85_rev = run_json(&["transition", "85Rb", "5P1/2", "5S1/2_F3"]);
+    assert!(
+        rb85_fwd["electronic_method"].as_array().unwrap().iter().any(|m| m == "isotope_fit"),
+        "missing isotope_fit in electronic_method: {rb85_fwd}"
+    );
+    assert!(
+        rb85_fwd["method"].as_array().unwrap().iter().any(|m| m == "isotope_fit"),
+        "missing isotope_fit in method: {rb85_fwd}"
+    );
+    let f_fwd = rb85_fwd["frequency_ghz"].as_f64().unwrap();
+    let f_rev = rb85_rev["frequency_ghz"].as_f64().unwrap();
+    assert!((f_fwd - f_rev).abs() < 1e-11, "forward={f_fwd} reverse={f_rev}");
+    assert_eq!(rb85_fwd["method"], rb85_rev["method"]);
+    assert_eq!(rb85_fwd["electronic_method"], rb85_rev["electronic_method"]);
+
+    let rb87_d1 = anchor_d1_ghz("87Rb", "5S1/2", "5P1/2");
+    let iso = run_json(&["transition", "85Rb", "5S1/2", "5P1/2", "--isotope-shift-only"]);
+    let f3_shift_ghz = ground_f_shift_ghz("85Rb", 3.0);
+    // `isotope_shift_mhz` is signed as nu(85Rb) - nu(87Rb).
+    let expected = rb87_d1 + iso["isotope_shift_mhz"].as_f64().unwrap() * 1e-3 - f3_shift_ghz;
+    assert!((f_fwd - expected).abs() < 1e-9, "got={f_fwd} expected={expected}");
+
+    // Holdout removes isotope_fit and falls back to the direct 85Rb anchor.
+    let held = run_json(&[
+        "transition",
+        "85Rb",
+        "5S1/2_F3",
+        "5P1/2",
+        "--holdout",
+        "rb.isotope_shift.5s1_2-5p1_2.banerjee2002",
+    ]);
+    assert!(
+        held["electronic_method"].as_array().is_none_or(|a| !a.iter().any(|m| m == "isotope_fit")),
+        "held-out transition must not use isotope_fit: {held}"
+    );
+    let rb85_d1 = anchor_d1_ghz("85Rb", "5S1/2", "5P1/2");
+    assert!((held["frequency_ghz"].as_f64().unwrap() - (rb85_d1 - f3_shift_ghz)).abs() < 1e-9);
+
+    // Same-electronic ground hyperfine interval omits isotope_fit and electronic uncertainty.
+    let same_elec = run_json(&["transition", "85Rb", "5S1/2_F2", "5S1/2_F3"]);
+    assert!(same_elec["electronic_method"]
+        .as_array()
+        .is_none_or(|a| !a.iter().any(|m| m == "isotope_fit")));
+    assert!(!same_elec["method"].as_array().unwrap().iter().any(|m| m == "isotope_fit"));
+    let split = fugu::load_atom("85Rb").unwrap().ground_hfs_ghz.as_ref().unwrap().value;
+    assert!((same_elec["frequency_ghz"].as_f64().unwrap() - split).abs() < 1e-11);
+    assert!(same_elec["uncertainty"]["frequency_ghz_unc"].as_f64().unwrap() < 1e-6);
+
+    // Tighter covariance-propagated direct anchors (41K D1, 6Li D1) keep direct values.
+    let k41 = run_json(&["transition", "41K", "4S1/2_F2", "4P1/2"]);
+    assert!(k41["electronic_method"]
+        .as_array()
+        .is_none_or(|a| !a.iter().any(|m| m == "isotope_fit")));
+    assert!(k41["uncertainty"]["frequency_ghz_unc"].as_f64().unwrap() < 1e-4);
+    let k41_d1 = anchor_d1_ghz("41K", "4S1/2", "4P1/2");
+    let k41_f2 = ground_f_shift_ghz("41K", 2.0);
+    assert!((k41["frequency_ghz"].as_f64().unwrap() - (k41_d1 - k41_f2)).abs() < 1e-9);
+
+    let li6 = run_json(&["transition", "6Li", "2S1/2_F1/2", "2P1/2"]);
+    assert!(li6["electronic_method"]
+        .as_array()
+        .is_none_or(|a| !a.iter().any(|m| m == "isotope_fit")));
+    assert!(li6["uncertainty"]["frequency_ghz_unc"].as_f64().unwrap() < 1e-5);
+    let li6_d1 = anchor_d1_ghz("6Li", "2S1/2", "2P1/2");
+    let li6_f = ground_f_shift_ghz("6Li", 0.5);
+    assert!((li6["frequency_ghz"].as_f64().unwrap() - (li6_d1 - li6_f)).abs() < 1e-9);
+}
+
+#[test]
+fn test_na23_ciocca_ritz_levels_and_microwave_intervals() {
+    let ip_cm = fugu::load_atom("23Na").unwrap().ip_cm.value;
+    for (state, ref_cm) in [("10D3/2", 40_348.918), ("10D5/2", 40_348.915), ("10P1/2", 40_136.810)]
+    {
+        let lv = run_json(&["level", "23Na", state]);
+        let energy_cm = ip_cm - lv["binding_energy_cm"].as_f64().unwrap();
+        assert!(
+            (energy_cm - ref_cm).abs() < 0.006,
+            "23Na {state} energy {energy_cm:.6} cm^-1 differs from {ref_cm:.3} cm^-1 by > 0.006"
+        );
+    }
+
+    let lv32 = run_json(&["level", "23Na", "32S1/2"]);
+    let lv33 = run_json(&["level", "23Na", "33S1/2"]);
+    let freq_ghz = (lv32["binding_energy_cm"].as_f64().unwrap()
+        - lv33["binding_energy_cm"].as_f64().unwrap())
+    .abs()
+        * fugu::constants::CM_TO_GHZ;
+    assert!(
+        (freq_ghz - 217.752_809).abs() < 2.7e-5,
+        "23Na 32S1/2 -> 33S1/2 frequency {freq_ghz:.9} GHz differs from 217.752809 GHz by > 27 kHz"
+    );
+}

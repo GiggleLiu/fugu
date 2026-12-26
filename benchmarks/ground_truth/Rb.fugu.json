@@ -4734,7 +4734,9 @@
     "transition",
     "85Rb",
     "5S1/2_F3",
-    "5P1/2_F3"
+    "5P1/2_F3",
+    "--holdout",
+    "rb.isotope_shift.5s1_2-5p1_2.banerjee2002"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",

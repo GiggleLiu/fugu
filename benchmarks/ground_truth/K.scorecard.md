@@ -20,11 +20,11 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | k39.level_energy.4p3_2.falke2006 | 13042.8954964 cm^-1 | 3.90000e-6 | 13042.9 | 0.00000 | 0.00000 | info |  |  |
 | k39.level_energy.5p1_2.johansson1972 | 24701.382 cm^-1 | 0.00500000 | 24701.4 | 0.00000 | 0.00000 | info |  |  |
 | k39.level_energy.5p3_2.johansson1972 | 24720.139 cm^-1 | 0.00500000 | 24720.1 | 0.00000 | 0.00000 | info |  |  |
-| k39.transition_frequency.4s1_2-4p1_2.tiecke | 389.286058716 THz | 6.20000e-8 | 389.286 | 0.00000 | 0.00000 | info | 76168.13 | 255.86 |
+| k39.transition_frequency.4s1_2-4p1_2.tiecke | 389.286058716 THz | 6.20000e-8 | 389.286 | 5.68434e-14 | 9.16829e-7 | info | 76168.13 | 255.86 |
 | k40.transition_frequency.4s1_2-4p1_2.tiecke | 389.286184353 THz | 7.30000e-8 | 389.286 | -8.69398e-7 | 11.9096 | info | 64848.98 | n/a |
 | k40.transition_frequency.4s1_2-4p3_2.tiecke | 391.01629605 THz | 8.80000e-8 | 391.016 | -8.69398e-7 | 9.87952 | info | 29251.30 | n/a |
-| k41.transition_frequency.4s1_2-4p1_2.tiecke | 389.286294205 THz | 6.20000e-8 | 389.286 | -2.19000e-7 | 3.53226 | info | 76682.24 | n/a |
-| k41.transition_frequency.4s1_2-4p3_2.tiecke | 391.01640621 THz | 1.20000e-7 | 391.016 | -5.68434e-14 | 4.73695e-7 | info | 21622.56 | n/a |
+| k41.transition_frequency.4s1_2-4p1_2.tiecke | 389.286294205 THz | 6.20000e-8 | 389.286 | 1.13687e-13 | 1.83366e-6 | info | 76682.24 | n/a |
+| k41.transition_frequency.4s1_2-4p3_2.tiecke | 391.01640621 THz | 1.20000e-7 | 391.016 | 0.00000 | 0.00000 | info | 21622.56 | n/a |
 
 ## hyperfine_constant
 
@@ -167,20 +167,20 @@ N = 6, median r = 116709, within 1: 0, within 3: 0, within 10: 0.
 
 ## isotope_shift
 
-N = 6, median r = 17.3335, within 1: 0, within 3: 0, within 10: 2.
+N = 6, median r = 17.3314, within 1: 0, within 3: 0, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 19.6058 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 19.6035 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k40.isotope_shift.4s-5p1_2.39_40.behrle2011 | 235 MHz | 2.00000 | 247.576 | 12.5760 | 6.28801 | fail |  |  |
-| k40.isotope_shift.4s-5p1_2.39_40.iwata2010 | 207 MHz | 13.0000 | 247.576 | 40.5760 | 3.12123 | fail |  |  |
-| k41.isotope_shift.4s-4p1_2.39_41.bendali1981 | 235.27 MHz | 0.330000 | 257.591 | 22.3210 | 67.6395 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.behrle2011 | 454.2 MHz | 0.800000 | 474.756 | 20.5558 | 25.6947 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.halloran2009 | 456.1 MHz | 0.800000 | 474.756 | 18.6558 | 23.3197 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot | 456.6 MHz | 1.60000 | 474.756 | 18.1558 | 11.3474 | fail |  |  |
+| k40.isotope_shift.4s-5p1_2.39_40.behrle2011 | 235 MHz | 2.00000 | 247.576 | 12.5756 | 6.28781 | fail |  |  |
+| k40.isotope_shift.4s-5p1_2.39_40.iwata2010 | 207 MHz | 13.0000 | 247.576 | 40.5756 | 3.12120 | fail |  |  |
+| k41.isotope_shift.4s-4p1_2.39_41.bendali1981 | 235.27 MHz | 0.330000 | 257.589 | 22.3189 | 67.6330 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.behrle2011 | 454.2 MHz | 0.800000 | 474.754 | 20.5535 | 25.6919 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.halloran2009 | 456.1 MHz | 0.800000 | 474.754 | 18.6535 | 23.3169 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot | 456.6 MHz | 1.60000 | 474.754 | 18.1535 | 11.3459 | fail |  |  |
 
 ## lande_g_factor
 
@@ -254,12 +254,12 @@ N = 8, median r = 2.11442, within 1: 3, within 3: 7, within 10: 8.
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | k.lifetime.4p1_2.volz1996 | 26.79 ns | 0.0700000 | 26.6070 | -0.182997 | 2.61424 | pass |  |  |
 | k.lifetime.4p3_2.volz1996 | 26.45 ns | 0.0700000 | 26.2716 | -0.178445 | 2.54921 | pass |  |  |
-| k.lifetime.5p1_2.behrends1988 | 137 ns | 2.00000 | 136.884 | -0.116419 | 0.0582096 | pass |  |  |
-| k.lifetime.5p3_2.behrends1988 | 134 ns | 2.00000 | 133.689 | -0.310633 | 0.155317 | pass |  |  |
+| k.lifetime.5p1_2.behrends1988 | 137 ns | 2.00000 | 136.884 | -0.116419 | 0.0582095 | pass |  |  |
+| k.lifetime.5p3_2.behrends1988 | 134 ns | 2.00000 | 133.689 | -0.310633 | 0.155316 | pass |  |  |
 | k.lifetime.5p3_2.happer1968 | 140.8 ns | 1.00000 | 133.689 | -7.11063 | 7.11063 | fail |  |  |
 | k39.lifetime.4p1_2.tiecke | 26.72 ns | 0.0500000 | 26.6070 | -0.112997 | 2.25994 | pass | 2.49 | 2.28 |
-| k39.lifetime.4p3_2.tiecke | 26.37 ns | 0.0500000 | 26.2716 | -0.0984449 | 1.96890 | pass | 2.67 | 2.53 |
-| k39.lifetime.5p1_2.mills2005 | 137.6 ns | 1.30000 | 136.884 | -0.716419 | 0.551092 | pass | -1.28 | 0.71 |
+| k39.lifetime.4p3_2.tiecke | 26.37 ns | 0.0500000 | 26.2716 | -0.0984448 | 1.96890 | pass | 2.67 | 2.53 |
+| k39.lifetime.5p1_2.mills2005 | 137.6 ns | 1.30000 | 136.884 | -0.716419 | 0.551091 | pass | -1.28 | 0.71 |
 
 ## scalar_polarizability
 
@@ -288,7 +288,7 @@ N = 2, median r = 1.93852, within 1: 1, within 3: 1, within 10: 2.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | k39.transition_frequency.4s-5p1_2.zhu2022 | 24701.399 cm^-1 | 0.00200000 | 24701.4 | -0.00774927 | 3.87463 | fail |  |  |
-| k39.transition_frequency.4s1_2-4p3_2.tiecke | 391.01617003 THz | 1.20000e-7 | 391.016 | 2.88651e-10 | 0.00240542 | pass | 21352.81 | 132.57 |
+| k39.transition_frequency.4s1_2-4p3_2.tiecke | 391.01617003 THz | 1.20000e-7 | 391.016 | 2.88708e-10 | 0.00240590 | pass | 21352.81 | 132.57 |
 
 ## Coverage
 
@@ -298,7 +298,7 @@ N = 2, median r = 1.93852, within 1: 1, within 3: 1, within 10: 2.
 | hyperfine_constant | 110 | 110 | 0 |  | rel 0.0167634 | 0 | 2 | 43 | 37 | 25 | — |
 | hyperfine_splitting | 7 | 7 | 0 |  | rel 0.00202214 | 0 | 0 | 6 | 0 | 0 | — |
 | ionization_energy | 4 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| isotope_shift | 6 | 6 | 0 |  | abs 19.6058 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 6 | 6 | 0 |  | abs 19.6035 MHz | — | — | — | — | — | 0 |
 | level_energy | 94 | 40 | 0 |  | rel 1.57754e-9 | 37 | 0 | 0 | 0 | 0 | — |
 | lifetime | 16 | 8 | 0 |  | rel 0.00471773 | 0 | 0 | 7 | 1 | 0 | — |
 | polarizability | 7 | 5 | 0 |  | rel 0.00352289 | 0 | 0 | 5 | 0 | 0 | — |

@@ -12,7 +12,7 @@
       "status": "pass",
       "reference": 0.6659,
       "s_ref": 0.00009,
-      "calc": 0.66589356521248,
+      "calc": 0.6658935652130267,
       "method": [
         "angular_algebra"
       ],
@@ -32,7 +32,7 @@
       "status": "pass",
       "reference": 1.334,
       "s_ref": 0.0003,
-      "calc": 1.33410643478752,
+      "calc": 1.334106434786973,
       "method": [
         "angular_algebra"
       ],
@@ -52,7 +52,7 @@
       "status": "fail",
       "reference": 1.33408749,
       "s_ref": 5.2e-7,
-      "calc": 1.33410643478752,
+      "calc": 1.334106434786973,
       "method": [
         "angular_algebra"
       ],
@@ -72,7 +72,7 @@
       "status": "fail",
       "reference": 2.002540261,
       "s_ref": 2.7e-8,
-      "calc": 2.00231930436256,
+      "calc": 2.00231930436092,
       "method": [
         "angular_algebra"
       ],
@@ -92,7 +92,7 @@
       "status": "fail",
       "reference": 2.002540261,
       "s_ref": 2.7e-8,
-      "calc": 2.00231930436256,
+      "calc": 2.00231930436092,
       "method": [
         "angular_algebra"
       ],
@@ -3540,7 +3540,7 @@
       "status": "pass",
       "reference": 1260.0,
       "s_ref": 80.0,
-      "calc": 1347.8881045011992,
+      "calc": 1347.8881072654908,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -3561,7 +3561,7 @@
       "status": "fail",
       "reference": 1281.0,
       "s_ref": 9.0,
-      "calc": 1347.8881045011992,
+      "calc": 1347.8881072654908,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -3582,7 +3582,7 @@
       "status": "fail",
       "reference": 1226.0,
       "s_ref": 12.0,
-      "calc": 1347.8881045011992,
+      "calc": 1347.8881072654908,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -3603,7 +3603,7 @@
       "status": "fail",
       "reference": 890.0,
       "s_ref": 90.0,
-      "calc": 1347.8881045011992,
+      "calc": 1347.8881072654908,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -3624,14 +3624,14 @@
       "status": "pass",
       "reference": 1353.0,
       "s_ref": 5.0,
-      "calc": 1347.8881045011992,
+      "calc": 1347.8881072654908,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 20.2183,
       "pull": -0.245441,
-      "absolute_miss": 5.1119,
+      "absolute_miss": 5.11189,
       "r": 1.02238
     },
     {
@@ -3645,7 +3645,7 @@
       "status": "pass",
       "reference": 1250.0,
       "s_ref": 115.0,
-      "calc": 1347.8881045011992,
+      "calc": 1347.8881072654908,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -3666,7 +3666,7 @@
       "status": "info",
       "reference": 75.7,
       "s_ref": 0.7,
-      "calc": 76.37054828145641,
+      "calc": 76.37054843609576,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -3690,7 +3690,7 @@
       "status": "info",
       "reference": 95.4,
       "s_ref": 2.7,
-      "calc": 93.7844674640095,
+      "calc": 93.78446765428636,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -3714,7 +3714,7 @@
       "status": "info",
       "reference": 85.3,
       "s_ref": 0.3,
-      "calc": 86.91058730370435,
+      "calc": 86.91058747970732,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -3738,7 +3738,7 @@
       "status": "info",
       "reference": 107.4,
       "s_ref": 2.4,
-      "calc": 106.28893681775642,
+      "calc": 106.28893703343674,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -3762,7 +3762,7 @@
       "status": "info",
       "reference": 94.6,
       "s_ref": 2.4,
-      "calc": 94.37176424631431,
+      "calc": 94.37176427873509,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -3786,7 +3786,7 @@
       "status": "info",
       "reference": 115.7,
       "s_ref": 1.8,
-      "calc": 115.09804151068911,
+      "calc": 115.0980417443056,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -3810,7 +3810,7 @@
       "status": "info",
       "reference": 102.0,
       "s_ref": 6.3,
-      "calc": 102.18405124643418,
+      "calc": 102.18405105500533,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -3834,7 +3834,7 @@
       "status": "info",
       "reference": 124.4,
       "s_ref": 1.8,
-      "calc": 124.2872332727518,
+      "calc": 124.28723217117832,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -3844,8 +3844,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.112767,
-      "r": 0.0626482
+      "absolute_miss": 0.112768,
+      "r": 0.0626488
     },
     {
       "id": "cs133.lifetime.6p_2p1_2.rafac1999",
@@ -3858,7 +3858,7 @@
       "status": "pass",
       "reference": 35.07,
       "s_ref": 0.1,
-      "calc": 34.82438029083212,
+      "calc": 34.82438036066714,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -3879,14 +3879,14 @@
       "status": "pass",
       "reference": 34.75,
       "s_ref": 0.07,
-      "calc": 34.82438029083212,
+      "calc": 34.82438036066714,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.208946,
       "pull": 0.33754,
-      "absolute_miss": 0.0743803,
+      "absolute_miss": 0.0743804,
       "r": 1.06258
     },
     {
@@ -3900,7 +3900,7 @@
       "status": "pass",
       "reference": 30.462,
       "s_ref": 0.046,
-      "calc": 30.42719445681424,
+      "calc": 30.427194517532744,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -3908,7 +3908,7 @@
       "s_calc": 0.182563,
       "pull": -0.184871,
       "absolute_miss": 0.0348055,
-      "r": 0.756642
+      "r": 0.756641
     },
     {
       "id": "cs133.lifetime.6p_2p3_2.rafac1999",
@@ -3921,14 +3921,14 @@
       "status": "pass",
       "reference": 30.57,
       "s_ref": 0.07,
-      "calc": 30.42719445681424,
+      "calc": 30.427194517532744,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.182563,
-      "pull": -0.730377,
-      "absolute_miss": 0.142806,
+      "pull": -0.730376,
+      "absolute_miss": 0.142805,
       "r": 2.04008
     },
     {
@@ -3942,14 +3942,14 @@
       "status": "pass",
       "reference": 30.57,
       "s_ref": 0.07,
-      "calc": 30.42719445681424,
+      "calc": 30.427194517532744,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.182563,
-      "pull": -0.730377,
-      "absolute_miss": 0.142806,
+      "pull": -0.730376,
+      "absolute_miss": 0.142805,
       "r": 2.04008
     },
     {
@@ -3963,14 +3963,14 @@
       "status": "pass",
       "reference": 29.9,
       "s_ref": 0.2,
-      "calc": 30.42719445681424,
+      "calc": 30.427194517532744,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.182563,
       "pull": 1.94685,
-      "absolute_miss": 0.527194,
+      "absolute_miss": 0.527195,
       "r": 2.63597
     },
     {
@@ -3984,13 +3984,13 @@
       "status": "pass",
       "reference": 30.41,
       "s_ref": 0.1,
-      "calc": 30.42719445681424,
+      "calc": 30.427194517532744,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.182563,
-      "pull": 0.0826033,
+      "pull": 0.0826036,
       "absolute_miss": 0.0171945,
       "r": 0.171945
     },
@@ -4005,13 +4005,13 @@
       "status": "pass",
       "reference": 30.41,
       "s_ref": 0.1,
-      "calc": 30.42719445681424,
+      "calc": 30.427194517532744,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.182563,
-      "pull": 0.0826033,
+      "pull": 0.0826036,
       "absolute_miss": 0.0171945,
       "r": 0.171945
     },
@@ -4026,7 +4026,7 @@
       "status": "info",
       "reference": 115.4,
       "s_ref": 2.2,
-      "calc": 114.56710955363434,
+      "calc": 114.5671096242846,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4050,7 +4050,7 @@
       "status": "info",
       "reference": 138.6,
       "s_ref": 2.4,
-      "calc": 138.7866352062855,
+      "calc": 138.78662993812162,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4060,8 +4060,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.186635,
-      "r": 0.0777647
+      "absolute_miss": 0.18663,
+      "r": 0.0777625
     },
     {
       "id": "cs133.lifetime.73d5_2.song2022",
@@ -4074,7 +4074,7 @@
       "status": "info",
       "reference": 127.0,
       "s_ref": 2.5,
-      "calc": 127.75577620444751,
+      "calc": 127.75577497587769,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4084,7 +4084,7 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.755776,
+      "absolute_miss": 0.755775,
       "r": 0.30231
     },
     {
@@ -4098,7 +4098,7 @@
       "status": "info",
       "reference": 153.5,
       "s_ref": 4.2,
-      "calc": 154.14873320989193,
+      "calc": 154.1487324404536,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4108,7 +4108,7 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.648733,
+      "absolute_miss": 0.648732,
       "r": 0.15446
     },
     {
@@ -4122,7 +4122,7 @@
       "status": "info",
       "reference": 141.5,
       "s_ref": 2.7,
-      "calc": 141.75839001722983,
+      "calc": 141.75839107638745,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4132,8 +4132,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.25839,
-      "r": 0.0957
+      "absolute_miss": 0.258391,
+      "r": 0.0957004
     },
     {
       "id": "cs133.lifetime.76s1_2.song2022",
@@ -4146,7 +4146,7 @@
       "status": "info",
       "reference": 169.5,
       "s_ref": 2.4,
-      "calc": 170.3775088590973,
+      "calc": 170.3775097120683,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4156,7 +4156,7 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.877509,
+      "absolute_miss": 0.87751,
       "r": 0.365629
     },
     {
@@ -4170,7 +4170,7 @@
       "status": "fail",
       "reference": 150.0,
       "s_ref": 4.0,
-      "calc": 164.3358574007654,
+      "calc": 164.33585772308044,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4191,7 +4191,7 @@
       "status": "pass",
       "reference": 158.0,
       "s_ref": 3.0,
-      "calc": 164.3358574007654,
+      "calc": 164.33585772308044,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4212,14 +4212,14 @@
       "status": "pass",
       "reference": 165.0,
       "s_ref": 6.0,
-      "calc": 164.3358574007654,
+      "calc": 164.33585772308044,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.986015,
       "pull": -0.109225,
-      "absolute_miss": 0.664143,
+      "absolute_miss": 0.664142,
       "r": 0.11069
     },
     {
@@ -4233,7 +4233,7 @@
       "status": "pass",
       "reference": 158.0,
       "s_ref": 5.0,
-      "calc": 164.3358574007654,
+      "calc": 164.33585772308044,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4254,7 +4254,7 @@
       "status": "pass",
       "reference": 155.0,
       "s_ref": 4.0,
-      "calc": 164.3358574007654,
+      "calc": 164.33585772308044,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4275,7 +4275,7 @@
       "status": "pass",
       "reference": 158.0,
       "s_ref": 5.0,
-      "calc": 164.3358574007654,
+      "calc": 164.33585772308044,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4296,14 +4296,14 @@
       "status": "fail",
       "reference": 165.21,
       "s_ref": 0.19,
-      "calc": 164.3358574007654,
+      "calc": 164.33585772308044,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.986015,
       "pull": -0.870526,
-      "absolute_miss": 0.874143,
+      "absolute_miss": 0.874142,
       "r": 4.60075
     },
     {
@@ -4317,7 +4317,7 @@
       "status": "pass",
       "reference": 130.0,
       "s_ref": 4.0,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4338,7 +4338,7 @@
       "status": "pass",
       "reference": 135.0,
       "s_ref": 3.0,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4359,15 +4359,15 @@
       "status": "pass",
       "reference": 136.0,
       "s_ref": 4.0,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.817682,
-      "pull": 0.068652,
+      "pull": 0.0686521,
       "absolute_miss": 0.280287,
-      "r": 0.0700717
+      "r": 0.0700718
     },
     {
       "id": "cs133.lifetime.7p_2p3_2.marek1976_toh",
@@ -4380,7 +4380,7 @@
       "status": "pass",
       "reference": 134.0,
       "s_ref": 3.0,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4401,7 +4401,7 @@
       "status": "pass",
       "reference": 133.0,
       "s_ref": 2.0,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4422,15 +4422,15 @@
       "status": "pass",
       "reference": 136.0,
       "s_ref": 4.0,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.817682,
-      "pull": 0.068652,
+      "pull": 0.0686521,
       "absolute_miss": 0.280287,
-      "r": 0.0700717
+      "r": 0.0700718
     },
     {
       "id": "cs133.lifetime.7p_2p3_2.rydberg1972_toh",
@@ -4443,13 +4443,13 @@
       "status": "pass",
       "reference": 135.0,
       "s_ref": 1.0,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.817682,
-      "pull": 0.99113,
+      "pull": 0.991131,
       "absolute_miss": 1.28029,
       "r": 1.28029
     },
@@ -4464,7 +4464,7 @@
       "status": "pass",
       "reference": 134.5,
       "s_ref": 1.4,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4485,13 +4485,13 @@
       "status": "pass",
       "reference": 135.0,
       "s_ref": 1.0,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.817682,
-      "pull": 0.99113,
+      "pull": 0.991131,
       "absolute_miss": 1.28029,
       "r": 1.28029
     },
@@ -4506,7 +4506,7 @@
       "status": "fail",
       "reference": 137.54,
       "s_ref": 0.16,
-      "calc": 136.2802869849649,
+      "calc": 136.28028726608267,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4514,7 +4514,7 @@
       "s_calc": 0.817682,
       "pull": -1.51192,
       "absolute_miss": 1.25971,
-      "r": 7.87321
+      "r": 7.8732
     },
     {
       "id": "cs133.lifetime.7s_2s1_2.bouchiat1984_toh",
@@ -4527,15 +4527,15 @@
       "status": "pass",
       "reference": 48.5,
       "s_ref": 0.5,
-      "calc": 48.521511360755035,
+      "calc": 48.52151146033365,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.727823,
-      "pull": 0.0243611,
-      "absolute_miss": 0.0215114,
-      "r": 0.0430227
+      "pull": 0.0243612,
+      "absolute_miss": 0.0215115,
+      "r": 0.0430229
     },
     {
       "id": "cs133.lifetime.7s_2s1_2.toh2018",
@@ -4548,7 +4548,7 @@
       "status": "fail",
       "reference": 48.28,
       "s_ref": 0.07,
-      "calc": 48.521511360755035,
+      "calc": 48.52151146033365,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -4569,7 +4569,7 @@
       "status": "info",
       "reference": 161.0,
       "s_ref": 3.5,
-      "calc": 161.70804102069104,
+      "calc": 161.70804050614507,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4593,7 +4593,7 @@
       "status": "info",
       "reference": 191.5,
       "s_ref": 4.4,
-      "calc": 193.37012299336828,
+      "calc": 193.3701234277465,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4617,7 +4617,7 @@
       "status": "info",
       "reference": 176.6,
       "s_ref": 1.8,
-      "calc": 177.6389265708426,
+      "calc": 177.63892733692822,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4628,7 +4628,7 @@
       "s_calc": null,
       "pull": null,
       "absolute_miss": 1.03893,
-      "r": 0.577181
+      "r": 0.577182
     },
     {
       "id": "cs133.lifetime.83s1_2.song2022",
@@ -4641,7 +4641,7 @@
       "status": "info",
       "reference": 209.8,
       "s_ref": 1.0,
-      "calc": 211.6341893440628,
+      "calc": 211.6341897740104,
       "method": [
         "ritz_quantum_defect",
         "stored_catalog",
@@ -4665,7 +4665,7 @@
       "status": "fail",
       "reference": 196.81,
       "s_ref": 0.09,
-      "calc": 197.6782439228973,
+      "calc": 197.67824393429106,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
@@ -4686,7 +4686,7 @@
       "status": "pass",
       "reference": -0.06529,
       "s_ref": 0.00037,
-      "calc": -0.06476635779141066,
+      "calc": -0.06476635778367881,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
@@ -4707,7 +4707,7 @@
       "status": "pass",
       "reference": 59.42,
       "s_ref": 0.08,
-      "calc": 59.28367337168033,
+      "calc": 59.28367337374203,
       "method": [
         "sternheimer_rpa"
       ],
@@ -4727,7 +4727,7 @@
       "status": "pass",
       "reference": 0.09977,
       "s_ref": 0.00014,
-      "calc": 0.09954917616461109,
+      "calc": 0.09954917616807313,
       "method": [
         "sternheimer_rpa"
       ],
@@ -4747,7 +4747,7 @@
       "status": "pass",
       "reference": 401.2,
       "s_ref": 0.7,
-      "calc": 400.06605798073207,
+      "calc": 400.0660579946452,
       "method": [
         "sternheimer_rpa"
       ],
@@ -4767,7 +4767,7 @@
       "status": "pass",
       "reference": 59.39,
       "s_ref": 0.09,
-      "calc": 59.28367337168033,
+      "calc": 59.28367337374203,
       "method": [
         "sternheimer_rpa"
       ],
@@ -4787,7 +4787,7 @@
       "status": "pass",
       "reference": 29.5,
       "s_ref": 0.6,
-      "calc": 30.069863558818735,
+      "calc": 30.06986355985694,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4811,7 +4811,7 @@
       "status": "fail",
       "reference": 29.66,
       "s_ref": 0.05,
-      "calc": 30.069863558818735,
+      "calc": 30.06986355985694,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4835,7 +4835,7 @@
       "status": "pass",
       "reference": 37.8,
       "s_ref": 0.8,
-      "calc": 37.87998913561598,
+      "calc": 37.87998913524444,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4859,7 +4859,7 @@
       "status": "pass",
       "reference": -4.42,
       "s_ref": 0.12,
-      "calc": -4.418514639245787,
+      "calc": -4.418514638906832,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4883,7 +4883,7 @@
       "status": "pass",
       "reference": -4.33,
       "s_ref": 0.17,
-      "calc": -4.418514639245787,
+      "calc": -4.418514638906832,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4907,7 +4907,7 @@
       "status": "fail",
       "reference": -3.9,
       "s_ref": 0.1,
-      "calc": -4.418514639245787,
+      "calc": -4.418514638906832,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4931,7 +4931,7 @@
       "status": "fail",
       "reference": 37.28,
       "s_ref": 0.07,
-      "calc": 37.87998913561598,
+      "calc": 37.87998913524444,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4955,7 +4955,7 @@
       "status": "info",
       "reference": 6238.0,
       "s_ref": 6.0,
-      "calc": 6291.4684157532665,
+      "calc": 6291.468415949685,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4979,7 +4979,7 @@
       "status": "pass",
       "reference": 6673.0,
       "s_ref": 386.0,
-      "calc": 6291.4684157532665,
+      "calc": 6291.468415949685,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -5003,7 +5003,7 @@
       "status": "fail",
       "reference": 6207.9,
       "s_ref": 2.4,
-      "calc": 6291.4684157532665,
+      "calc": 6291.468415949685,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -5027,7 +5027,7 @@
       "status": "info",
       "reference": 6111.0,
       "s_ref": 21.0,
-      "calc": 6291.4684157532665,
+      "calc": 6291.468415949685,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -5551,7 +5551,7 @@
       "status": "pass",
       "reference": 4.501,
       "s_ref": 0.0035,
-      "calc": 4.504827791972428,
+      "calc": 4.504827792040187,
       "method": [
         "one_electron_model_potential"
       ],
@@ -5571,7 +5571,7 @@
       "status": "pass",
       "reference": 6.3349,
       "s_ref": 0.0048,
-      "calc": 6.338559724394459,
+      "calc": 6.338559724520903,
       "method": [
         "one_electron_model_potential"
       ],
@@ -5591,7 +5591,7 @@
       "status": "info",
       "reference": 301.25,
       "s_ref": 6.01,
-      "calc": 350.2436029834601,
+      "calc": 350.2436025091449,
       "method": [
         "ritz_quantum_defect",
         "coulomb_radial",
@@ -5613,7 +5613,7 @@
       "status": "info",
       "reference": 373.72,
       "s_ref": 7.68,
-      "calc": 434.59536307328096,
+      "calc": 434.59536248643906,
       "method": [
         "ritz_quantum_defect",
         "coulomb_radial",
@@ -5635,7 +5635,7 @@
       "status": "info",
       "reference": 457.57,
       "s_ref": 6.13,
-      "calc": 593.45781387363,
+      "calc": 593.4578130673499,
       "method": [
         "ritz_quantum_defect",
         "coulomb_radial",
@@ -5657,7 +5657,7 @@
       "status": "info",
       "reference": 667.76,
       "s_ref": 5.74,
-      "calc": 799.5799063062799,
+      "calc": 799.5799052222552,
       "method": [
         "ritz_quantum_defect",
         "coulomb_radial",
@@ -5679,7 +5679,7 @@
       "status": "info",
       "reference": 727.32,
       "s_ref": 3.97,
-      "calc": 968.6763077863924,
+      "calc": 968.6763064691615,
       "method": [
         "ritz_quantum_defect",
         "coulomb_radial",
@@ -5701,7 +5701,7 @@
       "status": "fail",
       "reference": 287476.992,
       "s_ref": 0.01,
-      "calc": 287476.9493898564,
+      "calc": 287476.94938985596,
       "method": [
         "ritz_quantum_defect"
       ],
@@ -5721,7 +5721,7 @@
       "status": "pass",
       "reference": 255306.92,
       "s_ref": 0.01,
-      "calc": 255306.908172572,
+      "calc": 255306.90817257174,
       "method": [
         "ritz_quantum_defect"
       ],
@@ -5741,7 +5741,7 @@
       "status": "fail",
       "reference": 265898.688,
       "s_ref": 0.01,
-      "calc": 265898.73776886537,
+      "calc": 265898.7377688651,
       "method": [
         "ritz_quantum_defect"
       ],
@@ -5761,7 +5761,7 @@
       "status": "fail",
       "reference": 261818.142,
       "s_ref": 0.01,
-      "calc": 261818.19147688992,
+      "calc": 261818.1914768898,
       "method": [
         "ritz_quantum_defect"
       ],
@@ -5886,15 +5886,15 @@
       "status": "pass",
       "reference": 31279.8594324,
       "s_ref": 2.17e-6,
-      "calc": 31279.859433542977,
+      "calc": 31279.859433542973,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
       "s_calc": 0.0000198979,
-      "pull": 0.0571035,
-      "absolute_miss": 1.14298e-6,
-      "r": 0.526717
+      "pull": 0.0571034,
+      "absolute_miss": 1.14297e-6,
+      "r": 0.526716
     },
     {
       "id": "cs133.transition_frequency.6s1_2-36p1_2.deiglmayr2016",
@@ -6012,15 +6012,15 @@
       "status": "pass",
       "reference": 31332.2050829,
       "s_ref": 2.17e-6,
-      "calc": 31332.20508239698,
+      "calc": 31332.205082396988,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
       "s_calc": 0.0000126386,
-      "pull": -0.0392263,
-      "absolute_miss": 5.0302e-7,
-      "r": 0.231806
+      "pull": -0.0392257,
+      "absolute_miss": 5.03012e-7,
+      "r": 0.231803
     },
     {
       "id": "cs133.transition_frequency.6s1_2-45p1_2.deiglmayr2016",
@@ -6033,15 +6033,15 @@
       "status": "pass",
       "reference": 31342.4677584,
       "s_ref": 2.17e-6,
-      "calc": 31342.467757096587,
+      "calc": 31342.46775709658,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
       "s_calc": 0.0000117576,
       "pull": -0.109016,
-      "absolute_miss": 1.30341e-6,
-      "r": 0.60065
+      "absolute_miss": 1.30342e-6,
+      "r": 0.600654
     },
     {
       "id": "cs133.transition_frequency.6s1_2-45p3_2.deiglmayr2016",
@@ -6096,13 +6096,13 @@
       "status": "pass",
       "reference": 31348.3165898,
       "s_ref": 2.17e-6,
-      "calc": 31348.316592434694,
+      "calc": 31348.316592434687,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
       "s_calc": 0.0000113442,
-      "pull": 0.228115,
+      "pull": 0.228114,
       "absolute_miss": 2.63469e-6,
       "r": 1.21414
     },
@@ -6327,15 +6327,15 @@
       "status": "pass",
       "reference": 31378.2924948,
       "s_ref": 2.17e-6,
-      "calc": 31378.29249667811,
+      "calc": 31378.292496678103,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
       "s_calc": 0.0000101627,
-      "pull": 0.18073,
-      "absolute_miss": 1.87811e-6,
-      "r": 0.865489
+      "pull": 0.180729,
+      "absolute_miss": 1.8781e-6,
+      "r": 0.865485
     },
     {
       "id": "cs133.transition_frequency.6s1_2-66p3_2.deiglmayr2016",
@@ -6456,8 +6456,8 @@
       "calc": 931960462393.4602,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 2091.7,
       "pull": -0.213612,
@@ -6478,8 +6478,8 @@
       "calc": 931969903796.9276,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 2088.68,
       "pull": -0.173536,
@@ -6500,8 +6500,8 @@
       "calc": 933737818023.5988,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 1551.25,
       "pull": -0.261904,
@@ -6522,8 +6522,8 @@
       "calc": 933744762022.599,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 1549.26,
       "pull": -0.330785,
@@ -6544,8 +6544,8 @@
       "calc": 932386116190.7966,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 1956.88,
       "pull": 2.01228,
@@ -6566,8 +6566,8 @@
       "calc": 935063104950.9778,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 1189.9,
       "pull": -0.295642,
@@ -6588,8 +6588,8 @@
       "calc": 935068359997.8977,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 1188.54,
       "pull": -0.429139,
@@ -6610,8 +6610,8 @@
       "calc": 934051880465.6335,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 1462.19,
       "pull": 1.96325,
@@ -6632,8 +6632,8 @@
       "calc": 936497778111.563,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 846.229,
       "pull": -0.34195,
@@ -6654,8 +6654,8 @@
       "calc": 936501390521.933,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 845.435,
       "pull": -0.363935,
@@ -6676,8 +6676,8 @@
       "calc": 937341220983.0496,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 8412330.0,
       "pull": 0.614641,
@@ -6698,8 +6698,8 @@
       "calc": 937341177557.1056,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 8412420.0,
       "pull": 0.614651,
@@ -6720,8 +6720,8 @@
       "calc": 935812116641.3452,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 1003.69,
       "pull": 1.81318,
@@ -6742,8 +6742,8 @@
       "calc": 937204951501.8643,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 698.667,
       "pull": -0.372061,
@@ -6764,8 +6764,8 @@
       "calc": 937207832708.3232,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 698.099,
       "pull": -0.549309,
@@ -6786,8 +6786,8 @@
       "calc": 937883920036.6084,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 7326930.0,
       "pull": 0.705693,
@@ -6808,8 +6808,8 @@
       "calc": 937883884584.5743,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 7327000.0,
       "pull": 0.705707,
@@ -6830,8 +6830,8 @@
       "calc": 936662114620.5123,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 810.514,
       "pull": 1.83195,
@@ -6852,8 +6852,8 @@
       "calc": 938327983218.3176,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 6438810.0,
       "pull": 0.803,
@@ -6874,8 +6874,8 @@
       "calc": 938327953909.3456,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 6438870.0,
       "pull": 0.803002,
@@ -6896,8 +6896,8 @@
       "calc": 938437453663.1968,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 485.982,
       "pull": -0.633292,
@@ -6918,8 +6918,8 @@
       "calc": 938439200351.9545,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 485.728,
       "pull": -1.07675,
@@ -6940,8 +6940,8 @@
       "calc": 938856702558.077,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 5381370.0,
       "pull": 0.960812,
@@ -6962,8 +6962,8 @@
       "calc": 938856680070.0367,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 5381410.0,
       "pull": 0.960805,
@@ -6984,8 +6984,8 @@
       "calc": 938113066464.6516,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 535.625,
       "pull": 1.2858,
@@ -7006,8 +7006,8 @@
       "calc": 939265116912.3524,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 4564540.0,
       "pull": 1.13273,
@@ -7028,8 +7028,8 @@
       "calc": 939265099288.1848,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 4564570.0,
       "pull": 1.1327,
@@ -7050,8 +7050,8 @@
       "calc": 939211011726.3217,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 389.768,
       "pull": -1.27419,
@@ -7072,8 +7072,8 @@
       "calc": 939212149295.9324,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 389.652,
       "pull": -1.75344,
@@ -7094,8 +7094,8 @@
       "calc": 939487817326.476,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 4119140.0,
       "pull": 1.25517,
@@ -7116,8 +7116,8 @@
       "calc": 939487802191.4016,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 4119170.0,
       "pull": 1.25519,
@@ -7138,8 +7138,8 @@
       "calc": 939001938322.642,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 412.438,
       "pull": 0.768073,
@@ -7160,8 +7160,8 @@
       "calc": 939765379861.3555,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 3564010.0,
       "pull": 1.45066,
@@ -7182,8 +7182,8 @@
       "calc": 939765367653.7212,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 3564040.0,
       "pull": 1.45065,
@@ -7204,8 +7204,8 @@
       "calc": 939728129867.069,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 345.22,
       "pull": -1.28564,
@@ -7226,8 +7226,8 @@
       "calc": 939728911598.7136,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 345.166,
       "pull": -1.47967,
@@ -7248,8 +7248,8 @@
       "calc": 939920371879.6165,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 783.305,
       "pull": 6594.37,
@@ -7270,8 +7270,8 @@
       "calc": 939920361216.5308,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 783.312,
       "pull": 6596.48,
@@ -7292,8 +7292,8 @@
       "calc": 939585586690.3678,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 355.828,
       "pull": 0.132689,
@@ -7314,8 +7314,8 @@
       "calc": 940117524913.9664,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 667.334,
       "pull": 7738.34,
@@ -7336,8 +7336,8 @@
       "calc": 940117516115.4869,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 667.339,
       "pull": 7742.64,
@@ -7358,8 +7358,8 @@
       "calc": 940090796451.4137,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 323.918,
       "pull": -1.22171,
@@ -7380,8 +7380,8 @@
       "calc": 940091356545.7574,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 323.892,
       "pull": -1.34059,
@@ -7402,8 +7402,8 @@
       "calc": 940229698961.84,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 606.689,
       "pull": 8510.34,
@@ -7424,8 +7424,8 @@
       "calc": 940229691171.3184,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 606.694,
       "pull": 8514.78,
@@ -7446,8 +7446,8 @@
       "calc": 939989298204.09,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 329.073,
       "pull": -0.284425,
@@ -7468,8 +7468,8 @@
       "calc": 940374737478.9332,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 534.747,
       "pull": 9649.15,
@@ -7490,8 +7490,8 @@
       "calc": 940374730931.1788,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 534.75,
       "pull": 9654.12,
@@ -7512,8 +7512,8 @@
       "calc": 940354913264.0974,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 313.273,
       "pull": -1.43515,
@@ -7534,8 +7534,8 @@
       "calc": 940355328177.3536,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 313.259,
       "pull": -1.33177,
@@ -7556,8 +7556,8 @@
       "calc": 940458520098.6196,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 496.851,
       "pull": 10380.1,
@@ -7578,8 +7578,8 @@
       "calc": 940458514236.0717,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 496.854,
       "pull": 10396.1,
@@ -7600,8 +7600,8 @@
       "calc": 940280098462.3748,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 315.898,
       "pull": -0.79581,
@@ -7622,8 +7622,8 @@
       "calc": 940568309557.647,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 451.671,
       "pull": 11416.9,
@@ -7644,8 +7644,8 @@
       "calc": 940568304554.7463,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 451.673,
       "pull": 11433.3,
@@ -7666,8 +7666,8 @@
       "calc": 940553202376.6644,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 307.689,
       "pull": -1.42224,
@@ -7688,8 +7688,8 @@
       "calc": 940553518245.9348,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 307.681,
       "pull": -1.6538,
@@ -7710,8 +7710,8 @@
       "calc": 940632528480.6456,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 427.777,
       "pull": 12046.7,
@@ -7732,8 +7732,8 @@
       "calc": 940632523959.5393,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 427.778,
       "pull": 12069.2,
@@ -7754,8 +7754,8 @@
       "calc": 940496479908.8324,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 309.092,
       "pull": -0.905502,
@@ -7776,8 +7776,8 @@
       "calc": 940743367835.0076,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 391.265,
       "pull": 13167.8,
@@ -7798,8 +7798,8 @@
       "calc": 940743364106.8995,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 391.266,
       "pull": 13182.2,
@@ -7820,8 +7820,8 @@
       "calc": 940705851661.4893,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 304.617,
       "pull": -1.61627,
@@ -7842,8 +7842,8 @@
       "calc": 940706097660.5956,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 304.613,
       "pull": -1.90016,
@@ -7864,8 +7864,8 @@
       "calc": 940661827673.5516,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 305.402,
       "pull": -1.31395,
@@ -7886,8 +7886,8 @@
       "calc": 940835219805.7892,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 365.801,
       "pull": 14070.3,
@@ -7908,8 +7908,8 @@
       "calc": 940835216695.7028,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 365.801,
       "pull": 14070.8,
@@ -7930,8 +7930,8 @@
       "calc": 940825864096.923,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 302.853,
       "pull": -1.47125,
@@ -7952,8 +7952,8 @@
       "calc": 940826059402.6575,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 302.851,
       "pull": -1.94717,
@@ -7974,8 +7974,8 @@
       "calc": 940791014012.0525,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 303.311,
       "pull": -1.24498,
@@ -7996,8 +7996,8 @@
       "calc": 940921921371.6089,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.8,
       "pull": -1.81529,
@@ -8018,8 +8018,8 @@
       "calc": 940922079008.2852,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.798,
       "pull": -1.47727,
@@ -8040,8 +8040,8 @@
       "calc": 940893863371.8496,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 302.077,
       "pull": -1.36708,
@@ -8062,8 +8062,8 @@
       "calc": 940999999286.0023,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.288,
       "pull": -2.07816,
@@ -8084,8 +8084,8 @@
       "calc": 941000128349.964,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.288,
       "pull": -2.22627,
@@ -8106,8 +8106,8 @@
       "calc": 940977077010.7794,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.323,
       "pull": -1.51685,
@@ -8128,8 +8128,8 @@
       "calc": 941045352882.3308,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.288,
       "pull": -1.59043,
@@ -8150,8 +8150,8 @@
       "calc": 941117935791.9471,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.288,
       "pull": -2.13923,
@@ -8172,8 +8172,8 @@
       "calc": 941118025483.0798,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.288,
       "pull": -2.43815,
@@ -8194,8 +8194,8 @@
       "calc": 941102063568.5956,
       "method": [
         "stored_catalog",
-        "angular_algebra",
-        "ritz_quantum_defect"
+        "ritz_quantum_defect",
+        "angular_algebra"
       ],
       "s_calc": 301.288,
       "pull": -1.52689,
@@ -8217,7 +8217,7 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 302.726,
+      "s_calc": 296.85,
       "pull": 0.0,
       "absolute_miss": 0.0,
       "r": 0.0
@@ -8237,8 +8237,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 3.02726e-7,
-      "pull": -0.192805,
+      "s_calc": 2.9685e-7,
+      "pull": -0.196551,
       "absolute_miss": 5.89e-8,
       "r": 1.43659
     },
@@ -8253,14 +8253,14 @@
       "status": "info",
       "reference": 351.7257185,
       "s_ref": 1.1e-7,
-      "calc": 351.72571850000014,
+      "calc": 351.7257185000002,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 3.22082e-7,
-      "pull": 3.34031e-7,
-      "absolute_miss": 1.13687e-13,
-      "r": 1.03352e-6
+      "s_calc": 3.16566e-7,
+      "pull": 5.08844e-7,
+      "absolute_miss": 1.7053e-13,
+      "r": 1.55028e-6
     },
     {
       "id": "cs133.transition_frequency.6s_f3-6p1_2_f3.gerginov2006",
@@ -8273,14 +8273,14 @@
       "status": "fail",
       "reference": 335120562759.7,
       "s_ref": 4.9,
-      "calc": 335120570407.3134,
+      "calc": 335120570407.3135,
       "method": [
         "stored_catalog",
         "angular_algebra",
         "ea_eom_ccsd"
       ],
-      "s_calc": 302.726,
-      "pull": 25.2592,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 7647.61,
       "r": 1560.74
     },
@@ -8295,14 +8295,14 @@
       "status": "fail",
       "reference": 335121730483.2,
       "s_ref": 5.3,
-      "calc": 335121724533.81494,
+      "calc": 335121724533.815,
       "method": [
         "stored_catalog",
         "angular_algebra",
         "ea_eom_ccsd"
       ],
-      "s_calc": 302.726,
-      "pull": -19.6497,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 5949.39,
       "r": 1122.53
     },
@@ -8323,8 +8323,8 @@
         "angular_algebra",
         "ea_eom_ccsd"
       ],
-      "s_calc": 302.726,
-      "pull": 25.2521,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 7645.34,
       "r": 1662.03
     },
@@ -8345,8 +8345,8 @@
         "angular_algebra",
         "ea_eom_ccsd"
       ],
-      "s_calc": 302.726,
-      "pull": -19.6592,
+      "s_calc": null,
+      "pull": null,
       "absolute_miss": 5951.86,
       "r": 1487.96
     },
@@ -8361,7 +8361,7 @@
       "status": "fail",
       "reference": 257008.756,
       "s_ref": 0.01,
-      "calc": 257008.79698457403,
+      "calc": 257008.79698457386,
       "method": [
         "ritz_quantum_defect"
       ],
@@ -8381,7 +8381,7 @@
       "status": "fail",
       "reference": 880.2179,
       "s_ref": 0.0004079,
-      "calc": 880.2135499272388,
+      "calc": 880.2135499273161,
       "method": [
         "stored_catalog",
         "angular_algebra",

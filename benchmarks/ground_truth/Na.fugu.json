@@ -1042,7 +1042,7 @@
     "--qdt-anchor",
     "5P3/2",
     "--ritz-mu",
-    "0.854565,0.11419,0",
+    "0.85462299,0.1129312,0.044272,0.132633",
     "--ritz-convention",
     "iterative"
    ],
@@ -1063,7 +1063,7 @@
     "--qdt-anchor",
     "5P3/2",
     "--ritz-mu",
-    "0.854565,0.11419,0",
+    "0.85462299,0.1129312,0.044272,0.132633",
     "--ritz-convention",
     "iterative"
    ],
@@ -1114,7 +1114,7 @@
     "--qdt-anchor",
     "5P3/2",
     "--ritz-mu",
-    "0.854565,0.11419,0",
+    "0.85462299,0.1129312,0.044272,0.132633",
     "--ritz-convention",
     "iterative"
    ],
@@ -1136,7 +1136,7 @@
     "--qdt-anchor",
     "5P3/2",
     "--ritz-mu",
-    "0.854565,0.11419,0",
+    "0.85462299,0.1129312,0.044272,0.132633",
     "--ritz-convention",
     "iterative"
    ],
@@ -1158,7 +1158,7 @@
     "--qdt-anchor",
     "6S1/2",
     "--ritz-mu",
-    "1.347964,0.06067,0",
+    "1.34796938,0.0609892,0.0196743,-0.001045",
     "--ritz-convention",
     "iterative"
    ],
@@ -1179,7 +1179,7 @@
     "--qdt-anchor",
     "6S1/2",
     "--ritz-mu",
-    "1.347964,0.06067,0",
+    "1.34796938,0.0609892,0.0196743,-0.001045",
     "--ritz-convention",
     "iterative"
    ],
@@ -1200,7 +1200,7 @@
     "--qdt-anchor",
     "5P3/2",
     "--ritz-mu",
-    "0.854565,0.11419,0",
+    "0.85462299,0.1129312,0.044272,0.132633",
     "--ritz-convention",
     "iterative"
    ],
@@ -1222,7 +1222,7 @@
     "--qdt-anchor",
     "5P3/2",
     "--ritz-mu",
-    "0.854565,0.11419,0",
+    "0.85462299,0.1129312,0.044272,0.132633",
     "--ritz-convention",
     "iterative"
    ],
@@ -1244,7 +1244,7 @@
     "--qdt-anchor",
     "6S1/2",
     "--ritz-mu",
-    "1.347964,0.06067,0",
+    "1.34796938,0.0609892,0.0196743,-0.001045",
     "--ritz-convention",
     "iterative"
    ],
@@ -1265,7 +1265,7 @@
     "--qdt-anchor",
     "5P3/2",
     "--ritz-mu",
-    "0.854565,0.11419,0",
+    "0.85462299,0.1129312,0.044272,0.132633",
     "--ritz-convention",
     "iterative"
    ],
@@ -1287,7 +1287,7 @@
     "--qdt-anchor",
     "5P3/2",
     "--ritz-mu",
-    "0.854565,0.11419,0",
+    "0.85462299,0.1129312,0.044272,0.132633",
     "--ritz-convention",
     "iterative"
    ],
@@ -1561,8 +1561,8 @@
   {
    "id": "na23.level_energy.11s2s1_2.sansonetti2008",
    "row": "na23.level_energy.11s2s1_2.sansonetti2008",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "23Na",
@@ -1580,8 +1580,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "na23.level_energy.12d2d3_2.sansonetti2008",
@@ -1686,8 +1687,8 @@
   {
    "id": "na23.level_energy.12s2s1_2.sansonetti2008",
    "row": "na23.level_energy.12s2s1_2.sansonetti2008",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "23Na",
@@ -1705,8 +1706,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "na23.level_energy.13s2s1_2.sansonetti2008",

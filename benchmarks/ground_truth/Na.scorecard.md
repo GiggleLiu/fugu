@@ -1,20 +1,23 @@
-179 judged: 82 pass, 97 fail, 0 no answer. 6 shown for information. 88 not yet mapped.
+177 judged: 109 pass, 68 fail, 0 no answer. 8 shown for information. 88 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## catalog_input
 
-Shown for information because this row is the source of a catalog number.
+Shown for information because the catalog's series parameters were fitted to this paper's levels or this row is the source of a catalog number.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| level_energy | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | transition_frequency | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| na23.transition_frequency.3s1_2-3p1_2.mashburn2026 | 508333.152 GHz | 0.0250000 | 508333 | 0.00000 | 0.00000 | info | -59.08 | 1.75 |
+| na23.level_energy.11s2s1_2.sansonetti2008 | 40271.396 cm^-1 | 0.00200000 | 40271.4 | -0.000400007 | 0.200004 | info | -33.79 | -0.03 |
+| na23.level_energy.12s2s1_2.sansonetti2008 | 40482.236 cm^-1 | 0.00200000 | 40482.2 | -0.000208998 | 0.104499 | info | -34.01 | -0.00 |
+| na23.transition_frequency.3s1_2-3p1_2.mashburn2026 | 508333.152 GHz | 0.0250000 | 508333 | 5.82077e-11 | 2.32831e-9 | info | -59.08 | 1.75 |
 | na23.transition_frequency.3s1_2-3p3_2.mashburn2026 | 508848.718 GHz | 0.0160000 | 508849 | 0.00000 | 0.00000 | info | -67.69 | -0.06 |
 
 ## differential_polarizability
@@ -32,39 +35,39 @@ N = 2, median r = 4.83676, within 1: 0, within 3: 0, within 10: 2.
 
 ## fine_structure_interval
 
-N = 17, median r = 0.600389, within 1: 10 (58.8%), within 3: 13 (76.5%), within 10: 17 (100.0%).
+N = 17, median r = 0.409752, within 1: 12 (70.6%), within 3: 17 (100.0%), within 10: 17 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| other:fine_structure_interval | abs 1.52723 MHz | — | — | — | — | — | 0 |
+| other:fine_structure_interval | abs 1.70564 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| na23.other-fine_structure_interval.16p1_2-16p3_2.fabre-gallagher1977 | 1548.7 MHz | 2.00000 | 1539.25 | -9.44611 | 4.72305 | fail |  |  |
-| na23.other-fine_structure_interval.17p1_2-17p3_2.fabre-gallagher1977 | 1279.2 MHz | 2.50000 | 1271.01 | -8.19196 | 3.27678 | fail |  |  |
-| na23.other-fine_structure_interval.18p1_2-18p3_2.fabre-gallagher1977 | 1068.4 MHz | 1.50000 | 1061.62 | -6.77680 | 4.51787 | fail |  |  |
-| na23.other-fine_structure_interval.19p1_2-19p3_2.fabre-gallagher1977 | 902.9 MHz | 1.50000 | 895.805 | -7.09506 | 4.73004 | fail |  |  |
-| na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-22d-23p | 487.4 MHz | 5.10000 | 493.103 | 5.70277 | 1.11819 | pass |  |  |
-| na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-23s-23p | 494.63 MHz | 1.20000 | 493.103 | -1.52723 | 1.27269 | pass |  |  |
-| na23.other-fine_structure_interval.24p1_2-24p3_2.fabre1980-24s-24p | 433.2 MHz | 0.800000 | 431.958 | -1.24182 | 1.55228 | pass |  |  |
-| na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-24d-25p | 384.48 MHz | 6.60000 | 380.517 | -3.96257 | 0.600389 | pass |  |  |
-| na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-25s-25p | 380.07 MHz | 1.90000 | 380.517 | 0.447432 | 0.235490 | pass |  |  |
-| na23.other-fine_structure_interval.27p1_2-27p3_2.fabre1980-26d-27p | 300.45 MHz | 5.40000 | 299.752 | -0.698040 | 0.129267 | pass |  |  |
-| na23.other-fine_structure_interval.28p1_2-28p3_2.fabre1980-27d-28p | 265.91 MHz | 4.10000 | 267.848 | 1.93813 | 0.472714 | pass |  |  |
-| na23.other-fine_structure_interval.32p1_2-32p3_2.fabre1980-32s-32p | 175.8 MHz | 8.00000 | 177.373 | 1.57261 | 0.196576 | pass |  |  |
-| na23.other-fine_structure_interval.33p1_2-33p3_2.fabre1980-33s-33p | 161.5 MHz | 1.00000 | 161.335 | -0.164690 | 0.164690 | pass |  |  |
-| na23.other-fine_structure_interval.34p1_2-34p3_2.fabre1980-34s-34p | 147.4 MHz | 2.50000 | 147.174 | -0.225624 | 0.0902498 | pass |  |  |
-| na23.other-fine_structure_interval.35p1_2-35p3_2.fabre1980-34s-35p | 134.67 MHz | 0.600000 | 134.623 | -0.0467533 | 0.0779222 | pass |  |  |
-| na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-35s-36p | 124.2 MHz | 1.00000 | 123.460 | -0.740461 | 0.740461 | pass |  |  |
-| na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-36s-36p | 123.8 MHz | 1.30000 | 123.460 | -0.340461 | 0.261893 | pass |  |  |
+| na23.other-fine_structure_interval.16p1_2-16p3_2.fabre-gallagher1977 | 1548.7 MHz | 2.00000 | 1544.04 | -4.65601 | 2.32800 | pass |  |  |
+| na23.other-fine_structure_interval.17p1_2-17p3_2.fabre-gallagher1977 | 1279.2 MHz | 2.50000 | 1275.01 | -4.19349 | 1.67740 | pass |  |  |
+| na23.other-fine_structure_interval.18p1_2-18p3_2.fabre-gallagher1977 | 1068.4 MHz | 1.50000 | 1064.99 | -3.40530 | 2.27020 | pass |  |  |
+| na23.other-fine_structure_interval.19p1_2-19p3_2.fabre-gallagher1977 | 902.9 MHz | 1.50000 | 898.673 | -4.22660 | 2.81774 | pass |  |  |
+| na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-22d-23p | 487.4 MHz | 5.10000 | 494.720 | 7.31998 | 1.43529 | pass |  |  |
+| na23.other-fine_structure_interval.23p1_2-23p3_2.fabre1980-23s-23p | 494.63 MHz | 1.20000 | 494.720 | 0.0899786 | 0.0749822 | pass |  |  |
+| na23.other-fine_structure_interval.24p1_2-24p3_2.fabre1980-24s-24p | 433.2 MHz | 0.800000 | 433.381 | 0.180995 | 0.226243 | pass |  |  |
+| na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-24d-25p | 384.48 MHz | 6.60000 | 381.776 | -2.70436 | 0.409752 | pass |  |  |
+| na23.other-fine_structure_interval.25p1_2-25p3_2.fabre1980-25s-25p | 380.07 MHz | 1.90000 | 381.776 | 1.70564 | 0.897703 | pass |  |  |
+| na23.other-fine_structure_interval.27p1_2-27p3_2.fabre1980-26d-27p | 300.45 MHz | 5.40000 | 300.750 | 0.299565 | 0.0554749 | pass |  |  |
+| na23.other-fine_structure_interval.28p1_2-28p3_2.fabre1980-27d-28p | 265.91 MHz | 4.10000 | 268.742 | 2.83201 | 0.690734 | pass |  |  |
+| na23.other-fine_structure_interval.32p1_2-32p3_2.fabre1980-32s-32p | 175.8 MHz | 8.00000 | 177.970 | 2.16967 | 0.271208 | pass |  |  |
+| na23.other-fine_structure_interval.33p1_2-33p3_2.fabre1980-33s-33p | 161.5 MHz | 1.00000 | 161.879 | 0.379297 | 0.379297 | pass |  |  |
+| na23.other-fine_structure_interval.34p1_2-34p3_2.fabre1980-34s-34p | 147.4 MHz | 2.50000 | 147.671 | 0.271379 | 0.108552 | pass |  |  |
+| na23.other-fine_structure_interval.35p1_2-35p3_2.fabre1980-34s-35p | 134.67 MHz | 0.600000 | 135.079 | 0.408506 | 0.680844 | pass |  |  |
+| na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-35s-36p | 124.2 MHz | 1.00000 | 123.878 | -0.322414 | 0.322414 | pass |  |  |
+| na23.other-fine_structure_interval.36p1_2-36p3_2.fabre1980-36s-36p | 123.8 MHz | 1.30000 | 123.878 | 0.0775859 | 0.0596815 | pass |  |  |
 
 ## hyperfine_constant
 
-N = 68, median r = 2.48086, within 1: 18 (26.5%), within 3: 35 (51.5%), within 10: 52 (76.5%).
+N = 68, median r = 2.49317, within 1: 18 (26.5%), within 3: 35 (51.5%), within 10: 52 (76.5%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0180290 | 0 | 0 | 16 | 46 | 6 | — |
+| hyperfine_constant | rel 0.0180908 | 0 | 0 | 16 | 46 | 6 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -127,19 +130,19 @@ N = 68, median r = 2.48086, within 1: 18 (26.5%), within 3: 35 (51.5%), within 1
 | na23.hyperfine_constant.5s1_2.allegrini-marcassa1998 | 77.2 MHz | 0.200000 | 76.7353 | -0.464720 | 2.32360 | pass |  |  |
 | na23.hyperfine_constant.5s1_2.allegrini-tsekeris1976 | 77.6 MHz | 0.200000 | 76.7353 | -0.864720 | 4.32360 | fail |  |  |
 | na23.hyperfine_constant.5s1_2.allegrini-wa | 77.4 MHz | 0.140000 | 76.7353 | -0.664720 | 4.74800 | fail |  |  |
-| na23.hyperfine_constant.6p3_2.allegrini-grundevik1979 | 1.39 MHz | 0.0100000 | 1.36362 | -0.0263812 | 2.63812 | pass |  |  |
-| na23.hyperfine_constant.6p3_2.allegrini-grundevik1979-b | 0.21 MHz | 0.0200000 | 0.192188 | -0.0178118 | 0.890592 | pass |  |  |
+| na23.hyperfine_constant.6p3_2.allegrini-grundevik1979 | 1.39 MHz | 0.0100000 | 1.36337 | -0.0266273 | 2.66273 | pass |  |  |
+| na23.hyperfine_constant.6p3_2.allegrini-grundevik1979-b | 0.21 MHz | 0.0200000 | 0.192153 | -0.0178465 | 0.892327 | pass |  |  |
 | na23.hyperfine_constant.6s1_2.allegrini-hawkins1977 | 34.5 MHz | 4.50000 | 37.1652 | 2.66519 | 0.592264 | pass |  |  |
 | na23.hyperfine_constant.6s1_2.allegrini-lundberg1977 | 37.5 MHz | 0.200000 | 37.1652 | -0.334812 | 1.67406 | pass |  |  |
-| na23.hyperfine_constant.7p3_2.allegrini-jiang1982 | 0.82 MHz | 0.0100000 | 0.798999 | -0.0210006 | 2.10006 | pass |  |  |
-| na23.hyperfine_constant.7p3_2.allegrini-jiang1982-b | 0.13 MHz | 0.0300000 | 0.112611 | -0.0173892 | 0.579639 | pass |  |  |
-| na23.hyperfine_constant.7s1_2.allegrini-hawkins1977 | 23.3 MHz | 6.50000 | 20.6952 | -2.60477 | 0.400735 | pass |  |  |
-| na23.hyperfine_constant.7s1_2.allegrini-lundberg1977 | 20.9 MHz | 0.100000 | 20.6952 | -0.204775 | 2.04775 | pass |  |  |
-| na23.hyperfine_constant.8p3_2.allegrini-jiang1982 | 0.535 MHz | 0.0150000 | 0.507842 | -0.0271580 | 1.81053 | pass |  |  |
-| na23.hyperfine_constant.8p3_2.allegrini-jiang1982-b | 0.07 MHz | 0.0250000 | 0.0715752 | 0.00157515 | 0.0630062 | pass |  |  |
-| na23.hyperfine_constant.8s1_2.allegrini-lundberg1977 | 12.85 MHz | 0.100000 | 12.6864 | -0.163594 | 1.63594 | pass |  |  |
-| na23.hyperfine_constant.9p3_2.allegrini-jiang1982 | 0.36 MHz | 0.0100000 | 0.342650 | -0.0173501 | 1.73501 | pass |  |  |
-| na23.hyperfine_constant.9p3_2.allegrini-jiang1982-b | 0.045 MHz | 0.0150000 | 0.0482930 | 0.00329301 | 0.219534 | pass |  |  |
+| na23.hyperfine_constant.7p3_2.allegrini-jiang1982 | 0.82 MHz | 0.0100000 | 0.798818 | -0.0211818 | 2.11818 | pass |  |  |
+| na23.hyperfine_constant.7p3_2.allegrini-jiang1982-b | 0.13 MHz | 0.0300000 | 0.112585 | -0.0174147 | 0.580491 | pass |  |  |
+| na23.hyperfine_constant.7s1_2.allegrini-hawkins1977 | 23.3 MHz | 6.50000 | 20.6943 | -2.60575 | 0.400885 | pass |  |  |
+| na23.hyperfine_constant.7s1_2.allegrini-lundberg1977 | 20.9 MHz | 0.100000 | 20.6943 | -0.205749 | 2.05749 | pass |  |  |
+| na23.hyperfine_constant.8p3_2.allegrini-jiang1982 | 0.535 MHz | 0.0150000 | 0.507719 | -0.0272809 | 1.81873 | pass |  |  |
+| na23.hyperfine_constant.8p3_2.allegrini-jiang1982-b | 0.07 MHz | 0.0250000 | 0.0715578 | 0.00155783 | 0.0623131 | pass |  |  |
+| na23.hyperfine_constant.8s1_2.allegrini-lundberg1977 | 12.85 MHz | 0.100000 | 12.6856 | -0.164410 | 1.64410 | pass |  |  |
+| na23.hyperfine_constant.9p3_2.allegrini-jiang1982 | 0.36 MHz | 0.0100000 | 0.342565 | -0.0174352 | 1.74352 | pass |  |  |
+| na23.hyperfine_constant.9p3_2.allegrini-jiang1982-b | 0.045 MHz | 0.0150000 | 0.0482810 | 0.00328102 | 0.218735 | pass |  |  |
 
 ## hyperfine_splitting
 
@@ -171,82 +174,80 @@ N = 3, median r = 0.696377, within 1: 2, within 3: 2, within 10: 2.
 
 ## level_energy
 
-N = 68, median r = 5.02408, within 1: 14 (20.6%), within 3: 26 (38.2%), within 10: 49 (72.1%).
+N = 66, median r = 1.10421, within 1: 29 (43.9%), within 3: 43 (65.2%), within 10: 56 (84.8%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| level_energy | rel 3.23493e-7 | 50 | 14 | 4 | 0 | 0 | — |
+| level_energy | rel 8.15863e-8 | 58 | 8 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| na23.level_energy.10d2d3_2.sansonetti2008 | 40348.918 cm^-1 | 0.00200000 | 40348.9 | -0.0444307 | 22.2154 | fail | -65.20 | 0.05 |
-| na23.level_energy.10d2d5_2.sansonetti2008 | 40348.915 cm^-1 | 0.00200000 | 40348.9 | -0.0414307 | 20.7154 | fail | -63.70 | 0.02 |
-| na23.level_energy.10p2p1_2.sansonetti2008 | 40136.81 cm^-1 | 0.00200000 | 40136.8 | 0.0127213 | 6.36066 | fail | -29.03 | -0.04 |
-| na23.level_energy.10p2p3_2.sansonetti2008 | 40137.043 cm^-1 | 0.00200000 | 40137.1 | 0.0118432 | 5.92161 | fail | -29.41 | 0.00 |
-| na23.level_energy.10s2s1_2.sansonetti2008 | 39983.27 cm^-1 | 0.0200000 | 39983.3 | -0.00381399 | 0.190700 | pass | -3.72 | -0.03 |
-| na23.level_energy.11d2d3_2.sansonetti2008 | 40540.095 cm^-1 | 0.00200000 | 40540.1 | 0.00644759 | 3.22380 | fail | -35.73 | -0.00 |
-| na23.level_energy.11d2d5_2.sansonetti2008 | 40540.093 cm^-1 | 0.00200000 | 40540.1 | 0.00844759 | 4.22380 | fail | -34.73 | 0.01 |
-| na23.level_energy.11p2p1_2.sansonetti2008 | 40382.925 cm^-1 | 0.00200000 | 40382.9 | 0.0110093 | 5.50464 | fail | -29.49 | 0.02 |
-| na23.level_energy.11p2p3_2.sansonetti2008 | 40383.097 cm^-1 | 0.00200000 | 40383.1 | 0.00926397 | 4.63199 | fail | -30.33 | -0.05 |
-| na23.level_energy.11s2s1_2.sansonetti2008 | 40271.396 cm^-1 | 0.00200000 | 40271.4 | 0.00230350 | 1.15175 | pass | -33.79 | -0.03 |
-| na23.level_energy.12d2d3_2.sansonetti2008 | 40685.509 cm^-1 | 0.00200000 | 40685.5 | -0.00667659 | 3.33829 | fail | -40.33 | 0.01 |
-| na23.level_energy.12d2d5_2.sansonetti2008 | 40685.509 cm^-1 | 0.00200000 | 40685.5 | -0.00667659 | 3.33829 | fail | -40.33 | 0.01 |
-| na23.level_energy.12p2p1_2.sansonetti2008 | 40565.783 cm^-1 | 0.00200000 | 40565.8 | 0.00889252 | 4.44626 | fail | -30.37 | -0.02 |
-| na23.level_energy.12p2p3_2.sansonetti2008 | 40565.913 cm^-1 | 0.00200000 | 40565.9 | 0.00743816 | 3.71908 | fail | -31.08 | -0.05 |
-| na23.level_energy.12s2s1_2.sansonetti2008 | 40482.236 cm^-1 | 0.00200000 | 40482.2 | 0.00155666 | 0.778330 | pass | -34.01 | -0.00 |
-| na23.level_energy.13s2s1_2.sansonetti2008 | 40641.148 cm^-1 | 0.00200000 | 40641.1 | 0.00101061 | 0.505306 | pass | -34.20 | -0.04 |
-| na23.level_energy.14d2d3_2.sansonetti2008 | 40888.387 cm^-1 | 0.00200000 | 40888.4 | -0.0171116 | 8.55579 | fail | -43.99 | -0.01 |
-| na23.level_energy.14d2d5_2.sansonetti2008 | 40888.386 cm^-1 | 0.00200000 | 40888.4 | -0.0161116 | 8.05579 | fail | -43.49 | 0.05 |
-| na23.level_energy.14p2p1_2.sansonetti2008 | 40814.273 cm^-1 | 0.00200000 | 40814.3 | 0.00597654 | 2.98827 | pass | -31.69 | 0.01 |
-| na23.level_energy.14p2p3_2.sansonetti2008 | 40814.352 cm^-1 | 0.00200000 | 40814.4 | 0.00543240 | 2.71620 | pass | -31.96 | 0.02 |
-| na23.level_energy.15s2s1_2.sansonetti2008 | 40860.648 cm^-1 | 0.00200000 | 40860.6 | 0.000247304 | 0.123652 | pass | -34.53 | 0.01 |
-| na23.level_energy.16d2d3_2.sansonetti2008 | 41020.001 cm^-1 | 0.00200000 | 41020.0 | -0.0172418 | 8.62089 | fail | -43.56 | 16.18 |
-| na23.level_energy.16d2d5_2.sansonetti2008 | 41020 cm^-1 | 0.00200000 | 41020.0 | -0.0162418 | 8.12089 | fail | -43.06 | 16.29 |
-| na23.level_energy.16p2p1_2.sansonetti2008 | 40970.976 cm^-1 | 0.00200000 | 40971.0 | 0.00399587 | 1.99794 | pass | -32.65 | 12.42 |
-| na23.level_energy.16p2p3_2.sansonetti2008 | 40971.028 cm^-1 | 0.00200000 | 40971.0 | 0.00333985 | 1.66993 | pass | -32.97 | 12.25 |
-| na23.level_energy.17s2s1_2.sansonetti2008 | 41001.515 cm^-1 | 0.00200000 | 41001.5 | -7.11562e-5 | 0.0355781 | pass | -34.67 | 12.05 |
+| na23.level_energy.10d2d3_2.sansonetti2008 | 40348.918 cm^-1 | 0.00200000 | 40348.9 | 0.00208946 | 1.04473 | pass | -65.20 | 0.05 |
+| na23.level_energy.10d2d5_2.sansonetti2008 | 40348.915 cm^-1 | 0.00200000 | 40348.9 | 0.00199343 | 0.996717 | pass | -63.70 | 0.02 |
+| na23.level_energy.10p2p1_2.sansonetti2008 | 40136.81 cm^-1 | 0.00200000 | 40136.8 | -0.00215698 | 1.07849 | pass | -29.03 | -0.04 |
+| na23.level_energy.10p2p3_2.sansonetti2008 | 40137.043 cm^-1 | 0.00200000 | 40137.0 | -0.00236844 | 1.18422 | pass | -29.41 | 0.00 |
+| na23.level_energy.10s2s1_2.sansonetti2008 | 39983.27 cm^-1 | 0.0200000 | 39983.3 | -0.00827368 | 0.413684 | pass | -3.72 | -0.03 |
+| na23.level_energy.11d2d3_2.sansonetti2008 | 40540.095 cm^-1 | 0.00200000 | 40540.1 | 0.0538457 | 26.9229 | fail | -35.73 | -0.00 |
+| na23.level_energy.11d2d5_2.sansonetti2008 | 40540.093 cm^-1 | 0.00200000 | 40540.1 | 0.0534980 | 26.7490 | fail | -34.73 | 0.01 |
+| na23.level_energy.11p2p1_2.sansonetti2008 | 40382.925 cm^-1 | 0.00200000 | 40382.9 | -1.01649e-5 | 0.00508246 | pass | -29.49 | 0.02 |
+| na23.level_energy.11p2p3_2.sansonetti2008 | 40383.097 cm^-1 | 0.00200000 | 40383.1 | -0.00126273 | 0.631367 | pass | -30.33 | -0.05 |
+| na23.level_energy.12d2d3_2.sansonetti2008 | 40685.509 cm^-1 | 0.00200000 | 40685.5 | 0.0371113 | 18.5557 | fail | -40.33 | 0.01 |
+| na23.level_energy.12d2d5_2.sansonetti2008 | 40685.509 cm^-1 | 0.00200000 | 40685.5 | 0.0352903 | 17.6451 | fail | -40.33 | 0.01 |
+| na23.level_energy.12p2p1_2.sansonetti2008 | 40565.783 cm^-1 | 0.00200000 | 40565.8 | 0.000459806 | 0.229903 | pass | -30.37 | -0.02 |
+| na23.level_energy.12p2p3_2.sansonetti2008 | 40565.913 cm^-1 | 0.00200000 | 40565.9 | -0.000617049 | 0.308525 | pass | -31.08 | -0.05 |
+| na23.level_energy.13s2s1_2.sansonetti2008 | 40641.148 cm^-1 | 0.00200000 | 40641.1 | -0.000210204 | 0.105102 | pass | -34.20 | -0.04 |
+| na23.level_energy.14d2d3_2.sansonetti2008 | 40888.387 cm^-1 | 0.00200000 | 40888.4 | 0.0168481 | 8.42407 | fail | -43.99 | -0.01 |
+| na23.level_energy.14d2d5_2.sansonetti2008 | 40888.386 cm^-1 | 0.00200000 | 40888.4 | 0.0166903 | 8.34517 | fail | -43.49 | 0.05 |
+| na23.level_energy.14p2p1_2.sansonetti2008 | 40814.273 cm^-1 | 0.00200000 | 40814.3 | 0.000692815 | 0.346407 | pass | -31.69 | 0.01 |
+| na23.level_energy.14p2p3_2.sansonetti2008 | 40814.352 cm^-1 | 0.00200000 | 40814.4 | 0.000386465 | 0.193232 | pass | -31.96 | 0.02 |
+| na23.level_energy.15s2s1_2.sansonetti2008 | 40860.648 cm^-1 | 0.00200000 | 40860.6 | -0.000413399 | 0.206699 | pass | -34.53 | 0.01 |
+| na23.level_energy.16d2d3_2.sansonetti2008 | 41020.001 cm^-1 | 0.00200000 | 41020.0 | 0.00827813 | 4.13907 | fail | -43.56 | 16.18 |
+| na23.level_energy.16d2d5_2.sansonetti2008 | 41020 cm^-1 | 0.00200000 | 41020.0 | 0.00849776 | 4.24888 | fail | -43.06 | 16.29 |
+| na23.level_energy.16p2p1_2.sansonetti2008 | 40970.976 cm^-1 | 0.00200000 | 40971.0 | 0.000464984 | 0.232492 | pass | -32.65 | 12.42 |
+| na23.level_energy.16p2p3_2.sansonetti2008 | 40971.028 cm^-1 | 0.00200000 | 40971.0 | -3.12525e-5 | 0.0156262 | pass | -32.97 | 12.25 |
+| na23.level_energy.17s2s1_2.sansonetti2008 | 41001.515 cm^-1 | 0.00200000 | 41001.5 | -0.000472447 | 0.236223 | pass | -34.67 | 12.05 |
 | na23.level_energy.18g2g7_2.sansonetti2008 | 41110.747 cm^-1 | 0.00200000 | 41110.7 | 0.00131889 | 0.659444 | pass | -26.29 | 12.53 |
 | na23.level_energy.18g2g9_2.sansonetti2008 | 41110.748 cm^-1 | 0.00200000 | 41110.7 | 0.000368988 | 0.184494 | pass | -26.79 | 12.05 |
-| na23.level_energy.18p2p1_2.sansonetti2008 | 41076.106 cm^-1 | 0.00200000 | 41076.1 | 0.00215889 | 1.07945 | pass | -33.55 | 12.05 |
-| na23.level_energy.18p2p3_2.sansonetti2008 | 41076.141 cm^-1 | 0.00200000 | 41076.1 | 0.00257083 | 1.28542 | pass | -33.35 | 12.36 |
-| na23.level_energy.19d2d3_2.sansonetti2008 | 41145 cm^-1 | 0.00200000 | 41145.0 | -0.0135794 | 6.78969 | fail | -41.51 | 13.74 |
-| na23.level_energy.19d2d5_2.sansonetti2008 | 41144.999 cm^-1 | 0.00200000 | 41145.0 | -0.0125794 | 6.28969 | fail | -41.01 | 14.01 |
-| na23.level_energy.19s2s1_2.sansonetti2008 | 41097.271 cm^-1 | 0.00200000 | 41097.3 | 0.000606268 | 0.303134 | pass | -34.32 | 12.45 |
-| na23.level_energy.20p2p1_2.sansonetti2008 | 41150.04 cm^-1 | 0.00200000 | 41150.0 | 0.00221781 | 1.10890 | pass | -33.52 | 12.43 |
-| na23.level_energy.20p2p3_2.sansonetti2008 | 41150.066 cm^-1 | 0.00200000 | 41150.1 | 0.00166172 | 0.830860 | pass | -33.80 | 12.23 |
-| na23.level_energy.20s2s1_2.sansonetti2008 | 41134.023 cm^-1 | 0.00200000 | 41134.0 | 0.000466099 | 0.233050 | pass | -34.39 | 12.40 |
+| na23.level_energy.18p2p1_2.sansonetti2008 | 41076.106 cm^-1 | 0.00200000 | 41076.1 | -0.000315030 | 0.157515 | pass | -33.55 | 12.05 |
+| na23.level_energy.18p2p3_2.sansonetti2008 | 41076.141 cm^-1 | 0.00200000 | 41076.1 | 0.000209369 | 0.104685 | pass | -33.35 | 12.36 |
+| na23.level_energy.19d2d3_2.sansonetti2008 | 41145 cm^-1 | 0.00200000 | 41145.0 | 0.00322818 | 1.61409 | pass | -41.51 | 13.74 |
+| na23.level_energy.19d2d5_2.sansonetti2008 | 41144.999 cm^-1 | 0.00200000 | 41145.0 | 0.00375951 | 1.87975 | pass | -41.01 | 14.01 |
+| na23.level_energy.19s2s1_2.sansonetti2008 | 41097.271 cm^-1 | 0.00200000 | 41097.3 | 0.000342622 | 0.171311 | pass | -34.32 | 12.45 |
+| na23.level_energy.20p2p1_2.sansonetti2008 | 41150.04 cm^-1 | 0.00200000 | 41150.0 | 0.000419054 | 0.209527 | pass | -33.52 | 12.43 |
+| na23.level_energy.20p2p3_2.sansonetti2008 | 41150.066 cm^-1 | 0.00200000 | 41150.1 | -5.49700e-5 | 0.0274850 | pass | -33.80 | 12.23 |
+| na23.level_energy.20s2s1_2.sansonetti2008 | 41134.023 cm^-1 | 0.00200000 | 41134.0 | 0.000247599 | 0.123799 | pass | -34.39 | 12.40 |
 | na23.level_energy.3d2d3_2.sansonetti2008 | 29172.887 cm^-1 | 0.00200000 | 29172.9 | -0.0140000 | 7.00000 | fail | -31.88 | -0.05 |
 | na23.level_energy.3d2d5_2.sansonetti2008 | 29172.837 cm^-1 | 0.00200000 | 29172.8 | -0.0130000 | 6.50000 | fail | -6.88 | 0.04 |
 | na23.level_energy.3p2p1_2.sansonetti2008 | 16956.17025 cm^-1 | 4.00000e-5 | 16956.2 | -0.00145939 | 36.4847 | fail | -1268.22 | -0.02 |
 | na23.level_energy.3p2p3_2.sansonetti2008 | 16973.36619 cm^-1 | 5.00000e-5 | 16973.4 | 3.12410e-5 | 0.624819 | pass | -721.94 | -0.01 |
-| na23.level_energy.4d2d3_2.sansonetti2008 | 34548.764 cm^-1 | 0.00200000 | 34556.0 | 7.22064 | 3610.32 | fail | -108.22 | -0.04 |
-| na23.level_energy.4d2d5_2.sansonetti2008 | 34548.729 cm^-1 | 0.00200000 | 34556.0 | 7.25564 | 3627.82 | fail | -90.72 | 0.01 |
-| na23.level_energy.4p2p1_2.sansonetti2008 | 30266.99 cm^-1 | 0.0200000 | 30270.2 | 3.25414 | 162.707 | fail | -2.66 | -0.04 |
-| na23.level_energy.4p2p3_2.sansonetti2008 | 30272.58 cm^-1 | 0.0200000 | 30275.7 | 3.11158 | 155.579 | fail | -2.16 | -0.04 |
+| na23.level_energy.4d2d3_2.sansonetti2008 | 34548.764 cm^-1 | 0.00200000 | 34548.8 | -0.0100526 | 5.02630 | fail | -108.22 | -0.04 |
+| na23.level_energy.4d2d5_2.sansonetti2008 | 34548.729 cm^-1 | 0.00200000 | 34548.7 | -0.00933837 | 4.66919 | fail | -90.72 | 0.01 |
+| na23.level_energy.4p2p1_2.sansonetti2008 | 30266.99 cm^-1 | 0.0200000 | 30266.3 | -0.688847 | 34.4423 | fail | -2.66 | -0.04 |
+| na23.level_energy.4p2p3_2.sansonetti2008 | 30272.58 cm^-1 | 0.0200000 | 30271.9 | -0.691983 | 34.5991 | fail | -2.16 | -0.04 |
 | na23.level_energy.4s2s1_2.sansonetti2008 | 25739.999 cm^-1 | 0.00300000 | 25740.0 | -0.0460000 | 15.3333 | fail | -32.84 | 0.01 |
-| na23.level_energy.5d2d3_2.sansonetti2008 | 37036.772 cm^-1 | 0.00200000 | 37038.7 | 1.94718 | 973.590 | fail | 36.42 | 0.01 |
-| na23.level_energy.5d2d5_2.sansonetti2008 | 37036.752 cm^-1 | 0.00200000 | 37038.7 | 1.96718 | 983.590 | fail | 46.42 | 0.02 |
-| na23.level_energy.5p2p1_2.sansonetti2008 | 35040.38 cm^-1 | 0.0200000 | 35040.8 | 0.423503 | 21.1751 | fail | -3.47 | 0.01 |
-| na23.level_energy.5p2p3_2.sansonetti2008 | 35042.85 cm^-1 | 0.0200000 | 35043.2 | 0.383784 | 19.1892 | fail | -4.13 | -0.03 |
-| na23.level_energy.5s2s1_2.sansonetti2008 | 33200.673 cm^-1 | 0.00200000 | 33201.3 | 0.578737 | 289.368 | fail | -8.13 | 0.02 |
-| na23.level_energy.6d2d3_2.sansonetti2008 | 38387.268 cm^-1 | 0.00200000 | 38387.8 | 0.579701 | 289.851 | fail | -16.03 | -0.05 |
-| na23.level_energy.6d2d5_2.sansonetti2008 | 38387.255 cm^-1 | 0.00200000 | 38387.8 | 0.592701 | 296.351 | fail | -9.53 | -0.02 |
+| na23.level_energy.5d2d3_2.sansonetti2008 | 37036.772 cm^-1 | 0.00200000 | 37036.8 | 0.00243660 | 1.21830 | pass | 36.42 | 0.01 |
+| na23.level_energy.5d2d5_2.sansonetti2008 | 37036.752 cm^-1 | 0.00200000 | 37036.8 | 0.00176240 | 0.881199 | pass | 46.42 | 0.02 |
+| na23.level_energy.5p2p1_2.sansonetti2008 | 35040.38 cm^-1 | 0.0200000 | 35040.3 | -0.103681 | 5.18404 | fail | -3.47 | 0.01 |
+| na23.level_energy.5p2p3_2.sansonetti2008 | 35042.85 cm^-1 | 0.0200000 | 35042.7 | -0.118751 | 5.93755 | fail | -4.13 | -0.03 |
+| na23.level_energy.5s2s1_2.sansonetti2008 | 33200.673 cm^-1 | 0.00200000 | 33200.6 | -0.0565302 | 28.2651 | fail | -8.13 | 0.02 |
+| na23.level_energy.6d2d3_2.sansonetti2008 | 38387.268 cm^-1 | 0.00200000 | 38387.3 | 0.00325194 | 1.62597 | pass | -16.03 | -0.05 |
+| na23.level_energy.6d2d5_2.sansonetti2008 | 38387.255 cm^-1 | 0.00200000 | 38387.3 | 0.00331426 | 1.65713 | pass | -9.53 | -0.02 |
 | na23.level_energy.6g2g7_2.sansonetti2008 | 38400.9 cm^-1 | 0.00200000 | 38400.9 | 0.0218880 | 10.9440 | fail | 147.86 | -0.05 |
 | na23.level_energy.6g2g9_2.sansonetti2008 | 38400.904 cm^-1 | 0.00200000 | 38400.9 | 0.0192407 | 9.62034 | fail | 145.86 | 0.04 |
 | na23.level_energy.6h2h11_2.sansonetti2008 | 38401.147 cm^-1 | 0.00200000 | 38401.2 | 0.00895308 | 4.47654 | fail | -33.15 | 0.02 |
 | na23.level_energy.6h2h9_2.sansonetti2008 | 38401.153 cm^-1 | 0.00200000 | 38401.2 | 0.00205130 | 1.02565 | pass | -36.60 | -0.02 |
-| na23.level_energy.6p2p1_2.sansonetti2008 | 37296.32 cm^-1 | 0.0200000 | 37296.4 | 0.113782 | 5.68912 | fail | -2.24 | 0.03 |
-| na23.level_energy.6p2p3_2.sansonetti2008 | 37297.61 cm^-1 | 0.0200000 | 37297.7 | 0.108324 | 5.41618 | fail | -2.20 | 0.05 |
-| na23.level_energy.6s2s1_2.sansonetti2008 | 36372.618 cm^-1 | 0.00200000 | 36372.7 | 0.126496 | 63.2481 | fail | -21.24 | 0.04 |
-| na23.level_energy.7p2p1_2.sansonetti2008 | 38540.18 cm^-1 | 0.0200000 | 38540.2 | 0.0289564 | 1.44782 | pass | -3.27 | -0.01 |
-| na23.level_energy.7p2p3_2.sansonetti2008 | 38540.93 cm^-1 | 0.0200000 | 38541.0 | 0.0376116 | 1.88058 | pass | -2.75 | 0.02 |
-| na23.level_energy.7s2s1_2.sansonetti2008 | 38012.042 cm^-1 | 0.00200000 | 38012.1 | 0.0393713 | 19.6856 | fail | -27.95 | 0.00 |
-| na23.level_energy.8p2p1_2.sansonetti2008 | 39298.35 cm^-1 | 0.0200000 | 39298.4 | 0.0211272 | 1.05636 | pass | -2.84 | 0.03 |
-| na23.level_energy.8p2p3_2.sansonetti2008 | 39298.84 cm^-1 | 0.0200000 | 39298.9 | 0.0156452 | 0.782260 | pass | -3.08 | -0.00 |
-| na23.level_energy.8s2s1_2.sansonetti2008 | 38968.51 cm^-1 | 0.0200000 | 38968.5 | 0.0144354 | 0.721771 | pass | -3.16 | 0.05 |
-| na23.level_energy.9p2p1_2.sansonetti2008 | 39794.479 cm^-1 | 0.00200000 | 39794.5 | 0.0211731 | 10.5865 | fail | -25.76 | 0.05 |
-| na23.level_energy.9p2p3_2.sansonetti2008 | 39794.81 cm^-1 | 0.00200000 | 39794.8 | 0.0181086 | 9.05430 | fail | -27.17 | 0.03 |
-| na23.level_energy.9s2s1_2.sansonetti2008 | 39574.85 cm^-1 | 0.0200000 | 39574.9 | 0.00531244 | 0.265622 | pass | -3.36 | -0.05 |
+| na23.level_energy.6p2p1_2.sansonetti2008 | 37296.32 cm^-1 | 0.0200000 | 37296.3 | -0.0239358 | 1.19679 | pass | -2.24 | 0.03 |
+| na23.level_energy.6p2p3_2.sansonetti2008 | 37297.61 cm^-1 | 0.0200000 | 37297.6 | -0.0225987 | 1.12993 | pass | -2.20 | 0.05 |
+| na23.level_energy.6s2s1_2.sansonetti2008 | 36372.618 cm^-1 | 0.00200000 | 36372.6 | -0.00941144 | 4.70572 | fail | -21.24 | 0.04 |
+| na23.level_energy.7p2p1_2.sansonetti2008 | 38540.18 cm^-1 | 0.0200000 | 38540.2 | -0.0289881 | 1.44941 | pass | -3.27 | -0.01 |
+| na23.level_energy.7p2p3_2.sansonetti2008 | 38540.93 cm^-1 | 0.0200000 | 38540.9 | -0.0175573 | 0.877865 | pass | -2.75 | 0.02 |
+| na23.level_energy.7s2s1_2.sansonetti2008 | 38012.042 cm^-1 | 0.00200000 | 38012.0 | -0.00281988 | 1.40994 | pass | -27.95 | 0.00 |
+| na23.level_energy.8p2p1_2.sansonetti2008 | 39298.35 cm^-1 | 0.0200000 | 39298.3 | -0.0112930 | 0.564652 | pass | -2.84 | 0.03 |
+| na23.level_energy.8p2p3_2.sansonetti2008 | 39298.84 cm^-1 | 0.0200000 | 39298.8 | -0.0152779 | 0.763893 | pass | -3.08 | -0.00 |
+| na23.level_energy.8s2s1_2.sansonetti2008 | 38968.51 cm^-1 | 0.0200000 | 38968.5 | -0.00246341 | 0.123170 | pass | -3.16 | 0.05 |
+| na23.level_energy.9p2p1_2.sansonetti2008 | 39794.479 cm^-1 | 0.00200000 | 39794.5 | 8.44106e-5 | 0.0422053 | pass | -25.76 | 0.05 |
+| na23.level_energy.9p2p3_2.sansonetti2008 | 39794.81 cm^-1 | 0.00200000 | 39794.8 | -0.00202675 | 1.01338 | pass | -27.17 | 0.03 |
+| na23.level_energy.9s2s1_2.sansonetti2008 | 39574.85 cm^-1 | 0.0200000 | 39574.8 | -0.00280916 | 0.140458 | pass | -3.36 | -0.05 |
 
 ## radiative_lifetime
 
@@ -259,8 +260,8 @@ N = 3, median r = 4.25858, within 1: 0, within 3: 0, within 10: 2.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | na23.lifetime.3p1_2.steck | 16.299 ns | 0.0210000 | 16.2096 | -0.0894302 | 4.25858 | fail | -2.81 | -7.18 |
-| na23.lifetime.3p3_2.steck | 16.2492 ns | 0.00770000 | 16.1634 | -0.0858424 | 11.1484 | fail | -7.94 | -19.05 |
-| na23.lifetime.3p3_2.steck-volz | 16.254 ns | 0.0220000 | 16.1634 | -0.0906424 | 4.12011 | fail | -3.00 | -6.89 |
+| na23.lifetime.3p3_2.steck | 16.2492 ns | 0.00770000 | 16.1634 | -0.0858423 | 11.1484 | fail | -7.94 | -19.05 |
+| na23.lifetime.3p3_2.steck-volz | 16.254 ns | 0.0220000 | 16.1634 | -0.0906423 | 4.12011 | fail | -3.00 | -6.89 |
 
 ## scalar_polarizability
 
@@ -289,39 +290,39 @@ N = 1, median r = 1.09040, within 1: 0, within 3: 1, within 10: 1.
 
 ## transition_frequency
 
-N = 12, median r = 12.9830, within 1: 1 (8.3%), within 3: 3 (25.0%), within 10: 4 (33.3%).
+N = 12, median r = 0.780977, within 1: 7 (58.3%), within 3: 9 (75.0%), within 10: 9 (75.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 2.56976e-7 | 12 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 1.86136e-8 | 12 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| na23.transition_frequency.32s1_2-33s1_2.fabre1980 | 217752809 kHz | 9.00000 | 2.17753e8 | -127.628 | 14.1809 | fail | -14.04 | -1.82 |
-| na23.transition_frequency.33s1_2-34s1_2.fabre1980 | 198053956 kHz | 12.0000 | 1.98054e8 | -109.886 | 9.15716 | fail | -9.07 | -1.08 |
-| na23.transition_frequency.34s1_2-35s1_2.fabre1980 | 180661460 kHz | 7.00000 | 1.80661e8 | -102.104 | 14.5863 | fail | -14.47 | -2.48 |
-| na23.transition_frequency.36s1_2-37s1_2.fabre1980 | 151538237 kHz | 6.00000 | 1.51538e8 | -79.7442 | 13.2907 | fail | -13.21 | -2.34 |
-| na23.transition_frequency.39s1_2-40s1_2.fabre1980 | 118520443 kHz | 4.00000 | 1.18520e8 | -50.7015 | 12.6754 | fail | -12.61 | -1.16 |
+| na23.transition_frequency.32s1_2-33s1_2.fabre1980 | 217752809 kHz | 9.00000 | 2.17753e8 | -2.23419 | 0.248244 | pass | -14.04 | -1.82 |
+| na23.transition_frequency.33s1_2-34s1_2.fabre1980 | 198053956 kHz | 12.0000 | 1.98054e8 | -0.114271 | 0.00952260 | pass | -9.07 | -1.08 |
+| na23.transition_frequency.34s1_2-35s1_2.fabre1980 | 180661460 kHz | 7.00000 | 1.80661e8 | -5.57683 | 0.796689 | pass | -14.47 | -2.48 |
+| na23.transition_frequency.36s1_2-37s1_2.fabre1980 | 151538237 kHz | 6.00000 | 1.51538e8 | -4.18308 | 0.697179 | pass | -13.21 | -2.34 |
+| na23.transition_frequency.39s1_2-40s1_2.fabre1980 | 118520443 kHz | 4.00000 | 1.18520e8 | 3.06106 | 0.765265 | pass | -12.61 | -1.16 |
 | na23.transition_frequency.3s1_2-3p1_2.steck | 508.3331958 THz | 1.30000e-6 | 508.333 | -4.38000e-5 | 33.6923 | fail | -1169.89 | -0.06 |
 | na23.transition_frequency.3s1_2-3p1_2.steck.2 | 16956.17025 cm^-1 | 4.30000e-5 | 16956.2 | -0.00145939 | 33.9393 | fail | -1179.74 | -0.02 |
 | na23.transition_frequency.3s1_2-3p3_2.steck | 508.8487162 THz | 1.30000e-6 | 508.849 | 1.80000e-6 | 1.38462 | pass | -831.77 | 0.65 |
 | na23.transition_frequency.3s1_2-3p3_2.steck.2 | 16973.36616 cm^-1 | 4.30000e-5 | 16973.4 | 6.12410e-5 | 1.42421 | pass | -838.77 | 0.69 |
 | na23.transition_frequency.3s2s1_2-3p2p1_2.murphy2014 | 16956.170247 cm^-1 | 4.30000e-5 | 16956.2 | -0.00145639 | 33.8695 | fail | -1179.67 | 0.05 |
 | na23.transition_frequency.3s2s1_2-3p2p3_2.murphy2014 | 16973.366206 cm^-1 | 4.30000e-5 | 16973.4 | 1.52410e-5 | 0.354441 | pass | -839.84 | -0.38 |
-| na23.transition_frequency.40s1_2-41s1_2.fabre1980 | 109666928 kHz | 4.00000 | 1.09667e8 | -49.5525 | 12.3881 | fail | -12.33 | -2.10 |
+| na23.transition_frequency.40s1_2-41s1_2.fabre1980 | 109666928 kHz | 4.00000 | 1.09667e8 | -1.25019 | 0.312547 | pass | -12.33 | -2.10 |
 
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | g_factor | 4 | 3 | 0 |  | rel 7.01283e-5 | 0 | 2 | 1 | 0 | 0 | — |
-| hyperfine_constant | 72 | 72 | 0 |  | rel 0.0180290 | 0 | 0 | 16 | 46 | 6 | — |
+| hyperfine_constant | 72 | 72 | 0 |  | rel 0.0180908 | 0 | 0 | 16 | 46 | 6 | — |
 | hyperfine_splitting | 3 | 3 | 0 |  | rel 0.00727169 | 0 | 0 | 2 | 1 | 0 | — |
-| level_energy | 99 | 68 | 0 |  | rel 3.23493e-7 | 50 | 14 | 4 | 0 | 0 | — |
+| level_energy | 99 | 68 | 0 |  | rel 8.15863e-8 | 58 | 8 | 0 | 0 | 0 | — |
 | lifetime | 29 | 3 | 0 |  | rel 0.00548685 | 0 | 0 | 3 | 0 | 0 | — |
-| other:fine_structure_interval | 17 | 17 | 0 |  | abs 1.52723 MHz | — | — | — | — | — | 0 |
+| other:fine_structure_interval | 17 | 17 | 0 |  | abs 1.70564 MHz | — | — | — | — | — | 0 |
 | polarizability | 9 | 5 | 0 |  | rel 0.00496312 | 0 | 0 | 4 | 1 | 0 | — |
-| transition_frequency | 41 | 14 | 0 |  | rel 2.56976e-7 | 12 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | 41 | 14 | 0 |  | rel 1.86136e-8 | 12 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 12. Unmapped measured rows: 112.
 

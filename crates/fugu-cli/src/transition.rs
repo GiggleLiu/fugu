@@ -7,8 +7,9 @@ use serde::Serialize;
 use fugu::constants::{omega_au_to_wavelength_nm, CM_TO_GHZ, HA_TO_GHZ};
 use fugu::isotope_fit::IsotopeShiftData;
 use fugu::uncertainty::{
-    alkali_level_unc, divalent_level_unc, divalent_single_photon_drive_unc, hyperfine_level_unc,
-    single_photon_drive_unc, TransitionUncertainty, E1_UNCERTAINTY_UNAVAILABLE,
+    alkali_level_unc, alkali_transition_freq_unc_ghz, divalent_level_unc,
+    divalent_single_photon_drive_unc, hyperfine_level_unc, single_photon_drive_unc,
+    TransitionUncertainty, E1_UNCERTAINTY_UNAVAILABLE, ONE_VALENCE_HFS_UNCERTAINTY_UNAVAILABLE,
 };
 use fugu::{
     compute_single_photon_drive, AlkaliAtom, AtomData, DivalentAtom, E1Source, HyperfineMqdtAtom,
@@ -170,10 +171,126 @@ struct Output<'a> {
     uncertainty_note: Option<&'static str>,
 }
 
+#[derive(Clone)]
 struct Correction {
     atom: AtomData,
     mhz: f64,
     sigma_mhz: f64,
+}
+
+struct OneValenceCentroid {
+    signed_freq_ghz: f64,
+    sigma_ghz: f64,
+    applied_correction: Option<Correction>,
+    electronic_methods: Vec<Method>,
+    electronic_spectrum: Option<String>,
+}
+
+fn choose_one_valence_centroid(
+    direct_data: &AtomData,
+    d_lv1: &fugu::AlkaliLevel,
+    d_lv2: &fugu::AlkaliLevel,
+    isotope_model: Option<&str>,
+    candidate: Option<(&AtomData, &fugu::AlkaliLevel, &fugu::AlkaliLevel, Correction)>,
+) -> OneValenceCentroid {
+    if (d_lv1.n, d_lv1.l, d_lv1.j) == (d_lv2.n, d_lv2.l, d_lv2.j) {
+        return OneValenceCentroid {
+            signed_freq_ghz: 0.0,
+            sigma_ghz: 0.0,
+            applied_correction: None,
+            electronic_methods: d_lv1.methods.clone(),
+            electronic_spectrum: Some(d_lv1.method.clone()),
+        };
+    }
+    let direct_sigma = alkali_transition_freq_unc_ghz(direct_data, d_lv1, d_lv2);
+    if let Some((ref_data, r_lv1, r_lv2, corr)) = candidate {
+        let ref_sigma = alkali_transition_freq_unc_ghz(ref_data, r_lv1, r_lv2);
+        let shifted_sigma = ref_sigma.hypot(corr.sigma_mhz * 1.0e-3);
+        if isotope_model.is_some() || shifted_sigma < direct_sigma {
+            let mut electronic_methods = Method::combine(&r_lv1.methods, &r_lv2.methods);
+            Method::extend(&mut electronic_methods, [Method::IsotopeFit]);
+            let electronic_spectrum = (r_lv1.method == r_lv2.method).then(|| r_lv1.method.clone());
+            return OneValenceCentroid {
+                signed_freq_ghz: (r_lv1.binding_energy_ghz - r_lv2.binding_energy_ghz)
+                    + corr.mhz * 1.0e-3,
+                sigma_ghz: shifted_sigma,
+                applied_correction: Some(corr),
+                electronic_methods,
+                electronic_spectrum,
+            };
+        }
+    }
+    let electronic_methods = Method::combine(&d_lv1.methods, &d_lv2.methods);
+    let electronic_spectrum = (d_lv1.method == d_lv2.method).then(|| d_lv1.method.clone());
+    OneValenceCentroid {
+        signed_freq_ghz: d_lv1.binding_energy_ghz - d_lv2.binding_energy_ghz,
+        sigma_ghz: direct_sigma,
+        applied_correction: None,
+        electronic_methods,
+        electronic_spectrum,
+    }
+}
+
+fn select_one_valence_centroid(
+    data: &AtomData,
+    isotope_model: Option<&str>,
+    s1: &StateSpec,
+    s2: &StateSpec,
+    correction: Option<Correction>,
+    cache: Option<&std::path::Path>,
+) -> Result<OneValenceCentroid> {
+    let direct_atom = AlkaliAtom::new_with_cache(data.clone(), cache)?;
+    let d_lv1 = direct_atom.level(s1.n, s1.l, s1.j);
+    let d_lv2 = direct_atom.level(s2.n, s2.l, s2.j);
+    if (s1.n, s1.l, s1.j) == (s2.n, s2.l, s2.j) {
+        return Ok(choose_one_valence_centroid(
+            &direct_atom.data,
+            &d_lv1,
+            &d_lv2,
+            isotope_model,
+            None,
+        ));
+    }
+    if let Some(corr) = correction {
+        let ref_atom = AlkaliAtom::new_with_cache(corr.atom.clone(), cache)?;
+        let r_lv1 = ref_atom.level(s1.n, s1.l, s1.j);
+        let r_lv2 = ref_atom.level(s2.n, s2.l, s2.j);
+        return Ok(choose_one_valence_centroid(
+            &direct_atom.data,
+            &d_lv1,
+            &d_lv2,
+            isotope_model,
+            Some((&ref_atom.data, &r_lv1, &r_lv2, corr)),
+        ));
+    }
+    Ok(choose_one_valence_centroid(&direct_atom.data, &d_lv1, &d_lv2, isotope_model, None))
+}
+
+fn has_unquantified_one_valence_hfs(lv: &fugu::AlkaliLevel) -> bool {
+    lv.hyperfine.as_ref().is_some_and(|h| {
+        !h.methods.iter().all(|m| matches!(m, Method::StoredCatalog | Method::AngularAlgebra))
+    })
+}
+
+fn one_valence_resolved_sigma_ghz(
+    data: &AtomData,
+    centroid_sigma_ghz: f64,
+    lv1: &fugu::AlkaliLevel,
+    lv2: &fugu::AlkaliLevel,
+) -> (Option<f64>, Option<&'static str>) {
+    if has_unquantified_one_valence_hfs(lv1) || has_unquantified_one_valence_hfs(lv2) {
+        return (None, Some(ONE_VALENCE_HFS_UNCERTAINTY_UNAVAILABLE));
+    }
+    let hfs_sigma_ghz = match data.ground_hfs_ghz.as_ref() {
+        Some(g) if g.value.abs() > 0.0 => {
+            let h1_mhz = lv1.hyperfine.as_ref().map_or(0.0, |h| h.shift_mhz);
+            let h2_mhz = lv2.hyperfine.as_ref().map_or(0.0, |h| h.shift_mhz);
+            let dh_ghz = (h2_mhz - h1_mhz) * 1.0e-3;
+            (dh_ghz.abs() / g.value.abs()) * g.uncertainty.unwrap_or(0.0)
+        }
+        _ => 0.0,
+    };
+    (Some(centroid_sigma_ghz.hypot(hfs_sigma_ghz)), None)
 }
 
 fn prediction(
@@ -466,6 +583,21 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         "unsupported --multipole '{}'; expected 'e1' or 'e2'",
         args.multipole
     );
+    let cache = crate::cache_dir_for(cli);
+    let correction =
+        if !args.bound_qed && data.is_one_valence() && data.atomic_number() != data.z_net {
+            let centroid = select_one_valence_centroid(
+                &data,
+                isotope_model.as_deref(),
+                &s1,
+                &s2,
+                correction,
+                cache.as_deref(),
+            )?;
+            centroid.applied_correction
+        } else {
+            correction
+        };
     let electronic = correction.as_ref().map_or_else(|| data.clone(), |c| c.atom.clone());
     let is_one_valence = electronic.is_one_valence();
     let (mut drive, mut uncertainty, orientation, e1) = if args.bound_qed {
@@ -474,7 +606,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
             is_one_valence && electronic.atomic_number() == electronic.z_net,
             "--bound-qed requires a light one-electron atom or ion"
         );
-        let atom = AlkaliAtom::new_with_cache(electronic, crate::cache_dir_for(cli).as_deref())?;
+        let atom = AlkaliAtom::new_with_cache(electronic, cache.as_deref())?;
         let drive = fugu::fields::hydrogen_drive(
             &atom,
             &s1,
@@ -485,7 +617,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         )?;
         (drive, None, None, None)
     } else if is_one_valence && electronic.atomic_number() == electronic.z_net {
-        let atom = AlkaliAtom::new_with_cache(electronic, crate::cache_dir_for(cli).as_deref())?;
+        let atom = AlkaliAtom::new_with_cache(electronic, cache.as_deref())?;
         let lower = (s1.n, s1.l, s1.j);
         let upper = (s2.n, s2.l, s2.j);
         let drive =
@@ -499,7 +631,7 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         });
         (drive, Some(uncertainty), orientation, None)
     } else if is_one_valence {
-        let atom = AlkaliAtom::new_with_cache(electronic, crate::cache_dir_for(cli).as_deref())?;
+        let atom = AlkaliAtom::new_with_cache(electronic, cache.as_deref())?;
         let lower = (s1.n, s1.l, s1.j);
         let upper = (s2.n, s2.l, s2.j);
         let drive =
@@ -750,27 +882,42 @@ fn resolved_frequency(
             qdt_map,
         )
     } else if data.is_one_valence() {
-        let atom = AlkaliAtom::new_with_cache(data.clone(), crate::cache_dir_for(cli).as_deref())?;
+        let cache = crate::cache_dir_for(cli);
+        let atom = AlkaliAtom::new_with_cache(data.clone(), cache.as_deref())?;
         let lv1 = atom.level_resolved(&s1, false)?;
         let lv2 = atom.level_resolved(&s2, false)?;
-        let u1 = alkali_level_unc(&atom.data, &lv1);
-        let u2 = alkali_level_unc(&atom.data, &lv2);
         let hfs_methods = Method::combine(
             lv1.hyperfine.as_ref().map_or(&[], |h| &h.methods),
             lv2.hyperfine.as_ref().map_or(&[], |h| &h.methods),
         );
         let qdt_map = endpoint_hyperfine_qdt_scaling(&lv1, &lv2);
-        let elec_methods = Method::combine(
-            &atom.level(s1.n, s1.l, s1.j).methods,
-            &atom.level(s2.n, s2.l, s2.j).methods,
-        );
-        let elec_spec = (lv1.method == lv2.method).then(|| lv1.method.clone());
+        let same_electronic = (s1.n, s1.l, s1.j) == (s2.n, s2.l, s2.j);
+        let correction = if !same_electronic && s1.nu_target.is_none() && s2.nu_target.is_none() {
+            let e1_lbl = StateSpec { f: None, ..s1.clone() }.display_label();
+            let e2_lbl = StateSpec { f: None, ..s2.clone() }.display_label();
+            dataset.and_then(|ds| {
+                prediction(&data, ds, (&e1_lbl, &e2_lbl), None, &cli.holdout)
+                    .ok()
+                    .and_then(|(_, corr)| corr)
+            })
+        } else {
+            None
+        };
+        let centroid =
+            select_one_valence_centroid(&data, None, &s1, &s2, correction, cache.as_deref())?;
+        let hfs_ghz =
+            |lv: &fugu::AlkaliLevel| lv.hyperfine.as_ref().map_or(0.0, |h| h.shift_mhz * 1.0e-3);
+        let freq = (centroid.signed_freq_ghz + hfs_ghz(&lv2) - hfs_ghz(&lv1)).abs();
+        let (sigma, hfs_note) =
+            one_valence_resolved_sigma_ghz(&atom.data, centroid.sigma_ghz, &lv1, &lv2);
+        extra_uncertainty_note = hfs_note;
+        let methods = Method::combine(&centroid.electronic_methods, &hfs_methods);
         (
-            lv1.transition_frequency_ghz(&lv2),
-            Some(u1.binding_energy_ghz_unc.hypot(u2.binding_energy_ghz_unc)),
-            Method::combine(&lv1.methods, &lv2.methods),
-            elec_spec,
-            Some(elec_methods),
+            freq,
+            sigma,
+            methods,
+            centroid.electronic_spectrum,
+            Some(centroid.electronic_methods),
             (!hfs_methods.is_empty()).then_some(hfs_methods),
             qdt_map,
         )
@@ -1097,5 +1244,185 @@ fn print_output(out: &Output<'_>, one_valence: bool, is_e2: bool) {
         if let Some(caveat) = unc.and_then(|u| u.caveat.as_ref()) {
             println!("  caveat           {caveat}");
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn mk_anchor_level(
+        data: &AtomData,
+        n: usize,
+        l: usize,
+        j: f64,
+        label: &str,
+    ) -> fugu::AlkaliLevel {
+        let eb_cm = data
+            .quantum_defects
+            .as_ref()
+            .and_then(|qd| qd.low_n_anchors.get(label))
+            .expect("anchor present")
+            .0;
+        fugu::AlkaliLevel {
+            methods: vec![Method::StoredCatalog],
+            species: data.species.clone(),
+            n,
+            l,
+            j,
+            energy_au: -eb_cm / fugu::constants::HA_TO_CM,
+            binding_energy_cm: eb_cm,
+            binding_energy_ghz: eb_cm * CM_TO_GHZ,
+            nu: 1.0,
+            quantum_defect: 0.0,
+            hyperfine: None,
+            method: "calibrated_anchor".to_string(),
+        }
+    }
+
+    fn mk_correction(species: &str, mhz: f64, sigma_mhz: f64) -> Correction {
+        Correction { atom: fugu::load_atom(species).unwrap(), mhz, sigma_mhz }
+    }
+
+    #[test]
+    fn test_select_one_valence_centroid_policies_and_reversal() {
+        let rb85 = fugu::load_atom("85Rb").unwrap();
+        let rb87 = fugu::load_atom("87Rb").unwrap();
+        let rb85_s = mk_anchor_level(&rb85, 5, 0, 0.5, "5S1/2");
+        let rb85_p = mk_anchor_level(&rb85, 5, 1, 0.5, "5P1/2");
+        let rb87_s = mk_anchor_level(&rb87, 5, 0, 0.5, "5S1/2");
+        let rb87_p = mk_anchor_level(&rb87, 5, 1, 0.5, "5P1/2");
+        // shifted_sigma < direct_sigma: applies isotope_fit and is symmetric under reversal.
+        let fwd = choose_one_valence_centroid(
+            &rb85,
+            &rb85_s,
+            &rb85_p,
+            None,
+            Some((&rb87, &rb87_s, &rb87_p, mk_correction("87Rb", -77.583, 0.025))),
+        );
+        let rev = choose_one_valence_centroid(
+            &rb85,
+            &rb85_p,
+            &rb85_s,
+            None,
+            Some((&rb87, &rb87_p, &rb87_s, mk_correction("87Rb", 77.583, 0.025))),
+        );
+        assert!(fwd.applied_correction.is_some());
+        assert!(fwd.electronic_methods.contains(&Method::IsotopeFit));
+        assert!((fwd.signed_freq_ghz + rev.signed_freq_ghz).abs() < 1.0e-12);
+        assert_eq!(fwd.sigma_ghz, rev.sigma_ghz);
+        assert_eq!(fwd.electronic_methods, rev.electronic_methods);
+
+        // Equal uncertainty: strict `<` keeps direct.
+        let d_sigma = alkali_transition_freq_unc_ghz(&rb85, &rb85_s, &rb85_p);
+        let r_sigma = alkali_transition_freq_unc_ghz(&rb87, &rb87_s, &rb87_p);
+        let eq_fit_mhz = (d_sigma * d_sigma - r_sigma * r_sigma).max(0.0).sqrt() * 1.0e3;
+        let tie = choose_one_valence_centroid(
+            &rb85,
+            &rb85_s,
+            &rb85_p,
+            None,
+            Some((&rb87, &rb87_s, &rb87_p, mk_correction("87Rb", -77.583, eq_fit_mhz))),
+        );
+        assert!(tie.applied_correction.is_none());
+        assert!(!tie.electronic_methods.contains(&Method::IsotopeFit));
+
+        // Derived isotope always applies shift regardless of sigma comparison.
+        let derived = choose_one_valence_centroid(
+            &rb85,
+            &rb85_s,
+            &rb85_p,
+            Some("derived from 87Rb"),
+            Some((&rb87, &rb87_s, &rb87_p, mk_correction("87Rb", -77.583, 1000.0))),
+        );
+        assert!(derived.applied_correction.is_some());
+        assert!(derived.electronic_methods.contains(&Method::IsotopeFit));
+
+        // 41K D1 and 6Li D1 have tighter covariance-propagated direct anchors -> keep direct.
+        let k41 = fugu::load_atom("41K").unwrap();
+        let k39 = fugu::load_atom("39K").unwrap();
+        let k_res = choose_one_valence_centroid(
+            &k41,
+            &mk_anchor_level(&k41, 4, 0, 0.5, "4S1/2"),
+            &mk_anchor_level(&k41, 4, 1, 0.5, "4P1/2"),
+            None,
+            Some((
+                &k39,
+                &mk_anchor_level(&k39, 4, 0, 0.5, "4S1/2"),
+                &mk_anchor_level(&k39, 4, 1, 0.5, "4P1/2"),
+                mk_correction("39K", -235.27, 0.54),
+            )),
+        );
+        assert!(k_res.applied_correction.is_none());
+        assert!(k_res.sigma_ghz < 1.0e-4);
+
+        let li6 = fugu::load_atom("6Li").unwrap();
+        let li7 = fugu::load_atom("7Li").unwrap();
+        let li_res = choose_one_valence_centroid(
+            &li6,
+            &mk_anchor_level(&li6, 2, 0, 0.5, "2S1/2"),
+            &mk_anchor_level(&li6, 2, 1, 0.5, "2P1/2"),
+            None,
+            Some((
+                &li7,
+                &mk_anchor_level(&li7, 2, 0, 0.5, "2S1/2"),
+                &mk_anchor_level(&li7, 2, 1, 0.5, "2P1/2"),
+                mk_correction("7Li", -10533.9, 7.6),
+            )),
+        );
+        assert!(li_res.applied_correction.is_none());
+        assert!(li_res.sigma_ghz < 1.0e-5);
+
+        // Same electronic state cancels electronic uncertainty and never applies isotope_fit.
+        let same = choose_one_valence_centroid(
+            &rb85,
+            &rb85_s,
+            &rb85_s,
+            None,
+            Some((&rb87, &rb87_s, &rb87_s, mk_correction("87Rb", -77.583, 0.025))),
+        );
+        assert_eq!(same.signed_freq_ghz, 0.0);
+        assert_eq!(same.sigma_ghz, 0.0);
+        assert!(same.applied_correction.is_none());
+    }
+
+    #[test]
+    fn test_one_valence_resolved_sigma_handles_stored_and_calculated_hfs() {
+        let rb85 = fugu::load_atom("85Rb").unwrap();
+        let split_ghz = rb85.ground_hfs_ghz.as_ref().unwrap().value;
+        let expected_unc = rb85.ground_hfs_ghz.as_ref().unwrap().uncertainty.unwrap_or(0.0);
+        let mk_hfs = |f: f64, shift_mhz: f64, methods: Vec<Method>| {
+            let mut lv = mk_anchor_level(&rb85, 5, 0, 0.5, "5S1/2");
+            lv.hyperfine = Some(fugu::alkali::AlkaliHyperfineShift {
+                methods,
+                f,
+                a_mhz: 0.0,
+                b_mhz: None,
+                shift_mhz,
+                kind: "stored".to_string(),
+                source: "test".to_string(),
+                qdt_scaling: None,
+            });
+            lv
+        };
+        let f2 = mk_hfs(
+            2.0,
+            -0.5 * split_ghz * 1.0e3,
+            vec![Method::StoredCatalog, Method::AngularAlgebra],
+        );
+        let f3 = mk_hfs(
+            3.0,
+            0.5 * split_ghz * 1.0e3,
+            vec![Method::StoredCatalog, Method::AngularAlgebra],
+        );
+        let (same_sig, same_note) = one_valence_resolved_sigma_ghz(&rb85, 0.0, &f2, &f3);
+        assert_eq!(same_note, None);
+        assert!((same_sig.unwrap() - expected_unc).abs() < 1.0e-18);
+
+        let calc_lv =
+            mk_hfs(3.0, 0.5 * split_ghz * 1.0e3, vec![Method::EaEomCcsd, Method::AngularAlgebra]);
+        let (calc_sig, calc_note) = one_valence_resolved_sigma_ghz(&rb85, 0.003, &f2, &calc_lv);
+        assert_eq!(calc_sig, None);
+        assert_eq!(calc_note, Some(ONE_VALENCE_HFS_UNCERTAINTY_UNAVAILABLE));
     }
 }
