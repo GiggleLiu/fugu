@@ -576,3 +576,97 @@ fn test_s_lifetime_counts_f_dominant_roots_in_the_odd_block() {
     assert!(f_rate > 1e-10 * total);
     assert!((result.rate_radiative_s_inv / total - 1.0).abs() < 1e-12);
 }
+
+fn assert_orthogonal_and_unit_det(label: &str, u: &Mat<f64>) {
+    let n = u.nrows();
+    assert_eq!(n, u.ncols(), "{label}: matrix must be square");
+    for i in 0..n {
+        for j in 0..n {
+            let dot: f64 = (0..n).map(|k| u[(k, i)] * u[(k, j)]).sum();
+            let expected = if i == j { 1.0 } else { 0.0 };
+            assert!(
+                (dot - expected).abs() < 1.0e-13,
+                "{label}: (U^T U)[{i},{j}] = {dot:.15}, expected {expected}"
+            );
+        }
+    }
+    let mut a = vec![vec![0.0; n]; n];
+    for i in 0..n {
+        for j in 0..n {
+            a[i][j] = u[(i, j)];
+        }
+    }
+    let mut det = 1.0_f64;
+    for col in 0..n {
+        let mut pivot = col;
+        for row in col + 1..n {
+            if a[row][col].abs() > a[pivot][col].abs() {
+                pivot = row;
+            }
+        }
+        if pivot != col {
+            a.swap(pivot, col);
+            det = -det;
+        }
+        det *= a[col][col];
+        let pv = a[col][col];
+        for row in col + 1..n {
+            let factor = a[row][col] / pv;
+            for k in col..n {
+                a[row][k] -= factor * a[col][k];
+            }
+        }
+    }
+    assert!((det.abs() - 1.0).abs() < 1.0e-13, "{label}: |det(U)| = {:.15}", det.abs());
+}
+
+#[test]
+fn test_yb_s_and_p_updated_table_params_and_orthogonality() {
+    let yb174 = load_atom("174Yb").unwrap();
+    let s0 = build_yb174_fano_model(yb174.r_mu_cm.value, 0, 0, 0.0).unwrap();
+    assert_orthogonal_and_unit_det("174Yb 1S0", &s0.u_base);
+    assert_eq!(s0.mu_polys[0], vec![0.355101645, 0.277673956]);
+    assert_eq!(s0.mu_polys[5], vec![0.155797119]);
+    assert_eq!(s0.rotations[5], (0, 5, vec![0.142498543]));
+    assert!((s0.u_base[(2, 2)] - (2.0_f64 / 3.0).sqrt()).abs() < 1.0e-15);
+    assert!((s0.u_base[(2, 4)] + (1.0_f64 / 3.0).sqrt()).abs() < 1.0e-15);
+
+    let p1 = build_yb174_fano_model(yb174.r_mu_cm.value, 1, 0, 1.0).unwrap();
+    assert_orthogonal_and_unit_det("174Yb 1,3P1", &p1.u_base);
+    assert_eq!(p1.mu_polys[0], vec![0.922709076, 2.60055203]);
+    assert_eq!(p1.mu_polys[1], vec![0.982084772, -5.45063476]);
+    assert_eq!(p1.rotations[0], (0, 1, vec![-0.08410871, 120.37555, -9314.23]));
+    assert_eq!(p1.rotations[8], (1, 5, vec![0.04993818]));
+
+    let yb171 = HyperfineMqdtAtom::new(load_atom("171Yb").unwrap()).unwrap();
+    let s171 = yb171.build_model(0, 0.5).unwrap();
+    assert_orthogonal_and_unit_det("171Yb S F=1/2", &s171.u_base);
+    assert!((s171.u_base[(2, 2)] + (2.0_f64 / 3.0).sqrt()).abs() < 1.0e-15);
+    assert!((s171.u_base[(2, 4)] - (1.0_f64 / 3.0).sqrt()).abs() < 1.0e-15);
+    assert_eq!(s171.mu_polys[0], vec![0.357519763, 0.298712849]);
+    assert_eq!(s171.mu_polys[1], vec![0.203907536]);
+    assert_eq!(s171.mu_polys[6][0], 0.438426851);
+
+    let yb173 = HyperfineMqdtAtom::new(load_atom("173Yb").unwrap()).unwrap();
+    let s173 = yb173.build_model(0, 2.5).unwrap();
+    assert!(s173.mu_polys.contains(&vec![0.355101645, 0.277673956]));
+    let p173 = yb173.build_model(1, 2.5).unwrap();
+    assert!(p173.mu_polys.contains(&vec![0.922709076, 2.60055203]));
+    assert!(p173.mu_polys.contains(&vec![0.982084772, -5.45063476]));
+}
+
+#[test]
+fn test_sr87_5s98s_3s1_hyperfine_splitting() {
+    let atom = HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+    // Referred to the upper Fc=4 threshold (5.002 GHz above Fc=5), 5s98s 3S1 sits near nu=94.0.
+    let f11 = atom.series_nu(0, 5.5, 93.8, 94.2).unwrap();
+    let f9 = atom.series_nu(0, 4.5, 93.8, 94.2).unwrap();
+    assert_eq!(f11.len(), 1);
+    assert_eq!(f9.len(), 1);
+    let splitting_mhz = (f9[0].energy_cm - f11[0].energy_cm) * CM_TO_GHZ * 1.0e3;
+    // Ding et al., PRA 98, 042505 (2018): 5s98s 3S1 F=11/2 - F=9/2 = 463.02(7) MHz (3σ = 0.21 MHz).
+    assert!(
+        (splitting_mhz - 463.02).abs() < 0.21,
+        "87Sr 5s98s 3S1 F=9/2 - F=11/2 splitting = {splitting_mhz:.3} MHz, expected 463.02 +- 0.21 MHz"
+    );
+}

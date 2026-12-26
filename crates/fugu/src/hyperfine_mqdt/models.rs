@@ -20,8 +20,8 @@ impl HyperfineMqdtAtom {
                 u[(0, 6)] = u2[(0, 1)];
                 u[(6, 0)] = u2[(1, 0)];
                 u[(6, 6)] = u2[(1, 1)];
-                u[(2, 2)] = (2.0_f64 / 3.0).sqrt();
-                u[(2, 4)] = -(1.0_f64 / 3.0).sqrt();
+                u[(2, 2)] = -(2.0_f64 / 3.0).sqrt();
+                u[(2, 4)] = (1.0_f64 / 3.0).sqrt();
                 u[(4, 2)] = (1.0_f64 / 3.0).sqrt();
                 u[(4, 4)] = (2.0_f64 / 3.0).sqrt();
 
@@ -38,8 +38,8 @@ impl HyperfineMqdtAtom {
                         FjOpenChannel { idx: 6, fc: 1.0, lr: 0, jr: 0.5 },
                     ],
                     mu_polys: vec![
-                        vec![0.357491394, 0.163628397],
-                        vec![0.203904259],
+                        vec![0.357519763, 0.298712849],
+                        vec![0.203907536],
                         vec![0.116803536],
                         vec![0.286731074],
                         vec![0.248113946],
@@ -706,13 +706,13 @@ impl HyperfineMqdtAtom {
         let yb_ls_mu_poly = |s: usize, j: f64| -> Vec<f64> {
             let ji = j.round() as usize;
             match (l, s, ji) {
-                // 6sns 1S0 (Peper Tab. S1/S6) & 3S1 (Peper Tab. S6/App. E1)
-                (0, 0, 0) => vec![0.355097325, 0.278368431],
+                // 6sns 1S0 (Kuroda 2025 Tab. S2, refining Peper Tab. S1) & 3S1 (Peper Tab. S6/App. E1)
+                (0, 0, 0) => vec![0.355101645, 0.277673956],
                 (0, 1, 1) => vec![0.438426851, 3.91762642, -10612.6828],
-                // 6snp 1P1 / 3P0,1,2 (Peper Tab. S3 & Kuroda Tab. S10/S14)
-                (1, 0, 1) => vec![0.92271098, 2.6036257],
+                // 6snp 1P1 / 3P0,1,2 (Kuroda 2025 Tab. S4/S10/S14, refining Peper Tab. S3)
+                (1, 0, 1) => vec![0.922709076, 2.60055203],
                 (1, 1, 0) => vec![0.953288122, -0.0298396847],
-                (1, 1, 1) => vec![0.98208719, -5.4562725],
+                (1, 1, 1) => vec![0.982084772, -5.45063476],
                 (1, 1, 2) => vec![0.926908753, -4.6228148, 453.565911],
                 // 6snd 1D2 / 3D1,2,3 (Kuroda Tab. S6/S12/S13)
                 (2, 0, 2) => vec![0.729513646, -0.0377841183],
@@ -814,10 +814,13 @@ impl HyperfineMqdtAtom {
         let ls_mu_poly = |s: usize, j: f64| -> Vec<f64> {
             let ji = j.round() as usize;
             match (l, s, ji) {
-                // 5sns 1S0 (Vaillant 2012 / Ding 2018 Table III: 3.26896 - 0.138/nu^2 + 0.9/nu^4)
-                // and 3S1 (Ding 2018 Table III: 3.37065 + 0.443/nu^2 - 0.553/nu^4)
-                (0, 0, 0) => vec![0.26896, -0.138, 0.9],
-                (0, 1, 1) => vec![0.37065, 0.443, -0.553],
+                // 5sns 1S0 (Brienza et al., PRA 108, 022815 (2023), Table II, mod 1)
+                // and 3S1 (Couturier et al., PRA 99, 022503 (2019), Table I, mod 1).
+                // Note: both papers tabulate fixed (n - delta_0)^-2 Ritz series; FanoMqdtSpec evaluates
+                // energy-dependent eps = (E - E_ref)/R_mu relative to the upper hyperfine threshold
+                // (O(1e-7) defect difference for n >= 30).
+                (0, 0, 0) => vec![0.2688559, -0.0879, -3.36],
+                (0, 1, 1) => vec![0.370778, 0.418, -0.3],
                 // 5snp 1P1 (2.7295 - 4.67/nu^2) & 3P0,1,2 (2.8866, 2.8824, 2.8719)
                 (1, 0, 1) => vec![0.7295, -4.67],
                 (1, 1, 0) => vec![0.8866, 0.44],
@@ -900,11 +903,11 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
     let ip = 50_443.070_393;
     let ji = j.round() as usize;
     match (l, s, ji) {
-        // Table S1: 6sns 1S0 (6 channels)
+        // Kuroda 2025 Table S2 (arXiv:2507.11487, refining Peper 2025 Table S1): 6sns 1S0 (6 channels)
         (0, 0, 0) => {
             let mut u = Mat::<f64>::identity(6, 6);
-            u[(2, 2)] = -(2.0_f64 / 3.0).sqrt();
-            u[(2, 4)] = (1.0_f64 / 3.0).sqrt();
+            u[(2, 2)] = (2.0_f64 / 3.0).sqrt();
+            u[(2, 4)] = -(1.0_f64 / 3.0).sqrt();
             u[(4, 2)] = (1.0_f64 / 3.0).sqrt();
             u[(4, 4)] = (2.0_f64 / 3.0).sqrt();
             Some(FanoMqdtSpec {
@@ -917,20 +920,20 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                 u_base: u,
                 open_channels: vec![FjOpenChannel { idx: 0, fc: 0.5, lr: 0, jr: 0.5 }],
                 mu_polys: vec![
-                    vec![0.355097325, 0.278368431],
-                    vec![0.204537279],
-                    vec![0.116394359],
-                    vec![0.295432196],
-                    vec![0.25765161],
-                    vec![0.155807042],
+                    vec![0.355101645, 0.277673956],
+                    vec![0.204537535],
+                    vec![0.116393648],
+                    vec![0.295439966],
+                    vec![0.257664798],
+                    vec![0.155797119],
                 ],
                 rotations: vec![
-                    (0, 1, vec![0.12654859]),
-                    (0, 2, vec![0.30010744]),
-                    (0, 3, vec![0.05703381]),
-                    (2, 3, vec![0.11439805]),
-                    (2, 4, vec![0.09864375]),
-                    (0, 5, vec![0.14248210]),
+                    (0, 1, vec![0.126557575]),
+                    (0, 2, vec![0.300103593]),
+                    (0, 3, vec![0.056987912]),
+                    (2, 3, vec![0.114312578]),
+                    (2, 4, vec![0.0986363362]),
+                    (0, 5, vec![0.142498543]),
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![],
@@ -969,7 +972,7 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
             triplet_alpha_indices: vec![0],
             min_nu: None,
         }),
-        // Table S3: coupled 6snp 1P1 / 3P1 (6 channels)
+        // Kuroda 2025 Table S4 (arXiv:2507.11487, refining Peper 2025 Table S3): coupled 6snp 1P1 / 3P1 (6 channels)
         (1, 0 | 1, 1) => {
             let mut u = Mat::<f64>::identity(6, 6);
             u[(0, 0)] = (2.0_f64 / 3.0).sqrt();
@@ -989,23 +992,23 @@ pub fn build_yb174_fano_model(r_mu_cm: f64, l: usize, s: usize, j: f64) -> Optio
                     FjOpenChannel { idx: 1, fc: 0.5, lr: 1, jr: 0.5 },
                 ],
                 mu_polys: vec![
-                    vec![0.92271098, 2.6036257],
-                    vec![0.98208719, -5.4562725],
-                    vec![0.22851720],
-                    vec![0.20607759],
-                    vec![0.19352751],
-                    vec![0.18153094],
+                    vec![0.922709076, 2.60055203],
+                    vec![0.982084772, -5.45063476],
+                    vec![0.228518316],
+                    vec![0.206081775],
+                    vec![0.193527605],
+                    vec![0.181533031],
                 ],
                 rotations: vec![
                     (0, 1, vec![-0.08410871, 120.37555, -9314.23]),
-                    (0, 2, vec![-0.07318156]),
-                    (0, 3, vec![-0.06651977]),
-                    (0, 4, vec![-0.02210989]),
-                    (0, 5, vec![-0.10451698]),
-                    (1, 2, vec![0.02477048]),
-                    (1, 3, vec![0.05765807]),
-                    (1, 4, vec![0.08606276]),
-                    (1, 5, vec![0.04994363]),
+                    (0, 2, vec![-0.07317986]),
+                    (0, 3, vec![-0.06651879]),
+                    (0, 4, vec![-0.02212194]),
+                    (0, 5, vec![-0.10452109]),
+                    (1, 2, vec![0.02477464]),
+                    (1, 3, vec![0.05763934]),
+                    (1, 4, vec![0.0860644]),
+                    (1, 5, vec![0.04993818]),
                 ],
                 singlet_alpha_indices: vec![0],
                 triplet_alpha_indices: vec![1],

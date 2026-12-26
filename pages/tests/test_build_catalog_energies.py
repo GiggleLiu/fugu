@@ -290,3 +290,23 @@ class CatalogEnergiesTests(unittest.TestCase):
         catalog, record = self.build(rows)
         self.assertEqual(catalog, self.canonical)
         self.assertEqual({r["reason"] for r in record["refusals"]}, {"tied minimum leading uncertainty"})
+
+    def test_ion_term_labels_resolve_principal_quantum_number(self):
+        cases = [
+            ("2S1/2", "40Ca+", "arXiv:1309.7033v2", "4S1/2"),
+            ("2P1/2", "40Ca+", "arXiv:1309.7033v2", "4P1/2"),
+            ("2P3/2", "40Ca+", "arXiv:1608.07572v1", "4P3/2"),
+            ("2D3/2", "40Ca+", "arXiv:1504.03139v1", "3D3/2"),
+            ("2D5/2", "40Ca+", "arXiv:2602.05626v1", "3D5/2"),
+            ("S1/2", "40Ca+", "arXiv:2602.05626v1", "4S1/2"),
+            ("D5/2", "40Ca+", "arXiv:2602.05626v1", "3D5/2"),
+            # Unmapped source or full configuration labels must keep their parsed n.
+            ("2P1/2", "40Ca+", "arXiv:0000.00000v1", "2P1/2"),
+            ("4s 2S1/2", "40Ca+", "arXiv:1309.7033v2", "4S1/2"),
+        ]
+        for label, sp, src, expected in cases:
+            with self.subTest(label=label, src=src):
+                self.assertEqual(energies.state_label(label, "ion", sp, src), expected)
+        self.assertEqual(energies.state_label("2P1/2", "alkali", "40Ca+", "arXiv:1309.7033v2"), "4P1/2")
+        self.assertEqual(energies.state_label("2P1/2", "alkali", SPECIES, "arXiv:1000.0001v2"), "2P1/2")
+        self.assertEqual(energies.state_label("4s", "alkali", SPECIES, "arXiv:1000.0001v2"), "4S1/2")

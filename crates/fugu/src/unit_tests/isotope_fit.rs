@@ -162,6 +162,139 @@ fn test_precise_shifts_preserve_weak_prior_directions() {
     assert!(fit.sigma_lambda[&40] > 0.0);
 }
 
+#[test]
+fn test_isotope_fit_disconnected_same_component_succeeds_and_is_gauge_invariant() {
+    let iso_levels =
+        [("iso_a", 12_000.0, 50.0), ("iso_b", -43_000.0, 290.0), ("iso_c", -18_000.0, -140.0)];
+    let iso_shift = |lower: usize, upper: usize, a: usize, b: usize| {
+        let (_, kl, fl) = iso_levels[lower];
+        let (_, ku, fu) = iso_levels[upper];
+        (ku - kl) * (f64::from(ISOTOPES[b]).recip() - f64::from(ISOTOPES[a]).recip())
+            + (fu - fl) * (RADII[b] - RADII[a])
+    };
+    let iso_row = |id_prefix: &str, lower: usize, upper: usize, a: usize, b: usize| ShiftRow {
+        id: format!("{id_prefix}-{lower}-{upper}-{a}-{b}"),
+        species: "Ca".into(),
+        lower: iso_levels[lower].0.into(),
+        upper: iso_levels[upper].0.into(),
+        iso_a: ISOTOPES[a],
+        iso_b: ISOTOPES[b],
+        mhz: iso_shift(lower, upper, a, b),
+        sigma_mhz: SIGMA,
+    };
+
+    let mut rows = data();
+    for b in 1..5 {
+        rows.push(iso_row("iso", 0, 1, 0, b));
+        rows.push(iso_row("iso", 1, 2, 0, b));
+    }
+    // Hold out (iso_b, iso_c, 40, 48): neither endpoint is the component anchor "iso_a".
+    let holdout = [iso_row("iso", 1, 2, 0, 4).id];
+    let first = fit_synthetic(&rows, &masses(), &priors(), &holdout).unwrap();
+    assert_eq!(first.model.component["Ca"]["ground"], 0);
+    assert_eq!(first.model.component["Ca"]["iso_a"], 1);
+    assert_eq!(first.model.component["Ca"]["iso_b"], 1);
+    assert_eq!(first.model.component["Ca"]["iso_c"], 1);
+
+    // Non-anchor-to-non-anchor held-out prediction matches truth and has positive sigma.
+    let (bc_val, bc_sigma) = first.shift_mhz("Ca", "iso_b", "iso_c", 40, 48).unwrap();
+    assert!((bc_val - iso_shift(1, 2, 0, 4)).abs() < SIGMA);
+    assert!(bc_sigma > 0.0);
+
+    // Anchor-to-upper unmeasured triangle closure matches truth.
+    let (ac_val, ac_sigma) = first.shift_mhz("Ca", "iso_a", "iso_c", 40, 48).unwrap();
+    assert!((ac_val - iso_shift(0, 2, 0, 4)).abs() < SIGMA);
+    assert!(ac_sigma > 0.0);
+
+    // Gauge invariance under affine mass/radius prior transformation.
+    let second_prior = ISOTOPES
+        .into_iter()
+        .zip(RADII)
+        .map(|(a, r)| (a, (1.3 * r + 2.0 + 100.0 / f64::from(a), 1.3 * 0.015)))
+        .collect();
+    let second = fit_synthetic(&rows, &masses(), &second_prior, &holdout).unwrap();
+    let (bc_other, bc_other_sigma) = second.shift_mhz("Ca", "iso_b", "iso_c", 40, 48).unwrap();
+    let (ac_other, ac_other_sigma) = second.shift_mhz("Ca", "iso_a", "iso_c", 40, 48).unwrap();
+    assert!((bc_val - bc_other).abs() < 1e-7);
+    assert!((bc_sigma - bc_other_sigma).abs() < 1e-7);
+    assert!((ac_val - ac_other).abs() < 1e-7);
+    assert!((ac_sigma - ac_other_sigma).abs() < 1e-7);
+
+    // Gauge invariance under changing the component anchor ("iso_a" -> "zzz_a").
+    let mut renamed = rows;
+    for r in &mut renamed {
+        if r.lower == "iso_a" {
+            r.lower = "zzz_a".into();
+        }
+        if r.upper == "iso_a" {
+            r.upper = "zzz_a".into();
+        }
+    }
+    let third = fit_synthetic(&renamed, &masses(), &priors(), &holdout).unwrap();
+    assert!(third.model.electronic["Ca"]["iso_b"].is_none());
+    let (bc_ren, bc_ren_sigma) = third.shift_mhz("Ca", "iso_b", "iso_c", 40, 48).unwrap();
+    let (ac_ren, ac_ren_sigma) = third.shift_mhz("Ca", "zzz_a", "iso_c", 40, 48).unwrap();
+    assert!((bc_val - bc_ren).abs() < 1e-7);
+    assert!((bc_sigma - bc_ren_sigma).abs() < 1e-7);
+    assert!((ac_val - ac_ren).abs() < 1e-7);
+    assert!((ac_sigma - ac_ren_sigma).abs() < 1e-7);
+}
+
+#[test]
+fn test_isotope_fit_cross_component_still_errors_as_disconnected() {
+    let mut rows = data();
+    for (comp, (lower, upper)) in
+        [("iso_1a", "iso_1b"), ("iso_2a", "iso_2b")].into_iter().enumerate()
+    {
+        for b in 1..5 {
+            let mut r = row(0, 1, 0, b);
+            r.id = format!("disc-{comp}-{b}");
+            r.lower = lower.into();
+            r.upper = upper.into();
+            rows.push(r);
+        }
+    }
+    let fit = fit_synthetic(&rows, &masses(), &priors(), &[]).unwrap();
+    assert_eq!(fit.model.component["Ca"]["ground"], 0);
+    assert_eq!(fit.model.component["Ca"]["iso_1a"], 1);
+    assert_eq!(fit.model.component["Ca"]["iso_1b"], 1);
+    assert_eq!(fit.model.component["Ca"]["iso_2a"], 2);
+    assert_eq!(fit.model.component["Ca"]["iso_2b"], 2);
+
+    for (lower, upper) in [
+        ("ground", "iso_1a"),
+        ("iso_1a", "ground"),
+        ("iso_1a", "iso_2a"),
+        ("unknown", "iso_1a"),
+        ("iso_1a", "unknown"),
+    ] {
+        let err = fit.shift_mhz("Ca", lower, upper, 40, 42).unwrap_err();
+        assert!(err.contains("connected to ground"), "{lower}->{upper}: {err}");
+    }
+}
+
+#[test]
+fn test_isotope_fit_levels_map_remains_ground_connected_only() {
+    let mut rows = data();
+    for b in 1..5 {
+        let mut r = row(0, 1, 0, b);
+        r.id = format!("disc-{b}");
+        r.lower = "iso_a".into();
+        r.upper = "iso_b".into();
+        rows.push(r);
+    }
+    let fit = fit_synthetic(&rows, &masses(), &priors(), &[]).unwrap();
+    let ground_keys: Vec<_> = fit.levels["Ca"].keys().map(String::as_str).collect();
+    assert_eq!(ground_keys, vec!["d", "ground", "p"]);
+    assert_eq!(fit.disconnected_levels["Ca"], vec!["iso_a", "iso_b"]);
+    assert_eq!(fit.model.component["Ca"]["ground"], 0);
+    assert_eq!(fit.model.component["Ca"]["p"], 0);
+    assert_eq!(fit.model.component["Ca"]["d"], 0);
+    assert_eq!(fit.model.component["Ca"]["iso_a"], 1);
+    assert_eq!(fit.model.component["Ca"]["iso_b"], 1);
+    assert!(fit.shift_mhz("Ca", "iso_a", "iso_b", 40, 48).is_ok());
+}
+
 fn fit_synthetic(
     rows: &[ShiftRow],
     masses: &BTreeMap<u32, f64>,

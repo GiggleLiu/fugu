@@ -1,4 +1,4 @@
-476 judged: 337 pass, 139 fail, 0 no answer. 169 shown for information. 238 not yet mapped.
+448 judged: 322 pass, 126 fail, 0 no answer. 197 shown for information. 238 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -58,22 +58,22 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | yb171.level_energy.d_f5-2.nu85.2810452.peper2025 | 50428.12889 cm^-1 | 0.000100000 | 50428.1 | 2.50408e-5 | 0.250408 | info | n/a | 0.22 |
 | yb171.level_energy.d_f5-2.nu92.2807596.peper2025 | 50430.33106 cm^-1 | 0.000100000 | 50430.3 | 4.80195e-5 | 0.480195 | info | n/a | 0.46 |
 | yb171.level_energy.d_f5-2.nu97.2804680.peper2025 | 50431.62162 cm^-1 | 0.000100000 | 50431.6 | 3.41300e-5 | 0.341300 | info | n/a | 0.33 |
-| yb171.level_energy.s_f1-2.nu107.1548531.peper2025 | 50433.66034 cm^-1 | 0.000100000 | 50433.7 | -4.48723e-5 | 0.448723 | info | n/a | -0.61 |
-| yb171.level_energy.s_f1-2.nu112.7840452.peper2025 | 50434.59068 cm^-1 | 0.000100000 | 50434.6 | -0.000171283 | 1.71283 | info | n/a | n/a |
-| yb171.level_energy.s_f1-2.nu120.1256365.peper2025 | 50435.61285 cm^-1 | 0.000100000 | 50435.6 | -7.68355e-5 | 0.768355 | info | n/a | n/a |
-| yb171.level_energy.s_f1-2.nu26.7220724.peper2025 | 50289.539 cm^-1 | 0.000100000 | 50289.5 | 0.00119775 | 11.9775 | info | n/a | 2.38 |
-| yb171.level_energy.s_f1-2.nu32.5092738.peper2025 | 50339.3837 cm^-1 | 0.000100000 | 50339.4 | 5.58573e-5 | 0.558573 | info | n/a | 1.63 |
-| yb171.level_energy.s_f1-2.nu38.4704128.peper2025 | 50369.06963 cm^-1 | 0.000100000 | 50369.1 | -0.000123027 | 1.23027 | info | n/a | -1.54 |
-| yb171.level_energy.s_f1-2.nu43.7012692.peper2025 | 50385.75762 cm^-1 | 0.000100000 | 50385.8 | 6.02540e-5 | 0.602540 | info | n/a | -1.36 |
-| yb171.level_energy.s_f1-2.nu49.3570751.peper2025 | 50398.17166 cm^-1 | 0.000100000 | 50398.2 | 3.24545e-5 | 0.324545 | info | n/a | -0.61 |
-| yb171.level_energy.s_f1-2.nu59.6855734.peper2025 | 50412.41294 cm^-1 | 0.000100000 | 50412.4 | 4.63230e-5 | 0.463230 | info | n/a | -0.32 |
-| yb171.level_energy.s_f1-2.nu65.0688651.peper2025 | 50417.29909 cm^-1 | 0.000100000 | 50417.3 | 8.20021e-5 | 0.820021 | info | n/a | 0.21 |
-| yb171.level_energy.s_f1-2.nu70.6688628.peper2025 | 50421.24415 cm^-1 | 0.000100000 | 50421.2 | -5.08781e-5 | 0.508781 | info | n/a | -1.01 |
-| yb171.level_energy.s_f1-2.nu76.6310624.peper2025 | 50424.53034 cm^-1 | 0.000100000 | 50424.5 | -3.25495e-5 | 0.325495 | info | n/a | -0.75 |
-| yb171.level_energy.s_f1-2.nu82.7043100.peper2025 | 50427.17417 cm^-1 | 0.000100000 | 50427.2 | -0.000107347 | 1.07347 | info | n/a | -1.37 |
-| yb171.level_energy.s_f1-2.nu88.2450112.peper2025 | 50429.12551 cm^-1 | 0.000100000 | 50429.1 | -4.50649e-5 | 0.450649 | info | n/a | -0.74 |
-| yb171.level_energy.s_f1-2.nu93.9743364.peper2025 | 50430.79146 cm^-1 | 0.000100000 | 50430.8 | -8.23868e-5 | 0.823868 | info | n/a | -1.05 |
-| yb171.level_energy.s_f1-2.nu99.7332930.peper2025 | 50432.18508 cm^-1 | 0.000100000 | 50432.2 | -7.92412e-5 | 0.792412 | info | n/a | -0.96 |
+| yb171.level_energy.s_f1-2.nu107.1548531.peper2025 | 50433.66034 cm^-1 | 0.000100000 | 50433.7 | -4.57791e-5 | 0.457791 | info | n/a | -0.61 |
+| yb171.level_energy.s_f1-2.nu112.7840452.peper2025 | 50434.59068 cm^-1 | 0.000100000 | 50434.6 | -0.000173784 | 1.73784 | info | n/a | n/a |
+| yb171.level_energy.s_f1-2.nu120.1256365.peper2025 | 50435.61285 cm^-1 | 0.000100000 | 50435.6 | -7.74792e-5 | 0.774792 | info | n/a | n/a |
+| yb171.level_energy.s_f1-2.nu26.7220724.peper2025 | 50289.539 cm^-1 | 0.000100000 | 50289.5 | 8.59254e-5 | 0.859254 | info | n/a | 2.38 |
+| yb171.level_energy.s_f1-2.nu32.5092738.peper2025 | 50339.3837 cm^-1 | 0.000100000 | 50339.4 | 4.51411e-5 | 0.451411 | info | n/a | 1.63 |
+| yb171.level_energy.s_f1-2.nu38.4704128.peper2025 | 50369.06963 cm^-1 | 0.000100000 | 50369.1 | -0.000134151 | 1.34151 | info | n/a | -1.54 |
+| yb171.level_energy.s_f1-2.nu43.7012692.peper2025 | 50385.75762 cm^-1 | 0.000100000 | 50385.8 | -6.02754e-5 | 0.602754 | info | n/a | -1.36 |
+| yb171.level_energy.s_f1-2.nu49.3570751.peper2025 | 50398.17166 cm^-1 | 0.000100000 | 50398.2 | 2.27559e-5 | 0.227559 | info | n/a | -0.61 |
+| yb171.level_energy.s_f1-2.nu59.6855734.peper2025 | 50412.41294 cm^-1 | 0.000100000 | 50412.4 | 1.83738e-5 | 0.183738 | info | n/a | -0.32 |
+| yb171.level_energy.s_f1-2.nu65.0688651.peper2025 | 50417.29909 cm^-1 | 0.000100000 | 50417.3 | 7.45504e-5 | 0.745504 | info | n/a | 0.21 |
+| yb171.level_energy.s_f1-2.nu70.6688628.peper2025 | 50421.24415 cm^-1 | 0.000100000 | 50421.2 | -6.12801e-5 | 0.612801 | info | n/a | -1.01 |
+| yb171.level_energy.s_f1-2.nu76.6310624.peper2025 | 50424.53034 cm^-1 | 0.000100000 | 50424.5 | -3.47472e-5 | 0.347472 | info | n/a | -0.75 |
+| yb171.level_energy.s_f1-2.nu82.7043100.peper2025 | 50427.17417 cm^-1 | 0.000100000 | 50427.2 | -0.000116992 | 1.16992 | info | n/a | -1.37 |
+| yb171.level_energy.s_f1-2.nu88.2450112.peper2025 | 50429.12551 cm^-1 | 0.000100000 | 50429.1 | -4.65271e-5 | 0.465271 | info | n/a | -0.74 |
+| yb171.level_energy.s_f1-2.nu93.9743364.peper2025 | 50430.79146 cm^-1 | 0.000100000 | 50430.8 | -8.46911e-5 | 0.846911 | info | n/a | -1.05 |
+| yb171.level_energy.s_f1-2.nu99.7332930.peper2025 | 50432.18508 cm^-1 | 0.000100000 | 50432.2 | -8.42206e-5 | 0.842206 | info | n/a | -0.96 |
 | yb171.transition_frequency.6s2_1s0-6s6p_3p0.goti2023 | 518295836590863.44 Hz | 0.140000 | 5.18296e14 | 0.500000 | 3.57143 | info | n/a | n/a |
 | yb171.transition_frequency.l2_f5-2.nu31.2828519-l3_f7-2.nu30.8850837.kuroda2025 | -87145.34 MHz | 0.100000 | -87145.3 | 0.0896130 | 0.896130 | info |  |  |
 | yb171.transition_frequency.l2_f5-2.nu32.2826465-l3_f7-2.nu32.9406224.kuroda2025 | 124849.84 MHz | 0.100000 | 124849 | -0.796350 | 7.96350 | info |  |  |
@@ -100,69 +100,97 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | yb171.transition_frequency.l2_f5-2.nu48.2812995-l4_f9-2.nu45.9745851.kuroda2025 | -145171.52 MHz | 0.100000 | -145172 | -0.295429 | 2.95429 | info |  |  |
 | yb171.transition_frequency.l2_f5-2.nu55.2810962-l3_f7-2.nu57.9337365.kuroda2025 | 96324.93 MHz | 0.100000 | 96325.1 | 0.140067 | 1.40067 | info |  |  |
 | yb171.transition_frequency.l2_f5-2.nu65.2808887-l3_f7-2.nu70.9328247.kuroda2025 | 118119.86 MHz | 0.100000 | 118120 | 0.636824 | 6.36824 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu27.7206406-p_f1-2.nu28.0560523.peper2025 | 101759.03 MHz | 0.100000 | 101738 | -20.7434 | 207.434 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu27.7206406-p_f3-2.nu28.0307908.peper2025 | 94221.66 MHz | 0.100000 | 94198.9 | -22.7361 | 227.361 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu32.7140304-p_f1-2.nu33.0502594.peper2025 | 62222.71 MHz | 0.100000 | 62210.9 | -11.8476 | 118.476 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu33.7127811-p_f3-2.nu32.8005012.peper2025 | -163250.19 MHz | 0.100000 | -163263 | -12.8206 | 128.206 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu35.7103372-p_f1-2.nu35.4386363.peper2025 | -39707.34 MHz | 0.100000 | -39716.5 | -9.19740 | 91.9740 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu35.7103372-p_f3-2.nu34.7547035.peper2025 | -143820.2 MHz | 0.100000 | -143830 | -10.1228 | 101.228 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu36.7091415-p_f3-2.nu36.9772711.peper2025 | 35279.35 MHz | 0.100000 | 35271.1 | -8.24141 | 82.4141 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu37.7079633-p_f1-2.nu38.0434931.peper2025 | 40630.85 MHz | 0.100000 | 40622.3 | -8.56814 | 85.6814 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu37.7079633-p_f3-2.nu38.6500458.peper2025 | 111416.29 MHz | 0.100000 | 111409 | -6.94637 | 69.4637 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu39.7056598-p_f1-2.nu40.5374385.peper2025 | 84758.71 MHz | 0.100000 | 84749.5 | -9.19477 | 91.9477 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu39.7056598-p_f3-2.nu40.5956930.peper2025 | 90497.21 MHz | 0.100000 | 90491.5 | -5.68882 | 56.8882 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu42.7023397-p_f1-2.nu43.3347572.peper2025 | 52272.09 MHz | 0.100000 | 52266.1 | -5.95695 | 59.5695 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu42.7023397-p_f3-2.nu43.0621619.peper2025 | 30023.54 MHz | 0.100000 | 30018.9 | -4.64047 | 46.4047 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu44.7002163-p_f1-2.nu45.2984995.peper2025 | 43202.96 MHz | 0.100000 | 43197.1 | -5.86032 | 58.6032 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu45.6991806-p_f3-2.nu46.0612539.peper2025 | 24667.9 MHz | 0.100000 | 24664.2 | -3.66491 | 36.6491 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu46.6981613-p_f1-2.nu47.2593707.peper2025 | 35615.51 MHz | 0.100000 | 35610.1 | -5.41679 | 54.1679 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu46.6981613-p_f3-2.nu48.0607306.peper2025 | 84328.11 MHz | 0.100000 | 84324.6 | -3.46770 | 34.6770 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu48.6961678-p_f1-2.nu49.2212676.peper2025 | 29441.79 MHz | 0.100000 | 29437.1 | -4.70110 | 47.0110 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu48.6961678-p_f3-2.nu50.3885434.peper2025 | 91626.72 MHz | 0.100000 | 91622.0 | -4.70699 | 47.0699 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu50.6942249-p_f1-2.nu51.3828638.peper2025 | 34082.43 MHz | 0.100000 | 34078.7 | -3.72753 | 37.2753 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu51.6932679-p_f3-2.nu53.3515758.peper2025 | 75343.99 MHz | 0.100000 | 75339.5 | -4.51333 | 45.1333 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu53.6913712-p_f1-2.nu55.1361553.peper2025 | 59024.72 MHz | 0.100000 | 59021.8 | -2.91195 | 29.1195 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu58.6865772-p_f3-2.nu60.0584707.peper2025 | 43142.1 MHz | 0.100000 | 43139.7 | -2.40885 | 24.0885 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu59.6855734-p_f1-2.nu60.8342455.peper2025 | 34544.86 MHz | 0.100000 | 34542.2 | -2.67963 | 26.7963 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu61.6834680-p_f1-2.nu63.3401043.peper2025 | 44637.6 MHz | 0.100000 | 44633.6 | -3.97936 | 39.7936 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu61.6834680-p_f3-2.nu63.0580502.peper2025 | 37287.29 MHz | 0.100000 | 37284.9 | -2.40776 | 24.0776 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu63.6811634-p_f1-2.nu65.3352055.peper2025 | 40556.15 MHz | 0.100000 | 40551.9 | -4.23853 | 42.3853 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu63.6811634-p_f3-2.nu65.0577851.peper2025 | 33970.77 MHz | 0.100000 | 33968.4 | -2.35490 | 23.5490 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu64.6799012-p_f1-2.nu67.0812637.peper2025 | 55297.41 MHz | 0.100000 | 55294.1 | -3.27252 | 32.7252 | info |  |  |
-| yb171.transition_frequency.s_f1-2.nu64.6799012-p_f3-2.nu67.0575256.peper2025 | 54778.7 MHz | 0.100000 | 54776.2 | -2.54627 | 25.4627 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu27.7206406-p_f1-2.nu28.0560523.peper2025 | 101759.03 MHz | 0.100000 | 101767 | 7.59536 | 75.9536 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu27.7206406-p_f3-2.nu28.0307908.peper2025 | 94221.66 MHz | 0.100000 | 94227.3 | 5.60272 | 56.0272 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu32.7140304-p_f1-2.nu33.0502594.peper2025 | 62222.71 MHz | 0.100000 | 62224.4 | 1.65788 | 16.5788 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu33.7127811-p_f3-2.nu32.8005012.peper2025 | -163250.19 MHz | 0.100000 | -163251 | -1.02908 | 10.2908 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu35.7103372-p_f1-2.nu35.4386363.peper2025 | -39707.34 MHz | 0.100000 | -39707.5 | -0.110809 | 1.10809 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu35.7103372-p_f3-2.nu34.7547035.peper2025 | -143820.2 MHz | 0.100000 | -143821 | -1.03621 | 10.3621 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu36.7091415-p_f3-2.nu36.9772711.peper2025 | 35279.35 MHz | 0.100000 | 35279.1 | -0.224461 | 2.24461 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu37.7079633-p_f1-2.nu38.0434931.peper2025 | 40630.85 MHz | 0.100000 | 40629.4 | -1.47270 | 14.7270 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu37.7079633-p_f3-2.nu38.6500458.peper2025 | 111416.29 MHz | 0.100000 | 111416 | 0.149073 | 1.49073 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu39.7056598-p_f1-2.nu40.5374385.peper2025 | 84758.71 MHz | 0.100000 | 84755.1 | -3.58764 | 35.8764 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu39.7056598-p_f3-2.nu40.5956930.peper2025 | 90497.21 MHz | 0.100000 | 90497.1 | -0.0816830 | 0.816830 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu42.7023397-p_f1-2.nu43.3347572.peper2025 | 52272.09 MHz | 0.100000 | 52270.2 | -1.93862 | 19.3862 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu42.7023397-p_f3-2.nu43.0621619.peper2025 | 30023.54 MHz | 0.100000 | 30022.9 | -0.622133 | 6.22133 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu44.7002163-p_f1-2.nu45.2984995.peper2025 | 43202.96 MHz | 0.100000 | 43200.4 | -2.60381 | 26.0381 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu45.6991806-p_f3-2.nu46.0612539.peper2025 | 24667.9 MHz | 0.100000 | 24667.2 | -0.723745 | 7.23745 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu46.6981613-p_f1-2.nu47.2593707.peper2025 | 35615.51 MHz | 0.100000 | 35612.8 | -2.75501 | 27.5501 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu46.6981613-p_f3-2.nu48.0607306.peper2025 | 84328.11 MHz | 0.100000 | 84327.3 | -0.805920 | 8.05920 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu48.6961678-p_f1-2.nu49.2212676.peper2025 | 29441.79 MHz | 0.100000 | 29439.3 | -2.50846 | 25.0846 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu48.6961678-p_f3-2.nu50.3885434.peper2025 | 91626.72 MHz | 0.100000 | 91624.2 | -2.51434 | 25.1434 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu50.6942249-p_f1-2.nu51.3828638.peper2025 | 34082.43 MHz | 0.100000 | 34080.5 | -1.90857 | 19.0857 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu51.6932679-p_f3-2.nu53.3515758.peper2025 | 75343.99 MHz | 0.100000 | 75341.1 | -2.85260 | 28.5260 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu53.6913712-p_f1-2.nu55.1361553.peper2025 | 59024.72 MHz | 0.100000 | 59023.2 | -1.52157 | 15.2157 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu58.6865772-p_f3-2.nu60.0584707.peper2025 | 43142.1 MHz | 0.100000 | 43140.6 | -1.49896 | 14.9896 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu59.6855734-p_f1-2.nu60.8342455.peper2025 | 34544.86 MHz | 0.100000 | 34543.0 | -1.84173 | 18.4173 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu61.6834680-p_f1-2.nu63.3401043.peper2025 | 44637.6 MHz | 0.100000 | 44634.3 | -3.26818 | 32.6818 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu61.6834680-p_f3-2.nu63.0580502.peper2025 | 37287.29 MHz | 0.100000 | 37285.6 | -1.69658 | 16.9658 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu63.6811634-p_f1-2.nu65.3352055.peper2025 | 40556.15 MHz | 0.100000 | 40552.5 | -3.63532 | 36.3532 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu63.6811634-p_f3-2.nu65.0577851.peper2025 | 33970.77 MHz | 0.100000 | 33969.0 | -1.75169 | 17.5169 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu64.6799012-p_f1-2.nu67.0812637.peper2025 | 55297.41 MHz | 0.100000 | 55294.7 | -2.71767 | 27.1767 | info |  |  |
+| yb171.transition_frequency.s_f1-2.nu64.6799012-p_f3-2.nu67.0575256.peper2025 | 54778.7 MHz | 0.100000 | 54776.7 | -1.99143 | 19.9143 | info |  |  |
+| yb174.transition_frequency.6s28d_1d2-6s29s_1s0.half.lehec2018 | 117774.09 MHz | 0.200000 | 117774 | -0.0202531 | 0.101265 | info |  |  |
+| yb174.transition_frequency.6s29d_1d2-6s30s_1s0.half.lehec2018 | 104637.58 MHz | 0.200000 | 104638 | 0.106342 | 0.531708 | info |  |  |
 | yb174.transition_frequency.6s2_1s0-6s6p_1p1.kleinert2016 | 751526533.49 MHz | 0.330000 | 7.51527e8 | 1.19209e-7 | 3.61240e-7 | info | -437.62 | -2115.85 |
 | yb174.transition_frequency.6s2_1s0-6s6p_3p0.poli2008.ono2022 | 518294025309217.8 Hz | 0.900000 | 5.18294e14 | 0.312500 | 0.347222 | info | 374386275.42 | n/a |
-| yb174.transition_frequency.6s30s_1s0-6s30p_1p1.peper2025 | 125083.25 MHz | 0.100000 | 125083 | -0.00363885 | 0.0363885 | info | -922.72 | 0.24 |
+| yb174.transition_frequency.6s30d_1d2-6s31s_1s0.half.lehec2018 | 93459.24 MHz | 0.200000 | 93459.5 | 0.243192 | 1.21596 | info |  |  |
+| yb174.transition_frequency.6s30s_1s0-6s30p_1p1.peper2025 | 125083.25 MHz | 0.100000 | 125083 | 0.0235198 | 0.235198 | info | -922.72 | 0.24 |
 | yb174.transition_frequency.6s31d_1d2-6s29f_1f3.kuroda2025 | -164206.72 MHz | 0.100000 | -164207 | 0.0565443 | 0.565443 | info | 3632346.90 | n/a |
 | yb174.transition_frequency.6s31d_1d2-6s29f_3f2.kuroda2025 | -106543.58 MHz | 0.100000 | -106543 | 0.170092 | 1.70092 | info | 3055715.50 | n/a |
-| yb174.transition_frequency.6s31s_1s0-6s31p_1p1.peper2025 | 111552.79 MHz | 0.100000 | 111553 | -0.168831 | 1.68831 | info | -506.55 | -0.97 |
-| yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025 | 99908.78 MHz | 0.100000 | 99908.7 | -0.0735365 | 0.735365 | info | -157.40 | 0.12 |
+| yb174.transition_frequency.6s31d_1d2-6s32s_1s0.half.lehec2018 | 83840.26 MHz | 0.200000 | 83840.2 | -0.0274892 | 0.137446 | info |  |  |
+| yb174.transition_frequency.6s31s_1s0-6s31p_1p1.peper2025 | 111552.79 MHz | 0.100000 | 111553 | -0.0968866 | 0.968866 | info | -506.55 | -0.97 |
+| yb174.transition_frequency.6s32d_1d2-6s33d_1d2.half.lehec2018 | 124498.32 MHz | 0.200000 | 124498 | -0.584083 | 2.92041 | info |  |  |
+| yb174.transition_frequency.6s32d_1d2-6s33s_1s0.half.lehec2018 | 75504.6 MHz | 0.200000 | 75504.6 | 0.0384338 | 0.192169 | info |  |  |
+| yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025 | 99908.78 MHz | 0.100000 | 99908.8 | 0.0117774 | 0.117774 | info | -157.40 | 0.12 |
 | yb174.transition_frequency.6s33d_1d2-6s31f_3f2.kuroda2025 | -86620.74 MHz | 0.100000 | -86620.8 | -0.0522964 | 0.522964 | info | 2492828.81 | n/a |
 | yb174.transition_frequency.6s33d_1d2-6s31f_3f3.kuroda2025 | -81935.64 MHz | 0.100000 | -81935.5 | 0.125389 | 1.25389 | info | 2445977.81 | n/a |
-| yb174.transition_frequency.6s33s_1s0-6s33p_1p1.peper2025 | 89832.2 MHz | 0.100000 | 89832.2 | 0.0343174 | 0.343174 | info | -46.00 | 1.17 |
+| yb174.transition_frequency.6s33d_1d2-6s34d_1d2.half.lehec2018 | 112759.83 MHz | 0.200000 | 112760 | 0.0344531 | 0.172266 | info |  |  |
+| yb174.transition_frequency.6s33d_1d2-6s34s_1s0.half.lehec2018 | 68241.11 MHz | 0.200000 | 68241.2 | 0.0534832 | 0.267416 | info |  |  |
+| yb174.transition_frequency.6s33s_1s0-6s33p_1p1.peper2025 | 89832.2 MHz | 0.100000 | 89832.3 | 0.116542 | 1.16542 | info | -46.00 | 1.17 |
+| yb174.transition_frequency.6s34d_1d2-6s35d_1d2.half.lehec2018 | 102451.05 MHz | 0.200000 | 102451 | -0.0586695 | 0.293347 | info |  |  |
+| yb174.transition_frequency.6s34d_1d2-6s35s_1s0.half.lehec2018 | 61881.2 MHz | 0.200000 | 61881.1 | -0.0702908 | 0.351454 | info |  |  |
+| yb174.transition_frequency.6s34s_1s0-6s35s_1s0.half.lehec2018 | 119119.66 MHz | 0.200000 | 119120 | 0.238227 | 1.19114 | info |  |  |
 | yb174.transition_frequency.6s35d_1d2-6s33f_1f3.kuroda2025 | -110995.57 MHz | 0.100000 | -110996 | -0.157019 | 1.57019 | info | 2456120.63 | n/a |
 | yb174.transition_frequency.6s35d_1d2-6s33f_3f2.kuroda2025 | -71392.41 MHz | 0.100000 | -71392.5 | -0.0819977 | 0.819977 | info | 2060089.03 | n/a |
+| yb174.transition_frequency.6s35d_1d2-6s36d_1d2.half.lehec2018 | 93360.74 MHz | 0.200000 | 93360.7 | -0.0826405 | 0.413202 | info |  |  |
+| yb174.transition_frequency.6s35d_1d2-6s36s_1s0.half.lehec2018 | 56288.03 MHz | 0.200000 | 56287.6 | -0.414144 | 2.07072 | info |  |  |
+| yb174.transition_frequency.6s35s_1s0-6s36s_1s0.half.lehec2018 | 108044.35 MHz | 0.200000 | 108045 | 0.155183 | 0.775916 | info |  |  |
 | yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025 | -65108.14 MHz | 0.100000 | -65108.2 | -0.102365 | 1.02365 | info | 1880942.67 | n/a |
+| yb174.transition_frequency.6s36d_1d2-6s37d_1d2.half.lehec2018 | 85314.28 MHz | 0.200000 | 85314.3 | 0.00478158 | 0.0239079 | info |  |  |
+| yb174.transition_frequency.6s36d_1d2-6s37s_1s0.half.lehec2018 | 51348.53 MHz | 0.200000 | 51348.2 | -0.295821 | 1.47911 | info |  |  |
+| yb174.transition_frequency.6s36s_1s0-6s37s_1s0.half.lehec2018 | 98299.99 MHz | 0.200000 | 98300.0 | 0.0490374 | 0.245187 | info |  |  |
+| yb174.transition_frequency.6s37d_1d2-6s38d_1d2.half.lehec2018 | 78166.6 MHz | 0.200000 | 78166.4 | -0.242488 | 1.21244 | info |  |  |
+| yb174.transition_frequency.6s37d_1d2-6s38s_1s0.half.lehec2018 | 46970.16 MHz | 0.200000 | 46970.0 | -0.191512 | 0.957560 | info |  |  |
+| yb174.transition_frequency.6s37s_1s0-6s38s_1s0.half.lehec2018 | 89692.36 MHz | 0.200000 | 89692.6 | 0.190472 | 0.952360 | info |  |  |
 | yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025 | -208325.48 MHz | 0.100000 | -208325 | 0.0709179 | 0.709179 | info | 43510.57 | n/a |
-| yb174.transition_frequency.6s38s_1s0-6s37p_1p1.peper2025 | -118631.36 MHz | 0.100000 | -118631 | 0.110039 | 1.10039 | info | 12.15 | -0.23 |
+| yb174.transition_frequency.6s38d_1d2-6s39d_1d2.half.lehec2018 | 71794.73 MHz | 0.200000 | 71795.0 | 0.250553 | 1.25276 | info |  |  |
+| yb174.transition_frequency.6s38d_1d2-6s39s_1s0.half.lehec2018 | 43075.55 MHz | 0.200000 | 43075.3 | -0.240779 | 1.20389 | info |  |  |
+| yb174.transition_frequency.6s38s_1s0-6s37p_1p1.peper2025 | -118631.36 MHz | 0.100000 | -118631 | -0.0230306 | 0.230306 | info | 12.15 | -0.23 |
+| yb174.transition_frequency.6s38s_1s0-6s39s_1s0.half.lehec2018 | 82060.74 MHz | 0.200000 | 82061.0 | 0.276779 | 1.38390 | info |  |  |
+| yb174.transition_frequency.6s39d_1d2-6s40s_1s0.half.lehec2018 | 39599.77 MHz | 0.200000 | 39599.3 | -0.486680 | 2.43340 | info |  |  |
 | yb174.transition_frequency.6s39d_3d2-6s37f_1f3.kuroda2025 | -73381.29 MHz | 0.100000 | -73381.7 | -0.379327 | 3.79327 | info | 1736477.07 | n/a |
-| yb174.transition_frequency.6s39s_1s0-6s38p_1p1.peper2025 | -108614.16 MHz | 0.100000 | -108614 | 0.114902 | 1.14902 | info | 10.45 | -0.15 |
+| yb174.transition_frequency.6s39s_1s0-6s38p_1p1.peper2025 | -108614.16 MHz | 0.100000 | -108614 | -0.0145739 | 0.145739 | info | 10.45 | -0.15 |
+| yb174.transition_frequency.6s39s_1s0-6s40s_1s0.half.lehec2018 | 75270.32 MHz | 0.200000 | 75271.0 | 0.686454 | 3.43227 | info |  |  |
 | yb174.transition_frequency.6s40d_1d2-6s38f_3f3.kuroda2025 | -44469.84 MHz | 0.100000 | -44469.9 | -0.0443976 | 0.443976 | info | 1323078.74 | n/a |
-| yb174.transition_frequency.6s40s_1s0-6s39p_1p1.peper2025 | -99693.21 MHz | 0.100000 | -99693.1 | 0.142871 | 1.42871 | info | 7.69 | 0.16 |
+| yb174.transition_frequency.6s40s_1s0-6s39p_1p1.peper2025 | -99693.21 MHz | 0.100000 | -99693.2 | 0.0161330 | 0.161330 | info | 7.69 | 0.16 |
 | yb174.transition_frequency.6s41d_1d2-6s37g_3g3.kuroda2025 | -162327.74 MHz | 0.100000 | -162328 | -0.0615657 | 0.615657 | info | 33777.62 | n/a |
 | yb174.transition_frequency.6s41d_1d2-6s38f_3f2.kuroda2025 | -168201.53 MHz | 0.100000 | -168202 | -0.0462444 | 0.462444 | info | 1340658.35 | n/a |
 | yb174.transition_frequency.6s41d_1d2-6s39f_3f2.kuroda2025 | -42680.44 MHz | 0.100000 | -42680.4 | -0.00517156 | 0.0517156 | info | 1238815.68 | n/a |
-| yb174.transition_frequency.6s41s_1s0-6s42p_3p1.peper2025 | 122420.24 MHz | 0.100000 | 122420 | 0.0546438 | 0.546438 | info | n/a | 0.00 |
+| yb174.transition_frequency.6s41s_1s0-6s42p_3p1.peper2025 | 122420.24 MHz | 0.100000 | 122420 | 0.000627572 | 0.00627572 | info | n/a | 0.00 |
 | yb174.transition_frequency.6s42d_1d2-6s42f_1f3.kuroda2025 | 148111.99 MHz | 0.100000 | 148112 | -0.0128331 | 0.128331 | info | 1182648.75 | n/a |
-| yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025 | 139878.25 MHz | 0.100000 | 183261 | 43382.7 | 433827 | info | 433825.96 | n/a |
-| yb174.transition_frequency.6s42s_1s0-6s43p_3p1.peper2025 | 110051.61 MHz | 0.100000 | 110052 | 0.0180945 | 0.180945 | info | n/a | -0.31 |
+| yb174.transition_frequency.6s42d_1d2-6s43s_1s0.half.lehec2018 | 31175.94 MHz | 0.200000 | 31175.9 | -0.0605744 | 0.302872 | info |  |  |
+| yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025 | 139878.25 MHz | 0.100000 | 183260 | 43381.6 | 433816 | info | 433825.96 | n/a |
+| yb174.transition_frequency.6s42s_1s0-6s43p_3p1.peper2025 | 110051.61 MHz | 0.100000 | 110052 | -0.0305667 | 0.305667 | info | n/a | -0.31 |
+| yb174.transition_frequency.6s42s_1s0-6s43s_1s0.half.lehec2018 | 58907.08 MHz | 0.200000 | 58907.1 | 0.00726347 | 0.0363174 | info |  |  |
 | yb174.transition_frequency.6s43d_1d2-6s40f_3f3.kuroda2025 | -142553.73 MHz | 0.100000 | -142554 | 0.0873017 | 0.873017 | info | 1132818.16 | n/a |
 | yb174.transition_frequency.6s43d_1d2-6s43f_3f2.kuroda2025 | 155548.62 MHz | 0.100000 | 155549 | -0.00707108 | 0.0707108 | info | 920751.07 | n/a |
-| yb174.transition_frequency.6s43s_1s0-6s44p_3p1.peper2025 | 99037.32 MHz | 0.100000 | 99037.3 | -0.0242396 | 0.242396 | info | n/a | -0.69 |
+| yb174.transition_frequency.6s43d_1d2-6s44s_1s0.half.lehec2018 | 28903.64 MHz | 0.200000 | 28903.6 | -0.0391936 | 0.195968 | info |  |  |
+| yb174.transition_frequency.6s43s_1s0-6s44p_3p1.peper2025 | 99037.32 MHz | 0.100000 | 99037.3 | -0.0692319 | 0.692319 | info | n/a | -0.69 |
 | yb174.transition_frequency.6s44d_1d2-6s41f_3f2.kuroda2025 | -133595.46 MHz | 0.100000 | -133595 | 0.153014 | 1.53014 | info | 1064111.54 | n/a |
 | yb174.transition_frequency.6s44d_1d2-6s44f_3f2.kuroda2025 | 144724.15 MHz | 0.100000 | 144724 | -0.0416723 | 0.416723 | info | 858665.34 | n/a |
 | yb174.transition_frequency.6s44d_1d2-6s44f_3f3.kuroda2025 | 145705.65 MHz | 0.100000 | 145705 | -0.228960 | 2.28960 | info | 848850.34 | n/a |
-| yb174.transition_frequency.6s44s_1s0-6s45p_3p1.peper2025 | 89241.46 MHz | 0.100000 | 89241.5 | 0.0673313 | 0.673313 | info | n/a | 0.25 |
+| yb174.transition_frequency.6s44s_1s0-6s45p_3p1.peper2025 | 89241.46 MHz | 0.100000 | 89241.5 | 0.0254996 | 0.254996 | info | n/a | 0.25 |
 | yb174.transition_frequency.6s45d_1d2-6s41g_3g3.kuroda2025 | -119860.5 MHz | 0.100000 | -119861 | -0.0995993 | 0.995993 | info | 24854.61 | n/a |
 | yb174.transition_frequency.6s45d_3d2-6s45f_3f2.kuroda2025 | 138041.33 MHz | 0.100000 | 138041 | -0.125193 | 1.25193 | info | 802044.40 | n/a |
 | yb174.transition_frequency.6s45d_3d2-6s46d_3d3.kuroda2025 | 85831.61 MHz | 0.100000 | 85830.6 | -1.05143 | 10.5143 | info | n/a | n/a |
@@ -178,7 +206,7 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | yb174.transition_frequency.6s48d_3d2-6s49d_3d3.kuroda2025 | 70028.11 MHz | 0.100000 | 70030.9 | 2.79511 | 27.9511 | info | n/a | n/a |
 | yb174.transition_frequency.6s48d_3d3-6s48f_3f4.kuroda2025 | 110674.37 MHz | 0.100000 | 110674 | -0.0565636 | 0.565636 | info | n/a | n/a |
 | yb174.transition_frequency.6s49d_3d2-6s50d_3d3.kuroda2025 | 65632.47 MHz | 0.100000 | 65632.9 | 0.432073 | 4.32073 | info | n/a | n/a |
-| yb174.transition_frequency.6s49d_3d2-6s52p_1p1.peper2025 | 76569.51 MHz | 0.100000 | 113034 | 36464.9 | 364649 | info | 364664.12 | n/a |
+| yb174.transition_frequency.6s49d_3d2-6s52p_1p1.peper2025 | 76569.51 MHz | 0.100000 | 113034 | 36464.3 | 364643 | info | 364664.12 | n/a |
 | yb174.transition_frequency.6s49d_3d3-6s49f_3f4.kuroda2025 | 103766.85 MHz | 0.100000 | 103767 | -0.236360 | 2.36360 | info | n/a | n/a |
 | yb174.transition_frequency.6s50d_1d2-6s50f_3f3.kuroda2025 | 97649.88 MHz | 0.100000 | 97649.8 | -0.0960926 | 0.960926 | info | 576468.35 | n/a |
 | yb174.transition_frequency.6s50d_3d3-6s50f_3f4.kuroda2025 | 97422.14 MHz | 0.100000 | 97422.2 | 0.0224217 | 0.224217 | info | n/a | n/a |
@@ -350,7 +378,7 @@ N = 71, median r = 3.16551, within 1: 17 (23.9%), within 3: 35 (49.3%), within 1
 
 ## lande_g_factor
 
-N = 94, median r = 0.893781, within 1: 51 (54.3%), within 3: 82 (87.2%), within 10: 94 (100.0%).
+N = 94, median r = 0.893645, within 1: 51 (54.3%), within 3: 82 (87.2%), within 10: 94 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -435,44 +463,44 @@ N = 94, median r = 0.893781, within 1: 51 (54.3%), within 3: 82 (87.2%), within 
 | yb171.g_factor.p_f3-2.nu60.6502661.peper2025 | 1.361 dimensionless | 0.0200000 | 1.33968 | -0.0213226 | 1.06613 | pass | n/a | n/a |
 | yb171.g_factor.p_f3-2.nu61.2869307.peper2025 | 1.05 dimensionless | 0.0200000 | 1.02561 | -0.0243864 | 1.21932 | pass | n/a | n/a |
 | yb171.g_factor.p_f3-2.nu63.2755815.peper2025 | 1.057 dimensionless | 0.0200000 | 1.03176 | -0.0252393 | 1.26196 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu104.6914198.peper2025 | 0.66 dimensionless | 0.0300000 | 0.686865 | 0.0268647 | 0.895491 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu110.6674308.peper2025 | 0.79 dimensionless | 0.0500000 | 0.739984 | -0.0500163 | 1.00033 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu30.5194120.peper2025 | 2.7 dimensionless | 0.160000 | 2.63343 | -0.0665728 | 0.416080 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu50.3436170.peper2025 | 2.44 dimensionless | 0.130000 | 2.41555 | -0.0244498 | 0.188076 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu70.6688628.peper2025 | 0.54 dimensionless | 0.0300000 | 0.533849 | -0.00615051 | 0.205017 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu72.8677352.peper2025 | 2.07 dimensionless | 0.110000 | 2.05225 | -0.0177547 | 0.161406 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu74.8162104.peper2025 | 1.95 dimensionless | 0.110000 | 1.90517 | -0.0448278 | 0.407526 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu77.7514588.peper2025 | 1.46 dimensionless | 0.0800000 | 1.42227 | -0.0377275 | 0.471593 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu82.7043100.peper2025 | 0.75 dimensionless | 0.0400000 | 0.749482 | -0.000517503 | 0.0129376 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu86.6914564.peper2025 | 0.54 dimensionless | 0.0400000 | 0.640591 | 0.100591 | 2.51477 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu89.6846347.peper2025 | 0.66 dimensionless | 0.0400000 | 0.624317 | -0.0356828 | 0.892071 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu92.6771762.peper2025 | 0.65 dimensionless | 0.0400000 | 0.638536 | -0.0114642 | 0.286605 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu94.9272985.peper2025 | 1.97 dimensionless | 0.110000 | 1.98772 | 0.0177241 | 0.161128 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu96.8353882.peper2025 | 1.9 dimensionless | 0.100000 | 1.85786 | -0.0421418 | 0.421418 | pass | n/a | n/a |
-| yb171.g_factor.s_f1-2.nu99.7332930.peper2025 | 1.17 dimensionless | 0.0600000 | 1.16502 | -0.00497793 | 0.0829654 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu104.6914198.peper2025 | 0.66 dimensionless | 0.0300000 | 0.686854 | 0.0268536 | 0.895120 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu110.6674308.peper2025 | 0.79 dimensionless | 0.0500000 | 0.739951 | -0.0500495 | 1.00099 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu30.5194120.peper2025 | 2.7 dimensionless | 0.160000 | 2.63340 | -0.0666049 | 0.416281 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu50.3436170.peper2025 | 2.44 dimensionless | 0.130000 | 2.41549 | -0.0245103 | 0.188541 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu70.6688628.peper2025 | 0.54 dimensionless | 0.0300000 | 0.533845 | -0.00615529 | 0.205176 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu72.8677352.peper2025 | 2.07 dimensionless | 0.110000 | 2.05228 | -0.0177220 | 0.161109 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu74.8162104.peper2025 | 1.95 dimensionless | 0.110000 | 1.90524 | -0.0447555 | 0.406868 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu77.7514588.peper2025 | 1.46 dimensionless | 0.0800000 | 1.42235 | -0.0376512 | 0.470640 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu82.7043100.peper2025 | 0.75 dimensionless | 0.0400000 | 0.749465 | -0.000534578 | 0.0133645 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu86.6914564.peper2025 | 0.54 dimensionless | 0.0400000 | 0.640584 | 0.100584 | 2.51460 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu89.6846347.peper2025 | 0.66 dimensionless | 0.0400000 | 0.624313 | -0.0356868 | 0.892170 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu92.6771762.peper2025 | 0.65 dimensionless | 0.0400000 | 0.638526 | -0.0114736 | 0.286841 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu94.9272985.peper2025 | 1.97 dimensionless | 0.110000 | 1.98775 | 0.0177474 | 0.161340 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu96.8353882.peper2025 | 1.9 dimensionless | 0.100000 | 1.85792 | -0.0420828 | 0.420828 | pass | n/a | n/a |
+| yb171.g_factor.s_f1-2.nu99.7332930.peper2025 | 1.17 dimensionless | 0.0600000 | 1.16505 | -0.00494703 | 0.0824505 | pass | n/a | n/a |
 | yb174.g_factor.6s37g_3g3.kuroda2025 | 0.746 dimensionless | 0.00400000 | 0.749420 | 0.00342017 | 0.855043 | pass | n/a | n/a |
 | yb174.g_factor.6s41g_3g3.kuroda2025 | 0.746 dimensionless | 0.00300000 | 0.749420 | 0.00342017 | 1.14006 | pass | n/a | n/a |
 
 ## level_energy
 
-N = 12, median r = 0.879355, within 1: 8 (66.7%), within 3: 12 (100.0%), within 10: 12 (100.0%).
+N = 12, median r = 0.880074, within 1: 8 (66.7%), within 3: 12 (100.0%), within 10: 12 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| level_energy | rel 1.75082e-6 | 5 | 7 | 0 | 0 | 0 | — |
+| level_energy | rel 1.75225e-6 | 5 | 7 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb174.level_energy.6s20p_1p1.aymar1984 | 50021.28 cm^-1 | 0.100000 | 50021.4 | 0.126991 | 1.26991 | pass | -27.90 | 1.19 |
+| yb174.level_energy.6s20p_1p1.aymar1984 | 50021.28 cm^-1 | 0.100000 | 50021.4 | 0.119116 | 1.19116 | pass | -27.90 | 1.19 |
 | yb174.level_energy.6s20p_3p0.aymar1984 | 50008.89 cm^-1 | 0.100000 | 50008.8 | -0.0973616 | 0.973616 | pass | n/a | n/a |
-| yb174.level_energy.6s20p_3p1.aymar1984 | 50015.96 cm^-1 | 0.100000 | 50015.8 | -0.161663 | 1.61663 | pass | n/a | -1.64 |
+| yb174.level_energy.6s20p_3p1.aymar1984 | 50015.96 cm^-1 | 0.100000 | 50015.8 | -0.163514 | 1.63514 | pass | n/a | -1.64 |
 | yb174.level_energy.6s20p_3p2.aymar1984 | 50019.65 cm^-1 | 0.100000 | 50019.6 | -0.0345448 | 0.345448 | pass | n/a | -0.35 |
-| yb174.level_energy.6s25p_1p1.aymar1984 | 50195.86 cm^-1 | 0.100000 | 50195.9 | 0.0169445 | 0.169445 | pass | -0.52 | 0.17 |
+| yb174.level_energy.6s25p_1p1.aymar1984 | 50195.86 cm^-1 | 0.100000 | 50195.9 | 0.0166054 | 0.166054 | pass | -0.52 | 0.17 |
 | yb174.level_energy.6s25p_3p0.aymar1984 | 50188.69 cm^-1 | 0.100000 | 50188.6 | -0.0949722 | 0.949722 | pass | n/a | n/a |
-| yb174.level_energy.6s25p_3p1.aymar1984 | 50193.66 cm^-1 | 0.100000 | 50193.6 | -0.0140055 | 0.140055 | pass | n/a | -0.15 |
+| yb174.level_energy.6s25p_3p1.aymar1984 | 50193.66 cm^-1 | 0.100000 | 50193.6 | -0.0145849 | 0.145849 | pass | n/a | -0.15 |
 | yb174.level_energy.6s25p_3p2.aymar1984 | 50196.37 cm^-1 | 0.100000 | 50196.3 | -0.0416923 | 0.416923 | pass | n/a | -0.42 |
-| yb174.level_energy.6s29p_1p1.aymar1984 | 50268.44 cm^-1 | 0.100000 | 50268.4 | -0.0808989 | 0.808989 | pass | -0.87 | -0.81 |
-| yb174.level_energy.6s29p_3p1.aymar1984 | 50266.66 cm^-1 | 0.100000 | 50266.5 | -0.125498 | 1.25498 | pass | n/a | -1.26 |
+| yb174.level_energy.6s29p_1p1.aymar1984 | 50268.44 cm^-1 | 0.100000 | 50268.4 | -0.0810427 | 0.810427 | pass | -0.87 | -0.81 |
+| yb174.level_energy.6s29p_3p1.aymar1984 | 50266.66 cm^-1 | 0.100000 | 50266.5 | -0.125740 | 1.25740 | pass | n/a | -1.26 |
 | yb174.level_energy.6s30p_3p0.aymar1984 | 50276.24 cm^-1 | 0.100000 | 50276.0 | -0.256959 | 2.56959 | pass | n/a | n/a |
 | yb174.level_energy.6s30p_3p2.aymar1984 | 50281.83 cm^-1 | 0.100000 | 50281.8 | -0.0404025 | 0.404025 | pass | n/a | -0.40 |
 
@@ -541,11 +569,11 @@ N = 6, median r = 1.30899, within 1: 3, within 3: 5, within 10: 6.
 
 ## stark_polarizability
 
-N = 156, median r = 0.722458, within 1: 91 (58.3%), within 3: 124 (79.5%), within 10: 136 (87.2%).
+N = 156, median r = 0.732479, within 1: 92 (59.0%), within 3: 124 (79.5%), within 10: 136 (87.2%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| stark_polarizability | rel 0.0333626 | 0 | 0 | 32 | 98 | 26 | — |
+| stark_polarizability | rel 0.0319019 | 0 | 0 | 33 | 97 | 26 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -595,124 +623,124 @@ N = 156, median r = 0.722458, within 1: 91 (58.3%), within 3: 124 (79.5%), withi
 | yb171.stark_polarizability.d_f5-2.nu45.2814471.mf5-2.kuroda2025 | -0.14 h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7) | 0.0600000 | -0.123136 | 0.0168635 | 0.281059 | pass |  |  |
 | yb171.stark_polarizability.d_f5-2.nu48.2813279.mf1-2.kuroda2025 | -0.88 h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7) | 0.100000 | -0.890986 | -0.0109861 | 0.109861 | pass |  |  |
 | yb171.stark_polarizability.d_f5-2.nu48.2813279.mf3-2.kuroda2025 | -0.62 h mHz/(V/cm)^2 (alpha0/nu_Fc=1^7) | 0.0500000 | -0.635223 | -0.0152226 | 0.304451 | pass |  |  |
-| yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025 | 18.1 h MHz/(V/cm)^2 | 1.40000 | 16.8175 | -1.28255 | 0.916106 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu28.5284580.peper2025 | 37.1 h MHz/(V/cm)^2 | 0.900000 | 37.1364 | 0.0364430 | 0.0404922 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025 | 161.5 h MHz/(V/cm)^2 | 1.10000 | 167.935 | 6.43470 | 5.84973 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu30.5194120.peper2025 | -128.2 h MHz/(V/cm)^2 | 1.10000 | -135.416 | -7.21559 | 6.55962 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025 | 25.6 h MHz/(V/cm)^2 | 1.40000 | -63.6492 | -89.2492 | 63.7494 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025 | -63.4 h MHz/(V/cm)^2 | 1.10000 | 31.8687 | 95.2687 | 86.6079 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025 | -49.1 h MHz/(V/cm)^2 | 0.900000 | -48.1350 | 0.965021 | 1.07225 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu32.7140304.peper2025 | 43.6 h MHz/(V/cm)^2 | 1.90000 | 42.5170 | -1.08302 | 0.570009 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025 | -40.9 h MHz/(V/cm)^2 | 0.900000 | -42.1078 | -1.20779 | 1.34199 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu33.7127811.peper2025 | 58.5 h MHz/(V/cm)^2 | 1.20000 | 60.9209 | 2.42091 | 2.01742 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu34.4978290.peper2025 | -38.9 h MHz/(V/cm)^2 | 1.00000 | -39.3367 | -0.436708 | 0.436708 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025 | -45.7 h MHz/(V/cm)^2 | 1.20000 | -43.5246 | 2.17541 | 1.81284 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu35.4915662.peper2025 | -37.6 h MHz/(V/cm)^2 | 0.800000 | -37.9865 | -0.386510 | 0.483138 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu35.7103372.peper2025 | 116.6 h MHz/(V/cm)^2 | 1.60000 | 120.068 | 3.46773 | 2.16733 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu36.7091415.peper2025 | -274 h MHz/(V/cm)^2 | 7.00000 | -285.292 | -11.2916 | 1.61308 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu37.7079633.peper2025 | 3.2 h MHz/(V/cm)^2 | 0.900000 | 3.33242 | 0.132415 | 0.147128 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025 | 44 h MHz/(V/cm)^2 | 1.60000 | 44.8567 | 0.856745 | 0.535466 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu39.7056598.peper2025 | 71 h MHz/(V/cm)^2 | 0.900000 | 72.4176 | 1.41760 | 1.57511 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu40.7045350.peper2025 | 97.1 h MHz/(V/cm)^2 | 1.70000 | 98.1199 | 1.01989 | 0.599937 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu41.7034283.peper2025 | 122.5 h MHz/(V/cm)^2 | 1.50000 | 125.163 | 2.66325 | 1.77550 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025 | 155 h MHz/(V/cm)^2 | 2.00000 | 155.053 | 0.0527757 | 0.0263879 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu43.7012692.peper2025 | 186.8 h MHz/(V/cm)^2 | 1.10000 | 188.837 | 2.03705 | 1.85186 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu44.7002163.peper2025 | 225.8 h MHz/(V/cm)^2 | 1.30000 | 227.467 | 1.66747 | 1.28267 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025 | -989.6 h MHz/(V/cm)^2 | 1.40000 | -1033.31 | -43.7141 | 31.2244 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu59.1957325.peper2025 | -1142 h MHz/(V/cm)^2 | 5.00000 | -1334.92 | -192.916 | 38.5833 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu60.1761918.peper2025 | -1683 h MHz/(V/cm)^2 | 4.00000 | -1769.28 | -86.2760 | 21.5690 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu61.1560098.peper2025 | -2310 h MHz/(V/cm)^2 | 5.00000 | -2458.72 | -148.720 | 29.7440 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu62.1351847.peper2025 | -3476 h MHz/(V/cm)^2 | 5.00000 | -3741.86 | -265.856 | 53.1712 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu63.1137165.peper2025 | -7155 h MHz/(V/cm)^2 | 4.00000 | -7059.78 | 95.2207 | 23.8052 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu65.0688651.peper2025 | 1911 h MHz/(V/cm)^2 | 20.0000 | 1780.21 | -130.792 | 6.53962 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu66.0454983.peper2025 | 11526 h MHz/(V/cm)^2 | 28.0000 | 12059.5 | 533.539 | 19.0549 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu67.0215248.peper2025 | 5747 h MHz/(V/cm)^2 | 4.00000 | 6092.81 | 345.813 | 86.4531 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu67.9969702.peper2025 | 4481 h MHz/(V/cm)^2 | 5.00000 | 4615.72 | 134.721 | 26.9441 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu68.6735309.peper2025 | -6104 h MHz/(V/cm)^2 | 410.000 | -5253.73 | 850.271 | 2.07383 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu68.9718735.peper2025 | 3832 h MHz/(V/cm)^2 | 3.00000 | 4015.66 | 183.662 | 61.2206 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu69.6713850.peper2025 | -3192 h MHz/(V/cm)^2 | 88.0000 | -2955.75 | 236.250 | 2.68466 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu69.9462919.peper2025 | 3286 h MHz/(V/cm)^2 | 3.00000 | 3802.52 | 516.522 | 172.174 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu70.6688628.peper2025 | -2174 h MHz/(V/cm)^2 | 32.0000 | -2064.22 | 109.776 | 3.43051 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu70.9203113.peper2025 | 3662 h MHz/(V/cm)^2 | 4.00000 | 3846.58 | 184.577 | 46.1442 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu71.6658252.peper2025 | -2016 h MHz/(V/cm)^2 | 30.0000 | -1712.17 | 303.826 | 10.1275 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu71.8940606.peper2025 | 3880 h MHz/(V/cm)^2 | 3.00000 | 4103.61 | 223.605 | 74.5351 | fail | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu72.6620666.peper2025 | -1762 h MHz/(V/cm)^2 | 26.0000 | -1705.77 | 56.2338 | 2.16284 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu27.5326737.peper2025 | 18.1 h MHz/(V/cm)^2 | 1.40000 | 16.8170 | -1.28296 | 0.916401 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu28.5284580.peper2025 | 37.1 h MHz/(V/cm)^2 | 0.900000 | 37.1345 | 0.0345453 | 0.0383837 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu29.5240542.peper2025 | 161.5 h MHz/(V/cm)^2 | 1.10000 | 167.898 | 6.39842 | 5.81674 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu30.5194120.peper2025 | -128.2 h MHz/(V/cm)^2 | 1.10000 | -135.438 | -7.23781 | 6.57983 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025 | 25.6 h MHz/(V/cm)^2 | 1.40000 | -63.6539 | -89.2539 | 63.7528 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025 | -63.4 h MHz/(V/cm)^2 | 1.10000 | 31.8485 | 95.2485 | 86.5895 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu32.5092738.peper2025 | -49.1 h MHz/(V/cm)^2 | 0.900000 | -48.1377 | 0.962329 | 1.06925 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu32.7140304.peper2025 | 43.6 h MHz/(V/cm)^2 | 1.90000 | 42.4864 | -1.11356 | 0.586084 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025 | -40.9 h MHz/(V/cm)^2 | 0.900000 | -42.1099 | -1.20995 | 1.34438 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu33.7127811.peper2025 | 58.5 h MHz/(V/cm)^2 | 1.20000 | 60.8536 | 2.35358 | 1.96131 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu34.4978290.peper2025 | -38.9 h MHz/(V/cm)^2 | 1.00000 | -39.3388 | -0.438806 | 0.438806 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025 | -45.7 h MHz/(V/cm)^2 | 1.20000 | -46.9760 | -1.27599 | 1.06333 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu35.4915662.peper2025 | -37.6 h MHz/(V/cm)^2 | 0.800000 | -37.9888 | -0.388838 | 0.486048 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu35.7103372.peper2025 | 116.6 h MHz/(V/cm)^2 | 1.60000 | 119.792 | 3.19191 | 1.99494 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu36.7091415.peper2025 | -274 h MHz/(V/cm)^2 | 7.00000 | -289.376 | -15.3756 | 2.19651 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu37.7079633.peper2025 | 3.2 h MHz/(V/cm)^2 | 0.900000 | 3.15259 | -0.0474140 | 0.0526822 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025 | 44 h MHz/(V/cm)^2 | 1.60000 | 44.7642 | 0.764192 | 0.477620 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu39.7056598.peper2025 | 71 h MHz/(V/cm)^2 | 0.900000 | 72.3409 | 1.34086 | 1.48985 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu40.7045350.peper2025 | 97.1 h MHz/(V/cm)^2 | 1.70000 | 98.0444 | 0.944374 | 0.555514 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu41.7034283.peper2025 | 122.5 h MHz/(V/cm)^2 | 1.50000 | 125.083 | 2.58328 | 1.72219 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025 | 155 h MHz/(V/cm)^2 | 2.00000 | 154.965 | -0.0349414 | 0.0174707 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu43.7012692.peper2025 | 186.8 h MHz/(V/cm)^2 | 1.10000 | 188.739 | 1.93903 | 1.76276 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu44.7002163.peper2025 | 225.8 h MHz/(V/cm)^2 | 1.30000 | 227.357 | 1.55676 | 1.19751 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025 | -989.6 h MHz/(V/cm)^2 | 1.40000 | -1033.39 | -43.7854 | 31.2753 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu59.1957325.peper2025 | -1142 h MHz/(V/cm)^2 | 5.00000 | -1334.98 | -192.981 | 38.5962 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu60.1761918.peper2025 | -1683 h MHz/(V/cm)^2 | 4.00000 | -1769.34 | -86.3413 | 21.5853 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu61.1560098.peper2025 | -2310 h MHz/(V/cm)^2 | 5.00000 | -2458.82 | -148.816 | 29.7632 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu62.1351847.peper2025 | -3476 h MHz/(V/cm)^2 | 5.00000 | -3742.12 | -266.121 | 53.2242 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu63.1137165.peper2025 | -7155 h MHz/(V/cm)^2 | 4.00000 | -7061.26 | 93.7422 | 23.4356 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu65.0688651.peper2025 | 1911 h MHz/(V/cm)^2 | 20.0000 | 1769.85 | -141.150 | 7.05751 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu66.0454983.peper2025 | 11526 h MHz/(V/cm)^2 | 28.0000 | 12048.5 | 522.498 | 18.6606 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu67.0215248.peper2025 | 5747 h MHz/(V/cm)^2 | 4.00000 | 6089.44 | 342.439 | 85.6098 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu67.9969702.peper2025 | 4481 h MHz/(V/cm)^2 | 5.00000 | 4613.38 | 132.381 | 26.4761 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu68.6735309.peper2025 | -6104 h MHz/(V/cm)^2 | 410.000 | -5256.21 | 847.794 | 2.06779 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu68.9718735.peper2025 | 3832 h MHz/(V/cm)^2 | 3.00000 | 4013.65 | 181.649 | 60.5498 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu69.6713850.peper2025 | -3192 h MHz/(V/cm)^2 | 88.0000 | -2956.39 | 235.606 | 2.67734 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu69.9462919.peper2025 | 3286 h MHz/(V/cm)^2 | 3.00000 | 3800.60 | 514.603 | 171.534 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu70.6688628.peper2025 | -2174 h MHz/(V/cm)^2 | 32.0000 | -2064.37 | 109.631 | 3.42596 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu70.9203113.peper2025 | 3662 h MHz/(V/cm)^2 | 4.00000 | 3844.63 | 182.629 | 45.6572 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu71.6658252.peper2025 | -2016 h MHz/(V/cm)^2 | 30.0000 | -1712.07 | 303.931 | 10.1310 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu71.8940606.peper2025 | 3880 h MHz/(V/cm)^2 | 3.00000 | 4101.55 | 221.552 | 73.8507 | fail | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu72.6620666.peper2025 | -1762 h MHz/(V/cm)^2 | 26.0000 | -1705.47 | 56.5305 | 2.17425 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s31s_3s1.mj0.peper2025 | 29.9 h MHz/(V/cm)^2 | 0.800000 | 29.5299 | -0.370074 | 0.462593 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s31s_3s1.mj1.peper2025 | 4.7 h MHz/(V/cm)^2 | 0.100000 | 3.08127 | -1.61873 | 16.1873 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s31s_3s1.mj1.peper2025 | 4.7 h MHz/(V/cm)^2 | 0.100000 | 3.08136 | -1.61864 | 16.1864 | fail | n/a | n/a |
 | yb174.stark_polarizability.6s32s_3s1.mj0.peper2025 | 83.4 h MHz/(V/cm)^2 | 0.200000 | 85.8237 | 2.42367 | 12.1183 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s32s_3s1.mj1.peper2025 | 3.8 h MHz/(V/cm)^2 | 0.100000 | 4.30933 | 0.509326 | 5.09326 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s32s_3s1.mj1.peper2025 | 3.8 h MHz/(V/cm)^2 | 0.100000 | 4.30943 | 0.509429 | 5.09429 | fail | n/a | n/a |
 | yb174.stark_polarizability.6s33s_3s1.mj0.peper2025 | -751 h MHz/(V/cm)^2 | 3.00000 | -743.876 | 7.12390 | 2.37463 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s33s_3s1.mj1.peper2025 | 6.9 h MHz/(V/cm)^2 | 0.100000 | 6.01763 | -0.882366 | 8.82366 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s33s_3s1.mj1.peper2025 | 6.9 h MHz/(V/cm)^2 | 0.100000 | 6.01774 | -0.882255 | 8.82255 | fail | n/a | n/a |
 | yb174.stark_polarizability.6s34s_3s1.mj0.peper2025 | -113.4 h MHz/(V/cm)^2 | 0.300000 | -116.382 | -2.98179 | 9.93931 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s34s_3s1.mj1.peper2025 | 9.2 h MHz/(V/cm)^2 | 0.300000 | 8.39323 | -0.806766 | 2.68922 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s35s_1s0.peper2025 | 22.6 h MHz/(V/cm)^2 | 0.700000 | 24.1550 | 1.55503 | 2.22147 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s34s_3s1.mj1.peper2025 | 9.2 h MHz/(V/cm)^2 | 0.300000 | 8.39335 | -0.806648 | 2.68883 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s35s_1s0.peper2025 | 22.6 h MHz/(V/cm)^2 | 0.700000 | 24.1593 | 1.55932 | 2.22760 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s35s_3s1.mj0.peper2025 | -79.2 h MHz/(V/cm)^2 | 0.200000 | -81.3614 | -2.16144 | 10.8072 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s35s_3s1.mj1.peper2025 | 11.3 h MHz/(V/cm)^2 | 0.200000 | 11.7027 | 0.402716 | 2.01358 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s36s_1s0.peper2025 | 32.3 h MHz/(V/cm)^2 | 0.700000 | 31.4751 | -0.824901 | 1.17843 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s35s_3s1.mj1.peper2025 | 11.3 h MHz/(V/cm)^2 | 0.200000 | 11.7028 | 0.402847 | 2.01424 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s36s_1s0.peper2025 | 32.3 h MHz/(V/cm)^2 | 0.700000 | 31.4817 | -0.818338 | 1.16905 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s36s_3s1.mj0.peper2025 | -69.3 h MHz/(V/cm)^2 | 1.00000 | -72.3128 | -3.01279 | 3.01279 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s36s_3s1.mj1.peper2025 | 15.5 h MHz/(V/cm)^2 | 0.200000 | 16.3321 | 0.832079 | 4.16040 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s37s_1s0.peper2025 | 42.7 h MHz/(V/cm)^2 | 1.10000 | 41.5970 | -1.10296 | 1.00269 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s38s_1s0.peper2025 | 57.1 h MHz/(V/cm)^2 | 0.600000 | 57.0321 | -0.0678629 | 0.113105 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s39s_1s0.peper2025 | 87.1 h MHz/(V/cm)^2 | 0.900000 | 87.1734 | 0.0734447 | 0.0816052 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s36s_3s1.mj1.peper2025 | 15.5 h MHz/(V/cm)^2 | 0.200000 | 16.3322 | 0.832237 | 4.16119 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s37s_1s0.peper2025 | 42.7 h MHz/(V/cm)^2 | 1.10000 | 41.6076 | -1.09242 | 0.993107 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s38s_1s0.peper2025 | 57.1 h MHz/(V/cm)^2 | 0.600000 | 57.0507 | -0.0493431 | 0.0822384 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s39s_1s0.peper2025 | 87.1 h MHz/(V/cm)^2 | 0.900000 | 87.2132 | 0.113188 | 0.125764 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s39s_3s1.mj0.peper2025 | -78.5 h MHz/(V/cm)^2 | 1.40000 | -78.5956 | -0.0956070 | 0.0682907 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s39s_3s1.mj1.peper2025 | 38.9 h MHz/(V/cm)^2 | 0.300000 | 45.5145 | 6.61446 | 22.0482 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s40d_1d2.mj0.kuroda2025 | -0.82 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.826244 | -0.00624361 | 0.104060 | pass |  |  |
-| yb174.stark_polarizability.6s40d_1d2.mj1.kuroda2025 | -0.58 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.611168 | -0.0311675 | 0.623351 | pass |  |  |
-| yb174.stark_polarizability.6s40s_1s0.peper2025 | 231.4 h MHz/(V/cm)^2 | 1.10000 | 241.154 | 9.75356 | 8.86687 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s39s_3s1.mj1.peper2025 | 38.9 h MHz/(V/cm)^2 | 0.300000 | 45.5151 | 6.61510 | 22.0503 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s40d_1d2.mj0.kuroda2025 | -0.82 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.826208 | -0.00620765 | 0.103461 | pass |  |  |
+| yb174.stark_polarizability.6s40d_1d2.mj1.kuroda2025 | -0.58 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.611141 | -0.0311406 | 0.622812 | pass |  |  |
+| yb174.stark_polarizability.6s40s_1s0.peper2025 | 231.4 h MHz/(V/cm)^2 | 1.10000 | 241.352 | 9.95207 | 9.04733 | fail | n/a | n/a |
 | yb174.stark_polarizability.6s40s_3s1.mj0.peper2025 | -85.8 h MHz/(V/cm)^2 | 1.30000 | -85.7271 | 0.0729442 | 0.0561109 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s40s_3s1.mj1.peper2025 | 62.8 h MHz/(V/cm)^2 | 0.300000 | 65.2415 | 2.44151 | 8.13837 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s41d_1d2.mj0.kuroda2025 | -0.81 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.100000 | -0.823508 | -0.0135077 | 0.135077 | pass |  |  |
-| yb174.stark_polarizability.6s41d_1d2.mj1.kuroda2025 | -0.61 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0700000 | -0.609266 | 0.000734205 | 0.0104886 | pass |  |  |
-| yb174.stark_polarizability.6s41s_1s0.peper2025 | -62.5 h MHz/(V/cm)^2 | 0.500000 | -62.7663 | -0.266317 | 0.532635 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s42d_1d2.mj0.kuroda2025 | -0.81 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.820651 | -0.0106511 | 0.532555 | pass |  |  |
-| yb174.stark_polarizability.6s42d_1d2.mj1.kuroda2025 | -0.59 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.607266 | -0.0172664 | 0.863319 | pass |  |  |
-| yb174.stark_polarizability.6s42s_1s0.peper2025 | 21.2 h MHz/(V/cm)^2 | 0.900000 | 21.3054 | 0.105362 | 0.117069 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s43d_1d2.mj0.kuroda2025 | -0.79 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.817644 | -0.0276438 | 0.691094 | pass |  |  |
-| yb174.stark_polarizability.6s43d_1d2.mj1.kuroda2025 | -0.59 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.605148 | -0.0151475 | 0.302950 | pass |  |  |
-| yb174.stark_polarizability.6s43s_1s0.peper2025 | 54.3 h MHz/(V/cm)^2 | 0.700000 | 53.4679 | -0.832076 | 1.18868 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s44d_1d2.mj1.kuroda2025 | -0.61 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.602885 | 0.00711546 | 0.237182 | pass |  |  |
-| yb174.stark_polarizability.6s44s_1s0.peper2025 | 78.1 h MHz/(V/cm)^2 | 0.800000 | 78.8297 | 0.729723 | 0.912154 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s45d_1d2.mj0.kuroda2025 | -0.77 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.811042 | -0.0410418 | 1.36806 | pass |  |  |
-| yb174.stark_polarizability.6s45d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.600452 | -0.000452478 | 0.0226239 | pass |  |  |
-| yb174.stark_polarizability.6s45s_1s0.peper2025 | 103.4 h MHz/(V/cm)^2 | 0.500000 | 103.849 | 0.449360 | 0.898719 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s46s_1s0.peper2025 | 130.3 h MHz/(V/cm)^2 | 0.900000 | 130.691 | 0.390962 | 0.434403 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s47d_1d2.mj0.kuroda2025 | -0.8 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0100000 | -0.803386 | -0.00338604 | 0.338604 | pass |  |  |
-| yb174.stark_polarizability.6s47d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.594948 | 0.00505231 | 0.168410 | pass |  |  |
-| yb174.stark_polarizability.6s47s_1s0.peper2025 | 160.1 h MHz/(V/cm)^2 | 1.00000 | 160.494 | 0.394248 | 0.394248 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s48s_1s0.peper2025 | 192.7 h MHz/(V/cm)^2 | 0.500000 | 194.076 | 1.37586 | 2.75172 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s49d_1d2.mj0.kuroda2025 | -0.76 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0700000 | -0.794239 | -0.0342386 | 0.489123 | pass |  |  |
-| yb174.stark_polarizability.6s49d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0800000 | -0.588307 | 0.0116926 | 0.146158 | pass |  |  |
-| yb174.stark_polarizability.6s49s_1s0.peper2025 | 231.3 h MHz/(V/cm)^2 | 1.10000 | 232.145 | 0.845401 | 0.768546 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s50d_3d2.mj0.kuroda2025 | 0.5 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | 0.511478 | 0.0114776 | 0.573878 | pass |  |  |
+| yb174.stark_polarizability.6s40s_3s1.mj1.peper2025 | 62.8 h MHz/(V/cm)^2 | 0.300000 | 65.2428 | 2.44279 | 8.14264 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s41d_1d2.mj0.kuroda2025 | -0.81 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.100000 | -0.823474 | -0.0134738 | 0.134738 | pass |  |  |
+| yb174.stark_polarizability.6s41d_1d2.mj1.kuroda2025 | -0.61 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0700000 | -0.609240 | 0.000759647 | 0.0108521 | pass |  |  |
+| yb174.stark_polarizability.6s41s_1s0.peper2025 | -62.5 h MHz/(V/cm)^2 | 0.500000 | -62.8756 | -0.375563 | 0.751125 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s42d_1d2.mj0.kuroda2025 | -0.81 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.820619 | -0.0106194 | 0.530969 | pass |  |  |
+| yb174.stark_polarizability.6s42d_1d2.mj1.kuroda2025 | -0.59 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.607243 | -0.0172426 | 0.862129 | pass |  |  |
+| yb174.stark_polarizability.6s42s_1s0.peper2025 | 21.2 h MHz/(V/cm)^2 | 0.900000 | 21.2516 | 0.0515711 | 0.0573012 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s43d_1d2.mj0.kuroda2025 | -0.79 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.817614 | -0.0276144 | 0.690360 | pass |  |  |
+| yb174.stark_polarizability.6s43d_1d2.mj1.kuroda2025 | -0.59 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.605126 | -0.0151255 | 0.302510 | pass |  |  |
+| yb174.stark_polarizability.6s43s_1s0.peper2025 | 54.3 h MHz/(V/cm)^2 | 0.700000 | 53.4277 | -0.872335 | 1.24619 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s44d_1d2.mj1.kuroda2025 | -0.61 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.602864 | 0.00713555 | 0.237852 | pass |  |  |
+| yb174.stark_polarizability.6s44s_1s0.peper2025 | 78.1 h MHz/(V/cm)^2 | 0.800000 | 78.7950 | 0.694966 | 0.868707 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s45d_1d2.mj0.kuroda2025 | -0.77 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.811018 | -0.0410178 | 1.36726 | pass |  |  |
+| yb174.stark_polarizability.6s45d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.600434 | -0.000434482 | 0.0217241 | pass |  |  |
+| yb174.stark_polarizability.6s45s_1s0.peper2025 | 103.4 h MHz/(V/cm)^2 | 0.500000 | 103.817 | 0.417143 | 0.834286 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s46s_1s0.peper2025 | 130.3 h MHz/(V/cm)^2 | 0.900000 | 130.660 | 0.359833 | 0.399814 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s47d_1d2.mj0.kuroda2025 | -0.8 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0100000 | -0.803368 | -0.00336841 | 0.336841 | pass |  |  |
+| yb174.stark_polarizability.6s47d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.594934 | 0.00506554 | 0.168851 | pass |  |  |
+| yb174.stark_polarizability.6s47s_1s0.peper2025 | 160.1 h MHz/(V/cm)^2 | 1.00000 | 160.463 | 0.363356 | 0.363356 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s48s_1s0.peper2025 | 192.7 h MHz/(V/cm)^2 | 0.500000 | 194.045 | 1.34464 | 2.68928 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s49d_1d2.mj0.kuroda2025 | -0.76 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0700000 | -0.794229 | -0.0342286 | 0.488980 | pass |  |  |
+| yb174.stark_polarizability.6s49d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0800000 | -0.588300 | 0.0117001 | 0.146251 | pass |  |  |
+| yb174.stark_polarizability.6s49s_1s0.peper2025 | 231.3 h MHz/(V/cm)^2 | 1.10000 | 232.113 | 0.813454 | 0.739503 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s50d_3d2.mj0.kuroda2025 | 0.5 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | 0.511637 | 0.0116367 | 0.581837 | pass |  |  |
 | yb174.stark_polarizability.6s50d_3d2.mj2.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.622609 | -0.0226089 | 1.13044 | pass |  |  |
-| yb174.stark_polarizability.6s50s_1s0.peper2025 | 276.7 h MHz/(V/cm)^2 | 0.800000 | 275.389 | -1.31092 | 1.63865 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s51d_1d2.mj0.kuroda2025 | -0.8 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.782974 | 0.0170259 | 0.340518 | pass |  |  |
-| yb174.stark_polarizability.6s51d_1d2.mj1.kuroda2025 | -0.58 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.580065 | -6.47715e-5 | 0.00323858 | pass |  |  |
-| yb174.stark_polarizability.6s52d_1d2.mj0.kuroda2025 | -0.74 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.776268 | -0.0362680 | 0.725359 | pass |  |  |
-| yb174.stark_polarizability.6s52d_1d2.mj1.kuroda2025 | -0.57 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.575133 | -0.00513314 | 0.128328 | pass |  |  |
-| yb174.stark_polarizability.6s53d_1d2.mj0.kuroda2025 | -0.7 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.120000 | -0.768638 | -0.0686384 | 0.571986 | pass |  |  |
-| yb174.stark_polarizability.6s53d_1d2.mj1.kuroda2025 | -0.52 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.569506 | -0.0495060 | 0.825099 | pass |  |  |
-| yb174.stark_polarizability.6s53d_3d2.mj0.kuroda2025 | 0.82 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0100000 | 0.888307 | 0.0683071 | 6.83071 | fail |  |  |
+| yb174.stark_polarizability.6s50s_1s0.peper2025 | 276.7 h MHz/(V/cm)^2 | 0.800000 | 275.356 | -1.34392 | 1.67990 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s51d_1d2.mj0.kuroda2025 | -0.8 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.782973 | 0.0170266 | 0.340532 | pass |  |  |
+| yb174.stark_polarizability.6s51d_1d2.mj1.kuroda2025 | -0.58 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.580064 | -6.42663e-5 | 0.00321331 | pass |  |  |
+| yb174.stark_polarizability.6s52d_1d2.mj0.kuroda2025 | -0.74 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.776273 | -0.0362727 | 0.725455 | pass |  |  |
+| yb174.stark_polarizability.6s52d_1d2.mj1.kuroda2025 | -0.57 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.575137 | -0.00513672 | 0.128418 | pass |  |  |
+| yb174.stark_polarizability.6s53d_1d2.mj0.kuroda2025 | -0.7 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.120000 | -0.768649 | -0.0686492 | 0.572077 | pass |  |  |
+| yb174.stark_polarizability.6s53d_1d2.mj1.kuroda2025 | -0.52 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.569514 | -0.0495141 | 0.825236 | pass |  |  |
+| yb174.stark_polarizability.6s53d_3d2.mj0.kuroda2025 | 0.82 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0100000 | 0.888521 | 0.0685207 | 6.85207 | fail |  |  |
 | yb174.stark_polarizability.6s53d_3d2.mj2.kuroda2025 | -0.64 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0900000 | -0.622722 | 0.0172778 | 0.191976 | pass |  |  |
-| yb174.stark_polarizability.6s56d_1d2.mj1.kuroda2025 | -0.54 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.546561 | -0.00656054 | 0.164014 | pass |  |  |
-| yb174.stark_polarizability.6s56d_3d2.mj0.kuroda2025 | 1.2 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.120000 | 1.36855 | 0.168547 | 1.40456 | pass |  |  |
+| yb174.stark_polarizability.6s56d_1d2.mj1.kuroda2025 | -0.54 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.546586 | -0.00658630 | 0.164658 | pass |  |  |
+| yb174.stark_polarizability.6s56d_3d2.mj0.kuroda2025 | 1.2 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.120000 | 1.36885 | 0.168846 | 1.40705 | pass |  |  |
 | yb174.stark_polarizability.6s56d_3d2.mj2.kuroda2025 | -0.63 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.622959 | 0.00704105 | 0.117351 | pass |  |  |
-| yb174.stark_polarizability.6s57d_1d2.mj0.kuroda2025 | -0.68 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.723370 | -0.0433698 | 0.867396 | pass |  |  |
-| yb174.stark_polarizability.6s57d_1d2.mj1.kuroda2025 | -0.49 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.535907 | -0.0459066 | 0.918132 | pass |  |  |
-| yb174.stark_polarizability.6s58d_1d2.mj0.kuroda2025 | -0.67 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.705978 | -0.0359779 | 0.719557 | pass |  |  |
-| yb174.stark_polarizability.6s58d_1d2.mj1.kuroda2025 | -0.5 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.522944 | -0.0229445 | 0.764815 | pass |  |  |
-| yb174.stark_polarizability.6s59d_3d2.mj0.kuroda2025 | 1.87 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.100000 | 1.99932 | 0.129323 | 1.29323 | pass |  |  |
+| yb174.stark_polarizability.6s57d_1d2.mj0.kuroda2025 | -0.68 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.723414 | -0.0434143 | 0.868285 | pass |  |  |
+| yb174.stark_polarizability.6s57d_1d2.mj1.kuroda2025 | -0.49 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.535940 | -0.0459399 | 0.918799 | pass |  |  |
+| yb174.stark_polarizability.6s58d_1d2.mj0.kuroda2025 | -0.67 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.706034 | -0.0360340 | 0.720679 | pass |  |  |
+| yb174.stark_polarizability.6s58d_1d2.mj1.kuroda2025 | -0.5 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.522987 | -0.0229865 | 0.766217 | pass |  |  |
+| yb174.stark_polarizability.6s59d_3d2.mj0.kuroda2025 | 1.87 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.100000 | 1.99976 | 0.129761 | 1.29761 | pass |  |  |
 | yb174.stark_polarizability.6s59d_3d2.mj2.kuroda2025 | -0.55 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.623272 | -0.0732723 | 2.44241 | pass |  |  |
-| yb174.stark_polarizability.6s62d_3d2.mj0.kuroda2025 | 2.83 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.210000 | 2.86098 | 0.0309827 | 0.147537 | pass |  |  |
+| yb174.stark_polarizability.6s62d_3d2.mj0.kuroda2025 | 2.83 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.210000 | 2.86166 | 0.0316599 | 0.150762 | pass |  |  |
 | yb174.stark_polarizability.6s62d_3d2.mj2.kuroda2025 | -0.54 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.623633 | -0.0836325 | 2.78775 | pass |  |  |
 
 ## transition_frequency
 
-N = 94, median r = 1.10827, within 1: 42 (44.7%), within 3: 68 (72.3%), within 10: 87 (92.6%).
+N = 66, median r = 0.676859, within 1: 39 (59.1%), within 3: 53 (80.3%), within 10: 59 (89.4%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 3.39073e-6 | 24 | 69 | 1 | 0 | 0 | — |
+| transition_frequency | rel 1.99346e-6 | 20 | 46 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -727,90 +755,62 @@ N = 94, median r = 1.10827, within 1: 42 (44.7%), within 3: 68 (72.3%), within 1
 | yb171.transition_frequency.6s2_1s0-6s6p_3p1.kroeze2025 | 539.38842684 THz | 1.20000e-7 | 539.389 | 0.000199237 | 1660.31 | fail | n/a | n/a |
 | yb171.transition_frequency.d_f5-2.nu42.2815828-s_f3-2.nu43.5614817.peper2025 | 106550.02 MHz | 0.100000 | 106549 | -1.10905 | 11.0905 | fail |  |  |
 | yb171.transition_frequency.d_f5-2.nu43.2815256-s_f3-2.nu44.5614339.peper2025 | 99434.19 MHz | 0.100000 | 99434.7 | 0.527136 | 5.27136 | fail |  |  |
-| yb171.transition_frequency.s_f1-2.nu41.7034283-s_f3-2.nu42.5615357.peper2025 | 75510.49 MHz | 0.100000 | 75502.2 | -8.24829 | 82.4829 | fail |  |  |
-| yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518295018023803.6 Hz | 3.10000 | 5.18295e14 | 1.93750 | 0.625000 | pass | n/a | n/a |
+| yb171.transition_frequency.s_f1-2.nu41.7034283-s_f3-2.nu42.5615357.peper2025 | 75510.49 MHz | 0.100000 | 75506.7 | -3.76915 | 37.6915 | fail |  |  |
+| yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518295018023803.6 Hz | 3.10000 | 5.18295e14 | 10325.2 | 3330.71 | fail | n/a | n/a |
 | yb173.transition_frequency.6s2_1s0-6s6p_3p0.clivati2016.ono2022 | 518294576845268 Hz | 10.0000 | 5.18295e14 | 390461 | 39046.1 | fail | n/a | n/a |
 | yb173.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005 | 518294576850 kHz | 4.40000 | 5.18295e11 | 385.729 | 87.6656 | fail |  |  |
-| yb174.transition_frequency.6s28d_1d2-6s29s_1s0.half.lehec2018 | 117774.09 MHz | 0.200000 | 117772 | -2.13715 | 10.6858 | fail |  |  |
-| yb174.transition_frequency.6s29d_1d2-6s30s_1s0.half.lehec2018 | 104637.58 MHz | 0.200000 | 104636 | -1.77883 | 8.89414 | fail |  |  |
 | yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016 | 751525987.761 MHz | 0.0600000 | 7.51527e8 | 545.729 | 9095.48 | info | 6688.56 | -2541.72 |
 | yb174.transition_frequency.6s2_1s0-6s6p_1p1.nizamani2010.kleinert2016 | 751526650 MHz | 60.0000 | 7.51527e8 | -116.510 | 1.94183 | pass | -4.35 | -13.58 |
 | yb174.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518294025309216.9 Hz | 2.30000 | 5.18294e14 | 1.25000 | 0.543478 | pass | 146498977.74 | n/a |
-| yb174.transition_frequency.6s30d_1d2-6s31s_1s0.half.lehec2018 | 93459.24 MHz | 0.200000 | 93457.8 | -1.44216 | 7.21079 | fail |  |  |
 | yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025 | -218431 MHz | 1.00000 | -218432 | -0.733824 | 0.733824 | pass | n/a | n/a |
 | yb174.transition_frequency.6s30d_3d2-6s31p_3p2.peper2025 | -54957.4 MHz | 0.100000 | -54957.3 | 0.122633 | 1.22633 | pass | n/a | 1.23 |
-| yb174.transition_frequency.6s31d_1d2-6s32s_1s0.half.lehec2018 | 83840.26 MHz | 0.200000 | 83838.7 | -1.53983 | 7.69915 | fail |  |  |
 | yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025 | -202698.6 MHz | 1.00000 | -202699 | -0.511569 | 0.511569 | pass | n/a | n/a |
-| yb174.transition_frequency.6s32d_1d2-6s33d_1d2.half.lehec2018 | 124498.32 MHz | 0.200000 | 124498 | -0.584083 | 2.92041 | pass |  |  |
-| yb174.transition_frequency.6s32d_1d2-6s33s_1s0.half.lehec2018 | 75504.6 MHz | 0.200000 | 75503.3 | -1.32348 | 6.61739 | fail |  |  |
-| yb174.transition_frequency.6s33d_1d2-6s34d_1d2.half.lehec2018 | 112759.83 MHz | 0.200000 | 112760 | 0.0344531 | 0.172266 | pass |  |  |
-| yb174.transition_frequency.6s33d_1d2-6s34s_1s0.half.lehec2018 | 68241.11 MHz | 0.200000 | 68239.9 | -1.17710 | 5.88548 | fail |  |  |
 | yb174.transition_frequency.6s33d_3d2-6s34p_3p0.peper2025 | -174533.8 MHz | 1.00000 | -174534 | -0.277657 | 0.277657 | pass | n/a | n/a |
-| yb174.transition_frequency.6s34d_1d2-6s35d_1d2.half.lehec2018 | 102451.05 MHz | 0.200000 | 102451 | -0.0586695 | 0.293347 | pass |  |  |
-| yb174.transition_frequency.6s34d_1d2-6s35s_1s0.half.lehec2018 | 61881.2 MHz | 0.200000 | 61880.0 | -1.18575 | 5.92873 | fail |  |  |
 | yb174.transition_frequency.6s34d_3d2-6s35p_3p0.peper2025 | -161992.9 MHz | 1.00000 | -161990 | 3.07495 | 3.07495 | fail | n/a | 3.07 |
 | yb174.transition_frequency.6s34d_3d2-6s36p_3p2.peper2025 | 172078.74 MHz | 0.100000 | 172078 | -0.473594 | 4.73594 | fail | n/a | -4.74 |
-| yb174.transition_frequency.6s34s_1s0-6s35s_1s0.half.lehec2018 | 119119.66 MHz | 0.200000 | 119120 | 0.123104 | 0.615518 | pass |  |  |
-| yb174.transition_frequency.6s35d_1d2-6s36d_1d2.half.lehec2018 | 93360.74 MHz | 0.200000 | 93360.7 | -0.0826405 | 0.413202 | pass |  |  |
-| yb174.transition_frequency.6s35d_1d2-6s36s_1s0.half.lehec2018 | 56288.03 MHz | 0.200000 | 56286.6 | -1.42829 | 7.14147 | fail |  |  |
 | yb174.transition_frequency.6s35d_3d2-6s36p_3p0.peper2025 | -150399.2 MHz | 1.00000 | -150400 | -1.10469 | 1.10469 | pass | n/a | n/a |
 | yb174.transition_frequency.6s35d_3d2-6s37p_3p2.peper2025 | 156685.04 MHz | 0.100000 | 156685 | -0.327332 | 3.27332 | fail | n/a | n/a |
-| yb174.transition_frequency.6s35s_1s0-6s36s_1s0.half.lehec2018 | 108044.35 MHz | 0.200000 | 108044 | 0.0538777 | 0.269389 | pass |  |  |
-| yb174.transition_frequency.6s36d_1d2-6s37d_1d2.half.lehec2018 | 85314.28 MHz | 0.200000 | 85314.3 | 0.00478158 | 0.0239079 | pass |  |  |
-| yb174.transition_frequency.6s36d_1d2-6s37s_1s0.half.lehec2018 | 51348.53 MHz | 0.200000 | 51347.3 | -1.22049 | 6.10247 | fail |  |  |
 | yb174.transition_frequency.6s36d_3d2-6s38p_3p2.peper2025 | 143074.41 MHz | 0.100000 | 143074 | -0.0239709 | 0.239709 | pass | n/a | n/a |
-| yb174.transition_frequency.6s36s_1s0-6s37s_1s0.half.lehec2018 | 98299.99 MHz | 0.200000 | 98299.9 | -0.0404389 | 0.202194 | pass |  |  |
-| yb174.transition_frequency.6s37d_1d2-6s38d_1d2.half.lehec2018 | 78166.6 MHz | 0.200000 | 78166.4 | -0.242488 | 1.21244 | pass |  |  |
-| yb174.transition_frequency.6s37d_1d2-6s38s_1s0.half.lehec2018 | 46970.16 MHz | 0.200000 | 46969.1 | -1.03688 | 5.18438 | fail |  |  |
 | yb174.transition_frequency.6s37d_3d2-6s39p_3p2.peper2025 | 130996.14 MHz | 0.100000 | 130996 | 0.187587 | 1.87587 | pass | n/a | n/a |
-| yb174.transition_frequency.6s37s_1s0-6s38s_1s0.half.lehec2018 | 89692.36 MHz | 0.200000 | 89692.5 | 0.111163 | 0.555817 | pass |  |  |
-| yb174.transition_frequency.6s38d_1d2-6s39d_1d2.half.lehec2018 | 71794.73 MHz | 0.200000 | 71795.0 | 0.250553 | 1.25276 | pass |  |  |
-| yb174.transition_frequency.6s38d_1d2-6s39s_1s0.half.lehec2018 | 43075.55 MHz | 0.200000 | 43074.5 | -1.01561 | 5.07805 | fail |  |  |
 | yb174.transition_frequency.6s38d_3d2-6s40p_3p2.peper2025 | 120240.54 MHz | 0.100000 | 120241 | 0.256649 | 2.56649 | pass | n/a | n/a |
-| yb174.transition_frequency.6s38s_1s0-6s39s_1s0.half.lehec2018 | 82060.74 MHz | 0.200000 | 82060.9 | 0.206245 | 1.03123 | pass |  |  |
 | yb174.transition_frequency.6s39d_1d2-6s40d_1d2.maeda1992 | 132194.9 MHz | 0.800000 | 132195 | 0.196613 | 0.245766 | pass | 0.75 | n/a |
-| yb174.transition_frequency.6s39d_1d2-6s40s_1s0.half.lehec2018 | 39599.77 MHz | 0.200000 | 39598.6 | -1.19858 | 5.99289 | fail |  |  |
-| yb174.transition_frequency.6s39s_1s0-6s40s_1s0.half.lehec2018 | 75270.32 MHz | 0.200000 | 75270.9 | 0.623522 | 3.11761 | fail |  |  |
-| yb174.transition_frequency.6s40d_1d2-6s41s_1s0.maeda1992 | -72974.18 MHz | 0.800000 | -72973.0 | 1.22369 | 1.52962 | pass | -2.16 | n/a |
-| yb174.transition_frequency.6s40d_1d2-6s42p_1p1.lehec2017thesis | 94245.3 MHz | 0.500000 | 94246.5 | 1.18634 | 2.37268 | pass | -4.25 | n/a |
-| yb174.transition_frequency.6s40s_1s0-6s41s_1s0.maeda1992 | 138420.36 MHz | 0.800000 | 138419 | -1.07685 | 1.34606 | pass | -1.62 | -1.21 |
+| yb174.transition_frequency.6s40d_1d2-6s41s_1s0.maeda1992 | -72974.18 MHz | 0.800000 | -72974.3 | -0.0874620 | 0.109327 | pass | -2.16 | n/a |
+| yb174.transition_frequency.6s40d_1d2-6s42p_1p1.lehec2017thesis | 94245.3 MHz | 0.500000 | 94245.2 | -0.0527635 | 0.105527 | pass | -4.25 | n/a |
+| yb174.transition_frequency.6s40s_1s0-6s41s_1s0.maeda1992 | 138420.36 MHz | 0.800000 | 138419 | -0.964208 | 1.20526 | pass | -1.62 | -1.21 |
 | yb174.transition_frequency.6s41d_1d2-6s42d_1d2.maeda1992 | 112780.92 MHz | 0.800000 | 112781 | 0.0434736 | 0.0543420 | pass | -0.81 | n/a |
-| yb174.transition_frequency.6s41d_1d2-6s42s_1s0.maeda1992 | -67385.66 MHz | 0.800000 | -67383.8 | 1.90015 | 2.37519 | pass | -0.50 | n/a |
+| yb174.transition_frequency.6s41d_1d2-6s42s_1s0.maeda1992 | -67385.66 MHz | 0.800000 | -67385.0 | 0.690095 | 0.862619 | pass | -0.50 | n/a |
 | yb174.transition_frequency.6s41d_3d2-6s43p_3p2.peper2025 | 94279.05 MHz | 0.100000 | 94279.6 | 0.585964 | 5.85964 | fail | n/a | n/a |
-| yb174.transition_frequency.6s41s_1s0-6s42s_1s0.maeda1992 | 127563.4 MHz | 0.800000 | 127564 | 0.370109 | 0.462636 | pass | 0.23 | 0.59 |
-| yb174.transition_frequency.6s42d_1d2-6s43s_1s0.half.lehec2018 | 31175.94 MHz | 0.200000 | 31175.3 | -0.620102 | 3.10051 | fail |  |  |
-| yb174.transition_frequency.6s42s_1s0-6s43s_1s0.half.lehec2018 | 58907.08 MHz | 0.200000 | 58907.0 | -0.0382359 | 0.191180 | pass |  |  |
+| yb174.transition_frequency.6s41s_1s0-6s42s_1s0.maeda1992 | 127563.4 MHz | 0.800000 | 127564 | 0.471211 | 0.589014 | pass | 0.23 | 0.59 |
 | yb174.transition_frequency.6s43d_1d2-6s44d_1d2.maeda1992 | 96989.66 MHz | 0.800000 | 96989.4 | -0.248933 | 0.311166 | pass | -0.86 | n/a |
-| yb174.transition_frequency.6s43d_1d2-6s44s_1s0.half.lehec2018 | 28903.64 MHz | 0.200000 | 28903.1 | -0.557661 | 2.78830 | pass |  |  |
 | yb174.transition_frequency.6s43d_3d2-6s45p_3p2.lehec2017thesis | 80998.1 MHz | 0.500000 | 80998.7 | 0.580720 | 1.16144 | pass | n/a | n/a |
-| yb174.transition_frequency.6s43s_1s0-6s44s_1s0.maeda1992 | 109032.84 MHz | 0.800000 | 109033 | 0.124803 | 0.156003 | pass | -0.01 | 0.26 |
-| yb174.transition_frequency.6s44d_1d2-6s45s_1s0.maeda1992 | -53693.84 MHz | 0.800000 | -53692.5 | 1.35958 | 1.69948 | pass | 0.44 | n/a |
-| yb174.transition_frequency.6s44d_1d2-6s46p_1p1.lehec2017thesis | 69537.7 MHz | 0.500000 | 69538.5 | 0.840958 | 1.68192 | pass | -0.01 | n/a |
+| yb174.transition_frequency.6s43s_1s0-6s44s_1s0.maeda1992 | 109032.84 MHz | 0.800000 | 109033 | 0.206923 | 0.258654 | pass | -0.01 | 0.26 |
+| yb174.transition_frequency.6s44d_1d2-6s45s_1s0.maeda1992 | -53693.84 MHz | 0.800000 | -53693.4 | 0.396945 | 0.496181 | pass | 0.44 | n/a |
+| yb174.transition_frequency.6s44d_1d2-6s46p_1p1.lehec2017thesis | 69537.7 MHz | 0.500000 | 69537.6 | -0.103427 | 0.206854 | pass | -0.01 | n/a |
 | yb174.transition_frequency.6s45d_1d2-6s46d_1d2.maeda1992 | 84013.8 MHz | 0.800000 | 84013.5 | -0.278542 | 0.348178 | pass | -0.68 | n/a |
-| yb174.transition_frequency.6s45s_1s0-6s46p_3p1.lehec2017thesis | 80542 MHz | 0.500000 | 80542.0 | -0.0249306 | 0.0498612 | pass | n/a | -0.13 |
-| yb174.transition_frequency.6s45s_1s0-6s46s_1s0.maeda1992 | 93924.12 MHz | 0.800000 | 93923.8 | -0.321402 | 0.401752 | pass | -0.51 | -0.32 |
-| yb174.transition_frequency.6s46d_1d2-6s47s_1s0.maeda1992 | -46566.7 MHz | 0.800000 | -46564.9 | 1.77017 | 2.21271 | pass | 1.52 | n/a |
+| yb174.transition_frequency.6s45s_1s0-6s46p_3p1.lehec2017thesis | 80542 MHz | 0.500000 | 80541.9 | -0.0633728 | 0.126746 | pass | n/a | -0.13 |
+| yb174.transition_frequency.6s45s_1s0-6s46s_1s0.maeda1992 | 93924.12 MHz | 0.800000 | 93923.9 | -0.254024 | 0.317530 | pass | -0.51 | -0.32 |
+| yb174.transition_frequency.6s46d_1d2-6s47s_1s0.maeda1992 | -46566.7 MHz | 0.800000 | -46565.8 | 0.936153 | 1.17019 | pass | 1.52 | n/a |
 | yb174.transition_frequency.6s47d_1d2-6s48d_1d2.maeda1992 | 73253.24 MHz | 0.800000 | 73252.8 | -0.483502 | 0.604377 | pass | -0.79 | n/a |
 | yb174.transition_frequency.6s47d_3d2-6s50p_3p0.peper2025 | 83958.5 MHz | 1.00000 | 83957.9 | -0.619893 | 0.619893 | pass | n/a | n/a |
-| yb174.transition_frequency.6s47s_1s0-6s48s_1s0.maeda1992 | 81481.92 MHz | 0.800000 | 81481.8 | -0.142847 | 0.178559 | pass | -0.24 | -0.11 |
-| yb174.transition_frequency.6s48d_1d2-6s49s_1s0.maeda1992 | -40645.06 MHz | 0.800000 | -40644.4 | 0.707372 | 0.884215 | pass | 0.51 | n/a |
+| yb174.transition_frequency.6s47s_1s0-6s48s_1s0.maeda1992 | 81481.92 MHz | 0.800000 | 81481.8 | -0.0870548 | 0.108818 | pass | -0.24 | -0.11 |
+| yb174.transition_frequency.6s48d_1d2-6s49s_1s0.maeda1992 | -40645.06 MHz | 0.800000 | -40645.1 | -0.0199190 | 0.0248987 | pass | 0.51 | n/a |
 | yb174.transition_frequency.6s48d_3d2-6s50p_3p2.lehec2017thesis | 57136.5 MHz | 0.500000 | 57136.9 | 0.381691 | 0.763383 | pass | n/a | n/a |
 | yb174.transition_frequency.6s49d_1d2-6s50d_1d2.maeda1992 | 64254.32 MHz | 0.800000 | 64253.9 | -0.388618 | 0.485773 | pass | -0.57 | n/a |
-| yb174.transition_frequency.6s49s_1s0-6s50p_1p1.lehec2017thesis | 93411.1 MHz | 0.500000 | 93411.0 | -0.141650 | 0.283300 | pass | 2.15 | -0.30 |
-| yb174.transition_frequency.6s49s_1s0-6s50s_1s0.maeda1992 | 71143.62 MHz | 0.800000 | 71143.5 | -0.102707 | 0.128384 | pass | -0.16 | -0.07 |
+| yb174.transition_frequency.6s49s_1s0-6s50p_1p1.lehec2017thesis | 93411.1 MHz | 0.500000 | 93410.9 | -0.151699 | 0.303397 | pass | 2.15 | -0.30 |
+| yb174.transition_frequency.6s49s_1s0-6s50s_1s0.maeda1992 | 71143.62 MHz | 0.800000 | 71143.6 | -0.0561181 | 0.0701476 | pass | -0.16 | -0.07 |
 | yb174.transition_frequency.6s51d_1d2-6s52d_1d2.maeda1992 | 56670.98 MHz | 0.800000 | 56670.7 | -0.270666 | 0.338332 | pass | -0.37 | n/a |
-| yb174.transition_frequency.6s51s_1s0-6s52s_1s0.maeda1992 | 62482.74 MHz | 0.800000 | 62482.6 | -0.152240 | 0.190300 | pass | -0.20 | -0.14 |
+| yb174.transition_frequency.6s51s_1s0-6s52s_1s0.maeda1992 | 62482.74 MHz | 0.800000 | 62482.6 | -0.113035 | 0.141294 | pass | -0.20 | -0.14 |
 | yb174.transition_frequency.6s52d_3d2-6s55p_3p2.lehec2017thesis | 95241.7 MHz | 0.500000 | 95241.6 | -0.146317 | 0.292635 | pass | n/a | n/a |
-| yb174.transition_frequency.6s52s_1s0-6s53s_1s0.maeda1992 | 58675.66 MHz | 0.800000 | 58675.9 | 0.220938 | 0.276172 | pass | 0.27 | 0.32 |
+| yb174.transition_frequency.6s52s_1s0-6s53s_1s0.maeda1992 | 58675.66 MHz | 0.800000 | 58675.9 | 0.256998 | 0.321248 | pass | 0.27 | 0.32 |
 | yb174.transition_frequency.6s53d_1d2-6s54d_1d2.maeda1992 | 50235.96 MHz | 0.800000 | 50235.3 | -0.626678 | 0.783347 | pass | -0.78 | n/a |
-| yb174.transition_frequency.6s53d_1d2-6s56p_1p1.lehec2017thesis | 86628.3 MHz | 0.500000 | 86628.8 | 0.514063 | 1.02813 | pass | 6.05 | n/a |
-| yb174.transition_frequency.6s53s_1s0-6s55p_3p1.lehec2017thesis | 90699.2 MHz | 0.500000 | 90699.3 | 0.0782125 | 0.156425 | pass | n/a | 98541.31 |
+| yb174.transition_frequency.6s53d_1d2-6s56p_1p1.lehec2017thesis | 86628.3 MHz | 0.500000 | 86628.3 | -0.0128300 | 0.0256601 | pass | 6.05 | n/a |
+| yb174.transition_frequency.6s53s_1s0-6s55p_3p1.lehec2017thesis | 90699.2 MHz | 0.500000 | 90699.3 | 0.119416 | 0.238833 | pass | n/a | 98541.31 |
 | yb174.transition_frequency.6s55d_1d2-6s56d_1d2.maeda1992 | 44739.32 MHz | 0.800000 | 44738.6 | -0.729938 | 0.912423 | pass | -0.89 | n/a |
-| yb174.transition_frequency.6s55d_1d2-6s58p_1p1.lehec2017thesis | 77202.2 MHz | 0.500000 | 77202.8 | 0.555921 | 1.11184 | pass | 6.79 | n/a |
+| yb174.transition_frequency.6s55d_1d2-6s58p_1p1.lehec2017thesis | 77202.2 MHz | 0.500000 | 77202.3 | 0.0811574 | 0.162315 | pass | 6.79 | n/a |
 | yb174.transition_frequency.6s57d_3d2-6s60p_3p2.lehec2017thesis | 71593.1 MHz | 0.500000 | 71592.7 | -0.430419 | 0.860839 | pass | n/a | n/a |
-| yb174.transition_frequency.6s58s_1s0-6s60p_1p1.lehec2017thesis | 92647.5 MHz | 0.500000 | 92647.5 | 0.0155778 | 0.0311556 | pass | 6.39 | 0.01 |
+| yb174.transition_frequency.6s58s_1s0-6s60p_1p1.lehec2017thesis | 92647.5 MHz | 0.500000 | 92647.5 | 0.00626307 | 0.0125261 | pass | 6.39 | 0.01 |
 | yb174.transition_frequency.6s61d_3d2-6s65p_3p2.lehec2017thesis | 87619.3 MHz | 0.500000 | 87618.6 | -0.664646 | 1.32929 | pass | n/a | n/a |
-| yb174.transition_frequency.6s62s_1s0-6s65p_3p1.lehec2017thesis | 82870.6 MHz | 0.500000 | 82870.4 | -0.159504 | 0.319009 | pass | n/a | n/a |
+| yb174.transition_frequency.6s62s_1s0-6s65p_3p1.lehec2017thesis | 82870.6 MHz | 0.500000 | 82870.5 | -0.0956226 | 0.191245 | pass | n/a | n/a |
 | yb174.transition_frequency.6s66d_3d2-6s70p_3p2.lehec2017thesis | 68806.7 MHz | 0.500000 | 68805.9 | -0.791887 | 1.58377 | pass | n/a | n/a |
 | yb174.transition_frequency.6s72d_3d2-6s76p_3p2.lehec2017thesis | 52712 MHz | 0.500000 | 52711.5 | -0.539828 | 1.07966 | pass | n/a | n/a |
 | yb176.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518293078387442.1 Hz | 3.70000 | 5.18293e14 | 2.87500 | 0.777027 | info |  |  |
@@ -826,14 +826,14 @@ N = 94, median r = 1.10827, within 1: 42 (44.7%), within 3: 68 (72.3%), within 1
 | hyperfine_splitting | 6 | 1 | 0 | 1 row | rel 0.0172674 | 0 | 0 | 0 | 1 | 0 | — |
 | ionization_energy | 12 | 3 | 0 |  | rel 3.60803e-9 | 2 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 114 | 75 | 0 | 39 rows | abs 0.914402 MHz | — | — | — | — | — | 0 |
-| level_energy | 181 | 56 | 0 |  | rel 1.75082e-6 | 5 | 7 | 0 | 0 | 0 | — |
+| level_energy | 181 | 56 | 0 |  | rel 1.75225e-6 | 5 | 7 | 0 | 0 | 0 | — |
 | lifetime | 40 | 10 | 0 |  | rel 0.116591 | 0 | 0 | 2 | 2 | 6 | — |
 | magic_wavelength | 14 | 2 | 0 |  | rel 3.70834 | 0 | 0 | 0 | 0 | 2 | — |
 | other:blockade_radius | 1 | 1 | 0 |  | rel 0.187045 | 0 | 0 | 0 | 0 | 1 | — |
 | polarizability | 7 | 3 | 0 |  | rel 0.00587552 | 0 | 0 | 3 | 0 | 0 | — |
 | reduced_e1 | 16 | 6 | 0 |  | rel 0.0331889 | 0 | 0 | 2 | 3 | 1 | — |
-| stark_polarizability | 156 | 156 | 0 |  | rel 0.0333626 | 0 | 0 | 32 | 98 | 26 | — |
-| transition_frequency | 293 | 213 | 10 |  | rel 3.39073e-6 | 24 | 69 | 1 | 0 | 0 | — |
+| stark_polarizability | 156 | 156 | 0 |  | rel 0.0319019 | 0 | 0 | 33 | 97 | 26 | — |
+| transition_frequency | 293 | 213 | 10 |  | rel 1.99346e-6 | 20 | 46 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 33. Unmapped measured rows: 468.
 

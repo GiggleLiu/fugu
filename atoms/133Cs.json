@@ -209,7 +209,17 @@
       "5D5/2": [
         16809.625413,
         "NIST ASD"
-      ]
+      ],
+      "6D3/2": {
+        "value": 8817.646732500001,
+        "uncertainty": 0.001,
+        "source": "J. E. Sansonetti, J. Phys. Chem. Ref. Data 38, 761 (2009), DOI: 10.1063/1.3132702 (Eriksson & Johansson 1964, E_exc = 22588.8210 cm^-1)"
+      },
+      "6D5/2": {
+        "value": 8774.7814325,
+        "uncertainty": 0.001,
+        "source": "J. E. Sansonetti, J. Phys. Chem. Ref. Data 38, 761 (2009), DOI: 10.1063/1.3132702 (Eriksson & Johansson 1964, E_exc = 22631.6863 cm^-1)"
+      }
     }
   },
   "z_net": 1

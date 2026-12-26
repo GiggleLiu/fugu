@@ -1714,7 +1714,7 @@ def mqdt_fit_input(row, sources):
         return False
     source = row.get("source", {})
     _, paper = source_paper(row)
-    table = re.match(r"Table (S\d+)\b", source.get("locator", ""))
+    table = re.match(r"Table (S\d+|[IVXLCDM]+|\d+)\b", source.get("locator", ""))
     return bool(table and not row.get("origin")
                 and table[1] in sources.get(paper, {}).get(row["species"], ()))
 

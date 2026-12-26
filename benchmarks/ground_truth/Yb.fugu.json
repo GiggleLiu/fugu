@@ -3865,7 +3865,7 @@
     "6_3P0"
    ],
    "value": "alpha_scalar_au",
-   "scale": 0.24883184708812656,
+   "scale": 0.24883184675006798,
    "minus": {
     "cmd": [
      "pol",
@@ -3911,7 +3911,7 @@
     "6_3P0"
    ],
    "value": "alpha_scalar_au",
-   "scale": 0.0164877727436,
+   "scale": 0.0164877727212,
    "minus": {
     "cmd": [
      "pol",
@@ -7512,7 +7512,9 @@
     "transition",
     "172Yb",
     "6_1S0",
-    "6_3P0"
+    "6_3P0",
+    "--holdout",
+    "yb172-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -9347,8 +9349,8 @@
   {
    "id": "yb174.transition_frequency.6s28d_1d2-6s29s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s28d_1d2-6s29s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -9358,14 +9360,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s29d_1d2-6s30s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s29d_1d2-6s30s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -9375,8 +9378,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s2_1s0-6s6p_1p1.das2005.kleinert2016",
@@ -9387,7 +9391,9 @@
     "transition",
     "174Yb",
     "6_1S0",
-    "6_1P1"
+    "6_1P1",
+    "--holdout",
+    "yb168.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016,yb170.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016,yb172.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016,yb176.isotope_shift.6s2_1s0-6s6p_1p1.das2005.kleinert2016"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -9405,7 +9411,9 @@
     "transition",
     "174Yb",
     "6_1S0",
-    "6_1P1"
+    "6_1P1",
+    "--holdout",
+    "yb168.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016,yb170.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016,yb172.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016,yb176.isotope_shift.6s2_1s0-6s6p_1p1.kleinert2016"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -9440,7 +9448,9 @@
     "transition",
     "174Yb",
     "6_1S0",
-    "6_3P0"
+    "6_3P0",
+    "--holdout",
+    "yb170-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022,yb171-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022,yb172-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022,yb174-176.isotope_shift.6s2_1s0-6s6p_3p0.ono2022"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -9469,8 +9479,8 @@
   {
    "id": "yb174.transition_frequency.6s30d_1d2-6s31s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s30d_1d2-6s31s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -9480,8 +9490,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s30d_3d2-6s31p_3p0.peper2025",
@@ -9704,8 +9715,8 @@
   {
    "id": "yb174.transition_frequency.6s31d_1d2-6s32s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s31d_1d2-6s32s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -9715,8 +9726,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s31d_3d2-6s32p_3p0.peper2025",
@@ -9808,8 +9820,8 @@
   {
    "id": "yb174.transition_frequency.6s32d_1d2-6s33d_1d2.half.lehec2018",
    "row": "yb174.transition_frequency.6s32d_1d2-6s33d_1d2.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -9819,14 +9831,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s32d_1d2-6s33s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s32d_1d2-6s33s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -9836,8 +9849,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s32s_1s0-6s32p_1p1.peper2025",
@@ -9974,8 +9988,8 @@
   {
    "id": "yb174.transition_frequency.6s33d_1d2-6s34d_1d2.half.lehec2018",
    "row": "yb174.transition_frequency.6s33d_1d2-6s34d_1d2.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -9985,14 +9999,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s33d_1d2-6s34s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s33d_1d2-6s34s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10002,8 +10017,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s33d_3d2-6s34p_3p0.peper2025",
@@ -10095,8 +10111,8 @@
   {
    "id": "yb174.transition_frequency.6s34d_1d2-6s35d_1d2.half.lehec2018",
    "row": "yb174.transition_frequency.6s34d_1d2-6s35d_1d2.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10106,14 +10122,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s34d_1d2-6s35s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s34d_1d2-6s35s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10123,8 +10140,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s34d_3d2-6s35p_3p0.peper2025",
@@ -10215,8 +10233,8 @@
   {
    "id": "yb174.transition_frequency.6s34s_1s0-6s35s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s34s_1s0-6s35s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10226,8 +10244,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s35d_1d2-6s33f_1f3.kuroda2025",
@@ -10320,8 +10339,8 @@
   {
    "id": "yb174.transition_frequency.6s35d_1d2-6s36d_1d2.half.lehec2018",
    "row": "yb174.transition_frequency.6s35d_1d2-6s36d_1d2.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10331,14 +10350,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s35d_1d2-6s36s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s35d_1d2-6s36s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10348,8 +10368,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s35d_3d2-6s36p_3p0.peper2025",
@@ -10440,8 +10461,8 @@
   {
    "id": "yb174.transition_frequency.6s35s_1s0-6s36s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s35s_1s0-6s36s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10451,8 +10472,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s36d_1d2-6s34f_3f2.kuroda2025",
@@ -10501,8 +10523,8 @@
   {
    "id": "yb174.transition_frequency.6s36d_1d2-6s37d_1d2.half.lehec2018",
    "row": "yb174.transition_frequency.6s36d_1d2-6s37d_1d2.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10512,14 +10534,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s36d_1d2-6s37s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s36d_1d2-6s37s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10529,8 +10552,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s36d_3d2-6s38p_3p2.peper2025",
@@ -10578,8 +10602,8 @@
   {
    "id": "yb174.transition_frequency.6s36s_1s0-6s37s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s36s_1s0-6s37s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10589,14 +10613,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s37d_1d2-6s38d_1d2.half.lehec2018",
    "row": "yb174.transition_frequency.6s37d_1d2-6s38d_1d2.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10606,14 +10631,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s37d_1d2-6s38s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s37d_1d2-6s38s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10623,8 +10649,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s37d_3d2-6s39p_3p2.peper2025",
@@ -10672,8 +10699,8 @@
   {
    "id": "yb174.transition_frequency.6s37s_1s0-6s38s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s37s_1s0-6s38s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10683,8 +10710,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025",
@@ -10733,8 +10761,8 @@
   {
    "id": "yb174.transition_frequency.6s38d_1d2-6s39d_1d2.half.lehec2018",
    "row": "yb174.transition_frequency.6s38d_1d2-6s39d_1d2.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10744,14 +10772,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s38d_1d2-6s39s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s38d_1d2-6s39s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10761,8 +10790,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s38d_3d2-6s40p_3p2.peper2025",
@@ -10854,8 +10884,8 @@
   {
    "id": "yb174.transition_frequency.6s38s_1s0-6s39s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s38s_1s0-6s39s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10865,8 +10895,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s39d_1d2-6s40d_1d2.maeda1992",
@@ -10914,8 +10945,8 @@
   {
    "id": "yb174.transition_frequency.6s39d_1d2-6s40s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s39d_1d2-6s40s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -10925,8 +10956,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s39d_3d2-6s37f_1f3.kuroda2025",
@@ -11019,8 +11051,8 @@
   {
    "id": "yb174.transition_frequency.6s39s_1s0-6s40s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s39s_1s0-6s40s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -11030,8 +11062,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s40d_1d2-6s38f_3f3.kuroda2025",
@@ -11645,8 +11678,8 @@
   {
    "id": "yb174.transition_frequency.6s42d_1d2-6s43s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s42d_1d2-6s43s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -11656,8 +11689,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s42d_3d2-6s45p_1p1.peper2025",
@@ -11750,8 +11784,8 @@
   {
    "id": "yb174.transition_frequency.6s42s_1s0-6s43s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s42s_1s0-6s43s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -11761,8 +11795,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s43d_1d2-6s40f_3f3.kuroda2025",
@@ -11898,8 +11933,8 @@
   {
    "id": "yb174.transition_frequency.6s43d_1d2-6s44s_1s0.half.lehec2018",
    "row": "yb174.transition_frequency.6s43d_1d2-6s44s_1s0.half.lehec2018",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the model's parameters come from this paper",
    "cmd": [
     "transition",
     "174Yb",
@@ -11909,8 +11944,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 500.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the model's parameters come from this paper"
   },
   {
    "id": "yb174.transition_frequency.6s43d_3d2-6s45p_3p2.lehec2017thesis",

@@ -804,7 +804,21 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
         Commands::Transition(args) => crate::transition::run(cli, args)?,
         Commands::FitIsotopeShifts { rows } => crate::isotope_fit::run(rows, &cli.holdout)?,
         Commands::Lifetime { species, state, temp } => {
-            let (data, state_str) = resolve_species_and_state(cli, species, state.as_deref())?;
+            let (data, state_str) = match resolve_species_and_state(cli, species, state.as_deref())
+            {
+                Ok(pair) => pair,
+                Err(err)
+                    if cli.ab_initio_z.is_none() && cli.atom_file.is_none() && state.is_some() =>
+                {
+                    let derived = fugu::isotope_fit::IsotopeShiftData::for_species(species)
+                        .and_then(|ds| ds.derive_atom(species).ok());
+                    match derived {
+                        Some((atom, _)) => (atom, state.clone().unwrap()),
+                        None => return Err(err),
+                    }
+                }
+                Err(err) => return Err(err),
+            };
             let sp = parse_field_state("lifetime", &state_str, &data)?;
             let (res, unc) = if data.is_one_valence() {
                 let atom = AlkaliAtom::new_with_cache(data, cache.as_deref())?;

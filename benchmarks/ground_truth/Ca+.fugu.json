@@ -1380,7 +1380,9 @@
     "transition",
     "40Ca+",
     "3D3/2",
-    "4P1/2"
+    "4P1/2",
+    "--holdout",
+    "ca42+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015,ca44+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015,ca48+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
@@ -1617,23 +1619,6 @@
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014",
    "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
-   "cmd": [
-    "transition",
-    "40Ca+",
-    "4S1/2",
-    "4P1/2"
-   ],
-   "value": "frequency_ghz",
-   "sigma": "uncertainty.frequency_ghz_unc",
-   "scale": 1000000.0,
-   "judge": true,
-   "generated": true
-  },
-  {
-   "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
-   "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
    "class": "catalog_input",
    "basis": "this row is the source of a catalog number",
    "cmd": [
@@ -1644,27 +1629,47 @@
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
-   "scale": 1000.0,
+   "scale": 1000000.0,
    "judge": false,
    "generated": true,
    "why_not_judge": "this row is the source of a catalog number"
   },
   {
-   "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017",
-   "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017",
+   "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
+   "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
    "class": "transition_frequency",
    "basis": "fugu CLI model",
    "cmd": [
     "transition",
     "40Ca+",
     "4S1/2",
-    "4P3/2"
+    "4P1/2"
+   ],
+   "value": "frequency_ghz",
+   "sigma": "uncertainty.frequency_ghz_unc",
+   "scale": 1000.0,
+   "judge": true,
+   "generated": true
+  },
+  {
+   "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017",
+   "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "transition",
+    "40Ca+",
+    "4S1/2",
+    "4P3/2",
+    "--holdout",
+    "ca42+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017,ca44+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017,ca48+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017"
    ],
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.wolf2009",

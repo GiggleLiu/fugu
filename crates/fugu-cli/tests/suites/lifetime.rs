@@ -50,3 +50,13 @@ fn test_lifetime_one_valence_includes_computed_photoionization() {
     }
     assert!(result.get("bbr_pi_reason").is_none());
 }
+
+#[test]
+fn test_lifetime_derived_isotope_succeeds() {
+    let result = run_json(&["lifetime", "174Yb+", "6P1/2", "--temp", "0"]);
+    assert_eq!(result["species"], "174Yb+");
+    let tau_us = result["tau_total_us"].as_f64().unwrap();
+    assert!(tau_us.is_finite() && tau_us > 0.0);
+    let channels = result["top_channels"].as_array().unwrap();
+    assert!(!channels.is_empty());
+}
