@@ -363,10 +363,10 @@ N = 11, median r = 1.61992, within 1: 3 (27.3%), within 3: 7 (63.6%), within 10:
 | cs133.polarizability.6s_2s1_2.aminigould2003_steck | 0.09977 h Hz/(V/cm)^2 | 0.000140000 | 0.0995492 | -0.000220824 | 1.57731 | pass | -1.44 | n/a |
 | cs133.polarizability.6s_2s1_2.au.gregoire2015 | 401.2 a0^3 | 0.700000 | 400.066 | -1.13394 | 1.61992 | pass | -1.51 | n/a |
 | cs133.polarizability.6s_2s1_2.gregoire2015 | 59.39 4 pi eps0 Angstrom^3 | 0.0900000 | 59.2837 | -0.106327 | 1.18141 | pass | -1.05 | n/a |
-| cs133.polarizability.7p_2p1_2.domelunksen_toh2014 | 29.5 x10^3 a0^3 | 0.600000 | 30.0699 | 0.569864 | 0.949773 | pass |  |  |
-| cs133.polarizability.7p_2p1_2.toh2014 | 29.66 x10^3 a0^3 | 0.0500000 | 30.0699 | 0.409864 | 8.19727 | fail |  |  |
-| cs133.polarizability.7p_2p3_2.domelunksen_toh2014 | 37.8 x10^3 a0^3 | 0.800000 | 37.8800 | 0.0799891 | 0.0999864 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.toh2014 | 37.28 x10^3 a0^3 | 0.0700000 | 37.8800 | 0.599989 | 8.57127 | fail |  |  |
+| cs133.polarizability.7p_2p1_2.domelunksen_toh2014 | 29.5 x10^3 a0^3 | 0.600000 | 30.0698 | 0.569779 | 0.949631 | pass |  |  |
+| cs133.polarizability.7p_2p1_2.toh2014 | 29.66 x10^3 a0^3 | 0.0500000 | 30.0698 | 0.409779 | 8.19558 | fail |  |  |
+| cs133.polarizability.7p_2p3_2.domelunksen_toh2014 | 37.8 x10^3 a0^3 | 0.800000 | 37.8072 | 0.00718366 | 0.00897958 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.toh2014 | 37.28 x10^3 a0^3 | 0.0700000 | 37.8072 | 0.527184 | 7.53120 | fail |  |  |
 | cs133.polarizability.7s_2s1_2.bennett1999_quirk | 6238 a0^3 | 6.00000 | 6291.47 | 53.4684 | 8.91140 | info | -0.35 | n/a |
 | cs133.polarizability.7s_2s1_2.hoffnagle1981_quirk | 6673 a0^3 | 386.000 | 6291.47 | -381.532 | 0.988424 | pass | -1.13 | n/a |
 | cs133.polarizability.7s_2s1_2.quirk2024 | 6207.9 a0^3 | 2.40000 | 6291.47 | 83.5684 | 34.8202 | fail | n/a | n/a |
@@ -390,18 +390,18 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## tensor_polarizability
 
-N = 4, median r = 0.967962, within 1: 2, within 3: 3, within 10: 4.
+N = 4, median r = 0.925176, within 1: 2, within 3: 3, within 10: 4.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| polarizability | rel 0.0142312 | 0 | 0 | 2 | 1 | 1 | — |
+| polarizability | rel 0.0125514 | 0 | 0 | 2 | 1 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | cs133.polarizability.6p_2p3_2.tensor.tannerwieman1988 | -0.06529 h Hz/(V/cm)^2 | 0.000370000 | -0.0647664 | 0.000523642 | 1.41525 | pass | n/a | n/a |
-| cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014 | -4.42 x10^3 a0^3 | 0.120000 | -4.41851 | 0.00148536 | 0.0123780 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014 | -4.33 x10^3 a0^3 | 0.170000 | -4.41851 | -0.0885146 | 0.520674 | pass |  |  |
-| cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014 | -3.9 x10^3 a0^3 | 0.100000 | -4.41851 | -0.518515 | 5.18515 | fail |  |  |
+| cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014 | -4.42 x10^3 a0^3 | 0.120000 | -4.40397 | 0.0160324 | 0.133604 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014 | -4.33 x10^3 a0^3 | 0.170000 | -4.40397 | -0.0739676 | 0.435103 | pass |  |  |
+| cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014 | -3.9 x10^3 a0^3 | 0.100000 | -4.40397 | -0.503968 | 5.03968 | fail |  |  |
 
 ## transition_frequency
 

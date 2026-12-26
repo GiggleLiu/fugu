@@ -311,15 +311,19 @@
       "quantity": "branching_ratio",
       "unit": "%",
       "judge": true,
-      "status": "no_answer",
+      "status": "fail",
       "reference": 17.0,
       "s_ref": 4.0,
-      "calc": null,
-      "method": [],
+      "calc": 99.95011114313824,
+      "method": [
+        "stored_catalog",
+        "one_electron_model_potential",
+        "angular_algebra"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 82.9501,
+      "r": 20.7375
     },
     {
       "id": "yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020",
@@ -390,15 +394,18 @@
       "quantity": "branching_ratio",
       "unit": "",
       "judge": true,
-      "status": "no_answer",
+      "status": "fail",
       "reference": 0.00501,
       "s_ref": 0.00015,
-      "calc": null,
-      "method": [],
+      "calc": 0.00452193452134208,
+      "method": [
+        "stored_catalog",
+        "one_electron_model_potential"
+      ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": null,
-      "r": null
+      "absolute_miss": 0.000488065,
+      "r": 3.25377
     },
     {
       "id": "yb174+.isotope_shift.2s1_2-2d3_2.yb176.counts2020",

@@ -1,19 +1,19 @@
-19 judged: 1 pass, 16 fail, 2 no answer. 5 shown for information. 64 not yet mapped.
+19 judged: 1 pass, 18 fail, 0 no answer. 5 shown for information. 64 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## branching_ratio
 
-N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
+N = 2, median r = 11.9956, within 1: 0, within 3: 0, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| branching_ratio | rel 2.48842 | 0 | 0 | 0 | 1 | 1 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021 | 17 % | 4.00000 | n/a | n/a | n/a | no_answer |  |  |
-| yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007 | 0.00501 | 0.000150000 | n/a | n/a | n/a | no_answer |  |  |
+| yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021 | 17 % | 4.00000 | 99.9501 | 82.9501 | 20.7375 | fail |  |  |
+| yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007 | 0.00501 | 0.000150000 | 0.00452193 | -0.000488065 | 3.25377 | fail |  |  |
 
 ## hyperfine_constant
 
@@ -85,7 +85,7 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| branching_ratio | 7 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| branching_ratio | 7 | 2 | 0 |  | rel 2.48842 | 0 | 0 | 0 | 1 | 1 | — |
 | hyperfine_constant | 2 | 2 | 0 |  | rel 0.251881 | 0 | 0 | 0 | 0 | 2 | — |
 | hyperfine_splitting | 14 | 7 | 1 | 4 rows | rel 0.00681609 | 0 | 0 | 6 | 0 | 1 | — |
 | isotope_shift | 14 | 8 | 0 | 6 rows | abs 0.00123893 MHz | — | — | — | — | — | 0 |
@@ -109,8 +109,3 @@ Unmapped quantities: 10. Unmapped measured rows: 70.
 - `yb171+.hyperfine_splitting.3d_3_2_1_2.olmschenk2007`. State '3D[3/2]1/2' needs an unambiguous fine-structure J and no resolved F
 - `yb172+.isotope_shift.2s1_2-2d3_2.yb174.counts2020.improved`. combines isotope-pair measurements across holdout groups
 - `yb172+.isotope_shift.2s1_2-2d5_2.yb174.counts2020.improved`. combines isotope-pair measurements across holdout groups
-
-## No answer reasons
-
-- `yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021`. Error: unknown species '172Yb+'; available built-in isotopes: 1H, 6Li, 7Li, 23Na, 39K, 40K, 41K, 85Rb, 87Rb, 133Cs, 223Fr, 24Mg, 40Ca, 84Sr, 86Sr, 87Sr, 88Sr, 138Ba, 171Yb, 172Yb, 173Yb, 174Yb, 9Be+, 24Mg+, 40Ca+, 88Sr+, 138Ba+, 171Yb+
-- `yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007`. Error: unknown species '174Yb+'; available built-in isotopes: 1H, 6Li, 7Li, 23Na, 39K, 40K, 41K, 85Rb, 87Rb, 133Cs, 223Fr, 24Mg, 40Ca, 84Sr, 86Sr, 87Sr, 88Sr, 138Ba, 171Yb, 172Yb, 173Yb, 174Yb, 9Be+, 24Mg+, 40Ca+, 88Sr+, 138Ba+, 171Yb+

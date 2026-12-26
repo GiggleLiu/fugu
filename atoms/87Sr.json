@@ -19,10 +19,10 @@
     "source": "NIST / Steck"
   },
   "Ip_cm": {
-    "value": 45932.2002,
+    "value": 45932.196362,
     "unit": "cm^-1",
     "uncertainty": 0.001,
-    "source": "Hummel et al., PRA 110, 042821 (2024) [arXiv:2408.00195]"
+    "source": "Couturier et al., PRA 99, 022503 (2019) 88Sr Ip (45932.200236 cm^-1) shifted by -0.003874 cm^-1 (-116.1 MHz) from Beigang et al., Opt. Commun. 42, 19 (1982) [Eion(87Sr, F=4)=45932.2861 cm^-1 minus +0.091774 cm^-1 87Sr+ F=4 offset, relative to Eion(88Sr)=45932.1982 cm^-1]"
   },
   "R_mu_cm": {
     "value": 109736.62300565027,
@@ -45,7 +45,7 @@
     "source": "Hummel et al., PRA 110, 042821 (2024) [arXiv:2408.00195]"
   },
   "excited_core_thresholds_cm": {
-    "5s_1/2": 45932.2002,
+    "5s_1/2": 45932.196362,
     "4d_3/2": 60488.09,
     "4d_5/2": 60768.43,
     "5p_1/2": 69647.4,

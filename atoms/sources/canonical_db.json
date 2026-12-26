@@ -2090,7 +2090,17 @@
           "5D5/2": [
             16809.625413,
             "NIST ASD"
-          ]
+          ],
+          "6D3/2": {
+            "value": 8817.646732500001,
+            "uncertainty": 0.001,
+            "source": "J. E. Sansonetti, J. Phys. Chem. Ref. Data 38, 761 (2009), DOI: 10.1063/1.3132702 (Eriksson & Johansson 1964, E_exc = 22588.8210 cm^-1)"
+          },
+          "6D5/2": {
+            "value": 8774.7814325,
+            "uncertainty": 0.001,
+            "source": "J. E. Sansonetti, J. Phys. Chem. Ref. Data 38, 761 (2009), DOI: 10.1063/1.3132702 (Eriksson & Johansson 1964, E_exc = 22631.6863 cm^-1)"
+          }
         }
       },
       "z_net": 1
@@ -4662,10 +4672,10 @@
         "source": "NIST / Steck"
       },
       "Ip_cm": {
-        "value": 45932.2002,
+        "value": 45932.196362,
         "unit": "cm^-1",
         "uncertainty": 0.001,
-        "source": "Hummel et al., PRA 110, 042821 (2024) [arXiv:2408.00195]"
+        "source": "Couturier et al., PRA 99, 022503 (2019) 88Sr Ip (45932.200236 cm^-1) shifted by -0.003874 cm^-1 (-116.1 MHz) from Beigang et al., Opt. Commun. 42, 19 (1982) [Eion(87Sr, F=4)=45932.2861 cm^-1 minus +0.091774 cm^-1 87Sr+ F=4 offset, relative to Eion(88Sr)=45932.1982 cm^-1]"
       },
       "R_mu_cm": {
         "value": 109736.62300565027,
@@ -4688,7 +4698,7 @@
         "source": "Hummel et al., PRA 110, 042821 (2024) [arXiv:2408.00195]"
       },
       "excited_core_thresholds_cm": {
-        "5s_1/2": 45932.2002,
+        "5s_1/2": 45932.196362,
         "4d_3/2": 60488.09,
         "4d_5/2": 60768.43,
         "5p_1/2": 69647.4,
@@ -10667,24 +10677,32 @@
             "NIST ASD Ca II"
           ],
           "4P1/2": {
-            "value": 70560.35013194515,
-            "uncertainty": 0.05000003215557628,
-            "source": "Wolf et al., Phys. Rev. A 78, 032511 (2008)",
-            "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008"
+            "value": 70560.35014208549,
+            "uncertainty": 0.05000000008616362,
+            "source": "Wan et al., Nat. Commun. 5, 4096 (2014)",
+            "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014"
           },
-          "4P3/2": [
-            70337.47,
-            "NIST ASD Ca II"
-          ],
-          "3D3/2": [
-            82101.68,
-            "NIST ASD Ca II"
-          ],
+          "4P3/2": {
+            "value": 70337.4543843143,
+            "uncertainty": 0.050000000092138557,
+            "source": "Shi et al., Appl. Phys. B (2017), DOI 10.1007/s00340-016-6572-z",
+            "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017"
+          },
+          "3D3/2": {
+            "value": 82101.67567940551,
+            "uncertainty": 0.05,
+            "source": "Zhang et al., Metrologia 60, 035004 (2023) 4S1/2-3D5/2 minus C. Solaro et al., Phys. Rev. Lett. 120, 253601 (2018), DOI: 10.1103/PhysRevLett.120.253601 3D3/2-3D5/2 (E_exc = 409222530.754866 MHz = 13650.194320561 cm^-1)"
+          },
           "3D5/2": {
             "value": 82040.98038928137,
             "uncertainty": 0.05,
             "source": "Zhang et al., Metrologia 60, 035004 (2023)",
             "row": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.zhang2023"
+          },
+          "5P3/2": {
+            "value": 35140.58,
+            "uncertainty": 0.05,
+            "source": "NIST Handbook Table 6 / Sugar & Corliss, JPCRD 14 Suppl. 2 (1985) (E_exc = 60611.29 cm^-1)"
           }
         }
       }

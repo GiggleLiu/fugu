@@ -4787,7 +4787,7 @@
       "status": "pass",
       "reference": 29.5,
       "s_ref": 0.6,
-      "calc": 30.06986355985694,
+      "calc": 30.069778807203438,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4796,9 +4796,9 @@
         "sum_over_states"
       ],
       "s_calc": 0.180419,
-      "pull": 0.909542,
-      "absolute_miss": 0.569864,
-      "r": 0.949773
+      "pull": 0.909407,
+      "absolute_miss": 0.569779,
+      "r": 0.949631
     },
     {
       "id": "cs133.polarizability.7p_2p1_2.toh2014",
@@ -4811,7 +4811,7 @@
       "status": "fail",
       "reference": 29.66,
       "s_ref": 0.05,
-      "calc": 30.06986355985694,
+      "calc": 30.069778807203438,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4820,9 +4820,9 @@
         "sum_over_states"
       ],
       "s_calc": 0.180419,
-      "pull": 2.18922,
-      "absolute_miss": 0.409864,
-      "r": 8.19727
+      "pull": 2.18877,
+      "absolute_miss": 0.409779,
+      "r": 8.19558
     },
     {
       "id": "cs133.polarizability.7p_2p3_2.domelunksen_toh2014",
@@ -4835,7 +4835,7 @@
       "status": "pass",
       "reference": 37.8,
       "s_ref": 0.8,
-      "calc": 37.87998913524444,
+      "calc": 37.80718366437415,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4843,10 +4843,10 @@
         "matched_radial",
         "sum_over_states"
       ],
-      "s_calc": 0.22728,
-      "pull": 0.0961802,
-      "absolute_miss": 0.0799891,
-      "r": 0.0999864
+      "s_calc": 0.226843,
+      "pull": 0.00863899,
+      "absolute_miss": 0.00718366,
+      "r": 0.00897958
     },
     {
       "id": "cs133.polarizability.7p_2p3_2.tensor.domelunksen_toh2014",
@@ -4859,7 +4859,7 @@
       "status": "pass",
       "reference": -4.42,
       "s_ref": 0.12,
-      "calc": -4.418514638906832,
+      "calc": -4.403967576701272,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4869,8 +4869,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.00148536,
-      "r": 0.012378
+      "absolute_miss": 0.0160324,
+      "r": 0.133604
     },
     {
       "id": "cs133.polarizability.7p_2p3_2.tensor.khadjavi_toh2014",
@@ -4883,7 +4883,7 @@
       "status": "pass",
       "reference": -4.33,
       "s_ref": 0.17,
-      "calc": -4.418514638906832,
+      "calc": -4.403967576701272,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4893,8 +4893,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0885146,
-      "r": 0.520674
+      "absolute_miss": 0.0739676,
+      "r": 0.435103
     },
     {
       "id": "cs133.polarizability.7p_2p3_2.tensor.khvostenko_toh2014",
@@ -4907,7 +4907,7 @@
       "status": "fail",
       "reference": -3.9,
       "s_ref": 0.1,
-      "calc": -4.418514638906832,
+      "calc": -4.403967576701272,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4917,8 +4917,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.518515,
-      "r": 5.18515
+      "absolute_miss": 0.503968,
+      "r": 5.03968
     },
     {
       "id": "cs133.polarizability.7p_2p3_2.toh2014",
@@ -4931,7 +4931,7 @@
       "status": "fail",
       "reference": 37.28,
       "s_ref": 0.07,
-      "calc": 37.87998913524444,
+      "calc": 37.80718366437415,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect",
@@ -4939,10 +4939,10 @@
         "matched_radial",
         "sum_over_states"
       ],
-      "s_calc": 0.22728,
-      "pull": 2.52292,
-      "absolute_miss": 0.599989,
-      "r": 8.57127
+      "s_calc": 0.226843,
+      "pull": 2.22067,
+      "absolute_miss": 0.527184,
+      "r": 7.5312
     },
     {
       "id": "cs133.polarizability.7s_2s1_2.bennett1999_quirk",

@@ -195,7 +195,7 @@
 <text x="683" y="411" text-anchor="end">3 / 9</text>
 <text x="51" y="443" text-anchor="end" font-weight="bold">Ca+</text>
 <rect x="63" y="425" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Levels · 0/35</title></rect>
-<rect x="95" y="425" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Transitions · 7/13</title></rect>
+<rect x="95" y="425" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Transitions · 11/12</title></rect>
 <rect x="127" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Intervals · No checks</title></rect>
 <rect x="159" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Ionization · No checks</title></rect>
 <rect x="191" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Defects · No checks</title></rect>
@@ -211,7 +211,7 @@
 <rect x="511" y="425" width="25" height="25" rx="4" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · HFS splitting · 0/1</title></rect>
 <rect x="543" y="425" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Isotope shifts · 7/11</title></rect>
 <rect x="575" y="425" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca+ · Pairs · No checks</title></rect>
-<text x="683" y="443" text-anchor="end">35 / 101</text>
+<text x="683" y="443" text-anchor="end">39 / 100</text>
 <text x="51" y="475" text-anchor="end" font-weight="bold">Sr+</text>
 <rect x="63" y="457" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Levels · No checks</title></rect>
 <rect x="95" y="457" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Sr+ · Transitions · 8/13</title></rect>
@@ -309,9 +309,9 @@
 <rect x="575" y="597" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ca · Pairs · No checks</title></rect>
 <text x="683" y="615" text-anchor="end">7 / 24</text>
 <text x="51" y="647" text-anchor="end" font-weight="bold">Sr</text>
-<rect x="63" y="629" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr · Levels · 91/99</title></rect>
+<rect x="63" y="629" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr · Levels · 92/99</title></rect>
 <rect x="95" y="629" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr · Transitions · 14/32</title></rect>
-<rect x="127" y="629" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Sr · Intervals · 35/47</title></rect>
+<rect x="127" y="629" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Sr · Intervals · 36/47</title></rect>
 <rect x="159" y="629" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr · Ionization · 1/1</title></rect>
 <rect x="191" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · Defects · No checks</title></rect>
 <rect x="223" y="629" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr · Lifetimes · 6/11</title></rect>
@@ -324,9 +324,9 @@
 <rect x="447" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · g factors · No checks</title></rect>
 <rect x="479" y="629" width="25" height="25" rx="4" fill="#c9ebe6" stroke="#163b37" stroke-opacity=".16"><title>Sr · HFS A/B · 1/8</title></rect>
 <rect x="511" y="629" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Sr · HFS splitting · No checks</title></rect>
-<rect x="543" y="629" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr · Isotope shifts · 14/39</title></rect>
+<rect x="543" y="629" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Sr · Isotope shifts · 17/39</title></rect>
 <rect x="575" y="629" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Sr · Pairs · 1/1</title></rect>
-<text x="683" y="647" text-anchor="end">188 / 288</text>
+<text x="683" y="647" text-anchor="end">193 / 288</text>
 <text x="51" y="679" text-anchor="end" font-weight="bold">Ba</text>
 <rect x="63" y="661" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Ba · Levels · No checks</title></rect>
 <rect x="95" y="661" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Ba · Transitions · 1/1</title></rect>
@@ -348,7 +348,7 @@
 <text x="683" y="679" text-anchor="end">38 / 42</text>
 <text x="51" y="711" text-anchor="end" font-weight="bold">Yb</text>
 <rect x="63" y="693" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Yb · Levels · 12/12</title></rect>
-<rect x="95" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Transitions · 68/94</title></rect>
+<rect x="95" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Transitions · 53/66</title></rect>
 <rect x="127" y="693" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb · Intervals · No checks</title></rect>
 <rect x="159" y="693" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Yb · Ionization · 1/2</title></rect>
 <rect x="191" y="693" width="25" height="25" rx="4" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"><title>Yb · Defects · No checks</title></rect>
@@ -364,8 +364,8 @@
 <rect x="511" y="693" width="25" height="25" rx="4" fill="#075e54" stroke="#163b37" stroke-opacity=".16"><title>Yb · HFS splitting · 1/1</title></rect>
 <rect x="543" y="693" width="25" height="25" rx="4" fill="#80c5bc" stroke="#163b37" stroke-opacity=".16"><title>Yb · Isotope shifts · 35/71</title></rect>
 <rect x="575" y="693" width="25" height="25" rx="4" fill="#36968d" stroke="#163b37" stroke-opacity=".16"><title>Yb · Pairs · 2/3</title></rect>
-<text x="683" y="711" text-anchor="end">337 / 476</text>
-<text x="18" y="770" font-weight="bold">1,429 / 2,529 within 3σ</text>
+<text x="683" y="711" text-anchor="end">322 / 448</text>
+<text x="18" y="770" font-weight="bold">1,423 / 2,500 within 3σ</text>
 <rect x="201" y="755" width="18" height="18" rx="3" fill="#ffffff" stroke="#163b37" stroke-opacity=".16"/>
 <text x="225" y="769" font-size="14">No checks</text>
 <rect x="323" y="755" width="18" height="18" rx="3" fill="#f4ced8" stroke="#163b37" stroke-opacity=".16"/>

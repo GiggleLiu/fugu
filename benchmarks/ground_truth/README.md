@@ -390,6 +390,16 @@ The primary microwave measurements of `Dyubko et al., Phys. Rev. A 52, 514 (1995
 bracketed `11D–19D` entries in `Sansonetti 2008` Table 2 match a flat `δ₂ = 0`. The frozen
 `Na.json` reference is kept unchanged.
 
+Two `Yb+` `no_answer` rows moved into `fail` once `Commands::Lifetime` gained a scoped
+`IsotopeShiftData::derive_atom` fallback (without altering `load_species` or transition
+isotope-shift provenance): `yb174+.branching_ratio.2p1_2-2d3_2.olmschenk2007` (`9.74%`
+residual, `r = 3.25`, open-`4f` mixing) and
+`yb172+.branching_ratio.2d5_2-2s1_2.taylor1997.via_tan2021` (`99.95%` vs `17(4)%`,
+`r = 20.7`, omitted `4f^13 6s^2 2F7/2` decay branch). One `Yb` row
+(`yb172.transition_frequency.6s2_1s0-6s6p_3p0.ono2022`, `r = 3330.7`) entered `fail` after
+regenerating `Yb.fugu.json` added the same-paper `--holdout` on
+`yb172-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022`.
+
 The catalog energy build records its inputs in `atoms/sources/energy_provenance.json`.
 The mapper scores each cited input, explicitly identified quotations of
 ported or base catalog anchor measurements, and derived two-level intervals whose two catalog anchor

@@ -1,4 +1,4 @@
-288 judged: 188 pass, 96 fail, 4 no answer. 34 shown for information. 246 not yet mapped.
+288 judged: 193 pass, 94 fail, 1 no answer. 34 shown for information. 246 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -148,11 +148,11 @@ N = 8, median r = 455.740, within 1: 1, within 3: 1, within 10: 2.
 
 ## isotope_shift
 
-N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10: 20 (57.1%).
+N = 38, median r = 4.57816, within 1: 8 (21.1%), within 3: 17 (44.7%), within 10: 23 (60.5%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 7.09074 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 5.31735 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -161,7 +161,7 @@ N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10
 | sr84.isotope_shift.5s2_1s0-5s5p_1p1 | -275 MHz | 3.00000 | -271.108 | 3.89228 | 1.29743 | pass |  |  |
 | sr84.isotope_shift.5s2_1s0-5s5p_3p0 | -349.656 MHz | 0.0100000 | -349.324 | 0.332429 | 33.2429 | fail |  |  |
 | sr84.isotope_shift.5s2_1s0-5s5p_3p1 | -351.496 MHz | 0.00500000 | -351.848 | -0.351785 | 70.3571 | fail |  |  |
-| sr84.isotope_shift.5s4d_1d2-5s8p_1p1 | -344.8 MHz | 6.60000 | n/a | n/a | n/a | no_answer |  |  |
+| sr84.isotope_shift.5s4d_1d2-5s8p_1p1 | -344.8 MHz | 6.60000 | -340.966 | 3.83428 | 0.580952 | pass |  |  |
 | sr84.isotope_shift.5s5p_3p0-5s6d_3d1 | 91.052 MHz | 0.0350000 | 118.973 | 27.9210 | 797.744 | fail |  |  |
 | sr84.isotope_shift.5s5p_3p2-5s4d_3d2 | 600 MHz | 50.0000 | 572.906 | -27.0941 | 0.541881 | pass |  |  |
 | sr84.isotope_shift.5s5p_3p2-5s5d_3d1 | 94 MHz | 0.200000 | 87.8611 | -6.13891 | 30.6945 | fail |  |  |
@@ -173,7 +173,7 @@ N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10
 | sr86.isotope_shift.5s2_1s0-5s5p_1p1 | -126 MHz | 2.00000 | -127.573 | -1.57290 | 0.786448 | pass |  |  |
 | sr86.isotope_shift.5s2_1s0-5s5p_3p0 | -162.939 MHz | 0.0110000 | -163.073 | -0.134401 | 12.2183 | fail |  |  |
 | sr86.isotope_shift.5s2_1s0-5s5p_3p1 | -163.8174 MHz | 0.000200000 | -163.676 | 0.141697 | 708.483 | fail |  |  |
-| sr86.isotope_shift.5s4d_1d2-5s8p_1p1 | -167 MHz | 6.60000 | n/a | n/a | n/a | no_answer |  |  |
+| sr86.isotope_shift.5s4d_1d2-5s8p_1p1 | -167 MHz | 6.60000 | -168.549 | -1.54946 | 0.234767 | pass |  |  |
 | sr86.isotope_shift.5s5p_3p0-5s6d_3d1 | 54.6 MHz | 0.0330000 | 43.3167 | -11.2833 | 341.918 | fail |  |  |
 | sr86.isotope_shift.5s5p_3p2-5s4d_3d2 | 270 MHz | 40.0000 | 280.949 | 10.9489 | 0.273723 | pass |  |  |
 | sr86.isotope_shift.5s5p_3p2-5s5d_3d1 | 48.8 MHz | 0.200000 | 51.2808 | 2.48077 | 12.4039 | fail |  |  |
@@ -185,7 +185,7 @@ N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10
 | sr87.isotope_shift.5s2_1s0-5s5p_1p1 | -47 MHz | 2.00000 | -42.5042 | 4.49580 | 2.24790 | pass |  |  |
 | sr87.isotope_shift.5s2_1s0-5s5p_3p0 | -62.188134004 MHz | 1.00000e-8 | -61.8005 | 0.387638 | 3.87638e7 | fail |  |  |
 | sr87.isotope_shift.5s2_1s0-5s5p_3p1 | -62.186 MHz | 0.0120000 | -62.5871 | -0.401095 | 33.4246 | fail |  |  |
-| sr87.isotope_shift.5s4d_1d2-5s8p_1p1 | -83.5 MHz | 16.4000 | n/a | n/a | n/a | no_answer |  |  |
+| sr87.isotope_shift.5s4d_1d2-5s8p_1p1 | -83.5 MHz | 16.4000 | -79.0712 | 4.42880 | 0.270049 | pass |  |  |
 | sr87.isotope_shift.5s5p_3p0-5s6s_3s1 | 7.29 MHz | 0.300000 | 6.55268 | -0.737318 | 2.45773 | pass |  |  |
 | sr87.isotope_shift.5s5p_3p1-5s6s_3s1 | 7.29 MHz | 0.300000 | 6.63549 | -0.654510 | 2.18170 | pass |  |  |
 | sr87.isotope_shift.5s5p_3p2-5s4d_3d2 | 110 MHz | 30.0000 | 78.7049 | -31.2951 | 1.04317 | pass |  |  |
@@ -199,157 +199,157 @@ N = 35, median r = 5.29934, within 1: 5 (14.3%), within 3: 14 (40.0%), within 10
 
 ## level_energy
 
-N = 85, median r = 1.95044, within 1: 0 (0.0%), within 3: 84 (98.8%), within 10: 85 (100.0%).
+N = 85, median r = 0.236564, within 1: 85 (100.0%), within 3: 85 (100.0%), within 10: 85 (100.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| level_energy | rel 9.14669e-8 | 85 | 0 | 0 | 0 | 0 | — |
+| level_energy | rel 1.08385e-8 | 85 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr87.level_energy.5s30s_3s1_f11_2.ding2018 | 45777.3637 cm^-1 | 0.00200000 | 45777.4 | 0.00422672 | 2.11336 | pass |  |  |
-| sr87.level_energy.5s31s_3s1_f11_2.ding2018 | 45788.3644 cm^-1 | 0.00210000 | 45788.4 | 0.00388138 | 1.84828 | pass |  |  |
-| sr87.level_energy.5s32s_3s1_f11_2.ding2018 | 45798.2325 cm^-1 | 0.00220000 | 45798.2 | 0.00357818 | 1.62645 | pass |  |  |
-| sr87.level_energy.5s33s_3s1_f11_2.ding2018 | 45807.1179 cm^-1 | 0.00190000 | 45807.1 | 0.00372347 | 1.95972 | pass |  |  |
-| sr87.level_energy.5s34s_3s1_f11_2.ding2018 | 45815.1469 cm^-1 | 0.00210000 | 45815.2 | 0.00419057 | 1.99551 | pass |  |  |
-| sr87.level_energy.5s35s_3s1_f11_2.ding2018 | 45822.4253 cm^-1 | 0.00210000 | 45822.4 | 0.00572465 | 2.72602 | pass |  |  |
-| sr87.level_energy.5s36s_3s1_f11_2.ding2018 | 45829.0469 cm^-1 | 0.00200000 | 45829.1 | 0.00499625 | 2.49812 | pass |  |  |
-| sr87.level_energy.5s37s_3s1_f11_2.ding2018 | 45835.0865 cm^-1 | 0.00210000 | 45835.1 | 0.00442617 | 2.10770 | pass |  |  |
-| sr87.level_energy.5s38s_3s1_f11_2.ding2018 | 45840.6098 cm^-1 | 0.00140000 | 45840.6 | 0.00454775 | 3.24839 | fail |  |  |
-| sr87.level_energy.5s39s_3s1_f11_2.ding2018 | 45845.6759 cm^-1 | 0.00220000 | 45845.7 | 0.00333088 | 1.51403 | pass |  |  |
-| sr87.level_energy.5s40s_1s0_f9_2.ding2018 | 45850.8762 cm^-1 | 0.00210000 | 45850.9 | 0.00272567 | 1.29794 | pass |  |  |
-| sr87.level_energy.5s40s_3s1_f11_2.ding2018 | 45850.3308 cm^-1 | 0.00150000 | 45850.3 | 0.00416238 | 2.77492 | pass |  |  |
-| sr87.level_energy.5s40s_3s1_f7_2.ding2018 | 45850.4974 cm^-1 | 0.00210000 | 45850.5 | 0.00442643 | 2.10782 | pass |  |  |
-| sr87.level_energy.5s40s_3s1_f9_2.ding2018 | 45850.4078 cm^-1 | 0.00210000 | 45850.4 | 0.00422243 | 2.01068 | pass |  |  |
-| sr87.level_energy.5s42s_3s1_f11_2.ding2018 | 45858.5807 cm^-1 | 0.00210000 | 45858.6 | 0.00443800 | 2.11333 | pass |  |  |
-| sr87.level_energy.5s43s_3s1_f11_2.ding2018 | 45862.2455 cm^-1 | 0.00200000 | 45862.2 | 0.00428034 | 2.14017 | pass |  |  |
-| sr87.level_energy.5s44s_3s1_f11_2.ding2018 | 45865.6435 cm^-1 | 0.00210000 | 45865.6 | 0.00366693 | 1.74616 | pass |  |  |
-| sr87.level_energy.5s45s_3s1_f11_2.ding2018 | 45868.7988 cm^-1 | 0.00150000 | 45868.8 | 0.00386754 | 2.57836 | pass |  |  |
-| sr87.level_energy.5s49s_3s1_f11_2.ding2018 | 45879.414 cm^-1 | 0.00190000 | 45879.4 | 0.00425938 | 2.24178 | pass |  |  |
-| sr87.level_energy.5s50d_3d1_f11_2.ding2018 | 45883.2972 cm^-1 | 0.00210000 | 45883.3 | 0.00280297 | 1.33475 | pass |  |  |
-| sr87.level_energy.5s50d_3d1_f7_2.ding2018 | 45883.144 cm^-1 | 0.00220000 | 45883.1 | 0.00330985 | 1.50448 | pass |  |  |
-| sr87.level_energy.5s50d_3d1_f9_2.ding2018 | 45883.1538 cm^-1 | 0.00220000 | 45883.2 | 0.00341910 | 1.55414 | pass |  |  |
-| sr87.level_energy.5s50d_3d2_f11_2.ding2018 | 45883.1685 cm^-1 | 0.00220000 | 45883.2 | 0.00343879 | 1.56309 | pass |  |  |
-| sr87.level_energy.5s50d_3d2_f7_2.ding2018 | 45883.2882 cm^-1 | 0.00210000 | 45883.3 | 0.00301097 | 1.43380 | pass |  |  |
-| sr87.level_energy.5s50d_3d2_f9_2.ding2018 | 45883.2922 cm^-1 | 0.00210000 | 45883.3 | 0.00288531 | 1.37396 | pass |  |  |
-| sr87.level_energy.5s50d_3d3_f11_2.ding2018 | 45883.3849 cm^-1 | 0.00220000 | 45883.4 | 0.00256416 | 1.16553 | pass |  |  |
-| sr87.level_energy.5s50d_3d3_f7_2.ding2018 | 45883.4374 cm^-1 | 0.00220000 | 45883.4 | 0.00241739 | 1.09881 | pass |  |  |
-| sr87.level_energy.5s50d_3d3_f9_2.ding2018 | 45883.4146 cm^-1 | 0.00220000 | 45883.4 | 0.00250703 | 1.13956 | pass |  |  |
-| sr87.level_energy.5s50s_3s1_f11_2.ding2018 | 45881.651 cm^-1 | 0.00210000 | 45881.7 | 0.00372100 | 1.77191 | pass |  |  |
-| sr87.level_energy.5s50s_3s1_f9_2.ding2018 | 45881.7138 cm^-1 | 0.00220000 | 45881.7 | 0.00401162 | 1.82346 | pass |  |  |
-| sr87.level_energy.5s55s_3s1_f11_2.ding2018 | 45890.9526 cm^-1 | 0.00200000 | 45891.0 | 0.00438802 | 2.19401 | pass |  |  |
-| sr87.level_energy.5s60d_3d1_f11_2.ding2018 | 45898.9223 cm^-1 | 0.00220000 | 45898.9 | 0.00330379 | 1.50172 | pass |  |  |
-| sr87.level_energy.5s60d_3d1_f7_2.ding2018 | 45898.7367 cm^-1 | 0.00210000 | 45898.7 | 0.00389675 | 1.85560 | pass |  |  |
-| sr87.level_energy.5s60d_3d1_f9_2.ding2018 | 45898.7428 cm^-1 | 0.00210000 | 45898.7 | 0.00372605 | 1.77431 | pass |  |  |
-| sr87.level_energy.5s60d_3d2_f11_2.ding2018 | 45898.7521 cm^-1 | 0.00210000 | 45898.8 | 0.00340978 | 1.62370 | pass |  |  |
-| sr87.level_energy.5s60d_3d2_f7_2.ding2018 | 45898.8568 cm^-1 | 0.00220000 | 45898.9 | 0.00385383 | 1.75174 | pass |  |  |
-| sr87.level_energy.5s60d_3d2_f9_2.ding2018 | 45898.8594 cm^-1 | 0.00220000 | 45898.9 | 0.00372315 | 1.69234 | pass |  |  |
-| sr87.level_energy.5s60d_3d3_f11_2.ding2018 | 45898.8618 cm^-1 | 0.00220000 | 45898.9 | 0.00333704 | 1.51684 | pass |  |  |
-| sr87.level_energy.5s60d_3d3_f7_2.ding2018 | 45898.9608 cm^-1 | 0.00220000 | 45899.0 | 0.00244583 | 1.11174 | pass |  |  |
-| sr87.level_energy.5s60d_3d3_f9_2.ding2018 | 45898.9432 cm^-1 | 0.00220000 | 45898.9 | 0.00278729 | 1.26695 | pass |  |  |
-| sr87.level_energy.5s60s_1s0_f9_2.ding2018 | 45898.1444 cm^-1 | 0.00220000 | 45898.1 | 0.00356871 | 1.62214 | pass |  |  |
-| sr87.level_energy.5s60s_3s1_f11_2.ding2018 | 45897.9014 cm^-1 | 0.00190000 | 45897.9 | 0.00445627 | 2.34541 | pass |  |  |
-| sr87.level_energy.5s60s_3s1_f7_2.ding2018 | 45898.0688 cm^-1 | 0.00210000 | 45898.1 | 0.00391813 | 1.86578 | pass |  |  |
-| sr87.level_energy.5s65s_3s1_f11_2.ding2018 | 45903.2294 cm^-1 | 0.00190000 | 45903.2 | 0.00368171 | 1.93774 | pass |  |  |
-| sr87.level_energy.5s72s_1s0_f9_2.ding2018 | 45909.0252 cm^-1 | 0.00200000 | 45909.0 | 0.00466625 | 2.33312 | pass |  |  |
-| sr87.level_energy.5s72s_3s1_f11_2.ding2018 | 45908.8216 cm^-1 | 0.00220000 | 45908.8 | 0.00474122 | 2.15510 | pass |  |  |
-| sr87.level_energy.5s72s_3s1_f9_2.ding2018 | 45908.8546 cm^-1 | 0.00210000 | 45908.9 | 0.00403615 | 1.92198 | pass |  |  |
-| sr87.level_energy.5s74s_1s0_f9_2.ding2018 | 45910.323 cm^-1 | 0.00210000 | 45910.3 | 0.00399946 | 1.90450 | pass |  |  |
-| sr87.level_energy.5s74s_3s1_f11_2.ding2018 | 45910.1236 cm^-1 | 0.00220000 | 45910.1 | 0.00355940 | 1.61791 | pass |  |  |
-| sr87.level_energy.5s74s_3s1_f9_2.ding2018 | 45910.1518 cm^-1 | 0.00220000 | 45910.2 | 0.00564242 | 2.56473 | pass |  |  |
-| sr87.level_energy.5s76s_1s0_f9_2.ding2018 | 45911.5148 cm^-1 | 0.00200000 | 45911.5 | 0.00382259 | 1.91130 | pass |  |  |
-| sr87.level_energy.5s76s_3s1_f11_2.ding2018 | 45911.3178 cm^-1 | 0.00190000 | 45911.3 | 0.00420142 | 2.21128 | pass |  |  |
-| sr87.level_energy.5s76s_3s1_f9_2.ding2018 | 45911.346 cm^-1 | 0.00190000 | 45911.4 | 0.00441657 | 2.32451 | pass |  |  |
-| sr87.level_energy.5s77s_1s0_f9_2.ding2018 | 45912.0738 cm^-1 | 0.00200000 | 45912.1 | 0.00460578 | 2.30289 | pass |  |  |
-| sr87.level_energy.5s77s_3s1_f11_2.ding2018 | 45911.879 cm^-1 | 0.00210000 | 45911.9 | 0.00424260 | 2.02028 | pass |  |  |
-| sr87.level_energy.5s77s_3s1_f9_2.ding2018 | 45911.9068 cm^-1 | 0.00210000 | 45911.9 | 0.00397576 | 1.89322 | pass |  |  |
-| sr87.level_energy.5s78s_1s0_f9_2.ding2018 | 45912.6114 cm^-1 | 0.00200000 | 45912.6 | 0.00446942 | 2.23471 | pass |  |  |
-| sr87.level_energy.5s78s_3s1_f9_2.ding2018 | 45912.4444 cm^-1 | 0.00190000 | 45912.4 | 0.00435861 | 2.29401 | pass |  |  |
-| sr87.level_energy.5s82s_1s0_f9_2.ding2018 | 45914.5606 cm^-1 | 0.00220000 | 45914.6 | 0.00423241 | 1.92382 | pass |  |  |
-| sr87.level_energy.5s82s_3s1_f11_2.ding2018 | 45914.3718 cm^-1 | 0.00220000 | 45914.4 | 0.00393941 | 1.79064 | pass |  |  |
-| sr87.level_energy.5s82s_3s1_f9_2.ding2018 | 45914.3958 cm^-1 | 0.00210000 | 45914.4 | 0.00354525 | 1.68822 | pass |  |  |
-| sr87.level_energy.5s86s_1s0_f9_2.ding2018 | 45916.2336 cm^-1 | 0.00210000 | 45916.2 | 0.00436909 | 2.08052 | pass |  |  |
-| sr87.level_energy.5s86s_3s1_f11_2.ding2018 | 45916.0482 cm^-1 | 0.00190000 | 45916.1 | 0.00440613 | 2.31901 | pass |  |  |
-| sr87.level_energy.5s86s_3s1_f9_2.ding2018 | 45916.0696 cm^-1 | 0.00210000 | 45916.1 | 0.00399294 | 1.90140 | pass |  |  |
-| sr87.level_energy.5s90s_1s0_f9_2.ding2018 | 45917.6802 cm^-1 | 0.00190000 | 45917.7 | 0.00474079 | 2.49515 | pass |  |  |
-| sr87.level_energy.5s90s_3s1_f11_2.ding2018 | 45917.4982 cm^-1 | 0.00190000 | 45917.5 | 0.00439744 | 2.31444 | pass |  |  |
-| sr87.level_energy.5s90s_3s1_f9_2.ding2018 | 45917.5172 cm^-1 | 0.00210000 | 45917.5 | 0.00417004 | 1.98573 | pass |  |  |
-| sr87.level_energy.5s94s_1s0_f9_2.ding2018 | 45918.9402 cm^-1 | 0.00190000 | 45918.9 | 0.00450803 | 2.37265 | pass |  |  |
-| sr87.level_energy.5s94s_3s1_f11_2.ding2018 | 45918.76 cm^-1 | 0.00210000 | 45918.8 | 0.00486870 | 2.31843 | pass |  |  |
-| sr87.level_energy.5s94s_3s1_f9_2.ding2018 | 45918.7774 cm^-1 | 0.00220000 | 45918.8 | 0.00438859 | 1.99481 | pass |  |  |
-| sr87.level_energy.5s97d_1d2_f11_2.ding2018 | 45919.9925 cm^-1 | 0.00220000 | 45920.0 | 0.00425400 | 1.93364 | pass |  |  |
-| sr87.level_energy.5s97d_1d2_f13_2.ding2018 | 45919.9946 cm^-1 | 0.00220000 | 45920.0 | 0.00452502 | 2.05683 | pass |  |  |
-| sr87.level_energy.5s97d_1d2_f9_2.ding2018 | 45919.9896 cm^-1 | 0.00220000 | 45920.0 | 0.00418771 | 1.90351 | pass |  |  |
-| sr87.level_energy.5s97d_3d1_f11_2.ding2018 | 45919.9565 cm^-1 | 0.00220000 | 45920.0 | 0.00457546 | 2.07976 | pass |  |  |
-| sr87.level_energy.5s97d_3d2_f9_2.ding2018 | 45919.9593 cm^-1 | 0.00220000 | 45920.0 | 0.00442150 | 2.00977 | pass |  |  |
-| sr87.level_energy.5s98d_3d1_f9_2.ding2018 | 45920.0474 cm^-1 | 0.00220000 | 45920.1 | 0.00449609 | 2.04368 | pass |  |  |
-| sr87.level_energy.5s98d_3d2_f11_2.ding2018 | 45920.0501 cm^-1 | 0.00220000 | 45920.1 | 0.00429097 | 1.95044 | pass |  |  |
-| sr87.level_energy.5s98d_3d2_f13_2.ding2018 | 45920.0544 cm^-1 | 0.00220000 | 45920.1 | 0.00405044 | 1.84111 | pass |  |  |
-| sr87.level_energy.5s98d_3d3_f11_2.ding2018 | 45920.0956 cm^-1 | 0.00220000 | 45920.1 | 0.00456922 | 2.07692 | pass |  |  |
-| sr87.level_energy.5s98d_3d3_f13_2.ding2018 | 45920.0916 cm^-1 | 0.00220000 | 45920.1 | 0.00439143 | 1.99610 | pass |  |  |
-| sr87.level_energy.5s98d_3d3_f9_2.ding2018 | 45920.0982 cm^-1 | 0.00220000 | 45920.1 | 0.00476967 | 2.16803 | pass |  |  |
-| sr87.level_energy.5s98s_1s0_f9_2.ding2018 | 45920.0438 cm^-1 | 0.00220000 | 45920.0 | 0.00436913 | 1.98597 | pass |  |  |
-| sr87.level_energy.5s98s_3s1_f11_2.ding2018 | 45919.8662 cm^-1 | 0.00220000 | 45919.9 | 0.00427874 | 1.94488 | pass |  |  |
-| sr87.level_energy.5s98s_3s1_f9_2.ding2018 | 45919.8816 cm^-1 | 0.00220000 | 45919.9 | 0.00428401 | 1.94728 | pass |  |  |
-| sr87.level_energy.5s99s_3s1_f11_2.ding2018 | 45920.121 cm^-1 | 0.00220000 | 45920.1 | 0.00443350 | 2.01523 | pass |  |  |
+| sr87.level_energy.5s30s_3s1_f11_2.ding2018 | 45777.3637 cm^-1 | 0.00200000 | 45777.4 | -0.000694741 | 0.347370 | pass |  |  |
+| sr87.level_energy.5s31s_3s1_f11_2.ding2018 | 45788.3644 cm^-1 | 0.00210000 | 45788.4 | -0.000951992 | 0.453329 | pass |  |  |
+| sr87.level_energy.5s32s_3s1_f11_2.ding2018 | 45798.2325 cm^-1 | 0.00220000 | 45798.2 | -0.00117497 | 0.534078 | pass |  |  |
+| sr87.level_energy.5s33s_3s1_f11_2.ding2018 | 45807.1179 cm^-1 | 0.00190000 | 45807.1 | -0.000956776 | 0.503566 | pass |  |  |
+| sr87.level_energy.5s34s_3s1_f11_2.ding2018 | 45815.1469 cm^-1 | 0.00210000 | 45815.1 | -0.000423506 | 0.201670 | pass |  |  |
+| sr87.level_energy.5s35s_3s1_f11_2.ding2018 | 45822.4253 cm^-1 | 0.00210000 | 45822.4 | 0.00117062 | 0.557439 | pass |  |  |
+| sr87.level_energy.5s36s_3s1_f11_2.ding2018 | 45829.0469 cm^-1 | 0.00200000 | 45829.0 | 0.000496718 | 0.248359 | pass |  |  |
+| sr87.level_energy.5s37s_3s1_f11_2.ding2018 | 45835.0865 cm^-1 | 0.00210000 | 45835.1 | -2.38684e-5 | 0.0113659 | pass |  |  |
+| sr87.level_energy.5s38s_3s1_f11_2.ding2018 | 45840.6098 cm^-1 | 0.00140000 | 45840.6 | 0.000142677 | 0.101912 | pass |  |  |
+| sr87.level_energy.5s39s_3s1_f11_2.ding2018 | 45845.6759 cm^-1 | 0.00220000 | 45845.7 | -0.00103328 | 0.469672 | pass |  |  |
+| sr87.level_energy.5s40s_1s0_f9_2.ding2018 | 45850.8762 cm^-1 | 0.00210000 | 45850.9 | -0.000832387 | 0.396375 | pass |  |  |
+| sr87.level_energy.5s40s_3s1_f11_2.ding2018 | 45850.3308 cm^-1 | 0.00150000 | 45850.3 | -0.000164507 | 0.109671 | pass |  |  |
+| sr87.level_energy.5s40s_3s1_f7_2.ding2018 | 45850.4974 cm^-1 | 0.00210000 | 45850.5 | 9.93767e-5 | 0.0473222 | pass |  |  |
+| sr87.level_energy.5s40s_3s1_f9_2.ding2018 | 45850.4078 cm^-1 | 0.00210000 | 45850.4 | -7.77387e-5 | 0.0370184 | pass |  |  |
+| sr87.level_energy.5s42s_3s1_f11_2.ding2018 | 45858.5807 cm^-1 | 0.00210000 | 45858.6 | 0.000176133 | 0.0838727 | pass |  |  |
+| sr87.level_energy.5s43s_3s1_f11_2.ding2018 | 45862.2455 cm^-1 | 0.00200000 | 45862.2 | 4.68558e-5 | 0.0234279 | pass |  |  |
+| sr87.level_energy.5s44s_3s1_f11_2.ding2018 | 45865.6435 cm^-1 | 0.00210000 | 45865.6 | -0.000540563 | 0.257411 | pass |  |  |
+| sr87.level_energy.5s45s_3s1_f11_2.ding2018 | 45868.7988 cm^-1 | 0.00150000 | 45868.8 | -0.000316123 | 0.210749 | pass |  |  |
+| sr87.level_energy.5s49s_3s1_f11_2.ding2018 | 45879.414 cm^-1 | 0.00190000 | 45879.4 | 0.000153356 | 0.0807137 | pass |  |  |
+| sr87.level_energy.5s50d_3d1_f11_2.ding2018 | 45883.2972 cm^-1 | 0.00210000 | 45883.3 | -0.00103503 | 0.492872 | pass |  |  |
+| sr87.level_energy.5s50d_3d1_f7_2.ding2018 | 45883.144 cm^-1 | 0.00220000 | 45883.1 | -0.000528152 | 0.240069 | pass |  |  |
+| sr87.level_energy.5s50d_3d1_f9_2.ding2018 | 45883.1538 cm^-1 | 0.00220000 | 45883.2 | -0.000418903 | 0.190410 | pass |  |  |
+| sr87.level_energy.5s50d_3d2_f11_2.ding2018 | 45883.1685 cm^-1 | 0.00220000 | 45883.2 | -0.000399211 | 0.181459 | pass |  |  |
+| sr87.level_energy.5s50d_3d2_f7_2.ding2018 | 45883.2882 cm^-1 | 0.00210000 | 45883.3 | -0.000827028 | 0.393823 | pass |  |  |
+| sr87.level_energy.5s50d_3d2_f9_2.ding2018 | 45883.2922 cm^-1 | 0.00210000 | 45883.3 | -0.000952691 | 0.453663 | pass |  |  |
+| sr87.level_energy.5s50d_3d3_f11_2.ding2018 | 45883.3849 cm^-1 | 0.00220000 | 45883.4 | -0.00127384 | 0.579019 | pass |  |  |
+| sr87.level_energy.5s50d_3d3_f7_2.ding2018 | 45883.4374 cm^-1 | 0.00220000 | 45883.4 | -0.00142061 | 0.645731 | pass |  |  |
+| sr87.level_energy.5s50d_3d3_f9_2.ding2018 | 45883.4146 cm^-1 | 0.00220000 | 45883.4 | -0.00133097 | 0.604988 | pass |  |  |
+| sr87.level_energy.5s50s_3s1_f11_2.ding2018 | 45881.651 cm^-1 | 0.00210000 | 45881.7 | -0.000369231 | 0.175824 | pass |  |  |
+| sr87.level_energy.5s50s_3s1_f9_2.ding2018 | 45881.7138 cm^-1 | 0.00220000 | 45881.7 | -2.80197e-5 | 0.0127362 | pass |  |  |
+| sr87.level_energy.5s55s_3s1_f11_2.ding2018 | 45890.9526 cm^-1 | 0.00200000 | 45891.0 | 0.000360847 | 0.180423 | pass |  |  |
+| sr87.level_energy.5s60d_3d1_f11_2.ding2018 | 45898.9223 cm^-1 | 0.00220000 | 45898.9 | -0.000534206 | 0.242821 | pass |  |  |
+| sr87.level_energy.5s60d_3d1_f7_2.ding2018 | 45898.7367 cm^-1 | 0.00210000 | 45898.7 | 5.87498e-5 | 0.0279761 | pass |  |  |
+| sr87.level_energy.5s60d_3d1_f9_2.ding2018 | 45898.7428 cm^-1 | 0.00210000 | 45898.7 | -0.000111948 | 0.0533085 | pass |  |  |
+| sr87.level_energy.5s60d_3d2_f11_2.ding2018 | 45898.7521 cm^-1 | 0.00210000 | 45898.8 | -0.000428221 | 0.203915 | pass |  |  |
+| sr87.level_energy.5s60d_3d2_f7_2.ding2018 | 45898.8568 cm^-1 | 0.00220000 | 45898.9 | 1.58300e-5 | 0.00719547 | pass |  |  |
+| sr87.level_energy.5s60d_3d2_f9_2.ding2018 | 45898.8594 cm^-1 | 0.00220000 | 45898.9 | -0.000114851 | 0.0522051 | pass |  |  |
+| sr87.level_energy.5s60d_3d3_f11_2.ding2018 | 45898.8618 cm^-1 | 0.00220000 | 45898.9 | -0.000500960 | 0.227709 | pass |  |  |
+| sr87.level_energy.5s60d_3d3_f7_2.ding2018 | 45898.9608 cm^-1 | 0.00220000 | 45899.0 | -0.00139217 | 0.632805 | pass |  |  |
+| sr87.level_energy.5s60d_3d3_f9_2.ding2018 | 45898.9432 cm^-1 | 0.00220000 | 45898.9 | -0.00105071 | 0.477597 | pass |  |  |
+| sr87.level_energy.5s60s_1s0_f9_2.ding2018 | 45898.1444 cm^-1 | 0.00220000 | 45898.1 | -0.000224783 | 0.102174 | pass |  |  |
+| sr87.level_energy.5s60s_3s1_f11_2.ding2018 | 45897.9014 cm^-1 | 0.00190000 | 45897.9 | 0.000473016 | 0.248956 | pass |  |  |
+| sr87.level_energy.5s60s_3s1_f7_2.ding2018 | 45898.0688 cm^-1 | 0.00210000 | 45898.1 | -6.51680e-5 | 0.0310324 | pass |  |  |
+| sr87.level_energy.5s65s_3s1_f11_2.ding2018 | 45903.2294 cm^-1 | 0.00190000 | 45903.2 | -0.000270115 | 0.142166 | pass |  |  |
+| sr87.level_energy.5s72s_1s0_f9_2.ding2018 | 45909.0252 cm^-1 | 0.00200000 | 45909.0 | 0.000834538 | 0.417269 | pass |  |  |
+| sr87.level_energy.5s72s_3s1_f11_2.ding2018 | 45908.8216 cm^-1 | 0.00220000 | 45908.8 | 0.000819931 | 0.372696 | pass |  |  |
+| sr87.level_energy.5s72s_3s1_f9_2.ding2018 | 45908.8546 cm^-1 | 0.00210000 | 45908.9 | 0.000171788 | 0.0818038 | pass |  |  |
+| sr87.level_energy.5s74s_1s0_f9_2.ding2018 | 45910.323 cm^-1 | 0.00210000 | 45910.3 | 0.000164698 | 0.0784275 | pass |  |  |
+| sr87.level_energy.5s74s_3s1_f11_2.ding2018 | 45910.1236 cm^-1 | 0.00220000 | 45910.1 | -0.000355198 | 0.161453 | pass |  |  |
+| sr87.level_energy.5s74s_3s1_f9_2.ding2018 | 45910.1518 cm^-1 | 0.00220000 | 45910.2 | 0.00178292 | 0.810419 | pass |  |  |
+| sr87.level_energy.5s76s_1s0_f9_2.ding2018 | 45911.5148 cm^-1 | 0.00200000 | 45911.5 | -1.46635e-5 | 0.00733175 | pass |  |  |
+| sr87.level_energy.5s76s_3s1_f11_2.ding2018 | 45911.3178 cm^-1 | 0.00190000 | 45911.3 | 0.000292830 | 0.154121 | pass |  |  |
+| sr87.level_energy.5s76s_3s1_f9_2.ding2018 | 45911.346 cm^-1 | 0.00190000 | 45911.3 | 0.000561181 | 0.295358 | pass |  |  |
+| sr87.level_energy.5s77s_1s0_f9_2.ding2018 | 45912.0738 cm^-1 | 0.00200000 | 45912.1 | 0.000767443 | 0.383722 | pass |  |  |
+| sr87.level_energy.5s77s_3s1_f11_2.ding2018 | 45911.879 cm^-1 | 0.00210000 | 45911.9 | 0.000336771 | 0.160367 | pass |  |  |
+| sr87.level_energy.5s77s_3s1_f9_2.ding2018 | 45911.9068 cm^-1 | 0.00210000 | 45911.9 | 0.000122174 | 0.0581780 | pass |  |  |
+| sr87.level_energy.5s78s_1s0_f9_2.ding2018 | 45912.6114 cm^-1 | 0.00200000 | 45912.6 | 0.000630116 | 0.315058 | pass |  |  |
+| sr87.level_energy.5s78s_3s1_f9_2.ding2018 | 45912.4444 cm^-1 | 0.00190000 | 45912.4 | 0.000506689 | 0.266678 | pass |  |  |
+| sr87.level_energy.5s82s_1s0_f9_2.ding2018 | 45914.5606 cm^-1 | 0.00220000 | 45914.6 | 0.000390024 | 0.177284 | pass |  |  |
+| sr87.level_energy.5s82s_3s1_f11_2.ding2018 | 45914.3718 cm^-1 | 0.00220000 | 45914.4 | 4.54626e-5 | 0.0206648 | pass |  |  |
+| sr87.level_energy.5s82s_3s1_f9_2.ding2018 | 45914.3958 cm^-1 | 0.00210000 | 45914.4 | -0.000301217 | 0.143437 | pass |  |  |
+| sr87.level_energy.5s86s_1s0_f9_2.ding2018 | 45916.2336 cm^-1 | 0.00210000 | 45916.2 | 0.000524555 | 0.249788 | pass |  |  |
+| sr87.level_energy.5s86s_3s1_f11_2.ding2018 | 45916.0482 cm^-1 | 0.00190000 | 45916.0 | 0.000519768 | 0.273562 | pass |  |  |
+| sr87.level_energy.5s86s_3s1_f9_2.ding2018 | 45916.0696 cm^-1 | 0.00210000 | 45916.1 | 0.000150500 | 0.0716666 | pass |  |  |
+| sr87.level_energy.5s90s_1s0_f9_2.ding2018 | 45917.6802 cm^-1 | 0.00190000 | 45917.7 | 0.000894687 | 0.470888 | pass |  |  |
+| sr87.level_energy.5s90s_3s1_f11_2.ding2018 | 45917.4982 cm^-1 | 0.00190000 | 45917.5 | 0.000517365 | 0.272297 | pass |  |  |
+| sr87.level_energy.5s90s_3s1_f9_2.ding2018 | 45917.5172 cm^-1 | 0.00210000 | 45917.5 | 0.000330675 | 0.157464 | pass |  |  |
+| sr87.level_energy.5s94s_1s0_f9_2.ding2018 | 45918.9402 cm^-1 | 0.00190000 | 45918.9 | 0.000660631 | 0.347701 | pass |  |  |
+| sr87.level_energy.5s94s_3s1_f11_2.ding2018 | 45918.76 cm^-1 | 0.00210000 | 45918.8 | 0.000993872 | 0.473273 | pass |  |  |
+| sr87.level_energy.5s94s_3s1_f9_2.ding2018 | 45918.7774 cm^-1 | 0.00220000 | 45918.8 | 0.000551734 | 0.250788 | pass |  |  |
+| sr87.level_energy.5s97d_1d2_f11_2.ding2018 | 45919.9925 cm^-1 | 0.00220000 | 45920.0 | 0.000416001 | 0.189092 | pass |  |  |
+| sr87.level_energy.5s97d_1d2_f13_2.ding2018 | 45919.9946 cm^-1 | 0.00220000 | 45920.0 | 0.000687022 | 0.312283 | pass |  |  |
+| sr87.level_energy.5s97d_1d2_f9_2.ding2018 | 45919.9896 cm^-1 | 0.00220000 | 45920.0 | 0.000349712 | 0.158960 | pass |  |  |
+| sr87.level_energy.5s97d_3d1_f11_2.ding2018 | 45919.9565 cm^-1 | 0.00220000 | 45920.0 | 0.000737462 | 0.335210 | pass |  |  |
+| sr87.level_energy.5s97d_3d2_f9_2.ding2018 | 45919.9593 cm^-1 | 0.00220000 | 45920.0 | 0.000583502 | 0.265228 | pass |  |  |
+| sr87.level_energy.5s98d_3d1_f9_2.ding2018 | 45920.0474 cm^-1 | 0.00220000 | 45920.0 | 0.000658089 | 0.299131 | pass |  |  |
+| sr87.level_energy.5s98d_3d2_f11_2.ding2018 | 45920.0501 cm^-1 | 0.00220000 | 45920.1 | 0.000452967 | 0.205894 | pass |  |  |
+| sr87.level_energy.5s98d_3d2_f13_2.ding2018 | 45920.0544 cm^-1 | 0.00220000 | 45920.1 | 0.000212437 | 0.0965625 | pass |  |  |
+| sr87.level_energy.5s98d_3d3_f11_2.ding2018 | 45920.0956 cm^-1 | 0.00220000 | 45920.1 | 0.000731224 | 0.332375 | pass |  |  |
+| sr87.level_energy.5s98d_3d3_f13_2.ding2018 | 45920.0916 cm^-1 | 0.00220000 | 45920.1 | 0.000553428 | 0.251558 | pass |  |  |
+| sr87.level_energy.5s98d_3d3_f9_2.ding2018 | 45920.0982 cm^-1 | 0.00220000 | 45920.1 | 0.000931673 | 0.423488 | pass |  |  |
+| sr87.level_energy.5s98s_1s0_f9_2.ding2018 | 45920.0438 cm^-1 | 0.00220000 | 45920.0 | 0.000520440 | 0.236564 | pass |  |  |
+| sr87.level_energy.5s98s_3s1_f11_2.ding2018 | 45919.8662 cm^-1 | 0.00220000 | 45919.9 | 0.000408321 | 0.185600 | pass |  |  |
+| sr87.level_energy.5s98s_3s1_f9_2.ding2018 | 45919.8816 cm^-1 | 0.00220000 | 45919.9 | 0.000449384 | 0.204265 | pass |  |  |
+| sr87.level_energy.5s99s_3s1_f11_2.ding2018 | 45920.121 cm^-1 | 0.00220000 | 45920.1 | 0.000564070 | 0.256396 | pass |  |  |
 
 ## level_separation
 
-N = 47, median r = 0.529888, within 1: 28 (59.6%), within 3: 35 (74.5%), within 10: 35 (74.5%).
+N = 47, median r = 0.535061, within 1: 29 (61.7%), within 3: 36 (76.6%), within 10: 36 (76.6%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| other:level_separation | abs 6.75526 MHz | — | — | — | — | — | 0 |
+| other:level_separation | abs 7.69041 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr87.level_separation.5s40s_3s1_f11_2-1s0_f9_2.ding2018 | 16.35 GHz | 0.0800000 | 16.3076 | -0.0423910 | 0.529888 | pass |  |  |
-| sr87.level_separation.5s40s_3s1_f11_2-3s1_f7_2.ding2018 | 4.99 GHz | 0.0800000 | 5.00246 | 0.0124584 | 0.155730 | pass |  |  |
-| sr87.level_separation.5s40s_3s1_f11_2-3s1_f9_2.ding2018 | 2.31 GHz | 0.0800000 | 2.31020 | 0.000202200 | 0.00252750 | pass |  |  |
+| sr87.level_separation.5s40s_3s1_f11_2-1s0_f9_2.ding2018 | 16.35 GHz | 0.0800000 | 16.3307 | -0.0193419 | 0.241774 | pass |  |  |
+| sr87.level_separation.5s40s_3s1_f11_2-3s1_f7_2.ding2018 | 4.99 GHz | 0.0800000 | 5.00245 | 0.0124534 | 0.155667 | pass |  |  |
+| sr87.level_separation.5s40s_3s1_f11_2-3s1_f9_2.ding2018 | 2.31 GHz | 0.0800000 | 2.31100 | 0.00100316 | 0.0125396 | pass |  |  |
 | sr87.level_separation.5s50d_3d1_f11_2.ding2018 | 269.12 MHz | 0.0700000 | 263.577 | -5.54256 | 79.1794 | fail |  |  |
 | sr87.level_separation.5s50d_3d1_f7_2.ding2018 | -295.6 MHz | 0.0700000 | -297.072 | -1.47183 | 21.0261 | fail |  |  |
 | sr87.level_separation.5s50d_3d2_f11_2.ding2018 | 439.39 MHz | 0.0700000 | 441.285 | 1.89526 | 27.0752 | fail |  |  |
 | sr87.level_separation.5s50d_3d2_f9_2.ding2018 | 118.91 MHz | 0.0700000 | 116.150 | -2.76032 | 39.4332 | fail |  |  |
 | sr87.level_separation.5s50d_3d3_f11_2.ding2018 | -890.64 MHz | 0.0700000 | -888.671 | 1.96918 | 28.1311 | fail |  |  |
-| sr87.level_separation.5s50s_3s1_f11_2-3s1_f9_2.ding2018 | 1.88 GHz | 0.0900000 | 1.89141 | 0.0114091 | 0.126767 | pass |  |  |
+| sr87.level_separation.5s50s_3s1_f11_2-3s1_f9_2.ding2018 | 1.88 GHz | 0.0900000 | 1.89293 | 0.0129259 | 0.143621 | pass |  |  |
 | sr87.level_separation.5s60d_3d1_f11_2.ding2018 | -626.4 MHz | 0.0700000 | -611.082 | 15.3183 | 218.833 | fail |  |  |
 | sr87.level_separation.5s60d_3d1_f7_2.ding2018 | -183.64 MHz | 0.0700000 | -177.756 | 5.88399 | 84.0570 | fail |  |  |
 | sr87.level_separation.5s60d_3d2_f11_2.ding2018 | 277.34 MHz | 0.0700000 | 269.325 | -8.01463 | 114.495 | fail |  |  |
 | sr87.level_separation.5s60d_3d2_f7_2.ding2018 | -79.4 MHz | 0.0700000 | -74.0283 | 5.37169 | 76.7384 | fail |  |  |
 | sr87.level_separation.5s60d_3d3_f11_2.ding2018 | 71.37 MHz | 0.0700000 | 60.3749 | -10.9951 | 157.072 | fail |  |  |
 | sr87.level_separation.5s60d_3d3_f7_2.ding2018 | 526.18 MHz | 0.0700000 | 517.398 | -8.78193 | 125.456 | fail |  |  |
-| sr87.level_separation.5s60s_3s1_f11_2-1s0_f9_2.ding2018 | 7.28 GHz | 0.0900000 | 7.25835 | -0.0216518 | 0.240575 | pass |  |  |
-| sr87.level_separation.5s60s_3s1_f11_2-3s1_f7_2.ding2018 | 5.02 GHz | 0.0800000 | 5.00239 | -0.0176072 | 0.220091 | pass |  |  |
-| sr87.level_separation.5s72s_3s1_f11_2-1s0_f9_2.ding2018 | 6.1 GHz | 0.0900000 | 6.10153 | 0.00152690 | 0.0169656 | pass |  |  |
-| sr87.level_separation.5s72s_3s1_f11_2-3s1_f9_2.ding2018 | 0.99 GHz | 0.0900000 | 0.968178 | -0.0218222 | 0.242469 | pass |  |  |
-| sr87.level_separation.5s74s_3s1_f11_2-1s0_f9_2.ding2018 | 5.98 GHz | 0.0900000 | 5.99105 | 0.0110543 | 0.122825 | pass |  |  |
-| sr87.level_separation.5s74s_3s1_f11_2-3s1_f9_2.ding2018 | 0.85 GHz | 0.0900000 | 0.907862 | 0.0578621 | 0.642912 | pass |  |  |
-| sr87.level_separation.5s76s_3s1_f11_2-1s0_f9_2.ding2018 | 5.91 GHz | 0.0800000 | 5.89455 | -0.0154457 | 0.193071 | pass |  |  |
-| sr87.level_separation.5s76s_3s1_f11_2-3s1_f9_2.ding2018 | 0.85 GHz | 0.0800000 | 0.851865 | 0.00186473 | 0.0233092 | pass |  |  |
-| sr87.level_separation.5s77s_3s1_f11_2-1s0_f9_2.ding2018 | 5.84 GHz | 0.0900000 | 5.85084 | 0.0108449 | 0.120498 | pass |  |  |
-| sr87.level_separation.5s77s_3s1_f11_2-3s1_f9_2.ding2018 | 0.83 GHz | 0.0900000 | 0.825423 | -0.00457653 | 0.0508503 | pass |  |  |
-| sr87.level_separation.5s82s_3s1_f11_2-1s0_f9_2.ding2018 | 5.66 GHz | 0.0900000 | 5.66887 | 0.00886559 | 0.0985066 | pass |  |  |
-| sr87.level_separation.5s82s_3s1_f11_2-3s1_f9_2.ding2018 | 0.72 GHz | 0.0900000 | 0.707685 | -0.0123146 | 0.136829 | pass |  |  |
-| sr87.level_separation.5s86s_3s1_f11_2-1s0_f9_2.ding2018 | 5.56 GHz | 0.0800000 | 5.55704 | -0.00295825 | 0.0369781 | pass |  |  |
-| sr87.level_separation.5s86s_3s1_f11_2-3s1_f9_2.ding2018 | 0.64 GHz | 0.0800000 | 0.629169 | -0.0108310 | 0.135388 | pass |  |  |
-| sr87.level_separation.5s90s_3s1_f11_2-1s0_f9_2.ding2018 | 5.46 GHz | 0.0800000 | 5.46652 | 0.00651624 | 0.0814530 | pass |  |  |
-| sr87.level_separation.5s90s_3s1_f11_2-3s1_f9_2.ding2018 | 0.57 GHz | 0.0800000 | 0.562788 | -0.00721175 | 0.0901469 | pass |  |  |
-| sr87.level_separation.5s94s_3s1_f11_2-1s0_f9_2.ding2018 | 5.4 GHz | 0.0800000 | 5.39145 | -0.00855249 | 0.106906 | pass |  |  |
-| sr87.level_separation.5s94s_3s1_f11_2-3s1_f9_2.ding2018 | 0.52 GHz | 0.0900000 | 0.507245 | -0.0127545 | 0.141717 | pass |  |  |
-| sr87.level_separation.5s97d_1d2_f11_2.ding2018 | 3785 MHz | 4.00000 | 3785.64 | 0.637074 | 0.159269 | pass |  |  |
-| sr87.level_separation.5s97d_1d2_f13_2.ding2018 | 3850 MHz | 4.00000 | 3856.72 | 6.71847 | 1.67962 | pass |  |  |
-| sr87.level_separation.5s97d_1d2_f9_2.ding2018 | 3701 MHz | 4.00000 | 3696.71 | -4.29003 | 1.07251 | pass |  |  |
-| sr87.level_separation.5s97d_3d1_f11_2.ding2018 | 2707.6 MHz | 3.50000 | 2716.02 | 8.42136 | 2.40610 | pass |  |  |
-| sr87.level_separation.5s97d_3d2_f9_2.ding2018 | 2792.4 MHz | 3.50000 | 2795.35 | 2.94767 | 0.842190 | pass |  |  |
-| sr87.level_separation.5s98d_3d1_f9_2.ding2018 | 5432 MHz | 5.00000 | 5438.76 | 6.75526 | 1.35105 | pass |  |  |
-| sr87.level_separation.5s98d_3d2_f11_2.ding2018 | 5512 MHz | 5.00000 | 5513.55 | 1.54984 | 0.309969 | pass |  |  |
-| sr87.level_separation.5s98d_3d2_f13_2.ding2018 | 5641 MHz | 5.00000 | 5635.25 | -5.75031 | 1.15006 | pass |  |  |
-| sr87.level_separation.5s98d_3d3_f11_2.ding2018 | 6877 MHz | 6.00000 | 6885.95 | 8.94746 | 1.49124 | pass |  |  |
-| sr87.level_separation.5s98d_3d3_f13_2.ding2018 | 6756 MHz | 6.00000 | 6760.70 | 4.70028 | 0.783380 | pass |  |  |
-| sr87.level_separation.5s98d_3d3_f9_2.ding2018 | 6954 MHz | 6.00000 | 6969.90 | 15.9028 | 2.65047 | pass |  |  |
-| sr87.level_separation.5s98s_3s1_f11_2-1s0_f9_2.ding2018 | 5.325 GHz | 0.00500000 | 5.32702 | 0.00202381 | 0.404762 | pass |  |  |
-| sr87.level_separation.5s98s_3s1_f11_2-3s1_f9_2.ding2018 | 0.46302 GHz | 7.00000e-5 | 0.461838 | -0.00118173 | 16.8819 | fail |  |  |
-| sr87.level_separation.5s98s_3s1_f11_2-5s99s_3s1_f11_2.ding2018 | 7639 MHz | 6.00000 | 7643.35 | 4.35136 | 0.725226 | pass |  |  |
+| sr87.level_separation.5s60s_3s1_f11_2-1s0_f9_2.ding2018 | 7.28 GHz | 0.0900000 | 7.26404 | -0.0159628 | 0.177364 | pass |  |  |
+| sr87.level_separation.5s60s_3s1_f11_2-3s1_f7_2.ding2018 | 5.02 GHz | 0.0800000 | 5.00239 | -0.0176086 | 0.220108 | pass |  |  |
+| sr87.level_separation.5s72s_3s1_f11_2-1s0_f9_2.ding2018 | 6.1 GHz | 0.0900000 | 6.10421 | 0.00421235 | 0.0468039 | pass |  |  |
+| sr87.level_separation.5s72s_3s1_f11_2-3s1_f9_2.ding2018 | 0.99 GHz | 0.0900000 | 0.969884 | -0.0201157 | 0.223508 | pass |  |  |
+| sr87.level_separation.5s74s_3s1_f11_2-1s0_f9_2.ding2018 | 5.98 GHz | 0.0900000 | 5.99345 | 0.0134477 | 0.149419 | pass |  |  |
+| sr87.level_separation.5s74s_3s1_f11_2-3s1_f9_2.ding2018 | 0.85 GHz | 0.0900000 | 0.909514 | 0.0595139 | 0.661266 | pass |  |  |
+| sr87.level_separation.5s76s_3s1_f11_2-1s0_f9_2.ding2018 | 5.91 GHz | 0.0800000 | 5.89669 | -0.0133070 | 0.166338 | pass |  |  |
+| sr87.level_separation.5s76s_3s1_f11_2-3s1_f9_2.ding2018 | 0.85 GHz | 0.0800000 | 0.853460 | 0.00345968 | 0.0432460 | pass |  |  |
+| sr87.level_separation.5s77s_3s1_f11_2-1s0_f9_2.ding2018 | 5.84 GHz | 0.0900000 | 5.85287 | 0.0128683 | 0.142981 | pass |  |  |
+| sr87.level_separation.5s77s_3s1_f11_2-3s1_f9_2.ding2018 | 0.83 GHz | 0.0900000 | 0.826990 | -0.00301042 | 0.0334491 | pass |  |  |
+| sr87.level_separation.5s82s_3s1_f11_2-1s0_f9_2.ding2018 | 5.66 GHz | 0.0900000 | 5.67041 | 0.0104113 | 0.115681 | pass |  |  |
+| sr87.level_separation.5s82s_3s1_f11_2-3s1_f9_2.ding2018 | 0.72 GHz | 0.0900000 | 0.709109 | -0.0108913 | 0.121014 | pass |  |  |
+| sr87.level_separation.5s86s_3s1_f11_2-1s0_f9_2.ding2018 | 5.56 GHz | 0.0800000 | 5.55830 | -0.00170430 | 0.0213038 | pass |  |  |
+| sr87.level_separation.5s86s_3s1_f11_2-3s1_f9_2.ding2018 | 0.64 GHz | 0.0800000 | 0.630485 | -0.00951452 | 0.118931 | pass |  |  |
+| sr87.level_separation.5s90s_3s1_f11_2-1s0_f9_2.ding2018 | 5.46 GHz | 0.0800000 | 5.46753 | 0.00753459 | 0.0941823 | pass |  |  |
+| sr87.level_separation.5s90s_3s1_f11_2-3s1_f9_2.ding2018 | 0.57 GHz | 0.0800000 | 0.564009 | -0.00599115 | 0.0748894 | pass |  |  |
+| sr87.level_separation.5s94s_3s1_f11_2-1s0_f9_2.ding2018 | 5.4 GHz | 0.0800000 | 5.39227 | -0.00773023 | 0.0966279 | pass |  |  |
+| sr87.level_separation.5s94s_3s1_f11_2-3s1_f9_2.ding2018 | 0.52 GHz | 0.0900000 | 0.508384 | -0.0116161 | 0.129068 | pass |  |  |
+| sr87.level_separation.5s97d_1d2_f11_2.ding2018 | 3785 MHz | 4.00000 | 3786.61 | 1.60901 | 0.402253 | pass |  |  |
+| sr87.level_separation.5s97d_1d2_f13_2.ding2018 | 3850 MHz | 4.00000 | 3857.69 | 7.69041 | 1.92260 | pass |  |  |
+| sr87.level_separation.5s97d_1d2_f9_2.ding2018 | 3701 MHz | 4.00000 | 3697.68 | -3.31809 | 0.829523 | pass |  |  |
+| sr87.level_separation.5s97d_3d1_f11_2.ding2018 | 2707.6 MHz | 3.50000 | 2716.99 | 9.39330 | 2.68380 | pass |  |  |
+| sr87.level_separation.5s97d_3d2_f9_2.ding2018 | 2792.4 MHz | 3.50000 | 2796.32 | 3.91960 | 1.11989 | pass |  |  |
+| sr87.level_separation.5s98d_3d1_f9_2.ding2018 | 5432 MHz | 5.00000 | 5439.73 | 7.72720 | 1.54544 | pass |  |  |
+| sr87.level_separation.5s98d_3d2_f11_2.ding2018 | 5512 MHz | 5.00000 | 5514.52 | 2.52178 | 0.504356 | pass |  |  |
+| sr87.level_separation.5s98d_3d2_f13_2.ding2018 | 5641 MHz | 5.00000 | 5636.22 | -4.77837 | 0.955673 | pass |  |  |
+| sr87.level_separation.5s98d_3d3_f11_2.ding2018 | 6877 MHz | 6.00000 | 6886.92 | 9.91940 | 1.65323 | pass |  |  |
+| sr87.level_separation.5s98d_3d3_f13_2.ding2018 | 6756 MHz | 6.00000 | 6761.67 | 5.67222 | 0.945370 | pass |  |  |
+| sr87.level_separation.5s98d_3d3_f9_2.ding2018 | 6954 MHz | 6.00000 | 6970.87 | 16.8747 | 2.81246 | pass |  |  |
+| sr87.level_separation.5s98s_3s1_f11_2-1s0_f9_2.ding2018 | 5.325 GHz | 0.00500000 | 5.32768 | 0.00267530 | 0.535061 | pass |  |  |
+| sr87.level_separation.5s98s_3s1_f11_2-3s1_f9_2.ding2018 | 0.46302 GHz | 7.00000e-5 | 0.462911 | -0.000108574 | 1.55106 | pass |  |  |
+| sr87.level_separation.5s98s_3s1_f11_2-5s99s_3s1_f11_2.ding2018 | 7639 MHz | 6.00000 | 7643.38 | 4.38109 | 0.730182 | pass |  |  |
 
 ## low_decay
 
@@ -536,11 +536,11 @@ N = 20, median r = 1.66698, within 1: 7 (35.0%), within 3: 13 (65.0%), within 10
 | decay_rate | 70 | 51 | 12 |  | rel 0.396920 | 0 | 0 | 0 | 11 | 34 | — |
 | hyperfine_constant | 30 | 8 | 0 | 14 rows | rel 0.149677 | 0 | 0 | 0 | 3 | 5 | — |
 | ionization_energy | 3 | 2 | 1 |  | rel 2.39997e-6 | 0 | 1 | 0 | 0 | 0 | — |
-| isotope_shift | 44 | 40 | 0 | 1 row | abs 7.09074 MHz | — | — | — | — | — | 0 |
-| level_energy | 233 | 99 | 0 |  | rel 8.82063e-8 | 99 | 0 | 0 | 0 | 0 | — |
+| isotope_shift | 44 | 40 | 0 | 1 row | abs 5.31735 MHz | — | — | — | — | — | 0 |
+| level_energy | 233 | 99 | 0 |  | rel 1.13200e-8 | 99 | 0 | 0 | 0 | 0 | — |
 | lifetime | 41 | 14 | 4 | 18 rows | rel 0.0120556 | 0 | 0 | 5 | 2 | 4 | — |
 | magic_wavelength | 11 | 1 | 10 |  | rel 0.00115402 | 0 | 1 | 2 | 0 | 0 | — |
-| other:level_separation | 47 | 47 | 0 |  | abs 6.75526 MHz | — | — | — | — | — | 0 |
+| other:level_separation | 47 | 47 | 0 |  | abs 7.69041 MHz | — | — | — | — | — | 0 |
 | other:magic_frequency | 1 | 1 | 0 |  | rel 6.86538e-6 | 0 | 1 | 0 | 0 | 0 | — |
 | other:transition_energy | 7 | 6 | 0 |  | rel 1.89858e-7 | 6 | 0 | 0 | 0 | 0 | — |
 | other:wavenumber_vacuum | 7 | 6 | 0 |  | rel 1.84346e-7 | 6 | 0 | 0 | 0 | 0 | — |
@@ -650,9 +650,6 @@ Unmapped quantities: 58. Unmapped measured rows: 261.
 
 ## No answer reasons
 
-- `sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026`. Error: Sr level Sr+ core 5s1/2 nl is not connected to ground 5_1S0 by retained transitions
-- `sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026`. Error: Sr level Sr+ core 5s1/2 nl is not connected to ground 5_1S0 by retained transitions
-- `sr84.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
-- `sr86.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
-- `sr87.isotope_shift.5s4d_1d2-5s8p_1p1`. Error: Sr level 4_1D2 is not connected to ground 5_1S0 by retained transitions
+- `sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026`. Error: retained rows do not determine the shift of Sr+ core 5s1/2 nl to Sr+ core 5p1/2 nl for isotopes 88 and 84
+- `sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026`. Error: retained rows do not determine the shift of Sr+ core 5s1/2 nl to Sr+ core 5p1/2 nl for isotopes 88 and 86
 - `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. no matching element at "top_channels[final_state=5_1S0].rate_s_inv"

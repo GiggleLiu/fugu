@@ -15,11 +15,11 @@ from tempfile import NamedTemporaryFile
 
 if __package__:
     from .ground_truth_map import (
-        CENTROID, ORBITALS, Unreviewed, catalog_energy_value, exact_state, metadata, source_paper,
+        CENTROID, ION_TERM_N, ORBITALS, Unreviewed, catalog_energy_value, exact_state, metadata, source_paper,
     )
 else:
     from ground_truth_map import (
-        CENTROID, ORBITALS, Unreviewed, catalog_energy_value, exact_state, metadata, source_paper,
+        CENTROID, ION_TERM_N, ORBITALS, Unreviewed, catalog_energy_value, exact_state, metadata, source_paper,
     )
 
 
@@ -129,11 +129,15 @@ def eligible(row, cannot_judge):
         raise Refusal("ambiguous source metadata")
 
 
-def state_label(label, family):
-    """Parse an explicitly named level, allowing parity notation and unique S terms."""
+def state_label(label, family, species=None, source=None):
+    """Parse an explicitly named level, allowing parity notation, unique S terms, and ion terms."""
     label = re.sub(r"(?<=[A-Z])[°o](?=\d)", "", label.strip())
-    if family != "divalent" and re.fullmatch(r"\d+s", label, re.I):
-        label += "1/2"
+    if family != "divalent":
+        if re.fullmatch(r"\d+s", label, re.I):
+            label += "1/2"
+        elif species and source and (term := re.fullmatch(r"2?([SPDFGHIK])(\d+/2)", label)):
+            if (n := ION_TERM_N.get((species, source), {}).get(term[1])) is not None:
+                label = f"{n}{term[1]}{term[2]}"
     try:
         return exact_state(label, family)
     except Unreviewed:
@@ -173,7 +177,8 @@ def ionization(row, atom, ground):
     labels = row["states"]
     text = metadata(row)
     label = labels[0] if labels else ""
-    parent = state_label(hyperfine_parent(label), atom["class"])
+    source = row.get("source", {}).get("identifier")
+    parent = state_label(hyperfine_parent(label), atom["class"], row["species"], source)
     if any(HYPERFINE.search(end) for end in labels[1:]):
         raise Refusal("different reference level", "resolved ionic threshold")
     if not ground or parent != ground:
@@ -206,7 +211,8 @@ def ionization(row, atom, ground):
 
 def anchor_state(row, atom, ground):
     labels = [hyperfine_parent(s) for s in row["states"]]
-    states = [state_label(label, atom["class"]) for label in labels]
+    source = row.get("source", {}).get("identifier")
+    states = [state_label(label, atom["class"], row["species"], source) for label in labels]
     if row["quantity"] == "level_energy" and len(states) == 1:
         return states[0]
     if row["quantity"] == "transition_frequency" and len(states) == 2:
@@ -227,6 +233,7 @@ def anchor(row, atom, ground, upper):
         re.I,
     ):
         raise Refusal("different reference level", "resolved component or partial interval")
+    source = row.get("source", {}).get("identifier")
     if row["quantity"] == "level_energy":
         # An excitation energy must explicitly name the ground zero.
         match = re.search(
@@ -236,10 +243,10 @@ def anchor(row, atom, ground, upper):
         named_ground = re.sub(r"\s+(?:ground(?:[- ]state| level)?|hyperfine.*)$", "", zero)
         if not ground or not (
             re.search(r"\bground(?:[- ](?:state|level)|\b)", zero)
-            or state_label(named_ground, atom["class"]) == ground
+            or state_label(named_ground, atom["class"], row["species"], source) == ground
         ):
             raise Refusal(NOT_STATED, "ground energy zero")
-    elif ground not in [state_label(label, atom["class"]) for label in labels]:
+    elif ground not in [state_label(label, atom["class"], row["species"], source) for label in labels]:
         raise Refusal("different reference level", "transition does not name the ground endpoint")
     if nuclear_spin(atom) and not explicit_centroid(text + " " + " ".join(labels)):
         if atom["class"] != "divalent" or not (ground.endswith("0") and upper.endswith("0")):

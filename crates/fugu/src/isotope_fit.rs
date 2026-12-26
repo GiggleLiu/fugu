@@ -61,6 +61,7 @@ struct Model {
     mass: BTreeMap<u32, f64>,
     nuclei: BTreeMap<u32, usize>,
     electronic: BTreeMap<String, BTreeMap<String, Option<usize>>>,
+    component: BTreeMap<String, BTreeMap<String, usize>>,
     mass_scale: f64,
     radius_center: f64,
     radius_scale: f64,
@@ -130,10 +131,17 @@ impl IsotopeFit {
         b: u32,
     ) -> Result<(f64, f64), String> {
         let levels = self.levels.get(species).ok_or_else(|| format!("no levels for {species}"))?;
-        for level in [lower, upper] {
-            if !levels.contains_key(level) {
+        let components =
+            self.model.component.get(species).ok_or_else(|| format!("no levels for {species}"))?;
+        match (components.get(lower), components.get(upper)) {
+            (Some(cl), Some(cu)) if cl == cu => {}
+            _ => {
+                let missing = [lower, upper]
+                    .into_iter()
+                    .find(|level| !levels.contains_key(*level))
+                    .unwrap_or(lower);
                 return Err(format!(
-                    "{species} level {level} is not connected to ground {} by retained transitions",
+                    "{species} level {missing} is not connected to ground {} by retained transitions",
                     self.grounds[species]
                 ));
             }
@@ -276,6 +284,7 @@ fn fit_with_inputs(
     let mut grounds = BTreeMap::new();
     let mut ground_levels = BTreeMap::new();
     let mut electronic = BTreeMap::new();
+    let mut component = BTreeMap::new();
     let mut n_electronic = 0;
     let mut disconnected_levels = BTreeMap::new();
     for (species, rows) in by_species {
@@ -286,6 +295,8 @@ fn fit_with_inputs(
         let retained = graph(rows.iter().copied().filter(|row| !withheld.contains(&row.group())));
         let connected_to_ground = connected(&retained, ground);
         let mut levels = BTreeMap::new();
+        let mut components = BTreeMap::new();
+        let mut comp_id = 0_usize;
         for anchor in std::iter::once(ground).chain(retained.keys().copied()) {
             if levels.contains_key(anchor) {
                 continue;
@@ -297,7 +308,9 @@ fn fit_with_inputs(
                     index
                 });
                 levels.insert(level.to_owned(), index);
+                components.insert(level.to_owned(), comp_id);
             }
+            comp_id += 1;
         }
         let disconnected = rows
             .iter()
@@ -309,10 +322,12 @@ fn fit_with_inputs(
         grounds.insert(species.to_owned(), ground.to_owned());
         ground_levels.insert(species.to_owned(), connected_to_ground);
         electronic.insert(species.to_owned(), levels);
+        component.insert(species.to_owned(), components);
     }
     let nuclei: BTreeMap<_, _> =
         isotopes.iter().enumerate().map(|(i, &a)| (a, n_electronic + i)).collect();
-    let model = Model { mass, nuclei, electronic, mass_scale, radius_center, radius_scale };
+    let model =
+        Model { mass, nuclei, electronic, component, mass_scale, radius_center, radius_scale };
     let contrasts: Vec<_> = train
         .iter()
         .map(|r| {

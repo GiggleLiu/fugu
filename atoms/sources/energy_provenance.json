@@ -1505,21 +1505,48 @@
       ],
       "data": [
         {
-          "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
+          "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wan2014",
           "paper": [
             "identifier",
-            "arXiv:0804.4130"
+            "arXiv:1309.7033"
           ],
-          "printed": "755 222 766.2(1.7) MHz",
-          "unit": "MHz",
+          "printed": "755,222,765,896(88) kHz",
+          "unit": "kHz",
           "sigma_printed": null,
-          "value": 70560.35013194515,
-          "uncertainty": 0.05000003215557628,
-          "scale": 29979.2458,
+          "value": 70560.35014208549,
+          "uncertainty": 0.05000000008616362,
+          "scale": 29979245.8,
           "catalog_unit": "cm^-1",
           "old_value": 70560.36,
-          "old_minus_new": 0.009868054854450747,
-          "old_minus_new_mhz": 295.8368420494622
+          "old_minus_new": 0.009857914512394927,
+          "old_minus_new_mhz": 295.53284224247466
+        }
+      ]
+    },
+    {
+      "species": "40Ca+",
+      "item": "anchor/4P3/2",
+      "original": [
+        70337.47,
+        "NIST ASD Ca II"
+      ],
+      "data": [
+        {
+          "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.shi2017",
+          "paper": [
+            "identifier",
+            "arXiv:1608.07572"
+          ],
+          "printed": "761 905 012 606(91) kHz",
+          "unit": "kHz",
+          "sigma_printed": null,
+          "value": 70337.4543843143,
+          "uncertainty": 0.050000000092138557,
+          "scale": 29979245.8,
+          "catalog_unit": "cm^-1",
+          "old_value": 70337.47,
+          "old_minus_new": 0.015615685697412118,
+          "old_minus_new_mhz": 468.14647985826235
         }
       ]
     },
@@ -15081,6 +15108,13 @@
     },
     {
       "species": "40Ca+",
+      "item": "anchor/5P3/2",
+      "row": "ca+.level_energy.5p_2p3_2.sugar1979",
+      "reason": "refused: not stated",
+      "detail": "isotope"
+    },
+    {
+      "species": "40Ca+",
       "item": "Ip_cm",
       "row": "ca40+.ionization_energy.all.andrijauskas2021",
       "reason": "cannot judge",
@@ -15123,6 +15157,13 @@
     },
     {
       "species": "40Ca+",
+      "item": "anchor/5P3/2",
+      "row": "ca40+.level_energy.5p_2p3_2.andrijauskas2021",
+      "reason": "refused: not stated",
+      "detail": "ground energy zero"
+    },
+    {
+      "species": "40Ca+",
       "item": "series/D5/2",
       "row": "ca40+.quantum_defect.d5_2_mu0.andrijauskas2021",
       "reason": "unsupported Ritz convention",
@@ -15153,6 +15194,13 @@
       "species": "40Ca+",
       "item": "anchor/3D3/2",
       "row": "ca40+.transition_frequency.3d_2d3_2-23p_2p1_2.mokhberi2019",
+      "reason": "different reference level",
+      "detail": "transition does not name the ground endpoint"
+    },
+    {
+      "species": "40Ca+",
+      "item": "anchor/3D3/2",
+      "row": "ca40+.transition_frequency.3d_2d3_2-4p_2p1_2.gebert2015",
       "reason": "different reference level",
       "detail": "transition does not name the ground endpoint"
     },
@@ -15190,6 +15238,13 @@
       "row": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_mean",
       "reason": "cannot judge",
       "detail": "same primary source and comparison key as ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.huang2012_june2011"
+    },
+    {
+      "species": "40Ca+",
+      "item": "anchor/3D5/2",
+      "row": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.sokolik2026",
+      "reason": "anchor is not measured",
+      "detail": ""
     },
     {
       "species": "40Ca+",
@@ -15237,6 +15292,20 @@
       "species": "40Ca+",
       "item": "anchor/3D5/2",
       "row": "ca40+.transition_frequency.4s_2s1_2-3d_2d5_2.matsubara2012",
+      "reason": "higher uncertainty",
+      "detail": ""
+    },
+    {
+      "species": "40Ca+",
+      "item": "anchor/4P1/2",
+      "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p1_2.wolf2008",
+      "reason": "higher uncertainty",
+      "detail": ""
+    },
+    {
+      "species": "40Ca+",
+      "item": "anchor/4P3/2",
+      "row": "ca40+.transition_frequency.4s_2s1_2-4p_2p3_2.wolf2009",
       "reason": "higher uncertainty",
       "detail": ""
     },
@@ -15447,6 +15516,13 @@
       "species": "88Sr+",
       "item": "anchor/4D5/2",
       "row": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.palmes2026",
+      "reason": "anchor is not measured",
+      "detail": ""
+    },
+    {
+      "species": "88Sr+",
+      "item": "anchor/4D5/2",
+      "row": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.steinel2023",
       "reason": "anchor is not measured",
       "detail": ""
     },

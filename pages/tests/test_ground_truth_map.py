@@ -608,6 +608,15 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(entry["why_not_judge"], "the model's parameters come from this paper")
         self.assertFalse(rules.mqdt_fit_input({**reference, "quantity": "g_factor"}, sources))
         self.assertFalse(rules.mqdt_fit_input({**reference, "species": "174Yb"}, sources))
+        roman = {
+            **reference,
+            "species": "174Yb",
+            "quantity": "transition_frequency",
+            "source": {"identifier": "arXiv:1805.02712v2", "locator": "Table IV (6s(n+1)s-6snd), row n = 28"},
+        }
+        roman_sources = {"arXiv:1805.02712": {"174Yb": ["IV"]}}
+        self.assertTrue(rules.mqdt_fit_input(roman, roman_sources))
+        self.assertFalse(rules.mqdt_fit_input({**roman, "source": {**roman["source"], "locator": "Table V, row 1"}}, roman_sources))
 
     def test_ion_ground_referenced_level_uses_binding_energy_difference(self):
         result = rules.level_energy(
