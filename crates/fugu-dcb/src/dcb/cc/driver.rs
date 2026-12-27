@@ -583,7 +583,31 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                 // `ket_cache`), and response `SdtSector` (`Core33Plan` shared hits + Krylov).
                 let core_3p3h_bytes = core_t3_k0.saturating_mul(4096);
                 let ea_3p2h_bytes = ea_t3_dim.saturating_mul(4096);
-                let resp_bytes = core_t3_resp.saturating_mul(12_288);
+                let resp_bytes = if core_t3_resp > 0 {
+                    let act_p_pairs = triples_retained_virtuals
+                        .saturating_mul(triples_retained_virtuals.saturating_add(1))
+                        / 2;
+                    let all_p_pairs =
+                        retained_virtuals.saturating_mul(retained_virtuals.saturating_add(1)) / 2;
+                    let w_vvvv_cap_bytes = act_p_pairs
+                        .saturating_mul(all_p_pairs)
+                        .saturating_mul(8)
+                        .min(64 * 1024 * 1024);
+                    let retained_plans = if cfg.include_polarizability { 3u64 } else { 1u64 };
+                    let flat_w_vovo_bytes = (2 * cfg.l_max as u64 + 1)
+                        .saturating_mul(retained_virtuals)
+                        .saturating_mul(retained_virtuals)
+                        .saturating_mul(occupied_orbitals)
+                        .saturating_mul(occupied_orbitals)
+                        .saturating_mul(8)
+                        .min(16 * 1024 * 1024);
+                    core_t3_resp
+                        .saturating_mul(12_288)
+                        .saturating_add(w_vvvv_cap_bytes.saturating_mul(retained_plans + 1))
+                        .saturating_add(flat_w_vovo_bytes)
+                } else {
+                    0
+                };
                 base.saturating_add(core_3p3h_bytes)
                     .saturating_add(ea_3p2h_bytes)
                     .saturating_add(resp_bytes)
@@ -2893,8 +2917,6 @@ fn dea_properties(
     let mut groups: Vec<DeaSectorGroup<'_>> = Vec::new();
     let mut e_ion_upper: Option<f64> = None;
     let mut shared_ctx: Option<Arc<super::dea::DeaHoleContext>> = None;
-    let mut dressed_diag: Option<(DressedDeaOperator, DressedDeaOperator, DressedDeaOperator)> =
-        None;
     // Retain static action plans only for E1 intermediate sectors needed by `DeaElectric`
     // (`(0,0), (1,0), (2,0)` for `3P1`, `(1,1)` for `1S0`, `(1,0)` reused for `3P0`).
     let mut saved_plans: std::collections::HashMap<(usize, u8), DeaHamiltonian<'_>> =
@@ -2974,78 +2996,9 @@ fn dea_properties(
         if bound_roots.is_empty() {
             continue;
         }
-        let (op_m1, op_hfs_m1, op_hfs_e2) = match &dressed_diag {
-            Some(ops) => ops,
-            None => {
-                limits.check("dea_operators")?;
-                let ops = (
-                    DressedDeaOperator::for_sector_with_hole_response(
-                        &sector,
-                        1,
-                        0,
-                        &ops.m1,
-                        &ip_tables,
-                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.m1.as_slice())),
-                    )?,
-                    DressedDeaOperator::for_sector_with_hole_response(
-                        &sector,
-                        1,
-                        0,
-                        &ops.hfs_m1,
-                        &ip_tables,
-                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.hfs_m1.as_slice())),
-                    )?,
-                    DressedDeaOperator::for_sector_with_hole_response(
-                        &sector,
-                        2,
-                        0,
-                        &ops.hfs_e2,
-                        &ip_tables,
-                        cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.hfs_e2.as_slice())),
-                    )?,
-                );
-                dressed_diag.insert(ops)
-            }
-        };
-        #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
-        let diag_t0 = dea_t0.map(|_| std::time::Instant::now());
         let parity_name = if parity == 0 { "even" } else { "odd" };
-        let mut root_norms = Vec::with_capacity(bound_roots.len());
-        let mut states = Vec::new();
+        let mut states = Vec::with_capacity(bound_roots.len());
         for (index, root) in bound_roots.iter().enumerate() {
-            let bra_cache = super::dea::BraFoldedCache::build_for_root(&sector, root)?;
-            let nsq = sector.folded_norm_sq_with_bra_cache(root, bra_cache.as_ref())?;
-            root_norms.push(nsq);
-            let (m1_val, hfs_a_val) = if j * 2 >= 1 {
-                let rho1 = DeaTransitionDensity::between_with_bra_cache(
-                    &sector,
-                    &sector,
-                    1,
-                    root,
-                    root,
-                    nsq,
-                    nsq,
-                    bra_cache.as_ref(),
-                )?;
-                (rho1.expect(op_m1)?, rho1.expect(op_hfs_m1)?)
-            } else {
-                (0.0, 0.0)
-            };
-            let hfs_b_val = if j * 2 >= 2 {
-                let rho2 = DeaTransitionDensity::between_with_bra_cache(
-                    &sector,
-                    &sector,
-                    2,
-                    root,
-                    root,
-                    nsq,
-                    nsq,
-                    bra_cache.as_ref(),
-                )?;
-                rho2.expect(op_hfs_e2)?
-            } else {
-                0.0
-            };
             let is_ns2_singlet_candidate = if j == 0 && parity == 0 && index == 0 {
                 let mut total_2p = 0.0_f64;
                 let mut s2_weight = 0.0_f64;
@@ -3065,7 +3018,7 @@ fn dea_properties(
             } else {
                 format!("J={j} {parity_name} #{index}")
             };
-            let mut state = CcStateReport {
+            states.push(CcStateReport {
                 methods: vec![Method::DeaEomCcsd],
                 label,
                 j: j as f64,
@@ -3073,24 +3026,20 @@ fn dea_properties(
                 root_index: index,
                 energy_au: root.energy,
                 energy_cm: root.energy * HA_TO_CM,
-                g_j: Some(if j == 0 { 0.0 } else { lande_g(j as f64, m1_val) }),
                 ..Default::default()
-            };
-            set_hyperfine(&mut state, cfg.nuclear_moments.as_ref(), hfs_a_val, hfs_b_val, None);
-            states.push(state);
+            });
         }
         #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
-        if let (Some(t0), Some(st), Some(dt)) = (dea_t0, sec_t0, diag_t0) {
+        if let (Some(t0), Some(st)) = (dea_t0, sec_t0) {
             let now = std::time::Instant::now();
             eprintln!(
-                "[DEA_TIMING] dea_properties sector (J={j}, p={parity}) dim={_sec_dim} (np={_sec_np}, nt={_sec_nt}): disc={disc_s:.3}s cons={cons_s:.3}s diag={:.3}s sec={:.3}s (total {:.3} s)",
-                now.duration_since(dt).as_secs_f64(),
+                "[DEA_TIMING] dea_properties sector (J={j}, p={parity}) dim={_sec_dim} (np={_sec_np}, nt={_sec_nt}): disc={disc_s:.3}s cons={cons_s:.3}s sec={:.3}s (total {:.3} s)",
                 now.duration_since(st).as_secs_f64(),
                 now.duration_since(t0).as_secs_f64()
             );
             dea_t_prev = Some(now);
         }
-        groups.push((sector, bound_roots, root_norms, states));
+        groups.push((sector, bound_roots, Vec::new(), states));
     }
 
     // Anchor excitation energies to the true lowest bound root across all solved DEA sectors.
@@ -3114,6 +3063,7 @@ fn dea_properties(
         }
     }
 
+    // Dress radiation operators once and reuse electronic `dressed_rad[2]` as `op_m1`.
     let dressed_rad: Vec<DressedDeaOperator> = if let Some((first, _, _, _)) = groups.first() {
         radiation
             .iter()
@@ -3135,9 +3085,35 @@ fn dea_properties(
     } else {
         Vec::new()
     };
+    let (op_hfs_m1, op_hfs_e2) = if let Some((first, _, _, _)) = groups.first() {
+        limits.check("dea_operators")?;
+        (
+            Some(DressedDeaOperator::for_sector_with_hole_response(
+                first,
+                1,
+                0,
+                &ops.hfs_m1,
+                &ip_tables,
+                cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.hfs_m1.as_slice())),
+            )?),
+            Some(DressedDeaOperator::for_sector_with_hole_response(
+                first,
+                2,
+                0,
+                &ops.hfs_e2,
+                &ip_tables,
+                cbs_rem_arc.as_deref().zip(cbs_ops.as_ref().map(|o| o.hfs_e2.as_slice())),
+            )?),
+        )
+    } else {
+        (None, None)
+    };
+    debug_assert_eq!(radiation[2].name, "M1");
+    let op_m1 = dressed_rad.get(2);
 
     // Collect all requested directed transition matrix elements grouped by bra state so
-    // `BraFoldedCache` is built ONCE per state and dropped immediately after its outgoing row.
+    // `BraFoldedCache` is built ONCE per state across normalization, diagonal moments, and
+    // outgoing transitions, and dropped immediately after its row finishes.
     type TransKey = (usize, usize, usize, usize, usize); // (op_idx, ga, ra, gb, rb)
     let mut needed: Vec<Vec<(usize, usize, usize, usize)>> = Vec::new();
     let mut offsets: Vec<Vec<usize>> = Vec::with_capacity(groups.len());
@@ -3182,35 +3158,73 @@ fn dea_properties(
             }
         }
     }
-    let mut raw_me: std::collections::HashMap<TransKey, f64> =
+    let mut norms = vec![1.0_f64; total_states];
+    let mut diag_props = vec![(0.0_f64, 0.0_f64, 0.0_f64); total_states];
+    let mut raw_unnorm: std::collections::HashMap<TransKey, f64> =
         std::collections::HashMap::with_capacity(line_specs.len() * 2);
-    for (gi, (a_sector, a_roots, a_norms, _)) in groups.iter().enumerate() {
-        for (ra, (a_root, &na)) in a_roots.iter().zip(a_norms).enumerate() {
+    for (gi, (a_sector, a_roots, _, _)) in groups.iter().enumerate() {
+        let j = a_sector.j_tot;
+        for (ra, a_root) in a_roots.iter().enumerate() {
             let sa = offsets[gi][ra];
+            limits.check("dea_transitions")?;
+            let bra_cache = super::dea::BraFoldedCache::build_for_root(a_sector, a_root)?;
+            let na = a_sector.folded_norm_sq_with_bra_cache(a_root, bra_cache.as_ref())?;
+            ensure!(na.is_finite() && na > 0.0, "non-positive DEA folded norm^2 ({na})");
+            norms[sa] = na;
+            let (m1_val, hfs_a_val) = if j * 2 >= 1 {
+                let rho1 = DeaTransitionDensity::between_with_bra_cache(
+                    a_sector,
+                    a_sector,
+                    1,
+                    a_root,
+                    a_root,
+                    na,
+                    na,
+                    bra_cache.as_ref(),
+                )?;
+                (
+                    rho1.expect(op_m1.expect("M1 dressed op"))?,
+                    rho1.expect(op_hfs_m1.as_ref().expect("HFS M1 dressed op"))?,
+                )
+            } else {
+                (0.0, 0.0)
+            };
+            let hfs_b_val = if j * 2 >= 2 {
+                let rho2 = DeaTransitionDensity::between_with_bra_cache(
+                    a_sector,
+                    a_sector,
+                    2,
+                    a_root,
+                    a_root,
+                    na,
+                    na,
+                    bra_cache.as_ref(),
+                )?;
+                rho2.expect(op_hfs_e2.as_ref().expect("HFS E2 dressed op"))?
+            } else {
+                0.0
+            };
+            diag_props[sa] = (m1_val, hfs_a_val, hfs_b_val);
             if needed[sa].is_empty() {
                 continue;
             }
-            limits.check("dea_transitions")?;
-            let bra_cache = super::dea::BraFoldedCache::build_for_root(a_sector, a_root)?;
             let mut reqs: Vec<(usize, usize, usize, usize)> = Vec::new();
             let mut seen_keys = std::collections::HashSet::with_capacity(needed[sa].len());
             for &(op_idx, op_rank, gj, rb) in &needed[sa] {
                 let key = (op_idx, gi, ra, gj, rb);
-                if !raw_me.contains_key(&key) && seen_keys.insert(key) {
+                if !raw_unnorm.contains_key(&key) && seen_keys.insert(key) {
                     reqs.push((op_idx, op_rank, gj, rb));
                 }
             }
             let eval_req = |&(op_idx, op_rank, gj, rb): &(usize, usize, usize, usize)| -> Result<(TransKey, f64)> {
                 limits.check("dea_transitions")?;
-                let (b_sector, b_roots, b_norms, _) = &groups[gj];
-                let val = DeaTransitionDensity::between_with_bra_cache(
+                let (b_sector, b_roots, _, _) = &groups[gj];
+                let val = DeaTransitionDensity::between_unnormalized_with_bra_cache(
                     a_sector,
                     b_sector,
                     op_rank,
                     a_root,
                     &b_roots[rb],
-                    na,
-                    b_norms[rb],
                     bra_cache.as_ref(),
                 )?
                 .expect(&dressed_rad[op_idx])?;
@@ -3225,8 +3239,20 @@ fn dea_properties(
             let results: Vec<(TransKey, f64)> =
                 reqs.iter().map(eval_req).collect::<Result<Vec<_>>>()?;
             for (key, val) in results {
-                raw_me.insert(key, val);
+                raw_unnorm.insert(key, val);
             }
+        }
+    }
+    for (gi, (sector, roots, root_norms, states)) in groups.iter_mut().enumerate() {
+        let j = sector.j_tot;
+        root_norms.clear();
+        root_norms.reserve(roots.len());
+        for (ra, state) in states.iter_mut().enumerate() {
+            let sa = offsets[gi][ra];
+            root_norms.push(norms[sa]);
+            let (m1_val, hfs_a_val, hfs_b_val) = diag_props[sa];
+            state.g_j = Some(if j == 0 { 0.0 } else { lande_g(j as f64, m1_val) });
+            set_hyperfine(state, cfg.nuclear_moments.as_ref(), hfs_a_val, hfs_b_val, None);
         }
     }
     for (op_idx, gi, ra, gj, rb, omega) in line_specs {
@@ -3235,8 +3261,9 @@ fn dea_properties(
         let a = &groups[gi].3[ra];
         let b = &groups[gj].3[rb];
         let (lower, upper) = if a.energy_au < b.energy_au { (a, b) } else { (b, a) };
-        let ab = raw_me[&(op_idx, gi, ra, gj, rb)];
-        let ba = raw_me[&(op_idx, gj, rb, gi, ra)];
+        let inv_n = 1.0 / (norms[offsets[gi][ra]] * norms[offsets[gj][rb]]).sqrt();
+        let ab = raw_unnorm[&(op_idx, gi, ra, gj, rb)] * inv_n;
+        let ba = raw_unnorm[&(op_idx, gj, rb, gi, ra)] * inv_n;
         let sign =
             if a_sector.j_tot.abs_diff(b_sector.j_tot).is_multiple_of(2) { 1.0 } else { -1.0 };
         let strength = sign * ab * ba;
