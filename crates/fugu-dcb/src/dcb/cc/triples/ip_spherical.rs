@@ -3141,20 +3141,25 @@ impl IpTriples3h2pTable {
         if m == 1 {
             return self.coeffs[0].clone();
         }
+        let mut b0 = Mat::<f64>::zeros(self.n1, self.n1);
         let mut b1 = Mat::<f64>::zeros(self.n1, self.n1);
         let mut b2 = Mat::<f64>::zeros(self.n1, self.n1);
         for k in (1..m).rev() {
-            let mut b0 = Mat::<f64>::zeros(self.n1, self.n1);
             let ck = &self.coeffs[k];
             for c in 0..self.n1 {
                 for r in 0..self.n1 {
                     b0[(r, c)] = two_x * b1[(r, c)] - b2[(r, c)] + ck[(r, c)];
                 }
             }
-            b2 = b1;
-            b1 = b0;
+            std::mem::swap(&mut b2, &mut b1);
+            std::mem::swap(&mut b1, &mut b0);
         }
         let c0 = &self.coeffs[0];
-        Mat::from_fn(self.n1, self.n1, |r, c| x * b1[(r, c)] - b2[(r, c)] + c0[(r, c)])
+        for c in 0..self.n1 {
+            for r in 0..self.n1 {
+                b0[(r, c)] = x * b1[(r, c)] - b2[(r, c)] + c0[(r, c)];
+            }
+        }
+        b0
     }
 }

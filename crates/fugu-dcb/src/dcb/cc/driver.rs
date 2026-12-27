@@ -56,7 +56,7 @@ pub const EA_CHANNELS: [i32; 5] = [-1, 1, -2, 2, -3];
 const EA_F_CHANNELS: [i32; 2] = [3, -4];
 const EE_SECTORS: [(usize, u8, usize); 4] = [(0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2)];
 const DEA_SECTORS: [(usize, u8, usize); 7] =
-    [(0, 0, 1), (0, 1, 1), (1, 1, 2), (2, 1, 1), (2, 0, 2), (1, 0, 2), (3, 0, 1)];
+    [(0, 0, 2), (0, 1, 1), (1, 1, 3), (2, 1, 1), (2, 0, 2), (1, 0, 2), (3, 0, 1)];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NuclearMoments {
@@ -612,7 +612,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // two-valence DEA uses multiplet-weighted valence FNOs; closed-shell EE uses core-only FNOs.
     let version = match cc_sector(cfg)? {
         CcSectorKind::ClosedShellEe => 9,
-        CcSectorKind::TwoValenceDea => 15,
+        CcSectorKind::TwoValenceDea => 16,
         CcSectorKind::OneValenceEa => 17,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
@@ -2095,7 +2095,8 @@ fn ea_properties_ccsdt(
                             && std::ptr::eq(op.matrix, ops.m1.as_slice());
                         let vec_bytes =
                             response.drive().len().saturating_mul(std::mem::size_of::<f64>());
-                        let max_basis = if vec_bytes > 4_000_000 { 24 } else { 32 };
+                        // Soft 64 MB subspace target (minimum clamp 4 and auxiliary vectors may exceed it).
+                        let max_basis = (64_000_000 / (2 * vec_bytes.max(1))).clamp(4, 24);
                         let mut ss = super::solver::ShiftedSubspace::new(max_basis);
                         if is_m1 {
                             if let Some((f_g, _, _)) = &field_responses {

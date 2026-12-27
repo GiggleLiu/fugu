@@ -2577,13 +2577,8 @@ impl<'a> SdtSector<'a> {
         ensure!(shift.is_finite(), "nonfinite response frequency");
         ensure!(drive.len() == self.dimension(), "drive length mismatch");
         let vec_bytes = self.dimension().saturating_mul(std::mem::size_of::<f64>());
-        let max_krylov = if vec_bytes > 32_000_000 {
-            16
-        } else if vec_bytes > 8_000_000 {
-            24
-        } else {
-            48
-        };
+        // Soft 128 MB Krylov target (minimum clamp 8 and auxiliary vectors may exceed it).
+        let max_krylov = (128_000_000 / vec_bytes.max(1)).clamp(8, 32);
         let is_prof = super::sdt_prof();
         let t_total = is_prof.then(std::time::Instant::now);
         let t_plan = is_prof.then(std::time::Instant::now);

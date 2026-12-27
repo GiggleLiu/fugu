@@ -434,8 +434,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v14",
             "v15",
+            "v16",
         ),
         (
             CcConfig {
@@ -1311,5 +1311,33 @@ fn test_estimate_cc_properties_workspace_pyramid_and_monotonic() -> Result<()> {
         ResourceBudget { memory_limit_bytes: 1024, ..Default::default() },
     )
     .is_err());
+    Ok(())
+}
+
+#[test]
+fn test_dea_3p1h_overlap_reproduces_identity() -> Result<()> {
+    use crate::dcb::cc::dea::DeaHamiltonian;
+
+    // 4e Be (1s^2 core) with l_max=1, n_virt_per_kappa=2 yields both distinct-shell and
+    // identical-shell (a,a,b) / (a,a,a) 3p1h triples in J=0 and J=1.
+    let mut dcb_cfg = DcbConfig::coulomb_only(4, Some(9), 2);
+    dcb_cfg.l_max = 1;
+    dcb_cfg.n_spans = 10;
+    dcb_cfg.r_max = 20.0;
+    let df = DiracFockAtom::solve(dcb_cfg);
+    let sc = LccsdConfig { l_max: 1, n_virt_per_kappa: 2, k_max: 2, ..Default::default() };
+    let cs = CoulombSpace::build(&df, &sc);
+    let cc = solve_ccsd_core(&cs, &sc);
+    let s0 = DeaHamiltonian::new(&cs, &cc, 0, 0)?;
+    let s1 = s0.with_symmetry(1, 1)?;
+    let has_dup = s0.triples.iter().any(|dt| {
+        let t = &s0.triples_basis[dt.triple];
+        t.shells[0] == t.shells[1] || t.shells[1] == t.shells[2]
+    });
+    assert!(has_dup, "expected same-shell 3p1h triples in J=0");
+    for sec in [&s0, &s1] {
+        let err = super::cbs::dea_3p1h_identity_max_err(sec);
+        assert!(err < 1e-12, "J={} 3p1h overlap identity max_err={err:.3e}", sec.j_tot);
+    }
     Ok(())
 }
