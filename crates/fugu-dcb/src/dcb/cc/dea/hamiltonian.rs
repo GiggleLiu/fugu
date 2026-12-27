@@ -363,6 +363,9 @@ pub struct DeaHamiltonian<'a> {
     hole_coupling_col_owner: Vec<(u16, u32, u16)>,
     hole_ctx: Option<Arc<DeaHoleContext>>,
     hole_omega: Option<f64>,
+    /// Memoized omega-independent `IP(T)(a)*` static shift matrices keyed by
+    /// `(kap, (triples_ref_omega - e_3p).to_bits())` for the attached `hole_ctx`.
+    static_shift_cache: HashMap<(i32, u64), Option<Mat<f64>>>,
     base_triple_diagonal: Vec<f64>,
     ladders: Vec<LadderChunk>,
     fock_sub: Vec<FockSubGroup>,
@@ -574,6 +577,7 @@ impl<'a> DeaHamiltonian<'a> {
             hole_coupling_col_owner: Vec::new(),
             hole_ctx: None,
             hole_omega: None,
+            static_shift_cache: HashMap::new(),
             base_triple_diagonal: Vec::new(),
             ladders,
             fock_sub,
@@ -1051,7 +1055,11 @@ impl<'a> DeaHamiltonian<'a> {
             if !self.hole_coupling_spectral.is_empty() {
                 let mut owners = vec![(u16::MAX, 0u32, 0u16); nt];
                 for (ch_idx, ch) in self.hole_coupling_spectral.iter().enumerate() {
-                    let ch_u16 = u16::try_from(ch_idx).expect("ch_idx fits in u16");
+                    assert!(
+                        ch_idx < usize::from(u16::MAX),
+                        "spectral channel index {ch_idx} collides with u16::MAX sentinel"
+                    );
+                    let ch_u16 = ch_idx as u16;
                     for (gi, (_, _, holes)) in ch.groups.iter().enumerate() {
                         let gi_u32 = u32::try_from(gi).expect("gi fits in u32");
                         for &(t_idx, h_loc) in holes {
@@ -1066,6 +1074,7 @@ impl<'a> DeaHamiltonian<'a> {
             }
         }
         self.hole_ctx = Some(ctx);
+        self.static_shift_cache.clear();
         self.set_hole_energy(omega_ref)
     }
 
@@ -1192,12 +1201,16 @@ impl<'a> DeaHamiltonian<'a> {
                 start = end;
                 let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
                 let bits = eps_t.min(tbl.eps_max).to_bits();
-                let static_shift = ctx
-                    .triples_ref_omega
-                    .and_then(|w_ref| tbl.eval_static_triples_shift(w_ref - e_3p));
+                let static_shift = ctx.triples_ref_omega.and_then(|w_ref| {
+                    let eps_ref = w_ref - e_3p;
+                    self.static_shift_cache
+                        .entry((kap, eps_ref.to_bits()))
+                        .or_insert_with(|| tbl.eval_static_triples_shift(eps_ref))
+                        .as_ref()
+                });
                 match &local_by_kap[&kap][&bits] {
                     HoleSigmaPair::Scalar(val, _) => {
-                        let val = *val + static_shift.as_ref().map_or(0.0, |m| m[(0, 0)]);
+                        let val = *val + static_shift.map_or(0.0, |m| m[(0, 0)]);
                         if val.abs() > 1e-16 {
                             let c_target = tbl.singles[0];
                             for &(_, idx_a, ca) in list {
@@ -1227,7 +1240,7 @@ impl<'a> DeaHamiltonian<'a> {
                                     continue;
                                 };
                                 let val = sig[ra * nh + cb_pos]
-                                    + static_shift.as_ref().map_or(0.0, |m| m[(ra, cb_pos)]);
+                                    + static_shift.map_or(0.0, |m| m[(ra, cb_pos)]);
                                 if val.abs() > 1e-16 {
                                     self.hole_self_energy.push((idx_a, idx_b, val));
                                     if idx_a == idx_b {
@@ -1247,56 +1260,63 @@ impl<'a> DeaHamiltonian<'a> {
                     self.hole_coupling_dense.resize(np * nt, 0.0);
                 }
                 let q_indices = ctx.q_indices(&self.hbar);
-                let owners = &self.hole_coupling_col_owner;
-                for (ch_idx, ch) in self.hole_coupling_spectral.iter_mut().enumerate() {
+                let mut evals: Vec<(Mat<f64>, Mat<f64>)> =
+                    Vec::with_capacity(self.hole_coupling_spectral.len());
+                let mut max_n_ij = 0usize;
+                for ch in self.hole_coupling_spectral.iter_mut() {
                     let tbl = &ctx.ip_tables[&ch.kap_x];
                     let q_idx_tbl = &q_indices[&ch.kap_x];
-                    let (r_q, t2_mat) = ch.eval_resolvents(tbl, q_idx_tbl, omega_ref);
-                    if r_q.ncols() == 0 {
-                        continue;
-                    }
-                    let ch_u16 = ch_idx as u16;
-                    let max_n_ij = ch.max_n_ij;
-                    #[cfg(not(target_arch = "wasm32"))]
-                    {
-                        self.hole_coupling_dense
-                            .par_chunks_exact_mut(np)
-                            .enumerate()
-                            .for_each_init(
-                                || vec![0.0_f64; max_n_ij],
-                                |wg_buf, (t_idx, col)| {
-                                    let (oc, gi, h_loc) = owners[t_idx];
-                                    if oc == ch_u16 {
-                                        ch.fill_column(
-                                            gi as usize,
-                                            h_loc as usize,
-                                            &r_q,
-                                            &t2_mat,
-                                            wg_buf,
-                                            col,
-                                        );
-                                    }
-                                },
-                            );
-                    }
-                    #[cfg(target_arch = "wasm32")]
-                    {
-                        let mut wg_buf = vec![0.0_f64; max_n_ij];
-                        for (t_idx, col) in
-                            self.hole_coupling_dense.chunks_exact_mut(np).enumerate()
-                        {
+                    evals.push(ch.eval_resolvents(tbl, q_idx_tbl, omega_ref));
+                    max_n_ij = max_n_ij.max(ch.max_n_ij);
+                }
+                let spectral = &self.hole_coupling_spectral;
+                let owners = &self.hole_coupling_col_owner;
+                #[cfg(not(target_arch = "wasm32"))]
+                {
+                    self.hole_coupling_dense.par_chunks_exact_mut(np).enumerate().for_each_init(
+                        || vec![0.0_f64; max_n_ij],
+                        |wg_buf, (t_idx, col)| {
                             let (oc, gi, h_loc) = owners[t_idx];
-                            if oc == ch_u16 {
-                                ch.fill_column(
-                                    gi as usize,
-                                    h_loc as usize,
-                                    &r_q,
-                                    &t2_mat,
-                                    &mut wg_buf,
-                                    col,
-                                );
+                            if oc == u16::MAX {
+                                return;
                             }
+                            let ch_idx = oc as usize;
+                            let (r_q, t2_mat) = &evals[ch_idx];
+                            if r_q.ncols() == 0 {
+                                return;
+                            }
+                            spectral[ch_idx].fill_column(
+                                gi as usize,
+                                h_loc as usize,
+                                r_q,
+                                t2_mat,
+                                wg_buf,
+                                col,
+                            );
+                        },
+                    );
+                }
+                #[cfg(target_arch = "wasm32")]
+                {
+                    let mut wg_buf = vec![0.0_f64; max_n_ij];
+                    for (t_idx, col) in self.hole_coupling_dense.chunks_exact_mut(np).enumerate() {
+                        let (oc, gi, h_loc) = owners[t_idx];
+                        if oc == u16::MAX {
+                            continue;
                         }
+                        let ch_idx = oc as usize;
+                        let (r_q, t2_mat) = &evals[ch_idx];
+                        if r_q.ncols() == 0 {
+                            continue;
+                        }
+                        spectral[ch_idx].fill_column(
+                            gi as usize,
+                            h_loc as usize,
+                            r_q,
+                            t2_mat,
+                            &mut wg_buf,
+                            col,
+                        );
                     }
                 }
             }
@@ -1335,6 +1355,7 @@ impl<'a> DeaHamiltonian<'a> {
         self.hole_coupling_spectral = Vec::new();
         self.hole_coupling_dense = Vec::new();
         self.hole_coupling_col_owner = Vec::new();
+        self.static_shift_cache.clear();
         self.ladders = Vec::new();
         self.fock_sub = Vec::new();
         self.rings = Vec::new();
