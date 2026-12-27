@@ -1672,7 +1672,6 @@ impl DressedDeaOperator {
                             for &vr in &vr_touched {
                                 let ck = k_orbs[vr];
                                 let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
-                                let ec = colmat::c64::new(e_k, 0.0);
                                 let base = vr * nh;
                                 for h_rad in 0..nh {
                                     let kv = vr_buf[base + h_rad];
@@ -1689,10 +1688,14 @@ impl DressedDeaOperator {
                                                         let o = p_cache_data.len();
                                                         p_cache_data.resize(o + m2, 0.0);
                                                         for nu in 0..m {
-                                                            let pv = c_tilde[(nu, h_rad)]
-                                                                / (ec - poles[nu]);
-                                                            p_cache_data[o + nu] = pv.re;
-                                                            p_cache_data[o + m + nu] = pv.im;
+                                                            let ct = c_tilde[(nu, h_rad)];
+                                                            let dr = e_k - poles[nu].re;
+                                                            let di = -poles[nu].im;
+                                                            let inv = 1.0 / (dr * dr + di * di);
+                                                            p_cache_data[o + nu] =
+                                                                (ct.re * dr + ct.im * di) * inv;
+                                                            p_cache_data[o + m + nu] =
+                                                                (ct.im * dr - ct.re * di) * inv;
                                                         }
                                                         p_cache.insert((hkap, h_rad, e_bits), o);
                                                         o
@@ -2616,6 +2619,8 @@ struct KapLTilde {
     eps_max: f64,
     slot_by_tid: Vec<u32>,
     data: Vec<colmat::c64>,
+    /// Pre-split contiguous `[re_0..re_{m-1}, -im_0..-im_{m-1}]` per slot (stride `2 * m`).
+    data_conj_split: Vec<f64>,
 }
 
 impl KapLTilde {
@@ -2627,6 +2632,17 @@ impl KapLTilde {
         }
         let off = (slot as usize) * self.m;
         Some(&self.data[off..off + self.m])
+    }
+
+    #[inline]
+    fn get_conj_split(&self, triple_id: usize) -> Option<&[f64]> {
+        let slot = *self.slot_by_tid.get(triple_id)?;
+        if slot == u32::MAX {
+            return None;
+        }
+        let m2 = 2 * self.m;
+        let off = (slot as usize) * m2;
+        Some(&self.data_conj_split[off..off + m2])
     }
 }
 
@@ -2752,11 +2768,25 @@ impl BraFoldedCache {
                 if let Some(batch) = tbl.eval_spectral_left_tilde_batch(&u_refs, &eps_list) {
                     let mut slot_by_tid = vec![u32::MAX; bra.triples_basis.len()];
                     let mut data = Vec::with_capacity(batch.len() * m);
+                    let mut data_conj_split = Vec::with_capacity(batch.len() * 2 * m);
                     for (slot, ((tid, _), lt)) in u_nz.into_iter().zip(batch).enumerate() {
                         slot_by_tid[tid] = slot as u32;
+                        let off = data_conj_split.len();
+                        data_conj_split.resize(off + 2 * m, 0.0);
+                        for nu in 0..m {
+                            data_conj_split[off + nu] = lt[nu].re;
+                            data_conj_split[off + m + nu] = -lt[nu].im;
+                        }
                         data.extend_from_slice(&lt);
                     }
-                    kap_l_tilde.push(KapLTilde { kap, m, eps_max: tbl.eps_max, slot_by_tid, data });
+                    kap_l_tilde.push(KapLTilde {
+                        kap,
+                        m,
+                        eps_max: tbl.eps_max,
+                        slot_by_tid,
+                        data,
+                        data_conj_split,
+                    });
                 }
             } else {
                 for (tid, u) in u_nz {
@@ -4027,10 +4057,13 @@ impl DeaTransitionDensity {
                     }
                 }
 
-                type QqByEBucket = (FastMap<u64, usize>, Vec<u64>, Vec<colmat::c64>);
-                let mut qq_by_e: BTreeMap<(i32, i32, usize), QqByEBucket> = BTreeMap::new();
+                type QqByESplit = (FastMap<u64, usize>, Vec<u64>, Vec<f64>);
+                type QpSplitEntry = (usize, usize, usize, Vec<f64>);
+                let mut qp_split: BTreeMap<(i32, i32), QpSplitEntry> = BTreeMap::new();
+                let mut qq_by_e: BTreeMap<(i32, i32, usize), QqByESplit> = BTreeMap::new();
                 let mut active_k: Vec<(i32, usize, usize, usize)> = Vec::new();
                 let mut vk_arena: Vec<f64> = Vec::new();
+                let mut local_split: Vec<f64> = Vec::new();
 
                 let (mut bi2, mut ki2) = (0usize, 0usize);
                 while bi2 < b_list.len() && ki2 < k_list.len() {
@@ -4107,45 +4140,58 @@ impl DeaTransitionDensity {
                             if let (Some((mb, _)), Some((mk, _))) =
                                 (is_spec_b, tbl_k.spectral_basis())
                             {
-                                let Some(lt) = bra_cache.get_l_tilde(b_tid, kap_b, false) else {
-                                    continue;
-                                };
-                                let entry =
-                                    hole_rho_2p.entry((kap_b, kap_k)).or_insert_with(|| {
-                                        HoleRho2pBlock::Spectral {
-                                            rho_qp: Mat::zeros(mb, vk.len()),
-                                            rho_qq: Mat::zeros(mb, mk),
+                                let mb2 = 2 * mb;
+                                let s_slice: &[f64] = match &bra_cache {
+                                    ActiveBraCache::Shared(sc) => {
+                                        let Some(s) = sc
+                                            .find_kap(kap_b)
+                                            .and_then(|kc| kc.get_conj_split(b_tid))
+                                        else {
+                                            continue;
+                                        };
+                                        s
+                                    }
+                                    ActiveBraCache::Local(_) => {
+                                        let Some(lt) = bra_cache.get_l_tilde(b_tid, kap_b, false)
+                                        else {
+                                            continue;
+                                        };
+                                        local_split.resize(mb2, 0.0);
+                                        for nu in 0..mb {
+                                            local_split[nu] = lt[nu].re;
+                                            local_split[mb + nu] = -lt[nu].im;
                                         }
+                                        &local_split
+                                    }
+                                };
+                                let (_, _, _, qp_buf) =
+                                    qp_split.entry((kap_b, kap_k)).or_insert_with(|| {
+                                        (mb, mk, vk.len(), vec![0.0_f64; mb2 * vk.len()])
                                     });
-                                if let HoleRho2pBlock::Spectral { rho_qp, .. } = entry {
-                                    let hc = colmat::c64::new(hole_lift, 0.0);
-                                    let ek_bits = ek.to_bits();
-                                    for (c, &rc) in vk.iter().enumerate() {
-                                        if rc != 0.0 {
-                                            let w = hc * colmat::c64::new(rc, 0.0);
-                                            for nu in 0..mb {
-                                                rho_qp[(nu, c)] += lt[nu] * w;
-                                            }
-                                            if include_qq {
-                                                let (e_idx, e_bits_vec, arena) =
-                                                    qq_by_e.entry((kap_b, kap_k, c)).or_default();
-                                                let off = match e_idx.get(&ek_bits) {
-                                                    Some(&o) => o,
-                                                    None => {
-                                                        let o = arena.len();
-                                                        arena.resize(
-                                                            o + mb,
-                                                            colmat::c64::new(0.0, 0.0),
-                                                        );
-                                                        e_idx.insert(ek_bits, o);
-                                                        e_bits_vec.push(ek_bits);
-                                                        o
-                                                    }
-                                                };
-                                                let acc = &mut arena[off..off + mb];
-                                                for nu in 0..mb {
-                                                    acc[nu] += w * lt[nu];
+                                let ek_bits = ek.to_bits();
+                                for (c, &rc) in vk.iter().enumerate() {
+                                    if rc != 0.0 {
+                                        let w = hole_lift * rc;
+                                        let qp_col = &mut qp_buf[c * mb2..(c + 1) * mb2];
+                                        for (dst, &sv) in qp_col.iter_mut().zip(s_slice) {
+                                            *dst += w * sv;
+                                        }
+                                        if include_qq {
+                                            let (e_idx, e_bits_vec, arena) =
+                                                qq_by_e.entry((kap_b, kap_k, c)).or_default();
+                                            let off = match e_idx.get(&ek_bits) {
+                                                Some(&o) => o,
+                                                None => {
+                                                    let o = arena.len();
+                                                    arena.resize(o + mb2, 0.0);
+                                                    e_idx.insert(ek_bits, o);
+                                                    e_bits_vec.push(ek_bits);
+                                                    o
                                                 }
+                                            };
+                                            let acc = &mut arena[off..off + mb2];
+                                            for (dst, &sv) in acc.iter_mut().zip(s_slice) {
+                                                *dst += w * sv;
                                             }
                                         }
                                     }
@@ -4179,6 +4225,20 @@ impl DeaTransitionDensity {
                         }
                     }
                 }
+                for ((kap_b, kap_k), (mb, mk, n_c, qp_buf)) in qp_split {
+                    let mb2 = 2 * mb;
+                    let mut rho_qp: Mat<colmat::c64> = Mat::zeros(mb, n_c);
+                    for c in 0..n_c {
+                        let col = &qp_buf[c * mb2..(c + 1) * mb2];
+                        for nu in 0..mb {
+                            rho_qp[(nu, c)] = colmat::c64::new(col[nu], -col[mb + nu]);
+                        }
+                    }
+                    hole_rho_2p.insert(
+                        (kap_b, kap_k),
+                        HoleRho2pBlock::Spectral { rho_qp, rho_qq: Mat::zeros(mb, mk) },
+                    );
+                }
                 for ((kap_b, kap_k, c), (_, e_bits_vec, arena)) in qq_by_e {
                     let Some((poles_k, c_tilde_k)) =
                         hctx.ip_tables[&kap_k].spectral_poles_and_c_tilde()
@@ -4191,21 +4251,34 @@ impl DeaTransitionDensity {
                         continue;
                     };
                     let mb = rho_qq.nrows();
+                    let mb2 = 2 * mb;
                     let mk = poles_k.len();
                     let mut e_order: Vec<(u64, usize)> = e_bits_vec
                         .into_iter()
                         .enumerate()
-                        .map(|(slot, bits)| (bits, slot * mb))
+                        .map(|(slot, bits)| (bits, slot * mb2))
                         .collect();
                     e_order.sort_unstable_by_key(|&(b, _)| b);
                     const E_CHUNK: usize = 256;
                     for start in (0..e_order.len()).step_by(E_CHUNK) {
                         let end = (start + E_CHUNK).min(e_order.len());
                         let k_e = end - start;
-                        let l_mat = Mat::from_fn(mb, k_e, |nu, j| arena[e_order[start + j].1 + nu]);
+                        let l_mat = Mat::from_fn(mb, k_e, |nu, j| {
+                            let off = e_order[start + j].1;
+                            colmat::c64::new(arena[off + nu], -arena[off + mb + nu])
+                        });
                         let inv_mat = Mat::from_fn(k_e, mk, |j, mu| {
-                            let ek_c = colmat::c64::new(f64::from_bits(e_order[start + j].0), 0.0);
-                            c_tilde_k[(mu, c)] / (ek_c - poles_k[mu])
+                            let ek_f = f64::from_bits(e_order[start + j].0);
+                            let pr = poles_k[mu].re;
+                            let pi = poles_k[mu].im;
+                            let dr = ek_f - pr;
+                            let di = -pi;
+                            let inv = 1.0 / (dr * dr + di * di);
+                            let ct = c_tilde_k[(mu, c)];
+                            colmat::c64::new(
+                                (ct.re * dr + ct.im * di) * inv,
+                                (ct.im * dr - ct.re * di) * inv,
+                            )
                         });
                         let prod = crate::linalg::matmul_c64(&l_mat, &inv_mat);
                         for mu in 0..mk {
@@ -4311,7 +4384,6 @@ impl DeaTransitionDensity {
                             for &vr in &vr_touched {
                                 let ck = k_orbs[vr];
                                 let e_k = wk - canonical_e3p(qspec.p, qspec.q, ck);
-                                let ec = colmat::c64::new(e_k, 0.0);
                                 let base = vr * nh;
                                 for h_rad in 0..nh {
                                     let kv = vr_buf[base + h_rad];
@@ -4328,10 +4400,14 @@ impl DeaTransitionDensity {
                                                         let o = p_cache_data.len();
                                                         p_cache_data.resize(o + m2, 0.0);
                                                         for nu in 0..m {
-                                                            let pv = c_tilde[(nu, h_rad)]
-                                                                / (ec - poles[nu]);
-                                                            p_cache_data[o + nu] = pv.re;
-                                                            p_cache_data[o + m + nu] = pv.im;
+                                                            let ct = c_tilde[(nu, h_rad)];
+                                                            let dr = e_k - poles[nu].re;
+                                                            let di = -poles[nu].im;
+                                                            let inv = 1.0 / (dr * dr + di * di);
+                                                            p_cache_data[o + nu] =
+                                                                (ct.re * dr + ct.im * di) * inv;
+                                                            p_cache_data[o + m + nu] =
+                                                                (ct.im * dr - ct.re * di) * inv;
                                                         }
                                                         p_cache.insert((hkap, h_rad, e_bits), o);
                                                         o
@@ -4504,22 +4580,28 @@ impl DeaTransitionDensity {
                             let b_tid = bra.triples[b_leg.index].triple;
                             let mut b_row = b_tid_row[b_tid];
                             if b_row == u32::MAX {
-                                let lt_opt = match shared_kap {
-                                    Some(kc) => kc.get(b_tid),
-                                    None => bra_cache.get_l_tilde(b_tid, hkap, true),
-                                };
-                                b_row = match lt_opt {
-                                    Some(lt) => {
-                                        let r = (l_buf.len() / m2) as u32;
-                                        let off = l_buf.len();
-                                        l_buf.resize(off + m2, 0.0);
-                                        for nu in 0..m {
-                                            l_buf[off + nu] = lt[nu].re;
-                                            l_buf[off + m + nu] = -lt[nu].im;
+                                b_row = match shared_kap {
+                                    Some(kc) => match kc.get_conj_split(b_tid) {
+                                        Some(s) => {
+                                            let r = (l_buf.len() / m2) as u32;
+                                            l_buf.extend_from_slice(s);
+                                            r
                                         }
-                                        r
-                                    }
-                                    None => u32::MAX - 1,
+                                        None => u32::MAX - 1,
+                                    },
+                                    None => match bra_cache.get_l_tilde(b_tid, hkap, true) {
+                                        Some(lt) => {
+                                            let r = (l_buf.len() / m2) as u32;
+                                            let off = l_buf.len();
+                                            l_buf.resize(off + m2, 0.0);
+                                            for nu in 0..m {
+                                                l_buf[off + nu] = lt[nu].re;
+                                                l_buf[off + m + nu] = -lt[nu].im;
+                                            }
+                                            r
+                                        }
+                                        None => u32::MAX - 1,
+                                    },
                                 };
                                 b_tid_row[b_tid] = b_row;
                                 b_tid_touched.push(b_tid);
@@ -4569,10 +4651,11 @@ impl DeaTransitionDensity {
                             if fac == 0.0 {
                                 continue;
                             }
-                            for &(rb, b_row, bw) in b_items {
-                                let fb = fac * bw;
-                                for &(ck, p_col, kv) in k_items {
-                                    gamma_z[(rb, ck)] += fb * kv * g_buf[p_col * n_brows + b_row];
+                            for &(ck, p_col, kv) in k_items {
+                                let fk = fac * kv;
+                                let g_col = &g_buf[p_col * n_brows..(p_col + 1) * n_brows];
+                                for &(rb, b_row, bw) in b_items {
+                                    gamma_z[(rb, ck)] += fk * bw * g_col[b_row];
                                 }
                             }
                         }

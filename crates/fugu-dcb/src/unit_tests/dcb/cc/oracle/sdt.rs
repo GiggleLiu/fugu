@@ -1369,6 +1369,138 @@ fn test_sdt_sector_fd_and_transpose_6e_na_nl1() {
     run_sdt_sector_case("6e_Na", true, 3, 6, &[1]);
 }
 
+#[test]
+fn test_active_sd_plan_matches_unplanned_and_adjoint() {
+    let cases: &[(&str, bool, usize, usize, Option<(Option<usize>, Option<usize>)>)] = &[
+        ("4e_Na_full", false, 2, 0, None),
+        ("4e_Na_proj", false, 2, 0, Some((Some(1), Some(1)))),
+        ("6e_Na_nl1_proj", true, 3, 1, Some((Some(1), Some(1)))),
+        ("6e_Na_s_only", true, 3, 0, Some((Some(2), Some(0)))),
+    ];
+    for &(label, keep_6e, k_max, nl, virt_opt) in cases {
+        let mut dcb = DcbConfig::coulomb_only(11, Some(23), 1);
+        dcb.l_max = 1;
+        dcb.n_spans = 14;
+        dcb.r_max = 20.0;
+        dcb.order_k = 6;
+        dcb.n_gauss = 8;
+        let mut df = DiracFockAtom::solve(dcb);
+        assert!(df.scf_converged);
+        if keep_6e {
+            df.core_orbitals.retain(|o| (o.n == 2 && o.l == 0) || (o.n == 2 && o.kappa == -2));
+        } else {
+            df.core_orbitals.retain(|o| o.l == 0);
+        }
+        let cfg = LccsdConfig {
+            l_max: 1,
+            k_max,
+            n_virt_per_kappa: 2,
+            tol: 1e-12,
+            max_iters: 120,
+            kernel_rank_tol: 1e-12,
+            ..Default::default()
+        };
+        let cs = CoulombSpace::build(&df, &cfg);
+        let cc = solve_ccsd_core(&cs, &cfg);
+        assert!(cc.is_converged(), "{label}: ccsd did not converge");
+        let active = match virt_opt {
+            Some((vk, ml)) => ActiveTriplesSpace::with_virt_cap(&cs, nl, vk, ml),
+            None => ActiveTriplesSpace::new(&cs, nl),
+        };
+        let ccsdt = solve_ccsdt_core_with_active(&cs, &cc, &cfg, active).unwrap();
+        assert!(ccsdt.is_converged(), "{label}: ccsdt did not converge");
+        for &(k, par) in &[(0usize, 0u8), (1, 0), (1, 1), (2, 0)] {
+            let sec = SdtSector::new(&cs, &ccsdt, k, par).unwrap();
+            let dim = sec.dimension();
+            if dim == 0 {
+                continue;
+            }
+            let plan = sec.build_plan();
+            // Deliberately fill every SD (active AND inactive) and 3p3h component with nonzero values.
+            let x: Vec<f64> = (0..dim).map(|i| ((i as f64 + 1.0) * 0.731_29).sin()).collect();
+            let y: Vec<f64> = (0..dim).map(|i| ((i as f64 + 2.0) * 1.193_71).cos()).collect();
+            let ax_ref = sec.apply_with_sector_plan(&x, None);
+            let ax_pln = sec.apply_with_sector_plan(&x, Some(&plan));
+            let aty_ref = sec.apply_transpose_with_sector_plan(&y, None);
+            let aty_pln = sec.apply_transpose_with_sector_plan(&y, Some(&plan));
+            assert!(ax_pln.iter().all(|v| v.is_finite()), "{label} ({k},{par}) non-finite fwd");
+            assert!(aty_pln.iter().all(|v| v.is_finite()), "{label} ({k},{par}) non-finite tr");
+            let fwd_err =
+                ax_ref.iter().zip(&ax_pln).map(|(a, b)| (a - b).abs()).fold(0.0_f64, f64::max);
+            let tr_err =
+                aty_ref.iter().zip(&aty_pln).map(|(a, b)| (a - b).abs()).fold(0.0_f64, f64::max);
+            let fwd_scale = ax_ref.iter().map(|v| v.abs()).fold(1.0_f64, f64::max);
+            let tr_scale = aty_ref.iter().map(|v| v.abs()).fold(1.0_f64, f64::max);
+            let lhs: f64 = y.iter().zip(&ax_pln).map(|(a, b)| a * b).sum();
+            let rhs: f64 = aty_pln.iter().zip(&x).map(|(a, b)| a * b).sum();
+            let adj_err = (lhs - rhs).abs();
+            let adj_scale = lhs.abs().max(rhs.abs()).max(1.0);
+            assert!(
+                fwd_err <= 1e-12 * fwd_scale,
+                "{label} ({k},{par}) fwd plan mismatch: {fwd_err:.3e} (scale {fwd_scale:.3e})"
+            );
+            assert!(
+                tr_err <= 1e-12 * tr_scale,
+                "{label} ({k},{par}) tr plan mismatch: {tr_err:.3e} (scale {tr_scale:.3e})"
+            );
+            assert!(
+                adj_err <= 1e-12 * adj_scale,
+                "{label} ({k},{par}) adjoint mismatch: {adj_err:.3e} (lhs={lhs:.12e} rhs={rhs:.12e})"
+            );
+            // Tiny-amplitude linearity & adjoint check (guards against hidden cutoffs like 1e-18),
+            // plus exact streamed `WVvvvOp::Streamed` fallback verification.
+            if k == 1 && par == 0 {
+                let s = 1e-20_f64;
+                let xs: Vec<f64> = x.iter().map(|v| v * s).collect();
+                let axs = sec.apply_with_sector_plan(&xs, Some(&plan));
+                let lhs_s: f64 = y.iter().zip(&axs).map(|(a, b)| a * b).sum();
+                let rhs_s: f64 = aty_pln.iter().zip(&xs).map(|(a, b)| a * b).sum();
+                let scale_s = lhs_s.abs().max(rhs_s.abs()).max(s);
+                assert!(
+                    (lhs_s - rhs_s).abs() <= 1e-12 * scale_s,
+                    "{label} ({k},{par}) tiny-amplitude adjoint mismatch: {:.3e}",
+                    (lhs_s - rhs_s).abs()
+                );
+                let plan_s = sec.build_plan_streamed_w_vvvv();
+                let ax_str = sec.apply_with_sector_plan(&x, Some(&plan_s));
+                let aty_str = sec.apply_transpose_with_sector_plan(&y, Some(&plan_s));
+                let sf_err =
+                    ax_ref.iter().zip(&ax_str).map(|(a, b)| (a - b).abs()).fold(0.0_f64, f64::max);
+                let st_err = aty_ref
+                    .iter()
+                    .zip(&aty_str)
+                    .map(|(a, b)| (a - b).abs())
+                    .fold(0.0_f64, f64::max);
+                let s_lhs: f64 = y.iter().zip(&ax_str).map(|(a, b)| a * b).sum();
+                let s_rhs: f64 = aty_str.iter().zip(&x).map(|(a, b)| a * b).sum();
+                assert!(
+                    sf_err <= 1e-12 * fwd_scale,
+                    "{label} ({k},{par}) streamed WVvvv fwd mismatch: {sf_err:.3e}"
+                );
+                assert!(
+                    st_err <= 1e-12 * tr_scale,
+                    "{label} ({k},{par}) streamed WVvvv tr mismatch: {st_err:.3e}"
+                );
+                assert!(
+                    (s_lhs - s_rhs).abs() <= 1e-12 * s_lhs.abs().max(s_rhs.abs()).max(1.0),
+                    "{label} ({k},{par}) streamed WVvvv adjoint mismatch: {:.3e}",
+                    (s_lhs - s_rhs).abs()
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn test_flat_w_vovo_packed_and_wide_match() {
+    let (is_packed, is_wide, packed, wide) =
+        crate::dcb::cc::sdt::flat_w_vovo_packed_wide_roundtrip();
+    assert!(is_packed, "expected Packed variant for small dimensions");
+    assert!(is_wide, "expected Wide variant above cap");
+    assert_eq!(packed, wide);
+    assert_eq!(packed, vec![1.25, -2.5, 0.75, 0.0, 0.0]);
+}
+
 /// Gate 5B Test 2: For a 2-electron Li core, `core T_3 = 0` while `EA 3p2h` is non-empty,
 /// so `SdtStateCoreDerivative` matches the exact determinant oracle `Phi` and duality, and the
 /// `3p2h` coupling cleanly produces a non-zero shift relative to `EaSD`.

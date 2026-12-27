@@ -42,4 +42,6 @@ pub(in crate::dcb::cc) use electric::EaSdtElectric;
 pub(in crate::dcb::cc) use operator::EaSdtTensor;
 pub(in crate::dcb::cc) use response::SdtSector;
 #[cfg(test)]
-pub(in crate::dcb::cc) use response::{core_drive_sdt, flat_doubles_idx_roundtrip};
+pub(in crate::dcb::cc) use response::{
+    core_drive_sdt, flat_doubles_idx_roundtrip, flat_w_vovo_packed_wide_roundtrip,
+};
