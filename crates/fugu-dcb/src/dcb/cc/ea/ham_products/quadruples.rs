@@ -14,14 +14,15 @@ use std::sync::Arc;
 use super::{EaHRows, Row, FIELD, H, LEFT, RIGHT};
 use crate::angular::{hat, wigner6j, wigner9j};
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
+use crate::dcb::cc::dea::FastMap;
 use crate::dcb::cc::ea::panels::Shape;
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::tensor::phase;
 use crate::linalg::{matmul, matmul_tr_a, matmul_tr_a_add, matmul_tr_b};
 
-type PairLookup = HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>>;
-type HByHpLookup = HashMap<(usize, usize, usize, usize), Vec<(usize, f64)>>;
-type HoleLookup = HashMap<(usize, usize, usize), Vec<(usize, usize, usize, f64)>>;
+type PairLookup = FastMap<(usize, usize, usize), Vec<(usize, usize, f64)>>;
+type HByHpLookup = FastMap<(usize, usize, usize, usize), Vec<(usize, f64)>>;
+type HoleLookup = FastMap<(usize, usize, usize), Vec<(usize, usize, usize, f64)>>;
 type PhMatLookup = HashMap<usize, HashMap<(usize, usize), Vec<(usize, usize, f64)>>>;
 type PhVecLookup = HashMap<usize, HashMap<(usize, usize), Vec<(usize, f64)>>>;
 type Ph4Lookup = HashMap<(usize, usize, usize, usize), HashMap<(usize, usize), f64>>;
@@ -287,7 +288,7 @@ pub(super) struct QuadCache {
 }
 
 fn build_h_by_p_legs(h_rows: &[DoubleEntry], js: &[f64]) -> PairLookup {
-    let mut h_by_p: PairLookup = HashMap::new();
+    let mut h_by_p: PairLookup = FastMap::default();
     for h in h_rows {
         let hlegs = pair_legs(h.i, h.j, h.jh, h.w, js);
         let cnt = pair_leg_count(h.i, h.j);
@@ -300,7 +301,7 @@ fn build_h_by_p_legs(h_rows: &[DoubleEntry], js: &[f64]) -> PairLookup {
 }
 
 fn build_h_by_p_holes(h_rows: &[DoubleEntry]) -> HoleLookup {
-    let mut h_by_p: HoleLookup = HashMap::new();
+    let mut h_by_p: HoleLookup = FastMap::default();
     for h in h_rows {
         h_by_p.entry((h.a, h.b, h.jp)).or_default().push((h.i, h.j, h.jh, h.w));
     }
@@ -308,7 +309,7 @@ fn build_h_by_p_holes(h_rows: &[DoubleEntry]) -> HoleLookup {
 }
 
 fn build_h_by_h_legs(h_rows: &[DoubleEntry], js: &[f64]) -> HByHpLookup {
-    let mut h_by_h: HByHpLookup = HashMap::new();
+    let mut h_by_h: HByHpLookup = FastMap::default();
     for h in h_rows {
         let plegs = pair_legs(h.a, h.b, h.jp, h.w, js);
         let cnt = pair_leg_count(h.a, h.b);
@@ -344,7 +345,7 @@ impl QuadCache {
         let h_unpacked = unpack_doubles(scalar_doubles);
         let mut h_ph: Vec<[Option<Mat<f64>>; 2]> = (0..=q_max).map(|_| [None, None]).collect();
         let j2_u8 = |orb: usize| (2.0 * orb_j[orb]).round() as u8;
-        let mut w6_cache: HashMap<(u8, u8, u8, u8, u16, u16), f64> = HashMap::new();
+        let mut w6_cache: FastMap<u64, f64> = FastMap::default();
         for hd in &h_unpacked {
             let plegs = pair_legs(hd.a, hd.b, hd.jp, hd.w, &orb_j);
             let pcnt = pair_leg_count(hd.a, hd.b);
@@ -363,15 +364,14 @@ impl QuadCache {
                     let q_lo = (j0 - j2).abs().max((j1 - j3).abs()).round() as usize;
                     let q_hi = (j0 + j2).min(j1 + j3).round() as usize;
                     for q in q_lo..=q_hi.min(q_max) {
+                        let key = (u64::from(j2_u8(p0)) << 56)
+                            | (u64::from(j2_u8(p1)) << 48)
+                            | (u64::from(j2_u8(h2)) << 40)
+                            | (u64::from(j2_u8(h3)) << 32)
+                            | (u64::from(hd.jp as u16) << 16)
+                            | u64::from(q as u16);
                         let c = *w6_cache
-                            .entry((
-                                j2_u8(p0),
-                                j2_u8(p1),
-                                j2_u8(h2),
-                                j2_u8(h3),
-                                hd.jp as u16,
-                                q as u16,
-                            ))
+                            .entry(key)
                             .or_insert_with(|| h_pp_to_ph(j0, j1, j2, j3, jhf, q as f64));
                         if c != 0.0 {
                             let n = ph_len[par];
@@ -812,7 +812,7 @@ fn run_t3(
             if m_hr.is_empty() {
                 return;
             }
-            let mut x_by_p: HoleLookup = HashMap::new();
+            let mut x_by_p: HoleLookup = FastMap::default();
             for x in x_rows {
                 x_by_p.entry((x.a, x.b, x.jp)).or_default().push((x.i, x.j, x.jh, x.w));
             }
@@ -995,7 +995,7 @@ fn run_t4(
             if v_h.is_empty() {
                 return;
             }
-            let mut x_by_p: HoleLookup = HashMap::new();
+            let mut x_by_p: HoleLookup = FastMap::default();
             for x in x_rows {
                 x_by_p.entry((x.a, x.b, x.jp)).or_default().push((x.i, x.j, x.jh, x.w));
             }
@@ -1429,7 +1429,7 @@ fn build_ea_ph_mats(
     let nv = cache.nv;
     let j2_u8 = |orb: usize| (2.0 * cache.orb_j[orb]).round() as u8;
     let mut mats: Vec<[Option<Mat<f64>>; 2]> = (0..q_len).map(|_| [None, None]).collect();
-    let mut w6_cache: HashMap<(u8, u8, u8, u16, u16), f64> = HashMap::new();
+    let mut w6_cache: FastMap<u64, f64> = FastMap::default();
     for e in entries {
         let plegs = pair_legs(e.a, e.b, e.jp, e.w, &cache.orb_j);
         let pcnt = pair_leg_count(e.a, e.b);
@@ -1446,8 +1446,13 @@ fn build_ea_ph_mats(
             let q_lo = (ja - jh).abs().round() as usize;
             let q_hi = (ja + jh).round() as usize;
             for q in q_lo..=q_hi.min(q_len - 1) {
+                let key = (u64::from(j2_u8(pa)) << 48)
+                    | (u64::from(j2_u8(pd)) << 40)
+                    | (u64::from(j2_u8(h_orb)) << 32)
+                    | (u64::from(e.jp as u16) << 16)
+                    | u64::from(q as u16);
                 let c = *w6_cache
-                    .entry((j2_u8(pa), j2_u8(pd), j2_u8(h_orb), e.jp as u16, q as u16))
+                    .entry(key)
                     .or_insert_with(|| ea_pp_to_ph(ja, jd, jh, jpf, jtot, q as f64));
                 if c != 0.0 {
                     let n_ph = cache.ph_len[par];

@@ -8,17 +8,21 @@ use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
 use crate::dcb::cc::driver::outer_closed_nl_cutoff;
 use crate::dcb::cc::tensor::triangle;
-use crate::dcb::cc::triples::basis::{triples, Triple};
+use crate::dcb::cc::triples::basis::{triples, triples_max_j2, Triple};
 
-/// Active core-orbital subset `O_3 <= cs.core_indices` on which connected triples are solved.
+/// Active core- and virtual-orbital subsets `(O_3 <= cs.core_indices, V_3 <= cs.virt_indices)`
+/// on which connected triples are solved.
 ///
-/// Always includes complete `(n, l)` spin-orbit doublets (never splits `j = l ± 1/2`).
+/// Always includes complete `(n, l)` spin-orbit doublets in the core and selects virtuals
+/// uniformly per `kappa` channel (preserving spin-orbit `j = l ± 1/2` doublet parity).
 #[derive(Clone, Debug)]
 pub(crate) struct ActiveTriplesSpace {
     pub(crate) active_core_ids: Vec<usize>,
+    pub(crate) active_virt_ids: Vec<usize>,
     #[allow(dead_code)]
     pub(crate) core_nl_shells: usize,
     pub(crate) is_full_core: bool,
+    pub(crate) is_full_virt: bool,
 }
 
 /// Maximum active core electron count retained when `triples_core_nl > 0`
@@ -33,11 +37,15 @@ impl ActiveTriplesSpace {
     pub(crate) fn new(cs: &CoulombSpace, triples_core_nl: usize) -> Self {
         let mut core_ids = cs.core_indices.clone();
         core_ids.sort_unstable();
+        let mut virt_ids = cs.virt_indices.clone();
+        virt_ids.sort_unstable();
         if triples_core_nl == 0 || core_ids.is_empty() {
             return Self {
                 active_core_ids: core_ids,
+                active_virt_ids: virt_ids,
                 core_nl_shells: triples_core_nl,
                 is_full_core: true,
+                is_full_virt: true,
             };
         }
         // Group complete (n, l) shells strictly within the already-active core space.
@@ -75,7 +83,69 @@ impl ActiveTriplesSpace {
             })
             .collect();
         let is_full_core = active_core_ids.len() == core_ids.len();
-        Self { active_core_ids, core_nl_shells: triples_core_nl, is_full_core }
+        Self {
+            active_core_ids,
+            active_virt_ids: virt_ids,
+            core_nl_shells: triples_core_nl,
+            is_full_core,
+            is_full_virt: true,
+        }
+    }
+
+    /// Construct an active triples space restricting virtual orbitals uniformly per `kappa`
+    /// channel (preserving spin-orbit `j = l ± 1/2` doublet parity) to the top
+    /// `max_virt_per_kappa` orbitals by descending electronic NO projection score
+    /// `cs.virt_no_score` (frozen valence = `f64::INFINITY`, tie-broken by ascending energy then
+    /// orbital index) with `l <= max_l`. Passing `max_l = Some(0)` strictly excludes `l >= 1`.
+    pub(crate) fn with_virt_cap(
+        cs: &CoulombSpace,
+        triples_core_nl: usize,
+        max_virt_per_kappa: Option<usize>,
+        max_l: Option<usize>,
+    ) -> Self {
+        if max_virt_per_kappa.is_none() && max_l.is_none() {
+            return Self::new(cs, triples_core_nl);
+        }
+        let mut space = Self::new(cs, triples_core_nl);
+        let total_virt = space.active_virt_ids.len();
+        let mut by_kap: std::collections::BTreeMap<i32, Vec<usize>> =
+            std::collections::BTreeMap::new();
+        for &vid in &space.active_virt_ids {
+            by_kap.entry(cs.orbs[vid].kappa).or_default().push(vid);
+        }
+        let mut active_virt_ids = Vec::with_capacity(total_virt);
+        for (kap, mut ids) in by_kap {
+            let l = l_from_kappa(kap);
+            if max_l.is_some_and(|ml| l > ml) {
+                continue;
+            }
+            let keep_n = max_virt_per_kappa.unwrap_or(usize::MAX);
+            if keep_n == 0 {
+                continue;
+            }
+            ids.sort_by(|&a, &b| {
+                let sa = cs.virt_no_score.get(a).copied().unwrap_or(0.0);
+                let sb = cs.virt_no_score.get(b).copied().unwrap_or(0.0);
+                sb.total_cmp(&sa)
+                    .then_with(|| cs.orbs[a].energy_au.total_cmp(&cs.orbs[b].energy_au))
+                    .then_with(|| a.cmp(&b))
+            });
+            active_virt_ids.extend(ids.into_iter().take(keep_n));
+        }
+        active_virt_ids.sort_unstable();
+        active_virt_ids.truncate(total_virt);
+        space.is_full_virt = active_virt_ids.len() == total_virt;
+        space.active_virt_ids = active_virt_ids;
+        space
+    }
+
+    pub(crate) fn virt_spin_orbital_count(&self, cs: &CoulombSpace) -> usize {
+        self.active_virt_ids.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum()
+    }
+
+    #[inline]
+    pub(crate) fn is_full(&self) -> bool {
+        self.is_full_core && self.is_full_virt
     }
 
     pub(crate) fn spin_orbital_count(&self, cs: &CoulombSpace) -> usize {
@@ -122,8 +192,8 @@ pub(crate) struct CoreT3Basis {
     pub(crate) h_parity: Vec<u8>,
     pub(crate) states: Vec<CoreT3State>,
     pub(crate) diagonal: Vec<f64>,
-    /// Fast lookup `(p_idx, h_idx) -> flat state index` for `O(1)` scatter/gather.
-    index: HashMap<(usize, usize), usize>,
+    /// CSR row offsets by `h_idx` into `states` (which is sorted by `(h_idx, p_idx)`).
+    h_offsets: Vec<u32>,
 }
 
 fn triple_parity_energy(cs: &CoulombSpace, t: &Triple) -> (u8, f64) {
@@ -141,8 +211,7 @@ impl CoreT3Basis {
         parity: u8,
     ) -> Self {
         assert!(parity <= 1);
-        let n_virt_so: usize =
-            cs.virt_indices.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum();
+        let n_virt_so = active.virt_spin_orbital_count(cs);
         let n_hole_so = active.spin_orbital_count(cs);
         if n_virt_so < 3 || n_hole_so < 3 {
             return Self {
@@ -156,20 +225,21 @@ impl CoreT3Basis {
                 h_parity: Vec::new(),
                 states: Vec::new(),
                 diagonal: Vec::new(),
-                index: HashMap::new(),
+                h_offsets: vec![0],
             };
         }
         let holes = triples(cs, &active.active_core_ids);
-        let particles = triples(cs, &cs.virt_indices);
+        let particles = triples(cs, &active.active_virt_ids);
         let (p_parity, p_energies): (Vec<u8>, Vec<f64>) =
             particles.iter().map(|t| triple_parity_energy(cs, t)).unzip();
         let (h_parity, h_energies): (Vec<u8>, Vec<f64>) =
             holes.iter().map(|t| triple_parity_energy(cs, t)).unzip();
         let mut states = Vec::new();
         let mut diagonal = Vec::new();
-        let mut index = HashMap::new();
+        let mut h_offsets = Vec::with_capacity(holes.len() + 1);
         let kf = k as f64;
         for (h_idx, h) in holes.iter().enumerate() {
+            h_offsets.push(states.len() as u32);
             let jh = 0.5 * f64::from(h.j2);
             let ph = h_parity[h_idx];
             let eh = h_energies[h_idx];
@@ -181,12 +251,12 @@ impl CoreT3Basis {
                 if !triangle(jp, jh, kf) {
                     continue;
                 }
-                let idx = states.len();
                 states.push(CoreT3State { p_idx, h_idx });
                 diagonal.push(p_energies[p_idx] - eh);
-                index.insert((p_idx, h_idx), idx);
             }
         }
+        assert!(states.len() <= u32::MAX as usize, "CoreT3Basis state count exceeds u32");
+        h_offsets.push(states.len() as u32);
         Self {
             k,
             parity,
@@ -198,15 +268,17 @@ impl CoreT3Basis {
             h_parity,
             states,
             diagonal,
-            index,
+            h_offsets,
         }
     }
 
-    /// Build the scalar `(k = 0, parity = 0)` inactive `3p3h` complement containing hole triples
-    /// over `cs.core_indices` with at least one orbital outside `active.active_core_ids`.
-    /// Empty when `active.is_full_core`.
+    /// Build the complete scalar `(k = 0, parity = 0)` inactive `3p3h` complement
+    /// `Q_3 = I - P_particles P_holes` over `cs.core_indices x cs.virt_indices`.
+    /// Includes all `(P, H)` with at least one orbital outside `active` (never omits
+    /// 0-active-particle triples because `eval_q3_core_inact` couples to full SD space).
+    /// Empty only when `active.is_full_core && active.is_full_virt`.
     pub(crate) fn inactive_scalar(cs: &CoulombSpace, active: &ActiveTriplesSpace) -> Self {
-        if active.is_full_core {
+        if active.is_full() {
             return Self {
                 k: 0,
                 parity: 0,
@@ -218,7 +290,7 @@ impl CoreT3Basis {
                 h_parity: Vec::new(),
                 states: Vec::new(),
                 diagonal: Vec::new(),
-                index: HashMap::new(),
+                h_offsets: vec![0],
             };
         }
         let n_virt_so: usize =
@@ -237,15 +309,10 @@ impl CoreT3Basis {
                 h_parity: Vec::new(),
                 states: Vec::new(),
                 diagonal: Vec::new(),
-                index: HashMap::new(),
+                h_offsets: vec![0],
             };
         }
-        let act: std::collections::HashSet<usize> =
-            active.active_core_ids.iter().copied().collect();
-        let holes: Vec<Triple> = triples(cs, &cs.core_indices)
-            .into_iter()
-            .filter(|t| t.shells.iter().any(|h| !act.contains(h)))
-            .collect();
+        let holes = triples(cs, &cs.core_indices);
         if holes.is_empty() {
             return Self {
                 k: 0,
@@ -258,30 +325,41 @@ impl CoreT3Basis {
                 h_parity: Vec::new(),
                 states: Vec::new(),
                 diagonal: Vec::new(),
-                index: HashMap::new(),
+                h_offsets: vec![0],
             };
         }
-        let particles = triples(cs, &cs.virt_indices);
+        let max_jh2 = holes.iter().map(|h| h.j2).max().unwrap_or(0);
+        let particles = triples_max_j2(cs, &cs.virt_indices, max_jh2);
+        let act_core: std::collections::HashSet<usize> =
+            active.active_core_ids.iter().copied().collect();
+        let act_virt: std::collections::HashSet<usize> =
+            active.active_virt_ids.iter().copied().collect();
+        let h_is_active: Vec<bool> =
+            holes.iter().map(|t| t.shells.iter().all(|h| act_core.contains(h))).collect();
+        let p_is_active: Vec<bool> =
+            particles.iter().map(|t| t.shells.iter().all(|p| act_virt.contains(p))).collect();
         let (p_parity, p_energies): (Vec<u8>, Vec<f64>) =
             particles.iter().map(|t| triple_parity_energy(cs, t)).unzip();
         let (h_parity, h_energies): (Vec<u8>, Vec<f64>) =
             holes.iter().map(|t| triple_parity_energy(cs, t)).unzip();
         let mut states = Vec::new();
         let mut diagonal = Vec::new();
-        let mut index = HashMap::new();
+        let mut h_offsets = Vec::with_capacity(holes.len() + 1);
         for (h_idx, h) in holes.iter().enumerate() {
+            h_offsets.push(states.len() as u32);
+            let h_act = h_is_active[h_idx];
             let ph = h_parity[h_idx];
             let eh = h_energies[h_idx];
             for (p_idx, p) in particles.iter().enumerate() {
-                if p_parity[p_idx] != ph || p.j2 != h.j2 {
+                if (h_act && p_is_active[p_idx]) || p_parity[p_idx] != ph || p.j2 != h.j2 {
                     continue;
                 }
-                let idx = states.len();
                 states.push(CoreT3State { p_idx, h_idx });
                 diagonal.push(p_energies[p_idx] - eh);
-                index.insert((p_idx, h_idx), idx);
             }
         }
+        assert!(states.len() <= u32::MAX as usize, "CoreT3Basis state count exceeds u32");
+        h_offsets.push(states.len() as u32);
         Self {
             k: 0,
             parity: 0,
@@ -293,7 +371,7 @@ impl CoreT3Basis {
             h_parity,
             states,
             diagonal,
-            index,
+            h_offsets,
         }
     }
 
@@ -303,9 +381,10 @@ impl CoreT3Basis {
         assert!(parity <= 1);
         let mut states = Vec::new();
         let mut diagonal = Vec::new();
-        let mut index = HashMap::new();
+        let mut h_offsets = Vec::with_capacity(self.holes.len() + 1);
         let kf = k as f64;
         for (h_idx, h) in self.holes.iter().enumerate() {
+            h_offsets.push(states.len() as u32);
             let jh = 0.5 * f64::from(h.j2);
             let ph = self.h_parity[h_idx];
             let eh = self.h_energies[h_idx];
@@ -317,12 +396,12 @@ impl CoreT3Basis {
                 if !triangle(jp, jh, kf) {
                     continue;
                 }
-                let idx = states.len();
                 states.push(CoreT3State { p_idx, h_idx });
                 diagonal.push(self.p_energies[p_idx] - eh);
-                index.insert((p_idx, h_idx), idx);
             }
         }
+        assert!(states.len() <= u32::MAX as usize, "CoreT3Basis state count exceeds u32");
+        h_offsets.push(states.len() as u32);
         Self {
             k,
             parity,
@@ -334,7 +413,7 @@ impl CoreT3Basis {
             h_parity: self.h_parity.clone(),
             states,
             diagonal,
-            index,
+            h_offsets,
         }
     }
 
@@ -350,7 +429,12 @@ impl CoreT3Basis {
 
     #[inline]
     pub(crate) fn get_index(&self, p_idx: usize, h_idx: usize) -> Option<usize> {
-        self.index.get(&(p_idx, h_idx)).copied()
+        let start = *self.h_offsets.get(h_idx)? as usize;
+        let end = *self.h_offsets.get(h_idx + 1)? as usize;
+        self.states[start..end]
+            .binary_search_by_key(&p_idx, |st| st.p_idx)
+            .ok()
+            .map(|off| start + off)
     }
 
     /// Estimate bytes for one dense `f64` vector in this sector.
@@ -399,8 +483,7 @@ impl Ea3p2hBasis {
     pub(crate) fn new(cs: &CoulombSpace, active: &ActiveTriplesSpace, kappa: i32) -> Self {
         let jv = j_from_kappa(kappa);
         let parity = (l_from_kappa(kappa) % 2) as u8;
-        let n_virt_so: usize =
-            cs.virt_indices.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum();
+        let n_virt_so = active.virt_spin_orbital_count(cs);
         let n_hole_so = active.spin_orbital_count(cs);
         if n_virt_so < 3 || n_hole_so < 2 {
             return Self {
@@ -418,7 +501,7 @@ impl Ea3p2hBasis {
                 index: HashMap::new(),
             };
         }
-        let particles = Arc::new(triples(cs, &cs.virt_indices));
+        let particles = Arc::new(triples(cs, &active.active_virt_ids));
         let mut hole_pairs = Vec::new();
         let mut h_parity = Vec::new();
         let mut h_energies = Vec::new();

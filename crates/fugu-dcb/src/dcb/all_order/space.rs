@@ -469,6 +469,10 @@ pub struct CoulombSpace {
     vv_packed: std::sync::OnceLock<VvPacked>,
     /// Bare reduced E1 dipole matrix `z_e1[p * n_orb + q] = <p || r C^(1) || q>`.
     pub z_e1: Vec<f64>,
+    /// Per-orbital electronic NO projection score indexed by `orb_idx` (`f64::INFINITY` for
+    /// frozen valence orbitals, `0.0` for core/canonical spaces, and `sum_{k < n_el_base}
+    /// eval_el[k] * (U_el[:, k]^T c_col)^2` for FNO secondary virtuals).
+    pub(crate) virt_no_score: Vec<f64>,
     /// Optional opt-in signed rank-one two-body channel (e.g. `lambda * p_i . p_j` SMS).
     pub(super) signed_k1: Option<crate::dcb::sms::SignedRankOneChannel>,
 }
@@ -998,6 +1002,7 @@ impl CoulombSpace {
             b_tensors,
             vv_packed: std::sync::OnceLock::new(),
             z_e1,
+            virt_no_score: vec![0.0; n_orb],
             signed_k1: None,
         }
     }

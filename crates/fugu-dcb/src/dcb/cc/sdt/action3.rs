@@ -1818,9 +1818,8 @@ impl<'a> Hbar3<'a> {
         self.apply_33_core_with_plan(&plan, basis.len(), x, transpose)
     }
 
-    /// Compute `⟨bra | Hbar_{3,3} | ket⟩ * x` for disjoint active/inactive scalar `(0+)`
-    /// `CoreT3Basis` manifolds (`Block 4b` when `triples_core_nl` omits deep core shells).
-    /// Skips `W_vvvv + F_vv` since `bra.holes` and `ket.holes` are disjoint.
+    /// Compute `⟨bra | Hbar_{3,3} | ket⟩ * x` for disjoint active/complement scalar `(0+)`
+    /// `CoreT3Basis` manifolds (`Q_3 = I - P_particles P_holes`).
     pub(super) fn apply_33_core_cross(
         &self,
         bra: &CoreT3Basis,
@@ -1837,8 +1836,26 @@ impl<'a> Hbar3<'a> {
         let cs = h.cs;
         let nv = cs.virt_indices.len();
 
+        // Map particle and hole triples by `(shells, j2, mult)` since `bra` and `ket` may span
+        // different particle and hole triple enumerations under `Q_3 = I - P_particles P_holes`.
+        let p_ket_map: HashMap<([usize; 3], i32, u32), usize> =
+            ket.particles.iter().enumerate().map(|(i, p)| ((p.shells, p.j2, p.mult), i)).collect();
+        let bra_p_to_ket_p: Vec<Option<usize>> = bra
+            .particles
+            .iter()
+            .map(|p| p_ket_map.get(&(p.shells, p.j2, p.mult)).copied())
+            .collect();
+        let h_bra_map: HashMap<([usize; 3], i32, u32), usize> =
+            bra.holes.iter().enumerate().map(|(i, ht)| ((ht.shells, ht.j2, ht.mult), i)).collect();
+        let ket_h_to_bra_h: Vec<Option<usize>> = ket
+            .holes
+            .iter()
+            .map(|ht| h_bra_map.get(&(ht.shells, ht.j2, ht.mult)).copied())
+            .collect();
+
+        // Left-action convention matching `action3.rs::build_core_33_plan` (`<bra (i,j) | W_oooo - F_hh | ket (k,l)>`).
         let mat_oo = |jh: usize, i: usize, j: usize, k: usize, l: usize| -> f64 {
-            let mut v = h.ladders.g(jh, i, j, k, l);
+            let mut v = h.ladders.g(jh, k, l, i, j);
             let par_ij = (cs.orbs[i].l + cs.orbs[j].l) % 2;
             for (ia, &a) in cs.virt_indices.iter().enumerate() {
                 for &b in &cs.virt_indices[ia..] {
@@ -1848,33 +1865,40 @@ impl<'a> Hbar3<'a> {
                     {
                         continue;
                     }
-                    let g = h.ladders.oovv(jh, i, j, a, b);
+                    let g = h.ladders.oovv(jh, k, l, a, b);
                     if g != 0.0 {
-                        v += g * h.ladders.t2(jh, a, b, k, l);
+                        v += g * h.ladders.t2(jh, a, b, i, j);
                     }
                 }
             }
             let ni = pair_norm(i, j);
             let nk = pair_norm(k, l);
-            let ex_b = -phase(cs.orbs[i].j + cs.orbs[j].j - jh as f64);
+            let ex_bra = -phase(cs.orbs[i].j + cs.orbs[j].j - jh as f64);
             let fs = (if j == l { h.f(k, i) } else { 0.0 })
                 + (if i == k { h.f(l, j) } else { 0.0 })
-                + (if i == l { ex_b * h.f(k, j) } else { 0.0 })
-                + (if j == k { ex_b * h.f(l, i) } else { 0.0 });
+                + (if i == l { ex_bra * h.f(k, j) } else { 0.0 })
+                + (if j == k { ex_bra * h.f(l, i) } else { 0.0 });
             v - ni * nk * fs
         };
 
         // 1. Hole part: `W_oooo - F_hh` (`p_b == p_k`).
         let mut ket_by_p: Vec<Vec<(usize, usize)>> = vec![Vec::new(); ket.particles.len()];
+        let mut any_shared_hole = false;
         for (ik, st) in ket.states.iter().enumerate() {
             if x[ik] != 0.0 {
                 ket_by_p[st.p_idx].push((st.h_idx, ik));
+                if ket_h_to_bra_h[st.h_idx].is_some() {
+                    any_shared_hole = true;
+                }
             }
         }
         let hole_eval = |sb: &super::basis::CoreT3State| -> f64 {
+            let Some(pk) = bra_p_to_ket_p[sb.p_idx] else {
+                return 0.0;
+            };
             let h_b = &bra.holes[sb.h_idx];
             let mut acc = 0.0;
-            for &(hi_k, ik) in &ket_by_p[sb.p_idx] {
+            for &(hi_k, ik) in &ket_by_p[pk] {
                 let h_k = &ket.holes[hi_k];
                 let xv = x[ik];
                 for hb in &h_b.peel {
@@ -1890,7 +1914,7 @@ impl<'a> Hbar3<'a> {
                                 == (cs.orbs[hk.p].l + cs.orbs[hk.q].l) % 2
                         {
                             acc +=
-                                xv * hb.weight * hk.weight * mat_oo(hb.j, hk.p, hk.q, hb.p, hb.q);
+                                xv * hb.weight * hk.weight * mat_oo(hb.j, hb.p, hb.q, hk.p, hk.q);
                         }
                     }
                 }
@@ -1904,6 +1928,79 @@ impl<'a> Hbar3<'a> {
         #[cfg(target_arch = "wasm32")]
         for (dst, sb) in y.iter_mut().zip(bra.states.iter()) {
             *dst += hole_eval(sb);
+        }
+
+        // 1b. Particle part: `(W_vvvv + F_vv(1) + F_vv(2) + T_2 g_oovv) - F_vv(r)` (`h_b == h_k`).
+        if any_shared_hole {
+            let mut ch_cols: HashMap<usize, (usize, HashMap<(usize, usize, i32), usize>)> =
+                HashMap::new();
+            let mut ch_entries: HashMap<usize, Vec<(usize, usize, f64)>> = HashMap::new();
+            let mut p_spec_ket: HashMap<(usize, usize, usize, usize, i32), HashMap<usize, f64>> =
+                HashMap::new();
+            for (ik, st) in ket.states.iter().enumerate() {
+                let xv = x[ik];
+                if xv == 0.0 {
+                    continue;
+                }
+                let Some(hb_idx) = ket_h_to_bra_h[st.h_idx] else {
+                    continue;
+                };
+                let p_k = &ket.particles[st.p_idx];
+                for pp in &p_k.peel {
+                    let (ch, row_k, rows) = h.ladders.particle_row(pp.j, pp.p, pp.q);
+                    let entry = ch_cols.entry(ch).or_insert_with(|| (rows, HashMap::new()));
+                    let next = entry.1.len();
+                    let col = *entry.1.entry((hb_idx, pp.spectator, p_k.j2)).or_insert(next);
+                    ch_entries.entry(ch).or_default().push((row_k, col, pp.weight * xv));
+                    *p_spec_ket
+                        .entry((hb_idx, pp.p, pp.q, pp.j, p_k.j2))
+                        .or_default()
+                        .entry(pp.spectator)
+                        .or_insert(0.0) += pp.weight * xv;
+                }
+            }
+            let mut ch_out: HashMap<usize, (HashMap<(usize, usize, i32), usize>, Mat<f64>)> =
+                HashMap::with_capacity(ch_cols.len());
+            for (ch, (rows, col_map)) in ch_cols {
+                let ncols = col_map.len();
+                let mut x_mat = Mat::<f64>::zeros(rows, ncols);
+                for (row_k, col, v) in ch_entries.remove(&ch).unwrap_or_default() {
+                    x_mat[(row_k, col)] += v;
+                }
+                let mut y_mat = Mat::<f64>::zeros(rows, ncols);
+                h.ladders.particle_action(ch, &x_mat, &mut y_mat, false);
+                ch_out.insert(ch, (col_map, y_mat));
+            }
+            let part_eval = |sb: &super::basis::CoreT3State| -> f64 {
+                let p_b = &bra.particles[sb.p_idx];
+                let mut acc = 0.0;
+                for pp_b in &p_b.peel {
+                    let (ch, row_b, _) = h.ladders.particle_row(pp_b.j, pp_b.p, pp_b.q);
+                    if let Some((col_map, y_mat)) = ch_out.get(&ch) {
+                        if let Some(&col) = col_map.get(&(sb.h_idx, pp_b.spectator, p_b.j2)) {
+                            acc += pp_b.weight * y_mat[(row_b, col)];
+                        }
+                    }
+                    if let Some(rmap) = p_spec_ket.get(&(sb.h_idx, pp_b.p, pp_b.q, pp_b.j, p_b.j2))
+                    {
+                        let kap_b = cs.orbs[pp_b.spectator].kappa;
+                        for (&r_k, &kv) in rmap {
+                            if cs.orbs[r_k].kappa == kap_b {
+                                acc -= pp_b.weight * h.f(pp_b.spectator, r_k) * kv;
+                            }
+                        }
+                    }
+                }
+                acc
+            };
+            #[cfg(not(target_arch = "wasm32"))]
+            y.par_iter_mut().zip(bra.states.par_iter()).for_each(|(dst, sb)| {
+                *dst += part_eval(sb);
+            });
+            #[cfg(target_arch = "wasm32")]
+            for (dst, sb) in y.iter_mut().zip(bra.states.iter()) {
+                *dst += part_eval(sb);
+            }
         }
 
         // 2. Particle-hole ring `W_ph_bar` at `K = 0` (GEMM-accelerated per `(kph, par)`).

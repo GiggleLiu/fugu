@@ -8,8 +8,9 @@ use crate::dcb::all_order::{solve_ccsd_valence, CoulombSpace, LccsdConfig};
 use crate::dcb::cc::ea::EaHamiltonian;
 use crate::dcb::cc::sdt::{
     core_drive_sdt, eval_ccsdt_core_residual, pack_scalar_sd_from_core, solve_ccsdt_core,
-    unpack_scalar_sd_to_core, CoreT3Basis, EaSdtCoreFieldResponse, EaSdtElectric, EaSdtHamiltonian,
-    EaSdtMomentResponse, EaSdtTensor, EaSdtTransitionResponse, SdtSector, SdtStateCoreDerivative,
+    solve_ccsdt_core_with_active, unpack_scalar_sd_to_core, ActiveTriplesSpace, CoreT3Basis,
+    EaKetDriveCache, EaSdtCoreFieldResponse, EaSdtElectric, EaSdtHamiltonian, EaSdtMomentResponse,
+    EaSdtTensor, EaSdtTransitionResponse, SdtSector, SdtStateCoreDerivative,
 };
 use crate::dcb::hyperfine::{
     reduced_e2_hfs_matrix, reduced_m1_matrix, NuclearMagnetizationModel, NuclearQuadrupoleModel,
@@ -1470,12 +1471,38 @@ fn test_sdt_2e_li_core_gradient_vanishes() {
     );
 }
 
+#[allow(clippy::too_many_arguments)]
 fn check_sdt_derivative_and_ff(
     label: &str,
     keep_6e: bool,
     k_max: usize,
     max_p: usize,
     triples_core_nl: usize,
+    do_deriv: bool,
+    ff_m1: bool,
+    ff_e2: bool,
+) {
+    check_sdt_derivative_and_ff_virt(
+        label,
+        keep_6e,
+        k_max,
+        max_p,
+        triples_core_nl,
+        None,
+        do_deriv,
+        ff_m1,
+        ff_e2,
+    );
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_sdt_derivative_and_ff_virt(
+    label: &str,
+    keep_6e: bool,
+    k_max: usize,
+    max_p: usize,
+    triples_core_nl: usize,
+    virt_proj: Option<(Option<usize>, Option<usize>)>,
     do_deriv: bool,
     ff_m1: bool,
     ff_e2: bool,
@@ -1493,10 +1520,23 @@ fn check_sdt_derivative_and_ff(
     } else {
         df.core_orbitals.retain(|o| o.l == 0);
     }
+    let n_virt_per_kappa = if virt_proj.is_some() {
+        // Keep `s1/2 x 2, p1/2 x 1, p3/2 x 1` (`s2p1`) so both radial and angular projections
+        // stay within small determinant spaces while exercising genuine `Q_3` complements.
+        for kap in [1i32, -2] {
+            let n_occ = df.n_core_by_kappa.get(&kap).copied().unwrap_or(0);
+            if let Some(spec) = df.spectrum.get_mut(&kap) {
+                spec.truncate(n_occ + 1);
+            }
+        }
+        2
+    } else {
+        1
+    };
     let lcc = LccsdConfig {
         l_max: 1,
         k_max,
-        n_virt_per_kappa: 1,
+        n_virt_per_kappa,
         core_min_energy_au: None,
         tol: 1e-13,
         max_iters: 180,
@@ -1505,7 +1545,19 @@ fn check_sdt_derivative_and_ff(
     };
     let cs = CoulombSpace::build(&df, &lcc);
     let n_el = if keep_6e { 6u32 } else { 4u32 };
-    let ccsdt = solve_ccsdt_core(&cs, &lcc, triples_core_nl).unwrap();
+    let ccsdt = match virt_proj {
+        Some((cap, max_l)) => {
+            let ccsd = crate::dcb::all_order::solve_ccsd_core(&cs, &lcc);
+            assert!(ccsd.is_converged());
+            let active = ActiveTriplesSpace::with_virt_cap(&cs, triples_core_nl, cap, max_l);
+            assert!(!active.is_full_virt, "{label}: expected genuinely projected virtual space");
+            if triples_core_nl > 0 && keep_6e {
+                assert!(!active.is_full_core, "{label}: expected genuinely projected core space");
+            }
+            solve_ccsdt_core_with_active(&cs, &ccsd, &lcc, active).unwrap()
+        }
+        None => solve_ccsdt_core(&cs, &lcc, triples_core_nl).unwrap(),
+    };
     assert!(ccsdt.is_converged());
     let o = Oracle::new(&cs, &ccsdt.ccsd);
     let vertices = std::sync::Arc::new(crate::dcb::cc::ea::EaHRows::new(
@@ -1641,6 +1693,15 @@ fn check_sdt_derivative_and_ff(
                         "{label} nl={triples_core_nl} ({k},{par}) ({kw},{kv}) duality err={:.3e}",
                         (phi_g - phi_d).abs()
                     );
+                    if virt_proj.is_some() {
+                        let ak = deriv.apply_ket(&l_vec, &x);
+                        let phi_k: f64 = ak.iter().zip(&r_vec).map(|(a, b)| a * b).sum();
+                        assert!(
+                            (phi_k - phi_d).abs() < 1e-12 * scale,
+                            "{label} nl={triples_core_nl} ({k},{par}) ({kw},{kv}) apply_ket err={:.3e}",
+                            (phi_k - phi_d).abs()
+                        );
+                    }
 
                     // Exact Fock-space `Phi = <L_w | (Hbar - E_0) Q_EA (X R_v)>`.
                     let r_det = mul_vec(&ea_cols[iv], &r_vec);
@@ -2238,6 +2299,26 @@ fn check_sdt_electric_determinant_oracle(
     triples_core_nl: usize,
     tol: f64,
 ) {
+    check_sdt_electric_determinant_oracle_virt(
+        label,
+        keep_6e,
+        k_max,
+        max_p,
+        triples_core_nl,
+        None,
+        tol,
+    );
+}
+
+fn check_sdt_electric_determinant_oracle_virt(
+    label: &str,
+    keep_6e: bool,
+    k_max: usize,
+    max_p: usize,
+    triples_core_nl: usize,
+    virt_proj: Option<(Option<usize>, Option<usize>)>,
+    tol: f64,
+) {
     let mut dcb = DcbConfig::coulomb_only(11, Some(23), 1);
     dcb.l_max = 1;
     dcb.n_spans = 14;
@@ -2251,10 +2332,21 @@ fn check_sdt_electric_determinant_oracle(
     } else {
         df.core_orbitals.retain(|o| o.l == 0);
     }
+    let n_virt_per_kappa = if virt_proj.is_some() {
+        for kap in [1i32, -2] {
+            let n_occ = df.n_core_by_kappa.get(&kap).copied().unwrap_or(0);
+            if let Some(spec) = df.spectrum.get_mut(&kap) {
+                spec.truncate(n_occ + 1);
+            }
+        }
+        2
+    } else {
+        1
+    };
     let lcc = LccsdConfig {
         l_max: 1,
         k_max,
-        n_virt_per_kappa: 1,
+        n_virt_per_kappa,
         core_min_energy_au: None,
         tol: 1e-13,
         max_iters: 180,
@@ -2263,7 +2355,16 @@ fn check_sdt_electric_determinant_oracle(
     };
     let cs = CoulombSpace::build(&df, &lcc);
     let n_el = if keep_6e { 6u32 } else { 4u32 };
-    let ccsdt = solve_ccsdt_core(&cs, &lcc, triples_core_nl).unwrap();
+    let ccsdt = match virt_proj {
+        Some((cap, max_l)) => {
+            let ccsd = crate::dcb::all_order::solve_ccsd_core(&cs, &lcc);
+            assert!(ccsd.is_converged());
+            let active = ActiveTriplesSpace::with_virt_cap(&cs, triples_core_nl, cap, max_l);
+            assert!(!active.is_full_virt, "{label}: expected genuinely projected virtual space");
+            solve_ccsdt_core_with_active(&cs, &ccsd, &lcc, active).unwrap()
+        }
+        None => solve_ccsdt_core(&cs, &lcc, triples_core_nl).unwrap(),
+    };
     assert!(ccsdt.is_converged());
     let o = Oracle::new(&cs, &ccsdt.ccsd);
 
@@ -2812,4 +2913,289 @@ fn test_sdt_electric_polarizability_4e_na() {
 #[test]
 fn test_sdt_electric_polarizability_6e_na_nl1() {
     check_sdt_electric_determinant_oracle("6e_Na", true, 3, 6, 1, 1e-10);
+}
+
+/// Complete `Q_3 = I - P_particles P_holes` oracle: `4e_Na` (`s2p1`) radial and angular
+/// active-virtual projections vs determinant `Phi`, 3-way duality, and Richardson `M1`/`E2`.
+#[test]
+fn test_projected_virt_derivative_and_ff_4e_na() {
+    check_sdt_derivative_and_ff_virt(
+        "4e_Na_proj_rad",
+        false,
+        2,
+        4,
+        0,
+        Some((Some(1), Some(1))),
+        true,
+        true,
+        true,
+    );
+    check_sdt_derivative_and_ff_virt(
+        "4e_Na_proj_s",
+        false,
+        2,
+        4,
+        0,
+        Some((Some(2), Some(0))),
+        true,
+        true,
+        true,
+    );
+}
+
+/// Complete `Q_3 = I - P_particles P_holes` oracle: `6e_Na` (`s2p1`) simultaneous core and
+/// virtual projection (`!is_full_core && !is_full_virt`) vs determinant `Phi`, 3-way duality,
+/// and Richardson `M1`.
+#[test]
+fn test_projected_virt_and_core_derivative_and_ff_6e_na_nl1() {
+    check_sdt_derivative_and_ff_virt(
+        "6e_Na_nl1_proj_rad",
+        true,
+        3,
+        6,
+        1,
+        Some((Some(1), Some(1))),
+        true,
+        true,
+        false,
+    );
+}
+
+/// Complete `Q_3 = I - P_particles P_holes` polarizability oracle (including `+D'_{vv}` and
+/// parity-empty odd channel `t3_basis`) on `4e_Na` (`s2p1`).
+#[test]
+fn test_projected_virt_electric_polarizability_4e_na() {
+    check_sdt_electric_determinant_oracle_virt(
+        "4e_Na_pol_proj_rad",
+        false,
+        2,
+        4,
+        0,
+        Some((Some(1), Some(1))),
+        1e-10,
+    );
+    check_sdt_electric_determinant_oracle_virt(
+        "4e_Na_pol_proj_s",
+        false,
+        2,
+        4,
+        0,
+        Some((Some(2), Some(0))),
+        1e-10,
+    );
+}
+
+/// Cross-parity `EaKetDriveCache` regression test: `2p^4` active core (`l=1`, odd) with
+/// `max_l = 0` (`s1/2 x 2`, even) yields empty `1+` (`even`) and non-empty `1-` (`odd`)
+/// core triples; a cache built from `1+` must still match uncached `1-` E1 derivatives.
+#[test]
+fn test_cross_parity_ket_cache_matches_uncached_e1() {
+    let mut dcb = DcbConfig::coulomb_only(11, Some(23), 1);
+    dcb.l_max = 1;
+    dcb.n_spans = 14;
+    dcb.r_max = 20.0;
+    dcb.order_k = 6;
+    dcb.n_gauss = 8;
+    let mut df = DiracFockAtom::solve(dcb);
+    assert!(df.scf_converged);
+    df.core_orbitals.retain(|o| (o.n == 2 && o.l == 0) || (o.n == 2 && o.kappa == -2));
+    for kap in [1i32, -2] {
+        let n_occ = df.n_core_by_kappa.get(&kap).copied().unwrap_or(0);
+        if let Some(spec) = df.spectrum.get_mut(&kap) {
+            spec.truncate(n_occ + 1);
+        }
+    }
+    let lcc = LccsdConfig {
+        l_max: 1,
+        k_max: 3,
+        n_virt_per_kappa: 2,
+        core_min_energy_au: None,
+        tol: 1e-13,
+        max_iters: 180,
+        kernel_rank_tol: 1e-13,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let ccsd = crate::dcb::all_order::solve_ccsd_core(&cs, &lcc);
+    assert!(ccsd.is_converged());
+    let active = ActiveTriplesSpace::with_virt_cap(&cs, 1, Some(2), Some(0));
+    assert!(!active.is_full_core && !active.is_full_virt);
+    let ccsdt = solve_ccsdt_core_with_active(&cs, &ccsd, &lcc, active).unwrap();
+    assert!(ccsdt.is_converged());
+
+    let sec_even1 = SdtSector::new(&cs, &ccsdt, 1, 0).unwrap();
+    let sec_odd1 = sec_even1.with_symmetry(1, 1).unwrap();
+    assert!(sec_even1.t3_basis.is_empty(), "expected empty (1+) triples manifold");
+    assert!(!sec_odd1.t3_basis.is_empty(), "expected non-empty (1-) triples manifold");
+
+    let ea_s = EaSdtHamiltonian::new(&ccsdt, &cs, -1).unwrap();
+    let ea_p = ea_s.with_symmetry(-2, &ccsdt.active).unwrap();
+    assert!(!ea_s.t3_basis.is_empty(), "expected non-empty s1/2 3p2h manifold (s^3 p^-2 is even)");
+    let vertices = std::sync::Arc::new(crate::dcb::cc::ea::EaHRows::new(
+        &crate::dcb::cc::hbar::RadialHBar::checked(&cs, &ccsdt.ccsd).unwrap(),
+    ));
+    let n_r = ea_p.dimension();
+    let n_l = ea_s.dimension();
+    let n_x = sec_odd1.dimension();
+    let r_vec: Vec<f64> = (0..n_r).map(|i| ((i * 59 + 3) % 73) as f64 / 73.0 - 0.5).collect();
+    let l_vec: Vec<f64> = (0..n_l).map(|i| ((i * 31 + 11) % 79) as f64 / 79.0 - 0.5).collect();
+    let x_vec: Vec<f64> = (0..n_x).map(|i| ((i * 41 + 7) % 83) as f64 / 83.0 - 0.5).collect();
+
+    // Build cache from EMPTY `1+` sector, then reuse on NON-EMPTY `1-` sector!
+    let cache_from_even = EaKetDriveCache::new(&sec_even1, &ea_p, &r_vec);
+    let deriv = SdtStateCoreDerivative::new(&ea_s, &sec_odd1, &ea_p, vertices);
+    let grad_cached = deriv.gradient_cached(&l_vec, &r_vec, Some(&cache_from_even));
+    let grad_uncached = deriv.gradient_cached(&l_vec, &r_vec, None);
+    let drv_cached =
+        deriv.apply_drive_with_plan_and_cache(&x_vec, &r_vec, None, Some(&cache_from_even));
+    let drv_uncached = deriv.apply_drive_with_plan_and_cache(&x_vec, &r_vec, None, None);
+
+    let g_scale = grad_uncached.iter().map(|v| v.abs()).fold(1.0_f64, f64::max);
+    let d_scale = drv_uncached.iter().map(|v| v.abs()).fold(1.0_f64, f64::max);
+    let g_err =
+        grad_cached.iter().zip(&grad_uncached).map(|(a, b)| (a - b).abs()).fold(0.0_f64, f64::max);
+    let d_err =
+        drv_cached.iter().zip(&drv_uncached).map(|(a, b)| (a - b).abs()).fold(0.0_f64, f64::max);
+    assert!(g_err < 1e-12 * g_scale, "cross-parity gradient err={g_err:.3e}");
+    assert!(d_err < 1e-12 * d_scale, "cross-parity apply_drive err={d_err:.3e}");
+
+    // Confirm `x3` (non-empty odd triples) genuinely couples through the cached kernels.
+    let mut x_sd_only = x_vec.clone();
+    for v in &mut x_sd_only[sec_odd1.sd_dim()..] {
+        *v = 0.0;
+    }
+    let drv_sd =
+        deriv.apply_drive_with_plan_and_cache(&x_sd_only, &r_vec, None, Some(&cache_from_even));
+    let t3_diff =
+        drv_cached.iter().zip(&drv_sd).map(|(a, b)| (a - b).abs()).fold(0.0_f64, f64::max);
+    assert!(
+        t3_diff > 1e-8,
+        "expected non-trivial odd-triples kernel-R contribution, got {t3_diff:.3e}"
+    );
+}
+
+/// Regression for Codex P1: verify `apply_33_core_cross` matches the exact subblock of full
+/// `apply_33_core` when `F_{hh}` is non-Hermitian (specifically `F_{1s,2s} != F_{2s,1s}`).
+#[test]
+fn test_apply_33_core_cross_matches_full_subblock_nonhermitian_fhh() {
+    let mut dcb = DcbConfig::coulomb_only(11, Some(23), 1);
+    dcb.l_max = 1;
+    dcb.n_spans = 14;
+    dcb.r_max = 20.0;
+    dcb.order_k = 6;
+    dcb.n_gauss = 8;
+    let mut df = DiracFockAtom::solve(dcb);
+    assert!(df.scf_converged);
+    // Keep 1s^2, 2s^2, 2p3/2^4 (8e): triples_core_nl=2 retains 2s,2p3/2 (6 SO) and excludes 1s.
+    df.core_orbitals.retain(|o| o.l == 0 || (o.n == 2 && o.kappa == -2));
+    let lcc = LccsdConfig {
+        l_max: 1,
+        k_max: 3,
+        n_virt_per_kappa: 1,
+        core_min_energy_au: None,
+        tol: 1e-13,
+        max_iters: 180,
+        kernel_rank_tol: 1e-13,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let ccsd = crate::dcb::all_order::solve_ccsd_core(&cs, &lcc);
+    assert!(ccsd.is_converged());
+    let hbar = crate::dcb::cc::hbar::RadialHBar::checked(&cs, &ccsd).unwrap();
+    let s_orbs: Vec<usize> = cs.core_by_kap[&-1].clone();
+    assert_eq!(s_orbs.len(), 2);
+    let (i1s, i2s) = (s_orbs[0], s_orbs[1]);
+    let f_asym = (hbar.f(i1s, i2s) - hbar.f(i2s, i1s)).abs();
+    assert!(f_asym > 1e-7, "expected non-Hermitian F_hh(1s,2s), got |F-F^T|={f_asym:.3e}");
+
+    let active = ActiveTriplesSpace::new(&cs, 2);
+    assert!(!active.is_full_core && active.is_full_virt);
+    let ccsdt_act = solve_ccsdt_core_with_active(&cs, &ccsd, &lcc, active.clone()).unwrap();
+    assert!(ccsdt_act.is_converged());
+    let full_active = ActiveTriplesSpace::new(&cs, 0);
+    let full_basis = CoreT3Basis::new(&cs, &full_active, 0, 0);
+    let act_basis = CoreT3Basis::new(&cs, &active, 0, 0);
+    let inact_basis = CoreT3Basis::inactive_scalar(&cs, &active);
+    assert!(!act_basis.is_empty() && !inact_basis.is_empty());
+
+    let sec = SdtSector::new(&cs, &ccsdt_act, 0, 0).unwrap();
+    let ccsdt_full = crate::dcb::cc::sdt::CcsdtCore {
+        e_corr_core_au: ccsdt_act.e_corr_core_au,
+        iterations: ccsdt_act.iterations,
+        final_residual: ccsdt_act.final_residual,
+        ccsd: ccsdt_act.ccsd.clone(),
+        active: full_active,
+        t3_basis: full_basis.clone(),
+        t3: vec![0.0; full_basis.len()],
+    };
+    let sec_full = SdtSector::new(&cs, &ccsdt_full, 0, 0).unwrap();
+    let x_inact: Vec<f64> =
+        (0..inact_basis.len()).map(|i| ((i * 37 + 5) % 97) as f64 / 97.0 - 0.5).collect();
+
+    // Map `act_basis` and `inact_basis` into `full_basis` by `(p.shells, p.j2, p.mult, h.shells, h.j2, h.mult)`.
+    let state_key = |b: &CoreT3Basis, idx: usize| {
+        let st = b.states[idx];
+        let p = &b.particles[st.p_idx];
+        let h = &b.holes[st.h_idx];
+        ((p.shells, p.j2, p.mult), (h.shells, h.j2, h.mult))
+    };
+    let mut full_map = std::collections::HashMap::with_capacity(full_basis.len());
+    for i in 0..full_basis.len() {
+        full_map.insert(state_key(&full_basis, i), i);
+    }
+    let mut x_full = vec![0.0_f64; full_basis.len()];
+    for (i, &xv) in x_inact.iter().enumerate() {
+        x_full[full_map[&state_key(&inact_basis, i)]] = xv;
+    }
+
+    let y_cross = sec.apply_33_core_cross_test(&act_basis, &inact_basis, &x_inact);
+    let y_full = sec_full.apply_33_core_test(&full_basis, &x_full);
+    let mut max_err = 0.0_f64;
+    let mut scale = 1.0_f64;
+    for (i, &got) in y_cross.iter().enumerate() {
+        let want = y_full[full_map[&state_key(&act_basis, i)]];
+        max_err = max_err.max((got - want).abs());
+        scale = scale.max(want.abs());
+    }
+    assert!(
+        max_err < 1e-12 * scale,
+        "apply_33_core_cross vs full subblock max_err={max_err:.3e} (scale={scale:.3e}, f_asym={f_asym:.3e})"
+    );
+}
+
+/// Regression for Codex 002 review: verify `FlatDoublesIdx` packed (1023) and wide fallback (1024).
+#[test]
+fn test_flat_doubles_idx_boundary_1023_and_1024() {
+    use crate::dcb::cc::basis::Double;
+    use crate::dcb::cc::sdt::flat_doubles_idx_roundtrip;
+
+    let d_packed = vec![
+        Double { a: 0, b: 1, jp: 0, i: 0, j: 1, jh: 0 },
+        Double { a: 1023, b: 1023, jp: 1023, i: 1023, j: 1023, jh: 1023 },
+    ];
+    let (is_wide, looked_up) = flat_doubles_idx_roundtrip(&d_packed);
+    assert!(!is_wide, "1023 must stay on the packed u64 fast path");
+    assert_eq!(looked_up, vec![Some(0), Some(1)]);
+
+    let d_wide = vec![
+        Double { a: 0, b: 1, jp: 0, i: 0, j: 1, jh: 0 },
+        Double { a: 1024, b: 2, jp: 0, i: 0, j: 1, jh: 0 },
+    ];
+    let (is_wide, looked_up) = flat_doubles_idx_roundtrip(&d_wide);
+    assert!(is_wide, "1024 must fall back to the wide HashMap without panicking");
+    assert_eq!(looked_up, vec![Some(0), Some(1)]);
+}
+
+/// Complete `Q_3` electric polarizability check with simultaneous core + virtual projection.
+#[test]
+fn test_projected_virt_and_core_electric_polarizability_6e_na_nl1() {
+    check_sdt_electric_determinant_oracle_virt(
+        "6e_Na_pol_nl1_proj_rad",
+        true,
+        3,
+        6,
+        1,
+        Some((Some(1), Some(1))),
+        1e-10,
+    );
 }

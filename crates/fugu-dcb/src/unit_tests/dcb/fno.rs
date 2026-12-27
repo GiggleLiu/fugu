@@ -1049,3 +1049,45 @@ fn test_operator_response_rdm_excludes_ultrarelativistic_and_protects_small_fno(
         "expected response augmentation at n_fno=5 to lower retained_trace_fraction below top-k electronic sum"
     );
 }
+
+#[test]
+fn test_ea_fno_config_six_rdms_and_virt_no_score_ordering() {
+    let mut cfg = DcbConfig::coulomb_only(11, Some(23), 1);
+    cfg.l_max = 2;
+    cfg.n_spans = 16;
+    cfg.r_max = 25.0;
+    let df = DiracFockAtom::solve(cfg);
+    let sc = LccsdConfig { l_max: 2, k_max: 4, n_virt_per_kappa: 3, ..Default::default() };
+    let mut full = CoulombSpace::build(&df, &sc);
+    let mut frozen = BTreeMap::new();
+    frozen.insert(-1, 1);
+    let targets = vec![(-1, 0), (1, 0), (-2, 0)];
+    let fno_cfg = crate::dcb::cc::driver::build_ea_fno_config(
+        &df,
+        &full,
+        &targets,
+        &frozen,
+        2,
+        3,
+        None,
+        1e-10,
+        BTreeMap::new(),
+    );
+    let names: Vec<&str> = fno_cfg.response_aug_rdms.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(
+        names,
+        vec!["E1_core", "E1_val", "M1_hfs_core", "M1_hfs_val", "E2_hfs_core", "E2_hfs_val"]
+    );
+
+    // Deliberately reverse `virt_no_score` relative to orbital energy and verify `with_virt_cap`
+    // retains the frozen orbital (`f64::INFINITY`) plus the highest-score secondary virtual.
+    let s_ids = full.virt_by_kap[&-1].clone();
+    assert_eq!(s_ids.len(), 3);
+    full.virt_no_score[s_ids[0]] = f64::INFINITY;
+    full.virt_no_score[s_ids[1]] = 0.01;
+    full.virt_no_score[s_ids[2]] = 0.99;
+    let active = crate::dcb::cc::sdt::ActiveTriplesSpace::with_virt_cap(&full, 0, Some(2), None);
+    let kept_s: Vec<usize> =
+        active.active_virt_ids.iter().copied().filter(|id| full.orbs[*id].kappa == -1).collect();
+    assert_eq!(kept_s, vec![s_ids[0], s_ids[2]]);
+}
