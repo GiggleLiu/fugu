@@ -932,14 +932,243 @@ struct SdtSolveProf {
     iters: usize,
 }
 
+/// Dense `(a, i) -> single index` lookup table keyed by orbital IDs (`virt x core`).
+struct FlatSinglesIdx {
+    a_pos: Vec<u32>,
+    i_pos: Vec<u32>,
+    nc: usize,
+    table: Vec<u32>,
+}
+
+impl FlatSinglesIdx {
+    fn build(cs: &CoulombSpace, singles: &[crate::dcb::cc::basis::Single]) -> Self {
+        let n_orbs = cs.orbs.len();
+        let nv = cs.virt_indices.len();
+        let nc = cs.core_indices.len();
+        assert!(singles.len() < u32::MAX as usize, "singles basis exceeds u32 index limit");
+        assert!(nv <= u32::MAX as usize && nc <= u32::MAX as usize, "orbital count exceeds u32");
+        let mut a_pos = vec![u32::MAX; n_orbs];
+        for (pos, &orb) in cs.virt_indices.iter().enumerate() {
+            a_pos[orb] = pos as u32;
+        }
+        let mut i_pos = vec![u32::MAX; n_orbs];
+        for (pos, &orb) in cs.core_indices.iter().enumerate() {
+            i_pos[orb] = pos as u32;
+        }
+        let mut table = vec![u32::MAX; nv * nc];
+        for (idx, s) in singles.iter().enumerate() {
+            let ap = a_pos[s.a];
+            let ip = i_pos[s.i];
+            debug_assert!(ap != u32::MAX && ip != u32::MAX);
+            table[ap as usize * nc + ip as usize] = idx as u32;
+        }
+        Self { a_pos, i_pos, nc, table }
+    }
+
+    #[inline]
+    fn get(&self, a: usize, i: usize) -> Option<usize> {
+        let ap = *self.a_pos.get(a)?;
+        let ip = *self.i_pos.get(i)?;
+        if ap == u32::MAX || ip == u32::MAX {
+            return None;
+        }
+        let idx = self.table[ap as usize * self.nc + ip as usize];
+        (idx != u32::MAX).then_some(idx as usize)
+    }
+}
+
+/// Lookup table `(a, b, jp, i, j, jh) -> double index` using open-addressing packed `u64`
+/// keys (10 bits per index, supporting `0..1024`) with a wide `HashMap` fallback if any index
+/// reaches `>= 1024`.
+enum FlatDoublesIdx {
+    Packed { keys: Vec<u64>, vals: Vec<u32> },
+    Wide(HashMap<(usize, usize, usize, usize, usize, usize), usize>),
+}
+
+impl FlatDoublesIdx {
+    #[inline]
+    fn pack(a: usize, b: usize, jp: usize, i: usize, j: usize, jh: usize) -> Option<u64> {
+        if (a | b | jp | i | j | jh) >= 1024 {
+            return None;
+        }
+        Some(
+            ((a as u64) << 50)
+                | ((b as u64) << 40)
+                | ((jp as u64) << 30)
+                | ((i as u64) << 20)
+                | ((j as u64) << 10)
+                | (jh as u64),
+        )
+    }
+
+    #[inline]
+    fn mix(key: u64) -> u64 {
+        let mut h = key ^ (key >> 30);
+        h = h.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        h ^ (h >> 31)
+    }
+
+    fn build(doubles: &[crate::dcb::cc::basis::Double]) -> Self {
+        if doubles.is_empty() {
+            return Self::Packed { keys: Vec::new(), vals: Vec::new() };
+        }
+        if doubles.len() >= u32::MAX as usize
+            || doubles.iter().any(|d| (d.a | d.b | d.jp | d.i | d.j | d.jh) >= 1024)
+        {
+            return Self::Wide(
+                doubles
+                    .iter()
+                    .enumerate()
+                    .map(|(i, d)| ((d.a, d.b, d.jp, d.i, d.j, d.jh), i))
+                    .collect(),
+            );
+        }
+        let cap = doubles.len().saturating_mul(2).next_power_of_two().max(16);
+        let mask = cap - 1;
+        let mut keys = vec![0_u64; cap];
+        let mut vals = vec![u32::MAX; cap];
+        for (idx, d) in doubles.iter().enumerate() {
+            let key = Self::pack(d.a, d.b, d.jp, d.i, d.j, d.jh).expect("checked < 1024 above");
+            let mut slot = (Self::mix(key) as usize) & mask;
+            loop {
+                let v = vals[slot];
+                if v == u32::MAX || keys[slot] == key {
+                    keys[slot] = key;
+                    vals[slot] = idx as u32;
+                    break;
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+        Self::Packed { keys, vals }
+    }
+
+    #[inline]
+    fn get(&self, a: usize, b: usize, jp: usize, i: usize, j: usize, jh: usize) -> Option<usize> {
+        match self {
+            Self::Packed { keys, vals } => {
+                if vals.is_empty() {
+                    return None;
+                }
+                let key = Self::pack(a, b, jp, i, j, jh)?;
+                let mask = vals.len() - 1;
+                let mut slot = (Self::mix(key) as usize) & mask;
+                loop {
+                    let v = vals[slot];
+                    if v == u32::MAX {
+                        return None;
+                    }
+                    if keys[slot] == key {
+                        return Some(v as usize);
+                    }
+                    slot = (slot + 1) & mask;
+                }
+            }
+            Self::Wide(map) => map.get(&(a, b, jp, i, j, jh)).copied(),
+        }
+    }
+}
+
+/// Open-addressing `(u64 -> f64)` cache for angular coupling coefficients (avoids `RandomState`
+/// SipHash overhead on hot loops).
+struct FastU64F64Cache {
+    keys: Vec<u64>,
+    vals: Vec<f64>,
+    len: usize,
+}
+
+impl FastU64F64Cache {
+    const EMPTY: u64 = u64::MAX;
+
+    fn new() -> Self {
+        Self { keys: Vec::new(), vals: Vec::new(), len: 0 }
+    }
+
+    #[inline]
+    fn mix(key: u64) -> u64 {
+        let mut h = key ^ (key >> 30);
+        h = h.wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        h ^ (h >> 31)
+    }
+
+    fn grow(&mut self) {
+        let new_cap = if self.keys.is_empty() { 256 } else { self.keys.len() * 2 };
+        let mask = new_cap - 1;
+        let mut new_keys = vec![Self::EMPTY; new_cap];
+        let mut new_vals = vec![0.0_f64; new_cap];
+        for (&k, &v) in self.keys.iter().zip(self.vals.iter()) {
+            if k == Self::EMPTY {
+                continue;
+            }
+            let mut slot = (Self::mix(k) as usize) & mask;
+            while new_keys[slot] != Self::EMPTY {
+                slot = (slot + 1) & mask;
+            }
+            new_keys[slot] = k;
+            new_vals[slot] = v;
+        }
+        self.keys = new_keys;
+        self.vals = new_vals;
+    }
+
+    #[inline]
+    fn get_or_insert_with(&mut self, key: u64, compute: impl FnOnce() -> f64) -> f64 {
+        if key == Self::EMPTY {
+            return compute();
+        }
+        if !self.keys.is_empty() {
+            let mask = self.keys.len() - 1;
+            let mut slot = (Self::mix(key) as usize) & mask;
+            loop {
+                let k = self.keys[slot];
+                if k == key {
+                    return self.vals[slot];
+                }
+                if k == Self::EMPTY {
+                    if (self.len + 1) * 2 > self.keys.len() {
+                        break;
+                    }
+                    let v = compute();
+                    self.keys[slot] = key;
+                    self.vals[slot] = v;
+                    self.len += 1;
+                    return v;
+                }
+                slot = (slot + 1) & mask;
+            }
+        }
+        self.grow();
+        let v = compute();
+        let mask = self.keys.len() - 1;
+        let mut slot = (Self::mix(key) as usize) & mask;
+        while self.keys[slot] != Self::EMPTY {
+            slot = (slot + 1) & mask;
+        }
+        self.keys[slot] = key;
+        self.vals[slot] = v;
+        self.len += 1;
+        v
+    }
+}
+
+#[cfg(test)]
+pub(in crate::dcb::cc) fn flat_doubles_idx_roundtrip(
+    doubles: &[crate::dcb::cc::basis::Double],
+) -> (bool, Vec<Option<usize>>) {
+    let idx = FlatDoublesIdx::build(doubles);
+    let is_wide = matches!(idx, FlatDoublesIdx::Wide(_));
+    let looked_up = doubles.iter().map(|d| idx.get(d.a, d.b, d.jp, d.i, d.j, d.jh)).collect();
+    (is_wide, looked_up)
+}
+
 /// Connected `CCSDT` Jacobian sector in `(K, parity)` acting on `(1p1h, 2p2h, active 3p3h)`.
 pub(in crate::dcb::cc) struct SdtSector<'a> {
     pub(in crate::dcb::cc) sd: Sector<'a>,
     pub(in crate::dcb::cc) t3_basis: CoreT3Basis,
     shared: Arc<SharedCoreSdt<'a>>,
     pub(in crate::dcb::cc) diagonal: Vec<f64>,
-    s_idx: HashMap<(usize, usize), usize>,
-    d_idx: HashMap<(usize, usize, usize, usize, usize, usize), usize>,
+    s_idx: FlatSinglesIdx,
+    d_idx: FlatDoublesIdx,
     i_ring_w9: OnceLock<IRingW9Table>,
     pub(in crate::dcb::cc) k: usize,
     pub(in crate::dcb::cc) parity: u8,
@@ -989,14 +1218,8 @@ impl<'a> SdtSector<'a> {
         };
         let mut diagonal = sd.basis.diagonal.clone();
         diagonal.extend_from_slice(&t3_basis.diagonal);
-        let s_idx = sd.basis.singles.iter().enumerate().map(|(i, s)| ((s.a, s.i), i)).collect();
-        let d_idx = sd
-            .basis
-            .doubles
-            .iter()
-            .enumerate()
-            .map(|(i, d)| ((d.a, d.b, d.jp, d.i, d.j, d.jh), i))
-            .collect();
+        let s_idx = FlatSinglesIdx::build(shared.hbar.cs, &sd.basis.singles);
+        let d_idx = FlatDoublesIdx::build(&sd.basis.doubles);
         Self { sd, t3_basis, shared, diagonal, s_idx, d_idx, i_ring_w9: OnceLock::new(), k, parity }
     }
 
@@ -1129,6 +1352,25 @@ impl<'a> SdtSector<'a> {
         &self.shared.active
     }
 
+    #[cfg(test)]
+    pub(in crate::dcb::cc) fn apply_33_core_cross_test(
+        &self,
+        bra: &CoreT3Basis,
+        ket: &CoreT3Basis,
+        x: &[f64],
+    ) -> Vec<f64> {
+        self.shared.h3.apply_33_core_cross(bra, ket, x)
+    }
+
+    #[cfg(test)]
+    pub(in crate::dcb::cc) fn apply_33_core_test(
+        &self,
+        basis: &CoreT3Basis,
+        x: &[f64],
+    ) -> Vec<f64> {
+        self.shared.h3.apply_33_core(basis, x, false)
+    }
+
     #[inline]
     pub(super) fn get_w_oooo(&self, jh: usize, m: usize, l: usize, i: usize, j: usize) -> f64 {
         self.shared.get_w_oooo(jh, m, l, i, j)
@@ -1136,7 +1378,7 @@ impl<'a> SdtSector<'a> {
 
     #[inline]
     pub(super) fn s_idx(&self, a: usize, i: usize) -> Option<usize> {
-        self.s_idx.get(&(a, i)).copied()
+        self.s_idx.get(a, i)
     }
 
     #[inline]
@@ -1164,7 +1406,7 @@ impl<'a> SdtSector<'a> {
         j: usize,
         jh: usize,
     ) -> Option<usize> {
-        self.d_idx.get(&(a, b, jp, i, j, jh)).copied()
+        self.d_idx.get(a, b, jp, i, j, jh)
     }
 
     pub(in crate::dcb::cc) fn build_plan(&self) -> SdtSectorPlan {
@@ -2759,7 +3001,7 @@ impl<'a> SdtSector<'a> {
             for pp in &p_tr.peel {
                 let jc = cs.orbs[pp.spectator].j;
                 for hh in &h_tr.peel {
-                    let Some(&di) = self.d_idx.get(&(pp.p, pp.q, pp.j, hh.p, hh.q, hh.j)) else {
+                    let Some(di) = self.d_idx.get(pp.p, pp.q, pp.j, hh.p, hh.q, hh.j) else {
                         continue;
                     };
                     let ov = o_ov(hh.spectator, pp.spectator);
@@ -2798,7 +3040,7 @@ impl<'a> SdtSector<'a> {
             for pp in &p_tr.peel {
                 let jc = cs.orbs[pp.spectator].j;
                 for hh in &h_tr.peel {
-                    let Some(&di) = self.d_idx.get(&(pp.p, pp.q, pp.j, hh.p, hh.q, hh.j)) else {
+                    let Some(di) = self.d_idx.get(pp.p, pp.q, pp.j, hh.p, hh.q, hh.j) else {
                         continue;
                     };
                     let yv = y2[di];
@@ -2833,7 +3075,7 @@ impl<'a> SdtSector<'a> {
             for &(h_i, h_u, wh) in &h_legs[..nh] {
                 let (ji, ju) = (cs.orbs[h_i].j, cs.orbs[h_u].j);
                 for &c in &cs.virt_indices {
-                    let Some(&si) = self.s_idx.get(&(c, h_i)) else {
+                    let Some(si) = self.s_idx.get(c, h_i) else {
                         continue;
                     };
                     let xv = x1[si];
@@ -2853,7 +3095,7 @@ impl<'a> SdtSector<'a> {
             for &(p_a, p_u, wp) in &p_legs[..np] {
                 let (ja, ju) = (cs.orbs[p_a].j, cs.orbs[p_u].j);
                 for &l in &cs.core_indices {
-                    let Some(&si) = self.s_idx.get(&(p_a, l)) else {
+                    let Some(si) = self.s_idx.get(p_a, l) else {
                         continue;
                     };
                     let xv = x1[si];
@@ -2888,7 +3130,7 @@ impl<'a> SdtSector<'a> {
             for &(h_i, h_u, wh) in &h_legs[..nh] {
                 let (ji, ju) = (cs.orbs[h_i].j, cs.orbs[h_u].j);
                 for &c in &cs.virt_indices {
-                    let Some(&si) = self.s_idx.get(&(c, h_i)) else {
+                    let Some(si) = self.s_idx.get(c, h_i) else {
                         continue;
                     };
                     let nv = t3_v.get_n(cs, d.jp, d.a, d.b, h_u, c);
@@ -2904,7 +3146,7 @@ impl<'a> SdtSector<'a> {
             for &(p_a, p_u, wp) in &p_legs[..np] {
                 let (ja, ju) = (cs.orbs[p_a].j, cs.orbs[p_u].j);
                 for &l in &cs.core_indices {
-                    let Some(&si) = self.s_idx.get(&(p_a, l)) else {
+                    let Some(si) = self.s_idx.get(p_a, l) else {
                         continue;
                     };
                     let mv = t3_v.get_m(cs, d.jh, d.i, d.j, p_u, l);
@@ -3587,7 +3829,7 @@ impl<'a> SdtSector<'a> {
         if !any_m {
             return;
         }
-        let eval_row = |st: &super::basis::CoreT3State, c9_cache: &mut HashMap<u64, f64>| -> f64 {
+        let eval_row = |st: &super::basis::CoreT3State, c9_cache: &mut FastU64F64Cache| -> f64 {
             let p_tr = &self.t3_basis.particles[st.p_idx];
             let h_tr = &self.t3_basis.holes[st.h_idx];
             let hp_ids = &hole_peel_hp_id[st.h_idx];
@@ -3633,7 +3875,7 @@ impl<'a> SdtSector<'a> {
                                 jl2,
                                 jd2 as u8,
                             ]);
-                            let c9 = *c9_cache.entry(key).or_insert_with(|| {
+                            let c9 = c9_cache.get_or_insert_with(key, || {
                                 phase(jk + jc + jd - jh_tot)
                                     * wigner9j(jp, jc, jp_tot, jk, jh, jh_tot, jl, jd, kf)
                             });
@@ -3646,14 +3888,14 @@ impl<'a> SdtSector<'a> {
         };
         #[cfg(not(target_arch = "wasm32"))]
         self.t3_basis.states.par_iter().zip(out3.par_iter_mut()).for_each_init(
-            HashMap::<u64, f64>::new,
+            FastU64F64Cache::new,
             |cache, (st, dst)| {
                 *dst += eval_row(st, cache);
             },
         );
         #[cfg(target_arch = "wasm32")]
         {
-            let mut cache = HashMap::<u64, f64>::new();
+            let mut cache = FastU64F64Cache::new();
             for (st, dst) in self.t3_basis.states.iter().zip(out3.iter_mut()) {
                 *dst += eval_row(st, &mut cache);
             }
@@ -3671,7 +3913,7 @@ impl<'a> SdtSector<'a> {
         virt_jd2.sort_unstable();
         virt_jd2.dedup();
         let accum_one = |adj_m: &mut HashMap<(usize, usize, usize, usize, usize, usize), f64>,
-                         c9_cache: &mut HashMap<u64, f64>,
+                         c9_cache: &mut FastU64F64Cache,
                          row: usize,
                          st: &super::basis::CoreT3State| {
             let yv = y3[row];
@@ -3715,7 +3957,7 @@ impl<'a> SdtSector<'a> {
                                 jl2,
                                 jd2 as u8,
                             ]);
-                            let c9 = *c9_cache.entry(key).or_insert_with(|| {
+                            let c9 = c9_cache.get_or_insert_with(key, || {
                                 phase(jk + jc + jd - jh_tot)
                                     * wigner9j(jp, jc, jp_tot, jk, jh, jh_tot, jl, jd, kf)
                             });
@@ -3737,7 +3979,7 @@ impl<'a> SdtSector<'a> {
             .par_iter()
             .enumerate()
             .fold(
-                || (HashMap::new(), HashMap::<u64, f64>::new()),
+                || (HashMap::new(), FastU64F64Cache::new()),
                 |(mut m, mut cache), (row, st)| {
                     accum_one(&mut m, &mut cache, row, st);
                     (m, cache)
@@ -3753,7 +3995,7 @@ impl<'a> SdtSector<'a> {
         #[cfg(target_arch = "wasm32")]
         let adj_m = {
             let mut m = HashMap::new();
-            let mut cache = HashMap::<u64, f64>::new();
+            let mut cache = FastU64F64Cache::new();
             for (row, st) in self.t3_basis.states.iter().enumerate() {
                 accum_one(&mut m, &mut cache, row, st);
             }
@@ -4012,7 +4254,7 @@ impl<'a> SdtSector<'a> {
                                 continue;
                             }
                             let (lo, hi, sgn) = canon_pair(cs, d, c, jpx);
-                            let Some(&di) = self.d_idx.get(&(lo, hi, jpx, i, j, hh.j)) else {
+                            let Some(di) = self.d_idx.get(lo, hi, jpx, i, j, hh.j) else {
                                 continue;
                             };
                             let xv = sgn * x2[di] / pn;
@@ -4046,7 +4288,7 @@ impl<'a> SdtSector<'a> {
                                 continue;
                             }
                             let (lo, hi, sgn) = canon_pair(cs, l, k, jhx);
-                            let Some(&di) = self.d_idx.get(&(a, b, pp.j, lo, hi, jhx)) else {
+                            let Some(di) = self.d_idx.get(a, b, pp.j, lo, hi, jhx) else {
                                 continue;
                             };
                             let xv = sgn * x2[di] / pn;
@@ -4107,7 +4349,7 @@ impl<'a> SdtSector<'a> {
                                 continue;
                             }
                             let (lo, hi, sgn) = canon_pair(cs, d, c, jpx);
-                            let Some(&di) = self.d_idx.get(&(lo, hi, jpx, i, j, hh.j)) else {
+                            let Some(di) = self.d_idx.get(lo, hi, jpx, i, j, hh.j) else {
                                 continue;
                             };
                             let jpxf = jpx as f64;
@@ -4137,7 +4379,7 @@ impl<'a> SdtSector<'a> {
                                 continue;
                             }
                             let (lo, hi, sgn) = canon_pair(cs, l, k, jhx);
-                            let Some(&di) = self.d_idx.get(&(a, b, pp.j, lo, hi, jhx)) else {
+                            let Some(di) = self.d_idx.get(a, b, pp.j, lo, hi, jhx) else {
                                 continue;
                             };
                             let jhxf = jhx as f64;
@@ -4622,7 +4864,7 @@ impl<'a> SdtSector<'a> {
                     if m == n && !jkd.is_multiple_of(2) {
                         continue;
                     }
-                    let Some(&di) = self.d_idx.get(&(a, b, jp, m, n, jkd)) else {
+                    let Some(di) = self.d_idx.get(a, b, jp, m, n, jkd) else {
                         continue;
                     };
                     let g = sgn_kd * g_hhvo(h, jkd, m, n, d, k);
@@ -4671,7 +4913,7 @@ impl<'a> SdtSector<'a> {
                     if e == f && !jcl.is_multiple_of(2) {
                         continue;
                     }
-                    let Some(&di) = self.d_idx.get(&(e, f, jcl, i, j, jh)) else {
+                    let Some(di) = self.d_idx.get(e, f, jcl, i, j, jh) else {
                         continue;
                     };
                     let g = sgn_cl * g_ovvv(h, jcl, l, c, e, f);
@@ -4921,7 +5163,7 @@ impl<'a> SdtSector<'a> {
                     for (c_idx, &(k, jkd)) in cols.iter().enumerate() {
                         let jk = cs.orbs[k].j;
                         for &e in &cs.virt_indices {
-                            let Some(&si) = self.s_idx.get(&(e, k)) else { continue };
+                            let Some(si) = self.s_idx.get(e, k) else { continue };
                             let xv = x1[si];
                             if xv == 0.0 || (e == d && !jp.is_multiple_of(2)) {
                                 continue;
@@ -4980,7 +5222,7 @@ impl<'a> SdtSector<'a> {
                     for &(pa, pb, wp) in &p_legs[..np] {
                         let (ja, jb) = (cs.orbs[pa].j, cs.orbs[pb].j);
                         for &m in &cs.core_indices {
-                            let Some(&si) = self.s_idx.get(&(pb, m)) else { continue };
+                            let Some(si) = self.s_idx.get(pb, m) else { continue };
                             let xv = x1[si];
                             if xv == 0.0 {
                                 continue;
@@ -5021,7 +5263,7 @@ impl<'a> SdtSector<'a> {
                 let jclf = jcl as f64;
                 let mut acc = 0.0;
                 for &m in &cs.core_indices {
-                    let Some(&si) = self.s_idx.get(&(c, m)) else { continue };
+                    let Some(si) = self.s_idx.get(c, m) else { continue };
                     let xv = x1[si];
                     if xv == 0.0 {
                         continue;
@@ -5038,7 +5280,7 @@ impl<'a> SdtSector<'a> {
                 for &(hi, hj, wh) in &h_legs[..nh] {
                     let (ji, jj) = (cs.orbs[hi].j, cs.orbs[hj].j);
                     for &e in &cs.virt_indices {
-                        let Some(&si) = self.s_idx.get(&(e, hj)) else { continue };
+                        let Some(si) = self.s_idx.get(e, hj) else { continue };
                         let xv = x1[si];
                         if xv == 0.0 {
                             continue;
@@ -5115,7 +5357,7 @@ impl<'a> SdtSector<'a> {
                     for (c_idx, &(k, jkd)) in cols.iter().enumerate() {
                         let jk = cs.orbs[k].j;
                         for &e in &cs.virt_indices {
-                            let Some(&si) = self.s_idx.get(&(e, k)) else {
+                            let Some(si) = self.s_idx.get(e, k) else {
                                 continue;
                             };
                             let xv = x1[si];
@@ -5191,7 +5433,7 @@ impl<'a> SdtSector<'a> {
                         for &(pa, pb, wp) in &p_legs[..np] {
                             let (ja, jb) = (cs.orbs[pa].j, cs.orbs[pb].j);
                             for &m in &cs.core_indices {
-                                let Some(&si) = self.s_idx.get(&(pb, m)) else {
+                                let Some(si) = self.s_idx.get(pb, m) else {
                                     continue;
                                 };
                                 let xv = x1[si];
@@ -5260,7 +5502,7 @@ impl<'a> SdtSector<'a> {
                                 let mut acc = 0.0;
                                 // #5 `[W_{oooo}, X_1]` (sign `+` because `proj_i_t2` subtracts `ivooo`)
                                 for &m in &cs.core_indices {
-                                    let Some(&si) = self.s_idx.get(&(c, m)) else {
+                                    let Some(si) = self.s_idx.get(c, m) else {
                                         continue;
                                     };
                                     let xv = x1[si];
@@ -5280,7 +5522,7 @@ impl<'a> SdtSector<'a> {
                                 for &(hi, hj, wh) in &h_legs[..nh] {
                                     let (ji, jj) = (cs.orbs[hi].j, cs.orbs[hj].j);
                                     for &e in &cs.virt_indices {
-                                        let Some(&si) = self.s_idx.get(&(e, hj)) else {
+                                        let Some(si) = self.s_idx.get(e, hj) else {
                                             continue;
                                         };
                                         let xv = x1[si];
@@ -5381,7 +5623,7 @@ impl<'a> SdtSector<'a> {
                     for (c_idx, &(k, jkd)) in cols.iter().enumerate() {
                         let jk = cs.orbs[k].j;
                         for &e in &cs.virt_indices {
-                            let Some(&si) = self.s_idx.get(&(e, k)) else {
+                            let Some(si) = self.s_idx.get(e, k) else {
                                 continue;
                             };
                             if e == d && !jp.is_multiple_of(2) {
@@ -5416,7 +5658,7 @@ impl<'a> SdtSector<'a> {
             for &(pa, pb, wp) in &p_legs[..np] {
                 let (ja, jb) = (cs.orbs[pa].j, cs.orbs[pb].j);
                 for &m in &cs.core_indices {
-                    let Some(&si) = self.s_idx.get(&(pb, m)) else {
+                    let Some(si) = self.s_idx.get(pb, m) else {
                         continue;
                     };
                     let wvo = self.shared.get_w_vovo(jkd, pa, m, k, d);
@@ -5441,7 +5683,7 @@ impl<'a> SdtSector<'a> {
             let nh = pair_leg_count(i, j);
             // #5 `[W_{oooo}, X_1]^T`
             for &m in &cs.core_indices {
-                let Some(&si) = self.s_idx.get(&(c, m)) else {
+                let Some(si) = self.s_idx.get(c, m) else {
                     continue;
                 };
                 let woo = self.shared.get_w_oooo(jh, m, l, i, j);
@@ -5455,7 +5697,7 @@ impl<'a> SdtSector<'a> {
             for &(hi, hj, wh) in &h_legs[..nh] {
                 let (ji, jj) = (cs.orbs[hi].j, cs.orbs[hj].j);
                 for &e in &cs.virt_indices {
-                    let Some(&si) = self.s_idx.get(&(e, hj)) else {
+                    let Some(si) = self.s_idx.get(e, hj) else {
                         continue;
                     };
                     let wvo = self.shared.get_w_vovo(jcl, c, l, hi, e);
@@ -5658,7 +5900,7 @@ impl<'a> SdtSector<'a> {
                 // `-hat(K) * sum_m x1[(a, m)] * F_ov(m, b)`
                 for &m in &cs.core_indices {
                     if cs.orbs[m].kappa == cs.orbs[b].kappa {
-                        if let Some(&si) = self.s_idx.get(&(a, m)) {
+                        if let Some(si) = self.s_idx.get(a, m) {
                             val -= hk * x1[si] * h.f(m, b);
                         }
                     }
@@ -5731,7 +5973,7 @@ impl<'a> SdtSector<'a> {
                 // `+hat(K) * sum_e F_ov(i, e) * x1[(e, j)]`
                 for &e in &cs.virt_indices {
                     if cs.orbs[e].kappa == cs.orbs[i].kappa {
-                        if let Some(&si) = self.s_idx.get(&(e, j)) {
+                        if let Some(si) = self.s_idx.get(e, j) {
                             val += hk * h.f(i, e) * x1[si];
                         }
                     }
@@ -5815,7 +6057,7 @@ impl<'a> SdtSector<'a> {
             let (ja, jb) = (cs.orbs[a].j, cs.orbs[b].j);
             for &m in &cs.core_indices {
                 if cs.orbs[m].kappa == cs.orbs[b].kappa {
-                    if let Some(&si) = self.s_idx.get(&(a, m)) {
+                    if let Some(si) = self.s_idx.get(a, m) {
                         x1_adj[si] -= hk * h.f(m, b) * av;
                     }
                 }
@@ -5867,7 +6109,7 @@ impl<'a> SdtSector<'a> {
             let (ji, jj) = (cs.orbs[i].j, cs.orbs[j].j);
             for &e in &cs.virt_indices {
                 if cs.orbs[e].kappa == cs.orbs[i].kappa {
-                    if let Some(&si) = self.s_idx.get(&(e, j)) {
+                    if let Some(si) = self.s_idx.get(e, j) {
                         x1_adj[si] += hk * h.f(i, e) * av;
                     }
                 }
@@ -5971,7 +6213,7 @@ impl<'a> SdtSector<'a> {
                         for &(pa, pb, wleg) in &p_legs[..np] {
                             let (jpa, jpb_o) = (cs.orbs[pa].j, cs.orbs[pb].j);
                             for &m in &cs.core_indices {
-                                let Some(&si) = self.s_idx.get(&(pa, m)) else { continue };
+                                let Some(si) = self.s_idx.get(pa, m) else { continue };
                                 let xv = x1[si];
                                 if xv == 0.0 {
                                     continue;
@@ -5997,7 +6239,7 @@ impl<'a> SdtSector<'a> {
                     let mut any_z = false;
                     for (ab_i, &(a, b)) in ab_pairs.iter().enumerate() {
                         for (zr, &(m, n)) in blk.mn_list.iter().enumerate() {
-                            if let Some(&di) = self.d_idx.get(&(a, b, jp_b, m, n, blk.jp_c)) {
+                            if let Some(di) = self.d_idx.get(a, b, jp_b, m, n, blk.jp_c) {
                                 let xv = x2[di];
                                 if xv != 0.0 {
                                     c_z[(ab_i, zr)] = hk * xv;
@@ -6287,7 +6529,7 @@ impl<'a> SdtSector<'a> {
                                 for &(pa, pb, wleg) in &p_legs[..np] {
                                     let (jpa, jpb_o) = (cs.orbs[pa].j, cs.orbs[pb].j);
                                     for &m in &cs.core_indices {
-                                        let Some(&si) = self.s_idx.get(&(pa, m)) else {
+                                        let Some(si) = self.s_idx.get(pa, m) else {
                                             continue;
                                         };
                                         let xv = x1[si];
@@ -6306,7 +6548,7 @@ impl<'a> SdtSector<'a> {
                                     }
                                 }
                                 for (zr, &(m, n)) in mn_list.iter().enumerate() {
-                                    if let Some(&di) = self.d_idx.get(&(a, b, jp_b, m, n, jp_c)) {
+                                    if let Some(di) = self.d_idx.get(a, b, jp_b, m, n, jp_c) {
                                         let xv = x2[di];
                                         if xv != 0.0 {
                                             let coef = hk * xv;
@@ -6381,7 +6623,7 @@ impl<'a> SdtSector<'a> {
                         for &(pa, pb, wleg) in &p_legs[..np] {
                             let (jpa, jpb_o) = (cs.orbs[pa].j, cs.orbs[pb].j);
                             for &m in &cs.core_indices {
-                                let Some(&si) = self.s_idx.get(&(pa, m)) else {
+                                let Some(si) = self.s_idx.get(pa, m) else {
                                     continue;
                                 };
                                 let xv = x1[si];
@@ -6402,7 +6644,7 @@ impl<'a> SdtSector<'a> {
                                 if m == n && !jp_y.is_multiple_of(2) {
                                     continue;
                                 }
-                                if let Some(&di) = self.d_idx.get(&(a, b, *jp_z, m, n, jp_y)) {
+                                if let Some(di) = self.d_idx.get(a, b, *jp_z, m, n, jp_y) {
                                     let xv = x2[di];
                                     if xv != 0.0 {
                                         *z_mn.entry((m, n)).or_insert(0.0) += zv * hk * xv;
@@ -6549,7 +6791,7 @@ impl<'a> SdtSector<'a> {
                         for &(pa, pb, wleg) in &p_legs[..np] {
                             let (jpa, jpb_o) = (cs.orbs[pa].j, cs.orbs[pb].j);
                             for &m in &cs.core_indices {
-                                let Some(&si) = self.s_idx.get(&(pa, m)) else { continue };
+                                let Some(si) = self.s_idx.get(pa, m) else { continue };
                                 let Some(&ur) = blk.mp_map.get(&(m, pb)) else { continue };
                                 let av = adj_c_u[(ab_i, ur)];
                                 if av != 0.0 {
@@ -6569,7 +6811,7 @@ impl<'a> SdtSector<'a> {
                         for (zr, &(m, n)) in blk.mn_list.iter().enumerate() {
                             let av = adj_c_z[(ab_i, zr)];
                             if av != 0.0 {
-                                if let Some(&di) = self.d_idx.get(&(a, b, jp_b, m, n, jp_c)) {
+                                if let Some(di) = self.d_idx.get(a, b, jp_b, m, n, jp_c) {
                                     x2_adj[di] += hk * av;
                                 }
                             }
@@ -6621,7 +6863,7 @@ impl<'a> SdtSector<'a> {
                                 for &(hi, hj, wh) in &h_legs[..nh] {
                                     let (jhi, jhj) = (cs.orbs[hi].j, cs.orbs[hj].j);
                                     for &e in &cs.virt_indices {
-                                        let Some(&si) = self.s_idx.get(&(e, hi)) else {
+                                        let Some(si) = self.s_idx.get(e, hi) else {
                                             continue;
                                         };
                                         let xv = x1[si];
@@ -6646,7 +6888,7 @@ impl<'a> SdtSector<'a> {
                                         if e == f && !jh_c.is_multiple_of(2) {
                                             continue;
                                         }
-                                        let Some(&di) = self.d_idx.get(&(e, f, jh_c, i, j, jh_b))
+                                        let Some(di) = self.d_idx.get(e, f, jh_c, i, j, jh_b)
                                         else {
                                             continue;
                                         };
@@ -6691,7 +6933,7 @@ impl<'a> SdtSector<'a> {
             for &(hi, hj, wh) in &h_legs[..nh] {
                 let (jhi, jhj) = (cs.orbs[hi].j, cs.orbs[hj].j);
                 for &e in &cs.virt_indices {
-                    let Some(&si) = self.s_idx.get(&(e, hi)) else {
+                    let Some(si) = self.s_idx.get(e, hi) else {
                         continue;
                     };
                     let g = g_hhvo(h, jh_c, k, l, e, hj);
@@ -6712,7 +6954,7 @@ impl<'a> SdtSector<'a> {
                     if e == f && !jh_c.is_multiple_of(2) {
                         continue;
                     }
-                    let Some(&di) = self.d_idx.get(&(e, f, jh_c, i, j, jh_b)) else {
+                    let Some(di) = self.d_idx.get(e, f, jh_c, i, j, jh_b) else {
                         continue;
                     };
                     let g = h.ladders.oovv(jh_c, k, l, e, f);
@@ -6961,7 +7203,7 @@ impl<'a> SdtSector<'a> {
                 }
             }
         }
-        let run_ak = |c9_cache: &mut HashMap<u64, f64>,
+        let run_ak = |c9_cache: &mut FastU64F64Cache,
                       &(k_pos, a_pos): &(usize, usize)|
          -> Option<(usize, Vec<f64>)> {
             let k_orb = cs.core_indices[k_pos];
@@ -7038,7 +7280,7 @@ impl<'a> SdtSector<'a> {
                                             ja2, jm2, j as u8, jk2, jd2, jkd as u8, rb as u8,
                                             rc as u8,
                                         ]);
-                                        let w9 = *c9_cache.entry(key).or_insert_with(|| {
+                                        let w9 = c9_cache.get_or_insert_with(key, || {
                                             wigner9j(
                                                 ja, jm, j as f64, jk, jd, jkd as f64, rb as f64,
                                                 rc as f64, kf,
@@ -7103,7 +7345,7 @@ impl<'a> SdtSector<'a> {
                                             ja2, jm2, jam as u8, jk2, jd2, j as u8, rb as u8,
                                             rc as u8,
                                         ]);
-                                        let w9 = *c9_cache.entry(key).or_insert_with(|| {
+                                        let w9 = c9_cache.get_or_insert_with(key, || {
                                             wigner9j(
                                                 ja, jm, jam as f64, jk, jd, j as f64, rb as f64,
                                                 rc as f64, kf,
@@ -7127,10 +7369,10 @@ impl<'a> SdtSector<'a> {
         };
         #[cfg(not(target_arch = "wasm32"))]
         let cols: Vec<(usize, Vec<f64>)> =
-            ak_jobs.par_iter().map_init(HashMap::<u64, f64>::new, run_ak).flatten().collect();
+            ak_jobs.par_iter().map_init(FastU64F64Cache::new, run_ak).flatten().collect();
         #[cfg(target_arch = "wasm32")]
         let cols: Vec<(usize, Vec<f64>)> = {
-            let mut c9 = HashMap::new();
+            let mut c9 = FastU64F64Cache::new();
             ak_jobs.iter().filter_map(|job| run_ak(&mut c9, job)).collect()
         };
         let mut mats: Vec<Mat<f64>> = (0..n_rbrc).map(|_| Mat::zeros(dim, dim)).collect();
@@ -7287,7 +7529,7 @@ impl<'a> SdtSector<'a> {
             }
         }
         let n_x1 = x1_adj.len();
-        let run_ak = |(x1_loc, c9_cache): &mut (Vec<f64>, HashMap<u64, f64>),
+        let run_ak = |(x1_loc, c9_cache): &mut (Vec<f64>, FastU64F64Cache),
                       &(k_pos, a_pos): &(usize, usize)| {
             let k_orb = cs.core_indices[k_pos];
             let a = cs.virt_indices[a_pos];
@@ -7368,7 +7610,7 @@ impl<'a> SdtSector<'a> {
                                     let key = u64::from_ne_bytes([
                                         ja2, jm2, j as u8, jk2, jd2, jkd as u8, rb as u8, rc as u8,
                                     ]);
-                                    let w9 = *c9_cache.entry(key).or_insert_with(|| {
+                                    let w9 = c9_cache.get_or_insert_with(key, || {
                                         wigner9j(ja, jm, jf, jk, jd, jkdf, rb as f64, rc as f64, kf)
                                     });
                                     if w9 != 0.0 {
@@ -7416,7 +7658,7 @@ impl<'a> SdtSector<'a> {
                                     let key = u64::from_ne_bytes([
                                         ja2, jm2, jam as u8, jk2, jd2, j as u8, rb as u8, rc as u8,
                                     ]);
-                                    let w9 = *c9_cache.entry(key).or_insert_with(|| {
+                                    let w9 = c9_cache.get_or_insert_with(key, || {
                                         wigner9j(ja, jm, jamf, jk, jd, jf, rb as f64, rc as f64, kf)
                                     });
                                     if w9 != 0.0 {
@@ -7449,7 +7691,7 @@ impl<'a> SdtSector<'a> {
         let x1_add = ak_jobs
             .par_iter()
             .fold(
-                || (vec![0.0_f64; n_x1], HashMap::<u64, f64>::new()),
+                || (vec![0.0_f64; n_x1], FastU64F64Cache::new()),
                 |mut st, job| {
                     run_ak(&mut st, job);
                     st
@@ -7467,7 +7709,7 @@ impl<'a> SdtSector<'a> {
             );
         #[cfg(target_arch = "wasm32")]
         let x1_add = {
-            let mut st = (vec![0.0_f64; n_x1], HashMap::<u64, f64>::new());
+            let mut st = (vec![0.0_f64; n_x1], FastU64F64Cache::new());
             for job in &ak_jobs {
                 run_ak(&mut st, job);
             }
@@ -7561,7 +7803,7 @@ impl<'a> SdtSector<'a> {
             HashMap::new();
         let mut adj_m_hhvo: HashMap<(usize, usize, usize, usize, usize, usize), f64> =
             HashMap::new();
-        let mut c9_cache: HashMap<u64, f64> = HashMap::new();
+        let mut c9_cache = FastU64F64Cache::new();
 
         // Stage C^T groups per `(rc, par_en)`.
         struct PhStageCtGrp {
@@ -7593,7 +7835,7 @@ impl<'a> SdtSector<'a> {
                     let key = u64::from_ne_bytes([
                         ja2, jm2, j as u8, jk2, jd2, jkd as u8, rb as u8, rc as u8,
                     ]);
-                    let w9 = *c9_cache.entry(key).or_insert_with(|| {
+                    let w9 = c9_cache.get_or_insert_with(key, || {
                         wigner9j(ja, jm, j as f64, jk, jd, jkd as f64, rb as f64, rc as f64, kf)
                     });
                     if w9 != 0.0 {
@@ -7616,7 +7858,7 @@ impl<'a> SdtSector<'a> {
                     let key = u64::from_ne_bytes([
                         ja2, jm2, jam as u8, jk2, jd2, j as u8, rb as u8, rc as u8,
                     ]);
-                    let w9 = *c9_cache.entry(key).or_insert_with(|| {
+                    let w9 = c9_cache.get_or_insert_with(key, || {
                         wigner9j(ja, jm, jam as f64, jk, jd, j as f64, rb as f64, rc as f64, kf)
                     });
                     if w9 != 0.0 {
@@ -7655,7 +7897,7 @@ impl<'a> SdtSector<'a> {
             let jkdf = jkd as f64;
             let ph_am = -phase(ja + jm - jf);
             for &e in &cs.virt_indices {
-                let Some(&si) = self.s_idx.get(&(e, k)) else { continue };
+                let Some(si) = self.s_idx.get(e, k) else { continue };
                 if e == d && !j.is_multiple_of(2) {
                     continue;
                 }
@@ -7680,7 +7922,7 @@ impl<'a> SdtSector<'a> {
             let jamf = jam as f64;
             let ph_kd = -phase(jk + jd - jf);
             for &l in &cs.core_indices {
-                let Some(&si) = self.s_idx.get(&(a, l)) else { continue };
+                let Some(si) = self.s_idx.get(a, l) else { continue };
                 if m == l && !j.is_multiple_of(2) {
                     continue;
                 }

@@ -10,7 +10,7 @@ use crate::angular::wigner6j;
 use crate::dcb::all_order::{residual_converged, solve_ccsd_valence};
 use crate::dcb::cc::basis::Single;
 use crate::dcb::cc::dea::{DeaHoleContext, DeaPair, DeaRoot, DeaTriple};
-use crate::dcb::cc::sdt::{solve_ccsdt_core_from_ccsd, EaSdtHamiltonian};
+use crate::dcb::cc::sdt::EaSdtHamiltonian;
 use crate::dcb::cc::tensor::{hat, pair_norm, phase};
 use crate::dcb::cc::triples::basis::Triple;
 use crate::dcb::cc::EeRoot;
@@ -98,7 +98,14 @@ impl LowRung {
         let states = match kind {
             CcSectorKind::OneValenceEa if cfg.include_triples => {
                 limits.check("cbs_low_ea_ccsdt")?;
-                let ccsdt = solve_ccsdt_core_from_ccsd(cs, cc, solver, cfg.triples_core_nl)?;
+                let active = super::super::sdt::ActiveTriplesSpace::with_virt_cap(
+                    cs,
+                    cfg.triples_core_nl,
+                    cfg.triples_virt_per_kappa,
+                    cfg.triples_virt_l_max,
+                );
+                let ccsdt =
+                    super::super::sdt::solve_ccsdt_core_with_active(cs, cc, solver, active)?;
                 anyhow::ensure!(
                     ccsdt.is_converged(),
                     "CBS low-rung CCSDT residual {:e}",

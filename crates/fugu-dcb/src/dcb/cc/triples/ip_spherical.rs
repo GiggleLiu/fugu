@@ -1649,15 +1649,17 @@ fn build_ip_r1_intermediates(
     (i_hh, i_ph)
 }
 
-/// Build the 1-destroy `R`-side intermediates `I_hh` and `I_ph` for one right `IP` vector,
-/// reusing precomputed `R1` intermediates and precomputed PH-recoupled vertices.
-fn build_ip_intermediates(
+type R2PhTable = Vec<Option<Vec<Option<Mat<f64>>>>>;
+
+/// Build the 1-destroy `R`-side intermediates `I_hh` and `I_ph` (Steps 1-5, 7) for one right `IP`
+/// vector, returning `r2_ph` so Step 6 (`gpp_mat * r2_mat`) can be batched across all right vectors.
+fn build_ip_intermediates_no_step6(
     v: &IpTriplesVertices<'_>,
     kap_x: i32,
     r1_active: &[(usize, f64)],
     r1_cache: &[(usize, FlatIhh, FlatIph)],
     r2_j: &FlatIp2h1p,
-) -> (FlatIhh, FlatIph) {
+) -> (FlatIhh, FlatIph, Option<R2PhTable>) {
     let cs = v.cs;
     let nv = v.nv;
     let n_ckap = v.n_ckap;
@@ -1674,7 +1676,7 @@ fn build_ip_intermediates(
     }
 
     if r2_j.active.is_empty() {
-        return (i_hh, i_ph);
+        return (i_hh, i_ph, None);
     }
 
     let k_max = ((jx + v.core_kappas.iter().map(|&k| j_from_kappa(k)).fold(0.0_f64, f64::max))
@@ -1804,76 +1806,129 @@ fn build_ip_intermediates(
         }
     }
 
-    // 6. `I_ph`: `down_pp * R2` as ONE dense GEMM per `k` using precomputed `v.gpp_ph`.
+    (i_hh, i_ph, Some(r2_ph))
+}
+
+/// Step 6 of `build_ip_intermediates`: apply `I_ph += down_pp * R2` batched across right vectors
+/// per angular rank `k` so each `gpp_mat` is read once per chunk instead of once per vector.
+fn apply_step6_batched(
+    v: &IpTriplesVertices<'_>,
+    kap_x: i32,
+    r2_ph_all: &[Option<R2PhTable>],
+    i_ph_all: &mut [FlatIph],
+) {
+    let total_r = r2_ph_all.len();
+    if total_r == 0 || v.n_core_total == 0 {
+        return;
+    }
+    let cs = v.cs;
+    let nv = v.nv;
+    let n_ckap = v.n_ckap;
+    let jx = j_from_kappa(kap_x);
+    let bytes_per_vec = (nv * nv).saturating_mul(v.n_core_total).saturating_mul(8).max(1);
+    let batch_r = (32_000_000 / bytes_per_vec).clamp(1, total_r);
+
     for k in 0..=v.j_ph_max {
-        let (Some((cols_k, gpp_mat)), Some(r2_ph_k)) = (v.gpp_ph[k].as_ref(), r2_ph[k].as_deref())
-        else {
+        let Some((cols_k, gpp_mat)) = v.gpp_ph[k].as_ref() else {
             continue;
         };
         let n_cols = cols_k.len();
-        let mut r2_mat = Mat::<f64>::zeros(n_cols, v.n_core_total);
-        let mut any_r = false;
-        for (c, &(iq, ikk, ik)) in cols_k.iter().enumerate() {
-            for iki in 0..n_ckap {
-                let slot = (iki * n_ckap + ikk) * nv + iq;
-                if let Some(rm) = r2_ph_k[slot].as_ref() {
-                    let off = v.core_off[iki];
-                    for ii in 0..rm.nrows() {
-                        let val = rm[(ii, ik)];
-                        if val != 0.0 {
-                            r2_mat[(c, off + ii)] = val;
-                            any_r = true;
+        if n_cols == 0 {
+            continue;
+        }
+        let kf = k as f64;
+        for start in (0..total_r).step_by(batch_r) {
+            let end = (start + batch_r).min(total_r);
+            let chunk_len = end - start;
+            let mut active_pos: Vec<Option<usize>> = vec![None; chunk_len];
+            let mut active_vecs: Vec<(usize, &[Option<Mat<f64>>])> = Vec::new();
+            for (local_idx, r2_opt) in r2_ph_all[start..end].iter().enumerate() {
+                if let Some(r2_ph_k) = r2_opt.as_ref().and_then(|t| t[k].as_deref()) {
+                    active_pos[local_idx] = Some(active_vecs.len());
+                    active_vecs.push((local_idx, r2_ph_k));
+                }
+            }
+            if active_vecs.is_empty() {
+                continue;
+            }
+            let n_act = active_vecs.len();
+            let mut r2_mat = Mat::<f64>::zeros(n_cols, n_act * v.n_core_total);
+            let mut any_r = false;
+            for (bi, &(_, r2_ph_k)) in active_vecs.iter().enumerate() {
+                let col_base = bi * v.n_core_total;
+                for (c, &(iq, ikk, ik)) in cols_k.iter().enumerate() {
+                    for iki in 0..n_ckap {
+                        let slot = (iki * n_ckap + ikk) * nv + iq;
+                        if let Some(rm) = r2_ph_k[slot].as_ref() {
+                            let off = col_base + v.core_off[iki];
+                            for ii in 0..rm.nrows() {
+                                let val = rm[(ii, ik)];
+                                if val != 0.0 {
+                                    r2_mat[(c, off + ii)] = val;
+                                    any_r = true;
+                                }
+                            }
                         }
                     }
                 }
             }
-        }
-        if !any_r {
-            continue;
-        }
-        let m_all = crate::linalg::matmul(gpp_mat, &r2_mat);
-        let kf = k as f64;
-        for ir in 0..nv {
-            let jr = cs.orbs[cs.virt_indices[ir]].j;
-            for ip in 0..nv {
-                let row = ir * nv + ip;
-                let jp = cs.orbs[cs.virt_indices[ip]].j;
-                let j2_p_lo = (jx - jp).abs().round() as usize;
-                let j2_p_hi = (jx + jp).round().min(v.j_ph_max as f64) as usize;
-                for iki in 0..n_ckap {
-                    let ji = j_from_kappa(v.core_kappas[iki]);
-                    let ni = v.ckap_orbs[iki].len();
-                    let off = v.core_off[iki];
-                    let mut row_nz = false;
-                    for ii in 0..ni {
-                        if m_all[(row, off + ii)].abs() > 1e-18 {
-                            row_nz = true;
-                            break;
-                        }
-                    }
-                    if !row_nz {
-                        continue;
-                    }
-                    let j2_lo = j2_p_lo.max((ji - jr).abs().round() as usize);
-                    let j2_hi = j2_p_hi.min((ji + jr).round() as usize);
-                    for j2 in j2_lo..=j2_hi {
-                        let j2f = j2 as f64;
-                        let w6 = wigner6j(jr, ji, j2f, jx, jp, kf);
-                        if w6 == 0.0 {
-                            continue;
-                        }
-                        let wt = phase_i(ji + jx) * phase_i(ji + jr - j2f) * w6;
-                        let dst = i_ph.entry_mut(ip, j2, iki, ni);
-                        for ii in 0..ni {
-                            dst[(ir, ii)] += wt * m_all[(row, off + ii)];
+            if !any_r {
+                continue;
+            }
+            let m_all = crate::linalg::matmul(gpp_mat, &r2_mat);
+            let scatter_one = |local_idx: usize, i_ph: &mut FlatIph| {
+                let Some(bi) = active_pos[local_idx] else { return };
+                let col_base = bi * v.n_core_total;
+                for ir in 0..nv {
+                    let jr = cs.orbs[cs.virt_indices[ir]].j;
+                    for ip in 0..nv {
+                        let row = ir * nv + ip;
+                        let jp = cs.orbs[cs.virt_indices[ip]].j;
+                        let j2_p_lo = (jx - jp).abs().round() as usize;
+                        let j2_p_hi = (jx + jp).round().min(v.j_ph_max as f64) as usize;
+                        for iki in 0..n_ckap {
+                            let ji = j_from_kappa(v.core_kappas[iki]);
+                            let ni = v.ckap_orbs[iki].len();
+                            let off = col_base + v.core_off[iki];
+                            let mut row_nz = false;
+                            for ii in 0..ni {
+                                if m_all[(row, off + ii)].abs() > 1e-18 {
+                                    row_nz = true;
+                                    break;
+                                }
+                            }
+                            if !row_nz {
+                                continue;
+                            }
+                            let j2_lo = j2_p_lo.max((ji - jr).abs().round() as usize);
+                            let j2_hi = j2_p_hi.min((ji + jr).round() as usize);
+                            for j2 in j2_lo..=j2_hi {
+                                let j2f = j2 as f64;
+                                let w6 = wigner6j(jr, ji, j2f, jx, jp, kf);
+                                if w6 == 0.0 {
+                                    continue;
+                                }
+                                let wt = phase_i(ji + jx) * phase_i(ji + jr - j2f) * w6;
+                                let dst = i_ph.entry_mut(ip, j2, iki, ni);
+                                for ii in 0..ni {
+                                    dst[(ir, ii)] += wt * m_all[(row, off + ii)];
+                                }
+                            }
                         }
                     }
                 }
+            };
+            #[cfg(not(target_arch = "wasm32"))]
+            i_ph_all[start..end]
+                .par_iter_mut()
+                .enumerate()
+                .for_each(|(local_idx, i_ph)| scatter_one(local_idx, i_ph));
+            #[cfg(target_arch = "wasm32")]
+            for (local_idx, i_ph) in i_ph_all[start..end].iter_mut().enumerate() {
+                scatter_one(local_idx, i_ph);
             }
         }
     }
-
-    (i_hh, i_ph)
 }
 
 /// Evaluate a batch of `IP-EOM-CCSD(T)*` `3h2p` Schur-complement matrices
@@ -1944,7 +1999,17 @@ pub(crate) fn eval_ip_triples_star_batch(
         return Ok(queries.iter().map(|&(_, l, r)| Mat::zeros(l.len(), r.len())).collect());
     }
 
-    // Build `R1` intermediates once per unique `x_id`, then build `i_hh`/`i_ph` for each right vector.
+    // Build `R1` intermediates once per unique `x_id`, then build `i_hh`/`i_ph` in parallel
+    // across right vectors and apply Step 6 (`gpp_mat * r2_mat`) batched across vectors.
+    #[cfg(not(target_arch = "wasm32"))]
+    let r1_cache: Vec<(usize, FlatIhh, FlatIph)> = unique_x
+        .par_iter()
+        .map(|&x_id| {
+            let (hh, ph) = build_ip_r1_intermediates(v, kap_x, x_id);
+            (x_id, hh, ph)
+        })
+        .collect();
+    #[cfg(target_arch = "wasm32")]
     let r1_cache: Vec<(usize, FlatIhh, FlatIph)> = unique_x
         .iter()
         .map(|&x_id| {
@@ -1952,13 +2017,25 @@ pub(crate) fn eval_ip_triples_star_batch(
             (x_id, hh, ph)
         })
         .collect();
+    #[cfg(not(target_arch = "wasm32"))]
+    let built: Vec<(FlatIhh, FlatIph, Option<R2PhTable>)> = (0..total_r)
+        .into_par_iter()
+        .map(|i| build_ip_intermediates_no_step6(v, kap_x, &r1_pairs[i], &r1_cache, &r2_all[i]))
+        .collect();
+    #[cfg(target_arch = "wasm32")]
+    let built: Vec<(FlatIhh, FlatIph, Option<R2PhTable>)> = (0..total_r)
+        .map(|i| build_ip_intermediates_no_step6(v, kap_x, &r1_pairs[i], &r1_cache, &r2_all[i]))
+        .collect();
     let mut i_hh_all = Vec::with_capacity(total_r);
     let mut i_ph_all = Vec::with_capacity(total_r);
-    for (r1, r2_j) in r1_pairs.iter().zip(&r2_all) {
-        let (i_hh, i_ph) = build_ip_intermediates(v, kap_x, r1, &r1_cache, r2_j);
+    let mut r2_ph_all = Vec::with_capacity(total_r);
+    for (i_hh, i_ph, r2_ph) in built {
         i_hh_all.push(i_hh);
         i_ph_all.push(i_ph);
+        r2_ph_all.push(r2_ph);
     }
+    apply_step6_batched(v, kap_x, &r2_ph_all, &mut i_ph_all);
+    drop(r2_ph_all);
 
     // Precompute flat triple-block slot layout once across all `virt_groups`.
     let stride_jh = v.j_hole_max + 1;
@@ -2350,9 +2427,56 @@ pub(crate) fn eval_ip_triples_star_batch(
     #[cfg(target_arch = "wasm32")]
     let ang_tables: Vec<AngGroupTables> = ang_keys.iter().map(build_ang_table).collect();
 
+    struct D4EffScratch {
+        slots: Vec<Vec<(usize, usize)>>,
+        touched_slots: Vec<usize>,
+        buffers: Vec<Vec<f64>>,
+        n_used: usize,
+    }
+    impl D4EffScratch {
+        fn new(max_slots: usize) -> Self {
+            Self {
+                slots: (0..max_slots).map(|_| Vec::new()).collect(),
+                touched_slots: Vec::new(),
+                buffers: Vec::new(),
+                n_used: 0,
+            }
+        }
+        #[inline]
+        fn clear(&mut self) {
+            for &idx in &self.touched_slots {
+                self.slots[idx].clear();
+            }
+            self.touched_slots.clear();
+            self.n_used = 0;
+        }
+        #[inline]
+        fn alloc_zeroed(&mut self, len: usize) -> usize {
+            let id = self.n_used;
+            self.n_used += 1;
+            if id == self.buffers.len() {
+                self.buffers.push(vec![0.0_f64; len]);
+            } else {
+                let buf = &mut self.buffers[id];
+                buf.clear();
+                buf.resize(len, 0.0);
+            }
+            id
+        }
+        #[inline]
+        fn push_slot(&mut self, idx: usize, ikv_r: usize, buf_id: usize) {
+            if self.slots[idx].is_empty() {
+                self.touched_slots.push(idx);
+            }
+            self.slots[idx].push((ikv_r, buf_id));
+        }
+    }
+
+    let max_d4_slots = 2 * n_ckap * stride_jh * max_n_jt;
     struct IpStarScratch {
         u_r: FlatU,
         u_l: FlatU,
+        d4_eff: D4EffScratch,
         l_blks: Vec<Vec<f64>>,
         r_blks: Vec<Vec<f64>>,
         l_ok: Vec<bool>,
@@ -2364,6 +2488,7 @@ pub(crate) fn eval_ip_triples_star_batch(
     let make_scratch = || IpStarScratch {
         u_r: FlatU::new(max_n_jt, n_slots, total_elems, total_r),
         u_l: FlatU::new(max_n_jt, n_slots, total_elems, total_l),
+        d4_eff: D4EffScratch::new(max_d4_slots),
         l_blks: (0..total_l).map(|_| Vec::new()).collect(),
         r_blks: (0..total_r).map(|_| Vec::new()).collect(),
         l_ok: vec![false; total_l],
@@ -2378,6 +2503,7 @@ pub(crate) fn eval_ip_triples_star_batch(
      -> Result<Vec<Mat<f64>>> {
         scratch.u_r.clear(&slot_off, &slot_len);
         scratch.u_l.clear(&slot_off, &slot_len);
+        scratch.d4_eff.clear();
 
         let ang = &ang_tables[ang_id];
         let jt2_list = &ang.jt2_list;
@@ -2395,9 +2521,7 @@ pub(crate) fn eval_ip_triples_star_batch(
             if ip == iq { &[(ip, ip)] } else { &[(ip, iq), (iq, ip)] };
 
         // Precompute `D4` `j2`-contracted effective `p_eff` with layout `(il_r * total_r + ir_v) * nk + ik`
-        // using cached `ang.d4_ang` (zero `c_cyc1` calls) and `iph_present` skipping.
-        let mut d4_eff: Vec<Vec<(usize, Vec<f64>)>> =
-            (0..pq_perms.len() * n_ckap * stride_jh * n_jt).map(|_| Vec::new()).collect();
+        // reusing `scratch.d4_eff` buffers, cached `ang.d4_ang`, and `iph_present` skipping.
         for (i_perm, &(ip1, _ip2)) in pq_perms.iter().enumerate() {
             let iph_base = ip1 * stride_jph * n_ckap;
             for ikk in 0..n_ckap {
@@ -2411,14 +2535,14 @@ pub(crate) fn eval_ip_triples_star_batch(
                         }
                         let key_base =
                             (((i_perm * n_ckap + ikk) * stride_jh + j_h) * n_jt + i_jt) * n_vkap;
-                        let mut slot_list = Vec::new();
+                        let idx = ((i_perm * n_ckap + ikk) * stride_jh + j_h) * n_jt + i_jt;
                         for (ikv_r, ips_r) in v.vkap_ips.iter().enumerate() {
                             let j2_slice = ang.d4_ang.slice(key_base + ikv_r);
                             if j2_slice.is_empty() {
                                 continue;
                             }
                             let nr_k = ips_r.len();
-                            let mut buf: Option<Vec<f64>> = None;
+                            let mut buf_id: Option<usize> = None;
                             for &(j2, c) in j2_slice {
                                 if !iph_present[iph_base + j2 * n_ckap + ikk] {
                                     continue;
@@ -2429,22 +2553,19 @@ pub(crate) fn eval_ip_triples_star_batch(
                                         for ik in 0..nk {
                                             let pv = p_mat[(ir, ik)];
                                             if pv != 0.0 {
-                                                let b = buf.get_or_insert_with(|| {
-                                                    vec![0.0_f64; nr_k * total_r * nk]
+                                                let bid = *buf_id.get_or_insert_with(|| {
+                                                    scratch.d4_eff.alloc_zeroed(nr_k * total_r * nk)
                                                 });
-                                                b[(il_r * total_r + ir_v) * nk + ik] += c * pv;
+                                                scratch.d4_eff.buffers[bid]
+                                                    [(il_r * total_r + ir_v) * nk + ik] += c * pv;
                                             }
                                         }
                                     }
                                 }
                             }
-                            if let Some(b) = buf {
-                                slot_list.push((ikv_r, b));
+                            if let Some(bid) = buf_id {
+                                scratch.d4_eff.push_slot(idx, ikv_r, bid);
                             }
-                        }
-                        if !slot_list.is_empty() {
-                            let idx = ((i_perm * n_ckap + ikk) * stride_jh + j_h) * n_jt + i_jt;
-                            d4_eff[idx] = slot_list;
                         }
                     }
                 }
@@ -2723,16 +2844,17 @@ pub(crate) fn eval_ip_triples_star_batch(
                             }
                         }
 
-                        // D4: `i_ph * T2` using pre-contracted `d4_eff`
+                        // D4: `i_ph * T2` using pre-contracted `scratch.d4_eff`
                         for (i_perm, &(_ip1, ip2)) in pq_perms.iter().enumerate() {
                             let base_idx = ((i_perm * n_ckap + ikk) * stride_jh + j_h) * n_jt;
                             for &i_jt in &active_jts {
-                                let slot_list = &d4_eff[base_idx + i_jt];
+                                let slot_list = &scratch.d4_eff.slots[base_idx + i_jt];
                                 if slot_list.is_empty() {
                                     continue;
                                 }
-                                for (ikv_r, buf) in slot_list {
-                                    let ips_r = &v.vkap_ips[*ikv_r];
+                                for &(ikv_r, bid) in slot_list {
+                                    let buf = &scratch.d4_eff.buffers[bid];
+                                    let ips_r = &v.vkap_ips[ikv_r];
                                     for (il_r, &ir) in ips_r.iter().enumerate() {
                                         let Some(t_mat) = v.t2_hh(ir, ip2, j_h, iki, ikj) else {
                                             continue;

@@ -508,6 +508,12 @@ pub(crate) enum Commands {
         /// Active-space core energy cutoff (Ha) override for composite focal-point EA CCSD(big) + ΔCCSDT(act)
         #[arg(long, allow_hyphen_values = true, requires = "triples")]
         triples_core_min_ha: Option<f64>,
+        /// Per-kappa active virtual orbital cap for projected EA-EOM-CCSDT triples (retains full SD virtual space)
+        #[arg(long, requires = "triples")]
+        triples_virt_per_kappa: Option<usize>,
+        /// Angular-momentum ceiling l <= triples_virt_l_max for projected EA-EOM-CCSDT triples (0 = s-wave only)
+        #[arg(long, requires = "triples")]
+        triples_virt_l_max: Option<usize>,
         /// Extrapolate correlated CC energies to the CBS limit via two-point (l + 1/2)^{-3} from (l_max - 1, l_max)
         #[arg(long, requires = "cc", conflicts_with_all = ["c6"])]
         cbs: bool,

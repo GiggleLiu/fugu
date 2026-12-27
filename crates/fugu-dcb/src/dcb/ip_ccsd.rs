@@ -1941,19 +1941,37 @@ impl IpHoleSelfEnergy {
         }
     }
 
-    /// Compute the real Krylov-projected right resolvent batch `R_m` (`m x (eps_list.len() * n1)`)
-    /// where block `j` equals `Re[ U_m * (C_tilde / (eps_c[j] - poles)) ]`.
-    pub(in crate::dcb) fn eval_spectral_right_batch_m(&self, eps_list: &[f64]) -> Option<Mat<f64>> {
+    /// Write the real Krylov-projected right resolvent batch `R_m` (`m x (eps_list.len() * n1)`)
+    /// into `out`, reusing caller-owned complex `rhs` and `prod` workspaces.
+    pub(in crate::dcb) fn eval_spectral_right_batch_m_into(
+        &self,
+        eps_list: &[f64],
+        rhs: &mut Mat<colmat::c64>,
+        prod: &mut Mat<colmat::c64>,
+        out: &mut Mat<f64>,
+    ) -> bool {
         let IpHoleKernel::Spectral { poles, c_tilde, u_mat, .. } = &self.kernel else {
-            return None;
+            return false;
         };
         let m = poles.len();
         let n1 = self.singles.len();
         let k_eps = eps_list.len();
-        if m == 0 || k_eps == 0 {
-            return Some(Mat::zeros(m, k_eps * n1));
+        let ncols = k_eps * n1;
+        if m == 0 || k_eps == 0 || n1 == 0 {
+            if out.nrows() != m || out.ncols() != ncols {
+                *out = Mat::zeros(m, ncols);
+            }
+            return true;
         }
-        let mut rhs = Mat::<colmat::c64>::zeros(m, k_eps * n1);
+        if rhs.nrows() != m || rhs.ncols() < ncols {
+            *rhs = Mat::zeros(m, ncols);
+        }
+        if prod.nrows() != m || prod.ncols() < ncols {
+            *prod = Mat::zeros(m, ncols);
+        }
+        if out.nrows() != m || out.ncols() != ncols {
+            *out = Mat::zeros(m, ncols);
+        }
         for (j, &eps) in eps_list.iter().enumerate() {
             let ec = colmat::c64::new(eps.min(self.eps_max), 0.0);
             let off = j * n1;
@@ -1964,8 +1982,30 @@ impl IpHoleSelfEnergy {
                 }
             }
         }
-        let prod = crate::linalg::matmul_c64(u_mat, &rhs);
-        Some(Mat::from_fn(m, k_eps * n1, |r, c| prod[(r, c)].re))
+        colmat::linalg::matmul::matmul(
+            prod.as_mut().subcols_mut(0, ncols),
+            colmat::Accum::Replace,
+            u_mat.as_ref(),
+            rhs.as_ref().subcols(0, ncols),
+            colmat::c64::new(1.0, 0.0),
+            Par::Seq,
+        );
+        for c in 0..ncols {
+            for r in 0..m {
+                out[(r, c)] = prod[(r, c)].re;
+            }
+        }
+        true
+    }
+
+    /// Compute the real Krylov-projected right resolvent batch `R_m` (`m x (eps_list.len() * n1)`)
+    /// where block `j` equals `Re[ U_m * (C_tilde / (eps_c[j] - poles)) ]`.
+    pub(in crate::dcb) fn eval_spectral_right_batch_m(&self, eps_list: &[f64]) -> Option<Mat<f64>> {
+        let mut rhs = Mat::<colmat::c64>::zeros(0, 0);
+        let mut prod = Mat::<colmat::c64>::zeros(0, 0);
+        let mut out = Mat::<f64>::zeros(0, 0);
+        self.eval_spectral_right_batch_m_into(eps_list, &mut rhs, &mut prod, &mut out)
+            .then_some(out)
     }
 
     /// Compute `L_tilde[nu] = (u_m * U_m)[nu] / (eps.min(eps_max) - poles[nu])` for `Spectral`.

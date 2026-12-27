@@ -55,7 +55,7 @@ pub struct DeaRoot {
     pub state: DeaRightRoot,
     pub left: Vec<f64>,
     /// Evaluation energy `omega` (Ha) used for the folded `4p2h` hole self-energy when active.
-    pub(super) hole_omega: Option<f64>,
+    pub(in crate::dcb::cc) hole_omega: Option<f64>,
 }
 
 impl DeaRoot {
@@ -186,8 +186,13 @@ pub(in crate::dcb) struct DeaHoleContext {
     pub(in crate::dcb) cbs_rem: Option<Arc<crate::dcb::fno::CoreHoleMp2CbsRemainder>>,
     pub(in crate::dcb) triples_ref_omega: Option<f64>,
     cache: BTreeMap<i32, std::sync::RwLock<FastMap<u64, HoleSigmaPair>>>,
+    /// Shared memoized omega-independent `IP(T)(a)*` static shift matrices keyed by
+    /// `(kap, (triples_ref_omega - e_3p).to_bits())` across all sector instances.
+    static_shift_cache: StaticShiftCache,
     q_indices: OnceLock<BTreeMap<i32, super::hole_coupling::ChannelQIndex>>,
 }
+
+type StaticShiftCache = std::sync::RwLock<HashMap<(i32, u64), Option<Arc<Mat<f64>>>>>;
 
 impl DeaHoleContext {
     /// Upper bound on cached `(Sigma, -d Sigma / d eps)` entries retained per `kappa` channel so
@@ -202,7 +207,35 @@ impl DeaHoleContext {
             .keys()
             .map(|&kap| (kap, std::sync::RwLock::new(FastMap::default())))
             .collect();
-        Self { ip_tables, cbs_rem, triples_ref_omega: None, cache, q_indices: OnceLock::new() }
+        Self {
+            ip_tables,
+            cbs_rem,
+            triples_ref_omega: None,
+            cache,
+            static_shift_cache: std::sync::RwLock::new(HashMap::new()),
+            q_indices: OnceLock::new(),
+        }
+    }
+
+    /// Look up or evaluate the shared omega-independent `IP(T)(a)*` static shift matrix for
+    /// channel `kap` at `eps_ref`, computing outside the write lock on cache miss.
+    pub(in crate::dcb) fn static_triples_shift(
+        &self,
+        kap: i32,
+        tbl: &crate::dcb::ip_ccsd::IpHoleSelfEnergy,
+        eps_ref: f64,
+    ) -> Option<Arc<Mat<f64>>> {
+        let key = (kap, eps_ref.to_bits());
+        if let Ok(guard) = self.static_shift_cache.read() {
+            if let Some(hit) = guard.get(&key) {
+                return hit.clone();
+            }
+        }
+        let computed = tbl.eval_static_triples_shift(eps_ref).map(Arc::new);
+        match self.static_shift_cache.write() {
+            Ok(mut guard) => guard.entry(key).or_insert(computed).clone(),
+            Err(_) => computed,
+        }
     }
 
     pub(in crate::dcb) fn with_triples_ref_omega(
@@ -363,9 +396,6 @@ pub struct DeaHamiltonian<'a> {
     hole_coupling_col_owner: Vec<(u16, u32, u16)>,
     hole_ctx: Option<Arc<DeaHoleContext>>,
     hole_omega: Option<f64>,
-    /// Memoized omega-independent `IP(T)(a)*` static shift matrices keyed by
-    /// `(kap, (triples_ref_omega - e_3p).to_bits())` for the attached `hole_ctx`.
-    static_shift_cache: HashMap<(i32, u64), Option<Mat<f64>>>,
     base_triple_diagonal: Vec<f64>,
     ladders: Vec<LadderChunk>,
     fock_sub: Vec<FockSubGroup>,
@@ -577,7 +607,6 @@ impl<'a> DeaHamiltonian<'a> {
             hole_coupling_col_owner: Vec::new(),
             hole_ctx: None,
             hole_omega: None,
-            static_shift_cache: HashMap::new(),
             base_triple_diagonal: Vec::new(),
             ladders,
             fock_sub,
@@ -741,7 +770,7 @@ impl<'a> DeaHamiltonian<'a> {
         self.hole_ctx.as_deref()
     }
 
-    pub(super) fn hole_context_arc(&self) -> Option<Arc<DeaHoleContext>> {
+    pub(in crate::dcb::cc) fn hole_context_arc(&self) -> Option<Arc<DeaHoleContext>> {
         self.hole_ctx.clone()
     }
 
@@ -1074,7 +1103,6 @@ impl<'a> DeaHamiltonian<'a> {
             }
         }
         self.hole_ctx = Some(ctx);
-        self.static_shift_cache.clear();
         self.set_hole_energy(omega_ref)
     }
 
@@ -1201,13 +1229,10 @@ impl<'a> DeaHamiltonian<'a> {
                 start = end;
                 let Some(tbl) = ctx.ip_tables.get(&kap) else { continue };
                 let bits = eps_t.min(tbl.eps_max).to_bits();
-                let static_shift = ctx.triples_ref_omega.and_then(|w_ref| {
-                    let eps_ref = w_ref - e_3p;
-                    self.static_shift_cache
-                        .entry((kap, eps_ref.to_bits()))
-                        .or_insert_with(|| tbl.eval_static_triples_shift(eps_ref))
-                        .as_ref()
-                });
+                let static_shift = ctx
+                    .triples_ref_omega
+                    .and_then(|w_ref| ctx.static_triples_shift(kap, tbl, w_ref - e_3p));
+                let static_shift = static_shift.as_deref();
                 match &local_by_kap[&kap][&bits] {
                     HoleSigmaPair::Scalar(val, _) => {
                         let val = *val + static_shift.map_or(0.0, |m| m[(0, 0)]);
@@ -1355,7 +1380,6 @@ impl<'a> DeaHamiltonian<'a> {
         self.hole_coupling_spectral = Vec::new();
         self.hole_coupling_dense = Vec::new();
         self.hole_coupling_col_owner = Vec::new();
-        self.static_shift_cache.clear();
         self.ladders = Vec::new();
         self.fock_sub = Vec::new();
         self.rings = Vec::new();
@@ -1366,6 +1390,63 @@ impl<'a> DeaHamiltonian<'a> {
             g_mr_2p: Mat::zeros(0, 0),
             t_mr_cols: Vec::new(),
         };
+    }
+
+    /// Move all heavy action plans out into a fresh `DeaHamiltonian` shell (dropping the stale
+    /// `hole_coupling_dense` buffer and resetting its `hole_omega` to `None` while parked),
+    /// leaving `self` in the exact same lightweight state as `release_action_plans()`.
+    pub(in crate::dcb::cc) fn take_action_plans(&mut self) -> Self {
+        let pair_block = std::mem::replace(&mut self.pair_block, Mat::zeros(0, 0));
+        let hole_fock = std::mem::replace(&mut self.hole_fock, Mat::zeros(0, 0));
+        let hole_self_energy = std::mem::take(&mut self.hole_self_energy);
+        let hole_coupling_2p_3p1h = std::mem::take(&mut self.hole_coupling_2p_3p1h);
+        let hole_coupling_spectral = std::mem::take(&mut self.hole_coupling_spectral);
+        // Drop the large `np * nt` dense matrix while parked; `set_hole_energy` reallocates it
+        // on first evaluation at the intermediate state's `omega_int`.
+        self.hole_coupling_dense = Vec::new();
+        let hole_coupling_col_owner = std::mem::take(&mut self.hole_coupling_col_owner);
+        let base_triple_diagonal = std::mem::take(&mut self.base_triple_diagonal);
+        let ladders = std::mem::take(&mut self.ladders);
+        let fock_sub = std::mem::take(&mut self.fock_sub);
+        let rings = std::mem::take(&mut self.rings);
+        let three_body = std::mem::take(&mut self.three_body);
+        let coupling = std::mem::replace(
+            &mut self.coupling,
+            Coupling2p3p1h {
+                exc_cols: Vec::new(),
+                dexc_cols: Vec::new(),
+                g_mr_2p: Mat::zeros(0, 0),
+                t_mr_cols: Vec::new(),
+            },
+        );
+        Self {
+            hbar: self.hbar.clone(),
+            j_tot: self.j_tot,
+            parity: self.parity,
+            max_j: self.max_j,
+            pairs: self.pairs.clone(),
+            triples_basis: self.triples_basis.clone(),
+            triples: self.triples.clone(),
+            diagonal: self.diagonal.clone(),
+            pair_block,
+            hole_fock,
+            triple_hole_groups: self.triple_hole_groups.clone(),
+            hole_self_energy,
+            hole_coupling_2p_3p1h,
+            hole_coupling_spectral,
+            hole_coupling_dense: Vec::new(),
+            hole_coupling_col_owner,
+            hole_ctx: self.hole_ctx.clone(),
+            hole_omega: None,
+            base_triple_diagonal,
+            ladders,
+            fock_sub,
+            rings,
+            three_body,
+            coupling,
+            triple_groups: OnceLock::new(),
+            triple_particle_q_groups: OnceLock::new(),
+        }
     }
 
     /// Correlated `EA-EOM-CCSD` first ionization threshold (`min_kappa E_EA(X+; kappa)`, clamped

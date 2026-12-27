@@ -17,8 +17,9 @@ use super::dispersion::{
 };
 use super::ea::{EaElectric, EaHRows, EaHamiltonian, EaRoot, EaTensor, EaTransitionResponse};
 use super::sdt::{
-    solve_ccsdt_core_from_ccsd, EaKetDriveCache, EaSdtCoreFieldResponse, EaSdtElectric,
-    EaSdtHamiltonian, EaSdtTensor, EaSdtTransitionResponse, SdtSector, SdtStateCoreDerivative,
+    solve_ccsdt_core_with_active, ActiveTriplesSpace, EaKetDriveCache, EaSdtCoreFieldResponse,
+    EaSdtElectric, EaSdtHamiltonian, EaSdtTensor, EaSdtTransitionResponse, SdtSector,
+    SdtStateCoreDerivative,
 };
 use super::sector_2p2h::Sector;
 use super::tensor::triangle;
@@ -115,6 +116,15 @@ pub struct CcConfig {
     /// `CCSD(big) + ΔCCSDT(act)`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub triples_core_min_energy_au: Option<f64>,
+    /// Optional per-`kappa` virtual orbital cap for projected active-virtual `EA-EOM-CCSDT`
+    /// triples (retaining top orbitals by descending electronic NO projection score while keeping
+    /// the full SD virtual space).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub triples_virt_per_kappa: Option<usize>,
+    /// Optional angular-momentum ceiling `l <= triples_virt_l_max` for projected active-virtual
+    /// `EA-EOM-CCSDT` triples (`0` retains only `s`-wave triples).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub triples_virt_l_max: Option<usize>,
     /// Extrapolate energies using the two highest virtual partial-wave cutoffs.
     #[serde(default)]
     pub include_cbs: bool,
@@ -155,6 +165,8 @@ impl Default for CcConfig {
             triples_l_max: None,
             triples_n_fno: None,
             triples_core_min_energy_au: None,
+            triples_virt_per_kappa: None,
+            triples_virt_l_max: None,
             include_cbs: false,
             use_dea: false,
         }
@@ -263,7 +275,14 @@ pub struct CcReport {
     /// Active-space `n_fno` used for the `ΔCCSDT(act)` step of a composite focal-point EA run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub triples_n_fno: Option<usize>,
-    /// Active-space virtual radial count used for `ΔCCSDT(act)` in a composite EA run.
+    /// Optional per-`kappa` virtual cap used for projected active-virtual `EA-EOM-CCSDT` triples.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub triples_virt_per_kappa: Option<usize>,
+    /// Optional angular-momentum ceiling used for projected active-virtual `EA-EOM-CCSDT` triples.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub triples_virt_l_max: Option<usize>,
+    /// Active-space virtual radial count used for `ΔCCSDT(act)` in a composite EA run or for
+    /// projected active-virtual `EA-EOM-CCSDT` triples.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub triples_n_virt_radials: Option<usize>,
     pub n_virt_radials: usize,
@@ -462,39 +481,57 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                     }
                     occupied.iter().copied().filter(|o| keep.contains(&(o.0, o.1))).collect()
                 };
-                let mut hole_groups = 0u64;
-                let mut hole_triples = 0u64;
-                for (ia, oa) in triples_occupied.iter().enumerate() {
-                    let ja = 2 * oa.3.unsigned_abs() as i32 - 1; // 2*j_a
-                    for (ib, ob) in triples_occupied.iter().enumerate().skip(ia) {
-                        let jb = 2 * ob.3.unsigned_abs() as i32 - 1; // 2*j_b
-                        let jh_lo = (ja - jb).abs() / 2;
-                        let jh_hi = (ja + jb) / 2;
-                        for j_h in jh_lo..=jh_hi {
-                            if ia == ib && j_h % 2 != 0 {
-                                continue;
-                            }
-                            hole_groups = hole_groups.saturating_add(1);
-                            for oc in triples_occupied.iter().skip(ib) {
-                                let jc = 2 * oc.3.unsigned_abs() as i32 - 1; // 2*j_c
-                                let jt2_lo = (2 * j_h - jc).abs();
-                                let jt2_hi = 2 * j_h + jc;
-                                hole_triples =
-                                    hole_triples.saturating_add(((jt2_hi - jt2_lo) / 2 + 1) as u64);
+                let count_holes = |orbs: &[(usize, usize, f64, i32)]| -> (u64, u64, u64) {
+                    let mut hg = 0u64;
+                    let mut ht = 0u64;
+                    for (ia, oa) in orbs.iter().enumerate() {
+                        let ja = 2 * oa.3.unsigned_abs() as i32 - 1; // 2*j_a
+                        for (ib, ob) in orbs.iter().enumerate().skip(ia) {
+                            let jb = 2 * ob.3.unsigned_abs() as i32 - 1; // 2*j_b
+                            let jh_lo = (ja - jb).abs() / 2;
+                            let jh_hi = (ja + jb) / 2;
+                            for j_h in jh_lo..=jh_hi {
+                                if ia == ib && j_h % 2 != 0 {
+                                    continue;
+                                }
+                                hg = hg.saturating_add(1);
+                                for oc in orbs.iter().skip(ib) {
+                                    let jc = 2 * oc.3.unsigned_abs() as i32 - 1; // 2*j_c
+                                    let jt2_lo = (2 * j_h - jc).abs();
+                                    let jt2_hi = 2 * j_h + jc;
+                                    ht = ht.saturating_add(((jt2_hi - jt2_lo) / 2 + 1) as u64);
+                                }
                             }
                         }
                     }
-                }
-                let core_spin_orbitals: u64 = triples_occupied
-                    .iter()
-                    .map(|o| 2u64.saturating_mul(o.3.unsigned_abs() as u64))
-                    .sum();
-                let ch_denom = active_channels.max(1);
-                let p_triples = retained_virtuals
-                    .saturating_mul(retained_virtuals.saturating_add(1))
-                    .saturating_mul(retained_virtuals.saturating_add(2))
+                    let spin_o: u64 =
+                        orbs.iter().map(|o| 2u64.saturating_mul(o.3.unsigned_abs() as u64)).sum();
+                    (hg, ht, spin_o)
+                };
+                let (hole_groups, hole_triples, core_spin_orbitals) =
+                    count_holes(&triples_occupied);
+                let (triples_virt_channels, triples_retained_virtuals) = {
+                    let tv_l = cfg.triples_virt_l_max.map_or(virt_l, |ml| virt_l.min(ml as u64));
+                    let tv_ch = tv_l.saturating_mul(2).saturating_add(1);
+                    let cap =
+                        cfg.triples_virt_per_kappa.map_or(retained, |c| retained.min(c as u64));
+                    let s_orbs = cap;
+                    let low_orbs = tv_l.min(2).saturating_mul(2).saturating_mul(cap);
+                    let f_orbs = if tv_l >= 3 { 2u64.saturating_mul(cap.min(4)) } else { 0 };
+                    let hi_orbs =
+                        tv_l.saturating_sub(3).saturating_mul(2).saturating_mul(cap.min(2));
+                    let tv_rad = s_orbs
+                        .saturating_add(low_orbs)
+                        .saturating_add(f_orbs)
+                        .saturating_add(hi_orbs);
+                    (tv_ch, tv_rad)
+                };
+                let ch_denom = triples_virt_channels.max(1);
+                let p_triples = triples_retained_virtuals
+                    .saturating_mul(triples_retained_virtuals.saturating_add(1))
+                    .saturating_mul(triples_retained_virtuals.saturating_add(2))
                     / 6;
-                let p_triples = p_triples.saturating_mul(active_channels);
+                let p_triples = p_triples.saturating_mul(triples_virt_channels);
                 let ea_t3_dim = p_triples.saturating_mul(hole_groups) / ch_denom;
                 let core_t3_k0 = if core_spin_orbitals >= 3 {
                     p_triples.saturating_mul(hole_triples) / (2u64.saturating_mul(ch_denom))
@@ -506,6 +543,42 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                 } else {
                     0
                 };
+                // Account for materialized `CoreT3Basis::inactive_scalar` and `InactiveEa3p2h`
+                // complements whenever core or virtual triples spaces are projected and response
+                // properties are requested.
+                let is_core_projected = triples_occupied.len() < occupied.len();
+                let is_virt_projected =
+                    cfg.triples_virt_per_kappa.is_some() || cfg.triples_virt_l_max.is_some();
+                let q3_bytes = if (is_core_projected || is_virt_projected)
+                    && (cfg.include_relaxed_moments || cfg.include_polarizability)
+                {
+                    let (full_hg, full_ht, full_so) = count_holes(&occupied);
+                    let full_p_triples = retained_virtuals
+                        .saturating_mul(retained_virtuals.saturating_add(1))
+                        .saturating_mul(retained_virtuals.saturating_add(2))
+                        / 6;
+                    let full_p_triples = full_p_triples.saturating_mul(active_channels);
+                    let full_core_t3 = if full_so >= 3 {
+                        full_p_triples.saturating_mul(full_ht)
+                            / (2u64.saturating_mul(active_channels.max(1)))
+                    } else {
+                        0
+                    };
+                    let inact_core_t3 = full_core_t3.saturating_sub(core_t3_k0);
+                    // CoreT3State (16B) + diagonal (8B) + scratch (8B) = 32B per scalar state.
+                    let scalar_q3_bytes = inact_core_t3.saturating_mul(32);
+                    let ea_q3_bytes = if is_virt_projected {
+                        full_p_triples
+                            .saturating_mul(full_hg)
+                            .div_ceil(active_channels.max(1))
+                            .saturating_mul(16)
+                    } else {
+                        0
+                    };
+                    scalar_q3_bytes.saturating_add(ea_q3_bytes)
+                } else {
+                    0
+                };
                 // Iterative CCSDT (`Core33Plan`), EA-EOM-CCSDT (Davidson + `EaActionPlan` +
                 // `ket_cache`), and response `SdtSector` (`Core33Plan` shared hits + Krylov).
                 let core_3p3h_bytes = core_t3_k0.saturating_mul(4096);
@@ -514,6 +587,7 @@ pub fn estimate_cc_properties_workspace(cfg: &CcConfig) -> Result<CcWorkspaceEst
                 base.saturating_add(core_3p3h_bytes)
                     .saturating_add(ea_3p2h_bytes)
                     .saturating_add(resp_bytes)
+                    .saturating_add(q3_bytes)
             } else {
                 base
             }
@@ -613,7 +687,7 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     let version = match cc_sector(cfg)? {
         CcSectorKind::ClosedShellEe => 9,
         CcSectorKind::TwoValenceDea => 16,
-        CcSectorKind::OneValenceEa => 17,
+        CcSectorKind::OneValenceEa => 18,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
@@ -637,10 +711,16 @@ fn cc_report_cache_matches(
 ) -> bool {
     let expected_cbs =
         if cfg.include_cbs { cfg.l_max.checked_sub(1).map(|lo| (lo, cfg.l_max)) } else { None };
+    let projected_virt = cfg.triples_virt_per_kappa.is_some() || cfg.triples_virt_l_max.is_some();
+    let radials_ok =
+        !projected_virt || r.triples_n_virt_radials.is_some_and(|tv| tv <= r.n_virt_radials);
     r.recoil_mode == cfg.recoil
         && r.recoil_mass_amu == recoil_mass_amu
         && r.qed_model == expected_qed_model
         && r.cbs_l_pair == expected_cbs
+        && r.triples_virt_per_kappa == cfg.triples_virt_per_kappa
+        && r.triples_virt_l_max == cfg.triples_virt_l_max
+        && radials_ok
 }
 
 #[doc(hidden)]
@@ -716,9 +796,9 @@ fn cc_sector(cfg: &CcConfig) -> Result<CcSectorKind> {
 /// Shared protected-response FNO configuration for one-valence EA calculations.
 ///
 /// Retains the leading electronic MP2 natural orbitals (`P_el`) and augments the orthogonal
-/// complement (`Q_el = I - P_el`) with equal-weight `{E1, E2_rad, M1_hfs, E2_hfs}` core and
-/// valence first-order response RDMs on `l <= 3` while protecting `g`-wave (`l >= 4`) correlation
-/// orbitals via `response_aug_max_by_l`.
+/// complement (`Q_el = I - P_el`) with bare-denominator equal-weight `{E1, M1_hfs, E2_hfs}`
+/// core and valence first-order response RDMs on `l <= 3` while protecting `g`-wave (`l >= 4`)
+/// correlation orbitals via `response_aug_max_by_l`.
 #[allow(clippy::too_many_arguments)]
 pub(in crate::dcb) fn build_ea_fno_config(
     df: &DiracFockAtom,
@@ -731,7 +811,6 @@ pub(in crate::dcb) fn build_ea_fno_config(
     kernel_rank_tol: f64,
     min_secondary_by_l: BTreeMap<usize, usize>,
 ) -> FnoConfig {
-    let e2_rad = reduced_e2_on_orbs(df, &full.orbs);
     let hfs_m1 =
         reduced_m1_on_orbs(df, &full.orbs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
     let hfs_e2 = reduced_e2_hfs_on_orbs(
@@ -739,13 +818,8 @@ pub(in crate::dcb) fn build_ea_fno_config(
         &full.orbs,
         UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
     );
-    let mut response_aug_rdms = Vec::with_capacity(8);
-    for (name, mat) in [
-        ("E1", &full.z_e1[..]),
-        ("E2_rad", &e2_rad[..]),
-        ("M1_hfs", &hfs_m1[..]),
-        ("E2_hfs", &hfs_e2[..]),
-    ] {
+    let mut response_aug_rdms = Vec::with_capacity(6);
+    for (name, mat) in [("E1", &full.z_e1[..]), ("M1_hfs", &hfs_m1[..]), ("E2_hfs", &hfs_e2[..])] {
         let (d_core, d_val) =
             operator_response_virtual_rdms_by_shell(full, mat, targets, frozen_by_kap);
         response_aug_rdms.push((format!("{name}_core"), d_core));
@@ -1098,6 +1172,23 @@ fn validate_cc_sector_options(cfg: &CcConfig, sector_kind: CcSectorKind) -> Resu
     if sector_kind == CcSectorKind::TwoValenceDea {
         ensure!(!cfg.include_triples, "connected triples are not yet implemented for DEA-EOM-CCSD");
     }
+    if cfg.triples_virt_per_kappa.is_some() || cfg.triples_virt_l_max.is_some() {
+        ensure!(cfg.include_triples, "projected triples virtual options require include_triples");
+        ensure!(
+            sector_kind == CcSectorKind::OneValenceEa,
+            "projected triples virtual options are only supported for one-valence EA"
+        );
+        ensure!(
+            !cfg.has_composite_triples_options(),
+            "projected triples virtual options cannot be combined with composite triples basis overrides"
+        );
+        if let Some(cap) = cfg.triples_virt_per_kappa {
+            ensure!(cap >= 1, "triples_virt_per_kappa ({cap}) must be >= 1");
+        }
+        if let Some(ml) = cfg.triples_virt_l_max {
+            ensure!(ml <= cfg.l_max, "triples_virt_l_max ({ml}) must be <= l_max ({})", cfg.l_max);
+        }
+    }
     if cfg.has_composite_triples_options() {
         ensure!(cfg.include_triples, "composite triples basis options require include_triples");
         ensure!(
@@ -1176,6 +1267,8 @@ fn init_cc_report(
         triples_core_shells: None,
         triples_l_max: None,
         triples_n_fno: None,
+        triples_virt_per_kappa: None,
+        triples_virt_l_max: None,
         triples_n_virt_radials: None,
         n_virt_radials: cs.virt_indices.len(),
         l_max: cfg.l_max,
@@ -1768,12 +1861,23 @@ fn ea_properties_ccsdt(
     let prof = super::sdt::sdt_prof();
     let t_core = std::time::Instant::now();
     limits.check("ea_ccsdt_core")?;
-    let ccsdt = solve_ccsdt_core_from_ccsd(cs, cc, solver_cfg, cfg.triples_core_nl)?;
+    let active = ActiveTriplesSpace::with_virt_cap(
+        cs,
+        cfg.triples_core_nl,
+        cfg.triples_virt_per_kappa,
+        cfg.triples_virt_l_max,
+    );
+    let ccsdt = solve_ccsdt_core_with_active(cs, cc, solver_cfg, active)?;
     ensure!(ccsdt.is_converged(), "CCSDT residual {:e}", ccsdt.final_residual);
     report.methods = vec![Method::Ccsdt];
     report.core_corr_au = ccsdt.e_corr_core_au;
     report.triples_core_electrons = Some(ccsdt.active.spin_orbital_count(cs));
     report.triples_core_shells = Some(ccsdt.active.nl_shell_labels(cs));
+    report.triples_virt_per_kappa = cfg.triples_virt_per_kappa;
+    report.triples_virt_l_max = cfg.triples_virt_l_max;
+    if cfg.triples_virt_per_kappa.is_some() || cfg.triples_virt_l_max.is_some() {
+        report.triples_n_virt_radials = Some(ccsdt.active.active_virt_ids.len());
+    }
     let core_ms = t_core.elapsed().as_secs_f64() * 1e3;
 
     let t_setup = std::time::Instant::now();
@@ -2791,6 +2895,10 @@ fn dea_properties(
     let mut shared_ctx: Option<Arc<super::dea::DeaHoleContext>> = None;
     let mut dressed_diag: Option<(DressedDeaOperator, DressedDeaOperator, DressedDeaOperator)> =
         None;
+    // Retain static action plans only for E1 intermediate sectors needed by `DeaElectric`
+    // (`(0,0), (1,0), (2,0)` for `3P1`, `(1,1)` for `1S0`, `(1,0)` reused for `3P0`).
+    let mut saved_plans: std::collections::HashMap<(usize, u8), DeaHamiltonian<'_>> =
+        std::collections::HashMap::new();
 
     for (j, parity, count) in DEA_SECTORS {
         limits.check("dea_sector")?;
@@ -2837,7 +2945,12 @@ fn dea_properties(
             .filter(|(_, root)| root.energy < threshold + 0.02)
             .map(|(idx, _)| idx)
             .collect();
+        let is_elec_int =
+            cfg.include_polarizability && matches!((j, parity), (0, 0) | (1, 0) | (2, 0) | (1, 1));
         if bound_indices.is_empty() {
+            if is_elec_int && sector.dimension() > 0 {
+                saved_plans.insert((j, parity), sector.take_action_plans());
+            }
             continue;
         }
         limits.check("dea_roots")?;
@@ -2853,7 +2966,11 @@ fn dea_properties(
         let cons_s = cons_t0.map_or(0.0, |t| t.elapsed().as_secs_f64());
         let (_sec_dim, _sec_np, _sec_nt) =
             (sector.dimension(), sector.pairs.len(), sector.triples.len());
-        sector.release_action_plans();
+        if is_elec_int && sector.dimension() > 0 {
+            saved_plans.insert((j, parity), sector.take_action_plans());
+        } else {
+            sector.release_action_plans();
+        }
         if bound_roots.is_empty() {
             continue;
         }
@@ -3145,6 +3262,38 @@ fn dea_properties(
     }
 
     if cfg.include_polarizability {
+        fn take_dea_intermediates<'a>(
+            state_sector: &DeaHamiltonian<'a>,
+            root: &super::dea::DeaRoot,
+            saved: &mut std::collections::HashMap<(usize, u8), DeaHamiltonian<'a>>,
+        ) -> Result<Vec<(usize, DeaHamiltonian<'a>)>> {
+            let j_state = state_sector.j_tot;
+            let pi_int = state_sector.parity ^ 1;
+            let j_lo = j_state.saturating_sub(1);
+            let j_hi = j_state + 1;
+            let mut intermediates = Vec::new();
+            for j_int in j_lo..=j_hi {
+                if j_state == 0 && j_int == 0 {
+                    continue;
+                }
+                let int_sec = match saved.remove(&(j_int, pi_int)) {
+                    Some(sec) => sec,
+                    None => {
+                        let mut sec = state_sector.with_symmetry(j_int, pi_int)?;
+                        if let Some(ctx) = state_sector.hole_context_arc() {
+                            sec.set_hole_context(ctx, root.hole_omega.unwrap_or(root.energy))?;
+                        }
+                        sec
+                    }
+                };
+                if int_sec.dimension() == 0 {
+                    continue;
+                }
+                intermediates.push((j_int, int_sec));
+            }
+            Ok(intermediates)
+        }
+
         if let Some(dipole_op) = dressed_rad.first() {
             let mut elec_1s0: Option<(usize, DeaElectric<'_, '_>)> = None;
             let mut elec_3p0: Option<(usize, DeaElectric<'_, '_>)> = None;
@@ -3156,23 +3305,31 @@ fn dea_properties(
             let mut poles_1e: Vec<(f64, String)> = Vec::new();
             let mut pol_updates: Vec<(usize, usize, f64, f64, bool)> = Vec::new();
 
-            // Evaluate `3P1` static polarizability first and drop its 3 intermediate sectors
-            // before holding `1S0` and `3P0` open for the magic-wavelength scan (peak 3 vs 5).
+            // Evaluate `3P1` static polarizability first and transfer its `(1, 0)` intermediate
+            // for `3P0`. `saved_plans` can still retain up to four parked sector plans `(0, 0)`,
+            // `(1, 0)`, `(2, 0)`, `(1, 1)` across the `1S0`/`3P1`/`3P0` sequence.
             for (gi, (sector, roots, _, states)) in groups.iter().enumerate() {
                 if sector.j_tot == 1 && sector.parity == 1 {
                     poles_1o
                         .extend(roots.iter().zip(states).map(|(r, s)| (r.energy, s.label.clone())));
                     if let (Some(root), Some(_)) = (roots.first(), states.first()) {
                         limits.check("dea_polarizability")?;
-                        let mut elec = DeaElectric::new(sector, root, dipole_op)?;
+                        let ints = take_dea_intermediates(sector, root, &mut saved_plans)?;
+                        let mut elec =
+                            DeaElectric::with_hole_context(sector, root, dipole_op, ints)?;
                         let pol = elec.polarizability(sector, 0.0)?;
                         pol_updates.push((gi, 0, pol.alpha0, pol.alpha2, true));
+                        if let Some(sec_10) = elec.take_intermediate(1) {
+                            saved_plans.insert((1, 0), sec_10);
+                        }
                     }
                 } else if sector.j_tot == 1 && sector.parity == 0 {
                     poles_1e
                         .extend(roots.iter().zip(states).map(|(r, s)| (r.energy, s.label.clone())));
                 }
             }
+            saved_plans.remove(&(0, 0));
+            saved_plans.remove(&(2, 0));
 
             for (gi, (sector, roots, _, states)) in groups.iter().enumerate() {
                 for (si, (root, state)) in roots.iter().zip(states.iter()).enumerate() {
@@ -3188,7 +3345,8 @@ fn dea_properties(
                         continue;
                     }
                     limits.check("dea_polarizability")?;
-                    let mut elec = DeaElectric::new(sector, root, dipole_op)?;
+                    let ints = take_dea_intermediates(sector, root, &mut saved_plans)?;
+                    let mut elec = DeaElectric::with_hole_context(sector, root, dipole_op, ints)?;
                     let pol = elec.polarizability(sector, 0.0)?;
                     pol_updates.push((gi, si, pol.alpha0, pol.alpha2, false));
                     if is_1s0 {
@@ -3202,6 +3360,7 @@ fn dea_properties(
                     }
                 }
             }
+            drop(saved_plans);
 
             if let (Some((g_1s0, mut e0)), Some((g_3p0, mut e1))) = (elec_1s0, elec_3p0) {
                 #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]

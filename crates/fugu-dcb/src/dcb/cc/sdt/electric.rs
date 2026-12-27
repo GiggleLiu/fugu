@@ -16,14 +16,15 @@ use colmat::Mat;
 use rayon::prelude::*;
 
 use super::action3::{canon_pair, pair_leg_count, pair_legs};
-use super::basis::{ActiveTriplesSpace, CoreT3Basis, HolePair};
+use super::basis::{ActiveTriplesSpace, CoreT3Basis};
 use super::core::CcsdtCore;
 use super::ea::{EaSdtHamiltonian, EaSdtRoot};
-use super::ea_response::{component_ea, longitudinal, EaKetDriveCache, SdtStateCoreDerivative};
+use super::ea_response::{
+    component_ea, longitudinal, EaKetDriveCache, InactiveEa3p2h, Q3Key, SdtStateCoreDerivative,
+};
 use super::operator::EaSdtTensor;
 use super::response::{core_drive_sdt, SdtSector, SdtSectorPlan};
 use crate::angular::{wigner6j, wigner9j};
-use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
 use crate::dcb::cc::ea::electric::interdoublet_zero;
 use crate::dcb::cc::ea::field_products::{self, FieldProducts};
@@ -39,6 +40,7 @@ struct Channel<'s, 'a> {
     d_r3_2p1h: Vec<f64>,
     d_r2_1p: Vec<f64>,
     field_sd: FieldProducts,
+    inact_q3: InactiveEa3p2h,
     scalar_weight: f64,
     /// Borrowed metadata needed to construct `SdtStateCoreDerivative` without duplicating caches.
     _phantom: std::marker::PhantomData<&'s ()>,
@@ -55,7 +57,6 @@ pub(in crate::dcb::cc) struct EaSdtElectric<'s, 'a> {
     ground_ket_cache: Option<EaKetDriveCache>,
     vertices: Arc<EaHRows>,
     inact_core_t3: CoreT3Basis,
-    inact_hp: Vec<HolePair>,
     z_dress: Mat<f64>,
     d_core: Vec<f64>,
     lambda0: Vec<f64>,
@@ -145,11 +146,6 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         let tp4 = prof.then(std::time::Instant::now);
 
         let inact_core_t3 = CoreT3Basis::inactive_scalar(cs, active);
-        let inact_hp = if ground.t3_basis.is_empty() || active.is_full_core {
-            Vec::new()
-        } else {
-            inactive_hole_pairs(cs, &active.active_core_ids)
-        };
 
         let n_b_sd = ground.sd_dim();
         let n_b1 = ground.ea_sd.singles.len();
@@ -215,6 +211,11 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                     &odd.sd,
                     &root.right[..n_b_sd],
                 );
+                let inact_q3 = if ground.t3_basis.is_empty() || active.is_full() {
+                    InactiveEa3p2h::empty()
+                } else {
+                    InactiveEa3p2h::new(cs, active, &sector.t3_basis, jw)
+                };
                 let coupling = longitudinal(1, jv, jw);
                 let scalar_weight =
                     (2.0 * jw + 1.0) / (3.0 * (2.0 * jv + 1.0) * coupling * coupling);
@@ -226,6 +227,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                     d_r3_2p1h,
                     d_r2_1p,
                     field_sd,
+                    inact_q3,
                     scalar_weight,
                     _phantom: std::marker::PhantomData,
                 });
@@ -252,7 +254,6 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
             ground_ket_cache,
             vertices,
             inact_core_t3,
-            inact_hp,
             z_dress,
             d_core,
             lambda0,
@@ -438,10 +439,10 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 // Block 6a (`L_2` exterior dipole minus `3p2h` share).
                 let ext6a =
                     ch.field_sd.dipole(x_s_sd) - solver::dot(&ch.l2_dip_p3, &proj_sdt[ch_sd..]);
-                // Block 6b (`L_3` on `Q_3^inact` via `-D'_{hh}`).
-                let ext6b = if !self.inact_hp.is_empty() && !self.ground.t3_basis.is_empty() {
-                    let q3_xr = source_deriv.build_q3_12(x1_s, x2_s, r1, r2);
-                    self.eval_block_6b(&ch.sector, &q3_xr)
+                // Block 6b (`L_3` on `Q_3^inact` via `+D'_{vv} - D'_{hh}`).
+                let ext6b = if !ch.inact_q3.is_empty() && !self.ground.t3_basis.is_empty() {
+                    let q3_xr = source_deriv.build_q3_12_for(&ch.inact_q3, x1_s, x2_s, r1, r2);
+                    self.eval_block_6b(&ch.sector, &ch.inact_q3, &q3_xr)
                 } else {
                     0.0
                 };
@@ -472,11 +473,12 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         Ok(-second)
     }
 
-    /// Block 6b: `⟨L_3 | (-D'_{hh}) | Q_3^inact(X_1 R_2 + X_2 R_1)_{J_w}⟩`.
+    /// Block 6b: `⟨L_3 | (+D'_{vv} - D'_{hh}) | Q_3^inact(X_1 R_2 + X_2 R_1)_{J_w}⟩`.
     fn eval_block_6b(
         &self,
         ch_sector: &EaSdtHamiltonian<'a>,
-        q3: &HashMap<(usize, usize, usize, usize), f64>,
+        inact_q3: &InactiveEa3p2h,
+        q3: &HashMap<Q3Key, f64>,
     ) -> f64 {
         if q3.is_empty() {
             return 0.0;
@@ -486,9 +488,37 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         let jw = j_from_kappa(ch_sector.ea_sd.kappa);
         let comp = component_ea(1, jv, jw);
         let l3 = &self.root.left[self.ground.sd_dim()..];
-        let mut by_p: HashMap<usize, Vec<(usize, usize, usize, f64)>> = HashMap::new();
-        for (&(pi, i, j, jh), &qv) in q3 {
-            by_p.entry(pi).or_default().push((i, j, jh, qv));
+
+        let p_map: HashMap<([usize; 3], i32, u32), usize> = inact_q3
+            .particles
+            .iter()
+            .enumerate()
+            .map(|(i, p)| ((p.shells, p.j2, p.mult), i))
+            .collect();
+        let ground_p_to_q3_p: Vec<Option<usize>> = self
+            .ground
+            .t3_basis
+            .particles
+            .iter()
+            .map(|p| p_map.get(&(p.shells, p.j2, p.mult)).copied())
+            .collect();
+
+        let mut by_p: HashMap<usize, Vec<(usize, f64)>> = HashMap::new();
+        let mut by_h_pair: HashMap<
+            ((usize, usize, usize), (usize, usize, usize)),
+            Vec<(usize, f64, f64)>,
+        > = HashMap::new();
+        for (&(pi_k, ih), &qv) in q3 {
+            by_p.entry(pi_k).or_default().push((ih, qv));
+            let hp_k = inact_q3.hole_pairs[ih];
+            let p_tr = &inact_q3.particles[pi_k];
+            let p_k = 0.5 * f64::from(p_tr.j2);
+            for pp_k in &p_tr.peel {
+                by_h_pair
+                    .entry(((hp_k.i, hp_k.j, hp_k.jh), (pp_k.p, pp_k.q, pp_k.j)))
+                    .or_default()
+                    .push((pp_k.spectator, p_k, pp_k.weight * qv));
+            }
         }
         let mut acc = 0.0;
         for (row, st) in self.ground.t3_basis.states.iter().enumerate() {
@@ -496,43 +526,79 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
             if lv == 0.0 {
                 continue;
             }
-            let Some(klist) = by_p.get(&st.p_idx) else {
-                continue;
-            };
             let hp_b = self.ground.t3_basis.hole_pairs[st.h_idx];
-            let big_p = 0.5 * f64::from(self.ground.t3_basis.particles[st.p_idx].j2);
-            let jhb = hp_b.jh as f64;
-            let b_legs = pair_legs(cs, hp_b.i, hp_b.j, hp_b.jh);
-            let nb = pair_leg_count(hp_b.i, hp_b.j);
-            for &(ik, jk, jhk, qv) in klist {
-                let jhkf = jhk as f64;
-                if !triangle(jhb, jhkf, 1.0) {
-                    continue;
-                }
-                let l_hh = phase(big_p + jhb - jv + big_p + jhkf - jw)
-                    * lift(jhb, jhkf, big_p, jv, jw, 1.0);
-                let k_legs = pair_legs(cs, ik, jk, jhk);
-                let nk = pair_leg_count(ik, jk);
-                for &(hb1, hs_b, whb) in &b_legs[..nb] {
-                    for &(hk1, hs_k, whk) in &k_legs[..nk] {
-                        if hs_b != hs_k {
+            let bp = &self.ground.t3_basis.particles[st.p_idx];
+            let big_p = 0.5 * f64::from(bp.j2);
+            let big_h = hp_b.jh as f64;
+
+            // `-D'_{hh}` (spectator `P`, `p_b == p_k`).
+            if let Some(q3_pi) = ground_p_to_q3_p[st.p_idx] {
+                if let Some(klist) = by_p.get(&q3_pi) {
+                    let b_legs = pair_legs(cs, hp_b.i, hp_b.j, hp_b.jh);
+                    let nb = pair_leg_count(hp_b.i, hp_b.j);
+                    for &(ih, qv) in klist {
+                        let hp_k = inact_q3.hole_pairs[ih];
+                        let jhkf = hp_k.jh as f64;
+                        if !triangle(big_h, jhkf, 1.0) {
                             continue;
                         }
-                        let dv = self.z_dress[(hk1, hb1)];
-                        if dv == 0.0 {
-                            continue;
+                        let l_hh = phase(big_p + big_h - jv + big_p + jhkf - jw)
+                            * lift(big_h, jhkf, big_p, jv, jw, 1.0);
+                        let k_legs = pair_legs(cs, hp_k.i, hp_k.j, hp_k.jh);
+                        let nk = pair_leg_count(hp_k.i, hp_k.j);
+                        for &(hb1, hs_b, whb) in &b_legs[..nb] {
+                            for &(hk1, hs_k, whk) in &k_legs[..nk] {
+                                if hs_b != hs_k {
+                                    continue;
+                                }
+                                let dv = self.z_dress[(hk1, hb1)];
+                                if dv == 0.0 {
+                                    continue;
+                                }
+                                let (jhb1, jhk1, jhs) =
+                                    (cs.orbs[hb1].j, cs.orbs[hk1].j, cs.orbs[hs_b].j);
+                                acc -= comp
+                                    * lv
+                                    * qv
+                                    * whb
+                                    * whk
+                                    * dv
+                                    * phase(jhb1 - jhk1 + 1.0)
+                                    * lift(jhb1, jhk1, jhs, big_h, jhkf, 1.0)
+                                    * l_hh;
+                            }
                         }
-                        let (jhb1, jhk1, jhs) = (cs.orbs[hb1].j, cs.orbs[hk1].j, cs.orbs[hs_b].j);
-                        acc -= comp
-                            * lv
-                            * qv
-                            * whb
-                            * whk
-                            * dv
-                            * phase(jhb1 - jhk1 + 1.0)
-                            * lift(jhb1, jhk1, jhs, jhb, jhkf, 1.0)
-                            * l_hh;
                     }
+                }
+            }
+
+            // `+D'_{vv}` (spectator `H`, `hp_b == hp_k`, matching `operator.rs::build_3_3`).
+            for pp_b in &bp.peel {
+                let Some(klist) =
+                    by_h_pair.get(&((hp_b.i, hp_b.j, hp_b.jh), (pp_b.p, pp_b.q, pp_b.j)))
+                else {
+                    continue;
+                };
+                let jrb = cs.orbs[pp_b.spectator].j;
+                let jp = pp_b.j as f64;
+                for &(rk, p_k, wk_qv) in klist {
+                    let dv = self.z_dress[(pp_b.spectator, rk)];
+                    if dv == 0.0 {
+                        continue;
+                    }
+                    let jrk = cs.orbs[rk].j;
+                    if !triangle(jrb, jrk, 1.0) || !triangle(big_p, p_k, 1.0) {
+                        continue;
+                    }
+                    let swap_p = phase(jp + jrb - big_p + jp + jrk - p_k);
+                    acc += comp
+                        * lv
+                        * wk_qv
+                        * swap_p
+                        * pp_b.weight
+                        * dv
+                        * lift(jrb, jrk, jp, big_p, p_k, 1.0)
+                        * lift(big_p, p_k, big_h, jv, jw, 1.0);
                 }
             }
         }
@@ -1828,26 +1894,6 @@ fn check_linear_residual(ax: &[f64], rhs: &[f64], label: &str) -> Result<()> {
     let scale = rhs.iter().map(|v| v.abs()).fold(1.0_f64, f64::max);
     ensure!(residual <= 2e-12 * scale, "{label} residual {residual:e} Ha");
     Ok(())
-}
-
-fn inactive_hole_pairs(cs: &CoulombSpace, active_core_ids: &[usize]) -> Vec<HolePair> {
-    let act: std::collections::HashSet<usize> = active_core_ids.iter().copied().collect();
-    let mut out = Vec::new();
-    for (ii, &i) in cs.core_indices.iter().enumerate() {
-        let oi = &cs.orbs[i];
-        for &j in &cs.core_indices[ii..] {
-            if act.contains(&i) && act.contains(&j) {
-                continue;
-            }
-            let oj = &cs.orbs[j];
-            let lo = (oi.j - oj.j).abs().round() as usize;
-            let hi = (oi.j + oj.j).round() as usize;
-            for jh in (lo..=hi).filter(|k| i != j || k.is_multiple_of(2)) {
-                out.push(HolePair { i, j, jh });
-            }
-        }
-    }
-    out
 }
 
 /// Helper `P1`: project `X_1(1-) Y_2(1-)` onto a scalar `(0+)` `CoreT3Basis`.

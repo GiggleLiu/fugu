@@ -812,13 +812,72 @@ impl SpectralHoleCouplingChannel {
             }
             self.group_slots[gi] = uniq_eps.len() - 1;
         }
+        let k_eps = uniq_eps.len();
+        let Some((m, v_basis_opt)) = tbl.spectral_basis() else {
+            return (Mat::zeros(0, 0), Mat::zeros(0, 0));
+        };
+        let n1 = tbl.singles.len();
+        if m == 0 || k_eps == 0 || n1 == 0 {
+            return (Mat::zeros(0, 0), Mat::zeros(0, 0));
+        }
+        let g2_proj = q_idx_tbl.g2_proj();
+        #[cfg(not(target_arch = "wasm32"))]
+        if k_eps >= 8 {
+            use rayon::prelude::*;
+            let nr = g2_proj.nrows();
+            let n_q = v_basis_opt.map_or(m, Mat::nrows);
+            let total_cols = k_eps * n1;
+            let n_threads = rayon::current_num_threads().max(1);
+            let chunk_eps = k_eps.div_ceil(n_threads).clamp(1, 32);
+            type ResolventChunk = (usize, Mat<f64>, Mat<f64>);
+            let chunks: Vec<Option<ResolventChunk>> = uniq_eps
+                .chunks(chunk_eps)
+                .enumerate()
+                .collect::<Vec<_>>()
+                .into_par_iter()
+                .map_init(
+                    || {
+                        (
+                            Mat::<colmat::c64>::zeros(0, 0),
+                            Mat::<colmat::c64>::zeros(0, 0),
+                            Mat::<f64>::zeros(0, 0),
+                        )
+                    },
+                    |(rhs, prod, r_m_buf), (ci, eps_chunk)| {
+                        if !tbl.eval_spectral_right_batch_m_into(eps_chunk, rhs, prod, r_m_buf) {
+                            return None;
+                        }
+                        let t2_c = crate::linalg::matmul(g2_proj, r_m_buf);
+                        let r_q_c = match v_basis_opt {
+                            Some(v) => crate::linalg::matmul(v, r_m_buf),
+                            None => r_m_buf.clone(),
+                        };
+                        Some((ci * chunk_eps * n1, r_q_c, t2_c))
+                    },
+                )
+                .collect();
+            let mut r_q = Mat::<f64>::zeros(n_q, total_cols);
+            let mut t2_mat = Mat::<f64>::zeros(nr, total_cols);
+            for item in chunks {
+                let Some((col_off, r_q_c, t2_c)) = item else {
+                    return (Mat::zeros(0, 0), Mat::zeros(0, 0));
+                };
+                for c in 0..r_q_c.ncols() {
+                    crate::linalg::mat_col_as_slice_mut(&mut r_q, col_off + c)
+                        .copy_from_slice(crate::linalg::mat_col_as_slice(&r_q_c, c));
+                    crate::linalg::mat_col_as_slice_mut(&mut t2_mat, col_off + c)
+                        .copy_from_slice(crate::linalg::mat_col_as_slice(&t2_c, c));
+                }
+            }
+            return (r_q, t2_mat);
+        }
         let Some(r_m) = tbl.eval_spectral_right_batch_m(&uniq_eps) else {
             return (Mat::zeros(0, 0), Mat::zeros(0, 0));
         };
-        let t2_mat = crate::linalg::matmul(q_idx_tbl.g2_proj(), &r_m);
-        let r_q = match tbl.spectral_basis() {
-            Some((_, Some(v))) => crate::linalg::matmul(v, &r_m),
-            _ => r_m,
+        let t2_mat = crate::linalg::matmul(g2_proj, &r_m);
+        let r_q = match v_basis_opt {
+            Some(v) => crate::linalg::matmul(v, &r_m),
+            None => r_m,
         };
         (r_q, t2_mat)
     }

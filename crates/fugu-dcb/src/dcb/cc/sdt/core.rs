@@ -251,6 +251,17 @@ pub(crate) fn solve_ccsdt_core_from_ccsd(
     triples_core_nl: usize,
 ) -> Result<CcsdtCore> {
     let active = ActiveTriplesSpace::new(cs, triples_core_nl);
+    solve_ccsdt_core_with_active(cs, ccsd, cfg, active)
+}
+
+/// Solve projected active-space closed-shell `CCSDT` on an explicit [`ActiveTriplesSpace`]
+/// (supporting both core-shell and virtual-orbital projection).
+pub(crate) fn solve_ccsdt_core_with_active(
+    cs: &CoulombSpace,
+    ccsd: &CcsdCore,
+    cfg: &LccsdConfig,
+    active: ActiveTriplesSpace,
+) -> Result<CcsdtCore> {
     let t3_basis = CoreT3Basis::new(cs, &active, 0, 0);
     if t3_basis.is_empty() {
         return Ok(CcsdtCore {

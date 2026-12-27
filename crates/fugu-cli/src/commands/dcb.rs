@@ -39,6 +39,8 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
             triples_l_max,
             triples_n_virt,
             triples_core_min_ha,
+            triples_virt_per_kappa,
+            triples_virt_l_max,
             cbs,
             no_pol,
             no_relaxed,
@@ -105,6 +107,8 @@ pub(crate) fn run(cli: &Cli) -> Result<()> {
                     triples_l_max: *triples_l_max,
                     triples_n_fno: *triples_n_virt,
                     triples_core_min_energy_au: *triples_core_min_ha,
+                    triples_virt_per_kappa: *triples_virt_per_kappa,
+                    triples_virt_l_max: *triples_virt_l_max,
                     include_cbs: *cbs,
                     include_polarizability: !*no_pol,
                     use_dea: *dea,
@@ -1278,6 +1282,19 @@ fn print_cc_report(json: bool, report: &CcReport) -> Result<()> {
         (report.triples_l_max, report.triples_n_fno, report.triples_n_virt_radials)
     {
         println!("Triples active basis: l_max={tl}  n_fno={tn}  {tv} virtual radials");
+    } else if report.triples_virt_per_kappa.is_some() || report.triples_virt_l_max.is_some() {
+        let cap =
+            report.triples_virt_per_kappa.map_or_else(|| "all".to_string(), |v| v.to_string());
+        let lcap = report.triples_virt_l_max.map_or_else(|| "all".to_string(), |v| v.to_string());
+        let tv = report.triples_n_virt_radials.unwrap_or(0);
+        let note = if tv < 2 && report.triples_virt_l_max == Some(0) {
+            " (empty triples manifold: < 3 active virtual spin orbitals)"
+        } else {
+            ""
+        };
+        println!(
+            "Triples projected virtuals: per_kappa={cap}  l_max={lcap}  {tv} virtual radials{note}"
+        );
     }
     if let Some(((lo, hi), corr)) = report.cbs_l_pair.zip(report.core_corr_cbs_au) {
         println!("Core correlation (CBS l={lo},{hi}) {corr:+.9} Ha");

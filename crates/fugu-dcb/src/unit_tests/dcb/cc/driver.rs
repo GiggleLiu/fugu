@@ -449,8 +449,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v16",
             "v17",
+            "v18",
         ),
         (
             CcConfig {
@@ -1017,6 +1017,8 @@ fn test_composite_ea_delta_handles_level_crossing_and_ground_mismatch() {
         triples_core_shells: None,
         triples_l_max: None,
         triples_n_fno: None,
+        triples_virt_per_kappa: None,
+        triples_virt_l_max: None,
         triples_n_virt_radials: None,
         n_virt_radials: 30,
         l_max: 3,
@@ -1339,5 +1341,140 @@ fn test_dea_3p1h_overlap_reproduces_identity() -> Result<()> {
         let err = super::cbs::dea_3p1h_identity_max_err(sec);
         assert!(err < 1e-12, "J={} 3p1h overlap identity max_err={err:.3e}", sec.j_tot);
     }
+    Ok(())
+}
+
+#[test]
+fn test_projected_triples_virt_validation_workspace_and_cache() -> Result<()> {
+    let base_ea = CcConfig {
+        z: 11,
+        mass_number: Some(23),
+        l_max: 3,
+        n_fno: 5,
+        n_spans: 20,
+        include_triples: true,
+        include_polarizability: true,
+        ..Default::default()
+    };
+
+    // Validation: requires include_triples, EA only, cap >= 1, ml <= l_max (0 allowed).
+    let no_triples =
+        CcConfig { include_triples: false, triples_virt_per_kappa: Some(2), ..base_ea.clone() };
+    assert!(validate_cc_sector_options(&no_triples, CcSectorKind::OneValenceEa).is_err());
+    assert!(validate_cc_sector_options(&base_ea, CcSectorKind::ClosedShellEe).is_ok());
+    let ee_proj = CcConfig { triples_virt_per_kappa: Some(2), ..base_ea.clone() };
+    assert!(validate_cc_sector_options(&ee_proj, CcSectorKind::ClosedShellEe).is_err());
+    let dea_proj = CcConfig { triples_virt_l_max: Some(2), use_dea: true, ..base_ea.clone() };
+    assert!(validate_cc_sector_options(&dea_proj, CcSectorKind::TwoValenceDea).is_err());
+    let cap_zero = CcConfig { triples_virt_per_kappa: Some(0), ..base_ea.clone() };
+    assert!(validate_cc_sector_options(&cap_zero, CcSectorKind::OneValenceEa).is_err());
+    let ml_too_high = CcConfig { triples_virt_l_max: Some(4), ..base_ea.clone() };
+    assert!(validate_cc_sector_options(&ml_too_high, CcSectorKind::OneValenceEa).is_err());
+    let ml_zero = CcConfig { triples_virt_l_max: Some(0), ..base_ea.clone() };
+    assert!(validate_cc_sector_options(&ml_zero, CcSectorKind::OneValenceEa).is_ok());
+    let both_comp_proj =
+        CcConfig { triples_l_max: Some(2), triples_virt_per_kappa: Some(2), ..base_ea.clone() };
+    assert!(validate_cc_sector_options(&both_comp_proj, CcSectorKind::OneValenceEa).is_err());
+
+    // Monotonic workspace reduction under projection while keeping full SD virtual count intact.
+    let est_full = estimate_cc_properties_workspace(&base_ea)?;
+    let proj_22 = CcConfig {
+        triples_virt_per_kappa: Some(2),
+        triples_virt_l_max: Some(2),
+        ..base_ea.clone()
+    };
+    let est_22 = estimate_cc_properties_workspace(&proj_22)?;
+    let proj_11 = CcConfig {
+        triples_virt_per_kappa: Some(1),
+        triples_virt_l_max: Some(1),
+        ..base_ea.clone()
+    };
+    let est_11 = estimate_cc_properties_workspace(&proj_11)?;
+    assert_eq!(est_22.retained_virtuals, est_full.retained_virtuals);
+    assert_eq!(est_11.retained_virtuals, est_full.retained_virtuals);
+    assert!(est_22.response_bytes < est_full.response_bytes);
+    assert!(est_11.response_bytes < est_22.response_bytes);
+
+    // Cache matching distinguishes different projectors even with identical `triples_n_virt_radials`.
+    let recoil =
+        Some(crate::dcb::dirac_fock::resolved_nuclear_mass_amu(proj_22.z, proj_22.mass_number));
+    let mut r = CcReport {
+        methods: vec![Method::Ccsdt],
+        field_methods: BTreeMap::new(),
+        z: proj_22.z,
+        mass_number: proj_22.mass_number,
+        recoil_mode: proj_22.recoil,
+        recoil_mass_amu: recoil,
+        qed_model: Some(proj_22.qed.model),
+        cbs_l_pair: None,
+        core_corr_cbs_au: None,
+        ion_charge: proj_22.ion_charge,
+        sector_kind: CcSectorKind::OneValenceEa,
+        active_core_electrons: 10,
+        active_core_shells: Vec::new(),
+        triples_core_electrons: Some(8),
+        triples_core_shells: None,
+        triples_l_max: None,
+        triples_n_fno: None,
+        triples_virt_per_kappa: Some(2),
+        triples_virt_l_max: Some(2),
+        triples_n_virt_radials: Some(10),
+        n_virt_radials: 33,
+        l_max: proj_22.l_max,
+        n_fno: proj_22.n_fno,
+        core_corr_au: 0.0,
+        ground_alpha0_eom_au: None,
+        ground_alpha0_ccsd_au: None,
+        clock_magic_wavelength_nm: None,
+        states: Vec::new(),
+        transitions: Vec::new(),
+        wall_time_s: 0.0,
+        setup_time_s: None,
+        solve_time_s: None,
+        peak_rss_bytes: None,
+        max_valence_edge_weight: None,
+        box_warning: None,
+    };
+    assert!(cc_report_cache_matches(&r, &proj_22, recoil, Some(proj_22.qed.model)));
+    // Vary each projection parameter independently.
+    let alt_cap = CcConfig { triples_virt_per_kappa: Some(3), ..proj_22.clone() };
+    assert!(!cc_report_cache_matches(&r, &alt_cap, recoil, Some(proj_22.qed.model)));
+    let alt_lmax = CcConfig { triples_virt_l_max: Some(1), ..proj_22.clone() };
+    assert!(!cc_report_cache_matches(&r, &alt_lmax, recoil, Some(proj_22.qed.model)));
+    // Missing or implausible `triples_n_virt_radials` must be rejected for projected reports.
+    r.triples_n_virt_radials = None;
+    assert!(!cc_report_cache_matches(&r, &proj_22, recoil, Some(proj_22.qed.model)));
+    r.triples_n_virt_radials = Some(r.n_virt_radials + 1);
+    assert!(!cc_report_cache_matches(&r, &proj_22, recoil, Some(proj_22.qed.model)));
+    r.triples_n_virt_radials = Some(10);
+    r.triples_virt_per_kappa = None;
+    assert!(!cc_report_cache_matches(&r, &proj_22, recoil, Some(proj_22.qed.model)));
+
+    // Small active space on a large full-core SD space must account for the materialized Q_3
+    // complement and fail a 3.0 GB budget preflight.
+    let cs_s_only = CcConfig {
+        z: 55,
+        mass_number: Some(133),
+        l_max: 3,
+        n_fno: 10,
+        n_spans: 32,
+        include_triples: true,
+        triples_core_nl: 1,
+        triples_virt_per_kappa: Some(2),
+        triples_virt_l_max: Some(0),
+        include_polarizability: true,
+        ..Default::default()
+    };
+    let cs_est = estimate_cc_properties_workspace(&cs_s_only)?;
+    assert!(
+        cs_est.total_bytes > 3_000_000_000,
+        "expected Cs projected Q_3 workspace > 3 GB, got {}",
+        cs_est.total_bytes
+    );
+    assert!(check_cc_properties_budget(
+        &cs_s_only,
+        ResourceBudget { memory_limit_bytes: 3_000_000_000, ..Default::default() },
+    )
+    .is_err());
     Ok(())
 }

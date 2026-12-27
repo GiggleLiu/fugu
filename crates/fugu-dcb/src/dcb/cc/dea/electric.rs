@@ -216,6 +216,22 @@ impl<'r, 'a> DeaElectric<'r, 'a> {
         })
     }
 
+    /// Extract an intermediate sector Hamiltonian by total angular momentum `j_int` so a
+    /// subsequent `DeaElectric` sharing the same `(j_int, parity)` intermediate can reuse it
+    /// without rebuilding action plans.
+    pub(in crate::dcb::cc) fn take_intermediate(
+        &mut self,
+        j_int: usize,
+    ) -> Option<DeaHamiltonian<'a>> {
+        let pos = self.intermediates.iter().position(|&(j, _)| j == j_int)?;
+        self.int_pair_eigs.remove(pos);
+        self.warm_x.remove(pos);
+        if let Some(drives) = self.static_drives.as_mut() {
+            drives.remove(pos);
+        }
+        Some(self.intermediates.remove(pos).1)
+    }
+
     /// Evaluate a single signed resolvent term
     /// `T(J_int, s) = <L_a || Obar(E_a, omega_int) (H_int(omega_int) - omega_int)^{-1} Obar(omega_int, E_a) || R_a> / norm_sq`
     /// where `omega_int = E_a + s * omega`.
@@ -242,7 +258,9 @@ impl<'r, 'a> DeaElectric<'r, 'a> {
             if has_hole {
                 #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
                 let t0 = self.timing.is_some().then(std::time::Instant::now);
-                self.intermediates[int_idx].1.set_hole_energy(omega_int)?;
+                if self.intermediates[int_idx].1.hole_omega() != Some(omega_int) {
+                    self.intermediates[int_idx].1.set_hole_energy(omega_int)?;
+                }
                 #[cfg(all(not(target_arch = "wasm32"), any(test, feature = "benchmark-timing")))]
                 if let Some(t0) = t0 {
                     t_hole = t0.elapsed().as_secs_f64();

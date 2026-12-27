@@ -953,6 +953,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
     // Assemble core + frozen valence + semi-canonical FNO virtual spinors per kappa.
     let nq = df.grid.n_quad();
     let mut orbs = Vec::new();
+    let mut virt_no_score = Vec::new();
     let mut core_indices = Vec::new();
     let mut virt_indices = Vec::new();
     let mut core_by_kap: BTreeMap<i32, Vec<usize>> = BTreeMap::new();
@@ -965,6 +966,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
         core_indices.push(idx);
         core_by_kap.entry(oc.kappa).or_default().push(idx);
         orbs.push(ActiveOrb { idx, ..oc.clone() });
+        virt_no_score.push(0.0);
     }
 
     // Precompute trace normalization weights for named orthogonal-complement response RDMs.
@@ -1103,15 +1105,13 @@ pub fn build_fno_coulomb_space_with_multipoles(
         let cap_l = cfg.max_virt_keep_by_l.get(&l).copied().unwrap_or(cfg.n_virt_keep_per_kappa);
         let n_keep_total = cap_l.max(n_frozen.saturating_add(min_sec_for_l(l))).min(n_full);
 
-        let mut append_canonical = |ids: &[usize]| {
-            for &id in ids {
-                let idx = orbs.len();
-                virt_indices.push(idx);
-                virt_by_kap.entry(kap).or_default().push(idx);
-                orbs.push(ActiveOrb { idx, ..cs_full.orbs[id].clone() });
-            }
-        };
-        append_canonical(&full_ids[..n_frozen]);
+        for &id in &full_ids[..n_frozen] {
+            let idx = orbs.len();
+            virt_indices.push(idx);
+            virt_by_kap.entry(kap).or_default().push(idx);
+            orbs.push(ActiveOrb { idx, ..cs_full.orbs[id].clone() });
+            virt_no_score.push(f64::INFINITY);
+        }
 
         let core_rdm_trace = d_core_map.get(&kap).map(mat_trace).unwrap_or(0.0);
         let valence_rdm_trace = if n_val_used > 0 {
@@ -1195,7 +1195,20 @@ pub fn build_fno_coulomb_space_with_multipoles(
                     operator_omitted_trace,
                 },
             );
-            append_canonical(&full_ids[n_frozen..]);
+            for (sec_idx, &id) in full_ids[n_frozen..].iter().enumerate() {
+                let idx = orbs.len();
+                virt_indices.push(idx);
+                virt_by_kap.entry(kap).or_default().push(idx);
+                orbs.push(ActiveOrb { idx, ..cs_full.orbs[id].clone() });
+                let mut score = 0.0;
+                for &(ev, ev_idx) in &order {
+                    if ev > 0.0 {
+                        let c = evecs[(sec_idx, ev_idx)];
+                        score += ev * c * c;
+                    }
+                }
+                virt_no_score.push(score);
+            }
             continue;
         }
 
@@ -1212,13 +1225,13 @@ pub fn build_fno_coulomb_space_with_multipoles(
         } else {
             0
         };
-        let u_keep = if aug_budget == 0 {
+        let (u_keep, n_el_base) = if aug_budget == 0 {
             let mut u = Mat::<f64>::zeros(n_sec, n_kept_sec);
             for (col, &(_, ev_idx)) in order[..n_kept_sec].iter().enumerate() {
                 let src = crate::linalg::mat_col_as_slice(&evecs, ev_idx);
                 crate::linalg::mat_col_as_slice_mut(&mut u, col).copy_from_slice(src);
             }
-            u
+            (u, n_kept_sec)
         } else {
             let n_el_base = n_kept_sec - aug_budget;
             let mut u_el = Mat::<f64>::zeros(n_sec, n_el_base);
@@ -1324,7 +1337,7 @@ pub fn build_fno_coulomb_space_with_multipoles(
             for (c, col) in cols.iter().enumerate() {
                 crate::linalg::mat_col_as_slice_mut(&mut u, c).copy_from_slice(col);
             }
-            u
+            (u, n_el_base)
         };
 
         let mut operator_omitted_trace = BTreeMap::new();
@@ -1450,10 +1463,20 @@ pub fn build_fno_coulomb_space_with_multipoles(
                 dp_plus: crate::linalg::mat_col_as_slice(&dp_fno, col_idx).to_vec(),
                 dq_minus: crate::linalg::mat_col_as_slice(&dq_fno, col_idx).to_vec(),
             });
+            let c_col = crate::linalg::mat_col_as_slice(&c_tot, col_idx);
+            let mut score = 0.0;
+            for &(ev, ev_idx) in &order[..n_el_base] {
+                if ev > 0.0 {
+                    let u_col = crate::linalg::mat_col_as_slice(&evecs, ev_idx);
+                    let ov: f64 = u_col.iter().zip(c_col).map(|(a, b)| a * b).sum();
+                    score += ev * ov * ov;
+                }
+            }
+            virt_no_score.push(score);
         }
     }
 
-    let cs_fno = CoulombSpace::build_from_parts(
+    let mut cs_fno = CoulombSpace::build_from_parts(
         df,
         orbs,
         core_indices,
@@ -1466,6 +1489,8 @@ pub fn build_fno_coulomb_space_with_multipoles(
         cs_full.recoil_mode(),
         cs_full.recoil_mass_me(),
     );
+    debug_assert_eq!(virt_no_score.len(), cs_fno.orbs.len());
+    cs_fno.virt_no_score = virt_no_score;
 
     // Optionally compute exact truncated-space MP2 energies for MP2 remainder diagnostics.
     let (e_mp2_core_fno_au, e_mp2_val_fno_au) = if cfg.compute_fno_mp2_diagnostics {
