@@ -1,57 +1,14 @@
 //! Racah rotation for a fixed exchange of angular lines. Each bit labels a
 //! distinct line. Interning the coupling trees makes a cut a pair of indices.
-use crate::{angular::wigner6j, dcb::cc::tensor::phase};
+use crate::{
+    angular::wigner6j,
+    dcb::cc::{dea::FastMap as Cache, tensor::phase},
+};
 use std::{
     cell::RefCell,
-    collections::HashMap,
-    hash::{BuildHasherDefault, Hasher},
     ops::{Deref, DerefMut},
     rc::Rc,
 };
-
-// FxHash for the small integer keys in these private caches.
-#[derive(Default)]
-struct FxHasher(u64);
-
-impl Hasher for FxHasher {
-    #[inline]
-    fn finish(&self) -> u64 {
-        self.0
-    }
-    fn write(&mut self, bytes: &[u8]) {
-        let (words, tail) = bytes.as_chunks::<8>();
-        for &word in words {
-            self.write_u64(u64::from_le_bytes(word));
-        }
-        if !tail.is_empty() {
-            let mut word = [0; 8];
-            word[..tail.len()].copy_from_slice(tail);
-            self.write_u64(u64::from_le_bytes(word));
-        }
-    }
-    #[inline]
-    fn write_u64(&mut self, value: u64) {
-        self.0 = (self.0.rotate_left(5) ^ value).wrapping_mul(0x517c_c1b7_2722_0a95);
-    }
-    #[inline]
-    fn write_usize(&mut self, value: usize) {
-        self.write_u64(value as u64);
-    }
-    #[inline]
-    fn write_u32(&mut self, value: u32) {
-        self.write_u64(u64::from(value));
-    }
-    #[inline]
-    fn write_i32(&mut self, value: i32) {
-        self.write_u32(value as u32);
-    }
-    #[inline]
-    fn write_u16(&mut self, value: u16) {
-        self.write_u64(u64::from(value));
-    }
-}
-
-type Cache<K, V> = HashMap<K, V, BuildHasherDefault<FxHasher>>;
 
 #[derive(Clone, Copy, Eq, PartialEq, Hash)]
 pub(super) struct Spin(u32);

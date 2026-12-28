@@ -7,8 +7,8 @@
 
 #![allow(clippy::type_complexity)]
 
+use crate::dcb::cc::dea::FastMap as HashMap;
 use colmat::Mat;
-use std::collections::HashMap;
 
 use super::{Row, FIELD, LEFT, RIGHT};
 use crate::angular::{hat, wigner6j, wigner9j};
@@ -418,8 +418,8 @@ fn apply_vp_x1_r2(
         x1_idx[slot] = x.index;
     }
 
-    let mut r_intact: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
-    let mut r_split_by_bn: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+    let mut r_intact: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
+    let mut r_split_by_bn: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::default();
     for r in &r_rows {
         r_intact.entry((r.a, r.b, r.jp)).or_default().push((r.i, r.w));
         let legs = pair_legs(r.a, r.b, r.jp, r.w, js);
@@ -429,7 +429,7 @@ fn apply_vp_x1_r2(
         }
     }
 
-    let mut l_by_db: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+    let mut l_by_db: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::default();
     for l in &l_rows {
         let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
         let cnt = pair_leg_count(l.a, l.b);
@@ -499,7 +499,7 @@ fn apply_vp_x1_r2(
                     lx_sum[pos[d_orb]] += lw * xv * c;
                 }
             }
-            let mut r_idx: HashMap<(usize, usize, usize, usize), (usize, f64)> = HashMap::new();
+            let mut r_idx: HashMap<(usize, usize, usize, usize), (usize, f64)> = HashMap::default();
             for r in &r_rows {
                 r_idx.insert((r.a, r.b, r.jp, r.i), (r.index, r.w));
             }
@@ -524,7 +524,7 @@ fn apply_vp_x1_r2(
     // 1A-ex: intact `(c0,c1)=(a',b')`, `p=JR`, `sp=e`, `k=m`, `i=n`.
     match out {
         LEFT | FIELD => {
-            let mut t_dmn: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+            let mut t_dmn: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
             for vp in &cache.vp {
                 let (c0, c1, p, m_orb, d_orb) =
                     (vp.a as usize, vp.b as usize, vp.p as usize, vp.k as usize, vp.d as usize);
@@ -540,7 +540,8 @@ fn apply_vp_x1_r2(
                 }
             }
             if !t_dmn.is_empty() {
-                let mut t_by_dn: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+                let mut t_by_dn: HashMap<(usize, usize), Vec<(usize, usize, f64)>> =
+                    HashMap::default();
                 for ((d_orb, m_orb, n_orb), list) in t_dmn {
                     let dst = t_by_dn.entry((d_orb, n_orb)).or_default();
                     for (jr, v) in list {
@@ -581,7 +582,7 @@ fn apply_vp_x1_r2(
             }
         }
         RIGHT => {
-            let mut u_dmnr: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut u_dmnr: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             let mut jrs_present: Vec<usize> = r_rows.iter().map(|r| r.jp).collect();
             jrs_present.sort_unstable();
             jrs_present.dedup();
@@ -617,7 +618,7 @@ fn apply_vp_x1_r2(
             }
             if !u_dmnr.is_empty() {
                 let mut r_idx: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> =
-                    HashMap::new();
+                    HashMap::default();
                 for r in &r_rows {
                     r_idx.entry((r.a, r.b, r.jp)).or_default().push((r.i, r.index, r.w));
                 }
@@ -1102,8 +1103,8 @@ fn apply_vh_x1_r2(
         x1_idx[slot] = x.index;
     }
 
-    let mut r_intact: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
-    let mut l_intact: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+    let mut r_intact: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
+    let mut l_intact: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> = HashMap::default();
     for r in &r_rows {
         r_intact.entry((r.a, r.b, r.jp)).or_default().push((r.i, r.w));
     }
@@ -1114,7 +1115,7 @@ fn apply_vh_x1_r2(
     // 2A: intact `(a,b)=(a',b')`, `JL=JR`, `c=e`, `(k0,k1)=(m,n)` split.
     match out {
         LEFT | RIGHT => {
-            let mut m_2a: HashMap<(usize, usize), f64> = HashMap::new(); // (i, n) -> summed over p? NO, f6(jl, jn, K, jb, jk, ji) has no p!
+            let mut m_2a: HashMap<(usize, usize), f64> = HashMap::default(); // (i, n) -> summed over p? NO, f6(jl, jn, K, jb, jk, ji) has no p!
             for vh in &cache.vh {
                 let (k0, k1, p, e_orb, i_orb) =
                     (vh.a as usize, vh.b as usize, vh.p as usize, vh.k as usize, vh.d as usize);
@@ -1166,7 +1167,7 @@ fn apply_vh_x1_r2(
             }
         }
         FIELD => {
-            let mut lr_2a: HashMap<(usize, usize), f64> = HashMap::new(); // (i, n)
+            let mut lr_2a: HashMap<(usize, usize), f64> = HashMap::default(); // (i, n)
             for l in &l_rows {
                 let Some(rs) = r_intact.get(&(l.a, l.b, l.jp)) else { continue };
                 let (jl, ji) = (l.jp as f64, js[l.i]);
@@ -1205,7 +1206,7 @@ fn apply_vh_x1_r2(
     }
 
     // 2B: split `(a,b)=(e,b')` in `L`, `(a',b')` in `R`, `c=a'` in `V_h`, `(k0,k1)=(m,n)` split.
-    let mut r_split_by_an: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+    let mut r_split_by_an: HashMap<(usize, usize), Vec<(usize, usize, f64)>> = HashMap::default();
     for r in &r_rows {
         let legs = pair_legs(r.a, r.b, r.jp, r.w, js);
         let cnt = pair_leg_count(r.a, r.b);
@@ -1215,7 +1216,7 @@ fn apply_vh_x1_r2(
     }
     match out {
         LEFT | FIELD => {
-            let mut vr: HashMap<(usize, usize), HashMap<(usize, usize), f64>> = HashMap::new(); // (i, bp) -> (m, x)
+            let mut vr: HashMap<(usize, usize), HashMap<(usize, usize), f64>> = HashMap::default(); // (i, bp) -> (m, x)
             for vh in &cache.vh {
                 let (k0, k1, p, ap_orb, i_orb) =
                     (vh.a as usize, vh.b as usize, vh.p as usize, vh.k as usize, vh.d as usize);
@@ -1274,7 +1275,7 @@ fn apply_vh_x1_r2(
             }
         }
         RIGHT => {
-            let mut lx: HashMap<(usize, usize), HashMap<(usize, usize), f64>> = HashMap::new(); // (i, m) -> (bp, x)
+            let mut lx: HashMap<(usize, usize), HashMap<(usize, usize), f64>> = HashMap::default(); // (i, m) -> (bp, x)
             for l in &l_rows {
                 let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
                 let cnt = pair_leg_count(l.a, l.b);
@@ -1303,7 +1304,7 @@ fn apply_vh_x1_r2(
             }
             if !lx.is_empty() {
                 let mut lv_an: HashMap<(usize, usize), HashMap<(usize, usize), f64>> =
-                    HashMap::new(); // (ap, n) -> (bp, x)
+                    HashMap::default(); // (ap, n) -> (bp, x)
                 for vh in &cache.vh {
                     let (k0, k1, p, ap_orb, i_orb) =
                         (vh.a as usize, vh.b as usize, vh.p as usize, vh.k as usize, vh.d as usize);
@@ -1387,7 +1388,7 @@ fn apply_vp_x2_r1(
 
     // 3A: intact `(c0,c1)=(e,f)`, `p=Jp`, `sp=v`, `(k,i)` split from `X_2`.
     let mut x_intact: HashMap<(usize, usize, usize), Vec<(usize, usize, usize, usize, f64)>> =
-        HashMap::new(); // (e, f, Jp) -> (k, i, Jh, x_idx, xw_leg)
+        HashMap::default(); // (e, f, Jp) -> (k, i, Jh, x_idx, xw_leg)
     for x in &x_rows {
         let legs = pair_legs(x.i, x.j, x.jh, x.w, js);
         let cnt = pair_leg_count(x.i, x.j);
@@ -1581,7 +1582,7 @@ fn apply_vp_x2_r1(
         l_mats
     };
 
-    let mut cx_cache: HashMap<u64, f64> = HashMap::new();
+    let mut cx_cache: HashMap<u64, f64> = HashMap::default();
     let cx_val = |cache: &mut HashMap<u64, f64>,
                   ang: &mut AngCache,
                   je: f64,
@@ -1968,7 +1969,7 @@ fn apply_vh_x2_r1(
     }
 
     // Index `V_h` intact `(m, n, p)` -> `Vec<(c, i, w)>`.
-    let mut vh_by_mn: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+    let mut vh_by_mn: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> = HashMap::default();
     for vh in &cache.vh {
         vh_by_mn.entry((vh.a as usize, vh.b as usize, vh.p as usize)).or_default().push((
             vh.k as usize,
@@ -1978,7 +1979,7 @@ fn apply_vh_x2_r1(
     }
 
     // 4A: intact `(k0,k1)=(m,n)`, `p=Jh`, `c=v`, intact `(a,b)=(e,f)`, `JL=Jp`.
-    let mut l_intact: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+    let mut l_intact: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> = HashMap::default();
     for l in &l_rows {
         l_intact.entry((l.a, l.b, l.jp)).or_default().push((l.i, l.index, l.w));
     }
@@ -2018,7 +2019,7 @@ fn apply_vh_x2_r1(
     // 4B: intact `(k0,k1)=(m,n)`, `p=Jh`, `c=e` (leg of `X_2`), `(a,b)=(v,f)` (leg of `L_2`).
     match out {
         LEFT | RIGHT => {
-            let mut m_if: HashMap<(usize, usize), f64> = HashMap::new();
+            let mut m_if: HashMap<(usize, usize), f64> = HashMap::default();
             for x in &x_rows {
                 let Some(vhs) = vh_by_mn.get(&(x.i, x.j, x.jh)) else { continue };
                 let mh = intact_mult(x.i, x.j);
@@ -2067,7 +2068,7 @@ fn apply_vh_x2_r1(
             }
         }
         FIELD => {
-            let mut lr_if: HashMap<(usize, usize), f64> = HashMap::new();
+            let mut lr_if: HashMap<(usize, usize), f64> = HashMap::default();
             for l in &l_rows {
                 let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
                 let cnt = pair_leg_count(l.a, l.b);

@@ -1,7 +1,7 @@
 //! Exact antisymmetric `J`-coupled bases for active-space `CCSDT` (`3p3h`) and
 //! `EA-EOM-CCSDT` (`3p2h`).
 
-use std::collections::HashMap;
+use crate::dcb::cc::dea::FastMap as HashMap;
 use std::sync::Arc;
 
 use crate::dcb::all_order::CoulombSpace;
@@ -498,7 +498,7 @@ impl Ea3p2hBasis {
                 h_parity: Vec::new(),
                 states: Vec::new(),
                 diagonal: Vec::new(),
-                index: HashMap::new(),
+                index: HashMap::default(),
             };
         }
         let particles = Arc::new(triples(cs, &active.active_virt_ids));
@@ -524,7 +524,7 @@ impl Ea3p2hBasis {
             particles.iter().map(|t| triple_parity_energy(cs, t)).unzip();
         let mut states = Vec::new();
         let mut diagonal = Vec::new();
-        let mut index = HashMap::new();
+        let mut index = HashMap::default();
         for (h_idx, hp) in hole_pairs.iter().enumerate() {
             let jh = hp.jh as f64;
             let ph = h_parity[h_idx];
@@ -566,7 +566,7 @@ impl Ea3p2hBasis {
         let parity = (l_from_kappa(kappa) % 2) as u8;
         let mut states = Vec::new();
         let mut diagonal = Vec::new();
-        let mut index = HashMap::new();
+        let mut index = HashMap::default();
         for (h_idx, hp) in self.hole_pairs.iter().enumerate() {
             let jh = hp.jh as f64;
             let ph = self.h_parity[h_idx];

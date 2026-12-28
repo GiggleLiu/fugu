@@ -6,9 +6,9 @@
 use super::basis::{Peel, Triple};
 use crate::angular::wigner6j;
 use crate::dcb::cc::basis::{Basis, Double, Single};
+use crate::dcb::cc::dea::FastMap;
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::tensor::{hat, lift, pair_norm, phase};
-use std::collections::HashMap;
 
 #[derive(Clone, Copy)]
 struct Exposed {
@@ -20,14 +20,14 @@ struct Exposed {
 
 // Key: two untouched lines and their coupled rank, then the spectator
 // remaining after one line has been removed from the opposite pair.
-type OpenPairs = HashMap<[usize; 4], Vec<Exposed>>;
+type OpenPairs = FastMap<[usize; 4], Vec<Exposed>>;
 
 #[derive(Default)]
 struct Channels {
     particle: OpenPairs,
     hole: OpenPairs,
-    doubles: HashMap<Double, usize>,
-    singles: HashMap<Single, usize>,
+    doubles: FastMap<Double, usize>,
+    singles: FastMap<Single, usize>,
 }
 
 impl Channels {
@@ -109,6 +109,7 @@ impl Deexcitation<'_, '_> {
         parents: Parents<'_>,
         holes: bool,
         bare_v: bool,
+        mut w6_cache: Option<&mut FastMap<u64, f64>>,
         emit: &mut impl FnMut(usize, f64),
     ) {
         let v = self.hbar;
@@ -119,6 +120,9 @@ impl Deexcitation<'_, '_> {
         let (i, c) = (h.spectator, p.spectator);
         let (ji, jc) = (v.cs.orbs[i].j, v.cs.orbs[c].j);
         let (jp, bh) = (p.j as f64, h.j as f64);
+        let ji2 = (2.0 * ji).round() as u8;
+        let jc2 = (2.0 * jc).round() as u8;
+        let s2 = (2.0 * s).round() as u8;
         for &Exposed { orbital: e, pair_rank, value, index } in row {
             let a = pair_rank as f64;
             let je = v.cs.orbs[e].j;
@@ -134,12 +138,25 @@ impl Deexcitation<'_, '_> {
                 (true, true) => -bare(v, p.j, [i, e, p.p, p.q]),
             };
             if g != 0. {
+                let w6 = match w6_cache.as_deref_mut() {
+                    Some(cache) => {
+                        let key = u64::from_le_bytes([
+                            ji2,
+                            (2.0 * je).round() as u8,
+                            p.j as u8,
+                            jc2,
+                            s2,
+                            pair_rank as u8,
+                            0,
+                            0,
+                        ]);
+                        *cache.entry(key).or_insert_with(|| wigner6j(ji, je, jp, jc, s, a))
+                    }
+                    None => wigner6j(ji, je, jp, jc, s, a),
+                };
                 // Embed the double as an operator on (pair, spectator i),
                 // then recouple ((ec)A i)S to ((ie)P c)S at the interaction.
-                let recouple = phase(2. * ji + je + jc + a)
-                    * hat(jp)
-                    * hat(a)
-                    * wigner6j(ji, je, jp, jc, s, a);
+                let recouple = phase(2. * ji + je + jc + a) * hat(jp) * hat(a) * w6;
                 // Transposing a rank-K unit tensor in the hole block
                 // contributes the reduced-matrix-element phase on each side.
                 let exchange = if holes { phase(s - t + a - bh) } else { 1. };
@@ -173,7 +190,14 @@ impl Deexcitation<'_, '_> {
         }
     }
 
-    fn visit(&self, p: &Triple, h: &Triple, bare_v: bool, mut emit: impl FnMut(usize, f64)) {
+    fn visit(
+        &self,
+        p: &Triple,
+        h: &Triple,
+        bare_v: bool,
+        mut w6_cache: Option<&mut FastMap<u64, f64>>,
+        mut emit: impl FnMut(usize, f64),
+    ) {
         let (s, t) = (0.5 * f64::from(p.j2), 0.5 * f64::from(h.j2));
         if self.k < (s - t).abs() || self.k > s + t {
             return;
@@ -183,8 +207,8 @@ impl Deexcitation<'_, '_> {
                 let parents = Parents { p: pp, h: hh, particle_j: s, hole_j: t };
                 let weight = pp.weight * hh.weight;
                 let mut add = |d, v| emit(d, weight * v);
-                self.substitutions(parents, false, bare_v, &mut add);
-                self.substitutions(parents, true, bare_v, &mut add);
+                self.substitutions(parents, false, bare_v, w6_cache.as_deref_mut(), &mut add);
+                self.substitutions(parents, true, bare_v, w6_cache.as_deref_mut(), &mut add);
                 if !bare_v {
                     self.scalar_vertices(parents, &mut add);
                 }
@@ -202,17 +226,46 @@ impl Deexcitation<'_, '_> {
         rhs: &mut [f64],
     ) {
         if coefficient != 0. {
-            self.visit(p, h, false, |d, w| rhs[d] += coefficient * w);
+            self.visit(p, h, false, None, |d, w| rhs[d] += coefficient * w);
+        }
+    }
+
+    /// Cached variant of [`Self::scatter`] reusing a caller-owned `wigner6j` cache.
+    pub(in crate::dcb::cc) fn scatter_cached(
+        &self,
+        p: &Triple,
+        h: &Triple,
+        coefficient: f64,
+        rhs: &mut [f64],
+        w6_cache: &mut FastMap<u64, f64>,
+    ) {
+        if coefficient != 0. {
+            self.visit(p, h, false, Some(w6_cache), |d, w| rhs[d] += coefficient * w);
         }
     }
 }
 
 impl<'h, 'a> Deexcitation<'h, 'a> {
     pub(in crate::dcb::cc) fn new(h: &'h RadialHBar<'a>, b: &Basis) -> Self {
+        Self::new_filtered(h, b, true, |_| true)
+    }
+
+    /// Build a deexcitation map retaining only `singles` (when `include_singles`) and
+    /// `doubles` matching `keep_double` (used for exact downstream projection filtering).
+    pub(in crate::dcb::cc) fn new_filtered(
+        h: &'h RadialHBar<'a>,
+        b: &Basis,
+        include_singles: bool,
+        keep_double: impl Fn(&Double) -> bool,
+    ) -> Self {
         let mut channels = Channels::default();
-        channels.singles.extend(b.singles.iter().copied().zip(0..));
+        if include_singles {
+            channels.singles.extend(b.singles.iter().copied().zip(0..));
+        }
         for (index, &d) in b.doubles.iter().enumerate() {
-            channels.insert(h, d, b.singles.len() + index);
+            if keep_double(&d) {
+                channels.insert(h, d, b.singles.len() + index);
+            }
         }
         Self { hbar: h, channels, k: b.k as f64 }
     }
@@ -233,7 +286,7 @@ impl<'h, 'a> LeftMoments<'h, 'a> {
 
     pub(in crate::dcb::cc) fn value(&self, p: &Triple, h: &Triple) -> f64 {
         let mut value = 0.;
-        self.projector.visit(p, h, false, |d, w| value += self.amplitudes[d] * w);
+        self.projector.visit(p, h, false, None, |d, w| value += self.amplitudes[d] * w);
         value
     }
 }
@@ -253,7 +306,7 @@ impl<'h, 'a> GroundMoments<'h, 'a> {
 
     pub(in crate::dcb::cc) fn value(&self, p: &Triple, h: &Triple) -> f64 {
         let mut value = 0.;
-        self.0.projector.visit(p, h, true, |d, w| value += self.0.amplitudes[d] * w);
+        self.0.projector.visit(p, h, true, None, |d, w| value += self.0.amplitudes[d] * w);
         value
     }
 }

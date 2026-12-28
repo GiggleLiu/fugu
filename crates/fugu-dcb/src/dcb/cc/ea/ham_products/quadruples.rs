@@ -5,10 +5,10 @@
 //! contractions across the six `(particles, holes)` topologies for all three
 //! open orientations (`FIELD`, `LEFT`, and `RIGHT`).
 
+use crate::dcb::cc::dea::FastMap as HashMap;
 use colmat::Mat;
 #[cfg(not(target_arch = "wasm32"))]
 use rayon::prelude::*;
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use super::{EaHRows, Row, FIELD, H, LEFT, RIGHT};
@@ -496,7 +496,7 @@ fn run_t1(
     match out {
         FIELD => {
             let mut r_map: HashMap<(usize, usize, usize, usize), f64> =
-                HashMap::with_capacity(r_rows.len());
+                HashMap::with_capacity_and_hasher(r_rows.len(), Default::default());
             for r in r_rows {
                 r_map.insert((r.a, r.b, r.jp, r.i), r.w);
             }
@@ -510,7 +510,7 @@ fn run_t1(
                 return;
             }
             let mut h_map: HashMap<(usize, usize, usize, usize, usize, usize), f64> =
-                HashMap::with_capacity(h_rows.len());
+                HashMap::with_capacity_and_hasher(h_rows.len(), Default::default());
             for h in h_rows {
                 h_map.insert((h.a, h.b, h.jp, h.i, h.j, h.jh), h.w);
             }
@@ -525,7 +525,7 @@ fn run_t1(
         }
         LEFT => {
             let mut h_map: HashMap<(usize, usize, usize, usize, usize, usize), f64> =
-                HashMap::with_capacity(h_rows.len());
+                HashMap::with_capacity_and_hasher(h_rows.len(), Default::default());
             for h in h_rows {
                 h_map.insert((h.a, h.b, h.jp, h.i, h.j, h.jh), h.w);
             }
@@ -542,7 +542,7 @@ fn run_t1(
                 return;
             }
             let mut r_map: HashMap<(usize, usize, usize, usize), f64> =
-                HashMap::with_capacity(r_rows.len());
+                HashMap::with_capacity_and_hasher(r_rows.len(), Default::default());
             for r in r_rows {
                 r_map.insert((r.a, r.b, r.jp, r.i), r.w);
             }
@@ -554,7 +554,7 @@ fn run_t1(
         }
         RIGHT => {
             let mut h_map: HashMap<(usize, usize, usize, usize, usize, usize), f64> =
-                HashMap::with_capacity(h_rows.len());
+                HashMap::with_capacity_and_hasher(h_rows.len(), Default::default());
             for h in h_rows {
                 h_map.insert((h.a, h.b, h.jp, h.i, h.j, h.jh), h.w);
             }
@@ -571,7 +571,7 @@ fn run_t1(
                 return;
             }
             let mut l_map: HashMap<(usize, usize, usize, usize), f64> =
-                HashMap::with_capacity(l_rows.len());
+                HashMap::with_capacity_and_hasher(l_rows.len(), Default::default());
             for l in l_rows {
                 l_map.insert((l.a, l.b, l.jp, l.i), l.w);
             }
@@ -614,11 +614,12 @@ fn run_t2(
     // Key: (p4, p5, jp) -> R rows? Better: (h6, h3) -> M_hh
     match out {
         FIELD => {
-            let mut r_by_pair: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+            let mut r_by_pair: HashMap<(usize, usize, usize), Vec<(usize, f64)>> =
+                HashMap::default();
             for r in r_rows {
                 r_by_pair.entry((r.a, r.b, r.jp)).or_default().push((r.i, r.w));
             }
-            let mut m_hh: HashMap<(usize, usize), f64> = HashMap::new();
+            let mut m_hh: HashMap<(usize, usize), f64> = HashMap::default();
             for l in l_rows {
                 let Some(rs) = r_by_pair.get(&(l.a, l.b, l.jp)) else { continue };
                 let p = l.jp as f64;
@@ -636,7 +637,7 @@ fn run_t2(
                 return;
             }
             // Contract M_hh(h6, h3) with H(p0,p1,jh; h2,h3) -> hx(p0,p1,jh; h2,h6)
-            let mut f6_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::new();
+            let mut f6_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::default();
             let j2_u8 = |j: f64| (2.0 * j).round() as u8;
             for x in x_rows {
                 let Some(hs) = h_by_p.get(&(x.a, x.b, x.jp)) else { continue };
@@ -668,8 +669,8 @@ fn run_t2(
         }
         LEFT | RIGHT => {
             // Contract H(p0,p1,jh; h2,h3) with X(p0,p1,jh; h2,h6, jxh) -> m_hh_x(h6, h3)
-            let mut m_hh_x: HashMap<(usize, usize), f64> = HashMap::new();
-            let mut f6_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::new();
+            let mut m_hh_x: HashMap<(usize, usize), f64> = HashMap::default();
+            let mut f6_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::default();
             let j2_u8 = |j: f64| (2.0 * j).round() as u8;
             for x in x_rows {
                 let Some(hs) = h_by_p.get(&(x.a, x.b, x.jp)) else { continue };
@@ -700,7 +701,7 @@ fn run_t2(
             }
             if out == LEFT {
                 let mut r_by_pair: HashMap<(usize, usize, usize), Vec<(usize, f64)>> =
-                    HashMap::new();
+                    HashMap::default();
                 for r in r_rows {
                     r_by_pair.entry((r.a, r.b, r.jp)).or_default().push((r.i, r.w));
                 }
@@ -718,7 +719,7 @@ fn run_t2(
                 }
             } else {
                 let mut l_by_pair: HashMap<(usize, usize, usize), Vec<(usize, f64)>> =
-                    HashMap::new();
+                    HashMap::default();
                 for l in l_rows {
                     l_by_pair.entry((l.a, l.b, l.jp)).or_default().push((l.i, l.w));
                 }
@@ -766,13 +767,13 @@ fn run_t3(
     let kf = k_val as f64;
     let js = info.js;
     // Key `(h2, h3, jh, h6)` -> `m_hr = sum_{p0<=p1} H * R`
-    let mut r_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+    let mut r_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
     for r in r_rows {
         r_by_p.entry((r.a, r.b, r.jp)).or_default().push((r.i, r.w));
     }
     match out {
         FIELD => {
-            let mut m_hr: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut m_hr: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for h in h_rows {
                 let Some(rs) = r_by_p.get(&(h.a, h.b, h.jp)) else { continue };
                 let mult = intact_mult(h.a, h.b);
@@ -783,7 +784,7 @@ fn run_t3(
             if m_hr.is_empty() {
                 return;
             }
-            let mut l_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+            let mut l_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
             for l in l_rows {
                 l_by_p.entry((l.a, l.b, l.jp)).or_default().push((l.i, l.w));
             }
@@ -801,7 +802,7 @@ fn run_t3(
             }
         }
         LEFT => {
-            let mut m_hr: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut m_hr: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for h in h_rows {
                 let Some(rs) = r_by_p.get(&(h.a, h.b, h.jp)) else { continue };
                 let mult = intact_mult(h.a, h.b);
@@ -833,12 +834,12 @@ fn run_t3(
             }
         }
         RIGHT => {
-            let mut l_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+            let mut l_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
             for l in l_rows {
                 l_by_p.entry((l.a, l.b, l.jp)).or_default().push((l.i, l.w));
             }
             // Contract L and X over (p4, p5, JL) -> m_lx(h2, h3, JH, h6)
-            let mut m_lx: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut m_lx: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for x in x_rows {
                 let Some(ls) = l_by_p.get(&(x.a, x.b, x.jp)) else { continue };
                 let jl = x.jp as f64;
@@ -937,11 +938,11 @@ fn run_t4(
     let js = info.js;
     // Collect v_h(h2) for h2 with j[h2] == jk
     let build_vh = || -> HashMap<usize, f64> {
-        let mut r_by_ph: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+        let mut r_by_ph: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
         for r in r_rows {
             *r_by_ph.entry((r.a, r.b, r.jp, r.i)).or_default() += r.w;
         }
-        let mut v_h: HashMap<usize, f64> = HashMap::new();
+        let mut v_h: HashMap<usize, f64> = HashMap::default();
         for h in h_rows {
             let hlegs = pair_legs(h.i, h.j, h.jh, h.w, js);
             let cnt = pair_leg_count(h.i, h.j);
@@ -965,7 +966,7 @@ fn run_t4(
             if v_h.is_empty() {
                 return;
             }
-            let mut l_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+            let mut l_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
             for l in l_rows {
                 l_by_p.entry((l.a, l.b, l.jp)).or_default().push((l.i, l.w));
             }
@@ -1020,11 +1021,11 @@ fn run_t4(
             }
         }
         RIGHT => {
-            let mut l_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+            let mut l_by_p: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
             for l in l_rows {
                 l_by_p.entry((l.a, l.b, l.jp)).or_default().push((l.i, l.w));
             }
-            let mut u_h: HashMap<usize, f64> = HashMap::new();
+            let mut u_h: HashMap<usize, f64> = HashMap::default();
             for x in x_rows {
                 let Some(ls) = l_by_p.get(&(x.a, x.b, x.jp)) else { continue };
                 let jl = x.jp as f64;
@@ -1048,7 +1049,7 @@ fn run_t4(
             if u_h.is_empty() {
                 return;
             }
-            let mut h_by_ph: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut h_by_ph: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for h in h_rows {
                 let hlegs = pair_legs(h.i, h.j, h.jh, h.w, js);
                 let cnt = pair_leg_count(h.i, h.j);
@@ -1131,7 +1132,7 @@ fn run_t5(
     // Key `(p5, h6, x)` -> Vec<(p_id, w_rec)>
     let recouple_ea =
         |entries: &[EaEntry], jtot: f64| -> HashMap<(usize, usize, usize), Vec<(usize, f64)>> {
-            let mut map: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+            let mut map: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
             for e in entries {
                 let legs = pair_legs(e.a, e.b, e.jp, e.w, js);
                 let cnt = pair_leg_count(e.a, e.b);
@@ -1183,7 +1184,7 @@ fn run_t5(
             if !any_m {
                 return;
             }
-            let mut t5_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::new();
+            let mut t5_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::default();
             // Key H by (h2, h3, jh, p0) -> Vec<(p1, hw)>
             for x in x_rows {
                 let jhf = x.jh as f64;
@@ -1222,7 +1223,7 @@ fn run_t5(
             // Contract H with X over (h2, h3, jh, p0) -> m_pp_x(p4, p1)
             let mut m_pp_x = vec![0.0_f64; nv * nv];
             let mut any_m = false;
-            let mut t5_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::new();
+            let mut t5_cache: HashMap<(u8, u8, u8, u8, u8), f64> = HashMap::default();
             for x in x_rows {
                 let jhf = x.jh as f64;
                 let jpf = x.jp as f64;
@@ -1346,7 +1347,7 @@ fn run_t5(
 // Transform ((p0,h2)_q, (p4,h6)_r)_K <-> ((p0,p4)_Jp, (h2,h6)_Jh)_K via 9j!
 fn build_h_ph(h_rows: &[DoubleEntry], info: &OrbInfo<'_>) -> PhMatLookup {
     let js = info.js;
-    let mut map: PhMatLookup = HashMap::new();
+    let mut map: PhMatLookup = HashMap::default();
     for h in h_rows {
         let plegs = pair_legs(h.a, h.b, h.jp, h.w, js);
         let pcnt = pair_leg_count(h.a, h.b);
@@ -1376,7 +1377,8 @@ fn build_h_ph(h_rows: &[DoubleEntry], info: &OrbInfo<'_>) -> PhMatLookup {
     // Deduplicate (p1, h3) entries
     for inner in map.values_mut() {
         for vec in inner.values_mut() {
-            let mut acc: HashMap<(usize, usize), f64> = HashMap::with_capacity(vec.len());
+            let mut acc: HashMap<(usize, usize), f64> =
+                HashMap::with_capacity_and_hasher(vec.len(), Default::default());
             for (p1, h3, v) in vec.drain(..) {
                 *acc.entry((p1, h3)).or_default() += v;
             }
@@ -1388,7 +1390,7 @@ fn build_h_ph(h_rows: &[DoubleEntry], info: &OrbInfo<'_>) -> PhMatLookup {
 
 fn build_ea_ph(entries: &[EaEntry], jtot: f64, info: &OrbInfo<'_>) -> PhVecLookup {
     let js = info.js;
-    let mut map: PhVecLookup = HashMap::new();
+    let mut map: PhVecLookup = HashMap::default();
     for e in entries {
         let plegs = pair_legs(e.a, e.b, e.jp, e.w, js);
         let pcnt = pair_leg_count(e.a, e.b);
@@ -1409,7 +1411,8 @@ fn build_ea_ph(entries: &[EaEntry], jtot: f64, info: &OrbInfo<'_>) -> PhVecLooku
     }
     for inner in map.values_mut() {
         for vec in inner.values_mut() {
-            let mut acc: HashMap<usize, f64> = HashMap::with_capacity(vec.len());
+            let mut acc: HashMap<usize, f64> =
+                HashMap::with_capacity_and_hasher(vec.len(), Default::default());
             for (pd, v) in vec.drain(..) {
                 *acc.entry(pd).or_default() += v;
             }
@@ -1491,7 +1494,7 @@ fn run_t6_gemm(
         par_of[x_rows[0].a] ^ par_of[x_rows[0].b] ^ par_of[x_rows[0].i] ^ par_of[x_rows[0].j];
 
     // Precompute `t6_ph_overlap(q, r, virt_j[p5], k, jb, jk)` for all `(q, r, p5_pos)`.
-    let mut t6_w6: HashMap<(u16, u16, u8), f64> = HashMap::new();
+    let mut t6_w6: HashMap<(u16, u16, u8), f64> = HashMap::default();
     let t6_col_scale = |t6_w6: &mut HashMap<(u16, u16, u8), f64>, q: usize, r: usize| -> Vec<f64> {
         let (qf, rf) = (q as f64, r as f64);
         cache
@@ -1552,7 +1555,7 @@ fn run_t6_gemm(
             if !any_g {
                 return;
             }
-            let mut w9_cache: HashMap<u64, f64> = HashMap::new();
+            let mut w9_cache: HashMap<u64, f64> = HashMap::default();
             for x in x_rows {
                 let plegs = pair_legs(x.a, x.b, x.jp, x.w, js);
                 let pcnt = pair_leg_count(x.a, x.b);
@@ -1608,7 +1611,7 @@ fn run_t6_gemm(
             let w_mats = build_w_mats(&r_mats);
             let mut x_mats: Vec<Option<Mat<f64>>> = vec![None; q_len * q_len * 2];
             let mut any_x = false;
-            let mut w9_cache: HashMap<u64, f64> = HashMap::new();
+            let mut w9_cache: HashMap<u64, f64> = HashMap::default();
             for x in x_rows {
                 let plegs = pair_legs(x.a, x.b, x.jp, x.w, js);
                 let pcnt = pair_leg_count(x.a, x.b);
@@ -1689,7 +1692,7 @@ fn run_t6_gemm(
                     }
                 }
             }
-            let mut ea_w6: HashMap<(u8, u8, u8, u16, u16), f64> = HashMap::new();
+            let mut ea_w6: HashMap<(u8, u8, u8, u16, u16), f64> = HashMap::default();
             for l in l_rows {
                 let plegs = pair_legs(l.a, l.b, l.jp, l.w, js);
                 let pcnt = pair_leg_count(l.a, l.b);
@@ -1723,7 +1726,7 @@ fn run_t6_gemm(
             let l_mats = build_ea_ph_mats(l_rows, info.jb, cache, q_len);
             let mut x_mats: Vec<Option<Mat<f64>>> = vec![None; q_len * q_len * 2];
             let mut any_x = false;
-            let mut w9_cache: HashMap<u64, f64> = HashMap::new();
+            let mut w9_cache: HashMap<u64, f64> = HashMap::default();
             for x in x_rows {
                 let plegs = pair_legs(x.a, x.b, x.jp, x.w, js);
                 let pcnt = pair_leg_count(x.a, x.b);
@@ -1816,7 +1819,7 @@ fn run_t6_gemm(
                     }
                 }
             }
-            let mut ea_w6: HashMap<(u8, u8, u8, u16, u16), f64> = HashMap::new();
+            let mut ea_w6: HashMap<(u8, u8, u8, u16, u16), f64> = HashMap::default();
             for r in r_rows {
                 let plegs = pair_legs(r.a, r.b, r.jp, r.w, js);
                 let pcnt = pair_leg_count(r.a, r.b);
@@ -1876,12 +1879,12 @@ fn run_t6(
         FIELD => {
             let r_ph = build_ea_ph(r_rows, info.jk, info);
             // Build W_ph[q][(p0, h2)] -> Vec<(p5, val)>
-            let mut w_ph: PhVecLookup = HashMap::new();
+            let mut w_ph: PhVecLookup = HashMap::default();
             for (&q, h_q) in &h_ph {
                 let Some(r_q) = r_ph.get(&q) else { continue };
                 let w_q = w_ph.entry(q).or_default();
                 for (&(p0, h2), h_list) in h_q {
-                    let mut acc: HashMap<usize, f64> = HashMap::new();
+                    let mut acc: HashMap<usize, f64> = HashMap::default();
                     for &(p1, h3, hv) in h_list {
                         let Some(r_list) = r_q.get(&(p1, h3)) else { continue };
                         for &(p5, rv) in r_list {
@@ -1899,7 +1902,7 @@ fn run_t6(
                 return;
             }
             // Group L_ph by p5: l_by_p5[p5] -> Vec<(r, p4, h6, lv)>
-            let mut l_by_p5: HashMap<usize, Vec<(usize, usize, usize, f64)>> = HashMap::new();
+            let mut l_by_p5: HashMap<usize, Vec<(usize, usize, usize, f64)>> = HashMap::default();
             for (&r, l_r) in &l_ph {
                 for (&(p4, h6), l_list) in l_r {
                     for &(p5, lv) in l_list {
@@ -1909,7 +1912,7 @@ fn run_t6(
             }
             // Contract W_ph and L_ph over p5 -> g_ph[(p0, h2, p4, h6)] -> Vec<(q, r, val)>
             let x_par = par[x_rows[0].a] ^ par[x_rows[0].b] ^ par[x_rows[0].i] ^ par[x_rows[0].j];
-            let mut g_ph: Ph4Lookup = HashMap::new();
+            let mut g_ph: Ph4Lookup = HashMap::default();
             for (&q, w_q) in &w_ph {
                 let qf = q as f64;
                 for (&(p0, h2), w_list) in w_q {
@@ -1964,7 +1967,7 @@ fn run_t6(
         }
         LEFT | RIGHT => {
             // Transform X -> x_ph[(p0, h2, p4, h6)] -> Vec<(q, r, val)>
-            let mut x_ph: Ph4Lookup = HashMap::new();
+            let mut x_ph: Ph4Lookup = HashMap::default();
             for x in x_rows {
                 let plegs = pair_legs(x.a, x.b, x.jp, x.w, js);
                 let pcnt = pair_leg_count(x.a, x.b);
@@ -2008,12 +2011,12 @@ fn run_t6(
             }
             if out == LEFT {
                 let r_ph = build_ea_ph(r_rows, info.jk, info);
-                let mut w_ph: PhVecLookup = HashMap::new();
+                let mut w_ph: PhVecLookup = HashMap::default();
                 for (&q, h_q) in &h_ph {
                     let Some(r_q) = r_ph.get(&q) else { continue };
                     let w_q = w_ph.entry(q).or_default();
                     for (&(p0, h2), h_list) in h_q {
-                        let mut acc: HashMap<usize, f64> = HashMap::new();
+                        let mut acc: HashMap<usize, f64> = HashMap::default();
                         for &(p1, h3, hv) in h_list {
                             let Some(r_list) = r_q.get(&(p1, h3)) else { continue };
                             for &(p5, rv) in r_list {
@@ -2027,7 +2030,7 @@ fn run_t6(
                         }
                     }
                 }
-                let mut g_l: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+                let mut g_l: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
                 for (&(p0, h2, p4, h6), qr_map) in &x_ph {
                     for (&(q, r), &xv) in qr_map {
                         let Some(w_list) = w_ph.get(&q).and_then(|m| m.get(&(p0, h2))) else {
@@ -2062,7 +2065,8 @@ fn run_t6(
                 }
             } else {
                 // RIGHT: contract x_ph with l_ph over (p4, h6) -> w_adj[q][(p0, h2, p5)]
-                let mut w_adj: HashMap<usize, HashMap<(usize, usize, usize), f64>> = HashMap::new();
+                let mut w_adj: HashMap<usize, HashMap<(usize, usize, usize), f64>> =
+                    HashMap::default();
                 for (&(p0, h2, p4, h6), qr_map) in &x_ph {
                     for (&(q, r), &xv) in qr_map {
                         let Some(l_list) = l_ph.get(&r).and_then(|m| m.get(&(p4, h6))) else {
@@ -2080,7 +2084,7 @@ fn run_t6(
                     }
                 }
                 // Contract w_adj with h_ph over (p0, h2) -> g_r[(q, p1, h3, p5)]
-                let mut g_r: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+                let mut g_r: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
                 for (&q, w_q) in &w_adj {
                     let Some(h_q) = h_ph.get(&q) else { continue };
                     for (&(p0, h2, p5), &wv) in w_q {
