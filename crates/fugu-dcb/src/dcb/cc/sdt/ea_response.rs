@@ -209,7 +209,7 @@ fn flatten_bra_t3_peels(h: &RadialHBar<'_>, bra: &EaSdtHamiltonian<'_>) -> BraPe
 /// inactive hole pairs. When `!active.is_full_virt`, enumerates all hole pairs and all particle
 /// triples with `>= 1` orbital in `active.active_virt_ids` (exact for `Hbar_{3,3}` and `D'_{3,3}`
 /// couplings to a bra in `V_3^3`, which destroy at most 2 particles).
-pub(super) struct InactiveEa3p2h {
+pub(in crate::dcb::cc) struct InactiveEa3p2h {
     pub(super) particles: Arc<Vec<Triple>>,
     p_parity: Vec<u8>,
     p_is_active: Vec<bool>,
@@ -995,7 +995,7 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
         self.apply_drive_with_precomp_and_plan(x, right, None, plan, ket_cache)
     }
 
-    pub(super) fn apply_drive_with_precomp_and_plan(
+    pub(in crate::dcb::cc) fn apply_drive_with_precomp_and_plan(
         &self,
         x: &[f64],
         right: &[f64],
@@ -5353,19 +5353,7 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
             }
             acc
         };
-        #[cfg(not(target_arch = "wasm32"))]
-        let pph_ket: Vec<f64> =
-            nz_by_p.par_iter().enumerate().fold(|| vec![0.0_f64; pph_len], eval_pph_p).reduce(
-                || vec![0.0_f64; pph_len],
-                |mut a, b| {
-                    for (u, v) in a.iter_mut().zip(b) {
-                        *u += v;
-                    }
-                    a
-                },
-            );
-        #[cfg(target_arch = "wasm32")]
-        let pph_ket: Vec<f64> = nz_by_p.iter().enumerate().fold(vec![0.0_f64; pph_len], eval_pph_p);
+        let pph_ket = fold_bounded_scratch(pph_len, &nz_by_p, eval_pph_p);
 
         // (d) PHH 3-body sub-term: sparse g/t2 tables + flat phh_ket array.
         let mut r_pos_needed = vec![false; nv];
@@ -5486,19 +5474,7 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
             }
             acc
         };
-        #[cfg(not(target_arch = "wasm32"))]
-        let phh_ket: Vec<f64> =
-            nz_by_p.par_iter().enumerate().fold(|| vec![0.0_f64; phh_len], eval_phh_p).reduce(
-                || vec![0.0_f64; phh_len],
-                |mut a, b| {
-                    for (u, v) in a.iter_mut().zip(b) {
-                        *u += v;
-                    }
-                    a
-                },
-            );
-        #[cfg(target_arch = "wasm32")]
-        let phh_ket: Vec<f64> = nz_by_p.iter().enumerate().fold(vec![0.0_f64; phh_len], eval_phh_p);
+        let phh_ket = fold_bounded_scratch(phh_len, &nz_by_p, eval_phh_p);
 
         // Parallel zero-HashMap bra gather loop.
         let bra_eval = |st: &super::basis::Ea3p2hState| -> f64 {
@@ -5831,23 +5807,6 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
         let w9_bra_by_kph: Vec<Vec<f64>> = (0..n_kph)
             .map(|kph| build_w9_ph_table(&bra_flat.p_ang_list, &bra_flat.h_ang_list, kph))
             .collect();
-        // Compact nonzero `(kph, j0_slot, c9)` lists per `(pa_id, ha_id)` for fast `bra_eval`.
-        let n_bra_pa = bra_flat.p_ang_list.len();
-        let mut w9_bra_nz: Vec<Vec<(u8, u8, f64)>> = vec![Vec::new(); n_bra_pa * n_act_ha];
-        for (kph, w9_k) in w9_bra_by_kph.iter().enumerate() {
-            for pa_id in 0..n_bra_pa {
-                for ha_id in 0..n_act_ha {
-                    let base = (pa_id * n_act_ha + ha_id) * n_j0_slots;
-                    let slot = &mut w9_bra_nz[pa_id * n_act_ha + ha_id];
-                    for j0_slot in 0..n_j0_slots {
-                        let c9 = w9_k[base + j0_slot];
-                        if c9 != 0.0 {
-                            slot.push((kph as u8, j0_slot as u8, c9));
-                        }
-                    }
-                }
-            }
-        }
         let w9_ket_by_kph: Vec<Vec<f64>> = (0..n_kph)
             .map(|kph| build_w9_ph_table(ket_p_ang, &inact_flat.h_ang_list, kph))
             .collect();
@@ -11372,7 +11331,7 @@ fn add_n_m_x3_for(
         for (r_i, &(pp_p, pp_q)) in grp.row_list.iter().enumerate() {
             for (c_i, &(c, jic)) in col_list.iter().enumerate() {
                 let v = res[(r_i, c_i)];
-                if v.abs() >= 1e-18 {
+                if v != 0.0 {
                     out.push(((pp_j, pp_p, pp_q, jic, hi_spec, c), v));
                 }
             }
@@ -11450,7 +11409,7 @@ fn add_n_m_x3_for(
         for (r_i, &(hh_p, hh_q)) in grp.row_list.iter().enumerate() {
             for (c_i, &(kh, jek)) in col_list.iter().enumerate() {
                 let v = res[(r_i, c_i)];
-                if v.abs() >= 1e-18 {
+                if v != 0.0 {
                     out.push(((hh_j, hh_p, hh_q, jek, pc_spec, kh), v));
                 }
             }
@@ -12110,7 +12069,7 @@ fn build_kernels_r_for(
 
 /// Precomputed field-only (`X`-dependent, state-independent) intermediates shared across
 /// all `EA-EOM-CCSDT` states evaluated against one `EaSdtCoreFieldResponse`.
-pub(super) struct CoreFieldPrecomp {
+pub(in crate::dcb::cc) struct CoreFieldPrecomp {
     x2_ph: HashMap<PhKey, f64>,
     df_ov: HashMap<(usize, usize), f64>,
     df_1b: (HashMap<(usize, usize), f64>, HashMap<(usize, usize), f64>),
@@ -12125,7 +12084,11 @@ pub(super) struct CoreFieldPrecomp {
 }
 
 impl CoreFieldPrecomp {
-    pub(super) fn new(core: &SdtSector<'_>, x: &[f64], plan: Option<&SdtSectorPlan>) -> Self {
+    pub(in crate::dcb::cc) fn new(
+        core: &SdtSector<'_>,
+        x: &[f64],
+        plan: Option<&SdtSectorPlan>,
+    ) -> Self {
         let n_s = core.sd.basis.singles.len();
         let n_sd = core.sd_dim();
         let (x_sd, x3) = x.split_at(n_sd);
@@ -12287,27 +12250,81 @@ impl EaSdtCoreFieldResponse {
     }
 }
 
+/// Shared `Sync` cache of inactive `3p2h` complements keyed by EA channel `kappa`.
+pub(in crate::dcb::cc) type EaInactCache = Arc<std::sync::Mutex<FastMap<i32, Arc<InactiveEa3p2h>>>>;
+
+/// Bounds peak scratch memory across Rayon fold partitions when accumulating dense intermediates.
+fn fold_bounded_scratch(
+    len: usize,
+    nz_by_p: &[Vec<(usize, f64)>],
+    eval: impl Fn(Vec<f64>, (usize, &Vec<(usize, f64)>)) -> Vec<f64> + Sync,
+) -> Vec<f64> {
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        const MAX_TERM3_SCRATCH_BYTES: usize = 32 * 1024 * 1024;
+        let active: Vec<(usize, &Vec<(usize, f64)>)> =
+            nz_by_p.iter().enumerate().filter(|(_, nz)| !nz.is_empty()).collect();
+        let buf_bytes = len.saturating_mul(std::mem::size_of::<f64>());
+        let max_parts = MAX_TERM3_SCRATCH_BYTES
+            .checked_div(buf_bytes)
+            .unwrap_or(1)
+            .min(rayon::current_num_threads())
+            .min(active.len());
+        if max_parts <= 1 {
+            return active.into_iter().fold(vec![0.0_f64; len], eval);
+        }
+        let chunk_size = active.len().div_ceil(max_parts);
+        let mut partials: Vec<Vec<f64>> = active
+            .par_chunks(chunk_size)
+            .map(|ch| ch.iter().fold(vec![0.0_f64; len], |acc, &item| eval(acc, item)))
+            .collect();
+        let mut total = partials.pop().unwrap_or_else(|| vec![0.0_f64; len]);
+        for part in partials {
+            for (u, v) in total.iter_mut().zip(part) {
+                *u += v;
+            }
+        }
+        total
+    }
+    #[cfg(target_arch = "wasm32")]
+    {
+        nz_by_p.iter().enumerate().fold(vec![0.0_f64; len], eval)
+    }
+}
+
 /// Core contribution to an on-shell `EA-EOM-CCSDT` transition (`v -> w`).
 pub(in crate::dcb::cc) struct EaSdtTransitionResponse<'s, 'a> {
     sector: &'s SdtSector<'a>,
     drive: Vec<f64>,
     vertices: Arc<EaHRows>,
-    inact_cache: std::cell::RefCell<FastMap<i32, Arc<InactiveEa3p2h>>>,
+    inact_cache: EaInactCache,
 }
 
 impl<'s, 'a> EaSdtTransitionResponse<'s, 'a> {
+    #[cfg(test)]
     pub(in crate::dcb::cc) fn new(
         scalar_sd: &Sector<'a>,
         sector: &'s SdtSector<'a>,
         reduced: &[f64],
         vertices: Arc<EaHRows>,
     ) -> Self {
-        Self {
+        Self::new_with_cache(
+            scalar_sd,
             sector,
-            drive: core_drive_sdt(scalar_sd, sector, reduced),
+            reduced,
             vertices,
-            inact_cache: std::cell::RefCell::new(FastMap::default()),
-        }
+            Arc::new(std::sync::Mutex::new(FastMap::default())),
+        )
+    }
+
+    pub(in crate::dcb::cc) fn new_with_cache(
+        scalar_sd: &Sector<'a>,
+        sector: &'s SdtSector<'a>,
+        reduced: &[f64],
+        vertices: Arc<EaHRows>,
+        inact_cache: EaInactCache,
+    ) -> Self {
+        Self { sector, drive: core_drive_sdt(scalar_sd, sector, reduced), vertices, inact_cache }
     }
 
     pub(in crate::dcb::cc) fn build_sector_plan(&self) -> Option<SdtSectorPlan> {
@@ -12371,7 +12388,7 @@ impl<'s, 'a> EaSdtTransitionResponse<'s, 'a> {
         let inact_q3 = if bra.t3_basis.is_empty() {
             Arc::new(InactiveEa3p2h::empty())
         } else {
-            let mut cache = self.inact_cache.borrow_mut();
+            let mut cache = self.inact_cache.lock().unwrap_or_else(|e| e.into_inner());
             Arc::clone(cache.entry(bra.ea_sd.kappa).or_insert_with(|| {
                 Arc::new(InactiveEa3p2h::new(
                     self.sector.hbar().cs,

@@ -400,9 +400,13 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         let n_g1 = self.ground.ea_sd.singles.len();
         let n_g_sd = self.ground.sd_dim();
         let directions = if omega == 0.0 { 1 } else { 2 };
-        let pre_plus = (!self.channels.is_empty())
+        let needs_core_precomp = !self.channels.is_empty()
+            && (!self.odd.t3_basis.is_empty()
+                || !self.ground.t3_basis.is_empty()
+                || self.channels.iter().any(|c| !c.sector.t3_basis.is_empty()));
+        let pre_plus = needs_core_precomp
             .then(|| CoreFieldPrecomp::new(&self.odd, plus, self.odd_plan.as_ref()));
-        let pre_minus = (!self.channels.is_empty() && directions == 2)
+        let pre_minus = (needs_core_precomp && directions == 2)
             .then(|| CoreFieldPrecomp::new(&self.odd, minus, self.odd_plan.as_ref()));
         let pre_fields = [pre_plus.as_ref(), pre_minus.as_ref().or(pre_plus.as_ref())];
 

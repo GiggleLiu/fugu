@@ -17,9 +17,9 @@ use super::dispersion::{
 };
 use super::ea::{EaElectric, EaHRows, EaHamiltonian, EaRoot, EaTensor, EaTransitionResponse};
 use super::sdt::{
-    solve_ccsdt_core_with_active, ActiveTriplesSpace, EaKetDriveCache, EaSdtCoreFieldResponse,
-    EaSdtElectric, EaSdtHamiltonian, EaSdtTensor, EaSdtTransitionResponse, SdtSector,
-    SdtStateCoreDerivative,
+    solve_ccsdt_core_with_active, ActiveTriplesSpace, EaInactCache, EaKetDriveCache,
+    EaSdtCoreFieldResponse, EaSdtElectric, EaSdtHamiltonian, EaSdtTensor, EaSdtTransitionResponse,
+    SdtSector, SdtStateCoreDerivative,
 };
 use super::sector_2p2h::Sector;
 use super::tensor::triangle;
@@ -2155,11 +2155,19 @@ fn ea_properties_ccsdt(
         .filter(|_| cfg.include_relaxed_moments || cfg.include_polarizability)
         .map(|e| e.with_symmetry(1, 1))
         .transpose()?;
+    let shared_inact_cache: EaInactCache =
+        Arc::new(std::sync::Mutex::new(super::dea::FastMap::default()));
     let radiation = ops.radiation(cs).map(|op| {
         let response = match (&even, &vertices, &moment_sectors, &dipole_sector) {
             (Some(even), Some(rows), Some(mom), Some(odd)) => {
                 let field = if op.parity == 1 { odd } else { &mom[op.rank - 1] };
-                Some(EaSdtTransitionResponse::new(&even.sd, field, op.matrix, rows.clone()))
+                Some(EaSdtTransitionResponse::new_with_cache(
+                    &even.sd,
+                    field,
+                    op.matrix,
+                    rows.clone(),
+                    Arc::clone(&shared_inact_cache),
+                ))
             }
             _ => None,
         };
@@ -2291,6 +2299,7 @@ fn ea_properties_ccsdt(
         *kc = None;
     }
     drop(radiation);
+    drop(shared_inact_cache);
     drop(moment_sectors);
     if cfg.include_polarizability {
         if let (

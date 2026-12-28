@@ -2352,7 +2352,11 @@ impl<'a> SdtSector<'a> {
                 }
             }
         }
-        let df1b = self.shared.has_t3().then(|| self.build_df1b_plan());
+        let df1b = if self.shared.has_t3() && max_w_vvvv_cache_bytes > 0 {
+            self.build_df1b_plan(&act_v, &act_c, &core_act_v, &core_act_c, max_w_vvvv_cache_bytes)
+        } else {
+            None
+        };
         let _ = dwph;
         ActiveSdPlan {
             proj_i,
@@ -2367,7 +2371,14 @@ impl<'a> SdtSector<'a> {
         }
     }
 
-    fn build_df1b_plan(&self) -> Df1bPlan {
+    fn build_df1b_plan(
+        &self,
+        act_v: &[bool],
+        act_c: &[bool],
+        core_act_v: &[bool],
+        core_act_c: &[bool],
+        max_bytes: usize,
+    ) -> Option<Df1bPlan> {
         let h = &self.shared.hbar;
         let cs = h.cs;
         let nv = cs.virt_indices.len();
@@ -2375,12 +2386,20 @@ impl<'a> SdtSector<'a> {
         let kf = self.k as f64;
         let hk = hat(kf);
         let par = usize::from(self.parity);
+        let entry_bytes = std::mem::size_of::<(u32, u32, f64)>();
+        let map_entry_bytes = 32usize;
 
         let mut vv_pairs = Vec::new();
         let mut vv_flat = vec![u32::MAX; nv * nv];
         for (ap, &a) in cs.virt_indices.iter().enumerate() {
+            if !act_v[a] && !core_act_v[a] {
+                continue;
+            }
             let ja = cs.orbs[a].j;
             for (bp, &b) in cs.virt_indices.iter().enumerate() {
+                if !act_v[b] && !core_act_v[b] {
+                    continue;
+                }
                 let jb = cs.orbs[b].j;
                 if (cs.orbs[a].l + cs.orbs[b].l) % 2 == par && triangle(ja, jb, kf) {
                     vv_flat[ap * nv + bp] = vv_pairs.len() as u32;
@@ -2391,8 +2410,14 @@ impl<'a> SdtSector<'a> {
         let mut hh_pairs = Vec::new();
         let mut hh_flat = vec![u32::MAX; nc * nc];
         for (ip, &i) in cs.core_indices.iter().enumerate() {
+            if !act_c[i] && !core_act_c[i] {
+                continue;
+            }
             let ji = cs.orbs[i].j;
             for (jp, &j) in cs.core_indices.iter().enumerate() {
+                if !act_c[j] && !core_act_c[j] {
+                    continue;
+                }
                 let jj = cs.orbs[j].j;
                 if (cs.orbs[i].l + cs.orbs[j].l) % 2 == par && triangle(ji, jj, kf) {
                     hh_flat[ip * nc + jp] = hh_pairs.len() as u32;
@@ -2400,9 +2425,33 @@ impl<'a> SdtSector<'a> {
                 }
             }
         }
+        let mut used_bytes = vv_flat
+            .len()
+            .saturating_add(hh_flat.len())
+            .saturating_mul(std::mem::size_of::<u32>())
+            .saturating_add(
+                vv_pairs
+                    .len()
+                    .saturating_add(hh_pairs.len())
+                    .saturating_mul(std::mem::size_of::<(usize, usize)>()),
+            );
+        if used_bytes > max_bytes {
+            return None;
+        }
+        let finalize = |m: HashMap<(u32, u32), f64>| -> Vec<(u32, u32, f64)> {
+            let mut v: Vec<(u32, u32, f64)> = m
+                .into_iter()
+                .filter_map(|((id, sd), c)| (c != 0.0).then_some((id, sd, c)))
+                .collect();
+            v.sort_unstable_by_key(|&(id, sd, _)| (id, sd));
+            v
+        };
+        let within_budget = |committed: usize, map_len: usize| -> bool {
+            committed.saturating_add(map_len.saturating_mul(map_entry_bytes)) <= max_bytes
+        };
 
+        // Build and finalize each of the 4 term maps sequentially so at most one map is live.
         let mut vv_x1_map: HashMap<(u32, u32), f64> = HashMap::default();
-        let mut vv_x2_map: HashMap<(u32, u32), f64> = HashMap::default();
         for (vv_id, &(a, b)) in vv_pairs.iter().enumerate() {
             let (ja, jb) = (cs.orbs[a].j, cs.orbs[b].j);
             let vv_u = vv_id as u32;
@@ -2440,11 +2489,24 @@ impl<'a> SdtSector<'a> {
                     *vv_x1_map.entry((vv_u, si as u32)).or_insert(0.0) += coef;
                 }
             }
+            if !within_budget(used_bytes, vv_x1_map.len()) {
+                return None;
+            }
         }
+        let vv_x1_terms = finalize(vv_x1_map);
+        used_bytes = used_bytes.saturating_add(vv_x1_terms.len().saturating_mul(entry_bytes));
+        if used_bytes > max_bytes {
+            return None;
+        }
+
+        let mut vv_x2_map: HashMap<(u32, u32), f64> = HashMap::default();
         for (di, d) in self.sd.basis.doubles.iter().enumerate() {
             let p_legs = pair_legs(cs, d.a, d.b, d.jp);
             let np = pair_leg_count(d.a, d.b);
             for &(a, c, wp) in &p_legs[..np] {
+                if !act_v[a] && !core_act_v[a] {
+                    continue;
+                }
                 let ja = cs.orbs[a].j;
                 let ap = h.pos[a];
                 let jc = cs.orbs[c].j;
@@ -2463,10 +2525,17 @@ impl<'a> SdtSector<'a> {
                     }
                 }
             }
+            if !within_budget(used_bytes, vv_x2_map.len()) {
+                return None;
+            }
+        }
+        let vv_x2_terms = finalize(vv_x2_map);
+        used_bytes = used_bytes.saturating_add(vv_x2_terms.len().saturating_mul(entry_bytes));
+        if used_bytes > max_bytes {
+            return None;
         }
 
         let mut hh_x1_map: HashMap<(u32, u32), f64> = HashMap::default();
-        let mut hh_x2_map: HashMap<(u32, u32), f64> = HashMap::default();
         for (hh_id, &(i, j)) in hh_pairs.iter().enumerate() {
             let (ji, jj) = (cs.orbs[i].j, cs.orbs[j].j);
             let hh_u = hh_id as u32;
@@ -2501,11 +2570,24 @@ impl<'a> SdtSector<'a> {
                     *hh_x1_map.entry((hh_u, si as u32)).or_insert(0.0) += coef;
                 }
             }
+            if !within_budget(used_bytes, hh_x1_map.len()) {
+                return None;
+            }
         }
+        let hh_x1_terms = finalize(hh_x1_map);
+        used_bytes = used_bytes.saturating_add(hh_x1_terms.len().saturating_mul(entry_bytes));
+        if used_bytes > max_bytes {
+            return None;
+        }
+
+        let mut hh_x2_map: HashMap<(u32, u32), f64> = HashMap::default();
         for (di, d) in self.sd.basis.doubles.iter().enumerate() {
             let h_legs = pair_legs(cs, d.i, d.j, d.jh);
             let nh = pair_leg_count(d.i, d.j);
             for &(j, m, wh) in &h_legs[..nh] {
+                if !act_c[j] && !core_act_c[j] {
+                    continue;
+                }
                 let jj = cs.orbs[j].j;
                 let jp = h.pos[j];
                 let jm = cs.orbs[m].j;
@@ -2526,27 +2608,27 @@ impl<'a> SdtSector<'a> {
                     }
                 }
             }
+            if !within_budget(used_bytes, hh_x2_map.len()) {
+                return None;
+            }
         }
-        let finalize = |m: HashMap<(u32, u32), f64>| -> Vec<(u32, u32, f64)> {
-            let mut v: Vec<(u32, u32, f64)> = m
-                .into_iter()
-                .filter_map(|((id, sd), c)| (c != 0.0).then_some((id, sd, c)))
-                .collect();
-            v.sort_unstable_by_key(|&(id, sd, _)| (id, sd));
-            v
-        };
-        Df1bPlan {
+        let hh_x2_terms = finalize(hh_x2_map);
+        used_bytes = used_bytes.saturating_add(hh_x2_terms.len().saturating_mul(entry_bytes));
+        if used_bytes > max_bytes {
+            return None;
+        }
+        Some(Df1bPlan {
             nv,
             nc,
             vv_pairs,
             vv_flat,
             hh_pairs,
             hh_flat,
-            vv_x1_terms: finalize(vv_x1_map),
-            vv_x2_terms: finalize(vv_x2_map),
-            hh_x1_terms: finalize(hh_x1_map),
-            hh_x2_terms: finalize(hh_x2_map),
-        }
+            vv_x1_terms,
+            vv_x2_terms,
+            hh_x1_terms,
+            hh_x2_terms,
+        })
     }
 
     fn build_dwph_apply_plan(&self) -> DwPhApplyPlan {
@@ -7506,7 +7588,7 @@ impl<'a> SdtSector<'a> {
                     let rs_off = r * n_r + s;
                     for (ac, &(a_out, d)) in vblk.ad_list.iter().enumerate() {
                         let mv = m_p[(sr, ac)];
-                        if mv.abs() < 1e-18 {
+                        if mv == 0.0 {
                             continue;
                         }
                         let ja_id = layout.orb_jv_id[a_out] as usize;
@@ -7548,7 +7630,7 @@ impl<'a> SdtSector<'a> {
                     let rs_off = r * n_r + s;
                     for (lc, &(l, j_out)) in vblk.lj_list.iter().enumerate() {
                         let mv = m_h[(sr, lc)];
-                        if mv.abs() < 1e-18 {
+                        if mv == 0.0 {
                             continue;
                         }
                         let jl_id = layout.orb_jc_id[l] as usize;
@@ -10277,7 +10359,7 @@ impl<'a> SdtSector<'a> {
                         continue;
                     }
                     let pv = prod[(r_i, dm_i)];
-                    if pv.abs() >= 1e-18 {
+                    if pv != 0.0 {
                         out.push((rbrc_id as usize, dm_flat, ak_flat, hk * pv));
                     }
                 }
@@ -10324,7 +10406,7 @@ impl<'a> SdtSector<'a> {
                     for (m_pos, &m) in cs.core_indices.iter().enumerate() {
                         for (d_pos, &d) in cs.virt_indices.iter().enumerate() {
                             let v = mat[(m_pos * nv + d_pos, ak_flat)];
-                            if v.abs() >= 1e-18 {
+                            if v != 0.0 {
                                 dw_ph.insert((rb, a, k_orb, rc, d, m), v);
                             }
                         }
