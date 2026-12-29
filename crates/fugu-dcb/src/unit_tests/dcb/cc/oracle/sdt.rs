@@ -3331,3 +3331,63 @@ fn test_projected_virt_and_core_electric_polarizability_6e_na_nl1() {
         1e-10,
     );
 }
+
+/// Regression for Codex PR #75 P2 #1: verify `CoreFieldPrecomp` preserves exact-zero filtering
+/// and stays linear under tiny `X1` amplitude scaling (`1e-20`) with nonzero `R3` and zero `X2/X3`.
+#[test]
+fn test_sdt_core_field_precomp_exact_zero_scaling() {
+    let mut dcb = DcbConfig::coulomb_only(11, Some(23), 1);
+    dcb.l_max = 1;
+    dcb.n_spans = 14;
+    dcb.r_max = 20.0;
+    dcb.order_k = 6;
+    dcb.n_gauss = 8;
+    let mut df = DiracFockAtom::solve(dcb);
+    assert!(df.scf_converged);
+    df.core_orbitals.retain(|o| (o.n == 2 && o.l == 0) || (o.n == 2 && o.kappa == -2));
+    let lcc = LccsdConfig {
+        l_max: 1,
+        k_max: 3,
+        n_virt_per_kappa: 1,
+        core_min_energy_au: None,
+        tol: 1e-13,
+        max_iters: 180,
+        kernel_rank_tol: 1e-13,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let ccsdt = solve_ccsdt_core(&cs, &lcc, 1).unwrap();
+    assert!(ccsdt.is_converged());
+    let vertices = std::sync::Arc::new(crate::dcb::cc::ea::EaHRows::new(
+        &crate::dcb::cc::hbar::RadialHBar::checked(&cs, &ccsdt.ccsd).unwrap(),
+    ));
+    let odd = SdtSector::new(&cs, &ccsdt, 0, 0).unwrap().with_symmetry(1, 1).unwrap();
+    let ea_s = EaSdtHamiltonian::new(&ccsdt, &cs, -1).unwrap();
+    let ea_p1 = EaSdtHamiltonian::new(&ccsdt, &cs, 1).unwrap();
+    assert!(!ea_p1.t3_basis.is_empty(), "fixture must include nonzero ket triples");
+
+    let scale = 1e-20_f64;
+    let n_s = odd.sd.basis.singles.len();
+    let mut x = vec![0.0_f64; odd.dimension()];
+    for i in 0..n_s {
+        x[i] = scale * (((i * 41 + 7) % 83) as f64 / 83.0 - 0.5);
+    }
+    let r_vec: Vec<f64> =
+        (0..ea_p1.dimension()).map(|i| ((i * 59 + 3) % 73) as f64 / 73.0 - 0.5).collect();
+    let pre = crate::dcb::cc::sdt::CoreFieldPrecomp::new(&odd, &x, None);
+    let deriv = SdtStateCoreDerivative::new(&ea_s, &odd, &ea_p1, vertices);
+    let cached = deriv.apply_drive_with_precomp_and_plan(&x, &r_vec, Some(&pre), None, None);
+    let direct = deriv.apply_drive_with_precomp_and_plan(&x, &r_vec, None, None, None);
+
+    let mut max_err = 0.0_f64;
+    let mut norm = 0.0_f64;
+    for (&c, &d) in cached.iter().zip(&direct) {
+        max_err = max_err.max((c - d).abs() / scale);
+        norm = norm.max(d.abs() / scale);
+    }
+    assert!(norm > 1e-6, "test must exercise a nonzero X1-driven contribution (norm={norm:.3e})");
+    assert!(
+        max_err < 1e-12 * norm,
+        "CoreFieldPrecomp cached vs direct mismatch at scale={scale:.1e}: max_err={max_err:.3e}, norm={norm:.3e}"
+    );
+}

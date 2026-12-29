@@ -34,9 +34,10 @@ pub(in crate::dcb::cc) use ea::EaSdtHamiltonian;
 #[cfg(test)]
 pub(in crate::dcb::cc) use ea::EaSdtRoot;
 #[cfg(test)]
-pub(in crate::dcb::cc) use ea_response::EaSdtMomentResponse;
+pub(in crate::dcb::cc) use ea_response::{CoreFieldPrecomp, EaSdtMomentResponse};
 pub(in crate::dcb::cc) use ea_response::{
-    EaKetDriveCache, EaSdtCoreFieldResponse, EaSdtTransitionResponse, SdtStateCoreDerivative,
+    EaInactCache, EaKetDriveCache, EaSdtCoreFieldResponse, EaSdtTransitionResponse,
+    SdtStateCoreDerivative,
 };
 pub(in crate::dcb::cc) use electric::EaSdtElectric;
 pub(in crate::dcb::cc) use operator::EaSdtTensor;

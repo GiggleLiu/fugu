@@ -51,6 +51,11 @@ impl Hasher for FxHasher {
     }
 
     #[inline]
+    fn write_u16(&mut self, i: u16) {
+        self.add_u64(u64::from(i));
+    }
+
+    #[inline]
     fn write_u32(&mut self, i: u32) {
         self.add_u64(u64::from(i));
     }

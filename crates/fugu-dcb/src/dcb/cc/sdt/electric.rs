@@ -7,7 +7,7 @@
 
 #![allow(clippy::type_complexity, clippy::too_many_arguments)]
 
-use std::collections::HashMap;
+use crate::dcb::cc::dea::FastMap as HashMap;
 use std::sync::Arc;
 
 use anyhow::{ensure, Result};
@@ -20,12 +20,14 @@ use super::basis::{ActiveTriplesSpace, CoreT3Basis};
 use super::core::CcsdtCore;
 use super::ea::{EaSdtHamiltonian, EaSdtRoot};
 use super::ea_response::{
-    component_ea, longitudinal, EaKetDriveCache, InactiveEa3p2h, Q3Key, SdtStateCoreDerivative,
+    component_ea, longitudinal, CoreFieldPrecomp, EaKetDriveCache, InactiveEa3p2h, Q3Key,
+    SdtStateCoreDerivative,
 };
 use super::operator::EaSdtTensor;
 use super::response::{core_drive_sdt, SdtSector, SdtSectorPlan};
 use crate::angular::{wigner6j, wigner9j};
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
+use crate::dcb::cc::dea::FastMap;
 use crate::dcb::cc::ea::electric::interdoublet_zero;
 use crate::dcb::cc::ea::field_products::{self, FieldProducts};
 use crate::dcb::cc::ea::{EaHRows, EaPolarizability, EaTuneOut};
@@ -272,10 +274,12 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         let tp1 = prof.then(std::time::Instant::now);
         let x_sum: Vec<f64> = plus.iter().zip(&minus).map(|(a, b)| a + b).collect();
         let core_lin = solver::dot(&self.core_left_dip, &x_sum);
+        let q3_inact = self.build_q3_inact(&plus, &minus);
         let (core_curv, z_curv) = curvature_sdt_pair(
             &self.even,
             &self.odd,
             &self.inact_core_t3,
+            q3_inact.as_deref(),
             &self.lambda0,
             &self.z_adj,
             &plus,
@@ -288,6 +292,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
             &plus,
             &minus,
             &x_sum,
+            q3_inact.as_deref(),
             Some(z_curv),
             tp0.zip(tp1).zip(tp2).map(|((a, b), c)| {
                 (b.duration_since(a).as_secs_f64() * 1e3, c.duration_since(b).as_secs_f64() * 1e3)
@@ -302,8 +307,30 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         interdoublet_zero(principal_gaps, |w| {
             let [plus, minus] = self.core_directions(w)?;
             let x_sum: Vec<f64> = plus.iter().zip(&minus).map(|(a, b)| a + b).collect();
-            self.total_from_directions(w, &plus, &minus, &x_sum, None, None)
+            let q3_inact = self.build_q3_inact(&plus, &minus);
+            self.total_from_directions(w, &plus, &minus, &x_sum, q3_inact.as_deref(), None, None)
         })
+    }
+
+    fn build_q3_inact(&self, plus: &[f64], minus: &[f64]) -> Option<Vec<f64>> {
+        if self.inact_core_t3.is_empty() {
+            return None;
+        }
+        let n_s = self.odd.sd.basis.singles.len();
+        let n_sd = self.odd.sd_dim();
+        let (x1_p, x2_p) = plus[..n_sd].split_at(n_s);
+        let (x1_m, x2_m) = minus[..n_sd].split_at(n_s);
+        let sym = std::ptr::eq(plus, minus) || plus == minus;
+        let mut q3_xy = vec![0.0; self.inact_core_t3.len()];
+        p3_core_x1_y2(&self.inact_core_t3, &self.odd, x1_p, x2_m, &mut q3_xy);
+        if sym {
+            for v in &mut q3_xy {
+                *v *= 2.0;
+            }
+        } else {
+            p3_core_x1_y2(&self.inact_core_t3, &self.odd, x1_m, x2_p, &mut q3_xy);
+        }
+        Some(q3_xy)
     }
 
     /// Solve `X^{(±)} = -(A_odd ∓ ω)^{-1} d_core` matching `EaElectric`.
@@ -337,21 +364,28 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         plus: &[f64],
         minus: &[f64],
         x_sum: &[f64],
+        q3_inact: Option<&[f64]>,
         z_curv: Option<f64>,
         prof_prefix: Option<(f64, f64)>,
     ) -> Result<f64> {
         let prof = prof_prefix.is_some();
         let z_c = match z_curv {
             Some(v) => v,
-            None => {
-                curvature_sdt(&self.even, &self.odd, &self.inact_core_t3, &self.z_adj, plus, minus)?
-            }
+            None => curvature_sdt(
+                &self.even,
+                &self.odd,
+                &self.inact_core_t3,
+                q3_inact,
+                &self.z_adj,
+                plus,
+                minus,
+            )?,
         };
         let mut second = solver::dot(&self.adj_left_dip, x_sum) + z_c;
 
         // Single scalar `K = 0` miracle contraction (independent of channels!).
         let tp_m0 = prof.then(std::time::Instant::now);
-        second += self.miracle_scalar(plus, minus);
+        second += self.miracle_scalar(plus, minus, q3_inact);
         let tp_m1 = prof.then(std::time::Instant::now);
 
         // Block 6c (linear in X, evaluated once on `x_sum = X^+ + X^-`).
@@ -366,6 +400,15 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         let n_g1 = self.ground.ea_sd.singles.len();
         let n_g_sd = self.ground.sd_dim();
         let directions = if omega == 0.0 { 1 } else { 2 };
+        let needs_core_precomp = !self.channels.is_empty()
+            && (!self.odd.t3_basis.is_empty()
+                || !self.ground.t3_basis.is_empty()
+                || self.channels.iter().any(|c| !c.sector.t3_basis.is_empty()));
+        let pre_plus = needs_core_precomp
+            .then(|| CoreFieldPrecomp::new(&self.odd, plus, self.odd_plan.as_ref()));
+        let pre_minus = (needs_core_precomp && directions == 2)
+            .then(|| CoreFieldPrecomp::new(&self.odd, minus, self.odd_plan.as_ref()));
+        let pre_fields = [pre_plus.as_ref(), pre_minus.as_ref().or(pre_plus.as_ref())];
 
         for ch in &self.channels {
             let source_deriv = SdtStateCoreDerivative::new(
@@ -390,9 +433,10 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 let (r_sd, _r3) = self.root.right.split_at(n_g_sd);
                 let (r1, r2) = r_sd.split_at(n_g1);
 
-                let mut rhs = source_deriv.apply_drive_with_plan_and_cache(
+                let mut rhs = source_deriv.apply_drive_with_precomp_and_plan(
                     x_s,
                     &self.root.right,
+                    pre_fields[idx],
                     self.odd_plan.as_ref(),
                     self.ground_ket_cache.as_ref(),
                 );
@@ -449,9 +493,10 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 // Exact cancellation miracle: coefficient `-1.0` on `P_EA(X^{(s)} R_0)`.
                 let u_minus_proj: Vec<f64> =
                     u_s.iter().zip(&proj_sdt).map(|(a, b)| a - b).collect();
-                let mixed_drive = mixed_deriv.apply_drive_with_plan_and_cache(
+                let mixed_drive = mixed_deriv.apply_drive_with_precomp_and_plan(
                     x_other,
                     &u_minus_proj,
+                    pre_fields[1 - idx],
                     self.odd_plan.as_ref(),
                     None,
                 );
@@ -503,11 +548,11 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
             .map(|p| p_map.get(&(p.shells, p.j2, p.mult)).copied())
             .collect();
 
-        let mut by_p: HashMap<usize, Vec<(usize, f64)>> = HashMap::new();
+        let mut by_p: HashMap<usize, Vec<(usize, f64)>> = HashMap::default();
         let mut by_h_pair: HashMap<
             ((usize, usize, usize), (usize, usize, usize)),
             Vec<(usize, f64, f64)>,
-        > = HashMap::new();
+        > = HashMap::default();
         for (&(pi_k, ih), &qv) in q3 {
             by_p.entry(pi_k).or_default().push((ih, qv));
             let hp_k = inact_q3.hole_pairs[ih];
@@ -638,8 +683,8 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
             tot += disc0;
 
             // Connected scalar 1-body `(m_vv, m_hh)` on `l3, r3`
-            let mut m_vv: HashMap<(usize, usize), f64> = HashMap::new();
-            let mut m_hh: HashMap<(usize, usize), f64> = HashMap::new();
+            let mut m_vv: HashMap<(usize, usize), f64> = HashMap::default();
+            let mut m_hh: HashMap<(usize, usize), f64> = HashMap::default();
             for &a in &cs.virt_indices {
                 let ja = cs.orbs[a].j;
                 for &e in &cs.virt_indices {
@@ -680,7 +725,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
             }
 
             let mut ket_vv_map: HashMap<(usize, usize, usize, usize, i32), HashMap<usize, f64>> =
-                HashMap::new();
+                HashMap::default();
             let mut by_p: Vec<Vec<(usize, f64)>> =
                 vec![Vec::new(); self.ground.t3_basis.particles.len()];
             for (rk, st) in self.ground.t3_basis.states.iter().enumerate() {
@@ -804,7 +849,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
 
             // `conn_p` (factorized via `R = (a, i)` and `Q == j_e`) and `conn_h` (2-6j)
             let jv = j_from_kappa(self.ground.ea_sd.kappa);
-            let mut r2_idx: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut r2_idx: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for (di, p) in self.ground.ea_sd.pairs.iter().enumerate() {
                 if r2[di] != 0.0 {
                     r2_idx.insert((p.i, p.a, p.b, p.jp), r2[di]);
@@ -823,11 +868,11 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 w6_h2: HashMap<u64, f64>,
             }
             let new_ext6c2_caches = || Ext6c2Caches {
-                w6_cx: HashMap::new(),
-                w6_cr: HashMap::new(),
-                w9_cl: HashMap::new(),
-                w6_h1: HashMap::new(),
-                w6_h2: HashMap::new(),
+                w6_cx: HashMap::default(),
+                w6_cr: HashMap::default(),
+                w9_cl: HashMap::default(),
+                w6_h1: HashMap::default(),
+                w6_h2: HashMap::default(),
             };
             let eval_6c2_row = |caches: &mut Ext6c2Caches,
                                 (row, st): (usize, &super::basis::Ea3p2hState)|
@@ -1072,7 +1117,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
 
     /// Single scalar `K = 0` miracle contraction:
     /// `M_miracle = <L_0 | (Hbar - E_0) Q_EA(Q_core^{(0)}(X^+ X^-) R_0)>`.
-    fn miracle_scalar(&self, plus: &[f64], minus: &[f64]) -> f64 {
+    fn miracle_scalar(&self, plus: &[f64], minus: &[f64], q3_inact: Option<&[f64]>) -> f64 {
         let cs = self.odd.hbar().cs;
         let n_s = self.odd.sd.basis.singles.len();
         let n_sd = self.odd.sd_dim();
@@ -1089,17 +1134,33 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         let mut tot = 0.0;
         let sym = std::ptr::eq(plus, minus) || plus == minus;
 
+        let prof = super::sdt_prof();
+        let tp_m0 = prof.then(std::time::Instant::now);
         // 1. Inactive core `Q_3^inact(X_1^+ X_2^- + X_1^- X_2^+)` when `!active.is_full_core`.
+        let mut t_inact_p3 = 0.0;
+        let mut t_eval_q3 = 0.0;
         if !self.inact_core_t3.is_empty() {
-            let mut q3_xy = vec![0.0; self.inact_core_t3.len()];
-            p3_core_x1_y2(&self.inact_core_t3, &self.odd, x1_p, x2_m, &mut q3_xy);
-            if sym {
-                for v in &mut q3_xy {
-                    *v *= 2.0;
+            let owned_q3;
+            let q3_xy: &[f64] = match q3_inact {
+                Some(q) => q,
+                None => {
+                    let mut buf = vec![0.0; self.inact_core_t3.len()];
+                    p3_core_x1_y2(&self.inact_core_t3, &self.odd, x1_p, x2_m, &mut buf);
+                    if sym {
+                        for v in &mut buf {
+                            *v *= 2.0;
+                        }
+                    } else {
+                        p3_core_x1_y2(&self.inact_core_t3, &self.odd, x1_m, x2_p, &mut buf);
+                    }
+                    owned_q3 = buf;
+                    &owned_q3
                 }
-            } else {
-                p3_core_x1_y2(&self.inact_core_t3, &self.odd, x1_m, x2_p, &mut q3_xy);
+            };
+            if let Some(t0) = tp_m0 {
+                t_inact_p3 = t0.elapsed().as_secs_f64() * 1e3;
             }
+            let t_eq0 = prof.then(std::time::Instant::now);
             let even_deriv = SdtStateCoreDerivative::new(
                 self.ground,
                 &self.even,
@@ -1110,16 +1171,26 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 &self.root.left,
                 &self.root.right,
                 &self.inact_core_t3,
-                &q3_xy,
+                q3_xy,
             );
+            if let Some(t0) = t_eq0 {
+                t_eval_q3 = t0.elapsed().as_secs_f64() * 1e3;
+            }
         }
 
         if self.ground.t3_basis.is_empty() || r1.is_empty() {
+            if prof {
+                eprintln!(
+                    "[sdt-prof] miracle inact_len={} inact_p3={t_inact_p3:.1} eval_q3={t_eval_q3:.1}",
+                    self.inact_core_t3.len()
+                );
+            }
             return tot;
         }
 
         // 2. `M_{4p4h} = <L_3 | G_{oovv} | (X_2^+ X_2^- + X_1^+ X_3^- + X_1^- X_3^+)^{(0)} R_1>`.
         // Piece M-A: `R_1 G_{oovv}` -> build `W_2^eff = p3_x2_r1_adj_x2(L_3, R_1)` and reuse `curvature::doubles_quadruples` + `4a`.
+        let t_ma0 = prof.then(std::time::Instant::now);
         let even_deriv = SdtStateCoreDerivative::new(
             self.ground,
             &self.even,
@@ -1136,6 +1207,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
             tot += piece_4a_pair(&self.even, &self.odd, &w2_eff[ne_s..], None, x1_p, x3_m).0;
             tot += piece_4a_pair(&self.even, &self.odd, &w2_eff[ne_s..], None, x1_m, x3_p).0;
         }
+        let t_ma = t_ma0.map_or(0.0, |t0| t0.elapsed().as_secs_f64() * 1e3);
 
         // Piece M-B: `K_{oov}(j, m<=n, e) = sum_v r1(v) oovv(j, m, n, v, e) / pnorm(v, e)`.
         let h = self.odd.hbar();
@@ -1143,7 +1215,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         let par_v = l_from_kappa(self.ground.ea_sd.kappa) % 2;
         let max_j = (2.0 * cs.core_indices.iter().map(|&i| cs.orbs[i].j).fold(0.0_f64, f64::max))
             .round() as usize;
-        let mut k_oov: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+        let mut k_oov: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
         for j in 0..=max_j {
             for (im, &m) in cs.core_indices.iter().enumerate() {
                 for &n in &cs.core_indices[im..] {
@@ -1173,6 +1245,10 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 }
             }
         }
+        let mut k_oov_by_h: HashMap<(usize, usize, usize), Vec<(usize, f64)>> = HashMap::default();
+        for (&(j, m, n, e), &val) in &k_oov {
+            k_oov_by_h.entry((j, m, n)).or_default().push((e, val));
+        }
         let get_koov_ord = |j: usize, m: usize, n: usize, e: usize| -> f64 {
             let (lo, hi, sgn) = canon_pair(cs, m, n, j);
             k_oov.get(&(j, lo, hi, e)).map_or(0.0, |&v| sgn * v / pair_norm(m, n))
@@ -1182,6 +1258,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
         let odd = &self.odd;
         let j2_of = |orb: usize| (2.0 * cs.orbs[orb].j).round() as u8;
 
+        let t_mb1_0 = prof.then(std::time::Instant::now);
         // M-B1: `X_2^+ X_2^-`
         let x2_ph_p = self.odd.build_x2_ph(x2_p);
         let x2_ph_m = (!sym).then(|| self.odd.build_x2_ph(x2_m));
@@ -1207,8 +1284,9 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 mb1 += ch.scalar_weight * solver::dot(l3, &p3);
             }
 
-            // `(a)`: `U_2h(jp, a<=b, jh, e) = sum_{m<=n} A(a, b, jp; m, n, jh) * K_oov(jh, m, n, e)`
-            let mut u_2h: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
+            // `(a)`: `U_2h_by_p[(jp, a<=b)] -> Vec<(jh, e, val)>`
+            let mut u_2h_by_p: HashMap<(usize, usize, usize), HashMap<(usize, usize), f64>> =
+                HashMap::default();
             for (di, d) in self.odd.sd.basis.doubles.iter().enumerate() {
                 let av = a_x2[di];
                 if av == 0.0 {
@@ -1216,12 +1294,28 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 }
                 for &e in &cs.virt_indices {
                     if let Some(&kv) = k_oov.get(&(d.jh, d.i, d.j, e)) {
-                        *u_2h.entry((d.jp, d.a, d.b, d.jh, e)).or_insert(0.0) += av * kv;
+                        *u_2h_by_p
+                            .entry((d.jp, d.a, d.b))
+                            .or_default()
+                            .entry((d.jh, e))
+                            .or_insert(0.0) += av * kv;
                     }
                 }
             }
-            // `(b)`: `U_ph(r, s, ax, k, n) = sum_{e,m,j} A_ph(r,s,ax,k,e,m) * phase(jm+je+r+1)*(2j+1)*w6j*K_oov_ord`
-            let mut u_ph: HashMap<(usize, usize, usize, usize, usize), f64> = HashMap::new();
+            let u_2h_lists: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> = u_2h_by_p
+                .into_iter()
+                .map(|(k, m)| {
+                    (
+                        k,
+                        m.into_iter()
+                            .filter_map(|((jh, e), v)| (v != 0.0).then_some((jh, e, v)))
+                            .collect(),
+                    )
+                })
+                .collect();
+            // `(b)`: `U_ph_by_ak[(ax, k)] -> Vec<(n, r, s, val)>`
+            let mut u_ph_map: HashMap<(usize, usize), HashMap<(usize, usize, usize), f64>> =
+                HashMap::default();
             for (&(r, s, ax, k, e, m), &aph) in a_ph {
                 if aph == 0.0 {
                     continue;
@@ -1241,11 +1335,22 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                         }
                     }
                     if sum_j != 0.0 {
-                        *u_ph.entry((r, s, ax, k, n)).or_insert(0.0) +=
+                        *u_ph_map.entry((ax, k)).or_default().entry((n, r, s)).or_insert(0.0) +=
                             aph * phase(jm + je + rf + 1.0) * sum_j;
                     }
                 }
             }
+            let u_ph_by_ak: HashMap<(usize, usize), Vec<(usize, usize, usize, f64)>> = u_ph_map
+                .into_iter()
+                .map(|(k, m)| {
+                    (
+                        k,
+                        m.into_iter()
+                            .filter_map(|((n, r, s), v)| (v != 0.0).then_some((n, r, s, v)))
+                            .collect(),
+                    )
+                })
+                .collect();
 
             // Contract `(a)` and `(b)` with `l3` and `b_x2` (parallel with angular caches).
             let jv2 = (2.0 * jv).round() as u8;
@@ -1256,10 +1361,10 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 w6s: HashMap<u64, f64>,
             }
             let new_mb1_caches = || Mb1Caches {
-                w9a: HashMap::new(),
-                w9b: HashMap::new(),
-                w6x: HashMap::new(),
-                w6s: HashMap::new(),
+                w9a: HashMap::default(),
+                w9b: HashMap::default(),
+                w6x: HashMap::default(),
+                w6s: HashMap::default(),
             };
             let eval_mb1_row = |caches: &mut Mb1Caches,
                                 (row, st): (usize, &super::basis::Ea3p2hState)|
@@ -1277,20 +1382,22 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                     let jp = pp.j as f64;
                     let jc = cs.orbs[pp.spectator].j;
                     let jc2 = j2_of(pp.spectator);
-                    // `(a)`
-                    for &e in &cs.virt_indices {
-                        let je = cs.orbs[e].j;
-                        let je2 = j2_of(e);
-                        let jh_lo = (je - jv).abs().round().max((pp.j.abs_diff(1)) as f64) as usize;
-                        let jh_hi = (je + jv).round().min((pp.j + 1) as f64) as usize;
-                        let jpy_lo = (je - jc).abs().round() as usize;
-                        let jpy_hi = (je + jc).round() as usize;
-                        let pnec = pair_norm(e, pp.spectator);
-                        for jh in jh_lo..=jh_hi {
-                            let Some(&uv) = u_2h.get(&(pp.j, pp.p, pp.q, jh, e)) else {
-                                continue;
-                            };
+                    // `(a)` (iterate nonzero `u_2h_lists` directly — zero empty probes!)
+                    if let Some(u_list) = u_2h_lists.get(&(pp.j, pp.p, pp.q)) {
+                        for &(jh, e, uv) in u_list {
+                            let je = cs.orbs[e].j;
+                            let je2 = j2_of(e);
                             let jhf = jh as f64;
+                            if jhf < (je - jv).abs()
+                                || jhf > je + jv
+                                || jh < pp.j.abs_diff(1)
+                                || jh > pp.j + 1
+                            {
+                                continue;
+                            }
+                            let jpy_lo = (je - jc).abs().round() as usize;
+                            let jpy_hi = (je + jc).round() as usize;
+                            let pnec = pair_norm(e, pp.spectator);
                             for jpy in jpy_lo..=jpy_hi {
                                 if e == pp.spectator && !jpy.is_multiple_of(2) {
                                     continue;
@@ -1326,20 +1433,22 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                             }
                         }
                     }
-                    // `(b)`
+                    // `(b)` (iterate nonzero `u_ph_by_ak` directly — skips empty `(n, r, s)`!)
                     let h_legs = pair_legs(cs, hp.i, hp.j, hp.jh);
                     let nh = pair_leg_count(hp.i, hp.j);
                     for &(k_o, l_o, wh) in &h_legs[..nh] {
+                        let Some(uph_list) = u_ph_by_ak.get(&(pp.spectator, k_o)) else {
+                            continue;
+                        };
                         let (jk, jl) = (cs.orbs[k_o].j, cs.orbs[l_o].j);
                         let (jk2, jl2) = (j2_of(k_o), j2_of(l_o));
-                        for &n in &cs.core_indices {
+                        for &(n, r_i, s_i, uv) in uph_list {
                             let jn = cs.orbs[n].j;
                             let jn2 = j2_of(n);
                             let jhy_lo = (jn - jl).abs().round() as usize;
                             let jhy_hi = (jn + jl).round() as usize;
-                            let s_lo = (jc - jk).abs().round() as usize;
-                            let s_hi = (jc + jk).round() as usize;
                             let pnnl = pair_norm(n, l_o);
+                            let (rf, sf) = (r_i as f64, s_i as f64);
                             for jhy in jhy_lo..=jhy_hi {
                                 if n == l_o && !jhy.is_multiple_of(2) {
                                     continue;
@@ -1353,68 +1462,50 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                                     continue;
                                 }
                                 let jhyf = jhy as f64;
+                                let q2_lo =
+                                    ((jp - jl).abs().max((sf - jv).abs()).max((rf - jn).abs())
+                                        * 2.0)
+                                        .round() as usize;
+                                let q2_hi =
+                                    ((jp + jl).min(sf + jv).min(rf + jn) * 2.0).round() as usize;
                                 let mut s_val = 0.0;
-                                for s_i in s_lo..=s_hi {
-                                    let r_lo =
-                                        s_i.abs_diff(1).max((jn - jv).abs().round() as usize);
-                                    let r_hi = (s_i + 1).min((jn + jv).round() as usize);
-                                    for r_i in r_lo..=r_hi {
-                                        let Some(&uv) = u_ph.get(&(r_i, s_i, pp.spectator, k_o, n))
-                                        else {
-                                            continue;
-                                        };
-                                        let (rf, sf) = (r_i as f64, s_i as f64);
-                                        let q2_lo = ((jp - jl)
-                                            .abs()
-                                            .max((sf - jv).abs())
-                                            .max((rf - jn).abs())
-                                            * 2.0)
-                                            .round()
-                                            as usize;
-                                        let q2_hi = ((jp + jl).min(sf + jv).min(rf + jn) * 2.0)
-                                            .round()
-                                            as usize;
-                                        for q2 in (q2_lo..=q2_hi).step_by(2) {
-                                            let qf = 0.5 * q2 as f64;
-                                            let kx = u64::from_le_bytes([
-                                                pp.j as u8, jl2, q2 as u8, jn2, jhy as u8, 0, 0, 0,
-                                            ]);
-                                            let c_x = *caches.w6x.entry(kx).or_insert_with(|| {
-                                                phase(jp + jhyf + 1.0)
-                                                    * hat(jhyf)
-                                                    * hat(qf)
-                                                    * wigner6j(jp, jl, qf, jn, 1.0, jhyf)
-                                            });
-                                            let kl = u64::from_le_bytes([
-                                                pp.j as u8,
-                                                jc2,
-                                                p_tr.j2 as u8,
-                                                jl2,
-                                                jk2,
-                                                hp.jh as u8,
-                                                q2 as u8,
-                                                s_i as u8,
-                                            ]);
-                                            let c_l = *caches.w9b.entry(kl).or_insert_with(|| {
-                                                phase(jk + jl - jhl)
-                                                    * hat(big_p)
-                                                    * hat(jhl)
-                                                    * hat(qf)
-                                                    * hat(sf)
-                                                    * wigner9j(
-                                                        jp, jc, big_p, jl, jk, jhl, qf, sf, jv,
-                                                    )
-                                            });
-                                            let ks = u64::from_le_bytes([
-                                                q2 as u8, s_i as u8, jv2, r_i as u8, jn2, 0, 0, 0,
-                                            ]);
-                                            let s_c = *caches.w6s.entry(ks).or_insert_with(|| {
-                                                phase(sf + jv + jn) * hat(rf) / hat(jv)
-                                                    * wigner6j(qf, sf, jv, rf, jn, 1.0)
-                                            });
-                                            s_val += uv * c_x * c_l * s_c;
-                                        }
-                                    }
+                                for q2 in (q2_lo..=q2_hi).step_by(2) {
+                                    let qf = 0.5 * q2 as f64;
+                                    let kx = u64::from_le_bytes([
+                                        pp.j as u8, jl2, q2 as u8, jn2, jhy as u8, 0, 0, 0,
+                                    ]);
+                                    let c_x = *caches.w6x.entry(kx).or_insert_with(|| {
+                                        phase(jp + jhyf + 1.0)
+                                            * hat(jhyf)
+                                            * hat(qf)
+                                            * wigner6j(jp, jl, qf, jn, 1.0, jhyf)
+                                    });
+                                    let kl = u64::from_le_bytes([
+                                        pp.j as u8,
+                                        jc2,
+                                        p_tr.j2 as u8,
+                                        jl2,
+                                        jk2,
+                                        hp.jh as u8,
+                                        q2 as u8,
+                                        s_i as u8,
+                                    ]);
+                                    let c_l = *caches.w9b.entry(kl).or_insert_with(|| {
+                                        phase(jk + jl - jhl)
+                                            * hat(big_p)
+                                            * hat(jhl)
+                                            * hat(qf)
+                                            * hat(sf)
+                                            * wigner9j(jp, jc, big_p, jl, jk, jhl, qf, sf, jv)
+                                    });
+                                    let ks = u64::from_le_bytes([
+                                        q2 as u8, s_i as u8, jv2, r_i as u8, jn2, 0, 0, 0,
+                                    ]);
+                                    let s_c = *caches.w6s.entry(ks).or_insert_with(|| {
+                                        phase(sf + jv + jn) * hat(rf) / hat(jv)
+                                            * wigner6j(qf, sf, jv, rf, jn, 1.0)
+                                    });
+                                    s_val += uv * c_x * c_l * s_c;
                                 }
                                 acc += lv * pp.weight * wh * (sgn_h / pnnl) * bv * s_val;
                             }
@@ -1448,14 +1539,16 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
             }
         }
         tot += mb1_scale * mb1;
+        let t_mb1 = t_mb1_0.map_or(0.0, |t0| t0.elapsed().as_secs_f64() * 1e3);
 
+        let t_mb2_0 = prof.then(std::time::Instant::now);
         // M-B2: `X_1^+ X_3^- + X_1^- X_3^+` (`c0 + d1 - d2 - d3`)
         let sqrt3 = 3.0_f64.sqrt();
         let mb2_scale = if sym { 2.0 } else { 1.0 };
         let pairs_13: Vec<(&[f64], &[f64])> =
             if sym { vec![(x1_p, x3_p)] } else { vec![(x1_p, x3_m), (x1_m, x3_p)] };
         // Precompute `pandya_k[(kph, ix, e, m)]` once (depends only on `k_oov`).
-        let mut pandya_k: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+        let mut pandya_k: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
         let max_kph = (2.0
             * cs.virt_indices
                 .iter()
@@ -1614,13 +1707,16 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                         let jh = hh.j as f64;
                         let jhs = cs.orbs[hh.spectator].j;
                         let jhs2 = j2_of(hh.spectator);
+                        let Some(k_list) = k_oov_by_h.get(&(hh.j, hh.p, hh.q)) else {
+                            continue;
+                        };
                         for &(ix, hs_l, wh_l) in &l_legs[..nl] {
                             if hs_l != hh.spectator {
                                 continue;
                             }
                             let jix = cs.orbs[ix].j;
                             let jix2 = j2_of(ix);
-                            for &a in &cs.virt_indices {
+                            for &(a, kv) in k_list {
                                 let Some(si) = odd.s_idx(a, ix) else {
                                     continue;
                                 };
@@ -1628,9 +1724,6 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                                 if xv == 0.0 {
                                     continue;
                                 }
-                                let Some(&kv) = k_oov.get(&(hh.j, hh.p, hh.q, a)) else {
-                                    continue;
-                                };
                                 let ja = cs.orbs[a].j;
                                 let key = u64::from_le_bytes([
                                     hh.j as u8,
@@ -1665,12 +1758,12 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                     .states
                     .par_iter()
                     .enumerate()
-                    .map_init(HashMap::<u64, f64>::new, eval_d2_row)
+                    .map_init(HashMap::<u64, f64>::default, eval_d2_row)
                     .sum::<f64>();
             }
             #[cfg(target_arch = "wasm32")]
             {
-                let mut c9_cache = HashMap::<u64, f64>::new();
+                let mut c9_cache = HashMap::<u64, f64>::default();
                 mb2 += self
                     .ground
                     .t3_basis
@@ -1681,6 +1774,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                     .sum::<f64>();
             }
 
+            let t_d3_0 = prof.then(std::time::Instant::now);
             // d3: factorized `pandya_k + y3_ph -> z_d3 -> l3` (`-` sign verified in Python!)
             type Y3PhKey = (usize, usize, usize, usize, usize, usize, usize, usize, usize, usize);
             let build_y3_ph =
@@ -1764,9 +1858,9 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 .states
                 .par_iter()
                 .enumerate()
-                .fold(|| (HashMap::new(), HashMap::new()), build_y3_ph)
+                .fold(|| (HashMap::default(), HashMap::default()), build_y3_ph)
                 .map(|(m, _)| m)
-                .reduce(HashMap::new, |mut a, b| {
+                .reduce(HashMap::default, |mut a, b| {
                     for (k, v) in b {
                         *a.entry(k).or_insert(0.0) += v;
                     }
@@ -1779,15 +1873,15 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 .states
                 .iter()
                 .enumerate()
-                .fold((HashMap::new(), HashMap::new()), build_y3_ph)
+                .fold((HashMap::default(), HashMap::default()), build_y3_ph)
                 .0;
             type Zd3Key = (usize, usize, usize, usize, usize, usize, usize, usize);
             let mut pandya_by_kph_em: HashMap<(usize, usize, usize), Vec<(usize, f64)>> =
-                HashMap::new();
+                HashMap::default();
             for (&(kph, ix, e, m), &pk) in &pandya_k {
                 pandya_by_kph_em.entry((kph, e, m)).or_default().push((ix, pk));
             }
-            let mut x1_by_i: HashMap<usize, Vec<(usize, f64)>> = HashMap::new();
+            let mut x1_by_i: HashMap<usize, Vec<(usize, f64)>> = HashMap::default();
             for (si, s) in odd.sd.basis.singles.iter().enumerate() {
                 let xv = x1[si];
                 if xv != 0.0 {
@@ -1838,9 +1932,9 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 .into_iter()
                 .collect::<Vec<_>>()
                 .into_par_iter()
-                .fold(|| (HashMap::new(), HashMap::new()), build_zd3_batch)
+                .fold(|| (HashMap::default(), HashMap::default()), build_zd3_batch)
                 .map(|(m, _)| m)
-                .reduce(HashMap::new, |mut a, b| {
+                .reduce(HashMap::default, |mut a, b| {
                     for (k, v) in b {
                         *a.entry(k).or_insert(0.0) += v;
                     }
@@ -1848,7 +1942,7 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                 });
             #[cfg(target_arch = "wasm32")]
             let z_d3: HashMap<Zd3Key, f64> =
-                y3_ph.into_iter().fold((HashMap::new(), HashMap::new()), build_zd3_batch).0;
+                y3_ph.into_iter().fold((HashMap::default(), HashMap::default()), build_zd3_batch).0;
             for (row, st) in self.ground.t3_basis.states.iter().enumerate() {
                 let lv = l3[row];
                 if lv == 0.0 {
@@ -1878,8 +1972,18 @@ impl<'s, 'a> EaSdtElectric<'s, 'a> {
                     }
                 }
             }
+            if let Some(td0) = t_d3_0 {
+                eprintln!("[sdt-prof] miracle_d3={:.1}", td0.elapsed().as_secs_f64() * 1e3);
+            }
         }
         tot += mb2_scale * mb2;
+        if prof {
+            let t_mb2 = t_mb2_0.map_or(0.0, |t0| t0.elapsed().as_secs_f64() * 1e3);
+            eprintln!(
+                "[sdt-prof] miracle inact_len={} inact_p3={t_inact_p3:.1} eval_q3={t_eval_q3:.1} m_a={t_ma:.1} m_b1={t_mb1:.1} m_b2={t_mb2:.1}",
+                self.inact_core_t3.len()
+            );
+        }
         tot
     }
 }
@@ -1907,9 +2011,20 @@ fn p3_core_x1_y2(
     if t3_basis.is_empty() || x1.is_empty() || y2.is_empty() {
         return;
     }
-    let cs = odd.hbar().cs;
+    let h = odd.hbar();
+    let cs = h.cs;
+    let nv = cs.virt_indices.len();
+    let nc = cs.core_indices.len();
+    let mut x1_mat = vec![0.0_f64; nv * nc];
+    for (si, s) in odd.sd.basis.singles.iter().enumerate() {
+        let xv = x1[si];
+        if xv != 0.0 {
+            x1_mat[h.pos[s.a] * nc + h.pos[s.i]] = xv;
+        }
+    }
+    let j2_of = |orb: usize| (2.0 * cs.orbs[orb].j).round() as u8;
     let pref = -1.0 / 3.0_f64.sqrt();
-    for (row, st) in t3_basis.states.iter().enumerate() {
+    let eval_row = |w9_cache: &mut FastMap<u64, f64>, st: &super::basis::CoreT3State| -> f64 {
         let p_tr = &t3_basis.particles[st.p_idx];
         let h_tr = &t3_basis.holes[st.h_idx];
         let big_p = 0.5 * f64::from(p_tr.j2);
@@ -1918,11 +2033,10 @@ fn p3_core_x1_y2(
         let mut acc = 0.0;
         for pp in &p_tr.peel {
             let jr = cs.orbs[pp.spectator].j;
+            let jr2 = j2_of(pp.spectator);
+            let xr_base = h.pos[pp.spectator] * nc;
             for hh in &h_tr.peel {
-                let Some(si) = odd.s_idx(pp.spectator, hh.spectator) else {
-                    continue;
-                };
-                let xv = x1[si];
+                let xv = x1_mat[xr_base + h.pos[hh.spectator]];
                 if xv == 0.0 {
                     continue;
                 }
@@ -1934,11 +2048,37 @@ fn p3_core_x1_y2(
                     continue;
                 }
                 let jha = cs.orbs[hh.spectator].j;
-                let w9 = wigner9j(pp.j as f64, jr, big_p, hh.j as f64, jha, big_h, 1.0, 1.0, 0.0);
+                let key = u64::from_le_bytes([
+                    pp.j as u8,
+                    jr2,
+                    p_tr.j2 as u8,
+                    hh.j as u8,
+                    j2_of(hh.spectator),
+                    h_tr.j2 as u8,
+                    0,
+                    0,
+                ]);
+                let w9 = *w9_cache.entry(key).or_insert_with(|| {
+                    wigner9j(pp.j as f64, jr, big_p, hh.j as f64, jha, big_h, 1.0, 1.0, 0.0)
+                });
                 acc += h_ph * pp.weight * hh.weight * w9 * xv * yv;
             }
         }
-        out[row] += acc;
+        acc
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    out.par_iter_mut().zip(t3_basis.states.par_iter()).for_each_init(
+        FastMap::default,
+        |cache, (dst, st)| {
+            *dst += eval_row(cache, st);
+        },
+    );
+    #[cfg(target_arch = "wasm32")]
+    {
+        let mut cache = FastMap::default();
+        for (dst, st) in out.iter_mut().zip(t3_basis.states.iter()) {
+            *dst += eval_row(&mut cache, st);
+        }
     }
 }
 
@@ -2270,8 +2410,8 @@ fn core_left_dipole_sdt(
                     l_by_p[st.p_idx].push((st.h_idx, vec0_3[row]));
                 }
             }
-            let mut rho_vv: HashMap<(usize, usize), f64> = HashMap::new();
-            let mut rho_hh: HashMap<(usize, usize), f64> = HashMap::new();
+            let mut rho_vv: HashMap<(usize, usize), f64> = HashMap::default();
+            let mut rho_hh: HashMap<(usize, usize), f64> = HashMap::default();
             for (row, st) in core_b.states.iter().enumerate() {
                 let tv = t3[row];
                 if tv == 0.0 {
@@ -2337,16 +2477,17 @@ fn core_left_dipole_sdt(
     out
 }
 
-/// Block 4: `curvature_sdt(even, odd, inact_core_t3, z, x, y) = <Z | (Hbar - E_0) Q_core(X Y |0>)>`.
+/// Block 4: `curvature_sdt(even, odd, inact_core_t3, q3_inact, z, x, y) = <Z | (Hbar - E_0) Q_core(X Y |0>)>`.
 fn curvature_sdt(
     even: &SdtSector<'_>,
     odd: &SdtSector<'_>,
     inact_core_t3: &CoreT3Basis,
+    q3_inact: Option<&[f64]>,
     z: &[f64],
     x: &[f64],
     y: &[f64],
 ) -> Result<f64> {
-    curvature_sdt_impl(even, odd, inact_core_t3, z, None, x, y).map(|(a, _)| a)
+    curvature_sdt_impl(even, odd, inact_core_t3, q3_inact, z, None, x, y).map(|(a, _)| a)
 }
 
 /// Evaluate `curvature_sdt` for two adjoint vectors `(z_a, z_b)` in a single pass.
@@ -2354,18 +2495,20 @@ fn curvature_sdt_pair(
     even: &SdtSector<'_>,
     odd: &SdtSector<'_>,
     inact_core_t3: &CoreT3Basis,
+    q3_inact: Option<&[f64]>,
     z_a: &[f64],
     z_b: &[f64],
     x: &[f64],
     y: &[f64],
 ) -> Result<(f64, f64)> {
-    curvature_sdt_impl(even, odd, inact_core_t3, z_a, Some(z_b), x, y)
+    curvature_sdt_impl(even, odd, inact_core_t3, q3_inact, z_a, Some(z_b), x, y)
 }
 
 fn curvature_sdt_impl(
     even: &SdtSector<'_>,
     odd: &SdtSector<'_>,
     inact_core_t3: &CoreT3Basis,
+    q3_inact: Option<&[f64]>,
     z_a: &[f64],
     z_b: Option<&[f64]>,
     x: &[f64],
@@ -2389,12 +2532,15 @@ fn curvature_sdt_impl(
     let sym = std::ptr::eq(x, y) || x == y;
     let sym_scale = if sym { 2.0 } else { 1.0 };
 
+    let prof = super::sdt_prof();
+    let tc_0 = prof.then(std::time::Instant::now);
     // C0: CCSD curvature.
     let mut tot_a = curvature::correction(&even.sd, &odd.sd, za_sd, x_sd, y_sd)?;
     let mut tot_b = match zb_split {
         Some((zb_sd, _)) => curvature::correction(&even.sd, &odd.sd, zb_sd, x_sd, y_sd)?,
         None => 0.0,
     };
+    let tc_c0 = prof.then(std::time::Instant::now);
 
     let h3 = odd.h3();
     // C1: `-<Z_SD | Hbar_{SD,3} | P1(X_1 Y_2 + Y_1 X_2)>`.
@@ -2414,6 +2560,7 @@ fn curvature_sdt_impl(
             tot_b -= solver::dot(zb_sd, &h_sd_p3);
         }
     }
+    let tc_c1 = prof.then(std::time::Instant::now);
 
     // 4a: `<Z_2(0+) | G_{oovv} | X_1 Y_3 + Y_1 X_3>`.
     if !odd.t3_basis.is_empty() {
@@ -2426,6 +2573,7 @@ fn curvature_sdt_impl(
             tot_b += b2;
         }
     }
+    let tc_4a = prof.then(std::time::Instant::now);
 
     let has_z3 = !za3.is_empty() || zb3.is_some_and(|v| !v.is_empty());
     if even.t3_basis.is_empty() || !has_z3 {
@@ -2433,22 +2581,37 @@ fn curvature_sdt_impl(
     }
 
     // 4b: `<Z_3(0+) | H_{3,3,cross} | Q_3^inact(X_1 Y_2 + Y_1 X_2)>`.
+    let mut t_4b_p3 = 0.0;
+    let mut t_4b_cross = 0.0;
     if !inact_core_t3.is_empty() {
-        let mut q3_xy = vec![0.0; inact_core_t3.len()];
-        p3_core_x1_y2(inact_core_t3, odd, x1, y2, &mut q3_xy);
-        if sym {
-            for v in &mut q3_xy {
-                *v *= 2.0;
+        let t0 = prof.then(std::time::Instant::now);
+        let owned_q3;
+        let q3_xy: &[f64] = match q3_inact {
+            Some(q) => q,
+            None => {
+                let mut buf = vec![0.0; inact_core_t3.len()];
+                p3_core_x1_y2(inact_core_t3, odd, x1, y2, &mut buf);
+                if sym {
+                    for v in &mut buf {
+                        *v *= 2.0;
+                    }
+                } else {
+                    p3_core_x1_y2(inact_core_t3, odd, y1, x2, &mut buf);
+                }
+                owned_q3 = buf;
+                &owned_q3
             }
-        } else {
-            p3_core_x1_y2(inact_core_t3, odd, y1, x2, &mut q3_xy);
-        }
-        let h_cross = h3.apply_33_core_cross(&even.t3_basis, inact_core_t3, &q3_xy);
+        };
+        t_4b_p3 = t0.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1e3);
+        let t1 = prof.then(std::time::Instant::now);
+        let h_cross = h3.apply_33_core_cross(&even.t3_basis, inact_core_t3, q3_xy);
+        t_4b_cross = t1.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1e3);
         tot_a += solver::dot(za3, &h_cross);
         if let Some(zb3) = zb3 {
             tot_b += solver::dot(zb3, &h_cross);
         }
     }
+    let tc_4b = prof.then(std::time::Instant::now);
 
     let sqrt3 = 3.0_f64.sqrt();
     let j2_of = |orb: usize| (2.0 * cs.orbs[orb].j).round() as u8;
@@ -2524,6 +2687,7 @@ fn curvature_sdt_impl(
         }
     }
 
+    let tc_4c = prof.then(std::time::Instant::now);
     // 4d: `<Z_3(0+) | Hbar_{3,4} | X_2 Y_2>`
     // Disconnected: `P1(A_{1,2} Y_2, X_2) + P1(A_{1,2} X_2, Y_2)`.
     {
@@ -2571,8 +2735,11 @@ fn curvature_sdt_impl(
         w9_g2: HashMap<u64, f64>,
         w9_fov: HashMap<u64, f64>,
     }
-    let new_d4_caches =
-        || D4Caches { w9_g1: HashMap::new(), w9_g2: HashMap::new(), w9_fov: HashMap::new() };
+    let new_d4_caches = || D4Caches {
+        w9_g1: HashMap::default(),
+        w9_g2: HashMap::default(),
+        w9_fov: HashMap::default(),
+    };
     let eval_4d_row = |caches: &mut D4Caches,
                        (row, st): (usize, &super::basis::CoreT3State)|
      -> (f64, f64) {
@@ -2830,6 +2997,18 @@ fn curvature_sdt_impl(
     };
     tot_a += sym_scale * d4a;
     tot_b += sym_scale * d4b;
+    if let (Some(t0), Some(tc0), Some(tc1), Some(t4a), Some(t4b), Some(t4c)) =
+        (tc_0, tc_c0, tc_c1, tc_4a, tc_4b, tc_4c)
+    {
+        eprintln!(
+            "[sdt-prof] curv c0={:.1} c1={:.1} a4={:.1} b4_p3={t_4b_p3:.1} b4_cross={t_4b_cross:.1} c4={:.1} d4={:.1}",
+            tc0.duration_since(t0).as_secs_f64() * 1e3,
+            tc1.duration_since(tc0).as_secs_f64() * 1e3,
+            t4a.duration_since(tc1).as_secs_f64() * 1e3,
+            t4c.duration_since(t4b).as_secs_f64() * 1e3,
+            t4c.elapsed().as_secs_f64() * 1e3,
+        );
+    }
     Ok((tot_a, tot_b))
 }
 
@@ -3009,11 +3188,11 @@ fn piece_4a_pair(
         .states
         .par_iter()
         .enumerate()
-        .map_init(|| (HashMap::<u64, f64>::new(), HashMap::<u64, f64>::new()), eval_row)
+        .map_init(|| (HashMap::<u64, f64>::default(), HashMap::<u64, f64>::default()), eval_row)
         .reduce(|| (0.0, 0.0), |(a1, b1), (a2, b2)| (a1 + a2, b1 + b2));
     #[cfg(target_arch = "wasm32")]
     let (da, db) = {
-        let mut caches = (HashMap::<u64, f64>::new(), HashMap::<u64, f64>::new());
+        let mut caches = (HashMap::<u64, f64>::default(), HashMap::<u64, f64>::default());
         odd.t3_basis
             .states
             .iter()
@@ -3042,8 +3221,8 @@ fn eval_4c_3body_pair(
     let sqrt3 = 3.0_f64.sqrt();
     let j2_of = |orb: usize| (2.0 * cs.orbs[orb].j).round() as u8;
 
-    let mut x_pph: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::new();
-    let mut x_phh: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::new();
+    let mut x_pph: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::default();
+    let mut x_phh: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::default();
     for (di, d) in odd.sd.basis.doubles.iter().enumerate() {
         let xv = x2[di];
         if xv == 0.0 {
@@ -3096,10 +3275,10 @@ fn eval_4c_3body_pair(
         c9_phh: HashMap<u64, f64>,
     }
     let new_k_state = || KBuildState {
-        k_pph: HashMap::new(),
-        k_phh: HashMap::new(),
-        c9_pph: HashMap::new(),
-        c9_phh: HashMap::new(),
+        k_pph: HashMap::default(),
+        k_phh: HashMap::default(),
+        c9_pph: HashMap::default(),
+        c9_phh: HashMap::default(),
     };
     let build_k_row = |mut st_acc: KBuildState, (row, st): (usize, &super::basis::CoreT3State)| {
         let yv = y3[row];
@@ -3225,7 +3404,7 @@ fn eval_4c_3body_pair(
         .fold(new_k_state, build_k_row)
         .map(|s| (s.k_pph, s.k_phh))
         .reduce(
-            || (HashMap::new(), HashMap::new()),
+            || (HashMap::default(), HashMap::default()),
             |(mut p1, mut h1), (p2, h2)| {
                 for (k, v) in p2 {
                     *p1.entry(k).or_insert(0.0) += v;
@@ -3323,11 +3502,11 @@ fn eval_4c_3body_pair(
         .states
         .par_iter()
         .enumerate()
-        .map_init(|| (HashMap::<u64, f64>::new(), HashMap::<u64, f64>::new()), eval_row)
+        .map_init(|| (HashMap::<u64, f64>::default(), HashMap::<u64, f64>::default()), eval_row)
         .reduce(|| (0.0, 0.0), |(a1, b1), (a2, b2)| (a1 + a2, b1 + b2));
     #[cfg(target_arch = "wasm32")]
     let (ta, tb) = {
-        let mut caches = (HashMap::<u64, f64>::new(), HashMap::<u64, f64>::new());
+        let mut caches = (HashMap::<u64, f64>::default(), HashMap::<u64, f64>::default());
         even.t3_basis
             .states
             .iter()

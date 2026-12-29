@@ -7,7 +7,7 @@
 
 #![allow(clippy::type_complexity, clippy::too_many_arguments)]
 
-use std::collections::HashMap;
+use crate::dcb::cc::dea::FastMap as HashMap;
 use std::sync::Arc;
 
 use anyhow::{ensure, Result};
@@ -351,7 +351,8 @@ impl EaSdtTensor {
         if n_bra_3 > 0 && n_ket_1 > 0 {
             let s_idx: HashMap<usize, usize> =
                 ket.ea_sd.singles.iter().enumerate().map(|(i, &o)| (o, i)).collect();
-            let mut l_o2: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::new();
+            let mut l_o2: HashMap<(usize, usize, usize, usize, usize, usize), f64> =
+                HashMap::default();
             for (row, st) in bra.t3_basis.states.iter().enumerate() {
                 let lv = l3[row];
                 if lv == 0.0 {
@@ -382,7 +383,7 @@ impl EaSdtTensor {
             let has_t3 = !core_t3_basis.is_empty() && t3.iter().any(|&v| v != 0.0);
             if !l_o2.is_empty() {
                 let mut o2_t3_map: HashMap<(usize, usize, usize, usize, usize, usize), f64> =
-                    HashMap::new();
+                    HashMap::default();
                 if has_t3 {
                     for (t3_idx, st) in core_t3_basis.states.iter().enumerate() {
                         let tv = t3[t3_idx];
@@ -490,7 +491,7 @@ impl EaSdtTensor {
                     .map(|p| p_map.get(&(p.shells, p.j2, p.mult)).copied())
                     .collect();
                 let mut h_by_pair: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> =
-                    HashMap::new();
+                    HashMap::default();
                 for (hi, h_tr) in core_t3_basis.holes.iter().enumerate() {
                     for hh in &h_tr.peel {
                         h_by_pair.entry((hh.p, hh.q, hh.j)).or_default().push((
@@ -562,12 +563,12 @@ impl EaSdtTensor {
 
             // Factorized Term B2 intermediate `tz`.
             let mut tz: HashMap<(usize, usize, usize, usize, usize), Vec<(usize, f64)>> =
-                HashMap::new();
+                HashMap::default();
             for hp in &bra.t3_basis.hole_pairs {
                 for &r in &cs.virt_indices {
                     for &l in &cs.core_indices {
                         let jl = cs.orbs[l].j;
-                        let mut by_je2: HashMap<usize, f64> = HashMap::new();
+                        let mut by_je2: HashMap<usize, f64> = HashMap::default();
                         for &e in &cs.virt_indices {
                             let zv = z[(l, e)];
                             if zv == 0.0 {
@@ -594,7 +595,7 @@ impl EaSdtTensor {
             }
 
             // Stage 1 of Term B1 (ket): contract `r2` into `r_tilde[(h_spec, r_orb, m_orb, jov_i)]`.
-            let mut r_tilde: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut r_tilde: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for (col, p) in ket.ea_sd.pairs.iter().enumerate() {
                 let rv = r2[col];
                 if rv == 0.0 {
@@ -753,9 +754,9 @@ impl EaSdtTensor {
                         || {
                             (
                                 0.0_f64,
-                                HashMap::new(),
-                                HashMap::<u64, f64>::new(),
-                                HashMap::<u64, f64>::new(),
+                                HashMap::default(),
+                                HashMap::<u64, f64>::default(),
+                                HashMap::<u64, f64>::default(),
                             )
                         },
                         |(mut s, mut m, mut w9, mut w6), (row, st)| {
@@ -764,7 +765,7 @@ impl EaSdtTensor {
                         },
                     )
                     .reduce(
-                        || (0.0_f64, HashMap::new(), HashMap::new(), HashMap::new()),
+                        || (0.0_f64, HashMap::default(), HashMap::default(), HashMap::default()),
                         |(s1, mut m1, w9, w6), (s2, m2, _, _)| {
                             for (k, inner2) in m2 {
                                 let inner1: &mut HashMap<(usize, usize), f64> =
@@ -781,9 +782,9 @@ impl EaSdtTensor {
             #[cfg(target_arch = "wasm32")]
             let (b32_acc, l_b1_pq) = {
                 let mut acc_sum = 0.0_f64;
-                let mut map = HashMap::new();
-                let mut w9 = HashMap::<u64, f64>::new();
-                let mut w6 = HashMap::<u64, f64>::new();
+                let mut map = HashMap::default();
+                let mut w9 = HashMap::<u64, f64>::default();
+                let mut w6 = HashMap::<u64, f64>::default();
                 for (row, st) in bra.t3_basis.states.iter().enumerate() {
                     acc_sum += eval_b32_row(&mut map, &mut w9, &mut w6, row, st);
                 }
@@ -858,7 +859,7 @@ impl EaSdtTensor {
         let mut tp_hh_s = None;
         if n_bra_3 > 0 && n_ket_3 > 0 {
             let nv = cs.virt_indices.len();
-            let mut h_map: HashMap<(usize, usize, usize), usize> = HashMap::new();
+            let mut h_map: HashMap<(usize, usize, usize), usize> = HashMap::default();
             for (hi, hp) in ket.t3_basis.hole_pairs.iter().enumerate() {
                 h_map.insert((hp.i, hp.j, hp.jh), hi);
             }
@@ -918,7 +919,7 @@ impl EaSdtTensor {
             let mut ket_by_jp_jh: HashMap<
                 (usize, usize),
                 Vec<(usize, usize, usize, usize, usize, f64)>,
-            > = HashMap::new();
+            > = HashMap::default();
             for (col, st) in ket.t3_basis.states.iter().enumerate() {
                 let rv = r3[col];
                 if rv == 0.0 {
@@ -941,7 +942,7 @@ impl EaSdtTensor {
             let mut bra_by_jp_jh: HashMap<
                 (usize, usize),
                 Vec<(usize, usize, usize, usize, usize, f64)>,
-            > = HashMap::new();
+            > = HashMap::default();
             for (row, st) in bra.t3_basis.states.iter().enumerate() {
                 let lv = l3[row];
                 if lv == 0.0 {
@@ -978,12 +979,12 @@ impl EaSdtTensor {
                 Vec<(usize, usize, usize, usize, usize, f64)>,
             )|
              -> f64 {
-                let mut k_rows: HashMap<(usize, usize, usize), usize> = HashMap::new();
+                let mut k_rows: HashMap<(usize, usize, usize), usize> = HashMap::default();
                 for &(k_hi, p, q, _, _, _) in &k_list {
                     let next = k_rows.len();
                     k_rows.entry((k_hi, p, q)).or_insert(next);
                 }
-                let mut common_map: HashMap<(usize, usize, usize), usize> = HashMap::new();
+                let mut common_map: HashMap<(usize, usize, usize), usize> = HashMap::default();
                 for &(k_hi, p, q, _, _, _) in &b_list {
                     if k_rows.contains_key(&(k_hi, p, q)) {
                         let next = common_map.len();
@@ -1073,7 +1074,7 @@ impl EaSdtTensor {
                     ket_by_p[st.p_idx].push((st.h_idx, rv));
                 }
             }
-            let mut lr_hh: HashMap<(usize, usize, i32), f64> = HashMap::new();
+            let mut lr_hh: HashMap<(usize, usize, i32), f64> = HashMap::default();
             for (row, st) in bra.t3_basis.states.iter().enumerate() {
                 let lv = l3[row];
                 if lv == 0.0 {
@@ -1242,7 +1243,7 @@ fn build_2_3(
         let big_h = hp.jh as f64;
         let legs = pair_legs(cs, hp.i, hp.j, hp.jh);
         let n_legs = pair_leg_count(hp.i, hp.j);
-        let mut acc_row: HashMap<usize, f64> = HashMap::new();
+        let mut acc_row: HashMap<usize, f64> = HashMap::default();
         for pp in &p_tr.peel {
             let jp = pp.j as f64;
             let jr = cs.orbs[pp.spectator].j;
@@ -1296,7 +1297,8 @@ fn build_3_1(
         ket_singles.iter().enumerate().map(|(i, &o)| (o, i)).collect();
 
     // Part A: `O_bar_{2p2h<-0} ⊗ I_v` = `<(p, q)_{jp}, (i, j)_{jh}; K || [O, T_2] + O_{ov} T_3 || 0>` with spectator `v`.
-    let mut o2_t3_map: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::new();
+    let mut o2_t3_map: HashMap<(usize, usize, usize, usize, usize, usize), f64> =
+        HashMap::default();
     if !core_t3_basis.is_empty() && t3.iter().any(|&v| v != 0.0) {
         for (t3_idx, st) in core_t3_basis.states.iter().enumerate() {
             let tv = t3[t3_idx];
@@ -1336,7 +1338,7 @@ fn build_3_1(
             }
         }
     }
-    let mut o2_cache: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::new();
+    let mut o2_cache: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::default();
     let o2_val = |p: usize,
                   q: usize,
                   jp: usize,
@@ -1432,7 +1434,8 @@ fn build_3_1(
     // Map `(shells, j2, mult)` of `bra_t3.particles` -> index in `core_t3_basis.particles`.
     let p_bra_to_core: Vec<Option<usize>> =
         bra_t3.particles.iter().map(|p| p_map.get(&(p.shells, p.j2, p.mult)).copied()).collect();
-    let mut h_by_pair: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> = HashMap::new();
+    let mut h_by_pair: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> =
+        HashMap::default();
     for (hi, h_tr) in core_t3_basis.holes.iter().enumerate() {
         for hh in &h_tr.peel {
             h_by_pair.entry((hh.p, hh.q, hh.j)).or_default().push((hi, hh.spectator, hh.weight));
@@ -1487,12 +1490,13 @@ fn build_3_2(
         ket_pairs.iter().enumerate().map(|(k, p)| ((p.i, p.a, p.b, p.jp), k)).collect();
 
     // Factorize Term B2: `tz[(jh, i, j, r, l)] -> Vec<(je2, sum_e t2/pn * z[(l, e)])>`.
-    let mut tz: HashMap<(usize, usize, usize, usize, usize), Vec<(usize, f64)>> = HashMap::new();
+    let mut tz: HashMap<(usize, usize, usize, usize, usize), Vec<(usize, f64)>> =
+        HashMap::default();
     for hp in &bra_t3.hole_pairs {
         for &r in &cs.virt_indices {
             for &l in &cs.core_indices {
                 let jl = cs.orbs[l].j;
-                let mut by_je2: HashMap<usize, f64> = HashMap::new();
+                let mut by_je2: HashMap<usize, f64> = HashMap::default();
                 for &e in &cs.virt_indices {
                     let zv = z[(l, e)];
                     if zv == 0.0 {
@@ -1527,8 +1531,8 @@ fn build_3_2(
         peel_entries: Vec<(u32, u32, u32, f64)>,
         ang_entries: Vec<(u32, u32, u32, f64)>,
     }
-    let mut b1_builders: HashMap<(usize, usize, usize), B1Builder> = HashMap::new();
-    let mut m_lists: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::new();
+    let mut b1_builders: HashMap<(usize, usize, usize), B1Builder> = HashMap::default();
+    let mut m_lists: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::default();
 
     for (row, st) in bra_t3.states.iter().enumerate() {
         let p_tr = &bra_t3.particles[st.p_idx];
@@ -1537,7 +1541,7 @@ fn build_3_2(
         let big_h = hp.jh as f64;
         let legs = pair_legs(cs, hp.i, hp.j, hp.jh);
         let n_legs = pair_leg_count(hp.i, hp.j);
-        let mut acc_col: HashMap<usize, f64> = HashMap::new();
+        let mut acc_col: HashMap<usize, f64> = HashMap::default();
 
         for pp in &p_tr.peel {
             let jp = pp.j as f64;
@@ -1574,9 +1578,9 @@ fn build_3_2(
                 });
                 if !m_list.is_empty() {
                     let bld = b1_builders.entry(bkey).or_insert_with(|| B1Builder {
-                        pq_map: HashMap::new(),
+                        pq_map: HashMap::default(),
                         pq_list: Vec::new(),
-                        col_map: HashMap::new(),
+                        col_map: HashMap::default(),
                         peel_entries: Vec::new(),
                         ang_entries: Vec::new(),
                     });
@@ -1598,7 +1602,7 @@ fn build_3_2(
                     if is_new {
                         let jha = cs.orbs[h_act].j;
                         let jhs = cs.orbs[h_spec].j;
-                        let mut ang_map: HashMap<(u32, u32), f64> = HashMap::new();
+                        let mut ang_map: HashMap<(u32, u32), f64> = HashMap::default();
                         for (m_i, &m_orb) in m_list.iter().enumerate() {
                             let jm = cs.orbs[m_orb].j;
                             let jov_lo = (jr - jm).abs().max((jb - jhs).abs()).round() as usize;
@@ -1737,7 +1741,7 @@ fn build_3_3(
 
     // Index `ket` particles by `(p, q, j_p)` for `O_{vv}`.
     let mut ket_by_pair: HashMap<(usize, usize, usize), Vec<(usize, usize, f64, f64)>> =
-        HashMap::new();
+        HashMap::default();
     for (p_idx, p_tr) in ket_t3.particles.iter().enumerate() {
         let p_j = 0.5 * f64::from(p_tr.j2);
         for pp in &p_tr.peel {
@@ -1763,14 +1767,14 @@ fn build_3_3(
             ket_col_of_p_flat[st.h_idx][st.p_idx] = col as u32;
         }
     } else {
-        ket_by_h_map = vec![HashMap::new(); ket_t3.hole_pairs.len()];
+        ket_by_h_map = vec![HashMap::default(); ket_t3.hole_pairs.len()];
         for (col, st) in ket_t3.states.iter().enumerate() {
             ket_by_h_map[st.h_idx].insert(st.p_idx, col as u32);
         }
     }
 
     // `O_{vv}`: hole pair `(i, j; j_h)` is spectator.
-    let mut h_map: HashMap<(usize, usize, usize), usize> = HashMap::new();
+    let mut h_map: HashMap<(usize, usize, usize), usize> = HashMap::default();
     for (hi, hp) in ket_t3.hole_pairs.iter().enumerate() {
         h_map.insert((hp.i, hp.j, hp.jh), hi);
     }

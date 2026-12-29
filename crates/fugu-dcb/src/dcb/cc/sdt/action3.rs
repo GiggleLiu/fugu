@@ -7,7 +7,8 @@
 
 #![allow(clippy::type_complexity, clippy::too_many_arguments)]
 
-use std::collections::{BTreeMap, HashMap};
+use crate::dcb::cc::dea::FastMap as HashMap;
+use std::collections::BTreeMap;
 use std::sync::{Arc, OnceLock};
 
 use colmat::Mat;
@@ -18,7 +19,8 @@ use super::basis::{ActiveTriplesSpace, CoreT3Basis, Ea3p2hBasis};
 use crate::angular::{wigner6j, wigner9j};
 use crate::dcb::all_order::CoulombSpace;
 use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
-use crate::dcb::cc::basis::Basis;
+use crate::dcb::cc::basis::{Basis, Double};
+use crate::dcb::cc::dea::FastMap;
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::tensor::{hat, lift, pair_norm, phase, triangle};
 use crate::dcb::cc::triples::ea_spherical::{
@@ -557,7 +559,7 @@ impl SphEaData {
         );
         let b_vv_t1 = prepack_b_vv(cs, Some(&hbar.core.hbar.t1_coul), &kappas);
 
-        let mut g_ph: HashMap<(usize, usize, usize, usize, usize), Mat<f64>> = HashMap::new();
+        let mut g_ph: HashMap<(usize, usize, usize, usize, usize), Mat<f64>> = HashMap::default();
         for ia_c in 0..nc {
             let ji = cs.orbs[cs.core_indices[ia_c]].j;
             let dpp = &down_pp_a[ia_c];
@@ -601,7 +603,7 @@ impl SphEaData {
                 }
             }
         }
-        let mut ghh_ph: HashMap<(usize, usize, usize, usize, usize), Vec<f64>> = HashMap::new();
+        let mut ghh_ph: HashMap<(usize, usize, usize, usize, usize), Vec<f64>> = HashMap::default();
         for ic in 0..nc {
             let jc = cs.orbs[cs.core_indices[ic]].j;
             for ih in 0..nc {
@@ -644,7 +646,7 @@ impl SphEaData {
                 }
             }
         }
-        let mut t2_ph: HashMap<(usize, usize, usize, usize, usize), Mat<f64>> = HashMap::new();
+        let mut t2_ph: HashMap<(usize, usize, usize, usize, usize), Mat<f64>> = HashMap::default();
         for ia in 0..nc {
             let ja = cs.orbs[cs.core_indices[ia]].j;
             for ih in 0..nc {
@@ -723,7 +725,7 @@ impl<'a> Hbar3<'a> {
 
         // Build `W_oooo - F_hh(1) - F_hh(2) + g_oovv * T_2` on `active_core_ids` pairs.
         let mut hole_channels = Vec::new();
-        let mut hole_ch_map = HashMap::new();
+        let mut hole_ch_map = HashMap::default();
         let max_jh = active
             .active_core_ids
             .iter()
@@ -733,7 +735,7 @@ impl<'a> Hbar3<'a> {
         for jh in 0..=max_jh {
             for par in 0u8..=1 {
                 let mut pairs = Vec::new();
-                let mut index = HashMap::new();
+                let mut index = HashMap::default();
                 for (ii, &i) in active.active_core_ids.iter().enumerate() {
                     let oi = &cs.orbs[i];
                     for &j in &active.active_core_ids[ii..] {
@@ -916,9 +918,9 @@ impl<'a> Hbar3<'a> {
             let mut p_panels_map: HashMap<
                 (usize, usize),
                 HashMap<(usize, usize, i32), Vec<(u32, u32, f64)>>,
-            > = HashMap::new();
+            > = HashMap::default();
             let mut p_spec_map: HashMap<(usize, usize, usize, usize, i32), Vec<(u32, u32, f64)>> =
-                HashMap::new();
+                HashMap::default();
             for (idx, st) in basis.states.iter().enumerate() {
                 let p_tr = &basis.particles[st.p_idx];
                 for pp in &p_tr.peel {
@@ -949,9 +951,9 @@ impl<'a> Hbar3<'a> {
             let mut h_panels_map: HashMap<
                 usize,
                 HashMap<(usize, usize, i32), Vec<(u32, u32, f64)>>,
-            > = HashMap::new();
+            > = HashMap::default();
             let mut h_spec_map: HashMap<(usize, usize, usize, usize, i32), Vec<(u32, u32, f64)>> =
-                HashMap::new();
+                HashMap::default();
             for (idx, st) in basis.states.iter().enumerate() {
                 let h_tr = &basis.holes[st.h_idx];
                 for hh in &h_tr.peel {
@@ -997,12 +999,12 @@ impl<'a> Hbar3<'a> {
             state_of[st.p_idx * n_h + st.h_idx] = idx as u32;
         }
 
-        let mut p_pair_map: HashMap<(usize, usize, usize), u32> = HashMap::new();
+        let mut p_pair_map: HashMap<(usize, usize, usize), u32> = HashMap::default();
         let mut p_pair_jp: Vec<u8> = Vec::new();
         let mut p_pair_par: Vec<u8> = Vec::new();
         let mut p_by_pair: Vec<Vec<LocalPeel>> = Vec::new();
         let mut p_by_spec: Vec<Vec<LocalPeel>> = vec![Vec::new(); nv];
-        let mut p_ang_map: HashMap<(usize, u8, i32), u16> = HashMap::new();
+        let mut p_ang_map: HashMap<(usize, u8, i32), u16> = HashMap::default();
         let mut p_angs: Vec<(usize, u8, i32)> = Vec::new();
         for (p_idx, p_tr) in basis.particles.iter().enumerate() {
             for pp in &p_tr.peel {
@@ -1034,12 +1036,12 @@ impl<'a> Hbar3<'a> {
             }
         }
 
-        let mut h_pair_map: HashMap<(usize, usize, usize), u32> = HashMap::new();
+        let mut h_pair_map: HashMap<(usize, usize, usize), u32> = HashMap::default();
         let mut h_pair_jh: Vec<u8> = Vec::new();
         let mut h_pair_par: Vec<u8> = Vec::new();
         let mut h_by_pair: Vec<Vec<LocalPeel>> = Vec::new();
         let mut h_by_spec: Vec<Vec<LocalPeel>> = vec![Vec::new(); nc];
-        let mut h_ang_map: HashMap<(usize, u8, i32), u16> = HashMap::new();
+        let mut h_ang_map: HashMap<(usize, u8, i32), u16> = HashMap::default();
         let mut h_angs: Vec<(usize, u8, i32)> = Vec::new();
         for (h_idx, h_tr) in basis.holes.iter().enumerate() {
             for hh in &h_tr.peel {
@@ -1933,10 +1935,10 @@ impl<'a> Hbar3<'a> {
         // 1b. Particle part: `(W_vvvv + F_vv(1) + F_vv(2) + T_2 g_oovv) - F_vv(r)` (`h_b == h_k`).
         if any_shared_hole {
             let mut ch_cols: HashMap<usize, (usize, HashMap<(usize, usize, i32), usize>)> =
-                HashMap::new();
-            let mut ch_entries: HashMap<usize, Vec<(usize, usize, f64)>> = HashMap::new();
+                HashMap::default();
+            let mut ch_entries: HashMap<usize, Vec<(usize, usize, f64)>> = HashMap::default();
             let mut p_spec_ket: HashMap<(usize, usize, usize, usize, i32), HashMap<usize, f64>> =
-                HashMap::new();
+                HashMap::default();
             for (ik, st) in ket.states.iter().enumerate() {
                 let xv = x[ik];
                 if xv == 0.0 {
@@ -1948,7 +1950,7 @@ impl<'a> Hbar3<'a> {
                 let p_k = &ket.particles[st.p_idx];
                 for pp in &p_k.peel {
                     let (ch, row_k, rows) = h.ladders.particle_row(pp.j, pp.p, pp.q);
-                    let entry = ch_cols.entry(ch).or_insert_with(|| (rows, HashMap::new()));
+                    let entry = ch_cols.entry(ch).or_insert_with(|| (rows, HashMap::default()));
                     let next = entry.1.len();
                     let col = *entry.1.entry((hb_idx, pp.spectator, p_k.j2)).or_insert(next);
                     ch_entries.entry(ch).or_default().push((row_k, col, pp.weight * xv));
@@ -1960,7 +1962,7 @@ impl<'a> Hbar3<'a> {
                 }
             }
             let mut ch_out: HashMap<usize, (HashMap<(usize, usize, i32), usize>, Mat<f64>)> =
-                HashMap::with_capacity(ch_cols.len());
+                HashMap::with_capacity_and_hasher(ch_cols.len(), Default::default());
             for (ch, (rows, col_map)) in ch_cols {
                 let ncols = col_map.len();
                 let mut x_mat = Mat::<f64>::zeros(rows, ncols);
@@ -2003,26 +2005,67 @@ impl<'a> Hbar3<'a> {
             }
         }
 
+        // Build tautological `bra`-orbital / pair masks so `ket` contractions only emit
+        // intermediates queried by `bra` (`h_int` and `e_int` remain unfiltered!).
+        let n_orbs = cs.orbs.len();
+        let mut bra_virt = vec![false; n_orbs];
+        let mut bra_p_pairs: FastMap<(usize, usize, usize), ()> = FastMap::default();
+        for p_tr in &bra.particles {
+            for &o in &p_tr.shells {
+                bra_virt[o] = true;
+            }
+            for pp in &p_tr.peel {
+                bra_p_pairs.insert((pp.p, pp.q, pp.j), ());
+            }
+        }
+        let mut bra_core = vec![false; n_orbs];
+        let mut bra_h_pairs: FastMap<(usize, usize, usize), ()> = FastMap::default();
+        for h_tr in &bra.holes {
+            for &o in &h_tr.shells {
+                bra_core[o] = true;
+            }
+            for hh in &h_tr.peel {
+                bra_h_pairs.insert((hh.p, hh.q, hh.j), ());
+            }
+        }
+        let p_act_cnt: Vec<u8> = ket
+            .particles
+            .iter()
+            .map(|t| t.shells.iter().filter(|&&o| bra_virt[o]).count() as u8)
+            .collect();
+        let h_act_cnt: Vec<u8> = ket
+            .holes
+            .iter()
+            .map(|t| t.shells.iter().filter(|&&o| bra_core[o]).count() as u8)
+            .collect();
+
         // 2. Particle-hole ring `W_ph_bar` at `K = 0` (GEMM-accelerated per `(kph, par)`).
         type CrossPhKey = (usize, usize, usize, usize, usize, usize, usize);
         let j2_u8 = |orb: usize| (2.0 * cs.orbs[orb].j).round() as u8;
-        let mut ph_ket: HashMap<(usize, usize), HashMap<CrossPhKey, HashMap<usize, f64>>> =
-            HashMap::new();
-        {
-            let mut w9_cache = HashMap::<u64, f64>::new();
-            for (ik, st) in ket.states.iter().enumerate() {
+        let build_ph_ket_chunk =
+            |(mut out, mut w9_cache): (
+                FastMap<(usize, usize), FastMap<CrossPhKey, FastMap<usize, f64>>>,
+                FastMap<u64, f64>,
+            ),
+             (ik, st): (usize, &super::basis::CoreT3State)| {
                 let xv = x[ik];
-                if xv == 0.0 {
-                    continue;
+                if xv == 0.0 || p_act_cnt[st.p_idx] < 2 || h_act_cnt[st.h_idx] < 2 {
+                    return (out, w9_cache);
                 }
                 let p_tr = &ket.particles[st.p_idx];
                 let h_tr = &ket.holes[st.h_idx];
                 let big_j = 0.5 * f64::from(p_tr.j2);
                 for pp in &p_tr.peel {
+                    if !bra_p_pairs.contains_key(&(pp.p, pp.q, pp.j)) {
+                        continue;
+                    }
                     let (jp, jr, lr) =
                         (pp.j as f64, cs.orbs[pp.spectator].j, cs.orbs[pp.spectator].l);
                     let jr2 = j2_u8(pp.spectator);
                     for hh in &h_tr.peel {
+                        if !bra_h_pairs.contains_key(&(hh.p, hh.q, hh.j)) {
+                            continue;
+                        }
                         let (jh, js, ls) =
                             (hh.j as f64, cs.orbs[hh.spectator].j, cs.orbs[hh.spectator].l);
                         let js2 = j2_u8(hh.spectator);
@@ -2052,8 +2095,7 @@ impl<'a> Hbar3<'a> {
                                 w9j_ph(jp, jr, big_j, jh, js, big_j, kph as f64, kph as f64, 0.0)
                             });
                             if c9.abs() > 1e-16 {
-                                *ph_ket
-                                    .entry((kph, par))
+                                *out.entry((kph, par))
                                     .or_default()
                                     .entry((pp.p, pp.q, pp.j, hh.p, hh.q, hh.j, kph))
                                     .or_default()
@@ -2063,15 +2105,41 @@ impl<'a> Hbar3<'a> {
                         }
                     }
                 }
-            }
-        }
-        let ph_prods: HashMap<(usize, usize), (HashMap<CrossPhKey, usize>, Mat<f64>)> = ph_ket
+                (out, w9_cache)
+            };
+        #[cfg(not(target_arch = "wasm32"))]
+        let ph_ket: FastMap<(usize, usize), FastMap<CrossPhKey, FastMap<usize, f64>>> = ket
+            .states
+            .par_iter()
+            .enumerate()
+            .fold(|| (FastMap::default(), FastMap::default()), build_ph_ket_chunk)
+            .map(|(m, _)| m)
+            .reduce(FastMap::default, |mut a, b| {
+                for (kp, specs) in b {
+                    let dst_specs = a.entry(kp).or_default();
+                    for (sk, cmap) in specs {
+                        let dst_c = dst_specs.entry(sk).or_default();
+                        for (c, v) in cmap {
+                            *dst_c.entry(c).or_insert(0.0) += v;
+                        }
+                    }
+                }
+                a
+            });
+        #[cfg(target_arch = "wasm32")]
+        let ph_ket: FastMap<(usize, usize), FastMap<CrossPhKey, FastMap<usize, f64>>> = ket
+            .states
+            .iter()
+            .enumerate()
+            .fold((FastMap::default(), FastMap::default()), build_ph_ket_chunk)
+            .0;
+        let ph_prods: FastMap<(usize, usize), (FastMap<CrossPhKey, usize>, Mat<f64>)> = ph_ket
             .into_iter()
             .map(|((kph, par), specs)| {
                 let ph_mat = h.core.hbar.w_ph_bar[kph][par].mat();
                 let n_ph = ph_mat.ncols();
                 let n_specs = specs.len();
-                let mut spec_idx = HashMap::with_capacity(n_specs);
+                let mut spec_idx = FastMap::with_capacity_and_hasher(n_specs, Default::default());
                 let mut ket_mat = Mat::<f64>::zeros(n_ph, n_specs);
                 for (si, (skey, cmap)) in specs.into_iter().enumerate() {
                     spec_idx.insert(skey, si);
@@ -2084,7 +2152,7 @@ impl<'a> Hbar3<'a> {
             })
             .collect();
         let ph_bra_eval = |st: &super::basis::CoreT3State,
-                           w9_cache: &mut HashMap<u64, f64>|
+                           w9_cache: &mut FastMap<u64, f64>|
          -> f64 {
             let p_tr = &bra.particles[st.p_idx];
             let h_tr = &bra.holes[st.h_idx];
@@ -2139,128 +2207,177 @@ impl<'a> Hbar3<'a> {
         };
         #[cfg(not(target_arch = "wasm32"))]
         y.par_iter_mut().zip(bra.states.par_iter()).for_each_init(
-            HashMap::new,
+            FastMap::default,
             |w9_cache, (dst, st)| {
                 *dst += ph_bra_eval(st, w9_cache);
             },
         );
         #[cfg(target_arch = "wasm32")]
         {
-            let mut w9_cache = HashMap::new();
+            let mut w9_cache = FastMap::default();
             for (dst, st) in y.iter_mut().zip(bra.states.iter()) {
                 *dst += ph_bra_eval(st, &mut w9_cache);
             }
         }
 
         // 3. Connected 3-body `W_3^{pp,h}` and `W_3^{p,hh}` at `K = 0`.
-        // `ket` contracts with `g_oovv` (all core orbitals), `bra` contracts with `t_2`.
-        let mut pph_ket: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::new();
-        let mut phh_ket: HashMap<(usize, usize, usize, usize, usize, usize), f64> = HashMap::new();
-        {
-            let mut w9_pph = HashMap::<u64, f64>::new();
-            let mut w9_phh = HashMap::<u64, f64>::new();
-            for (ik, st) in ket.states.iter().enumerate() {
+        // `ket` contracts with `g_oovv` (all core/virt orbitals), `bra` contracts with `t_2`.
+        type W3CrossKey = (usize, usize, usize, usize, usize, usize);
+        let build_w3_ket_chunk =
+            |(mut pph_ket, mut phh_ket, mut w9_pph, mut w9_phh): (
+                FastMap<W3CrossKey, f64>,
+                FastMap<W3CrossKey, f64>,
+                FastMap<u64, f64>,
+                FastMap<u64, f64>,
+            ),
+             (ik, st): (usize, &super::basis::CoreT3State)| {
                 let xv = x[ik];
                 if xv == 0.0 {
-                    continue;
+                    return (pph_ket, phh_ket, w9_pph, w9_phh);
+                }
+                let pa = p_act_cnt[st.p_idx];
+                let ha = h_act_cnt[st.h_idx];
+                let do_pph = pa >= 1 && ha >= 2;
+                let do_phh = pa >= 2 && ha >= 1;
+                if !do_pph && !do_phh {
+                    return (pph_ket, phh_ket, w9_pph, w9_phh);
                 }
                 let p_tr = &ket.particles[st.p_idx];
                 let h_tr = &ket.holes[st.h_idx];
                 let big_j = 0.5 * f64::from(p_tr.j2);
                 for pp in &p_tr.peel {
+                    let want_pph_p = do_pph && bra_virt[pp.spectator];
+                    let want_phh_p = do_phh && bra_p_pairs.contains_key(&(pp.p, pp.q, pp.j));
+                    if !want_pph_p && !want_phh_p {
+                        continue;
+                    }
                     let (jp, jr) = (pp.j as f64, cs.orbs[pp.spectator].j);
                     let jr2 = j2_u8(pp.spectator);
                     for hh in &h_tr.peel {
                         let (jh, js) = (hh.j as f64, cs.orbs[hh.spectator].j);
                         let js2 = j2_u8(hh.spectator);
-                        for &h_int in &cs.core_indices {
-                            let jhi = cs.orbs[h_int].j;
-                            if !(cs.orbs[pp.p].l
-                                + cs.orbs[pp.q].l
-                                + cs.orbs[hh.spectator].l
-                                + cs.orbs[h_int].l)
-                                .is_multiple_of(2)
-                                || !triangle(jp, js, jhi)
-                                || !triangle(jr, jh, jhi)
-                            {
-                                continue;
+                        if want_pph_p && bra_h_pairs.contains_key(&(hh.p, hh.q, hh.j)) {
+                            for &h_int in &cs.core_indices {
+                                let jhi = cs.orbs[h_int].j;
+                                if !(cs.orbs[pp.p].l
+                                    + cs.orbs[pp.q].l
+                                    + cs.orbs[hh.spectator].l
+                                    + cs.orbs[h_int].l)
+                                    .is_multiple_of(2)
+                                    || !triangle(jp, js, jhi)
+                                    || !triangle(jr, jh, jhi)
+                                {
+                                    continue;
+                                }
+                                let g = h.ladders.oovv(pp.j, h_int, hh.spectator, pp.p, pp.q)
+                                    / pair_norm(h_int, hh.spectator);
+                                if g == 0.0 {
+                                    continue;
+                                }
+                                let gw = phase(jp + js - jhi + 1.0) * (hat(jp) / hat(jhi)) * g;
+                                let jhi2 = j2_u8(h_int);
+                                let key = u64::from_ne_bytes([
+                                    pp.j as u8,
+                                    jr2,
+                                    p_tr.j2 as u8,
+                                    hh.j as u8,
+                                    js2,
+                                    h_tr.j2 as u8,
+                                    jhi2,
+                                    0,
+                                ]);
+                                let w9 = *w9_pph.entry(key).or_insert_with(|| {
+                                    c_swap(jh, js, big_j)
+                                        * hat(big_j)
+                                        * hat(big_j)
+                                        * hat(jhi)
+                                        * hat(jhi)
+                                        * wigner9j(jp, jr, big_j, js, jh, big_j, jhi, jhi, 0.0)
+                                });
+                                *pph_ket
+                                    .entry((pp.spectator, hh.p, hh.q, hh.j, h_int, 0))
+                                    .or_insert(0.0) += xv * pp.weight * hh.weight * w9 * gw;
                             }
-                            let g = h.ladders.oovv(pp.j, h_int, hh.spectator, pp.p, pp.q)
-                                / pair_norm(h_int, hh.spectator);
-                            if g == 0.0 {
-                                continue;
-                            }
-                            let gw = phase(jp + js - jhi + 1.0) * (hat(jp) / hat(jhi)) * g;
-                            let jhi2 = j2_u8(h_int);
-                            let key = u64::from_ne_bytes([
-                                pp.j as u8,
-                                jr2,
-                                p_tr.j2 as u8,
-                                hh.j as u8,
-                                js2,
-                                h_tr.j2 as u8,
-                                jhi2,
-                                0,
-                            ]);
-                            let w9 = *w9_pph.entry(key).or_insert_with(|| {
-                                c_swap(jh, js, big_j)
-                                    * hat(big_j)
-                                    * hat(big_j)
-                                    * hat(jhi)
-                                    * hat(jhi)
-                                    * wigner9j(jp, jr, big_j, js, jh, big_j, jhi, jhi, 0.0)
-                            });
-                            *pph_ket
-                                .entry((pp.spectator, hh.p, hh.q, hh.j, h_int, 0))
-                                .or_insert(0.0) += xv * pp.weight * hh.weight * w9 * gw;
                         }
-                        for &e_int in &cs.virt_indices {
-                            let jei = cs.orbs[e_int].j;
-                            if !(cs.orbs[hh.p].l
-                                + cs.orbs[hh.q].l
-                                + cs.orbs[pp.spectator].l
-                                + cs.orbs[e_int].l)
-                                .is_multiple_of(2)
-                                || !triangle(jr, jh, jei)
-                                || !triangle(jp, js, jei)
-                            {
-                                continue;
+                        if want_phh_p && bra_core[hh.spectator] {
+                            for &e_int in &cs.virt_indices {
+                                let jei = cs.orbs[e_int].j;
+                                if !(cs.orbs[hh.p].l
+                                    + cs.orbs[hh.q].l
+                                    + cs.orbs[pp.spectator].l
+                                    + cs.orbs[e_int].l)
+                                    .is_multiple_of(2)
+                                    || !triangle(jr, jh, jei)
+                                    || !triangle(jp, js, jei)
+                                {
+                                    continue;
+                                }
+                                let g = h.ladders.oovv(hh.j, hh.p, hh.q, e_int, pp.spectator)
+                                    / pair_norm(e_int, pp.spectator);
+                                if g == 0.0 {
+                                    continue;
+                                }
+                                let gw = (hat(jh) / hat(jei)) * g;
+                                let jei2 = j2_u8(e_int);
+                                let key = u64::from_ne_bytes([
+                                    pp.j as u8,
+                                    jr2,
+                                    p_tr.j2 as u8,
+                                    hh.j as u8,
+                                    js2,
+                                    h_tr.j2 as u8,
+                                    jei2,
+                                    1,
+                                ]);
+                                let w9 = *w9_phh.entry(key).or_insert_with(|| {
+                                    c_swap(jp, jr, big_j)
+                                        * hat(big_j)
+                                        * hat(big_j)
+                                        * hat(jei)
+                                        * hat(jei)
+                                        * wigner9j(jr, jp, big_j, jh, js, big_j, jei, jei, 0.0)
+                                });
+                                *phh_ket
+                                    .entry((pp.p, pp.q, pp.j, hh.spectator, e_int, 0))
+                                    .or_insert(0.0) += xv * pp.weight * hh.weight * w9 * gw;
                             }
-                            let g = h.ladders.oovv(hh.j, hh.p, hh.q, e_int, pp.spectator)
-                                / pair_norm(e_int, pp.spectator);
-                            if g == 0.0 {
-                                continue;
-                            }
-                            let gw = (hat(jh) / hat(jei)) * g;
-                            let jei2 = j2_u8(e_int);
-                            let key = u64::from_ne_bytes([
-                                pp.j as u8,
-                                jr2,
-                                p_tr.j2 as u8,
-                                hh.j as u8,
-                                js2,
-                                h_tr.j2 as u8,
-                                jei2,
-                                1,
-                            ]);
-                            let w9 = *w9_phh.entry(key).or_insert_with(|| {
-                                c_swap(jp, jr, big_j)
-                                    * hat(big_j)
-                                    * hat(big_j)
-                                    * hat(jei)
-                                    * hat(jei)
-                                    * wigner9j(jr, jp, big_j, jh, js, big_j, jei, jei, 0.0)
-                            });
-                            *phh_ket
-                                .entry((pp.p, pp.q, pp.j, hh.spectator, e_int, 0))
-                                .or_insert(0.0) += xv * pp.weight * hh.weight * w9 * gw;
                         }
                     }
                 }
-            }
-        }
+                (pph_ket, phh_ket, w9_pph, w9_phh)
+            };
+        #[cfg(not(target_arch = "wasm32"))]
+        let (pph_ket, phh_ket): (FastMap<W3CrossKey, f64>, FastMap<W3CrossKey, f64>) = ket
+            .states
+            .par_iter()
+            .enumerate()
+            .fold(
+                || (FastMap::default(), FastMap::default(), FastMap::default(), FastMap::default()),
+                build_w3_ket_chunk,
+            )
+            .map(|(a, b, _, _)| (a, b))
+            .reduce(
+                || (FastMap::default(), FastMap::default()),
+                |(mut a1, mut b1), (a2, b2)| {
+                    for (k, v) in a2 {
+                        *a1.entry(k).or_insert(0.0) += v;
+                    }
+                    for (k, v) in b2 {
+                        *b1.entry(k).or_insert(0.0) += v;
+                    }
+                    (a1, b1)
+                },
+            );
+        #[cfg(target_arch = "wasm32")]
+        let (pph_ket, phh_ket): (FastMap<W3CrossKey, f64>, FastMap<W3CrossKey, f64>) = {
+            let (a, b, _, _) = ket.states.iter().enumerate().fold(
+                (FastMap::default(), FastMap::default(), FastMap::default(), FastMap::default()),
+                build_w3_ket_chunk,
+            );
+            (a, b)
+        };
         let w3_bra_eval = |st: &super::basis::CoreT3State,
-                           (w9_pph, w9_phh): &mut (HashMap<u64, f64>, HashMap<u64, f64>)|
+                           (w9_pph, w9_phh): &mut (FastMap<u64, f64>, FastMap<u64, f64>)|
          -> f64 {
             let p_tr = &bra.particles[st.p_idx];
             let h_tr = &bra.holes[st.h_idx];
@@ -2364,14 +2481,14 @@ impl<'a> Hbar3<'a> {
         };
         #[cfg(not(target_arch = "wasm32"))]
         y.par_iter_mut().zip(bra.states.par_iter()).for_each_init(
-            || (HashMap::new(), HashMap::new()),
+            || (FastMap::default(), FastMap::default()),
             |caches, (dst, st)| {
                 *dst += w3_bra_eval(st, caches);
             },
         );
         #[cfg(target_arch = "wasm32")]
         {
-            let mut caches = (HashMap::new(), HashMap::new());
+            let mut caches = (FastMap::default(), FastMap::default());
             for (dst, st) in y.iter_mut().zip(bra.states.iter()) {
                 *dst += w3_bra_eval(st, &mut caches);
             }
@@ -2393,9 +2510,9 @@ impl<'a> Hbar3<'a> {
         let mut p_panels_map: HashMap<
             (usize, usize),
             HashMap<(usize, usize, i32), Vec<(u32, u32, f64)>>,
-        > = HashMap::new();
+        > = HashMap::default();
         let mut p_spec_map: HashMap<(usize, usize, usize, usize, i32), Vec<(u32, u32, f64)>> =
-            HashMap::new();
+            HashMap::default();
         for (idx, st) in basis.states.iter().enumerate() {
             let p_tr = &basis.particles[st.p_idx];
             for pp in &p_tr.peel {
@@ -2420,7 +2537,7 @@ impl<'a> Hbar3<'a> {
         let p_spec = C33Cols::from_col_iter(p_spec_map.into_values());
 
         // 2. Hole pair part: `W_oooo - F_hh(1) - F_hh(2)`.
-        let mut h_panels_map: HashMap<usize, HashMap<usize, Vec<(u32, u32)>>> = HashMap::new();
+        let mut h_panels_map: HashMap<usize, HashMap<usize, Vec<(u32, u32)>>> = HashMap::default();
         for (idx, st) in basis.states.iter().enumerate() {
             let hp = basis.hole_pairs[st.h_idx];
             let par = ((cs.orbs[hp.i].l + cs.orbs[hp.j].l) % 2) as u8;
@@ -2519,14 +2636,14 @@ impl<'a> Hbar3<'a> {
             .par_iter()
             .enumerate()
             .fold(
-                || (HashMap::new(), HashMap::<u64, f64>::new()),
+                || (HashMap::default(), HashMap::<u64, f64>::default()),
                 |(mut acc, mut w9_cache), (idx, st)| {
                     ph_accum_one(&mut acc, &mut w9_cache, idx, st);
                     (acc, w9_cache)
                 },
             )
             .map(|(acc, _)| acc)
-            .reduce(HashMap::new, |mut a, b| {
+            .reduce(HashMap::default, |mut a, b| {
                 for (k, inner_b) in b {
                     let inner_a: &mut HashMap<EaPhKey, Vec<(u32, u32, f64)>> =
                         a.entry(k).or_default();
@@ -2538,8 +2655,8 @@ impl<'a> Hbar3<'a> {
             });
         #[cfg(target_arch = "wasm32")]
         let ph_blocks_map = {
-            let mut acc = HashMap::new();
-            let mut w9_cache = HashMap::<u64, f64>::new();
+            let mut acc = HashMap::default();
+            let mut w9_cache = HashMap::<u64, f64>::default();
             for (idx, st) in basis.states.iter().enumerate() {
                 ph_accum_one(&mut acc, &mut w9_cache, idx, st);
             }
@@ -2556,7 +2673,7 @@ impl<'a> Hbar3<'a> {
             let j_int = crate::dcb::bspline::j_from_kappa(kap_h);
             let j_int2 = (2.0 * j_int).round() as u8;
             let mut row_map: HashMap<(usize, usize, usize, usize), usize> =
-                HashMap::with_capacity(blk.entries.len());
+                HashMap::with_capacity_and_hasher(blk.entries.len(), Default::default());
             for (r, &key) in blk.entries.iter().enumerate() {
                 row_map.insert(key, r);
             }
@@ -2622,14 +2739,14 @@ impl<'a> Hbar3<'a> {
                 .par_iter()
                 .enumerate()
                 .fold(
-                    || (HashMap::new(), HashMap::<u64, f64>::new()),
+                    || (HashMap::default(), HashMap::<u64, f64>::default()),
                     |(mut acc, mut w9_cache), (idx, st)| {
                         pph_one(&mut acc, &mut w9_cache, idx, st);
                         (acc, w9_cache)
                     },
                 )
                 .map(|(acc, _)| acc)
-                .reduce(HashMap::new, |mut a, b| {
+                .reduce(HashMap::default, |mut a, b| {
                     for (k, mut v) in b {
                         a.entry(k).or_default().append(&mut v);
                     }
@@ -2637,8 +2754,8 @@ impl<'a> Hbar3<'a> {
                 });
             #[cfg(target_arch = "wasm32")]
             let cols_map = {
-                let mut acc = HashMap::new();
-                let mut w9_cache = HashMap::<u64, f64>::new();
+                let mut acc = HashMap::default();
+                let mut w9_cache = HashMap::<u64, f64>::default();
                 for (idx, st) in basis.states.iter().enumerate() {
                     pph_one(&mut acc, &mut w9_cache, idx, st);
                 }
@@ -2653,7 +2770,7 @@ impl<'a> Hbar3<'a> {
         for (&kap_e, blk) in &self.w3_phh {
             let j_int = crate::dcb::bspline::j_from_kappa(kap_e);
             let mut row_map: HashMap<(usize, usize, usize, usize), usize> =
-                HashMap::with_capacity(blk.entries.len());
+                HashMap::with_capacity_and_hasher(blk.entries.len(), Default::default());
             for (r, &key) in blk.entries.iter().enumerate() {
                 row_map.insert(key, r);
             }
@@ -2691,11 +2808,11 @@ impl<'a> Hbar3<'a> {
                 .states
                 .par_iter()
                 .enumerate()
-                .fold(HashMap::new, |mut acc, (idx, st)| {
+                .fold(HashMap::default, |mut acc, (idx, st)| {
                     phh_one(&mut acc, idx, st);
                     acc
                 })
-                .reduce(HashMap::new, |mut a, b| {
+                .reduce(HashMap::default, |mut a, b| {
                     for (k, mut v) in b {
                         a.entry(k).or_default().append(&mut v);
                     }
@@ -2703,7 +2820,7 @@ impl<'a> Hbar3<'a> {
                 });
             #[cfg(target_arch = "wasm32")]
             let cols_map = {
-                let mut acc = HashMap::new();
+                let mut acc = HashMap::default();
                 for (idx, st) in basis.states.iter().enumerate() {
                     phh_one(&mut acc, idx, st);
                 }
@@ -2941,15 +3058,15 @@ impl<'a> Hbar3<'a> {
         let k = sd_basis.k as f64;
         let n_s = sd_basis.singles.len();
 
-        let mut singles_map: HashMap<(usize, usize), usize> = HashMap::new();
+        let mut singles_map: HashMap<(usize, usize), usize> = HashMap::default();
         for (i, &s) in sd_basis.singles.iter().enumerate() {
             singles_map.insert((s.i, s.a), i);
         }
         let mut doubles_map: HashMap<(usize, usize, usize, usize, usize, usize), usize> =
-            HashMap::new();
+            HashMap::default();
         type OpenMap = HashMap<[usize; 4], Vec<(usize, usize, f64, usize)>>;
-        let mut p_open: OpenMap = HashMap::new();
-        let mut h_open: OpenMap = HashMap::new();
+        let mut p_open: OpenMap = HashMap::default();
+        let mut h_open: OpenMap = HashMap::default();
         for (idx, &d) in sd_basis.doubles.iter().enumerate() {
             let sd_i = n_s + idx;
             doubles_map.insert((d.a, d.b, d.jp, d.i, d.j, d.jh), sd_i);
@@ -2985,8 +3102,8 @@ impl<'a> Hbar3<'a> {
             peel_entries: Vec<(u32, u32, u32, f64)>,
             ang_entries: Vec<(u32, u32, u32, f64)>,
         }
-        let mut p_bld: HashMap<(usize, usize, usize), SubBuilder> = HashMap::new();
-        let mut h_bld: HashMap<(usize, usize, usize), SubBuilder> = HashMap::new();
+        let mut p_bld: HashMap<(usize, usize, usize), SubBuilder> = HashMap::default();
+        let mut h_bld: HashMap<(usize, usize, usize), SubBuilder> = HashMap::default();
         let mut singles_entries = Vec::new();
         let mut doubles_f_entries = Vec::new();
 
@@ -3013,11 +3130,11 @@ impl<'a> Hbar3<'a> {
                         let i_orb = hh.spectator;
                         let bkey = (pp.j, par_pq, i_orb);
                         let bld = p_bld.entry(bkey).or_insert_with(|| SubBuilder {
-                            pq_map: HashMap::new(),
+                            pq_map: HashMap::default(),
                             pq_list: Vec::new(),
-                            e_map: HashMap::new(),
+                            e_map: HashMap::default(),
                             e_list: Vec::new(),
-                            col_map: HashMap::new(),
+                            col_map: HashMap::default(),
                             peel_entries: Vec::new(),
                             ang_entries: Vec::new(),
                         });
@@ -3038,7 +3155,7 @@ impl<'a> Hbar3<'a> {
                         bld.peel_entries.push((t3_idx as u32, pq_r, col, w_ph));
                         if is_new {
                             let li = cs.orbs[i_orb].l;
-                            let mut ang_map: HashMap<(u32, u32), f64> = HashMap::new();
+                            let mut ang_map: HashMap<(u32, u32), f64> = HashMap::default();
                             for &(e, pair_rank, value, sd_i) in row {
                                 if (li + cs.orbs[e].l) % 2 != par_pq {
                                     continue;
@@ -3079,11 +3196,11 @@ impl<'a> Hbar3<'a> {
                         let c_orb = pp.spectator;
                         let bkey = (hh.j, par_hi, c_orb);
                         let bld = h_bld.entry(bkey).or_insert_with(|| SubBuilder {
-                            pq_map: HashMap::new(),
+                            pq_map: HashMap::default(),
                             pq_list: Vec::new(),
-                            e_map: HashMap::new(),
+                            e_map: HashMap::default(),
                             e_list: Vec::new(),
-                            col_map: HashMap::new(),
+                            col_map: HashMap::default(),
                             peel_entries: Vec::new(),
                             ang_entries: Vec::new(),
                         });
@@ -3104,7 +3221,7 @@ impl<'a> Hbar3<'a> {
                         bld.peel_entries.push((t3_idx as u32, pq_r, col, w_ph));
                         if is_new {
                             let lc = cs.orbs[c_orb].l;
-                            let mut ang_map: HashMap<(u32, u32), f64> = HashMap::new();
+                            let mut ang_map: HashMap<(u32, u32), f64> = HashMap::default();
                             for &(e, pair_rank, value, sd_i) in row {
                                 if (lc + cs.orbs[e].l) % 2 != par_hi {
                                     continue;
@@ -3276,18 +3393,23 @@ impl<'a> Hbar3<'a> {
         y
     }
 
-    /// Forward `SD <- 3p3h` block `Hbar_{SD,3} * x3` for a core sector `(k, parity)`.
-    pub(crate) fn apply_sd_from_3_core(
+    /// Forward `SD <- 3p3h` block `Hbar_{SD,3} * x3` for a core sector `(k, parity)`,
+    /// retaining only outputs matching `(include_singles, keep_double)` and states matching
+    /// `keep_state` with a per-thread `wigner6j` cache.
+    pub(crate) fn apply_sd_from_3_core_filtered(
         &self,
         sd_basis: &Basis,
         t3_basis: &CoreT3Basis,
         x3: &[f64],
+        include_singles: bool,
+        keep_double: impl Fn(&Double) -> bool,
+        keep_state: impl Fn(&super::basis::CoreT3State) -> bool + Sync,
     ) -> Vec<f64> {
         let n_sd = sd_basis.diagonal.len();
         if t3_basis.is_empty() {
             return vec![0.0; n_sd];
         }
-        let deexc = Deexcitation::new(&self.hbar, sd_basis);
+        let deexc = Deexcitation::new_filtered(&self.hbar, sd_basis, include_singles, keep_double);
         #[cfg(not(target_arch = "wasm32"))]
         {
             t3_basis
@@ -3295,20 +3417,22 @@ impl<'a> Hbar3<'a> {
                 .par_iter()
                 .enumerate()
                 .fold(
-                    || vec![0.0; n_sd],
-                    |mut acc, (idx, st)| {
+                    || (vec![0.0; n_sd], FastMap::default()),
+                    |(mut acc, mut w6_cache), (idx, st)| {
                         let v = x3[idx];
-                        if v != 0.0 {
-                            deexc.scatter(
+                        if v != 0.0 && keep_state(st) {
+                            deexc.scatter_cached(
                                 &t3_basis.particles[st.p_idx],
                                 &t3_basis.holes[st.h_idx],
                                 v,
                                 &mut acc,
+                                &mut w6_cache,
                             );
                         }
-                        acc
+                        (acc, w6_cache)
                     },
                 )
+                .map(|(acc, _)| acc)
                 .reduce(
                     || vec![0.0; n_sd],
                     |mut a, b| {
@@ -3322,19 +3446,31 @@ impl<'a> Hbar3<'a> {
         #[cfg(target_arch = "wasm32")]
         {
             let mut y = vec![0.0; n_sd];
+            let mut w6_cache = FastMap::default();
             for (idx, st) in t3_basis.states.iter().enumerate() {
                 let v = x3[idx];
-                if v != 0.0 {
-                    deexc.scatter(
+                if v != 0.0 && keep_state(st) {
+                    deexc.scatter_cached(
                         &t3_basis.particles[st.p_idx],
                         &t3_basis.holes[st.h_idx],
                         v,
                         &mut y,
+                        &mut w6_cache,
                     );
                 }
             }
             y
         }
+    }
+
+    /// Forward `SD <- 3p3h` block `Hbar_{SD,3} * x3` for a core sector `(k, parity)`.
+    pub(crate) fn apply_sd_from_3_core(
+        &self,
+        sd_basis: &Basis,
+        t3_basis: &CoreT3Basis,
+        x3: &[f64],
+    ) -> Vec<f64> {
+        self.apply_sd_from_3_core_filtered(sd_basis, t3_basis, x3, true, |_| true, |_| true)
     }
 
     /// Transpose `3p3h <- SD` block `Hbar_{SD,3}^T * x_sd` for a core sector `(k, parity)`.
@@ -3473,10 +3609,10 @@ impl<'a> Hbar3<'a> {
             col_list: Vec<R3ColKey>,
             peel_entries: Vec<(u32, u32, u32, f64)>,
         }
-        let mut vv_bld: HashMap<(usize, usize, usize), R3Bld> = HashMap::new();
-        let mut oo_bld: HashMap<(usize, usize, usize), R3Bld> = HashMap::new();
-        let mut d_lists: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::new();
-        let mut l_lists: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::new();
+        let mut vv_bld: HashMap<(usize, usize, usize), R3Bld> = HashMap::default();
+        let mut oo_bld: HashMap<(usize, usize, usize), R3Bld> = HashMap::default();
+        let mut d_lists: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::default();
+        let mut l_lists: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::default();
 
         for (st_idx, st) in t3_basis.states.iter().enumerate() {
             let p_tr = &t3_basis.particles[st.p_idx];
@@ -3504,9 +3640,9 @@ impl<'a> Hbar3<'a> {
                     });
                     if !d_list.is_empty() {
                         let bld = vv_bld.entry(vkey).or_insert_with(|| R3Bld {
-                            pq_map: HashMap::new(),
+                            pq_map: HashMap::default(),
                             pq_list: Vec::new(),
-                            col_map: HashMap::new(),
+                            col_map: HashMap::default(),
                             col_list: Vec::new(),
                             peel_entries: Vec::new(),
                         });
@@ -3539,9 +3675,9 @@ impl<'a> Hbar3<'a> {
                     });
                     if !l_list.is_empty() {
                         let bld = oo_bld.entry(okey).or_insert_with(|| R3Bld {
-                            pq_map: HashMap::new(),
+                            pq_map: HashMap::default(),
                             pq_list: Vec::new(),
-                            col_map: HashMap::new(),
+                            col_map: HashMap::default(),
                             col_list: Vec::new(),
                             peel_entries: Vec::new(),
                         });
@@ -3733,7 +3869,7 @@ impl<'a> Hbar3<'a> {
         let nv = cs.virt_indices.len();
 
         // Assign dense IDs to unique `(p, q, j)` and `(i, j, jh)` peels for hash-free lookup.
-        let mut pq_map: HashMap<(usize, usize, usize), usize> = HashMap::new();
+        let mut pq_map: HashMap<(usize, usize, usize), usize> = HashMap::default();
         let mut pq_list: Vec<(usize, usize, usize)> = Vec::new();
         let mut p_peel_id: Vec<Vec<usize>> = Vec::with_capacity(t3_basis.particles.len());
         for p_tr in &t3_basis.particles {
@@ -3750,7 +3886,7 @@ impl<'a> Hbar3<'a> {
             p_peel_id.push(ids);
         }
 
-        let mut ij_map: HashMap<(usize, usize, usize), usize> = HashMap::new();
+        let mut ij_map: HashMap<(usize, usize, usize), usize> = HashMap::default();
         let mut ij_list: Vec<(usize, usize, usize)> = Vec::new();
         let mut h_peel_id: Vec<Vec<usize>> = Vec::with_capacity(t3_basis.holes.len());
         for h_tr in &t3_basis.holes {
@@ -3912,7 +4048,7 @@ impl<'a> Hbar3<'a> {
                 Vec<(i32, usize, usize, usize)>,
                 Vec<(usize, usize, f64)>,
             ),
-        > = HashMap::new();
+        > = HashMap::default();
         for (idx, st) in t3_basis.states.iter().enumerate() {
             let amp = x3[idx];
             if amp == 0.0 {
@@ -4259,8 +4395,8 @@ impl<'a> Hbar3<'a> {
             peel_entries: Vec<(u32, u32, u32, f64)>,
             ang_entries: Vec<(u32, u32, u32, f64)>,
         }
-        let mut builders: HashMap<(usize, usize, usize), VvovBuilder> = HashMap::new();
-        let mut d_lists: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::new();
+        let mut builders: HashMap<(usize, usize, usize), VvovBuilder> = HashMap::default();
+        let mut d_lists: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::default();
         for (idx, st) in t3_basis.states.iter().enumerate() {
             let p_tr = &t3_basis.particles[st.p_idx];
             let hp = t3_basis.hole_pairs[st.h_idx];
@@ -4288,9 +4424,9 @@ impl<'a> Hbar3<'a> {
                         continue;
                     }
                     let bld = builders.entry(bkey).or_insert_with(|| VvovBuilder {
-                        pq_map: HashMap::new(),
+                        pq_map: HashMap::default(),
                         pq_list: Vec::new(),
-                        col_map: HashMap::new(),
+                        col_map: HashMap::default(),
                         peel_entries: Vec::new(),
                         ang_entries: Vec::new(),
                     });
@@ -4529,11 +4665,11 @@ impl<'a> Hbar3<'a> {
             peel_entries: Vec<(u32, u32, u32, f64)>,
         }
 
-        let mut d3_builders: HashMap<(usize, usize, usize, usize), D3Builder> = HashMap::new();
-        let mut d4_builders: HashMap<(usize, usize, usize), D4Builder> = HashMap::new();
-        let mut ph_map: HashMap<(usize, usize, usize, usize, usize), u32> = HashMap::new();
+        let mut d3_builders: HashMap<(usize, usize, usize, usize), D3Builder> = HashMap::default();
+        let mut d4_builders: HashMap<(usize, usize, usize), D4Builder> = HashMap::default();
+        let mut ph_map: HashMap<(usize, usize, usize, usize, usize), u32> = HashMap::default();
         let mut ph_keys: Vec<(usize, usize, usize, usize, usize)> = Vec::new();
-        let mut ic_cache: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::new();
+        let mut ic_cache: HashMap<(usize, usize, usize), Vec<usize>> = HashMap::default();
 
         for (idx, st) in t3_basis.states.iter().enumerate() {
             let p_tr = &t3_basis.particles[st.p_idx];
@@ -4579,7 +4715,7 @@ impl<'a> Hbar3<'a> {
                     let ns_k = sph.kap_orbs[iks].len();
                     let bld =
                         d3_builders.entry((j_p, ikm, ikn, iks)).or_insert_with(|| D3Builder {
-                            col_map: HashMap::new(),
+                            col_map: HashMap::default(),
                             t_cols: Vec::new(),
                             entries: Vec::new(),
                         });
@@ -4614,10 +4750,10 @@ impl<'a> Hbar3<'a> {
                         continue;
                     }
                     let bld = d4_builders.entry(bkey).or_insert_with(|| D4Builder {
-                        pq_map: HashMap::new(),
+                        pq_map: HashMap::default(),
                         pq_list: Vec::new(),
                         ic_list: ic_list.clone(),
-                        col_map: HashMap::new(),
+                        col_map: HashMap::default(),
                         ang_entries: Vec::new(),
                         peel_entries: Vec::new(),
                     });
@@ -4735,7 +4871,7 @@ impl<'a> Hbar3<'a> {
             t3_basis.states.iter().enumerate().map(|(i, st)| ((st.h_idx, st.p_idx), i)).collect();
 
         // Active deduped hole pairs `(k, l)` per `jh`.
-        let mut active_h_pairs: HashMap<usize, Vec<(usize, usize)>> = HashMap::new();
+        let mut active_h_pairs: HashMap<usize, Vec<(usize, usize)>> = HashMap::default();
         for h_core in &core_t3_basis.holes {
             for hh in &h_core.peel {
                 active_h_pairs.entry(hh.j).or_default().push((hh.p, hh.q));
@@ -4748,12 +4884,12 @@ impl<'a> Hbar3<'a> {
 
         // Precompute Case 1, Case 2 `t3_cl`, and Case 5 weights in one pass over `core_t3_basis`.
         let mut case1_acc: HashMap<(usize, usize, usize, usize), HashMap<u32, f64>> =
-            HashMap::new();
+            HashMap::default();
         let mut case2_acc: HashMap<
             (usize, usize, usize, usize, usize),
             HashMap<(usize, usize), f64>,
-        > = HashMap::new();
-        let mut case5_acc: Vec<HashMap<u32, f64>> = vec![HashMap::new(); cs.orbs.len()];
+        > = HashMap::default();
+        let mut case5_acc: Vec<HashMap<u32, f64>> = vec![HashMap::default(); cs.orbs.len()];
 
         for (t3_idx, st) in core_t3_basis.states.iter().enumerate() {
             let tv = t3[t3_idx];
@@ -4856,7 +4992,7 @@ impl<'a> Hbar3<'a> {
         let mut bra_by_kph_pqh: HashMap<
             usize,
             HashMap<(usize, usize, usize, usize), Vec<(u32, u32, u16, f64)>>,
-        > = HashMap::new();
+        > = HashMap::default();
         for (row, st) in t3_basis.states.iter().enumerate() {
             let p_tr = &t3_basis.particles[st.p_idx];
             let big_p = 0.5 * f64::from(p_tr.j2);
@@ -4891,10 +5027,10 @@ impl<'a> Hbar3<'a> {
         for (kph, entries) in by_kph {
             let kf = kph as f64;
             let n_pqh = entries.len();
-            let mut cl_map: HashMap<(usize, usize), usize> = HashMap::new();
+            let mut cl_map: HashMap<(usize, usize), usize> = HashMap::default();
             let mut cl_list: Vec<(usize, usize)> = Vec::new();
             let mut pqh_map: HashMap<(usize, usize, usize, usize), usize> =
-                HashMap::with_capacity(n_pqh);
+                HashMap::with_capacity_and_hasher(n_pqh, Default::default());
             for (pqh_r, (pqh_key, list)) in entries.iter().enumerate() {
                 pqh_map.insert(*pqh_key, pqh_r);
                 for &(c, l, _) in list {
@@ -5339,7 +5475,7 @@ impl<'a> Hbar3<'a> {
             .collect();
         // Index `core_t3_basis` holes by `(p, q, j)`.
         let mut h_core_by_pair: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> =
-            HashMap::new();
+            HashMap::default();
         for (hi, h_tr) in core_t3_basis.holes.iter().enumerate() {
             for hh in &h_tr.peel {
                 h_core_by_pair.entry((hh.p, hh.q, hh.j)).or_default().push((
@@ -5350,12 +5486,12 @@ impl<'a> Hbar3<'a> {
             }
         }
         // Index `bra` `Ea3p2hBasis` states by `(h_idx, p_idx)`.
-        let mut bra_by_hp: HashMap<(usize, usize), usize> = HashMap::new();
+        let mut bra_by_hp: HashMap<(usize, usize), usize> = HashMap::default();
         for (row, st) in t3_basis.states.iter().enumerate() {
             bra_by_hp.insert((st.h_idx, st.p_idx), row);
         }
         // Index `bra` `hole_pairs` by `(i, j, jh)`.
-        let mut bra_h_by_key: HashMap<(usize, usize, usize), usize> = HashMap::new();
+        let mut bra_h_by_key: HashMap<(usize, usize, usize), usize> = HashMap::default();
         for (hi, hp) in t3_basis.hole_pairs.iter().enumerate() {
             bra_h_by_key.insert((hp.i, hp.j, hp.jh), hi);
         }
@@ -5396,7 +5532,7 @@ impl<'a> Hbar3<'a> {
             let mut t3_j0: HashMap<
                 (usize, usize, usize, usize, usize),
                 HashMap<(usize, usize), f64>,
-            > = HashMap::new();
+            > = HashMap::default();
             for (t3_idx, st) in core_t3_basis.states.iter().enumerate() {
                 let tv = t3[t3_idx];
                 if tv == 0.0 {
@@ -5437,9 +5573,9 @@ impl<'a> Hbar3<'a> {
             let n1 = ea_singles.len();
             let inv_hjb = 1.0 / hat(jb);
             let mut g_j0_cache: HashMap<(usize, usize, usize), Vec<(usize, usize, f64)>> =
-                HashMap::new();
+                HashMap::default();
             let mut mid: HashMap<(usize, usize, usize, usize, usize, usize), Vec<f64>> =
-                HashMap::new();
+                HashMap::default();
             for (&(pp_p, pp_q, pp_j, bra_hi, j0), pc_ha_map) in &t3_j0 {
                 let j0f = j0 as f64;
                 let w_j0 = ((2 * j0 + 1) as f64) * inv_hjb;
@@ -5611,7 +5747,7 @@ impl<'a> Hbar3<'a> {
 
         // Case 1: `Y_{kl; i} * T_3` using precomputed `tp.case1`.
         if !transpose {
-            let mut y_kl_i: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut y_kl_i: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for (col, p) in ea_pairs.iter().enumerate() {
                 let rv = input[col];
                 if rv == 0.0 {
@@ -5633,7 +5769,7 @@ impl<'a> Hbar3<'a> {
                 }
             }
         } else {
-            let mut y_kl_i_bar: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut y_kl_i_bar: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for (&key, rows) in &tp.case1 {
                 let mut acc = 0.0;
                 for &(row, w) in rows {
@@ -5664,7 +5800,7 @@ impl<'a> Hbar3<'a> {
         let nv = cs.virt_indices.len();
         if !transpose {
             let mut r2_ph_by_kid: HashMap<(usize, usize, usize), Vec<(usize, f64)>> =
-                HashMap::new();
+                HashMap::default();
             for (pi, p) in ea_pairs.iter().enumerate() {
                 let rv = input[pi];
                 if rv == 0.0 {
@@ -5717,7 +5853,7 @@ impl<'a> Hbar3<'a> {
                 }
             }
         } else {
-            let mut r2_ph_bar: HashMap<(usize, usize, usize, usize), f64> = HashMap::new();
+            let mut r2_ph_bar: HashMap<(usize, usize, usize, usize), f64> = HashMap::default();
             for kblk in &tp.case2_blocks {
                 let n_pqh = kblk.t3_mat.nrows();
                 let mut z_bar = Mat::zeros(n_pqh, nv);
