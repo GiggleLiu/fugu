@@ -438,12 +438,12 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
         (d21_khz - 48.943).abs() < 0.020,
         "1H D_21 = {d21_khz:.4} kHz vs expected ~48.943 kHz (exp 48.959 kHz)"
     );
-    // 1H 1S relative residual vs experiment (1420.405751768 MHz) drops from -7.36 ppm to ~ -2 ppm
-    // after including spin-1/2 elastic + static Bodwin–Yennie recoil, point μVP, and rad Zemach.
+    // 1H 1S relative residual vs experiment (1420.405751768 MHz) drops from -2.06 ppm to ~+0.26 ppm
+    // after including evaluated Bonn r_Z^p, Tomalak Δ_pol, hadronic VP, and weak exchange.
     let rel_1s_ppm = (a1s - 1_420.405_751_768) / 1_420.405_751_768 * 1.0e6;
     assert!(
-        rel_1s_ppm.abs() < 3.5,
-        "1H 1S relative residual = {rel_1s_ppm:.3} ppm (expected within ±3.5 ppm)"
+        rel_1s_ppm.abs() < 1.0,
+        "1H 1S relative residual = {rel_1s_ppm:.3} ppm (expected within ±1.0 ppm)"
     );
 
     // Non-S hyperfine includes Breit–Pauli nuclear spin-orbit recoil μ³[1 + (m_e/m_N)(g_N-1)/g_N],
@@ -576,6 +576,67 @@ fn test_bound_qed_uses_signed_energy_and_resolves_the_dirac_degeneracy() {
         (by6 - 0.46442e-6).abs() < 0.001e-6,
         "1H Δ_BY^(6) = {:.6} ppm vs expected +0.46442 ppm",
         by6 * 1.0e6
+    );
+}
+
+#[test]
+fn test_bound_qed_hydrogen_transitions_and_proton_hfs() {
+    let h = load_atom("1H").unwrap();
+    let d_nuc = crate::nuclear_data::NuclearData::get(1, 2).unwrap();
+    let d = AtomData::ab_initio(1, d_nuc.mass_u.value, 0).unwrap();
+    let freq_khz = |atom: &AtomData, lo: &str, hi: &str| {
+        let b_lo = HydrogenSpectrum::BoundQed.binding_cm(atom, &StateSpec::parse(lo).unwrap());
+        let b_hi = HydrogenSpectrum::BoundQed.binding_cm(atom, &StateSpec::parse(hi).unwrap());
+        (b_lo.unwrap() - b_hi.unwrap()) * CM_TO_GHZ * 1.0e6
+    };
+
+    // 1H 1S-2S vs Parthey et al. (2011): 2466061413187.035(10) kHz; CODATA 2022 residual ~+0.71 kHz
+    // (within ±1.47 kHz r_p input uncertainty and ~1.6 kHz uncomputed higher-order QED).
+    let h_1s2s = freq_khz(&h, "1S1/2", "2S1/2");
+    assert!(
+        (h_1s2s - 2_466_061_413_187.035).abs() < 1.0,
+        "1H 1S-2S = {h_1s2s:.4} kHz vs Parthey 2011 2466061413187.035(10) kHz"
+    );
+
+    // 1H 2S-8D5/2 vs Brandt et al. (2022): 770649561570.9(2.0) kHz; CODATA 2022 yields -6.66 kHz
+    // (known 13.3(6.7) kHz CSU-vs-LKB tension with de Beauvoir 1997, not a missing QED term).
+    let h_2s8d5 = freq_khz(&h, "2S1/2", "8D5/2");
+    assert!(
+        (h_2s8d5 - 770_649_561_564.238).abs() < 0.05,
+        "1H 2S-8D5/2 = {h_2s8d5:.4} kHz drifted from CODATA 2022 value 770649561564.238 kHz"
+    );
+
+    // D-H 1S-2S isotope shift vs Parthey et al. (2010): 670994334.606(15) kHz; residual ~-0.069 kHz
+    // (well within ±1.57 kHz r_d and ±0.69 kHz r_d²-r_p² input uncertainties).
+    let iso_dh = freq_khz(&d, "1S1/2", "2S1/2") - h_1s2s;
+    assert!(
+        (iso_dh - 670_994_334.606).abs() < 0.10,
+        "D-H 1S-2S = {iso_dh:.5} kHz vs Parthey 2010 670994334.606(15) kHz"
+    );
+
+    // 1H 1S and 2S HFS with evaluated Bonn r_Z^p = 1.054 fm, Tomalak (2019) Δ_pol = +1.91(54) ppm,
+    // hadronic VP (+0.054 ppm), and weak exchange (+0.058 ppm).
+    let p_nuc = h.nuclear_record().unwrap();
+    let mu_h = h.hartree_mu_cm() / HA_TO_CM;
+    let s1 = StateSpec::parse("1S1/2").unwrap();
+    let s2 = StateSpec::parse("2S1/2").unwrap();
+    let h1s = spectrum::bound_qed_hyperfine_a_with_mu(1.0, mu_h, &s1, p_nuc).unwrap();
+    let h2s_mhz = spectrum::bound_qed_hyperfine_a_mhz(&h, &s2, p_nuc).unwrap();
+    let expected_rz_bohr = 1.054 / (crate::constants::A0_M * 1.0e15);
+    assert!(
+        (h1s.r_zemach_bohr.unwrap() - expected_rz_bohr).abs() < 1.0e-12,
+        "1H r_zemach_bohr = {:?} vs Bonn 1.054 fm ({expected_rz_bohr:.10e})",
+        h1s.r_zemach_bohr
+    );
+    let h1s_hz = h1s.a_mhz * 1.0e6;
+    let h2s_hz = h2s_mhz * 1.0e6;
+    assert!(
+        (h1s_hz - 1_420_405_751.768).abs() < 767.0,
+        "1H 1S HFS = {h1s_hz:.3} Hz vs 1420405751.768(1) Hz (Δ_pol unc ±766 Hz)"
+    );
+    assert!(
+        (h2s_hz - 177_556_838.87).abs() < 96.0,
+        "1H 2S HFS = {h2s_hz:.3} Hz vs Bullis 2023 177556838.87(85) Hz (Δ_pol unc ±96 Hz)"
     );
 }
 

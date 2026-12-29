@@ -28,6 +28,19 @@ const ELECTRON_ANOMALY_AE: f64 = 0.5 * (G_S - 2.0);
 const PROTON_FRIAR_FM: f64 = 1.947;
 /// Effective neutron Friar radius r_nF in fm (CODATA 2022, Eq. 53).
 const NEUTRON_FRIAR_FM: f64 = 1.43;
+/// Evaluated proton Zemach radius r_Z^p in fm from Bonn dispersive analysis
+/// (Lin, Hammer & Meißner 2021/2022, arXiv:2211.05419: 1.054 +0.003/-0.002 +0.000/-0.001 fm).
+const PROTON_ZEMACH_FM: f64 = 1.054;
+/// Proton inelastic two-photon-exchange polarizability Δ_pol^p for 1H nS HFS
+/// (Tomalak, Eur. Phys. J. A 55, 64, 2019: 1.91(54) ppm).
+const PROTON_HFS_DELTA_POL: f64 = 1.91e-6;
+/// Hadronic vacuum-polarization shift Δ_hVP^p for 1H nS HFS
+/// (Antognini, Hagelstein & Pascalutsa, Annu. Rev. Nucl. Part. Sci. 72, 389, 2022, Eq. 41:
+/// +0.077 kHz / E_F = +0.054 ppm).
+const PROTON_HFS_DELTA_HVP: f64 = 0.054e-6;
+/// Electroweak (Z-boson exchange) shift Δ_weak^p for 1H nS HFS (Karshenboim, Phys. Rep. 422, 1,
+/// 2005; Carlson, Nazaryan & Griffioen, Phys. Rev. A 78, 022517, 2008).
+const PROTON_HFS_DELTA_WEAK: f64 = 0.058e-6;
 /// Neutral 1H atomic mass in unified atomic mass units (AME2020).
 const PROTIUM_MASS_U: f64 = 1.007_825_031_898;
 /// Neutral 2H atomic mass in unified atomic mass units (AME2020).
@@ -45,7 +58,7 @@ impl HydrogenSpectrum {
     pub fn limits(self) -> &'static str {
         match self {
             Self::PointDirac => POINT_DIRAC_LIMITS,
-            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for evaluated hydrogen isotopes (1H, 2H) and Yerokhin–Shabaev n=1,2 tables for 4He+. When F is requested, catalog ground-state 1S uses the stored experimental HFS interval when present (tagged stored_catalog) while other F levels use analytic relativistic QED hyperfine shifts including state-dependent D_21 recoil (2S vs 1S), point muonic VP, and for spin-1/2 nuclei equal-dipole radiative Zemach, elastic recoil, and static Bodwin–Yennie recoil. Uncomputed higher-order QED (~1.6 kHz on 1H 1S-2S), proton inelastic polarizability (~1.1(3) ppm on 1H 1S HFS), hadronic VP, and nuclear magnetic-moment input uncertainty (~4.6 Hz on 1H 1S HFS) remain. Matrix elements are unchanged. Model uncertainty is unquantified.",
+            Self::BoundQed => "CODATA 2022 Sec. III A bound-state QED, relativistic recoil, and finite nuclear size/polarizability for evaluated hydrogen isotopes (1H, 2H) and Yerokhin–Shabaev n=1,2 tables for 4He+. When F is requested, catalog ground-state 1S uses the stored experimental HFS interval when present (tagged stored_catalog) while other F levels use analytic relativistic QED hyperfine shifts including state-dependent D_21 recoil (2S vs 1S), point muonic VP, and for spin-1/2 nuclei radiative Zemach, elastic recoil, and static Bodwin–Yennie recoil; for 1H (Z=1, A=1), the evaluated Bonn dispersive proton Zemach radius (1.054 fm), Tomalak (2019) inelastic polarizability (+1.91(54) ppm), hadronic VP (+0.054 ppm), and electroweak shift (+0.058 ppm) are used, while other spin-1/2 nuclei use the equal-dipole Zemach radius. Uncomputed higher-order QED / r_p input uncertainty (~1.6 kHz on 1H 1S-2S), proton polarizability uncertainty (±0.54 ppm ≈ ±766 Hz on 1H 1S HFS), proton Zemach-radius uncertainty (~±160 Hz on 1H 1S HFS), radiative-recoil/higher-order HFS QED (~0.1–0.2 ppm on 1H 1S HFS), and nuclear magnetic-moment input uncertainty (~4.6 Hz on 1H 1S HFS) remain. Matrix elements are unchanged. Model uncertainty is unquantified.",
         }
     }
 
@@ -631,6 +644,11 @@ fn shift_au(data: &AtomData, state: &StateSpec, binding_cm: f64) -> Result<f64> 
 /// polarization, and for spin-1/2 nuclei (`I = 1/2`) equal-dipole Zemach finite size,
 /// leading radiative Zemach, elastic recoil integral (Antognini, Hagelstein & Pascalutsa
 /// 2022, Supplement Eqs. 34–37), and static `O(α² m_e/m_N)` Bodwin–Yennie recoil.
+/// For the proton (`Z = 1, A = 1`), the evaluated Bonn dispersive Zemach radius
+/// `PROTON_ZEMACH_FM` (`1.054 fm`, Lin, Hammer & Meißner 2021/2022), inelastic polarizability
+/// `PROTON_HFS_DELTA_POL` (`+1.91(54) ppm`, Tomalak 2019), hadronic VP `PROTON_HFS_DELTA_HVP`
+/// (`+0.054 ppm`, Antognini et al. 2022 Eq. 41), and electroweak shift `PROTON_HFS_DELTA_WEAK`
+/// (`+0.058 ppm`, Karshenboim 2005; Carlson et al. 2008) are included.
 pub(crate) fn bound_qed_hyperfine_a_mhz(
     data: &AtomData,
     state: &StateSpec,
@@ -649,10 +667,11 @@ pub(crate) fn bound_qed_hyperfine_a_mhz(
 #[cfg_attr(not(feature = "dcb"), allow(dead_code))]
 pub(crate) struct BoundQedHyperfineA {
     pub a_mhz: f64,
-    /// Relative finite-nuclear-size shift `(A(r_rms) - A(0)) / A(0)` from the dipole-form-factor
-    /// Zemach correction (nonzero for `l == 0` with `r_rms > 0`; `0.0` for `l >= 1`).
+    /// Relative finite-nuclear-size shift `(A(r_rms) - A(0)) / A(0)` from the Zemach correction
+    /// (nonzero for `l == 0` with `r_Z > 0`; `0.0` for `l >= 1`).
     pub finite_size_rel_shift: f64,
-    /// Dipole-form-factor Zemach radius `r_Z = (35 / (8 sqrt(12))) r_rms` in Bohr when used.
+    /// Zemach radius in Bohr when used (evaluated `1.054 fm` for `1H`; equal-dipole
+    /// `r_Z = (35 / (8 sqrt(12))) r_rms` for other nuclei with `r_rms > 0`).
     pub r_zemach_bohr: Option<f64>,
 }
 
@@ -800,11 +819,24 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
             + 0.7718 * (ALPHA_FS * ALPHA_FS * za / PI)
             + delta_mu_vp
             + delta_state_rec;
-        // Dipole nuclear form factor Zemach radius r_Z = 35 / (8 sqrt(12)) r_rms.
+        // Use the evaluated Bonn dispersive Zemach radius for the proton (1H); fall back to the
+        // equal-dipole form-factor relation r_Z = 35 / (8 sqrt(12)) r_rms for other nuclei.
         let r_rms_fm = nucleus.r_rms_fm.as_ref().map_or(0.0, |r| r.value);
-        let r_z_fm = (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm;
+        let is_proton = nucleus.z == 1 && nucleus.a == 1;
+        let r_z_fm = if is_proton {
+            PROTON_ZEMACH_FM
+        } else {
+            (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm
+        };
         let r_z_bohr = r_z_fm / A0_FM;
         let zemach = -2.0 * z * mu * r_z_bohr;
+        // Evaluated proton inelastic polarizability (Tomalak 2019), hadronic VP (Antognini et al.
+        // 2022, Eq. 41), and electroweak exchange (Karshenboim 2005; Carlson et al. 2008).
+        let delta_proton_structure = if is_proton {
+            PROTON_HFS_DELTA_POL + PROTON_HFS_DELTA_HVP + PROTON_HFS_DELTA_WEAK
+        } else {
+            0.0
+        };
         // Leading radiative Zemach correction and elastic/static Bodwin–Yennie recoil assume a
         // spin-1/2 nuclear current; never apply them to spin-1 (e.g. 2H) or higher-spin nuclei.
         let (delta_z_rad, delta_rec) = if r_rms_fm > 0.0 && (i - 0.5).abs() < 1.0e-6 {
@@ -825,7 +857,7 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
         // Karshenboim–Ivanov Q_QED is additive relative to the nonrelativistic Fermi
         // energy (nr_rel = 4 / (3 n^3)), avoiding a spurious a_e * (Z alpha)^2 cross term.
         let nr_rel = 4.0 / (3.0 * n.powi(3));
-        let point_term = dirac_rel + nr_rel * (qed + delta_rec);
+        let point_term = dirac_rel + nr_rel * (qed + delta_rec + delta_proton_structure);
         let finite_size_term = nr_rel * (zemach + delta_z_rad);
         let a_mhz = pref * mu.powi(3) * (point_term + finite_size_term);
         let finite_size_rel_shift =
