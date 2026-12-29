@@ -1,7 +1,7 @@
 //! Coupled-cluster response solvers.
 
 pub(super) use crate::dcb::davidson::{
-    axpy, davidson, davidson_bounded, davidson_preconditioned_targeted_batch, dot, norm,
+    axpy, davidson, davidson_bounded, davidson_preconditioned_targeted_batch, dot, norm, Ritz,
 };
 use anyhow::{bail, ensure, Result};
 use colmat::{Mat, Par};

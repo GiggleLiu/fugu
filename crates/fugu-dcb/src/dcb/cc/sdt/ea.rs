@@ -9,9 +9,20 @@ use anyhow::{ensure, Result};
 use super::action3::{EaActionPlan, EaActionProf, Hbar3, T3InducedVertices};
 use super::basis::{CoreT3Basis, Ea3p2hBasis};
 use super::core::CcsdtCore;
-use crate::dcb::cc::ea::{EaHamiltonian, EaRoot};
+#[cfg(test)]
+use crate::dcb::cc::ea::EaRoot;
+use crate::dcb::cc::ea::{EaHamiltonian, EaRightRoot};
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::solver;
+
+/// Right-only `EA-EOM-CCSDT` eigenstate over `1p + 2p1h + active 3p2h` (for energy-only paths).
+#[derive(Clone, Debug)]
+pub(crate) struct EaSdtRightRoot {
+    pub(crate) energy: f64,
+    pub(crate) right: Vec<f64>,
+    #[allow(dead_code)]
+    pub(crate) right_residual: f64,
+}
 
 /// Biorthogonal `EA-EOM-CCSDT` eigenstate over `1p + 2p1h + active 3p2h`.
 #[derive(Clone, Debug)]
@@ -162,6 +173,16 @@ impl<'a> EaSdtHamiltonian<'a> {
     pub(crate) fn dominant_label(&self, root: &EaSdtRoot) -> String {
         let nsd = self.sd_dim();
         self.ea_sd.dominant_label_with_weight(self.singles_weight(root), &root.right[..nsd])
+    }
+
+    /// Label a right-only eigenstate using its right `1p` norm fraction on the `SD` block.
+    pub(crate) fn dominant_label_from_right(&self, right: &[f64]) -> String {
+        let n1 = self.ea_sd.singles.len();
+        let nsd = self.sd_dim();
+        let r1_sq: f64 = right[..n1].iter().map(|r| r * r).sum();
+        let r_sq: f64 = right.iter().map(|r| r * r).sum();
+        let sw = if r_sq > 0.0 { r1_sq / r_sq } else { 0.0 };
+        self.ea_sd.dominant_label_with_weight(sw, &right[..nsd])
     }
 
     pub(crate) fn apply(&self, x: &[f64]) -> Vec<f64> {
@@ -360,25 +381,102 @@ impl<'a> EaSdtHamiltonian<'a> {
     }
 
     /// Solve the lowest `nroots` biorthogonal `EA-EOM-CCSDT` eigenstates seeded from `sd_seeds`.
+    #[cfg(test)]
     pub(crate) fn solve(
         &self,
         nroots: usize,
         tol: f64,
         sd_seeds: &[EaRoot],
     ) -> Result<Vec<EaSdtRoot>> {
+        let seeds: Vec<(&[f64], f64)> =
+            sd_seeds.iter().map(|s| (s.right.as_slice(), s.energy)).collect();
+        self.solve_with_seeds(nroots, tol, &seeds)
+    }
+
+    /// Solve the lowest `nroots` biorthogonal `EA-EOM-CCSDT` eigenstates seeded from right-only SD roots.
+    pub(crate) fn solve_with_right_seeds(
+        &self,
+        nroots: usize,
+        tol: f64,
+        sd_seeds: &[EaRightRoot],
+    ) -> Result<Vec<EaSdtRoot>> {
+        let seeds: Vec<(&[f64], f64)> =
+            sd_seeds.iter().map(|s| (s.right.as_slice(), s.energy)).collect();
+        self.solve_with_seeds(nroots, tol, &seeds)
+    }
+
+    /// Solve the lowest `nroots` right-only `EA-EOM-CCSDT` eigenstates seeded from right-only SD roots.
+    pub(crate) fn solve_right_with_right_seeds(
+        &self,
+        nroots: usize,
+        tol: f64,
+        sd_seeds: &[EaRightRoot],
+    ) -> Result<Vec<EaSdtRightRoot>> {
         let dim = self.dimension();
-        let nsd = self.sd_dim();
         ensure!(nroots > 0 && nroots <= dim, "requested {nroots} EA-CCSDT roots in dim {dim}");
+        let seeds: Vec<(&[f64], f64)> =
+            sd_seeds.iter().map(|s| (s.right.as_slice(), s.energy)).collect();
         let prof = super::sdt_prof();
         let t_plan = Instant::now();
         let plan = self.build_action_plan();
         let plan_ms = t_plan.elapsed().as_secs_f64() * 1e3;
+        let max_sub = 30.max(4 * nroots);
+        let act_prof = prof.then(|| RefCell::new(EaActionProf::default()));
+        let (right, seed_ms, dav_r_ms, r_calls) =
+            self.solve_right_inner(nroots, tol, max_sub, &seeds, plan.as_ref(), act_prof.as_ref())?;
+        if let Some(ap) = act_prof {
+            let p = ap.into_inner();
+            eprintln!(
+                "[sdt-prof] ea_solve_r kap={} nsd={} n3={} plan_ms={plan_ms:.1} seed_ms={seed_ms:.1} dav_r_ms={dav_r_ms:.1} ({r_calls}) [ea33={:.1} f12={:.1} f32={:.1}]",
+                self.ea_sd.kappa,
+                self.sd_dim(),
+                self.t3_basis.len(),
+                p.ea33_ms,
+                p.f12_ms,
+                p.f32_t3_ms
+            );
+        }
+        ensure!(
+            right.len() == nroots,
+            "EA-CCSDT returned {} right roots for {nroots} requested",
+            right.len(),
+        );
+        let mut out = Vec::with_capacity(nroots);
+        for r in right {
+            let mut rv = r.vector;
+            let rn = solver::norm(&rv);
+            rv.iter_mut().for_each(|v| *v /= rn);
+            let mut rres_v = r.image;
+            for (u, &x) in rres_v.iter_mut().zip(&rv) {
+                *u = *u / rn - r.omega * x;
+            }
+            let rres = solver::norm(&rres_v);
+            ensure!(
+                rres.is_finite() && rres <= (10.0 * tol).max(1e-10 * (1.0 + r.omega.abs())),
+                "EA-CCSDT right residual {rres:e} at {} Ha",
+                r.omega
+            );
+            out.push(EaSdtRightRoot { energy: r.omega, right: rv, right_residual: rres });
+        }
+        Ok(out)
+    }
+
+    fn solve_right_inner(
+        &self,
+        nroots: usize,
+        tol: f64,
+        max_sub: usize,
+        sd_seeds: &[(&[f64], f64)],
+        plan: Option<&EaActionPlan>,
+        act_prof: Option<&RefCell<EaActionProf>>,
+    ) -> Result<(Vec<solver::Ritz>, f64, f64, usize)> {
+        let dim = self.dimension();
+        let nsd = self.sd_dim();
         let t_seed = Instant::now();
         let mut r_guesses = Vec::new();
-        let mut l_guesses = Vec::new();
-        for seed in sd_seeds.iter().take(nroots) {
+        for &(seed_right, seed_energy) in sd_seeds.iter().take(nroots) {
             let mut rv = vec![0.0; dim];
-            rv[..nsd].copy_from_slice(&seed.right);
+            rv[..nsd].copy_from_slice(seed_right);
             if !self.t3_basis.is_empty() {
                 let n1 = self.ea_sd.singles.len();
                 let t3_opt = if self.t3_v.is_empty() { None } else { Some(self.t3_v.as_ref()) };
@@ -387,12 +485,12 @@ impl<'a> EaSdtHamiltonian<'a> {
                 } else {
                     Some((self.core_t3_basis.as_ref(), self.t3.as_slice()))
                 };
-                let r3 = match plan.as_ref() {
+                let r3 = match plan {
                     Some(p) => self.h3.apply_3_2_ea_with_plan(
                         p,
                         &self.ea_sd.pairs,
                         &self.t3_basis,
-                        &seed.right[n1..],
+                        &seed_right[n1..],
                         false,
                         t3_opt,
                         core_t3_opt,
@@ -400,23 +498,20 @@ impl<'a> EaSdtHamiltonian<'a> {
                     None => self.h3.apply_3_2_ea(
                         &self.ea_sd.pairs,
                         &self.t3_basis,
-                        &seed.right[n1..],
+                        &seed_right[n1..],
                         false,
                         t3_opt,
                         core_t3_opt,
                     ),
                 };
                 for (i, v) in r3.into_iter().enumerate() {
-                    let denom = seed.energy - self.t3_basis.diagonal[i];
+                    let denom = seed_energy - self.t3_basis.diagonal[i];
                     if denom.abs() > 1e-8 {
                         rv[nsd + i] = v / denom;
                     }
                 }
             }
             r_guesses.push(rv);
-            let mut lv = vec![0.0; dim];
-            lv[..nsd].copy_from_slice(&seed.left);
-            l_guesses.push(lv);
         }
         if r_guesses.is_empty() {
             let mut order: Vec<usize> = (0..dim).collect();
@@ -424,27 +519,50 @@ impl<'a> EaSdtHamiltonian<'a> {
             for &i in order.iter().take(nroots.max(2)) {
                 let mut v = vec![0.0; dim];
                 v[i] = 1.0;
-                r_guesses.push(v.clone());
-                l_guesses.push(v);
+                r_guesses.push(v);
             }
         }
         let seed_ms = t_seed.elapsed().as_secs_f64() * 1e3;
-        let max_sub = 30.max(4 * nroots);
-        let act_prof = prof.then(|| RefCell::new(EaActionProf::default()));
         let r_refs: Vec<&[f64]> = r_guesses.iter().map(Vec::as_slice).collect();
         let r_calls = Cell::new(0usize);
         let t_r = Instant::now();
         let right = solver::davidson_bounded(&self.diagonal, nroots, tol, max_sub, &r_refs, |x| {
             r_calls.set(r_calls.get() + 1);
-            match &act_prof {
+            match act_prof {
                 Some(ap) => {
                     let mut guard = ap.borrow_mut();
-                    self.action_with_plan(x, false, plan.as_ref(), Some(&mut guard))
+                    self.action_with_plan(x, false, plan, Some(&mut guard))
                 }
-                None => self.action_with_plan(x, false, plan.as_ref(), None),
+                None => self.action_with_plan(x, false, plan, None),
             }
         })?;
         let dav_r_ms = t_r.elapsed().as_secs_f64() * 1e3;
+        Ok((right, seed_ms, dav_r_ms, r_calls.get()))
+    }
+
+    fn solve_with_seeds(
+        &self,
+        nroots: usize,
+        tol: f64,
+        sd_seeds: &[(&[f64], f64)],
+    ) -> Result<Vec<EaSdtRoot>> {
+        let dim = self.dimension();
+        let nsd = self.sd_dim();
+        ensure!(nroots > 0 && nroots <= dim, "requested {nroots} EA-CCSDT roots in dim {dim}");
+        let prof = super::sdt_prof();
+        let t_plan = Instant::now();
+        let plan = self.build_action_plan();
+        let plan_ms = t_plan.elapsed().as_secs_f64() * 1e3;
+        let max_sub = 30.max(4 * nroots);
+        let act_prof = prof.then(|| RefCell::new(EaActionProf::default()));
+        let (right, seed_ms, dav_r_ms, r_calls) = self.solve_right_inner(
+            nroots,
+            tol,
+            max_sub,
+            sd_seeds,
+            plan.as_ref(),
+            act_prof.as_ref(),
+        )?;
         let l_refs: Vec<&[f64]> = right.iter().map(|r| r.vector.as_slice()).collect();
         let l_calls = Cell::new(0usize);
         let t_l = Instant::now();
@@ -462,10 +580,9 @@ impl<'a> EaSdtHamiltonian<'a> {
         if let Some(ap) = act_prof {
             let p = ap.into_inner();
             eprintln!(
-                "[sdt-prof] ea_solve kap={} nsd={nsd} n3={} plan_ms={plan_ms:.1} seed_ms={seed_ms:.1} dav_r_ms={dav_r_ms:.1} ({}) dav_l_ms={dav_l_ms:.1} ({}) [ea33={:.1} f12={:.1} f32={:.1}]",
+                "[sdt-prof] ea_solve kap={} nsd={nsd} n3={} plan_ms={plan_ms:.1} seed_ms={seed_ms:.1} dav_r_ms={dav_r_ms:.1} ({r_calls}) dav_l_ms={dav_l_ms:.1} ({}) [ea33={:.1} f12={:.1} f32={:.1}]",
                 self.ea_sd.kappa,
                 self.t3_basis.len(),
-                r_calls.get(),
                 l_calls.get(),
                 p.ea33_ms,
                 p.f12_ms,

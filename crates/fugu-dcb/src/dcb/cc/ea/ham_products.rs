@@ -144,6 +144,15 @@ const FIELD: usize = 1;
 const RIGHT: usize = 2;
 const H: usize = 3;
 
+/// Cached sparse `core_rows(core, x)` representation for `EaHProduct::apply_drive_direct`.
+pub(in crate::dcb::cc) struct CoreFieldRows([Vec<Row>; 2]);
+
+impl CoreFieldRows {
+    pub(in crate::dcb::cc) fn new(core: &Sector<'_>, x: &[f64]) -> Self {
+        Self(core_rows(core, x))
+    }
+}
+
 pub(in crate::dcb::cc) struct EaHProduct {
     h: Arc<EaHRows>,
     left: Rows,
@@ -248,6 +257,74 @@ impl EaHProduct {
         self.vector(&self.left, &weighted(&self.core, x), LEFT)
     }
 
+    /// Stream `⟨L_i|H̄ Q(X_α R)⟩` without building or cloning unweighted `core_rows(core, 1)`.
+    pub(in crate::dcb::cc) fn apply_drive_direct(
+        bra: &EaHamiltonian<'_>,
+        core: &Sector<'_>,
+        ket: &EaHamiltonian<'_>,
+        right: &[f64],
+        x: &[f64],
+        pre_x_rows: Option<&CoreFieldRows>,
+        h: Arc<EaHRows>,
+    ) -> Vec<f64> {
+        debug_assert_eq!(bra.hbar.key, core.hbar.key);
+        debug_assert_eq!(bra.hbar.key, ket.hbar.key);
+        let out_dim = bra.dimension();
+        let out_j2 = 2 * bra.kappa.abs() - 1;
+        let component = longitudinal(2 * core.basis.k as i32, 2 * ket.kappa.abs() - 1, out_j2);
+        let mut result = vec![0.; out_dim];
+        if component == 0. || out_dim == 0 {
+            return result;
+        }
+        assert_eq!(x.len(), core.basis.diagonal.len());
+        assert_eq!(right.len(), ket.dimension());
+        let prof = crate::dcb::cc::sdt::sdt_prof();
+        let t_start = prof.then(std::time::Instant::now);
+        let left = ea_rows(bra, &vec![1.; out_dim]);
+        let ket_rows = ea_rows(ket, right);
+        let owned_field;
+        let field: &Rows = match pre_x_rows {
+            Some(pre) => &pre.0,
+            None => {
+                owned_field = core_rows(core, x);
+                &owned_field
+            }
+        };
+        let t_rows = prof.then(std::time::Instant::now);
+        let (contribs, grp_ms, diag_ms) = Self::eval_vector_parts(
+            &h,
+            &left,
+            field,
+            &ket_rows,
+            core.basis.k,
+            out_j2,
+            LEFT,
+            out_dim,
+            prof,
+        );
+        for values in contribs {
+            for (y, v) in result.iter_mut().zip(values) {
+                *y += component * v;
+            }
+        }
+        if let (Some(ts), Some(tr)) = (t_start, t_rows) {
+            let total_ms = ts.elapsed().as_secs_f64() * 1e3;
+            if total_ms > 100.0 {
+                eprintln!(
+                    "[sdt-prof] t0_sub rows={:.1} grp={grp_ms:.1} quad={:.1} vp1={:.1} vh1={:.1} vp2={:.1} vh2={:.1} sc={:.1} total={total_ms:.1}",
+                    tr.duration_since(ts).as_secs_f64() * 1e3,
+                    diag_ms[0],
+                    diag_ms[1],
+                    diag_ms[2],
+                    diag_ms[3],
+                    diag_ms[4],
+                    diag_ms[5],
+                );
+            }
+        }
+        result
+    }
+
     /// Stream `⟨L|H̄ Q(X_α R_i)⟩` for a fixed bra and single field vector without allocating a dense map.
     pub(in crate::dcb::cc) fn apply_ket(&self, left: &[f64], x: &[f64]) -> Vec<f64> {
         assert_eq!(left.len(), self.dims[LEFT]);
@@ -278,85 +355,154 @@ impl EaHProduct {
                 })
             })
             .unwrap_or(0);
-        let ket_tree = Tree::pair(Tree::factor(FIELD), Tree::factor(RIGHT), self.out);
-        let mut scalar_groups: Option<[Vec<Group<'_>>; 2]> = None;
-        let mut left_groups: Option<[Vec<Group<'_>>; 2]> = None;
-        let mut field_groups: Option<[Vec<Group<'_>>; 2]> = None;
-        let mut right_groups: Option<[Vec<Group<'_>>; 2]> = None;
-        for &d in &self.h.diagrams {
-            if left[d.left].is_empty() || field[d.field].is_empty() || self.ket[d.right].is_empty()
-            {
-                continue;
-            }
-            let values = timed!(
-                format_args!("ham panel {d:?}"),
-                match d.vertex {
-                    Vertex::Scalar(1) if d.left == 1 && d.field == 1 && d.right == 1 => {
-                        quadruples::apply(
-                            [&left[1], &field[1], &self.ket[1], &self.h.scalar[1]],
-                            out,
-                            result.len(),
-                            self.h.quad_cache.as_ref(),
-                        )
-                    }
-                    Vertex::Replace(0) => {
-                        if let Some(mc) = self.h.mixed_cache.as_ref() {
-                            replace::apply_vp(
-                                mc,
-                                &left[d.left],
-                                &field[d.field],
-                                &self.ket[d.right],
-                                d.field,
-                                rank_k,
-                                out,
-                                result.len(),
-                            )
-                        } else {
-                            continue;
-                        }
-                    }
-                    Vertex::Replace(1) => continue,
-                    Vertex::Replace(2) => {
-                        if let Some(mc) = self.h.mixed_cache.as_ref() {
-                            replace::apply_vh(
-                                mc,
-                                &left[d.left],
-                                &field[d.field],
-                                &self.ket[d.right],
-                                d.field,
-                                rank_k,
-                                out,
-                                result.len(),
-                            )
-                        } else {
-                            continue;
-                        }
-                    }
-                    Vertex::Scalar(k) => {
-                        let sc = scalar_groups
-                            .get_or_insert_with(|| self.h.scalar.each_ref().map(|r| group(r)));
-                        if sc[k].is_empty() {
-                            continue;
-                        }
-                        let lg =
-                            left_groups.get_or_insert_with(|| left.each_ref().map(|r| group(r)));
-                        let fg =
-                            field_groups.get_or_insert_with(|| field.each_ref().map(|r| group(r)));
-                        let rg = right_groups
-                            .get_or_insert_with(|| self.ket.each_ref().map(|r| group(r)));
-                        let bra_tree = Tree::pair(Tree::factor(H), Tree::factor(LEFT), self.out);
-                        let factors =
-                            [&lg[d.left][..], &fg[d.field][..], &rg[d.right][..], &sc[k][..]];
-                        panels::contract_groups(&factors, &bra_tree, &ket_tree, out, result.len())
-                    }
-                    Vertex::Replace(_) => unreachable!(),
-                }
-            );
+        let (contribs, _, _) = Self::eval_vector_parts(
+            &self.h,
+            left,
+            field,
+            &self.ket,
+            rank_k,
+            self.out,
+            out,
+            result.len(),
+            false,
+        );
+        for values in contribs {
             for (y, v) in result.iter_mut().zip(values) {
                 *y += self.component * v;
             }
         }
         result
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn eval_vector_parts(
+        h: &EaHRows,
+        left: &Rows,
+        field: &Rows,
+        ket: &Rows,
+        rank_k: usize,
+        out_j2: i32,
+        out: usize,
+        out_len: usize,
+        prof: bool,
+    ) -> (Vec<Vec<f64>>, f64, [f64; 6]) {
+        let ket_tree = Tree::pair(Tree::factor(FIELD), Tree::factor(RIGHT), out_j2);
+        let t_grp = prof.then(std::time::Instant::now);
+        let mut need_sc = [false; 2];
+        let mut need_l = [false; 2];
+        let mut need_f = [false; 2];
+        let mut need_r = [false; 2];
+        for d in &h.diagrams {
+            if left[d.left].is_empty() || field[d.field].is_empty() || ket[d.right].is_empty() {
+                continue;
+            }
+            if let Vertex::Scalar(k) = d.vertex {
+                if !(k == 1 && d.left == 1 && d.field == 1 && d.right == 1) {
+                    need_sc[k] = true;
+                    need_l[d.left] = true;
+                    need_f[d.field] = true;
+                    need_r[d.right] = true;
+                }
+            }
+        }
+        let scalar_groups: [Vec<Group<'_>>; 2] =
+            std::array::from_fn(|i| if need_sc[i] { group(&h.scalar[i]) } else { Vec::new() });
+        let left_groups: [Vec<Group<'_>>; 2] =
+            std::array::from_fn(|i| if need_l[i] { group(&left[i]) } else { Vec::new() });
+        let field_groups: [Vec<Group<'_>>; 2] =
+            std::array::from_fn(|i| if need_f[i] { group(&field[i]) } else { Vec::new() });
+        let right_groups: [Vec<Group<'_>>; 2] =
+            std::array::from_fn(|i| if need_r[i] { group(&ket[i]) } else { Vec::new() });
+        let grp_ms = t_grp.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1e3);
+        let eval_diag = |d: &Diagram| -> Option<(usize, f64, Vec<f64>)> {
+            if left[d.left].is_empty() || field[d.field].is_empty() || ket[d.right].is_empty() {
+                return None;
+            }
+            let t0 = prof.then(std::time::Instant::now);
+            let (bucket, values) = timed!(
+                format_args!("ham panel {d:?}"),
+                match d.vertex {
+                    Vertex::Scalar(1) if d.left == 1 && d.field == 1 && d.right == 1 => (
+                        0usize,
+                        quadruples::apply(
+                            [&left[1], &field[1], &ket[1], &h.scalar[1]],
+                            out,
+                            out_len,
+                            h.quad_cache.as_ref(),
+                        ),
+                    ),
+                    Vertex::Replace(0) => {
+                        let mc = h.mixed_cache.as_ref()?;
+                        let b = if d.field == 0 { 1usize } else { 3usize };
+                        (
+                            b,
+                            replace::apply_vp(
+                                mc,
+                                &left[d.left],
+                                &field[d.field],
+                                &ket[d.right],
+                                d.field,
+                                rank_k,
+                                out,
+                                out_len,
+                            ),
+                        )
+                    }
+                    Vertex::Replace(1) => return None,
+                    Vertex::Replace(2) => {
+                        let mc = h.mixed_cache.as_ref()?;
+                        let b = if d.field == 0 { 2usize } else { 4usize };
+                        (
+                            b,
+                            replace::apply_vh(
+                                mc,
+                                &left[d.left],
+                                &field[d.field],
+                                &ket[d.right],
+                                d.field,
+                                rank_k,
+                                out,
+                                out_len,
+                            ),
+                        )
+                    }
+                    Vertex::Scalar(k) => {
+                        let sc = &scalar_groups[k];
+                        if sc.is_empty() {
+                            return None;
+                        }
+                        let bra_tree = Tree::pair(Tree::factor(H), Tree::factor(LEFT), out_j2);
+                        let factors = [
+                            &left_groups[d.left][..],
+                            &field_groups[d.field][..],
+                            &right_groups[d.right][..],
+                            &sc[..],
+                        ];
+                        (
+                            5usize,
+                            panels::contract_groups(&factors, &bra_tree, &ket_tree, out, out_len),
+                        )
+                    }
+                    Vertex::Replace(_) => unreachable!(),
+                }
+            );
+            let ms = t0.map_or(0.0, |t| t.elapsed().as_secs_f64() * 1e3);
+            Some((bucket, ms, values))
+        };
+        #[cfg(not(target_arch = "wasm32"))]
+        let raw: Vec<(usize, f64, Vec<f64>)> = {
+            use rayon::prelude::*;
+            h.diagrams.par_iter().filter_map(eval_diag).collect()
+        };
+        #[cfg(target_arch = "wasm32")]
+        let raw: Vec<(usize, f64, Vec<f64>)> = h.diagrams.iter().filter_map(eval_diag).collect();
+        let mut diag_ms = [0.0; 6];
+        let mut contribs = Vec::with_capacity(raw.len());
+        for (b, ms, v) in raw {
+            diag_ms[b] += ms;
+            contribs.push(v);
+        }
+        (contribs, grp_ms, diag_ms)
     }
 
     #[cfg(test)]

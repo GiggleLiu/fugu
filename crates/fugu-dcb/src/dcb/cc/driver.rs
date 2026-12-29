@@ -2015,8 +2015,12 @@ fn ea_properties_ccsdt(
         let (root, label, j, parity) = if !is_f_channel {
             let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
             let orb = &cs.orbs[i];
-            let sd_seed = ea_root(&sector.ea_sd, &ccsdt.ccsd, i, solver_cfg)?;
-            let mut solved = sector.solve(1, 1e-9, &[sd_seed])?;
+            if sector.ea_sd.dimension() == 0 {
+                continue;
+            }
+            let mut sd_solved = sector.ea_sd.solve_right(1, 1e-6)?;
+            let Some(sd_seed) = sd_solved.pop() else { continue };
+            let mut solved = sector.solve_with_right_seeds(1, 1e-9, &[sd_seed])?;
             let Some(root) = solved.pop() else { continue };
             if root.energy >= 0.0 {
                 continue;
@@ -2026,9 +2030,9 @@ fn ea_properties_ccsdt(
             if sector.dimension() == 0 {
                 continue;
             }
-            let mut sd_solved = sector.ea_sd.solve(1, 1e-9)?;
+            let mut sd_solved = sector.ea_sd.solve_right(1, 1e-6)?;
             let Some(sd_seed) = sd_solved.pop() else { continue };
-            let mut solved = sector.solve(1, 1e-9, &[sd_seed])?;
+            let mut solved = sector.solve_with_right_seeds(1, 1e-9, &[sd_seed])?;
             let Some(root) = solved.pop() else { continue };
             if root.energy >= 0.0 {
                 continue;

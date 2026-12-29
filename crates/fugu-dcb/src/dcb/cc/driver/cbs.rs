@@ -1,10 +1,10 @@
 //! Two-point partial-wave extrapolation on a shared Dirac–Fock reference.
 
 use super::{
-    cbs_partial_wave_weight, ea_label, ea_root, CcConfig, CcReport, CcSectorKind, CcStateReport,
-    CcsdCore, CoreHoleMp2CbsRemainder, CoreTriples, CoulombSpace, DeaHamiltonian, EaHamiltonian,
-    EeSector, IpHoleSelfEnergy, LccsdConfig, PropertiesLimits, DEA_SECTORS, EA_CHANNELS,
-    EE_SECTORS, HA_TO_CM,
+    cbs_partial_wave_weight, ea_label, CcConfig, CcReport, CcSectorKind, CcStateReport, CcsdCore,
+    CoreHoleMp2CbsRemainder, CoreTriples, CoulombSpace, DeaHamiltonian, EaHamiltonian, EeSector,
+    IpHoleSelfEnergy, LccsdConfig, PropertiesLimits, DEA_SECTORS, EA_CHANNELS, EE_SECTORS,
+    HA_TO_CM,
 };
 use crate::angular::wigner6j;
 use crate::dcb::all_order::{residual_converged, solve_ccsd_valence};
@@ -118,8 +118,12 @@ impl LowRung {
                     limits.check("cbs_low_ea_sdt")?;
                     let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
                     let sector = base.with_symmetry(kappa, &ccsdt.active)?;
-                    let sd_seed = ea_root(&sector.ea_sd, &ccsdt.ccsd, i, solver)?;
-                    let mut solved = sector.solve(1, 1e-9, &[sd_seed])?;
+                    if sector.ea_sd.dimension() == 0 {
+                        continue;
+                    }
+                    let mut sd_solved = sector.ea_sd.solve_right(1, 1e-6)?;
+                    let Some(sd_seed) = sd_solved.pop() else { continue };
+                    let mut solved = sector.solve_right_with_right_seeds(1, 1e-9, &[sd_seed])?;
                     let Some(root) = solved.pop() else { continue };
                     if root.energy < 0.0 {
                         states.insert(ea_label(&cs.orbs[i]), (-root.energy, None));
@@ -132,12 +136,13 @@ impl LowRung {
                         if sector.dimension() == 0 {
                             continue;
                         }
-                        let mut sd_solved = sector.ea_sd.solve(1, 1e-9)?;
+                        let mut sd_solved = sector.ea_sd.solve_right(1, 1e-6)?;
                         let Some(sd_seed) = sd_solved.pop() else { continue };
-                        let mut solved = sector.solve(1, 1e-9, &[sd_seed])?;
+                        let mut solved =
+                            sector.solve_right_with_right_seeds(1, 1e-9, &[sd_seed])?;
                         let Some(root) = solved.pop() else { continue };
                         if root.energy < 0.0 {
-                            let label = sector.dominant_label(&root);
+                            let label = sector.dominant_label_from_right(&root.right);
                             states.insert(label, (-root.energy, None));
                         }
                     }
