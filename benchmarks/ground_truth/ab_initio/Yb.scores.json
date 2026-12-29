@@ -12,7 +12,7 @@
       "status": "pass",
       "reference": 332.0,
       "s_ref": 11.0,
-      "calc": 305.25413090617906,
+      "calc": 305.2541307882746,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -32,7 +32,7 @@
       "status": "fail",
       "reference": 5.464,
       "s_ref": 0.011,
-      "calc": 3.953443654179484,
+      "calc": 3.953443672507379,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -52,7 +52,7 @@
       "status": "fail",
       "reference": 872.6,
       "s_ref": 1.9,
-      "calc": 904.391727062457,
+      "calc": 904.3917382141776,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -72,7 +72,7 @@
       "status": "fail",
       "reference": 4.13,
       "s_ref": 0.1,
-      "calc": 4.717106242112058,
+      "calc": 4.717106235961701,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -92,7 +92,7 @@
       "status": "fail",
       "reference": 4.148,
       "s_ref": 0.002,
-      "calc": 4.717106242112058,
+      "calc": 4.717106235961701,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -112,7 +112,7 @@
       "status": "pass",
       "reference": 0.553,
       "s_ref": 0.013,
-      "calc": 0.5355540912620801,
+      "calc": 0.5355540892019235,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -132,7 +132,7 @@
       "status": "pass",
       "reference": 0.547,
       "s_ref": 0.016,
-      "calc": 0.5355540912620801,
+      "calc": 0.5355540892019235,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -152,7 +152,7 @@
       "status": "fail",
       "reference": 0.549,
       "s_ref": 0.004,
-      "calc": 0.5355540912620801,
+      "calc": 0.5355540892019235,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -172,7 +172,7 @@
       "status": "fail",
       "reference": 2.2,
       "s_ref": 0.1,
-      "calc": 2.5044883449140314,
+      "calc": 2.5044883509087086,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -192,7 +192,7 @@
       "status": "fail",
       "reference": 394799475.0,
       "s_ref": 35.0,
-      "calc": 396869623.9329212,
+      "calc": 396869623.6127089,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -212,7 +212,7 @@
       "status": "fail",
       "reference": 751526533.49,
       "s_ref": 0.33,
-      "calc": 773963148.0466825,
+      "calc": 773963147.7167478,
       "method": [
         "dea_eom_ccsd",
         "cbs_extrapolation"
@@ -233,7 +233,7 @@
       "status": "fail",
       "reference": 751526650.0,
       "s_ref": 60.0,
-      "calc": 773963148.0466825,
+      "calc": 773963147.7167478,
       "method": [
         "dea_eom_ccsd",
         "cbs_extrapolation"
@@ -254,7 +254,7 @@
       "status": "fail",
       "reference": 518294025309216.9,
       "s_ref": 2.3,
-      "calc": 521405718208119.3,
+      "calc": 521405718378377.3,
       "method": [
         "dea_eom_ccsd",
         "cbs_extrapolation"
@@ -275,7 +275,7 @@
       "status": "fail",
       "reference": 518294025309217.8,
       "s_ref": 0.9,
-      "calc": 521405718208119.3,
+      "calc": 521405718378377.3,
       "method": [
         "dea_eom_ccsd",
         "cbs_extrapolation"

@@ -30,13 +30,13 @@ places exploratory runs in `l<L_MAX>-nv<N_VIRT>/`. Quantity filters add `partial
 | Sector | Elements | Solver command |
 | --- | --- | --- |
 | `hydrogen` | `H` (`1H`, `2H`) | `transition <iso> ... --bound-qed`, `hyperfine 1H ...` |
-| `ea` (12) | `Li, Na, K, Rb, Cs, Fr, Be+, Mg+, Ca+, Sr+, Ba+, Yb+` | `dcb --cc --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples` (+ nuclear moments; `--no-pol` when no ground scalar target exists) |
+| `ea` (12) | `Li, Na, K, Rb, Cs, Fr, Be+, Mg+, Ca+, Sr+, Ba+, Yb+` | `dcb --cc --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2` (+ nuclear moments; `--no-pol` when no ground scalar target exists) |
 | `dea` (5) | `Mg, Ca, Sr, Ba, Yb` | `dcb --cc --dea --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --cbs` (with linear-response `DeaElectric` polarizabilities and clock magic wavelengths) |
 
 All EA and DEA calculations use `FullStaticBreit`, `RelativisticShabaev` recoil, and
 `FlambaumGinges2005` QED. Energy observables on EA elements use `cbs_energy_cm`
-(projected active-space `EA-EOM-CCSDT` with `--triples`, default `--triples-core-nl 3`,
-which retains complete outermost `(n, l)` shells up to 14 core electrons — always keeping
+(projected active-space `EA-EOM-CCSDT` with `--triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2`,
+which retains up to 2 outermost complete `(n, l)` shells capped at 14 core electrons — always keeping
 at least the outermost shell; `0` correlates all active core shells without cap — and
 records the exact effective space in `CcReport::{triples_core_shells, triples_core_electrons}`,
 + two-point `(l + 1/2)^{-3}` partial-wave CBS extrapolation);

@@ -12,7 +12,7 @@
       "status": "fail",
       "reference": 4.2,
       "s_ref": 0.4,
-      "calc": 1.5956665503980727,
+      "calc": 1.5956666993996145,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -32,7 +32,7 @@
       "status": "fail",
       "reference": 1.19,
       "s_ref": 0.01,
-      "calc": 1.1203546211474678,
+      "calc": 1.1203546234890094,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -52,7 +52,7 @@
       "status": "pass",
       "reference": 0.0025,
       "s_ref": 0.0002,
-      "calc": 0.0020517893185503003,
+      "calc": 0.002051789307172251,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -72,7 +72,7 @@
       "status": "pass",
       "reference": 0.000031,
       "s_ref": 5e-6,
-      "calc": 0.00001793128984244394,
+      "calc": 0.000017931291554079177,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -92,7 +92,7 @@
       "status": "pass",
       "reference": 0.0011,
       "s_ref": 0.0002,
-      "calc": 0.001324841764563991,
+      "calc": 0.001324841765984539,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -112,7 +112,7 @@
       "status": "pass",
       "reference": 8.0,
       "s_ref": 0.5,
-      "calc": 8.898782878524884,
+      "calc": 8.8987828600479,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -132,7 +132,7 @@
       "status": "fail",
       "reference": 8.2,
       "s_ref": 0.2,
-      "calc": 8.898782878524884,
+      "calc": 8.8987828600479,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -152,7 +152,7 @@
       "status": "fail",
       "reference": 1345.0,
       "s_ref": 14.0,
-      "calc": 1125.220806359977,
+      "calc": 1125.2208079124537,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -172,7 +172,7 @@
       "status": "fail",
       "reference": 1345.0,
       "s_ref": 14.0,
-      "calc": 1125.220806359977,
+      "calc": 1125.2208079124537,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -192,7 +192,7 @@
       "status": "pass",
       "reference": 268.0,
       "s_ref": 22.0,
-      "calc": 279.58511640270785,
+      "calc": 279.5851174538439,
       "method": [
         "dea_eom_ccsd"
       ],

@@ -100,12 +100,12 @@ fn test_regression_failing_result_tracks_absolute_error_growth() {
 fn test_command_builds_isotope_flags_without_catalog_data() {
     assert_eq!(
         command_for(SolverKind::Ea, "7Li", true, 2, 2),
-        "dcb --cc --z 3 --mass-number 7 --ion-charge 0 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5 --nuclear-spin=1.5 --nuclear-mu=3.256407 --nuclear-q=-0.04"
+        "dcb --cc --z 3 --mass-number 7 --ion-charge 0 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-50 --nuclear-spin=1.5 --nuclear-mu=3.256407 --nuclear-q=-0.04"
     );
 
     assert_eq!(
-        command_for(SolverKind::Ea, "7Li", true, 3, 3),
-        "dcb --cc --z 3 --mass-number 7 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=3.256407 --nuclear-q=-0.04"
+        command_for(SolverKind::Ea, "7Li", true, 3, 5),
+        "dcb --cc --z 3 --mass-number 7 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=3.256407 --nuclear-q=-0.04"
     );
 
     let no_pol = command_for(SolverKind::Ea, "7Li", false, 2, 2);
@@ -115,7 +115,7 @@ fn test_command_builds_isotope_flags_without_catalog_data() {
     let ca_ion = command_for(SolverKind::Ea, "40Ca+", true, 2, 2);
     assert_eq!(
         ca_ion,
-        "dcb --cc --z 20 --mass-number 40 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-5"
+        "dcb --cc --z 20 --mass-number 40 --ion-charge 1 --l-max 2 --n-virt 2 --n-spans 24 --core-min-ha=-50"
     );
     assert!(!ca_ion.contains("--nuclear"));
 

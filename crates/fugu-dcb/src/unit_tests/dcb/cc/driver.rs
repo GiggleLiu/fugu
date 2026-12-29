@@ -1220,6 +1220,27 @@ fn test_biorthogonal_reduced_magnitude_two_j_signs_and_rejection() -> Result<()>
 }
 
 #[test]
+fn test_ea_transition_reduced_me_omits_only_2p1h_negative_strength() -> Result<()> {
+    // Positive line strength passes for both 1p-1p and 2p1h endpoints.
+    assert!(
+        (ea_transition_reduced_me(5, 7, 2.0, -4.5, false, false)?.unwrap() - 3.0).abs() < 1e-14
+    );
+    assert!((ea_transition_reduced_me(5, 7, 2.0, -4.5, false, true)?.unwrap() - 3.0).abs() < 1e-14);
+
+    // Negative biorthogonal strength stays fatal on 1p-1p lines, omitted on 2p1h-involved lines.
+    assert!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, false, false).is_err());
+    assert_eq!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, false, true)?, None);
+    assert_eq!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, true, false)?, None);
+    assert_eq!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, true, true)?, None);
+
+    // Non-finite or bad-parity inputs always fail even when 2p1h is involved.
+    assert!(ea_transition_reduced_me(5, 7, f64::NAN, 1.0, true, true).is_err());
+    assert!(ea_transition_reduced_me(5, 7, f64::INFINITY, 1.0, true, true).is_err());
+    assert!(ea_transition_reduced_me(1, 2, 1.0, 1.0, true, true).is_err());
+    Ok(())
+}
+
+#[test]
 fn test_estimate_cc_properties_workspace_pyramid_and_monotonic() -> Result<()> {
     let ea_small = estimate_cc_properties_workspace(&CcConfig {
         z: 3,
