@@ -240,6 +240,14 @@ pub struct CcTransitionReport {
     pub einstein_a_s_inv: f64,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct OmittedTransition {
+    pub multipole: String,
+    pub upper: String,
+    pub lower: String,
+    pub reason: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CcReport {
     #[serde(rename = "method")]
@@ -295,6 +303,8 @@ pub struct CcReport {
     pub clock_magic_wavelength_nm: Option<f64>,
     pub states: Vec<CcStateReport>,
     pub transitions: Vec<CcTransitionReport>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub omitted_transitions: Vec<OmittedTransition>,
     pub wall_time_s: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub setup_time_s: Option<f64>,
@@ -1303,6 +1313,7 @@ fn init_cc_report(
         clock_magic_wavelength_nm: None,
         states: Vec::new(),
         transitions: Vec::new(),
+        omitted_transitions: Vec::new(),
         wall_time_s: 0.0,
         setup_time_s: Some(setup_time_s),
         solve_time_s: None,
@@ -1787,6 +1798,24 @@ fn set_hyperfine(
 fn update_transition_rates_from_energies(report: &mut CcReport) {
     let energies: BTreeMap<String, (f64, f64)> =
         report.states.iter().map(|s| (s.label.clone(), (s.energy_cm, s.j))).collect();
+    report.omitted_transitions.retain_mut(|om| {
+        let (Some(&(e_hi, _)), Some(&(e_lo, _))) =
+            (energies.get(&om.upper), energies.get(&om.lower))
+        else {
+            return true;
+        };
+        let signed_omega_cm = match report.sector_kind {
+            CcSectorKind::OneValenceEa => e_lo - e_hi,
+            CcSectorKind::ClosedShellEe | CcSectorKind::TwoValenceDea => e_hi - e_lo,
+        };
+        if !signed_omega_cm.is_finite() || signed_omega_cm.abs() <= 1.0e-12 {
+            return false;
+        }
+        if signed_omega_cm < 0.0 {
+            std::mem::swap(&mut om.upper, &mut om.lower);
+        }
+        true
+    });
     report.transitions.retain_mut(|tr| {
         let (Some(&(e_hi, j_hi)), Some(&(e_lo, j_lo))) =
             (energies.get(&tr.upper), energies.get(&tr.lower))
@@ -1823,35 +1852,34 @@ fn update_transition_rates_from_energies(report: &mut CcReport) {
 /// Compute the signed biorthogonal reduced magnitude for an EA transition line.
 ///
 /// Non-finite matrix elements and incompatible angular-momentum parities always fail.
-/// A negative biorthogonal line strength on a `1p <-> 1p` line also fails; when either
-/// endpoint is `2p1h`-dominated (`singles_weight < 0.5`), the line is omitted (`Ok(None)`)
-/// so near-pole core response sign flips on underbound `2p1h` intruders do not abort the
-/// rest of the spectrum.
+/// A negative biorthogonal line strength fails unless `allow_2p1h_omit` is set (relaxed
+/// response active and at least one endpoint strictly `2p1h`-dominated by right-vector norm
+/// fraction `> 0.5`), in which case `Ok(None)` lets the caller omit and record the line.
 fn ea_transition_reduced_me(
     two_j_lo: usize,
     two_j_hi: usize,
     a: f64,
     b: f64,
-    lo_is_2p1h: bool,
-    hi_is_2p1h: bool,
+    allow_2p1h_omit: bool,
 ) -> Result<Option<f64>> {
-    ensure!(
-        a.is_finite() && b.is_finite(),
-        "non-finite biorthogonal transition matrix elements (ab={a}, ba={b})"
-    );
-    ensure!(
-        two_j_lo.abs_diff(two_j_hi).is_multiple_of(2),
-        "incompatible angular-momentum parity (2J_a={two_j_lo}, 2J_b={two_j_hi})"
-    );
-    match super::tensor::biorthogonal_reduced_magnitude_two_j(two_j_lo, two_j_hi, a, b) {
-        Ok(val) => Ok(Some(val)),
-        Err(_) if lo_is_2p1h || hi_is_2p1h => Ok(None),
-        Err(err) => Err(err),
+    match super::tensor::biorthogonal_reduced_strength_two_j(two_j_lo, two_j_hi, a, b)? {
+        super::tensor::BiorthogonalStrength::Value(val) => Ok(Some(val)),
+        super::tensor::BiorthogonalStrength::Negative { .. } if allow_2p1h_omit => Ok(None),
+        super::tensor::BiorthogonalStrength::Negative { sign, ab, ba } => anyhow::bail!(
+            "negative biorthogonal transition strength S = {sign:+}|{ab:.6e}*{ba:.6e}| (2J_a={two_j_lo}, 2J_b={two_j_hi})"
+        ),
     }
 }
 
 fn finish_lifetimes(report: &mut CcReport) {
+    let omitted_uppers: std::collections::BTreeSet<&str> =
+        report.omitted_transitions.iter().map(|om| om.upper.as_str()).collect();
     for state in &mut report.states {
+        if omitted_uppers.contains(state.label.as_str()) {
+            state.lifetime_s = None;
+            state.field_methods.remove("lifetime_s");
+            continue;
+        }
         let rate: f64 = report
             .transitions
             .iter()
@@ -2177,11 +2205,10 @@ fn ea_properties_ccsdt(
                 t_mom.elapsed().as_secs_f64() * 1e3
             );
         }
-        let is_2p1h = sector.singles_weight(&root) < 0.5;
+        let is_2p1h = sector.doubles_weight(&root) > 0.5;
         roots.push((sector, root, state, ket_cache, is_2p1h));
     }
     roots.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
-    let mut omitted_decay = vec![false; roots.len()];
     let t_tr = std::time::Instant::now();
     let mut tr_fixed_ms = 0.0;
     let mut tr_resp_ms = 0.0;
@@ -2210,6 +2237,7 @@ fn ea_properties_ccsdt(
         (op, response)
     });
     let mut pending_lines = Vec::new();
+    let mut pending_omitted = Vec::new();
     let mut saved_e1_plan = None;
     let mut saved_e1_subspace = None;
     // Reverse order runs M1 (consumes k=1 plan), E2 (consumes k=2 plan), then E1
@@ -2306,16 +2334,21 @@ fn ea_properties_ccsdt(
                 ensure!(a.is_finite() && b.is_finite(), "nonfinite EA-CCSDT {} vertex", op.name);
                 let two_j_lo = (2.0 * lower.j).round() as usize;
                 let two_j_hi = (2.0 * upper.j).round() as usize;
-                let Some(reduced) = ea_transition_reduced_me(
-                    two_j_lo,
-                    two_j_hi,
-                    a,
-                    b,
-                    *lower_is_2p1h,
-                    *upper_is_2p1h,
-                )?
+                let allow_2p1h_omit = response.is_some() && (*lower_is_2p1h || *upper_is_2p1h);
+                let Some(reduced) =
+                    ea_transition_reduced_me(two_j_lo, two_j_hi, a, b, allow_2p1h_omit)?
                 else {
-                    omitted_decay[i] = true;
+                    pending_omitted.push((
+                        i,
+                        j,
+                        op_idx,
+                        OmittedTransition {
+                            multipole: op.name.into(),
+                            upper: upper.label.clone(),
+                            lower: lower.label.clone(),
+                            reason: "negative_biorthogonal_strength_2p1h_response".into(),
+                        },
+                    ));
                     continue;
                 };
                 let mut line = op.line(lower, upper, omega, reduced);
@@ -2337,6 +2370,10 @@ fn ea_properties_ccsdt(
     pending_lines.sort_by_key(|&(i, j, op_idx, _)| (i, j, op_idx));
     for (_, _, _, line) in pending_lines {
         report.transitions.push(line);
+    }
+    pending_omitted.sort_by_key(|&(i, j, op_idx, _)| (i, j, op_idx));
+    for (_, _, _, om) in pending_omitted {
+        report.omitted_transitions.push(om);
     }
     if prof {
         eprintln!(
@@ -2392,11 +2429,6 @@ fn ea_properties_ccsdt(
 
     report.states = roots.into_iter().map(|(_, _, state, _, _)| state).collect();
     finish_lifetimes(report);
-    for (state, omitted) in report.states.iter_mut().zip(&omitted_decay) {
-        if *omitted {
-            state.lifetime_s = None;
-        }
-    }
     if cfg.include_relaxed_moments {
         for state in report.states.iter_mut().filter(|s| s.lifetime_s.is_some()) {
             state
@@ -2618,13 +2650,13 @@ fn ea_properties_ccsd(
                 state.field_methods.insert("hfs_b_mhz".into(), moment_methods);
             }
         }
-        let is_2p1h = sector.singles_weight(&root) < 0.5;
+        let is_2p1h = sector.doubles_weight(&root) > 0.5;
         roots.push((sector, root, state, is_2p1h));
     }
     roots.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
-    let mut omitted_decay = vec![false; roots.len()];
     let radiation = ops.radiation(cs);
     let mut pending_lines = Vec::new();
+    let mut pending_omitted = Vec::new();
     let subspace_cap = |len: usize| {
         let vec_bytes = len.saturating_mul(std::mem::size_of::<f64>());
         if vec_bytes > 4_000_000 {
@@ -2690,16 +2722,21 @@ fn ea_properties_ccsd(
                 ensure!(a.is_finite() && b.is_finite(), "nonfinite EA {} vertex", op.name);
                 let two_j_lo = (2.0 * lower.j).round() as usize;
                 let two_j_hi = (2.0 * upper.j).round() as usize;
-                let Some(reduced) = ea_transition_reduced_me(
-                    two_j_lo,
-                    two_j_hi,
-                    a,
-                    b,
-                    *lower_is_2p1h,
-                    *upper_is_2p1h,
-                )?
+                let allow_2p1h_omit = response.is_some() && (*lower_is_2p1h || *upper_is_2p1h);
+                let Some(reduced) =
+                    ea_transition_reduced_me(two_j_lo, two_j_hi, a, b, allow_2p1h_omit)?
                 else {
-                    omitted_decay[i] = true;
+                    pending_omitted.push((
+                        i,
+                        j,
+                        op_idx,
+                        OmittedTransition {
+                            multipole: op.name.into(),
+                            upper: upper.label.clone(),
+                            lower: lower.label.clone(),
+                            reason: "negative_biorthogonal_strength_2p1h_response".into(),
+                        },
+                    ));
                     continue;
                 };
                 let mut line = op.line(lower, upper, omega, reduced);
@@ -2762,16 +2799,21 @@ fn ea_properties_ccsd(
                 ensure!(a.is_finite() && b.is_finite(), "nonfinite EA {} vertex", op.name);
                 let two_j_lo = (2.0 * lower.j).round() as usize;
                 let two_j_hi = (2.0 * upper.j).round() as usize;
-                let Some(reduced) = ea_transition_reduced_me(
-                    two_j_lo,
-                    two_j_hi,
-                    a,
-                    b,
-                    *lower_is_2p1h,
-                    *upper_is_2p1h,
-                )?
+                let allow_2p1h_omit = response.is_some() && (*lower_is_2p1h || *upper_is_2p1h);
+                let Some(reduced) =
+                    ea_transition_reduced_me(two_j_lo, two_j_hi, a, b, allow_2p1h_omit)?
                 else {
-                    omitted_decay[i] = true;
+                    pending_omitted.push((
+                        i,
+                        j,
+                        op_idx,
+                        OmittedTransition {
+                            multipole: op.name.into(),
+                            upper: upper.label.clone(),
+                            lower: lower.label.clone(),
+                            reason: "negative_biorthogonal_strength_2p1h_response".into(),
+                        },
+                    ));
                     continue;
                 };
                 let mut line = op.line(lower, upper, omega, reduced);
@@ -2788,6 +2830,10 @@ fn ea_properties_ccsd(
     pending_lines.sort_by_key(|&(i, j, op_idx, _)| (i, j, op_idx));
     for (_, _, _, line) in pending_lines {
         report.transitions.push(line);
+    }
+    pending_omitted.sort_by_key(|&(i, j, op_idx, _)| (i, j, op_idx));
+    for (_, _, _, om) in pending_omitted {
+        report.omitted_transitions.push(om);
     }
     if cfg.include_polarizability {
         if let Some((sector, root, state, _)) = roots.first_mut() {
@@ -2808,11 +2854,6 @@ fn ea_properties_ccsd(
 
     report.states = roots.into_iter().map(|(_, _, state, _)| state).collect();
     finish_lifetimes(report);
-    for (state, omitted) in report.states.iter_mut().zip(&omitted_decay) {
-        if *omitted {
-            state.lifetime_s = None;
-        }
-    }
     if cfg.include_relaxed_moments {
         for state in report.states.iter_mut().filter(|s| s.lifetime_s.is_some()) {
             state

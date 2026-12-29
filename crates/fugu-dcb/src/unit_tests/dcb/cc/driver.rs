@@ -925,12 +925,25 @@ fn test_composite_ea_triples_identity_and_validation() -> Result<()> {
     for (a, b) in identity.states.iter().zip(&direct.states) {
         assert_eq!(a.label, b.label);
         close(a.energy_cm, b.energy_cm, &format!("{} energy_cm", a.label));
+        assert_eq!(a.hfs_a_mhz.is_some(), b.hfs_a_mhz.is_some(), "{} hfs_a_mhz presence", a.label);
         if let (Some(xa), Some(xb)) = (a.hfs_a_mhz, b.hfs_a_mhz) {
             close(xa, xb, &format!("{} hfs_a_mhz", a.label));
         }
+        assert_eq!(
+            a.g_j_relaxed.is_some(),
+            b.g_j_relaxed.is_some(),
+            "{} g_j_relaxed presence",
+            a.label
+        );
         if let (Some(xa), Some(xb)) = (a.g_j_relaxed, b.g_j_relaxed) {
             close(xa, xb, &format!("{} g_j_relaxed", a.label));
         }
+        assert_eq!(
+            a.lifetime_s.is_some(),
+            b.lifetime_s.is_some(),
+            "{} lifetime_s presence",
+            a.label
+        );
         if let (Some(xa), Some(xb)) = (a.lifetime_s, b.lifetime_s) {
             close(xa, xb, &format!("{} lifetime_s", a.label));
         }
@@ -1033,6 +1046,7 @@ fn test_composite_ea_delta_handles_level_crossing_and_ground_mismatch() {
             mk_state("4D5/2", 2.5, 980.0, None),
         ],
         transitions: vec![mk_tr("4D3/2", "5S1/2", 10.0, 2.0), mk_tr("4D5/2", "4D3/2", 10.0, 1.5)],
+        omitted_transitions: Vec::new(),
         wall_time_s: 1.0,
         setup_time_s: None,
         solve_time_s: None,
@@ -1221,23 +1235,110 @@ fn test_biorthogonal_reduced_magnitude_two_j_signs_and_rejection() -> Result<()>
 
 #[test]
 fn test_ea_transition_reduced_me_omits_only_2p1h_negative_strength() -> Result<()> {
-    // Positive line strength passes for both 1p-1p and 2p1h endpoints.
-    assert!(
-        (ea_transition_reduced_me(5, 7, 2.0, -4.5, false, false)?.unwrap() - 3.0).abs() < 1e-14
-    );
-    assert!((ea_transition_reduced_me(5, 7, 2.0, -4.5, false, true)?.unwrap() - 3.0).abs() < 1e-14);
+    // Positive line strength passes whether or not 2p1h omission is allowed.
+    assert!((ea_transition_reduced_me(5, 7, 2.0, -4.5, false)?.unwrap() - 3.0).abs() < 1e-14);
+    assert!((ea_transition_reduced_me(5, 7, 2.0, -4.5, true)?.unwrap() - 3.0).abs() < 1e-14);
 
-    // Negative biorthogonal strength stays fatal on 1p-1p lines, omitted on 2p1h-involved lines.
-    assert!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, false, false).is_err());
-    assert_eq!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, false, true)?, None);
-    assert_eq!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, true, false)?, None);
-    assert_eq!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, true, true)?, None);
+    // Negative biorthogonal strength stays fatal unless allow_2p1h_omit is explicitly enabled.
+    assert!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, false).is_err());
+    assert_eq!(ea_transition_reduced_me(5, 7, 5.8e-2, 2.5e-1, true)?, None);
 
-    // Non-finite or bad-parity inputs always fail even when 2p1h is involved.
-    assert!(ea_transition_reduced_me(5, 7, f64::NAN, 1.0, true, true).is_err());
-    assert!(ea_transition_reduced_me(5, 7, f64::INFINITY, 1.0, true, true).is_err());
-    assert!(ea_transition_reduced_me(1, 2, 1.0, 1.0, true, true).is_err());
+    // Non-finite or bad-parity inputs always fail even when allow_2p1h_omit is true.
+    assert!(ea_transition_reduced_me(5, 7, f64::NAN, 1.0, true).is_err());
+    assert!(ea_transition_reduced_me(5, 7, f64::INFINITY, 1.0, true).is_err());
+    assert!(ea_transition_reduced_me(1, 2, 1.0, 1.0, true).is_err());
     Ok(())
+}
+
+#[test]
+fn test_composite_ea_preserves_omitted_transition_and_level_crossing_lifetime() {
+    let mk_state = |label: &str, j: f64, energy_cm: f64| CcStateReport {
+        methods: vec![Method::EaEomCcsd],
+        field_methods: BTreeMap::from([(
+            "lifetime_s".into(),
+            vec![Method::EaEomCcsd, Method::EaCcsdResponse],
+        )]),
+        label: label.into(),
+        j,
+        parity: 0,
+        energy_au: energy_cm / HA_TO_CM,
+        energy_cm,
+        ..Default::default()
+    };
+    let mk_tr = |upper: &str, lower: &str, omega_cm: f64, rme: f64| CcTransitionReport {
+        methods: vec![Method::EaEomCcsd],
+        upper: upper.into(),
+        lower: lower.into(),
+        multipole: "E1".into(),
+        omega_cm,
+        wavelength_nm: 1e7 / omega_cm,
+        reduced_me: rme,
+        units: "e a0".into(),
+        einstein_a_s_inv: 1.0,
+    };
+    let mut rep = CcReport {
+        methods: vec![Method::Ccsd],
+        field_methods: BTreeMap::new(),
+        z: 70,
+        mass_number: Some(171),
+        recoil_mode: RecoilMode::None,
+        recoil_mass_amu: None,
+        qed_model: None,
+        cbs_l_pair: None,
+        core_corr_cbs_au: None,
+        ion_charge: 1,
+        sector_kind: CcSectorKind::OneValenceEa,
+        active_core_electrons: 14,
+        active_core_shells: Vec::new(),
+        triples_core_electrons: None,
+        triples_core_shells: None,
+        triples_l_max: None,
+        triples_n_fno: None,
+        triples_virt_per_kappa: None,
+        triples_virt_l_max: None,
+        triples_n_virt_radials: None,
+        n_virt_radials: 10,
+        l_max: 3,
+        n_fno: 2,
+        core_corr_au: 0.0,
+        ground_alpha0_eom_au: None,
+        ground_alpha0_ccsd_au: None,
+        clock_magic_wavelength_nm: None,
+        states: vec![
+            mk_state("6S1/2", 0.5, 1000.0),
+            mk_state("5D5/2", 2.5, 900.0),
+            mk_state("2F7/2", 3.5, 800.0),
+        ],
+        transitions: vec![mk_tr("2F7/2", "6S1/2", 200.0, 1.0)],
+        omitted_transitions: vec![OmittedTransition {
+            multipole: "E1".into(),
+            upper: "2F7/2".into(),
+            lower: "5D5/2".into(),
+            reason: "negative_biorthogonal_strength_2p1h_response".into(),
+        }],
+        wall_time_s: 0.0,
+        setup_time_s: None,
+        solve_time_s: None,
+        peak_rss_bytes: None,
+        max_valence_edge_weight: None,
+        box_warning: None,
+    };
+
+    // Even with a surviving decay channel to 6S1/2, the omitted decay keeps 2F7/2 lifetime None
+    // and strips lifetime_s provenance.
+    update_transition_rates_from_energies(&mut rep);
+    assert!(rep.states[2].lifetime_s.is_none());
+    assert!(!rep.states[2].field_methods.contains_key("lifetime_s"));
+
+    // Level crossing: in OneValenceEa, lower binding energy_cm is higher in energy.
+    rep.states[1].energy_cm = 750.0;
+    rep.states[1].energy_au = 750.0 / HA_TO_CM;
+    update_transition_rates_from_energies(&mut rep);
+    assert_eq!(rep.omitted_transitions[0].upper, "5D5/2");
+    assert_eq!(rep.omitted_transitions[0].lower, "2F7/2");
+    assert!(rep.states[1].lifetime_s.is_none());
+    assert!(!rep.states[1].field_methods.contains_key("lifetime_s"));
+    assert!(rep.states[2].lifetime_s.is_some());
 }
 
 #[test]
@@ -1449,6 +1550,7 @@ fn test_projected_triples_virt_validation_workspace_and_cache() -> Result<()> {
         clock_magic_wavelength_nm: None,
         states: Vec::new(),
         transitions: Vec::new(),
+        omitted_transitions: Vec::new(),
         wall_time_s: 0.0,
         setup_time_s: None,
         solve_time_s: None,
