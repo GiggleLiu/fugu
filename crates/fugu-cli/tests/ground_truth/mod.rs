@@ -589,6 +589,7 @@ fn reads_stored_literature(json: &Value, path: &str) -> bool {
 struct E1Evidence {
     stored_literature: bool,
     sources: BTreeSet<String>,
+    isotope_fallback_reason: Option<String>,
 }
 
 impl E1Evidence {
@@ -600,6 +601,10 @@ impl E1Evidence {
             self.sources.extend(
                 channels.iter().filter_map(|ch| ch["e1_source"].as_str()).map(str::to_owned),
             );
+        }
+        if json["isotope_shift_fallback"].as_str() == Some("ccsd_isotope_shift") {
+            let reason = json["isotope_shift_fallback_reason"].as_str().unwrap_or("unspecified");
+            self.isotope_fallback_reason.get_or_insert_with(|| reason.to_owned());
         }
     }
 }
@@ -633,10 +638,14 @@ fn legacy_answer(
             Some("DEA-EOM-CCSD hyperfine A/B uncertainty is unquantified")
                 | Some(fugu::uncertainty::ONE_VALENCE_HFS_UNCERTAINTY_UNAVAILABLE)
         ) && path == "uncertainty.frequency_ghz_unc";
+        let unmodeled_ccsd_isotope = json["isotope_shift_fallback"].as_str()
+            == Some("ccsd_isotope_shift")
+            && json["uncertainty_status"].as_str() == Some("unavailable")
+            && path == "isotope_shift_sigma_mhz";
         match number_at(json, path) {
             Ok(Number::Value(value)) => Ok(Some(value)),
             Ok(Number::Null | Number::Unmatched) => Ok(None),
-            Err(_) if unmodeled_e1 || unmodeled_hfs => Ok(None),
+            Err(_) if unmodeled_e1 || unmodeled_hfs || unmodeled_ccsd_isotope => Ok(None),
             Err(err) => Err(Invalid(err)),
         }
     };
@@ -762,6 +771,10 @@ fn score_mapping(
     let answer = mapping_answer(&mapping.source, cache, run, &mut e1, &mut score.method);
     if !e1.sources.is_empty() {
         score.e1_source = Some(e1.sources.into_iter().collect::<Vec<_>>().join(", "));
+    }
+    if let Some(reason) = e1.isotope_fallback_reason {
+        score.basis = "ab initio correlated EA-CCSD holdout fallback".into();
+        score.message = Some(format!("CCSD fallback: {reason}"));
     }
     if e1.stored_literature {
         score.judge = false;

@@ -1,23 +1,23 @@
-30 judged: 17 pass, 13 fail, 0 no answer. 0 shown for information. 11 not yet mapped.
+30 judged: 19 pass, 11 fail, 0 no answer. 0 shown for information. 11 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## hyperfine_splitting
 
-N = 6, median r = 40.0343, within 1: 0, within 3: 0, within 10: 1.
+N = 6, median r = 5.34853, within 1: 1, within 3: 2, within 10: 4.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 2.06374e-6 | 0 | 6 | 0 | 0 | 0 | — |
+| hyperfine_splitting | rel 2.55875e-7 | 6 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| h1.hyperfine_splitting.1s_1_2.ramsey1993 | 1420405751.768 Hz | 0.00100000 | 1.42040e9 | -2923.13 | 2.92313e6 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.bullis2023 | 177556838.87 Hz | 0.850000 | 1.77556e8 | -367.460 | 432.306 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.heberle1956 | 177556860 Hz | 50.0000 | 1.77556e8 | -388.590 | 7.77179 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.kolachevsky2004 | 177556860 Hz | 15.0000 | 1.77556e8 | -388.590 | 25.9060 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.kolachevsky2009 | 177556834.3 Hz | 6.70000 | 1.77556e8 | -362.890 | 54.1626 | fail |  |  |
-| h1.hyperfine_splitting.2s_1_2.rothery2000 | 177556785 Hz | 29.0000 | 1.77556e8 | -313.590 | 10.8134 | fail |  |  |
+| h1.hyperfine_splitting.1s_1_2.ramsey1993 | 1420405751.768 Hz | 0.00100000 | 1.42041e9 | 371.728 | 371728 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.bullis2023 | 177556838.87 Hz | 0.850000 | 1.77557e8 | 44.3972 | 52.2320 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.heberle1956 | 177556860 Hz | 50.0000 | 1.77557e8 | 23.2672 | 0.465345 | pass |  |  |
+| h1.hyperfine_splitting.2s_1_2.kolachevsky2004 | 177556860 Hz | 15.0000 | 1.77557e8 | 23.2672 | 1.55115 | pass |  |  |
+| h1.hyperfine_splitting.2s_1_2.kolachevsky2009 | 177556834.3 Hz | 6.70000 | 1.77557e8 | 48.9672 | 7.30854 | fail |  |  |
+| h1.hyperfine_splitting.2s_1_2.rothery2000 | 177556785 Hz | 29.0000 | 1.77557e8 | 98.2672 | 3.38853 | fail |  |  |
 
 ## isotope_shift
 
@@ -49,7 +49,7 @@ N = 23, median r = 1.41498, within 1: 7 (30.4%), within 3: 17 (73.9%), within 10
 | h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2013 | 2922743278671.6 kHz | 2.80000 | 2.92274e12 | -6.38623 | 2.28080 | pass | -9026.60 | -11097435.84 |
 | h1.transition_frequency.1s_1_2-3s_1_2.fleurbaey2018.session2017 | 2922743278671 kHz | 4.90000 | 2.92274e12 | -5.78613 | 1.18084 | pass | -5157.93 | -6341391.79 |
 | h1.transition_frequency.1s_1_2-3s_1_2.grinin2020 | 2922743278665.79 kHz | 0.720000 | 2.92274e12 | -0.576172 | 0.800239 | pass | -35095.36 | -43156686.87 |
-| h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020 | 2922742936716.72 kHz | 0.720000 | 2.92274e12 | -0.601562 | 0.835503 | pass |  |  |
+| h1.transition_frequency.1s_1_2_f1-3s_1_2_f1.grinin2020 | 2922742936716.72 kHz | 0.720000 | 2.92274e12 | -0.570801 | 0.792779 | pass |  |  |
 | h1.transition_frequency.2p_1_2-2s_1_2.bezginov2019 | 1057829.8 kHz | 3.20000 | 1.05783e6 | 2.46521 | 0.770377 | pass | 390.47 | -330571.81 |
 | h1.transition_frequency.2p_1_2-2s_1_2.lundeen1981 | 1057845 kHz | 9.00000 | 1.05783e6 | -12.7348 | 1.41498 | pass | 137.14 | -117538.33 |
 | h1.transition_frequency.2p_1_2-2s_1_2.newton1979 | 1057862 kHz | 20.0000 | 1.05783e6 | -29.7348 | 1.48674 | pass | 60.86 | -52893.10 |
@@ -61,15 +61,15 @@ N = 23, median r = 1.41498, within 1: 7 (30.4%), within 3: 17 (73.9%), within 10
 | h1.transition_frequency.2s_1_2-8d_5_2.brandt2022.primary | 770649561570.9 kHz | 2.00000 | 7.70650e11 | -6.66187 | 3.33093 | fail | -142186.76 | -6277084.36 |
 | h1.transition_frequency.2s_1_2-8d_5_2.debeauvoir1997 | 770649561584.2 kHz | 6.40000 | 7.70650e11 | -19.9618 | 3.11903 | fail | -44435.44 | -1961590.94 |
 | h1.transition_frequency.2s_1_2-8s_1_2.debeauvoir1997 | 770649350012 kHz | 8.60000 | 7.70649e11 | -10.0658 | 1.17044 | pass | -8466.82 | -1435187.19 |
-| h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019 | 909.8717 MHz | 0.00320000 | 909.872 | 0.000210932 | 0.0659161 | pass |  |  |
-| h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017 | 616520152555.1 kHz | 3.00000 | 6.16520e11 | 3.62634 | 1.20878 | pass |  |  |
-| h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017 | 616521519990.8 kHz | 3.00000 | 6.16522e11 | 0.625854 | 0.208618 | pass |  |  |
+| h1.transition_frequency.2s_1_2_f0-2p_1_2_f1.bezginov2019 | 909.8717 MHz | 0.00320000 | 909.872 | -9.79183e-5 | 0.0305995 | pass |  |  |
+| h1.transition_frequency.2s_1_2_f0-4p_1_2_f1.beyer2017 | 616520152555.1 kHz | 3.00000 | 6.16520e11 | 3.93506 | 1.31169 | pass |  |  |
+| h1.transition_frequency.2s_1_2_f0-4p_3_2_f1.beyer2017 | 616521519990.8 kHz | 3.00000 | 6.16522e11 | 0.934692 | 0.311564 | pass |  |  |
 
 ## Coverage
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | 7 | 6 | 0 |  | rel 2.06374e-6 | 0 | 6 | 0 | 0 | 0 | — |
+| hyperfine_splitting | 7 | 6 | 0 |  | rel 2.55875e-7 | 6 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 1 | 1 | 0 |  | abs 6.89297e-5 MHz | — | — | — | — | — | 0 |
 | transition_frequency | 29 | 23 | 0 |  | rel 7.15506e-12 | 20 | 3 | 0 | 0 | 0 | — |
 

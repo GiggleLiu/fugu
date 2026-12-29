@@ -12,15 +12,15 @@
       "status": "pass",
       "reference": 3.84,
       "s_ref": 0.1,
-      "calc": 3.831765773360741,
+      "calc": 3.8317657811588224,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
       ],
       "s_calc": 0.0229906,
       "pull": -0.0802487,
-      "absolute_miss": 0.00823423,
-      "r": 0.0823423
+      "absolute_miss": 0.00823422,
+      "r": 0.0823422
     },
     {
       "id": "mg24+.transition_frequency.3p1_2-3p3_2.batteiger2009",
@@ -33,7 +33,7 @@
       "status": "fail",
       "reference": 2744591.767,
       "s_ref": 0.088,
-      "calc": 2743922.323602061,
+      "calc": 2743922.323602041,
       "method": [
         "stored_catalog"
       ],
@@ -97,8 +97,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 2119.85,
-      "pull": -1.12469e-10,
+      "s_calc": 0.16,
+      "pull": -1.05367e-6,
       "absolute_miss": 2.38419e-7,
       "r": 1.49012e-6
     },
@@ -117,8 +117,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 2119.85,
-      "pull": 0.0477241,
+      "s_calc": 0.16,
+      "pull": 0.844416,
       "absolute_miss": 101.33,
       "r": 0.844417
     },
@@ -137,8 +137,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 2119.85,
-      "pull": -1.12469e-10,
+      "s_calc": 0.16,
+      "pull": -1.05367e-6,
       "absolute_miss": 2.38419e-7,
       "r": 1.49012e-6
     },
@@ -157,8 +157,8 @@
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 2119.85,
-      "pull": 0.0341066,
+      "s_calc": 0.16,
+      "pull": 1.2055,
       "absolute_miss": 72.33,
       "r": 1.2055
     },
@@ -173,7 +173,7 @@
       "status": "fail",
       "reference": 1788762752.85,
       "s_ref": 0.13,
-      "calc": 1771408191.9754767,
+      "calc": 1771408189.420157,
       "method": [
         "ea_eom_ccsd"
       ],
@@ -211,7 +211,7 @@
       "status": "fail",
       "reference": 3084.905,
       "s_ref": 0.093,
-      "calc": 3013.1873241809903,
+      "calc": 3098.9078352980855,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -221,8 +221,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 71.7177,
-      "r": 771.158
+      "absolute_miss": 14.0028,
+      "r": 150.568
     },
     {
       "id": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
@@ -235,7 +235,7 @@
       "status": "fail",
       "reference": 3087.56,
       "s_ref": 0.087,
-      "calc": 3000.4598966744893,
+      "calc": 3100.2704859046735,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -245,8 +245,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 87.1001,
-      "r": 1001.15
+      "absolute_miss": 12.7105,
+      "r": 146.098
     },
     {
       "id": "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009",
@@ -259,7 +259,7 @@
       "status": "info",
       "reference": 2744594.422,
       "s_ref": 0.092,
-      "calc": 2743924.981050578,
+      "calc": 2743924.9810505584,
       "method": [
         "stored_catalog",
         "isotope_fit"
@@ -306,8 +306,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 2119.85,
-      "pull": 5.38953e-7,
+      "s_calc": 0.177311,
+      "pull": 0.00478377,
       "absolute_miss": 0.0011425,
       "r": 0.00714064
     },
@@ -327,8 +327,8 @@
         "stored_catalog",
         "isotope_fit"
       ],
-      "s_calc": 2119.85,
-      "pull": 0.0653425,
+      "s_calc": 0.177311,
+      "pull": 0.890327,
       "absolute_miss": 138.891,
       "r": 0.890328
     }

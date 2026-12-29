@@ -1,4 +1,4 @@
-172 judged: 113 pass, 59 fail, 0 no answer. 13 shown for information. 137 not yet mapped.
+172 judged: 114 pass, 58 fail, 0 no answer. 13 shown for information. 137 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -45,46 +45,46 @@ N = 107, median r = 0.591720, within 1: 76 (71.0%), within 3: 95 (88.8%), within
 | k39.hyperfine_constant.3d3_2_a.sieradzan1997 | 0.96 MHz | 0.0400000 | 0.864613 | -0.0953866 | 2.38466 | pass |  |  |
 | k39.hyperfine_constant.3d3_2_b.sieradzan1997 | 0.37 MHz | 0.0800000 | 0.274019 | -0.0959806 | 1.19976 | pass |  |  |
 | k39.hyperfine_constant.3d5_2_a.sieradzan1997 | -0.62 MHz | 0.0400000 | -0.562568 | 0.0574319 | 1.43580 | pass |  |  |
-| k39.hyperfine_constant.4p1_2_a.allegrini2022_wa | 27.793 MHz | 0.0710000 | 27.7387 | -0.0542794 | 0.764499 | pass |  |  |
+| k39.hyperfine_constant.4p1_2_a.allegrini2022_wa | 27.793 MHz | 0.0710000 | 27.7387 | -0.0542795 | 0.764500 | pass |  |  |
 | k39.hyperfine_constant.4p1_2_a.banerjee2004 | 28.859 MHz | 0.0150000 | 27.7387 | -1.12028 | 74.6853 | info |  |  |
-| k39.hyperfine_constant.4p1_2_a.bendali1981 | 27.8 MHz | 0.150000 | 27.7387 | -0.0612794 | 0.408530 | pass |  |  |
+| k39.hyperfine_constant.4p1_2_a.bendali1981 | 27.8 MHz | 0.150000 | 27.7387 | -0.0612795 | 0.408530 | pass |  |  |
 | k39.hyperfine_constant.4p1_2_a.buck1957 | 28.85 MHz | 0.300000 | 27.7387 | -1.11128 | 3.70426 | fail |  |  |
 | k39.hyperfine_constant.4p1_2_a.das2008 | 28.848 MHz | 0.00500000 | 27.7387 | -1.10928 | 221.856 | info |  |  |
-| k39.hyperfine_constant.4p1_2_a.papuga2014 | 27.8 MHz | 0.200000 | 27.7387 | -0.0612794 | 0.306397 | pass |  |  |
-| k39.hyperfine_constant.4p1_2_a.tiecke | 27.775 MHz (h x MHz) | 0.0420000 | 27.7387 | -0.0362794 | 0.863796 | pass |  |  |
+| k39.hyperfine_constant.4p1_2_a.papuga2014 | 27.8 MHz | 0.200000 | 27.7387 | -0.0612795 | 0.306397 | pass |  |  |
+| k39.hyperfine_constant.4p1_2_a.tiecke | 27.775 MHz (h x MHz) | 0.0420000 | 27.7387 | -0.0362795 | 0.863797 | pass |  |  |
 | k39.hyperfine_constant.4p1_2_a.touchard1982 | 27.5 MHz | 0.400000 | 27.7387 | 0.238721 | 0.596801 | pass |  |  |
-| k39.hyperfine_constant.4p3_2_a.allegrini2022_wa | 6.084 MHz | 0.0170000 | 6.09335 | 0.00935123 | 0.550072 | pass |  |  |
+| k39.hyperfine_constant.4p3_2_a.allegrini2022_wa | 6.084 MHz | 0.0170000 | 6.09335 | 0.00935122 | 0.550072 | pass |  |  |
 | k39.hyperfine_constant.4p3_2_a.das2008 | 6.077 MHz | 0.0230000 | 6.09335 | 0.0163512 | 0.710923 | pass |  |  |
-| k39.hyperfine_constant.4p3_2_a.tiecke | 6.093 MHz (h x MHz) | 0.0250000 | 6.09335 | 0.000351229 | 0.0140492 | pass |  |  |
+| k39.hyperfine_constant.4p3_2_a.tiecke | 6.093 MHz (h x MHz) | 0.0250000 | 6.09335 | 0.000351219 | 0.0140488 | pass |  |  |
 | k39.hyperfine_constant.4p3_2_b.allegrini2022_wa | 2.842 MHz | 0.0430000 | 2.70270 | -0.139305 | 3.23965 | fail |  |  |
 | k39.hyperfine_constant.4p3_2_b.das2008 | 2.875 MHz | 0.0550000 | 2.70270 | -0.172305 | 3.13282 | fail |  |  |
 | k39.hyperfine_constant.4p3_2_b.tiecke | 2.786 MHz (h x MHz) | 0.0710000 | 2.70270 | -0.0833049 | 1.17331 | pass |  |  |
-| k39.hyperfine_constant.4s1_2_a.arias2019 | 230.859858 MHz | 6.00000e-6 | 231.327 | 0.466827 | 77804.6 | fail |  |  |
+| k39.hyperfine_constant.4s1_2_a.arias2019 | 230.859858 MHz | 6.00000e-6 | 231.327 | 0.466827 | 77804.5 | fail |  |  |
 | k39.hyperfine_constant.4s1_2_a.duong1993 | 230.8599 MHz | 0.000100000 | 231.327 | 0.466785 | 4667.85 | fail |  |  |
-| k39.hyperfine_constant.4s1_2_a.koszorus2019 | 231.1 MHz | 0.300000 | 231.327 | 0.226685 | 0.755618 | pass |  |  |
-| k39.hyperfine_constant.4s1_2_a.papuga2014 | 213 MHz | 0.300000 | 231.327 | 18.3267 | 61.0890 | info |  |  |
+| k39.hyperfine_constant.4s1_2_a.koszorus2019 | 231.1 MHz | 0.300000 | 231.327 | 0.226685 | 0.755617 | pass |  |  |
+| k39.hyperfine_constant.4s1_2_a.papuga2014 | 213 MHz | 0.300000 | 231.327 | 18.3267 | 61.0889 | info |  |  |
 | k39.hyperfine_constant.4s1_2_a.peper2019 | 230.85985 MHz | 3.00000e-6 | 231.327 | 0.466835 | 155612 | fail |  |  |
 | k39.hyperfine_constant.4s1_2_a.tiecke | 230.8598601 MHz (h x MHz) | 3.00000e-7 | 231.327 | 0.466825 | 1.55608e6 | fail |  |  |
 | k39.hyperfine_constant.4s1_2_a.touchard1982 | 231 MHz | 0.300000 | 231.327 | 0.326685 | 1.08895 | pass |  |  |
 | k39.hyperfine_constant.5d3_2_a.belin1975b | 0.44 MHz | 0.100000 | 0.353062 | -0.0869377 | 0.869377 | pass |  |  |
 | k39.hyperfine_constant.5d5_2_a.belin1975b | -0.24 MHz | 0.0700000 | -0.177000 | 0.0630002 | 0.900003 | pass |  |  |
 | k39.hyperfine_constant.5p1_2_a.aiv1977 | 9.02 MHz | 0.170000 | 8.99592 | -0.0240777 | 0.141633 | pass |  |  |
-| k39.hyperfine_constant.5p1_2_a.allegrini2022_wa | 9.01 MHz | 0.170000 | 8.99592 | -0.0140777 | 0.0828098 | pass |  |  |
-| k39.hyperfine_constant.5p1_2_a.fox1961 | 8.99 MHz | 0.150000 | 8.99592 | 0.00592233 | 0.0394822 | pass |  |  |
+| k39.hyperfine_constant.5p1_2_a.allegrini2022_wa | 9.01 MHz | 0.170000 | 8.99592 | -0.0140777 | 0.0828100 | pass |  |  |
+| k39.hyperfine_constant.5p1_2_a.fox1961 | 8.99 MHz | 0.150000 | 8.99592 | 0.00592231 | 0.0394821 | pass |  |  |
 | k39.hyperfine_constant.5p1_2_a.halloran2009 | 8.93 MHz | 0.690000 | 8.99592 | 0.0659223 | 0.0955396 | pass |  |  |
 | k39.hyperfine_constant.5p1_2_a.ritter1965 | 9.3 MHz | 0.500000 | 8.99592 | -0.304078 | 0.608155 | pass |  |  |
 | k39.hyperfine_constant.5p3_2_a.aiv1977 | 1.969 MHz | 0.0130000 | 1.97254 | 0.00353705 | 0.272081 | pass |  |  |
 | k39.hyperfine_constant.5p3_2_b.aiv1977 | 0.87 MHz | 0.0220000 | 0.855416 | -0.0145842 | 0.662917 | pass |  |  |
-| k39.hyperfine_constant.5s1_2_a.gupta1973 | 55.5 MHz | 0.600000 | 55.4497 | -0.0503450 | 0.0839084 | pass |  |  |
+| k39.hyperfine_constant.5s1_2_a.gupta1973 | 55.5 MHz | 0.600000 | 55.4497 | -0.0503451 | 0.0839085 | pass |  |  |
 | k39.hyperfine_constant.6d3_2_a.glodz1985a | 0.25 MHz | 0.0100000 | 0.202761 | -0.0472385 | 4.72385 | fail |  |  |
 | k39.hyperfine_constant.6d3_2_b.glodz1985a | 0.05 MHz | 0.0200000 | 0.0348707 | -0.0151293 | 0.756463 | pass |  |  |
 | k39.hyperfine_constant.6d5_2_a.glodz1985a | -0.12 MHz | 0.0400000 | -0.101630 | 0.0183704 | 0.459260 | pass |  |  |
 | k39.hyperfine_constant.6p1_2_a.belin1975b | 4.05 MHz | 0.0700000 | 4.03070 | -0.0192969 | 0.275671 | pass |  |  |
 | k39.hyperfine_constant.6p3_2_a.aiv1977 | 0.886 MHz | 0.00800000 | 0.884441 | -0.00155915 | 0.194894 | pass |  |  |
 | k39.hyperfine_constant.6p3_2_b.aiv1977 | 0.37 MHz | 0.0150000 | 0.379578 | 0.00957829 | 0.638553 | pass |  |  |
-| k39.hyperfine_constant.6s1_2_a.allegrini2022_wa | 21.89 MHz | 0.0900000 | 21.7977 | -0.0922780 | 1.02531 | pass |  |  |
-| k39.hyperfine_constant.6s1_2_a.gupta1973 | 21.81 MHz | 0.180000 | 21.7977 | -0.0122780 | 0.0682113 | pass |  |  |
-| k39.hyperfine_constant.6s1_2_a.kiran2011 | 21.8 MHz | 0.500000 | 21.7977 | -0.00227804 | 0.00455607 | pass |  |  |
+| k39.hyperfine_constant.6s1_2_a.allegrini2022_wa | 21.89 MHz | 0.0900000 | 21.7977 | -0.0922781 | 1.02531 | pass |  |  |
+| k39.hyperfine_constant.6s1_2_a.gupta1973 | 21.81 MHz | 0.180000 | 21.7977 | -0.0122781 | 0.0682115 | pass |  |  |
+| k39.hyperfine_constant.6s1_2_a.kiran2011 | 21.8 MHz | 0.500000 | 21.7977 | -0.00227808 | 0.00455615 | pass |  |  |
 | k39.hyperfine_constant.6s1_2_a.stalnaker2017 | 21.93 MHz | 0.110000 | 21.7977 | -0.132278 | 1.20253 | pass |  |  |
 | k39.hyperfine_constant.6s1_2_a.thompson1983 | 20.4 MHz | 2.30000 | 21.7977 | 1.39772 | 0.607705 | pass |  |  |
 | k39.hyperfine_constant.7p1_2_a.belin1975b | 2.18 MHz | 0.0500000 | 2.13249 | -0.0475058 | 0.950117 | pass |  |  |
@@ -93,18 +93,18 @@ N = 107, median r = 0.591720, within 1: 76 (71.0%), within 3: 95 (88.8%), within
 | k39.hyperfine_constant.7s1_2_a.otto2002 | 10.41 MHz | 0.930000 | 10.7786 | 0.368614 | 0.396360 | pass |  |  |
 | k39.hyperfine_constant.7s1_2_a.thompson1983 | 12.7 MHz | 2.40000 | 10.7786 | -1.92139 | 0.800577 | pass |  |  |
 | k39.hyperfine_constant.8s1_2_a.belin1975b | 5.99 MHz | 0.0800000 | 6.10560 | 0.115602 | 1.44502 | pass |  |  |
-| k39.hyperfine_constant.8s1_2_a.otto2002 | 6.2 MHz | 1.20000 | 6.10560 | -0.0943984 | 0.0786654 | pass |  |  |
+| k39.hyperfine_constant.8s1_2_a.otto2002 | 6.2 MHz | 1.20000 | 6.10560 | -0.0943985 | 0.0786654 | pass |  |  |
 | k39.hyperfine_constant.8s1_2_a.thompson1983 | 6.8 MHz | 1.20000 | 6.10560 | -0.694398 | 0.578665 | pass |  |  |
 | k39.hyperfine_constant.9s1_2_a.otto2002 | 4 MHz | 1.10000 | 3.78923 | -0.210766 | 0.191606 | pass |  |  |
 | k40.hyperfine_constant.3d3_2_a.sieradzan1997 | 1.07 MHz | 0.0200000 | 1.07502 | 0.00502355 | 0.251178 | pass |  |  |
 | k40.hyperfine_constant.3d3_2_b.sieradzan1997 | 0.4 MHz | 0.100000 | 0.340828 | -0.0591720 | 0.591720 | pass |  |  |
 | k40.hyperfine_constant.3d5_2_a.sieradzan1997 | 0.71 MHz | 0.0400000 | 0.699470 | -0.0105300 | 0.263251 | pass |  |  |
 | k40.hyperfine_constant.3d5_2_b.sieradzan1997 | 0.8 MHz | 0.800000 | 0.487244 | -0.312756 | 0.390945 | pass |  |  |
-| k40.hyperfine_constant.4p1_2_a.bendali1981 | -34.49 MHz | 0.110000 | -34.4893 | 0.000744562 | 0.00676875 | pass |  |  |
+| k40.hyperfine_constant.4p1_2_a.bendali1981 | -34.49 MHz | 0.110000 | -34.4893 | 0.000744621 | 0.00676928 | pass |  |  |
 | k40.hyperfine_constant.4p1_2_a.tiecke | -34.523 MHz (h x MHz) | 0.0250000 | -34.4893 | 0.0337446 | 1.34978 | pass |  |  |
 | k40.hyperfine_constant.4p3_2_a.bendali1981 | -7.48 MHz | 0.0600000 | -7.57623 | -0.0962323 | 1.60387 | pass |  |  |
 | k40.hyperfine_constant.4p3_2_a.ney1968 | -7.59 MHz | 0.0600000 | -7.57623 | 0.0137677 | 0.229462 | pass |  |  |
-| k40.hyperfine_constant.4p3_2_a.tiecke | -7.585 MHz (h x MHz) | 0.0100000 | -7.57623 | 0.00876771 | 0.876771 | pass |  |  |
+| k40.hyperfine_constant.4p3_2_a.tiecke | -7.585 MHz (h x MHz) | 0.0100000 | -7.57623 | 0.00876772 | 0.876772 | pass |  |  |
 | k40.hyperfine_constant.4p3_2_b.bendali1981 | -3.23 MHz | 0.500000 | -3.36159 | -0.131587 | 0.263174 | pass |  |  |
 | k40.hyperfine_constant.4p3_2_b.ney1968 | -3.5 MHz | 0.500000 | -3.36159 | 0.138413 | 0.276826 | pass |  |  |
 | k40.hyperfine_constant.4p3_2_b.tiecke | -3.445 MHz (h x MHz) | 0.0900000 | -3.36159 | 0.0834129 | 0.926810 | pass |  |  |
@@ -118,9 +118,9 @@ N = 107, median r = 0.591720, within 1: 76 (71.0%), within 3: 95 (88.8%), within
 | k41.hyperfine_constant.3d3_2_b.sieradzan1997 | 0.51 MHz | 0.0800000 | 0.333589 | -0.176411 | 2.20513 | pass |  |  |
 | k41.hyperfine_constant.3d5_2_a.sieradzan1997 | 0.4 MHz | 0.0200000 | 0.308772 | -0.0912278 | 4.56139 | fail |  |  |
 | k41.hyperfine_constant.4p1_2_a.bendali1981 | 15.19 MHz | 0.210000 | 15.2254 | 0.0353586 | 0.168374 | pass |  |  |
-| k41.hyperfine_constant.4p1_2_a.tiecke | 15.245 MHz (h x MHz) | 0.0420000 | 15.2254 | -0.0196414 | 0.467652 | pass |  |  |
+| k41.hyperfine_constant.4p1_2_a.tiecke | 15.245 MHz (h x MHz) | 0.0420000 | 15.2254 | -0.0196414 | 0.467653 | pass |  |  |
 | k41.hyperfine_constant.4p1_2_a.touchard1982 | 15.1 MHz | 0.800000 | 15.2254 | 0.125359 | 0.156698 | pass |  |  |
-| k41.hyperfine_constant.4p3_2_a.allegrini2022_wa | 3.342 MHz | 0.0120000 | 3.34453 | 0.00253418 | 0.211182 | pass |  |  |
+| k41.hyperfine_constant.4p3_2_a.allegrini2022_wa | 3.342 MHz | 0.0120000 | 3.34453 | 0.00253418 | 0.211181 | pass |  |  |
 | k41.hyperfine_constant.4p3_2_a.krainska1981 | 3.43 MHz | 0.0500000 | 3.34453 | -0.0854658 | 1.70932 | pass |  |  |
 | k41.hyperfine_constant.4p3_2_a.ney1969 | 3.4 MHz | 0.0800000 | 3.34453 | -0.0554658 | 0.693323 | pass |  |  |
 | k41.hyperfine_constant.4p3_2_a.sieradzan1995 | 3.325 MHz | 0.0150000 | 3.34453 | 0.0195342 | 1.30228 | pass |  |  |
@@ -129,8 +129,8 @@ N = 107, median r = 0.591720, within 1: 76 (71.0%), within 3: 95 (88.8%), within
 | k41.hyperfine_constant.4p3_2_b.ney1969 | 3.34 MHz | 0.240000 | 3.28998 | -0.0500187 | 0.208411 | pass |  |  |
 | k41.hyperfine_constant.4p3_2_b.sieradzan1995 | 3.23 MHz | 0.0230000 | 3.28998 | 0.0599813 | 2.60788 | pass |  |  |
 | k41.hyperfine_constant.4p3_2_b.tiecke | 3.351 MHz (h x MHz) | 0.0710000 | 3.28998 | -0.0610187 | 0.859418 | pass |  |  |
-| k41.hyperfine_constant.4s1_2_a.tiecke | 127.0069352 MHz (h x MHz) | 6.00000e-7 | 126.970 | -0.0372616 | 62102.6 | fail |  |  |
-| k41.hyperfine_constant.4s1_2_a.touchard1982 | 126.9 MHz | 0.800000 | 126.970 | 0.0696736 | 0.0870920 | pass |  |  |
+| k41.hyperfine_constant.4s1_2_a.tiecke | 127.0069352 MHz (h x MHz) | 6.00000e-7 | 126.970 | -0.0372617 | 62102.8 | fail |  |  |
+| k41.hyperfine_constant.4s1_2_a.touchard1982 | 126.9 MHz | 0.800000 | 126.970 | 0.0696735 | 0.0870919 | pass |  |  |
 | k41.hyperfine_constant.5p1_2_a.halloran2009 | 4.96 MHz | 0.170000 | 4.93772 | -0.0222753 | 0.131031 | pass |  |  |
 | k41.hyperfine_constant.5p3_2_a.ney1969 | 1.08 MHz | 0.0200000 | 1.08269 | 0.00269260 | 0.134630 | pass |  |  |
 | k41.hyperfine_constant.5p3_2_b.ney1969 | 1.06 MHz | 0.0400000 | 1.04125 | -0.0187458 | 0.468644 | pass |  |  |
@@ -157,42 +157,42 @@ N = 6, median r = 116709, within 1: 0, within 3: 0, within 10: 0.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k39.hyperfine_splitting.4s1_2.arias2019 | 461.719748 MHz | 6.00000e-7 | 462.653 | 0.933623 | 1.55604e6 | info |  |  |
+| k39.hyperfine_splitting.4s1_2.arias2019 | 461.719748 MHz | 6.00000e-7 | 462.653 | 0.933622 | 1.55604e6 | info |  |  |
 | k39.hyperfine_splitting.4s1_2.beckmann1974 | 461.7197202 MHz | 1.40000e-6 | 462.653 | 0.933650 | 666893 | fail |  |  |
-| k39.hyperfine_splitting.4s1_2.bloom1960 | 461.71969 MHz | 3.00000e-5 | 462.653 | 0.933681 | 31122.7 | fail |  |  |
-| k39.hyperfine_splitting.4s1_2.chan1970 | 461.7197201 MHz | 6.00000e-7 | 462.653 | 0.933651 | 1.55608e6 | fail |  |  |
-| k39.hyperfine_splitting.4s1_2.dahmen1967 | 461.719723 MHz | 3.80000e-5 | 462.653 | 0.933648 | 24569.7 | fail |  |  |
-| k39.hyperfine_splitting.4s1_2.peper2019.ramsey | 461.7197 MHz | 5.00000e-6 | 462.653 | 0.933671 | 186734 | fail |  |  |
-| k39.hyperfine_splitting.4s1_2.peper2019.rf | 461.7197 MHz | 2.00000e-5 | 462.653 | 0.933671 | 46683.5 | fail |  |  |
+| k39.hyperfine_splitting.4s1_2.bloom1960 | 461.71969 MHz | 3.00000e-5 | 462.653 | 0.933680 | 31122.7 | fail |  |  |
+| k39.hyperfine_splitting.4s1_2.chan1970 | 461.7197201 MHz | 6.00000e-7 | 462.653 | 0.933650 | 1.55608e6 | fail |  |  |
+| k39.hyperfine_splitting.4s1_2.dahmen1967 | 461.719723 MHz | 3.80000e-5 | 462.653 | 0.933647 | 24569.7 | fail |  |  |
+| k39.hyperfine_splitting.4s1_2.peper2019.ramsey | 461.7197 MHz | 5.00000e-6 | 462.653 | 0.933670 | 186734 | fail |  |  |
+| k39.hyperfine_splitting.4s1_2.peper2019.rf | 461.7197 MHz | 2.00000e-5 | 462.653 | 0.933670 | 46683.5 | fail |  |  |
 
 ## isotope_shift
 
-N = 6, median r = 17.3314, within 1: 0, within 3: 0, within 10: 2.
+N = 6, median r = 7.76098, within 1: 0, within 3: 1, within 10: 3.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 19.6035 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 9.21065 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k40.isotope_shift.4s-5p1_2.39_40.behrle2011 | 235 MHz | 2.00000 | 247.576 | 12.5756 | 6.28781 | fail |  |  |
-| k40.isotope_shift.4s-5p1_2.39_40.iwata2010 | 207 MHz | 13.0000 | 247.576 | 40.5756 | 3.12120 | fail |  |  |
-| k41.isotope_shift.4s-4p1_2.39_41.bendali1981 | 235.27 MHz | 0.330000 | 257.589 | 22.3189 | 67.6330 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.behrle2011 | 454.2 MHz | 0.800000 | 474.754 | 20.5535 | 25.6919 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.halloran2009 | 456.1 MHz | 0.800000 | 474.754 | 18.6535 | 23.3169 | fail |  |  |
-| k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot | 456.6 MHz | 1.60000 | 474.754 | 18.1535 | 11.3459 | fail |  |  |
+| k40.isotope_shift.4s-5p1_2.39_40.behrle2011 | 235 MHz | 2.00000 | 242.337 | 7.33750 | 3.66875 | fail |  |  |
+| k40.isotope_shift.4s-5p1_2.39_40.iwata2010 | 207 MHz | 13.0000 | 242.337 | 35.3375 | 2.71827 | pass |  |  |
+| k41.isotope_shift.4s-4p1_2.39_41.bendali1981 | 235.27 MHz | 0.330000 | 245.246 | 9.97625 | 30.2311 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.behrle2011 | 454.2 MHz | 0.800000 | 464.545 | 10.3450 | 12.9313 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.halloran2009 | 456.1 MHz | 0.800000 | 464.545 | 8.44504 | 10.5563 | fail |  |  |
+| k41.isotope_shift.4s-5p1_2.39_41.halloran2009.mot | 456.6 MHz | 1.60000 | 464.545 | 7.94504 | 4.96565 | fail |  |  |
 
 ## lande_g_factor
 
-N = 1, median r = 104.560, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 11.7736, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | rel 1.25328e-5 | 0 | 1 | 0 | 0 | 0 | — |
+| g_factor | rel 1.41122e-6 | 0 | 1 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| k.g_factor.4s1_2.gj.tiecke | 2.00229421 dimensionless | 2.40000e-7 | 2.00232 | 2.50944e-5 | 104.560 | fail |  |  |
+| k.g_factor.4s1_2.gj.tiecke | 2.00229421 dimensionless | 2.40000e-7 | 2.00230 | 2.82567e-6 | 11.7736 | fail |  |  |
 
 ## level_energy
 
@@ -294,11 +294,11 @@ N = 2, median r = 1.93852, within 1: 1, within 3: 1, within 10: 2.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | 4 | 1 | 0 |  | rel 1.25328e-5 | 0 | 1 | 0 | 0 | 0 | — |
+| g_factor | 4 | 1 | 0 |  | rel 1.41122e-6 | 0 | 1 | 0 | 0 | 0 | — |
 | hyperfine_constant | 110 | 110 | 0 |  | rel 0.0167634 | 0 | 2 | 43 | 37 | 25 | — |
 | hyperfine_splitting | 7 | 7 | 0 |  | rel 0.00202214 | 0 | 0 | 6 | 0 | 0 | — |
 | ionization_energy | 4 | 1 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| isotope_shift | 6 | 6 | 0 |  | abs 19.6035 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 6 | 6 | 0 |  | abs 9.21065 MHz | — | — | — | — | — | 0 |
 | level_energy | 94 | 40 | 0 |  | rel 1.57754e-9 | 37 | 0 | 0 | 0 | 0 | — |
 | lifetime | 16 | 8 | 0 |  | rel 0.00471773 | 0 | 0 | 7 | 1 | 0 | — |
 | polarizability | 7 | 5 | 0 |  | rel 0.00352289 | 0 | 0 | 5 | 0 | 0 | — |

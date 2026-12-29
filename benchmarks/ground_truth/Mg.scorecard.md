@@ -1,4 +1,4 @@
-18 judged: 12 pass, 6 fail, 0 no answer. 3 shown for information. 59 not yet mapped.
+18 judged: 13 pass, 5 fail, 0 no answer. 3 shown for information. 59 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -18,18 +18,18 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 3, median r = 2.21087, within 1: 0, within 3: 2, within 10: 3.
+N = 3, median r = 0.642018, within 1: 2, within 3: 3, within 10: 3.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0411963 | 0 | 0 | 0 | 3 | 0 | — |
+| hyperfine_constant | rel 0.0119631 | 0 | 0 | 0 | 3 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| mg25.hyperfine_constant.3s4s_3s1_a.crawford1949 | -322 MHz | 6.00000 | -308.735 | 13.2652 | 2.21087 | pass |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978 | -329 MHz | 6.00000 | -308.735 | 20.2652 | 3.37753 | fail |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.he2009 | -321.6 MHz | 1.50000 | -308.735 | 12.8652 | 8.57680 | info |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.novero1990 | -322 MHz | 6.00000 | -308.735 | 13.2652 | 2.21087 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.crawford1949 | -322 MHz | 6.00000 | -318.148 | 3.85211 | 0.642018 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978 | -329 MHz | 6.00000 | -318.148 | 10.8521 | 1.80868 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.he2009 | -321.6 MHz | 1.50000 | -318.148 | 3.45211 | 2.30141 | info |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.novero1990 | -322 MHz | 6.00000 | -318.148 | 3.85211 | 0.642018 | pass |  |  |
 
 ## isotope_shift
 
@@ -84,7 +84,7 @@ N = 5, median r = 190.398, within 1: 1, within 3: 1, within 10: 2.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | 4 | 4 | 0 |  | rel 0.0411963 | 0 | 0 | 0 | 3 | 0 | — |
+| hyperfine_constant | 4 | 4 | 0 |  | rel 0.0119631 | 0 | 0 | 0 | 3 | 0 | — |
 | isotope_shift | 25 | 1 | 0 | 3 rows | abs n/a | — | — | — | — | — | 0 |
 | lifetime | 25 | 10 | 0 |  | rel 0.0861284 | 0 | 0 | 2 | 3 | 5 | — |
 | transition_frequency | 16 | 6 | 0 |  | rel 1.41975e-11 | 5 | 0 | 0 | 0 | 0 | — |

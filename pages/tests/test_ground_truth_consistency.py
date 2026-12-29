@@ -336,6 +336,25 @@ class DisputedMeasurementsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "c"):
             audit.known_disagreements([result], [], {"c": "No longer flagged."})
 
+    def test_source_errata_validation_and_merge(self):
+        result = audit.audit([row("a", 1), row("b", 50), row("c", 1, conditions="B = 1 G")])
+        known = audit.known_disagreements(
+            [result],
+            [],
+            {},
+            errata={"c": "source internal: verified erratum"},
+            all_row_ids={"a", "b", "c"},
+        )
+        self.assertEqual(known["cannot_judge"]["c"], "source internal: verified erratum")
+        for bad in ([], "not a dict", {"c": "   "}):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, "source_errata.json"):
+                    audit.known_disagreements([result], [], {}, errata=bad, all_row_ids={"a", "b", "c"})
+        with self.assertRaisesRegex(ValueError, "unknown rows"):
+            audit.known_disagreements([result], [], {}, errata={"missing": "reason"}, all_row_ids={"a", "b", "c"})
+        with self.assertRaisesRegex(ValueError, "overlaps settled"):
+            audit.known_disagreements([result], [], {"a": "settled"}, errata={"a": "erratum"}, all_row_ids={"a", "b"})
+
     def test_mapping_hygiene_rejects_obsolete_reasons_and_unreviewed_growth(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)

@@ -4011,7 +4011,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.14818471147216278,
+   "scale": 0.14818471117057203,
    "judge": true,
    "generated": true
   },
@@ -4026,7 +4026,7 @@
     "6P3/2"
    ],
    "value": "alpha_tensor_au",
-   "scale": 0.00024883184708812656,
+   "scale": 0.000248831846750068,
    "judge": true,
    "generated": true
   },
@@ -4042,7 +4042,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.14818471147216278,
+   "scale": 0.14818471117057203,
    "judge": true,
    "generated": true
   },
@@ -4058,7 +4058,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.00024883184708812656,
+   "scale": 0.000248831846750068,
    "judge": true,
    "generated": true
   },
@@ -4090,7 +4090,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.14818471147216278,
+   "scale": 0.14818471117057203,
    "judge": true,
    "generated": true
   },
@@ -5560,8 +5560,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-28f7_2.shen2025",
@@ -5577,8 +5578,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-28s1_2.shen2024",
@@ -5645,8 +5647,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-30f7_2.shen2025",
@@ -5662,8 +5665,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-30s1_2.shen2024",
@@ -5696,8 +5700,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-32f7_2.shen2025",
@@ -5713,8 +5718,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-35d3_2.shen2024",
@@ -5764,8 +5770,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-35f7_2.shen2025",
@@ -5781,8 +5788,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-35s1_2.shen2024",
@@ -5815,8 +5823,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-38f7_2.shen2025",
@@ -5832,8 +5841,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-40d3_2.shen2024",
@@ -5883,8 +5893,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-40f7_2.shen2025",
@@ -5900,8 +5911,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-40s1_2.shen2024",
@@ -5934,8 +5946,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-43f7_2.shen2025",
@@ -5951,8 +5964,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-45d3_2.shen2024",
@@ -6002,8 +6016,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-45f7_2.shen2025",
@@ -6019,8 +6034,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-45s1_2.shen2024",
@@ -6053,8 +6069,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-48f7_2.shen2025",
@@ -6070,8 +6087,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-50d3_2.shen2024",
@@ -6121,8 +6139,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-50f7_2.shen2025",
@@ -6138,8 +6157,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-50s1_2.shen2024",
@@ -6172,8 +6192,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-53f7_2.shen2025",
@@ -6189,8 +6210,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-55d3_2.shen2024",
@@ -6240,8 +6262,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-55f7_2.shen2025",
@@ -6257,8 +6280,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-55s1_2.shen2024",
@@ -6291,8 +6315,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-58f7_2.shen2025",
@@ -6308,8 +6333,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-60d3_2.shen2024",
@@ -6359,8 +6385,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-60f7_2.shen2025",
@@ -6376,8 +6403,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-60s1_2.shen2024",
@@ -6410,8 +6438,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-64f7_2.shen2025",
@@ -6427,8 +6456,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-65d3_2.shen2024",
@@ -6495,8 +6525,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-68f7_2.shen2025",
@@ -6512,8 +6543,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "disputed measurement, see known_disagreements.json"
   },
   {
    "id": "cs133.transition_frequency.6s1_2f3-70d3_2.shen2024",

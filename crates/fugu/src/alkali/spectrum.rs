@@ -673,6 +673,9 @@ pub(crate) struct BoundQedHyperfineA {
     /// Zemach radius in Bohr when used (evaluated `1.054 fm` for `1H`; equal-dipole
     /// `r_Z = (35 / (8 sqrt(12))) r_rms` for other nuclei with `r_rms > 0`).
     pub r_zemach_bohr: Option<f64>,
+    /// Citation for an independently evaluated Zemach radius (`Some` for `1H`, `None` for the
+    /// equal-dipole relation).
+    pub r_zemach_source: Option<&'static str>,
 }
 
 /// Leading spin-1/2 elastic two-photon-exchange recoil correction `Δ_rec^(5)` for an
@@ -823,11 +826,8 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
         // equal-dipole form-factor relation r_Z = 35 / (8 sqrt(12)) r_rms for other nuclei.
         let r_rms_fm = nucleus.r_rms_fm.as_ref().map_or(0.0, |r| r.value);
         let is_proton = nucleus.z == 1 && nucleus.a == 1;
-        let r_z_fm = if is_proton {
-            PROTON_ZEMACH_FM
-        } else {
-            (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm
-        };
+        let r_z_fm =
+            if is_proton { PROTON_ZEMACH_FM } else { (35.0 / (8.0 * 12.0_f64.sqrt())) * r_rms_fm };
         let r_z_bohr = r_z_fm / A0_FM;
         let zemach = -2.0 * z * mu * r_z_bohr;
         // Evaluated proton inelastic polarizability (Tomalak 2019), hadronic VP (Antognini et al.
@@ -866,6 +866,8 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
             a_mhz,
             finite_size_rel_shift,
             r_zemach_bohr: (r_z_bohr > 0.0).then_some(r_z_bohr),
+            r_zemach_source: is_proton
+                .then_some("Lin, Hammer & Meißner 2021/2022, arXiv:2211.05419"),
         })
     } else {
         // Brodsky & Parsons, Phys. Rev. 163, 134 (1967), Eq. 5: orbital magnetic interaction
@@ -876,7 +878,12 @@ pub(crate) fn bound_qed_hyperfine_a_with_mu(
         let spin_frac = 1.0 / (2.0 * kap);
         let orb_frac = 1.0 - spin_frac;
         let a_mhz = pref * dirac_rel * (orb_factor * orb_frac + spin_factor * spin_frac);
-        Ok(BoundQedHyperfineA { a_mhz, finite_size_rel_shift: 0.0, r_zemach_bohr: None })
+        Ok(BoundQedHyperfineA {
+            a_mhz,
+            finite_size_rel_shift: 0.0,
+            r_zemach_bohr: None,
+            r_zemach_source: None,
+        })
     }
 }
 

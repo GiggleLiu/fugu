@@ -96,9 +96,9 @@ fn test_hyperfine_hydrogen_resolved_level_names_its_methods() {
     assert!((0.470..0.476).contains(&a10), "expected 1H 10P1/2 A ≈ 0.4734 MHz, got {a10}");
     assert_eq!(p10["hyperfine"]["a_mhz"], h10p["a_mhz"]);
 
-    // 1H 1S1/2 exposes dipole_zemach as the primary nuclear model and uniform_ball as DF baseline.
+    // 1H 1S1/2 exposes evaluated_zemach as the primary nuclear model and uniform_ball as DF baseline.
     let h1s = run_json(&["hyperfine", "1H", "1S1/2"]);
-    assert_eq!(h1s["nuclear"]["magnetization_model"]["kind"], "dipole_zemach");
+    assert_eq!(h1s["nuclear"]["magnetization_model"]["kind"], "evaluated_zemach");
     assert_eq!(h1s["levels_of_theory"]["df_magnetization_model"]["kind"], "uniform_ball");
     assert!(h1s["levels_of_theory"]["df_bohr_weisskopf_rel_shift"].is_number());
 

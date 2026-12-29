@@ -249,7 +249,7 @@ impl Default for CcsdIsotopeConfig {
             n_virt_per_kappa: 14,
             n_spans: 32,
             r_max: 40.0,
-            core_min_energy_au: Some(-3.0),
+            core_min_energy_au: Some(-5.0),
         }
     }
 }
@@ -286,7 +286,14 @@ pub struct CcsdIsotopeShift {
     pub field_step_spread_mhz_per_fm2: f64,
     pub field_shift_mhz: f64,
     pub k_recoil_mhz_u: f64,
+    /// Step-halving spread of the total relativistic recoil derivative `k_recoil_mhz_u`.
+    pub recoil_step_spread_mhz_u: f64,
+    /// Residual `k_recoil_mhz_u - normal.k_nms_mhz_u` for multi-electron atoms (`SMS` plus the
+    /// relativistic Shabaev `NMS` residual, avoiding double counting with `normal.k_nms_mhz_u`).
+    /// Identically `0.0` in the one-electron limit.
     pub k_sms_mhz_u: f64,
+    /// Step-halving spread assigned to `k_sms_mhz_u` (`0.0` in the one-electron limit where
+    /// SMS vanishes identically; see `recoil_step_spread_mhz_u` for the one-body NMS spread).
     pub sms_step_spread_mhz_u: f64,
     pub specific_mass_shift_mhz: f64,
     pub isotope_shift_mhz: f64,
@@ -980,18 +987,18 @@ pub fn ccsd_isotope_shift_cached(
     ensure!(recoil_slope != 0.0, "unresolved zero derivative");
     let mass_scale = HA_TO_MHZ * M_E_AMU;
     let k_recoil_mhz_u = -recoil_slope * mass_scale;
-    let sms_step_spread_mhz_u = recoil_spread * mass_scale;
+    let recoil_step_spread_mhz_u = recoil_spread * mass_scale;
     let inv_dm = inverse_mass_difference(normal.requested_mass_u, normal.reference_mass_u)?;
-    let (k_sms_mhz_u, specific_mass_shift_mhz) = if nucleus.z == data.z_net {
+    let (k_sms_mhz_u, specific_mass_shift_mhz, sms_step_spread_mhz_u) = if nucleus.z == data.z_net {
         // One-electron limit: no two-body SMS exists; the full Shabaev recoil is one-body NMS.
         normal.k_nms_mhz_u = k_recoil_mhz_u;
         normal.normal_mass_shift_mhz = k_recoil_mhz_u * inv_dm;
-        (0.0, 0.0)
+        (0.0, 0.0, 0.0)
     } else {
         // Partition the exact Shabaev recoil into leading nonrelativistic NMS plus the
         // remaining SMS + relativistic Shabaev NMS residual with zero double counting.
         let k_sms = k_recoil_mhz_u - normal.k_nms_mhz_u;
-        (k_sms, k_sms * inv_dm)
+        (k_sms, k_sms * inv_dm, recoil_step_spread_mhz_u)
     };
     let isotope_shift_mhz =
         normal.normal_mass_shift_mhz + specific_mass_shift_mhz + field_shift_mhz;
@@ -1006,6 +1013,7 @@ pub fn ccsd_isotope_shift_cached(
         field_step_spread_mhz_per_fm2,
         field_shift_mhz,
         k_recoil_mhz_u,
+        recoil_step_spread_mhz_u,
         k_sms_mhz_u,
         sms_step_spread_mhz_u,
         specific_mass_shift_mhz,

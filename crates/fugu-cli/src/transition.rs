@@ -61,7 +61,7 @@ pub(super) struct Args {
     /// Radial B-spline spans for --cc-isotope-shift (defaults to 32)
     #[arg(long, requires = "cc_isotope_shift")]
     cc_n_spans: Option<usize>,
-    /// Minimum active core orbital energy in Ha for --cc-isotope-shift (defaults to -3.0; always activates at least the outermost core shell; 0.0 correlates all core shells)
+    /// Minimum active core orbital energy in Ha for --cc-isotope-shift (defaults to -5.0; always activates at least the outermost core shell; 0.0 correlates all core shells)
     #[arg(long, requires = "cc_isotope_shift", allow_hyphen_values = true)]
     cc_core_min_ha: Option<f64>,
     /// Add leading point-nucleus recoil and one-loop bound-state QED for light one-electron transitions
@@ -399,6 +399,11 @@ fn print_ccsd_isotope_shift(
     Ok(())
 }
 
+fn is_underdetermined_isotope_reason(reason: &str) -> bool {
+    reason.starts_with("retained rows do not determine the shift of ")
+        || reason == "no isotope-shift fit for this electronic model"
+}
+
 fn try_ccsd_isotope_shift_fallback(
     cli: &Cli,
     args: &Args,
@@ -408,7 +413,8 @@ fn try_ccsd_isotope_shift_fallback(
     labels: (&str, &str),
     reason: &str,
 ) -> Result<bool> {
-    if cli.ab_initio_z.is_some()
+    if !is_underdetermined_isotope_reason(reason)
+        || cli.ab_initio_z.is_some()
         || !data.is_one_valence()
         || data.z_net == 0
         || data.atomic_number() == data.z_net
@@ -418,6 +424,21 @@ fn try_ccsd_isotope_shift_fallback(
     let (Ok(s1), Ok(s2)) = (StateSpec::parse(labels.0), StateSpec::parse(labels.1)) else {
         return Ok(false);
     };
+    let basis = fugu::dcb::isotope_shift::CcsdIsotopeConfig::default();
+    let eligible_state = |s: &StateSpec| {
+        let valid_j = if s.l == 0 {
+            s.j == 0.5
+        } else {
+            s.j == (s.l as f64 - 0.5) || s.j == (s.l as f64 + 0.5)
+        };
+        s.s == 0.5 && valid_j && s.f.is_none() && s.l <= basis.l_max && s.n >= data.n_base(s.l)
+    };
+    if (s1.n == s2.n && s1.l == s2.l && s1.j == s2.j)
+        || !eligible_state(&s1)
+        || !eligible_state(&s2)
+    {
+        return Ok(false);
+    }
     let Some(reference) = args.isotope_reference.or_else(|| {
         dataset
             .and_then(|ds| ds.reference_atom().ok())
@@ -426,15 +447,13 @@ fn try_ccsd_isotope_shift_fallback(
         return Ok(false);
     };
     let cache = crate::cache_dir_for(cli);
-    let Ok(shift) = fugu::dcb::isotope_shift::ccsd_isotope_shift_cached(
+    let shift = fugu::dcb::isotope_shift::ccsd_isotope_shift_cached(
         data,
         reference,
         [&s1, &s2],
-        fugu::dcb::isotope_shift::CcsdIsotopeConfig::default(),
+        basis,
         cache.as_deref(),
-    ) else {
-        return Ok(false);
-    };
+    )?;
     let ref_species = dataset
         .map(|d| d.species.as_str())
         .unwrap_or_else(|| data.species.trim_start_matches(|c: char| c.is_ascii_digit()));

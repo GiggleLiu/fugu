@@ -1149,7 +1149,7 @@ def baseline_entries(flags, baseline, settled):
     return entries
 
 
-def known_disagreements(results, baseline, settled):
+def known_disagreements(results, baseline, settled, errata=None, all_row_ids=None):
     flags = [flag for result in results for flag in result.flags]
     orphaned = settled.keys() - {row_id for flag in flags for row_id in flag.ids}
     if orphaned:
@@ -1181,6 +1181,20 @@ def known_disagreements(results, baseline, settled):
         cannot_judge.setdefault(row_id, "disputed with " + ", ".join(sorted(others)))
     for row_id, others in shared_with.items():
         cannot_judge.setdefault(row_id, f"same primary source and comparison key as {min(others)}")
+    if errata is not None:
+        if not isinstance(errata, dict) or not all(
+            isinstance(k, str) and isinstance(v, str) and v.strip() for k, v in errata.items()
+        ):
+            raise ValueError("source_errata.json must map row IDs to non-empty reason strings")
+        if all_row_ids is not None:
+            unknown = errata.keys() - all_row_ids
+            if unknown:
+                raise ValueError("source_errata.json names unknown rows: " + ", ".join(sorted(unknown)))
+        overlap = errata.keys() & settled.keys()
+        if overlap:
+            raise ValueError("source_errata.json overlaps settled_disagreements.json: " + ", ".join(sorted(overlap)))
+        for row_id, reason in sorted(errata.items()):
+            cannot_judge.setdefault(row_id, reason)
     return {"flags": entries, "cannot_judge": dict(sorted(cannot_judge.items()))}
 
 
@@ -1289,10 +1303,12 @@ def main():
     parser.add_argument("--regenerate", action="store_true", help="write the report and update the baseline")
     args = parser.parse_args()
     results = {}
+    all_row_ids = set()
     partial = json.loads((DIRECTORY / "partial_uncertainty.json").read_text(encoding="utf-8"))
     for path in sorted(DIRECTORY.glob("*.json")):
         if parsing.ELEMENT.fullmatch(path.stem):
             rows = json.loads(path.read_text(encoding="utf-8"), parse_float=Decimal)["rows"]
+            all_row_ids.update(row["id"] for row in rows)
             results[path.stem] = audit(row for row in rows if row["id"] not in partial)
     flags = [flag for result in results.values() for flag in result.flags]
     baseline_path = DIRECTORY / "known_disagreements.json"
@@ -1301,9 +1317,14 @@ def main():
         saved = {"flags": saved}
     baseline = saved.get("flags", [])
     settled = json.loads((DIRECTORY / "settled_disagreements.json").read_text(encoding="utf-8"))
+    errata_path = DIRECTORY / "source_errata.json"
+    if not errata_path.exists():
+        print(f"Missing required errata file: {errata_path}")
+        return 1
+    errata = json.loads(errata_path.read_text(encoding="utf-8"))
     new, stale = guard(flags, baseline)
     try:
-        known = known_disagreements(results.values(), baseline, settled)
+        known = known_disagreements(results.values(), baseline, settled, errata=errata, all_row_ids=all_row_ids)
     except ValueError as exc:
         print(exc)
         return 1

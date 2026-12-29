@@ -603,6 +603,8 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
     let h_shift = ccsd_isotope_shift(&h1, 2, [&s1, &p2], compact).unwrap();
     assert_eq!(h_shift.recoil_mode, RecoilMode::RelativisticShabaev);
     assert_eq!(h_shift.k_sms_mhz_u, 0.0);
+    assert_eq!(h_shift.sms_step_spread_mhz_u, 0.0);
+    assert!(h_shift.recoil_step_spread_mhz_u.is_finite());
     assert_eq!(h_shift.specific_mass_shift_mhz, 0.0);
     assert_eq!(h_shift.k_recoil_mhz_u, h_shift.normal.k_nms_mhz_u);
     assert!(h_shift.normal.normal_mass_shift_mhz < 0.0);
@@ -815,24 +817,25 @@ fn test_ccsd_isotope_shift_shabaev_recoil_hydrogen_nms() {
     let h1 = crate::atoms::load_atom("1H").unwrap();
     let s1 = StateSpec::parse("1S1/2").unwrap();
     let p2 = StateSpec::parse("2P3/2").unwrap();
-    let compact = CcsdIsotopeConfig {
+    let basis = CcsdIsotopeConfig {
         l_max: 1,
         n_virt_per_kappa: 5,
-        n_spans: 18,
-        r_max: 30.0,
+        n_spans: 32,
+        r_max: 40.0,
         core_min_energy_au: None,
     };
-    let shift = ccsd_isotope_shift(&h1, 2, [&s1, &p2], compact).unwrap();
+    let shift = ccsd_isotope_shift(&h1, 2, [&s1, &p2], basis).unwrap();
     assert_eq!(shift.recoil_mode, RecoilMode::RelativisticShabaev);
     assert_eq!(shift.k_sms_mhz_u, 0.0);
     assert_eq!(shift.specific_mass_shift_mhz, 0.0);
     // Nonrel one-electron virial NMS: K_NMS = (E_2p - E_1s) * m_e * HA_TO_MHZ.
-    // Shabaev relativistic correction at Z = 1 is O((alpha Z)^2) ~ 5e-5 relative.
+    // Shabaev relativistic correction at Z = 1 is O((alpha Z)^2) ~ 5e-5 relative;
+    // at n_spans = 32, r_max = 40.0 the sinh-grid discretization error is ~1e-5.
     let e_diff_ha = 0.5 * (1.0 - 0.25);
     let k_nonrel = e_diff_ha * HA_TO_MHZ * M_E_AMU;
     let rel_diff = (shift.k_recoil_mhz_u / k_nonrel - 1.0).abs();
     assert!(
-        rel_diff < 1.0e-3,
+        rel_diff < 2.0e-4,
         "1H Shabaev recoil K={} vs nonrel {} (rel {rel_diff:e})",
         shift.k_recoil_mhz_u,
         k_nonrel

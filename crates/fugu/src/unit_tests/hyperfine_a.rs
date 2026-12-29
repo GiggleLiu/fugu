@@ -1,4 +1,5 @@
 use super::*;
+use crate::dcb::hyperfine::SingleParticleShell;
 
 #[test]
 fn test_divalent_hyperfine_input_validation_and_refusals() {
@@ -67,20 +68,9 @@ fn test_divalent_hyperfine_sector_9be_invariants_and_json_cache_round_trip() {
     let mut cfg_d = cfg;
     cfg_d.r_max = 35.0;
     cfg_d.n_spans = 24;
-    let (even_j1, even_j1_complete) = solve_divalent_hyperfine_sector(
-        cfg_d,
-        2,
-        4,
-        3,
-        1,
-        0,
-        8,
-        nuc.spin.value,
-        mu,
-        q,
-        mag_model,
-    )
-    .unwrap();
+    let (even_j1, even_j1_complete) =
+        solve_divalent_hyperfine_sector(cfg_d, 2, 4, 3, 1, 0, 8, nuc.spin.value, mu, q, mag_model)
+            .unwrap();
     assert!(even_j1_complete, "9Be J=1 even sector must resolve completely");
     assert!(find_divalent_entry(&even_j1, 0, 1).is_some(), "9Be 3_3S1 must resolve");
     assert!(find_divalent_entry(&even_j1, 2, 1).is_some(), "9Be 3_3D1 must resolve past 2p^2 3P1");
@@ -230,7 +220,7 @@ fn test_hyperfine_scales_cavity_for_excited_hydrogen_and_warns_near_ceiling() {
 #[test]
 fn test_missing_quadrupole_moment_reports_reason_on_7be_ion() {
     let out = hyperfine_a_with_cache("7Be+", "2P3/2", None).unwrap();
-    assert_eq!(out.methods, vec![Method::EaEomCcsdt, Method::EaCcsdtResponse]);
+    assert_eq!(out.methods, vec![Method::EaEomCcsd]);
     assert!(out.b_mhz.is_none());
     assert_eq!(out.b_reason.as_deref(), Some("no evaluated nuclear quadrupole moment Q_barn"));
 }
@@ -368,9 +358,10 @@ fn test_one_electron_bound_qed_hyperfine_and_fallback() {
     assert!(
         matches!(
             h1s.nuclear.magnetization_model,
-            HyperfineMagnetizationModel::DipoleZemach { r_zemach_bohr } if r_zemach_bohr > 0.0
+            HyperfineMagnetizationModel::EvaluatedZemach { r_zemach_bohr, source }
+                if r_zemach_bohr > 0.0 && source.contains("2211.05419")
         ),
-        "expected DipoleZemach model for 1H 1S1/2 bound-QED result, got {:?}",
+        "expected EvaluatedZemach model for 1H 1S1/2 bound-QED result, got {:?}",
         h1s.nuclear.magnetization_model
     );
     assert!(

@@ -1,4 +1,4 @@
-177 judged: 109 pass, 68 fail, 0 no answer. 8 shown for information. 88 not yet mapped.
+177 judged: 110 pass, 67 fail, 0 no answer. 8 shown for information. 88 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -118,7 +118,7 @@ N = 68, median r = 2.49317, within 1: 18 (26.5%), within 3: 35 (51.5%), within 1
 | na23.hyperfine_constant.4d5_2.allegrini-burghardt1978 | 0.029 MHz | 0.00600000 | 0.0341254 | 0.00512543 | 0.854239 | pass |  |  |
 | na23.hyperfine_constant.4p1_2.allegrini-bhattacharya2003 | 30.6 MHz | 0.100000 | 29.9332 | -0.666848 | 6.66848 | fail |  |  |
 | na23.hyperfine_constant.4p1_2.allegrini-grundevik1978 | 30.4 MHz | 0.500000 | 29.9332 | -0.466848 | 0.933695 | pass |  |  |
-| na23.hyperfine_constant.4p3_2.allegrini-aiv1977 | 6.022 MHz | 0.0610000 | 5.93711 | -0.0848851 | 1.39156 | pass |  |  |
+| na23.hyperfine_constant.4p3_2.allegrini-aiv1977 | 6.022 MHz | 0.0610000 | 5.93711 | -0.0848852 | 1.39156 | pass |  |  |
 | na23.hyperfine_constant.4p3_2.allegrini-aiv1977-b | 0.97 MHz | 0.0600000 | 0.844833 | -0.125167 | 2.08612 | pass |  |  |
 | na23.hyperfine_constant.4s1_2.allegrini-arqueros1988 | 203.6 MHz | 0.200000 | 201.598 | -2.00167 | 10.0083 | fail |  |  |
 | na23.hyperfine_constant.5p1_2.allegrini-grundevik1978 | 13.3 MHz | 0.200000 | 13.2008 | -0.0991627 | 0.495814 | pass |  |  |
@@ -126,7 +126,7 @@ N = 68, median r = 2.49317, within 1: 18 (26.5%), within 3: 35 (51.5%), within 1
 | na23.hyperfine_constant.5p3_2.allegrini-grundevik1979 | 2.64 MHz | 0.0100000 | 2.61771 | -0.0222862 | 2.22862 | pass |  |  |
 | na23.hyperfine_constant.5p3_2.allegrini-grundevik1979-b | 0.38 MHz | 0.0300000 | 0.368940 | -0.0110599 | 0.368665 | pass |  |  |
 | na23.hyperfine_constant.5p3_2.allegrini-zhu1993 | 2.636 MHz | 0.00230000 | 2.61771 | -0.0182862 | 7.95050 | fail |  |  |
-| na23.hyperfine_constant.5p3_2.allegrini-zhu1993-b | 0.3704 MHz | 0.00770000 | 0.368940 | -0.00145994 | 0.189603 | pass |  |  |
+| na23.hyperfine_constant.5p3_2.allegrini-zhu1993-b | 0.3704 MHz | 0.00770000 | 0.368940 | -0.00145994 | 0.189602 | pass |  |  |
 | na23.hyperfine_constant.5s1_2.allegrini-marcassa1998 | 77.2 MHz | 0.200000 | 76.7353 | -0.464720 | 2.32360 | pass |  |  |
 | na23.hyperfine_constant.5s1_2.allegrini-tsekeris1976 | 77.6 MHz | 0.200000 | 76.7353 | -0.864720 | 4.32360 | fail |  |  |
 | na23.hyperfine_constant.5s1_2.allegrini-wa | 77.4 MHz | 0.140000 | 76.7353 | -0.664720 | 4.74800 | fail |  |  |
@@ -136,7 +136,7 @@ N = 68, median r = 2.49317, within 1: 18 (26.5%), within 3: 35 (51.5%), within 1
 | na23.hyperfine_constant.6s1_2.allegrini-lundberg1977 | 37.5 MHz | 0.200000 | 37.1652 | -0.334812 | 1.67406 | pass |  |  |
 | na23.hyperfine_constant.7p3_2.allegrini-jiang1982 | 0.82 MHz | 0.0100000 | 0.798818 | -0.0211818 | 2.11818 | pass |  |  |
 | na23.hyperfine_constant.7p3_2.allegrini-jiang1982-b | 0.13 MHz | 0.0300000 | 0.112585 | -0.0174147 | 0.580491 | pass |  |  |
-| na23.hyperfine_constant.7s1_2.allegrini-hawkins1977 | 23.3 MHz | 6.50000 | 20.6943 | -2.60575 | 0.400885 | pass |  |  |
+| na23.hyperfine_constant.7s1_2.allegrini-hawkins1977 | 23.3 MHz | 6.50000 | 20.6943 | -2.60575 | 0.400884 | pass |  |  |
 | na23.hyperfine_constant.7s1_2.allegrini-lundberg1977 | 20.9 MHz | 0.100000 | 20.6943 | -0.205749 | 2.05749 | pass |  |  |
 | na23.hyperfine_constant.8p3_2.allegrini-jiang1982 | 0.535 MHz | 0.0150000 | 0.507719 | -0.0272809 | 1.81873 | pass |  |  |
 | na23.hyperfine_constant.8p3_2.allegrini-jiang1982-b | 0.07 MHz | 0.0250000 | 0.0715578 | 0.00155783 | 0.0623131 | pass |  |  |
@@ -150,7 +150,7 @@ N = 3, median r = 38.5466, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.00727169 | 0 | 0 | 2 | 1 | 0 | — |
+| hyperfine_splitting | rel 0.00727170 | 0 | 0 | 2 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -160,17 +160,17 @@ N = 3, median r = 38.5466, within 1: 0, within 3: 0, within 10: 0.
 
 ## lande_g_factor
 
-N = 3, median r = 0.696377, within 1: 2, within 3: 2, within 10: 2.
+N = 3, median r = 0.611270, within 1: 2, within 3: 3, within 10: 3.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | rel 7.01283e-5 | 0 | 2 | 1 | 0 | 0 | — |
+| g_factor | rel 7.71130e-5 | 1 | 1 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| na23.g_factor.3p1_2.steck | 0.66581 | 0.000120000 | 0.665894 | 8.35652e-5 | 0.696377 | pass | 0.43 | n/a |
-| na23.g_factor.3p3_2.steck | 1.3342 | 0.000200000 | 1.33411 | -9.35652e-5 | 0.467826 | pass | -0.55 | n/a |
-| na23.g_factor.3s1_2.steck | 2.002296 | 7.00000e-7 | 2.00232 | 2.33044e-5 | 33.2919 | fail | 33.29 | n/a |
+| na23.g_factor.3p1_2.steck | 0.66581 | 0.000120000 | 0.665883 | 7.33524e-5 | 0.611270 | pass | 0.43 | n/a |
+| na23.g_factor.3p3_2.steck | 1.3342 | 0.000200000 | 1.33410 | -0.000102884 | 0.514421 | pass | -0.55 | n/a |
+| na23.g_factor.3s1_2.steck | 2.002296 | 7.00000e-7 | 2.00230 | 1.28112e-6 | 1.83018 | pass | 33.29 | n/a |
 
 ## level_energy
 
@@ -315,9 +315,9 @@ N = 12, median r = 0.780977, within 1: 7 (58.3%), within 3: 9 (75.0%), within 10
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | 4 | 3 | 0 |  | rel 7.01283e-5 | 0 | 2 | 1 | 0 | 0 | — |
+| g_factor | 4 | 3 | 0 |  | rel 7.71130e-5 | 1 | 1 | 1 | 0 | 0 | — |
 | hyperfine_constant | 72 | 72 | 0 |  | rel 0.0180908 | 0 | 0 | 16 | 46 | 6 | — |
-| hyperfine_splitting | 3 | 3 | 0 |  | rel 0.00727169 | 0 | 0 | 2 | 1 | 0 | — |
+| hyperfine_splitting | 3 | 3 | 0 |  | rel 0.00727170 | 0 | 0 | 2 | 1 | 0 | — |
 | level_energy | 99 | 68 | 0 |  | rel 8.15863e-8 | 58 | 8 | 0 | 0 | 0 | — |
 | lifetime | 29 | 3 | 0 |  | rel 0.00548685 | 0 | 0 | 3 | 0 | 0 | — |
 | other:fine_structure_interval | 17 | 17 | 0 |  | abs 1.70564 MHz | — | — | — | — | — | 0 |

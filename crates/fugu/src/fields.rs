@@ -538,19 +538,39 @@ pub fn compute_zeeman_map(
         };
     };
 
+    // Populate every eligible low-n basis state consistently from one EA table so the Zeeman
+    // Hamiltonian never depends on which eigenstate is tracked.
     #[cfg(all(feature = "dcb", not(target_arch = "wasm32")))]
-    let (gj0, gj_methods) = match crate::dcb::ea_properties::resolve_ea_gj(
-        &atom.data,
-        n0,
-        l0,
-        j0,
-        atom.cache_dir(),
-    ) {
-        Ok(Some((gj, methods))) => (gj, methods),
-        Ok(None) | Err(_) => (lande_gj(l0, j0), vec![Method::AngularAlgebra]),
+    let ea_gj_table = if basis.iter().any(|&(n, l, j, _, _)| {
+        j > 0.0 && crate::dcb::ea_properties::is_low_n_ea_state(&atom.data, n, l)
+    }) {
+        match crate::dcb::ea_properties::ea_gj_table_cached(&atom.data, atom.cache_dir()) {
+            Ok(table) => Some(table),
+            Err(err) => {
+                eprintln!(
+                    "warning: EA-EOM-CCSD Lande g_J table unavailable for {} ({err}); using angular algebra",
+                    atom.data.species
+                );
+                None
+            }
+        }
+    } else {
+        None
     };
-    #[cfg(not(all(feature = "dcb", not(target_arch = "wasm32"))))]
-    let (gj0, gj_methods) = (lande_gj(l0, j0), vec![Method::AngularAlgebra]);
+
+    let mut basis_gj: Vec<(f64, Vec<Method>)> = Vec::with_capacity(basis.len());
+    for &(_n, l, j, _, _) in &basis {
+        #[cfg(all(feature = "dcb", not(target_arch = "wasm32")))]
+        let resolved = if crate::dcb::ea_properties::is_low_n_ea_state(&atom.data, _n, l) {
+            ea_gj_table.as_ref().and_then(|t| crate::dcb::ea_properties::lookup_ea_gj(t, l, j))
+        } else {
+            None
+        };
+        #[cfg(not(all(feature = "dcb", not(target_arch = "wasm32"))))]
+        let resolved: Option<(f64, Vec<Method>)> = None;
+        basis_gj.push(resolved.unwrap_or_else(|| (lande_gj(l, j), vec![Method::AngularAlgebra])));
+    }
+    let (gj0, gj_methods) = basis_gj[target_idx].clone();
 
     let dim = basis.len();
     let e0 = basis[target_idx].3;
@@ -586,8 +606,8 @@ pub fn compute_zeeman_map(
         let b_au = b_g / B_AU_GAUSS;
 
         let mut h = Scale(b_au * b_au) * &dia_mat;
-        for (i, &(_, l, j, e_au, _)) in basis.iter().enumerate() {
-            let gj = if i == target_idx { gj0 } else { lande_gj(l, j) };
+        for (i, &(_, _, _, e_au, _)) in basis.iter().enumerate() {
+            let gj = basis_gj[i].0;
             let lin_au = 0.5 * gj * mj * b_au;
             h[(i, i)] += (e_au - e0) + lin_au;
         }
