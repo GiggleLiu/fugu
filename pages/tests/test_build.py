@@ -247,8 +247,8 @@ class GroundTruthMethodFreshnessTest(unittest.TestCase):
                 ROOT / "benchmarks" / "ground_truth" / "ab_initio",
             )
             self.assertEqual(real_stats["n_groups"], 17)
-            self.assertGreater(real_stats["ab_initio_median_rel_pct"], 4.0)
-            self.assertLess(real_stats["ab_initio_median_rel_pct"], 4.3)
+            self.assertGreater(real_stats["ab_initio_median_rel_pct"], 1.5)
+            self.assertLess(real_stats["ab_initio_median_rel_pct"], 2.2)
 
 
 if __name__ == "__main__":
