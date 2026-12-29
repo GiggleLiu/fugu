@@ -5,732 +5,732 @@
       "id": "k.lifetime.4p1_2.volz1996",
       "row": "k.lifetime.4p1_2.volz1996",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "fail",
       "reference": 26.79,
       "s_ref": 0.07,
-      "calc": 25.07254337666329,
+      "calc": 26.329368249134937,
       "method": [
         "ea_eom_ccsdt",
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.71746,
-      "r": 24.5351
+      "absolute_miss": 0.460632,
+      "r": 6.58045
     },
     {
       "id": "k.lifetime.4p3_2.volz1996",
       "row": "k.lifetime.4p3_2.volz1996",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "fail",
       "reference": 26.45,
       "s_ref": 0.07,
-      "calc": 24.75468372095399,
+      "calc": 25.997698787621815,
       "method": [
         "ea_eom_ccsdt",
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.69532,
-      "r": 24.2188
+      "absolute_miss": 0.452301,
+      "r": 6.46145
     },
     {
       "id": "k.polarizability.4s.gregoire2015",
       "row": "k.polarizability.4s.gregoire2015",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "polarizability",
       "unit": "Angstrom^3 (alpha/4 pi eps0)",
       "judge": true,
       "status": "fail",
       "reference": 42.93,
       "s_ref": 0.07,
-      "calc": 46.78671004511861,
+      "calc": 44.774914881968584,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.85671,
-      "r": 55.0959
+      "absolute_miss": 1.84491,
+      "r": 26.3559
     },
     {
       "id": "k.polarizability.4s.gregoire2015.au",
       "row": "k.polarizability.4s.gregoire2015.au",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "polarizability",
       "unit": "a.u. (e^2 a0^2/Eh)",
       "judge": true,
       "status": "fail",
       "reference": 290.0,
       "s_ref": 0.5,
-      "calc": 315.7323692863393,
+      "calc": 302.1561025907838,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 25.7324,
-      "r": 51.4647
+      "absolute_miss": 12.1561,
+      "r": 24.3122
     },
     {
       "id": "k.polarizability.4s.holmgren2010.abs",
       "row": "k.polarizability.4s.holmgren2010.abs",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "polarizability",
       "unit": "x10^-24 cm^3",
       "judge": true,
       "status": "fail",
       "reference": 43.06,
       "s_ref": 0.3585,
-      "calc": 46.78671004511861,
+      "calc": 44.774914881968584,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.72671,
-      "r": 10.3953
+      "absolute_miss": 1.71491,
+      "r": 4.78358
     },
     {
       "id": "k.polarizability.4s.holmgren2010.rec",
       "row": "k.polarizability.4s.holmgren2010.rec",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "polarizability",
       "unit": "x10^-24 cm^3",
       "judge": true,
       "status": "fail",
       "reference": 43.06,
       "s_ref": 0.21,
-      "calc": 46.78671004511861,
+      "calc": 44.774914881968584,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.72671,
-      "r": 17.7462
+      "absolute_miss": 1.71491,
+      "r": 8.16626
     },
     {
       "id": "k39.hyperfine_constant.3d3_2_a.sieradzan1997",
       "row": "k39.hyperfine_constant.3d3_2_a.sieradzan1997",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 0.96,
       "s_ref": 0.04,
-      "calc": 0.6836873827948589,
+      "calc": 0.7988119435175829,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.276313,
-      "r": 6.90782
+      "absolute_miss": 0.161188,
+      "r": 4.0297
     },
     {
       "id": "k39.hyperfine_constant.3d3_2_b.sieradzan1997",
       "row": "k39.hyperfine_constant.3d3_2_b.sieradzan1997",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "pass",
       "reference": 0.37,
       "s_ref": 0.08,
-      "calc": 0.2526572940222693,
+      "calc": 0.30026450316730474,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.117343,
-      "r": 1.46678
+      "absolute_miss": 0.0697355,
+      "r": 0.871694
     },
     {
       "id": "k39.hyperfine_constant.3d5_2_a.sieradzan1997",
       "row": "k39.hyperfine_constant.3d5_2_a.sieradzan1997",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": -0.62,
       "s_ref": 0.04,
-      "calc": -0.44752186360992424,
+      "calc": -0.5819246442217667,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.172478,
-      "r": 4.31195
+      "absolute_miss": 0.0380754,
+      "r": 0.951884
     },
     {
       "id": "k39.hyperfine_constant.4p1_2_a.allegrini2022_wa",
       "row": "k39.hyperfine_constant.4p1_2_a.allegrini2022_wa",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 27.793,
       "s_ref": 0.071,
-      "calc": 22.891685937359984,
+      "calc": 26.32250941803053,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.90131,
-      "r": 69.0326
+      "absolute_miss": 1.47049,
+      "r": 20.7111
     },
     {
       "id": "k39.hyperfine_constant.4p1_2_a.bendali1981",
       "row": "k39.hyperfine_constant.4p1_2_a.bendali1981",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 27.8,
       "s_ref": 0.15,
-      "calc": 22.891685937359984,
+      "calc": 26.32250941803053,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.90831,
-      "r": 32.7221
+      "absolute_miss": 1.47749,
+      "r": 9.84994
     },
     {
       "id": "k39.hyperfine_constant.4p1_2_a.buck1957",
       "row": "k39.hyperfine_constant.4p1_2_a.buck1957",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 28.85,
       "s_ref": 0.3,
-      "calc": 22.891685937359984,
+      "calc": 26.32250941803053,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 5.95831,
-      "r": 19.861
+      "absolute_miss": 2.52749,
+      "r": 8.42497
     },
     {
       "id": "k39.hyperfine_constant.4p1_2_a.papuga2014",
       "row": "k39.hyperfine_constant.4p1_2_a.papuga2014",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 27.8,
       "s_ref": 0.2,
-      "calc": 22.891685937359984,
+      "calc": 26.32250941803053,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.90831,
-      "r": 24.5416
+      "absolute_miss": 1.47749,
+      "r": 7.38745
     },
     {
       "id": "k39.hyperfine_constant.4p1_2_a.tiecke",
       "row": "k39.hyperfine_constant.4p1_2_a.tiecke",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz (h x MHz)",
       "judge": true,
       "status": "fail",
       "reference": 27.775,
       "s_ref": 0.042,
-      "calc": 22.891685937359984,
+      "calc": 26.32250941803053,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.88331,
-      "r": 116.269
+      "absolute_miss": 1.45249,
+      "r": 34.5831
     },
     {
       "id": "k39.hyperfine_constant.4p1_2_a.touchard1982",
       "row": "k39.hyperfine_constant.4p1_2_a.touchard1982",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 27.5,
       "s_ref": 0.4,
-      "calc": 22.891685937359984,
+      "calc": 26.32250941803053,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 4.60831,
-      "r": 11.5208
+      "absolute_miss": 1.17749,
+      "r": 2.94373
     },
     {
       "id": "k39.hyperfine_constant.4p3_2_a.allegrini2022_wa",
       "row": "k39.hyperfine_constant.4p3_2_a.allegrini2022_wa",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 6.084,
       "s_ref": 0.017,
-      "calc": 5.657714492846119,
+      "calc": 6.366533078687694,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.426286,
-      "r": 25.0756
+      "absolute_miss": 0.282533,
+      "r": 16.6196
     },
     {
       "id": "k39.hyperfine_constant.4p3_2_a.das2008",
       "row": "k39.hyperfine_constant.4p3_2_a.das2008",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 6.077,
       "s_ref": 0.023,
-      "calc": 5.657714492846119,
+      "calc": 6.366533078687694,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.419286,
-      "r": 18.2298
+      "absolute_miss": 0.289533,
+      "r": 12.5884
     },
     {
       "id": "k39.hyperfine_constant.4p3_2_a.tiecke",
       "row": "k39.hyperfine_constant.4p3_2_a.tiecke",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz (h x MHz)",
       "judge": true,
       "status": "fail",
       "reference": 6.093,
       "s_ref": 0.025,
-      "calc": 5.657714492846119,
+      "calc": 6.366533078687694,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.435286,
-      "r": 17.4114
+      "absolute_miss": 0.273533,
+      "r": 10.9413
     },
     {
       "id": "k39.hyperfine_constant.4p3_2_b.allegrini2022_wa",
       "row": "k39.hyperfine_constant.4p3_2_b.allegrini2022_wa",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 2.842,
       "s_ref": 0.043,
-      "calc": 2.368257908474411,
+      "calc": 2.7148467402791367,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.473742,
-      "r": 11.0173
+      "absolute_miss": 0.127153,
+      "r": 2.95705
     },
     {
       "id": "k39.hyperfine_constant.4p3_2_b.das2008",
       "row": "k39.hyperfine_constant.4p3_2_b.das2008",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 2.875,
       "s_ref": 0.055,
-      "calc": 2.368257908474411,
+      "calc": 2.7148467402791367,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.506742,
-      "r": 9.21349
+      "absolute_miss": 0.160153,
+      "r": 2.91188
     },
     {
       "id": "k39.hyperfine_constant.4p3_2_b.tiecke",
       "row": "k39.hyperfine_constant.4p3_2_b.tiecke",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz (h x MHz)",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 2.786,
       "s_ref": 0.071,
-      "calc": 2.368257908474411,
+      "calc": 2.7148467402791367,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.417742,
-      "r": 5.88369
+      "absolute_miss": 0.0711533,
+      "r": 1.00216
     },
     {
       "id": "k39.hyperfine_constant.4s1_2_a.arias2019",
       "row": "k39.hyperfine_constant.4s1_2_a.arias2019",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 230.859858,
       "s_ref": 6e-6,
-      "calc": 193.45635402707308,
+      "calc": 212.1053621852669,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 37.4035,
-      "r": 6233920.0
+      "absolute_miss": 18.7545,
+      "r": 3125750.0
     },
     {
       "id": "k39.hyperfine_constant.4s1_2_a.duong1993",
       "row": "k39.hyperfine_constant.4s1_2_a.duong1993",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 230.8599,
       "s_ref": 0.0001,
-      "calc": 193.45635402707308,
+      "calc": 212.1053621852669,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 37.4035,
-      "r": 374035.0
+      "absolute_miss": 18.7545,
+      "r": 187545.0
     },
     {
       "id": "k39.hyperfine_constant.4s1_2_a.koszorus2019",
       "row": "k39.hyperfine_constant.4s1_2_a.koszorus2019",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 231.1,
       "s_ref": 0.3,
-      "calc": 193.45635402707308,
+      "calc": 212.1053621852669,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 37.6436,
-      "r": 125.479
+      "absolute_miss": 18.9946,
+      "r": 63.3155
     },
     {
       "id": "k39.hyperfine_constant.4s1_2_a.peper2019",
       "row": "k39.hyperfine_constant.4s1_2_a.peper2019",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 230.85985,
       "s_ref": 3e-6,
-      "calc": 193.45635402707308,
+      "calc": 212.1053621852669,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 37.4035,
-      "r": 12467800.0
+      "absolute_miss": 18.7545,
+      "r": 6251500.0
     },
     {
       "id": "k39.hyperfine_constant.4s1_2_a.tiecke",
       "row": "k39.hyperfine_constant.4s1_2_a.tiecke",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz (h x MHz)",
       "judge": true,
       "status": "fail",
       "reference": 230.8598601,
       "s_ref": 3e-7,
-      "calc": 193.45635402707308,
+      "calc": 212.1053621852669,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 37.4035,
-      "r": 124678000.0
+      "absolute_miss": 18.7545,
+      "r": 62515000.0
     },
     {
       "id": "k39.hyperfine_constant.4s1_2_a.touchard1982",
       "row": "k39.hyperfine_constant.4s1_2_a.touchard1982",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "hyperfine_constant",
       "unit": "MHz",
       "judge": true,
       "status": "fail",
       "reference": 231.0,
       "s_ref": 0.3,
-      "calc": 193.45635402707308,
+      "calc": 212.1053621852669,
       "method": [
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 37.5436,
-      "r": 125.145
+      "absolute_miss": 18.8946,
+      "r": 62.9821
     },
     {
       "id": "k39.ionization_energy.4s1_2.lorenzen1981",
       "row": "k39.ionization_energy.4s1_2.lorenzen1981",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "ionization_energy",
       "unit": "cm^-1",
       "judge": true,
       "status": "fail",
       "reference": 35009.814,
       "s_ref": 0.0007,
-      "calc": 34942.51530853243,
+      "calc": 34943.7404479586,
       "method": [
         "ea_eom_ccsdt",
         "cbs_extrapolation"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 67.2987,
-      "r": 96141.0
+      "absolute_miss": 66.0736,
+      "r": 94390.8
     },
     {
       "id": "k39.ionization_energy.4s1_2.peper2019",
       "row": "k39.ionization_energy.4s1_2.peper2019",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "ionization_energy",
       "unit": "cm^-1",
       "judge": true,
       "status": "fail",
       "reference": 35009.813971,
       "s_ref": 2.22e-6,
-      "calc": 34942.51530853243,
+      "calc": 34943.7404479586,
       "method": [
         "ea_eom_ccsdt",
         "cbs_extrapolation"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 67.2987,
-      "r": 30314700.0
+      "absolute_miss": 66.0735,
+      "r": 29762800.0
     },
     {
       "id": "k39.level_energy.4p1_2.falke2006",
       "row": "k39.level_energy.4p1_2.falke2006",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "level_energy",
       "unit": "cm^-1",
       "judge": true,
       "status": "fail",
       "reference": 12985.1851949,
       "s_ref": 2.1e-6,
-      "calc": 12994.867070586159,
+      "calc": 12980.718122926715,
       "method": [
         "ea_eom_ccsdt",
         "cbs_extrapolation"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 9.68188,
-      "r": 4610420.0
+      "absolute_miss": 4.46707,
+      "r": 2127180.0
     },
     {
       "id": "k39.level_energy.4p3_2.falke2006",
       "row": "k39.level_energy.4p3_2.falke2006",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "level_energy",
       "unit": "cm^-1",
       "judge": true,
       "status": "fail",
       "reference": 13042.8954964,
       "s_ref": 3.9e-6,
-      "calc": 13052.093112325962,
+      "calc": 13039.017767585752,
       "method": [
         "ea_eom_ccsdt",
         "cbs_extrapolation"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 9.19762,
-      "r": 2358360.0
+      "absolute_miss": 3.87773,
+      "r": 994289.0
     },
     {
       "id": "k39.level_energy.4p_fs.banerjee2002",
       "row": "k39.level_energy.4p_fs.banerjee2002",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "other:fine_structure_interval",
       "unit": "cm^-1",
       "judge": true,
       "status": "fail",
       "reference": 57.70635,
       "s_ref": 0.0002421,
-      "calc": 57.226041739802895,
+      "calc": 58.29964465903686,
       "method": [
         "ea_eom_ccsdt",
         "cbs_extrapolation"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.480308,
-      "r": 1983.93
+      "absolute_miss": 0.593295,
+      "r": 2450.62
     },
     {
       "id": "k39.lifetime.4p1_2.tiecke",
       "row": "k39.lifetime.4p1_2.tiecke",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "fail",
       "reference": 26.72,
       "s_ref": 0.05,
-      "calc": 25.07254337666329,
+      "calc": 26.329368249134937,
       "method": [
         "ea_eom_ccsdt",
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.64746,
-      "r": 32.9491
+      "absolute_miss": 0.390632,
+      "r": 7.81264
     },
     {
       "id": "k39.lifetime.4p3_2.tiecke",
       "row": "k39.lifetime.4p3_2.tiecke",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "lifetime",
       "unit": "ns",
       "judge": true,
       "status": "fail",
       "reference": 26.37,
       "s_ref": 0.05,
-      "calc": 24.75468372095399,
+      "calc": 25.997698787621815,
       "method": [
         "ea_eom_ccsdt",
         "ea_ccsdt_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 1.61532,
-      "r": 32.3063
+      "absolute_miss": 0.372301,
+      "r": 7.44602
     },
     {
       "id": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
       "row": "k39.transition_frequency.4s1_2-4p1_2.tiecke",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "transition_frequency",
       "unit": "THz",
       "judge": true,
       "status": "fail",
       "reference": 389.286058716,
       "s_ref": 6.2e-8,
-      "calc": 389.57631404742835,
+      "calc": 389.1521392677346,
       "method": [
         "ea_eom_ccsdt",
         "cbs_extrapolation"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.290255,
-      "r": 4681540.0
+      "absolute_miss": 0.133919,
+      "r": 2159990.0
     },
     {
       "id": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
       "row": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
       "class": "ab_initio",
-      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
+      "basis": "dcb --cc --z 19 --mass-number 39 --ion-charge 0 --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2 --nuclear-spin=1.5 --nuclear-mu=0.39147 --nuclear-q=0.0603",
       "quantity": "transition_frequency",
       "unit": "THz",
       "judge": true,
       "status": "fail",
       "reference": 391.01617003,
       "s_ref": 1.2e-7,
-      "calc": 391.291907618907,
+      "calc": 390.89991864502053,
       "method": [
         "ea_eom_ccsdt",
         "cbs_extrapolation"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.275738,
-      "r": 2297810.0
+      "absolute_miss": 0.116251,
+      "r": 968762.0
     }
   ]
 }

@@ -168,6 +168,19 @@ impl<'a> EaSdtHamiltonian<'a> {
         }
     }
 
+    /// Fraction of the right eigenvector norm strictly in the `2p1h` sector (excluding `3p2h`).
+    pub(crate) fn doubles_weight(&self, root: &EaSdtRoot) -> f64 {
+        let n1 = self.ea_sd.singles.len();
+        let nsd = self.sd_dim();
+        let d2 = solver::dot(&root.right[n1..nsd], &root.right[n1..nsd]);
+        let t2 = solver::dot(&root.right, &root.right);
+        if t2 > 0.0 {
+            d2 / t2
+        } else {
+            0.0
+        }
+    }
+
     /// Label the eigenstate by its dominant `1p` or `2p1h` configuration on the `SD` block.
     pub(crate) fn dominant_label(&self, root: &EaSdtRoot) -> String {
         let nsd = self.sd_dim();

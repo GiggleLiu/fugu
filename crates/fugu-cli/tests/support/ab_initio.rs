@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use crate::ground_truth::{ScorePlan, OPEN_FAILURE_RATCHET_FACTOR};
 
 pub const DEFAULT_EA_L_MAX: usize = 3;
-pub const DEFAULT_EA_N_VIRT: usize = 3;
+pub const DEFAULT_EA_N_VIRT: usize = 5;
 pub const DEFAULT_DEA_L_MAX: usize = 4;
 pub const DEFAULT_DEA_N_VIRT: usize = 4;
 
@@ -80,14 +80,23 @@ pub fn command_for(
     n_virt: usize,
 ) -> String {
     let (n, charge) = NuclearData::for_species(isotope).expect("unknown isotope");
+    let core_min_ha = match solver {
+        SolverKind::Ea => -50,
+        SolverKind::Dea => -5,
+        SolverKind::Hydrogen => {
+            panic!("hydrogen uses explicit per-observable zero-catalog commands");
+        }
+    };
     let mut cmd = format!(
-        "dcb --cc --z {} --mass-number {} --ion-charge {charge} --l-max {l_max} --n-virt {n_virt} --n-spans 24 --core-min-ha=-5",
+        "dcb --cc --z {} --mass-number {} --ion-charge {charge} --l-max {l_max} --n-virt {n_virt} --n-spans 24 --core-min-ha={core_min_ha}",
         n.z, n.a
     );
     match solver {
         SolverKind::Ea => {
             if l_max >= 3 {
-                cmd.push_str(" --cbs --triples");
+                cmd.push_str(
+                    " --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2",
+                );
             }
         }
         SolverKind::Dea => {
@@ -96,9 +105,7 @@ pub fn command_for(
                 cmd.push_str(" --cbs");
             }
         }
-        SolverKind::Hydrogen => {
-            panic!("hydrogen uses explicit per-observable zero-catalog commands");
-        }
+        SolverKind::Hydrogen => unreachable!(),
     }
     if let Some(mu) = &n.mu_n {
         write!(cmd, " --nuclear-spin={} --nuclear-mu={}", n.spin.value, mu.value).unwrap();

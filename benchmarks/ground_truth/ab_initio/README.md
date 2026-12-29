@@ -30,13 +30,13 @@ places exploratory runs in `l<L_MAX>-nv<N_VIRT>/`. Quantity filters add `partial
 | Sector | Elements | Solver command |
 | --- | --- | --- |
 | `hydrogen` | `H` (`1H`, `2H`) | `transition <iso> ... --bound-qed`, `hyperfine 1H ...` |
-| `ea` (12) | `Li, Na, K, Rb, Cs, Fr, Be+, Mg+, Ca+, Sr+, Ba+, Yb+` | `dcb --cc --l-max 3 --n-virt 3 --n-spans 24 --core-min-ha=-5 --cbs --triples` (+ nuclear moments; `--no-pol` when no ground scalar target exists) |
+| `ea` (12) | `Li, Na, K, Rb, Cs, Fr, Be+, Mg+, Ca+, Sr+, Ba+, Yb+` | `dcb --cc --l-max 3 --n-virt 5 --n-spans 24 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2` (+ nuclear moments; `--no-pol` when no ground scalar target exists) |
 | `dea` (5) | `Mg, Ca, Sr, Ba, Yb` | `dcb --cc --dea --l-max 4 --n-virt 4 --n-spans 24 --core-min-ha=-5 --cbs` (with linear-response `DeaElectric` polarizabilities and clock magic wavelengths) |
 
 All EA and DEA calculations use `FullStaticBreit`, `RelativisticShabaev` recoil, and
 `FlambaumGinges2005` QED. Energy observables on EA elements use `cbs_energy_cm`
-(projected active-space `EA-EOM-CCSDT` with `--triples`, default `--triples-core-nl 3`,
-which retains complete outermost `(n, l)` shells up to 14 core electrons — always keeping
+(projected active-space `EA-EOM-CCSDT` with `--triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2`,
+which retains up to 2 outermost complete `(n, l)` shells capped at 14 core electrons — always keeping
 at least the outermost shell; `0` correlates all active core shells without cap — and
 records the exact effective space in `CcReport::{triples_core_shells, triples_core_electrons}`,
 + two-point `(l + 1/2)^{-3}` partial-wave CBS extrapolation);
@@ -68,3 +68,20 @@ At the default basis a previously passing row must stay within three experimenta
 standard deviations, and an open miss may grow by at most 10% in absolute error.
 Run `python3 benchmarks/ground_truth/ab_initio/summary.py` after copying reviewed
 snapshots into this directory, and verify with `make check`.
+
+### Prescription refresh note (2026-12-29)
+
+Upgrading the uniform EA prescription from `--l-max 3 --n-virt 3 --core-min-ha=-5 --cbs --triples`
+to `--l-max 3 --n-virt 5 --core-min-ha=-50 --cbs --triples --triples-core-nl 2 --triples-virt-per-kappa 2 --triples-virt-l-max 2`
+moves the 490-row table from `106/490` (`21.6%`, median error `4.111%`) to `127/490` (`25.9%`,
+median error `1.918%`; EA `66 → 87` pass, `6.759% → 2.921%`; `hyperfine_constant` `34 → 52` pass,
+`16.085% → 5.229%`). Across the 391 EA rows, 265 moved closer to experiment and 25 newly passed
+3σ. Documented trade-offs from this basis change:
+
+- **4 lost narrow-σ lifetime passes:** `Ca+ 4P1/2` (`6.927 → 6.816 ns` vs `6.904 ± 0.026 ns`),
+  `Fr 7P1/2` (`29.701 → 30.029 ns` vs `29.45 ± 0.11 ns`), `Fr 7P3/2` (`20.889 → 21.391 ns` vs
+  `21.02 ± 0.11 ns`), and `Yb+ 6P1/2` (`8.056 → 7.294 ns` vs `8.07 ± 0.09 ns`, reflecting
+  `4f^14` filling the 14-electron triples cap).
+- **86 open misses grew >10%:** dominated by the `l_max=(2,3)` two-point `(l+1/2)^{-3}` CBS
+  overshoot on `Ca+ 3d` (`4s–3d` error `3.12% → 13.94%`, even though all `Ca+` E1/E2 matrix
+  elements and branching ratios improved sharply) and `Cs 6s` ionization energy (`0.31% → 0.58%`).

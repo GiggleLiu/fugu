@@ -69,8 +69,8 @@ pub use dcb::cc::{
     compute_cc_imag_curves_bounded, compute_cc_properties, compute_cc_properties_bounded,
     compute_cc_properties_cached, estimate_cc_dispersion_workspace,
     estimate_cc_properties_workspace, CancelToken, CcConfig, CcReport, CcSectorKind, CcStateReport,
-    CcTransitionReport, CcWorkspaceEstimate, NuclearMoments, ResourceBudget, ResourceBudgetError,
-    ResourceUsageReport,
+    CcTransitionReport, CcWorkspaceEstimate, NuclearMoments, OmittedTransition, ResourceBudget,
+    ResourceBudgetError, ResourceUsageReport,
 };
 #[cfg(feature = "dcb")]
 pub use dcb::ci_mbpt::{

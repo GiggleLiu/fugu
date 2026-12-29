@@ -378,6 +378,18 @@ impl<'a> EaHamiltonian<'a> {
         }
     }
 
+    /// Fraction of the right eigenvector norm in the `2p1h` sector.
+    pub fn doubles_weight(&self, root: &EaRoot) -> f64 {
+        let n1 = self.singles.len();
+        let d2 = solver::dot(&root.right[n1..], &root.right[n1..]);
+        let t2 = solver::dot(&root.right, &root.right);
+        if t2 > 0.0 {
+            d2 / t2
+        } else {
+            0.0
+        }
+    }
+
     /// Canonical spectroscopic label for an EA root, handling both `1p`-dominated valence states
     /// (`"6S1/2"`, `"5D5/2"`) and `2p1h`-dominated inner-shell hole states (`"4f13_6s2_2F7/2"`).
     pub fn dominant_label(&self, root: &EaRoot) -> String {
