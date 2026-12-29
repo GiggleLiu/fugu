@@ -336,6 +336,121 @@ fn prediction(
     Ok((shift, correction))
 }
 
+const CCSD_ISOTOPE_LIMITS: &str = "Correlated Dirac–Coulomb EA-CCSD finite-field mass and field shifts with relaxed core and relativistic Shabaev recoil (NMS + SMS). Omits triples, QED/Breit recoil, and King fit. Method uncertainty unavailable.";
+
+const CCSD_ISOTOPE_METHODS: [Method; 5] = [
+    Method::DiracFock,
+    Method::Ccsd,
+    Method::EaEomCcsd,
+    Method::NormalMassShift,
+    Method::SpecificMassShift,
+];
+
+fn print_ccsd_isotope_shift(
+    cli: &Cli,
+    data: &AtomData,
+    isotope_model: Option<&str>,
+    labels: (&str, &str),
+    reference: u32,
+    shift: &fugu::dcb::isotope_shift::CcsdIsotopeShift,
+    fallback: Option<(&str, String)>,
+) -> Result<()> {
+    let (label1, label2) = labels;
+    if cli.json {
+        let mut out = serde_json::json!({
+            "species": data.species,
+            "state1": label1,
+            "state2": label2,
+            "isotope_shift_mhz": shift.isotope_shift_mhz,
+            "components": shift,
+            "limitations": CCSD_ISOTOPE_LIMITS,
+            "uncertainty_status": "unavailable",
+        });
+        if let Some(model) = isotope_model {
+            out["isotope_model"] = serde_json::json!(model);
+        }
+        if let Some((reason, ref_label)) = &fallback {
+            out["isotope_shift_reference"] = serde_json::json!(ref_label);
+            out["isotope_shift_fallback"] = serde_json::json!("ccsd_isotope_shift");
+            out["isotope_shift_fallback_reason"] = serde_json::json!(reason);
+        }
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&crate::with_methods(out, &CCSD_ISOTOPE_METHODS)?)?
+        );
+    } else {
+        let tag = if fallback.is_some() { "EA-CCSD holdout fallback" } else { "EA-CCSD" };
+        println!("{} {label1} → {label2}, requested minus A={reference} ({tag})", data.species);
+        if let Some((reason, _)) = &fallback {
+            println!("  Fit unavailable: {reason}");
+        }
+        println!("  Normal mass    {:+.8} MHz", shift.normal.normal_mass_shift_mhz);
+        println!("  Specific mass  {:+.8} MHz", shift.specific_mass_shift_mhz);
+        println!("  Field          {:+.8} MHz", shift.field_shift_mhz);
+        println!("  Total          {:+.8} MHz", shift.isotope_shift_mhz);
+        if shift.rydberg_extrapolated.iter().any(|&r| r) {
+            println!(
+                "  Rydberg anchor extrapolation: state1={}, state2={}",
+                shift.rydberg_extrapolated[0], shift.rydberg_extrapolated[1]
+            );
+        }
+        println!("{CCSD_ISOTOPE_LIMITS}");
+    }
+    Ok(())
+}
+
+fn try_ccsd_isotope_shift_fallback(
+    cli: &Cli,
+    args: &Args,
+    data: &AtomData,
+    isotope_model: Option<&str>,
+    dataset: Option<&IsotopeShiftData>,
+    labels: (&str, &str),
+    reason: &str,
+) -> Result<bool> {
+    if cli.ab_initio_z.is_some()
+        || !data.is_one_valence()
+        || data.z_net == 0
+        || data.atomic_number() == data.z_net
+    {
+        return Ok(false);
+    }
+    let (Ok(s1), Ok(s2)) = (StateSpec::parse(labels.0), StateSpec::parse(labels.1)) else {
+        return Ok(false);
+    };
+    let Some(reference) = args.isotope_reference.or_else(|| {
+        dataset
+            .and_then(|ds| ds.reference_atom().ok())
+            .and_then(|atom| atom.nuclear_record().map(|n| n.a))
+    }) else {
+        return Ok(false);
+    };
+    let cache = crate::cache_dir_for(cli);
+    let Ok(shift) = fugu::dcb::isotope_shift::ccsd_isotope_shift_cached(
+        data,
+        reference,
+        [&s1, &s2],
+        fugu::dcb::isotope_shift::CcsdIsotopeConfig::default(),
+        cache.as_deref(),
+    ) else {
+        return Ok(false);
+    };
+    let ref_species = dataset
+        .map(|d| d.species.as_str())
+        .unwrap_or_else(|| data.species.trim_start_matches(|c: char| c.is_ascii_digit()));
+    let (l1, l2) = (s1.display_label(), s2.display_label());
+    print_ccsd_isotope_shift(
+        cli,
+        data,
+        isotope_model,
+        (&l1, &l2),
+        reference,
+        &shift,
+        Some((reason, format!("{reference}{ref_species}"))),
+    )?;
+    Ok(true)
+}
+
 pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
     if args.field_shift_only
         || args.normal_mass_shift_only
@@ -414,44 +529,15 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
             basis,
             cache.as_deref(),
         )?;
-        let limits = "Correlated Dirac–Coulomb EA-CCSD finite-field mass and field shifts with relaxed core and two-body nonrelativistic specific mass shift. Omits triples, QED/Breit recoil, and King fit. Method uncertainty unavailable.";
-        if cli.json {
-            let out = serde_json::json!({
-                "species": data.species, "state1": label1, "state2": label2,
-                "isotope_shift_mhz": shift.isotope_shift_mhz,
-                "components": shift, "limitations": limits, "uncertainty_status": "unavailable"
-            });
-            println!(
-                "{}",
-                serde_json::to_string_pretty(&crate::with_methods(
-                    out,
-                    &[
-                        Method::DiracFock,
-                        Method::Ccsd,
-                        Method::EaEomCcsd,
-                        Method::NormalMassShift,
-                        Method::SpecificMassShift,
-                    ]
-                )?)?
-            );
-        } else {
-            println!(
-                "{} {label1} → {label2}, requested minus A={reference} (EA-CCSD)",
-                data.species
-            );
-            println!("  Normal mass    {:+.8} MHz", shift.normal.normal_mass_shift_mhz);
-            println!("  Specific mass  {:+.8} MHz", shift.specific_mass_shift_mhz);
-            println!("  Field          {:+.8} MHz", shift.field_shift_mhz);
-            println!("  Total          {:+.8} MHz", shift.isotope_shift_mhz);
-            if shift.rydberg_extrapolated.iter().any(|&r| r) {
-                println!(
-                    "  Rydberg anchor extrapolation: state1={}, state2={}",
-                    shift.rydberg_extrapolated[0], shift.rydberg_extrapolated[1]
-                );
-            }
-            println!("{limits}");
-        }
-        return Ok(());
+        return print_ccsd_isotope_shift(
+            cli,
+            &data,
+            isotope_model.as_deref(),
+            (label1, label2),
+            reference,
+            &shift,
+            None,
+        );
     }
     if args.df_isotope_shift {
         let reference =
@@ -565,6 +651,17 @@ pub(super) fn run(cli: &Cli, args: &Args) -> Result<()> {
         IsotopeOutput { species: &data.species, isotope_model: isotope_model.as_deref(), shift };
     let Some((s1, s2)) = parsed else {
         if let Shift::Unavailable { isotope_shift_reason } = &out.shift {
+            if try_ccsd_isotope_shift_fallback(
+                cli,
+                args,
+                &data,
+                isotope_model.as_deref(),
+                dataset,
+                (label1, label2),
+                isotope_shift_reason,
+            )? {
+                return Ok(());
+            }
             bail!("{isotope_shift_reason}");
         }
         if cli.json {

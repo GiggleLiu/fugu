@@ -601,21 +601,28 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
         core_min_energy_au: None,
     };
     let h_shift = ccsd_isotope_shift(&h1, 2, [&s1, &p2], compact).unwrap();
+    assert_eq!(h_shift.recoil_mode, RecoilMode::RelativisticShabaev);
     assert_eq!(h_shift.k_sms_mhz_u, 0.0);
     assert_eq!(h_shift.specific_mass_shift_mhz, 0.0);
+    assert_eq!(h_shift.k_recoil_mhz_u, h_shift.normal.k_nms_mhz_u);
     assert!(h_shift.normal.normal_mass_shift_mhz < 0.0);
     assert!(!h_shift.rydberg_extrapolated[0] && !h_shift.rydberg_extrapolated[1]);
     assert!(h_shift.max_valence_edge_weight <= 1.0e-4);
 
     // 2. Correlated Rydberg dispatch on 7Li-6Li: 2S1/2 -> 30P3/2 extrapolates state2 cleanly
-    //    and matches ccsd_rydberg_isotope_derivatives on the Rydberg channel.
+    //    and partitions exact Shabaev recoil into NMS + SMS without double counting.
     let li7 = crate::atoms::load_atom("7Li").unwrap();
     let s2 = StateSpec::parse("2S1/2").unwrap();
     let ryd_p = StateSpec::parse("30P3/2").unwrap();
     let ryd_shift = ccsd_isotope_shift(&li7, 6, [&s2, &ryd_p], compact).unwrap();
+    assert_eq!(ryd_shift.recoil_mode, RecoilMode::RelativisticShabaev);
     assert!(!ryd_shift.rydberg_extrapolated[0] && ryd_shift.rydberg_extrapolated[1]);
     assert!(ryd_shift.min_continuum_virtuals_per_kappa >= 1);
     assert!(ryd_shift.max_valence_edge_weight <= 1.0e-4);
+    assert!(
+        (ryd_shift.k_recoil_mhz_u - (ryd_shift.normal.k_nms_mhz_u + ryd_shift.k_sms_mhz_u)).abs()
+            < 1e-9
+    );
     let expected_total = ryd_shift.normal.normal_mass_shift_mhz
         + ryd_shift.specific_mass_shift_mhz
         + ryd_shift.field_shift_mhz;
@@ -683,7 +690,7 @@ fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
     let cache_files: Vec<_> = std::fs::read_dir(&dir)
         .unwrap()
         .filter_map(|e| e.ok())
-        .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v4_"))
+        .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v5_"))
         .collect();
     assert_eq!(cache_files.len(), 1, "expected one species CCSD isotope cache file");
 
@@ -799,6 +806,41 @@ fn test_align_spinor_sign_negates_derivatives_preserving_sms_gauge() {
     assert!(
         (me_aligned - me_ref).abs() <= 1e-13 * me_ref.abs(),
         "aligned spinor corrupted SMS nabla element: ref={me_ref}, aligned={me_aligned}"
+    );
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+fn test_ccsd_isotope_shift_shabaev_recoil_hydrogen_nms() {
+    let h1 = crate::atoms::load_atom("1H").unwrap();
+    let s1 = StateSpec::parse("1S1/2").unwrap();
+    let p2 = StateSpec::parse("2P3/2").unwrap();
+    let compact = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 5,
+        n_spans: 18,
+        r_max: 30.0,
+        core_min_energy_au: None,
+    };
+    let shift = ccsd_isotope_shift(&h1, 2, [&s1, &p2], compact).unwrap();
+    assert_eq!(shift.recoil_mode, RecoilMode::RelativisticShabaev);
+    assert_eq!(shift.k_sms_mhz_u, 0.0);
+    assert_eq!(shift.specific_mass_shift_mhz, 0.0);
+    // Nonrel one-electron virial NMS: K_NMS = (E_2p - E_1s) * m_e * HA_TO_MHZ.
+    // Shabaev relativistic correction at Z = 1 is O((alpha Z)^2) ~ 5e-5 relative.
+    let e_diff_ha = 0.5 * (1.0 - 0.25);
+    let k_nonrel = e_diff_ha * HA_TO_MHZ * M_E_AMU;
+    let rel_diff = (shift.k_recoil_mhz_u / k_nonrel - 1.0).abs();
+    assert!(
+        rel_diff < 1.0e-3,
+        "1H Shabaev recoil K={} vs nonrel {} (rel {rel_diff:e})",
+        shift.k_recoil_mhz_u,
+        k_nonrel
+    );
+    assert!(
+        (shift.isotope_shift_mhz - (shift.normal.normal_mass_shift_mhz + shift.field_shift_mhz))
+            .abs()
+            < 1.0e-9
     );
 }
 
