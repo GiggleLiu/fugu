@@ -1043,6 +1043,33 @@ struct Df1bPlan {
     hh_x2_terms: Vec<(u32, u32, f64)>,
 }
 
+/// Precomputed GEMM block for Ladders #3 (`g_hhvo`) and #7 (`g_ovvv`).
+struct LadBlock {
+    out_ids: Vec<u32>,
+    in_ids: Vec<u32>,
+    entries: Vec<(u32, u32, u32)>,
+    n_cols: usize,
+    g_mat: Mat<f64>,
+}
+
+/// Checked `(persistent_bytes, scratch_bytes)` estimate for a `LadBlock`, accounting for
+/// `g_mat`, `entries`, index vectors, and peak forward/adjoint GEMM scratch matrices.
+pub(in crate::dcb::cc) fn lad_block_checked_bytes(
+    n_out: usize,
+    n_q: usize,
+    n_entries: usize,
+    n_cols: usize,
+) -> Option<(usize, usize)> {
+    let g_bytes = n_cols.checked_mul(n_q)?.checked_mul(size_of::<f64>())?;
+    let entry_bytes = n_entries.checked_mul(size_of::<(u32, u32, u32)>())?;
+    let out_bytes = n_out.checked_mul(size_of::<u32>())?;
+    let in_bytes = n_q.checked_mul(size_of::<u32>())?;
+    let persistent =
+        g_bytes.checked_add(entry_bytes)?.checked_add(out_bytes)?.checked_add(in_bytes)?;
+    let scratch = n_out.checked_mul(n_cols.checked_add(n_q)?)?.checked_mul(size_of::<f64>())?;
+    Some((persistent, scratch))
+}
+
 struct ActiveSdPlan {
     /// Plan-local active-projected `IFlatLayout` (`ab, ij` restricted to `plan.sdt_3sd`, `k` in `O_3`, `c` in `V_3`, `d/l` unrestricted).
     proj_i: IFlatLayout,
@@ -1056,6 +1083,10 @@ struct ActiveSdPlan {
     sgl5_terms: Vec<(usize, u32, f64)>,
     /// Precomputed BLAS-3 buckets for #6 `[W_{vovo}, X_1] -> ivooo_flat`.
     sgl6_buckets: Vec<Sgl6Bucket>,
+    /// Bounded GEMM blocks for Ladder #3 (`g_hhvo`) when within cache budget.
+    lad_hhvo_blocks: Option<Vec<LadBlock>>,
+    /// Bounded GEMM blocks for Ladder #7 (`g_ovvv`) when within cache budget.
+    lad_ovvv_blocks: Option<Vec<LadBlock>>,
     /// Active `dW_ph` `(k_pos, a_pos)` columns (only `a in V_3, k in O_3`) for Stage A/B.
     dw_ak_jobs: Vec<(usize, usize)>,
     /// Active `dW_ph` `(m_pos, d_pos)` rows (only `d in core_V_3, m in core_O_3`) for Stage A/B.
@@ -2352,6 +2383,173 @@ impl<'a> SdtSector<'a> {
                 }
             }
         }
+        let (lad_hhvo_blocks, lad_ovvv_blocks) = if max_w_vvvv_cache_bytes > cached_w_vvvv_bytes {
+            let hk = hat(kf);
+            let mut rem = max_w_vvvv_cache_bytes.saturating_sub(cached_w_vvvv_bytes);
+            let mut peak_scratch = 0usize;
+            let build_hhvo = |rem: &mut usize, peak_scratch: &mut usize| -> Option<Vec<LadBlock>> {
+                if proj_i.kd_list.is_empty() {
+                    return Some(Vec::new());
+                }
+                let mut by_key: std::collections::BTreeMap<
+                    (usize, usize),
+                    (
+                        HashMap<u32, u32>,
+                        Vec<u32>,
+                        HashMap<(usize, usize), u32>,
+                        Vec<(usize, usize)>,
+                        Vec<(u32, u32, u32)>,
+                    ),
+                > = std::collections::BTreeMap::new();
+                for (di, d_st) in self.sd.basis.doubles.iter().enumerate() {
+                    let di_u32 = u32::try_from(di).ok()?;
+                    let ab_id = proj_i.ab_flat[(d_st.jp * nv + h.pos[d_st.a]) * nv + h.pos[d_st.b]];
+                    if ab_id == u32::MAX {
+                        continue;
+                    }
+                    let par_mn = (cs.orbs[d_st.i].l + cs.orbs[d_st.j].l) % 2;
+                    let b = by_key.entry((d_st.jh, par_mn)).or_default();
+                    let r = match b.0.get(&ab_id) {
+                        Some(&idx) => idx,
+                        None => {
+                            let idx = u32::try_from(b.1.len()).ok()?;
+                            b.1.push(ab_id);
+                            b.0.insert(ab_id, idx);
+                            idx
+                        }
+                    };
+                    let c = match b.2.get(&(d_st.i, d_st.j)) {
+                        Some(&idx) => idx,
+                        None => {
+                            let idx = u32::try_from(b.3.len()).ok()?;
+                            b.3.push((d_st.i, d_st.j));
+                            b.2.insert((d_st.i, d_st.j), idx);
+                            idx
+                        }
+                    };
+                    b.4.push((di_u32, r, c));
+                }
+                let mut kd_by_key: HashMap<(usize, usize), Vec<(u32, usize, usize)>> =
+                    HashMap::default();
+                for (kd_id, &(jkd, k, d)) in proj_i.kd_list.iter().enumerate() {
+                    let kd_u32 = u32::try_from(kd_id).ok()?;
+                    let p = (cs.orbs[k].l + cs.orbs[d].l) % 2;
+                    kd_by_key.entry((jkd, p)).or_default().push((kd_u32, k, d));
+                }
+                let mut blocks = Vec::new();
+                for ((jkd, par_mn), (_, out_ids, _, mn_list, entries)) in by_key {
+                    let Some(kd_sub) = kd_by_key.get(&(jkd, par_mn)) else { continue };
+                    let n_cols = mn_list.len();
+                    let n_q = kd_sub.len();
+                    let (persistent, scratch) =
+                        lad_block_checked_bytes(out_ids.len(), n_q, entries.len(), n_cols)?;
+                    *rem = rem.checked_sub(persistent)?;
+                    *peak_scratch = (*peak_scratch).max(scratch);
+                    if *peak_scratch > *rem {
+                        return None;
+                    }
+                    let mut g_mat = Mat::zeros(n_cols, n_q);
+                    let mut in_ids = Vec::with_capacity(n_q);
+                    for (q, &(kd_id, k, d)) in kd_sub.iter().enumerate() {
+                        in_ids.push(kd_id);
+                        let ph = -hk * phase(cs.orbs[k].j + cs.orbs[d].j - jkd as f64);
+                        for (c, &(m, n)) in mn_list.iter().enumerate() {
+                            let g = g_hhvo(h, jkd, m, n, d, k);
+                            if g != 0.0 {
+                                g_mat[(c, q)] = ph * g;
+                            }
+                        }
+                    }
+                    blocks.push(LadBlock { out_ids, in_ids, entries, n_cols, g_mat });
+                }
+                Some(blocks)
+            };
+            let build_ovvv = |rem: &mut usize, peak_scratch: &mut usize| -> Option<Vec<LadBlock>> {
+                if proj_i.cl_list.is_empty() {
+                    return Some(Vec::new());
+                }
+                let mut by_key: std::collections::BTreeMap<
+                    (usize, usize),
+                    (
+                        HashMap<u32, u32>,
+                        Vec<u32>,
+                        HashMap<(usize, usize), u32>,
+                        Vec<(usize, usize)>,
+                        Vec<(u32, u32, u32)>,
+                    ),
+                > = std::collections::BTreeMap::new();
+                for (di, d_st) in self.sd.basis.doubles.iter().enumerate() {
+                    let di_u32 = u32::try_from(di).ok()?;
+                    let ij_id = proj_i.ij_flat[(d_st.jh * nc + h.pos[d_st.i]) * nc + h.pos[d_st.j]];
+                    if ij_id == u32::MAX {
+                        continue;
+                    }
+                    let par_ab = (cs.orbs[d_st.a].l + cs.orbs[d_st.b].l) % 2;
+                    let b = by_key.entry((d_st.jp, par_ab)).or_default();
+                    let r = match b.0.get(&ij_id) {
+                        Some(&idx) => idx,
+                        None => {
+                            let idx = u32::try_from(b.1.len()).ok()?;
+                            b.1.push(ij_id);
+                            b.0.insert(ij_id, idx);
+                            idx
+                        }
+                    };
+                    let c = match b.2.get(&(d_st.a, d_st.b)) {
+                        Some(&idx) => idx,
+                        None => {
+                            let idx = u32::try_from(b.3.len()).ok()?;
+                            b.3.push((d_st.a, d_st.b));
+                            b.2.insert((d_st.a, d_st.b), idx);
+                            idx
+                        }
+                    };
+                    b.4.push((di_u32, r, c));
+                }
+                let mut cl_by_key: HashMap<(usize, usize), Vec<(u32, usize, usize)>> =
+                    HashMap::default();
+                for (cl_id, &(jp, c, l)) in proj_i.cl_list.iter().enumerate() {
+                    let cl_u32 = u32::try_from(cl_id).ok()?;
+                    let p = (cs.orbs[c].l + cs.orbs[l].l) % 2;
+                    cl_by_key.entry((jp, p)).or_default().push((cl_u32, c, l));
+                }
+                let mut blocks = Vec::new();
+                for ((jp, par_ab), (_, out_ids, _, ab_list, entries)) in by_key {
+                    let Some(cl_sub) = cl_by_key.get(&(jp, par_ab)) else { continue };
+                    let n_cols = ab_list.len();
+                    let n_q = cl_sub.len();
+                    let (persistent, scratch) =
+                        lad_block_checked_bytes(out_ids.len(), n_q, entries.len(), n_cols)?;
+                    *rem = rem.checked_sub(persistent)?;
+                    *peak_scratch = (*peak_scratch).max(scratch);
+                    if *peak_scratch > *rem {
+                        return None;
+                    }
+                    let mut g_mat = Mat::zeros(n_cols, n_q);
+                    let mut in_ids = Vec::with_capacity(n_q);
+                    for (q, &(cl_id, c_orb, l_orb)) in cl_sub.iter().enumerate() {
+                        in_ids.push(cl_id);
+                        let ph = hk * phase(cs.orbs[c_orb].j + cs.orbs[l_orb].j - jp as f64);
+                        for (c, &(a, b)) in ab_list.iter().enumerate() {
+                            let g = g_ovvv(h, jp, l_orb, c_orb, a, b);
+                            if g != 0.0 {
+                                g_mat[(c, q)] = ph * g;
+                            }
+                        }
+                    }
+                    blocks.push(LadBlock { out_ids, in_ids, entries, n_cols, g_mat });
+                }
+                Some(blocks)
+            };
+            match build_hhvo(&mut rem, &mut peak_scratch)
+                .and_then(|hhvo| build_ovvv(&mut rem, &mut peak_scratch).map(|ovvv| (hhvo, ovvv)))
+            {
+                Some((hhvo, ovvv)) => (Some(hhvo), Some(ovvv)),
+                None => (None, None),
+            }
+        } else {
+            (None, None)
+        };
         let df1b = if self.shared.has_t3() && max_w_vvvv_cache_bytes > 0 {
             self.build_df1b_plan(&act_v, &act_c, &core_act_v, &core_act_c, max_w_vvvv_cache_bytes)
         } else {
@@ -2365,6 +2563,8 @@ impl<'a> SdtSector<'a> {
             sgl2_buckets,
             sgl5_terms,
             sgl6_buckets,
+            lad_hhvo_blocks,
+            lad_ovvv_blocks,
             dw_ak_jobs,
             dw_dm_rows,
             df1b,
@@ -5897,67 +6097,114 @@ impl<'a> SdtSector<'a> {
         let mut ivvov_flat = vec![0.0_f64; n_ab * n_kd];
         let mut ivooo_flat = vec![0.0_f64; n_ij * n_cl];
 
-        // Ladders #3 and #7 (guard every sentinel against u32::MAX).
+        // Ladders #3 and #7 (GEMM blocks when within budget; fallback to direct loop).
         let t_lad = prof.is_some().then(std::time::Instant::now);
-        for (di, d_st) in self.sd.basis.doubles.iter().enumerate() {
-            let xv = x2[di];
-            if xv == 0.0 {
-                continue;
-            }
-            let (a, b, jp, m, n, jkd) = (d_st.a, d_st.b, d_st.jp, d_st.i, d_st.j, d_st.jh);
-            let par_ab = (cs.orbs[a].l + cs.orbs[b].l) % 2;
-            let par_mn = (cs.orbs[m].l + cs.orbs[n].l) % 2;
-            if n_kd > 0 {
-                let ab_id = layout.ab_flat[(jp * nv + h.pos[a]) * nv + h.pos[b]];
-                if ab_id != u32::MAX {
+        if let (Some(hhvo_blocks), Some(ovvv_blocks)) =
+            (asp.lad_hhvo_blocks.as_deref(), asp.lad_ovvv_blocks.as_deref())
+        {
+            for blk in hhvo_blocks {
+                let mut any = false;
+                let mut x_mat = Mat::zeros(blk.out_ids.len(), blk.n_cols);
+                for &(di, r, c) in &blk.entries {
+                    let xv = x2[di as usize];
+                    if xv != 0.0 {
+                        x_mat[(r as usize, c as usize)] += xv;
+                        any = true;
+                    }
+                }
+                if !any {
+                    continue;
+                }
+                let prod = crate::linalg::matmul(&x_mat, &blk.g_mat);
+                for (r, &ab_id) in blk.out_ids.iter().enumerate() {
                     let row = &mut ivvov_flat[ab_id as usize * n_kd..];
-                    let kd_base = jkd * nc;
-                    for &k in &cs.core_indices {
-                        let jk = cs.orbs[k].j;
-                        let k_pos = h.pos[k];
-                        let pk = par_ab + cs.orbs[k].l;
-                        for &d in &cs.virt_indices {
-                            if (pk + cs.orbs[d].l) % 2 != par
-                                || !triangle(jk, cs.orbs[d].j, jkd as f64)
-                            {
-                                continue;
-                            }
-                            let kd_id = layout.kd_flat[(kd_base + k_pos) * nv + h.pos[d]];
-                            if kd_id == u32::MAX {
-                                continue;
-                            }
-                            let g =
-                                -phase(jk + cs.orbs[d].j - jkd as f64) * g_hhvo(h, jkd, m, n, d, k);
-                            if g != 0.0 {
-                                row[kd_id as usize] += hk * xv * g;
+                    for (q, &kd_id) in blk.in_ids.iter().enumerate() {
+                        row[kd_id as usize] += prod[(r, q)];
+                    }
+                }
+            }
+            for blk in ovvv_blocks {
+                let mut any = false;
+                let mut x_mat = Mat::zeros(blk.out_ids.len(), blk.n_cols);
+                for &(di, r, c) in &blk.entries {
+                    let xv = x2[di as usize];
+                    if xv != 0.0 {
+                        x_mat[(r as usize, c as usize)] += xv;
+                        any = true;
+                    }
+                }
+                if !any {
+                    continue;
+                }
+                let prod = crate::linalg::matmul(&x_mat, &blk.g_mat);
+                for (r, &ij_id) in blk.out_ids.iter().enumerate() {
+                    let row = &mut ivooo_flat[ij_id as usize * n_cl..];
+                    for (q, &cl_id) in blk.in_ids.iter().enumerate() {
+                        row[cl_id as usize] += prod[(r, q)];
+                    }
+                }
+            }
+        } else {
+            for (di, d_st) in self.sd.basis.doubles.iter().enumerate() {
+                let xv = x2[di];
+                if xv == 0.0 {
+                    continue;
+                }
+                let (a, b, jp, m, n, jkd) = (d_st.a, d_st.b, d_st.jp, d_st.i, d_st.j, d_st.jh);
+                let par_ab = (cs.orbs[a].l + cs.orbs[b].l) % 2;
+                let par_mn = (cs.orbs[m].l + cs.orbs[n].l) % 2;
+                if n_kd > 0 {
+                    let ab_id = layout.ab_flat[(jp * nv + h.pos[a]) * nv + h.pos[b]];
+                    if ab_id != u32::MAX {
+                        let row = &mut ivvov_flat[ab_id as usize * n_kd..];
+                        let kd_base = jkd * nc;
+                        for &k in &cs.core_indices {
+                            let jk = cs.orbs[k].j;
+                            let k_pos = h.pos[k];
+                            let pk = par_ab + cs.orbs[k].l;
+                            for &d in &cs.virt_indices {
+                                if (pk + cs.orbs[d].l) % 2 != par
+                                    || !triangle(jk, cs.orbs[d].j, jkd as f64)
+                                {
+                                    continue;
+                                }
+                                let kd_id = layout.kd_flat[(kd_base + k_pos) * nv + h.pos[d]];
+                                if kd_id == u32::MAX {
+                                    continue;
+                                }
+                                let g = -phase(jk + cs.orbs[d].j - jkd as f64)
+                                    * g_hhvo(h, jkd, m, n, d, k);
+                                if g != 0.0 {
+                                    row[kd_id as usize] += hk * xv * g;
+                                }
                             }
                         }
                     }
                 }
-            }
-            if n_cl > 0 {
-                let ij_id = layout.ij_flat[(jkd * nc + h.pos[m]) * nc + h.pos[n]];
-                if ij_id != u32::MAX {
-                    let row = &mut ivooo_flat[ij_id as usize * n_cl..];
-                    let cl_base = jp * nv;
-                    for &c in &cs.virt_indices {
-                        let jc = cs.orbs[c].j;
-                        let c_pos = h.pos[c];
-                        let pc = par_mn + cs.orbs[c].l;
-                        for &l in &cs.core_indices {
-                            if (pc + cs.orbs[l].l) % 2 != par
-                                || !triangle(jc, cs.orbs[l].j, jp as f64)
-                            {
-                                continue;
-                            }
-                            let cl_id = layout.cl_flat[(cl_base + c_pos) * nc + h.pos[l]];
-                            if cl_id == u32::MAX {
-                                continue;
-                            }
-                            let g =
-                                -phase(jc + cs.orbs[l].j - jp as f64) * g_ovvv(h, jp, l, c, a, b);
-                            if g != 0.0 {
-                                row[cl_id as usize] -= hk * xv * g;
+                if n_cl > 0 {
+                    let ij_id = layout.ij_flat[(jkd * nc + h.pos[m]) * nc + h.pos[n]];
+                    if ij_id != u32::MAX {
+                        let row = &mut ivooo_flat[ij_id as usize * n_cl..];
+                        let cl_base = jp * nv;
+                        for &c in &cs.virt_indices {
+                            let jc = cs.orbs[c].j;
+                            let c_pos = h.pos[c];
+                            let pc = par_mn + cs.orbs[c].l;
+                            for &l in &cs.core_indices {
+                                if (pc + cs.orbs[l].l) % 2 != par
+                                    || !triangle(jc, cs.orbs[l].j, jp as f64)
+                                {
+                                    continue;
+                                }
+                                let cl_id = layout.cl_flat[(cl_base + c_pos) * nc + h.pos[l]];
+                                if cl_id == u32::MAX {
+                                    continue;
+                                }
+                                let g = -phase(jc + cs.orbs[l].j - jp as f64)
+                                    * g_ovvv(h, jp, l, c, a, b);
+                                if g != 0.0 {
+                                    row[cl_id as usize] -= hk * xv * g;
+                                }
                             }
                         }
                     }
@@ -6271,72 +6518,119 @@ impl<'a> SdtSector<'a> {
         let hk = hat(kf);
         let par = usize::from(self.parity);
 
-        // Ladders #3^T and #7^T.
+        // Ladders #3^T and #7^T (GEMM blocks when within budget; fallback to direct loop).
         let t_lad = prof.is_some().then(std::time::Instant::now);
-        for (di, d_st) in self.sd.basis.doubles.iter().enumerate() {
-            let (a, b, jp, m, n, jkd) = (d_st.a, d_st.b, d_st.jp, d_st.i, d_st.j, d_st.jh);
-            let par_ab = (cs.orbs[a].l + cs.orbs[b].l) % 2;
-            let par_mn = (cs.orbs[m].l + cs.orbs[n].l) % 2;
-            let mut acc = 0.0;
-            if n_kd > 0 {
-                let ab_id = layout.ab_flat[(jp * nv + h.pos[a]) * nv + h.pos[b]];
-                if ab_id != u32::MAX {
+        if let (Some(hhvo_blocks), Some(ovvv_blocks)) =
+            (asp.lad_hhvo_blocks.as_deref(), asp.lad_ovvv_blocks.as_deref())
+        {
+            for blk in hhvo_blocks {
+                let mut any = false;
+                let mut adj_mat = Mat::zeros(blk.out_ids.len(), blk.in_ids.len());
+                for (r, &ab_id) in blk.out_ids.iter().enumerate() {
                     let row = &adj_ivvov_flat[ab_id as usize * n_kd..];
-                    let kd_base = jkd * nc;
-                    for &k in &cs.core_indices {
-                        let jk = cs.orbs[k].j;
-                        let k_pos = h.pos[k];
-                        let pk = par_ab + cs.orbs[k].l;
-                        for &d in &cs.virt_indices {
-                            if (pk + cs.orbs[d].l) % 2 != par
-                                || !triangle(jk, cs.orbs[d].j, jkd as f64)
-                            {
-                                continue;
-                            }
-                            let kd_id = layout.kd_flat[(kd_base + k_pos) * nv + h.pos[d]];
-                            if kd_id == u32::MAX {
-                                continue;
-                            }
-                            let av = row[kd_id as usize];
-                            if av != 0.0 {
-                                let g = -phase(jk + cs.orbs[d].j - jkd as f64)
-                                    * g_hhvo(h, jkd, m, n, d, k);
-                                acc += hk * g * av;
-                            }
+                    for (q, &kd_id) in blk.in_ids.iter().enumerate() {
+                        let av = row[kd_id as usize];
+                        if av != 0.0 {
+                            adj_mat[(r, q)] = av;
+                            any = true;
                         }
                     }
                 }
+                if !any {
+                    continue;
+                }
+                let dx_mat = crate::linalg::matmul_tr_b(&adj_mat, &blk.g_mat);
+                for &(di, r, c) in &blk.entries {
+                    x2_adj[di as usize] += dx_mat[(r as usize, c as usize)];
+                }
             }
-            if n_cl > 0 {
-                let ij_id = layout.ij_flat[(jkd * nc + h.pos[m]) * nc + h.pos[n]];
-                if ij_id != u32::MAX {
+            for blk in ovvv_blocks {
+                let mut any = false;
+                let mut adj_mat = Mat::zeros(blk.out_ids.len(), blk.in_ids.len());
+                for (r, &ij_id) in blk.out_ids.iter().enumerate() {
                     let row = &adj_ivooo_flat[ij_id as usize * n_cl..];
-                    let cl_base = jp * nv;
-                    for &c in &cs.virt_indices {
-                        let jc = cs.orbs[c].j;
-                        let c_pos = h.pos[c];
-                        let pc = par_mn + cs.orbs[c].l;
-                        for &l in &cs.core_indices {
-                            if (pc + cs.orbs[l].l) % 2 != par
-                                || !triangle(jc, cs.orbs[l].j, jp as f64)
-                            {
-                                continue;
-                            }
-                            let cl_id = layout.cl_flat[(cl_base + c_pos) * nc + h.pos[l]];
-                            if cl_id == u32::MAX {
-                                continue;
-                            }
-                            let av = row[cl_id as usize];
-                            if av != 0.0 {
-                                let g = -phase(jc + cs.orbs[l].j - jp as f64)
-                                    * g_ovvv(h, jp, l, c, a, b);
-                                acc -= hk * g * av;
+                    for (q, &cl_id) in blk.in_ids.iter().enumerate() {
+                        let av = row[cl_id as usize];
+                        if av != 0.0 {
+                            adj_mat[(r, q)] = av;
+                            any = true;
+                        }
+                    }
+                }
+                if !any {
+                    continue;
+                }
+                let dx_mat = crate::linalg::matmul_tr_b(&adj_mat, &blk.g_mat);
+                for &(di, r, c) in &blk.entries {
+                    x2_adj[di as usize] += dx_mat[(r as usize, c as usize)];
+                }
+            }
+        } else {
+            for (di, d_st) in self.sd.basis.doubles.iter().enumerate() {
+                let (a, b, jp, m, n, jkd) = (d_st.a, d_st.b, d_st.jp, d_st.i, d_st.j, d_st.jh);
+                let par_ab = (cs.orbs[a].l + cs.orbs[b].l) % 2;
+                let par_mn = (cs.orbs[m].l + cs.orbs[n].l) % 2;
+                let mut acc = 0.0;
+                if n_kd > 0 {
+                    let ab_id = layout.ab_flat[(jp * nv + h.pos[a]) * nv + h.pos[b]];
+                    if ab_id != u32::MAX {
+                        let row = &adj_ivvov_flat[ab_id as usize * n_kd..];
+                        let kd_base = jkd * nc;
+                        for &k in &cs.core_indices {
+                            let jk = cs.orbs[k].j;
+                            let k_pos = h.pos[k];
+                            let pk = par_ab + cs.orbs[k].l;
+                            for &d in &cs.virt_indices {
+                                if (pk + cs.orbs[d].l) % 2 != par
+                                    || !triangle(jk, cs.orbs[d].j, jkd as f64)
+                                {
+                                    continue;
+                                }
+                                let kd_id = layout.kd_flat[(kd_base + k_pos) * nv + h.pos[d]];
+                                if kd_id == u32::MAX {
+                                    continue;
+                                }
+                                let av = row[kd_id as usize];
+                                if av != 0.0 {
+                                    let g = -phase(jk + cs.orbs[d].j - jkd as f64)
+                                        * g_hhvo(h, jkd, m, n, d, k);
+                                    acc += hk * g * av;
+                                }
                             }
                         }
                     }
                 }
+                if n_cl > 0 {
+                    let ij_id = layout.ij_flat[(jkd * nc + h.pos[m]) * nc + h.pos[n]];
+                    if ij_id != u32::MAX {
+                        let row = &adj_ivooo_flat[ij_id as usize * n_cl..];
+                        let cl_base = jp * nv;
+                        for &c in &cs.virt_indices {
+                            let jc = cs.orbs[c].j;
+                            let c_pos = h.pos[c];
+                            let pc = par_mn + cs.orbs[c].l;
+                            for &l in &cs.core_indices {
+                                if (pc + cs.orbs[l].l) % 2 != par
+                                    || !triangle(jc, cs.orbs[l].j, jp as f64)
+                                {
+                                    continue;
+                                }
+                                let cl_id = layout.cl_flat[(cl_base + c_pos) * nc + h.pos[l]];
+                                if cl_id == u32::MAX {
+                                    continue;
+                                }
+                                let av = row[cl_id as usize];
+                                if av != 0.0 {
+                                    let g = -phase(jc + cs.orbs[l].j - jp as f64)
+                                        * g_ovvv(h, jp, l, c, a, b);
+                                    acc -= hk * g * av;
+                                }
+                            }
+                        }
+                    }
+                }
+                x2_adj[di] += acc;
             }
-            x2_adj[di] += acc;
         }
         if let (Some(p), Some(t)) = (prof.as_deref_mut(), t_lad) {
             p.lad_ms += t.elapsed().as_secs_f64() * 1e3;
@@ -7455,6 +7749,18 @@ impl<'a> SdtSector<'a> {
         x2: &[f64],
         x2_ph: &HashMap<PhKey, f64>,
     ) -> (Vec<f64>, Vec<f64>) {
+        self.build_i_intermediates_x2_flat_filtered(x2, x2_ph, None, None, None, None)
+    }
+
+    pub(super) fn build_i_intermediates_x2_flat_filtered(
+        &self,
+        x2: &[f64],
+        x2_ph: &HashMap<PhKey, f64>,
+        keep_ab: Option<&[bool]>,
+        keep_k: Option<&[bool]>,
+        keep_ij: Option<&[bool]>,
+        keep_c: Option<&[bool]>,
+    ) -> (Vec<f64>, Vec<f64>) {
         let h = &self.shared.hbar;
         let cs = h.cs;
         let layout = self.shared.i_flat_layout();
@@ -7481,12 +7787,15 @@ impl<'a> SdtSector<'a> {
             let par_ab = (cs.orbs[a].l + cs.orbs[b].l) % 2;
             let par_mn = (cs.orbs[m].l + cs.orbs[n].l) % 2;
             let ab_id = layout.ab_flat[(jp * nv + h.pos[a]) * nv + h.pos[b]];
-            if ab_id != u32::MAX {
+            if ab_id != u32::MAX && keep_ab.is_none_or(|ka| ka[ab_id as usize]) {
                 let row = &mut ivvov_flat[ab_id as usize * n_kd..];
                 let kd_base = jkd * nc;
                 for &k in &cs.core_indices {
-                    let jk = cs.orbs[k].j;
                     let k_pos = h.pos[k];
+                    if keep_k.is_some_and(|kk| !kk[k_pos]) {
+                        continue;
+                    }
+                    let jk = cs.orbs[k].j;
                     let pk = par_ab + cs.orbs[k].l;
                     for &d in &cs.virt_indices {
                         if (pk + cs.orbs[d].l) % 2 != par {
@@ -7507,12 +7816,15 @@ impl<'a> SdtSector<'a> {
                 }
             }
             let ij_id = layout.ij_flat[(jkd * nc + h.pos[m]) * nc + h.pos[n]];
-            if ij_id != u32::MAX {
+            if ij_id != u32::MAX && keep_ij.is_none_or(|ki| ki[ij_id as usize]) {
                 let row = &mut ivooo_flat[ij_id as usize * n_cl..];
                 let cl_base = jp * nv;
                 for &c in &cs.virt_indices {
-                    let jc = cs.orbs[c].j;
                     let c_pos = h.pos[c];
+                    if keep_c.is_some_and(|kc| !kc[c_pos]) {
+                        continue;
+                    }
+                    let jc = cs.orbs[c].j;
                     let pc = par_mn + cs.orbs[c].l;
                     for &l in &cs.core_indices {
                         if (pc + cs.orbs[l].l) % 2 != par {
@@ -7576,15 +7888,20 @@ impl<'a> SdtSector<'a> {
             for (sr, ec, v) in grp.entries {
                 x2_mat[(sr, ec)] += v;
             }
-            if !vblk.ad_list.is_empty() {
+            if !vblk.ad_list.is_empty()
+                && keep_k.is_none_or(|kk| grp.sak_list.iter().any(|&(_, _, k)| kk[h.pos[k]]))
+            {
                 let m_p = crate::linalg::matmul(&x2_mat, &vblk.vp_p);
                 for (sr, &(s, ax, k)) in grp.sak_list.iter().enumerate() {
                     if s >= n_r || s.abs_diff(r) > self.k || s + r < self.k {
                         continue;
                     }
+                    let k_pos = h.pos[k];
+                    if keep_k.is_some_and(|kk| !kk[k_pos]) {
+                        continue;
+                    }
                     let jax_id = layout.orb_jv_id[ax] as usize;
                     let jk_id = layout.orb_jc_id[k] as usize;
-                    let k_pos = h.pos[k];
                     let rs_off = r * n_r + s;
                     for (ac, &(a_out, d)) in vblk.ad_list.iter().enumerate() {
                         let mv = m_p[(sr, ac)];
@@ -7610,23 +7927,31 @@ impl<'a> SdtSector<'a> {
                             }
                             let (lo, hi, sgn) = canon_pair(cs, a_out, ax, jp);
                             let ab_id = layout.ab_flat[(jp * nv + h.pos[lo]) * nv + h.pos[hi]];
+                            if ab_id == u32::MAX || keep_ab.is_some_and(|ka| !ka[ab_id as usize]) {
+                                continue;
+                            }
                             let kd_id = layout.kd_flat[(jkd_u as usize * nc + k_pos) * nv + d_pos];
-                            if ab_id != u32::MAX && kd_id != u32::MAX {
+                            if kd_id != u32::MAX {
                                 iv_dst[ab_id as usize * n_kd + kd_id as usize] += sgn * mv_pn * w9;
                             }
                         }
                     }
                 }
             }
-            if !vblk.lj_list.is_empty() {
+            if !vblk.lj_list.is_empty()
+                && keep_c.is_none_or(|kc| grp.sak_list.iter().any(|&(_, c, _)| kc[h.pos[c]]))
+            {
                 let m_h = crate::linalg::matmul(&x2_mat, &vblk.vp_h);
                 for (sr, &(s, c, i_x)) in grp.sak_list.iter().enumerate() {
                     if s >= n_r || s.abs_diff(r) > self.k || s + r < self.k {
                         continue;
                     }
+                    let c_pos = h.pos[c];
+                    if keep_c.is_some_and(|kc| !kc[c_pos]) {
+                        continue;
+                    }
                     let jc_id = layout.orb_jv_id[c] as usize;
                     let ji_id = layout.orb_jc_id[i_x] as usize;
-                    let c_pos = h.pos[c];
                     let rs_off = r * n_r + s;
                     for (lc, &(l, j_out)) in vblk.lj_list.iter().enumerate() {
                         let mv = m_h[(sr, lc)];
@@ -7652,8 +7977,11 @@ impl<'a> SdtSector<'a> {
                             }
                             let (lo, hi, sgn) = canon_pair(cs, i_x, j_out, jh);
                             let ij_id = layout.ij_flat[(jh * nc + h.pos[lo]) * nc + h.pos[hi]];
+                            if ij_id == u32::MAX || keep_ij.is_some_and(|ki| !ki[ij_id as usize]) {
+                                continue;
+                            }
                             let cl_id = layout.cl_flat[(jcl_u as usize * nv + c_pos) * nc + l_pos];
-                            if ij_id != u32::MAX && cl_id != u32::MAX {
+                            if cl_id != u32::MAX {
                                 io_dst[ij_id as usize * n_cl + cl_id as usize] += sgn * mv_pn * w9;
                             }
                         }
@@ -8784,6 +9112,16 @@ impl<'a> SdtSector<'a> {
         x1: &[f64],
         x2: &[f64],
     ) -> (HashMap<(usize, usize), f64>, HashMap<(usize, usize), f64>) {
+        self.build_df_1b_filtered(x1, x2, None, None)
+    }
+
+    pub(super) fn build_df_1b_filtered(
+        &self,
+        x1: &[f64],
+        x2: &[f64],
+        keep_v: Option<&[bool]>,
+        keep_c: Option<&[bool]>,
+    ) -> (HashMap<(usize, usize), f64>, HashMap<(usize, usize), f64>) {
         let h = &self.shared.hbar;
         let cs = h.cs;
         let kf = self.k as f64;
@@ -8793,8 +9131,14 @@ impl<'a> SdtSector<'a> {
         let mut o_hh = HashMap::default();
 
         for &a in &cs.virt_indices {
+            if keep_v.is_some_and(|kv| !kv[a]) {
+                continue;
+            }
             let ja = cs.orbs[a].j;
             for &b in &cs.virt_indices {
+                if keep_v.is_some_and(|kv| !kv[b]) {
+                    continue;
+                }
                 let jb = cs.orbs[b].j;
                 if (cs.orbs[a].l + cs.orbs[b].l) % 2 != par || !triangle(ja, jb, kf) {
                     continue;
@@ -8845,13 +9189,22 @@ impl<'a> SdtSector<'a> {
             if xv == 0.0 {
                 continue;
             }
+            if keep_v.is_some_and(|kv| !kv[d.a] && !kv[d.b]) {
+                continue;
+            }
             let p_legs = pair_legs(cs, d.a, d.b, d.jp);
             let np = pair_leg_count(d.a, d.b);
             for &(a, c, wp) in &p_legs[..np] {
+                if keep_v.is_some_and(|kv| !kv[a]) {
+                    continue;
+                }
                 let ja = cs.orbs[a].j;
                 let la = cs.orbs[a].l;
                 let jc = cs.orbs[c].j;
                 for &b in &cs.virt_indices {
+                    if keep_v.is_some_and(|kv| !kv[b]) {
+                        continue;
+                    }
                     let jb = cs.orbs[b].j;
                     if (la + cs.orbs[b].l) % 2 != par || !triangle(ja, jb, kf) {
                         continue;
@@ -8866,8 +9219,14 @@ impl<'a> SdtSector<'a> {
         }
 
         for &i in &cs.core_indices {
+            if keep_c.is_some_and(|kc| !kc[i]) {
+                continue;
+            }
             let ji = cs.orbs[i].j;
             for &j in &cs.core_indices {
+                if keep_c.is_some_and(|kc| !kc[j]) {
+                    continue;
+                }
                 let jj = cs.orbs[j].j;
                 if (cs.orbs[i].l + cs.orbs[j].l) % 2 != par || !triangle(ji, jj, kf) {
                     continue;
@@ -8916,13 +9275,22 @@ impl<'a> SdtSector<'a> {
             if xv == 0.0 {
                 continue;
             }
+            if keep_c.is_some_and(|kc| !kc[d.i] && !kc[d.j]) {
+                continue;
+            }
             let h_legs = pair_legs(cs, d.i, d.j, d.jh);
             let nh = pair_leg_count(d.i, d.j);
             for &(j, m, wh) in &h_legs[..nh] {
+                if keep_c.is_some_and(|kc| !kc[j]) {
+                    continue;
+                }
                 let jj = cs.orbs[j].j;
                 let lj = cs.orbs[j].l;
                 let jm = cs.orbs[m].j;
                 for &i in &cs.core_indices {
+                    if keep_c.is_some_and(|kc| !kc[i]) {
+                        continue;
+                    }
                     let ji = cs.orbs[i].j;
                     if (cs.orbs[i].l + lj) % 2 != par || !triangle(ji, jj, kf) {
                         continue;
@@ -10381,9 +10749,22 @@ impl<'a> SdtSector<'a> {
         x1: &[f64],
         x2_ph: &HashMap<PhKey, f64>,
     ) -> HashMap<DwPhKey, f64> {
+        self.build_dw_ph_filtered(x1, x2_ph, None, None)
+    }
+
+    /// Exact active-orbital-filtered variant of [`Self::build_dw_ph`]: filters only external
+    /// `(a, k_orb)` and `(d, m)` endpoints (internal contractions remain unrestricted).
+    pub(super) fn build_dw_ph_filtered(
+        &self,
+        x1: &[f64],
+        x2_ph: &HashMap<PhKey, f64>,
+        keep_v: Option<&[bool]>,
+        keep_c: Option<&[bool]>,
+    ) -> HashMap<DwPhKey, f64> {
         let h = &self.shared.hbar;
         let cs = h.cs;
         let nv = cs.virt_indices.len();
+        let nc = cs.core_indices.len();
         let max_v = cs.virt_indices.iter().map(|&v| cs.orbs[v].j).fold(0.0_f64, f64::max);
         let max_c = cs.core_indices.iter().map(|&c| cs.orbs[c].j).fold(0.0_f64, f64::max);
         let max_ph_j = (max_v + max_c).round() as usize;
@@ -10397,14 +10778,52 @@ impl<'a> SdtSector<'a> {
                 }
             }
         }
-        let mats = self.build_dw_ph_by_rbrc(x1, x2_ph, &rbrc_list, &rbrc_index);
+        let owned_mask = match (keep_v, keep_c) {
+            (None, None) => None,
+            _ => {
+                let mut m = vec![false; nc * nv];
+                for (c_pos, &c_orb) in cs.core_indices.iter().enumerate() {
+                    if keep_c.is_some_and(|kc| !kc[c_orb]) {
+                        continue;
+                    }
+                    let base = c_pos * nv;
+                    for (v_pos, &v_orb) in cs.virt_indices.iter().enumerate() {
+                        if keep_v.is_none_or(|kv| kv[v_orb]) {
+                            m[base + v_pos] = true;
+                        }
+                    }
+                }
+                Some(m)
+            }
+        };
+        let mask_ref = owned_mask.as_deref();
+        let mats = self.build_dw_ph_by_rbrc_filtered(
+            x1,
+            x2_ph,
+            &rbrc_list,
+            &rbrc_index,
+            mask_ref,
+            mask_ref,
+        );
         let mut dw_ph = HashMap::default();
         for (&(rb, rc), mat) in rbrc_list.iter().zip(&mats) {
             for (k_pos, &k_orb) in cs.core_indices.iter().enumerate() {
+                if keep_c.is_some_and(|kc| !kc[k_orb]) {
+                    continue;
+                }
                 for (a_pos, &a) in cs.virt_indices.iter().enumerate() {
+                    if keep_v.is_some_and(|kv| !kv[a]) {
+                        continue;
+                    }
                     let ak_flat = k_pos * nv + a_pos;
                     for (m_pos, &m) in cs.core_indices.iter().enumerate() {
+                        if keep_c.is_some_and(|kc| !kc[m]) {
+                            continue;
+                        }
                         for (d_pos, &d) in cs.virt_indices.iter().enumerate() {
+                            if keep_v.is_some_and(|kv| !kv[d]) {
+                                continue;
+                            }
                             let v = mat[(m_pos * nv + d_pos, ak_flat)];
                             if v != 0.0 {
                                 dw_ph.insert((rb, a, k_orb, rc, d, m), v);

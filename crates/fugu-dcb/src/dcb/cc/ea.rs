@@ -33,7 +33,7 @@ use crate::dcb::bspline::j_from_kappa;
 use anyhow::{ensure, Result};
 use std::sync::Arc;
 
-pub(in crate::dcb::cc) use ham_products::{EaHProduct, EaHRows};
+pub(in crate::dcb::cc) use ham_products::{CoreFieldRows, EaHProduct, EaHRows};
 pub(in crate::dcb::cc) use operator::Creation;
 
 // Coefficient for coupling the longitudinal component of a tensor to the

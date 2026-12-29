@@ -719,9 +719,29 @@ pub(in crate::dcb::cc) struct Hbar3<'a> {
 
 impl<'a> Hbar3<'a> {
     pub(in crate::dcb::cc) fn new(hbar: Arc<RadialHBar<'a>>, active: &ActiveTriplesSpace) -> Self {
+        Self::build_with_options(hbar, active, false)
+    }
+
+    /// Lightweight `Hbar3` for closed-shell `CCSDT` core iterations: keeps `virtual_matrices`
+    /// prepared for fast `r3_33` and restricts `w3_pph`/`w3_phh` virtuals to `active_virt_ids`.
+    /// Must be paired with `Core33Plan` built from the same constructor.
+    pub(in crate::dcb::cc) fn new_for_core_iter(
+        hbar: Arc<RadialHBar<'a>>,
+        active: &ActiveTriplesSpace,
+    ) -> Self {
+        Self::build_with_options(hbar, active, true)
+    }
+
+    fn build_with_options(
+        hbar: Arc<RadialHBar<'a>>,
+        active: &ActiveTriplesSpace,
+        restrict_w3_virt: bool,
+    ) -> Self {
         let cs = hbar.cs;
         // Prepare `W_vvvv + F_vv(1) + F_vv(2)` matrices when within budget.
         hbar.ladders.prepare_virtual_matrices();
+        let w3_virts: &[usize] =
+            if restrict_w3_virt { &active.active_virt_ids } else { &cs.virt_indices };
 
         // Build `W_oooo - F_hh(1) - F_hh(2) + g_oovv * T_2` on `active_core_ids` pairs.
         let mut hole_channels = Vec::new();
@@ -817,9 +837,9 @@ impl<'a> Hbar3<'a> {
             let mut entries = Vec::new();
             for &s in &active.active_core_ids {
                 let os = &cs.orbs[s];
-                for (ia, &a) in cs.virt_indices.iter().enumerate() {
+                for (ia, &a) in w3_virts.iter().enumerate() {
                     let oa = &cs.orbs[a];
-                    for &b in &cs.virt_indices[ia..] {
+                    for &b in &w3_virts[ia..] {
                         let ob = &cs.orbs[b];
                         if ((oa.l + ob.l + os.l) % 2) as u8 != par_tot {
                             continue;
@@ -858,7 +878,7 @@ impl<'a> Hbar3<'a> {
             let j_tot = crate::dcb::bspline::j_from_kappa(kap_e);
             let par_tot = (crate::dcb::bspline::l_from_kappa(kap_e) % 2) as u8;
             let mut entries = Vec::new();
-            for &b in &cs.virt_indices {
+            for &b in w3_virts {
                 let ob = &cs.orbs[b];
                 for (ii, &i) in active.active_core_ids.iter().enumerate() {
                     let oi = &cs.orbs[i];

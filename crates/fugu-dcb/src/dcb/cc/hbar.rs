@@ -42,20 +42,38 @@ impl<'a> RadialHBar<'a> {
     }
 
     pub(super) fn new(cs: &'a CoulombSpace, core: &'a CcsdCore) -> Self {
+        Self::new_timed(cs, core).0
+    }
+
+    pub(super) fn new_active_timed(
+        cs: &'a CoulombSpace,
+        core: &'a CcsdCore,
+        active_core: &[usize],
+        active_virt: &[usize],
+    ) -> (Self, f64, f64) {
         let mut pos = vec![usize::MAX; cs.orbs.len()];
         for ids in [&cs.core_indices, &cs.virt_indices] {
             for (i, &p) in ids.iter().enumerate() {
                 pos[p] = i;
             }
         }
+        let t_l = std::time::Instant::now();
         let ladders = Arc::new(Ladders::new(cs, core));
-        let mixed = Arc::new(Vertices::new(cs, core, ladders.clone()));
+        let lad_ms = t_l.elapsed().as_secs_f64() * 1e3;
+        let t_v = std::time::Instant::now();
+        let mixed =
+            Arc::new(Vertices::new_active(cs, core, ladders.clone(), active_core, active_virt));
+        let vert_ms = t_v.elapsed().as_secs_f64() * 1e3;
         let mut key = std::collections::hash_map::DefaultHasher::new();
         core.hbar.reference_key.hash(&mut key);
         for x in core.core.t1.iter().chain(&core.core.t2.data) {
             x.to_bits().hash(&mut key);
         }
-        Self { cs, core, pos, ladders, mixed, key: key.finish() }
+        (Self { cs, core, pos, ladders, mixed, key: key.finish() }, lad_ms, vert_ms)
+    }
+
+    pub(super) fn new_timed(cs: &'a CoulombSpace, core: &'a CcsdCore) -> (Self, f64, f64) {
+        Self::new_active_timed(cs, core, &cs.core_indices, &cs.virt_indices)
     }
 
     pub(super) fn f(&self, p: usize, q: usize) -> f64 {

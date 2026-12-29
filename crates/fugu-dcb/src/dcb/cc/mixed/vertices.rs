@@ -52,10 +52,14 @@ fn supports(cs: &CoulombSpace, Pair(p, q): Pair, k: usize, parity: usize) -> boo
 }
 
 impl<'a> Vertices<'a> {
-    pub(in crate::dcb::cc) fn new(
+    /// Build mixed `Hbar` vertices restricted to external `(active_core, active_virt)` pairs
+    /// and `ov` pairs with at least one active leg, keeping all internal contractions full-space.
+    pub(in crate::dcb::cc) fn new_active(
         cs: &'a CoulombSpace,
         core: &'a CcsdCore,
         ladders: Arc<Ladders<'a>>,
+        active_core: &[usize],
+        active_virt: &[usize],
     ) -> Self {
         let mut pos = vec![0; cs.orbs.len()];
         for ids in [&cs.core_indices, &cs.virt_indices] {
@@ -63,6 +67,35 @@ impl<'a> Vertices<'a> {
                 pos[id] = j;
             }
         }
+        let validate_subset = |active: &[usize], full: &[usize], label: &str| -> Vec<bool> {
+            let mut is_full_orb = vec![false; cs.orbs.len()];
+            for &id in full {
+                is_full_orb[id] = true;
+            }
+            let mut is_act = vec![false; cs.orbs.len()];
+            let mut prev_pos: Option<usize> = None;
+            for &id in active {
+                assert!(
+                    id < cs.orbs.len() && is_full_orb[id],
+                    "Vertices::new_active: active {label} orbital {id} is not in full {label} space"
+                );
+                assert!(!is_act[id], "Vertices::new_active: duplicate active {label} orbital {id}");
+                let p = pos[id];
+                if let Some(prev) = prev_pos {
+                    assert!(
+                        p > prev,
+                        "Vertices::new_active: active {label} orbitals must follow full-space order"
+                    );
+                }
+                prev_pos = Some(p);
+                is_act[id] = true;
+            }
+            is_act
+        };
+        let is_act_c = validate_subset(active_core, &cs.core_indices, "core");
+        let is_act_v = validate_subset(active_virt, &cs.virt_indices, "virt");
+        let full_core = cs.core_indices.iter().all(|&h| is_act_c[h]);
+        let full_virt = cs.virt_indices.iter().all(|&v| is_act_v[v]);
         let rings = (0..2 * (cs.k_max + 1))
             .map(|channel| {
                 let k = channel / 2;
@@ -83,20 +116,45 @@ impl<'a> Vertices<'a> {
             .collect();
         let mut vertex = Self { cs, core, pos, ladders, rings, channels: Vec::new() };
         let hh_lines =
-            cs.core_indices.iter().flat_map(|&p| cs.core_indices.iter().map(move |&q| Pair(p, q)));
+            cs.core_indices.iter().flat_map(|&p| active_core.iter().map(move |&q| Pair(p, q)));
         let vv_lines =
-            cs.virt_indices.iter().flat_map(|&p| cs.virt_indices.iter().map(move |&q| Pair(p, q)));
+            active_virt.iter().flat_map(|&p| cs.virt_indices.iter().map(move |&q| Pair(p, q)));
         let ring_hh = vertex.ring_tile(hh_lines.collect());
         let ring_vv = vertex.ring_tile(vv_lines.collect());
         let n_channels = 2 * (cs.k_max + 1);
         #[cfg(not(target_arch = "wasm32"))]
         let channels: Vec<_> = (0..n_channels)
             .into_par_iter()
-            .map(|channel| vertex.channel(channel, &ring_hh, &ring_vv))
+            .map(|channel| {
+                vertex.channel_active(
+                    channel,
+                    &ring_hh,
+                    &ring_vv,
+                    active_core,
+                    active_virt,
+                    &is_act_c,
+                    &is_act_v,
+                    full_core,
+                    full_virt,
+                )
+            })
             .collect();
         #[cfg(target_arch = "wasm32")]
-        let channels: Vec<_> =
-            (0..n_channels).map(|channel| vertex.channel(channel, &ring_hh, &ring_vv)).collect();
+        let channels: Vec<_> = (0..n_channels)
+            .map(|channel| {
+                vertex.channel_active(
+                    channel,
+                    &ring_hh,
+                    &ring_vv,
+                    active_core,
+                    active_virt,
+                    &is_act_c,
+                    &is_act_v,
+                    full_core,
+                    full_virt,
+                )
+            })
+            .collect();
         vertex.channels = channels;
         vertex
     }
@@ -116,9 +174,22 @@ impl<'a> Vertices<'a> {
         self.core.hbar.f_ar[self.pos[h] * self.cs.virt_indices.len() + self.pos[p]]
     }
 
-    fn channel(&self, c: usize, ring_hh: &[RingTile], ring_vv: &[RingTile]) -> Channel {
+    #[allow(clippy::too_many_arguments)]
+    fn channel_active(
+        &self,
+        c: usize,
+        ring_hh: &[RingTile],
+        ring_vv: &[RingTile],
+        active_core: &[usize],
+        active_virt: &[usize],
+        is_act_c: &[bool],
+        is_act_v: &[bool],
+        full_core: bool,
+        full_virt: bool,
+    ) -> Channel {
         let cs = self.cs;
         let k = c / 2;
+        let is_full = full_core && full_virt;
         let same = |ids: &[usize]| -> Vec<Pair> {
             ids.iter()
                 .enumerate()
@@ -128,13 +199,15 @@ impl<'a> Vertices<'a> {
                 })
                 .collect()
         };
-        let hh = same(&cs.core_indices);
-        let vv = same(&cs.virt_indices);
+        let hh = same(active_core);
+        let vv = same(active_virt);
         let ov: Vec<_> = cs
             .core_indices
             .iter()
             .flat_map(|&h| cs.virt_indices.iter().map(move |&p| Pair(h, p)))
-            .filter(|&pair| supports(cs, pair, k, c % 2))
+            .filter(|&pair| {
+                supports(cs, pair, k, c % 2) && (is_full || is_act_c[pair.0] || is_act_v[pair.1])
+            })
             .collect();
         let hh_index = hh.iter().copied().enumerate().map(|(z, p)| (p, z)).collect();
         let ov_index = ov.iter().copied().enumerate().map(|(z, p)| (p, z)).collect();
@@ -155,7 +228,14 @@ impl<'a> Vertices<'a> {
             }
             self.g(k, ov[s], hh[h]) + hh[h].norm() * correction
         });
-        matmul_tr_a_add(&mut ov_hh, 1., &g_ov_vv, &amp);
+        if full_virt {
+            matmul_tr_a_add(&mut ov_hh, 1., &g_ov_vv, &amp);
+        } else {
+            let vv_full = same(&cs.virt_indices);
+            let g_full = Mat::from_fn(vv_full.len(), ov.len(), |v, s| self.g(k, ov[s], vv_full[v]));
+            let t_full = Mat::from_fn(vv_full.len(), hh.len(), |p, i| self.t(k, vv_full[p], hh[i]));
+            matmul_tr_a_add(&mut ov_hh, 1., &g_full, &t_full);
+        }
         let ov_hh_tr = Mat::from_fn(hh.len(), ov.len(), |h, s| ov_hh[(s, h)]);
 
         let mut vv_ov = Mat::from_fn(vv.len(), ov.len(), |v, s| {
@@ -172,7 +252,15 @@ impl<'a> Vertices<'a> {
             }
             self.g(k, vv[v], ov[s]) + vv[v].norm() * correction
         });
-        matmul_add(&mut vv_ov, 1., &amp, &hh_ov);
+        if full_core {
+            matmul_add(&mut vv_ov, 1., &amp, &hh_ov);
+        } else {
+            let hh_full = same(&cs.core_indices);
+            let hh_full_ov =
+                Mat::from_fn(hh_full.len(), ov.len(), |i, s| self.g(k, hh_full[i], ov[s]));
+            let t_full = Mat::from_fn(vv.len(), hh_full.len(), |p, i| self.t(k, vv[p], hh_full[i]));
+            matmul_add(&mut vv_ov, 1., &t_full, &hh_full_ov);
+        }
 
         let ov_vv = Mat::from_fn(vv.len(), ov.len(), |v, s| {
             let Pair(a, b) = vv[v];

@@ -139,6 +139,10 @@ pub(in crate::dcb::cc) fn pack_scalar_sd_from_core(
 struct CoreProfAccum {
     ccsd_res_ms: f64,
     hbar_h3_ms: f64,
+    ccsd_iter_ms: f64,
+    ladders_ms: f64,
+    vertices_ms: f64,
+    h3_new_ms: f64,
     sd_from_3_ms: f64,
     r3_sd_ms: f64,
     r3_33_ms: f64,
@@ -189,10 +193,22 @@ fn eval_ccsdt_core_residual_with_plan(
     }
     let t1_t = Instant::now();
     let ccsd_iter = ws.build_ccsd_core_from_amplitudes(cs, t1.to_vec(), t2.clone(), 0, 0.0, tol);
-    let hbar = Arc::new(RadialHBar::new(cs, &ccsd_iter));
-    let h3 = Hbar3::new(hbar, active);
+    let t1_hbar = Instant::now();
+    let (hbar_val, lad_ms, vert_ms) = RadialHBar::new_active_timed(
+        cs,
+        &ccsd_iter,
+        &active.active_core_ids,
+        &active.active_virt_ids,
+    );
+    let hbar = Arc::new(hbar_val);
+    let t1_h3 = Instant::now();
+    let h3 = Hbar3::new_for_core_iter(hbar, active);
     if let Some(p) = prof.as_deref_mut() {
         p.hbar_h3_ms += t1_t.elapsed().as_secs_f64() * 1e3;
+        p.ccsd_iter_ms += t1_hbar.duration_since(t1_t).as_secs_f64() * 1e3;
+        p.ladders_ms += lad_ms;
+        p.vertices_ms += vert_ms;
+        p.h3_new_ms += t1_h3.elapsed().as_secs_f64() * 1e3;
     }
 
     // Add `Hbar_{SD,3} * T_3` to `(R_1, R_2)`.
@@ -292,8 +308,13 @@ pub(crate) fn solve_ccsdt_core_with_active(
     // Initialize `T_3` from the leading connected `SD` driving term `-R_3^(SD) / D_3`
     // and build the invariant core plans once for all DIIS iterations.
     let (core_33_plan, core_sd3_plan, core_r3_sd_plan) = {
-        let hbar0 = RadialHBar::new(cs, ccsd);
-        let h3 = Hbar3::new(Arc::new(hbar0), &active);
+        let (hbar0, _, _) = RadialHBar::new_active_timed(
+            cs,
+            ccsd,
+            &active.active_core_ids,
+            &active.active_virt_ids,
+        );
+        let h3 = Hbar3::new_for_core_iter(Arc::new(hbar0), &active);
         let r3_sd_plan = h3.build_core_r3_sd_plan(&t3_basis);
         let r3_0 = h3.eval_r3_from_t2_with_plan(&r3_sd_plan, nt3, None);
         for i in 0..nt3 {
@@ -410,9 +431,13 @@ pub(crate) fn solve_ccsdt_core_with_active(
 
     if prof {
         eprintln!(
-            "[sdt-prof] core nt1={nt1} nt2={nt2} nt3={nt3} iters={iters_done} init_plan_ms={init_plan_ms:.1} ccsd_res_ms={:.1} hbar_h3_ms={:.1} sd_from_3_ms={:.1} r3_sd_ms={:.1} r3_33_ms={:.1} total_ms={:.1}",
+            "[sdt-prof] core nt1={nt1} nt2={nt2} nt3={nt3} iters={iters_done} init_plan_ms={init_plan_ms:.1} ccsd_res_ms={:.1} hbar_h3_ms={:.1} (iter={:.1} lad={:.1} vert={:.1} h3={:.1}) sd_from_3_ms={:.1} r3_sd_ms={:.1} r3_33_ms={:.1} total_ms={:.1}",
             prof_acc.ccsd_res_ms,
             prof_acc.hbar_h3_ms,
+            prof_acc.ccsd_iter_ms,
+            prof_acc.ladders_ms,
+            prof_acc.vertices_ms,
+            prof_acc.h3_new_ms,
             prof_acc.sd_from_3_ms,
             prof_acc.r3_sd_ms,
             prof_acc.r3_33_ms,
