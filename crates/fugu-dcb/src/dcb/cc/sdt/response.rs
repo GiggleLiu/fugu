@@ -1043,13 +1043,31 @@ struct Df1bPlan {
     hh_x2_terms: Vec<(u32, u32, f64)>,
 }
 
-/// Precomputed GEMM block for Ladder #3 (`g_hhvo * X_2 -> ivvov_flat`).
+/// Precomputed GEMM block for Ladders #3 (`g_hhvo`) and #7 (`g_ovvv`).
 struct LadBlock {
     out_ids: Vec<u32>,
     in_ids: Vec<u32>,
-    entries: Vec<(u32, u16, u16)>,
+    entries: Vec<(u32, u32, u32)>,
     n_cols: usize,
     g_mat: Mat<f64>,
+}
+
+/// Checked `(persistent_bytes, scratch_bytes)` estimate for a `LadBlock`, accounting for
+/// `g_mat`, `entries`, index vectors, and peak forward/adjoint GEMM scratch matrices.
+pub(in crate::dcb::cc) fn lad_block_checked_bytes(
+    n_out: usize,
+    n_q: usize,
+    n_entries: usize,
+    n_cols: usize,
+) -> Option<(usize, usize)> {
+    let g_bytes = n_cols.checked_mul(n_q)?.checked_mul(size_of::<f64>())?;
+    let entry_bytes = n_entries.checked_mul(size_of::<(u32, u32, u32)>())?;
+    let out_bytes = n_out.checked_mul(size_of::<u32>())?;
+    let in_bytes = n_q.checked_mul(size_of::<u32>())?;
+    let persistent =
+        g_bytes.checked_add(entry_bytes)?.checked_add(out_bytes)?.checked_add(in_bytes)?;
+    let scratch = n_out.checked_mul(n_cols.checked_add(n_q)?)?.checked_mul(size_of::<f64>())?;
+    Some((persistent, scratch))
 }
 
 struct ActiveSdPlan {
@@ -2365,55 +2383,71 @@ impl<'a> SdtSector<'a> {
                 }
             }
         }
-        let (lad_hhvo_blocks, lad_ovvv_blocks) = if max_w_vvvv_cache_bytes > 0 {
+        let (lad_hhvo_blocks, lad_ovvv_blocks) = if max_w_vvvv_cache_bytes > cached_w_vvvv_bytes {
             let hk = hat(kf);
-            let mut rem = max_w_vvvv_cache_bytes;
-            let build_hhvo = |rem: &mut usize| -> Option<Vec<LadBlock>> {
+            let mut rem = max_w_vvvv_cache_bytes.saturating_sub(cached_w_vvvv_bytes);
+            let mut peak_scratch = 0usize;
+            let build_hhvo = |rem: &mut usize, peak_scratch: &mut usize| -> Option<Vec<LadBlock>> {
                 if proj_i.kd_list.is_empty() {
                     return Some(Vec::new());
                 }
                 let mut by_key: std::collections::BTreeMap<
                     (usize, usize),
                     (
-                        HashMap<u32, u16>,
+                        HashMap<u32, u32>,
                         Vec<u32>,
-                        HashMap<(usize, usize), u16>,
+                        HashMap<(usize, usize), u32>,
                         Vec<(usize, usize)>,
-                        Vec<(u32, u16, u16)>,
+                        Vec<(u32, u32, u32)>,
                     ),
                 > = std::collections::BTreeMap::new();
                 for (di, d_st) in self.sd.basis.doubles.iter().enumerate() {
+                    let di_u32 = u32::try_from(di).ok()?;
                     let ab_id = proj_i.ab_flat[(d_st.jp * nv + h.pos[d_st.a]) * nv + h.pos[d_st.b]];
                     if ab_id == u32::MAX {
                         continue;
                     }
                     let par_mn = (cs.orbs[d_st.i].l + cs.orbs[d_st.j].l) % 2;
                     let b = by_key.entry((d_st.jh, par_mn)).or_default();
-                    let next_r = b.1.len();
-                    let r = *b.0.entry(ab_id).or_insert_with(|| {
-                        b.1.push(ab_id);
-                        next_r as u16
-                    });
-                    let next_c = b.3.len();
-                    let c = *b.2.entry((d_st.i, d_st.j)).or_insert_with(|| {
-                        b.3.push((d_st.i, d_st.j));
-                        next_c as u16
-                    });
-                    b.4.push((di as u32, r, c));
+                    let r = match b.0.get(&ab_id) {
+                        Some(&idx) => idx,
+                        None => {
+                            let idx = u32::try_from(b.1.len()).ok()?;
+                            b.1.push(ab_id);
+                            b.0.insert(ab_id, idx);
+                            idx
+                        }
+                    };
+                    let c = match b.2.get(&(d_st.i, d_st.j)) {
+                        Some(&idx) => idx,
+                        None => {
+                            let idx = u32::try_from(b.3.len()).ok()?;
+                            b.3.push((d_st.i, d_st.j));
+                            b.2.insert((d_st.i, d_st.j), idx);
+                            idx
+                        }
+                    };
+                    b.4.push((di_u32, r, c));
                 }
                 let mut kd_by_key: HashMap<(usize, usize), Vec<(u32, usize, usize)>> =
                     HashMap::default();
                 for (kd_id, &(jkd, k, d)) in proj_i.kd_list.iter().enumerate() {
+                    let kd_u32 = u32::try_from(kd_id).ok()?;
                     let p = (cs.orbs[k].l + cs.orbs[d].l) % 2;
-                    kd_by_key.entry((jkd, p)).or_default().push((kd_id as u32, k, d));
+                    kd_by_key.entry((jkd, p)).or_default().push((kd_u32, k, d));
                 }
                 let mut blocks = Vec::new();
                 for ((jkd, par_mn), (_, out_ids, _, mn_list, entries)) in by_key {
                     let Some(kd_sub) = kd_by_key.get(&(jkd, par_mn)) else { continue };
                     let n_cols = mn_list.len();
                     let n_q = kd_sub.len();
-                    let bytes = n_cols.checked_mul(n_q)?.checked_mul(size_of::<f64>())?;
-                    *rem = rem.checked_sub(bytes)?;
+                    let (persistent, scratch) =
+                        lad_block_checked_bytes(out_ids.len(), n_q, entries.len(), n_cols)?;
+                    *rem = rem.checked_sub(persistent)?;
+                    *peak_scratch = (*peak_scratch).max(scratch);
+                    if *peak_scratch > *rem {
+                        return None;
+                    }
                     let mut g_mat = Mat::zeros(n_cols, n_q);
                     let mut in_ids = Vec::with_capacity(n_q);
                     for (q, &(kd_id, k, d)) in kd_sub.iter().enumerate() {
@@ -2430,52 +2464,67 @@ impl<'a> SdtSector<'a> {
                 }
                 Some(blocks)
             };
-            let build_ovvv = |rem: &mut usize| -> Option<Vec<LadBlock>> {
+            let build_ovvv = |rem: &mut usize, peak_scratch: &mut usize| -> Option<Vec<LadBlock>> {
                 if proj_i.cl_list.is_empty() {
                     return Some(Vec::new());
                 }
                 let mut by_key: std::collections::BTreeMap<
                     (usize, usize),
                     (
-                        HashMap<u32, u16>,
+                        HashMap<u32, u32>,
                         Vec<u32>,
-                        HashMap<(usize, usize), u16>,
+                        HashMap<(usize, usize), u32>,
                         Vec<(usize, usize)>,
-                        Vec<(u32, u16, u16)>,
+                        Vec<(u32, u32, u32)>,
                     ),
                 > = std::collections::BTreeMap::new();
                 for (di, d_st) in self.sd.basis.doubles.iter().enumerate() {
+                    let di_u32 = u32::try_from(di).ok()?;
                     let ij_id = proj_i.ij_flat[(d_st.jh * nc + h.pos[d_st.i]) * nc + h.pos[d_st.j]];
                     if ij_id == u32::MAX {
                         continue;
                     }
                     let par_ab = (cs.orbs[d_st.a].l + cs.orbs[d_st.b].l) % 2;
                     let b = by_key.entry((d_st.jp, par_ab)).or_default();
-                    let next_r = b.1.len();
-                    let r = *b.0.entry(ij_id).or_insert_with(|| {
-                        b.1.push(ij_id);
-                        next_r as u16
-                    });
-                    let next_c = b.3.len();
-                    let c = *b.2.entry((d_st.a, d_st.b)).or_insert_with(|| {
-                        b.3.push((d_st.a, d_st.b));
-                        next_c as u16
-                    });
-                    b.4.push((di as u32, r, c));
+                    let r = match b.0.get(&ij_id) {
+                        Some(&idx) => idx,
+                        None => {
+                            let idx = u32::try_from(b.1.len()).ok()?;
+                            b.1.push(ij_id);
+                            b.0.insert(ij_id, idx);
+                            idx
+                        }
+                    };
+                    let c = match b.2.get(&(d_st.a, d_st.b)) {
+                        Some(&idx) => idx,
+                        None => {
+                            let idx = u32::try_from(b.3.len()).ok()?;
+                            b.3.push((d_st.a, d_st.b));
+                            b.2.insert((d_st.a, d_st.b), idx);
+                            idx
+                        }
+                    };
+                    b.4.push((di_u32, r, c));
                 }
                 let mut cl_by_key: HashMap<(usize, usize), Vec<(u32, usize, usize)>> =
                     HashMap::default();
                 for (cl_id, &(jp, c, l)) in proj_i.cl_list.iter().enumerate() {
+                    let cl_u32 = u32::try_from(cl_id).ok()?;
                     let p = (cs.orbs[c].l + cs.orbs[l].l) % 2;
-                    cl_by_key.entry((jp, p)).or_default().push((cl_id as u32, c, l));
+                    cl_by_key.entry((jp, p)).or_default().push((cl_u32, c, l));
                 }
                 let mut blocks = Vec::new();
                 for ((jp, par_ab), (_, out_ids, _, ab_list, entries)) in by_key {
                     let Some(cl_sub) = cl_by_key.get(&(jp, par_ab)) else { continue };
                     let n_cols = ab_list.len();
                     let n_q = cl_sub.len();
-                    let bytes = n_cols.checked_mul(n_q)?.checked_mul(size_of::<f64>())?;
-                    *rem = rem.checked_sub(bytes)?;
+                    let (persistent, scratch) =
+                        lad_block_checked_bytes(out_ids.len(), n_q, entries.len(), n_cols)?;
+                    *rem = rem.checked_sub(persistent)?;
+                    *peak_scratch = (*peak_scratch).max(scratch);
+                    if *peak_scratch > *rem {
+                        return None;
+                    }
                     let mut g_mat = Mat::zeros(n_cols, n_q);
                     let mut in_ids = Vec::with_capacity(n_q);
                     for (q, &(cl_id, c_orb, l_orb)) in cl_sub.iter().enumerate() {
@@ -2492,7 +2541,12 @@ impl<'a> SdtSector<'a> {
                 }
                 Some(blocks)
             };
-            (build_hhvo(&mut rem), build_ovvv(&mut rem))
+            match build_hhvo(&mut rem, &mut peak_scratch)
+                .and_then(|hhvo| build_ovvv(&mut rem, &mut peak_scratch).map(|ovvv| (hhvo, ovvv)))
+            {
+                Some((hhvo, ovvv)) => (Some(hhvo), Some(ovvv)),
+                None => (None, None),
+            }
         } else {
             (None, None)
         };

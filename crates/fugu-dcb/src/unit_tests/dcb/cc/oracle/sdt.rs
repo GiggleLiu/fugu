@@ -3391,3 +3391,118 @@ fn test_sdt_core_field_precomp_exact_zero_scaling() {
         "CoreFieldPrecomp cached vs direct mismatch at scale={scale:.1e}: max_err={max_err:.3e}, norm={norm:.3e}"
     );
 }
+
+#[test]
+fn test_lad_block_checked_bytes_budget_and_overflow() {
+    // 65,703 rows (exceeds u16::MAX), 4 cols, 100 q, 65,703 entries.
+    let (persistent, scratch) =
+        crate::dcb::cc::sdt::lad_block_checked_bytes(65_703, 100, 65_703, 4).unwrap();
+    let expected_persistent = 4 * 100 * 8 + 65_703 * 12 + 65_703 * 4 + 100 * 4;
+    let expected_scratch = 65_703 * (4 + 100) * 8;
+    assert_eq!(persistent, expected_persistent);
+    assert_eq!(scratch, expected_scratch);
+    assert!(scratch > 50 * 1024 * 1024);
+    assert!(crate::dcb::cc::sdt::lad_block_checked_bytes(usize::MAX, 2, 1, 1).is_none());
+}
+
+fn small_na_4e_fixture() -> (CoulombSpace, crate::dcb::cc::sdt::CcsdtCore) {
+    let mut dcb = DcbConfig::coulomb_only(11, Some(23), 1);
+    dcb.l_max = 1;
+    dcb.n_spans = 14;
+    dcb.r_max = 20.0;
+    dcb.order_k = 6;
+    dcb.n_gauss = 8;
+    let mut df = DiracFockAtom::solve(dcb);
+    assert!(df.scf_converged);
+    df.core_orbitals.retain(|o| (o.n == 2 && o.l == 0) || (o.n == 2 && o.kappa == -2));
+    let lcc = LccsdConfig {
+        l_max: 1,
+        k_max: 3,
+        n_virt_per_kappa: 1,
+        core_min_energy_au: None,
+        tol: 1e-13,
+        max_iters: 180,
+        kernel_rank_tol: 1e-13,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let ccsdt = solve_ccsdt_core(&cs, &lcc, 1).unwrap();
+    assert!(ccsdt.is_converged());
+    (cs, ccsdt)
+}
+
+#[test]
+#[should_panic(expected = "duplicate active core orbital")]
+fn test_vertices_new_active_rejects_duplicate_core() {
+    let (cs, ccsdt) = small_na_4e_fixture();
+    assert!(cs.core_indices.len() >= 2);
+    let dup = [cs.core_indices[0], cs.core_indices[0]];
+    let ladders = std::sync::Arc::new(crate::dcb::cc::ladders::Ladders::new(&cs, &ccsdt.ccsd));
+    let _ = crate::dcb::cc::mixed::Vertices::new_active(
+        &cs,
+        &ccsdt.ccsd,
+        ladders,
+        &dup,
+        &cs.virt_indices,
+    );
+}
+
+#[test]
+fn test_vertices_new_active_one_sided_projection_matches_full() {
+    let (cs, ccsdt) = small_na_4e_fixture();
+    assert!(cs.core_indices.len() >= 2 && cs.virt_indices.len() >= 2);
+    let ladders = std::sync::Arc::new(crate::dcb::cc::ladders::Ladders::new(&cs, &ccsdt.ccsd));
+    let full = crate::dcb::cc::mixed::Vertices::new_active(
+        &cs,
+        &ccsdt.ccsd,
+        ladders.clone(),
+        &cs.core_indices,
+        &cs.virt_indices,
+    );
+    let sub_c = &cs.core_indices[..cs.core_indices.len() - 1];
+    let sub_v = &cs.virt_indices[..cs.virt_indices.len() - 1];
+    let proj_c = crate::dcb::cc::mixed::Vertices::new_active(
+        &cs,
+        &ccsdt.ccsd,
+        ladders.clone(),
+        sub_c,
+        &cs.virt_indices,
+    );
+    let proj_v = crate::dcb::cc::mixed::Vertices::new_active(
+        &cs,
+        &ccsdt.ccsd,
+        ladders,
+        &cs.core_indices,
+        sub_v,
+    );
+    let (c0, v0) = (sub_c[0], sub_v[0]);
+    let mut checked = 0usize;
+    for rank in 0..=cs.k_max {
+        if rank % 2 == 0
+            && (cs.orbs[c0].l + cs.orbs[v0].l) % 2 == 0
+            && crate::cc::tensor::triangle(cs.orbs[c0].j, cs.orbs[v0].j, rank as f64)
+            && crate::cc::tensor::triangle(cs.orbs[v0].j, cs.orbs[v0].j, rank as f64)
+            && crate::cc::tensor::triangle(cs.orbs[c0].j, cs.orbs[c0].j, rank as f64)
+        {
+            let f = full.excite_holes(rank, v0, c0, c0, c0);
+            let p = proj_c.excite_holes(rank, v0, c0, c0, c0);
+            assert!((f - p).abs() < 1e-13, "proj_c mismatch at rank {rank}: {f} vs {p}");
+            let (fv, fo) = full.attachment(rank, v0, v0, c0, v0);
+            let (pv, po) = proj_v.attachment(rank, v0, v0, c0, v0);
+            assert!((fv - pv).abs() < 1e-13 && (fo - po).abs() < 1e-13);
+            checked += 1;
+        }
+    }
+    assert!(checked > 0, "expected at least one rank matching (c0, v0)");
+}
+
+#[test]
+fn test_ea_sdt_solve_right_rejects_wrong_seed_len() {
+    let (cs, ccsdt) = small_na_4e_fixture();
+    let ea_s = EaSdtHamiltonian::new(&ccsdt, &cs, -1).unwrap();
+    let bad_seed = ea_s.ea_sd.solve_right(1, 1e-6).unwrap().pop().unwrap();
+    let mut wrong = bad_seed;
+    wrong.right.pop();
+    let err = ea_s.solve_right_with_right_seeds(1, 1e-9, &[wrong]).unwrap_err();
+    assert!(err.to_string().contains("does not match SD dim"), "unexpected error: {err}");
+}

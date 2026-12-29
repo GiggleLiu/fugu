@@ -138,11 +138,10 @@ impl LowRung {
                         }
                         let mut sd_solved = sector.ea_sd.solve_right(1, 1e-6)?;
                         let Some(sd_seed) = sd_solved.pop() else { continue };
-                        let mut solved =
-                            sector.solve_right_with_right_seeds(1, 1e-9, &[sd_seed])?;
+                        let mut solved = sector.solve_with_right_seeds(1, 1e-9, &[sd_seed])?;
                         let Some(root) = solved.pop() else { continue };
                         if root.energy < 0.0 {
-                            let label = sector.dominant_label_from_right(&root.right);
+                            let label = sector.dominant_label(&root);
                             states.insert(label, (-root.energy, None));
                         }
                     }

@@ -1212,32 +1212,17 @@ fn apply_vh_x1_r2(
             let vc_slot = &cache.vc_slot;
             let vc_len = &cache.vc_len;
             let x_len = cache.j2_max + 1;
-            let mut r_mats: Vec<Option<Mat<f64>>> = (0..x_len * 2).map(|_| None).collect();
-            for r in &r_rows {
-                let legs = pair_legs(r.a, r.b, r.jp, r.w, js);
-                let cnt = pair_leg_count(r.a, r.b);
-                let (jrf, jn) = (r.jp as f64, js[r.i]);
-                let np = pos[r.i];
-                let pn = par[r.i] as usize;
-                for &(ap, bp, rw) in &legs[..cnt] {
-                    let (jap, jbp) = (js[ap], js[bp]);
-                    let par_an = (par[ap] as usize) ^ pn;
-                    let an_row = vc_slot[pos[ap] * nc + np];
-                    let bp_col = pos[bp];
-                    let x_lo = (jap - jn).abs().round() as usize;
-                    let x_hi = (jap + jn).round() as usize;
-                    let ph_r = phase(jap + jbp - jrf);
-                    for x in x_lo..=x_hi.min(cache.j2_max) {
-                        let xf = x as f64;
-                        let c = ph_r * phase(jap + jn - xf) * ang.f6(jbp, jap, jn, jk, jrf, xf);
-                        if c != 0.0 {
-                            let rm = r_mats[x * 2 + par_an]
-                                .get_or_insert_with(|| Mat::zeros(vc_len[par_an], nv));
-                            rm[(an_row, bp_col)] += rw * c;
-                        }
-                    }
-                }
-            }
+            let im_len = nc * nc;
+            let max_vc_len = vc_len[0].max(vc_len[1]);
+            // Bound dense `(r_mats, v_mats, vr_by_x)` scratch across angular ranks.
+            const VH1_BATCH_BYTES: usize = 32 * 1024 * 1024;
+            let per_x_bytes = max_vc_len
+                .saturating_mul(nv.saturating_add(im_len))
+                .saturating_mul(2)
+                .saturating_add(im_len.saturating_mul(nv))
+                .saturating_mul(std::mem::size_of::<f64>());
+            let x_batch = (VH1_BATCH_BYTES / per_x_bytes.max(1)).max(1).min(x_len.max(1));
+
             let mut x1_by_e: Vec<Vec<(usize, f64, usize)>> = vec![Vec::new(); nv];
             let mut m_used = vec![false; nc];
             for e_pos in 0..nv {
@@ -1259,93 +1244,135 @@ fn apply_vh_x1_r2(
                     }
                 }
             }
-            let mut v_mats: Vec<Option<Mat<f64>>> = (0..x_len * 2).map(|_| None).collect();
-            let im_len = nc * nc;
-            for vh in &cache.vh {
-                let (k0, k1, p, ap_orb, i_orb) =
-                    (vh.a as usize, vh.b as usize, vh.p as usize, vh.k as usize, vh.d as usize);
-                let (pf, jap, ji) = (p as f64, js[ap_orb], js[i_orb]);
-                let (ip_base, ap_base, p_ap) =
-                    (pos[i_orb] * nc, pos[ap_orb] * nc, par[ap_orb] as usize);
-                let legs = pair_legs(k0, k1, p, vh.w, js);
-                let cnt = pair_leg_count(k0, k1);
-                for &(m_orb, n_orb, vw) in &legs[..cnt] {
-                    let mp = pos[m_orb];
-                    if !m_used[mp] {
-                        continue;
-                    }
-                    let (jm, jn) = (js[m_orb], js[n_orb]);
-                    let np = pos[n_orb];
-                    let par_an = p_ap ^ (par[n_orb] as usize);
-                    let im_row = ip_base + mp;
-                    let an_col = vc_slot[ap_base + np];
-                    let x_lo = (jap - jn).abs().round() as usize;
-                    let x_hi = (jap + jn).round() as usize;
-                    for x in x_lo..=x_hi.min(cache.j2_max) {
-                        if r_mats[x * 2 + par_an].is_none() {
+
+            let mut x_start = 0;
+            while x_start < x_len {
+                let x_end = (x_start + x_batch).min(x_len);
+                let b_len = x_end - x_start;
+                let mut r_mats: Vec<Option<Mat<f64>>> = (0..b_len * 2).map(|_| None).collect();
+                for r in &r_rows {
+                    let legs = pair_legs(r.a, r.b, r.jp, r.w, js);
+                    let cnt = pair_leg_count(r.a, r.b);
+                    let (jrf, jn) = (r.jp as f64, js[r.i]);
+                    let np = pos[r.i];
+                    let pn = par[r.i] as usize;
+                    for &(ap, bp, rw) in &legs[..cnt] {
+                        let (jap, jbp) = (js[ap], js[bp]);
+                        let x_lo = ((jap - jn).abs().round() as usize).max(x_start);
+                        let x_hi = ((jap + jn).round() as usize).min(x_end - 1);
+                        if x_lo > x_hi {
                             continue;
                         }
-                        let c = ang.f6(jm, jn, jap, ji, pf, x as f64);
-                        if c != 0.0 {
-                            let vm = v_mats[x * 2 + par_an]
-                                .get_or_insert_with(|| Mat::zeros(im_len, vc_len[par_an]));
-                            vm[(im_row, an_col)] += vw * c;
-                        }
-                    }
-                }
-            }
-            let mut vr_by_x: Vec<Option<Mat<f64>>> = (0..x_len).map(|_| None).collect();
-            for x in 0..x_len {
-                for par_an in 0..2 {
-                    let idx = x * 2 + par_an;
-                    if let (Some(vm), Some(rm)) = (v_mats[idx].take(), r_mats[idx].take()) {
-                        let prod = matmul(&vm, &rm);
-                        match &mut vr_by_x[x] {
-                            Some(dst) => {
-                                for r in 0..im_len {
-                                    for c in 0..nv {
-                                        dst[(r, c)] += prod[(r, c)];
-                                    }
-                                }
+                        let par_an = (par[ap] as usize) ^ pn;
+                        let an_row = vc_slot[pos[ap] * nc + np];
+                        let bp_col = pos[bp];
+                        let ph_r = phase(jap + jbp - jrf);
+                        for x in x_lo..=x_hi {
+                            let xf = x as f64;
+                            let c = ph_r * phase(jap + jn - xf) * ang.f6(jbp, jap, jn, jk, jrf, xf);
+                            if c != 0.0 {
+                                let rm = r_mats[(x - x_start) * 2 + par_an]
+                                    .get_or_insert_with(|| Mat::zeros(vc_len[par_an], nv));
+                                rm[(an_row, bp_col)] += rw * c;
                             }
-                            slot @ None => *slot = Some(prod),
                         }
                     }
                 }
-            }
-            for l in &l_rows {
-                let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
-                let cnt = pair_leg_count(l.a, l.b);
-                let (jl, ji) = (l.jp as f64, js[l.i]);
-                let ip_base = pos[l.i] * nc;
-                let h_pref = -hat(jl) * hat(ji) * hat(kf) * hat(jk);
-                for &(e_orb, bp_orb, lw) in &legs[..cnt] {
-                    let e_list = &x1_by_e[pos[e_orb]];
-                    if e_list.is_empty() {
-                        continue;
-                    }
-                    let (je, jbp) = (js[e_orb], js[bp_orb]);
-                    let bp_col = pos[bp_orb];
-                    let x_lo = (jbp - jk).abs().round() as usize;
-                    let x_hi = (jbp + jk).round() as usize;
-                    for x in x_lo..=x_hi.min(cache.j2_max) {
-                        let Some(vrm) = &vr_by_x[x] else { continue };
-                        let xf = x as f64;
-                        for &(m_pos, xv, x_slot) in e_list {
-                            let vrv = vrm[(ip_base + m_pos, bp_col)];
-                            if vrv == 0.0 {
+                let mut v_mats: Vec<Option<Mat<f64>>> = (0..b_len * 2).map(|_| None).collect();
+                for vh in &cache.vh {
+                    let (k0, k1, p, ap_orb, i_orb) =
+                        (vh.a as usize, vh.b as usize, vh.p as usize, vh.k as usize, vh.d as usize);
+                    let (pf, jap, ji) = (p as f64, js[ap_orb], js[i_orb]);
+                    let (ip_base, ap_base, p_ap) =
+                        (pos[i_orb] * nc, pos[ap_orb] * nc, par[ap_orb] as usize);
+                    let legs = pair_legs(k0, k1, p, vh.w, js);
+                    let cnt = pair_leg_count(k0, k1);
+                    for &(m_orb, n_orb, vw) in &legs[..cnt] {
+                        let mp = pos[m_orb];
+                        if !m_used[mp] {
+                            continue;
+                        }
+                        let (jm, jn) = (js[m_orb], js[n_orb]);
+                        let x_lo = ((jap - jn).abs().round() as usize).max(x_start);
+                        let x_hi = ((jap + jn).round() as usize).min(x_end - 1);
+                        if x_lo > x_hi {
+                            continue;
+                        }
+                        let np = pos[n_orb];
+                        let par_an = p_ap ^ (par[n_orb] as usize);
+                        let im_row = ip_base + mp;
+                        let an_col = vc_slot[ap_base + np];
+                        for x in x_lo..=x_hi {
+                            let local = (x - x_start) * 2 + par_an;
+                            if r_mats[local].is_none() {
                                 continue;
                             }
-                            let jm = js[cache.core_orbs[m_pos]];
-                            let c = h_pref * ang.w9(je, jbp, jl, jm, xf, ji, kf, jk, jb);
-                            if out == LEFT {
-                                result[l.index] += lw * xv * vrv * c;
-                            } else {
-                                result[x_slot] += lw * vrv * c;
+                            let c = ang.f6(jm, jn, jap, ji, pf, x as f64);
+                            if c != 0.0 {
+                                let vm = v_mats[local]
+                                    .get_or_insert_with(|| Mat::zeros(im_len, vc_len[par_an]));
+                                vm[(im_row, an_col)] += vw * c;
                             }
                         }
                     }
                 }
+                let mut vr_by_x: Vec<Option<Mat<f64>>> = (0..b_len).map(|_| None).collect();
+                for lx in 0..b_len {
+                    for par_an in 0..2 {
+                        let idx = lx * 2 + par_an;
+                        if let (Some(vm), Some(rm)) = (v_mats[idx].take(), r_mats[idx].take()) {
+                            let prod = matmul(&vm, &rm);
+                            match &mut vr_by_x[lx] {
+                                Some(dst) => {
+                                    for r in 0..im_len {
+                                        for c in 0..nv {
+                                            dst[(r, c)] += prod[(r, c)];
+                                        }
+                                    }
+                                }
+                                slot @ None => *slot = Some(prod),
+                            }
+                        }
+                    }
+                }
+                for l in &l_rows {
+                    let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
+                    let cnt = pair_leg_count(l.a, l.b);
+                    let (jl, ji) = (l.jp as f64, js[l.i]);
+                    let ip_base = pos[l.i] * nc;
+                    let h_pref = -hat(jl) * hat(ji) * hat(kf) * hat(jk);
+                    for &(e_orb, bp_orb, lw) in &legs[..cnt] {
+                        let e_list = &x1_by_e[pos[e_orb]];
+                        if e_list.is_empty() {
+                            continue;
+                        }
+                        let (je, jbp) = (js[e_orb], js[bp_orb]);
+                        let x_lo = ((jbp - jk).abs().round() as usize).max(x_start);
+                        let x_hi = ((jbp + jk).round() as usize).min(x_end - 1);
+                        if x_lo > x_hi {
+                            continue;
+                        }
+                        let bp_col = pos[bp_orb];
+                        for x in x_lo..=x_hi {
+                            let Some(vrm) = &vr_by_x[x - x_start] else { continue };
+                            let xf = x as f64;
+                            for &(m_pos, xv, x_slot) in e_list {
+                                let vrv = vrm[(ip_base + m_pos, bp_col)];
+                                if vrv == 0.0 {
+                                    continue;
+                                }
+                                let jm = js[cache.core_orbs[m_pos]];
+                                let c = h_pref * ang.w9(je, jbp, jl, jm, xf, ji, kf, jk, jb);
+                                if out == LEFT {
+                                    result[l.index] += lw * xv * vrv * c;
+                                } else {
+                                    result[x_slot] += lw * vrv * c;
+                                }
+                            }
+                        }
+                    }
+                }
+                x_start = x_end;
             }
         }
         RIGHT => {

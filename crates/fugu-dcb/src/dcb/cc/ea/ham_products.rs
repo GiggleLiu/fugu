@@ -492,7 +492,33 @@ impl EaHProduct {
         #[cfg(not(target_arch = "wasm32"))]
         let raw: Vec<(usize, f64, Vec<f64>)> = {
             use rayon::prelude::*;
-            h.diagrams.par_iter().filter_map(eval_diag).collect()
+            let (heavy, light): (Vec<_>, Vec<_>) = h
+                .diagrams
+                .iter()
+                .partition(|d| matches!(d.vertex, Vertex::Replace(_) | Vertex::Scalar(1)));
+            let mut out_raw: Vec<(usize, f64, Vec<f64>)> =
+                light.into_par_iter().filter_map(eval_diag).collect();
+            // Cap concurrent memory-intensive diagrams (`Replace`, quadruples) at 2 regardless of core count.
+            for pair in heavy.chunks(2) {
+                match pair {
+                    [a, b] => {
+                        let (ra, rb) = rayon::join(|| eval_diag(a), || eval_diag(b));
+                        if let Some(v) = ra {
+                            out_raw.push(v);
+                        }
+                        if let Some(v) = rb {
+                            out_raw.push(v);
+                        }
+                    }
+                    [a] => {
+                        if let Some(v) = eval_diag(a) {
+                            out_raw.push(v);
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+            }
+            out_raw
         };
         #[cfg(target_arch = "wasm32")]
         let raw: Vec<(usize, f64, Vec<f64>)> = h.diagrams.iter().filter_map(eval_diag).collect();

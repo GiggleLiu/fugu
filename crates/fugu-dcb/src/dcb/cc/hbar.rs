@@ -72,7 +72,6 @@ impl<'a> RadialHBar<'a> {
         (Self { cs, core, pos, ladders, mixed, key: key.finish() }, lad_ms, vert_ms)
     }
 
-    #[allow(dead_code)]
     pub(super) fn new_timed(cs: &'a CoulombSpace, core: &'a CcsdCore) -> (Self, f64, f64) {
         Self::new_active_timed(cs, core, &cs.core_indices, &cs.virt_indices)
     }

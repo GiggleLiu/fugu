@@ -19,7 +19,6 @@ use crate::dcb::cc::solver;
 #[derive(Clone, Debug)]
 pub(crate) struct EaSdtRightRoot {
     pub(crate) energy: f64,
-    pub(crate) right: Vec<f64>,
     #[allow(dead_code)]
     pub(crate) right_residual: f64,
 }
@@ -173,16 +172,6 @@ impl<'a> EaSdtHamiltonian<'a> {
     pub(crate) fn dominant_label(&self, root: &EaSdtRoot) -> String {
         let nsd = self.sd_dim();
         self.ea_sd.dominant_label_with_weight(self.singles_weight(root), &root.right[..nsd])
-    }
-
-    /// Label a right-only eigenstate using its right `1p` norm fraction on the `SD` block.
-    pub(crate) fn dominant_label_from_right(&self, right: &[f64]) -> String {
-        let n1 = self.ea_sd.singles.len();
-        let nsd = self.sd_dim();
-        let r1_sq: f64 = right[..n1].iter().map(|r| r * r).sum();
-        let r_sq: f64 = right.iter().map(|r| r * r).sum();
-        let sw = if r_sq > 0.0 { r1_sq / r_sq } else { 0.0 };
-        self.ea_sd.dominant_label_with_weight(sw, &right[..nsd])
     }
 
     pub(crate) fn apply(&self, x: &[f64]) -> Vec<f64> {
@@ -456,7 +445,7 @@ impl<'a> EaSdtHamiltonian<'a> {
                 "EA-CCSDT right residual {rres:e} at {} Ha",
                 r.omega
             );
-            out.push(EaSdtRightRoot { energy: r.omega, right: rv, right_residual: rres });
+            out.push(EaSdtRightRoot { energy: r.omega, right_residual: rres });
         }
         Ok(out)
     }
@@ -475,6 +464,11 @@ impl<'a> EaSdtHamiltonian<'a> {
         let t_seed = Instant::now();
         let mut r_guesses = Vec::new();
         for &(seed_right, seed_energy) in sd_seeds.iter().take(nroots) {
+            ensure!(
+                seed_right.len() == nsd,
+                "EA-CCSDT seed length {} does not match SD dim {nsd}",
+                seed_right.len()
+            );
             let mut rv = vec![0.0; dim];
             rv[..nsd].copy_from_slice(seed_right);
             if !self.t3_basis.is_empty() {

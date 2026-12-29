@@ -719,7 +719,7 @@ pub(in crate::dcb::cc) struct Hbar3<'a> {
 
 impl<'a> Hbar3<'a> {
     pub(in crate::dcb::cc) fn new(hbar: Arc<RadialHBar<'a>>, active: &ActiveTriplesSpace) -> Self {
-        Self::build_with_options(hbar, active, true, false)
+        Self::build_with_options(hbar, active, false)
     }
 
     /// Lightweight `Hbar3` for closed-shell `CCSDT` core iterations: keeps `virtual_matrices`
@@ -729,20 +729,17 @@ impl<'a> Hbar3<'a> {
         hbar: Arc<RadialHBar<'a>>,
         active: &ActiveTriplesSpace,
     ) -> Self {
-        Self::build_with_options(hbar, active, true, true)
+        Self::build_with_options(hbar, active, true)
     }
 
     fn build_with_options(
         hbar: Arc<RadialHBar<'a>>,
         active: &ActiveTriplesSpace,
-        prepare_vv: bool,
         restrict_w3_virt: bool,
     ) -> Self {
         let cs = hbar.cs;
-        // Prepare `W_vvvv + F_vv(1) + F_vv(2)` matrices when requested and within budget.
-        if prepare_vv {
-            hbar.ladders.prepare_virtual_matrices();
-        }
+        // Prepare `W_vvvv + F_vv(1) + F_vv(2)` matrices when within budget.
+        hbar.ladders.prepare_virtual_matrices();
         let w3_virts: &[usize] =
             if restrict_w3_virt { &active.active_virt_ids } else { &cs.virt_indices };
 
