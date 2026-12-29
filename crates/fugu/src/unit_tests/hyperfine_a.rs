@@ -35,17 +35,52 @@ fn test_divalent_hyperfine_sector_9be_invariants_and_json_cache_round_trip() {
         radius,
         DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
     );
-    let (table, complete) =
-        solve_divalent_hyperfine_sector(cfg.clone(), 2, 3, 3, 1, 1, 8, nuc.spin.value, mu, q)
-            .unwrap();
+    let mag_model = SingleParticleShell::from_nuclear_data(
+        &cfg.nuclear,
+        nuc.z,
+        nuc.a,
+        nuc.spin.value,
+        &nuc.parity,
+        mu,
+    );
+    assert!(matches!(
+        mag_model,
+        NuclearMagnetizationModel::SingleParticleShell { l_nuc: 1, aligned: true, .. }
+    ));
+    let (table, complete) = solve_divalent_hyperfine_sector(
+        cfg.clone(),
+        2,
+        3,
+        3,
+        1,
+        1,
+        8,
+        nuc.spin.value,
+        mu,
+        q,
+        mag_model,
+    )
+    .unwrap();
     assert!(complete, "9Be J=1 odd sector must resolve completely");
 
     // Adaptive root search must step past 2p^2 3P1 in 9Be J=1 even to resolve both 3S1 and 3D1.
     let mut cfg_d = cfg;
     cfg_d.r_max = 35.0;
     cfg_d.n_spans = 24;
-    let (even_j1, even_j1_complete) =
-        solve_divalent_hyperfine_sector(cfg_d, 2, 4, 3, 1, 0, 8, nuc.spin.value, mu, q).unwrap();
+    let (even_j1, even_j1_complete) = solve_divalent_hyperfine_sector(
+        cfg_d,
+        2,
+        4,
+        3,
+        1,
+        0,
+        8,
+        nuc.spin.value,
+        mu,
+        q,
+        mag_model,
+    )
+    .unwrap();
     assert!(even_j1_complete, "9Be J=1 even sector must resolve completely");
     assert!(find_divalent_entry(&even_j1, 0, 1).is_some(), "9Be 3_3S1 must resolve");
     assert!(find_divalent_entry(&even_j1, 2, 1).is_some(), "9Be 3_3D1 must resolve past 2p^2 3P1");
@@ -195,8 +230,34 @@ fn test_hyperfine_scales_cavity_for_excited_hydrogen_and_warns_near_ceiling() {
 #[test]
 fn test_missing_quadrupole_moment_reports_reason_on_7be_ion() {
     let out = hyperfine_a_with_cache("7Be+", "2P3/2", None).unwrap();
+    assert_eq!(out.methods, vec![Method::EaEomCcsdt, Method::EaCcsdtResponse]);
     assert!(out.b_mhz.is_none());
     assert_eq!(out.b_reason.as_deref(), Some("no evaluated nuclear quadrupole moment Q_barn"));
+}
+
+#[test]
+fn test_single_particle_shell_conversion_and_7li_nuclear_data() {
+    let (nuc, _) = NuclearData::for_species("7Li").unwrap();
+    let r_fm = nuc.r_rms_fm.as_ref().unwrap().value;
+    let mu = nuc.mu_n.as_ref().unwrap().value;
+    let nuclear = NuclearModel::fermi_with_diffuseness(
+        nuc.z,
+        r_fm,
+        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
+    );
+    let dcb_model = SingleParticleShell::from_nuclear_data(
+        &nuclear,
+        nuc.z,
+        nuc.a,
+        nuc.spin.value,
+        &nuc.parity,
+        mu,
+    );
+    let api_model: HyperfineMagnetizationModel = dcb_model.into();
+    assert!(matches!(
+        api_model,
+        HyperfineMagnetizationModel::SingleParticleShell { l_nuc: 1, aligned: true, .. }
+    ));
 }
 
 #[test]

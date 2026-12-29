@@ -7,7 +7,7 @@ pub(crate) use ccsd::{reduced_e2_hfs_on_orbs, reduced_m1_on_orbs};
 pub(super) use operator::m1_angular;
 pub use operator::{
     a_mhz, b_mhz, e2_hfs_angular, reduced_e2_hfs, reduced_m1, NuclearMagnetizationModel,
-    NuclearQuadrupoleModel, UniformBall,
+    NuclearQuadrupoleModel, SingleParticleShell, UniformBall,
 };
 
 use super::bspline::DiracSpinor;
