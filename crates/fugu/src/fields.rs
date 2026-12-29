@@ -509,9 +509,9 @@ pub fn compute_zeeman_map(
         }
     }
 
-    let gj0 = lande_gj(l0, j0);
     let j2 = (2.0 * j0).round() as i32;
     let Some(target_idx) = target_idx else {
+        let gj0 = lande_gj(l0, j0);
         let n_pts = steps.max(2);
         let points = (0..n_pts)
             .map(|s| {
@@ -538,6 +538,20 @@ pub fn compute_zeeman_map(
         };
     };
 
+    #[cfg(all(feature = "dcb", not(target_arch = "wasm32")))]
+    let (gj0, gj_methods) = match crate::dcb::ea_properties::resolve_ea_gj(
+        &atom.data,
+        n0,
+        l0,
+        j0,
+        atom.cache_dir(),
+    ) {
+        Ok(Some((gj, methods))) => (gj, methods),
+        Ok(None) | Err(_) => (lande_gj(l0, j0), vec![Method::AngularAlgebra]),
+    };
+    #[cfg(not(all(feature = "dcb", not(target_arch = "wasm32"))))]
+    let (gj0, gj_methods) = (lande_gj(l0, j0), vec![Method::AngularAlgebra]);
+
     let dim = basis.len();
     let e0 = basis[target_idx].3;
     let ad = atom.data.alpha_d_core_au.value;
@@ -563,7 +577,6 @@ pub fn compute_zeeman_map(
         }
     }
 
-    let gj0 = lande_gj(l0, j0);
     let n_pts = steps.max(2);
     let mut points = Vec::with_capacity(n_pts);
 
@@ -574,7 +587,8 @@ pub fn compute_zeeman_map(
 
         let mut h = Scale(b_au * b_au) * &dia_mat;
         for (i, &(_, l, j, e_au, _)) in basis.iter().enumerate() {
-            let lin_au = 0.5 * lande_gj(l, j) * mj * b_au;
+            let gj = if i == target_idx { gj0 } else { lande_gj(l, j) };
+            let lin_au = 0.5 * gj * mj * b_au;
             h[(i, i)] += (e_au - e0) + lin_au;
         }
         let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
@@ -598,13 +612,14 @@ pub fn compute_zeeman_map(
         });
     }
 
-    let j2 = (2.0 * j0).round() as i32;
+    let mut methods =
+        Method::combine(&energy_methods, &[Method::CoulombRadial, Method::FieldDiagonalisation]);
+    if gj_methods.iter().any(|m| matches!(m, Method::EaEomCcsd | Method::EaCcsdResponse)) {
+        Method::extend(&mut methods, gj_methods.iter().copied());
+    }
     ZeemanResult {
-        methods: Method::combine(
-            &energy_methods,
-            &[Method::CoulombRadial, Method::FieldDiagonalisation],
-        ),
-        field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
+        methods,
+        field_methods: [("lande_gj".into(), gj_methods)].into(),
         species: atom.data.species.clone(),
         state: format!("{}{}{}/2", n0, l_letter(l0), j2),
         mj,
@@ -1488,3 +1503,7 @@ pub fn compute_breit_rabi(
         points,
     })
 }
+
+#[cfg(test)]
+#[path = "unit_tests/fields.rs"]
+mod tests;

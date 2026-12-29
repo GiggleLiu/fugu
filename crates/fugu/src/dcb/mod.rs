@@ -3,4 +3,6 @@
 
 pub use fugu_dcb::*;
 
+#[cfg(not(target_arch = "wasm32"))]
+pub mod ea_properties;
 pub mod isotope_shift;
