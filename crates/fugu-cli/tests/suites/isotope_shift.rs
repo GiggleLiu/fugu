@@ -98,6 +98,39 @@ fn transition(args: &[&str]) -> Value {
 }
 
 #[test]
+fn test_transition_sr_core_isolated_core_holdout_uses_sr_plus() {
+    let held = "sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026";
+    let derived = "sr84+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026";
+    let holdout = format!("{held},{derived}");
+    let result = transition(&[
+        "84Sr",
+        "Sr+ core 5s1/2 nl",
+        "Sr+ core 5p1/2 nl",
+        "--isotope-reference",
+        "88",
+        "--isotope-shift-only",
+        "--holdout",
+        &holdout,
+    ]);
+    let shift = result["isotope_shift_mhz"]
+        .as_f64()
+        .expect("Sr+ core 84-88 holdout must return a finite prediction");
+    let used = result["isotope_shift_rows"].as_array().unwrap();
+    // Neither the held-out core row, any Sr+ 5S1/2-5P1/2 (84, 88) row, nor the derived S-D3/2 row may remain.
+    assert!(!used.contains(&json!(held)), "held-out core row leaked: {used:?}");
+    assert!(
+        !used.contains(&json!("sr84+.isotope_shift.5s_2s1_2-5p_2p1_2.palmes2026")),
+        "same-group Sr+ 5S1/2-5P1/2 84-88 row leaked: {used:?}"
+    );
+    assert!(!used.contains(&json!(derived)), "derived S-D3/2 row leaked: {used:?}");
+    // Odahara & Haze (2026) measured -387(6) MHz; independent measured Sr+ loop predicts ~-377.0 MHz.
+    assert!((shift - (-377.0)).abs() < 2.0, "unexpected shift {shift}");
+    // Joint Sr+Sr+ Birge ratio (~3.38) replaces stale neutral-only Birge ratio (5.70).
+    let scale = result["isotope_shift_sigma_scale"].as_f64().unwrap();
+    assert!(scale > 3.0 && scale < 4.0, "expected joint Birge ratio ~3.38, got {scale}");
+}
+
+#[test]
 fn test_transition_isotope_shift_holdout_excludes_measurement_group() {
     let held = "sr86.isotope_shift.5s2_1s0-5s5p_3p1";
     let full = transition(&["86Sr", "5_1S0", "5_3P1", "--isotope-shift-only"]);

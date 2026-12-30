@@ -819,21 +819,35 @@
           },
           "P1/2": {
             "source": "measured",
-            "convention": "iterative_n_star",
+            "convention": "fixed_n_minus_delta0",
             "sigma_mu": 5e-06,
-            "n_min": 8,
+            "n_min": 4,
             "threshold_cm": 35009.813971,
-            "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
-            "threshold_unc_cm": 2.2e-06
+            "citation": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+            "threshold_unc_cm": 2.22e-06,
+            "n_max": 100,
+            "fit_threshold": {
+              "value": 35009.813971,
+              "uncertainty": 2.22e-06,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.ionization_energy.4s1_2.peper2019"
+            }
           },
           "P3/2": {
             "source": "measured",
-            "convention": "iterative_n_star",
+            "convention": "fixed_n_minus_delta0",
             "sigma_mu": 5e-06,
-            "n_min": 8,
+            "n_min": 4,
             "threshold_cm": 35009.813971,
-            "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
-            "threshold_unc_cm": 2.2e-06
+            "citation": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+            "threshold_unc_cm": 2.22e-06,
+            "n_max": 100,
+            "fit_threshold": {
+              "value": 35009.813971,
+              "uncertainty": 2.22e-06,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.ionization_energy.4s1_2.peper2019"
+            }
           },
           "S1/2": {
             "source": "measured",
@@ -852,14 +866,56 @@
             0.0759
           ],
           "P1/2": [
-            1.713892,
-            0.233294,
-            0.16137
+            {
+              "value": 1.71392626,
+              "uncertainty": 9e-08,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.quantum_defect.p1_2.delta0.peper2019"
+            },
+            {
+              "value": 0.23114,
+              "uncertainty": 4e-05,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.quantum_defect.p1_2.delta2.peper2019"
+            },
+            {
+              "value": 0.1948,
+              "uncertainty": 0.0006,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.quantum_defect.p1_2.delta4.peper2019"
+            },
+            {
+              "value": 0.3683,
+              "uncertainty": 0.0023,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.quantum_defect.p1_2.delta6.peper2019"
+            }
           ],
           "P3/2": [
-            1.710848,
-            0.235437,
-            0.11551
+            {
+              "value": 1.71087854,
+              "uncertainty": 8e-08,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.quantum_defect.p3_2.delta0.peper2019"
+            },
+            {
+              "value": 0.23233,
+              "uncertainty": 4e-05,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.quantum_defect.p3_2.delta2.peper2019"
+            },
+            {
+              "value": 0.1961,
+              "uncertainty": 0.0006,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.quantum_defect.p3_2.delta4.peper2019"
+            },
+            {
+              "value": 0.3716,
+              "uncertainty": 0.0022,
+              "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+              "row": "k39.quantum_defect.p3_2.delta6.peper2019"
+            }
           ],
           "D3/2": [
             0.27697,
@@ -2778,7 +2834,12 @@
             "source": "E. J. Salumbides, V. Maslinskas, I. M. Dildar, A. L. Wolf, E.-J. van Duijn, K. S. E. Eikema, W. Ubachs, Phys. Rev. A 83, 012502 (2011)",
             "row": "ca40.transition_frequency.1s0-1p1.salumbides2011"
           },
-          "5_3S1": 31539.495,
+          "5_3S1": {
+            "value": 31539.503445651586,
+            "uncertainty": 1.8679589365525093e-06,
+            "source": "G. Wilpers et al., Metrologia 44, 146 (2007) 4s2 1S0-4s4p 3P1 plus J. E. Stalnaker, Y. Le Coq, T. M. Fortier, S. A. Diddams, C. W. Oates, L. Hollberg, Phys. Rev. A 75, 040502(R) (2007), arXiv:physics/0701187v1 4s4p 3P1-4s5s 3S1 (489 544 285 713(56) kHz)",
+            "row": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007"
+          },
           "5_1S0": 33317.264
         },
         "single_series": {
@@ -10864,14 +10925,18 @@
             "source": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
             "row": "sr88+.transition_frequency.5s_2s1_2-5p_2p1_2.palmes2026"
           },
-          "5P3/2": [
-            64448.53,
-            "NIST ASD Sr II"
-          ],
-          "4D3/2": [
-            74409.28,
-            "NIST ASD Sr II"
-          ],
+          "5P3/2": {
+            "value": 64448.55842108089,
+            "uncertainty": 0.05000000400554004,
+            "source": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9",
+            "row": "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026"
+          },
+          "4D3/2": {
+            "value": 74409.32033924763,
+            "uncertainty": 0.05000000801107977,
+            "source": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9 [arXiv:2605.04281v3]: 5s 2S1/2-5p 2P3/2 (734989824.5(0.6) MHz) minus 4d 2D3/2-5p 2P3/2 (298616129.9(0.6) MHz); per-level uncertainty does not encode shared 5P3/2 measurement covariance",
+            "row": "sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026"
+          },
           "4D5/2": {
             "value": 74128.94805931904,
             "uncertainty": 0.05,

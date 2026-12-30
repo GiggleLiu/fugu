@@ -192,7 +192,7 @@
       "status": "pass",
       "reference": 41.9,
       "s_ref": 4.2,
-      "calc": 39.530587549908795,
+      "calc": 39.53058749620324,
       "method": [
         "ci_rpa"
       ],
@@ -325,9 +325,9 @@
         "stored_catalog"
       ],
       "s_calc": 0.35,
-      "pull": 2.40839e-7,
-      "absolute_miss": 1.19209e-7,
-      "r": 3.40598e-7,
+      "pull": 2.40839e-07,
+      "absolute_miss": 1.19209e-07,
+      "r": 3.40598e-07,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -396,22 +396,22 @@
     {
       "id": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007",
       "row": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007",
-      "class": "transition_frequency",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
       "quantity": "transition_frequency",
       "unit": "kHz",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 489544285713.0,
       "s_ref": 56.0,
-      "calc": 489544032518.73505,
+      "calc": 489544285712.9998,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 89937.7,
-      "pull": -2.81522,
-      "absolute_miss": 253194.0,
-      "r": 4521.33,
+      "s_calc": 56.0,
+      "pull": -2.31206e-06,
+      "absolute_miss": 0.000183105,
+      "r": 3.26974e-06,
       "e1_source": "dea_eom_ccsd"
     },
     {
@@ -422,17 +422,17 @@
       "quantity": "transition_frequency",
       "unit": "MHz",
       "judge": true,
-      "status": "fail",
+      "status": "pass",
       "reference": 486370098.0,
       "s_ref": 9.0,
-      "calc": 486369853.15708154,
+      "calc": 486370106.35134625,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 127.191,
-      "pull": -1.9202,
-      "absolute_miss": 244.843,
-      "r": 27.2048,
+      "s_calc": 89.9378,
+      "pull": 0.0923955,
+      "absolute_miss": 8.35135,
+      "r": 0.927927,
       "e1_source": "dea_eom_ccsd"
     },
     {

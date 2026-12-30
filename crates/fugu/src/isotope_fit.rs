@@ -108,6 +108,40 @@ impl Model {
     }
 }
 
+/// Parse an isolated-core Rydberg label like `"Sr+ core 5s1/2 nl"` into `("Sr+", "5S1/2")`.
+pub(crate) fn parse_isolated_core_label(label: &str) -> Option<(&str, String)> {
+    let (ion, rest) = label.split_once(" core ")?;
+    if !ion.ends_with('+') {
+        return None;
+    }
+    let sym = &ion[..ion.len() - 1];
+    let mut sym_chars = sym.chars();
+    if !sym_chars.next().is_some_and(|c| c.is_ascii_uppercase())
+        || !sym_chars.all(|c| c.is_ascii_lowercase())
+    {
+        return None;
+    }
+    let term = rest.strip_suffix(" nl")?;
+    let (num, denom) = term.split_once('/')?;
+    if denom != "2" {
+        return None;
+    }
+    let l_pos = num.find(|c: char| c.is_ascii_alphabetic())?;
+    let n = &num[..l_pos];
+    if n.is_empty() || !n.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    let l_char = num.as_bytes()[l_pos] as char;
+    if !"spdfghik".contains(l_char.to_ascii_lowercase()) {
+        return None;
+    }
+    let two_j = &num[l_pos + 1..];
+    if two_j.is_empty() || !two_j.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    Some((ion, format!("{n}{}{two_j}/2", l_char.to_ascii_uppercase())))
+}
+
 type Group<L> = (L, L, L, u32, u32);
 
 fn group<'a>(species: &'a str, lower: &'a str, upper: &'a str, a: u32, b: u32) -> Group<&'a str> {
@@ -121,6 +155,15 @@ impl ShiftRow {
 }
 
 impl IsotopeFit {
+    /// Birge-ratio prediction uncertainty scale derived from this fit's `chi2 / dof`.
+    pub fn prediction_sigma_scale(&self) -> f64 {
+        if self.dof > 0 {
+            (self.chi2 / self.dof as f64).sqrt().max(1.0)
+        } else {
+            1.0
+        }
+    }
+
     /// Predict a transition shift and its local, propagated standard uncertainty.
     pub fn shift_mhz(
         &self,
@@ -130,19 +173,40 @@ impl IsotopeFit {
         a: u32,
         b: u32,
     ) -> Result<(f64, f64), String> {
-        let levels = self.levels.get(species).ok_or_else(|| format!("no levels for {species}"))?;
-        let components =
-            self.model.component.get(species).ok_or_else(|| format!("no levels for {species}"))?;
-        match (components.get(lower), components.get(upper)) {
+        let resolved_core = parse_isolated_core_label(lower).zip(parse_isolated_core_label(upper));
+        let (eff_species, eff_lower, eff_upper) = if self
+            .model
+            .component
+            .get(species)
+            .is_some_and(|c| c.contains_key(lower) && c.contains_key(upper))
+        {
+            (species, lower, upper)
+        } else if let Some(((ion_l, lvl_l), (ion_u, lvl_u))) = &resolved_core {
+            if ion_l == ion_u && self.model.component.contains_key(*ion_l) {
+                (*ion_l, lvl_l.as_str(), lvl_u.as_str())
+            } else {
+                (species, lower, upper)
+            }
+        } else {
+            (species, lower, upper)
+        };
+        let levels =
+            self.levels.get(eff_species).ok_or_else(|| format!("no levels for {eff_species}"))?;
+        let components = self
+            .model
+            .component
+            .get(eff_species)
+            .ok_or_else(|| format!("no levels for {eff_species}"))?;
+        match (components.get(eff_lower), components.get(eff_upper)) {
             (Some(cl), Some(cu)) if cl == cu => {}
             _ => {
-                let missing = [lower, upper]
+                let missing = [eff_lower, eff_upper]
                     .into_iter()
                     .find(|level| !levels.contains_key(*level))
-                    .unwrap_or(lower);
+                    .unwrap_or(eff_lower);
                 return Err(format!(
-                    "{species} level {missing} is not connected to ground {} by retained transitions",
-                    self.grounds[species]
+                    "{eff_species} level {missing} is not connected to ground {} by retained transitions",
+                    self.grounds[eff_species]
                 ));
             }
         }
@@ -151,10 +215,10 @@ impl IsotopeFit {
                 return Err(format!("no determined radius for isotope {isotope}"));
             }
         }
-        if a == b || lower == upper {
+        if a == b || eff_lower == eff_upper {
             return Ok((0.0, 0.0));
         }
-        let requested = group(species, lower, upper, a, b);
+        let requested = group(eff_species, eff_lower, eff_upper, a, b);
         if self.information_only
             && !self.training_groups.iter().any(|(s, l, u, aa, bb)| {
                 (s.as_str(), l.as_str(), u.as_str(), *aa, *bb) == requested
@@ -165,11 +229,11 @@ impl IsotopeFit {
             );
         }
 
-        let contrast = self.model.contrast(species, lower, upper, a, b);
+        let contrast = self.model.contrast(eff_species, eff_lower, eff_upper, a, b);
         let mut gradient = vec![0.0; self.params.len()];
         let value = contrast.evaluate(&self.params, &mut gradient);
         self.covariance.sigma(&gradient).map(|sigma| (value, sigma)).ok_or_else(|| {
-            format!("retained rows do not determine the shift of {lower} to {upper} for isotopes {a} and {b}")
+            format!("retained rows do not determine the shift of {eff_lower} to {eff_upper} for isotopes {a} and {b}")
         })
     }
 }
@@ -210,10 +274,39 @@ fn fit_with_inputs(
     if rows.is_empty() {
         return Err("no isotope-shift rows".into());
     }
+    // Canonicalize isolated-core labels (e.g. `"Sr+ core 5s1/2 nl"` -> `"Sr+"` `"5S1/2"`)
+    // before grouping and holdout filtering so raw joint fits cannot bypass canonical groups.
+    let known_species: BTreeSet<&str> = rows
+        .iter()
+        .map(|r| r.species.as_str())
+        .chain(known_grounds.keys().map(String::as_str))
+        .collect();
+    let canon_rows: Vec<ShiftRow> = rows
+        .iter()
+        .map(|row| {
+            if let Some(((ion_l, lvl_l), (ion_u, lvl_u))) =
+                parse_isolated_core_label(&row.lower).zip(parse_isolated_core_label(&row.upper))
+            {
+                if ion_l == ion_u && known_species.contains(ion_l) {
+                    return ShiftRow {
+                        id: row.id.clone(),
+                        species: ion_l.to_owned(),
+                        lower: lvl_l,
+                        upper: lvl_u,
+                        iso_a: row.iso_a,
+                        iso_b: row.iso_b,
+                        mhz: row.mhz,
+                        sigma_mhz: row.sigma_mhz,
+                    };
+                }
+            }
+            row.clone()
+        })
+        .collect();
     let mut by_id = BTreeMap::new();
     let mut by_species: BTreeMap<&str, Vec<&ShiftRow>> = BTreeMap::new();
     let mut observed = BTreeSet::new();
-    for row in rows {
+    for row in &canon_rows {
         if row.species.is_empty()
             || row.lower.is_empty()
             || row.upper.is_empty()
@@ -237,7 +330,7 @@ fn fit_with_inputs(
             by_id.get(id.as_str()).copied().ok_or_else(|| format!("unknown holdout row {id}"))
         })
         .collect::<Result<_, _>>()?;
-    let train: Vec<_> = rows.iter().filter(|row| !withheld.contains(&row.group())).collect();
+    let train: Vec<_> = canon_rows.iter().filter(|row| !withheld.contains(&row.group())).collect();
     if train.is_empty() {
         return Err("no isotope-shift rows remain in the fit".into());
     }

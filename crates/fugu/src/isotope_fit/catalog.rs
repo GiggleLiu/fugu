@@ -5,7 +5,7 @@ use std::{collections::BTreeSet, sync::OnceLock};
 use anyhow::{anyhow, Result};
 use serde::Deserialize;
 
-use super::{fit_isotope_shifts_with_grounds, IsotopeFit, ShiftRow};
+use super::{fit_isotope_shifts_with_grounds, parse_isolated_core_label, IsotopeFit, ShiftRow};
 use crate::{atoms::Quantity, list_atoms, nuclear_data::NuclearData, AtomData};
 
 #[derive(Deserialize)]
@@ -79,11 +79,50 @@ impl IsotopeShiftData {
     }
 
     pub fn fit(&self, holdout: &[String]) -> Result<IsotopeFit, String> {
-        fit_isotope_shifts_with_grounds(&self.rows, &NuclearData, self.z, holdout, &self.grounds)
+        let (rows, grounds) = self.joint_rows_and_grounds();
+        fit_isotope_shifts_with_grounds(&rows, &NuclearData, self.z, holdout, &grounds)
+    }
+
+    fn sibling_ions(&self) -> BTreeSet<&str> {
+        let mut sibling_names = BTreeSet::new();
+        for row in &self.rows {
+            if let Some(((ion_l, _), (ion_u, _))) =
+                parse_isolated_core_label(&row.lower).zip(parse_isolated_core_label(&row.upper))
+            {
+                if ion_l == ion_u {
+                    if let Some(sibling) = Self::for_species(ion_l).filter(|s| s.z == self.z) {
+                        sibling_names.insert(sibling.species.as_str());
+                    }
+                }
+            }
+        }
+        sibling_names
+    }
+
+    fn joint_rows_and_grounds(
+        &self,
+    ) -> (Vec<ShiftRow>, std::collections::BTreeMap<String, String>) {
+        let sibling_names = self.sibling_ions();
+        let mut rows: Vec<ShiftRow> = self.rows.clone();
+        let mut grounds = self.grounds.clone();
+        for name in sibling_names {
+            if let Some(sibling) = Self::for_species(name) {
+                rows.extend(sibling.rows.iter().cloned());
+                for (species, ground) in &sibling.grounds {
+                    grounds.entry(species.clone()).or_insert_with(|| ground.clone());
+                }
+            }
+        }
+        (rows, grounds)
     }
 
     pub fn prediction_sigma_scale(&self) -> f64 {
-        self.fit_quality.prediction_sigma_scale
+        if self.sibling_ions().is_empty() {
+            self.fit_quality.prediction_sigma_scale
+        } else {
+            self.fit(&[])
+                .map_or(self.fit_quality.prediction_sigma_scale, |f| f.prediction_sigma_scale())
+        }
     }
 
     /// Use the reference electronic model and the evaluated mass and spin for

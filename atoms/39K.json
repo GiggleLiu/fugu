@@ -87,21 +87,35 @@
       },
       "P1/2": {
         "source": "measured",
-        "convention": "iterative_n_star",
+        "convention": "fixed_n_minus_delta0",
         "sigma_mu": 5e-06,
-        "n_min": 8,
+        "n_min": 4,
         "threshold_cm": 35009.813971,
-        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
-        "threshold_unc_cm": 2.2e-06
+        "citation": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+        "threshold_unc_cm": 2.22e-06,
+        "n_max": 100,
+        "fit_threshold": {
+          "value": 35009.813971,
+          "uncertainty": 2.22e-06,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.ionization_energy.4s1_2.peper2019"
+        }
       },
       "P3/2": {
         "source": "measured",
-        "convention": "iterative_n_star",
+        "convention": "fixed_n_minus_delta0",
         "sigma_mu": 5e-06,
-        "n_min": 8,
+        "n_min": 4,
         "threshold_cm": 35009.813971,
-        "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
-        "threshold_unc_cm": 2.2e-06
+        "citation": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+        "threshold_unc_cm": 2.22e-06,
+        "n_max": 100,
+        "fit_threshold": {
+          "value": 35009.813971,
+          "uncertainty": 2.22e-06,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.ionization_energy.4s1_2.peper2019"
+        }
       },
       "S1/2": {
         "source": "measured",
@@ -120,14 +134,56 @@
         0.0759
       ],
       "P1/2": [
-        1.713892,
-        0.233294,
-        0.16137
+        {
+          "value": 1.71392626,
+          "uncertainty": 9e-08,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.quantum_defect.p1_2.delta0.peper2019"
+        },
+        {
+          "value": 0.23114,
+          "uncertainty": 4e-05,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.quantum_defect.p1_2.delta2.peper2019"
+        },
+        {
+          "value": 0.1948,
+          "uncertainty": 0.0006,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.quantum_defect.p1_2.delta4.peper2019"
+        },
+        {
+          "value": 0.3683,
+          "uncertainty": 0.0023,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.quantum_defect.p1_2.delta6.peper2019"
+        }
       ],
       "P3/2": [
-        1.710848,
-        0.235437,
-        0.11551
+        {
+          "value": 1.71087854,
+          "uncertainty": 8e-08,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.quantum_defect.p3_2.delta0.peper2019"
+        },
+        {
+          "value": 0.23233,
+          "uncertainty": 4e-05,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.quantum_defect.p3_2.delta2.peper2019"
+        },
+        {
+          "value": 0.1961,
+          "uncertainty": 0.0006,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.quantum_defect.p3_2.delta4.peper2019"
+        },
+        {
+          "value": 0.3716,
+          "uncertainty": 0.0022,
+          "source": "M. Peper, F. Helmrich, J. Butscher, J. A. Agner, H. Schmutz, F. Merkt, J. Deiglmayr, Phys. Rev. A 100, 012501 (2019)",
+          "row": "k39.quantum_defect.p3_2.delta6.peper2019"
+        }
       ],
       "D3/2": [
         0.27697,

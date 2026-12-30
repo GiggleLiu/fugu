@@ -11,7 +11,7 @@
       "judge": true,
       "status": "fail",
       "reference": 2.00229421,
-      "s_ref": 2.4e-7,
+      "s_ref": 2.4e-07,
       "calc": 2.0022970356692604,
       "method": [
         "ea_eom_ccsd",
@@ -19,7 +19,7 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 2.82567e-6,
+      "absolute_miss": 2.82567e-06,
       "r": 11.7736
     },
     {
@@ -33,7 +33,7 @@
       "status": "pass",
       "reference": 26.79,
       "s_ref": 0.07,
-      "calc": 26.607003084832023,
+      "calc": 26.607003084851193,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -54,7 +54,7 @@
       "status": "pass",
       "reference": 26.45,
       "s_ref": 0.07,
-      "calc": 26.271555152718136,
+      "calc": 26.271555152729224,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -75,7 +75,7 @@
       "status": "pass",
       "reference": 137.0,
       "s_ref": 2.0,
-      "calc": 136.88358107253092,
+      "calc": 136.8835810722453,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -96,7 +96,7 @@
       "status": "pass",
       "reference": 134.0,
       "s_ref": 2.0,
-      "calc": 133.68936709397178,
+      "calc": 133.68936709416244,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -117,7 +117,7 @@
       "status": "fail",
       "reference": 140.8,
       "s_ref": 1.0,
-      "calc": 133.68936709397178,
+      "calc": 133.68936709416244,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -138,7 +138,7 @@
       "status": "pass",
       "reference": 89.92,
       "s_ref": 0.07,
-      "calc": 90.07692971692094,
+      "calc": 90.07692953370511,
       "method": [
         "stored_catalog",
         "sternheimer_rpa"
@@ -159,13 +159,13 @@
       "status": "fail",
       "reference": 42.93,
       "s_ref": 0.07,
-      "calc": 43.21169553442562,
+      "calc": 43.21169544646822,
       "method": [
         "sternheimer_rpa"
       ],
       "s_calc": 0.173225,
       "pull": 1.50773,
-      "absolute_miss": 0.281696,
+      "absolute_miss": 0.281695,
       "r": 4.02422
     },
     {
@@ -179,7 +179,7 @@
       "status": "fail",
       "reference": 290.0,
       "s_ref": 0.5,
-      "calc": 291.6069755451334,
+      "calc": 291.6069755450562,
       "method": [
         "sternheimer_rpa"
       ],
@@ -199,14 +199,14 @@
       "status": "pass",
       "reference": 43.06,
       "s_ref": 0.3585,
-      "calc": 43.21169553442562,
+      "calc": 43.21169544646822,
       "method": [
         "sternheimer_rpa"
       ],
       "s_calc": 0.173225,
       "pull": 0.380994,
-      "absolute_miss": 0.151696,
-      "r": 0.42314
+      "absolute_miss": 0.151695,
+      "r": 0.423139
     },
     {
       "id": "k.polarizability.4s.holmgren2010.rec",
@@ -219,14 +219,14 @@
       "status": "pass",
       "reference": 43.06,
       "s_ref": 0.21,
-      "calc": 43.21169553442562,
+      "calc": 43.21169544646822,
       "method": [
         "sternheimer_rpa"
       ],
       "s_calc": 0.173225,
-      "pull": 0.557242,
-      "absolute_miss": 0.151696,
-      "r": 0.72236
+      "pull": 0.557241,
+      "absolute_miss": 0.151695,
+      "r": 0.722359
     },
     {
       "id": "k39.hyperfine_constant.10s1_2_a.belin1975a",
@@ -704,7 +704,7 @@
       "judge": true,
       "status": "fail",
       "reference": 230.859858,
-      "s_ref": 6e-6,
+      "s_ref": 6e-06,
       "calc": 231.32668495204,
       "method": [
         "ea_eom_ccsd"
@@ -784,7 +784,7 @@
       "judge": true,
       "status": "fail",
       "reference": 230.85985,
-      "s_ref": 3e-6,
+      "s_ref": 3e-06,
       "calc": 231.32668495204,
       "method": [
         "ea_eom_ccsd"
@@ -804,7 +804,7 @@
       "judge": true,
       "status": "fail",
       "reference": 230.8598601,
-      "s_ref": 3e-7,
+      "s_ref": 3e-07,
       "calc": 231.32668495204,
       "method": [
         "ea_eom_ccsd"
@@ -1268,15 +1268,15 @@
       "status": "pass",
       "reference": 2.18,
       "s_ref": 0.05,
-      "calc": 2.132494168997904,
+      "calc": 2.1324463551291872,
       "method": [
         "ea_eom_ccsd",
         "ritz_quantum_defect"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0475058,
-      "r": 0.950117
+      "absolute_miss": 0.04755364487081293,
+      "r": 0.9510728974162586
     },
     {
       "id": "k39.hyperfine_constant.7p3_2_a.belin1975b",
@@ -1289,15 +1289,15 @@
       "status": "pass",
       "reference": 0.49,
       "s_ref": 0.04,
-      "calc": 0.4681613931156272,
+      "calc": 0.4680937130134186,
       "method": [
         "ea_eom_ccsd",
         "ritz_quantum_defect"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0218386,
-      "r": 0.545965
+      "absolute_miss": 0.02190628698658137,
+      "r": 0.5476571746645342
     },
     {
       "id": "k39.hyperfine_constant.7s1_2_a.aiv1977",
@@ -1456,7 +1456,7 @@
       "judge": false,
       "status": "info",
       "reference": 461.719748,
-      "s_ref": 6e-7,
+      "s_ref": 6e-07,
       "calc": 462.65336990408,
       "method": [
         "ea_eom_ccsd"
@@ -1476,7 +1476,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.7197202,
-      "s_ref": 1.4e-6,
+      "s_ref": 1.4e-06,
       "calc": 462.65336990408,
       "method": [
         "ea_eom_ccsd"
@@ -1496,7 +1496,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.71969,
-      "s_ref": 0.00003,
+      "s_ref": 3e-05,
       "calc": 462.65336990408,
       "method": [
         "ea_eom_ccsd"
@@ -1516,7 +1516,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.7197201,
-      "s_ref": 6e-7,
+      "s_ref": 6e-07,
       "calc": 462.65336990408,
       "method": [
         "ea_eom_ccsd"
@@ -1536,7 +1536,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.719723,
-      "s_ref": 0.000038,
+      "s_ref": 3.8e-05,
       "calc": 462.65336990408,
       "method": [
         "ea_eom_ccsd"
@@ -1556,7 +1556,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.7197,
-      "s_ref": 5e-6,
+      "s_ref": 5e-06,
       "calc": 462.65336990408,
       "method": [
         "ea_eom_ccsd"
@@ -1576,7 +1576,7 @@
       "judge": true,
       "status": "fail",
       "reference": 461.7197,
-      "s_ref": 0.00002,
+      "s_ref": 2e-05,
       "calc": 462.65336990408,
       "method": [
         "ea_eom_ccsd"
@@ -1596,12 +1596,12 @@
       "judge": false,
       "status": "info",
       "reference": 35009.813971,
-      "s_ref": 2.22e-6,
+      "s_ref": 2.22e-06,
       "calc": 35009.813971,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 2.22e-6,
+      "s_calc": 2.22e-06,
       "pull": 0.0,
       "absolute_miss": 0.0,
       "r": 0.0
@@ -1609,378 +1609,378 @@
     {
       "id": "k39.level_energy.100p1_2.peper2019",
       "row": "k39.level_energy.100p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34998.4543352,
-      "s_ref": 1.8e-6,
-      "calc": 34998.45434179515,
+      "s_ref": 1.8e-06,
+      "calc": 34998.45433392726,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000010069,
-      "pull": 0.644776,
-      "absolute_miss": 6.59515e-6,
-      "r": 3.66397
+      "s_calc": 1.0069e-05,
+      "pull": -0.124429,
+      "absolute_miss": 1.27274e-06,
+      "r": 0.707078
     },
     {
       "id": "k39.level_energy.100p3_2.peper2019",
       "row": "k39.level_energy.100p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34998.455039,
-      "s_ref": 1.8e-6,
-      "calc": 34998.455045345574,
+      "s_ref": 1.8e-06,
+      "calc": 34998.4550383609,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000010069,
-      "pull": 0.620376,
-      "absolute_miss": 6.34557e-6,
-      "r": 3.52532
+      "s_calc": 1.0069e-05,
+      "pull": -0.0624813,
+      "absolute_miss": 6.39098e-07,
+      "r": 0.355055
     },
     {
       "id": "k39.level_energy.14p1_2.lorenzen1983",
       "row": "k39.level_energy.14p1_2.lorenzen1983",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 34282.6573,
       "s_ref": 0.003,
-      "calc": 34282.655011247494,
+      "calc": 34282.65250397715,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000592014,
-      "pull": -0.748483,
-      "absolute_miss": 0.00228875,
-      "r": 0.762918
+      "s_calc": 0.000592017,
+      "pull": -1.56843,
+      "absolute_miss": 0.00479602,
+      "r": 1.59867
     },
     {
       "id": "k39.level_energy.14p3_2.lorenzen1983",
       "row": "k39.level_energy.14p3_2.lorenzen1983",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 34283.0181,
       "s_ref": 0.003,
-      "calc": 34283.01389398943,
+      "calc": 34283.012330502024,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000591576,
-      "pull": -1.37552,
-      "absolute_miss": 0.00420601,
-      "r": 1.402
+      "s_calc": 0.000591578,
+      "pull": -1.88683,
+      "absolute_miss": 0.0057695,
+      "r": 1.92317
     },
     {
       "id": "k39.level_energy.18p1_2.lorenzen1983",
       "row": "k39.level_energy.18p1_2.lorenzen1983",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 34596.0448,
       "s_ref": 0.003,
-      "calc": 34596.04241184489,
+      "calc": 34596.04106310378,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000254275,
-      "pull": -0.793208,
-      "absolute_miss": 0.00238816,
-      "r": 0.796052
+      "s_calc": 0.000254276,
+      "pull": -1.24118,
+      "absolute_miss": 0.0037369,
+      "r": 1.24563
     },
     {
       "id": "k39.level_energy.21p3_2.lorenzen1983",
       "row": "k39.level_energy.21p3_2.lorenzen1983",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 34714.8646,
       "s_ref": 0.003,
-      "calc": 34714.862558097455,
+      "calc": 34714.86186266361,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000153242,
-      "pull": -0.679748,
-      "absolute_miss": 0.0020419,
-      "r": 0.680634
+      "s_calc": 0.000153243,
+      "pull": -0.911257,
+      "absolute_miss": 0.00273734,
+      "r": 0.912445
     },
     {
       "id": "k39.level_energy.22p1_2.peper2019",
       "row": "k39.level_energy.22p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34743.1426469,
-      "s_ref": 1.54e-6,
-      "calc": 34743.14341472689,
+      "s_ref": 1.54e-06,
+      "calc": 34743.14264704564,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000131838,
-      "pull": 5.8236,
-      "absolute_miss": 0.000767827,
-      "r": 498.589
+      "s_calc": 0.000131839,
+      "pull": 0.00110463,
+      "absolute_miss": 1.45643e-07,
+      "r": 0.0945733
     },
     {
       "id": "k39.level_energy.22p3_2.peper2019",
       "row": "k39.level_energy.22p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34743.2226878,
-      "s_ref": 1.6e-6,
-      "calc": 34743.223303391525,
+      "s_ref": 1.6e-06,
+      "calc": 34743.22268732258,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
       "s_calc": 0.00013178,
-      "pull": 4.67103,
-      "absolute_miss": 0.000615592,
-      "r": 384.745
+      "pull": -0.00362258,
+      "absolute_miss": 4.77419e-07,
+      "r": 0.298387
     },
     {
       "id": "k39.level_energy.23p3_2.peper2019",
       "row": "k39.level_energy.23p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34767.6811325,
-      "s_ref": 1.76e-6,
-      "calc": 34767.681680257985,
+      "s_ref": 1.76e-06,
+      "calc": 34767.681133016806,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
       "s_calc": 0.000114177,
-      "pull": 4.79688,
-      "absolute_miss": 0.000547758,
-      "r": 311.226
+      "pull": 0.0045258,
+      "absolute_miss": 5.16804e-07,
+      "r": 0.293639
     },
     {
       "id": "k39.level_energy.25p1_2.peper2019",
       "row": "k39.level_energy.25p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34807.4321004,
-      "s_ref": 1.67e-6,
-      "calc": 34807.432628397015,
+      "s_ref": 1.67e-06,
+      "calc": 34807.432100161444,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000087486,
-      "pull": 6.03411,
-      "absolute_miss": 0.000527997,
-      "r": 316.166
+      "s_calc": 8.74864e-05,
+      "pull": -0.00272629,
+      "absolute_miss": 2.38557e-07,
+      "r": 0.142848
     },
     {
       "id": "k39.level_energy.25p3_2.peper2019",
       "row": "k39.level_energy.25p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34807.48503,
-      "s_ref": 1.67e-6,
-      "calc": 34807.48546628587,
+      "s_ref": 1.67e-06,
+      "calc": 34807.48503062907,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000874522,
-      "pull": 4.98794,
-      "absolute_miss": 0.000436286,
-      "r": 261.249
+      "s_calc": 8.74525e-05,
+      "pull": 0.0071919,
+      "absolute_miss": 6.29065e-07,
+      "r": 0.376685
     },
     {
       "id": "k39.level_energy.28p1_2.peper2019",
       "row": "k39.level_energy.28p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34850.9930019,
-      "s_ref": 1.57e-6,
-      "calc": 34850.99337901859,
+      "s_ref": 1.57e-06,
+      "calc": 34850.99300192105,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000612431,
-      "pull": 6.15571,
-      "absolute_miss": 0.000377119,
-      "r": 240.203
+      "s_calc": 6.12433e-05,
+      "pull": 0.000343587,
+      "absolute_miss": 2.10493e-08,
+      "r": 0.0134072
     },
     {
       "id": "k39.level_energy.28p3_2.peper2019",
       "row": "k39.level_energy.28p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34851.0298046,
-      "s_ref": 1.54e-6,
-      "calc": 34851.030121429394,
+      "s_ref": 1.54e-06,
+      "calc": 34851.02980485941,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000612224,
-      "pull": 5.17342,
-      "absolute_miss": 0.000316829,
-      "r": 205.733
+      "s_calc": 6.12226e-05,
+      "pull": 0.00423582,
+      "absolute_miss": 2.5941e-07,
+      "r": 0.168448
     },
     {
       "id": "k39.level_energy.32p1_2.peper2019",
       "row": "k39.level_energy.32p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34890.1758731,
-      "s_ref": 1.63e-6,
-      "calc": 34890.17612517794,
+      "s_ref": 1.63e-06,
+      "calc": 34890.17587276857,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000407496,
-      "pull": 6.18109,
-      "absolute_miss": 0.000252078,
-      "r": 154.649
+      "s_calc": 4.07497e-05,
+      "pull": -0.00812692,
+      "absolute_miss": 3.31434e-07,
+      "r": 0.203334
     },
     {
       "id": "k39.level_energy.32p3_2.peper2019",
       "row": "k39.level_energy.32p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34890.1999393,
-      "s_ref": 1.6e-6,
-      "calc": 34890.20015329146,
+      "s_ref": 1.6e-06,
+      "calc": 34890.1999380988,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000040738,
-      "pull": 5.24882,
-      "absolute_miss": 0.000213991,
-      "r": 133.745
+      "s_calc": 4.07381e-05,
+      "pull": -0.0294632,
+      "absolute_miss": 1.2012e-06,
+      "r": 0.750751
     },
     {
       "id": "k39.level_energy.37p1_2.peper2019",
       "row": "k39.level_energy.37p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34921.679435,
-      "s_ref": 1.82e-6,
-      "calc": 34921.6795989108,
+      "s_ref": 1.82e-06,
+      "calc": 34921.67943630819,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000269056,
-      "pull": 6.07819,
-      "absolute_miss": 0.000163911,
-      "r": 90.0609
+      "s_calc": 2.69056e-05,
+      "pull": 0.0485107,
+      "absolute_miss": 1.3082e-06,
+      "r": 0.718789
     },
     {
       "id": "k39.level_energy.37p3_2.peper2019",
       "row": "k39.level_energy.37p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34921.6946544,
-      "s_ref": 1.57e-6,
-      "calc": 34921.69479478162,
+      "s_ref": 1.57e-06,
+      "calc": 34921.69465446823,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000268996,
-      "pull": 5.20987,
-      "absolute_miss": 0.000140382,
-      "r": 89.415
+      "s_calc": 2.68996e-05,
+      "pull": 0.00253203,
+      "absolute_miss": 6.82267e-08,
+      "r": 0.0434565
     },
     {
       "id": "k39.level_energy.4p1_2.falke2006",
       "row": "k39.level_energy.4p1_2.falke2006",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 12985.1851949,
-      "s_ref": 2.1e-6,
+      "s_ref": 2.1e-06,
       "calc": 12985.185194885722,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 0.0000104501,
+      "s_calc": 1.04501e-05,
       "pull": -0.00133945,
-      "absolute_miss": 1.42772e-8,
+      "absolute_miss": 1.42772e-08,
       "r": 0.00679869
     },
     {
@@ -1993,12 +1993,12 @@
       "judge": false,
       "status": "info",
       "reference": 13042.8954964,
-      "s_ref": 3.9e-6,
+      "s_ref": 3.9e-06,
       "calc": 13042.8954964,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 0.0000109608,
+      "s_calc": 1.09608e-05,
       "pull": 0.0,
       "absolute_miss": 0.0,
       "r": 0.0
@@ -2006,86 +2006,86 @@
     {
       "id": "k39.level_energy.50p1_2.peper2019",
       "row": "k39.level_energy.50p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34962.7480893,
-      "s_ref": 1.8e-6,
-      "calc": 34962.748152510365,
+      "s_ref": 1.8e-06,
+      "calc": 34962.748087511296,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000139663,
-      "pull": 4.48879,
-      "absolute_miss": 0.0000632104,
-      "r": 35.1169
+      "s_calc": 1.39664e-05,
+      "pull": -0.127022,
+      "absolute_miss": 1.78871e-06,
+      "r": 0.993726
     },
     {
       "id": "k39.level_energy.50p3_2.peper2019",
       "row": "k39.level_energy.50p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34962.7540292,
-      "s_ref": 1.8e-6,
-      "calc": 34962.75408435504,
+      "s_ref": 1.8e-06,
+      "calc": 34962.75402739838,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.000013965,
-      "pull": 3.9171,
-      "absolute_miss": 0.000055155,
-      "r": 30.6417
+      "s_calc": 1.39651e-05,
+      "pull": -0.12795,
+      "absolute_miss": 1.80161e-06,
+      "r": 1.0009
     },
     {
       "id": "k39.level_energy.56p1_2.peper2019",
       "row": "k39.level_energy.56p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34972.5771511,
-      "s_ref": 1.8e-6,
-      "calc": 34972.57719500534,
+      "s_ref": 1.8e-06,
+      "calc": 34972.57714900253,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000121285,
-      "pull": 3.58081,
-      "absolute_miss": 0.0000439053,
-      "r": 24.3919
+      "s_calc": 1.21285e-05,
+      "pull": -0.171064,
+      "absolute_miss": 2.09747e-06,
+      "r": 1.16526
     },
     {
       "id": "k39.level_energy.56p3_2.peper2019",
       "row": "k39.level_energy.56p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34972.5813316,
-      "s_ref": 1.8e-6,
-      "calc": 34972.58136965846,
+      "s_ref": 1.8e-06,
+      "calc": 34972.58132920187,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000121278,
-      "pull": 3.10411,
-      "absolute_miss": 0.0000380585,
-      "r": 21.1436
+      "s_calc": 1.21278e-05,
+      "pull": -0.195595,
+      "absolute_miss": 2.39813e-06,
+      "r": 1.33229
     },
     {
       "id": "k39.level_energy.5p1_2.johansson1972",
@@ -2130,317 +2130,317 @@
     {
       "id": "k39.level_energy.60p1_2.peper2019",
       "row": "k39.level_energy.60p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34977.5126981,
-      "s_ref": 1.8e-6,
-      "calc": 34977.51273594085,
+      "s_ref": 1.8e-06,
+      "calc": 34977.5126986677,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000114351,
-      "pull": 3.26895,
-      "absolute_miss": 0.0000378409,
-      "r": 21.0227
+      "s_calc": 1.14351e-05,
+      "pull": 0.0490415,
+      "absolute_miss": 5.67699e-07,
+      "r": 0.315389
     },
     {
       "id": "k39.level_energy.66p1_2.peper2019",
       "row": "k39.level_energy.66p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34983.2608729,
-      "s_ref": 1.8e-6,
-      "calc": 34983.26090262975,
+      "s_ref": 1.8e-06,
+      "calc": 34983.26087475682,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000108217,
-      "pull": 2.71,
-      "absolute_miss": 0.0000297298,
-      "r": 16.5165
+      "s_calc": 1.08217e-05,
+      "pull": 0.169257,
+      "absolute_miss": 1.85682e-06,
+      "r": 1.03157
     },
     {
       "id": "k39.level_energy.66p3_2.peper2019",
       "row": "k39.level_energy.66p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34983.2633916,
-      "s_ref": 1.8e-6,
-      "calc": 34983.263416650916,
+      "s_ref": 1.8e-06,
+      "calc": 34983.26339204271,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000108215,
-      "pull": 2.28355,
-      "absolute_miss": 0.0000250509,
-      "r": 13.9172
+      "s_calc": 1.08215e-05,
+      "pull": 0.040356,
+      "absolute_miss": 4.42713e-07,
+      "r": 0.245952
     },
     {
       "id": "k39.level_energy.70p1_2.peper2019",
       "row": "k39.level_energy.70p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34986.2805762,
-      "s_ref": 1.8e-6,
-      "calc": 34986.280600442726,
+      "s_ref": 1.8e-06,
+      "calc": 34986.28057714606,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000105795,
-      "pull": 2.25902,
-      "absolute_miss": 0.0000242427,
-      "r": 13.4682
+      "s_calc": 1.05795e-05,
+      "pull": 0.0881572,
+      "absolute_miss": 9.46064e-07,
+      "r": 0.525591
     },
     {
       "id": "k39.level_energy.70p3_2.peper2019.cfgi",
       "row": "k39.level_energy.70p3_2.peper2019.cfgi",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34986.2826765,
-      "s_ref": 1.8e-6,
-      "calc": 34986.28269809294,
+      "s_ref": 1.8e-06,
+      "calc": 34986.28267750241,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000105793,
-      "pull": 2.01213,
-      "absolute_miss": 0.0000215929,
-      "r": 11.9961
+      "s_calc": 1.05794e-05,
+      "pull": 0.0934089,
+      "absolute_miss": 1.00241e-06,
+      "r": 0.556894
     },
     {
       "id": "k39.level_energy.70p3_2.peper2019.cfgii",
       "row": "k39.level_energy.70p3_2.peper2019.cfgii",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34986.2826766,
-      "s_ref": 1.71e-6,
-      "calc": 34986.28269809294,
+      "s_ref": 1.71e-06,
+      "calc": 34986.28267750241,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000105793,
-      "pull": 2.00557,
-      "absolute_miss": 0.0000214929,
-      "r": 12.569
+      "s_calc": 1.05794e-05,
+      "pull": 0.0842059,
+      "absolute_miss": 9.02408e-07,
+      "r": 0.527724
     },
     {
       "id": "k39.level_energy.76p1_2.peper2019",
       "row": "k39.level_energy.76p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34989.9285927,
-      "s_ref": 1.8e-6,
-      "calc": 34989.92860899224,
+      "s_ref": 1.8e-06,
+      "calc": 34989.92859085875,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000103544,
-      "pull": 1.55021,
-      "absolute_miss": 0.0000162922,
-      "r": 9.05124
+      "s_calc": 1.03545e-05,
+      "pull": -0.175195,
+      "absolute_miss": 1.84125e-06,
+      "r": 1.02292
     },
     {
       "id": "k39.level_energy.76p3_2.peper2019",
       "row": "k39.level_energy.76p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34989.9302238,
-      "s_ref": 1.8e-6,
-      "calc": 34989.93023836106,
+      "s_ref": 1.8e-06,
+      "calc": 34989.93022231274,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000103543,
-      "pull": 1.3855,
-      "absolute_miss": 0.0000145611,
-      "r": 8.08948
+      "s_calc": 1.03544e-05,
+      "pull": -0.141514,
+      "absolute_miss": 1.48726e-06,
+      "r": 0.826258
     },
     {
       "id": "k39.level_energy.80p1_2.peper2019",
       "row": "k39.level_energy.80p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34991.9087544,
-      "s_ref": 1.8e-6,
-      "calc": 34991.90876857865,
+      "s_ref": 1.8e-06,
+      "calc": 34991.90875306745,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000102606,
-      "pull": 1.36107,
-      "absolute_miss": 0.0000141787,
-      "r": 7.87703
+      "s_calc": 1.02606e-05,
+      "pull": -0.127917,
+      "absolute_miss": 1.33255e-06,
+      "r": 0.740304
     },
     {
       "id": "k39.level_energy.80p3_2.peper2019",
       "row": "k39.level_energy.80p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34991.9101456,
-      "s_ref": 1.8e-6,
-      "calc": 34991.91016075667,
+      "s_ref": 1.8e-06,
+      "calc": 34991.91014701925,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000102605,
-      "pull": 1.45496,
-      "absolute_miss": 0.0000151567,
-      "r": 8.42037
+      "s_calc": 1.02606e-05,
+      "pull": 0.13624,
+      "absolute_miss": 1.41925e-06,
+      "r": 0.788471
     },
     {
       "id": "k39.level_energy.88p1_2.peper2019",
       "row": "k39.level_energy.88p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34995.0750037,
-      "s_ref": 1.8e-6,
-      "calc": 34995.07501328335,
+      "s_ref": 1.8e-06,
+      "calc": 34995.07500167773,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000101472,
-      "pull": 0.929913,
-      "absolute_miss": 9.58335e-6,
-      "r": 5.32408
+      "s_calc": 1.01473e-05,
+      "pull": -0.196229,
+      "absolute_miss": 2.02227e-06,
+      "r": 1.12348
     },
     {
       "id": "k39.level_energy.88p3_2.peper2019",
       "row": "k39.level_energy.88p3_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34995.0760398,
-      "s_ref": 1.8e-6,
-      "calc": 34995.07605305287,
+      "s_ref": 1.8e-06,
+      "calc": 34995.07604276264,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000101472,
-      "pull": 1.28599,
-      "absolute_miss": 0.0000132529,
-      "r": 7.36271
+      "s_calc": 1.01472e-05,
+      "pull": 0.287477,
+      "absolute_miss": 2.96264e-06,
+      "r": 1.64591
     },
     {
       "id": "k39.level_energy.96p1_2.peper2019",
       "row": "k39.level_energy.96p1_2.peper2019",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "fail",
+      "judge": false,
+      "status": "info",
       "reference": 34997.4700401,
-      "s_ref": 1.8e-6,
-      "calc": 34997.470052612516,
+      "s_ref": 1.8e-06,
+      "calc": 34997.470043705216,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.0000100877,
-      "pull": 1.22108,
-      "absolute_miss": 0.0000125125,
-      "r": 6.9514
+      "s_calc": 1.00878e-05,
+      "pull": 0.351827,
+      "absolute_miss": 3.60522e-06,
+      "r": 2.0029
     },
     {
       "id": "k39.level_energy.9p1_2.lorenzen1983",
       "row": "k39.level_energy.9p1_2.lorenzen1983",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 32940.203,
       "s_ref": 0.003,
-      "calc": 32940.20387121373,
+      "calc": 32940.20243348254,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.00284224,
-      "pull": 0.210815,
-      "absolute_miss": 0.000871214,
-      "r": 0.290405
+      "s_calc": 0.00284225,
+      "pull": -0.137085,
+      "absolute_miss": 0.000566517,
+      "r": 0.188839
     },
     {
       "id": "k39.level_energy.9p3_2.lorenzen1983",
       "row": "k39.level_energy.9p3_2.lorenzen1983",
-      "class": "level_energy",
-      "basis": "fugu CLI model",
+      "class": "catalog_input",
+      "basis": "the catalog's series parameters were fitted to this paper's levels",
       "quantity": "level_energy",
       "unit": "cm^-1",
-      "judge": true,
-      "status": "pass",
+      "judge": false,
+      "status": "info",
       "reference": 32941.9262,
       "s_ref": 0.003,
-      "calc": 32941.92158030079,
+      "calc": 32941.92295643506,
       "method": [
         "stored_catalog",
         "ritz_quantum_defect"
       ],
-      "s_calc": 0.00283871,
-      "pull": -1.11853,
-      "absolute_miss": 0.0046197,
-      "r": 1.5399
+      "s_calc": 0.0028387,
+      "pull": -0.785336,
+      "absolute_miss": 0.00324356,
+      "r": 1.08119
     },
     {
       "id": "k39.lifetime.4p1_2.tiecke",
@@ -2453,7 +2453,7 @@
       "status": "pass",
       "reference": 26.72,
       "s_ref": 0.05,
-      "calc": 26.607003084832023,
+      "calc": 26.607003084851193,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -2474,7 +2474,7 @@
       "status": "pass",
       "reference": 26.37,
       "s_ref": 0.05,
-      "calc": 26.271555152718136,
+      "calc": 26.271555152729224,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -2495,7 +2495,7 @@
       "status": "pass",
       "reference": 137.6,
       "s_ref": 1.3,
-      "calc": 136.88358107253092,
+      "calc": 136.8835810722453,
       "method": [
         "stored_catalog",
         "one_electron_model_potential"
@@ -2504,6 +2504,166 @@
       "pull": -0.465901,
       "absolute_miss": 0.716419,
       "r": 0.551091
+    },
+    {
+      "id": "k39.quantum_defect.p1_2.delta0.peper2019",
+      "row": "k39.quantum_defect.p1_2.delta0.peper2019",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
+      "quantity": "quantum_defect",
+      "unit": "dimensionless",
+      "judge": false,
+      "status": "info",
+      "reference": 1.71392626,
+      "s_ref": 9e-08,
+      "calc": 1.71392626,
+      "method": [
+        "stored_catalog"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0,
+      "r": 0.0
+    },
+    {
+      "id": "k39.quantum_defect.p1_2.delta2.peper2019",
+      "row": "k39.quantum_defect.p1_2.delta2.peper2019",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
+      "quantity": "quantum_defect",
+      "unit": "dimensionless",
+      "judge": false,
+      "status": "info",
+      "reference": 0.23114,
+      "s_ref": 4e-05,
+      "calc": 0.23114,
+      "method": [
+        "stored_catalog"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0,
+      "r": 0.0
+    },
+    {
+      "id": "k39.quantum_defect.p1_2.delta4.peper2019",
+      "row": "k39.quantum_defect.p1_2.delta4.peper2019",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
+      "quantity": "quantum_defect",
+      "unit": "dimensionless",
+      "judge": false,
+      "status": "info",
+      "reference": 0.1948,
+      "s_ref": 0.0006,
+      "calc": 0.1948,
+      "method": [
+        "stored_catalog"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0,
+      "r": 0.0
+    },
+    {
+      "id": "k39.quantum_defect.p1_2.delta6.peper2019",
+      "row": "k39.quantum_defect.p1_2.delta6.peper2019",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
+      "quantity": "quantum_defect",
+      "unit": "dimensionless",
+      "judge": false,
+      "status": "info",
+      "reference": 0.3683,
+      "s_ref": 0.0023,
+      "calc": 0.3683,
+      "method": [
+        "stored_catalog"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0,
+      "r": 0.0
+    },
+    {
+      "id": "k39.quantum_defect.p3_2.delta0.peper2019",
+      "row": "k39.quantum_defect.p3_2.delta0.peper2019",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
+      "quantity": "quantum_defect",
+      "unit": "dimensionless",
+      "judge": false,
+      "status": "info",
+      "reference": 1.71087854,
+      "s_ref": 8e-08,
+      "calc": 1.71087854,
+      "method": [
+        "stored_catalog"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0,
+      "r": 0.0
+    },
+    {
+      "id": "k39.quantum_defect.p3_2.delta2.peper2019",
+      "row": "k39.quantum_defect.p3_2.delta2.peper2019",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
+      "quantity": "quantum_defect",
+      "unit": "dimensionless",
+      "judge": false,
+      "status": "info",
+      "reference": 0.23233,
+      "s_ref": 4e-05,
+      "calc": 0.23233,
+      "method": [
+        "stored_catalog"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0,
+      "r": 0.0
+    },
+    {
+      "id": "k39.quantum_defect.p3_2.delta4.peper2019",
+      "row": "k39.quantum_defect.p3_2.delta4.peper2019",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
+      "quantity": "quantum_defect",
+      "unit": "dimensionless",
+      "judge": false,
+      "status": "info",
+      "reference": 0.1961,
+      "s_ref": 0.0006,
+      "calc": 0.1961,
+      "method": [
+        "stored_catalog"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0,
+      "r": 0.0
+    },
+    {
+      "id": "k39.quantum_defect.p3_2.delta6.peper2019",
+      "row": "k39.quantum_defect.p3_2.delta6.peper2019",
+      "class": "catalog_input",
+      "basis": "this row is the source of a catalog number",
+      "quantity": "quantum_defect",
+      "unit": "dimensionless",
+      "judge": false,
+      "status": "info",
+      "reference": 0.3716,
+      "s_ref": 0.0022,
+      "calc": 0.3716,
+      "method": [
+        "stored_catalog"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0,
+      "r": 0.0
     },
     {
       "id": "k39.transition_frequency.4s-5p1_2.zhu2022",
@@ -2537,15 +2697,15 @@
       "judge": false,
       "status": "info",
       "reference": 389.286058716,
-      "s_ref": 6.2e-8,
+      "s_ref": 6.2e-08,
       "calc": 389.28605871600007,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 2.98814e-7,
-      "pull": 1.86263e-7,
+      "s_calc": 2.98814e-07,
+      "pull": 1.86263e-07,
       "absolute_miss": 5.68434e-14,
-      "r": 9.16829e-7
+      "r": 9.16829e-07
     },
     {
       "id": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
@@ -2557,12 +2717,12 @@
       "judge": true,
       "status": "pass",
       "reference": 391.01617003,
-      "s_ref": 1.2e-7,
+      "s_ref": 1.2e-07,
       "calc": 391.0161700302887,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 3.14827e-7,
+      "s_calc": 3.14827e-07,
       "pull": 0.000856899,
       "absolute_miss": 2.88708e-10,
       "r": 0.0024059
@@ -2945,14 +3105,14 @@
       "judge": false,
       "status": "info",
       "reference": 389.286184353,
-      "s_ref": 7.3e-8,
+      "s_ref": 7.3e-08,
       "calc": 389.2861834836022,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 7.3e-8,
+      "s_calc": 7.3e-08,
       "pull": -8.42133,
-      "absolute_miss": 8.69398e-7,
+      "absolute_miss": 8.69398e-07,
       "r": 11.9096
     },
     {
@@ -2965,14 +3125,14 @@
       "judge": false,
       "status": "info",
       "reference": 391.01629605,
-      "s_ref": 8.8e-8,
+      "s_ref": 8.8e-08,
       "calc": 391.016295180602,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 8.8e-8,
+      "s_calc": 8.8e-08,
       "pull": -6.98588,
-      "absolute_miss": 8.69398e-7,
+      "absolute_miss": 8.69398e-07,
       "r": 9.87952
     },
     {
@@ -3327,7 +3487,7 @@
       "judge": true,
       "status": "fail",
       "reference": 127.0069352,
-      "s_ref": 6e-7,
+      "s_ref": 6e-07,
       "calc": 126.9696735407699,
       "method": [
         "ea_eom_ccsd"
@@ -3772,15 +3932,15 @@
       "judge": false,
       "status": "info",
       "reference": 389.286294205,
-      "s_ref": 6.2e-8,
+      "s_ref": 6.2e-08,
       "calc": 389.2862942050001,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 6.2e-8,
-      "pull": 1.29659e-6,
+      "s_calc": 6.2e-08,
+      "pull": 1.29659e-06,
       "absolute_miss": 1.13687e-13,
-      "r": 1.83366e-6
+      "r": 1.83366e-06
     },
     {
       "id": "k41.transition_frequency.4s1_2-4p3_2.tiecke",
@@ -3792,12 +3952,12 @@
       "judge": false,
       "status": "info",
       "reference": 391.01640621,
-      "s_ref": 1.2e-7,
+      "s_ref": 1.2e-07,
       "calc": 391.01640621,
       "method": [
         "stored_catalog"
       ],
-      "s_calc": 1.2e-7,
+      "s_calc": 1.2e-07,
       "pull": 0.0,
       "absolute_miss": 0.0,
       "r": 0.0

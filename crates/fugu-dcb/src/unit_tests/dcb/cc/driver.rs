@@ -1601,3 +1601,45 @@ fn test_projected_triples_virt_validation_workspace_and_cache() -> Result<()> {
     .is_err());
     Ok(())
 }
+
+#[test]
+fn test_compute_ea_e1_table_matches_compute_cc_properties() -> Result<()> {
+    let cfg = CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 20,
+        r_max: Some(25.0),
+        include_triples: false,
+        include_relaxed_moments: true,
+        include_polarizability: false,
+        ..Default::default()
+    };
+    let report = compute_cc_properties(&cfg)?;
+    let table = compute_ea_e1_table(&cfg)?;
+    let report_e1: Vec<_> = report.transitions.iter().filter(|t| t.multipole == "E1").collect();
+    assert!(!report_e1.is_empty());
+    assert_eq!(table.transitions.len(), report_e1.len());
+    for line in report_e1 {
+        let hit = table
+            .transitions
+            .iter()
+            .find(|tr| {
+                let lo = &table.states[tr.lower];
+                let hi = &table.states[tr.upper];
+                lo.label == line.lower && hi.label == line.upper
+            })
+            .expect("missing E1 transition in EaE1Table");
+        let d_rel = hit.d_relaxed_au.expect("expected relaxed E1 amplitude").abs();
+        let diff = (d_rel - line.reduced_me).abs();
+        assert!(
+            diff < 1.0e-12,
+            "EaE1Table mismatch on {}->{}: table={d_rel:.15} report={:.15} diff={diff:.3e}",
+            line.lower,
+            line.upper,
+            line.reduced_me
+        );
+    }
+    Ok(())
+}
