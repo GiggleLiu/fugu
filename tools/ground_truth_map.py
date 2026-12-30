@@ -2105,13 +2105,22 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                 reasons[row_id] = "the catalog's series parameters were fitted to this paper's levels"
             elif mqdt_sources and mqdt_fit_input(row, mqdt_sources):
                 reasons[row_id] = "the model's parameters come from this paper"
-    # Exclude quoted origins that match base catalog series_meta citations.
+    # Exclude quoted rows whose wrapper paper or origin matches fitted catalog series.
     for row_id, row in references.items():
         origin = row.get("origin")
         if not origin or row["quantity"] not in {"level_energy", "transition_frequency"}:
             continue
         atom = atoms.get(row["species"])
         if not atom or atom.get("class") == "divalent":
+            continue
+        identifier = (row.get("source") or {}).get("identifier")
+        wrapper_paper = ("identifier", re.sub(r"v\d+$", "", identifier)) if identifier else None
+        wrapper_series = fitted_series.get((row["species"], wrapper_paper)) if wrapper_paper else None
+        if wrapper_series and fitted_series_input(row, atom, wrapper_series):
+            reasons.setdefault(
+                row_id,
+                "the catalog's series parameters were fitted to this paper's levels",
+            )
             continue
         series_meta = (atom.get("quantum_defects") or {}).get("series_meta") or {}
         matched_series = {

@@ -305,6 +305,48 @@ fn test_isotope_fit_parse_isolated_core_label() {
     assert_eq!(parse_isolated_core_label("Sr+ core 5s1/2"), None);
 }
 
+#[test]
+fn test_isotope_fit_raw_joint_holdout_canonicalizes_isolated_core_groups() {
+    let rows = vec![
+        ShiftRow {
+            id: "ion-1".into(),
+            species: "X+".into(),
+            lower: "5S1/2".into(),
+            upper: "5P1/2".into(),
+            iso_a: 88,
+            iso_b: 84,
+            mhz: -375.0,
+            sigma_mhz: 0.5,
+        },
+        ShiftRow {
+            id: "ion-2".into(),
+            species: "X+".into(),
+            lower: "5S1/2".into(),
+            upper: "5P1/2".into(),
+            iso_a: 88,
+            iso_b: 86,
+            mhz: -170.0,
+            sigma_mhz: 0.5,
+        },
+        ShiftRow {
+            id: "core-1".into(),
+            species: "X".into(),
+            lower: "X+ core 5s1/2 nl".into(),
+            upper: "X+ core 5p1/2 nl".into(),
+            iso_a: 88,
+            iso_b: 84,
+            mhz: -387.0,
+            sigma_mhz: 6.0,
+        },
+    ];
+    let m: BTreeMap<u32, f64> = [(84, 84.0), (86, 86.0), (88, 88.0)].into();
+    let p: BTreeMap<u32, (f64, f64)> =
+        [(84, (17.97, 0.02)), (86, (17.90, 0.02)), (88, (17.84, 0.02))].into();
+    let fit = fit_synthetic(&rows, &m, &p, &["core-1".to_owned()]).unwrap();
+    assert!(!fit.rows_used.iter().any(|id| id == "core-1" || id == "ion-1"));
+    assert!(fit.rows_used.iter().any(|id| id == "ion-2"));
+}
+
 fn fit_synthetic(
     rows: &[ShiftRow],
     masses: &BTreeMap<u32, f64>,

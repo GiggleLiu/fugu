@@ -1,12 +1,17 @@
 //! First-principles four-component radiative QED corrections to the magnetic-dipole
 //! hyperfine interaction:
 //! 1. Exact Pauli anomalous magnetic moment interaction
-//!    `H_anom = -a_e (alpha / 2) beta Sigma . B_nuc(r)`
+//!    `H_anom = +a_e (alpha / 2) beta Sigma . B_nuc(r)`
 //!    in the exact radial units of [`super::operator::reduced_m1`], reproducing
-//!    `+a_e` for `S1/2` and `+a_e / (2 kappa)` for all `l >= 1` (`P1/2, P3/2, D3/2, D5/2`)
-//!    in the nonrelativistic limit with zero species-specific parameters.
+//!    `+a_e` for `S1/2`, `+a_e / (2 kappa)` for all `l >= 1` (`P1/2, P3/2, D3/2, D5/2`),
+//!    and `+a_e` for off-diagonal `S1/2 <-> D3/2` spin-dipole elements in the
+//!    nonrelativistic limit with zero species-specific parameters.
 //! 2. Magnetic-loop Uehling vacuum-polarization modification of the nuclear magnetic-dipole
 //!    vector potential `A_nuc(r) -> A_nuc(r) [1 + I_Ueh^M1(r)]`.
+//!    Note: this applies the exact point-dipole magnetic-loop Uehling kernel `I_Ueh^M1(r)`
+//!    directly to the finite-nucleus weight `F(r) / r^2` (an approximation inside the
+//!    nuclear radius `r < R_nuc`; full finite-source convolution per Hasted et al.,
+//!    arXiv:2409.17979 Eq. 12, is deferred to a follow-up PR).
 //!
 //! Note: electric-loop Uehling VP (`V_Ueh`), Wichmann-Kroll (`V_WK`), and Flambaum-Ginges
 //! orbital-energy SE potentials are already applied inside `DiracFockAtom::solve` when
@@ -16,14 +21,15 @@ use std::f64::consts::PI;
 
 use super::operator::{radial_weights, NuclearMagnetizationModel};
 use crate::angular::{ck_l, wigner6j, wigner9j};
-use crate::constants::{ALPHA_FS, C_AU};
-
-/// CODATA 2022 electron magnetic moment anomaly `a_e = (g_e - 2) / 2`.
-pub const ELECTRON_ANOMALY_AE: f64 = 1.159_652_180_59e-3;
+use crate::constants::{ALPHA_FS, C_AU, G_S};
 use crate::dcb::all_order::ActiveOrb;
-use crate::dcb::bspline::{j_from_kappa, l_from_kappa};
+use crate::dcb::breit::spinor_phase_sl;
+use crate::dcb::bspline::{j_from_kappa, l_from_kappa, BSplineGrid};
 use crate::dcb::dirac_fock::DiracFockAtom;
 use crate::dcb::nucleus::gauss_legendre_nodes_weights;
+
+/// CODATA electron magnetic moment anomaly `a_e = (g_s - 2) / 2`, derived from `constants::G_S`.
+pub const ELECTRON_ANOMALY_AE: f64 = 0.5 * (G_S - 2.0);
 
 /// Dimensionless coordinate-space magnetic-dipole Uehling vacuum-polarization factor
 /// `I_Ueh^M1(r) = (2 alpha / (3 pi)) int_1^inf dt (sqrt(t^2 - 1) / t^2) (1 + 1/(2 t^2)) (1 + 2 c r t) exp(-2 c r t)`.
@@ -62,7 +68,8 @@ pub fn uehling_m1_kernel(r: f64) -> f64 {
     (2.0 * ALPHA_FS / (3.0 * PI)) * integral
 }
 
-/// Reduced matrix element `<l_a j_a || sigma^(1) || l_b j_b>` in the orbital-first convention.
+/// Reduced matrix element `<s l_a j_a || sigma^(1) || s l_b j_b>` in the spin-first convention
+/// matching [`super::operator::m1_angular`].
 pub fn sigma_angular(kappa_a: i32, kappa_b: i32) -> f64 {
     let la = l_from_kappa(kappa_a);
     let lb = l_from_kappa(kappa_b);
@@ -73,12 +80,16 @@ pub fn sigma_angular(kappa_a: i32, kappa_b: i32) -> f64 {
     let jb = j_from_kappa(kappa_b);
     let phase_exp = (la as f64 + 0.5 + ja + 1.0).round() as i64;
     let ph = if phase_exp.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
-    ph * ((2.0 * ja + 1.0) * (2.0 * jb + 1.0)).sqrt()
+    spinor_phase_sl(kappa_a)
+        * spinor_phase_sl(kappa_b)
+        * ph
+        * ((2.0 * ja + 1.0) * (2.0 * jb + 1.0)).sqrt()
         * wigner6j(0.5, ja, la as f64, jb, 0.5, 1.0)
         * 6.0_f64.sqrt()
 }
 
-/// Reduced matrix element of `3 rhat (rhat . sigma) - sigma = -sqrt(10) [C^(2) x sigma^(1)]^(1)`.
+/// Reduced matrix element of `3 rhat (rhat . sigma) - sigma = -sqrt(10) [C^(2) x sigma^(1)]^(1)`
+/// in the spin-first convention matching [`super::operator::m1_angular`].
 pub fn dipole_sigma_angular(kappa_a: i32, kappa_b: i32) -> f64 {
     let la = l_from_kappa(kappa_a);
     let lb = l_from_kappa(kappa_b);
@@ -88,59 +99,158 @@ pub fn dipole_sigma_angular(kappa_a: i32, kappa_b: i32) -> f64 {
     }
     let ja = j_from_kappa(kappa_a);
     let jb = j_from_kappa(kappa_b);
-    -(30.0_f64).sqrt()
+    -spinor_phase_sl(kappa_a)
+        * spinor_phase_sl(kappa_b)
+        * (30.0_f64).sqrt()
         * ((2.0 * ja + 1.0) * (2.0 * jb + 1.0)).sqrt()
         * wigner9j(la as f64, lb as f64, 2.0, 0.5, 0.5, 1.0, ja, jb, 1.0)
         * c2
         * 6.0_f64.sqrt()
 }
 
+/// Evaluate `(w_contact(r), w_dipole(r))` at a single radius `r` for a finite magnetization model.
+fn b_nuc_weight_at(model: NuclearMagnetizationModel, r: f64) -> (f64, f64) {
+    if r <= 0.0 {
+        return (0.0, 0.0);
+    }
+    match model {
+        NuclearMagnetizationModel::UniformBall { r_mag_bohr } => {
+            if r < r_mag_bohr {
+                (3.0 * r_mag_bohr.powi(-3), 0.0)
+            } else {
+                (0.0, r.powi(-3))
+            }
+        }
+        NuclearMagnetizationModel::SingleParticleShell { r_mag_bohr, c_ln, .. } => {
+            if r >= r_mag_bohr {
+                (0.0, r.powi(-3))
+            } else {
+                let inv_r3 = r_mag_bohr.powi(-3);
+                let x = r / r_mag_bohr;
+                let fp_r2 = (3.0 - c_ln - 3.0 * c_ln * x.ln()) * inv_r3;
+                let f_r3 = (1.0 - c_ln * x.ln()) * inv_r3;
+                (fp_r2, f_r3 - fp_r2 / 3.0)
+            }
+        }
+        NuclearMagnetizationModel::FermiChargeLike | NuclearMagnetizationModel::Point => {
+            unreachable!("pointwise b_nuc_weight_at only called for piecewise-analytic models")
+        }
+    }
+}
+
+/// Evaluate smooth Lagrange interpolant through nodes `xs[..]` with values `ys[..]` at `x`.
+#[inline]
+fn lagrange_eval(xs: &[f64], ys: &[f64], x: f64) -> f64 {
+    let m = xs.len();
+    let mut sum = 0.0;
+    for i in 0..m {
+        let xi = xs[i];
+        let mut li = 1.0;
+        for (j, &xj) in xs.iter().enumerate() {
+            if j != i {
+                li *= (x - xj) / (xi - xj);
+            }
+        }
+        sum += ys[i] * li;
+    }
+    sum
+}
+
+/// Exact split-span quadrature specification when `r_mag_bohr` lies inside a knot span.
+struct SplitSpanPanel {
+    span_idx: usize,
+    r_sub: Vec<f64>,
+    w_sub: Vec<f64>,
+    wc_sub: Vec<f64>,
+    wd_sub: Vec<f64>,
+    // Lagrange basis matrix `L[sub_pt, node]` interpolating from span `span_idx`'s nodes to `r_sub`.
+    interp: Vec<f64>,
+    n_nodes: usize,
+}
+
+fn build_split_span_panel(
+    grid: &BSplineGrid,
+    model: NuclearMagnetizationModel,
+    r_mag_bohr: f64,
+) -> Option<SplitSpanPanel> {
+    if r_mag_bohr <= 0.0 || r_mag_bohr >= grid.r_max {
+        return None;
+    }
+    let e = (0..grid.n_spans)
+        .find(|&e| grid.edges[e] <= r_mag_bohr && r_mag_bohr < grid.edges[e + 1])?;
+    let n_g = grid.n_gauss;
+    let lo = grid.edges[e];
+    let hi = grid.edges[e + 1];
+    let xs = &grid.r[e * n_g..(e + 1) * n_g];
+    let (gx, gw) = gauss_legendre_nodes_weights(n_g.max(16));
+    let mut r_sub = Vec::with_capacity(2 * gx.len());
+    let mut w_sub = Vec::with_capacity(2 * gx.len());
+    let mut wc_sub = Vec::with_capacity(2 * gx.len());
+    let mut wd_sub = Vec::with_capacity(2 * gx.len());
+    for (a, b, inside) in [(lo, r_mag_bohr, true), (r_mag_bohr, hi, false)] {
+        if b <= a {
+            continue;
+        }
+        let half = 0.5 * (b - a);
+        let mid = 0.5 * (a + b);
+        for (&xi, &wi) in gx.iter().zip(gw.iter()) {
+            let r = mid + half * xi;
+            let (wc, wd) = match model {
+                NuclearMagnetizationModel::UniformBall { r_mag_bohr } => {
+                    if inside {
+                        (3.0 * r_mag_bohr.powi(-3), 0.0)
+                    } else {
+                        (0.0, r.powi(-3))
+                    }
+                }
+                NuclearMagnetizationModel::SingleParticleShell { r_mag_bohr, c_ln, .. } => {
+                    if inside {
+                        let inv_r3 = r_mag_bohr.powi(-3);
+                        let x = r / r_mag_bohr;
+                        let fp_r2 = (3.0 - c_ln - 3.0 * c_ln * x.ln()) * inv_r3;
+                        let f_r3 = (1.0 - c_ln * x.ln()) * inv_r3;
+                        (fp_r2, f_r3 - fp_r2 / 3.0)
+                    } else {
+                        (0.0, r.powi(-3))
+                    }
+                }
+                _ => unreachable!(),
+            };
+            r_sub.push(r);
+            w_sub.push(half * wi);
+            wc_sub.push(wc);
+            wd_sub.push(wd);
+        }
+    }
+    let mut interp = vec![0.0; r_sub.len() * n_g];
+    let mut unit = vec![0.0; n_g];
+    for j in 0..n_g {
+        unit[j] = 1.0;
+        for (i, &r) in r_sub.iter().enumerate() {
+            interp[i * n_g + j] = lagrange_eval(xs, &unit, r);
+        }
+        unit[j] = 0.0;
+    }
+    Some(SplitSpanPanel { span_idx: e, r_sub, w_sub, wc_sub, wd_sub, interp, n_nodes: n_g })
+}
+
 /// Radial weights `(w_contact(r), w_dipole(r))` for `B_nuc(r) = (2/3) mu w_contact(r) + [3 rhat(mu.rhat) - mu] w_dipole(r)`
 /// where `w_contact(r) = F'(r)/r^2` and `w_dipole(r) = F(r)/r^3 - F'(r)/(3 r^2)`.
-fn b_nuc_weights(df: &DiracFockAtom, model: NuclearMagnetizationModel) -> (Vec<f64>, Vec<f64>) {
+pub(super) fn b_nuc_weights(
+    df: &DiracFockAtom,
+    model: NuclearMagnetizationModel,
+) -> (Vec<f64>, Vec<f64>) {
     let grid = &df.grid;
     let n = grid.r.len();
     let mut wc = vec![0.0; n];
     let mut wd = vec![0.0; n];
     match model {
-        NuclearMagnetizationModel::UniformBall { r_mag_bohr } => {
-            if r_mag_bohr <= 0.0 {
-                for (i, &r) in grid.r.iter().enumerate() {
-                    if r > 0.0 {
-                        wd[i] = r.powi(-3);
-                    }
-                }
-            } else {
-                let inv_r3 = r_mag_bohr.powi(-3);
-                for (i, &r) in grid.r.iter().enumerate() {
-                    if r < r_mag_bohr {
-                        wc[i] = 3.0 * inv_r3;
-                    } else {
-                        wd[i] = r.powi(-3);
-                    }
-                }
-            }
-        }
-        NuclearMagnetizationModel::SingleParticleShell { r_mag_bohr, c_ln, .. } => {
-            if r_mag_bohr <= 0.0 {
-                for (i, &r) in grid.r.iter().enumerate() {
-                    if r > 0.0 {
-                        wd[i] = r.powi(-3);
-                    }
-                }
-            } else {
-                let inv_r3 = r_mag_bohr.powi(-3);
-                for (i, &r) in grid.r.iter().enumerate() {
-                    if r >= r_mag_bohr {
-                        wd[i] = r.powi(-3);
-                    } else if r > 0.0 {
-                        let x = r / r_mag_bohr;
-                        let f_prime_over_r2 = (3.0 - c_ln - 3.0 * c_ln * x.ln()) * inv_r3;
-                        let f_over_r3 = (1.0 - c_ln * x.ln()) * inv_r3;
-                        wc[i] = f_prime_over_r2;
-                        wd[i] = f_over_r3 - f_prime_over_r2 / 3.0;
-                    }
-                }
+        NuclearMagnetizationModel::UniformBall { .. }
+        | NuclearMagnetizationModel::SingleParticleShell { .. } => {
+            for (i, &r) in grid.r.iter().enumerate() {
+                let (c, d) = b_nuc_weight_at(model, r);
+                wc[i] = c;
+                wd[i] = d;
             }
         }
         NuclearMagnetizationModel::FermiChargeLike => {
@@ -172,21 +282,55 @@ fn b_nuc_weights(df: &DiracFockAtom, model: NuclearMagnetizationModel) -> (Vec<f
             }
         }
         NuclearMagnetizationModel::Point => {
-            for (i, &r) in grid.r.iter().enumerate() {
-                if r > 0.0 {
-                    wd[i] = r.powi(-3);
-                }
-            }
+            panic!("add_radiative_m1_hfs_on_orbs requires a finite NuclearMagnetizationModel")
         }
     }
     (wc, wd)
 }
 
-/// Add the exact 4c Pauli anomalous magnetic moment (`a_e`) and magnetic-loop Uehling VP
+/// Evaluate exact contact normalization `int_0^inf w_contact(r) r^2 dr` using the same
+/// split-span quadrature as [`add_radiative_m1_hfs_on_orbs`].
+#[cfg(test)]
+pub(super) fn contact_normalization(df: &DiracFockAtom, model: NuclearMagnetizationModel) -> f64 {
+    let grid = &df.grid;
+    let r_mag = match model {
+        NuclearMagnetizationModel::UniformBall { r_mag_bohr }
+        | NuclearMagnetizationModel::SingleParticleShell { r_mag_bohr, .. } => r_mag_bohr,
+        NuclearMagnetizationModel::FermiChargeLike => 0.0,
+        NuclearMagnetizationModel::Point => {
+            panic!("contact_normalization requires a finite NuclearMagnetizationModel")
+        }
+    };
+    let (wc, _) = b_nuc_weights(df, model);
+    let split = build_split_span_panel(grid, model, r_mag);
+    let skip_lo = split.as_ref().map(|s| s.span_idx * s.n_nodes);
+    let skip_hi = split.as_ref().map(|s| (s.span_idx + 1) * s.n_nodes);
+    let mut sum = 0.0;
+    for i in 0..grid.r.len() {
+        if let (Some(lo), Some(hi)) = (skip_lo, skip_hi) {
+            if i >= lo && i < hi {
+                continue;
+            }
+        }
+        let r = grid.r[i];
+        sum += grid.w[i] * wc[i] * r * r;
+    }
+    if let Some(s) = split {
+        for (i, &r) in s.r_sub.iter().enumerate() {
+            sum += s.w_sub[i] * s.wc_sub[i] * r * r;
+        }
+    }
+    sum
+}
+
+/// Add the 4c Pauli anomalous magnetic moment (`a_e`) and point-dipole magnetic-loop Uehling VP
 /// radiative corrections to an existing bare reduced `M1_hfs` matrix on `orbs`.
 ///
-/// The finite-nucleus model MUST be non-point (`UniformBall`, `SingleParticleShell`, or
-/// `FermiChargeLike`) so the `F'(r)/r^2` contact term is cleanly resolved on the radial grid.
+/// Panics if `include_anom_ae` is true with `NuclearMagnetizationModel::Point` (whose
+/// Dirac-delta contact term cannot be sampled on a radial grid). For piecewise-analytic
+/// finite magnetization models (`UniformBall`, `SingleParticleShell`), the knot span
+/// containing `r_mag_bohr` is split at the nuclear boundary so the contact normalization
+/// integrates cleanly without boundary aliasing.
 pub fn add_radiative_m1_hfs_on_orbs(
     df: &DiracFockAtom,
     orbs: &[ActiveOrb],
@@ -200,14 +344,65 @@ pub fn add_radiative_m1_hfs_on_orbs(
     if !include_anom_ae && !include_uehling_m1 {
         return;
     }
+    if include_anom_ae {
+        assert!(
+            !matches!(model, NuclearMagnetizationModel::Point),
+            "Pauli anomalous M1 HFS requires a finite NuclearMagnetizationModel"
+        );
+    }
     let w = &df.grid.w;
     let base_fw = include_uehling_m1.then(|| radial_weights(df, model));
     let ueh_fw: Option<Vec<f64>> = base_fw.map(|fw| {
         fw.into_iter().zip(df.grid.r.iter()).map(|(f, &r)| f * uehling_m1_kernel(r)).collect()
     });
-    let (wc, wd) =
-        if include_anom_ae { b_nuc_weights(df, model) } else { (Vec::new(), Vec::new()) };
-    // Positive sign verified analytically and against 1H 1S1/2 (+a_e), 2P1/2 (+a_e/2), 2P3/2 (-a_e/4).
+    let (wc, wd, split) = if include_anom_ae {
+        let (wc, wd) = b_nuc_weights(df, model);
+        let r_mag = match model {
+            NuclearMagnetizationModel::UniformBall { r_mag_bohr }
+            | NuclearMagnetizationModel::SingleParticleShell { r_mag_bohr, .. } => {
+                assert!(r_mag_bohr > 0.0, "finite magnetization radius must be positive");
+                r_mag_bohr
+            }
+            NuclearMagnetizationModel::FermiChargeLike => 0.0,
+            NuclearMagnetizationModel::Point => unreachable!(),
+        };
+        let split = build_split_span_panel(&df.grid, model, r_mag);
+        (wc, wd, split)
+    } else {
+        (Vec::new(), Vec::new(), None)
+    };
+    let skip_lo = split.as_ref().map(|s| s.span_idx * s.n_nodes);
+    let skip_hi = split.as_ref().map(|s| (s.span_idx + 1) * s.n_nodes);
+    // Pre-interpolate orbital P, Q onto split-span sub-panel nodes once (if split is active).
+    let interp_pq = split.as_ref().map(|s| {
+        let lo = s.span_idx * s.n_nodes;
+        let hi = lo + s.n_nodes;
+        let ns = s.r_sub.len();
+        let mut ps = Vec::with_capacity(n);
+        let mut qs = Vec::with_capacity(n);
+        for orb in orbs {
+            let p_nodes = &orb.p[lo..hi];
+            let q_nodes = &orb.q[lo..hi];
+            let mut p_sub = vec![0.0; ns];
+            let mut q_sub = vec![0.0; ns];
+            for i in 0..ns {
+                let row = &s.interp[i * s.n_nodes..(i + 1) * s.n_nodes];
+                let mut sp = 0.0;
+                let mut sq = 0.0;
+                for j in 0..s.n_nodes {
+                    sp += row[j] * p_nodes[j];
+                    sq += row[j] * q_nodes[j];
+                }
+                p_sub[i] = sp;
+                q_sub[i] = sq;
+            }
+            ps.push(p_sub);
+            qs.push(q_sub);
+        }
+        (ps, qs)
+    });
+    // Positive sign verified analytically and against 1H 1S1/2 (+a_e), 2P1/2 (+a_e/2),
+    // 2P3/2 (-a_e/4), and off-diagonal 1S1/2-3D3/2 (+a_e).
     let anom_pref = ELECTRON_ANOMALY_AE * (0.5 * ALPHA_FS);
     let two_thirds = 2.0 / 3.0;
 
@@ -236,6 +431,11 @@ pub fn add_radiative_m1_hfs_on_orbs(
                     let mut d_p = 0.0;
                     let mut d_q = 0.0;
                     for i in 0..w.len() {
+                        if let (Some(lo), Some(hi)) = (skip_lo, skip_hi) {
+                            if i >= lo && i < hi {
+                                continue;
+                            }
+                        }
                         let wi = w[i];
                         let pp = oa.p[i] * ob.p[i];
                         let qq = oa.q[i] * ob.q[i];
@@ -248,6 +448,27 @@ pub fn add_radiative_m1_hfs_on_orbs(
                         if wdi != 0.0 {
                             d_p += wi * wdi * pp;
                             d_q += wi * wdi * qq;
+                        }
+                    }
+                    if let (Some(s), Some((ps, qs))) = (split.as_ref(), interp_pq.as_ref()) {
+                        let pa = &ps[ia];
+                        let pb = &ps[ib];
+                        let qa = &qs[ia];
+                        let qb = &qs[ib];
+                        for i in 0..s.r_sub.len() {
+                            let wi = s.w_sub[i];
+                            let pp = pa[i] * pb[i];
+                            let qq = qa[i] * qb[i];
+                            let wci = s.wc_sub[i];
+                            let wdi = s.wd_sub[i];
+                            if wci != 0.0 {
+                                c_p += wi * wci * pp;
+                                c_q += wi * wci * qq;
+                            }
+                            if wdi != 0.0 {
+                                d_p += wi * wdi * pp;
+                                d_q += wi * wdi * qq;
+                            }
                         }
                     }
                     // beta = diag(+1, -1) on (P, Q)

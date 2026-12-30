@@ -79,36 +79,31 @@ impl IsotopeShiftData {
     }
 
     pub fn fit(&self, holdout: &[String]) -> Result<IsotopeFit, String> {
-        // When a neutral species includes isolated-core Rydberg transitions
-        // (`"<Ion>+ core <n><l><j> nl"`), map them to the matching sibling ion
-        // transition and fit both charge states jointly on shared nuclear factors.
+        let (rows, grounds) = self.joint_rows_and_grounds();
+        fit_isotope_shifts_with_grounds(&rows, &NuclearData, self.z, holdout, &grounds)
+    }
+
+    fn sibling_ions(&self) -> BTreeSet<&str> {
         let mut sibling_names = BTreeSet::new();
-        let mut rows: Vec<ShiftRow> = self
-            .rows
-            .iter()
-            .map(|row| {
-                if let Some(((ion_l, lvl_l), (ion_u, lvl_u))) =
-                    parse_isolated_core_label(&row.lower).zip(parse_isolated_core_label(&row.upper))
-                {
-                    if ion_l == ion_u {
-                        if let Some(sibling) = Self::for_species(ion_l).filter(|s| s.z == self.z) {
-                            sibling_names.insert(sibling.species.as_str());
-                            return ShiftRow {
-                                id: row.id.clone(),
-                                species: sibling.species.clone(),
-                                lower: lvl_l,
-                                upper: lvl_u,
-                                iso_a: row.iso_a,
-                                iso_b: row.iso_b,
-                                mhz: row.mhz,
-                                sigma_mhz: row.sigma_mhz,
-                            };
-                        }
+        for row in &self.rows {
+            if let Some(((ion_l, _), (ion_u, _))) =
+                parse_isolated_core_label(&row.lower).zip(parse_isolated_core_label(&row.upper))
+            {
+                if ion_l == ion_u {
+                    if let Some(sibling) = Self::for_species(ion_l).filter(|s| s.z == self.z) {
+                        sibling_names.insert(sibling.species.as_str());
                     }
                 }
-                row.clone()
-            })
-            .collect();
+            }
+        }
+        sibling_names
+    }
+
+    fn joint_rows_and_grounds(
+        &self,
+    ) -> (Vec<ShiftRow>, std::collections::BTreeMap<String, String>) {
+        let sibling_names = self.sibling_ions();
+        let mut rows: Vec<ShiftRow> = self.rows.clone();
         let mut grounds = self.grounds.clone();
         for name in sibling_names {
             if let Some(sibling) = Self::for_species(name) {
@@ -118,11 +113,16 @@ impl IsotopeShiftData {
                 }
             }
         }
-        fit_isotope_shifts_with_grounds(&rows, &NuclearData, self.z, holdout, &grounds)
+        (rows, grounds)
     }
 
     pub fn prediction_sigma_scale(&self) -> f64 {
-        self.fit_quality.prediction_sigma_scale
+        if self.sibling_ions().is_empty() {
+            self.fit_quality.prediction_sigma_scale
+        } else {
+            self.fit(&[])
+                .map_or(self.fit_quality.prediction_sigma_scale, |f| f.prediction_sigma_scale())
+        }
     }
 
     /// Use the reference electronic model and the evaluated mass and spin for

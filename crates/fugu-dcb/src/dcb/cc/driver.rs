@@ -3771,7 +3771,7 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
     let vertices = Arc::new(EaHRows::new(&base.hbar));
 
     let mut sectors: Vec<Option<EaHamiltonian<'_>>> = Vec::with_capacity(EA_CHANNELS.len());
-    let mut entries: Vec<(usize, EaRoot, EaE1State, bool)> = Vec::new();
+    let mut entries: Vec<(usize, EaRoot, EaE1State)> = Vec::new();
     for (ch_idx, &kappa) in EA_CHANNELS.iter().enumerate() {
         let occ = df.n_core_by_kappa.get(&kappa).copied().unwrap_or(0);
         let Some(sp) = df.spectrum.get(&kappa).and_then(|spec| spec.get(occ)) else {
@@ -3793,20 +3793,18 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
         if root0.energy < 0.0 && sec_ref.singles_weight(&root0) >= 0.5 {
             let l = crate::dcb::bspline::l_from_kappa(kappa);
             let j = crate::dcb::bspline::j_from_kappa(kappa);
-            let is_2p1h = sec_ref.doubles_weight(&root0) > 0.5;
             let label =
                 format!("{}{}{}/2", sp.n, l_letter(l).to_uppercase(), (2.0 * j).round() as usize);
             entries.push((
                 ch_idx,
                 root0,
                 EaE1State { kappa, ord: 0, n: sp.n, l, j, label, energy_au: 0.0, edge_weight },
-                is_2p1h,
             ));
         }
         sectors.push(sector);
     }
 
-    for (_, root, st, _) in &mut entries {
+    for (_, root, st) in &mut entries {
         st.energy_au = root.energy;
     }
     entries.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
@@ -3823,9 +3821,9 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
         |ch_idx: usize| -> &EaHamiltonian<'_> { sectors[ch_idx].as_ref().unwrap_or(&base) };
 
     let mut transitions = Vec::new();
-    for (hi, (hi_ch, hi_root, hi_st, hi_is_2p1h)) in entries.iter().enumerate() {
+    for (hi, (hi_ch, hi_root, hi_st)) in entries.iter().enumerate() {
         let upper_sector = sec_for(*hi_ch);
-        for (lo, (lo_ch, lo_root, lo_st, lo_is_2p1h)) in entries[..hi].iter().enumerate() {
+        for (lo, (lo_ch, lo_root, lo_st)) in entries[..hi].iter().enumerate() {
             let omega = hi_root.energy - lo_root.energy;
             if omega <= 0.0 || lo_st.l.abs_diff(hi_st.l) != 1 || !triangle(lo_st.j, hi_st.j, 1.0) {
                 continue;
@@ -3859,15 +3857,13 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
                 Some(&mut op_subspace),
             )?;
             ensure!(a_rel.is_finite() && b_rel.is_finite(), "nonfinite relaxed EA E1 vertex");
-            let allow_2p1h_omit = *lo_is_2p1h || *hi_is_2p1h;
-            let d_relaxed_au =
-                ea_transition_reduced_me(two_j_lo, two_j_hi, a_rel, b_rel, allow_2p1h_omit)?
-                    .map(|mag| if a_rel < 0.0 { -mag } else { mag });
+            let d_relaxed_au = ea_transition_reduced_me(two_j_lo, two_j_hi, a_rel, b_rel, false)?
+                .map(|mag| if a_rel < 0.0 { -mag } else { mag });
             transitions.push(EaE1Transition { lower: lo, upper: hi, d_fixed_au, d_relaxed_au });
         }
     }
 
-    let states = entries.into_iter().map(|(_, _, st, _)| st).collect();
+    let states = entries.into_iter().map(|(_, _, st)| st).collect();
     Ok(EaE1Table { states, transitions })
 }
 

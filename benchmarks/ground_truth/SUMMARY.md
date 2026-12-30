@@ -19,7 +19,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |hyperfine_splitting|78|68|57|9|48|0|11|167.426|15.8%|rel 0.00913814|6|0|26|24|1|—|
 |ionization_energy|48|16|6|4|2|0|10|1.76879|66.7%|rel 1.4539e-08|5|1|0|0|0|—|
 |isotope_shift|330|249|238|135|103|0|11|2.16627|56.7%|abs 1.20617 MHz|—|—|—|—|—|0|
-|level_energy|456|298|219|154|65|0|79|0.579019|70.3%|rel 2.90077e-08|170|49|0|0|0|—|
+|level_energy|456|298|212|147|65|0|86|0.561046|69.3%|rel 2.6709e-08|163|49|0|0|0|—|
 |lifetime|346|198|177|140|37|0|21|1.25409|79.1%|rel 0.0247826|0|0|66|77|34|—|
 |magic_wavelength|25|5|5|0|5|0|0|713.361|0.0%|rel 0.00466555|0|1|2|0|2|—|
 |other:blockade_radius|1|1|1|1|0|0|0|1.87045|100.0%|rel 0.187045|0|0|0|0|1|—|
@@ -152,7 +152,7 @@ Unmapped quantities: 3. Unmapped measured rows: 9.
 |hyperfine_splitting|7|7|6|0|6|0|1|116709|0.0%|rel 0.00202214|0|0|6|0|0|—|
 |ionization_energy|3|1|0|0|0|0|1|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |isotope_shift|6|6|6|1|5|0|0|7.76098|16.7%|abs 9.21065 MHz|—|—|—|—|—|0|
-|level_energy|94|40|7|7|0|0|33|1.08119|100.0%|rel 9.84631e-08|7|0|0|0|0|—|
+|level_energy|94|40|0|0|0|0|40|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |lifetime|12|8|8|7|1|0|0|2.11442|87.5%|rel 0.00471773|0|0|7|1|0|—|
 |polarizability|2|5|5|3|2|0|0|2.24185|60.0%|rel 0.00352289|0|0|5|0|0|—|
 |quantum_defect|26|8|0|0|0|0|8|n/a|n/a|rel n/a|0|0|0|0|0|—|

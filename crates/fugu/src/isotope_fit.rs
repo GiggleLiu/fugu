@@ -155,6 +155,15 @@ impl ShiftRow {
 }
 
 impl IsotopeFit {
+    /// Birge-ratio prediction uncertainty scale derived from this fit's `chi2 / dof`.
+    pub fn prediction_sigma_scale(&self) -> f64 {
+        if self.dof > 0 {
+            (self.chi2 / self.dof as f64).sqrt().max(1.0)
+        } else {
+            1.0
+        }
+    }
+
     /// Predict a transition shift and its local, propagated standard uncertainty.
     pub fn shift_mhz(
         &self,
@@ -265,10 +274,39 @@ fn fit_with_inputs(
     if rows.is_empty() {
         return Err("no isotope-shift rows".into());
     }
+    // Canonicalize isolated-core labels (e.g. `"Sr+ core 5s1/2 nl"` -> `"Sr+"` `"5S1/2"`)
+    // before grouping and holdout filtering so raw joint fits cannot bypass canonical groups.
+    let known_species: BTreeSet<&str> = rows
+        .iter()
+        .map(|r| r.species.as_str())
+        .chain(known_grounds.keys().map(String::as_str))
+        .collect();
+    let canon_rows: Vec<ShiftRow> = rows
+        .iter()
+        .map(|row| {
+            if let Some(((ion_l, lvl_l), (ion_u, lvl_u))) =
+                parse_isolated_core_label(&row.lower).zip(parse_isolated_core_label(&row.upper))
+            {
+                if ion_l == ion_u && known_species.contains(ion_l) {
+                    return ShiftRow {
+                        id: row.id.clone(),
+                        species: ion_l.to_owned(),
+                        lower: lvl_l,
+                        upper: lvl_u,
+                        iso_a: row.iso_a,
+                        iso_b: row.iso_b,
+                        mhz: row.mhz,
+                        sigma_mhz: row.sigma_mhz,
+                    };
+                }
+            }
+            row.clone()
+        })
+        .collect();
     let mut by_id = BTreeMap::new();
     let mut by_species: BTreeMap<&str, Vec<&ShiftRow>> = BTreeMap::new();
     let mut observed = BTreeSet::new();
-    for row in rows {
+    for row in &canon_rows {
         if row.species.is_empty()
             || row.lower.is_empty()
             || row.upper.is_empty()
@@ -292,7 +330,7 @@ fn fit_with_inputs(
             by_id.get(id.as_str()).copied().ok_or_else(|| format!("unknown holdout row {id}"))
         })
         .collect::<Result<_, _>>()?;
-    let train: Vec<_> = rows.iter().filter(|row| !withheld.contains(&row.group())).collect();
+    let train: Vec<_> = canon_rows.iter().filter(|row| !withheld.contains(&row.group())).collect();
     if train.is_empty() {
         return Err("no isotope-shift rows remain in the fit".into());
     }

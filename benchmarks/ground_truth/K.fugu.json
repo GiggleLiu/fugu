@@ -1492,8 +1492,8 @@
   {
    "id": "k39.level_energy.14p1_2.lorenzen1983",
    "row": "k39.level_energy.14p1_2.lorenzen1983",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1511,14 +1511,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.14p3_2.lorenzen1983",
    "row": "k39.level_energy.14p3_2.lorenzen1983",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1536,14 +1537,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.18p1_2.lorenzen1983",
    "row": "k39.level_energy.18p1_2.lorenzen1983",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1561,14 +1563,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.21p3_2.lorenzen1983",
    "row": "k39.level_energy.21p3_2.lorenzen1983",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1586,8 +1589,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.22p1_2.peper2019",
@@ -1878,8 +1882,8 @@
   {
    "id": "k39.level_energy.4p1_2.falke2006",
    "row": "k39.level_energy.4p1_2.falke2006",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1897,8 +1901,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.4p3_2.falke2006",
@@ -2423,8 +2428,8 @@
   {
    "id": "k39.level_energy.9p1_2.lorenzen1983",
    "row": "k39.level_energy.9p1_2.lorenzen1983",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2442,14 +2447,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.9p3_2.lorenzen1983",
    "row": "k39.level_energy.9p3_2.lorenzen1983",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2467,8 +2473,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.lifetime.4p1_2.tiecke",

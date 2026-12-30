@@ -12558,16 +12558,6 @@ impl EaSdtCoreFieldResponse {
         reduced: &[f64],
         plan: Option<&SdtSectorPlan>,
     ) -> Result<Self> {
-        Self::new_with_plan_subspace(scalar_sd, sector, reduced, plan, None)
-    }
-
-    pub(in crate::dcb::cc) fn new_with_plan_subspace(
-        scalar_sd: &Sector<'_>,
-        sector: &SdtSector<'_>,
-        reduced: &[f64],
-        plan: Option<&SdtSectorPlan>,
-        subspace: Option<&mut solver::ShiftedSubspace>,
-    ) -> Result<Self> {
         let drive = core_drive_sdt(scalar_sd, sector, reduced);
         let rhs: Vec<f64> = drive.iter().map(|v| -v).collect();
         let owned_plan;
@@ -12579,8 +12569,8 @@ impl EaSdtCoreFieldResponse {
             }
             None => None,
         };
-        let x = sector
-            .shifted_solve_with_plan_subspace_tol(&rhs, 0.0, false, plan_ref, subspace, 1e-11)?;
+        let x =
+            sector.shifted_solve_with_plan_subspace_tol(&rhs, 0.0, false, plan_ref, None, 1e-11)?;
         ensure!(x.iter().all(|v| v.is_finite()), "nonfinite EA-CCSDT core-field response");
         let t_pre = super::sdt_prof().then(std::time::Instant::now);
         let pre = CoreFieldPrecomp::new(sector, &x, plan_ref);

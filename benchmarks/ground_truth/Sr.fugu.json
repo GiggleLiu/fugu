@@ -2388,7 +2388,7 @@
     "88",
     "--isotope-shift-only",
     "--holdout",
-    "sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026"
+    "sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026,sr84+.isotope_shift.5s_2s1_2-4d_2d3_2.palmes2026"
    ],
    "value": "isotope_shift_mhz",
    "sigma": "isotope_shift_sigma_mhz",
