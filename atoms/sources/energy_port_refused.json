@@ -21,11 +21,6 @@
       "reason": "median r worsened from 3459.2367 to 7257.313 on 2 independent judges"
     },
     {
-      "species": "88Sr+",
-      "item": "anchor/5P3/2",
-      "reason": "median r worsened from 1.06067 to 1.061 on 13 independent judges"
-    },
-    {
       "species": "133Cs",
       "item": "series/D3/2",
       "reason": "median r worsened from 27.3082 to 88.955 on 21 independent judges"
@@ -58,16 +53,6 @@
     {
       "species": "39K",
       "item": "series/D5/2",
-      "reason": "no independent judges with paired r values"
-    },
-    {
-      "species": "39K",
-      "item": "series/P1/2",
-      "reason": "no independent judges with paired r values"
-    },
-    {
-      "species": "39K",
-      "item": "series/P3/2",
       "reason": "no independent judges with paired r values"
     },
     {

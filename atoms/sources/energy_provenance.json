@@ -333,6 +333,274 @@
       ]
     },
     {
+      "species": "39K",
+      "item": "series/P1/2",
+      "original": {
+        "values": [
+          1.713892,
+          0.233294,
+          0.16137
+        ],
+        "meta": {
+          "source": "measured",
+          "convention": "iterative_n_star",
+          "sigma_mu": 5e-06,
+          "n_min": 8,
+          "threshold_cm": 35009.813971,
+          "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+          "threshold_unc_cm": 2.2e-06
+        }
+      },
+      "data": [
+        {
+          "row": "k39.quantum_defect.p1_2.delta0.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "1.713 926 26(9)",
+          "unit": "dimensionless",
+          "sigma_printed": null,
+          "value": 1.71392626,
+          "uncertainty": 9e-08,
+          "scale": 1.0,
+          "catalog_unit": "dimensionless",
+          "old_value": 1.713892,
+          "old_minus_new": -3.4260000000063684e-05,
+          "old_minus_new_mhz": null,
+          "order": 0
+        },
+        {
+          "row": "k39.quantum_defect.p1_2.delta2.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "0.231 14(4)",
+          "unit": "dimensionless",
+          "sigma_printed": null,
+          "value": 0.23114,
+          "uncertainty": 4e-05,
+          "scale": 1.0,
+          "catalog_unit": "dimensionless",
+          "old_value": 0.233294,
+          "old_minus_new": 0.0021539999999999893,
+          "old_minus_new_mhz": null,
+          "order": 2
+        },
+        {
+          "row": "k39.quantum_defect.p1_2.delta4.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "0.1948(6)",
+          "unit": "dimensionless",
+          "sigma_printed": null,
+          "value": 0.1948,
+          "uncertainty": 0.0006,
+          "scale": 1.0,
+          "catalog_unit": "dimensionless",
+          "old_value": 0.16137,
+          "old_minus_new": -0.03342999999999999,
+          "old_minus_new_mhz": null,
+          "order": 4
+        },
+        {
+          "row": "k39.quantum_defect.p1_2.delta6.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "0.3683(23)",
+          "unit": "dimensionless",
+          "sigma_printed": null,
+          "value": 0.3683,
+          "uncertainty": 0.0023,
+          "scale": 1.0,
+          "catalog_unit": "dimensionless",
+          "old_value": null,
+          "old_minus_new": null,
+          "old_minus_new_mhz": null,
+          "order": 6
+        },
+        {
+          "row": "k39.ionization_energy.4s1_2.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "35 009.813 971 0(22)sys (3)stat cm^-1",
+          "unit": "cm^-1",
+          "sigma_printed": null,
+          "value": 35009.813971,
+          "uncertainty": 2.22e-06,
+          "scale": 1.0,
+          "catalog_unit": "cm^-1",
+          "old_value": 35009.813971,
+          "old_minus_new": 0.0,
+          "old_minus_new_mhz": 0.0,
+          "role": "fit threshold"
+        }
+      ],
+      "fit_constants": {
+        "paper": {
+          "Ip_cm": {
+            "printed": "35009.8139710 cm^-1",
+            "value": 35009.813971,
+            "uncertainty": null
+          },
+          "R_mu_cm": {
+            "printed": "109735.7706656 cm^-1",
+            "value": 109735.7706656,
+            "uncertainty": null
+          }
+        },
+        "catalog": {
+          "Ip_cm": 35009.813971,
+          "R_mu_cm": 109735.77066206124
+        },
+        "n_min": 4,
+        "n_max": 100,
+        "worst_n": 100,
+        "max_ratio": 0.01760844291791743
+      }
+    },
+    {
+      "species": "39K",
+      "item": "series/P3/2",
+      "original": {
+        "values": [
+          1.710848,
+          0.235437,
+          0.11551
+        ],
+        "meta": {
+          "source": "measured",
+          "convention": "iterative_n_star",
+          "sigma_mu": 5e-06,
+          "n_min": 8,
+          "threshold_cm": 35009.813971,
+          "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
+          "threshold_unc_cm": 2.2e-06
+        }
+      },
+      "data": [
+        {
+          "row": "k39.quantum_defect.p3_2.delta0.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "1.710 878 54(8)",
+          "unit": "dimensionless",
+          "sigma_printed": null,
+          "value": 1.71087854,
+          "uncertainty": 8e-08,
+          "scale": 1.0,
+          "catalog_unit": "dimensionless",
+          "old_value": 1.710848,
+          "old_minus_new": -3.0540000000023326e-05,
+          "old_minus_new_mhz": null,
+          "order": 0
+        },
+        {
+          "row": "k39.quantum_defect.p3_2.delta2.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "0.232 33(4)",
+          "unit": "dimensionless",
+          "sigma_printed": null,
+          "value": 0.23233,
+          "uncertainty": 4e-05,
+          "scale": 1.0,
+          "catalog_unit": "dimensionless",
+          "old_value": 0.235437,
+          "old_minus_new": 0.0031069999999999987,
+          "old_minus_new_mhz": null,
+          "order": 2
+        },
+        {
+          "row": "k39.quantum_defect.p3_2.delta4.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "0.1961(6)",
+          "unit": "dimensionless",
+          "sigma_printed": null,
+          "value": 0.1961,
+          "uncertainty": 0.0006,
+          "scale": 1.0,
+          "catalog_unit": "dimensionless",
+          "old_value": 0.11551,
+          "old_minus_new": -0.08059,
+          "old_minus_new_mhz": null,
+          "order": 4
+        },
+        {
+          "row": "k39.quantum_defect.p3_2.delta6.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "0.3716(22)",
+          "unit": "dimensionless",
+          "sigma_printed": null,
+          "value": 0.3716,
+          "uncertainty": 0.0022,
+          "scale": 1.0,
+          "catalog_unit": "dimensionless",
+          "old_value": null,
+          "old_minus_new": null,
+          "old_minus_new_mhz": null,
+          "order": 6
+        },
+        {
+          "row": "k39.ionization_energy.4s1_2.peper2019",
+          "paper": [
+            "identifier",
+            "arXiv:1907.02776"
+          ],
+          "printed": "35 009.813 971 0(22)sys (3)stat cm^-1",
+          "unit": "cm^-1",
+          "sigma_printed": null,
+          "value": 35009.813971,
+          "uncertainty": 2.22e-06,
+          "scale": 1.0,
+          "catalog_unit": "cm^-1",
+          "old_value": 35009.813971,
+          "old_minus_new": 0.0,
+          "old_minus_new_mhz": 0.0,
+          "role": "fit threshold"
+        }
+      ],
+      "fit_constants": {
+        "paper": {
+          "Ip_cm": {
+            "printed": "35009.8139710 cm^-1",
+            "value": 35009.813971,
+            "uncertainty": null
+          },
+          "R_mu_cm": {
+            "printed": "109735.7706656 cm^-1",
+            "value": 109735.7706656,
+            "uncertainty": null
+          }
+        },
+        "catalog": {
+          "Ip_cm": 35009.813971,
+          "R_mu_cm": 109735.77066206124
+        },
+        "n_min": 4,
+        "n_max": 100,
+        "worst_n": 100,
+        "max_ratio": 0.019810112524385564
+      }
+    },
+    {
       "species": "40K",
       "item": "anchor/4P1/2",
       "original": [
@@ -1601,6 +1869,33 @@
           "old_value": 65249.99,
           "old_minus_new": -0.022412295038520824,
           "old_minus_new_mhz": -671.9037019019363
+        }
+      ]
+    },
+    {
+      "species": "88Sr+",
+      "item": "anchor/5P3/2",
+      "original": [
+        64448.53,
+        "NIST ASD Sr II"
+      ],
+      "data": [
+        {
+          "row": "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
+          "paper": [
+            "identifier",
+            "arXiv:2605.04281"
+          ],
+          "printed": "734 989 824.5(6) MHz",
+          "unit": "MHz",
+          "sigma_printed": null,
+          "value": 64448.55842108089,
+          "uncertainty": 0.05000000400554004,
+          "scale": 29979.2458,
+          "catalog_unit": "cm^-1",
+          "old_value": 64448.53,
+          "old_minus_new": -0.02842108088952955,
+          "old_minus_new_mhz": -852.042569888889
         }
       ]
     }
@@ -3215,238 +3510,6 @@
         "n_max": 67,
         "worst_n": 67,
         "max_ratio": 0.0076845703477764135
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P1/2",
-      "row": "k39.quantum_defect.p1_2.delta0.peper2019",
-      "reason": "gate reverted",
-      "detail": "no independent judges with paired r values",
-      "fit_constants": {
-        "paper": {
-          "Ip_cm": {
-            "printed": "35009.8139710 cm^-1",
-            "value": 35009.813971,
-            "uncertainty": null
-          },
-          "R_mu_cm": {
-            "printed": "109735.7706656 cm^-1",
-            "value": 109735.7706656,
-            "uncertainty": null
-          }
-        },
-        "catalog": {
-          "Ip_cm": 35009.813971,
-          "R_mu_cm": 109735.77066206124
-        },
-        "n_min": 4,
-        "n_max": 100,
-        "worst_n": 100,
-        "max_ratio": 0.01760844291791743
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P1/2",
-      "row": "k39.quantum_defect.p1_2.delta2.peper2019",
-      "reason": "gate reverted",
-      "detail": "no independent judges with paired r values",
-      "fit_constants": {
-        "paper": {
-          "Ip_cm": {
-            "printed": "35009.8139710 cm^-1",
-            "value": 35009.813971,
-            "uncertainty": null
-          },
-          "R_mu_cm": {
-            "printed": "109735.7706656 cm^-1",
-            "value": 109735.7706656,
-            "uncertainty": null
-          }
-        },
-        "catalog": {
-          "Ip_cm": 35009.813971,
-          "R_mu_cm": 109735.77066206124
-        },
-        "n_min": 4,
-        "n_max": 100,
-        "worst_n": 100,
-        "max_ratio": 0.01760844291791743
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P1/2",
-      "row": "k39.quantum_defect.p1_2.delta4.peper2019",
-      "reason": "gate reverted",
-      "detail": "no independent judges with paired r values",
-      "fit_constants": {
-        "paper": {
-          "Ip_cm": {
-            "printed": "35009.8139710 cm^-1",
-            "value": 35009.813971,
-            "uncertainty": null
-          },
-          "R_mu_cm": {
-            "printed": "109735.7706656 cm^-1",
-            "value": 109735.7706656,
-            "uncertainty": null
-          }
-        },
-        "catalog": {
-          "Ip_cm": 35009.813971,
-          "R_mu_cm": 109735.77066206124
-        },
-        "n_min": 4,
-        "n_max": 100,
-        "worst_n": 100,
-        "max_ratio": 0.01760844291791743
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P1/2",
-      "row": "k39.quantum_defect.p1_2.delta6.peper2019",
-      "reason": "gate reverted",
-      "detail": "no independent judges with paired r values",
-      "fit_constants": {
-        "paper": {
-          "Ip_cm": {
-            "printed": "35009.8139710 cm^-1",
-            "value": 35009.813971,
-            "uncertainty": null
-          },
-          "R_mu_cm": {
-            "printed": "109735.7706656 cm^-1",
-            "value": 109735.7706656,
-            "uncertainty": null
-          }
-        },
-        "catalog": {
-          "Ip_cm": 35009.813971,
-          "R_mu_cm": 109735.77066206124
-        },
-        "n_min": 4,
-        "n_max": 100,
-        "worst_n": 100,
-        "max_ratio": 0.01760844291791743
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P3/2",
-      "row": "k39.quantum_defect.p3_2.delta0.peper2019",
-      "reason": "gate reverted",
-      "detail": "no independent judges with paired r values",
-      "fit_constants": {
-        "paper": {
-          "Ip_cm": {
-            "printed": "35009.8139710 cm^-1",
-            "value": 35009.813971,
-            "uncertainty": null
-          },
-          "R_mu_cm": {
-            "printed": "109735.7706656 cm^-1",
-            "value": 109735.7706656,
-            "uncertainty": null
-          }
-        },
-        "catalog": {
-          "Ip_cm": 35009.813971,
-          "R_mu_cm": 109735.77066206124
-        },
-        "n_min": 4,
-        "n_max": 100,
-        "worst_n": 100,
-        "max_ratio": 0.019810112524385564
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P3/2",
-      "row": "k39.quantum_defect.p3_2.delta2.peper2019",
-      "reason": "gate reverted",
-      "detail": "no independent judges with paired r values",
-      "fit_constants": {
-        "paper": {
-          "Ip_cm": {
-            "printed": "35009.8139710 cm^-1",
-            "value": 35009.813971,
-            "uncertainty": null
-          },
-          "R_mu_cm": {
-            "printed": "109735.7706656 cm^-1",
-            "value": 109735.7706656,
-            "uncertainty": null
-          }
-        },
-        "catalog": {
-          "Ip_cm": 35009.813971,
-          "R_mu_cm": 109735.77066206124
-        },
-        "n_min": 4,
-        "n_max": 100,
-        "worst_n": 100,
-        "max_ratio": 0.019810112524385564
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P3/2",
-      "row": "k39.quantum_defect.p3_2.delta4.peper2019",
-      "reason": "gate reverted",
-      "detail": "no independent judges with paired r values",
-      "fit_constants": {
-        "paper": {
-          "Ip_cm": {
-            "printed": "35009.8139710 cm^-1",
-            "value": 35009.813971,
-            "uncertainty": null
-          },
-          "R_mu_cm": {
-            "printed": "109735.7706656 cm^-1",
-            "value": 109735.7706656,
-            "uncertainty": null
-          }
-        },
-        "catalog": {
-          "Ip_cm": 35009.813971,
-          "R_mu_cm": 109735.77066206124
-        },
-        "n_min": 4,
-        "n_max": 100,
-        "worst_n": 100,
-        "max_ratio": 0.019810112524385564
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P3/2",
-      "row": "k39.quantum_defect.p3_2.delta6.peper2019",
-      "reason": "gate reverted",
-      "detail": "no independent judges with paired r values",
-      "fit_constants": {
-        "paper": {
-          "Ip_cm": {
-            "printed": "35009.8139710 cm^-1",
-            "value": 35009.813971,
-            "uncertainty": null
-          },
-          "R_mu_cm": {
-            "printed": "109735.7706656 cm^-1",
-            "value": 109735.7706656,
-            "uncertainty": null
-          }
-        },
-        "catalog": {
-          "Ip_cm": 35009.813971,
-          "R_mu_cm": 109735.77066206124
-        },
-        "n_min": 4,
-        "n_max": 100,
-        "worst_n": 100,
-        "max_ratio": 0.019810112524385564
       }
     },
     {
@@ -15528,13 +15591,6 @@
     },
     {
       "species": "88Sr+",
-      "item": "anchor/5P3/2",
-      "row": "sr88+.transition_frequency.5s_2s1_2-5p_2p3_2.palmes2026",
-      "reason": "gate reverted",
-      "detail": "median r worsened from 1.06067 to 1.061 on 13 independent judges"
-    },
-    {
-      "species": "88Sr+",
       "item": "anchor/4D5/2",
       "row": "sr88+.transition_frequency.5s_2s1_2-4d_2d5_2.dube2005",
       "reason": "higher uncertainty",
@@ -15757,46 +15813,6 @@
     },
     {
       "species": "39K",
-      "item": "series/P1/2",
-      "original": {
-        "values": [
-          1.713892,
-          0.233294,
-          0.16137
-        ],
-        "meta": {
-          "source": "measured",
-          "convention": "iterative_n_star",
-          "sigma_mu": 5e-06,
-          "n_min": 8,
-          "threshold_cm": 35009.813971,
-          "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
-          "threshold_unc_cm": 2.2e-06
-        }
-      }
-    },
-    {
-      "species": "39K",
-      "item": "series/P3/2",
-      "original": {
-        "values": [
-          1.710848,
-          0.235437,
-          0.11551
-        ],
-        "meta": {
-          "source": "measured",
-          "convention": "iterative_n_star",
-          "sigma_mu": 5e-06,
-          "n_min": 8,
-          "threshold_cm": 35009.813971,
-          "citation": "Peper et al., PRA 100, 012501 (2019) [arXiv:1907.02776]",
-          "threshold_unc_cm": 2.2e-06
-        }
-      }
-    },
-    {
-      "species": "39K",
       "item": "series/S1/2",
       "original": {
         "values": [
@@ -15844,14 +15860,6 @@
         "uncertainty": 1e-05,
         "source": "Mack et al., PRA 83, 052515 (2011) [arXiv:1103.6221] (5S1/2 cog; F=1 limit = 33690.94644(1) cm^-1)"
       }
-    },
-    {
-      "species": "88Sr+",
-      "item": "anchor/5P3/2",
-      "original": [
-        64448.53,
-        "NIST ASD Sr II"
-      ]
     }
   ]
 }
