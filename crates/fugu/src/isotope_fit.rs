@@ -28,18 +28,9 @@ pub struct ShiftRow {
 pub struct LevelConstants {
     pub k_mhz_u: f64,
     pub f_mhz_per_fm2: f64,
-    /// Second-order nuclear field-shift factor (rank-2 King-plot term), when selected.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub g2_mhz: Option<f64>,
     /// Null if only a linear combination of the constants is identified.
     pub sigma_k_mhz_u: Option<f64>,
     pub sigma_f_mhz_per_fm2: Option<f64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub sigma_g2_mhz: Option<f64>,
-}
-
-fn is_false(value: &bool) -> bool {
-    !*value
 }
 
 #[derive(Debug, Serialize)]
@@ -49,11 +40,6 @@ pub struct IsotopeFit {
     pub levels: BTreeMap<String, BTreeMap<String, LevelConstants>>,
     pub lambda: BTreeMap<u32, f64>,
     pub sigma_lambda: BTreeMap<u32, f64>,
-    /// Unit-norm second nuclear factor orthogonal to `{1, 1/m, lambda}` across observed isotopes.
-    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
-    pub eta: BTreeMap<u32, f64>,
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub nonlinear: bool,
     pub chi2: f64,
     pub chi2_shifts: f64,
     pub dof: usize,
@@ -74,13 +60,11 @@ pub struct IsotopeFit {
 struct Model {
     mass: BTreeMap<u32, f64>,
     nuclei: BTreeMap<u32, usize>,
-    eta: BTreeMap<u32, usize>,
     electronic: BTreeMap<String, BTreeMap<String, Option<usize>>>,
     component: BTreeMap<String, BTreeMap<String, usize>>,
     mass_scale: f64,
     radius_center: f64,
     radius_scale: f64,
-    nonlinear: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -89,38 +73,24 @@ struct Contrast {
     upper: Option<usize>,
     a: usize,
     b: usize,
-    eta_a: Option<usize>,
-    eta_b: Option<usize>,
     mass_diff: f64,
 }
 
 impl Contrast {
     fn evaluate(self, params: &[f64], jacobian: &mut [f64]) -> f64 {
         let radius_diff = params[self.b] - params[self.a];
-        let eta_pair = self.eta_a.zip(self.eta_b);
-        let eta_diff = eta_pair.map_or(0.0, |(a, b)| params[b] - params[a]);
         let mut shift = 0.0;
         let mut field = 0.0;
-        let mut nonlinear_field = 0.0;
         for (level, sign) in [(self.lower, -1.0), (self.upper, 1.0)] {
             if let Some(i) = level {
                 shift += sign * (params[i] * self.mass_diff + params[i + 1] * radius_diff);
                 field += sign * params[i + 1];
                 jacobian[i] += sign * self.mass_diff;
                 jacobian[i + 1] += sign * radius_diff;
-                if eta_pair.is_some() {
-                    shift += sign * params[i + 2] * eta_diff;
-                    nonlinear_field += sign * params[i + 2];
-                    jacobian[i + 2] += sign * eta_diff;
-                }
             }
         }
         jacobian[self.a] -= field;
         jacobian[self.b] += field;
-        if let Some((a, b)) = eta_pair {
-            jacobian[a] -= nonlinear_field;
-            jacobian[b] += nonlinear_field;
-        }
         shift
     }
 }
@@ -133,8 +103,6 @@ impl Model {
             upper: levels[upper],
             a: self.nuclei[&a],
             b: self.nuclei[&b],
-            eta_a: self.eta.get(&a).copied(),
-            eta_b: self.eta.get(&b).copied(),
             mass_diff: self.mass[&b] - self.mass[&a],
         }
     }
@@ -368,232 +336,14 @@ fn fit_with_inputs(
     for species in known_grounds.keys() {
         by_species.entry(species).or_default();
     }
-    let retained_pairs: BTreeSet<_> =
-        train.iter().map(|row| (row.iso_a.min(row.iso_b), row.iso_a.max(row.iso_b))).collect();
-    let information_only = retained_pairs.len() == 1;
-    let train_observed: BTreeSet<_> = train.iter().flat_map(|row| [row.iso_a, row.iso_b]).collect();
-    let distinct_transitions: BTreeSet<_> = train
-        .iter()
-        .map(|row| {
-            (
-                row.species.as_str(),
-                row.lower.as_str().min(row.upper.as_str()),
-                row.lower.as_str().max(row.upper.as_str()),
-            )
-        })
-        .collect();
-
-    let linear = build_and_fit(
-        &by_species,
-        &train,
-        &withheld,
-        known_grounds,
-        &isotopes,
-        &train_observed,
-        &mass,
-        mass_scale,
-        r2_prior_fm2,
-        radius_center,
-        radius_scale,
-        information_only,
-        false,
-        None,
-    )?;
-
-    // Attempt the rank-2 nonlinear field-shift term (G_2 * eta_A) uniformly when:
-    //  - there are >= 5 observed isotopes so {1, 1/m, lambda, eta} cannot saturate R^{N_obs},
-    //  - there are >= 3 distinct transitions,
-    //  - the linear fit is over-dispersed (chi2 > dof),
-    //  - and BIC strictly prefers rank-2 over rank-1.
-    let chosen = if !information_only
-        && train_observed.len() >= 5
-        && distinct_transitions.len() >= 3
-        && linear.chi2 > linear.dof as f64
-    {
-        let obs_vec: Vec<u32> = train_observed.iter().copied().collect();
-        let lam_seed: Vec<f64> =
-            obs_vec.iter().map(|a| linear.params[linear.model.nuclei[a]]).collect();
-        let seeds = [
-            lam_seed.iter().map(|x| x * x).collect::<Vec<_>>(),
-            obs_vec.iter().map(|a| if a % 2 == 0 { -1.0 } else { 1.0 }).collect::<Vec<_>>(),
-        ];
-        let mut best: Option<SolvedFit> = None;
-        for seed in seeds {
-            if let Ok(candidate) = build_and_fit(
-                &by_species,
-                &train,
-                &withheld,
-                known_grounds,
-                &isotopes,
-                &train_observed,
-                &mass,
-                mass_scale,
-                r2_prior_fm2,
-                radius_center,
-                radius_scale,
-                false,
-                true,
-                Some((&linear, &seed)),
-            ) {
-                if candidate.dof >= 1
-                    && candidate.dof < linear.dof
-                    && best.as_ref().is_none_or(|b| candidate.chi2 < b.chi2)
-                {
-                    best = Some(candidate);
-                }
-            }
-        }
-        match best {
-            Some(nl) => {
-                let delta_chi2 = linear.chi2 - nl.chi2;
-                let delta_dof = (linear.dof - nl.dof) as f64;
-                let n_data = nl.n_residuals as f64;
-                if delta_chi2 > delta_dof * n_data.ln() {
-                    nl
-                } else {
-                    linear
-                }
-            }
-            None => linear,
-        }
-    } else {
-        linear
-    };
-
-    let SolvedFit {
-        grounds,
-        ground_levels,
-        disconnected_levels,
-        model,
-        params,
-        residual,
-        covariance,
-        chi2,
-        dof,
-        ..
-    } = chosen;
-
-    let mut lambda = BTreeMap::new();
-    let mut sigma_lambda = BTreeMap::new();
-    let mut gradient = vec![0.0; params.len()];
-    for (&a, &i) in &model.nuclei {
-        gradient[i] = model.radius_scale;
-        let sigma = covariance.sigma(&gradient).ok_or_else(|| {
-            if r2_prior_fm2.contains_key(&a) {
-                format!("ill-conditioned isotope fit for lambda of isotope {a} despite a radius prior")
-            } else {
-                format!("retained data do not determine lambda for isotope {a}, which has no radius prior")
-            }
-        })?;
-        gradient[i] = 0.0;
-        lambda.insert(a, model.radius_center + model.radius_scale * params[i]);
-        sigma_lambda.insert(a, sigma);
-    }
-    let eta: BTreeMap<u32, f64> = if model.nonlinear {
-        model.eta.iter().map(|(&a, &i)| (a, params[i])).collect()
-    } else {
-        BTreeMap::new()
-    };
-    let mut levels = BTreeMap::new();
-    for (species, ground_levels) in ground_levels {
-        let mut constants_by_level = BTreeMap::new();
-        for level in ground_levels {
-            let mut constants = LevelConstants {
-                k_mhz_u: 0.0,
-                f_mhz_per_fm2: 0.0,
-                g2_mhz: model.nonlinear.then_some(0.0),
-                sigma_k_mhz_u: Some(0.0),
-                sigma_f_mhz_per_fm2: Some(0.0),
-                sigma_g2_mhz: model.nonlinear.then_some(0.0),
-            };
-            if let Some(i) = model.electronic[&species][level] {
-                constants.k_mhz_u = params[i] / model.mass_scale;
-                constants.f_mhz_per_fm2 = params[i + 1] / model.radius_scale;
-                gradient[i] = model.mass_scale.recip();
-                constants.sigma_k_mhz_u = covariance.sigma(&gradient);
-                gradient[i] = 0.0;
-                gradient[i + 1] = model.radius_scale.recip();
-                constants.sigma_f_mhz_per_fm2 = covariance.sigma(&gradient);
-                gradient[i + 1] = 0.0;
-                if model.nonlinear {
-                    constants.g2_mhz = Some(params[i + 2]);
-                    gradient[i + 2] = 1.0;
-                    constants.sigma_g2_mhz = covariance.sigma(&gradient);
-                    gradient[i + 2] = 0.0;
-                }
-            }
-            constants_by_level.insert(level.to_owned(), constants);
-        }
-        levels.insert(species, constants_by_level);
-    }
-    let training_groups = train
-        .iter()
-        .map(|row| {
-            let (species, l, u, a, b) = row.group();
-            (species.to_owned(), l.to_owned(), u.to_owned(), a, b)
-        })
-        .collect();
-    let nonlinear = model.nonlinear;
-    Ok(IsotopeFit {
-        reference,
-        grounds,
-        levels,
-        lambda,
-        sigma_lambda,
-        eta,
-        nonlinear,
-        chi2,
-        chi2_shifts: sum_squares(&residual[..train.len()]),
-        dof,
-        rows_used: train.iter().map(|row| row.id.clone()).collect(),
-        disconnected_levels,
-        information_only,
-        model,
-        params,
-        covariance,
-        training_groups,
-    })
-}
-
-struct SolvedFit<'a> {
-    grounds: BTreeMap<String, String>,
-    ground_levels: BTreeMap<String, BTreeSet<&'a str>>,
-    disconnected_levels: BTreeMap<String, Vec<String>>,
-    model: Model,
-    params: Vec<f64>,
-    residual: Vec<f64>,
-    covariance: Svd,
-    chi2: f64,
-    dof: usize,
-    n_residuals: usize,
-}
-
-#[allow(clippy::too_many_arguments)]
-fn build_and_fit<'a>(
-    by_species: &BTreeMap<&'a str, Vec<&'a ShiftRow>>,
-    train: &[&'a ShiftRow],
-    withheld: &BTreeSet<Group<&str>>,
-    known_grounds: &'a BTreeMap<String, String>,
-    isotopes: &BTreeSet<u32>,
-    train_observed: &BTreeSet<u32>,
-    mass: &BTreeMap<u32, f64>,
-    mass_scale: f64,
-    r2_prior_fm2: &BTreeMap<u32, (f64, f64)>,
-    radius_center: f64,
-    radius_scale: f64,
-    information_only: bool,
-    nonlinear: bool,
-    warm_start: Option<(&SolvedFit<'a>, &[f64])>,
-) -> Result<SolvedFit<'a>, String> {
-    let stride = if nonlinear { 3 } else { 2 };
     let mut grounds = BTreeMap::new();
     let mut ground_levels = BTreeMap::new();
     let mut electronic = BTreeMap::new();
     let mut component = BTreeMap::new();
     let mut n_electronic = 0;
     let mut disconnected_levels = BTreeMap::new();
-    for (&species, rows) in by_species {
-        let ground = known_grounds.get(species).map_or_else(|| infer_ground(rows), String::as_str);
+    for (species, rows) in by_species {
+        let ground = known_grounds.get(species).map_or_else(|| infer_ground(&rows), String::as_str);
         if ground.is_empty() {
             return Err(format!("empty ground label for {species}"));
         }
@@ -609,7 +359,7 @@ fn build_and_fit<'a>(
             for level in connected(&retained, anchor) {
                 let index = (level != anchor).then(|| {
                     let index = n_electronic;
-                    n_electronic += stride;
+                    n_electronic += 2;
                     index
                 });
                 levels.insert(level.to_owned(), index);
@@ -631,26 +381,8 @@ fn build_and_fit<'a>(
     }
     let nuclei: BTreeMap<_, _> =
         isotopes.iter().enumerate().map(|(i, &a)| (a, n_electronic + i)).collect();
-    let eta: BTreeMap<_, _> = if nonlinear {
-        train_observed
-            .iter()
-            .enumerate()
-            .map(|(i, &a)| (a, n_electronic + isotopes.len() + i))
-            .collect()
-    } else {
-        BTreeMap::new()
-    };
-    let model = Model {
-        mass: mass.clone(),
-        nuclei,
-        eta,
-        electronic,
-        component,
-        mass_scale,
-        radius_center,
-        radius_scale,
-        nonlinear,
-    };
+    let model =
+        Model { mass, nuclei, electronic, component, mass_scale, radius_center, radius_scale };
     let contrasts: Vec<_> = train
         .iter()
         .map(|r| {
@@ -667,93 +399,83 @@ fn build_and_fit<'a>(
                 .map(|&(m, s)| (i, (m - radius_center) / radius_scale, radius_scale / s))
         })
         .collect();
-    let mut params = vec![0.0; n_electronic + isotopes.len() + model.eta.len()];
+    let mut params = vec![0.0; n_electronic + isotopes.len()];
     for &(i, mean, _) in &priors {
         params[i] = mean;
     }
-    let obs_mass: Vec<f64> =
-        if nonlinear { train_observed.iter().map(|a| mass[a]).collect() } else { Vec::new() };
-    let obs_lam_idx: Vec<usize> = if nonlinear {
-        train_observed.iter().map(|a| model.nuclei[a]).collect()
-    } else {
-        Vec::new()
-    };
-    let obs_eta_idx: Vec<usize> =
-        if nonlinear { train_observed.iter().map(|a| model.eta[a]).collect() } else { Vec::new() };
-    if let Some((lin, eta_seed)) = warm_start {
-        for (&a, &i) in &model.nuclei {
-            params[i] = lin.params[lin.model.nuclei[&a]];
-        }
-        let lam_vec: Vec<f64> = obs_lam_idx.iter().map(|&i| params[i]).collect();
-        let unit = orthogonalize_eta(eta_seed, &obs_mass, &lam_vec)
-            .ok_or("nonlinear seed is collinear with linear nuclear factors")?;
-        for (&i, &v) in obs_eta_idx.iter().zip(&unit) {
-            params[i] = v;
-        }
-    }
-    let problem = Problem {
-        contrasts,
-        priors,
-        n_electronic,
-        information_only,
-        nonlinear,
-        obs_mass,
-        obs_lam_idx,
-        obs_eta_idx,
-    };
+    let retained_pairs: BTreeSet<_> =
+        train.iter().map(|row| (row.iso_a.min(row.iso_b), row.iso_a.max(row.iso_b))).collect();
+    let information_only = retained_pairs.len() == 1;
+    // One pair constrains a single shift per level. Use its mass-only
+    // representation and keep its indistinguishable field column in the
+    // final Jacobian to recover the rank and observable covariance.
+    let problem = Problem { contrasts, priors, n_electronic, information_only };
     let (params, residual, covariance) = problem.fit(params)?;
-    let chi2 = sum_squares(&residual);
-    let n_residuals = residual.len();
-    let dof = n_residuals.saturating_sub(covariance.s.len());
-    Ok(SolvedFit {
+
+    let mut lambda = BTreeMap::new();
+    let mut sigma_lambda = BTreeMap::new();
+    let mut gradient = vec![0.0; params.len()];
+    for (&a, &i) in &model.nuclei {
+        gradient[i] = model.radius_scale;
+        let sigma = covariance.sigma(&gradient).ok_or_else(|| {
+            if r2_prior_fm2.contains_key(&a) {
+                format!("ill-conditioned isotope fit for lambda of isotope {a} despite a radius prior")
+            } else {
+                format!("retained data do not determine lambda for isotope {a}, which has no radius prior")
+            }
+        })?;
+        gradient[i] = 0.0;
+        lambda.insert(a, model.radius_center + model.radius_scale * params[i]);
+        sigma_lambda.insert(a, sigma);
+    }
+    let mut levels = BTreeMap::new();
+    for (species, ground_levels) in ground_levels {
+        let mut constants_by_level = BTreeMap::new();
+        for level in ground_levels {
+            let mut constants = LevelConstants {
+                k_mhz_u: 0.0,
+                f_mhz_per_fm2: 0.0,
+                sigma_k_mhz_u: Some(0.0),
+                sigma_f_mhz_per_fm2: Some(0.0),
+            };
+            if let Some(i) = model.electronic[&species][level] {
+                constants.k_mhz_u = params[i] / model.mass_scale;
+                constants.f_mhz_per_fm2 = params[i + 1] / model.radius_scale;
+                gradient[i] = model.mass_scale.recip();
+                constants.sigma_k_mhz_u = covariance.sigma(&gradient);
+                gradient[i] = 0.0;
+                gradient[i + 1] = model.radius_scale.recip();
+                constants.sigma_f_mhz_per_fm2 = covariance.sigma(&gradient);
+                gradient[i + 1] = 0.0;
+            }
+            constants_by_level.insert(level.to_owned(), constants);
+        }
+        levels.insert(species, constants_by_level);
+    }
+    let training_groups = train
+        .iter()
+        .map(|row| {
+            let (species, l, u, a, b) = row.group();
+            (species.to_owned(), l.to_owned(), u.to_owned(), a, b)
+        })
+        .collect();
+    Ok(IsotopeFit {
+        reference,
         grounds,
-        ground_levels,
+        levels,
+        lambda,
+        sigma_lambda,
+        chi2: sum_squares(&residual),
+        chi2_shifts: sum_squares(&residual[..train.len()]),
+        dof: residual.len() - covariance.s.len(),
+        rows_used: train.iter().map(|row| row.id.clone()).collect(),
         disconnected_levels,
+        information_only,
         model,
         params,
-        residual,
         covariance,
-        chi2,
-        dof,
-        n_residuals,
+        training_groups,
     })
-}
-
-fn orthogonalize_eta(raw: &[f64], mass: &[f64], lam: &[f64]) -> Option<Vec<f64>> {
-    let n = raw.len();
-    let mut basis: Vec<Vec<f64>> = Vec::with_capacity(3);
-    let ones = vec![1.0; n];
-    for candidate in [ones.as_slice(), mass, lam] {
-        let mut v = candidate.to_vec();
-        for _ in 0..2 {
-            for b in &basis {
-                let dot: f64 = v.iter().zip(b).map(|(x, y)| x * y).sum();
-                for (x, y) in v.iter_mut().zip(b) {
-                    *x -= dot * y;
-                }
-            }
-        }
-        let norm = sum_squares(&v).sqrt();
-        if norm > 1e-12 {
-            v.iter_mut().for_each(|x| *x /= norm);
-            basis.push(v);
-        }
-    }
-    let mut u = raw.to_vec();
-    for _ in 0..2 {
-        for b in &basis {
-            let dot: f64 = u.iter().zip(b).map(|(x, y)| x * y).sum();
-            for (x, y) in u.iter_mut().zip(b) {
-                *x -= dot * y;
-            }
-        }
-    }
-    let norm = sum_squares(&u).sqrt();
-    if norm <= 1e-12 || !norm.is_finite() {
-        return None;
-    }
-    u.iter_mut().for_each(|x| *x /= norm);
-    Some(u)
 }
 
 fn infer_ground<'a>(rows: &[&'a ShiftRow]) -> &'a str {
@@ -870,10 +592,6 @@ struct Problem {
     priors: Vec<(usize, f64, f64)>,
     n_electronic: usize,
     information_only: bool,
-    nonlinear: bool,
-    obs_mass: Vec<f64>,
-    obs_lam_idx: Vec<usize>,
-    obs_eta_idx: Vec<usize>,
 }
 
 impl Problem {
@@ -894,19 +612,6 @@ impl Problem {
             residual.push((mean - params[i]) * weight);
         }
         residual
-    }
-
-    fn project_eta(&self, params: &mut [f64]) {
-        if !self.nonlinear {
-            return;
-        }
-        let lam: Vec<f64> = self.obs_lam_idx.iter().map(|&i| params[i]).collect();
-        let raw: Vec<f64> = self.obs_eta_idx.iter().map(|&i| params[i]).collect();
-        if let Some(unit) = orthogonalize_eta(&raw, &self.obs_mass, &lam) {
-            for (&i, &v) in self.obs_eta_idx.iter().zip(&unit) {
-                params[i] = v;
-            }
-        }
     }
 
     fn profile(&self, params: &mut [f64]) -> Result<(), String> {
@@ -943,7 +648,7 @@ impl Problem {
         let roundoff = 32.0
             * f64::EPSILON
             * self.contrasts.iter().map(|&(_, y, weight)| (y * weight).powi(2)).sum::<f64>().sqrt();
-        let mut damping = if self.nonlinear { 1e-6 } else { 0.0 };
+        let mut damping = 0.0;
         for _ in 0..240 {
             let projected =
                 (0..svd.s.len()).map(|k| svd.residual_component(&residual, k).powi(2)).sum::<f64>();
@@ -955,9 +660,7 @@ impl Problem {
             for i in self.n_electronic..params.len() {
                 trial[i] += step[i];
             }
-            // Keep the second nuclear factor orthogonal to {1, 1/m, lambda} at unit norm.
-            self.project_eta(&mut trial);
-            // At fixed nuclear factors the electronic fit is linear. Refit it exactly
+            // At fixed radii the electronic fit is linear. Refit it exactly
             // at each trial to avoid taking a step across the bilinear term.
             self.profile(&mut trial)?;
             let trial_residual = self.evaluate(&trial, &mut jac);
@@ -967,16 +670,9 @@ impl Problem {
                 residual = trial_residual;
                 svd = Svd::new(jac.clone())?;
                 objective = trial_objective;
-                damping = if self.nonlinear { (damping * 0.2).max(1e-12) } else { damping * 0.1 };
+                damping *= 0.1;
             } else {
-                damping = if self.nonlinear {
-                    (damping * 5.0).max(1e-12)
-                } else {
-                    (damping * 10.0).max(1e-12)
-                };
-                if self.nonlinear && damping > 1e12 {
-                    return Ok((params, residual, svd));
-                }
+                damping = (damping * 10.0).max(1e-12);
             }
         }
         Err(format!("isotope fit failed to converge (chi-square {objective})"))

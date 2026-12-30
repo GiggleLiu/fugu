@@ -73,7 +73,8 @@
       "5_3S1": {
         "value": 31539.503445651586,
         "uncertainty": 1.8679589365525093e-06,
-        "source": "G. Wilpers et al., Metrologia 44, 146 (2007) 4s2 1S0-4s4p 3P1 plus J. E. Stalnaker, Y. Le Coq, T. M. Fortier, S. A. Diddams, C. W. Oates, L. Hollberg, Phys. Rev. A 75, 040502(R) (2007), arXiv:physics/0701187v1 4s4p 3P1-4s5s 3S1 (489 544 285 713(56) kHz)"
+        "source": "G. Wilpers et al., Metrologia 44, 146 (2007) 4s2 1S0-4s4p 3P1 plus J. E. Stalnaker, Y. Le Coq, T. M. Fortier, S. A. Diddams, C. W. Oates, L. Hollberg, Phys. Rev. A 75, 040502(R) (2007), arXiv:physics/0701187v1 4s4p 3P1-4s5s 3S1 (489 544 285 713(56) kHz)",
+        "row": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007"
       },
       "5_1S0": 33317.264
     },

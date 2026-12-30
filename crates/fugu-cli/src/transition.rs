@@ -399,9 +399,10 @@ fn print_ccsd_isotope_shift(
     Ok(())
 }
 
-fn is_underdetermined_isotope_reason(reason: &str) -> bool {
+fn is_underdetermined_isotope_reason(reason: &str, has_holdout: bool) -> bool {
     reason.starts_with("retained rows do not determine the shift of ")
         || reason == "no isotope-shift fit for this electronic model"
+        || (has_holdout && reason.ends_with(" by retained transitions"))
 }
 
 fn try_ccsd_isotope_shift_fallback(
@@ -413,7 +414,7 @@ fn try_ccsd_isotope_shift_fallback(
     labels: (&str, &str),
     reason: &str,
 ) -> Result<bool> {
-    if !is_underdetermined_isotope_reason(reason)
+    if !is_underdetermined_isotope_reason(reason, !cli.holdout.is_empty())
         || cli.ab_initio_z.is_some()
         || !data.is_one_valence()
         || data.z_net == 0
@@ -1539,5 +1540,20 @@ mod tests {
         let (calc_sig, calc_note) = one_valence_resolved_sigma_ghz(&rb85, 0.003, &f2, &calc_lv);
         assert_eq!(calc_sig, None);
         assert_eq!(calc_note, Some(ONE_VALENCE_HFS_UNCERTAINTY_UNAVAILABLE));
+    }
+
+    #[test]
+    fn test_is_underdetermined_isotope_reason_gates_disconnected_on_holdout() {
+        let disc = "Ca+ level 3D5/2 is not connected to ground 4S1/2 by retained transitions";
+        assert!(!is_underdetermined_isotope_reason(disc, false));
+        assert!(is_underdetermined_isotope_reason(disc, true));
+        assert!(is_underdetermined_isotope_reason(
+            "retained rows do not determine the shift of 4S1/2 to 3D5/2 for isotopes 40 and 43",
+            false
+        ));
+        assert!(is_underdetermined_isotope_reason(
+            "no isotope-shift fit for this electronic model",
+            false
+        ));
     }
 }

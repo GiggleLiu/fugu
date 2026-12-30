@@ -245,7 +245,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.24883184708812656,
+   "scale": 0.24883184675006798,
    "judge": true,
    "generated": true
   },
@@ -376,8 +376,8 @@
   {
    "id": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007",
    "row": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
    "cmd": [
     "transition",
     "40Ca",
@@ -387,8 +387,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 1000000.0,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
   },
   {
    "id": "ca40.transition_frequency.4s4p_3p2-4s5s_3s1.stalnaker2007",

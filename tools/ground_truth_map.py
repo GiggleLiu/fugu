@@ -1856,6 +1856,8 @@ def catalog_anchor_input_reason(entry, row, atoms, anchor_papers):
     if atom is None:
         return None
     table, ground = _anchor_table_and_ground(atom)
+    if any(isinstance(v, dict) and v.get("row") == row["id"] for v in table.values()):
+        return "this row is the source of a catalog number"
     if len(endpoints) == 1:
         excited = endpoints[0] if endpoints[0] != ground else None
     else:

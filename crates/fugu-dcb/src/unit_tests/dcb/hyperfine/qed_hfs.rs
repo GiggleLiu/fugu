@@ -73,7 +73,7 @@ fn test_qed_hfs_hydrogen_pauli_ae_and_uehling_m1() {
             assert!(rel_ueh > 1.0e-5 && rel_ueh < 3.0e-5, "1H 1S uehM1={rel_ueh:.3e}");
         } else {
             // Relativistic 2P1/2 small component is s-like, giving a tiny ~4e-8 tail (<< 1S).
-            assert!(rel_ueh >= 0.0 && rel_ueh < 1.0e-7, "1H 2P uehM1={rel_ueh:.3e}");
+            assert!((0.0..1.0e-7).contains(&rel_ueh), "1H 2P uehM1={rel_ueh:.3e}");
         }
     }
 }

@@ -88,14 +88,6 @@
   "k39.quantum_defect.f.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "k39.quantum_defect.g.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "k39.quantum_defect.g.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "k39.quantum_defect.p1_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "k39.quantum_defect.p1_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "k39.quantum_defect.p1_2.delta4.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "k39.quantum_defect.p1_2.delta6.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "k39.quantum_defect.p3_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "k39.quantum_defect.p3_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "k39.quantum_defect.p3_2.delta4.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
-  "k39.quantum_defect.p3_2.delta6.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "k39.quantum_defect.s1_2.delta0.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "k39.quantum_defect.s1_2.delta0.zhu2022": "Does the reference name a definite fine-structure series and Ritz coefficient?",
   "k39.quantum_defect.s1_2.delta2.peper2019": "Does the reference name a definite fine-structure series and Ritz coefficient?",
@@ -261,7 +253,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.14818471147216278,
+   "scale": 0.14818471117057203,
    "judge": true,
    "generated": true
   },
@@ -277,7 +269,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.14818471147216278,
+   "scale": 0.14818471117057203,
    "judge": true,
    "generated": true
   },
@@ -309,7 +301,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.14818471147216278,
+   "scale": 0.14818471117057203,
    "judge": true,
    "generated": true
   },
@@ -325,7 +317,7 @@
    ],
    "value": "alpha_scalar_au",
    "sigma": "uncertainty.alpha_scalar_au_unc",
-   "scale": 0.14818471147216278,
+   "scale": 0.14818471117057203,
    "judge": true,
    "generated": true
   },
@@ -1166,9 +1158,9 @@
     "--qdt-anchor",
     "6P1/2",
     "--ritz-mu",
-    "1.713892,0.233294,0.16137",
+    "1.71392626,0.23114,0.1948,0.3683",
     "--ritz-convention",
-    "iterative"
+    "fixed"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1187,9 +1179,9 @@
     "--qdt-anchor",
     "6P3/2",
     "--ritz-mu",
-    "1.710848,0.235437,0.11551",
+    "1.71087854,0.23233,0.1961,0.3716",
     "--ritz-convention",
-    "iterative"
+    "fixed"
    ],
    "value": "a_mhz",
    "scale": 1.0,
@@ -1448,8 +1440,8 @@
   {
    "id": "k39.level_energy.100p1_2.peper2019",
    "row": "k39.level_energy.100p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1467,14 +1459,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.100p3_2.peper2019",
    "row": "k39.level_energy.100p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1492,8 +1485,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.14p1_2.lorenzen1983",
@@ -1598,8 +1592,8 @@
   {
    "id": "k39.level_energy.22p1_2.peper2019",
    "row": "k39.level_energy.22p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1617,14 +1611,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.22p3_2.peper2019",
    "row": "k39.level_energy.22p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1642,14 +1637,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.23p3_2.peper2019",
    "row": "k39.level_energy.23p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1667,14 +1663,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.25p1_2.peper2019",
    "row": "k39.level_energy.25p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1692,14 +1689,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.25p3_2.peper2019",
    "row": "k39.level_energy.25p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1717,14 +1715,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.28p1_2.peper2019",
    "row": "k39.level_energy.28p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1742,14 +1741,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.28p3_2.peper2019",
    "row": "k39.level_energy.28p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1767,14 +1767,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.32p1_2.peper2019",
    "row": "k39.level_energy.32p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1792,14 +1793,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.32p3_2.peper2019",
    "row": "k39.level_energy.32p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1817,14 +1819,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.37p1_2.peper2019",
    "row": "k39.level_energy.37p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1842,14 +1845,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.37p3_2.peper2019",
    "row": "k39.level_energy.37p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1867,8 +1871,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.4p1_2.falke2006",
@@ -1924,8 +1929,8 @@
   {
    "id": "k39.level_energy.50p1_2.peper2019",
    "row": "k39.level_energy.50p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1943,14 +1948,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.50p3_2.peper2019",
    "row": "k39.level_energy.50p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1968,14 +1974,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.56p1_2.peper2019",
    "row": "k39.level_energy.56p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -1993,14 +2000,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.56p3_2.peper2019",
    "row": "k39.level_energy.56p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2018,8 +2026,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.5p1_2.johansson1972",
@@ -2076,8 +2085,8 @@
   {
    "id": "k39.level_energy.60p1_2.peper2019",
    "row": "k39.level_energy.60p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2095,14 +2104,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.66p1_2.peper2019",
    "row": "k39.level_energy.66p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2120,14 +2130,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.66p3_2.peper2019",
    "row": "k39.level_energy.66p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2145,14 +2156,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.70p1_2.peper2019",
    "row": "k39.level_energy.70p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2170,14 +2182,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.70p3_2.peper2019.cfgi",
    "row": "k39.level_energy.70p3_2.peper2019.cfgi",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2195,14 +2208,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.70p3_2.peper2019.cfgii",
    "row": "k39.level_energy.70p3_2.peper2019.cfgii",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2220,14 +2234,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.76p1_2.peper2019",
    "row": "k39.level_energy.76p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2245,14 +2260,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.76p3_2.peper2019",
    "row": "k39.level_energy.76p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2270,14 +2286,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.80p1_2.peper2019",
    "row": "k39.level_energy.80p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2295,14 +2312,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.80p3_2.peper2019",
    "row": "k39.level_energy.80p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2320,14 +2338,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.88p1_2.peper2019",
    "row": "k39.level_energy.88p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2345,14 +2364,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.88p3_2.peper2019",
    "row": "k39.level_energy.88p3_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2370,14 +2390,15 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.96p1_2.peper2019",
    "row": "k39.level_energy.96p1_2.peper2019",
-   "class": "level_energy",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "the catalog's series parameters were fitted to this paper's levels",
    "cmd": [
     "level",
     "39K",
@@ -2395,8 +2416,9 @@
     "value": "binding_energy_cm",
     "sigma": "uncertainty.binding_energy_cm_unc"
    },
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "the catalog's series parameters were fitted to this paper's levels"
   },
   {
    "id": "k39.level_energy.9p1_2.lorenzen1983",
@@ -3563,6 +3585,134 @@
    "scale": 0.001,
    "judge": false,
    "generated": true,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.quantum_defect.p1_2.delta0.peper2019",
+   "row": "k39.quantum_defect.p1_2.delta0.peper2019",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "quantum_defects.series.P1/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.quantum_defect.p1_2.delta2.peper2019",
+   "row": "k39.quantum_defect.p1_2.delta2.peper2019",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "quantum_defects.series.P1/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.quantum_defect.p1_2.delta4.peper2019",
+   "row": "k39.quantum_defect.p1_2.delta4.peper2019",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "quantum_defects.series.P1/2.2",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.quantum_defect.p1_2.delta6.peper2019",
+   "row": "k39.quantum_defect.p1_2.delta6.peper2019",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "quantum_defects.series.P1/2.3",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.quantum_defect.p3_2.delta0.peper2019",
+   "row": "k39.quantum_defect.p3_2.delta0.peper2019",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "quantum_defects.series.P3/2.0",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.quantum_defect.p3_2.delta2.peper2019",
+   "row": "k39.quantum_defect.p3_2.delta2.peper2019",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "quantum_defects.series.P3/2.1",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.quantum_defect.p3_2.delta4.peper2019",
+   "row": "k39.quantum_defect.p3_2.delta4.peper2019",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "quantum_defects.series.P3/2.2",
+   "scale": 1.0,
+   "judge": false,
+   "why_not_judge": "this row is the source of a catalog number"
+  },
+  {
+   "id": "k39.quantum_defect.p3_2.delta6.peper2019",
+   "row": "k39.quantum_defect.p3_2.delta6.peper2019",
+   "generated": true,
+   "class": "catalog_input",
+   "basis": "this row is the source of a catalog number",
+   "cmd": [
+    "atom",
+    "show",
+    "39K"
+   ],
+   "value": "quantum_defects.series.P3/2.3",
+   "scale": 1.0,
+   "judge": false,
    "why_not_judge": "this row is the source of a catalog number"
   }
  ]

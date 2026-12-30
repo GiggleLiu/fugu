@@ -2837,7 +2837,8 @@
           "5_3S1": {
             "value": 31539.503445651586,
             "uncertainty": 1.8679589365525093e-06,
-            "source": "G. Wilpers et al., Metrologia 44, 146 (2007) 4s2 1S0-4s4p 3P1 plus J. E. Stalnaker, Y. Le Coq, T. M. Fortier, S. A. Diddams, C. W. Oates, L. Hollberg, Phys. Rev. A 75, 040502(R) (2007), arXiv:physics/0701187v1 4s4p 3P1-4s5s 3S1 (489 544 285 713(56) kHz)"
+            "source": "G. Wilpers et al., Metrologia 44, 146 (2007) 4s2 1S0-4s4p 3P1 plus J. E. Stalnaker, Y. Le Coq, T. M. Fortier, S. A. Diddams, C. W. Oates, L. Hollberg, Phys. Rev. A 75, 040502(R) (2007), arXiv:physics/0701187v1 4s4p 3P1-4s5s 3S1 (489 544 285 713(56) kHz)",
+            "row": "ca40.transition_frequency.4s4p_3p1-4s5s_3s1.stalnaker2007"
           },
           "5_1S0": 33317.264
         },
@@ -10933,7 +10934,8 @@
           "4D3/2": {
             "value": 74409.32033924763,
             "uncertainty": 0.05000000801107977,
-            "source": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9 [arXiv:2605.04281v3]: 5s 2S1/2-5p 2P3/2 (734989824.5(0.6) MHz) minus 4d 2D3/2-5p 2P3/2 (298616129.9(0.6) MHz)"
+            "source": "Palmes, Koenig, Sahoo, Bodnar, Candiello, Dorne, de Groote, Imgram, Lopp, Mueller, Noertershaeuser, Ohayon, Van Duyse, Phys. Rev. Research 8, 033362 (2026), DOI 10.1103/th38-y1t9 [arXiv:2605.04281v3]: 5s 2S1/2-5p 2P3/2 (734989824.5(0.6) MHz) minus 4d 2D3/2-5p 2P3/2 (298616129.9(0.6) MHz)",
+            "row": "sr88+.transition_frequency.4d_2d3_2-5p_2p3_2.palmes2026"
           },
           "4D5/2": {
             "value": 74128.94805931904,
