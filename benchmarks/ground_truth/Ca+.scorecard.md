@@ -1,4 +1,4 @@
-100 judged: 39 pass, 59 fail, 2 no answer. 13 shown for information. 46 not yet mapped.
+100 judged: 39 pass, 61 fail, 0 no answer. 13 shown for information. 46 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -53,7 +53,7 @@ N = 3, median r = 12.1157, within 1: 0, within 3: 0, within 10: 1.
 
 ## hyperfine_constant
 
-N = 19, median r = 1.26655, within 1: 9 (47.4%), within 3: 12 (63.2%), within 10: 16 (84.2%).
+N = 19, median r = 1.26654, within 1: 9 (47.4%), within 3: 12 (63.2%), within 10: 16 (84.2%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -69,11 +69,11 @@ N = 19, median r = 1.26655, within 1: 9 (47.4%), within 3: 12 (63.2%), within 10
 | ca43+.hyperfine_constant.3d_2d5_2_b.benhelm2007 | -4.241 MHz | 0.00400000 | -3.45624 | 0.784757 | 196.189 | fail |  |  |
 | ca43+.hyperfine_constant.3d_2d5_2_b.nortershauser1998 | -3.9 MHz | 6.00000 | -3.45624 | 0.443757 | 0.0739595 | pass |  |  |
 | ca43+.hyperfine_constant.4p_2p1_2_a.goble1990 | -158 MHz | 3.30000 | -146.767 | 11.2335 | 3.40408 | fail |  |  |
-| ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995 | -142 MHz | 8.00000 | -146.767 | -4.76655 | 0.595818 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.kurth1995 | -142 MHz | 8.00000 | -146.767 | -4.76654 | 0.595818 | pass |  |  |
 | ca43+.hyperfine_constant.4p_2p1_2_a.nortershauser1998 | 145.4 MHz | 0.100000 | -146.767 | -292.167 | 2921.67 | fail |  |  |
-| ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991 | -145.5 MHz | 1.00000 | -146.767 | -1.26655 | 1.26655 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p1_2_a.silverans1991 | -145.5 MHz | 1.00000 | -146.767 | -1.26654 | 1.26654 | pass |  |  |
 | ca43+.hyperfine_constant.4p_2p3_2_a.goble1990 | -29.7 MHz | 1.60000 | -31.1655 | -1.46550 | 0.915939 | pass |  |  |
-| ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998 | -31 MHz | 0.200000 | -31.1655 | -0.165502 | 0.827509 | pass |  |  |
+| ca43+.hyperfine_constant.4p_2p3_2_a.nortershauser1998 | -31 MHz | 0.200000 | -31.1655 | -0.165502 | 0.827508 | pass |  |  |
 | ca43+.hyperfine_constant.4p_2p3_2_a.silverans1991 | -31.9 MHz | 0.200000 | -31.1655 | 0.734498 | 3.67249 | fail |  |  |
 | ca43+.hyperfine_constant.4p_2p3_2_b.nortershauser1998 | -6.9 MHz | 1.70000 | -6.21808 | 0.681924 | 0.401132 | pass |  |  |
 | ca43+.hyperfine_constant.4p_2p3_2_b.silverans1991 | -6.7 MHz | 1.40000 | -6.21808 | 0.481924 | 0.344231 | pass |  |  |
@@ -112,19 +112,19 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## isotope_shift
 
-N = 9, median r = 0.895982, within 1: 5, within 3: 7, within 10: 9.
+N = 11, median r = 1.18468, within 1: 5 (45.5%), within 3: 7 (63.6%), within 10: 9 (81.8%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 0.0722761 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 0.0947741 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | ca42+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015 | -2349.974 MHz | 0.0990000 | -2350.05 | -0.0722761 | 0.730062 | pass |  |  |
 | ca42+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015 | 425.706 MHz | 0.0940000 | 425.721 | 0.0152956 | 0.162719 | pass |  |  |
 | ca42+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017 | 425.932 MHz | 0.0710000 | 425.888 | -0.0444383 | 0.625892 | pass |  |  |
-| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994 | 4129 MHz | 18.0000 | n/a | n/a | n/a | no_answer |  |  |
-| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007 | 4134.713 MHz | 0.00500000 | n/a | n/a | n/a | no_answer |  |  |
+| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994 | 4129 MHz | 18.0000 | 3893.75 | -235.252 | 13.0695 | fail |  |  |
+| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007 | 4134.713 MHz | 0.00500000 | 3893.75 | -240.965 | 48193.0 | fail |  |  |
 | ca44+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015 | -4498.883 MHz | 0.0800000 | -4498.79 | 0.0947741 | 1.18468 | pass |  |  |
 | ca44+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015 | 849.534 MHz | 0.0740000 | 849.514 | -0.0200562 | 0.271030 | pass |  |  |
 | ca44+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017 | 850.231 MHz | 0.0650000 | 850.289 | 0.0582389 | 0.895982 | pass |  |  |
@@ -134,18 +134,18 @@ N = 9, median r = 0.895982, within 1: 5, within 3: 7, within 10: 9.
 
 ## lande_g_factor
 
-N = 4, median r = 283.865, within 1: 0, within 3: 1, within 10: 1.
+N = 4, median r = 54.1576, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| g_factor | rel 0.000110270 | 0 | 1 | 3 | 0 | 0 | — |
+| g_factor | rel 3.59760e-5 | 0 | 4 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca40+.g_factor.3d_2d5_2.benhelm2007 | 1.2003 | 0.000100000 | 1.20046 | 0.000163861 | 1.63861 | pass | n/a | n/a |
-| ca40+.g_factor.3d_2d5_2.chwalla2009 | 1.200334 | 3.00000e-7 | 1.20046 | 0.000129861 | 432.870 | fail | n/a | n/a |
-| ca40+.g_factor.3d_2d5_2.guevarabertsch2026 | 1.200329 | 1.00000e-6 | 1.20046 | 0.000134861 | 134.861 | fail | n/a | n/a |
-| ca40+.g_factor.4s_2s1_2.tommaseo2003 | 2.00225664 | 9.00000e-8 | 2.00232 | 6.26644e-5 | 696.271 | fail | n/a | n/a |
+| ca40+.g_factor.3d_2d5_2.benhelm2007 | 1.2003 | 0.000100000 | 1.20037 | 7.46832e-5 | 0.746832 | pass | n/a | n/a |
+| ca40+.g_factor.3d_2d5_2.chwalla2009 | 1.200334 | 3.00000e-7 | 1.20037 | 4.06832e-5 | 135.611 | fail | n/a | n/a |
+| ca40+.g_factor.3d_2d5_2.guevarabertsch2026 | 1.200329 | 1.00000e-6 | 1.20037 | 4.56832e-5 | 45.6832 | fail | n/a | n/a |
+| ca40+.g_factor.4s_2s1_2.tommaseo2003 | 2.00225664 | 9.00000e-8 | 2.00226 | 5.63689e-6 | 62.6321 | fail | n/a | n/a |
 
 ## level_energy
 
@@ -266,11 +266,11 @@ N = 12, median r = 0.859375, within 1: 7 (58.3%), within 3: 11 (91.7%), within 1
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | 9 | 8 | 0 |  | rel 0.00860458 | 0 | 0 | 4 | 4 | 0 | — |
 | decay_rate | 7 | 3 | 0 |  | rel 0.0534579 | 0 | 0 | 0 | 3 | 0 | — |
-| g_factor | 6 | 4 | 0 |  | rel 0.000110270 | 0 | 1 | 3 | 0 | 0 | — |
+| g_factor | 6 | 4 | 0 |  | rel 3.59760e-5 | 0 | 4 | 0 | 0 | 0 | — |
 | hyperfine_constant | 19 | 19 | 0 |  | rel 0.0459101 | 0 | 0 | 4 | 11 | 4 | — |
 | hyperfine_splitting | 1 | 1 | 0 |  | rel 0.00369229 | 0 | 0 | 1 | 0 | 0 | — |
 | ionization_energy | 9 | 6 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| isotope_shift | 14 | 11 | 0 |  | abs 0.0722761 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 14 | 11 | 0 |  | abs 0.0947741 MHz | — | — | — | — | — | 0 |
 | level_energy | 36 | 35 | 0 |  | rel 2.33507e-6 | 1 | 34 | 0 | 0 | 0 | — |
 | lifetime | 9 | 2 | 0 |  | rel 0.00562010 | 0 | 0 | 2 | 0 | 0 | — |
 | reduced_e1 | 7 | 4 | 0 |  | rel 0.00508977 | 0 | 0 | 4 | 0 | 0 | — |
@@ -281,8 +281,3 @@ Unmapped quantities: 12. Unmapped measured rows: 24.
 
 ## Skip reasons
 
-
-## No answer reasons
-
-- `ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994`. Error: Ca+ level 3D5/2 is not connected to ground 4S1/2 by retained transitions
-- `ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007`. Error: Ca+ level 3D5/2 is not connected to ground 4S1/2 by retained transitions

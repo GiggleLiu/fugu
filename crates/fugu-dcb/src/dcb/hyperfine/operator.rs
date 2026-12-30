@@ -19,6 +19,23 @@ pub enum NuclearMagnetizationModel {
     UniformBall { r_mag_bohr: f64 },
     /// Magnetization proportional to the DF nuclear charge density.
     FermiChargeLike,
+    /// Uniform-density single-particle nuclear-shell Bohr-Weisskopf distribution
+    /// (Bohr & Weisskopf 1950; Shabaev 1994).
+    ///
+    /// For `0 < r < r_mag_bohr`, the enclosed magnetic-dipole fraction is
+    /// `F(r) = (r / r_mag_bohr)^3 * [1 + c_ln * ln(r_mag_bohr / r)]`, and `F(r) = 1`
+    /// for `r >= r_mag_bohr`, where `c_ln = 3 * (w_L - zeta * w_S)`.
+    SingleParticleShell {
+        r_mag_bohr: f64,
+        /// Unpaired nucleon orbital angular momentum inferred from `I` and parity `(-1)^l`.
+        l_nuc: usize,
+        /// True for `I = l + 1/2`, false for `I = l - 1/2`.
+        aligned: bool,
+        /// Effective spin g-factor adjusted via the Schmidt relation to reproduce `mu_N`.
+        g_s_eff: f64,
+        /// Logarithmic interior coefficient `c_ln = 3 * (w_L - zeta * w_S)`.
+        c_ln: f64,
+    },
 }
 
 /// Constructor for a uniformly magnetized sphere with the charge-model rms radius.
@@ -34,6 +51,89 @@ impl UniformBall {
                 r_mag_bohr: (5.0_f64 / 3.0).sqrt() * r_rms_fm * FM_TO_BOHR,
             },
         }
+    }
+}
+
+/// Constructor for the uniform single-particle nuclear-shell Bohr-Weisskopf model.
+///
+/// Uses only evaluated `(Z, A, I, parity, mu_N, r_rms_fm)` with zero species-specific
+/// branching, inferring `l_nuc` uniquely from `I` and `parity = (-1)^{l_nuc}` and fixing
+/// `g_s_eff` to reproduce the measured nuclear magnetic moment via the Schmidt relation.
+/// Falls back uniformly to [`UniformBall::from_nuclear_model`] for even-even, odd-odd,
+/// `l_nuc == 0` (where `c_ln == 0` identically), missing/invalid parity, or zero spin/moment.
+pub struct SingleParticleShell;
+
+impl SingleParticleShell {
+    pub fn from_nuclear_data(
+        nuclear: &NuclearModel,
+        z: u32,
+        a: u32,
+        spin_i: f64,
+        parity: &str,
+        mu_nm: f64,
+    ) -> NuclearMagnetizationModel {
+        let ball = UniformBall::from_nuclear_model(nuclear);
+        let NuclearMagnetizationModel::UniformBall { r_mag_bohr } = ball else {
+            return ball;
+        };
+        let Some(n) = a.checked_sub(z) else {
+            return ball;
+        };
+        let odd_z = !z.is_multiple_of(2);
+        let odd_n = !n.is_multiple_of(2);
+        // Even-even and odd-odd nuclei have no single unpaired nucleon; fall back uniformly.
+        if odd_z == odd_n {
+            return ball;
+        }
+        if !spin_i.is_finite() || !mu_nm.is_finite() || spin_i < 0.5 || mu_nm == 0.0 {
+            return ball;
+        }
+        let two_i = (2.0 * spin_i).round();
+        if (2.0 * spin_i - two_i).abs() > 1e-6 || (two_i as u64).is_multiple_of(2) {
+            return ball;
+        }
+        let p_sign = match parity.trim() {
+            "+" => 1i32,
+            "-" => -1i32,
+            _ => return ball,
+        };
+        let l_minus = ((two_i as usize) - 1) / 2;
+        let l_plus = l_minus + 1;
+        let par_of = |l: usize| if l.is_multiple_of(2) { 1i32 } else { -1i32 };
+        let (l_nuc, aligned) = if par_of(l_minus) == p_sign {
+            (l_minus, true)
+        } else if par_of(l_plus) == p_sign {
+            (l_plus, false)
+        } else {
+            return ball;
+        };
+        if l_nuc == 0 {
+            // For l = 0, w_L = 0 and zeta = 0 so F(r) reduces identically to UniformBall.
+            return ball;
+        }
+        let g_l = if odd_z { 1.0 } else { 0.0 };
+        let g_i = mu_nm / spin_i;
+        let lf = l_nuc as f64;
+        let (g_s_eff, sz_over_i, lz_over_i, zeta) = if aligned {
+            let g_s = 2.0 * (mu_nm - lf * g_l);
+            let sz = 0.5 / spin_i;
+            let lz = lf / spin_i;
+            let zt = (2.0 * spin_i - 1.0) / (4.0 * (spin_i + 1.0));
+            (g_s, sz, lz, zt)
+        } else {
+            let g_s = 2.0 * ((lf + 1.0) * g_l - ((spin_i + 1.0) / spin_i) * mu_nm);
+            let sz = -0.5 / (spin_i + 1.0);
+            let lz = (lf + 1.0) / (spin_i + 1.0);
+            let zt = (2.0 * spin_i + 3.0) / (4.0 * spin_i);
+            (g_s, sz, lz, zt)
+        };
+        let w_l = (g_l * lz_over_i) / g_i;
+        let w_s = (g_s_eff * sz_over_i) / g_i;
+        let c_ln = 3.0 * (w_l - zeta * w_s);
+        if !g_s_eff.is_finite() || !c_ln.is_finite() {
+            return ball;
+        }
+        NuclearMagnetizationModel::SingleParticleShell { r_mag_bohr, l_nuc, aligned, g_s_eff, c_ln }
     }
 }
 
@@ -180,6 +280,23 @@ pub(super) fn radial_weights(df: &DiracFockAtom, model: NuclearMagnetizationMode
                         scale * (moment(0.0, mid) + moment(mid, r))
                     };
                     fraction / r.powi(2)
+                })
+                .collect()
+        }
+        NuclearMagnetizationModel::SingleParticleShell { r_mag_bohr, c_ln, .. } => {
+            assert!(r_mag_bohr.is_finite() && r_mag_bohr >= 0.0, "invalid magnetization radius");
+            assert!(c_ln.is_finite(), "invalid Bohr-Weisskopf shell coefficient");
+            grid.r
+                .iter()
+                .map(|&r| {
+                    if r_mag_bohr == 0.0 || r >= r_mag_bohr {
+                        1.0 / r.powi(2)
+                    } else if r <= 0.0 {
+                        0.0
+                    } else {
+                        let x = r / r_mag_bohr;
+                        (r / r_mag_bohr.powi(3)) * (1.0 - c_ln * x.ln())
+                    }
                 })
                 .collect()
         }

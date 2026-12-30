@@ -14,9 +14,9 @@ A cycle counts as closed when its signed intervals sum to within five combined s
 | Cs | 506 | 208 | 214 | 415 | 11 | 45 | 6 | 6 | 0 |
 | Fr | 242 | 76 | 96 | 71 | 0 | 12 | 0 | 0 | 0 |
 | H | 41 | 16 | 10 | 12 | 0 | 11 | 8 | 8 | 0 |
-| K | 312 | 73 | 152 | 105 | 14 | 39 | 2 | 2 | 0 |
+| K | 312 | 73 | 142 | 105 | 14 | 49 | 4 | 4 | 0 |
 | Li | 243 | 120 | 102 | 255 | 30 | 15 | 9 | 8 | 1 |
-| Mg+ | 35 | 0 | 18 | 0 | 0 | 15 | 7 | 7 | 0 |
+| Mg+ | 35 | 0 | 17 | 0 | 0 | 15 | 7 | 7 | 0 |
 | Mg | 76 | 7 | 63 | 4 | 1 | 7 | 4 | 4 | 0 |
 | Na | 262 | 62 | 100 | 126 | 7 | 76 | 8 | 8 | 0 |
 | Rb | 683 | 179 | 323 | 244 | 34 | 5 | 0 | 0 | 0 |
@@ -750,7 +750,7 @@ The first value minus the second is +410000.00 Hz with a combined uncertainty of
 
 ### secondary copy differs · `sr.polarizability.clock_differential_static.middelmann_au`
 
-The first value minus the second is -0.0050768121 a.u. with a combined uncertainty of 0.009670077 a.u. (d = -0.52500225).
+The first value minus the second is -0.0050771482 a.u. with a combined uncertainty of 0.009670077 a.u. (d = -0.525037).
 
 - `sr.polarizability.clock_differential_static.middelmann_au` printed **247.374(7) a.u.**. Safronova, Porsev, Safronova, Kozlov, Clark, Blackbody radiation shift in the Sr optical atomic clock (PRA 87, 012509 (2013); journal reference not verified) (arXiv:1210.7272v1), Table III, row 'Expt. [13]'; abstract. Primary source as cited by this row is Middelmann et al., arXiv:1208.2848 (PRL 109, 263004 (2012)).
 - `sr88.polarizability.clock_differential_static.middelmann2012` printed **4.07873(11) x10^-39 Cm^2/V**. Middelmann, Falke, Lisdat, Sterr, High accuracy correction of blackbody radiation shift in an optical lattice clock, PRL 109, 263004 (2012) (arXiv:1208.2848v2), Main text, measurement section: 'We obtain the differential dc-polarizability Delta alpha = 4.07873(11) x 10^-39 Cm^2/V'; budget in Table II.
@@ -834,7 +834,7 @@ The first value minus the second is -5000.000 Hz with a combined uncertainty of 
 
 ### secondary copy differs · `cs133.polarizability.6s_2s1_2.aminigould2003_gregoire`
 
-The first value minus the second is +0.032535675 a.u. with a combined uncertainty of 0.77974832 a.u. (d = +0.041725867).
+The first value minus the second is +0.032535946 a.u. with a combined uncertainty of 0.77974833 a.u. (d = +0.041726215).
 
 - `cs133.polarizability.6s_2s1_2.aminigould2003_gregoire` printed **59.42(8) A^3**. Gregoire, Hromada, Holmgren, Trubko, and Cronin, Phys. Rev. A 92, 052513 (2015) (arXiv:1509.07091v2), Table VIII, row Ami03. Primary source as cited by this row is Amini and Gould, Phys. Rev. Lett. 91, 153001 (2003).
 - `cs133.polarizability.6s_2s1_2.aminigould2003_steck` printed **0.099 77(14) Hz/(V/cm)^2**. Steck, 'Cesium D Line Data', revision 2.3.4 (8 August 2025), http://steck.us/alkalidata (http://steck.us/alkalidata/cesiumnumbers.pdf (rev. 2.3.4)), Table 6, Ground-state polarizability alpha0. Primary source as cited by this row is Amini and Gould, Phys. Rev. Lett. 91, 153001 (2003).
@@ -1594,11 +1594,7 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `k39.hyperfine_constant.4p1_2_a.bendali1981` (comparison omitted because multiple primary measurements are named).
 - `k39.ionization_energy.4s.zhu2022` (comparison omitted because unresolved state label '4S' and Ritz omitted because unresolved state label '4S').
 - `k39.ionization_energy.4s1_2.lorenzen1981` (comparison omitted because hyperfine centroid or component unspecified and Ritz omitted because hyperfine centroid or component unspecified).
-- `k39.level_energy.14p1_2.lorenzen1983` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
-- `k39.level_energy.14p3_2.lorenzen1983` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
-- `k39.level_energy.18p1_2.lorenzen1983` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
 - `k39.level_energy.20s1_2.chen2020` (comparison omitted because unresolved state label '20S' and Ritz omitted because unresolved state label '20S').
-- `k39.level_energy.21p3_2.lorenzen1983` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
 - `k39.level_energy.21s1_2.chen2020` (comparison omitted because unresolved state label '21S' and Ritz omitted because unresolved state label '21S').
 - `k39.level_energy.24s1_2.chen2020` (comparison omitted because unresolved state label '24S' and Ritz omitted because unresolved state label '24S').
 - `k39.level_energy.26s1_2.chen2020` (comparison omitted because unresolved state label '26S' and Ritz omitted because unresolved state label '26S').
@@ -1612,9 +1608,7 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `k39.level_energy.46s1_2.chen2020` (comparison omitted because unresolved state label '46S' and Ritz omitted because unresolved state label '46S').
 - `k39.level_energy.48d3_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.4p1_2.banerjee2002` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
-- `k39.level_energy.4p1_2.falke2006` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
 - `k39.level_energy.4p3_2.banerjee2002` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
-- `k39.level_energy.4p3_2.falke2006` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
 - `k39.level_energy.4p_fs.banerjee2002` (comparison omitted because hyperfine centroid or component unspecified).
 - `k39.level_energy.50d3_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.50s1_2.chen2020` (comparison omitted because unresolved state label '50S' and Ritz omitted because unresolved state label '50S').
@@ -1632,9 +1626,7 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `k39.level_energy.56s1_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.58d3_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.58s1_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
-- `k39.level_energy.5p1_2.johansson1972` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
 - `k39.level_energy.5p1_2.nist_via_zhu2022` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
-- `k39.level_energy.5p3_2.johansson1972` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
 - `k39.level_energy.60d3_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.61s1_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.62d3_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
@@ -1657,8 +1649,6 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `k39.level_energy.86s1_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.87d3_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
 - `k39.level_energy.89s1_2.zhu2022` (comparison omitted because energy zero is a resolved hyperfine component and Ritz omitted because energy zero is a resolved hyperfine component).
-- `k39.level_energy.9p1_2.lorenzen1983` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
-- `k39.level_energy.9p3_2.lorenzen1983` (comparison omitted because energy zero unspecified and Ritz omitted because energy zero unspecified).
 - `k39.quantum_defect.d3_2.delta0.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `k39.quantum_defect.d3_2.delta0.zhu2022` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
 - `k39.quantum_defect.d3_2.delta2.peper2019` (comparison omitted because quantum-defect fit coefficients are not comparable as measurements).
@@ -1840,12 +1830,11 @@ Comparison and Ritz exclusions are listed where the row cannot supply a key or g
 - `mg+.lifetime.3p3_2.smith1966.via_kaur2020` (comparison omitted because isotope unspecified or composite).
 - `mg+.linewidth.3p1_2.ansbacher1989.via_clos2014.b` (comparison omitted because isotope unspecified or composite).
 - `mg+.linewidth.3p3_2.ansbacher1989.via_clos2014.a` (comparison omitted because isotope unspecified or composite).
-- `mg25+.hyperfine_constant.2s1_2.a.brewer2019` (comparison omitted because principal quantum number missing in '2S1/2').
-- `mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019` (comparison omitted because principal quantum number missing in '2S1/2').
-- `mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019` (comparison omitted because principal quantum number missing in '2S1/2').
-- `mg25+.hyperfine_splitting.2s1_2.brewer2019` (comparison omitted because principal quantum number missing in '2S1/2').
-- `mg25+.other_g_factor_ratio.2s1_2.brewer2019` (comparison omitted because principal quantum number missing in '2S1/2').
-- `mg25+.other_g_factor_ratio.2s1_2.itano1981.via_brewer2019` (comparison omitted because principal quantum number missing in '2S1/2').
+- `mg25+.hyperfine_constant.2s1_2.a.brewer2019` (comparison omitted because scaled or effective hyperfine constant).
+- `mg25+.hyperfine_constant.2s1_2.a.itano1981.via_brewer2019` (comparison omitted because scaled or effective hyperfine constant).
+- `mg25+.hyperfine_constant.2s1_2.a.xu2017.via_brewer2019` (comparison omitted because scaled or effective hyperfine constant).
+- `mg25+.other_g_factor_ratio.2s1_2.brewer2019` (comparison omitted because no verified labels for other:g_factor_ratio).
+- `mg25+.other_g_factor_ratio.2s1_2.itano1981.via_brewer2019` (comparison omitted because no verified labels for other:g_factor_ratio).
 - `mg25+.transition_frequency.3s1_2-3d5_2.centroid.goorvitch.via_clos2014` (comparison omitted because source does not specify the isotope and Ritz omitted because source does not specify the isotope).
 - `mg25+.transition_frequency.3s1_2-3d5_2.centroid.martin.via_clos2014` (comparison omitted because source does not specify the isotope and Ritz omitted because source does not specify the isotope).
 - `mg25+.transition_frequency.3s1_2-4p3_2.centroid.goorvitch.via_clos2014` (comparison omitted because source does not specify the isotope and Ritz omitted because source does not specify the isotope).

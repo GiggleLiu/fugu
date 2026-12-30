@@ -565,7 +565,8 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     }
                 }
                 let shift_label = match hfs.nuclear.magnetization_model {
-                    fugu::HyperfineMagnetizationModel::DipoleZemach { .. } => {
+                    fugu::HyperfineMagnetizationModel::DipoleZemach { .. }
+                    | fugu::HyperfineMagnetizationModel::EvaluatedZemach { .. } => {
                         "Zemach finite-size shift"
                     }
                     _ => "Bohr-Weisskopf shift",

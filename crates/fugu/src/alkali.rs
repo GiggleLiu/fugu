@@ -1777,6 +1777,12 @@ impl AlkaliAtom {
     pub fn h_channel(&self, l: usize, j: f64) -> Option<&Mat<f64>> {
         self.h_by_lj.get(&(l, kappa_for(l, j)))
     }
+
+    /// Return the configured disk cache directory for this solver, if any.
+    #[cfg(all(feature = "dcb", not(target_arch = "wasm32")))]
+    pub(crate) fn cache_dir(&self) -> Option<&Path> {
+        self.cache_dir.as_deref()
+    }
 }
 
 #[cfg(test)]

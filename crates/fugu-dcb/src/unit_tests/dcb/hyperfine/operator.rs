@@ -136,3 +136,88 @@ fn test_a_mhz_sign_follows_nuclear_moment() {
     assert_eq!(a_neg, -a_pos);
     assert_eq!(a_mhz(1.0, 0.5, 0.0, 0.0), 0.0);
 }
+
+#[test]
+fn test_single_particle_shell_bohr_weisskopf_invariants_and_fallbacks() {
+    let fermi_cs = NuclearModel::fermi_with_diffuseness(55, 4.8041, 0.523);
+    // 133Cs: Z=55 (odd proton), A=133, I=7/2+, mu=+2.5778 => g_7/2 (l=4, anti-aligned).
+    let cs_model = SingleParticleShell::from_nuclear_data(&fermi_cs, 55, 133, 3.5, "+", 2.5778);
+    let NuclearMagnetizationModel::SingleParticleShell {
+        r_mag_bohr,
+        l_nuc,
+        aligned,
+        g_s_eff,
+        c_ln,
+    } = cs_model
+    else {
+        panic!("expected SingleParticleShell for 133Cs, got {cs_model:?}");
+    };
+    assert_eq!(l_nuc, 4);
+    assert!(!aligned);
+    // Schmidt check: mu = (I/(I+1)) * ((l+1)*g_l - 0.5*g_s_eff) with g_l = 1.
+    let mu_repro = (3.5 / 4.5) * (5.0 - 0.5 * g_s_eff);
+    assert!((mu_repro - 2.5778).abs() < 1e-12, "reproduced mu={mu_repro}");
+    assert!(c_ln > 5.0 && c_ln < 6.5, "unexpected 133Cs c_ln={c_ln}");
+
+    // 171Yb: Z=70 (even), A=171 (odd neutron), I=1/2-, mu=+0.4923 => p_1/2 (l=1, anti-aligned).
+    let fermi_yb = NuclearModel::fermi_with_diffuseness(70, 5.2906, 0.523);
+    let yb_model = SingleParticleShell::from_nuclear_data(&fermi_yb, 70, 171, 0.5, "-", 0.4923);
+    assert!(matches!(
+        yb_model,
+        NuclearMagnetizationModel::SingleParticleShell { l_nuc: 1, aligned: false, c_ln, .. }
+            if (c_ln + 6.0).abs() < 1e-12
+    ));
+
+    // Fallbacks: point nucleus, l=0 (1H), odd-odd (40K, 208Fr), missing parity.
+    assert_eq!(
+        SingleParticleShell::from_nuclear_data(&NuclearModel::Point, 55, 133, 3.5, "+", 2.5778),
+        NuclearMagnetizationModel::Point
+    );
+    let fermi_h = NuclearModel::fermi_with_diffuseness(1, 0.84075, 0.523);
+    let expected_h_ball = UniformBall::from_nuclear_model(&fermi_h);
+    assert_eq!(
+        SingleParticleShell::from_nuclear_data(&fermi_h, 1, 1, 0.5, "+", 2.7928),
+        expected_h_ball
+    );
+    let expected_cs_ball = UniformBall::from_nuclear_model(&fermi_cs);
+    assert_eq!(
+        SingleParticleShell::from_nuclear_data(&fermi_cs, 19, 40, 4.0, "-", -1.298),
+        UniformBall::from_nuclear_model(&fermi_cs)
+    );
+    assert_eq!(
+        SingleParticleShell::from_nuclear_data(&fermi_cs, 55, 133, 3.5, "", 2.5778),
+        expected_cs_ball
+    );
+
+    // Radial weights: exact point limit outside r_mag_bohr, zero-c_ln reduces to UniformBall,
+    // and interior finite-size values are strictly finite and continuous at r_mag_bohr.
+    let mut cfg = DcbConfig::coulomb_only(55, Some(133), 55);
+    cfg.l_max = 0;
+    cfg.n_spans = 38;
+    cfg.r_max = 1.0;
+    let df = DiracFockAtom::solve(cfg);
+    let w_shell = radial_weights(&df, cs_model);
+    let w_zero_c = radial_weights(
+        &df,
+        NuclearMagnetizationModel::SingleParticleShell {
+            r_mag_bohr,
+            l_nuc,
+            aligned,
+            g_s_eff,
+            c_ln: 0.0,
+        },
+    );
+    let w_ball = radial_weights(&df, NuclearMagnetizationModel::UniformBall { r_mag_bohr });
+    for (i, &r) in df.grid.r.iter().enumerate() {
+        assert!(w_shell[i].is_finite(), "non-finite shell weight at r={r}");
+        assert!((w_zero_c[i] - w_ball[i]).abs() <= 1e-14 * w_ball[i].abs().max(1.0));
+        if r >= r_mag_bohr {
+            assert!((w_shell[i] * r * r - 1.0).abs() < 1e-12);
+        }
+    }
+    let lim_in = (r_mag_bohr * (1.0 - 1e-9) / r_mag_bohr.powi(3))
+        * (1.0 - c_ln * (1.0 - 1e-9_f64).ln())
+        * r_mag_bohr
+        * r_mag_bohr;
+    assert!((lim_in - 1.0).abs() < 1e-7, "continuity at R_0 failed: {lim_in}");
+}

@@ -3651,6 +3651,61 @@ fn dea_properties(
     Ok(())
 }
 
+/// Compute fixed and core-response-relaxed four-component `EA-EOM-CCSD` Landé `g_J` factors
+/// `(g_fixed, g_relaxed)` for the lowest localized valence state of each `EA_CHANNELS` `kappa`.
+///
+/// Shares the exact `cc_reference` setup and `Sector(1, 0)` magnetic-dipole response solve with
+/// [`compute_cc_properties`], while skipping unused HFS, E2, and transition response solves.
+pub fn compute_ea_gj_table(cfg: &CcConfig) -> Result<BTreeMap<i32, (f64, f64)>> {
+    let kind = cc_sector(cfg)?;
+    ensure!(
+        kind == CcSectorKind::OneValenceEa,
+        "compute_ea_gj_table requires a one-valence EA system"
+    );
+    let mut gj_cfg = cfg.clone();
+    gj_cfg.include_cbs = false;
+    gj_cfg.include_triples = false;
+    gj_cfg.include_polarizability = false;
+    gj_cfg.include_relaxed_moments = true;
+    gj_cfg.nuclear_moments = None;
+    let (df, cs, cc, solver_cfg, _, _) =
+        cc_reference(&gj_cfg, kind, PropertiesLimits::unbounded())?;
+    let m1 = if df.cfg.qed.any_enabled() {
+        reduced_magnetic_dipole_with_qed_on_orbs(&df, &cs.orbs)
+    } else {
+        reduced_magnetic_dipole_on_orbs(&df, &cs.orbs)
+    };
+    let base = EaHamiltonian::new(&cs, &cc, -1)?;
+    base.hbar.ladders.prepare_virtual_matrices();
+    let scalar = Sector::build(base.hbar.clone(), 0, 0);
+    let k1 = Sector::build(base.hbar.clone(), 1, 0);
+    let vertices = Arc::new(EaHRows::new(&base.hbar));
+    let f_g = super::ea::EaCoreFieldResponse::new_from_basis(&scalar.basis, &k1, &m1, 1e-13, None)?;
+    let mut out = BTreeMap::new();
+    for kappa in EA_CHANNELS {
+        let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
+        let other_sector;
+        let sector = if kappa == -1 {
+            &base
+        } else {
+            other_sector = base.with_symmetry(kappa)?;
+            &other_sector
+        };
+        let root = ea_root(sector, &cc, i, &solver_cfg)?;
+        if root.energy >= 0.0 {
+            continue;
+        }
+        let j = crate::dcb::bspline::j_from_kappa(kappa);
+        if !triangle(j, j, 1.0) {
+            continue;
+        }
+        let grad1 = super::ea::ea_moment_gradient(sector, &root, &k1, vertices.clone(), None);
+        let (g_fixed, g_relaxed) = f_g.evaluate_with_gradient(sector, &root, &m1, &grad1, None)?;
+        out.insert(kappa, (lande_g(j, g_fixed), lande_g(j, g_relaxed)));
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 #[path = "../../unit_tests/dcb/cc/driver.rs"]
 mod tests;

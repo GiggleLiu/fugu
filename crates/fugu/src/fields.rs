@@ -509,9 +509,9 @@ pub fn compute_zeeman_map(
         }
     }
 
-    let gj0 = lande_gj(l0, j0);
     let j2 = (2.0 * j0).round() as i32;
     let Some(target_idx) = target_idx else {
+        let gj0 = lande_gj(l0, j0);
         let n_pts = steps.max(2);
         let points = (0..n_pts)
             .map(|s| {
@@ -538,6 +538,40 @@ pub fn compute_zeeman_map(
         };
     };
 
+    // Populate every eligible low-n basis state consistently from one EA table so the Zeeman
+    // Hamiltonian never depends on which eigenstate is tracked.
+    #[cfg(all(feature = "dcb", not(target_arch = "wasm32")))]
+    let ea_gj_table = if basis.iter().any(|&(n, l, j, _, _)| {
+        j > 0.0 && crate::dcb::ea_properties::is_low_n_ea_state(&atom.data, n, l)
+    }) {
+        match crate::dcb::ea_properties::ea_gj_table_cached(&atom.data, atom.cache_dir()) {
+            Ok(table) => Some(table),
+            Err(err) => {
+                eprintln!(
+                    "warning: EA-EOM-CCSD Lande g_J table unavailable for {} ({err}); using angular algebra",
+                    atom.data.species
+                );
+                None
+            }
+        }
+    } else {
+        None
+    };
+
+    let mut basis_gj: Vec<(f64, Vec<Method>)> = Vec::with_capacity(basis.len());
+    for &(_n, l, j, _, _) in &basis {
+        #[cfg(all(feature = "dcb", not(target_arch = "wasm32")))]
+        let resolved = if crate::dcb::ea_properties::is_low_n_ea_state(&atom.data, _n, l) {
+            ea_gj_table.as_ref().and_then(|t| crate::dcb::ea_properties::lookup_ea_gj(t, l, j))
+        } else {
+            None
+        };
+        #[cfg(not(all(feature = "dcb", not(target_arch = "wasm32"))))]
+        let resolved: Option<(f64, Vec<Method>)> = None;
+        basis_gj.push(resolved.unwrap_or_else(|| (lande_gj(l, j), vec![Method::AngularAlgebra])));
+    }
+    let (gj0, gj_methods) = basis_gj[target_idx].clone();
+
     let dim = basis.len();
     let e0 = basis[target_idx].3;
     let ad = atom.data.alpha_d_core_au.value;
@@ -563,7 +597,6 @@ pub fn compute_zeeman_map(
         }
     }
 
-    let gj0 = lande_gj(l0, j0);
     let n_pts = steps.max(2);
     let mut points = Vec::with_capacity(n_pts);
 
@@ -573,8 +606,9 @@ pub fn compute_zeeman_map(
         let b_au = b_g / B_AU_GAUSS;
 
         let mut h = Scale(b_au * b_au) * &dia_mat;
-        for (i, &(_, l, j, e_au, _)) in basis.iter().enumerate() {
-            let lin_au = 0.5 * lande_gj(l, j) * mj * b_au;
+        for (i, &(_, _, _, e_au, _)) in basis.iter().enumerate() {
+            let gj = basis_gj[i].0;
+            let lin_au = 0.5 * gj * mj * b_au;
             h[(i, i)] += (e_au - e0) + lin_au;
         }
         let (eig_vals, eig_vecs) = crate::linalg::symmetric_eigen(&h);
@@ -598,13 +632,14 @@ pub fn compute_zeeman_map(
         });
     }
 
-    let j2 = (2.0 * j0).round() as i32;
+    let mut methods =
+        Method::combine(&energy_methods, &[Method::CoulombRadial, Method::FieldDiagonalisation]);
+    if gj_methods.iter().any(|m| matches!(m, Method::EaEomCcsd | Method::EaCcsdResponse)) {
+        Method::extend(&mut methods, gj_methods.iter().copied());
+    }
     ZeemanResult {
-        methods: Method::combine(
-            &energy_methods,
-            &[Method::CoulombRadial, Method::FieldDiagonalisation],
-        ),
-        field_methods: [("lande_gj".into(), vec![Method::AngularAlgebra])].into(),
+        methods,
+        field_methods: [("lande_gj".into(), gj_methods)].into(),
         species: atom.data.species.clone(),
         state: format!("{}{}{}/2", n0, l_letter(l0), j2),
         mj,
@@ -1488,3 +1523,7 @@ pub fn compute_breit_rabi(
         points,
     })
 }
+
+#[cfg(test)]
+#[path = "unit_tests/fields.rs"]
+mod tests;

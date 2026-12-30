@@ -1518,6 +1518,10 @@ pub fn zeeman_unc(res: &ZeemanResult) -> ZeemanUncertainty {
     let gj_methods = res.field_methods.get("lande_gj").map(Vec::as_slice).unwrap_or(&[]);
     let correlated_gj = if gj_methods.contains(&crate::Method::DeaEomCcsd) {
         Some("DEA-EOM-CCSD")
+    } else if gj_methods.contains(&crate::Method::EaEomCcsd) {
+        Some("EA-EOM-CCSD")
+    } else if gj_methods.contains(&crate::Method::EaEomCcsdt) {
+        Some("EA-EOM-CCSDT")
     } else if gj_methods.contains(&crate::Method::DcbCi) {
         Some("four-component CI")
     } else {

@@ -8,6 +8,7 @@ use super::bspline::{kappa_from_lj, l_from_kappa, DiracSpinor};
 use super::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 use super::hyperfine::orbital_box_edge_weight;
 use super::nucleus::{NuclearModel, DEFAULT_FERMI_SKIN_FM, FM_TO_BOHR};
+use super::sms::RecoilMode;
 use crate::constants::{HA_TO_MHZ, M_E_AMU};
 use crate::nuclear_data::{NuclearData, NuclearRecord, NuclearValue};
 use crate::{AtomData, StateSpec};
@@ -248,7 +249,7 @@ impl Default for CcsdIsotopeConfig {
             n_virt_per_kappa: 14,
             n_spans: 32,
             r_max: 40.0,
-            core_min_energy_au: Some(-3.0),
+            core_min_energy_au: Some(-5.0),
         }
     }
 }
@@ -271,9 +272,11 @@ fn stable_core_cutoff(orbitals: &[DiracSpinor], requested: Option<f64>) -> Optio
 }
 
 /// Correlated four-component EA-CCSD transition isotope shift (`state2 - state1`,
-/// requested isotope minus reference). Independent of the empirical King fit.
+/// requested isotope minus reference) with relativistic Shabaev recoil (NMS + SMS).
+/// Independent of the empirical King fit.
 #[derive(Debug, Serialize)]
 pub struct CcsdIsotopeShift {
+    pub recoil_mode: RecoilMode,
     pub normal: NormalMassShift,
     pub reference_a: u32,
     pub reference_radius_fm: f64,
@@ -282,7 +285,15 @@ pub struct CcsdIsotopeShift {
     pub field_factor_mhz_per_fm2: f64,
     pub field_step_spread_mhz_per_fm2: f64,
     pub field_shift_mhz: f64,
+    pub k_recoil_mhz_u: f64,
+    /// Step-halving spread of the total relativistic recoil derivative `k_recoil_mhz_u`.
+    pub recoil_step_spread_mhz_u: f64,
+    /// Residual `k_recoil_mhz_u - normal.k_nms_mhz_u` for multi-electron atoms (`SMS` plus the
+    /// relativistic Shabaev `NMS` residual, avoiding double counting with `normal.k_nms_mhz_u`).
+    /// Identically `0.0` in the one-electron limit.
     pub k_sms_mhz_u: f64,
+    /// Step-halving spread assigned to `k_sms_mhz_u` (`0.0` in the one-electron limit where
+    /// SMS vanishes identically; see `recoil_step_spread_mhz_u` for the one-body NMS spread).
     pub sms_step_spread_mhz_u: f64,
     pub specific_mass_shift_mhz: f64,
     pub isotope_shift_mhz: f64,
@@ -422,6 +433,7 @@ fn ccsd_core_and_valence(
     atom: &DiracFockAtom,
     anchors: &[(&StateSpec, bool)],
     lambda: f64,
+    recoil_mode: RecoilMode,
     cfg: &CcsdIsotopeConfig,
     guess: Option<&CcsdWarmState>,
 ) -> Result<CcsdCoreValenceResult> {
@@ -445,7 +457,10 @@ fn ccsd_core_and_valence(
         core_min_energy_au: cfg.core_min_energy_au,
         ..Default::default()
     };
-    let cs = CoulombSpace::build(atom, &lccsd).with_sms(atom, lambda)?;
+    let cs = match recoil_mode {
+        RecoilMode::None => CoulombSpace::build(atom, &lccsd).with_sms(atom, lambda)?,
+        mode => CoulombSpace::build(atom, &lccsd).with_recoil(atom, mode, lambda)?,
+    };
     let min_continuum = min_continuum_virtuals(&cs);
     ensure!(
         min_continuum >= 1,
@@ -533,8 +548,8 @@ struct CcsdIsotopeChannelSample {
     center_e_au: f64,
     /// Perturbed anchor energy deltas `[+h, -h, +h/2, -h/2]` for field shift.
     field_deltas_au: [f64; 4],
-    /// Perturbed anchor energy deltas `[+lam, -lam, +lam/2, -lam/2]` for SMS.
-    sms_deltas_au: [f64; 4],
+    /// Perturbed anchor energy deltas `[+lam, -lam, +lam/2, -lam/2]` for relativistic recoil.
+    recoil_deltas_au: [f64; 4],
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -543,6 +558,7 @@ struct CcsdIsotopeSpeciesCache {
     z_net: u32,
     reference_a: u32,
     reference_radius_fm: f64,
+    recoil_mode: RecoilMode,
     h_r2_fm2: f64,
     h_lambda: f64,
     min_continuum_virtuals_per_kappa: usize,
@@ -552,12 +568,13 @@ struct CcsdIsotopeSpeciesCache {
 }
 
 /// First-principles correlated EA-CCSD mass and field shifts on a common finite-field
-/// Dirac–Coulomb basis. Core orbitals relax and two-body `lambda * p_i . p_j` enters
-/// both Dirac–Fock exchange and the CCSD/EA-CCSD contractions.
+/// Dirac–Coulomb basis. Core orbitals relax and the full relativistic Shabaev recoil
+/// operator (`NMS + SMS`, including the `D = (alpha Z / r)(alpha + (alpha . r_hat) r_hat)`
+/// terms) enters both Dirac–Fock and the CCSD/EA-CCSD contractions.
 ///
 /// States at `n == n_base(l)` are solved directly by EA-CCSD; single-channel Rydberg
 /// states (`n > n_base(l)`) are evaluated relative to the same closed-shell ion core via
-/// [`RydbergFiniteFieldSample::from_series_anchor`] anchored at `n_base(l)`.
+/// reduced-mass Rydberg scaling anchored at `n_base(l)`.
 pub fn ccsd_isotope_shift(
     data: &AtomData,
     reference_a: u32,
@@ -625,6 +642,7 @@ pub fn ccsd_isotope_shift_cached(
     let use_species_cache =
         cache_dir.is_some() && nucleus.z > data.z_net && states.iter().all(|s| s.l <= 2);
 
+    let recoil_mode = RecoilMode::RelativisticShabaev;
     let solve_table = || -> Result<CcsdIsotopeSpeciesCache> {
         let mut cfg = DcbConfig::coulomb_only(nucleus.z, Some(reference_a), data.z_net);
         cfg.n_spans = basis.n_spans;
@@ -696,7 +714,7 @@ pub fn ccsd_isotope_shift_cached(
             min_continuum,
             warm_state: center_warm,
             ..
-        } = ccsd_core_and_valence(&center, &spec_refs, 0.0, &effective_basis, None)?;
+        } = ccsd_core_and_valence(&center, &spec_refs, 0.0, recoil_mode, &effective_basis, None)?;
         let center_e: Vec<Option<f64>> = spec_refs
             .iter()
             .zip(&center_corr)
@@ -714,8 +732,15 @@ pub fn ccsd_isotope_shift_cached(
             let guess = center_warm
                 .as_ref()
                 .filter(|_| align_orbitals_to_reference(&center, atom, &effective_basis));
-            let corr = ccsd_core_and_valence(atom, &spec_refs, lambda, &effective_basis, guess)?
-                .valence_deltas_au;
+            let corr = ccsd_core_and_valence(
+                atom,
+                &spec_refs,
+                lambda,
+                recoil_mode,
+                &effective_basis,
+                guess,
+            )?
+            .valence_deltas_au;
             spec_refs
                 .iter()
                 .enumerate()
@@ -735,16 +760,14 @@ pub fn ccsd_isotope_shift_cached(
         let h_lambda = 1.0e-4;
         enum Pert {
             Field(f64),
-            Sms(f64),
+            Recoil(f64),
         }
         let mut tasks = Vec::with_capacity(8);
         for r2 in [r2_0 + h_r2, r2_0 - h_r2, r2_0 + 0.5 * h_r2, r2_0 - 0.5 * h_r2] {
             tasks.push(Pert::Field(r2));
         }
-        if !center.core_orbitals.is_empty() {
-            for lam in [h_lambda, -h_lambda, 0.5 * h_lambda, -0.5 * h_lambda] {
-                tasks.push(Pert::Sms(lam));
-            }
+        for lam in [h_lambda, -h_lambda, 0.5 * h_lambda, -0.5 * h_lambda] {
+            tasks.push(Pert::Recoil(lam));
         }
         let run_pert = |pert: &Pert| -> Result<Vec<Option<f64>>> {
             match *pert {
@@ -755,10 +778,11 @@ pub fn ccsd_isotope_shift_cached(
                     let mut atom = DiracFockAtom::solve_on_grid(c, center.grid.clone());
                     eval_deltas(&mut atom, 0.0)
                 }
-                Pert::Sms(lam) => {
-                    let mut atom = DiracFockAtom::solve_on_grid_with_sms(
+                Pert::Recoil(lam) => {
+                    let mut atom = DiracFockAtom::solve_on_grid_with_recoil(
                         center.cfg.clone(),
                         center.grid.clone(),
+                        recoil_mode,
                         lam,
                     );
                     eval_deltas(&mut atom, lam)
@@ -786,9 +810,7 @@ pub fn ccsd_isotope_shift_cached(
             pert_vecs.append(&mut batch);
         }
         let field_vecs = &pert_vecs[0..4];
-        let zero_sms = vec![vec![Some(0.0); spec_refs.len()]; 4];
-        let sms_vecs =
-            if center.core_orbitals.is_empty() { &zero_sms[..] } else { &pert_vecs[4..8] };
+        let recoil_vecs = &pert_vecs[4..8];
 
         let channels = solve_specs
             .iter()
@@ -806,11 +828,11 @@ pub fn ccsd_isotope_shift_cached(
                         field_vecs[2][i]?,
                         field_vecs[3][i]?,
                     ],
-                    sms_deltas_au: [
-                        sms_vecs[0][i]?,
-                        sms_vecs[1][i]?,
-                        sms_vecs[2][i]?,
-                        sms_vecs[3][i]?,
+                    recoil_deltas_au: [
+                        recoil_vecs[0][i]?,
+                        recoil_vecs[1][i]?,
+                        recoil_vecs[2][i]?,
+                        recoil_vecs[3][i]?,
                     ],
                 })
             })
@@ -821,6 +843,7 @@ pub fn ccsd_isotope_shift_cached(
             z_net: data.z_net,
             reference_a,
             reference_radius_fm: reference.value,
+            recoil_mode,
             h_r2_fm2: h_r2,
             h_lambda,
             min_continuum_virtuals_per_kappa: min_continuum,
@@ -837,6 +860,7 @@ pub fn ccsd_isotope_shift_cached(
         data.z_net,
         reference_a,
         reference.value,
+        recoil_mode,
         max_cached_l,
         basis.l_max,
         basis.n_virt_per_kappa,
@@ -845,7 +869,7 @@ pub fn ccsd_isotope_shift_cached(
         basis.core_min_energy_au,
     );
     let prefix = format!(
-        "ccsd_isotope_v4_z{}_aref{reference_a}_q{}",
+        "ccsd_isotope_v5_z{}_aref{reference_a}_q{}",
         nucleus.z,
         data.z_net.saturating_sub(1),
     );
@@ -858,6 +882,7 @@ pub fn ccsd_isotope_shift_cached(
             tab.z == nucleus.z
                 && tab.z_net == data.z_net
                 && tab.reference_a == reference_a
+                && tab.recoil_mode == recoil_mode
                 && (tab.reference_radius_fm - reference.value).abs()
                     <= 1e-12 * reference.value.abs().max(1.0)
                 && tab.h_r2_fm2 > 0.0
@@ -884,47 +909,56 @@ pub fn ccsd_isotope_shift_cached(
     let max_valence_edge_weight = ch[0].edge_weight.max(ch[1].edge_weight);
     let r_ha = 0.5 * (data.z_net as f64).powi(2);
 
-    let level_energy_rel_ion = |idx: usize, anchor_e: f64| -> Result<f64> {
+    // At finite recoil coupling `lam = m_e / M`, dividing the Rydberg constant by `(1 + lam)`
+    // cancels the one-body NMS virial shift inside `mu(lam)` while propagating the exact
+    // reduced-mass NMS `-R(lam) / nu_n^2` to Rydberg state `n`.
+    let level_energy_rel_ion = |idx: usize, anchor_e: f64, lam: f64| -> Result<f64> {
         if !rydberg_extrapolated[idx] {
             return Ok(anchor_e);
         }
-        let sample = RydbergFiniteFieldSample::from_series_anchor(
-            data.z_net,
-            ch[idx].n_base as u32,
-            0.0,
-            anchor_e,
-        )?;
-        let nu = (states[idx].n as f64) - sample.quantum_defect;
+        let r_ha_lam = r_ha / (1.0 + lam);
+        ensure!(r_ha_lam.is_finite() && r_ha_lam > 0.0, "invalid reduced-mass Rydberg constant");
+        let binding_au = -anchor_e;
+        ensure!(
+            anchor_e.is_finite() && binding_au > 0.0,
+            "Rydberg anchor state must be bound below the ion threshold"
+        );
+        let nu_anchor = (r_ha_lam / binding_au).sqrt();
+        ensure!(nu_anchor.is_finite() && nu_anchor > 0.0, "unresolved anchor binding energy");
+        let mu = f64::from(ch[idx].n_base as u32) - nu_anchor;
+        let nu = (states[idx].n as f64) - mu;
         ensure!(nu.is_finite() && nu > 0.0, "Rydberg effective principal quantum number invalid");
-        Ok(-r_ha / (nu * nu))
+        Ok(-r_ha_lam / (nu * nu))
     };
 
     let center_anchor_e = [ch[0].center_e_au, ch[1].center_e_au];
     let center_level_e = [
-        level_energy_rel_ion(0, center_anchor_e[0])?,
-        level_energy_rel_ion(1, center_anchor_e[1])?,
+        level_energy_rel_ion(0, center_anchor_e[0], 0.0)?,
+        level_energy_rel_ion(1, center_anchor_e[1], 0.0)?,
     ];
     let freq_au = center_level_e[1] - center_level_e[0];
-    let normal = normal_mass_shift(data, reference_a, freq_au * HA_TO_MHZ)?;
+    let mut normal = normal_mass_shift(data, reference_a, freq_au * HA_TO_MHZ)?;
 
-    let transition_delta_from = |d0: f64, d1: f64| -> Result<f64> {
+    let transition_delta_from = |d0: f64, d1: f64, lam: f64| -> Result<f64> {
         let l0 = if !rydberg_extrapolated[0] {
             d0
         } else {
-            level_energy_rel_ion(0, center_anchor_e[0] + d0)? - center_level_e[0]
+            level_energy_rel_ion(0, center_anchor_e[0] + d0, lam)? - center_level_e[0]
         };
         let l1 = if !rydberg_extrapolated[1] {
             d1
         } else {
-            level_energy_rel_ion(1, center_anchor_e[1] + d1)? - center_level_e[1]
+            level_energy_rel_ion(1, center_anchor_e[1] + d1, lam)? - center_level_e[1]
         };
         Ok(l1 - l0)
     };
 
-    let f_plus = transition_delta_from(ch[0].field_deltas_au[0], ch[1].field_deltas_au[0])?;
-    let f_minus = transition_delta_from(ch[0].field_deltas_au[1], ch[1].field_deltas_au[1])?;
-    let f_half_plus = transition_delta_from(ch[0].field_deltas_au[2], ch[1].field_deltas_au[2])?;
-    let f_half_minus = transition_delta_from(ch[0].field_deltas_au[3], ch[1].field_deltas_au[3])?;
+    let f_plus = transition_delta_from(ch[0].field_deltas_au[0], ch[1].field_deltas_au[0], 0.0)?;
+    let f_minus = transition_delta_from(ch[0].field_deltas_au[1], ch[1].field_deltas_au[1], 0.0)?;
+    let f_half_plus =
+        transition_delta_from(ch[0].field_deltas_au[2], ch[1].field_deltas_au[2], 0.0)?;
+    let f_half_minus =
+        transition_delta_from(ch[0].field_deltas_au[3], ch[1].field_deltas_au[3], 0.0)?;
     let (field_slope, field_step_spread) = check_step_halving(
         (f_plus - f_minus) / (2.0 * table.h_r2_fm2),
         (f_half_plus - f_half_minus) / table.h_r2_fm2,
@@ -936,28 +970,40 @@ pub fn ccsd_isotope_shift_cached(
     let field_step_spread_mhz_per_fm2 = field_step_spread * HA_TO_MHZ;
     let field_shift_mhz = field_factor_mhz_per_fm2 * delta_r2_fm2;
 
-    let (k_sms_mhz_u, sms_step_spread_mhz_u) = if nucleus.z == data.z_net {
-        (0.0, 0.0)
+    let h_lam = table.h_lambda;
+    let r_plus =
+        transition_delta_from(ch[0].recoil_deltas_au[0], ch[1].recoil_deltas_au[0], h_lam)?;
+    let r_minus =
+        transition_delta_from(ch[0].recoil_deltas_au[1], ch[1].recoil_deltas_au[1], -h_lam)?;
+    let r_half_plus =
+        transition_delta_from(ch[0].recoil_deltas_au[2], ch[1].recoil_deltas_au[2], 0.5 * h_lam)?;
+    let r_half_minus =
+        transition_delta_from(ch[0].recoil_deltas_au[3], ch[1].recoil_deltas_au[3], -0.5 * h_lam)?;
+    let (recoil_slope, recoil_spread) = check_step_halving(
+        (r_plus - r_minus) / (2.0 * h_lam),
+        (r_half_plus - r_half_minus) / h_lam,
+        "finite-field",
+    )?;
+    ensure!(recoil_slope != 0.0, "unresolved zero derivative");
+    let mass_scale = HA_TO_MHZ * M_E_AMU;
+    let k_recoil_mhz_u = -recoil_slope * mass_scale;
+    let recoil_step_spread_mhz_u = recoil_spread * mass_scale;
+    let inv_dm = inverse_mass_difference(normal.requested_mass_u, normal.reference_mass_u)?;
+    let (k_sms_mhz_u, specific_mass_shift_mhz, sms_step_spread_mhz_u) = if nucleus.z == data.z_net {
+        // One-electron limit: no two-body SMS exists; the full Shabaev recoil is one-body NMS.
+        normal.k_nms_mhz_u = k_recoil_mhz_u;
+        normal.normal_mass_shift_mhz = k_recoil_mhz_u * inv_dm;
+        (0.0, 0.0, 0.0)
     } else {
-        let s_plus = transition_delta_from(ch[0].sms_deltas_au[0], ch[1].sms_deltas_au[0])?;
-        let s_minus = transition_delta_from(ch[0].sms_deltas_au[1], ch[1].sms_deltas_au[1])?;
-        let s_half_plus = transition_delta_from(ch[0].sms_deltas_au[2], ch[1].sms_deltas_au[2])?;
-        let s_half_minus = transition_delta_from(ch[0].sms_deltas_au[3], ch[1].sms_deltas_au[3])?;
-        let (slope, spread) = check_step_halving(
-            (s_plus - s_minus) / (2.0 * table.h_lambda),
-            (s_half_plus - s_half_minus) / table.h_lambda,
-            "finite-field",
-        )?;
-        ensure!(slope != 0.0, "unresolved zero derivative");
-        let scale = HA_TO_MHZ * M_E_AMU;
-        (-slope * scale, spread * scale)
+        // Partition the exact Shabaev recoil into leading nonrelativistic NMS plus the
+        // remaining SMS + relativistic Shabaev NMS residual with zero double counting.
+        let k_sms = k_recoil_mhz_u - normal.k_nms_mhz_u;
+        (k_sms, k_sms * inv_dm, recoil_step_spread_mhz_u)
     };
-
-    let specific_mass_shift_mhz =
-        k_sms_mhz_u * inverse_mass_difference(normal.requested_mass_u, normal.reference_mass_u)?;
     let isotope_shift_mhz =
         normal.normal_mass_shift_mhz + specific_mass_shift_mhz + field_shift_mhz;
     Ok(CcsdIsotopeShift {
+        recoil_mode: table.recoil_mode,
         normal,
         reference_a,
         reference_radius_fm: reference.value,
@@ -966,6 +1012,8 @@ pub fn ccsd_isotope_shift_cached(
         field_factor_mhz_per_fm2,
         field_step_spread_mhz_per_fm2,
         field_shift_mhz,
+        k_recoil_mhz_u,
+        recoil_step_spread_mhz_u,
         k_sms_mhz_u,
         sms_step_spread_mhz_u,
         specific_mass_shift_mhz,
@@ -1026,7 +1074,14 @@ pub fn ccsd_rydberg_isotope_derivatives(
     let center_e_df_anchor = center_orb.energy_au;
     let CcsdCoreValenceResult {
         valence_deltas_au: center_val_deltas, warm_state: center_warm, ..
-    } = ccsd_core_and_valence(&center, &[(&anchor, true)], 0.0, &effective_basis, None)?;
+    } = ccsd_core_and_valence(
+        &center,
+        &[(&anchor, true)],
+        0.0,
+        RecoilMode::None,
+        &effective_basis,
+        None,
+    )?;
     let center_val_delta = center_val_deltas[0].context("missing required anchor delta")?;
     let center_e_val = center_e_df_anchor + center_val_delta;
     let r2_ref = r_rms_fm.powi(2);
@@ -1039,7 +1094,14 @@ pub fn ccsd_rydberg_isotope_derivatives(
             e_corr_core_au: e_corr_core,
             valence_deltas_au: val_deltas,
             ..
-        } = ccsd_core_and_valence(atom, &[(&anchor, true)], lambda, &effective_basis, guess)?;
+        } = ccsd_core_and_valence(
+            atom,
+            &[(&anchor, true)],
+            lambda,
+            RecoilMode::None,
+            &effective_basis,
+            guess,
+        )?;
         let val_delta = val_deltas[0].context("missing required perturbed anchor delta")?;
         let e_ion = closed_core_df_energy_au(atom) + e_corr_core;
         let e_val =

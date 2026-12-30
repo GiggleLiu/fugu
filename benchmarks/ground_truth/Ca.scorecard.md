@@ -32,22 +32,22 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 8, median r = 63.0518, within 1: 0, within 3: 0, within 10: 1.
+N = 8, median r = 48.4900, within 1: 0, within 3: 0, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.122813 | 0 | 0 | 0 | 2 | 6 | — |
+| hyperfine_constant | rel 0.117498 | 0 | 0 | 0 | 3 | 5 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca43.hyperfine_constant.3d4s_1d2_a.tang2025 | -17.65 MHz | 0.00200000 | -42.8113 | -25.1613 | 12580.7 | fail |  |  |
-| ca43.hyperfine_constant.3d4s_1d2_b.tang2025 | -4.642 MHz | 0.0120000 | -3.95789 | 0.684115 | 57.0096 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998 | -15.54 MHz | 0.0300000 | -17.6128 | -2.07282 | 69.0939 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998 | -3.48 MHz | 0.130000 | -2.91566 | 0.564336 | 4.34104 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_3p1_a.tang2025 | -198.871 MHz | 0.00200000 | -185.361 | 13.5104 | 6755.18 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_3p1_b.tang2025 | 2.672 MHz | 0.0160000 | 2.37209 | -0.299908 | 18.7442 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_3p2_a.tang2025 | -171.959 MHz | 0.00200000 | -160.421 | 11.5378 | 5768.91 | fail |  |  |
-| ca43.hyperfine_constant.4s4p_3p2_b.tang2025 | -5.275 MHz | 0.0140000 | -4.71069 | 0.564310 | 40.3079 | fail |  |  |
+| ca43.hyperfine_constant.3d4s_1d2_a.tang2025 | -17.65 MHz | 0.00200000 | -29.2243 | -11.5743 | 5787.13 | fail |  |  |
+| ca43.hyperfine_constant.3d4s_1d2_b.tang2025 | -4.642 MHz | 0.0120000 | -4.00120 | 0.640796 | 53.3996 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_1p1_a.nortershauser1998 | -15.54 MHz | 0.0300000 | -16.1604 | -0.620354 | 20.6785 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_1p1_b.nortershauser1998 | -3.48 MHz | 0.130000 | -2.64706 | 0.832943 | 6.40725 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p1_a.tang2025 | -198.871 MHz | 0.00200000 | -193.554 | 5.31689 | 2658.44 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p1_b.tang2025 | 2.672 MHz | 0.0160000 | 2.35314 | -0.318856 | 19.9285 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p2_a.tang2025 | -171.959 MHz | 0.00200000 | -168.556 | 3.40302 | 1701.51 | fail |  |  |
+| ca43.hyperfine_constant.4s4p_3p2_b.tang2025 | -5.275 MHz | 0.0140000 | -4.66487 | 0.610126 | 43.5804 | fail |  |  |
 
 ## radiative_lifetime
 
@@ -103,7 +103,7 @@ N = 4, median r = 14.0255, within 1: 2, within 3: 2, within 10: 2.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | c6 | 2 | 2 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| hyperfine_constant | 10 | 8 | 0 | 2 rows | rel 0.122813 | 0 | 0 | 0 | 2 | 6 | — |
+| hyperfine_constant | 10 | 8 | 0 | 2 rows | rel 0.117498 | 0 | 0 | 0 | 3 | 5 | — |
 | lifetime | 17 | 11 | 0 |  | rel 0.306006 | 0 | 0 | 0 | 4 | 7 | — |
 | polarizability | 7 | 1 | 0 |  | rel 0.0565492 | 0 | 0 | 0 | 1 | 0 | — |
 | transition_frequency | 11 | 6 | 0 |  | rel 2.51704e-7 | 4 | 0 | 0 | 0 | 0 | — |

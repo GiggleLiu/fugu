@@ -40,6 +40,13 @@ impl From<NuclearMagnetizationModel> for HyperfineMagnetizationModel {
                 Self::UniformBall { r_mag_bohr }
             }
             NuclearMagnetizationModel::FermiChargeLike => Self::FermiChargeLike,
+            NuclearMagnetizationModel::SingleParticleShell {
+                r_mag_bohr,
+                l_nuc,
+                aligned,
+                g_s_eff,
+                c_ln,
+            } => Self::SingleParticleShell { r_mag_bohr, l_nuc, aligned, g_s_eff, c_ln },
         }
     }
 }
@@ -183,8 +190,8 @@ pub(super) fn hyperfine_a_inner(
     if state.l > cfg.l_max || ordinal >= DcbConfig::COMMAND_N_VIRT {
         return Err(format!("{label} outside the radial box basis (maximum L = {}, {} virtual orbitals per channel)", cfg.l_max, DcbConfig::COMMAND_N_VIRT));
     }
-    let magnetization_model: HyperfineMagnetizationModel =
-        UniformBall::from_nuclear_model(&cfg.nuclear).into();
+    let mag_model = UniformBall::from_nuclear_model(&cfg.nuclear);
+    let magnetization_model: HyperfineMagnetizationModel = mag_model.into();
     let targets = if principal {
         EA_CHANNELS.map(|k| (k, 0)).to_vec()
     } else if state.l >= 1 {
@@ -215,7 +222,17 @@ pub(super) fn hyperfine_a_inner(
         &key,
         true,
         |table: &HyperfineTable| targets.iter().all(|(k, _)| table.contains_key(k)),
-        || solve_hyperfine_table(cfg, (kappa, ordinal), &targets, spin, mu.value, q_value),
+        || {
+            solve_hyperfine_table(
+                cfg,
+                (kappa, ordinal),
+                &targets,
+                spin,
+                mu.value,
+                q_value,
+                mag_model,
+            )
+        },
     )?;
     let constants = table[&kappa].as_ref().map_err(Clone::clone)?;
     let box_warning = format_box_warning(constants.box_edge_weight, r_max);
@@ -374,7 +391,12 @@ fn solve_one_electron_hyperfine(
         };
         let df_base = if include_df_baseline { compute_df_baseline().ok() } else { None };
         let magnetization_model = match qed.r_zemach_bohr {
-            Some(r_zemach_bohr) => HyperfineMagnetizationModel::DipoleZemach { r_zemach_bohr },
+            Some(r_zemach_bohr) => match qed.r_zemach_source {
+                Some(source) => {
+                    HyperfineMagnetizationModel::EvaluatedZemach { r_zemach_bohr, source }
+                }
+                None => HyperfineMagnetizationModel::DipoleZemach { r_zemach_bohr },
+            },
             None => HyperfineMagnetizationModel::Point,
         };
         return Ok(HyperfineAOutput {
@@ -473,6 +495,7 @@ fn solve_hyperfine_table(
     spin: f64,
     mu: f64,
     q: Option<f64>,
+    mag_model: NuclearMagnetizationModel,
 ) -> Result<HyperfineTable, String> {
     let df = DiracFockAtom::solve(cfg);
     if !df.scf_converged {
@@ -483,7 +506,6 @@ fn solve_hyperfine_table(
     }
     let (kappa, ordinal) = requested;
     let _bare = localized_df_orbital(&df, kappa, ordinal)?;
-    let ball = UniformBall::from_nuclear_model(&df.cfg.nuclear);
     let point = NuclearMagnetizationModel::Point;
     let quadrupole = UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear);
     let q = q.filter(|_| spin >= 1.0);
@@ -526,7 +548,7 @@ fn solve_hyperfine_table(
             *entry = ord + 1;
         }
     }
-    let m1_full = reduced_m1_matrix(&df, &full, ball);
+    let m1_full = reduced_m1_matrix(&df, &full, mag_model);
     let (d_m1_core, d_m1_val) = operator_response_virtual_rdms(
         &full,
         &m1_full,
@@ -558,7 +580,7 @@ fn solve_hyperfine_table(
         ));
     }
     let base = EaHamiltonian::new(&cs, &cc, kappa).map_err(|err| err.to_string())?;
-    let m1_ball = reduced_m1_matrix(&df, &cs, ball);
+    let m1_mag = reduced_m1_matrix(&df, &cs, mag_model);
     let m1_point = reduced_m1_matrix(&df, &cs, point);
     let e2 = q.map(|q| (q, reduced_e2_hfs_matrix(&df, &cs, quadrupole)));
 
@@ -593,8 +615,8 @@ fn solve_hyperfine_table(
             )
         };
         let j = bare.j;
-        let a = a_mhz(moment(1, &m1_ball)?, j, spin, mu);
-        let a_df = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu);
+        let a = a_mhz(moment(1, &m1_mag)?, j, spin, mu);
+        let a_df = a_mhz(reduced_m1(&df, bare, bare, mag_model), j, spin, mu);
         let a_point = a_mhz(moment(1, &m1_point)?, j, spin, mu);
         let (b, b_df) = if let Some((q, matrix)) = e2.as_ref().filter(|_| j >= 1.0) {
             (
@@ -736,10 +758,13 @@ fn divalent_hyperfine_with_cache(
     }
 
     const DEA_L_MAX: usize = 3;
-    const DEA_N_FNO: usize = 4;
+    // Retain 6 virtuals per kappa for s, p, d and cap f at 4 (pyramid) so Yb with 4 active
+    // core shells (4f, 5p, 5s, 4d) stays strictly under 4 GiB RAM (~0.64 GiB typical,
+    // ~2.20 GiB conservative driver.rs upper bound; worst sector J=3 even: n_3p1h = 263,574).
+    const DEA_N_FNO: usize = 6;
     const DEA_R_MAX: f64 = 40.0;
     const DEA_N_SPANS: usize = 32;
-    const DEA_MAX_CORE_NL: usize = 3;
+    const DEA_MAX_CORE_NL: usize = 4;
     const DEA_MAX_SECTOR_ROOTS: usize = 8;
 
     let occupied_l = core.iter().map(|&(_, l, _, _)| l).max().unwrap_or(0);
@@ -770,29 +795,18 @@ fn divalent_hyperfine_with_cache(
             spin,
             mu.value,
             q_value,
+            magnetization_model,
         )
     };
     #[cfg(not(target_arch = "wasm32"))]
     let table = if let Some(dir) = cache_dir {
         let key = (
-            env!("CARGO_PKG_VERSION"),
-            z,
-            nucleus.a,
-            charge,
-            radius.value,
-            spin,
-            mu.value,
-            q_value,
-            DEA_L_MAX,
-            DEA_N_FNO,
-            DEA_R_MAX,
-            DEA_N_SPANS,
-            DEA_MAX_CORE_NL,
-            j_tot,
-            parity,
-            DEA_MAX_SECTOR_ROOTS,
+            (env!("CARGO_PKG_VERSION"), z, nucleus.a, charge),
+            (radius.value, spin, mu.value, q_value),
+            (DEA_L_MAX, DEA_N_FNO, DEA_R_MAX, DEA_N_SPANS, DEA_MAX_CORE_NL),
+            (j_tot, parity, DEA_MAX_SECTOR_ROOTS),
         );
-        let prefix = format!("hyperfine_dea_v6_z{z}_a{}_q{charge}_j{j_tot}_p{parity}", nucleus.a);
+        let prefix = format!("hyperfine_dea_v7_z{z}_a{}_q{charge}_j{j_tot}_p{parity}", nucleus.a);
         let path = crate::disk_cache::json_cache_path(dir, &prefix, &key)
             .map_err(|err| err.to_string())?;
         if let Some(table) =
@@ -1094,6 +1108,7 @@ fn solve_divalent_hyperfine_sector(
     spin: f64,
     mu: f64,
     q: Option<f64>,
+    mag_model: NuclearMagnetizationModel,
 ) -> Result<(DivalentHyperfineSectorTable, bool), String> {
     let df = DiracFockAtom::solve(cfg);
     if !df.scf_converged {
@@ -1122,7 +1137,6 @@ fn solve_divalent_hyperfine_sector(
         tol: 1e-10,
         ..Default::default()
     };
-    let ball = UniformBall::from_nuclear_model(&df.cfg.nuclear);
     let point = NuclearMagnetizationModel::Point;
     let quadrupole = UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear);
     let q = q.filter(|_| spin >= 1.0);
@@ -1134,13 +1148,23 @@ fn solve_divalent_hyperfine_sector(
         .filter(|k| full.lowest_valence_idx(*k).is_some())
         .map(|k| (k, 0))
         .collect();
-    let m1_full = reduced_m1_matrix(&df, &full, ball);
+    let m1_full = reduced_m1_matrix(&df, &full, mag_model);
     let empty_frz = BTreeMap::new();
     let (d_m1_core, d_m1_val) =
         operator_response_virtual_rdms(&full, &m1_full, &val_states, &empty_frz);
+    // Match `fugu_dcb::dcb::fno::partial_wave_pyramid_caps` to keep `f`-wave (and higher) virtual
+    // counts bounded while giving s, p, d channels the full `n_fno` budget.
+    let mut max_virt_keep_by_l = BTreeMap::new();
+    if l_max >= 3 {
+        max_virt_keep_by_l.insert(3, n_fno.min(4));
+    }
+    for l in 4..=l_max {
+        max_virt_keep_by_l.insert(l, n_fno.min(2));
+    }
     let fno = FnoConfig {
         l_max,
         n_virt_keep_per_kappa: n_fno,
+        max_virt_keep_by_l,
         frozen_valence_by_kappa: empty_frz,
         valence_states: val_states,
         core_weight: 0.25,
@@ -1236,12 +1260,12 @@ fn solve_divalent_hyperfine_sector(
     };
 
     sector.release_action_plans();
-    let m1_ball = reduced_m1_matrix(&df, &cs, ball);
+    let m1_mag = reduced_m1_matrix(&df, &cs, mag_model);
     let m1_point = reduced_m1_matrix(&df, &cs, point);
     let e2_hfs = q.map(|qv| (qv, reduced_e2_hfs_matrix(&df, &cs, quadrupole)));
 
-    let op_m1_ball =
-        DressedDeaOperator::for_sector(&sector, 1, 0, &m1_ball).map_err(|e| e.to_string())?;
+    let op_m1_mag =
+        DressedDeaOperator::for_sector(&sector, 1, 0, &m1_mag).map_err(|e| e.to_string())?;
     let op_m1_point =
         DressedDeaOperator::for_sector(&sector, 1, 0, &m1_point).map_err(|e| e.to_string())?;
     let op_e2 = e2_hfs
@@ -1288,9 +1312,9 @@ fn solve_divalent_hyperfine_sector(
         };
         let rho1 = DeaTransitionDensity::between(&sector, &sector, 1, root, root)
             .map_err(|e| e.to_string())?;
-        let a = a_mhz(rho1.expect(&op_m1_ball).map_err(|e| e.to_string())?, jf, spin, mu);
+        let a = a_mhz(rho1.expect(&op_m1_mag).map_err(|e| e.to_string())?, jf, spin, mu);
         let a_bare = a_mhz(
-            bare_2p_reduced_expectation(&cs, &sector.pairs, j_tot, &bare_ci_vec, 1, &m1_ball),
+            bare_2p_reduced_expectation(&cs, &sector.pairs, j_tot, &bare_ci_vec, 1, &m1_mag),
             jf,
             spin,
             mu,

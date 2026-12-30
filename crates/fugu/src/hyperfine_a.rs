@@ -34,9 +34,14 @@ pub enum HyperfineMagnetizationModel {
     UniformBall { r_mag_bohr: f64 },
     /// Magnetization proportional to the DF nuclear charge density.
     FermiChargeLike,
+    /// Uniform-density single-particle nuclear-shell Bohr-Weisskopf distribution
+    /// (Bohr & Weisskopf 1950; Shabaev 1994).
+    SingleParticleShell { r_mag_bohr: f64, l_nuc: usize, aligned: bool, g_s_eff: f64, c_ln: f64 },
     /// Dipole nuclear form factor with Zemach radius `r_Z = (35 / (8 sqrt(12))) r_rms`
     /// (analytic bound-state QED for one-electron S states).
     DipoleZemach { r_zemach_bohr: f64 },
+    /// Independently evaluated Zemach radius (e.g. Bonn dispersive proton radius for `1H`).
+    EvaluatedZemach { r_zemach_bohr: f64, source: &'static str },
 }
 
 #[derive(Debug, Clone, Serialize)]

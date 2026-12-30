@@ -129,22 +129,22 @@ N = 44, median r = 2.37686, within 1: 12 (27.3%), within 3: 25 (56.8%), within 1
 
 ## hyperfine_constant
 
-N = 8, median r = 455.740, within 1: 1, within 3: 1, within 10: 2.
+N = 8, median r = 177.204, within 1: 1, within 3: 1, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.149677 | 0 | 0 | 0 | 3 | 5 | — |
+| hyperfine_constant | rel 0.0613379 | 0 | 0 | 0 | 5 | 3 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000 | -3.334 MHz | 0.0250000 | -4.75354 | -1.41954 | 56.7818 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_1p1_a.kluge1974 | -3.4 MHz | 0.400000 | -4.75354 | -1.35354 | 3.38386 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_3p1_a | -260.084 MHz | 0.00200000 | -237.770 | 22.3136 | 11156.8 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_3p1_b | -35.658 MHz | 0.00600000 | -29.6720 | 5.98602 | 997.670 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_3p2_a | -212.765 MHz | 0.00100000 | -197.013 | 15.7515 | 15751.5 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_3p2_b | 67.215 MHz | 0.0150000 | 58.3775 | -8.83749 | 589.166 | fail |  |  |
-| sr87.hyperfine_constant.5s6s_3s1_a | -542 MHz | 0.100000 | -509.769 | 32.2315 | 322.315 | fail |  |  |
-| sr87.hyperfine_constant.5s6s_3s1_b | -0.1 MHz | 0.500000 | 0.00141634 | 0.101416 | 0.202833 | pass |  |  |
+| sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000 | -3.334 MHz | 0.0250000 | -4.85357 | -1.51957 | 60.7828 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_1p1_a.kluge1974 | -3.4 MHz | 0.400000 | -4.85357 | -1.45357 | 3.63392 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_3p1_a | -260.084 MHz | 0.00200000 | -243.628 | 16.4559 | 8227.94 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_3p1_b | -35.658 MHz | 0.00600000 | -33.8962 | 1.76175 | 293.626 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_3p2_a | -212.765 MHz | 0.00100000 | -200.126 | 12.6392 | 12639.2 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_3p2_b | 67.215 MHz | 0.0150000 | 66.5245 | -0.690501 | 46.0334 | fail |  |  |
+| sr87.hyperfine_constant.5s6s_3s1_a | -542 MHz | 0.100000 | -512.367 | 29.6327 | 296.327 | fail |  |  |
+| sr87.hyperfine_constant.5s6s_3s1_b | -0.1 MHz | 0.500000 | 0.000824826 | 0.100825 | 0.201650 | pass |  |  |
 
 ## isotope_shift
 
@@ -534,7 +534,7 @@ N = 20, median r = 1.66698, within 1: 7 (35.0%), within 3: 13 (65.0%), within 10
 | branching_ratio | 4 | 4 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | c6 | 2 | 1 | 0 |  | rel 0.00355315 | 0 | 0 | 1 | 0 | 0 | — |
 | decay_rate | 70 | 51 | 12 |  | rel 0.396920 | 0 | 0 | 0 | 11 | 34 | — |
-| hyperfine_constant | 30 | 8 | 0 | 14 rows | rel 0.149677 | 0 | 0 | 0 | 3 | 5 | — |
+| hyperfine_constant | 30 | 8 | 0 | 14 rows | rel 0.0613379 | 0 | 0 | 0 | 5 | 3 | — |
 | ionization_energy | 3 | 2 | 1 |  | rel 2.39997e-6 | 0 | 1 | 0 | 0 | 0 | — |
 | isotope_shift | 44 | 40 | 0 | 1 row | abs 5.31735 MHz | — | — | — | — | — | 0 |
 | level_energy | 233 | 99 | 0 |  | rel 1.13200e-8 | 99 | 0 | 0 | 0 | 0 | — |

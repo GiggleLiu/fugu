@@ -168,3 +168,14 @@ The decision file lists 211 rows with totals and 149 rows with partial uncertain
 - Toh, Antypas, and Elliott, Phys. Rev. A 89, 042512 (2014) (1 row). 0.0006 → 0.00586 MHz/(kV/cm)^2. p. 6, “The uncertainties in the polarizabilities that we presented in the previous section include only statistical effects ... TABLE I. Sources of error ... Field plate spacing 4 um 0.16; ... Total systematic uncertainty 0.16 (% of alpha). Since the Stark shift depends on E0^2, the corresponding uncertainty in the polarizabilities is twice as large, or 0.16%.” (`cs133.stark_polarizability.6s_2s1_2-7p_2p1_2.toh2014`).
 
 The row IDs and reasons for the papers without totals are in `partial_uncertainty.json`. The reviewer supplied no quotations or page numbers for those decisions.
+
+## 2026-12-29, published table/caption discrepancies
+
+No printed `value`, `sigma`, `unit`, or `printed` field in any frozen database JSON changed. All 32 `133Cs` `shen2025` rows below are recorded in `source_errata.json` and merged into `known_disagreements.json` `cannot_judge` by `make ground-truth-consistency` pending primary-author errata.
+
+- **133Cs `shen2025` Table I (32 `transition_frequency` rows, `cs133.transition_frequency.6s1_2f3-*f*.shen2025`):** Shen et al., *Phys. Rev. A* **112**, 022814 (2025) [`arXiv:2506.04057v2`]. The Table I caption states transitions from `|6S1/2, F=3>`, but across all 32/32 frozen rows the printed frequencies match `Ip(6S1/2 c.o.g.) - E_bind` using Shen 2025's own Table III ionization limits (`31406.46775152 cm^-1` for `nF5/2`, `31406.46775146 cm^-1` for `nF7/2`) and Ritz quantum defects (conventional median residual **`+5.16 kHz`**, range `-149.7` to `+132.1 kHz`; e.g., `28F5/2` prints `937336050416.9(16.2) kHz`, residual `+125.5 kHz`). Relative to `Ip(6S1/2 F=3) - E_bind`, all 32 rows are systematically lower by the exact ground-state hyperfine shift `-(I+1)/(2I+1) * 9.19263177 GHz = -5,170,855.371 kHz`. By contrast, all 48/48 `shen2024` `transition_frequency` rows from the same group (`arXiv:2410.19129v2`) DO include the `F=3` shift: `printed - (Ip_F3 - E_bind)` has conventional median **`-6.14 kHz`** (range `-272.6` to `+188.1 kHz`).
+
+### Unconfirmed suspicions (retained as judged rows)
+
+- **171Yb `peper2025` `stark_polarizability` rows (2 rows, retained scored):** `yb171.stark_polarizability.s_f1-2.nu31.5144948.peper2025` and `yb171.stark_polarizability.s_f1-2.nu31.7152997.peper2025` (Peper et al., *Phys. Rev. X* **15**, 011009, 2025, Table S27). The printed experimental polarizabilities (`+25.6(1.4)` alongside `alpha0,th = -63.50`, and `-63.4(1.1)` alongside `alpha0,th = +31.80`) appear swapped relative to theory predictions (including fugu's `-63.65` and `+31.85`), but Table S27 confirms the printed values and no independent experimental cross-check or author erratum is available. Both rows therefore remain **judged** in `Yb.fugu.json`, `Yb.scores.json`, and `open_failures.json`.
+

@@ -309,4 +309,20 @@ fn test_cc_isotope_shift_opt_in_and_rydberg_dispatch() {
             "--cc-core-min-ha",
         );
     }
+
+    // Invalid holdout IDs must fail explicitly rather than falling back to CCSD.
+    assert_error(
+        &[
+            "transition",
+            "7Li",
+            "2S1/2",
+            "2P3/2",
+            "--isotope-reference",
+            "6",
+            "--isotope-shift-only",
+            "--holdout",
+            "bogus_nonexistent_row_id",
+        ],
+        "unknown holdout row",
+    );
 }

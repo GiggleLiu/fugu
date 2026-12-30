@@ -1,4 +1,4 @@
-124 judged: 55 pass, 67 fail, 2 no answer. 0 shown for information. 118 not yet mapped.
+124 judged: 55 pass, 69 fail, 0 no answer. 0 shown for information. 118 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -134,11 +134,11 @@ N = 2, median r = 12.7692, within 1: 0, within 3: 0, within 10: 1.
 
 ## isotope_shift
 
-N = 14, median r = 1.34607, within 1: 6 (42.9%), within 3: 10 (71.4%), within 10: 10 (71.4%).
+N = 16, median r = 2.07985, within 1: 6 (37.5%), within 3: 10 (62.5%), within 10: 10 (62.5%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 5.36877 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 7.75300 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -153,10 +153,10 @@ N = 14, median r = 1.34607, within 1: 6 (42.9%), within 3: 10 (71.4%), within 10
 | fr212.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014 | 22437 MHz | 4.00000 | 22440.2 | 3.17026 | 0.792564 | pass |  |  |
 | fr213.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014 | 20869 MHz | 7.00000 | 20888.9 | 19.9039 | 2.84342 | pass |  |  |
 | fr213.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007 | -1641 MHz | 0.200000 | -1661.87 | -20.8749 | 104.374 | fail |  |  |
-| fr213.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007 | -1615 MHz | 0.300000 | n/a | n/a | n/a | no_answer |  |  |
+| fr213.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007 | -1615 MHz | 0.300000 | -1430.44 | 184.560 | 615.201 | fail |  |  |
 | fr221.isotope_shift.7s_2s1_2-7p_2p1_2.sansonetti2007 | -22452 MHz | 1.00000 | -22440.2 | 11.8297 | 11.8297 | fail |  |  |
 | fr221.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007 | -23570 MHz | 0.200000 | -23483.1 | 86.9372 | 434.686 | fail |  |  |
-| fr221.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007 | -23298 MHz | 0.800000 | n/a | n/a | n/a | no_answer |  |  |
+| fr221.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007 | -23298 MHz | 0.800000 | -20325.5 | 2972.54 | 3715.67 | fail |  |  |
 | fr223.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007 | -27922 MHz | 2.00000 | -27950.1 | -28.1035 | 14.0517 | fail |  |  |
 
 ## Coverage
@@ -165,7 +165,7 @@ N = 14, median r = 1.34607, within 1: 6 (42.9%), within 3: 10 (71.4%), within 10
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | hyperfine_constant | 106 | 106 | 0 |  | rel 0.0193629 | 0 | 0 | 15 | 82 | 9 | — |
 | hyperfine_splitting | 5 | 2 | 0 |  | rel 0.00842229 | 0 | 0 | 1 | 1 | 0 | — |
-| isotope_shift | 20 | 16 | 0 | 4 rows | abs 5.36877 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 20 | 16 | 0 | 4 rows | abs 7.75300 MHz | — | — | — | — | — | 0 |
 
 Unmapped quantities: 9. Unmapped measured rows: 107.
 
@@ -180,6 +180,3 @@ Unmapped quantities: 9. Unmapped measured rows: 107.
 - `fr211.isotope_shift.7s_2s1_2-8s_2s1_2.kalita2018`. requires a measurement-only value with positive sigma
 
 ## No answer reasons
-
-- `fr213.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007`. Error: retained rows do not determine the shift of 7S1/2 to 8P3/2 for isotopes 212 and 213
-- `fr221.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007`. Error: retained rows do not determine the shift of 7S1/2 to 8P3/2 for isotopes 212 and 221
