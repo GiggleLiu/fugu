@@ -3706,6 +3706,171 @@ pub fn compute_ea_gj_table(cfg: &CcConfig) -> Result<BTreeMap<i32, (f64, f64)>> 
     Ok(out)
 }
 
+/// One localized one-valence state stored in [`EaE1Table`].
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EaE1State {
+    pub kappa: i32,
+    pub ord: usize,
+    pub n: usize,
+    pub l: usize,
+    pub j: f64,
+    pub label: String,
+    pub energy_au: f64,
+    pub edge_weight: f64,
+}
+
+/// One biorthogonal reduced E1 transition amplitude in [`EaE1Table`].
+///
+/// Signs follow `<L_lower || d || R_upper>` in the biorthogonal eigenstate gauge; multiplying
+/// by consistent per-state phase flips `s_lower * s_upper` aligns with any radial sign convention
+/// while preserving Hermiticity `<upper || d || lower> = (-1)^{J_upper - J_lower} <lower || d || upper>`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EaE1Transition {
+    pub lower: usize,
+    pub upper: usize,
+    pub d_fixed_au: f64,
+    pub d_relaxed_au: Option<f64>,
+}
+
+/// Precomputed table of localized low-`n` four-component `EA-EOM-CCSD` reduced E1 amplitudes.
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct EaE1Table {
+    pub states: Vec<EaE1State>,
+    pub transitions: Vec<EaE1Transition>,
+}
+
+/// Maximum outer-10% radial box probability allowed for a localized state in [`EaE1Table`].
+const EA_E1_MAX_EDGE_WEIGHT: f64 = 1.0e-3;
+
+/// Compute fixed and core-response-relaxed four-component `EA-EOM-CCSD` reduced E1 matrix elements
+/// `<k1 || d || k2>` for the lowest localized valence state (`ord == 0`) of each `EA_CHANNELS`
+/// `kappa` `{S1/2, P1/2, P3/2, D3/2, D5/2}`.
+///
+/// Shares the exact `cc_reference`, `ea_root`, `EaTransitionResponse`, and
+/// `ea_transition_reduced_me` pipeline with [`compute_cc_properties`], while skipping unused
+/// HFS, M1, E2, and polarizability solves.
+pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
+    let kind = cc_sector(cfg)?;
+    ensure!(
+        kind == CcSectorKind::OneValenceEa,
+        "compute_ea_e1_table requires a one-valence EA system"
+    );
+    let mut e1_cfg = cfg.clone();
+    e1_cfg.include_cbs = false;
+    e1_cfg.include_triples = false;
+    e1_cfg.include_polarizability = false;
+    e1_cfg.include_relaxed_moments = true;
+    e1_cfg.nuclear_moments = None;
+    let (df, cs, cc, solver_cfg, _, _) =
+        cc_reference(&e1_cfg, kind, PropertiesLimits::unbounded())?;
+
+    let base = EaHamiltonian::new(&cs, &cc, -1)?;
+    base.hbar.ladders.prepare_virtual_matrices();
+    let scalar = Sector::build(base.hbar.clone(), 0, 0);
+    let dipole_sector = Sector::build(base.hbar.clone(), 1, 1);
+    let vertices = Arc::new(EaHRows::new(&base.hbar));
+
+    let mut sectors: Vec<Option<EaHamiltonian<'_>>> = Vec::with_capacity(EA_CHANNELS.len());
+    let mut entries: Vec<(usize, EaRoot, EaE1State, bool)> = Vec::new();
+    for (ch_idx, &kappa) in EA_CHANNELS.iter().enumerate() {
+        let occ = df.n_core_by_kappa.get(&kappa).copied().unwrap_or(0);
+        let Some(sp) = df.spectrum.get(&kappa).and_then(|spec| spec.get(occ)) else {
+            sectors.push(None);
+            continue;
+        };
+        let edge_weight = orbital_box_edge_weight(&df, sp);
+        if edge_weight > EA_E1_MAX_EDGE_WEIGHT {
+            sectors.push(None);
+            continue;
+        }
+        let Some(i0) = cs.lowest_valence_idx(kappa) else {
+            sectors.push(None);
+            continue;
+        };
+        let sector = if kappa == -1 { None } else { Some(base.with_symmetry(kappa)?) };
+        let sec_ref = sector.as_ref().unwrap_or(&base);
+        let root0 = ea_root(sec_ref, &cc, i0, &solver_cfg)?;
+        if root0.energy < 0.0 && sec_ref.singles_weight(&root0) >= 0.5 {
+            let l = crate::dcb::bspline::l_from_kappa(kappa);
+            let j = crate::dcb::bspline::j_from_kappa(kappa);
+            let is_2p1h = sec_ref.doubles_weight(&root0) > 0.5;
+            let label =
+                format!("{}{}{}/2", sp.n, l_letter(l).to_uppercase(), (2.0 * j).round() as usize);
+            entries.push((
+                ch_idx,
+                root0,
+                EaE1State { kappa, ord: 0, n: sp.n, l, j, label, energy_au: 0.0, edge_weight },
+                is_2p1h,
+            ));
+        }
+        sectors.push(sector);
+    }
+
+    for (_, root, st, _) in &mut entries {
+        st.energy_au = root.energy;
+    }
+    entries.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
+
+    let response = EaTransitionResponse::new(&scalar, &dipole_sector, &cs.z_e1, vertices);
+    let cap = if response.drive().len().saturating_mul(std::mem::size_of::<f64>()) > 4_000_000 {
+        24
+    } else {
+        32
+    };
+    let mut op_subspace = super::solver::ShiftedSubspace::new(cap);
+
+    let sec_for =
+        |ch_idx: usize| -> &EaHamiltonian<'_> { sectors[ch_idx].as_ref().unwrap_or(&base) };
+
+    let mut transitions = Vec::new();
+    for (hi, (hi_ch, hi_root, hi_st, hi_is_2p1h)) in entries.iter().enumerate() {
+        let upper_sector = sec_for(*hi_ch);
+        for (lo, (lo_ch, lo_root, lo_st, lo_is_2p1h)) in entries[..hi].iter().enumerate() {
+            let omega = hi_root.energy - lo_root.energy;
+            if omega <= 0.0 || lo_st.l.abs_diff(hi_st.l) != 1 || !triangle(lo_st.j, hi_st.j, 1.0) {
+                continue;
+            }
+            let lower_sector = sec_for(*lo_ch);
+            let forward = EaTensor::new(lower_sector, upper_sector, 1, &cs.z_e1)?;
+            let reverse = EaTensor::new(upper_sector, lower_sector, 1, &cs.z_e1)?;
+            let a_fixed = forward.moment(&lo_root.left, &hi_root.right);
+            let b_fixed = reverse.moment(&hi_root.left, &lo_root.right);
+            ensure!(a_fixed.is_finite() && b_fixed.is_finite(), "nonfinite fixed EA E1 vertex");
+            let two_j_lo = (2.0 * lo_st.j).round() as usize;
+            let two_j_hi = (2.0 * hi_st.j).round() as usize;
+            let fixed_mag = ea_transition_reduced_me(two_j_lo, two_j_hi, a_fixed, b_fixed, false)?
+                .expect("fixed EA E1 strength is non-negative");
+            let d_fixed_au = if a_fixed < 0.0 { -fixed_mag } else { fixed_mag };
+
+            let mut a_rel = a_fixed;
+            let mut b_rel = b_fixed;
+            a_rel += response.correction_with_subspace(
+                lower_sector,
+                lo_root,
+                upper_sector,
+                hi_root,
+                Some(&mut op_subspace),
+            )?;
+            b_rel += response.correction_with_subspace(
+                upper_sector,
+                hi_root,
+                lower_sector,
+                lo_root,
+                Some(&mut op_subspace),
+            )?;
+            ensure!(a_rel.is_finite() && b_rel.is_finite(), "nonfinite relaxed EA E1 vertex");
+            let allow_2p1h_omit = *lo_is_2p1h || *hi_is_2p1h;
+            let d_relaxed_au =
+                ea_transition_reduced_me(two_j_lo, two_j_hi, a_rel, b_rel, allow_2p1h_omit)?
+                    .map(|mag| if a_rel < 0.0 { -mag } else { mag });
+            transitions.push(EaE1Transition { lower: lo, upper: hi, d_fixed_au, d_relaxed_au });
+        }
+    }
+
+    let states = entries.into_iter().map(|(_, _, st, _)| st).collect();
+    Ok(EaE1Table { states, transitions })
+}
+
 #[cfg(test)]
 #[path = "../../unit_tests/dcb/cc/driver.rs"]
 mod tests;
