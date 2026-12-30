@@ -5,7 +5,7 @@ use std::{collections::BTreeSet, sync::OnceLock};
 use anyhow::{anyhow, Result};
 use serde::Deserialize;
 
-use super::{fit_isotope_shifts_with_grounds, IsotopeFit, ShiftRow};
+use super::{fit_isotope_shifts_with_grounds, parse_isolated_core_label, IsotopeFit, ShiftRow};
 use crate::{atoms::Quantity, list_atoms, nuclear_data::NuclearData, AtomData};
 
 #[derive(Deserialize)]
@@ -79,7 +79,46 @@ impl IsotopeShiftData {
     }
 
     pub fn fit(&self, holdout: &[String]) -> Result<IsotopeFit, String> {
-        fit_isotope_shifts_with_grounds(&self.rows, &NuclearData, self.z, holdout, &self.grounds)
+        // When a neutral species includes isolated-core Rydberg transitions
+        // (`"<Ion>+ core <n><l><j> nl"`), map them to the matching sibling ion
+        // transition and fit both charge states jointly on shared nuclear factors.
+        let mut sibling_names = BTreeSet::new();
+        let mut rows: Vec<ShiftRow> = self
+            .rows
+            .iter()
+            .map(|row| {
+                if let Some(((ion_l, lvl_l), (ion_u, lvl_u))) =
+                    parse_isolated_core_label(&row.lower).zip(parse_isolated_core_label(&row.upper))
+                {
+                    if ion_l == ion_u {
+                        if let Some(sibling) = Self::for_species(ion_l).filter(|s| s.z == self.z) {
+                            sibling_names.insert(sibling.species.as_str());
+                            return ShiftRow {
+                                id: row.id.clone(),
+                                species: sibling.species.clone(),
+                                lower: lvl_l,
+                                upper: lvl_u,
+                                iso_a: row.iso_a,
+                                iso_b: row.iso_b,
+                                mhz: row.mhz,
+                                sigma_mhz: row.sigma_mhz,
+                            };
+                        }
+                    }
+                }
+                row.clone()
+            })
+            .collect();
+        let mut grounds = self.grounds.clone();
+        for name in sibling_names {
+            if let Some(sibling) = Self::for_species(name) {
+                rows.extend(sibling.rows.iter().cloned());
+                for (species, ground) in &sibling.grounds {
+                    grounds.entry(species.clone()).or_insert_with(|| ground.clone());
+                }
+            }
+        }
+        fit_isotope_shifts_with_grounds(&rows, &NuclearData, self.z, holdout, &grounds)
     }
 
     pub fn prediction_sigma_scale(&self) -> f64 {

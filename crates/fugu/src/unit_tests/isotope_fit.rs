@@ -295,6 +295,103 @@ fn test_isotope_fit_levels_map_remains_ground_connected_only() {
     assert!(fit.shift_mhz("Ca", "iso_a", "iso_b", 40, 48).is_ok());
 }
 
+#[test]
+fn test_isotope_fit_rank2_nonlinear_king_plot_selects_and_recovers_truth() {
+    // 6 isotopes (>= 5 so rank-2 cannot saturate R^N) and 3 transitions with a strong
+    // quadratic nuclear field-shift component G_2 * eta_A.
+    let isos: [u32; 6] = [168, 170, 171, 172, 174, 176];
+    let r2: [f64; 6] = [27.77, 27.93, 27.99, 28.08, 28.20, 28.32];
+    let eta_true: [f64; 6] = [0.40, -0.35, 0.70, -0.25, -0.45, 0.25];
+    let levels: [(&str, f64, f64, f64); 4] = [
+        ("g", 0.0, 0.0, 0.0),
+        ("a", -90_000.0, -400.0, 12.0),
+        ("b", -60_000.0, -900.0, -25.0),
+        ("c", -120_000.0, -1200.0, 40.0),
+    ];
+    let nl_shift = |u: usize, ia: usize, ib: usize| {
+        let (_, k, f, g2) = levels[u];
+        k * (f64::from(isos[ib]).recip() - f64::from(isos[ia]).recip())
+            + f * (r2[ib] - r2[ia])
+            + g2 * (eta_true[ib] - eta_true[ia])
+    };
+    let mut rows = Vec::new();
+    for u in 1..4 {
+        for ib in 1..isos.len() {
+            rows.push(ShiftRow {
+                id: format!("nl-{u}-{ib}"),
+                species: "X".into(),
+                lower: "g".into(),
+                upper: levels[u].0.into(),
+                iso_a: isos[0],
+                iso_b: isos[ib],
+                mhz: nl_shift(u, 0, ib),
+                sigma_mhz: 0.01,
+            });
+        }
+    }
+    let m: BTreeMap<u32, f64> = isos.into_iter().map(|a| (a, f64::from(a))).collect();
+    let p: BTreeMap<u32, (f64, f64)> = isos.into_iter().zip(r2.map(|r| (r, 0.05))).collect();
+    // Hold out one observation and verify rank-2 recovers it well within sigma.
+    let holdout = ["nl-3-5".to_owned()];
+    let fit = fit_synthetic(&rows, &m, &p, &holdout).unwrap();
+    assert!(fit.nonlinear, "expected rank-2 nonlinear model to be selected (chi2={})", fit.chi2);
+    assert!(fit.chi2 < 1e-6, "unexpected residual chi2={}", fit.chi2);
+    assert!(!fit.eta.is_empty());
+    let (pred, sigma) = fit.shift_mhz("X", "g", "c", isos[0], isos[5]).unwrap();
+    let truth = nl_shift(3, 0, 5);
+    assert!((pred - truth).abs() < 0.05, "pred={pred} truth={truth}");
+    assert!(sigma > 0.0 && sigma.is_finite());
+    // Linear-only synthetic data must stay linear (nonlinear == false).
+    let lin_fit = fit_synthetic(&data(), &masses(), &priors(), &[]).unwrap();
+    assert!(!lin_fit.nonlinear);
+    assert!(lin_fit.eta.is_empty());
+    assert!(lin_fit.levels["Ca"]["p"].g2_mhz.is_none());
+}
+
+#[test]
+fn test_isotope_fit_rank2_does_not_saturate_four_isotopes() {
+    // Only 4 isotopes: {1, 1/m, lambda, eta} would saturate R^4, so rank-2 must stay off
+    // even when chi2 >> dof (e.g. a single outlier on one isotope).
+    let isos: [u32; 4] = [84, 86, 87, 88];
+    let r2: [f64; 4] = [17.97, 17.90, 17.85, 17.84];
+    let levels =
+        [("g", 0.0, 0.0), ("a", -400.0, -900.0), ("b", -650.0, -700.0), ("c", -800.0, 200.0)];
+    let mut rows = Vec::new();
+    for (u, &(name, k, f)) in levels.iter().enumerate().skip(1) {
+        for (ib, &b) in isos.iter().enumerate().take(3) {
+            let mut mhz =
+                k * (f64::from(b).recip() - f64::from(88_u32).recip()) + f * (r2[ib] - r2[3]);
+            if u == 3 && b == 87 {
+                mhz += 20.0; // outlier on 87
+            }
+            rows.push(ShiftRow {
+                id: format!("s-{u}-{b}"),
+                species: "Z".into(),
+                lower: "g".into(),
+                upper: name.into(),
+                iso_a: 88,
+                iso_b: b,
+                mhz,
+                sigma_mhz: 0.5,
+            });
+        }
+    }
+    let m: BTreeMap<u32, f64> = isos.into_iter().map(|a| (a, f64::from(a))).collect();
+    let p: BTreeMap<u32, (f64, f64)> = isos.into_iter().zip(r2.map(|r| (r, 0.02))).collect();
+    let fit = fit_synthetic(&rows, &m, &p, &[]).unwrap();
+    assert!(!fit.nonlinear, "4-isotope fit must not activate rank-2");
+}
+
+#[test]
+fn test_isotope_fit_parse_isolated_core_label() {
+    assert_eq!(parse_isolated_core_label("Sr+ core 5s1/2 nl"), Some(("Sr+", "5S1/2".into())));
+    assert_eq!(parse_isolated_core_label("Sr+ core 5p1/2 nl"), Some(("Sr+", "5P1/2".into())));
+    assert_eq!(parse_isolated_core_label("Ba+ core 6s1/2 nl"), Some(("Ba+", "6S1/2".into())));
+    assert_eq!(parse_isolated_core_label("5_1S0"), None);
+    assert_eq!(parse_isolated_core_label("Sr core 5s1/2 nl"), None);
+    assert_eq!(parse_isolated_core_label("Sr+ core 5s1/2"), None);
+}
+
 fn fit_synthetic(
     rows: &[ShiftRow],
     masses: &BTreeMap<u32, f64>,
