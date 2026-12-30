@@ -2116,7 +2116,8 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
         identifier = (row.get("source") or {}).get("identifier")
         wrapper_paper = ("identifier", re.sub(r"v\d+$", "", identifier)) if identifier else None
         wrapper_series = fitted_series.get((row["species"], wrapper_paper)) if wrapper_paper else None
-        if wrapper_series and fitted_series_input(row, atom, wrapper_series):
+        used_in_fit = bool(re.search(r"\bused in their (?:global )?fit\b", row.get("note") or "", re.I))
+        if used_in_fit and wrapper_series and fitted_series_input(row, atom, wrapper_series):
             reasons.setdefault(
                 row_id,
                 "the catalog's series parameters were fitted to this paper's levels",

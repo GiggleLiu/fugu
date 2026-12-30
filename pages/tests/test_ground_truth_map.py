@@ -761,6 +761,35 @@ class GroundTruthMapTest(unittest.TestCase):
         for key in ("other-series", "other-paper", "quoted"):
             self.assertTrue(entries[key]["judge"])
 
+    def test_quoted_row_used_in_wrapper_fit_is_catalog_input(self):
+        source = {"identifier": "arXiv:1000.0001v2", "citation": "Paper A"}
+        rows = [
+            row("quoted-independent", source=source, origin="Independent paper"),
+            row(
+                "quoted-in-fit",
+                source=source,
+                origin="Earlier paper",
+                note="quoted by a later paper (Table II literature rows used in their global fit)",
+            ),
+        ]
+        atom = {"class": "ion", "nuclear_spin_I": 0, "quantum_defects": {
+            "low_n_anchors": {"5S1/2": [1.0, "old"]},
+        }}
+        provenance = {"ports": [{"species": "88Sr+", "item": "series/D5/2", "data": [
+            {"row": "coefficient", "order": 0, "paper": ["identifier", "arXiv:1000.0001"],
+             "scale": 1},
+        ]}]}
+        results = rules.build({"element": "Sr+", "rows": rows}, {}, {"88Sr+": atom}, {},
+                              energy_provenance=provenance)
+        entries = {entry["row"]: entry for entry in results["mappings"]}
+        self.assertTrue(entries["quoted-independent"]["judge"])
+        self.assertEqual(entries["quoted-in-fit"]["class"], "catalog_input")
+        self.assertFalse(entries["quoted-in-fit"]["judge"])
+        self.assertEqual(
+            entries["quoted-in-fit"]["why_not_judge"],
+            "the catalog's series parameters were fitted to this paper's levels",
+        )
+
     def test_catalog_reversion_restores_handwritten_judging(self):
         source = {"identifier": "arXiv:1000.0001v2", "citation": "Paper A"}
         reference = row("level", source=source)
