@@ -213,9 +213,11 @@ pub(in crate::dcb::cc) struct InactiveEa3p2h {
     pub(super) particles: Arc<Vec<Triple>>,
     p_parity: Vec<u8>,
     p_is_active: Vec<bool>,
+    p_n_inact: Vec<u8>,
     bra_p_to_p: Vec<Option<usize>>,
     pub(super) hole_pairs: Vec<HolePair>,
     hp_is_active: Vec<bool>,
+    hp_n_inact: Vec<u8>,
     hp_to_bra_h: Vec<Option<usize>>,
     bra_h_to_ih: Vec<Option<usize>>,
 }
@@ -226,9 +228,11 @@ impl InactiveEa3p2h {
             particles: Arc::new(Vec::new()),
             p_parity: Vec::new(),
             p_is_active: Vec::new(),
+            p_n_inact: Vec::new(),
             bra_p_to_p: Vec::new(),
             hole_pairs: Vec::new(),
             hp_is_active: Vec::new(),
+            hp_n_inact: Vec::new(),
             hp_to_bra_h: Vec::new(),
             bra_h_to_ih: Vec::new(),
         }
@@ -250,13 +254,20 @@ impl InactiveEa3p2h {
             if n_h == 0 || n_p == 0 {
                 return Self::empty();
             }
+            let act_core: HashSet<usize> = active.active_core_ids.iter().copied().collect();
+            let hp_n_inact: Vec<u8> = hole_pairs
+                .iter()
+                .map(|hp| u8::from(!act_core.contains(&hp.i)) + u8::from(!act_core.contains(&hp.j)))
+                .collect();
             return Self {
                 particles: Arc::clone(&bra_t3.particles),
                 p_parity: bra_t3.p_parity.clone(),
                 p_is_active: vec![true; n_p],
+                p_n_inact: vec![0; n_p],
                 bra_p_to_p: (0..n_p).map(Some).collect(),
                 hole_pairs,
                 hp_is_active: vec![false; n_h],
+                hp_n_inact,
                 hp_to_bra_h: vec![None; n_h],
                 bra_h_to_ih: vec![None; bra_t3.hole_pairs.len()],
             };
@@ -270,6 +281,7 @@ impl InactiveEa3p2h {
             bra_t3.hole_pairs.iter().copied().enumerate().map(|(i, hp)| (hp, i)).collect();
         let mut hole_pairs = Vec::new();
         let mut hp_is_active = Vec::new();
+        let mut hp_n_inact = Vec::new();
         let mut hp_to_bra_h = Vec::new();
         let mut bra_h_to_ih = vec![None; bra_t3.hole_pairs.len()];
         for (ii, &i) in cs.core_indices.iter().enumerate() {
@@ -278,7 +290,9 @@ impl InactiveEa3p2h {
                 let oj = &cs.orbs[j];
                 let lo = (oi.j - oj.j).abs().round() as usize;
                 let hi = (oi.j + oj.j).round() as usize;
-                let is_act = act_core.contains(&i) && act_core.contains(&j);
+                let n_inact_ij =
+                    u8::from(!act_core.contains(&i)) + u8::from(!act_core.contains(&j));
+                let is_act = n_inact_ij == 0;
                 for jh in (lo..=hi).filter(|k| i != j || k.is_multiple_of(2)) {
                     let hp = HolePair { i, j, jh };
                     let ih = hole_pairs.len();
@@ -288,6 +302,7 @@ impl InactiveEa3p2h {
                     }
                     hole_pairs.push(hp);
                     hp_is_active.push(is_act);
+                    hp_n_inact.push(n_inact_ij);
                     hp_to_bra_h.push(bh);
                 }
             }
@@ -308,8 +323,11 @@ impl InactiveEa3p2h {
             .iter()
             .map(|t| (t.shells.iter().map(|&i| cs.orbs[i].l).sum::<usize>() % 2) as u8)
             .collect();
-        let p_is_active: Vec<bool> =
-            particles.iter().map(|t| t.shells.iter().all(|p| act_virt.contains(p))).collect();
+        let p_n_inact: Vec<u8> = particles
+            .iter()
+            .map(|t| t.shells.iter().filter(|p| !act_virt.contains(p)).count() as u8)
+            .collect();
+        let p_is_active: Vec<bool> = p_n_inact.iter().map(|&n| n == 0).collect();
         let p_map: HashMap<([usize; 3], i32, u32), usize> =
             particles.iter().enumerate().map(|(i, p)| ((p.shells, p.j2, p.mult), i)).collect();
         let bra_p_to_p: Vec<Option<usize>> = bra_t3
@@ -321,9 +339,11 @@ impl InactiveEa3p2h {
             particles: Arc::new(particles),
             p_parity,
             p_is_active,
+            p_n_inact,
             bra_p_to_p,
             hole_pairs,
             hp_is_active,
+            hp_n_inact,
             hp_to_bra_h,
             bra_h_to_ih,
         }
@@ -337,6 +357,16 @@ impl InactiveEa3p2h {
     #[inline]
     pub(super) fn is_inactive_state(&self, pi_k: usize, ih: usize) -> bool {
         !(self.p_is_active[pi_k] && self.hp_is_active[ih])
+    }
+
+    /// Exact filter for inactive `3p2h` states that can couple to `V_3^3` via `Hbar_{3,3}`
+    /// (at most 2 particles + 1 hole in PPH or 1 particle + 2 holes in PHH, so `n_inact_p + n_inact_h <= 3`,
+    /// excluding only `(n_inact_p == 2, n_inact_h == 2)`).
+    #[inline]
+    pub(super) fn is_coupled_inactive_state(&self, pi_k: usize, ih: usize) -> bool {
+        let np = self.p_n_inact[pi_k];
+        let nh = self.hp_n_inact[ih];
+        (np > 0 || nh > 0) && !(np == 2 && nh == 2)
     }
 }
 
@@ -4002,7 +4032,7 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
             let big_p = 0.5 * f64::from(inact.particles[p_idx].j2);
             let p_peels = &ket_p_peels[p_idx];
             for ih in 0..n_inact {
-                if !inact.is_inactive_state(p_idx, ih) {
+                if !inact.is_coupled_inactive_state(p_idx, ih) {
                     continue;
                 }
                 if (p_par + usize::from(inact_flat.hp_par[ih])) % 2 != par_w {
@@ -4079,7 +4109,7 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
         for p_idx in 0..inact.particles.len() {
             let base = p_idx * n_inact;
             for ih in 0..n_inact {
-                if !inact.is_inactive_state(p_idx, ih) {
+                if !inact.is_coupled_inactive_state(p_idx, ih) {
                     continue;
                 }
                 let v = q3_flat[base + ih];
@@ -4959,13 +4989,13 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
         }
         let n_jv = jv_list.len();
 
-        // Active (pi_k, ih) entries with nonzero q3.
+        // Active (pi_k, ih) entries with nonzero q3 (exact: exclude only (np==2, nh==2)).
         let mut nz_by_p: Vec<Vec<(usize, f64)>> = vec![Vec::new(); n_p_k];
         let mut ih_active = vec![false; n_inact];
         for pi_k in 0..n_p_k {
             let base = pi_k * n_inact;
             for ih in 0..n_inact {
-                if !inact.is_inactive_state(pi_k, ih) {
+                if !inact.is_coupled_inactive_state(pi_k, ih) {
                     continue;
                 }
                 let yv = q3_flat[base + ih];
@@ -4983,6 +5013,10 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
         // (a2) Particle part: `(W_vvvv + F_vv(1) + F_vv(2) + T_2 g_oovv) - F_vv(r)` (`h_b == h_k`,
         // inactive particle triples only). Skipped when `active.is_full_virt`.
         if !self.core.active().is_full_virt {
+            let mut act_virt_mask = vec![false; cs.orbs.len()];
+            for &v in &self.core.active().active_virt_ids {
+                act_virt_mask[v] = true;
+            }
             let mut ch_cols: HashMap<usize, (usize, HashMap<(usize, usize, i32), usize>)> =
                 HashMap::default();
             let mut ch_entries: HashMap<usize, Vec<(usize, usize, f64)>> = HashMap::default();
@@ -4998,16 +5032,21 @@ impl<'s, 'a> SdtStateCoreDerivative<'s, 'a> {
                         continue;
                     };
                     for pp in &p_k.peel {
+                        if act_virt_mask[pp.p] && act_virt_mask[pp.q] {
+                            *p_spec_ket
+                                .entry((hb_idx, pp.p, pp.q, pp.j, p_k.j2))
+                                .or_default()
+                                .entry(pp.spectator)
+                                .or_insert(0.0) += pp.weight * qv;
+                        }
+                        if !act_virt_mask[pp.spectator] {
+                            continue;
+                        }
                         let (ch, row_k, rows) = h.ladders.particle_row(pp.j, pp.p, pp.q);
                         let entry = ch_cols.entry(ch).or_insert_with(|| (rows, HashMap::default()));
                         let next = entry.1.len();
                         let col = *entry.1.entry((hb_idx, pp.spectator, p_k.j2)).or_insert(next);
                         ch_entries.entry(ch).or_default().push((row_k, col, pp.weight * qv));
-                        *p_spec_ket
-                            .entry((hb_idx, pp.p, pp.q, pp.j, p_k.j2))
-                            .or_default()
-                            .entry(pp.spectator)
-                            .or_insert(0.0) += pp.weight * qv;
                     }
                 }
             }
@@ -12519,6 +12558,16 @@ impl EaSdtCoreFieldResponse {
         reduced: &[f64],
         plan: Option<&SdtSectorPlan>,
     ) -> Result<Self> {
+        Self::new_with_plan_subspace(scalar_sd, sector, reduced, plan, None)
+    }
+
+    pub(in crate::dcb::cc) fn new_with_plan_subspace(
+        scalar_sd: &Sector<'_>,
+        sector: &SdtSector<'_>,
+        reduced: &[f64],
+        plan: Option<&SdtSectorPlan>,
+        subspace: Option<&mut solver::ShiftedSubspace>,
+    ) -> Result<Self> {
         let drive = core_drive_sdt(scalar_sd, sector, reduced);
         let rhs: Vec<f64> = drive.iter().map(|v| -v).collect();
         let owned_plan;
@@ -12530,8 +12579,8 @@ impl EaSdtCoreFieldResponse {
             }
             None => None,
         };
-        let x =
-            sector.shifted_solve_with_plan_subspace_tol(&rhs, 0.0, false, plan_ref, None, 1e-11)?;
+        let x = sector
+            .shifted_solve_with_plan_subspace_tol(&rhs, 0.0, false, plan_ref, subspace, 1e-11)?;
         ensure!(x.iter().all(|v| v.is_finite()), "nonfinite EA-CCSDT core-field response");
         let t_pre = super::sdt_prof().then(std::time::Instant::now);
         let pre = CoreFieldPrecomp::new(sector, &x, plan_ref);
