@@ -29,18 +29,18 @@ N = 14, median r = 0.441619, within 1: 12 (85.7%), within 3: 14 (100.0%), within
 
 ## hyperfine_constant
 
-N = 4, median r = 20.9257, within 1: 0, within 3: 0, within 10: 2.
+N = 4, median r = 19.3867, within 1: 0, within 3: 0, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.133686 | 0 | 0 | 0 | 1 | 3 | — |
+| hyperfine_constant | rel 0.126903 | 0 | 0 | 0 | 0 | 4 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978 | -98.3 MHz | 0.500000 | -82.1925 | 16.1075 | 32.2149 | fail |  |  |
-| ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978 | 32.5 MHz | 0.400000 | 29.0972 | -3.40282 | 8.50706 | fail |  |  |
-| ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978 | -109.8 MHz | 0.500000 | -91.9389 | 17.8611 | 35.7222 | fail |  |  |
-| ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978 | 49.7 MHz | 0.500000 | 44.8817 | -4.81828 | 9.63656 | fail |  |  |
+| ba135.hyperfine_constant.6s6p_1p1_a.nowicki1978 | -98.3 MHz | 0.500000 | -83.9474 | 14.3526 | 28.7051 | fail |  |  |
+| ba135.hyperfine_constant.6s6p_1p1_b.nowicki1978 | 32.5 MHz | 0.400000 | 28.9571 | -3.54291 | 8.85728 | fail |  |  |
+| ba137.hyperfine_constant.6s6p_1p1_a.nowicki1978 | -109.8 MHz | 0.500000 | -93.9017 | 15.8983 | 31.7967 | fail |  |  |
+| ba137.hyperfine_constant.6s6p_1p1_b.nowicki1978 | 49.7 MHz | 0.500000 | 44.6658 | -5.03415 | 10.0683 | fail |  |  |
 
 ## isotope_shift
 
@@ -115,7 +115,7 @@ N = 1, median r = 1.89103, within 1: 0, within 3: 1, within 10: 1.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | decay_rate | 30 | 14 | 0 |  | rel 0.0638694 | 0 | 0 | 2 | 8 | 4 | — |
-| hyperfine_constant | 8 | 4 | 0 | 4 rows | rel 0.133686 | 0 | 0 | 0 | 1 | 3 | — |
+| hyperfine_constant | 8 | 4 | 0 | 4 rows | rel 0.126903 | 0 | 0 | 0 | 0 | 4 | — |
 | isotope_shift | 47 | 18 | 0 | 11 rows | abs 1.00459 MHz | — | — | — | — | — | 0 |
 | lifetime | 6 | 4 | 0 |  | rel 0.0282132 | 0 | 0 | 0 | 4 | 0 | — |
 | polarizability | 1 | 1 | 0 |  | rel 0.0266331 | 0 | 0 | 0 | 1 | 0 | — |

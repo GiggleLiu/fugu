@@ -173,14 +173,15 @@
       "status": "fail",
       "reference": 1788762752.85,
       "s_ref": 0.13,
-      "calc": 1771408189.420157,
+      "calc": 1785231942.221696,
       "method": [
-        "ea_eom_ccsd"
+        "ea_eom_ccsd",
+        "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 17354600.0,
-      "r": 133497000.0
+      "absolute_miss": 3530810.0,
+      "r": 27160100.0
     },
     {
       "id": "mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009",

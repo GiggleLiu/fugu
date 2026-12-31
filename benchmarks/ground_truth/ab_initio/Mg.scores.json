@@ -52,7 +52,7 @@
       "status": "fail",
       "reference": 196.0,
       "s_ref": 10.0,
-      "calc": 158.64100440954888,
+      "calc": 158.6410044095489,
       "method": [
         "dea_eom_ccsd"
       ],
@@ -93,7 +93,7 @@
       "status": "fail",
       "reference": 468.463,
       "s_ref": 0.207,
-      "calc": 467.33858947284966,
+      "calc": 467.33858947285006,
       "method": [
         "dea_eom_ccsd"
       ],

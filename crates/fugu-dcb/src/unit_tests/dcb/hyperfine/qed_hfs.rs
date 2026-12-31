@@ -85,3 +85,196 @@ fn test_qed_hfs_hydrogen_pauli_ae_and_uehling_m1() {
         "1H 1S1/2-3D3/2 off-diag rel_ae={rel_sd:.6e} vs expected={ELECTRON_ANOMALY_AE:.6e}"
     );
 }
+
+#[test]
+fn test_finite_source_uehling_m1_continuity_and_limits() {
+    let r_mag = 1.0e-4;
+    let m = 2.0 * C_AU * 5.0;
+    // Continuity at r = R_mag
+    let f_in = yukawa_dipole_uniform_ball(r_mag * (1.0 - 1.0e-12), r_mag, m);
+    let f_out = yukawa_dipole_uniform_ball(r_mag * (1.0 + 1.0e-12), r_mag, m);
+    assert!(
+        ((f_in - f_out) / f_out).abs() < 1.0e-10,
+        "discontinuity at r=R: f_in={f_in:.15e}, f_out={f_out:.15e}"
+    );
+    // Point-dipole limit as R -> 0
+    let r = 1.0e-3;
+    let f_small = yukawa_dipole_uniform_ball(r, 1.0e-8, m);
+    let f_pt = (1.0 + m * r) * (-m * r).exp() / (r * r);
+    assert!(
+        ((f_small - f_pt) / f_pt).abs() < 1.0e-10,
+        "point limit mismatch: f_small={f_small:.15e}, f_pt={f_pt:.15e}"
+    );
+    // SingleParticleShell split-panel quadrature with c_ln == 0 matches closed-form UniformBall
+    let model_sps = NuclearMagnetizationModel::SingleParticleShell {
+        r_mag_bohr: r_mag,
+        l_nuc: 1,
+        aligned: true,
+        g_s_eff: 1.0,
+        c_ln: 0.0,
+    };
+    let src = MagneticSource::from_model(model_sps, &crate::dcb::nucleus::NuclearModel::Point, 1)
+        .expect("single-particle shell source");
+    let (sgx, sgw) = gauss_legendre_nodes_weights(32);
+    for rr in [0.2 * r_mag, 0.7 * r_mag, 1.05 * r_mag, 5.0 * r_mag] {
+        let (r_src, wf_src) =
+            src.build_quad_for_r(rr, &crate::dcb::nucleus::NuclearModel::Point, &sgx, &sgw);
+        let q: f64 =
+            r_src.iter().zip(&wf_src).map(|(&rp, &wf)| wf * yukawa_dipole_kernel(rr, rp, m)).sum();
+        let exact = yukawa_dipole_uniform_ball(rr, r_mag, m);
+        assert!(
+            ((q - exact) / exact).abs() < 1.0e-11,
+            "c_ln=0 quadrature mismatch at r={rr:.3e}: q={q:.15e} vs exact={exact:.15e}"
+        );
+    }
+    // Check high-t overflow safety (y = m * R >> 700)
+    let f_high_t = yukawa_dipole_uniform_ball(0.5 * r_mag, r_mag, 2.0 * C_AU * 1.0e5);
+    assert!(f_high_t.is_finite() && f_high_t >= 0.0);
+    // Verify Uehling finite-source weight vs point-dipole limit for r >> R_mag
+    // (finite nuclear size strictly enhances the Yukawa dipole field by 1 + y^2/10 + ...).
+    let mut cfg = DcbConfig::standard(1, Some(1), 1);
+    cfg.r_max = 10.0;
+    cfg.n_spans = 16;
+    cfg.l_max = 0;
+    let df = DiracFockAtom::solve(cfg);
+    let mag = UniformBall::from_nuclear_model(&df.cfg.nuclear);
+    let w_fin = uehling_m1_finite_source_weights(&df, mag);
+    for (i, &ri) in df.grid.r.iter().enumerate() {
+        if ri > 1.0e-2 && ri < 0.5 {
+            let w_pt = uehling_m1_kernel(ri) / (ri * ri);
+            assert!(
+                w_fin[i] >= w_pt && ((w_fin[i] - w_pt) / w_pt).abs() < 1.0e-5,
+                "far-field mismatch at r={ri:.3e}: fin={:.6e} pt={w_pt:.6e}",
+                w_fin[i]
+            );
+        }
+    }
+    // Verify SingleParticleShell with c_ln = 1.5 is finite, positive, and smooth across r = R_mag.
+    let sps_nonzero = NuclearMagnetizationModel::SingleParticleShell {
+        r_mag_bohr: r_mag,
+        l_nuc: 1,
+        aligned: true,
+        g_s_eff: 1.0,
+        c_ln: 1.5,
+    };
+    let sps_src =
+        MagneticSource::from_model(sps_nonzero, &crate::dcb::nucleus::NuclearModel::Point, 1)
+            .expect("single-particle shell source");
+    let v_in: f64 = sps_src
+        .build_quad_for_r(
+            r_mag * (1.0 - 1.0e-9),
+            &crate::dcb::nucleus::NuclearModel::Point,
+            &sgx,
+            &sgw,
+        )
+        .0
+        .into_iter()
+        .zip(
+            sps_src
+                .build_quad_for_r(
+                    r_mag * (1.0 - 1.0e-9),
+                    &crate::dcb::nucleus::NuclearModel::Point,
+                    &sgx,
+                    &sgw,
+                )
+                .1,
+        )
+        .map(|(rp, wf)| wf * yukawa_dipole_kernel(r_mag * (1.0 - 1.0e-9), rp, m))
+        .sum();
+    let (r_out, w_out) = sps_src.build_quad_for_r(
+        r_mag * (1.0 + 1.0e-9),
+        &crate::dcb::nucleus::NuclearModel::Point,
+        &sgx,
+        &sgw,
+    );
+    let v_out: f64 = r_out
+        .iter()
+        .zip(&w_out)
+        .map(|(&rp, &wf)| wf * yukawa_dipole_kernel(r_mag * (1.0 + 1.0e-9), rp, m))
+        .sum();
+    assert!(
+        v_in.is_finite() && v_in > 0.0 && ((v_in - v_out) / v_out).abs() < 1.0e-6,
+        "c_ln=1.5 discontinuity at r=R: v_in={v_in:.6e}, v_out={v_out:.6e}"
+    );
+}
+
+#[test]
+fn test_integrated_finite_source_uehling_matches_uniform_ball() {
+    let mut cfg = DcbConfig::coulomb_only(55, Some(133), 1);
+    cfg.r_max = 45.0;
+    cfg.n_spans = 32;
+    cfg.l_max = 1;
+    let mut df = DiracFockAtom::solve(cfg);
+    let r_mag = 1.0e-4;
+    df.grid.r = vec![0.01 * r_mag, 0.5 * r_mag, 0.99 * r_mag, 2.0 * r_mag];
+    let ball = NuclearMagnetizationModel::UniformBall { r_mag_bohr: r_mag };
+    let sps_zero = NuclearMagnetizationModel::SingleParticleShell {
+        r_mag_bohr: r_mag,
+        l_nuc: 1,
+        aligned: true,
+        g_s_eff: 1.0,
+        c_ln: 0.0,
+    };
+    let w_ball = uehling_m1_finite_source_weights(&df, ball);
+    let w_sps = uehling_m1_finite_source_weights(&df, sps_zero);
+    for (idx, (&r, (&wb, &ws))) in df.grid.r.iter().zip(w_ball.iter().zip(&w_sps)).enumerate() {
+        let rel = (ws - wb).abs() / wb.abs().max(1.0e-30);
+        assert!(
+            rel < 1.0e-6,
+            "integrated finite-source Uehling mismatch at idx={idx}, r/R={:.3}: sps={ws:.10e}, ball={wb:.10e}, rel={rel:.3e}",
+            r / r_mag
+        );
+    }
+}
+
+#[test]
+#[ignore = "opt-in literature comparison against Hasted et al., arXiv:2409.17979v2 Table II"]
+fn test_finite_source_uehling_m1_alkali_vs_hasted2024() {
+    // Compare DF electric-loop (Uehling in SCF) + finite-source magnetic-loop Uehling M1
+    // relative shifts in units of (alpha / pi):
+    // - Leading nonrelativistic H-like limit: F_VP = (3/4) * pi * Z * alpha (Li ~0.052)
+    // - Hasted et al., arXiv:2409.17979v2 Table II (H-like totals):
+    //   Na 3S: 0.190, K 4S: 0.342, Rb 5S: 0.747
+    let alpha_over_pi = ALPHA_FS / std::f64::consts::PI;
+    for (z, a, expected_total) in
+        [(3, 7, 0.0516), (11, 23, 0.190), (19, 39, 0.342), (37, 87, 0.747)]
+    {
+        let mut cfg_base = DcbConfig::coulomb_only(z, Some(a), 1);
+        cfg_base.r_max = 45.0;
+        cfg_base.n_spans = 32;
+        cfg_base.l_max = 1;
+        let mut cfg_ueh = cfg_base.clone();
+        cfg_ueh.qed = crate::dcb::qed::QedConfig::uehling_only(true);
+        cfg_ueh.qed_in_scf = true;
+        let df_base = DiracFockAtom::solve(cfg_base);
+        let df_ueh = DiracFockAtom::solve(cfg_ueh);
+        let occ = df_base.n_core_by_kappa.get(&-1).copied().unwrap_or(0);
+        let v_base = &df_base.spectrum[&-1][occ];
+        let v_ueh = &df_ueh.spectrum[&-1][occ];
+        let mag = UniformBall::from_nuclear_model(&df_base.cfg.nuclear);
+        let a_base = reduced_m1(&df_base, v_base, v_base, mag);
+        let a_elec = reduced_m1(&df_ueh, v_ueh, v_ueh, mag);
+        let ao = ActiveOrb {
+            idx: 0,
+            n: v_ueh.n,
+            l: v_ueh.l,
+            j: v_ueh.j,
+            kappa: v_ueh.kappa,
+            energy_au: v_ueh.energy_au,
+            is_core: false,
+            p: v_ueh.p.clone(),
+            q: v_ueh.q.clone(),
+            dp_plus: vec![],
+            dq_minus: vec![],
+        };
+        let mut m = [a_elec];
+        add_radiative_m1_hfs_on_orbs(&df_ueh, std::slice::from_ref(&ao), mag, false, true, &mut m);
+        let f_el = ((a_elec - a_base) / a_base) / alpha_over_pi;
+        let f_mag = ((m[0] - a_elec) / a_base) / alpha_over_pi;
+        let f_total = ((m[0] - a_base) / a_base) / alpha_over_pi;
+        assert!(
+            (f_total - expected_total).abs() / expected_total < 0.20,
+            "Z={z}: got F_VP={f_total:.3} (el={f_el:.3}, mag={f_mag:.3}) (alpha/pi) vs expected={expected_total:.3}"
+        );
+    }
+}

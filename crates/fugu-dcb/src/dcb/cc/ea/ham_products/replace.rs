@@ -10,11 +10,14 @@
 use crate::dcb::cc::dea::FastMap as HashMap;
 use colmat::Mat;
 
+use super::panels::Shape;
 use super::{Row, FIELD, LEFT, RIGHT};
 use crate::angular::{hat, wigner6j, wigner9j};
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::tensor::{pair_norm, phase};
 use crate::linalg::{matmul, matmul_tr_a, matmul_tr_a_add, matmul_tr_b_add};
+
+use std::sync::atomic::{AtomicU64, Ordering};
 
 /// Compact nonzero mixed Coulomb vertex (`g_ovvv` for `vp`, `g_hhvo` for `vh`).
 #[derive(Clone, Copy)]
@@ -27,12 +30,17 @@ struct MixedEntry {
     w: f64,
 }
 
+static NEXT_MIXED_CACHE_ID: AtomicU64 = AtomicU64::new(1);
+
 /// Precomputed nonzero `V_p` (`vv-o -> v`) and `V_h` (`oo-v -> o`) tables stored once on `EaHRows`.
 pub(super) struct MixedCache {
+    pub(super) id: u64,
     nv: usize,
     nc: usize,
     orb_pos: Vec<usize>,
     orb_j: Vec<f64>,
+    orb_kap: Vec<i32>,
+    orb_is_core: Vec<bool>,
     orb_par: Vec<u8>,
     virt_orbs: Vec<usize>,
     core_orbs: Vec<usize>,
@@ -45,6 +53,99 @@ pub(super) struct MixedCache {
     vh: Vec<MixedEntry>,
 }
 
+/// Cached field-only (`X_2`) factored matrices for `apply_vp_x2_r1` (`LEFT` orientation).
+pub(super) struct Vp2XCache {
+    cache_id: u64,
+    k_val: usize,
+    x_par: usize,
+    x_mats: Vec<Option<Mat<f64>>>,
+}
+
+impl Vp2XCache {
+    pub(super) fn matches(&self, cache_id: u64, k_val: usize, x_par: usize) -> bool {
+        self.cache_id == cache_id && self.k_val == k_val && self.x_par == x_par
+    }
+
+    pub(super) fn build(cache: &MixedCache, field_rows: &[Row], k_val: usize) -> Self {
+        let j2_max = cache.j2_max;
+        let x_len = j2_max + 1;
+        let y2_max = j2_max + 2 * k_val;
+        let y_len = y2_max.div_ceil(2);
+        if field_rows.is_empty() {
+            return Self { cache_id: cache.id, k_val, x_par: 0, x_mats: Vec::new() };
+        }
+        let js = &cache.orb_j;
+        let nc = cache.nc;
+        let pos = &cache.orb_pos;
+        let par = &cache.orb_par;
+        let kf = k_val as f64;
+        let vc_len = cache.vc_len;
+        let vc_slot = &cache.vc_slot;
+        let x_rows = unpack_doubles(field_rows);
+        let x_par =
+            (par[x_rows[0].a] ^ par[x_rows[0].b] ^ par[x_rows[0].i] ^ par[x_rows[0].j]) as usize;
+        let mut ang = AngCache::default();
+        let mut cx_cache: HashMap<u64, f64> = HashMap::default();
+        let mut x_mats: Vec<Option<Mat<f64>>> = (0..x_len * y_len * 2).map(|_| None).collect();
+        for x_row in &x_rows {
+            let plegs = pair_legs(x_row.a, x_row.b, x_row.jp, x_row.w, js);
+            let pcnt = pair_leg_count(x_row.a, x_row.b);
+            let hlegs = pair_legs(x_row.i, x_row.j, x_row.jh, 1.0, js);
+            let hcnt = pair_leg_count(x_row.i, x_row.j);
+            let jpf = x_row.jp as f64;
+            for &(e_orb, f_orb, pw) in &plegs[..pcnt] {
+                let (je, jf) = (js[e_orb], js[f_orb]);
+                let (ep, fp) = (pos[e_orb], pos[f_orb]);
+                let pe = par[e_orb] as usize;
+                for &(k_orb, i_orb, hw) in &hlegs[..hcnt] {
+                    let (jk_o, ji) = (js[k_orb], js[i_orb]);
+                    let p_ek = pe ^ (par[k_orb] as usize);
+                    let p_fi = p_ek ^ x_par;
+                    let ek_row = vc_slot[ep * nc + pos[k_orb]];
+                    let fi_col = vc_slot[fp * nc + pos[i_orb]];
+                    let x_lo = (je - jk_o).abs().round() as usize;
+                    let x_hi = (je + jk_o).round() as usize;
+                    let y2_base_lo =
+                        ((ji - kf).abs().max((jk_o - jpf).abs()) * 2.0).round() as usize;
+                    let y2_base_hi = ((ji + kf).min(jk_o + jpf) * 2.0).round() as usize;
+                    let xw = pw * hw;
+                    for x in x_lo..=x_hi.min(j2_max) {
+                        let xf = x as f64;
+                        let y2_lo = y2_base_lo.max(((jf - xf).abs() * 2.0).round() as usize);
+                        let y2_hi = y2_base_hi.min(((jf + xf) * 2.0).round() as usize);
+                        for y2 in (y2_lo..=y2_hi.min(y2_max)).step_by(2) {
+                            let key = u64::from_ne_bytes([
+                                j2_u8(je),
+                                j2_u8(jk_o),
+                                j2_u8(jf),
+                                j2_u8(ji),
+                                x_row.jp as u8,
+                                x_row.jh as u8,
+                                x as u8,
+                                y2 as u8,
+                            ]);
+                            let cx = *cx_cache.entry(key).or_insert_with(|| {
+                                let (yf, jhf) = (0.5 * y2 as f64, x_row.jh as f64);
+                                -phase(je + jk_o - xf)
+                                    * phase(jk_o + jpf - yf)
+                                    * ang.f6(jk_o, je, jf, yf, xf, jpf)
+                                    * ang.f6(jpf, jk_o, ji, kf, yf, jhf)
+                            });
+                            if cx != 0.0 {
+                                let y_idx = y2 / 2;
+                                let xm = x_mats[(x * y_len + y_idx) * 2 + p_ek]
+                                    .get_or_insert_with(|| Mat::zeros(vc_len[p_ek], vc_len[p_fi]));
+                                xm[(ek_row, fi_col)] += xw * cx;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Self { cache_id: cache.id, k_val, x_par, x_mats }
+    }
+}
+
 impl MixedCache {
     pub(super) fn new(h: &RadialHBar<'_>) -> Self {
         let cs = h.cs;
@@ -52,6 +153,8 @@ impl MixedCache {
         let nc = cs.core_indices.len();
         let orb_pos = h.pos.clone();
         let orb_j: Vec<f64> = cs.orbs.iter().map(|o| o.j).collect();
+        let orb_kap: Vec<i32> = cs.orbs.iter().map(|o| o.kappa).collect();
+        let orb_is_core: Vec<bool> = cs.orbs.iter().map(|o| o.is_core).collect();
         let orb_par: Vec<u8> = cs.orbs.iter().map(|o| (o.l & 1) as u8).collect();
         let virt_orbs = cs.virt_indices.clone();
         let core_orbs = cs.core_indices.clone();
@@ -81,54 +184,72 @@ impl MixedCache {
             } else {
                 (&cs.virt_indices, &cs.core_indices)
             };
-            let mut out = Vec::new();
-            for &d in same {
-                let jd = cs.orbs[d].j;
-                let ld = cs.orbs[d].l;
-                for (start, &a) in same.iter().enumerate() {
-                    let ja = cs.orbs[a].j;
-                    let la = cs.orbs[a].l;
-                    for &b in &same[start..] {
-                        let jb = cs.orbs[b].j;
-                        let lab = la + cs.orbs[b].l;
-                        let pn = pair_norm(a, b);
-                        for &k in other {
-                            if !(lab + cs.orbs[k].l + ld).is_multiple_of(2) {
-                                continue;
-                            }
-                            let jk = cs.orbs[k].j;
-                            let low = (ja - jb).abs().max((jd - jk).abs()).round() as usize;
-                            let high = (ja + jb).min(jd + jk).round() as usize;
-                            for p in (low..=high).filter(|p| a != b || p.is_multiple_of(2)) {
-                                let g = match (hole, p > cs.k_max) {
-                                    (true, false) => h.mixed.g_hh_vo(p, a, b, k, d),
-                                    (true, true) => h.ladders.g(p, a, b, k, d),
-                                    (false, false) => -h.mixed.g_ov_vv(p, k, d, a, b),
-                                    (false, true) => -h.ladders.g(p, k, d, a, b),
-                                };
-                                if g != 0.0 {
-                                    let w = hat(p as f64) / hat(jd) * pn * g;
-                                    out.push(MixedEntry {
-                                        a: a as u16,
-                                        b: b as u16,
-                                        p: p as u8,
-                                        k: k as u16,
-                                        d: d as u16,
-                                        w,
-                                    });
+            let build_chunk = |incoming: &[usize]| -> Vec<MixedEntry> {
+                let mut out = Vec::new();
+                for &d in incoming {
+                    let jd = cs.orbs[d].j;
+                    let ld = cs.orbs[d].l;
+                    for (start, &a) in same.iter().enumerate() {
+                        let ja = cs.orbs[a].j;
+                        let la = cs.orbs[a].l;
+                        for &b in &same[start..] {
+                            let jb = cs.orbs[b].j;
+                            let lab = la + cs.orbs[b].l;
+                            let pn = pair_norm(a, b);
+                            for &k in other {
+                                if !(lab + cs.orbs[k].l + ld).is_multiple_of(2) {
+                                    continue;
+                                }
+                                let jk = cs.orbs[k].j;
+                                let low = (ja - jb).abs().max((jd - jk).abs()).round() as usize;
+                                let high = (ja + jb).min(jd + jk).round() as usize;
+                                for p in (low..=high).filter(|p| a != b || p.is_multiple_of(2)) {
+                                    let g = match (hole, p > cs.k_max) {
+                                        (true, false) => h.mixed.g_hh_vo(p, a, b, k, d),
+                                        (true, true) => h.ladders.g(p, a, b, k, d),
+                                        (false, false) => -h.mixed.g_ov_vv(p, k, d, a, b),
+                                        (false, true) => -h.ladders.g(p, k, d, a, b),
+                                    };
+                                    if g != 0.0 {
+                                        let w = hat(p as f64) / hat(jd) * pn * g;
+                                        out.push(MixedEntry {
+                                            a: a as u16,
+                                            b: b as u16,
+                                            p: p as u8,
+                                            k: k as u16,
+                                            d: d as u16,
+                                            w,
+                                        });
+                                    }
                                 }
                             }
                         }
                     }
                 }
+                out
+            };
+            let chunk = same.len().div_ceil(4).max(1);
+            #[cfg(not(target_arch = "wasm32"))]
+            let batches: Vec<_> = {
+                use rayon::prelude::*;
+                same.par_chunks(chunk).map(build_chunk).collect()
+            };
+            #[cfg(target_arch = "wasm32")]
+            let batches: Vec<_> = same.chunks(chunk).map(build_chunk).collect();
+            let mut out = Vec::with_capacity(batches.iter().map(Vec::len).sum());
+            for mut batch in batches {
+                out.append(&mut batch);
             }
             out
         };
         Self {
+            id: NEXT_MIXED_CACHE_ID.fetch_add(1, Ordering::Relaxed),
             nv,
             nc,
             orb_pos,
             orb_j,
+            orb_kap,
+            orb_is_core,
             orb_par,
             virt_orbs,
             core_orbs,
@@ -140,6 +261,27 @@ impl MixedCache {
             vp: build(false),
             vh: build(true),
         }
+    }
+
+    pub(super) fn to_rows(&self) -> [Vec<Row>; 2] {
+        let leaf = |p: usize| Shape::orbital(self.orb_kap[p], self.orb_is_core[p]);
+        let build = |entries: &[MixedEntry]| -> Vec<Row> {
+            let mut rows = Vec::with_capacity(entries.len());
+            let mut shapes: HashMap<([i32; 4], usize), Shape> = HashMap::default();
+            for (index, e) in entries.iter().enumerate() {
+                let (a, b, k, d) = (e.a as usize, e.b as usize, e.k as usize, e.d as usize);
+                let p = e.p as usize;
+                let jd2 = (2.0 * self.orb_j[d]).round() as i32;
+                let key = ([a, b, k, d].map(|q| self.orb_kap[q]), p);
+                let angular = shapes.entry(key).or_insert_with(|| {
+                    let pair = Shape::pair(leaf(a), leaf(b), 2 * p as i32);
+                    Shape::pair(pair, leaf(k), jd2)
+                });
+                rows.push(Row { ids: [a, b, k, d], angular: angular.clone(), weight: e.w, index });
+            }
+            rows
+        };
+        [build(&self.vp), build(&self.vh)]
     }
 }
 
@@ -345,6 +487,7 @@ pub(super) fn apply_vp(
     k_val: usize,
     out: usize,
     len: usize,
+    vp2_cache: Option<&std::sync::OnceLock<Vp2XCache>>,
 ) -> Vec<f64> {
     let mut result = vec![0.0_f64; len];
     if left_rows.is_empty() || field_rows.is_empty() || right_rows.is_empty() || len == 0 {
@@ -353,7 +496,16 @@ pub(super) fn apply_vp(
     if field_order == 0 {
         apply_vp_x1_r2(cache, left_rows, field_rows, right_rows, k_val, out, &mut result);
     } else {
-        apply_vp_x2_r1(cache, left_rows, field_rows, right_rows, k_val, out, &mut result);
+        apply_vp_x2_r1(
+            cache,
+            left_rows,
+            field_rows,
+            right_rows,
+            k_val,
+            out,
+            &mut result,
+            vp2_cache,
+        );
     }
     result
 }
@@ -1466,6 +1618,7 @@ fn apply_vp_x2_r1(
     k_val: usize,
     out: usize,
     result: &mut [f64],
+    vp2_cache: Option<&std::sync::OnceLock<Vp2XCache>>,
 ) {
     let js = &cache.orb_j;
     let nv = cache.nv;
@@ -1804,82 +1957,99 @@ fn apply_vp_x2_r1(
             if !g_active.iter().any(|&a| a) {
                 return;
             }
-            let mut x_mats: Vec<Option<Mat<f64>>> = (0..x_len * y_len * 2).map(|_| None).collect();
-            let mut any_x = false;
-            for x_row in &x_rows {
-                let plegs = pair_legs(x_row.a, x_row.b, x_row.jp, x_row.w, js);
-                let pcnt = pair_leg_count(x_row.a, x_row.b);
-                let hlegs = pair_legs(x_row.i, x_row.j, x_row.jh, 1.0, js);
-                let hcnt = pair_leg_count(x_row.i, x_row.j);
-                let jpf = x_row.jp as f64;
-                for &(e_orb, f_orb, pw) in &plegs[..pcnt] {
-                    let (je, jf) = (js[e_orb], js[f_orb]);
-                    let (ep, fp) = (pos[e_orb], pos[f_orb]);
-                    let pe = par[e_orb] as usize;
-                    for &(k_orb, i_orb, hw) in &hlegs[..hcnt] {
-                        let (jk_o, ji) = (js[k_orb], js[i_orb]);
-                        let p_ek = pe ^ (par[k_orb] as usize);
-                        let p_fi = p_ek ^ x_par;
-                        let ek_row = vc_slot[ep * nc + pos[k_orb]];
-                        let fi_col = vc_slot[fp * nc + pos[i_orb]];
-                        let x_lo = (je - jk_o).abs().round() as usize;
-                        let x_hi = (je + jk_o).round() as usize;
-                        let y2_base_lo =
-                            ((ji - kf).abs().max((jk_o - jpf).abs()) * 2.0).round() as usize;
-                        let y2_base_hi = ((ji + kf).min(jk_o + jpf) * 2.0).round() as usize;
-                        let xw = pw * hw;
-                        for x in x_lo..=x_hi.min(j2_max) {
-                            if !g_active[x * 2 + p_ek] {
-                                continue;
-                            }
-                            let xf = x as f64;
-                            let y2_lo = y2_base_lo.max(((jf - xf).abs() * 2.0).round() as usize);
-                            let y2_hi = y2_base_hi.min(((jf + xf) * 2.0).round() as usize);
-                            for y2 in (y2_lo..=y2_hi.min(y2_max)).step_by(2) {
-                                let cx = cx_val(
-                                    &mut cx_cache,
-                                    &mut ang,
-                                    je,
-                                    jk_o,
-                                    jf,
-                                    ji,
-                                    x_row.jp,
-                                    x_row.jh,
-                                    x,
-                                    y2,
-                                );
-                                if cx != 0.0 {
-                                    let y_idx = y2 / 2;
-                                    let xm = x_mats[(x * y_len + y_idx) * 2 + p_ek]
-                                        .get_or_insert_with(|| {
-                                            Mat::zeros(vc_len[p_ek], vc_len[p_fi])
-                                        });
-                                    xm[(ek_row, fi_col)] += xw * cx;
-                                    any_x = true;
+            let owned_x_mats: Option<Vec<Option<Mat<f64>>>>;
+            let x_mats: &[Option<Mat<f64>>] = match vp2_cache
+                .map(|cell| cell.get_or_init(|| Vp2XCache::build(cache, field_rows, k_val)))
+                .filter(|c| c.matches(cache.id, k_val, x_par))
+            {
+                Some(cached) => {
+                    owned_x_mats = None;
+                    &cached.x_mats
+                }
+                None => {
+                    let mut built: Vec<Option<Mat<f64>>> =
+                        (0..x_len * y_len * 2).map(|_| None).collect();
+                    let mut any_x = false;
+                    for x_row in &x_rows {
+                        let plegs = pair_legs(x_row.a, x_row.b, x_row.jp, x_row.w, js);
+                        let pcnt = pair_leg_count(x_row.a, x_row.b);
+                        let hlegs = pair_legs(x_row.i, x_row.j, x_row.jh, 1.0, js);
+                        let hcnt = pair_leg_count(x_row.i, x_row.j);
+                        let jpf = x_row.jp as f64;
+                        for &(e_orb, f_orb, pw) in &plegs[..pcnt] {
+                            let (je, jf) = (js[e_orb], js[f_orb]);
+                            let (ep, fp) = (pos[e_orb], pos[f_orb]);
+                            let pe = par[e_orb] as usize;
+                            for &(k_orb, i_orb, hw) in &hlegs[..hcnt] {
+                                let (jk_o, ji) = (js[k_orb], js[i_orb]);
+                                let p_ek = pe ^ (par[k_orb] as usize);
+                                let p_fi = p_ek ^ x_par;
+                                let ek_row = vc_slot[ep * nc + pos[k_orb]];
+                                let fi_col = vc_slot[fp * nc + pos[i_orb]];
+                                let x_lo = (je - jk_o).abs().round() as usize;
+                                let x_hi = (je + jk_o).round() as usize;
+                                let y2_base_lo = ((ji - kf).abs().max((jk_o - jpf).abs()) * 2.0)
+                                    .round()
+                                    as usize;
+                                let y2_base_hi = ((ji + kf).min(jk_o + jpf) * 2.0).round() as usize;
+                                let xw = pw * hw;
+                                for x in x_lo..=x_hi.min(j2_max) {
+                                    if !g_active[x * 2 + p_ek] {
+                                        continue;
+                                    }
+                                    let xf = x as f64;
+                                    let y2_lo =
+                                        y2_base_lo.max(((jf - xf).abs() * 2.0).round() as usize);
+                                    let y2_hi = y2_base_hi.min(((jf + xf) * 2.0).round() as usize);
+                                    for y2 in (y2_lo..=y2_hi.min(y2_max)).step_by(2) {
+                                        let cx = cx_val(
+                                            &mut cx_cache,
+                                            &mut ang,
+                                            je,
+                                            jk_o,
+                                            jf,
+                                            ji,
+                                            x_row.jp,
+                                            x_row.jh,
+                                            x,
+                                            y2,
+                                        );
+                                        if cx != 0.0 {
+                                            let y_idx = y2 / 2;
+                                            let xm = built[(x * y_len + y_idx) * 2 + p_ek]
+                                                .get_or_insert_with(|| {
+                                                    Mat::zeros(vc_len[p_ek], vc_len[p_fi])
+                                                });
+                                            xm[(ek_row, fi_col)] += xw * cx;
+                                            any_x = true;
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                    if !any_x {
+                        return;
+                    }
+                    owned_x_mats = Some(built);
+                    owned_x_mats.as_deref().unwrap()
                 }
-            }
-            if !any_x {
-                return;
-            }
+            };
             let mut m_left: Vec<Option<Mat<f64>>> = (0..x_len * y_len * 2).map(|_| None).collect();
             for x in 0..x_len {
                 for y_idx in 0..y_len {
                     for p_ek in 0..2 {
                         let idx = (x * y_len + y_idx) * 2 + p_ek;
                         if let (Some(gm), Some(xm)) =
-                            (g_mats[x * 2 + p_ek].as_ref(), x_mats[idx].take())
+                            (g_mats[x * 2 + p_ek].as_ref(), x_mats[idx].as_ref())
                         {
-                            m_left[idx] = Some(matmul_tr_a(gm, &xm));
+                            m_left[idx] = Some(matmul_tr_a(gm, xm));
                         }
                     }
                 }
             }
             drop(g_mats);
-            drop(x_mats);
+            drop(owned_x_mats);
             for l in &l_rows {
                 let legs = pair_legs(l.a, l.b, l.jp, l.w, js);
                 let cnt = pair_leg_count(l.a, l.b);

@@ -361,14 +361,14 @@
       "status": "pass",
       "reference": -322.0,
       "s_ref": 6.0,
-      "calc": -318.147891937709,
+      "calc": -319.9057227974911,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.85211,
-      "r": 0.642018
+      "absolute_miss": 2.09428,
+      "r": 0.349046
     },
     {
       "id": "mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978",
@@ -381,14 +381,14 @@
       "status": "pass",
       "reference": -329.0,
       "s_ref": 6.0,
-      "calc": -318.147891937709,
+      "calc": -319.9057227974911,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 10.8521,
-      "r": 1.80868
+      "absolute_miss": 9.09428,
+      "r": 1.51571
     },
     {
       "id": "mg25.hyperfine_constant.3s4s_3s1_a.he2009",
@@ -401,14 +401,14 @@
       "status": "info",
       "reference": -321.6,
       "s_ref": 1.5,
-      "calc": -318.147891937709,
+      "calc": -319.9057227974911,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.45211,
-      "r": 2.30141
+      "absolute_miss": 1.69428,
+      "r": 1.12952
     },
     {
       "id": "mg25.hyperfine_constant.3s4s_3s1_a.novero1990",
@@ -421,14 +421,14 @@
       "status": "pass",
       "reference": -322.0,
       "s_ref": 6.0,
-      "calc": -318.147891937709,
+      "calc": -319.9057227974911,
       "method": [
         "dea_eom_ccsd"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 3.85211,
-      "r": 0.642018
+      "absolute_miss": 2.09428,
+      "r": 0.349046
     },
     {
       "id": "mg26.isotope_shift.3s2_1s0-3s3p_3p1.sterr1993",

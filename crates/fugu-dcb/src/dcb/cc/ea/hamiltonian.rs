@@ -131,6 +131,12 @@ impl<'a> EaHamiltonian<'a> {
         Self::from_hbar(self.hbar.clone(), kappa)
     }
 
+    /// Precompute the four-virtual ladder matrices on the shared reference for fast repeated
+    /// Hamiltonian actions across sectors and response solves.
+    pub fn prepare_virtual_matrices(&self) {
+        self.hbar.ladders.prepare_virtual_matrices();
+    }
+
     pub(in crate::dcb::cc) fn from_hbar(hbar: Arc<RadialHBar<'a>>, kappa: i32) -> Result<Self> {
         ensure!(kappa != 0 && kappa != i32::MIN, "invalid Dirac symmetry for attachment");
         let cs = hbar.cs;
@@ -307,6 +313,86 @@ impl<'a> EaHamiltonian<'a> {
             right.push(p.pair_factor(h, jv) * (direct(p.a, p.b) + swap * direct(p.b, p.a)));
         }
         let energy = cs.orbs[val.v_idx].energy_au + val.delta_e_au;
+        self.finish_root(energy, right)
+    }
+
+    /// Solve the right and bordered-left EA-EOM-CCSD eigenproblem directly on the precomputed
+    /// coupled `1p + 2p1h` sector Hamiltonian for the quasiparticle state attached to `v_idx`.
+    ///
+    /// Uses intermediate normalization (`right[s_pos] = 1.0`, `E = (H right)[s_pos]`) with Pulay
+    /// DIIS driven directly by `self.apply(&right)`, matching [`Self::root`] from
+    /// `solve_ccsd_valence` to machine precision without unbatched scalar valence loops.
+    pub fn solve_for_orbital(&self, v_idx: usize, tol: f64, max_iters: usize) -> Result<EaRoot> {
+        let s_pos = self.singles.iter().position(|&p| p == v_idx).ok_or_else(|| {
+            anyhow::anyhow!("EA orbital {v_idx} is absent from sector kappa={}", self.kappa)
+        })?;
+        let dim = self.dimension();
+        let n1 = self.singles.len();
+        let mut right = vec![0.0; dim];
+        right[s_pos] = 1.0;
+        let mut diis = crate::dcb::all_order::DiisMixer::new(8);
+        let step_tol = tol.clamp(1e-13, 1e-12);
+        let mut energy = self.fvv[(s_pos, s_pos)];
+        let mut converged = false;
+        let mut x_old = Vec::with_capacity(dim.saturating_sub(1));
+        let mut x_new = Vec::with_capacity(dim.saturating_sub(1));
+        const GAP_MIN: f64 = 0.05;
+        for iter in 0..max_iters {
+            let ax = self.apply(&right);
+            let e_new = ax[s_pos];
+            ensure!(e_new.is_finite(), "nonfinite EA energy at orbital {v_idx}");
+            let de = if iter == 0 { f64::INFINITY } else { (e_new - energy).abs() };
+            let scale = right.iter().map(|v| v.abs()).fold(1.0, f64::max);
+            let mut res_inf = 0.0_f64;
+            let mut step_inf = de;
+            x_old.clear();
+            x_new.clear();
+            for i in 0..dim {
+                if i == s_pos {
+                    continue;
+                }
+                let r_i = ax[i] - e_new * right[i];
+                ensure!(r_i.is_finite(), "nonfinite EA residual at orbital {v_idx}");
+                res_inf = res_inf.max(r_i.abs());
+                let d_i = if i < n1 { self.fvv[(i, i)] } else { self.diagonal[i] };
+                let gap = d_i - e_new;
+                let denom = if gap.abs() < GAP_MIN {
+                    if gap >= 0.0 {
+                        GAP_MIN
+                    } else {
+                        -GAP_MIN
+                    }
+                } else {
+                    gap
+                };
+                let delta = -r_i / denom;
+                step_inf = step_inf.max(delta.abs());
+                x_old.push(right[i]);
+                x_new.push(right[i] + delta);
+            }
+            energy = e_new;
+            if dim == 1 || (iter > 0 && step_inf <= step_tol && res_inf <= step_tol * scale) {
+                converged = true;
+                break;
+            }
+            let next = diis.extrapolate(&x_old, &x_new, 0.7);
+            let mut k = 0;
+            for (i, slot) in right.iter_mut().enumerate() {
+                if i != s_pos {
+                    *slot = next[k];
+                    k += 1;
+                }
+            }
+        }
+        ensure!(
+            converged,
+            "EA orbital {v_idx} (kappa={}) DIIS did not converge in {max_iters} iterations",
+            self.kappa
+        );
+        self.finish_root(energy, right)
+    }
+
+    fn finish_root(&self, energy: f64, right: Vec<f64>) -> Result<EaRoot> {
         let residual_norm = |ax: &[f64], x: &[f64]| {
             ax.iter()
                 .zip(x)
@@ -328,19 +414,69 @@ impl<'a> EaHamiltonian<'a> {
         );
 
         let n = self.dimension();
-        let mut diag: Vec<_> = self.diagonal.iter().map(|&e| e - energy).collect();
-        diag.push(1.);
-        let mut rhs = vec![0.; n + 1];
-        rhs[n] = 1.;
-        let mut left = solver::linear(&diag, &rhs, 2e-15, |y| {
+        let r_norm = solver::norm(&right);
+        ensure!(r_norm.is_finite() && r_norm > 0.0, "zero EA right eigenvector");
+        let u: Vec<f64> = right.iter().map(|&v| v / r_norm).collect();
+        const D_MIN: f64 = 0.25;
+        let mut inv_d: Vec<f64> = self
+            .diagonal
+            .iter()
+            .map(|&e| {
+                let d = e - energy;
+                let reg = if d.abs() < D_MIN {
+                    if d >= 0.0 {
+                        D_MIN
+                    } else {
+                        -D_MIN
+                    }
+                } else {
+                    d
+                };
+                1.0 / reg
+            })
+            .collect();
+        let mut alpha: f64 = u.iter().zip(&inv_d).map(|(&ui, &id)| ui * ui * id).sum();
+        if !alpha.is_finite() || alpha.abs() < 0.1 {
+            for id in &mut inv_d {
+                *id = id.abs();
+            }
+            alpha = u.iter().zip(&inv_d).map(|(&ui, &id)| ui * ui * id).sum();
+        }
+        let pre_bordered = |z: &mut [f64]| {
+            let (zv, zb) = z.split_at_mut(n);
+            let b_val = zb[0];
+            let wa: f64 =
+                u.iter().zip(&inv_d).zip(zv.iter()).map(|((&ui, &id), &ai)| ui * id * ai).sum();
+            let mu = (wa - b_val) / alpha;
+            for ((zi, &id), &ui) in zv.iter_mut().zip(&inv_d).zip(&u) {
+                *zi = id * (*zi - mu * ui);
+            }
+            zb[0] = mu;
+        };
+        let apply_bordered = |y: &[f64]| -> Vec<f64> {
             let (v, border) = y.split_at(n);
             let mut out = self.apply_transpose(v);
-            for i in 0..n {
-                out[i] += right[i] * border[0] / scale - energy * v[i];
+            let b0 = border[0];
+            for ((oi, &ui), &vi) in out.iter_mut().zip(&u).zip(v) {
+                *oi += ui * b0 - energy * vi;
             }
-            out.push(solver::dot(&right, v) / scale);
+            out.push(solver::dot(&u, v));
             out
-        })?;
+        };
+        let mut rhs = vec![0.0; n + 1];
+        rhs[n] = 1.0;
+        let mut x0 = Vec::with_capacity(n + 1);
+        x0.extend_from_slice(&u);
+        x0.push(0.0);
+        let mut left = solver::linear_preconditioned_fast_trial(
+            &rhs,
+            Some(&x0),
+            1e-13,
+            1.0 + energy.abs(),
+            32,
+            pre_bordered,
+            apply_bordered,
+        )?;
         left.truncate(n);
         let overlap = solver::dot(&left, &right);
         ensure!(overlap.is_finite() && overlap.abs() > 1e-14, "singular EA biorthogonal overlap");
@@ -361,7 +497,7 @@ impl<'a> EaHamiltonian<'a> {
             left,
             residual,
             right_residual,
-            basis_key: h.key,
+            basis_key: self.hbar.key,
             kappa: self.kappa,
         })
     }

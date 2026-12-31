@@ -1,4 +1,4 @@
-288 judged: 193 pass, 94 fail, 1 no answer. 34 shown for information. 246 not yet mapped.
+288 judged: 194 pass, 94 fail, 0 no answer. 34 shown for information. 246 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -129,73 +129,73 @@ N = 44, median r = 2.37686, within 1: 12 (27.3%), within 3: 25 (56.8%), within 1
 
 ## hyperfine_constant
 
-N = 8, median r = 177.204, within 1: 1, within 3: 1, within 10: 2.
+N = 8, median r = 146.529, within 1: 1, within 3: 1, within 10: 2.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0613379 | 0 | 0 | 0 | 5 | 3 | — |
+| hyperfine_constant | rel 0.0521312 | 0 | 0 | 0 | 5 | 3 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000 | -3.334 MHz | 0.0250000 | -4.85357 | -1.51957 | 60.7828 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_1p1_a.kluge1974 | -3.4 MHz | 0.400000 | -4.85357 | -1.45357 | 3.63392 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_3p1_a | -260.084 MHz | 0.00200000 | -243.628 | 16.4559 | 8227.94 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_3p1_b | -35.658 MHz | 0.00600000 | -33.8962 | 1.76175 | 293.626 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_3p2_a | -212.765 MHz | 0.00100000 | -200.126 | 12.6392 | 12639.2 | fail |  |  |
-| sr87.hyperfine_constant.5s5p_3p2_b | 67.215 MHz | 0.0150000 | 66.5245 | -0.690501 | 46.0334 | fail |  |  |
-| sr87.hyperfine_constant.5s6s_3s1_a | -542 MHz | 0.100000 | -512.367 | 29.6327 | 296.327 | fail |  |  |
-| sr87.hyperfine_constant.5s6s_3s1_b | -0.1 MHz | 0.500000 | 0.000824826 | 0.100825 | 0.201650 | pass |  |  |
+| sr87.hyperfine_constant.5s5p_1p1_a.bushaw2000 | -3.334 MHz | 0.0250000 | -4.70548 | -1.37148 | 54.8590 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_1p1_a.kluge1974 | -3.4 MHz | 0.400000 | -4.70548 | -1.30548 | 3.26369 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_3p1_a | -260.084 MHz | 0.00200000 | -245.903 | 14.1810 | 7090.51 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_3p1_b | -35.658 MHz | 0.00600000 | -33.8845 | 1.77355 | 295.591 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_3p2_a | -212.765 MHz | 0.00100000 | -202.242 | 10.5231 | 10523.1 | fail |  |  |
+| sr87.hyperfine_constant.5s5p_3p2_b | 67.215 MHz | 0.0150000 | 66.4694 | -0.745640 | 49.7094 | fail |  |  |
+| sr87.hyperfine_constant.5s6s_3s1_a | -542 MHz | 0.100000 | -518.180 | 23.8198 | 238.198 | fail |  |  |
+| sr87.hyperfine_constant.5s6s_3s1_b | -0.1 MHz | 0.500000 | 0.000840153 | 0.100840 | 0.201680 | pass |  |  |
 
 ## isotope_shift
 
-N = 38, median r = 4.57816, within 1: 8 (21.1%), within 3: 17 (44.7%), within 10: 23 (60.5%).
+N = 39, median r = 4.52128, within 1: 8 (20.5%), within 3: 18 (46.2%), within 10: 24 (61.5%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 5.31735 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 6.13930 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026 | -387 MHz | 6.00000 | n/a | n/a | n/a | no_answer |  |  |
-| sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026 | -172 MHz | 16.0000 | n/a | n/a | n/a | info |  |  |
-| sr84.isotope_shift.5s2_1s0-5s5p_1p1 | -275 MHz | 3.00000 | -271.108 | 3.89228 | 1.29743 | pass |  |  |
-| sr84.isotope_shift.5s2_1s0-5s5p_3p0 | -349.656 MHz | 0.0100000 | -349.324 | 0.332429 | 33.2429 | fail |  |  |
-| sr84.isotope_shift.5s2_1s0-5s5p_3p1 | -351.496 MHz | 0.00500000 | -351.848 | -0.351785 | 70.3571 | fail |  |  |
-| sr84.isotope_shift.5s4d_1d2-5s8p_1p1 | -344.8 MHz | 6.60000 | -340.966 | 3.83428 | 0.580952 | pass |  |  |
-| sr84.isotope_shift.5s5p_3p0-5s6d_3d1 | 91.052 MHz | 0.0350000 | 118.973 | 27.9210 | 797.744 | fail |  |  |
-| sr84.isotope_shift.5s5p_3p2-5s4d_3d2 | 600 MHz | 50.0000 | 572.906 | -27.0941 | 0.541881 | pass |  |  |
-| sr84.isotope_shift.5s5p_3p2-5s5d_3d1 | 94 MHz | 0.200000 | 87.8611 | -6.13891 | 30.6945 | fail |  |  |
-| sr84.isotope_shift.5s5p_3p2-5s5d_3d2 | 92.8 MHz | 0.200000 | 102.825 | 10.0251 | 50.1256 | fail |  |  |
-| sr84.isotope_shift.5s5p_3p2-5s5d_3d3 | 91.6 MHz | 0.200000 | 91.9404 | 0.340417 | 1.70209 | pass |  |  |
-| sr84.isotope_shift.5s5p_3p2-5s6d_3d1 | 77 MHz | 10.0000 | 31.7874 | -45.2126 | 4.52126 | fail |  |  |
-| sr84.isotope_shift.5s5p_3p2-5s6d_3d2 | 81 MHz | 2.00000 | 103.940 | 22.9397 | 11.4699 | fail |  |  |
-| sr84.isotope_shift.5s5p_3p2-5s6d_3d3 | 85 MHz | 10.0000 | 55.5729 | -29.4271 | 2.94271 | pass |  |  |
-| sr86.isotope_shift.5s2_1s0-5s5p_1p1 | -126 MHz | 2.00000 | -127.573 | -1.57290 | 0.786448 | pass |  |  |
-| sr86.isotope_shift.5s2_1s0-5s5p_3p0 | -162.939 MHz | 0.0110000 | -163.073 | -0.134401 | 12.2183 | fail |  |  |
-| sr86.isotope_shift.5s2_1s0-5s5p_3p1 | -163.8174 MHz | 0.000200000 | -163.676 | 0.141697 | 708.483 | fail |  |  |
+| sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026 | -387 MHz | 6.00000 | -375.315 | 11.6850 | 1.94751 | pass |  |  |
+| sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026 | -172 MHz | 16.0000 | -171.572 | 0.428362 | 0.0267726 | info |  |  |
+| sr84.isotope_shift.5s2_1s0-5s5p_1p1 | -275 MHz | 3.00000 | -271.108 | 3.89184 | 1.29728 | pass |  |  |
+| sr84.isotope_shift.5s2_1s0-5s5p_3p0 | -349.656 MHz | 0.0100000 | -349.324 | 0.331780 | 33.1780 | fail |  |  |
+| sr84.isotope_shift.5s2_1s0-5s5p_3p1 | -351.496 MHz | 0.00500000 | -351.849 | -0.352692 | 70.5385 | fail |  |  |
+| sr84.isotope_shift.5s4d_1d2-5s8p_1p1 | -344.8 MHz | 6.60000 | -340.966 | 3.83431 | 0.580956 | pass |  |  |
+| sr84.isotope_shift.5s5p_3p0-5s6d_3d1 | 91.052 MHz | 0.0350000 | 118.973 | 27.9211 | 797.744 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s4d_3d2 | 600 MHz | 50.0000 | 572.907 | -27.0934 | 0.541868 | pass |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s5d_3d1 | 94 MHz | 0.200000 | 87.8607 | -6.13930 | 30.6965 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s5d_3d2 | 92.8 MHz | 0.200000 | 102.825 | 10.0253 | 50.1265 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s5d_3d3 | 91.6 MHz | 0.200000 | 91.9403 | 0.340302 | 1.70151 | pass |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s6d_3d1 | 77 MHz | 10.0000 | 31.7872 | -45.2128 | 4.52128 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s6d_3d2 | 81 MHz | 2.00000 | 103.940 | 22.9399 | 11.4699 | fail |  |  |
+| sr84.isotope_shift.5s5p_3p2-5s6d_3d3 | 85 MHz | 10.0000 | 55.5720 | -29.4280 | 2.94280 | pass |  |  |
+| sr86.isotope_shift.5s2_1s0-5s5p_1p1 | -126 MHz | 2.00000 | -127.573 | -1.57272 | 0.786358 | pass |  |  |
+| sr86.isotope_shift.5s2_1s0-5s5p_3p0 | -162.939 MHz | 0.0110000 | -163.073 | -0.134138 | 12.1944 | fail |  |  |
+| sr86.isotope_shift.5s2_1s0-5s5p_3p1 | -163.8174 MHz | 0.000200000 | -163.675 | 0.142061 | 710.303 | fail |  |  |
 | sr86.isotope_shift.5s4d_1d2-5s8p_1p1 | -167 MHz | 6.60000 | -168.549 | -1.54946 | 0.234767 | pass |  |  |
-| sr86.isotope_shift.5s5p_3p0-5s6d_3d1 | 54.6 MHz | 0.0330000 | 43.3167 | -11.2833 | 341.918 | fail |  |  |
-| sr86.isotope_shift.5s5p_3p2-5s4d_3d2 | 270 MHz | 40.0000 | 280.949 | 10.9489 | 0.273723 | pass |  |  |
-| sr86.isotope_shift.5s5p_3p2-5s5d_3d1 | 48.8 MHz | 0.200000 | 51.2808 | 2.48077 | 12.4039 | fail |  |  |
-| sr86.isotope_shift.5s5p_3p2-5s5d_3d2 | 47.5 MHz | 0.200000 | 43.4488 | -4.05123 | 20.2561 | fail |  |  |
-| sr86.isotope_shift.5s5p_3p2-5s5d_3d3 | 46.6 MHz | 0.200000 | 46.4624 | -0.137565 | 0.687823 | pass |  |  |
+| sr86.isotope_shift.5s5p_3p0-5s6d_3d1 | 54.6 MHz | 0.0330000 | 43.3168 | -11.2832 | 341.917 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s4d_3d2 | 270 MHz | 40.0000 | 280.949 | 10.9486 | 0.273715 | pass |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s5d_3d1 | 48.8 MHz | 0.200000 | 51.2809 | 2.48092 | 12.4046 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s5d_3d2 | 47.5 MHz | 0.200000 | 43.4487 | -4.05128 | 20.2564 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s5d_3d3 | 46.6 MHz | 0.200000 | 46.4625 | -0.137519 | 0.687597 | pass |  |  |
 | sr86.isotope_shift.5s5p_3p2-5s6d_3d1 | 30 MHz | 10.0000 | 48.2707 | 18.2707 | 1.82707 | pass |  |  |
-| sr86.isotope_shift.5s5p_3p2-5s6d_3d2 | 49 MHz | 2.00000 | 39.7299 | -9.27012 | 4.63506 | fail |  |  |
-| sr86.isotope_shift.5s5p_3p2-5s6d_3d3 | 41 MHz | 10.0000 | 52.8917 | 11.8917 | 1.18917 | pass |  |  |
-| sr87.isotope_shift.5s2_1s0-5s5p_1p1 | -47 MHz | 2.00000 | -42.5042 | 4.49580 | 2.24790 | pass |  |  |
-| sr87.isotope_shift.5s2_1s0-5s5p_3p0 | -62.188134004 MHz | 1.00000e-8 | -61.8005 | 0.387638 | 3.87638e7 | fail |  |  |
-| sr87.isotope_shift.5s2_1s0-5s5p_3p1 | -62.186 MHz | 0.0120000 | -62.5871 | -0.401095 | 33.4246 | fail |  |  |
-| sr87.isotope_shift.5s4d_1d2-5s8p_1p1 | -83.5 MHz | 16.4000 | -79.0712 | 4.42880 | 0.270049 | pass |  |  |
-| sr87.isotope_shift.5s5p_3p0-5s6s_3s1 | 7.29 MHz | 0.300000 | 6.55268 | -0.737318 | 2.45773 | pass |  |  |
-| sr87.isotope_shift.5s5p_3p1-5s6s_3s1 | 7.29 MHz | 0.300000 | 6.63549 | -0.654510 | 2.18170 | pass |  |  |
-| sr87.isotope_shift.5s5p_3p2-5s4d_3d2 | 110 MHz | 30.0000 | 78.7049 | -31.2951 | 1.04317 | pass |  |  |
-| sr87.isotope_shift.5s5p_3p2-5s5d_3d1 | 38 MHz | 2.00000 | 30.9093 | -7.09074 | 3.54537 | fail |  |  |
-| sr87.isotope_shift.5s5p_3p2-5s5d_3d2 | 17 MHz | 2.00000 | 28.5796 | 11.5796 | 5.78981 | fail |  |  |
-| sr87.isotope_shift.5s5p_3p2-5s5d_3d3 | 27 MHz | 2.00000 | 27.3932 | 0.393200 | 0.196600 | pass |  |  |
-| sr87.isotope_shift.5s5p_3p2-5s6d_3d1 | 18 MHz | 2.00000 | 50.1568 | 32.1568 | 16.0784 | fail |  |  |
-| sr87.isotope_shift.5s5p_3p2-5s6d_3d2 | 20 MHz | 5.00000 | 46.4967 | 26.4967 | 5.29934 | fail |  |  |
-| sr87.isotope_shift.5s5p_3p2-5s6d_3d3 | 53 MHz | 5.00000 | 19.0102 | -33.9898 | 6.79797 | fail |  |  |
-| sr87.isotope_shift.5s5p_3p2-5s6s_3s1 | 8 MHz | 0.300000 | 40.2538 | 32.2538 | 107.513 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s6d_3d2 | 49 MHz | 2.00000 | 39.7299 | -9.27011 | 4.63506 | fail |  |  |
+| sr86.isotope_shift.5s5p_3p2-5s6d_3d3 | 41 MHz | 10.0000 | 52.8920 | 11.8920 | 1.18920 | pass |  |  |
+| sr87.isotope_shift.5s2_1s0-5s5p_1p1 | -47 MHz | 2.00000 | -42.5048 | 4.49516 | 2.24758 | pass |  |  |
+| sr87.isotope_shift.5s2_1s0-5s5p_3p0 | -62.188134004 MHz | 1.00000e-8 | -61.8013 | 0.386870 | 3.86870e7 | fail |  |  |
+| sr87.isotope_shift.5s2_1s0-5s5p_3p1 | -62.186 MHz | 0.0120000 | -62.5881 | -0.402078 | 33.5065 | fail |  |  |
+| sr87.isotope_shift.5s4d_1d2-5s8p_1p1 | -83.5 MHz | 16.4000 | -79.0713 | 4.42870 | 0.270042 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p0-5s6s_3s1 | 7.29 MHz | 0.300000 | 6.55222 | -0.737780 | 2.45927 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p1-5s6s_3s1 | 7.29 MHz | 0.300000 | 6.63600 | -0.654004 | 2.18001 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s4d_3d2 | 110 MHz | 30.0000 | 78.7067 | -31.2933 | 1.04311 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s5d_3d1 | 38 MHz | 2.00000 | 30.9090 | -7.09096 | 3.54548 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s5d_3d2 | 17 MHz | 2.00000 | 28.5795 | 11.5795 | 5.78973 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s5d_3d3 | 27 MHz | 2.00000 | 27.3931 | 0.393057 | 0.196529 | pass |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s6d_3d1 | 18 MHz | 2.00000 | 50.1558 | 32.1558 | 16.0779 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s6d_3d2 | 20 MHz | 5.00000 | 46.4960 | 26.4960 | 5.29920 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s6d_3d3 | 53 MHz | 5.00000 | 19.0102 | -33.9898 | 6.79796 | fail |  |  |
+| sr87.isotope_shift.5s5p_3p2-5s6s_3s1 | 8 MHz | 0.300000 | 40.2528 | 32.2528 | 107.509 | fail |  |  |
 
 ## level_energy
 
@@ -534,9 +534,9 @@ N = 20, median r = 1.66698, within 1: 7 (35.0%), within 3: 13 (65.0%), within 10
 | branching_ratio | 4 | 4 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | c6 | 2 | 1 | 0 |  | rel 0.00355315 | 0 | 0 | 1 | 0 | 0 | — |
 | decay_rate | 70 | 51 | 12 |  | rel 0.396920 | 0 | 0 | 0 | 11 | 34 | — |
-| hyperfine_constant | 30 | 8 | 0 | 14 rows | rel 0.0613379 | 0 | 0 | 0 | 5 | 3 | — |
+| hyperfine_constant | 30 | 8 | 0 | 14 rows | rel 0.0521312 | 0 | 0 | 0 | 5 | 3 | — |
 | ionization_energy | 3 | 2 | 1 |  | rel 2.39997e-6 | 0 | 1 | 0 | 0 | 0 | — |
-| isotope_shift | 44 | 40 | 0 | 1 row | abs 5.31735 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 44 | 40 | 0 | 1 row | abs 6.13930 MHz | — | — | — | — | — | 0 |
 | level_energy | 233 | 99 | 0 |  | rel 1.13200e-8 | 99 | 0 | 0 | 0 | 0 | — |
 | lifetime | 41 | 14 | 4 | 18 rows | rel 0.0120556 | 0 | 0 | 5 | 2 | 4 | — |
 | magic_wavelength | 11 | 1 | 10 |  | rel 0.00115402 | 0 | 1 | 2 | 0 | 0 | — |
@@ -650,6 +650,4 @@ Unmapped quantities: 58. Unmapped measured rows: 261.
 
 ## No answer reasons
 
-- `sr.isotope_shift.core_5s1_2-5p1_2_84-88.odahara2026`. Error: retained rows do not determine the shift of Sr+ core 5s1/2 nl to Sr+ core 5p1/2 nl for isotopes 88 and 84
-- `sr.isotope_shift.core_5s1_2-5p1_2_86-88.odahara2026`. Error: retained rows do not determine the shift of Sr+ core 5s1/2 nl to Sr+ core 5p1/2 nl for isotopes 88 and 86
 - `sr88.branching_ratio.5s2_1s0-5s5p_3p2`. no matching element at "top_channels[final_state=5_1S0].rate_s_inv"

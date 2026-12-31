@@ -85,3 +85,22 @@ median error `1.918%`; EA `66 → 87` pass, `6.759% → 2.921%`; `hyperfine_cons
 - **86 open misses grew >10%:** dominated by the `l_max=(2,3)` two-point `(l+1/2)^{-3}` CBS
   overshoot on `Ca+ 3d` (`4s–3d` error `3.12% → 13.94%`, even though all `Ca+` E1/E2 matrix
   elements and branching ratios improved sharply) and `Cs 6s` ionization energy (`0.31% → 0.58%`).
+
+### Magnetic HFS operator refresh note (2026-12-30)
+
+Upgrading the EA/DEA `M1` hyperfine operator in `dcb --cc` uniformly from `UniformBall` without
+magnetic-loop radiative QED to `SingleParticleShell` Bohr-Weisskopf magnetization plus the 4c Pauli
+anomalous magnetic moment (`a_e`) and exact finite-source magnetic-loop Uehling vacuum polarization
+(`add_radiative_m1_hfs_on_orbs`) — while keeping electronic FNO basis selection nuclear-spin-invariant
+(`0` changed reported scores or statuses across all 294 non-hyperfine rows; `205/294` raw non-HFS
+calculations shifted by `< 5.2e-10` relative from tighter `EaHamiltonian::solve_for_orbital`
+convergence) — moves **122 of 148 changed HFS rows (82.4%)** closer to experiment and lowers the
+median relative error (`hyperfine_constant`: `5.229% → 5.192%`; combined HFS constants + splittings:
+`5.248% → 5.223%`).
+Documented trade-offs at the default `--n-virt 5` basis:
+
+- **1 lost narrow-σ pass:** `li7.hyperfine_constant.2p3_2.a.carlsson1989.via_allegrini2022`
+  (`-3.318 → -3.332 MHz` vs `-3.08 ± 0.08 MHz`, `2.97σ → 3.15σ`), moving overall `3σ` passes
+  `129/490 → 128/490`.
+- **6 open misses grew >10%:** `7Li 2P1/2` (`46.136 → 46.169 MHz` vs `~45.94–46.01 MHz`, `+0.034 MHz`
+  from the `+a_e / 2` Pauli anomalous-moment term).
