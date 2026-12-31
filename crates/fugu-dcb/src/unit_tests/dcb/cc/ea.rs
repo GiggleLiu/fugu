@@ -225,3 +225,133 @@ fn test_ea_core_field_response_matches_adjoint_response() {
         }
     }
 }
+
+#[test]
+fn test_relaxed_moments_batch_matches_individual() {
+    use crate::dcb::all_order::{solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig};
+    use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
+    use crate::dcb::hyperfine::{
+        reduced_e2_hfs_matrix, reduced_m1_matrix, NuclearMagnetizationModel,
+        NuclearQuadrupoleModel, UniformBall,
+    };
+
+    let mut dcb = DcbConfig::coulomb_only(11, Some(23), 1);
+    dcb.l_max = 1;
+    dcb.n_spans = 10;
+    dcb.r_max = 22.0;
+    dcb.order_k = 5;
+    dcb.n_gauss = 7;
+    let df = DiracFockAtom::solve(dcb);
+    let lcc = LccsdConfig {
+        l_max: 1,
+        k_max: 2,
+        n_virt_per_kappa: 3,
+        core_min_energy_au: Some(-5.0),
+        tol: 1e-11,
+        max_iters: 120,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &lcc);
+    let cc = solve_ccsd_core(&cs, &lcc);
+
+    let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+    let kappas = [-1, 1, -2];
+    let sectors: Vec<_> = kappas.iter().map(|&k| base.with_symmetry(k).unwrap()).collect();
+    let roots: Vec<_> = kappas
+        .iter()
+        .zip(&sectors)
+        .map(|(&k, sec)| {
+            let v_idx = cs.lowest_valence_idx(k).unwrap();
+            let val = solve_ccsd_valence(&cs, &cc, v_idx, &lcc);
+            sec.root(&val).unwrap()
+        })
+        .collect();
+    let states: Vec<_> = sectors.iter().zip(&roots).collect();
+
+    let m1_pt = reduced_m1_matrix(&df, &cs, NuclearMagnetizationModel::Point);
+    let m1_ball = reduced_m1_matrix(&df, &cs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let e2 = reduced_e2_hfs_matrix(&df, &cs, NuclearQuadrupoleModel::Point);
+
+    let (r1, r2) = base.relaxed_moments_batch(&states, &[&m1_pt, &m1_ball], &[&e2]).unwrap();
+    for (si, &(sec, root)) in states.iter().enumerate() {
+        let ref_pt = sec.relaxed_m1(root, &m1_pt).unwrap().relaxed;
+        let ref_ball = sec.relaxed_m1(root, &m1_ball).unwrap().relaxed;
+        let ref_e2 = sec.relaxed_e2(root, &e2).unwrap().relaxed;
+        assert!(
+            (r1[0][si] - ref_pt).abs() < 1e-12 * ref_pt.abs().max(1.0),
+            "batch m1_pt mismatch at state {si}: {} vs {ref_pt}",
+            r1[0][si]
+        );
+        assert!(
+            (r1[1][si] - ref_ball).abs() < 1e-12 * ref_ball.abs().max(1.0),
+            "batch m1_ball mismatch at state {si}: {} vs {ref_ball}",
+            r1[1][si]
+        );
+        assert!(
+            (r2[0][si] - ref_e2).abs() < 1e-12 * ref_e2.abs().max(1.0),
+            "batch e2 mismatch at state {si}: {} vs {ref_e2}",
+            r2[0][si]
+        );
+    }
+}
+
+#[test]
+fn test_solve_for_orbital_matches_ccsd_valence_root() {
+    use crate::dcb::all_order::{solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig};
+    use crate::dcb::dirac_fock::{DcbConfig, DiracFockAtom};
+
+    for (z, a) in [(3u32, 7u32), (11u32, 23u32)] {
+        let mut dcb = DcbConfig::coulomb_only(z, Some(a), 1);
+        dcb.l_max = 1;
+        dcb.n_spans = 10;
+        dcb.r_max = 22.0;
+        dcb.order_k = 5;
+        dcb.n_gauss = 7;
+        let df = DiracFockAtom::solve(dcb);
+        assert!(df.scf_converged);
+        let lcc = LccsdConfig {
+            l_max: 1,
+            k_max: 2,
+            n_virt_per_kappa: 3,
+            core_min_energy_au: if z == 11 { Some(-5.0) } else { None },
+            tol: 1e-11,
+            max_iters: 120,
+            ..Default::default()
+        };
+        let cs = CoulombSpace::build(&df, &lcc);
+        let cc = solve_ccsd_core(&cs, &lcc);
+        assert!(cc.is_converged());
+
+        let base = EaHamiltonian::new(&cs, &cc, -1).unwrap();
+        base.prepare_virtual_matrices();
+        for kap in [-1, 1, -2] {
+            let sec = base.with_symmetry(kap).unwrap();
+            for ord in [0usize, 1usize] {
+                let v_idx = cs.virt_by_kap[&kap][ord];
+                let val = solve_ccsd_valence(&cs, &cc, v_idx, &lcc);
+                let r_val = sec.root(&val).unwrap();
+                let r_fast = sec.solve_for_orbital(v_idx, lcc.tol, lcc.max_iters).unwrap();
+                assert!(
+                    (r_fast.energy - r_val.energy).abs() < 1e-11,
+                    "Z={z} kap={kap} ord={ord} energy mismatch: {} vs {}",
+                    r_fast.energy,
+                    r_val.energy
+                );
+                let dr = r_fast
+                    .right
+                    .iter()
+                    .zip(&r_val.right)
+                    .map(|(x, y)| (x - y).abs())
+                    .fold(0.0_f64, f64::max);
+                let dl = r_fast
+                    .left
+                    .iter()
+                    .zip(&r_val.left)
+                    .map(|(x, y)| (x - y).abs())
+                    .fold(0.0_f64, f64::max);
+                assert!(dr < 1e-10, "Z={z} kap={kap} ord={ord} right mismatch: {dr:e}");
+                assert!(dl < 1e-10, "Z={z} kap={kap} ord={ord} left mismatch: {dl:e}");
+            }
+        }
+    }
+}

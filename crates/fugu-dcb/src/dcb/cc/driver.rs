@@ -39,7 +39,8 @@ use crate::dcb::fno::{
     CoreHoleMp2CbsRemainder, FnoConfig,
 };
 use crate::dcb::hyperfine::{
-    a_mhz, b_mhz, orbital_box_edge_weight, reduced_e2_hfs_on_orbs, reduced_m1_on_orbs, UniformBall,
+    a_mhz, add_radiative_m1_hfs_on_orbs, b_mhz, orbital_box_edge_weight, reduced_e2_hfs_on_orbs,
+    reduced_m1_on_orbs, NuclearMagnetizationModel, SingleParticleShell, UniformBall,
 };
 use crate::dcb::ip_ccsd::IpHoleSelfEnergy;
 use crate::dcb::multipole::{
@@ -719,9 +720,9 @@ pub fn compute_cc_properties_cached(cfg: &CcConfig, cache_dir: Option<&Path>) ->
     // One-valence EA uses protected response FNOs with the partial-wave pyramid;
     // two-valence DEA uses multiplet-weighted valence FNOs; closed-shell EE uses core-only FNOs.
     let version = match cc_sector(cfg)? {
-        CcSectorKind::ClosedShellEe => 9,
-        CcSectorKind::TwoValenceDea => 16,
-        CcSectorKind::OneValenceEa => 18,
+        CcSectorKind::ClosedShellEe => 10,
+        CcSectorKind::TwoValenceDea => 17,
+        CcSectorKind::OneValenceEa => 20,
     };
     let prefix = format!("cc_report_v{version}_z{}_q{}", cfg.z, cfg.ion_charge);
     let recoil_mass_amu = (cfg.recoil != RecoilMode::None)
@@ -825,6 +826,24 @@ fn cc_sector(cfg: &CcConfig) -> Result<CcSectorKind> {
         return Ok(CcSectorKind::TwoValenceDea);
     }
     Ok(if electrons % 2 == 1 { CcSectorKind::OneValenceEa } else { CcSectorKind::ClosedShellEe })
+}
+
+fn resolved_magnetization_model(df: &DiracFockAtom, cfg: &CcConfig) -> NuclearMagnetizationModel {
+    if let Some(nm) = &cfg.nuclear_moments {
+        let mass_a =
+            cfg.mass_number.unwrap_or_else(|| crate::dcb::nucleus::default_mass_number(cfg.z));
+        if let Some(rec) = crate::nuclear_data::NuclearData::get(cfg.z, mass_a) {
+            return SingleParticleShell::from_nuclear_data(
+                &df.cfg.nuclear,
+                cfg.z,
+                mass_a,
+                nm.spin_i,
+                &rec.parity,
+                nm.mu_nm,
+            );
+        }
+    }
+    UniformBall::from_nuclear_model(&df.cfg.nuclear)
 }
 
 /// Shared protected-response FNO configuration for one-valence EA calculations.
@@ -1562,7 +1581,8 @@ fn compute_cc_properties_inner(
         limits.check("cc_reference")?;
         let mut report = init_cc_report(cfg, &df, &cs_big, &cc_big, sector_kind, setup_time_s);
         let solve_start = Instant::now();
-        let ops_big = Operators::new(&df, &cs_big);
+        let mag_model = resolved_magnetization_model(&df, cfg);
+        let ops_big = Operators::new(&df, &cs_big, mag_model);
         ea_properties_ccsd(
             &big_cfg,
             &df,
@@ -1597,7 +1617,7 @@ fn compute_cc_properties_inner(
             ..cfg.clone()
         };
         let act_sdt_cfg = CcConfig { include_triples: true, ..act_sd_cfg.clone() };
-        let ops_act = Operators::new(&df, &cs_act);
+        let ops_act = Operators::new(&df, &cs_act, mag_model);
         let mut act_sd_report =
             init_cc_report(&act_sd_cfg, &df, &cs_act, &cc_act, sector_kind, 0.0);
         let mut act_sdt_report =
@@ -1643,7 +1663,8 @@ fn compute_cc_properties_inner(
     limits.check("cc_reference")?;
     let mut report = init_cc_report(cfg, &df, &cs, &cc, sector_kind, setup_time_s);
     let solve_start = Instant::now();
-    let operators = Operators::new(&df, &cs);
+    let mag_model = resolved_magnetization_model(&df, cfg);
+    let operators = Operators::new(&df, &cs, mag_model);
     match sector_kind {
         CcSectorKind::OneValenceEa => {
             ea_properties(cfg, &df, &cs, &cc, &solver_cfg, &operators, limits, &mut report)?;
@@ -1685,11 +1706,28 @@ struct Operators {
 }
 
 impl Operators {
-    fn new(df: &DiracFockAtom, cs: &CoulombSpace) -> Self {
-        Self::on_orbs(df, &cs.orbs)
+    fn new(df: &DiracFockAtom, cs: &CoulombSpace, mag_model: NuclearMagnetizationModel) -> Self {
+        Self::on_orbs(df, &cs.orbs, mag_model)
     }
 
-    fn on_orbs(df: &DiracFockAtom, orbs: &[ActiveOrb]) -> Self {
+    fn on_orbs(
+        df: &DiracFockAtom,
+        orbs: &[ActiveOrb],
+        mag_model: NuclearMagnetizationModel,
+    ) -> Self {
+        let mut hfs_m1 = reduced_m1_on_orbs(df, orbs, mag_model);
+        if !matches!(mag_model, NuclearMagnetizationModel::Point)
+            && (df.cfg.qed.magnetic || df.cfg.qed.uehling)
+        {
+            add_radiative_m1_hfs_on_orbs(
+                df,
+                orbs,
+                mag_model,
+                df.cfg.qed.magnetic,
+                df.cfg.qed.uehling,
+                &mut hfs_m1,
+            );
+        }
         Self {
             m1: if df.cfg.qed.any_enabled() {
                 reduced_magnetic_dipole_with_qed_on_orbs(df, orbs)
@@ -1697,7 +1735,7 @@ impl Operators {
                 reduced_magnetic_dipole_on_orbs(df, orbs)
             },
             e2: reduced_e2_on_orbs(df, orbs),
-            hfs_m1: reduced_m1_on_orbs(df, orbs, UniformBall::from_nuclear_model(&df.cfg.nuclear)),
+            hfs_m1,
             hfs_e2: reduced_e2_hfs_on_orbs(
                 df,
                 orbs,
@@ -1896,6 +1934,9 @@ fn ea_root(
     i: usize,
     solver_cfg: &LccsdConfig,
 ) -> Result<EaRoot> {
+    if let Ok(root) = sector.solve_for_orbital(i, solver_cfg.tol, solver_cfg.max_iters) {
+        return Ok(root);
+    }
     let cs = sector.hbar.cs;
     let kappa = cs.orbs[i].kappa;
     let val = solve_ccsd_valence(cs, cc, i, solver_cfg);
@@ -3045,7 +3086,9 @@ fn dea_properties(
         dea_t_prev = Some(now);
     }
     let cbs_rem_arc = cbs_rem.cloned().map(Arc::new);
-    let cbs_ops = cbs_rem_arc.as_deref().map(|r| Operators::on_orbs(df, &r.cbs_2h1p.orbs));
+    let cbs_ops = cbs_rem_arc
+        .as_deref()
+        .map(|r| Operators::on_orbs(df, &r.cbs_2h1p.orbs, resolved_magnetization_model(df, cfg)));
     let radiation = ops.radiation(cs);
     type DeaSectorGroup<'a> =
         (DeaHamiltonian<'a>, Vec<super::dea::DeaRoot>, Vec<f64>, Vec<CcStateReport>);

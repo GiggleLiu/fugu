@@ -21,6 +21,9 @@ mod operator;
 pub use super::triples::EaTriples;
 pub use hamiltonian::{EaHamiltonian, EaRightRoot, EaRoot};
 pub use operator::{EaRankOne, EaTensor};
+
+/// Batched `(rank1_relaxed, rank2_relaxed)` moments indexed as `[op_idx][state_idx]`.
+pub type RelaxedMomentBatch = (Vec<Vec<f64>>, Vec<Vec<f64>>);
 pub(in crate::dcb::cc) mod field_products;
 mod ham_products;
 mod panels;
@@ -202,6 +205,7 @@ pub(super) fn ea_moment_gradient(
 pub(super) struct EaCoreFieldResponse {
     rank: usize,
     x: Vec<f64>,
+    pre_x_rows: CoreFieldRows,
 }
 
 impl EaCoreFieldResponse {
@@ -240,7 +244,8 @@ impl EaCoreFieldResponse {
             residual <= (20.0 * tol).max(2e-12) * scale,
             "EA core-field residual {residual:e} Ha"
         );
-        Ok(Self { rank: sector.basis.k, x })
+        let pre_x_rows = CoreFieldRows::new(sector, &x);
+        Ok(Self { rank: sector.basis.k, x, pre_x_rows })
     }
 
     pub(super) fn response(&self) -> &[f64] {
@@ -296,22 +301,35 @@ impl EaCoreFieldResponse {
             let scale = 1.0 - rel.norm_3;
             let bra_eff: Vec<f64> =
                 root.left.iter().zip(&rel.delta_l).map(|(&l, &dl)| scale * l + dl).collect();
-            let d_r = ham_products::EaHProduct::with_rows(
+            let d_r = ham_products::EaHProduct::apply_drive_direct(
                 state,
                 sector,
                 state,
                 &root.right,
+                &self.x,
+                Some(&self.pre_x_rows),
                 vertices.clone(),
-            )
-            .apply_drive(&self.x);
-            let d_dr =
-                ham_products::EaHProduct::with_rows(state, sector, state, &rel.delta_r, vertices)
-                    .apply_drive(&self.x);
+            );
+            let d_dr = ham_products::EaHProduct::apply_drive_direct(
+                state,
+                sector,
+                state,
+                &rel.delta_r,
+                &self.x,
+                Some(&self.pre_x_rows),
+                vertices,
+            );
             solver::dot(&bra_eff, &d_r) + solver::dot(&root.left, &d_dr)
         } else {
-            let drive =
-                ham_products::EaHProduct::with_rows(state, sector, state, &root.right, vertices)
-                    .apply_drive(&self.x);
+            let drive = ham_products::EaHProduct::apply_drive_direct(
+                state,
+                sector,
+                state,
+                &root.right,
+                &self.x,
+                Some(&self.pre_x_rows),
+                vertices,
+            );
             solver::dot(&root.left, &drive)
         };
         Ok((fixed, direct + relax / factor))
@@ -437,6 +455,105 @@ impl EaHamiltonian<'_> {
             EaMomentResponse::new_from_basis(self, root, &sector, &scalar_basis, vertices)?;
         let (fixed, relaxed) = response.evaluate(reduced)?;
         Ok(EaMoment { fixed, relaxed, gradient: response.gradient, z: response.z })
+    }
+
+    /// Batch-evaluate relaxed diagonal Hellmann-Feynman moments across multiple EA states
+    /// and multiple even-parity rank-1 and rank-2 operators sharing one core-field Krylov
+    /// subspace per rank, one `EaHRows` contraction cache, and cached sparse `X_2` rows.
+    ///
+    /// Returns `(rank1_relaxed, rank2_relaxed)` indexed as `[op_idx][state_idx]`.
+    /// Symmetry-forbidden state/rank pairs evaluate to `0.0`.
+    pub fn relaxed_moments_batch(
+        &self,
+        states: &[(&EaHamiltonian<'_>, &EaRoot)],
+        rank1_ops: &[&[f64]],
+        rank2_ops: &[&[f64]],
+    ) -> Result<RelaxedMomentBatch> {
+        self.relaxed_moments_batch_with_tol(states, rank1_ops, rank2_ops, 1e-13)
+    }
+
+    /// Variant of [`Self::relaxed_moments_batch`] with configurable core-field GMRES tolerance
+    /// (clamped to `[1e-13, 1e-6]`).
+    pub fn relaxed_moments_batch_with_tol(
+        &self,
+        states: &[(&EaHamiltonian<'_>, &EaRoot)],
+        rank1_ops: &[&[f64]],
+        rank2_ops: &[&[f64]],
+        tol: f64,
+    ) -> Result<RelaxedMomentBatch> {
+        let tol = tol.clamp(1e-13, 1e-6);
+        let cs = self.hbar.cs;
+        let n = cs.orbs.len();
+        for &(st, root) in states {
+            ensure!(st.hbar.key == self.hbar.key, "mismatched EA Hamiltonian core reference");
+            st.check_root(root)?;
+        }
+        let validate_op = |rank: usize, reduced: &[f64]| -> Result<()> {
+            ensure!(
+                reduced.len() == n * n
+                    && reduced.iter().enumerate().all(|(i, &v)| {
+                        v.is_finite()
+                            && (v == 0. || (cs.orbs[i / n].l + cs.orbs[i % n].l).is_multiple_of(2))
+                    }),
+                "invalid even-parity reduced operator for rank {rank}"
+            );
+            Ok(())
+        };
+        for &op in rank1_ops {
+            validate_op(1, op)?;
+        }
+        for &op in rank2_ops {
+            validate_op(2, op)?;
+        }
+        let mut out1 = vec![vec![0.0; states.len()]; rank1_ops.len()];
+        let mut out2 = vec![vec![0.0; states.len()]; rank2_ops.len()];
+        if states.is_empty() || (rank1_ops.is_empty() && rank2_ops.is_empty()) {
+            return Ok((out1, out2));
+        }
+        let need_k1 = !rank1_ops.is_empty()
+            && states.iter().any(|(st, _)| component(1, st.kappa, st.kappa) != 0.0);
+        let need_k2 = !rank2_ops.is_empty()
+            && states.iter().any(|(st, _)| component(2, st.kappa, st.kappa) != 0.0);
+        if !need_k1 && !need_k2 {
+            return Ok((out1, out2));
+        }
+        self.hbar.ladders.prepare_virtual_matrices();
+        let scalar_basis = Basis::new(cs, 0, 0);
+        let vertices = Arc::new(EaHRows::new(&self.hbar));
+        let eval_rank = |rank: usize, ops: &[&[f64]], out: &mut [Vec<f64>]| -> Result<()> {
+            let sector = Sector::build(self.hbar.clone(), rank, 0);
+            let mut subspace = solver::ShiftedSubspace::new(32);
+            for (oi, &op) in ops.iter().enumerate() {
+                let resp = EaCoreFieldResponse::new_from_basis(
+                    &scalar_basis,
+                    &sector,
+                    op,
+                    tol,
+                    Some(&mut subspace),
+                )?;
+                for (si, &(st, root)) in states.iter().enumerate() {
+                    if component(rank, st.kappa, st.kappa) != 0.0 {
+                        let (_, relaxed) = resp.evaluate_with_drive(
+                            st,
+                            root,
+                            &sector,
+                            vertices.clone(),
+                            op,
+                            None,
+                        )?;
+                        out[oi][si] = relaxed;
+                    }
+                }
+            }
+            Ok(())
+        };
+        if need_k1 {
+            eval_rank(1, rank1_ops, &mut out1)?;
+        }
+        if need_k2 {
+            eval_rank(2, rank2_ops, &mut out2)?;
+        }
+        Ok((out1, out2))
     }
 }
 

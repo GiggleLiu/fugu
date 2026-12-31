@@ -220,7 +220,7 @@ fn test_hyperfine_scales_cavity_for_excited_hydrogen_and_warns_near_ceiling() {
 #[test]
 fn test_missing_quadrupole_moment_reports_reason_on_7be_ion() {
     let out = hyperfine_a_with_cache("7Be+", "2P3/2", None).unwrap();
-    assert_eq!(out.methods, vec![Method::EaEomCcsd]);
+    assert_eq!(out.methods, vec![Method::EaEomCcsd, Method::EaCcsdResponse]);
     assert!(out.b_mhz.is_none());
     assert_eq!(out.b_reason.as_deref(), Some("no evaluated nuclear quadrupole moment Q_barn"));
 }

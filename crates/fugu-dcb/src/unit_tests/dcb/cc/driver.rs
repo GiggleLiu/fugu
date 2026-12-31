@@ -265,9 +265,14 @@ fn test_beryllium_dea_properties() -> Result<()> {
     })?;
     for (a, b) in bare.states.iter().zip(&with_nuc.states) {
         assert!((a.energy_cm - b.energy_cm).abs() < 1e-12, "nuclear moments shifted energy");
+        let a_gi = a.hfs_a_per_gi_mhz.unwrap();
+        let b_gi = b.hfs_a_per_gi_mhz.unwrap();
+        // `bare` has no nuclear moments and falls back to `UniformBall`, while `with_nuc`
+        // resolves `9Be`'s `SingleParticleShell` Bohr-Weisskopf distribution (sub-0.1% shift on Z=4).
+        let rel = (a_gi - b_gi).abs() / a_gi.abs().max(1.0);
         assert!(
-            (a.hfs_a_per_gi_mhz.unwrap() - b.hfs_a_per_gi_mhz.unwrap()).abs() < 1e-12,
-            "nuclear moments shifted A/g_I"
+            rel < 1e-3,
+            "unexpected A/g_I shift between UniformBall and SingleParticleShell: {a_gi} vs {b_gi}"
         );
     }
 
@@ -434,8 +439,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: true,
                 ..Default::default()
             },
-            "v15",
             "v16",
+            "v17",
         ),
         (
             CcConfig {
@@ -449,8 +454,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 use_dea: false,
                 ..Default::default()
             },
-            "v17",
-            "v18",
+            "v19",
+            "v20",
         ),
         (
             CcConfig {
@@ -463,8 +468,8 @@ fn test_cc_report_cache_invalidates_legacy_versions() -> Result<()> {
                 include_polarizability: false,
                 ..Default::default()
             },
-            "v8",
             "v9",
+            "v10",
         ),
     ];
     // Write one syntactically valid report with a bogus sentinel state under each legacy key.

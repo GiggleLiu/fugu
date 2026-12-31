@@ -11,20 +11,19 @@ use super::panels::{self, group, Group, Row, Shape, Tree};
 use super::{longitudinal, EaHamiltonian};
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::sector_2p2h::Sector;
-use crate::dcb::cc::tensor::{hat, pair_norm};
 use crate::linalg::matvec;
 use colmat::{Col, Mat};
 use diagrams::{Diagram, Vertex};
-use std::{collections::HashMap, sync::Arc};
+use std::sync::{Arc, OnceLock};
 
 type Rows = [Vec<Row>; 2];
 
 /// The F and G rows are independent of attachment symmetry and frequency.
 pub(in crate::dcb::cc) struct EaHRows {
     scalar: Rows,
-    // vv-o and oo-v substitutions, respectively, with the incoming radial
-    // orbital on the last axis of each vertex.
-    mixed: Rows,
+    // vv-o and oo-v substitutions, lazily materialized from `mixed_cache` only
+    // when dense `into_map` / panel reference contractions are requested.
+    mixed: OnceLock<Rows>,
     diagrams: Vec<Diagram>,
     quad_cache: Option<quadruples::QuadCache>,
     mixed_cache: Option<replace::MixedCache>,
@@ -39,91 +38,19 @@ impl EaHRows {
         let max_holes =
             capacity(&cs.core_indices).min(capacity(&cs.virt_indices).saturating_sub(1));
         let diagrams = diagrams::diagrams(max_holes);
-        let mixed = if diagrams.is_empty() {
-            Default::default()
-        } else {
-            [mixed_rows(h, false), mixed_rows(h, true)]
-        };
         let mixed_cache = (!diagrams.is_empty()).then(|| replace::MixedCache::new(h));
         let scalar = scalar_rows(h);
         let quad_diag = Diagram { vertex: Vertex::Scalar(1), left: 1, field: 1, right: 1 };
         let quad_cache =
             diagrams.contains(&quad_diag).then(|| quadruples::QuadCache::new(h, &scalar[1]));
-        Self { scalar, mixed, diagrams, quad_cache, mixed_cache }
+        Self { scalar, mixed: OnceLock::new(), diagrams, quad_cache, mixed_cache }
     }
-}
 
-fn mixed_rows(h: &RadialHBar<'_>, hole: bool) -> Vec<Row> {
-    let cs = h.cs;
-    let (same, other) = if hole {
-        (&cs.core_indices, &cs.virt_indices)
-    } else {
-        (&cs.virt_indices, &cs.core_indices)
-    };
-    let leaf = |p: usize| Shape::orbital(cs.orbs[p].kappa, cs.orbs[p].is_core);
-    let build = |incoming: &[usize]| {
-        let mut rows = Vec::new();
-        let mut shapes = HashMap::new();
-        for &d in incoming {
-            let jd = cs.orbs[d].j;
-            for (start, &a) in same.iter().enumerate() {
-                for &b in &same[start..] {
-                    let (ja, jb) = (cs.orbs[a].j, cs.orbs[b].j);
-                    for &i in other {
-                        if !(cs.orbs[a].l + cs.orbs[b].l + cs.orbs[i].l + cs.orbs[d].l)
-                            .is_multiple_of(2)
-                        {
-                            continue;
-                        }
-                        let ji = cs.orbs[i].j;
-                        let low = (ja - jb).abs().max((jd - ji).abs()) as usize;
-                        let high = (ja + jb).min(jd + ji) as usize;
-                        for p in (low..=high).filter(|p| a != b || p.is_multiple_of(2)) {
-                            let g = match (hole, p > cs.k_max) {
-                                (true, false) => h.mixed.g_hh_vo(p, a, b, i, d),
-                                (true, true) => h.ladders.g(p, a, b, i, d),
-                                (false, false) => -h.mixed.g_ov_vv(p, i, d, a, b),
-                                (false, true) => -h.ladders.g(p, i, d, a, b),
-                            };
-                            if g == 0. {
-                                continue;
-                            }
-                            let key = ([a, b, i, d].map(|q| cs.orbs[q].kappa), p);
-                            let angular = shapes.entry(key).or_insert_with(|| {
-                                let pair = Shape::pair(leaf(a), leaf(b), 2 * p as i32);
-                                Shape::pair(pair, leaf(i), (2. * jd) as i32)
-                            });
-                            rows.push(Row {
-                                ids: [a, b, i, d],
-                                angular: angular.clone(),
-                                weight: hat(p as f64) / hat(jd) * pair_norm(a, b) * g,
-                                index: rows.len(),
-                            });
-                        }
-                    }
-                }
-            }
-        }
-        rows
-    };
-    // Partition the incoming radial index. Concatenation preserves the same
-    // vertex order for every Rayon pool size and on the serial wasm path.
-    let chunk = same.len().div_ceil(4).max(1);
-    #[cfg(not(target_arch = "wasm32"))]
-    let batches: Vec<_> = {
-        use rayon::prelude::*;
-        same.par_chunks(chunk).map(build).collect()
-    };
-    #[cfg(target_arch = "wasm32")]
-    let batches: Vec<_> = same.chunks(chunk).map(build).collect();
-    let mut rows = Vec::with_capacity(batches.iter().map(Vec::len).sum());
-    for mut batch in batches {
-        for row in &mut batch {
-            row.index += rows.len();
-        }
-        rows.append(&mut batch);
+    fn mixed_rows(&self) -> &Rows {
+        self.mixed.get_or_init(|| {
+            self.mixed_cache.as_ref().map_or_else(Default::default, |m| m.to_rows())
+        })
     }
-    rows
 }
 
 fn weighted(rows: &Rows, amplitudes: &[f64]) -> Rows {
@@ -144,12 +71,16 @@ const FIELD: usize = 1;
 const RIGHT: usize = 2;
 const H: usize = 3;
 
-/// Cached sparse `core_rows(core, x)` representation for `EaHProduct::apply_drive_direct`.
-pub(in crate::dcb::cc) struct CoreFieldRows([Vec<Row>; 2]);
+/// Cached sparse `core_rows(core, x)` representation and lazy factored intermediates
+/// for `EaHProduct::apply_drive_direct`.
+pub(in crate::dcb::cc) struct CoreFieldRows {
+    rows: Rows,
+    vp2_x: std::sync::OnceLock<replace::Vp2XCache>,
+}
 
 impl CoreFieldRows {
     pub(in crate::dcb::cc) fn new(core: &Sector<'_>, x: &[f64]) -> Self {
-        Self(core_rows(core, x))
+        Self { rows: core_rows(core, x), vp2_x: std::sync::OnceLock::new() }
     }
 }
 
@@ -225,7 +156,7 @@ impl EaHProduct {
         let field = grouped(field);
         let right = grouped(right);
         let scalar = grouped(&self.h.scalar);
-        let mixed = grouped(&self.h.mixed);
+        let mixed = grouped(self.h.mixed_rows());
         for &d in &self.h.diagrams {
             let (bra, vertex) = match d.vertex {
                 Vertex::Scalar(k) => {
@@ -283,13 +214,14 @@ impl EaHProduct {
         let left = ea_rows(bra, &vec![1.; out_dim]);
         let ket_rows = ea_rows(ket, right);
         let owned_field;
-        let field: &Rows = match pre_x_rows {
-            Some(pre) => &pre.0,
-            None => {
-                owned_field = core_rows(core, x);
-                &owned_field
-            }
-        };
+        let (field, vp2_cache): (&Rows, Option<&std::sync::OnceLock<replace::Vp2XCache>>) =
+            match pre_x_rows {
+                Some(pre) => (&pre.rows, Some(&pre.vp2_x)),
+                None => {
+                    owned_field = core_rows(core, x);
+                    (&owned_field, None)
+                }
+            };
         let t_rows = prof.then(std::time::Instant::now);
         let (contribs, grp_ms, diag_ms) = Self::eval_vector_parts(
             &h,
@@ -300,6 +232,7 @@ impl EaHProduct {
             out_j2,
             LEFT,
             out_dim,
+            vp2_cache,
             prof,
         );
         for values in contribs {
@@ -364,6 +297,7 @@ impl EaHProduct {
             self.out,
             out,
             result.len(),
+            None,
             false,
         );
         for values in contribs {
@@ -384,6 +318,7 @@ impl EaHProduct {
         out_j2: i32,
         out: usize,
         out_len: usize,
+        vp2_cache: Option<&std::sync::OnceLock<replace::Vp2XCache>>,
         prof: bool,
     ) -> (Vec<Vec<f64>>, f64, [f64; 6]) {
         let ket_tree = Tree::pair(Tree::factor(FIELD), Tree::factor(RIGHT), out_j2);
@@ -445,6 +380,7 @@ impl EaHProduct {
                                 rank_k,
                                 out,
                                 out_len,
+                                if d.field == 1 && out == LEFT { vp2_cache } else { None },
                             ),
                         )
                     }
@@ -577,6 +513,7 @@ impl EaHProduct {
                 rank_k,
                 out,
                 self.dims[out],
+                None,
             )
         }
     }

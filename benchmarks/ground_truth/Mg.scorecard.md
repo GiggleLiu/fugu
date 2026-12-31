@@ -18,18 +18,18 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 3, median r = 0.642018, within 1: 2, within 3: 3, within 10: 3.
+N = 3, median r = 0.349046, within 1: 2, within 3: 3, within 10: 3.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0119631 | 0 | 0 | 0 | 3 | 0 | — |
+| hyperfine_constant | rel 0.00650397 | 0 | 0 | 2 | 1 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| mg25.hyperfine_constant.3s4s_3s1_a.crawford1949 | -322 MHz | 6.00000 | -318.148 | 3.85211 | 0.642018 | pass |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978 | -329 MHz | 6.00000 | -318.148 | 10.8521 | 1.80868 | pass |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.he2009 | -321.6 MHz | 1.50000 | -318.148 | 3.45211 | 2.30141 | info |  |  |
-| mg25.hyperfine_constant.3s4s_3s1_a.novero1990 | -322 MHz | 6.00000 | -318.148 | 3.85211 | 0.642018 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.crawford1949 | -322 MHz | 6.00000 | -319.906 | 2.09428 | 0.349046 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.hallstadius1978 | -329 MHz | 6.00000 | -319.906 | 9.09428 | 1.51571 | pass |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.he2009 | -321.6 MHz | 1.50000 | -319.906 | 1.69428 | 1.12952 | info |  |  |
+| mg25.hyperfine_constant.3s4s_3s1_a.novero1990 | -322 MHz | 6.00000 | -319.906 | 2.09428 | 0.349046 | pass |  |  |
 
 ## isotope_shift
 
@@ -84,7 +84,7 @@ N = 5, median r = 190.398, within 1: 1, within 3: 1, within 10: 2.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | 4 | 4 | 0 |  | rel 0.0119631 | 0 | 0 | 0 | 3 | 0 | — |
+| hyperfine_constant | 4 | 4 | 0 |  | rel 0.00650397 | 0 | 0 | 2 | 1 | 0 | — |
 | isotope_shift | 25 | 1 | 0 | 3 rows | abs n/a | — | — | — | — | — | 0 |
 | lifetime | 25 | 10 | 0 |  | rel 0.0861284 | 0 | 0 | 2 | 3 | 5 | — |
 | transition_frequency | 16 | 6 | 0 |  | rel 1.41975e-11 | 5 | 0 | 0 | 0 | 0 | — |

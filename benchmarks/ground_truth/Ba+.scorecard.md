@@ -1,4 +1,4 @@
-55 judged: 28 pass, 27 fail, 0 no answer. 6 shown for information. 62 not yet mapped.
+55 judged: 25 pass, 30 fail, 0 no answer. 6 shown for information. 62 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -32,50 +32,50 @@ N = 13, median r = 2.54835, within 1: 4 (30.8%), within 3: 8 (61.5%), within 10:
 
 ## hyperfine_constant
 
-N = 22, median r = 746.050, within 1: 2 (9.1%), within 3: 6 (27.3%), within 10: 7 (31.8%).
+N = 22, median r = 439.026, within 1: 0 (0.0%), within 3: 3 (13.6%), within 10: 5 (22.7%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.0259333 | 0 | 0 | 6 | 9 | 7 | — |
+| hyperfine_constant | rel 0.00959207 | 0 | 0 | 11 | 9 | 2 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ba135+.hyperfine_constant.5d_3_2.a.via_hucul2017 | 169.5892 MHz | 0.000900000 | 164.647 | -4.94269 | 5491.88 | fail |  |  |
-| ba135+.hyperfine_constant.5d_3_2.b.via_hucul2017 | 28.9536 MHz | 0.00250000 | 25.5895 | -3.36410 | 1345.64 | fail |  |  |
-| ba135+.hyperfine_constant.6p_1_2.a.via_hucul2017 | 664.6 MHz | 0.300000 | 665.409 | 0.809037 | 2.69679 | pass |  |  |
-| ba135+.hyperfine_constant.6s_1_2.a.via_hucul2017 | 3591.67011718 MHz | 2.40000e-7 | 3657.64 | 65.9717 | 2.74882e8 | fail |  |  |
-| ba137+.hyperfine_constant.5d_3_2.a.vanhove1985.via_sherman2007 | 189.8277 MHz | 0.000600000 | 184.173 | -5.65455 | 9424.24 | fail |  |  |
-| ba137+.hyperfine_constant.5d_3_2.a.via_hucul2017 | 189.7288 MHz | 0.000600000 | 184.173 | -5.55565 | 9259.41 | fail |  |  |
-| ba137+.hyperfine_constant.5d_3_2.b.vanhove1985.via_sherman2007 | 44.5417 MHz | 0.00160000 | 39.4727 | -5.06904 | 3168.15 | fail |  |  |
-| ba137+.hyperfine_constant.5d_3_2.b.via_hucul2017 | 44.5417 MHz | 0.00160000 | 39.4727 | -5.06904 | 3168.15 | fail |  |  |
-| ba137+.hyperfine_constant.5d_5_2.a.silverans1986.via_sherman2007 | -12.028 MHz | 0.0110000 | -13.3588 | -1.33075 | 120.978 | fail |  |  |
-| ba137+.hyperfine_constant.5d_5_2.a.uncorr.lewty2013 | -12029724.1 Hz | 0.900000 | -1.33588e7 | -1.32903e6 | 1.47670e6 | fail |  |  |
-| ba137+.hyperfine_constant.5d_5_2.b.silverans1986.via_sherman2007 | 59.533 MHz | 0.0430000 | 53.2352 | -6.29777 | 146.460 | fail |  |  |
-| ba137+.hyperfine_constant.5d_5_2.b.uncorr.lewty2013 | 59519566.2 Hz | 4.30000 | 5.32352e7 | -6.28433e6 | 1.46147e6 | fail |  |  |
-| ba137+.hyperfine_constant.6p_1_2.a.via_hucul2017 | 743.7 MHz | 0.300000 | 744.327 | 0.626856 | 2.08952 | pass |  |  |
-| ba137+.hyperfine_constant.6p_1_2.a.villemoes1993.via_sherman2007 | 743.7 MHz | 0.300000 | 744.327 | 0.626856 | 2.08952 | pass |  |  |
-| ba137+.hyperfine_constant.6p_1_2.a.wendt1984.via_sherman2007 | 744.1 MHz | 1.60000 | 744.327 | 0.226856 | 0.141785 | pass |  |  |
-| ba137+.hyperfine_constant.6p_3_2.a.villemoes1993.via_sherman2007 | 127.2 MHz | 0.200000 | 126.438 | -0.761582 | 3.80791 | fail |  |  |
-| ba137+.hyperfine_constant.6p_3_2.a.wendt1984.via_sherman2007 | 126.7 MHz | 1.10000 | 126.438 | -0.261582 | 0.237802 | pass |  |  |
-| ba137+.hyperfine_constant.6p_3_2.b.villemoes1993.via_sherman2007 | 92.5 MHz | 0.200000 | 90.3983 | -2.10174 | 10.5087 | fail |  |  |
-| ba137+.hyperfine_constant.6p_3_2.b.wendt1984.via_sherman2007 | 95 MHz | 3.70000 | 90.3983 | -4.60174 | 1.24371 | pass |  |  |
-| ba137+.hyperfine_constant.6s_1_2.a.trapp2000.via_sherman2007 | 4018.87083385 MHz | 1.80000e-7 | 4091.39 | 72.5238 | 4.02910e8 | fail |  |  |
-| ba137+.hyperfine_constant.6s_1_2.a.via_hucul2017 | 4018.87083385 MHz | 1.80000e-7 | 4091.39 | 72.5238 | 4.02910e8 | fail |  |  |
-| ba137+.hyperfine_constant.6s_1_2.a.wendt1984.via_sherman2007 | 4020.3 MHz | 2.30000 | 4091.39 | 71.0947 | 30.9107 | fail |  |  |
+| ba135+.hyperfine_constant.5d_3_2.a.via_hucul2017 | 169.5892 MHz | 0.000900000 | 170.062 | 0.472408 | 524.897 | fail |  |  |
+| ba135+.hyperfine_constant.5d_3_2.b.via_hucul2017 | 28.9536 MHz | 0.00250000 | 27.1195 | -1.83415 | 733.660 | fail |  |  |
+| ba135+.hyperfine_constant.6p_1_2.a.via_hucul2017 | 664.6 MHz | 0.300000 | 661.606 | -2.99403 | 9.98011 | fail |  |  |
+| ba135+.hyperfine_constant.6s_1_2.a.via_hucul2017 | 3591.67011718 MHz | 2.40000e-7 | 3620.63 | 28.9590 | 1.20662e8 | fail |  |  |
+| ba137+.hyperfine_constant.5d_3_2.a.vanhove1985.via_sherman2007 | 189.8277 MHz | 0.000600000 | 190.230 | 0.402634 | 671.057 | fail |  |  |
+| ba137+.hyperfine_constant.5d_3_2.a.via_hucul2017 | 189.7288 MHz | 0.000600000 | 190.230 | 0.501534 | 835.890 | fail |  |  |
+| ba137+.hyperfine_constant.5d_3_2.b.vanhove1985.via_sherman2007 | 44.5417 MHz | 0.00160000 | 41.8326 | -2.70914 | 1693.21 | fail |  |  |
+| ba137+.hyperfine_constant.5d_3_2.b.via_hucul2017 | 44.5417 MHz | 0.00160000 | 41.8326 | -2.70914 | 1693.21 | fail |  |  |
+| ba137+.hyperfine_constant.5d_5_2.a.silverans1986.via_sherman2007 | -12.028 MHz | 0.0110000 | -15.9127 | -3.88470 | 353.154 | fail |  |  |
+| ba137+.hyperfine_constant.5d_5_2.a.uncorr.lewty2013 | -12029724.1 Hz | 0.900000 | -1.59127e7 | -3.88298e6 | 4.31442e6 | fail |  |  |
+| ba137+.hyperfine_constant.5d_5_2.b.silverans1986.via_sherman2007 | 59.533 MHz | 0.0430000 | 56.3749 | -3.15815 | 73.4453 | fail |  |  |
+| ba137+.hyperfine_constant.5d_5_2.b.uncorr.lewty2013 | 59519566.2 Hz | 4.30000 | 5.63749e7 | -3.14472e6 | 731329 | fail |  |  |
+| ba137+.hyperfine_constant.6p_1_2.a.via_hucul2017 | 743.7 MHz | 0.300000 | 740.073 | -3.62740 | 12.0913 | fail |  |  |
+| ba137+.hyperfine_constant.6p_1_2.a.villemoes1993.via_sherman2007 | 743.7 MHz | 0.300000 | 740.073 | -3.62740 | 12.0913 | fail |  |  |
+| ba137+.hyperfine_constant.6p_1_2.a.wendt1984.via_sherman2007 | 744.1 MHz | 1.60000 | 740.073 | -4.02740 | 2.51712 | pass |  |  |
+| ba137+.hyperfine_constant.6p_3_2.a.villemoes1993.via_sherman2007 | 127.2 MHz | 0.200000 | 125.291 | -1.90907 | 9.54535 | fail |  |  |
+| ba137+.hyperfine_constant.6p_3_2.a.wendt1984.via_sherman2007 | 126.7 MHz | 1.10000 | 125.291 | -1.40907 | 1.28097 | pass |  |  |
+| ba137+.hyperfine_constant.6p_3_2.b.villemoes1993.via_sherman2007 | 92.5 MHz | 0.200000 | 90.2396 | -2.26040 | 11.3020 | fail |  |  |
+| ba137+.hyperfine_constant.6p_3_2.b.wendt1984.via_sherman2007 | 95 MHz | 3.70000 | 90.2396 | -4.76040 | 1.28659 | pass |  |  |
+| ba137+.hyperfine_constant.6s_1_2.a.trapp2000.via_sherman2007 | 4018.87083385 MHz | 1.80000e-7 | 4049.99 | 31.1159 | 1.72866e8 | fail |  |  |
+| ba137+.hyperfine_constant.6s_1_2.a.via_hucul2017 | 4018.87083385 MHz | 1.80000e-7 | 4049.99 | 31.1159 | 1.72866e8 | fail |  |  |
+| ba137+.hyperfine_constant.6s_1_2.a.wendt1984.via_sherman2007 | 4020.3 MHz | 2.30000 | 4049.99 | 29.6868 | 12.9073 | fail |  |  |
 
 ## hyperfine_splitting
 
-N = 3, median r = 6.79517e6, within 1: 0, within 3: 0, within 10: 0.
+N = 3, median r = 4.16490e6, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.0180571 | 0 | 0 | 1 | 2 | 0 | — |
+| hyperfine_splitting | rel 0.0110676 | 0 | 0 | 1 | 2 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ba137+.hyperfine_splitting.5d_3_2.f0_f1.lewty2012 | 145193549.3 Hz | 2.80000 | 1.44700e8 | -493059 | 176093 | fail |  |  |
-| ba137+.hyperfine_splitting.5d_3_2.f1_f2.lewty2012 | 334921347.13 Hz | 0.890000 | 3.28874e8 | -6.04770e6 | 6.79517e6 | fail |  |  |
-| ba137+.hyperfine_splitting.5d_3_2.f2_f3.lewty2012 | 613730628.08 Hz | 0.220000 | 5.91992e8 | -2.17385e7 | 9.88114e7 | fail |  |  |
+| ba137+.hyperfine_splitting.5d_3_2.f0_f1.lewty2012 | 145193549.3 Hz | 2.80000 | 1.48398e8 | 3.20423e6 | 1.14437e6 | fail |  |  |
+| ba137+.hyperfine_splitting.5d_3_2.f1_f2.lewty2012 | 334921347.13 Hz | 0.890000 | 3.38628e8 | 3.70676e6 | 4.16490e6 | fail |  |  |
+| ba137+.hyperfine_splitting.5d_3_2.f2_f3.lewty2012 | 613730628.08 Hz | 0.220000 | 6.12524e8 | -1.20707e6 | 5.48667e6 | fail |  |  |
 
 ## isotope_shift
 
@@ -111,7 +111,7 @@ N = 4, median r = 1.03326, within 1: 1, within 3: 4, within 10: 4.
 | ba+.lifetime.6p_1_2.kuske1978.via_demunshi2015 | 7.92 ns | 0.0800000 | 7.83538 | -0.0846160 | 1.05770 | pass |  |  |
 | ba+.lifetime.6p_3_2.andra1973.via_dutta2016 | 6.21 ns | 0.0600000 | 6.27053 | 0.0605295 | 1.00882 | pass |  |  |
 | ba+.lifetime.6p_3_2.pinnington1995.via_kurz2008 | 6.32 ns | 0.100000 | 6.27053 | -0.0494705 | 0.494705 | pass |  |  |
-| ba138+.lifetime.6p_3_2.zhang2020 | 6.2615 ns | 0.00720000 | 6.27053 | 0.00902946 | 1.25409 | pass | n/a | n/a |
+| ba138+.lifetime.6p_3_2.zhang2020 | 6.2615 ns | 0.00720000 | 6.27053 | 0.00902948 | 1.25409 | pass | n/a | n/a |
 
 ## reduced_e1
 
@@ -134,8 +134,8 @@ N = 3, median r = 1.79595, within 1: 1, within 3: 2, within 10: 3.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | branching_ratio | 21 | 17 | 0 |  | rel 0.0104843 | 0 | 1 | 4 | 7 | 1 | — |
-| hyperfine_constant | 32 | 22 | 0 | 1 row | rel 0.0259333 | 0 | 0 | 6 | 9 | 7 | — |
-| hyperfine_splitting | 6 | 3 | 0 |  | rel 0.0180571 | 0 | 0 | 1 | 2 | 0 | — |
+| hyperfine_constant | 32 | 22 | 0 | 1 row | rel 0.00959207 | 0 | 0 | 11 | 9 | 2 | — |
+| hyperfine_splitting | 6 | 3 | 0 |  | rel 0.0110676 | 0 | 0 | 1 | 2 | 0 | — |
 | isotope_shift | 15 | 10 | 0 |  | abs 0.257575 MHz | — | — | — | — | — | 0 |
 | lifetime | 23 | 4 | 0 |  | rel 0.00878736 | 0 | 0 | 3 | 1 | 0 | — |
 | reduced_e1 | 17 | 5 | 0 |  | rel 0.00482262 | 0 | 0 | 2 | 1 | 0 | — |

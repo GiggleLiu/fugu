@@ -233,49 +233,49 @@ N = 3, median r = 285.498, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 22, median r = 781.204, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
+N = 22, median r = 801.971, within 1: 0 (0.0%), within 3: 0 (0.0%), within 10: 0 (0.0%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.288882 | 0 | 0 | 0 | 9 | 13 | — |
+| hyperfine_constant | rel 0.284734 | 0 | 0 | 1 | 8 | 13 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025 | -2038.3 MHz | 0.110000 | -2017.23 | 21.0665 | 191.514 | fail |  |  |
-| yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025 | 1313.8 MHz | 3.30000 | 1124.55 | -189.252 | 57.3490 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.banerjee2003 | -213.08 MHz | 0.470000 | -564.907 | -351.827 | 748.568 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.berends1992.kleinert2016 | -213 MHz | 10.0000 | -564.907 | -351.907 | 35.1907 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016 | -206 MHz | 1.60000 | -564.907 | -358.907 | 224.317 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.chaiko1966.kleinert2016 | -211 MHz | 1.00000 | -564.907 | -353.907 | 353.907 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016 | -214.173 MHz | 0.0530000 | -564.907 | -350.734 | 6617.62 | info |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.deilamian1993.kleinert2016 | -201.2 MHz | 2.80000 | -564.907 | -363.707 | 129.895 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.grundevik1979.kleinert2016 | -213.4 MHz | 3.00000 | -564.907 | -351.507 | 117.169 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016 | -212.33 MHz | 0.300000 | -564.907 | -352.577 | 1175.26 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.kroeze2025 | -214.06 MHz | 0.170000 | -564.907 | -350.847 | 2063.80 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_1p1.a.liening1985.kleinert2016 | -211 MHz | 1.00000 | -564.907 | -353.907 | 353.907 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_3p1.a.atkinson2019 | 3957.754 MHz | 0.0340000 | 3593.34 | -364.417 | 10718.2 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_3p1.a.kroeze2025 | 3957.85 MHz | 0.0500000 | 3593.34 | -364.513 | 7290.26 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019 | 3957.781 MHz | 0.0630000 | 3593.34 | -364.444 | 5784.83 | fail |  |  |
-| yb171.hyperfine_constant.6s6p_3p2.a.kroeze2025 | 2680.9 MHz | 2.00000 | 2515.37 | -165.532 | 82.7659 | fail |  |  |
-| yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025 | 6838.41 MHz | 0.260000 | 6443.43 | -394.977 | 1519.14 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_1p1.a.banerjee2003 | 57.91 MHz | 0.120000 | 155.571 | 97.6608 | 813.840 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_1p1.b.banerjee2003 | 610.47 MHz | 0.840000 | 641.296 | 30.8258 | 36.6973 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_3p1.a.atkinson2019 | -1094.361 MHz | 0.0110000 | -989.632 | 104.729 | 9520.80 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019 | -1094.328 MHz | 0.0190000 | -989.632 | 104.696 | 5510.31 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019 | -826.351 MHz | 0.0790000 | -587.734 | 238.617 | 3020.47 | fail |  |  |
-| yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019 | -826.635 MHz | 0.0670000 | -587.734 | 238.901 | 3565.68 | fail |  |  |
+| yb171.hyperfine_constant.5d6s_3d1.a.kroeze2025 | -2038.3 MHz | 0.110000 | -2041.28 | -2.98258 | 27.1144 | fail |  |  |
+| yb171.hyperfine_constant.5d6s_3d2.a.kroeze2025 | 1313.8 MHz | 3.30000 | 1131.63 | -182.166 | 55.2019 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.banerjee2003 | -213.08 MHz | 0.470000 | -571.793 | -358.713 | 763.218 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.berends1992.kleinert2016 | -213 MHz | 10.0000 | -571.793 | -358.793 | 35.8793 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.budick1969.kleinert2016 | -206 MHz | 1.60000 | -571.793 | -365.793 | 228.620 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.chaiko1966.kleinert2016 | -211 MHz | 1.00000 | -571.793 | -360.793 | 360.793 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.das2005.kleinert2016 | -214.173 MHz | 0.0530000 | -571.793 | -357.620 | 6747.54 | info |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.deilamian1993.kleinert2016 | -201.2 MHz | 2.80000 | -571.793 | -370.593 | 132.355 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.grundevik1979.kleinert2016 | -213.4 MHz | 3.00000 | -571.793 | -358.393 | 119.464 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.kleinert2016 | -212.33 MHz | 0.300000 | -571.793 | -359.463 | 1198.21 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.kroeze2025 | -214.06 MHz | 0.170000 | -571.793 | -357.733 | 2104.31 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_1p1.a.liening1985.kleinert2016 | -211 MHz | 1.00000 | -571.793 | -360.793 | 360.793 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_3p1.a.atkinson2019 | 3957.754 MHz | 0.0340000 | 3623.14 | -334.615 | 9841.63 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_3p1.a.kroeze2025 | 3957.85 MHz | 0.0500000 | 3623.14 | -334.711 | 6694.23 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019 | 3957.781 MHz | 0.0630000 | 3623.14 | -334.642 | 5311.78 | fail |  |  |
+| yb171.hyperfine_constant.6s6p_3p2.a.kroeze2025 | 2680.9 MHz | 2.00000 | 2539.73 | -141.173 | 70.5867 | fail |  |  |
+| yb171.hyperfine_constant.6s7s_3s1.a.kroeze2025 | 6838.41 MHz | 0.260000 | 6506.02 | -332.388 | 1278.41 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_1p1.a.banerjee2003 | 57.91 MHz | 0.120000 | 158.797 | 100.887 | 840.723 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_1p1.b.banerjee2003 | 610.47 MHz | 0.840000 | 650.561 | 40.0905 | 47.7268 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_3p1.a.atkinson2019 | -1094.361 MHz | 0.0110000 | -1003.75 | 90.6100 | 8237.27 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_3p1.a.pandey2009.atkinson2019 | -1094.328 MHz | 0.0190000 | -1003.75 | 90.5770 | 4767.21 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_3p1.b.atkinson2019 | -826.351 MHz | 0.0790000 | -591.163 | 235.188 | 2977.07 | fail |  |  |
+| yb173.hyperfine_constant.6s6p_3p1.b.pandey2009.atkinson2019 | -826.635 MHz | 0.0670000 | -591.163 | 235.472 | 3514.51 | fail |  |  |
 
 ## hyperfine_splitting
 
-N = 1, median r = 0.630711, within 1: 1, within 3: 1, within 10: 1.
+N = 1, median r = 0.115373, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.0143810 | 0 | 0 | 0 | 1 | 0 | — |
+| hyperfine_splitting | rel 0.00263066 | 0 | 0 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| yb171.hyperfine_splitting.5d6s_3d1.beloy2012 | 3.07 GHz | 0.0700000 | 3.02585 | -0.0441498 | 0.630711 | pass |  |  |
+| yb171.hyperfine_splitting.5d6s_3d1.beloy2012 | 3.07 GHz | 0.0700000 | 3.06192 | -0.00807613 | 0.115373 | pass |  |  |
 
 ## ionization_energy
 
@@ -747,8 +747,8 @@ N = 66, median r = 0.676859, within 1: 39 (59.1%), within 3: 53 (80.3%), within 
 | yb168.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518297652280285.8 Hz | 3.70000 | 5.18298e14 | 1.00000 | 0.270270 | info |  |  |
 | yb170.transition_frequency.6s2_1s0-6s6p_3p0.ono2022 | 518296293795809.6 Hz | 3.00000 | 5.18296e14 | 1.12500 | 0.375000 | info |  |  |
 | yb171.transition_frequency.6s2_1s0-6s6p_1p1.kroeze2025 | 751.5274711 THz | 8.00000e-7 | 751.527 | 2.86320e-6 | 3.57900 | fail | n/a | n/a |
-| yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016 | 751527480 MHz | 100.000 | 7.51527e8 | -288.490 | 2.88490 | pass |  |  |
-| yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016 | 751527368.68 MHz | 0.390000 | 7.51527e8 | -177.170 | 454.283 | fail |  |  |
+| yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.enomoto2016.kleinert2016 | 751527480 MHz | 100.000 | 7.51527e8 | -291.933 | 2.91933 | pass |  |  |
+| yb171.transition_frequency.6s2_1s0-6s6p_1p1_f3_2.kleinert2016 | 751527368.68 MHz | 0.390000 | 7.51527e8 | -180.613 | 463.111 | fail |  |  |
 | yb171.transition_frequency.6s2_1s0-6s6p_3p0.cipm2018.ono2022 | 518295836590863.6 Hz | 0.300000 | 5.18296e14 | 0.312500 | 1.04167 | pass | n/a | n/a |
 | yb171.transition_frequency.6s2_1s0-6s6p_3p0.hoyt2005 | 518295836593.2 kHz | 4.40000 | 5.18296e11 | -2.33618 | 0.530950 | pass |  |  |
 | yb171.transition_frequency.6s2_1s0-6s6p_3p0.lemke2009 | 518295836590865.2 Hz | 0.700000 | 5.18296e14 | -1.25000 | 1.78571 | pass | n/a | n/a |
@@ -822,8 +822,8 @@ N = 66, median r = 0.676859, within 1: 39 (59.1%), within 3: 53 (80.3%), within 
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | c6 | 4 | 2 | 0 |  | rel 0.393813 | 0 | 0 | 0 | 1 | 1 | — |
 | g_factor | 155 | 94 | 0 |  | rel 0.0138423 | 0 | 1 | 33 | 59 | 1 | — |
-| hyperfine_constant | 29 | 23 | 0 | 6 rows | rel 0.288882 | 0 | 0 | 0 | 9 | 13 | — |
-| hyperfine_splitting | 6 | 1 | 0 | 1 row | rel 0.0143810 | 0 | 0 | 0 | 1 | 0 | — |
+| hyperfine_constant | 29 | 23 | 0 | 6 rows | rel 0.284734 | 0 | 0 | 1 | 8 | 13 | — |
+| hyperfine_splitting | 6 | 1 | 0 | 1 row | rel 0.00263066 | 0 | 0 | 1 | 0 | 0 | — |
 | ionization_energy | 12 | 3 | 0 |  | rel 3.60803e-9 | 2 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 114 | 75 | 0 | 39 rows | abs 0.914402 MHz | — | — | — | — | — | 0 |
 | level_energy | 181 | 56 | 0 |  | rel 1.75225e-6 | 5 | 7 | 0 | 0 | 0 | — |

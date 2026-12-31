@@ -12,7 +12,7 @@
       "status": "fail",
       "reference": 813.427373,
       "s_ref": 0.000096,
-      "calc": 790.2415586153148,
+      "calc": 790.2415586153169,
       "method": [
         "dea_eom_ccsd"
       ],

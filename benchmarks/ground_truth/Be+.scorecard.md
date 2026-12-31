@@ -1,4 +1,4 @@
-17 judged: 10 pass, 7 fail, 0 no answer. 11 shown for information. 9 not yet mapped.
+17 judged: 11 pass, 6 fail, 0 no answer. 11 shown for information. 9 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -18,22 +18,22 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
 ## hyperfine_constant
 
-N = 8, median r = 59152.0, within 1: 1, within 3: 1, within 10: 1.
+N = 8, median r = 4076.68, within 1: 1, within 3: 2, within 10: 3.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | rel 0.00583892 | 0 | 0 | 7 | 1 | 0 | — |
+| hyperfine_constant | rel 0.000402427 | 0 | 0 | 8 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009 | -118.6 MHz | 3.60000 | -117.028 | 1.57209 | 0.436693 | pass |  |  |
-| be9+.hyperfine_constant.2p1_2.a.nortershauser2009 | -118 MHz | 0.0400000 | -117.028 | 0.972095 | 24.3024 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.ao2026 | -625.00884 MHz | 3.50000e-5 | -621.359 | 3.64938 | 104268 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026 | -625.00883523 MHz | 7.50000e-7 | -621.359 | 3.64938 | 4.86583e6 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.nortershauser2009 | -624.97 MHz | 0.0400000 | -621.359 | 3.61054 | 90.2635 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026 | -625.00882 MHz | 0.000260000 | -621.359 | 3.64936 | 14036.0 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026 | -625.008837048 MHz | 1.00000e-8 | -621.359 | 3.64938 | 3.64938e8 | fail |  |  |
-| be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011 | -625008837.044 Hz | 0.0120000 | -6.21359e8 | 3.64938e6 | 3.04115e8 | fail |  |  |
+| be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009 | -118.6 MHz | 3.60000 | -117.945 | 0.654671 | 0.181853 | pass |  |  |
+| be9+.hyperfine_constant.2p1_2.a.nortershauser2009 | -118 MHz | 0.0400000 | -117.945 | 0.0546711 | 1.36678 | pass |  |  |
+| be9+.hyperfine_constant.2s1_2.a.ao2026 | -625.00884 MHz | 3.50000e-5 | -625.260 | -0.251508 | 7185.94 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026 | -625.00883523 MHz | 7.50000e-7 | -625.260 | -0.251513 | 335350 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.nortershauser2009 | -624.97 MHz | 0.0400000 | -625.260 | -0.290348 | 7.25869 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026 | -625.00882 MHz | 0.000260000 | -625.260 | -0.251528 | 967.414 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026 | -625.008837048 MHz | 1.00000e-8 | -625.260 | -0.251511 | 2.51511e7 | fail |  |  |
+| be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011 | -625008837.044 Hz | 0.0120000 | -6.25260e8 | -251511 | 2.09592e7 | fail |  |  |
 
 ## isotope_shift
 
@@ -80,7 +80,7 @@ N = 1, median r = 0.389864, within 1: 1, within 3: 1, within 10: 1.
 
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_constant | 10 | 8 | 0 | 1 row | rel 0.00583892 | 0 | 0 | 7 | 1 | 0 | — |
+| hyperfine_constant | 10 | 8 | 0 | 1 row | rel 0.000402427 | 0 | 0 | 8 | 0 | 0 | — |
 | isotope_shift | 8 | 8 | 0 |  | abs 1.06846 MHz | — | — | — | — | — | 0 |
 | transition_frequency | 20 | 12 | 0 |  | rel 8.35600e-10 | 1 | 0 | 0 | 0 | 0 | — |
 

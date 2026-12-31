@@ -16,11 +16,12 @@ use super::hbar::RadialHBar;
 use super::tensor::{lift, pair_norm, phase};
 use super::traces::TracePlan;
 use crate::dcb::all_order::CoulombSpace;
+use crate::dcb::cc::dea::FastMap as HashMap;
 use crate::linalg::{matmul, matmul_tr_a, matmul_tr_a_add};
 use colmat::Mat;
 #[cfg(not(target_arch = "wasm32"))]
 use rayon::prelude::*;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
 use std::sync::Arc;
 pub(super) use vertices::Vertices;
 
@@ -95,11 +96,19 @@ impl<'a> Mixed<'a> {
             }
         }
         let k = basis.k;
-        let mut angular = HashMap::new();
+        let mut angular = HashMap::default();
         let groups = plan
             .into_iter()
             .map(|((pp, c), parts)| {
                 let ch = &v.channels[c];
+                let m_rank = c / 2;
+                let mut ov_by_spec: Vec<Vec<(usize, usize, f64)>> = vec![Vec::new(); cs.orbs.len()];
+                for (s, &mixed) in ch.ov.iter().enumerate() {
+                    let m_norm = mixed.norm();
+                    for (Pair(active, spec), wm) in mixed.orderings(cs, m_rank) {
+                        ov_by_spec[spec].push((s, active, m_norm * wm));
+                    }
+                }
                 let panels = parts
                     .into_iter()
                     .map(|((fixed, j), mut doubles)| {
@@ -113,34 +122,46 @@ impl<'a> Mixed<'a> {
                             .collect();
                         doubles.shrink_to_fit();
                         let mut singles: Vec<(u32, u32, f64)> = Vec::new();
-                        for (s, &mixed) in ch.ov.iter().enumerate() {
-                            // The hole-spectator operator is +W R. The particle-
-                            // spectator contribution is −R W in the EE commutator.
-                            let (out, input, p, h, sign) = if pp {
-                                (mixed, fixed, c / 2, j, 1.)
-                            } else {
-                                (fixed, mixed, j, c / 2, -1.)
-                            };
-                            for (Pair(a, u), wa) in out.orderings(cs, p) {
-                                for (Pair(i, t), wi) in input.orderings(cs, h) {
-                                    if u != t {
-                                        continue;
-                                    }
+                        let f_norm = fixed.norm();
+                        if pp {
+                            // The hole-spectator operator is +W R.
+                            let (p, h) = (m_rank, j);
+                            for (Pair(i, t), wi) in fixed.orderings(cs, h) {
+                                let jt = cs.orbs[t].j;
+                                let ji = cs.orbs[i].j;
+                                for &(s, a, mw) in &ov_by_spec[t] {
                                     let Some(&col) = single_ids.get(&Single { i, a }) else {
                                         continue;
                                     };
-                                    let [ja, ju, ji] = [a, u, i].map(|x| cs.orbs[x].j);
+                                    let ja = cs.orbs[a].j;
+                                    let key = ([ja, jt, ji].map(|x| (2. * x) as usize), p, h);
+                                    let w = *angular.entry(key).or_insert_with(|| {
+                                        lift(ja, ji, jt, p as f64, h as f64, k as f64)
+                                    });
+                                    if w != 0. {
+                                        assert!(s <= u32::MAX as usize && col <= u32::MAX as usize);
+                                        singles.push((s as u32, col as u32, f_norm * wi * mw * w));
+                                    }
+                                }
+                            }
+                        } else {
+                            // The particle-spectator contribution is −R W in the EE commutator.
+                            let (p, h) = (j, m_rank);
+                            for (Pair(a, u), wa) in fixed.orderings(cs, p) {
+                                let ja = cs.orbs[a].j;
+                                let ju = cs.orbs[u].j;
+                                for &(s, i, mw) in &ov_by_spec[u] {
+                                    let Some(&col) = single_ids.get(&Single { i, a }) else {
+                                        continue;
+                                    };
+                                    let ji = cs.orbs[i].j;
                                     let key = ([ja, ju, ji].map(|x| (2. * x) as usize), p, h);
                                     let w = *angular.entry(key).or_insert_with(|| {
                                         lift(ja, ji, ju, p as f64, h as f64, k as f64)
                                     });
                                     if w != 0. {
                                         assert!(s <= u32::MAX as usize && col <= u32::MAX as usize);
-                                        singles.push((
-                                            s as u32,
-                                            col as u32,
-                                            sign * out.norm() * input.norm() * wa * wi * w,
-                                        ));
+                                        singles.push((s as u32, col as u32, -f_norm * wa * mw * w));
                                     }
                                 }
                             }

@@ -181,8 +181,149 @@ fn linear_preconditioned_with_guess_checked_cap(
         axpy(&mut x, 1.0, &dx);
         r = b.to_vec();
         axpy(&mut r, -1.0, &apply(&x));
-        if converged(&r, &x) || norm(&dx) <= 4.0 * f64::EPSILON * norm(&x).max(1.0) {
+        if converged(&r, &x) {
             return Ok(x);
+        }
+        if norm(&dx) <= 4.0 * f64::EPSILON * norm(&x).max(1.0) {
+            bail!("CC response stagnated before tolerance, residual {:e}", norm(&r));
+        }
+    }
+    bail!("CC response failed to converge, residual {:e}", norm(&r))
+}
+
+/// Restarted left-preconditioned GMRES with warm start and zero-matvec trial-residual early exit.
+///
+/// Tracks `A * basis[j]` alongside `basis[j]` so unpreconditioned residual checks cost only
+/// `O(j * n)` vector axpys, exiting as soon as the true residual meets `tol` (verified by one
+/// exact operator evaluation).
+pub(super) fn linear_preconditioned_fast_trial(
+    b: &[f64],
+    x0: Option<&[f64]>,
+    tol: f64,
+    energy_scale: f64,
+    max_krylov: usize,
+    pre: impl Fn(&mut [f64]),
+    apply: impl Fn(&[f64]) -> Vec<f64>,
+) -> Result<Vec<f64>> {
+    let n = b.len();
+    let b_norm = norm(b);
+    let tol_abs = tol * b_norm.max(1.0);
+    let e_scale = energy_scale.max(1.0);
+    let converged = |r: &[f64], x: &[f64]| {
+        norm(r) <= tol_abs.max(64.0 * f64::EPSILON * e_scale * norm(x).max(1.0))
+    };
+    let (mut x, mut r) = match x0 {
+        Some(guess) if guess.len() == n && guess.iter().any(|&v| v != 0.0) => {
+            let mut r0 = b.to_vec();
+            axpy(&mut r0, -1.0, &apply(guess));
+            if norm(&r0).is_finite() && norm(&r0) < b_norm {
+                (guess.to_vec(), r0)
+            } else {
+                (vec![0.0; n], b.to_vec())
+            }
+        }
+        _ => (vec![0.0; n], b.to_vec()),
+    };
+    let trial_thresh = (200.0 * tol_abs).max(1e-8);
+    for _ in 0..100 {
+        if converged(&r, &x) {
+            return Ok(x);
+        }
+        let r_outer = r.clone();
+        let r_outer_norm = norm(&r_outer);
+        pre(&mut r);
+        let beta = norm(&r);
+        ensure!(beta.is_finite() && beta > 0.0, "invalid CC response residual");
+        r.iter_mut().for_each(|v| *v /= beta);
+        let m = n.min(max_krylov.max(2));
+        let mut basis = vec![r];
+        let mut az_basis: Vec<Vec<f64>> = Vec::with_capacity(m);
+        let mut h = Mat::zeros(m + 1, m);
+        let mut g = vec![0.0; m + 1];
+        g[0] = beta;
+        let mut rotations: Vec<(f64, f64)> = Vec::new();
+        let mut accepted_trial: Option<(Vec<f64>, Vec<f64>)> = None;
+        for j in 0..m {
+            let az = apply(&basis[j]);
+            let mut w = az.clone();
+            az_basis.push(az);
+            pre(&mut w);
+            for _ in 0..2 {
+                for i in 0..=j {
+                    let a = dot(&basis[i], &w);
+                    h[(i, j)] += a;
+                    axpy(&mut w, -a, &basis[i]);
+                }
+            }
+            let len = norm(&w);
+            h[(j + 1, j)] = len;
+            for (i, &(c, s)) in rotations.iter().enumerate() {
+                let (a, b_val) = (h[(i, j)], h[(i + 1, j)]);
+                h[(i, j)] = c * a + s * b_val;
+                h[(i + 1, j)] = -s * a + c * b_val;
+            }
+            let hyp = h[(j, j)].hypot(h[(j + 1, j)]);
+            ensure!(hyp.is_finite() && hyp > 1e-24, "singular CC response operator");
+            let (c, s) = (h[(j, j)] / hyp, h[(j + 1, j)] / hyp);
+            rotations.push((c, s));
+            h[(j, j)] = hyp;
+            g[j + 1] = -s * g[j];
+            g[j] *= c;
+            if g[j + 1].abs() <= trial_thresh || len <= 1e-15 {
+                let mut y_cur = g[..=j].to_vec();
+                for i in (0..=j).rev() {
+                    let s_sum: f64 = (i + 1..=j).map(|kk| h[(i, kk)] * y_cur[kk]).sum();
+                    y_cur[i] = (y_cur[i] - s_sum) / h[(i, i)];
+                }
+                if y_cur.iter().all(|v| v.is_finite()) {
+                    let mut r_trial = r_outer.clone();
+                    for (i, &yi) in y_cur.iter().enumerate() {
+                        axpy(&mut r_trial, -yi, &az_basis[i]);
+                    }
+                    let floor = 64.0 * f64::EPSILON * e_scale * norm(&x).max(1.0);
+                    if norm(&r_trial) <= (0.5 * tol_abs).max(floor) || len <= 1e-15 {
+                        let mut x_trial = x.clone();
+                        for (i, &yi) in y_cur.iter().enumerate() {
+                            axpy(&mut x_trial, yi, &basis[i]);
+                        }
+                        let mut r_exact = b.to_vec();
+                        axpy(&mut r_exact, -1.0, &apply(&x_trial));
+                        if converged(&r_exact, &x_trial) {
+                            return Ok(x_trial);
+                        }
+                        let r_ex_norm = norm(&r_exact);
+                        if r_ex_norm.is_finite() && r_ex_norm < 0.5 * r_outer_norm {
+                            accepted_trial = Some((x_trial, r_exact));
+                            break;
+                        }
+                    }
+                }
+            }
+            if len <= 1e-15 {
+                break;
+            }
+            w.iter_mut().for_each(|v| *v /= len);
+            basis.push(w);
+        }
+        if let Some((x_tr, r_tr)) = accepted_trial {
+            x = x_tr;
+            r = r_tr;
+            continue;
+        }
+        let k_done = rotations.len();
+        let mut dx = vec![0.0; n];
+        for j in (0..k_done).rev() {
+            g[j] = (g[j] - (j + 1..k_done).map(|k| h[(j, k)] * g[k]).sum::<f64>()) / h[(j, j)];
+            axpy(&mut dx, g[j], &basis[j]);
+        }
+        axpy(&mut x, 1.0, &dx);
+        r = b.to_vec();
+        axpy(&mut r, -1.0, &apply(&x));
+        if converged(&r, &x) {
+            return Ok(x);
+        }
+        if norm(&dx) <= 4.0 * f64::EPSILON * norm(&x).max(1.0) {
+            bail!("CC response stagnated before tolerance, residual {:e}", norm(&r));
         }
     }
     bail!("CC response failed to converge, residual {:e}", norm(&r))

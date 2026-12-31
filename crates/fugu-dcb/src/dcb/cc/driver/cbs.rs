@@ -1,13 +1,12 @@
 //! Two-point partial-wave extrapolation on a shared Dirac–Fock reference.
 
 use super::{
-    cbs_partial_wave_weight, ea_label, CcConfig, CcReport, CcSectorKind, CcStateReport, CcsdCore,
-    CoreHoleMp2CbsRemainder, CoreTriples, CoulombSpace, DeaHamiltonian, EaHamiltonian, EeSector,
-    IpHoleSelfEnergy, LccsdConfig, PropertiesLimits, DEA_SECTORS, EA_CHANNELS, EE_SECTORS,
-    HA_TO_CM,
+    cbs_partial_wave_weight, ea_label, ea_root, CcConfig, CcReport, CcSectorKind, CcStateReport,
+    CcsdCore, CoreHoleMp2CbsRemainder, CoreTriples, CoulombSpace, DeaHamiltonian, EaHamiltonian,
+    EeSector, IpHoleSelfEnergy, LccsdConfig, PropertiesLimits, DEA_SECTORS, EA_CHANNELS,
+    EE_SECTORS, HA_TO_CM,
 };
 use crate::angular::wigner6j;
-use crate::dcb::all_order::{residual_converged, solve_ccsd_valence};
 use crate::dcb::cc::basis::Single;
 use crate::dcb::cc::dea::{DeaHoleContext, DeaPair, DeaRoot, DeaTriple};
 use crate::dcb::cc::sdt::EaSdtHamiltonian;
@@ -149,24 +148,20 @@ impl LowRung {
                 States::Ea { states, is_sdt: true }
             }
             CcSectorKind::OneValenceEa => {
+                let base = EaHamiltonian::new(cs, cc, -1)?;
+                base.prepare_virtual_matrices();
                 let mut states = BTreeMap::new();
                 for kappa in EA_CHANNELS {
                     limits.check("cbs_low_ea")?;
                     let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
-                    let val = solve_ccsd_valence(cs, cc, i, solver);
-                    anyhow::ensure!(
-                        residual_converged(val.final_residual, solver.tol),
-                        "CBS low-rung EA kappa={kappa} residual {:e}",
-                        val.final_residual
-                    );
-                    let energy = cs.orbs[i].energy_au + val.delta_e_au;
-                    if energy < 0.0 {
-                        states.insert(ea_label(&cs.orbs[i]), (-energy, None));
+                    let other = (kappa != -1).then(|| base.with_symmetry(kappa)).transpose()?;
+                    let sector = other.as_ref().unwrap_or(&base);
+                    let root = ea_root(sector, cc, i, solver)?;
+                    if root.energy < 0.0 {
+                        states.insert(ea_label(&cs.orbs[i]), (-root.energy, None));
                     }
                 }
                 if cfg.l_max > 3 {
-                    let base = EaHamiltonian::new(cs, cc, -1)?;
-                    base.hbar.ladders.prepare_virtual_matrices();
                     for kappa in super::EA_F_CHANNELS {
                         limits.check("cbs_low_ea")?;
                         let sector = base.with_symmetry(kappa)?;
