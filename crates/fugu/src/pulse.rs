@@ -25,6 +25,8 @@
 //!   where `t_mid = start_us + 0.5 * duration_us`.
 //! - Two-atom tensor product basis `|i, j>` is indexed `i * d + j` (`d = levels.len()`, `D = d^2`).
 
+pub mod lab;
+
 use std::f64::consts::PI;
 
 use anyhow::{bail, ensure, Result};

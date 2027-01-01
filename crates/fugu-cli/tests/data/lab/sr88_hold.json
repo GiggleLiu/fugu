@@ -1,0 +1,29 @@
+{
+  "system": "88Sr",
+  "calibration": "Historical 15 recoil-energy tweezer budget from Young et al., supplementary Table S1, DOI 10.1038/s41586-020-3009-y. Uses apparatus-specific ground and excited trap loss, thermal return, Raman return and shelving, and half the incoherent self-return rate for coherence damping. Omits the small thermal shelving branch.",
+  "initial": [
+    0,
+    1,
+    0,
+    0
+  ],
+  "response": {
+    "return_s_inv_per_er": 0.000498,
+    "shelving_s_inv_per_er": 0.000284
+  },
+  "rates_s_inv": {
+    "return_to_ground": 0.00223,
+    "excited_loss": 0.010869565217391304,
+    "ground_loss": 0.009900990099009901,
+    "dephasing": 0.001725
+  },
+  "segments": [
+    {
+      "duration_s": 100,
+      "intervals": 10,
+      "controls": {
+        "trap_depth_er": 15
+      }
+    }
+  ]
+}

@@ -17,6 +17,8 @@ mod fields;
 mod hyperfine;
 #[path = "suites/isotope_shift.rs"]
 mod isotope_shift;
+#[path = "suites/lab.rs"]
+mod lab;
 #[path = "suites/lifetime.rs"]
 mod lifetime;
 #[path = "suites/methods.rs"]

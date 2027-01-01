@@ -1,0 +1,78 @@
+{
+  "system": "88Sr",
+  "calibration": "Synthetic combined electric and magnetic Ramsey example in field_ramsey.py. Weak-field magnetic drive, quadratic Zeeman and probe shifts from Origlia et al., DOI 10.1103/PhysRevA.98.053443. Uses the article example differential electric polarizability, ideal resonant pulses, zero analysis phase and no loss or dephasing.",
+  "initial": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "response": {
+    "delta_alpha_si": 4.07873e-39,
+    "quadratic_zeeman_hz_per_t2": -23800000.0,
+    "probe_shift_hz_per_mw_cm2": -0.018,
+    "magnetic_rabi_hz_per_t_sqrt_mw_cm2": 198
+  },
+  "segments": [
+    {
+      "duration_s": 0.12626262626262627,
+      "intervals": 1,
+      "controls": {
+        "detuning_hz": -25.6,
+        "probe_mw_cm2": 100,
+        "magnetic_t": [
+          0,
+          0,
+          0.001
+        ]
+      }
+    },
+    {
+      "duration_s": 0.5,
+      "intervals": 1,
+      "controls": {
+        "detuning_hz": -23.8,
+        "magnetic_t": [
+          0,
+          0,
+          0.001
+        ],
+        "electric_v_m": [
+          0,
+          0,
+          100
+        ]
+      }
+    },
+    {
+      "duration_s": 0.5,
+      "intervals": 1,
+      "controls": {
+        "detuning_hz": -23.8,
+        "magnetic_t": [
+          0,
+          0,
+          0.001001
+        ],
+        "electric_v_m": [
+          0,
+          0,
+          100
+        ]
+      }
+    },
+    {
+      "duration_s": 0.12626262626262627,
+      "intervals": 1,
+      "controls": {
+        "detuning_hz": -25.6,
+        "probe_mw_cm2": 100,
+        "magnetic_t": [
+          0,
+          0,
+          0.001
+        ]
+      }
+    }
+  ]
+}

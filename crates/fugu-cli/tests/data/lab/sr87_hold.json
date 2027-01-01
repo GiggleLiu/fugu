@@ -1,0 +1,20 @@
+{
+  "system": "87Sr",
+  "calibration": "Dolde et al., DOI 10.1103/f6pt-flnt. Uses the central intrinsic clock-state return rate inferred from the zero-depth isotope-intercept difference under the common-offset assumption. Ideal zero-depth reference with all other channels omitted.",
+  "initial": [
+    0,
+    1,
+    0,
+    0
+  ],
+  "rates_s_inv": {
+    "return_to_ground": 0.006
+  },
+  "segments": [
+    {
+      "duration_s": 100,
+      "intervals": 10,
+      "controls": {}
+    }
+  ]
+}

@@ -2,6 +2,7 @@ use anyhow::{ensure, Result};
 
 pub(crate) mod dcb;
 pub(crate) mod fields;
+pub(crate) mod lab;
 pub(crate) mod pair;
 pub(crate) mod pulse;
 pub(crate) mod spectroscopy;

@@ -26,6 +26,7 @@ and trapped-ion experiments. Explore **28 neutral isotopes and ions** in the
 - **Spectroscopy** — calculate energy levels, quantum defects, transition frequencies and electric dipole and quadrupole matrix elements.
 - **Optical traps** — find magic and tune-out wavelengths, polarizabilities and light shifts.
 - **Lifetimes** — resolve spontaneous decay and blackbody-induced transitions at a chosen temperature.
+- **[Lab dynamics](docs/lab.md)** — simulate clock pulses, field ramps and noise, then separate state transfer, trap loss and Ramsey contrast.
 - **External fields** — map Stark and Zeeman shifts and follow hyperfine levels with Breit–Rabi curves.
 - **Rydberg pairs** — compute angle-dependent potentials, C₆ coefficients, Förster resonances and blockade radii for identical or mixed species.
 
@@ -80,4 +81,5 @@ The counts include 5 checks without a result.
 
 [Full results](https://github.com/GiggleLiu/fugu/blob/main/benchmarks/ground_truth/SUMMARY.md) ·
 [Scoring method](https://github.com/GiggleLiu/fugu/tree/main/benchmarks/ground_truth) ·
+[Lab dynamics scorecard](benchmarks/lab/SUMMARY.md) ·
 [Apache 2.0](LICENSE)
