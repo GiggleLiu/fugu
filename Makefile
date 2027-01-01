@@ -2,7 +2,8 @@
 .PHONY: help build install uninstall test fmt fmt-check clippy check \
         manual tutorial note docs docs-ci pages serve wasm catalog freeze-catalog clean compare-baselines pages-test \
         validate validate-physics score score-plan score-ab-initio score-ab-initio-plan ground-truth ground-truth-canary ground-truth-report validate-ground-truth compare-ground-truth baselines-venv \
-        ground-truth-consistency check-ground-truth-consistency check-ground-truth-summary isotope-shifts
+        ground-truth-consistency check-ground-truth-consistency check-ground-truth-summary isotope-shifts \
+        score-lab score-lab-plan check-lab
 
 DOCS_OUT := docs/build
 SERVE_PORT ?= 8000
@@ -33,12 +34,24 @@ fmt-check:
 clippy:
 	cargo clippy --workspace --all-targets -- -D warnings
 
-check: fmt-check clippy test pages-test check-ground-truth-consistency check-ground-truth-summary  ## Run correctness tests and check generated files
+check: fmt-check clippy test pages-test check-ground-truth-consistency check-ground-truth-summary check-lab  ## Run correctness tests and check generated files
 	$(PYTHON) tools/build_isotope_shifts.py --check --fugu "$(CHECK_FUGU)"
 	$(PYTHON) tools/build_catalog_energies.py --check
 	$(PYTHON) tools/build_atoms_db.py --check
 	$(PYTHON) tools/freeze_catalog.py --check
 	$(PYTHON) benchmarks/ground_truth/ab_initio/summary.py --check
+
+score-lab-plan:  ## List frozen lab cases and time points without running simulations
+	$(PYTHON) -B benchmarks/lab/score.py --plan $(if $(SUITE),--suite "$(SUITE)")
+
+score-lab:  ## Compare lab trajectories with frozen data (SUITE=sr87, sr88, ramp or noise)
+ifndef LAB_FUGU
+	cargo build --release -p fugu-cli
+endif
+	$(PYTHON) -B benchmarks/lab/score.py --fugu "$(or $(LAB_FUGU),$(or $(CARGO_TARGET_DIR),target)/release/fugu)" $(if $(SUITE),--suite "$(SUITE)")
+
+check-lab:  ## Check the lab data, scorecard and scorer without running simulations
+	$(PYTHON) -B -m unittest discover -s benchmarks/lab
 
 score-ab-initio-plan: export FUGU_SCORE_PLAN=1
 score-ab-initio-plan: score-ab-initio  ## Preview the zero-catalog EA commands and row counts
@@ -58,6 +71,7 @@ validate: validate-ground-truth  ## Compare computed results with experimental a
 	$(MAKE) validate-physics
 
 validate-physics:  ## Run the all-species E1 sweep and physics comparisons without database scoring
+	$(MAKE) score-lab
 	cargo test --release -p fugu --lib -- --ignored --exact divalent::tests::test_stored_table_has_no_entry_a_table_replaces
 	cargo test --release --test validation
 	cargo test --release -p fugu-cli --test validation -- --ignored --exact hyperfine::test_potassium_quadrupole_b_and_excited_state_hyperfine_accuracy

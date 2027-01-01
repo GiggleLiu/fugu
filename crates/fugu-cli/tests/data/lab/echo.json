@@ -1,0 +1,24 @@
+{
+  "system": "Resolved clock pair",
+  "calibration": "Ideal echo with two equally populated frequency classes. Only the second class accumulates an extra half cycle during each free interval.",
+  "segments": [
+    {"duration_s": 0.25, "controls": {"rabi_hz": 1}},
+    {"duration_s": 1},
+    {"duration_s": 0.5, "controls": {"rabi_hz": 1}},
+    {"duration_s": 1},
+    {"duration_s": 0.25, "controls": {"rabi_hz": 1}}
+  ],
+  "noise": {
+    "kind": "replay",
+    "histories": [
+      [{"time_s": 0}],
+      [
+        {"time_s": 0},
+        {"time_s": 0.25, "detuning_hz": 0.5},
+        {"time_s": 1.25},
+        {"time_s": 1.75, "detuning_hz": 0.5},
+        {"time_s": 2.75}
+      ]
+    ]
+  }
+}

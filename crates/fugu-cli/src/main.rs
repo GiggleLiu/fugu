@@ -33,6 +33,12 @@ impl Cli {
                 "solve reads species from --problem, omit --atom-file and --ab-initio-z"
             );
         }
+        if matches!(self.command, Commands::Lab { .. }) {
+            ensure!(
+                self.atom_file.is_none() && self.ab_initio_z.is_none(),
+                "lab reads its system from --problem, omit --atom-file and --ab-initio-z"
+            );
+        }
         if matches!(self.command, Commands::Dcb { .. } | Commands::Ritz { .. }) {
             ensure!(
                 self.ab_initio_z.is_none(),
@@ -628,6 +634,12 @@ pub(crate) enum Commands {
         #[arg(long)]
         output: Option<PathBuf>,
     },
+    /// Simulate a resolved clock transition under laser pulses, fields, noise and loss
+    Lab {
+        /// Path to the JSON LabProblem file
+        #[arg(long)]
+        problem: PathBuf,
+    },
     /// Time-domain 1-2 atom Schrödinger or Lindblad laser pulse dynamics simulator
     Pulse {
         /// Isotope name (e.g. 87Rb, 87Sr); omitted when using --pulse-json
@@ -684,7 +696,7 @@ pub(crate) enum Commands {
         /// Pure dephasing rate gamma_phi in us^-1 (T2* = 1 / gamma_phi)
         #[arg(long, default_value_t = 0.0)]
         dephasing: f64,
-        /// Explicit upper-state decay/leakage rate in us^-1 (overrides lifetime lookup)
+        /// Explicit upper-state leakage rate in us^-1 (overrides lifetime lookup)
         #[arg(long)]
         gamma_decay: Option<f64>,
         /// Number of output time samples (>= 2)
@@ -887,6 +899,7 @@ fn main() -> Result<()> {
         | Commands::Stark { .. }
         | Commands::Zeeman { .. } => commands::fields::run(&cli, cache),
         Commands::Pair { .. } | Commands::Forster { .. } => commands::pair::run(&cli, cache),
+        Commands::Lab { problem } => commands::lab::run(problem, cli.json),
         Commands::Pulse { .. } => commands::pulse::run(&cli, cache),
         Commands::Dcb { .. } | Commands::Ritz { .. } | Commands::Solve { .. } => {
             commands::dcb::run(&cli)

@@ -1,0 +1,7 @@
+{
+  "system": "87Sr",
+  "calibration": "synthetic test",
+  "initial": [0, 1, 0, 0],
+  "rates_s_inv": {"return_to_ground": 0.01},
+  "segments": [{"duration_s": 100.0}]
+}
