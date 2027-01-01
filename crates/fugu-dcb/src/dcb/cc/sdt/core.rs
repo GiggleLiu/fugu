@@ -16,21 +16,24 @@ use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::tensor::{hat, pair_norm, phase};
 
 /// Converged active-space closed-shell `CCSDT` ground-state amplitudes and `Hbar` intermediates.
-pub(crate) struct CcsdtCore {
-    pub(crate) ccsd: CcsdCore,
-    pub(crate) active: ActiveTriplesSpace,
+pub struct CcsdtCore {
+    pub ccsd: CcsdCore,
+    pub active: ActiveTriplesSpace,
     pub(crate) t3_basis: CoreT3Basis,
     pub(crate) t3: Vec<f64>,
-    pub(crate) e_corr_core_au: f64,
-    #[allow(dead_code)]
-    pub(crate) iterations: usize,
-    pub(crate) final_residual: f64,
+    pub e_corr_core_au: f64,
+    pub iterations: usize,
+    pub final_residual: f64,
 }
 
 impl CcsdtCore {
-    pub(crate) fn is_converged(&self) -> bool {
+    pub fn is_converged(&self) -> bool {
         self.final_residual.is_finite()
             && self.final_residual <= self.ccsd.hbar.convergence_tolerance
+    }
+
+    pub fn has_core_triples(&self) -> bool {
+        !self.t3_basis.is_empty()
     }
 }
 
@@ -260,7 +263,7 @@ pub(crate) fn solve_ccsdt_core(
 
 /// Solve projected active-space closed-shell `CCSDT` starting from an already-converged `CCSD`
 /// core solution without solving `CCSD` twice.
-pub(crate) fn solve_ccsdt_core_from_ccsd(
+pub fn solve_ccsdt_core_from_ccsd(
     cs: &CoulombSpace,
     ccsd: &CcsdCore,
     cfg: &LccsdConfig,
@@ -272,7 +275,7 @@ pub(crate) fn solve_ccsdt_core_from_ccsd(
 
 /// Solve projected active-space closed-shell `CCSDT` on an explicit [`ActiveTriplesSpace`]
 /// (supporting both core-shell and virtual-orbital projection).
-pub(crate) fn solve_ccsdt_core_with_active(
+pub fn solve_ccsdt_core_with_active(
     cs: &CoulombSpace,
     ccsd: &CcsdCore,
     cfg: &LccsdConfig,

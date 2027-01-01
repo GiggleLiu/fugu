@@ -993,7 +993,7 @@ fn compute_ccsd_core_energy(
 /// using the $T_1$-transformed low-rank Coulomb representation $\tilde{H} = e^{-T_1} H_N e^{T_1}$,
 /// returning both the converged amplitudes and the $\bar{H} = e^{-T} H_N e^T$ intermediates for EA-CCSD / `CCSDvT`.
 pub fn solve_ccsd_core(cs: &CoulombSpace, cfg: &LccsdConfig) -> CcsdCore {
-    solve_ccsd_core_with_guess(cs, cfg, None)
+    solve_ccsd_core_with_amplitudes(cs, cfg, None)
 }
 
 #[doc(hidden)]
@@ -1002,6 +1002,16 @@ pub fn solve_ccsd_core_with_guess(
     cfg: &LccsdConfig,
     guess: Option<&CcsdCore>,
 ) -> CcsdCore {
+    let amp = guess.map(|g| (g.core.t1.as_slice(), &g.core.t2));
+    solve_ccsd_core_with_amplitudes(cs, cfg, amp)
+}
+
+#[doc(hidden)]
+pub fn solve_ccsd_core_with_amplitudes(
+    cs: &CoulombSpace,
+    cfg: &LccsdConfig,
+    guess: Option<(&[f64], &DoublesTensor)>,
+) -> CcsdCore {
     let use_gemm = should_use_gemm_batching(cs);
     solve_ccsd_core_impl(cs, cfg, guess, use_gemm)
 }
@@ -1009,17 +1019,21 @@ pub fn solve_ccsd_core_with_guess(
 pub(super) fn solve_ccsd_core_impl(
     cs: &CoulombSpace,
     cfg: &LccsdConfig,
-    guess: Option<&CcsdCore>,
+    guess: Option<(&[f64], &DoublesTensor)>,
     use_gemm: bool,
 ) -> CcsdCore {
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
     let (mut t1, mut t2) = match guess {
-        Some(g)
-            if g.core.t1.len() == nc * nv
-                && g.core.t2.data.len() == (cs.k_max + 1) * nc * nc * nv * nv =>
+        Some((t1_g, t2_g))
+            if t1_g.len() == nc * nv
+                && t2_g.k_max == cs.k_max
+                && t2_g.n_h1 == nc
+                && t2_g.n_h2 == nc
+                && t2_g.n_v == nv
+                && t2_g.data.len() == (cs.k_max + 1) * nc * nc * nv * nv =>
         {
-            (g.core.t1.clone(), g.core.t2.clone())
+            (t1_g.to_vec(), t2_g.clone())
         }
         _ => {
             let mut t2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);

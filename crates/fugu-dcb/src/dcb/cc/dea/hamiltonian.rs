@@ -248,6 +248,18 @@ impl DeaHoleContext {
         ctx
     }
 
+    /// Return `true` iff `self` and `other` share the exact same IP self-energy tables, triples
+    /// reference energy, and optional CBS core-hole remainder.
+    pub(in crate::dcb) fn matches(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.ip_tables, &other.ip_tables)
+            && self.triples_ref_omega.map(f64::to_bits) == other.triples_ref_omega.map(f64::to_bits)
+            && match (&self.cbs_rem, &other.cbs_rem) {
+                (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+                (None, None) => true,
+                _ => false,
+            }
+    }
+
     pub(in crate::dcb::cc) fn q_indices(
         &self,
         hbar: &RadialHBar<'_>,
@@ -770,6 +782,10 @@ impl<'a> DeaHamiltonian<'a> {
         self.hole_ctx.as_deref()
     }
 
+    pub(super) fn triple_hole_groups(&self) -> &[Vec<(usize, usize)>] {
+        &self.triple_hole_groups
+    }
+
     pub(in crate::dcb::cc) fn hole_context_arc(&self) -> Option<Arc<DeaHoleContext>> {
         self.hole_ctx.clone()
     }
@@ -1025,6 +1041,130 @@ impl<'a> DeaHamiltonian<'a> {
 
     pub fn n_triples(&self) -> usize {
         self.triples.len()
+    }
+
+    /// Build and attach the folded `4p2h` (`IP-EOM-CCSD + IP(T)(a)*`) core-hole self-energy
+    /// evaluated at `omega_ref` (typically [`Self::first_ionization_threshold`]) using the same
+    /// prescription as the `TwoValenceDea` driver.
+    pub fn enable_ip_hole_self_energy(&mut self, omega_ref: f64) -> Result<()> {
+        let ip_tables =
+            Arc::new(crate::dcb::ip_ccsd::IpHoleSelfEnergy::build_all_with_triples_checked(
+                self.hbar.cs,
+                self.hbar.core,
+                &|| Ok(()),
+            )?);
+        let ctx = Arc::new(DeaHoleContext::with_triples_ref_omega(ip_tables, None, omega_ref));
+        self.set_hole_context(ctx, omega_ref)
+    }
+
+    /// Build and attach the pure `CCSD`-level folded `4p2h` (`IP-EOM-CCSD`, `1h -> 2h1p -> 1h`)
+    /// core-hole self-energy evaluated at `omega_ref`, using adaptive two-sided Block-Arnoldi
+    /// projection (`O(m n_2^2)`) without `5p3h` (`3h2p`) triples overhead.
+    pub fn enable_ip_ccsd_hole_self_energy(&mut self, omega_ref: f64) -> Result<()> {
+        let mut map = BTreeMap::new();
+        for (&kap, ids) in &self.hbar.cs.core_by_kap {
+            map.insert(
+                kap,
+                crate::dcb::ip_ccsd::IpHoleSelfEnergy::build(self.hbar.cs, self.hbar.core, ids[0])
+                    .map_err(anyhow::Error::msg)?,
+            );
+        }
+        let ctx = Arc::new(DeaHoleContext::new(Arc::new(map), None));
+        self.set_hole_context(ctx, omega_ref)
+    }
+
+    /// Share an already-built folded `4p2h` hole self-energy context from `other` onto `self`
+    /// evaluated at `omega_ref`, avoiding rebuilding `IpHoleSelfEnergy` across sibling sectors.
+    pub fn attach_ip_hole_self_energy_from(
+        &mut self,
+        other: &DeaHamiltonian<'_>,
+        omega_ref: f64,
+    ) -> Result<()> {
+        ensure!(
+            self.hbar.key == other.hbar.key,
+            "cannot share IP hole self-energy across mismatched closed-shell CCSD references"
+        );
+        let ctx = other.hole_ctx.clone().ok_or_else(|| {
+            anyhow::anyhow!("source DEA sector has no attached IP hole self-energy")
+        })?;
+        self.set_hole_context(ctx, omega_ref)
+    }
+
+    /// Dress a reduced one-body operator for `self`, automatically attaching folded `4p2h` IP
+    /// hole-operator response when `self` has an active IP hole self-energy context without an
+    /// external CBS remainder.
+    pub fn dress_operator(
+        &self,
+        rank: usize,
+        parity: u8,
+        reduced: &[f64],
+    ) -> Result<super::operator::DressedDeaOperator> {
+        if let Some(ctx) = &self.hole_ctx {
+            ensure!(
+                ctx.cbs_rem.is_none(),
+                "DEA sector has a CBS core-hole remainder; use DressedDeaOperator::for_sector_with_hole_response with the CBS operator"
+            );
+            super::operator::DressedDeaOperator::for_sector_with_hole_response(
+                self,
+                rank,
+                parity,
+                reduced,
+                &ctx.ip_tables,
+                None,
+            )
+        } else {
+            super::operator::DressedDeaOperator::for_sector(self, rank, parity, reduced)
+        }
+    }
+
+    /// Evaluate exact core-relaxed diagonal reduced matrix elements (fixed-core `Obar` plus
+    /// closed-shell `X^{2+}` core-field polarization response, with zero-double-counting folded
+    /// `4p2h` terms whenever IP hole self-energy is active) for a batch of states and even-parity
+    /// rank-1 / rank-2 operators, sharing one Krylov subspace per tensor rank.
+    pub fn relaxed_moments_batch(
+        &self,
+        states: &[(&DeaHamiltonian<'_>, &DeaRoot)],
+        rank1_ops: &[&[f64]],
+        rank2_ops: &[&[f64]],
+    ) -> Result<super::operator::DeaRelaxedMomentBatch> {
+        self.relaxed_moments_batch_with_tol(states, rank1_ops, rank2_ops, 1e-13)
+    }
+
+    /// Variant of [`Self::relaxed_moments_batch`] with configurable closed-shell core-field GMRES
+    /// tolerance (clamped to `[1e-13, 1e-6]`).
+    pub fn relaxed_moments_batch_with_tol(
+        &self,
+        states: &[(&DeaHamiltonian<'_>, &DeaRoot)],
+        rank1_ops: &[&[f64]],
+        rank2_ops: &[&[f64]],
+        tol: f64,
+    ) -> Result<super::operator::DeaRelaxedMomentBatch> {
+        super::operator::dea_relaxed_moments_batch_with_tol(self, states, rank1_ops, rank2_ops, tol)
+    }
+
+    /// Evaluate fixed-core and core-relaxed diagonal reduced matrix elements for one root using
+    /// precomputed dressed operators and core-field responses, building at most one
+    /// `BraFoldedCache` and one `DeaTransitionDensity` per tensor rank.
+    pub fn evaluate_relaxed_root_moments(
+        &self,
+        root: &DeaRoot,
+        rank1_fixed: &[&super::operator::DressedDeaOperator],
+        rank1_relaxed: &[(
+            &super::operator::DressedDeaOperator,
+            &super::operator::DeaCoreFieldResponse,
+        )],
+        rank2_relaxed: &[(
+            &super::operator::DressedDeaOperator,
+            &super::operator::DeaCoreFieldResponse,
+        )],
+    ) -> Result<(Vec<f64>, Vec<f64>, Vec<f64>)> {
+        super::operator::dea_evaluate_relaxed_root_moments(
+            self,
+            root,
+            rank1_fixed,
+            rank1_relaxed,
+            rank2_relaxed,
+        )
     }
 
     /// Add the exact `1h -> 2h1p -> 1h` (`3p1h -> 4p2h -> 3p1h`) IP-EOM-CCSD hole self-energy
@@ -2537,7 +2677,7 @@ impl<'a> DeaHamiltonian<'a> {
     /// eigenpair `(L_idx, R_idx)` of `H_eff(omega = E_idx)` (matching the parent `(2p + 3p1h + 4p2h)`
     /// Hamiltonian eigenproblem when folded hole self-energy is active) using `initial_right` as
     /// warm-start guesses.
-    pub(in crate::dcb) fn solve_roots_consistent(
+    pub fn solve_roots_consistent(
         &mut self,
         target_indices: &[usize],
         initial_right: &[DeaRightRoot],
@@ -2548,7 +2688,7 @@ impl<'a> DeaHamiltonian<'a> {
         Ok(full)
     }
 
-    pub(in crate::dcb) fn solve_right_roots_consistent(
+    pub fn solve_right_roots_consistent(
         &mut self,
         target_indices: &[usize],
         initial_right: &[DeaRightRoot],

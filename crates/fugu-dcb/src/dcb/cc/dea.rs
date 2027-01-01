@@ -90,4 +90,7 @@ pub(in crate::dcb) use operator::bare_2p_reduced_transition;
 #[doc(hidden)]
 pub use operator::{bare_2p_reduced_expectation, coherent_2p_virtual_1rdm};
 pub(crate) use operator::{biorthogonal_reduced_magnitude, BraFoldedCache};
-pub use operator::{DeaTransitionDensity, DressedDeaOperator};
+pub use operator::{
+    DeaCoreFieldResponse, DeaCoreFieldSolution, DeaCoreFieldWorkspace, DeaRelaxedMomentBatch,
+    DeaTransitionDensity, DressedDeaOperator,
+};

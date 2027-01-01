@@ -39,7 +39,7 @@ use crate::fields::{
 use crate::hyperfine_mqdt::{
     build_yb174_fano_model, core_polarization_quantum_defect, hydrogenic_fs_mu_shift,
 };
-use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg};
+use crate::numerov::{radial_e1_rydberg, radial_e2_rydberg, RydbergRadialCache};
 use crate::pair::{ForsterCandidate, ForsterScanResult, PairInteractionResult};
 
 pub mod decay;
@@ -1181,7 +1181,12 @@ impl DivalentAtom {
         })
     }
 
-    fn reduced_e1_with_source(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (f64, E1Source) {
+    fn resolve_e1_dispatch(
+        &self,
+        lv1: &DivalentLevel,
+        lv2: &DivalentLevel,
+        coulomb: impl FnOnce(&DivalentLevel, &DivalentLevel) -> f64,
+    ) -> (f64, E1Source) {
         let (source, amplitude) = self.e1_dispatch(lv1, lv2);
         let d = match (source, amplitude) {
             #[cfg(feature = "dcb")]
@@ -1192,9 +1197,22 @@ impl DivalentAtom {
                 s1 * s2 * d
             }
             (_, Some(d)) => d,
-            (_, None) => self.coulomb_e1(lv1, lv2),
+            (_, None) => coulomb(lv1, lv2),
         };
         (d, source)
+    }
+
+    fn reduced_e1_with_source(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> (f64, E1Source) {
+        self.resolve_e1_dispatch(lv1, lv2, |a, b| self.coulomb_e1(a, b))
+    }
+
+    fn reduced_e1_with_source_cached(
+        &self,
+        lv1: &DivalentLevel,
+        lv2: &DivalentLevel,
+        rad_cache: &mut RydbergRadialCache,
+    ) -> (f64, E1Source) {
+        self.resolve_e1_dispatch(lv1, lv2, |a, b| self.coulomb_e1_cached(a, b, rad_cache))
     }
 
     /// Report the source selected for the same pair by [`Self::reduced_e1`].
@@ -1336,16 +1354,34 @@ impl DivalentAtom {
         }
     }
 
-    fn coulomb_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
+    fn coulomb_e1_angular(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
         let ang_s0 =
             lv1.ls_singlet_amp * lv2.ls_singlet_amp * ck_lsj(lv1.l, 0.0, lv1.j, lv2.l, lv2.j, 1);
         let ang_s1 =
             lv1.ls_triplet_amp * lv2.ls_triplet_amp * ck_lsj(lv1.l, 1.0, lv1.j, lv2.l, lv2.j, 1);
-        let ang_tot = ang_s0 + ang_s1;
+        ang_s0 + ang_s1
+    }
+
+    fn coulomb_e1(&self, lv1: &DivalentLevel, lv2: &DivalentLevel) -> f64 {
+        let ang_tot = self.coulomb_e1_angular(lv1, lv2);
         if ang_tot.abs() < 1.0e-12 {
             return 0.0;
         }
         let rad = radial_e1_rydberg(lv1.nu, lv1.l, lv2.nu, lv2.l, 0.0);
+        self.equiv_electron_factor(lv1, lv2) * ang_tot * rad
+    }
+
+    fn coulomb_e1_cached(
+        &self,
+        lv1: &DivalentLevel,
+        lv2: &DivalentLevel,
+        rad_cache: &mut RydbergRadialCache,
+    ) -> f64 {
+        let ang_tot = self.coulomb_e1_angular(lv1, lv2);
+        if ang_tot.abs() < 1.0e-12 {
+            return 0.0;
+        }
+        let rad = rad_cache.radial_rk(lv1.nu, lv1.l, lv2.nu, lv2.l, 1);
         self.equiv_electron_factor(lv1, lv2) * ang_tot * rad
     }
 

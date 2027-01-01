@@ -27,11 +27,11 @@ N = 8, median r = 4076.68, within 1: 1, within 3: 2, within 10: 3.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | be9+.hyperfine_constant.2p1_2.a.bollinger1985.via_nortershauser2009 | -118.6 MHz | 3.60000 | -117.945 | 0.654671 | 0.181853 | pass |  |  |
-| be9+.hyperfine_constant.2p1_2.a.nortershauser2009 | -118 MHz | 0.0400000 | -117.945 | 0.0546711 | 1.36678 | pass |  |  |
+| be9+.hyperfine_constant.2p1_2.a.nortershauser2009 | -118 MHz | 0.0400000 | -117.945 | 0.0546710 | 1.36678 | pass |  |  |
 | be9+.hyperfine_constant.2s1_2.a.ao2026 | -625.00884 MHz | 3.50000e-5 | -625.260 | -0.251508 | 7185.94 | fail |  |  |
 | be9+.hyperfine_constant.2s1_2.a.nakamura2002.via_ao2026 | -625.00883523 MHz | 7.50000e-7 | -625.260 | -0.251513 | 335350 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.nortershauser2009 | -624.97 MHz | 0.0400000 | -625.260 | -0.290348 | 7.25869 | fail |  |  |
-| be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026 | -625.00882 MHz | 0.000260000 | -625.260 | -0.251528 | 967.414 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.nortershauser2009 | -624.97 MHz | 0.0400000 | -625.260 | -0.290348 | 7.25870 | fail |  |  |
+| be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026 | -625.00882 MHz | 0.000260000 | -625.260 | -0.251528 | 967.415 | fail |  |  |
 | be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026 | -625.008837048 MHz | 1.00000e-8 | -625.260 | -0.251511 | 2.51511e7 | fail |  |  |
 | be9+.hyperfine_constant.2s_2s1_2.a0.shiga2011 | -625008837.044 Hz | 0.0120000 | -6.25260e8 | -251511 | 2.09592e7 | fail |  |  |
 

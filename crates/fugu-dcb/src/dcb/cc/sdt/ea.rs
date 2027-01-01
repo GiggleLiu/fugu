@@ -7,50 +7,63 @@ use std::time::Instant;
 use anyhow::{ensure, Result};
 
 use super::action3::{EaActionPlan, EaActionProf, Hbar3, T3InducedVertices};
-use super::basis::{CoreT3Basis, Ea3p2hBasis};
+use super::basis::{ActiveTriplesSpace, CoreT3Basis, Ea3p2hBasis};
 use super::core::CcsdtCore;
-#[cfg(test)]
-use crate::dcb::cc::ea::EaRoot;
-use crate::dcb::cc::ea::{EaHamiltonian, EaRightRoot};
+use crate::dcb::cc::ea::{EaHamiltonian, EaRightRoot, EaRoot};
 use crate::dcb::cc::hbar::RadialHBar;
 use crate::dcb::cc::solver;
 
 /// Right-only `EA-EOM-CCSDT` eigenstate over `1p + 2p1h + active 3p2h` (for energy-only paths).
 #[derive(Clone, Debug)]
-pub(crate) struct EaSdtRightRoot {
-    pub(crate) energy: f64,
-    #[allow(dead_code)]
-    pub(crate) right_residual: f64,
+pub struct EaSdtRightRoot {
+    pub energy: f64,
+    pub right_residual: f64,
 }
 
 /// Biorthogonal `EA-EOM-CCSDT` eigenstate over `1p + 2p1h + active 3p2h`.
 #[derive(Clone, Debug)]
-pub(crate) struct EaSdtRoot {
-    pub(crate) energy: f64,
-    pub(crate) right: Vec<f64>,
-    pub(crate) left: Vec<f64>,
-    #[allow(dead_code)]
-    pub(crate) residual: f64,
-    #[allow(dead_code)]
-    pub(crate) right_residual: f64,
-    pub(crate) kappa: i32,
+pub struct EaSdtRoot {
+    pub energy: f64,
+    pub right: Vec<f64>,
+    pub left: Vec<f64>,
+    pub residual: f64,
+    pub right_residual: f64,
+    pub kappa: i32,
+    pub(crate) ref_key: u64,
+}
+
+fn ea_sdt_ref_key(hbar_key: u64, active: &ActiveTriplesSpace, t3: &[f64]) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    hbar_key.hash(&mut h);
+    active.active_core_ids.hash(&mut h);
+    active.active_virt_ids.hash(&mut h);
+    active.is_full_core.hash(&mut h);
+    active.is_full_virt.hash(&mut h);
+    t3.len().hash(&mut h);
+    for &v in t3 {
+        v.to_bits().hash(&mut h);
+    }
+    h.finish()
 }
 
 /// Connected `EA-EOM-CCSDT` effective Hamiltonian for one Dirac symmetry `kappa`.
-pub(crate) struct EaSdtHamiltonian<'a> {
+pub struct EaSdtHamiltonian<'a> {
     pub(crate) ea_sd: EaHamiltonian<'a>,
-    pub(crate) h3: Arc<Hbar3<'a>>,
+    pub(in crate::dcb::cc) h3: Arc<Hbar3<'a>>,
+    pub(crate) active: ActiveTriplesSpace,
     pub(crate) t3_basis: Ea3p2hBasis,
     pub(crate) core_t3_basis: Arc<CoreT3Basis>,
     pub(crate) t3: Arc<Vec<f64>>,
-    pub(crate) t3_v: Arc<T3InducedVertices>,
+    pub(in crate::dcb::cc) t3_v: Arc<T3InducedVertices>,
     pub(crate) n_2_1: colmat::Mat<f64>,
     pub(crate) h_3_1: colmat::Mat<f64>,
     pub(crate) diagonal: Vec<f64>,
+    pub(crate) ref_key: u64,
 }
 
 impl<'a> EaSdtHamiltonian<'a> {
-    pub(crate) fn new(
+    pub fn new(
         core: &'a CcsdtCore,
         cs: &'a crate::dcb::all_order::CoulombSpace,
         kappa: i32,
@@ -83,14 +96,23 @@ impl<'a> EaSdtHamiltonian<'a> {
                 t0.elapsed().as_secs_f64() * 1e3
             );
         }
-        Ok(Self { ea_sd, h3, t3_basis, core_t3_basis, t3, t3_v, n_2_1, h_3_1, diagonal })
+        let ref_key = ea_sdt_ref_key(ea_sd.hbar.key, &core.active, &t3);
+        Ok(Self {
+            ea_sd,
+            h3,
+            active: core.active.clone(),
+            t3_basis,
+            core_t3_basis,
+            t3,
+            t3_v,
+            n_2_1,
+            h_3_1,
+            diagonal,
+            ref_key,
+        })
     }
 
-    pub(crate) fn with_symmetry(
-        &self,
-        kappa: i32,
-        _active: &super::basis::ActiveTriplesSpace,
-    ) -> Result<Self> {
+    pub fn with_symmetry(&self, kappa: i32, _active: &ActiveTriplesSpace) -> Result<Self> {
         let prof = super::sdt_prof();
         let t0 = Instant::now();
         let ea_sd = self.ea_sd.with_symmetry(kappa)?;
@@ -122,6 +144,7 @@ impl<'a> EaSdtHamiltonian<'a> {
         Ok(Self {
             ea_sd,
             h3: self.h3.clone(),
+            active: self.active.clone(),
             t3_basis,
             core_t3_basis: self.core_t3_basis.clone(),
             t3: self.t3.clone(),
@@ -129,20 +152,34 @@ impl<'a> EaSdtHamiltonian<'a> {
             n_2_1,
             h_3_1,
             diagonal,
+            ref_key: self.ref_key,
         })
     }
 
-    pub(crate) fn sd_dim(&self) -> usize {
+    pub fn ea_sd(&self) -> &EaHamiltonian<'a> {
+        &self.ea_sd
+    }
+
+    pub fn has_triples(&self) -> bool {
+        !self.t3_basis.is_empty()
+    }
+
+    pub fn prepare_virtual_matrices(&self) {
+        self.ea_sd.prepare_virtual_matrices();
+    }
+
+    pub fn sd_dim(&self) -> usize {
         self.ea_sd.dimension()
     }
 
-    pub(crate) fn dimension(&self) -> usize {
+    pub fn dimension(&self) -> usize {
         self.diagonal.len()
     }
 
     pub(in crate::dcb::cc) fn check_root(&self, root: &EaSdtRoot) -> Result<()> {
         ensure!(
-            root.kappa == self.ea_sd.kappa
+            root.ref_key == self.ref_key
+                && root.kappa == self.ea_sd.kappa
                 && root.left.len() == self.dimension()
                 && root.right.len() == self.dimension(),
             "EA-CCSDT root belongs to another sector or reference"
@@ -151,7 +188,7 @@ impl<'a> EaSdtHamiltonian<'a> {
     }
 
     /// Biorthogonal `1p` singles weight `(L_1 · R_1) / (L · R)` matching `EaHamiltonian`.
-    pub(crate) fn singles_weight(&self, root: &EaSdtRoot) -> f64 {
+    pub fn singles_weight(&self, root: &EaSdtRoot) -> f64 {
         let n1 = self.ea_sd.singles.len();
         let num: f64 = root.left[..n1].iter().zip(&root.right[..n1]).map(|(l, r)| l * r).sum();
         let den: f64 = root.left.iter().zip(&root.right).map(|(l, r)| l * r).sum();
@@ -169,7 +206,7 @@ impl<'a> EaSdtHamiltonian<'a> {
     }
 
     /// Fraction of the right eigenvector norm strictly in the `2p1h` sector (excluding `3p2h`).
-    pub(crate) fn doubles_weight(&self, root: &EaSdtRoot) -> f64 {
+    pub fn doubles_weight(&self, root: &EaSdtRoot) -> f64 {
         let n1 = self.ea_sd.singles.len();
         let nsd = self.sd_dim();
         let d2 = solver::dot(&root.right[n1..nsd], &root.right[n1..nsd]);
@@ -182,7 +219,7 @@ impl<'a> EaSdtHamiltonian<'a> {
     }
 
     /// Label the eigenstate by its dominant `1p` or `2p1h` configuration on the `SD` block.
-    pub(crate) fn dominant_label(&self, root: &EaSdtRoot) -> String {
+    pub fn dominant_label(&self, root: &EaSdtRoot) -> String {
         let nsd = self.sd_dim();
         self.ea_sd.dominant_label_with_weight(self.singles_weight(root), &root.right[..nsd])
     }
@@ -396,7 +433,7 @@ impl<'a> EaSdtHamiltonian<'a> {
     }
 
     /// Solve the lowest `nroots` biorthogonal `EA-EOM-CCSDT` eigenstates seeded from right-only SD roots.
-    pub(crate) fn solve_with_right_seeds(
+    pub fn solve_with_right_seeds(
         &self,
         nroots: usize,
         tol: f64,
@@ -407,8 +444,341 @@ impl<'a> EaSdtHamiltonian<'a> {
         self.solve_with_seeds(nroots, tol, &seeds)
     }
 
+    /// Solve the biorthogonal `EA-EOM-CCSDT` eigenstate tracking the quasiparticle orbital
+    /// `v_idx` (arbitrary ordinal `>= 0`) seeded from its converged `EA-EOM-CCSD` root `sd_root`.
+    ///
+    /// Uses intermediate-normalization Pulay DIIS (`right[s_pos] = 1.0`, `E = (H right)[s_pos]`)
+    /// initialized with the perturbative `3p2h` seed from `sd_root.right`, followed by a
+    /// bordered GMRES solve for the biorthogonal left eigenvector at the converged eigenvalue `E`
+    /// initialized from `sd_root.left` and its perturbative `3p2h` complement. Tracks excited
+    /// (`ordinal >= 1`) eigenstates cleanly without collapsing onto lower roots.
+    pub fn solve_for_orbital_with_sd_root(
+        &self,
+        v_idx: usize,
+        sd_root: &EaRoot,
+        tol: f64,
+        max_iters: usize,
+    ) -> Result<EaSdtRoot> {
+        self.ea_sd.check_root(sd_root)?;
+        let s_pos = self.ea_sd.singles.iter().position(|&p| p == v_idx).ok_or_else(|| {
+            anyhow::anyhow!(
+                "EA-CCSDT orbital {v_idx} is absent from sector kappa={}",
+                self.ea_sd.kappa
+            )
+        })?;
+        ensure!(tol.is_finite() && tol > 0.0, "invalid EA-CCSDT tolerance {tol:e}");
+        let dim = self.dimension();
+        let nsd = self.sd_dim();
+        let n1 = self.ea_sd.singles.len();
+        let prof = super::sdt_prof();
+        let t_plan = Instant::now();
+        let plan = self.build_action_plan();
+        let plan_ms = t_plan.elapsed().as_secs_f64() * 1e3;
+        let act_prof = prof.then(|| RefCell::new(EaActionProf::default()));
+
+        // 1. Initialize right eigenvector in intermediate normalization `right[s_pos] = 1.0`
+        //    plus leading perturbative `3p2h` amplitudes `(H_{3,1} R_1 + H_{3,2} R_2) / (E - D_3)`.
+        let mut right = vec![0.0; dim];
+        let pivot = sd_root.right[s_pos];
+        if pivot.is_finite() && pivot.abs() > 0.1 {
+            let inv_p = 1.0 / pivot;
+            for (dst, &src) in right[..nsd].iter_mut().zip(&sd_root.right) {
+                *dst = src * inv_p;
+            }
+            right[s_pos] = 1.0;
+        } else {
+            right[s_pos] = 1.0;
+        }
+        if !self.t3_basis.is_empty() {
+            let t3_opt = if self.t3_v.is_empty() { None } else { Some(self.t3_v.as_ref()) };
+            let core_t3_opt = if self.core_t3_basis.is_empty() {
+                None
+            } else {
+                Some((self.core_t3_basis.as_ref(), self.t3.as_slice()))
+            };
+            let mut r3 = match plan.as_ref() {
+                Some(p) => self.h3.apply_3_2_ea_with_plan(
+                    p,
+                    &self.ea_sd.pairs,
+                    &self.t3_basis,
+                    &right[n1..nsd],
+                    false,
+                    t3_opt,
+                    core_t3_opt,
+                ),
+                None => self.h3.apply_3_2_ea(
+                    &self.ea_sd.pairs,
+                    &self.t3_basis,
+                    &right[n1..nsd],
+                    false,
+                    t3_opt,
+                    core_t3_opt,
+                ),
+            };
+            if n1 > 0 {
+                let r1_m = colmat::Mat::from_fn(n1, 1, |r, _| right[r]);
+                let from_1 = crate::linalg::matmul(&self.h_3_1, &r1_m);
+                for (r, slot) in r3.iter_mut().enumerate() {
+                    *slot += from_1[(r, 0)];
+                }
+            }
+            for (i, v) in r3.into_iter().enumerate() {
+                let denom = sd_root.energy - self.t3_basis.diagonal[i];
+                if denom.abs() > 1e-8 {
+                    right[nsd + i] = v / denom;
+                }
+            }
+        }
+
+        // 2. Solve right eigenproblem with Pulay DIIS keeping `right[s_pos] = 1.0`.
+        let vec_bytes = dim.saturating_mul(std::mem::size_of::<f64>());
+        let diis_depth = if vec_bytes > 32_000_000 { 4 } else { 8 };
+        let mut diis = crate::dcb::all_order::DiisMixer::new(diis_depth);
+        let step_tol = tol.clamp(1e-13, 1e-9);
+        let mut energy = sd_root.energy;
+        let mut converged = false;
+        let mut last_res_l2 = f64::INFINITY;
+        let mut x_old = Vec::with_capacity(dim.saturating_sub(1));
+        let mut x_new = Vec::with_capacity(dim.saturating_sub(1));
+        let mut r_calls = 0usize;
+        let t_r = Instant::now();
+        const GAP_MIN: f64 = 0.05;
+        for iter in 0..max_iters {
+            r_calls += 1;
+            let ax = match &act_prof {
+                Some(ap) => {
+                    let mut guard = ap.borrow_mut();
+                    self.action_with_plan(&right, false, plan.as_ref(), Some(&mut guard))
+                }
+                None => self.action_with_plan(&right, false, plan.as_ref(), None),
+            };
+            let e_new = ax[s_pos];
+            ensure!(e_new.is_finite(), "nonfinite EA-CCSDT energy at orbital {v_idx}");
+            let de = if iter == 0 { f64::INFINITY } else { (e_new - energy).abs() };
+            let r_norm = solver::norm(&right).max(1.0);
+            let mut res_sq = 0.0_f64;
+            let mut step_inf = de;
+            x_old.clear();
+            x_new.clear();
+            for i in 0..dim {
+                if i == s_pos {
+                    continue;
+                }
+                let r_i = ax[i] - e_new * right[i];
+                ensure!(r_i.is_finite(), "nonfinite EA-CCSDT residual at orbital {v_idx}");
+                res_sq += r_i * r_i;
+                let gap = self.diagonal[i] - e_new;
+                let denom = if gap.abs() < GAP_MIN {
+                    if gap >= 0.0 {
+                        GAP_MIN
+                    } else {
+                        -GAP_MIN
+                    }
+                } else {
+                    gap
+                };
+                let delta = -r_i / denom;
+                step_inf = step_inf.max(delta.abs());
+                x_old.push(right[i]);
+                x_new.push(right[i] + delta);
+            }
+            energy = e_new;
+            let res_l2 = res_sq.sqrt();
+            last_res_l2 = res_l2;
+            if dim == 1
+                || (res_l2 <= step_tol * r_norm && (iter == 0 || step_inf <= 10.0 * step_tol))
+            {
+                converged = true;
+                break;
+            }
+            let next = diis.extrapolate(&x_old, &x_new, 0.7);
+            let mut k = 0;
+            for (i, slot) in right.iter_mut().enumerate() {
+                if i != s_pos {
+                    *slot = next[k];
+                    k += 1;
+                }
+            }
+        }
+        let r_ms = t_r.elapsed().as_secs_f64() * 1e3;
+        ensure!(
+            converged,
+            "EA-CCSDT orbital {v_idx} (kappa={}) DIIS did not converge in {max_iters} iterations",
+            self.ea_sd.kappa
+        );
+
+        let rn = solver::norm(&right);
+        ensure!(rn.is_finite() && rn > 0.0, "zero EA-CCSDT right eigenvector");
+        right.iter_mut().for_each(|v| *v /= rn);
+        let rres = last_res_l2 / rn;
+        ensure!(
+            rres.is_finite() && rres <= (10.0 * tol).max(1e-10 * (1.0 + energy.abs())),
+            "EA-CCSDT right residual {rres:e} at {energy} Ha"
+        );
+
+        // 3. Solve biorthogonal left eigenproblem via bordered GMRES at exact eigenvalue `energy`:
+        //      [ H^T - E I   u ] [ L  ] = [ 0 ]
+        //      [   u^T       0 ] [ mu ]   [ 1 ]
+        let u = &right;
+        let mut l0 = vec![0.0; dim];
+        l0[..nsd].copy_from_slice(&sd_root.left);
+        if !self.t3_basis.is_empty() {
+            let from_12 = match plan.as_ref() {
+                Some(p) => self.h3.apply_12_from_3_ea_transpose_with_plan(
+                    p,
+                    &self.ea_sd.singles,
+                    &self.ea_sd.pairs,
+                    &self.t3_basis,
+                    &sd_root.left,
+                ),
+                None => self.h3.apply_12_from_3_ea_transpose(
+                    &self.ea_sd.singles,
+                    &self.ea_sd.pairs,
+                    &self.t3_basis,
+                    &sd_root.left,
+                ),
+            };
+            for (i, v) in from_12.into_iter().enumerate() {
+                let denom = energy - self.t3_basis.diagonal[i];
+                if denom.abs() > 1e-8 {
+                    l0[nsd + i] = v / denom;
+                }
+            }
+        }
+        let ov0 = solver::dot(u, &l0);
+        let mut x0 = Vec::with_capacity(dim + 1);
+        if ov0.is_finite() && ov0.abs() > 1e-6 {
+            let inv_ov = 1.0 / ov0;
+            x0.extend(l0.iter().map(|&v| v * inv_ov));
+        } else {
+            x0.extend_from_slice(u);
+        }
+        x0.push(0.0);
+
+        const D_MIN: f64 = 0.25;
+        let mut inv_d: Vec<f64> = self
+            .diagonal
+            .iter()
+            .map(|&e| {
+                let d = e - energy;
+                let reg = if d.abs() < D_MIN {
+                    if d >= 0.0 {
+                        D_MIN
+                    } else {
+                        -D_MIN
+                    }
+                } else {
+                    d
+                };
+                1.0 / reg
+            })
+            .collect();
+        let mut alpha: f64 = u.iter().zip(&inv_d).map(|(&ui, &id)| ui * ui * id).sum();
+        if !alpha.is_finite() || alpha.abs() < 0.1 {
+            for id in &mut inv_d {
+                *id = id.abs();
+            }
+            alpha = u.iter().zip(&inv_d).map(|(&ui, &id)| ui * ui * id).sum();
+        }
+        let pre_bordered = |z: &mut [f64]| {
+            let (zv, zb) = z.split_at_mut(dim);
+            let b_val = zb[0];
+            let wa: f64 =
+                u.iter().zip(&inv_d).zip(zv.iter()).map(|((&ui, &id), &ai)| ui * id * ai).sum();
+            let mu = (wa - b_val) / alpha;
+            for ((zi, &id), &ui) in zv.iter_mut().zip(&inv_d).zip(u.iter()) {
+                *zi = id * (*zi - mu * ui);
+            }
+            zb[0] = mu;
+        };
+        let l_calls = Cell::new(0usize);
+        let apply_bordered = |y: &[f64]| -> Vec<f64> {
+            l_calls.set(l_calls.get() + 1);
+            let (v, border) = y.split_at(dim);
+            let mut out = match &act_prof {
+                Some(ap) => {
+                    let mut guard = ap.borrow_mut();
+                    self.action_with_plan(v, true, plan.as_ref(), Some(&mut guard))
+                }
+                None => self.action_with_plan(v, true, plan.as_ref(), None),
+            };
+            let b0 = border[0];
+            for ((oi, &ui), &vi) in out.iter_mut().zip(u.iter()).zip(v) {
+                *oi += ui * b0 - energy * vi;
+            }
+            out.push(solver::dot(u, v));
+            out
+        };
+        let mut rhs = vec![0.0; dim + 1];
+        rhs[dim] = 1.0;
+        let max_krylov = (64_000_000 / (2 * vec_bytes.max(1))).clamp(8, 32);
+        let left_tol = (tol * 0.1).clamp(1e-13, 1e-10);
+        let t_l = Instant::now();
+        let mut left = solver::linear_preconditioned_fast_trial(
+            &rhs,
+            Some(&x0),
+            left_tol,
+            1.0 + energy.abs(),
+            max_krylov,
+            pre_bordered,
+            apply_bordered,
+        )?;
+        let l_ms = t_l.elapsed().as_secs_f64() * 1e3;
+        left.truncate(dim);
+        let overlap = solver::dot(&left, &right);
+        ensure!(
+            overlap.is_finite() && overlap.abs() > 1e-14,
+            "singular EA-CCSDT biorthogonal overlap"
+        );
+        left.iter_mut().for_each(|v| *v /= overlap);
+
+        let at_l = match &act_prof {
+            Some(ap) => {
+                let mut guard = ap.borrow_mut();
+                self.action_with_plan(&left, true, plan.as_ref(), Some(&mut guard))
+            }
+            None => self.action_with_plan(&left, true, plan.as_ref(), None),
+        };
+        let mut lres_sq = 0.0_f64;
+        for (&a, &x) in at_l.iter().zip(&left) {
+            let d = a - energy * x;
+            lres_sq += d * d;
+        }
+        let ln = solver::norm(&left).max(1e-30);
+        let lres = lres_sq.sqrt() / ln;
+        if let Some(ap) = act_prof {
+            let p = ap.into_inner();
+            eprintln!(
+                "[sdt-prof] ea_orb kap={} v={v_idx} nsd={nsd} n3={} plan_ms={plan_ms:.1} r_ms={r_ms:.1} ({r_calls}) l_ms={l_ms:.1} ({}) [ea33={:.1} f12={:.1} f32={:.1}]",
+                self.ea_sd.kappa,
+                self.t3_basis.len(),
+                l_calls.get(),
+                p.ea33_ms,
+                p.f12_ms,
+                p.f32_t3_ms
+            );
+        }
+        ensure!(
+            lres.is_finite() && lres <= (50.0 * tol).max(1e-10 * (1.0 + energy.abs())),
+            "biorthogonal EA-CCSDT left residual {lres:e} at {energy} Ha"
+        );
+        ensure!(
+            (solver::dot(&left, &right) - 1.0).abs() < 1e-10,
+            "EA-CCSDT biorthogonalization failed"
+        );
+        Ok(EaSdtRoot {
+            energy,
+            right,
+            left,
+            residual: lres,
+            right_residual: rres,
+            kappa: self.ea_sd.kappa,
+            ref_key: self.ref_key,
+        })
+    }
+
     /// Solve the lowest `nroots` right-only `EA-EOM-CCSDT` eigenstates seeded from right-only SD roots.
-    pub(crate) fn solve_right_with_right_seeds(
+    pub fn solve_right_with_right_seeds(
         &self,
         nroots: usize,
         tol: f64,
@@ -657,6 +1027,7 @@ impl<'a> EaSdtHamiltonian<'a> {
                 residual: lres,
                 right_residual: rres,
                 kappa: self.ea_sd.kappa,
+                ref_key: self.ref_key,
             });
         }
         for (i, li) in out.iter().enumerate() {

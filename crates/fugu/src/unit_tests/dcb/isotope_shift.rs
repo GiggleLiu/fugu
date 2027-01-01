@@ -599,6 +599,9 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
         n_spans: 18,
         r_max: 30.0,
         core_min_energy_au: None,
+        include_breit: false,
+        include_qed: false,
+        include_triples: false,
     };
     let h_shift = ccsd_isotope_shift(&h1, 2, [&s1, &p2], compact).unwrap();
     assert_eq!(h_shift.recoil_mode, RecoilMode::RelativisticShabaev);
@@ -640,6 +643,9 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
         n_spans: 18,
         r_max: 50.0,
         core_min_energy_au: None,
+        include_breit: false,
+        include_qed: false,
+        include_triples: false,
     };
     let starved_err = ccsd_isotope_shift(&li7, 6, [&s2, &p2], starved).unwrap_err();
     assert!(
@@ -652,6 +658,9 @@ fn test_ccsd_isotope_shift_one_electron_and_rydberg_dispatch() {
         n_spans: 18,
         r_max: 10.0,
         core_min_energy_au: None,
+        include_breit: false,
+        include_qed: false,
+        include_triples: false,
     };
     let cramped_err = ccsd_isotope_shift(&li7, 6, [&s2, &p2], cramped).unwrap_err();
     assert!(
@@ -681,6 +690,9 @@ fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
         n_spans: 18,
         r_max: 30.0,
         core_min_energy_au: None,
+        include_breit: false,
+        include_qed: false,
+        include_triples: false,
     };
     let dir = std::env::temp_dir().join(format!(
         "fugu-ccsd-isotope-cache-test-{}-{:?}",
@@ -689,10 +701,12 @@ fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
     ));
     let _ = std::fs::remove_dir_all(&dir);
     let cold = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], compact, Some(&dir)).unwrap();
+    assert!(cold.methods.contains(&Method::EaEomCcsd));
+    assert!(!cold.methods.contains(&Method::EaEomCcsdt));
     let cache_files: Vec<_> = std::fs::read_dir(&dir)
         .unwrap()
         .filter_map(|e| e.ok())
-        .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v5_"))
+        .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v6_"))
         .collect();
     assert_eq!(cache_files.len(), 1, "expected one species CCSD isotope cache file");
 
@@ -823,8 +837,12 @@ fn test_ccsd_isotope_shift_shabaev_recoil_hydrogen_nms() {
         n_spans: 32,
         r_max: 40.0,
         core_min_energy_au: None,
+        include_breit: false,
+        include_qed: false,
+        include_triples: false,
     };
     let shift = ccsd_isotope_shift(&h1, 2, [&s1, &p2], basis).unwrap();
+    assert_eq!(shift.methods, vec![Method::DiracFock, Method::NormalMassShift]);
     assert_eq!(shift.recoil_mode, RecoilMode::RelativisticShabaev);
     assert_eq!(shift.k_sms_mhz_u, 0.0);
     assert_eq!(shift.specific_mass_shift_mhz, 0.0);
@@ -849,7 +867,120 @@ fn test_ccsd_isotope_shift_shabaev_recoil_hydrogen_nms() {
 
 #[cfg(feature = "embedded-data")]
 #[test]
-#[ignore = "literature benchmark comparing correlated EA-CCSD 7Li-6Li D2 shift to experiment"]
+fn test_ccsd_isotope_shift_lithium_dcb_qed_triples() {
+    let default_cfg = CcsdIsotopeConfig::default();
+    assert!(!default_cfg.include_breit && default_cfg.include_qed && !default_cfg.include_triples);
+
+    let li7 = crate::atoms::load_atom("7Li").unwrap();
+    let s2 = StateSpec::parse("2S1/2").unwrap();
+    let p3 = StateSpec::parse("2P3/2").unwrap();
+    let ccsd_only = CcsdIsotopeConfig {
+        l_max: 1,
+        n_virt_per_kappa: 5,
+        n_spans: 18,
+        r_max: 30.0,
+        core_min_energy_au: None,
+        include_breit: false,
+        include_qed: false,
+        include_triples: false,
+    };
+    let dcb_qed_triples = CcsdIsotopeConfig {
+        include_breit: true,
+        include_qed: true,
+        include_triples: true,
+        ..ccsd_only
+    };
+    #[cfg(not(target_arch = "wasm32"))]
+    let dir = std::env::temp_dir().join(format!(
+        "fugu-ccsdt-isotope-cache-test-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    #[cfg(not(target_arch = "wasm32"))]
+    let _ = std::fs::remove_dir_all(&dir);
+    #[cfg(not(target_arch = "wasm32"))]
+    let cache = Some(dir.as_path());
+    #[cfg(target_arch = "wasm32")]
+    let cache: Option<&Path> = None;
+
+    let base = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], ccsd_only, cache).unwrap();
+    let full = ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], dcb_qed_triples, cache).unwrap();
+
+    assert!(base.methods.contains(&Method::Ccsd) && base.methods.contains(&Method::EaEomCcsd));
+    assert!(!base.methods.contains(&Method::EaEomCcsdt));
+    assert!(full.methods.contains(&Method::Ccsdt) && full.methods.contains(&Method::EaEomCcsdt));
+    assert!(
+        (9_300.0..11_500.0).contains(&full.isotope_shift_mhz),
+        "7Li-6Li DCB+QED+CCSDT compact shift {} MHz out of physical range",
+        full.isotope_shift_mhz
+    );
+    assert!(full.k_sms_mhz_u > 0.0 && full.field_factor_mhz_per_fm2 < 0.0);
+    assert!(
+        (full.isotope_shift_mhz - base.isotope_shift_mhz).abs() > 1e-4,
+        "expected DCB+QED+triples shift ({}) to differ from pure Coulomb CCSD ({})",
+        full.isotope_shift_mhz,
+        base.isotope_shift_mhz
+    );
+
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let hit_full =
+            ccsd_isotope_shift_cached(&li7, 6, [&s2, &p3], dcb_qed_triples, cache).unwrap();
+        let cache_files: Vec<_> = std::fs::read_dir(&dir)
+            .unwrap()
+            .filter_map(|e| e.ok())
+            .filter(|e| e.file_name().to_string_lossy().starts_with("ccsd_isotope_v6_"))
+            .collect();
+        assert_eq!(cache_files.len(), 2, "distinct Hamiltonian switches must not collide in cache");
+        assert!((hit_full.isotope_shift_mhz - full.isotope_shift_mhz).abs() < 1e-10);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+}
+
+#[test]
+fn test_closed_core_df_energy_au_includes_qed_potential() {
+    let mut cfg = DcbConfig::coulomb_only(2, Some(4), 0);
+    cfg.r_max = 12.0;
+    cfg.n_spans = 18;
+    cfg.order_k = 7;
+    cfg.n_gauss = 9;
+    cfg.l_max = 0;
+    let df_plain = DiracFockAtom::solve(cfg.clone());
+    assert!(df_plain.scf_converged);
+
+    let mut qed = QedConfig::uehling_only(true);
+    qed.wichmann_kroll = true;
+    cfg.qed = qed;
+    cfg.qed_in_scf = true;
+    let df_qed = DiracFockAtom::solve(cfg);
+    assert!(df_qed.scf_converged);
+
+    let lcc = LccsdConfig {
+        l_max: 0,
+        n_virt_per_kappa: 1,
+        k_max: 0,
+        kernel_rank_tol: 1.0e-13,
+        ..LccsdConfig::default()
+    };
+    let cs = CoulombSpace::build(&df_qed, &lcc);
+    let c0 = cs.core_indices[0];
+    // For closed 1s^2 (j = 1/2), V_HF(1s, 1s) = R^0(1s, 1s; 1s, 1s) = X_0(1s, 1s; 1s, 1s) / 2.
+    let v_hf_1s = 0.5 * cs.x_k(0, c0, c0, c0, c0);
+    let expected = 2.0 * cs.orbs[c0].energy_au - v_hf_1s;
+    let got = closed_core_df_energy_au(&df_qed);
+    assert!(
+        (got - expected).abs() < 1.0e-9,
+        "closed_core_df_energy_au with QED mismatch: {got:.14} vs {expected:.14}"
+    );
+    assert!(
+        (got - closed_core_df_energy_au(&df_plain)).abs() > 1.0e-7,
+        "expected QED to shift closed-core DF energy"
+    );
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+#[ignore = "literature benchmark comparing correlated EA-EOM-CCSDT 7Li-6Li D2 shift to experiment"]
 fn test_ccsd_isotope_shift_lithium_closes_df_correlation_gap() {
     let li7 = crate::atoms::load_atom("7Li").unwrap();
     let s = StateSpec::parse("2S1/2").unwrap();

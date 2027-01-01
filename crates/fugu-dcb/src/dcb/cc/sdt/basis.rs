@@ -16,7 +16,7 @@ use crate::dcb::cc::triples::basis::{triples, triples_max_j2, Triple};
 /// Always includes complete `(n, l)` spin-orbit doublets in the core and selects virtuals
 /// uniformly per `kappa` channel (preserving spin-orbit `j = l ± 1/2` doublet parity).
 #[derive(Clone, Debug)]
-pub(crate) struct ActiveTriplesSpace {
+pub struct ActiveTriplesSpace {
     pub(crate) active_core_ids: Vec<usize>,
     pub(crate) active_virt_ids: Vec<usize>,
     #[allow(dead_code)]
@@ -30,11 +30,21 @@ pub(crate) struct ActiveTriplesSpace {
 pub(crate) const MAX_ACTIVE_TRIPLES_CORE_ELECTRONS: usize = 14;
 
 impl ActiveTriplesSpace {
+    /// Read-only view of the active core orbital indices in `CoulombSpace::orbs`.
+    pub fn active_core_ids(&self) -> &[usize] {
+        &self.active_core_ids
+    }
+
+    /// Read-only view of the active virtual orbital indices in `CoulombSpace::orbs`.
+    pub fn active_virt_ids(&self) -> &[usize] {
+        &self.active_virt_ids
+    }
+
     /// Select up to `triples_core_nl` least-bound complete `(n, l)` shells from `cs.core_indices`,
     /// capped at [`MAX_ACTIVE_TRIPLES_CORE_ELECTRONS`] core electrons (always keeping at least the
     /// outermost complete `(n, l)` shell). Passing `triples_core_nl == 0` retains every active core
     /// orbital in `cs.core_indices` without cap.
-    pub(crate) fn new(cs: &CoulombSpace, triples_core_nl: usize) -> Self {
+    pub fn new(cs: &CoulombSpace, triples_core_nl: usize) -> Self {
         let mut core_ids = cs.core_indices.clone();
         core_ids.sort_unstable();
         let mut virt_ids = cs.virt_indices.clone();
@@ -97,7 +107,7 @@ impl ActiveTriplesSpace {
     /// `max_virt_per_kappa` orbitals by descending electronic NO projection score
     /// `cs.virt_no_score` (frozen valence = `f64::INFINITY`, tie-broken by ascending energy then
     /// orbital index) with `l <= max_l`. Passing `max_l = Some(0)` strictly excludes `l >= 1`.
-    pub(crate) fn with_virt_cap(
+    pub fn with_virt_cap(
         cs: &CoulombSpace,
         triples_core_nl: usize,
         max_virt_per_kappa: Option<usize>,
@@ -139,21 +149,21 @@ impl ActiveTriplesSpace {
         space
     }
 
-    pub(crate) fn virt_spin_orbital_count(&self, cs: &CoulombSpace) -> usize {
+    pub fn virt_spin_orbital_count(&self, cs: &CoulombSpace) -> usize {
         self.active_virt_ids.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum()
     }
 
     #[inline]
-    pub(crate) fn is_full(&self) -> bool {
+    pub fn is_full(&self) -> bool {
         self.is_full_core && self.is_full_virt
     }
 
-    pub(crate) fn spin_orbital_count(&self, cs: &CoulombSpace) -> usize {
+    pub fn spin_orbital_count(&self, cs: &CoulombSpace) -> usize {
         self.active_core_ids.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum()
     }
 
     /// Sorted unique `(n, l)` shell labels (e.g. `["4s", "4p"]`) retained in this triples space.
-    pub(crate) fn nl_shell_labels(&self, cs: &CoulombSpace) -> Vec<String> {
+    pub fn nl_shell_labels(&self, cs: &CoulombSpace) -> Vec<String> {
         let mut shells: std::collections::BTreeSet<(usize, usize)> =
             std::collections::BTreeSet::new();
         for &cid in &self.active_core_ids {

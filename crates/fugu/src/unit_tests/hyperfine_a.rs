@@ -477,3 +477,146 @@ fn test_alkali_df_anchor_localization_rule() {
         }
     }
 }
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn test_hyperfine_ea_ccsdt_excited_and_cross_isotope_core_seed() {
+    // 1. Direct gauge-invariance and overlap-threshold check for the cross-isotope CCSD core seed.
+    let mut cfg = DcbConfig::coulomb_only(3, Some(7), 1);
+    cfg.l_max = 1;
+    cfg.r_max = 20.0;
+    cfg.n_spans = 14;
+    cfg.order_k = 5;
+    cfg.n_gauss = 7;
+    let df = DiracFockAtom::solve(cfg);
+    let lcc = LccsdConfig { l_max: 1, n_virt_per_kappa: 3, k_max: 2, ..LccsdConfig::default() };
+    let mut cs = CoulombSpace::build(&df, &lcc);
+    let cc = solve_ccsd_core(&cs, &lcc);
+    assert!(cc.is_converged());
+    let encoded = encode_ccsd_core_seed(&df, &cs, &cc);
+    let (t1_same, t2_same) =
+        decode_ccsd_core_seed(&encoded, &df, &cs).expect("identical space must decode seed");
+    assert_eq!(t1_same, cc.core.t1);
+    assert_eq!(t2_same.data, cc.core.t2.data);
+
+    // Direct check of public `sdt` excited/ground root solver & batched core-field response on 7Li.
+    {
+        use crate::dcb::cc::sdt::{
+            solve_ccsdt_core_with_active, ActiveTriplesSpace, EaSdtHamiltonian,
+        };
+        let active = ActiveTriplesSpace::with_virt_cap(&cs, 2, Some(2), Some(2));
+        let ccsdt = solve_ccsdt_core_with_active(&cs, &cc, &lcc, active).unwrap();
+        assert!(ccsdt.is_converged());
+        let sdt_ham = EaSdtHamiltonian::new(&ccsdt, &cs, -1).unwrap();
+        let v_idx = cs.virt_by_kap[&-1][0];
+        let sd_root = sdt_ham.ea_sd().solve_for_orbital(v_idx, lcc.tol, lcc.max_iters).unwrap();
+        let sdt_root =
+            sdt_ham.solve_for_orbital_with_sd_root(v_idx, &sd_root, 1e-9, lcc.max_iters).unwrap();
+        assert!(sdt_root.energy < 0.0);
+        let m1_pt = reduced_m1_matrix(&df, &cs, NuclearMagnetizationModel::Point);
+        let (r1, r2) = sdt_ham
+            .relaxed_moments_batch(&[(&sdt_ham, &sdt_root)], &[m1_pt.as_slice()], &[])
+            .unwrap();
+        assert!(r1.len() == 1 && r1[0].len() == 1 && r1[0][0].is_finite() && r1[0][0] != 0.0);
+        assert!(r2.is_empty());
+    }
+
+    // Flip orbital signs arbitrarily and verify exact gauge transformation of (t1, t2).
+    let signs: Vec<f64> =
+        (0..cs.orbs.len()).map(|i| if !i.is_multiple_of(2) { -1.0 } else { 1.0 }).collect();
+    for (i, &s) in signs.iter().enumerate() {
+        if s < 0.0 {
+            for v in &mut cs.orbs[i].p {
+                *v = -*v;
+            }
+            for v in &mut cs.orbs[i].q {
+                *v = -*v;
+            }
+        }
+    }
+    let (t1_flip, t2_flip) =
+        decode_ccsd_core_seed(&encoded, &df, &cs).expect("sign-flipped orbitals must decode seed");
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    for ia in 0..nc {
+        let sa = signs[cs.core_indices[ia]];
+        for im in 0..nv {
+            let sm = signs[cs.virt_indices[im]];
+            let want = sa * sm * cc.core.t1[ia * nv + im];
+            assert!((t1_flip[ia * nv + im] - want).abs() < 1e-14);
+        }
+        for ib in 0..nc {
+            let sb = signs[cs.core_indices[ib]];
+            for im in 0..nv {
+                let sm = signs[cs.virt_indices[im]];
+                for in_ in 0..nv {
+                    let sn = signs[cs.virt_indices[in_]];
+                    let want_s = sa * sb * sm * sn;
+                    for k in 0..=cs.k_max {
+                        let want = want_s * cc.core.t2.get(k, ia, ib, im, in_);
+                        assert!((t2_flip.get(k, ia, ib, im, in_) - want).abs() < 1e-14);
+                    }
+                }
+            }
+        }
+    }
+
+    // Perturb an orbital below the 0.99 overlap gate and verify the seed is safely rejected.
+    for v in &mut cs.orbs[0].p {
+        *v *= 0.95;
+    }
+    for v in &mut cs.orbs[0].q {
+        *v *= 0.95;
+    }
+    assert!(decode_ccsd_core_seed(&encoded, &df, &cs).is_none());
+
+    // 2. End-to-end cross-isotope warm start (6Li -> 7Li), v14 disk-cache hit, and excited 7Li 3S1/2.
+    let dir = std::env::temp_dir().join(format!("fugu_hfs_w1_seed_{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let li6 = hyperfine_a_with_cache("6Li", "2S1/2", Some(&dir)).unwrap();
+    assert_eq!(li6.methods, vec![Method::EaEomCcsd, Method::EaCcsdResponse]);
+
+    let entries: Vec<String> = std::fs::read_dir(&dir)
+        .unwrap()
+        .filter_map(|e| e.ok().and_then(|e| e.file_name().into_string().ok()))
+        .collect();
+    assert!(
+        entries.iter().any(|name| name.starts_with("hyperfine_core_seed_v1_z3_q0_")),
+        "expected cross-isotope core seed file in {entries:?}"
+    );
+    assert!(
+        entries.iter().any(|name| name.starts_with("hyperfine_ccsd_v14_z3_a6_q0_")),
+        "expected v14 hyperfine table file in {entries:?}"
+    );
+
+    let li7_warm = hyperfine_a_with_cache("7Li", "2S1/2", Some(&dir)).unwrap();
+    let li7_hit = hyperfine_a_with_cache("7Li", "2S1/2", Some(&dir)).unwrap();
+    let _ = std::fs::remove_dir_all(&dir);
+    let li7_cold = hyperfine_a_with_cache("7Li", "2S1/2", None).unwrap();
+
+    assert_eq!(li7_warm.methods, vec![Method::EaEomCcsd, Method::EaCcsdResponse]);
+    assert_eq!(li7_hit.methods, vec![Method::EaEomCcsd, Method::EaCcsdResponse]);
+    assert_eq!(li7_cold.methods, vec![Method::EaEomCcsd, Method::EaCcsdResponse]);
+    assert_eq!(li7_hit.a_mhz, li7_warm.a_mhz);
+    assert!(
+        (li7_warm.a_mhz - li7_cold.a_mhz).abs() < 1e-6,
+        "warm={:.9} vs cold={:.9}",
+        li7_warm.a_mhz,
+        li7_cold.a_mhz
+    );
+    assert!(
+        (li7_warm.bohr_weisskopf_rel_shift - li7_cold.bohr_weisskopf_rel_shift).abs() < 1e-9,
+        "bw warm={:.9e} vs cold={:.9e}",
+        li7_warm.bohr_weisskopf_rel_shift,
+        li7_cold.bohr_weisskopf_rel_shift
+    );
+
+    // Excited ordinal >= 1 root tracking (7Li 3S1/2 ≈ 93.1 MHz, distinct from 2S1/2 ≈ 401.7 MHz).
+    let li7_3s = hyperfine_a_with_cache("7Li", "3S1/2", None).unwrap();
+    assert_eq!(li7_3s.methods, vec![Method::EaEomCcsd, Method::EaCcsdResponse]);
+    assert!(
+        (85.0..100.0).contains(&li7_3s.a_mhz),
+        "expected 7Li 3S1/2 EA-EOM-CCSD A ≈ 93.1 MHz, got {} MHz",
+        li7_3s.a_mhz
+    );
+}

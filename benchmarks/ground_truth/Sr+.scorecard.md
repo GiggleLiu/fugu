@@ -85,7 +85,7 @@ N = 13, median r = 4.89530, within 1: 3 (23.1%), within 3: 5 (38.5%), within 10:
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | sr87+.hyperfine_constant.4d_2d3_2_a.palmes2026 | -46.07 MHz | 0.0700000 | -45.6448 | 0.425196 | 6.07423 | fail |  |  |
 | sr87+.hyperfine_constant.4d_2d3_2_b.palmes2026 | 36.4 MHz | 1.50000 | 34.3098 | -2.09018 | 1.39346 | pass |  |  |
-| sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003 | 2.1743 MHz | 0.00140000 | 2.84734 | 0.673038 | 480.741 | fail |  |  |
+| sr87+.hyperfine_constant.4d_2d5_2_a.barwood2003 | 2.1743 MHz | 0.00140000 | 2.84734 | 0.673038 | 480.742 | fail |  |  |
 | sr87+.hyperfine_constant.4d_2d5_2_a.palmes2026 | 2.17 MHz | 0.150000 | 2.84734 | 0.677338 | 4.51559 | fail |  |  |
 | sr87+.hyperfine_constant.4d_2d5_2_b.barwood2003 | 49.11 MHz | 0.0600000 | 48.0463 | -1.06369 | 17.7282 | fail |  |  |
 | sr87+.hyperfine_constant.4d_2d5_2_b.palmes2026 | 49 MHz | 4.00000 | 48.0463 | -0.953690 | 0.238423 | pass |  |  |
@@ -94,8 +94,8 @@ N = 13, median r = 4.89530, within 1: 3 (23.1%), within 3: 5 (38.5%), within 10:
 | sr87+.hyperfine_constant.5p_2p3_2_a.palmes2026 | -36.1 MHz | 0.200000 | -35.7640 | 0.335955 | 1.67977 | pass |  |  |
 | sr87+.hyperfine_constant.5p_2p3_2_b.buchinger1990 | 88.5 MHz | 5.40000 | 83.4628 | -5.03718 | 0.932811 | pass |  |  |
 | sr87+.hyperfine_constant.5p_2p3_2_b.palmes2026 | 86.4 MHz | 0.600000 | 83.4628 | -2.93718 | 4.89530 | fail |  |  |
-| sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026 | -1000.51 MHz | 0.0400000 | -1003.07 | -2.56478 | 64.1196 | fail |  |  |
-| sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993 | -1000.473673 MHz | 1.10000e-5 | -1003.07 | -2.60111 | 236465 | fail |  |  |
+| sr87+.hyperfine_constant.5s_2s1_2_a.palmes2026 | -1000.51 MHz | 0.0400000 | -1003.07 | -2.56479 | 64.1197 | fail |  |  |
+| sr87+.hyperfine_constant.5s_2s1_2_a.sunaoshi1993 | -1000.473673 MHz | 1.10000e-5 | -1003.07 | -2.60112 | 236465 | fail |  |  |
 
 ## isotope_shift
 

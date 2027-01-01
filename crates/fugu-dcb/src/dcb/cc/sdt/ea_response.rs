@@ -12549,7 +12549,7 @@ impl EaSdtCoreFieldResponse {
         sector: &SdtSector<'_>,
         reduced: &[f64],
     ) -> Result<Self> {
-        Self::new_with_plan(scalar_sd, sector, reduced, None)
+        Self::new_with_plan_and_subspace(scalar_sd, sector, reduced, None, None)
     }
 
     pub(in crate::dcb::cc) fn new_with_plan(
@@ -12557,6 +12557,16 @@ impl EaSdtCoreFieldResponse {
         sector: &SdtSector<'_>,
         reduced: &[f64],
         plan: Option<&SdtSectorPlan>,
+    ) -> Result<Self> {
+        Self::new_with_plan_and_subspace(scalar_sd, sector, reduced, plan, None)
+    }
+
+    pub(in crate::dcb::cc) fn new_with_plan_and_subspace(
+        scalar_sd: &Sector<'_>,
+        sector: &SdtSector<'_>,
+        reduced: &[f64],
+        plan: Option<&SdtSectorPlan>,
+        subspace: Option<&mut solver::ShiftedSubspace>,
     ) -> Result<Self> {
         let drive = core_drive_sdt(scalar_sd, sector, reduced);
         let rhs: Vec<f64> = drive.iter().map(|v| -v).collect();
@@ -12569,8 +12579,8 @@ impl EaSdtCoreFieldResponse {
             }
             None => None,
         };
-        let x =
-            sector.shifted_solve_with_plan_subspace_tol(&rhs, 0.0, false, plan_ref, None, 1e-11)?;
+        let x = sector
+            .shifted_solve_with_plan_subspace_tol(&rhs, 0.0, false, plan_ref, subspace, 1e-11)?;
         ensure!(x.iter().all(|v| v.is_finite()), "nonfinite EA-CCSDT core-field response");
         let t_pre = super::sdt_prof().then(std::time::Instant::now);
         let pre = CoreFieldPrecomp::new(sector, &x, plan_ref);
@@ -12814,5 +12824,155 @@ impl<'s, 'a> EaSdtTransitionResponse<'s, 'a> {
         )
         .apply_drive_with_precomp_and_plan(&response, &v.right, None, plan, ket_cache);
         Ok(-solver::dot(&w.left, &drive) / factor)
+    }
+}
+
+impl<'a> EaSdtHamiltonian<'a> {
+    /// Batch-evaluate relaxed diagonal Hellmann-Feynman moments across multiple
+    /// `EA-EOM-CCSDT` states and multiple even-parity rank-1 and rank-2 operators,
+    /// sharing one `SdtSector` + `SdtSectorPlan` + Krylov subspace per rank, one `EaHRows`
+    /// contraction cache, one `EaKetDriveCache` per state, and deduplicated `InactiveEa3p2h`
+    /// complements per `kappa`.
+    ///
+    /// Returns `(rank1_relaxed, rank2_relaxed)` indexed as `[op_idx][state_idx]`.
+    /// Symmetry-forbidden state/rank pairs evaluate to `0.0`.
+    pub fn relaxed_moments_batch(
+        &self,
+        states: &[(&EaSdtHamiltonian<'a>, &EaSdtRoot)],
+        rank1_ops: &[&[f64]],
+        rank2_ops: &[&[f64]],
+    ) -> Result<crate::dcb::cc::ea::RelaxedMomentBatch> {
+        let cs = self.ea_sd.hbar.cs;
+        let n = cs.orbs.len();
+        for &(st, root) in states {
+            ensure!(
+                st.ea_sd.hbar.key == self.ea_sd.hbar.key
+                    && (Arc::ptr_eq(&st.t3, &self.t3) || *st.t3 == *self.t3)
+                    && st.active.active_core_ids == self.active.active_core_ids
+                    && st.active.active_virt_ids == self.active.active_virt_ids,
+                "mismatched EA-CCSDT Hamiltonian core reference"
+            );
+            st.check_root(root)?;
+        }
+        let validate_op = |rank: usize, reduced: &[f64]| -> Result<()> {
+            ensure!(
+                reduced.len() == n * n
+                    && reduced.iter().enumerate().all(|(i, &v)| {
+                        v.is_finite()
+                            && (v == 0.0 || (cs.orbs[i / n].l + cs.orbs[i % n].l).is_multiple_of(2))
+                    }),
+                "invalid even-parity reduced operator for rank {rank}"
+            );
+            Ok(())
+        };
+        for &op in rank1_ops {
+            validate_op(1, op)?;
+        }
+        for &op in rank2_ops {
+            validate_op(2, op)?;
+        }
+        let mut out1 = vec![vec![0.0; states.len()]; rank1_ops.len()];
+        let mut out2 = vec![vec![0.0; states.len()]; rank2_ops.len()];
+        if states.is_empty() || (rank1_ops.is_empty() && rank2_ops.is_empty()) {
+            return Ok((out1, out2));
+        }
+        let need_k1 = !rank1_ops.is_empty()
+            && states.iter().any(|(st, _)| {
+                let jv = j_from_kappa(st.ea_sd.kappa);
+                component_ea(1, jv, jv) != 0.0
+            });
+        let need_k2 = !rank2_ops.is_empty()
+            && states.iter().any(|(st, _)| {
+                let jv = j_from_kappa(st.ea_sd.kappa);
+                component_ea(2, jv, jv) != 0.0
+            });
+        if !need_k1 && !need_k2 {
+            return Ok((out1, out2));
+        }
+        self.ea_sd.prepare_virtual_matrices();
+        let even = SdtSector::from_shared_hbar3(
+            self.ea_sd.hbar.clone(),
+            self.h3.clone(),
+            self.active.clone(),
+            self.core_t3_basis.clone(),
+            self.t3.clone(),
+            self.t3_v.clone(),
+            0,
+            0,
+        )?;
+        let vertices = Arc::new(EaHRows::new(&self.ea_sd.hbar));
+        let ket_caches: Vec<EaKetDriveCache> =
+            states.iter().map(|&(st, root)| EaKetDriveCache::new(&even, st, &root.right)).collect();
+        let mut inact_by_kap: FastMap<i32, Arc<InactiveEa3p2h>> = FastMap::default();
+        let inact_q3: Vec<Arc<InactiveEa3p2h>> = states
+            .iter()
+            .map(|&(st, _)| {
+                Arc::clone(inact_by_kap.entry(st.ea_sd.kappa).or_insert_with(|| {
+                    if st.t3_basis.is_empty() {
+                        Arc::new(InactiveEa3p2h::empty())
+                    } else {
+                        Arc::new(InactiveEa3p2h::new(
+                            cs,
+                            &self.active,
+                            &st.t3_basis,
+                            st.t3_basis.jv,
+                        ))
+                    }
+                }))
+            })
+            .collect();
+
+        let eval_rank = |rank: usize, ops: &[&[f64]], out: &mut [Vec<f64>]| -> Result<()> {
+            let sector = even.with_symmetry(rank, 0)?;
+            let plan = (!sector.t3_basis.is_empty()).then(|| sector.build_plan());
+            let derivs: Vec<Option<SdtStateCoreDerivative<'_, 'a>>> = states
+                .iter()
+                .enumerate()
+                .map(|(si, &(st, _))| {
+                    let jv = j_from_kappa(st.ea_sd.kappa);
+                    (component_ea(rank, jv, jv) != 0.0).then(|| {
+                        SdtStateCoreDerivative::new_with_inact_q3(
+                            st,
+                            &sector,
+                            st,
+                            vertices.clone(),
+                            Arc::clone(&inact_q3[si]),
+                        )
+                    })
+                })
+                .collect();
+            let vec_bytes = sector.dimension().saturating_mul(std::mem::size_of::<f64>());
+            let max_basis = (64_000_000 / (2 * vec_bytes.max(1))).clamp(4, 24);
+            let mut subspace = solver::ShiftedSubspace::new(max_basis);
+            for (oi, &op) in ops.iter().enumerate() {
+                let resp = EaSdtCoreFieldResponse::new_with_plan_and_subspace(
+                    &even.sd,
+                    &sector,
+                    op,
+                    plan.as_ref(),
+                    Some(&mut subspace),
+                )?;
+                for (si, &(st, root)) in states.iter().enumerate() {
+                    if let Some(deriv) = derivs[si].as_ref() {
+                        let (_, relaxed) = resp.evaluate_with_drive_cached(
+                            st,
+                            root,
+                            op,
+                            deriv,
+                            Some(&ket_caches[si]),
+                        )?;
+                        out[oi][si] = relaxed;
+                    }
+                }
+            }
+            Ok(())
+        };
+        if need_k1 {
+            eval_rank(1, rank1_ops, &mut out1)?;
+        }
+        if need_k2 {
+            eval_rank(2, rank2_ops, &mut out2)?;
+        }
+        Ok((out1, out2))
     }
 }

@@ -1307,3 +1307,131 @@ fn test_mg24_3p0_anchor_matches_kulosa_2015() {
         crate::uncertainty::divalent_transition_freq_unc_ghz(&atom.data, &lv1, &lv2) * 1.0e6;
     assert!((tr_u_khz - 101.0).abs() < 1.0e-3, "24Mg clock unc mismatch: got {tr_u_khz:.4} kHz");
 }
+
+#[test]
+fn test_divalent_stark_nu_window_and_e1_symmetry() {
+    let sr = DivalentAtom::new(load_atom("88Sr").unwrap()).unwrap();
+
+    // Cross-defect convergence: in 88Sr, mu(D) ~ 2.4 vs mu(F) ~ 0.08, so raw n0 +- 2 truncation
+    // drops the primary (n-3)_F partner and causes 32-42% Stark polarizability errors on 3D states.
+    // Effective-nu windowing converges dn = 2 to within < 0.5% of dn = 5 across D and F states.
+    for (n, l, s, j, mj, l_max) in [
+        (50usize, 2usize, 1usize, 1.0_f64, 0.0_f64, 4usize),
+        (50, 2, 1, 3.0, 0.0, 4),
+        (50, 3, 1, 2.0, 0.0, 4),
+    ] {
+        let s2 = sr.compute_stark_map(n, l, s, j, mj, 0.0, 0.05, 2, 2, l_max).unwrap();
+        let s5 = sr.compute_stark_map(n, l, s, j, mj, 0.0, 0.05, 2, 5, l_max).unwrap();
+        let rel = (s2.alpha_dc_mhz_per_vcm2 - s5.alpha_dc_mhz_per_vcm2).abs()
+            / s5.alpha_dc_mhz_per_vcm2.abs();
+        assert!(
+            rel < 5.0e-3,
+            "88Sr ({n}, l={l}, s={s}, j={j}) Stark nu-window did not converge at dn=2: dn2={:.3} vs dn5={:.3} ({:.2}%)",
+            s2.alpha_dc_mhz_per_vcm2,
+            s5.alpha_dc_mhz_per_vcm2,
+            100.0 * rel
+        );
+    }
+
+    // Invalid magnetic sublevels are rejected cleanly, and low-n targets (n0 < 6) remain tracked.
+    assert!(sr.compute_stark_map(50, 2, 1, 1.0, 2.0, 0.0, 0.1, 2, 2, 3).is_err());
+    assert!(sr.compute_stark_map(50, 2, 1, 1.0, 0.5, 0.0, 0.1, 2, 2, 3).is_err());
+    assert!(sr.scan_forster_resonances((50, 2, 1, 1.0, 2.0), 0.0, 500.0, 2, 5).is_err());
+    let low_s0 = sr.compute_stark_map(5, 0, 0, 0.0, 0.0, 0.0, 10.0, 2, 0, 0).unwrap();
+    assert_eq!(low_s0.state, "5_1S0");
+    assert_eq!(low_s0.basis_size, 1);
+
+    // Orbital-dependent n_min includes 138Ba 4_1F3 in 5_1G4 Stark basis, and huge l_max is bounded.
+    let ba = DivalentAtom::new(load_atom("138Ba").unwrap()).unwrap();
+    let ba_g4 = ba.compute_stark_map(5, 4, 0, 4.0, 3.0, 0.0, 0.1, 2, 2, usize::MAX).unwrap();
+    assert!(
+        ba_g4.alpha_dc_mhz_per_vcm2.abs() > 1.0e-6,
+        "138Ba 5_1G4 Stark basis must include 4_1F3 partner, got alpha_dc={}",
+        ba_g4.alpha_dc_mhz_per_vcm2
+    );
+
+    // Forster scan at dn = 2 also uses nu-windowing and reaches cross-defect 47_3F2 (n < n0 - 2).
+    let forster = sr.scan_forster_resonances((50, 2, 1, 1.0, 0.0), 0.0, 50_000.0, 2, 20).unwrap();
+    assert!(
+        forster.candidates.iter().any(|c| c.state_a == "47_3F2" || c.state_b == "47_3F2"),
+        "88Sr 50_3D1 dn=2 Forster scan missed cross-defect 47_3F2 partner: {:?}",
+        forster.candidates.iter().map(|c| (&c.state_a, &c.state_b)).collect::<Vec<_>>()
+    );
+
+    // MQDT open-channel normalization and Hermitian E1 dipole reciprocity on 174Yb and 88Sr.
+    let yb = DivalentAtom::new(load_atom("174Yb").unwrap()).unwrap();
+    if yb.allow_embedded_tables {
+        for (a_lbl, b_lbl) in
+            [("58_1D2", "58_1P1"), ("58_1D2", "57_1F3"), ("59_3D2", "59_3P2"), ("36_3S1", "36_3P1")]
+        {
+            let a = level(&yb, a_lbl);
+            let b = level(&yb, b_lbl);
+            let norm_a = a.ls_singlet_amp.powi(2) + a.ls_triplet_amp.powi(2);
+            let norm_b = b.ls_singlet_amp.powi(2) + b.ls_triplet_amp.powi(2);
+            assert!(
+                (norm_a - a.open_channel_fraction).abs() < 1.0e-12
+                    && (norm_b - b.open_channel_fraction).abs() < 1.0e-12,
+                "open-channel amplitude norm mismatch for {a_lbl} / {b_lbl}"
+            );
+            let d_ab = yb.reduced_e1(&a, &b);
+            let d_ba = yb.reduced_e1(&b, &a);
+            let phase = if ((a.j - b.j).round() as i32).rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+            assert!(
+                (d_ab - phase * d_ba).abs() < 1.0e-10,
+                "E1 reciprocity violated for 174Yb {a_lbl} <-> {b_lbl}: {d_ab} vs {d_ba}"
+            );
+        }
+    }
+}
+
+#[cfg(feature = "embedded-data")]
+#[test]
+fn test_hyperfine_stark_map_two_hop_basis_and_mf_validation() {
+    let yb171 = crate::HyperfineMqdtAtom::new(load_atom("171Yb").unwrap()).unwrap();
+    let lv = yb171.find_level(0, 0.5, Some(58.214_635_5), 58).unwrap();
+
+    // Invalid magnetic sublevels (|mf| > F or wrong parity of F - mf) must fail cleanly.
+    assert!(yb171.compute_stark_map(&lv, 1.5, 0.0, 0.1, 2, 2).is_err());
+    assert!(yb171.compute_stark_map(&lv, 0.0, 0.0, 0.1, 2, 2).is_err());
+
+    let stark = yb171.compute_stark_map(&lv, 0.5, 0.0, 0.05, 2, 2).unwrap();
+    // Includes 1-hop odd-parity (P/F) plus 2-hop even-parity (S'/D) manifolds.
+    assert!(
+        stark.basis_size > 40,
+        "expected 2-hop hyperfine Stark basis (S+P+D), got basis_size={}",
+        stark.basis_size
+    );
+    // Perturbative polarizability agrees with Peper 2025 Table S27 MQDT (-1034.95 MHz/(V/cm)^2).
+    assert!(
+        (stark.alpha_dc_mhz_per_vcm2 - (-1034.95)).abs() / 1034.95 < 0.005,
+        "171Yb 58.215 S F=1/2 alpha_dc={:.2} vs Peper MQDT -1034.95",
+        stark.alpha_dc_mhz_per_vcm2
+    );
+    // Weak-field non-perturbative shift matches -0.5 * alpha * E^2.
+    let pt = &stark.points[1];
+    let quad = -0.5 * stark.alpha_dc_mhz_per_vcm2 * pt.e_field_v_cm.powi(2);
+    assert!(
+        (pt.energy_shift_mhz - quad).abs() / quad.abs() < 0.01,
+        "weak-field Stark shift {:.4} MHz vs -0.5*alpha*E^2={quad:.4} MHz",
+        pt.energy_shift_mhz
+    );
+
+    // Near-degenerate 171Yb G, F=9/2 roots (~3.9e-4 apart in nu) must not deduplicate each other.
+    let g_lo = yb171.find_level(4, 4.5, Some(55.974_18), 56).unwrap();
+    let g_hi = yb171.find_level(4, 4.5, Some(55.974_57), 56).unwrap();
+    assert!((g_hi.nu - g_lo.nu).abs() < 1.0e-3 && (g_hi.nu - g_lo.nu).abs() > 1.0e-4);
+    let g_stark = yb171.compute_stark_map(&g_lo, 4.5, 0.0, 0.01, 2, 1).unwrap();
+    assert!(g_stark.basis_size >= 10);
+
+    // Increasing dn across a series's lower nu bound (87Sr D series min_nu=22) must never shrink the basis.
+    let sr87 = crate::HyperfineMqdtAtom::new(load_atom("87Sr").unwrap()).unwrap();
+    let sr_d = sr87.find_level(2, 4.5, Some(25.35), 28).unwrap();
+    let sr_dn2 = sr87.compute_stark_map(&sr_d, 4.5, 0.0, 0.05, 2, 2).unwrap();
+    let sr_dn3 = sr87.compute_stark_map(&sr_d, 4.5, 0.0, 0.05, 2, 3).unwrap();
+    assert!(
+        sr_dn3.basis_size >= sr_dn2.basis_size,
+        "87Sr D Stark basis shrank from dn=2 ({}) to dn=3 ({})",
+        sr_dn2.basis_size,
+        sr_dn3.basis_size
+    );
+}

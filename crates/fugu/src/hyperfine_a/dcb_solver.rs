@@ -1,4 +1,4 @@
-//! Four-component relativistic EA/DEA-EOM-CCSD hyperfine solver (requires `feature = "dcb"`).
+//! Four-component relativistic EA-EOM-CCSDT / DEA-EOM-CCSD hyperfine solver (requires `feature = "dcb"`).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -9,8 +9,11 @@ use super::*;
 use crate::alkali::spectrum::{bound_qed_hyperfine_a_with_mu, bound_qed_hyperfine_b_mhz_with_mu};
 use crate::constants::{bare_nucleus_rydberg_cm, R_INF_CM};
 use crate::dcb::all_order::{
-    residual_converged, solve_ccsd_core, solve_ccsd_valence, CoulombSpace, LccsdConfig,
+    residual_converged, solve_ccsd_core, solve_ccsd_core_with_amplitudes, solve_ccsd_valence,
+    CoulombSpace, DoublesTensor, LccsdConfig,
 };
+#[cfg(not(target_arch = "wasm32"))]
+use crate::dcb::all_order::{ActiveOrb, CcsdCore};
 use crate::dcb::bspline::{kappa_from_lj, l_from_kappa, DiracSpinor};
 use crate::dcb::cc::dea::{
     bare_2p_reduced_expectation, coherent_2p_virtual_1rdm, DeaHamiltonian, DeaRoot,
@@ -239,13 +242,13 @@ pub(super) fn hyperfine_a_inner(
         box_cfg,
         &targets,
     );
-    let prefix = format!("hyperfine_ccsd_v13_z{z}_a{}_q{charge}", nucleus.a);
+    let prefix = format!("hyperfine_ccsd_v14_z{z}_a{}_q{charge}", nucleus.a);
     let table: HyperfineTable = crate::disk_cache::load_or_compute_json(
         cache_dir,
         &prefix,
         &key,
         true,
-        |table: &HyperfineTable| targets.iter().all(|(k, _)| table.contains_key(k)),
+        |table: &HyperfineTable| targets.iter().all(|(k, _)| table.channels.contains_key(k)),
         || {
             solve_hyperfine_table(
                 cfg,
@@ -255,13 +258,19 @@ pub(super) fn hyperfine_a_inner(
                 mu.value,
                 q_value,
                 mag_model,
+                cache_dir,
             )
         },
     )?;
-    let constants = table[&kappa].as_ref().map_err(Clone::clone)?;
+    let constants = table.channels[&kappa].as_ref().map_err(Clone::clone)?;
     let box_warning = format_box_warning(constants.box_edge_weight, r_max);
+    let methods = if table.used_triples {
+        vec![Method::EaEomCcsdt, Method::EaCcsdtResponse]
+    } else {
+        vec![Method::EaEomCcsd, Method::EaCcsdResponse]
+    };
     Ok(HyperfineAOutput {
-        methods: vec![Method::EaEomCcsd, Method::EaCcsdResponse],
+        methods,
         species: species_name,
         state: label,
         a_mhz: constants.a_mhz,
@@ -485,7 +494,307 @@ struct HyperfineConstants {
 }
 
 // An unbound or nonlocal orbital in one channel need not invalidate the others.
-type HyperfineTable = BTreeMap<i32, Result<HyperfineConstants, String>>;
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct HyperfineTable {
+    used_triples: bool,
+    channels: BTreeMap<i32, Result<HyperfineConstants, String>>,
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+const CORE_SEED_MAGIC: &[u8; 8] = b"FUGUCCSD";
+#[cfg(not(target_arch = "wasm32"))]
+const CORE_SEED_VERSION: u32 = 1;
+#[cfg(not(target_arch = "wasm32"))]
+const CORE_SEED_MIN_OVERLAP: f64 = 0.99;
+
+#[cfg(not(target_arch = "wasm32"))]
+fn radial_overlap(
+    seed_r: &[f64],
+    seed_p: &[f64],
+    seed_q: &[f64],
+    df: &DiracFockAtom,
+    orb: &ActiveOrb,
+) -> f64 {
+    let ns = seed_r.len();
+    if ns == 0 || seed_p.len() != ns || seed_q.len() != ns {
+        return 0.0;
+    }
+    let mut j = 0usize;
+    let mut sum = 0.0;
+    for ((&r, &w), (&cp, &cq)) in df.grid.r.iter().zip(&df.grid.w).zip(orb.p.iter().zip(&orb.q)) {
+        while j < ns && seed_r[j] < r {
+            j += 1;
+        }
+        let (pr, qr) = if j == 0 {
+            if seed_r[0] > 0.0 {
+                let f = r / seed_r[0];
+                (seed_p[0] * f, seed_q[0] * f)
+            } else {
+                (seed_p[0], seed_q[0])
+            }
+        } else if j >= ns {
+            (0.0, 0.0)
+        } else {
+            let r0 = seed_r[j - 1];
+            let r1 = seed_r[j];
+            let t = if r1 > r0 { (r - r0) / (r1 - r0) } else { 0.0 };
+            (
+                seed_p[j - 1] + t * (seed_p[j] - seed_p[j - 1]),
+                seed_q[j - 1] + t * (seed_q[j] - seed_q[j - 1]),
+            )
+        };
+        sum += w * (pr * cp + qr * cq);
+    }
+    sum
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn for_each_allowed_t2(cs: &CoulombSpace, mut f: impl FnMut(usize, usize, usize, usize, usize)) {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    for ia in 0..nc {
+        let oa = &cs.orbs[cs.core_indices[ia]];
+        for ib in ia..nc {
+            let ob = &cs.orbs[cs.core_indices[ib]];
+            for im in 0..nv {
+                let om = &cs.orbs[cs.virt_indices[im]];
+                let k_lo_a = (om.j - oa.j).abs().round() as usize;
+                let k_hi_a = (om.j + oa.j).round() as usize;
+                for in_ in 0..nv {
+                    let on = &cs.orbs[cs.virt_indices[in_]];
+                    if !(oa.l + om.l + ob.l + on.l).is_multiple_of(2) {
+                        continue;
+                    }
+                    let k_lo = k_lo_a.max((on.j - ob.j).abs().round() as usize);
+                    let k_hi = k_hi_a.min((on.j + ob.j).round() as usize).min(cs.k_max);
+                    for k in k_lo..=k_hi {
+                        f(k, ia, ib, im, in_);
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn encode_ccsd_core_seed(
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+    cc: &CcsdCore,
+) -> Vec<u8> {
+    let nc = cs.core_indices.len();
+    let nv = cs.virt_indices.len();
+    let n_orb = cs.orbs.len();
+    let n_grid = df.grid.r.len();
+    let mut t2_nz = Vec::new();
+    for_each_allowed_t2(cs, |k, ia, ib, im, in_| {
+        t2_nz.push(cc.core.t2.get(k, ia, ib, im, in_));
+    });
+    let est = 64
+        + 4 * (nc + nv)
+        + 8 * n_grid
+        + n_orb * (13 + 16 * n_grid)
+        + 8 * (cc.core.t1.len() + t2_nz.len());
+    let mut buf = Vec::with_capacity(est);
+    buf.extend_from_slice(CORE_SEED_MAGIC);
+    buf.extend_from_slice(&CORE_SEED_VERSION.to_le_bytes());
+    buf.extend_from_slice(&(cs.k_max as u32).to_le_bytes());
+    buf.extend_from_slice(&(nc as u32).to_le_bytes());
+    buf.extend_from_slice(&(nv as u32).to_le_bytes());
+    buf.extend_from_slice(&(n_orb as u32).to_le_bytes());
+    buf.extend_from_slice(&(n_grid as u32).to_le_bytes());
+    for &idx in &cs.core_indices {
+        buf.extend_from_slice(&(idx as u32).to_le_bytes());
+    }
+    for &idx in &cs.virt_indices {
+        buf.extend_from_slice(&(idx as u32).to_le_bytes());
+    }
+    for &r in &df.grid.r {
+        buf.extend_from_slice(&r.to_le_bytes());
+    }
+    for orb in &cs.orbs {
+        buf.extend_from_slice(&(orb.n as u32).to_le_bytes());
+        buf.extend_from_slice(&(orb.l as u32).to_le_bytes());
+        buf.extend_from_slice(&orb.kappa.to_le_bytes());
+        buf.push(u8::from(orb.is_core));
+        for &v in &orb.p {
+            buf.extend_from_slice(&v.to_le_bytes());
+        }
+        for &v in &orb.q {
+            buf.extend_from_slice(&v.to_le_bytes());
+        }
+    }
+    for &v in &cc.core.t1 {
+        buf.extend_from_slice(&v.to_le_bytes());
+    }
+    buf.extend_from_slice(&(t2_nz.len() as u64).to_le_bytes());
+    for &v in &t2_nz {
+        buf.extend_from_slice(&v.to_le_bytes());
+    }
+    buf
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+pub(super) fn decode_ccsd_core_seed(
+    bytes: &[u8],
+    df: &DiracFockAtom,
+    cs: &CoulombSpace,
+) -> Option<(Vec<f64>, DoublesTensor)> {
+    let mut pos = 0usize;
+    let take = |pos: &mut usize, n: usize| -> Option<&[u8]> {
+        let end = pos.checked_add(n)?;
+        let slice = bytes.get(*pos..end)?;
+        *pos = end;
+        Some(slice)
+    };
+    let read_u32 = |pos: &mut usize| -> Option<u32> {
+        Some(u32::from_le_bytes(take(pos, 4)?.try_into().ok()?))
+    };
+    let read_i32 = |pos: &mut usize| -> Option<i32> {
+        Some(i32::from_le_bytes(take(pos, 4)?.try_into().ok()?))
+    };
+    let read_u64 = |pos: &mut usize| -> Option<u64> {
+        Some(u64::from_le_bytes(take(pos, 8)?.try_into().ok()?))
+    };
+    let read_f64 = |pos: &mut usize| -> Option<f64> {
+        Some(f64::from_le_bytes(take(pos, 8)?.try_into().ok()?))
+    };
+
+    if take(&mut pos, 8)? != CORE_SEED_MAGIC {
+        return None;
+    }
+    if read_u32(&mut pos)? != CORE_SEED_VERSION {
+        return None;
+    }
+    let k_max = read_u32(&mut pos)? as usize;
+    let nc = read_u32(&mut pos)? as usize;
+    let nv = read_u32(&mut pos)? as usize;
+    let n_orb = read_u32(&mut pos)? as usize;
+    let n_grid = read_u32(&mut pos)? as usize;
+    if k_max != cs.k_max
+        || nc != cs.core_indices.len()
+        || nv != cs.virt_indices.len()
+        || n_orb != cs.orbs.len()
+        || n_grid == 0
+        || n_grid.saturating_mul(8) > bytes.len().saturating_sub(pos)
+    {
+        return None;
+    }
+    for &expected in &cs.core_indices {
+        if read_u32(&mut pos)? as usize != expected {
+            return None;
+        }
+    }
+    for &expected in &cs.virt_indices {
+        if read_u32(&mut pos)? as usize != expected {
+            return None;
+        }
+    }
+    let mut seed_r = Vec::with_capacity(n_grid);
+    for _ in 0..n_grid {
+        let r = read_f64(&mut pos)?;
+        if !r.is_finite() {
+            return None;
+        }
+        seed_r.push(r);
+    }
+
+    let mut signs = Vec::with_capacity(n_orb);
+    let mut seed_p = vec![0.0; n_grid];
+    let mut seed_q = vec![0.0; n_grid];
+    for orb in &cs.orbs {
+        let n = read_u32(&mut pos)? as usize;
+        let l = read_u32(&mut pos)? as usize;
+        let kappa = read_i32(&mut pos)?;
+        let is_core = take(&mut pos, 1)?[0] != 0;
+        if n != orb.n || l != orb.l || kappa != orb.kappa || is_core != orb.is_core {
+            return None;
+        }
+        for slot in &mut seed_p {
+            *slot = read_f64(&mut pos)?;
+        }
+        for slot in &mut seed_q {
+            *slot = read_f64(&mut pos)?;
+        }
+        let ov = radial_overlap(&seed_r, &seed_p, &seed_q, df, orb);
+        if !ov.is_finite() || ov.abs() <= CORE_SEED_MIN_OVERLAP {
+            return None;
+        }
+        signs.push(if ov >= 0.0 { 1.0 } else { -1.0 });
+    }
+
+    let mut t1 = Vec::with_capacity(nc * nv);
+    for ia in 0..nc {
+        let s_a = signs[cs.core_indices[ia]];
+        for im in 0..nv {
+            let s_m = signs[cs.virt_indices[im]];
+            let val = read_f64(&mut pos)?;
+            if !val.is_finite() {
+                return None;
+            }
+            t1.push(s_a * s_m * val);
+        }
+    }
+
+    let t2_count = usize::try_from(read_u64(&mut pos)?).ok()?;
+    let mut expected_count = 0usize;
+    for_each_allowed_t2(cs, |_, _, _, _, _| expected_count += 1);
+    if t2_count != expected_count {
+        return None;
+    }
+    let mut t2 = DoublesTensor::zeros(cs.k_max, nc, nc, nv);
+    let mut ok = true;
+    for_each_allowed_t2(cs, |k, ia, ib, im, in_| {
+        if !ok {
+            return;
+        }
+        let Some(raw) = read_f64(&mut pos) else {
+            ok = false;
+            return;
+        };
+        if !raw.is_finite() {
+            ok = false;
+            return;
+        }
+        let s = signs[cs.core_indices[ia]]
+            * signs[cs.core_indices[ib]]
+            * signs[cs.virt_indices[im]]
+            * signs[cs.virt_indices[in_]];
+        let val = s * raw;
+        t2.set(k, ia, ib, im, in_, val);
+        if ia != ib {
+            t2.set(k, ib, ia, in_, im, val);
+        }
+    });
+    if !ok || pos != bytes.len() {
+        return None;
+    }
+    Some((t1, t2))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn core_seed_path(
+    dir: &Path,
+    df: &DiracFockAtom,
+    n_fno: usize,
+    targets: &[(i32, usize)],
+) -> Option<std::path::PathBuf> {
+    let z = df.cfg.z;
+    let charge = df.cfg.z_net.saturating_sub(1);
+    let key = (
+        env!("CARGO_PKG_VERSION"),
+        z,
+        charge,
+        df.cfg.r_max.to_bits(),
+        df.cfg.n_spans,
+        df.cfg.l_max,
+        n_fno,
+        targets,
+    );
+    let inputs = serde_json::to_vec(&key).ok()?;
+    let hash = crate::disk_cache::fnv1a(&inputs);
+    Some(dir.join(format!("hyperfine_core_seed_v1_z{z}_q{charge}_{hash:016x}.bin")))
+}
 
 fn localized_df_orbital(
     df: &DiracFockAtom,
@@ -512,6 +821,7 @@ fn localized_df_orbital(
     Ok(bare)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn solve_hyperfine_table(
     cfg: DcbConfig,
     requested: (i32, usize),
@@ -520,7 +830,10 @@ fn solve_hyperfine_table(
     mu: f64,
     q: Option<f64>,
     mag_model: NuclearMagnetizationModel,
+    cache_dir: Option<&Path>,
 ) -> Result<HyperfineTable, String> {
+    #[cfg(target_arch = "wasm32")]
+    let _ = cache_dir;
     let df = DiracFockAtom::solve(cfg);
     if !df.scf_converged {
         return Err(format!(
@@ -596,15 +909,42 @@ fn solve_hyperfine_table(
     let cs = build_fno_coulomb_space_with_multipoles(&df, &full, &fno, solver_cfg.k_max).cs_fno;
     drop(full);
     solver_cfg.n_virt_per_kappa = n_fno;
-    let cc = solve_ccsd_core(&cs, &solver_cfg);
+
+    #[cfg(not(target_arch = "wasm32"))]
+    let seed_path = cache_dir.and_then(|dir| core_seed_path(dir, &df, n_fno, targets));
+    #[cfg(not(target_arch = "wasm32"))]
+    let loaded_seed = seed_path
+        .as_deref()
+        .and_then(|path| std::fs::read(path).ok())
+        .and_then(|bytes| decode_ccsd_core_seed(&bytes, &df, &cs));
+    #[cfg(target_arch = "wasm32")]
+    let loaded_seed: Option<(Vec<f64>, DoublesTensor)> = None;
+
+    let used_warm_start = loaded_seed.is_some();
+    let mut cc = match &loaded_seed {
+        Some((t1_g, t2_g)) => {
+            solve_ccsd_core_with_amplitudes(&cs, &solver_cfg, Some((t1_g.as_slice(), t2_g)))
+        }
+        None => solve_ccsd_core(&cs, &solver_cfg),
+    };
+    drop(loaded_seed);
+    if used_warm_start && !cc.is_converged() {
+        cc = solve_ccsd_core(&cs, &solver_cfg);
+    }
     if !cc.is_converged() {
         return Err(format!(
             "CCSD core failed to converge (residual {:.3e})",
             cc.core.final_residual
         ));
     }
-    let base = EaHamiltonian::new(&cs, &cc, kappa).map_err(|err| err.to_string())?;
-    base.prepare_virtual_matrices();
+    #[cfg(not(target_arch = "wasm32"))]
+    if !used_warm_start {
+        if let (Some(dir), Some(path)) = (cache_dir, seed_path.as_deref()) {
+            let bytes = encode_ccsd_core_seed(&df, &cs, &cc);
+            let _ = crate::disk_cache::write_atomic(path, dir, &bytes);
+        }
+    }
+
     let m1_mag_bare = reduced_m1_matrix(&df, &cs, mag_model);
     let mut m1_mag_rad = m1_mag_bare.clone();
     if !matches!(mag_model, NuclearMagnetizationModel::Point) {
@@ -612,6 +952,9 @@ fn solve_hyperfine_table(
     }
     let m1_point = reduced_m1_matrix(&df, &cs, point);
     let e2 = q.map(|q| (q, reduced_e2_hfs_matrix(&df, &cs, quadrupole)));
+
+    let base = EaHamiltonian::new(&cs, &cc, kappa).map_err(|err| err.to_string())?;
+    base.prepare_virtual_matrices();
 
     struct SolvedChannel<'a> {
         kappa: i32,
@@ -671,13 +1014,13 @@ fn solve_hyperfine_table(
         .map(|&(k, ord)| (k, solve_channel(k, ord).map_err(|err| err.to_string())))
         .collect();
 
-    let mut table = HyperfineTable::new();
+    let mut channels = BTreeMap::new();
     let mut valid = Vec::new();
     for (k, res) in solved {
         match res {
             Ok(ch) => valid.push(ch),
             Err(err) => {
-                table.insert(k, Err(err));
+                channels.insert(k, Err(err));
             }
         }
     }
@@ -699,13 +1042,13 @@ fn solve_hyperfine_table(
             let a_mag_bare = a_mhz(r1[1][si], ch.j, spin, mu);
             let a_point = a_mhz(r1[2][si], ch.j, spin, mu);
             let b = e2.as_ref().filter(|_| ch.j >= 1.0).map(|(qv, _)| b_mhz(ch.j, *qv, r2[0][si]));
-            table.insert(
+            channels.insert(
                 ch.kappa,
                 hyperfine_constants_with_bare(a, a_mag_bare, ch.a_df, a_point, b, ch.b_df, ch.edge),
             );
         }
     }
-    Ok(table)
+    Ok(HyperfineTable { used_triples: false, channels })
 }
 
 fn parse_divalent_state(state: &str) -> Result<StateSpec, String> {

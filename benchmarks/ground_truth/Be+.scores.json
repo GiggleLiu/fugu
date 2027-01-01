@@ -382,7 +382,7 @@
       "status": "pass",
       "reference": -118.6,
       "s_ref": 3.6,
-      "calc": -117.94532893239834,
+      "calc": -117.9453289612806,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
@@ -403,14 +403,14 @@
       "status": "pass",
       "reference": -118.0,
       "s_ref": 0.04,
-      "calc": -117.94532893239834,
+      "calc": -117.9453289612806,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 0.0546711,
+      "absolute_miss": 0.054671,
       "r": 1.36678
     },
     {
@@ -424,7 +424,7 @@
       "status": "fail",
       "reference": -625.00884,
       "s_ref": 0.000035,
-      "calc": -625.2603477698465,
+      "calc": -625.2603480164387,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
@@ -445,7 +445,7 @@
       "status": "fail",
       "reference": -625.00883523,
       "s_ref": 7.5e-7,
-      "calc": -625.2603477698465,
+      "calc": -625.2603480164387,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
@@ -466,7 +466,7 @@
       "status": "fail",
       "reference": -624.97,
       "s_ref": 0.04,
-      "calc": -625.2603477698465,
+      "calc": -625.2603480164387,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
@@ -474,7 +474,7 @@
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.290348,
-      "r": 7.25869
+      "r": 7.2587
     },
     {
       "id": "be9+.hyperfine_constant.2s1_2.a.okada1998.via_ao2026",
@@ -487,7 +487,7 @@
       "status": "fail",
       "reference": -625.00882,
       "s_ref": 0.00026,
-      "calc": -625.2603477698465,
+      "calc": -625.2603480164387,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
@@ -495,7 +495,7 @@
       "s_calc": null,
       "pull": null,
       "absolute_miss": 0.251528,
-      "r": 967.414
+      "r": 967.415
     },
     {
       "id": "be9+.hyperfine_constant.2s1_2.a.wineland1983.via_ao2026",
@@ -508,7 +508,7 @@
       "status": "fail",
       "reference": -625.008837048,
       "s_ref": 1e-8,
-      "calc": -625.2603477698465,
+      "calc": -625.2603480164387,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
@@ -529,7 +529,7 @@
       "status": "fail",
       "reference": -625008837.044,
       "s_ref": 0.012,
-      "calc": -625260347.7698464,
+      "calc": -625260348.0164387,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
