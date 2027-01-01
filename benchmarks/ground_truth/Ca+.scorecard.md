@@ -83,15 +83,15 @@ N = 19, median r = 0.663639, within 1: 11 (57.9%), within 3: 13 (68.4%), within 
 
 ## hyperfine_splitting
 
-N = 1, median r = 3.28253e7, within 1: 0, within 3: 0, within 10: 0.
+N = 1, median r = 3.28254e7, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| hyperfine_splitting | rel 0.00305294 | 0 | 0 | 1 | 0 | 0 | — |
+| hyperfine_splitting | rel 0.00305295 | 0 | 0 | 1 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| ca43+.hyperfine_splitting.4s_2s1_2.arbes1992 | 3225608286.4 Hz | 0.300000 | 3.23546e9 | 9.84760e6 | 3.28253e7 | fail |  |  |
+| ca43+.hyperfine_splitting.4s_2s1_2.arbes1992 | 3225608286.4 Hz | 0.300000 | 3.23546e9 | 9.84761e6 | 3.28254e7 | fail |  |  |
 
 ## ionization_energy
 
@@ -123,8 +123,8 @@ N = 11, median r = 1.18468, within 1: 5 (45.5%), within 3: 7 (63.6%), within 10:
 | ca42+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015 | -2349.974 MHz | 0.0990000 | -2350.05 | -0.0722761 | 0.730062 | pass |  |  |
 | ca42+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015 | 425.706 MHz | 0.0940000 | 425.721 | 0.0152956 | 0.162719 | pass |  |  |
 | ca42+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017 | 425.932 MHz | 0.0710000 | 425.888 | -0.0444383 | 0.625892 | pass |  |  |
-| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994 | 4129 MHz | 18.0000 | 3893.75 | -235.252 | 13.0695 | fail |  |  |
-| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007 | 4134.713 MHz | 0.00500000 | 3893.75 | -240.965 | 48193.0 | fail |  |  |
+| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.arbes1994 | 4129 MHz | 18.0000 | 3893.73 | -235.274 | 13.0708 | fail |  |  |
+| ca43+.isotope_shift.4s_2s1_2-3d_2d5_2.benhelm2007 | 4134.713 MHz | 0.00500000 | 3893.73 | -240.987 | 48197.5 | fail |  |  |
 | ca44+.isotope_shift.3d_2d3_2-4p_2p1_2.gebert2015 | -4498.883 MHz | 0.0800000 | -4498.79 | 0.0947741 | 1.18468 | pass |  |  |
 | ca44+.isotope_shift.4s_2s1_2-4p_2p1_2.gebert2015 | 849.534 MHz | 0.0740000 | 849.514 | -0.0200562 | 0.271030 | pass |  |  |
 | ca44+.isotope_shift.4s_2s1_2-4p_2p3_2.shi2017 | 850.231 MHz | 0.0650000 | 850.289 | 0.0582389 | 0.895982 | pass |  |  |
@@ -268,7 +268,7 @@ N = 12, median r = 0.859375, within 1: 7 (58.3%), within 3: 11 (91.7%), within 1
 | decay_rate | 7 | 3 | 0 |  | rel 0.0534579 | 0 | 0 | 0 | 3 | 0 | — |
 | g_factor | 6 | 4 | 0 |  | rel 3.59760e-5 | 0 | 4 | 0 | 0 | 0 | — |
 | hyperfine_constant | 19 | 19 | 0 |  | rel 0.0357516 | 0 | 0 | 5 | 8 | 6 | — |
-| hyperfine_splitting | 1 | 1 | 0 |  | rel 0.00305294 | 0 | 0 | 1 | 0 | 0 | — |
+| hyperfine_splitting | 1 | 1 | 0 |  | rel 0.00305295 | 0 | 0 | 1 | 0 | 0 | — |
 | ionization_energy | 9 | 6 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | isotope_shift | 14 | 11 | 0 |  | abs 0.0947741 MHz | — | — | — | — | — | 0 |
 | level_energy | 36 | 35 | 0 |  | rel 2.33507e-6 | 1 | 34 | 0 | 0 | 0 | — |

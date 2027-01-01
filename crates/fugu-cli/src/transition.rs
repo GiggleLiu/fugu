@@ -336,15 +336,7 @@ fn prediction(
     Ok((shift, correction))
 }
 
-const CCSD_ISOTOPE_LIMITS: &str = "Correlated Dirac–Coulomb EA-CCSD finite-field mass and field shifts with relaxed core and relativistic Shabaev recoil (NMS + SMS). Omits triples, QED/Breit recoil, and King fit. Method uncertainty unavailable.";
-
-const CCSD_ISOTOPE_METHODS: [Method; 5] = [
-    Method::DiracFock,
-    Method::Ccsd,
-    Method::EaEomCcsd,
-    Method::NormalMassShift,
-    Method::SpecificMassShift,
-];
+const CCSD_ISOTOPE_LIMITS: &str = "Correlated Dirac–Coulomb EA-CCSD finite-field mass and field shifts with relaxed core, vacuum-polarization QED, and relativistic Shabaev recoil (NMS + SMS). Omits triples, Breit, QED recoil, and King fit. Method uncertainty unavailable.";
 
 fn print_ccsd_isotope_shift(
     cli: &Cli,
@@ -374,10 +366,7 @@ fn print_ccsd_isotope_shift(
             out["isotope_shift_fallback"] = serde_json::json!("ccsd_isotope_shift");
             out["isotope_shift_fallback_reason"] = serde_json::json!(reason);
         }
-        println!(
-            "{}",
-            serde_json::to_string_pretty(&crate::with_methods(out, &CCSD_ISOTOPE_METHODS)?)?
-        );
+        println!("{}", serde_json::to_string_pretty(&crate::with_methods(out, &shift.methods)?)?);
     } else {
         let tag = if fallback.is_some() { "EA-CCSD holdout fallback" } else { "EA-CCSD" };
         println!("{} {label1} → {label2}, requested minus A={reference} ({tag})", data.species);

@@ -295,46 +295,79 @@ impl DivalentAtom {
         l_max: usize,
     ) -> Result<StarkResult> {
         let lv0 = self.level(n0, l0, s0, j0)?;
-        let n_lo = n0.saturating_sub(dn).max(6);
-        let n_hi = n0 + dn;
-        let mut basis: Vec<DivalentLevel> = Vec::new();
-        let mut target_idx = 0usize;
+        if !mj.is_finite()
+            || mj.abs() > j0 + 1.0e-9
+            || ((j0 - mj) - (j0 - mj).round()).abs() > 1.0e-6
+        {
+            bail!(
+                "invalid magnetic sublevel mj={mj} for {} (|mj| must be <= j={j0})",
+                lv0.display_label()
+            );
+        }
 
-        for n in n_lo..=n_hi {
-            for l in 0..=l_max.min(n.saturating_sub(1)) {
-                for s in [0usize, 1usize] {
-                    let j_lo = l.abs_diff(s);
-                    let j_hi = l + s;
-                    for ji in j_lo..=j_hi {
-                        let j = ji as f64;
-                        if mj.abs() > j + 1.0e-9 {
+        // Collect basis states by effective quantum number nu in [nu_lo, nu_hi] so cross-l
+        // partners whose integer quantum defect differs by 2-4 from lv0 (e.g. D <-> F, F <-> G)
+        // are never truncated at small dn, while always keeping the target state itself.
+        let dnu = (dn as f64) + 0.6;
+        let nu_lo = (lv0.nu - dnu).max(1.0);
+        let nu_hi = lv0.nu + dnu;
+        let n_scan_hi = (nu_hi.ceil() as usize).saturating_add(6).max(n0.saturating_add(dn));
+        let l_cap = l_max.max(l0).min(n_scan_hi.saturating_sub(1));
+        let z_atom = self.data.atomic_number();
+
+        let mut basis: Vec<DivalentLevel> = Vec::new();
+        let mut target_idx: Option<usize> = None;
+
+        for l in 0..=l_cap {
+            let n_min_l = l + 1 + crate::constants::core_shells_by_l_znet(z_atom, 2, l);
+            let n_scan_lo = (nu_lo.floor() as usize).saturating_sub(1).max(n_min_l);
+            let n_scan_lo = if l == l0 { n_scan_lo.min(n0) } else { n_scan_lo };
+            for s in [0usize, 1usize] {
+                let j_lo = l.abs_diff(s);
+                let j_hi = l + s;
+                for ji in j_lo..=j_hi {
+                    let j = ji as f64;
+                    if mj.abs() > j + 1.0e-9 {
+                        continue;
+                    }
+                    for n in n_scan_lo..=n_scan_hi {
+                        if n <= l {
                             continue;
                         }
-                        if let Ok(lv) = self.level(n, l, s, j) {
-                            if n == n0 && l == l0 && s == s0 && (j - j0).abs() < 1.0e-6 {
-                                target_idx = basis.len();
+                        if n == n0 && l == l0 && s == s0 && (j - j0).abs() < 1.0e-6 {
+                            target_idx = Some(basis.len());
+                            basis.push(lv0.clone());
+                        } else if let Ok(lv) = self.level(n, l, s, j) {
+                            if lv.nu >= nu_lo && lv.nu <= nu_hi {
+                                basis.push(lv);
                             }
-                            basis.push(lv);
                         }
                     }
                 }
             }
         }
-        if basis.is_empty() {
-            bail!("empty divalent Stark basis for {}", lv0.display_label());
-        }
+        let target_idx = match target_idx {
+            Some(idx) => idx,
+            None => {
+                let idx = basis.len();
+                basis.push(lv0.clone());
+                idx
+            }
+        };
 
         let dim = basis.len();
         let e0 = basis[target_idx].energy_au();
         let mut dipole_methods = vec![None; dim];
         let mut all_dipole_methods = Vec::new();
+        let mut rad_cache = RydbergRadialCache::new(0.0, 1.0);
         let mut z_mat = Mat::<f64>::zeros(dim, dim);
         for i in 0..dim {
             for k in (i + 1)..dim {
                 if basis[i].l.abs_diff(basis[k].l) == 1
                     && (basis[i].j - basis[k].j).abs() <= 1.0 + 1.0e-9
                 {
-                    let (d_red, source) = self.reduced_e1_with_source(&basis[i], &basis[k]);
+                    let (d_red, source) =
+                        self.reduced_e1_with_source_cached(&basis[i], &basis[k], &mut rad_cache);
                     if d_red.abs() > 1.0e-10 {
                         let exp_p = (basis[i].j - mj).round() as i32;
                         let sgn = if exp_p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
@@ -963,10 +996,23 @@ impl DivalentAtom {
     ) -> Result<ForsterScanResult> {
         let (n0, l0, s0, j0, mj0) = state;
         let lv0 = self.level(n0, l0, s0, j0)?;
+        if !mj0.is_finite()
+            || mj0.abs() > j0 + 1.0e-9
+            || ((j0 - mj0) - (j0 - mj0).round()).abs() > 1.0e-6
+        {
+            bail!(
+                "invalid magnetic sublevel mj={mj0} for {} (|mj| must be <= j={j0})",
+                lv0.display_label()
+            );
+        }
         let e0_au = lv0.energy_au();
         let theta_rad = theta_deg.to_radians();
-        let n_lo = n0.saturating_sub(dn).max(6);
-        let n_hi = n0 + dn;
+        let dnu = (dn.max(2) as f64) + 0.8;
+        let nu_lo = (lv0.nu - dnu).max(1.0);
+        let nu_hi = lv0.nu + dnu;
+        let n_scan_hi = (nu_hi.ceil() as usize).saturating_add(6).max(n0.saturating_add(dn));
+        let z_atom = self.data.atomic_number();
+        let mut rad_cache = RydbergRadialCache::new(0.0, 1.0);
 
         let mut single_cands: Vec<(DivalentLevel, f64)> = Vec::new();
         for dl in [-1i32, 1i32] {
@@ -975,6 +1021,8 @@ impl DivalentAtom {
                 continue;
             }
             let lp = lp_i as usize;
+            let n_min_lp = lp + 1 + crate::constants::core_shells_by_l_znet(z_atom, 2, lp);
+            let n_scan_lo = (nu_lo.floor() as usize).saturating_sub(1).max(n_min_lp);
             for sp in [0usize, 1usize] {
                 let j_lo = lp.abs_diff(sp);
                 let j_hi = lp + sp;
@@ -983,9 +1031,16 @@ impl DivalentAtom {
                     if (jp - j0).abs() > 1.0 + 1.0e-9 || (j0 == 0.0 && jp == 0.0) {
                         continue;
                     }
-                    for np in n_lo..=n_hi {
+                    for np in n_scan_lo..=n_scan_hi {
+                        if np <= lp {
+                            continue;
+                        }
                         if let Ok(lvp) = self.level(np, lp, sp, jp) {
-                            let d_red = self.reduced_e1(&lv0, &lvp);
+                            if lvp.nu < nu_lo || lvp.nu > nu_hi {
+                                continue;
+                            }
+                            let (d_red, _) =
+                                self.reduced_e1_with_source_cached(&lv0, &lvp, &mut rad_cache);
                             if d_red.abs() > 1.0 {
                                 single_cands.push((lvp, d_red));
                             }

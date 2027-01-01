@@ -20,19 +20,16 @@ pub(in crate::dcb::cc) fn sdt_prof() -> bool {
     *ENABLED.get_or_init(|| std::env::var_os("FUGU_PROFILE_SDT").is_some())
 }
 
-pub(in crate::dcb) use basis::ActiveTriplesSpace;
+pub use basis::ActiveTriplesSpace;
 pub(in crate::dcb::cc) use basis::MAX_ACTIVE_TRIPLES_CORE_ELECTRONS;
 #[cfg(test)]
 pub(in crate::dcb::cc) use basis::{CoreT3Basis, Ea3p2hBasis};
-pub(in crate::dcb::cc) use core::solve_ccsdt_core_with_active;
 #[cfg(test)]
 pub(in crate::dcb::cc) use core::{
     eval_ccsdt_core_residual, pack_scalar_sd_from_core, solve_ccsdt_core, unpack_scalar_sd_to_core,
-    CcsdtCore,
 };
-pub(in crate::dcb::cc) use ea::EaSdtHamiltonian;
-#[cfg(test)]
-pub(in crate::dcb::cc) use ea::EaSdtRoot;
+pub use core::{solve_ccsdt_core_from_ccsd, solve_ccsdt_core_with_active, CcsdtCore};
+pub use ea::{EaSdtHamiltonian, EaSdtRightRoot, EaSdtRoot};
 #[cfg(test)]
 pub(in crate::dcb::cc) use ea_response::{CoreFieldPrecomp, EaSdtMomentResponse};
 pub(in crate::dcb::cc) use ea_response::{

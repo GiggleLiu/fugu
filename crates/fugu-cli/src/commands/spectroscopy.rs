@@ -455,7 +455,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 }
                 let direct_bound_qed =
                     hfs.qdt_scaling.is_none() && hfs.methods.contains(&Method::BoundStateQed);
-                if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
+                if method == Method::EaEomCcsdt {
+                    theory.insert("a_ccsdt_mhz".into(), serde_json::json!(hfs.a_mhz));
+                } else if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                     theory.insert("a_ccsd_mhz".into(), serde_json::json!(hfs.a_mhz));
                 } else if direct_bound_qed {
                     theory.insert("a_bound_qed_mhz".into(), serde_json::json!(hfs.a_mhz));
@@ -467,7 +469,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                     if let Some(b_ci) = hfs.b_2p_ci_mhz {
                         theory.insert("b_2p_ci_mhz".into(), serde_json::json!(b_ci));
                     }
-                    if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
+                    if method == Method::EaEomCcsdt {
+                        theory.insert("b_ccsdt_mhz".into(), serde_json::json!(b));
+                    } else if matches!(method, Method::EaEomCcsd | Method::DeaEomCcsd) {
                         theory.insert("b_ccsd_mhz".into(), serde_json::json!(b));
                     } else if direct_bound_qed {
                         theory.insert("b_hydrogen_analytic_mhz".into(), serde_json::json!(b));
@@ -543,7 +547,9 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                         println!("  Ritz coeffs   [{list}]");
                     }
                 }
-                if method == Method::EaEomCcsd || hfs.methods.contains(&Method::BoundStateQed) {
+                if matches!(method, Method::EaEomCcsd | Method::EaEomCcsdt)
+                    || hfs.methods.contains(&Method::BoundStateQed)
+                {
                     let df_note = match hfs.df_box_edge_weight {
                         Some(w) if w > 1e-4 => {
                             format!(" (DF cavity wall-compressed, outer-10% weight {w:.2e})")

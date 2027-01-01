@@ -4,14 +4,17 @@ use super::all_order::{
     residual_converged, solve_ccsd_core_with_guess, solve_ccsd_valence_with_guess, CcsdCore,
     CoulombSpace, LccsdConfig, LccsdValence,
 };
+use super::breit::BreitMode;
 use super::bspline::{kappa_from_lj, l_from_kappa, DiracSpinor};
+use super::cc::sdt::{solve_ccsdt_core_with_active, ActiveTriplesSpace, EaSdtHamiltonian};
 use super::dirac_fock::{validate_closed_core, DcbConfig, DiracFockAtom};
 use super::hyperfine::orbital_box_edge_weight;
 use super::nucleus::{NuclearModel, DEFAULT_FERMI_SKIN_FM, FM_TO_BOHR};
+use super::qed::QedConfig;
 use super::sms::RecoilMode;
 use crate::constants::{HA_TO_MHZ, M_E_AMU};
 use crate::nuclear_data::{NuclearData, NuclearRecord, NuclearValue};
-use crate::{AtomData, StateSpec};
+use crate::{AtomData, Method, StateSpec};
 use anyhow::{ensure, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
@@ -232,7 +235,7 @@ pub fn df_isotope_shift(
     })
 }
 
-/// Basis settings for opt-in correlated EA-CCSD isotope shifts.
+/// Basis and Hamiltonian settings for opt-in correlated EA-CCSD / EA-EOM-CCSDT isotope shifts.
 #[derive(Debug, Clone, Copy, Serialize)]
 pub struct CcsdIsotopeConfig {
     pub l_max: usize,
@@ -240,6 +243,9 @@ pub struct CcsdIsotopeConfig {
     pub n_spans: usize,
     pub r_max: f64,
     pub core_min_energy_au: Option<f64>,
+    pub include_breit: bool,
+    pub include_qed: bool,
+    pub include_triples: bool,
 }
 
 impl Default for CcsdIsotopeConfig {
@@ -250,8 +256,45 @@ impl Default for CcsdIsotopeConfig {
             n_spans: 32,
             r_max: 40.0,
             core_min_energy_au: Some(-5.0),
+            include_breit: false,
+            include_qed: true,
+            include_triples: false,
         }
     }
+}
+
+fn build_dcb_config(
+    z: u32,
+    reference_a: u32,
+    z_net: u32,
+    reference_radius_fm: f64,
+    basis: &CcsdIsotopeConfig,
+) -> DcbConfig {
+    let mut cfg = if basis.include_breit {
+        DcbConfig::standard(z, Some(reference_a), z_net)
+    } else {
+        DcbConfig::coulomb_only(z, Some(reference_a), z_net)
+    };
+    if basis.include_qed {
+        let mut qed = QedConfig::uehling_only(true);
+        qed.wichmann_kroll = true;
+        cfg.qed = qed;
+        cfg.qed_in_scf = true;
+    } else {
+        cfg.qed = QedConfig::none();
+        cfg.qed_in_scf = false;
+    }
+    cfg.n_spans = basis.n_spans;
+    cfg.r_max = basis.r_max;
+    cfg.l_max = basis.l_max;
+    cfg.order_k = cfg.order_k.max(basis.l_max + 3);
+    cfg.n_gauss = cfg.n_gauss.max(cfg.order_k + 2);
+    cfg.nuclear = NuclearModel::fermi_with_diffuseness(
+        z,
+        reference_radius_fm,
+        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
+    );
+    cfg
 }
 
 /// Compute a perturbation-stable core energy cutoff strictly midway between the deepest active
@@ -271,11 +314,13 @@ fn stable_core_cutoff(orbitals: &[DiracSpinor], requested: Option<f64>) -> Optio
     }
 }
 
-/// Correlated four-component EA-CCSD transition isotope shift (`state2 - state1`,
-/// requested isotope minus reference) with relativistic Shabaev recoil (NMS + SMS).
-/// Independent of the empirical King fit.
+/// Correlated four-component EA-CCSD / EA-EOM-CCSDT transition isotope shift (`state2 - state1`,
+/// requested isotope minus reference) with relativistic Shabaev recoil (NMS + SMS) and optional
+/// static Breit and vacuum-polarization QED. Independent of the empirical King fit.
 #[derive(Debug, Serialize)]
 pub struct CcsdIsotopeShift {
+    #[serde(rename = "method")]
+    pub methods: Vec<Method>,
     pub recoil_mode: RecoilMode,
     pub normal: NormalMassShift,
     pub reference_a: u32,
@@ -316,15 +361,20 @@ fn min_continuum_virtuals(cs: &CoulombSpace) -> usize {
         .unwrap_or(0)
 }
 
-/// Closed-shell Dirac-Coulomb total core energy `E_DF = 1/2 sum_c (2 j_c + 1) (<c|h_1|c> + eps_c)`
-/// in Hartrees (valid for any purely two-body exchange term including `lambda * p_i . p_j`).
+/// Closed-shell Dirac-Coulomb(-Breit-QED) total core energy
+/// `E_DF = 1/2 sum_c (2 j_c + 1) (<c|h_1|c> + eps_c)` in Hartrees (valid for any purely two-body
+/// exchange term including Breit and `lambda * p_i . p_j`).
 pub(crate) fn closed_core_df_energy_au(atom: &DiracFockAtom) -> f64 {
     let mut e_tot = 0.0_f64;
     let mut h1_cache = std::collections::BTreeMap::<i32, colmat::Mat<f64>>::new();
     for orb in &atom.core_orbitals {
         let h1 = h1_cache.entry(orb.kappa).or_insert_with(|| {
             let bas = &atom.bases[&orb.kappa];
-            &bas.h_free + bas.build_local_potential(&atom.grid, &atom.v_nuc)
+            let mut h1 = &bas.h_free + bas.build_local_potential(&atom.grid, &atom.v_nuc);
+            if atom.cfg.qed_in_scf && atom.cfg.qed.any_enabled() {
+                h1 += atom.qed_grid.build_channel_matrix(&atom.grid, bas);
+            }
+            h1
         });
         let mut h1_exp = 0.0_f64;
         for (j, &cj) in orb.coeffs.iter().enumerate() {
@@ -420,7 +470,7 @@ fn align_orbitals_to_reference(
     true
 }
 
-type CcsdWarmState = (CcsdCore, Vec<Option<LccsdValence>>);
+type CcsdWarmState = (CcsdCore, Vec<Option<LccsdValence>>, Vec<Option<Vec<f64>>>);
 
 struct CcsdCoreValenceResult {
     e_corr_core_au: f64,
@@ -445,11 +495,13 @@ fn ccsd_core_and_valence(
             warm_state: None,
         });
     }
+    let breit_mode = if cfg.include_breit { BreitMode::FullStaticBreit } else { BreitMode::None };
+    let k_max = if cfg.include_breit { 2 * cfg.l_max + 1 } else { 2 * cfg.l_max };
     let lccsd = LccsdConfig {
-        breit_mode: crate::dcb::breit::BreitMode::None,
+        breit_mode,
         l_max: cfg.l_max,
         n_virt_per_kappa: cfg.n_virt_per_kappa,
-        k_max: 2 * cfg.l_max,
+        k_max,
         kernel_rank_tol: 1.0e-12,
         max_iters: 120,
         tol: 1.0e-12,
@@ -468,12 +520,157 @@ fn ccsd_core_and_valence(
         cfg.n_virt_per_kappa,
         cfg.r_max
     );
-    let core = solve_ccsd_core_with_guess(&cs, &lccsd, guess.map(|(c, _)| c));
+    let core = solve_ccsd_core_with_guess(&cs, &lccsd, guess.map(|(c, _, _)| c));
     ensure!(
         core.is_converged(),
         "CCSD core did not converge during isotope shift (residual {:e})",
         core.core.final_residual
     );
+    let active_core_electrons: usize =
+        cs.core_indices.iter().map(|&i| 2 * cs.orbs[i].kappa.unsigned_abs() as usize).sum();
+    if cfg.include_triples && active_core_electrons >= 2 {
+        let active = ActiveTriplesSpace::with_virt_cap(&cs, 2, Some(2), Some(2));
+        let ccsdt = solve_ccsdt_core_with_active(&cs, &core, &lccsd, active.clone())?;
+        ensure!(
+            ccsdt.is_converged(),
+            "CCSDT core did not converge during isotope shift (residual {:e})",
+            ccsdt.final_residual
+        );
+        let mut base: Option<EaSdtHamiltonian<'_>> = None;
+        let mut deltas = Vec::with_capacity(anchors.len());
+        let mut r1_refs = Vec::with_capacity(anchors.len());
+        for (idx, &(state, required)) in anchors.iter().enumerate() {
+            let kap = kappa_from_lj(state.l, state.j);
+            let occupied = atom.core_orbitals.iter().filter(|o| o.kappa == kap).count();
+            let Some(ord) = state.n.checked_sub(state.l + 1 + occupied) else {
+                if required {
+                    anyhow::bail!("requested state is occupied in the core");
+                }
+                deltas.push(None);
+                r1_refs.push(None);
+                continue;
+            };
+            let Some(v_idx) = cs.virt_by_kap.get(&kap).and_then(|list| list.get(ord)).copied()
+            else {
+                if required {
+                    anyhow::bail!(
+                        "orbital {} missing from CCSD virtual space",
+                        state.display_label()
+                    );
+                }
+                deltas.push(None);
+                r1_refs.push(None);
+                continue;
+            };
+            if base.is_none() {
+                match EaSdtHamiltonian::new(&ccsdt, &cs, kap) {
+                    Ok(h) => base = Some(h),
+                    Err(e) if required => return Err(e),
+                    Err(_) => {
+                        deltas.push(None);
+                        r1_refs.push(None);
+                        continue;
+                    }
+                }
+            }
+            let base_ref = base.as_ref().expect("base EA-CCSDT sector initialized");
+            let other_sector;
+            let sector = if base_ref.ea_sd().kappa == kap {
+                base_ref
+            } else {
+                match base_ref.with_symmetry(kap, &active) {
+                    Ok(h) => {
+                        other_sector = h;
+                        &other_sector
+                    }
+                    Err(e) if required => return Err(e),
+                    Err(_) => {
+                        deltas.push(None);
+                        r1_refs.push(None);
+                        continue;
+                    }
+                }
+            };
+            let sd_root = match sector.ea_sd().solve_for_orbital(v_idx, lccsd.tol, lccsd.max_iters)
+            {
+                Ok(r) => r,
+                Err(e) if required => return Err(e),
+                Err(_) => {
+                    deltas.push(None);
+                    r1_refs.push(None);
+                    continue;
+                }
+            };
+            let sdt_root = match sector.solve_for_orbital_with_sd_root(
+                v_idx,
+                &sd_root,
+                lccsd.tol.max(1e-11),
+                lccsd.max_iters,
+            ) {
+                Ok(r) => r,
+                Err(e) if required => return Err(e),
+                Err(_) => {
+                    deltas.push(None);
+                    r1_refs.push(None);
+                    continue;
+                }
+            };
+            let sw = sector.singles_weight(&sdt_root);
+            if !sw.is_finite() || sw <= 0.5 {
+                if required {
+                    anyhow::bail!(
+                        "EA-CCSDT orbital-targeted root for {} lost valence 1p character (singles weight {sw:.3})",
+                        state.display_label()
+                    );
+                }
+                deltas.push(None);
+                r1_refs.push(None);
+                continue;
+            }
+            let n1 = cs.virt_by_kap.get(&kap).map_or(0, Vec::len);
+            let r1_norm = sdt_root.right[..n1].iter().map(|v| v * v).sum::<f64>().sqrt();
+            if !r1_norm.is_finite() || r1_norm <= 1e-12 {
+                if required {
+                    anyhow::bail!(
+                        "EA-CCSDT root for {} has vanishing 1p projection",
+                        state.display_label()
+                    );
+                }
+                deltas.push(None);
+                r1_refs.push(None);
+                continue;
+            }
+            let r1: Vec<f64> = sdt_root.right[..n1].iter().map(|&v| v / r1_norm).collect();
+            if let Some(ref_r1) = guess.and_then(|(_, _, rs)| rs.get(idx).and_then(|o| o.as_ref()))
+            {
+                let ov: f64 = if ref_r1.len() == r1.len() {
+                    ref_r1.iter().zip(&r1).map(|(a, b)| a * b).sum::<f64>().abs()
+                } else {
+                    0.0
+                };
+                if !ov.is_finite() || ov <= 0.95 {
+                    if required {
+                        anyhow::bail!(
+                            "EA-CCSDT finite-field root continuity lost for {} (1p overlap {ov:.4})",
+                            state.display_label()
+                        );
+                    }
+                    deltas.push(None);
+                    r1_refs.push(None);
+                    continue;
+                }
+            }
+            deltas.push(Some(sdt_root.energy - cs.orbs[v_idx].energy_au));
+            r1_refs.push(Some(r1));
+        }
+        let e_corr_core_au = ccsdt.e_corr_core_au;
+        return Ok(CcsdCoreValenceResult {
+            e_corr_core_au,
+            valence_deltas_au: deltas,
+            min_continuum,
+            warm_state: Some((core, Vec::new(), r1_refs)),
+        });
+    }
     let mut deltas = Vec::with_capacity(anchors.len());
     let mut vals = Vec::with_capacity(anchors.len());
     for (idx, &(state, required)) in anchors.iter().enumerate() {
@@ -495,7 +692,7 @@ fn ccsd_core_and_valence(
             vals.push(None);
             continue;
         };
-        let val_guess = guess.and_then(|(_, v)| v.get(idx).and_then(|g| g.as_ref()));
+        let val_guess = guess.and_then(|(_, v, _)| v.get(idx).and_then(|g| g.as_ref()));
         let val = solve_ccsd_valence_with_guess(&cs, &core, v_idx, &lccsd, val_guess);
         if !residual_converged(val.final_residual, lccsd.tol) {
             if required {
@@ -517,7 +714,7 @@ fn ccsd_core_and_valence(
         e_corr_core_au,
         valence_deltas_au: deltas,
         min_continuum,
-        warm_state: Some((core, vals)),
+        warm_state: Some((core, vals, Vec::new())),
     })
 }
 
@@ -559,6 +756,9 @@ struct CcsdIsotopeSpeciesCache {
     reference_a: u32,
     reference_radius_fm: f64,
     recoil_mode: RecoilMode,
+    include_breit: bool,
+    include_qed: bool,
+    include_triples: bool,
     h_r2_fm2: f64,
     h_lambda: f64,
     min_continuum_virtuals_per_kappa: usize,
@@ -644,15 +844,7 @@ pub fn ccsd_isotope_shift_cached(
 
     let recoil_mode = RecoilMode::RelativisticShabaev;
     let solve_table = || -> Result<CcsdIsotopeSpeciesCache> {
-        let mut cfg = DcbConfig::coulomb_only(nucleus.z, Some(reference_a), data.z_net);
-        cfg.n_spans = basis.n_spans;
-        cfg.r_max = basis.r_max;
-        cfg.l_max = basis.l_max;
-        cfg.nuclear = NuclearModel::fermi_with_diffuseness(
-            nucleus.z,
-            reference.value,
-            DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
-        );
+        let cfg = build_dcb_config(nucleus.z, reference_a, data.z_net, reference.value, &basis);
         let NuclearModel::Fermi { r_rms_fm, a_bohr, .. } = cfg.nuclear else {
             anyhow::bail!("CCSD isotope shift requires a finite Fermi nucleus");
         };
@@ -798,7 +990,11 @@ pub fn ccsd_isotope_shift_cached(
             .map(|o| (o.n, o.kappa))
             .collect();
         let max_concurrent =
-            if active_shells.len() <= 5 && basis.n_virt_per_kappa <= 16 { 2 } else { 1 };
+            if !basis.include_triples && active_shells.len() <= 5 && basis.n_virt_per_kappa <= 16 {
+                2
+            } else {
+                1
+            };
         let mut pert_vecs: Vec<Vec<Option<f64>>> = Vec::with_capacity(tasks.len());
         for chunk in tasks.chunks(max_concurrent) {
             let mut batch = if chunk.len() > 1 {
@@ -844,6 +1040,9 @@ pub fn ccsd_isotope_shift_cached(
             reference_a,
             reference_radius_fm: reference.value,
             recoil_mode,
+            include_breit: basis.include_breit,
+            include_qed: basis.include_qed,
+            include_triples: basis.include_triples,
             h_r2_fm2: h_r2,
             h_lambda,
             min_continuum_virtuals_per_kappa: min_continuum,
@@ -862,14 +1061,10 @@ pub fn ccsd_isotope_shift_cached(
         reference.value,
         recoil_mode,
         max_cached_l,
-        basis.l_max,
-        basis.n_virt_per_kappa,
-        basis.n_spans,
-        basis.r_max,
-        basis.core_min_energy_au,
+        basis,
     );
     let prefix = format!(
-        "ccsd_isotope_v5_z{}_aref{reference_a}_q{}",
+        "ccsd_isotope_v6_z{}_aref{reference_a}_q{}",
         nucleus.z,
         data.z_net.saturating_sub(1),
     );
@@ -883,6 +1078,9 @@ pub fn ccsd_isotope_shift_cached(
                 && tab.z_net == data.z_net
                 && tab.reference_a == reference_a
                 && tab.recoil_mode == recoil_mode
+                && tab.include_breit == basis.include_breit
+                && tab.include_qed == basis.include_qed
+                && tab.include_triples == basis.include_triples
                 && (tab.reference_radius_fm - reference.value).abs()
                     <= 1e-12 * reference.value.abs().max(1.0)
                 && tab.h_r2_fm2 > 0.0
@@ -1000,9 +1198,29 @@ pub fn ccsd_isotope_shift_cached(
         let k_sms = k_recoil_mhz_u - normal.k_nms_mhz_u;
         (k_sms, k_sms * inv_dm, recoil_step_spread_mhz_u)
     };
+    let methods = if nucleus.z == data.z_net {
+        vec![Method::DiracFock, Method::NormalMassShift]
+    } else if basis.include_triples && !table.active_core_shells.is_empty() {
+        vec![
+            Method::DiracFock,
+            Method::Ccsdt,
+            Method::EaEomCcsdt,
+            Method::NormalMassShift,
+            Method::SpecificMassShift,
+        ]
+    } else {
+        vec![
+            Method::DiracFock,
+            Method::Ccsd,
+            Method::EaEomCcsd,
+            Method::NormalMassShift,
+            Method::SpecificMassShift,
+        ]
+    };
     let isotope_shift_mhz =
         normal.normal_mass_shift_mhz + specific_mass_shift_mhz + field_shift_mhz;
     Ok(CcsdIsotopeShift {
+        methods,
         recoil_mode: table.recoil_mode,
         normal,
         reference_a,
@@ -1045,15 +1263,7 @@ pub fn ccsd_rydberg_isotope_derivatives(
     validate_ccsd_isotope_basis(&basis, l)?;
     let anchor = StateSpec { n: data.n_base(l), l, s: 0.5, j, f: None, nu_target: None };
     let reference = radius(nucleus.z, reference_a)?;
-    let mut cfg = DcbConfig::coulomb_only(nucleus.z, Some(reference_a), data.z_net);
-    cfg.n_spans = basis.n_spans;
-    cfg.r_max = basis.r_max;
-    cfg.l_max = basis.l_max;
-    cfg.nuclear = NuclearModel::fermi_with_diffuseness(
-        nucleus.z,
-        reference.value,
-        DEFAULT_FERMI_SKIN_FM / (4.0 * 3.0_f64.ln()),
-    );
+    let cfg = build_dcb_config(nucleus.z, reference_a, data.z_net, reference.value, &basis);
     let NuclearModel::Fermi { r_rms_fm, a_bohr, .. } = cfg.nuclear else {
         anyhow::bail!("CCSD Rydberg isotope derivatives require a finite Fermi nucleus");
     };

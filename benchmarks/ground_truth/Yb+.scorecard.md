@@ -39,12 +39,12 @@ N = 7, median r = 1.13931e11, within 1: 0, within 3: 0, within 10: 0.
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | yb171+.hyperfine_splitting.2d5_2.tan2021 | -190.104 MHz | 0.00300000 | -238.819 | -48.7152 | 16238.4 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023 | 12642812118466 mHz | 2.00000 | 1.24149e13 | -2.27863e11 | 1.13931e11 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.han2023 | 12642812118468.9 mHz | 0.800000 | 1.24149e13 | -2.27863e11 | 2.84828e11 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.phoonthong2014.via_han2023 | 12642812118468.2 mHz | 0.400000 | 1.24149e13 | -2.27863e11 | 5.69657e11 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.sellars1995.via_han2023 | 12642812118468 mHz | 16.0000 | 1.24149e13 | -2.27863e11 | 1.42414e10 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023 | 12642812118471 mHz | 9.00000 | 1.24149e13 | -2.27863e11 | 2.53181e10 | fail |  |  |
-| yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023 | 12642812118468.5 mHz | 0.900000 | 1.24149e13 | -2.27863e11 | 2.53181e11 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.fisk1995.via_han2023 | 12642812118466 mHz | 2.00000 | 1.24149e13 | -2.27862e11 | 1.13931e11 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.han2023 | 12642812118468.9 mHz | 0.800000 | 1.24149e13 | -2.27862e11 | 2.84828e11 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.phoonthong2014.via_han2023 | 12642812118468.2 mHz | 0.400000 | 1.24149e13 | -2.27862e11 | 5.69656e11 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.sellars1995.via_han2023 | 12642812118468 mHz | 16.0000 | 1.24149e13 | -2.27862e11 | 1.42414e10 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.tamm1995.via_han2023 | 12642812118471 mHz | 9.00000 | 1.24149e13 | -2.27862e11 | 2.53180e10 | fail |  |  |
+| yb171+.hyperfine_splitting.2s1_2.warrington2002.via_han2023 | 12642812118468.5 mHz | 0.900000 | 1.24149e13 | -2.27862e11 | 2.53180e11 | fail |  |  |
 
 ## isotope_shift
 

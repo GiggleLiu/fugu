@@ -39,7 +39,7 @@ pub use bloch_response::{
 };
 pub use ccsd_core::solve_ccsd_core;
 #[doc(hidden)]
-pub use ccsd_core::solve_ccsd_core_with_guess;
+pub use ccsd_core::{solve_ccsd_core_with_amplitudes, solve_ccsd_core_with_guess};
 #[doc(hidden)]
 pub use ccsd_valence::solve_ccsd_valence_with_guess;
 pub use ccsd_valence::{eval_b33_core_relaxation, solve_ccsd_valence, solve_ccsdpt_valence};

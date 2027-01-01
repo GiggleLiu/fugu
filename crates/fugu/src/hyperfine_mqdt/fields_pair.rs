@@ -344,8 +344,51 @@ impl HyperfineMqdtAtom {
         Ok(out)
     }
 
+    fn reduced_e1_fj_cached(
+        lv1: &HyperfineMqdtLevel,
+        lv2: &HyperfineMqdtLevel,
+        rad_cache: &mut RydbergRadialCache,
+    ) -> f64 {
+        if (lv1.l + lv2.l).is_multiple_of(2)
+            || (lv1.f - lv2.f).abs() > 1.0 + 1.0e-9
+            || (lv1.f + lv2.f) < 1.0 - 1.0e-9
+        {
+            return 0.0;
+        }
+        let mut tot = 0.0;
+        for ch1 in &lv1.open_channels {
+            let a1 = lv1.channel_amps[ch1.idx];
+            if a1.abs() < 1.0e-10 {
+                continue;
+            }
+            for ch2 in &lv2.open_channels {
+                if (ch1.fc - ch2.fc).abs() > 1.0e-9 || ch1.lr.abs_diff(ch2.lr) != 1 {
+                    continue;
+                }
+                let a2 = lv2.channel_amps[ch2.idx];
+                if a2.abs() < 1.0e-10 {
+                    continue;
+                }
+                let ang = ck_fj(ch1.fc, ch1.lr, ch1.jr, lv1.f, ch2.fc, ch2.lr, ch2.jr, lv2.f, 1);
+                if ang.abs() < 1.0e-12 {
+                    continue;
+                }
+                let rad = rad_cache.radial_rk(
+                    lv1.channel_nus[ch1.idx],
+                    ch1.lr,
+                    lv2.channel_nus[ch2.idx],
+                    ch2.lr,
+                    1,
+                );
+                tot += a1 * a2 * ang * rad;
+            }
+        }
+        tot
+    }
+
     /// Compute DC Stark map and static polarizability for an `FJ` hyperfine Rydberg state,
-    /// including `F`, `G`, and `H` dipole couplings and `171Yb` `p-f` mixed channels.
+    /// including `F`, `G`, and `H` dipole couplings, `171Yb` `p-f` mixed channels, and 2-hop
+    /// same-parity manifolds for non-perturbative finite-field mixing.
     #[allow(clippy::too_many_arguments)]
     pub fn compute_stark_map(
         &self,
@@ -356,29 +399,103 @@ impl HyperfineMqdtAtom {
         steps: usize,
         dn: usize,
     ) -> Result<StarkResult> {
+        if !mf.is_finite()
+            || mf.abs() > target.f + 1.0e-9
+            || ((target.f - mf) - (target.f - mf).round()).abs() > 1.0e-6
+        {
+            bail!(
+                "invalid magnetic sublevel mf={mf} for {} (|mf| must be <= F={})",
+                target.display_label(),
+                target.f
+            );
+        }
+
         let dnu = (dn.max(2) as f64) + 1.0;
         let nu_lo = (target.nu - dnu).max(10.0);
         let nu_hi = target.nu + dnu;
-        let l_cap = (target.l + 2).max(5);
+        let target_max_l = target.open_channels.iter().map(|ch| ch.lr).max().unwrap_or(target.l);
+        let l_cap = (target_max_l + 2).max(5);
 
         let mut basis: Vec<HyperfineMqdtLevel> = vec![target.clone()];
         let target_idx = 0usize;
 
-        for (lv, _) in
-            self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 0.5, Some(mf))?
-        {
+        let one_hop =
+            self.collect_dipole_coupled_levels(target, nu_lo, nu_hi, l_cap, 1.0e-4, Some(mf))?;
+        let mut one_hop_d_red = Vec::with_capacity(one_hop.len());
+        for (lv, d_red) in one_hop {
             basis.push(lv);
+            one_hop_d_red.push(d_red);
+        }
+
+        // Include 2-hop same-parity manifolds reachable via `dipole_manifolds` from every actual
+        // first-hop state (preserving mixed orbital channels such as `171Yb P_F5/2 -> G -> H`),
+        // clamping each series lower bound independently to its valid MQDT domain and avoiding
+        // deduplication of distinct near-degenerate roots (e.g. `171Yb G, F=9/2`).
+        let mut two_hop_manifolds: BTreeSet<(usize, i32)> = BTreeSet::new();
+        let mut visited_odd_pf_f2: BTreeSet<i32> = BTreeSet::new();
+        for lv1 in &basis[1..] {
+            for (l2, f2) in self.dipole_manifolds(lv1, l_cap) {
+                if mf.abs() > f2 + 1.0e-9 {
+                    continue;
+                }
+                let f2_key = (2.0 * f2).round() as i32;
+                if self.has_coupled_odd_pf(l2, f2) && !visited_odd_pf_f2.insert(f2_key) {
+                    continue;
+                }
+                two_hop_manifolds.insert((l2, f2_key));
+            }
+        }
+        let target_dup_tol = if target.l >= 4 { 5.0e-7 } else { 5.0e-5 };
+        for (l, f2_key) in two_hop_manifolds {
+            let fp = 0.5 * (f2_key as f64);
+            let series_lo = self.series_min_nu(l).map_or(nu_lo, |min_nu| nu_lo.max(min_nu));
+            if series_lo >= nu_hi {
+                continue;
+            }
+            let Ok(levels) = self.dipole_series(l, fp, series_lo, nu_hi) else {
+                continue;
+            };
+            for lv in levels {
+                let chan_overlap = if lv.channel_amps.len() == target.channel_amps.len()
+                    && !lv.channel_amps.is_empty()
+                {
+                    lv.channel_amps
+                        .iter()
+                        .zip(&target.channel_amps)
+                        .map(|(a, b)| a * b)
+                        .sum::<f64>()
+                        .abs()
+                } else {
+                    1.0
+                };
+                let is_target = lv.l == target.l
+                    && (lv.f - target.f).abs() < 1.0e-9
+                    && (lv.nu - target.nu).abs() < target_dup_tol
+                    && chan_overlap > 0.9;
+                if !is_target {
+                    basis.push(lv);
+                }
+            }
         }
 
         let dim = basis.len();
         let e0 = target.energy_au();
         let mut z_mat = Mat::<f64>::zeros(dim, dim);
-        for i in 0..dim {
+        let p0 = (target.f - mf).round() as i32;
+        let sgn0 = if p0.rem_euclid(2) == 0 { 1.0 } else { -1.0 };
+        for (idx, d_red) in one_hop_d_red.iter().copied().enumerate() {
+            let k = idx + 1;
+            let val = sgn0 * wigner3j(target.f, 1.0, basis[k].f, -mf, 0.0, mf) * d_red;
+            z_mat[(0, k)] = val;
+            z_mat[(k, 0)] = val;
+        }
+        let mut rad_cache = RydbergRadialCache::new(0.0, 1.0);
+        for i in 1..dim {
             for k in (i + 1)..dim {
                 if !(basis[i].l + basis[k].l).is_multiple_of(2)
                     && (basis[i].f - basis[k].f).abs() <= 1.0 + 1.0e-9
                 {
-                    let d_red = self.reduced_e1_fj(&basis[i], &basis[k]);
+                    let d_red = Self::reduced_e1_fj_cached(&basis[i], &basis[k], &mut rad_cache);
                     if d_red.abs() > 1.0e-9 {
                         let p = (basis[i].f - mf).round() as i32;
                         let sgn = if p.rem_euclid(2) == 0 { 1.0 } else { -1.0 };

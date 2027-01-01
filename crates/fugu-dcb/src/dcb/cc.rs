@@ -26,7 +26,7 @@ mod ladders;
 mod lambda;
 mod mixed;
 mod rings;
-pub(crate) mod sdt;
+pub mod sdt;
 mod sector_2p2h;
 mod solver;
 pub(super) mod tensor;

@@ -173,7 +173,7 @@
       "status": "fail",
       "reference": 1788762752.85,
       "s_ref": 0.13,
-      "calc": 1785231942.221696,
+      "calc": 1785231942.5904121,
       "method": [
         "ea_eom_ccsd",
         "ea_ccsd_response"
@@ -212,7 +212,7 @@
       "status": "fail",
       "reference": 3084.905,
       "s_ref": 0.093,
-      "calc": 3098.9078352980855,
+      "calc": 3098.9551272150593,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -222,8 +222,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 14.0028,
-      "r": 150.568
+      "absolute_miss": 14.0501,
+      "r": 151.077
     },
     {
       "id": "mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009",
@@ -236,7 +236,7 @@
       "status": "fail",
       "reference": 3087.56,
       "s_ref": 0.087,
-      "calc": 3100.2704859046735,
+      "calc": 3100.320646388781,
       "method": [
         "dirac_fock",
         "ccsd",
@@ -246,8 +246,8 @@
       ],
       "s_calc": null,
       "pull": null,
-      "absolute_miss": 12.7105,
-      "r": 146.098
+      "absolute_miss": 12.7606,
+      "r": 146.674
     },
     {
       "id": "mg26+.transition_frequency.3p1_2-3p3_2.batteiger2009",

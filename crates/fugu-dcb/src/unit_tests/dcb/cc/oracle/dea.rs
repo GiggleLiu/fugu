@@ -3195,3 +3195,547 @@ fn test_dea_mixed_arnoldi_and_direct_ip_channels_match_direct() {
         close(exp_nocache, want_d, 1e-8, &format!("mixed {lbl} vs all-Direct"));
     }
 }
+
+#[test]
+fn test_dea_core_field_relaxation_matches_finite_field_and_commutator_oracle_on_be() {
+    use crate::dcb::cc::dea::{DeaCoreFieldWorkspace, DeaHamiltonian, DressedDeaOperator};
+    use crate::linalg::LuFactor;
+
+    let mut radial = DcbConfig::coulomb_only(4, Some(9), 2);
+    radial.n_spans = 12;
+    radial.r_max = 22.0;
+    radial.l_max = 1;
+    let df = DiracFockAtom::solve(radial);
+    assert!(df.scf_converged);
+    let cfg = LccsdConfig {
+        breit_mode: Default::default(),
+        l_max: 1,
+        n_virt_per_kappa: 2,
+        k_max: 2,
+        kernel_rank_tol: 1e-13,
+        max_iters: 160,
+        tol: 5e-15,
+        mixing: 0.55,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &cfg);
+    let cc = solve_ccsd_core(&cs, &cfg);
+    assert!(cc.core.final_residual <= cfg.tol);
+
+    let o = Oracle::new(&cs, &cc);
+    let n_core = o.reference.count_ones();
+    let n_elec = n_core + 2;
+
+    // Build closed-shell M = 0 core space (even + odd) and excitation strings T = T1 + T2.
+    let mut core_dets = determinants(&cs, &o, 0, 0, u32::MAX);
+    core_dets.extend(determinants(&cs, &o, 0, 1, u32::MAX));
+    core_dets.sort_unstable();
+    let core_ref = core_dets.binary_search(&o.reference).unwrap();
+
+    struct ExcStr {
+        term: Term,
+        phase: f64,
+        row: usize,
+    }
+    let mut strings: Vec<ExcStr> = Vec::new();
+    for (row, &det) in core_dets.iter().enumerate() {
+        let holes: Vec<_> = o.core.iter().copied().filter(|p| det & (1 << p) == 0).collect();
+        let parts: Vec<_> = o.virtuals.iter().copied().filter(|p| det & (1 << p) != 0).collect();
+        let term = match (holes.as_slice(), parts.as_slice()) {
+            ([i], [a]) => Term::One(*a, *i),
+            ([i, j], [a, b]) => Term::Two(*a, *b, *i, *j),
+            _ => continue,
+        };
+        let (tgt, ph) = term.apply(o.reference).unwrap();
+        assert_eq!(tgt, det);
+        strings.push(ExcStr { term, phase: ph, row });
+    }
+    let build_links = |dets: &[u32]| -> Vec<Vec<(usize, usize, f64)>> {
+        strings
+            .iter()
+            .map(|s| {
+                dets.iter()
+                    .enumerate()
+                    .filter_map(|(j, &ket)| {
+                        let (bra, sgn) = s.term.apply(ket)?;
+                        let i = dets.binary_search(&bra).ok()?;
+                        Some((i, j, s.phase * sgn))
+                    })
+                    .collect()
+            })
+            .collect()
+    };
+    let core_links = build_links(&core_dets);
+    let h_core = normal_hamiltonian(&cs, &o, &core_dets);
+    let exp_t =
+        |links: &[Vec<(usize, usize, f64)>], t: &[f64], sign: f64, vec: &[f64]| -> Vec<f64> {
+            let mut tot = vec.to_vec();
+            let mut term = vec.to_vec();
+            for k in 1..=(n_core as usize) {
+                let mut nxt = vec![0.0; vec.len()];
+                let mut any = false;
+                for (lks, &amp) in links.iter().zip(t) {
+                    if amp == 0.0 {
+                        continue;
+                    }
+                    let c = sign * amp / (k as f64);
+                    for &(i, j, s) in lks {
+                        let v = term[j];
+                        if v != 0.0 {
+                            nxt[i] += c * s * v;
+                            any = true;
+                        }
+                    }
+                }
+                if !any {
+                    break;
+                }
+                for (dst, &src) in tot.iter_mut().zip(&nxt) {
+                    *dst += src;
+                }
+                term = nxt;
+            }
+            tot
+        };
+
+    let mut ref_ket = vec![0.0; core_dets.len()];
+    ref_ket[core_ref] = 1.0;
+    let core_jacobian = |t: &[f64]| -> Mat<f64> {
+        let h0 =
+            exp_t(&core_links, t, -1.0, &mul_vec(&h_core, &exp_t(&core_links, t, 1.0, &ref_ket)));
+        let nt = strings.len();
+        let mut jac = Mat::zeros(nt, nt);
+        for (col, op) in strings.iter().enumerate() {
+            let mut ket = vec![0.0; core_dets.len()];
+            ket[op.row] = 1.0;
+            let mut act =
+                exp_t(&core_links, t, -1.0, &mul_vec(&h_core, &exp_t(&core_links, t, 1.0, &ket)));
+            for &(i, k, s) in &core_links[col] {
+                act[i] -= s * h0[k];
+            }
+            for (r, bra_op) in strings.iter().enumerate() {
+                jac[(r, col)] = act[bra_op.row];
+            }
+        }
+        jac
+    };
+    let solve_core_ccsd =
+        |o_mat: Option<&Mat<f64>>, lam: f64, init: &[f64], lu: &LuFactor| -> (Vec<f64>, f64) {
+            let mut t = init.to_vec();
+            for _ in 0..80 {
+                let psi = exp_t(&core_links, &t, 1.0, &ref_ket);
+                let mut hpsi = mul_vec(&h_core, &psi);
+                if let Some(om) = o_mat {
+                    if lam != 0.0 {
+                        let opsi = mul_vec(om, &psi);
+                        for (h, d) in hpsi.iter_mut().zip(opsi) {
+                            *h += lam * d;
+                        }
+                    }
+                }
+                let bar = exp_t(&core_links, &t, -1.0, &hpsi);
+                let res = Col::from_fn(strings.len(), |i| bar[strings[i].row]);
+                let max_r = (0..strings.len()).map(|i| res[i].abs()).fold(0.0_f64, f64::max);
+                if max_r < 1e-15 {
+                    return (t, bar[core_ref]);
+                }
+                let step = lu.solve_vec(&res).unwrap();
+                for i in 0..t.len() {
+                    t[i] -= step[i];
+                }
+            }
+            panic!("determinant CCSD failed to converge at lambda={lam:e}");
+        };
+    let t_zero_init = vec![0.0; strings.len()];
+    let lu0 = LuFactor::new(&core_jacobian(&t_zero_init));
+    let (t0, e0) = solve_core_ccsd(None, 0.0, &t_zero_init, &lu0);
+    close(e0, cc.e_corr_core_au, 1e-12, "determinant CCSD ground correlation energy");
+    let jac0 = core_jacobian(&t0);
+    let lu_jac0 = LuFactor::new(&jac0);
+
+    // Solve spherical DEA sectors `0e` and `1o`.
+    let s0e = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let s1o = s0e.with_symmetry(1, 1).unwrap();
+    let r0 = s0e.solve(1, 1e-13).unwrap();
+    let r1 = s1o.solve(2, 1e-13).unwrap();
+
+    // 1. Exact finite-field `H + lambda * O` check on `1o` (`M = 1`) for HFS-M1 (`K=1`) and HFS-E2 (`K=2`)!
+    //    - On `r1[1]` (`2s2p ^1P_1`, isolated from neighboring M=1 states by ~0.08 Ha): check full
+    //      eigenvalue finite difference `dE/dlambda`.
+    //    - On `r1[0]` (`2s2p ^3P_1`, huge 1s spin-contact core polarization, split from `^3P_2` by
+    //      only ~1e-5 Ha): check exact finite-field Hellmann-Feynman `<L_0 | dHbar/dlambda | R_0>`.
+    let dea_o1_all = electron_determinants(&cs, &o, n_elec, 2, Some(1), u32::MAX);
+    let dea_o1_p: Vec<usize> = dea_o1_all
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &d)| ((o.reference & !d).count_ones() <= 1).then_some(i))
+        .collect();
+    let dea_o1_p_dets: Vec<u32> = dea_o1_p.iter().map(|&i| dea_o1_all[i]).collect();
+    let dea_o1_links = build_links(&dea_o1_all);
+    let h_dea_o1 = normal_hamiltonian(&cs, &o, &dea_o1_all);
+    let u1o = dea_columns_at(&o, &dea_o1_p_dets, &s1o, 2);
+    let r_det0 = mul_vec(&u1o, &r1[0].right);
+    let l_det0 = mul_vec(&u1o, &r1[0].left);
+    let r_det1 = mul_vec(&u1o, &r1[1].right);
+    let l_det1 = mul_vec(&u1o, &r1[1].left);
+
+    let dea_hbar_p_at = |o_core: &Mat<f64>, o_dea: &Mat<f64>, lam: f64| -> Mat<f64> {
+        let (t_lam, e_lam) = solve_core_ccsd(Some(o_core), lam, &t0, &lu_jac0);
+        let np = dea_o1_p.len();
+        let mut hbar_p = Mat::zeros(np, np);
+        for (c, &gc) in dea_o1_p.iter().enumerate() {
+            let mut e_vec = vec![0.0; dea_o1_all.len()];
+            e_vec[gc] = 1.0;
+            let psi = exp_t(&dea_o1_links, &t_lam, 1.0, &e_vec);
+            let mut hpsi = mul_vec(&h_dea_o1, &psi);
+            if lam != 0.0 {
+                let opsi = mul_vec(o_dea, &psi);
+                for (h, d) in hpsi.iter_mut().zip(opsi) {
+                    *h += lam * d;
+                }
+            }
+            let bar = exp_t(&dea_o1_links, &t_lam, -1.0, &hpsi);
+            for (r, &gr) in dea_o1_p.iter().enumerate() {
+                hbar_p[(r, c)] = bar[gr] - if r == c { e_lam } else { 0.0 };
+            }
+        }
+        hbar_p
+    };
+    let track_isolated_eig = |hbar_p: &Mat<f64>, e_ref: f64, l0: &[f64], r0: &[f64]| -> f64 {
+        let np = hbar_p.nrows();
+        let mut r_vec = r0.to_vec();
+        let mut omega = e_ref;
+        let shift = e_ref - 1e-6;
+        let mut shifted = hbar_p.clone();
+        for i in 0..np {
+            shifted[(i, i)] -= shift;
+        }
+        let lu = LuFactor::new(&shifted);
+        for _ in 0..20 {
+            let rhs = Col::from_fn(np, |i| r_vec[i]);
+            let nxt = lu.solve_vec(&rhs).unwrap();
+            let nrm: f64 = (0..np).map(|i| nxt[i] * nxt[i]).sum::<f64>().sqrt();
+            for i in 0..np {
+                r_vec[i] = nxt[i] / nrm;
+            }
+            let hr = mul_vec(hbar_p, &r_vec);
+            let next_w = inner(l0, &hr) / inner(l0, &r_vec);
+            if (next_w - omega).abs() < 1e-15 {
+                omega = next_w;
+                break;
+            }
+            omega = next_w;
+        }
+        omega
+    };
+
+    let hfs_m1_red = reduced_m1_matrix(&df, &cs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let hfs_e2_red = reduced_e2_hfs_matrix(
+        &df,
+        &cs,
+        UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
+    );
+    let m1_red = reduced_magnetic_dipole_matrix(&df, &cs);
+
+    let mut ws10 = DeaCoreFieldWorkspace::new(&s1o, 1, 0, 1e-13).unwrap();
+    let mut ws20 = DeaCoreFieldWorkspace::new(&s1o, 2, 0, 1e-13).unwrap();
+
+    for (label, rank, red, ws, min_shift) in [
+        ("HFS-M1", 1usize, &hfs_m1_red, &mut ws10, 1e-6_f64),
+        ("HFS-E2", 2usize, &hfs_e2_red, &mut ws20, 1e-9_f64),
+    ] {
+        let op_terms = rank_tensor(&cs, &o, rank, red);
+        let o_core = bare_matrix(&core_dets, &core_dets, &op_terms, 0.0);
+        let o_dea = bare_matrix(&dea_o1_all, &dea_o1_all, &op_terms, 0.0);
+        let op_scale = red.iter().map(|v| v.abs()).fold(0.0_f64, f64::max).max(1.0);
+        let h = 1e-5 / op_scale;
+        let hp_p1 = dea_hbar_p_at(&o_core, &o_dea, h);
+        let hp_m1 = dea_hbar_p_at(&o_core, &o_dea, -h);
+        let hp_p2 = dea_hbar_p_at(&o_core, &o_dea, 2.0 * h);
+        let hp_m2 = dea_hbar_p_at(&o_core, &o_dea, -2.0 * h);
+
+        // (a) Isolated `r1[1]` (`2s2p ^1P_1`): exact eigenvalue derivative `dE/dlambda`!
+        let d1_e = (track_isolated_eig(&hp_p1, r1[1].energy, &l_det1, &r_det1)
+            - track_isolated_eig(&hp_m1, r1[1].energy, &l_det1, &r_det1))
+            / (2.0 * h);
+        let d2_e = (track_isolated_eig(&hp_p2, r1[1].energy, &l_det1, &r_det1)
+            - track_isolated_eig(&hp_m2, r1[1].energy, &l_det1, &r_det1))
+            / (4.0 * h);
+        let fd_eig1 = (4.0 * d1_e - d2_e) / 3.0;
+
+        // (b) `r1[0]` (`2s2p ^3P_1`): exact finite-field Hellmann-Feynman `<L_0 | dHbar/dlambda | R_0>`!
+        let exp_h = |mat: &Mat<f64>| inner(&l_det0, &mul_vec(mat, &r_det0));
+        let d1_h = (exp_h(&hp_p1) - exp_h(&hp_m1)) / (2.0 * h);
+        let d2_h = (exp_h(&hp_p2) - exp_h(&hp_m2)) / (4.0 * h);
+        let fd_hf0 = (4.0 * d1_h - d2_h) / 3.0;
+
+        let dressed = DressedDeaOperator::for_sector(&s1o, rank, 0, red).unwrap();
+        let resp = ws.solve_static(red).unwrap();
+        let we = wigner3j(1.0, rank as f64, 1.0, -1.0, 0.0, 1.0);
+
+        let (fixed0, relaxed0) =
+            resp.evaluate_between(&s1o, &s1o, &dressed, &r1[0], &r1[0]).unwrap();
+        let (fixed1, relaxed1) =
+            resp.evaluate_between(&s1o, &s1o, &dressed, &r1[1], &r1[1]).unwrap();
+        let shift0 = we * (relaxed0 - fixed0);
+        let shift1 = we * (relaxed1 - fixed1);
+        assert!(
+            shift0.abs().max(shift1.abs()) > min_shift,
+            "{label}: expected nonzero core-field polarization shift, got ({shift0:.3e}, {shift1:.3e})"
+        );
+        close(
+            we * relaxed0,
+            fd_hf0,
+            1e-7 * op_scale.max(1.0),
+            &format!("DEA finite-field Hellmann-Feynman {label} (3P1)"),
+        );
+        close(
+            we * relaxed1,
+            fd_eig1,
+            1e-7 * op_scale.max(1.0),
+            &format!("DEA finite-field eigenvalue dE/dlambda {label} (1P1)"),
+        );
+    }
+
+    // 2. Verify frequency-shifted odd-parity `E1` (`rank = 1, odd`, `0e <- 1o` and `1o <- 0e`)
+    //    matches exact determinant `<L_bra | [Hbar, X(omega)] - omega X(omega) | R_ket> / we`!
+    let dea_m0_all = electron_determinants(&cs, &o, n_elec, 0, None, u32::MAX);
+    let dea_m0_links = build_links(&dea_m0_all);
+    let h_dea_m0 = normal_hamiltonian(&cs, &o, &dea_m0_all);
+    let mut hbar_m0 = Mat::zeros(dea_m0_all.len(), dea_m0_all.len());
+    for c in 0..dea_m0_all.len() {
+        let mut e_vec = vec![0.0; dea_m0_all.len()];
+        e_vec[c] = 1.0;
+        let bar = exp_t(
+            &dea_m0_links,
+            &t0,
+            -1.0,
+            &mul_vec(&h_dea_m0, &exp_t(&dea_m0_links, &t0, 1.0, &e_vec)),
+        );
+        for r in 0..dea_m0_all.len() {
+            hbar_m0[(r, c)] = bar[r] - if r == c { e0 } else { 0.0 };
+        }
+    }
+    let e1_terms = dipole(&cs, &o);
+    let o_e1_core = bare_matrix(&core_dets, &core_dets, &e1_terms, 0.0);
+    let obar_e1_ref = exp_t(
+        &core_links,
+        &t0,
+        -1.0,
+        &mul_vec(&o_e1_core, &exp_t(&core_links, &t0, 1.0, &ref_ket)),
+    );
+    let u0e_m0 = dea_columns_at(&o, &dea_m0_all, &s0e, 0);
+    let u1o_m0 = dea_columns_at(&o, &dea_m0_all, &s1o, 0);
+    let mut ws11 = DeaCoreFieldWorkspace::new(&s0e, 1, 1, 1e-13).unwrap();
+    let e1_drive = ws11.core_drive(&cs.z_e1).unwrap();
+    for (label, bra, ket, b_root, k_root, ub, uk) in [
+        ("E1 0e<-1o", &s0e, &s1o, &r0[0], &r1[1], &u0e_m0, &u1o_m0),
+        ("E1 1o<-0e", &s1o, &s0e, &r1[1], &r0[0], &u1o_m0, &u0e_m0),
+    ] {
+        let omega = b_root.energy - k_root.energy;
+        let mut jac_w = jac0.clone();
+        for i in 0..strings.len() {
+            jac_w[(i, i)] -= omega;
+        }
+        let rhs_w = Col::from_fn(strings.len(), |i| -obar_e1_ref[strings[i].row]);
+        let x_w = lu_solve_vec(&jac_w, &rhs_w).unwrap();
+        let l_f = mul_vec(ub, &b_root.left);
+        let r_f = mul_vec(uk, &k_root.right);
+        let apply_x = |vec: &[f64]| -> Vec<f64> {
+            let mut out = vec![0.0; vec.len()];
+            for (lks, &xv) in dea_m0_links.iter().zip(x_w.iter()) {
+                if xv == 0.0 {
+                    continue;
+                }
+                for &(i, j, s) in lks {
+                    out[i] += xv * s * vec[j];
+                }
+            }
+            out
+        };
+        let xr = apply_x(&r_f);
+        let hr = mul_vec(&hbar_m0, &r_f);
+        let x_hr = apply_x(&hr);
+        let h_xr = mul_vec(&hbar_m0, &xr);
+        let comm: f64 = (0..l_f.len()).map(|i| l_f[i] * (h_xr[i] - x_hr[i] - omega * xr[i])).sum();
+        let jb = bra.j_tot as f64;
+        let jk = ket.j_tot as f64;
+        let we = (-1.0_f64).powi(bra.j_tot as i32) * wigner3j(jb, 1.0, jk, 0.0, 0.0, 0.0);
+        let want = comm / we;
+        let resp = ws11.solve_shifted_from_drive(&e1_drive, omega).unwrap();
+        let got = resp.relaxation_between(bra, ket, b_root, k_root).unwrap();
+        close(got, want, 1e-11, &format!("DEA on-shell {label} core-field relaxation"));
+    }
+
+    // 3. Verify `relaxed_moments_batch_with_tol` matches `evaluate_between` before & after `release_action_plans`.
+    let (m1_batch, e2_batch) = s1o
+        .relaxed_moments_batch_with_tol(
+            &[(&s1o, &r1[0])],
+            &[&m1_red, &hfs_m1_red],
+            &[&hfs_e2_red],
+            1e-13,
+        )
+        .unwrap();
+    let op_m1 = s1o.dress_operator(1, 0, &m1_red).unwrap();
+    let (_, want_m1) = ws10
+        .solve_static(&m1_red)
+        .unwrap()
+        .evaluate_between(&s1o, &s1o, &op_m1, &r1[0], &r1[0])
+        .unwrap();
+    close(m1_batch[0][0], want_m1, 1e-12, "DEA batch relaxed M1 vs workspace");
+    let mut s1o_slim = s0e.with_symmetry(1, 1).unwrap();
+    s1o_slim.release_action_plans();
+    let (m1_slim, e2_slim) = s1o_slim
+        .relaxed_moments_batch_with_tol(
+            &[(&s1o_slim, &r1[0])],
+            &[&m1_red, &hfs_m1_red],
+            &[&hfs_e2_red],
+            1e-13,
+        )
+        .unwrap();
+    close(m1_slim[0][0], m1_batch[0][0], 1e-13, "DEA batch M1 after release_action_plans");
+    close(m1_slim[1][0], m1_batch[1][0], 1e-13, "DEA batch HFS-M1 after release_action_plans");
+    close(e2_slim[0][0], e2_batch[0][0], 1e-13, "DEA batch HFS-E2 after release_action_plans");
+
+    // 4. Reject off-shell shifts and mismatched tensor ranks cleanly.
+    let resp_m1_static = ws10.solve_static(&m1_red).unwrap();
+    let resp_e2_static = ws20.solve_static(&hfs_e2_red).unwrap();
+    let op_e2 = s1o.dress_operator(2, 0, &hfs_e2_red).unwrap();
+    let resp_e1_offshell = ws11.solve_shifted_from_drive(&e1_drive, 0.0).unwrap();
+    assert!(
+        resp_e1_offshell.relaxation_between(&s0e, &s1o, &r0[0], &r1[1]).is_err(),
+        "off-shell E1 shift=0 must be rejected when E_bra != E_ket"
+    );
+    assert!(
+        resp_e2_static.evaluate_between(&s1o, &s1o, &op_m1, &r1[0], &r1[0]).is_err(),
+        "rank-1 operator paired with rank-2 response must be rejected"
+    );
+    assert!(
+        s1o.evaluate_relaxed_root_moments(&r1[0], &[], &[(&op_m1, &resp_e2_static)], &[]).is_err(),
+        "rank-2 response inside rank1_relaxed slot must be rejected"
+    );
+    assert!(
+        s1o.evaluate_relaxed_root_moments(&r1[0], &[], &[], &[(&op_e2, &resp_m1_static)]).is_err(),
+        "rank-1 response inside rank2_relaxed slot must be rejected"
+    );
+}
+
+#[test]
+fn test_dea_4p2h_core_field_relaxation_helpers_and_ward_identity_on_be() {
+    use crate::dcb::cc::dea::{DeaCoreFieldWorkspace, DeaHamiltonian};
+
+    let mut radial = DcbConfig::coulomb_only(4, Some(9), 2);
+    radial.n_spans = 12;
+    radial.r_max = 22.0;
+    radial.l_max = 1;
+    let df = DiracFockAtom::solve(radial);
+    assert!(df.scf_converged);
+    let cfg = LccsdConfig {
+        breit_mode: Default::default(),
+        l_max: 1,
+        n_virt_per_kappa: 2,
+        k_max: 2,
+        kernel_rank_tol: 1e-13,
+        max_iters: 160,
+        tol: 5e-15,
+        mixing: 0.55,
+        ..Default::default()
+    };
+    let cs = CoulombSpace::build(&df, &cfg);
+    let cc = solve_ccsd_core(&cs, &cfg);
+    assert!(cc.core.final_residual <= cfg.tol);
+
+    let mut s0e = DeaHamiltonian::new(&cs, &cc, 0, 0).unwrap();
+    let e_ion = s0e.first_ionization_threshold().unwrap();
+    s0e.enable_ip_hole_self_energy(e_ion).unwrap();
+    let mut s1o = s0e.with_symmetry(1, 1).unwrap();
+    s1o.attach_ip_hole_self_energy_from(&s0e, e_ion).unwrap();
+    let r1_right = s1o.solve_right(2, 1e-8).unwrap();
+    let sc_roots = s1o.solve_roots_consistent(&[0, 1], &r1_right, 1e-12).unwrap();
+
+    // Exact rotational Ward identity: for O = J, fixed/sqrt(6) == 1 and core relaxation == 0.
+    let n_orb = cs.orbs.len();
+    let mut j_red = vec![0.0; n_orb * n_orb];
+    for (p, orb) in cs.orbs.iter().enumerate() {
+        j_red[p * n_orb + p] = (orb.j * (orb.j + 1.0) * (2.0 * orb.j + 1.0)).sqrt();
+    }
+    let op_j = s1o.dress_operator(1, 0, &j_red).unwrap();
+    let mut ws10 = DeaCoreFieldWorkspace::new(&s1o, 1, 0, 1e-13).unwrap();
+    let resp_j = ws10.solve_static(&j_red).unwrap();
+    let (j_fixed, j_relaxed) =
+        resp_j.evaluate_between(&s1o, &s1o, &op_j, &sc_roots[0], &sc_roots[0]).unwrap();
+    let j1_norm = 6.0_f64.sqrt();
+    close(j_fixed / j1_norm, 1.0, 1e-12, "DEA(4p2h) Ward identity O=J fixed");
+    close(j_relaxed - j_fixed, 0.0, 1e-12, "DEA(4p2h) Ward identity O=J core relaxation");
+
+    // Verify `relaxed_moments_batch_with_tol` works before and after `release_action_plans()`.
+    let m1_red = reduced_magnetic_dipole_matrix(&df, &cs);
+    let hfs_m1_red = reduced_m1_matrix(&df, &cs, UniformBall::from_nuclear_model(&df.cfg.nuclear));
+    let hfs_e2_red = reduced_e2_hfs_matrix(
+        &df,
+        &cs,
+        UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear),
+    );
+    let (m1_before, e2_before) = s1o
+        .relaxed_moments_batch_with_tol(
+            &[(&s1o, &sc_roots[0]), (&s1o, &sc_roots[1])],
+            &[&m1_red, &hfs_m1_red],
+            &[&hfs_e2_red],
+            1e-12,
+        )
+        .unwrap();
+    s1o.release_action_plans();
+    let (m1_after, e2_after) = s1o
+        .relaxed_moments_batch_with_tol(
+            &[(&s1o, &sc_roots[0]), (&s1o, &sc_roots[1])],
+            &[&m1_red, &hfs_m1_red],
+            &[&hfs_e2_red],
+            1e-12,
+        )
+        .unwrap();
+    for si in 0..2 {
+        close(m1_after[0][si], m1_before[0][si], 1e-13, "DEA(4p2h) M1 after release_action_plans");
+        close(
+            m1_after[1][si],
+            m1_before[1][si],
+            1e-13,
+            "DEA(4p2h) HFS-M1 after release_action_plans",
+        );
+        close(
+            e2_after[0][si],
+            e2_before[0][si],
+            1e-13,
+            "DEA(4p2h) HFS-E2 after release_action_plans",
+        );
+    }
+    let op_hfs_m1 = s1o.dress_operator(1, 0, &hfs_m1_red).unwrap();
+    let (hfs_m1_fixed, hfs_m1_rel) = ws10
+        .solve_static(&hfs_m1_red)
+        .unwrap()
+        .evaluate_between(&s1o, &s1o, &op_hfs_m1, &sc_roots[0], &sc_roots[0])
+        .unwrap();
+    close(m1_after[1][0], hfs_m1_rel, 1e-12, "DEA(4p2h) batch HFS-M1 vs workspace");
+    assert!(
+        (hfs_m1_rel - hfs_m1_fixed).abs() > 1e-6,
+        "expected nonzero DEA(4p2h) HFS-M1 core-field polarization shift"
+    );
+
+    // Mismatched IP hole self-energy contexts (pure IP-CCSD vs IP-CCSD+triples) must be rejected.
+    let mut s1o_ccsd = DeaHamiltonian::new(&cs, &cc, 1, 1).unwrap();
+    s1o_ccsd.enable_ip_ccsd_hole_self_energy(e_ion).unwrap();
+    let op_hfs_ccsd = s1o_ccsd.dress_operator(1, 0, &hfs_m1_red).unwrap();
+    assert!(
+        resp_j.evaluate_between(&s1o, &s1o, &op_hfs_ccsd, &sc_roots[0], &sc_roots[0]).is_err(),
+        "DEA(4p2h) must reject operator dressed with incompatible IP hole tables"
+    );
+    assert!(
+        s1o.relaxed_moments_batch_with_tol(
+            &[(&s1o, &sc_roots[0]), (&s1o_ccsd, &sc_roots[0])],
+            &[&hfs_m1_red],
+            &[],
+            1e-12,
+        )
+        .is_err(),
+        "DEA(4p2h) batch must reject sectors with incompatible IP hole self-energy contexts"
+    );
+}

@@ -25,10 +25,10 @@ N = 106, median r = 2.55244, within 1: 36 (34.0%), within 3: 54 (50.9%), within 
 | fr208.hyperfine_constant.7s_2s1_2.a.voss2015 | 6653.7 MHz | 0.400000 | 6630.25 | -23.4484 | 58.6210 | fail |  |  |
 | fr209.hyperfine_constant.7d_2d5_2.a.agustsson2017 | -21 MHz | 1.00000 | -16.6838 | 4.31621 | 4.31621 | fail |  |  |
 | fr209.hyperfine_constant.7d_2d5_2.b.agustsson2017 | -81 MHz | 22.0000 | -9.53223 | 71.4678 | 3.24853 | fail |  |  |
-| fr209.hyperfine_constant.7p_2p1_2.a.collister2014 | 1127.7 MHz | 0.100000 | 1115.04 | -12.6557 | 126.557 | fail |  |  |
-| fr209.hyperfine_constant.7p_2p1_2.a.grossman1999 | 1127.9 MHz | 0.200000 | 1115.04 | -12.8557 | 64.2783 | fail |  |  |
-| fr209.hyperfine_constant.7p_2p1_2.a.zhang2015 | 1127.67 MHz | 0.110000 | 1115.04 | -12.6257 | 114.779 | fail |  |  |
-| fr209.hyperfine_constant.7p_2p3_2.a.coc1985 | 93.3 MHz | 0.500000 | 93.6185 | 0.318494 | 0.636988 | pass |  |  |
+| fr209.hyperfine_constant.7p_2p1_2.a.collister2014 | 1127.7 MHz | 0.100000 | 1115.04 | -12.6556 | 126.556 | fail |  |  |
+| fr209.hyperfine_constant.7p_2p1_2.a.grossman1999 | 1127.9 MHz | 0.200000 | 1115.04 | -12.8556 | 64.2782 | fail |  |  |
+| fr209.hyperfine_constant.7p_2p1_2.a.zhang2015 | 1127.67 MHz | 0.110000 | 1115.04 | -12.6256 | 114.779 | fail |  |  |
+| fr209.hyperfine_constant.7p_2p3_2.a.coc1985 | 93.3 MHz | 0.500000 | 93.6185 | 0.318494 | 0.636989 | pass |  |  |
 | fr209.hyperfine_constant.7p_2p3_2.a.liberman1980 | 93.1 MHz | 0.600000 | 93.6185 | 0.518494 | 0.864157 | pass |  |  |
 | fr209.hyperfine_constant.7p_2p3_2.b.coc1985 | -62 MHz | 5.00000 | -64.8105 | -2.81045 | 0.562090 | pass |  |  |
 | fr209.hyperfine_constant.7p_2p3_2.b.liberman1980 | -61 MHz | 5.80000 | -64.8105 | -3.81045 | 0.656974 | pass |  |  |
@@ -46,18 +46,18 @@ N = 106, median r = 2.55244, within 1: 36 (34.0%), within 3: 54 (50.9%), within 
 | fr210.hyperfine_constant.7p_2p3_2.b.liberman1980 | 47.6 MHz | 2.20000 | 52.4124 | 4.81240 | 2.18746 | pass |  |  |
 | fr210.hyperfine_constant.7s_2s1_2.a.coc1985 | 7195.1 MHz | 0.400000 | 7191.97 | -3.13391 | 7.83478 | fail |  |  |
 | fr210.hyperfine_constant.7s_2s1_2.a.liberman1980 | 7182.4 MHz | 8.10000 | 7191.97 | 9.56609 | 1.18100 | pass |  |  |
-| fr210.hyperfine_constant.8s_2s1_2.a.simsarian1999 | 1577.8 MHz | 1.10000 | 1577.69 | -0.112275 | 0.102069 | pass |  |  |
+| fr210.hyperfine_constant.8s_2s1_2.a.simsarian1999 | 1577.8 MHz | 1.10000 | 1577.69 | -0.112274 | 0.102068 | pass |  |  |
 | fr210.hyperfine_constant.9s_2s1_2.a.gomez2008 | 622.25 MHz | 0.360000 | 616.973 | -5.27731 | 14.6592 | fail |  |  |
 | fr210.hyperfine_constant.9s_2s1_2.a.gomez2008.table1 | 622.32 MHz | 0.300000 | 616.973 | -5.34731 | 17.8244 | fail |  |  |
 | fr211.hyperfine_constant.7p_2p1_2.a.collister2014 | 1142.1 MHz | 0.100000 | 1126.26 | -15.8379 | 158.379 | fail |  |  |
-| fr211.hyperfine_constant.7p_2p1_2.a.grossman1999 | 1142.1 MHz | 0.200000 | 1126.26 | -15.8379 | 79.1897 | fail |  |  |
-| fr211.hyperfine_constant.7p_2p3_2.a.coc1985 | 94.9 MHz | 0.300000 | 94.5674 | -0.332649 | 1.10883 | pass |  |  |
-| fr211.hyperfine_constant.7p_2p3_2.a.liberman1980 | 94.7 MHz | 0.200000 | 94.5674 | -0.132649 | 0.663243 | pass |  |  |
+| fr211.hyperfine_constant.7p_2p1_2.a.grossman1999 | 1142.1 MHz | 0.200000 | 1126.26 | -15.8379 | 79.1896 | fail |  |  |
+| fr211.hyperfine_constant.7p_2p3_2.a.coc1985 | 94.9 MHz | 0.300000 | 94.5674 | -0.332648 | 1.10883 | pass |  |  |
+| fr211.hyperfine_constant.7p_2p3_2.a.liberman1980 | 94.7 MHz | 0.200000 | 94.5674 | -0.132648 | 0.663242 | pass |  |  |
 | fr211.hyperfine_constant.7p_2p3_2.b.coc1985 | -51 MHz | 7.00000 | -52.3533 | -1.35333 | 0.193333 | pass |  |  |
 | fr211.hyperfine_constant.7p_2p3_2.b.liberman1980 | -55.3 MHz | 3.40000 | -52.3533 | 2.94667 | 0.866668 | pass |  |  |
 | fr211.hyperfine_constant.7s_2s1_2.a.coc1985 | 8713.9 MHz | 0.800000 | 8818.10 | 104.204 | 130.255 | fail |  |  |
 | fr211.hyperfine_constant.7s_2s1_2.a.liberman1980 | 8698.2 MHz | 10.5000 | 8818.10 | 119.904 | 11.4194 | fail |  |  |
-| fr211.hyperfine_constant.7s_2s1_2.a.lynch2014 | 8700 MHz | 60.0000 | 8818.10 | 118.104 | 1.96839 | pass |  |  |
+| fr211.hyperfine_constant.7s_2s1_2.a.lynch2014 | 8700 MHz | 60.0000 | 8818.10 | 118.104 | 1.96840 | pass |  |  |
 | fr212.hyperfine_constant.10s_2s1_2.a.arnold1990 | 401 MHz | 5.00000 | 388.276 | -12.7235 | 2.54471 | pass |  |  |
 | fr212.hyperfine_constant.11s_2s1_2.a.arnold1990 | 225 MHz | 3.00000 | 221.941 | -3.05946 | 1.01982 | pass |  |  |
 | fr212.hyperfine_constant.7p_2p1_2.a.coc1987 | 1189.1 MHz | 4.60000 | 1166.51 | -22.5875 | 4.91032 | fail |  |  |
@@ -94,30 +94,30 @@ N = 106, median r = 2.55244, within 1: 36 (34.0%), within 3: 54 (50.9%), within 
 | fr213.hyperfine_constant.7s_2s1_2.a.liberman1980 | 8744.9 MHz | 10.5000 | 8859.90 | 115.000 | 10.9524 | fail |  |  |
 | fr213.hyperfine_constant.8p_2p3_2.a.duong1987 | 31.6 MHz | 0.100000 | 31.8560 | 0.256016 | 2.56016 | pass |  |  |
 | fr213.hyperfine_constant.8p_2p3_2.b.duong1987 | -7 MHz | 2.50000 | -11.6736 | -4.67356 | 1.86942 | pass |  |  |
-| fr221.hyperfine_constant.7p_2p1_2.a.coc1987 | 808 MHz | 12.0000 | 804.192 | -3.80832 | 0.317360 | pass |  |  |
-| fr221.hyperfine_constant.7p_2p1_2.a.collister2014 | 811.5 MHz | 0.200000 | 804.192 | -7.30832 | 36.5416 | fail |  |  |
-| fr221.hyperfine_constant.7p_2p1_2.a.lu1997 | 811 MHz | 1.30000 | 804.192 | -6.80832 | 5.23717 | fail |  |  |
-| fr221.hyperfine_constant.7p_2p1_2.a.zhang2015 | 810.3 MHz | 1.80000 | 804.192 | -6.10832 | 3.39351 | fail |  |  |
+| fr221.hyperfine_constant.7p_2p1_2.a.coc1987 | 808 MHz | 12.0000 | 804.192 | -3.80833 | 0.317361 | pass |  |  |
+| fr221.hyperfine_constant.7p_2p1_2.a.collister2014 | 811.5 MHz | 0.200000 | 804.192 | -7.30833 | 36.5416 | fail |  |  |
+| fr221.hyperfine_constant.7p_2p1_2.a.lu1997 | 811 MHz | 1.30000 | 804.192 | -6.80833 | 5.23717 | fail |  |  |
+| fr221.hyperfine_constant.7p_2p1_2.a.zhang2015 | 810.3 MHz | 1.80000 | 804.192 | -6.10833 | 3.39351 | fail |  |  |
 | fr221.hyperfine_constant.7p_2p3_2.a.coc1985 | 65.5 MHz | 0.600000 | 67.3897 | 1.88973 | 3.14955 | fail |  |  |
 | fr221.hyperfine_constant.7p_2p3_2.a.coc1987 | 65.4 MHz | 2.90000 | 67.3897 | 1.98973 | 0.686113 | pass |  |  |
 | fr221.hyperfine_constant.7p_2p3_2.a.lu1997 | 66.5 MHz | 0.900000 | 67.3897 | 0.889728 | 0.988586 | pass |  |  |
 | fr221.hyperfine_constant.7p_2p3_2.b.coc1985 | -264 MHz | 3.00000 | -254.351 | 9.64879 | 3.21626 | fail |  |  |
 | fr221.hyperfine_constant.7p_2p3_2.b.coc1987 | -259 MHz | 16.0000 | -254.351 | 4.64879 | 0.290550 | pass |  |  |
 | fr221.hyperfine_constant.7p_2p3_2.b.lu1997 | -260 MHz | 48.0000 | -254.351 | 5.64879 | 0.117683 | pass |  |  |
-| fr221.hyperfine_constant.7s_2s1_2.a.andreev1986 | 6100 MHz | 200.000 | 6336.69 | 236.685 | 1.18343 | pass |  |  |
-| fr221.hyperfine_constant.7s_2s1_2.a.coc1985 | 6204.6 MHz | 0.800000 | 6336.69 | 132.085 | 165.106 | fail |  |  |
-| fr221.hyperfine_constant.7s_2s1_2.a.coc1987 | 6205.6 MHz | 1.70000 | 6336.69 | 131.085 | 77.1088 | fail |  |  |
-| fr221.hyperfine_constant.7s_2s1_2.a.degroote2015 | 6209 MHz | 1.00000 | 6336.69 | 127.685 | 127.685 | fail |  |  |
-| fr221.hyperfine_constant.7s_2s1_2.a.duong1987 | 6209.9 MHz | 1.00000 | 6336.69 | 126.785 | 126.785 | fail |  |  |
-| fr221.hyperfine_constant.7s_2s1_2.a.lassegues2026 | 6200 MHz | 16.0000 | 6336.69 | 136.685 | 8.54281 | fail |  |  |
-| fr221.hyperfine_constant.7s_2s1_2.a.lynch2014 | 6200 MHz | 30.0000 | 6336.69 | 136.685 | 4.55617 | fail |  |  |
+| fr221.hyperfine_constant.7s_2s1_2.a.andreev1986 | 6100 MHz | 200.000 | 6336.68 | 236.685 | 1.18342 | pass |  |  |
+| fr221.hyperfine_constant.7s_2s1_2.a.coc1985 | 6204.6 MHz | 0.800000 | 6336.68 | 132.085 | 165.106 | fail |  |  |
+| fr221.hyperfine_constant.7s_2s1_2.a.coc1987 | 6205.6 MHz | 1.70000 | 6336.68 | 131.085 | 77.1088 | fail |  |  |
+| fr221.hyperfine_constant.7s_2s1_2.a.degroote2015 | 6209 MHz | 1.00000 | 6336.68 | 127.685 | 127.685 | fail |  |  |
+| fr221.hyperfine_constant.7s_2s1_2.a.duong1987 | 6209.9 MHz | 1.00000 | 6336.68 | 126.785 | 126.785 | fail |  |  |
+| fr221.hyperfine_constant.7s_2s1_2.a.lassegues2026 | 6200 MHz | 16.0000 | 6336.68 | 136.685 | 8.54281 | fail |  |  |
+| fr221.hyperfine_constant.7s_2s1_2.a.lynch2014 | 6200 MHz | 30.0000 | 6336.68 | 136.685 | 4.55616 | fail |  |  |
 | fr221.hyperfine_constant.8p_2p3_2.a.degroote2015 | 22.3 MHz | 0.500000 | 22.5886 | 0.288571 | 0.577142 | pass |  |  |
 | fr221.hyperfine_constant.8p_2p3_2.a.duong1987 | 22.4 MHz | 0.100000 | 22.5886 | 0.188571 | 1.88571 | pass |  |  |
-| fr221.hyperfine_constant.8p_2p3_2.b.degroote2015 | -87 MHz | 2.00000 | -86.3029 | 0.697085 | 0.348543 | pass |  |  |
+| fr221.hyperfine_constant.8p_2p3_2.b.degroote2015 | -87 MHz | 2.00000 | -86.3029 | 0.697085 | 0.348542 | pass |  |  |
 | fr221.hyperfine_constant.8p_2p3_2.b.duong1987 | -85.7 MHz | 0.800000 | -86.3029 | -0.602915 | 0.753644 | pass |  |  |
 | fr223.hyperfine_constant.7p_2p3_2.a.coc1985 | 83.3 MHz | 0.900000 | 82.8213 | -0.478710 | 0.531900 | pass |  |  |
 | fr223.hyperfine_constant.7p_2p3_2.b.coc1985 | 308 MHz | 3.00000 | 294.679 | -13.3209 | 4.44031 | fail |  |  |
-| fr223.hyperfine_constant.7s_2s1_2.a.coc1985 | 7654 MHz | 2.00000 | 7668.06 | 14.0569 | 7.02843 | fail |  |  |
+| fr223.hyperfine_constant.7s_2s1_2.a.coc1985 | 7654 MHz | 2.00000 | 7668.06 | 14.0571 | 7.02853 | fail |  |  |
 
 ## hyperfine_splitting
 
@@ -129,7 +129,7 @@ N = 2, median r = 7.40849, within 1: 1, within 3: 1, within 10: 1.
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
-| fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999 | 10256 MHz | 7.00000 | 10255.0 | -1.02979 | 0.147113 | pass |  |  |
+| fr210.hyperfine_splitting.8s_2s1_2.f11_2-f13_2.simsarian1999 | 10256 MHz | 7.00000 | 10255.0 | -1.02978 | 0.147112 | pass |  |  |
 | fr210.hyperfine_splitting.9s_2s1_2.gomez2008 | 4044.65 MHz | 2.34000 | 4010.32 | -34.3275 | 14.6699 | fail |  |  |
 
 ## isotope_shift
@@ -153,10 +153,10 @@ N = 16, median r = 2.07985, within 1: 6 (37.5%), within 3: 10 (62.5%), within 10
 | fr212.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014 | 22437 MHz | 4.00000 | 22440.2 | 3.17026 | 0.792564 | pass |  |  |
 | fr213.isotope_shift.7s_2s1_2-7p_2p1_2.collister2014 | 20869 MHz | 7.00000 | 20888.9 | 19.9039 | 2.84342 | pass |  |  |
 | fr213.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007 | -1641 MHz | 0.200000 | -1661.87 | -20.8749 | 104.374 | fail |  |  |
-| fr213.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007 | -1615 MHz | 0.300000 | -1430.44 | 184.560 | 615.201 | fail |  |  |
+| fr213.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007 | -1615 MHz | 0.300000 | -1453.01 | 161.985 | 539.951 | fail |  |  |
 | fr221.isotope_shift.7s_2s1_2-7p_2p1_2.sansonetti2007 | -22452 MHz | 1.00000 | -22440.2 | 11.8297 | 11.8297 | fail |  |  |
 | fr221.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007 | -23570 MHz | 0.200000 | -23483.1 | 86.9372 | 434.686 | fail |  |  |
-| fr221.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007 | -23298 MHz | 0.800000 | -20325.5 | 2972.54 | 3715.67 | fail |  |  |
+| fr221.isotope_shift.7s_2s1_2-8p_2p3_2.sansonetti2007 | -23298 MHz | 0.800000 | -20646.3 | 2651.70 | 3314.62 | fail |  |  |
 | fr223.isotope_shift.7s_2s1_2-7p_2p3_2.sansonetti2007 | -27922 MHz | 2.00000 | -27950.1 | -28.1035 | 14.0517 | fail |  |  |
 
 ## Coverage

@@ -83,14 +83,14 @@ N = 155, median r = 2.85250, within 1: 39 (25.2%), within 3: 78 (50.3%), within 
 | cs133.hyperfine_constant.11p_2p3_2.a.belin1974 | 1.6 MHz | 0.0150000 | 1.55470 | -0.0452987 | 3.01991 | fail |  |  |
 | cs133.hyperfine_constant.11s_2s1_2.a.aao2022_wawee | 39.15 MHz | 0.150000 | 39.3156 | 0.165607 | 1.10405 | pass |  |  |
 | cs133.hyperfine_constant.11s_2s1_2.a.he2012 | 38.81 MHz | 0.230000 | 39.3156 | 0.505607 | 2.19829 | pass |  |  |
-| cs133.hyperfine_constant.11s_2s1_2.a.otto2002 | 39.4 MHz | 1.70000 | 39.3156 | -0.0843928 | 0.0496428 | pass |  |  |
-| cs133.hyperfine_constant.11s_2s1_2.a.tsekeris1974 | 39.4 MHz | 0.200000 | 39.3156 | -0.0843928 | 0.421964 | pass |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.otto2002 | 39.4 MHz | 1.70000 | 39.3156 | -0.0843927 | 0.0496428 | pass |  |  |
+| cs133.hyperfine_constant.11s_2s1_2.a.tsekeris1974 | 39.4 MHz | 0.200000 | 39.3156 | -0.0843927 | 0.421964 | pass |  |  |
 | cs133.hyperfine_constant.12d_2d3_2.a.deech1977 | 0.75 MHz | 0.0200000 | 0.786340 | 0.0363398 | 1.81699 | pass |  |  |
 | cs133.hyperfine_constant.12d_2d3_2.a.svanberg1974 | 0.758 MHz | 0.0120000 | 0.786340 | 0.0283398 | 2.36165 | pass |  |  |
 | cs133.hyperfine_constant.12d_2d5_2.a.svanberg1974 | -0.19 MHz | 0.0500000 | -0.210000 | -0.0199999 | 0.399998 | pass |  |  |
 | cs133.hyperfine_constant.12p_2p3_2.a.belin1976a | 1.1 MHz | 0.0300000 | 1.06349 | -0.0365116 | 1.21705 | pass |  |  |
 | cs133.hyperfine_constant.12s_2s1_2.a.otto2002 | 26.4 MHz | 1.60000 | 26.2369 | -0.163088 | 0.101930 | pass |  |  |
-| cs133.hyperfine_constant.12s_2s1_2.a.quirk2022 | 26.318 MHz | 0.0150000 | 26.2369 | -0.0810883 | 5.40589 | fail |  |  |
+| cs133.hyperfine_constant.12s_2s1_2.a.quirk2022 | 26.318 MHz | 0.0150000 | 26.2369 | -0.0810883 | 5.40588 | fail |  |  |
 | cs133.hyperfine_constant.12s_2s1_2.a.tsekeris1975b | 26.31 MHz | 0.100000 | 26.2369 | -0.0730883 | 0.730883 | pass |  |  |
 | cs133.hyperfine_constant.5d_2d3_2.a.fredriksson1980 | 48.6 MHz | 0.200000 | 45.7052 | -2.89477 | 14.4738 | fail |  |  |
 | cs133.hyperfine_constant.5d_2d3_2.a.ryschka1981 | 48.8 MHz | 0.300000 | 45.7052 | -3.09477 | 10.3159 | fail |  |  |
@@ -182,7 +182,7 @@ N = 155, median r = 2.85250, within 1: 39 (25.2%), within 3: 78 (50.3%), within 
 | cs133.hyperfine_constant.7s_2s1_2.a.gilbert1983 | 545.9 MHz | 0.0900000 | 547.211 | 1.31140 | 14.5711 | fail |  |  |
 | cs133.hyperfine_constant.7s_2s1_2.a.he2020 | 545.87 MHz | 0.0100000 | 547.211 | 1.34140 | 134.140 | fail |  |  |
 | cs133.hyperfine_constant.7s_2s1_2.a.tian2019 | 545.9 MHz | 0.320000 | 547.211 | 1.31140 | 4.09811 | fail |  |  |
-| cs133.hyperfine_constant.7s_2s1_2.a.yang2016 | 545.818 MHz | 0.0160000 | 547.211 | 1.39340 | 87.0872 | fail |  |  |
+| cs133.hyperfine_constant.7s_2s1_2.a.yang2016 | 545.818 MHz | 0.0160000 | 547.211 | 1.39340 | 87.0873 | fail |  |  |
 | cs133.hyperfine_constant.8d_2d3_2.a.aiv1977 | 3.94 MHz | 0.0800000 | 4.02785 | 0.0878535 | 1.09817 | pass |  |  |
 | cs133.hyperfine_constant.8d_2d3_2.a.deech1977 | 3.92 MHz | 0.0700000 | 4.02785 | 0.107853 | 1.54076 | pass |  |  |
 | cs133.hyperfine_constant.8d_2d3_2.a.sagle1991 | 3.95 MHz | 0.0100000 | 4.02785 | 0.0778535 | 7.78535 | fail |  |  |
@@ -202,7 +202,7 @@ N = 155, median r = 2.85250, within 1: 39 (25.2%), within 3: 78 (50.3%), within 
 | cs133.hyperfine_constant.8p_2p3_2.b.bayram2014 | 0.14 MHz | 0.290000 | -0.0684716 | -0.208472 | 0.718868 | pass |  |  |
 | cs133.hyperfine_constant.8p_2p3_2.b.bucka1962 | -0.049 MHz | 0.0420000 | -0.0684716 | -0.0194716 | 0.463610 | pass |  |  |
 | cs133.hyperfine_constant.8p_2p3_2.b.faist1964 | -0.14 MHz | 0.0500000 | -0.0684716 | 0.0715284 | 1.43057 | pass |  |  |
-| cs133.hyperfine_constant.8s_2s1_2.a.aao2022_wa | 219.125 MHz | 0.00300000 | 217.668 | -1.45732 | 485.773 | fail |  |  |
+| cs133.hyperfine_constant.8s_2s1_2.a.aao2022_wa | 219.125 MHz | 0.00300000 | 217.668 | -1.45732 | 485.772 | fail |  |  |
 | cs133.hyperfine_constant.8s_2s1_2.a.bellini1997 | 205 MHz | 15.0000 | 217.668 | 12.6677 | 0.844512 | pass |  |  |
 | cs133.hyperfine_constant.8s_2s1_2.a.campani1978 | 225 MHz | 15.0000 | 217.668 | -7.33232 | 0.488821 | pass |  |  |
 | cs133.hyperfine_constant.8s_2s1_2.a.fendel2007 | 219.125 MHz | 0.00400000 | 217.668 | -1.45732 | 364.329 | fail |  |  |

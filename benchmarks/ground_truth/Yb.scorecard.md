@@ -569,11 +569,11 @@ N = 6, median r = 1.30899, within 1: 3, within 3: 5, within 10: 6.
 
 ## stark_polarizability
 
-N = 156, median r = 0.732479, within 1: 92 (59.0%), within 3: 124 (79.5%), within 10: 136 (87.2%).
+N = 156, median r = 0.728378, within 1: 92 (59.0%), within 3: 124 (79.5%), within 10: 136 (87.2%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| stark_polarizability | rel 0.0319019 | 0 | 0 | 33 | 97 | 26 | — |
+| stark_polarizability | rel 0.0319019 | 0 | 1 | 32 | 97 | 26 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
@@ -634,16 +634,16 @@ N = 156, median r = 0.732479, within 1: 92 (59.0%), within 3: 124 (79.5%), withi
 | yb171.stark_polarizability.s_f1-2.nu33.5037254.peper2025 | -40.9 h MHz/(V/cm)^2 | 0.900000 | -42.1099 | -1.20995 | 1.34438 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu33.7127811.peper2025 | 58.5 h MHz/(V/cm)^2 | 1.20000 | 60.8536 | 2.35358 | 1.96131 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu34.4978290.peper2025 | -38.9 h MHz/(V/cm)^2 | 1.00000 | -39.3388 | -0.438806 | 0.438806 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025 | -45.7 h MHz/(V/cm)^2 | 1.20000 | -46.9760 | -1.27599 | 1.06333 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu34.7115502.peper2025 | -45.7 h MHz/(V/cm)^2 | 1.20000 | -46.9760 | -1.27599 | 1.06332 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu35.4915662.peper2025 | -37.6 h MHz/(V/cm)^2 | 0.800000 | -37.9888 | -0.388838 | 0.486048 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu35.7103372.peper2025 | 116.6 h MHz/(V/cm)^2 | 1.60000 | 119.792 | 3.19191 | 1.99494 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu36.7091415.peper2025 | -274 h MHz/(V/cm)^2 | 7.00000 | -289.376 | -15.3756 | 2.19651 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu37.7079633.peper2025 | 3.2 h MHz/(V/cm)^2 | 0.900000 | 3.15259 | -0.0474140 | 0.0526822 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025 | 44 h MHz/(V/cm)^2 | 1.60000 | 44.7642 | 0.764192 | 0.477620 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu38.7068027.peper2025 | 44 h MHz/(V/cm)^2 | 1.60000 | 44.7642 | 0.764191 | 0.477620 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu39.7056598.peper2025 | 71 h MHz/(V/cm)^2 | 0.900000 | 72.3409 | 1.34086 | 1.48985 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu40.7045350.peper2025 | 97.1 h MHz/(V/cm)^2 | 1.70000 | 98.0444 | 0.944374 | 0.555514 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu41.7034283.peper2025 | 122.5 h MHz/(V/cm)^2 | 1.50000 | 125.083 | 2.58328 | 1.72219 | pass | n/a | n/a |
-| yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025 | 155 h MHz/(V/cm)^2 | 2.00000 | 154.965 | -0.0349414 | 0.0174707 | pass | n/a | n/a |
+| yb171.stark_polarizability.s_f1-2.nu42.7023397.peper2025 | 155 h MHz/(V/cm)^2 | 2.00000 | 154.965 | -0.0349415 | 0.0174707 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu43.7012692.peper2025 | 186.8 h MHz/(V/cm)^2 | 1.10000 | 188.739 | 1.93903 | 1.76276 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu44.7002163.peper2025 | 225.8 h MHz/(V/cm)^2 | 1.30000 | 227.357 | 1.55676 | 1.19751 | pass | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu58.2146355.peper2025 | -989.6 h MHz/(V/cm)^2 | 1.40000 | -1033.39 | -43.7854 | 31.2753 | fail | n/a | n/a |
@@ -665,74 +665,74 @@ N = 156, median r = 0.732479, within 1: 92 (59.0%), within 3: 124 (79.5%), withi
 | yb171.stark_polarizability.s_f1-2.nu71.6658252.peper2025 | -2016 h MHz/(V/cm)^2 | 30.0000 | -1712.07 | 303.931 | 10.1310 | fail | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu71.8940606.peper2025 | 3880 h MHz/(V/cm)^2 | 3.00000 | 4101.55 | 221.552 | 73.8507 | fail | n/a | n/a |
 | yb171.stark_polarizability.s_f1-2.nu72.6620666.peper2025 | -1762 h MHz/(V/cm)^2 | 26.0000 | -1705.47 | 56.5305 | 2.17425 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s31s_3s1.mj0.peper2025 | 29.9 h MHz/(V/cm)^2 | 0.800000 | 29.5299 | -0.370074 | 0.462593 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s31s_3s1.mj1.peper2025 | 4.7 h MHz/(V/cm)^2 | 0.100000 | 3.08136 | -1.61864 | 16.1864 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s32s_3s1.mj0.peper2025 | 83.4 h MHz/(V/cm)^2 | 0.200000 | 85.8237 | 2.42367 | 12.1183 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s32s_3s1.mj1.peper2025 | 3.8 h MHz/(V/cm)^2 | 0.100000 | 4.30943 | 0.509429 | 5.09429 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s33s_3s1.mj0.peper2025 | -751 h MHz/(V/cm)^2 | 3.00000 | -743.876 | 7.12390 | 2.37463 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s33s_3s1.mj1.peper2025 | 6.9 h MHz/(V/cm)^2 | 0.100000 | 6.01774 | -0.882255 | 8.82255 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s34s_3s1.mj0.peper2025 | -113.4 h MHz/(V/cm)^2 | 0.300000 | -116.382 | -2.98179 | 9.93931 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s34s_3s1.mj1.peper2025 | 9.2 h MHz/(V/cm)^2 | 0.300000 | 8.39335 | -0.806648 | 2.68883 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s31s_3s1.mj0.peper2025 | 29.9 h MHz/(V/cm)^2 | 0.800000 | 29.5290 | -0.370969 | 0.463712 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s31s_3s1.mj1.peper2025 | 4.7 h MHz/(V/cm)^2 | 0.100000 | 3.08063 | -1.61937 | 16.1937 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s32s_3s1.mj0.peper2025 | 83.4 h MHz/(V/cm)^2 | 0.200000 | 85.8225 | 2.42250 | 12.1125 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s32s_3s1.mj1.peper2025 | 3.8 h MHz/(V/cm)^2 | 0.100000 | 4.30847 | 0.508472 | 5.08472 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s33s_3s1.mj0.peper2025 | -751 h MHz/(V/cm)^2 | 3.00000 | -743.878 | 7.12238 | 2.37413 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s33s_3s1.mj1.peper2025 | 6.9 h MHz/(V/cm)^2 | 0.100000 | 6.01650 | -0.883500 | 8.83500 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s34s_3s1.mj0.peper2025 | -113.4 h MHz/(V/cm)^2 | 0.300000 | -116.384 | -2.98376 | 9.94586 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s34s_3s1.mj1.peper2025 | 9.2 h MHz/(V/cm)^2 | 0.300000 | 8.39175 | -0.808250 | 2.69417 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s35s_1s0.peper2025 | 22.6 h MHz/(V/cm)^2 | 0.700000 | 24.1593 | 1.55932 | 2.22760 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s35s_3s1.mj0.peper2025 | -79.2 h MHz/(V/cm)^2 | 0.200000 | -81.3614 | -2.16144 | 10.8072 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s35s_3s1.mj1.peper2025 | 11.3 h MHz/(V/cm)^2 | 0.200000 | 11.7028 | 0.402847 | 2.01424 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s35s_3s1.mj0.peper2025 | -79.2 h MHz/(V/cm)^2 | 0.200000 | -81.3640 | -2.16395 | 10.8198 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s35s_3s1.mj1.peper2025 | 11.3 h MHz/(V/cm)^2 | 0.200000 | 11.7008 | 0.400802 | 2.00401 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s36s_1s0.peper2025 | 32.3 h MHz/(V/cm)^2 | 0.700000 | 31.4817 | -0.818338 | 1.16905 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s36s_3s1.mj0.peper2025 | -69.3 h MHz/(V/cm)^2 | 1.00000 | -72.3128 | -3.01279 | 3.01279 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s36s_3s1.mj1.peper2025 | 15.5 h MHz/(V/cm)^2 | 0.200000 | 16.3322 | 0.832237 | 4.16119 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s36s_3s1.mj0.peper2025 | -69.3 h MHz/(V/cm)^2 | 1.00000 | -72.3160 | -3.01596 | 3.01596 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s36s_3s1.mj1.peper2025 | 15.5 h MHz/(V/cm)^2 | 0.200000 | 16.3297 | 0.829651 | 4.14825 | fail | n/a | n/a |
 | yb174.stark_polarizability.6s37s_1s0.peper2025 | 42.7 h MHz/(V/cm)^2 | 1.10000 | 41.6076 | -1.09242 | 0.993107 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s38s_1s0.peper2025 | 57.1 h MHz/(V/cm)^2 | 0.600000 | 57.0507 | -0.0493431 | 0.0822384 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s39s_1s0.peper2025 | 87.1 h MHz/(V/cm)^2 | 0.900000 | 87.2132 | 0.113188 | 0.125764 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s39s_3s1.mj0.peper2025 | -78.5 h MHz/(V/cm)^2 | 1.40000 | -78.5956 | -0.0956070 | 0.0682907 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s39s_3s1.mj1.peper2025 | 38.9 h MHz/(V/cm)^2 | 0.300000 | 45.5151 | 6.61510 | 22.0503 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s40d_1d2.mj0.kuroda2025 | -0.82 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.826208 | -0.00620765 | 0.103461 | pass |  |  |
-| yb174.stark_polarizability.6s40d_1d2.mj1.kuroda2025 | -0.58 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.611141 | -0.0311406 | 0.622812 | pass |  |  |
+| yb174.stark_polarizability.6s39s_3s1.mj0.peper2025 | -78.5 h MHz/(V/cm)^2 | 1.40000 | -78.6018 | -0.101772 | 0.0726944 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s39s_3s1.mj1.peper2025 | 38.9 h MHz/(V/cm)^2 | 0.300000 | 45.5101 | 6.61010 | 22.0337 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s40d_1d2.mj0.kuroda2025 | -0.82 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.825710 | -0.00570998 | 0.0951664 | pass |  |  |
+| yb174.stark_polarizability.6s40d_1d2.mj1.kuroda2025 | -0.58 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.611008 | -0.0310080 | 0.620160 | pass |  |  |
 | yb174.stark_polarizability.6s40s_1s0.peper2025 | 231.4 h MHz/(V/cm)^2 | 1.10000 | 241.352 | 9.95207 | 9.04733 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s40s_3s1.mj0.peper2025 | -85.8 h MHz/(V/cm)^2 | 1.30000 | -85.7271 | 0.0729442 | 0.0561109 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s40s_3s1.mj1.peper2025 | 62.8 h MHz/(V/cm)^2 | 0.300000 | 65.2428 | 2.44279 | 8.14264 | fail | n/a | n/a |
-| yb174.stark_polarizability.6s41d_1d2.mj0.kuroda2025 | -0.81 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.100000 | -0.823474 | -0.0134738 | 0.134738 | pass |  |  |
-| yb174.stark_polarizability.6s41d_1d2.mj1.kuroda2025 | -0.61 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0700000 | -0.609240 | 0.000759647 | 0.0108521 | pass |  |  |
+| yb174.stark_polarizability.6s40s_3s1.mj0.peper2025 | -85.8 h MHz/(V/cm)^2 | 1.30000 | -85.7346 | 0.0653524 | 0.0502711 | pass | n/a | n/a |
+| yb174.stark_polarizability.6s40s_3s1.mj1.peper2025 | 62.8 h MHz/(V/cm)^2 | 0.300000 | 65.2366 | 2.43664 | 8.12214 | fail | n/a | n/a |
+| yb174.stark_polarizability.6s41d_1d2.mj0.kuroda2025 | -0.81 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.100000 | -0.822994 | -0.0129940 | 0.129940 | pass |  |  |
+| yb174.stark_polarizability.6s41d_1d2.mj1.kuroda2025 | -0.61 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0700000 | -0.609123 | 0.000877385 | 0.0125341 | pass |  |  |
 | yb174.stark_polarizability.6s41s_1s0.peper2025 | -62.5 h MHz/(V/cm)^2 | 0.500000 | -62.8756 | -0.375563 | 0.751125 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s42d_1d2.mj0.kuroda2025 | -0.81 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.820619 | -0.0106194 | 0.530969 | pass |  |  |
-| yb174.stark_polarizability.6s42d_1d2.mj1.kuroda2025 | -0.59 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.607243 | -0.0172426 | 0.862129 | pass |  |  |
+| yb174.stark_polarizability.6s42d_1d2.mj0.kuroda2025 | -0.81 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.820157 | -0.0101565 | 0.507825 | pass |  |  |
+| yb174.stark_polarizability.6s42d_1d2.mj1.kuroda2025 | -0.59 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.607139 | -0.0171389 | 0.856945 | pass |  |  |
 | yb174.stark_polarizability.6s42s_1s0.peper2025 | 21.2 h MHz/(V/cm)^2 | 0.900000 | 21.2516 | 0.0515711 | 0.0573012 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s43d_1d2.mj0.kuroda2025 | -0.79 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.817614 | -0.0276144 | 0.690360 | pass |  |  |
-| yb174.stark_polarizability.6s43d_1d2.mj1.kuroda2025 | -0.59 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.605126 | -0.0151255 | 0.302510 | pass |  |  |
+| yb174.stark_polarizability.6s43d_1d2.mj0.kuroda2025 | -0.79 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.817165 | -0.0271651 | 0.679127 | pass |  |  |
+| yb174.stark_polarizability.6s43d_1d2.mj1.kuroda2025 | -0.59 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.605033 | -0.0150332 | 0.300665 | pass |  |  |
 | yb174.stark_polarizability.6s43s_1s0.peper2025 | 54.3 h MHz/(V/cm)^2 | 0.700000 | 53.4277 | -0.872335 | 1.24619 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s44d_1d2.mj1.kuroda2025 | -0.61 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.602864 | 0.00713555 | 0.237852 | pass |  |  |
+| yb174.stark_polarizability.6s44d_1d2.mj1.kuroda2025 | -0.61 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.602784 | 0.00721635 | 0.240545 | pass |  |  |
 | yb174.stark_polarizability.6s44s_1s0.peper2025 | 78.1 h MHz/(V/cm)^2 | 0.800000 | 78.7950 | 0.694966 | 0.868707 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s45d_1d2.mj0.kuroda2025 | -0.77 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.811018 | -0.0410178 | 1.36726 | pass |  |  |
-| yb174.stark_polarizability.6s45d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.600434 | -0.000434482 | 0.0217241 | pass |  |  |
+| yb174.stark_polarizability.6s45d_1d2.mj0.kuroda2025 | -0.77 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.810594 | -0.0405938 | 1.35313 | pass |  |  |
+| yb174.stark_polarizability.6s45d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.600364 | -0.000363579 | 0.0181790 | pass |  |  |
 | yb174.stark_polarizability.6s45s_1s0.peper2025 | 103.4 h MHz/(V/cm)^2 | 0.500000 | 103.817 | 0.417143 | 0.834286 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s46s_1s0.peper2025 | 130.3 h MHz/(V/cm)^2 | 0.900000 | 130.660 | 0.359833 | 0.399814 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s47d_1d2.mj0.kuroda2025 | -0.8 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0100000 | -0.803368 | -0.00336841 | 0.336841 | pass |  |  |
-| yb174.stark_polarizability.6s47d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.594934 | 0.00506554 | 0.168851 | pass |  |  |
+| yb174.stark_polarizability.6s47d_1d2.mj0.kuroda2025 | -0.8 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0100000 | -0.802961 | -0.00296064 | 0.296064 | pass |  |  |
+| yb174.stark_polarizability.6s47d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.594878 | 0.00512207 | 0.170736 | pass |  |  |
 | yb174.stark_polarizability.6s47s_1s0.peper2025 | 160.1 h MHz/(V/cm)^2 | 1.00000 | 160.463 | 0.363356 | 0.363356 | pass | n/a | n/a |
 | yb174.stark_polarizability.6s48s_1s0.peper2025 | 192.7 h MHz/(V/cm)^2 | 0.500000 | 194.045 | 1.34464 | 2.68928 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s49d_1d2.mj0.kuroda2025 | -0.76 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0700000 | -0.794229 | -0.0342286 | 0.488980 | pass |  |  |
-| yb174.stark_polarizability.6s49d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0800000 | -0.588300 | 0.0117001 | 0.146251 | pass |  |  |
+| yb174.stark_polarizability.6s49d_1d2.mj0.kuroda2025 | -0.76 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0700000 | -0.793827 | -0.0338270 | 0.483243 | pass |  |  |
+| yb174.stark_polarizability.6s49d_1d2.mj1.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0800000 | -0.588250 | 0.0117500 | 0.146875 | pass |  |  |
 | yb174.stark_polarizability.6s49s_1s0.peper2025 | 231.3 h MHz/(V/cm)^2 | 1.10000 | 232.113 | 0.813454 | 0.739503 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s50d_3d2.mj0.kuroda2025 | 0.5 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | 0.511637 | 0.0116367 | 0.581837 | pass |  |  |
-| yb174.stark_polarizability.6s50d_3d2.mj2.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.622609 | -0.0226089 | 1.13044 | pass |  |  |
+| yb174.stark_polarizability.6s50d_3d2.mj0.kuroda2025 | 0.5 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | 0.511899 | 0.0118986 | 0.594928 | pass |  |  |
+| yb174.stark_polarizability.6s50d_3d2.mj2.kuroda2025 | -0.6 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.622728 | -0.0227278 | 1.13639 | pass |  |  |
 | yb174.stark_polarizability.6s50s_1s0.peper2025 | 276.7 h MHz/(V/cm)^2 | 0.800000 | 275.356 | -1.34392 | 1.67990 | pass | n/a | n/a |
-| yb174.stark_polarizability.6s51d_1d2.mj0.kuroda2025 | -0.8 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.782973 | 0.0170266 | 0.340532 | pass |  |  |
-| yb174.stark_polarizability.6s51d_1d2.mj1.kuroda2025 | -0.58 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.580064 | -6.42663e-5 | 0.00321331 | pass |  |  |
-| yb174.stark_polarizability.6s52d_1d2.mj0.kuroda2025 | -0.74 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.776273 | -0.0362727 | 0.725455 | pass |  |  |
-| yb174.stark_polarizability.6s52d_1d2.mj1.kuroda2025 | -0.57 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.575137 | -0.00513672 | 0.128418 | pass |  |  |
-| yb174.stark_polarizability.6s53d_1d2.mj0.kuroda2025 | -0.7 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.120000 | -0.768649 | -0.0686492 | 0.572077 | pass |  |  |
-| yb174.stark_polarizability.6s53d_1d2.mj1.kuroda2025 | -0.52 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.569514 | -0.0495141 | 0.825236 | pass |  |  |
-| yb174.stark_polarizability.6s53d_3d2.mj0.kuroda2025 | 0.82 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0100000 | 0.888521 | 0.0685207 | 6.85207 | fail |  |  |
-| yb174.stark_polarizability.6s53d_3d2.mj2.kuroda2025 | -0.64 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0900000 | -0.622722 | 0.0172778 | 0.191976 | pass |  |  |
-| yb174.stark_polarizability.6s56d_1d2.mj1.kuroda2025 | -0.54 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.546586 | -0.00658630 | 0.164658 | pass |  |  |
-| yb174.stark_polarizability.6s56d_3d2.mj0.kuroda2025 | 1.2 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.120000 | 1.36885 | 0.168846 | 1.40705 | pass |  |  |
-| yb174.stark_polarizability.6s56d_3d2.mj2.kuroda2025 | -0.63 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.622959 | 0.00704105 | 0.117351 | pass |  |  |
-| yb174.stark_polarizability.6s57d_1d2.mj0.kuroda2025 | -0.68 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.723414 | -0.0434143 | 0.868285 | pass |  |  |
-| yb174.stark_polarizability.6s57d_1d2.mj1.kuroda2025 | -0.49 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.535940 | -0.0459399 | 0.918799 | pass |  |  |
-| yb174.stark_polarizability.6s58d_1d2.mj0.kuroda2025 | -0.67 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.706034 | -0.0360340 | 0.720679 | pass |  |  |
-| yb174.stark_polarizability.6s58d_1d2.mj1.kuroda2025 | -0.5 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.522987 | -0.0229865 | 0.766217 | pass |  |  |
-| yb174.stark_polarizability.6s59d_3d2.mj0.kuroda2025 | 1.87 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.100000 | 1.99976 | 0.129761 | 1.29761 | pass |  |  |
-| yb174.stark_polarizability.6s59d_3d2.mj2.kuroda2025 | -0.55 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.623272 | -0.0732723 | 2.44241 | pass |  |  |
-| yb174.stark_polarizability.6s62d_3d2.mj0.kuroda2025 | 2.83 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.210000 | 2.86166 | 0.0316599 | 0.150762 | pass |  |  |
-| yb174.stark_polarizability.6s62d_3d2.mj2.kuroda2025 | -0.54 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.623633 | -0.0836325 | 2.78775 | pass |  |  |
+| yb174.stark_polarizability.6s51d_1d2.mj0.kuroda2025 | -0.8 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.782568 | 0.0174317 | 0.348634 | pass |  |  |
+| yb174.stark_polarizability.6s51d_1d2.mj1.kuroda2025 | -0.58 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0200000 | -0.580014 | -1.35305e-5 | 0.000676524 | pass |  |  |
+| yb174.stark_polarizability.6s52d_1d2.mj0.kuroda2025 | -0.74 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.775863 | -0.0358626 | 0.717252 | pass |  |  |
+| yb174.stark_polarizability.6s52d_1d2.mj1.kuroda2025 | -0.57 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.575083 | -0.00508307 | 0.127077 | pass |  |  |
+| yb174.stark_polarizability.6s53d_1d2.mj0.kuroda2025 | -0.7 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.120000 | -0.768232 | -0.0682322 | 0.568602 | pass |  |  |
+| yb174.stark_polarizability.6s53d_1d2.mj1.kuroda2025 | -0.52 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.569456 | -0.0494561 | 0.824268 | pass |  |  |
+| yb174.stark_polarizability.6s53d_3d2.mj0.kuroda2025 | 0.82 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0100000 | 0.889841 | 0.0698406 | 6.98406 | fail |  |  |
+| yb174.stark_polarizability.6s53d_3d2.mj2.kuroda2025 | -0.64 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0900000 | -0.622839 | 0.0171607 | 0.190674 | pass |  |  |
+| yb174.stark_polarizability.6s56d_1d2.mj1.kuroda2025 | -0.54 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0400000 | -0.546508 | -0.00650798 | 0.162700 | pass |  |  |
+| yb174.stark_polarizability.6s56d_3d2.mj0.kuroda2025 | 1.2 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.120000 | 1.37142 | 0.171423 | 1.42852 | pass |  |  |
+| yb174.stark_polarizability.6s56d_3d2.mj2.kuroda2025 | -0.63 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0600000 | -0.623074 | 0.00692565 | 0.115427 | pass |  |  |
+| yb174.stark_polarizability.6s57d_1d2.mj0.kuroda2025 | -0.68 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.722955 | -0.0429547 | 0.859094 | pass |  |  |
+| yb174.stark_polarizability.6s57d_1d2.mj1.kuroda2025 | -0.49 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.535853 | -0.0458530 | 0.917060 | pass |  |  |
+| yb174.stark_polarizability.6s58d_1d2.mj0.kuroda2025 | -0.67 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0500000 | -0.705561 | -0.0355610 | 0.711221 | pass |  |  |
+| yb174.stark_polarizability.6s58d_1d2.mj1.kuroda2025 | -0.5 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.522890 | -0.0228902 | 0.763008 | pass |  |  |
+| yb174.stark_polarizability.6s59d_3d2.mj0.kuroda2025 | 1.87 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.100000 | 2.00364 | 0.133636 | 1.33636 | pass |  |  |
+| yb174.stark_polarizability.6s59d_3d2.mj2.kuroda2025 | -0.55 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.623386 | -0.0733860 | 2.44620 | pass |  |  |
+| yb174.stark_polarizability.6s62d_3d2.mj0.kuroda2025 | 2.83 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.210000 | 2.86678 | 0.0367820 | 0.175153 | pass |  |  |
+| yb174.stark_polarizability.6s62d_3d2.mj2.kuroda2025 | -0.54 h mHz/(V/cm)^2 (alpha0/nu6s^7) | 0.0300000 | -0.623745 | -0.0837447 | 2.79149 | pass |  |  |
 
 ## transition_frequency
 
@@ -832,7 +832,7 @@ N = 66, median r = 0.676859, within 1: 39 (59.1%), within 3: 53 (80.3%), within 
 | other:blockade_radius | 1 | 1 | 0 |  | rel 0.187045 | 0 | 0 | 0 | 0 | 1 | — |
 | polarizability | 7 | 3 | 0 |  | rel 0.00587552 | 0 | 0 | 3 | 0 | 0 | — |
 | reduced_e1 | 16 | 6 | 0 |  | rel 0.0331889 | 0 | 0 | 2 | 3 | 1 | — |
-| stark_polarizability | 156 | 156 | 0 |  | rel 0.0319019 | 0 | 0 | 33 | 97 | 26 | — |
+| stark_polarizability | 156 | 156 | 0 |  | rel 0.0319019 | 0 | 1 | 32 | 97 | 26 | — |
 | transition_frequency | 293 | 213 | 10 |  | rel 1.99346e-6 | 20 | 46 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 33. Unmapped measured rows: 468.

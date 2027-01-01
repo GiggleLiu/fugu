@@ -31,17 +31,17 @@ N = 1, median r = 2.71601e7, within 1: 0, within 3: 0, within 10: 0.
 
 ## isotope_shift
 
-N = 2, median r = 148.333, within 1: 0, within 3: 0, within 10: 0.
+N = 2, median r = 148.875, within 1: 0, within 3: 0, within 10: 0.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| isotope_shift | abs 13.3567 MHz | — | — | — | — | — | 0 |
+| isotope_shift | abs 13.4054 MHz | — | — | — | — | — | 0 |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | mg26+.isotope_shift.3p1_2-3p3_2.mg24.batteiger2009 | 2.66 MHz | 0.130000 | n/a | n/a | n/a | info |  |  |
-| mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009 | 3084.905 MHz | 0.0930000 | 3098.91 | 14.0028 | 150.568 | fail |  |  |
-| mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009 | 3087.56 MHz | 0.0870000 | 3100.27 | 12.7105 | 146.098 | fail |  |  |
+| mg26+.isotope_shift.3s1_2-3p1_2.mg24.batteiger2009 | 3084.905 MHz | 0.0930000 | 3098.96 | 14.0501 | 151.077 | fail |  |  |
+| mg26+.isotope_shift.3s1_2-3p3_2.mg24.batteiger2009 | 3087.56 MHz | 0.0870000 | 3100.32 | 12.7606 | 146.674 | fail |  |  |
 
 ## radiative_lifetime
 
@@ -80,7 +80,7 @@ N = 5, median r = 11.9834, within 1: 1, within 3: 2, within 10: 2.
 | Quantity | Measured or derived | Mapped | Skipped | Not available | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | hyperfine_splitting | 1 | 1 | 0 |  | rel 0.00197388 | 0 | 0 | 1 | 0 | 0 | — |
-| isotope_shift | 3 | 3 | 0 |  | abs 13.3567 MHz | — | — | — | — | — | 0 |
+| isotope_shift | 3 | 3 | 0 |  | abs 13.4054 MHz | — | — | — | — | — | 0 |
 | lifetime | 4 | 1 | 0 |  | rel 0.00214433 | 0 | 0 | 1 | 0 | 0 | — |
 | transition_frequency | 24 | 11 | 0 |  | rel 6.26038e-7 | 4 | 0 | 1 | 0 | 0 | — |
 
