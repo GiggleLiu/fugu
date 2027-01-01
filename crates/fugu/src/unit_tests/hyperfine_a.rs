@@ -620,3 +620,17 @@ fn test_hyperfine_ea_ccsdt_excited_and_cross_isotope_core_seed() {
         li7_3s.a_mhz
     );
 }
+
+#[test]
+fn test_hyperfine_qdt_turning_point_and_typed_box_error() {
+    assert!((HYPERFINE_R_PLUS_LOCALIZED_MAX - 45.0).abs() < 1e-12);
+    // At fixed effective quantum number a doubly charged core halves the radius.
+    assert_eq!(ritz_outer_turning_point(6.0, 0, 1), 72.0);
+    assert_eq!(ritz_outer_turning_point(6.0, 0, 2), 36.0);
+    assert!(ritz_outer_turning_point(6.0, 2, 1) < 72.0);
+    // Typed radial-box refusal classifies cleanly without matching arbitrary errors.
+    let out_of_box = hyperfine_a_inner("87Rb", "60S1/2", None, false).unwrap_err();
+    assert!(matches!(out_of_box, DirectHyperfineError::OutsideRadialBox(_)));
+    let spin_zero = hyperfine_a_inner("88Sr+", "5S1/2", None, false).unwrap_err();
+    assert!(matches!(spin_zero, DirectHyperfineError::Other(_)));
+}

@@ -258,7 +258,8 @@ pub fn parse_l_letter(c: char) -> Option<usize> {
 
 /// Parsed atomic state label supporting alkali (`70S1/2`, `53D3/2`, `5S1/2_F1`),
 /// even-isotope divalent (`15_1D2`, `15_3D2`, `60_1S0`, `20_3P1`), and odd-isotope
-/// nuclear-spin `FJ` hyperfine (`54_F1/2`, `54_F3/2`, `54.28_S_F1/2`, `50_S_F9/2`) notations.
+/// nuclear-spin `FJ` hyperfine (`54_F1/2`, `54_F3/2`, `54.28_S_F1/2`, `33.004_ODD_F3/2`,
+/// `50_S_F9/2`) notations.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct StateSpec {
     pub n: usize,
@@ -269,6 +270,9 @@ pub struct StateSpec {
     /// Input effective quantum number for FJ shorthand, including integer bins.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nu_target: Option<f64>,
+    /// True for parity-only mixed odd-`l` (`p-f`) FJ labels such as `33.0043773_ODD_F3/2`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub odd_parity: bool,
 }
 
 /// Minimal species metadata needed by [`StateSpec::parse_for_atom`] to validate hyperfine `F`
@@ -337,12 +341,32 @@ impl StateSpec {
                         j: 0.0,
                         f: f_val,
                         nu_target: Some(nf),
+                        odd_parity: false,
                     },
                     true,
                 );
             }
             if let Some((n_part, l_part)) = main.split_once('_') {
                 let lt = l_part.trim();
+                if lt.eq_ignore_ascii_case("odd") {
+                    if let Ok(nf) = n_part.trim().parse::<f64>() {
+                        if !nf.is_finite() || nf <= 0.0 || nf.fract().abs() <= 1e-6 {
+                            bail!("odd-parity FJ label '{raw}' requires a non-integer effective quantum number");
+                        }
+                        return checked(
+                            Self {
+                                n: nf.floor() as usize,
+                                l: 1,
+                                s: 0.0,
+                                j: 0.0,
+                                f: f_val,
+                                nu_target: Some(nf),
+                                odd_parity: true,
+                            },
+                            true,
+                        );
+                    }
+                }
                 if lt.len() == 1 {
                     if let (Ok(nf), Some(l)) =
                         (n_part.trim().parse::<f64>(), parse_l_letter(lt.chars().next().unwrap()))
@@ -358,6 +382,7 @@ impl StateSpec {
                                 j: 0.0,
                                 f: f_val,
                                 nu_target: Some(nf),
+                                odd_parity: false,
                             },
                             true,
                         );
@@ -391,7 +416,15 @@ impl StateSpec {
                 bail!("spin multiplicity must be >= 1 in '{raw}'");
             }
             return checked(
-                Self { n, l, s: (mult as f64 - 1.0) * 0.5, j, f: f_val, nu_target: None },
+                Self {
+                    n,
+                    l,
+                    s: (mult as f64 - 1.0) * 0.5,
+                    j,
+                    f: f_val,
+                    nu_target: None,
+                    odd_parity: false,
+                },
                 false,
             );
         }
@@ -408,14 +441,16 @@ impl StateSpec {
             .ok_or_else(|| anyhow::anyhow!("invalid orbital letter '{l_c}' in '{raw}'"))?;
         let j_str = &main[pos + 1..];
         let j = if j_str.is_empty() { l as f64 + 0.5 } else { parse_half_int(j_str)? };
-        checked(Self { n, l, s: 0.5, j, f: f_val, nu_target: None }, false)
+        checked(Self { n, l, s: 0.5, j, f: f_val, nu_target: None, odd_parity: false }, false)
     }
 
     pub fn check_hyperfine_f(&self, i: f64, mixed_j: bool) -> Result<()> {
         let Some(f) = self.f else { return Ok(()) };
-        // FJ shorthand gives L but no electronic J. Its two spin-1/2 electrons
-        // allow S = 0 or 1, so test the union over their accessible J values.
-        let js: Vec<_> = if mixed_j {
+        // FJ shorthand gives L (or mixed odd parity l in {1, 3}) but no electronic J.
+        // Its two spin-1/2 electrons allow S = 0 or 1, so test the union over accessible J.
+        let js: Vec<_> = if self.odd_parity {
+            (0usize..=4usize).map(|j| j as f64).collect()
+        } else if mixed_j {
             (self.l.saturating_sub(1)..=self.l + 1).map(|j| j as f64).collect()
         } else {
             vec![self.j]
@@ -469,7 +504,11 @@ impl StateSpec {
                 format!("F{}/2", (2.0 * fv).round() as i32)
             };
             if let Some(nu) = self.nu_target {
-                format!("{nu}_{}_{f_str}", l_letter(self.l))
+                if self.odd_parity {
+                    format!("{nu}_ODD_{f_str}")
+                } else {
+                    format!("{nu}_{}_{f_str}", l_letter(self.l))
+                }
             } else {
                 let mult = (2.0 * self.s + 1.0).round() as i32;
                 format!("{}_{mult}{}{}_{f_str}", self.n, l_letter(self.l), self.j.round() as i32)

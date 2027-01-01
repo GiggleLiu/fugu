@@ -2083,8 +2083,15 @@ impl AlkaliAtom {
     /// Ground-state hyperfine shift `Delta E_F` in atomic units for `F` if specified.
     pub fn ground_hfs_shift_au(&self, f_opt: Option<f64>) -> f64 {
         let Some(fv) = f_opt else { return 0.0 };
-        let state =
-            StateSpec { n: self.data.n_base(0), l: 0, s: 0.5, j: 0.5, f: f_opt, nu_target: None };
+        let state = StateSpec {
+            n: self.data.n_base(0),
+            l: 0,
+            s: 0.5,
+            j: 0.5,
+            f: f_opt,
+            nu_target: None,
+            odd_parity: false,
+        };
         if let Some(nucleus) = self.data.nuclear_record() {
             if let Some(stored) = stored_hyperfine(&self.data, &state, nucleus) {
                 return magnetic_dipole_shift(stored.a_mhz, fv, nucleus.spin.value, state.j)

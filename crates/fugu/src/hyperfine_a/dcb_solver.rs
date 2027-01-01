@@ -119,7 +119,7 @@ pub(super) fn hyperfine_a_inner(
     state: &str,
     cache_dir: Option<&Path>,
     include_df_baseline: bool,
-) -> Result<HyperfineAOutput, String> {
+) -> Result<HyperfineAOutput, DirectHyperfineError> {
     let (nucleus, charge) = NuclearData::for_species(species)
         .ok_or_else(|| format!("no evaluated nuclear data for {species:?}"))?;
     let z = nucleus.z;
@@ -128,18 +128,19 @@ pub(super) fn hyperfine_a_inner(
         VALID_CLOSED_CORE_ELECTRONS.iter().rfind(|&&count| count <= electrons).unwrap();
     let valence = electrons - closed_shell;
     if valence == 2 {
-        return divalent_hyperfine_with_cache(species, state, nucleus, charge, cache_dir);
+        return divalent_hyperfine_with_cache(species, state, nucleus, charge, cache_dir)
+            .map_err(DirectHyperfineError::Other);
     }
     if valence != 1 {
         return Err(format!(
             "hyperfine A requires one or two valence electrons; {species} has {valence} valence electrons"
-        ));
+        ).into());
     }
     let z_net = charge + 1;
     let core = validate_closed_core(z, z_net)?;
     let spin = nucleus.spin.value;
     if spin == 0.0 {
-        return Err(format!("hyperfine A is undefined for {species}: nuclear spin is zero"));
+        return Err(format!("hyperfine A is undefined for {species}: nuclear spin is zero").into());
     }
     let mu = nucleus
         .mu_n
@@ -205,7 +206,7 @@ pub(super) fn hyperfine_a_inner(
     }
 
     if state.l > cfg.l_max || ordinal >= DcbConfig::COMMAND_N_VIRT {
-        return Err(format!("{label} outside the radial box basis (maximum L = {}, {} virtual orbitals per channel)", cfg.l_max, DcbConfig::COMMAND_N_VIRT));
+        return Err(DirectHyperfineError::OutsideRadialBox(format!("{label} outside the radial box basis (maximum L = {}, {} virtual orbitals per channel)", cfg.l_max, DcbConfig::COMMAND_N_VIRT)));
     }
     let mag_model = SingleParticleShell::from_nuclear_data(
         &cfg.nuclear,
@@ -345,7 +346,7 @@ fn solve_one_electron_hyperfine(
     stored_measurement: Option<StoredHyperfine>,
     include_df_baseline: bool,
     cache_dir: Option<&Path>,
-) -> Result<HyperfineAOutput, String> {
+) -> Result<HyperfineAOutput, DirectHyperfineError> {
     let label = state.display_label();
     let (kappa, ordinal) = requested;
     let r_max = cfg.r_max;
@@ -359,23 +360,25 @@ fn solve_one_electron_hyperfine(
         .ok()
         .filter(|res| res.a_mhz.is_finite() && res.finite_size_rel_shift.is_finite());
 
-    let compute_df_baseline = || -> Result<OneElectronDfBaseline, String> {
+    let compute_df_baseline = || -> Result<OneElectronDfBaseline, DirectHyperfineError> {
         if state.l > cfg.l_max || ordinal >= DcbConfig::COMMAND_N_VIRT {
-            return Err(format!(
+            return Err(DirectHyperfineError::OutsideRadialBox(format!(
                 "{label} outside the radial box basis (maximum L = {}, {} virtual orbitals per channel)",
                 cfg.l_max,
                 DcbConfig::COMMAND_N_VIRT
-            ));
+            )));
         }
-        let solve_uncached = || -> Result<OneElectronDfBaseline, String> {
+        let solve_uncached = || -> Result<OneElectronDfBaseline, DirectHyperfineError> {
             let df = DiracFockAtom::solve(cfg.clone());
             if !df.scf_converged {
                 return Err(format!(
                     "four-component Dirac-Fock failed to converge (residual {:.3e})",
                     df.scf_final_dv
-                ));
+                )
+                .into());
             }
-            let bare = localized_df_orbital(&df, kappa, ordinal)?;
+            let bare = localized_df_orbital(&df, kappa, ordinal)
+                .map_err(DirectHyperfineError::OutsideRadialBox)?;
             let j = bare.j;
             let edge = orbital_box_edge_weight(&df, bare);
             let a_df = a_mhz(reduced_m1(&df, bare, bare, ball), j, spin, mu.value);
@@ -385,7 +388,9 @@ fn solve_one_electron_hyperfine(
                 .map(|qv| b_mhz(j, qv, reduced_e2_hfs(&df, bare, bare, quadrupole)));
             let shift = if a_point != 0.0 { (a_df - a_point) / a_point } else { 0.0 };
             if ![a_df, a_point, shift, edge].into_iter().chain(b_df).all(f64::is_finite) {
-                return Err("nonphysical one-electron Dirac-Fock hyperfine result".into());
+                return Err(DirectHyperfineError::Other(
+                    "nonphysical one-electron Dirac-Fock hyperfine result".into(),
+                ));
             }
             Ok(OneElectronDfBaseline { a_df, b_df, shift, edge })
         };
@@ -497,7 +502,7 @@ struct HyperfineConstants {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct HyperfineTable {
     used_triples: bool,
-    channels: BTreeMap<i32, Result<HyperfineConstants, String>>,
+    channels: BTreeMap<i32, Result<HyperfineConstants, DirectHyperfineError>>,
 }
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -831,7 +836,7 @@ fn solve_hyperfine_table(
     q: Option<f64>,
     mag_model: NuclearMagnetizationModel,
     cache_dir: Option<&Path>,
-) -> Result<HyperfineTable, String> {
+) -> Result<HyperfineTable, DirectHyperfineError> {
     #[cfg(target_arch = "wasm32")]
     let _ = cache_dir;
     let df = DiracFockAtom::solve(cfg);
@@ -839,10 +844,12 @@ fn solve_hyperfine_table(
         return Err(format!(
             "four-component Dirac-Fock failed to converge (residual {:.3e})",
             df.scf_final_dv
-        ));
+        )
+        .into());
     }
     let (kappa, ordinal) = requested;
-    let _bare = localized_df_orbital(&df, kappa, ordinal)?;
+    let _bare = localized_df_orbital(&df, kappa, ordinal)
+        .map_err(DirectHyperfineError::OutsideRadialBox)?;
     let point = NuclearMagnetizationModel::Point;
     let quadrupole = UniformBall::quadrupole_from_nuclear_model(&df.cfg.nuclear);
     let q = q.filter(|_| spin >= 1.0);
@@ -935,7 +942,8 @@ fn solve_hyperfine_table(
         return Err(format!(
             "CCSD core failed to converge (residual {:.3e})",
             cc.core.final_residual
-        ));
+        )
+        .into());
     }
     #[cfg(not(target_arch = "wasm32"))]
     if !used_warm_start {
@@ -966,8 +974,7 @@ fn solve_hyperfine_table(
         root: crate::dcb::cc::ea::EaRoot,
     }
 
-    let solve_channel = |k, ord| -> anyhow::Result<SolvedChannel<'_>> {
-        let bare = localized_df_orbital(&df, k, ord).map_err(anyhow::Error::msg)?;
+    let solve_channel = |k, ord, bare: &DiracSpinor| -> anyhow::Result<SolvedChannel<'_>> {
         let v_idx =
             cs.virt_by_kap.get(&k).and_then(|orbs| orbs.get(ord)).copied().ok_or_else(|| {
                 anyhow::anyhow!("EA orbital kappa={k}, ordinal={ord} is absent from the FNO basis")
@@ -1000,19 +1007,22 @@ fn solve_hyperfine_table(
         let edge = orbital_box_edge_weight(&df, bare);
         Ok(SolvedChannel { kappa: k, j, a_df, b_df, edge, other_sector, root })
     };
+    let solve_target = |&(k, ord): &(i32, usize)| {
+        let result = localized_df_orbital(&df, k, ord)
+            .map_err(DirectHyperfineError::OutsideRadialBox)
+            .and_then(|bare| {
+                solve_channel(k, ord, bare)
+                    .map_err(|err| DirectHyperfineError::Other(err.to_string()))
+            });
+        (k, result)
+    };
     #[cfg(not(target_arch = "wasm32"))]
-    let solved: Vec<(i32, Result<SolvedChannel<'_>, String>)> = {
+    let solved: Vec<_> = {
         use rayon::prelude::*;
-        targets
-            .par_iter()
-            .map(|&(k, ord)| (k, solve_channel(k, ord).map_err(|err| err.to_string())))
-            .collect()
+        targets.par_iter().map(solve_target).collect()
     };
     #[cfg(target_arch = "wasm32")]
-    let solved: Vec<(i32, Result<SolvedChannel<'_>, String>)> = targets
-        .iter()
-        .map(|&(k, ord)| (k, solve_channel(k, ord).map_err(|err| err.to_string())))
-        .collect();
+    let solved: Vec<_> = targets.iter().map(solve_target).collect();
 
     let mut channels = BTreeMap::new();
     let mut valid = Vec::new();
@@ -1044,7 +1054,8 @@ fn solve_hyperfine_table(
             let b = e2.as_ref().filter(|_| ch.j >= 1.0).map(|(qv, _)| b_mhz(ch.j, *qv, r2[0][si]));
             channels.insert(
                 ch.kappa,
-                hyperfine_constants_with_bare(a, a_mag_bare, ch.a_df, a_point, b, ch.b_df, ch.edge),
+                hyperfine_constants_with_bare(a, a_mag_bare, ch.a_df, a_point, b, ch.b_df, ch.edge)
+                    .map_err(DirectHyperfineError::Other),
             );
         }
     }

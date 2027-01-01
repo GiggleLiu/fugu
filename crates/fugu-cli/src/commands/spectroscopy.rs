@@ -598,8 +598,15 @@ pub(crate) fn run(cli: &Cli, cache: Option<PathBuf>) -> Result<()> {
                 let levels: Vec<_> = if data.atomic_number() == data.z_net {
                     (*n_min..=*n_max)
                         .map(|n| -> Result<_> {
-                            let sp =
-                                StateSpec { n, l: *l, s: 0.5, j: j_val, f: None, nu_target: None };
+                            let sp = StateSpec {
+                                n,
+                                l: *l,
+                                s: 0.5,
+                                j: j_val,
+                                f: None,
+                                nu_target: None,
+                                odd_parity: false,
+                            };
                             let lv = fugu::alkali::HydrogenSpectrum::PointDirac.level(
                                 &data,
                                 &sp,

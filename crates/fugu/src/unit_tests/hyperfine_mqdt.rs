@@ -670,3 +670,26 @@ fn test_sr87_5s98s_3s1_hyperfine_splitting() {
         "87Sr 5s98s 3S1 F=9/2 - F=11/2 splitting = {splitting_mhz:.3} MHz, expected 463.02 +- 0.21 MHz"
     );
 }
+
+#[test]
+fn test_yb171_odd_parity_pf_level_resolution_and_uniqueness() {
+    let atom = HyperfineMqdtAtom::new(load_atom("171Yb").unwrap()).unwrap();
+    // Kuroda et al. (2025), Table S33, first F=3/2 odd-parity g-factor row.
+    let spec = StateSpec::parse("33.0043773_ODD_F3/2").unwrap();
+    let lv = atom.level_resolved(&spec).unwrap();
+    assert!((lv.nu - 33.0043773).abs() < 1.0e-2, "nu={}", lv.nu);
+    assert!((lv.f - 1.5).abs() < 1.0e-9);
+    assert!(lv.l == 1 || lv.l == 3, "unexpected dominant l={}", lv.l);
+    assert!(lv.lande_gf.is_finite());
+
+    // The midpoint of a close pair is ambiguous even though both roots are nearby.
+    let pair = atom.series_odd_parity_nu(1.5, 41.92, 41.94).unwrap();
+    assert!(pair.len() >= 2);
+    let midpoint = (pair[0].nu + pair[1].nu) / 2.0;
+    let err = atom.find_odd_parity_level(1.5, midpoint).unwrap_err();
+    assert!(err.to_string().contains("ambiguous"), "{err}");
+
+    // Reject an isolated miss as well.
+    let far = atom.find_odd_parity_level(1.5, 49.5000);
+    assert!(far.is_err(), "expected far odd-parity target to fail uniqueness guard");
+}

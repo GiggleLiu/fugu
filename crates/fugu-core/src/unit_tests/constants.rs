@@ -34,3 +34,32 @@ fn test_codata_2022_constants_algebraic_consistency() {
             < 1e-12
     );
 }
+
+#[test]
+fn test_state_spec_odd_parity_roundtrip_and_validation() {
+    let spec = StateSpec::parse("33.0043773_ODD_F3/2").unwrap();
+    assert!(spec.odd_parity);
+    assert_eq!(spec.nu_target, Some(33.0043773));
+    assert_eq!(spec.f, Some(1.5));
+    assert_eq!(spec.l, 1);
+    assert_eq!(spec.display_label(), "33.0043773_ODD_F3/2");
+    let json = serde_json::to_value(&spec).unwrap();
+    assert_eq!(serde_json::from_value::<StateSpec>(json).unwrap(), spec);
+    let p = StateSpec::parse("33.0043773_P_F3/2").unwrap();
+    let legacy = serde_json::to_value(&p).unwrap();
+    assert!(legacy.get("odd_parity").is_none());
+    assert_eq!(serde_json::from_value::<StateSpec>(legacy).unwrap(), p);
+
+    // With I = 1/2, F = 9/2 is allowed only by the f component.
+    let high_f = StateSpec::parse("50.1234_ODD_F9/2").unwrap();
+    assert!(high_f.check_hyperfine_f(0.5, true).is_ok());
+    let p_only = StateSpec::parse("50.1234_P_F9/2").unwrap();
+    assert!(p_only.check_hyperfine_f(0.5, true).is_err());
+
+    // Integer nu_target, negative/zero nu_target, and missing F must be rejected.
+    assert!(StateSpec::parse("50_ODD_F3/2").is_err());
+    assert!(StateSpec::parse("50.0_ODD_F3/2").is_err());
+    assert!(StateSpec::parse("-49.5_ODD_F3/2").is_err());
+    assert!(StateSpec::parse("0.0_ODD_F3/2").is_err());
+    assert!(StateSpec::parse("49.5_ODD").is_err());
+}

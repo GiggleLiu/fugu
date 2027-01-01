@@ -734,9 +734,19 @@ fn test_ccsd_isotope_shift_disk_cache_roundtrip_matches_uncached() {
     assert!(ryd.rydberg_extrapolated == [false, true] && ryd.isotope_shift_mhz.is_finite());
 
     // Invalid angular momentum must be rejected even when a nearby j channel is cached.
-    let bad_j = StateSpec { n: 2, l: 1, s: 0.5, j: 0.6, f: None, nu_target: None };
-    let bad_j_eps = StateSpec { n: 2, l: 0, s: 0.5, j: 0.5 + 1e-13, f: None, nu_target: None };
-    let bad_s = StateSpec { n: 2, l: 0, s: 0.5, j: 1.5, f: None, nu_target: None };
+    let bad_j =
+        StateSpec { n: 2, l: 1, s: 0.5, j: 0.6, f: None, nu_target: None, odd_parity: false };
+    let bad_j_eps = StateSpec {
+        n: 2,
+        l: 0,
+        s: 0.5,
+        j: 0.5 + 1e-13,
+        f: None,
+        nu_target: None,
+        odd_parity: false,
+    };
+    let bad_s =
+        StateSpec { n: 2, l: 0, s: 0.5, j: 1.5, f: None, nu_target: None, odd_parity: false };
     assert!(ccsd_isotope_shift_cached(&li7, 6, [&s2, &bad_j], compact, Some(&dir)).is_err());
     assert!(ccsd_isotope_shift_cached(&li7, 6, [&bad_j_eps, &p3], compact, Some(&dir)).is_err());
     assert!(ccsd_isotope_shift_cached(&li7, 6, [&bad_s, &p1], compact, Some(&dir)).is_err());

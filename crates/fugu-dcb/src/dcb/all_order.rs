@@ -38,6 +38,7 @@ pub use bloch_response::{
     sigma_pp_ladder_beyond_mbpt2_matrix, solve_bloch_rmatrix_cc_response_batch, BlochCcResponse,
 };
 pub use ccsd_core::solve_ccsd_core;
+pub(in crate::dcb) use ccsd_core::solve_ccsd_core_checked;
 #[doc(hidden)]
 pub use ccsd_core::{solve_ccsd_core_with_amplitudes, solve_ccsd_core_with_guess};
 #[doc(hidden)]

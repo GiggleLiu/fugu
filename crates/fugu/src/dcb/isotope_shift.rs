@@ -833,6 +833,7 @@ pub fn ccsd_isotope_shift_cached(
             j: state.j,
             f: None,
             nu_target: None,
+            odd_parity: false,
         });
     }
     let r = radius(nucleus.z, nucleus.a)?;
@@ -895,7 +896,15 @@ pub fn ccsd_isotope_shift_cached(
                 extras.extend([(2, 1.5), (2, 2.5)]);
             }
             for (l, j) in extras {
-                let spec = StateSpec { n: data.n_base(l), l, s: 0.5, j, f: None, nu_target: None };
+                let spec = StateSpec {
+                    n: data.n_base(l),
+                    l,
+                    s: 0.5,
+                    j,
+                    f: None,
+                    nu_target: None,
+                    odd_parity: false,
+                };
                 push_checked(spec, false)?;
             }
         }
@@ -1261,7 +1270,8 @@ pub fn ccsd_rydberg_isotope_derivatives(
     let nucleus = requested_isotope(data)?;
     validate_closed_core(nucleus.z, data.z_net).map_err(anyhow::Error::msg)?;
     validate_ccsd_isotope_basis(&basis, l)?;
-    let anchor = StateSpec { n: data.n_base(l), l, s: 0.5, j, f: None, nu_target: None };
+    let anchor =
+        StateSpec { n: data.n_base(l), l, s: 0.5, j, f: None, nu_target: None, odd_parity: false };
     let reference = radius(nucleus.z, reference_a)?;
     let cfg = build_dcb_config(nucleus.z, reference_a, data.z_net, reference.value, &basis);
     let NuclearModel::Fermi { r_rms_fm, a_bohr, .. } = cfg.nuclear else {

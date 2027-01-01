@@ -228,6 +228,23 @@ class CatalogEnergiesTests(unittest.TestCase):
         self.assertAlmostEqual(fit["max_ratio"], 1.995e-7, delta=1e-10)
         self.assertEqual(fit["worst_n"], 40)
 
+    def test_series_constants_scale_rydberg_shift_and_uncertainty_with_charge_squared(self):
+        convention = f"{FIXED}; E_I/hc = 10000.12 cm^-1; R_X = 109002 cm^-1"
+        group = [(coefficient(order, convention), order, 0.0, 0.001, {0, 2})
+                 for order in (0, 2)]
+        neutral = self.canonical["species"][0]
+        ion = {**neutral, "class": "ion", "z_net": 2}
+        # At nu = 10 the Rydberg-constant shift is 0.02 cm^-1 for the neutral
+        # and 0.08 cm^-1 for the ion. The ion's uncertainty is four times larger.
+        neutral_sigma = 2 * 109002 * 0.001 / 10**3
+        for atom, expected in [(neutral, 0.10 / neutral_sigma),
+                               (ion, 0.04 / (4 * neutral_sigma))]:
+            with self.subTest(charge=atom.get("z_net", 1)):
+                _, audit = energies.series_constants(
+                    group, atom, [], [], "P1/2", 10, 10, "fixed_n_minus_delta0",
+                )
+                self.assertAlmostEqual(audit["max_ratio"], expected)
+
     def test_threshold_shift_is_refused_at_the_most_sensitive_n(self):
         # With delta0 = delta2 = 0, the sigma at n=20 is 0.02725 cm^-1.
         convention = f"{ITERATIVE}; E_I/hc = 10000.3975 cm^-1"

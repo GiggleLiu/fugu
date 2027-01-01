@@ -3393,6 +3393,18 @@
         "expected_sign": 1,
         "max_rel_err": 0.011720023440791545
       },
+      "yb171.g_factor.lodd_f3-2.nu40.5956832.kuroda2025": {
+        "expected_sign": 1,
+        "max_rel_err": 0.029342098688579246
+      },
+      "yb171.g_factor.lodd_f5-2.nu41.6750499.kuroda2025": {
+        "expected_sign": 1,
+        "max_rel_err": 0.006816580174091547
+      },
+      "yb171.g_factor.lodd_f5-2.nu74.0757528.kuroda2025": {
+        "expected_sign": 1,
+        "max_rel_err": 0.02294468799202389
+      },
       "yb171.g_factor.p_f1-2.nu29.8278618.peper2025": {
         "expected_sign": 1,
         "max_rel_err": 0.030560165244873008

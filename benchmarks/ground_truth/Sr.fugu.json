@@ -5983,8 +5983,8 @@
   {
    "id": "sr88.other_transition_energy.5s2_1s0-5s5p_3p0",
    "row": "sr88.other_transition_energy.5s2_1s0-5s5p_3p0",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row converts the frequency used by the catalog",
    "cmd": [
     "transition",
     "88Sr",
@@ -5994,14 +5994,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 4.135667696923859e-06,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row converts the frequency used by the catalog"
   },
   {
    "id": "sr88.other_transition_energy.5s2_1s0-5s5p_3p1",
    "row": "sr88.other_transition_energy.5s2_1s0-5s5p_3p1",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row converts the frequency used by the catalog",
    "cmd": [
     "transition",
     "88Sr",
@@ -6011,14 +6012,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 4.135667696923859e-06,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row converts the frequency used by the catalog"
   },
   {
    "id": "sr88.other_transition_energy.5s2_1s0-5s5p_3p2",
    "row": "sr88.other_transition_energy.5s2_1s0-5s5p_3p2",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row converts the frequency used by the catalog",
    "cmd": [
     "transition",
     "88Sr",
@@ -6028,8 +6030,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 4.135667696923859e-06,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row converts the frequency used by the catalog"
   },
   {
    "id": "sr88.other_transition_energy.5s5p_3p0-5s6s_3s1",
@@ -6085,8 +6088,8 @@
   {
    "id": "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0",
    "row": "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row converts the frequency used by the catalog",
    "cmd": [
     "transition",
     "88Sr",
@@ -6096,14 +6099,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row converts the frequency used by the catalog"
   },
   {
    "id": "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1",
    "row": "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row converts the frequency used by the catalog",
    "cmd": [
     "transition",
     "88Sr",
@@ -6113,14 +6117,15 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row converts the frequency used by the catalog"
   },
   {
    "id": "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2",
    "row": "sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row converts the frequency used by the catalog",
    "cmd": [
     "transition",
     "88Sr",
@@ -6130,8 +6135,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.03335640951981521,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row converts the frequency used by the catalog"
   },
   {
    "id": "sr88.other_wavenumber_vacuum.5s5p_3p0-5s6s_3s1",

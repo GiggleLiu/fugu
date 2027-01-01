@@ -1895,6 +1895,1006 @@
       "r": 1.75039
     },
     {
+      "id": "yb171.g_factor.lodd_f3-2.nu33.0043773.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu33.0043773.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.13,
+      "s_ref": 0.1,
+      "calc": 1.1588602684024052,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0288603,
+      "r": 0.288603
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu38.0640952.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu38.0640952.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.23,
+      "s_ref": 0.1,
+      "calc": 1.249859389086794,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0198594,
+      "r": 0.198594
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu38.9614107.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu38.9614107.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.251,
+      "s_ref": 0.01,
+      "calc": 1.249128906327798,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00187109,
+      "r": 0.187109
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu39.9528596.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu39.9528596.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.25,
+      "s_ref": 0.1,
+      "calc": 1.258084528547513,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00808453,
+      "r": 0.0808453
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu40.5956832.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu40.5956832.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "fail",
+      "reference": 0.985,
+      "s_ref": 0.002,
+      "calc": 0.9560980327917494,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.028902,
+      "r": 14.451
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu40.9285490.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu40.9285490.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.802,
+      "s_ref": 0.01,
+      "calc": 0.8087580861527239,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00675809,
+      "r": 0.675809
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu40.9439152.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu40.9439152.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.263,
+      "s_ref": 0.002,
+      "calc": 1.262278214683079,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.000721785,
+      "r": 0.360893
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu41.9281311.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu41.9281311.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.844,
+      "s_ref": 0.003,
+      "calc": 0.8493668041255885,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0053668,
+      "r": 1.78893
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu41.9348011.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu41.9348011.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.235,
+      "s_ref": 0.002,
+      "calc": 1.2303060686218594,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00469393,
+      "r": 2.34697
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu42.9234523.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu42.9234523.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.26,
+      "s_ref": 0.1,
+      "calc": 1.233054047251887,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.026946,
+      "r": 0.26946
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu42.9294755.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu42.9294755.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.847,
+      "s_ref": 0.01,
+      "calc": 0.8543515036487905,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0073515,
+      "r": 0.73515
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu43.9134669.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu43.9134669.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.28,
+      "s_ref": 0.02,
+      "calc": 1.288714691400786,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00871469,
+      "r": 0.435735
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu43.9289701.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu43.9289701.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.807,
+      "s_ref": 0.004,
+      "calc": 0.8055896795694217,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00141032,
+      "r": 0.35258
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu44.9026075.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu44.9026075.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.293,
+      "s_ref": 0.003,
+      "calc": 1.2994673192169537,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00646732,
+      "r": 2.15577
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu44.9288390.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu44.9288390.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.8,
+      "s_ref": 0.1,
+      "calc": 0.8009958614314,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.000995861,
+      "r": 0.00995861
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu45.8911736.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu45.8911736.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.297,
+      "s_ref": 0.004,
+      "calc": 1.306088667182936,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00908867,
+      "r": 2.27217
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu45.9287697.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu45.9287697.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.8,
+      "s_ref": 0.1,
+      "calc": 0.799850216174198,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.000149784,
+      "r": 0.00149784
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu46.8791932.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu46.8791932.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.308,
+      "s_ref": 0.004,
+      "calc": 1.3113586022669204,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0033586,
+      "r": 0.839651
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu47.0609622.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu47.0609622.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.14,
+      "s_ref": 0.1,
+      "calc": 1.1618788034465817,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0218788,
+      "r": 0.218788
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu47.4360563.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu47.4360563.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.01,
+      "s_ref": 0.02,
+      "calc": 0.9781040808784648,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0318959,
+      "r": 1.5948
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu47.9286853.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu47.9286853.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.802,
+      "s_ref": 0.002,
+      "calc": 0.7992504419472397,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00274956,
+      "r": 1.37478
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu55.7457441.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu55.7457441.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.31,
+      "s_ref": 0.1,
+      "calc": 1.3356199671803457,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.02562,
+      "r": 0.2562
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu56.0590918.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu56.0590918.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.098,
+      "s_ref": 0.01,
+      "calc": 1.1153697734528096,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0173698,
+      "r": 1.73698
+    },
+    {
+      "id": "yb171.g_factor.lodd_f3-2.nu56.9284992.kuroda2025",
+      "row": "yb171.g_factor.lodd_f3-2.nu56.9284992.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.8,
+      "s_ref": 0.002,
+      "calc": 0.799070368410942,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.000929632,
+      "r": 0.464816
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu37.9365633.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu37.9365633.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.052,
+      "s_ref": 0.006,
+      "calc": 1.0594843680110275,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00748437,
+      "r": 1.24739
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu40.0792597.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu40.0792597.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.194,
+      "s_ref": 0.003,
+      "calc": 1.2006746749563164,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00667467,
+      "r": 2.22489
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu40.8508844.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu40.8508844.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.761,
+      "s_ref": 0.002,
+      "calc": 0.7639719224602654,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00297192,
+      "r": 1.48596
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu41.6750499.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu41.6750499.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "fail",
+      "reference": 1.089,
+      "s_ref": 0.002,
+      "calc": 1.0964232558095857,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00742326,
+      "r": 3.71163
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu41.9356366.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu41.9356366.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.044,
+      "s_ref": 0.002,
+      "calc": 1.0434687099087865,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00053129,
+      "r": 0.265645
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu43.6621221.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu43.6621221.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.078,
+      "s_ref": 0.01,
+      "calc": 1.081666365991144,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00366637,
+      "r": 0.366637
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu43.8370847.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu43.8370847.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.793,
+      "s_ref": 0.01,
+      "calc": 0.7941251846600654,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00112518,
+      "r": 0.112518
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu43.9353117.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu43.9353117.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.033,
+      "s_ref": 0.003,
+      "calc": 1.0378875884643306,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00488759,
+      "r": 1.6292
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu46.6384759.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu46.6384759.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.048,
+      "s_ref": 0.009,
+      "calc": 1.0555316028655652,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0075316,
+      "r": 0.836845
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu47.8200539.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu47.8200539.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.833,
+      "s_ref": 0.01,
+      "calc": 0.8379521847511819,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00495218,
+      "r": 0.495218
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu49.9346386.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu49.9346386.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.043,
+      "s_ref": 0.01,
+      "calc": 1.0266261357393431,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0163739,
+      "r": 1.63739
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu51.5857859.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu51.5857859.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.007,
+      "s_ref": 0.003,
+      "calc": 1.008042281746918,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00104228,
+      "r": 0.347427
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu51.8054911.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu51.8054911.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.876,
+      "s_ref": 0.002,
+      "calc": 0.8817258208895538,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00572582,
+      "r": 2.86291
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu55.5305637.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu55.5305637.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.978,
+      "s_ref": 0.002,
+      "calc": 0.9738768179855156,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00412318,
+      "r": 2.06159
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu55.7935270.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu55.7935270.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.917,
+      "s_ref": 0.01,
+      "calc": 0.9200150850218553,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00301509,
+      "r": 0.301509
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu62.4052777.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu62.4052777.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.932,
+      "s_ref": 0.007,
+      "calc": 0.9304987506718364,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00150125,
+      "r": 0.214464
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu62.7770959.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu62.7770959.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.977,
+      "s_ref": 0.01,
+      "calc": 0.9684828929529368,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00851711,
+      "r": 0.851711
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu62.9338935.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu62.9338935.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.027,
+      "s_ref": 0.006,
+      "calc": 1.014879999326154,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.01212,
+      "r": 2.02
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu73.0758403.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu73.0758403.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.186,
+      "s_ref": 0.013,
+      "calc": 1.2005669106400714,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0145669,
+      "r": 1.12053
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu73.1365777.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu73.1365777.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.885,
+      "s_ref": 0.006,
+      "calc": 0.897338233709262,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0123382,
+      "r": 2.05637
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu74.0757528.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu74.0757528.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "fail",
+      "reference": 1.173,
+      "s_ref": 0.004,
+      "calc": 1.199914119014644,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0269141,
+      "r": 6.72853
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu74.1082585.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu74.1082585.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.89,
+      "s_ref": 0.01,
+      "calc": 0.8969924842971655,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00699248,
+      "r": 0.699248
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu75.0750680.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu75.0750680.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.125,
+      "s_ref": 0.011,
+      "calc": 1.1554482018628691,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0304482,
+      "r": 2.76802
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu75.0800529.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu75.0800529.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 0.937,
+      "s_ref": 0.003,
+      "calc": 0.9410916262314668,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00409163,
+      "r": 1.36388
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu76.0758916.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu76.0758916.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.203,
+      "s_ref": 0.004,
+      "calc": 1.1994151204703876,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00358488,
+      "r": 0.89622
+    },
+    {
+      "id": "yb171.g_factor.lodd_f5-2.nu77.0757889.kuroda2025",
+      "row": "yb171.g_factor.lodd_f5-2.nu77.0757889.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.2,
+      "s_ref": 0.01,
+      "calc": 1.2005296611879592,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.000529661,
+      "r": 0.0529661
+    },
+    {
       "id": "yb171.g_factor.p_f1-2.nu28.0560523.peper2025",
       "row": "yb171.g_factor.p_f1-2.nu28.0560523.peper2025",
       "class": "lande_g_factor",
@@ -6492,6 +7492,26 @@
       "r": 5.27136
     },
     {
+      "id": "yb171.transition_frequency.l2_f5-2.nu30.2830951-lodd_f5-2.nu29.7236865.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu30.2830951-lodd_f5-2.nu29.7236865.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -136300.49,
+      "s_ref": 0.1,
+      "calc": -136300.52011617104,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47782,
+      "pull": -0.00672395,
+      "absolute_miss": 0.0301162,
+      "r": 0.301162
+    },
+    {
       "id": "yb171.transition_frequency.l2_f5-2.nu31.2828519-l3_f7-2.nu30.8850837.kuroda2025",
       "row": "yb171.transition_frequency.l2_f5-2.nu31.2828519-l3_f7-2.nu30.8850837.kuroda2025",
       "class": "catalog_input",
@@ -6530,6 +7550,46 @@
       "pull": -0.177767,
       "absolute_miss": 0.79635,
       "r": 7.9635
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu34.2823173-lodd_f5-2.nu33.7108892.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu34.2823173-lodd_f5-2.nu33.7108892.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -95701.22,
+      "s_ref": 0.1,
+      "calc": -95701.78193379585,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47504,
+      "pull": -0.125539,
+      "absolute_miss": 0.561934,
+      "r": 5.61934
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu35.2821834-lodd_f5-2.nu35.9372538.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu35.2821834-lodd_f5-2.nu35.9372538.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 95467.48,
+      "s_ref": 0.1,
+      "calc": 95468.57132073224,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47511,
+      "pull": 0.243803,
+      "absolute_miss": 1.09132,
+      "r": 10.9132
     },
     {
       "id": "yb171.transition_frequency.l2_f5-2.nu36.2820652-l3_f7-2.nu35.7003420.kuroda2025",
@@ -6732,6 +7792,46 @@
       "r": 1.12272
     },
     {
+      "id": "yb171.transition_frequency.l2_f5-2.nu39.2817828-lodd_f3-2.nu37.9288214.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu39.2817828-lodd_f3-2.nu37.9288214.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -154815.18,
+      "s_ref": 0.1,
+      "calc": -154815.6506723752,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47274,
+      "pull": -0.105205,
+      "absolute_miss": 0.470672,
+      "r": 4.70672
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu39.2817828-lodd_f5-2.nu40.8508844.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu39.2817828-lodd_f5-2.nu40.8508844.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 160637.21,
+      "s_ref": 0.1,
+      "calc": 160638.50688714176,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.4731,
+      "pull": 0.289858,
+      "absolute_miss": 1.29689,
+      "r": 12.9689
+    },
+    {
       "id": "yb171.transition_frequency.l2_f5-2.nu40.2817072-l3_f7-2.nu41.6696716.kuroda2025",
       "row": "yb171.transition_frequency.l2_f5-2.nu40.2817072-l3_f7-2.nu41.6696716.kuroda2025",
       "class": "catalog_input",
@@ -6750,6 +7850,66 @@
       "pull": 0.0817913,
       "absolute_miss": 0.365946,
       "r": 3.65946
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu40.2817072-lodd_f3-2.nu38.9287576.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu40.2817072-lodd_f3-2.nu38.9287576.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -143376.97,
+      "s_ref": 0.1,
+      "calc": -143377.47311485175,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47268,
+      "pull": -0.112458,
+      "absolute_miss": 0.503115,
+      "r": 5.03115
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu40.2817072-lodd_f3-2.nu41.9348011.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu40.2817072-lodd_f3-2.nu41.9348011.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 156697.6,
+      "s_ref": 0.1,
+      "calc": 156699.41008706973,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 5.6629,
+      "pull": 0.31959,
+      "absolute_miss": 1.81009,
+      "r": 18.1009
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu41.2523228-lodd_f3-2.nu42.9294755.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu41.2523228-lodd_f3-2.nu42.9294755.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 148100.17,
+      "s_ref": 0.1,
+      "calc": 148100.5774035683,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47256,
+      "pull": 0.0910667,
+      "absolute_miss": 0.407404,
+      "r": 4.07404
     },
     {
       "id": "yb171.transition_frequency.l2_f5-2.nu42.2815767-l4_f5-2.nu40.9739616.kuroda2025",
@@ -6810,6 +7970,26 @@
       "pull": -0.0345363,
       "absolute_miss": 0.154505,
       "r": 1.54505
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu42.2815767-lodd_f3-2.nu43.9289701.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu42.2815767-lodd_f3-2.nu43.9289701.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 135433.28,
+      "s_ref": 0.1,
+      "calc": 135433.8091325363,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47263,
+      "pull": 0.118275,
+      "absolute_miss": 0.529133,
+      "r": 5.29133
     },
     {
       "id": "yb171.transition_frequency.l2_f5-2.nu44.2522700-l3_f7-2.nu45.6399140.kuroda2025",
@@ -6892,6 +8072,66 @@
       "r": 2.56419
     },
     {
+      "id": "yb171.transition_frequency.l2_f5-2.nu45.2814210-lodd_f5-2.nu44.0784706.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu45.2814210-lodd_f5-2.nu44.0784706.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -88770.33,
+      "s_ref": 0.1,
+      "calc": -88770.92084555722,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 5.65819,
+      "pull": -0.104407,
+      "absolute_miss": 0.590846,
+      "r": 5.90846
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu46.2813773-lodd_f3-2.nu47.9286853.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu46.2813773-lodd_f3-2.nu47.9286853.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 103762.8,
+      "s_ref": 0.1,
+      "calc": 103762.94463005677,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47245,
+      "pull": 0.0323299,
+      "absolute_miss": 0.14463,
+      "r": 1.4463
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu46.2813773-lodd_f5-2.nu47.8200539.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu46.2813773-lodd_f5-2.nu47.8200539.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 97248.93,
+      "s_ref": 0.1,
+      "calc": 97249.0024629442,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47261,
+      "pull": 0.0161974,
+      "absolute_miss": 0.0724629,
+      "r": 0.724629
+    },
+    {
       "id": "yb171.transition_frequency.l2_f5-2.nu48.2812995-l3_f7-2.nu50.8068865.kuroda2025",
       "row": "yb171.transition_frequency.l2_f5-2.nu48.2812995-l3_f7-2.nu50.8068865.kuroda2025",
       "class": "catalog_input",
@@ -6952,6 +8192,66 @@
       "r": 2.95429
     },
     {
+      "id": "yb171.transition_frequency.l2_f5-2.nu48.2812995-lodd_f3-2.nu50.9286044.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu48.2812995-lodd_f3-2.nu50.9286044.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 142906.15,
+      "s_ref": 0.1,
+      "calc": 142906.26767115446,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47241,
+      "pull": 0.0263039,
+      "absolute_miss": 0.117671,
+      "r": 1.17671
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu49.2812647-lodd_f3-2.nu46.9287222.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu49.2812647-lodd_f3-2.nu46.9287222.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -139216.97,
+      "s_ref": 0.1,
+      "calc": -139216.27937719494,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47239,
+      "pull": 0.154381,
+      "absolute_miss": 0.690623,
+      "r": 6.90623
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu54.2811206-lodd_f5-2.nu51.8054911.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu54.2811206-lodd_f5-2.nu51.8054911.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -109261.85,
+      "s_ref": 0.1,
+      "calc": -109262.28882929523,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47244,
+      "pull": -0.098094,
+      "absolute_miss": 0.438829,
+      "r": 4.38829
+    },
+    {
       "id": "yb171.transition_frequency.l2_f5-2.nu55.2810962-l3_f7-2.nu57.9337365.kuroda2025",
       "row": "yb171.transition_frequency.l2_f5-2.nu55.2810962-l3_f7-2.nu57.9337365.kuroda2025",
       "class": "catalog_input",
@@ -6972,6 +8272,46 @@
       "r": 1.40067
     },
     {
+      "id": "yb171.transition_frequency.l2_f5-2.nu55.2810962-lodd_f3-2.nu57.9284857.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu55.2810962-lodd_f3-2.nu57.9284857.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 96147.45,
+      "s_ref": 0.1,
+      "calc": 96147.30726668655,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.4723,
+      "pull": -0.031907,
+      "absolute_miss": 0.142733,
+      "r": 1.42733
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu55.2810962-lodd_f5-2.nu58.4813282.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu55.2810962-lodd_f5-2.nu58.4813282.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 114594.9,
+      "s_ref": 0.1,
+      "calc": 114595.2070618812,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47258,
+      "pull": 0.0686372,
+      "absolute_miss": 0.307062,
+      "r": 3.07062
+    },
+    {
       "id": "yb171.transition_frequency.l2_f5-2.nu65.2808887-l3_f7-2.nu70.9328247.kuroda2025",
       "row": "yb171.transition_frequency.l2_f5-2.nu65.2808887-l3_f7-2.nu70.9328247.kuroda2025",
       "class": "catalog_input",
@@ -6990,6 +8330,66 @@
       "pull": 0.142355,
       "absolute_miss": 0.636824,
       "r": 6.36824
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu65.2808887-lodd_f3-2.nu69.9283674.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu65.2808887-lodd_f3-2.nu69.9283674.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 99201.62,
+      "s_ref": 0.1,
+      "calc": 99201.59607393613,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47223,
+      "pull": -0.00534858,
+      "absolute_miss": 0.0239261,
+      "r": 0.239261
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu65.2808887-lodd_f5-2.nu70.9336134.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu65.2808887-lodd_f5-2.nu70.9336134.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 118135.08,
+      "s_ref": 0.1,
+      "calc": 118135.04235634471,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 4.47233,
+      "pull": -0.00841491,
+      "absolute_miss": 0.0376437,
+      "r": 0.376437
+    },
+    {
+      "id": "yb171.transition_frequency.l2_f5-2.nu68.2808237-lodd_f5-2.nu77.0757889.kuroda2025",
+      "row": "yb171.transition_frequency.l2_f5-2.nu68.2808237-lodd_f5-2.nu77.0757889.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": 151847.8,
+      "s_ref": 0.1,
+      "calc": 151848.02608031614,
+      "method": [
+        "hyperfine_mqdt"
+      ],
+      "s_calc": 5.65716,
+      "pull": 0.0399573,
+      "absolute_miss": 0.22608,
+      "r": 2.2608
     },
     {
       "id": "yb171.transition_frequency.s_f1-2.nu27.7206406-p_f1-2.nu28.0560523.peper2025",
@@ -8397,6 +9797,86 @@
       "r": 6758.13
     },
     {
+      "id": "yb174.g_factor.6s34g_+_g4.kuroda2025",
+      "row": "yb174.g_factor.6s34g_+_g4.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.012,
+      "s_ref": 0.009,
+      "calc": 1.0182344050001348,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00623441,
+      "r": 0.692712
+    },
+    {
+      "id": "yb174.g_factor.6s34g_-_g4.kuroda2025",
+      "row": "yb174.g_factor.6s34g_-_g4.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.021,
+      "s_ref": 0.004,
+      "calc": 1.0318815602179112,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.0108816,
+      "r": 2.72039
+    },
+    {
+      "id": "yb174.g_factor.6s37g_+_g4.kuroda2025",
+      "row": "yb174.g_factor.6s37g_+_g4.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.018,
+      "s_ref": 0.004,
+      "calc": 1.018234405000135,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.000234405,
+      "r": 0.0586013
+    },
+    {
+      "id": "yb174.g_factor.6s37g_-_g4.kuroda2025",
+      "row": "yb174.g_factor.6s37g_-_g4.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.031,
+      "s_ref": 0.004,
+      "calc": 1.0318815602179112,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00088156,
+      "r": 0.22039
+    },
+    {
       "id": "yb174.g_factor.6s37g_3g3.kuroda2025",
       "row": "yb174.g_factor.6s37g_3g3.kuroda2025",
       "class": "lande_g_factor",
@@ -8415,6 +9895,46 @@
       "pull": null,
       "absolute_miss": 0.00342017,
       "r": 0.855043
+    },
+    {
+      "id": "yb174.g_factor.6s41g_+_g4.kuroda2025",
+      "row": "yb174.g_factor.6s41g_+_g4.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.013,
+      "s_ref": 0.004,
+      "calc": 1.0182344050001342,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00523441,
+      "r": 1.3086
+    },
+    {
+      "id": "yb174.g_factor.6s41g_-_g4.kuroda2025",
+      "row": "yb174.g_factor.6s41g_-_g4.kuroda2025",
+      "class": "lande_g_factor",
+      "basis": "fugu CLI model",
+      "quantity": "g_factor",
+      "unit": "dimensionless",
+      "judge": true,
+      "status": "pass",
+      "reference": 1.027,
+      "s_ref": 0.005,
+      "calc": 1.0318815602179108,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": null,
+      "pull": null,
+      "absolute_miss": 0.00488156,
+      "r": 0.976312
     },
     {
       "id": "yb174.g_factor.6s41g_3g3.kuroda2025",
@@ -11241,6 +12761,46 @@
       "e1_source": "coulomb"
     },
     {
+      "id": "yb174.transition_frequency.6s38d_1d2-6s34g_+_g4.kuroda2025",
+      "row": "yb174.transition_frequency.6s38d_1d2-6s34g_+_g4.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -208352.33,
+      "s_ref": 0.1,
+      "calc": -208352.77815191142,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": 91.2468,
+      "pull": -0.00491142,
+      "absolute_miss": 0.448152,
+      "r": 4.48152
+    },
+    {
+      "id": "yb174.transition_frequency.6s38d_1d2-6s34g_-_g4.kuroda2025",
+      "row": "yb174.transition_frequency.6s38d_1d2-6s34g_-_g4.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -208219.13,
+      "s_ref": 0.1,
+      "calc": -208219.13835650138,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": 91.2468,
+      "pull": -0.0000915813,
+      "absolute_miss": 0.0083565,
+      "r": 0.083565
+    },
+    {
       "id": "yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025",
       "row": "yb174.transition_frequency.6s38d_1d2-6s34g_3g3.kuroda2025",
       "class": "catalog_input",
@@ -11565,6 +13125,46 @@
       "pull": -0.00757309,
       "absolute_miss": 0.964208,
       "r": 1.20526
+    },
+    {
+      "id": "yb174.transition_frequency.6s41d_1d2-6s37g_+_g4.kuroda2025",
+      "row": "yb174.transition_frequency.6s41d_1d2-6s37g_+_g4.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -162348.77,
+      "s_ref": 0.1,
+      "calc": -162349.16476289445,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": 91.2337,
+      "pull": -0.00432694,
+      "absolute_miss": 0.394763,
+      "r": 3.94763
+    },
+    {
+      "id": "yb174.transition_frequency.6s41d_1d2-6s37g_-_g4.kuroda2025",
+      "row": "yb174.transition_frequency.6s41d_1d2-6s37g_-_g4.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -162245.26,
+      "s_ref": 0.1,
+      "calc": -162245.23010232553,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": 91.2337,
+      "pull": 0.000327704,
+      "absolute_miss": 0.0298977,
+      "r": 0.298977
     },
     {
       "id": "yb174.transition_frequency.6s41d_1d2-6s37g_3g3.kuroda2025",
@@ -12094,6 +13694,46 @@
       "pull": 0.000191867,
       "absolute_miss": 0.0254996,
       "r": 0.254996
+    },
+    {
+      "id": "yb174.transition_frequency.6s45d_1d2-6s41g_+_g4.kuroda2025",
+      "row": "yb174.transition_frequency.6s45d_1d2-6s41g_+_g4.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -119876.03,
+      "s_ref": 0.1,
+      "calc": -119876.39346108775,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": 91.2238,
+      "pull": -0.00398428,
+      "absolute_miss": 0.363461,
+      "r": 3.63461
+    },
+    {
+      "id": "yb174.transition_frequency.6s45d_1d2-6s41g_-_g4.kuroda2025",
+      "row": "yb174.transition_frequency.6s45d_1d2-6s41g_-_g4.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -119799.73,
+      "s_ref": 0.1,
+      "calc": -119799.8332092427,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": 91.2238,
+      "pull": -0.00113138,
+      "absolute_miss": 0.103209,
+      "r": 1.03209
     },
     {
       "id": "yb174.transition_frequency.6s45d_1d2-6s41g_3g3.kuroda2025",
@@ -12723,6 +14363,46 @@
       "pull": 0.000245844,
       "absolute_miss": 0.0224217,
       "r": 0.224217
+    },
+    {
+      "id": "yb174.transition_frequency.6s51d_1d2-6s46g_+_g4.kuroda2025",
+      "row": "yb174.transition_frequency.6s51d_1d2-6s46g_+_g4.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -145588.17,
+      "s_ref": 0.1,
+      "calc": -145588.099153338,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": 91.2159,
+      "pull": 0.000776692,
+      "absolute_miss": 0.0708467,
+      "r": 0.708467
+    },
+    {
+      "id": "yb174.transition_frequency.6s51d_1d2-6s46g_-_g4.kuroda2025",
+      "row": "yb174.transition_frequency.6s51d_1d2-6s46g_-_g4.kuroda2025",
+      "class": "catalog_input",
+      "basis": "the model's parameters come from this paper",
+      "quantity": "transition_frequency",
+      "unit": "MHz",
+      "judge": false,
+      "status": "info",
+      "reference": -145533.86,
+      "s_ref": 0.1,
+      "calc": -145533.7788680855,
+      "method": [
+        "two_electron_mqdt"
+      ],
+      "s_calc": 91.2159,
+      "pull": 0.000889449,
+      "absolute_miss": 0.0811319,
+      "r": 0.811319
     },
     {
       "id": "yb174.transition_frequency.6s51d_1d2-6s46g_3g3.kuroda2025",
