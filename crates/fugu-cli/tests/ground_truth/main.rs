@@ -567,9 +567,7 @@ fn check_database(element_filter: Option<String>, quantity: Option<&str>) {
             writeln!(differences, "{element}:\n{}", err.trim_end()).unwrap();
         }
     }
-    if partial {
-        runner.report();
-    }
+    runner.report();
     assert!(
         differences.is_empty(),
         "Ground-truth checks failed.\n{differences}\

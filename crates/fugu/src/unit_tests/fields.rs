@@ -84,8 +84,14 @@ fn test_ea_gj_table_matches_full_relaxed_cc_properties() {
         include_cbs: false,
         ..CcConfig::default()
     };
-    let focused = compute_ea_gj_table(&cfg).unwrap();
     let full = compute_cc_properties(&cfg).unwrap();
+    let focused = compute_ea_gj_table(&CcConfig {
+        include_triples: true,
+        triples_virt_per_kappa: Some(2),
+        triples_virt_l_max: Some(1),
+        ..cfg
+    })
+    .unwrap();
     assert!(!focused.is_empty());
     for st in &full.states {
         if let Some(full_g) = st.g_j_relaxed {

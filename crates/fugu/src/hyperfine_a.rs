@@ -14,14 +14,40 @@ mod dcb_solver;
 #[cfg(feature = "dcb")]
 use dcb_solver::hyperfine_a_inner;
 
+/// Preferred outer turning point (Bohr) for automatic Ritz anchors. The explicit
+/// benchmark prescription in tools/ground_truth_map.py uses the same ceiling.
+const HYPERFINE_R_PLUS_LOCALIZED_MAX: f64 = 45.0;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+enum DirectHyperfineError {
+    OutsideRadialBox(String),
+    Other(String),
+}
+
+impl From<String> for DirectHyperfineError {
+    fn from(message: String) -> Self {
+        Self::Other(message)
+    }
+}
+
+impl DirectHyperfineError {
+    fn into_string(self) -> String {
+        match self {
+            Self::OutsideRadialBox(msg) | Self::Other(msg) => msg,
+        }
+    }
+}
+
 #[cfg(not(feature = "dcb"))]
 fn hyperfine_a_inner(
     _species: &str,
     _state: &str,
     _cache_dir: Option<&Path>,
     _include_df_baseline: bool,
-) -> Result<HyperfineAOutput, String> {
-    Err("ab initio four-component hyperfine requires the `dcb` feature".into())
+) -> Result<HyperfineAOutput, DirectHyperfineError> {
+    Err(DirectHyperfineError::Other(
+        "ab initio four-component hyperfine requires the `dcb` feature".into(),
+    ))
 }
 
 /// Nuclear magnetization / finite-size model used for the primary hyperfine calculation.
@@ -332,6 +358,12 @@ pub fn hyperfine_a_qdt_scaled_with_ritz(
     )
 }
 
+// Solve -Z_net²/(2ν²) = -Z_net/r + l(l+1)/(2r²) for the larger radius.
+fn ritz_outer_turning_point(nu: f64, l: usize, z_net: u32) -> f64 {
+    let disc = (1.0 - ((l * (l + 1)) as f64) / (nu * nu)).max(0.0);
+    nu * nu * (1.0 + disc.sqrt()) / f64::from(z_net)
+}
+
 /// Compute hyperfine constants using explicit automatic QDT scaling resolved from the
 /// built-in atom catalog's `quantum_defects.series` and declared `series_meta` convention.
 ///
@@ -355,9 +387,8 @@ pub fn hyperfine_a_auto_qdt(
     if explicit_anchor.is_none() {
         match hyperfine_a_inner(species, &target_label, cache_dir, true) {
             Ok(direct) if direct.box_edge_weight <= WARN_EDGE_WEIGHT => return Ok(direct),
-            Ok(_) => {}
-            Err(err) if err.contains("outside the radial box basis") => {}
-            Err(err) => return Err(err),
+            Ok(_) | Err(DirectHyperfineError::OutsideRadialBox(_)) => {}
+            Err(err) => return Err(err.into_string()),
         }
     }
 
@@ -427,7 +458,20 @@ pub fn hyperfine_a_auto_qdt(
                 "no direct radial-basis anchor for {species_name} {target_label} (maximum L = 3)"
             ));
         }
-        let n_anchor = n_min.map_or(atom.n_base(target.l), |lo| lo.max(atom.n_base(target.l)));
+        let base = atom.n_base(target.l);
+        let n_lo = n_min.unwrap_or(base).max(base);
+        // The target is in-domain, so all lower n >= n_lo are in-domain too.
+        // If even n_lo exceeds the preferred radius (e.g. Li 6S), the actual
+        // orbital edge-weight check below still decides whether it is usable.
+        let n_anchor = (n_lo..target.n)
+            .take_while(|&n| {
+                ritz_qdt_state(n, &coefs, conv).is_ok_and(|q| {
+                    ritz_outer_turning_point(q.nu, target.l, atom.z_net)
+                        <= HYPERFINE_R_PLUS_LOCALIZED_MAX
+                })
+            })
+            .last()
+            .unwrap_or(n_lo);
         if n_anchor >= target.n || n_max.is_some_and(|hi| n_anchor > hi) {
             return Err(format!(
                 "cannot auto-select an in-domain lower-n anchor for {species_name} {target_label} \
@@ -506,7 +550,8 @@ fn hyperfine_a_qdt_scaled_inner(
     let scale = qdt_hyperfine_scale(anchor_qdt, target_qdt)?;
     let anchor_label = anchor.display_label();
     let target_label = target.display_label();
-    let anchor_out = hyperfine_a_inner(species, &anchor_label, cache_dir, include_df_baseline)?;
+    let anchor_out = hyperfine_a_inner(species, &anchor_label, cache_dir, include_df_baseline)
+        .map_err(DirectHyperfineError::into_string)?;
     if anchor_out.box_edge_weight > WARN_EDGE_WEIGHT {
         return Err(format!(
             "anchor {anchor_label} is not cleanly localized for QDT scaling \
@@ -570,7 +615,7 @@ pub fn hyperfine_a_with_cache(
     state: &str,
     cache_dir: Option<&Path>,
 ) -> Result<HyperfineAOutput, String> {
-    hyperfine_a_inner(species, state, cache_dir, true)
+    hyperfine_a_inner(species, state, cache_dir, true).map_err(DirectHyperfineError::into_string)
 }
 
 /// Compute hyperfine constants for `level`/`transition` shifts, skipping the optional DF baseline
@@ -580,5 +625,5 @@ pub(crate) fn hyperfine_a_for_level(
     state: &str,
     cache_dir: Option<&Path>,
 ) -> Result<HyperfineAOutput, String> {
-    hyperfine_a_inner(species, state, cache_dir, false)
+    hyperfine_a_inner(species, state, cache_dir, false).map_err(DirectHyperfineError::into_string)
 }

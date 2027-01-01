@@ -145,6 +145,12 @@ Three unambiguous state label formats are accepted across all commands:
 - *Even-isotope divalent LS-coupled states:* `<n>_<2S+1><L><J>`, for example `60_1S0`, `61_3S1`, `16_1D2`, `16_3D2`, `20_3P1`.
 - *Odd-isotope divalent `FJ` hyperfine states:* `<n_or_nu>_F<F>` or `<n_or_nu>_<L>_F<F>`, for example `54_F1/2`, `54.28_S_F1/2`, `54_F3/2`, `50_S_F9/2`.
 
+For an odd-parity level with mixed $p$ and $f$ character, use `<nu>_ODD_F<F>`.
+For example, `fugu --json level 171Yb 33.0043773_ODD_F3/2` uses the effective quantum
+number relative to the upper ionic hyperfine threshold (Kuroda et al., 2025, Table S33).
+Supply a noninteger $nu$. The solver searches both orbital channels at fixed $F$ and
+rejects ambiguous assignments or a nearest root farther than 0.01 in $nu$.
+
 == Uncertainty estimation
 
 For the normal mass component, use electronic levels without hyperfine labels. For example,

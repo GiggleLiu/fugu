@@ -1608,6 +1608,87 @@ fn test_projected_triples_virt_validation_workspace_and_cache() -> Result<()> {
 }
 
 #[test]
+fn test_ccsd_core_cancellation_during_iteration() {
+    let mut cfg = DcbConfig::coulomb_only(3, Some(7), 1);
+    cfg.l_max = 1;
+    cfg.n_spans = 16;
+    let df = DiracFockAtom::solve(cfg);
+    let solver = LccsdConfig { l_max: 1, k_max: 2, n_virt_per_kappa: 2, ..Default::default() };
+    let cs = CoulombSpace::build(&df, &solver);
+    let cancel = CancelToken::new();
+    let limits = PropertiesLimits::bounded(ResourceBudget::default(), Some(&cancel));
+    let mut polls = 0;
+    let result = solve_ccsd_core_checked(&cs, &solver, &mut || {
+        polls += 1;
+        // Preflight and the first iteration have already passed.
+        if polls == 3 {
+            cancel.cancel();
+        }
+        limits.check("ccsd_core")
+    });
+    let Err(error) = result else { panic!("CCSD ignored cancellation") };
+    assert!(matches!(
+        error.downcast_ref::<ResourceBudgetError>(),
+        Some(ResourceBudgetError::Cancelled { stage: "ccsd_core" })
+    ));
+    assert_eq!(polls, 3);
+}
+
+#[test]
+fn test_bounded_ea_property_tables_reject_resource_limits() {
+    let cfg = CcConfig {
+        z: 3,
+        mass_number: Some(7),
+        l_max: 1,
+        n_fno: 2,
+        n_spans: 20,
+        r_max: Some(25.0),
+        ..Default::default()
+    };
+    let cancel = CancelToken::new();
+    cancel.cancel();
+
+    let errors = |budget, cancel| {
+        [
+            compute_ea_gj_table_bounded(&cfg, budget, cancel).unwrap_err(),
+            compute_ea_e1_table_bounded(&cfg, budget, cancel).unwrap_err(),
+        ]
+    };
+    for error in errors(ResourceBudget::default(), Some(&cancel)) {
+        assert!(
+            matches!(
+                error.downcast_ref::<ResourceBudgetError>(),
+                Some(ResourceBudgetError::Cancelled { .. })
+            ),
+            "{error}"
+        );
+    }
+    let tiny_budget = ResourceBudget { memory_limit_bytes: 1, ..ResourceBudget::default() };
+    for error in errors(tiny_budget, None) {
+        assert!(
+            matches!(
+                error.downcast_ref::<ResourceBudgetError>(),
+                Some(ResourceBudgetError::MemoryLimitExceeded { limit_bytes: 1, .. })
+            ),
+            "{error}"
+        );
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        let zero_timeout = ResourceBudget { wall_timeout_ms: Some(0), ..ResourceBudget::default() };
+        for error in errors(zero_timeout, None) {
+            assert!(
+                matches!(
+                    error.downcast_ref::<ResourceBudgetError>(),
+                    Some(ResourceBudgetError::TimeBudgetExceeded { timeout_ms: 0, .. })
+                ),
+                "{error}"
+            );
+        }
+    }
+}
+
+#[test]
 fn test_compute_ea_e1_table_matches_compute_cc_properties() -> Result<()> {
     let cfg = CcConfig {
         z: 3,
@@ -1622,7 +1703,13 @@ fn test_compute_ea_e1_table_matches_compute_cc_properties() -> Result<()> {
         ..Default::default()
     };
     let report = compute_cc_properties(&cfg)?;
-    let table = compute_ea_e1_table(&cfg)?;
+    let table = compute_ea_e1_table(&CcConfig {
+        include_triples: true,
+        triples_l_max: Some(1),
+        triples_n_fno: Some(1),
+        triples_core_min_energy_au: Some(-5.0),
+        ..cfg
+    })?;
     let report_e1: Vec<_> = report.transitions.iter().filter(|t| t.multipole == "E1").collect();
     assert!(!report_e1.is_empty());
     assert_eq!(table.transitions.len(), report_e1.len());

@@ -1022,6 +1022,26 @@ pub(super) fn solve_ccsd_core_impl(
     guess: Option<(&[f64], &DoublesTensor)>,
     use_gemm: bool,
 ) -> CcsdCore {
+    solve_ccsd_core_impl_checked(cs, cfg, guess, use_gemm, &mut || Ok(()))
+        .expect("unbounded CCSD iteration cannot be cancelled")
+}
+
+pub(in crate::dcb) fn solve_ccsd_core_checked(
+    cs: &CoulombSpace,
+    cfg: &LccsdConfig,
+    check: &mut dyn FnMut() -> anyhow::Result<()>,
+) -> anyhow::Result<CcsdCore> {
+    check()?;
+    solve_ccsd_core_impl_checked(cs, cfg, None, should_use_gemm_batching(cs), check)
+}
+
+fn solve_ccsd_core_impl_checked(
+    cs: &CoulombSpace,
+    cfg: &LccsdConfig,
+    guess: Option<(&[f64], &DoublesTensor)>,
+    use_gemm: bool,
+    check: &mut dyn FnMut() -> anyhow::Result<()>,
+) -> anyhow::Result<CcsdCore> {
     let nc = cs.core_indices.len();
     let nv = cs.virt_indices.len();
     let (mut t1, mut t2) = match guess {
@@ -1072,6 +1092,7 @@ pub(super) fn solve_ccsd_core_impl(
     let mut diis = DiisMixer::new(6);
 
     for iter in 0..cfg.max_iters {
+        check()?;
         iters_done = iter + 1;
 
         let (rhs1, rhs2) = ws.ccsd_core_rhs(cs, &t1, &t2, &t2_tilde);
@@ -1141,7 +1162,8 @@ pub(super) fn solve_ccsd_core_impl(
         }
     }
 
-    ws.build_ccsd_core_from_amplitudes(cs, t1, t2, iters_done, final_res, cfg.tol)
+    check()?;
+    Ok(ws.build_ccsd_core_from_amplitudes(cs, t1, t2, iters_done, final_res, cfg.tol))
 }
 
 impl CcsdCore {

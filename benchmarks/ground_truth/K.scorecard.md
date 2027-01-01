@@ -1,10 +1,10 @@
-135 judged: 105 pass, 30 fail, 0 no answer. 58 shown for information. 129 not yet mapped.
+134 judged: 104 pass, 30 fail, 0 no answer. 59 shown for information. 129 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
 ## catalog_input
 
-Shown for information because the catalog's series parameters were fitted to this paper's levels or this row is the source of a catalog number.
+Shown for information because the catalog's series parameters were fitted to this paper's levels or this row is the source of a catalog number or this row quotes the measurement used by the catalog.
 
 N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 
@@ -67,6 +67,7 @@ N = 0, median r = n/a, within 1: 0, within 3: 0, within 10: 0.
 | k39.quantum_defect.p3_2.delta4.peper2019 | 0.1961 dimensionless | 0.000600000 | 0.196100 | 0.00000 | 0.00000 | info |  |  |
 | k39.quantum_defect.p3_2.delta6.peper2019 | 0.3716 dimensionless | 0.00220000 | 0.371600 | 0.00000 | 0.00000 | info |  |  |
 | k39.transition_frequency.4s1_2-4p1_2.tiecke | 389.286058716 THz | 6.20000e-8 | 389.286 | 5.68434e-14 | 9.16829e-7 | info | 76168.13 | 255.86 |
+| k39.transition_frequency.4s1_2-4p3_2.tiecke | 391.01617003 THz | 1.20000e-7 | 391.016 | 2.88708e-10 | 0.00240590 | info | 21352.81 | 132.57 |
 | k40.transition_frequency.4s1_2-4p1_2.tiecke | 389.286184353 THz | 7.30000e-8 | 389.286 | -8.69398e-7 | 11.9096 | info | 64848.98 | n/a |
 | k40.transition_frequency.4s1_2-4p3_2.tiecke | 391.01629605 THz | 8.80000e-8 | 391.016 | -8.69398e-7 | 9.87952 | info | 29251.30 | n/a |
 | k41.transition_frequency.4s1_2-4p1_2.tiecke | 389.286294205 THz | 6.20000e-8 | 389.286 | 1.13687e-13 | 1.83366e-6 | info | 76682.24 | n/a |
@@ -277,16 +278,15 @@ N = 5, median r = 2.24185, within 1: 2, within 3: 3, within 10: 5.
 
 ## transition_frequency
 
-N = 2, median r = 1.93812, within 1: 1, within 3: 1, within 10: 2.
+N = 1, median r = 3.87383, within 1: 0, within 3: 0, within 10: 1.
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| transition_frequency | rel 1.56827e-7 | 2 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | rel 3.13653e-7 | 1 | 0 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | k39.transition_frequency.4s-5p1_2.zhu2022 | 24701.399 cm^-1 | 0.00200000 | 24701.4 | -0.00774766 | 3.87383 | fail |  |  |
-| k39.transition_frequency.4s1_2-4p3_2.tiecke | 391.01617003 THz | 1.20000e-7 | 391.016 | 2.88708e-10 | 0.00240590 | pass | 21352.81 | 132.57 |
 
 ## Coverage
 
@@ -301,7 +301,7 @@ N = 2, median r = 1.93812, within 1: 1, within 3: 1, within 10: 2.
 | lifetime | 16 | 8 | 0 |  | rel 0.00471773 | 0 | 0 | 7 | 1 | 0 | — |
 | polarizability | 7 | 5 | 0 |  | rel 0.00352289 | 0 | 0 | 5 | 0 | 0 | — |
 | quantum_defect | 26 | 8 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
-| transition_frequency | 46 | 7 | 0 |  | rel 1.56827e-7 | 2 | 0 | 0 | 0 | 0 | — |
+| transition_frequency | 46 | 7 | 0 |  | rel 3.13653e-7 | 1 | 0 | 0 | 0 | 0 | — |
 
 Unmapped quantities: 10. Unmapped measured rows: 126.
 

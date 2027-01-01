@@ -409,6 +409,8 @@ def series_constants(group, atom, ip_rows, fit_thresholds, series, n_min, n_max,
     catalog = {key: atom[key]["value"] for key in ("Ip_cm", "R_mu_cm")}
     paper_ip = threshold["value"] if threshold else catalog["Ip_cm"]
     paper_r = rydberg["value"] if rydberg else catalog["R_mu_cm"]
+    z_net = int(atom.get("z_net", 2 if atom["class"] == "ion" else 1))
+    z2 = z_net * z_net
     coefficients = {order: value for _, order, value, _, _ in group}
     sigma_d0 = group[0][3]
     if n_min > n_max:
@@ -417,8 +419,8 @@ def series_constants(group, atom, ip_rows, fit_thresholds, series, n_min, n_max,
     for n in range(n_min, n_max + 1):
         nu = ritz_nu(n, coefficients, convention)
         # Subtract the terms separately to resolve small shifts of the excitation.
-        shift = (paper_ip - catalog["Ip_cm"]) - (paper_r - catalog["R_mu_cm"]) / nu**2
-        tolerance = 2 * paper_r * sigma_d0 / nu**3
+        shift = (paper_ip - catalog["Ip_cm"]) - z2 * (paper_r - catalog["R_mu_cm"]) / nu**2
+        tolerance = 2 * z2 * paper_r * sigma_d0 / nu**3
         ratios.append((n, abs(shift) / tolerance))
     worst_n, max_ratio = max(ratios, key=lambda point: point[1])
     audit = {"paper": {"Ip_cm": threshold, "R_mu_cm": rydberg}, "catalog": catalog,

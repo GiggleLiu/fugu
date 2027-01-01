@@ -594,6 +594,23 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(entry["cmd"], ["level", "87Sr", "40_1S0_F9/2"])
         self.assertEqual(entry["minus"]["cmd"], ["level", "87Sr", "40_3S1_F11/2"])
 
+    def test_odd_parity_hyperfine_g_factor_uses_upper_ionic_threshold(self):
+        reference = row("odd-gf", species="171Yb", quantity="g_factor", unit="dimensionless",
+                        states=["|nu_Fc=1=40.5956832, L=odd (1 or 3), F=3/2>"],
+                        convention="g_F multiplying m_F mu_B B")
+        atom = {"class": "divalent", "nuclear_spin_I": 0.5}
+        entry = rules.g_factor(reference, atom)
+        self.assertEqual(entry["cmd"], ["level", "171Yb", "40.5956832_ODD_F3/2"])
+        self.assertEqual(entry["value"], "lande_gf")
+
+        lower_threshold = {**reference, "states": [reference["states"][0].replace("Fc=1", "Fc=0")]}
+        with self.assertRaisesRegex(rules.Unreviewed, "upper ionic hyperfine threshold"):
+            rules.g_factor(lower_threshold, atom)
+
+    def test_signed_g4_states_select_the_singlet_and_triplet(self):
+        self.assertEqual(rules.exact_state("6s34g + G4", "divalent"), "34_1G4")
+        self.assertEqual(rules.exact_state("6s34g - G4", "divalent"), "34_3G4")
+
     def test_mqdt_inputs_are_identified_by_paper_and_fitted_spectrum(self):
         atom = {"class": "divalent", "nuclear_spin_I": 0.5}
         source = {"identifier": "arXiv:2406.01482v2", "locator": "Table S25, row 1"}
@@ -1083,6 +1100,56 @@ class GroundTruthMapTest(unittest.TestCase):
         self.assertEqual(div_by_id["div-level-quoted"]["class"], "catalog_input")
         self.assertEqual(div_by_id["div-level-quoted"]["cmd"][0], "series")
         self.assertTrue(div_by_id["div-level-other"]["judge"])
+
+    def test_ported_anchor_excludes_quoted_origin_and_unit_converted_table(self):
+        atom = {
+            "class": "divalent", "nuclear_spin_I": 0.0,
+            "mqdt": {"low_n_levels_cm": {"5_1S0": 0.0, "5_3P0": 14317.5}},
+        }
+        paper = "A. Doe et al., PRA 109, 012345 (2024)"
+        table = {"identifier": "compiled-frequency-table", "locator": "Table 1, frequency"}
+        anchor = row("clock", species="88Sr", quantity="transition_frequency",
+                     states=["5s2 1S0", "5s5p 3P0"], unit="MHz",
+                     value=14317.5 * 29979.2458,
+                     convention="frequency from the 5s2 1S0 ground state", source=table, origin=paper)
+        same_paper = {**anchor, "id": "clock-reprinted", "source": {"identifier": "separate-reprint"}}
+        converted = {
+            **anchor, "id": "converted", "quantity": "other:wavenumber_vacuum", "unit": "cm^-1",
+            "value": 14317.5, "kind": "derived", "theory_input": False, "origin": None,
+            "convention": "vacuum wavenumber nu/c",
+            "source": {**table, "locator": "Table 1, vacuum wavenumber"},
+        }
+        independent = {**converted, "id": "independent",
+                       "source": {**converted["source"], "identifier": "independent-paper"}}
+        provenance = {"ports": [{
+            "species": "88Sr", "item": "anchor/5_3P0",
+            "data": [{"row": anchor["id"], "paper": ["citation", paper], "scale": 1}],
+        }]}
+        result = rules.build({"element": "Sr", "rows": [anchor, same_paper, converted, independent]},
+                             {}, {"88Sr": atom}, {}, energy_provenance=provenance)
+        entries = {entry["row"]: entry for entry in result["mappings"]}
+        for ref, reason in [
+            (same_paper, "this row quotes the measurement used by the catalog"),
+            (converted, "this row converts the frequency used by the catalog"),
+        ]:
+            with self.subTest(row=ref["id"]):
+                entry = entries[ref["id"]]
+                self.assertFalse(entry["judge"])
+                self.assertEqual(entry["class"], "catalog_input")
+                self.assertEqual(entry["why_not_judge"], reason)
+        self.assertTrue(entries["independent"]["judge"])
+
+        # The same article may report independent frequency standards in
+        # different campaigns (e.g. Lindvall et al., Tables III and IV).
+        primary = {**anchor, "origin": None}
+        separate = {**primary, "id": "separate", "conditions": "earlier campaign",
+                    "source": {**table, "locator": "Table 2, frequency"}}
+        provenance["ports"][0]["data"][0]["paper"] = list(rules.source_paper(primary))
+        result = rules.build({"element": "Sr", "rows": [primary, separate]},
+                             {}, {"88Sr": atom}, {}, energy_provenance=provenance)
+        entries = {entry["row"]: entry for entry in result["mappings"]}
+        self.assertFalse(entries["clock"]["judge"])
+        self.assertTrue(entries["separate"]["judge"])
 
     def test_base_series_meta_origin_and_same_paper_isotope_holdout(self):
         na_atom = {

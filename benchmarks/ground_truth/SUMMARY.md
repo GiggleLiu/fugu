@@ -14,7 +14,7 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |c6|6|5|3|2|1|0|2|1.21022|66.7%|rel 0.0614928|0|0|1|1|1|—|
 |decay_rate|87|72|66|43|23|0|6|2.04749|65.2%|rel 0.163799|0|0|3|25|38|—|
 |forster_defect|0|6|6|6|0|0|0|1.56586|100.0%|abs 3.13171 MHz|—|—|—|—|—|0|
-|g_factor|168|109|109|89|20|0|0|0.904259|81.7%|rel 0.01172|1|14|34|59|1|—|
+|g_factor|168|165|165|142|23|0|0|0.89217|86.1%|rel 0.00871761|1|14|75|74|1|—|
 |hyperfine_constant|832|924|881|473|408|0|43|2.33232|53.7%|rel 0.0186473|0|9|298|402|170|—|
 |hyperfine_splitting|78|68|57|11|46|0|11|48.8238|19.3%|rel 0.00305295|6|6|24|20|1|—|
 |ionization_energy|48|16|6|4|2|0|10|1.76879|66.7%|rel 1.4539e-08|5|1|0|0|0|—|
@@ -26,17 +26,17 @@ Median miss is the absolute error divided by the reference magnitude (rel) for j
 |other:fine_structure_interval|16|31|26|23|3|0|5|0.76809|88.5%|abs 0.310989 MHz|—|—|—|—|—|0|
 |other:level_separation|47|47|47|36|11|0|0|0.535061|76.6%|abs 7.69041 MHz|—|—|—|—|—|0|
 |other:magic_frequency|0|1|1|0|1|0|0|2530.27|0.0%|rel 6.86538e-06|0|1|0|0|0|—|
-|other:transition_energy|0|6|6|4|2|0|0|0.980751|66.7%|rel 1.89858e-07|6|0|0|0|0|—|
-|other:wavenumber_vacuum|0|6|6|4|2|0|0|0.485129|66.7%|rel 1.84346e-07|6|0|0|0|0|—|
+|other:transition_energy|0|6|3|1|2|0|3|419.336|33.3%|rel 6.89243e-07|3|0|0|0|0|—|
+|other:wavenumber_vacuum|0|6|3|1|2|0|3|507.542|33.3%|rel 6.89535e-07|3|0|0|0|0|—|
 |polarizability|62|53|51|34|17|0|2|1.18141|66.7%|rel 0.0046875|0|1|35|14|1|—|
 |quantum_defect|159|45|7|7|0|0|38|0|100.0%|rel 0|7|0|0|0|0|—|
 |reduced_e1|0|24|17|14|3|0|7|1.56255|82.4%|rel 0.00482262|0|0|12|4|1|—|
 |reduced_e2|0|1|1|0|1|0|0|3.59776|0.0%|rel 0.0158882|0|0|0|1|0|—|
 |stark_polarizability|189|167|162|129|33|0|5|0.745314|79.6%|rel 0.0295628|0|1|36|99|26|—|
-|transition_frequency|938|568|307|172|135|0|261|1.89103|56.0%|rel 4.99281e-09|239|52|15|1|0|—|
+|transition_frequency|938|596|306|171|135|0|290|1.89272|55.9%|rel 5.63666e-09|238|52|15|1|0|—|
 |tuneout_wavelength|14|3|2|0|2|0|1|19.1407|0.0%|rel 3.03032e-06|0|2|0|0|0|—|
 
-Unmapped quantities: 137. Unmapped measured rows: 2033.
+Unmapped quantities: 137. Unmapped measured rows: 1949.
 
 ## Ba
 
@@ -156,7 +156,7 @@ Unmapped quantities: 3. Unmapped measured rows: 9.
 |lifetime|12|8|8|7|1|0|0|2.11442|87.5%|rel 0.00471773|0|0|7|1|0|—|
 |polarizability|2|5|5|3|2|0|0|2.24185|60.0%|rel 0.00352289|0|0|5|0|0|—|
 |quantum_defect|26|8|0|0|0|0|8|n/a|n/a|rel n/a|0|0|0|0|0|—|
-|transition_frequency|45|7|2|1|1|0|5|1.93812|50.0%|rel 1.56827e-07|2|0|0|0|0|—|
+|transition_frequency|45|7|1|0|1|0|6|3.87383|0.0%|rel 3.13653e-07|1|0|0|0|0|—|
 
 Unmapped quantities: 10. Unmapped measured rows: 126.
 
@@ -245,8 +245,8 @@ Unmapped quantities: 16. Unmapped measured rows: 210.
 |magic_wavelength|7|3|3|0|3|0|0|9778.2|0.0%|rel 0.00115402|0|1|2|0|0|—|
 |other:level_separation|47|47|47|36|11|0|0|0.535061|76.6%|abs 7.69041 MHz|—|—|—|—|—|0|
 |other:magic_frequency|0|1|1|0|1|0|0|2530.27|0.0%|rel 6.86538e-06|0|1|0|0|0|—|
-|other:transition_energy|0|6|6|4|2|0|0|0.980751|66.7%|rel 1.89858e-07|6|0|0|0|0|—|
-|other:wavenumber_vacuum|0|6|6|4|2|0|0|0.485129|66.7%|rel 1.84346e-07|6|0|0|0|0|—|
+|other:transition_energy|0|6|3|1|2|0|3|419.336|33.3%|rel 6.89243e-07|3|0|0|0|0|—|
+|other:wavenumber_vacuum|0|6|3|1|2|0|3|507.542|33.3%|rel 6.89535e-07|3|0|0|0|0|—|
 |polarizability|7|1|1|0|1|0|0|1231.54|0.0%|rel 0.0348492|0|0|0|1|0|—|
 |reduced_e1|0|5|0|0|0|0|5|n/a|n/a|rel n/a|0|0|0|0|0|—|
 |transition_frequency|40|24|20|6|14|0|4|23.8085|30.0%|rel 0.000438164|4|2|13|1|0|—|
@@ -272,7 +272,7 @@ Unmapped quantities: 6. Unmapped measured rows: 18.
 |Quantity|Measured with σ|Mapped|Judged|Pass|Fail|No answer|Info only|Median r|Share within 3|Median miss|<1e-6|1e-6–<1e-4|1e-4–<1e-2|1e-2–1e-1|>1e-1|Other units|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 |c6|2|2|2|1|1|0|0|2.30232|50.0%|rel 0.393813|0|0|0|1|1|—|
-|g_factor|149|94|94|82|12|0|0|0.893645|87.2%|rel 0.0138423|0|1|33|59|1|—|
+|g_factor|149|150|150|135|15|0|0|0.853377|90.0%|rel 0.0099073|0|1|74|74|1|—|
 |hyperfine_constant|19|23|22|0|22|0|1|801.97|0.0%|rel 0.284734|0|0|1|8|13|—|
 |hyperfine_splitting|2|1|1|1|0|0|0|0.115373|100.0%|rel 0.00263066|0|0|1|0|0|—|
 |ionization_energy|3|3|2|1|1|0|1|4.3715|50.0%|rel 3.60803e-09|2|0|0|0|0|—|
@@ -284,9 +284,9 @@ Unmapped quantities: 6. Unmapped measured rows: 18.
 |polarizability|1|3|3|0|3|0|0|285.498|0.0%|rel 0.00587552|0|0|3|0|0|—|
 |reduced_e1|0|6|6|5|1|0|0|1.309|83.3%|rel 0.0331889|0|0|2|3|1|—|
 |stark_polarizability|156|156|156|124|32|0|0|0.728378|79.5%|rel 0.0319019|0|1|32|97|26|—|
-|transition_frequency|277|213|66|53|13|0|147|0.676859|80.3%|rel 1.99346e-06|20|46|0|0|0|—|
+|transition_frequency|277|241|66|53|13|0|175|0.676859|80.3%|rel 1.99346e-06|20|46|0|0|0|—|
 
-Unmapped quantities: 33. Unmapped measured rows: 468.
+Unmapped quantities: 33. Unmapped measured rows: 384.
 
 ## Yb+
 

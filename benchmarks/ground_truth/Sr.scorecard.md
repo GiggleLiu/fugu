@@ -1,4 +1,4 @@
-288 judged: 194 pass, 94 fail, 0 no answer. 34 shown for information. 246 not yet mapped.
+282 judged: 188 pass, 94 fail, 0 no answer. 40 shown for information. 246 not yet mapped.
 
 Median miss is the absolute error divided by the reference magnitude (rel) for judged answers with a nonzero reference. The five bands count relative misses. Quantities listed in [the miss policy](../../tools/ground_truth_miss.json) use the absolute error in one common unit (abs). Other units counts judged answers excluded from the absolute median because their units could not be converted.
 
@@ -45,6 +45,8 @@ N = 5, median r = 3.88012, within 1: 2, within 3: 2, within 10: 3.
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | ionization_energy | rel 2.39997e-6 | 0 | 1 | 0 | 0 | 0 | — |
+| other:transition_energy | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
+| other:wavenumber_vacuum | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | transition_frequency | rel 6.94661e-7 | 3 | 1 | 0 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
@@ -59,6 +61,12 @@ N = 5, median r = 3.88012, within 1: 2, within 3: 2, within 10: 3.
 | freq.5_3P2-6_3S1 | 423.91634 THz | 3.00000e-5 | 423.913 | -0.00306921 | 102.307 | info | -98.97 | -99.04 |
 | ip.couturier | 1377012721 MHz | 10.0000 | 1.37701e9 | 2.38419e-7 | 2.38419e-8 | info | -0.01 | n/a |
 | ip.rubbmark | 45932.09 cm^-1 | 0.150000 | 45932.2 | 0.110236 | 0.734904 | pass | 0.73 | n/a |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p0 | 1.7751446488980402 eV | 4.00000e-16 | 1.77514 | -4.44089e-16 | 1.11022 | info | -50045408.37 | -41549111.37 |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p1 | 1.79830875068 eV | 4.00000e-11 | 1.79831 | -5.82867e-13 | 0.0145717 | info | -13149.01 | -13367.63 |
+| sr88.other_transition_energy.5s2_1s0-5s5p_3p2 | 1.847184573571 eV | 8.00000e-12 | 1.84718 | 4.32987e-14 | 0.00541234 | info | -51750.63 | -51062.43 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0 | 14317.507160837482 cm^-1 | 3.00000e-12 | 14317.5 | 0.00000 | 0.00000 | info | -53819125.24 | -44682157.75 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1 | 14504.3382415 cm^-1 | 3.00000e-7 | 14504.3 | 2.44108e-8 | 0.0813695 | info | -14140.43 | -14375.53 |
+| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2 | 14898.54833853 cm^-1 | 7.00000e-8 | 14898.5 | 9.18590e-10 | 0.0131227 | info | -47702.50 | -47068.14 |
 
 ## clock_polarizability
 
@@ -496,26 +504,20 @@ N = 3, median r = 6.52197, within 1: 1, within 3: 1, within 10: 2.
 
 ## transition_frequency
 
-N = 20, median r = 1.66698, within 1: 7 (35.0%), within 3: 13 (65.0%), within 10: 16 (80.0%).
+N = 14, median r = 2.47069, within 1: 2 (14.3%), within 3: 7 (50.0%), within 10: 10 (71.4%).
 
 | Quantity | Median miss | <1e-6 | 1e-6–<1e-4 | 1e-4–<1e-2 | 1e-2–1e-1 | >1e-1 | Other units |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| other:transition_energy | rel 1.89858e-7 | 6 | 0 | 0 | 0 | 0 | — |
-| other:wavenumber_vacuum | rel 1.84346e-7 | 6 | 0 | 0 | 0 | 0 | — |
+| other:transition_energy | rel 6.89243e-7 | 3 | 0 | 0 | 0 | 0 | — |
+| other:wavenumber_vacuum | rel 6.89535e-7 | 3 | 0 | 0 | 0 | 0 | — |
 | transition_frequency | rel 0.000490633 | 0 | 0 | 8 | 0 | 0 | — |
 
 | Row | Measured | Uncertainty | fugu | Miss | r | Status | ARC | PairInteraction |
 | --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
 | sr88.other_transition_energy.5s2_1s0-5s5p_1p1 | 2.6902662 eV | 1.20000e-6 | 2.69027 | -1.02154e-6 | 0.851282 | pass | 0.08 | -0.85 |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p0 | 1.7751446488980402 eV | 4.00000e-16 | 1.77514 | -4.44089e-16 | 1.11022 | pass | -50045408.37 | -41549111.37 |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p1 | 1.79830875068 eV | 4.00000e-11 | 1.79831 | -5.82867e-13 | 0.0145717 | pass | -13149.01 | -13367.63 |
-| sr88.other_transition_energy.5s2_1s0-5s5p_3p2 | 1.847184573571 eV | 8.00000e-12 | 1.84718 | 4.32987e-14 | 0.00541234 | pass | -51750.63 | -51062.43 |
 | sr88.other_transition_energy.5s5p_3p0-5s6s_3s1 | 1.825205603 eV | 3.00000e-9 | 1.82520 | -1.25801e-6 | 419.336 | fail | -412.72 | -414.90 |
 | sr88.other_transition_energy.5s5p_3p1-5s6s_3s1 | 1.802041505 eV | 2.00000e-9 | 1.80204 | -1.26179e-6 | 630.895 | fail | -367.99 | -365.19 |
 | sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_1p1 | 21698.46 cm^-1 | 0.00900000 | 21698.5 | -0.00800000 | 0.888889 | pass | 0.11 | -0.88 |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p0 | 14317.507160837482 cm^-1 | 3.00000e-12 | 14317.5 | 0.00000 | 0.00000 | pass | -53819125.24 | -44682157.75 |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p1 | 14504.3382415 cm^-1 | 3.00000e-7 | 14504.3 | 2.44108e-8 | 0.0813695 | pass | -14140.43 | -14375.53 |
-| sr88.other_wavenumber_vacuum.5s2_1s0-5s5p_3p2 | 14898.54833853 cm^-1 | 7.00000e-8 | 14898.5 | 9.18590e-10 | 0.0131227 | pass | -47702.50 | -47068.14 |
 | sr88.other_wavenumber_vacuum.5s5p_3p0-5s6s_3s1 | 14721.27599 cm^-1 | 2.00000e-5 | 14721.3 | -0.0101508 | 507.542 | fail | -499.53 | -502.17 |
 | sr88.other_wavenumber_vacuum.5s5p_3p1-5s6s_3s1 | 14534.444933 cm^-1 | 1.70000e-5 | 14534.4 | -0.0101745 | 598.501 | fail | -349.04 | -346.38 |
 | sr88.transition_frequency.5s123f_1f3-5s126d_1d2.fields2021 | 2486.8 MHz | 1.00000 | 2492.56 | 5.76430 | 5.76430 | fail | 3.40 | n/a |
@@ -542,8 +544,8 @@ N = 20, median r = 1.66698, within 1: 7 (35.0%), within 3: 13 (65.0%), within 10
 | magic_wavelength | 11 | 1 | 10 |  | rel 0.00115402 | 0 | 1 | 2 | 0 | 0 | — |
 | other:level_separation | 47 | 47 | 0 |  | abs 7.69041 MHz | — | — | — | — | — | 0 |
 | other:magic_frequency | 1 | 1 | 0 |  | rel 6.86538e-6 | 0 | 1 | 0 | 0 | 0 | — |
-| other:transition_energy | 7 | 6 | 0 |  | rel 1.89858e-7 | 6 | 0 | 0 | 0 | 0 | — |
-| other:wavenumber_vacuum | 7 | 6 | 0 |  | rel 1.84346e-7 | 6 | 0 | 0 | 0 | 0 | — |
+| other:transition_energy | 7 | 6 | 0 |  | rel 6.89243e-7 | 3 | 0 | 0 | 0 | 0 | — |
+| other:wavenumber_vacuum | 7 | 6 | 0 |  | rel 6.89535e-7 | 3 | 0 | 0 | 0 | 0 | — |
 | polarizability | 7 | 1 | 1 |  | rel 0.0348492 | 0 | 0 | 0 | 1 | 0 | — |
 | reduced_e1 | 5 | 5 | 0 |  | rel n/a | 0 | 0 | 0 | 0 | 0 | — |
 | transition_frequency | 89 | 24 | 2 |  | rel 0.000438164 | 4 | 2 | 13 | 1 | 0 | — |

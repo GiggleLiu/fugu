@@ -27,8 +27,8 @@ use super::triples::CoreTriples;
 use super::{CcGroundPolarizabilities, EeElectric, EeResponse, EeSector, EeTensor};
 use crate::constants::{l_letter, HA_TO_CM};
 use crate::dcb::all_order::{
-    residual_converged, solve_ccsd_core, solve_ccsd_valence, ActiveOrb, CcsdCore, CoulombSpace,
-    LccsdConfig,
+    residual_converged, solve_ccsd_core, solve_ccsd_core_checked, solve_ccsd_valence, ActiveOrb,
+    CcsdCore, CoulombSpace, LccsdConfig,
 };
 use crate::dcb::breit::BreitMode;
 use crate::dcb::bspline::DiracSpinor;
@@ -330,7 +330,21 @@ struct PropertiesLimits<'a> {
     timeout_ms: u64,
 }
 
-impl PropertiesLimits<'_> {
+impl<'a> PropertiesLimits<'a> {
+    fn bounded(budget: ResourceBudget, cancel: Option<&'a CancelToken>) -> Self {
+        #[cfg(not(target_arch = "wasm32"))]
+        let start = Instant::now();
+        #[cfg(target_arch = "wasm32")]
+        let _ = budget;
+        Self {
+            cancel,
+            #[cfg(not(target_arch = "wasm32"))]
+            deadline: budget.wall_timeout_ms.map(|ms| start + Duration::from_millis(ms)),
+            #[cfg(not(target_arch = "wasm32"))]
+            timeout_ms: budget.wall_timeout_ms.unwrap_or(0),
+        }
+    }
+
     fn unbounded() -> Self {
         Self {
             cancel: None,
@@ -997,7 +1011,9 @@ fn cc_reference(
         tol: 1e-10,
         ..Default::default()
     };
+    limits.check("coulomb_space")?;
     let full = CoulombSpace::build(&df, &solver_cfg);
+    limits.check("fno_config")?;
     let targets: Vec<_> = EA_CHANNELS
         .into_iter()
         .filter(|k| full.lowest_valence_idx(*k).is_some())
@@ -1046,6 +1062,11 @@ fn cc_reference(
             fno.extra_virtual_rdms.push((0.25, d_e1_val));
         }
     }
+    let solve_core = |cs: &CoulombSpace, solver: &LccsdConfig| -> Result<CcsdCore> {
+        let cc = solve_ccsd_core_checked(cs, solver, &mut || limits.check("ccsd_core"))?;
+        limits.check("ccsd_core")?;
+        Ok(cc)
+    };
     if cfg.include_cbs {
         limits.check("cbs_low_setup")?;
         let l_max = cfg.l_max - 1;
@@ -1105,7 +1126,7 @@ fn cc_reference(
             drop(full);
             (cs_lo, Some(cs_hi), None, None)
         };
-        let cc_lo = solve_ccsd_core(&cs_lo, &solver_lo);
+        let cc_lo = solve_core(&cs_lo, &solver_lo)?;
         ensure!(cc_lo.is_converged(), "CBS low-rung CCSD residual {:e}", cc_lo.core.final_residual);
         let low_start = Instant::now();
         let rung = LowRung::solve(
@@ -1130,7 +1151,7 @@ fn cc_reference(
             }
         };
         solver_cfg.n_virt_per_kappa = cfg.n_fno;
-        let cc = solve_ccsd_core(&cs, &solver_cfg);
+        let cc = solve_core(&cs, &solver_cfg)?;
         ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
         return Ok((df, cs, cc, solver_cfg, dea_rem_hi, Some((rung, dt))));
     }
@@ -1150,7 +1171,7 @@ fn cc_reference(
         None
     };
     solver_cfg.n_virt_per_kappa = cfg.n_fno;
-    let cc = solve_ccsd_core(&cs, &solver_cfg);
+    let cc = solve_core(&cs, &solver_cfg)?;
     ensure!(cc.is_converged(), "CCSD residual {:e}", cc.core.final_residual);
 
     Ok((df, cs, cc, solver_cfg, dea_cbs_rem, None))
@@ -1169,15 +1190,7 @@ pub fn compute_cc_properties_bounded(
     cancel: Option<&CancelToken>,
 ) -> Result<(CcReport, ResourceUsageReport)> {
     let est = check_cc_properties_budget(cfg, budget)?;
-    #[cfg(not(target_arch = "wasm32"))]
-    let start = Instant::now();
-    let limits = PropertiesLimits {
-        cancel,
-        #[cfg(not(target_arch = "wasm32"))]
-        deadline: budget.wall_timeout_ms.map(|ms| start + Duration::from_millis(ms)),
-        #[cfg(not(target_arch = "wasm32"))]
-        timeout_ms: budget.wall_timeout_ms.unwrap_or(0),
-    };
+    let limits = PropertiesLimits::bounded(budget, cancel);
     limits.check("preflight")?;
     let (report, setup_time_s, solve_time_s) = compute_cc_properties_inner(cfg, limits)?;
     #[cfg(not(target_arch = "wasm32"))]
@@ -3694,25 +3707,53 @@ fn dea_properties(
     Ok(())
 }
 
+const SPECIALIZED_EA_DEFAULT_BUDGET: ResourceBudget =
+    ResourceBudget { memory_limit_bytes: 3_584 * 1024 * 1024, wall_timeout_ms: Some(300_000) };
+
+fn specialized_ea_reference(
+    cfg: &CcConfig,
+    budget: ResourceBudget,
+    limits: PropertiesLimits<'_>,
+) -> Result<CcReference> {
+    let kind = cc_sector(cfg)?;
+    ensure!(kind == CcSectorKind::OneValenceEa, "EA tables require a one-valence EA system");
+    // Both tables solve SD only, even when the caller also uses this configuration for triples.
+    let table_cfg = CcConfig {
+        include_cbs: false,
+        include_triples: false,
+        triples_l_max: None,
+        triples_n_fno: None,
+        triples_core_min_energy_au: None,
+        triples_virt_per_kappa: None,
+        triples_virt_l_max: None,
+        include_polarizability: false,
+        include_relaxed_moments: true,
+        nuclear_moments: None,
+        ..cfg.clone()
+    };
+    check_cc_properties_budget(&table_cfg, budget)?;
+    limits.check("ea_preflight")?;
+    cc_reference(&table_cfg, kind, limits)
+}
+
 /// Compute fixed and core-response-relaxed four-component `EA-EOM-CCSD` Landé `g_J` factors
 /// `(g_fixed, g_relaxed)` for the lowest localized valence state of each `EA_CHANNELS` `kappa`.
 ///
 /// Shares the exact `cc_reference` setup and `Sector(1, 0)` magnetic-dipole response solve with
 /// [`compute_cc_properties`], while skipping unused HFS, E2, and transition response solves.
 pub fn compute_ea_gj_table(cfg: &CcConfig) -> Result<BTreeMap<i32, (f64, f64)>> {
-    let kind = cc_sector(cfg)?;
-    ensure!(
-        kind == CcSectorKind::OneValenceEa,
-        "compute_ea_gj_table requires a one-valence EA system"
-    );
-    let mut gj_cfg = cfg.clone();
-    gj_cfg.include_cbs = false;
-    gj_cfg.include_triples = false;
-    gj_cfg.include_polarizability = false;
-    gj_cfg.include_relaxed_moments = true;
-    gj_cfg.nuclear_moments = None;
-    let (df, cs, cc, solver_cfg, _, _) =
-        cc_reference(&gj_cfg, kind, PropertiesLimits::unbounded())?;
+    compute_ea_gj_table_bounded(cfg, SPECIALIZED_EA_DEFAULT_BUDGET, None)
+}
+
+/// Budget- and cancellation-bounded variant of [`compute_ea_gj_table`].
+pub fn compute_ea_gj_table_bounded(
+    cfg: &CcConfig,
+    budget: ResourceBudget,
+    cancel: Option<&CancelToken>,
+) -> Result<BTreeMap<i32, (f64, f64)>> {
+    let limits = PropertiesLimits::bounded(budget, cancel);
+    let (df, cs, cc, solver_cfg, _, _) = specialized_ea_reference(cfg, budget, limits)?;
+    limits.check("ea_gj_setup")?;
     let m1 = if df.cfg.qed.any_enabled() {
         reduced_magnetic_dipole_with_qed_on_orbs(&df, &cs.orbs)
     } else {
@@ -3720,12 +3761,15 @@ pub fn compute_ea_gj_table(cfg: &CcConfig) -> Result<BTreeMap<i32, (f64, f64)>> 
     };
     let base = EaHamiltonian::new(&cs, &cc, -1)?;
     base.hbar.ladders.prepare_virtual_matrices();
+    limits.check("ea_sectors")?;
     let scalar = Sector::build(base.hbar.clone(), 0, 0);
     let k1 = Sector::build(base.hbar.clone(), 1, 0);
     let vertices = Arc::new(EaHRows::new(&base.hbar));
+    limits.check("ea_gj_core_field")?;
     let f_g = super::ea::EaCoreFieldResponse::new_from_basis(&scalar.basis, &k1, &m1, 1e-13, None)?;
     let mut out = BTreeMap::new();
     for kappa in EA_CHANNELS {
+        limits.check("ea_gj_channel")?;
         let Some(i) = cs.lowest_valence_idx(kappa) else { continue };
         let other_sector;
         let sector = if kappa == -1 {
@@ -3734,7 +3778,9 @@ pub fn compute_ea_gj_table(cfg: &CcConfig) -> Result<BTreeMap<i32, (f64, f64)>> 
             other_sector = base.with_symmetry(kappa)?;
             &other_sector
         };
+        limits.check("ea_gj_root")?;
         let root = ea_root(sector, &cc, i, &solver_cfg)?;
+        limits.check("ea_gj_gradient")?;
         if root.energy >= 0.0 {
             continue;
         }
@@ -3743,9 +3789,11 @@ pub fn compute_ea_gj_table(cfg: &CcConfig) -> Result<BTreeMap<i32, (f64, f64)>> 
             continue;
         }
         let grad1 = super::ea::ea_moment_gradient(sector, &root, &k1, vertices.clone(), None);
+        limits.check("ea_gj_response")?;
         let (g_fixed, g_relaxed) = f_g.evaluate_with_gradient(sector, &root, &m1, &grad1, None)?;
         out.insert(kappa, (lande_g(j, g_fixed), lande_g(j, g_relaxed)));
     }
+    limits.check("ea_gj_complete")?;
     Ok(out)
 }
 
@@ -3793,22 +3841,21 @@ const EA_E1_MAX_EDGE_WEIGHT: f64 = 1.0e-3;
 /// `ea_transition_reduced_me` pipeline with [`compute_cc_properties`], while skipping unused
 /// HFS, M1, E2, and polarizability solves.
 pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
-    let kind = cc_sector(cfg)?;
-    ensure!(
-        kind == CcSectorKind::OneValenceEa,
-        "compute_ea_e1_table requires a one-valence EA system"
-    );
-    let mut e1_cfg = cfg.clone();
-    e1_cfg.include_cbs = false;
-    e1_cfg.include_triples = false;
-    e1_cfg.include_polarizability = false;
-    e1_cfg.include_relaxed_moments = true;
-    e1_cfg.nuclear_moments = None;
-    let (df, cs, cc, solver_cfg, _, _) =
-        cc_reference(&e1_cfg, kind, PropertiesLimits::unbounded())?;
+    compute_ea_e1_table_bounded(cfg, SPECIALIZED_EA_DEFAULT_BUDGET, None)
+}
 
+/// Budget- and cancellation-bounded variant of [`compute_ea_e1_table`].
+pub fn compute_ea_e1_table_bounded(
+    cfg: &CcConfig,
+    budget: ResourceBudget,
+    cancel: Option<&CancelToken>,
+) -> Result<EaE1Table> {
+    let limits = PropertiesLimits::bounded(budget, cancel);
+    let (df, cs, cc, solver_cfg, _, _) = specialized_ea_reference(cfg, budget, limits)?;
+    limits.check("ea_e1_setup")?;
     let base = EaHamiltonian::new(&cs, &cc, -1)?;
     base.hbar.ladders.prepare_virtual_matrices();
+    limits.check("ea_sectors")?;
     let scalar = Sector::build(base.hbar.clone(), 0, 0);
     let dipole_sector = Sector::build(base.hbar.clone(), 1, 1);
     let vertices = Arc::new(EaHRows::new(&base.hbar));
@@ -3816,6 +3863,7 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
     let mut sectors: Vec<Option<EaHamiltonian<'_>>> = Vec::with_capacity(EA_CHANNELS.len());
     let mut entries: Vec<(usize, EaRoot, EaE1State)> = Vec::new();
     for (ch_idx, &kappa) in EA_CHANNELS.iter().enumerate() {
+        limits.check("ea_e1_channel")?;
         let occ = df.n_core_by_kappa.get(&kappa).copied().unwrap_or(0);
         let Some(sp) = df.spectrum.get(&kappa).and_then(|spec| spec.get(occ)) else {
             sectors.push(None);
@@ -3832,6 +3880,7 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
         };
         let sector = if kappa == -1 { None } else { Some(base.with_symmetry(kappa)?) };
         let sec_ref = sector.as_ref().unwrap_or(&base);
+        limits.check("ea_e1_root")?;
         let root0 = ea_root(sec_ref, &cc, i0, &solver_cfg)?;
         if root0.energy < 0.0 && sec_ref.singles_weight(&root0) >= 0.5 {
             let l = crate::dcb::bspline::l_from_kappa(kappa);
@@ -3852,6 +3901,7 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
     }
     entries.sort_by(|a, b| a.1.energy.total_cmp(&b.1.energy));
 
+    limits.check("ea_e1_response")?;
     let response = EaTransitionResponse::new(&scalar, &dipole_sector, &cs.z_e1, vertices);
     let cap = if response.drive().len().saturating_mul(std::mem::size_of::<f64>()) > 4_000_000 {
         24
@@ -3871,6 +3921,7 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
             if omega <= 0.0 || lo_st.l.abs_diff(hi_st.l) != 1 || !triangle(lo_st.j, hi_st.j, 1.0) {
                 continue;
             }
+            limits.check("ea_e1_transition")?;
             let lower_sector = sec_for(*lo_ch);
             let forward = EaTensor::new(lower_sector, upper_sector, 1, &cs.z_e1)?;
             let reverse = EaTensor::new(upper_sector, lower_sector, 1, &cs.z_e1)?;
@@ -3885,6 +3936,7 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
 
             let mut a_rel = a_fixed;
             let mut b_rel = b_fixed;
+            limits.check("ea_e1_forward")?;
             a_rel += response.correction_with_subspace(
                 lower_sector,
                 lo_root,
@@ -3892,6 +3944,7 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
                 hi_root,
                 Some(&mut op_subspace),
             )?;
+            limits.check("ea_e1_reverse")?;
             b_rel += response.correction_with_subspace(
                 upper_sector,
                 hi_root,
@@ -3907,6 +3960,7 @@ pub fn compute_ea_e1_table(cfg: &CcConfig) -> Result<EaE1Table> {
     }
 
     let states = entries.into_iter().map(|(_, _, st)| st).collect();
+    limits.check("ea_e1_complete")?;
     Ok(EaE1Table { states, transitions })
 }
 

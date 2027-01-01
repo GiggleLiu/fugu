@@ -96,7 +96,10 @@ WAVELENGTH_UNITS = {"nm", "pm", "µm", "μm", "um", "Å"}
 FINE_STRUCTURE = re.compile(r"(\d+)\s*(?:\^?2)?([spdfghik])(\d+)/2", re.I)
 DOUBLE_LABEL = re.compile(r"(\d+)([spdfghik])\s+2\2(\d+)/2", re.I)
 LS_STATE = re.compile(r"(\d+)\s*[sS](2|\d+[spdfghik])?\s+([13])([SPDFGHIK])(\d+)", re.I)
-FJ_STATE = re.compile(r"\|nu_Fc=(\d+(?:/2)?)=(\d+\.\d+), [Ll]=([0-7]), F=(\d+/2)>")
+FJ_STATE = re.compile(
+    r"\|nu_Fc=(\d+(?:/2)?)=(\d+\.\d+), [Ll]=([0-7]|odd \(1 or 3\)), F=(\d+/2)>"
+)
+SIGNED_G4_STATE = re.compile(r"(\d+)s(\d+)g ([+-]) G4")
 F_SUFFIX = re.compile(r"(.+?)\s*(?:\(F'*\s*=\s*(\d+(?:/2)?)\)|F'*\s*=\s*(\d+(?:/2)?))")
 CENTROID = re.compile(
     r"cent(?:ers?|res?) of (?:gravity|mass)|\bcentroids?\b|hyperfine-free|hyperfine-averaged"
@@ -255,7 +258,14 @@ def exact_state(label, family, nuclear_spin=0.0):
             raise Unreviewed("The effective quantum number must use fugu's upper ionic hyperfine threshold")
         # Integer-looking targets select the CLI's triplet branch rather than the nearest nu.
         if abs(float(nu) - int(float(nu))) > 1e-6:
-            return f"{nu}_{ORBITALS[int(l)]}_F{f}"
+            orbital = "ODD" if l == "odd (1 or 3)" else ORBITALS[int(l)]
+            return f"{nu}_{orbital}_F{f}"
+    # The divalent solver uses the singlet/triplet slots to select the two
+    # jj-coupled G4 branches (Kuroda et al., Table S8).
+    match = SIGNED_G4_STATE.fullmatch(label)
+    if match:
+        _, n, sign = match.groups()
+        return f"{n}_1G4" if sign == "+" else f"{n}_3G4"
     label = re.sub(r"^\((\d+s(?:2|\d+[spdfghik]))\) ", r"\1 ", label, flags=re.I)
     label = re.sub(r"^(\d+[pdfghik])(\d+s)(?=\s)", r"\2\1", label, flags=re.I)
     match = LS_STATE.fullmatch(label)
@@ -1171,10 +1181,10 @@ def hyperfine_state(row, atom):
     return resolved[0]
 
 
-# Universal outer classical turning-point ceiling (a0) for direct hyperfine solves in the
-# automatically expanded radial cavity (r_max <= 115 a0, outer-10% edge weight < 1e-6);
-# states beyond this threshold scale from the highest localized anchor in the same (l, j)
-# channel via explicit stored QDT Ritz inputs, keeping anchors past collapsed lowest-d shells.
+# Outer turning-point ceiling (Bohr) for direct alkali hyperfine benchmarks.
+# Above it, use the highest lower-n Ritz anchor within the ceiling in the same
+# (l, j) channel. The solver still checks the actual orbital edge weight.
+# Mirrors HYPERFINE_R_PLUS_LOCALIZED_MAX in crates/fugu/src/hyperfine_a.rs.
 HYPERFINE_R_PLUS_LOCALIZED_MAX = 45.0
 _NOBLE_CORE_SHELLS = (
     (2, 10, 18, 36, 54, 86),  # l = 0 (S)
@@ -1846,7 +1856,7 @@ def _energy_mapping_endpoints(entry):
     return None
 
 
-def catalog_anchor_input_reason(entry, row, atoms, anchor_papers):
+def catalog_anchor_input_reason(entry, row, atoms, anchor_papers, anchor_table_keys=None):
     """Return catalog_input reason when a mapping echoes a base anchor or derived two-anchor difference."""
     extracted = _energy_mapping_endpoints(entry)
     if not extracted:
@@ -1863,15 +1873,29 @@ def catalog_anchor_input_reason(entry, row, atoms, anchor_papers):
     else:
         st1, st2 = endpoints
         excited = st2 if st1 == ground else (st1 if st2 == ground else None)
-    if excited and excited != ground and excited in table and (species, excited) not in anchor_papers:
-        origin = row.get("origin")
-        citation = origin or (row.get("source") or {}).get("citation", "")
-        if _base_anchor_matches_citation(_anchor_source_text(table[excited]), citation):
-            return (
-                "this row quotes the measurement used by the catalog"
-                if origin
-                else "this row is the source of a catalog number"
-            )
+    if excited and excited != ground and excited in table:
+        if (species, excited) in anchor_papers:
+            # One paper can report independent experiments on the same line.
+            # Direct inputs are tagged by row ID in build(). Require a quoted
+            # origin or an explicit conversion of the same table's frequency.
+            if row.get("origin") and source_paper(row) in anchor_papers[(species, excited)]:
+                return "this row quotes the measurement used by the catalog"
+            if (
+                anchor_table_keys
+                and row.get("kind") == "derived" and not row.get("origin")
+                and row["quantity"] in {"other:transition_energy", "other:wavenumber_vacuum", "wavelength_vacuum"}
+                and frequency_table_key(row) in anchor_table_keys.get((species, excited), ())
+            ):
+                return "this row converts the frequency used by the catalog"
+        else:
+            origin = row.get("origin")
+            citation = origin or (row.get("source") or {}).get("citation", "")
+            if _base_anchor_matches_citation(_anchor_source_text(table[excited]), citation):
+                return (
+                    "this row quotes the measurement used by the catalog"
+                    if origin
+                    else "this row is the source of a catalog number"
+                )
     if len(endpoints) == 2 and row.get("kind") == "derived":
         st1, st2 = endpoints
         if (
@@ -1937,6 +1961,7 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
     quoted_inputs = set()
     fitted_series = defaultdict(set)
     anchor_papers = defaultdict(set)
+    anchor_table_keys = defaultdict(set)
     for port in (energy_provenance or {}).get("ports", []):
         if port["species"] not in atoms:
             continue
@@ -1951,6 +1976,10 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
                 fitted_series[port["species"], tuple(datum["paper"])].add(series)
             if anchor_state:
                 anchor_papers[port["species"], anchor_state].add(tuple(datum["paper"]))
+                ref_row = references.get(datum["row"])
+                if (ref_row is not None and ref_row["quantity"] == "transition_frequency"
+                        and (fkey := frequency_table_key(ref_row)) is not None):
+                    anchor_table_keys[port["species"], anchor_state].add(fkey)
     flagged_frequencies = {}
     reference_isotope_rows = set()
     for row in database["rows"]:
@@ -2079,7 +2108,7 @@ def build(database, existing, atoms, cannot_judge, nuclear=None, partial=None, i
     for entry in (*handwritten, *generated):
         row = references.get(entry["row"])
         if row is not None:
-            reason = catalog_anchor_input_reason(entry, row, atoms, anchor_papers)
+            reason = catalog_anchor_input_reason(entry, row, atoms, anchor_papers, anchor_table_keys)
             if reason is not None:
                 anchor_reasons[entry["row"]] = reason
     batch_levels([e for e in generated if e['row'] not in reference_isotope_rows], atoms)

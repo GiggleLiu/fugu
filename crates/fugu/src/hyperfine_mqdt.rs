@@ -858,6 +858,9 @@ impl HyperfineMqdtAtom {
         let i = self.data.nuclear_spin_i.value;
         state.check_hyperfine_f(i, state.nu_target.is_some())?;
         if let Some(nu) = state.nu_target {
+            if state.odd_parity {
+                return self.find_odd_parity_level(f, nu);
+            }
             let target = (nu.fract() > 1e-6).then_some(nu);
             return self.find_level(state.l, f, target, state.n);
         }
@@ -1040,6 +1043,44 @@ impl HyperfineMqdtAtom {
                     .unwrap())
             }
         }
+    }
+
+    /// Resolve a unique mixed odd-parity (`P` + `F`) `FJ` level closest to `nu_target` at fixed `f`,
+    /// rejecting ambiguous near-ties or misses beyond `1e-2` in `nu`.
+    pub fn find_odd_parity_level(&self, f: f64, nu_target: f64) -> Result<HyperfineMqdtLevel> {
+        ensure!(
+            nu_target.is_finite() && nu_target > 8.0,
+            "odd-parity FJ lookup requires nu > 8.0 (got {nu_target})"
+        );
+        let lo = (nu_target - 0.5).max(8.0);
+        let hi = nu_target + 0.5;
+        let mut levels = self.series_odd_parity_nu(f, lo, hi)?;
+        ensure!(
+            !levels.is_empty(),
+            "no odd-parity FJ MQDT level found for {} (F={f}) in nu=[{lo:.2}, {hi:.2}]",
+            self.data.species
+        );
+        levels.sort_by(|a, b| (a.nu - nu_target).abs().total_cmp(&(b.nu - nu_target).abs()));
+        let best = &levels[0];
+        let best_dnu = (best.nu - nu_target).abs();
+        ensure!(
+            best_dnu <= 1.0e-2,
+            "nearest odd-parity FJ root for {} (F={f}) is {:.4e} away from target nu={nu_target:.7} (got nu={:.7})",
+            self.data.species,
+            best_dnu,
+            best.nu
+        );
+        if let Some(second) = levels.get(1) {
+            let second_dnu = (second.nu - nu_target).abs();
+            ensure!(
+                second_dnu > best_dnu + 1.0e-5 && second_dnu >= 5.0 * best_dnu.max(1.0e-6),
+                "ambiguous odd-parity FJ roots for {} (F={f}) near nu={nu_target:.7}: nu1={:.7} (dnu={best_dnu:.2e}) vs nu2={:.7} (dnu={second_dnu:.2e})",
+                self.data.species,
+                best.nu,
+                second.nu
+            );
+        }
+        Ok(levels.swap_remove(0))
     }
 
     /// Channel-weighted reduced E1 dipole `<lv1 || d || lv2>` in `e a0` between two `FJ` states

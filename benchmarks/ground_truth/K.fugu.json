@@ -2569,8 +2569,8 @@
   {
    "id": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
    "row": "k39.transition_frequency.4s1_2-4p3_2.tiecke",
-   "class": "transition_frequency",
-   "basis": "fugu CLI model",
+   "class": "catalog_input",
+   "basis": "this row quotes the measurement used by the catalog",
    "cmd": [
     "transition",
     "39K",
@@ -2580,8 +2580,9 @@
    "value": "frequency_ghz",
    "sigma": "uncertainty.frequency_ghz_unc",
    "scale": 0.001,
-   "judge": true,
-   "generated": true
+   "judge": false,
+   "generated": true,
+   "why_not_judge": "this row quotes the measurement used by the catalog"
   },
   {
    "id": "k40.hyperfine_constant.3d3_2_a.sieradzan1997",

@@ -400,13 +400,28 @@ residual, `r = 3.25`, open-`4f` mixing) and
 regenerating `Yb.fugu.json` added the same-paper `--holdout` on
 `yb172-174.isotope_shift.6s2_1s0-6s6p_3p0.ono2022`.
 
+Kuroda et al. (2025) report mixed odd-parity `171Yb` levels in Tables S33 and S35.
+The mapper selects the nearest unambiguous root at the reported upper-threshold
+effective quantum number and fixed F, allowing both P and F orbital character.
+It uses the measured g-factor only for scoring. The signed `174Yb` G4 labels in
+Table S28 select the two jj-coupled branches. Together these tables add 56 judged
+g-factors. The three new misses are the `171Yb` levels at ν = 40.5956832 (F = 3/2),
+41.6750499 and 74.0757528 (both F = 5/2). The corresponding spectroscopy rows
+from the model's fit tables remain informational.
+
 The catalog energy build records its inputs in `atoms/sources/energy_provenance.json`.
 The mapper scores each cited input, explicitly identified quotations of
 ported or base catalog anchor measurements, and derived two-level intervals whose two catalog anchor
-endpoints both come from the row's paper as `catalog_input` for information only. It also excludes level and frequency rows of
+endpoints both come from the row's paper as `catalog_input` for information only.
+This includes unit conversions of a catalog frequency in the same table for the
+same isotope and states. Independent measurements in one paper remain eligible.
+For example, the `88Sr+` clock anchor uses the TAI measurement in Lindvall et al.
+(2025), Table IV. The comparison against a Cs fountain in Table III is separate.
+The mapper also excludes level and frequency rows of
 the same paper, isotope, and series when catalog coefficient provenance names
 that paper or the MQDT fit-source table identifies the rows. Porting an ionization
-energy gives no series-level exclusion. Handwritten mappings recover their original\nclassification and judging fields when a port is reverted.
+energy gives no series-level exclusion. Handwritten mappings recover their original
+classification and judging fields when a port is reverted.
 Paper matching uses the source identifier without its version suffix, or the primary
 citation for a quoted measurement.
 
